@@ -27,7 +27,7 @@ beforeEach(async () => {
       html_url: "https://forgejo.example.com/o/p",
       clone_url: "https://forgejo.example.com/o/p.git",
       allow_merge_commits: true,
-      allow_squash_commits: true,
+      allow_squash_merge: true,
       allow_rebase: false,
     },
     "GET /repos/o/p/branches/feature": { commit: { sha: HEAD } },
