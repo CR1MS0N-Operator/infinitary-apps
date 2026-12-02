@@ -1734,6 +1734,13 @@ const KIND_REST: Record<
       hint: "name it by its workspace and repository slugs instead of an id in braces",
     },
   },
+  // Forgejo's REST mirrors GitHub's: the same pulls paths, no dispatch of its own yet.
+  forgejo: {
+    opensChange: "pulls",
+    description: { path: /^(?:pulls|issues)\/(\d+)$/, method: "PATCH", fields: ["body"] },
+    retryNamesRun: false,
+    commentWrite: /^issues\/\d+\/comments$/,
+  },
   // Data Center runs no pipelines of its own; its paths name their API first.
   "bitbucket-data-center": {
     opensChange: "api/pull-requests",

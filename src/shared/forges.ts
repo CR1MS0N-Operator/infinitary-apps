@@ -38,7 +38,8 @@ export type ForgeSignInState = z.infer<typeof forgeSignInStateSchema>;
 /**
  * A kind of host the person runs on their own server, which the app signs
  * in to with a key the person makes there rather than a code: GitHub
- * Enterprise (`kind` "github") and GitLab (`kind` "gitlab"). GitLab also offers
+ * Enterprise (`kind` "github"), GitLab (`kind` "gitlab"), Bitbucket Data
+ * Center (`kind` "bitbucket") and Forgejo (`kind` "forgejo"). GitLab also offers
  * browser sign-in after the person registers an application there. `kind`
  * is the forge kind as a string, so a later kind of server is a new value.
  */
@@ -359,10 +360,14 @@ export const GITLAB: ForgeServerView = { kind: "gitlab", name: "GitLab", browser
 /** Bitbucket Cloud, which signs in with an API token the person makes on their Atlassian account. */
 export const BITBUCKET: ForgeServerView = { kind: "bitbucket", name: "Bitbucket" };
 
+/** Forgejo on the person's own server, which signs in with a token the person makes on the server. */
+export const FORGEJO: ForgeServerView = { kind: "forgejo", name: "Forgejo" };
+
 export const SERVER_VIEWS: Readonly<Record<SignInKind, ForgeServerView>> = {
   github: GITHUB_ENTERPRISE,
   gitlab: GITLAB,
   bitbucket: BITBUCKET,
+  forgejo: FORGEJO,
 };
 
 /** A useful sample address for each kind's existing key form. */

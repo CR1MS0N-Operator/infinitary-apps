@@ -101,6 +101,7 @@ const BRANCH_PAIR_WORDS: Record<ChangeRequestKind, string> = {
   github: "head and base",
   gitlab: "source and target branch",
   bitbucket: "source and destination branch",
+  forgejo: "head and base",
 };
 
 /** The host's own words in a crewmate's tool text: GitHub's pull request, GitLab's merge request. */

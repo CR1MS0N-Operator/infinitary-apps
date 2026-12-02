@@ -18,6 +18,8 @@ import {
   createGitHubSignIn,
   githubOAuthBaseUrl,
 } from "./providers/github/oauth";
+import { forgejoApiBaseFor } from "./providers/forgejo/client";
+import { createForgejoServer } from "./providers/forgejo/signIn";
 import { gitlabApiBaseFor } from "./providers/gitlab/client";
 import { gitlabOAuthBaseFor } from "./providers/gitlab/oauth";
 import { createGitLabServer } from "./providers/gitlab/signIn";
@@ -205,6 +207,9 @@ export function forgeSignInServers(options: {
     createBitbucketServer({
       apiBaseFor: (host) => bitbucketApiBaseFor(host, options),
       dataCenterBaseFor: (host) => bitbucketDataCenterBaseFor(host, options),
+    }),
+    createForgejoServer({
+      apiBaseFor: (host) => forgejoApiBaseFor(host, options),
     }),
   ];
 }

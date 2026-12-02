@@ -1,0 +1,20 @@
+{
+  "entries": [
+    {
+      "id": "forgejo-projects",
+      "kind": "feature",
+      "area": "projects",
+      "title": "Projects on Forgejo",
+      "body": "A project hosted on Forgejo, on your own server or on Codeberg, now works like one on GitHub or GitLab: you sign in with a token made on the server, and your first mate and crew can clone it, open pull requests, read their checks and merge them.",
+      "noPicture": "This changes which hosts a project can live on, not how any view looks.",
+      "docsSite": [
+        "projects",
+        "integrations"
+      ],
+      "provenance": {
+        "origin": "change"
+      }
+    }
+  ],
+  "exclusions": []
+}

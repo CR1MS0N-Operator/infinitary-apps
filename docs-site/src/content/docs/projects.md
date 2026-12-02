@@ -48,6 +48,8 @@ For GitHub, you enter a code on GitHub's page in your browser.
 For GitLab, you can sign in in your browser or paste a key, on gitlab.com or on your own GitLab server.
 For Bitbucket, you make an API token on your Atlassian account and paste it, for projects on bitbucket.org.
 The key form names the scopes to tick on Atlassian's page.
+For Forgejo, on your own server or on Codeberg, you enter the server's address and paste a token you make under your user settings on the server.
+A Forgejo project's changes are offered as pull requests, as on GitHub and GitLab, and its checks are the commit statuses on the pull request's version.
 For your own Bitbucket Data Center server, version 8.19 or newer, you enter its address and paste an HTTP access token with Project read and Repository write permissions.
 A Data Center project's changes are offered as pull requests, and the merge goes in only at the version you approved: if someone pushes in the meantime, nothing is merged and the task says so.
 A Data Center project can also choose batched pull requests, and your crew can read and write on the server, contribute through your fork, and wake on new comments on its pull request and on a failed check on its main branch.

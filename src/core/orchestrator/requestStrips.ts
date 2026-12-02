@@ -27,6 +27,7 @@ const RELEASE_FILE_CALLS: Record<
   github: undefined,
   gitlab: gitlabReleaseFileCalls,
   bitbucket: undefined,
+  forgejo: undefined,
 };
 
 /** What the captain's yes on the marked action is kept as, drawn by the host after the lint. */

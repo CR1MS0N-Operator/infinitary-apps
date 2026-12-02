@@ -12,7 +12,7 @@
  */
 
 /** The kinds whose proposed change is a numbered request, in the order the app lists their servers' sign-ins. */
-export const CHANGE_REQUEST_KINDS = ["github", "gitlab", "bitbucket"] as const;
+export const CHANGE_REQUEST_KINDS = ["github", "gitlab", "bitbucket", "forgejo"] as const;
 
 export type ChangeRequestKind = (typeof CHANGE_REQUEST_KINDS)[number];
 
@@ -21,7 +21,12 @@ export const SIGN_IN_KINDS = CHANGE_REQUEST_KINDS;
 export type SignInKind = (typeof SIGN_IN_KINDS)[number];
 
 /** The server integration kinds, in the order Integrations lists them: GitLab's, GitHub Enterprise's, then Bitbucket's. */
-export const SERVER_INTEGRATION_KINDS = ["gitlab", "github-enterprise", "bitbucket"] as const;
+export const SERVER_INTEGRATION_KINDS = [
+  "gitlab",
+  "github-enterprise",
+  "bitbucket",
+  "forgejo",
+] as const;
 
 export type ServerIntegrationKind = (typeof SERVER_INTEGRATION_KINDS)[number];
 
@@ -212,6 +217,34 @@ export const CHANGE_REQUEST_HOSTS: Readonly<Record<ChangeRequestKind, ChangeRequ
       batches: true,
       api: "bitbucket-data-center",
     },
+  },
+  /**
+   * Forgejo on the person's own server (`docs/forge.md", "Forgejo"): the
+   * self-hosted Git host the captain asked to sit beside GitHub. It runs
+   * nowhere public the app assumes, so every host is the person's own,
+   * added with a token made on the server; its pull requests are `#N`
+   * under `pulls/`, as GitHub's are.
+   */
+  forgejo: {
+    kind: "forgejo",
+    // Codeberg is the one public host running Forgejo; every other host is
+    // the person's own server, added with its token.
+    publicHost: "codeberg.org",
+    serverIntegration: "forgejo",
+    serverIdPrefix: "forgejo",
+    publicHostIsServerRow: false,
+    changeWord: "pull request",
+    handle: "pr",
+    numberPrefix: "#",
+    requestPath: "pulls",
+    requestPaths: ["pulls"],
+    comparePath: "compare",
+    foldsNames: false,
+    quickActions: false,
+    holdsOnlyKnownHosts: true,
+    addressExample: "forgejo.example.com",
+    keyPage: (host) => `https://${host}/user/settings/applications`,
+    batches: false,
   },
 };
 
