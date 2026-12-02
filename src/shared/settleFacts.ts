@@ -18,7 +18,7 @@ export const SETTLE_FACTS = [
   "batch",
   "review",
   "override",
-  "formal",
+  "section",
   "project",
   "change",
   "lines",

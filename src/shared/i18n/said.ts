@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { inLanguage } from "./current.ts";
+import { currentLanguage, inLanguage } from "./current.ts";
 import { formatList, formatTime } from "./format.ts";
 import { SOURCE_LANGUAGE } from "./languages.ts";
 import { MESSAGE_FILLS, MESSAGES, type MessageName } from "./messages.generated.ts";
@@ -86,6 +86,20 @@ function wordList(fills: SaidPart["a"]): string | undefined {
   return items.length ? formatList(items) : undefined;
 }
 
+/**
+ * The name a fact carries in place of a message when it holds words a
+ * runbook gave in each language rather than a catalog message (docs/i18n.md,
+ * "Saved facts"): its fills are the words by language tag, English always
+ * among them. No catalog message can take it, so a reader from before shows
+ * the English saved beside the fact.
+ */
+export const SAID_WORDS = "[words]";
+
+/** Words given in each language, worded where the fact is shown in that language, or in English. */
+export function saidWords(byLanguage: Readonly<Record<string, string>>): Said {
+  return { m: SAID_WORDS, a: { ...byLanguage } };
+}
+
 /** A message to fill another fact's blank with: filled only with strings, counts and times. */
 export function saidPart<N extends MessageName>(m: N, ...args: Args<N, never>): SaidPart {
   const [a] = args as [SaidPart["a"]?];
@@ -109,6 +123,10 @@ function fillOf(value: Said["a"] extends Record<string, infer V> | undefined ? V
  * filled - so the reader shows the English saved beside it.
  */
 export function wordSaid(fact: Said | SaidPart): string | undefined {
+  if (fact.m === SAID_WORDS) {
+    const words = fact.a?.[currentLanguage()] ?? fact.a?.[SOURCE_LANGUAGE];
+    return typeof words === "string" ? words : undefined;
+  }
   if (!isMessage(fact.m)) return undefined;
   const given = fact.a ?? {};
   const input: Record<string, string | number> = {};

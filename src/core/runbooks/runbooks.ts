@@ -29,6 +29,7 @@ import {
 } from "../../shared/runbooks";
 import { skillFolders } from "../session/projectResources";
 import type { SettingsStore } from "../storage/settingsStore";
+import { type CardSectionDefinition, readCardSections } from "./cardSections";
 import { checkRunbookFiles } from "./runbookFiles";
 
 type Entry = {
@@ -116,6 +117,8 @@ export class Runbooks {
         const manifest = runbookManifestSchema.parse(
           JSON.parse(readFileSync(join(dir, "runbook.json"), "utf8")),
         );
+        // A built-in's sections are checked once here: a bad one fails every test that starts the app.
+        readCardSections(dir, manifest);
         return { manifest, dir, source: "builtin" as const };
       });
     const order = new Map<string, number>(BUILTIN_RUNBOOK_ORDER.map((id, index) => [id, index]));
@@ -387,15 +390,18 @@ export class Runbooks {
     sha: string;
     /** The host wakes asked for by the runbooks whose crew sections the facts select. */
     wakes: string[];
-    /** The story parts the selected crew sections ask for. */
-    storyParts: string[];
+    /** The card sections the selected crew sections ask for, each as the ids any one of which answers it. */
+    sectionAsks: string[][];
   } {
     const active = this.active(facts.project);
-    const storyParts = active.flatMap((entry) =>
+    const asks = active.flatMap((entry) =>
       crewSectionsOf(entry.manifest).flatMap((section) =>
-        runbookMatches(section.when, facts) ? (section.storyParts ?? []) : [],
+        runbookMatches(section.when, facts)
+          ? (section.asks ?? []).map((ask) => (typeof ask === "string" ? [ask] : ask))
+          : [],
       ),
     );
+    const sectionAsks = [...new Map(asks.map((ask) => [ask.join("\n"), ask])).values()];
     const wakes = active.flatMap((entry) =>
       crewSectionsOf(entry.manifest).some((section) => runbookMatches(section.when, facts))
         ? (entry.manifest.wakes ?? [])
@@ -411,7 +417,7 @@ export class Runbooks {
       skills,
       sha: createHash("sha256").update(JSON.stringify({ text, skills })).digest("hex"),
       wakes: [...new Set(wakes)],
-      storyParts: [...new Set(storyParts)],
+      sectionAsks,
     };
   }
   /**
@@ -452,6 +458,30 @@ export class Runbooks {
    */
   wakes(): Set<string> {
     return new Set(this.active().flatMap((entry) => entry.manifest.wakes ?? []));
+  }
+  /**
+   * The card section a runbook that is on declares under this id for the
+   * project (docs/runbooks.md, "Card sections"), read now, so an edited
+   * runbook fills the next story; undefined when none does or its files
+   * cannot be read.
+   */
+  cardSection(
+    id: string,
+    project?: string,
+  ): (CardSectionDefinition & { rank: number }) | undefined {
+    for (const [rank, entry] of this.active(project).entries()) {
+      if (!entry.manifest.cardSections?.some((section) => section.id === id)) continue;
+      try {
+        const found = readCardSections(entry.dir, entry.manifest).find(
+          (section) => section.declaration.id === id,
+        );
+        return found && { ...found, rank };
+      } catch (error) {
+        console.warn(`Could not read the card sections of runbook ${entry.manifest.id}`, error);
+        return undefined;
+      }
+    }
+    return undefined;
   }
   naming(): NamingRule | null {
     return this.active().find((entry) => entry.manifest.naming)?.manifest.naming ?? null;

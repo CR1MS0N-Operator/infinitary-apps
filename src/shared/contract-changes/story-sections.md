@@ -1,0 +1,6 @@
+Adds an optional `sections` list to the staged story `inf:work:prepare-change` and `inf:work:show-merge-card` carry (`stagedCardSectionSchema`): each a section a runbook declares, given as its id and data, or one the crewmate writes, given as a title, a place, card markup and lines for the pull request.
+A saved change story gains an optional `cardSections` list (`savedCardSectionSchema`): each section the home filled once from its runbook's schema and templates, or kept as the crewmate wrote it, with its card markup, its pull request Markdown and any words its runbook gives the merge card's foot in each language.
+A merge card and a pull request description draw each section at its place, sorted by its order against the app's own content there.
+A computer that runs work refuses a story with sections before sending it to a home whose welcome does not list the change, whose strict story schema would refuse the whole story.
+A home asks a crewmate for a section its runbook names only when the crewmate runs on this computer or on one whose hello lists the change.
+A view reads only the card markup the home draws and the foot's words through the said facts it already reads, so it needs nothing.

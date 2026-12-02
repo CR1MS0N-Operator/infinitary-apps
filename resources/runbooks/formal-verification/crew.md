@@ -2,12 +2,12 @@
 
 A rule that must hold in every case - who may do what, which order events may come in, what two sides of an exchange may assume, that reading gives back what was written, that amounts add up, that an order is consistent - is checked by machine across cases, not by a few examples.
 Before your first edit, decide from the user's words and the project's own documents whether your change makes or changes such a rule.
-When it does not, say so in one report line opening with "Formal verification:", give your change story's formalVerification its noRule with the same reason, and do nothing more.
+When it does not, say so in one report line opening with "Formal verification:", add to your change story's sections {"id": "formal-verification-none", "data": {"reason": "<the same reason>"}}, and do nothing more.
 When it does, open the formal-verification skill and follow it:
 1. Write each rule as one plain sentence before you write its check, from the user's words and the project's documents, never from the code.
 2. Check it against the project's real code with the strongest method the skill names for the project's language.
 3. Show the check failing once against code that breaks the rule, then restore the code.
-4. Give your change story's formalVerification part each rule, its method, its cases and seed or its bound, the break check and what it leaves unchecked; the merge card draws it under the label Formal verification. Say the same in your report, each line opening with "Formal verification:".
+4. Add to your change story's sections {"id": "formal-verification", "data": {"rules": [...]}}, one entry per rule: rule, method property with cases and seed, bounded with bound, or proof, then breakCheck and unchecked, as `sections/rules.schema.json` in this runbook's folder gives them. The merge card draws them under the label Formal verification. Say the same in your report, each line opening with "Formal verification:".
 
 Say proved only for a machine-checked proof of the real code for all inputs; a sampled or bounded check says what it tried.
 Never weaken a rule to make its check pass: a rule the code breaks is a defect to fix or a question for the user.

@@ -6,13 +6,6 @@
   "settleDiscardedPullOpenThen": "Abandonnée. Sa demande de tirage est toujours ouverte là où le projet est hébergé : {problem}. {followup}",
   "settleDiscarding": "Abandon en cours",
   "settleDiscardingAfterTurn": "Abandon dès que son équipier aura fini ce qu’il fait",
-  "settleFormalVerification": "Vérification formelle",
-  "settleFormalVerificationRules": {
-    "plural": "count",
-    "one": "{count} règle",
-    "many": "{count} règles",
-    "other": "{count} règles"
-  },
   "settleMerging": "Fusion en cours",
   "settleMergingAfterTurn": "Fusion dès que son équipier aura fini ce qu’il fait",
   "settleMergingChange": "Fusion de {change}",

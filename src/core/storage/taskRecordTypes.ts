@@ -387,11 +387,12 @@ export type TaskDelivery = {
    */
   servedWakes?: string[];
   /**
-   * The story parts the guidance served when the crewmate's conversation
-   * last opened asks for (`Runbooks.crew`): the host refuses a story without
-   * one, so only a crewmate told to give it is ever refused.
+   * The card sections the guidance served when the crewmate's conversation
+   * last opened asks for (`Runbooks.crew`), each as the ids any one of which
+   * answers it: the host refuses a story without one, so only a crewmate
+   * told to give it is ever refused.
    */
-  servedStoryParts?: string[];
+  servedSectionAsks?: string[][];
   /**
    * The task's latest typed result as a release before INF-1296 piece 1
    * kept it: a copy of the newest report's. Nothing writes it now; the

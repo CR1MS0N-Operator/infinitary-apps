@@ -2931,22 +2931,6 @@
       <string>%3$@: %1$ld tasks, too few for a median (at least %2$@)</string>
     </dict>
   </dict>
-  <key>settleFormalVerificationRules</key>
-  <dict>
-    <key>NSStringLocalizedFormatKey</key>
-    <string>%1$#@count@</string>
-    <key>count</key>
-    <dict>
-      <key>NSStringFormatSpecTypeKey</key>
-      <string>NSStringPluralRuleType</string>
-      <key>NSStringFormatValueTypeKey</key>
-      <string>ld</string>
-      <key>one</key>
-      <string>%1$ld rule</string>
-      <key>other</key>
-      <string>%1$ld rules</string>
-    </dict>
-  </dict>
   <key>shellGateFreshCheckLine</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>

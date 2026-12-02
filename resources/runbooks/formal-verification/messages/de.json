@@ -1,0 +1,8 @@
+{
+  "footLabel": "Formale Verifikation",
+  "footRules": {
+    "plural": "count",
+    "one": "{count} Regel",
+    "other": "{count} Regeln"
+  }
+}

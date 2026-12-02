@@ -1,0 +1,7 @@
+{
+  "footLabel": "形式化验证",
+  "footRules": {
+    "plural": "count",
+    "other": "{count} 条规则"
+  }
+}

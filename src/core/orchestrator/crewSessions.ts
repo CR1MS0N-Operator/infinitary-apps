@@ -55,8 +55,8 @@ import { describeStatus } from "./settleService";
 import { ModelWaitError, NotAcceptedError, OpenedNothingError } from "./taskMoves";
 import { conversationRestartWake } from "./turnWakes";
 
-/** A story's formal verification part (`formal-verification-part.md`). */
-const FORMAL_VERIFICATION_PART = contractChange("formal-verification-part");
+/** A story's card sections (`story-sections.md`). */
+const STORY_SECTIONS = contractChange("story-sections");
 
 /**
  * A crewmate's session and its conversation (docs/architecture.md section 2):
@@ -213,17 +213,17 @@ export class CrewSessions {
         this.core.options.tasks.delivery.recordChangeEvidence(task.id, {
           servedWakes: served.wakes,
         });
-      // A story part is asked of a crewmate only where its prepare_change
-      // can give it: a computer before the part's change refuses the field.
-      const storyParts =
+      // A card section is asked of a crewmate only where its prepare_change
+      // can give it: a computer before the sections' change refuses the field.
+      const sectionAsks =
         crewmate.machineId === LOCAL_MACHINE_ID ||
-        this.core.options.machines?.listsChange?.(crewmate.machineId, FORMAL_VERIFICATION_PART)
-          ? served.storyParts
+        this.core.options.machines?.listsChange?.(crewmate.machineId, STORY_SECTIONS)
+          ? served.sectionAsks
           : [];
-      const told = this.core.options.tasks.get(task.id)?.delivery?.servedStoryParts ?? [];
-      if (told.join("\n") !== storyParts.join("\n"))
+      const told = this.core.options.tasks.get(task.id)?.delivery?.servedSectionAsks ?? [];
+      if (JSON.stringify(told) !== JSON.stringify(sectionAsks))
         this.core.options.tasks.delivery.recordChangeEvidence(task.id, {
-          servedStoryParts: storyParts,
+          servedSectionAsks: sectionAsks,
         });
     }
     const spec = this.core.options.sessionSpec

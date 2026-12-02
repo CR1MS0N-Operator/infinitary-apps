@@ -14,8 +14,11 @@ import {
   checksSpanOf,
   checksSpanWords,
 } from "@shared/checksSpan";
+import { inLanguage } from "@shared/i18n/current";
+import { wordSaidBody } from "@shared/i18n/said";
 import { BATCH_CHECK_WORDS, REVIEW_WORDS, RUN_WATCH_WORDS } from "@shared/vocabulary";
 import { describe, expect, it } from "vitest";
+import { screenReaderLookup } from "../../../tests/helpers/cardSectionRunbook";
 import { seedDelivery } from "../../../tests/helpers/taskDelivery";
 import type { WorkflowJobLine } from "../forge";
 import { openInMemoryDatabase } from "../storage/db";
@@ -25,6 +28,7 @@ import { CHECK_VERDICT_WORDS } from "./checkVerdicts";
 import type { CrewSupervisorOptions } from "./crewSupervisorOptions";
 import { RUN_WATCH_TICK_MS, type RunReading, RunWatcher } from "./runWatch";
 import { emittedSettleFacts, SettleFacts, settleCardFacts } from "./settleCardFacts";
+import { filledSections } from "./storySections";
 
 /**
  * INF-3220: a merge card's Checks state read passed while the crewmate held
@@ -494,35 +498,38 @@ describe("a Review finding card's strip", () => {
 });
 
 /**
- * INF-8227's approved plan, the captain's ask to make it obvious that formal
- * verification ran: the merge card's foot names a Formal verification state
- * with the count of rules the offered change's story says it checked, its
- * rest naming each rule and its strength words, and shows nothing when the
- * story says there was no rule.
+ * INF-8259's approved plan, the captain's answer: a section may add a state
+ * to the merge card's foot, its runbook giving the words in each language.
+ * The state counts the list its runbook names in the offered change's
+ * story, and shows nothing for a section without a foot or a story written
+ * for another version.
  */
-describe("a merge card's formal verification state", () => {
-  const RULE =
-    "Loading a saved meter reading gives back exactly the reading that was saved, unit included.";
-  const story = (head: string, formalVerification: ChangePresentation["formalVerification"]) =>
+describe("a merge card's section state", () => {
+  const lookup = screenReaderLookup();
+  const pages = [
+    { page: "Sign in", result: "passed" },
+    { page: "Settings", result: "passed" },
+  ];
+  const story = (head: string, sections: Parameters<typeof filledSections>[0]) =>
     ({
       version: 2,
       taskId: "t1",
       revision: 1,
-      title: "fix: saved meter readings load back whole",
+      title: "fix: name the sign in button",
       base: EARLIER,
       head,
-      destination: { kind: "branch", origin: "https://github.com/infinitary-labs/meterlab" },
-      why: ["A saved meter reading came back without its unit."],
-      whatChanged: ["A saved reading loads back whole."],
-      before: ["A reading saved in liters loaded back as a bare number."],
-      after: ["It loads back in liters."],
+      destination: { kind: "branch", origin: "https://github.com/example-studio/sign-in" },
+      why: ["A screen reader read the sign in button only as button."],
+      whatChanged: ["The sign in button has a name."],
+      before: ["The screen reader said button."],
+      after: ["It says Sign in, button."],
       views: [],
       noPicture: "Nothing on screen changed.",
       checked: [],
-      formalVerification,
+      cardSections: filledSections(sections, lookup),
       verification: [],
       risk: Object.fromEntries(
-        RISK_DIMENSIONS.map((dimension) => [dimension, { level: "low", why: "Storage only" }]),
+        RISK_DIMENSIONS.map((dimension) => [dimension, { level: "low", why: "One label" }]),
       ) as RiskDeclaration,
       requiredActions: [],
       unfinished: [],
@@ -533,7 +540,7 @@ describe("a merge card's formal verification state", () => {
   const strip = (saved: ChangePresentation) => {
     const db = openInMemoryDatabase();
     const tasks = new TaskService({ db, strict: true, now: () => 0 });
-    seedTask(tasks, { id: "t1", title: "Load saved readings whole", status: "completed" });
+    seedTask(tasks, { id: "t1", title: "Name the sign in button", status: "completed" });
     seedDelivery(tasks, "t1", { mode: "local-only", headSha: HEAD });
     tasks.delivery.updateChangePresentation("t1", () => ({ revisions: [saved], receipts: [] }));
     const facts = new SettleFacts(
@@ -542,49 +549,32 @@ describe("a merge card's formal verification state", () => {
     );
     return facts.strip("t1") ?? "";
   };
-  const formal = (body: string) =>
-    body.match(/<span class="inf-foot-state[^"]*" data-fact="formal".*?data-rest="formal"/)?.[0];
+  const section = (body: string) =>
+    body.match(
+      /<span class="inf-foot-state[^"]*" data-fact="section".*?class="inf-foot-v">.*?<\/span><\/span>/,
+    )?.[0];
 
-  it("counts the checked rules and names each with its strength on rest", () => {
-    const body = strip(
-      story(HEAD, {
-        rules: [
-          {
-            rule: RULE,
-            method: "property",
-            cases: 2000,
-            seed: "20261201",
-            breakCheck: "Dropping the unit on save failed 37 of 2,000 cases.",
-            unchecked: "Readings saved by an earlier version.",
-          },
-        ],
-      }),
-    );
-    const state = formal(body) ?? "";
-    expect(state).toContain(">Formal verification<");
-    expect(state).toContain(">1 rule<");
-    expect(state).toContain(
-      `title="${RULE} Tried 2,000 generated cases · seed 20261201 · not a proof."`,
-    );
+  it("counts the list its runbook names, worded in the window's language", () => {
+    const state = section(strip(story(HEAD, [{ id: "screen-reader", data: { pages } }]))) ?? "";
+    expect(state).toContain('data-section="screen-reader"');
+    expect(inLanguage("en", () => wordSaidBody(state).body)).toContain(">Screen reader<");
+    expect(inLanguage("en", () => wordSaidBody(state).body)).toContain(">2 pages<");
+    expect(inLanguage("de", () => wordSaidBody(state).body)).toContain(">Bildschirmleser<");
+    expect(inLanguage("de", () => wordSaidBody(state).body)).toContain(">2 Seiten<");
+    // A language the runbook does not word falls back to its English.
+    expect(inLanguage("fr", () => wordSaidBody(state).body)).toContain(">2 pages<");
   });
 
-  it("shows nothing for a story with no rule, or one written for another version", () => {
-    expect(formal(strip(story(HEAD, { noRule: "It renames a label." })))).toBeUndefined();
+  it("shows nothing for the crewmate's own section, or a story written for another version", () => {
+    const own = {
+      title: "Load test",
+      place: "checked" as const,
+      card: "<p>Held 200 sign ins a second.</p>",
+      text: ["Held 200 sign ins a second."],
+    };
+    expect(section(strip(story(HEAD, [own])))).toBeUndefined();
     expect(
-      formal(
-        strip(
-          story(EARLIER, {
-            rules: [
-              {
-                rule: RULE,
-                method: "proof",
-                breakCheck: "Dropping the unit failed the proof.",
-                unchecked: "Nothing outside the loader.",
-              },
-            ],
-          }),
-        ),
-      ),
+      section(strip(story(EARLIER, [{ id: "screen-reader", data: { pages } }]))),
     ).toBeUndefined();
   });
 });

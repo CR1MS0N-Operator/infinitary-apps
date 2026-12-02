@@ -7,11 +7,7 @@ import {
   presentationFormat,
 } from "@shared/presentationDestination";
 import { RISK_DIMENSIONS, RISK_WORDS } from "@shared/risk";
-import {
-  formalVerificationCard,
-  formalVerificationCheckedLines,
-  formalVerificationMarkdown,
-} from "./presentationFormalVerification";
+import { placed } from "./presentationSections";
 import { presentationHtmlText as html, presentationMarkdownText as md } from "./presentationText";
 import { validationCard, validationMarkdown } from "./presentationValidation";
 import { githubAttachmentUrl } from "./providers/github/attachments";
@@ -111,26 +107,37 @@ export function tieredPresentationMarkdown(
         .join("\n\n"),
     )
     .join("\n\n");
+  const at = placed(story.cardSections, "markdown");
   return [
     `## ${TIERED_STORY_HEADINGS[0]}`,
-    story.why.map(md).join("\n\n"),
+    ...at("why", { content: story.why.map(md).join("\n\n") }),
     `## ${TIERED_STORY_HEADINGS[1]}`,
-    story.whatChanged.map((line) => `- ${md(line)}`).join("\n"),
+    ...at("what-changed", { content: story.whatChanged.map((line) => `- ${md(line)}`).join("\n") }),
     `## ${TIERED_STORY_HEADINGS[2]}`,
-    `**Before:** ${story.before.map(md).join(" ")}\n\n**After:** ${story.after.map(md).join(" ")}`,
-    !native && story.views.length ? CARD_ONLY_MEDIA_WORDS : "",
-    views,
-    story.noPicture ? md(story.noPicture) : "",
+    ...at("before-after", {
+      content: [
+        `**Before:** ${story.before.map(md).join(" ")}\n\n**After:** ${story.after.map(md).join(" ")}`,
+        !native && story.views.length ? CARD_ONLY_MEDIA_WORDS : "",
+        views,
+        story.noPicture ? md(story.noPicture) : "",
+      ]
+        .filter(Boolean)
+        .join("\n\n"),
+    }),
     `## ${TIERED_STORY_HEADINGS[3]}`,
-    formalVerificationMarkdown(story.formalVerification),
-    validationMarkdown(story.liveValidation),
-    story.checked?.map((item) => `- [x] ${md(item.check)}: ${md(item.result)}`).join("\n"),
+    ...at("checked", {
+      liveValidation: validationMarkdown(story.liveValidation),
+      checkedFacts: story.checked
+        ?.map((item) => `- [x] ${md(item.check)}: ${md(item.result)}`)
+        .join("\n"),
+    }),
     fold(
       "How it was checked",
-      [...formalVerificationCheckedLines(story.formalVerification), ...story.verification]
-        .map(md)
-        .join("\n\n"),
+      at("how-it-was-checked", { verification: story.verification.map(md).join("\n\n") }).join(
+        "\n\n",
+      ),
     ),
+    ...at("heading", {}, (title) => `## ${md(title)}`),
     "### Risk",
     md(riskLine(story)),
     fold(
@@ -215,27 +222,37 @@ export function tieredPresentationCardBody(story: ChangePresentation, mapPart?: 
     .join("\n");
   const fold = (title: string, lines: string[]) =>
     lines.length ? `<details><summary>${title}</summary>${paragraphs(lines)}</details>` : "";
+  const at = placed(story.cardSections, "card");
+  const how = at("how-it-was-checked", { verification: paragraphs(story.verification) });
   return [
     `<h3>${TIERED_STORY_HEADINGS[0]}</h3>`,
-    paragraphs(story.why),
+    ...at("why", { content: paragraphs(story.why) }),
     `<h3>${TIERED_STORY_HEADINGS[1]}</h3>`,
-    // The crewmate's own picture-first account replaces the bullets on the
-    // card; the pull request and the squash message keep the bullets.
-    story.whatChangedPart ??
-      `<ul>${story.whatChanged.map((line) => `<li>${html(line)}</li>`).join("")}</ul>`,
+    ...at("what-changed", {
+      // The crewmate's own picture-first account replaces the bullets on the
+      // card; the pull request and the squash message keep the bullets.
+      content:
+        story.whatChangedPart ??
+        `<ul>${story.whatChanged.map((line) => `<li>${html(line)}</li>`).join("")}</ul>`,
+    }),
     `<h3>${TIERED_STORY_HEADINGS[2]}</h3>`,
-    `<p><strong>Before:</strong> ${story.before.map(html).join(" ")}</p>`,
-    `<p><strong>After:</strong> ${story.after.map(html).join(" ")}</p>`,
-    views,
-    story.noPicture ? `<p data-inf-no-picture>${html(story.noPicture)}</p>` : "",
+    ...at("before-after", {
+      content: [
+        `<p><strong>Before:</strong> ${story.before.map(html).join(" ")}</p>`,
+        `<p><strong>After:</strong> ${story.after.map(html).join(" ")}</p>`,
+        views,
+        story.noPicture ? `<p data-inf-no-picture>${html(story.noPicture)}</p>` : "",
+      ]
+        .filter(Boolean)
+        .join("\n"),
+    }),
     `<h3>${TIERED_STORY_HEADINGS[3]}</h3>`,
-    formalVerificationCard(story.formalVerification),
-    validationCard(story.liveValidation),
-    `<ul style="list-style:none;padding-left:0">${story.checked?.map((item) => `<li><span aria-hidden="true" style="color:var(--ok)">✓</span> ${html(item.check)}: ${html(item.result)}</li>`).join("") ?? ""}</ul>`,
-    fold("How it was checked", [
-      ...formalVerificationCheckedLines(story.formalVerification),
-      ...story.verification,
-    ]),
+    ...at("checked", {
+      liveValidation: validationCard(story.liveValidation),
+      checkedFacts: `<ul style="list-style:none;padding-left:0">${story.checked?.map((item) => `<li><span aria-hidden="true" style="color:var(--ok)">✓</span> ${html(item.check)}: ${html(item.result)}</li>`).join("") ?? ""}</ul>`,
+    }),
+    how.length ? `<details><summary>How it was checked</summary>${how.join("\n")}</details>` : "",
+    ...at("heading", {}, (title) => `<h3>${html(title)}</h3>`),
     fold("Not done", story.unfinished),
   ]
     .filter(Boolean)

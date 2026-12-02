@@ -1885,7 +1885,7 @@ Preparation refuses the story while any fault's cause is `change`, so the crewma
 The answer stays with the `prepare_change` call on the task's record: the saved story keeps no `faults`, so the merge card and the pull request show the fixed pictures with no list, and the work order to the home is unchanged.
 When a live validation record exists, the author supplies `validationRows`: one public scenario and evidence account per scenario id, exactly once.
 Preparation fills the recorded order, results and live counts from `liveValidationSummary`, never from those public words, and refuses missing, repeated or unknown scenario ids.
-The open Live validation table starts Checked on both the merge card and the Markdown description, after the Formal verification block when the story names rules ("A formal verification part"), with Scenario, Result and Evidence columns; live is part of Result.
+The open Live validation table starts Checked on both the merge card and the Markdown description, after any section ordered before it ("A section"), with Scenario, Result and Evidence columns; live is part of Result.
 Checked facts cover only checks and review outside those scenarios.
 A merge card's Evidence cell opens the retained pictures in the picture viewer, and names each retained transcript by one line, its name and size, that opens it in the log reader over the card (`validationCard`, `src/core/forge/presentationValidation.ts`; `docs/card-authoring.md`, "Proof logs"): a transcript's text never rides the card.
 The public description contains only the author's evidence sentence and uploads none of those files.
@@ -1934,17 +1934,17 @@ The saved part counts toward the story's 60,000-character limit, and a changed p
 The pull request and the squash message keep the `whatChanged` bullets, because a description cannot run the part and the commit needs words; the part's pictures are never uploaded.
 A crewmate that wants a drawing in the pull request adds a picture of it as a view.
 
-### A formal verification part
+### A section
 
-A story may carry `formalVerification` (`src/shared/formalVerification.ts`): up to six rules the change checked by machine, or one `noRule` reason saying why it makes or changes no rule that must hold in every case, never both.
-Each rule has its sentence, its method (`property`, `bounded` or `proof`), a property test's cases and seed or a bounded check's bound, the break check and what it leaves unchecked; the schema refuses numbers that do not belong to the method.
-The app writes each rule's strength words from the method alone: "Tried N generated cases · seed S · not a proof", "Checked every case up to B · not a proof", and "Proved for all inputs" only for a declared proof, so neither the card nor the pull request says proved, verified or guaranteed for a sampled or bounded check.
-The merge card draws the rules first under Checked, above Live validation, in a block labeled Formal verification with the rule count; the pull request carries the same block as a nested list, whose items take a different bullet from the checked facts after it so the two lists stay apart.
-The merge card's foot shows a Formal verification state with the rule count, in the captain's language, while the story at the offered version names rules; its rest text names each rule with its strength words.
-A `noRule` reason is one line, first under How it was checked, and adds no block and no foot state.
-The block and the line keep the story's English outline, as a saved story does (`docs/i18n.md`).
-A computer whose home predates the part (`formal-verification-part`) refuses such a story before sending it, as it does a story's files.
-A task served the Formal verification runbook's crew section has a story without the part refused at prepare (`docs/runbooks.md`, "Built-ins").
+A story may carry up to eight `sections` (`src/shared/cardSections.ts`), each a title, a place on the card and a body, so a runbook or the crewmate shapes the merge card without the app knowing what the section says.
+A section a runbook declares (`docs/runbooks.md`, "Card sections") is given as its id and data; the crewmate's own is given as a title, a place, an optional order, a body file read as the free-form part is, and one to twenty lines for the pull request.
+The places are `why`, `what-changed`, `before-after` and `checked`, under the story's own headings, `how-it-was-checked`, inside that fold, and `heading`, under a heading of its own after Checked.
+At each place a section's `order` sorts it against the app's own content: under Checked, Live validation is 20 and the checked facts 30; inside How it was checked the crewmate's lines are 50; elsewhere the app's words are 50; a section without an order comes after them, and the app's content comes first on a tie (`CARD_SECTION_APP_ORDER`, `src/core/forge/presentationSections.ts`).
+The home fills a declared section once, when it saves the story (`filledSections`, `src/core/orchestrator/storySections.ts`): it checks the data against the runbook's JSON Schema, refusing data that does not match with the path and the schema file named, draws the card template with each value escaped as HTML and the pull request template with each value escaped as Markdown, and refuses card markup a merge card cannot hold, as it does the free-form part.
+The saved story keeps each filled section in `cardSections`, apart from the draft's `sections`, with its card markup, its pull request Markdown and its data, so a later runbook edit or switch never changes a story already saved; the pull request carries the Markdown on every host, and a section's pictures, like the part's, are never uploaded.
+A declared section may add a state to the merge card's foot (`docs/card-authoring.md`, "The fact strip"), its words saved in each language its runbook gives.
+A task served a crew section that asks for a section has a story without it refused at prepare, naming the section and its schema file; a task never served the ask is never refused (`docs/runbooks.md`, "Card sections").
+A computer whose home predates sections (`story-sections`) refuses such a story before sending it, as it does a story's files.
 
 ### Files on a merge card
 

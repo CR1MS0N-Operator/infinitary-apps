@@ -1,28 +1,40 @@
 import type { ChangePresentationDraft } from "../../../src/shared/changePresentation";
-import { FORMAL_VERIFICATION_ASKED } from "../../../src/shared/formalVerification";
 import type { ScriptedCall } from "../../helpers/scriptedCalls";
 import type { Scenario } from "../mockProvider";
 import { MOCK_GITHUB_STORY, mockStory } from "./changeStory";
 import { mergeShellCall, mergeShellTurn } from "./mergeShell";
 
 /**
- * INF-8227: a scripted crewmate on a local project commits and shows its
- * merge card with a story that names what formal verification found: one
+ * INF-8227 and INF-8259: a scripted crewmate on a local project commits and
+ * shows its merge card with a story whose sections, declared by the
+ * Formal verification runbook, name what formal verification found: one
  * rule checked by a property test, or no rule and why. A third shows its
- * card first with no part while the formal-verification runbook is on, is
- * refused, and shows it again with its no-rule reason. A fourth shows the
- * rule again for a window in another language. A hermetic replay of
- * the host's part, not a claim that a live model writes a good rule.
+ * card first with no section while the runbook is on, is refused, and shows
+ * it again with its no-rule section. A fourth shows the rule again for a
+ * window in another language. A fifth shows the rule while a person's copy
+ * of the runbook with an edited card template is on. A sixth gives a
+ * section of its own, written to its card body folder. A hermetic replay
+ * of the host's part, not a claim that a live model writes a good rule.
  */
 export const FORMAL_RULE_MARKER = "show the meter card with its checked rule";
 export const FORMAL_NO_RULE_MARKER = "show the meter card with no rule";
 export const FORMAL_ASKED_MARKER = "show the meter card the guidance asks about";
 export const FORMAL_WORDED_MARKER = "show the translated meter card";
+export const FORMAL_COPY_MARKER = "show the meter card under my own runbook";
+export const FREE_SECTION_MARKER = "show the meter card with a load test of its own";
 
 export const FORMAL_RULE_TITLE = "fix: saved meter readings load back whole";
 export const FORMAL_NO_RULE_TITLE = "fix: the meter label reads Reading";
 export const FORMAL_ASKED_TITLE = "fix: the meter label keeps its unit";
 export const FORMAL_WORDED_TITLE = "fix: saved meter readings keep their unit";
+export const FORMAL_COPY_TITLE = "fix: saved meter readings round trip";
+export const FREE_SECTION_TITLE = "perf: the meter answers under load";
+
+const FREE_SECTION = {
+  title: "Load test",
+  card: "<p>Held 200 readings a second for ten minutes with no reading lost.</p>",
+  text: ["Held 200 readings a second for 10 minutes with no reading lost."],
+};
 
 export const FORMAL_RULE = {
   rule: "Loading a saved meter reading gives back exactly the reading that was saved, unit included.",
@@ -39,14 +51,14 @@ type Story = typeof MOCK_GITHUB_STORY & Partial<ChangePresentationDraft>;
 const NO_RULE: Story = {
   ...MOCK_GITHUB_STORY,
   checked: [{ check: "Labels", result: "The catalog check passed." }],
-  formalVerification: { noRule: FORMAL_NO_RULE_REASON },
+  sections: [{ id: "formal-verification-none", data: { reason: FORMAL_NO_RULE_REASON } }],
 };
 const RULE: Story = {
   ...MOCK_GITHUB_STORY,
   checked: [{ check: "Meter unit tests", result: "12 of 12 passed three runs in a row." }],
-  formalVerification: { rules: [FORMAL_RULE] },
+  sections: [{ id: "formal-verification", data: { rules: [FORMAL_RULE] } }],
 };
-const STORIES: Record<string, { title: string; file: string; stories: Story[] }> = {
+const STORIES: Record<string, { title: string; file: string; stories: Story[]; free?: boolean }> = {
   [FORMAL_RULE_MARKER]: { title: FORMAL_RULE_TITLE, file: "reading", stories: [RULE] },
   [FORMAL_NO_RULE_MARKER]: { title: FORMAL_NO_RULE_TITLE, file: "label", stories: [NO_RULE] },
   // The first story says nothing of formal verification; the second answers the refusal.
@@ -56,7 +68,11 @@ const STORIES: Record<string, { title: string; file: string; stories: Story[] }>
     stories: [{ ...MOCK_GITHUB_STORY, checked: NO_RULE.checked }, NO_RULE],
   },
   [FORMAL_WORDED_MARKER]: { title: FORMAL_WORDED_TITLE, file: "worded", stories: [RULE] },
+  [FORMAL_COPY_MARKER]: { title: FORMAL_COPY_TITLE, file: "copy", stories: [RULE] },
+  [FREE_SECTION_MARKER]: { title: FREE_SECTION_TITLE, file: "load", stories: [], free: true },
 };
+
+const quote = (value: string) => `'${value.replaceAll("'", "'\\''")}'`;
 
 export const formalVerificationStory: Scenario =
   () =>
@@ -71,16 +87,41 @@ export const formalVerificationStory: Scenario =
       name: "show_merge_card",
       args: { id: `merge-${chosen.file}`, story: mockStory(chosen.title, results[0], story) },
     });
-    const [first, retry] = chosen.stories;
+    // The crewmate's own section is an HTML file in its card body folder.
+    const bodies = body.match(
+      /Your card body folder is ([^(]+) \(create it if it is missing\)/,
+    )?.[1];
+    const freeBody = bodies && `${bodies}/load-test.html`;
+    if (chosen.free && !freeBody) throw new Error("The free section needs the card body folder");
+    const free: Story = {
+      ...MOCK_GITHUB_STORY,
+      sections: [
+        {
+          title: FREE_SECTION.title,
+          place: "checked",
+          body: freeBody ?? "",
+          text: FREE_SECTION.text,
+        },
+      ],
+    };
+    const [first, retry] = chosen.free ? [free] : chosen.stories;
     if (!first) return undefined;
+    const writeBody =
+      chosen.free && bodies
+        ? `mkdir -p ${quote(bodies)} && printf '%s' ${quote(FREE_SECTION.card)} > ${quote(freeBody ?? "")} && `
+        : "";
     const steps: ScriptedCall[] = [
       mergeShellCall(
         body,
-        `printf '${chosen.file}\\n' > ${chosen.file}.txt && git add ${chosen.file}.txt && git commit -m '${chosen.title}' && git rev-parse main HEAD`,
+        `${writeBody}printf '${chosen.file}\\n' > ${chosen.file}.txt && git add ${chosen.file}.txt && git commit -m '${chosen.title}' && git rev-parse main HEAD`,
       ),
       card(first),
       // Only a refusal of the first story is answered with the second.
-      ...(retry && results[1]?.includes(FORMAL_VERIFICATION_ASKED) ? [card(retry)] : []),
+      ...(retry &&
+      results[1]?.includes("Refused") &&
+      results[1].includes("formal-verification-none")
+        ? [card(retry)]
+        : []),
       {
         name: "report",
         args: { text: `The ${chosen.file} change is committed and its merge card is up.` },

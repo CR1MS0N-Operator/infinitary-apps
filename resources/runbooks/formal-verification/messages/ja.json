@@ -1,0 +1,7 @@
+{
+  "footLabel": "形式検証",
+  "footRules": {
+    "plural": "count",
+    "other": "{count} 件のルール"
+  }
+}

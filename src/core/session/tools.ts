@@ -726,6 +726,10 @@ export function zodParameter<T>(
       delete jsonSchema.maxItems;
       if (options?.dropPatterns) delete jsonSchema.pattern;
       if (jsonSchema.additionalProperties === false) delete jsonSchema.additionalProperties;
+      // A JSON object's keys are always strings: a record's string key says nothing more.
+      const keys = jsonSchema.propertyNames as Record<string, unknown> | undefined;
+      if (keys && Object.keys(keys).length === 1 && keys.type === "string")
+        delete jsonSchema.propertyNames;
       if (jsonSchema.type !== "integer") return;
       if (jsonSchema.maximum === Number.MAX_SAFE_INTEGER) delete jsonSchema.maximum;
       if (jsonSchema.minimum === Number.MIN_SAFE_INTEGER) delete jsonSchema.minimum;

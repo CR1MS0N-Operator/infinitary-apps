@@ -35,8 +35,7 @@ import {
   storyAtOrigin,
   widenedAudience,
 } from "@shared/presentationDestination";
-import { FORMAL_VERIFICATION_ASKED } from "../../shared/formalVerification";
-import { FORMAL_VERIFICATION_STORY_PART, type NamingRule } from "../../shared/runbooks";
+import type { NamingRule } from "../../shared/runbooks";
 import {
   AttachmentUploadError,
   changeTitle,
@@ -71,6 +70,7 @@ import type { TaskService } from "../tasks/taskService";
 import { requireNamed } from "../workspace/naming";
 import { acceptedValidationOf, storyValidationOf, validationSummaryOf } from "./reviewCarry";
 import { atVersion, sameStoryWords, shownRevision } from "./storyRevisions";
+import { filledSections, type RankedCardSection, unansweredAsk } from "./storySections";
 
 export type PresentationLedger = Pick<TaskService, "get"> & {
   delivery: Pick<
@@ -197,6 +197,12 @@ export class ChangePresentations {
        */
       mapPart?: () => Promise<string | undefined>;
       /**
+       * The card section a runbook that is on declares under an id for the
+       * task's project (`Runbooks.cardSection`), read when a story is
+       * saved; absent, no declared section can be given.
+       */
+      cardSection?: (taskId: string, id: string) => RankedCardSection | undefined;
+      /**
        * A story's files read again at a pushed version (`retakeStoryFiles`);
        * absent, they stay as they were and their rows say so.
        */
@@ -300,8 +306,14 @@ export class ChangePresentations {
           // The home names the computer holding each kept file: the one this
           // task runs on, never what the staged story claimed.
           const deviceId = this.options.tasks.get(taskId)?.deviceId;
+          const { sections: given, ...rest } = staged;
+          const cardSections =
+            staged.version === 2 && given
+              ? filledSections(given, (id) => this.options.cardSection?.(taskId, id))
+              : undefined;
           const story = changePresentationSchema.parse({
-            ...staged,
+            ...rest,
+            ...(cardSections ? { cardSections } : {}),
             ...(staged.files
               ? {
                   files: staged.files.map(({ computer: _claimed, ...file }) =>
@@ -326,14 +338,14 @@ export class ChangePresentations {
             story.afterMerge &&
             this.options.tasks.delivery.afterMergeRefusal(taskId, story.afterMerge);
           if (steps) throw new Error(steps);
-          if (
-            story.version === 2 &&
-            !story.formalVerification &&
-            this.options.tasks
-              .get(taskId)
-              ?.delivery?.servedStoryParts?.includes(FORMAL_VERIFICATION_STORY_PART)
-          )
-            throw new Error(FORMAL_VERIFICATION_ASKED);
+          if (story.version === 2) {
+            const unanswered = unansweredAsk(
+              story.cardSections ?? [],
+              this.options.tasks.get(taskId)?.delivery?.servedSectionAsks ?? [],
+              (id) => this.options.cardSection?.(taskId, id),
+            );
+            if (unanswered) throw new Error(unanswered);
+          }
           if (how.reuseSame && prior && prior.head === story.head && sameStoryWords(prior, story))
             return prior.revision;
           await this.checkRetained(story);

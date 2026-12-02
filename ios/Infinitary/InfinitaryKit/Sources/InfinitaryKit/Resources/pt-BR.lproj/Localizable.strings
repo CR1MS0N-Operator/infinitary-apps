@@ -4806,7 +4806,6 @@
 "settleDiscardedPullOpenThen" = "Descartada. A solicitação de pull dela continua aberta onde o projeto fica: %2$@. %1$@";
 "settleDiscarding" = "Descartando";
 "settleDiscardingAfterTurn" = "Descartando assim que o tripulante terminar o que está fazendo";
-"settleFormalVerification" = "Formal verification";
 "settleMerging" = "Mesclando";
 "settleMergingAfterTurn" = "Mesclando assim que o tripulante terminar o que está fazendo";
 "settleMergingChange" = "Mesclando %1$@";

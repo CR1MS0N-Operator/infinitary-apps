@@ -1,5 +1,5 @@
 ---
-source: fea8f0596c3c765e
+source: a8ceb0826cd4b7a4
 title: Manuales
 description: La guía escrita que siguen tu primer oficial y tu tripulación para tipos de trabajo, y cómo activarla o desactivarla, leerla y crear o agregar la tuya.
 ---
@@ -97,6 +97,11 @@ Aparece en **Tuyos** y se activa enseguida, a menos que pidieras que empezara de
 
 **Abrir carpeta** abre **Tu carpeta de manuales** en tu computadora.
 Un cambio en un manual de esa carpeta llega a tu primer oficial y a tu tripulación de la misma forma que un interruptor.
+
+Un manual también puede añadir su propia sección a las tarjetas de fusión.
+Guarda en su propia carpeta un esquema de lo que da el tripulante y una plantilla para la tarjeta y otra para la pull request.
+Pídele uno a tu primer oficial, por ejemplo: "Crea un manual que añada una sección Lector de pantalla a las tarjetas de fusión, con cada página leída en voz alta."
+La siguiente tarjeta de fusión muestra la sección, sin actualizar Infinitary.
 
 ## Hacer tuyo un manual incluido {#make-a-built-in-runbook-yours}
 

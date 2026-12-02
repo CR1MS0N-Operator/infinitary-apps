@@ -66,10 +66,10 @@ describe("toolCallbacks", () => {
     expect(createHash("sha256").update(Buffer.concat(received)).digest("hex")).toBe(sha256);
   });
 
-  // formal-verification-part.md (INF-8227): an older home's story schema
-  // refuses or drops the part, so a story carrying it goes only to a home
-  // that lists the change, and the crewmate hears how to say it instead.
-  it("sends a story's formal verification part only to a home that draws it", async () => {
+  // story-sections.md (INF-8259): an older home's strict story schema
+  // refuses the whole story, so a story carrying sections goes only to a
+  // home that lists the change, and the crewmate hears how to say it instead.
+  it("sends a story's sections only to a home that draws them", async () => {
     const tasks = new PlacedTasks(scratchDir("infinitary-tool-callbacks-"));
     const folders = tasks.ensure(TASK);
     const asked: Record<string, unknown>[] = [];
@@ -83,21 +83,21 @@ describe("toolCallbacks", () => {
       log: () => {},
     };
     const story = {
-      title: "fix: saved meter readings load back whole",
+      title: "fix: name the sign in button",
       views: [],
       pictures: [],
       assets: [],
-      formalVerification: { noRule: "This change only renames a label." },
+      sections: [{ id: "screen-reader", data: { pages: [{ page: "Sign in", result: "passed" }] } }],
     } as unknown as Parameters<NonNullable<ReturnType<typeof toolCallbacks>["onPrepareChange"]>>[0];
     const older = toolCallbacks(asks, folders, { tasks, homeChanges: () => ["merge-card-files"] });
     expect(await older.onPrepareChange?.(story)).toBe(
-      "Refused: the computer where your first mate lives runs an older Infinitary whose story cannot carry formalVerification. Nothing was sent; say each rule, its method and coverage in a checked fact instead, or report the gap to the first mate.",
+      "Refused: the computer where your first mate lives runs an older Infinitary whose story cannot carry sections. Nothing was sent; say what each section would show in checked facts instead, or report the gap to the first mate.",
     );
     expect(asked).toEqual([]);
 
     const newer = toolCallbacks(asks, folders, {
       tasks,
-      homeChanges: () => ["formal-verification-part"],
+      homeChanges: () => ["story-sections"],
     });
     expect(await newer.onPrepareChange?.(story)).toBe("prepared");
     expect(asked.map((fields) => fields.input)).toEqual([story]);

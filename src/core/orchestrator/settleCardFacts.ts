@@ -31,9 +31,8 @@ import {
   checksSpanWords,
 } from "@shared/checksSpan";
 import { type FactDotState, factDotSvg } from "@shared/factDot";
-import { formalVerificationStrength } from "@shared/formalVerification";
 import { overrideCellWords, overrideWords, standingOverride } from "@shared/holds";
-import { said, saidMark } from "@shared/i18n/said";
+import { said, saidMark, saidWords } from "@shared/i18n/said";
 import { HELD_LINE, heldMerges, mergeActionsOf } from "@shared/mergeHeld";
 import { opensPullRequest, type RepoDelivery } from "@shared/repos";
 import {
@@ -381,13 +380,15 @@ export class SettleFacts {
       label: string | undefined,
       value: string,
       rest?: string,
+      /** More attributes for the state, such as which section it counts. */
+      attributes = "",
     ) => {
       const level = LEVEL_OF_DOT[dot];
       const stop = rest && !value.includes("<a ") ? ' tabindex="0"' : "";
       const title = rest ? ` title="${escapeCardText(rest)}"` : "";
       states.push({
         level,
-        html: `<span class="inf-foot-state${label ? "" : " inf-foot-alone"}" data-fact="${fact}" data-level="${level}"${title}${stop}>${statusDot(dot)}${label ? `<span class="inf-foot-k">${label}</span> ` : ""}<span class="${SETTLE_FACT_VALUE_CLASS}">${value}</span></span>${rest ? `<span class="inf-foot-rest" data-rest="${fact}" aria-hidden="true">${escapeCardText(rest)}</span>` : ""}`,
+        html: `<span class="inf-foot-state${label ? "" : " inf-foot-alone"}" data-fact="${fact}"${attributes ? ` ${attributes}` : ""} data-level="${level}"${title}${stop}>${statusDot(dot)}${label ? `<span class="inf-foot-k">${label}</span> ` : ""}<span class="${SETTLE_FACT_VALUE_CLASS}">${value}</span></span>${rest ? `<span class="inf-foot-rest" data-rest="${fact}" aria-hidden="true">${escapeCardText(rest)}</span>` : ""}`,
       });
     };
     const ci = record.delivery?.ci;
@@ -526,20 +527,24 @@ export class SettleFacts {
         overrideWords(override),
       );
     }
-    // The rules the offered change's story says it checked by machine
-    // (docs/forge.md, "A formal verification part"): their count in the
-    // open, each rule and its strength words on rest. A story with no rule
-    // shows nothing here.
+    // A state for each section of the offered change's story that counts
+    // something (docs/card-authoring.md, "The fact strip"): its runbook's
+    // words in each language, saved with the story, so whoever draws the
+    // strip words it in its own language and a reader that does not shows
+    // the English.
     const story = this.options.tasks.delivery.changePresentation(taskId)?.revisions.at(-1);
-    const rules = story?.formalVerification?.rules;
-    if (rules && (offered === undefined || story.head === offered)) {
-      state(
-        "formal",
-        "ok",
-        saidMark(said("settleFormalVerification")),
-        saidMark(said("settleFormalVerificationRules", { count: rules.length })),
-        rules.map((rule) => `${rule.rule} ${formalVerificationStrength(rule)}.`).join(" "),
-      );
+    if (story && (offered === undefined || story.head === offered)) {
+      for (const section of story.cardSections ?? []) {
+        if (!section.foot) continue;
+        state(
+          "section",
+          "ok",
+          saidMark(saidWords(section.foot.label)),
+          saidMark(saidWords(section.foot.value)),
+          section.foot.rest,
+          section.id ? `data-section="${escapeCardText(section.id)}"` : "",
+        );
+      }
     }
     // The reference, at the line's far end: what the card is about, never
     // a state.

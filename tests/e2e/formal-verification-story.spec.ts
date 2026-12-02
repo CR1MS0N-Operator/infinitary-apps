@@ -1,17 +1,11 @@
 import { execFileSync } from "node:child_process";
+import { cpSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { expect, test } from "@playwright/test";
+import { appPathsFor } from "../../src/core/paths";
 import { openDatabase } from "../../src/core/storage/db";
 import { SettingsStore } from "../../src/core/storage/settingsStore";
 import { TIERED_STORY_HEADINGS } from "../../src/shared/cardHeadings";
-import {
-  FORMAL_VERIFICATION_LABEL,
-  formalVerificationNoRuleLine,
-  formalVerificationStrength,
-  formalVerificationSummary,
-} from "../../src/shared/formalVerification";
-import { inLanguage } from "../../src/shared/i18n/current";
-import * as m from "../../src/shared/i18n/messages.generated";
 import { scratchDir } from "../helpers/scratchDirs";
 import { baseEnv } from "../helpers/standInGh";
 import { cardBody, cardBodyIn } from "./frames";
@@ -24,6 +18,8 @@ import { promptInput } from "./prompt";
 import {
   FORMAL_ASKED_MARKER,
   FORMAL_ASKED_TITLE,
+  FORMAL_COPY_MARKER,
+  FORMAL_COPY_TITLE,
   FORMAL_NO_RULE_MARKER,
   FORMAL_NO_RULE_REASON,
   FORMAL_NO_RULE_TITLE,
@@ -32,6 +28,8 @@ import {
   FORMAL_RULE_TITLE,
   FORMAL_WORDED_MARKER,
   FORMAL_WORDED_TITLE,
+  FREE_SECTION_MARKER,
+  FREE_SECTION_TITLE,
   formalVerificationStory,
 } from "./scenarios/formalVerificationStory";
 import { clickInBody, factsStrip, showCard, shownCard, stageAtRest } from "./stack";
@@ -39,16 +37,35 @@ import { clickInBody, factsStrip, showCard, shownCard, stageAtRest } from "./sta
 /**
  * INF-8227, the captain's ask to make it obvious that formal verification
  * ran: a merge card names a checked rule in a labeled block and in its foot,
- * and a change with no rule says so in one line (docs/forge.md, "A formal
- * verification part"). With the formal-verification runbook on, a fix whose
- * story says nothing of it is refused and shown again with its reason. In
- * another language, the foot names the rule in that language while the
- * story's block keeps the English it was saved with.
+ * and a change with no rule says so in one line. With the
+ * formal-verification runbook on, a fix whose story says nothing of it is
+ * refused and shown again with its reason. In another language, the foot
+ * names the rule in that language while the story's block keeps the
+ * English it was saved with.
+ *
+ * INF-8259 moved the block into the runbook's own card section files
+ * (docs/runbooks.md, "Card sections"): the words expected here are copied
+ * from the cards INF-8233 showed before the move, never computed from those
+ * files. A person's copy of the runbook with an edited card template draws
+ * the edited block, and the crewmate's own section draws at its place.
  *
  * Its data is a disposable local project and the scripted crewmate in
  * `scenarios/formalVerificationStory.ts`. Its completion signals are the
  * merge cards' bodies, read in their frames, and their foot strips.
  */
+
+// e2e-typed-words: copied from the cards INF-8233 showed before INF-8259 moved the block into the
+// runbook's own files, so this journey fails if those files ever draw different words.
+const APPROVED = {
+  count: "1 rule checked by machine",
+  strength: "Tried 2,000 generated cases · seed 20261201 · not a proof",
+  noRule: "Formal verification: no rule.",
+};
+/** The heading the person's copy of the runbook draws in its edited card template. */
+const MY_HEADING = "Formal verification, my way";
+const MY_CARD = `<section data-my-checks><h4>{{title}}, my way</h4>{{#rules}}<p data-my-rule>{{rule}} ({{>strength}})</p>{{/rules}}</section>\n`;
+/** The crewmate's own section, as its scenario writes it to the card body folder. */
+const LOAD_TEST_WORDS = "Held 200 readings a second for ten minutes with no reading lost.";
 
 test("a merge card names the rule formal verification checked, or why there was none", async () => {
   test.setTimeout(3 * 60_000);
@@ -75,6 +92,26 @@ test("a merge card names the rule formal verification checked, or why there was 
   });
   new SettingsStore(db).setRunbookStates({ "formal-verification": true });
   db.close();
+  // A person's copy of the runbook, off until a later step, whose card template draws its own block.
+  const copy = join(
+    appPathsFor(userDataDir).personalWorkspaceDir,
+    "runbooks",
+    "my-formal-verification",
+  );
+  cpSync(join(process.cwd(), "resources/runbooks/formal-verification"), copy, { recursive: true });
+  const manifest = JSON.parse(readFileSync(join(copy, "runbook.json"), "utf8"));
+  writeFileSync(
+    join(copy, "runbook.json"),
+    JSON.stringify({
+      ...manifest,
+      id: "my-formal-verification",
+      name: "My formal verification",
+      author: "You",
+      version: "1.0.0",
+      replaces: "formal-verification",
+    }),
+  );
+  writeFileSync(join(copy, "sections/rules.card.html"), MY_CARD);
   const launched = await launchApp({
     withMockProvider: true,
     scenarios: [formalVerificationStory],
@@ -92,15 +129,15 @@ test("a merge card names the rule formal verification checked, or why there was 
       await expect(card).toBeVisible({ timeout: 60_000 });
       const frame = cardBody(page, FORMAL_RULE_TITLE);
       const block = frame.locator("[data-formal-verification]");
-      await expect(block).toContainText(FORMAL_VERIFICATION_LABEL);
-      await expect(block).toContainText(formalVerificationSummary(1));
+      await expect(block).toContainText("Formal verification");
+      await expect(block).toContainText(APPROVED.count);
       await expect(block).toContainText(FORMAL_RULE.rule);
-      await expect(block).toContainText(formalVerificationStrength(FORMAL_RULE));
+      await expect(block).toContainText(APPROVED.strength);
       await expect(block).toContainText(FORMAL_RULE.breakCheck);
       await expect(block).toContainText(FORMAL_RULE.unchecked);
       const foot = factsStrip(frame);
-      await expect(foot.cell("formal")).toContainText(m.settleFormalVerification());
-      await expect(foot.formal).toHaveText(m.settleFormalVerificationRules({ count: 1 }));
+      await expect(foot.cell("section")).toContainText("Formal verification");
+      await expect(foot.section).toHaveText("1 rule");
       await stageAtRest(page);
       await regionShot(card, test.info().outputPath("formal-rule-card.png"));
       if (process.env.INFINITARY_TASK_EVIDENCE_DIR && test.info().repeatEachIndex === 0)
@@ -129,10 +166,10 @@ test("a merge card names the rule formal verification checked, or why there was 
       });
       await clickInBody(how.locator("summary"));
       await expect(how).toHaveAttribute("open", "");
-      await expect(how).toContainText(formalVerificationNoRuleLine(FORMAL_NO_RULE_REASON));
+      await expect(how).toContainText(`${APPROVED.noRule} ${FORMAL_NO_RULE_REASON}`);
       const frame = cardBody(page, FORMAL_NO_RULE_TITLE);
       await expect(frame.locator("[data-formal-verification]")).toHaveCount(0);
-      await expect(factsStrip(frame).cell("formal")).toHaveCount(0);
+      await expect(factsStrip(frame).cell("section")).toHaveCount(0);
       await stageAtRest(page);
       await regionShot(card, test.info().outputPath("formal-no-rule-card.png"));
     });
@@ -145,7 +182,7 @@ test("a merge card names the rule formal verification checked, or why there was 
       await expect(shownCard(page, FORMAL_ASKED_TITLE)).toBeVisible({ timeout: 60_000 });
       // The scripted crewmate shows this second story only after the refusal of its first.
       await expect(cardBody(page, FORMAL_ASKED_TITLE).locator("body")).toContainText(
-        formalVerificationNoRuleLine(FORMAL_NO_RULE_REASON),
+        `${APPROVED.noRule} ${FORMAL_NO_RULE_REASON}`,
       );
     });
 
@@ -162,13 +199,72 @@ test("a merge card names the rule formal verification checked, or why there was 
       await expect(page.locator("html")).toHaveAttribute("lang", "de");
       const frame = cardBodyIn(page, FORMAL_WORDED_TITLE, "de");
       await expect(frame.locator("[data-formal-verification]")).toContainText(
-        FORMAL_VERIFICATION_LABEL,
+        "Formal verification",
       );
       const foot = factsStrip(frame);
-      await expect(foot.cell("formal")).toContainText(inLanguage("de", m.settleFormalVerification));
-      await expect(foot.formal).toHaveText(
-        inLanguage("de", () => m.settleFormalVerificationRules({ count: 1 })),
+      await expect(foot.cell("section")).toContainText("Formale Verifikation");
+      await expect(foot.section).toHaveText("1 Regel");
+      await page.evaluate(async () => {
+        const appearance = await window.infinitary.settings.getAppearance();
+        await window.infinitary.settings.setAppearance({ ...appearance, language: "en" });
+      });
+      await expect(page.locator("html")).toHaveAttribute("lang", "en");
+    });
+
+    await test.step("a person's copy of the runbook with an edited card template", async () => {
+      // Turning the copy on turns off the built-in it replaces; the app itself is unchanged.
+      await page.evaluate(() =>
+        window.infinitary.settings.setRunbook("my-formal-verification", true),
       );
+      await input.fill(`${SPAWN_PROMPT_MARKER} meterlab ${FORMAL_COPY_MARKER}`);
+      await input.press("Enter");
+      await expect(() => showCard(page, FORMAL_COPY_TITLE)).toPass({ timeout: 60_000 });
+      const card = shownCard(page, FORMAL_COPY_TITLE);
+      await expect(card).toBeVisible({ timeout: 60_000 });
+      const frame = cardBody(page, FORMAL_COPY_TITLE);
+      await expect(frame.locator("[data-formal-verification]")).toHaveCount(0);
+      await expect(frame.locator("[data-my-checks] h4")).toHaveText(MY_HEADING);
+      await expect(frame.locator("[data-my-rule]")).toHaveText(
+        `${FORMAL_RULE.rule} (${APPROVED.strength})`,
+      );
+      const foot = factsStrip(frame);
+      await expect(foot.section).toHaveText("1 rule");
+      await stageAtRest(page);
+      await regionShot(card, test.info().outputPath("formal-copy-card.png"));
+      if (process.env.INFINITARY_TASK_EVIDENCE_DIR && test.info().repeatEachIndex === 0)
+        await heroShot(app, page, {
+          region: frame.locator("[data-my-checks]"),
+          // From the Checked heading to the merge buttons, with the foot's state between.
+          anchors: [
+            frame.getByRole("heading", { name: TIERED_STORY_HEADINGS[3], exact: true }),
+            foot.mergeLine.locator("xpath=.."),
+          ],
+          name: "runbook-card-sections",
+        });
+    });
+
+    await test.step("a section the crewmate writes itself", async () => {
+      await input.fill(`${SPAWN_PROMPT_MARKER} meterlab ${FREE_SECTION_MARKER}`);
+      await input.press("Enter");
+      await expect(() => showCard(page, FREE_SECTION_TITLE)).toPass({ timeout: 60_000 });
+      const card = shownCard(page, FREE_SECTION_TITLE);
+      await expect(card).toBeVisible({ timeout: 60_000 });
+      const frame = cardBody(page, FREE_SECTION_TITLE);
+      // It sits under Checked, after the checked facts the app draws.
+      const checked = frame.getByRole("heading", { name: TIERED_STORY_HEADINGS[3], exact: true });
+      await expect(checked).toBeVisible();
+      const own = frame.getByText(
+        "Held 200 readings a second for ten minutes with no reading lost.",
+      );
+      await expect(own).toBeVisible();
+      const [headingTop, ownTop] = await Promise.all([
+        checked.evaluate((node) => node.getBoundingClientRect().top),
+        own.evaluate((node) => node.getBoundingClientRect().top),
+      ]);
+      expect(ownTop).toBeGreaterThan(headingTop);
+      await expect(factsStrip(frame).cell("section")).toHaveCount(0);
+      await stageAtRest(page);
+      await regionShot(card, test.info().outputPath("free-section-card.png"));
     });
   } finally {
     await launched.close();

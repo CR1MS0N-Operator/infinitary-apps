@@ -4,12 +4,26 @@
       "id": "formal-verification-block",
       "kind": "improvement",
       "title": "Merge cards show formal verification by name",
-      "body": "With the Formal verification runbook on, a merge card shows each rule the crewmate checked by machine in a block labeled Formal verification. The app writes how strong each check was, such as Tried 2,000 generated cases, not a proof, and says Proved only for a real proof. The card's footer counts the rules checked, and a change with no such rule says why in one line.",
+      "body": "With the Formal verification runbook on, a merge card shows each rule the crewmate checked by machine in a block labeled Formal verification. The runbook writes how strong each check was, such as Tried 2,000 generated cases, not a proof, and says Proved only for a real proof. The card's footer counts the rules checked, and a change with no such rule says why in one line.",
       "area": "cards",
       "picture": {
         "dark": "formal-verification-block-dark.webp",
         "light": "formal-verification-block-light.webp",
         "alt": "A merge card's Formal verification block names one rule, tried 2,000 generated cases, not a proof, and the footer reads Formal verification 1 rule"
+      },
+      "docsSite": ["runbooks"],
+      "provenance": { "origin": "change" }
+    },
+    {
+      "id": "runbook-card-sections",
+      "kind": "feature",
+      "title": "Runbooks can add their own sections to merge cards",
+      "body": "A runbook, including one you write or copy, can now add a section to merge cards from its own files: a schema for what the crewmate gives, and templates for the card and the pull request. Edit a copied runbook's card template and the next merge card shows your version, with no app update. A crewmate can also add a section of its own, placed under any of the card's headings. The Formal verification block is now drawn this way.",
+      "area": "cards",
+      "picture": {
+        "dark": "runbook-card-sections-dark.webp",
+        "light": "runbook-card-sections-light.webp",
+        "alt": "A merge card's Checked section shows a block drawn from a copied runbook's own card template, headed Formal verification, my way, with the footer counting 1 rule"
       },
       "docsSite": ["runbooks"],
       "provenance": { "origin": "change" }

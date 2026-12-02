@@ -4994,8 +4994,6 @@ public enum PhoneMessages {
     public static func `settleDiscardedPullOpenThen`(`followup`: String, `problem`: String) -> String { PhoneWords.format("settleDiscardedPullOpenThen", [`followup`, `problem`]) }
     public static func `settleDiscarding`() -> String { PhoneWords.format("settleDiscarding", []) }
     public static func `settleDiscardingAfterTurn`() -> String { PhoneWords.format("settleDiscardingAfterTurn", []) }
-    public static func `settleFormalVerification`() -> String { PhoneWords.format("settleFormalVerification", []) }
-    public static func `settleFormalVerificationRules`(`count`: Int) -> String { PhoneWords.format("settleFormalVerificationRules", [`count`]) }
     public static func `settleMerging`() -> String { PhoneWords.format("settleMerging", []) }
     public static func `settleMergingAfterTurn`() -> String { PhoneWords.format("settleMergingAfterTurn", []) }
     public static func `settleMergingChange`(`change`: String) -> String { PhoneWords.format("settleMergingChange", [`change`]) }
@@ -10405,8 +10403,6 @@ extension PhoneWords {
         "settleDiscardedPullOpenThen": ["followup", "problem"],
         "settleDiscarding": [],
         "settleDiscardingAfterTurn": [],
-        "settleFormalVerification": [],
-        "settleFormalVerificationRules": ["count"],
         "settleMerging": [],
         "settleMergingAfterTurn": [],
         "settleMergingChange": ["change"],
@@ -11008,7 +11004,6 @@ extension PhoneWords {
         "settingsUsageCostPicked": "count",
         "settingsUsageCostPoint": "count",
         "settingsUsageCostPointTooFew": "count",
-        "settleFormalVerificationRules": "count",
         "shellGateFreshCheckLine": "count",
         "shellProjectMoreCount": "count",
         "uiCardStackNew": "count",

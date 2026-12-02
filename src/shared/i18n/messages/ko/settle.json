@@ -6,11 +6,6 @@
   "settleDiscardedPullOpenThen": "폐기했어요. 끌어오기 요청은 프로젝트가 있는 곳에 아직 열려 있어요: {problem}. {followup}",
   "settleDiscarding": "폐기 중",
   "settleDiscardingAfterTurn": "선원이 하던 일을 마치면 폐기해요",
-  "settleFormalVerification": "Formal verification",
-  "settleFormalVerificationRules": {
-    "plural": "count",
-    "other": "규칙 {count}개"
-  },
   "settleMerging": "병합 중",
   "settleMergingAfterTurn": "선원이 하던 일을 마치면 병합해요",
   "settleMergingChange": "{change} 병합 중",

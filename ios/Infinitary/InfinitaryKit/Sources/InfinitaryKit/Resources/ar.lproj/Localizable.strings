@@ -4806,7 +4806,6 @@
 "settleDiscardedPullOpenThen" = "تم التجاهل. لا يزال طلب السحب الخاص بها مفتوحًا حيث يُستضاف المشروع: %2$@. %1$@";
 "settleDiscarding" = "جارٍ التجاهل";
 "settleDiscardingAfterTurn" = "سيتم التجاهل بعد أن ينهي فرد الطاقم ما يفعله";
-"settleFormalVerification" = "التحقق الرسمي";
 "settleMerging" = "جارٍ الدمج";
 "settleMergingAfterTurn" = "سيتم الدمج بعد أن ينهي فرد الطاقم ما يفعله";
 "settleMergingChange" = "جارٍ دمج %1$@";

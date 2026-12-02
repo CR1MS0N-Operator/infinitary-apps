@@ -892,6 +892,12 @@ export const BASELINE: Record<string, Record<string, string>> = {
   "src/shared/accounts.ts": {
     ACCOUNT_LABEL_MAX: "the rename field stops typing at 64; IPC refuses a longer label",
   },
+  // INF-8259's approved plan: a story's sections stay a few, and a declared one's data stays small
+  // enough to save with the story.
+  "src/shared/cardSections.ts": {
+    CARD_SECTIONS_MAX: "story refused naming the bound; fold the rest into checked facts",
+    SECTION_DATA_MAX: "story refused in words naming 20,000; give less data or split it",
+  },
   "src/shared/cards.ts": {
     LIVE_ATTACHMENT_LABEL_MAX: "card refused in words naming the bound; emit a shorter label",
     PROJECT_PAGE_PATH_MAX: "card refused with the path rule, which does not name the length",

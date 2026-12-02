@@ -1,0 +1,12 @@
+{
+  "footLabel": "التحقق الرسمي",
+  "footRules": {
+    "plural": "count",
+    "zero": "{count} قاعدة",
+    "one": "قاعدة واحدة",
+    "two": "قاعدتان",
+    "few": "{count} قواعد",
+    "many": "{count} قاعدة",
+    "other": "{count} قاعدة"
+  }
+}

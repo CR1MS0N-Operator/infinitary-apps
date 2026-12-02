@@ -1,5 +1,5 @@
 ---
-source: fea8f0596c3c765e
+source: a8ceb0826cd4b7a4
 title: Procédures
 description: Les consignes écrites que suivent votre second et votre équipage pour certains types de travail, et comment les activer ou les désactiver, les lire, créer les vôtres ou en ajouter.
 ---
@@ -97,6 +97,11 @@ Elle est listée sous **Les vôtres** et activée aussitôt, sauf si vous avez d
 
 **Ouvrir le dossier** ouvre **Votre dossier de procédures** sur votre ordinateur.
 Une modification d’une procédure dans ce dossier atteint votre second et votre équipage de la même façon qu’un interrupteur.
+
+Une procédure peut aussi ajouter sa propre section aux cartes de fusion.
+Elle garde dans son propre dossier un schéma de ce que donne le membre d’équipage, et un modèle pour la carte et un autre pour la pull request.
+Demandez-en une à votre second, par exemple : « Crée une procédure qui ajoute une section Lecteur d’écran aux cartes de fusion, listant chaque page lue à voix haute. »
+La carte de fusion suivante affiche la section, sans mise à jour d’Infinitary.
 
 ## Faire d’une procédure intégrée la vôtre {#make-a-built-in-runbook-yours}
 

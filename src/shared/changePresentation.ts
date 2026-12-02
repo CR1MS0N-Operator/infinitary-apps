@@ -1,8 +1,13 @@
 import { z } from "zod";
 import { afterMergeStepsSchema } from "./afterMerge";
 import { type CardFile, type CardFileOrigin, cardFileSchema } from "./cardFiles";
+import {
+  CARD_SECTIONS_MAX,
+  cardSectionDraftSchema,
+  savedCardSectionSchema,
+  stagedCardSectionSchema,
+} from "./cardSections";
 import { cardPictureSchema, riskDeclarationSchema } from "./cards";
-import { formalVerificationSchema } from "./formalVerification";
 import { liveValidationSummarySchema } from "./liveValidationSummary";
 import {
   type HostedPresentationDestination,
@@ -158,8 +163,8 @@ export const changePresentationDraftSchema = z
     noPicture: words.optional(),
     files: z.array(presentationFileDraftSchema).max(50).optional(),
     checked,
-    /** Each rule the change checked by machine, or why it had none (`formalVerificationSchema`). */
-    formalVerification: formalVerificationSchema.optional(),
+    /** Merge card sections, declared by a runbook or the crewmate's own (`cardSectionDraftSchema`). */
+    sections: z.array(cardSectionDraftSchema).max(CARD_SECTIONS_MAX).optional(),
     /** Public words only; the host fills results from the validation record. */
     validationRows: validationRows.optional(),
     verification: z.array(words).max(20),
@@ -231,7 +236,12 @@ const savedPresentationShape = z.strictObject({
   /** Kept on the merge card only, never uploaded where the project lives. */
   files: z.array(presentationFileSchema).max(50).optional(),
   checked: checked.optional(),
-  formalVerification: formalVerificationSchema.optional(),
+  /**
+   * Each section filled once, when the home saved the story
+   * (`savedCardSectionSchema`). It is named apart from the draft's
+   * `sections`, which the home reads to fill it.
+   */
+  cardSections: z.array(savedCardSectionSchema).max(CARD_SECTIONS_MAX).optional(),
   validationRows: validationRows.optional(),
   liveValidation: liveValidationSummarySchema.optional(),
   verification: z.array(words).max(20),
@@ -248,11 +258,16 @@ export const changePresentationSchema = savedPresentationShape
   .superRefine(storyTiers);
 export type ChangePresentation = z.infer<typeof changePresentationSchema>;
 
+/** A declared section travels home as its id and data, and the home fills it. */
 export const stagedChangePresentationSchema = savedPresentationShape
   .omit({
     taskId: true,
     destination: true,
     revision: true,
+    cardSections: true,
+  })
+  .extend({
+    sections: z.array(stagedCardSectionSchema).max(CARD_SECTIONS_MAX).optional(),
   })
   .superRefine(evidenceRelations)
   .superRefine(storyTiers);

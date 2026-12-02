@@ -59,7 +59,7 @@ export function startHomeChangeDelivery({
   placed: Pick<PlacedSessions, "copies" | "bringBranchHome" | "checkedOut">;
   paths: AppPaths;
   namingRule: () => ReturnType<Runbooks["naming"]>;
-  runbooks: Pick<Runbooks, "mapPart" | "wakes" | "subscribe">;
+  runbooks: Pick<Runbooks, "mapPart" | "cardSection" | "wakes" | "subscribe">;
   ticker: Pick<Ticker, "now" | "register">;
   inbox: InboxStore;
   /** The freeze recorder's step runner (docs/freeze-recorder.md, "Work outside the pass"). */
@@ -93,6 +93,7 @@ export function startHomeChangeDelivery({
     head: (taskId) => changeDelivery.publication.presentationHead(taskId),
     branch: (taskId) => changeDelivery.publication.presentationBranch(taskId),
     mapPart: () => runbooks.mapPart(),
+    cardSection: (taskId, id) => runbooks.cardSection(id, tasks.get(taskId)?.repoId ?? undefined),
     retakeFiles: homeStoryFileRetake(tasks, placed, (taskId) =>
       crewmateCardPicturesDir(paths, taskId),
     ),

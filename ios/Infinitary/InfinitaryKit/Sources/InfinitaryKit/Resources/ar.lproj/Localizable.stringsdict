@@ -4395,30 +4395,6 @@
       <string>%3$@: %1$ld مهمة، وهذا أقل من أن يعطي وسيطًا (على الأقل %2$@)</string>
     </dict>
   </dict>
-  <key>settleFormalVerificationRules</key>
-  <dict>
-    <key>NSStringLocalizedFormatKey</key>
-    <string>%1$#@count@</string>
-    <key>count</key>
-    <dict>
-      <key>NSStringFormatSpecTypeKey</key>
-      <string>NSStringPluralRuleType</string>
-      <key>NSStringFormatValueTypeKey</key>
-      <string>ld</string>
-      <key>zero</key>
-      <string>%1$ld قاعدة</string>
-      <key>one</key>
-      <string>قاعدة واحدة</string>
-      <key>two</key>
-      <string>قاعدتان</string>
-      <key>few</key>
-      <string>%1$ld قواعد</string>
-      <key>many</key>
-      <string>%1$ld قاعدة</string>
-      <key>other</key>
-      <string>%1$ld قاعدة</string>
-    </dict>
-  </dict>
   <key>shellGateFreshCheckLine</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>

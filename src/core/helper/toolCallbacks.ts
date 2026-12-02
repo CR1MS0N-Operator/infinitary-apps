@@ -86,8 +86,8 @@ const GITHUB_READ_FIELDS = contractChange("github-read-fields");
 /** A story's files for its merge card (`merge-card-files.md`). */
 const MERGE_CARD_FILES = contractChange("merge-card-files");
 
-/** A story's formal verification part (`formal-verification-part.md`). */
-const FORMAL_VERIFICATION_PART = contractChange("formal-verification-part");
+/** A story's card sections (`story-sections.md`). */
+const STORY_SECTIONS = contractChange("story-sections");
 
 /** A plan card's parts past an older home's count (`plan-parts-uncapped.md`). */
 const PLAN_PARTS_UNCAPPED = contractChange("plan-parts-uncapped");
@@ -95,17 +95,16 @@ const PLAN_PARTS_UNCAPPED = contractChange("plan-parts-uncapped");
 const OLDER_HOME_PLAN_PARTS_MAX = 12;
 
 /**
- * An older home's strict story schema refuses a story with files or a
- * formal verification part whole, so such a story is refused here, before
- * anything is sent.
+ * An older home's strict story schema refuses a story with files or card
+ * sections whole, so such a story is refused here, before anything is sent.
  */
 function olderHomeStoryRefusal(
   story: StagedChangePresentation | undefined,
   homeChanges: readonly string[] | null,
 ): string | undefined {
-  if (story?.formalVerification && !listsChange(homeChanges, FORMAL_VERIFICATION_PART))
+  if (story?.sections?.length && !listsChange(homeChanges, STORY_SECTIONS))
     // i18n-exempt: served to the crewmate as a tool answer
-    return `Refused: ${HOME.the} runs an older Infinitary whose story cannot carry formalVerification. Nothing was sent; say each rule, its method and coverage in a checked fact instead, or report the gap to the first mate.`;
+    return `Refused: ${HOME.the} runs an older Infinitary whose story cannot carry sections. Nothing was sent; say what each section would show in checked facts instead, or report the gap to the first mate.`;
   if (!story?.files?.length || listsChange(homeChanges, MERGE_CARD_FILES)) return undefined;
   // i18n-exempt: served to the crewmate as a tool answer
   return `Refused: ${HOME.the} runs an older Infinitary whose merge card cannot carry files. Nothing was sent; prepare the story without files, or report the gap to the first mate.`;

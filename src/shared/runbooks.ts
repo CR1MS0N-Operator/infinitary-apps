@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { cardSectionAskSchema, cardSectionDeclarationSchema } from "./cardSections";
 import { RUNBOOK_WAKES } from "./pullComments";
 
 /**
@@ -18,15 +19,6 @@ export const CLEANUP_LOOK_OFFER = "cleanup-look";
 /** Every choice a runbook may offer: the host's closed list. */
 export const RUNBOOK_OFFERS = [BATCHED_PULL_REQUESTS_OFFER, CLEANUP_LOOK_OFFER] as const;
 export type RunbookOffer = (typeof RUNBOOK_OFFERS)[number];
-
-/**
- * The change story parts a crew section may ask its crewmate to give
- * (docs/runbooks.md, "Built-ins"): once a conversation was served a section
- * that asks for one, the host refuses a story without it, so the ask is
- * kept and never parsed from the section's words.
- */
-export const FORMAL_VERIFICATION_STORY_PART = "formal-verification";
-export const RUNBOOK_STORY_PARTS = [FORMAL_VERIFICATION_STORY_PART] as const;
 
 /** Only closed facts already carried by a task may select prompt guidance. */
 export const runbookMatchSchema = z.strictObject({
@@ -72,8 +64,13 @@ export type NamingRule = z.infer<typeof namingRuleSchema>;
 export const runbookSectionSchema = z.strictObject({
   file: z.string(),
   when: runbookMatchSchema.optional(),
-  /** The story parts this section asks for (`RUNBOOK_STORY_PARTS`). */
-  storyParts: z.array(z.enum(RUNBOOK_STORY_PARTS)).optional(),
+  /**
+   * The card sections every story of a crewmate served this section gives
+   * (docs/runbooks.md, "Card sections"): once a conversation was served it,
+   * the host refuses a story without one, so the ask is kept as a fact and
+   * never parsed from the section's words.
+   */
+  asks: z.array(cardSectionAskSchema).max(8).optional(),
 });
 export type RunbookSection = z.infer<typeof runbookSectionSchema>;
 export const runbookManifestSchema = z.strictObject({
@@ -99,6 +96,8 @@ export const runbookManifestSchema = z.strictObject({
   wakes: z.array(z.enum(RUNBOOK_WAKES)).optional(),
   /** The choices this runbook offers while it is on (`RUNBOOK_OFFERS`). */
   offers: z.array(z.enum(RUNBOOK_OFFERS)).optional(),
+  /** The merge card sections this runbook declares in its own files (docs/runbooks.md, "Card sections"). */
+  cardSections: z.array(cardSectionDeclarationSchema).max(8).optional(),
 });
 export type RunbookManifest = z.infer<typeof runbookManifestSchema>;
 export const runbookViewSchema = z.strictObject({

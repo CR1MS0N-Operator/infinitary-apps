@@ -138,7 +138,7 @@ export const STORY_FILES_RULE =
 
 export const PREPARE_CHANGE_STORY_DESCRIPTION = [
   "why one sentence; whatChanged 1 to 5 one-clause bullets of what a person gains; before and after one sentence each with measured numbers; checked 1 to 6 observed {check, result} facts outside recorded scenarios. With live validation, give one public validationRows [{id, scenario, evidence}] per scenario; the app supplies results and counts. Kept files open only on the merge card, never upload.",
-  "Optional formalVerification says what checking a rule by machine found: rules, 1 to 6 {rule, method property|bounded|proof, cases and seed for property, bound for bounded, breakCheck, unchecked}, or noRule, one line on why no rule must hold in every case. The app writes each rule's strength words from its method and draws the part first under Checked.",
+  "Optional sections, up to 8, add to the merge card: {id, data} for a section your guidance names, data an object matching its runbook's schema, or your own {title, place why|what-changed|before-after|checked|how-it-was-checked|heading, order?, body, text}: body an HTML file read as whatChangedPart is, text 1 to 20 lines for the pull request.",
   WHAT_CHANGED_PART_RULE,
   STORY_FILES_RULE,
   "For each requiredActions entry, whyOnlyYou names what the crew lacks in one line of at most 100 characters. Check available access and tools first. Keep crew work in afterMerge and ask only for consent when that is all you lack.",

@@ -71,6 +71,6 @@ Say what it covered in the words that match the method, and no stronger:
 - a proof: proved for all inputs, only for a complete machine-checked proof of the real code; a proof run with a bound says checked up to that bound.
 
 Never write proved, verified or guaranteed for a sampled or bounded check.
-On a change's merge card, put each rule in the change story's formalVerification part, with method property, bounded or proof and its cases and seed or its bound; the app draws the part under the label Formal verification and writes these covered words from the method, so a proof run with a bound is method bounded.
-A change with no rule gives that part its noRule, one line on why.
+On a change's merge card, give the change story's section formal-verification each rule as its data, with method property, bounded or proof and its cases and seed or its bound; the runbook's own templates draw it under the label Formal verification and write these covered words from the method, so a proof run with a bound is method bounded.
+A change with no rule gives the section formal-verification-none instead, its reason one line on why.
 In the report, open each line about it with "Formal verification:".

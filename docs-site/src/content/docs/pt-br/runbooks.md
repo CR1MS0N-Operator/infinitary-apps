@@ -1,5 +1,5 @@
 ---
-source: fea8f0596c3c765e
+source: a8ceb0826cd4b7a4
 title: Manuais
 description: As orientações escritas que seu imediato e sua tripulação seguem em cada tipo de trabalho, e como ativá-las ou desativá-las, lê-las e criar ou adicionar as suas.
 ---
@@ -97,6 +97,11 @@ Ele aparece em **Seus** e já fica ativado, a não ser que você tenha pedido pa
 
 **Abrir pasta** abre **Sua pasta de manuais** no seu computador.
 Uma mudança em um manual ali chega ao seu imediato e à sua tripulação do mesmo jeito que um interruptor.
+
+Um manual também pode adicionar sua própria seção aos cartões de merge.
+Ele guarda na própria pasta um esquema do que o tripulante informa e um modelo para o cartão e outro para o pull request.
+Peça um ao seu imediato, como "Crie um manual que adicione uma seção Leitor de tela aos cartões de merge, listando cada página lida em voz alta."
+O próximo cartão de merge mostra a seção, sem atualizar o Infinitary.
 
 ## Tornar seu um manual incluído {#make-a-built-in-runbook-yours}
 

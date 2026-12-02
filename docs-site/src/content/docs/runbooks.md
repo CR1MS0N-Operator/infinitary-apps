@@ -97,6 +97,11 @@ It is listed under **Yours** and is on at once, unless you asked for it to start
 **Open folder** opens **Your runbooks folder** on your computer.
 A change to a runbook there reaches your first mate and crew the same way a switch does.
 
+A runbook can also add its own section to merge cards.
+It keeps a schema for what the crewmate gives, and a template each for the card and the pull request, in its own folder.
+Ask your first mate for one, such as "Make a runbook that adds a Screen reader section to merge cards, listing each page read aloud."
+The next merge card shows the section, with no update to Infinitary.
+
 ## Make a built-in runbook yours
 
 Ask your first mate to copy a built-in runbook, such as "Copy Common workflows and make it always plan before building."
