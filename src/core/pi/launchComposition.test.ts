@@ -137,7 +137,13 @@ describe("CompositionStore", () => {
     const db = openInMemoryDatabase();
     const store = new CompositionStore(db);
     const parts = [
-      { kind: "prompt" as const, name: "", bytes: 15, sha256: "0".repeat(64), text: "the base prompt" },
+      {
+        kind: "prompt" as const,
+        name: "",
+        bytes: 15,
+        sha256: "0".repeat(64),
+        text: "the base prompt",
+      },
       { kind: "tool" as const, name: "read", bytes: 4, sha256: "1".repeat(64), text: "tool" },
     ];
     for (const at of [1_000, 2_000]) {
@@ -148,16 +154,24 @@ describe("CompositionStore", () => {
       );
     }
     expect(
-      (db.prepare("SELECT COUNT(*) AS count FROM composition_parts").get() as { count: number }).count,
+      (db.prepare("SELECT COUNT(*) AS count FROM composition_parts").get() as { count: number })
+        .count,
     ).toBe(2);
     expect(
-      (db.prepare("SELECT COUNT(*) AS count FROM composition_snapshots").get() as { count: number }).count,
+      (db.prepare("SELECT COUNT(*) AS count FROM composition_snapshots").get() as { count: number })
+        .count,
     ).toBe(2);
     const rows = db
-      .prepare("SELECT composition_json FROM v_composition_v1 WHERE task_id = 't-compose' ORDER BY at")
+      .prepare(
+        "SELECT composition_json FROM v_composition_v1 WHERE task_id = 't-compose' ORDER BY at",
+      )
       .all() as { composition_json: string }[];
     for (const row of rows) {
-      const assembled = JSON.parse(row.composition_json) as { kind: string; name: string; text: string }[];
+      const assembled = JSON.parse(row.composition_json) as {
+        kind: string;
+        name: string;
+        text: string;
+      }[];
       expect(assembled).toHaveLength(2);
       expect(assembled[0]).toMatchObject({ kind: "prompt", text: "the base prompt" });
       expect(assembled[1]).toMatchObject({ kind: "tool", name: "read", text: "tool" });

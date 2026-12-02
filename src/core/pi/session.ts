@@ -61,7 +61,7 @@ import { stagePluginTrees } from "../session/stagedPlugins";
 import { claimStagingFolder } from "../session/stagingFolders";
 import { PI_CONTROL_PROFILE } from "./controlProfile";
 import { speedRuntime } from "./crewSpeed";
-import { customCacheRetention, customCompaction } from "./customCompaction";
+import { customCompaction } from "./customCompaction";
 import { customPictureContext } from "./customPictureContext";
 
 export { PI_CONTROL_PROFILE } from "./controlProfile";

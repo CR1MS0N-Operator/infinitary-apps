@@ -117,7 +117,7 @@ describe("the Forgejo forge", () => {
   });
 
   it("reads the newest status per context as the change's checks", async () => {
-    answers["GET /repos/o/p/statuses/" + HEAD] = [
+    answers[`GET /repos/o/p/statuses/${HEAD}`] = [
       { context: "tests", status: "success", target_url: "https://ci/1", description: "passed" },
       { context: "tests", status: "pending" },
       { context: "lint", status: "pending" },
