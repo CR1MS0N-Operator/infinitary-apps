@@ -17,6 +17,7 @@ import { migrateOneMergeEffect, restoreCloseControls } from "./cardMigrations";
 import { CardStore } from "./cardStore";
 import { openDatabase } from "./db";
 import { MIGRATIONS } from "./migrations";
+import { dropViews } from "./views";
 
 describe("migrations 24-25 (card lineage and the duplicate label, interaction P1)", () => {
   it("adds card_revisions and three nullable duplicate columns, keeps existing cards, and reverses", () => {
@@ -110,6 +111,7 @@ describe("migrations 24-25 (card lineage and the duplicate label, interaction P1
 
     // Reversible: dropping what 24, 25 (and 29, 41, 52, 54, 55, 56 and 57 on top) added
     // restores the version-23 shape and rows.
+    dropViews(upgraded);
     upgraded.exec(`
       DROP TABLE card_revisions;
       DROP TABLE card_effect_backfill;

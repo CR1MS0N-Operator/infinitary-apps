@@ -154,6 +154,7 @@ const CARD_COLUMNS: CardColumnCase[] = [
     reverse:
       dropCardColumns("pictures_json", "awaiting", "answers_json", "width", "model") +
       REVERSE_THROUGH_57,
+    dropViews: true,
     rows: 2,
   },
   {
@@ -168,6 +169,7 @@ const CARD_COLUMNS: CardColumnCase[] = [
     write: (old, store) => store.upsert({ ...old, id: "card-held", awaiting: "answer" }),
     readBack: (store) => expect(store.get("card-held")?.awaiting).toBe("answer"),
     reverse: dropCardColumns("awaiting", "answers_json", "width", "model") + REVERSE_THROUGH_57,
+    dropViews: true,
     rows: 2,
   },
   {
@@ -193,6 +195,7 @@ const CARD_COLUMNS: CardColumnCase[] = [
         store.resolvedSince(0, 5).find((entry) => entry.card.id === "card-new")?.answers,
       ).toEqual(ANSWERS),
     reverse: dropCardColumns("answers_json", "width", "model") + REVERSE_THROUGH_57,
+    dropViews: true,
     rows: 2,
   },
   {
@@ -206,6 +209,7 @@ const CARD_COLUMNS: CardColumnCase[] = [
     write: (old, store) => store.upsert({ ...old, id: "card-wide", width: "wide" }),
     readBack: (store) => expect(store.get("card-wide")?.width).toBe("wide"),
     reverse: dropCardColumns("width", "model") + REVERSE_THROUGH_57,
+    dropViews: true,
     rows: 2,
   },
   {
@@ -224,6 +228,7 @@ const CARD_COLUMNS: CardColumnCase[] = [
     readBack: (store) =>
       expect(store.get("card-new")).toMatchObject({ meta: "Build it", model: "GPT-6 Sol" }),
     reverse: dropCardColumns("model") + REVERSE_THROUGH_57,
+    dropViews: true,
     rows: 2,
   },
   {
