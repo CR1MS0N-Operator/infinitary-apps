@@ -84,7 +84,13 @@ export type ContractReply =
   /** The model calls the named tool, with `args` or none, and answers once it has the tool's result. */
   | { tool: string; answer: string; args?: Record<string, unknown> }
   /** The model calls the contract tool on every request and never answers. */
-  | "loop";
+  | "loop"
+  /**
+   * A transient overload the backend's retry survives: the first request is
+   * refused 429 once, the rest answer the text, as pi-ai's retryable
+   * transient class (overloaded) reads.
+   */
+  | { overloadOnce: string };
 
 export type ServedRequest = {
   system: string;
@@ -220,6 +226,7 @@ export function startContractApi() {
 
 /** How the stub API plays a reply, in the Anthropic dialect both backends read. */
 export function stubReply(reply: ContractReply): Reply {
+  const state: { refused?: boolean } = {};
   return (request, res) => {
     if (reply === "hang") {
       beginAnthropicStream(res, 300, request.n);
@@ -241,6 +248,21 @@ export function stubReply(reply: ContractReply): Reply {
         "<!DOCTYPE html><html><head><title>Attention Required! | Cloudflare</title></head>" +
           "<body><h1>Sorry, you have been blocked</h1></body></html>",
       );
+      return;
+    }
+    if (typeof reply === "object" && "overloadOnce" in reply) {
+      state.refused = state.refused ?? false;
+      if (!state.refused) {
+        state.refused = true;
+        writeAnthropicError(res, 429, {
+          type: "overloaded_error",
+          message: "overloaded",
+        });
+        return;
+      }
+      beginAnthropicStream(res, 300, request.n);
+      writeAnthropicText(res, 0, reply.overloadOnce);
+      finishAnthropicStream(res, "end_turn", 2);
       return;
     }
     if ("refuse" in reply) {
