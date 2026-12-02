@@ -181,6 +181,7 @@ LEFT JOIN routing_decisions d ON d.id = (
     // payload is published.
     name: "v_task_events_v1",
     columns: ["task_id", "key", "at", "kind", "text", "feed"],
+    // i18n-exempt: SQL, never shown to a person
     select: `SELECT
   e.task_id AS task_id,
   t.key AS key,
@@ -375,6 +376,7 @@ GROUP BY e.task_id, e.tool`,
       "resumed",
       "composition_json",
     ],
+    // i18n-exempt: SQL, never shown to a person
     select: `SELECT
   c.id AS id,
   c.at AS at,

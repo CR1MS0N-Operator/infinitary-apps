@@ -34,7 +34,7 @@ export class ForgejoClient {
   ) {}
 
   get place(): string {
-    return `Forgejo at ${this.host}`;
+    return /* i18n-exempt: an error the crew reads, never a person */ `Forgejo at ${this.host}`;
   }
 
   private async call(
@@ -51,7 +51,7 @@ export class ForgejoClient {
       response = await fetcher(`${this.options.apiBaseUrl}${path}`, {
         method,
         headers: {
-          authorization: `token ${token}`,
+          authorization: /* i18n-exempt: the header Forgejo expects, never a person's words */ `token ${token}`,
           accept: "application/json",
           ...(body === undefined ? {} : { "content-type": "application/json" }),
         },
