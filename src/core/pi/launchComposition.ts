@@ -1,6 +1,16 @@
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
-import type { ResourceLoader, ToolDefinition } from "@earendil-works/pi-coding-agent";
+import {
+  createBashToolDefinition,
+  createEditToolDefinition,
+  createFindToolDefinition,
+  createGrepToolDefinition,
+  createLsToolDefinition,
+  createReadToolDefinition,
+  createWriteToolDefinition,
+  type ResourceLoader,
+  type ToolDefinition,
+} from "@earendil-works/pi-coding-agent";
 import type { SessionSpec } from "../session/session";
 import type { CompositionLaunch, CompositionPart } from "../storage/compositionStore";
 
@@ -32,13 +42,35 @@ function schemaText(tool: ToolDefinition): string {
   });
 }
 
+/** Instantiate the builtin coding tool definition Pi serves under this name. */
+function builtinDefinition(name: string, cwd: string): ToolDefinition | null {
+  switch (name) {
+    case "read":
+      return createReadToolDefinition(cwd) as unknown as ToolDefinition;
+    case "bash":
+      return createBashToolDefinition(cwd) as unknown as ToolDefinition;
+    case "edit":
+      return createEditToolDefinition(cwd) as unknown as ToolDefinition;
+    case "write":
+      return createWriteToolDefinition(cwd) as unknown as ToolDefinition;
+    case "grep":
+      return createGrepToolDefinition(cwd) as unknown as ToolDefinition;
+    case "find":
+      return createFindToolDefinition(cwd) as unknown as ToolDefinition;
+    case "ls":
+      return createLsToolDefinition(cwd) as unknown as ToolDefinition;
+    default:
+      return null;
+  }
+}
+
 /**
  * The composition of the launch the caller is about to open. `tools` is the
  * custom list the session is created with; `builtinNames` names the coding
- * builtins enabled beside them, whose schemas Pi owns and the host cannot
- * read byte-exact - they are recorded by name with the text Pi's version
- * serves them under once their definitions are reachable, empty text for
- * now.
+ * builtins enabled beside them, whose schemas Pi owns: each is instantiated
+ * through Pi's own definition factory and serialized exactly as the custom
+ * tools are, so the record measures what the launch serves. A name Pi has
+ * no factory for records empty text rather than failing the launch.
  */
 export function compositionOf(
   spec: SessionSpec,
@@ -68,7 +100,13 @@ export function compositionOf(
     parts.push(part("tool", tool.name, schemaText(tool)));
   }
   for (const name of builtinNames) {
-    parts.push(part("tool", name, ""));
+    let definition: ToolDefinition | null = null;
+    try {
+      definition = builtinDefinition(name, spec.cwd);
+    } catch {
+      // A definition Pi cannot instantiate for this copy records its name alone.
+    }
+    parts.push(part("tool", name, definition ? schemaText(definition) : ""));
   }
   return {
     backend: "pi",

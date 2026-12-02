@@ -354,7 +354,10 @@ GROUP BY e.task_id, e.tool`,
     // per session launch, with what filled the model's context as a JSON
     // array of parts - prompt, served text, each tool schema, each skill
     // and instruction file, every one with its byte size and hash and the
-    // text itself. `resumed` is null for a fresh conversation.
+    // text itself. The texts are deduplicated in `composition_parts` by
+    // hash, so the view reassembles each launch's parts - the array order
+    // is `json_each`'s array order, the subquery scanning it once per row.
+    // `resumed` is null for a fresh conversation.
     name: "v_composition_v1",
     columns: [
       "id",
@@ -377,7 +380,19 @@ GROUP BY e.task_id, e.tool`,
   c.provider AS provider,
   c.model AS model,
   c.resumed AS resumed,
-  c.composition_json AS composition_json
+  (
+    SELECT json_group_array(
+      json_object(
+        'kind', je.value ->> 'kind',
+        'name', je.value ->> 'name',
+        'bytes', je.value ->> 'bytes',
+        'sha256', je.value ->> 'sha256',
+        'text', COALESCE(p.text, '')
+      )
+    )
+    FROM json_each(c.composition_json) je
+    LEFT JOIN composition_parts p ON p.sha256 = je.value ->> 'sha256'
+  ) AS composition_json
 FROM composition_snapshots c
 LEFT JOIN tasks t ON t.id = c.task_id`,
   },

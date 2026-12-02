@@ -36,26 +36,48 @@ export class CompositionStore {
   constructor(private readonly db: AppDatabase) {}
 
   /**
-   * Record one launch's composition. Nothing deduplicates here: a launch
-   * that re-opens the same conversation is a new row, because the served
-   * text may have changed since it started.
+   * Record one launch's composition. Nothing deduplicates the launch row:
+   * a launch that re-opens the same conversation is a new row, because the
+   * served text may have changed since it started. The parts themselves are
+   * held once per hash in `composition_parts` - the prompt, instructions and
+   * tool schemas repeat nearly byte-identical across a conversation's
+   * launches, and nothing prunes the tables, so each launch's row stores
+   * the part list as references and `v_composition_v1` reassembles the full
+   * texts by joining on the hashes.
    */
   record(taskId: string, launch: CompositionLaunch, at: number): void {
-    this.db
-      .prepare(
+    const write = this.db.transaction(() => {
+      const upsertPart = this.db.prepare(
         // i18n-exempt: SQL, never shown to a person
-        `INSERT INTO composition_snapshots (task_id, at, backend, provider, model, resumed, composition_json)
-         VALUES (?, ?, ?, ?, ?, ?, ?)`,
-      )
-      .run(
-        taskId,
-        at,
-        launch.backend,
-        launch.provider,
-        launch.model,
-        launch.resumed,
-        JSON.stringify(launch.parts),
+        `INSERT OR IGNORE INTO composition_parts (sha256, bytes, text) VALUES (?, ?, ?)`,
       );
+      for (const part of launch.parts) {
+        upsertPart.run(part.sha256, part.bytes, part.text);
+      }
+      this.db
+        .prepare(
+          // i18n-exempt: SQL, never shown to a person
+          `INSERT INTO composition_snapshots (task_id, at, backend, provider, model, resumed, composition_json)
+           VALUES (?, ?, ?, ?, ?, ?, ?)`,
+        )
+        .run(
+          taskId,
+          at,
+          launch.backend,
+          launch.provider,
+          launch.model,
+          launch.resumed,
+          JSON.stringify(
+            launch.parts.map((part) => ({
+              kind: part.kind,
+              name: part.name,
+              bytes: part.bytes,
+              sha256: part.sha256,
+            })),
+          ),
+        );
+    });
+    write();
   }
 }
 
@@ -71,5 +93,14 @@ export const COMPOSITION_TABLE = `
     resumed TEXT,
     composition_json TEXT NOT NULL
   );
-  CREATE INDEX composition_snapshots_task ON composition_snapshots (task_id, at);
+  CREATE INDEX IF NOT EXISTS composition_snapshots_task ON composition_snapshots (task_id, at);
+`;
+
+// i18n-exempt: SQL, never shown to a person
+export const COMPOSITION_PARTS_TABLE = `
+  CREATE TABLE IF NOT EXISTS composition_parts (
+    sha256 TEXT PRIMARY KEY,
+    bytes INTEGER NOT NULL,
+    text TEXT NOT NULL
+  );
 `;
