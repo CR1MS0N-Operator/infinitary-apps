@@ -3,6 +3,7 @@ import { join } from "node:path";
 import { expect, test } from "@playwright/test";
 import { openDatabase } from "../../src/core/storage/db";
 import { SettingsStore } from "../../src/core/storage/settingsStore";
+import { TIERED_STORY_HEADINGS } from "../../src/shared/cardHeadings";
 import {
   FORMAL_VERIFICATION_LABEL,
   formalVerificationNoRuleLine,
@@ -10,6 +11,7 @@ import {
   formalVerificationSummary,
 } from "../../src/shared/formalVerification";
 import * as m from "../../src/shared/i18n/messages.generated";
+import { MERGE_WORDS } from "../../src/shared/vocabulary";
 import { scratchDir } from "../helpers/scratchDirs";
 import { baseEnv } from "../helpers/standInGh";
 import { cardBody } from "./frames";
@@ -30,7 +32,7 @@ import {
   FORMAL_RULE_TITLE,
   formalVerificationStory,
 } from "./scenarios/formalVerificationStory";
-import { clickInBody, factsStrip, showCard, shownCard, stageAtRest } from "./stack";
+import { clickInBody, factsStrip, showCard, shownCard, shownEntry, stageAtRest } from "./stack";
 
 /**
  * INF-8227, the captain's ask to make it obvious that formal verification
@@ -100,7 +102,12 @@ test("a merge card names the rule formal verification checked, or why there was 
       if (process.env.INFINITARY_TASK_EVIDENCE_DIR && test.info().repeatEachIndex === 0)
         await heroShot(app, page, {
           region: block,
-          anchors: [foot.cell("formal")],
+          // The crop runs from the Checked heading to the merge buttons so each
+          // comes in whole, with the foot's Formal verification state between.
+          anchors: [
+            frame.getByRole("heading", { name: TIERED_STORY_HEADINGS[3], exact: true }),
+            shownEntry(page).getByRole("button", { name: MERGE_WORDS.land }),
+          ],
           name: "formal-verification-block",
         });
     });

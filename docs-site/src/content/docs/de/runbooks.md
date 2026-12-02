@@ -71,7 +71,7 @@ Fünf sind anfangs aus, bis du sie einschaltest: **Gebündelte Pull Requests**, 
 - **Erweiterte Architektur**: zeichnet die Teile eines Projekts und ihre Verbindungen und zeigt, was eine Änderung auf dieser Karte verschiebt.
   Sie ist ein Experiment.
 - **Formale Verifikation**: Wenn eine Änderung eine Regel schafft oder ändert, die in jedem Fall gelten muss, etwa wer was darf oder in welcher Reihenfolge Dinge geschehen dürfen, prüft ein Crewmitglied diese Regel am echten Code deines Projekts, standardmäßig über viele erzeugte Fälle, oder mit einem kleinen Modell oder einem Beweis, wo diese passen, und seine Merge-Karte nennt die Regel, wie sie geprüft wurde und was ungeprüft blieb.
-  Die Karte zeigt sie in einem Block mit der Überschrift Formale Verifikation, der sagt, wie stark jede Prüfung war, etwa 2.000 erzeugte Fälle versucht, kein Beweis, und nur bei einem echten Beweis bewiesen schreibt; die Fußzeile der Karte zählt die geprüften Regeln.
+  Die Karte zeigt sie in einem Block mit der englischen Überschrift Formal verification, der auf Englisch sagt, wie stark jede Prüfung war, etwa Tried 2,000 generated cases · not a proof, und nur bei einem echten Beweis Proved for all inputs schreibt; die Fußzeile der Karte zählt die geprüften Regeln.
   Eine Änderung ohne solche Regel kostet nur eine Zeile in ihrem Bericht.
   Sie ist ein Experiment.
 

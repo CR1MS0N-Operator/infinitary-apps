@@ -159,13 +159,34 @@ describe("a story's formal verification part on the card and the pull request", 
         },
       ],
     });
+    // A recorded live validation run, so the block's place above its table is seen.
+    withRule.liveValidation = {
+      label: "Passed live",
+      reason: "The meter loaded every saved reading whole.",
+      revision: 1,
+      live: 1,
+      total: 1,
+      rows: [
+        {
+          id: "load-back",
+          action: "Save a reading in liters and load it back",
+          result: "Passed live",
+          reason: "It loaded back as 4.2 liters.",
+          evidence: [],
+        },
+      ],
+    };
     const card = presentationCardBody(withRule);
     const block = card.indexOf("data-formal-verification");
     expect(block).toBeGreaterThan(card.indexOf("Checked"));
+    expect(block).toBeLessThan(card.indexOf("data-live-validation"));
     expect(block).toBeLessThan(card.indexOf("Meter unit tests"));
     expect(card).toContain("Tried 2,000 generated cases · seed 20261201 · not a proof");
     const markdown = presentationMarkdown(withRule, new Map(), "passed");
     expect(markdown).toContain("**Formal verification** · 1 rule checked by machine");
+    expect(markdown.indexOf("**Formal verification**")).toBeLessThan(
+      markdown.indexOf("Live validation"),
+    );
     expect(markdown).toContain("  - Tried 2,000 generated cases · seed 20261201 · not a proof");
     // The facts after the block start a list of their own, keeping their task boxes.
     expect(markdown).toMatch(/\* Loading a saved meter reading[\s\S]*\n\n- \[x\] Meter unit tests/);

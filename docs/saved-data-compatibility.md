@@ -317,6 +317,14 @@ An older build reads a card's files with `origin` as unreadable, because its sch
 An older build refuses to show or republish a saved story with `files` for the same reason, so a change prepared with files waits for a build that knows the field, or for a new story revision without them.
 The format revision therefore stays at 1.
 
+## A formal verification part on a story
+
+A saved change story may carry an optional `formalVerification` part (`docs/forge.md`, "A formal verification part"): its rules, or one no-rule reason.
+The story is saved in the task's delivery JSON, so no migration adds it, and stories saved before it read the same.
+A task's delivery may also carry `servedStoryParts`, the story parts its crewmate's served guidance asks for; a task without it is never refused for a missing part.
+An older build refuses to show or republish a saved story with `formalVerification`, because its schema is strict, so such a change waits for a build that knows the field, or for a new story revision without it.
+The format revision therefore stays at 1.
+
 ## Text files a card's choice sent
 
 What a card's field sent with a choice (`ChoiceCarriedRecord`) may carry an optional `sentFiles`: each text file by name, size and whether it was pasted (docs/composer.md, "Files you sent").
