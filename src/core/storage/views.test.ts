@@ -11,6 +11,7 @@ import {
   openInMemoryDatabase,
   TASK_RECORD_RETIREMENT_VERSION,
 } from "./db";
+import { TaskRepetitionStore } from "./taskRepetitionStore";
 import { LEDGER_VIEWS } from "./views";
 
 /**
@@ -73,6 +74,7 @@ const PINNED: Record<(typeof SQL_VIEWS)[number], string[]> = {
     "cache_read",
     "cache_write",
     "cost",
+    "reasoning",
   ],
   v_feed_v1: ["at", "kind", "text", "task_key"],
   v_quota_windows_v1: [
@@ -91,6 +93,16 @@ const PINNED: Record<(typeof SQL_VIEWS)[number], string[]> = {
   v_routing_v1: ["at", "task_id", "key", "provider", "model", "bucket", "served", "rule"],
   v_projects_v1: ["id", "key", "name", "archived"],
   v_repos_v1: ["id", "name", "kind", "delivery", "autonomy", "rigor"],
+  v_tool_calls_v1: [
+    "task_id",
+    "key",
+    "tool",
+    "calls",
+    "operations",
+    "failed",
+    "first_at",
+    "latest_at",
+  ],
 };
 
 const MIN = 60_000;
@@ -169,6 +181,8 @@ function migratedFixture(): AppDatabase {
     )
     .run(T0 + 4 * MIN);
   const usage = before.prepare(
+    // Written in the columns this schema had, as that version wrote it; the
+    // reasoning count joins the row after reopening, where the column exists.
     "INSERT INTO usage_events (task_id, account_id, provider, model, input, output, cache_read, cache_write, cost, at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
   );
   usage.run(
@@ -241,7 +255,13 @@ function migratedFixture(): AppDatabase {
     .prepare("INSERT INTO activity_events (kind, text, at) VALUES (?, ?, ?)")
     .run("you", "you · ship it", T0 + 8 * MIN);
   before.close();
-  return openDatabase(dir);
+  const reopened = openDatabase(dir);
+  // The builder's record carried reasoning counts, as `UsageStore.record`
+  // writes them where the session reports them.
+  reopened
+    .prepare("UPDATE usage_events SET reasoning = 800 WHERE task_id = 't-build'")
+    .run();
+  return reopened;
 }
 
 describe("the published views", () => {
@@ -311,6 +331,7 @@ describe("the published views", () => {
         input: 1200,
         output: 300,
         cost: 0.12,
+        reasoning: 800,
       }),
       expect.objectContaining({
         task_id: "firstmate",
@@ -321,6 +342,8 @@ describe("the published views", () => {
         account_label: null,
         cache_read: null,
         cost: null,
+        // No reasoning recorded stays null, never zero.
+        reasoning: null,
       }),
     ]);
     expect(JSON.stringify(usage)).not.toContain("acct_");
@@ -371,6 +394,57 @@ describe("the published views", () => {
     expect(all(db, "SELECT key, archived FROM v_projects_v1 ORDER BY key")).toEqual(
       expect.arrayContaining([expect.objectContaining({ archived: 0 })]),
     );
+  });
+
+  it("ranks completed tool calls per task and tool in v_tool_calls_v1", () => {
+    const db = openInMemoryDatabase();
+    const tasks = new TaskService({ db, repos: { get: () => undefined }, strict: true });
+    seedTask(tasks, { id: "t-tools", title: "Rank the tools", status: "idle" });
+    const store = new TaskRepetitionStore(db);
+    const observe = (stream: string, sequence: number, at: number, toolName: string, failed?: boolean) =>
+      store.consume(
+        "t-tools",
+        {
+          type: "tool_observation",
+          stream,
+          sequence,
+          source: `${stream}:c${sequence}`,
+          at,
+          fact: {
+            kind: "completed",
+            callId: `call-${stream}-${sequence}`,
+            toolName,
+            operation: `${toolName}:op${sequence % 2}`,
+            result: "r",
+            ...(failed === undefined ? {} : { failed }),
+          },
+        },
+        () => {},
+      );
+    observe("s1", 1, T0, "bash", false);
+    observe("s1", 2, T0 + MIN, "bash", true);
+    observe("s1", 3, T0 + 2 * MIN, "read", false);
+    observe("s2", 1, T0 + 3 * MIN, "bash", undefined);
+    const rows = all(
+      db,
+      "SELECT * FROM v_tool_calls_v1 WHERE task_id = 't-tools' ORDER BY tool",
+    );
+    expect(rows).toEqual([
+      expect.objectContaining({
+        tool: "bash",
+        // Every completion counts, identical operations included; operations
+        // counts the distinct ones.
+        calls: 3,
+        operations: 2,
+        // One call said it failed; one never said, which does not count as either.
+        failed: 1,
+        first_at: T0,
+        latest_at: T0 + 3 * MIN,
+      }),
+      expect.objectContaining({ tool: "read", calls: 1, operations: 1, failed: 0 }),
+    ]);
+    // The task's key names the row, as the usage rows do.
+    expect((rows[0] as { key: string }).key).toMatch(/-1$/);
   });
 
   it("says in v_feed_v1 exactly what the feed read says", () => {

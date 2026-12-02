@@ -19,6 +19,21 @@ export const REPETITION_TABLES = `
   );
 `;
 
+/**
+ * One row per completed tool call, written inside `consume`'s ordering
+ * transaction, so the published tool-call read ranks every call rather
+ * than the merged streak rows. Its own migration: `REPETITION_TABLES`
+ * already ran on existing databases. Nothing is reversible for rows already
+ * consumed; dropping the table reverses the schema.
+ */
+export const TOOL_CALL_EVENTS_TABLE = `
+  CREATE TABLE tool_call_events (
+    task_id TEXT NOT NULL REFERENCES tasks(id) ON DELETE CASCADE, stream TEXT NOT NULL, sequence INTEGER NOT NULL,
+    at REAL NOT NULL, tool TEXT NOT NULL, operation TEXT NOT NULL, failed INTEGER,
+    PRIMARY KEY (task_id, stream, sequence)
+  );
+`;
+
 type Operation = {
   result: string;
   tool: string;
@@ -65,6 +80,22 @@ export class TaskRepetitionStore {
         prepared(this.db, "DELETE FROM task_repetitions WHERE task_id = ?").run(task);
       } else {
         const fact = event.fact;
+        // Every completed call lands once, in the same ordering transaction
+        // as the streak: the published tool-call read ranks from it, never
+        // from the streak rows, which merge identical operations.
+        prepared(
+          this.db,
+          `INSERT INTO tool_call_events (task_id, stream, sequence, at, tool, operation, failed)
+           VALUES (?, ?, ?, ?, ?, ?, ?)`,
+        ).run(
+          task,
+          event.stream,
+          event.sequence,
+          event.at,
+          fact.toolName,
+          fact.operation,
+          fact.failed === undefined ? null : fact.failed ? 1 : 0,
+        );
         const previous = prepared(
           this.db,
           "SELECT * FROM task_repetitions WHERE task_id = ? AND operation = ?",

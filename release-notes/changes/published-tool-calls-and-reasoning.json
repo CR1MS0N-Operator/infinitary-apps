@@ -1,0 +1,19 @@
+{
+  "entries": [
+    {
+      "id": "published-tool-calls-and-reasoning",
+      "kind": "feature",
+      "area": "other",
+      "title": "Panels can read tool-call counts and reasoning tokens from the record",
+      "body": "The record the app publishes to personal panels now carries each usage row's reasoning tokens, and a new view ranks the tools your first mate and crewmates call, per task, with how often a call failed. Panels you build can chart how the crew actually works.",
+      "noPicture": "This changes what the record publishes, not how any view looks.",
+      "docsSite": [
+        "panels"
+      ],
+      "provenance": {
+        "origin": "change"
+      }
+    }
+  ],
+  "exclusions": []
+}

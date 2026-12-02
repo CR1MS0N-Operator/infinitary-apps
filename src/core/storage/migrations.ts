@@ -46,7 +46,7 @@ import {
   retireReviewEdges,
 } from "./taskRecordMigrations";
 import { migrateTaskRecordRetirement } from "./taskRecordProjection";
-import { REPETITION_TABLES } from "./taskRepetitionStore";
+import { REPETITION_TABLES, TOOL_CALL_EVENTS_TABLE } from "./taskRepetitionStore";
 import { migratePublishedViews } from "./views";
 
 /**
@@ -1667,6 +1667,13 @@ export const MIGRATIONS: readonly Migration[] = [
   // Plan chains saved before the careful review ticks take the tick reading
   // once (docs/saved-data-compatibility.md); its own comment says what and how to undo it.
   stampPlanChainTicks,
+  // One row per completed tool call (round 2 composition-truth plan): the
+  // published `v_tool_calls_v1` ranks from it, never from the merged streak
+  // rows. `TaskRepetitionStore.consume` is the only writer, inside the same
+  // ordering transaction as the streak; rows already consumed before this
+  // migration are not reconstructed - the transcript journal's replay would
+  // double-count them. Dropping the table reverses it.
+  TOOL_CALL_EVENTS_TABLE,
 ];
 
 /**
