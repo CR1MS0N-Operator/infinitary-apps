@@ -72,6 +72,27 @@ const WRITE_GRAMMAR: Record<ApiDialect, WriteGrammar> = {
     },
   },
   // Data Center's paths name their API first: `api/pull-requests/3/merge`.
+  // Forgejo's REST mirrors GitHub's paths.
+  forgejo: {
+    merges: (rest) =>
+      /^pulls\/\d+\/(?:merge(?:-async)?|update-branch)(?:\/|$)/.test(rest) ||
+      rest === "merges" ||
+      rest === "merge-upstream",
+    branchOf: async ({ rest, data, readDefault, refuse }) => {
+      if (/^git\/refs\/heads\//.test(rest)) return rest.slice("git/refs/heads/".length);
+      if (rest === "git/refs" && typeof data.ref === "string" && data.ref.startsWith("refs/heads/"))
+        return data.ref.slice("refs/heads/".length);
+      if (/^branches\/.+\/rename$/.test(rest)) {
+        const branch = rest.slice("branches/".length, -"/rename".length);
+        const name = await readDefault();
+        if (branch === name || data.new_name === name) refuse();
+        return undefined;
+      }
+      if (/^contents(?:\/|$)/.test(rest))
+        return typeof data.branch === "string" ? data.branch : await readDefault();
+      return undefined;
+    },
+  },
   "bitbucket-data-center": {
     // Auto-merge (8.15+) merges later at whatever version is there; ref sync
     // brings a fork's branch up to date with its origin, as merge-upstream does.

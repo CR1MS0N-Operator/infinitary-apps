@@ -115,6 +115,12 @@ const KIND_API: Record<
       restDescription(action, "Bitbucket Cloud", "/2.0", "/repositories/{workspace}?role=member"),
     runEvents: false,
   },
+  // Forgejo's REST mirrors GitHub's paths; its actions API is Forgejo
+  // Actions', read as runs like GitHub's.
+  forgejo: {
+    description: (action, label) => action.description.replaceAll("GitHub", label),
+    runEvents: true,
+  },
   "bitbucket-data-center": {
     description: (action) =>
       restDescription(

@@ -80,6 +80,21 @@ const NATIVE = {
       throw new Error("Bitbucket keeps no pictures in a description.");
     },
   },
+  /**
+   * Forgejo keeps no pictures in a description the app can address ahead
+   * of an upload; its stories keep their media on the card, as Bitbucket's do.
+   */
+  forgejo: {
+    url: (_value: unknown): string | undefined => undefined,
+    recording: (url: string, alt: string) => `![${markdown(alt)}](${url})`,
+    altParagraph: false,
+    /** No documented limit; kept within half of GitHub's, as Bitbucket's. */
+    bodyLimit: 32_768,
+    commentLimit: 32_768,
+    sizingUrl: (_mediaType: AttachmentMediaType): string => {
+      throw new Error("Forgejo keeps no pictures in a description.");
+    },
+  },
 } as const satisfies Record<ChangeRequestKind, object>;
 
 function nativeOf(hostOrKind: string) {

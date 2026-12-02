@@ -162,6 +162,13 @@ const FORGE_PLACES: Record<
       return repository("repositories", first, second, rest);
     },
   },
+  // Forgejo's REST mirrors GitHub's `repos/{owner}/{repo}` paths.
+  forgejo: {
+    of: ([root, first, second, ...rest]) => {
+      if (root !== "repos" || !first || !second) return undefined;
+      return repository("repos", first, second, rest);
+    },
+  },
   // `/rest/{api}/{version}/projects/{KEY}/repos/{slug}`, or `/users/{slug}` for `~slug`, a person's own project keyed by their user slug.
   "bitbucket-data-center": {
     of: ([rest, api, version, root, owner, repos, slug, ...after]) => {

@@ -228,7 +228,7 @@ export function autonomyForRecord(
  */
 export const repoHostSchema = z
   .object({
-    kind: z.enum(["github", "gitlab", "bitbucket", "git"]),
+    kind: z.enum(["github", "gitlab", "bitbucket", "forgejo", "git"]),
     name: z.string().nullable(),
   })
   .nullable();

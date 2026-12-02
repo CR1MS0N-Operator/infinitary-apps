@@ -24,7 +24,7 @@ import {
   serverFactsAt,
 } from "./forgeKinds.ts";
 
-export type ForgeKind = "github" | "gitlab" | "bitbucket" | "git" | "none";
+export type ForgeKind = "github" | "gitlab" | "bitbucket" | "forgejo" | "git" | "none";
 
 export type ForgeOrigin = {
   kind: ForgeKind;
@@ -40,6 +40,8 @@ const PUBLIC_HOSTS: Record<string, ForgeKind> = {
   "github.com": "github",
   "gitlab.com": "gitlab",
   "bitbucket.org": "bitbucket",
+  // Codeberg is the one public host running Forgejo.
+  "codeberg.org": "forgejo",
 };
 
 /** github.com: the one GitHub host the app's own GitHub sign-in (the code) is for. */

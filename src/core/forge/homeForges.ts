@@ -36,6 +36,9 @@ import { bitbucketApiBaseFor } from "./providers/bitbucket/client";
 import { readDataCenterOpenChanges } from "./providers/bitbucket/dataCenterChanges";
 import { bitbucketDataCenterBaseFor } from "./providers/bitbucket/dataCenterClient";
 import { DataCenterForge } from "./providers/bitbucket/dataCenterForge";
+import { readForgejoOpenChanges } from "./providers/forgejo/changes";
+import { forgejoApiBaseFor } from "./providers/forgejo/client";
+import { ForgejoForge } from "./providers/forgejo/forgejoForge";
 import { readOpenChanges } from "./providers/github/changes";
 import { GitHubForge, githubApiBaseFor } from "./providers/github/githubForge";
 import { readGitLabOpenChanges } from "./providers/gitlab/changes";
@@ -177,14 +180,24 @@ export function startHomeForges(options: {
       onSignInRejected: () => forgeSignIns.rejected(forgeHost),
     });
   };
-  // Which forge serves each kind of host: GitHub's and GitLab's, each on its
-  // public host and on the person's own server, and Bitbucket's, Cloud's at
-  // bitbucket.org and Data Center's on a server. A kind with none here is a
-  // plain Git host.
+  const forgejoForge = (location: ForgeLocation): Forge => {
+    const forgeHost = location.host ?? "";
+    return new ForgejoForge(location, {
+      namingRule,
+      token: () => forgeSignIns.token(forgeHost),
+      apiBaseUrl: forgejoApiBaseFor(forgeHost, forgeEndpoints),
+      onSignInRejected: () => forgeSignIns.rejected(forgeHost),
+    });
+  };
+  // Which forge serves each kind of host: GitHub's, GitLab's, Bitbucket's
+  // (Cloud at bitbucket.org and Data Center on a server) and Forgejo's,
+  // each on the person's own server or its public host where it has one.
+  // A kind with none here is a plain Git host.
   const kindForges: Record<ChangeRequestKind, (location: ForgeLocation) => Forge> = {
     github: githubForge,
     gitlab: gitlabForge,
     bitbucket: bitbucketForge,
+    forgejo: forgejoForge,
   };
   const forgeBindings: ForgeBindings = kindForges;
   const resolve = createForgeResolver(forgeBindings);
@@ -254,6 +267,13 @@ export function startHomeForges(options: {
       ChangeRequestKind,
       (forgeHost: string, token: string) => Promise<ForgeChangeRow[]>
     > = {
+      forgejo: (forgeHost, token) =>
+        readForgejoOpenChanges({
+          host: forgeHost,
+          token: async () => token,
+          apiBaseUrl: forgejoApiBaseFor(forgeHost, forgeEndpoints),
+          onSignInRejected: () => forgeSignIns.rejected(forgeHost),
+        }),
       github: async (forgeHost, token) => {
         try {
           return await readOpenChanges({

@@ -28,8 +28,14 @@ This is the one home of what the seam is in the code.
 A `Forge` is per repository.
 `createForgeResolver` in `src/core/forge/index.ts` picks it from the repository's `host`, which the registry stamps from its `origin` through `forgeOf` (`src/shared/forge.ts`) at insert and migration 40 backfilled for older rows (logged in `forge_backfill`).
 The composition root binds an implementation per kind (`ForgeBindings`); a kind with none is a plain host.
-GitHub, GitLab and Bitbucket are bound; they are the kinds with change requests (`hasChangeRequests`, `src/shared/forge.ts`), which the merge path, the kept merge approval and the settle words read instead of naming GitHub.
+GitHub, GitLab, Bitbucket and Forgejo are bound; they are the kinds with change requests (`hasChangeRequests`, `src/shared/forge.ts`), which the merge path, the kept merge approval and the settle words read instead of naming GitHub.
+Forgejo runs on the person's own server, and on Codeberg, the one public host that runs it ("Forgejo" below); the captain asked for it beside GitHub.
 Bitbucket is Bitbucket Cloud at bitbucket.org ("Bitbucket sign-in and projects" and "Bitbucket pull requests" below), and Bitbucket Data Center 8.19 or newer at any other address ("Bitbucket Data Center" below).
+
+## Forgejo
+
+Forgejo (and a compatible Gitea) on the person's own server, added by its address with a token the person makes under their user settings' applications (`providers/forgejo/`): the token signs in as `Authorization: token`, and asking the server who it is (`GET /api/v1/user`) is both the sign-in check and its health. Codeberg, the one public host running Forgejo, signs in the same way.
+Its pull requests are `#N` under `pulls/`; its merge carries the pull request's head version (`head_commit_id`), so merges pin as GitHub's do. Its checks are the commit statuses on the head, the newest per context, which Forgejo Actions and outside services post; it has no check-run logs, artifacts or releases of its own, no contributions and no attachments, and batched pull requests are not offered on it. Its merge strategies are read from the repository's own settings (`allow_merge_commits`, `allow_squash_commits`, `allow_rebase`), never assumed. The `forge.changes` read lists the person's repositories and each one's open pull requests, since the server has no cross-repository listing.
 
 ## Contributing through an owned fork
 
