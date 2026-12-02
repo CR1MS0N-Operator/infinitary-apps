@@ -332,12 +332,12 @@ export class ForgejoForge implements Forge {
   async mergeWays(): Promise<MergeWays> {
     const repo = await this.client.get<{
       allow_merge_commits?: boolean;
-      allow_squash_commits?: boolean;
+      allow_squash_merge?: boolean;
       allow_rebase?: boolean;
     } | null>(this.repoPath());
     return {
       merge: repo?.allow_merge_commits !== false,
-      squash: repo?.allow_squash_commits !== false,
+      squash: repo?.allow_squash_merge !== false,
       rebase: repo?.allow_rebase === true,
     };
   }
