@@ -29,7 +29,6 @@ import {
   crewmateEvidenceDir,
   crewmateTempDir,
 } from "../paths";
-import { CODEX_INSTRUCTIONS } from "../pi/codexInstructions";
 import { catalogRefreshesSettled, createModelRuntime } from "../pi/modelRuntime";
 import { createPiSessionFactory } from "../pi/sessionFactory";
 import { languageCompletionHeadings } from "../prompts/captainLanguage";
@@ -417,6 +416,9 @@ it.each(priceSteps)(
 // A user's report: GPT-6.2 never reuses a request's `instructions` from its
 // prompt cache, so every request of a crewmate's conversation paid for its
 // whole instructions again, while the input's leading items are reused.
+// Pi 1.7.0 sends the system prompt in a leading developer item of the input
+// and drops the top-level field altogether (pi-ai #12273): this test holds
+// that wire shape, since the field's return would pay the instructions again.
 it("a crewmate's real Pi session on Codex sends its instructions first in the conversation", async () => {
   const requests: Record<string, unknown>[] = [];
   const server = createServer((_req, res) => res.writeHead(404).end());
@@ -491,13 +493,11 @@ it("a crewmate's real Pi session on Codex sends its instructions first in the co
     await session.prompt("Build the parser.");
     await session.prompt("Now the tests.");
     const [first, second] = requests;
-    expect(requests.map((request) => request.instructions)).toEqual([
-      CODEX_INSTRUCTIONS,
-      CODEX_INSTRUCTIONS,
-    ]);
-    const opening = (first?.input as { role: string; content: string }[] | undefined)?.[0];
-    expect(opening?.role).toBe("developer");
-    expect(opening?.content).toContain(spec.instructions.base);
+    expect(requests.map((request) => request.instructions)).toEqual([undefined, undefined]);
+    const opening = (first?.input as { role: string; content?: unknown }[] | undefined)?.find(
+      (item) => item.role === "developer" && typeof item.content === "string",
+    );
+    expect(opening?.content as string).toContain(spec.instructions.base);
     // The second request continues the first on the same socket: it sends
     // only the new message, so the instructions stay in the reused prefix.
     expect(second?.previous_response_id).toBe("resp_1");

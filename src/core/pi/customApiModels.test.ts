@@ -14,10 +14,15 @@ import { catalogRefreshesSettled } from "./modelRuntime";
  * protocol's own provider too, fetched with no key and kept for the next launch.
  */
 
-/** pi.dev's own Anthropic entry for Claude Fable 5.2, as it answered on 2026-11-17. */
-const PI_DEV_FABLE_52 = {
-  id: "claude-fable-5-2",
-  name: "Claude Fable 5.2",
+/**
+ * pi.dev's own Anthropic entry for Claude Fable 5.2, as it answered on
+ * 2026-11-17, renamed to the unreleased Fable 5.3: the bundled catalog has
+ * carried Fable 5.2 since pi-ai 1.7.0, so only a generation past the pin can
+ * stand in for "a model only pi.dev's catalog holds".
+ */
+const PI_DEV_FABLE_53 = {
+  id: "claude-fable-5-3",
+  name: "Claude Fable 5.3",
   api: "anthropic-messages",
   provider: "anthropic",
   baseUrl: "https://api.anthropic.com",
@@ -44,7 +49,8 @@ const PI_DEV_FABLE_52 = {
   promptCache: { short: 300, long: 3600 },
   type: "chat",
 };
-const PI_DEV_LAST_MODIFIED = "Tue, 17 Nov 2026 09:23:10 GMT";
+// Newer than the pinned catalog's generation stamp, or the overlay never lands.
+const PI_DEV_LAST_MODIFIED = "Tue, 15 Dec 2026 09:23:10 GMT";
 
 const servers: Server[] = [];
 afterEach(async () => {
@@ -67,7 +73,7 @@ async function standInCatalog(asked: { path: string; authorization?: string }[])
       "content-type": "application/json",
       "last-modified": PI_DEV_LAST_MODIFIED,
     });
-    response.end(JSON.stringify([PI_DEV_FABLE_52]));
+    response.end(JSON.stringify([PI_DEV_FABLE_53]));
   });
   await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
   servers.push(server);
@@ -84,7 +90,7 @@ it("lists a model only pi.dev's catalog holds, fetched with no key for the conne
 
   // The release's own catalog stops before Fable 5.2.
   expect(customCapabilityProfiles().map((profile) => profile.id)).not.toContain(
-    "anthropic/claude-fable-5-2",
+    "anthropic/claude-fable-5-3",
   );
 
   const source = new CustomApiCatalog({ modelsStorePath, catalogBaseUrl });
@@ -95,17 +101,17 @@ it("lists a model only pi.dev's catalog holds, fetched with no key for the conne
 
   const catalog = source.models();
   expect(customCapabilityProfiles(catalog)).toContainEqual({
-    id: "anthropic/claude-fable-5-2",
-    label: "Claude Fable 5.2 · anthropic",
+    id: "anthropic/claude-fable-5-3",
+    label: "Claude Fable 5.3 · anthropic",
     protocol: "anthropic-messages",
     cacheRetentions: ["none", "short", "long"],
   });
   // What Save captures is pi.dev's own reasoning settings, minus its fallback list.
-  const { allowedFallbackModels: _, ...compat } = PI_DEV_FABLE_52.compat;
-  expect(customCapabilities("anthropic-messages", "anthropic/claude-fable-5-2", catalog)).toEqual({
-    profile: "anthropic/claude-fable-5-2",
+  const { allowedFallbackModels: _, ...compat } = PI_DEV_FABLE_53.compat;
+  expect(customCapabilities("anthropic-messages", "anthropic/claude-fable-5-3", catalog)).toEqual({
+    profile: "anthropic/claude-fable-5-3",
     reasoning: true,
-    thinkingLevelMap: PI_DEV_FABLE_52.thinkingLevelMap,
+    thinkingLevelMap: PI_DEV_FABLE_53.thinkingLevelMap,
     compat,
     cacheRetentions: ["none", "short", "long"],
   });
@@ -118,7 +124,7 @@ it("lists a model only pi.dev's catalog holds, fetched with no key for the conne
   const next = new CustomApiCatalog({ modelsStorePath, catalogBaseUrl });
   await next.want(["anthropic-messages"]);
   expect(customCapabilityProfiles(next.models()).map((profile) => profile.id)).toContain(
-    "anthropic/claude-fable-5-2",
+    "anthropic/claude-fable-5-3",
   );
   await catalogRefreshesSettled();
   expect(asked).toHaveLength(1);
