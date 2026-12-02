@@ -1934,6 +1934,18 @@ The saved part counts toward the story's 60,000-character limit, and a changed p
 The pull request and the squash message keep the `whatChanged` bullets, because a description cannot run the part and the commit needs words; the part's pictures are never uploaded.
 A crewmate that wants a drawing in the pull request adds a picture of it as a view.
 
+### A formal verification part
+
+A story may carry `formalVerification` (`src/shared/formalVerification.ts`): up to six rules the change checked by machine, or one `noRule` reason saying why it makes or changes no rule that must hold in every case, never both.
+Each rule has its sentence, its method (`property`, `bounded` or `proof`), a property test's cases and seed or a bounded check's bound, the break check and what it leaves unchecked; the schema refuses numbers that do not belong to the method.
+The app writes each rule's strength words from the method alone: "Tried N generated cases · seed S · not a proof", "Checked every case up to B · not a proof", and "Proved for all inputs" only for a declared proof, so neither the card nor the pull request says proved, verified or guaranteed for a sampled or bounded check.
+The merge card draws the rules first under Checked, above Live validation, in a block labeled Formal verification with the rule count; the pull request carries the same block as a nested list, whose items take a different bullet from the checked facts after it so the two lists stay apart.
+The merge card's foot shows a Formal verification state with the rule count, in the captain's language, while the story at the offered version names rules; its rest text names each rule with its strength words.
+A `noRule` reason is one line, first under How it was checked, and adds no block and no foot state.
+The block and the line keep the story's English outline, as a saved story does (`docs/i18n.md`).
+A computer whose home predates the part (`formal-verification-part`) refuses such a story before sending it, as it does a story's files.
+A task served the Formal verification runbook's crew section has a story without the part refused at prepare (`docs/runbooks.md`, "Built-ins").
+
 ### Files on a merge card
 
 A story may name files the merge card offers the captain to save (INF-7850): the change's own files, and files made from a version of it, such as a render.

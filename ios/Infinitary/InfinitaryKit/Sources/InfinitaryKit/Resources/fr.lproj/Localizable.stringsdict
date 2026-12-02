@@ -3297,6 +3297,24 @@
       <string>%3$@ : %1$ld tâches, trop peu pour une médiane (au moins %2$@)</string>
     </dict>
   </dict>
+  <key>settleFormalVerificationRules</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>%1$ld règle</string>
+      <key>many</key>
+      <string>%1$ld règles</string>
+      <key>other</key>
+      <string>%1$ld règles</string>
+    </dict>
+  </dict>
   <key>shellGateFreshCheckLine</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>

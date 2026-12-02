@@ -6,6 +6,11 @@
   "settleDiscardedPullOpenThen": "破棄しました。プルリクエストはプロジェクトの保管先でまだ開いています：{problem}。{followup}",
   "settleDiscarding": "破棄中",
   "settleDiscardingAfterTurn": "担当の乗組員が今の作業を終えたら破棄します",
+  "settleFormalVerification": "形式検証",
+  "settleFormalVerificationRules": {
+    "plural": "count",
+    "other": "{count} 件のルール"
+  },
   "settleMerging": "マージ中",
   "settleMergingAfterTurn": "担当の乗組員が今の作業を終えたらマージします",
   "settleMergingChange": "{change} をマージ中",

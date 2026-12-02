@@ -6,6 +6,12 @@
   "settleDiscardedPullOpenThen": "Verworfen. Sein Pull Request ist dort, wo das Projekt liegt, noch offen: {problem}. {followup}",
   "settleDiscarding": "Wird verworfen",
   "settleDiscardingAfterTurn": "Wird verworfen, sobald sein Crewmitglied mit seiner aktuellen Arbeit fertig ist",
+  "settleFormalVerification": "Formale Verifikation",
+  "settleFormalVerificationRules": {
+    "plural": "count",
+    "one": "{count} Regel",
+    "other": "{count} Regeln"
+  },
   "settleMerging": "Wird zusammengeführt",
   "settleMergingAfterTurn": "Wird zusammengeführt, sobald sein Crewmitglied mit seiner aktuellen Arbeit fertig ist",
   "settleMergingChange": "{change} wird zusammengeführt",

@@ -1,0 +1,92 @@
+import type { ChangePresentationDraft } from "../../../src/shared/changePresentation";
+import { FORMAL_VERIFICATION_ASKED } from "../../../src/shared/formalVerification";
+import type { ScriptedCall } from "../../helpers/scriptedCalls";
+import type { Scenario } from "../mockProvider";
+import { MOCK_GITHUB_STORY, mockStory } from "./changeStory";
+import { mergeShellCall, mergeShellTurn } from "./mergeShell";
+
+/**
+ * INF-8227: a scripted crewmate on a local project commits and shows its
+ * merge card with a story that names what formal verification found: one
+ * rule checked by a property test, or no rule and why. A third shows its
+ * card first with no part while the formal-verification runbook is on, is
+ * refused, and shows it again with its no-rule reason. A hermetic replay of
+ * the host's part, not a claim that a live model writes a good rule.
+ */
+export const FORMAL_RULE_MARKER = "show the meter card with its checked rule";
+export const FORMAL_NO_RULE_MARKER = "show the meter card with no rule";
+export const FORMAL_ASKED_MARKER = "show the meter card the guidance asks about";
+
+export const FORMAL_RULE_TITLE = "fix: saved meter readings load back whole";
+export const FORMAL_NO_RULE_TITLE = "fix: the meter label reads Reading";
+export const FORMAL_ASKED_TITLE = "fix: the meter label keeps its unit";
+
+export const FORMAL_RULE = {
+  rule: "Loading a saved meter reading gives back exactly the reading that was saved, unit included.",
+  method: "property" as const,
+  cases: 2000,
+  seed: "20261201",
+  breakCheck: "Dropping the unit on save failed 37 of 2,000 cases, then the code was restored.",
+  unchecked: "Readings saved by an earlier version of the meter.",
+};
+export const FORMAL_NO_RULE_REASON =
+  "This change only renames a label, so no rule must hold in every case.";
+
+type Story = typeof MOCK_GITHUB_STORY & Partial<ChangePresentationDraft>;
+const NO_RULE: Story = {
+  ...MOCK_GITHUB_STORY,
+  checked: [{ check: "Labels", result: "The catalog check passed." }],
+  formalVerification: { noRule: FORMAL_NO_RULE_REASON },
+};
+const STORIES: Record<string, { title: string; file: string; stories: Story[] }> = {
+  [FORMAL_RULE_MARKER]: {
+    title: FORMAL_RULE_TITLE,
+    file: "reading",
+    stories: [
+      {
+        ...MOCK_GITHUB_STORY,
+        checked: [{ check: "Meter unit tests", result: "12 of 12 passed three runs in a row." }],
+        formalVerification: { rules: [FORMAL_RULE] },
+      },
+    ],
+  },
+  [FORMAL_NO_RULE_MARKER]: { title: FORMAL_NO_RULE_TITLE, file: "label", stories: [NO_RULE] },
+  // The first story says nothing of formal verification; the second answers the refusal.
+  [FORMAL_ASKED_MARKER]: {
+    title: FORMAL_ASKED_TITLE,
+    file: "unit",
+    stories: [{ ...MOCK_GITHUB_STORY, checked: NO_RULE.checked }, NO_RULE],
+  },
+};
+
+export const formalVerificationStory: Scenario =
+  () =>
+  ({ body, isFirstmate, wantsStream }) => {
+    if (isFirstmate || !wantsStream) return undefined;
+    const marker = Object.keys(STORIES).find((each) => body.includes(each));
+    const chosen = marker ? STORIES[marker] : undefined;
+    if (!marker || !chosen) return undefined;
+    const { results, pending } = mergeShellTurn(body, marker);
+    if (pending) return { text: "" };
+    const card = (story: Story): ScriptedCall => ({
+      name: "show_merge_card",
+      args: { id: `merge-${chosen.file}`, story: mockStory(chosen.title, results[0], story) },
+    });
+    const [first, retry] = chosen.stories;
+    if (!first) return undefined;
+    const steps: ScriptedCall[] = [
+      mergeShellCall(
+        body,
+        `printf '${chosen.file}\\n' > ${chosen.file}.txt && git add ${chosen.file}.txt && git commit -m '${chosen.title}' && git rev-parse main HEAD`,
+      ),
+      card(first),
+      // Only a refusal of the first story is answered with the second.
+      ...(retry && results[1]?.includes(FORMAL_VERIFICATION_ASKED) ? [card(retry)] : []),
+      {
+        name: "report",
+        args: { text: `The ${chosen.file} change is committed and its merge card is up.` },
+      },
+    ];
+    const next = steps[results.length];
+    return next ? { calls: [next] } : { text: "Waiting for the captain." };
+  };

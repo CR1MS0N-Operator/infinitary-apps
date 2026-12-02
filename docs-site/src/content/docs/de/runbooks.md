@@ -1,5 +1,5 @@
 ---
-source: fea8f0596c3c765e
+source: b24ee81ab493fe13
 title: Leitfäden
 description: Die geschriebene Anleitung, der dein erster Offizier und deine Crew bei bestimmten Arten von Arbeit folgen – und wie du sie ein- oder ausschaltest, liest und eigene erstellst oder hinzufügst.
 ---
@@ -37,8 +37,7 @@ Ein ausgeschalteter Leitfaden leitet niemanden an, bleibt aber in der Liste, dam
 ## Die mitgelieferten Leitfäden {#the-built-in-runbooks}
 
 Die meisten mitgelieferten Leitfäden sind anfangs eingeschaltet.
-Sechs sind anfangs aus, bis du sie einschaltest: **Gebündelte Pull Requests**, **Pull-Request-Kommentare**, **Herzschlag**, **Computer aufräumen**, **Erweiterte Architektur** und **Formale Verifikation**.
-**Computer aufräumen** ist nur bei einer neuen Installation anfangs aus: Wenn du Infinitary schon vorher benutzt hast, bleibt es so eingestellt, wie du es hattest.
+Fünf sind anfangs aus, bis du sie einschaltest: **Gebündelte Pull Requests**, **Pull-Request-Kommentare**, **Herzschlag**, **Erweiterte Architektur** und **Formale Verifikation**.
 
 - **Gängige Abläufe**: wie dein erster Offizier an Planung, Bau, Fehlerbehebung und Recherche herangeht.
 - **Lieferurteil**: wie Crewmitglieder Überprüfungen und Reparaturen beurteilen und wann eine Änderung bereit zum Zusammenführen ist, bei Arbeit, die über einen Pull Request läuft.
@@ -72,6 +71,7 @@ Sechs sind anfangs aus, bis du sie einschaltest: **Gebündelte Pull Requests**, 
 - **Erweiterte Architektur**: zeichnet die Teile eines Projekts und ihre Verbindungen und zeigt, was eine Änderung auf dieser Karte verschiebt.
   Sie ist ein Experiment.
 - **Formale Verifikation**: Wenn eine Änderung eine Regel schafft oder ändert, die in jedem Fall gelten muss, etwa wer was darf oder in welcher Reihenfolge Dinge geschehen dürfen, prüft ein Crewmitglied diese Regel am echten Code deines Projekts, standardmäßig über viele erzeugte Fälle, oder mit einem kleinen Modell oder einem Beweis, wo diese passen, und seine Merge-Karte nennt die Regel, wie sie geprüft wurde und was ungeprüft blieb.
+  Die Karte zeigt sie in einem Block mit der Überschrift Formale Verifikation, der sagt, wie stark jede Prüfung war, etwa 2.000 erzeugte Fälle versucht, kein Beweis, und nur bei einem echten Beweis bewiesen schreibt; die Fußzeile der Karte zählt die geprüften Regeln.
   Eine Änderung ohne solche Regel kostet nur eine Zeile in ihrem Bericht.
   Sie ist ein Experiment.
 

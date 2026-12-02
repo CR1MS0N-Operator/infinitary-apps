@@ -31,6 +31,7 @@ import {
   checksSpanWords,
 } from "@shared/checksSpan";
 import { type FactDotState, factDotSvg } from "@shared/factDot";
+import { formalVerificationStrength } from "@shared/formalVerification";
 import { overrideCellWords, overrideWords, standingOverride } from "@shared/holds";
 import { said, saidMark } from "@shared/i18n/said";
 import { HELD_LINE, heldMerges, mergeActionsOf } from "@shared/mergeHeld";
@@ -523,6 +524,21 @@ export class SettleFacts {
         "Override",
         escapeCardText(overrideCellWords(override.holds)),
         overrideWords(override),
+      );
+    }
+    // The rules the offered change's story says it checked by machine
+    // (docs/forge.md, "A formal verification part"): their count in the
+    // open, each rule and its strength words on rest. A story with no rule
+    // shows nothing here.
+    const story = this.options.tasks.delivery.changePresentation(taskId)?.revisions.at(-1);
+    const rules = story?.formalVerification?.rules;
+    if (rules && (offered === undefined || story.head === offered)) {
+      state(
+        "formal",
+        "ok",
+        saidMark(said("settleFormalVerification")),
+        saidMark(said("settleFormalVerificationRules", { count: rules.length })),
+        rules.map((rule) => `${rule.rule} ${formalVerificationStrength(rule)}.`).join(" "),
       );
     }
     // The reference, at the line's far end: what the card is about, never

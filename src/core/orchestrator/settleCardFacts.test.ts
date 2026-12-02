@@ -1,4 +1,11 @@
-import { type Card, SETTLE_FACT_VALUE_CLASS, type TaskFactsPart } from "@shared/cards";
+import {
+  type Card,
+  RISK_DIMENSIONS,
+  type RiskDeclaration,
+  SETTLE_FACT_VALUE_CLASS,
+  type TaskFactsPart,
+} from "@shared/cards";
+import type { ChangePresentation } from "@shared/changePresentation";
 import { checkSnapshotState, checkSnapshotSummary } from "@shared/checkSnapshot";
 import {
   checksDuration,
@@ -483,5 +490,101 @@ describe("a Review finding card's strip", () => {
     const refreshed = settleCardFacts(shown, read).body;
     expect(factsOf(refreshed)).toEqual(["project", "change", "lines"]);
     expect(refreshed).toBe(`${finding.body}${read.facts("reference")}`);
+  });
+});
+
+/**
+ * INF-8227's approved plan, the captain's ask to make it obvious that formal
+ * verification ran: the merge card's foot names a Formal verification state
+ * with the count of rules the offered change's story says it checked, its
+ * rest naming each rule and its strength words, and shows nothing when the
+ * story says there was no rule.
+ */
+describe("a merge card's formal verification state", () => {
+  const RULE =
+    "Loading a saved meter reading gives back exactly the reading that was saved, unit included.";
+  const story = (head: string, formalVerification: ChangePresentation["formalVerification"]) =>
+    ({
+      version: 2,
+      taskId: "t1",
+      revision: 1,
+      title: "fix: saved meter readings load back whole",
+      base: EARLIER,
+      head,
+      destination: { kind: "branch", origin: "https://github.com/infinitary-labs/meterlab" },
+      why: ["A saved meter reading came back without its unit."],
+      whatChanged: ["A saved reading loads back whole."],
+      before: ["A reading saved in liters loaded back as a bare number."],
+      after: ["It loads back in liters."],
+      views: [],
+      noPicture: "Nothing on screen changed.",
+      checked: [],
+      formalVerification,
+      verification: [],
+      risk: Object.fromEntries(
+        RISK_DIMENSIONS.map((dimension) => [dimension, { level: "low", why: "Storage only" }]),
+      ) as RiskDeclaration,
+      requiredActions: [],
+      unfinished: [],
+      projectText: "",
+      pictures: [],
+      assets: [],
+    }) as ChangePresentation;
+  const strip = (saved: ChangePresentation) => {
+    const db = openInMemoryDatabase();
+    const tasks = new TaskService({ db, strict: true, now: () => 0 });
+    seedTask(tasks, { id: "t1", title: "Load saved readings whole", status: "completed" });
+    seedDelivery(tasks, "t1", { mode: "local-only", headSha: HEAD });
+    tasks.delivery.updateChangePresentation("t1", () => ({ revisions: [saved], receipts: [] }));
+    const facts = new SettleFacts(
+      { tasks, repos: { get: () => undefined } } as unknown as CrewSupervisorOptions,
+      { now: () => 0, taskDelivery: () => "local-only", reviewOpen: () => false },
+    );
+    return facts.strip("t1") ?? "";
+  };
+  const formal = (body: string) =>
+    body.match(/<span class="inf-foot-state[^"]*" data-fact="formal".*?data-rest="formal"/)?.[0];
+
+  it("counts the checked rules and names each with its strength on rest", () => {
+    const body = strip(
+      story(HEAD, {
+        rules: [
+          {
+            rule: RULE,
+            method: "property",
+            cases: 2000,
+            seed: "20261201",
+            breakCheck: "Dropping the unit on save failed 37 of 2,000 cases.",
+            unchecked: "Readings saved by an earlier version.",
+          },
+        ],
+      }),
+    );
+    const state = formal(body) ?? "";
+    expect(state).toContain(">Formal verification<");
+    expect(state).toContain(">1 rule<");
+    expect(state).toContain(
+      `title="${RULE} Tried 2,000 generated cases · seed 20261201 · not a proof."`,
+    );
+  });
+
+  it("shows nothing for a story with no rule, or one written for another version", () => {
+    expect(formal(strip(story(HEAD, { noRule: "It renames a label." })))).toBeUndefined();
+    expect(
+      formal(
+        strip(
+          story(EARLIER, {
+            rules: [
+              {
+                rule: RULE,
+                method: "proof",
+                breakCheck: "Dropping the unit failed the proof.",
+                unchecked: "Nothing outside the loader.",
+              },
+            ],
+          }),
+        ),
+      ),
+    ).toBeUndefined();
   });
 });

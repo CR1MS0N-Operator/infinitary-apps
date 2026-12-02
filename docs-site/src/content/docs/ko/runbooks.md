@@ -1,5 +1,5 @@
 ---
-source: fea8f0596c3c765e
+source: b24ee81ab493fe13
 title: 런북
 description: 일등항해사와 선원들이 일의 종류마다 따르는 글로 된 안내와, 그것을 켜고 끄고, 읽고, 직접 만들거나 추가하는 방법이에요.
 ---
@@ -37,8 +37,7 @@ Infinitary에는 기본 런북이 있고, 더 만들거나 추가할 수 있어�
 ## 기본 제공 런북 {#the-built-in-runbooks}
 
 대부분의 기본 제공 런북은 켜진 채로 시작해요.
-여섯 가지는 켜기 전까지 꺼져 있어요: **Batched pull requests**, **Pull request comments**, **Heartbeat**, **Computer cleanup**, **Advanced architecture**, **Formal verification**이에요.
-**Computer cleanup**은 새로 설치했을 때만 꺼진 채로 시작하고, 전에 Infinitary를 쓰고 있었다면 쓰던 설정 그대로예요.
+다섯 가지는 켜기 전까지 꺼져 있어요: **Batched pull requests**, **Pull request comments**, **Heartbeat**, **Advanced architecture**, **Formal verification**이에요.
 
 - **Common workflows**: 일등항해사가 계획, 만들기, 고치기, 조사에 접근하는 방식이에요.
 - **Delivery judgment**: 끌어오기 요청을 거치는 일에서, 선원이 검사와 수정을 판단하고 변경이 병합할 준비가 되었는지 판단하는 방식이에요.
@@ -72,6 +71,8 @@ Infinitary에는 기본 런북이 있고, 더 만들거나 추가할 수 있어�
 - **Advanced architecture**: 프로젝트의 부분들과 그 연결을 지도로 그리고, 변경이 그 지도에서 무엇을 움직이는지 보여 줘요.
   실험 기능이에요.
 - **Formal verification**: 변경이 누가 무엇을 할 수 있는지나 일이 어떤 순서로 일어날 수 있는지처럼 모든 경우에 지켜져야 하는 규칙을 만들거나 바꾸면, 크루원이 기본적으로는 생성한 많은 경우에 걸쳐, 알맞을 때는 작은 모델이나 증명으로 그 규칙을 프로젝트의 실제 코드로 확인하고, 병합 카드에 규칙, 확인한 방법, 확인하지 않은 부분을 적어요.
+  카드는 이것들을 Formal verification이라고 적힌 블록에 모아, 예를 들어 '생성한 경우 2,000개를 시도함, 증명 아님'처럼 각 확인이 얼마나 강한지 보여 주고, 실제 증명일 때만 '증명됨'이라고 적어요.
+  카드 아래쪽에는 확인한 규칙 수가 나와요.
   그런 규칙이 없는 변경은 보고서에 한 줄만 더해요.
   실험 기능이에요.
 

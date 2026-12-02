@@ -19,6 +19,15 @@ export const CLEANUP_LOOK_OFFER = "cleanup-look";
 export const RUNBOOK_OFFERS = [BATCHED_PULL_REQUESTS_OFFER, CLEANUP_LOOK_OFFER] as const;
 export type RunbookOffer = (typeof RUNBOOK_OFFERS)[number];
 
+/**
+ * The change story parts a crew section may ask its crewmate to give
+ * (docs/runbooks.md, "Built-ins"): once a conversation was served a section
+ * that asks for one, the host refuses a story without it, so the ask is
+ * kept and never parsed from the section's words.
+ */
+export const FORMAL_VERIFICATION_STORY_PART = "formal-verification";
+export const RUNBOOK_STORY_PARTS = [FORMAL_VERIFICATION_STORY_PART] as const;
+
 /** Only closed facts already carried by a task may select prompt guidance. */
 export const runbookMatchSchema = z.strictObject({
   kind: z.array(z.string()).optional(),
@@ -63,6 +72,8 @@ export type NamingRule = z.infer<typeof namingRuleSchema>;
 export const runbookSectionSchema = z.strictObject({
   file: z.string(),
   when: runbookMatchSchema.optional(),
+  /** The story parts this section asks for (`RUNBOOK_STORY_PARTS`). */
+  storyParts: z.array(z.enum(RUNBOOK_STORY_PARTS)).optional(),
 });
 export type RunbookSection = z.infer<typeof runbookSectionSchema>;
 export const runbookManifestSchema = z.strictObject({

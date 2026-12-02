@@ -9,7 +9,8 @@
       "when": {
         "kind": ["plan", "implement", "fix", "chore"],
         "place": ["project"]
-      }
+      },
+      "storyParts": ["formal-verification"]
     },
     {
       "file": "review.md",

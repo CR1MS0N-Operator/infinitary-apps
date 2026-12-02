@@ -4806,6 +4806,7 @@
 "settleDiscardedPullOpenThen" = "Descartada. Su solicitud de incorporación de cambios sigue abierta donde se aloja el proyecto: %2$@. %1$@";
 "settleDiscarding" = "Descartando";
 "settleDiscardingAfterTurn" = "Descartando cuando su tripulante termine lo que está haciendo";
+"settleFormalVerification" = "Formal verification";
 "settleMerging" = "Fusionando";
 "settleMergingAfterTurn" = "Fusionando cuando su tripulante termine lo que está haciendo";
 "settleMergingChange" = "Fusionando %1$@";

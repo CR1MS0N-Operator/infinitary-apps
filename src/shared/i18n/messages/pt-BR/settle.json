@@ -6,6 +6,13 @@
   "settleDiscardedPullOpenThen": "Descartada. A solicitação de pull dela continua aberta onde o projeto fica: {problem}. {followup}",
   "settleDiscarding": "Descartando",
   "settleDiscardingAfterTurn": "Descartando assim que o tripulante terminar o que está fazendo",
+  "settleFormalVerification": "Formal verification",
+  "settleFormalVerificationRules": {
+    "plural": "count",
+    "one": "{count} regra",
+    "many": "{count} regras",
+    "other": "{count} regras"
+  },
   "settleMerging": "Mesclando",
   "settleMergingAfterTurn": "Mesclando assim que o tripulante terminar o que está fazendo",
   "settleMergingChange": "Mesclando {change}",

@@ -2,6 +2,7 @@ import { z } from "zod";
 import { afterMergeStepsSchema } from "./afterMerge";
 import { type CardFile, type CardFileOrigin, cardFileSchema } from "./cardFiles";
 import { cardPictureSchema, riskDeclarationSchema } from "./cards";
+import { formalVerificationSchema } from "./formalVerification";
 import { liveValidationSummarySchema } from "./liveValidationSummary";
 import {
   type HostedPresentationDestination,
@@ -157,6 +158,8 @@ export const changePresentationDraftSchema = z
     noPicture: words.optional(),
     files: z.array(presentationFileDraftSchema).max(50).optional(),
     checked,
+    /** Each rule the change checked by machine, or why it had none (`formalVerificationSchema`). */
+    formalVerification: formalVerificationSchema.optional(),
     /** Public words only; the host fills results from the validation record. */
     validationRows: validationRows.optional(),
     verification: z.array(words).max(20),
@@ -228,6 +231,7 @@ const savedPresentationShape = z.strictObject({
   /** Kept on the merge card only, never uploaded where the project lives. */
   files: z.array(presentationFileSchema).max(50).optional(),
   checked: checked.optional(),
+  formalVerification: formalVerificationSchema.optional(),
   validationRows: validationRows.optional(),
   liveValidation: liveValidationSummarySchema.optional(),
   verification: z.array(words).max(20),

@@ -4806,6 +4806,7 @@
 "settleDiscardedPullOpenThen" = "Abandonnée. Sa demande de tirage est toujours ouverte là où le projet est hébergé : %2$@. %1$@";
 "settleDiscarding" = "Abandon en cours";
 "settleDiscardingAfterTurn" = "Abandon dès que son équipier aura fini ce qu’il fait";
+"settleFormalVerification" = "Vérification formelle";
 "settleMerging" = "Fusion en cours";
 "settleMergingAfterTurn" = "Fusion dès que son équipier aura fini ce qu’il fait";
 "settleMergingChange" = "Fusion de %1$@";

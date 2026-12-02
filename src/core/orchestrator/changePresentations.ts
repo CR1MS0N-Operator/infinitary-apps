@@ -35,7 +35,8 @@ import {
   storyAtOrigin,
   widenedAudience,
 } from "@shared/presentationDestination";
-import type { NamingRule } from "../../shared/runbooks";
+import { FORMAL_VERIFICATION_ASKED } from "../../shared/formalVerification";
+import { FORMAL_VERIFICATION_STORY_PART, type NamingRule } from "../../shared/runbooks";
 import {
   AttachmentUploadError,
   changeTitle,
@@ -325,6 +326,14 @@ export class ChangePresentations {
             story.afterMerge &&
             this.options.tasks.delivery.afterMergeRefusal(taskId, story.afterMerge);
           if (steps) throw new Error(steps);
+          if (
+            story.version === 2 &&
+            !story.formalVerification &&
+            this.options.tasks
+              .get(taskId)
+              ?.delivery?.servedStoryParts?.includes(FORMAL_VERIFICATION_STORY_PART)
+          )
+            throw new Error(FORMAL_VERIFICATION_ASKED);
           if (how.reuseSame && prior && prior.head === story.head && sameStoryWords(prior, story))
             return prior.revision;
           await this.checkRetained(story);

@@ -1,0 +1,19 @@
+{
+  "entries": [
+    {
+      "id": "formal-verification-block",
+      "kind": "improvement",
+      "title": "Merge cards show formal verification by name",
+      "body": "With the Formal verification runbook on, a merge card shows each rule the crewmate checked by machine in a block labeled Formal verification. The app writes how strong each check was, such as Tried 2,000 generated cases, not a proof, and says Proved only for a real proof. The card's footer counts the rules checked, and a change with no such rule says why in one line.",
+      "area": "cards",
+      "picture": {
+        "dark": "formal-verification-block-dark.webp",
+        "light": "formal-verification-block-light.webp",
+        "alt": "A merge card's Formal verification block names one rule, tried 2,000 generated cases, not a proof, and the footer reads Formal verification 1 rule"
+      },
+      "docsSite": ["runbooks"],
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

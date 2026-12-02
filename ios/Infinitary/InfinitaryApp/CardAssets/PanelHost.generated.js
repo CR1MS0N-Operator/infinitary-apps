@@ -118454,6 +118454,127 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Discarding once its crewmate finishes what it is doing`;
   }
+  function settleFormalVerification() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `التحقق الرسمي`;
+      case "de":
+        return `Formale Verifikation`;
+      case "es":
+        return `Formal verification`;
+      case "fr":
+        return `Vérification formelle`;
+      case "ja":
+        return `形式検証`;
+      case "ko":
+        return `Formal verification`;
+      case "pt-BR":
+        return `Formal verification`;
+      case "zh-Hans":
+        return `形式化验证`;
+      case "zh-Hant":
+        return `形式化驗證`;
+      case "en-XA":
+        return `[Ƒöŕɱáļ ṽéŕîƒîçáţîöñ ~~~~~~~]`;
+      case "ar-XB":
+        return `‮Formal verification‬`;
+    }
+    return `Formal verification`;
+  }
+  function settleFormalVerificationRules(input2) {
+    const count = formatNumber(input2.count);
+    switch (currentLanguage()) {
+      case "ar":
+        switch (pluralCategory(input2.count)) {
+          case "zero":
+            return `${count} قاعدة`;
+          case "one":
+            return `قاعدة واحدة`;
+          case "two":
+            return `قاعدتان`;
+          case "few":
+            return `${count} قواعد`;
+          case "many":
+            return `${count} قاعدة`;
+          default:
+            return `${count} قاعدة`;
+        }
+      case "de":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `${count} Regel`;
+          default:
+            return `${count} Regeln`;
+        }
+      case "es":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `${count} regla`;
+          case "many":
+            return `${count} reglas`;
+          default:
+            return `${count} reglas`;
+        }
+      case "fr":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `${count} règle`;
+          case "many":
+            return `${count} règles`;
+          default:
+            return `${count} règles`;
+        }
+      case "ja":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `${count} 件のルール`;
+        }
+      case "ko":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `규칙 ${count}개`;
+        }
+      case "pt-BR":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `${count} regra`;
+          case "many":
+            return `${count} regras`;
+          default:
+            return `${count} regras`;
+        }
+      case "zh-Hans":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `${count} 条规则`;
+        }
+      case "zh-Hant":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `${count} 條規則`;
+        }
+      case "en-XA":
+        switch (pluralCategory(input2.count, "en")) {
+          case "one":
+            return `[${count} ŕûļé ~~]`;
+          default:
+            return `[${count} ŕûļéš ~~]`;
+        }
+      case "ar-XB":
+        switch (pluralCategory(input2.count, "en")) {
+          case "one":
+            return `${count}‮ rule‬`;
+          default:
+            return `${count}‮ rules‬`;
+        }
+    }
+    switch (pluralCategory(input2.count)) {
+      case "one":
+        return `${count} rule`;
+      default:
+        return `${count} rules`;
+    }
+  }
   function settleMerging() {
     switch (currentLanguage()) {
       case "ar":
@@ -134247,6 +134368,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settleDiscardedPullOpenThen,
     settleDiscarding,
     settleDiscardingAfterTurn,
+    settleFormalVerification,
+    settleFormalVerificationRules,
     settleMerging,
     settleMergingAfterTurn,
     settleMergingChange,
@@ -138455,6 +138578,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settleDiscardedPullOpenThen": ["followup", "problem"],
     "settleDiscarding": [],
     "settleDiscardingAfterTurn": [],
+    "settleFormalVerification": [],
+    "settleFormalVerificationRules": ["count"],
     "settleMerging": [],
     "settleMergingAfterTurn": [],
     "settleMergingChange": ["change"],

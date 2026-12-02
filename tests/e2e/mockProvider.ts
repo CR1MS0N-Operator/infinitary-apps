@@ -152,6 +152,8 @@ export const REVIEWED_TIER_PROMPT_MARKER = "ship at the reviewed tier";
  * characters.
  */
 export const AUTONOMY_ASK_MARKER = "merge it yourself";
+/** A spawn whose work the first mate declares a fix, so kind-scoped runbook guidance is served. */
+export const FIX_KIND_MARKER = "declared as a fix";
 /** "merge the task <title>" -> settle_task merge-pr, so a held merge is observable. */
 export const MERGE_PROMPT_MARKER = "merge the task ";
 /** The follow-up `scenarios/fileFollowup.ts` files; the kind classifier sorts it as research. */
@@ -1184,6 +1186,7 @@ export async function startMockProvider(
                   // Both ride the work-shape group (contract v4.12).
                   shape: {
                     ...(title.includes(AUTONOMY_ASK_MARKER) ? { autonomy_ask: true } : {}),
+                    ...(title.includes(FIX_KIND_MARKER) ? { kind: "fix" } : {}),
                     ...(title.includes(UNSAFE_DATA_READER_MARKER) ||
                     title.includes(UNSAFE_DATA_READER_CHANGE_MARKER) ||
                     title.includes(UNSAFE_DATA_READER_ALONE_MARKER)

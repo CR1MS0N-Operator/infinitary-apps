@@ -12,6 +12,7 @@ import { type PlacementWait, placementPremiumModelWait } from "@shared/placement
 import type { InterruptEventData, TASK_CARD_VIA } from "@shared/provenance";
 import { isRetiredProvider } from "@shared/providers";
 import { isFolderRepair, levelDefaultReasoning } from "@shared/routingPolicy";
+import { contractChange } from "../connection/contractChanges";
 import { capWithOverflow } from "../overflow";
 import { crewmateHandoverDir, crewmateSessionsDir, crewmateTempDir } from "../paths";
 import { NeedsNewConversation, NothingOpenedThere } from "../placed/crewMachines";
@@ -53,6 +54,9 @@ import { CrewTurn } from "./crewTurn";
 import { describeStatus } from "./settleService";
 import { ModelWaitError, NotAcceptedError, OpenedNothingError } from "./taskMoves";
 import { conversationRestartWake } from "./turnWakes";
+
+/** A story's formal verification part (`formal-verification-part.md`). */
+const FORMAL_VERIFICATION_PART = contractChange("formal-verification-part");
 
 /**
  * A crewmate's session and its conversation (docs/architecture.md section 2):
@@ -208,6 +212,18 @@ export class CrewSessions {
       if (before.join("\n") !== served.wakes.join("\n"))
         this.core.options.tasks.delivery.recordChangeEvidence(task.id, {
           servedWakes: served.wakes,
+        });
+      // A story part is asked of a crewmate only where its prepare_change
+      // can give it: a computer before the part's change refuses the field.
+      const storyParts =
+        crewmate.machineId === LOCAL_MACHINE_ID ||
+        this.core.options.machines?.listsChange?.(crewmate.machineId, FORMAL_VERIFICATION_PART)
+          ? served.storyParts
+          : [];
+      const told = this.core.options.tasks.get(task.id)?.delivery?.servedStoryParts ?? [];
+      if (told.join("\n") !== storyParts.join("\n"))
+        this.core.options.tasks.delivery.recordChangeEvidence(task.id, {
+          servedStoryParts: storyParts,
         });
     }
     const spec = this.core.options.sessionSpec

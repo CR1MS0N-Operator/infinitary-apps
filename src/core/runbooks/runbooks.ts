@@ -387,8 +387,15 @@ export class Runbooks {
     sha: string;
     /** The host wakes asked for by the runbooks whose crew sections the facts select. */
     wakes: string[];
+    /** The story parts the selected crew sections ask for. */
+    storyParts: string[];
   } {
     const active = this.active(facts.project);
+    const storyParts = active.flatMap((entry) =>
+      crewSectionsOf(entry.manifest).flatMap((section) =>
+        runbookMatches(section.when, facts) ? (section.storyParts ?? []) : [],
+      ),
+    );
     const wakes = active.flatMap((entry) =>
       crewSectionsOf(entry.manifest).some((section) => runbookMatches(section.when, facts))
         ? (entry.manifest.wakes ?? [])
@@ -404,6 +411,7 @@ export class Runbooks {
       skills,
       sha: createHash("sha256").update(JSON.stringify({ text, skills })).digest("hex"),
       wakes: [...new Set(wakes)],
+      storyParts: [...new Set(storyParts)],
     };
   }
   /**

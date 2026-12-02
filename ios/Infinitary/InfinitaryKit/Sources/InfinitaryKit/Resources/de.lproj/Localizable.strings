@@ -4806,6 +4806,7 @@
 "settleDiscardedPullOpenThen" = "Verworfen. Sein Pull Request ist dort, wo das Projekt liegt, noch offen: %2$@. %1$@";
 "settleDiscarding" = "Wird verworfen";
 "settleDiscardingAfterTurn" = "Wird verworfen, sobald sein Crewmitglied mit seiner aktuellen Arbeit fertig ist";
+"settleFormalVerification" = "Formale Verifikation";
 "settleMerging" = "Wird zusammengeführt";
 "settleMergingAfterTurn" = "Wird zusammengeführt, sobald sein Crewmitglied mit seiner aktuellen Arbeit fertig ist";
 "settleMergingChange" = "%1$@ wird zusammengeführt";

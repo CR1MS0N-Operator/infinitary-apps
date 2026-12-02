@@ -6,6 +6,16 @@
   "settleDiscardedPullOpenThen": "تم التجاهل. لا يزال طلب السحب الخاص بها مفتوحًا حيث يُستضاف المشروع: {problem}. {followup}",
   "settleDiscarding": "جارٍ التجاهل",
   "settleDiscardingAfterTurn": "سيتم التجاهل بعد أن ينهي فرد الطاقم ما يفعله",
+  "settleFormalVerification": "التحقق الرسمي",
+  "settleFormalVerificationRules": {
+    "plural": "count",
+    "zero": "{count} قاعدة",
+    "one": "قاعدة واحدة",
+    "two": "قاعدتان",
+    "few": "{count} قواعد",
+    "many": "{count} قاعدة",
+    "other": "{count} قاعدة"
+  },
   "settleMerging": "جارٍ الدمج",
   "settleMergingAfterTurn": "سيتم الدمج بعد أن ينهي فرد الطاقم ما يفعله",
   "settleMergingChange": "جارٍ دمج {change}",

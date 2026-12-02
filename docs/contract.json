@@ -99830,6 +99830,72 @@
                       "additionalProperties": false
                     }
                   },
+                  "formalVerification": {
+                    "type": "object",
+                    "properties": {
+                      "rules": {
+                        "minItems": 1,
+                        "maxItems": 6,
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "rule": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 1000
+                            },
+                            "method": {
+                              "type": "string",
+                              "enum": [
+                                "property",
+                                "bounded",
+                                "proof"
+                              ]
+                            },
+                            "cases": {
+                              "type": "integer",
+                              "minimum": 1,
+                              "maximum": 9007199254740991
+                            },
+                            "seed": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 100
+                            },
+                            "bound": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 200
+                            },
+                            "breakCheck": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 1000
+                            },
+                            "unchecked": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 1000
+                            }
+                          },
+                          "required": [
+                            "rule",
+                            "method",
+                            "breakCheck",
+                            "unchecked"
+                          ],
+                          "additionalProperties": false
+                        }
+                      },
+                      "noRule": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 1000
+                      }
+                    },
+                    "additionalProperties": false
+                  },
                   "validationRows": {
                     "type": "array",
                     "items": {
@@ -100982,6 +101048,72 @@
                           ],
                           "additionalProperties": false
                         }
+                      },
+                      "formalVerification": {
+                        "type": "object",
+                        "properties": {
+                          "rules": {
+                            "minItems": 1,
+                            "maxItems": 6,
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "rule": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 1000
+                                },
+                                "method": {
+                                  "type": "string",
+                                  "enum": [
+                                    "property",
+                                    "bounded",
+                                    "proof"
+                                  ]
+                                },
+                                "cases": {
+                                  "type": "integer",
+                                  "minimum": 1,
+                                  "maximum": 9007199254740991
+                                },
+                                "seed": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 100
+                                },
+                                "bound": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 200
+                                },
+                                "breakCheck": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 1000
+                                },
+                                "unchecked": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 1000
+                                }
+                              },
+                              "required": [
+                                "rule",
+                                "method",
+                                "breakCheck",
+                                "unchecked"
+                              ],
+                              "additionalProperties": false
+                            }
+                          },
+                          "noRule": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 1000
+                          }
+                        },
+                        "additionalProperties": false
                       },
                       "validationRows": {
                         "type": "array",

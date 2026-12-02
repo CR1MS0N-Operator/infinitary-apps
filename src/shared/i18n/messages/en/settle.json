@@ -6,6 +6,12 @@
   "settleDiscardedPullOpenThen": "Discarded. Its pull request is still open where the project lives: {problem}. {followup}",
   "settleDiscarding": "Discarding",
   "settleDiscardingAfterTurn": "Discarding once its crewmate finishes what it is doing",
+  "settleFormalVerification": "Formal verification",
+  "settleFormalVerificationRules": {
+    "plural": "count",
+    "one": "{count} rule",
+    "other": "{count} rules"
+  },
   "settleMerging": "Merging",
   "settleMergingAfterTurn": "Merging once its crewmate finishes what it is doing",
   "settleMergingChange": "Merging {change}",
