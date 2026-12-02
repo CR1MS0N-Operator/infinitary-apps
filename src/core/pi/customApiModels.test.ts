@@ -88,7 +88,7 @@ it("lists a model only pi.dev's catalog holds, fetched with no key for the conne
     "custom-catalog-store.json",
   );
 
-  // The release's own catalog stops before Fable 5.2.
+  // The release's own catalog stops before Fable 5.3.
   expect(customCapabilityProfiles().map((profile) => profile.id)).not.toContain(
     "anthropic/claude-fable-5-3",
   );
