@@ -357,6 +357,37 @@ FROM tool_call_events e
 LEFT JOIN tasks t ON t.id = e.task_id
 GROUP BY e.task_id, e.tool`,
   },
+  {
+    // Composition truth (round 2 of the composition-truth plan): one row
+    // per session launch, with what filled the model's context as a JSON
+    // array of parts - prompt, served text, each tool schema, each skill
+    // and instruction file, every one with its byte size and hash and the
+    // text itself. `resumed` is null for a fresh conversation.
+    name: "v_composition_v1",
+    columns: [
+      "id",
+      "at",
+      "task_id",
+      "key",
+      "backend",
+      "provider",
+      "model",
+      "resumed",
+      "composition_json",
+    ],
+    select: `SELECT
+  c.id AS id,
+  c.at AS at,
+  c.task_id AS task_id,
+  CASE WHEN c.task_id = '${FIRSTMATE_TASK_ID}' THEN 'FIRSTMATE' ELSE t.key END AS key,
+  c.backend AS backend,
+  c.provider AS provider,
+  c.model AS model,
+  c.resumed AS resumed,
+  c.composition_json AS composition_json
+FROM composition_snapshots c
+LEFT JOIN tasks t ON t.id = c.task_id`,
+  },
 ];
 
 /**

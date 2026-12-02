@@ -103,6 +103,17 @@ const PINNED: Record<(typeof SQL_VIEWS)[number], string[]> = {
     "first_at",
     "latest_at",
   ],
+  v_composition_v1: [
+    "id",
+    "at",
+    "task_id",
+    "key",
+    "backend",
+    "provider",
+    "model",
+    "resumed",
+    "composition_json",
+  ],
 };
 
 const MIN = 60_000;

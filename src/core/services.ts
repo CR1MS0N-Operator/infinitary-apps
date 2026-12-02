@@ -122,6 +122,7 @@ import { SettledBeforeAct } from "./standby/settled";
 import { readStandIns } from "./standIns";
 import { ActivityStore } from "./storage/activityStore";
 import { type CardResolution, CardStore } from "./storage/cardStore";
+import { CompositionStore } from "./storage/compositionStore";
 import { assertSavedDataCompatible, openCheckedDatabase } from "./storage/db";
 import { DecisionStore } from "./storage/decisionStore";
 import { homeUsage, usageReads } from "./storage/homeUsage";
@@ -324,6 +325,7 @@ export async function createServices(
     readFacts: (read) => readTaskFacts(read),
   });
   const cardStore = new CardStore(db);
+  const compositionStore = new CompositionStore(db);
   const preferences = new ShellPreferencesService(settings, emit);
   // Boot recovery and the inbox below word their turns in the captain's choice.
   speakChoice(settings.getAppearance().language, options.computerLanguage);
@@ -611,6 +613,10 @@ export async function createServices(
         runBash: (input) => jobs.run(input),
         speedCapabilities: (accountId, id) =>
           accountId ? served.speeds(accountId, id) : undefined,
+        // The composition snapshot a launch assembles (round 2 of the
+        // composition-truth plan): recorded once per session open, for the
+        // Crucible and Fleet panels' reads.
+        recordComposition: (owner, launch) => compositionStore.record(owner, launch, ticker.now()),
       }),
     ),
     claude: bounds.factory(

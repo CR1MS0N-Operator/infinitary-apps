@@ -1,5 +1,7 @@
 import { join } from "node:path";
 import { stageRunbookSkills } from "../runbooks/runbooks";
+import type { CompositionLaunch } from "../storage/compositionStore";
+import { compositionOf } from "./launchComposition";
 import { clampThinkingLevel } from "./reasoning";
 
 export { clampThinkingLevel } from "./reasoning";
@@ -110,6 +112,12 @@ import { rememberReportedCounts, reportedCountsOf } from "./usagePresence";
 export type PiSessionDeps = {
   /** The app-scoped Pi agentDir, never ~/.pi/agent. */
   agentDir: string;
+  /**
+   * Records what one launch serves the model (round 2 composition truth),
+   * called once per session open after its resources are read and its
+   * tools are assembled. Absent, the launch records nothing.
+   */
+  recordComposition?: (owner: string, launch: CompositionLaunch) => void;
   speedCapabilities?: (
     accountId: string | undefined,
     modelId: string,
@@ -1307,6 +1315,8 @@ async function openRolling(
   );
   await resourceLoader.reload();
 
+  const rollingTools = piToolsOf(spec.tools);
+  deps.recordComposition?.(spec.owner, compositionOf(spec, resourceLoader, rollingTools, []));
   const observed = observeRequests(binding.runtime);
   const { session } = await createAgentSession({
     cwd: spec.cwd,
@@ -1320,7 +1330,7 @@ async function openRolling(
     // The built-ins stay off structurally; the session's whole surface is
     // the spec's tools (they are enabled without a `tools` allowlist).
     noTools: "builtin",
-    customTools: piToolsOf(spec.tools),
+    customTools: rollingTools,
   });
   sentRequests.set(session, observed.requests);
   // Resume can restore a previous medium/high from the JSONL; pin the
@@ -1447,6 +1457,7 @@ async function openCoding(
   // bash shadows Pi's blocking bash), so the builtin never competes.
   const customNames = new Set(customTools.map((tool) => tool.name));
   const builtins = spec.fenced ? [] : PI_CODING_BUILTINS.filter((name) => !customNames.has(name));
+  deps.recordComposition?.(spec.owner, compositionOf(spec, resourceLoader, customTools, builtins));
   const observed = observeRequests(runtime);
   const { session } = await createAgentSession({
     cwd: spec.cwd,
