@@ -42,12 +42,18 @@ importers:
       '@aws-sdk/credential-provider-ini':
         specifier: 3.973.17
         version: 3.973.17
+      '@earendil-works/chord':
+        specifier: 1.7.0
+        version: 1.7.0(esbuild@0.28.2)(react@19.2.8)(ws@8.21.3)
       '@earendil-works/pi-ai':
         specifier: 1.7.0
         version: 1.7.0(patch_hash=b1eef8ec03582334fe758abadd2ecacd3f3246aa587b292f62e12d248dc93006)(@modelcontextprotocol/sdk@1.32.0(zod@4.6.6))(@smithy/signature-v4@5.7.3)(google-auth-library@10.9.1)(undici@8.12.4)(ws@8.21.3)(zod@4.6.6)
       '@earendil-works/pi-coding-agent':
         specifier: 1.7.0
         version: 1.7.0(patch_hash=6e05e3c9cd229cf9ca14fac5c166efea335f3e27c4fb4e07e20d34eefaf303a1)(@modelcontextprotocol/sdk@1.32.0(zod@4.6.6))(@smithy/signature-v4@5.7.3)(google-auth-library@10.9.1)(ws@8.21.3)(zod@4.6.6)
+      '@earendil-works/pi-durable':
+        specifier: 1.7.0
+        version: 1.7.0(@modelcontextprotocol/sdk@1.32.0(zod@4.6.6))(@smithy/signature-v4@5.7.3)(esbuild@0.28.2)(google-auth-library@10.9.1)(react@19.2.8)(undici@8.12.4)(ws@8.21.3)(zod@4.6.6)
       '@modelcontextprotocol/client':
         specifier: 2.3.1
         version: 2.3.1
@@ -519,6 +525,21 @@ packages:
   '@blazediff/core@1.9.1':
     resolution: {integrity: sha512-ehg3jIkYKulZh+8om/O25vkvSsXXwC+skXmyA87FFx6A/45eqOkZsBltMw/TVteb0mloiGT8oGRTcjRAz66zaA==}
 
+  '@earendil-works/chord@1.7.0':
+    resolution: {integrity: sha512-/zBlRrJkNbw0dJ4OrUzk08PC48mzOIFZQKTUE1qxQUWoPlf/xms95lEigzC30MllS+k5qqih7Clg0cTzYgPs1w==}
+    engines: {node: '>=22.19.0'}
+    peerDependencies:
+      esbuild: ^0.28.2
+      react: ^19.3.0
+      ws: ^8.21.0
+    peerDependenciesMeta:
+      esbuild:
+        optional: true
+      react:
+        optional: true
+      ws:
+        optional: true
+
   '@earendil-works/pi-agent-core@1.7.0':
     resolution: {integrity: sha512-pLs/wTAcrUnKDILPHjnd7RiDZSotAhJ965LwVc8x37TeWF+k+vKPMmAW6Z1T8XMQuICbIYusjkT7K0lmjgQwrg==}
     engines: {node: '>=22.19.0'}
@@ -536,6 +557,10 @@ packages:
     resolution: {integrity: sha512-opRelA1oqV/o+cByICMYU87oiHuICeCkghHMqsZsDwDz9F6qo8HFhoH4J/wZkr6tBeFor7ryOSwEmpZsusYrbA==}
     engines: {node: '>=22.19.0'}
     hasBin: true
+
+  '@earendil-works/pi-durable@1.7.0':
+    resolution: {integrity: sha512-qL9PlFfXrirBNt7QR2bjZfviN6ZVcsGTHEqaj6U4Lxqqx9Vtth7LyIuGNlG2chDKMr3/ABamH8qZ9ggMgTGDOQ==}
+    engines: {node: '>=22.19.0'}
 
   '@earendil-works/pi-mcp@1.7.0':
     resolution: {integrity: sha512-ScsDjuFXjT9eKioD5oyZqofDXtaWCMhCBa+1aDSh7WmRACLsohfGQJtAX1rv5OmEbaerrRPgyD5jgwJFBjTFNw==}
@@ -1506,6 +1531,9 @@ packages:
 
   '@silvia-odwyer/photon-node@0.3.4':
     resolution: {integrity: sha512-bnly4BKB3KDTFxrUIcgCLbaeVVS8lrAkri1pEzskpmxu9MdfGQTy8b8EgcD83ywD3RPMsIulY8xJH5Awa+t9fA==}
+
+  '@silvia-odwyer/photon@0.3.3':
+    resolution: {integrity: sha512-8BhUjEch4slwRe8uXnaA4vcA5uiiOTT90UMsxulOj2gN98X1p0q9Z4Ysk4DkD05uNgbR9XoSqtZ37w+33w4QKQ==}
 
   '@sindresorhus/is@4.6.0':
     resolution: {integrity: sha512-t09vSN3MdfsyCHoFcTRCH/iUtG7OJ0CsjzB8cjAmKc/va/kIgeDI/TxsigdncE/4be734m0cvIYwNaV4i2XqAw==}
@@ -4657,6 +4685,15 @@ snapshots:
 
   '@blazediff/core@1.9.1': {}
 
+  '@earendil-works/chord@1.7.0(esbuild@0.28.2)(react@19.2.8)(ws@8.21.3)':
+    dependencies:
+      '@earendil-works/pi-schema': 1.7.0
+      '@earendil-works/pi-telemetry': 1.7.0
+    optionalDependencies:
+      esbuild: 0.28.2
+      react: 19.2.8
+      ws: 8.21.3
+
   '@earendil-works/pi-agent-core@1.7.0(@modelcontextprotocol/sdk@1.32.0(zod@4.6.6))(@smithy/signature-v4@5.7.3)(google-auth-library@10.9.1)(undici@8.12.4)(ws@8.21.3)(zod@4.6.6)':
     dependencies:
       '@earendil-works/pi-ai': 1.7.0(patch_hash=b1eef8ec03582334fe758abadd2ecacd3f3246aa587b292f62e12d248dc93006)(@modelcontextprotocol/sdk@1.32.0(zod@4.6.6))(@smithy/signature-v4@5.7.3)(google-auth-library@10.9.1)(undici@8.12.4)(ws@8.21.3)(zod@4.6.6)
@@ -4736,6 +4773,30 @@ snapshots:
       - google-auth-library
       - kerberos
       - supports-color
+      - utf-8-validate
+      - ws
+      - zod
+
+  '@earendil-works/pi-durable@1.7.0(@modelcontextprotocol/sdk@1.32.0(zod@4.6.6))(@smithy/signature-v4@5.7.3)(esbuild@0.28.2)(google-auth-library@10.9.1)(react@19.2.8)(undici@8.12.4)(ws@8.21.3)(zod@4.6.6)':
+    dependencies:
+      '@earendil-works/chord': 1.7.0(esbuild@0.28.2)(react@19.2.8)(ws@8.21.3)
+      '@earendil-works/pi-ai': 1.7.0(patch_hash=b1eef8ec03582334fe758abadd2ecacd3f3246aa587b292f62e12d248dc93006)(@modelcontextprotocol/sdk@1.32.0(zod@4.6.6))(@smithy/signature-v4@5.7.3)(google-auth-library@10.9.1)(undici@8.12.4)(ws@8.21.3)(zod@4.6.6)
+      '@earendil-works/pi-codemode': 1.7.0
+      '@earendil-works/pi-schema': 1.7.0
+      '@earendil-works/pi-telemetry': 1.7.0
+      '@silvia-odwyer/photon': 0.3.3
+      diff: 8.0.4
+    transitivePeerDependencies:
+      - '@modelcontextprotocol/sdk'
+      - '@smithy/hash-node'
+      - '@smithy/signature-v4'
+      - bufferutil
+      - esbuild
+      - google-auth-library
+      - kerberos
+      - react
+      - supports-color
+      - undici
       - utf-8-validate
       - ws
       - zod
@@ -5474,6 +5535,8 @@ snapshots:
   '@rtsao/scc@1.1.0': {}
 
   '@silvia-odwyer/photon-node@0.3.4': {}
+
+  '@silvia-odwyer/photon@0.3.3': {}
 
   '@sindresorhus/is@4.6.0': {}
 

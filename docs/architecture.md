@@ -274,9 +274,11 @@ A Pi-served session - the seat, a crewmate or a question - is a Pi `AgentSession
 - **Session events**: `session.subscribe()` → normalize → IPC → cards/activity feed.
   Assistant messages carry per-message `usage` (tokens/cost), recorded for burn tracking.
 - **Adapter seam**: the one session contract (§2).
-  `AgentSession` is wrapped behind `ModelSession` by Pi's `SessionFactory` (`src/core/pi/sessionFactory.ts` defers loading `createPiSessionFactory` in `src/core/pi/session.ts` until the first open; that implementation remains the only Pi session construction), which every role opens through its preset; tests swap Pi out with the shared fake (`tests/helpers/fakeSession.ts`), and realSession contract tests assert the production call shape per shape (`pi/*.realSession.test.ts`), beside the shared behavioral suite on real Pi (`pi/piSession.contract.test.ts`).
+  `AgentSession` is wrapped behind `ModelSession` by Pi's `SessionFactory` (`src/core/pi/sessionFactory.ts` defers loading `createPiSessionFactory` in `src/core/pi/session.ts` until the first open; that implementation remains the live Pi session construction), which every role opens through its preset; tests swap Pi out with the shared fake (`tests/helpers/fakeSession.ts`), and realSession contract tests assert the production call shape per shape (`pi/*.realSession.test.ts`), beside the shared behavioral suite on real Pi (`pi/piSession.contract.test.ts`).
   Pin the Pi minor; upgrade deliberately behind those tests.
   The Claude backend implements the same contract (§16.1).
+  The pi-durable prototype (`src/core/pi/durablePiSession.ts`) is a parallel Pi implementation of the same contract, adopted as a prototype on the Pi Durable spike's answer card: prompts are conversation submissions, steer is the harness's native `whenBusy: "steer"`, session events are derived from the conversation's committed state, and a crash mid-tool-call is the harness's per-tool replay decision (`safe` for read-only tools, `unsafe` for side-effecting ones, whose typed interrupted answer replaces INF-3089's repair), one owner each for retry, compaction and the model-turn cap.
+  It serves rolling sessions only, wired nowhere in the host: nothing opens it but its own tests until the adoption step wires it.
 - **Auth failure UX**: dead refresh token → credential cleared → re-connect decision card.
 
 ## 6. Quota and routing
