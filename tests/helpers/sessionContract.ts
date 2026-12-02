@@ -90,7 +90,13 @@ export type ContractReply =
    * refused 429 once, the rest answer the text, as pi-ai's retryable
    * transient class (overloaded) reads.
    */
-  | { overloadOnce: string };
+  | { overloadOnce: string }
+  /**
+   * The first request is refused once with the same transient overload and
+   * the retry never finishes: a turn whose abort lands while a retried
+   * error attempt is unsettled.
+   */
+  | "overloadThenHang";
 
 export type ServedRequest = {
   system: string;
@@ -248,6 +254,19 @@ export function stubReply(reply: ContractReply): Reply {
         "<!DOCTYPE html><html><head><title>Attention Required! | Cloudflare</title></head>" +
           "<body><h1>Sorry, you have been blocked</h1></body></html>",
       );
+      return;
+    }
+    if (reply === "overloadThenHang") {
+      state.refused = state.refused ?? false;
+      if (!state.refused) {
+        state.refused = true;
+        writeAnthropicError(res, 429, {
+          type: "overloaded_error",
+          message: "overloaded",
+        });
+        return;
+      }
+      beginAnthropicStream(res, 300, request.n);
       return;
     }
     if (typeof reply === "object" && "overloadOnce" in reply) {
