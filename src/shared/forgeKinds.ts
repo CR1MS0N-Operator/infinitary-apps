@@ -219,7 +219,7 @@ export const CHANGE_REQUEST_HOSTS: Readonly<Record<ChangeRequestKind, ChangeRequ
     },
   },
   /**
-   * Forgejo on the person's own server (`docs/forge.md", "Forgejo"): the
+   * Forgejo on the person's own server (`docs/forge.md`, "Forgejo"): the
    * self-hosted Git host the captain asked to sit beside GitHub. It runs
    * nowhere public the app assumes, so every host is the person's own,
    * added with a token made on the server; its pull requests are `#N`

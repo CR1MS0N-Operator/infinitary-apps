@@ -13,7 +13,7 @@ import {
   migrateOneMergeEffect,
   restoreCloseControls,
 } from "./cardMigrations";
-import { COMPOSITION_TABLE } from "./compositionStore";
+import { COMPOSITION_PARTS_TABLE, COMPOSITION_TABLE } from "./compositionStore";
 import { computerCleanupStaysOn } from "./computerCleanupMigration";
 import { addOriginalCaptainText } from "./correctionMigrations";
 import type { AppDatabase } from "./db";
@@ -1676,6 +1676,12 @@ export const MIGRATIONS: readonly Migration[] = [
   // `CompositionStore` is the only writer; `v_composition_v1` publishes it.
   // Dropping the table reverses it.
   COMPOSITION_TABLE,
+  // The part texts the composition rows reference, deduplicated by hash:
+  // the prompt, instructions and tool schemas repeat nearly byte-identical
+  // across launches and nothing prunes the tables, so each launch's
+  // `composition_json` holds the part list without the texts and
+  // `v_composition_v1` reassembles them. Dropping the table reverses it.
+  COMPOSITION_PARTS_TABLE,
 ];
 
 /**

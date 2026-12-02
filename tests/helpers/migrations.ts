@@ -20,7 +20,7 @@ export const ALL_VERSIONS = Array.from({ length: DATABASE_VERSION }, (_, index) 
  * need it the way `REVERSE_MIGRATION_102` does for `captain_asks`.
  */
 export const REVERSE_COMPOSITION_TABLES =
-  "DROP TABLE IF EXISTS composition_snapshots; DROP TABLE IF EXISTS tool_call_events;\n";
+  "DROP TABLE IF EXISTS composition_parts; DROP TABLE IF EXISTS composition_snapshots; DROP TABLE IF EXISTS tool_call_events;\n";
 
 /**
  * INF-1610 piece 2's ending of each captain message, undone, with the
