@@ -1,8 +1,8 @@
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import type { ResourceLoader, ToolDefinition } from "@earendil-works/pi-coding-agent";
-import type { CompositionLaunch, CompositionPart } from "../storage/compositionStore";
 import type { SessionSpec } from "../session/session";
+import type { CompositionLaunch, CompositionPart } from "../storage/compositionStore";
 
 /**
  * What one launch serves the model, part by part (round 2 of the

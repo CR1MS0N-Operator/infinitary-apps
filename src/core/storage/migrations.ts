@@ -13,6 +13,7 @@ import {
   migrateOneMergeEffect,
   restoreCloseControls,
 } from "./cardMigrations";
+import { COMPOSITION_TABLE } from "./compositionStore";
 import { computerCleanupStaysOn } from "./computerCleanupMigration";
 import { addOriginalCaptainText } from "./correctionMigrations";
 import type { AppDatabase } from "./db";
@@ -45,7 +46,6 @@ import {
   retireReviewEdges,
 } from "./taskRecordMigrations";
 import { migrateTaskRecordRetirement } from "./taskRecordProjection";
-import { COMPOSITION_TABLE } from "./compositionStore";
 import { REPETITION_TABLES, TOOL_CALL_EVENTS_TABLE } from "./taskRepetitionStore";
 import { migratePublishedViews } from "./views";
 
