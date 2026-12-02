@@ -5,6 +5,7 @@ import {
   CONTRIBUTION_MERGE_REFUSAL,
   CONTRIBUTION_WORDS,
   type ContributionProject,
+  contributionOriginMatches,
   contributionTransport,
   preparedPublicationRemote,
   waitingForMaintainers,
@@ -29,11 +30,13 @@ import {
   type ForgeLocation,
   type ForgePull,
   ForgeWriteError,
+  forgeLocationOf,
 } from "../forge";
 import type { ForgeContributions } from "../forge/contributions";
 import { WorkingCopies } from "../helper/workingCopies";
 import { ChangeContext } from "../orchestrator/changeContext";
 import { createChangeDelivery } from "../orchestrator/changeDelivery";
+import { publicationRepo } from "../orchestrator/publicationRepo";
 import { contributionStatusLine } from "../orchestrator/settleWords";
 import { taskContributesUpstream } from "../orchestrator/workShape";
 import { appPathsFor } from "../paths";
@@ -1067,6 +1070,91 @@ describe("approved once-per-project contribution consent", () => {
       destination: "upstream",
       fork: world.fork,
     });
+  });
+
+  // Regression (INA-8): a task captured before the fork was confirmed - its
+  // delivery holds publicationOrigin and publicationPushOrigin but no
+  // contribution - receives the confirmed route's additive capture at
+  // preparation, so its stories read the contribution's description-only
+  // destination instead of asking the read-only upstream for upload
+  // permission, which refused every prepare_change with "Uploading evidence
+  // needs write access to this GitHub project".
+  it("heals a pre-confirmation capture with the confirmed contribution route", async () => {
+    const world = await fixture(false);
+    const tasks = new TaskService({ db: world.db, strict: true });
+    const service = world.make(() => true, tasks);
+    await service.discover(world.repo.id);
+    const workspace = new WorkspaceService(world.paths, { pool: false });
+    const copy = await workspace.createTaskWorktree("before-fork-confirmation", world.folder);
+    const record = seedTask(tasks, {
+      id: copy.taskId,
+      title: "Contribute work started before the fork existed",
+      repoId: world.repo.id,
+      repoDir: world.folder,
+      worktreeDir: copy.cwd,
+      branch: copy.branch,
+      status: "idle",
+    });
+    tasks.delivery.recordChangeEvidence(record.id, {
+      publicationOrigin: world.upstream.origin,
+      publicationPushOrigin: world.upstream.origin,
+    });
+    await service.answer(world.choose(world.offer(), "make-fork"));
+    expect(await service.prepareTask(record.id, tasks, false)).toBeUndefined();
+    const delivery = tasks.get(record.id)?.delivery;
+    expect(delivery?.contribution).toMatchObject({ destination: "upstream", fork: world.fork });
+    expect(delivery?.publicationPushOrigin).toBe(world.fork.origin);
+    expect(contributionOriginMatches(world.upstream, delivery?.publicationOrigin, "github")).toBe(
+      true,
+    );
+    // The healed working copy's own remote is rebound the way an acquisition
+    // binds it: the contribution's plain git push reaches the fork, never
+    // the read-only upstream the pre-confirmation binding kept.
+    const remote = await configuredTaskRemote(copy.cwd);
+    expect(await git(copy.cwd, ["remote", "get-url", "--push", remote])).toBe(world.forkDir);
+    expect(await git(copy.cwd, ["remote", "get-url", remote])).toBe(world.upstreamDir);
+    // The healed record builds the contribution's forge: the upstream
+    // description is read for identity only, with pictures kept on the card.
+    const repo = world.repos.get(world.repo.id);
+    const task = tasks.get(record.id);
+    if (!repo || !task) throw new Error("The seeded task is gone");
+    const location = forgeLocationOf(publicationRepo(task, repo));
+    expect(location.source).toEqual({ id: world.fork.id, fullName: world.fork.fullName });
+    expect(location.owner).toBe("examples");
+    // A captured route never re-captures: preparing again changes nothing.
+    const before = tasks.get(record.id)?.delivery?.publicationPushOrigin;
+    expect(await service.prepareTask(record.id, tasks, false)).toBeUndefined();
+    expect(tasks.get(record.id)?.delivery?.publicationPushOrigin).toBe(before);
+  });
+
+  // The same healing never re-aims work whose prepared publication target is
+  // not the confirmed route's project: an imported fork's in-flight task
+  // keeps publishing to the fork it was cloned from, as docs/forge.md
+  // promises prepared tasks.
+  it("leaves a pre-choice capture aimed at the fork untargeted", async () => {
+    const world = await fixture(true);
+    const tasks = new TaskService({ db: world.db, strict: true });
+    const service = world.make(() => true, tasks);
+    await service.discover(world.repo.id);
+    const record = seedTask(tasks, {
+      id: "aimed-at-fork",
+      title: "Work already publishing to the fork",
+      repoId: world.repo.id,
+      repoDir: world.folder,
+      worktreeDir: world.folder,
+      branch: "inf/aimed-at-fork-ab12",
+      status: "idle",
+    });
+    tasks.delivery.recordChangeEvidence(record.id, {
+      publicationOrigin: world.fork.origin,
+      publicationPushOrigin: world.fork.origin,
+    });
+    await service.answer(world.choose(world.offer(), "contribute-upstream"));
+    expect(await service.prepareTask(record.id, tasks, false)).toBeUndefined();
+    const delivery = tasks.get(record.id)?.delivery;
+    expect(delivery?.contribution).toBeUndefined();
+    expect(delivery?.publicationOrigin).toBe(world.fork.origin);
+    expect(delivery?.publicationPushOrigin).toBe(world.fork.origin);
   });
 
   it("never repeats a fork creation whose result is uncertain", async () => {

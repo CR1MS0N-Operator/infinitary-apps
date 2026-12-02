@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "contribution-heals-before-fork-confirmation",
+      "kind": "fix",
+      "area": "projects",
+      "title": "Contributions started before your fork was confirmed can open their pull request",
+      "body": "When a change was already in progress before Infinitary confirmed the fork of a project you cannot push to, its pull request to the original project refused every attempt with a write-access error. The contribution's route is now recorded for that change too, so its pull request opens with the pictures kept on its card, as contributions promise.",
+      "noPicture": "This changes whether an existing contribution step succeeds, not how any view looks.",
+      "noDocsSite": "No page documents this failure path; contributing through a fork already reads as working.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

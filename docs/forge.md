@@ -56,6 +56,7 @@ Contributing fetches the original project's default branch and pushes task branc
 It never updates the fork's own default branch, so a stale fork does not determine a task's base.
 Target writes serialize, and a new task waits for an in-flight target choice before reading its route.
 A task with a prepared branch keeps its selected route, publication origin and credential-free preferred push transport on its delivery record.
+A task captured before its project's fork was confirmed receives the confirmed route's additive capture at preparation when its publication origin already names that route's project; one aimed at another project keeps its targets untouched.
 Each app-owned task branch uses its own named remote for default fetch and push, without enabling worktree-specific configuration or pinning person-owned linked copies.
 Copies of private Git route values keep native configuration owner-only, never putting credentials in process arguments or task delivery metadata.
 Task retirement removes that remote and its tracking refs; a newly acquired pooled copy receives its new task's route.
