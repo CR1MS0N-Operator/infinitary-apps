@@ -1,5 +1,5 @@
 ---
-source: b24ee81ab493fe13
+source: fea8f0596c3c765e
 title: Leitfäden
 description: Die geschriebene Anleitung, der dein erster Offizier und deine Crew bei bestimmten Arten von Arbeit folgen – und wie du sie ein- oder ausschaltest, liest und eigene erstellst oder hinzufügst.
 ---
@@ -37,7 +37,8 @@ Ein ausgeschalteter Leitfaden leitet niemanden an, bleibt aber in der Liste, dam
 ## Die mitgelieferten Leitfäden {#the-built-in-runbooks}
 
 Die meisten mitgelieferten Leitfäden sind anfangs eingeschaltet.
-Fünf sind anfangs aus, bis du sie einschaltest: **Gebündelte Pull Requests**, **Pull-Request-Kommentare**, **Herzschlag**, **Erweiterte Architektur** und **Formale Verifikation**.
+Sechs sind anfangs aus, bis du sie einschaltest: **Gebündelte Pull Requests**, **Pull-Request-Kommentare**, **Herzschlag**, **Computer aufräumen**, **Erweiterte Architektur** und **Formale Verifikation**.
+**Computer aufräumen** ist nur bei einer neuen Installation anfangs aus: Wenn du Infinitary schon vorher benutzt hast, bleibt es so eingestellt, wie du es hattest.
 
 - **Gängige Abläufe**: wie dein erster Offizier an Planung, Bau, Fehlerbehebung und Recherche herangeht.
 - **Lieferurteil**: wie Crewmitglieder Überprüfungen und Reparaturen beurteilen und wann eine Änderung bereit zum Zusammenführen ist, bei Arbeit, die über einen Pull Request läuft.

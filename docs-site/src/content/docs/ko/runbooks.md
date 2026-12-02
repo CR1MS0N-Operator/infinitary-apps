@@ -1,5 +1,5 @@
 ---
-source: b24ee81ab493fe13
+source: fea8f0596c3c765e
 title: 런북
 description: 일등항해사와 선원들이 일의 종류마다 따르는 글로 된 안내와, 그것을 켜고 끄고, 읽고, 직접 만들거나 추가하는 방법이에요.
 ---
@@ -37,7 +37,8 @@ Infinitary에는 기본 런북이 있고, 더 만들거나 추가할 수 있어�
 ## 기본 제공 런북 {#the-built-in-runbooks}
 
 대부분의 기본 제공 런북은 켜진 채로 시작해요.
-다섯 가지는 켜기 전까지 꺼져 있어요: **Batched pull requests**, **Pull request comments**, **Heartbeat**, **Advanced architecture**, **Formal verification**이에요.
+여섯 가지는 켜기 전까지 꺼져 있어요: **Batched pull requests**, **Pull request comments**, **Heartbeat**, **Computer cleanup**, **Advanced architecture**, **Formal verification**이에요.
+**Computer cleanup**은 새로 설치했을 때만 꺼진 채로 시작하고, 전에 Infinitary를 쓰고 있었다면 쓰던 설정 그대로예요.
 
 - **Common workflows**: 일등항해사가 계획, 만들기, 고치기, 조사에 접근하는 방식이에요.
 - **Delivery judgment**: 끌어오기 요청을 거치는 일에서, 선원이 검사와 수정을 판단하고 변경이 병합할 준비가 되었는지 판단하는 방식이에요.

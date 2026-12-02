@@ -1,5 +1,5 @@
 ---
-source: b24ee81ab493fe13
+source: fea8f0596c3c765e
 title: Manuais
 description: As orientações escritas que seu imediato e sua tripulação seguem em cada tipo de trabalho, e como ativá-las ou desativá-las, lê-las e criar ou adicionar as suas.
 ---
@@ -37,7 +37,8 @@ Um manual desativado não orienta ninguém, mas continua na lista, então você 
 ## Os manuais incluídos {#the-built-in-runbooks}
 
 A maioria dos manuais incluídos começa ativada.
-Cinco começam desativados até você ativá-los: **Batched pull requests**, **Pull request comments**, **Heartbeat**, **Advanced architecture** e **Formal verification**.
+Seis começam desativados até você ativá-los: **Batched pull requests**, **Pull request comments**, **Heartbeat**, **Computer cleanup**, **Advanced architecture** e **Formal verification**.
+**Computer cleanup** começa desativado só em uma instalação nova: se você já usava o Infinitary, ele mantém a configuração que você tinha.
 
 - **Common workflows**: como seu imediato encara o planejamento, a construção, as correções e a pesquisa.
 - **Delivery judgment**: como os tripulantes avaliam as verificações, os reparos e quando uma mudança está pronta para ser mesclada, no trabalho que passa por uma solicitação de pull.
