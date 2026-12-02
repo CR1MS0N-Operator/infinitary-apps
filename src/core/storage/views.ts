@@ -217,6 +217,7 @@ WHERE e.kind <> 'decided'`,
       "cache_read",
       "cache_write",
       "cost",
+      "reasoning",
     ],
     select: `WITH labels AS MATERIALIZED (
   SELECT json_extract(p.value, '$.accountId') AS account_id,
@@ -240,7 +241,8 @@ SELECT
   u.output AS output,
   u.cache_read AS cache_read,
   u.cache_write AS cache_write,
-  u.cost AS cost
+  u.cost AS cost,
+  u.reasoning AS reasoning
 FROM usage_events u
 LEFT JOIN tasks t ON t.id = u.task_id
 LEFT JOIN labels l ON l.account_id = u.account_id`,
@@ -324,6 +326,36 @@ LEFT JOIN tasks t ON t.id = d.task_id`,
     name: "v_repos_v1",
     columns: ["id", "name", "kind", "delivery", "autonomy", "rigor"],
     select: `SELECT id AS id, name AS name, kind AS kind, delivery AS delivery, autonomy AS autonomy, rigor AS rigor FROM repos`,
+  },
+  {
+    // Tool-call rankings (round 2 composition truth): one row per task and
+    // tool over the completed calls the sessions observed, with how many
+    // failed where the record said so. `calls` counts every completion,
+    // identical operations included; `failed` stays null where no call
+    // ever said, rather than zero that proves nothing.
+    name: "v_tool_calls_v1",
+    columns: [
+      "task_id",
+      "key",
+      "tool",
+      "calls",
+      "operations",
+      "failed",
+      "first_at",
+      "latest_at",
+    ],
+    select: `SELECT
+  e.task_id AS task_id,
+  CASE WHEN e.task_id = '${FIRSTMATE_TASK_ID}' THEN 'FIRSTMATE' ELSE t.key END AS key,
+  e.tool AS tool,
+  COUNT(*) AS calls,
+  COUNT(DISTINCT e.operation) AS operations,
+  CASE WHEN COUNT(e.failed) = 0 THEN NULL ELSE SUM(CASE WHEN e.failed = 1 THEN 1 ELSE 0 END) END AS failed,
+  MIN(e.at) AS first_at,
+  MAX(e.at) AS latest_at
+FROM tool_call_events e
+LEFT JOIN tasks t ON t.id = e.task_id
+GROUP BY e.task_id, e.tool`,
   },
 ];
 
