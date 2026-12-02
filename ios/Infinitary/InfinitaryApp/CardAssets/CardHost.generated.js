@@ -145533,7 +145533,9 @@ ${FRAME_KEYBOARD_SCRIPT}
     "v_routing_v1",
     "v_placements_v1",
     "v_projects_v1",
-    "v_repos_v1"
+    "v_repos_v1",
+    "v_tool_calls_v1",
+    "v_composition_v1"
   ];
   const SQL_VIEW_NAME_PATTERN = /^v_[a-z][a-z0-9_]*_v[1-9][0-9]*$/;
   const sqlViewNameSchema = string().regex(SQL_VIEW_NAME_PATTERN, {
@@ -153979,7 +153981,7 @@ ${startersHtml()}`;
   const repoKindSchema = _enum(["project", "personal"]);
   const repoDeliverySchema = _enum(["direct-pr", "queue-pr", "local-only"]);
   const repoHostSchema = object({
-    kind: _enum(["github", "gitlab", "bitbucket", "git"]),
+    kind: _enum(["github", "gitlab", "bitbucket", "forgejo", "git"]),
     name: string().nullable()
   }).nullable();
   const batchGapSchema = number().int().positive();
