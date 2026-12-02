@@ -26,6 +26,7 @@ export const REPETITION_TABLES = `
  * already ran on existing databases. Nothing is reversible for rows already
  * consumed; dropping the table reverses the schema.
  */
+// i18n-exempt: SQL, never shown to a person
 export const TOOL_CALL_EVENTS_TABLE = `
   CREATE TABLE tool_call_events (
     task_id TEXT NOT NULL REFERENCES tasks(id) ON DELETE CASCADE, stream TEXT NOT NULL, sequence INTEGER NOT NULL,
@@ -85,6 +86,7 @@ export class TaskRepetitionStore {
         // from the streak rows, which merge identical operations.
         prepared(
           this.db,
+          // i18n-exempt: SQL, never shown to a person
           `INSERT INTO tool_call_events (task_id, stream, sequence, at, tool, operation, failed)
            VALUES (?, ?, ?, ?, ?, ?, ?)`,
         ).run(

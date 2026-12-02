@@ -59,6 +59,7 @@ export class CompositionStore {
   }
 }
 
+// i18n-exempt: SQL, never shown to a person
 export const COMPOSITION_TABLE = `
   CREATE TABLE composition_snapshots (
     id INTEGER PRIMARY KEY AUTOINCREMENT,

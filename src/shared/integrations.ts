@@ -51,6 +51,7 @@ export const INTEGRATION_KIND_NAMES: Record<IntegrationKind, string> = {
   gitlab: "GitLab",
   "github-enterprise": "GitHub Enterprise",
   bitbucket: "Bitbucket",
+  // i18n-exempt: Forgejo is the product's own name, never translated
   forgejo: "Forgejo",
   google: "Google",
   mcp: "MCP server",

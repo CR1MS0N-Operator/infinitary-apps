@@ -233,6 +233,7 @@ export const CHANGE_REQUEST_HOSTS: Readonly<Record<ChangeRequestKind, ChangeRequ
     serverIntegration: "forgejo",
     serverIdPrefix: "forgejo",
     publicHostIsServerRow: false,
+    // i18n-exempt: text served to the models, which stays English
     changeWord: "pull request",
     handle: "pr",
     numberPrefix: "#",

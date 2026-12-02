@@ -361,6 +361,7 @@ export const GITLAB: ForgeServerView = { kind: "gitlab", name: "GitLab", browser
 export const BITBUCKET: ForgeServerView = { kind: "bitbucket", name: "Bitbucket" };
 
 /** Forgejo on the person's own server, which signs in with a token the person makes on the server. */
+// i18n-exempt: Forgejo is the product's own name, never translated
 export const FORGEJO: ForgeServerView = { kind: "forgejo", name: "Forgejo" };
 
 export const SERVER_VIEWS: Readonly<Record<SignInKind, ForgeServerView>> = {
