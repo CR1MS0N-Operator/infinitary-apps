@@ -109,11 +109,13 @@ export class ProjectContributions {
         selected?.origin,
       ),
     };
-    tasks.delivery.recordChangeEvidence(taskId, capture);
     // A healed pre-confirmation capture bound this task's working copy remote
     // before the fork existed, so its push address still names the upstream.
     // Rebinding is the same write an acquisition performs, not a new shape;
     // without it the contribution's plain git push answers read-only forever.
+    // The rebind runs before the durable capture: it is idempotent, so a
+    // failed capture retries both cleanly, while a capture written first
+    // could never heal - a captured route never changes.
     if (inFlight && captured && prepared.branch && prepared.worktreeDir) {
       const present = await stat(prepared.worktreeDir).catch((error: NodeJS.ErrnoException) => {
         if (error.code !== "ENOENT") throw error;
@@ -127,6 +129,7 @@ export class ProjectContributions {
           prepared.branch,
         );
     }
+    tasks.delivery.recordChangeEvidence(taskId, capture);
     return undefined;
   }
 
@@ -342,6 +345,7 @@ export class ProjectContributions {
       () => "",
     );
     const copies: { dir: string; branch: string }[] = [];
+    const pending: string[] = [];
     for (const record of this.options.tasks?.listLive() ?? []) {
       if (
         record.repoId !== repo.id ||
@@ -352,7 +356,15 @@ export class ProjectContributions {
       if (record.branch && record.worktreeDir && record.worktreeDir !== repo.path)
         copies.push({ dir: record.worktreeDir, branch: record.branch });
       if (record.delivery?.publicationOrigin !== undefined) continue;
-      this.options.tasks?.delivery.recordChangeEvidence(record.id, {
+      pending.push(record.id);
+    }
+    // The remote preservation is idempotent and the captures below never
+    // re-write, so the fallible rebind runs first: a failure before any
+    // capture retries the whole pass cleanly, where a capture written first
+    // would leave the copy's push address unpreserved forever.
+    await preserveWorktreeRemotes(repo.path, copies);
+    for (const id of pending)
+      this.options.tasks?.delivery.recordChangeEvidence(id, {
         publicationPushOrigin: contributionTransport(
           repo.contribution?.destination === "upstream" && repo.contribution.fork
             ? repo.contribution.fork
@@ -362,8 +374,6 @@ export class ProjectContributions {
         publicationOrigin: contributionTransport(source, repo.origin),
         ...(repo.contribution?.destination ? { contribution: repo.contribution } : {}),
       });
-    }
-    await preserveWorktreeRemotes(repo.path, copies);
   }
 
   /** Before Settings changes an address/route or removes a project, release its managed push address. */
