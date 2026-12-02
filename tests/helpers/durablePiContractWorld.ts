@@ -3,7 +3,6 @@ import { join } from "node:path";
 import { createDurablePiSessionFactory } from "../../src/core/pi/durablePiSession";
 import type { ModelRuntime } from "../../src/core/pi/types";
 import { BoundsWatcher } from "../../src/core/session/bounds";
-import type { SessionSpec } from "../../src/core/session/session";
 import type { StubApi } from "./anthropicDialect";
 import { manualClock } from "./manualClock";
 import { scratchDir } from "./scratchDirs";
@@ -55,10 +54,4 @@ export async function durablePiContractWorld(
     stamps: async () => [],
     released: () => api.openRequests() === 0,
   };
-}
-
-/** A rolling spec on a durable world, minimal as the prototype serves it. */
-export function durableRollingSpec(world: ContractWorld, spec: SessionSpec): SessionSpec {
-  void world;
-  return spec;
 }

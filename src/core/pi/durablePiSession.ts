@@ -3,7 +3,7 @@ import { mkdir } from "node:fs/promises";
 import { join } from "node:path";
 import type { Context } from "@earendil-works/chord/context";
 import { BACKGROUND_CONTEXT } from "@earendil-works/chord/context";
-import type { AssistantMessage } from "@earendil-works/pi-ai";
+import { type AssistantMessage, isContextOverflow } from "@earendil-works/pi-ai";
 import type {
   Conversation,
   ConversationView,
@@ -19,10 +19,13 @@ import {
   defineExtension,
   defineTool,
   Harness,
+  InboxDoc,
 } from "@earendil-works/pi-durable";
 import { openNodeSqliteStorage } from "@earendil-works/pi-durable/storage/sqlite/node";
 import { CodingTools } from "@earendil-works/pi-durable/tools";
+import { classifyBedrockCode, isOutOfCreditsRefusal } from "@shared/authFailure";
 import { isCustomApiProvider } from "@shared/customApi";
+import { BEDROCK_PROVIDER_ID } from "@shared/providers";
 import type {
   ControlProfile,
   ModelSession,
@@ -34,6 +37,7 @@ import type {
 } from "../session/session";
 import { admits, LOCAL_MACHINE_ID, type SessionBackend } from "../session/session";
 import { type BoundTool, toolContent } from "../session/tools";
+import { bedrockCode } from "./bedrock";
 import { usageFromMessage } from "./piEvents";
 import type { PiSessionDeps } from "./session";
 
@@ -153,6 +157,7 @@ class EventProjector {
 
   constructor(
     private readonly owner: string,
+    private readonly provider: string | undefined,
     private readonly emit: (event: SessionEvent) => void,
     private readonly failure: () => string | undefined,
   ) {}
@@ -161,6 +166,9 @@ class EventProjector {
   advance(view: ConversationView): { busy: boolean; entries: readonly EntryRecord[] } {
     const events: SessionEvent[] = [];
     const live = liveOf(view);
+    // A failed assistant entry carries its turn's failure, so the run
+    // failure committed beside it does not emit a second one.
+    let entryCarriedFailure = false;
     // New committed entries, in order: user inputs are read into context,
     // assistant answers close their turn, a compaction summary compacts.
     for (const entry of view.entries) {
@@ -179,12 +187,30 @@ class EventProjector {
         const assistant = message as AssistantMessage;
         const usage = usageFromMessage(assistant);
         events.push({ type: "turn_end", taskId: this.owner, ...(usage ? { usage } : {}) });
-        const error =
-          assistant.stopReason === "error"
-            ? assistant.errorMessage ||
-              "The model's answer failed." /* i18n-exempt: model-served text, English by the seam. */
-            : undefined;
-        if (error !== undefined) events.push({ type: "turn_failed", taskId: this.owner, error });
+        // A provider-failed turn is its own event, as the stock backend
+        // projects it, with the same typed classification: the cut-off and
+        // overflow facts the host's consumers read. pi-durable commits the
+        // failed entry and the run failure in one commit, so the run-failure
+        // projection below suppresses a failure the entry already carried.
+        if (assistant.stopReason === "error") {
+          const error =
+            assistant.errorMessage ||
+            "The model's answer failed." /* i18n-exempt: model-served text, English by the seam. */;
+          events.push({
+            type: "turn_failed",
+            taskId: this.owner,
+            ...(this.provider === BEDROCK_PROVIDER_ID
+              ? classifyBedrockCode(bedrockCode(assistant))
+              : { error }),
+            ...(isOutOfCreditsRefusal(this.provider, error)
+              ? { cutOff: { class: "no_headroom" as const } }
+              : {}),
+            ...(isContextOverflow(assistant) ? { contextOverflow: true as const } : {}),
+          });
+          entryCarriedFailure = true;
+        }
+        // The closing text lands even for a failed turn, as the stock
+        // backend projects it: the turn ended, whatever its outcome.
         events.push({
           type: "turn_closed",
           ...(assistantTextOf(assistant) ? { text: assistantTextOf(assistant) } : {}),
@@ -274,7 +300,7 @@ class EventProjector {
     // A run that ends without an answer is the cut turn's failure. The
     // owner's own failure words (a bound's cut, or its abort) win when set.
     const failure = live?.runFailure;
-    if (failure && !this.hadRunFailure) {
+    if (failure && !this.hadRunFailure && !entryCarriedFailure) {
       const error =
         this.failure() ??
         (failure.detail
@@ -324,6 +350,7 @@ class DurablePiSession implements ModelSession {
     private readonly conversation: Conversation,
     private readonly storageFile: string,
     private readonly owner: string,
+    private readonly modelProvider: string | undefined,
   ) {
     this.controlProfile = {
       steer: "native",
@@ -338,6 +365,7 @@ class DurablePiSession implements ModelSession {
   async start(): Promise<void> {
     const projector = new EventProjector(
       this.owner,
+      this.modelProvider,
       (event) => {
         for (const listener of this.listeners) listener(event);
       },
@@ -347,8 +375,14 @@ class DurablePiSession implements ModelSession {
       advance: (call) => {
         if (call.kind !== "value") return;
         const state = projector.advance(call.value);
+        const wasBusy = this.busy;
         this.busy = state.busy;
         this.entries = state.entries;
+        // Instructions served mid-turn wait for the idle boundary, as the
+        // seam contract promises.
+        if (wasBusy && !this.busy && this.pendingInstructions !== undefined) {
+          void this.applyInstructions();
+        }
       },
       end: () => {},
     };
@@ -446,13 +480,51 @@ class DurablePiSession implements ModelSession {
   }
 
   /**
-   * Queued steers an abort withdrew are visible in `pi.inbox` removals,
-   * but the harness settles them `unanswered` and the text of their input
-   * is not indexed for the owner; the prototype returns none, and the
-   * owner's re-send of its own input is the recovery path either way.
+   * Steers the running turn never took, recovered from the conversation's
+   * own inbox record: abort() snapshots them before pi-durable settles them
+   * unanswered, since the seam's take is synchronous and the inbox is a
+   * durable read. An abort raced by the turn's own end takes what the
+   * snapshot holds; with no abort there is nothing to recover, as the
+   * queued steer rides the next turn by pi-durable's own rule.
    */
+  private undeliveredSteers: string[] = [];
+  private steersTaken = false;
+
   takeUndeliveredSteers(): string[] {
-    return [];
+    if (this.steersTaken) return [];
+    this.steersTaken = true;
+    const steers = this.undeliveredSteers;
+    this.undeliveredSteers = [];
+    return steers;
+  }
+
+  /** Snapshot the inbox's unanswered steer texts before an abort settles them. */
+  private async snapshotUndeliveredSteers(): Promise<void> {
+    try {
+      const steers = await this.conversation.commit((tx) => {
+        return tx.doc(InboxDoc, this.conversation.id).then((inbox) =>
+          inbox.items
+            .filter((item) => item.mode === "steer")
+            .flatMap((item) => {
+              if (item.mode !== "steer") return [];
+              const content = item.content as unknown;
+              if (typeof content === "string") return [content];
+              if (!Array.isArray(content)) return [];
+              return content
+                .filter(
+                  (part): part is { type: "text"; text: string } =>
+                    typeof part === "object" &&
+                    part !== null &&
+                    (part as { type?: unknown }).type === "text",
+                )
+                .map((part) => part.text);
+            }),
+        );
+      }, context);
+      this.undeliveredSteers = steers.filter((text) => text.length > 0);
+    } catch (error) {
+      console.error("[durable-pi-session] could not read undelivered steers", error);
+    }
   }
 
   setThinkingLevel(): void {
@@ -473,6 +545,8 @@ class DurablePiSession implements ModelSession {
 
   serveInstructions(instructions: { text: string; sha: string }): void {
     this.pendingInstructions = instructions?.text;
+    // Never mid-turn, as the seam rules it: a busy turn keeps the pending
+    // instructions, and the projection's busy-to-idle edge applies them.
     if (this.busy) return;
     void this.applyInstructions();
   }
@@ -498,6 +572,9 @@ class DurablePiSession implements ModelSession {
 
   async abort(failure?: string): Promise<void> {
     if (failure !== undefined) this.failure = failure;
+    // The abort settles queued steers unanswered, so their text is read
+    // first; the seam hands it back through takeUndeliveredSteers.
+    await this.snapshotUndeliveredSteers();
     await this.conversation.abort(context);
   }
 
@@ -594,7 +671,12 @@ async function openDurableRolling(
           const model = binding.runtime.getModel(spec.model.provider, spec.model.id);
           if (!model) return { backgroundTokens: 0 };
           const reserve = Math.max(1, model.contextWindow - compactionRule.maxContextTokens);
-          return { reserveTokens: reserve, backgroundTokens: 0 };
+          // What a summary keeps verbatim stays inside the ceiling as well.
+          return {
+            reserveTokens: reserve,
+            keepRecentTokens: Math.max(1, Math.floor(compactionRule.maxContextTokens / 2)),
+            backgroundTokens: 0,
+          };
         })()
       : undefined;
   const harness = await Harness.open(
@@ -629,7 +711,13 @@ async function openDurableRolling(
     },
   });
   harness.resume();
-  const session = new DurablePiSession(harness, root, storageFile, spec.owner);
+  const session = new DurablePiSession(
+    harness,
+    root,
+    storageFile,
+    spec.owner,
+    spec.model?.provider,
+  );
   session.setModel(spec.model);
   await session.start();
   if (spec.instructions.served) session.serveInstructions(spec.instructions.served);

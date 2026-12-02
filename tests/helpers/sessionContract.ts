@@ -72,8 +72,8 @@ export type ContractReply =
   | { text: string }
   /** The output cap cut the answer short. */
   | { cutShort: string }
-  /** The API refuses the sign-in: 401 as signed out, 403 as an organisation refusal. */
-  | { refuse: 401 | 403 }
+  /** The API refuses the sign-in: 401 as signed out, 403 as an organisation refusal, 402 as xAI's spent allowance. */
+  | { refuse: 401 | 402 | 403 }
   /**
    * A firewall in front of the API answers instead: a 403 HTML block page,
    * the shape a network block returned to a crewmate's request (INF-4072).
@@ -248,6 +248,11 @@ export function stubReply(reply: ContractReply): Reply {
         writeAnthropicError(res, 401, {
           type: "authentication_error",
           message: "invalid x-api-key",
+        });
+      } else if (reply.refuse === 402) {
+        writeAnthropicError(res, 402, {
+          type: "billing_error",
+          message: "credits exhausted",
         });
       } else {
         writeAnthropicError(res, 403, {
