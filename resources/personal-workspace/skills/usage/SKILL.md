@@ -42,7 +42,7 @@ Name the columns you use - never `SELECT *` into a fixed shape.
 
 | View | One row per | Columns |
 |---|---|---|
-| `v_usage_v1` | model request (Pi) or turn (Claude) | id, at, task_id, key, title, status, activity, provider, model, account_label, input, output, cache_read, cache_write, cost |
+| `v_usage_v1` | model request (Pi) or turn (Claude) | id, at, task_id, key, title, status, activity, provider, model, account_label, input, output, cache_read, cache_write, cost, reasoning |
 | `v_tasks_v1` | task | task_id, key, project_key, parent_id, kind, status, activity, closed_reason, title, goal, priority, repo_name, branch, assignee, model, provider, tier, deliverable, rigor, delivery, created_at, updated_at, started_at, closed_at |
 | `v_task_events_v1` | line on a task's timeline | task_id, key, at, kind, text, feed |
 | `v_feed_v1` | line of the activity feed | at, kind, text, task_key |
@@ -50,7 +50,15 @@ Name the columns you use - never `SELECT *` into a fixed shape.
 | `v_routing_v1` | model the app chose for a task | at, task_id, key, provider, model, bucket, served, rule |
 | `v_projects_v1` | project | id, key, name, archived |
 | `v_repos_v1` | managed project on disk | id, name, kind, delivery, autonomy, rigor |
+| `v_tool_calls_v1` | task and tool, ranked | task_id, key, tool, calls, operations, failed, first_at, latest_at |
+| `v_composition_v1` | session launch | id, at, task_id, key, backend, provider, model, resumed, composition_json |
 | `v_version_v1` | (one row) | version, major, minor |
+
+`v_composition_v1.composition_json` is a JSON array of what the launch served the
+model, one entry per part: `kind` (`prompt`, `served`, `tool`, `skill` or
+`instructions`), `name` (the tool or skill, or the instruction file's path),
+`bytes`, `sha256` and the `text` itself. Sum the bytes for what filled the
+context; `resumed` is null for a fresh conversation.
 
 Times are milliseconds since the epoch. A query sees nothing else: no table,
 no other view, no write. One statement runs; at most 2,000 rows and 256 KB
