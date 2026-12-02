@@ -12,7 +12,6 @@ import {
 } from "../../src/shared/formalVerification";
 import { inLanguage } from "../../src/shared/i18n/current";
 import * as m from "../../src/shared/i18n/messages.generated";
-import { MERGE_WORDS } from "../../src/shared/vocabulary";
 import { scratchDir } from "../helpers/scratchDirs";
 import { baseEnv } from "../helpers/standInGh";
 import { cardBody, cardBodyIn } from "./frames";
@@ -35,7 +34,7 @@ import {
   FORMAL_WORDED_TITLE,
   formalVerificationStory,
 } from "./scenarios/formalVerificationStory";
-import { clickInBody, factsStrip, showCard, shownCard, shownEntry, stageAtRest } from "./stack";
+import { clickInBody, factsStrip, showCard, shownCard, stageAtRest } from "./stack";
 
 /**
  * INF-8227, the captain's ask to make it obvious that formal verification
@@ -111,7 +110,8 @@ test("a merge card names the rule formal verification checked, or why there was 
           // comes in whole, with the foot's Formal verification state between.
           anchors: [
             frame.getByRole("heading", { name: TIERED_STORY_HEADINGS[3], exact: true }),
-            shownEntry(page).getByRole("button", { name: MERGE_WORDS.land }),
+            // The row the merge line shares with the buttons.
+            foot.mergeLine.locator("xpath=.."),
           ],
           name: "formal-verification-block",
         });
