@@ -15437,7 +15437,7 @@ ${events}` : prompt;
       })
     )
   });
-  const CHANGE_REQUEST_KINDS = ["github", "gitlab", "bitbucket"];
+  const CHANGE_REQUEST_KINDS = ["github", "gitlab", "bitbucket", "forgejo"];
   const CHANGE_REQUEST_HOSTS = {
     github: {
       kind: "github",
@@ -15528,6 +15528,35 @@ ${events}` : prompt;
         batches: true,
         api: "bitbucket-data-center"
       }
+    },
+    /**
+     * Forgejo on the person's own server (`docs/forge.md", "Forgejo"): the
+     * self-hosted Git host the captain asked to sit beside GitHub. It runs
+     * nowhere public the app assumes, so every host is the person's own,
+     * added with a token made on the server; its pull requests are `#N`
+     * under `pulls/`, as GitHub's are.
+     */
+    forgejo: {
+      kind: "forgejo",
+      // Codeberg is the one public host running Forgejo; every other host is
+      // the person's own server, added with its token.
+      publicHost: "codeberg.org",
+      serverIntegration: "forgejo",
+      serverIdPrefix: "forgejo",
+      publicHostIsServerRow: false,
+      // i18n-exempt: text served to the models, which stays English
+      changeWord: "pull request",
+      handle: "pr",
+      numberPrefix: "#",
+      requestPath: "pulls",
+      requestPaths: ["pulls"],
+      comparePath: "compare",
+      foldsNames: false,
+      quickActions: false,
+      holdsOnlyKnownHosts: true,
+      addressExample: "forgejo.example.com",
+      keyPage: (host) => `https://${host}/user/settings/applications`,
+      batches: false
     }
   };
   function bitbucketServerProjectPage(owner, name) {
@@ -18041,7 +18070,7 @@ ${events}` : prompt;
     return delivery === "direct-pr" || delivery === "queue-pr";
   }
   const repoHostSchema = object({
-    kind: _enum(["github", "gitlab", "bitbucket", "git"]),
+    kind: _enum(["github", "gitlab", "bitbucket", "forgejo", "git"]),
     name: string().nullable()
   }).nullable();
   function hostTakesBatches(host) {
