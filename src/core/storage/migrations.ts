@@ -46,6 +46,7 @@ import {
   retireReviewEdges,
 } from "./taskRecordMigrations";
 import { migrateTaskRecordRetirement } from "./taskRecordProjection";
+import { COMPOSITION_TABLE } from "./compositionStore";
 import { REPETITION_TABLES, TOOL_CALL_EVENTS_TABLE } from "./taskRepetitionStore";
 import { migratePublishedViews } from "./views";
 
@@ -1674,6 +1675,11 @@ export const MIGRATIONS: readonly Migration[] = [
   // migration are not reconstructed - the transcript journal's replay would
   // double-count them. Dropping the table reverses it.
   TOOL_CALL_EVENTS_TABLE,
+  // Composition truth (round 2 of the composition-truth plan): what each
+  // fresh conversation's launch serves the model, one row per launch.
+  // `CompositionStore` is the only writer; `v_composition_v1` publishes it.
+  // Dropping the table reverses it.
+  COMPOSITION_TABLE,
 ];
 
 /**

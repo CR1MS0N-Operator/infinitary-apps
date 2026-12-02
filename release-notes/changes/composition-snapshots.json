@@ -1,0 +1,19 @@
+{
+  "entries": [
+    {
+      "id": "composition-snapshots",
+      "kind": "feature",
+      "area": "other",
+      "title": "The app records what fills a session's context at launch",
+      "body": "Each time a session launches, the app now records exactly what it serves the model: the prompt, the captain-owned instructions, every skill and instruction file, and every tool schema, each with its byte size. Panels can read it through the record, so you can see what actually filled the context, not what was meant to.",
+      "noPicture": "This changes what the app records, not how any view looks.",
+      "docsSite": [
+        "panels"
+      ],
+      "provenance": {
+        "origin": "change"
+      }
+    }
+  ],
+  "exclusions": []
+}
