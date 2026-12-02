@@ -10,11 +10,12 @@ import {
   formalVerificationStrength,
   formalVerificationSummary,
 } from "../../src/shared/formalVerification";
+import { inLanguage } from "../../src/shared/i18n/current";
 import * as m from "../../src/shared/i18n/messages.generated";
 import { MERGE_WORDS } from "../../src/shared/vocabulary";
 import { scratchDir } from "../helpers/scratchDirs";
 import { baseEnv } from "../helpers/standInGh";
-import { cardBody } from "./frames";
+import { cardBody, cardBodyIn } from "./frames";
 import { launchApp } from "./launch";
 import { resizeWindow } from "./layout";
 import { FIX_KIND_MARKER, SPAWN_PROMPT_MARKER } from "./mockProvider";
@@ -30,6 +31,8 @@ import {
   FORMAL_RULE,
   FORMAL_RULE_MARKER,
   FORMAL_RULE_TITLE,
+  FORMAL_WORDED_MARKER,
+  FORMAL_WORDED_TITLE,
   formalVerificationStory,
 } from "./scenarios/formalVerificationStory";
 import { clickInBody, factsStrip, showCard, shownCard, shownEntry, stageAtRest } from "./stack";
@@ -39,7 +42,9 @@ import { clickInBody, factsStrip, showCard, shownCard, shownEntry, stageAtRest }
  * ran: a merge card names a checked rule in a labeled block and in its foot,
  * and a change with no rule says so in one line (docs/forge.md, "A formal
  * verification part"). With the formal-verification runbook on, a fix whose
- * story says nothing of it is refused and shown again with its reason.
+ * story says nothing of it is refused and shown again with its reason. In
+ * another language, the foot names the rule in that language while the
+ * story's block keeps the English it was saved with.
  *
  * Its data is a disposable local project and the scripted crewmate in
  * `scenarios/formalVerificationStory.ts`. Its completion signals are the
@@ -141,6 +146,28 @@ test("a merge card names the rule formal verification checked, or why there was 
       // The scripted crewmate shows this second story only after the refusal of its first.
       await expect(cardBody(page, FORMAL_ASKED_TITLE).locator("body")).toContainText(
         formalVerificationNoRuleLine(FORMAL_NO_RULE_REASON),
+      );
+    });
+
+    await test.step("a rule card in another language", async () => {
+      await input.fill(`${SPAWN_PROMPT_MARKER} meterlab ${FORMAL_WORDED_MARKER}`);
+      await input.press("Enter");
+      await expect(() => showCard(page, FORMAL_WORDED_TITLE)).toPass({ timeout: 60_000 });
+      await expect(shownCard(page, FORMAL_WORDED_TITLE)).toBeVisible({ timeout: 60_000 });
+      // A change of language draws the window again with the shown card kept.
+      await page.evaluate(async () => {
+        const appearance = await window.infinitary.settings.getAppearance();
+        await window.infinitary.settings.setAppearance({ ...appearance, language: "de" });
+      });
+      await expect(page.locator("html")).toHaveAttribute("lang", "de");
+      const frame = cardBodyIn(page, FORMAL_WORDED_TITLE, "de");
+      await expect(frame.locator("[data-formal-verification]")).toContainText(
+        FORMAL_VERIFICATION_LABEL,
+      );
+      const foot = factsStrip(frame);
+      await expect(foot.cell("formal")).toContainText(inLanguage("de", m.settleFormalVerification));
+      await expect(foot.formal).toHaveText(
+        inLanguage("de", () => m.settleFormalVerificationRules({ count: 1 })),
       );
     });
   } finally {

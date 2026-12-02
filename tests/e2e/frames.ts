@@ -1,5 +1,7 @@
 import type { ElementHandle, FrameLocator, Locator, Page } from "@playwright/test";
 import { GESTURE_FOCUS_FRAMES } from "../../src/renderer/src/plugins/frames/gestureFocusFrames";
+import { inLanguage } from "../../src/shared/i18n/current";
+import * as m from "../../src/shared/i18n/messages.generated";
 
 /**
  * Waits out messages a frame sent while focus was elsewhere before a
@@ -81,6 +83,14 @@ export function cardBodyElement(page: Scope, title: string): Locator {
 
 export function cardBody(page: Scope, title: string): FrameLocator {
   return drawnFrame(page, cardBodySelector(title));
+}
+
+/** `cardBody` for a window in `language`, whose body frame is titled in that language. */
+export function cardBodyIn(page: Scope, title: string, language: string): FrameLocator {
+  return drawnFrame(
+    page,
+    `iframe[title="${inLanguage(language, () => m.cardBodyFrameTitle({ title }))}"]`,
+  );
 }
 
 /**

@@ -890,9 +890,11 @@ export function CardFactsFrame(props: {
   title: string;
   width?: CardWidth;
 }) {
+  // The strip's own words are saved in English, like a body's (docs/i18n.md, "Saved facts").
+  const facts = useMemo(() => wordSaidBody(props.facts).body, [props.facts]);
   return (
     <SrcdocCardBody
-      body={props.facts}
+      body={facts}
       theme={props.theme}
       title={props.title}
       frameTitle={`${props.title} facts`}

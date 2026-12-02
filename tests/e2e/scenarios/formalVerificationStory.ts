@@ -10,16 +10,19 @@ import { mergeShellCall, mergeShellTurn } from "./mergeShell";
  * merge card with a story that names what formal verification found: one
  * rule checked by a property test, or no rule and why. A third shows its
  * card first with no part while the formal-verification runbook is on, is
- * refused, and shows it again with its no-rule reason. A hermetic replay of
+ * refused, and shows it again with its no-rule reason. A fourth shows the
+ * rule again for a window in another language. A hermetic replay of
  * the host's part, not a claim that a live model writes a good rule.
  */
 export const FORMAL_RULE_MARKER = "show the meter card with its checked rule";
 export const FORMAL_NO_RULE_MARKER = "show the meter card with no rule";
 export const FORMAL_ASKED_MARKER = "show the meter card the guidance asks about";
+export const FORMAL_WORDED_MARKER = "show the translated meter card";
 
 export const FORMAL_RULE_TITLE = "fix: saved meter readings load back whole";
 export const FORMAL_NO_RULE_TITLE = "fix: the meter label reads Reading";
 export const FORMAL_ASKED_TITLE = "fix: the meter label keeps its unit";
+export const FORMAL_WORDED_TITLE = "fix: saved meter readings keep their unit";
 
 export const FORMAL_RULE = {
   rule: "Loading a saved meter reading gives back exactly the reading that was saved, unit included.",
@@ -38,18 +41,13 @@ const NO_RULE: Story = {
   checked: [{ check: "Labels", result: "The catalog check passed." }],
   formalVerification: { noRule: FORMAL_NO_RULE_REASON },
 };
+const RULE: Story = {
+  ...MOCK_GITHUB_STORY,
+  checked: [{ check: "Meter unit tests", result: "12 of 12 passed three runs in a row." }],
+  formalVerification: { rules: [FORMAL_RULE] },
+};
 const STORIES: Record<string, { title: string; file: string; stories: Story[] }> = {
-  [FORMAL_RULE_MARKER]: {
-    title: FORMAL_RULE_TITLE,
-    file: "reading",
-    stories: [
-      {
-        ...MOCK_GITHUB_STORY,
-        checked: [{ check: "Meter unit tests", result: "12 of 12 passed three runs in a row." }],
-        formalVerification: { rules: [FORMAL_RULE] },
-      },
-    ],
-  },
+  [FORMAL_RULE_MARKER]: { title: FORMAL_RULE_TITLE, file: "reading", stories: [RULE] },
   [FORMAL_NO_RULE_MARKER]: { title: FORMAL_NO_RULE_TITLE, file: "label", stories: [NO_RULE] },
   // The first story says nothing of formal verification; the second answers the refusal.
   [FORMAL_ASKED_MARKER]: {
@@ -57,6 +55,7 @@ const STORIES: Record<string, { title: string; file: string; stories: Story[] }>
     file: "unit",
     stories: [{ ...MOCK_GITHUB_STORY, checked: NO_RULE.checked }, NO_RULE],
   },
+  [FORMAL_WORDED_MARKER]: { title: FORMAL_WORDED_TITLE, file: "worded", stories: [RULE] },
 };
 
 export const formalVerificationStory: Scenario =
