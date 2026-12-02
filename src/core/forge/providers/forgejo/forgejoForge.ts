@@ -1,6 +1,5 @@
 import type { MergeWay, MergeWays } from "@shared/batches";
 import { forgePlace } from "@shared/forge";
-import { notSignedInText } from "@shared/forges";
 import type { NamingRule } from "@shared/runbooks";
 import { requireNamed } from "../../../workspace/naming";
 import {
@@ -161,10 +160,9 @@ export class ForgejoForge implements Forge {
   async listProjectsPaged(): Promise<{ projects: ForgeProject[]; complete: boolean }> {
     const projects: ForgeProject[] = [];
     for (let page = 1; page <= 5; page++) {
-      const read = await this.client.get<RepoJson[] | null>(
-        `/user/repos?page=${page}&limit=50`,
-      );
-      if (!Array.isArray(read)) throw new ForgeError("refused", `${this.place} answered unreadably`);
+      const read = await this.client.get<RepoJson[] | null>(`/user/repos?page=${page}&limit=50`);
+      if (!Array.isArray(read))
+        throw new ForgeError("refused", `${this.place} answered unreadably`);
       for (const repo of read) {
         if (typeof repo.full_name !== "string" || typeof repo.name !== "string") continue;
         projects.push(projectOf(repo));
@@ -280,14 +278,19 @@ export class ForgejoForge implements Forge {
     );
     if (!read || typeof read.number !== "number")
       throw new ForgeError("refused", `${this.place} answered unreadably`);
-    return pullOf(read, { number, state: "open", merged: false, headSha: "", base: "", readiness: "computing" });
+    return pullOf(read, {
+      number,
+      state: "open",
+      merged: false,
+      headSha: "",
+      base: "",
+      readiness: "computing",
+    });
   }
 
   async checks(change: ForgeChange): Promise<ForgeChecks> {
     const sha = change.headSha;
-    const read = await this.client.get<StatusJson[] | null>(
-      `${this.repoPath()}/statuses/${sha}`,
-    );
+    const read = await this.client.get<StatusJson[] | null>(`${this.repoPath()}/statuses/${sha}`);
     if (!Array.isArray(read)) throw new ForgeError("refused", `${this.place} answered unreadably`);
     // Newest first: one check per context, the first row of it.
     const seen = new Set<string>();
@@ -420,7 +423,7 @@ export class ForgejoForge implements Forge {
     await this.client.post(`${this.repoPath()}/issues/${number}/comments`, { body });
   }
 
-  async deleteComment(number: number, id: number): Promise<void> {
+  async deleteComment(_number: number, id: number): Promise<void> {
     await this.client.delete(`${this.repoPath()}/issues/comments/${id}`);
   }
 

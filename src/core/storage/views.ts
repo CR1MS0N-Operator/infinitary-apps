@@ -335,16 +335,7 @@ LEFT JOIN tasks t ON t.id = d.task_id`,
     // identical operations included; `failed` stays null where no call
     // ever said, rather than zero that proves nothing.
     name: "v_tool_calls_v1",
-    columns: [
-      "task_id",
-      "key",
-      "tool",
-      "calls",
-      "operations",
-      "failed",
-      "first_at",
-      "latest_at",
-    ],
+    columns: ["task_id", "key", "tool", "calls", "operations", "failed", "first_at", "latest_at"],
     select: `SELECT
   e.task_id AS task_id,
   CASE WHEN e.task_id = '${FIRSTMATE_TASK_ID}' THEN 'FIRSTMATE' ELSE t.key END AS key,
