@@ -1,5 +1,5 @@
 ---
-source: 6f29448fa6eb6dcb
+source: 50cdfc482323ce84
 title: Painéis
 description: Os painéis ficam nos lados esquerdo e direito da janela e mostram suas tarefas, a atividade da sua tripulação e qualquer outra coisa que você peça ao seu imediato para criar.
 ---
@@ -70,6 +70,9 @@ Um tripulante o cria com as próprias peças do app, então ele fica com a mesma
 Depois que sua tripulação termina três tarefas, uma caixa vazia **Crie seu próprio painel** aparece no alto da barra lateral esquerda.
 Clique nela para começar o pedido na caixa de mensagem.
 Clique em **Ocultar** nela para tirá-la de vez.
+
+Um painel lê o registro do próprio aplicativo, então pode mostrar em gráficos o que sua tripulação faz: quantas vezes cada ferramenta foi chamada e quantas vezes uma chamada falhou, quantos tokens de raciocínio um modelo usou e exatamente o que o aplicativo entrega a um modelo quando uma sessão começa.
+Peça um painel quando quiser ver algo disso.
 
 Um painel que você pediu fica no alto da barra lateral esquerda, a não ser que você diga onde.
 Você o move como qualquer outro painel.

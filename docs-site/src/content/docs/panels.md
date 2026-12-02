@@ -70,6 +70,9 @@ After your crew has finished three tasks, an empty **Create your own panel** box
 Click it to start the ask in the message box.
 Click its **Hide** to put it away for good.
 
+A panel reads the app's own record, so it can chart what your crew does: how many times each tool was called and how often a call failed, how many reasoning tokens a model used, and exactly what the app serves a model when a session starts.
+Ask for a panel when you want to see any of that.
+
 A panel you asked for lands at the top of the left rail unless you say where.
 You move it like any other panel.
 To change it, tell your first mate what you want different.

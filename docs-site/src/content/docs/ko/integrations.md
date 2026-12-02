@@ -1,5 +1,5 @@
 ---
-source: a43b7d24f4331dce
+source: ab43f7b0b4ae6a5c
 title: 연동
 description: GitHub, GitLab, Bitbucket, Google, MCP 서버를 연결해 일등항해사와 선원들이 닿을 수 있게 하고, 각각이 묻지 않고 할 수 있는 일을 정하세요.
 ---
@@ -40,6 +40,7 @@ Infinitary가 이 로그인으로 프로젝트를 복제하고 변경을 제안�
   이 컴퓨터에 GitHub CLI가 있고 조직이 Infinitary 같은 앱을 막는다면, **GitHub CLI 사용**이 GitHub CLI에 이미 있는 로그인을 써요.
 - **GitLab**: gitlab.com이나 선장님의 GitLab 서버에서, 브라우저로 로그인하거나 키를 붙여 넣어요.
 - **GitHub Enterprise**: 선장님의 서버에서 키를 만들어 여기에 붙여 넣어요.
+- **Forgejo**: 서버 주소(또는 Codeberg 주소)를 입력하고 서버의 사용자 설정에서 만든 토큰을 붙여넣습니다.
 - **Bitbucket**: Atlassian 계정에서 API 토큰을 만들어 bitbucket.org용으로 여기에 붙여 넣어요.
   선장님의 Bitbucket Data Center 서버(버전 8.19 이상)는 그 주소를 입력하고, 그 서버에서 만든 HTTP 액세스 토큰을 Project read 및 Repository write 권한과 함께 붙여 넣어요.
   Data Center 줄에도 같은 읽기와 쓰기 동작이 있고, 서버 자체의 경로를 써요. **이 작업에 허용**은 저장소 하나에 적용돼요.
