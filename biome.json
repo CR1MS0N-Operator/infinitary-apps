@@ -310,6 +310,7 @@
         "!tests/helpers/customApiCaFixture.ts",
         "!tests/helpers/sshServer.ts",
         "!src/core/pi/bedrockConnection.integration.test.ts",
+        "!src/core/pi/durablePiSession.crash.integration.test.ts",
         "!src/core/pi/customApiCertificates.integration.test.ts",
         "!src/core/pi/customApiToken.integration.test.ts",
         "!src/core/integrations/providers/mcp/mcpIntegration.test.ts",

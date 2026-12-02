@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "pi-durable-prototype-exclusion",
+      "reason": "Internal prototype: the pi-durable implementation of the Pi session backend is wired nowhere in the host yet - the stock backend still serves every session - so nothing a person notices changes; the adoption card named it a prototype behind the seam, and wiring it in is the follow-up step."
+    }
+  ]
+}
