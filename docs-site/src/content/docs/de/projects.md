@@ -1,5 +1,5 @@
 ---
-source: 53724ddadd9eadf2
+source: e40a64989571ddb8
 title: Projekte
 description: Wie du ein Projekt zu Infinitary hinzufügst, mehrere Repositorys in einem zusammenfasst, ihm Tags gibst, das Fenster auf eines konzentrierst, wählst, wie seine Änderungen zusammengeführt werden, und es entfernst.
 ---
@@ -49,6 +49,8 @@ Bei GitHub gibst du einen Code auf der Seite von GitHub in deinem Browser ein.
 Bei GitLab kannst du dich in deinem Browser anmelden oder einen Schlüssel einfügen, auf gitlab.com oder auf deinem eigenen GitLab-Server.
 Bei Bitbucket erstellst du in deinem Atlassian-Konto ein API-Token und fügst es ein, für Projekte auf bitbucket.org.
 Das Schlüsselformular nennt die Berechtigungen, die du auf der Seite von Atlassian ankreuzen musst.
+Für Forgejo, auf deinem eigenen Server oder auf Codeberg, gibst du die Adresse des Servers ein und fügst ein Token ein, das du in deinen Benutzereinstellungen auf dem Server erstellst.
+Die Änderungen eines Forgejo-Projekts werden wie bei GitHub und GitLab als Pull Requests angeboten, und seine Prüfungen sind die Commit-Status auf der Version des Pull Requests.
 Für deinen eigenen Bitbucket-Data-Center-Server ab Version 8.19 gibst du seine Adresse ein und fügst ein HTTP-Zugriffstoken mit den Berechtigungen Project read und Repository write ein.
 Die Änderungen eines Data-Center-Projekts werden als Pull Requests angeboten, und zusammengeführt wird nur die Version, die du freigegeben hast: Wenn in der Zwischenzeit jemand pusht, wird nichts zusammengeführt, und die Aufgabe sagt das.
 Ein Data-Center-Projekt kann auch gebündelte Pull Requests wählen, und deine Crew kann auf dem Server lesen und schreiben, über deinen Fork beitragen und bei neuen Kommentaren zu ihrem Pull Request und bei einer fehlgeschlagenen Überprüfung auf dem Hauptbranch aufwachen.

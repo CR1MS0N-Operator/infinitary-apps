@@ -1,5 +1,5 @@
 ---
-source: a43b7d24f4331dce
+source: ab43f7b0b4ae6a5c
 title: Intégrations
 description: Connectez GitHub, GitLab, Bitbucket, Google et des serveurs MCP pour que votre second et votre équipage puissent les joindre, et choisissez ce que chacun peut faire sans vous demander.
 ---
@@ -40,6 +40,7 @@ Voir [Projets](/fr/projects/#your-github-gitlab-or-bitbucket-sign-in) pour savoi
   Si GitHub CLI est installé sur cet ordinateur et que votre organisation bloque les apps comme Infinitary, **Utiliser GitHub CLI** utilise la connexion que GitHub CLI détient déjà.
 - **GitLab** : vous vous connectez dans votre navigateur ou collez une clé, sur gitlab.com ou sur votre propre serveur GitLab.
 - **GitHub Enterprise** : vous créez une clé sur votre propre serveur et la collez ici.
+- **Forgejo** : vous saisissez l’adresse de votre serveur (ou celle de Codeberg) et collez un jeton que vous créez dans vos paramètres utilisateur sur le serveur.
 - **Bitbucket** : vous créez un jeton d’API sur votre compte Atlassian et le collez ici, pour bitbucket.org.
   Pour votre propre serveur Bitbucket Data Center, en version 8.19 ou plus récente, vous saisissez son adresse et collez un jeton d’accès HTTP que vous créez dessus, avec les autorisations Project read et Repository write.
   Une ligne Data Center propose les mêmes actions de lecture et d’écriture, sur les chemins propres au serveur, et **Autoriser pour cette tâche** couvre un dépôt.

@@ -1,5 +1,5 @@
 ---
-source: a43b7d24f4331dce
+source: ab43f7b0b4ae6a5c
 title: 連携
 description: GitHub、GitLab、Bitbucket、Google、MCP サーバーを接続して一等航海士と乗組員がアクセスできるようにし、それぞれがあなたに確認せずにできることを選びます。
 ---
@@ -40,6 +40,7 @@ Infinitary がこのサインインを使ってプロジェクトをクローン
   このコンピューターに GitHub CLI があり、組織が Infinitary のようなアプリをブロックしている場合は、**GitHub CLI を使う** で GitHub CLI がすでに持っているサインインを使います。
 - **GitLab**：gitlab.com またはあなた自身の GitLab サーバーで、ブラウザでサインインするか、キーを貼り付けます。
 - **GitHub Enterprise**：あなた自身のサーバーでキーを作成し、ここに貼り付けます。
+- **Forgejo**: サーバーのアドレス（または Codeberg のもの）を入力し、サーバー上のユーザー設定で作成したトークンを貼り付けます。
 - **Bitbucket**：bitbucket.org 用に、Atlassian アカウントで API トークンを作成し、ここに貼り付けます。
   自分の Bitbucket Data Center サーバー（バージョン 8.19 以降）の場合は、そのアドレスを入力し、そのサーバーで作成した HTTP アクセストークンを Project read と Repository write の権限付きで貼り付けます。
   Data Center の行にも同じ読み取りと書き込みの操作があり、サーバー自身のパスを使います。**このタスクで許可** は 1 つのリポジトリに適用されます。

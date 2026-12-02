@@ -1,5 +1,5 @@
 ---
-source: a43b7d24f4331dce
+source: ab43f7b0b4ae6a5c
 title: التكاملات
 description: ربط GitHub وGitLab وBitbucket وGoogle وخوادم MCP كي يصل إليها نائب القبطان والطاقم، واختيار ما يجوز لكل منها فعله دون أن يسألك.
 ---
@@ -40,6 +40,7 @@ description: ربط GitHub وGitLab وBitbucket وGoogle وخوادم MCP كي �
   إذا كان GitHub CLI على هذا الحاسوب وكانت مؤسستك تحظر تطبيقات مثل Infinitary، فإن **استخدام GitHub CLI** يستخدم تسجيل الدخول الذي يحمله GitHub CLI بالفعل.
 - **GitLab**: تسجّل الدخول في متصفحك أو تلصق مفتاحًا، على gitlab.com أو على خادم GitLab الخاص بك.
 - **GitHub Enterprise**: تُنشئ مفتاحًا على خادمك الخاص وتلصقه هنا.
+- **Forgejo**: تُدخل عنوان خادمك (أو عنوان Codeberg) وتلصق رمزًا تصنعه في إعدادات المستخدم لديك على الخادم.
 - **Bitbucket**: تُنشئ رمز API في حسابك على Atlassian وتلصقه هنا، لـ bitbucket.org.
   ولخادم Bitbucket Data Center الخاص بك، بالإصدار 8.19 أو أحدث، تُدخل عنوانه وتلصق رمز وصول HTTP تُنشئه عليه، بصلاحيتي Project read وRepository write.
   يقدّم صف Data Center إجراءَي القراءة والكتابة نفسيهما، على مسارات الخادم نفسه، ويشمل **السماح لهذه المهمة** مستودعًا واحدًا.

@@ -1,5 +1,5 @@
 ---
-source: 53724ddadd9eadf2
+source: e40a64989571ddb8
 title: 项目
 description: 如何把项目添加到 Infinitary、在一个项目中放入多个仓库、为它设置标签、让窗口聚焦于一个项目、选择它的改动如何合并，以及如何移除它。
 ---
@@ -49,6 +49,8 @@ description: 如何把项目添加到 Infinitary、在一个项目中放入多�
 对于 GitLab，你可以在浏览器中登录，也可以粘贴一个密钥，适用于 gitlab.com 或你自己的 GitLab 服务器。
 对于 Bitbucket，你要在你的 Atlassian 账户上创建一个 API 令牌并粘贴它，适用于 bitbucket.org 上的项目。
 密钥表单会写明要在 Atlassian 页面上勾选哪些权限范围。
+对于 Forgejo,无论是在你自己的服务器上还是在 Codeberg 上,输入服务器地址,然后粘贴在服务器上你的用户设置中创建的令牌。
+Forgejo 项目的更改会像在 GitHub 和 GitLab 上一样以拉取请求的形式提出，其检查是拉取请求版本上的提交状态。
 对于你自己的 Bitbucket Data Center 服务器（8.19 或更新版本），你输入它的地址，并粘贴一个带有 Project read 和 Repository write 权限的 HTTP 访问令牌。
 Data Center 项目的改动以拉取请求的形式提交，并且只会在你批准的版本上合并：如果有人在此期间推送，就什么都不会合并，任务会说明这一点。
 Data Center 项目也可以选择批量拉取请求，你的船员可以在服务器上读写、通过你的复刻贡献，并在它的拉取请求有新评论、主分支上有检查失败时被唤醒。

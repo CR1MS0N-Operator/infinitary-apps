@@ -1,5 +1,5 @@
 ---
-source: 6f29448fa6eb6dcb
+source: 50cdfc482323ce84
 title: Panneaux
 description: Les panneaux se trouvent sur les côtés gauche et droit de la fenêtre et affichent vos tâches, l’activité de votre équipage et tout ce que vous demandez à votre second de construire.
 ---
@@ -70,6 +70,9 @@ Un équipier le construit à partir des éléments de l’app elle-même, si bie
 Une fois que votre équipage a terminé trois tâches, un cadre vide **Créez votre propre panneau** apparaît en haut de la colonne de gauche.
 Cliquez dessus pour commencer la demande dans la zone de message.
 Cliquez sur son **Masquer** pour le ranger définitivement.
+
+Un panneau lit le journal de l’application elle-même, il peut donc tracer ce que fait votre équipage : combien de fois chaque outil a été appelé et combien de fois un appel a échoué, combien de jetons de raisonnement un modèle a utilisés, et exactement ce que l’application sert à un modèle au démarrage d’une session.
+Demandez un panneau quand vous voulez voir l'un de ces éléments.
 
 Un panneau que vous avez demandé se place en haut de la colonne de gauche, sauf si vous dites où.
 Vous le déplacez comme n’importe quel autre panneau.

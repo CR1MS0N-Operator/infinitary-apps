@@ -1,5 +1,5 @@
 ---
-source: 6f29448fa6eb6dcb
+source: 50cdfc482323ce84
 title: Paneles
 description: Los paneles están a los lados izquierdo y derecho de la ventana y muestran tus tareas, la actividad de tu tripulación y cualquier otra cosa que pidas a tu primer oficial que construya.
 ---
@@ -70,6 +70,9 @@ Un tripulante lo construye con las propias piezas de la app, así que se ve como
 Cuando tu tripulación ha terminado tres tareas, aparece un recuadro vacío **Crea tu propio panel** en la parte superior de la barra izquierda.
 Haz clic en él para empezar el pedido en el cuadro de mensaje.
 Haz clic en su **Ocultar** para retirarlo para siempre.
+
+Un panel lee el registro de la propia aplicación, por lo que puede graficar lo que hace tu tripulación: cuántas veces se llamó cada herramienta y cuántas veces falló una llamada, cuántos tokens de razonamiento usó un modelo y exactamente qué le sirve la aplicación a un modelo cuando comienza una sesión.
+Pide un panel cuando quieras ver algo de eso.
 
 Un panel que pediste aparece en la parte superior de la barra izquierda a menos que digas dónde.
 Lo mueves como cualquier otro panel.
