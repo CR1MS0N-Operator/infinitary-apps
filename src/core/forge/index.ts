@@ -12,14 +12,14 @@ import type { Forge, ForgeLocation } from "./forge";
 import { bitbucketApiBaseFor } from "./providers/bitbucket/client";
 import { bitbucketDataCenterBaseFor } from "./providers/bitbucket/dataCenterClient";
 import { createBitbucketServer } from "./providers/bitbucket/signIn";
+import { forgejoApiBaseFor } from "./providers/forgejo/client";
+import { createForgejoServer } from "./providers/forgejo/signIn";
 import { githubApiBaseFor, githubApiBaseUrl } from "./providers/github/githubForge";
 import {
   createGitHubServer,
   createGitHubSignIn,
   githubOAuthBaseUrl,
 } from "./providers/github/oauth";
-import { forgejoApiBaseFor } from "./providers/forgejo/client";
-import { createForgejoServer } from "./providers/forgejo/signIn";
 import { gitlabApiBaseFor } from "./providers/gitlab/client";
 import { gitlabOAuthBaseFor } from "./providers/gitlab/oauth";
 import { createGitLabServer } from "./providers/gitlab/signIn";

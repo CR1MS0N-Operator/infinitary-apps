@@ -55,7 +55,9 @@ export async function readForgejoOpenChanges(
     for (const request of pulls) open.push({ project, request });
   }
   const newest = open
-    .filter(({ request }) => typeof request.number === "number" && typeof request.title === "string")
+    .filter(
+      ({ request }) => typeof request.number === "number" && typeof request.title === "string",
+    )
     .sort((a, b) => (b.request.updated_at ?? "").localeCompare(a.request.updated_at ?? ""))
     .slice(0, SHOWN);
   const rows: ForgeChangeRow[] = [];

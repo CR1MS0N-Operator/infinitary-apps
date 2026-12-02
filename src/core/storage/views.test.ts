@@ -269,9 +269,7 @@ function migratedFixture(): AppDatabase {
   const reopened = openDatabase(dir);
   // The builder's record carried reasoning counts, as `UsageStore.record`
   // writes them where the session reports them.
-  reopened
-    .prepare("UPDATE usage_events SET reasoning = 800 WHERE task_id = 't-build'")
-    .run();
+  reopened.prepare("UPDATE usage_events SET reasoning = 800 WHERE task_id = 't-build'").run();
   return reopened;
 }
 
@@ -412,7 +410,13 @@ describe("the published views", () => {
     const tasks = new TaskService({ db, repos: { get: () => undefined }, strict: true });
     seedTask(tasks, { id: "t-tools", title: "Rank the tools", status: "idle" });
     const store = new TaskRepetitionStore(db);
-    const observe = (stream: string, sequence: number, at: number, toolName: string, failed?: boolean) =>
+    const observe = (
+      stream: string,
+      sequence: number,
+      at: number,
+      toolName: string,
+      failed?: boolean,
+    ) =>
       store.consume(
         "t-tools",
         {
@@ -436,10 +440,7 @@ describe("the published views", () => {
     observe("s1", 2, T0 + MIN, "bash", true);
     observe("s1", 3, T0 + 2 * MIN, "read", false);
     observe("s2", 1, T0 + 3 * MIN, "bash", undefined);
-    const rows = all(
-      db,
-      "SELECT * FROM v_tool_calls_v1 WHERE task_id = 't-tools' ORDER BY tool",
-    );
+    const rows = all(db, "SELECT * FROM v_tool_calls_v1 WHERE task_id = 't-tools' ORDER BY tool");
     expect(rows).toEqual([
       expect.objectContaining({
         tool: "bash",

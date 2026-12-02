@@ -43,8 +43,7 @@ export class ForgejoClient {
     body?: unknown,
   ): Promise<{ status: number; json: unknown }> {
     const token = await this.options.token();
-    if (!token)
-      throw new ForgeError("sign-in", `not signed in to ${this.place}`, true);
+    if (!token) throw new ForgeError("sign-in", `not signed in to ${this.place}`, true);
     const fetcher = this.options.fetch ?? fetch;
     let response: Response;
     try {
@@ -82,7 +81,9 @@ export class ForgejoClient {
     }
     if (!response.ok) {
       const words =
-        json && typeof json === "object" && typeof (json as { message?: unknown }).message === "string"
+        json &&
+        typeof json === "object" &&
+        typeof (json as { message?: unknown }).message === "string"
           ? (json as { message: string }).message
           : text.slice(0, 200);
       throw new ForgeError("refused", `${this.place} refused (${response.status}): ${words}`);

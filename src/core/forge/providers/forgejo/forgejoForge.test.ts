@@ -1,7 +1,7 @@
 import { createServer, type Server } from "node:http";
 import type { AddressInfo } from "node:net";
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { forgeOf } from "@shared/forge";
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { ForgejoForge } from "./forgejoForge";
 
 /**

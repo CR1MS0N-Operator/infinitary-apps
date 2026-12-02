@@ -2,9 +2,9 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
+import type { SessionSpec } from "../session/session";
 import { CompositionStore } from "../storage/compositionStore";
 import { openInMemoryDatabase } from "../storage/db";
-import type { SessionSpec } from "../session/session";
 import { compositionOf } from "./launchComposition";
 import { createCrewmateResourceLoader } from "./piResourceLoader";
 
@@ -60,7 +60,9 @@ describe("compositionOf", () => {
     const instructions = byKind("instructions");
     expect(instructions).toHaveLength(1);
     expect(instructions[0]?.text).toBe("# the project's instructions\n");
-    expect(instructions[0]?.bytes).toBe(Buffer.byteLength("# the project's instructions\n", "utf8"));
+    expect(instructions[0]?.bytes).toBe(
+      Buffer.byteLength("# the project's instructions\n", "utf8"),
+    );
     const skill = byKind("skill").find((part) => part.name === "meter");
     expect(skill?.bytes).toBe(Buffer.byteLength(skillText, "utf8"));
     const tool = byKind("tool").find((part) => part.name === "read_file");
