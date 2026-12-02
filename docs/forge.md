@@ -34,8 +34,12 @@ Bitbucket is Bitbucket Cloud at bitbucket.org ("Bitbucket sign-in and projects" 
 
 ## Forgejo
 
-Forgejo (and a compatible Gitea) on the person's own server, added by its address with a token the person makes under their user settings' applications (`providers/forgejo/`): the token signs in as `Authorization: token`, and asking the server who it is (`GET /api/v1/user`) is both the sign-in check and its health. Codeberg, the one public host running Forgejo, signs in the same way.
-Its pull requests are `#N` under `pulls/`; its merge carries the pull request's head version (`head_commit_id`), so merges pin as GitHub's do. Its checks are the commit statuses on the head, the newest per context, which Forgejo Actions and outside services post; it has no check-run logs, artifacts or releases of its own, no contributions and no attachments, and batched pull requests are not offered on it. Its merge strategies are read from the repository's own settings (`allow_merge_commits`, `allow_squash_commits`, `allow_rebase`), never assumed. The `forge.changes` read lists the person's repositories and each one's open pull requests, since the server has no cross-repository listing.
+Forgejo (and a compatible Gitea) on the person's own server, added by its address with a token the person makes under their user settings' applications (`providers/forgejo/`): the token signs in as `Authorization: token`, and asking the server who it is (`GET /api/v1/user`) is both the sign-in check and its health.
+Codeberg, the one public host running Forgejo, signs in the same way.
+Its pull requests are `#N` under `pulls/`; its merge carries the pull request's head version (`head_commit_id`), so merges pin as GitHub's do.
+Its checks are the commit statuses on the head, the newest per context, which Forgejo Actions and outside services post; it has no check-run logs, artifacts or releases of its own, no contributions and no attachments, and batched pull requests are not offered on it.
+Its merge strategies are read from the repository's own settings (`allow_merge_commits`, `allow_squash_commits`, `allow_rebase`), never assumed.
+The `forge.changes` read lists the person's repositories and each one's open pull requests, since the server has no cross-repository listing.
 
 ## Contributing through an owned fork
 
