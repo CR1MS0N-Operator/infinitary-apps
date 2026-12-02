@@ -13,7 +13,11 @@ import {
   migrateOneMergeEffect,
   restoreCloseControls,
 } from "./cardMigrations";
-import { COMPOSITION_PARTS_TABLE, COMPOSITION_TABLE } from "./compositionStore";
+import {
+  addCompositionParts,
+  addCompositionSnapshots,
+  addToolCallEvents,
+} from "./compositionMigrations";
 import { computerCleanupStaysOn } from "./computerCleanupMigration";
 import { addOriginalCaptainText } from "./correctionMigrations";
 import type { AppDatabase } from "./db";
@@ -47,7 +51,7 @@ import {
   retireReviewEdges,
 } from "./taskRecordMigrations";
 import { migrateTaskRecordRetirement } from "./taskRecordProjection";
-import { REPETITION_TABLES, TOOL_CALL_EVENTS_TABLE } from "./taskRepetitionStore";
+import { REPETITION_TABLES } from "./taskRepetitionStore";
 import { migratePublishedViews } from "./views";
 
 /**
@@ -1106,9 +1110,9 @@ export const MIGRATIONS: readonly Migration[] = [
         snapshot?: { candidates?: Record<string, unknown>[] };
       };
       const candidates = placement.snapshot?.candidates;
-      if (!Array.isArray(candidates)) continue;
+      if (!placement.snapshot || !Array.isArray(candidates)) continue;
       let changed = false;
-      placement.snapshot!.candidates = candidates.map((candidate) => {
+      placement.snapshot.candidates = candidates.map((candidate) => {
         if (!("connecting" in candidate)) return candidate;
         const { connecting, ...kept } = candidate;
         changed = true;
@@ -1668,24 +1672,14 @@ export const MIGRATIONS: readonly Migration[] = [
   // Plan chains saved before the careful review ticks take the tick reading
   // once (docs/saved-data-compatibility.md); its own comment says what and how to undo it.
   stampPlanChainTicks,
-  // One row per completed tool call (round 2 composition-truth plan): the
-  // published `v_tool_calls_v1` ranks from it, never from the merged streak
-  // rows. `TaskRepetitionStore.consume` is the only writer, inside the same
-  // ordering transaction as the streak; rows already consumed before this
-  // migration are not reconstructed - the transcript journal's replay would
-  // double-count them. Dropping the table reverses it.
-  TOOL_CALL_EVENTS_TABLE,
-  // Composition truth (round 2 of the composition-truth plan): what each
-  // fresh conversation's launch serves the model, one row per launch.
-  // `CompositionStore` is the only writer; `v_composition_v1` publishes it.
-  // Dropping the table reverses it.
-  COMPOSITION_TABLE,
-  // The part texts the composition rows reference, deduplicated by hash:
-  // the prompt, instructions and tool schemas repeat nearly byte-identical
-  // across launches and nothing prunes the tables, so each launch's
-  // `composition_json` holds the part list without the texts and
-  // `v_composition_v1` reassembles them. Dropping the table reverses it.
-  COMPOSITION_PARTS_TABLE,
+  // Round 2 of the composition-truth plan: the completed tool-call rows,
+  // the per-launch composition snapshots, and the part texts those rows
+  // reference deduplicated by hash. Their migrations live in
+  // `compositionMigrations.ts` because this file is past its size warning
+  // line; dropping each table reverses it.
+  addToolCallEvents,
+  addCompositionSnapshots,
+  addCompositionParts,
 ];
 
 /**

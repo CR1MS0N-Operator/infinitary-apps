@@ -1,6 +1,6 @@
 import { FORGEJO, serverHostName } from "@shared/forges";
 import { ForgeError } from "../../forge";
-import type { ForgeServer, ForgeWhoAmI } from "../../signIns";
+import type { ForgeServer } from "../../signIns";
 import { ForgejoClient } from "./client";
 
 /**
