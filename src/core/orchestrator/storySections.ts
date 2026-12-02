@@ -1,5 +1,8 @@
 import type { SavedCardSection, StagedCardSection } from "@shared/cardSections";
-import { presentationMarkdownText as md } from "../forge/presentationText";
+import {
+  presentationHtmlText as html,
+  presentationMarkdownText as md,
+} from "../forge/presentationText";
 import { storyPartRefusal } from "../pi/changePresentation";
 import {
   type CardSectionDefinition,
@@ -34,8 +37,11 @@ export function filledSections(
         title: section.title,
         place: section.place,
         ...(section.order === undefined ? {} : { order: section.order }),
-        card: section.card,
-        // A heading place draws the title as the heading; elsewhere the lines carry it.
+        // A heading place draws the title as the heading; elsewhere the section carries it.
+        card:
+          section.place === "heading"
+            ? section.card
+            : `<h4>${html(section.title)}</h4>\n${section.card}`,
         markdown: section.place === "heading" ? lines : `**${md(section.title)}**\n\n${lines}`,
       };
       return { saved, rank: Number.POSITIVE_INFINITY, id: "", index };
@@ -66,7 +72,8 @@ export function filledSections(
 /**
  * The refusal of a story missing a section the task's served guidance asks
  * for (docs/runbooks.md, "Card sections"), naming each section by its
- * title and schema file; undefined when every ask is answered.
+ * title and schema file; undefined when every ask is answered or names
+ * only ids no runbook that is on declares now.
  */
 export function unansweredAsk(
   sections: readonly SavedCardSection[],
@@ -74,7 +81,12 @@ export function unansweredAsk(
   lookup: Lookup,
 ): string | undefined {
   const given = new Set(sections.flatMap((section) => (section.id ? [section.id] : [])));
-  const missing = asks.find((ask) => !ask.some((id) => given.has(id)));
+  // An ask none of whose ids an on runbook declares now - the runbook turned
+  // off, a copy renaming them, or a typo in a person's runbook - could never
+  // be answered, since filledSections refuses an undeclared id.
+  const missing = asks.find(
+    (ask) => ask.some((id) => lookup(id)) && !ask.some((id) => given.has(id)),
+  );
   if (!missing) return undefined;
   const named = missing.map((id) => {
     const definition = lookup(id);

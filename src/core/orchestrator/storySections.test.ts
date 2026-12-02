@@ -139,7 +139,7 @@ describe("a declared section filled when the story is saved", () => {
 });
 
 describe("the crewmate's own section", () => {
-  it("is kept as written, its pull request lines escaped under its bold title", () => {
+  it("is drawn under its title, its card kept as written and its pull request lines escaped", () => {
     const [section] = filledSections(
       [
         {
@@ -154,7 +154,7 @@ describe("the crewmate's own section", () => {
     expect(section).toEqual({
       title: "Load test",
       place: "how-it-was-checked",
-      card: "<p>Held 200 requests a second for ten minutes.</p>",
+      card: "<h4>Load test</h4>\n<p>Held 200 requests a second for ten minutes.</p>",
       markdown:
         "**Load test**\n\nHeld 200 requests a second for 10 minutes\\.\n\nNo request took over 1\\.5 s\\.",
     });
@@ -176,6 +176,15 @@ describe("a section a runbook asks for", () => {
     expect(unansweredAsk([], [], lookup)).toBeUndefined();
     expect(() => filledSections([{ id: "contrast", data: {} }], lookup)).toThrow(
       "no runbook that is on declares the card section contrast",
+    );
+  });
+
+  it("skips an ask none of whose ids a runbook that is on declares now, so a story can still be saved", () => {
+    const lookup = screenReaderLookup();
+    // The runbook turned off since the ask was served, or a person's runbook asking for an id it never declares.
+    expect(unansweredAsk([], [["contrast"]], lookup)).toBeUndefined();
+    expect(unansweredAsk([], [["contrast", "screen-reader"]], lookup)).toContain(
+      "the card section id contrast or Screen reader (id screen-reader,",
     );
   });
 });

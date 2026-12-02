@@ -257,11 +257,17 @@ test("a merge card names the rule formal verification checked, or why there was 
         "Held 200 readings a second for ten minutes with no reading lost.",
       );
       await expect(own).toBeVisible();
-      const [headingTop, ownTop] = await Promise.all([
+      // Its title, as the crewmate gave it, heads its body on the card.
+      // e2e-typed-words: the scripted crewmate's own section title
+      const title = frame.getByRole("heading", { name: "Load test", exact: true });
+      await expect(title).toBeVisible();
+      const [headingTop, titleTop, ownTop] = await Promise.all([
         checked.evaluate((node) => node.getBoundingClientRect().top),
+        title.evaluate((node) => node.getBoundingClientRect().top),
         own.evaluate((node) => node.getBoundingClientRect().top),
       ]);
-      expect(ownTop).toBeGreaterThan(headingTop);
+      expect(titleTop).toBeGreaterThan(headingTop);
+      expect(ownTop).toBeGreaterThan(titleTop);
       await expect(factsStrip(frame).cell("section")).toHaveCount(0);
       await stageAtRest(page);
       await regionShot(card, test.info().outputPath("free-section-card.png"));
