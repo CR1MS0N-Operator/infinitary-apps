@@ -150,6 +150,8 @@ class EventProjector {
   private readonly streams = new Map<string, StreamDiff>();
   private readonly slots = new Map<string, ToolSlot>();
   private compactions: { taskId: number; open: boolean }[] = [];
+  /** The newest error assistant entry not yet settled by an answer or the run's end. */
+  private pendingError: AssistantMessage | undefined;
   private hadRunFailure = false;
   private streaming = false;
   /** Entries the projection already accounted for, by id. */
@@ -166,9 +168,6 @@ class EventProjector {
   advance(view: ConversationView): { busy: boolean; entries: readonly EntryRecord[] } {
     const events: SessionEvent[] = [];
     const live = liveOf(view);
-    // A failed assistant entry carries its turn's failure, so the run
-    // failure committed beside it does not emit a second one.
-    let entryCarriedFailure = false;
     // New committed entries, in order: user inputs are read into context,
     // assistant answers close their turn, a compaction summary compacts.
     for (const entry of view.entries) {
@@ -193,28 +192,23 @@ class EventProjector {
         // failed entry and the run failure in one commit, so the run-failure
         // projection below suppresses a failure the entry already carried.
         if (assistant.stopReason === "error") {
-          const error =
-            assistant.errorMessage ||
-            "The model's answer failed." /* i18n-exempt: model-served text, English by the seam. */;
+          // An error entry is not yet the turn's failure: pi-durable retries
+          // a transient one and the turn may still answer, while the watch
+          // can deliver revisions coalesced, so no same-revision flag is a
+          // reliable witness. The stock backend's shape for a retried
+          // attempt is usage alone - the turn_end above - so the failure and
+          // the close wait here until the run's own end names the outcome:
+          // an answer settles the attempt silently, a run failure emits it.
+          this.pendingError = assistant;
+        } else {
+          // An answer settles every retried attempt before it: nothing to
+          // fail, and the turn closes on the answer.
+          this.pendingError = undefined;
           events.push({
-            type: "turn_failed",
-            taskId: this.owner,
-            ...(this.provider === BEDROCK_PROVIDER_ID
-              ? classifyBedrockCode(bedrockCode(assistant))
-              : { error }),
-            ...(isOutOfCreditsRefusal(this.provider, error)
-              ? { cutOff: { class: "no_headroom" as const } }
-              : {}),
-            ...(isContextOverflow(assistant) ? { contextOverflow: true as const } : {}),
+            type: "turn_closed",
+            ...(assistantTextOf(assistant) ? { text: assistantTextOf(assistant) } : {}),
           });
-          entryCarriedFailure = true;
         }
-        // The closing text lands even for a failed turn, as the stock
-        // backend projects it: the turn ended, whatever its outcome.
-        events.push({
-          type: "turn_closed",
-          ...(assistantTextOf(assistant) ? { text: assistantTextOf(assistant) } : {}),
-        });
       }
     }
     // Streamed partials of the in-flight generation: the request starts
@@ -300,21 +294,50 @@ class EventProjector {
     // A run that ends without an answer is the cut turn's failure. The
     // owner's own failure words (a bound's cut, or its abort) win when set.
     const failure = live?.runFailure;
-    if (failure && !this.hadRunFailure && !entryCarriedFailure) {
-      const error =
-        this.failure() ??
-        (failure.detail
-          ? `${failure.reason}: ${failure.detail}`
-          : failure.reason === "aborted"
-            ? "The turn was stopped." /* i18n-exempt: model-served text, English by the seam. */
-            : `The turn ended without an answer (${failure.reason}).`);
-      events.push({ type: "turn_failed", taskId: this.owner, error });
+    if (failure && !this.hadRunFailure) {
+      const failed = this.pendingError;
+      this.pendingError = undefined;
+      if (failed) {
+        // The run's final failed attempt: the entry's own error, classified
+        // the stock backend's way, is the turn's one failure - and its close,
+        // as the stock backend closes a failed turn too.
+        const error =
+          failed.errorMessage ||
+          "The model's answer failed." /* i18n-exempt: model-served text, English by the seam. */;
+        events.push({
+          type: "turn_failed",
+          taskId: this.owner,
+          ...(this.provider === BEDROCK_PROVIDER_ID
+            ? classifyBedrockCode(bedrockCode(failed))
+            : { error }),
+          ...(isOutOfCreditsRefusal(this.provider, error)
+            ? { cutOff: { class: "no_headroom" as const } }
+            : {}),
+          ...(isContextOverflow(failed) ? { contextOverflow: true as const } : {}),
+        });
+        events.push({
+          type: "turn_closed",
+          ...(assistantTextOf(failed) ? { text: assistantTextOf(failed) } : {}),
+        });
+      } else {
+        const error =
+          this.failure() ??
+          (failure.detail
+            ? `${failure.reason}: ${failure.detail}`
+            : failure.reason === "aborted"
+              ? "The turn was stopped." /* i18n-exempt: model-served text, English by the seam. */
+              : `The turn ended without an answer (${failure.reason}).`);
+        events.push({ type: "turn_failed", taskId: this.owner, error });
+      }
     }
     this.hadRunFailure = failure !== undefined;
     const busy = live?.run !== undefined;
     if (!busy) {
       this.streaming = false;
       this.streams.clear();
+      // An idle run never leaves an unsettled attempt: anything pending was
+      // resolved by the answer or the run failure above.
+      this.pendingError = undefined;
     }
     for (const event of events) this.emit(event);
     return { busy, entries: view.entries };

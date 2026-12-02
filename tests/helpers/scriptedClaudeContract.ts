@@ -513,7 +513,8 @@ export async function scriptedClaudeWorld(
       await request(client);
       return;
     }
-    const text = "tool" in playing ? playing.answer : playing.text;
+    const text =
+      "tool" in playing ? playing.answer : "text" in playing ? playing.text : playing.overloadOnce;
     emit(result(text));
     client.history.push(text);
     record(client, {

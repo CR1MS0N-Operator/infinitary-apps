@@ -381,6 +381,30 @@ it("the model-turn cap is pi-durable's own engine, ending a looping run with tur
   expect(failure?.type === "turn_failed" ? failure.error : "").toContain("turn_limit");
 }, 45_000);
 
+it("a transient error the harness retries never projects as a failure", async () => {
+  // The first request is refused once with a retryable overload, the retry
+  // answers: the turn succeeds, and no turn_failed or premature turn_closed
+  // ever fires for the retried attempt - the stock backend's usage-only
+  // shape for attempts the turn retries.
+  const fixture = await world();
+  fixture.answer({ overloadOnce: "left" });
+  session = await fixture.factory.open(
+    seatSpec({
+      cwd: fixture.homeDir,
+      sessionsDir: fixture.paths.firstmateSessionsDir,
+      binding: fixture.binding,
+      model: fixture.model,
+      tools: [contractTool()],
+    }),
+  );
+  const events: SessionEvent[] = [];
+  collectInto(session, events);
+  await session.prompt("Which way?");
+  await until(() => events.some((event) => event.type === "turn_closed"), 30_000);
+  expect(events.filter((event) => event.type === "turn_failed")).toHaveLength(0);
+  expect(events.filter((event) => event.type === "turn_closed")).toHaveLength(1);
+}, 45_000);
+
 it("a compaction the harness runs projects as the seam's compacted events", async () => {
   // The harness's own compaction engine does the work; the adapter's part
   // is the projection: a committed pi.compaction entry is context_compacted
