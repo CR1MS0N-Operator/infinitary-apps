@@ -1,6 +1,6 @@
 import { existsSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
-import { BITBUCKET, GITHUB_ENTERPRISE, GITLAB } from "@shared/forges";
+import { BITBUCKET, FORGEJO, GITHUB_ENTERPRISE, GITLAB } from "@shared/forges";
 import { describe, expect, it, vi } from "vitest";
 import {
   BITBUCKET_KEY,
@@ -28,7 +28,7 @@ describe("a computer that runs work signs in to its own subscriptions from its h
       .toEqual({
         signIns: [],
         hosts: [{ host: "github.com", name: "GitHub" }],
-        servers: [GITHUB_ENTERPRISE, GITLAB, BITBUCKET],
+        servers: [GITHUB_ENTERPRISE, GITLAB, BITBUCKET, FORGEJO],
       });
 
     const { signInId } = await world.signIns.startForge(world.deviceId, "github.com");
@@ -117,7 +117,7 @@ describe("a computer that runs work signs in to its own subscriptions from its h
         signIns: [],
         hosts: [{ host: "github.com", name: "GitHub" }],
         githubCli: true,
-        servers: [GITHUB_ENTERPRISE, GITLAB, BITBUCKET],
+        servers: [GITHUB_ENTERPRISE, GITLAB, BITBUCKET, FORGEJO],
       });
 
     expect(await world.signIns.forgeWithCli(world.deviceId, "github.com")).toEqual({
@@ -175,7 +175,7 @@ describe("a computer that runs work signs in to its own subscriptions from its h
     world.signIns.read();
     await expect
       .poll(() => world.group()?.signIns?.forges?.servers)
-      .toEqual([GITHUB_ENTERPRISE, GITLAB, BITBUCKET]);
+      .toEqual([GITHUB_ENTERPRISE, GITLAB, BITBUCKET, FORGEJO]);
 
     // A key the server does not answer for is not kept there.
     expect(
@@ -245,7 +245,7 @@ describe("a computer that runs work signs in to its own subscriptions from its h
     world.signIns.read();
     await expect
       .poll(() => world.group()?.signIns?.forges?.servers)
-      .toEqual([GITHUB_ENTERPRISE, GITLAB, BITBUCKET]);
+      .toEqual([GITHUB_ENTERPRISE, GITLAB, BITBUCKET, FORGEJO]);
     // Until then its git keeps the computer's own login for every GitLab
     // host, gitlab.com included (review of INF-4287, the captain's choice:
     // only a host with a sign-in here is answered by the app alone).
@@ -309,7 +309,7 @@ describe("a computer that runs work signs in to its own subscriptions from its h
     world.signIns.read();
     await expect
       .poll(() => world.group()?.signIns?.forges?.servers)
-      .toEqual([GITHUB_ENTERPRISE, GITLAB, BITBUCKET]);
+      .toEqual([GITHUB_ENTERPRISE, GITLAB, BITBUCKET, FORGEJO]);
     // Until then its git keeps the computer's own login for bitbucket.org.
     const helpers = () => hostEnv().GIT_CONFIG_PARAMETERS ?? "";
     expect(helpers()).not.toContain("bitbucket");
@@ -372,7 +372,7 @@ describe("a computer that runs work signs in to its own subscriptions from its h
       .toEqual({
         signIns: [],
         hosts: [{ host: "github.com", name: "GitHub" }],
-        servers: [GITHUB_ENTERPRISE, GITLAB, BITBUCKET],
+        servers: [GITHUB_ENTERPRISE, GITLAB, BITBUCKET, FORGEJO],
       });
     await expect(world.signIns.forgeWithCli(world.deviceId, "github.com")).rejects.toThrow(
       "does not offer GitHub CLI's sign-in there",

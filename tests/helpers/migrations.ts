@@ -14,6 +14,15 @@ import { taskRecordRetirementReverseSql } from "./taskRecordRetirement";
 
 export const ALL_VERSIONS = Array.from({ length: DATABASE_VERSION }, (_, index) => index + 1);
 /**
+ * Round 2 of the composition-truth plan's two tables, undone: the launch
+ * composition snapshots and the completed tool-call rows. Newer than every
+ * historical schema the reversal tests compare, so it heads the chains that
+ * need it the way `REVERSE_MIGRATION_102` does for `captain_asks`.
+ */
+export const REVERSE_COMPOSITION_TABLES =
+  "DROP TABLE IF EXISTS composition_snapshots; DROP TABLE IF EXISTS tool_call_events;\n";
+
+/**
  * INF-1610 piece 2's ending of each captain message, undone, with the
  * optional query indexes over its columns (INF-2061's statement check).
  */
@@ -97,6 +106,7 @@ export const REVERSE_COST_LIMITS =
   "DROP TABLE IF EXISTS cost_holds; DROP TABLE IF EXISTS cost_limits;\n";
 /** INF-1296 pieces 3 and 4's records, undone, newest first, after the later tables over them. */
 export const REVERSE_RUNNING_WORK =
+  REVERSE_COMPOSITION_TABLES +
   REVERSE_COST_LIMITS +
   REVERSE_PANEL_STOPS +
   REVERSE_CHANGES +
@@ -133,6 +143,7 @@ const REVERSE_TASK_TAGS = `${REVERSE_RELEASE_WAITS_TO_TAGS}DROP TABLE IF EXISTS 
 const REVERSE_ASK_THREAD_CARRIES = `${REVERSE_TASK_TAGS}DROP TABLE IF EXISTS ask_thread_carries;\n`;
 /** The card drafts migration, undone with the newer table: its two triggers on `cards`, then its table. */
 export const REVERSE_CARD_DRAFTS =
+  REVERSE_COMPOSITION_TABLES +
   REVERSE_ASK_THREAD_CARRIES +
   "DROP TRIGGER IF EXISTS card_drafts_resolved;\nDROP TRIGGER IF EXISTS card_drafts_removed;\nDROP TABLE IF EXISTS card_drafts;\n";
 
@@ -202,7 +213,7 @@ export const REVERSE_PROJECT_MEMBERSHIP = `${REVERSE_PROJECT_NO_CHECKS}DROP INDE
 /** A project's batch of its own, undone, after the later project columns. */
 export const REVERSE_PROJECT_BATCH = `${REVERSE_PROJECT_MEMBERSHIP}ALTER TABLE repos DROP COLUMN batch_json;\n`;
 /** The contribution route, undone before reconstructing an older project record, after the later batch column. */
-export const REVERSE_PROJECT_CONTRIBUTIONS = `${REVERSE_PROJECT_BATCH}ALTER TABLE repos DROP COLUMN contribution_json;\n`;
+export const REVERSE_PROJECT_CONTRIBUTIONS = `${REVERSE_COMPOSITION_TABLES}${REVERSE_PROJECT_BATCH}ALTER TABLE repos DROP COLUMN contribution_json;\n`;
 /** The later project columns, undone before an older project migration: contribution routing and queue facts. */
 export const REVERSE_PROJECT_QUEUE = `${REVERSE_PROJECT_CONTRIBUTIONS}ALTER TABLE repos DROP COLUMN queue_pause_json; ALTER TABLE repos DROP COLUMN queue_offered; ALTER TABLE repos DROP COLUMN queue_pending_at; ALTER TABLE repos DROP COLUMN queue_workflows_json; ALTER TABLE repos DROP COLUMN queue_answered_at;\n`;
 /** Reversing Runs on also removes the later project requirements, scope and queue columns. */

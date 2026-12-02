@@ -61,7 +61,7 @@ export class CompositionStore {
 
 // i18n-exempt: SQL, never shown to a person
 export const COMPOSITION_TABLE = `
-  CREATE TABLE composition_snapshots (
+  CREATE TABLE IF NOT EXISTS composition_snapshots (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     task_id TEXT NOT NULL,
     at INTEGER NOT NULL,

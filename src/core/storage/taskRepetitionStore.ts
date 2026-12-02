@@ -28,7 +28,7 @@ export const REPETITION_TABLES = `
  */
 // i18n-exempt: SQL, never shown to a person
 export const TOOL_CALL_EVENTS_TABLE = `
-  CREATE TABLE tool_call_events (
+  CREATE TABLE IF NOT EXISTS tool_call_events (
     task_id TEXT NOT NULL REFERENCES tasks(id) ON DELETE CASCADE, stream TEXT NOT NULL, sequence INTEGER NOT NULL,
     at REAL NOT NULL, tool TEXT NOT NULL, operation TEXT NOT NULL, failed INTEGER,
     PRIMARY KEY (task_id, stream, sequence)
