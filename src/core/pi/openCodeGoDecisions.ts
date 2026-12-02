@@ -21,7 +21,7 @@ const listed = (id: string, name: string, input: number, contextWindow: number) 
 
 /**
  * Go's decision models as OpenCode's model list (`/inference/go/v1/models`)
- * names them. Pi 1.5.0 lists none for opencode-go, though its OpenCode Zen
+ * names them. Pi lists none for opencode-go, though its OpenCode Zen
  * provider lists Zen's in this exact shape. The captain chose to add them
  * here until Pi lists them (INF-6873); which of them Decisions offers is
  * `decisionModels.ts`'s choice-capable list, not this one.

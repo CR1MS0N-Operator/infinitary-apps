@@ -7,7 +7,7 @@ describe("modelDisplayName", () => {
     ["~anthropic/claude-opus-latest", "Anthropic: Claude Opus Latest", "Claude Opus Latest"],
     ["google/gemini-long", "Google: Gemini Long (Preview)", "Gemini Long (Preview)"],
     ["x-ai/grok", "xAI: Grok", "Grok"],
-    ["x-ai/grok", "SpaceXAI: Grok", "Grok"],
+    ["x-ai/grok", "SpaceXSI: Grok", "Grok"],
     ["meta-llama/llama", "Meta: Llama", "Llama"],
     ["mistralai/model", "Mistral: Model: Special Edition", "Model: Special Edition"],
   ])("removes a matching maker prefix for %s without changing the model", (id, label, expected) => {

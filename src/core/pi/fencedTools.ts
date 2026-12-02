@@ -17,7 +17,8 @@ function fence(cwd: string, path: string): void {
  * A fenced session's whole file reach (`SessionSpec.fenced`): Pi's read and
  * ls, each checking every path it opens against the working copy, and grep,
  * which checks its search root and leaves the files beneath it to ripgrep,
- * which follows no links out of it.
+ * which follows no links out of it; pi reads context lines from ripgrep
+ * itself now, so its deprecated readFile callback is no longer passed.
  * Pi's find is left out: it runs its own search program on the path it is
  * given, with nothing of ours asked first.
  */
@@ -41,10 +42,6 @@ export function fencedPiReadTools(cwd: string): ToolDefinition[] {
       isDirectory: async (path) => {
         fence(cwd, path);
         return (await stat(path)).isDirectory();
-      },
-      readFile: async (path) => {
-        fence(cwd, path);
-        return readFile(path, "utf8");
       },
     },
   });

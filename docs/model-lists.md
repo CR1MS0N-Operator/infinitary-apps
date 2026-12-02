@@ -69,10 +69,9 @@ Changing the starting levels is a commit to that file in the tap; a development 
 
 Claude ships Haiku 5.5 (`claude-haiku-5-5`) as its low starter; Sonnet 5.5 remains medium, Opus 5.5 high and Fable 5.2 premium.
 Copilot's starters are the same Claude rows as Copilot serves them - Fable 5.1 premium, Opus 5.5 high, Sonnet 5.5 medium - with no low row: the captain left out Haiku 4.5 (INF-560).
-Copilot's Fable 5.1 is in `HELD_BACK`: pi.dev's overlay serves Fable 5.2 there, but Pi 1.5.0 bundles none, so a 5.2 starter would fail the pinned catalog check.
+Copilot's Fable 5.1 is in `HELD_BACK`: Pi 1.7.0 bundles Fable 5.2 there, so a 5.2 starter would pass the pinned catalog check, but moving the premium starter is a captain call.
 OpenCode Go's starters (INF-6873) are Kimi K3 high, Grok 4.7 medium, and GPT-6 Luna and Claude Haiku 5.5 low, with nothing in premium; its other families get a row in no level, by the listing rule above.
-Codex's GPT-6.1 Sol (high) and GPT-6 Astra (premium) are in `HELD_BACK` for the same reason: GPT-6.2 Sol and Astra reach Codex accounts through pi.dev's overlay, in no level, and Pi 1.5.0 bundles neither.
-Moving either starter to GPT-6.2 is a captain call, through the served starter list or a release once Pi bundles them.
+Codex's GPT-6.1 Sol (high) and GPT-6 Astra (premium) are in `HELD_BACK` for the same reason: Pi 1.7.0 bundles GPT-6.2 Sol and Astra in its Codex catalog, but moving either starter to GPT-6.2 stays a captain call, through the served starter list or a release.
 Reconciliation seeds only unseen models, preserving saved Sonnet or Haiku 4.5 placements and leaving an already-seen, turned-off Haiku 5.5 off.
 A pre-2.1.293 client can run the explicit Haiku 5.5 id while omitting it from a successful picker catalog.
 `claudeCatalogIsOutdated` treats that specific omission as an unavailable read, so the existing fallback keeps the new default routable; it never inserts an account-specific row.
@@ -148,9 +147,9 @@ Provider-reported allowance meters are unchanged.
 
 ## Codex instructions
 
-The same facade sends every Codex request's instructions as the first message of its input, a developer message, and fixes its `instructions` field to one short line (`src/core/pi/codexInstructions.ts`).
-GPT-6.2 never answers the `instructions` field from its prompt cache, so a long instruction text there is paid for in full on every request, while the input's leading items are reused like the rest of the conversation.
-Pi's OpenAI Responses driver sends a system prompt the same way, and the one fixed line keeps a conversation's requests alike, so its WebSocket still sends only what is new.
+Pi's OpenAI Responses driver sends every session's instructions as the first message of its input, a developer message, and sends no top-level `instructions` field at all (pi-ai #12273, since Pi 1.7.0).
+GPT-6.2 never answers the `instructions` field from its prompt cache, so a long instruction text there was paid for in full on every request, while the input's leading items are reused like the rest of the conversation.
+Keeping the instructions in the input's leading position means a conversation's cached prefix already holds them, so only what is new is paid for again; `src/core/orchestrator/crewSession.test.ts` pins the wire shape, since the field's return would pay the instructions on every request.
 
 ## The Codex prompt cache
 

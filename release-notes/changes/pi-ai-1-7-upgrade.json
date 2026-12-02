@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "pi-ai-1-7-upgrade-exclusion",
+      "reason": "Library upgrade: the model runtime the app is built on moves from 1.5.0 to 1.7.0. What a person notices - newer models such as GPT-6.2 Sol and Claude Fable 5.2 becoming rows when their subscriptions serve them - is the standing starter and catalog rule working as designed, not this upgrade's own change; which models start in which level is the captain's call and stays unmoved."
+    }
+  ]
+}

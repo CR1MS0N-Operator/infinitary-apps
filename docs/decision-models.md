@@ -377,14 +377,14 @@ Hermetic tests use a stand-in System One server and fake account credentials, ne
 ### OpenRouter
 
 The address is `https://openrouter.ai/api/v1/systemone`, OpenRouter's System One equivalent of its alpha Decisions API.
-The Pi 1.5.0 catalog offers seven decision models there: Jev 1.13, Jev latest, Kev 4B, Solar Decide, Mercury Decide (free), Tev1 4B Experimental and OpenAI's GPT-6 Luna Decisions.
+The pinned Pi catalog offers seven decision models there: Jev 1.13, Jev latest, Kev 4B, Solar Decide, Mercury Decide (free), Tev1 4B Experimental and OpenAI's GPT-6 Luna Decisions.
 Liquid D1 is not currently in that catalog.
 `INFINITARY_OPENROUTER_DECISIONS_BASE_URL` redirects only this classifier's request address inside Pi's request callback in unpackaged dev/e2e runs; packaged builds ignore it.
 
 ### OpenCode Go
 
 OpenCode Go serves decision models at `https://opencode.ai/inference/go/systemone/v1` under the same Go key as its chat models, and each call counts against the Go allowance at list price.
-Pi 1.5.0 lists none for its opencode-go provider, so `src/core/pi/openCodeGoDecisions.ts` wraps that provider the way Amazon Bedrock's is wrapped: it adds Jev 1.14 ($0.042 per million input tokens), GPT-6 Luna Decision and Gemini Decision 1 (each $0.10), as OpenCode's own model list names and prices them, and the System One call.
+The pinned Pi catalog lists none for its opencode-go provider, so `src/core/pi/openCodeGoDecisions.ts` wraps that provider the way Amazon Bedrock's is wrapped: it adds Jev 1.14 ($0.042 per million input tokens), GPT-6 Luna Decision and Gemini Decision 1 (each $0.10), as OpenCode's own model list names and prices them, and the System One call.
 A decision model Pi lists for opencode-go, from its bundled list or the pi.dev catalog, replaces the wrap's entry of the same id, and the wrap keeps adding the System One call until Pi's own provider can classify; it is deleted with the Pi update whose provider classifies.
 Decisions offers all three; `CHOICE_MODELS` lists them.
 `INFINITARY_OPENCODE_GO_DECISIONS_BASE_URL` redirects Go's decision address in unpackaged dev/e2e runs, and the e2e launcher points it at a closed port so no journey reaches OpenCode.
