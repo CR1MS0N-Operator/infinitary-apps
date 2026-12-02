@@ -297,10 +297,13 @@ class EventProjector {
     if (failure && !this.hadRunFailure) {
       const failed = this.pendingError;
       this.pendingError = undefined;
-      if (failed) {
+      if (failed && failure.reason === "model_error") {
         // The run's final failed attempt: the entry's own error, classified
         // the stock backend's way, is the turn's one failure - and its close,
-        // as the stock backend closes a failed turn too.
+        // as the stock backend closes a failed turn too. Only a model error
+        // takes the entry's words: every other end - an abort's owner words,
+        // the turn cap, a fault - owns its own reason, and the unsettled
+        // attempt settles silently, as an answer would have settled it.
         const error =
           failed.errorMessage ||
           "The model's answer failed." /* i18n-exempt: model-served text, English by the seam. */;

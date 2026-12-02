@@ -424,6 +424,7 @@ export async function scriptedClaudeWorld(
     // request never starts one.
     if (
       playing === "hang" ||
+      playing === "overloadThenHang" ||
       playing === "loop" ||
       (playing !== "blockPage" && !("refuse" in playing))
     ) {
@@ -433,7 +434,7 @@ export async function scriptedClaudeWorld(
         event: { type: "message_start", message: { usage: { input_tokens: 300 } } },
       });
     }
-    if (playing === "hang") return;
+    if (playing === "hang" || playing === "overloadThenHang") return;
     if (turn?.toolDone && controls.failAfterTool) {
       emit(
         result("", {

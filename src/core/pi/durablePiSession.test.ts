@@ -405,6 +405,37 @@ it("a transient error the harness retries never projects as a failure", async ()
   expect(events.filter((event) => event.type === "turn_closed")).toHaveLength(1);
 }, 45_000);
 
+it("an owner-worded abort wins over a retried attempt's transient error", async () => {
+  // The first attempt is refused with a retryable overload, the retry hangs
+  // and the owner stops the turn: the failure carries the owner's words, not
+  // the transient error's, and no cut-off classification rides along - the
+  // seam's order the adapter's own comment names.
+  const fixture = await world();
+  fixture.answer("overloadThenHang");
+  session = await fixture.factory.open(
+    seatSpec({
+      cwd: fixture.homeDir,
+      sessionsDir: fixture.paths.firstmateSessionsDir,
+      binding: fixture.binding,
+      model: fixture.model,
+      tools: [contractTool()],
+    }),
+  );
+  const events: SessionEvent[] = [];
+  collectInto(session, events);
+  await session.prompt("Which way?");
+  await until(() => fixture.served().length >= 2, 20_000);
+  await session.abort("The owner stopped this turn.");
+  await until(() => events.some((event) => event.type === "turn_failed"), 20_000);
+  const failures = events.filter((event) => event.type === "turn_failed");
+  expect(failures).toHaveLength(1);
+  const failure = failures[0];
+  expect(failure?.type === "turn_failed" ? failure.error : "").toContain(
+    "The owner stopped this turn.",
+  );
+  expect(failure?.type === "turn_failed" ? failure.error : "").not.toContain("overloaded");
+}, 30_000);
+
 it("a compaction the harness runs projects as the seam's compacted events", async () => {
   // The harness's own compaction engine does the work; the adapter's part
   // is the projection: a committed pi.compaction entry is context_compacted
