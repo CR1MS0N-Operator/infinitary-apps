@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "environment-contract-provenance",
+      "kind": "feature",
+      "area": "crewmates",
+      "title": "Reproducible validation environments, and commits that trace to their tasks",
+      "body": "A new built-in runbook, Environment contract, teaches crewmates to give every project an executable setup, declared services, a development sign-in and seed data, so any crewmate reaches the same running product to validate against. And every commit a crewmate makes now carries a trailer naming its task, so the project's history alone shows which task each commit came from.",
+      "noPicture": "This changes what crewmates are told and what their commits carry, not how any view looks; the runbook's row in Settings is one more row in an existing list.",
+      "docsSite": ["runbooks"],
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

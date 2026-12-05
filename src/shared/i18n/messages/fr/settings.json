@@ -1373,6 +1373,8 @@
   "settingsRunbookComputerCleanupName": "Nettoyage de l’ordinateur",
   "settingsRunbookDeliveryDescription": "Comment les équipiers jugent les vérifications, les réparations et si un changement est prêt à fusionner.",
   "settingsRunbookDeliveryName": "Jugement de livraison",
+  "settingsRunbookEnvironmentDescription": "Chaque projet embarque une installation exécutable, des services déclarés, une connexion de développement et des données initiales, pour que l'environnement de validation de chaque équipier soit reproductible ; les commits remontent à leurs tâches.",
+  "settingsRunbookEnvironmentName": "Contrat d'environnement",
   "settingsRunbookFeedbackDescription": "Transforme /feedback en un ticket pour l’auteur d’Infinitary, que vous relisez avant sa publication.",
   "settingsRunbookFeedbackName": "Avis",
   "settingsRunbookFormalVerificationDescription": "Vérifiez par machine, sur de nombreux cas, chaque règle qu’un changement établit et qui doit tenir dans tous les cas. Expérimental.",

@@ -7,6 +7,7 @@ import { cutText } from "@shared/textCut";
 import type { PanelSourceFile } from "../plugins/pluginLint";
 import { APP_GIT_IDENTITY, git } from "../workspace/git";
 import { namedSubject } from "../workspace/naming";
+import { withTaskTrailer } from "../workspace/taskTrailer";
 import { PERSONAL_ENTRY_FILES } from "./compiler";
 
 /**
@@ -330,7 +331,17 @@ const SUBJECT_WIDTH = 72;
 export async function commitWorkspace(
   workspaceDir: string,
   message: string,
-  options: { only?: string[]; panels?: string[]; namingRule?: NamingRule | null } = {},
+  options: {
+    only?: string[];
+    panels?: string[];
+    namingRule?: NamingRule | null;
+    /**
+     * The live task's key or id: the commit carries it as the
+     * `Infinitary-Task` trailer (the host's commits never run hooks,
+     * `taskTrailer.ts`).
+     */
+    taskKey?: string;
+  } = {},
 ): Promise<WorkspaceCommit> {
   const only = options.only && options.only.length > 0 ? options.only : ["."];
   const kept = options.panels;
@@ -358,12 +369,13 @@ export async function commitWorkspace(
   if (changed.length === 0) return { committed: false, paths: [] };
   const { subject, body } = splitMessage(message);
   const named = namedSubject(subject, options.namingRule ?? null, SUBJECT_WIDTH);
+  const provenance = options.taskKey ? withTaskTrailer(body, options.taskKey) : body;
   await git(workspaceDir, [
     ...APP_GIT_IDENTITY,
     "commit",
     "-m",
     named,
-    ...(body ? ["-m", body] : []),
+    ...(provenance ? ["-m", provenance] : []),
     ...(paths ? ["--only", "--", ...paths] : []),
   ]);
   const sha = await git(workspaceDir, ["rev-parse", "HEAD"]);

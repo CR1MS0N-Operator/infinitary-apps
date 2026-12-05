@@ -7,7 +7,7 @@ source:
   "#turn-a-runbook-on-or-off":
     "4a743c64bda75e82"
   "#the-built-in-runbooks":
-    "a707d4a19ed01725"
+    "071e8eae05ef332b"
   "#read-a-runbook":
     "24bd42779c54ae45"
   "#make-your-own":
@@ -67,6 +67,8 @@ Infinitary 內建一些作業手冊，你也可以製作或加入更多。
   請看 [謹慎度](/zh-hant/tasks-and-crewmates/#rigor)。
 - **提交與 PR 命名**：提交、pull request 和工作分支如何命名。
   關閉它、而且你也沒有為它們命名的作業手冊時，Infinitary 不會檢查任何名稱。
+- **環境契約**：每個專案都可以帶有可執行的安裝、宣告的服務、開發登入和種子資料，使船員的驗證環境可以重現。
+  船員的提交還可以在專案歷史中追溯到其任務。
 - **程序**：對於可以用腳本拆分的工作，船員會寫一段簡短的腳本，把每個部分排成一項獨立的任務。
 - **休閒專案**：大副如何設定好玩或個人用的小專案。
   請看 [你可以請它做什麼](/zh-hant/what-you-can-ask-for/#a-small-project-for-fun)。

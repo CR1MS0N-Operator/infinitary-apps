@@ -114046,6 +114046,60 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Delivery judgment`;
   }
+  function settingsRunbookEnvironmentDescription() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `يحمل كل مشروع إعدادًا تنفيذيًا وخدمات معلنة وتسجيل دخول للتطوير وبيانات أولية، بحيث تكون بيئة التحقق لأي عضو طاقم قابلة للتكرار؛ وتُتتبَّع الالتزامات إلى مهامها.`;
+      case "de":
+        return `Jedes Projekt bringt eine ausführbare Einrichtung, deklarierte Dienste, eine Entwicklungsanmeldung und Startdaten mit, damit die Validierungsumgebung jedes Crewmitglieds reproduzierbar ist; Commits lassen sich ihren Aufgaben zuordnen.`;
+      case "es":
+        return `Cada proyecto incluye una configuración ejecutable, servicios declarados, un inicio de sesión de desarrollo y datos de prueba, de modo que el entorno de validación de cualquier compañero sea reproducible; las confirmaciones se rastrean hasta sus tareas.`;
+      case "fr":
+        return `Chaque projet embarque une installation exécutable, des services déclarés, une connexion de développement et des données initiales, pour que l'environnement de validation de chaque équipier soit reproductible ; les commits remontent à leurs tâches.`;
+      case "ja":
+        return `どのクルーメイトの検証環境も再現できるよう、すべてのプロジェクトに実行可能なセットアップ、宣言済みサービス、開発用サインイン、シードデータを備えます。コミットはタスクまでたどれます。`;
+      case "ko":
+        return `모든 프로젝트가 실행 가능한 설정, 선언된 서비스, 개발용 로그인, 시드 데이터를 갖춰 어떤 크루메이트의 검증 환경도 재현할 수 있게 합니다. 커밋은 작업까지 추적됩니다.`;
+      case "pt-BR":
+        return `Cada projeto traz uma configuração executável, serviços declarados, um login de desenvolvimento e dados iniciais, para que o ambiente de validação de qualquer colega seja reproduzível; os commits são rastreados até suas tarefas.`;
+      case "zh-Hans":
+        return `每个项目都带有可执行的安装、声明的服务、开发登录和种子数据，使任何船员的验证环境都可重现；提交可追溯到其任务。`;
+      case "zh-Hant":
+        return `每個專案都帶有可執行的安裝、宣告的服務、開發登入和種子資料，使任何船員的驗證環境都可重現；提交可追溯到其任務。`;
+      case "en-XA":
+        return `[Éṽéŕý þŕöĵéçţ çáŕŕîéš áñ éẋéçûţáƀļé šéţûþ, ðéçļáŕéð šéŕṽîçéš, á ðéṽéļöþɱéñţ šîĝñ-îñ áñð šééð ðáţá, šö áñý çŕéŵɱáţé'š ṽáļîðáţîöñ éñṽîŕöñɱéñţ îš ŕéþŕöðûçîƀļé; çöɱɱîţš ţŕáçé ţö ţĥéîŕ ţášķš. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Every project carries an executable setup, declared services, a development sign-in and seed data, so any crewmate's validation environment is reproducible; commits trace to their tasks.‬`;
+    }
+    return `Every project carries an executable setup, declared services, a development sign-in and seed data, so any crewmate's validation environment is reproducible; commits trace to their tasks.`;
+  }
+  function settingsRunbookEnvironmentName() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `عقد البيئة`;
+      case "de":
+        return `Umgebungsvertrag`;
+      case "es":
+        return `Contrato de entorno`;
+      case "fr":
+        return `Contrat d'environnement`;
+      case "ja":
+        return `環境コントラクト`;
+      case "ko":
+        return `환경 계약`;
+      case "pt-BR":
+        return `Contrato de ambiente`;
+      case "zh-Hans":
+        return `环境契约`;
+      case "zh-Hant":
+        return `環境契約`;
+      case "en-XA":
+        return `[Éñṽîŕöñɱéñţ çöñţŕáçţ ~~~~~~~]`;
+      case "ar-XB":
+        return `‮Environment contract‬`;
+    }
+    return `Environment contract`;
+  }
   function settingsRunbookFeedbackDescription() {
     switch (currentLanguage()) {
       case "ar":
@@ -148818,6 +148872,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsRunbookComputerCleanupName,
     settingsRunbookDeliveryDescription,
     settingsRunbookDeliveryName,
+    settingsRunbookEnvironmentDescription,
+    settingsRunbookEnvironmentName,
     settingsRunbookFeedbackDescription,
     settingsRunbookFeedbackName,
     settingsRunbookFormalVerificationDescription,
@@ -153534,6 +153590,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsRunbookComputerCleanupName": [],
     "settingsRunbookDeliveryDescription": [],
     "settingsRunbookDeliveryName": [],
+    "settingsRunbookEnvironmentDescription": [],
+    "settingsRunbookEnvironmentName": [],
     "settingsRunbookFeedbackDescription": [],
     "settingsRunbookFeedbackName": [],
     "settingsRunbookFormalVerificationDescription": [],

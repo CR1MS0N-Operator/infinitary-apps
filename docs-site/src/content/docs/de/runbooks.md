@@ -7,7 +7,7 @@ source:
   "#turn-a-runbook-on-or-off":
     "4a743c64bda75e82"
   "#the-built-in-runbooks":
-    "a707d4a19ed01725"
+    "071e8eae05ef332b"
   "#read-a-runbook":
     "24bd42779c54ae45"
   "#make-your-own":
@@ -67,6 +67,8 @@ Sechs sind anfangs aus, bis du sie einschaltest: **Gebündelte Pull Requests**, 
   Siehe [Sorgfalt](/de/tasks-and-crewmates/#rigor).
 - **Commit- und PR-Namen**: wie Commits, Pull Requests und Arbeits-Branches benannt werden.
   Ist er aus und gibt es keinen Leitfaden von dir, der sie benennt, prüft Infinitary keine Namen.
+- **Umgebungsvertrag**: Jedes Projekt kann eine ausführbare Einrichtung, deklarierte Dienste, eine Entwicklungsanmeldung und Startdaten mitbringen, damit die Validierungsumgebung eines Crewmitglieds reproduzierbar ist.
+  Commits eines Crewmitglieds lassen sich außerdem in der Projektgeschichte ihrer Aufgabe zuordnen.
 - **Programme**: Bei Arbeit, die sich per Skript aufteilen lässt, schreibt ein Crewmitglied ein kurzes Skript, das jeden Teil als eigene Aufgabe anlegt.
 - **Kleine Projekte**: wie dein erster Offizier kleine Projekte zum Spaß oder für den privaten Gebrauch einrichtet.
   Siehe [Worum du bitten kannst](/de/what-you-can-ask-for/#a-small-project-for-fun).

@@ -7,7 +7,7 @@ source:
   "#turn-a-runbook-on-or-off":
     "4a743c64bda75e82"
   "#the-built-in-runbooks":
-    "a707d4a19ed01725"
+    "071e8eae05ef332b"
   "#read-a-runbook":
     "24bd42779c54ae45"
   "#make-your-own":
@@ -67,6 +67,8 @@ Infinitary 自带一些操作手册，你也可以制作或添加更多。
   请参阅[把关](/zh-hans/tasks-and-crewmates/#rigor)。
 - **提交与 PR 命名**：提交、拉取请求和工作分支如何命名。
   关闭它，且没有你自己的操作手册为它们命名时，Infinitary 不检查任何名称。
+- **环境契约**：每个项目都可以带有可执行的安装、声明的服务、开发登录和种子数据，使船员的验证环境可以重现。
+  船员的提交还可以在项目历史中追溯到其任务。
 - **程序**：对于可以用脚本拆分的工作，船员会编写一个简短的脚本，把每个部分作为单独的任务放入。
 - **休闲项目**：大副如何搭建为了好玩或个人使用的小项目。
   请参阅[你可以提出哪些要求](/zh-hans/what-you-can-ask-for/#a-small-project-for-fun)。

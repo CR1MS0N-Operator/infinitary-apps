@@ -1,0 +1,23 @@
+# The environment contract and commit provenance
+
+Two pieces of one approved plan (SCR-334): every project's validation environment is reproducible by any fresh agent, and every commit traces back to the task that made it.
+
+## The contract a project carries
+
+The `environment` runbook (a built-in, `resources/runbooks/environment/`) serves crewmates the contract and its `environment-contract` skill, the procedure that writes or repairs it for a project.
+The contract itself lives in the project, never in the app: `.agents/setup` (idempotent, bounded, no lingering processes, no prompts), `.agents/resume` (the fast return to ready), `.agents/services.yaml` when the product runs more than one process, a development-only sign-in mechanism, deterministic seed data, and the exact check commands with their durations in the project's own instructions.
+The skill is the specification; the app runs none of it.
+Guidance for one project stays in that project's own `.claude/skills` or `.agents/skills`; the runbook's crew section only points agents at the contract and at the provenance trailer's one rule.
+
+## Commit-to-task provenance
+
+Every commit on a task branch carries the trailer `Infinitary-Task: <key>`, so `git log` alone traces a commit to its task without the app's record.
+The mechanism is `src/core/workspace/taskTrailer.ts`:
+
+- When the workspace service makes a task's working copy (`createTaskWorktree`), it installs a `prepare-commit-msg` hook in the repository's shared hooks folder and marks the task's key on the branch (`branch.<name>.infinitaryTaskKey`, beside the existing `infinitaryTask` id mark).
+- The hook reads the mark for the branch being committed and appends the trailer through `git interpret-trailers --if-exists doNothing`, which never writes one twice; a branch with no mark - the captain's own branches, in the same hooks folder - gains nothing.
+- A repository that already runs its own `prepare-commit-msg` keeps it: the installer copies its exact bytes to `prepare-commit-msg.infinitary-chained` once, and the chain runs it first; its failure never blocks the commit and never stops the trailer.
+- The host's own git never runs hooks (`GIT_CONFIG_PARAMETERS` in `src/core/workspace/git.ts`), so app-made commits are unaffected: the personal workspace's turn commit adds the same trailer in text instead (`withTaskTrailer` in `commitWorkspace`, keyed from the live task).
+- A worktree made before this shipped carries no hook coverage until nothing reinstalls it; installation is per repository, so the next task worktree of that repository covers every worktree of it.
+
+Tests: `src/core/workspace/taskTrailer.test.ts` (real git, chaining, idempotence, the provisioned worktree) and `src/core/personal/liveWorkspace.test.ts` (the host commit's trailer).

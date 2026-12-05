@@ -46,6 +46,8 @@ Six start off until you turn them on: **Batched pull requests**, **Pull request 
   See [Rigor](/tasks-and-crewmates/#rigor).
 - **Commit and PR naming**: how commits, pull requests and work branches are named.
   With it off, and no runbook of yours that names them, Infinitary checks no names.
+- **Environment contract**: every project can carry an executable setup, declared services, a development sign-in and seed data, so a crewmate's validation environment is reproducible.
+  Commits a crewmate makes also trace back to their task in the project's history.
 - **Programs**: for work a script can split up, a crewmate writes a short script that files each part as a task of its own.
 - **Casual projects**: how your first mate sets up small projects for fun or personal use.
   See [What you can ask for](/what-you-can-ask-for/#a-small-project-for-fun).

@@ -48,6 +48,7 @@ export const BUILTIN_RUNBOOK_ORDER = [
   "testing",
   "care",
   "naming",
+  "environment",
   "programs",
   "casual-projects",
   "lessons",

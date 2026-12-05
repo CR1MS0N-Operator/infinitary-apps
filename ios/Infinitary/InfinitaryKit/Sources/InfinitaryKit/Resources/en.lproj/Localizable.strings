@@ -4656,6 +4656,8 @@
 "settingsRunbookComputerCleanupName" = "Computer cleanup";
 "settingsRunbookDeliveryDescription" = "How crewmates judge checks, repairs and readiness to merge.";
 "settingsRunbookDeliveryName" = "Delivery judgment";
+"settingsRunbookEnvironmentDescription" = "Every project carries an executable setup, declared services, a development sign-in and seed data, so any crewmate's validation environment is reproducible; commits trace to their tasks.";
+"settingsRunbookEnvironmentName" = "Environment contract";
 "settingsRunbookFeedbackDescription" = "Turns /feedback into an issue for Infinitary's maker that you review before it is published.";
 "settingsRunbookFeedbackName" = "Feedback";
 "settingsRunbookFormalVerificationDescription" = "Check by machine, across many cases, each rule a change makes that must hold in every case. Experimental.";

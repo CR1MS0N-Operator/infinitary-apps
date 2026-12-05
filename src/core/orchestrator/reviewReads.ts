@@ -119,6 +119,7 @@ export class ReviewReads {
           base,
           undefined,
           review.branch || undefined,
+          review.key || undefined,
         );
       }
       this.host.options.tasks.delivery.recordChangeEvidence(

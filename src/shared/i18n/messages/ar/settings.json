@@ -1472,6 +1472,8 @@
   "settingsRunbookComputerCleanupName": "تنظيف الحاسوب",
   "settingsRunbookDeliveryDescription": "كيف يحكم أفراد الطاقم على الفحوص والإصلاحات والجاهزية للدمج.",
   "settingsRunbookDeliveryName": "تقدير التسليم",
+  "settingsRunbookEnvironmentDescription": "يحمل كل مشروع إعدادًا تنفيذيًا وخدمات معلنة وتسجيل دخول للتطوير وبيانات أولية، بحيث تكون بيئة التحقق لأي عضو طاقم قابلة للتكرار؛ وتُتتبَّع الالتزامات إلى مهامها.",
+  "settingsRunbookEnvironmentName": "عقد البيئة",
   "settingsRunbookFeedbackDescription": "يحوّل /feedback إلى بلاغ لصانع Infinitary تراجعه قبل نشره.",
   "settingsRunbookFeedbackName": "الملاحظات",
   "settingsRunbookFormalVerificationDescription": "افحص آليًا، عبر حالات كثيرة، كل قاعدة يضعها التغيير ويجب أن تصح في كل حالة. تجريبي.",

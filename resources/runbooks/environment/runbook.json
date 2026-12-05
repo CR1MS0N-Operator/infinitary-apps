@@ -1,0 +1,9 @@
+{
+  "id": "environment",
+  "name": "Environment contract",
+  "description": "Every project carries an executable setup, declared services, a development sign-in and seed data, so any crewmate's validation environment is reproducible; commits trace to their tasks.",
+  "crew": {
+    "file": "crew.md"
+  },
+  "skills": "skills"
+}

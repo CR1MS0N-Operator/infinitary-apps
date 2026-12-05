@@ -7,7 +7,7 @@ source:
   "#turn-a-runbook-on-or-off":
     "4a743c64bda75e82"
   "#the-built-in-runbooks":
-    "a707d4a19ed01725"
+    "071e8eae05ef332b"
   "#read-a-runbook":
     "24bd42779c54ae45"
   "#make-your-own":
@@ -67,6 +67,8 @@ Seis começam desativados até você ativá-los: **Batched pull requests**, **Pu
   Veja [Cuidado](/pt-br/tasks-and-crewmates/#rigor).
 - **Commit and PR naming**: como commits, solicitações de pull e branches de trabalho são nomeados.
   Com ele desativado, e sem nenhum manual seu que os nomeie, o Infinitary não verifica nenhum nome.
+- **Contrato de ambiente**: cada projeto pode trazer uma configuração executável, serviços declarados, um login de desenvolvimento e dados iniciais, de modo que o ambiente de validação de um tripulante seja reproduzível.
+  Os commits de um tripulante também são rastreados até sua tarefa no histórico do projeto.
 - **Programs**: em trabalhos que um script consegue dividir, um tripulante escreve um script curto que registra cada parte como uma tarefa própria.
 - **Casual projects**: como seu imediato monta projetos pequenos por diversão ou para uso pessoal.
   Veja [O que você pode pedir](/pt-br/what-you-can-ask-for/#a-small-project-for-fun).

@@ -51,6 +51,7 @@ import {
   taskBranches,
   taskOfBranch,
 } from "./taskBranches";
+import { installTaskTrailerHook, markTaskBranchKey } from "./taskTrailer";
 import {
   assertCheckoutRoot,
   countCommits,
@@ -665,6 +666,11 @@ export class WorkspaceService {
     startAt?: DispatchBase | { headSha: string; previousHead?: string },
     remote?: { origin: string; pushOrigin?: string },
     named?: string | TaskBranchStem,
+    /**
+     * The task's human key, marked on the branch beside its id so the
+     * provenance hook's trailer names it (`taskTrailer.ts`).
+     */
+    taskKey?: string,
   ): Promise<TaskWorkspace> {
     const started = Date.now();
     const at = startAt && "headSha" in startAt ? startAt : undefined;
@@ -697,6 +703,8 @@ export class WorkspaceService {
       }
       if (remote) await inheritWorktreeRemotes(repo, cwd, remote);
       await markTaskBranch(repo, branch, taskId);
+      if (taskKey) await markTaskBranchKey(repo, branch, taskKey);
+      await installTaskTrailerHook(repo);
       return { taskId, cwd, branch, repoDir: repo };
     }
     if (existsSync(cwd)) {
@@ -734,6 +742,8 @@ export class WorkspaceService {
       if (source === "new") await git(repo, ["worktree", "add", ...add]);
       if (remote) await inheritWorktreeRemotes(repo, cwd, remote);
       await markTaskBranch(repo, branch, taskId);
+      if (taskKey) await markTaskBranchKey(repo, branch, taskKey);
+      await installTaskTrailerHook(repo);
       return {
         taskId,
         cwd,

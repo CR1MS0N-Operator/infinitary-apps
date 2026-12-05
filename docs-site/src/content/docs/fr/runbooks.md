@@ -7,7 +7,7 @@ source:
   "#turn-a-runbook-on-or-off":
     "4a743c64bda75e82"
   "#the-built-in-runbooks":
-    "a707d4a19ed01725"
+    "071e8eae05ef332b"
   "#read-a-runbook":
     "24bd42779c54ae45"
   "#make-your-own":
@@ -67,6 +67,8 @@ Six restent désactivées jusqu’à ce que vous les activiez : **Demandes de t
   Voir [Soin](/fr/tasks-and-crewmates/#rigor).
 - **Nommage des commits et des demandes de tirage** : la façon de nommer les commits, les demandes de tirage et les branches de travail.
   Quand elle est désactivée, et qu’aucune procédure à vous ne les nomme, Infinitary ne vérifie aucun nom.
+- **Contrat d'environnement** : chaque projet peut embarquer une installation exécutable, des services déclarés, une connexion de développement et des données initiales, pour que l'environnement de validation d'un équipier soit reproductible.
+  Les commits d'un équipier remontent aussi à leur tâche dans l'historique du projet.
 - **Programmes** : pour un travail qu’un script peut découper, un équipier écrit un court script qui crée chaque partie comme une tâche à part entière.
 - **Projets de loisir** : la façon dont votre second configure de petits projets pour le plaisir ou un usage personnel.
   Voir [Ce que vous pouvez demander](/fr/what-you-can-ask-for/#a-small-project-for-fun).

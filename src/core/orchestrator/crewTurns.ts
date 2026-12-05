@@ -1437,7 +1437,11 @@ export class CrewTurns {
     personal: PersonalLiveDelegate,
   ): Promise<boolean> {
     try {
-      const commit = await personal.commitTurn(task.id, report);
+      const commit = await personal.commitTurn(
+        task.id,
+        report,
+        this.core.options.tasks.get(task.id)?.key || undefined,
+      );
       if (!this.core.options.tasks.get(task.id)) return false;
       if (commit.committed && commit.sha) {
         this.core.options.tasks.note(

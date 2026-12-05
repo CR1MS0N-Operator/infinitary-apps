@@ -50,6 +50,10 @@ export const BUILTIN_RUNBOOK_WORDS: Readonly<
     name: m.settingsRunbookDeliveryName,
     description: m.settingsRunbookDeliveryDescription,
   },
+  environment: {
+    name: m.settingsRunbookEnvironmentName,
+    description: m.settingsRunbookEnvironmentDescription,
+  },
   feedback: {
     name: m.settingsRunbookFeedbackName,
     description: m.settingsRunbookFeedbackDescription,

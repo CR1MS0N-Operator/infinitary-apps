@@ -7,7 +7,7 @@ source:
   "#turn-a-runbook-on-or-off":
     "4a743c64bda75e82"
   "#the-built-in-runbooks":
-    "a707d4a19ed01725"
+    "071e8eae05ef332b"
   "#read-a-runbook":
     "24bd42779c54ae45"
   "#make-your-own":
@@ -67,6 +67,8 @@ Infinitary에는 기본 런북이 있고, 더 만들거나 추가할 수 있어�
   [주의 수준](/ko/tasks-and-crewmates/#rigor)을 보세요.
 - **Commit and PR naming**: 커밋, 끌어오기 요청, 작업 분기의 이름을 짓는 방식이에요.
   이 런북을 끄고 이름을 정하는 내 런북도 없으면, Infinitary는 이름을 확인하지 않아요.
+- **환경 계약**: 모든 프로젝트가 실행 가능한 설정, 선언된 서비스, 개발용 로그인, 시드 데이터를 가질 수 있어 크루메이트의 검증 환경을 재현할 수 있어요.
+  크루메이트의 커밋은 프로젝트 기록에서 해당 작업까지 추적돼요.
 - **Programs**: 스크립트로 나눌 수 있는 일이라면, 선원이 각 부분을 별도의 작업으로 등록하는 짧은 스크립트를 써요.
 - **Casual projects**: 일등항해사가 재미나 개인적인 용도의 작은 프로젝트를 설정하는 방식이에요.
   [요청할 수 있는 일](/ko/what-you-can-ask-for/#a-small-project-for-fun)을 보세요.

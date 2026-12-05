@@ -4656,6 +4656,8 @@
 "settingsRunbookComputerCleanupName" = "Computer aufräumen";
 "settingsRunbookDeliveryDescription" = "Wie Crewmitglieder Prüfungen, Reparaturen und die Bereitschaft zum Mergen beurteilen.";
 "settingsRunbookDeliveryName" = "Lieferurteil";
+"settingsRunbookEnvironmentDescription" = "Jedes Projekt bringt eine ausführbare Einrichtung, deklarierte Dienste, eine Entwicklungsanmeldung und Startdaten mit, damit die Validierungsumgebung jedes Crewmitglieds reproduzierbar ist; Commits lassen sich ihren Aufgaben zuordnen.";
+"settingsRunbookEnvironmentName" = "Umgebungsvertrag";
 "settingsRunbookFeedbackDescription" = "Macht aus /feedback ein Issue für den Hersteller von Infinitary, das du prüfst, bevor es veröffentlicht wird.";
 "settingsRunbookFeedbackName" = "Feedback";
 "settingsRunbookFormalVerificationDescription" = "Prüfe maschinell über viele Fälle jede Regel, die eine Änderung aufstellt und die in jedem Fall gelten muss. Experimentell.";

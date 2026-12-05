@@ -1,0 +1,137 @@
+import { execFileSync } from "node:child_process";
+import { chmodSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
+import { describe, expect, it, vi } from "vitest";
+import { scratchDir } from "../../../tests/helpers/scratchDirs";
+import { appPathsFor } from "../paths";
+import { git } from "./git";
+import { installTaskTrailerHook, withTaskTrailer } from "./taskTrailer";
+import { WorkspaceService } from "./workspaceService";
+
+// Commit-to-task provenance (the user's approved environment-contract plan):
+// a task branch's commits carry the Infinitary-Task trailer, whatever
+// committer made them, and a repository's own hook is never overwritten.
+// Real git throughout: the behavior under test is git's hook machinery.
+vi.setConfig({ testTimeout: 15_000 });
+
+vi.mock("../utilityQos", async (importOriginal) =>
+  (await import("../../../tests/helpers/unclampedQos")).unclampedQos(importOriginal),
+);
+
+function repo(): string {
+  const dir = scratchDir("infinitary-trailer-");
+  execFileSync("git", ["-C", dir, "init", "-q", "-b", "main"]);
+  execFileSync("git", ["-C", dir, "config", "user.name", "t"]);
+  execFileSync("git", ["-C", dir, "config", "user.email", "t@localhost"]);
+  writeFileSync(join(dir, "f"), "x\n");
+  execFileSync("git", ["-C", dir, "add", "f"]);
+  execFileSync("git", ["-C", dir, "commit", "-qm", "init"]);
+  return dir;
+}
+
+function commitIn(dir: string, message: string): string {
+  writeFileSync(join(dir, "f"), `${readFileSync(join(dir, "f"), "utf8")}more\n`);
+  execFileSync("git", ["-C", dir, "add", "f"]);
+  execFileSync("git", ["-C", dir, "commit", "-qm", message]);
+  return execFileSync("git", ["-C", dir, "log", "-1", "--format=%B"], { encoding: "utf8" });
+}
+
+describe("withTaskTrailer", () => {
+  // The host's own commits never run hooks, so the trailer joins the message text itself.
+  it("appends the trailer after one blank line", () => {
+    expect(withTaskTrailer("the body", "INF-42")).toBe("the body\n\nInfinitary-Task: INF-42");
+  });
+
+  it("leaves a message that already carries a task trailer whole", () => {
+    const message = "the body\n\nInfinitary-Task: INF-42";
+    expect(withTaskTrailer(message, "INF-42")).toBe(message);
+  });
+
+  it("writes the trailer alone for an empty body", () => {
+    expect(withTaskTrailer("", "INF-42")).toBe("Infinitary-Task: INF-42");
+  });
+});
+
+describe("installTaskTrailerHook", () => {
+  it("appends the task trailer to commits on a marked branch, and never twice", async () => {
+    const dir = repo();
+    execFileSync("git", ["-C", dir, "config", "branch.main.infinitarytaskkey", "SCR-99"]);
+    await installTaskTrailerHook(dir);
+    const message = commitIn(dir, "feat: the work");
+    expect(message).toContain("Infinitary-Task: SCR-99");
+    expect(message.match(/Infinitary-Task/g)).toHaveLength(1);
+    // A second commit proves the hook is stable across runs, not a one-time transplant.
+    const second = commitIn(dir, "fix: more work");
+    expect(second.match(/Infinitary-Task/g)).toHaveLength(1);
+  });
+
+  it("writes nothing on a branch with no task mark", async () => {
+    const dir = repo();
+    await installTaskTrailerHook(dir);
+    expect(commitIn(dir, "feat: own branch work")).not.toContain("Infinitary-Task");
+  });
+
+  it("chains the repository's own prepare-commit-msg instead of overwriting it", async () => {
+    const dir = repo();
+    const hooks = join(dir, ".git", "hooks");
+    mkdirSync(hooks, { recursive: true });
+    writeFileSync(
+      join(hooks, "prepare-commit-msg"),
+      '#!/bin/sh\necho "Repo-Note: theirs" >> "$1"\n',
+    );
+    chmodSync(join(hooks, "prepare-commit-msg"), 0o755);
+    execFileSync("git", ["-C", dir, "config", "branch.main.infinitarytaskkey", "SCR-100"]);
+    await installTaskTrailerHook(dir);
+    const message = commitIn(dir, "feat: chained");
+    expect(message).toContain("Infinitary-Task: SCR-100");
+    expect(message).toContain("Repo-Note: theirs");
+    // The original text is kept whole in the chain, byte for byte.
+    expect(readFileSync(join(hooks, "prepare-commit-msg.infinitary-chained"), "utf8")).toBe(
+      '#!/bin/sh\necho "Repo-Note: theirs" >> "$1"\n',
+    );
+  });
+
+  it("reinstalling over itself changes nothing", async () => {
+    const dir = repo();
+    await installTaskTrailerHook(dir);
+    const before = readFileSync(join(dir, ".git", "hooks", "prepare-commit-msg"), "utf8");
+    await installTaskTrailerHook(dir);
+    expect(readFileSync(join(dir, ".git", "hooks", "prepare-commit-msg"), "utf8")).toBe(before);
+    expect(existsSync(join(dir, ".git", "hooks", "prepare-commit-msg.infinitary-chained"))).toBe(
+      false,
+    );
+  });
+});
+
+describe("the provisioned task worktree", () => {
+  // End to end at the product seam: the workspace service installs the hook
+  // and marks the key when it makes a task's working copy.
+  it("a commit in a new task worktree carries the task key trailer", async () => {
+    const userData = scratchDir("infinitary-ws-trailer-");
+    const workspace = new WorkspaceService(appPathsFor(userData));
+    const made = await workspace.createTaskWorktree(
+      "abcd1234ef",
+      undefined,
+      undefined,
+      undefined,
+      undefined,
+      "INF-77",
+    );
+    execFileSync("git", ["-C", made.cwd, "config", "user.name", "t"]);
+    execFileSync("git", ["-C", made.cwd, "config", "user.email", "t@localhost"]);
+    writeFileSync(join(made.cwd, "task-file"), "the task's work\n");
+    execFileSync("git", ["-C", made.cwd, "add", "task-file"]);
+    execFileSync("git", ["-C", made.cwd, "commit", "-qm", "feat: task work"]);
+    const message = execFileSync("git", ["-C", made.cwd, "log", "-1", "--format=%B"], {
+      encoding: "utf8",
+    });
+    expect(message).toContain("Infinitary-Task: INF-77");
+    expect(
+      await git(made.cwd, ["config", "--get", `branch.${made.branch}.infinitarytaskkey`]),
+    ).toBe("INF-77");
+    // The repository's shared hooks folder holds the installer, so a second
+    // worktree of the same repository is covered without another install.
+    const common = await git(made.cwd, ["rev-parse", "--path-format=absolute", "--git-common-dir"]);
+    expect(existsSync(join(common, "hooks", "prepare-commit-msg"))).toBe(true);
+  });
+});

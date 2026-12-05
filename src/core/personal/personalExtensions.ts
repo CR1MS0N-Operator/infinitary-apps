@@ -562,7 +562,7 @@ export class PersonalExtensions {
    * starts the next one while the last one's commit runs - so the commit
    * waits for any git write still going (`serialWrite`).
    */
-  async commitTurn(taskId: string, message: string): Promise<LiveTurnCommit> {
+  async commitTurn(taskId: string, message: string, taskKey?: string): Promise<LiveTurnCommit> {
     this.committing.push(taskId);
     const { touched, findings, commit } = await this.serialWrite(async () => {
       const touched: string[] = [];
@@ -579,6 +579,7 @@ export class PersonalExtensions {
       const commit = await commitWorkspace(this.options.workspaceDir, message, {
         panels: touched,
         namingRule: this.options.namingRule?.() ?? null,
+        ...(taskKey ? { taskKey } : {}),
       });
       return { touched, findings, commit };
     }).finally(() => this.committing.splice(this.committing.indexOf(taskId), 1));

@@ -4656,6 +4656,8 @@
 "settingsRunbookComputerCleanupName" = "电脑清理";
 "settingsRunbookDeliveryDescription" = "船员如何判断检查、修复以及是否可以合并。";
 "settingsRunbookDeliveryName" = "交付判断";
+"settingsRunbookEnvironmentDescription" = "每个项目都带有可执行的安装、声明的服务、开发登录和种子数据，使任何船员的验证环境都可重现；提交可追溯到其任务。";
+"settingsRunbookEnvironmentName" = "环境契约";
 "settingsRunbookFeedbackDescription" = "把 /feedback 变成发给 Infinitary 制作者的议题，发布前由你审阅。";
 "settingsRunbookFeedbackName" = "反馈";
 "settingsRunbookFormalVerificationDescription" = "用机器在大量情形中检查一次改动定下的、必须在每种情形下都成立的每条规则。实验性。";

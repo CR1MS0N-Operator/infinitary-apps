@@ -271,7 +271,7 @@ export async function startHomePersonal(options: {
     surfaces: personalSurfaces,
     beginLiveTask: (taskId) => personal.beginLiveTask(taskId),
     endLiveTask: (taskId) => personal.endLiveTask(taskId),
-    commitTurn: (taskId, message) => personal.commitTurn(taskId, message),
+    commitTurn: (taskId, message, taskKey) => personal.commitTurn(taskId, message, taskKey),
     lint: (input) => personal.lint(input.id),
     place: (input) => personal.place(input.taskId, input.id),
     capture: (input) => personal.capture(input.id, input.taskId),

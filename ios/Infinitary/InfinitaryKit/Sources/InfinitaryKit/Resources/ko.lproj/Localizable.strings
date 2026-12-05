@@ -4658,6 +4658,8 @@
 "settingsRunbookComputerCleanupName" = "컴퓨터 정리";
 "settingsRunbookDeliveryDescription" = "선원이 검사, 수리, 병합 준비 여부를 어떻게 판단하는지.";
 "settingsRunbookDeliveryName" = "전달 판단";
+"settingsRunbookEnvironmentDescription" = "모든 프로젝트가 실행 가능한 설정, 선언된 서비스, 개발용 로그인, 시드 데이터를 갖춰 어떤 크루메이트의 검증 환경도 재현할 수 있게 합니다. 커밋은 작업까지 추적됩니다.";
+"settingsRunbookEnvironmentName" = "환경 계약";
 "settingsRunbookFeedbackDescription" = "/feedback를 Infinitary 제작자에게 보내는 이슈로 만들고, 게시하기 전에 직접 검토해요.";
 "settingsRunbookFeedbackName" = "피드백";
 "settingsRunbookFormalVerificationDescription" = "변경이 만드는, 모든 경우에 성립해야 하는 규칙을 기계로 여러 경우에 걸쳐 확인해요. 실험적 기능이에요.";

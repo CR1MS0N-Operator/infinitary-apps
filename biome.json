@@ -555,6 +555,7 @@
         "!src/core/workspace/projectTags.integration.test.ts",
         "!src/core/workspace/commitName.test.ts",
         "!src/core/workspace/gitWorktreeCommands.test.ts",
+        "!src/core/workspace/taskTrailer.test.ts",
         "!src/core/knowledge/knowledgeSources.integration.test.ts",
         "!src/core/workspace/changeLines.test.ts",
         "!src/core/workspace/workspaceService.test.ts",

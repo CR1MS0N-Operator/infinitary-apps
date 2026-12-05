@@ -4656,6 +4656,8 @@
 "settingsRunbookComputerCleanupName" = "コンピューターの片付け";
 "settingsRunbookDeliveryDescription" = "乗組員がチェック、修復、マージの準備ができたかをどう判断するか。";
 "settingsRunbookDeliveryName" = "届け方の判断";
+"settingsRunbookEnvironmentDescription" = "どのクルーメイトの検証環境も再現できるよう、すべてのプロジェクトに実行可能なセットアップ、宣言済みサービス、開発用サインイン、シードデータを備えます。コミットはタスクまでたどれます。";
+"settingsRunbookEnvironmentName" = "環境コントラクト";
 "settingsRunbookFeedbackDescription" = "/feedback を Infinitary の作り手への Issue にし、公開前にあなたが確認します。";
 "settingsRunbookFeedbackName" = "フィードバック";
 "settingsRunbookFormalVerificationDescription" = "変更が定める、どの場合にも成り立つべき規則を、機械で多くの場合にわたって確かめます。試験的な機能です。";

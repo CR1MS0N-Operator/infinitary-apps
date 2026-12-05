@@ -3991,6 +3991,8 @@
   {"said":{"m":"settingsRunbookComputerCleanupName"},"words":"Computer cleanup"},
   {"said":{"m":"settingsRunbookDeliveryDescription"},"words":"How crewmates judge checks, repairs and readiness to merge."},
   {"said":{"m":"settingsRunbookDeliveryName"},"words":"Delivery judgment"},
+  {"said":{"m":"settingsRunbookEnvironmentDescription"},"words":"Every project carries an executable setup, declared services, a development sign-in and seed data, so any crewmate's validation environment is reproducible; commits trace to their tasks."},
+  {"said":{"m":"settingsRunbookEnvironmentName"},"words":"Environment contract"},
   {"said":{"m":"settingsRunbookFeedbackDescription"},"words":"Turns /feedback into an issue for Infinitary's maker that you review before it is published."},
   {"said":{"m":"settingsRunbookFeedbackName"},"words":"Feedback"},
   {"said":{"m":"settingsRunbookFormalVerificationDescription"},"words":"Check by machine, across many cases, each rule a change makes that must hold in every case. Experimental."},

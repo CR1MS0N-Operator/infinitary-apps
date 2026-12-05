@@ -149,6 +149,20 @@ describe("liveWorkspace", () => {
     expect(readdirSync(join(dir, "clock")).sort()).toEqual(["manifest.json", "panel.tsx"]);
   });
 
+  it("carries the task key as the Infinitary-Task trailer when its commit is a task's", async () => {
+    // The host's own commits never run hooks (workspace/git.ts), so the
+    // personal workspace's turn commit adds the provenance trailer itself.
+    const dir = repo();
+    mkdirSync(join(dir, "clock"));
+    writeFileSync(join(dir, "clock", "panel.tsx"), "export default () => null;");
+    await commitWorkspace(dir, "chore: clock panel", { taskKey: "INF-5150" });
+    const body = execFileSync("git", ["-C", dir, "log", "-1", "--format=%B"], {
+      encoding: "utf8",
+    });
+    expect(body).toContain("Infinitary-Task: INF-5150");
+    expect(body.match(/Infinitary-Task/g)).toHaveLength(1);
+  });
+
   it("commits only the panels it is given, leaving out every other panel whenever its edit landed", async () => {
     // INF-7603's credit rule: a turn commit carries no panel its task does
     // not hold, committed before or new on disk, and still carries records.

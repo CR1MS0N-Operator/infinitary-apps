@@ -1373,6 +1373,8 @@
   "settingsRunbookComputerCleanupName": "Limpieza de la computadora",
   "settingsRunbookDeliveryDescription": "Cómo juzgan los tripulantes las comprobaciones, las reparaciones y si algo está listo para fusionarse.",
   "settingsRunbookDeliveryName": "Criterio de entrega",
+  "settingsRunbookEnvironmentDescription": "Cada proyecto incluye una configuración ejecutable, servicios declarados, un inicio de sesión de desarrollo y datos de prueba, de modo que el entorno de validación de cualquier compañero sea reproducible; las confirmaciones se rastrean hasta sus tareas.",
+  "settingsRunbookEnvironmentName": "Contrato de entorno",
   "settingsRunbookFeedbackDescription": "Convierte /feedback en una incidencia para quien hace Infinitary, que revisas antes de que se publique.",
   "settingsRunbookFeedbackName": "Comentarios",
   "settingsRunbookFormalVerificationDescription": "Comprueba a máquina, en muchos casos, cada regla que crea un cambio y que debe cumplirse en todos los casos. Experimental.",

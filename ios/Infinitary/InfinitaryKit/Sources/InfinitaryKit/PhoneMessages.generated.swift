@@ -4848,6 +4848,8 @@ public enum PhoneMessages {
     public static func `settingsRunbookComputerCleanupName`() -> String { PhoneWords.format("settingsRunbookComputerCleanupName", []) }
     public static func `settingsRunbookDeliveryDescription`() -> String { PhoneWords.format("settingsRunbookDeliveryDescription", []) }
     public static func `settingsRunbookDeliveryName`() -> String { PhoneWords.format("settingsRunbookDeliveryName", []) }
+    public static func `settingsRunbookEnvironmentDescription`() -> String { PhoneWords.format("settingsRunbookEnvironmentDescription", []) }
+    public static func `settingsRunbookEnvironmentName`() -> String { PhoneWords.format("settingsRunbookEnvironmentName", []) }
     public static func `settingsRunbookFeedbackDescription`() -> String { PhoneWords.format("settingsRunbookFeedbackDescription", []) }
     public static func `settingsRunbookFeedbackName`() -> String { PhoneWords.format("settingsRunbookFeedbackName", []) }
     public static func `settingsRunbookFormalVerificationDescription`() -> String { PhoneWords.format("settingsRunbookFormalVerificationDescription", []) }
@@ -10785,6 +10787,8 @@ extension PhoneWords {
         "settingsRunbookComputerCleanupName": [],
         "settingsRunbookDeliveryDescription": [],
         "settingsRunbookDeliveryName": [],
+        "settingsRunbookEnvironmentDescription": [],
+        "settingsRunbookEnvironmentName": [],
         "settingsRunbookFeedbackDescription": [],
         "settingsRunbookFeedbackName": [],
         "settingsRunbookFormalVerificationDescription": [],

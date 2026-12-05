@@ -1544,6 +1544,7 @@ export class TaskMoves {
           },
           preparedPublicationRemote(record),
           out.branch,
+          record.key || undefined,
         );
         // Its folders here are already the ones a move off a computer out of reach carries.
         if (!away) await unpackWork(workspace.cwd, pack, this.localMoveFolders(taskId));
