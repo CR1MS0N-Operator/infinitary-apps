@@ -1,0 +1,19 @@
+{
+  "entries": [
+    {
+      "id": "npm-pack-newer-npm",
+      "kind": "fix",
+      "area": "settings",
+      "title": "Adding a panel plugin from npm works with npm v11 and newer",
+      "body": "npm v11 changed what `npm pack --json` prints, and an add of a panel plugin from an npm source on a computer with npm v11 or newer failed with \"Could not read what npm fetched\". The read now understands both shapes, so the add works on older and newer npm alike.",
+      "noPicture": "Nothing a person sees changes shape; the add that failed now succeeds.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": [
+    {
+      "id": "npm12-ufw-test-environment",
+      "reason": "The project tests that run installs against a stand-in registry no longer fail on machines whose pnpm manages its own version (it tried to download the pinned pnpm from the stand-in, which publishes none), and the loopback connection test no longer fails on a machine whose firewall is on; both are test-environment repairs, and nothing a person sees changes."
+    }
+  ]
+}

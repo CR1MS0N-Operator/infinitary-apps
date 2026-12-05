@@ -1,5 +1,6 @@
 import { execFileSync } from "node:child_process";
 import {
+  chmodSync,
   cpSync,
   existsSync,
   mkdirSync,
@@ -12,7 +13,7 @@ import {
 } from "node:fs";
 import { createServer } from "node:http";
 import type { AddressInfo } from "node:net";
-import { join } from "node:path";
+import { delimiter, join } from "node:path";
 import { escapeHtml } from "@shared/cardBodyMarkup";
 import type { FmEvent } from "@shared/events";
 import { inLanguage } from "@shared/i18n/current";
@@ -986,6 +987,62 @@ describe("PluginInstaller", () => {
       restoreEnv("npm_config_registry", saved.registry);
       restoreEnv("CI", saved.ci);
       await new Promise((resolve) => registry.close(resolve));
+    }
+  }, 10_000);
+
+  // The object shape npm v11 onward prints is what the machine's own npm
+  // gives the test above. npm before v11 printed --json as an array of one
+  // entry per packed package, and no machine with a newer npm can produce
+  // it: a stand-in npm packs the folder and prints that shape, so the read
+  // is proven against both. Same boot cost as the test above.
+  it("reads the array shape npm printed before v11", async () => {
+    const h = await harness();
+    const pkg = h.plugin("token-array", {
+      "package.json": JSON.stringify({ name: "token-array", version: "1.0.0" }),
+      "manifest.json": manifest(),
+      "panel.tsx": PANEL,
+    });
+    const bin = join(h.root, "standin-bin");
+    mkdirSync(bin, { recursive: true });
+    writeFileSync(
+      join(bin, "npm"),
+      `#!/bin/sh
+spec=""
+dest=""
+skip=""
+for arg in "$@"; do
+  if [ "$skip" = "dest" ]; then dest="$arg"; skip=""; continue; fi
+  if [ "$skip" = "drop" ]; then skip=""; continue; fi
+  case "$arg" in
+    --pack-destination) skip="dest" ;;
+    --cache|--ignore-scripts) skip="drop" ;;
+    --*) ;;
+    pack) ;;
+    *) [ -z "$spec" ] && spec="$arg" ;;
+  esac
+done
+mkdir -p "$dest/work"
+cp -R "$spec" "$dest/work/package"
+name=$(node -p 'require(process.argv[1]).name' "$spec/package.json")
+version=$(node -p 'require(process.argv[1]).version' "$spec/package.json")
+tgz="$name-$version.tgz"
+tar -czf "$dest/$tgz" -C "$dest/work" package
+integrity=$(openssl dgst -sha512 -binary "$dest/$tgz" | openssl enc -base64 -A)
+printf '[{"name":"%s","version":"%s","filename":"%s","integrity":"sha512-%s"}]\n' "$name" "$version" "$tgz" "$integrity"
+`,
+    );
+    chmodSync(join(bin, "npm"), 0o755);
+    const saved = process.env.PATH;
+    process.env.PATH = `${bin}${delimiter}${saved ?? ""}`;
+    try {
+      await h.installer.install({ source: "npm", spec: pkg });
+      expect(h.records.get("token-array")?.pending?.pinned).toMatch(/^token-array@1\.0\.0 sha512-/);
+      h.supervisor.cardActions.act(consentCardId("token-array"), "add");
+      await h.settled();
+      expect(existsSync(join(h.paths.pluginsDir, "token-array", "panel.tsx"))).toBe(true);
+    } finally {
+      process.env.PATH = saved;
+      h.personal.dispose();
     }
   }, 10_000);
 });

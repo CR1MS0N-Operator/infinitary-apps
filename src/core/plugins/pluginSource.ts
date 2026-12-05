@@ -178,12 +178,24 @@ async function fetchNpm(spec: string, workDir: string, dest: string): Promise<Fe
   } catch (error) {
     throw new PluginSourceError(`Could not fetch ${spec}: ${firstLine(error)}`);
   }
-  const json = stdout.slice(stdout.indexOf("["));
+  // npm before v11 prints --json as an array of one entry per packed
+  // package; npm v11 onward prints an object keyed by package name. Either
+  // may sit after notice lines, so parse from the first of the two opening
+  // characters.
+  const start = [stdout.indexOf("["), stdout.indexOf("{")]
+    .filter((at) => at >= 0)
+    .sort((a, b) => a - b)[0];
   let entry:
     | { name?: unknown; version?: unknown; filename?: unknown; integrity?: unknown }
     | undefined;
   try {
-    [entry] = JSON.parse(json) as NonNullable<typeof entry>[];
+    if (start === undefined) throw new Error("no json");
+    const parsed: unknown = JSON.parse(stdout.slice(start));
+    entry = Array.isArray(parsed)
+      ? (parsed as NonNullable<typeof entry>[])[0]
+      : typeof parsed === "object" && parsed !== null
+        ? (Object.values(parsed)[0] as typeof entry)
+        : undefined;
   } catch {
     throw new PluginSourceError(`Could not read what npm fetched for ${spec}.`);
   }

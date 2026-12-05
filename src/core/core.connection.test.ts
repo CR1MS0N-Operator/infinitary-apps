@@ -1277,7 +1277,19 @@ describe("a development run keeps the connection to loopback at its own port", (
       address: () => booted.services.devices.listenHosts(),
       port: booted.services.devices.port,
     });
-    expect(await booted.dispatch("inf:devices:addresses", [])).toEqual({
+    // The firewall warning is the machine's, not the run's: a Linux
+    // machine with ufw or firewalld answers with it whatever port the
+    // connection keeps, so only the loopback shape is held here.
+    const { firewall: _firewall, ...addresses } = (await booted.dispatch(
+      "inf:devices:addresses",
+      [],
+    )) as {
+      firewall?: unknown;
+      addresses: unknown[];
+      chosen: null;
+      current: null;
+    };
+    expect(addresses).toEqual({
       addresses: [],
       chosen: null,
       current: null,

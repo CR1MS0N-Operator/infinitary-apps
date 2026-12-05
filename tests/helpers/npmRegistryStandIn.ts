@@ -1,6 +1,6 @@
 import { spawn, spawnSync } from "node:child_process";
-import { createHash } from "node:crypto";
-import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { createHash, randomBytes } from "node:crypto";
+import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import { createServer, type Server } from "node:http";
 import { delimiter, dirname, join } from "node:path";
 import { expect } from "vitest";
@@ -117,6 +117,119 @@ const ownPnpm = (
 ).packageManager;
 
 /**
+ * The entry script of the project's pinned pnpm, installed once under
+ * node_modules/.cache. A hosted job always runs the pinned version: the
+ * composite action unpacks it, and its own version management never fires
+ * because the running pnpm already matches the project's pin. A machine
+ * whose pnpm is another version, without Corepack to switch it, used to
+ * either fall back to that pnpm (whose fetch behavior drifted, failing
+ * these tests) or - pnpm 10.4 onward - try to download the pin from the
+ * stand-in registry, which publishes no pnpm. So the tests run exactly the
+ * pin, kept beside the project's other caches; the first prepare downloads
+ * it with the machine's own npm and later runs reuse it. When the pnpm on
+ * the PATH already is the pin, as on a runner or a Corepack machine, no
+ * download happens at all.
+ */
+function pinnedPnpmEntry(): string {
+  return join(
+    __dirname,
+    "..",
+    "..",
+    "node_modules",
+    ".cache",
+    "infinitary-pnpm-tests",
+    ownPnpm.replace(/[^A-Za-z0-9._-]/g, "_"),
+    "node_modules",
+    "pnpm",
+    "bin",
+    "pnpm.cjs",
+  );
+}
+
+let preparing: Promise<string> | undefined;
+
+function preparePinnedPnpm(): Promise<string> {
+  const entry = pinnedPnpmEntry();
+  if (existsSync(entry)) return Promise.resolve(entry);
+  const probe = spawnSync("pnpm", ["--version"], {
+    encoding: "utf8",
+    env: {
+      ...hostEnv(),
+      // The probe reads the machine's own pnpm: a newer one would otherwise
+      // read this repo's packageManager pin and download it first.
+      pnpm_config_manage_package_manager_versions: "false",
+    },
+    cwd: join(__dirname, ".."),
+  });
+  if (probe.status === 0 && `pnpm@${probe.stdout.trim()}` === ownPnpm.replace(/\+.*$/, "")) {
+    return Promise.resolve("pnpm");
+  }
+  preparing ??= new Promise<string>((resolve, reject) => {
+    if (existsSync(entry)) {
+      preparing = undefined;
+      resolve(entry);
+      return;
+    }
+    const target = join(entry, "..", "..", "..", "..");
+    const staging = join(target, "..", `staging-${randomBytes(4).toString("hex")}`);
+    mkdirSync(staging, { recursive: true });
+    // npm errors installing into a folder with no package.json of its own.
+    writeFileSync(
+      join(staging, "package.json"),
+      JSON.stringify({ name: "infinitary-pnpm-tests", private: true }),
+    );
+    const install = spawn(
+      "npm",
+      [
+        "install",
+        "--no-save",
+        "--no-audit",
+        "--no-fund",
+        "--ignore-scripts",
+        "--loglevel=error",
+        ownPnpm.replace(/\+.*$/, ""),
+      ],
+      { cwd: staging, env: hostEnv(), stdio: ["ignore", "pipe", "pipe"] },
+    );
+    let output = "";
+    install.stdout.on("data", (chunk) => {
+      output += chunk;
+    });
+    install.stderr.on("data", (chunk) => {
+      output += chunk;
+    });
+    install.once("error", (error) => {
+      preparing = undefined;
+      reject(error);
+    });
+    install.once("close", (status) => {
+      preparing = undefined;
+      if (status !== 0) {
+        reject(
+          new Error(
+            `Could not install the project's pinned ${ownPnpm} for the install tests: ${output.trim()}`,
+          ),
+        );
+        return;
+      }
+      // A parallel test process may have finished first; either copy is the
+      // same pinned package.
+      try {
+        renameSync(staging, target);
+      } catch {
+        // Another worker won the race; its copy is the same package.
+      }
+      if (!existsSync(entry)) {
+        reject(new Error(`The pinned ${ownPnpm} did not land where the tests look for it.`));
+        return;
+      }
+      resolve(entry);
+    });
+  });
+  return preparing;
+}
+
+/**
  * The project's own pnpm running `args` in `folder`/project, whose
  * package.json is `manifest`, against `registry`, with a store of its own in
  * `folder` and none of the machine's pnpm settings, as a hosted job's first
@@ -124,7 +237,7 @@ const ownPnpm = (
  * wrote to GITHUB_ENV. Run beside the test, since the registry answering it
  * listens in this process.
  */
-export function pnpmInstall(
+export async function pnpmInstall(
   folder: string,
   registry: string,
   manifest: Record<string, unknown>,
@@ -137,8 +250,10 @@ export function pnpmInstall(
     join(project, "package.json"),
     JSON.stringify({ name: "project", version: "1.0.0", packageManager: ownPnpm, ...manifest }),
   );
+  const pinned = await preparePinnedPnpm();
+  const [file, rest] = pinned === "pnpm" ? ["pnpm", []] : [process.execPath, [pinned]];
   const outside = Object.entries(hostEnv()).filter(([name]) => !/^(npm|pnpm)_config_/i.test(name));
-  const child = spawn("pnpm", [...args, "--reporter=append-only"], {
+  const child = spawn(file, [...rest, ...args, "--reporter=append-only"], {
     cwd: project,
     env: {
       ...Object.fromEntries(outside),
@@ -154,6 +269,10 @@ export function pnpmInstall(
       // The pause between tries, ten seconds and then a minute on a runner.
       pnpm_config_fetch_retry_mintimeout: "100",
       pnpm_config_fetch_retry_maxtimeout: "100",
+      // The running pnpm is already the project's pin: never let a newer
+      // one's own version management try to download the pin from the
+      // stand-in registry, which publishes no pnpm.
+      pnpm_config_manage_package_manager_versions: "false",
       ...job,
     },
     stdio: ["ignore", "pipe", "pipe"],
