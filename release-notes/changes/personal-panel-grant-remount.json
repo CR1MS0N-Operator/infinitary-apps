@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "personal-panel-grant-remount",
+      "kind": "fix",
+      "area": "tasks",
+      "title": "A panel your crew builds picks up new record access right away",
+      "body": "When a crewmate adds a record or live-data permission to a panel's manifest, the panel on your rails now redraws with the new access on its own. Before, a panel that had stopped for the missing permission stayed stopped until the crewmate made an edit that changed nothing else.",
+      "noPicture": "The fix changes when the existing panel redraws, not how any view looks.",
+      "noDocsSite": "No docs site page describes how a panel takes up new manifest permissions.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}
