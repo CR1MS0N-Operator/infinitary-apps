@@ -1,0 +1,17 @@
+{
+  "entries": [
+    {
+      "id": "fleet-learns",
+      "kind": "feature",
+      "area": "crewmates",
+      "title": "The fleet learns: every finished task teaches the next ones",
+      "body": "A new Fleet learns runbook mines every closed task once: what surprised the crewmate, what you corrected and what the proof established become durable knowledge the next crewmates start with, and lessons gather toward standing rules and skills. It starts turned off; turn it on in Settings, Runbooks. Everything is mined on your own machines, and mining is small and bounded, a few short tasks a day at most.",
+      "noDocsSite": "The docs site has no page about runbooks or the fleet memory yet; when one is written, this belongs on it.",
+      "noPicture": "Nothing on screen changes: the fleet works this out in the background, and the only new surface is one more row in Settings, Runbooks, among rows of the same kind.",
+      "provenance": {
+        "origin": "change"
+      }
+    }
+  ],
+  "exclusions": []
+}

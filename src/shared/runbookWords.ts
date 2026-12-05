@@ -54,6 +54,10 @@ export const BUILTIN_RUNBOOK_WORDS: Readonly<
     name: m.settingsRunbookFeedbackName,
     description: m.settingsRunbookFeedbackDescription,
   },
+  "fleet-learns": {
+    name: m.settingsRunbookFleetLearnsName,
+    description: m.settingsRunbookFleetLearnsDescription,
+  },
   "formal-verification": {
     name: m.settingsRunbookFormalVerificationName,
     description: m.settingsRunbookFormalVerificationDescription,

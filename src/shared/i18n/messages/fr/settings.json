@@ -1375,6 +1375,8 @@
   "settingsRunbookDeliveryName": "Jugement de livraison",
   "settingsRunbookFeedbackDescription": "Transforme /feedback en un ticket pour l’auteur d’Infinitary, que vous relisez avant sa publication.",
   "settingsRunbookFeedbackName": "Avis",
+  "settingsRunbookFleetLearnsDescription": "Chaque tâche terminée est exploitée une fois : ce qu'elle a enseigné devient un savoir durable avec lequel les prochains coéquipiers démarrent, et ses leçons se rassemblent en règles et compétences permanentes.",
+  "settingsRunbookFleetLearnsName": "La flotte apprend",
   "settingsRunbookFormalVerificationDescription": "Vérifiez par machine, sur de nombreux cas, chaque règle qu’un changement établit et qui doit tenir dans tous les cas. Expérimental.",
   "settingsRunbookFormalVerificationName": "Vérification formelle",
   "settingsRunbookHeartbeatDescription": "Quand un travail se met à attendre sans rien pour le relancer, ou après 55 minutes calmes, votre second le passe en revue, le fait avancer ou vous pose la question une fois.",

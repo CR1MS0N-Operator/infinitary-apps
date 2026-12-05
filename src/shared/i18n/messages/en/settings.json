@@ -1342,6 +1342,8 @@
   "settingsRunbookDeliveryName": "Delivery judgment",
   "settingsRunbookFeedbackDescription": "Turns /feedback into an issue for Infinitary's maker that you review before it is published.",
   "settingsRunbookFeedbackName": "Feedback",
+  "settingsRunbookFleetLearnsDescription": "Every closed task is mined once: what it taught becomes durable knowledge the next crewmates start with, and its lessons gather toward standing rules and skills.",
+  "settingsRunbookFleetLearnsName": "Fleet learns",
   "settingsRunbookFormalVerificationDescription": "Check by machine, across many cases, each rule a change makes that must hold in every case. Experimental.",
   "settingsRunbookFormalVerificationName": "Formal verification",
   "settingsRunbookHeartbeatDescription": "When work starts waiting with nothing to bring it up, or after 55 quiet minutes, your first mate looks it over, moves it on or asks you once.",

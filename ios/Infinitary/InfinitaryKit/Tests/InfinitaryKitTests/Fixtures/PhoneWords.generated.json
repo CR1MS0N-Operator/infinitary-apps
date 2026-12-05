@@ -3993,6 +3993,8 @@
   {"said":{"m":"settingsRunbookDeliveryName"},"words":"Delivery judgment"},
   {"said":{"m":"settingsRunbookFeedbackDescription"},"words":"Turns /feedback into an issue for Infinitary's maker that you review before it is published."},
   {"said":{"m":"settingsRunbookFeedbackName"},"words":"Feedback"},
+  {"said":{"m":"settingsRunbookFleetLearnsDescription"},"words":"Every closed task is mined once: what it taught becomes durable knowledge the next crewmates start with, and its lessons gather toward standing rules and skills."},
+  {"said":{"m":"settingsRunbookFleetLearnsName"},"words":"Fleet learns"},
   {"said":{"m":"settingsRunbookFormalVerificationDescription"},"words":"Check by machine, across many cases, each rule a change makes that must hold in every case. Experimental."},
   {"said":{"m":"settingsRunbookFormalVerificationName"},"words":"Formal verification"},
   {"said":{"m":"settingsRunbookHeartbeatDescription"},"words":"When work starts waiting with nothing to bring it up, or after 55 quiet minutes, your first mate looks it over, moves it on or asks you once."},

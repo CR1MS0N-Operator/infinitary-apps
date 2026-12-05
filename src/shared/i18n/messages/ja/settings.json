@@ -1309,6 +1309,8 @@
   "settingsRunbookDeliveryName": "届け方の判断",
   "settingsRunbookFeedbackDescription": "/feedback を Infinitary の作り手への Issue にし、公開前にあなたが確認します。",
   "settingsRunbookFeedbackName": "フィードバック",
+  "settingsRunbookFleetLearnsDescription": "閉じられたタスクはそれぞれ一度だけ採掘されます。そのタスクが教えたことは、次のクルーメイトが持って始める永続的な知識になり、その教訓は恒久的なルールやスキルへと集約されていきます。",
+  "settingsRunbookFleetLearnsName": "フリートの学習",
   "settingsRunbookFormalVerificationDescription": "変更が定める、どの場合にも成り立つべき規則を、機械で多くの場合にわたって確かめます。試験的な機能です。",
   "settingsRunbookFormalVerificationName": "形式検証",
   "settingsRunbookHeartbeatDescription": "作業が待ち状態になり、それを再び取り上げるものがないとき、または静かな状態が55分続いたとき、一等航海士が様子を見て、先に進めるか、あなたに一度尋ねます。",

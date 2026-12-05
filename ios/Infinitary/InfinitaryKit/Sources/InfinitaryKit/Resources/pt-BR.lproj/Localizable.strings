@@ -4658,6 +4658,8 @@
 "settingsRunbookDeliveryName" = "Critério de entrega";
 "settingsRunbookFeedbackDescription" = "Transforma /feedback em uma issue para quem faz o Infinitary, que você revisa antes de ser publicada.";
 "settingsRunbookFeedbackName" = "Feedback";
+"settingsRunbookFleetLearnsDescription" = "Cada tarefa concluída é minerada uma vez: o que ela ensinou vira conhecimento durável com que os próximos tripulantes começam, e suas lições se acumulam em regras e habilidades permanentes.";
+"settingsRunbookFleetLearnsName" = "A frota aprende";
 "settingsRunbookFormalVerificationDescription" = "Verifique por máquina, em muitos casos, cada regra que uma mudança cria e que precisa valer em todos os casos. Experimental.";
 "settingsRunbookFormalVerificationName" = "Verificação formal";
 "settingsRunbookHeartbeatDescription" = "Quando um trabalho começa a esperar sem nada que o retome, ou depois de 55 minutos sem atividade, seu imediato dá uma olhada, faz ele andar ou pergunta a você uma vez.";

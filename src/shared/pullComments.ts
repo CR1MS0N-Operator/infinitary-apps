@@ -1,3 +1,4 @@
+import { FLEET_LEARNS_WAKE } from "./fleetLearns";
 import { HEARTBEAT_WAKE } from "./heartbeat";
 
 /**
@@ -9,7 +10,11 @@ import { HEARTBEAT_WAKE } from "./heartbeat";
 export const PULL_REQUEST_COMMENTS_WAKE = "pull-request-comments";
 
 /** Every wake a runbook may ask for: the host's closed list of what it can read. */
-export const RUNBOOK_WAKES = [PULL_REQUEST_COMMENTS_WAKE, HEARTBEAT_WAKE] as const;
+export const RUNBOOK_WAKES = [
+  PULL_REQUEST_COMMENTS_WAKE,
+  HEARTBEAT_WAKE,
+  FLEET_LEARNS_WAKE,
+] as const;
 
 /**
  * Who wrote a comment, as the host reads it: the person whose sign-in the

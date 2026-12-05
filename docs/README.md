@@ -34,6 +34,7 @@ Markdown in `docs/`, `primitives/` and the design skill is one sentence per line
 - `sequences.md`: how the first mate works an ask through opinionated steps without a workflow engine.
 - `programs.md`: programs, tasks whose steps a script decides.
 - `runbooks.md`: runbooks, the bundled guidance root, typed crew reach, skill precedence and switches.
+- `fleet-learns.md`: the fleet learns: every closed task mined once into durable knowledge, its lessons gathering toward rules and skills.
 - `lessons.md`: the teach kind, the lessons guide, learner and progress files and the lesson card.
 - `knowledge.md`: what the captain keeps for later work: personal context and saved references.
 - `personal-resources.md`: the personal instructions and skills switch.

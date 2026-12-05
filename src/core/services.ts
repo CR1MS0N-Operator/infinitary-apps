@@ -52,6 +52,7 @@ import { CardDrafts } from "./orchestrator/cardDrafts";
 import type { CrewSupervisor } from "./orchestrator/crewSupervisor";
 import type { FirstmateAgent } from "./orchestrator/firstmateAgent";
 import { Flagship } from "./orchestrator/flagship";
+import { startHomeFleetLearns } from "./orchestrator/fleetLearns";
 import { startHomeAutomation } from "./orchestrator/homeAutomation";
 import { startHomeChangeDelivery } from "./orchestrator/homeChangeDelivery";
 import { startHomeCrew } from "./orchestrator/homeCrew";
@@ -1071,6 +1072,9 @@ export async function createServices(
     settings,
     outsideReads,
   });
+  // The fleet learns (docs/fleet-learns.md): closed tasks queue for mining
+  // while a runbook that asks for the wake is on.
+  startHomeFleetLearns({ db, tasks, runbooks, ticker });
   const flagship = new Flagship({
     vault,
     settings,

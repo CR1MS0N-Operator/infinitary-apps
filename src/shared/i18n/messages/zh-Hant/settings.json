@@ -1309,6 +1309,8 @@
   "settingsRunbookDeliveryName": "交付判斷",
   "settingsRunbookFeedbackDescription": "把 /feedback 變成發給 Infinitary 製作者的議題，發布前由你審閱。",
   "settingsRunbookFeedbackName": "意見回饋",
+  "settingsRunbookFleetLearnsDescription": "每個已關閉的任務都會被挖掘一次：它教會的內容會成為下一個船員起步時擁有的持久知識，其經驗教訓會逐步匯集成長期規則和技能。",
+  "settingsRunbookFleetLearnsName": "艦隊學習",
   "settingsRunbookFormalVerificationDescription": "用機器在大量情形中檢查一次變更定下的、必須在每種情形下都成立的每條規則。實驗性。",
   "settingsRunbookFormalVerificationName": "形式化驗證",
   "settingsRunbookHeartbeatDescription": "當工作開始等待卻沒有東西讓它重新被注意到，或者安靜了 55 分鐘後，你的大副會查看一遍，推進它，或者問你一次。",

@@ -224,6 +224,10 @@ Its manifest's `offers` also names `cleanup-look`, so the sheet that moves the f
 It names `fseventsd-watch` too, so the home reads no computer's file change service, and raises no notice, card or note about it, while it is off (`docs/fseventsd.md`).
 Disabling it removes both guides through the existing instruction-refresh and new-session doors; pressure facts and the unconditional no-kill instruction remain, and already running conversations keep what they received.
 Moving secrets in holds only the `bring-secrets` skill, with no first-mate or crew section, so no session is served its guidance: a crewmate opens it when its task moves secrets from another tool into Secrets, and reads only the recipe file for that tool (`docs/secrets.md`, "How a move starts").
+Fleet learns starts off (`startsOff`) and is one switch for the whole app.
+Its manifest's `wakes` names `fleet-learns` (`FLEET_LEARNS_WAKE`, `src/shared/fleetLearns.ts`), and the host asks only whether an enabled runbook names it: while one does, closed tasks queue for mining and bounded mining tasks are filed (`docs/fleet-learns.md`); once none does, nothing queues.
+Its first-mate guide owns every judgment past the mined knowledge entries: rule candidates it may keep as advice-stamped directions, skill candidates it gathers toward one hardening crewmate, and never relaying a mining report to the captain.
+Its `fleet-mining` skill is the mining crewmate's procedure, reached through a one-line crew section selected by retrieval kinds, which every other retrieval task reads as nothing for it.
 Feedback supplies the first mate's guide for a `/feedback` request, which starts one feedback task at once with no card, and the `feedback-report` skill, the crewmate's drafting procedure (`docs/feedback.md`).
 Advanced architecture is an experiment and starts off (`startsOff`).
 It maps a project as flat diagrams of its parts, the links between them and the state machines inside them, and shows what a change moves on that map.

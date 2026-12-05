@@ -333,7 +333,8 @@ Nothing is sent, filed, recorded or approved until the captain sends it, and the
 
 ## Not built yet
 
-Proactive correction notices, cross-project reads, binary evidence, automatic extraction, embeddings and a knowledge export are outside this design.
+Proactive correction notices, cross-project reads, binary evidence, embeddings and a knowledge export are outside this design.
+Automatic extraction is the Fleet learns runbook's mining (`docs/fleet-learns.md`): while it is on, a mining crewmate writes findings about what a closed task taught, which are knowledge like any other and read like it.
 
 ## Tests
 

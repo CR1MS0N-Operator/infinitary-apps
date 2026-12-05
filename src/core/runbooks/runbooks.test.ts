@@ -199,6 +199,7 @@ describe("runbooks over existing prompt and skill doors", () => {
       "computer-cleanup",
       "architecture",
       "formal-verification",
+      "fleet-learns",
     ]);
     const switches = () => Object.fromEntries(books.list().map((book) => [book.id, book.enabled]));
     const allOn = Object.fromEntries(BUILTIN_RUNBOOK_ORDER.map((id) => [id, true]));
@@ -210,6 +211,7 @@ describe("runbooks over existing prompt and skill doors", () => {
       "computer-cleanup": false,
       architecture: false,
       "formal-verification": false,
+      "fleet-learns": false,
     });
     const off = { text: books.firstmate().text, crew: books.crew(code) };
     expect(off.text).not.toContain("# Advanced architecture");
@@ -228,6 +230,7 @@ describe("runbooks over existing prompt and skill doors", () => {
       "computer-cleanup": false,
       architecture: false,
       "formal-verification": false,
+      "fleet-learns": false,
     });
     const beforeOn = updated.firstmate().text;
     updated.set("architecture", true);

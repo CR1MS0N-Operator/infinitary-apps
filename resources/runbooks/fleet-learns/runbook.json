@@ -1,0 +1,17 @@
+{
+  "id": "fleet-learns",
+  "name": "Fleet learns",
+  "description": "Every closed task is mined once: what it taught becomes durable knowledge the next crewmates start with, and its lessons gather toward standing rules and skills.",
+  "firstmate": "guide.md",
+  "crew": {
+    "file": "crew.md",
+    "when": {
+      "kind": ["retrieval"]
+    }
+  },
+  "skills": "skills",
+  "wakes": [
+    "fleet-learns"
+  ],
+  "startsOff": true
+}

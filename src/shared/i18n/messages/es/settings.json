@@ -1375,6 +1375,8 @@
   "settingsRunbookDeliveryName": "Criterio de entrega",
   "settingsRunbookFeedbackDescription": "Convierte /feedback en una incidencia para quien hace Infinitary, que revisas antes de que se publique.",
   "settingsRunbookFeedbackName": "Comentarios",
+  "settingsRunbookFleetLearnsDescription": "Cada tarea cerrada se analiza una vez: lo que enseñó se convierte en conocimiento duradero con el que empiezan los siguientes tripulantes, y sus lecciones se acumulan hacia reglas y habilidades permanentes.",
+  "settingsRunbookFleetLearnsName": "La flota aprende",
   "settingsRunbookFormalVerificationDescription": "Comprueba a máquina, en muchos casos, cada regla que crea un cambio y que debe cumplirse en todos los casos. Experimental.",
   "settingsRunbookFormalVerificationName": "Verificación formal",
   "settingsRunbookHeartbeatDescription": "Cuando un trabajo empieza a esperar sin nada que lo retome, o tras 55 minutos sin actividad, tu primer oficial lo revisa, lo hace avanzar o te pregunta una vez.",

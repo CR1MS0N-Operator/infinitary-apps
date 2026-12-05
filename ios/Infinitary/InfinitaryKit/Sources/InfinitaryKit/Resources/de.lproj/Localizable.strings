@@ -4658,6 +4658,8 @@
 "settingsRunbookDeliveryName" = "Lieferurteil";
 "settingsRunbookFeedbackDescription" = "Macht aus /feedback ein Issue für den Hersteller von Infinitary, das du prüfst, bevor es veröffentlicht wird.";
 "settingsRunbookFeedbackName" = "Feedback";
+"settingsRunbookFleetLearnsDescription" = "Jede abgeschlossene Aufgabe wird einmal ausgewertet: Was sie lehrte, wird zu dauerhaftem Wissen, mit dem die nächsten Crewmitglieder starten, und ihre Lehren sammeln sich zu festen Regeln und Fertigkeiten.";
+"settingsRunbookFleetLearnsName" = "Die Flotte lernt";
 "settingsRunbookFormalVerificationDescription" = "Prüfe maschinell über viele Fälle jede Regel, die eine Änderung aufstellt und die in jedem Fall gelten muss. Experimentell.";
 "settingsRunbookFormalVerificationName" = "Formale Verifikation";
 "settingsRunbookHeartbeatDescription" = "Wenn Arbeit zu warten beginnt und nichts sie wieder aufbringt, oder nach 55 ruhigen Minuten, sieht dein erster Offizier sie durch, bringt sie voran oder fragt dich einmal.";

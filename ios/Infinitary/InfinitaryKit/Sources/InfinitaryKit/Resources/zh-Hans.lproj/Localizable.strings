@@ -4658,6 +4658,8 @@
 "settingsRunbookDeliveryName" = "交付判断";
 "settingsRunbookFeedbackDescription" = "把 /feedback 变成发给 Infinitary 制作者的议题，发布前由你审阅。";
 "settingsRunbookFeedbackName" = "反馈";
+"settingsRunbookFleetLearnsDescription" = "每个已关闭的任务都会被挖掘一次：它教会的内容会成为下一个船员起步时拥有的持久知识，其经验教训会逐步汇集成长期规则和技能。";
+"settingsRunbookFleetLearnsName" = "舰队学习";
 "settingsRunbookFormalVerificationDescription" = "用机器在大量情形中检查一次改动定下的、必须在每种情形下都成立的每条规则。实验性。";
 "settingsRunbookFormalVerificationName" = "形式化验证";
 "settingsRunbookHeartbeatDescription" = "当工作开始等待却没有东西让它重新被注意到，或者安静了 55 分钟后，你的大副会查看一遍，推进它，或者问你一次。";

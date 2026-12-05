@@ -1474,6 +1474,8 @@
   "settingsRunbookDeliveryName": "تقدير التسليم",
   "settingsRunbookFeedbackDescription": "يحوّل /feedback إلى بلاغ لصانع Infinitary تراجعه قبل نشره.",
   "settingsRunbookFeedbackName": "الملاحظات",
+  "settingsRunbookFleetLearnsDescription": "تُنقَّب كل مهمة مغلقة مرة واحدة: ما تعلمته يصبح معرفة دائمة يبدأ بها أعضاء الطاقم التالون، وتتجمع دروسها نحو قواعد ومهارات ثابتة.",
+  "settingsRunbookFleetLearnsName": "الأسطول يتعلم",
   "settingsRunbookFormalVerificationDescription": "افحص آليًا، عبر حالات كثيرة، كل قاعدة يضعها التغيير ويجب أن تصح في كل حالة. تجريبي.",
   "settingsRunbookFormalVerificationName": "التحقق الرسمي",
   "settingsRunbookHeartbeatDescription": "حين يبدأ العمل بالانتظار دون ما يعيده إلى الواجهة، أو بعد 55 دقيقة هادئة، يراجعه نائب القبطان، أو يدفعه إلى الأمام، أو يسألك مرة واحدة.",

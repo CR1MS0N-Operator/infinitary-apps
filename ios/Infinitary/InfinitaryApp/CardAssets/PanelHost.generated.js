@@ -114317,6 +114317,60 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Feedback`;
   }
+  function settingsRunbookFleetLearnsDescription() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تُنقَّب كل مهمة مغلقة مرة واحدة: ما تعلمته يصبح معرفة دائمة يبدأ بها أعضاء الطاقم التالون، وتتجمع دروسها نحو قواعد ومهارات ثابتة.`;
+      case "de":
+        return `Jede abgeschlossene Aufgabe wird einmal ausgewertet: Was sie lehrte, wird zu dauerhaftem Wissen, mit dem die nächsten Crewmitglieder starten, und ihre Lehren sammeln sich zu festen Regeln und Fertigkeiten.`;
+      case "es":
+        return `Cada tarea cerrada se analiza una vez: lo que enseñó se convierte en conocimiento duradero con el que empiezan los siguientes tripulantes, y sus lecciones se acumulan hacia reglas y habilidades permanentes.`;
+      case "fr":
+        return `Chaque tâche terminée est exploitée une fois : ce qu'elle a enseigné devient un savoir durable avec lequel les prochains coéquipiers démarrent, et ses leçons se rassemblent en règles et compétences permanentes.`;
+      case "ja":
+        return `閉じられたタスクはそれぞれ一度だけ採掘されます。そのタスクが教えたことは、次のクルーメイトが持って始める永続的な知識になり、その教訓は恒久的なルールやスキルへと集約されていきます。`;
+      case "ko":
+        return `완료된 작업은 모두 한 번씩 분석됩니다. 그 작업이 가르친 것은 다음 크루메이트가 시작할 때 갖추는 영구적인 지식이 되고, 그 교훈은 상설 규칙과 기술로 모입니다.`;
+      case "pt-BR":
+        return `Cada tarefa concluída é minerada uma vez: o que ela ensinou vira conhecimento durável com que os próximos tripulantes começam, e suas lições se acumulam em regras e habilidades permanentes.`;
+      case "zh-Hans":
+        return `每个已关闭的任务都会被挖掘一次：它教会的内容会成为下一个船员起步时拥有的持久知识，其经验教训会逐步汇集成长期规则和技能。`;
+      case "zh-Hant":
+        return `每個已關閉的任務都會被挖掘一次：它教會的內容會成為下一個船員起步時擁有的持久知識，其經驗教訓會逐步匯集成長期規則和技能。`;
+      case "en-XA":
+        return `[Éṽéŕý çļöšéð ţášķ îš ɱîñéð öñçé: ŵĥáţ îţ ţáûĝĥţ ƀéçöɱéš ðûŕáƀļé ķñöŵļéðĝé ţĥé ñéẋţ çŕéŵɱáţéš šţáŕţ ŵîţĥ, áñð îţš ļéššöñš ĝáţĥéŕ ţöŵáŕð šţáñðîñĝ ŕûļéš áñð šķîļļš. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Every closed task is mined once: what it taught becomes durable knowledge the next crewmates start with, and its lessons gather toward standing rules and skills.‬`;
+    }
+    return `Every closed task is mined once: what it taught becomes durable knowledge the next crewmates start with, and its lessons gather toward standing rules and skills.`;
+  }
+  function settingsRunbookFleetLearnsName() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `الأسطول يتعلم`;
+      case "de":
+        return `Die Flotte lernt`;
+      case "es":
+        return `La flota aprende`;
+      case "fr":
+        return `La flotte apprend`;
+      case "ja":
+        return `フリートの学習`;
+      case "ko":
+        return `함대의 학습`;
+      case "pt-BR":
+        return `A frota aprende`;
+      case "zh-Hans":
+        return `舰队学习`;
+      case "zh-Hant":
+        return `艦隊學習`;
+      case "en-XA":
+        return `[Ƒļééţ ļéáŕñš ~~~~]`;
+      case "ar-XB":
+        return `‮Fleet learns‬`;
+    }
+    return `Fleet learns`;
+  }
   function settingsRunbookFormalVerificationDescription() {
     switch (currentLanguage()) {
       case "ar":
@@ -149037,6 +149091,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsRunbookDeliveryName,
     settingsRunbookFeedbackDescription,
     settingsRunbookFeedbackName,
+    settingsRunbookFleetLearnsDescription,
+    settingsRunbookFleetLearnsName,
     settingsRunbookFormalVerificationDescription,
     settingsRunbookFormalVerificationName,
     settingsRunbookHeartbeatDescription,
@@ -153753,6 +153809,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsRunbookDeliveryName": [],
     "settingsRunbookFeedbackDescription": [],
     "settingsRunbookFeedbackName": [],
+    "settingsRunbookFleetLearnsDescription": [],
+    "settingsRunbookFleetLearnsName": [],
     "settingsRunbookFormalVerificationDescription": [],
     "settingsRunbookFormalVerificationName": [],
     "settingsRunbookHeartbeatDescription": [],
