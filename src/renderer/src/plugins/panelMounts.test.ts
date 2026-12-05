@@ -126,7 +126,10 @@ describe("the window's answer about its panels", () => {
     // and the remounted body draws. Keyed on the version alone, the
     // stopped word would read as the current one's forever, and
     // place_panel would hear it until a no-op edit moved the hash.
-    const host = new PluginHost({ reads: new Set(READ_NAMES), sql: new Set(["v_usage_v1"]) });
+    const host = new PluginHost({
+      reads: new Set(READ_NAMES),
+      sql: new Set(["v_usage_v1", "v_tasks_v1"]),
+    });
     plugins = new PersonalPlugins(host, () => {});
     const before: PersonalSnapshot = { extensions: [view({ id: "watch" })] };
     plugins.apply(before);
@@ -157,13 +160,19 @@ describe("the window's answer about its panels", () => {
     // The stopped word of the mount without the grant never re-reads, even
     // while it stays on record.
     expect(of(answer(host, granted), "watch")?.why).toBeNull();
-    // And ordering in the manifest is no part of the identity.
-    const reordered: PersonalSnapshot = {
-      extensions: [view({ id: "watch", reads: [], sql: ["v_usage_v1"] })],
+    // And ordering in the manifest is no part of the identity: two views
+    // granted one way round, then the other, carry the same version.
+    const forward: PersonalSnapshot = {
+      extensions: [view({ id: "watch", sql: ["v_usage_v1", "v_tasks_v1"] })],
     };
-    plugins.apply(reordered);
-    expect(of(answer(host, reordered), "watch")?.version).toBe(word);
-    expect(of(answer(host, reordered), "watch")).toMatchObject({ state: "drawn" });
+    plugins.apply(forward);
+    const forwardWord = of(answer(host, forward), "watch")?.version as string;
+    const backward: PersonalSnapshot = {
+      extensions: [view({ id: "watch", sql: ["v_tasks_v1", "v_usage_v1"] })],
+    };
+    plugins.apply(backward);
+    expect(of(answer(host, backward), "watch")?.version).toBe(forwardWord);
+    expect(of(answer(host, backward), "watch")).toMatchObject({ state: "loading" });
   });
 
   // docs/runbooks.md, "Panels": a panel that holds an id a runbook's panel
