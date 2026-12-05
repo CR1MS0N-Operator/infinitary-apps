@@ -137,8 +137,12 @@ describe("the fleet-learns mining ledger", () => {
   });
 
   it("files at most the daily cap in one day", () => {
+    // Intent: the cost-bounded scenario - a burst of closes is held cheap by
+    // the daily cap. Enough closes seed more than the cap's worth of batches
+    // (one batch is at most eight rows), so filing without cap enforcement
+    // would run past the cap and fail this test.
     const { db, service, closed, pass } = setup();
-    for (let index = 0; index < FLEET_MINING_DAILY_CAP * 2; index += 1)
+    for (let index = 0; index < (FLEET_MINING_DAILY_CAP + 2) * 8; index += 1)
       closed(`task${String(index).padStart(4, "0")}`);
     pass(FLEET_MINING_DELAY_MS + 1);
     service.discover();
@@ -151,7 +155,13 @@ describe("the fleet-learns mining ledger", () => {
         "SELECT COUNT(DISTINCT mining_task_id) AS n FROM fleet_learns_mined WHERE filed_at IS NOT NULL",
       )
       .get() as { n: number };
-    expect(rows.n).toBeLessThanOrEqual(FLEET_MINING_DAILY_CAP);
+    expect(rows.n).toBe(FLEET_MINING_DAILY_CAP);
+    // Closes past the cap stay pending in the ledger: filings stop at the
+    // cap rather than spilling into extra mining tasks the same day.
+    const pending = db
+      .prepare("SELECT COUNT(*) AS n FROM fleet_learns_mined WHERE filed_at IS NULL")
+      .get() as { n: number };
+    expect(pending.n).toBeGreaterThan(0);
   });
 });
 
