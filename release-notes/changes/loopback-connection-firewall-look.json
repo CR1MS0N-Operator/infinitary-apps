@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "loopback-connection-firewall-look",
+      "reason": "A development connection kept to loopback no longer reads the host firewall, so the connection tests pass on a Linux computer whose firewall is on; no app behavior changes."
+    }
+  ]
+}
