@@ -32,6 +32,7 @@ import {
   personalManifestSchema,
   presenceSatisfied,
 } from "@shared/personal/manifest";
+import { grantedMountVersionOf } from "@shared/personal/mounts";
 import {
   type OffPanel,
   type RemovablePanelSource,
@@ -318,7 +319,11 @@ export class PersonalExtensions {
       isLoaded: (id) => this.loaded.has(id),
       railVersionOf: (id) => {
         const entry = this.loaded.get(id);
-        return entry ? (entry.panel?.hash ?? entry.frameVersion ?? null) : undefined;
+        if (!entry) return undefined;
+        const hash = entry.panel?.hash ?? entry.frameVersion;
+        if (!hash) return null;
+        // What the window's answer matches (src/shared/personal/mounts.ts).
+        return grantedMountVersionOf(hash, entry.granted, isPanelRead);
       },
       titleOf: (id) => this.loaded.get(id)?.manifest.title,
       placeIndex: () => this.placeIndex(),

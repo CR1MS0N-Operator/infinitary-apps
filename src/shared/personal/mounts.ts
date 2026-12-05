@@ -104,3 +104,51 @@ export const panelMountsSchema = z.object({
   panels: z.array(panelMountSchema).max(PANEL_MOUNTS_MAX),
 });
 export type PanelMounts = z.infer<typeof panelMountsSchema>;
+
+/**
+ * What a mounted body's word is matched by: its compiled version AND the
+ * grants its document was mounted with. A manifest edit that changes only
+ * the grants leaves the compiled version the same, so matching on it alone
+ * would read a body stopped on a missing grant as the verdict of the same
+ * version remounted WITH the grant - and `place_panel` would need a no-op
+ * content edit to hear the truth. The grant key is a canonical fold, so
+ * ordering in the manifest is no part of it and a long grant list still
+ * fits the version field's bound.
+ */
+export function grantKeyOf(reads: readonly string[], sql: readonly string[]): string {
+  const fold = (names: readonly string[]): number => {
+    let hash = 0;
+    for (const name of [...names].sort()) {
+      for (let at = 0; at < name.length; at += 1) {
+        hash = (Math.imul(hash, 31) + name.charCodeAt(at)) >>> 0;
+      }
+      hash = (Math.imul(hash, 31) + 1) >>> 0;
+    }
+    return hash;
+  };
+  if (reads.length === 0 && sql.length === 0) return "";
+  return `.${fold(reads).toString(16)}x${fold(sql).toString(16)}`;
+}
+
+/** The mount identity of one panel as the core's snapshot serves it: its compiled version with its grant key. */
+export function mountVersionOf(
+  frame: { version: string } | null,
+  reads: readonly string[],
+  sql: readonly string[],
+): string | null {
+  if (!frame) return null;
+  return `${frame.version}${grantKeyOf(reads, sql)}`;
+}
+
+/**
+ * The same identity from a capability grant whose read names have not yet
+ * been narrowed to the views the host serves: the reads the host serves are
+ * the ones the mount matches, the rest are refused before mounting.
+ */
+export function grantedMountVersionOf(
+  hash: string,
+  granted: { reads?: readonly string[]; sql?: readonly string[] },
+  isServed: (name: string) => boolean,
+): string {
+  return `${hash}${grantKeyOf((granted.reads ?? []).filter(isServed), [...(granted.sql ?? [])])}`;
+}

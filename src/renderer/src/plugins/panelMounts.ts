@@ -11,6 +11,7 @@ import {
 } from "@shared/personal/manifest";
 import {
   mountKindOf,
+  mountVersionOf,
   ON_RAIL_STATES,
   PANEL_MOUNT_WHY_MAX,
   PANEL_MOUNTS_MAX,
@@ -70,7 +71,12 @@ function cut(why: string): string {
 }
 
 function versionOf(view: PersonalExtensionView | undefined): string | null {
-  return view?.panel?.version ?? view?.frame?.version ?? null;
+  if (!view) return null;
+  const frame = view.panel ?? view.frame;
+  // Grants ride the identity: a manifest edit that adds them is the same
+  // compiled version mounted anew, and a body stopped on the missing grant
+  // is not the verdict of that mount.
+  return mountVersionOf(frame, view.reads, view.sql);
 }
 
 /** Why a registered panel has nothing on its rail: its compile, or its presence rule. */

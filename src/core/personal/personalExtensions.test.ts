@@ -1,23 +1,21 @@
 import { execFileSync } from "node:child_process";
-import { existsSync, mkdirSync, readFileSync, realpathSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { fileURLToPath } from "node:url";
 import { MIN_BACKGROUND_INTERVAL_MS, type PersonalSnapshot } from "@shared/personal/manifest";
-import type { PanelMountState, RailsAway } from "@shared/personal/mounts";
-import { afterEach, describe, expect, it, vi } from "vitest";
-import { BUNDLED_NAMING } from "../../../tests/helpers/namingRunbook";
-import { scratchDir } from "../../../tests/helpers/scratchDirs";
-import type { CoreEventSink } from "../events";
-import { PanelRuntimes } from "../panels/panelRuntimes";
-import { PanelStops } from "../panels/panelStops";
+import { describe, expect, it, vi } from "vitest";
+import {
+  commitAll,
+  harness,
+  PANEL,
+  spawnRuntimes,
+  until,
+  type WindowWord,
+  windowFor,
+} from "../../../tests/helpers/personalPanelHarness";
 import { renderCaptureText, renderPlaceText } from "../pi/panelTools";
-import { forkChildProcess } from "../sql/forkChildProcess";
-import { openInMemoryDatabase } from "../storage/db";
 import { seedTask } from "../tasks/seedTask";
-import { TaskService } from "../tasks/taskService";
 import { PanelMountsHolder } from "./panelMounts";
 import { PersonalExtensions } from "./personalExtensions";
-import { PersonalStore } from "./personalStore";
 
 // This file chains real git and is not about the utility-QoS clamp, so what
 // the product spawns runs at this run's own priority (tests/helpers/unclampedQos.ts).
@@ -32,65 +30,6 @@ vi.mock("../utilityQos", async (importOriginal) =>
  * named; a background task under 60 s is clamped; a task on the extension
  * lights the running dot; an edit is a new version; a removal unmounts.
  */
-const PANEL_PROCESS = fileURLToPath(new URL("../panels/panelProcess.ts", import.meta.url));
-const runtimesOpen: PanelRuntimes[] = [];
-afterEach(() => {
-  for (const runtimes of runtimesOpen.splice(0)) runtimes.disposeAll();
-});
-
-/** Resolves once `check` holds, polled on the event loop; the test's budget bounds it. */
-async function until(check: () => boolean): Promise<void> {
-  while (!check()) await new Promise((resolve) => setTimeout(resolve, 20));
-}
-
-async function harness(watch: { silenceMs?: number } = {}) {
-  const root = realpathSync(scratchDir("infinitary-personal-svc-"));
-  const workspaceDir = join(root, "personal");
-  const cacheRoot = join(root, "cache");
-  const db = openInMemoryDatabase();
-  const store = new PersonalStore(db);
-  // Every server module runs in the real panel process, as in the app (INF-2205 piece B).
-  const runtimes = new PanelRuntimes({
-    spawner: forkChildProcess(PANEL_PROCESS),
-    stops: new PanelStops(db),
-    beatMs: 100,
-    ...(watch.silenceMs ? { silenceMs: watch.silenceMs } : {}),
-  });
-  runtimesOpen.push(runtimes);
-  const tasks = new TaskService({ db, strict: true });
-  const pushes: { channel: string; payload: unknown }[] = [];
-  const emit: CoreEventSink = (channel, payload) => {
-    pushes.push({ channel, payload });
-  };
-  const write = (path: string, content: string) => {
-    mkdirSync(join(workspaceDir, path, ".."), { recursive: true });
-    writeFileSync(join(workspaceDir, path), content);
-  };
-  // The app names its workspace commits by its active naming runbook; this is the bundled one, on by default.
-  const namingRule = () => BUNDLED_NAMING;
-  return { workspaceDir, cacheRoot, store, tasks, pushes, emit, write, runtimes, db, namingRule };
-}
-
-const PANEL =
-  'import type { PanelProps } from "@firstmate/contracts";\nexport default (props: PanelProps) => props.id;';
-
-/** Commits the whole workspace the way a turn's report does, under a test identity. */
-function commitAll(dir: string, message = "chore: build"): void {
-  execFileSync("git", ["-C", dir, "add", "-A"]);
-  execFileSync("git", [
-    "-C",
-    dir,
-    "-c",
-    "user.name=Test",
-    "-c",
-    "user.email=test@localhost",
-    "commit",
-    "-q",
-    "-m",
-    message,
-  ]);
-}
-
 describe("PersonalExtensions", () => {
   it("serves a server module's sql over the views its manifest names now, and mounts nothing for a retired one", async () => {
     const h = await harness();
@@ -545,12 +484,7 @@ describe("PersonalExtensions", () => {
     }
 
     // The app starts again on the same record: still stopped, nothing spawned for it.
-    const again = new PanelRuntimes({
-      spawner: forkChildProcess(PANEL_PROCESS),
-      stops: new PanelStops(h.db),
-      beatMs: 100,
-    });
-    runtimesOpen.push(again);
+    const again = spawnRuntimes(h.db);
     const restarted = await PersonalExtensions.start({ ...h, runtimes: again, watch: false });
     try {
       const spin = () => restarted.snapshot().extensions.find((e) => e.id === "spin");
@@ -1222,42 +1156,6 @@ describe("PersonalExtensions builds apart from the rails", () => {
  * and each panel of the captain's with the state the test gives.
  */
 describe("PersonalExtensions places a build on the rail", () => {
-  type WindowWord = { state: PanelMountState; why: string | null; away?: RailsAway };
-  const APP_ACTIVITY = {
-    id: "activity",
-    kind: "app",
-    version: null,
-    state: "drawn",
-    rail: "left",
-    why: null,
-  } as const;
-  function windowFor(word: (id: string) => WindowWord | null) {
-    const mounts = new PanelMountsHolder();
-    const answer = (snapshot: PersonalSnapshot) =>
-      queueMicrotask(() =>
-        mounts.note({
-          panels: [
-            APP_ACTIVITY,
-            ...snapshot.extensions.flatMap((view) => {
-              const said = word(view.id);
-              return said
-                ? [
-                    {
-                      id: view.id,
-                      kind: "personal" as const,
-                      version: view.frame?.version ?? null,
-                      rail: view.placement.x,
-                      ...said,
-                    },
-                  ]
-                : [];
-            }),
-          ],
-        }),
-      );
-    return { mounts, answer };
-  }
-
   it("puts a new panel's working files on the rail, answers with the window's word, and photographs it docked", async () => {
     const h = await harness();
     seedTask(h.tasks, { id: "t-new", title: "Build a clock", status: "running" });

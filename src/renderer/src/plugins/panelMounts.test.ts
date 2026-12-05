@@ -119,6 +119,53 @@ describe("the window's answer about its panels", () => {
     });
   });
 
+  it("keys a body's word by the grants it was mounted with, so a manifest-only grant change hears the remount, never the body stopped on the missing grant", () => {
+    // The task this pin serves (PERS-10's replacement): a panel whose sql
+    // read threw for a missing grant stops, the manifest gains the grant -
+    // the SAME compiled version, since the hash covers only the sources -
+    // and the remounted body draws. Keyed on the version alone, the
+    // stopped word would read as the current one's forever, and
+    // place_panel would hear it until a no-op edit moved the hash.
+    const host = new PluginHost({ reads: new Set(READ_NAMES), sql: new Set(["v_usage_v1"]) });
+    plugins = new PersonalPlugins(host, () => {});
+    const before: PersonalSnapshot = { extensions: [view({ id: "watch" })] };
+    plugins.apply(before);
+    // No grants yet: the body's word carries the bare version.
+    panelBodies.note("watch", { version: VERSION, state: "stopped", why: "Error: no view" });
+    expect(of(answer(host, before), "watch")).toMatchObject({
+      state: "stopped",
+      why: "Error: no view",
+    });
+    // The manifest gains the grant: same compiled version, other mount identity.
+    const granted: PersonalSnapshot = {
+      extensions: [view({ id: "watch", sql: ["v_usage_v1"] })],
+    };
+    plugins.apply(granted);
+    // While the new document has not spoken the panel reads as loading,
+    // never as the stopped body of the mount without the grant.
+    expect(of(answer(host, granted), "watch")).toMatchObject({
+      state: "loading",
+      why: null,
+      version: expect.stringContaining(VERSION),
+    });
+    expect(of(answer(host, granted), "watch")?.version).not.toBe(VERSION);
+    // The remounted body draws: its word lands under the grant key, and the
+    // answer is drawn.
+    const word = of(answer(host, granted), "watch")?.version as string;
+    panelBodies.note("watch", { version: word, state: "drawn" });
+    expect(of(answer(host, granted), "watch")).toMatchObject({ state: "drawn", why: null });
+    // The stopped word of the mount without the grant never re-reads, even
+    // while it stays on record.
+    expect(of(answer(host, granted), "watch")?.why).toBeNull();
+    // And ordering in the manifest is no part of the identity.
+    const reordered: PersonalSnapshot = {
+      extensions: [view({ id: "watch", reads: [], sql: ["v_usage_v1"] })],
+    };
+    plugins.apply(reordered);
+    expect(of(answer(host, reordered), "watch")?.version).toBe(word);
+    expect(of(answer(host, reordered), "watch")).toMatchObject({ state: "drawn" });
+  });
+
   // docs/runbooks.md, "Panels": a panel that holds an id a runbook's panel
   // also takes keeps it, and the runbook's is listed refused beside it.
   for (const source of ["yours", "installed"] as const) {

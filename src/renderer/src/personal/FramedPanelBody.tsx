@@ -5,6 +5,7 @@ import {
   type PersonalExtensionView,
   personalDraftPanelId,
 } from "@shared/personal/manifest";
+import { grantKeyOf } from "@shared/personal/mounts";
 import type { PanelBodySaid, PanelFrameConfig, PanelModule } from "@shared/plugins/frameDocument";
 import type { BuiltinFramePanel } from "@shared/plugins/frameLib";
 import type { SidePanelSize } from "@shared/plugins/manifest";
@@ -151,6 +152,17 @@ function versionOf(content: FramedPanelContent): string {
   return content.code.source === "builtin" ? "builtin" : content.code.version;
 }
 
+/**
+ * What this body's word is matched by: the compiled version with the grants
+ * its document was mounted with. A manifest edit that changes only the
+ * grants leaves the compiled version the same, so a word keyed on it alone
+ * would read as the verdict of the same version remounted with new grants -
+ * a body stopped on a missing grant would stay its word forever.
+ */
+function bodyVersionOf(content: FramedPanelContent): string {
+  return `${versionOf(content)}${grantKeyOf(content.reads, content.sql)}`;
+}
+
 /** The module a page of the panel draws: the panel, or one of its card views. */
 function moduleOf(
   source: FramedPanelContent["code"]["source"],
@@ -201,14 +213,14 @@ function usePage(
   const personal = content.code.source === "personal";
   const draft = content.draft === true;
   const server = content.server === true;
-  const version = versionOf(content);
+  const bodyVersion = bodyVersionOf(content);
   const reads = content.reads.join(",");
   const changes = useChanges(content).join(",");
   return useMemo(() => {
     // Only the captain's own panel on its rail answers how its body fared.
     const onBody =
       personal && !draft && card === undefined
-        ? (said: PanelBodySaid) => panelBodies.note(id, { version, ...said })
+        ? (said: PanelBodySaid) => panelBodies.note(id, { version: bodyVersion, ...said })
         : undefined;
     return framePanelActions({
       panel: { id, title, own },
@@ -230,7 +242,7 @@ function usePage(
     personal,
     draft,
     server,
-    version,
+    bodyVersion,
     frame,
     card,
     reads,
@@ -363,7 +375,7 @@ export function FramedPanelBody({ content }: { content: FramedPanelContent }) {
             notePanelStopped(drawn);
             if (source === "personal" && !draft) {
               panelBodies.note(id, {
-                version,
+                version: bodyVersionOf(content),
                 state: "stopped",
                 why: PANEL_UNRESPONSIVE_LINE,
               });
