@@ -316,9 +316,12 @@ export async function startHomeDevices(options: {
     leaveWithWork: (device) => leaveWithWork(device),
     // A Linux or Windows home says when its own firewall may keep devices
     // out (docs/devices.md, "A home's firewall"); a Mac's asks its person.
-    ...(hostPlatform() === "linux"
+    // A connection kept to loopback is never dialed over the network, so no
+    // firewall can drop it, and the look - which reads this computer's real
+    // firewall - is left out with it.
+    ...(standIns.loopbackPort === undefined && hostPlatform() === "linux"
       ? { firewall: () => firewallKeepsOut({ port: CONNECTION_PORT }) }
-      : hostPlatform() === "win32"
+      : standIns.loopbackPort === undefined && hostPlatform() === "win32"
         ? { firewall: () => windowsFirewallKeepsOut(CONNECTION_PORT, process.execPath) }
         : {}),
     // A Windows PC's own ssh keeps no control connection, which adding by an address needs.
