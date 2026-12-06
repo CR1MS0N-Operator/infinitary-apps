@@ -136,7 +136,7 @@ A move, a stop, a quit or a close that takes the task while it routes supersedes
 ## A model at its cap
 
 One model can be asked to run only so many crewmate turns at once, however many accounts and levels offer it: the captain's words, "limit devin ... to a max amount of concurrent workers through that single subscription/api and model ... so that we can still use Devin heavily".
-The number belongs to the model, never to an account or a level, and is saved with the slot record (`ModelSlots.cap`, `modelSlotsStateSchema.caps` by `provider/model`); absent, the model is uncapped, and the range is 1 to 32 (`MODEL_CAP_MIN`, `MODEL_CAP_MAX`).
+The number belongs to the model, never to an account or a level, and is saved with the slot record (`ModelSlots.cap`, `modelSlotsStateSchema.caps` by `provider/model`); absent, the model is uncapped, and it is one or more (`MODEL_CAP_MIN`), with no most: past that, the number is the person's judgment about their own subscription, and the app holds no fact that bounds it.
 A person sets it on the model's row in Settings → Intelligence → Models, or on its line in a custom connection (`CapControl`), and the first mate sets it by the `crew-cap` tool.
 
 The cap is read in the one place a start claims its task (`CrewStarts.dispatchOnce`, after routing names the model, so a Settings pin or a named model waits exactly as a level's own pick does), and after a model is found for the task: a model already running that many turns starts nothing, and the task waits in words naming the model and how many turns it runs, saying that a running turn is never paused to make room (`placementModelFullWait`, `heldForModelCap` in `src/core/orchestrator/modelCapHold.ts`).

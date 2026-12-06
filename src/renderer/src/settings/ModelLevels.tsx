@@ -10,6 +10,7 @@ import { createPortal } from "react-dom";
 import { Button, IconButton, Input, SlotBadge, Switch, useRestLabel } from "../design";
 import { thisDesktop } from "../design/core/desktop";
 import { fixedKeys } from "../design/core/fixedKeys";
+import { CapControl } from "./CapControl";
 import {
   alwaysUseBanner,
   chipDisplayParts,
@@ -23,7 +24,6 @@ import {
   usedLine,
 } from "./levelDrops";
 import { MODELS_WORDS, removeFromLevelOnly } from "./modelsWords";
-import { CapControl } from "./CapControl";
 import { ReasoningControl } from "./ReasoningControl";
 import { SpeedControl } from "./SpeedControl";
 import "./models.css";

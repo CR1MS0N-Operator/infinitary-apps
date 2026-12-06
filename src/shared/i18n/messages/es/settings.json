@@ -1012,7 +1012,7 @@
   "settingsModelsAutomaticChoice": "Infinitary elige un modelo para cada tarea. Indica uno para la tarea o fija los modelos que quieras probar primero.",
   "settingsModelsCapField": "Compañeros a la vez con {model}",
   "settingsModelsCapLabel": "Compañeros a la vez",
-  "settingsModelsCapNote": "Cuántos compañeros pueden trabajar a la vez con este modelo, {max} como máximo. El trabajo que no puede asumir espera, diciéndolo, y empieza en cuanto un compañero termina. No se detiene nada de lo que ya está en marcha.",
+  "settingsModelsCapNote": "Cuántos compañeros pueden trabajar a la vez con este modelo. El trabajo que no puede asumir espera, diciéndolo, y empieza en cuanto un compañero termina. No se detiene nada de lo que ya está en marcha.",
   "settingsModelsCapSaveFailed": "No se pudo guardar cuántos compañeros trabajan con este modelo. Inténtalo de nuevo.",
   "settingsModelsCapUncapped": "Sin límite",
   "settingsModelsDormantPins": "Estos modelos fijados estaban inactivos antes de actualizar. Infinitary no los probará hasta que los restaures. Para que Infinitary vuelva a elegir dónde se ejecuta un proyecto, selecciona Automático en Proyectos → Se ejecuta en.",

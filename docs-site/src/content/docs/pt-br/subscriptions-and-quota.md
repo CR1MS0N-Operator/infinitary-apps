@@ -19,7 +19,7 @@ source:
   "#choose-which-account-does-what":
     "8049cabb52c45143"
   "#a-model-at-its-cap":
-    "685b8bd1124b2e9c"
+    "c34c0cdf04cae483"
   "#new-models":
     "b1f2cf4c64080fe7"
   "#when-an-allowance-runs-out":
@@ -199,7 +199,7 @@ Assim um modelo muito usado não pega todo o trabalho quando o provedor fica len
 O número é do próprio modelo: é compartilhado por todas as contas que o oferecem.
 
 Defina em **Modelos**, no painel do modelo, em **Crewmates por vez**, ou na linha do modelo dentro de uma API personalizada.
-Deixe o campo vazio para nenhum limite, que é como todo modelo começa; o máximo que ele aceita é 32.
+Deixe o campo vazio para nenhum limite, que é como todo modelo começa; um ou mais, sem máximo.
 Pressione Enter ou saia do campo para salvar, e o mesmo número aparece então nos dois lugares.
 
 Quando o modelo já roda essa quantidade de crewmates, o trabalho novo espera em vez de começar.

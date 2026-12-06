@@ -51,10 +51,16 @@ import {
   withDeliveryLine,
 } from "./intentBrief";
 import { unnamedBackgroundWork } from "./jobWakes";
-import { lostComputer, lostStartLine, lostTwiceReason, type StartStep } from "./lostStarts";
+import {
+  lostComputer,
+  lostStartLine,
+  lostTwiceReason,
+  type StartStep,
+  stillNeeds,
+} from "./lostStarts";
+import { CapSeats, heldForModelCap } from "./modelCapHold";
 import { namedModelDiffers, namedModelFor, namedModelServed } from "./namedModel";
 import { heldForPremium, PremiumUnasked, stopUnaskedPremium } from "./premiumHold";
-import { heldForModelCap } from "./modelCapHold";
 import { servedTaskTitle, withReaderDataReminder } from "./readerData";
 import { ReasoningHolds } from "./reasoningHolds";
 import { noModelHere, noModelThere, SpentStarts } from "./spentStarts";
@@ -206,49 +212,8 @@ export class CrewStarts {
     }
   >();
 
-  /**
-   * Each start that claimed its record and has not opened a session yet, by
-   * the model it is about to open (`modelCapHold`): its seat is taken from
-   * the claim, so two starts on one model at its cap can never both pass.
-   * Released when the start opens, fails or ends, and lost on restart as any
-   * start in flight is.
-   */
-  private readonly capSeats = new Map<string, { provider: string; id: string }>();
-
-  /**
-   * The seats starts in flight hold (`modelCapHold.seats`). A getter, since
-   * the core owner that reads it is built before this one.
-   */
-  get seatsInFlight(): ReadonlyMap<string, { provider: string; id: string }> {
-    return this.capSeats;
-  }
-
-  /** Takes this task's seat on the model its start is about to open. */
-  reserveSeat(taskId: string, model: { provider: string; id: string }): void {
-    this.capSeats.set(taskId, { provider: model.provider, id: model.id });
-  }
-
-  /** Frees the seat, or does nothing when the task held none: its runtime counts it from now on. */
-  releaseSeat(taskId: string): void {
-    this.capSeats.delete(taskId);
-  }
-
-  /**
-   * Whether a lost start still needs the computer it lost: the task still
-   * runs there, or its brief still reads that source's live work there
-   * (`CrewBrief.liveSources`). One whose need changed - its Runs on moved,
-   * its basis or replacement link changed, its source closed or moved -
-   * waits no more, and its next loss starts the count again.
-   */
-  private stillNeeds(record: TaskRecord, lost: { device?: string; source?: string }): boolean {
-    if (!lost.device) return false;
-    if (!this.core.options.machines?.computers().includes(lost.device)) return false;
-    if (lost.source)
-      return this.core.briefs
-        .liveSources(record.id)
-        .some((source) => source.id === lost.source && source.deviceId === lost.device);
-    return this.core.placement.placementOf(record) === lost.device;
-  }
+  /** The seats starts in flight hold on a capped model (`CapSeats`). */
+  readonly capSeats = new CapSeats();
 
   private readonly settle: StartSettle;
   readonly reasoning: ReasoningHolds;
@@ -427,9 +392,8 @@ export class CrewStarts {
       openReads: new OpenReads(this.core.now),
     };
     this.core.tasks.set(taskId, task);
-    // The runtime counts this seat from here, so two seats are never counted
-    // for one turn (`modelCapHold`).
-    this.core.starts.releaseSeat(taskId);
+    // The runtime counts this seat from here, so it is never counted twice.
+    this.core.starts.capSeats.release(taskId);
     this.core.facts.broadcastCrewCounts();
 
     // Create workspace and session before resolving, so a spawn failure
@@ -1242,7 +1206,7 @@ export class CrewStarts {
     // (INF-5142 part 4). One whose computer is gone from the list waits no more.
     const lost = this.lostAt.get(taskId);
     if (lost?.device) {
-      if (!this.stillNeeds(record, lost)) {
+      if (!stillNeeds(this.core, record, lost)) {
         // Its need moved on: it waits no more, and that loss counts no more.
         lost.device = undefined;
         lost.source = undefined;
@@ -1429,11 +1393,7 @@ export class CrewStarts {
         return;
       }
       if (heldWithNoModel(this.core, record, routed, ignoreAsk)) return;
-      // A model already running the most turns it may waives for nothing: it
-      // starts once a turn on it ends and the sweep runs again, and no
-      // running turn is paused to make room (docs/routing.md, "A model at
-      // its cap"). Read after routing names the model, so a pin or a name is
-      // held the same way as a level's own pick.
+      // Held after routing names the model, so a pin or a name waits alike.
       if (heldForModelCap(this.core, record, routed, ignoreAsk)) return;
       // A wait it said before, such as for the named model, is over.
       if (!selected) this.core.options.tasks.placement.setPlacementWait(taskId, null);
@@ -1467,9 +1427,8 @@ export class CrewStarts {
         )
       )
         return;
-      // The seat this start takes (`modelCapHold`): counted before a session
-      // exists, and let go the moment it opens, fails or the start ends.
-      if (routed?.choice) this.core.starts.reserveSeat(taskId, routed.choice);
+      // Counted before a session exists, let go when it opens (`CapSeats`).
+      if (routed?.choice) this.core.starts.capSeats.reserve(taskId, routed.choice);
       // Kept until its brief is written (`startTask`): any failure before
       // that, the project's checks included, leaves it for the next start.
       const captainStart = this.captainStarts.has(taskId);
@@ -1561,7 +1520,6 @@ export class CrewStarts {
       // row again and returns a claimed one that began nothing
       // (`releaseUnstartedDispatches`), and nobody is told: the task store
       // may already be closed.
-      this.core.starts.releaseSeat(taskId);
       if (this.core.disposed()) return;
       // A close took this attempt; there is no failed start to settle or tell.
       const after = this.core.options.tasks.get(taskId);
@@ -1590,7 +1548,6 @@ export class CrewStarts {
       this.core.facts.broadcastCrewCounts();
       return true;
     }
-    this.core.starts.releaseSeat(taskId);
     this.core.facts.broadcastCrewCounts();
   }
 

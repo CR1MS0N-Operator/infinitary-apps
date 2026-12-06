@@ -19,7 +19,7 @@ source:
   "#choose-which-account-does-what":
     "8049cabb52c45143"
   "#a-model-at-its-cap":
-    "685b8bd1124b2e9c"
+    "c34c0cdf04cae483"
   "#new-models":
     "b1f2cf4c64080fe7"
   "#when-an-allowance-runs-out":
@@ -199,7 +199,7 @@ Así un modelo muy usado no se lleva todo el trabajo en cuanto su proveedor se r
 El número pertenece al modelo: lo comparten todas las cuentas que lo ofrecen.
 
 Ajusta el número en **Modelos**, en el panel del modelo, bajo **Compañeros a la vez**, o en la fila del modelo dentro de una API personalizada.
-Deja el campo vacío para no poner límite, que es con lo que empieza cada modelo; el máximo que toma es 32.
+Deja el campo vacío para no poner límite, que es con lo que empieza cada modelo; uno o más, sin máximo.
 Pulsa Intro o sal del campo para guardarlo, y el mismo número aparece entonces en los dos sitios.
 
 Cuando el modelo ya hace trabajar a tantos compañeros, el trabajo nuevo espera en vez de empezar.

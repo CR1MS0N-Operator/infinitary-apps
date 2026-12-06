@@ -992,7 +992,7 @@
   "settingsModelsAutomaticChoice": "Infinitary chooses a model for each task. Name one for a task, or pin models to try first.",
   "settingsModelsCapField": "Crewmates at once for {model}",
   "settingsModelsCapLabel": "Crewmates at once",
-  "settingsModelsCapNote": "How many crewmates may work through this model at once, {max} at most. Work it cannot take waits, saying so, and starts when a crewmate finishes. Nothing already running is stopped.",
+  "settingsModelsCapNote": "How many crewmates may work through this model at once. Work it cannot take waits, saying so, and starts when a crewmate finishes. Nothing already running is stopped.",
   "settingsModelsCapSaveFailed": "Could not save how many crewmates work through this model. Please try again.",
   "settingsModelsCapUncapped": "No limit",
   "settingsModelsDormantPins": "These pins were off before the upgrade. Infinitary won’t try them unless you restore them. To let Infinitary choose where a project runs again, choose Automatic in Projects → Runs on.",

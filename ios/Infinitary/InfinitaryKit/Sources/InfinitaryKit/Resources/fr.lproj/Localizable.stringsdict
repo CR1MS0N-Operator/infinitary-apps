@@ -2307,6 +2307,24 @@
       <string>%1$ld au travail</string>
     </dict>
   </dict>
+  <key>placeModelFullWait</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>En attente : %2$@ fait déjà tourner %1$ld tour de coéquipiers, le maximum de ce modèle, et un tour en cours n’est jamais mis en pause pour faire de la place. Le travail existant reste là où il a commencé.</string>
+      <key>many</key>
+      <string>En attente : %2$@ fait déjà tourner %1$ld tours de coéquipiers, le maximum de ce modèle, et un tour en cours n’est jamais mis en pause pour faire de la place. Le travail existant reste là où il a commencé.</string>
+      <key>other</key>
+      <string>En attente : %2$@ fait déjà tourner %1$ld tours de coéquipiers, le maximum de ce modèle, et un tour en cours n’est jamais mis en pause pour faire de la place. Le travail existant reste là où il a commencé.</string>
+    </dict>
+  </dict>
   <key>projectsContributionBuildLocally</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>

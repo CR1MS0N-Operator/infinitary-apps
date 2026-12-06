@@ -49,7 +49,7 @@ import {
   type KnowledgeDirections,
   knowledgeDirectionChangeSchema,
 } from "./knowledge";
-import { reasoningChoiceSchema, slotSchema } from "./modelSlots";
+import { modelCapSchema, reasoningChoiceSchema, slotSchema } from "./modelSlots";
 import { panelLines } from "./panelActions";
 import { AUTOMATIC_COMPUTER } from "./placement";
 import type { Appearance, Layout } from "./preferences";
@@ -1308,12 +1308,16 @@ const actionLines = {
     current: "inf:models:slots",
     value: z.strictObject({
       key: z.string().regex(/^[^/]+\/.+$/),
-      cap: z.number().int().min(1).max(32).nullable(),
+      cap: modelCapSchema.nullable(),
     }),
+    // i18n-exempt: served to the first mate, a model, never shown
     line: "Cap how many crewmate turns one provider/model offering runs at once, so work that model cannot take waits in words instead of starting; null clears the cap.",
+    // i18n-exempt: served to the first mate, a model, never shown
     toRequest: (v) => [v.key, v.cap],
+    // i18n-exempt: served to the first mate, a model, never shown
     readValue: (c) => ({ slots: c }),
-    done: (v) => `${v.key}: ${v.cap === null ? "no cap" : `${v.cap} at once`}`,
+    // i18n-exempt: served to the first mate, a model, never shown
+    done: (v) => `${v.key}: ${v.cap === null ? "no cap" : `${String(v.cap)} at once`}`,
   },
   "crew-reasoning": {
     area: "intelligence",

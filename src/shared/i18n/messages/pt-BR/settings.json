@@ -1012,7 +1012,7 @@
   "settingsModelsAutomaticChoice": "O Infinitary escolhe um modelo para cada tarefa. Indique um modelo ou fixe os modelos que quer tentar primeiro.",
   "settingsModelsCapField": "Crewmates por vez com {model}",
   "settingsModelsCapLabel": "Crewmates por vez",
-  "settingsModelsCapNote": "Quantos crewmates podem trabalhar com este modelo por vez, no máximo {max}. O trabalho que ele não pode pegar espera, dizendo isso, e começa assim que um crewmate termina. Nada que já está rodando é parado.",
+  "settingsModelsCapNote": "Quantos crewmates podem trabalhar com este modelo por vez. O trabalho que ele não pode pegar espera, dizendo isso, e começa assim que um crewmate termina. Nada que já está rodando é parado.",
   "settingsModelsCapSaveFailed": "Não foi possível salvar quantos crewmates trabalham com este modelo. Tente de novo.",
   "settingsModelsCapUncapped": "Sem limite",
   "settingsModelsDormantPins": "Estes modelos fixados estavam inativos antes da atualização. O Infinitary só os tenta se você os restaurar. Para voltar a deixar o Infinitary escolher o computador do projeto, selecione Automático em Projetos → Roda em.",

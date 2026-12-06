@@ -4424,6 +4424,11 @@
 "settingsLocalSeatSaveFailed" = "Le réglage du modèle local n’a pas pu être enregistré. Réessayez.";
 "settingsMenuPaused" = "En pause";
 "settingsModelsAutomaticChoice" = "Infinitary choisit un modèle pour chaque tâche. Indiquez-en un pour la tâche ou épinglez des modèles à essayer en priorité.";
+"settingsModelsCapField" = "Coéquipiers à la fois pour %1$@";
+"settingsModelsCapLabel" = "Coéquipiers à la fois";
+"settingsModelsCapNote" = "Combien de coéquipiers peuvent travailler en même temps avec ce modèle. Le travail qu’il ne peut pas prendre attend, en le disant, et démarre dès qu’un coéquipier a fini. Rien de ce qui tourne n’est arrêté.";
+"settingsModelsCapSaveFailed" = "Impossible d’enregistrer combien de coéquipiers travaillent avec ce modèle. Réessayez.";
+"settingsModelsCapUncapped" = "Sans limite";
 "settingsModelsDormantPins" = "Ces modèles épinglés étaient inactifs avant la mise à jour. Infinitary ne les essaie que si vous les rétablissez. Pour lui laisser de nouveau le choix de l’ordinateur, choisissez Automatique dans Projets → S’exécute sur.";
 "settingsModelsHeading" = "Modèles";
 "settingsModelsNotInUse" = "inutilisé";

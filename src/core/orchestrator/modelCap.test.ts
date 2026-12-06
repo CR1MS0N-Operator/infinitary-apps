@@ -100,10 +100,10 @@ describe("a model at its cap", () => {
 
   it("counts a start that has claimed its task before a session exists", async () => {
     // Two starts on one model at its cap could both pass while neither has a
-    // runtime to count, so the claim reserves the seat (`CrewStarts.reserveSeat`).
+    // runtime to count, so the claim reserves the seat (`CapSeats`).
     const { supervisor, tasks } = onModel(1);
     const claimed = seedTask(tasks, { id: "claimed", title: "Claimed", status: "running" });
-    supervisor.starts.reserveSeat(claimed.id, MODEL);
+    supervisor.starts.capSeats.reserve(claimed.id, MODEL);
 
     const second = await supervisor.intake.commission({ title: "Second", intent: WORK });
     await tick();

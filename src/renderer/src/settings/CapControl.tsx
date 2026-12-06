@@ -1,5 +1,5 @@
 import * as m from "@shared/i18n/messages.generated";
-import { MODEL_CAP_MAX, MODEL_CAP_MIN } from "@shared/modelSlots";
+import { MODEL_CAP_MIN } from "@shared/modelSlots";
 import { useEffect, useRef, useState } from "react";
 import { focusWithRing } from "../design/focus";
 
@@ -9,8 +9,8 @@ import { focusWithRing } from "../design/focus";
  * level a task is placed on, the model itself runs this many at most.
  *
  * Empty means uncapped, which is what an install without the field reads, and
- * Enter or leaving the field saves. A number past the bounds is put back as it
- * was, since no crew has that many seats (`MODEL_CAP_MAX`).
+ * Enter or leaving the field saves. Below one is put back as it was, since a cap
+ * of zero could never start a turn (`MODEL_CAP_MIN`); there is no most.
  */
 export function CapControl({
   modelLabel,
@@ -44,7 +44,7 @@ export function CapControl({
   const save = async (raw: string) => {
     const text = raw.trim();
     const next = text === "" ? null : Number(text);
-    if (next !== null && (!Number.isInteger(next) || next < MODEL_CAP_MIN || next > MODEL_CAP_MAX)) {
+    if (next !== null && (!Number.isInteger(next) || next < MODEL_CAP_MIN)) {
       setDraft(cap === undefined ? "" : String(cap));
       return;
     }
@@ -69,7 +69,6 @@ export function CapControl({
           type="number"
           inputMode="numeric"
           min={MODEL_CAP_MIN}
-          max={MODEL_CAP_MAX}
           step={1}
           aria-label={m.settingsModelsCapField({ model: modelLabel })}
           aria-busy={saving}
@@ -85,7 +84,7 @@ export function CapControl({
           }}
         />
       </label>
-      {withNote && <p>{m.settingsModelsCapNote({ max: String(MODEL_CAP_MAX) })}</p>}
+      {withNote && <p>{m.settingsModelsCapNote()}</p>}
       {error && <p role="alert">{m.settingsModelsCapSaveFailed()}</p>}
     </div>
   );

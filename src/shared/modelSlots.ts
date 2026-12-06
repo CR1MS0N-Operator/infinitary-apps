@@ -87,16 +87,21 @@ const reasoningOverridesSchema = z.record(
   z.partialRecord(slotSchema, reasoningChoiceSchema),
 );
 
-/** The bounds Settings offers: below 1 no turn could ever start, and past 32 no crew has 32 seats. */
+/**
+ * The least a cap may be: zero would stop the model starting anything, which
+ * is what taking it out of every level already does, and a typed number no
+ * one can read is refused rather than silently ignored. There is no most:
+ * the cap is the person's own judgment about their subscription, and any
+ * bound past this one would be the app's verdict, not a fact it holds.
+ */
 export const MODEL_CAP_MIN = 1;
-export const MODEL_CAP_MAX = 32;
 
 /**
  * How many crewmate turns one offering may run at once. An offering with no
  * cap is uncapped, since the number is the person's own choice and a default
  * would quietly slow their crew.
  */
-export const modelCapSchema = z.number().int().min(MODEL_CAP_MIN).max(MODEL_CAP_MAX);
+export const modelCapSchema = z.number().int().min(MODEL_CAP_MIN);
 export type ModelCap = z.infer<typeof modelCapSchema>;
 
 export const modelSlotsStateSchema = z.object({

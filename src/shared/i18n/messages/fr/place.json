@@ -4,6 +4,7 @@
   "placeModelFullWait": {
     "plural": "count",
     "one": "En attente : {model} fait déjà tourner {count} tour de coéquipiers, le maximum de ce modèle, et un tour en cours n’est jamais mis en pause pour faire de la place. Le travail existant reste là où il a commencé.",
+    "many": "En attente : {model} fait déjà tourner {count} tours de coéquipiers, le maximum de ce modèle, et un tour en cours n’est jamais mis en pause pour faire de la place. Le travail existant reste là où il a commencé.",
     "other": "En attente : {model} fait déjà tourner {count} tours de coéquipiers, le maximum de ce modèle, et un tour en cours n’est jamais mis en pause pour faire de la place. Le travail existant reste là où il a commencé."
   },
   "placeOn": "sur {computer}",

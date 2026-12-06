@@ -4,6 +4,7 @@
   "placeModelFullWait": {
     "plural": "count",
     "one": "Esperando: {model} ya está ejecutando {count} turno de compañeros, el máximo de este modelo, y un turno en marcha nunca se pausa para hacer sitio. El trabajo existente se queda donde empezó.",
+    "many": "Esperando: {model} ya está ejecutando {count} turnos de compañeros, el máximo de este modelo, y un turno en marcha nunca se pausa para hacer sitio. El trabajo existente se queda donde empezó.",
     "other": "Esperando: {model} ya está ejecutando {count} turnos de compañeros, el máximo de este modelo, y un turno en marcha nunca se pausa para hacer sitio. El trabajo existente se queda donde empezó."
   },
   "placeOn": "en {computer}",

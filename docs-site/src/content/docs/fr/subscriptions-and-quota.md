@@ -19,7 +19,7 @@ source:
   "#choose-which-account-does-what":
     "8049cabb52c45143"
   "#a-model-at-its-cap":
-    "685b8bd1124b2e9c"
+    "c34c0cdf04cae483"
   "#new-models":
     "b1f2cf4c64080fe7"
   "#when-an-allowance-runs-out":
@@ -199,7 +199,7 @@ Ainsi, un modèle très utilisé ne prend pas tout le travail dès que son fourn
 Le nombre appartient au modèle lui-même : il est partagé par tous les comptes qui le proposent.
 
 Réglez-le dans **Modèles**, sur le panneau du modèle, sous **Coéquipiers à la fois**, ou sur la ligne du modèle dans une API personnalisée.
-Laissez le champ vide pour aucune limite, ce dont chaque modèle part ; le plus qu’il prend est 32.
+Laissez le champ vide pour aucune limite, ce dont chaque modèle part ; un ou plus, sans maximum.
 Appuyez sur Entrée ou quittez le champ pour enregistrer, et le même nombre apparaît alors aux deux endroits.
 
 Quand le modèle fait déjà tourner autant de coéquipiers, le nouveau travail attend au lieu de démarrer.

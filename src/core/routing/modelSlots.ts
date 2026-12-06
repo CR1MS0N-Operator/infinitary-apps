@@ -4,9 +4,9 @@ import { modelDisplayName } from "@shared/modelDisplayName";
 import { isTrackedProvider, listedIds } from "@shared/modelListing";
 import {
   allStarterKeys,
-  modelCapSchema,
   type ModelSlotsState,
   type ModelSlotsView,
+  modelCapSchema,
   offeringKey,
   parseOfferingKey,
   type ReasoningCapabilities,
@@ -433,7 +433,7 @@ export class ModelSlots {
     if (!this.offeredKeys().has(key)) return;
     const parsed = cap === null ? null : modelCapSchema.safeParse(cap);
     if (parsed !== null && !parsed.success)
-      throw new Error("That many crewmates cannot work through one model at once.");
+      throw new Error("A model's crewmates at once must be a whole number, one or more.");
     const state = this.read();
     state.caps ??= {};
     if (parsed === null) delete state.caps[key];

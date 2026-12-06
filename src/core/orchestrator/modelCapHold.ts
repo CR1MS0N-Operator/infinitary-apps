@@ -20,15 +20,40 @@ import type { CrewCore } from "./crewCore";
 type Seat = { taskId: string; provider: string; id: string };
 
 /**
+ * The seats starts in flight hold: each start that claimed its record and has
+ * not opened a session yet, by the model it is about to open. Two of those on
+ * one model at its cap would otherwise pass together, since neither has a
+ * runtime to count. A reservation stops counting the moment the runtime
+ * exists, so no seat is ever counted twice, and it is lost on restart as any
+ * start in flight is.
+ */
+export class CapSeats {
+  private readonly heldSeats = new Map<string, { provider: string; id: string }>();
+  get held(): ReadonlyMap<string, { provider: string; id: string }> {
+    return this.heldSeats;
+  }
+  reserve(taskId: string, model: { provider: string; id: string }): void {
+    this.heldSeats.set(taskId, { provider: model.provider, id: model.id });
+  }
+  release(taskId: string): void {
+    this.heldSeats.delete(taskId);
+  }
+  /**
+   * Runs `start`, letting the task's seat go whatever comes of it: a start
+   * that opens its session, fails, or is cut by a quit leaves no seat behind.
+   */
+  whileHeld<T>(taskId: string, start: () => Promise<T>): Promise<T> {
+    return start().finally(() => this.release(taskId));
+  }
+}
+
+/**
  * Every turn in flight, by the model its session opened on - the one routing
  * chose, made fact at the open - so a turn that moved counts where it really
  * runs.
  *
  * A start that has claimed its record and not yet opened its session holds no
- * runtime to count, and two of those on one model would pass the cap
- * together: its claim reserves a seat instead (`CrewStarts.reserveSeat`). The
- * reservation stops counting the moment the runtime exists, so no seat is
- * ever counted twice.
+ * runtime to count: its claim reserves a seat instead (`CapSeats`).
  */
 function seats(core: Pick<CrewCore, "tasks" | "starts">): Seat[] {
   const held: Seat[] = [];
@@ -38,7 +63,7 @@ function seats(core: Pick<CrewCore, "tasks" | "starts">): Seat[] {
     if (!task.turn.busy && !task.session?.isStreaming()) continue;
     held.push({ taskId: task.id, provider: model.provider, id: model.id });
   }
-  for (const [taskId, model] of core.starts.seatsInFlight) {
+  for (const [taskId, model] of core.starts.capSeats.held) {
     if (core.tasks.has(taskId)) continue;
     held.push({ taskId, provider: model.provider, id: model.id });
   }

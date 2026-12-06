@@ -4424,6 +4424,11 @@
 "settingsLocalSeatSaveFailed" = "ローカルモデルの設定を保存できませんでした。もう一度お試しください。";
 "settingsMenuPaused" = "一時停止中";
 "settingsModelsAutomaticChoice" = "Infinitary はタスクごとにモデルを選びます。タスクにモデルを指定するか、先に試すモデルを固定できます。";
+"settingsModelsCapField" = "%1$@ で同時に動くクルーメイト";
+"settingsModelsCapLabel" = "同時に動くクルーメイト";
+"settingsModelsCapNote" = "このモデルで同時に働けるクルーメイトの数です。引き受けられない作業はその旨を表示して待ち、クルーメイトが終わると始まります。実行中のものは停止しません。";
+"settingsModelsCapSaveFailed" = "このモデルで働くクルーメイトの数を保存できませんでした。もう一度お試しください。";
+"settingsModelsCapUncapped" = "上限なし";
 "settingsModelsDormantPins" = "これらの固定はアップデート前に無効でした。復元するまで Infinitary はこれらを試しません。プロジェクトの実行先を再び Infinitary に任せるには、「プロジェクト」→「実行先」で「自動」を選択します。";
 "settingsModelsHeading" = "モデル";
 "settingsModelsNotInUse" = "未使用";

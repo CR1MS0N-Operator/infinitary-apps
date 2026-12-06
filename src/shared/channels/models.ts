@@ -2,7 +2,12 @@ import { z } from "zod";
 import { crewSpeedSchema } from "../crewSpeed";
 import { localOrchestratorSettingSchema, localOrchestratorViewSchema } from "../localOrchestrator";
 import { modelCheckSchema } from "../modelCheck";
-import { modelSlotsViewSchema, modelCapSchema, reasoningChoiceSchema, slotSchema } from "../modelSlots";
+import {
+  modelCapSchema,
+  modelSlotsViewSchema,
+  reasoningChoiceSchema,
+  slotSchema,
+} from "../modelSlots";
 import {
   modelsCatalogViewSchema,
   piModelRefViewSchema,

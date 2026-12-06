@@ -22,8 +22,8 @@ import {
   customHomeDefinition,
 } from "@shared/customApiFile";
 import { HERE } from "@shared/deviceNames";
-import { offeringKey } from "@shared/modelSlots";
 import * as m from "@shared/i18n/messages.generated";
+import { offeringKey } from "@shared/modelSlots";
 import { type DeviceSignIns, signInPlace, wordedPlace } from "@shared/signIns";
 import { useFirstMatePlace } from "../devices/useFirstMatePlace";
 import { closeReaderSheet, useReaderSheet } from "../settings/AllowanceReaderSheet";
@@ -485,15 +485,18 @@ export function CustomApiAccountsSection() {
       })
       .catch(() => setError(m.accountsCustomApiListFailed()));
     window.infinitary.quota.snapshot().then(setSnapshot, () => {});
-    void window.infinitary.models.slots().then((slots) => {
-      setCaps(
-        Object.fromEntries(
-          [...slots.models, ...slots.byName]
-            .filter((row) => row.cap !== undefined)
-            .map((row) => [offeringKey(row), row.cap as number]),
-        ),
-      );
-    }, () => {});
+    void window.infinitary.models.slots().then(
+      (slots) => {
+        setCaps(
+          Object.fromEntries(
+            [...slots.models, ...slots.byName]
+              .filter((row) => row.cap !== undefined)
+              .map((row) => [offeringKey(row), row.cap as number]),
+          ),
+        );
+      },
+      () => {},
+    );
     // On its own: a home too old to read a connection file still lists every connection.
     window.infinitary.accounts.custom.file().then(setFile, () => setFile(undefined));
   }, []);

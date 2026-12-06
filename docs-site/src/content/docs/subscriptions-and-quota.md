@@ -156,7 +156,7 @@ That keeps one heavily used model from taking every task once its provider slows
 The number belongs to the model itself: it is shared by every account that offers it.
 
 Set it in **Models**, on the model's own panel, under **Crewmates at once**, or on the model's line inside a custom connection.
-Leave the field empty for no limit, which is what every model starts with; the most it takes is 32.
+Leave the field empty for no limit, which is what every model starts with; one or more, with no most.
 Press Enter or leave the field to save it, and the same number then shows in both places.
 
 When the model already runs that many crewmates, new work on it waits instead of starting.

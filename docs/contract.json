@@ -52911,7 +52911,7 @@
                 "cap": {
                   "type": "integer",
                   "minimum": 1,
-                  "maximum": 32
+                  "maximum": 9007199254740991
                 },
                 "reasoningCapabilities": {
                   "type": "object",
@@ -53066,7 +53066,7 @@
                 "cap": {
                   "type": "integer",
                   "minimum": 1,
-                  "maximum": 32
+                  "maximum": 9007199254740991
                 },
                 "reasoningCapabilities": {
                   "type": "object",
@@ -53260,7 +53260,7 @@
                 "cap": {
                   "type": "integer",
                   "minimum": 1,
-                  "maximum": 32
+                  "maximum": 9007199254740991
                 },
                 "reasoningCapabilities": {
                   "type": "object",
@@ -53415,7 +53415,7 @@
                 "cap": {
                   "type": "integer",
                   "minimum": 1,
-                  "maximum": 32
+                  "maximum": 9007199254740991
                 },
                 "reasoningCapabilities": {
                   "type": "object",
@@ -53605,7 +53605,7 @@
                 "cap": {
                   "type": "integer",
                   "minimum": 1,
-                  "maximum": 32
+                  "maximum": 9007199254740991
                 },
                 "reasoningCapabilities": {
                   "type": "object",
@@ -53760,7 +53760,7 @@
                 "cap": {
                   "type": "integer",
                   "minimum": 1,
-                  "maximum": 32
+                  "maximum": 9007199254740991
                 },
                 "reasoningCapabilities": {
                   "type": "object",
@@ -53907,7 +53907,7 @@
               {
                 "type": "integer",
                 "minimum": 1,
-                "maximum": 32
+                "maximum": 9007199254740991
               },
               {
                 "type": "null"
@@ -53954,7 +53954,7 @@
                 "cap": {
                   "type": "integer",
                   "minimum": 1,
-                  "maximum": 32
+                  "maximum": 9007199254740991
                 },
                 "reasoningCapabilities": {
                   "type": "object",
@@ -54109,7 +54109,7 @@
                 "cap": {
                   "type": "integer",
                   "minimum": 1,
-                  "maximum": 32
+                  "maximum": 9007199254740991
                 },
                 "reasoningCapabilities": {
                   "type": "object",
@@ -54317,7 +54317,7 @@
                 "cap": {
                   "type": "integer",
                   "minimum": 1,
-                  "maximum": 32
+                  "maximum": 9007199254740991
                 },
                 "reasoningCapabilities": {
                   "type": "object",
@@ -54472,7 +54472,7 @@
                 "cap": {
                   "type": "integer",
                   "minimum": 1,
-                  "maximum": 32
+                  "maximum": 9007199254740991
                 },
                 "reasoningCapabilities": {
                   "type": "object",
@@ -54663,7 +54663,7 @@
                 "cap": {
                   "type": "integer",
                   "minimum": 1,
-                  "maximum": 32
+                  "maximum": 9007199254740991
                 },
                 "reasoningCapabilities": {
                   "type": "object",
@@ -54818,7 +54818,7 @@
                 "cap": {
                   "type": "integer",
                   "minimum": 1,
-                  "maximum": 32
+                  "maximum": 9007199254740991
                 },
                 "reasoningCapabilities": {
                   "type": "object",

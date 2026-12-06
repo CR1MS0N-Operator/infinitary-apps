@@ -3221,6 +3221,7 @@ public enum PhoneMessages {
     public static func `phoneWorkspaceTabs`() -> String { PhoneWords.format("phoneWorkspaceTabs", []) }
     public static func `placeAs`(`user`: String) -> String { PhoneWords.format("placeAs", [`user`]) }
     public static func `placeHere`() -> String { PhoneWords.format("placeHere", []) }
+    public static func `placeModelFullWait`(`count`: Int, `model`: String) -> String { PhoneWords.format("placeModelFullWait", [`count`, `model`]) }
     public static func `placeOn`(`computer`: String) -> String { PhoneWords.format("placeOn", [`computer`]) }
     public static func `placeOnOther`() -> String { PhoneWords.format("placeOnOther", []) }
     public static func `placeOther`() -> String { PhoneWords.format("placeOther", []) }
@@ -4607,6 +4608,11 @@ public enum PhoneMessages {
     public static func `settingsLocalSeatSaveFailed`() -> String { PhoneWords.format("settingsLocalSeatSaveFailed", []) }
     public static func `settingsMenuPaused`() -> String { PhoneWords.format("settingsMenuPaused", []) }
     public static func `settingsModelsAutomaticChoice`() -> String { PhoneWords.format("settingsModelsAutomaticChoice", []) }
+    public static func `settingsModelsCapField`(`model`: String) -> String { PhoneWords.format("settingsModelsCapField", [`model`]) }
+    public static func `settingsModelsCapLabel`() -> String { PhoneWords.format("settingsModelsCapLabel", []) }
+    public static func `settingsModelsCapNote`() -> String { PhoneWords.format("settingsModelsCapNote", []) }
+    public static func `settingsModelsCapSaveFailed`() -> String { PhoneWords.format("settingsModelsCapSaveFailed", []) }
+    public static func `settingsModelsCapUncapped`() -> String { PhoneWords.format("settingsModelsCapUncapped", []) }
     public static func `settingsModelsDormantPins`() -> String { PhoneWords.format("settingsModelsDormantPins", []) }
     public static func `settingsModelsHeading`() -> String { PhoneWords.format("settingsModelsHeading", []) }
     public static func `settingsModelsNotInUse`() -> String { PhoneWords.format("settingsModelsNotInUse", []) }
@@ -9324,6 +9330,7 @@ extension PhoneWords {
         "phoneWorkspaceTabs": [],
         "placeAs": ["user"],
         "placeHere": [],
+        "placeModelFullWait": ["count", "model"],
         "placeOn": ["computer"],
         "placeOnOther": [],
         "placeOther": [],
@@ -10710,6 +10717,11 @@ extension PhoneWords {
         "settingsLocalSeatSaveFailed": [],
         "settingsMenuPaused": [],
         "settingsModelsAutomaticChoice": [],
+        "settingsModelsCapField": ["model"],
+        "settingsModelsCapLabel": [],
+        "settingsModelsCapNote": [],
+        "settingsModelsCapSaveFailed": [],
+        "settingsModelsCapUncapped": [],
         "settingsModelsDormantPins": [],
         "settingsModelsHeading": [],
         "settingsModelsNotInUse": [],
@@ -12337,6 +12349,7 @@ extension PhoneWords {
         "phoneTaskFactsWaitingOnTasks": "count",
         "phoneWidgetMore": "count",
         "phoneWidgetWorking": "count",
+        "placeModelFullWait": "count",
         "projectsContributionBuildLocally": "count",
         "projectsMoveAsks": "count",
         "projectsMoveAutomations": "count",

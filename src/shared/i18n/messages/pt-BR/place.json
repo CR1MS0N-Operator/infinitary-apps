@@ -4,6 +4,7 @@
   "placeModelFullWait": {
     "plural": "count",
     "one": "Aguardando: {model} já está rodando {count} turno de crewmates, o máximo deste modelo, e um turno em andamento nunca é pausado para abrir espaço. O trabalho existente fica onde começou.",
+    "many": "Aguardando: {model} já está rodando {count} turnos de crewmates, o máximo deste modelo, e um turno em andamento nunca é pausado para abrir espaço. O trabalho existente fica onde começou.",
     "other": "Aguardando: {model} já está rodando {count} turnos de crewmates, o máximo deste modelo, e um turno em andamento nunca é pausado para abrir espaço. O trabalho existente fica onde começou."
   },
   "placeOn": "em {computer}",
