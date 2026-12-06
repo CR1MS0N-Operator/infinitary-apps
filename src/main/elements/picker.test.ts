@@ -108,11 +108,13 @@ describe("ElementPicker", () => {
   let delivered: { capture: ElementCapture; png?: Buffer }[];
   let picker: ElementPicker;
 
-  /** The live overlay window the session opened, whose keys a test feeds in. */
+  /**
+   * The overlay window the newest session opened, whose keys a test feeds in.
+   * A key pressed after the session ended reaches a closed window, exactly as
+   * a real one's listener would.
+   */
   const overlay = () =>
-    (BrowserWindow.getAllWindows() as unknown as FakeOverlay[])
-      .filter((win) => !win.isDestroyed())
-      .at(-1) as FakeOverlay;
+    (BrowserWindow.getAllWindows() as unknown as FakeOverlay[]).at(-1) as FakeOverlay;
 
   beforeEach(() => {
     delivered = [];
@@ -248,5 +250,51 @@ describe("ElementPicker", () => {
     const second = picker.pickAt({ x: 600, y: 400 });
     await Promise.all([first, second]);
     expect(delivered).toHaveLength(1);
+  });
+
+  // The rule, in one sentence: one session hands the composer at most one
+  // capture and then closes, whatever order the captain's actions come in.
+  it("every order of a session's actions hands at most one capture and closes it", async () => {
+    const actions = ["pick", "pick", "cancel", "escape"] as const;
+    const outcome = async (
+      sequence: readonly (typeof actions)[number][],
+    ): Promise<{ captures: number; open: boolean }> => {
+      const before = delivered.length;
+      const own = new ElementPicker({
+        linux: false,
+        ownWindows: () => [],
+        deliver: (capture, png) => delivered.push({ capture, ...(png ? { png } : {}) }),
+      });
+      const started = own.start();
+      for (const action of sequence) {
+        await started;
+        if (action === "escape") overlay().press("Escape");
+        else if (action === "cancel") own.cancel();
+        else void own.pickAt({ x: 500, y: 400 });
+        await Promise.resolve();
+      }
+      await vi.waitFor(() => expect(own.active).toBe(false));
+      return { captures: delivered.length - before, open: own.active };
+    };
+    let cases = 0;
+    for (let length = 1; length <= 4; length++) {
+      for (let n = 0; n < actions.length ** length; n++) {
+        const sequence: (typeof actions)[number][] = [];
+        let left = n;
+        for (let place = 0; place < length; place++) {
+          sequence.push(actions[left % actions.length] as (typeof actions)[number]);
+          left = Math.floor(left / actions.length);
+        }
+        cases++;
+        const now = await outcome(sequence);
+        expect({ sequence, ...now }).toMatchObject({
+          sequence,
+          captures: expect.any(Number),
+          open: false,
+        });
+        expect(now.captures).toBeLessThanOrEqual(1);
+      }
+    }
+    expect(cases).toBe(4 + 16 + 64 + 256);
   });
 });
