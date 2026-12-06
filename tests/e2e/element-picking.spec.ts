@@ -45,13 +45,10 @@ test("Point at element captures an element of the app's own window into the comp
     await expect.poll(overlays1).toBe(0);
 
     // The block the agent reads and the capture's picture sit in the composer.
-    const chip = page.locator("[data-paste-chip], [data-chip]").first();
-    await expect
-      .poll(async () => page.evaluate(() => document.body.textContent ?? ""))
-      .toContain("Pointed at element");
-    const text = await page.evaluate(() => document.body.textContent ?? "");
-    expect(text).toMatch(/screen box: -?\d+,-?\d+ \d+×\d+/);
-    void chip;
+    const chip = page.locator("[data-voice-input-paste]").first();
+    await expect(chip).toContainText("Pointed at element");
+    await expect(chip).toContainText(/screen box: -?\d+,-?\d+ \d+×\d+/);
+    await expect(page.locator("[data-voice-input-attachment]")).not.toHaveCount(0);
   } finally {
     await app.close();
   }

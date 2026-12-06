@@ -119,7 +119,8 @@ export async function hitTestWebContents(
     const send = (method: string, params?: object) =>
       dbg.sendCommand(method, params) as Promise<never>;
     await send("DOM.enable");
-    const { root } = (await send("DOM.getDocument", { depth: 0 })) as { root: { nodeId: number } };
+    // The document must be loaded before a location resolves to a node.
+    await send("DOM.getDocument", { depth: 0 });
     const located = (await send("DOM.getNodeForLocation", {
       x: Math.round(client.x),
       y: Math.round(client.y),
@@ -149,7 +150,6 @@ export async function hitTestWebContents(
         | { role: string; name: string; id: string }[]
         | undefined) ?? [];
     const domId = /#([^#\s]+)$/.exec(selector ?? "")?.[1];
-    void root;
     const axNode = ax.nodes?.[0];
     const tree: ElementNode[] = [];
     tree.push({

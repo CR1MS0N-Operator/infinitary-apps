@@ -100,10 +100,6 @@ type FakeOverlay = {
   press(key: string, shift?: boolean): ReturnType<typeof vi.fn>;
 };
 
-function capture(): Partial<ElementCapture> {
-  return {};
-}
-
 describe("ElementPicker", () => {
   let delivered: { capture: ElementCapture; png?: Buffer }[];
   let picker: ElementPicker;
@@ -153,7 +149,6 @@ describe("ElementPicker", () => {
     expect(delivered[0]?.capture.id).toBeTruthy();
     expect(delivered[0]?.capture.resolution).toBe("region");
     expect(picker.active).toBe(false);
-    void capture();
   });
 
   it("the capture's box sits at the pick when no tree answers", async () => {
