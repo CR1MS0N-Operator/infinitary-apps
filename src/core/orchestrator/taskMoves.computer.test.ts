@@ -7,6 +7,7 @@
  * (tests/helpers/crewHarness.ts) and reads what it answers, the cards and the record.
  * The moves to another computer drive real git.
  */
+import { execFileSync } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { rm } from "node:fs/promises";
 import { dirname, join } from "node:path";
@@ -952,6 +953,34 @@ describe("a started task moves to another computer (INF-1713, real git)", {
     expect(h.tasks.get(h.taskId)?.deviceId).toBe(MINI);
     expect(await git(h.repo.path, ["rev-parse", `refs/heads/${h.branch}`])).toBe(h.held);
     expect(await h.supervisor.moves.moveOptions(h.taskId)).toMatchObject({ ok: true });
+    await h.supervisor.disposeAll();
+  });
+
+  it("says on the timeline when a move onto this Mac lands where the hook cannot go", async () => {
+    // Review INA2-22 (gap-said-only-on-local-start): a move makes a new
+    // working copy here, so a repository the app may never hook must say so on
+    // this copy too, not only on the start that made the first one.
+    const h = await onMiniWithWorkThere();
+    h.reach.mini = false;
+    execFileSync("git", ["-C", h.repo.path, "config", "core.hooksPath", "/dev/null"]);
+    const asked = await h.supervisor.moves.requestComputerMove(
+      h.taskId,
+      RUNS_ON_THIS_MAC,
+      "captain",
+      [],
+      true,
+    );
+    expect(asked).toMatchObject({ ok: true });
+    await h.supervisor.watch.sweepGates(Date.now());
+    await vi.waitFor(() => expect(h.tasks.get(h.taskId)?.deviceId).toBe(null), REAL_GIT_WAIT);
+    const said = h.tasks.timeline(h.taskId).find((event) => event.data?.trailerGap !== undefined);
+    expect(said?.text).toBe(
+      "The app could not add its commit hook here, so this working copy's commits will not name their task.",
+    );
+    // Once per move: the copy the move made is the one the line is about.
+    expect(h.tasks.timeline(h.taskId).filter((e) => e.data?.trailerGap !== undefined)).toHaveLength(
+      1,
+    );
     await h.supervisor.disposeAll();
   });
 

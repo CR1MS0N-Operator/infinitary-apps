@@ -66,7 +66,7 @@ import {
   withDeliverable,
   workShape,
 } from "./workShape";
-import { trailerGapNote, worktreeText } from "./worktreeNote";
+import { recordTrailerGap, worktreeText } from "./worktreeNote";
 
 export { StartFailure, startFailureReason };
 
@@ -684,10 +684,7 @@ export class CrewStarts {
         );
       }
       if (task.workspace?.trailerGap)
-        this.core.options.tasks.note(taskId, trailerGapNote(), {
-          news: false,
-          data: { trailerGap: task.workspace.trailerGap },
-        });
+        recordTrailerGap(this.core.options.tasks, taskId, task.workspace.trailerGap);
       task.unsubscribe = await this.core.toolHooks.follow(task, session);
       // From here every save in the workspace carries the task (the
       // running dot), until the task closes.

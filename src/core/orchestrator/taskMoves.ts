@@ -12,23 +12,15 @@ import { agoWords, leftBehindLine, moveOutOfReach } from "@shared/recordBar";
 import { RUNS_ON_THIS_MAC } from "@shared/repos";
 import { levelDefaultReasoning, type WorkShape } from "@shared/routingPolicy";
 import type { MoveDestination, MoveOptions, TaskView } from "@shared/tasks";
-import {
-  crewmateCardBodiesDir,
-  crewmateEvidenceDir,
-  crewmateSessionsDir,
-  crewmateSourceCardsDir,
-  crewmateTempDir,
-} from "../paths";
 import { errorText } from "../personal/errorText";
 import type { ComputerPool, ServedPool } from "../routing/computerPool";
 import type { RoutePreview } from "../routing/router";
 import { LOCAL_MACHINE_ID } from "../session/session";
 import type { TaskRecord } from "../storage/taskRecords";
-import { HANDOVER_IN_DIR_NAME } from "../tasks/handoverFiles";
 import { TaskService } from "../tasks/taskService";
 import { installText } from "../workspace/installText";
 import { defaultTaskBranch } from "../workspace/taskBranches";
-import { type MovedFolders, packHomeCopy, packWork, unpackWork } from "../workspace/workMove";
+import { packHomeCopy, packWork, taskMoveFolders, unpackWork } from "../workspace/workMove";
 import type { DependencyInstall } from "../workspace/workspaceService";
 import { type SwitchMove, switchTaskAccount } from "./accountSwitch";
 import { ANSWER_BOUND, ComputerMoveEligibility } from "./computerMoveEligibility";
@@ -39,6 +31,7 @@ import type { CrewSupervisorOptions } from "./crewSupervisorOptions";
 import { describeStatus } from "./settleService";
 import { SourceConfirmations } from "./sourceConfirmations";
 import type { TaskPlacement } from "./taskPlacement";
+import { recordTrailerGap } from "./worktreeNote";
 
 /** A move step that threw past its own handling; the next tick tries it again. */
 function warnMove(caught: unknown): void {
@@ -1260,17 +1253,6 @@ export class TaskMoves {
     return this.eligibility.moveBlocker(record, replacing)?.();
   }
 
-  private localMoveFolders(taskId: string): MovedFolders {
-    const paths = this.options.paths;
-    return {
-      evidence: crewmateEvidenceDir(paths, taskId),
-      "card-bodies": crewmateCardBodiesDir(paths, taskId),
-      "source-cards": crewmateSourceCardsDir(paths, taskId),
-      sessions: crewmateSessionsDir(paths, taskId),
-      handover: join(crewmateTempDir(paths, taskId), HANDOVER_IN_DIR_NAME),
-    };
-  }
-
   /**
    * Every standing move to another computer goes one step further: one
    * waiting for a safe pause moves once nothing stops it, a commit's old
@@ -1495,7 +1477,7 @@ export class TaskMoves {
               home.repoDir,
               home.head,
               home.branch,
-              this.localMoveFolders(taskId),
+              taskMoveFolders(this.options.paths, taskId),
               pack,
             );
           out = { head: home.head, branch: home.branch, repoDir: home.repoDir };
@@ -1503,7 +1485,7 @@ export class TaskMoves {
           const { manifest } = await packWork(
             record.worktreeDir || "",
             record.branch || "",
-            this.localMoveFolders(taskId),
+            taskMoveFolders(this.options.paths, taskId),
             pack,
             move.keep,
           );
@@ -1546,8 +1528,13 @@ export class TaskMoves {
           out.branch,
           record.key || undefined,
         );
+        // A repository the app may never write a hook into says so once per
+        // move, as a first start does (`worktreeNote.ts`).
+        if (workspace.trailerGap)
+          recordTrailerGap(this.options.tasks, taskId, workspace.trailerGap);
         // Its folders here are already the ones a move off a computer out of reach carries.
-        if (!away) await unpackWork(workspace.cwd, pack, this.localMoveFolders(taskId));
+        if (!away)
+          await unpackWork(workspace.cwd, pack, taskMoveFolders(this.options.paths, taskId));
         cwd = workspace.cwd;
         branch = workspace.branch;
       } else {

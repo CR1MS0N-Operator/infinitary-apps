@@ -132,10 +132,13 @@ export async function installTaskTrailerHook(worktreeOrRepoDir: string): Promise
     return { installed: false, gap: "inside-working-copy", hooksDir };
   // A `core.hooksPath` may name anything, `/dev/null` included, so the folder
   // is probed rather than assumed: `mkdirSync` on a file throws EEXIST, and
-  // this call sits inside the task's provisioning.
-  const present = statSync(hooksDir, { throwIfNoEntry: false });
-  if (present && !present.isDirectory()) return { installed: false, gap: "not-a-folder", hooksDir };
+  // this call sits inside the task's provisioning. The probe may throw too, on
+  // a symlink loop or a folder its parent will not let it read, so it is
+  // guarded with the write it protects.
   try {
+    const present = statSync(hooksDir, { throwIfNoEntry: false });
+    if (present && !present.isDirectory())
+      return { installed: false, gap: "not-a-folder", hooksDir };
     mkdirSync(hooksDir, { recursive: true });
     installIn(hooksDir);
   } catch {

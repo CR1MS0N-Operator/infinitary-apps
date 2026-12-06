@@ -1,5 +1,7 @@
 import * as m from "@shared/i18n/messages.generated";
+import type { TaskService } from "../tasks/taskService";
 import { taskRemoteName } from "../workspace/git";
+import type { TrailerGap } from "../workspace/taskTrailer";
 import type { WorktreeAcquisition } from "../workspace/workspaceService";
 
 /**
@@ -36,7 +38,9 @@ export function worktreeText(
  * The timeline line a task leaves when its repository's commits will not name
  * it (`taskTrailer.ts`): the hook could not be installed, so `git log` alone
  * stops tracing them back. A person reads it, so its words are the catalog's.
+ * Every place that makes a working copy calls this, so the line and the typed
+ * fact beside it are written one way wherever a copy lands without the hook.
  */
-export function trailerGapNote(): string {
-  return m.taskNoteTrailerGap();
+export function recordTrailerGap(tasks: TaskService, taskId: string, gap: TrailerGap): void {
+  tasks.note(taskId, m.taskNoteTrailerGap(), { news: false, data: { trailerGap: gap } });
 }

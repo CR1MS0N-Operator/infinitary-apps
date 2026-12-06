@@ -321,6 +321,73 @@ describe("a review bound to the version it read (INF-3141)", () => {
     }
   });
 
+  // Review INA2-22 (gap-said-only-on-local-start): a review reading a newer
+  // version makes a copy of its own on that version, and a repository the app
+  // may never write a hook into has to say so on the review's timeline there,
+  // as a task's start and a move do.
+  it("says on the timeline when a review's own copy lands where the hook cannot go", async () => {
+    const repo = gitRepo();
+    try {
+      const [builder, reviewer] = [fakeCrewmate(), fakeCrewmate()];
+      const { supervisor, tasks, repos } = setup(builder, {
+        realWorkspace: true,
+        crewmates: [reviewer],
+      });
+      const { repo: view } = await repos.setup({ kind: "adopt", path: repo.dir, name: repo.name });
+      repos.configure(view.id, { delivery: "direct-pr" });
+      const { taskId: builderId, started } = await supervisor.intake.commission({
+        title: "Fix the meter test",
+        intent: intentOf("fix it"),
+        repoId: view.id,
+        shape: { rigor_ask: "reviewed" },
+      });
+      await started;
+      await tick();
+      const worktree = tasks.get(builderId)?.worktreeDir;
+      if (!worktree) throw new Error(`${builderId} has no working copy yet.`);
+      const run = (...args: string[]) =>
+        execFileSync(
+          "git",
+          ["-C", worktree, "-c", "user.name=Test", "-c", "user.email=test@localhost", ...args],
+          { encoding: "utf8" },
+        ).trim();
+      run("commit", "--allow-empty", "-m", "fix: await the queue flush");
+      const { taskId: reviewId } = await supervisor.intake.commission({
+        title: "Review",
+        intent: intentOf("fix it"),
+        shape: { review_of: builderId },
+      });
+      await vi.waitFor(() => expect(reviewer.promptCalls).toHaveLength(1));
+      // Its first copy is made at the start above; the hooks folder moves only
+      // now, so the line the next copy records is this test's.
+      execFileSync("git", ["-C", repo.dir, "config", "core.hooksPath", "/dev/null"]);
+      reviewer.emit({ type: "turn_failed", taskId: reviewId, error: "Internal error" });
+      reviewer.emit({ type: "turn_end", taskId: reviewId });
+      reviewer.finishPrompt();
+      await tick();
+      // The builder's newer commit sends the review to that version, and its
+      // own copy there is provisioned in this repository's hooks folder.
+      run("commit", "--allow-empty", "-m", "fix: await the queue flush again");
+      await supervisor.steer.steerCrewmate(reviewId, "Review the newer version.");
+      const said = await vi.waitFor(
+        () => {
+          const line = tasks
+            .timeline(reviewId)
+            .find((event) => event.data?.trailerGap !== undefined);
+          if (!line) throw new Error("no line yet");
+          return line;
+        },
+        { timeout: 20_000, interval: 25 },
+      );
+      expect(said.text).toBe(
+        "The app could not add its commit hook here, so this working copy's commits will not name their task.",
+      );
+      expect(said.data).toMatchObject({ trailerGap: "not-a-folder" });
+    } finally {
+      repo.dispose();
+    }
+  });
+
   it("says a pass covers only an earlier version on the crew list, the builder's report and the merge card", async () => {
     const h = await commissioned();
     try {

@@ -719,7 +719,7 @@ export class WorkspaceService {
       if (remote) await inheritWorktreeRemotes(repo, cwd, remote);
       await markTaskBranch(repo, branch, taskId);
       if (taskKey) await markTaskBranchKey(repo, branch, taskKey);
-      const trailer = await installTaskTrailerHook(repo);
+      const trailer = await installTaskTrailerHook(cwd);
       return { taskId, cwd, branch, repoDir: repo, ...trailerGapOf(trailer) };
     }
     if (existsSync(cwd)) {
@@ -758,7 +758,7 @@ export class WorkspaceService {
       if (remote) await inheritWorktreeRemotes(repo, cwd, remote);
       await markTaskBranch(repo, branch, taskId);
       if (taskKey) await markTaskBranchKey(repo, branch, taskKey);
-      const trailer = await installTaskTrailerHook(repo);
+      const trailer = await installTaskTrailerHook(cwd);
       return {
         taskId,
         cwd,

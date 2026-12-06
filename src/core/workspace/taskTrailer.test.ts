@@ -1,6 +1,6 @@
 import { execFileSync } from "node:child_process";
 import { chmodSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 import { describe, expect, it, vi } from "vitest";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { appPathsFor } from "../paths";
@@ -170,11 +170,7 @@ describe("installTaskTrailerHook", () => {
       hooksDir: "/dev/null",
     });
   });
-});
 
-describe("the provisioned task worktree", () => {
-  // End to end at the product seam: the workspace service installs the hook
-  // and marks the key when it makes a task's working copy.
   it("a commit in a new task worktree carries the task key trailer", async () => {
     const userData = scratchDir("infinitary-ws-trailer-");
     const workspace = new WorkspaceService(appPathsFor(userData));
@@ -202,5 +198,36 @@ describe("the provisioned task worktree", () => {
     // worktree of the same repository is covered without another install.
     const common = await git(made.cwd, ["rev-parse", "--path-format=absolute", "--git-common-dir"]);
     expect(existsSync(join(common, "hooks", "prepare-commit-msg"))).toBe(true);
+  });
+
+  // A relative core.hooksPath is read against the folder git runs in, so the
+  // repository and the task's own copy may name two different folders. The
+  // hook has to land where the crewmate commits, not where the repository sits.
+  it("installs a relative hooks path where the crewmate commits", async () => {
+    const dir = repo();
+    execFileSync("git", ["-C", dir, "config", "core.hooksPath", "../githooks"]);
+    const workspace = new WorkspaceService(appPathsFor(scratchDir("infinitary-ws-relative-")));
+    const made = await workspace.createTaskWorktree(
+      "eeee5555",
+      dir,
+      undefined,
+      undefined,
+      undefined,
+      "INF-78",
+    );
+    // From the copy, the relative path names the folder beside it; from the
+    // repository, it would have named one beside the repository.
+    const committed = join(dirname(made.cwd), "githooks");
+    expect(existsSync(join(committed, "prepare-commit-msg"))).toBe(true);
+    expect(existsSync(join(dir, ".git", "hooks", "prepare-commit-msg"))).toBe(false);
+    execFileSync("git", ["-C", made.cwd, "config", "user.name", "t"]);
+    execFileSync("git", ["-C", made.cwd, "config", "user.email", "t@localhost"]);
+    writeFileSync(join(made.cwd, "relative-file"), "the task's work\n");
+    execFileSync("git", ["-C", made.cwd, "add", "relative-file"]);
+    execFileSync("git", ["-C", made.cwd, "commit", "-qm", "feat: relative hooks"]);
+    const message = execFileSync("git", ["-C", made.cwd, "log", "-1", "--format=%B"], {
+      encoding: "utf8",
+    });
+    expect(message).toContain("Infinitary-Task: INF-78");
   });
 });

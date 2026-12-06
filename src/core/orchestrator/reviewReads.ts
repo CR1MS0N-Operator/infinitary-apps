@@ -13,6 +13,7 @@ import { renderReviewBrief } from "./intentBrief";
 import type { WakeOpenReview } from "./reportWakes";
 import { storeFilesTree } from "./reviewCarry";
 import type { Reviews } from "./reviews";
+import { recordTrailerGap } from "./worktreeNote";
 
 /** What the review owner reads from the supervisor that builds it. */
 export interface ReviewReadsHost {
@@ -113,7 +114,7 @@ export class ReviewReads {
       if (review.deviceId) {
         await this.host.options.machines?.prepare(review.deviceId, review.id, review.repoId, base);
       } else {
-        task.workspace = await this.host.options.workspace.createTaskWorktree(
+        const made = await this.host.options.workspace.createTaskWorktree(
           review.id,
           review.repoDir,
           base,
@@ -121,6 +122,10 @@ export class ReviewReads {
           review.branch || undefined,
           review.key || undefined,
         );
+        task.workspace = made;
+        // The review's own copy commits too, so a repository the app may never
+        // hook says so here, as a start and a move do (`worktreeNote.ts`).
+        if (made.trailerGap) recordTrailerGap(this.host.options.tasks, review.id, made.trailerGap);
       }
       this.host.options.tasks.delivery.recordChangeEvidence(
         review.id,

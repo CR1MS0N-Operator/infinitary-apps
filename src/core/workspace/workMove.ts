@@ -14,6 +14,15 @@ import {
 } from "node:fs/promises";
 import { dirname, isAbsolute, join, normalize, relative, sep } from "node:path";
 import { z } from "zod";
+import {
+  type AppPaths,
+  crewmateCardBodiesDir,
+  crewmateEvidenceDir,
+  crewmateSessionsDir,
+  crewmateSourceCardsDir,
+  crewmateTempDir,
+} from "../paths";
+import { HANDOVER_IN_DIR_NAME } from "../tasks/handoverFiles";
 import { sha256Of } from "./bundles";
 import { git } from "./git";
 
@@ -44,6 +53,22 @@ export const MOVED_FOLDERS = [
 ] as const;
 export type MovedFolder = (typeof MOVED_FOLDERS)[number];
 export type MovedFolders = Partial<Record<MovedFolder, string>>;
+
+/**
+ * The folders a task keeps outside its working copy, as a move carries them:
+ * its evidence, card bodies, source cards, conversations and handed files.
+ * Named here, beside the pack that carries them, so every side of a move
+ * agrees on which folders are the task's own.
+ */
+export function taskMoveFolders(paths: AppPaths, taskId: string): MovedFolders {
+  return {
+    evidence: crewmateEvidenceDir(paths, taskId),
+    "card-bodies": crewmateCardBodiesDir(paths, taskId),
+    "source-cards": crewmateSourceCardsDir(paths, taskId),
+    sessions: crewmateSessionsDir(paths, taskId),
+    handover: join(crewmateTempDir(paths, taskId), HANDOVER_IN_DIR_NAME),
+  };
+}
 
 const digestSchema = z.object({
   size: z.number().int().nonnegative(),
