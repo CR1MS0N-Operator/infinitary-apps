@@ -145,7 +145,7 @@ Nothing running is ever preempted or paused for a task past the cap, and a task 
 
 A turn counts as a seat by the model its session opened on, read as busy or streaming, so a turn that moved counts where it really runs.
 A start that has claimed its record and not yet opened a session has nothing to count, so its claim reserves the seat instead (`CrewStarts.capSeats`), and the reservation stops counting only once the session exists, never when the crewmate is merely registered: two starts on one model at its cap can never both pass, and no seat is ever counted twice.
-A start that fails before its session opens lets its seat go in the one `catch` both of its failure paths pass through.
+A start that fails before its session opens lets its seat go: inside `startTask` in the one `catch` both of its failure paths pass through, and in `dispatchOnce`'s own `catch` for what `startTask` raised before it could enter its own.
 
 ## A start a spent allowance stops
 

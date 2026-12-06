@@ -1514,6 +1514,8 @@ export class CrewStarts {
         );
       }
     } catch (caught) {
+      // A throw before `startTask`'s own catch reached neither release: the seat stays held.
+      this.core.starts.capSeats.release(taskId);
       // A quit stops a start, whoever began it; it did not fail. The row
       // stays as the quit left it for the next launch, which starts a queued
       // row again and returns a claimed one that began nothing

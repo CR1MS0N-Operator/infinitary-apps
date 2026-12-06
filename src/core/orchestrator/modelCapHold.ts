@@ -38,13 +38,6 @@ export class CapSeats {
   release(taskId: string): void {
     this.heldSeats.delete(taskId);
   }
-  /**
-   * Runs `start`, letting the task's seat go whatever comes of it: a start
-   * that opens its session, fails, or is cut by a quit leaves no seat behind.
-   */
-  whileHeld<T>(taskId: string, start: () => Promise<T>): Promise<T> {
-    return start().finally(() => this.release(taskId));
-  }
 }
 
 /**

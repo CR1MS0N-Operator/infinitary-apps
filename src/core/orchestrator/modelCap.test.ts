@@ -126,4 +126,29 @@ describe("a model at its cap", () => {
     const seats = turnsOn({ tasks, starts: { capSeats: held } } as never, MODEL, "another");
     expect(seats).toBe(1);
   });
+
+  it("lets a start that fails before it opens a session free its model's seat", async () => {
+    // A start reserves its seat when it claims its record, and lets it go at
+    // one of two places inside `startTask`. A throw before `startTask`'s own
+    // `try` - here a project unregistered while the task waited - reached
+    // neither, so the seat stayed held and a model at its cap started nothing
+    // again until the app reopened.
+    const ctx = onModel(1);
+    const { supervisor, tasks, repos } = ctx;
+    const { repo } = await repos.setup({ kind: "init", name: "notes" });
+    const broken = supervisor.intake.plan({
+      title: "Broken",
+      intent: WORK,
+      repoId: repo.id,
+    });
+    repos.unregister(repo.id);
+    await supervisor.starts.dispatchQueuedTask(broken.id, { ignoreAsk: true });
+    await tick();
+    expect(supervisor.starts.capSeats.held.size).toBe(0);
+
+    // The model starts work again: the failed start left no seat behind.
+    const next = await supervisor.intake.commission({ title: "Next", intent: WORK });
+    await tick();
+    expect(tasks.get(next.taskId)?.status).toBe("active");
+  });
 });
