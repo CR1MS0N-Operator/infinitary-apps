@@ -1574,6 +1574,7 @@
 "feedFirstMateProblem" = "Imediato · problema: %1$@";
 "feedFirstMateSaid" = "Imediato: %1$@";
 "feedFirstMateSet" = "Imediato · %1$@";
+"feedFirstmateFreshConversation" = "Seu imediato iniciou uma nova conversa com o contexto recente.";
 "feedFirstmateStepFiled" = "Registrada para seu imediato quando %1$@ foi mesclada, como o cartão de mesclagem listava";
 "feedFirstmateStepFiledWhy" = "Registrada para seu imediato quando %1$@ foi mesclada, como o cartão de mesclagem listava: %2$@";
 "feedHandedToFirstmate" = "Entregue ao seu imediato, que a faz com as próprias ferramentas";

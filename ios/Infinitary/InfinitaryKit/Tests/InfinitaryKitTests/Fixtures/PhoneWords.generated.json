@@ -1652,6 +1652,7 @@
   {"said":{"m":"feedFirstMateProblem","a":{"problem":"‹problem›"}},"words":"First mate · problem: ‹problem›"},
   {"said":{"m":"feedFirstMateSaid","a":{"text":"‹text›"}},"words":"First mate: ‹text›"},
   {"said":{"m":"feedFirstMateSet","a":{"text":"‹text›"}},"words":"First mate · ‹text›"},
+  {"said":{"m":"feedFirstmateFreshConversation"},"words":"Your first mate started a new conversation with recent context."},
   {"said":{"m":"feedFirstmateStepFiled","a":{"change":"‹change›"}},"words":"Filed for your first mate when ‹change› merged, as its merge card listed"},
   {"said":{"m":"feedFirstmateStepFiledWhy","a":{"change":"‹change›","why":"‹why›"}},"words":"Filed for your first mate when ‹change› merged, as its merge card listed: ‹why›"},
   {"said":{"m":"feedHandedToFirstmate"},"words":"Handed to your first mate, which does it with its own tools"},

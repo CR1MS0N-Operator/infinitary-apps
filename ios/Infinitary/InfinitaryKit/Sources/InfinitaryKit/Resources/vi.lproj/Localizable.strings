@@ -1574,6 +1574,7 @@
 "feedFirstMateProblem" = "Thuyền phó · sự cố: %1$@";
 "feedFirstMateSaid" = "Thuyền phó: %1$@";
 "feedFirstMateSet" = "Thuyền phó · %1$@";
+"feedFirstmateFreshConversation" = "Thuyền phó đã bắt đầu cuộc trò chuyện mới với ngữ cảnh gần đây.";
 "feedFirstmateStepFiled" = "Đã chuyển cho thuyền phó của bạn khi %1$@ được gộp, đúng như thẻ gộp đã liệt kê";
 "feedFirstmateStepFiledWhy" = "Đã chuyển cho thuyền phó của bạn khi %1$@ được gộp, đúng như thẻ gộp đã liệt kê: %2$@";
 "feedHandedToFirstmate" = "Đã giao cho thuyền phó của bạn để tự thực hiện bằng các công cụ của mình";

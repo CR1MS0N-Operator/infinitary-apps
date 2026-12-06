@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "firstmate-idle-session-rotation",
+      "kind": "improvement",
+      "area": "firstmate",
+      "title": "Long first-mate conversations start fresh after a quiet stretch",
+      "body": "When a long conversation with your first mate sits quiet for 15 minutes — or reaches a large size between turns on Antigravity — your first mate now starts a fresh conversation carrying over recent context while keeping earlier transcripts on disk, so long sessions replay far fewer tokens.",
+      "noPicture": "Automatic conversation rotation happens in the background between turns and writes only a routine Activity note.",
+      "noDocsSite": "The docs site does not cover automatic background conversation rotation.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

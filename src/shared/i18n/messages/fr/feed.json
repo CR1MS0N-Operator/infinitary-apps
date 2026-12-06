@@ -85,6 +85,7 @@
   "feedFirstMateProblem": "Second · problème : {problem}",
   "feedFirstMateSaid": "Second : {text}",
   "feedFirstMateSet": "Second · {text}",
+  "feedFirstmateFreshConversation": "Votre second a démarré une nouvelle conversation avec le contexte récent.",
   "feedFirstmateStepFiled": "Enregistrée pour votre second quand {change} a été fusionnée, comme sa carte de fusion l’indiquait",
   "feedFirstmateStepFiledWhy": "Enregistrée pour votre second quand {change} a été fusionnée, comme sa carte de fusion l’indiquait : {why}",
   "feedHandedToFirstmate": "Remise à votre second, qui la fait avec ses propres outils",
