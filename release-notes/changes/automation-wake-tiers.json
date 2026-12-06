@@ -3,7 +3,7 @@
     {
       "id": "automation-wake-tiers",
       "kind": "feature",
-      "area": "automation",
+      "area": "firstmate",
       "title": "Automation outcomes sort themselves into silent, digest or interrupt",
       "body": "When an automation's run ends, a small decision model sorts what it found: nothing new acts silently and never surfaces, small news waits for one daily digest card, and only real news interrupts you at once. The digest's rows and each interrupt carry corrections - tick what should have interrupted, or mark what could have waited - and the sorting learns from each one. It turns on in Settings, Intelligence, Decisions, and each run in an automation's history shows how its outcome was sorted.",
       "noPicture": "The cards this raises are written in the change, not drawn views; the history addition is one line of state words on the existing rows.",

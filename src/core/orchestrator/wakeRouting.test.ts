@@ -222,32 +222,30 @@ describe("WakeRouting", () => {
       ),
     );
     expect(rounds).toHaveLength(3 * 4 * 2 * 2);
-    // One store and one routing for every round; each round settles its own
-    // run, so no row collides and the database opens once.
+    // One store for every round so the database opens once; each round gets
+    // its own routing whose model answers with that round's answer.
     const store = new WakeTierStore(openInMemoryDatabase());
     const raised = new Map<string, Raised>();
-    let current = rounds[0];
-    const routing = new WakeRouting({
-      models: {
-        allowsUse: () => current.on,
-        decide: async () => ({
-          tier: {
-            value: current.value,
-            outcome: current.outcome,
-            version: "1-000000000000",
-          },
-        }),
-      },
-      store,
-      cards: {
-        raiseHostCard: (card) => raised.set(card.id, card),
-        withdrawHostCard: (id) => void raised.delete(id),
-      },
-      now: () => Date.UTC(2026, 10, 17, 16, 0),
-      ruleName: () => "Weekly audit",
-    });
     for (const [index, round] of rounds.entries()) {
-      current = round;
+      const routing = new WakeRouting({
+        models: {
+          allowsUse: () => round.on,
+          decide: async () => ({
+            tier: {
+              value: round.value,
+              outcome: round.outcome,
+              version: "1-000000000000",
+            },
+          }),
+        },
+        store,
+        cards: {
+          raiseHostCard: (card) => raised.set(card.id, card),
+          withdrawHostCard: (id) => void raised.delete(id),
+        },
+        now: () => Date.UTC(2026, 10, 17, 16, 0),
+        ruleName: () => "Weekly audit",
+      });
       routing.settled(run(index + 1), record({ name: "Weekly audit" }), round.found);
       await new Promise((resolve) => setImmediate(resolve));
       const shouldInterrupt =
