@@ -54246,6 +54246,35 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `First mate · ${text}`;
   }
+  function feedFirstmateFreshConversation() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `بدأ نائب القبطان محادثة جديدة بالسياق الأخير.`;
+      case "de":
+        return `Dein erster Offizier hat eine neue Unterhaltung mit dem jüngsten Kontext gestartet.`;
+      case "es":
+        return `Tu primer oficial inició una nueva conversación con el contexto reciente.`;
+      case "fr":
+        return `Votre second a démarré une nouvelle conversation avec le contexte récent.`;
+      case "ja":
+        return `一等航海士が最近の文脈を引き継いで新しい会話を開始しました。`;
+      case "ko":
+        return `일등항해사가 최근 맥락을 이어받아 새 대화를 시작했어요.`;
+      case "pt-BR":
+        return `Seu imediato iniciou uma nova conversa com o contexto recente.`;
+      case "vi":
+        return `Thuyền phó đã bắt đầu cuộc trò chuyện mới với ngữ cảnh gần đây.`;
+      case "zh-Hans":
+        return `你的大副带着近期上下文开始了新对话。`;
+      case "zh-Hant":
+        return `你的大副帶著近期上下文開始了新對話。`;
+      case "en-XA":
+        return `[Ýöûŕ ƒîŕšţ ɱáţé šţáŕţéð á ñéŵ çöñṽéŕšáţîöñ ŵîţĥ ŕéçéñţ çöñţéẋţ. ~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Your first mate started a new conversation with recent context.‬`;
+    }
+    return `Your first mate started a new conversation with recent context.`;
+  }
   function feedFirstmateStepFiled(input2) {
     const change = input2.change;
     switch (currentLanguage()) {
@@ -164743,6 +164772,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     feedFirstMateProblem,
     feedFirstMateSaid,
     feedFirstMateSet,
+    feedFirstmateFreshConversation,
     feedFirstmateStepFiled,
     feedFirstmateStepFiledWhy,
     feedHandedToFirstmate,
@@ -169723,6 +169753,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "feedFirstMateProblem": ["problem"],
     "feedFirstMateSaid": ["text"],
     "feedFirstMateSet": ["text"],
+    "feedFirstmateFreshConversation": [],
     "feedFirstmateStepFiled": ["change"],
     "feedFirstmateStepFiledWhy": ["change", "why"],
     "feedHandedToFirstmate": [],
