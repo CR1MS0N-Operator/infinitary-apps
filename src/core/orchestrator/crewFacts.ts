@@ -346,7 +346,7 @@ export class CrewFacts {
   /** The rows of `rows` a turn would serve, or none when none may start or join one. */
   private served(taskId: string, rows: InboxRow[]): InboxRow[] {
     const task = this.core.tasks.get(taskId);
-    const running = task !== undefined && task.turn.busy;
+    const running = task?.turn.busy;
     // A renewed conversation's reason rides the next full turn (`runTurn`),
     // never a turn of its own and never a mid-turn steer; why the app
     // stopped a turn part way is a turn of its own, never a mid-turn steer.
@@ -932,7 +932,7 @@ export class CrewFacts {
   /** When the crewmate's running turn began; null while none runs (the Crewmate tab's clock). */
   turnStartedAt(taskId: string): number | null {
     const task = this.core.tasks.get(taskId);
-    return task && task.turn.busy ? task.turnStartedAt : null;
+    return task?.turn.busy ? task.turnStartedAt : null;
   }
 }
 

@@ -137,7 +137,7 @@ export class SlowDownHoldBook {
   /** A turn on `model` answered, so its slow-down is over. Answers whether a hold stood. */
   served(accountId: string, model: string): boolean {
     const row = this.rows.row(accountId);
-    if (!row || !row.slowDownHolds?.[model]) return false;
+    if (!row?.slowDownHolds?.[model]) return false;
     this.end(accountId, [model]);
     return true;
   }

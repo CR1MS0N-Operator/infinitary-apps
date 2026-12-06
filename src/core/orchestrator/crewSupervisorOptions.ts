@@ -117,7 +117,7 @@ export type FirstmateHooks = {
    * operation) - the consuming turn is classified by it, never by the text -
    * and the optional ref names the task the wake is about.
    */
-  notifyOp: (wake: TypedWake, origin: ServedWakeOrigin, ref?: string) => number | null | void;
+  notifyOp: (wake: TypedWake, origin: ServedWakeOrigin, ref?: string) => number | null | undefined;
   /**
    * Why the Firstmate cannot answer a Start right now, from typed facts: its
    * seat is paused, or its lane is waiting out a provider outage. Absent, or

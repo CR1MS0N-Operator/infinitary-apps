@@ -38,7 +38,6 @@ import {
   CUT_OFF_ONCE_PREFIX,
   cutOffOnce,
   heldModelOf,
-  modelHoldKey,
   providerBackOnce,
   providerBackWake,
   providerCutOffWake,
@@ -834,7 +833,7 @@ export class IdleLadder {
     // A started task in the backlog waits for a Start; it is not stalled (INF-2062).
     if (record.backlogSince != null) return undefined;
     const runtime = this.host.runtime(record.id);
-    if (runtime && runtime.turn.busy) return undefined;
+    if (runtime?.turn.busy) return undefined;
     // A request the Firstmate left unanswered stalls it once the ladder has
     // raised it again, whatever card is up (FI3-714).
     const witnesses = this.witnesses(record.id, now);
@@ -1336,7 +1335,7 @@ export class IdleLadder {
     const ask = record ? this.askOf(record) : undefined;
     if (!record || !ask || !("finished" in ask)) return;
     const runtime = this.host.runtime(taskId);
-    if (runtime && runtime.turn.busy) return;
+    if (runtime?.turn.busy) return;
     this.wake(record, runtime, now, 1, "asked");
   }
 

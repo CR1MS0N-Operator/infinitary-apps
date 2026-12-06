@@ -64,7 +64,7 @@ describe("a lane on a model its provider asked to slow down", () => {
   }
 
   /** The task's own feed lines, newest last, as Activity reads them back. */
-  function feedOf(harness: Awaited<ReturnType<typeof stopped>>) {
+  function _feedOf(harness: Awaited<ReturnType<typeof stopped>>) {
     const key = harness.tasks.get(harness.taskId)?.key;
     return recentFeed(harness.tasks, new ActivityStore(harness.db), 200)
       .filter((line) => line.taskKey === key)
