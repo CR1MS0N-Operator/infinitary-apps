@@ -5,6 +5,7 @@ import { describe, expect, it } from "vitest";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import {
   readSession,
+  readSessionDelta,
   sessionDialect,
   sessionDialectAt,
   sessionEntriesBetween,
@@ -658,5 +659,130 @@ describe("a session's lines between two moments", () => {
         ]),
       ],
     ]);
+  });
+});
+
+/**
+ * The completion observer's byte cursor (INF-445-40's fix, from SCR-476's
+ * diagnosis of the repeated parse-failure flood): a whole source line whose
+ * bytes are not one JSON object is passed over and named once, and the read
+ * still reaches past it, so its caller's checkpoint can commit and the next
+ * scan starts after the bad line instead of on it.
+ */
+describe("a session's appended lines read by a byte cursor", () => {
+  const message = (id: string) => ({ type: "message", id, message: { role: "user", content: id } });
+  /** Two JSON objects on one line, the first cut mid-string: the shape found on disk. */
+  const CORRUPT =
+    '{"type":"message","id":"cut","parentId":"f2adbc58","mess{"type":"message","id":"next","parentId":"';
+  const journal = (text: string) => {
+    const path = join(scratchDir("infinitary-session-delta-"), "source.jsonl");
+    writeFileSync(path, text);
+    return path;
+  };
+  const seenBy = (path: string, offset: number) => {
+    const seen: string[] = [];
+    const work = readSessionDelta(path, offset, (entry, end) => {
+      seen.push(`${String(entry.id)}@${end}`);
+    });
+    return { seen, work };
+  };
+
+  it("passes over a corrupt line and visits the lines after it, reaching the file's end", () => {
+    const text = `${JSON.stringify(message("one"))}\n${CORRUPT}\n${JSON.stringify(message("two"))}\n`;
+    const path = journal(text);
+    const corruptStart = Buffer.byteLength(`${JSON.stringify(message("one"))}\n`);
+    const warnings: string[] = [];
+    const warn = console.warn;
+    console.warn = (...args: unknown[]) => {
+      warnings.push(args.map(String).join(" "));
+    };
+    let read: ReturnType<typeof seenBy>;
+    try {
+      read = seenBy(path, 0);
+    } finally {
+      console.warn = warn;
+    }
+    expect(read.seen).toEqual([`one@${corruptStart}`, `two@${Buffer.byteLength(text)}`]);
+    expect(read.work).toEqual({
+      lines: 2,
+      bytes: Buffer.byteLength(text),
+      end: Buffer.byteLength(text),
+    });
+    // One line, named once, at the byte where it starts.
+    expect(warnings).toHaveLength(1);
+    expect(warnings[0]).toContain("[session] skipped a source line that is not JSON");
+    expect(warnings[0]).toContain(`at byte ${corruptStart}`);
+    expect(warnings[0]).toContain(path);
+  });
+
+  it("names a corrupt line once, not on every read of the lines after it", () => {
+    const text = `${JSON.stringify(message("one"))}\n${CORRUPT}\n${JSON.stringify(message("two"))}\n`;
+    const path = journal(text);
+    const warnings: string[] = [];
+    const warn = console.warn;
+    console.warn = (...args: unknown[]) => {
+      warnings.push(args.map(String).join(" "));
+    };
+    try {
+      // What the store does: commit the read's end, then read from there.
+      const first = seenBy(path, 0);
+      const second = seenBy(path, first.work.end);
+      expect(first.seen).toHaveLength(2);
+      expect(second.seen).toEqual([]);
+      expect(second.work).toEqual({ lines: 0, bytes: 0, end: first.work.end });
+    } finally {
+      console.warn = warn;
+    }
+    expect(warnings).toHaveLength(1);
+  });
+
+  it("passes over a line that is JSON but not an object, after naming it", () => {
+    const text = `[1,2,3]\n${JSON.stringify(message("after"))}\n`;
+    const path = journal(text);
+    const warnings: string[] = [];
+    const warn = console.warn;
+    console.warn = (...args: unknown[]) => {
+      warnings.push(args.map(String).join(" "));
+    };
+    let read: ReturnType<typeof seenBy>;
+    try {
+      read = seenBy(path, 0);
+    } finally {
+      console.warn = warn;
+    }
+    expect(read.seen).toEqual([`after@${Buffer.byteLength(text)}`]);
+    expect(warnings).toEqual([
+      `[session] skipped a source line that is not an object at byte 0 of ${path}`,
+    ]);
+  });
+
+  it("holds a torn last line until its newline arrives, and passes a corrupt whole line that never completes", () => {
+    const path = journal(`${JSON.stringify(message("one"))}\n{"type":"message","id":"tor`);
+    expect(seenBy(path, 0).seen).toEqual([
+      `one@${Buffer.byteLength(`${JSON.stringify(message("one"))}\n`)}`,
+    ]);
+    expect(seenBy(path, 0).work.end).toBe(Buffer.byteLength(`${JSON.stringify(message("one"))}\n`));
+    writeFileSync(
+      path,
+      `${JSON.stringify(message("one"))}\n{"type":"message","id":"torn"}\n${CORRUPT}`,
+    );
+    const read = seenBy(path, 0);
+    expect(read.seen).toEqual([
+      `one@${Buffer.byteLength(`${JSON.stringify(message("one"))}\n`)}`,
+      `torn@${Buffer.byteLength(`${JSON.stringify(message("one"))}\n{"type":"message","id":"torn"}\n`)}`,
+    ]);
+    // The trailing corrupt line has no newline yet, so it is not a line at all.
+    expect(read.work.end).toBe(
+      Buffer.byteLength(`${JSON.stringify(message("one"))}\n{"type":"message","id":"torn"}\n`),
+    );
+    expect(read.work.lines).toBe(2);
+  });
+
+  it("still refuses a checkpoint past the file's end, so a replaced transcript is not read as an append", () => {
+    const text = `${JSON.stringify(message("one"))}\n`;
+    const path = journal(text);
+    expect(() => seenBy(path, Buffer.byteLength(text) + 1)).toThrow(
+      "The observed conversation no longer extends its checkpoint",
+    );
   });
 });

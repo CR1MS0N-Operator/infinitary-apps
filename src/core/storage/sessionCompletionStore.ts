@@ -159,6 +159,13 @@ export class SessionCompletionStore {
       },
       this.tail.state,
     );
+    // A passed-over line visits nothing, and its cursor would then park on it
+    // and read it on every scan. The read's end carries every whole line it
+    // saw, so one commit after it reaches past what carried no observation.
+    // i18n-exempt: SQL, naming no words a person reads
+    this.db
+      .prepare("UPDATE cursors SET offset = ? WHERE stream = ? AND offset < ?")
+      .run(work.end, stream, work.end);
     this.work.lines += work.lines;
     this.work.sourceBytes += work.bytes;
   }

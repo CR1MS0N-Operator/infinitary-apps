@@ -934,9 +934,40 @@ function parseLines(raw: string): JsonRecord[] {
 }
 
 /**
+ * One whole line of a rolling session's record, or null when its bytes are
+ * not one JSON object. A bad line is named once here, at the byte where it
+ * starts, because the delta reader passes it and never reads it again; a
+ * throw would repeat on every scan (docs/tool-repetition.md, "Source and
+ * identity").
+ */
+function deltaEntry(text: string, path: string, start: number): JsonRecord | null {
+  if (!text.trim()) return {};
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(text);
+  } catch (error) {
+    // i18n-exempt: a log line for developers, naming no words a person reads
+    console.warn(
+      `[session] skipped a source line that is not JSON at byte ${start} of ${path} (${Buffer.byteLength(text)} bytes): ${(error as Error).message}`,
+    );
+    return null;
+  }
+  if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) return parsed as JsonRecord;
+  // i18n-exempt: a log line for developers, naming no words a person reads
+  console.warn(`[session] skipped a source line that is not an object at byte ${start} of ${path}`);
+  return null;
+}
+
+/**
  * Visit only newly appended whole source lines. Unlike SessionFollower this
  * cursor path never retains or returns accumulated conversation history.
  * The callback commits its end offset with the observations it derives.
+ *
+ * A whole line the reader cannot parse is passed over rather than thrown:
+ * `end` is the byte past the last whole line this call saw, a readable one
+ * or not, so its caller can commit a line that carried no observation. A
+ * throw here would park the checkpoint on that line and read it again on
+ * every scan (the repeated parse-failure flood).
  */
 export type SessionDeltaTail = { offset: number; pieces: Buffer[] };
 
@@ -945,8 +976,8 @@ export function readSessionDelta(
   offset: number,
   visit: (entry: JsonRecord, end: number) => void,
   tail?: SessionDeltaTail,
-): { lines: number; bytes: number } {
-  if (!existsSync(path)) return { lines: 0, bytes: 0 };
+): { lines: number; bytes: number; end: number } {
+  if (!existsSync(path)) return { lines: 0, bytes: 0, end: offset };
   const size = statSync(path).size;
   if (size < offset) throw new Error("The observed conversation no longer extends its checkpoint");
   const fd = openSync(path, "r");
@@ -954,6 +985,9 @@ export function readSessionDelta(
   let position = startOffset;
   let lines = 0;
   const pieces: Buffer[] = tail?.pieces ?? [];
+  // The retained pieces are the unfinished line's own bytes, so that line
+  // began before the byte this read resumes from.
+  let wholeEnd = startOffset - pieces.reduce((bytes, piece) => bytes + piece.length, 0);
   try {
     while (position < size) {
       const buffer = Buffer.allocUnsafe(Math.min(64 * 1024, size - position));
@@ -962,21 +996,25 @@ export function readSessionDelta(
       let start = 0;
       for (let index = 0; index < count; index += 1) {
         if (buffer[index] !== 10) continue;
+        // A line begins where the last whole one ended, which may sit in an
+        // earlier chunk or an earlier read's retained pieces.
+        const lineStart = wholeEnd;
         pieces.push(buffer.subarray(start, index));
         const text = Buffer.concat(pieces).toString("utf8");
         pieces.length = 0;
-        const entry: unknown = text.trim() ? JSON.parse(text) : {};
-        if (!entry || typeof entry !== "object" || Array.isArray(entry))
-          throw new Error("The observed conversation contains an invalid source line");
-        visit(entry as JsonRecord, position + index + 1);
-        lines += 1;
+        const close = position + index + 1;
+        wholeEnd = close;
         start = index + 1;
+        const entry = deltaEntry(text, path, lineStart);
+        if (!entry) continue;
+        visit(entry, close);
+        lines += 1;
       }
       if (start < count) pieces.push(buffer.subarray(start, count));
       position += count;
     }
     if (tail) tail.offset = position;
-    return { lines, bytes: position - startOffset };
+    return { lines, bytes: position - startOffset, end: wholeEnd };
   } catch (error) {
     if (tail) {
       tail.offset = offset;

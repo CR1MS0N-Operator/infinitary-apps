@@ -10,6 +10,7 @@ import { join, resolve } from "node:path";
 import { createReadTool } from "@earendil-works/pi-coding-agent";
 import type { RepetitionNotice, ToolObservation } from "@shared/toolCompletion";
 import { placedEventRecordSchema } from "@shared/work";
+import Database from "better-sqlite3";
 import { describe, expect, it } from "vitest";
 import { fakeSession } from "../../../tests/helpers/fakeSession";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
@@ -67,6 +68,17 @@ function pi(call: string, args: unknown, content: unknown, isError = false) {
       message: { role: "toolResult", toolCallId: call, toolName: "read", content, isError },
     },
   ];
+}
+/** The byte checkpoint the derived index committed for the one stream it holds. */
+function cursorOf(journal: string): number {
+  const db = new Database(journal, { readonly: true });
+  try {
+    const row = db.prepare("SELECT offset FROM cursors").get() as { offset: number } | undefined;
+    if (!row) throw new Error("The completion index holds no cursor");
+    return row.offset;
+  } finally {
+    db.close();
+  }
 }
 function claude(call: string, args: unknown, content: unknown, isError = false) {
   const returned = Array.isArray(content)
@@ -500,6 +512,69 @@ describe("incremental completed-operation repetition", () => {
       expect(e.notices[0]?.latest.callId).toBe("third");
     } finally {
       work.close();
+      e.db.close();
+    }
+  });
+
+  // Intent: SCR-476's diagnosis of the repeated parse-failure flood, which the
+  // captain's goal for this change turns into a rule - one corrupt source line
+  // is passed over and named once, and the checkpoint reaches past it, so the
+  // follower stops erroring on every session event.
+  it("passes over a corrupt source line, commits its checkpoint past it, and names it once across scans", () => {
+    const e = environment();
+    try {
+      const content = [{ type: "text", text: readFileSync("CONTRIBUTING.md", "utf8") }];
+      append(e.path, ...pi("before", {}, content));
+      e.work.scan(e.path, e.deliver);
+      const corrupt = `${JSON.stringify({
+        type: "message",
+        id: "cut",
+        message: { role: "user", content: "cut mid-string" },
+      }).slice(0, 40)}{"type":"message","id":"next","parentId":"`;
+      // Two JSON objects on one line, the first cut mid-string: what is on disk.
+      appendFileSync(e.path, `${corrupt}\n`, "utf8");
+      const corruptStart = readFileSync(e.path).length - Buffer.byteLength(`${corrupt}\n`);
+      const warnings: string[] = [];
+      const warn = console.warn;
+      console.warn = (...args: unknown[]) => {
+        warnings.push(args.map(String).join(" "));
+      };
+      let afterFirst: { lines: number; cursor: number };
+      let afterSecond: { lines: number; cursor: number };
+      let noticeCount: number;
+      try {
+        const before = { ...e.work.work };
+        e.work.scan(e.path, e.deliver);
+        afterFirst = {
+          lines: e.work.work.lines - before.lines,
+          cursor: cursorOf(e.journal),
+        };
+        e.work.scan(e.path, e.deliver);
+        afterSecond = {
+          lines: e.work.work.lines - before.lines,
+          cursor: cursorOf(e.journal),
+        };
+        noticeCount = e.notices.length;
+      } finally {
+        console.warn = warn;
+      }
+      // The corrupt line visits nothing, so the scan that met it read no line.
+      expect(afterFirst.lines).toBe(0);
+      // Its checkpoint is past it all the same, and a second scan reads nothing.
+      expect(afterFirst.cursor).toBe(corruptStart + Buffer.byteLength(`${corrupt}\n`));
+      expect(afterSecond).toEqual(afterFirst);
+      expect(noticeCount).toBe(0);
+      expect(warnings).toHaveLength(1);
+      expect(warnings[0]).toContain(`at byte ${corruptStart}`);
+      // Later work is observed normally, from past the line it could not read.
+      const final = { ...e.work.work };
+      append(e.path, ...pi("after", {}, content));
+      e.work.scan(e.path, e.deliver);
+      expect(e.work.work.lines - final.lines).toBe(2);
+      expect(cursorOf(e.journal)).toBe(readFileSync(e.path).length);
+      expect(e.events.filter((event) => event.fact.kind === "completed")).toHaveLength(2);
+    } finally {
+      e.work.close();
       e.db.close();
     }
   });
