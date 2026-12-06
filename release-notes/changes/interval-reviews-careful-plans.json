@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "interval-reviews-careful-plans",
+      "kind": "feature",
+      "area": "crewmates",
+      "title": "Long careful plans get an independent review after each finished part",
+      "body": "When you approve a plan of three or more parts and ask for a careful build, your crew now starts an independent review as soon as each part finishes its work, not only at the end. The reviewer is picked the same way as before - never from the same model provider as the builder - and its findings go straight to the builder to fix, so a weak part is caught before the next part builds on it. Nothing new is asked of you.",
+      "noPicture": "This changes when the crew starts reviews, which is work in the background; no view looks different.",
+      "noDocsSite": "The docs site says nothing about how careful work is reviewed inside the crew, so no page needs to change.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

@@ -1655,6 +1655,7 @@
   {"said":{"m":"feedFirstmateStepFiled","a":{"change":"‹change›"}},"words":"Filed for your first mate when ‹change› merged, as its merge card listed"},
   {"said":{"m":"feedFirstmateStepFiledWhy","a":{"change":"‹change›","why":"‹why›"}},"words":"Filed for your first mate when ‹change› merged, as its merge card listed: ‹why›"},
   {"said":{"m":"feedHandedToFirstmate"},"words":"Handed to your first mate, which does it with its own tools"},
+  {"said":{"m":"feedIntervalReviewStarted","a":{"head":"‹head›"}},"words":"The app started an interval review of version ‹head›"},
   {"said":{"m":"feedMerged"},"words":"Merged"},
   {"said":{"m":"feedMergesOnItsOwn"},"words":"merges on its own"},
   {"said":{"m":"feedModelCreditsRanOut"},"words":"this model needs extra usage, and it is used up - it goes on once extra usage has room again or the plan resets"},

@@ -436,6 +436,7 @@
         "!src/core/orchestrator/tagWaits.test.ts",
         "!src/core/program/programRunner.crew.test.ts",
         "!src/core/orchestrator/reviews.test.ts",
+        "!src/core/orchestrator/intervalReview.test.ts",
         "!src/core/orchestrator/reviews.version.test.ts",
         "!src/core/orchestrator/reviews.wakes.test.ts",
         "!src/core/orchestrator/reviews.quiet.test.ts",

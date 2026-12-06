@@ -54336,6 +54336,36 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Handed to your first mate, which does it with its own tools`;
   }
+  function feedIntervalReviewStarted(input2) {
+    const head2 = input2.head;
+    switch (currentLanguage()) {
+      case "ar":
+        return `بدأ التطبيق مراجعة دورية للنسخة ${head2}`;
+      case "de":
+        return `Die App hat eine Zwischenprüfung der Version ${head2} gestartet`;
+      case "es":
+        return `La app inició una revisión de intervalo de la versión ${head2}`;
+      case "fr":
+        return `L'app a lancé une révision intermédiaire de la version ${head2}`;
+      case "ja":
+        return `アプリはバージョン ${head2} の中間レビューを開始しました`;
+      case "ko":
+        return `앱이 ${head2} 버전의 중간 검토를 시작했습니다`;
+      case "pt-BR":
+        return `O app iniciou uma revisão de intervalo da versão ${head2}`;
+      case "vi":
+        return `Ứng dụng đã bắt đầu một đợt rà soát định kỳ của phiên bản ${head2}`;
+      case "zh-Hans":
+        return `应用已启动对版本 ${head2} 的间隔审查`;
+      case "zh-Hant":
+        return `應用程式已啟動對版本 ${head2} 的間隔審查`;
+      case "en-XA":
+        return `[Ţĥé áþþ šţáŕţéð áñ îñţéŕṽáļ ŕéṽîéŵ öƒ ṽéŕšîöñ ${head2} ~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮The app started an interval review of version ‬${head2}`;
+    }
+    return `The app started an interval review of version ${head2}`;
+  }
   function feedMerged() {
     switch (currentLanguage()) {
       case "ar":
@@ -164746,6 +164776,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     feedFirstmateStepFiled,
     feedFirstmateStepFiledWhy,
     feedHandedToFirstmate,
+    feedIntervalReviewStarted,
     feedMerged,
     feedMergesOnItsOwn,
     feedModelCreditsRanOut,
@@ -169726,6 +169757,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "feedFirstmateStepFiled": ["change"],
     "feedFirstmateStepFiledWhy": ["change", "why"],
     "feedHandedToFirstmate": [],
+    "feedIntervalReviewStarted": ["head"],
     "feedMerged": [],
     "feedMergesOnItsOwn": [],
     "feedModelCreditsRanOut": [],
