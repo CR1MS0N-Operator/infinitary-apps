@@ -13,15 +13,16 @@ import { describe, expect, it } from "vitest";
 import {
   SLOW_DOWN_MAX_MS,
   SLOW_DOWN_MIN_MS,
-  type SlowDownHoldRows,
   SlowDownHoldBook,
+  type SlowDownHoldRows,
   slowDownWaitMs,
 } from "./slowDownHolds";
 
 /** The vault's rows as the book reads them: one row, a clock the test moves. */
 function book(start = 1_000_000) {
-  let row: { slowDownHolds?: Record<string, { since: number; endsAt: number; refusals: number }> } =
-    {};
+  const row: {
+    slowDownHolds?: Record<string, { since: number; endsAt: number; refusals: number }>;
+  } = {};
   const clock = { now: start };
   const changes: string[] = [];
   const rows: SlowDownHoldRows = {
@@ -116,7 +117,9 @@ describe("a provider's slow-down on one model", () => {
     held.book.hold("acct", "one", 20_000);
     held.clock.now += 25_000;
     held.book.hold("acct", "two", 40_000);
-    expect(held.book.standing("acct")).toEqual([{ model: "two", since: 1_025_000, endsAt: 1_065_000 }]);
+    expect(held.book.standing("acct")).toEqual([
+      { model: "two", since: 1_025_000, endsAt: 1_065_000 },
+    ]);
     // Reading a hold drops the lapsed one from the row, so the row saves once.
     expect(held.row().slowDownHolds).toEqual({
       two: { since: 1_025_000, endsAt: 1_065_000, refusals: 1 },

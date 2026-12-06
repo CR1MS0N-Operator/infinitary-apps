@@ -34,8 +34,6 @@ import type { CrewCore } from "./crewCore";
 import { handedDirections } from "./crewDirections";
 import { isStandingNotice } from "./crewFacts";
 import { handedFold } from "./crewFolds";
-import { slowDownHeldBy } from "./modelHoldWakes";
-import { recordServedModel } from "./servedModel";
 import { type MoveAsk, SUPERVISOR_STEER, type TaskRuntime } from "./crewRuntime";
 import { signInCardText } from "./crewSignIn";
 import type { PersonalLiveDelegate } from "./crewSupervisorOptions";
@@ -44,12 +42,14 @@ import { updatePauseLine } from "./crewUpdates";
 import { JOB_BOUND_MS } from "./idleLadder";
 import { type BriefPart, briefText } from "./intentBrief";
 import { checkBackAsk, checkBackAskOnce } from "./jobWakes";
+import { slowDownHeldBy } from "./modelHoldWakes";
 import { outageFailedWake, stuckWake } from "./outageWakes";
 import { BACKLOG_STEER_LINE, composePrompt, directionsFor } from "./promptContext";
 import { closingWords } from "./readerData";
 import { implausibleReport } from "./reportPlausibility";
 import { sortReport } from "./reportSort";
 import { ReportSorting, relayRecovery } from "./reportSorting";
+import { recordServedModel } from "./servedModel";
 import { ModelWaitError, NotAcceptedError, OpenedNothingError } from "./taskMoves";
 import { boundLeftOut, endTurnLeftOut, releaseLeftOut } from "./useOnHold";
 import { batchWakeKind, keptReportNote, laneTurnText, type TypedWake, wakeTakenBy } from "./wakes";
@@ -1644,8 +1644,15 @@ export class CrewTurns {
   }
 
   /** The model a crewmate's turn really ran on (`./servedModel`). */
-  recordServedModel(task: TaskRuntime, event: Extract<SessionEvent, { type: "model_served" }>): void {
-    recordServedModel({ core: this.core, modelName: (model) => this.modelName(model) }, task, event);
+  recordServedModel(
+    task: TaskRuntime,
+    event: Extract<SessionEvent, { type: "model_served" }>,
+  ): void {
+    recordServedModel(
+      { core: this.core, modelName: (model) => this.modelName(model) },
+      task,
+      event,
+    );
   }
 
   /**

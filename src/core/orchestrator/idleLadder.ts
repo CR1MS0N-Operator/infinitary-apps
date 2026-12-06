@@ -1036,7 +1036,6 @@ export class IdleLadder {
     return held ? { account, cutOff: held } : undefined;
   }
 
-
   /** The model id a task's turns are routed to, without the provider its record names. */
   /** Whether each account serves, as this ladder reads it (`CrewFacts.serveability`). */
   serveabilityOf(): AccountServeability | undefined {

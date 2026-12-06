@@ -13,13 +13,13 @@
  */
 import { AT_PROVIDER_WORDS, workPostureLabel } from "@shared/workPosture";
 import { describe, expect, it } from "vitest";
+import { fakeCrewmate, fakeCrewTimersEachTest } from "../../../tests/helpers/crewHarness";
 import { failTurn, idleLadderHarness, settle } from "../../../tests/helpers/idleLadderHarness";
+import { SLOW_DOWN_MAX_MS, SlowDownHoldBook, type SlowDownHoldRows } from "../pi/slowDownHolds";
+import { ActivityStore } from "../storage/activityStore";
+import { STUCK_REFUSAL_LIMIT } from "../storage/inboxStore";
 import type { TaskRecord } from "../storage/taskRecords";
 import { recentFeed } from "../tasks/taskFeed";
-import { ActivityStore } from "../storage/activityStore";
-import { SLOW_DOWN_MAX_MS, type SlowDownHoldRows, SlowDownHoldBook } from "../pi/slowDownHolds";
-import { STUCK_REFUSAL_LIMIT } from "../storage/inboxStore";
-import { fakeCrewmate, fakeCrewTimersEachTest } from "../../../tests/helpers/crewHarness";
 import type { AccountAttachment } from "./crewSupervisorOptions";
 import type { AccountServeability } from "./idleLadder";
 
@@ -36,7 +36,7 @@ describe("a lane on a model its provider asked to slow down", () => {
 
   /** A held model on one stand-in account, the vault's rows replaced by one row. */
   function holds() {
-    let row: {
+    const row: {
       slowDownHolds?: Record<string, { since: number; endsAt: number; refusals: number }>;
     } = {};
     const changed: string[] = [];
@@ -77,9 +77,7 @@ describe("a lane on a model its provider asked to slow down", () => {
   }
 
   /** A task on one held model, its account held for a 30-second wait. */
-  async function withHeldModel(
-    held = true,
-  ): Promise<{
+  async function withHeldModel(held = true): Promise<{
     harness: Awaited<ReturnType<typeof stopped>>;
     hold: ReturnType<typeof holds>;
     account: string;

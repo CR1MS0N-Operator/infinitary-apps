@@ -10,9 +10,9 @@
  */
 import { offeringKey } from "@shared/modelSlots";
 import type { SessionEvent } from "../session/session";
+import type { TaskRecord } from "../storage/taskRecords";
 import { modelMoveWords } from "../tasks/recordActivity";
 import { TaskService } from "../tasks/taskService";
-import type { TaskRecord } from "../storage/taskRecords";
 import type { CrewCore } from "./crewCore";
 import type { TaskRuntime } from "./crewRuntime";
 
@@ -79,7 +79,12 @@ export function recordServedModel(host: ServedModelHost, task: TaskRuntime, even
  * named the one asked for, so it can tell them. An answer back on the
  * asked model, or on a task that never routed, says nothing.
  */
-function noticeUnaskedModel(host: ServedModelHost, task: TaskRuntime, record: TaskRecord, event: Served): void {
+function noticeUnaskedModel(
+  host: ServedModelHost,
+  task: TaskRuntime,
+  record: TaskRecord,
+  event: Served,
+): void {
   const choice = host.core.options.router?.servedChoice(task.id);
   const asked = choice?.model;
   if (!asked || offeringKey(asked) === offeringKey(event.model)) return;
