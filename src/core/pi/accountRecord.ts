@@ -2,6 +2,7 @@ import type { CredentialKind } from "@shared/accounts";
 import type { CutOffClass } from "@shared/authFailure";
 import type { CredentialStamp } from "../accounts/credentialHealth";
 import type { ModelHold } from "./modelHolds";
+import type { SlowDownHold } from "./slowDownHolds";
 
 /**
  * One account's row in the vault's `registry.json` (`AccountVault`, its one
@@ -29,6 +30,12 @@ export type AccountRecord = {
   cutOff?: AccountCutOff;
   /** One model's spent allowances (`./modelHolds`); absent is none, as on an older row. */
   modelHolds?: Record<string, ModelHold>;
+  /**
+   * One model's rate limit (`./slowDownHolds`): a turn the provider asked
+   * to slow down, held until the wait its `Retry-After` set. Absent is none,
+   * as on an older row.
+   */
+  slowDownHolds?: Record<string, SlowDownHold>;
   /**
    * Keep going on credits (docs/quota.md): once the allowance is spent, the
    * account keeps serving on its provider's credits. Absent is off, as on a

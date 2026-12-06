@@ -417,6 +417,12 @@ export type CrewSupervisorOptions = {
    */
   noteCutOff?: (accountId: string, cutOff: CutOff) => void;
   /**
+   * A turn answered on one model of the account (`AccountVault.slowDownHolds`'s
+   * `served`): the provider serves that model again, so a slow-down held on
+   * it is over before its wait ends.
+   */
+  modelServed?: (accountId: string, model: string) => void;
+  /**
    * Whether each account serves, and the cut-off standing on it (the
    * cut-off contract): a lane is held while a cut-off stands on its
    * account, and the Firstmate hears the cut-off once and its end once.

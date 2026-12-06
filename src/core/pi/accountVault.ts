@@ -68,6 +68,7 @@ import type { AccountVaultOptions } from "./accountVaultOptions";
 import { COPILOT_PROVIDER_ID, copilotMeterAuth } from "./copilotMeter";
 import { claudeLoginContext, MachineLogins } from "./machineLogins";
 import { ModelHoldBook } from "./modelHolds";
+import { SlowDownHoldBook } from "./slowDownHolds";
 import { modelLookup } from "./modelRuntime";
 import { authPathIn, enforceAuthFileMode, PiAccountBackend } from "./piAccountBackend";
 import type { AuthInteractionBridge, ResolvedProviderAuth } from "./piAuth";
@@ -149,6 +150,13 @@ export class AccountVault {
     changed: (id) => this.cutOffChanged(id),
     now: () => this.now(),
   });
+  /** Rate limits held on one model of an account (`./slowDownHolds`). */
+  readonly slowDownHolds = new SlowDownHoldBook({
+    row: (id) => this.registry.accounts.find((entry) => entry.id === id),
+    save: () => this.saveRegistry(),
+    changed: (id) => this.cutOffChanged(id),
+    now: () => this.now(),
+  });
   /** Who hears a cut-off recorded or cleared (`onCutOffChange`). */
   private readonly cutOffListeners = new Set<(accountId: string) => void>();
   private readonly loginListeners = new Set<(accountId: string) => void>();
@@ -180,6 +188,13 @@ export class AccountVault {
     for (const backend of [this.pi, ...(options.backends ?? [])]) {
       this.backends.set(backend.id, backend);
     }
+    // A turn a custom connection's hub refused with a 429 holds that one
+    // model for the wait its Retry-After set (docs/custom-api.md): the
+    // account's limitRefused listener reads the allowance; this one holds
+    // the lanes, which never went anyway when the hub had no reader.
+    this.onCustomLimitRefused((accountId, model, retryAfterMs) =>
+      this.slowDownHolds.hold(accountId, model, retryAfterMs),
+    );
   }
 
   static create(
@@ -1379,7 +1394,9 @@ export class AccountVault {
   }
 
   /** A turn on a custom connection was refused with a 429 (`CustomApiAccountOwner.onLimitRefused`). */
-  onCustomLimitRefused(listener: (accountId: string) => void): () => void {
+  onCustomLimitRefused(
+    listener: (accountId: string, model: string, retryAfterMs: number | undefined) => void,
+  ): () => void {
     return this.pi.custom.onLimitRefused(listener);
   }
 

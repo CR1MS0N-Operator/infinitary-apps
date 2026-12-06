@@ -16,6 +16,12 @@ export const accountHoldSchema = z.object({
   /** The model held for usage credits while the plan has room (`docs/quota.md`, "A hold on one model"). */
   model: z.string().min(1).optional(),
   /**
+   * The hold on `model` is the provider asking for room
+   * (`docs/quota.md`, "A hold on a rate-limited model"): `resetsAt` is the
+   * wait's end, never a plan's reset.
+   */
+  slowDown: z.literal(true).optional(),
+  /**
    * Where the account is, for a task on a computer that runs work, which
    * runs on that computer's own sign-in ("on Mac mini", "as Builder");
    * absent for this Mac's own.

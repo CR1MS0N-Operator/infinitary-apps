@@ -949,6 +949,7 @@ export function serveabilityOf(options: CrewSupervisorOptions): AccountServeabil
     cutOff: (account) => machines?.cutOffOf(account) ?? here?.cutOff(account),
     modelHeld: (account, model) =>
       machines?.modelHeldOf?.(account, model) ?? here?.modelHeld?.(account, model),
+    slowDownHeld: (account, model) => here?.slowDownHeld?.(account, model),
     providerName: (account) => {
       const place = machines?.accountPlace(account);
       return place

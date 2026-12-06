@@ -150,6 +150,11 @@ export type AccountServeability = {
    * cover (`AccountVault.modelHolds`, or a computer's row of its own account); absent, none.
    */
   modelHeld?(accountId: string, model: string): { since: number; resetsAt: number } | undefined;
+  /**
+   * A provider's slow-down held on one model of the account
+   * (`AccountVault.slowDownHolds`, or a computer's row of its own); absent, none.
+   */
+  slowDownHeld?(accountId: string, model: string): { since: number; endsAt: number } | undefined;
   /** The account's provider as the captain names it. */
   providerName(accountId: string): string;
   /**
@@ -1011,7 +1016,13 @@ export class IdleLadder {
   heldBy(record: TaskAccount):
     | {
         account: string;
-        cutOff: { class: CutOffClass; since: number; resetsAt?: number; model?: string };
+        cutOff: {
+          class: CutOffClass;
+          since: number;
+          resetsAt?: number;
+          model?: string;
+          slowDown?: true;
+        };
       }
     | undefined {
     const account = this.servingAccount(record);
@@ -1019,13 +1030,49 @@ export class IdleLadder {
     const cutOff = this.host.serveability?.cutOff(account);
     if (cutOff) return { account, cutOff };
     const model = this.modelOf(record.id);
-    const held = model ? this.host.serveability?.modelHeld?.(account, model) : undefined;
-    return held
+    if (!model) return undefined;
+    const held = this.host.serveability?.modelHeld?.(account, model);
+    if (held)
+      return {
+        account,
+        cutOff: { class: "no_headroom", since: held.since, resetsAt: held.resetsAt, model },
+      };
+    // The provider asked this model to slow down, so its lanes wait the
+    // wait out together rather than each walking its own retry ladder
+    // (docs/inbox.md, "A lane on a rate-limited model").
+    const slowed = this.host.serveability?.slowDownHeld?.(account, model);
+    return slowed
       ? {
           account,
-          cutOff: { class: "no_headroom", since: held.since, resetsAt: held.resetsAt, model },
+          cutOff: {
+            class: "no_headroom",
+            since: slowed.since,
+            resetsAt: slowed.endsAt,
+            model,
+            slowDown: true,
+          },
         }
       : undefined;
+  }
+
+  /**
+   * Whether a provider's slow-down holds the task's model
+   * (`AccountVault.slowDownHolds`): the lane is not attempted until it
+   * ends, and its rows are due then rather than each stepping the ladder.
+   */
+  slowDownHeldBy(taskId: string): { account: string; model: string; endsAt: number } | undefined {
+    const record = this.host.tasks.get(taskId);
+    if (!record) return undefined;
+    const account = this.servingAccount(record);
+    const model = this.modelOf(taskId);
+    if (!account || !model) return undefined;
+    const held = this.host.serveability?.slowDownHeld?.(account, model);
+    return held ? { account, model, endsAt: held.endsAt } : undefined;
+  }
+
+  /** The model id a task's turns are routed to, without the provider its record names. */
+  modelOfTask(taskId: string): string | undefined {
+    return this.modelOf(taskId);
   }
 
   /** The model id a task's turns are routed to, without its provider. */
@@ -1093,6 +1140,7 @@ export class IdleLadder {
       // speaks for itself.
       if (serveability.cutOff(accountId)) continue;
       if (heldModel && serveability.modelHeld?.(accountId, heldModel.model)) continue;
+      if (heldModel && serveability.slowDownHeld?.(accountId, heldModel.model)) continue;
       const tasks = (open.get(accountId) ?? []).filter(
         (task) => !heldModel || this.modelOf(task.id) === heldModel.model,
       );
@@ -1126,7 +1174,7 @@ export class IdleLadder {
    */
   private checkModelHolds(accountId: string, tasks: readonly WakeTask[]): void {
     const serveability = this.host.serveability;
-    if (!serveability?.modelHeld) return;
+    if (!serveability?.modelHeld && !serveability?.slowDownHeld) return;
     const byModel = new Map<string, WakeTask[]>();
     for (const task of tasks) {
       const model = this.modelOf(task.id);
@@ -1134,20 +1182,36 @@ export class IdleLadder {
       byModel.set(model, [...(byModel.get(model) ?? []), task]);
     }
     for (const [model, onModel] of byModel) {
-      const held = serveability.modelHeld(accountId, model);
+      // A spent allowance needs usage credits, which come back at its reset;
+      // a rate limit is the provider asking for room, which its own wait
+      // names. Both hold one model alone while the account serves its others.
+      const credits = serveability.modelHeld?.(accountId, model);
+      const slowed = credits ? undefined : serveability.slowDownHeld?.(accountId, model);
+      const held = credits
+        ? { since: credits.since, resetsAt: credits.resetsAt, slowDown: false }
+        : slowed
+          ? { since: slowed.since, resetsAt: slowed.endsAt, slowDown: true }
+          : undefined;
       if (!held) continue;
       const once = cutOffOnce(modelHoldKey(accountId, model), held.since);
       if (this.host.inbox.woken(ACCOUNT_WAKE_REF, once)) continue;
       const wake = providerCutOffWake(
         { id: accountId, provider: serveability.providerName(accountId), model },
-        { class: "no_headroom", since: held.since, resetsAt: held.resetsAt },
+        {
+          class: "no_headroom",
+          since: held.since,
+          resetsAt: held.resetsAt,
+          ...(held.slowDown ? { slowDown: true as const } : {}),
+        },
         onModel,
       );
       this.recordAccountWake(
         onModel,
         wake,
         // i18n-exempt: the decision ledger's reason, read by no person
-        `its model ${model} needs usage credits that are used up, so its lane holds with its guidance kept; the first mate heard it once for the model.`,
+        held.slowDown
+          ? `the provider asked its model ${model} to slow down, so its lane holds with its guidance kept until the wait ends; the first mate heard it once for the model.`
+          : `its model ${model} needs usage credits that are used up, so its lane holds with its guidance kept; the first mate heard it once for the model.`,
         "provider-cut-off",
       );
     }

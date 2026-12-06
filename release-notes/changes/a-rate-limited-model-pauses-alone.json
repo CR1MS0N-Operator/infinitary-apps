@@ -1,0 +1,19 @@
+{
+  "entries": [
+    {
+      "id": "a-rate-limited-model-pauses-alone",
+      "kind": "improvement",
+      "area": "settings",
+      "title": "A rate-limited model pauses alone, and the rest of your crew keeps working",
+      "body": "When a provider answers a crewmate with a rate limit, that model on that account now waits the moment the provider asked for. Its tasks say the model is paused and go on by themselves when the wait ends, or at once when a turn on that model answers. Your other models and the rest of your crew keep working throughout. Before, the crewmate kept trying by itself, and after a few refusals its task read as stuck at its provider.",
+      "picture": {
+        "dark": "a-rate-limited-model-pauses-alone-dark.webp",
+        "light": "a-rate-limited-model-pauses-alone-light.webp",
+        "alt": "A task whose status says its model is paused for a rate limit, with the words saying when its work goes on"
+      },
+      "docsSite": ["subscriptions-and-quota"],
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

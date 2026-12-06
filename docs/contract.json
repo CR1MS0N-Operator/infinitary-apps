@@ -62342,6 +62342,10 @@
                           "type": "string",
                           "minLength": 1
                         },
+                        "slowDown": {
+                          "type": "boolean",
+                          "const": true
+                        },
                         "where": {
                           "type": "string"
                         }
@@ -64311,6 +64315,10 @@
                     "type": "string",
                     "minLength": 1
                   },
+                  "slowDown": {
+                    "type": "boolean",
+                    "const": true
+                  },
                   "where": {
                     "type": "string"
                   }
@@ -66195,6 +66203,10 @@
                         "model": {
                           "type": "string",
                           "minLength": 1
+                        },
+                        "slowDown": {
+                          "type": "boolean",
+                          "const": true
                         },
                         "where": {
                           "type": "string"
@@ -72106,6 +72118,10 @@
                       "type": "string",
                       "minLength": 1
                     },
+                    "slowDown": {
+                      "type": "boolean",
+                      "const": true
+                    },
                     "where": {
                       "type": "string"
                     }
@@ -73988,6 +74004,10 @@
                     "model": {
                       "type": "string",
                       "minLength": 1
+                    },
+                    "slowDown": {
+                      "type": "boolean",
+                      "const": true
                     },
                     "where": {
                       "type": "string"
@@ -118238,6 +118258,10 @@
                                           "type": "string",
                                           "minLength": 1
                                         },
+                                        "slowDown": {
+                                          "type": "boolean",
+                                          "const": true
+                                        },
                                         "where": {
                                           "type": "string"
                                         }
@@ -124095,6 +124119,10 @@
                         "type": "string",
                         "minLength": 1
                       },
+                      "slowDown": {
+                        "type": "boolean",
+                        "const": true
+                      },
                       "where": {
                         "type": "string"
                       }
@@ -127310,6 +127338,10 @@
                           "type": "string",
                           "minLength": 1
                         },
+                        "slowDown": {
+                          "type": "boolean",
+                          "const": true
+                        },
                         "where": {
                           "type": "string"
                         }
@@ -129241,6 +129273,10 @@
                         "model": {
                           "type": "string",
                           "minLength": 1
+                        },
+                        "slowDown": {
+                          "type": "boolean",
+                          "const": true
                         },
                         "where": {
                           "type": "string"

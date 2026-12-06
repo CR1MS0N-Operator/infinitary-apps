@@ -750,6 +750,11 @@ export class CrewTurns {
     // account, whose Firstmate and crew keep serving.
     if (cutOff && task.accountId && this.core.facts.machineOf(task.id) === LOCAL_MACHINE_ID)
       this.core.options.noteCutOff?.(task.accountId, cutOff);
+    // A provider's slow-down is held on the refused model alone
+    // (docs/inbox.md, "A lane on a rate-limited model"): the account's own
+    // cut-off is untouched, so the rest of the fleet goes on, and the wait
+    // its Retry-After set is what this lane's rows are due at.
+    const slowDown = this.core.ladder.slowDownHeldBy(task.id);
     // A spent allowance that named no reset (xAI's 402) was held against the
     // sign-in's own reading when it was recorded: the retry waits for that.
     if (cutOff?.class === "no_headroom" && cutOff.resetsAt === undefined && task.accountId) {
@@ -836,16 +841,20 @@ export class CrewTurns {
         // into it again only fails again: the first mate hears below.
         this.core.options.inbox.ack(inFlight);
       } else if (providerError && !signInFailure && !tooLong) {
-        // A spent allowance is not asked again before its reset.
+        // A spent allowance is not asked again before its reset, and a
+        // slow-down not before its wait ends; either is the model's own fact,
+        // so a refusal there is not a refusal in the lane's words.
         released = this.core.options.inbox.releaseAfterProviderFailure(
           inFlight,
           cutOff?.class === "no_headroom" && cutOff.resetsAt !== undefined
             ? { notBefore: cutOff.resetsAt }
             : cutOff
               ? {}
-              : refusal !== undefined
-                ? { refusal }
-                : {},
+              : slowDown && refusal === undefined
+                ? { notBefore: slowDown.endsAt }
+                : refusal !== undefined
+                  ? { refusal }
+                  : {},
         );
       } else if (tooLong) {
         this.core.watch.releaseTooLong(inFlight, tooLong);
@@ -881,6 +890,10 @@ export class CrewTurns {
       inFlight.length > 0;
     const firstFailure = !retrying || outage.failures === 0;
     const stuckAt = bypassWithheld ? 1 : STUCK_REFUSAL_LIMIT;
+    // A rate limit is never a refusal in the lane's words (`turnRefusalWords`
+    // reads it as the provider asking for room), so the wait above already
+    // leaves it out of this count (docs/inbox.md, "A lane on a rate-limited
+    // model").
     const stuck = retrying && !cutOff && released !== undefined && released.refusals >= stuckAt;
     if (stuck) this.core.options.inbox.holdStuck(task.id);
     // The outage as it stands after this failure, for the feed line.
@@ -899,7 +912,14 @@ export class CrewTurns {
     // A model's typed refusal belongs to its conversation, never the
     // account, so only a refusal read from its words counts here.
     const account = this.core.ladder.accountOf(task.id);
-    if (account && !providerError && !paused && !cut) this.accountRefusals.answered(account);
+    if (account && !providerError && !paused && !cut) {
+      this.accountRefusals.answered(account);
+      // A turn that answered on that model is the provider serving it
+      // again, so its slow-down is over at once rather than at the wait's
+      // end (docs/inbox.md, "A lane on a rate-limited model").
+      const answered = this.core.ladder.modelOfTask(task.id);
+      if (answered) this.core.options.modelServed?.(account, answered);
+    }
     const accountRefusal =
       account &&
       providerError !== undefined &&
@@ -1041,10 +1061,12 @@ export class CrewTurns {
       const error = capWithOverflow(turnError, "turn-error");
       // A cut-off standing on the account is the account's to tell: the
       // Firstmate hears it once for all the crewmates it pauses, never once
-      // per failed turn (the cut-off contract).
+      // per failed turn (the cut-off contract). A slow-down is the same for
+      // one model: the ladder tells it once, so this turn's own wake would
+      // only repeat it.
       if (cutOff) this.core.ladder.checkCutOffs();
       const accountTells =
-        cutOff !== undefined &&
+        (cutOff !== undefined || slowDown !== undefined) &&
         this.core.ladder.cutOffHolds({
           id: task.id,
           accountId: task.accountId ?? null,
