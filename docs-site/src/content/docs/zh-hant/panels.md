@@ -11,7 +11,7 @@ source:
   "#use-the-keyboard":
     "8f105bc859d03d84"
   "#panels-your-first-mate-builds-for-you":
-    "9364095e5ee5a5d7"
+    "2f9c28c9439a8fdc"
   "#turn-your-panels-off":
     "eb9704164cae1067"
 title: 面板
