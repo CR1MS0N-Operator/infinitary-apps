@@ -79,8 +79,19 @@ vi.mock("electron", () => {
   };
 });
 
+/** What the stand-in trees answer, so one test can walk the whole resolution order. */
+const trees = {
+  os: { kind: "empty" } as { kind: string; hit?: unknown },
+  web: undefined as unknown,
+};
+
 vi.mock("./linuxOsTree", () => ({
-  hitTestOsTree: vi.fn().mockResolvedValue({ kind: "empty" }),
+  hitTestOsTree: vi.fn(async () => trees.os),
+}));
+
+vi.mock("./webSurface", () => ({
+  windowsAt: (windows: readonly unknown[]) => windows,
+  hitTestWebContents: vi.fn(async () => trees.web),
 }));
 
 type FakeOverlay = {
@@ -168,6 +179,67 @@ describe("ElementPicker", () => {
     await vi.waitFor(() =>
       expect(delivered[0]?.capture.box).toMatchObject({ x: 115, y: 115, width: 2, height: 2 }),
     );
+  });
+
+  it("the order is the app's own tree, then the operating system's, then the region", async () => {
+    trees.os = { kind: "empty" };
+    trees.web = undefined;
+    // A Linux session asks the operating system's tree, which answers that it
+    // names nothing here.
+    picker = new ElementPicker({
+      linux: true,
+      ownWindows: () => [],
+      deliver: (capture, png) => delivered.push({ capture, ...(png ? { png } : {}) }),
+    });
+    await picker.start();
+    await picker.pickAt({ x: 500, y: 400 });
+    expect(delivered.at(-1)?.capture).toMatchObject({
+      resolution: "region",
+      fallback: "tree-empty",
+    });
+
+    // With no window of the app's own holding the point, the operating
+    // system's tree is the next answer.
+    trees.os = {
+      kind: "hit",
+      hit: { application: "Text Editor", tree: [{ role: "button", name: "Save" }] },
+    };
+    await picker.start();
+    await picker.pickAt({ x: 500, y: 400 });
+    expect(delivered.at(-1)?.capture).toMatchObject({
+      resolution: "os-tree",
+      application: "Text Editor",
+    });
+    expect(delivered.at(-1)?.capture.tree?.[0]).toMatchObject({ role: "button", name: "Save" });
+
+    // A window of the app's own that holds the point answers first, and the
+    // operating system's tree is never asked.
+    trees.os = { kind: "empty" };
+    trees.web = {
+      application: "Infinitary",
+      tree: [{ role: "button", name: "Send it" }],
+      clientBox: { x: 10, y: 10, width: 40, height: 20 },
+    };
+    const visible = {
+      isDestroyed: () => false,
+      isVisible: () => true,
+      isFocused: () => true,
+      id: 8,
+      getBounds: () => ({ x: 0, y: 0, width: 1920, height: 1080 }),
+      webContents: { isDestroyed: () => false },
+    };
+    picker = new ElementPicker({
+      linux: true,
+      ownWindows: () => [visible as never],
+      deliver: (capture, png) => delivered.push({ capture, ...(png ? { png } : {}) }),
+    });
+    await picker.start();
+    await picker.pickAt({ x: 500, y: 400 });
+    expect(delivered.at(-1)?.capture).toMatchObject({ resolution: "chromium" });
+    // The page's box is offset by where the window sits, so a reader measures
+    // the same screen points the pointer was in.
+    expect(delivered.at(-1)?.capture.box).toMatchObject({ x: 10, y: 10, width: 40, height: 20 });
+    trees.web = undefined;
   });
 
   it("a pick during resolution is not taken twice", async () => {
