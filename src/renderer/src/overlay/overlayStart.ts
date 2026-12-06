@@ -6,13 +6,16 @@ import { composerOf, mainDraftOf } from "../app/lendDraft";
 import { projectFocus } from "../app/projectFocus";
 import { readCardsAgain } from "../app/stackActions";
 import { useShellStore } from "../app/store";
+import { followVoiceSetup } from "../app/voiceSetup";
 
 /**
  * The card overlay page's reads (docs/card-overlay.md): the cards, their
  * threads and drafts, whether this is a view of another computer's first
  * mate, and what its message box needs - the first-launch gate, the last
- * turn and the three events that draw the newest round - and nothing else -
- * no board, crew, voice or first mate's pointing, which would change the
+ * turn and the three events that draw the newest round - and the voice
+ * reads its hold-to-talk needs, since the dictation key works here as in
+ * the window (docs/card-overlay.md, "Talking into the box") - and nothing
+ * else: no board, crew or first mate's pointing, which would change the
  * card being read. It never takes a notification's card
  * (`inf:cards:take-notified`): that is the click's.
  */
@@ -44,6 +47,10 @@ export function startOverlayStore(): Promise<void> {
   // The box takes nothing while the first-launch gate is up, as the window's does (`mainInputHeld`).
   void get().loadFirstRun();
   void get().loadLastTurn();
+  // The dictation key talks into the box as into the window's message
+  // (docs/card-overlay.md, "Talking into the box"): the choice, the
+  // graphics gate and the model's files are read here too.
+  followVoiceSetup(get);
   return readCardsAgain(get, () => set({ cardsSnapshotLoaded: true }));
 }
 

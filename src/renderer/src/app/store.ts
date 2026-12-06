@@ -24,8 +24,6 @@ import {
 } from "../plugins/point/settingsPlace";
 import { appReadExecutor, readBoardWithoutClosed } from "../plugins/reads/appExecutor";
 import { resyncReads } from "../plugins/reads/resync";
-import { detectVoiceSupport } from "../voice/voiceInput";
-import { recognizerPlace } from "../voice/whisperClient";
 import { type AppearanceSlice, appearanceSlice } from "./appearance";
 import { type CardSlice, cardSlice } from "./cardActions";
 import { startCardDrafts } from "./cardDrafts";
@@ -37,6 +35,7 @@ import { shownEntry, withoutKey } from "./stack";
 import { openNotifiedCard, readCardsAgain, type StackSlice, stackSlice } from "./stackActions";
 import { STRIP_ROUNDS } from "./strip";
 import { type VoiceSlice, voiceSlice } from "./voice";
+import { followVoiceSetup } from "./voiceSetup";
 
 /**
  * Shell state on real orchestrator data, composed of one slice per owner:
@@ -472,24 +471,13 @@ export const useShellStore = create<ShellState>()((set, get) => ({
     // The activity feed is not shell state: its rail panel reads it from
     // the core over the read catalog (feed.recent - docs/ui-plugins.md),
     // which is also where its persistence across restarts lives.
-    window.infinitary.settings.onDictation(get().applyDictation);
-    void window.infinitary.settings
-      .getDictation()
-      .then(get().applyDictation)
-      .catch(() => {});
+    // The voice reads the key works from (./voiceSetup.ts): the dictation
+    // choice, the graphics gate and the model's files.
+    followVoiceSetup(get);
     // What's new reads the notes the app showed (docs/release-notes.md).
     window.infinitary.releaseNotes.onChange((releaseNotes) => set({ releaseNotes }));
     window.infinitary.secrets.onChange(readSecretsShown);
     void readReleaseNotes();
-    // The graphics gate: no card or adapter where the model runs means the
-    // voice affordance hides entirely.
-    void recognizerPlace()
-      .then(detectVoiceSupport)
-      .then((supported) => set({ voiceSupported: supported }));
-    void window.infinitary.voice
-      .status()
-      .then((status) => set({ voiceModelReady: status.modelReady }))
-      .catch(() => {});
     // The first-launch gate is read once here and again on every quota
     // push, which follows each account change (docs/first-launch.md).
     void get().loadFirstRun();
@@ -499,12 +487,6 @@ export const useShellStore = create<ShellState>()((set, get) => ({
     });
     window.infinitary.models.onChanged(() => {
       void get().loadFirstRun();
-    });
-    window.infinitary.voice.onProgress((progress) => {
-      const notice = get().voiceNotice;
-      if (notice?.kind === "download") {
-        set({ voiceNotice: { kind: "download", fraction: progress.fraction } });
-      }
     });
   },
   loadFirstRun: async () => {

@@ -384,6 +384,8 @@ Development and e2e runs stand in for macOS's answer with `INFINITARY_MIC_ACCESS
   A submit from the recording inserts the same way, then sends.
 - Typing still holds the listening state; Esc abandons a recording and never clears a draft.
 
+The dictation key works in the card overlay too (docs/card-overlay.md, "Talking into the box"), so a hold over any app talks into the overlay's message box, or into a card reply in the panel that has focus; the window and the panel never both record, since the key reaches only the one that has the keys.
+
 ### Where the words go
 
 The dictation key records into the field that has focus when it goes down: the main message, a card's reply, a note's comment or the crewmate's message box.

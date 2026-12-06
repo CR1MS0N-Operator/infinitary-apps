@@ -13,6 +13,7 @@ It is this computer's own, off until a person turns it on in Settings → Keyboa
 | The shortcut, the phases, the saved file and the carried-key rule | `src/main/cardOverlay.ts` (`CardOverlayController`, `cardOverlayFile`, `carriedKeys`) |
 | The panel window, its keys and the system events that send it away | `src/main/cardOverlayWindow.ts` (`startCardOverlay`) |
 | The page: its reads, the card it shows, Escape, the pointer | `src/renderer/src/overlay/` |
+| The voice reads both pages share | `src/renderer/src/app/voiceSetup.ts` (`followVoiceSetup`) |
 | The first mate's message box in the panel | `OverlayMessage` in `src/renderer/src/overlay/OverlayMessage.tsx` |
 | The window's message lent to the panel and handed back | `DraftRelay` in `src/main/overlayDraft.ts`, `followOverlayLending` in `src/renderer/src/app/lendDraft.ts` |
 | The row in Settings → Keyboard | `CardOverlayRow` in `src/renderer/src/settings/KeyboardTab.tsx` |
@@ -70,7 +71,7 @@ A card made large takes the display's whole work area while it stays large, and 
 There is no glass, dimmer, sound or badge; the card moves in once from the edge, and under Reduce Motion it is there at once.
 
 The page is marked as the overlay's by a preload argument (`--inf-card-overlay`), which sets `html[data-card-overlay]` before its first paint.
-It starts only the stack's reads (`startOverlayStore`): the cards, their threads and drafts, and the project focus, and what the message box needs - the first-launch gate, the last turn, and the events that draw the newest round - never the board, crew, voice or a notification's card.
+It starts only the stack's reads (`startOverlayStore`): the cards, their threads and drafts, and the project focus, and what the message box needs - the first-launch gate, the last turn, the events that draw the newest round and the voice reads its hold-to-talk needs - never the board, crew or a notification's card.
 It draws `CardLayer` itself, so every card's peeks, pager, replies, fields, thread and host choices work as in the window, and so does card admission: a choice runs once through the same action path, and a refusal stays on the card.
 
 Only the stack's place differs from the window's (`overlay.css`).
@@ -126,7 +127,15 @@ A press while the page is still starting, or while it is letting go, does nothin
 The captain asked to bring the first mate's message box into the overlay.
 It hangs 12 points under the pager, or under the card where no pager shows, centred with the card and no wider than the card or the window's 560-point message, on the overlay's opaque pill surface so it reads over any scene.
 With no card it stands alone, centred in the panel, and the hide button sits above its corner; a card made large hides it.
-It is the window's own main message, typed only - no dictation - with its chips, Up to recall the last message and its replacing mark, and its hint is the window's (`inputPlaceholder`, `src/renderer/src/app/HomePrompt.tsx`), such as "message your first mate", or "press i to write a message" under Vim's keys while the box does not hold focus.
+It is the window's own main message with its chips, Up to recall the last message and its replacing mark, and its hint is the window's (`inputPlaceholder`, `src/renderer/src/app/HomePrompt.tsx`), such as "message your first mate", or "press i to write a message" under Vim's keys while the box does not hold focus.
+
+### Talking into the box
+
+The dictation key talks into the box as into the window's message (docs/composer.md, "Voice"): a tap of the saved key starts talking and the next press stops it; a hold talks until it is released, wherever the panel was summoned from, so the captain talks to the first mate over whatever app is in front, a full-screen game included.
+The words land in the box at the caret, or in a card reply in the panel that has focus, by the same `insertVoiceTranscript` spacing as the window's, and Enter sends them to the first mate as typed words do.
+While the box records, it draws the same abandon · waveform · accept mark, dimmed read-only draft and transcribing words as the window's message, and Escape drops the recording before anything else - the overlay stays up and the typed words keep.
+The model's first-use consent, its download with progress, the microphone lines and every voice error draw under the box as they do under the window's input (`VoiceNotice`), since the panel is where the key is.
+The page takes the same first voice reads the window does (`followVoiceSetup`, `src/renderer/src/app/voiceSetup.ts`: the saved choice, the graphics gate and the model's files), so a switch or key change in Settings reaches a panel that is already open, and a computer with no dictation hides the hint's key here as in the window.
 
 One message lives in two places, in memory only, as the window's composer does.
 As the panel opens, `inf:overlay:start` asks the main window for its unsent message (`inf:composer:lend-ask`, answered on `inf:composer:lent`) and waits at most `LEND_LIMIT_MS` for it, so the box opens with the window's words.

@@ -1,0 +1,16 @@
+{
+  "entries": [
+    {
+      "id": "dictation-in-the-card-overlay",
+      "kind": "feature",
+      "title": "Talk to your first mate over any app",
+      "body": "The dictation key now works in the card overlay. With the overlay open over whatever app is in front — a full-screen game included — hold your dictation key and talk: your words land in the first mate's message box, or in the card reply that has focus, and Enter sends them. Escape while talking drops the recording and keeps the overlay up.",
+      "area": "firstmate",
+      "provenance": {
+        "origin": "change"
+      },
+      "noDocsSite": "No docs site page covers the card overlay, so no page can go stale about how voice works in it.",
+      "noPicture": "The message box this changes lives in the card overlay's panel, which only a Mac and a Windows PC draw; a release that ranks this change takes the pair there."
+    }
+  ]
+}

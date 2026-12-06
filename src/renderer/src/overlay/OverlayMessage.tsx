@@ -1,10 +1,11 @@
 import type { LastTurn } from "@shared/lastTurn";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { ComposerNotice } from "../app/ComposerNotice";
-import { mainInputHeld } from "../app/composer";
+import { mainInputHeld, recordingIntoMain } from "../app/composer";
 import { inputPlaceholder, useReturnToMessageKey } from "../app/HomePrompt";
 import { LastTurnRound } from "../app/LastTurn";
 import { useShellStore } from "../app/store";
+import { VoiceNotice } from "../app/VoiceNotice";
 import { mainDestination } from "../attachments/destinations";
 import { useFileIntake } from "../attachments/useFileIntake";
 import { VoiceInput } from "../design";
@@ -45,6 +46,12 @@ export function OverlayMessage({ alone }: { alone: boolean }) {
   const showComposerNotice = useShellStore((s) => s.showComposerNotice);
   const firstRun = useShellStore((s) => s.firstRun);
   const held = useShellStore(mainInputHeld);
+  const recordingHere = useShellStore(recordingIntoMain);
+  const transcribing = useShellStore((s) => s.transcribing && s.voiceField === null);
+  const voiceSupported = useShellStore((s) => s.voiceSupported);
+  const dictation = useShellStore((s) => s.dictation);
+  const acceptRecording = useShellStore((s) => s.acceptRecording);
+  const abandonRecording = useShellStore((s) => s.abandonRecording);
   const busy = useShellStore((s) => s.firstmateBusy);
   const lastTurn = useShellStore((s) => s.lastTurn);
   const lastTurnSeq = useShellStore((s) => s.lastTurnSeq);
@@ -132,18 +139,20 @@ export function OverlayMessage({ alone }: { alone: boolean }) {
         </div>
       )}
       <VoiceInput
-        mode="idle"
+        mode={recordingHere ? "recording" : "idle"}
         width="100%"
         value={inputText}
         disabled={held}
         style={{ background: "var(--bg-1)" }}
         keybindHint={inputPlaceholder({
           firstRun,
-          voiceSupported: false,
-          dictation: null,
-          transcribing: false,
+          voiceSupported,
+          dictation,
+          transcribing,
           returnToMessageKey,
         })}
+        onAbandon={abandonRecording}
+        onAccept={() => acceptRecording()}
         onFocusChange={setFocused}
         attachments={attachments}
         onAttach={attachImages}
@@ -163,6 +172,7 @@ export function OverlayMessage({ alone }: { alone: boolean }) {
         maxHeight={Math.round(window.innerHeight / 3)}
       />
       <ComposerNotice width="100%" />
+      <VoiceNotice width="100%" />
     </div>
   );
 }

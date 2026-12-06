@@ -2,6 +2,7 @@ import * as m from "@shared/i18n/messages.generated";
 import { holdsWords } from "@shared/overlayDraft";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { cardReadyForCommands, cardStage } from "../app/cardStage";
+import { followDictationKey } from "../app/dictationKey";
 import { focusLanding } from "../app/focusLanding";
 import { guardLostFocus } from "../app/focusRecovery";
 import { guardHeldPresses } from "../app/heldKeys";
@@ -55,6 +56,9 @@ export function CardOverlay() {
   useEffect(() => guardHeldPresses(), []);
   useEffect(() => followShellCommands(), []);
   useEffect(() => followNotTypingKeys(), []);
+  // The dictation key talks into the message box here as in the window
+  // (docs/card-overlay.md, "Talking into the box").
+  useEffect(() => followDictationKey(), []);
   const [phase, setPhase] = useState<Phase>("starting");
   const [revealed, setRevealed] = useState(false);
   const root = useRef<HTMLDivElement>(null);
@@ -180,6 +184,13 @@ export function CardOverlay() {
   useEffect(() => {
     const down = (event: KeyboardEvent) => {
       if (event.key !== "Escape" || event.defaultPrevented || event.isComposing) return;
+      // A recording in the box is dropped before anything else, as in the
+      // window: the overlay stays up, and the typed words keep.
+      const voice = useShellStore.getState();
+      if (voice.recording) {
+        voice.abandonRecording();
+        return;
+      }
       if (useCardFind.getState().open) {
         closeCardFind();
         return;
