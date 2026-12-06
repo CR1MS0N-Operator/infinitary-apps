@@ -144,7 +144,8 @@ The wait ends when a turn on that model ends: its end runs the ready sweep again
 Nothing running is ever preempted or paused for a task past the cap, and a task the cap holds keeps its place in the sweep's order.
 
 A turn counts as a seat by the model its session opened on, read as busy or streaming, so a turn that moved counts where it really runs.
-A start that has claimed its record and not yet opened a session has nothing to count, so its claim reserves the seat instead (`CrewStarts.reserveSeat`), and the reservation stops counting the moment the runtime exists: two starts on one model at its cap can never both pass, and no seat is ever counted twice.
+A start that has claimed its record and not yet opened a session has nothing to count, so its claim reserves the seat instead (`CrewStarts.capSeats`), and the reservation stops counting only once the session exists, never when the crewmate is merely registered: two starts on one model at its cap can never both pass, and no seat is ever counted twice.
+A start that fails before its session opens lets its seat go in the one `catch` both of its failure paths pass through.
 
 ## A start a spent allowance stops
 
