@@ -289,4 +289,45 @@ describe("FirstmateSeat automatic fresh-session rotation", () => {
     expect(resumeOf(third.spec)).toBeUndefined();
     expect(third.session.prompts[0]).toContain("Agy turn 3");
   });
+
+  it("keeps the pending rotation handoff when the fresh open fails and delivers it on retry", async () => {
+    const { opened, open } = makeOpener("pi", CODEX_MODEL);
+    let failOnce = true;
+    const t = setup({
+      availableModels: () => [CODEX_MODEL],
+      piSeat: async (spec) => {
+        if (opened.length === 1 && failOnce) {
+          failOnce = false;
+          throw new Error("transient open failure");
+        }
+        return open(spec);
+      },
+    });
+
+    await t.agent.converse("Before failure");
+    expect(opened).toHaveLength(1);
+    const first = at(opened, 0);
+    await finishTurn(first.session, "First reply.", {
+      input: FIRSTMATE_IDLE_ROTATE_TOKENS,
+      output: 200,
+    });
+
+    // Rotation triggers after >= 15 min idle, but the fresh open fails once.
+    vi.setSystemTime(Date.now() + FIRSTMATE_IDLE_ROTATE_MS);
+    await t.agent.converse("After break");
+    expect(opened).toHaveLength(1);
+    expect(t.settings.getFirstmateSessionFile()).toBeNull();
+    expect(notes(t.events)).not.toContain(m.feedFirstmateFreshConversation());
+
+    // Retrying opens the fresh session and delivers the preserved seatDigest wake and feed note.
+    await t.agent.converse("Retry after break");
+    expect(opened).toHaveLength(2);
+    const fresh = at(opened, 1);
+    expect(resumeOf(fresh.spec)).toBeUndefined();
+    const freshPrompt = at(fresh.session.prompts, 0);
+    expect(freshPrompt).toContain("[fm-op] context (not the user)");
+    expect(freshPrompt).toContain("Your conversation started fresh");
+    expect(freshPrompt).toContain("Before failure");
+    expect(notes(t.events)).toContain(m.feedFirstmateFreshConversation());
+  });
 });
