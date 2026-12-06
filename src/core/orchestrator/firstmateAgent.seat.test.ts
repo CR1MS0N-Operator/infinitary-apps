@@ -828,13 +828,21 @@ describe("the seat's other ways: Settings, the way back, holds and moves (INF-26
     const f = setup();
     await f.agent.converse("first");
     const rule = () => compactionNow(f.specs[0]?.compaction);
-    expect(rule()).toEqual({ maxContextTokens: 300_000, belowPriceStep: true });
+    expect(rule()).toEqual({
+      maxContextTokens: 100_000,
+      belowPriceStep: true,
+      keepRecentTokens: 12_000,
+    });
     f.settings.setSummaryPoint(150_000);
     expect(rule()).toEqual({ maxContextTokens: 150_000 });
     f.settings.setSummaryPoint("model");
     expect(rule()).toEqual({});
     f.settings.setSummaryPoint("automatic");
-    expect(rule()).toEqual({ maxContextTokens: 300_000, belowPriceStep: true });
+    expect(rule()).toEqual({
+      maxContextTokens: 100_000,
+      belowPriceStep: true,
+      keepRecentTokens: 12_000,
+    });
   });
 
   it("Observe's peek names the setting's model before a seat attaches, and nothing as its file", async () => {

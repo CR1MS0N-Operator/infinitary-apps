@@ -1,15 +1,18 @@
 import { z } from "zod";
 
-/** The app's own point, which Automatic names (the captain's INF-447 ruling). */
+/** The app's own crewmate summary point under Automatic (the captain's INF-447 ruling). */
 export const AUTOMATIC_SUMMARY_TOKENS = 300_000;
+
+/** The app's own first-mate summary point under Automatic. */
+export const FIRSTMATE_AUTOMATIC_SUMMARY_TOKENS = 100_000;
 
 /**
  * Where long conversations summarize, the captain's Settings choice
- * (INF-6693's plan, piece 2): `automatic` is the app's own rule (300,000
- * tokens, or before the model's first usable price step when that comes
- * sooner); a number is the person's own point, which wins over price steps
- * (the captain's answer on that plan); `model` leaves each model's own
- * limit.
+ * (INF-6693's plan, piece 2): `automatic` uses each role's own ceiling
+ * (100,000 tokens for the first mate, 300,000 tokens for crewmates, or before
+ * the model's first usable price step when that comes sooner); a number is
+ * the person's own point, which wins over price steps (the captain's answer
+ * on that plan); `model` leaves each model's own limit.
  */
 export const SUMMARY_POINT_TOKENS = [150_000, 200_000, 300_000, 500_000] as const;
 

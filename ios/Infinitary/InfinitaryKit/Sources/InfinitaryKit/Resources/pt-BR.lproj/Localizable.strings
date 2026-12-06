@@ -5213,7 +5213,7 @@
 "settingsSubscriptionsUseOnTagTitle" = "Usada só em %1$@";
 "settingsSubscriptionsUseThisAccountOn" = "Usar esta conta em";
 "settingsSummaryPointAutomatic" = "Automático";
-"settingsSummaryPointDescriptionAutomatic" = "Seu imediato e a tripulação resumem uma conversa em %1$@ tokens, ou antes quando um modelo cobra mais a partir de um ponto mais baixo.";
+"settingsSummaryPointDescriptionAutomatic" = "Seu imediato resume uma conversa em %1$@ tokens e sua tripulação em %2$@ tokens, ou antes quando um modelo cobra mais a partir de um ponto mais baixo.";
 "settingsSummaryPointDescriptionModelLimit" = "Seu imediato e a tripulação só resumem uma conversa perto do limite de cada modelo, que pode chegar a um milhão de tokens.";
 "settingsSummaryPointDescriptionTokens" = "Seu imediato e a tripulação resumem uma conversa em %1$@ tokens, ou no limite do próprio modelo quando ele é menor.";
 "settingsSummaryPointDescriptionUnread" = "Seu imediato e a tripulação resumem conversas longas para que custem menos e caibam no modelo.";

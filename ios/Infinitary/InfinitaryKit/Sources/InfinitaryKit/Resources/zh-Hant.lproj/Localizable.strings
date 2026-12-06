@@ -5213,7 +5213,7 @@
 "settingsSubscriptionsUseOnTagTitle" = "僅用於 %1$@";
 "settingsSubscriptionsUseThisAccountOn" = "此帳號用於";
 "settingsSummaryPointAutomatic" = "自動";
-"settingsSummaryPointDescriptionAutomatic" = "你的大副和船員會在對話達到 %1$@ 個 token 時摘要；若模型在更低的位置開始加價，就提早摘要。";
+"settingsSummaryPointDescriptionAutomatic" = "你的大副會在對話達到 %1$@ 個 token、船員達到 %2$@ 個 token 時摘要；若模型在更低的位置開始加價，就提早摘要。";
 "settingsSummaryPointDescriptionModelLimit" = "你的大副和船員只在接近各模型本身的上限時才摘要對話，可能多達一百萬個 token。";
 "settingsSummaryPointDescriptionTokens" = "你的大副和船員會在對話達到 %1$@ 個 token 時摘要；若模型本身的上限更小，就在其上限處摘要。";
 "settingsSummaryPointDescriptionUnread" = "你的大副和船員會摘要長對話，讓花費更少、也放得進模型。";

@@ -105,7 +105,7 @@ A smaller model keeps its earlier trigger, including the custom connection and l
 Pi's own compactor observes usage after a response and compacts when that count exceeds its trigger; this is not a hard per-request input cap.
 Claude uses the app's flag settings and its own smaller-model clamp (`docs/claude-client.md`, "App-owned automatic compaction").
 Below a price step, Pi's trigger sits at that step less Pi's own reserve, which leaves room for the incoming prompt and the error in Pi's estimate; Pi counts a turn's tool results before its next request.
-Automatic takes the lowest step whose trigger sits a reserve above what a summary keeps (the instructions, tool schemas and Pi's kept turns); with none, or on Copilot, whose plan counts premium requests, only the 300,000 limit applies.
+Automatic takes the lowest step whose trigger sits a reserve above what a summary keeps (the instructions, tool schemas and Pi's kept turns); with none, or on Copilot, whose plan counts premium requests, only the role's automatic ceiling applies (100,000 tokens for the first mate, 300,000 for crewmates).
 Pi's check before a prompt's first request leaves the new prompt out of its count, so one prompt larger than the reserve can still reach past the step once.
 A large new message or tool result can still exceed a model's window, so both backends retain their own overflow compaction and retry first.
 

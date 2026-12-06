@@ -5213,7 +5213,7 @@
 "settingsSubscriptionsUseOnTagTitle" = "Nur für %1$@ verwendet";
 "settingsSubscriptionsUseThisAccountOn" = "Dieses Konto verwenden für";
 "settingsSummaryPointAutomatic" = "Automatisch";
-"settingsSummaryPointDescriptionAutomatic" = "Dein erster Offizier und die Crew fassen eine Unterhaltung bei %1$@ Tokens zusammen, oder früher, wo ein Modell schon ab einem niedrigeren Punkt mehr berechnet.";
+"settingsSummaryPointDescriptionAutomatic" = "Dein erster Offizier fasst eine Unterhaltung bei %1$@ Tokens und deine Crew bei %2$@ Tokens zusammen, oder früher, wo ein Modell schon ab einem niedrigeren Punkt mehr berechnet.";
 "settingsSummaryPointDescriptionModelLimit" = "Dein erster Offizier und die Crew fassen eine Unterhaltung erst nahe der eigenen Grenze des jeweiligen Modells zusammen, die bei einer Million Tokens liegen kann.";
 "settingsSummaryPointDescriptionTokens" = "Dein erster Offizier und die Crew fassen eine Unterhaltung bei %1$@ Tokens zusammen, oder an der eigenen Grenze des Modells, wenn sie kleiner ist.";
 "settingsSummaryPointDescriptionUnread" = "Dein erster Offizier und die Crew fassen lange Unterhaltungen zusammen, damit sie weniger kosten und ins Modell passen.";

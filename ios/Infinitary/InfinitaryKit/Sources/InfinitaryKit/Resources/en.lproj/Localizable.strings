@@ -5213,7 +5213,7 @@
 "settingsSubscriptionsUseOnTagTitle" = "Used only on %1$@";
 "settingsSubscriptionsUseThisAccountOn" = "Use this account on";
 "settingsSummaryPointAutomatic" = "Automatic";
-"settingsSummaryPointDescriptionAutomatic" = "Your first mate and crew summarize a conversation at %1$@ tokens, or sooner where a model charges more past a lower point.";
+"settingsSummaryPointDescriptionAutomatic" = "Your first mate summarizes a conversation at %1$@ tokens and your crew at %2$@ tokens, or sooner where a model charges more past a lower point.";
 "settingsSummaryPointDescriptionModelLimit" = "Your first mate and crew summarize a conversation only near each model's own limit, which can be a million tokens.";
 "settingsSummaryPointDescriptionTokens" = "Your first mate and crew summarize a conversation at %1$@ tokens, or at a model's own limit when it is smaller.";
 "settingsSummaryPointDescriptionUnread" = "Your first mate and crew summarize long conversations so they cost less and fit the model.";

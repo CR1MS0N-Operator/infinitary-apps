@@ -1,11 +1,15 @@
-import { AUTOMATIC_SUMMARY_TOKENS, type SummaryPoint } from "@shared/summaryPoint";
+import {
+  AUTOMATIC_SUMMARY_TOKENS,
+  FIRSTMATE_AUTOMATIC_SUMMARY_TOKENS,
+  type SummaryPoint,
+} from "@shared/summaryPoint";
 import type { SessionCompaction, SessionSpec } from "./session";
 
 /** Captain’s INF-447 ruling: the app's own summary point, which Settings → Intelligence can change (INF-6693). */
 export const SESSION_COMPACTION_TOKENS = AUTOMATIC_SUMMARY_TOKENS;
 
 /** Tighter automatic summary point for the first mate's rolling seat. */
-export const FIRSTMATE_AUTOMATIC_COMPACTION_TOKENS = 100_000;
+export const FIRSTMATE_AUTOMATIC_COMPACTION_TOKENS = FIRSTMATE_AUTOMATIC_SUMMARY_TOKENS;
 
 /** Recent tokens Pi keeps when compacting the first mate under Automatic. */
 export const FIRSTMATE_COMPACTION_KEEP_RECENT_TOKENS = 12_000;
