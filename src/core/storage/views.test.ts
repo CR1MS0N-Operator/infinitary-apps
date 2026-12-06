@@ -489,6 +489,80 @@ describe("the published views", () => {
     ]);
   });
 
+  // The rule the panel's walk back depends on: however a task's conversations
+  // arrive, following `parent_conversation` from any of them reaches the
+  // task's first conversation and passes no conversation twice. It holds for
+  // every order, so every order of four conversations is run here rather
+  // than one.
+  it("chains any order of a task's conversations back to its first, each once", () => {
+    const db = openInMemoryDatabase();
+    let now = T0;
+    const tasks = new TaskService({ db, repos: { get: () => undefined }, now: () => ++now });
+    seedTask(tasks, { id: "program", title: "Research the release", status: "idle" });
+    const names = ["one", "two", "three", "four"];
+    const facts = (file: string, began: string) => ({
+      file,
+      computer: "this Mac",
+      device_id: "local",
+      provider: null,
+      model: null,
+      account_id: null,
+      began,
+    });
+    const ordersOf = (items: readonly string[]): string[][] =>
+      items.length === 0
+        ? [[]]
+        : items.flatMap((item, place) =>
+            ordersOf([...items.slice(0, place), ...items.slice(place + 1)]).map((rest) => [
+              item,
+              ...rest,
+            ]),
+          );
+    const permutations = ordersOf(names);
+    expect(permutations).toHaveLength(24);
+    permutations.forEach((order, index) => {
+      const id = `part-${index}`;
+      seedTask(tasks, { id, parentId: "program", title: `Research ${id}`, status: "idle" });
+      order.forEach((name, place) => {
+        const file = `/work/crewmates/crew/sessions/${id}-${name}.jsonl`;
+        tasks.turns.setSessionFile(id, file, facts(file, place === 0 ? "start" : "renewal"));
+      });
+    });
+
+    for (const [index, order] of permutations.entries()) {
+      const id = `part-${index}`;
+      const rows = all<{ conversation: string; parent_conversation: string | null }>(
+        db,
+        "SELECT conversation, parent_conversation FROM v_sessions_v1 WHERE task_id = ? ORDER BY opened_at",
+        id,
+      );
+      const said = order.join(" ");
+      expect(
+        rows.map((row) => row.conversation),
+        said,
+      ).toEqual(order.map((name) => `${id}-${name}`));
+      // Worked out from the order alone: each names the conversation before it,
+      // and the first names none.
+      expect(
+        rows.map((row) => row.parent_conversation),
+        said,
+      ).toEqual(order.map((name, place) => (place === 0 ? null : `${id}-${order[place - 1]}`)));
+      // Following it back from the newest reaches the first and stops.
+      const chain: string[] = [];
+      let step: string | null = rows.at(-1)?.conversation ?? null;
+      while (step) {
+        chain.push(step);
+        expect(chain.length, `a cycle in ${said}`).toBeLessThanOrEqual(rows.length);
+        step = rows.find((row) => row.conversation === step)?.parent_conversation ?? null;
+      }
+      expect(chain, said).toEqual(order.map((name) => `${id}-${name}`).reverse());
+      expect(
+        all(db, "SELECT DISTINCT parent_key FROM v_sessions_v1 WHERE task_id = ?", id),
+        said,
+      ).toEqual([{ parent_key: tasks.get("program")?.key }]);
+    }
+  });
+
   it("puts a view back on open when it drifted from views.ts", () => {
     const dir = tempDir();
     const first = openDatabase(dir);
