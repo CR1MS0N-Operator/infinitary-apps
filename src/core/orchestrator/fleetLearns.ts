@@ -16,6 +16,7 @@ import {
   FLEET_LEARNS_WAKE,
   FLEET_MINING_DAILY_CAP,
   FLEET_MINING_DELAY_MS,
+  FLEET_MINING_FILINGS_CAP,
   FLEET_MINING_SWEEP_CAP,
   FLEET_MINING_TITLE_PREFIX,
 } from "@shared/fleetLearns";
@@ -26,6 +27,13 @@ import type { Ticker } from "./ticker";
 
 /** Close reasons whose work taught the fleet something worth mining. */
 const MINED_REASONS = new Set(["landed", "merged", "answered", "finished"]);
+
+/**
+ * Close reasons that say a mining task never did its work, so the closes it
+ * carried go back to pending for another attempt rather than being stamped
+ * mined for a lesson nobody wrote.
+ */
+const RETRY_REASONS = new Set(["failed", "discarded", "cancelled"]);
 
 export type FleetLearnsOptions = {
   db: AppDatabase;
@@ -41,12 +49,17 @@ type MinedRow = {
   mining_task_id: string | null;
   filed_at: number | null;
   mined_at: number | null;
+  attempts: number;
 };
 
-/** The mining task one batch of closes gets, deterministic so a retried filing files nothing twice. */
-export function miningTaskId(taskIds: readonly string[]): string {
+/**
+ * The mining task one batch of closes gets, deterministic so a retried filing
+ * files nothing twice. The attempt number tells a new try after a failed
+ * mining task from the one that failed.
+ */
+export function miningTaskId(taskIds: readonly string[], attempt = 0): string {
   return createHash("sha256")
-    .update(`fleet-learns:${[...taskIds].sort().join(",")}`)
+    .update(`fleet-learns:${attempt}:${[...taskIds].sort().join(",")}`)
     .digest("hex")
     .slice(0, 8);
 }
@@ -120,7 +133,9 @@ export class FleetLearns {
       .all() as { mining_task_id: string }[];
     for (const id of new Set(unmined.map((row) => row.mining_task_id))) {
       const mining = this.options.tasks.get(id);
-      if (mining && mining.closedAt !== null) this.noteMined(id);
+      if (!mining || mining.closedAt === null) continue;
+      if (mining.closedReason && RETRY_REASONS.has(mining.closedReason)) this.requeue(id);
+      else this.noteMined(id);
     }
     const dayStart = now - 24 * 60 * 60 * 1000;
     // i18n-exempt: SQL, never shown
@@ -135,9 +150,9 @@ export class FleetLearns {
     // i18n-exempt: SQL, never shown
     const pending = this.options.db
       .prepare(
-        "SELECT task_id, queued_at, mining_task_id, filed_at, mined_at FROM fleet_learns_mined WHERE filed_at IS NULL ORDER BY filed_at, queued_at LIMIT ?",
+        "SELECT task_id, queued_at, mining_task_id, filed_at, mined_at, attempts FROM fleet_learns_mined WHERE filed_at IS NULL AND attempts < ? ORDER BY filed_at, queued_at LIMIT ?",
       )
-      .all(FLEET_MINING_SWEEP_CAP * 8) as MinedRow[];
+      .all(FLEET_MINING_FILINGS_CAP, FLEET_MINING_SWEEP_CAP * 8) as MinedRow[];
     if (pending.length === 0) return;
     const batch = pending.slice(0, FLEET_MINING_SWEEP_CAP * 4);
     const rows = batch.flatMap((row) => {
@@ -153,14 +168,29 @@ export class FleetLearns {
       for (const row of batch) mark.run(now, row.task_id);
       return;
     }
-    const id = miningTaskId(rows.map((row) => row.id));
-    if (this.options.tasks.get(id)) {
-      // A restart or a retried sweep: the task exists; bind the ledger rows to it.
+    const attempt = batch.reduce((most, row) => Math.max(most, row.attempts), 0);
+    const id = miningTaskId(
+      rows.map((row) => row.id),
+      attempt,
+    );
+    const existing = this.options.tasks.get(id);
+    if (existing && existing.closedAt === null) {
+      // A restart or a retried sweep: the task is still open; bind the ledger rows to it.
       // i18n-exempt: SQL, never shown
       const bind = this.options.db.prepare(
         "UPDATE fleet_learns_mined SET mining_task_id = ?, filed_at = ? WHERE task_id = ? AND filed_at IS NULL",
       );
       for (const row of batch) bind.run(id, now, row.task_id);
+      return;
+    }
+    if (existing) {
+      // This batch's mining task died before its ledger rows were bound, so
+      // the next attempt files a task of its own rather than binding a dead one.
+      // i18n-exempt: SQL, never shown
+      const nextAttempt = this.options.db.prepare(
+        "UPDATE fleet_learns_mined SET attempts = attempts + 1 WHERE task_id = ?",
+      );
+      for (const row of batch) nextAttempt.run(row.task_id);
       return;
     }
     const goal = miningGoal(rows);
@@ -208,6 +238,19 @@ export class FleetLearns {
     this.options.db
       .prepare("UPDATE fleet_learns_mined SET mined_at = ? WHERE mining_task_id = ?")
       .run(this.options.now(), miningTaskIdValue);
+  }
+
+  /**
+   * Return a mining task's closes to pending after it closed without mining,
+   * one attempt further: the sweep then files a new mining task for them.
+   */
+  requeue(miningTaskIdValue: string): void {
+    // i18n-exempt: SQL, never shown
+    this.options.db
+      .prepare(
+        "UPDATE fleet_learns_mined SET mining_task_id = NULL, filed_at = NULL, mined_at = NULL, attempts = attempts + 1 WHERE mining_task_id = ?",
+      )
+      .run(miningTaskIdValue);
   }
 
   /** The mining state of one closed task, for the record and tests. */

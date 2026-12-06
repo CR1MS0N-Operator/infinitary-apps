@@ -4,7 +4,7 @@ The compounding memory of the moonshot plan's fleet-learns part (SCR-334, captai
 
 ## One owner
 
-`FleetLearns` (`src/core/orchestrator/fleetLearns.ts`, wired by `startHomeFleetLearns` in `src/core/services.ts`) is the only writer of the mining ledger, the `fleet_learns_mined` table its migration adds to `firstmate.db`: one row per closed task, when it queued, which mining task covers it, and when that mining ended.
+`FleetLearns` (`src/core/orchestrator/fleetLearns.ts`, wired by `startHomeFleetLearns` in `src/core/services.ts`) is the only writer of the mining ledger, the `fleet_learns_mined` table its migration adds to `firstmate.db`: one row per closed task, when it queued, which mining task covers it, when that mining ended, and how many mining tasks have closed without mining it.
 
 ## The flow
 
@@ -17,6 +17,7 @@ The compounding memory of the moonshot plan's fleet-learns part (SCR-334, captai
    A batch is the oldest pending closes, filed together as one mining task in the project of the first close: several related closes cost one agent instead of one each.
    The task is an internal step (`shape.internal_step`) with its kind declared `retrieval`, so it routes at the cheapest tier and its report is the fleet's answer, never the captain's news; its title begins `Mine what `, and its id derives from the batch, so a restart or a retried sweep files nothing twice.
    It starts through the ordinary when-ready sweep, behind every other start the fleet owes.
+   A mining task that closes without mining - `failed`, `discarded` or `cancelled` - returns the closes it carried to pending, one attempt further, so the sweep files them again as a new mining task; past three filings a close stays in the ledger, unmined and visible, rather than being filed for as long as the failure lasts.
 3. **Mine.**
    The mining crewmate's procedure is the `fleet-mining` skill of the Fleet learns runbook: read each task's record, mine only what it shows - what surprised the crewmate, what the captain corrected, what proof was gathered, what mistake would repeat - publish durable lessons as knowledge findings about `Fleet lesson:` concepts citing the task's report, and report rule and skill candidates in the typed result.
    A task that taught nothing is recorded as nothing; the mining crewmate never edits a project, never writes a direction and never asks the captain anything.
@@ -30,10 +31,10 @@ Whether a close taught anything, what a lesson says, whether a rule is durable a
 
 ## Cost
 
-Mining is bounded by construction: one batch per sweep, ten filings a day, the cheapest retrieval tier, nothing relayed.
+Mining is bounded by construction: one batch per sweep, ten filings a day, three filings per close, the cheapest retrieval tier, nothing relayed.
 The runbook starts off (`startsOff`), so a fresh install mines nothing until the captain turns it on in Settings, Runbooks; turning it off stops new mining, and what the fleet already learned stays, as knowledge does.
 
 ## Tests
 
-`src/core/orchestrator/fleetLearns.test.ts`: a close past the delay queues once, nothing queues while the wake is unasked, one batch files one mining task naming each close, a mining task never mines itself, a discarded close never queues, the daily cap holds a burst cheap, and the mining id is deterministic.
+`src/core/orchestrator/fleetLearns.test.ts`: a close past the delay queues once, nothing queues while the wake is unasked, one batch files one mining task naming each close, a mining task never mines itself, a discarded close never queues, the daily cap holds a burst cheap, a mining task that closes finished stamps its closes mined, a mining task that closes failed files a new one for the same closes, and the mining id is deterministic.
 `src/core/runbooks/runbooks.test.ts` and `src/shared/runbookWords.test.ts` hold the runbook's manifest, reach and words as every built-in's.

@@ -19,3 +19,11 @@ export const FLEET_MINING_SWEEP_CAP = 2;
 
 /** The most mining tasks filed in one day, so a burst of closes stays cheap. */
 export const FLEET_MINING_DAILY_CAP = 10;
+
+/**
+ * How many times one close is filed for mining. A mining task that closes
+ * without mining returns its closes for another attempt; past this many the
+ * close stays in the ledger, unmined and visible, rather than being filed
+ * again for as long as the failure lasts.
+ */
+export const FLEET_MINING_FILINGS_CAP = 3;

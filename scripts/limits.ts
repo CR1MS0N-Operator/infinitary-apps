@@ -933,6 +933,8 @@ export const BASELINE: Record<string, Record<string, string>> = {
   "src/shared/fleetLearns.ts": {
     FLEET_MINING_SWEEP_CAP: "the rest wait for the next five-minute sweep; they file in order",
     FLEET_MINING_DAILY_CAP: "the rest wait for tomorrow; a close is never dropped, only deferred",
+    FLEET_MINING_FILINGS_CAP:
+      "the close stays in the ledger, unmined and visible, and nothing files it again",
   },
   "src/core/accounts/credentialHealth.ts": {
     CREDENTIAL_RENEW_MAX_ATTEMPTS: "proactive renewal stops; a vendor rejection or a remedy still renews",

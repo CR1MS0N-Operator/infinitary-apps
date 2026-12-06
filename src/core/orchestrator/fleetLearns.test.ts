@@ -1,6 +1,7 @@
 import {
   FLEET_MINING_DAILY_CAP,
   FLEET_MINING_DELAY_MS,
+  FLEET_MINING_FILINGS_CAP,
   FLEET_MINING_TITLE_PREFIX,
 } from "@shared/fleetLearns";
 import { describe, expect, it } from "vitest";
@@ -136,7 +137,75 @@ describe("the fleet-learns mining ledger", () => {
     expect(service.state("aaaa1111")).toBeDefined();
   });
 
+  it("files a new mining task for closes whose mining task failed", () => {
+    // Intent: the captain's choice on review INA2-16 - a mining task that
+    // closes without mining returns its closes for another attempt, so a
+    // provider failure does not silently drop them forever.
+    const { service, tasks, closed, pass } = setup();
+    closed("aaaa1111", { title: "fix the login timeout" });
+    pass(FLEET_MINING_DELAY_MS + 1);
+    service.discover();
+    service.sweep();
+    const failedId = service.state("aaaa1111")?.mining_task_id ?? "";
+    expect(failedId).toBeTruthy();
+    tasks.close(failedId, { status: "dropped", reason: "failed", actor: "host" });
+    pass(5 * 60 * 1000);
+    service.sweep();
+    const retried = service.state("aaaa1111");
+    expect(retried?.mined_at).toBeNull();
+    expect(retried?.mining_task_id).toBeTruthy();
+    expect(retried?.mining_task_id).not.toBe(failedId);
+    expect(retried?.attempts).toBe(1);
+    const second = tasks.get(retried?.mining_task_id ?? "");
+    expect(second?.closedAt).toBeNull();
+    expect(second?.goal).toContain("fix the login timeout");
+  });
+
+  it("stops filing a close past its third filing, leaving it visible in the ledger", () => {
+    // Intent: the failed-mining retry is bounded - a failure that lasts does
+    // not file mining tasks for one close forever.
+    const { service, tasks, closed, pass } = setup();
+    closed("aaaa1111");
+    pass(FLEET_MINING_DELAY_MS + 1);
+    service.discover();
+    for (let attempt = 0; attempt < FLEET_MINING_FILINGS_CAP; attempt += 1) {
+      service.sweep();
+      const filed = service.state("aaaa1111")?.mining_task_id ?? "";
+      expect(filed).toBeTruthy();
+      tasks.close(filed, { status: "dropped", reason: "failed", actor: "host" });
+      pass(5 * 60 * 1000);
+    }
+    service.sweep();
+    service.sweep();
+    const state = service.state("aaaa1111");
+    expect(state?.mined_at).toBeNull();
+    expect(state?.filed_at).toBeNull();
+    expect(state?.attempts).toBe(FLEET_MINING_FILINGS_CAP);
+    const filed = tasks.list().filter((row) => row.title.startsWith(FLEET_MINING_TITLE_PREFIX));
+    expect(filed).toHaveLength(FLEET_MINING_FILINGS_CAP);
+  });
+
+  it("stamps a close mined when its mining task finishes, retrying nothing", () => {
+    const { service, tasks, closed, pass } = setup();
+    closed("aaaa1111");
+    pass(FLEET_MINING_DELAY_MS + 1);
+    service.discover();
+    service.sweep();
+    const minedId = service.state("aaaa1111")?.mining_task_id ?? "";
+    tasks.close(minedId, { status: "done", reason: "finished", actor: "host" });
+    pass(5 * 60 * 1000);
+    service.sweep();
+    const mined = service.state("aaaa1111");
+    expect(mined?.mined_at).toBeTypeOf("number");
+    expect(mined?.mining_task_id).toBe(minedId);
+    expect(mined?.attempts).toBe(0);
+  });
+
   it("files at most the daily cap in one day", () => {
+    // Intent: the cost-bounded scenario - a burst of closes is held cheap by
+    // the daily cap. Enough closes seed more than the cap's worth of batches
+    // (one batch is at most eight rows), so filing without cap enforcement
+    // would run past the cap and fail this test.
     // Intent: the cost-bounded scenario - a burst of closes is held cheap by
     // the daily cap. Enough closes seed more than the cap's worth of batches
     // (one batch is at most eight rows), so filing without cap enforcement
@@ -186,5 +255,7 @@ describe("minable and the mining brief", () => {
     expect(goal).toContain('INF-2 "two"');
     expect(miningTaskId(["a", "b"])).toBe(miningTaskId(["b", "a"]));
     expect(miningTaskId(["a", "b"])).not.toBe(miningTaskId(["a", "c"]));
+    // A retry after a failed mining task files a task of its own.
+    expect(miningTaskId(["a", "b"], 1)).not.toBe(miningTaskId(["a", "b"]));
   });
 });

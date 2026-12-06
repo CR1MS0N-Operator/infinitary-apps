@@ -16,6 +16,7 @@ import {
 import { computerCleanupStaysOn } from "./computerCleanupMigration";
 import { addOriginalCaptainText } from "./correctionMigrations";
 import type { AppDatabase } from "./db";
+import { migrateFleetLearnsLedger } from "./fleetLearnsMigration";
 import {
   addCrewResponses,
   addProviderRefusals,
@@ -1676,21 +1677,8 @@ export const MIGRATIONS: readonly Migration[] = [
   addReviewGateColumn,
   addJobEnds,
   guardReaderOffers,
-  // The fleet-learns mining ledger (docs/fleet-learns.md): each task close
-  // the host queued for mining, what its mining task is and when it ended.
-  // `FleetLearns` is the only writer; no published view reads it. Dropping
-  // the table reverses it.
-  // i18n-exempt: SQL, never shown
-  `CREATE TABLE IF NOT EXISTS fleet_learns_mined (
-    task_id TEXT PRIMARY KEY,
-    queued_at INTEGER NOT NULL,
-    mining_task_id TEXT,
-    filed_at INTEGER,
-    mined_at INTEGER
-  ) WITHOUT ROWID;
-  CREATE INDEX IF NOT EXISTS fleet_learns_pending ON fleet_learns_mined (filed_at, queued_at);
-  CREATE INDEX IF NOT EXISTS fleet_learns_unmined ON fleet_learns_mined (mined_at) WHERE mined_at IS NULL;
-  CREATE INDEX IF NOT EXISTS fleet_learns_filed ON fleet_learns_mined (filed_at) WHERE filed_at IS NOT NULL;`,
+  // The fleet-learns mining ledger (docs/fleet-learns.md); its own comment says what and how to undo it.
+  migrateFleetLearnsLedger,
 ];
 
 export function addPluginKind(db: AppDatabase): void {
