@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "session-corrupt-line-skip",
+      "reason": "Internal: a corrupt line in a session's record is now passed over and named once in the app's own log, instead of repeating an error on every session event; nothing a person sees on screen changes, and no observation is invented for the line it could not read."
+    }
+  ]
+}
