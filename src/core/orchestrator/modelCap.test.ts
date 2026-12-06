@@ -1,0 +1,113 @@
+/**
+ * The captain's words for the plan part `model-caps` (INA2-23, "Approve and
+ * build"): "limit devin ... to a max amount of concurrent workers through
+ * that single subscription/api and model ... so that we can still use Devin
+ * heavily ... instead of having all devin/swe-2-1 and all of our work getting
+ * paused", and the plan's own review note: "It gates every start, and the
+ * ready sweep must not deadlock on it."
+ *
+ * Each case drives a real CrewSupervisor through the crew harness
+ * (tests/helpers/crewHarness.ts) on one routed model, and reads the record:
+ * a start the cap holds writes the wait and starts nothing, the sweep a
+ * turn's end runs starts that task once the seat frees, and a model with no
+ * cap is placed exactly as before.
+ */
+import { describe, expect, it } from "vitest";
+import {
+  endTurn,
+  fakeCrewmate,
+  fakeCrewTimersEachTest,
+  intentOf,
+  setup,
+  tick,
+} from "../../../tests/helpers/crewHarness";
+import { seedTask } from "../tasks/seedTask";
+
+fakeCrewTimersEachTest();
+
+const MODEL = { provider: "fm-mock", id: "swe-2-1" };
+const WORK = intentOf("work");
+
+/** One supervisor whose routes pick `MODEL`, with the cap the case asks for. */
+function onModel(cap?: number) {
+  return setup(fakeCrewmate({ model: MODEL }), {
+    routedModel: MODEL,
+    ...(cap === undefined ? {} : { modelCap: () => cap }),
+    modelName: () => "Devin",
+  });
+}
+
+describe("a model at its cap", () => {
+  it("holds the second start in words, naming the model and the turns it runs", async () => {
+    const { supervisor, tasks, events } = onModel(1);
+    const first = await supervisor.intake.commission({ title: "First", intent: WORK });
+    await tick();
+    expect(tasks.get(first.taskId)?.status).toBe("active");
+
+    const second = await supervisor.intake.commission({ title: "Second", intent: WORK });
+    await tick();
+    // Nothing was claimed, so it waits, with the cap as its reason.
+    expect(tasks.get(second.taskId)?.status).toBe("open");
+    expect(tasks.get(second.taskId)?.shape?.placement_wait).toMatchObject({
+      kind: "room",
+      words:
+        "Waiting: Devin is already running 1 crewmate turn, the most it may run at once, and a running turn is never paused to make room. Existing work stays where it started.",
+    });
+    // Said once, so a person reads why it waits.
+    expect(events).toContainEqual(
+      expect.objectContaining({
+        type: "firstmate_note",
+        taskId: second.taskId,
+        text: expect.stringContaining("Devin is already running 1 crewmate turn"),
+      }),
+    );
+    // The turn that filled the seat was never paused to make room.
+    expect(tasks.get(first.taskId)?.status).toBe("active");
+  });
+
+  it("starts the waiting task once a turn on that model ends, with no click", async () => {
+    const crewmate = fakeCrewmate({ model: MODEL });
+    const { supervisor, tasks } = setup(crewmate, {
+      routedModel: MODEL,
+      modelCap: () => 1,
+      modelName: () => "Devin",
+    });
+    const first = await supervisor.intake.commission({ title: "First", intent: WORK });
+    await tick();
+    const second = await supervisor.intake.commission({ title: "Second", intent: WORK });
+    await tick();
+    expect(tasks.get(second.taskId)?.status).toBe("open");
+
+    // The turn's end frees the seat and runs the ready sweep, which starts what it held.
+    await endTurn(crewmate, first.taskId, "First is done.");
+    await tick();
+    expect(tasks.get(second.taskId)?.status).toBe("active");
+    expect(tasks.get(second.taskId)?.shape?.placement_wait).toBeUndefined();
+  });
+
+  it("starts every task as before when the model has no cap", async () => {
+    const { supervisor, tasks } = onModel(undefined);
+    const first = await supervisor.intake.commission({ title: "First", intent: WORK });
+    await tick();
+    const second = await supervisor.intake.commission({ title: "Second", intent: WORK });
+    await tick();
+    expect([first.taskId, second.taskId].map((id) => tasks.get(id)?.status)).toEqual([
+      "active",
+      "active",
+    ]);
+    expect(tasks.get(second.taskId)?.shape?.placement_wait).toBeUndefined();
+  });
+
+  it("counts a start that has claimed its task before a session exists", async () => {
+    // Two starts on one model at its cap could both pass while neither has a
+    // runtime to count, so the claim reserves the seat (`CrewStarts.reserveSeat`).
+    const { supervisor, tasks } = onModel(1);
+    const claimed = seedTask(tasks, { id: "claimed", title: "Claimed", status: "running" });
+    supervisor.starts.reserveSeat(claimed.id, MODEL);
+
+    const second = await supervisor.intake.commission({ title: "Second", intent: WORK });
+    await tick();
+    expect(tasks.get(second.taskId)?.status).toBe("open");
+    expect(tasks.get(second.taskId)?.shape?.placement_wait?.kind).toBe("room");
+  });
+});

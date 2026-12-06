@@ -87,6 +87,18 @@ const reasoningOverridesSchema = z.record(
   z.partialRecord(slotSchema, reasoningChoiceSchema),
 );
 
+/** The bounds Settings offers: below 1 no turn could ever start, and past 32 no crew has 32 seats. */
+export const MODEL_CAP_MIN = 1;
+export const MODEL_CAP_MAX = 32;
+
+/**
+ * How many crewmate turns one offering may run at once. An offering with no
+ * cap is uncapped, since the number is the person's own choice and a default
+ * would quietly slow their crew.
+ */
+export const modelCapSchema = z.number().int().min(MODEL_CAP_MIN).max(MODEL_CAP_MAX);
+export type ModelCap = z.infer<typeof modelCapSchema>;
+
 export const modelSlotsStateSchema = z.object({
   version: z.literal(1),
   /** offering → slots. An absent key or an empty array is OFF: never auto-picked, still pinnable. */
@@ -97,6 +109,8 @@ export const modelSlotsStateSchema = z.object({
   reasoning: reasoningOverridesSchema.optional(),
   /** Per offering, shared by every account; absent means Standard. */
   speed: z.record(z.string(), crewSpeedSchema).optional(),
+  /** Per offering: how many crewmate turns it runs at once (`modelCapSchema`); absent means uncapped. */
+  caps: z.record(z.string(), modelCapSchema).optional(),
   /**
    * offering → when it arrived as announced news (epoch ms), for the board's
    * "new" mark. Saved, so a later catalog read or a restart keeps the mark
@@ -416,6 +430,8 @@ export const slotModelViewSchema = z.object({
   label: z.string(),
   /** empty = off (in no slot); may carry more than one. */
   slots: z.array(slotSchema),
+  /** How many crewmate turns this model runs at once; absent means uncapped. */
+  cap: modelCapSchema.optional(),
   reasoningCapabilities: reasoningCapabilitiesSchema.optional(),
   speed: crewSpeedSchema.optional(),
   /** Union of fresh account capabilities, not a promise about a routed account. */

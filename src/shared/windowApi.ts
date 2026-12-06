@@ -1006,6 +1006,8 @@ export type FirstmateApi = {
     /** Adds or removes one slot from an offering's membership; returns the refreshed view. */
     setSlotMembership: (key: string, slot: Slot, on: boolean) => Promise<ModelSlotsView>;
     setSpeed: (key: string, speed: CrewSpeed) => Promise<ModelSlotsView>;
+    /** How many crewmate turns one offering runs at once; null clears its cap. */
+    setCap: (key: string, cap: number | null) => Promise<ModelSlotsView>;
     setReasoning: (
       key: string,
       slot: Slot,

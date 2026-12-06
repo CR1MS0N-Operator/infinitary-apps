@@ -257,6 +257,14 @@ export function placementPremiumModelWait(model: string): PlacementWait {
   return { kind: "model", words: englishOf(fact), said: fact };
 }
 /**
+ * A task whose model already runs the most crewmate turns it may (`modelCapSchema`),
+ * saved as a fact beside its English: it waits, and no running turn is paused.
+ */
+export function placementModelFullWait(model: string, count: number): PlacementWait {
+  const fact = saidPart("placeModelFullWait", { model, count });
+  return { kind: "room", words: englishOf(fact), said: fact };
+}
+/**
  * A task whose project no account serving it may run (docs/subscriptions-tab.md,
  * "Use on"): every account it could use leaves its project out. It waits as
  * a spent allowance does, saved as a fact beside its English.

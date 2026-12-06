@@ -1,6 +1,10 @@
 {
   "placeAs": "以 {user} 身份",
   "placeHere": "在这里",
+  "placeModelFullWait": {
+    "plural": "count",
+    "other": "等待中：{model} 已经在运行 {count} 个队友回合，这是该模型的上限，而正在进行的回合绝不会为了腾出位置而暂停。已有的工作留在开始的地方。"
+  },
   "placeOn": "在 {computer} 上",
   "placeOnOther": "在另一台电脑上",
   "placeOther": "另一台电脑",

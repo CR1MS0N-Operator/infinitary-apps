@@ -619,6 +619,8 @@ export function createApi(ipc: BridgeIpc, files: BridgeFiles): FirstmateApi {
         ),
       setSpeed: (key, speed) =>
         readableRequest("inf:models:speed:set", () => invoke("inf:models:speed:set", key, speed)),
+      setCap: (key, cap) =>
+        readableRequest("inf:models:cap:set", () => invoke("inf:models:cap:set", key, cap)),
       setReasoning: (key, slot, level) =>
         readableRequest("inf:models:reasoning:set", () =>
           invoke("inf:models:reasoning:set", key, slot, level),

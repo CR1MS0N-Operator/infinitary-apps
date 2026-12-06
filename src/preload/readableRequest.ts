@@ -22,6 +22,10 @@ export const REQUEST_COPY = {
     prefix: "",
   },
   "inf:models:speed:set": { fallback: "Could not save crew speed. Please try again.", prefix: "" },
+  "inf:models:cap:set": {
+    fallback: "Could not save how many crewmates work through this model. Please try again.",
+    prefix: "",
+  },
   "inf:models:reasoning:set": {
     fallback: "Could not save reasoning. Please try again.",
     prefix: "",

@@ -1,0 +1,19 @@
+{
+  "entries": [
+    {
+      "id": "model-crew-cap",
+      "kind": "feature",
+      "title": "Limit how many crewmates work through one model",
+      "body": "In Models, give a model a number of crewmates that may work through it at once, shared by every account that offers it. Set it on the model's panel under Crewmates at once, or on the model's line inside a custom API. A model with no number is unlimited, which is how every model starts. When the model already runs that many, new work on it waits and says why, and nothing already running is paused. The moment one of those turns ends, the waiting task starts by itself, so a heavily used model never holds up your other work.",
+      "area": "subscriptions",
+      "picture": {
+        "dark": "model-crew-cap-dark.webp",
+        "light": "model-crew-cap-light.webp",
+        "alt": "A model's panel in Settings → Intelligence → Models with the field Crewmates at once set to 5, under its intelligence levels"
+      },
+      "docsSite": ["subscriptions-and-quota"],
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

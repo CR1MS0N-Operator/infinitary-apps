@@ -132,6 +132,7 @@ export const PANEL_SETTINGS: Record<ActionName, PanelSetting> = {
   "firstmate-model": { unreadable: "unchecked" },
   "firstmate-account": { unreadable: "names" },
   "crew-slots": { unreadable: "unchecked" },
+  "crew-cap": { unreadable: "unchecked" },
   "crew-speed": { unreadable: "unchecked" },
   "crew-reasoning": { unreadable: "unchecked" },
   "crew-slots-reset": { unreadable: "unchecked" },

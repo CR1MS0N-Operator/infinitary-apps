@@ -552,6 +552,16 @@ export function createCatalogDispatch({
         const { op, direction } = result as InvokeResponse<"inf:knowledge:direction:set">;
         trail(name, { op, text: direction.text }, actor);
         services.corrections?.cases.saved(direction.id);
+      } else if (name === "crew-cap") {
+        const old = before.get(name) as InvokeResponse<"inf:models:slots">;
+        const prior = [...old.models, ...old.byName].find(
+          (model) => `${model.provider}/${model.id}` === args[0],
+        );
+        trail(name, { key: args[0], cap: args[1] }, actor, {
+          target: String(args[0]),
+          from: prior?.cap === undefined ? "no cap" : String(prior.cap),
+          to: args[1] === null ? "no cap" : String(args[1]),
+        });
       } else if (name === "crew-reasoning") {
         trail(name, { key: args[0], slot: args[1], level: args[2] }, actor);
       } else if (name === "crew-slots-reset") {

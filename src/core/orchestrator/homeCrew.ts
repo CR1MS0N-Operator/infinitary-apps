@@ -152,7 +152,7 @@ export function startHomeCrew({
   automaticPlacement: AutomaticPlacement;
   host: HostCapabilities;
   programQuestions: Pick<ProgramQuestions, "answerJson">;
-  slots: Pick<ModelSlots, "speed" | "nameOf" | "slotsOf">;
+  slots: Pick<ModelSlots, "speed" | "cap" | "nameOf" | "slotsOf">;
   settings: SettingsStore;
   homePersonalSet: Pick<HomePersonalSet, "current">;
   runbooks: Runbooks;
@@ -259,6 +259,7 @@ export function startHomeCrew({
     answerJson: (caller, instruction, text, signal) =>
       programQuestions.answerJson(caller, instruction, text, signal),
     crewSpeed: (model) => slots.speed(model),
+    modelCap: (model) => slots.cap(model),
     modelName: (model) => slots.nameOf(model),
     personalResourcesEnabled: () => settings.getPersonalResourcesEnabled(),
     summaryPoint: () => settings.getSummaryPoint(),

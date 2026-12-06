@@ -18,6 +18,8 @@ source:
     "7018e53e6dc805ec"
   "#choose-which-account-does-what":
     "8049cabb52c45143"
+  "#a-model-at-its-cap":
+    "685b8bd1124b2e9c"
   "#new-models":
     "b1f2cf4c64080fe7"
   "#when-an-allowance-runs-out":
@@ -189,6 +191,21 @@ Darf kein Konto ein Projekt ausführen, wartet seine Arbeit, und eine Zeile in d
 
 Wenn du zwei oder mehr Konten des Anbieters hast, den dein erster Offizier nutzt, lässt dich Einstellungen wählen, auf welchem dein erster Offizier antwortet.
 Ein Etikett **Offizier** markiert dieses Konto.
+
+## Ein Modell an seiner Obergrenze {#a-model-at-its-cap}
+
+Du kannst Infinitary sagen, dass nur wenige Crewmitglieder gleichzeitig durch ein Modell arbeiten, egal wie viele Konten oder Schwierigkeitsstufen es anbieten.
+So nimmt ein stark genutztes Modell nicht jede Aufgabe an sich, sobald sein Anbieter langsamer wird oder sein Kontingent zur Neige geht, und der Rest deiner Crew arbeitet weiter.
+Die Zahl gehört zum Modell selbst: Sie gilt für jedes Konto, das es anbietet.
+
+Stell sie in **Modelle** im Panel des Modells unter **Crewmate gleichzeitig** ein, oder auf der Zeile des Modells in einer eigenen API.
+Lass das Feld leer für kein Limit, womit jedes Modell beginnt; höchstens nimmt es 32.
+Drück die Eingabetaste oder verlass das Feld, um zu speichern, und dieselbe Zahl erscheint dann an beiden Stellen.
+
+Wenn das Modell bereits so viele Crewmitglieder ausführt, wartet neue Arbeit daran, statt zu beginnen.
+Die Aufgabe sagt in Worten, warum: dass das Modell bereits so viele Runden von Crewmitgliedern ausführt, das Maximum für dieses Modell.
+Nichts, was schon läuft, wird angehalten oder gestoppt, um Platz zu machen.
+Sobald eine dieser Runden endet, beginnt die wartende Aufgabe von selbst, sodass ein beschäftigtes Modell deine andere Arbeit nie aufhält.
 
 ## Neue Modelle {#new-models}
 

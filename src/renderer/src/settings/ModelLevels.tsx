@@ -23,6 +23,7 @@ import {
   usedLine,
 } from "./levelDrops";
 import { MODELS_WORDS, removeFromLevelOnly } from "./modelsWords";
+import { CapControl } from "./CapControl";
 import { ReasoningControl } from "./ReasoningControl";
 import { SpeedControl } from "./SpeedControl";
 import "./models.css";
@@ -174,6 +175,7 @@ export function ModelLevels({
   onSetSlotMembership,
   onSetReasoning,
   onSetSpeed,
+  onSetCap,
 }: {
   models: SlotModelView[];
   byName: SlotModelView[];
@@ -184,6 +186,8 @@ export function ModelLevels({
   /** Resolves false when the write was refused, so a move stops after its first half. */
   onSetSlotMembership: (key: string, slot: Slot, on: boolean) => Promise<boolean>;
   onSetSpeed?: (key: string, speed: CrewSpeed) => Promise<boolean>;
+  /** How many crewmate turns this model runs at once; null clears its cap. */
+  onSetCap?: (key: string, cap: number | null) => Promise<boolean>;
   onSetReasoning?: (key: string, slot: Slot, value: ReasoningChoice | null) => Promise<boolean>;
 }) {
   const [selectedKey, setSelectedKey] = useState<string | null>(null);
@@ -616,6 +620,12 @@ export function ModelLevels({
           })}
         </fieldset>
         <SpeedControl model={model} onSave={onSetSpeed} />
+        <CapControl
+          modelLabel={model.label}
+          cap={model.cap}
+          onSave={onSetCap ? (cap) => onSetCap(offeringKey(model), cap) : undefined}
+          withNote
+        />
         <div className="fm-models-panel-row">
           <div>
             <span>

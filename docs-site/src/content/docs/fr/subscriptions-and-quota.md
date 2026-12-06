@@ -18,6 +18,8 @@ source:
     "7018e53e6dc805ec"
   "#choose-which-account-does-what":
     "8049cabb52c45143"
+  "#a-model-at-its-cap":
+    "685b8bd1124b2e9c"
   "#new-models":
     "b1f2cf4c64080fe7"
   "#when-an-allowance-runs-out":
@@ -189,6 +191,21 @@ Quand aucun compte ne peut faire tourner un projet, son travail attend, et une l
 
 Quand vous avez au moins deux comptes du fournisseur qu’utilise votre second, les Réglages vous laissent choisir celui sur lequel votre second répond.
 Une étiquette **second** signale ce compte.
+
+## Un modèle à son maximum {#a-model-at-its-cap}
+
+Vous pouvez demander à Infinitary de ne faire travailler que quelques coéquipiers à la fois avec un modèle, quel que soit le nombre de comptes ou de niveaux d’intelligence qui le proposent.
+Ainsi, un modèle très utilisé ne prend pas tout le travail dès que son fournisseur ralentit ou que son allocation s’épuise, et le reste de votre équipage continue.
+Le nombre appartient au modèle lui-même : il est partagé par tous les comptes qui le proposent.
+
+Réglez-le dans **Modèles**, sur le panneau du modèle, sous **Coéquipiers à la fois**, ou sur la ligne du modèle dans une API personnalisée.
+Laissez le champ vide pour aucune limite, ce dont chaque modèle part ; le plus qu’il prend est 32.
+Appuyez sur Entrée ou quittez le champ pour enregistrer, et le même nombre apparaît alors aux deux endroits.
+
+Quand le modèle fait déjà tourner autant de coéquipiers, le nouveau travail attend au lieu de démarrer.
+La tâche dit pourquoi en mots : que le modèle fait déjà tourner autant de tours de coéquipiers, le maximum de ce modèle.
+Rien de ce qui tourne déjà n’est mis en pause ni arrêté pour faire de la place.
+Dès qu’un de ces tours se termine, la tâche en attente démarre d’elle-même, si bien qu’un modèle occupé ne bloque jamais votre autre travail.
 
 ## Nouveaux modèles {#new-models}
 

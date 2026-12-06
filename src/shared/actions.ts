@@ -1301,6 +1301,20 @@ const actionLines = {
     readValue: (c) => ({ slots: c }),
     done: (v) => `${v.key}: ${SPEED_NAMES[crewSpeedSchema.parse(v.speed)]}`,
   },
+  "crew-cap": {
+    area: "intelligence",
+    tier: "asked",
+    change: "inf:models:cap:set",
+    current: "inf:models:slots",
+    value: z.strictObject({
+      key: z.string().regex(/^[^/]+\/.+$/),
+      cap: z.number().int().min(1).max(32).nullable(),
+    }),
+    line: "Cap how many crewmate turns one provider/model offering runs at once, so work that model cannot take waits in words instead of starting; null clears the cap.",
+    toRequest: (v) => [v.key, v.cap],
+    readValue: (c) => ({ slots: c }),
+    done: (v) => `${v.key}: ${v.cap === null ? "no cap" : `${v.cap} at once`}`,
+  },
   "crew-reasoning": {
     area: "intelligence",
     tier: "asked",

@@ -1181,6 +1181,10 @@ export class CrewTurns {
         .catch(() => undefined);
     // Every idle boundary runs the one reconciler the tick runs.
     this.core.ladder.reconcileIdleTask(task.id, this.core.now());
+    // A turn's end frees its seat on the model it ran on, so the ready sweep
+    // starts the task that model's cap held (`modelCapHold`). A close runs it
+    // for the same reason (FI3-250), and the watch coalesces overlapping sweeps.
+    void this.core.watch.sweepGates(this.core.now());
     // The captain's kept merge approval runs once the crewmate's turn is
     // over; a no-op when none stands (FI3-304).
     void this.core.settling.kept.runMergeAuthorization(task.id).catch((caught: unknown) => {

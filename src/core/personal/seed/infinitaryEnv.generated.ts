@@ -1457,6 +1457,7 @@ declare module "@infinitary/contracts" {
     | "card-size"
     | "copy-stop"
     | "cost-limit"
+    | "crew-cap"
     | "crew-grouping"
     | "crew-model-names"
     | "crew-reasoning"

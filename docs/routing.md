@@ -133,6 +133,19 @@ An older computer, one that cannot be asked only to reattach (`reattach-only-ope
 The wait ends when the task's routing choice, the levels, the pins, the slot record, whether this Mac's pool was read, any account's allowance - each of its scopes spent or not, or on credits, as the account pick reads it - the models this Mac's accounts list, what that computer last said of its sign-ins or a cut-off there whose reset passed, whether it opens only what it holds, or whether it holds the task's conversation open change, or when the task closes, and the next message or sweep tries again; a waiting restart is delivered then even with no crewmate held.
 A move, a stop, a quit or a close that takes the task while it routes supersedes the reopen: it opens nothing, and the account it picked is recorded only with a move it commits.
 
+## A model at its cap
+
+One model can be asked to run only so many crewmate turns at once, however many accounts and levels offer it: the captain's words, "limit devin ... to a max amount of concurrent workers through that single subscription/api and model ... so that we can still use Devin heavily".
+The number belongs to the model, never to an account or a level, and is saved with the slot record (`ModelSlots.cap`, `modelSlotsStateSchema.caps` by `provider/model`); absent, the model is uncapped, and the range is 1 to 32 (`MODEL_CAP_MIN`, `MODEL_CAP_MAX`).
+A person sets it on the model's row in Settings → Intelligence → Models, or on its line in a custom connection (`CapControl`), and the first mate sets it by the `crew-cap` tool.
+
+The cap is read in the one place a start claims its task (`CrewStarts.dispatchOnce`, after routing names the model, so a Settings pin or a named model waits exactly as a level's own pick does), and after a model is found for the task: a model already running that many turns starts nothing, and the task waits in words naming the model and how many turns it runs, saying that a running turn is never paused to make room (`placementModelFullWait`, `heldForModelCap` in `src/core/orchestrator/modelCapHold.ts`).
+The wait ends when a turn on that model ends: its end runs the ready sweep again, so the next waiting task starts by itself, with no click and no retry.
+Nothing running is ever preempted or paused for a task past the cap, and a task the cap holds keeps its place in the sweep's order.
+
+A turn counts as a seat by the model its session opened on, read as busy or streaming, so a turn that moved counts where it really runs.
+A start that has claimed its record and not yet opened a session has nothing to count, so its claim reserves the seat instead (`CrewStarts.reserveSeat`), and the reservation stops counting the moment the runtime exists: two starts on one model at its cap can never both pass, and no seat is ever counted twice.
+
 ## A start a spent allowance stops
 
 A start whose level found nothing because an allowance at that level is spent where the task runs - this Mac, or a computer that runs work - fails with words naming the cause (`SpentStart`, `src/core/orchestrator/spentStarts.ts`): that computer, the spent provider, the level, when the first spent allowance resets, and up to three models signed in there whose allowance is not spent, which the level's ladder never reached ("Mac mini's Claude allowance for hard tasks is spent; it resets 11pm.

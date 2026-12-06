@@ -149,6 +149,21 @@ When no account may run a project, its work waits, and a line in your feed says 
 When you have two or more accounts of the provider your first mate uses, Settings lets you pick which one your first mate answers on.
 A **firstmate** tag marks that account.
 
+## A model at its cap
+
+You can tell Infinitary to run only a few crewmates through one model at a time, however many accounts or intelligence levels offer it.
+That keeps one heavily used model from taking every task once its provider slows down or its allowance runs low, while the rest of your crew keeps working.
+The number belongs to the model itself: it is shared by every account that offers it.
+
+Set it in **Models**, on the model's own panel, under **Crewmates at once**, or on the model's line inside a custom connection.
+Leave the field empty for no limit, which is what every model starts with; the most it takes is 32.
+Press Enter or leave the field to save it, and the same number then shows in both places.
+
+When the model already runs that many crewmates, new work on it waits instead of starting.
+The task says why in words: that the model already runs that many crewmate turns, the most it may run at once.
+Nothing that is already running is paused or stopped to make room.
+As soon as one of those turns ends, the waiting task starts by itself, so a busy model never holds up your other work.
+
 ## New models
 
 When a provider starts offering one of your accounts a new model, it appears under **Not in use** in **Models**, and a line in your feed says so.
