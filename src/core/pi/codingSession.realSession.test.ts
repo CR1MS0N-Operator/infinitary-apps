@@ -433,8 +433,13 @@ describe("the Pi coding session's production contract", () => {
       string,
       unknown
     >;
-    expect(options.tools).toEqual([...CREWMATE_TOOLS, "emit_card"]);
-    expect(customToolNames(options)).toEqual(["emit_card"]);
+    // Unfenced sessions shadow Pi's builtin read with the 48 KB byte-capped wrapper.
+    expect(options.tools).toEqual([
+      ...CREWMATE_TOOLS.filter((name) => name !== "read"),
+      "emit_card",
+      "read",
+    ]);
+    expect(customToolNames(options)).toEqual(["emit_card", "read"]);
   });
 
   // INF-2223: a failed stop is not proof that a backend released its store.
@@ -474,20 +479,21 @@ describe("the Pi coding session's production contract", () => {
     }
   });
 
-  it("lets a custom tool shadow a builtin by name (R2: the event-driven bash)", async () => {
+  it("lets a custom tool shadow a builtin by name (R2: the event-driven bash and capped read)", async () => {
     const runBash = vi.fn(async () => ({ kind: "done" }) as unknown as BashOutcome);
     await openCodingSession({ ...spec, toolNames: ["emit_card"], runBash });
     const options = (piMocks.createAgentSession.mock.calls.at(-1) as unknown[])[0] as Record<
       string,
       unknown
     >;
-    // Pi's blocking builtin bash steps aside; the name appears exactly once,
-    // pointing at the custom tool.
+    // Pi's blocking builtin bash and uncapped read step aside; each name appears
+    // exactly once, pointing at the custom tool.
     expect(options.tools).toEqual([
-      ...CREWMATE_TOOLS.filter((name) => name !== "bash"),
+      ...CREWMATE_TOOLS.filter((name) => name !== "read" && name !== "bash"),
       "emit_card",
+      "read",
       "bash",
     ]);
-    expect(customToolNames(options)).toEqual(["emit_card", "bash"]);
+    expect(customToolNames(options)).toEqual(["emit_card", "read", "bash"]);
   });
 });

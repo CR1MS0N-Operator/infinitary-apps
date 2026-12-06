@@ -1,0 +1,14 @@
+{
+  "entries": [
+    {
+      "id": "cap-single-tool-result-size",
+      "kind": "fix",
+      "area": "crewmates",
+      "title": "Crewmates cap oversized file reads and command output to avoid runaway token spend",
+      "body": "A single file read or shell command result returned to a crewmate is now capped at 48 KB with continuation guidance, so oversized outputs cannot flood a session's context.",
+      "noPicture": "The output cap runs inside a crewmate's tool calls with no visible change on screen.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

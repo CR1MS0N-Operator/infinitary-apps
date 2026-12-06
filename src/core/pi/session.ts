@@ -69,7 +69,7 @@ import { typedWordsBlocks } from "./typedWordsBlocks";
 export { PI_CONTROL_PROFILE } from "./controlProfile";
 
 import { createEventBashTool, type EventBashInput } from "./bashTool";
-import { fencedPiReadTools } from "./fencedTools";
+import { createCappedReadToolDefinition, fencedPiReadTools } from "./fencedTools";
 import { inputTokens, LOCAL_CONTEXT_RESERVE, localInputFits } from "./ollamaStream";
 import {
   measuredCounts,
@@ -1550,11 +1550,12 @@ async function openCoding(
 
   const runBash = deps.runBash;
   // A fenced session has only reads confined to its working copy: none of
-  // Pi's own set, and no shell.
+  // Pi's own set, and no shell. Unfenced sessions shadow Pi's read with the
+  // 48 KB byte-capped wrapper so oversized reads cannot enter context.
   const customTools: ToolDefinition[] = [
     ...piToolsOf(spec.tools),
     ...ownTools,
-    ...(spec.fenced ? fencedPiReadTools(spec.cwd) : []),
+    ...(spec.fenced ? fencedPiReadTools(spec.cwd) : [createCappedReadToolDefinition(spec.cwd)]),
     ...(runBash && !spec.fenced
       ? [
           createEventBashTool((input) =>

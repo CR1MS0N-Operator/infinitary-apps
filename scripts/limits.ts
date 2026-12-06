@@ -576,6 +576,11 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
   "src/core/pi/personalizeTool.ts": {
     SURFACES_CONTEXT_LIMIT: physical("the rest are a count; an unknown id is refused with every id"),
   },
+  "src/core/pi/toolResultCap.ts": {
+    MAX_TOOL_RESULT_BYTES: physical(
+      "read output truncates at complete lines with offset= continuation; bash output keeps the header and tail with guidance to redirect and read with offset/limit",
+    ),
+  },
   "src/core/placed/computerChoice.ts": {
     DIRECTIONS_BUDGET_CHARS: outside("whole directions past it are left out and counted on the question"),
   },
