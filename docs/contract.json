@@ -10246,6 +10246,7 @@
                       "github",
                       "gitlab",
                       "bitbucket",
+                      "forgejo",
                       "git"
                     ]
                   },

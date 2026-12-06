@@ -9,8 +9,8 @@ import type { JobManager } from "../jobs/jobManager";
 import type { AccountStore } from "../models/accountStore";
 import type { AppPaths } from "../paths";
 import { createPiSessionFactory } from "../pi/sessionFactory";
-import type { CompositionLaunch } from "../storage/compositionStore";
 import { claudeStoreDirOf } from "../quota/homeQuota";
+import type { CompositionLaunch } from "../storage/compositionStore";
 import { BoundsWatcher, type SessionClock } from "./bounds";
 import type { SessionFactories } from "./session";
 
