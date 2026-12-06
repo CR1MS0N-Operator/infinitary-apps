@@ -392,8 +392,6 @@ export class CrewStarts {
       openReads: new OpenReads(this.core.now),
     };
     this.core.tasks.set(taskId, task);
-    // The runtime counts this seat from here, so it is never counted twice.
-    this.core.starts.capSeats.release(taskId);
     this.core.facts.broadcastCrewCounts();
 
     // Create workspace and session before resolving, so a spawn failure
@@ -648,6 +646,8 @@ export class CrewStarts {
         (model) => stopUnaskedPremium(this.core, taskId, model),
       );
       task.session = session;
+      // The session counts this seat from here, so it is never counted twice.
+      this.core.starts.capSeats.release(taskId);
       // Done can close the task while its session opens. Check before the
       // dispatch write, with no await between the check and the write.
       this.core.sessions.endIfLetGo(task);
@@ -787,6 +787,8 @@ export class CrewStarts {
         // order and demand; the next attempt reconciles this same preparation.
         // A typed loss counts toward the second-loss word above all the same.
         this.core.tasks.delete(taskId);
+        // A start that failed before its session opened still held this seat.
+        this.core.starts.capSeats.release(taskId);
         this.core.options.tasks.starts.returnStart(taskId, {
           kind: "retry",
           text: UNCONFIRMED_START_RETURNED,
@@ -825,6 +827,8 @@ export class CrewStarts {
       await task.unsubscribe?.();
       task.session?.dispose();
       this.core.tasks.delete(taskId);
+      // A start that failed before its session opened still held this seat.
+      this.core.starts.capSeats.release(taskId);
       this.core.cards.deleteRowsForTask(taskId);
       if (task.workspace && !keep)
         await this.core.options.workspace.removeTaskWorktree(task.workspace).catch(() => {});

@@ -23,9 +23,9 @@ type Seat = { taskId: string; provider: string; id: string };
  * The seats starts in flight hold: each start that claimed its record and has
  * not opened a session yet, by the model it is about to open. Two of those on
  * one model at its cap would otherwise pass together, since neither has a
- * runtime to count. A reservation stops counting the moment the runtime
- * exists, so no seat is ever counted twice, and it is lost on restart as any
- * start in flight is.
+ * session to count. The reservation is let go the moment the session exists,
+ * so no seat is ever counted twice, and it is lost on restart as any start in
+ * flight is.
  */
 export class CapSeats {
   private readonly heldSeats = new Map<string, { provider: string; id: string }>();
@@ -63,8 +63,11 @@ function seats(core: Pick<CrewCore, "tasks" | "starts">): Seat[] {
     if (!task.turn.busy && !task.session?.isStreaming()) continue;
     held.push({ taskId: task.id, provider: model.provider, id: model.id });
   }
+  // A reserved start counts even once its runtime exists: a registered
+  // crewmate holds no session until it opens one, and `modelRef` is what
+  // tells the two apart.
   for (const [taskId, model] of core.starts.capSeats.held) {
-    if (core.tasks.has(taskId)) continue;
+    if (core.tasks.get(taskId)?.session) continue;
     held.push({ taskId, provider: model.provider, id: model.id });
   }
   return held;

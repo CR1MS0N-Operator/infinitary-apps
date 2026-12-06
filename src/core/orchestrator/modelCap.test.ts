@@ -22,6 +22,7 @@ import {
   tick,
 } from "../../../tests/helpers/crewHarness";
 import { seedTask } from "../tasks/seedTask";
+import { CapSeats, turnsOn } from "./modelCapHold";
 
 fakeCrewTimersEachTest();
 
@@ -109,5 +110,20 @@ describe("a model at its cap", () => {
     await tick();
     expect(tasks.get(second.taskId)?.status).toBe("open");
     expect(tasks.get(second.taskId)?.shape?.placement_wait?.kind).toBe("room");
+  });
+
+  it("keeps counting a claimed start whose crewmate exists before its session opens", () => {
+    // The ready sweep starts two tasks in one pass, and a start registers its
+    // crewmate before it opens the session, so a seat released at registration
+    // let both pass a cap of one; the live proof caught it. The reservation
+    // stands until the session exists, and a crewmate with no session yet
+    // holds its model's seat.
+    const held = new CapSeats();
+    held.reserve("claimed", MODEL);
+    const tasks = new Map([
+      ["claimed", { id: "claimed", turn: { busy: true }, session: undefined }],
+    ]);
+    const seats = turnsOn({ tasks, starts: { capSeats: held } } as never, MODEL, "another");
+    expect(seats).toBe(1);
   });
 });
