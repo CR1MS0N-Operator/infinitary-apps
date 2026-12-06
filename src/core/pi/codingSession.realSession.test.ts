@@ -491,7 +491,7 @@ describe("the Pi coding session's production contract", () => {
     expect(customToolNames(options)).toEqual(["emit_card", "bash"]);
   });
 
-  it("resets the event-driven bash background-job cap on each new prompt turn (SCR-533)", async () => {
+  it("resets the event-driven bash background-job cap on each new prompt turn", async () => {
     let seq = 0;
     const runBash = vi.fn(async (): Promise<BashOutcome> => {
       seq += 1;

@@ -50,7 +50,7 @@ describe("the crewmate's event-driven bash", () => {
     expect(result.content).toEqual([{ type: "text", text: "exit 0\nok" }]);
   });
 
-  it("rejects leading or bare sleep commands without calling the runner (SCR-533)", async () => {
+  it("rejects leading or bare sleep commands without calling the runner", async () => {
     const ran: EventBashInput[] = [];
     const tool = createEventBashTool(async (input) => {
       ran.push(input);
@@ -91,7 +91,7 @@ describe("the crewmate's event-driven bash", () => {
     expect(ran).toEqual([]);
   });
 
-  it("allows non-leading or non-sleep commands through to the runner (SCR-533)", async () => {
+  it("allows non-leading or non-sleep commands through to the runner", async () => {
     const ran: EventBashInput[] = [];
     const tool = createEventBashTool(async (input) => {
       ran.push(input);
@@ -118,7 +118,7 @@ describe("the crewmate's event-driven bash", () => {
     expect(ran.map((item) => item.command)).toEqual(allowedCommands);
   });
 
-  it("caps repeated background-job spawns within one turn and resets on the next turn (SCR-533)", async () => {
+  it("caps repeated background-job spawns within one turn and resets on the next turn", async () => {
     let turn = 1;
     let jobSeq = 0;
     const ran: EventBashInput[] = [];
@@ -180,7 +180,7 @@ describe("the crewmate's event-driven bash", () => {
     expect(JSON.stringify(nextRes.content)).toContain(`job-${MAX_BACKGROUND_JOBS_PER_TURN + 1}`);
   });
 
-  it("prevents a parallel batch of explicit background calls from exceeding the per-turn cap (SCR-533)", async () => {
+  it("prevents a parallel batch of explicit background calls from exceeding the per-turn cap", async () => {
     let spawned = 0;
     const tool = createEventBashTool(
       async () => {
