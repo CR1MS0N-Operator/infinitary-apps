@@ -1,6 +1,7 @@
 import { spawn } from "node:child_process";
 import { randomUUID } from "node:crypto";
 import { delimiter, join } from "node:path";
+import { StringDecoder } from "node:string_decoder";
 import { cutText, cutTextEnd } from "@shared/textCut";
 import { hostEnv, SHELL_CAP_ENV, SHELL_ID_ENV, SHELL_STARTED_ENV, withTaskShell } from "../hostEnv";
 import type { TypedWake, WakeLane } from "../orchestrator/wakes";
@@ -277,8 +278,13 @@ export class JobManager {
       windows,
       output: { text: "", truncated: false },
     };
-    const append = (chunk: Buffer) => {
-      job.output.text += chunk.toString("utf8");
+    // Each stream decodes incrementally through its own StringDecoder: a
+    // stdout chunk boundary can land inside a multi-byte UTF-8 sequence, and
+    // per-chunk toString would turn both halves into U+FFFD in the kept text.
+    const stdoutDecoder = new StringDecoder("utf8");
+    const stderrDecoder = new StringDecoder("utf8");
+    const append = (chunk: Buffer, decoder: StringDecoder) => {
+      job.output.text += decoder.write(chunk);
       if (job.output.text.length > OUTPUT_CAP) {
         // The live buffer only ever holds the tail (memory, not information,
         // is the constraint here); what falls off the front is not lost -
@@ -291,8 +297,8 @@ export class JobManager {
         job.output.truncated = true;
       }
     };
-    child.stdout?.on("data", append);
-    child.stderr?.on("data", append);
+    child.stdout?.on("data", (chunk: Buffer) => append(chunk, stdoutDecoder));
+    child.stderr?.on("data", (chunk: Buffer) => append(chunk, stderrDecoder));
 
     return new Promise<BashOutcome>((resolve) => {
       let becameJob = false;
@@ -310,7 +316,9 @@ export class JobManager {
       };
 
       child.on("error", (error) => {
-        append(Buffer.from(`${error.message}\n`));
+        // A spawn error is a plain ASCII message, not stream data; it goes
+        // straight into the kept text without a decoder.
+        job.output.text += `${error.message}\n`;
       });
       child.on("close", (code, signal) => {
         exited = true;

@@ -192,6 +192,20 @@ describe("JobManager (R2: the exit is the wake)", () => {
     expect(outcome).toEqual({ kind: "done", exitCode: 3, output: "oops" });
   });
 
+  // A stdout chunk boundary can land inside a multi-byte UTF-8 sequence.
+  // Per-chunk toString turned both halves into U+FFFD in the kept text; the
+  // incremental StringDecoder keeps the character whole.
+  it("keeps a multi-byte UTF-8 character whole when a stdout chunk boundary splits it", async () => {
+    const { jobs } = manager();
+    const outcome = await jobs.run({
+      ownerId: "t1",
+      command:
+        "node -e 'const b = Buffer.from(\"\\u4e2d\"); process.stdout.write(b.subarray(0, 2)); setTimeout(() => process.stdout.write(b.subarray(2)), 40)'",
+      cwd: "/tmp",
+    });
+    expect(outcome).toEqual({ kind: "done", exitCode: 0, output: "中" });
+  });
+
   // INF-689: `git commit && git push && git config --get remote.origin.url`
   // came back with the address ahead of the lines push printed first: the
   // app was busy while the command ran, then read stdout before stderr.
