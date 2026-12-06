@@ -386,7 +386,7 @@ export class FirstmateSeat {
         tools,
         instructions: { text: sequences.text, sha: sequences.sha },
         ...(resume ? { resume } : {}),
-        compaction: () => summaryCompaction(this.options.settings.getSummaryPoint()),
+        compaction: () => summaryCompaction(this.options.settings.getSummaryPoint(), "firstmate"),
       }),
     );
     if (this.disposed) {

@@ -96,7 +96,7 @@ it.each([1_000_000, 200_000])(
     expect(summaries.length).toBeGreaterThan(0);
     expect(summaries.every((event) => event.type === "tool_end" && !event.isError)).toBe(true);
     expect(events.filter((event) => event.type === "turn_failed")).toEqual([]);
-    expect(readings.at(-1)?.tokens).toBeLessThan(Math.min(300_000, window));
+    expect(readings.at(-1)?.tokens).toBeLessThan(Math.min(100_000, window));
   },
 );
 
@@ -158,12 +158,86 @@ it("a first mate's real Pi seat summarizes below its model's 272,000-token price
   const summaries = events.filter(
     (event) => event.type === "tool_end" && event.callId === "firstmate:compaction",
   );
-  expect(summaries).toHaveLength(1);
+  expect(summaries.length).toBeGreaterThan(0);
   expect(events.filter((event) => event.type === "turn_failed")).toEqual([]);
-  // With only the 300,000 limit a request reaches about 303,700 tokens.
   expect(Math.max(...readings.map((reading) => reading.tokens))).toBeLessThan(
     sol.cost.tiers?.[0]?.inputTokensAbove ?? 0,
   );
+});
+
+it("summarizes a first mate under automatic at 100,000 tokens while leaving a crewmate uncompacted past 150,000", async () => {
+  const run = async (role: "firstmate" | "crewmate") => {
+    api = await startStubApi(() => true);
+    const readings: { tokens: number; summary: boolean }[] = [];
+    api.answer((request, res) => {
+      const tokens = Math.ceil(JSON.stringify(request.body).length / 4);
+      const summary = !request.body.tools?.length;
+      readings.push({ tokens, summary });
+      reply(
+        res,
+        request,
+        tokens,
+        summary
+          ? "The captain asked about the crew. Continue from the saved task records."
+          : "Aye.",
+      );
+    });
+    const modelsPath = piContractModels(api);
+    const models = JSON.parse(readFileSync(modelsPath, "utf8"));
+    models.providers[PI_CONTRACT_MODEL.provider].models[0].contextWindow = 1_000_000;
+    writeFileSync(modelsPath, JSON.stringify(models));
+    const runtime = await createModelRuntime({
+      authPath: join(modelsPath, "..", "auth.json"),
+      modelsPath,
+      catalogBaseUrl: api.url,
+    });
+    const root = scratchDir(`infinitary-pi-compaction-${role}-`);
+    const cwd = join(root, "home");
+    mkdirSync(cwd);
+    session = await createPiSessionFactory({ agentDir: join(root, "pi") }).open(
+      seatSpec({
+        cwd,
+        sessionsDir: join(root, "sessions"),
+        binding: { backend: "pi", runtime },
+        model: PI_CONTRACT_MODEL,
+        tools: await firstmateTools(),
+        compaction: () => summaryCompaction("automatic", role),
+        requestTimeoutMs: 0,
+        turnTimeoutMs: 0,
+      }),
+    );
+    const events: SessionEvent[] = [];
+    session.subscribe((event) => events.push(event));
+    const context = ROW.repeat(Math.ceil(40_000 / ROW.length));
+    for (let turn = 0; turn < 16; turn += 1)
+      await session.prompt(`[fm-op] context (not the user)\n${context}\nturn ${turn}`);
+    const summaries = events.filter(
+      (event) => event.type === "tool_end" && event.callId === "firstmate:compaction",
+    );
+    const failed = events.filter((event) => event.type === "turn_failed");
+    session.dispose();
+    await session.closed();
+    await api.close();
+    session = undefined;
+    api = undefined;
+    return { readings, summaries, failed };
+  };
+
+  const firstmate = await run("firstmate");
+  expect(firstmate.failed).toEqual([]);
+  expect(firstmate.summaries.length).toBeGreaterThan(0);
+  const firstmateMax = Math.max(...firstmate.readings.map((reading) => reading.tokens));
+  expect(firstmateMax).toBeLessThan(150_000);
+  // After compacting with keepRecentTokens=12,000, the post-summary request drops well below 100,000.
+  const firstSummaryIndex = firstmate.readings.findIndex((reading) => reading.summary);
+  expect(firstSummaryIndex).toBeGreaterThan(0);
+  expect(firstmate.readings[firstSummaryIndex + 1]?.tokens).toBeLessThan(80_000);
+
+  const crewmate = await run("crewmate");
+  expect(crewmate.failed).toEqual([]);
+  expect(crewmate.summaries).toEqual([]);
+  const crewmateMax = Math.max(...crewmate.readings.map((reading) => reading.tokens));
+  expect(crewmateMax).toBeGreaterThan(150_000);
 });
 
 /**
@@ -210,7 +284,7 @@ async function solSeat(point: () => SummaryPoint) {
       binding: { backend: "pi", runtime },
       model: PI_CONTRACT_MODEL,
       tools: await firstmateTools(),
-      compaction: () => summaryCompaction(point()),
+      compaction: () => summaryCompaction(point(), "firstmate"),
       requestTimeoutMs: 0,
       turnTimeoutMs: 0,
     }),
@@ -259,6 +333,17 @@ it("a first mate's real Pi seat takes a changed summary point at its next prompt
   expect(seat.summaries()).toHaveLength(1);
   expect(seat.failed()).toEqual([]);
   expect(seat.readings.at(-1)?.tokens).toBeLessThan(150_000);
+});
+
+it("a first mate's real Pi seat honors 'model' after 'automatic' without keeping the 100,000 ceiling", async () => {
+  let point: SummaryPoint = "automatic";
+  const seat = await solSeat(() => point);
+  await seat.turn(0);
+  point = "model";
+  for (let n = 1; n < 16; n += 1) await seat.turn(n);
+  expect(seat.summaries()).toEqual([]);
+  expect(seat.failed()).toEqual([]);
+  expect(Math.max(...seat.readings.map((reading) => reading.tokens))).toBeGreaterThan(150_000);
 });
 
 /** A request the stand-in service saw: the summary of a fold carries no tools. */

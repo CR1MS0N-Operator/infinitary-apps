@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "firstmate-compaction-ceiling",
+      "kind": "improvement",
+      "area": "firstmate",
+      "title": "Your first mate summarizes long conversations earlier under Automatic",
+      "body": "When Summarize long conversations at is set to Automatic, your first mate now summarizes at 100,000 tokens instead of 300,000 tokens, cutting repeated context during active stretches while leaving crewmates at 300,000 tokens. Picking an explicit token limit or Each model's limit in Settings continues to apply to both.",
+      "noPicture": "Automatic conversation compaction runs in the background with no visible change on screen.",
+      "docsSite": ["subscriptions-and-quota"],
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

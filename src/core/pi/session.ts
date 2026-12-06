@@ -625,6 +625,7 @@ class PiRollingSession implements ModelSession {
         this.session,
         compactionNow(this.options.compaction),
         this.options.local ? LOCAL_CONTEXT_RESERVE : DEFAULT_COMPACTION_SETTINGS.reserveTokens,
+        this.options.local ? 4096 : DEFAULT_COMPACTION_SETTINGS.keepRecentTokens,
       );
       if (this.options.local) {
         const fits = async () => {
@@ -1214,6 +1215,7 @@ function budgetCustomCompaction(
   session: AgentSession,
   compaction: SessionCompaction | undefined,
   defaultReserve = DEFAULT_COMPACTION_SETTINGS.reserveTokens,
+  defaultKeepRecent = DEFAULT_COMPACTION_SETTINGS.keepRecentTokens,
 ): void {
   const model = session.model;
   if (!model) return;
@@ -1230,7 +1232,17 @@ function budgetCustomCompaction(
       ? within(stated.reserveTokens)
       : Math.min(DEFAULT_COMPACTION_SETTINGS.reserveTokens, Math.ceil(quarter / 0.8))
     : defaultReserve;
-  const ceiling = compactionCeiling(session, model, compaction, reserve);
+  const nonCustomKeepRecent =
+    compaction?.keepRecentTokens !== undefined
+      ? Math.max(1, Math.min(compaction.keepRecentTokens, defaultKeepRecent))
+      : defaultKeepRecent;
+  const ceiling = compactionCeiling(
+    session,
+    model,
+    compaction,
+    reserve,
+    custom ? undefined : nonCustomKeepRecent,
+  );
   // Pi triggers above window - reserve. Recompute rather than retaining a
   // previous large-window reserve when the next attachment uses a smaller model.
   const reserveTokens = Math.max(
@@ -1239,15 +1251,16 @@ function budgetCustomCompaction(
   );
   session.settingsManager.applyOverrides({
     compaction: {
-      ...(custom
-        ? {
-            // Kept turns and the summary share the history room below Pi's trigger:
-            // keeping more leaves the session above it right after compacting.
-            keepRecentTokens: stated?.keepRecentTokens
-              ? Math.max(1, Math.min(stated.keepRecentTokens, historyRoom - reserveTokens))
-              : Math.min(DEFAULT_COMPACTION_SETTINGS.keepRecentTokens, quarter),
-          }
-        : {}),
+      keepRecentTokens: custom
+        ? // Kept turns and the summary share the history room below Pi's trigger:
+          // keeping more leaves the session above it right after compacting.
+          stated?.keepRecentTokens
+          ? Math.max(1, Math.min(stated.keepRecentTokens, historyRoom - reserveTokens))
+          : Math.min(
+              compaction?.keepRecentTokens ?? DEFAULT_COMPACTION_SETTINGS.keepRecentTokens,
+              quarter,
+            )
+        : nonCustomKeepRecent,
       reserveTokens,
     },
   });
@@ -1272,12 +1285,14 @@ function compactionCeiling(
   model: NonNullable<AgentSession["model"]>,
   compaction: SessionCompaction | undefined,
   reserve: number,
+  keepRecentTokens?: number,
 ): number | undefined {
   let steps: number[] = [];
   const tiers = model.cost.tiers ?? [];
   if (compaction?.belowPriceStep && model.provider !== COPILOT_PROVIDER_ID && tiers.length > 0) {
     const kept =
-      piPrefixTokens(session) + session.settingsManager.getCompactionKeepRecentTokens(model);
+      piPrefixTokens(session) +
+      (keepRecentTokens ?? session.settingsManager.getCompactionKeepRecentTokens(model));
     steps = tiers
       .map((tier) => tier.inputTokensAbove)
       .filter((step) => step - reserve > kept + reserve);
