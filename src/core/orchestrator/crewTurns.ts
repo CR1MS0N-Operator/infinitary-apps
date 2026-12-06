@@ -34,6 +34,8 @@ import type { CrewCore } from "./crewCore";
 import { handedDirections } from "./crewDirections";
 import { isStandingNotice } from "./crewFacts";
 import { handedFold } from "./crewFolds";
+import { slowDownHeldBy } from "./modelHoldWakes";
+import { recordServedModel } from "./servedModel";
 import { type MoveAsk, SUPERVISOR_STEER, type TaskRuntime } from "./crewRuntime";
 import { signInCardText } from "./crewSignIn";
 import type { PersonalLiveDelegate } from "./crewSupervisorOptions";
@@ -754,7 +756,7 @@ export class CrewTurns {
     // (docs/inbox.md, "A lane on a rate-limited model"): the account's own
     // cut-off is untouched, so the rest of the fleet goes on, and the wait
     // its Retry-After set is what this lane's rows are due at.
-    const slowDown = this.core.ladder.slowDownHeldBy(task.id);
+    const slowDown = slowDownHeldBy(this.core.ladder, task.id);
     // A spent allowance that named no reset (xAI's 402) was held against the
     // sign-in's own reading when it was recorded: the retry waits for that.
     if (cutOff?.class === "no_headroom" && cutOff.resetsAt === undefined && task.accountId) {
@@ -1641,90 +1643,9 @@ export class CrewTurns {
     return this.core.options.modelName?.(model) ?? model.id;
   }
 
-  /**
-   * The model answering for a crewmate, kept on its task's record whenever
-   * the record names another (FI3-967): the record, and so the fact strip
-   * and the crew's labels, name the model doing the work, and the timeline
-   * and the feed say what moved it - the backend's own fallback, or a
-   * reattach that asked for the routed model again. The routing ledger keeps
-   * the router's decision as it was made. A record that named no model
-   * learns it without a line: nothing moved.
-   */
-  recordServedModel(
-    task: TaskRuntime,
-    event: Extract<SessionEvent, { type: "model_served" }>,
-  ): void {
-    const record = this.core.options.tasks.get(task.id);
-    if (!record || TaskService.isClosed(record)) return;
-    const served = `${event.model.provider}/${event.model.id}`;
-    if (record.model === served) return;
-    this.noticeUnaskedModel(task, record, event);
-    if (!record.model) {
-      this.core.options.tasks.starts.recordServedModel(task.id, event.model);
-      return;
-    }
-    const name = (ref: { provider: string; id: string }) =>
-      this.core.options.router?.modelLabel(ref) ?? ref.id;
-    const slash = record.model.indexOf("/");
-    const was =
-      slash > 0
-        ? { provider: record.model.slice(0, slash), id: record.model.slice(slash + 1) }
-        : undefined;
-    const fallback = event.fallback;
-    const from = fallback?.from ?? was;
-    this.core.options.tasks.starts.recordServedModel(task.id, event.model, {
-      text: modelMoveWords({
-        from: from ? name(from) : record.model,
-        to: name(event.model),
-        fallback: fallback !== undefined,
-      }),
-      data: {
-        servedModel: served,
-        from: record.model,
-        ...(fallback
-          ? {
-              fallback: {
-                from: `${fallback.from.provider}/${fallback.from.id}`,
-                ...(fallback.category ? { category: fallback.category } : {}),
-              },
-            }
-          : {}),
-      },
-    });
-  }
-
-  /**
-   * The first mate is told once when a task answers on a model its routing
-   * did not choose (INF-1272): both models, why, and whether the captain
-   * named the one asked for, so it can tell them. An answer back on the
-   * asked model, or on a task that never routed, says nothing.
-   */
-  private noticeUnaskedModel(
-    task: TaskRuntime,
-    record: TaskRecord,
-    event: Extract<SessionEvent, { type: "model_served" }>,
-  ): void {
-    const choice = this.core.options.router?.servedChoice(task.id);
-    const asked = choice?.model;
-    if (!asked || offeringKey(asked) === offeringKey(event.model)) return;
-    const named = record.shape?.override_model_id;
-    const category = event.fallback?.category;
-    this.core.hooks().notifyOp(
-      {
-        facts: {
-          kind: "model-unasked",
-          task: { id: record.id, key: record.key || record.id, title: record.title },
-          asked: this.modelName(asked),
-          served: this.modelName(event.model),
-          cause: event.fallback ? "fallback" : "client",
-          ...(category ? { category } : {}),
-          named: named !== undefined && choice?.named === true,
-        },
-        once: `model-unasked:${offeringKey(asked)}:${offeringKey(event.model)}`,
-      },
-      "agent",
-      record.id,
-    );
+  /** The model a crewmate's turn really ran on (`./servedModel`). */
+  recordServedModel(task: TaskRuntime, event: Extract<SessionEvent, { type: "model_served" }>): void {
+    recordServedModel({ core: this.core, modelName: (model) => this.modelName(model) }, task, event);
   }
 
   /**

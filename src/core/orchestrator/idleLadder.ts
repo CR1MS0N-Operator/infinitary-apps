@@ -32,6 +32,7 @@ import {
   timedWaitOver,
 } from "./jobWakes";
 import { keptMergeRests } from "./mergeAuthorization";
+import { modelHeldWakes, modelHoldOf } from "./modelHoldWakes";
 import { NextMove } from "./nextMove";
 import {
   CUT_OFF_ONCE_PREFIX,
@@ -1031,46 +1032,17 @@ export class IdleLadder {
     if (cutOff) return { account, cutOff };
     const model = this.modelOf(record.id);
     if (!model) return undefined;
-    const held = this.host.serveability?.modelHeld?.(account, model);
-    if (held)
-      return {
-        account,
-        cutOff: { class: "no_headroom", since: held.since, resetsAt: held.resetsAt, model },
-      };
-    // The provider asked this model to slow down, so its lanes wait the
-    // wait out together rather than each walking its own retry ladder
-    // (docs/inbox.md, "A lane on a rate-limited model").
-    const slowed = this.host.serveability?.slowDownHeld?.(account, model);
-    return slowed
-      ? {
-          account,
-          cutOff: {
-            class: "no_headroom",
-            since: slowed.since,
-            resetsAt: slowed.endsAt,
-            model,
-            slowDown: true,
-          },
-        }
-      : undefined;
+    const held = modelHoldOf(this.host.serveability, account, model);
+    return held ? { account, cutOff: held } : undefined;
   }
 
-  /**
-   * Whether a provider's slow-down holds the task's model
-   * (`AccountVault.slowDownHolds`): the lane is not attempted until it
-   * ends, and its rows are due then rather than each stepping the ladder.
-   */
-  slowDownHeldBy(taskId: string): { account: string; model: string; endsAt: number } | undefined {
-    const record = this.host.tasks.get(taskId);
-    if (!record) return undefined;
-    const account = this.servingAccount(record);
-    const model = this.modelOf(taskId);
-    if (!account || !model) return undefined;
-    const held = this.host.serveability?.slowDownHeld?.(account, model);
-    return held ? { account, model, endsAt: held.endsAt } : undefined;
-  }
 
   /** The model id a task's turns are routed to, without the provider its record names. */
+  /** Whether each account serves, as this ladder reads it (`CrewFacts.serveability`). */
+  serveabilityOf(): AccountServeability | undefined {
+    return this.host.serveability;
+  }
+
   modelOfTask(taskId: string): string | undefined {
     return this.modelOf(taskId);
   }
@@ -1113,7 +1085,7 @@ export class IdleLadder {
     for (const [accountId, tasks] of open) {
       const cutOff = serveability.cutOff(accountId);
       if (!cutOff) {
-        this.checkModelHolds(accountId, tasks);
+        this.modelHolds(accountId, tasks);
         continue;
       }
       if (this.host.inbox.woken(ACCOUNT_WAKE_REF, cutOffOnce(accountId, cutOff.since))) continue;
@@ -1139,8 +1111,7 @@ export class IdleLadder {
       // Back means the cut-off ended: the one predicate. A failure after it
       // speaks for itself.
       if (serveability.cutOff(accountId)) continue;
-      if (heldModel && serveability.modelHeld?.(accountId, heldModel.model)) continue;
-      if (heldModel && serveability.slowDownHeld?.(accountId, heldModel.model)) continue;
+      if (heldModel && modelHoldOf(serveability, accountId, heldModel.model)) continue;
       const tasks = (open.get(accountId) ?? []).filter(
         (task) => !heldModel || this.modelOf(task.id) === heldModel.model,
       );
@@ -1167,54 +1138,19 @@ export class IdleLadder {
     }
   }
 
-  /**
-   * The crewmates on one held model of an account that serves its others:
-   * the Firstmate hears the hold once per model, as for an account's cut-off,
-   * and its end through the same back wake (`checkCutOffs`).
-   */
-  private checkModelHolds(accountId: string, tasks: readonly WakeTask[]): void {
-    const serveability = this.host.serveability;
-    if (!serveability?.modelHeld && !serveability?.slowDownHeld) return;
-    const byModel = new Map<string, WakeTask[]>();
-    for (const task of tasks) {
-      const model = this.modelOf(task.id);
-      if (!model) continue;
-      byModel.set(model, [...(byModel.get(model) ?? []), task]);
-    }
-    for (const [model, onModel] of byModel) {
-      // A spent allowance needs usage credits, which come back at its reset;
-      // a rate limit is the provider asking for room, which its own wait
-      // names. Both hold one model alone while the account serves its others.
-      const credits = serveability.modelHeld?.(accountId, model);
-      const slowed = credits ? undefined : serveability.slowDownHeld?.(accountId, model);
-      const held = credits
-        ? { since: credits.since, resetsAt: credits.resetsAt, slowDown: false }
-        : slowed
-          ? { since: slowed.since, resetsAt: slowed.endsAt, slowDown: true }
-          : undefined;
-      if (!held) continue;
-      const once = cutOffOnce(modelHoldKey(accountId, model), held.since);
-      if (this.host.inbox.woken(ACCOUNT_WAKE_REF, once)) continue;
-      const wake = providerCutOffWake(
-        { id: accountId, provider: serveability.providerName(accountId), model },
-        {
-          class: "no_headroom",
-          since: held.since,
-          resetsAt: held.resetsAt,
-          ...(held.slowDown ? { slowDown: true as const } : {}),
-        },
-        onModel,
-      );
-      this.recordAccountWake(
-        onModel,
-        wake,
-        // i18n-exempt: the decision ledger's reason, read by no person
-        held.slowDown
-          ? `the provider asked its model ${model} to slow down, so its lane holds with its guidance kept until the wait ends; the first mate heard it once for the model.`
-          : `its model ${model} needs usage credits that are used up, so its lane holds with its guidance kept; the first mate heard it once for the model.`,
-        "provider-cut-off",
-      );
-    }
+  /** Each model's hold said once (`./modelHoldWakes`). */
+  private modelHolds(accountId: string, tasks: readonly WakeTask[]): void {
+    modelHeldWakes(
+      {
+        serveability: this.host.serveability,
+        modelOf: (taskId) => this.modelOf(taskId),
+        woken: (once) => this.host.inbox.woken(ACCOUNT_WAKE_REF, once),
+        record: (onModel, wake, reason, rule) =>
+          this.recordAccountWake(onModel, wake, reason, rule),
+      },
+      accountId,
+      tasks,
+    );
   }
 
   accountOf(taskId: string): string | undefined {
