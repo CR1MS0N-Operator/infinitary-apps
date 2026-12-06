@@ -92,6 +92,16 @@ const PINNED: Record<(typeof SQL_VIEWS)[number], string[]> = {
   v_routing_v1: ["at", "task_id", "key", "provider", "model", "bucket", "served", "rule"],
   v_projects_v1: ["id", "key", "name", "archived"],
   v_repos_v1: ["id", "name", "kind", "delivery", "autonomy", "rigor"],
+  v_sessions_v1: [
+    "task_id",
+    "key",
+    "parent_task_id",
+    "parent_key",
+    "conversation",
+    "parent_conversation",
+    "began",
+    "opened_at",
+  ],
 };
 
 const MIN = 60_000;
@@ -246,7 +256,7 @@ function migratedFixture(): AppDatabase {
 }
 
 describe("the published views", () => {
-  it("publishes exactly the nine names, each with its pinned columns", () => {
+  it("publishes exactly the published names, each with its pinned columns", () => {
     const db = openInMemoryDatabase();
     const views = all<{ name: string }>(
       db,
@@ -401,6 +411,82 @@ describe("the published views", () => {
     const order = (rows: { at: number; text: string }[]) =>
       [...rows].sort((a, b) => a.at - b.at || a.text.localeCompare(b.text));
     expect(order(view as typeof feed)).toEqual(order(feed));
+  });
+
+  // The Work panel draws a part of a task and the conversations a task's
+  // crewmate has had; these two rows say which task a conversation runs on
+  // and which earlier conversation it replaced, so a session is never
+  // nested one step with no way back to where it began.
+  it("names in v_sessions_v1 the task and the earlier conversation each conversation belongs to", () => {
+    const db = migratedFixture();
+    let now = T0;
+    const tasks = new TaskService({ db, repos: { get: () => undefined }, now: () => ++now });
+    seedTask(tasks, { id: "program", title: "Research the release", status: "idle" });
+    seedTask(tasks, {
+      id: "part-a",
+      parentId: "program",
+      title: "Research the Mac",
+      status: "idle",
+    });
+    seedTask(tasks, { id: "solo", title: "Trace the flake", status: "idle" });
+    const facts = (file: string, began: string) => ({
+      file,
+      computer: "this Mac",
+      device_id: "local",
+      provider: "openai-codex",
+      model: "gpt-6-sol",
+      account_id: null,
+      began,
+    });
+    const pi = "/work/crewmates/crew/sessions/pi-1.jsonl";
+    tasks.turns.setSessionFile("part-a", pi, facts(pi, "start"));
+    // A resume reopens the same conversation: no row, and nothing replaced.
+    tasks.turns.setSessionFile("part-a", pi, facts(pi, "resume"));
+    const claude = "/work/crewmates/crew/sessions/5f0c2a4e-1111-4222-8333-944455556666.jsonl";
+    tasks.turns.setSessionFile("part-a", claude, facts(claude, "renewal"));
+    tasks.turns.setSessionFile("solo", "7a1b2c3d-4444-5555-6666-777788889999", {
+      ...facts("/work/crewmates/crew/sessions/7a1b2c3d-4444-5555-6666-777788889999.jsonl", "move"),
+      provider: "anthropic-claude",
+      model: "claude-fable-5-1",
+    });
+
+    const program = tasks.get("program")?.key;
+    const partA = tasks.get("part-a")?.key;
+    expect(
+      all(
+        db,
+        "SELECT key, parent_key, conversation, parent_conversation, began FROM v_sessions_v1 ORDER BY opened_at, conversation",
+      ),
+    ).toEqual([
+      // The part's first conversation: its parent task, and no earlier one.
+      {
+        key: partA,
+        parent_key: program,
+        conversation: "pi-1",
+        parent_conversation: null,
+        began: "start",
+      },
+      {
+        key: partA,
+        parent_key: program,
+        conversation: "5f0c2a4e-1111-4222-8333-944455556666",
+        parent_conversation: "pi-1",
+        began: "renewal",
+      },
+      // A top-level task's conversation has no parent task, and the move
+      // follows nothing on this task: it is this task's first.
+      {
+        key: tasks.get("solo")?.key,
+        parent_key: null,
+        conversation: "7a1b2c3d-4444-5555-6666-777788889999",
+        parent_conversation: null,
+        began: "move",
+      },
+    ]);
+    // The part's own row still says whose part it is, the view adding nothing to it.
+    expect(all(db, "SELECT parent_id FROM v_tasks_v1 WHERE task_id = 'part-a'")).toEqual([
+      { parent_id: "program" },
+    ]);
   });
 
   it("puts a view back on open when it drifted from views.ts", () => {

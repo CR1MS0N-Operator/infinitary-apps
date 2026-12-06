@@ -50,6 +50,7 @@ Name the columns you use - never `SELECT *` into a fixed shape.
 | `v_routing_v1` | model the app chose for a task | at, task_id, key, provider, model, bucket, served, rule |
 | `v_projects_v1` | project | id, key, name, archived |
 | `v_repos_v1` | managed project on disk | id, name, kind, delivery, autonomy, rigor |
+| `v_sessions_v1` | recorded conversation of a task | task_id, key, parent_task_id, parent_key, conversation, parent_conversation, began, opened_at |
 | `v_version_v1` | (one row) | version, major, minor |
 
 Times are milliseconds since the epoch. A query sees nothing else: no table,

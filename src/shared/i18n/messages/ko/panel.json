@@ -117,6 +117,7 @@
   "panelMoveNotAsked": "이 패널에서 직접 클릭하거나 키를 눌러야만 작업이 옮겨져요. 아무것도 기록하지 않았어요.",
   "panelRailFolded": "공간이 부족해 접은 패널",
   "panelRailMore": "{count}개 더",
+  "panelReadsSessions": "각 작업의 대화와 파트가 속한 작업",
   "panelReadsSettings": "모양, 음악 및 몇 가지 다른 설정",
   "panelRemoveBuilding": "{task}에서 {title}을(를) 만드는 중입니다. 그 작업의 차례가 끝난 뒤 제거하세요.",
   "panelRemoveBuildingCrew": "선원이 {title}을(를) 만드는 중입니다. 그 차례가 끝난 뒤 제거하세요.",

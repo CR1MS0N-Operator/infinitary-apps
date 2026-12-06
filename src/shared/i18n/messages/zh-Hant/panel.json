@@ -117,6 +117,7 @@
   "panelMoveNotAsked": "只有你自己在這個面板裡的點按或按鍵才會移動任務。沒有寫入任何內容。",
   "panelRailFolded": "面板已收合以騰出空間",
   "panelRailMore": "還有 {count} 個",
+  "panelReadsSessions": "每項任務的對話，以及每個部分屬於哪項任務",
   "panelReadsSettings": "你的外觀、音樂和其他幾項設定",
   "panelRemoveBuilding": "{task} 正在建置 {title}。等這項任務的這一輪結束後再移除。",
   "panelRemoveBuildingCrew": "一位船員正在建置 {title}。等這一輪結束後再移除。",
