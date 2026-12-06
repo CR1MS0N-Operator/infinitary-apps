@@ -731,11 +731,13 @@ function renderSeatMovedHead(facts: Extract<WakeFacts, { kind: "seat-moved" }>):
   const head = renewed
     ? `[fm-op] Your instructions changed, so you now answer in a new conversation on ${seat(facts.to)}.`
     : rotated
-      ? `[fm-op] Your conversation started fresh on ${seat(facts.to)} after a long session.`
+      ? // i18n-exempt: a wake served to the first mate, never shown to a person
+        `[fm-op] Your conversation started fresh on ${seat(facts.to)} after a long session.`
       : `[fm-op] ${SEAT_MOVED_OPENING}: you now answer on ${seat(facts.to)}; before, you answered on ${seat(facts.from)}${
           reason ? `, which ${SEAT_PAUSE_WORDS[reason]}` : ""
         }.`;
   if (facts.carried) return `${head} This conversation carried over.`;
+  // i18n-exempt: a wake served to the first mate, never shown to a person
   const there = renewed ? "before the change" : rotated ? "before the rotation" : "there";
   const truth = ` Your conversation ${there} does not carry over to this one: the context block is the host's truth about the crew, tasks and cards.`;
   if (facts.recent.length === 0) {
