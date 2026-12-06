@@ -23,10 +23,12 @@ import {
   forgeBrowserSignInSchema,
   forgeChangesViewSchema,
   forgeCliSignInResultSchema,
+  forgeEventsViewSchema,
   forgeKeySignInResultSchema,
   forgeKeySignInSchema,
   forgeProjectListingSchema,
   forgeProjectSchema,
+  forgeReposViewSchema,
   forgeSignInFlowSchema,
   forgesViewSchema,
 } from "../forges";
@@ -431,6 +433,22 @@ export const signInChannels = {
     reach: "views",
     request: z.tuple([]),
     response: forgeChangesViewSchema,
+  },
+  // The person's repository inventory on signed-in hosts: the `forge.repos` panel read.
+  "inf:forges:repos": {
+    effect: "read",
+    surface: "core",
+    reach: "views",
+    request: z.tuple([]),
+    response: forgeReposViewSchema,
+  },
+  // Recent CI workflow runs and activity events on signed-in hosts: the `forge.events` panel read.
+  "inf:forges:events": {
+    effect: "read",
+    surface: "core",
+    reach: "views",
+    request: z.tuple([]),
+    response: forgeEventsViewSchema,
   },
   // Integrations (docs/integrations.md): connections outside the person's
   // projects the first mate and the crew reach. A connection is made by

@@ -43173,6 +43173,248 @@
         ]
       }
     },
+    "inf:forges:repos": {
+      "effect": "read",
+      "reach": "views",
+      "request": {
+        "type": "array",
+        "items": false,
+        "maxItems": 0
+      },
+      "response": {
+        "type": "object",
+        "properties": {
+          "signedIn": {
+            "type": "boolean"
+          },
+          "reachable": {
+            "type": "boolean"
+          },
+          "repos": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "host": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 253
+                },
+                "project": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 200
+                },
+                "url": {
+                  "type": "string",
+                  "maxLength": 2000
+                },
+                "description": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "maxLength": 1000
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "defaultBranch": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "maxLength": 200
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "private": {
+                  "type": "boolean"
+                },
+                "archived": {
+                  "type": "boolean"
+                },
+                "fork": {
+                  "type": "boolean"
+                },
+                "openIssuesCount": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                },
+                "pushedAt": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "maxLength": 64
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "updatedAt": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "maxLength": 64
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "host",
+                "project",
+                "url",
+                "description",
+                "defaultBranch",
+                "private",
+                "archived",
+                "fork",
+                "openIssuesCount",
+                "pushedAt",
+                "updatedAt"
+              ]
+            }
+          }
+        },
+        "required": [
+          "signedIn",
+          "reachable",
+          "repos"
+        ]
+      }
+    },
+    "inf:forges:events": {
+      "effect": "read",
+      "reach": "views",
+      "request": {
+        "type": "array",
+        "items": false,
+        "maxItems": 0
+      },
+      "response": {
+        "type": "object",
+        "properties": {
+          "signedIn": {
+            "type": "boolean"
+          },
+          "reachable": {
+            "type": "boolean"
+          },
+          "events": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                },
+                "host": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 253
+                },
+                "project": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 200
+                },
+                "kind": {
+                  "type": "string",
+                  "enum": [
+                    "ci",
+                    "activity"
+                  ]
+                },
+                "type": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                },
+                "title": {
+                  "type": "string",
+                  "maxLength": 1000
+                },
+                "actor": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "maxLength": 200
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "branch": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "maxLength": 256
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "status": {
+                  "type": "string",
+                  "enum": [
+                    "passed",
+                    "failed",
+                    "pending",
+                    "cancelled",
+                    "none"
+                  ]
+                },
+                "url": {
+                  "type": "string",
+                  "maxLength": 2000
+                },
+                "occurredAt": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "maxLength": 64
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "id",
+                "host",
+                "project",
+                "kind",
+                "type",
+                "title",
+                "actor",
+                "branch",
+                "status",
+                "url",
+                "occurredAt"
+              ]
+            }
+          }
+        },
+        "required": [
+          "signedIn",
+          "reachable",
+          "events"
+        ]
+      }
+    },
     "inf:integrations:list": {
       "effect": "read",
       "reach": "views",
@@ -113762,6 +114004,8 @@
                       "tasks.search",
                       "feed.recent",
                       "forge.changes",
+                      "forge.repos",
+                      "forge.events",
                       "automation.list",
                       "automation.kept",
                       "batches.list",
@@ -114448,6 +114692,8 @@
                       "tasks.search",
                       "feed.recent",
                       "forge.changes",
+                      "forge.repos",
+                      "forge.events",
                       "automation.list",
                       "automation.kept",
                       "batches.list",
@@ -115265,6 +115511,8 @@
                       "tasks.search",
                       "feed.recent",
                       "forge.changes",
+                      "forge.repos",
+                      "forge.events",
                       "automation.list",
                       "automation.kept",
                       "batches.list",
@@ -142397,6 +142645,8 @@
                       "tasks.search",
                       "feed.recent",
                       "forge.changes",
+                      "forge.repos",
+                      "forge.events",
                       "automation.list",
                       "automation.kept",
                       "batches.list",
@@ -143083,6 +143333,8 @@
                       "tasks.search",
                       "feed.recent",
                       "forge.changes",
+                      "forge.repos",
+                      "forge.events",
                       "automation.list",
                       "automation.kept",
                       "batches.list",
@@ -143760,6 +144012,8 @@
                       "tasks.search",
                       "feed.recent",
                       "forge.changes",
+                      "forge.repos",
+                      "forge.events",
                       "automation.list",
                       "automation.kept",
                       "batches.list",

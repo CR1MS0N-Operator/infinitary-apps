@@ -78,6 +78,8 @@ export type PanelReadName =
   | "tasks.search"
   | "feed.recent"
   | "forge.changes"
+  | "forge.repos"
+  | "forge.events"
   | "automation.list"
   | "automation.kept"
   | "batches.list"
@@ -452,6 +454,57 @@ export type PanelForgeChanges = {
   changes: PanelForgeChange[];
 };
 
+/** One repository row from `forge.repos`. */
+export type PanelForgeRepo = {
+  host: string;
+  project: string;
+  url: string;
+  description: string | null;
+  defaultBranch: string | null;
+  private: boolean;
+  archived: boolean;
+  fork: boolean;
+  openIssuesCount: number;
+  pushedAt: string | null;
+  updatedAt: string | null;
+};
+
+/**
+ * `forge.repos`: the captain's repositories on signed-in hosts, newest updated first.
+ * `signedIn` false means the app has no sign-in for a supported host; `reachable`
+ * false means a signed-in host could not be read this time.
+ */
+export type PanelForgeRepos = {
+  signedIn: boolean;
+  reachable: boolean;
+  repos: PanelForgeRepo[];
+};
+
+/** One CI workflow run or activity event row from `forge.events`. */
+export type PanelForgeEvent = {
+  id: string;
+  host: string;
+  project: string;
+  kind: "ci" | "activity";
+  type: string;
+  title: string;
+  actor: string | null;
+  branch: string | null;
+  status: "passed" | "failed" | "pending" | "cancelled" | "none";
+  url: string;
+  occurredAt: string | null;
+};
+
+/**
+ * `forge.events`: recent CI workflow runs and repository activity events across
+ * signed-in hosts, newest first.
+ */
+export type PanelForgeEvents = {
+  signedIn: boolean;
+  reachable: boolean;
+  events: PanelForgeEvent[];
+};
+
 /**
  * One automation rule, as `automation.list` gives it: a schedule Firstmate
  * runs with a saved prompt (docs/automation.md). A `draft` never runs until
@@ -674,29 +727,33 @@ export type PanelReadValue<N extends PanelReadName> = N extends "computers.resou
           ? PanelTaskSearch
           : N extends "forge.changes"
             ? PanelForgeChanges
-            : N extends "automation.list"
-              ? PanelAutomationRules
-              : N extends "automation.kept"
-                ? PanelKeptJobs
-                : N extends "batches.list"
-                  ? PanelBatches
-                  : N extends "knowledge.collections"
-                    ? PanelKnowledgeCollections
-                    : N extends "knowledge.graph"
-                      ? PanelKnowledgeGraph
-                      : N extends "knowledge.concepts"
-                        ? PanelKnowledgeConcepts
-                        : N extends "knowledge.findings"
-                          ? PanelKnowledgeFindings
-                          : N extends "knowledge.entry"
-                            ? PanelKnowledgeEntryRead
-                            : N extends "knowledge.directions"
-                              ? PanelKnowledgeDirections
-                              : N extends "knowledge.direction"
-                                ? PanelKnowledgeDirectionRead
-                                : N extends "settings.current"
-                                  ? PanelSettings
-                                  : PanelFeedLine[];
+            : N extends "forge.repos"
+              ? PanelForgeRepos
+              : N extends "forge.events"
+                ? PanelForgeEvents
+                : N extends "automation.list"
+                  ? PanelAutomationRules
+                  : N extends "automation.kept"
+                    ? PanelKeptJobs
+                    : N extends "batches.list"
+                      ? PanelBatches
+                      : N extends "knowledge.collections"
+                        ? PanelKnowledgeCollections
+                        : N extends "knowledge.graph"
+                          ? PanelKnowledgeGraph
+                          : N extends "knowledge.concepts"
+                            ? PanelKnowledgeConcepts
+                            : N extends "knowledge.findings"
+                              ? PanelKnowledgeFindings
+                              : N extends "knowledge.entry"
+                                ? PanelKnowledgeEntryRead
+                                : N extends "knowledge.directions"
+                                  ? PanelKnowledgeDirections
+                                  : N extends "knowledge.direction"
+                                    ? PanelKnowledgeDirectionRead
+                                    : N extends "settings.current"
+                                      ? PanelSettings
+                                      : PanelFeedLine[];
 
 // --- the app's own record, through SQL -------------------------------------
 

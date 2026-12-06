@@ -68864,6 +68864,64 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `${count} more`;
   }
+  function panelReadsForgeEvents() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `فحوصاتك الأخيرة ونشاط مستودعاتك`;
+      case "de":
+        return `deine letzten Prüfungen und Repository-Aktivitäten`;
+      case "es":
+        return `tus comprobaciones recientes y la actividad de tus repositorios`;
+      case "fr":
+        return `vos vérifications récentes et l'activité de vos dépôts`;
+      case "ja":
+        return `最近のチェックとリポジトリのアクティビティ`;
+      case "ko":
+        return `최근 검사 및 저장소 활동`;
+      case "pt-BR":
+        return `suas verificações recentes e a atividade dos repositórios`;
+      case "vi":
+        return `các lượt kiểm tra gần đây và hoạt động kho lưu trữ của bạn`;
+      case "zh-Hans":
+        return `你最近的检查和仓库动态`;
+      case "zh-Hant":
+        return `你最近的檢查和存放庫動態`;
+      case "en-XA":
+        return `[ýöûŕ ŕéçéñţ çĥéçķš áñð ŕéþöšîţöŕý áçţîṽîţý ~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮your recent checks and repository activity‬`;
+    }
+    return `your recent checks and repository activity`;
+  }
+  function panelReadsForgeRepos() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `مستودعاتك`;
+      case "de":
+        return `deine Repositories`;
+      case "es":
+        return `tus repositorios`;
+      case "fr":
+        return `vos dépôts`;
+      case "ja":
+        return `リポジトリ`;
+      case "ko":
+        return `저장소`;
+      case "pt-BR":
+        return `seus repositórios`;
+      case "vi":
+        return `các kho lưu trữ của bạn`;
+      case "zh-Hans":
+        return `你的仓库`;
+      case "zh-Hant":
+        return `你的存放庫`;
+      case "en-XA":
+        return `[ýöûŕ ŕéþöšîţöŕîéš ~~~~~~]`;
+      case "ar-XB":
+        return `‮your repositories‬`;
+    }
+    return `your repositories`;
+  }
   function panelReadsSettings() {
     switch (currentLanguage()) {
       case "ar":
@@ -164499,6 +164557,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     panelMoveNotAsked,
     panelRailFolded,
     panelRailMore,
+    panelReadsForgeEvents,
+    panelReadsForgeRepos,
     panelReadsSettings,
     panelRemoveBuilding,
     panelRemoveBuildingCrew,
@@ -169457,6 +169517,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "panelMoveNotAsked": [],
     "panelRailFolded": [],
     "panelRailMore": ["count"],
+    "panelReadsForgeEvents": [],
+    "panelReadsForgeRepos": [],
     "panelReadsSettings": [],
     "panelRemoveBuilding": ["task", "title"],
     "panelRemoveBuildingCrew": ["title"],
@@ -180775,6 +180837,8 @@ ${FRAME_KEYBOARD_SCRIPT}
     "tasks.search",
     "feed.recent",
     "forge.changes",
+    "forge.repos",
+    "forge.events",
     "automation.list",
     "automation.kept",
     "batches.list",
@@ -188782,6 +188846,50 @@ ${startersHtml()}`;
     reachable: boolean(),
     changes: array(forgeChangeRowSchema)
   }).strict();
+  const forgeRepoRowSchema = object({
+    host: string().min(1).max(253),
+    /** `owner/name`. */
+    project: string().min(1).max(200),
+    url: string().max(2e3),
+    description: string().max(1e3).nullable(),
+    defaultBranch: string().max(200).nullable(),
+    private: boolean(),
+    archived: boolean(),
+    fork: boolean(),
+    openIssuesCount: number().int().nonnegative(),
+    pushedAt: string().max(64).nullable(),
+    updatedAt: string().max(64).nullable()
+  }).strict();
+  object({
+    /** Whether any supported host has the app's sign-in; with none there is nothing to list. */
+    signedIn: boolean(),
+    /** False when a signed-in host could not be read this time. */
+    reachable: boolean(),
+    repos: array(forgeRepoRowSchema)
+  }).strict();
+  const forgeEventRowSchema = object({
+    id: string().min(1).max(128),
+    host: string().min(1).max(253),
+    /** `owner/name`. */
+    project: string().min(1).max(200),
+    /** `ci` for a workflow run; `activity` for a repository or account event. */
+    kind: _enum(["ci", "activity"]),
+    /** Host event or workflow type, such as `workflow_run`, `PushEvent` or `PullRequestEvent`. */
+    type: string().min(1).max(128),
+    title: string().max(1e3),
+    actor: string().max(200).nullable(),
+    branch: string().max(256).nullable(),
+    status: _enum(["passed", "failed", "pending", "cancelled", "none"]),
+    url: string().max(2e3),
+    occurredAt: string().max(64).nullable()
+  }).strict();
+  object({
+    /** Whether any supported host has the app's sign-in; with none there is nothing to list. */
+    signedIn: boolean(),
+    /** False when a signed-in host could not be read this time. */
+    reachable: boolean(),
+    events: array(forgeEventRowSchema)
+  }).strict();
   const savedResetResultSchema = object({
     outcome: _enum(["used", "nothing-to-reset", "none-left"]),
     left: number().int().nonnegative().optional()
@@ -194645,6 +194753,22 @@ ${startersHtml()}`;
       toRequest: () => [],
       invalidate: { pushes: ["inf:forges"], pollMs: 3e5 },
       description: "Your open pull requests where your projects live, newest first, with their checks."
+    }),
+    "forge.repos": entry({
+      channel: "inf:forges:repos",
+      args: noArgs,
+      toRequest: () => [],
+      invalidate: { pushes: ["inf:forges"], pollMs: 3e5 },
+      // i18n-exempt: developer/model read catalog description
+      description: "Your repositories on signed-in hosts, newest updated first."
+    }),
+    "forge.events": entry({
+      channel: "inf:forges:events",
+      args: noArgs,
+      toRequest: () => [],
+      invalidate: { pushes: ["inf:forges"], pollMs: 3e5 },
+      // i18n-exempt: developer/model read catalog description
+      description: "Recent CI workflow runs and repository events on signed-in hosts, newest first."
     }),
     // Knowledge (docs/knowledge.md, "The browser"), in alpha and development
     // builds only: the collections and their counts, a bounded graph of one

@@ -119,6 +119,8 @@
   "panelMoveNotAsked": "Nur dein eigener Klick oder Tastendruck in diesem Panel verschiebt eine Aufgabe. Es wurde nichts geschrieben.",
   "panelRailFolded": "Panels aus Platzgründen eingeklappt",
   "panelRailMore": "{count} weitere",
+  "panelReadsForgeEvents": "deine letzten Prüfungen und Repository-Aktivitäten",
+  "panelReadsForgeRepos": "deine Repositories",
   "panelReadsSettings": "dein Erscheinungsbild, deine Musik und einige weitere Einstellungen",
   "panelRemoveBuilding": "{title} wird gerade von {task} gebaut. Entferne es, sobald der Durchgang dieser Aufgabe endet.",
   "panelRemoveBuildingCrew": "{title} wird gerade von einem Crewmitglied gebaut. Entferne es, sobald dieser Durchgang endet.",

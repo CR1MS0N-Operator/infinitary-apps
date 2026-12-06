@@ -374,6 +374,10 @@ export type CoreServices = {
   computerPort: ComputerPort;
   /** The person's open proposed changes where their projects live: the `forge.changes` read. */
   forgeChanges: () => Promise<ForgeChangesView>;
+  /** The person's repositories on signed-in hosts: the `forge.repos` read. */
+  forgeRepos: () => Promise<import("@shared/forges").ForgeReposView>;
+  /** Recent CI workflow runs and activity events on signed-in hosts: the `forge.events` read. */
+  forgeEvents: () => Promise<import("@shared/forges").ForgeEventsView>;
   forgeProjects: (host: string) => Promise<import("@shared/forges").ForgeProject[]>;
   forgeProjectsListed: (host: string) => Promise<import("@shared/forges").ForgeProjectListing>;
   /** The one event seam: feed, Observe, and the renderer. */

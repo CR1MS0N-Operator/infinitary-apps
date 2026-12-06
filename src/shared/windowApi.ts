@@ -69,9 +69,11 @@ import type {
   ForgeBrowserSignIn,
   ForgeChangesView,
   ForgeCliSignInResult,
+  ForgeEventsView,
   ForgeKeySignIn,
   ForgeKeySignInResult,
   ForgeProjectListing,
+  ForgeReposView,
   ForgeSignInFlow,
   ForgesView,
 } from "./forges";
@@ -1252,6 +1254,10 @@ export type FirstmateApi = {
     signOut: (host: string, deviceId?: string) => Promise<ForgesView>;
     /** The person's open proposed changes there, newest first (the `forge.changes` read). */
     changes: () => Promise<ForgeChangesView>;
+    /** The person's repositories on signed-in hosts, newest updated first (the `forge.repos` read). */
+    repos: () => Promise<ForgeReposView>;
+    /** Recent CI workflow runs and activity events on signed-in hosts (the `forge.events` read). */
+    events: () => Promise<ForgeEventsView>;
     onChange: (listener: (view: ForgesView) => void) => () => void;
   };
   /**

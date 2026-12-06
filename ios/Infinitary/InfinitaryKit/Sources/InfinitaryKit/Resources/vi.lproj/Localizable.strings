@@ -2388,6 +2388,8 @@
 "panelMoveNotAsked" = "Chỉ thao tác nhấp hoặc nhấn phím của chính bạn trong bảng này mới di chuyển được tác vụ. Không có gì được ghi.";
 "panelRailFolded" = "Các bảng thu gọn để chừa chỗ";
 "panelRailMore" = "Thêm %1$@";
+"panelReadsForgeEvents" = "các lượt kiểm tra gần đây và hoạt động kho lưu trữ của bạn";
+"panelReadsForgeRepos" = "các kho lưu trữ của bạn";
 "panelReadsSettings" = "giao diện, nhạc nền và một vài cài đặt khác của bạn";
 "panelRemoveBuilding" = "%2$@ đang được %1$@ xây dựng. Hãy gỡ bỏ sau khi lượt của tác vụ đó kết thúc.";
 "panelRemoveBuildingCrew" = "%1$@ đang được một thủy thủ xây dựng. Hãy gỡ bỏ sau khi lượt đó kết thúc.";

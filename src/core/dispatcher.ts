@@ -1322,6 +1322,8 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
     "inf:forges:list": () => services.forges.view(),
 
     "inf:forges:changes": () => services.forgeChanges(),
+    "inf:forges:repos": () => services.forgeRepos(),
+    "inf:forges:events": () => services.forgeEvents(),
 
     ...secretsHandlers(services),
     ...homeMoveHandlers(options.homeMove),

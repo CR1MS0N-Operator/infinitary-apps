@@ -284,6 +284,11 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
     KEPT_ANSWER_MAX_BYTES: physical("not kept; that read is answered in full each time, nothing refused"),
     KEPT_ANSWERS_MAX_BYTES: physical("the oldest kept answer is forgotten; its next read is answered in full"),
   },
+  "src/core/forge/providers/github/events.ts": {
+    MAX_PROJECTS_PER_HOST: physical(
+      "caps per-poll workflow-run fan-out to five registered repositories per host; account events still cover all repositories",
+    ),
+  },
   "src/core/forge/providers/bitbucket/client.ts": {
     MAX_DOWNLOAD_REDIRECTS: physical("refused in words: redirected too many times; nothing further"),
   },

@@ -22,6 +22,8 @@ describe("the read catalog", () => {
       "crew.counts",
       "feed.recent",
       "forge.changes",
+      "forge.events",
+      "forge.repos",
       "knowledge.collections",
       "knowledge.concepts",
       "knowledge.direction",

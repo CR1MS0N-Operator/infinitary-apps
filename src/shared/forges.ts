@@ -527,3 +527,71 @@ export const forgeChangesViewSchema = z
   })
   .strict();
 export type ForgeChangesView = z.infer<typeof forgeChangesViewSchema>;
+
+/**
+ * One repository in the person's inventory on a signed-in host, as the
+ * `forge.repos` panel read serves it: newest updated first across hosts.
+ */
+export const forgeRepoRowSchema = z
+  .object({
+    host: z.string().min(1).max(253),
+    /** `owner/name`. */
+    project: z.string().min(1).max(200),
+    url: z.string().max(2000),
+    description: z.string().max(1000).nullable(),
+    defaultBranch: z.string().max(200).nullable(),
+    private: z.boolean(),
+    archived: z.boolean(),
+    fork: z.boolean(),
+    openIssuesCount: z.number().int().nonnegative(),
+    pushedAt: z.string().max(64).nullable(),
+    updatedAt: z.string().max(64).nullable(),
+  })
+  .strict();
+export type ForgeRepoRow = z.infer<typeof forgeRepoRowSchema>;
+
+export const forgeReposViewSchema = z
+  .object({
+    /** Whether any supported host has the app's sign-in; with none there is nothing to list. */
+    signedIn: z.boolean(),
+    /** False when a signed-in host could not be read this time. */
+    reachable: z.boolean(),
+    repos: z.array(forgeRepoRowSchema),
+  })
+  .strict();
+export type ForgeReposView = z.infer<typeof forgeReposViewSchema>;
+
+/**
+ * One recent CI workflow run or repository activity event across signed-in
+ * hosts, as the `forge.events` panel read serves it: newest first.
+ */
+export const forgeEventRowSchema = z
+  .object({
+    id: z.string().min(1).max(128),
+    host: z.string().min(1).max(253),
+    /** `owner/name`. */
+    project: z.string().min(1).max(200),
+    /** `ci` for a workflow run; `activity` for a repository or account event. */
+    kind: z.enum(["ci", "activity"]),
+    /** Host event or workflow type, such as `workflow_run`, `PushEvent` or `PullRequestEvent`. */
+    type: z.string().min(1).max(128),
+    title: z.string().max(1000),
+    actor: z.string().max(200).nullable(),
+    branch: z.string().max(256).nullable(),
+    status: z.enum(["passed", "failed", "pending", "cancelled", "none"]),
+    url: z.string().max(2000),
+    occurredAt: z.string().max(64).nullable(),
+  })
+  .strict();
+export type ForgeEventRow = z.infer<typeof forgeEventRowSchema>;
+
+export const forgeEventsViewSchema = z
+  .object({
+    /** Whether any supported host has the app's sign-in; with none there is nothing to list. */
+    signedIn: z.boolean(),
+    /** False when a signed-in host could not be read this time. */
+    reachable: z.boolean(),
+    events: z.array(forgeEventRowSchema),
+  })
+  .strict();
+export type ForgeEventsView = z.infer<typeof forgeEventsViewSchema>;

@@ -19606,6 +19606,50 @@ ${events}` : prompt;
     reachable: boolean(),
     changes: array(forgeChangeRowSchema)
   }).strict();
+  const forgeRepoRowSchema = object({
+    host: string().min(1).max(253),
+    /** `owner/name`. */
+    project: string().min(1).max(200),
+    url: string().max(2e3),
+    description: string().max(1e3).nullable(),
+    defaultBranch: string().max(200).nullable(),
+    private: boolean(),
+    archived: boolean(),
+    fork: boolean(),
+    openIssuesCount: number().int().nonnegative(),
+    pushedAt: string().max(64).nullable(),
+    updatedAt: string().max(64).nullable()
+  }).strict();
+  object({
+    /** Whether any supported host has the app's sign-in; with none there is nothing to list. */
+    signedIn: boolean(),
+    /** False when a signed-in host could not be read this time. */
+    reachable: boolean(),
+    repos: array(forgeRepoRowSchema)
+  }).strict();
+  const forgeEventRowSchema = object({
+    id: string().min(1).max(128),
+    host: string().min(1).max(253),
+    /** `owner/name`. */
+    project: string().min(1).max(200),
+    /** `ci` for a workflow run; `activity` for a repository or account event. */
+    kind: _enum(["ci", "activity"]),
+    /** Host event or workflow type, such as `workflow_run`, `PushEvent` or `PullRequestEvent`. */
+    type: string().min(1).max(128),
+    title: string().max(1e3),
+    actor: string().max(200).nullable(),
+    branch: string().max(256).nullable(),
+    status: _enum(["passed", "failed", "pending", "cancelled", "none"]),
+    url: string().max(2e3),
+    occurredAt: string().max(64).nullable()
+  }).strict();
+  object({
+    /** Whether any supported host has the app's sign-in; with none there is nothing to list. */
+    signedIn: boolean(),
+    /** False when a signed-in host could not be read this time. */
+    reachable: boolean(),
+    events: array(forgeEventRowSchema)
+  }).strict();
   const savedResetResultSchema = object({
     outcome: _enum(["used", "nothing-to-reset", "none-left"]),
     left: number().int().nonnegative().optional()

@@ -587,6 +587,22 @@ export const readCatalog = {
     description:
       "Your open pull requests where your projects live, newest first, with their checks.",
   }),
+  "forge.repos": entry({
+    channel: "inf:forges:repos",
+    args: noArgs,
+    toRequest: () => [],
+    invalidate: { pushes: ["inf:forges"], pollMs: 300_000 },
+    // i18n-exempt: developer/model read catalog description
+    description: "Your repositories on signed-in hosts, newest updated first.",
+  }),
+  "forge.events": entry({
+    channel: "inf:forges:events",
+    args: noArgs,
+    toRequest: () => [],
+    invalidate: { pushes: ["inf:forges"], pollMs: 300_000 },
+    // i18n-exempt: developer/model read catalog description
+    description: "Recent CI workflow runs and repository events on signed-in hosts, newest first.",
+  }),
   // Knowledge (docs/knowledge.md, "The browser"), in alpha and development
   // builds only: the collections and their counts, a bounded graph of one
   // collection's concepts, its Concepts and Findings a page at a time, and

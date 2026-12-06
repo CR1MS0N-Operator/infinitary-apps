@@ -107,6 +107,8 @@ export const PANEL_READ_NAMES = [
   "tasks.search",
   "feed.recent",
   "forge.changes",
+  "forge.repos",
+  "forge.events",
   "automation.list",
   "automation.kept",
   "batches.list",

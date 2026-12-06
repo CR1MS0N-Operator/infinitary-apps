@@ -293,6 +293,12 @@ export const READ_WORDS: Record<string, string> = {
   "tasks.search": "your closed tasks, found by a key or title",
   "feed.recent": "the activity feed",
   "forge.changes": "your pull requests",
+  get "forge.repos"() {
+    return m.panelReadsForgeRepos();
+  },
+  get "forge.events"() {
+    return m.panelReadsForgeEvents();
+  },
   "automation.list": "your automations and when they run",
   "automation.kept": "the jobs kept running after their task closed",
   get "batches.list"() {

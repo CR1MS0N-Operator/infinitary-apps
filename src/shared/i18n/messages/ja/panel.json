@@ -117,6 +117,8 @@
   "panelMoveNotAsked": "タスクを動かせるのは、このパネルでのあなた自身のクリックかキー操作だけです。何も書き込まれていません。",
   "panelRailFolded": "スペースが足りないためパネルを折りたたみました",
   "panelRailMore": "ほか{count}件",
+  "panelReadsForgeEvents": "最近のチェックとリポジトリのアクティビティ",
+  "panelReadsForgeRepos": "リポジトリ",
   "panelReadsSettings": "外観、音楽、その他いくつかの設定",
   "panelRemoveBuilding": "{title} は {task} で作成中です。そのタスクのターンが終わってから削除してください。",
   "panelRemoveBuildingCrew": "{title} は乗組員が作成中です。そのターンが終わってから削除してください。",

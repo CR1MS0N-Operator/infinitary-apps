@@ -76,6 +76,8 @@ declare module "@infinitary/contracts" {
     | "tasks.search"
     | "feed.recent"
     | "forge.changes"
+    | "forge.repos"
+    | "forge.events"
     | "automation.list"
     | "automation.kept"
     | "batches.list"
@@ -448,6 +450,57 @@ declare module "@infinitary/contracts" {
     signedIn: boolean;
     reachable: boolean;
     changes: PanelForgeChange[];
+  };
+
+  /** One repository row from \`forge.repos\`. */
+  export type PanelForgeRepo = {
+    host: string;
+    project: string;
+    url: string;
+    description: string | null;
+    defaultBranch: string | null;
+    private: boolean;
+    archived: boolean;
+    fork: boolean;
+    openIssuesCount: number;
+    pushedAt: string | null;
+    updatedAt: string | null;
+  };
+
+  /**
+   * \`forge.repos\`: the captain's repositories on signed-in hosts, newest updated first.
+   * \`signedIn\` false means the app has no sign-in for a supported host; \`reachable\`
+   * false means a signed-in host could not be read this time.
+   */
+  export type PanelForgeRepos = {
+    signedIn: boolean;
+    reachable: boolean;
+    repos: PanelForgeRepo[];
+  };
+
+  /** One CI workflow run or activity event row from \`forge.events\`. */
+  export type PanelForgeEvent = {
+    id: string;
+    host: string;
+    project: string;
+    kind: "ci" | "activity";
+    type: string;
+    title: string;
+    actor: string | null;
+    branch: string | null;
+    status: "passed" | "failed" | "pending" | "cancelled" | "none";
+    url: string;
+    occurredAt: string | null;
+  };
+
+  /**
+   * \`forge.events\`: recent CI workflow runs and repository activity events across
+   * signed-in hosts, newest first.
+   */
+  export type PanelForgeEvents = {
+    signedIn: boolean;
+    reachable: boolean;
+    events: PanelForgeEvent[];
   };
 
   /**
@@ -996,7 +1049,11 @@ declare module "@infinitary/contracts" {
             ? PanelTaskSearch
             : N extends "forge.changes"
               ? PanelForgeChanges
-              : N extends "automation.list"
+              : N extends "forge.repos"
+                ? PanelForgeRepos
+                : N extends "forge.events"
+                  ? PanelForgeEvents
+                  : N extends "automation.list"
                 ? PanelAutomationRules
                 : N extends "automation.kept"
                   ? PanelKeptJobs

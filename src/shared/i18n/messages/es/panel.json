@@ -121,6 +121,8 @@
   "panelMoveNotAsked": "Solo tu propio clic o tecla en este panel mueve una tarea. No se escribió nada.",
   "panelRailFolded": "Paneles plegados por falta de espacio",
   "panelRailMore": "{count} más",
+  "panelReadsForgeEvents": "tus comprobaciones recientes y la actividad de tus repositorios",
+  "panelReadsForgeRepos": "tus repositorios",
   "panelReadsSettings": "tu apariencia, tu música y algunos ajustes más",
   "panelRemoveBuilding": "{task} está construyendo {title}. Quítalo cuando termine el turno de esa tarea.",
   "panelRemoveBuildingCrew": "Un tripulante está construyendo {title}. Quítalo cuando termine ese turno.",

@@ -1626,6 +1626,8 @@ export async function createServices(
     leftovers: leftoverPrograms,
     deviceSignIns,
     forgeChanges: forges.changes,
+    forgeRepos: forges.repos,
+    forgeEvents: forges.events,
     forgeProjects: forges.projects,
     forgeProjectsListed: forges.projectsListed,
     broadcastEvent,

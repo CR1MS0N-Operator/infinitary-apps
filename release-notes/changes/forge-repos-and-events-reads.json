@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "forge-repos-and-events-reads",
+      "kind": "feature",
+      "area": "projects",
+      "title": "Your own panels can now list your GitHub repositories and recent checks",
+      "body": "A panel you or your first mate build can now read your GitHub repositories along with recent workflow runs and repository activity through the app's own GitHub sign-in, updating automatically without asking for another sign-in.",
+      "noPicture": "Nothing on screen changes until one of your own panels declares the new repository or event reads.",
+      "noDocsSite": "The docs site does not list individual panel read catalog names; panels learn available reads from the personal workspace environment.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

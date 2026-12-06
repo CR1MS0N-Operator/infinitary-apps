@@ -1,12 +1,16 @@
 import { join } from "node:path";
 import type { FmEvent } from "@shared/events";
-import { GITHUB_COM, kindOfHost } from "@shared/forge";
+import { forgeOf, GITHUB_COM, kindOfHost } from "@shared/forge";
 import { type ChangeRequestKind, changeRequestHostAt, changeRequestKind } from "@shared/forgeKinds";
 import {
   type ForgeChangeRow,
   type ForgeChangesView,
+  type ForgeEventRow,
+  type ForgeEventsView,
   type ForgeProject,
   type ForgeProjectListing,
+  type ForgeRepoRow,
+  type ForgeReposView,
   forgeSignInCardId,
 } from "@shared/forges";
 import type { NamingRule } from "@shared/runbooks";
@@ -37,7 +41,9 @@ import { readDataCenterOpenChanges } from "./providers/bitbucket/dataCenterChang
 import { bitbucketDataCenterBaseFor } from "./providers/bitbucket/dataCenterClient";
 import { DataCenterForge } from "./providers/bitbucket/dataCenterForge";
 import { readOpenChanges } from "./providers/github/changes";
+import { readForgeEvents } from "./providers/github/events";
 import { GitHubForge, githubApiBaseFor } from "./providers/github/githubForge";
+import { readRepoInventory } from "./providers/github/repos";
 import { readGitLabOpenChanges } from "./providers/gitlab/changes";
 import { gitlabApiBaseFor } from "./providers/gitlab/client";
 import { GitLabForge } from "./providers/gitlab/gitlabForge";
@@ -70,6 +76,10 @@ export type HomeForges = {
   access: NonNullable<FirstmateAgentOptions["forges"]>;
   /** The person's open proposed changes where their projects live: the `forge.changes` read. */
   changes: () => Promise<ForgeChangesView>;
+  /** The person's repositories on signed-in hosts: the `forge.repos` read. */
+  repos: () => Promise<ForgeReposView>;
+  /** Recent CI workflow runs and activity events on signed-in hosts: the `forge.events` read. */
+  events: () => Promise<ForgeEventsView>;
   /** The projects on a host the app knows, as its sign-in lists them. */
   projects: (host: string) => Promise<ForgeProject[]>;
   /** The same, and whether the listing read every project or stopped at its page budget. */
@@ -305,6 +315,83 @@ export function startHomeForges(options: {
     rows.sort((a, b) => (b.updatedAt ?? "").localeCompare(a.updatedAt ?? ""));
     return { signedIn: true, reachable, changes: rows };
   };
+  // The `forge.repos` panel read: repositories across signed-in GitHub hosts,
+  // newest updated first, read through conditional GETs so unchanged refreshes
+  // spend no allowance.
+  const readRepos = async (): Promise<ForgeReposView> => {
+    const hosts = forgeSignIns.view().signIns.flatMap((row) => {
+      const kind = changeRequestKind(kindOfHost(row.host, forgeSignIns.knownHosts()));
+      return kind === "github" ? [row.host] : [];
+    });
+    if (hosts.length === 0) return { signedIn: false, reachable: true, repos: [] };
+    let reachable = true;
+    const rows: ForgeRepoRow[] = [];
+    for (const forgeHost of hosts) {
+      const token = await forgeSignIns.token(forgeHost);
+      if (!token) continue;
+      try {
+        rows.push(
+          ...(await readRepoInventory({
+            host: forgeHost,
+            token,
+            apiBaseUrl: githubApiBaseFor(forgeHost, forgeEndpoints),
+            fetch: githubReads,
+          })),
+        );
+      } catch (caught) {
+        if (isSignInForgeFailure(caught)) forgeSignIns.rejected(forgeHost);
+        reachable = false;
+      }
+    }
+    rows.sort((a, b) =>
+      (b.updatedAt ?? b.pushedAt ?? "").localeCompare(a.updatedAt ?? a.pushedAt ?? ""),
+    );
+    return { signedIn: true, reachable, repos: rows };
+  };
+  // The `forge.events` panel read: recent CI workflow runs (for registered
+  // repositories on each host) and account activity events across signed-in
+  // GitHub hosts, newest first.
+  const readEvents = async (): Promise<ForgeEventsView> => {
+    const hosts = forgeSignIns.view().signIns.flatMap((row) => {
+      const kind = changeRequestKind(kindOfHost(row.host, forgeSignIns.knownHosts()));
+      return kind === "github" ? [row.host] : [];
+    });
+    if (hosts.length === 0) return { signedIn: false, reachable: true, events: [] };
+    let reachable = true;
+    const rows: ForgeEventRow[] = [];
+    const seen = new Set<string>();
+    const registered = repos.list();
+    for (const forgeHost of hosts) {
+      const token = await forgeSignIns.token(forgeHost);
+      if (!token) continue;
+      const projects = registered.flatMap((repo) => {
+        if (repo.host?.name !== forgeHost) return [];
+        const parsed = forgeOf(repo.origin);
+        return parsed.owner && parsed.name ? [`${parsed.owner}/${parsed.name}`] : [];
+      });
+      try {
+        const result = await readForgeEvents({
+          host: forgeHost,
+          token,
+          apiBaseUrl: githubApiBaseFor(forgeHost, forgeEndpoints),
+          login: forgeSignIns.loginOf(forgeHost),
+          projects,
+          fetch: githubReads,
+        });
+        if (!result.reachable) reachable = false;
+        for (const item of result.events) {
+          if (seen.has(item.id)) continue;
+          seen.add(item.id);
+          rows.push(item);
+        }
+      } catch (caught) {
+        if (isSignInForgeFailure(caught)) forgeSignIns.rejected(forgeHost);
+        reachable = false;
+      }
+    }
+    rows.sort((a, b) => (b.occurredAt ?? "").localeCompare(a.occurredAt ?? ""));
+    return { signedIn: true, reachable, events: rows.slice(0, 50) };
+  };
   // Git that never prompts, and answers GitHub only with that sign-in:
   // every child the core starts carries the app's helper (hostEnv.ts). The
   // hosts are read at each spawn, so a GitHub Enterprise sign-in made since
@@ -330,6 +417,8 @@ export function startHomeForges(options: {
     },
     access,
     changes,
+    repos: readRepos,
+    events: readEvents,
     projects: async (forgeHost) => (await projectsListed(forgeHost)).projects,
     projectsListed,
     attachIntegrations: (changed) => {

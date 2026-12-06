@@ -127,6 +127,8 @@
   "panelMoveNotAsked": "لا ينقل مهمةً إلا نقرك أو مفتاحك أنت في هذه اللوحة. لم يُكتب شيء.",
   "panelRailFolded": "طُويت اللوحات لتوفير المساحة",
   "panelRailMore": "{count} أخرى",
+  "panelReadsForgeEvents": "فحوصاتك الأخيرة ونشاط مستودعاتك",
+  "panelReadsForgeRepos": "مستودعاتك",
   "panelReadsSettings": "مظهرك وموسيقاك وبعض الإعدادات الأخرى",
   "panelRemoveBuilding": "تبني {task} اللوحة {title} الآن. أزِلها بعد انتهاء دور هذه المهمة.",
   "panelRemoveBuildingCrew": "يبني فرد من الطاقم {title} الآن. أزِلها بعد انتهاء هذا الدور.",

@@ -2388,6 +2388,8 @@
 "panelMoveNotAsked" = "Seul votre propre clic ou votre propre touche dans ce panneau déplace une tâche. Rien n’a été écrit.";
 "panelRailFolded" = "Panneaux repliés faute de place";
 "panelRailMore" = "%1$@ de plus";
+"panelReadsForgeEvents" = "vos vérifications récentes et l'activité de vos dépôts";
+"panelReadsForgeRepos" = "vos dépôts";
 "panelReadsSettings" = "votre apparence, votre musique et quelques autres réglages";
 "panelRemoveBuilding" = "%1$@ est en train de construire %2$@. Retirez-le une fois le tour de cette tâche terminé.";
 "panelRemoveBuildingCrew" = "Un équipier est en train de construire %1$@. Retirez-le une fois ce tour terminé.";
