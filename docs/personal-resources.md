@@ -10,7 +10,7 @@ The first mate and one-shot model calls do not read personal resources.
 
 The shared reader `src/core/session/personalResources.ts` runs inside each backend on the computer that holds the session.
 On the home it reads the home folder of that macOS user; on a computer that runs work it reads the home's set kept there (below), never that computer's own home folder.
-The first readable instruction file wins: `~/AGENTS.md`, `~/.claude/CLAUDE.md`, then `~/.codex/AGENTS.md`.
+The first readable instruction file wins: `~/AGENTS.md`, `~/.claude/CLAUDE.md`, `~/.codex/AGENTS.md`, then `~/.agents/AGENTS.md`.
 An absent, unreadable, non-file or oversized candidate falls through to the next.
 The maximum is 128 KiB per instruction file or SKILL.md.
 The reader lists at most 256 skills directly beneath `~/.agents/skills`, then `~/.claude/skills`; the first folder holding a name wins.
