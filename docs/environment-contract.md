@@ -14,9 +14,10 @@ Guidance for one project stays in that project's own `.claude/skills` or `.agent
 Every commit on a task branch carries the trailer `Infinitary-Task: <key>`, so `git log` alone traces a commit to its task without the app's record.
 The mechanism is `src/core/workspace/taskTrailer.ts`:
 
-- When the workspace service makes a task's working copy (`createTaskWorktree`), it installs a `prepare-commit-msg` hook in the repository's shared hooks folder and marks the task's key on the branch (`branch.<name>.infinitaryTaskKey`, beside the existing `infinitaryTask` id mark).
+- When the workspace service makes a task's working copy (`createTaskWorktree`), it installs a `prepare-commit-msg` hook in the hooks folder that repository runs hooks from - `core.hooksPath` when it sets one, its common `hooks` folder otherwise - and marks the task's key on the branch (`branch.<name>.infinitaryTaskKey`, beside the existing `infinitaryTask` id mark).
+  A hooks folder that sits inside the working copy, as a generated husky folder does, is never written: the app reports the gap instead, since a hook file there would join the crewmate's own commits.
 - The hook reads the mark for the branch being committed and appends the trailer through `git interpret-trailers --if-exists doNothing`, which never writes one twice; a branch with no mark - the captain's own branches, in the same hooks folder - gains nothing.
-- A repository that already runs its own `prepare-commit-msg` keeps it: the installer copies its exact bytes to `prepare-commit-msg.infinitary-chained` once, and the chain runs it first; its failure never blocks the commit and never stops the trailer.
+- A repository that already runs its own `prepare-commit-msg` keeps it: the installer copies its exact bytes to `prepare-commit-msg.infinitary-chained` once, and the chain runs it first; a chained hook that fails still decides the commit, as git's own hook does, so the trailer never turns a refused commit into an accepted one.
 - The host's own git never runs hooks (`GIT_CONFIG_PARAMETERS` in `src/core/workspace/git.ts`), so app-made commits are unaffected: the personal workspace's turn commit adds the same trailer in text instead (`withTaskTrailer` in `commitWorkspace`, keyed from the live task).
 - A worktree made before this shipped carries no hook coverage until nothing reinstalls it; installation is per repository, so the next task worktree of that repository covers every worktree of it.
 

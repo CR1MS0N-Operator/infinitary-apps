@@ -73,6 +73,12 @@ export async function git(
      * it started, its remote helpers included (`gitProcess.ts`).
      */
     signal?: AbortSignal;
+    /**
+     * Leaves the repository's own `core.hooksPath` in view: the app's plumbing
+     * override points hooks at `/dev/null`, which would hide where a
+     * repository really runs them from.
+     */
+    withOwnHooks?: boolean;
   } = {},
 ): Promise<string> {
   if (args[0] !== "worktree") return runGit(repoDir, args, options);
@@ -327,6 +333,7 @@ async function runGit(
     timeoutMs?: number;
     trim?: boolean;
     signal?: AbortSignal;
+    withOwnHooks?: boolean;
   },
 ): Promise<string> {
   const app = bundledGit();
@@ -345,7 +352,7 @@ async function runGit(
       // and GitHub answers only to the app's own sign-in (`hostEnv.ts`).
       GIT_CONFIG_PARAMETERS: [
         "'commit.gpgsign=false'",
-        "'core.hooksPath=/dev/null'",
+        ...(options.withOwnHooks ? [] : ["'core.hooksPath=/dev/null'"]),
         ...gitHelperResetParameters(),
       ].join(" "),
     },

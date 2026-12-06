@@ -1,5 +1,5 @@
 import { chmodSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
-import { dirname, join } from "node:path";
+import { isAbsolute, join, relative as relativeTo } from "node:path";
 import { git } from "./git";
 
 /**
@@ -23,9 +23,14 @@ import { git } from "./git";
  * no task mark, so the captain's own branches never gain a trailer.
  * A repository that already runs its own `prepare-commit-msg` keeps it: the
  * installer chains, never overwrites, and renames nobody else's file - the
- * chain calls the original in place. A chained hook's failure is reported
- * on stderr but never blocks the commit, since provenance must not break a
- * repository's existing safety rules, and vice versa.
+ * chain calls the original in place. A chained hook that fails still decides
+ * the commit, exactly as git's own hook would: git abandons the commit and
+ * the trailer goes with it, so provenance never turns a refused commit into
+ * an accepted one, nor the reverse.
+ * A repository that moves its hooks with `core.hooksPath` (husky and its
+ * peers) has them installed where that setting points; a folder inside the
+ * working copy is left untouched and reported, since writing there would put
+ * our own file into the crewmate's next commit.
  */
 
 /** The trailer every task commit carries. */
@@ -63,27 +68,54 @@ git interpret-trailers --in-place --if-exists doNothing \\
 exit $status
 `;
 
+/** Whether `path` is `folder` itself or sits under it. */
+function isInside(path: string, folder: string): boolean {
+  const relative = relativeTo(folder, path);
+  return relative === "" || (!relative.startsWith("..") && !isAbsolute(relative));
+}
+
 /** The script is written exactly once per content; anything else on disk is left alone. */
 function chainedHookPath(hooksDir: string): string {
   return join(hooksDir, CHAINED_NAME);
 }
 
 /**
- * Installs the provenance hook in the repository `worktreeOrRepoDir`
- * belongs to, chaining any `prepare-commit-msg` hook already there.
+ * Installs the provenance hook in the hooks folder `worktreeOrRepoDir`'s
+ * repository runs them from (`core.hooksPath` when it sets one), chaining any
+ * `prepare-commit-msg` hook already there. A hooks folder inside the working
+ * copy - a generated one such as husky's - is never written: that file would
+ * join the crewmate's commits, so the gap is reported instead.
  * Idempotent: an up-to-date installation is left alone, a chained user hook
  * is never copied twice, and a hook of the captain's own that sits under
  * our name untouched since before chaining existed is not overwritten.
  * Answers nothing when the folder is no repository.
  */
 export async function installTaskTrailerHook(worktreeOrRepoDir: string): Promise<void> {
-  const gitDir = await git(worktreeOrRepoDir, [
+  const hooksDir = await git(
+    worktreeOrRepoDir,
+    ["rev-parse", "--path-format=absolute", "--git-path", "hooks"],
+    { withOwnHooks: true },
+  ).catch(() => "");
+  if (!hooksDir) return;
+  const top = await git(worktreeOrRepoDir, [
     "rev-parse",
     "--path-format=absolute",
-    "--git-common-dir",
+    "--show-toplevel",
   ]).catch(() => "");
-  if (!gitDir) return;
-  const hooksDir = join(gitDir, "hooks");
+  // The git directory's own hooks folder is not the crewmate's to commit; a
+  // husky-generated folder beside the sources is. Only the latter is refused.
+  const gitDir = await git(
+    worktreeOrRepoDir,
+    ["rev-parse", "--path-format=absolute", "--git-common-dir"],
+    { withOwnHooks: true },
+  ).catch(() => "");
+  if (top && isInside(hooksDir, top) && !(gitDir && isInside(hooksDir, gitDir))) {
+    // i18n-exempt: a warning to the app's own log, never shown to a person
+    console.warn(
+      `[workspace] ${hooksDir} runs this repository's hooks from inside the working copy; the task trailer is not installed there.`,
+    );
+    return;
+  }
   mkdirSync(hooksDir, { recursive: true });
   const hookPath = join(hooksDir, OUR_HOOK_NAME);
   const chainedPath = chainedHookPath(hooksDir);

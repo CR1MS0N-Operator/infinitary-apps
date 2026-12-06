@@ -101,6 +101,47 @@ describe("installTaskTrailerHook", () => {
       false,
     );
   });
+
+  // A chained hook that refuses a commit must still refuse it: the trailer
+  // rides an accepted commit, never converts a refused one into an accepted one.
+  it("lets the repository's own hook refuse a commit, as git does", async () => {
+    const dir = repo();
+    const hooks = join(dir, ".git", "hooks");
+    mkdirSync(hooks, { recursive: true });
+    writeFileSync(join(hooks, "prepare-commit-msg"), "#!/bin/sh\nexit 1\n");
+    chmodSync(join(hooks, "prepare-commit-msg"), 0o755);
+    execFileSync("git", ["-C", dir, "config", "branch.main.infinitarytaskkey", "SCR-101"]);
+    await installTaskTrailerHook(dir);
+    writeFileSync(join(dir, "g"), "y\n");
+    execFileSync("git", ["-C", dir, "add", "g"]);
+    expect(() =>
+      execFileSync("git", ["-C", dir, "commit", "-qm", "feat: refused"], { stdio: "pipe" }),
+    ).toThrow();
+    expect(
+      execFileSync("git", ["-C", dir, "log", "--format=%s"], { encoding: "utf8" }),
+    ).not.toContain("feat: refused");
+  });
+
+  // husky and its peers move the folder with core.hooksPath; a hook written to
+  // the common folder would never run, with nothing to show for it.
+  it("installs where core.hooksPath points, and never inside the working copy", async () => {
+    const dir = repo();
+    const inside = join(dir, ".husky", "_");
+    execFileSync("git", ["-C", dir, "config", "core.hooksPath", inside]);
+    execFileSync("git", ["-C", dir, "config", "branch.main.infinitarytaskkey", "SCR-102"]);
+    await installTaskTrailerHook(dir);
+    expect(existsSync(join(dir, ".git", "hooks", "prepare-commit-msg"))).toBe(false);
+    // A folder inside the working copy is reported, never written: a hook
+    // file there would join the crewmate's own commits.
+    expect(existsSync(join(inside, "prepare-commit-msg"))).toBe(false);
+    const outside = scratchDir("infinitary-trailer-hooks-");
+    execFileSync("git", ["-C", dir, "config", "core.hooksPath", outside]);
+    await installTaskTrailerHook(dir);
+    expect(readFileSync(join(outside, "prepare-commit-msg"), "utf8")).toContain(
+      "Infinitary commit provenance",
+    );
+    expect(commitIn(dir, "feat: moved hooks")).toContain("Infinitary-Task: SCR-102");
+  });
 });
 
 describe("the provisioned task worktree", () => {
