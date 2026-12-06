@@ -1,0 +1,14 @@
+{
+  "entries": [
+    {
+      "id": "panel-capture-window-with-panel",
+      "kind": "fix",
+      "title": "A crewmate photographing your panel finds it in whichever window drew it",
+      "body": "When you have a window open beside a command, a crewmate building one of your panels could ask for a picture of it and be told the panel was not on screen, even while the window said it was drawn. The picture is now taken from the window that holds the panel, whichever window that is, so the crewmate sees the panel instead of a refusal that made no sense.",
+      "area": "crewmates",
+      "noPicture": "The panel draws the same; only which window the crewmate's picture is measured in changed, and a picture of that picture would show nothing new.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

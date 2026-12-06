@@ -47,11 +47,16 @@ type Snapshot = {
   colorSheet: { rule: string; base: string | null } | null;
 };
 
-function appWindow(): BrowserWindow | null {
-  for (const win of frontWindows()) {
-    if (!win.isDestroyed() && !captureWindows.has(win)) return win;
-  }
-  return null;
+/**
+ * The windows a capture may measure, in the order the panel element is
+ * looked for in them: every front window, never one of the hidden capture
+ * copies. There is no one right window up front: any of them can be the
+ * one whose rails hold the panel, and the mount report capture's caller
+ * reads says nothing about which window it came from, so the window is
+ * chosen by what holds the element, not by `getAllWindows` order.
+ */
+function candidateWindows(): BrowserWindow[] {
+  return frontWindows().filter((win) => !win.isDestroyed() && !captureWindows.has(win));
 }
 
 function panelMeasureScript(panelId: string): string {
@@ -213,23 +218,66 @@ async function readFrames(
   return { frames, grow };
 }
 
-async function stablePanelBox(win: BrowserWindow, panelId: string): Promise<Box | null> {
+/** One window's measure of the element, or null when its page holds none or cannot answer. */
+async function measureIn(win: BrowserWindow, measure: string): Promise<Box | null> {
+  return (await win.webContents.executeJavaScript(measure, true).catch(() => null)) as Box | null;
+}
+
+/**
+ * The window whose page holds the panel element, with its measured box. Every
+ * front window is asked, since a panel the capture is about lives in
+ * whichever window drew it: the first window of `getAllWindows` is an
+ * arbitrary pick, and measuring it alone refused a panel that another window
+ * held while the mount report a crewmate heard said "drawn". The windows are
+ * asked in order, so a caller's own order decides among windows that hold the
+ * panel; each draws the same panel from the first mate's files.
+ */
+async function windowWithPanel(
+  measure: string,
+  windows: BrowserWindow[],
+): Promise<{ win: BrowserWindow; box: Box } | null> {
+  for (const win of windows) {
+    if (win.isDestroyed()) continue;
+    const box = await measureIn(win, measure);
+    if (box && box.width >= 1 && box.height >= 1) return { win, box };
+  }
+  return null;
+}
+
+/**
+ * Exported for its own test, which drives the selection with stand-in windows
+ * instead of Electron's.
+ */
+export async function stablePanelBox(
+  panelId: string,
+  windows: () => BrowserWindow[] = candidateWindows,
+): Promise<{ win: BrowserWindow; box: Box } | null> {
   const measure = panelMeasureScript(panelId);
-  let box = (await win.webContents.executeJavaScript(measure, true)) as Box | null;
-  if (!box || box.width < 1 || box.height < 1) return null;
-  // A framed panel still opening draws nothing yet; a capture waits for it, bounded.
+  let order = windows();
+  const first = await windowWithPanel(measure, order);
+  if (!first) return null;
+  let found = first;
+  // A framed panel still opening draws nothing yet; a capture waits for it,
+  // bounded. Each poll scans again: the element can leave one window or
+  // appear in another while the rails move, and the capture follows the
+  // window that holds it, so the picture and the mount report agree. The
+  // window it found is asked first, so a steady panel costs one read a poll;
+  // the count runs over the whole wait, never restarts, so a panel that keeps
+  // changing windows cannot hold the capture open past its bound.
   for (let poll = 0; poll < CAPTURE_STABLE_MAX_POLLS; poll += 1) {
     await new Promise((resolve) => setTimeout(resolve, CAPTURE_STABLE_POLL_MS));
-    const next = (await win.webContents.executeJavaScript(measure, true)) as Box | null;
-    if (!next || next.width < 1 || next.height < 1) return null;
+    order = [found.win, ...order.filter((win) => win !== found.win)];
+    const next = await windowWithPanel(measure, order);
+    if (!next) return null;
     const same =
-      !next.pending &&
-      Math.round(next.width) === Math.round(box.width) &&
-      Math.round(next.height) === Math.round(box.height);
-    box = next;
-    if (same) return box;
+      next.win === found.win &&
+      !next.box.pending &&
+      Math.round(next.box.width) === Math.round(found.box.width) &&
+      Math.round(next.box.height) === Math.round(found.box.height);
+    if (same) return next;
+    found = next;
   }
-  return box;
+  return found;
 }
 
 /**
@@ -339,14 +387,12 @@ export async function captureDockedPanel(input: {
   panelId: string;
   theme: CaptureTheme;
 }): Promise<{ png: Buffer; width: number; height: number } | null> {
-  const win = appWindow();
-  if (!win || win.isDestroyed()) return null;
-  const box = await stablePanelBox(win, input.panelId);
-  if (!box) return null;
-  const snapshot = (await win.webContents.executeJavaScript(
-    panelSnapshotScript(input.panelId),
-    true,
-  )) as Snapshot | null;
+  const found = await stablePanelBox(input.panelId);
+  if (!found || found.win.isDestroyed()) return null;
+  const win = found.win;
+  const snapshot = (await win.webContents
+    .executeJavaScript(panelSnapshotScript(input.panelId), true)
+    .catch(() => null)) as Snapshot | null;
   if (!snapshot || snapshot.width < 1 || snapshot.height < 1) return null;
   const { frames, grow } = await readFrames(win, snapshot.frames ?? []);
   return renderSnapshot(
