@@ -646,8 +646,7 @@ export class CrewStarts {
         (model) => stopUnaskedPremium(this.core, taskId, model),
       );
       task.session = session;
-      // The session counts this seat from here, so it is never counted twice.
-      this.core.starts.capSeats.release(taskId);
+      this.core.starts.capSeats.release(taskId); // Counted by its session now.
       // Done can close the task while its session opens. Check before the
       // dispatch write, with no await between the check and the write.
       this.core.sessions.endIfLetGo(task);
@@ -749,6 +748,7 @@ export class CrewStarts {
       this.captainStarts.delete(taskId);
       personal?.beginLiveTask(taskId);
     } catch (caught) {
+      this.core.starts.capSeats.release(taskId); // Its session never opened.
       const message = caught instanceof Error ? caught.message : String(caught);
       const current = this.core.tasks.get(taskId) === task;
       // A start that lost a computer it needs - the one it runs on, or the
@@ -787,8 +787,6 @@ export class CrewStarts {
         // order and demand; the next attempt reconciles this same preparation.
         // A typed loss counts toward the second-loss word above all the same.
         this.core.tasks.delete(taskId);
-        // A start that failed before its session opened still held this seat.
-        this.core.starts.capSeats.release(taskId);
         this.core.options.tasks.starts.returnStart(taskId, {
           kind: "retry",
           text: UNCONFIRMED_START_RETURNED,
@@ -827,8 +825,6 @@ export class CrewStarts {
       await task.unsubscribe?.();
       task.session?.dispose();
       this.core.tasks.delete(taskId);
-      // A start that failed before its session opened still held this seat.
-      this.core.starts.capSeats.release(taskId);
       this.core.cards.deleteRowsForTask(taskId);
       if (task.workspace && !keep)
         await this.core.options.workspace.removeTaskWorktree(task.workspace).catch(() => {});
@@ -1431,7 +1427,6 @@ export class CrewStarts {
         )
       )
         return;
-      // Counted before a session exists, let go when it opens (`CapSeats`).
       if (routed?.choice) this.core.starts.capSeats.reserve(taskId, routed.choice);
       // Kept until its brief is written (`startTask`): any failure before
       // that, the project's checks included, leaves it for the next start.
