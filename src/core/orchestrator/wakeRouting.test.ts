@@ -203,6 +203,62 @@ describe("WakeRouting", () => {
     expect(store.ofRun(1)?.reason).toBe("use-off");
   });
 
+  /**
+   * The rule this change rests on (SCR-334, piece 3: "real news interrupts
+   * you now"): an outcome reaches the captain as an interrupt only when the
+   * decision model itself answered interrupt, the use is on, and the run
+   * ended with words. Attention is the protected resource, so every other
+   * combination stays quiet. The expected answer below is worked out from
+   * that rule alone, never from the code.
+   */
+  it("interrupts only on the model's own answered interrupt, across every combination", async () => {
+    const outcomes = ["answered", "failed", "abstained"] as const;
+    const values = ["interrupt", "digest", "silent", "unclear"] as const;
+    const rounds = outcomes.flatMap((outcome) =>
+      values.flatMap((value) =>
+        [true, false].flatMap((on) =>
+          [undefined, "Found: news."].map((found) => ({ outcome, value, on, found })),
+        ),
+      ),
+    );
+    expect(rounds).toHaveLength(3 * 4 * 2 * 2);
+    // One store and one routing for every round; each round settles its own
+    // run, so no row collides and the database opens once.
+    const store = new WakeTierStore(openInMemoryDatabase());
+    const raised = new Map<string, Raised>();
+    let current = rounds[0];
+    const routing = new WakeRouting({
+      models: {
+        allowsUse: () => current.on,
+        decide: async () => ({
+          tier: {
+            value: current.value,
+            outcome: current.outcome,
+            version: "1-000000000000",
+          },
+        }),
+      },
+      store,
+      cards: {
+        raiseHostCard: (card) => raised.set(card.id, card),
+        withdrawHostCard: (id) => void raised.delete(id),
+      },
+      now: () => Date.UTC(2026, 10, 17, 16, 0),
+      ruleName: () => "Weekly audit",
+    });
+    for (const [index, round] of rounds.entries()) {
+      current = round;
+      routing.settled(run(index + 1), record({ name: "Weekly audit" }), round.found);
+      await new Promise((resolve) => setImmediate(resolve));
+      const shouldInterrupt =
+        round.on && round.outcome === "answered" && round.value === "interrupt" && !!round.found;
+      expect({ ...round, interrupted: raised.has(wakeInterruptCardId(index + 1)) }).toEqual({
+        ...round,
+        interrupted: shouldInterrupt,
+      });
+    }
+  });
+
   it("a rule's rows go with it, but a digest item already waiting still surfaces", async () => {
     const { store, routing } = setup({ tier: "digest" });
     await settled(routing, { runId: 1, found: "Found: first." });
