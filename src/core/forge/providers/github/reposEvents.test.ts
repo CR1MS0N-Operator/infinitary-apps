@@ -52,7 +52,7 @@ async function startStub(routes: Record<string, RouteHandler>): Promise<{
   return { base: `http://127.0.0.1:${port}`, seen };
 }
 
-describe("readRepoInventory (the forge.repos read, INA-6)", () => {
+describe("readRepoInventory (the forge.repos read)", () => {
   it("reads repository inventory with typed fields and bearer authorization", async () => {
     const { base, seen } = await startStub({
       "GET /user/repos": () => ({
@@ -144,7 +144,7 @@ describe("readRepoInventory (the forge.repos read, INA-6)", () => {
   });
 });
 
-describe("readForgeEvents (the forge.events read, INA-6)", () => {
+describe("readForgeEvents (the forge.events read)", () => {
   it("combines CI workflow runs and user activity events with mapped statuses", async () => {
     const { base } = await startStub({
       "GET /repos/octo/alpha/actions/runs": () => ({
@@ -311,9 +311,51 @@ describe("readForgeEvents (the forge.events read, INA-6)", () => {
       }),
     ).rejects.toMatchObject({ failure: "sign-in" });
   });
+
+  it("rejects empty event types or non-string repo names and marks reachable false on malformed payloads", async () => {
+    const malformed = await startStub({
+      "GET /repos/octo/alpha/actions/runs": () => ({ json: { unexpected: true } }),
+      "GET /users/octo/events": () => ({
+        json: [
+          { id: "bad-1", type: "", repo: { name: "octo/alpha" } },
+          { id: "bad-2", type: "PushEvent", repo: { name: 42 } },
+          {
+            id: "good-1",
+            type: "PushEvent",
+            actor: { login: "octo" },
+            repo: { name: "octo/alpha" },
+            created_at: "2026-12-06T08:30:00Z",
+            payload: { ref: "refs/heads/main", size: 1 },
+          },
+        ],
+      }),
+    });
+    const mixed = await readForgeEvents({
+      host: "github.com",
+      token: "gho_ok",
+      apiBaseUrl: malformed.base,
+      login: "octo",
+      projects: ["octo/alpha"],
+    });
+    expect(mixed.reachable).toBe(false);
+    expect(mixed.events.map((row) => row.id)).toEqual(["event:github.com:good-1"]);
+
+    const nonArrayEvents = await startStub({
+      "GET /users/octo/events": () => ({ json: { message: "not an array" } }),
+    });
+    expect(
+      await readForgeEvents({
+        host: "github.com",
+        token: "gho_ok",
+        apiBaseUrl: nonArrayEvents.base,
+        login: "octo",
+        projects: [],
+      }),
+    ).toEqual({ events: [], reachable: false });
+  });
 });
 
-describe("HomeForges.repos and HomeForges.events wiring (INA-6)", () => {
+describe("HomeForges.repos and HomeForges.events wiring", () => {
   it("returns unsigned empty views, reads sorted GitHub repos and events, and handles 500 cleanly", async () => {
     let failNow = false;
     const { base } = await startStub({

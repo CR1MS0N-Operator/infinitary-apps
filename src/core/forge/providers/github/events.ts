@@ -197,8 +197,12 @@ export async function readForgeEvents(options: {
         token: options.token,
         allowNotFoundOrForbidden: true,
       })) as { workflow_runs?: WorkflowRunJson[] } | null;
-      const runs = Array.isArray(body?.workflow_runs) ? body.workflow_runs : [];
-      for (const run of runs) {
+      if (body === null) continue;
+      if (typeof body !== "object" || !Array.isArray(body.workflow_runs)) {
+        reachable = false;
+        continue;
+      }
+      for (const run of body.workflow_runs) {
         if (typeof run?.id !== "number") continue;
         rows.push({
           id: `ci:${options.host}:${run.id}`.slice(0, 128),
@@ -233,9 +237,21 @@ export async function readForgeEvents(options: {
         pathLabel: path,
         token: options.token,
       });
-      if (Array.isArray(body)) {
+      if (!Array.isArray(body)) {
+        reachable = false;
+      } else {
         for (const ev of body as UserEventJson[]) {
-          if (!ev || ev.id == null || typeof ev.type !== "string" || !ev.repo?.name) continue;
+          if (
+            !ev ||
+            ev.id == null ||
+            String(ev.id).length === 0 ||
+            typeof ev.type !== "string" ||
+            ev.type.length === 0 ||
+            typeof ev.repo?.name !== "string" ||
+            ev.repo.name.length === 0
+          ) {
+            continue;
+          }
           const project = ev.repo.name.slice(0, 200);
           const { title, url, branch } = eventTitleAndUrl(options.host, project, ev);
           rows.push({

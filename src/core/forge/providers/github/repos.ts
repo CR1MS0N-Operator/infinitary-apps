@@ -65,7 +65,10 @@ export async function readRepoInventory(options: {
     rows.push({
       host: options.host,
       project,
-      url: (item.html_url ?? `https://${options.host}/${project}`).slice(0, 2000),
+      url: (typeof item.html_url === "string" && item.html_url.length > 0
+        ? item.html_url
+        : `https://${options.host}/${project}`
+      ).slice(0, 2000),
       description:
         typeof item.description === "string" && item.description.length > 0
           ? item.description.slice(0, 1000)
