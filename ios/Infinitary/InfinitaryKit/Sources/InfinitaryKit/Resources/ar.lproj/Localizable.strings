@@ -932,6 +932,8 @@
 "commandDevicesTryAgainWords" = "أجهزة, إعادة الاتصال, اتصال, حواسيب";
 "commandDevicesUpdateNow" = "تحديث حاسوب تُرك تحديثه الآن";
 "commandDevicesUpdateNowWords" = "أجهزة, تحديث, الآن, حواسيب";
+"commandElementsPoint" = "الإشارة إلى عنصر";
+"commandElementsPointWords" = "عنصر، شاشة، ملاحظات، اختيار، هدف، فحص";
 "commandFeedbackStart" = "إرسال ملاحظات";
 "commandFeedbackStartWords" = "ملاحظات, إبلاغ, مشكلة, خطأ, فكرة, اقتراح, بلاغ";
 "commandFirstmateReply" = "فتح المحادثة";
@@ -1412,6 +1414,9 @@
 "displayXvfbSaid" = "قال Xvfb: %1$@";
 "displayXvfbSilent" = "توقف Xvfb من دون أن يذكر السبب.";
 "displayXvfbSlow" = "كان Xvfb لا يزال يبدأ عندما توقف Infinitary عن انتظاره.";
+"elementPickHint" = "انقر العنصر لالتقاطه · الأسهم للتحريك · Enter للالتقاط · Escape للإلغاء";
+"elementPickRegion" = "منطقة بلا اسم";
+"elementPickedChip" = "تمت الإشارة إلى: %1$@";
 "feedAnswered" = "تمت الإجابة";
 "feedAnsweredWith" = "الإجابة: %1$@";
 "feedAsksFirst" = "يسأل أولًا";

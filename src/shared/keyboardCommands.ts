@@ -116,6 +116,23 @@ export const KEYBOARD_COMMANDS = {
     risk: "navigate",
     keys: [{ key: "k", meta: true }],
   },
+  // Point at an element anywhere on the desktop, captured as structured
+  // context for the next message (docs/element-picking.md). The main process
+  // runs it: only it owns the frozen-frame overlays and the trees the pick
+  // resolves through.
+  "elements.point": {
+    get label() {
+      return m.commandElementsPoint();
+    },
+    scope: "window",
+    runs: "main",
+    repeat: false,
+    risk: "navigate",
+    keys: [{ key: "e", meta: true, shift: true }],
+    get searchWords() {
+      return searchWords(m.commandElementsPointWords());
+    },
+  },
   // The way back from wherever focus is, a card's or a panel's frame included.
   "focus.main-message": {
     get label() {

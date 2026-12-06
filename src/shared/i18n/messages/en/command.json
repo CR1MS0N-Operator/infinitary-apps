@@ -87,6 +87,8 @@
   "commandDevicesTryAgainWords": "devices, ssh, reconnect, connect, macs",
   "commandDevicesUpdateNow": "Update a let-go computer now",
   "commandDevicesUpdateNowWords": "devices, update, now, let go, computers",
+  "commandElementsPoint": "Point at an element",
+  "commandElementsPointWords": "element, screen, feedback, pick, target, inspect",
   "commandFeedbackStart": "Send feedback",
   "commandFeedbackStartWords": "feedback, report, problem, bug, idea, suggestion, issue",
   "commandFirstmateReply": "Open the conversation",

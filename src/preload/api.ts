@@ -287,6 +287,9 @@ export function createApi(ipc: BridgeIpc, files: BridgeFiles): FirstmateApi {
       setReminders: (on) => invoke("inf:keyboard:reminders:set", on),
       onNext: (listener) => subscribe("inf:keyboard:next", ({ next }) => listener(next)),
     },
+    elements: {
+      onCaptured: (listener) => subscribe("inf:elements:captured", listener),
+    },
     cardOverlay: {
       settings: () => invoke("inf:overlay:settings"),
       onSettings: (listener) => subscribe("inf:overlay:settings", listener),

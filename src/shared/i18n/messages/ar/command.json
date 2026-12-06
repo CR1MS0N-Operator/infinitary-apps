@@ -87,6 +87,8 @@
   "commandDevicesTryAgainWords": "أجهزة, إعادة الاتصال, اتصال, حواسيب",
   "commandDevicesUpdateNow": "تحديث حاسوب تُرك تحديثه الآن",
   "commandDevicesUpdateNowWords": "أجهزة, تحديث, الآن, حواسيب",
+  "commandElementsPoint": "الإشارة إلى عنصر",
+  "commandElementsPointWords": "عنصر، شاشة، ملاحظات، اختيار، هدف، فحص",
   "commandFeedbackStart": "إرسال ملاحظات",
   "commandFeedbackStartWords": "ملاحظات, إبلاغ, مشكلة, خطأ, فكرة, اقتراح, بلاغ",
   "commandFirstmateReply": "فتح المحادثة",

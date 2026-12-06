@@ -481,6 +481,15 @@ export type FirstmateApi = {
       listener: (next: readonly import("./keyboard").NextKey[] | null) => void,
     ) => () => void;
   };
+  /** Point at element (docs/element-picking.md): a capture the desktop picker finished, for the composer to chip. */
+  elements: {
+    onCaptured: (
+      listener: (captured: {
+        capture: import("./elementPicking").ElementCapture;
+        pngBase64?: string | undefined;
+      }) => void,
+    ) => () => void;
+  };
   /**
    * The card overlay (docs/card-overlay.md): its switch and key, this
    * computer's own, and the calls only the overlay's own page makes.

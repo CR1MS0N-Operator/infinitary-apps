@@ -932,6 +932,8 @@
 "commandDevicesTryAgainWords" = "设备, 重新连接, 连接, 电脑";
 "commandDevicesUpdateNow" = "立即更新一台已放弃更新的电脑";
 "commandDevicesUpdateNowWords" = "设备, 更新, 立即, 电脑";
+"commandElementsPoint" = "指向屏幕上的元素";
+"commandElementsPointWords" = "元素, 屏幕, 反馈, 选取, 目标, 检查";
 "commandFeedbackStart" = "发送反馈";
 "commandFeedbackStartWords" = "反馈, 报告, 问题, 错误, 想法, 建议, 议题";
 "commandFirstmateReply" = "打开对话";
@@ -1412,6 +1414,9 @@
 "displayXvfbSaid" = "Xvfb 提示：%1$@";
 "displayXvfbSilent" = "Xvfb 停止了，没有说明原因。";
 "displayXvfbSlow" = "Infinitary 停止等待时，Xvfb 仍在启动。";
+"elementPickHint" = "点击要捕获的元素 · 方向键移动 · 回车捕获 · Esc 取消";
+"elementPickRegion" = "未命名区域";
+"elementPickedChip" = "已指向:%1$@";
 "feedAnswered" = "已回答";
 "feedAnsweredWith" = "已回答：%1$@";
 "feedAsksFirst" = "先询问";

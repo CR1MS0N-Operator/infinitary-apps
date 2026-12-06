@@ -87,6 +87,8 @@
   "commandDevicesTryAgainWords": "기기, 다시 연결, 연결, 맥",
   "commandDevicesUpdateNow": "미룬 컴퓨터 지금 업데이트",
   "commandDevicesUpdateNowWords": "기기, 업데이트, 지금, 컴퓨터",
+  "commandElementsPoint": "화면의 요소 가리키기",
+  "commandElementsPointWords": "요소, 화면, 피드백, 선택, 대상, 검사",
   "commandFeedbackStart": "피드백 보내기",
   "commandFeedbackStartWords": "피드백, 신고, 문제, 버그, 아이디어, 제안, 이슈",
   "commandFirstmateReply": "대화 열기",

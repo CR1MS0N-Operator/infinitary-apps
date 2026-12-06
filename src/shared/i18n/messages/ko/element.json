@@ -1,0 +1,5 @@
+{
+  "elementPickHint": "캡처할 요소를 클릭하세요 · 방향키로 이동 · Enter로 캡처 · Esc로 취소",
+  "elementPickRegion": "이름 없는 영역",
+  "elementPickedChip": "가리킨 요소: {what}"
+}

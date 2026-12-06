@@ -32808,6 +32808,60 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `devices, update, now, let go, computers`;
   }
+  function commandElementsPoint() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `الإشارة إلى عنصر`;
+      case "de":
+        return `Auf ein Element zeigen`;
+      case "es":
+        return `Señalar un elemento`;
+      case "fr":
+        return `Pointer un élément`;
+      case "ja":
+        return `画面の要素を指す`;
+      case "ko":
+        return `화면의 요소 가리키기`;
+      case "pt-BR":
+        return `Apontar para um elemento`;
+      case "zh-Hans":
+        return `指向屏幕上的元素`;
+      case "zh-Hant":
+        return `指向畫面上的元素`;
+      case "en-XA":
+        return `[Þöîñţ áţ áñ éļéɱéñţ ~~~~~~~]`;
+      case "ar-XB":
+        return `‮Point at an element‬`;
+    }
+    return `Point at an element`;
+  }
+  function commandElementsPointWords() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `عنصر، شاشة، ملاحظات، اختيار، هدف، فحص`;
+      case "de":
+        return `Element, Bildschirm, Rückmeldung, auswählen, Ziel, prüfen`;
+      case "es":
+        return `elemento, pantalla, comentario, elegir, objetivo, inspeccionar`;
+      case "fr":
+        return `élément, écran, retour, choisir, cible, inspecter`;
+      case "ja":
+        return `要素, 画面, フィードバック, 選択, ターゲット, 検査`;
+      case "ko":
+        return `요소, 화면, 피드백, 선택, 대상, 검사`;
+      case "pt-BR":
+        return `elemento, tela, comentário, escolher, alvo, inspecionar`;
+      case "zh-Hans":
+        return `元素, 屏幕, 反馈, 选取, 目标, 检查`;
+      case "zh-Hant":
+        return `元素, 畫面, 回饋, 選取, 目標, 檢查`;
+      case "en-XA":
+        return `[éļéɱéñţ, šçŕééñ, ƒééðƀáçķ, þîçķ, ţáŕĝéţ, îñšþéçţ ~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮element, screen, feedback, pick, target, inspect‬`;
+    }
+    return `element, screen, feedback, pick, target, inspect`;
+  }
   function commandFeedbackStart() {
     switch (currentLanguage()) {
       case "ar":
@@ -46694,6 +46748,88 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Xvfb was still starting when Infinitary stopped waiting for it.‬`;
     }
     return `Xvfb was still starting when Infinitary stopped waiting for it.`;
+  }
+  function elementPickHint() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `انقر العنصر لالتقاطه · الأسهم للتحريك · Enter للالتقاط · Escape للإلغاء`;
+      case "de":
+        return `Element anklicken, um es zu erfassen · Pfeile bewegen · Eingabe erfasst · Escape bricht ab`;
+      case "es":
+        return `Haz clic en el elemento para capturarlo · flechas para mover · Intro captura · Escape cancela`;
+      case "fr":
+        return `Cliquez sur l'élément à capturer · flèches pour déplacer · Entrée capture · Échap annule`;
+      case "ja":
+        return `要素をクリックしてキャプチャ · 矢印キーで移動 · Enterでキャプチャ · Escでキャンセル`;
+      case "ko":
+        return `캡처할 요소를 클릭하세요 · 방향키로 이동 · Enter로 캡처 · Esc로 취소`;
+      case "pt-BR":
+        return `Clique no elemento para capturá-lo · setas movem · Enter captura · Esc cancela`;
+      case "zh-Hans":
+        return `点击要捕获的元素 · 方向键移动 · 回车捕获 · Esc 取消`;
+      case "zh-Hant":
+        return `按一下要擷取的元素 · 方向鍵移動 · Enter 擷取 · Esc 取消`;
+      case "en-XA":
+        return `[Çļîçķ ţĥé éļéɱéñţ ţö çáþţûŕé îţ · áŕŕöŵš ɱöṽé · Éñţéŕ çáþţûŕéš · Éšçáþé çáñçéļš ~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Click the element to capture it · arrows move · Enter captures · Escape cancels‬`;
+    }
+    return `Click the element to capture it · arrows move · Enter captures · Escape cancels`;
+  }
+  function elementPickRegion() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `منطقة بلا اسم`;
+      case "de":
+        return `unbenannter Bereich`;
+      case "es":
+        return `región sin nombre`;
+      case "fr":
+        return `zone sans nom`;
+      case "ja":
+        return `名前のない領域`;
+      case "ko":
+        return `이름 없는 영역`;
+      case "pt-BR":
+        return `região sem nome`;
+      case "zh-Hans":
+        return `未命名区域`;
+      case "zh-Hant":
+        return `未命名區域`;
+      case "en-XA":
+        return `[ûññáɱéð ŕéĝîöñ ~~~~~]`;
+      case "ar-XB":
+        return `‮unnamed region‬`;
+    }
+    return `unnamed region`;
+  }
+  function elementPickedChip(input2) {
+    const what = input2.what;
+    switch (currentLanguage()) {
+      case "ar":
+        return `تمت الإشارة إلى: ${what}`;
+      case "de":
+        return `Gezeigt auf: ${what}`;
+      case "es":
+        return `Señalado: ${what}`;
+      case "fr":
+        return `Pointé : ${what}`;
+      case "ja":
+        return `指定した要素: ${what}`;
+      case "ko":
+        return `가리킨 요소: ${what}`;
+      case "pt-BR":
+        return `Apontado: ${what}`;
+      case "zh-Hans":
+        return `已指向:${what}`;
+      case "zh-Hant":
+        return `已指向:${what}`;
+      case "en-XA":
+        return `[Þöîñţéð áţ: ${what} ~~~~]`;
+      case "ar-XB":
+        return `‮Pointed at: ‬${what}`;
+    }
+    return `Pointed at: ${what}`;
   }
   function feedAnswered() {
     switch (currentLanguage()) {
@@ -146058,6 +146194,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     commandDevicesTryAgainWords,
     commandDevicesUpdateNow,
     commandDevicesUpdateNowWords,
+    commandElementsPoint,
+    commandElementsPointWords,
     commandFeedbackStart,
     commandFeedbackStartWords,
     commandFirstmateReply,
@@ -146546,6 +146684,9 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     displayXvfbSaid,
     displayXvfbSilent,
     displayXvfbSlow,
+    elementPickHint,
+    elementPickRegion,
+    elementPickedChip,
     feedAnswered,
     feedAnsweredWith,
     feedAsksFirst,
@@ -150774,6 +150915,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "commandDevicesTryAgainWords": [],
     "commandDevicesUpdateNow": [],
     "commandDevicesUpdateNowWords": [],
+    "commandElementsPoint": [],
+    "commandElementsPointWords": [],
     "commandFeedbackStart": [],
     "commandFeedbackStartWords": [],
     "commandFirstmateReply": [],
@@ -151262,6 +151405,9 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "displayXvfbSaid": ["said"],
     "displayXvfbSilent": [],
     "displayXvfbSlow": [],
+    "elementPickHint": [],
+    "elementPickRegion": [],
+    "elementPickedChip": ["what"],
     "feedAnswered": [],
     "feedAnsweredWith": ["answer"],
     "feedAsksFirst": [],
@@ -160004,6 +160150,23 @@ ${FRAME_KEYBOARD_SCRIPT}
       repeat: false,
       risk: "navigate",
       keys: [{ key: "k", meta: true }]
+    },
+    // Point at an element anywhere on the desktop, captured as structured
+    // context for the next message (docs/element-picking.md). The main process
+    // runs it: only it owns the frozen-frame overlays and the trees the pick
+    // resolves through.
+    "elements.point": {
+      get label() {
+        return commandElementsPoint();
+      },
+      scope: "window",
+      runs: "main",
+      repeat: false,
+      risk: "navigate",
+      keys: [{ key: "e", meta: true, shift: true }],
+      get searchWords() {
+        return searchWords(commandElementsPointWords());
+      }
     },
     // The way back from wherever focus is, a card's or a panel's frame included.
     "focus.main-message": {

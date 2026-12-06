@@ -87,6 +87,8 @@
   "commandDevicesTryAgainWords": "dispositivos, reconectar, conectar, computadoras",
   "commandDevicesUpdateNow": "Actualizar ahora una computadora con la actualización dejada",
   "commandDevicesUpdateNowWords": "dispositivos, actualizar, ahora, computadoras",
+  "commandElementsPoint": "Señalar un elemento",
+  "commandElementsPointWords": "elemento, pantalla, comentario, elegir, objetivo, inspeccionar",
   "commandFeedbackStart": "Enviar comentarios",
   "commandFeedbackStartWords": "comentarios, informe, problema, error, idea, sugerencia, incidencia",
   "commandFirstmateReply": "Abrir la conversación",

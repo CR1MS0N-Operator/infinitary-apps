@@ -1,0 +1,17 @@
+{
+  "entries": [
+    {
+      "id": "point-at-element",
+      "kind": "feature",
+      "area": "message-box",
+      "title": "Point at any element on your screen to tell your crew exactly what you mean",
+      "body": "Press Ctrl+Shift+E (Cmd+Shift+E on a Mac), or choose Point at an element in command search, and the desktop freezes so you can click the exact thing you mean - a button in Infinitary, a control in another application, anywhere on screen. What you pointed at lands in your message as a picture and a precise description of the element, so the crew works on the thing itself instead of guessing from your words. Escape cancels, and nothing reaches the crew until you send.",
+      "noPicture": "The pick happens over your own desktop, which a picture cannot show; the composer's new chips are small beside it.",
+      "noDocsSite": "The generated Keyboard page lists the new command; no hand-written page changes.",
+      "provenance": {
+        "origin": "change"
+      }
+    }
+  ],
+  "exclusions": []
+}

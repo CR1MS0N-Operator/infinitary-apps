@@ -1,0 +1,5 @@
+{
+  "elementPickHint": "点击要捕获的元素 · 方向键移动 · 回车捕获 · Esc 取消",
+  "elementPickRegion": "未命名区域",
+  "elementPickedChip": "已指向:{what}"
+}

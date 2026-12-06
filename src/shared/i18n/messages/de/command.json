@@ -87,6 +87,8 @@
   "commandDevicesTryAgainWords": "Geräte, SSH, erneut verbinden, verbinden, Computer",
   "commandDevicesUpdateNow": "Einen zurückgestellten Computer jetzt aktualisieren",
   "commandDevicesUpdateNowWords": "Geräte, Update, jetzt, Computer",
+  "commandElementsPoint": "Auf ein Element zeigen",
+  "commandElementsPointWords": "Element, Bildschirm, Rückmeldung, auswählen, Ziel, prüfen",
   "commandFeedbackStart": "Feedback senden",
   "commandFeedbackStartWords": "Feedback, melden, Problem, Fehler, Idee, Vorschlag, Issue",
   "commandFirstmateReply": "Unterhaltung öffnen",

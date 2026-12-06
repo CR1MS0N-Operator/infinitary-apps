@@ -932,6 +932,8 @@
 "commandDevicesTryAgainWords" = "기기, 다시 연결, 연결, 맥";
 "commandDevicesUpdateNow" = "미룬 컴퓨터 지금 업데이트";
 "commandDevicesUpdateNowWords" = "기기, 업데이트, 지금, 컴퓨터";
+"commandElementsPoint" = "화면의 요소 가리키기";
+"commandElementsPointWords" = "요소, 화면, 피드백, 선택, 대상, 검사";
 "commandFeedbackStart" = "피드백 보내기";
 "commandFeedbackStartWords" = "피드백, 신고, 문제, 버그, 아이디어, 제안, 이슈";
 "commandFirstmateReply" = "대화 열기";
@@ -1412,6 +1414,9 @@
 "displayXvfbSaid" = "Xvfb 메시지: %1$@";
 "displayXvfbSilent" = "Xvfb가 이유를 알리지 않고 멈췄어요.";
 "displayXvfbSlow" = "Infinitary가 기다리기를 멈췄을 때 Xvfb는 아직 시작 중이었어요.";
+"elementPickHint" = "캡처할 요소를 클릭하세요 · 방향키로 이동 · Enter로 캡처 · Esc로 취소";
+"elementPickRegion" = "이름 없는 영역";
+"elementPickedChip" = "가리킨 요소: %1$@";
 "feedAnswered" = "답변함";
 "feedAnsweredWith" = "답변함: %1$@";
 "feedAsksFirst" = "먼저 물어봄";

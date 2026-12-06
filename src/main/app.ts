@@ -70,6 +70,7 @@ import { followWindowMenu } from "./browserMenu";
 import { type CardOverlayHost, startCardOverlay } from "./cardOverlayWindow";
 import { disableChromiumFeatures } from "./chromiumFeatures";
 import { commandStarter } from "./commandStarter";
+import { elementCommands, startElementPicking } from "./elements/index";
 import { frameFontFiles } from "./frames/fontFiles";
 import { frameLibPins } from "./frames/frameLibFiles";
 import { FrameMountRegistry } from "./frames/frameMounts";
@@ -313,7 +314,7 @@ function createMainWindow(
   const { panel: panelCommand, ...pageCommands } = shellCommands(win);
   followWindowCommands(
     win,
-    { ...shell.size, ...moveCommands(win.webContents), ...pageCommands },
+    { ...shell.size, ...moveCommands(win.webContents), ...pageCommands, ...elementCommands },
     shell.keymap,
     panelCommand,
     {
@@ -1608,12 +1609,15 @@ export async function startApp(
         ...(overlayMarks ? { mark: (line: string) => console.info(`[card overlay] ${line}`) } : {}),
       });
       cardOverlay.controller.subscribe((value) => broadcast("inf:overlay:settings", value));
+      // Point at element's session owner (docs/element-picking.md).
+      const elementPicking = startElementPicking(hostPlatform() === "linux");
       registerIpc({
         rendererSource,
         dataDir,
         shell,
         keyReminders: reminders,
         cardOverlay,
+        elementPicking,
         host,
         frameMounts,
         voice: { place: voicePlace, helper: voiceHelper },

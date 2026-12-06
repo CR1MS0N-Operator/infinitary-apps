@@ -932,6 +932,8 @@
 "commandDevicesTryAgainWords" = "デバイス, 再接続, 接続, マック";
 "commandDevicesUpdateNow" = "見送られたコンピューターを今すぐアップデート";
 "commandDevicesUpdateNowWords" = "デバイス, アップデート, 今すぐ, コンピューター";
+"commandElementsPoint" = "画面の要素を指す";
+"commandElementsPointWords" = "要素, 画面, フィードバック, 選択, ターゲット, 検査";
 "commandFeedbackStart" = "フィードバックを送信";
 "commandFeedbackStartWords" = "フィードバック, 報告, 問題, バグ, アイデア, 提案, Issue";
 "commandFirstmateReply" = "会話を開く";
@@ -1412,6 +1414,9 @@
 "displayXvfbSaid" = "Xvfb のメッセージ: %1$@";
 "displayXvfbSilent" = "Xvfb は理由を示さずに停止しました。";
 "displayXvfbSlow" = "Infinitary が待つのをやめた時点で、Xvfb はまだ起動中でした。";
+"elementPickHint" = "要素をクリックしてキャプチャ · 矢印キーで移動 · Enterでキャプチャ · Escでキャンセル";
+"elementPickRegion" = "名前のない領域";
+"elementPickedChip" = "指定した要素: %1$@";
 "feedAnswered" = "回答済み";
 "feedAnsweredWith" = "回答：%1$@";
 "feedAsksFirst" = "先に確認";

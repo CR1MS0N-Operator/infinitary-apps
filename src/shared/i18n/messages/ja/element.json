@@ -1,0 +1,5 @@
+{
+  "elementPickHint": "要素をクリックしてキャプチャ · 矢印キーで移動 · Enterでキャプチャ · Escでキャンセル",
+  "elementPickRegion": "名前のない領域",
+  "elementPickedChip": "指定した要素: {what}"
+}

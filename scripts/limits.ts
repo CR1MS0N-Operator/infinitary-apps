@@ -652,6 +652,12 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
   "src/main/host/pageProtocol.ts": {
     FULL_PAGE_MAX_HEIGHT: physical("cut at 8,000 px without saying so; scroll and photograph the rest"),
   },
+  "src/main/elements/picker.ts": {
+    // A frozen frame is a picture of each display held in memory while the pick lasts.
+    FRAME_EDGE_MAX: physical(
+      "past it the picture is scaled down, so the crosshair lands on a coarser point of the same display",
+    ),
+  },
   "src/main/keyboard.ts": {
     WITNESSES_MAX: physical("the oldest key's witness drops; its late offer runs nothing, as typed text"),
   },

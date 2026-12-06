@@ -932,6 +932,8 @@
 "commandDevicesTryAgainWords" = "Geräte, SSH, erneut verbinden, verbinden, Computer";
 "commandDevicesUpdateNow" = "Einen zurückgestellten Computer jetzt aktualisieren";
 "commandDevicesUpdateNowWords" = "Geräte, Update, jetzt, Computer";
+"commandElementsPoint" = "Auf ein Element zeigen";
+"commandElementsPointWords" = "Element, Bildschirm, Rückmeldung, auswählen, Ziel, prüfen";
 "commandFeedbackStart" = "Feedback senden";
 "commandFeedbackStartWords" = "Feedback, melden, Problem, Fehler, Idee, Vorschlag, Issue";
 "commandFirstmateReply" = "Unterhaltung öffnen";
@@ -1412,6 +1414,9 @@
 "displayXvfbSaid" = "Xvfb meldete: %1$@";
 "displayXvfbSilent" = "Xvfb hat sich beendet, ohne einen Grund zu nennen.";
 "displayXvfbSlow" = "Xvfb startete noch, als Infinitary aufhörte, darauf zu warten.";
+"elementPickHint" = "Element anklicken, um es zu erfassen · Pfeile bewegen · Eingabe erfasst · Escape bricht ab";
+"elementPickRegion" = "unbenannter Bereich";
+"elementPickedChip" = "Gezeigt auf: %1$@";
 "feedAnswered" = "Beantwortet";
 "feedAnsweredWith" = "Beantwortet: %1$@";
 "feedAsksFirst" = "fragt vorher";

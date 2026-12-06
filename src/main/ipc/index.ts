@@ -35,6 +35,7 @@ import {
 } from "electron";
 import { copyInWindow, showBrowserMenu } from "../browserMenu";
 import type { CardOverlayHost } from "../cardOverlayWindow";
+import type { ElementPickingHost } from "../elements/index";
 import type { FrameMountRegistry } from "../frames/frameMounts";
 import { focusedFrameName, offerWindowKey, pressMoveKey, recordWindowKeys } from "../keyboard";
 import type { KeyReminderStore } from "../keyReminders";
@@ -87,6 +88,8 @@ export type IpcOptions = {
   keyReminders: KeyReminderStore;
   /** The card overlay's switch, key and panel (docs/card-overlay.md). */
   cardOverlay: CardOverlayHost;
+  /** Point at element's sessions (docs/element-picking.md). */
+  elementPicking: ElementPickingHost;
   host: HostCapabilities;
   frameMounts: FrameMountRegistry;
   /** Where this computer transcribes, asked once per run, and the voice helper that does it there. */
@@ -97,6 +100,7 @@ export type IpcOptions = {
 
 export function registerIpc(options: IpcOptions): void {
   const {
+    elementPicking,
     rendererSource,
     dataDir,
     shell,
@@ -189,10 +193,11 @@ export function registerIpc(options: IpcOptions): void {
     shell.windowUnsent(id, holds);
     return { ok: true as const };
   });
-  // The size and movement keys chosen by name in command search run their
-  // keys' own handlers (docs/keyboard.md).
+  // The size, movement and desktop keys chosen by name in command search
+  // run their keys' own handlers (docs/keyboard.md).
   handleInvoke("inf:keyboard:run", rendererSource, (event, command) => {
-    if (isMoveCommand(command)) pressMoveKey(event.sender, command);
+    if (command === "elements.point") elementPicking.point();
+    else if (isMoveCommand(command)) pressMoveKey(event.sender, command);
     else shell.size[command]();
     return { ok: true as const };
   });

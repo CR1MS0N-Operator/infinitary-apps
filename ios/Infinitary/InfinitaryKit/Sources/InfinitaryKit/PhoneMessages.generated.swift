@@ -988,6 +988,8 @@ public enum PhoneMessages {
     public static func `commandDevicesTryAgainWords`() -> String { PhoneWords.format("commandDevicesTryAgainWords", []) }
     public static func `commandDevicesUpdateNow`() -> String { PhoneWords.format("commandDevicesUpdateNow", []) }
     public static func `commandDevicesUpdateNowWords`() -> String { PhoneWords.format("commandDevicesUpdateNowWords", []) }
+    public static func `commandElementsPoint`() -> String { PhoneWords.format("commandElementsPoint", []) }
+    public static func `commandElementsPointWords`() -> String { PhoneWords.format("commandElementsPointWords", []) }
     public static func `commandFeedbackStart`() -> String { PhoneWords.format("commandFeedbackStart", []) }
     public static func `commandFeedbackStartWords`() -> String { PhoneWords.format("commandFeedbackStartWords", []) }
     public static func `commandFirstmateReply`() -> String { PhoneWords.format("commandFirstmateReply", []) }
@@ -1476,6 +1478,9 @@ public enum PhoneMessages {
     public static func `displayXvfbSaid`(`said`: String) -> String { PhoneWords.format("displayXvfbSaid", [`said`]) }
     public static func `displayXvfbSilent`() -> String { PhoneWords.format("displayXvfbSilent", []) }
     public static func `displayXvfbSlow`() -> String { PhoneWords.format("displayXvfbSlow", []) }
+    public static func `elementPickHint`() -> String { PhoneWords.format("elementPickHint", []) }
+    public static func `elementPickRegion`() -> String { PhoneWords.format("elementPickRegion", []) }
+    public static func `elementPickedChip`(`what`: String) -> String { PhoneWords.format("elementPickedChip", [`what`]) }
     public static func `feedAnswered`() -> String { PhoneWords.format("feedAnswered", []) }
     public static func `feedAnsweredWith`(`answer`: String) -> String { PhoneWords.format("feedAnsweredWith", [`answer`]) }
     public static func `feedAsksFirst`() -> String { PhoneWords.format("feedAsksFirst", []) }
@@ -6925,6 +6930,8 @@ extension PhoneWords {
         "commandDevicesTryAgainWords": [],
         "commandDevicesUpdateNow": [],
         "commandDevicesUpdateNowWords": [],
+        "commandElementsPoint": [],
+        "commandElementsPointWords": [],
         "commandFeedbackStart": [],
         "commandFeedbackStartWords": [],
         "commandFirstmateReply": [],
@@ -7413,6 +7420,9 @@ extension PhoneWords {
         "displayXvfbSaid": ["said"],
         "displayXvfbSilent": [],
         "displayXvfbSlow": [],
+        "elementPickHint": [],
+        "elementPickRegion": [],
+        "elementPickedChip": ["what"],
         "feedAnswered": [],
         "feedAnsweredWith": ["answer"],
         "feedAsksFirst": [],

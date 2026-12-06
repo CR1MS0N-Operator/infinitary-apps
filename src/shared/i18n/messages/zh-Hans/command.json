@@ -87,6 +87,8 @@
   "commandDevicesTryAgainWords": "设备, 重新连接, 连接, 电脑",
   "commandDevicesUpdateNow": "立即更新一台已放弃更新的电脑",
   "commandDevicesUpdateNowWords": "设备, 更新, 立即, 电脑",
+  "commandElementsPoint": "指向屏幕上的元素",
+  "commandElementsPointWords": "元素, 屏幕, 反馈, 选取, 目标, 检查",
   "commandFeedbackStart": "发送反馈",
   "commandFeedbackStartWords": "反馈, 报告, 问题, 错误, 想法, 建议, 议题",
   "commandFirstmateReply": "打开对话",

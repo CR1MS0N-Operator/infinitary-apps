@@ -87,6 +87,8 @@
   "commandDevicesTryAgainWords": "裝置, 重新連線, 連線, 電腦",
   "commandDevicesUpdateNow": "立即更新一台已放棄更新的電腦",
   "commandDevicesUpdateNowWords": "裝置, 更新, 立即, 電腦",
+  "commandElementsPoint": "指向畫面上的元素",
+  "commandElementsPointWords": "元素, 畫面, 回饋, 選取, 目標, 檢查",
   "commandFeedbackStart": "傳送意見回饋",
   "commandFeedbackStartWords": "意見回饋, 回報, 問題, 錯誤, 想法, 建議, 議題",
   "commandFirstmateReply": "開啟對話",

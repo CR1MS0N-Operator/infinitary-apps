@@ -122,8 +122,8 @@ export type MoveKey = (typeof MOVE_KEYS)[MoveCommandId];
 
 export const MOVE_KEY_NAMES = Object.values(MOVE_KEYS) as MoveKey[];
 
-/** The window's size commands, the other commands the main process runs. */
-export type SizeCommandId = Exclude<MainCommandId, MoveCommandId>;
+/** The window's size commands, the commands the View menu's zoom roles take. */
+export type SizeCommandId = "size.larger" | "size.smaller" | "size.reset";
 
 export function isMoveCommand(id: string): id is MoveCommandId {
   return Object.hasOwn(MOVE_KEYS, id);

@@ -36,6 +36,11 @@
       "name": "reset",
       "path": "src/main/reset",
       "about": "Runs Reset Infinitary from Settings, the screens shown when it cannot open and its command, and finishes it at the next start"
+    },
+    {
+      "name": "elements",
+      "path": "src/main/elements",
+      "about": "Point at element: freezes the displays, resolves the point through accessibility trees and hands the capture to the composer"
     }
   ],
   "outside": [
@@ -187,6 +192,69 @@
       "from": "reset",
       "to": "the system",
       "why": "removes start entries, preferences, caches, phone keys, the command link and Chromium's key"
+    },
+    {
+      "from": "ipc",
+      "to": "elements",
+      "why": "runs the command and starts a pick session"
+    },
+    {
+      "from": "elements",
+      "to": "shared",
+      "why": "reads the capture's shape, the block an agent reads and the words its chip shows"
+    },
+    {
+      "from": "elements",
+      "to": "core",
+      "why": "reads the host environment its accessibility-tree read runs in"
+    },
+    {
+      "from": "elements",
+      "to": "renderer",
+      "why": "pushes a finished capture to the composer that chips it"
+    },
+    {
+      "from": "elements",
+      "to": "the system",
+      "why": "photographs each display and reads the desktop's accessibility tree"
+    }
+  ],
+  "machines": [
+    {
+      "name": "a pick session",
+      "in": "elements",
+      "about": "One run of Point at element, from the command to the capture it hands the composer",
+      "states": [
+        "idle",
+        "picking",
+        "resolving"
+      ],
+      "moves": [
+        {
+          "from": "idle",
+          "to": "picking",
+          "why": "the command starts a session and the displays freeze",
+          "by": "elements"
+        },
+        {
+          "from": "picking",
+          "to": "resolving",
+          "why": "a click, or Enter on the crosshair",
+          "by": "elements"
+        },
+        {
+          "from": "resolving",
+          "to": "idle",
+          "why": "the capture is handed to the composer and the windows close",
+          "by": "elements"
+        },
+        {
+          "from": "picking",
+          "to": "idle",
+          "why": "Escape, or a session window closing",
+          "by": "elements"
+        }
+      ]
     }
   ]
 }

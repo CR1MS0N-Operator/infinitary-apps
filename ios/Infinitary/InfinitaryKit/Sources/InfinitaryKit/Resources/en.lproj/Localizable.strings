@@ -932,6 +932,8 @@
 "commandDevicesTryAgainWords" = "devices, ssh, reconnect, connect, macs";
 "commandDevicesUpdateNow" = "Update a let-go computer now";
 "commandDevicesUpdateNowWords" = "devices, update, now, let go, computers";
+"commandElementsPoint" = "Point at an element";
+"commandElementsPointWords" = "element, screen, feedback, pick, target, inspect";
 "commandFeedbackStart" = "Send feedback";
 "commandFeedbackStartWords" = "feedback, report, problem, bug, idea, suggestion, issue";
 "commandFirstmateReply" = "Open the conversation";
@@ -1412,6 +1414,9 @@
 "displayXvfbSaid" = "Xvfb said: %1$@";
 "displayXvfbSilent" = "Xvfb stopped without saying why.";
 "displayXvfbSlow" = "Xvfb was still starting when Infinitary stopped waiting for it.";
+"elementPickHint" = "Click the element to capture it · arrows move · Enter captures · Escape cancels";
+"elementPickRegion" = "unnamed region";
+"elementPickedChip" = "Pointed at: %1$@";
 "feedAnswered" = "Answered";
 "feedAnsweredWith" = "Answered: %1$@";
 "feedAsksFirst" = "asks first";

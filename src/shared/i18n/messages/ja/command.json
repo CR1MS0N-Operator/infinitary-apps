@@ -87,6 +87,8 @@
   "commandDevicesTryAgainWords": "デバイス, 再接続, 接続, マック",
   "commandDevicesUpdateNow": "見送られたコンピューターを今すぐアップデート",
   "commandDevicesUpdateNowWords": "デバイス, アップデート, 今すぐ, コンピューター",
+  "commandElementsPoint": "画面の要素を指す",
+  "commandElementsPointWords": "要素, 画面, フィードバック, 選択, ターゲット, 検査",
   "commandFeedbackStart": "フィードバックを送信",
   "commandFeedbackStartWords": "フィードバック, 報告, 問題, バグ, アイデア, 提案, Issue",
   "commandFirstmateReply": "会話を開く",
