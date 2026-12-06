@@ -68880,16 +68880,18 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `각 작업의 대화와 파트가 속한 작업`;
       case "pt-BR":
         return `as conversas de cada tarefa e a que tarefa uma parte pertence`;
+      case "vi":
+        return `các cuộc trò chuyện của mỗi tác vụ, và tác vụ mà mỗi phần thuộc về`;
       case "zh-Hans":
         return `每项任务的对话，以及每个部分属于哪项任务`;
       case "zh-Hant":
         return `每項任務的對話，以及每個部分屬於哪項任務`;
       case "en-XA":
-        return `[éáçĥ ţášķ'š çöñṽéŕšáţîöñš, áñð ţĥé þáŕţ îţ ƀéļöñĝš ţö ~~~~~~~~~~~~~~~~~~]`;
+        return `[éáçĥ ţášķ'š çöñṽéŕšáţîöñš, áñð ŵĥîçĥ ţášķ á þáŕţ ƀéļöñĝš ţö ~~~~~~~~~~~~~~~~~~~~]`;
       case "ar-XB":
-        return `‮each task's conversations, and the part it belongs to‬`;
+        return `‮each task's conversations, and which task a part belongs to‬`;
     }
-    return `each task's conversations, and the part it belongs to`;
+    return `each task's conversations, and which task a part belongs to`;
   }
   function panelReadsSettings() {
     switch (currentLanguage()) {
