@@ -22,7 +22,6 @@ import {
   type DeviceView,
   deviceLabel,
   deviceRunsWork,
-  type HomeFirewall,
   isPhone,
   PAIRING_LINK_ALSO_MAX,
   PAIRING_LINK_TTL_MS,
@@ -40,22 +39,13 @@ import type { z } from "zod";
 import {
   isThisMachine,
   LOOPBACK_ADDRESS,
-  offeredAddresses,
   onLocalNetwork,
-  privateAddresses,
   reachedNetwork,
 } from "../connection/addresses";
 import type { PairedDevice, PairedDevices, PairOutcome } from "../connection/connection";
 import type { ResetRemoval } from "../reset/removals";
 import { readHomeNumber, writeHomeNumber } from "./homeNumber";
-import {
-  HOST_TRUST_FILE,
-  HOST_TRUST_KNOWN_HOSTS,
-  type HostKey,
-  hostTrustFileSchema,
-  hostTrustSshOptions,
-  knownHostsLine,
-} from "./hostTrust";
+import type { HostKey } from "./hostTrust";
 import {
   createKeyIdentity,
   type KeyIdentity,
@@ -65,14 +55,10 @@ import {
   writePrivate,
 } from "./identity";
 import type { Locality } from "./locality";
-import {
-  makeOwnKey,
-  OWN_KEY_PLACED_FILE,
-  type OwnKey,
-  ownKeyPlacedSchema,
-  ownKeySshOptions,
-  readOwnKey,
-} from "./ownKey";
+import type { OwnKey } from "./ownKey";
+import { PairingAddresses } from "./pairingAddresses";
+import { PairingHostTrust } from "./pairingHostTrust";
+import { PairingNames } from "./pairingNames";
 import type { DevicePairingOptions, Link } from "./pairingOptions";
 import { type LetterTaken, PairingPushRecords, type PhoneLetterBox } from "./pairingPushRecords";
 import {
@@ -124,16 +110,8 @@ import { joinedKind, REASONS, reachedOn, sameUser } from "./pairingRules";
 
 const FAREWELL_TELLS = 3;
 const FAREWELL_MS = 30 * 24 * 60 * 60 * 1000;
-/** How often pairing looks at this Mac's own addresses while it follows the network. */
-const NETWORK_LOOK_MS = 5_000;
 /** How long a spent or expired link is still remembered, to say which it was. */
 const REMEMBER_LINK_MS = 24 * 60 * 60 * 1000;
-
-/** How long a look at the firewall holds before the next read looks again. */
-const FIREWALL_LOOK_MS = 10_000;
-
-/** How long Devices' read of where devices find this computer waits for a look at the firewall. */
-const FIREWALL_ANSWER_WAIT_MS = 2_000;
 
 const hash = (text: string) => createHash("sha256").update(text).digest("hex");
 
@@ -162,10 +140,6 @@ export class DevicePairing implements PairedDevices {
   private readonly ownSid: () => string | null | undefined;
   private readonly joinsFromAnotherMac: boolean;
   private readonly leaveWithWork: (device: DeviceView) => boolean;
-  private readonly lookAtFirewall: (() => Promise<HomeFirewall | null>) | null;
-  private firewallSeen: { firewall: HomeFirewall | null; at: number } | null = null;
-  private readonly addsByAddress: boolean;
-  private firewallLooking: Promise<void> | null = null;
   private entries: Entry[] = [];
   /** When each device was last in reach. */
   private seenAt = new Map<string, number>();
@@ -186,15 +160,8 @@ export class DevicePairing implements PairedDevices {
   /** The yeses on a check line, by the address the captain typed. */
   private readonly updatePeers = new Map<string, string>();
   private packageUpdateAddresses: Record<string, string> | null = {};
-  private hostTrust = new Map<string, HostKey>();
-  /** That list cannot be read: it is never written over, and no new yes is kept. */
-  private hostTrustUnreadable = false;
-  /** The addresses where Firstmate's own SSH key is let in. */
-  private ownKeyPlaced = new Set<string>();
-  /** That list cannot be read: it is never written over. */
-  private ownKeyPlacedUnreadable = false;
-  /** Firstmate's own SSH key while it is being made, so two adds make one. */
-  private makingOwnKey: Promise<OwnKey> | null = null;
+  /** The captain's yes for each address's host key, and Infinitary's own SSH key. */
+  private readonly hostTrust: PairingHostTrust;
   /** Where each device last reached this Mac. */
   private reachedAt = new Map<string, string>();
   /**
@@ -207,24 +174,20 @@ export class DevicePairing implements PairedDevices {
     Entry,
     { address: string | undefined; network: ReturnType<typeof reachedNetwork> }
   >();
-  /** This computer's name on the local network, such as `kuns-macbook-pro.local`. */
-  private networkName: string | null = null;
-  /** Where each computer that keeps a copy would answer should it take over; none until copies are kept. */
-  private copyTargets: () => string[][] = () => [];
-  /** Where each computer that keeps a copy listens for the other copies; none until copies are kept. */
-  private copyListens: () => { deviceId: string; listens: string[] }[] = () => [];
   /** What each device said it is in its hello. */
   private systems = new Map<string, SystemRecord>();
   /** That could not be read this run: it is never written over, so nothing in it is lost. */
   private systemsUnreadable = false;
   private readonly phonePushRecords: PairingPushRecords;
+  /** The names a person chose (docs/devices.md, "A name the person chooses"). */
+  readonly names: PairingNames;
   /** null when the saved list cannot be read: then nobody is admitted and nothing is written. */
   private unreadable: string | null = null;
   private readonly links = new Map<string, Link>();
   private readonly listeners = new Set<() => void>();
   private readonly timers = new Set<() => void>();
-  /** Stops following this Mac's network, while pairing follows it. */
-  private following: (() => void) | null = null;
+  /** Where devices find this computer, and following its network. */
+  private readonly whereFound: PairingAddresses;
   private home: KeyIdentity | null = null;
 
   constructor(options: DevicePairingOptions) {
@@ -238,21 +201,32 @@ export class DevicePairing implements PairedDevices {
     this.port = options.port ?? CONNECTION_PORT;
     this.ownUid = options.ownUid ?? process.getuid?.();
     this.ownSid = options.ownSid ?? (() => null);
-    this.addsByAddress = options.addsByAddress ?? true;
     this.joinsFromAnotherMac = options.joinsFromAnotherMac ?? false;
     this.leaveWithWork = options.leaveWithWork ?? (() => false);
-    this.lookAtFirewall = options.firewall ?? null;
+    const write = (file: string, value: unknown) => this.writeFile(file, value);
+    const problem = (text: string) => this.onProblem(text);
     this.phonePushRecords = new PairingPushRecords(
       this.dir,
       () => this.now(),
-      (file, value) => this.writeFile(file, value),
-      (text) => this.onProblem(text),
+      write,
+      problem,
+      options.computer,
     );
+    this.names = new PairingNames(this.dir, write, problem);
+    this.hostTrust = new PairingHostTrust(this.dir, write, problem);
+    this.whereFound = new PairingAddresses({
+      port: this.port,
+      addsByAddress: options.addsByAddress ?? true,
+      lookAtFirewall: options.firewall ?? null,
+      interfaces: () => this.interfaces(),
+      now: () => this.now(),
+      schedule: (ms, run) => this.schedule(ms, run),
+      changed: () => this.changed(),
+    });
     this.load();
     this.loadSeen();
-    this.loadHostTrust();
+    this.hostTrust.load();
     this.loadPackageUpdateAddresses();
-    this.loadOwnKeyPlaced();
   }
 
   private projection:
@@ -399,137 +373,41 @@ export class DevicePairing implements PairedDevices {
     return undefined;
   }
 
-  /**
-   * Where devices find this Mac (docs/devices.md): its own private addresses
-   * right now, bridges left out, and its name on the local network when it
-   * has one. A saved choice is read no more.
-   */
+  // Where devices find this computer (`PairingAddresses`, `./pairingAddresses.ts`).
+
   addresses(): DeviceAddresses {
-    const addresses = offeredAddresses(this.interfaces());
-    const firewall = this.firewallSeen?.firewall;
-    const local = addresses.some((entry) => entry.network === "local");
-    return {
-      addresses,
-      // The saved choice is read no more. The field stays so an older client still reads the answer.
-      chosen: null,
-      current: addresses[0]?.address ?? null,
-      ...(local && this.networkName ? { name: this.networkName } : {}),
-      ...(firewall
-        ? firewall.name === "windows"
-          ? { windowsFirewall: firewall }
-          : { firewall }
-        : {}),
-      ...(this.addsByAddress ? {} : { addsByAddress: false as const }),
-    };
+    return this.whereFound.addresses();
   }
 
-  /**
-   * Where devices find this computer, after a fresh look at a Linux home's
-   * own firewall: Settings -> Devices reads it so, and the look has at most
-   * two seconds before the answer goes without it, which a push then
-   * carries. Answering after the look keeps an answer from landing after
-   * the push it would undo.
-   */
-  async addressesAfterLook(): Promise<DeviceAddresses> {
-    let timer: NodeJS.Timeout | undefined;
-    await Promise.race([
-      this.checkFirewall(),
-      new Promise<void>((resolve) => {
-        timer = setTimeout(resolve, FIREWALL_ANSWER_WAIT_MS);
-      }),
-    ]);
-    clearTimeout(timer);
-    return this.addresses();
+  addressesAfterLook(): Promise<DeviceAddresses> {
+    return this.whereFound.addressesAfterLook();
   }
 
-  /**
-   * Looks at this Linux home's own firewall again (docs/devices.md, "A Linux
-   * home's firewall"), at most once every ten seconds, and tells pairing's
-   * listeners when what it found changed, so Devices follows. Settings ->
-   * Devices asks it each time it reads where devices find this computer, and
-   * a new link asks it too. Nothing on a Mac.
-   */
   checkFirewall(): Promise<void> {
-    const look = this.lookAtFirewall;
-    if (!look) return Promise.resolve();
-    if (this.firewallLooking) return this.firewallLooking;
-    if (this.firewallSeen && this.now() - this.firewallSeen.at < FIREWALL_LOOK_MS)
-      return Promise.resolve();
-    this.firewallLooking = look()
-      .catch(() => null)
-      .then((firewall) => {
-        const before = JSON.stringify(this.firewallSeen?.firewall ?? null);
-        this.firewallSeen = { firewall, at: this.now() };
-        if (JSON.stringify(firewall) !== before) this.changed();
-      })
-      .finally(() => {
-        this.firewallLooking = null;
-      });
-    return this.firewallLooking;
+    return this.whereFound.checkFirewall();
   }
 
-  /** The first private address in use, for a reader that still asks for one. */
   address(): string | undefined {
-    return offeredAddresses(this.interfaces())[0]?.address;
+    return this.whereFound.address();
   }
 
-  /** Every address the connection listens on beside loopback. */
   listenHosts(): string[] {
-    return offeredAddresses(this.interfaces()).map((entry) => entry.address);
+    return this.whereFound.listenHosts();
   }
 
-  /**
-   * The addresses a new link carries, local name first when this computer is
-   * on a local network, then each local address, then the private network.
-   * A phone asks for private addresses first, retaining the same local fallbacks.
-   * Bridges are left out. With none, loopback, which reaches only this computer.
-   */
   offerTargets(phone = false): string[] {
-    const offered = offeredAddresses(this.interfaces());
-    const local = offered.filter((entry) => entry.network === "local");
-    const priv = offered.filter((entry) => entry.network === "private");
-    const hosts: string[] = [];
-    if (phone) for (const entry of priv) hosts.push(entry.address);
-    if (local.length > 0 && this.networkName) hosts.push(this.networkName);
-    for (const entry of local) hosts.push(entry.address);
-    if (!phone) for (const entry of priv) hosts.push(entry.address);
-    if (hosts.length === 0) hosts.push(LOOPBACK_ADDRESS);
-    return hosts.map((host) => `${host}:${this.port}`);
+    return this.whereFound.offerTargets(phone);
   }
 
-  /**
-   * Every address a welcome offers: this computer's own, then where each
-   * computer that keeps a copy would answer should it take over
-   * (docs/devices.md, "Taking over"), so a device dials there when this
-   * home is out of reach and finds the home that took over by its key.
-   */
   welcomeTargets(phone = false): string[] {
-    const own = this.offerTargets(phone);
-    const copies = this.copyTargets().filter((each) => each.length > 0);
-    // A grant keeps the address that answered and as many more as a link
-    // carries (`grantRoutes`), in the welcome's order: each copy's first
-    // address goes ahead of the home's later ones, so none falls past it.
-    const room = Math.max(1, PAIRING_LINK_ALSO_MAX - copies.length);
-    return [
-      ...new Set([
-        ...own.slice(0, room),
-        ...copies.map((each) => each[0] as string),
-        ...own.slice(room),
-        ...copies.flatMap((each) => each.slice(1)),
-      ]),
-    ];
+    return this.whereFound.welcomeTargets(phone);
   }
 
-  /**
-   * Who says where each copy would answer, and where each listens for the
-   * other copies; the home's copies set it while they run.
-   */
   offerCopies(
     targets: (() => string[][]) | null,
     listens: (() => { deviceId: string; listens: string[] }[]) | null = null,
   ): void {
-    this.copyTargets = targets ?? (() => []);
-    this.copyListens = listens ?? (() => []);
+    this.whereFound.offerCopies(targets, listens);
   }
 
   /**
@@ -539,7 +417,7 @@ export class DevicePairing implements PairedDevices {
    * this home reaches the copy itself, pinned to that key.
    */
   phoneStandbys(): PhoneStandby[] {
-    return this.copyListens().flatMap(({ deviceId, listens }) => {
+    return this.whereFound.copyListens().flatMap(({ deviceId, listens }) => {
       const entry = this.entries.find((each) => each.id === deviceId);
       // One that never said where it listens is nowhere a phone could reach.
       if (!entry || listens.length === 0) return [];
@@ -554,64 +432,16 @@ export class DevicePairing implements PairedDevices {
     });
   }
 
-  /** This computer's name on the local network, told when it is read. */
   noteNetworkName(name: string | null): void {
-    const next = name && name.length > 0 ? name : null;
-    if (next === this.networkName) return;
-    this.networkName = next;
-    this.changed();
+    this.whereFound.noteNetworkName(name);
   }
 
-  /**
-   * The request that used to choose one address. It still answers, and still
-   * refuses an address that is not this computer's own, and it changes
-   * nothing: a link carries every address, so there is nothing to choose.
-   * The saved choice is read no more.
-   */
   setAddress(address: string | null): DeviceAddresses {
-    if (
-      address !== null &&
-      !privateAddresses(this.interfaces()).some((entry) => entry.address === address)
-    )
-      throw new Error(`${address} is not one of ${HERE.this}'s own addresses right now.`);
-    return this.addresses();
+    return this.whereFound.setAddress(address);
   }
 
-  /**
-   * Follows this Mac's network (docs/devices.md, "Where devices find this
-   * Mac"). Nothing tells the app when an address comes or goes, so pairing
-   * looks at this Mac's own private addresses every few seconds and tells
-   * its listeners once a change has held for two looks in a row: the
-   * connection then listens where this Mac is now, and Devices says so. A
-   * moment off the network while this Mac changes Wi-Fi is no change.
-   * Answers its own stop; `dispose` stops it too.
-   */
   followNetwork(): () => void {
-    this.following?.();
-    const read = () => JSON.stringify(offeredAddresses(this.interfaces()));
-    let told = read();
-    let last = told;
-    let stopped = false;
-    let cancel = () => {};
-    const look = () => {
-      cancel = () => {};
-      const now = read();
-      if (now === last && now !== told) {
-        told = now;
-        this.changed();
-      }
-      last = now;
-      if (!stopped) cancel = this.schedule(NETWORK_LOOK_MS, look);
-    };
-    cancel = this.schedule(NETWORK_LOOK_MS, look);
-    const stop = () => {
-      if (stopped) return;
-      stopped = true;
-      cancel();
-      if (this.following === stop) this.following = null;
-    };
-    this.following = stop;
-    return stop;
+    return this.whereFound.followNetwork();
   }
 
   /**
@@ -662,6 +492,7 @@ export class DevicePairing implements PairedDevices {
     }
     if (this.reachedAt.delete(deviceId)) this.saveReached();
     if (this.systems.delete(deviceId) && !this.systemsUnreadable) this.saveSystems();
+    this.names.forget(deviceId);
     this.phonePushRecords.remove(deviceId);
     this.changed();
     return view;
@@ -789,7 +620,18 @@ export class DevicePairing implements PairedDevices {
     return true;
   }
 
-  /** Keeps what a device said it is; true when that changed what is kept. */
+  /** The system kept for this device, if any. */
+  systemOf(deviceId: string): DeviceSystem | undefined {
+    return this.systems.get(deviceId)?.system;
+  }
+
+  /**
+   * Keeps what a device said it is; true when that changed what is kept.
+   * Whether a device is a phone is fixed by the first system it declares
+   * (at pairing, or at its first hello for a device paired before systems
+   * were kept): a later word that would move it into or out of phone is
+   * refused and logged.
+   */
   private keepSystem(
     deviceId: string,
     said: {
@@ -801,7 +643,24 @@ export class DevicePairing implements PairedDevices {
     if (this.unreadable || this.systemsUnreadable) return false;
     if (!this.entries.some((entry) => entry.id === deviceId)) return false;
     const kept = this.systems.get(deviceId);
-    const next: SystemRecord = { ...kept, ...said };
+    let nextSystem = said.system ?? kept?.system;
+    if (
+      kept?.system !== undefined &&
+      said.system !== undefined &&
+      isPhone(kept) !== isPhone({ system: said.system })
+    ) {
+      // i18n-exempt: a log line, never shown
+      this.onProblem(
+        `device ${deviceId} said ${said.system} after ${kept.system}; keeping ${kept.system}`,
+      );
+      nextSystem = kept.system;
+    }
+    const next: SystemRecord = {
+      ...kept,
+      ...(said.chip !== undefined ? { chip: said.chip } : {}),
+      ...(said.automaticStartup !== undefined ? { automaticStartup: said.automaticStartup } : {}),
+      ...(nextSystem !== undefined ? { system: nextSystem } : {}),
+    };
     if (
       kept?.system === next.system &&
       kept?.chip === next.chip &&
@@ -938,7 +797,7 @@ export class DevicePairing implements PairedDevices {
       .filter((entry) => ids.includes(entry.id))
       .map((entry) => {
         const ssh = this.sshRecords.get(entry.id);
-        const hostKey = ssh ? this.hostTrust.get(ssh.address) : undefined;
+        const hostKey = ssh ? this.rememberedHost(ssh.address) : undefined;
         return {
           id: entry.id,
           name: deviceLabel(this.viewOf(entry)).slice(0, 160) || entry.id,
@@ -982,77 +841,38 @@ export class DevicePairing implements PairedDevices {
     return this.viewOf(entry);
   }
 
-  /**
-   * The key the captain said was that Mac, for the address they typed, or
-   * null when Firstmate has no yes for it. Null too when the list cannot be
-   * read: a missing yes asks again, and a yes that cannot be read is never
-   * replaced.
-   */
+  // How Infinitary's own SSH checks and signs in (`PairingHostTrust`, `./pairingHostTrust.ts`).
+
   rememberedHost(address: string): HostKey | null {
-    return this.hostTrust.get(address) ?? null;
+    return this.hostTrust.rememberedHost(address);
   }
 
-  /** Whether the yeses cannot be read, so a new one must not be written. */
   hostTrustCannotBeRead(): boolean {
-    return this.hostTrustUnreadable;
+    return this.hostTrust.hostTrustCannotBeRead();
   }
 
-  /**
-   * Remembers the captain's yes for `address`. Writes Firstmate's own list
-   * and the known-hosts file SSH reads for it, never the captain's SSH
-   * settings. Refuses when the list cannot be read, so nothing in it is lost.
-   */
   rememberHost(address: string, key: HostKey): void {
-    if (this.hostTrustUnreadable)
-      throw new Error(`The ${COMPUTER.many} ${HERE.this} has checked cannot be read.`);
-    this.hostTrust.set(address, key);
-    this.saveHostTrust();
+    this.hostTrust.rememberHost(address, key);
   }
 
-  /**
-   * What ssh adds so it checks the remembered key and writes nothing of the
-   * captain's. Null when nothing is remembered for `address`.
-   */
   hostTrustOptions(address: string): string[] | null {
-    const key = this.hostTrust.get(address);
-    if (!key) return null;
-    return hostTrustSshOptions(join(this.dir, HOST_TRUST_KNOWN_HOSTS), address, key);
+    return this.hostTrust.hostTrustOptions(address);
   }
 
-  /**
-   * What every ssh to `address` adds: the remembered check, then, once
-   * Firstmate's own key is let in there, that key first. Null when neither.
-   */
   sshOptions(address: string): string[] | null {
-    const trusted = this.hostTrustOptions(address) ?? [];
-    const own = this.ownKeyPlaced.has(address) ? readOwnKey(this.dir) : null;
-    const options = [...trusted, ...(own ? ownKeySshOptions(own) : [])];
-    return options.length > 0 ? options : null;
+    return this.hostTrust.sshOptions(address);
   }
 
-  /**
-   * Firstmate's own SSH key (docs/devices.md, "The password, once"), made
-   * in its own folder the first time it is needed.
-   */
   ownSshKey(): Promise<OwnKey> {
-    this.makingOwnKey ??= makeOwnKey(this.dir).finally(() => {
-      this.makingOwnKey = null;
-    });
-    return this.makingOwnKey;
+    return this.hostTrust.ownSshKey();
   }
 
-  /** Whether Firstmate's own key was let in at `address`. */
   ownKeyPlacedIn(address: string): boolean {
-    return this.ownKeyPlaced.has(address);
+    return this.hostTrust.ownKeyPlacedIn(address);
   }
 
-  /** Remembers that Firstmate's own key is let in at `address`, so later SSH offers it. */
   ownKeyPlacedAt(address: string): void {
-    if (this.ownKeyPlaced.has(address)) return;
-    this.ownKeyPlaced.add(address);
-    // A list that cannot be read is never written over; this reach still uses it.
-    if (this.ownKeyPlacedUnreadable) return;
-    this.writeFile(OWN_KEY_PLACED_FILE, { version: 1, addresses: [...this.ownKeyPlaced] });
+    this.hostTrust.ownKeyPlacedAt(address);
   }
 
   /**
@@ -1379,7 +1199,7 @@ export class DevicePairing implements PairedDevices {
     if (this.unreadable) return null;
     const kept = this.ownReturning();
     if (kept && this.entries.some((entry) => entry.id === kept.deviceId)) return kept;
-    const made = this.addMovedHome(name);
+    const made = this.addOwnEntry(name);
     writePrivate(
       join(this.dir, RETURNING_KEY_FILE),
       `${JSON.stringify({ version: 1, ...made })}\n`,
@@ -1407,7 +1227,7 @@ export class DevicePairing implements PairedDevices {
   dropReturning(): void {
     const kept = this.ownReturning();
     if (!kept) return;
-    this.removeMovedHome(kept.deviceId);
+    this.removeOwnEntry(kept.deviceId);
     rmSync(join(this.dir, RETURNING_KEY_FILE), { force: true });
     rmSync(join(this.dir, RETURNING_FILE), { force: true });
   }
@@ -1418,7 +1238,35 @@ export class DevicePairing implements PairedDevices {
    * key made here, written before the record crosses so the new home holds
    * it. Answers its id and key; the grant dials the new home.
    */
-  addMovedHome(name: string): { deviceId: string; key: string; cert: string } {
+  addMovedHome(name: string, destinationId: string): ReturningIdentity {
+    const made = this.addOwnEntry(name);
+    this.names.handOver(destinationId, made.deviceId);
+    return made;
+  }
+
+  /** Takes back the window `addMovedHome` added, for a move that did not finish, with this home's own name. */
+  removeMovedHome(deviceId: string): void {
+    if (!this.entries.some((entry) => entry.id === deviceId)) return;
+    this.names.takeBack(deviceId);
+    this.removeOwnEntry(deviceId);
+  }
+
+  /** A chosen name (`PairingNames.rename`); `homeName` is this computer's own name. */
+  rename(target: string, name: string | null, homeName: string | undefined): { ok: true } {
+    this.refuseWhileUnreadable();
+    const own = this.ownReturning()?.deviceId;
+    this.names.rename(
+      target,
+      name,
+      this.entries.filter((entry) => entry.id !== own),
+      homeName,
+    );
+    this.changed();
+    return { ok: true };
+  }
+
+  /** A Mac on the list for this home itself, with a key made here. */
+  private addOwnEntry(name: string): ReturningIdentity {
     if (this.unreadable) throw new Error(this.unreadable);
     const own = createKeyIdentity("Firstmate device");
     const entry: Entry = {
@@ -1435,8 +1283,7 @@ export class DevicePairing implements PairedDevices {
     return { deviceId: entry.id, key: own.key, cert: own.cert };
   }
 
-  /** Takes back the window `addMovedHome` added, for a move that did not finish. */
-  removeMovedHome(deviceId: string): void {
+  private removeOwnEntry(deviceId: string): void {
     if (!this.entries.some((entry) => entry.id === deviceId)) return;
     this.save(this.entries.filter((entry) => entry.id !== deviceId));
     this.changed();
@@ -1446,7 +1293,7 @@ export class DevicePairing implements PairedDevices {
   dispose(): void {
     for (const cancel of this.timers) cancel();
     this.timers.clear();
-    this.following?.();
+    this.whereFound.dispose();
   }
 
   private load(): void {
@@ -1582,18 +1429,6 @@ export class DevicePairing implements PairedDevices {
     this.phonePushRecords.load();
   }
 
-  private loadHostTrust(): void {
-    const path = join(this.dir, HOST_TRUST_FILE);
-    if (!existsSync(path)) return;
-    try {
-      const read = hostTrustFileSchema.parse(JSON.parse(readFileSync(path, "utf8")));
-      this.hostTrust = new Map(Object.entries(read.hosts));
-    } catch {
-      this.hostTrustUnreadable = true;
-      this.onProblem(`The ${COMPUTER.many} ${HERE.this} has checked cannot be read.`);
-    }
-  }
-
   private loadPackageUpdateAddresses(): void {
     const path = join(this.dir, PACKAGE_UPDATE_ADDRESSES);
     if (!existsSync(path)) return;
@@ -1624,25 +1459,6 @@ export class DevicePairing implements PairedDevices {
     } catch {
       this.onProblem("The Ubuntu update address could not be saved.");
     }
-  }
-
-  private loadOwnKeyPlaced(): void {
-    const path = join(this.dir, OWN_KEY_PLACED_FILE);
-    if (!existsSync(path)) return;
-    try {
-      const read = ownKeyPlacedSchema.parse(JSON.parse(readFileSync(path, "utf8")));
-      this.ownKeyPlaced = new Set(read.addresses);
-    } catch {
-      this.ownKeyPlacedUnreadable = true;
-      this.onProblem("Where Infinitary's own SSH key is let in cannot be read.");
-    }
-  }
-
-  private saveHostTrust(): void {
-    const hosts = Object.fromEntries(this.hostTrust);
-    this.writeFile(HOST_TRUST_FILE, { version: 1, hosts });
-    const lines = [...this.hostTrust].map(([address, key]) => knownHostsLine(address, key));
-    writePrivate(join(this.dir, HOST_TRUST_KNOWN_HOSTS), `${lines.join("\n")}\n`);
   }
 
   /**
@@ -1696,7 +1512,7 @@ export class DevicePairing implements PairedDevices {
     }
     const reachedOn = classified.network;
     return {
-      ...view,
+      ...this.names.shown(view),
       ...(remoteLogin ? { remoteLogin } : {}),
       ...(packageUpdateAt && this.rememberedHost(packageUpdateAt) ? { packageUpdateAt } : {}),
       ...(said?.system ? { system: said.system } : {}),

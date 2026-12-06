@@ -8,8 +8,8 @@ It opens websites and pages your project serves, reads them, clicks and types in
 You can watch it work, take control when a page needs a person, and hand it back.
 A purchase, a booking or anything else that commits you is always yours to make.
 
-<img class="picture-dark" src="/pictures/browser-dark.webp" alt="A task's card on its Browser tab while you have control: the row above a made-up garden club page reads that you have control and the crewmate cannot see the page, with Point at and Return control, and the crewmate's decision card beside it asks you to sign in to the club page." width="1272" height="636" />
-<img class="picture-light" src="/pictures/browser-light.webp" alt="A task's card on its Browser tab while you have control: the row above a made-up garden club page reads that you have control and the crewmate cannot see the page, with Point at and Return control, and the crewmate's decision card beside it asks you to sign in to the club page." width="1272" height="636" />
+<img class="picture-dark" src="/pictures/browser-dark.webp" alt="A task's card on its Browser tab while you have control: Return control sits at the start of the address bar above a made-up club page, the line under it says the crewmate cannot see the page, and the crewmate's decision card beside it asks you to sign in to the club page." width="1272" height="636" />
+<img class="picture-light" src="/pictures/browser-light.webp" alt="A task's card on its Browser tab while you have control: Return control sits at the start of the address bar above a made-up club page, the line under it says the crewmate cannot see the page, and the crewmate's decision card beside it asks you to sign in to the club page." width="1272" height="636" />
 
 ## A task's own browser
 
@@ -37,7 +37,8 @@ Open the task's card and choose its **Browser** tab, which reads **Browser** and
 From a card about the task, **Show Browser** in command search opens it too.
 A crewmate's card can also carry a button, such as "Try it" or "View booking", that opens the browser beside that card.
 
-The row above the page has **Back**, **Forward** and **Reload**, who is driving, **Point at**, **Take control** and **More**.
+The row above the page has **Back**, **Forward** and **Reload**, the address field, **Point at** and **More**.
+The address field starts with **Take control**, whose dot says who is driving, then shows the page's address and what the crewmate just did.
 While you watch, the page is a picture of what the crewmate sees, and your clicks do not reach it.
 **More** holds **Fit** or **Actual size**, **Stop browser**, **Copy page address** and **Report a problem**, which starts a message to your first mate for you to finish.
 
@@ -52,7 +53,7 @@ A stopped browser says why it stopped.
 
 1. Press **Take control** in the row above the page.
    The crewmate finishes its current action first, and the row reads "finishing the crewmate's current action…".
-2. The row reads "you have control · the crewmate cannot see this page".
+2. The row turns violet, its button reads **Return control**, and the line under it says the crewmate cannot see this page.
    Your clicks, scrolling, typing and paste now reach the page.
 3. Press **Return control** to hand it back.
    Before you press it, the view reminds you: "Returning control lets the crewmate read and use this browser, including signed-in pages."
@@ -63,6 +64,8 @@ Nothing else moves control: not a click on the page, a sign-in, a redirect, Hide
 While you have control:
 
 - nothing you do on the page is recorded, and the crewmate never hears what the page said in your time;
+- you can type or paste a web address in the address field, which a click or ⌥⌘L (Ctrl+Alt+L on Linux and Windows) puts you in, and press Enter to open it; nothing records what you type there, so a sign-in link from your email never needs to pass through a card;
+- a website that does not answer over https, or a link that leads to plain http, offers **Open over http** in the line under the address field; your click opens that site over http until you return control, the field says **Not secure** while you are there, and the crewmate still opens websites over https only;
 - a page that asks for your camera, microphone, clipboard or notifications asks you in a line above the page, with **Allow once** and **Not now**, and Return control takes back what you allowed;
 - a page that asks for a file opens Infinitary's own file picker for you.
 

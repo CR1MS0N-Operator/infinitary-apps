@@ -1,6 +1,6 @@
 ---
 title: iPhone and iPad
-description: Request a private TestFlight invitation for Infinitary on iPhone and iPad, then join your computer to read cards and send messages.
+description: Get Infinitary for iPhone and iPad on the App Store, then join your computer to read cards and send messages.
 ---
 
 Infinitary on iPhone and iPad shows the first mate on your computer.
@@ -11,19 +11,20 @@ It needs iOS 18 or later.
 
 ## Getting it
 
-Infinitary for iPhone and iPad is in private TestFlight.
-[Email help@getinfinitary.com to request an invitation](mailto:help@getinfinitary.com?subject=Infinitary%20TestFlight%20request).
+Get Infinitary for iPhone and iPad on the [App Store](https://apps.apple.com/app/infinitary/id6838484382).
+To try new versions early, [email help@getinfinitary.com to join TestFlight](mailto:help@getinfinitary.com?subject=Infinitary%20TestFlight%20request).
 
 ## Join your computer
 
 1. On your computer, open Settings → **Devices** and press **+ A phone**.
-   A code to scan appears, with its link beside it.
+   If no phone has joined yet, it first shows a code that opens the App Store: scan it with your phone's camera to get Infinitary.
+   Then press **I have the app**, and a code to scan appears, with its link beside it.
 2. Open Infinitary on your phone.
    It welcomes you with three ways in: **Scan the code**, **Paste its link** and **Join by its address**.
 3. Choose **Scan the code** and point your camera at the code on your computer.
 4. Check the computer's name, then press **Join** and that name.
 
-<video src="/videos/join-your-computer.mp4" poster="/videos/join-your-computer.webp" width="1920" height="1080" controls preload="none" playsinline aria-label="A demo: the computer shows a code in Settings, Devices; the phone pastes its link and joins; a card answered on the phone then leaves the computer too."></video>
+<video src="/videos/join-your-computer.mp4" poster="/videos/join-your-computer.webp" width="1920" height="1080" controls preload="none" playsinline aria-label="A demo: in Settings, Devices, the computer shows the App Store code first, then the joining code. The phone pastes the joining link and answers a card, which leaves the computer too."></video>
 
 The demo shows a phone joining with **Paste its link**, then answering a card from the computer.
 
@@ -72,6 +73,7 @@ With five files or more, the card shows the first three; **Show all** lists the 
 **Open** brings the file from your computer and shows how much has arrived, with **Cancel** to stop.
 The file then opens in your phone's viewer, where **Share** sends it to another app, to Files or, for a picture or video, to Photos.
 Your phone keeps the file only while the viewer shows it.
+A past card you already answered keeps the same rows from its latest version, so you can open its files again later.
 
 ## Your phone's own theme
 
@@ -100,6 +102,8 @@ It also returns when the window widens enough.
 
 The message box sits at the foot of **Home**.
 Type, or use your keyboard's own dictation, and attach photos from your library.
+A message takes photos up to 25 MB together; from a computer with an older version of Infinitary, it takes four.
+In a task's record, the box at the foot of its **Crewmate** tab takes photos too, and sends them even with nothing typed.
 Your last messages and your first mate's replies show above the box.
 
 ## Infinitary on your Home Screen

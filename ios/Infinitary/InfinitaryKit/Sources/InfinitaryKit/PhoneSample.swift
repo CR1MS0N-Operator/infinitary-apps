@@ -70,6 +70,7 @@ final class PhoneSampleHome: @unchecked Sendable {
         case PhoneContract.cards: return [result(cards)]
         case PhoneContract.feed: return [result(feed)]
         case PhoneRequest.lastTurn.rawValue: return [result(turn ?? NSNull())]
+        case PhoneRequest.firstRun.rawValue: return [result(["gateOpen": false, "welcomedAt": NSNull(), "firstTurnAt": 1])]
         case PhoneRequest.board.rawValue: return [result(board)]
         case PhoneRequest.conversationState.rawValue: return [result(["busy": false])]
         case PhoneRequest.computers.rawValue: return [result([["id": mac.deviceID, "name": mac.name, "inReach": true]])]

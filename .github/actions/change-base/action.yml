@@ -1,12 +1,12 @@
 name: Find the change's base
-description: Name the commit a branch's change starts from, and the batch version it is built on, if any.
+description: Name the commit a branch's change starts from, and the batch or practice version it is built on, if any.
 inputs:
   from:
     description: The ref the change left, origin/main for a pushed branch and HEAD^1 for a pull request's merge commit
     required: true
 outputs:
   batch:
-    description: The batch version the branch is built on; empty when it is built on none
+    description: The batch or practice version the branch is built on; empty when it is built on none
     value: ${{ steps.find.outputs.batch }}
 runs:
   using: composite
@@ -20,7 +20,34 @@ runs:
       run: |
         left=$(git merge-base "$FROM" HEAD)
         base=$left
-        for batch in $(git for-each-ref --format='%(objectname)' refs/remotes/origin/infinitary-batch/); do
+        # A practice version, the app's rehearsal of the next batch, is
+        # published at refs/infinitary/practice/<id> only for a change told to
+        # rebuild on it, and goes into the batch behind the changes it carries
+        # (docs/forge.md, "A change rebuilt while it waits"). No checkout
+        # fetches that ref, so the remote lists it; its commit is already here
+        # when the branch holds it. A pull request never asks, as below.
+        # The branch checkout saves no sign-in, and GitHub refused an unsigned
+        # list, so the run's token rides this list alone. A list still refused
+        # after three tries fails the step for a rerun: read as built on none,
+        # a branch on a practice version would test every change it carries.
+        practice=
+        if [ "$EVENT" != pull_request ]; then
+          auth=$(printf 'x-access-token:%s' "$BATCH_RUNS_TOKEN" | base64 | tr -d '\n')
+          echo "::add-mask::$auth"
+          for try in 1 2 3; do
+            if listed=$(GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0="http.${GITHUB_SERVER_URL:-https://github.com}/.extraheader" \
+              GIT_CONFIG_VALUE_0="AUTHORIZATION: basic $auth" git ls-remote origin 'refs/infinitary/practice/*'); then
+              practice=$(printf '%s\n' "$listed" | cut -f1)
+              break
+            fi
+            if [ "$try" = 3 ]; then
+              echo "::error title=Practice versions unread::Could not list the practice versions after three tries; run this check again."
+              exit 1
+            fi
+            sleep $((try * ${PRACTICE_LIST_PAUSE_SECONDS:-10}))
+          done
+        fi
+        for batch in $(git for-each-ref --format='%(objectname)' refs/remotes/origin/infinitary-batch/) $practice; do
           if [ "$batch" != "$base" ] && git merge-base --is-ancestor "$base" "$batch" 2>/dev/null && git merge-base --is-ancestor "$batch" HEAD 2>/dev/null; then
             base=$batch
           fi
@@ -43,5 +70,9 @@ runs:
         echo "CHANGE_BASE=$base" >> "$GITHUB_ENV"
         if [ "$base" != "$left" ]; then
           echo "batch=$base" >> "$GITHUB_OUTPUT"
-          echo "::notice title=Checked in the batch::This branch is built on the batch version $base, so the batch's own run checks it with every change beside it once it joins, and this check skips its other steps."
+          if printf '%s\n' "$practice" | grep -qx "$base"; then
+            echo "::notice title=Checked in the batch::This branch is built on the practice version $base, which carries the changes ahead of it in line, so the batch's own run checks it with every change beside it once it joins, and this check skips its other steps."
+          else
+            echo "::notice title=Checked in the batch::This branch is built on the batch version $base, so the batch's own run checks it with every change beside it once it joins, and this check skips its other steps."
+          fi
         fi

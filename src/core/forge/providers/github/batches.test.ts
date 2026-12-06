@@ -389,3 +389,102 @@ describe("the comments that carry a batch's stories on GitHub", () => {
     await expect(forge.deleteComment(31, 9001)).resolves.toBeUndefined();
   });
 });
+
+// Intent: the approved plan for batch controls, part 2: Stop cancels the queued or running
+// checks at the stopped batch's version on its own branch, the GitHub Actions runs a push to it
+// or its pull request started; a run that finished, or another branch's, is left alone, and a
+// refusal is said once. GitHub lists a run's pull requests only while they are open, so the
+// closed batch's pull_request run here names none.
+describe("cancelling a stopped batch's GitHub Actions runs", () => {
+  const BRANCH = "infinitary-batch/c71d5e90";
+  const HEAD = "5f0c2a9e41b7d3c8a6e2f9b0d4c1a7e3b8f6d2c0";
+  const stopped = {
+    number: 31,
+    branch: BRANCH,
+    headSha: HEAD,
+    url: "https://github.com/acme/meter/pull/31",
+  };
+  /** A workflow run as GitHub lists it at a commit. */
+  const run = (
+    id: number,
+    fields: { event: string; status: string; branch?: string; pulls?: number[] },
+  ) => ({
+    id,
+    name: "ci",
+    check_suite_id: id + 100,
+    workflow_id: 9,
+    run_number: id - 7000,
+    event: fields.event,
+    status: fields.status,
+    conclusion: fields.status === "completed" ? "success" : null,
+    head_sha: HEAD,
+    head_branch: fields.branch ?? BRANCH,
+    head_repository: { id: 1, full_name: "acme/meter" },
+    pull_requests: (fields.pulls ?? []).map((number) => ({ number })),
+  });
+  const RUNS = [
+    run(7001, { event: "pull_request", status: "in_progress" }),
+    run(7002, { event: "push", status: "queued" }),
+    run(7003, { event: "pull_request", status: "completed", pulls: [31] }),
+    // The same commit pushed to another branch runs that branch's checks, not the batch's.
+    run(7004, { event: "push", status: "in_progress", branch: "main" }),
+    // A fork's pull request from a branch of the same name is someone else's.
+    {
+      ...run(7005, { event: "pull_request", status: "in_progress" }),
+      head_repository: { id: 2, full_name: "someone/meter" },
+    },
+  ];
+
+  function hostAnswering(cancel: (id: number) => Response) {
+    return forgeAnswering(({ method, path }) => {
+      if (method === "GET" && path === "/repos/acme/meter/actions/runs")
+        return Response.json({ total_count: RUNS.length, workflow_runs: RUNS });
+      const cancelled = /^\/repos\/acme\/meter\/actions\/runs\/(\d+)\/cancel$/.exec(path);
+      if (method === "POST" && cancelled) return cancel(Number(cancelled[1]));
+      return notFound();
+    });
+  }
+  const cancelsOf = (calls: Call[]) =>
+    calls.filter((call) => call.method === "POST").map((call) => call.path);
+
+  it("cancels the batch's own runs still queued or in progress, and none other", async () => {
+    const { forge, calls } = hostAnswering(() => new Response(null, { status: 202 }));
+    await expect(forge.cancelChecks(stopped)).resolves.toBeUndefined();
+    expect(cancelsOf(calls)).toEqual([
+      "/repos/acme/meter/actions/runs/7001/cancel",
+      "/repos/acme/meter/actions/runs/7002/cancel",
+    ]);
+  });
+
+  it("takes a run GitHub says finished meanwhile as nothing left to cancel, not a refusal", async () => {
+    const { forge, calls } = hostAnswering((id) =>
+      id === 7001
+        ? Response.json(
+            { message: "Cannot cancel a workflow run that is completed." },
+            { status: 409 },
+          )
+        : new Response(null, { status: 202 }),
+    );
+    await expect(forge.cancelChecks(stopped)).resolves.toBeUndefined();
+    expect(cancelsOf(calls)).toEqual([
+      "/repos/acme/meter/actions/runs/7001/cancel",
+      "/repos/acme/meter/actions/runs/7002/cancel",
+    ]);
+  });
+
+  it("tries every run before a refusal throws, naming how many GitHub refused", async () => {
+    const { forge, calls } = hostAnswering((id) =>
+      id === 7001
+        ? Response.json({ message: "Resource not accessible by integration" }, { status: 403 })
+        : new Response(null, { status: 202 }),
+    );
+    await expect(forge.cancelChecks(stopped)).rejects.toMatchObject({
+      failure: "refused",
+      message: expect.stringContaining("did not cancel 1 of the runs"),
+    });
+    expect(cancelsOf(calls)).toEqual([
+      "/repos/acme/meter/actions/runs/7001/cancel",
+      "/repos/acme/meter/actions/runs/7002/cancel",
+    ]);
+  });
+});

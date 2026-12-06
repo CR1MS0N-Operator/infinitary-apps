@@ -1,9 +1,10 @@
 import type { AttachmentRef } from "@shared/attachments";
 import { attachmentPath } from "../attachments";
+import type { MessageFile } from "../overflow";
 import type { CrewMachines } from "../placed/crewMachines";
 import { LOCAL_MACHINE_ID } from "../session/session";
 import { sha256OfFile } from "../tasks/handoverFiles";
-import type { HandedPicture } from "./handedPictures";
+import type { HandedFile, HandedPicture, MissingFile } from "./handedPictures";
 
 /**
  * The one split of a message's pictures for a crewmate (`docs/task-capture.md`,
@@ -92,4 +93,43 @@ export async function handOverMore(
     if (named) handed.push(named);
   }
   return { handed, missing: more.length - handed.length };
+}
+
+/**
+ * Delivers one kept non-text or >5 MB file into the task's hand-over folder on whichever
+ * computer runs the task, verifying its copy against its recorded digest first.
+ */
+export async function handOverFile(
+  host: PictureHandoverHost,
+  file: MessageFile,
+): Promise<HandedFile | undefined> {
+  const intact = (await sha256OfFile(file.path).catch(() => undefined)) === file.sha256;
+  if (!intact) return undefined;
+  const path = await host.deliver(file.path, file.name, file.sha256);
+  return { name: file.name, bytes: file.bytes, path };
+}
+
+/**
+ * Delivers a message's kept non-text or >5 MB files into the task's hand-over folder through
+ * one path for home and work computers alike; any missing, changed or undeliverable copy is
+ * reported in `missing` while the rest still arrive.
+ */
+export async function handOverFiles(
+  host: PictureHandoverHost,
+  files: readonly MessageFile[],
+): Promise<{ handed: HandedFile[]; missing: MissingFile[] }> {
+  const handed: HandedFile[] = [];
+  const missing: MissingFile[] = [];
+  if (!host.receives) {
+    return {
+      handed,
+      missing: files.map((file) => ({ name: file.name, bytes: file.bytes })),
+    };
+  }
+  for (const file of files) {
+    const delivered = await handOverFile(host, file).catch(() => undefined);
+    if (delivered) handed.push(delivered);
+    else missing.push({ name: file.name, bytes: file.bytes });
+  }
+  return { handed, missing };
 }

@@ -6,18 +6,31 @@ import { chmodSync, mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { expect, type Page, test } from "@playwright/test";
 import { type LaunchedApp, type LaunchOptions, launchApp } from "./launch";
-import { signedInClaudeHome } from "./mockClaudeClient";
+import { claudeOwnFolderHome, signedInClaudeHome } from "./mockClaudeClient";
+
+/**
+ * Which login a journey's Claude accounts run on. Every account connected
+ * since the update signs in inside its own folder, so that is the default;
+ * `terminal` keeps the accounts on the Terminal's `~/.claude` login, as an
+ * account connected before the update runs, for a journey about that login.
+ */
+export type ClaudeLoginChoice = { claudeLogin?: "own-folder" | "terminal" };
 
 /** INF-2394: seed through the owner and prove the connected-account prerequisite on every launch. */
 export async function launchSignedInClaude(
   accountId: string,
-  options: LaunchOptions,
+  { claudeLogin = "own-folder", ...options }: LaunchOptions & ClaudeLoginChoice,
   preserveCredentials = false,
 ): Promise<LaunchedApp> {
+  const { userDataDir } = options;
+  if (claudeLogin === "own-folder" && userDataDir === undefined)
+    throw new Error("An own-folder Claude account needs the userDataDir its record lives in.");
   const app = await launchApp({
     ...options,
     prepareHome: (homeDir) => {
-      signedInClaudeHome(homeDir, { preserveCredentials });
+      if (claudeLogin === "terminal" || userDataDir === undefined)
+        signedInClaudeHome(homeDir, { preserveCredentials });
+      else claudeOwnFolderHome(userDataDir, { preserveCredentials })(homeDir);
       options.prepareHome?.(homeDir);
     },
   });

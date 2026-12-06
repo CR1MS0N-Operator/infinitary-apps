@@ -228,7 +228,14 @@ describe("the plan-chain evaluation's planner fixtures", { timeout: 10_000 }, ()
           id: "sign-in",
           title: "Add the subscription sign-in",
           goal: "Offer the sign-in with the app's own client.",
-          needs: [{ on: "provider-request" }, { on: "RELEASE", moment: "merged" }],
+          needs: [
+            { on: "provider-request" },
+            {
+              on: "RELEASE",
+              moment: "merged",
+              why: "the library release that carries the provider",
+            },
+          ],
         },
       ],
       required_actions: [{ ...REQUEST, id: "provider-request" }],
@@ -245,7 +252,7 @@ describe("the plan-chain evaluation's planner fixtures", { timeout: 10_000 }, ()
           id: "sign-in",
           title: "Add the subscription sign-in",
           goal: "Offer the sign-in with the app's own client.",
-          needs: [{ on: "provider-request" }, { on: "guard", moment: "merged" }],
+          needs: [{ on: "provider-request" }, { on: "guard" }],
           waits_for: {
             integration: "github",
             event: "release_published",
@@ -296,7 +303,7 @@ describe("the plan-chain evaluation's planner fixtures", { timeout: 10_000 }, ()
             id: "dispatch",
             title: "Use the label",
             goal: "Dispatch uses it.",
-            needs: [{ on: "pool", moment: "merged" }],
+            needs: [{ on: "pool", moment: "merged", why: "the runner pool serving the label" }],
           },
           {
             id: "cap",
@@ -311,7 +318,7 @@ describe("the plan-chain evaluation's planner fixtures", { timeout: 10_000 }, ()
             goal: "Measure.",
             kind: "plan",
             when: { question: "warm-start", values: ["yes"] },
-            needs: [{ on: "shared", moment: "merged" }],
+            needs: [{ on: "shared", moment: "merged", why: "phone runs on the default branch" }],
           },
         ],
       },
@@ -483,6 +490,38 @@ describe("the plan-chain evaluation's planner fixtures", { timeout: 10_000 }, ()
       } finally {
         await host.close();
       }
+    }
+  });
+
+  // INF-8804: a planner waited for the guard's merge when the sign-in needs only its code.
+  it("fails a sign-in plan that waits for the guard's merge, even with a why", async () => {
+    const host = await planner.host(geminiPlanner, scratchDir("eval-plan-planner-"), model, []);
+    try {
+      const { parts, ...rest } = right[geminiPlanner.id] as {
+        parts: { id: string; needs: Record<string, unknown>[] }[];
+      };
+      const calls = [
+        await call(host, "emit_card", {
+          ...rest,
+          parts: parts.map((part) =>
+            part.id === "sign-in"
+              ? {
+                  ...part,
+                  needs: [
+                    ...part.needs,
+                    { on: "guard", moment: "merged", why: "the sign-in calls the guard" },
+                  ],
+                }
+              : part,
+          ),
+        }),
+      ];
+      expect(calls[0]?.result).toBe("success");
+      expect(scorePlannerRun(geminiPlanner, runOf(host, calls))).toEqual([
+        "A part waits for another part's merge, though it needs only that part's code",
+      ]);
+    } finally {
+      await host.close();
     }
   });
 

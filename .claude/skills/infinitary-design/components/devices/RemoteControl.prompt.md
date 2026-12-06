@@ -11,8 +11,9 @@ The examples name the computer that holds the first mate "MacBook Pro"; the app 
 **The top line.**
 At the left of the window's top bar, across from the Settings button: a `StatusDot`, "Controlling your first mate on" at `--text-sm --fg-2`, and the computer's name at `--text-base --fg-1` weight 500.
 Under it the stage is the ordinary one: the card stack and its pager, the Activity feed, the Tasks panel and task records, and the input, which reads "give your first mate a task" with no key hint.
-A picture or text file dropped on or chosen for the input or a reply becomes a chip and goes to MacBook Pro with the message, as it would there.
-Any other file stays out of the message, because MacBook Pro cannot open a file on this computer: no path is typed, and the composer's line reads "Only pictures and text files can go to MacBook Pro.
+A picture, text file, or other file up to 25 MB together dropped on or chosen for the input, a reply or a task's Crewmate tab becomes a chip and goes to MacBook Pro with the message, as it would there; on a computer that runs work whose home lists `message-file-references`, a non-picture file over 25 MB up to 1 GB (or one past the 25 MB budget) becomes a reference chip that stays on this computer.
+On a view-only computer, a file over 25 MB or past the 25 MB budget is refused with "A message takes up to 25 MB of files together." instead of typing a path, because MacBook Pro cannot open a file on this computer.
+Against an older Infinitary on MacBook Pro, other files stay out of the message and the composer's line reads "Only pictures and text files can go to MacBook Pro.
 Other files were not added."
 Voice, panels the person added and Observe stay on the computer that holds the first mate and do not appear here.
 The update notice at the top bar's right is this computer's own, the same notice and panel the computer that holds the first mate shows for itself, naming this computer's version.

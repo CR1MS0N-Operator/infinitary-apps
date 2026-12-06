@@ -29,6 +29,7 @@ The main entry (`src/main/index.ts`) reads the words before anything of the app 
 - **A display of its own on Linux.**
   Before Chromium opens a display, it starts Xvfb with a key of its own in the data folder, as the work mode does (`startOwnDisplay`, `src/main/ownDisplay.ts`; `docs/helper.md`, "No screen needed"), so its hidden pages draw with nobody logged in.
   With no Xvfb and no display, it says "Infinitary needs Xvfb to run on a computer with no screen." and "Install Xvfb with your system's software, then run this again." and exits 1.
+  With Xvfb that would not start and no display, it says so and why, in the work mode's words, and exits 1 (`docs/helper.md`, "No screen needed", "Xvfb that would not start").
 - **Nobody to ask.**
   Voice is not prepared, and an installed Linux app's checks at start (`docs/linux-packages.md`, "What the app checks at start") are said instead of asked: with no git it exits 1, and with Chromium's sandbox off it says so and runs, since its starter chose to start it that way.
 
@@ -136,7 +137,8 @@ The file is the starter's, as the account and the start are: the app never write
 ## Reading status
 
 `<app> status` prints the command's status in words; `<app> status --json` prints one JSON object and exits without opening a window or starting the core (INF-1228's approved plan, piece 2).
-It uses the same data-folder selection as `run`, including the installed release/development distinction and isolated development overrides, but creates no folder, takes no lock, performs no move and reads no database or credential.
+It uses the same data-folder selection as `run`, including the installed release/development distinction and isolated development overrides, but itself creates no folder, takes no lock, performs no move and reads no database or credential.
+Electron's `--user-data-dir` switch is the exception: Electron creates the folder it names, empty and with any missing parent folders, as the app starts and before status runs, so status cannot leave that folder absent.
 It works on Linux without a display or Xvfb.
 An ordinary result, running or stopped, exits 0; an unreadable record or unconfirmed lock holder exits 1, and any arguments other than the optional `--json` exit 2.
 
@@ -174,6 +176,7 @@ The status command itself never queries the Keychain or creates a display, so an
 It asks the Infinitary running in this account, started by a command or with its window, so the link joins that app's first mate; it starts nothing, opens no window, takes no lock and works on Linux without a display.
 It finds the data folder as `status` does, and asks at that folder's phone door with the door's key (`docs/devices.md`, "A phone that joins by its address"), so `DevicePairing` makes the link exactly as Settings -> Devices does: one use, ten minutes, and for a phone the addresses a phone reaches first.
 The words above the link are the ones Settings -> Devices shows (`LINK_SAY`, `src/shared/devices.ts`), and the line under it says how long it works.
+For a phone, after those words and just above the code, it prints where the phone gets Infinitary: the App Store sentence with the listing's address (`settingsDevicesPanelPhoneAppStore`, `APP_STORE_PAGE` in `src/shared/sitePages.ts`), which Settings -> Devices shows as a code instead of words.
 On Linux and Windows, when this computer's own firewall may keep the other computer out, it then prints what Settings -> Devices says of it, two lines and the one line to run, such as `sudo ufw allow 47623/tcp` (`firewallWords`; `docs/devices.md`, "A home's firewall"); a server started by a command has no window to show it.
 The phone's code is drawn from the same modules as the one in Settings -> Devices (`phoneCodeModules`, `src/shared/phoneCode.ts`), in half blocks, black on white whatever the terminal's own colors, with the margin a camera needs.
 `--json` prints one object instead, `schemaVersion` 1, `for` (`computer` or `phone`), `link` and `expiresAt`; it draws no code and reads no firewall.
@@ -228,14 +231,14 @@ The window asks this account's own service manager, as a computer that runs work
 - **On a Mac** it loads an agent into this user's session, labelled `<bundle id>.run` (`.dev.run` for the local dev bundle and an isolated run from source, `runLabelOf`; `pnpm dev` on the person's own data takes the installed app's label).
   The agent runs `<app> run` at once, at the priority of an app the person started, starts it again after a failed exit and never after a clean one, and writes what the run says to `run.log` in the data folder (`runAgentPlist`).
   Its file is `run-agent.plist` in the data folder, which launchd never reads by itself, so the agent lasts until the person logs out.
-- **On Linux** it starts the same user service `<app> start-at-boot` writes, writing it first where none is ("Starting at boot" below).
+- **On Linux** it starts the same user service `<app> start-at-boot` writes, writing it first where none is ("Starting at boot" below), with `systemctl --user restart`, so a run going under an earlier service stops first, as a Mac's load lets its job go first.
 - **On Windows** it registers the same Task Scheduler task `<app> start-at-boot` registers, with its sign-in trigger off until Start at login turns it on, and asks Task Scheduler to run it now ("On Windows" below).
 
 Each start writes the Mac agent's file anew, so it starts the program this window is, keeping the settings file and log a `start-at-boot` agent names (`macAgentKept`).
 On Linux each start writes the service again wherever it differs from the one this window would write, such as a moved program or another data folder's settings, keeping the settings file a `start-at-boot` service names.
 The window then opens beside the command as below, and waits with no notice for it to welcome the window, for as long as it would wait for a start entry; an earlier command's stop on record is not this one's.
 Where the command cannot start - no service manager, no login session to give it to, or the service manager refused it - the window lets the agent go and runs its first mate itself, as it always did.
-On a Mac the load reads the job back from launchd for up to three seconds: a job launchd took and never started (`runs = 0` and no `pid` in `launchctl print`), as while its session holds every start at load (launchd's on-demand-only mode), is asked once to start directly with `kickstart` without `-k`, and one still not started counts as one that could not start (`loadAgent`, `src/core/helper/background.ts`).
+On a Mac the load reads the job back from launchd for up to three seconds: a job launchd took and never started (`runs = 0` and no `pid` in `launchctl print`), as while its session holds every start at load (launchd's on-demand-only mode), is asked once to start directly with `kickstart` without `-k`, and one still not started counts as one that could not start (`loadAgent`, `src/core/helper/serviceLifecycle.ts`).
 The window's own agent is then let go, so a start launchd gives it later never runs beside the window's first mate.
 Every start the load or a direct start reads back, a normal one included, keeps its outcome, run count and whether a direct start was asked in `mac-start.json` in the data folder, which a problem report carries (`readMacStart`, `docs/feedback.md`).
 It starts no command for a data folder named with Chromium's `--user-data-dir` switch, for an installed app whose home is pinned away from the account's own (macOS's `CFFIXED_USER_HOME`, or a `HOME` naming another folder), since its agent carries no settings and the service manager starts the run with the account's own home, so that run would open another data folder, while a move of the folder is due, for a folder the app refuses, for an app that joined another computer, beside a system job an earlier version had an administrator put in a Mac's `/Library/LaunchDaemons`, which starts the run itself, or after the person chose Start it here on a command that could not start.
@@ -445,13 +448,14 @@ While the first mate is out of reach the window reads the command's own records 
 ## Starting at boot
 
 `<app> start-at-boot` sets the usual start at boot up for this account: on Linux it writes what the account may and prints the one line an administrator runs (INF-1228's approved plan, piece 7, the captain's answer boot=both; piece 5 of INF-1352's plan), and on a Mac it needs no administrator (INF-1659).
-On Linux it writes this user's own systemd service, `<bundle id>.run.service` (`.dev.run` for the local dev bundle and an isolated run from source, `runLabelOf`, `src/shared/codeNames.ts`) in `~/.config/systemd/user` (or `$XDG_CONFIG_HOME`), and the link in `default.target.wants` that `systemctl --user enable` makes, so the user's systemd starts `<app> run` at their login (`bootUnit`, `src/core/helper/background.ts`).
+On Linux it writes this user's own systemd service, `<bundle id>.run.service` (`.dev.run` for the local dev bundle and an isolated run from source, `runLabelOf`, `src/shared/codeNames.ts`) in `~/.config/systemd/user` (or `$XDG_CONFIG_HOME`), and the link in `default.target.wants` that `systemctl --user enable` makes, so the user's systemd starts `<app> run` at their login (`bootUnit`, `src/core/helper/background.ts`, written through `systemdLifecycle`, `src/core/helper/serviceLifecycle.ts`).
 Its command names Chromium's X11 platform (`--ozone-platform=x11` before `run`), as the work mode's does (`docs/helper.md`, "In the background"), so the run draws on its own display whatever session the user's systemd describes.
 To start it at boot with nobody logged in, the user must linger: it asks `loginctl enable-linger --no-ask-password <user>`, which systemd allows some accounts, and otherwise prints "To start it whenever this computer starts, before anyone logs in, an administrator runs this once:" and `sudo loginctl enable-linger <user>`, the line the Linux join prints (`afterLogout`, `docs/devices.md`).
 The service starts the run again ten seconds after a failure, so an update's exit 75 runs the new version, but not after a clean stop (0) or a settings file to fix (78, `RestartPreventExitStatus`); what the run says goes to the user's journal (`journalctl --user -u <label>.service`), which the command names.
 It starts the service now, unless another Infinitary holds the data folder (the window, or a run started by hand): then it says the service starts the next time instead, so it never fails beside it; a run of the service itself restarts with the new file.
 `--settings <file>` names a settings file ("A settings file" above) for the service's run, by its full path; a file it cannot use is said now with the run's own words and exit 78, and nothing is written.
 `--off` takes the service and its link away and stops it; when the user lingers it also prints how an administrator turns that off (`lingerStays`), since the app never turns linger off itself.
+When systemd refuses the stop and the service may still run, `--off` says so with systemd's words and exits 1, with the service and its link already gone; it asks for the stop every time, so running it again stops the run once systemd lets it (`systemdLifecycle`'s checked stop, `src/core/helper/serviceLifecycle.ts`).
 Before it writes anything it asks the facts the Linux join asks (`systemdRuntime`, `src/core/helper/linuxStartup.ts`; `docs/helper.md`, "In the background"), because a systemctl on the search path does not mean systemd runs: a container started with a shell has one and no systemd (INF-1601).
 Where this user's own systemd answers, or systemd runs here (`/run/systemd/system`) while this shell cannot reach the user's own, as with nobody logged in or in `su`, it sets the service up as above, since their login, or linger, starts it.
 With no systemctl, or where systemd does not run, it says this computer has no systemd for this user and exits 1, writing nothing and asking for no linger, since no login and no administrator's line starts it there.
@@ -475,6 +479,7 @@ An earlier version wrote a system job for an administrator to copy into `/Librar
 The command takes that version's own copy in `~/Library/LaunchDaemons` away; one still in place starts first at boot and holds the data folder, so the command prints the line that takes it away, `sudo launchctl bootout system/<label> 2>/dev/null; sudo rm -f /Library/LaunchDaemons/<label>.plist`.
 `--settings <file>` and its refusal are as on Linux.
 `--off` takes the agent away and stops its run; while an earlier version's system job is in place, it prints that same line.
+It stops the run first: when launchd refuses and may still hold the job, `--off` says so with launchd's words, exits 1 and keeps the agent, so the run still starts at log in and running it again asks launchd again (`launchdLifecycle`'s checked stop); a job launchd says it does not hold, as with nobody logged in, counts as stopped.
 An earlier `help run` showed how to save a login agent by hand as `~/Library/LaunchAgents/infinitary.run.plist`; it starts the same run, so while that file is there the command says so, setting up and with `--off`, and leaves the file alone.
 
 ### On Windows
@@ -495,6 +500,7 @@ An installed app's window on a PC with no Git yet starts no command: a run canno
 A development run may stand in `schtasks` with `INFINITARY_SCHTASKS`; an installed app reads `%SystemRoot%\System32\schtasks.exe`.
 
 `<app> help` lists the commands, and `<app> help run` prints the run's usage and the ways to start it, each with this app's own path: by hand in a terminal, and `start-at-boot` (INF-1228's plan: "infinitary help run prints examples for other setups").
+On Windows both are lines for PowerShell, which reads a quoted path as a string, so each calls the program with `&` and quotes its path PowerShell's way, as in `& 'C:\Program Files\Infinitary\Infinitary.exe' run`; cmd.exe, which reads no single quotes, is not the shell these lines are for.
 
 ## Not yet
 

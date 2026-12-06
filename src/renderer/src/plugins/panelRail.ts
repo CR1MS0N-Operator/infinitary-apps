@@ -35,8 +35,12 @@ const refuseSchema = z.strictObject({
   why: z.string().min(1).max(PANEL_OFF_RAIL_WHY_MAX).nullable(),
 });
 
-/** At most three parts, each at most 32 characters: the header is a rail wide. */
-export const PANEL_SUMMARY_PARTS_MAX = 3;
+/**
+ * At most four parts, each at most 32 characters: the header is a rail wide
+ * and leaves out whole each part that does not fit. Four holds the Tasks
+ * panel's waiting, failed-start, working and idle counts (INF-9261).
+ */
+export const PANEL_SUMMARY_PARTS_MAX = 4;
 export const PANEL_SUMMARY_TEXT_MAX = 32;
 /** A line part's words: the header cuts them, and resting the pointer reads them whole. */
 export const PANEL_SUMMARY_LINE_MAX = 500;

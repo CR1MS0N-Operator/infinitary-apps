@@ -1,5 +1,12 @@
 import type { Card, CardAction } from "@shared/cards";
 import * as m from "@shared/i18n/messages.generated";
+import {
+  PLACE_ALLOW_ONCE as ALLOW_ONCE,
+  PLACE_TOOL_ALWAYS as ALLOW_TOOL_ALWAYS,
+  PLACE_DENY_ONCE as DENY_ONCE,
+  type IntegrationRule,
+  isPlaceAlwaysChoice,
+} from "@shared/integrations";
 import type { IntegrationAsk } from "@shared/writeAsk";
 import { escapeCardText } from "./cardText";
 import { HOST_CARD_PRIORITY } from "./hostCards";
@@ -18,18 +25,12 @@ function placeMarkdown(message: string): string {
 }
 
 /**
- * Google's choice values with a fixed meaning (Google's approval guide,
- * "ApprovalChoice"): Allow once runs this call only, Don't allow ends it,
- * and every other value is an Always choice Google keeps for later calls.
- */
-const ALLOW_ONCE = "ALLOW_ONCE";
-const DENY_ONCE = "DENY_ONCE";
-
-/**
  * The card for a place's own question about one call (docs/integrations.md,
  * "Google"): Google stopped a call Infinitary let run, to ask the captain
  * first. Its title names the service that asks (Gmail, Google Calendar,
- * Google Drive, Google Docs, Google Sheets) and the action; its body shows Google's words and question line as sent.
+ * Google Drive, Google Docs, Google Sheets) and the action, or, for a read
+ * the action needs first (`step`), that read as a step of the action, with
+ * a line saying the click answers only it; its body shows Google's words and question line as sent.
  * Each of Google's choices is a footer button with Google's own label, and
  * a click sends that one value once; nothing is picked before it. Don't
  * allow is the declining choice and Allow once the default, with the Always
@@ -37,33 +38,67 @@ const DENY_ONCE = "DENY_ONCE";
  * only when Google gives no such choice. It offers no lasting allowance of
  * Infinitary's own, and no other ask joins it. Its words are worded in the
  * captain's language each time it is drawn.
+ *
+ * A question about the very call a sending action is named for (Gmail's
+ * send_message) reads the captain's rule for that action (INF-9048, the
+ * captain's answer "Always allow this tool: one question per send after one
+ * click"): while it is Asks you, Infinitary's own card comes before every
+ * send, so Google's Always allow this tool is the default and its line says
+ * Infinitary still asks; while it is Always allowed, Allow once stays the
+ * default and its line says an Always choice lets sends go with no
+ * question. A read, a step, a rule not given, and a send that ran under
+ * Asks you with no card of Infinitary's own before it (`unasked`) keep
+ * Allow once.
  */
 export function integrationConfirmCard(
   ask: IntegrationAsk & { confirm: NonNullable<IntegrationAsk["confirm"]> },
   task?: { id: string; title: string },
-  options: { id?: string } = {},
+  options: { id?: string; actionRule?: IntegrationRule } = {},
 ): Card {
   const text = escapeCardText;
   // A question kept before the card named its asker names the place.
   const asker = ask.confirm.asker ?? ask.place;
   const action = ask.label ?? ask.action;
+  const step = ask.confirm.step;
   const panel = !task && ask.by === "panel" ? ask.panel : undefined;
   const choices = ask.confirm.options;
   const declines = choices.some((choice) => choice.value === DENY_ONCE);
-  const recommended = choices.some((choice) => choice.value === ALLOW_ONCE)
-    ? ALLOW_ONCE
-    : choices.find((choice) => choice.value !== DENY_ONCE)?.value;
-  const always = choices.some(
-    (choice) => choice.value !== ALLOW_ONCE && choice.value !== DENY_ONCE,
-  );
+  const always = choices.some((choice) => isPlaceAlwaysChoice(choice.value));
+  // A question kept before it named its call (`tool`) is never taken for the send itself.
+  const ownSend =
+    ask.effect === "sends" && step === undefined && ask.confirm.tool === ask.action && always;
+  // A send a standing yes or job let run with no card of the app's own would
+  // go with no question at all after an Always choice.
+  const send =
+    ownSend && !(ask.confirm.unasked && options.actionRule === "ask")
+      ? options.actionRule
+      : undefined;
+  const recommended =
+    send === "ask" && choices.some((choice) => choice.value === ALLOW_TOOL_ALWAYS)
+      ? ALLOW_TOOL_ALWAYS
+      : choices.some((choice) => choice.value === ALLOW_ONCE)
+        ? ALLOW_ONCE
+        : choices.find((choice) => choice.value !== DENY_ONCE)?.value;
+  const alwaysLine =
+    send === "ask"
+      ? m.integrationsConfirmSendAsks({ asker, action })
+      : send === "allow"
+        ? m.integrationsConfirmSendAllowed({ asker, action })
+        : always
+          ? m.integrationsConfirmKeeps({ asker })
+          : undefined;
   const button = (choice: { value: string; label: string }, index: number): CardAction => ({
     id: `choice-${index}`,
     label: choice.label,
-    // Google's Always choices are quiet, so they keep their own row when
-    // Google's long labels leave no room for one: Don't allow and Allow
-    // once stay together at the right, as Google draws them.
+    // An Always choice that is not the default is quiet, so it keeps its own
+    // row when Google's long labels leave no room for one; Don't allow and
+    // Allow once stay together at the right, as Google draws them.
     variant:
-      choice.value === recommended ? "primary" : choice.value === DENY_ONCE ? "secondary" : "ghost",
+      choice.value === recommended
+        ? "primary"
+        : choice.value === DENY_ONCE || choice.value === ALLOW_ONCE
+          ? "secondary"
+          : "ghost",
     default: choice.value === recommended,
     ...(choice.value === DENY_ONCE ? { declines: true as const } : {}),
     effect: { kind: "request_write", ask: ask.id, integration: "once", pick: choice.value },
@@ -87,7 +122,9 @@ export function integrationConfirmCard(
     ...(task ? { taskId: task.id } : {}),
     author: "host",
     priority: HOST_CARD_PRIORITY,
-    title: m.integrationsConfirmTitle({ asker, action }),
+    title: step
+      ? m.integrationsConfirmStepTitle({ asker, step, action })
+      : m.integrationsConfirmTitle({ asker, action }),
     // Google's words name no asker of ours, so a panel's card names the panel.
     meta: task ? task.title : panel ? panel.title : APPROVAL_CARD_META,
     ...(task
@@ -98,7 +135,8 @@ export function integrationConfirmCard(
     body: [
       `<p style="white-space:pre-wrap">${placeMarkdown(ask.confirm.message)}</p>`,
       ask.confirm.question ? `<p><strong>${text(ask.confirm.question)}</strong></p>` : "",
-      always ? `<p class="inf-muted">${text(m.integrationsConfirmKeeps({ asker }))}</p>` : "",
+      step ? `<p>${text(m.integrationsConfirmStepLine({ asker, step, action }))}</p>` : "",
+      alwaysLine ? `<p class="inf-muted">${text(alwaysLine)}</p>` : "",
       writeAskStrip(ask),
     ].join(""),
     actions,

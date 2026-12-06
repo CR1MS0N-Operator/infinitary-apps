@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "hold-rejected-claude-asks",
+      "kind": "fix",
+      "area": "subscriptions",
+      "title": "Claude allowance readings stop asking with a refused sign-in",
+      "body": "When Claude refuses an idle account's saved sign-in, Infinitary now asks with it once instead of every five minutes, so Claude no longer slows it down for an hour at a time. The reading comes back once the sign-in changes, a turn runs on the account, or you press Refresh. When Claude asks Infinitary to wait, the wait is kept through a restart and follows the time Claude gave, up to a day.",
+      "noPicture": "The Claude row looks the same; this changes when Infinitary reads it.",
+      "docsSite": ["subscriptions-and-quota"],
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

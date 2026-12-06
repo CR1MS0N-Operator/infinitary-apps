@@ -59,7 +59,11 @@ type PhoneUsage = {
 };
 type PhoneProjects = {
   summary: string;
-  projects: { id: string; delivery: { choices: Choice[] } }[];
+  projects: {
+    id: string;
+    delivery: { choices: Choice[] };
+    decisionCards?: { choices: (Choice & { label: string })[] };
+  }[];
 };
 type PhoneRunbooks = {
   summary: string;
@@ -230,9 +234,16 @@ test("the phone's Settings pages say what the computer holds, in the computer's 
       name: "Website",
       delivery: { value: "direct-pr" },
       asks: { asksFirst: true, fixed: false },
+      // Every project starts at Ask me (the approved plan for issue #287).
+      decisionCards: { value: "ask" },
       rigor: { value: "standard" },
       cost: { value: "follow" },
     });
+    expect(
+      project(PHONE_SETTINGS_PROJECTS.website)?.decisionCards?.choices.map(
+        (choice) => choice.label,
+      ),
+    ).toEqual(["Ask me", "Recommend defaults", "Decide automatically"]);
     expect(
       project(PHONE_SETTINGS_PROJECTS.website)?.delivery.choices.map((choice) => choice.value),
     ).toEqual(["local-only", "direct-pr"]);

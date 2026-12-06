@@ -112,7 +112,8 @@ export function startHomeFirstmate({
   computers: Pick<Computers, "list">;
   /** Whether Infinitary let its own key in at an address, which no task's SSH can use. */
   ownKeyAt: (address: string) => boolean;
-  homeComputerName: string;
+  /** This computer as every place names it: the name the person chose, or its own. */
+  homeComputerName: () => string;
   host: HostCapabilities;
   runbooks: Runbooks;
   paths: AppPaths;
@@ -143,7 +144,7 @@ export function startHomeFirstmate({
   sessionFactories: SessionFactories;
   localSeat: FirstmateAgentOptions["localOrchestrator"];
   routing: Pick<HomeRouting, "availableModels" | "capabilityFor">;
-  slots: Pick<ModelSlots, "listedOf" | "slotsOf" | "nameOf">;
+  slots: Pick<ModelSlots, "listedOf" | "slotsOf" | "nameOf" | "view" | "routable">;
   homeQuota: Pick<HomeQuota, "contextLine">;
   repos: RepoRegistry;
   supervisor: CrewSupervisor;
@@ -162,7 +163,7 @@ export function startHomeFirstmate({
   ledger: Pick<DecisionStore, "recent" | "flagMissedEscalation">;
   preferences: ShellPreferencesService;
   personal: Pick<PersonalExtensions, "snapshot" | "remove">;
-  pluginInstaller: Pick<PluginInstaller, "uninstall" | "install">;
+  pluginInstaller: Pick<PluginInstaller, "uninstallPanel" | "install">;
   panelMounts: HomePersonal["panelMounts"];
   projectSetups: Pick<ProjectSetups, "propose">;
   projectChanges: Pick<ProjectChanges, "request">;
@@ -174,7 +175,11 @@ export function startHomeFirstmate({
     correctionCase: (request) => corrections.cases.handle(request),
     computerVersions: () =>
       runningComputerVersions({
-        home: { name: homeComputerName, version: host.app.version },
+        home: {
+          name: homeComputerName(),
+          ownName: sourceLocation.computer,
+          version: host.app.version,
+        },
         devices: computers.list(),
         running: workDevices.runningVersions(),
         ownKeyAt,
@@ -238,6 +243,8 @@ export function startHomeFirstmate({
     availableModels: routing.availableModels,
     listedModels: () => slots.listedOf(routing.availableModels()),
     slotsOf: (ref) => slots.slotsOf(ref),
+    offeredModels: () => slots.view(),
+    routingRung: () => slots.routable(routing.availableModels()).rung,
     readsPictures: (ref) => routing.capabilityFor(ref)?.input.includes("image"),
     modelName: (ref) => slots.nameOf(ref),
     quotaModels: () => quota.latestModels(),
@@ -278,7 +285,8 @@ export function startHomeFirstmate({
       preferences,
       personal: () => personal.snapshot(),
       removePersonal: (id) => personal.remove(id),
-      uninstallPlugin: (id) => pluginInstaller.uninstall(id),
+      uninstallPlugin: (id) => pluginInstaller.uninstallPanel(id),
+      runbookOwnsLayout: (id) => runbooks.ownsPanelLayout(id),
       personalWorkspaceDir: paths.personalWorkspaceDir,
       gates: () => appPanelGates({ knowledge, scheduler, keptJobs, runbooks }),
       mounts: () => panelMounts.current(),

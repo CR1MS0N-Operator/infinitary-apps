@@ -17,12 +17,13 @@ import { ClaudeOneShotSession } from "./claudeOneShotSession";
 import {
   CLAUDE_CONTROL_PROFILE,
   type ClaudeSessionDeps,
+  configDirFor,
   noteTo,
   refuseMissingClient,
 } from "./claudeQueryCore";
 import { ClaudeRollingSession } from "./claudeRollingSession";
 import { acquireSessionLease } from "./claudeStoreLease";
-import { ClaudeTranscriptLookup } from "./claudeTranscript";
+import { ClaudeTranscriptLookup, carryTranscript } from "./claudeTranscript";
 
 /**
  * Claude's implementation of the one session contract
@@ -32,7 +33,7 @@ import { ClaudeTranscriptLookup } from "./claudeTranscript";
  * built-ins (W1 S6), the crewmate's with the client's own coding set - and
  * the adapted decision model's one-shot question (W1 S10).
  *
- * Every Claude session runs the machine's default login, or the token
+ * Every Claude session runs its account's own login, or the token
  * command an organization or the person set up for Claude Code with its
  * address (`claudeAccess.ts`, as flag settings), and nothing ambient
  * (`claudeEnvFor`), nothing else of the person's own Claude setup
@@ -188,8 +189,10 @@ export function createClaudeSessionFactory(deps: ClaudeSessionDeps): SessionFact
     // resume, so the session starts fresh under a new id rather than failing
     // every attach on a stale one; the app's copy of the old one stays.
     const requested = record.resume?.backend === "claude" ? record.resume.sessionId : undefined;
-    const transcripts = new ClaudeTranscriptLookup(deps.configDir, spec.cwd);
-    const recorded = requested !== undefined && (await transcripts.find(requested)) !== null;
+    const transcripts = new ClaudeTranscriptLookup(configDirFor(deps, accountId), spec.cwd);
+    const recorded =
+      requested !== undefined &&
+      (await carryTranscript(transcripts, deps.loginFolders?.() ?? [], spec.cwd, requested));
     if (requested !== undefined && !recorded) {
       noteTo(deps)(`the client has no transcript for session ${requested}; starting fresh`);
     }
@@ -259,7 +262,7 @@ export function createClaudeSessionFactory(deps: ClaudeSessionDeps): SessionFact
       }
       // Held for the session's life: the client refreshes its own login
       // inside the run, and the refresh token behind it is single use.
-      const release = await acquireSessionLease(deps.configDir);
+      const release = await acquireSessionLease(configDirFor(deps, binding.accountId));
       const access = await deps.accessSettings?.().catch(() => undefined);
       return new ClaudeOneShotSession(spec, binding.accountId, env, deps, release, access);
     },

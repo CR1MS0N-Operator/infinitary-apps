@@ -7,6 +7,7 @@ import { buildIdentityOf } from "@core/helper/sourceBuild";
 import { watchRunStop } from "@core/helper/windowsTask";
 import { helperWords } from "@core/helper/words";
 import type { HostKeychain } from "@core/host";
+import { fseventsdHelperPath } from "@core/placed/fseventsdAutoRestart";
 import { dataFolderRefusal } from "@core/storage/dataFolderRefusal";
 import { keepDataFolderPrivate } from "@core/storage/ownerOnly";
 import { configureWindowsGit, findWindowsGit } from "@core/windowsGit";
@@ -17,13 +18,13 @@ import { readSelfSourceAsync, readSelfSourceIdentity } from "../core/selfSource/
 import { registerFrameScheme } from "./frames/frameScheme";
 import { createAxiProcessSpawner } from "./host/axiProcess";
 import { diskDiscovery } from "./host/diskDiscovery";
+import { hostProbes } from "./host/hostProbes";
 import { nativeStandbyLock } from "./host/nativeSecrets";
-import { memoryPressureStandIn, readResourceMemory } from "./host/resourceMemory";
 import { createSetAsideProcessSpawner } from "./host/setAsideProcess";
 import { createTaskBrowserHost } from "./host/taskBrowser";
-import { createMediaProbe, createTypefaceProbe } from "./mediaProbe";
-import { startOwnDisplay } from "./ownDisplay";
+import { startOwnDisplay, xvfbFailedWords } from "./ownDisplay";
 import { openWindowOnReopen } from "./runReopen";
+import { onStopSignals } from "./stopSignals";
 import { windowsStdin } from "./windowsStdin";
 import { workContext } from "./workContext";
 
@@ -100,8 +101,9 @@ const DRAWING_COMMANDS = new Set(["join", "run", "update", "remove", "connect"])
  * What the work mode needs before Chromium opens a display: on Linux, a
  * display of its own (./ownDisplay.ts), which outlives any desktop session;
  * a Wayland session's own, which Chromium chose at its start; or with no
- * Xvfb, an X session's. With no way to draw it says what to install, ends
- * the work mode, and answers false.
+ * Xvfb, or one that would not start, an X session's. With no way to draw it
+ * says what to install, or what Xvfb said, ends the work mode, and answers
+ * false.
  */
 export async function prepareWorkMode(args: readonly string[]): Promise<boolean> {
   const platform = hostPlatform();
@@ -109,12 +111,16 @@ export async function prepareWorkMode(args: readonly string[]): Promise<boolean>
   if (platform !== "linux" || !DRAWING_COMMANDS.has(args[0] ?? "")) return true;
   const { place } = workContext();
   const chromiumPlatform = app.commandLine.getSwitchValue("ozone-platform");
-  if (
-    await startOwnDisplay({ platform, env: process.env, chromiumPlatform, dataDir: place.dataDir })
-  )
-    return true;
+  const own = await startOwnDisplay({
+    platform,
+    env: process.env,
+    chromiumPlatform,
+    dataDir: place.dataDir,
+  });
+  if (own.kind === "started") return true;
   if (process.env.DISPLAY || process.env.WAYLAND_DISPLAY) return true;
-  process.stdout.write(`${helperWords.needsDisplay.join("\n")}\n`, () => app.exit(1));
+  const words = own.kind === "xvfb-failed" ? xvfbFailedWords(own) : helperWords.needsDisplay;
+  process.stdout.write(`${words.join("\n")}\n`, () => app.exit(1));
   return false;
 }
 
@@ -143,9 +149,6 @@ async function prepareOnWindows(): Promise<boolean> {
   configureWindowsGit(await findWindowsGit(process.env));
   return true;
 }
-
-/** The signals that stop it: Ctrl-C, a service stopping it, its Terminal closing. */
-const STOP_SIGNALS = ["SIGINT", "SIGTERM", "SIGHUP"] as const;
 
 /** `mainDir` is where the main process's built entries are, the task command's among them. */
 export function runWorkMode(args: readonly string[], mainDir: string): void {
@@ -206,7 +209,7 @@ export function runWorkMode(args: readonly string[], mainDir: string): void {
   // before the command ends. A listener of the work mode's own, here before
   // Electron is ready, keeps Electron the one that hears it, and stops the run
   // the same way should Node ever be the one.
-  for (const signal of STOP_SIGNALS) process.on(signal, () => stop());
+  onStopSignals(() => stop());
   // On Windows another program ends this one at once rather than signal it,
   // so its Task Scheduler entry's removal and pause ask through the folder
   // instead (`requestRunStop`, @core/helper/windowsTask), as `<app> run` is asked.
@@ -256,6 +259,15 @@ export function runWorkMode(args: readonly string[], mainDir: string): void {
     gitAskpass: app.isPackaged
       ? join(process.resourcesPath, "git-askpass")
       : join(app.getAppPath(), "resources", "git-askpass"),
+    ...(hostPlatform() === "darwin"
+      ? {
+          fseventsdHelper: fseventsdHelperPath({
+            packaged: app.isPackaged,
+            resourcesDir: process.resourcesPath,
+            appDir: app.getAppPath(),
+          }),
+        }
+      : {}),
     // The app's own git: beside the archive in an installed app, in the
     // checkout's vendor/ otherwise.
     appGit: {
@@ -270,12 +282,9 @@ export function runWorkMode(args: readonly string[], mainDir: string): void {
     // (docs/devices.md, "Secrets on a computer that keeps a copy"), never in
     // a run a test isolated, which keeps no Secrets of the person's.
     ...(standbyLock ? { standbyLock } : {}),
-    // A card's demo recording plays in a hidden window of its own before
-    // the card goes to the home, as it does on the home (./mediaProbe.ts).
-    probeMedia: createMediaProbe(),
-    // A preview's project font loads in one the same way (./mediaProbe.ts).
-    probeTypeface: createTypefaceProbe(),
-    resourceMemory: () => readResourceMemory(memoryPressureStandIn(process.env, app.isPackaged)),
+    // A card's demo recording and a preview's project font are read here
+    // before the card goes to the home, as they are on the home.
+    ...hostProbes(),
     // Each task's own browser runs here, in hidden windows of its own, and
     // its crewmate reaches it through this computer's own task channel
     // (docs/task-browser.md, "On another computer").

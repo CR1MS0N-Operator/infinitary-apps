@@ -10,12 +10,12 @@ import { configureGitSignIn } from "../../src/core/hostEnv";
 import { catalogRefreshesSettled } from "../../src/core/pi/modelRuntime";
 import {
   DEVICE_SETUP_ACTIONS,
-  deviceForgeSignInTitle,
   deviceForgeWaitLine,
   deviceSetupCardId,
   deviceSetupDoneLine,
   deviceSetupTitle,
 } from "../../src/shared/deviceSetup";
+import { forgeSignInTitle } from "../../src/shared/forges";
 import { INTEGRATIONS_WORDS } from "../../src/shared/integrations";
 import { signInPlace } from "../../src/shared/signIns";
 import { scratchDir } from "../helpers/scratchDirs";
@@ -208,7 +208,7 @@ test("a computer that joins gets its setup card, whose buttons open each step, r
     const group = page.locator(`[data-device-sign-ins="${deviceId}"]`);
     await group.locator('[data-connect-provider="openrouter"]').click();
     await group.getByRole("button", { name: "API key", exact: true }).click();
-    const aside = group.locator('[data-device-sign-in-provider="openrouter"]');
+    const aside = group.locator('[data-sign-in-step="openrouter"]');
     await aside.getByLabel(`The key for ${PLACE.who}`).fill(KEY);
     await aside.getByRole("button", { name: `Send to ${PLACE.who}`, exact: true }).click();
     await expect(group.locator("[data-account-row]")).toHaveCount(1);
@@ -230,8 +230,8 @@ test("a computer that joins gets its setup card, whose buttons open each step, r
       page.getByRole("tab", { name: INTEGRATIONS_WORDS.title, exact: true }),
     ).toHaveAttribute("aria-selected", "true");
     const forgeRow = page.locator(`[data-device-forge-row="${deviceId}"]`);
-    const aside = page.locator('[data-device-sign-in-provider="github.com"]');
-    await expect(aside.locator("[data-device-sign-in-code]")).toHaveText(STUB_USER_CODE);
+    const aside = page.locator('[data-sign-in-step="github.com"]');
+    await expect(aside.locator("[data-code-step-code]")).toHaveText(STUB_USER_CODE);
     github?.device.approve("gho_e2e_computer_1350");
     await expect(forgeRow).toHaveAttribute("data-forge-state", "ok");
     await page.keyboard.press("Escape");
@@ -292,7 +292,7 @@ test("Not now takes the setup card down for good, and a GitHub project set to ru
 
   await runProjectThere(page, deviceId);
   await expect(feedLine(page, deviceForgeWaitLine("website's next task", PLACE.who))).toBeVisible();
-  const forgeCard = deviceForgeSignInTitle(PLACE.where);
+  const forgeCard = forgeSignInTitle("GitHub", false, PLACE.where);
   await expect(shownCard(page, forgeCard)).toBeVisible();
   await expectNoCard(page, CARD);
 
@@ -300,8 +300,8 @@ test("Not now takes the setup card down for good, and a GitHub project set to ru
   await expect(
     page.getByRole("tab", { name: INTEGRATIONS_WORDS.title, exact: true }),
   ).toHaveAttribute("aria-selected", "true");
-  const aside = page.locator('[data-device-sign-in-provider="github.com"]');
-  await expect(aside.locator("[data-device-sign-in-code]")).toHaveText(STUB_USER_CODE);
+  const aside = page.locator('[data-sign-in-step="github.com"]');
+  await expect(aside.locator("[data-code-step-code]")).toHaveText(STUB_USER_CODE);
   github?.device.approve("gho_e2e_computer_1350");
   await expect(page.locator(`[data-device-forge-row="${deviceId}"]`)).toHaveAttribute(
     "data-forge-state",

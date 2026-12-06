@@ -1,15 +1,17 @@
 #!/bin/bash
 # The Ubuntu and Fedora packages' removal script (electron-builder.linux.yml):
-# electron-builder 26.15.3's own templates/linux/after-remove.tpl, with one
-# steps added after its command link, marked below. electron-builder fills in
+# electron-builder 26.15.3's own templates/linux/after-remove.tpl, with its
+# command link changed and steps added after it, marked below. electron-builder fills in
 # each dollar-brace name it knows and refuses any other, so the added step
 # writes its shell variables without braces.
 
 # Delete the link to the binary
 # update-alternatives --remove <name> <path>: 'path' must be the registered alternative binary,
 # not the generic symlink — see https://man7.org/linux/man-pages/man1/update-alternatives.1.html
+# Changed: the command's alternative is the package's launcher
+# (after-install.tpl).
 if type update-alternatives >/dev/null 2>&1; then
-    update-alternatives --remove '${executable}' '/opt/${sanitizedProductName}/${executable}'
+    update-alternatives --remove '${executable}' '/opt/${sanitizedProductName}/resources/launcher/${executable}'
 else
     rm -f '/usr/bin/${executable}'
 fi

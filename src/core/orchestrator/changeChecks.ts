@@ -16,6 +16,7 @@ import { type ContributionState, contributesUpstream } from "@shared/contributio
 import { forgeOf, hasChangeRequests, sameRequestLink } from "@shared/forge";
 import { changePageUrl } from "@shared/forgeKinds";
 import { isForkReview } from "@shared/mergeReview";
+import { reviewHolds } from "@shared/pullReview";
 import type { RepoView } from "@shared/repos";
 import {
   allowanceResetOf,
@@ -54,6 +55,7 @@ import type { MainBranchReading } from "./mainCheckWake";
 import { approvalClosesOn } from "./mergeAuthorization";
 import { type MergedStory, mergedStoryOf } from "./mergedStory";
 import { told as toldOfComments } from "./pullComments";
+import { observePullReview } from "./pullReviews";
 
 /**
  * `merged`: no open change for the branch, and the pull request the task
@@ -193,8 +195,20 @@ export class ChangeChecks {
         this.observeContribution(record, forge, pull);
       }
       const words = changeWords(forge, change);
+      // Finished checks are when the merge card goes up: the review that may
+      // still hold the merge is read with them (docs/forge.md, "A review the
+      // host requires"). A failed read keeps the last review reading.
+      const reviewed =
+        !checks.problem &&
+        change.number !== undefined &&
+        forge.pull &&
+        !this.checksPending(record, { change, forge, ...project }, checks)
+          ? await forge.pull(change.number).catch(() => undefined)
+          : undefined;
+      this.assertCheckTarget(record);
       // The reading's record writes run as one step, after every read came back.
       const observationId = (this.options.step ?? unstepped)("evidence-record", () => {
+        if (reviewed) this.observeReview(taskId, reviewed);
         const observed = this.observeChecks(taskId, change.headSha, checks, false);
         // The watch's own reading leaves the watch as it is (`watchAfter`),
         // whether its checks still run or not.
@@ -537,9 +551,17 @@ export class ChangeChecks {
       const mergeability =
         change.number !== undefined && forge.pull ? await forge.pull(change.number) : undefined;
       this.assertCheckTarget(record);
-      if (mergeability) this.observeContribution(record, forge, mergeability);
+      if (mergeability) {
+        this.observeContribution(record, forge, mergeability);
+        this.observeReview(taskId, mergeability);
+      }
       this.observeChecks(taskId, change.headSha, checks, audience === "crewmate");
-      const checked: CheckedChange = { change, forge, ...project };
+      const checked: CheckedChange = {
+        change,
+        forge,
+        ...project,
+        ...(mergeability?.review ? { review: mergeability.review } : {}),
+      };
       const stillRunning = this.checksPending(record, checked, checks);
       this.record(
         record.id,
@@ -619,6 +641,34 @@ export class ChangeChecks {
           : {}),
       };
     }
+  }
+
+  /** Keep the review a reading of a pull request carries (`observePullReview`). */
+  observeReview(taskId: string, pull: ForgePull): void {
+    observePullReview(
+      this.options.tasks,
+      taskId,
+      pull,
+      this.context.now(),
+      this.options.commentsWatched?.() === true,
+    );
+    // The task's own pull request held by a review its host requires says
+    // the project's merges need one: its next pull requests open as drafts
+    // (docs/forge.md, "A project whose merges need a review").
+    const record = this.options.tasks.get(taskId);
+    if (
+      record?.repoId &&
+      reviewHolds(pull.review) &&
+      !record.delivery?.checkTarget &&
+      record.delivery?.prNumber === pull.number &&
+      !contributesUpstream(record.delivery?.contribution)
+    )
+      this.options.repos.recordReviewGate(record.repoId, {
+        at: this.context.now(),
+        from: "pull",
+        ...(record.key ? { task: record.key } : {}),
+        number: pull.number,
+      });
   }
 
   /** Keep the latest maintainer reading; only a known change wakes the author. */

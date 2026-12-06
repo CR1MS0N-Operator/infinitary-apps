@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "cut-mac-same-attempt-retry",
+      "reason": "Internal: the project's alpha release workflow asks once more, in the same run, for a hosted Mac test lane GitHub never placed, and the merge batch's same retry now starts. Nothing a person uses changes."
+    }
+  ]
+}

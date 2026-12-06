@@ -1,0 +1,35 @@
+{
+  "cardSections": [
+    {
+      "id": "live-validation",
+      "title": "Live validation",
+      "place": "checked",
+      "order": 20,
+      "from": "live-validation",
+      "schema": "live-validation/schema.json",
+      "card": "live-validation/card.html",
+      "pullRequest": "live-validation/pull-request.md",
+      "partials": { "evidence": "live-validation/evidence.card.html" }
+    },
+    {
+      "id": "checked",
+      "title": "Checked facts",
+      "place": "checked",
+      "order": 30,
+      "from": "checked",
+      "schema": "checked/schema.json",
+      "card": "checked/card.html",
+      "pullRequest": "checked/pull-request.md"
+    },
+    {
+      "id": "verification",
+      "title": "How it was checked",
+      "place": "how-it-was-checked",
+      "order": 50,
+      "from": "verification",
+      "schema": "verification/schema.json",
+      "card": "verification/card.html",
+      "pullRequest": "verification/pull-request.md"
+    }
+  ]
+}

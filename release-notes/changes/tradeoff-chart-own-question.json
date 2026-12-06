@@ -1,0 +1,21 @@
+{
+  "entries": [
+    {
+      "id": "tradeoff-chart-own-question",
+      "kind": "fix",
+      "area": "cards",
+      "title": "Each question's chart shows in its own question",
+      "body": "When a card asked two or more questions that offered the same kind of option, such as keeping things as built, one question's chart could show above another question, mixing their options. Each chart now shows inside the question it weighs, and a press on it picks that question's option.",
+      "picture": {
+        "dark": "tradeoff-chart-own-question-dark.webp",
+        "light": "tradeoff-chart-own-question-light.webp",
+        "alt": "A card's third question showing its own three options on small radar charts, below a second question that has no chart"
+      },
+      "provenance": {
+        "origin": "change"
+      },
+      "noDocsSite": "The docs site says only that a card can weigh options on a chart, which stays true; where the chart sits was never described."
+    }
+  ],
+  "exclusions": []
+}

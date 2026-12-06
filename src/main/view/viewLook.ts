@@ -7,6 +7,14 @@ import {
 } from "@shared/keymap";
 import { NEW_PROFILE_PRESET } from "@shared/keyPresets";
 import {
+  type OwnList,
+  type OwnListJoined,
+  type OwnListRemoval,
+  removeFromOwnList,
+  renamedPick,
+  withoutGonePicks,
+} from "@shared/ownList";
+import {
   type Appearance,
   DEFAULT_APPEARANCE,
   DEFAULT_LAYOUT,
@@ -16,6 +24,15 @@ import {
   type ShellPreferences,
 } from "@shared/preferences";
 import type { PreferenceSource } from "../windowSize";
+
+/** The look with the list's two halves in place of its own. */
+function withList(look: Appearance, list: OwnList): Appearance {
+  return {
+    ...withoutGonePicks(look, list),
+    ambientOwnStyles: list.styles,
+    ownColorThemes: list.themes,
+  };
+}
 
 /** No word yet from the first mate on its panels switch: none are drawn. */
 const PANELS_UNHEARD: PersonalPanels = { enabled: false, offReason: null };
@@ -37,9 +54,15 @@ export class ViewLook implements PreferenceSource {
   private panels: PersonalPanels = PANELS_UNHEARD;
   private readonly listeners = new Set<(value: ShellPreferences) => void>();
 
+  /**
+   * `shared` says this computer's own styles and themes joined the one list
+   * its home keeps (docs/view.md, "Your own styles and themes"): the look's
+   * lists are then only a copy of the home's, which `keepList` alone writes.
+   */
   constructor(
     private readonly store: JoinedHome,
     private readonly emit: (value: ShellPreferences) => void,
+    private readonly shared: () => boolean = () => false,
   ) {
     this.look = store.look();
   }
@@ -100,13 +123,74 @@ export class ViewLook implements PreferenceSource {
     };
   }
 
+  /**
+   * The controlling window's own save, kept only here: a failed write
+   * throws and leaves the saved look in place, so Settings says why and
+   * shows the saved look again. While the list is shared, a save carrying
+   * an older copy of it keeps the copy this computer holds.
+   */
   setAppearance(appearance: Appearance): Appearance {
+    const folded = foldAmbientPause(appearance);
+    const look = this.shared() ? withList(folded, this.ownList()) : folded;
+    this.keep({ ...this.own(), appearance: look });
+    return look;
+  }
+
+  /** The own styles and themes this look holds: its own, or its copy of the home's list. */
+  ownList(): OwnList {
+    const { ambientOwnStyles, ownColorThemes } = this.get().appearance;
+    return { styles: ambientOwnStyles ?? [], themes: ownColorThemes ?? [] };
+  }
+
+  /** The home's list as last heard, kept as this computer's copy for when the home is out of reach. */
+  keepList(list: OwnList): void {
+    const held = this.ownList();
+    if (JSON.stringify(held) === JSON.stringify(list)) return;
+    this.save({ ...this.own(), appearance: withList(this.get().appearance, list) });
+  }
+
+  /** The list this computer's own joined, with what it plays and wears following each rename. */
+  joinedList(list: OwnList, renamed: OwnListJoined["renamed"]): void {
+    const { ambientStyle, colorTheme, ...rest } = this.get().appearance;
+    const style = renamedPick(ambientStyle, renamed.styles);
+    const theme = renamedPick(colorTheme, renamed.themes);
+    this.save({
+      ...this.own(),
+      appearance: withList(
+        {
+          ...rest,
+          ...(style === undefined ? {} : { ambientStyle: style }),
+          ...(theme === undefined ? {} : { colorTheme: theme }),
+        },
+        list,
+      ),
+    });
+  }
+
+  /**
+   * Remove in Settings while this computer keeps its own list, facing a home
+   * from before the shared list: gone from this look alone, and one it played
+   * or wore gives way to the default or the theme's base, as before.
+   */
+  removeOwn(removal: OwnListRemoval): OwnList {
+    const list = removeFromOwnList(this.ownList(), removal);
+    this.keep({ ...this.own(), appearance: withList(this.get().appearance, list) });
+    return list;
+  }
+
+  setLayout(layout: Layout): Layout {
+    this.keep({ ...this.own(), layout });
+    return layout;
+  }
+
+  /** The beside window's copy of a look its first mate just kept, which a failed write leaves in place. */
+  followAppearance(appearance: Appearance): Appearance {
     const folded = foldAmbientPause(appearance);
     this.save({ ...this.own(), appearance: folded });
     return folded;
   }
 
-  setLayout(layout: Layout): Layout {
+  followLayout(layout: Layout): Layout {
     this.save({ ...this.own(), layout });
     return layout;
   }
@@ -133,6 +217,12 @@ export class ViewLook implements PreferenceSource {
     return this.look?.keyboard === undefined
       ? { appearance, layout }
       : { appearance, layout, keyboard: this.look.keyboard };
+  }
+
+  private keep(look: OwnLook): void {
+    this.store.setLook(look);
+    this.look = look;
+    this.tell();
   }
 
   private save(look: OwnLook): void {

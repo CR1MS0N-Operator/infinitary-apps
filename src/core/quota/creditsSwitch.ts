@@ -168,3 +168,17 @@ export function forgetAnsweredOffers(
     if (effective !== undefined && effective > 0) offered.delete(row.accountId);
   }
 }
+
+/** Accounts in `snapshot` whose allowance answers again (a measured reading above zero). */
+export function answeredOfferAccounts(
+  snapshot: QuotaSnapshotView | undefined,
+  now: number,
+): string[] {
+  const answered: string[] = [];
+  for (const row of snapshot?.providers ?? []) {
+    if (!row.accountId) continue;
+    const effective = effectiveFromProvider(row, now).effectivePercentRemaining;
+    if (effective !== undefined && effective > 0) answered.push(row.accountId);
+  }
+  return answered;
+}

@@ -24,8 +24,10 @@ import {
 } from "../scripts/replay-captain-session.ts";
 import { CardActions } from "../src/core/orchestrator/cardActions.ts";
 import { CardService } from "../src/core/orchestrator/cardService.ts";
+import { FirstmateContext } from "../src/core/orchestrator/firstmateContext.ts";
 import { CrewStarts } from "../src/core/orchestrator/starts.ts";
 import { SessionRecordStore } from "../src/core/storage/sessionRecordStore.ts";
+import { TaskDeliveries } from "../src/core/tasks/taskDeliveries.ts";
 import { TaskTurns } from "../src/core/tasks/taskTurns.ts";
 import { frameServedInput, type ServedSegmentInput } from "../src/shared/servedFrame.ts";
 import { claudeCrewTwin, crewSessionsDir, crewTwinTime, piCrewTwin } from "./helpers/crewTwins.ts";
@@ -54,6 +56,8 @@ let sep26Claude: SessionReport;
 let handoffApproval: SessionReport;
 let handoffStart: SessionReport;
 let oct22Program: SessionReport;
+let answerFinding: SessionReport;
+let planNeeds: SessionReport;
 
 function fixture(name: string) {
   const found = discoverFixtures(FIXTURES).find((sources) => sources.name === name);
@@ -81,6 +85,8 @@ beforeAll(async () => {
   handoffApproval = await replaySession(fixture("handoff-approval"));
   handoffStart = await replaySession(fixture("handoff-start"));
   oct22Program = await replaySession(fixture("oct22-program"));
+  answerFinding = await replaySession(fixture("answer-finding"));
+  planNeeds = await replaySession(fixture("plan-needs"));
 }, 240_000);
 
 describe("the fixtures replay against the current code", () => {
@@ -211,6 +217,8 @@ describe("the fixtures replay against the current code", () => {
         "handoff-approval": handoffApproval.metrics,
         "handoff-start": handoffStart.metrics,
         "oct22-program": oct22Program.metrics,
+        "answer-finding": answerFinding.metrics,
+        "plan-needs": planNeeds.metrics,
       },
       readBaseline(BASELINE).sessions,
     );
@@ -266,6 +274,104 @@ describe("a program ask the first mate hands to a crewmate", () => {
       "Fix the flaky checkout tests until the suite passes",
     ]);
   });
+});
+
+/**
+ * INF-8358: an answer task found that another task's pending reply broke the
+ * project's reply guide and finished with its own note up. The whose-turn
+ * rule made that the captain's turn, so the finding reached the first mate
+ * only as a context row, and the captain's Done read "dismissed". The
+ * authored recording (`tests/fixtures/replay/README.md`, `answer-finding`)
+ * holds the good act at each of those turns, plus a check that finds nothing
+ * short and needs only its answer.
+ */
+describe("a finished answer that shows other work falling short", () => {
+  it("wakes the first mate on each finished answer, whose recorded steer lands, and the answer-only check stays an unacted wake", async () => {
+    const contexts = vi.spyOn(FirstmateContext.prototype, "forTurn");
+    try {
+      const report = await replaySession(fixture("answer-finding"));
+      expect(report.fidelity).toMatchObject({
+        recorded_captain_turns: 4,
+        replayed_captain_turns: 4,
+        recorded_op_turns: 2,
+        played_op_turns: 2,
+        unrecorded_firstmate_wakes: 0,
+        skipped_card_resolutions: 0,
+        missing_tools: [],
+        settle_timeouts: 0,
+      });
+      // The issue 12 finding's wake is answered with a steer to the reply's
+      // crewmate; the issue 14 answer needed no act.
+      expect(
+        report.details.escalations.map((escalation) => [
+          escalation.wake.match(/task (d41000\d\d)/)?.[1],
+          escalation.handled,
+        ]),
+      ).toEqual([
+        ["d4100002", true],
+        ["d4100003", false],
+      ]);
+      expect(report.details.unplayed_crewmate_turns).toEqual([]);
+      // The captain's Done on the issue 12 answer reaches the next turn as
+      // their action, not as a card put aside.
+      const served = contexts.mock.results.map((result) => String(result.value));
+      const done = served.filter((text) =>
+        text.includes("The issue 12 reply lacks the thanks line"),
+      );
+      expect(done.some((text) => text.includes("marked the answer Done"))).toBe(true);
+      expect(done.some((text) => text.includes(": dismissed"))).toBe(false);
+    } finally {
+      contexts.mockRestore();
+    }
+  }, 60_000);
+});
+
+/**
+ * INF-8804: planners marked a part's need merged when the part needed only
+ * the other part's code, which its approved version holds. The authored
+ * recording (`tests/fixtures/replay/README.md`, `plan-needs`) holds both
+ * sides of the served rule: a part that calls the first part's new channel
+ * declares approved, and a part that announces the first part's release
+ * declares merged with a why. Both cards go up and keep their chains.
+ */
+describe("a plan's part needs", () => {
+  it("keeps an approved need on another part's code and a merged need that says why", async () => {
+    const declared = vi.spyOn(TaskDeliveries.prototype, "declareRequiredActions");
+    try {
+      const report = await replaySession(fixture("plan-needs"));
+      expect(report.fidelity).toMatchObject({
+        recorded_captain_turns: 2,
+        replayed_captain_turns: 2,
+        missing_tools: [],
+        settle_timeouts: 0,
+      });
+      expect(report.details.unplayed_crewmate_turns).toEqual([]);
+      const needs = declared.mock.calls.map(([, offer]) =>
+        offer.chain?.parts.map((part) => [part.id, part.needs]),
+      );
+      expect(needs).toEqual([
+        [
+          ["channel", []],
+          ["button", [{ on: "channel", moment: "approved" }]],
+        ],
+        [
+          ["offline", []],
+          [
+            "announce",
+            [
+              {
+                on: "offline",
+                moment: "merged",
+                why: "the 2.4 release, cut from the default branch",
+              },
+            ],
+          ],
+        ],
+      ]);
+    } finally {
+      declared.mockRestore();
+    }
+  }, 60_000);
 });
 
 /** The historical approval miss and later explicit start in an authored forecast scenario. */
@@ -696,6 +802,8 @@ describe("the CLI", () => {
       handoffApproval,
       handoffStart,
       oct22Program,
+      answerFinding,
+      planNeeds,
     ];
     const unchanged = structuredClone(replayed);
     const replay = vi.fn<Engine["replaySession"]>(async (sources) => {
@@ -711,11 +819,13 @@ describe("the CLI", () => {
     // beside the reconstructions and are discovered in sorted order; every
     // one has a baseline row.
     expect(report.sessions.map((session) => session.session)).toEqual([
+      "answer-finding",
       "fleet-captain-only",
       "fleet-mixed",
       "handoff-approval",
       "handoff-start",
       "oct22-program",
+      "plan-needs",
       "sep04",
       "sep14",
       "sep26-claude",

@@ -34,10 +34,12 @@ Markdown in `docs/`, `primitives/` and the design skill is one sentence per line
 - `sequences.md`: how the first mate works an ask through opinionated steps without a workflow engine.
 - `programs.md`: programs, tasks whose steps a script decides.
 - `runbooks.md`: runbooks, the bundled guidance root, typed crew reach, skill precedence and switches.
+- `from-firstmate.md`: the Moving from kunchenguid/firstmate runbook, its read-only survey, landing rule and mapping into Infinitary.
 - `lessons.md`: the teach kind, the lessons guide, learner and progress files and the lesson card.
 - `knowledge.md`: what the captain keeps for later work: personal context and saved references.
 - `personal-resources.md`: the personal instructions and skills switch.
 - `automation.md`: Automation rules the first mate runs: schedules and events.
+- `project-files.md`: Automation rules a repository declares in its own `.infinitary` folder, read from its default branch and run only as text the captain approved.
 - `integrations.md`: integrations, how every surface reaches a service outside the person's projects, and GitHub's events.
 - `secrets.md`: secrets, their custody and exact-operation authority.
 - `tool-repetition.md`: how repeated completed operations are noticed.
@@ -45,7 +47,7 @@ Markdown in `docs/`, `primitives/` and the design skill is one sentence per line
 - `task-browser.md`: a task's own browser, which its crewmate drives.
 - `files.md`: files on another computer, the files command and how a copy travels.
 - `leftover-programs.md`: programs a task leaves running, registered stops and ending them at a task's close.
-- `fseventsd.md`: Mac file change service readings, consent to restart and session recovery.
+- `fseventsd.md`: Mac file change service readings, consent to restart, the opt-in automatic restart and session recovery.
 - `heavy-runs.md`: declared heavy runs and the load line on the computer that runs them.
 - `macos-privacy.md`: macOS's question about other apps' data and the privacy watch.
 
@@ -90,7 +92,7 @@ Markdown in `docs/`, `primitives/` and the design skill is one sentence per line
 - `custom-api.md`: custom API connections.
 - `claude-client.md`: the Claude client the person installed, and how it is found, checked and run.
 - `claude-model-probe.md`: the live Claude model-catalog probe.
-- `claude-renew-probe.md`: Claude's idle refresh request.
+- `claude-renew-probe.md`: Claude's idle renewal through the client's own usage read.
 - `antigravity-client.md`: crewmates and the first mate on a Google AI plan through the Antigravity program the person installed: its sign-in, Google's terms, models and allowance.
 - `codex-client.md`: using a saved Codex reset through the Codex CLI the person installed.
 - `account-evaluation.md`: signed-in account evaluations, a developer tool.
@@ -110,7 +112,7 @@ Markdown in `docs/`, `primitives/` and the design skill is one sentence per line
 - `fleet.md`: how projects are set up, configured and removed, and how delivery and autonomy are enforced.
 - `forge.md`: where a project lives, pull requests, saved change stories, batches and verification requests.
 - `public-ci.md`: public CI admission and release credential boundaries.
-- `outside-intake.md`: the daily intake rounds that answer outside issues and pull requests, the method each round's reader follows, and how an accepted pull request's review starts.
+- `outside-intake.md`: the daily intake rounds that answer outside issues and pull requests, the method each round's reader and proposer follow, and how an accepted pull request's review starts.
 
 ## Tests, checks and releases
 

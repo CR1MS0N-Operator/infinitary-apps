@@ -1,0 +1,19 @@
+{
+  "entries": [
+    {
+      "id": "past-card-files",
+      "kind": "improvement",
+      "area": "cards",
+      "title": "Save or open files from past cards",
+      "body": "A card you already answered now shows its files again, from the card's latest version. On your computer each row offers Save, then Open, and five or more fold with Show all and Save all; on iPhone and iPad each row offers Open. Nothing is copied until you press them.",
+      "docsSite": ["cards-and-decisions", "iphone-and-ipad"],
+      "picture": {
+        "dark": "past-card-files-dark.webp",
+        "light": "past-card-files-light.webp",
+        "alt": "A past card for a landlord repair pack showing its first three file rows with Save buttons and a counting row with Show all and Save all"
+      },
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

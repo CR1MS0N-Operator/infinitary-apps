@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "resuming-inbox-read-and-stall-measurements",
+      "kind": "fix",
+      "area": "other",
+      "title": "Fewer pauses while tasks update with a paired computer",
+      "body": "When another computer was paired to run work, every change to a task re-read every waiting inbox row to check whether any task was still resuming after an update, which could pause the window briefly when many messages were waiting. The app now checks the inbox only when the inbox itself has changed and reuses prepared queries for those reads.",
+      "noPicture": "The fix changes how often a background check reads the inbox, not how any view looks.",
+      "noDocsSite": "No docs site page describes how often this background check reads the inbox.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

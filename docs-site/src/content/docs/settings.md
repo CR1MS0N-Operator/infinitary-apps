@@ -9,16 +9,16 @@ The up and down arrows move between them, and Escape or **Back** leaves Settings
 
 You can also ask your first mate to change a setting for you, such as "switch to the light theme" or "turn on ambient music".
 
-<img class="picture-dark" src="/pictures/settings-dark.webp" alt="Settings open on General: the twelve sections down the left, from General to Devices, and the Start at login, Show in dock, notification, Dictation, Your panels, Purge task data and Reset Infinitary rows." width="1040" height="661" />
-<img class="picture-light" src="/pictures/settings-light.webp" alt="Settings open on General: the twelve sections down the left, from General to Devices, and the Start at login, Show in dock, notification, Dictation, Your panels, Purge task data and Reset Infinitary rows." width="1040" height="661" />
+<img class="picture-dark" src="/pictures/settings-dark.webp" alt="Settings open on General: the sections down the left, from General to Devices with Observe below them, and the Start at login, Show in dock, notification, Dictation, Your panels, Keep a closed task's working files, Purge task data and Reset Infinitary rows." width="1100" height="764" />
+<img class="picture-light" src="/pictures/settings-light.webp" alt="Settings open on General: the sections down the left, from General to Devices with Observe below them, and the Start at login, Show in dock, notification, Dictation, Your panels, Keep a closed task's working files, Purge task data and Reset Infinitary rows." width="1100" height="764" />
 
 ## The sections
 
 | Section | What it holds | More |
 | --- | --- | --- |
-| **General** | Start at login, notifications, dictation, your panels, Sharing, and the version you run | [Below](#general) |
+| **General** | Start at login, notifications, dictation, your panels, how long a closed task's working files stay, Sharing, and the version you run | [Below](#general) |
 | **Appearance** | Size, cards, theme, fonts, language and ambient music | [Below](#appearance) |
-| **Panels** | Where each panel sits on the sides of the window, and which ones show | [Panels](/panels/#arrange-your-panels) |
+| **Panels** | Where each panel sits on the sides of the window, which ones show, and removing your own | [Panels](/panels/#arrange-your-panels) |
 | **Keyboard** | Your set of keys, keys for each command, and **Show key hint when input is out of focus** | [Keyboard](/keyboard/) |
 | **Projects** | Your projects, and for each one its rigor, how it merges and where it runs | [Projects](/projects/) |
 | **Intelligence** | Your AI subscriptions, your first mate's model, the models your crew uses and a spending limit | [Subscriptions and allowance](/subscriptions-and-quota/) |
@@ -41,7 +41,15 @@ See [Your other computers](/your-other-computers/).
   Off leaves the key and the microphone to other apps.
   See [The first mate](/the-first-mate/#talk-instead-of-typing).
 - **Your panels** takes down every panel your first mate built for you, and the ones you added, until you turn it back on.
-- **Purge task data** removes every task, with its working copy, its notes and its cards, and the knowledge your crew recorded.
+  While it is off, use the list under the switch to remove an own or added panel without turning panels back on.
+- **Keep a closed task's working files** sets how long a crewmate's evidence, temporary folder and scratch stay after its task closes: **A week**, **30 days**, **90 days**, **A year** or **Until I remove them**.
+  A longer time moves them into a Kept working files folder, apart from the task's record, and deletes them when the time ends.
+  **Open folder** shows them, and **Remove** deletes them all after one question; a shorter time says how many tasks' files it deletes and asks first.
+  On a computer that runs work, they move into a Kept working files folder on that computer, and the row shows how much each computer keeps.
+  A computer that runs an older version still deletes a task's temporary folder at its close, and keeps its other files in place until the time ends.
+  Some files go by their own rule whatever you choose: files from Google after 30 days, a task's working copy at its close, and files Infinitary builds for itself.
+  Others are beyond Infinitary's reach: the AI programs' own files, scratch they leave in your computer's temporary folder, what AI providers keep, logs on your project's host, and your backups.
+- **Purge task data** removes every task, with its working copy, its notes, its cards and its kept working files, and the knowledge your crew recorded.
   Your projects, sign-ins and settings stay.
   Press **Purge**, then **Confirm purge**.
 - **Reset Infinitary** takes Infinitary on this computer back to how it was just installed.
@@ -74,6 +82,7 @@ On the computer where your first mate lives, they are under **Signed-in sites** 
   A pick recolors the window, its cards and its panels at once, and the arrow keys move between the choices.
   To make a theme of your own, describe it to your first mate, such as "an old green terminal": it saves the theme under **Yours** and puts it on at once, and Infinitary keeps every color easy to read.
   **Describe your own** starts that message, and **Remove** takes away the theme of yours you have on.
+  Your themes are on every computer, so **Remove** takes one off all of them, and a computer that had it on goes back to **Dark** or **Light**.
 
 ### Fonts
 
@@ -90,7 +99,7 @@ Each offers Infinitary's own font, **This computer's font**, or one of your **In
 
 **Language** sets the words Infinitary shows, and the language your first mate and crew write to you in.
 English is the default.
-The others are Simplified Chinese, Traditional Chinese, Japanese, Korean, Spanish, French, German, Portuguese as written in Brazil, and Arabic, each named in its own language.
+The others are Simplified Chinese, Traditional Chinese, Japanese, Korean, Spanish, French, German, Portuguese as written in Brazil, Vietnamese, and Arabic, each named in its own language.
 Some parts of Infinitary still show English.
 
 ### Sound
@@ -104,6 +113,7 @@ It is off until you turn it on.
 - **Your own music** has **Describe your own**, which starts a message to your first mate.
   Describe the music you want, and your first mate writes it as a style, listed under **Yours** in **Style**.
   **Remove** shows while one of your own styles is chosen, and takes it off the list.
+  Your styles are on every computer too, so **Remove** takes one off all of them, and a computer playing it plays **Infinitary**.
 - **Volume** sets how loud the music plays.
 - **Pause when you're away**, on a Mac or a Windows PC, pauses the music while your screen is off or locked, so it does not keep your computer awake.
   It plays again when you are back, and it is on until you turn it off.

@@ -67,6 +67,25 @@ export function nodeLoginHome(version: string): (homeDir: string) => void {
   };
 }
 
+/**
+ * The person's own Claude Code instructions and skill, where Claude Code in
+ * the Terminal keeps them: `~/.claude/CLAUDE.md` and `~/.claude/skills`.
+ */
+export function claudeCodeResourcesHome(
+  marker: string,
+  skillName: string,
+): (homeDir: string) => void {
+  return (homeDir) => {
+    const dir = join(homeDir, ".claude", "skills", skillName);
+    mkdirSync(dir, { recursive: true });
+    writeFileSync(join(homeDir, ".claude", "CLAUDE.md"), marker);
+    writeFileSync(
+      join(dir, "SKILL.md"),
+      `---\nname: ${skillName}\ndescription: Terminal rivet guidance.\n---\nCount rivets as the Terminal does.\n`,
+    );
+  };
+}
+
 /** Personal resource files are authored input; the session loader reads their real formats. */
 export function personalResourcesHome(
   marker: string,

@@ -337,14 +337,41 @@ export type ConnectionCursor = z.infer<typeof connectionCursorSchema>;
 const spellingsSchema = z.array(z.string().min(1).max(32)).max(16).optional();
 
 /**
+ * The most names a hello's or welcome's `changes` holds: every build from
+ * before `laterChanges` refuses a frame whose list is longer, so this number
+ * never moves (docs/contract.md, "Two lists of names").
+ */
+export const CHANGES_LIMIT = 256;
+
+/**
  * The name of each minor contract change a side has, one per file in
  * `src/shared/contract-changes/` but the major's
  * (`src/core/connection/contractChanges.ts`, docs/contract.md "Changes by
- * name"). A feature that needs the other side to have a change waits for its
- * name here; a side that says nothing has none. Open strings, as spellings
- * are; a major removes every name, so the list stays short.
+ * name"), in two lists: `changes` holds the names a build from before the
+ * second list may know, and `laterChanges` every name added since, which
+ * such a build drops unread. A reader takes both as one (`listedChanges`).
+ * A feature that needs the other side to have a change waits for its name
+ * there; a side that says nothing has none. Open strings, as spellings are.
+ * `laterChanges` has no count of its own: the frame's size bounds it
+ * (`CONNECTION_MAX_FRAME_BYTES`), so a build that reads it never refuses a
+ * hello or welcome for how many names it lists.
  */
-const changesSchema = z.array(z.string().min(1).max(64)).max(256).optional();
+const changesSchema = z.array(z.string().min(1).max(64)).max(CHANGES_LIMIT).optional();
+const laterChangesSchema = z.array(z.string().min(1).max(64)).optional();
+
+/**
+ * A hello or welcome with both its lists of change names read as one, in
+ * `changes`: every feature that waits for a name reads that field alone.
+ * Sorted by name, the order a build lists its own (`contractChangeFiles`),
+ * so the joined list matches the sender's whichever list carried each name.
+ */
+export function listedChanges<F extends { changes?: string[]; laterChanges?: string[] }>(
+  frame: F,
+): F {
+  return frame.laterChanges?.length
+    ? { ...frame, changes: [...(frame.changes ?? []), ...frame.laterChanges].sort() }
+    : frame;
+}
 
 const requestIdSchema = z.union([z.number().int().nonnegative(), z.string().min(1).max(64)]);
 
@@ -430,6 +457,8 @@ export const clientFrameSchema = z.union([
        * (`system-package-hello`; docs/devices.md, "Updating"). Absent from any other.
        */
       systemPackage: z.literal(true).optional(),
+      canKeepCopy: z.literal(true).optional(),
+      keepsOwnCopy: z.literal(true).optional(),
       /**
        * Which system package it runs from, read from that package's
        * `resources/package-type` (`package-install-order`; docs/devices.md,
@@ -478,6 +507,7 @@ export const clientFrameSchema = z.union([
       chip: deviceChipSchema.optional(),
       spellings: spellingsSchema,
       changes: changesSchema,
+      laterChanges: laterChangesSchema,
     }),
     invokeFrameSchema,
     z.object({ t: z.literal("leave") }),
@@ -572,6 +602,7 @@ export const homeFrameSchema = z.union([
     startedByCommand: z.literal(true).optional(),
     spellings: spellingsSchema,
     changes: changesSchema,
+    laterChanges: laterChangesSchema,
   }),
   z.object({
     t: z.literal("push"),

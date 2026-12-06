@@ -17,6 +17,7 @@ import {
 import { catalogEntry } from "../../src/shared/providers";
 import { scratchDir } from "../helpers/scratchDirs";
 import {
+  CLAUDE_SEAT_ACCOUNT,
   CLAUDE_SEAT_LABEL,
   CLAUDE_SEAT_MODEL,
   claudeSeatRequests,
@@ -27,7 +28,11 @@ import {
 import { cardBody } from "./frames";
 import { bubbleWords, mateBubble, yourBubble } from "./lastTurn";
 import type { LaunchedApp } from "./launch";
-import { claudeIdentityHome, rewrittenClaudeHome, writeClaudeIdentity } from "./mockClaudeClient";
+import {
+  claudeFolderIdentity,
+  claudeFolderIdentityHome,
+  rewrittenClaudeFolder,
+} from "./mockClaudeClient";
 
 import {
   ANSWER_PROMPT_MARKER,
@@ -246,16 +251,16 @@ test("a lost sign-in pauses the seat, and signing in again on this Mac answers t
   launched = undefined;
 
   // The person signs in to Claude again on this Mac while the app is closed:
-  // the store's credential is written anew. The next start reads it, and
-  // the kept words go through on Claude.
+  // the account's own folder gets its credential anew. The next start reads
+  // it, and the kept words go through on Claude.
   mock.cutClaudeSeat(null);
   launched = await launchClaudeSeat({
     mockProvider: mock,
     userDataDir,
     homeDir,
-    // The machine's login keeps its credential in the plain-file store, so
-    // a new sign-in is a rewrite of it.
-    prepareHome: rewrittenClaudeHome,
+    // The folder keeps its credential in the plain-file store, so a new
+    // sign-in is a rewrite of it.
+    prepareHome: rewrittenClaudeFolder(CLAUDE_SEAT_ACCOUNT),
   });
   await expect
     .poll(() => cardTitles(launched?.page as Page), { timeout: 45_000 })
@@ -303,7 +308,7 @@ test("a reply under the paused seat's card is kept, and the card stays until the
     mockProvider: mock,
     userDataDir,
     homeDir,
-    prepareHome: rewrittenClaudeHome,
+    prepareHome: rewrittenClaudeFolder(CLAUDE_SEAT_ACCOUNT),
   });
   const back = launched.page;
   await expect.poll(() => mock.heldThreadAnswers(), { timeout: 45_000 }).toBe(1);
@@ -388,7 +393,10 @@ test("a spent allowance's Recheck allowance, by key, keeps the card on one login
   launched = await launchClaudeSeat({
     mockProvider: mock,
     homeDir,
-    prepareHome: claudeIdentityHome("account-a", "kun@example.com"),
+    prepareHome: claudeFolderIdentityHome(CLAUDE_SEAT_ACCOUNT, {
+      accountUuid: "account-a",
+      email: "kun@example.com",
+    }),
     env: {
       INFINITARY_QUOTA_FIXTURE_DIR: "",
       INFINITARY_CLAUDE_USAGE_URL: `http://127.0.0.1:${address.port}/usage`,
@@ -429,9 +437,12 @@ test("a spent allowance's Recheck allowance, by key, keeps the card on one login
   });
 
   await test.step("another login: the next reading hears it and answers the kept words", async () => {
-    // The captain switched Claude to an account with room outside the app,
-    // then asks for its allowance through the same key as before.
-    writeClaudeIdentity(homeDir, "account-b", "kun@example.com");
+    // The captain signed the seat's folder in to an account with room outside
+    // the app, then asks for its allowance through the same key as before.
+    claudeFolderIdentity(homeDir, CLAUDE_SEAT_ACCOUNT, {
+      accountUuid: "account-b",
+      email: "kun@example.com",
+    });
     remaining = 80;
     mock.cutClaudeSeat(null);
     // The card came back as a new one, so its keys wait for it again.

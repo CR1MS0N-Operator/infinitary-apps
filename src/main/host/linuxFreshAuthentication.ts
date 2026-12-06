@@ -12,7 +12,8 @@ import { changeable } from "../../core/secrets/recipient";
  * `app.infinitary.secrets.approve`, whose policy keeps no confirmation
  * (`auth_self`, never `auth_self_keep`). Only polkit's yes - pkcheck's exit 0 -
  * confirms; no agent, a dismissed dialog, a policy that is not installed, or
- * any failure approves nothing.
+ * any failure approves nothing. The computer counts as able to confirm only
+ * where polkit would ask this process's session at all.
  *
  * pkcheck and pkaction run only from a system folder this user cannot
  * change, with an environment of their own, so neither a program on the
@@ -45,8 +46,22 @@ export function createLinuxFreshAuthentication(
   return {
     available: async () => {
       const found = await polkit();
-      if (!found) return false;
-      return (await exitCode(found.pkaction, ["--action-id", POLKIT_ACTION])) === 0;
+      const subject = await thisProcess();
+      if (!found || !subject) return false;
+      if ((await exitCode(found.pkaction, ["--action-id", POLKIT_ACTION])) !== 0) return false;
+      // Without --allow-user-interaction pkcheck shows no dialog: exit 2 says
+      // a password would confirm this process (a local active session, where
+      // the policy says auth_self), exit 0 that a local rule already allows
+      // it. A remote desktop, an SSH start, an inactive session or a process
+      // outside every session gets exit 1 - the policy's "no" - and a press
+      // there could only come back unconfirmed.
+      const code = await exitCode(found.pkcheck, [
+        "--action-id",
+        POLKIT_ACTION,
+        "--process",
+        subject,
+      ]);
+      return code === 0 || code === 2;
     },
     confirm: async () => {
       const found = await polkit();

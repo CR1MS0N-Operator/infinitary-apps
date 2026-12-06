@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "test-launcher-dead-push-relay",
+      "reason": "Internal repo rule: points hermeticEnv in tests/e2e/launch.ts at a dead local push relay address and documents leaving out devices/push*.json in lab copies of real records in docs/testing.md; nothing a person using the app notices changes."
+    }
+  ]
+}

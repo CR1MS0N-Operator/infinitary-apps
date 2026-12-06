@@ -1,0 +1,14 @@
+{
+  "entries": [
+    {
+      "id": "start-at-boot-off-refused-stop",
+      "kind": "fix",
+      "area": "devices",
+      "title": "start-at-boot --off says when the Mac or Linux could not stop Infinitary",
+      "body": "When launchd on a Mac or systemd on Linux refuses to stop the run, infinitary start-at-boot --off now fails and says why, instead of saying Infinitary no longer starts at boot while it keeps running. Running the command again stops it once the system allows.",
+      "noPicture": "This changes what a terminal command prints and its exit status, not a view in the app.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

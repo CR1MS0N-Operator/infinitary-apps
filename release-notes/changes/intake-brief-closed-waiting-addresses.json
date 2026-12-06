@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "intake-brief-closed-waiting-addresses",
+      "reason": "Changes only how this repository's own outside intake rounds work: the round's proposer finds waiting tasks with the tasks list's side-effect filter and reads each closed one's issue address from its goal by key, since a list row no longer carries a goal. Nothing in the app changes."
+    }
+  ]
+}

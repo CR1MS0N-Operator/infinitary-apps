@@ -63,20 +63,23 @@ describe("the password store a reset clears", () => {
   });
 
   it("is cleared once every slot answers removed or never there", async () => {
-    const one = custody({ root: "removed", "authority-head": "absent" });
+    const one = custody({ root: "removed", "authority-head": "absent", "post-quantum": "removed" });
     expect(await clearPasswordStore([one.fake])).toBe(true);
-    expect(one.asked).toEqual(["root", "authority-head"]);
+    // The standby lock's ML-KEM half goes with its lock (docs/reset.md, "Outside the folder").
+    expect(one.asked).toEqual(["root", "authority-head", "post-quantum"]);
   });
 
   it("is left for the next start when a slot is locked, throws, or the store cannot open", async () => {
     expect(
       await clearPasswordStore([
-        custody({ root: "removed", "authority-head": "unavailable" }).fake,
+        custody({ root: "removed", "authority-head": "unavailable", "post-quantum": "absent" })
+          .fake,
       ]),
     ).toBe(false);
     expect(
       await clearPasswordStore([
-        custody({ root: new Error("denied"), "authority-head": "absent" }).fake,
+        custody({ root: new Error("denied"), "authority-head": "absent", "post-quantum": "absent" })
+          .fake,
       ]),
     ).toBe(false);
     expect(await clearPasswordStore(undefined)).toBe(false);

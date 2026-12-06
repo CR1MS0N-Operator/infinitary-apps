@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "known-light-runs",
+      "kind": "improvement",
+      "area": "crewmates",
+      "title": "Clearer load guidance for light and heavy runs",
+      "body": "Crewmates now get clearer instructions about when to start work directly and when to reserve capacity. They reserve before starting work that might turn out to be heavy, even if it runs in one process.",
+      "noPicture": "The change is in the instructions crewmates receive, not on a screen.",
+      "noDocsSite": "No public docs page describes how crewmates classify commands before launch.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

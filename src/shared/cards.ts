@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { afterMergeShownListSchema } from "./afterMerge.ts";
-import { attachmentRefSchema, sentLineFields, sentPicturesSchema } from "./attachments.ts";
+import { sentLineFields, sentPicturesSchema } from "./attachments.ts";
 import {
   cardEffectSchema,
   forgeSignInOnSchema,
@@ -15,6 +15,8 @@ import { cardCornerSchema, noteDoneSchema } from "./cardLeave.ts";
 import { cardNotesSchema, pointedAtLines } from "./cardNotes.ts";
 import { cardLiveReadsShape } from "./cardReads.ts";
 import { cardWidthSchema } from "./cardWidth.ts";
+import { type ChoiceCarriedRecord, choiceCarriedRecordSchema } from "./choiceCarriedRecord.ts";
+import { automaticChoiceRecordSchema } from "./decisionCards.ts";
 import { deviceMakeSchema } from "./deviceArrival.ts";
 import { cardEndedSchema } from "./endedCard.ts";
 import { servedNumber } from "./i18n/format.ts";
@@ -105,10 +107,12 @@ export function isPreviewBody(body: string): boolean {
 }
 
 /**
- * Whether a body is a playable preview, running controls of its own: its
- * form controls are settings, so its footer counts them answered, tags no
- * Default, steps through none, and the question lint lets it be. A style
- * sheet alone asks questions as every decision does (INF-5452).
+ * Whether a body is a playable preview, running controls of its own: a press
+ * on one of its drawings opens nothing, and a drawing opens as a picture only
+ * when the body's own script asks with `inf.picture`. It decides nothing
+ * about questions: a named control is a question
+ * on every card (INF-8777). A style sheet alone does not make a body
+ * playable (INF-5452).
  */
 export function isPlayableBody(body: string): boolean {
   return bodyShape(body).playable;
@@ -1249,6 +1253,8 @@ export const pastCardSchema = z.strictObject({
   afterMerge: afterMergeShownListSchema.optional(),
   /** The risk assessment of the version shown, which a past card draws as its live one did. */
   risk: riskAssessmentSchema.optional(),
+  /** The card's latest version's files for the captain (`past-card-files`), matching `inf:cards:file`. */
+  files: z.array(cardFileSchema).min(1).optional(),
   ending: z.strictObject({
     how: z.enum(PAST_ENDINGS),
     at: z.number(),
@@ -1385,33 +1391,6 @@ export function requestWriteEffectOf(
 }
 
 /**
- * Whether a click on this action opens a Settings section of the Mac where
- * Firstmate lives: an open effect on any section, or the host's
- * restore-account op, which the core answers with Subscriptions. A task's
- * browser is not Settings. An app controlling a first mate on an older
- * version sends no such click, since that first mate cannot answer it
- * (docs/view.md, "A first mate on an older version").
- */
-export function opensSettings(action: Pick<CardAction, "effect">): boolean {
-  const effect = action.effect;
-  if (effect?.kind === "open") return effect.target !== "browser";
-  return effect?.kind === "host" && effect.op === "restore-account";
-}
-
-/**
- * Whether a click on this action hands a task's browser to the captain, to
- * take control of its page on the Mac where Firstmate lives: a request
- * card's open-browser action (docs/task-browser.md, "Asking for help"). The
- * host's saved sign-in is not one, since it needs no one at the page. An
- * app controlling that Mac from another shows no task's page, so it sends
- * no such click (docs/view.md).
- */
-export function takesTaskBrowser(action: Pick<CardAction, "effect">): boolean {
-  const effect = action.effect;
-  return effect?.kind === "open" && effect.target === "browser" && !effect.savedSignIn;
-}
-
-/**
  * What the shell does after a click, when the core asks it to: open
  * Settings, on a section, and - for the host's restore-account op - with
  * the account whose sign-in the Subscriptions tab re-runs on arrival, or -
@@ -1421,7 +1400,7 @@ export function takesTaskBrowser(action: Pick<CardAction, "effect">): boolean {
  */
 export const shellEffectSchema = z.object({
   kind: z.literal("open"),
-  target: z.enum(["settings", "subscriptions", "projects", "devices", "browser"]),
+  target: z.enum(["settings", "subscriptions", "projects", "devices", "browser", "wrapped"]),
   /**
    * `browser`: the task's browser view to open, as the card's attachment
    * named it, with the card it came from (docs/task-browser.md, "Asking
@@ -1470,6 +1449,11 @@ export const shellEffectSchema = z.object({
   signInOn: signInOnSchema.optional(),
   /** Settings -> Projects starts that computer's own sign-in where projects live on arrival. */
   forgeSignInOn: forgeSignInOnSchema.optional(),
+  /**
+   * Settings -> Intelligence starts this provider's new account sign-in here on arrival, under Add account (`add-account-on-arrival`); an older view opens the tab.
+   */
+  addAccount: z.string().min(1).max(256).optional(),
+  readerCommand: z.string().optional(), // Fills the reader sheet `item` names, saving nothing.
   ...settingsPlaceShape,
 });
 export type ShellEffect = z.infer<typeof shellEffectSchema>;
@@ -1644,23 +1628,7 @@ export const cardAvailabilityPayloadSchema = z.strictObject({
   predecessor: z.string().optional(),
 });
 
-/**
- * What the card's field sent with a choice besides its words, as the record
- * keeps it (`choice-attachments.md`): the queued notes, the pasted files as
- * the author read them (`withPastedFiles`), and the message's own copies of
- * its pictures, marked ones included.
- */
-export const choiceCarriedRecordSchema = z.strictObject({
-  notes: cardNotesSchema.optional(),
-  files: z
-    .string()
-    .max(64 * 1024)
-    .optional(),
-  pictures: z.array(attachmentRefSchema).optional(),
-  /** The text files in `files` by name and size alone, drawn as rows; absent from a choice saved before. */
-  sentFiles: sentLineFields.files,
-});
-export type ChoiceCarriedRecord = z.infer<typeof choiceCarriedRecordSchema>;
+export { type ChoiceCarriedRecord, choiceCarriedRecordSchema };
 
 /**
  * One interaction with an offer's actions - closing or not - as the host
@@ -1695,6 +1663,8 @@ export const cardActionPayloadSchema = z.strictObject({
   input: cardPressInputSchema.optional(),
   /** What else the card's field sent with the choice (`choice-attachments.md`): its notes, files and pictures. */
   carried: choiceCarriedRecordSchema.optional(),
+  /** The app's automatic choice: the Decision cards value, whose it was and the repository (docs/fleet.md). */
+  automatic: automaticChoiceRecordSchema.optional(),
 });
 
 /**

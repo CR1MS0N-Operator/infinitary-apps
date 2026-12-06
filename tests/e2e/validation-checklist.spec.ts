@@ -17,15 +17,16 @@ import {
   GAP_CHECKS,
   gapChecklist,
 } from "./scenarios/gapChecklist";
-import { expectNoCard, showCard, shownCard } from "./stack";
-import { focusOn, pressKey } from "./windowKeys";
+import { expectNoCard, showCard, shownCard, shownEntry } from "./stack";
+import { focusOn, pressKey, pressWindowKey, untilFocused } from "./windowKeys";
 
 /**
  * INF-1824, the captain's accepted plan: a review's gaps from one version
  * arrive on one card as a checklist. Each row starts unticked, Check all
  * ticks every row, and the approval accepts exactly the ticked rows and
  * keeps the rest held, all from the keyboard. Accept waits until a row is
- * ticked (INF-4497 finding 3).
+ * ticked (INF-4497 finding 3). The checklist is a card of questions, so
+ * Vim's } and Cmd+J step to its first row (INF-8755).
  *
  * Real: the repository and the task's working copy, the validation record
  * and its one writer, the host-drawn checklist, the card frame's answers and
@@ -59,6 +60,7 @@ test.beforeAll(async () => {
     scenarios: [gapChecklist],
     userDataDir,
     env: github.env,
+    keys: "vim",
   });
 });
 
@@ -83,19 +85,32 @@ test("a version's gaps share one checklist card, and the keys accept exactly the
   await expect(rows).toHaveCount(GAP_CHECKS.length);
   for (const [, action] of GAP_CHECKS) await expect(frame.getByLabel(action)).not.toBeChecked();
   const checkAll = frame.getByLabel("Check all");
+  const firstRow = frame.getByLabel(GAP_CHECKS[0][1]);
+  const accept = page.getByRole("button", { name: GAP_CHECKLIST_ACCEPT.label, exact: true });
+
+  // INF-8755: the frame bridge runs Check all, so no script of the body's
+  // makes the card a preview. Vim's } from the card reaches the first row;
+  // past the only question Cmd+J goes to the main button, then back to it.
+  await focusOn(shownEntry(page));
+  await pressWindowKey(launched.app, "}", ["shift"]);
+  await untilFocused(firstRow);
+  await pressWindowKey(launched.app, "J", ["meta"]);
+  await expect(accept).toBeFocused();
+  await pressWindowKey(launched.app, "J", ["meta"]);
+  await untilFocused(firstRow);
 
   await pressKey(checkAll, "Space");
   for (const [, action] of GAP_CHECKS) await expect(frame.getByLabel(action)).toBeChecked();
+  await expect(checkAll).toBeChecked();
   await pressKey(checkAll, "Space");
   for (const [, action] of GAP_CHECKS) await expect(frame.getByLabel(action)).not.toBeChecked();
 
   // INF-4497 finding 3: with no row ticked the card holds Accept, and
   // pressing it moves to the first row instead of answering the card.
-  const accept = page.getByRole("button", { name: GAP_CHECKLIST_ACCEPT.label, exact: true });
   await expect(accept).toHaveAttribute("aria-disabled", "true");
   await focusOn(accept);
   await accept.press("Enter");
-  await expect(frame.getByLabel(GAP_CHECKS[0][1])).toBeFocused();
+  await expect(firstRow).toBeFocused();
   await expect(shownCard(page, GAP_CHECKLIST_TITLE)).toBeVisible();
 
   const ticked = [GAP_CHECKS[0], GAP_CHECKS[2]];

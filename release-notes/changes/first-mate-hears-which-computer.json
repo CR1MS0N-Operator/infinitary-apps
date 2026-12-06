@@ -1,0 +1,14 @@
+{
+  "entries": [
+    {
+      "id": "first-mate-hears-which-computer",
+      "kind": "improvement",
+      "title": "Your first mate changes window settings on the computer you asked from",
+      "body": "When you control your first mate from another computer and ask it to change a setting that belongs to that window - such as its theme, font, language, panels or ambient music - it now knows which computer you wrote from and reads and changes that computer's own setting unless you name another.",
+      "area": "devices",
+      "noPicture": "Nothing on screen changes; your first mate now hears which computer you asked from and applies window settings there.",
+      "docsSite": ["your-other-computers"],
+      "provenance": { "origin": "change" }
+    }
+  ]
+}

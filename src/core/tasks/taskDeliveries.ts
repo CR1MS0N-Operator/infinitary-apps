@@ -44,6 +44,7 @@ import {
   withWriteAsk,
   withWriteAskOutcome,
 } from "@shared/writeAsk";
+import { zodRefusal } from "@shared/zodRefusal";
 import { renderFollowupBrief } from "../orchestrator/intentBrief";
 import {
   currentChange,
@@ -64,6 +65,7 @@ import type {
   TaskDelivery,
   TaskRecord,
 } from "../storage/taskRecords";
+import { fileFirstmateSteps } from "./firstmateSteps";
 import { decideValidation, recordValidation } from "./liveValidation";
 import { TaskGraphRefusal } from "./taskGraph";
 import { TaskService } from "./taskService";
@@ -1166,7 +1168,7 @@ export class TaskDeliveries {
         ...(waitsFor.length ? { waitsFor } : {}),
         ...(step.uses?.trim() ? { uses: step.uses.trim() } : {}),
       };
-      // The first mate's change in the app files no task, so it has no Continue title.
+      // The first mate's change in the app is its own row, never a Continue task, so it has no Continue title.
       if (step.doer === "firstmate")
         return {
           title: (step.title ?? "").trim(),
@@ -1199,8 +1201,8 @@ export class TaskDeliveries {
    * into its task, so it starts only once those merge. A story that declared
    * none does nothing, the same as before. A new step's id is derived from
    * the story's change, revision and the step's place, so a restart or a
-   * second activation answers the task already filed. A first-mate step
-   * files nothing: the settled wake hands it over (`firstmateAfterMergeSteps`).
+   * second activation answers the task already filed. A first-mate step is
+   * a task assigned to the first mate instead (`activateFirstmateSteps`).
    * `closedBy` is who settled the merge, which says whether a merge with no
    * kept approval was the captain's own click (`captainMergeClick`).
    */
@@ -1390,21 +1392,31 @@ export class TaskDeliveries {
 
   /**
    * The merged story's steps that are the first mate's change in the app
-   * (finding 4 of INF-3060): no task is filed or started for them, and the
-   * merge's settled wake hands them to the first mate.
+   * (finding 4 of INF-3060), as the merge's settled wake hands them to the
+   * first mate: each by the key of the row the merge filed for it
+   * (`activateFirstmateSteps`).
    */
   firstmateAfterMergeSteps(sourceId: string): FirstmateAfterMergeStep[] {
-    return this.afterMergeSteps(sourceId).flatMap(({ step }) =>
-      step.doer === "firstmate"
-        ? [
-            {
-              title: (step.title ?? "").trim(),
-              goal: (step.goal ?? "").trim(),
-              ...(step.why?.trim() ? { why: step.why.trim() } : {}),
-            },
-          ]
-        : [],
-    );
+    return this.firstmateSteps(sourceId).map(({ id, step }) => {
+      const row = this.tasks.get(id);
+      return {
+        title: (step.title ?? "").trim(),
+        goal: (step.goal ?? "").trim(),
+        ...(step.why?.trim() ? { why: step.why.trim() } : {}),
+        ...(row?.delivery?.firstmateStep ? { key: keyOrId(row) } : {}),
+      };
+    });
+  }
+
+  /** Files the merged story's first-mate steps as tasks assigned to the first mate (`fileFirstmateSteps`). */
+  activateFirstmateSteps(sourceId: string): void {
+    fileFirstmateSteps(this.writer, this.tasks, sourceId, this.firstmateSteps(sourceId));
+  }
+
+  private firstmateSteps(
+    sourceId: string,
+  ): { id: string; index: number; revision: number; step: AfterMergeStep }[] {
+    return this.afterMergeSteps(sourceId).filter(({ step }) => step.doer === "firstmate");
   }
 
   private crewmateAfterMergeSteps(sourceId: string): { id: string; step: AfterMergeStep }[] {
@@ -1412,7 +1424,9 @@ export class TaskDeliveries {
   }
 
   /** The merged story's after-merge steps, each with the id its filing takes. */
-  private afterMergeSteps(sourceId: string): { id: string; step: AfterMergeStep }[] {
+  private afterMergeSteps(
+    sourceId: string,
+  ): { id: string; index: number; revision: number; step: AfterMergeStep }[] {
     const record = this.tasks.get(sourceId);
     const ledger = record?.delivery?.presentation;
     const shown = record && mergedStoryRevision(record);
@@ -1426,6 +1440,8 @@ export class TaskDeliveries {
         .update(`${sourceId}:${ledger.branch ?? ""}:${story.revision}:${index}`)
         .digest("hex")
         .slice(0, 8),
+      index,
+      revision: story.revision,
       step,
     }));
   }
@@ -1530,10 +1546,11 @@ export class TaskDeliveries {
           input.patch[field] !== undefined ? [[field, input.patch[field]]] : [],
         ),
       ) as RequiredActionText;
-      const parsed = requiredActionSchema.safeParse({ ...requirement.action, ...patch });
+      const candidate = { ...requirement.action, ...patch };
+      const parsed = requiredActionSchema.safeParse(candidate);
       if (!parsed.success) {
         return refuse(
-          `The corrected words do not fit a required action: ${parsed.error.issues[0]?.message ?? "invalid"}.`,
+          `The corrected words do not fit a required action: ${zodRefusal(parsed.error, { input: candidate, prefix: "patch" })}`,
         );
       }
       const next: RequiredAction = parsed.data;

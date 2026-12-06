@@ -160,16 +160,23 @@ export function applyRepositoryMove(
   return joined;
 }
 
-/** What a move takes along, as its card shows it: the tasks that join and the automations that move. */
+/**
+ * What a move takes along, as its card shows it: the tasks that join, the
+ * automations about a project it empties, and the rules the moving
+ * repositories' own files declare, which arrive turned off.
+ */
 export type MoveImpact = {
   tasks: readonly { key: string; title: string; status: string }[];
   automations: number;
+  fileRules: number;
 };
 
 /**
  * What a move of repositories takes along (INF-5005), read before anything
  * is written: the tasks that join (`TaskService.tasksJoining`) and how many
- * automations are about a project it empties.
+ * automations move: those about a project it empties, and the rules a
+ * moving repository's own files declare (docs/project-files.md), which
+ * follow their repository from a project that stays.
  */
 export function moveImpact(
   move: RepositoryMove,
@@ -179,16 +186,26 @@ export function moveImpact(
       repos: RepositoryMove["repos"];
     }) => readonly { key: string; title: string; status: string }[];
     automationsAbout: (projectId: string) => number;
+    fileRulesOf?: (repoId: string) => number;
   },
 ): MoveImpact {
+  const emptied = new Set(
+    move.sources.filter((source) => source.empties).map((source) => source.id),
+  );
   return {
     tasks: reach.tasksJoining({
       sources: move.sources.map((source) => ({ projectId: source.id, whole: source.empties })),
       repos: move.repos,
     }),
-    automations: move.sources
-      .filter((source) => source.empties)
-      .reduce((sum, source) => sum + reach.automationsAbout(source.id), 0),
+    // A moving repository's file rules are about the project it leaves, so
+    // an emptied project's count holds them too: they are counted once, as
+    // file rules, since they arrive turned off.
+    automations:
+      [...emptied].reduce((sum, projectId) => sum + reach.automationsAbout(projectId), 0) -
+      move.repos
+        .filter((repo) => emptied.has(repo.from))
+        .reduce((sum, repo) => sum + (reach.fileRulesOf?.(repo.id) ?? 0), 0),
+    fileRules: move.repos.reduce((sum, repo) => sum + (reach.fileRulesOf?.(repo.id) ?? 0), 0),
   };
 }
 
@@ -212,6 +229,7 @@ export function moveFingerprint(move: RepositoryMove, impact: MoveImpact): strin
         target: move.target.kind === "new" ? made : move.target,
         tasks: impact.tasks.map(({ key, title, status }) => ({ key, title, status })),
         automations: impact.automations,
+        fileRules: impact.fileRules,
       }),
     )
     .digest("hex");

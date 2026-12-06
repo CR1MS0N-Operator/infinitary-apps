@@ -3,6 +3,7 @@ import {
   type ChangePresentationRecord,
   changePresentationSchema,
 } from "@shared/changePresentation";
+import { parseWithZodRefusal } from "@shared/zodRefusal";
 
 /**
  * Two revisions saying the same thing (show_merge_card): every field but the
@@ -45,18 +46,23 @@ export function atVersion(
   toHead: string,
   applicability: string,
 ): ChangePresentation {
-  return changePresentationSchema.parse({
-    ...story,
-    revision: story.revision + 1,
-    head: toHead,
-    views: story.views.map((view) => ({
-      ...view,
-      after: view.after.map((media) => ({
-        ...media,
-        applicability: media.applicability ?? applicability,
+  return parseWithZodRefusal(
+    changePresentationSchema,
+    {
+      ...story,
+      revision: story.revision + 1,
+      head: toHead,
+      views: story.views.map((view) => ({
+        ...view,
+        after: view.after.map((media) => ({
+          ...media,
+          applicability: media.applicability ?? applicability,
+        })),
       })),
-    })),
-  });
+    },
+    // i18n-exempt: refusal served only to the crewmate
+    { prefix: "story", lead: "Story refused" },
+  );
 }
 
 /**

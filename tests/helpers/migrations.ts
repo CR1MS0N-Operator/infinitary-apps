@@ -133,8 +133,10 @@ export const MIGRATION_71_TABLE =
 export const TASK_REFERENCES_TABLE =
   "CREATE TABLE task_references (task_id TEXT NOT NULL, kind TEXT NOT NULL, ref TEXT NOT NULL, target_id TEXT, actor TEXT, recorded_at INTEGER, PRIMARY KEY (task_id, kind));";
 /** A rule's notes (docs/automation.md, "A rule's notes"), undone: its one table. */
-/** Plan chains carried into the careful review ticks (docs/saved-data-compatibility.md, "Plan chains saved before the careful review ticks"; the newest table), undone: its backfill. */
-const REVERSE_PLAN_CHAIN_TICKS = "DROP TABLE IF EXISTS plan_chain_tick_backfill;\n";
+/** Lines carried to a rule's next notes (docs/saved-data-compatibility.md, "Lines carried to a rule's next notes"; the newest table), undone: its one table. */
+const REVERSE_NOTES_CARRIED = "DROP TABLE IF EXISTS schedule_notes_carried;\n";
+/** Plan chains carried into the careful review ticks (docs/saved-data-compatibility.md, "Plan chains saved before the careful review ticks"), undone with the newer table: its backfill. */
+const REVERSE_PLAN_CHAIN_TICKS = `${REVERSE_NOTES_CARRIED}DROP TABLE IF EXISTS plan_chain_tick_backfill;\n`;
 /** The release waits' move to tags (docs/saved-data-compatibility.md, "Release waits moved to tags"), undone with the newer table: its backfill. */
 const REVERSE_RELEASE_WAITS_TO_TAGS = `${REVERSE_PLAN_CHAIN_TICKS}DROP TABLE IF EXISTS release_wait_backfill;\n`;
 /** Task tags (docs/task-tags.md), undone with the newer table: the tags tasks carry, then the projects' own. */
@@ -201,9 +203,14 @@ export const REVERSE_MIGRATION_66 = `${REVERSE_USAGE_REQUEST_FACTS}
 `;
 /** Migration 65's live attachment, undone: the `cards` column. */
 export const REVERSE_MIGRATION_65 = "ALTER TABLE cards DROP COLUMN attachment_json;\n";
-/** A project's line saying a crewmate wrote it (docs/forge.md, "Disclosing AI assistance"), the newest project column, undone first. */
-export const REVERSE_PROJECT_CONTRIBUTOR_DISCLOSURE =
-  "ALTER TABLE repos DROP COLUMN contributor_disclosure;\n";
+/** Who answers a repository's decision cards (docs/fleet.md, "Decision cards"), the newest project column, undone first. */
+export const REVERSE_PROJECT_DECISION_CARDS = "ALTER TABLE repos DROP COLUMN decision_cards;\n";
+/** Whether a project's merges need a review (docs/forge.md, "A project whose merges need a review"), undone after the later decision cards. */
+export const REVERSE_PROJECT_REVIEW_GATE = `${REVERSE_PROJECT_DECISION_CARDS}ALTER TABLE repos DROP COLUMN review_gate_json;\n`;
+/** The settings a repository's own file applied (docs/project-files.md, "Settings"), undone after the later review rule. */
+export const REVERSE_PROJECT_FILE_SETTINGS = `${REVERSE_PROJECT_REVIEW_GATE}ALTER TABLE repos DROP COLUMN file_settings_json;\n`;
+/** A project's line saying a crewmate wrote it (docs/forge.md, "Disclosing AI assistance"), undone after the later file settings. */
+export const REVERSE_PROJECT_CONTRIBUTOR_DISCLOSURE = `${REVERSE_PROJECT_FILE_SETTINGS}ALTER TABLE repos DROP COLUMN contributor_disclosure;\n`;
 /** A batched project's batch gap (docs/forge.md, "The batch gap"), undone after the later disclosure line. */
 export const REVERSE_PROJECT_BATCH_GAP = `${REVERSE_PROJECT_CONTRIBUTOR_DISCLOSURE}ALTER TABLE repos DROP COLUMN batch_gap_minutes;\n`;
 /** The no-checks record, undone after the later batch gap. */

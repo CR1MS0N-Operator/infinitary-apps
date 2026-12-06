@@ -1,4 +1,7 @@
 import { HERE } from "./deviceNames";
+import { inLanguage } from "./i18n/current.ts";
+import { SOURCE_LANGUAGE } from "./i18n/languages.ts";
+import * as m from "./i18n/messages.generated.ts";
 /**
  * The Claude client is the one the person installed (F14, captain lock
  * 2026-09-20): the app ships no copy and downloads none. When the machine
@@ -28,5 +31,13 @@ export function claudeClientOutdatedText(version: string, floor: string): string
   return `Claude Code ${version} is installed; ${floor} or newer is needed. Run "claude update".`;
 }
 
-/** The note beside the disabled Claude chip while no client is installed. */
-export const CLAUDE_CHIP_INSTALL_NOTE = "install Claude Code first";
+/**
+ * The note beside the disabled Claude chip while no client is installed, in
+ * English; the core words it in the app's language each time it reads the
+ * chip (`claudeChipInstallNote`).
+ */
+export const CLAUDE_CHIP_INSTALL_NOTE = inLanguage(SOURCE_LANGUAGE, m.accountsClaudeInstallFirst);
+
+export function claudeChipInstallNote(): string {
+  return m.accountsClaudeInstallFirst();
+}

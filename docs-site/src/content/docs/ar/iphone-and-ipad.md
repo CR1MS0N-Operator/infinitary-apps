@@ -1,7 +1,37 @@
 ---
-source: 4912d179a1caf0db
+source:
+  start:
+    "af6a28a5aeffad70"
+  "#getting-it":
+    "bdcf9aaa5370aeb3"
+  "#join-your-computer":
+    "980a5ef60c911993"
+  "#look-around-a-sample":
+    "713dc2a4a62d330a"
+  "#more-than-one-computer":
+    "9d8c6a349f2d62d9"
+  "#what-it-shows":
+    "d188846b2dd4392d"
+  "#open-a-cards-files":
+    "4587eb2ada3869a4"
+  "#your-phones-own-theme":
+    "30937530742d2a87"
+  "#read-a-card-on-an-open-foldable-iphone":
+    "9259d8f54a0ee6a1"
+  "#talk-to-your-first-mate":
+    "06967864c42e18e7"
+  "#infinitary-on-your-home-screen":
+    "b204efba7410bbd9"
+  "#shortcuts-and-siri":
+    "87b7285fd69ba52f"
+  "#settings-on-the-phone":
+    "7ff5290fa5aced0a"
+  "#when-your-computer-is-out-of-reach":
+    "a7f9c33d0dd52724"
+  "#leave-or-remove":
+    "059e1311ef9c76b1"
 title: iPhone وiPad
-description: اطلب دعوة خاصة عبر TestFlight إلى Infinitary على iPhone وiPad، ثم انضم إلى حاسوبك لقراءة البطاقات وإرسال الرسائل.
+description: احصل على Infinitary لـ iPhone وiPad من App Store، ثم انضم إلى حاسوبك لقراءة البطاقات وإرسال الرسائل.
 ---
 
 يعرض Infinitary على iPhone وiPad نائب القبطان الموجود على حاسوبك.
@@ -12,19 +42,20 @@ description: اطلب دعوة خاصة عبر TestFlight إلى Infinitary عل
 
 ## الحصول عليه {#getting-it}
 
-يتوفر Infinitary لـ iPhone وiPad عبر TestFlight بشكل خاص.
-[راسل help@getinfinitary.com لطلب دعوة](mailto:help@getinfinitary.com?subject=Infinitary%20TestFlight%20request).
+احصل على Infinitary لـ iPhone وiPad من [App Store](https://apps.apple.com/app/infinitary/id6838484382).
+لتجربة الإصدارات الجديدة مبكرًا، [راسل help@getinfinitary.com للانضمام إلى TestFlight](mailto:help@getinfinitary.com?subject=Infinitary%20TestFlight%20request).
 
 ## الانضمام إلى حاسوبك {#join-your-computer}
 
 1. على حاسوبك، افتح الإعدادات ← **الأجهزة** واضغط **+ هاتف**.
-   يظهر رمز للمسح، ورابطه بجانبه.
+   إذا لم ينضم أي هاتف بعد، يعرض أولًا رمزًا يفتح App Store: امسحه بكاميرا هاتفك للحصول على Infinitary.
+   ثم اضغط **لدي التطبيق**، فيظهر رمز للمسح، ورابطه بجانبه.
 2. افتح Infinitary على هاتفك.
    يرحّب بك بثلاث طرق للدخول: **مسح الرمز** و**لصق رابطه** و**الانضمام بعنوانه**.
 3. اختر **مسح الرمز** ووجّه الكاميرا نحو الرمز على حاسوبك.
 4. تحقق من اسم الحاسوب، ثم اضغط **الانضمام إلى** متبوعًا بذلك الاسم.
 
-<video src="/videos/join-your-computer.mp4" poster="/videos/join-your-computer.webp" width="1920" height="1080" controls preload="none" playsinline aria-label="عرض توضيحي: يعرض الحاسوب رمزًا في الإعدادات، الأجهزة؛ يلصق الهاتف رابطه وينضم؛ ثم تختفي من الحاسوب أيضًا بطاقة أُجيب عنها على الهاتف."></video>
+<video src="/videos/join-your-computer.mp4" poster="/videos/join-your-computer.webp" width="1920" height="1080" controls preload="none" playsinline aria-label="عرض توضيحي: في الأجهزة ضمن الإعدادات، يعرض الحاسوب رمز App Store أولًا، ثم رمز الانضمام. يلصق الهاتف رابط الانضمام ويجيب عن بطاقة، فتختفي من الحاسوب أيضًا."></video>
 
 يُظهر العرض التوضيحي هاتفًا ينضم عبر **لصق رابطه**، ثم يجيب عن بطاقة من الحاسوب.
 
@@ -73,6 +104,7 @@ description: اطلب دعوة خاصة عبر TestFlight إلى Infinitary عل
 يجلب **فتح** الملف من حاسوبك ويعرض مقدار ما وصل منه، مع **إلغاء** للإيقاف.
 ثم يُفتح الملف في عارض هاتفك، حيث ترسله **مشاركة** إلى تطبيق آخر أو إلى الملفات أو، إن كان صورة أو فيديو، إلى الصور.
 يحتفظ هاتفك بالملف ما دام العارض يعرضه فقط.
+وتحتفظ البطاقة السابقة التي رددت عليها بالفعل بالصفوف نفسها من أحدث إصدار لها، لتتمكن من فتح ملفاتها مجددًا لاحقًا.
 
 ## سمة هاتفك الخاصة {#your-phones-own-theme}
 
@@ -101,6 +133,8 @@ description: اطلب دعوة خاصة عبر TestFlight إلى Infinitary عل
 
 يقع مربع الرسالة أسفل **الرئيسية**.
 اكتب، أو استخدم الإملاء الصوتي في لوحة مفاتيحك، وأرفق صورًا من مكتبتك.
+تأخذ الرسالة صورًا يصل مجموع حجمها إلى 25 ميغابايت؛ ومن حاسوب عليه إصدار أقدم من Infinitary تأخذ أربع صور.
+في سجل المهمة، يأخذ المربع أسفل علامة التبويب **فرد الطاقم** صورًا أيضًا، ويرسلها حتى دون كتابة أي شيء.
 تظهر رسائلك الأخيرة وردود نائب القبطان فوق المربع.
 
 ## Infinitary على شاشتك الرئيسية {#infinitary-on-your-home-screen}

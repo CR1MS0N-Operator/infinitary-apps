@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { forgeHealthNote } from "./healthNote";
+import { forgeHealthNote, forgeHealthNoteLine } from "./healthNote";
 import type { ForgeHealthChange } from "./signIns";
 
 // INF-2299 finding 5: eleven "Could not reach GitLab" lines in a day for a
@@ -23,5 +23,25 @@ describe("the feed line a sign-in's health change writes", () => {
     expect(forgeHealthNote(githubOut, 13)).toBe("Could not reach GitHub - trying again.");
     expect(forgeHealthNote({ ...githubOut, from: "unavailable" }, 13)).toBeNull();
     expect(forgeHealthNote({ ...githubOut, from: "unavailable", to: "ok" }, 13)).toBeNull();
+  });
+
+  // Issue #613: Activity records that sign-in succeeded instead of ending on
+  // "GitHub sign-in started", even before any project on that host exists.
+  it("records fresh and re-authenticated sign-ins without firing on startup health checks", () => {
+    const githubSignedIn: ForgeHealthChange = {
+      host: "github.com",
+      name: "GitHub",
+      from: "none",
+      to: "ok",
+    };
+    expect(forgeHealthNote(githubSignedIn, 0)).toBe("Signed in to GitHub.");
+    expect(forgeHealthNoteLine(githubSignedIn, 0)).toEqual({
+      text: "Signed in to GitHub.",
+      said: { m: "integrationsForgeSignedIn", a: { name: "GitHub" } },
+    });
+    expect(forgeHealthNote({ ...githubSignedIn, from: "needs_reauth" }, 2)).toBe(
+      "Signed in to GitHub.",
+    );
+    expect(forgeHealthNote({ ...githubSignedIn, from: "unknown" }, 2)).toBeNull();
   });
 });

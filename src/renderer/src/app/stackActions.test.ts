@@ -1097,6 +1097,31 @@ describe("put every card aside or bring them back (INF-4002)", () => {
       ["mate", false],
     ]);
   });
+
+  it("returns to the resting list when bringing back multiple put-aside cards in list view", async () => {
+    const first = card({ id: "first", status: "ready" });
+    const second = card({ id: "second", status: "ready" });
+    let owned: Card[] = [
+      { ...first, minimized: true },
+      { ...second, minimized: true },
+    ];
+    const minimize = vi.fn(async (id: string) => {
+      // Simulate sequential unminimize pushes: the first card arrives alone (count < LIST_LEAST).
+      owned = owned.map((c) => (c.id === id ? { ...c, minimized: undefined } : c));
+      state().applyCards(owned);
+      return { ok: true as const };
+    });
+    vi.stubGlobal("window", {
+      infinitary: { cards: { minimize, list: async () => owned } },
+    });
+    useShellStore.setState({ cardView: "list", listOpen: false });
+    state().applyCards(owned);
+    expect(stackIds()).toEqual([]);
+
+    state().bringBackEveryCard();
+    await vi.waitFor(() => expect(stackIds()).toEqual(["first", "second"]));
+    await vi.waitFor(() => expect(state().listOpen).toBe(false));
+  });
 });
 
 describe("task records on the card stack", () => {

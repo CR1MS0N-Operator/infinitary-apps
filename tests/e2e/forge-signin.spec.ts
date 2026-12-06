@@ -374,6 +374,7 @@ async function askFirstmate(words: string, calls: ScriptedCall[]): Promise<strin
 }
 
 const section = (page: Page) => page.locator("[data-integrations]");
+const codeOf = (page: Page) => page.locator("[data-code-step-code]");
 
 test("Settings -> Integrations offers the GitHub sign-in as optional, and each way a code can end", async () => {
   await arrange({ signedIn: false });
@@ -388,9 +389,9 @@ test("Settings -> Integrations offers the GitHub sign-in as optional, and each w
 
   const chip = page.getByRole("button", { name: "Sign in to GitHub", exact: true });
   await chip.click();
-  await expect(page.locator("[data-forge-code]")).toHaveText(STUB_USER_CODE);
+  await expect(codeOf(page)).toHaveText(STUB_USER_CODE);
   await page.screenshot({ path: test.info().outputPath("forge-signin-code.png") });
-  await forges.getByRole("button", { name: "Open GitHub" }).click();
+  await forges.getByRole("button", { name: "Copy code and open GitHub" }).click();
   await expect
     .poll(() =>
       launched.app.evaluate(() => (globalThis as { __fmOpened?: string[] }).__fmOpened ?? []),
@@ -398,24 +399,22 @@ test("Settings -> Integrations offers the GitHub sign-in as optional, and each w
     .toEqual([`${github.url}/login/device`]);
 
   await forges.getByRole("button", { name: "Cancel" }).click();
-  await expect(page.locator("[data-forge-flow]")).toHaveCount(0);
+  await expect(page.locator("[data-code-step]")).toHaveCount(0);
   await expect(page.locator("[data-integrations-quiet]")).toBeVisible();
 
   await chip.click();
-  await expect(page.locator("[data-forge-code]")).toBeVisible();
+  await expect(codeOf(page)).toBeVisible();
   github.device.deny();
-  await expect(page.locator("[data-forge-flow]")).toHaveCount(0, { timeout: 15_000 });
-  await expect(page.locator("[data-forge-ended]")).toHaveCount(0);
+  await expect(page.locator("[data-code-step]")).toHaveCount(0, { timeout: 15_000 });
+  await expect(page.locator("[data-sign-in-ended], [data-code-expired]")).toHaveCount(0);
   await expect(page.locator("[data-forge-row]")).toHaveCount(0);
 
   await chip.click();
-  await expect(page.locator("[data-forge-code]")).toBeVisible();
+  await expect(codeOf(page)).toBeVisible();
   github.device.expire();
-  await expect(page.locator('[data-forge-ended="expired"]')).toBeVisible({
-    timeout: 15_000,
-  });
+  await expect(page.locator("[data-code-expired]")).toBeVisible({ timeout: 15_000 });
   await page.getByRole("button", { name: "Get a new code" }).click();
-  await expect(page.locator("[data-forge-code]")).toHaveText(STUB_USER_CODE);
+  await expect(codeOf(page)).toHaveText(STUB_USER_CODE);
 
   github.device.approve();
   const row = page.locator('[data-forge-row="github.com"]');
@@ -476,10 +475,10 @@ test("the GitHub code can be copied by keyboard, with honest feedback scoped to 
   });
   const forges = section(page);
   const chip = page.getByRole("button", { name: "Sign in to GitHub", exact: true });
-  const code = page.locator("[data-forge-code]");
+  const code = codeOf(page);
   const copy = forges.getByRole("button", { name: "Copy code", exact: true });
   const feedback = forges.getByRole("status");
-  const open = forges.getByRole("button", { name: "Open GitHub" });
+  const open = forges.getByRole("button", { name: "Copy code and open GitHub" });
   await chip.click();
   await expect(code).toHaveText(STUB_USER_CODE);
   await expect(feedback).toHaveAttribute("aria-live", "polite");
@@ -514,7 +513,7 @@ test("the GitHub code can be copied by keyboard, with honest feedback scoped to 
   await copy.click();
   await expect(copying).toBeDisabled();
   github.device.expire();
-  await expect(page.locator('[data-forge-ended="expired"]')).toBeVisible({ timeout: 15_000 });
+  await expect(page.locator("[data-code-expired]")).toBeVisible({ timeout: 15_000 });
   github.device.setCode("FRESH-CODE");
   await page.getByRole("button", { name: "Get a new code" }).click();
   await expect(code).toHaveText("FRESH-CODE");
@@ -552,7 +551,7 @@ test("the GitHub code can be copied by keyboard, with honest feedback scoped to 
     await launched.app.evaluate(() => (globalThis as { __fmOpened?: string[] }).__fmOpened),
   ).toEqual([`${github.url}/login/device`]);
   await forges.getByRole("button", { name: "Cancel" }).click();
-  await expect(page.locator("[data-forge-flow]")).toHaveCount(0);
+  await expect(page.locator("[data-code-step]")).toHaveCount(0);
   await chip.click();
   await expect(code).toHaveText("FRESH-CODE");
   await expect(feedback).toBeEmpty();
@@ -593,7 +592,7 @@ test("a refused native clipboard write leaves the GitHub sign-in code available"
       () => (globalThis as { __fmPermissions?: string[] }).__fmPermissions,
     ),
   ).toEqual(["clipboard-sanitized-write"]);
-  await expect(page.locator("[data-forge-code]")).toHaveText(STUB_USER_CODE);
+  await expect(codeOf(page)).toHaveText(STUB_USER_CODE);
   await expect(copy).toBeEnabled();
   expect(github.exchanges()).toBe(0);
 });
@@ -758,12 +757,12 @@ test("an organization that blocks the app: GitHub CLI's sign-in, chosen under th
   // The code stays first; GitHub CLI's one line sits under it, and nothing
   // asks GitHub CLI until the person clicks.
   await page.getByRole("button", { name: "Sign in to GitHub", exact: true }).click();
-  await expect(page.locator("[data-forge-code]")).toHaveText(STUB_USER_CODE);
+  await expect(codeOf(page)).toHaveText(STUB_USER_CODE);
   const line = forges.locator('[data-forge-cli="github.com"]');
   await expect(line).toContainText(FORGE_CLI_WORDS.offer);
   expect(cli.calls()).toEqual([]);
   await regionShot(
-    forges.locator("[data-forge-flow]"),
+    forges.locator("[data-code-step]"),
     test.info().outputPath("forge-signin-github-cli-line.png"),
   );
   await line.getByRole("button", { name: FORGE_CLI_WORDS.use }).click();
@@ -771,7 +770,7 @@ test("an organization that blocks the app: GitHub CLI's sign-in, chosen under th
   const row = page.locator('[data-forge-row="github.com"]');
   await expect(row).toHaveAttribute("data-forge-state", "ok", { timeout: 15_000 });
   await expect(row).toContainText(`as ${STUB_LOGIN} · ${FORGE_CLI_WORDS.through}`);
-  await expect(page.locator("[data-forge-flow]")).toHaveCount(0);
+  await expect(page.locator("[data-code-step]")).toHaveCount(0);
   await regionShot(row, test.info().outputPath("forge-signin-github-cli-row.png"));
   expect(cli.calls()).toContain("auth token --hostname github.com");
   // The app keeps the way and the program, never GitHub CLI's sign-in.
@@ -988,7 +987,7 @@ test("a task that only answers asks before writing even to its own project, and 
  * another project is refused, and both its writes to its own project, an
  * issue and a run start, wait on the app's one approval card. The captain
  * unticks the run start, so only the issue is sent, once, and picks Keep for
- * later on its Build row, so the row's task is filed and waits.
+ * later on its offer row, so the row's task is filed and waits.
  */
 for (const runtime of READER_RUNTIMES) {
   test(`an unsafe data reader on ${runtime.name} reads only its own project and its writes wait on one approval card`, async () => {
@@ -1052,7 +1051,7 @@ for (const runtime of READER_RUNTIMES) {
     expect(firstReport).not.toMatch(/localhost/);
     expect(firstReport).toContain("github-data");
     expect(firstReport).toContain("Nothing was read");
-    expect(firstReport).toContain("Not filed: kept as Build row");
+    expect(firstReport).toContain("Not filed: kept as row");
     // Its report is kept between reader-data marks, and reaches the first
     // mate's own turn that way, its ask of the first mate marked too.
     expect(firstReport).toMatch(/\[\[reader-data fence=[0-9a-f]{16} /);
@@ -1538,7 +1537,7 @@ test("when GitHub stops accepting the sign-in: one card, gone once signed in aga
   await expect(row).toContainText(FORGE_SECTION_WORDS.reauth);
   await page.screenshot({ path: test.info().outputPath("forge-signin-row-again.png") });
   await row.getByRole("button", { name: "Sign in again" }).click();
-  await expect(page.locator("[data-forge-code]")).toHaveText(STUB_USER_CODE);
+  await expect(codeOf(page)).toHaveText(STUB_USER_CODE);
   github.acceptSignIn();
   github.device.approve();
   await expect(row).toHaveAttribute("data-forge-state", "ok", { timeout: 15_000 });
@@ -1548,7 +1547,7 @@ test("when GitHub stops accepting the sign-in: one card, gone once signed in aga
   await refuse();
   await expect(card).toBeVisible({ timeout: 30_000 });
   await page.getByRole("button", { name: "Sign in again", exact: true }).click();
-  await expect(page.locator("[data-forge-code]")).toHaveText(STUB_USER_CODE, { timeout: 15_000 });
+  await expect(codeOf(page)).toHaveText(STUB_USER_CODE, { timeout: 15_000 });
   github.acceptSignIn();
   github.device.approve();
   await expect(page.locator('[data-forge-row="github.com"]')).toHaveAttribute(
@@ -1622,7 +1621,7 @@ test("a sign-in GitHub makes short-lived renews itself when its eight hours run 
   github.issueShortLived();
   await openIntegrations(page);
   await page.getByRole("button", { name: "Sign in to GitHub", exact: true }).click();
-  await expect(page.locator("[data-forge-code]")).toHaveText(STUB_USER_CODE, { timeout: 15_000 });
+  await expect(codeOf(page)).toHaveText(STUB_USER_CODE, { timeout: 15_000 });
   // The access token GitHub hands this sign-in, eight hours long.
   const shortLived = "gho_e2e_short_lived";
   github.device.approve(shortLived);

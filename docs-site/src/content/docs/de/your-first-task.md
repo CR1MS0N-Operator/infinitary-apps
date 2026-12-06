@@ -1,5 +1,21 @@
 ---
-source: b6464187ed8488d0
+source:
+  start:
+    "63f61c5cb7a186c3"
+  "#1-say-what-you-want":
+    "b50c11d9c34edf40"
+  "#2-your-first-mate-takes-it":
+    "d40fcd89239331ef"
+  "#3-a-crewmate-does-the-work":
+    "31988a501bd6d2c6"
+  "#4-the-merge-card":
+    "e2cebaa298c2fa5b"
+  "#5-merge-it":
+    "6f767099af980a34"
+  "#6-after-the-merge":
+    "77229c584df7e6f0"
+  "#merging-without-asking":
+    "9370703c65490bd4"
 title: Deine erste Aufgabe
 description: Ein Rundgang durch eine Aufgabe, vom Eintippen deines Wunsches bis zum Zusammenführen der Änderung.
 ---
@@ -80,7 +96,7 @@ Das Crewmitglied antwortet in einem Verlauf neben der Karte und aktualisiert die
 Die Aufgabe schließt sich und wandert unter „Aufgaben“ nach „Erledigt“.
 Ihr Protokoll bewahrt, worum du gebeten hast, was sich geändert hat, die Belege und was du entschieden hast.
 
-Wenn die Änderung nach dem Zusammenführen etwas braucht, das nur du tun kannst, steht das oben auf der Karte unter „Nach dem Zusammenführen musst du …“.
+Wenn die Änderung nach dem Zusammenführen etwas braucht, das nur du tun kannst, steht das auf der Karte nach der Beschreibung der Änderung unter „Nach dem Zusammenführen musst du …“.
 Siehe [Karten und Entscheidungen](/de/cards-and-decisions/).
 
 ## Zusammenführen ohne Nachfrage {#merging-without-asking}

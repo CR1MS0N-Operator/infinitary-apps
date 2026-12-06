@@ -4,12 +4,12 @@
       "id": "claude-sign-in-words",
       "kind": "improvement",
       "area": "subscriptions",
-      "title": "The Claude row and button say which Claude account is in use and how to switch",
-      "body": "Infinitary uses the Claude sign-in on each computer, the same one your terminal uses. The Claude row now says so, and once Claude is connected the dimmed Claude button under Add account reads one sign-in per computer. Rest on it to see which account is in use: to switch, sign in to another Claude account in your terminal, and Infinitary follows without disconnecting.",
+      "title": "A computer that runs work says which Claude account it uses and how to switch",
+      "body": "A computer that runs work for you uses the one Claude sign-in its terminal uses. Its Claude row now says so, and once Claude is connected there its dimmed Claude button reads one sign-in per computer. Rest on it to see which account is in use: to switch, sign in to another Claude account in a terminal there, and Infinitary follows without disconnecting.",
       "picture": {
         "dark": "claude-sign-in-words-dark.webp",
         "light": "claude-sign-in-words-light.webp",
-        "alt": "Settings, Intelligence: the Claude row says Claude sign-in on this computer, and the dimmed Claude button reads one sign-in per computer, its label naming the account in use and saying to sign in to another in the terminal"
+        "alt": "Settings, Intelligence, a computer that runs work: its Claude row ends Claude sign-in on Builder, and its dimmed Claude button under Add account reads one sign-in per computer"
       },
       "docsSite": ["subscriptions-and-quota"],
       "provenance": { "origin": "change" }

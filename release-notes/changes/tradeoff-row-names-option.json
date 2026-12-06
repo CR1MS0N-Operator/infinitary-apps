@@ -1,0 +1,14 @@
+{
+  "entries": [
+    {
+      "id": "tradeoff-row-names-option",
+      "kind": "fix",
+      "title": "Each option on a tradeoff chart shows its own words",
+      "body": "A card's tradeoff chart could show every option as Something else, and a press on any of them picked Something else. It happened when the card's table did not say which option each row stood for. The first mate or crewmate writing such a card is now asked to name each row's option before the card shows, so each option on the chart has its own words and a press picks that option. A card already shown this way now lists its options and its table instead of the chart.",
+      "area": "cards",
+      "noPicture": "A correct chart looks as it already did; the fix asks for a corrected card before it shows, and an older card falls back to the plain options and table the app already draws.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

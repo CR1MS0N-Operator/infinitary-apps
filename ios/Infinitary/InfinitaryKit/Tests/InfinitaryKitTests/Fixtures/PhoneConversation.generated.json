@@ -266,7 +266,7 @@
       "corner": {
         "icon": "minus",
         "label": "Put aside",
-        "restWords": "Put aside · waits in Tasks, back when it changes",
+        "restWords": "Put aside · still waits on you; Decline ends it",
         "operation": "aside"
       },
       "currentUpdateId": "00000000-0000-4000-8000-000000000003",
@@ -308,7 +308,7 @@
       "corner": {
         "icon": "minus",
         "label": "Put aside",
-        "restWords": "Put aside · waits in Tasks, back when it changes",
+        "restWords": "Put aside · still waits on you; Decline ends it",
         "operation": "aside"
       },
       "currentUpdateId": "00000000-0000-4000-8000-000000000006",

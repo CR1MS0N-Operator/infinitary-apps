@@ -11,6 +11,7 @@ import { keychainLockFromFlags } from "../runEnvironment";
 import {
   appleToolMayRead,
   type ClaudeAclEntry,
+  isClaudeCodeService,
   readClaudeThroughTrustedTool,
 } from "./claudeKeychainTool";
 
@@ -165,7 +166,7 @@ export function createDarwinKeychain(
     readGenericPassword: async (query) => {
       const account = query.account;
       const loaded = resolveApi();
-      if (loaded && query.service === "Claude Code-credentials" && account !== undefined) {
+      if (loaded && isClaudeCodeService(query.service) && account !== undefined) {
         try {
           loaded.setUserInteractionAllowed(false);
           const presence = loaded.findGenericPassword(query.service, account);
@@ -176,7 +177,12 @@ export function createDarwinKeychain(
             presence.keychainPath &&
             loaded.claudeItemTrustsAppleTool?.(query.service, account) === true
           ) {
-            const value = await readTrusted(account, presence.keychainPath);
+            const value = await readTrusted(
+              account,
+              presence.keychainPath,
+              undefined,
+              query.service,
+            );
             if (value.kind === "value") return value;
             if (value.kind === "incomplete") {
               return {

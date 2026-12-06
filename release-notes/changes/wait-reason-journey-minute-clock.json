@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "wait-reason-journey-minute-clock",
+      "reason": "Test only: the wait reason journey's check watch reads an hour after it is armed, so neither a forge read nor the line's \"was due\" turn comes within the journey on a slow machine, and the journey holds that the watch line reads the same across every moment the app's minute clock can show; nothing a person sees changes."
+    }
+  ]
+}

@@ -39,7 +39,11 @@ export async function loadLiveSpecs() {
     );
     const { invokeContract, pushContract } = await runner.import(join(repoRoot, "src/shared/ipc.ts"));
     const { fmEventSchema } = await runner.import(join(repoRoot, "src/shared/events.ts"));
+    const { SOURCE_INDEX_COMPARING_BUILDS } = await runner.import(
+      join(repoRoot, "src/core/selfSource/resolve.ts"),
+    );
     return {
+      comparingBuilds: SOURCE_INDEX_COMPARING_BUILDS,
       events: fmEventSchema.def.options.map((schema) => schema.shape.type.value),
       tools: { firstmate: [...FIRSTMATE_TOOLS], crewmate: crewmateToolManifest() },
       ipc: { invoke: Object.keys(invokeContract), push: Object.keys(pushContract) },
@@ -68,7 +72,16 @@ function outputBundleFor(sourcePath) {
   return undefined;
 }
 
-export function buildSelfMap({ version, commit, trackedFiles, sources, tools, ipc, events }) {
+export function buildSelfMap({
+  comparingBuilds,
+  version,
+  commit,
+  trackedFiles,
+  sources,
+  tools,
+  ipc,
+  events,
+}) {
   const cardsSrc = sources.cards;
   // One card shape (cards/tasks/agents P1): the wire has no kind; the map
   // records the presentations a card derives from what it is.
@@ -81,6 +94,7 @@ export function buildSelfMap({ version, commit, trackedFiles, sources, tools, ip
     if (bundle) modules[file] = bundle;
   }
   return {
+    comparingBuilds,
     version,
     commit,
     modules,

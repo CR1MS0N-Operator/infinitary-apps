@@ -5,7 +5,7 @@ import type { placedTaskFolders, WorkingCopyBase, WorkOrderResponse } from "@sha
 import type { CheckedOut, Unpushed } from "@shared/workCopies";
 import { type ContractChangeName, contractChange } from "../connection/contractChanges";
 import type { JobExit } from "../jobs/jobManager";
-import type { ComputerPool } from "../routing/computerPool";
+import type { ServedPool } from "../routing/computerPool";
 import type { PersonalVersion } from "../session/personalSet";
 import type { ModelSession, SessionFactories } from "../session/session";
 import type { DependencyInstall } from "../workspace/workspaceService";
@@ -46,6 +46,23 @@ export class NotOpenThere extends Error {
 }
 
 /**
+ * A turn the computer there ended before its model took it, because the
+ * account its conversation holds there leaves the task's project out of its
+ * Use on (docs/subscriptions-tab.md, "Use on"), which this home has not heard
+ * yet: the home lets that conversation go, and its words wait unspent for a
+ * reopen that binds an allowed account or waits.
+ */
+export class UseOnRefusal extends Error {
+  constructor(taskId: string) {
+    // i18n-exempt: an internal signal the turn catches; no person reads it.
+    super(
+      `Task ${taskId}'s account there leaves its project out of its Use on, so its words wait.`,
+    );
+    this.name = "UseOnRefusal";
+  }
+}
+
+/**
  * A reattach-only open found no conversation to keep there: nothing opened,
  * and the home routes the new conversation and asks for it
  * (`reattach-only-open.md`).
@@ -64,9 +81,12 @@ export class NeedsNewConversation extends Error {
  * account over. Any other may have left one, and stays refused there.
  */
 export class NothingOpenedThere extends Error {
-  constructor(why: string) {
+  /** Use on left the task's project no account there (`UseOnLeftOut`). */
+  readonly leftOut: boolean;
+  constructor(why: string, leftOut?: true) {
     super(why);
     this.name = "NothingOpenedThere";
+    this.leftOut = leftOut === true;
   }
 }
 
@@ -180,6 +200,13 @@ export type CrewMachines = {
   /** The task's computer is in reach and caught up, so its lane may go on. */
   ready(machine: string, taskId: string): boolean;
   /**
+   * The bytes that computer's link would add now to an order on `channel` past the frame
+   * `orderFrameBytes` gives it under the shortest request id in its shortest spelling (`frameRoom`),
+   * read from the connection that owns the count whether or not a conversation is open there;
+   * undefined while no link reaches it.
+   */
+  frameRoom?(machine: string, channel: string): number | undefined;
+  /**
    * Whether the task's conversation is open there, as that computer's
    * roster says: an open reattaches to it rather than starting a new one.
    * True while the roster is unread, since nothing new can open then.
@@ -191,12 +218,6 @@ export type CrewMachines = {
    * (`reattach-only-open.md`), so the home routes before anything new opens.
    */
   reattachOnly?(machine: string): boolean;
-  /**
-   * What that computer last said it serves, for a wait for a model to
-   * compare (`TaskMoves.waitsForModel`); a sign-in it adds or an allowance
-   * it reads again changes it.
-   */
-  servedState?(machine: string): string;
   /**
    * Since when the task's computer, in reach, has been catching up with it:
    * from the contact that brought the computer back, or from when its
@@ -312,8 +333,10 @@ export type CrewMachines = {
     headSha?: string,
     /** The approved version the task started on, read from there while its head builds on it. */
     builtOn?: string,
-    /** Recorded batch versions, for the line count only. */
+    /** Recorded batch versions, for the line count and the change reading. */
     batchBases?: readonly string[],
+    /** The reading is compared with another, so the default branch is brought up to date first. */
+    freshReading?: boolean,
   ): Promise<WorkOrderResponse<"inf:working-copy:revision">>;
   /**
    * Whether the computer takes a task with no project (`speaksSeed`); absent
@@ -445,6 +468,14 @@ export type CrewMachines = {
   computers(): readonly string[];
   /** The computer's name, as Devices lists it. */
   nameOf(machine: string): string;
+  /** Its own name while the person chose another (`nameOf`), which selects it too. */
+  ownNameOf?(machine: string): string | undefined;
+  /**
+   * The crew's and the files command's second word for it while the person
+   * chose another name (`ownPlaceWord`): its own name, or its user for
+   * another user on this Mac, whose own name selects the home there.
+   */
+  ownWordOf?(machine: string): string | undefined;
   /** How the home's words place the computer (`signInPlace`): "Mac mini", "Running as Builder". */
   placeOf(machine: string): ReturnType<typeof signInPlace>;
   /**
@@ -453,9 +484,12 @@ export type CrewMachines = {
    * for each model and each provider (docs/helper.md, "Its own sign-ins").
    * Never this Mac's sign-ins. `fresh` asks the computer again first, so an
    * open is accepted on what it serves now, not a report a change outran,
-   * and throws when it did not answer.
+   * and throws when it did not answer. `taskId` names the task the pool is
+   * for: an account there whose Use on leaves out its project is left out
+   * (`AccountSelector.offers`), and with no task, every account not on All
+   * projects is.
    */
-  served(machine: string, fresh?: boolean): Promise<ComputerPool>;
+  served(machine: string, fresh?: boolean, taskId?: string): Promise<ServedPool>;
   /**
    * Marks, or clears, that the conversation the task's computer holds was
    * refused words here (`TaskMoves.refuseOpened`), kept across a restart of
@@ -472,8 +506,8 @@ export type CrewMachines = {
   signInsOf(machine: string): Promise<ComputerSignIns | null>;
   /**
    * The computer's own account a conversation held there is bound to, as
-   * that computer last said (`PlacedState.accountId`): the one its usage is
-   * booked on. Never one of this Mac's accounts; undefined when it named none.
+   * that computer last said (`PlacedState.accountId`). Never one of this
+   * Mac's accounts; undefined when it named none.
    */
   servingAccount(session: ModelSession): string | undefined;
   /**
@@ -495,6 +529,12 @@ export type CrewMachines = {
    * a key of this Mac's own.
    */
   cutOffOf(account: string): { class: CutOffClass; since: number; resetsAt?: number } | undefined;
+  /**
+   * The hold that computer last said stands on one model of an account
+   * `accountOf` keyed (docs/quota.md, "A hold on one model"), until its
+   * reset; undefined for none, and for a key of this Mac's own.
+   */
+  modelHeldOf?(account: string, model: string): { since: number; resetsAt: number } | undefined;
   /**
    * Whether that computer has said anything of its sign-ins since this Mac
    * started, so a cut-off on the account is known to stand or to be over;

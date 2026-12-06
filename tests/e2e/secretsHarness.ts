@@ -80,11 +80,13 @@ export async function launchSecrets({
 }: Omit<LaunchOptions, "entry" | "packaged"> & {
   leftCustody?: ReadonlyMap<CustodySlot, Buffer>;
   /**
-   * This computer's own lock for the secrets kept with a copy, as its
-   * custody holds it (docs/devices.md, "Secrets on a computer that keeps a
-   * copy"): the item a work mode here made when the captain confirmed.
+   * This computer's own lock for the secrets kept with a copy, every item as
+   * its custody holds it (docs/devices.md, "Secrets on a computer that keeps
+   * a copy" and "The post-quantum half"): the X25519 lock a work mode here
+   * made when the captain confirmed, and the ML-KEM half beside it where it
+   * made one, without which a hybrid entry never opens.
    */
-  standbyLock?: Buffer;
+  standbyLock?: ReadonlyMap<CustodySlot, Buffer>;
   /**
    * This computer's own approval key, as its custody holds it (`ApproverKey`,
    * docs/secrets.md, "Remote decisions"): the key it approves with as a
@@ -112,11 +114,15 @@ export async function secretsEntry(
   options: {
     run?: boolean;
     leftCustody?: ReadonlyMap<CustodySlot, Buffer>;
-    standbyLock?: Buffer;
+    standbyLock?: ReadonlyMap<CustodySlot, Buffer>;
     approver?: Buffer;
   } = {},
 ): Promise<string> {
   const left = [...(options.leftCustody ?? [])].map(([slot, bytes]) => [
+    slot,
+    bytes.toString("base64"),
+  ]);
+  const lock = [...(options.standbyLock ?? [])].map(([slot, bytes]) => [
     slot,
     bytes.toString("base64"),
   ]);
@@ -144,9 +150,9 @@ export async function secretsEntry(
           recovery: { archive: ${JSON.stringify(join(dir, "fixture-archive"))}, key: ${JSON.stringify(join(dir, "fixture-key"))}, cancel: false }
         };
         for (const [slot, bytes] of ${JSON.stringify(left)}) fixture.custody.slots.set(slot, Buffer.from(bytes, 'base64'));
-        const lock = ${JSON.stringify(options.standbyLock?.toString("base64") ?? null)};
-        const standbyLock = lock ? disposableCustody() : undefined;
-        if (standbyLock) standbyLock.slots.set('root', Buffer.from(lock, 'base64'));
+        const lock = ${JSON.stringify(lock)};
+        const standbyLock = lock.length > 0 ? disposableCustody() : undefined;
+        for (const [slot, bytes] of lock) standbyLock.slots.set(slot, Buffer.from(bytes, 'base64'));
         const approverKey = ${JSON.stringify(options.approver?.toString("base64") ?? null)};
         const approver = approverKey ? disposableCustody() : undefined;
         if (approver) approver.slots.set('root', Buffer.from(approverKey, 'base64'));

@@ -1,5 +1,25 @@
 ---
-source: a8ceb0826cd4b7a4
+source:
+  start:
+    "363a59988a0fbe60"
+  "#where-runbooks-live":
+    "aa84e75e33b67321"
+  "#turn-a-runbook-on-or-off":
+    "4a743c64bda75e82"
+  "#the-built-in-runbooks":
+    "3e6642ea58927cab"
+  "#read-a-runbook":
+    "24bd42779c54ae45"
+  "#make-your-own":
+    "e8f69a71c316a9d6"
+  "#make-a-built-in-runbook-yours":
+    "33383ed4e56637b8"
+  "#add-a-runbook-someone-shared":
+    "6959af2be494a9d1"
+  "#from-another-computer":
+    "3dcf50c7e7a414fe"
+  "#use-the-keyboard":
+    "5a468dbc69944e02"
 title: 作業手冊
 description: 大副和船員針對各種工作遵循的書面指引，以及如何開啟或關閉、閱讀，和製作或加入你自己的作業手冊。
 ---
@@ -54,25 +74,31 @@ Infinitary 內建一些作業手冊，你也可以製作或加入更多。
   請看 [你可以請它做什麼](/zh-hant/what-you-can-ask-for/#a-subject-learned-across-days)。
 - **批次 pull request**：把你核准的變更合在一起，成為一個批次 pull request，讓它們的檢查只跑一次。
   開啟它之後，就能在設定 → **專案** 裡為某個專案選擇批次 pull request。
+  它的 **批次** 面板可以開始、暫停、繼續和停止專案的批次。
   請看 [專案](/zh-hant/projects/#how-changes-reach-your-project)。
 - **pull request 留言**：船員會回答它的 pull request 上的留言，直到合併為止。
   明確的修正它會自己做，不明確的則會當成選擇交給你。
 - **外部工作項目**：當工作回應保存在 Infinitary 之外的議題、工單或請求時，會有一個專門的任務在工作發布後回覆該項目並將它關閉。
   除非你已允許，每次回覆或關閉都會等你點擊。
+  它也規定讀取議題的船員可以提議什麼，以及它的卡片給你哪些選擇，例如想法上的 **歡迎 pull request**：不排入任何東西，船員會請求按專案自己的方式回覆說歡迎 pull request。
   請看[等待工作的步驟](/zh-hant/tasks-and-crewmates/#a-step-that-waits-on-work)。
 - **心跳**：當有工作開始等待卻沒有任何東西提起它，或是安靜了很久之後，大副會檢視等待中的工作，推動它繼續或問你一次。
   它會帶來一個自動化，你可以在設定 → **自動化** 裡暫停它；關閉這份作業手冊就會移除它。
 - **電腦清理**：在你同意後進行一次只讀取的檢視，並用一張卡片讓你選擇要停止哪些殘留的東西。
   請看 [你可以請它做什麼](/zh-hant/what-you-can-ask-for/#a-look-at-a-computer-under-strain)。
+  開啟期間，Infinitary 也會看管每台 Mac 上的 macOS 檔案變更服務，在它佔用過多記憶體時顯示卡片，提供 **重新啟動並自動看管**；關閉期間，Infinitary 完全不檢查這項服務。
+  關閉它時，會顯示卡片，提供從每台開啟了自動重新啟動的 Mac 上移除它。
 - **移入機密**：船員如何把機密從另一個工具移入 **機密**，而不讓任何代理看到任何一個值。
   船員只會在進行這類移動時讀它。
   請看 [機密](/zh-hant/secrets/)。
+- **從 kunchenguid/firstmate 移轉**：大副與船員如何在不動到 `kunchenguid/firstmate` 資料夾的前提下，將其中的專案、排隊中的工作、長期偏好與機密檔案移入 Infinitary。
+  請看 [從 kunchenguid/firstmate 移轉](/zh-hant/from-firstmate/)。
 - **意見回饋**：在任何訊息框輸入 `/feedback` 和幾句話，船員會為 Infinitary 的開發者起草一個議題，由你閱讀並親自發布。
   它包含 App 和系統的相關事實，從不包含你的名字、路徑或專案。
 - **進階架構**：畫出專案的各個部分以及它們如何連接，並顯示一項變更在這張圖上動到了什麼。
   它還在實驗階段。
-- **形式化驗證**：當一項變更建立或修改一條必須在所有情況下成立的規則，例如誰可以做什麼，或事情可以依什麼順序發生，船員會在你專案的真實程式碼上檢查這條規則，預設用大量產生的情況，合適時也用小模型或證明，並在合併卡片上寫明規則、檢查方式和沒有檢查到的部分。
-  卡片會把這些放在英文標題為 Formal verification 的區塊裡，用英文寫明每項檢查有多強，例如 Tried 2,000 generated cases · not a proof，只有真正的證明才寫 Proved for all inputs；卡片底部會顯示檢查了幾條規則。
+- **形式化驗證**：當一項變更建立或修改一條必須在所有情況下成立的規則，例如誰可以做什麼，或事情可以依什麼順序發生，船員會在你專案的真實程式碼上檢查這條規則，用適用的最強方法：證明、在某個上限內檢查每種事件順序或每種情況，都不適用時才用大量產生的情況，並在合併卡片上寫明規則、檢查方式和沒有檢查到的部分。
+  卡片會把這些放在英文標題為 Formal verification 的區塊裡，每條規則一行，行首用英文寫明檢查方式，例如 Property test · 2,000 cases tried，只有真正的證明才寫 Proof；點開一行能看到檢查發現了什麼，每個沒有檢查到的點各佔一行 Not checked；卡片底部會顯示檢查了幾條規則。
   沒有這類規則的變更，只會在報告裡多一行。
   它還在實驗階段。
 
@@ -102,6 +128,10 @@ Infinitary 內建一些作業手冊，你也可以製作或加入更多。
 它在自己的資料夾裡保存一個結構描述，規定船員要提供什麼，再為卡片和拉取請求各保存一個範本。
 請你的大副做一個，例如：「做一個作業手冊，在合併卡片上加上一節螢幕閱讀器，列出每個朗讀過的頁面。」
 下一張合併卡片就會顯示這一節，無需更新 Infinitary。
+作業手冊也可以用同樣的方式重畫合併卡片上的 Live validation 表格，例如：「做一個作業手冊，把 Live validation 顯示為每個情境一行。」
+Infinitary 用它自己對實際檢查內容的記錄來填寫這張表格，所以船員從不撰寫它。
+它也可以重畫 Checked 下的檢查清單和摺疊的 How it was checked，例如：「做一個作業手冊，把檢查顯示為表格。」
+船員仍然寫下自己做過的檢查，Infinitary 用作業手冊的模板來畫。
 
 ## 把內建作業手冊變成你的 {#make-a-built-in-runbook-yours}
 

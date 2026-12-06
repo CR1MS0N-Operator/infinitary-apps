@@ -198,6 +198,137 @@ describe("the Tasks panel's rows", () => {
     expect(projectChipsOf(board({ projects: [project(), scratch] }))).toEqual([]);
   });
 
+  // Issue #617 (INF-9631): removed/archived projects never get a filter chip,
+  // while their closed tasks stay listed under All projects with their keys intact.
+  it("skips archived projects in projectChipsOf while keeping their closed tasks under All projects", () => {
+    const led = project({ id: "proj-led", key: "LED", name: "ledger-app" });
+    const web = project({ id: "proj-web", key: "WEB", name: "website" });
+    const leo = project({ id: "proj-leo", key: "LEO", name: "ledger-old", archived: true });
+    const ledTask = task({ id: "t-led", key: "LED-1", projectId: led.id });
+    const webTask = task({ id: "t-web", key: "WEB-1", projectId: web.id });
+    const leoDone = task({
+      id: "t-leo",
+      key: "LEO-4",
+      projectId: leo.id,
+      status: "done",
+      activity: null,
+      closedAt: 10,
+    });
+    const leoPinned = task({
+      id: "t-leo-pin",
+      key: "LEO-5",
+      projectId: leo.id,
+      status: "done",
+      activity: null,
+      closedAt: 5,
+      pinnedAt: 20,
+    });
+
+    const singleActive = board({ projects: [led, leo], tasks: [ledTask, leoDone, leoPinned] });
+    expect(projectChipsOf(singleActive)).toEqual([]);
+    const singleRows = rowsOf(singleActive, noFilter);
+    expect(singleRows.get("landed")?.map((row) => row.task.key)).toEqual(["LEO-4"]);
+    expect(singleRows.get("pinned")?.map((row) => row.task.key)).toEqual(["LEO-5"]);
+
+    const twoActive = board({ projects: [led, web, leo], tasks: [ledTask, webTask, leoDone] });
+    expect(projectChipsOf(twoActive)).toEqual([
+      { id: null, key: "All projects" },
+      { id: led.id, key: "LED" },
+      { id: web.id, key: "WEB" },
+    ]);
+    expect(
+      rowsOf(twoActive, noFilter)
+        .get("landed")
+        ?.map((row) => row.task.key),
+    ).toEqual(["LEO-4"]);
+  });
+
+  // Bounded formal check (#617): across all 1,000 boards of 3 projects
+  // (active/archived × 5 task states), archived projects never get a chip and
+  // their closed/pinned tasks stay listed under All projects with keys intact.
+  it("never emits a chip for an archived project across all 3-project board combinations", () => {
+    const specs = [
+      { id: "p0", key: "ALP", name: "alpha" },
+      { id: "p1", key: "BET", name: "beta" },
+      { id: "p2", key: "GAM", name: "gamma" },
+    ] as const;
+    const states = ["none", "working", "done", "dropped", "pinned-done"] as const;
+    for (let mask = 0; mask < 8; mask += 1) {
+      const projects = specs.map((spec, index) =>
+        project({ ...spec, archived: Boolean(mask & (1 << index)) }),
+      );
+      for (const s0 of states) {
+        for (const s1 of states) {
+          for (const s2 of states) {
+            const chosen = [s0, s1, s2];
+            const tasks: PanelTaskRow[] = [];
+            const expectedChipIds: string[] = [];
+            const expectedDoneKeys: string[] = [];
+            const expectedPinnedKeys: string[] = [];
+            chosen.forEach((state, index) => {
+              const proj = projects[index] as PanelProject;
+              if (state === "none") return;
+              const key = `${proj.key}-1`;
+              if (state === "working") {
+                tasks.push(task({ id: `t-${index}`, key, projectId: proj.id }));
+                if (!proj.archived) expectedChipIds.push(proj.id);
+              } else if (state === "done") {
+                tasks.push(
+                  task({
+                    id: `t-${index}`,
+                    key,
+                    projectId: proj.id,
+                    status: "done",
+                    activity: null,
+                    closedAt: 100 + index,
+                  }),
+                );
+                expectedDoneKeys.push(key);
+                if (!proj.archived) expectedChipIds.push(proj.id);
+              } else if (state === "dropped") {
+                tasks.push(
+                  task({
+                    id: `t-${index}`,
+                    key,
+                    projectId: proj.id,
+                    status: "dropped",
+                    activity: null,
+                    closedAt: 100 + index,
+                  }),
+                );
+              } else {
+                tasks.push(
+                  task({
+                    id: `t-${index}`,
+                    key,
+                    projectId: proj.id,
+                    status: "done",
+                    activity: null,
+                    closedAt: 1,
+                    pinnedAt: 200 + index,
+                  }),
+                );
+                expectedPinnedKeys.push(key);
+                if (!proj.archived) expectedChipIds.push(proj.id);
+              }
+            });
+            const current = board({ projects, tasks });
+            const chips = projectChipsOf(current);
+            const expectedIds = expectedChipIds.length >= 2 ? [null, ...expectedChipIds] : [];
+            expect(chips.map((chip) => chip.id)).toEqual(expectedIds);
+            const rows = rowsOf(current, noFilter);
+            expect((rows.get("landed") ?? []).map((row) => row.task.key).sort()).toEqual(
+              expectedDoneKeys.sort(),
+            );
+            expect((rows.get("pinned") ?? []).map((row) => row.task.key).sort()).toEqual(
+              expectedPinnedKeys.sort(),
+            );
+          }
+        }
+      }
+    }
+  });
+
   it("finds a title with a curly apostrophe or quote from the plain one typed (FI3-930)", () => {
     const current = board({
       projects: [project()],
@@ -218,6 +349,18 @@ describe("the Tasks panel's rows", () => {
     expect(projectNameOf(current, task())).toBe("firstmate-3000");
     expect(projectNameOf(current, task({ projectId: "scratch" }))).toBe("Scratch");
     expect(projectNameOf(current, task({ projectId: "gone" }))).toBe("");
+  });
+
+  // INF-8452's review: the captain's answer "Show it under Working, marked
+  // first mate, Start off" names the row's mark as well as its group.
+  it("marks a task assigned to the first mate, handed or not, with the words first mate", () => {
+    const open = { status: "open" as const, activity: null };
+    expect(wordOf(task({ ...open, firstmate: "handed" }))).toBe("first mate");
+    expect(wordOf(task({ ...open, firstmate: "assigned" }))).toBe("first mate");
+    expect(wordOf(task({ ...open }))).toBe("");
+    expect(
+      wordOf(task({ ...open, firstmate: "assigned", flags: { ...task().flags, blocked: true } })),
+    ).toBe("blocked");
   });
 
   it("carries one dim word for an open row", () => {
@@ -627,7 +770,7 @@ describe("what the collapsed panel says it holds", () => {
           tasks: [
             task({ id: "a", waitingCardId: "card-a" }),
             task({ id: "b", status: "open", activity: null, waitingCardId: "card-b" }),
-            task({ id: "c" }),
+            task({ id: "c", activity: "running" }),
           ],
         }),
       ),
@@ -642,7 +785,7 @@ describe("what the collapsed panel says it holds", () => {
         ...task({ id, status: "open", activity: null, startPolicy: "on-request" }),
         startNotice: { reason: "its working copy could not be made" },
       }) as PanelTaskRow;
-    const working = task({ id: "w" });
+    const working = task({ id: "w", activity: "running" });
     expect(summaryOf(board({ tasks: [failed("f"), working] }))).toEqual([
       { text: "0 waiting", onRest: true },
       { text: "1 could not start" },
@@ -654,6 +797,15 @@ describe("what the collapsed panel says it holds", () => {
       { text: "1 waiting", strong: true },
       { text: "1 could not start" },
       { text: "1 working" },
+    ]);
+    // INF-9261: with idle Working it says all four, the most a rail takes.
+    expect(
+      summaryOf(board({ tasks: [failed("f"), working, task({ id: "i", activity: "idle" })] })),
+    ).toEqual([
+      { text: "0 waiting", onRest: true },
+      { text: "1 could not start" },
+      { text: "1 working" },
+      { text: "1 idle" },
     ]);
   });
 
@@ -677,7 +829,7 @@ describe("what the collapsed panel says it holds", () => {
     const tasks = [
       task({ id: "root", status: "open", activity: null, startPolicy: "on-request" }),
       task({ id: "middle", parentId: "root", status: "open", activity: null }),
-      task({ id: "leaf", parentId: "middle" }),
+      task({ id: "leaf", parentId: "middle", activity: "running" }),
       task({ id: "done", parentId: "middle", status: "done", activity: null }),
       task({ id: "waits", parentId: "root", waitingCardId: "card-w" }),
       task({ id: "dropped", parentId: "root", status: "dropped", activity: null }),
@@ -698,19 +850,50 @@ describe("what the collapsed panel says it holds", () => {
       projects: [project(), scratch],
       tasks: [
         task({ id: "a", waitingCardId: "card-a" }),
-        task({ id: "b" }),
+        task({ id: "b", activity: "running" }),
         task({ id: "c", projectId: "scratch", waitingCardId: "card-c" }),
-        task({ id: "d", projectId: "scratch" }),
+        task({ id: "d", projectId: "scratch", activity: "running" }),
         task({ id: "e", projectId: "scratch" }),
       ],
     });
     expect(summaryOf(current, "scratch")).toEqual([
       { text: "1 waiting", strong: true },
-      { text: "2 working" },
+      { text: "1 working" },
+      { text: "1 idle" },
     ]);
     expect(summaryOf(current, null)).toEqual([
       { text: "2 waiting", strong: true },
-      { text: "3 working" },
+      { text: "2 working" },
+      { text: "1 idle" },
+    ]);
+  });
+
+  // INF-9261's plan, the captain's "Split by color: ember counts crew working now, cyan the rest": the rest of Working
+  // splits by each row's mark, and the idle part is said only while any task is idle.
+  it("says how many work now and how many stand idle, by each row's mark", () => {
+    const posture = (id: string, workPosture: object) =>
+      task({ id, activity: "idle", ...({ workPosture } as object) });
+    const tasks = [
+      posture("turn", { state: "active", reason: "turn" }),
+      posture("job", { state: "active", reason: "job" }),
+      posture("guidance", { state: "active", reason: "guidance" }),
+      posture("settlement", { state: "active", reason: "settlement" }),
+      posture("checks", { state: "active", reason: "checks" }),
+      posture("batch", { state: "active", reason: "checks", batch: "waiting" }),
+      posture("dependency", { state: "idle", reason: "dependency" }),
+      posture("clock", { state: "idle", reason: "timed-wait" }),
+      posture("inactive", { state: "idle", reason: "inactive" }),
+      posture("paused", { state: "paused", reason: "access" }),
+      posture("unknown", { state: "unknown", reason: "unobserved" }),
+    ];
+    expect(summaryOf(board({ tasks }))).toEqual([
+      { text: "0 waiting" },
+      { text: "4 working" },
+      { text: "7 idle" },
+    ]);
+    expect(summaryOf(board({ tasks: tasks.slice(0, 2) }))).toEqual([
+      { text: "0 waiting" },
+      { text: "2 working" },
     ]);
   });
 });
@@ -1236,7 +1419,12 @@ describe("tasks resting at the end of Working (INF-7344)", () => {
       ["FI3-42", 1, "others"],
     ]);
   });
-  it("leaves resting tasks out of the collapsed list's working count, a clock wait counted", () => {
-    expect(summaryOf(board({ tasks }))).toEqual([{ text: "0 waiting" }, { text: "2 working" }]);
+  // INF-9261 keeps the clock wait counted, as idle beside a running check (the captain's "cyan the rest").
+  it("leaves resting tasks out of the collapsed list's counts, a clock wait counted as idle", () => {
+    expect(summaryOf(board({ tasks }))).toEqual([
+      { text: "0 waiting" },
+      { text: "0 working" },
+      { text: "2 idle" },
+    ]);
   });
 });

@@ -228,6 +228,7 @@ export function startHomeIntegrations(options: {
       }),
     now,
     push: (view) => options.emit("inf:integrations", view),
+    ruleChanged: () => options.crew().integrationAsks.redrawQuestions(),
   });
   integrationsChanged = () => integrations.changed();
   return {

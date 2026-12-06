@@ -71,7 +71,8 @@ const OPERATE_TOOLS = [
  * anything. `integrations` lists what the captain connected and
  * `use_integration` reads through one: a change there waits for the
  * captain's click on a card the host raises, not on the first mate's move
- * (docs/integrations.md). `open_work` reads open messages and cards back. */
+ * (docs/integrations.md). `open_work` reads open messages and cards back,
+ * and `read_more` the next page of a long answer another tool gave. */
 const READ_TOOLS = [
   "crew_status",
   "supervision_log",
@@ -82,6 +83,7 @@ const READ_TOOLS = [
   "integrations",
   "use_integration",
   "open_work",
+  "read_more",
 ];
 /** Card hygiene: neutral inside any turn, and self-management on its own. */
 const BOOKKEEPING_TOOLS = ["close_card"];

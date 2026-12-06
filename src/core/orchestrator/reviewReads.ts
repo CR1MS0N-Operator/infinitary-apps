@@ -18,6 +18,7 @@ import type { Reviews } from "./reviews";
 export interface ReviewReadsHost {
   readonly options: CrewSupervisorOptions;
   reviewFacts: Reviews["reviewFacts"];
+  claimRepair: Reviews["claimRepair"];
   taskDelivery: CrewFacts["taskDelivery"];
 }
 
@@ -78,8 +79,20 @@ export class ReviewReads {
     return this.host.options.tasks.get(record.parentId);
   }
 
-  /** Refresh only between review turns; never move a checkout under a running reviewer. */
-  async refreshReview(task: TaskRuntime): Promise<string | undefined> {
+  /**
+   * Refresh only between review turns; never move a checkout under a running reviewer.
+   * A turn whose `rows` open a new conversation is served the assignment even when it
+   * is still the first one, unless the restart reason carries the review section itself:
+   * a review's carries only the rest of its brief (`CrewSessions.recordRestart`).
+   */
+  async refreshReview(
+    task: TaskRuntime,
+    rows: readonly number[] = [],
+  ): Promise<string | undefined> {
+    const restarted = rows.some((id) => {
+      const facts = this.host.options.inbox.get(id)?.facts;
+      return facts?.kind === "conversation-restart" && (!facts.brief || facts.reviewRest === true);
+    });
     const review = this.host.options.tasks.get(task.id);
     const builder = this.reviewBuilderOf(review);
     if (!review || !builder) return undefined;
@@ -97,7 +110,9 @@ export class ReviewReads {
       if (firstAssignment) return undefined;
       throw caught;
     });
-    if (!facts || (firstAssignment && facts.headSha === review.delivery?.headSha)) return undefined;
+    if (!facts) return restarted ? review.prompt || undefined : undefined;
+    if (firstAssignment && !restarted && facts.headSha === review.delivery?.headSha)
+      return undefined;
     this.host.options.tasks.delivery.recordChangeEvidence(review.id, {
       validationAssignment: validationAssignment(builder.delivery?.liveValidation, facts.headSha),
     });
@@ -136,6 +151,8 @@ export class ReviewReads {
       );
       storeFilesTree(this.host.options.tasks, builder.id, facts.headSha, facts.filesTree);
     }
+    // A review assigned at a repair's version its crewmate declared unknown settles that repair.
+    if (facts.repair) this.host.claimRepair(builder.id, review.id, facts.headSha);
     // The scope set at commission holds for every turn (INF-401).
     const passedHead = review.delivery?.passedHead;
     const brief = renderReviewBrief(

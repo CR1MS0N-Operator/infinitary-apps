@@ -10,9 +10,12 @@ import {
   writeFileSync,
 } from "node:fs";
 import { dirname, join } from "node:path";
+import Ajv2020 from "ajv/dist/2020";
 import { describe, expect, it } from "vitest";
 import { fakeBinding } from "../../../tests/helpers/fakeSession";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
+import { repoDeliverySchema } from "../../shared/repos";
+import { rigorSchema } from "../../shared/rigor";
 import { CLEANUP_LOOK_OFFER, type RunbookFacts, runbookMatches } from "../../shared/runbooks";
 import { crewmateSessionSpec } from "../orchestrator/crewSession";
 import { appPathsFor } from "../paths";
@@ -670,11 +673,12 @@ describe("runbooks over existing prompt and skill doors", () => {
       readFileSync(join(root, "lessons/skills/lessons/parts/quiz.html"), "utf8"),
     );
     books.set("lessons", false);
-    // A skill rides its runbook, not a care: the care runbook's, the programs', the secrets move's and the feedback report's stay.
+    // A skill rides its runbook, not a care: the care runbook's, the programs', the secrets move's, the kunchenguid/firstmate move's and the feedback report's stay.
     expect(books.crew(code).skills.map((skill) => skill.name)).toEqual([
       "careful-change",
       "programs",
       "bring-secrets",
+      "from-firstmate",
       "feedback-report",
     ]);
   });
@@ -855,6 +859,116 @@ describe("runbooks over existing prompt and skill doors", () => {
     books.set("bring-secrets", false);
     expect(books.crew(look).skills.map((entry) => entry.name)).not.toContain("bring-secrets");
   });
+  // Intent: INF-9424's approved plan, part 2, with the captain's approval note labeling it
+  // kunchenguid/firstmate. Fixtures: the real bundle, Runbooks, stageRunbookSkills and real
+  // crewmate session specs. Verifies order after bring-secrets, default-on state, first-mate
+  // guide served only while on, no crew section leaked into ordinary prompts, all five skill files
+  // staged byte-for-byte, and that inventory.schema.json compiles under Ajv2020 and uses the
+  // delivery and rigor values project-setup accepts.
+  it("places from-firstmate after bring-secrets, serves only its guide by default, and stages its skill whole", async () => {
+    const { books } = fixture();
+    expect(BUILTIN_RUNBOOK_ORDER.indexOf("from-firstmate")).toBe(
+      BUILTIN_RUNBOOK_ORDER.indexOf("bring-secrets") + 1,
+    );
+    const listed = books.list().find((entry) => entry.id === "from-firstmate");
+    expect(listed?.enabled).toBe(true);
+    expect(listed?.name).toBe("Moving from kunchenguid/firstmate");
+
+    const guide = readFileSync(join(root, "from-firstmate/guide.md"), "utf8").trim();
+    expect(books.firstmate().text).toContain(guide);
+
+    const skillRoot = join(root, "from-firstmate/skills/from-firstmate");
+    const files = readdirSync(skillRoot).sort();
+    expect(files).toEqual([
+      "SKILL.md",
+      "home.md",
+      "inventory.schema.json",
+      "live-work.md",
+      "mapping.md",
+    ]);
+
+    const guidance = files
+      .filter((file) => file.endsWith(".md"))
+      .flatMap((file) =>
+        readFileSync(join(skillRoot, file), "utf8")
+          .replace(/^---[\s\S]*?---\n/, "")
+          .split("\n")
+          .map((line) => line.trim())
+          .filter((line) => line.length > 30),
+      );
+    const look: RunbookFacts = { ...code, kind: "plan", place: "personal", project: undefined };
+    for (const backend of ["pi", "claude"] as const) {
+      const binding = backend === "pi" ? fakeBinding("test") : { backend, accountId: "test" };
+      for (const facts of [code, look]) {
+        const base = crewmateSessionSpec(
+          appPathsFor(root),
+          {
+            taskId: "task-1",
+            machineId: "local",
+            cwd: root,
+            runbookText: books.crew({ ...facts, backend }).text,
+            procedure: { delivery: "direct-pr", rigor: "standard" },
+          },
+          binding,
+        ).instructions.base;
+        for (const line of guidance) expect(base).not.toContain(line);
+      }
+    }
+
+    const staged = await stageRunbookSkills(
+      books.crew(look).skills,
+      join(scratchDir("inf-from-firstmate-"), "skills"),
+    );
+    const skill = staged.find((entry) => entry.name === "from-firstmate");
+    expect(skill).toBeDefined();
+    for (const file of files) {
+      expect(readFileSync(join(skill?.dir ?? "", file))).toEqual(
+        readFileSync(join(skillRoot, file)),
+      );
+    }
+
+    const schema = JSON.parse(readFileSync(join(skillRoot, "inventory.schema.json"), "utf8")) as {
+      properties: {
+        projects: {
+          items: {
+            properties: {
+              delivery: { enum: string[] };
+              rigor: { enum: string[] };
+            };
+          };
+        };
+      };
+    };
+    const ajv = new Ajv2020({ allErrors: true, strict: false, validateFormats: false });
+    const validate = ajv.compile(schema);
+    expect(
+      validate({
+        homes: [{ path: "/tmp/fm", role: "first", reached: true }],
+        projects: [
+          {
+            name: "shop",
+            folder: "/tmp/fm/projects/shop",
+            origin: "https://github.com/acme/shop.git",
+            posture: "none",
+            landing: "clone",
+            delivery: "direct-pr",
+            autonomy: false,
+            rigor: "reviewed",
+          },
+        ],
+        notReached: [],
+      }),
+    ).toBe(true);
+    expect(validate({ homes: [], projects: [{ name: "shop" }], notReached: [] })).toBe(false);
+    const projectProps = schema.properties.projects.items.properties;
+    for (const delivery of projectProps.delivery.enum)
+      expect(repoDeliverySchema.options).toContain(delivery);
+    expect(projectProps.rigor.enum).toEqual([...rigorSchema.options]);
+
+    books.set("from-firstmate", false);
+    expect(books.firstmate().text).not.toContain(guide);
+    expect(books.crew(look).skills.map((entry) => entry.name)).not.toContain("from-firstmate");
+  });
   // Intent: the approved plan for batches of your own puts the accounting of every failed test
   // against every change in the batch into the repair's guidance, with its three exits.
   // Exercise the real bundle-to-work-computer skill door, not a source-file presence check.
@@ -874,6 +988,40 @@ describe("runbooks over existing prompt and skill doors", () => {
     );
     books.set("batches", false);
     expect(books.crew(repairing).skills.map((skill) => skill.name)).not.toContain("batch-repair");
+  });
+  // Intent: INF-8414's approved plan with the captain's words, "the fix should only apply to
+  // users who also do careful review on their batch repairs": the batch's run as a fix's
+  // delivery check reaches only a Careful task on batched pull requests, after the Careful
+  // section it overrides, and its review words reach only reviews, while the runbook is on.
+  it("serves the held batch's Careful fix section only to Careful batched crew, and its review section only to reviews", () => {
+    const { books, db } = fixture();
+    const careful = readFileSync(join(root, "batches/careful.md"), "utf8").trim();
+    const review = readFileSync(join(root, "batches/review.md"), "utf8").trim();
+    const repairing = { ...code, kind: "fix" as const, delivery: "queue-pr" as const };
+    const reviewing = { ...code, kind: "review" as const, care: "none" as const };
+    expect(books.crew({ ...repairing, care: "reviewed" }).text).not.toContain(careful);
+    expect(books.crew(reviewing).text).not.toContain(review);
+    books.set("batches", true);
+    for (const backend of ["pi", "claude"]) {
+      const sections = books.crewSections({ ...repairing, backend, care: "reviewed" });
+      expect(sections).toContain(careful);
+      const carefulCare = (
+        JSON.parse(readFileSync(join(root, "care/careful.json"), "utf8")) as string
+      ).trim();
+      expect(sections.indexOf(carefulCare)).toBeLessThan(sections.indexOf(careful));
+      expect(sections).not.toContain(review);
+      for (const care of ["quick", "standard"] as const)
+        expect(books.crewSections({ ...repairing, backend, care })).not.toContain(careful);
+      expect(
+        books.crewSections({ ...repairing, backend, care: "reviewed", delivery: "direct-pr" }),
+      ).not.toContain(careful);
+      expect(books.crewSections({ ...reviewing, backend })).toContain(review);
+      expect(books.crewSections({ ...reviewing, backend })).not.toContain(careful);
+    }
+    books.set("batches", false);
+    const off = new Runbooks(root, new SettingsStore(db));
+    expect(off.crew({ ...repairing, care: "reviewed" }).text).not.toContain(careful);
+    expect(off.crew(reviewing).text).not.toContain(review);
   });
   // Intent: the team queue's removal renamed this runbook from `queue` to `batches`; a person
   // who turned Batched pull requests off keeps it off. The fixture is the setting an earlier

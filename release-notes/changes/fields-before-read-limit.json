@@ -1,0 +1,14 @@
+{
+  "entries": [
+    {
+      "id": "fields-before-read-limit",
+      "kind": "fix",
+      "area": "crewmates",
+      "title": "Crewmates read long lists from where your project lives in fewer steps",
+      "body": "When a crewmate asks GitHub, GitLab or Bitbucket for only some details of a long list, such as each issue's number and state, the size limit now counts only those details. The list arrives at the page size the crewmate asked for, instead of in many small pages or not at all.",
+      "noPicture": "This changes how much of a background read reaches a crewmate, not a view or control.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

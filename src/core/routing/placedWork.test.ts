@@ -1,7 +1,8 @@
 import { AUTOMATIC_COMPUTER } from "@shared/placement";
-import type { QuotaProviderView, QuotaSnapshotView } from "@shared/quota";
+import type { QuotaProviderView } from "@shared/quota";
 import type { RepoView } from "@shared/repos";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { computerSelectors } from "../../../tests/helpers/accountSelectors";
 import { fakeCrewmate, setup } from "../../../tests/helpers/crewHarness";
 import { freshDatabase } from "../../../tests/helpers/database";
 import { AT, CODEX, FINISHED, GROK, row, snapshot } from "../../../tests/helpers/placedWorkRecord";
@@ -367,6 +368,7 @@ describe("INF-443 learned placed-work ranking", () => {
       placementRequirements: { systems: ["macos"], chips: ["arm64"] },
     } as RepoView;
     const placement = new AutomaticPlacement({
+      selectors: () => computerSelectors(() => null),
       tasks: w.tasks,
       resources: feed,
       work,
@@ -710,6 +712,86 @@ describe("INF-443 learned placed-work ranking", () => {
     expect(unread).toEqual({ provider: "grok", id: GROK.id, label: GROK.name });
     const [spent] = w.scores.catalog([model], rows, AT, () => "home-grok", w.scores.data(AT));
     expect(spent).toMatchObject({ accountId: "home-grok", effectivePercentRemaining: 0 });
+    w.db.close();
+  });
+});
+
+// The captain's ask (docs/subscriptions-tab.md, "Use on"): a task whose
+// project's only allowed account is spent waits as spent allowance does,
+// and never binds an account whose Use on leaves its project out.
+describe("a task whose project's allowed account has no room", () => {
+  function limitedRouter(onSpentAt: (providers: string[], deviceId?: string) => void) {
+    const w = world();
+    const rows = [row("grok", "home-grok", 84), row("grok", "mini-grok", 0)];
+    const catalog = buildModelsCatalog([GROK], rows, new Date(AT).toISOString(), AT);
+    const useOn: Record<string, readonly string[] | undefined> = {
+      "home-grok": ["project-other"],
+      "mini-grok": undefined,
+    };
+    const accounts = new AccountSelector({
+      decisions: w.decisions,
+      placedWork: w.scores,
+      quota: { latest: () => snapshot(AT, rows) },
+      flagshipAccountId: () => null,
+      pool: {
+        list: () =>
+          ["home-grok", "mini-grok"].map((id) => ({
+            id,
+            providerId: "xai",
+            label: id,
+            enabled: true,
+          })),
+        connectedSync: () => true,
+        withheldReason: () => undefined,
+        pinnedAccount: () => undefined,
+        markSelected: () => {},
+        limitedToSync: (id) => useOn[id],
+      },
+      projectOf: () => "project-site",
+    });
+    const router = new Router({
+      settings: w.settings,
+      decisions: w.decisions,
+      placedWork: w.scores,
+      quota: { latestModels: () => catalog, latest: () => snapshot(AT, rows) } as QuotaService,
+      availableModels: () => [GROK],
+      crewAccount: (provider, model, placed, taskId) =>
+        accounts.crewAccount(provider, model, placed, taskId),
+      onSpentAt,
+    });
+    return { w, accounts, router, useOn };
+  }
+
+  it("waits on its allowed account's spent allowance and binds no left-out account", async () => {
+    const onSpentAt = vi.fn();
+    const { w, accounts, router } = limitedRouter(onSpentAt);
+    w.seed("waiting");
+    const routed = router.decide(
+      "waiting",
+      "Build",
+      { kind: "implement", basis: "plan", basis_verified: true },
+      { placed: w.scores.data(AT) },
+    );
+    // The model reads the allowed account's spent allowance: nothing is
+    // chosen, and the run-out path hears which provider's allowance holds it.
+    expect(routed.choice).toBeUndefined();
+    expect(onSpentAt).toHaveBeenCalledWith(["xai"], undefined);
+    expect(await accounts.selectForSpawn("waiting", "xai", { model: GROK.id })).toBeUndefined();
+    w.db.close();
+  });
+
+  it("starts on the other account once its Use on lists the project", async () => {
+    const { w, accounts, router, useOn } = limitedRouter(() => {});
+    w.seed("waiting");
+    useOn["home-grok"] = ["project-other", "project-site"];
+    const routed = router.decide(
+      "waiting",
+      "Build",
+      { kind: "implement", basis: "plan", basis_verified: true },
+      { placed: w.scores.data(AT) },
+    );
+    expect(routed.choice?.id).toBe(GROK.id);
+    expect(await accounts.selectForSpawn("waiting", "xai", { model: GROK.id })).toBe("home-grok");
     w.db.close();
   });
 });

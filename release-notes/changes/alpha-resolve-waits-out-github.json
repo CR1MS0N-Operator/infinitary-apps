@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "alpha-resolve-waits-out-github",
+      "reason": "Release workflow only: the alpha cut's resolve job waits out a GitHub server error for up to 30 minutes instead of failing on the first one; nothing in the app changes."
+    }
+  ]
+}

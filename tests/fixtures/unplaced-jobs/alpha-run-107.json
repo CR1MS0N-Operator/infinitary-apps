@@ -1,0 +1,768 @@
+{
+  "run": {
+    "conclusion": "failure",
+    "event": "workflow_dispatch",
+    "head_branch": "main",
+    "head_repository": {
+      "full_name": "infinitary-labs/infinitary-apps"
+    },
+    "head_sha": "6bdb729dca2d697f384ec110f6ff61db1768810d",
+    "id": 46892538067,
+    "name": "Alpha from main run 107",
+    "path": ".github/workflows/release.yml",
+    "repository": {
+      "full_name": "infinitary-labs/infinitary-apps"
+    },
+    "run_attempt": 1,
+    "run_number": 106,
+    "status": "completed"
+  },
+  "jobs": [
+    {
+      "conclusion": "success",
+      "id": 143500192067,
+      "labels": ["ubuntu-24.04"],
+      "name": "Automatic alpha · Select source and version",
+      "run_attempt": 1,
+      "run_id": 46892538067,
+      "runner_id": 1000058160,
+      "runner_name": "GitHub Actions 1000058160",
+      "status": "completed",
+      "steps": [
+        {
+          "conclusion": "success",
+          "name": "Set up job",
+          "number": 1,
+          "status": "completed"
+        }
+      ]
+    },
+    {
+      "conclusion": "success",
+      "id": 143500962341,
+      "labels": ["ubuntu-24.04"],
+      "name": "Automatic alpha · Watch for a stop",
+      "run_attempt": 1,
+      "run_id": 46892538067,
+      "runner_id": 1000058161,
+      "runner_name": "GitHub Actions 1000058161",
+      "status": "completed",
+      "steps": [
+        {
+          "conclusion": "success",
+          "name": "Set up job",
+          "number": 1,
+          "status": "completed"
+        }
+      ]
+    },
+    {
+      "conclusion": "success",
+      "id": 143500962454,
+      "labels": ["ubuntu-24.04"],
+      "name": "Automatic alpha · Check compatible phone release",
+      "run_attempt": 1,
+      "run_id": 46892538067,
+      "runner_id": 1000058162,
+      "runner_name": "GitHub Actions 1000058162",
+      "status": "completed",
+      "steps": [
+        {
+          "conclusion": "success",
+          "name": "Set up job",
+          "number": 1,
+          "status": "completed"
+        }
+      ]
+    },
+    {
+      "conclusion": "success",
+      "id": 143501798565,
+      "labels": ["ubuntu-24.04"],
+      "name": "Automatic alpha · Check release notes",
+      "run_attempt": 1,
+      "run_id": 46892538067,
+      "runner_id": 1000058164,
+      "runner_name": "GitHub Actions 1000058164",
+      "status": "completed",
+      "steps": [
+        {
+          "conclusion": "success",
+          "name": "Set up job",
+          "number": 1,
+          "status": "completed"
+        }
+      ]
+    },
+    {
+      "conclusion": "success",
+      "id": 143501798765,
+      "labels": ["ubuntu-24.04"],
+      "name": "Automatic alpha · Check release notes · catalog",
+      "run_attempt": 1,
+      "run_id": 46892538067,
+      "runner_id": 1000058163,
+      "runner_name": "GitHub Actions 1000058163",
+      "status": "completed",
+      "steps": [
+        {
+          "conclusion": "success",
+          "name": "Set up job",
+          "number": 1,
+          "status": "completed"
+        }
+      ]
+    },
+    {
+      "conclusion": "success",
+      "id": 143502531993,
+      "labels": ["ubuntu-24.04"],
+      "name": "Automatic alpha · Desktop checks / Automatic alpha · Check verification request",
+      "run_attempt": 1,
+      "run_id": 46892538067,
+      "runner_id": 1000058165,
+      "runner_name": "GitHub Actions 1000058165",
+      "status": "completed",
+      "steps": [
+        {
+          "conclusion": "success",
+          "name": "Set up job",
+          "number": 1,
+          "status": "completed"
+        }
+      ]
+    },
+    {
+      "conclusion": "success",
+      "id": 143502532568,
+      "labels": ["ubuntu-24.04"],
+      "name": "Automatic alpha · Linux packages / Automatic alpha · Build Linux packages",
+      "run_attempt": 1,
+      "run_id": 46892538067,
+      "runner_id": 1000058166,
+      "runner_name": "GitHub Actions 1000058166",
+      "status": "completed",
+      "steps": [
+        {
+          "conclusion": "success",
+          "name": "Set up job",
+          "number": 1,
+          "status": "completed"
+        }
+      ]
+    },
+    {
+      "conclusion": "success",
+      "id": 143502532845,
+      "labels": ["windows-2025"],
+      "name": "Automatic alpha · Windows installer / Automatic alpha · Build the Windows installer",
+      "run_attempt": 1,
+      "run_id": 46892538067,
+      "runner_id": 1000058167,
+      "runner_name": "GitHub Actions 1000058167",
+      "status": "completed",
+      "steps": [
+        {
+          "conclusion": "success",
+          "name": "Set up job",
+          "number": 1,
+          "status": "completed"
+        }
+      ]
+    },
+    {
+      "conclusion": "success",
+      "id": 143502533538,
+      "labels": ["mini-mac-release-sign"],
+      "name": "Automatic alpha · Build, sign and notarize (Mac)",
+      "run_attempt": 1,
+      "run_id": 46892538067,
+      "runner_id": 5209,
+      "runner_name": "runner-up-mini-real-1796218563",
+      "status": "completed",
+      "steps": [
+        {
+          "conclusion": "success",
+          "name": "Set up job",
+          "number": 1,
+          "status": "completed"
+        }
+      ]
+    },
+    {
+      "conclusion": "skipped",
+      "id": 143502534628,
+      "labels": [],
+      "name": "Automatic alpha · Signed installer publication gate",
+      "run_attempt": 1,
+      "run_id": 46892538067,
+      "runner_id": null,
+      "runner_name": null,
+      "status": "completed",
+      "steps": []
+    },
+    {
+      "conclusion": "success",
+      "id": 143502617801,
+      "labels": ["macos-15"],
+      "name": "Automatic alpha · Desktop checks / Automatic alpha · Parallel journeys (Mac; group 3/4)",
+      "run_attempt": 1,
+      "run_id": 46892538067,
+      "runner_id": 1000058168,
+      "runner_name": "GitHub Actions 1000058168",
+      "status": "completed",
+      "steps": [
+        {
+          "conclusion": "success",
+          "name": "Set up job",
+          "number": 1,
+          "status": "completed"
+        }
+      ]
+    },
+    {
+      "conclusion": "success",
+      "id": 143502617804,
+      "labels": ["mini-mac-release-split"],
+      "name": "Automatic alpha · Desktop checks / Automatic alpha · Desktop journeys (Mac; group 1/2)",
+      "run_attempt": 1,
+      "run_id": 46892538067,
+      "runner_id": 5210,
+      "runner_name": "runner-up-mac-m6-16gb-3-vm-1796218566",
+      "status": "completed",
+      "steps": [
+        {
+          "conclusion": "success",
+          "name": "Set up job",
+          "number": 1,
+          "status": "completed"
+        }
+      ]
+    },
+    {
+      "conclusion": "success",
+      "id": 143502618069,
+      "labels": ["macos-15"],
+      "name": "Automatic alpha · Desktop checks / Automatic alpha · Parallel journeys (Mac; group 4/4)",
+      "run_attempt": 1,
+      "run_id": 46892538067,
+      "runner_id": 1000058181,
+      "runner_name": "GitHub Actions 1000058181",
+      "status": "completed",
+      "steps": [
+        {
+          "conclusion": "success",
+          "name": "Set up job",
+          "number": 1,
+          "status": "completed"
+        }
+      ]
+    },
+    {
+      "conclusion": "success",
+      "id": 143502618229,
+      "labels": ["macos-15"],
+      "name": "Automatic alpha · Desktop checks / Automatic alpha · Parallel journeys (Mac; group 1/4)",
+      "run_attempt": 1,
+      "run_id": 46892538067,
+      "runner_id": 1000058182,
+      "runner_name": "GitHub Actions 1000058182",
+      "status": "completed",
+      "steps": [
+        {
+          "conclusion": "success",
+          "name": "Set up job",
+          "number": 1,
+          "status": "completed"
+        }
+      ]
+    },
+    {
+      "conclusion": "success",
+      "id": 143502618245,
+      "labels": ["mini-mac-release-split"],
+      "name": "Automatic alpha · Desktop checks / Automatic alpha · Desktop journeys (Mac; group 2/2)",
+      "run_attempt": 1,
+      "run_id": 46892538067,
+      "runner_id": 5211,
+      "runner_name": "runner-up-mac-m6-16gb-0-vm-1796218714",
+      "status": "completed",
+      "steps": [
+        {
+          "conclusion": "success",
+          "name": "Set up job",
+          "number": 1,
+          "status": "completed"
+        }
+      ]
+    },
+    {
+      "conclusion": "cancelled",
+      "id": 143502618323,
+      "labels": ["macos-15"],
+      "name": "Automatic alpha · Desktop checks / Automatic alpha · Parallel journeys (Mac; group 2/4)",
+      "run_attempt": 1,
+      "run_id": 46892538067,
+      "runner_id": 0,
+      "runner_name": "",
+      "status": "completed",
+      "steps": []
+    },
+    {
+      "conclusion": "success",
+      "id": 143502618622,
+      "labels": ["ubuntu-24.04"],
+      "name": "Automatic alpha · Desktop checks / Automatic alpha · Linux journeys / Automatic alpha · App journeys (Linux; parallel group 4/6)",
+      "run_attempt": 1,
+      "run_id": 46892538067,
+      "runner_id": 1000058172,
+      "runner_name": "GitHub Actions 1000058172",
+      "status": "completed",
+      "steps": [
+        {
+          "conclusion": "success",
+          "name": "Set up job",
+          "number": 1,
+          "status": "completed"
+        }
+      ]
+    },
+    {
+      "conclusion": "success",
+      "id": 143502618783,
+      "labels": ["ubuntu-24.04"],
+      "name": "Automatic alpha · Desktop checks / Automatic alpha · Linux journeys / Automatic alpha · App journeys (Linux; parallel group 3/6)",
+      "run_attempt": 1,
+      "run_id": 46892538067,
+      "runner_id": 1000058173,
+      "runner_name": "GitHub Actions 1000058173",
+      "status": "completed",
+      "steps": [
+        {
+          "conclusion": "success",
+          "name": "Set up job",
+          "number": 1,
+          "status": "completed"
+        }
+      ]
+    },
+    {
+      "conclusion": "success",
+      "id": 143502618785,
+      "labels": ["ubuntu-24.04"],
+      "name": "Automatic alpha · Desktop checks / Automatic alpha · Linux journeys / Automatic alpha · App journeys (Linux; parallel group 1/6)",
+      "run_attempt": 1,
+      "run_id": 46892538067,
+      "runner_id": 1000058175,
+      "runner_name": "GitHub Actions 1000058175",
+      "status": "completed",
+      "steps": [
+        {
+          "conclusion": "success",
+          "name": "Set up job",
+          "number": 1,
+          "status": "completed"
+        }
+      ]
+    },
+    {
+      "conclusion": "success",
+      "id": 143502618955,
+      "labels": ["ubuntu-24.04"],
+      "name": "Automatic alpha · Desktop checks / Automatic alpha · Linux journeys / Automatic alpha · App journeys (Linux; serial group 1/3)",
+      "run_attempt": 1,
+      "run_id": 46892538067,
+      "runner_id": 1000058176,
+      "runner_name": "GitHub Actions 1000058176",
+      "status": "completed",
+      "steps": [
+        {
+          "conclusion": "success",
+          "name": "Set up job",
+          "number": 1,
+          "status": "completed"
+        }
+      ]
+    },
+    {
+      "conclusion": "success",
+      "id": 143502618980,
+      "labels": ["ubuntu-24.04"],
+      "name": "Automatic alpha · Desktop checks / Automatic alpha · Linux journeys / Automatic alpha · App journeys (Linux; serial group 3/3)",
+      "run_attempt": 1,
+      "run_id": 46892538067,
+      "runner_id": 1000058174,
+      "runner_name": "GitHub Actions 1000058174",
+      "status": "completed",
+      "steps": [
+        {
+          "conclusion": "success",
+          "name": "Set up job",
+          "number": 1,
+          "status": "completed"
+        }
+      ]
+    },
+    {
+      "conclusion": "success",
+      "id": 143502619015,
+      "labels": ["ubuntu-24.04"],
+      "name": "Automatic alpha · Desktop checks / Automatic alpha · Linux journeys / Automatic alpha · App journeys (Linux; parallel group 6/6)",
+      "run_attempt": 1,
+      "run_id": 46892538067,
+      "runner_id": 1000058179,
+      "runner_name": "GitHub Actions 1000058179",
+      "status": "completed",
+      "steps": [
+        {
+          "conclusion": "success",
+          "name": "Set up job",
+          "number": 1,
+          "status": "completed"
+        }
+      ]
+    },
+    {
+      "conclusion": "success",
+      "id": 143502619029,
+      "labels": ["ubuntu-24.04"],
+      "name": "Automatic alpha · Desktop checks / Automatic alpha · Linux journeys / Automatic alpha · App journeys (Linux; parallel group 5/6)",
+      "run_attempt": 1,
+      "run_id": 46892538067,
+      "runner_id": 1000058177,
+      "runner_name": "GitHub Actions 1000058177",
+      "status": "completed",
+      "steps": [
+        {
+          "conclusion": "success",
+          "name": "Set up job",
+          "number": 1,
+          "status": "completed"
+        }
+      ]
+    },
+    {
+      "conclusion": "success",
+      "id": 143502619045,
+      "labels": ["ubuntu-24.04"],
+      "name": "Automatic alpha · Desktop checks / Automatic alpha · Linux journeys / Automatic alpha · App journeys (Linux; parallel group 2/6)",
+      "run_attempt": 1,
+      "run_id": 46892538067,
+      "runner_id": 1000058178,
+      "runner_name": "GitHub Actions 1000058178",
+      "status": "completed",
+      "steps": [
+        {
+          "conclusion": "success",
+          "name": "Set up job",
+          "number": 1,
+          "status": "completed"
+        }
+      ]
+    },
+    {
+      "conclusion": "success",
+      "id": 143502619244,
+      "labels": ["ubuntu-24.04"],
+      "name": "Automatic alpha · Desktop checks / Automatic alpha · Linux journeys / Automatic alpha · App journeys (Linux; serial group 2/3)",
+      "run_attempt": 1,
+      "run_id": 46892538067,
+      "runner_id": 1000058180,
+      "runner_name": "GitHub Actions 1000058180",
+      "status": "completed",
+      "steps": [
+        {
+          "conclusion": "success",
+          "name": "Set up job",
+          "number": 1,
+          "status": "completed"
+        }
+      ]
+    },
+    {
+      "conclusion": "skipped",
+      "id": 143502619475,
+      "labels": [],
+      "name": "Automatic alpha · Desktop checks / Automatic alpha · Linux startup",
+      "run_attempt": 1,
+      "run_id": 46892538067,
+      "runner_id": null,
+      "runner_name": null,
+      "status": "completed",
+      "steps": []
+    },
+    {
+      "conclusion": "skipped",
+      "id": 143502620234,
+      "labels": [],
+      "name": "Automatic alpha · Desktop checks / Automatic alpha · Signed installer checks",
+      "run_attempt": 1,
+      "run_id": 46892538067,
+      "runner_id": null,
+      "runner_name": null,
+      "status": "completed",
+      "steps": []
+    },
+    {
+      "conclusion": "skipped",
+      "id": 143502620324,
+      "labels": ["ubuntu-24.04"],
+      "name": "Automatic alpha · Desktop checks / format(matrix.shards > 1 && '{0} · {1} (Linux; group {2}/{3})' || '{0} · {1} (Linux)', inputs.trigger || 'Manual request', matrix.tests, matrix.shard, matrix.shards)",
+      "run_attempt": 1,
+      "run_id": 46892538067,
+      "runner_id": null,
+      "runner_name": null,
+      "status": "completed",
+      "steps": []
+    },
+    {
+      "conclusion": "skipped",
+      "id": 143502620629,
+      "labels": ["ubuntu-24.04"],
+      "name": "Automatic alpha · Desktop checks / ${{ (inputs.trigger || 'Manual request') }} · Confirm failed ${{ matrix.group }}",
+      "run_attempt": 1,
+      "run_id": 46892538067,
+      "runner_id": null,
+      "runner_name": null,
+      "status": "completed",
+      "steps": []
+    },
+    {
+      "conclusion": "success",
+      "id": 143507553285,
+      "labels": ["shell-pc-win11"],
+      "name": "Automatic alpha · Windows installer / Automatic alpha · Install and run the Windows app (fresh Windows 11)",
+      "run_attempt": 1,
+      "run_id": 46892538067,
+      "runner_id": 5212,
+      "runner_name": "runner-up-pc-win11-1-1796219035",
+      "status": "completed",
+      "steps": [
+        {
+          "conclusion": "success",
+          "name": "Set up job",
+          "number": 1,
+          "status": "completed"
+        }
+      ]
+    },
+    {
+      "conclusion": "skipped",
+      "id": 143507555133,
+      "labels": ["shell-pc-win11"],
+      "name": "Automatic alpha · Windows installer / ${{ ((inputs.trigger || 'Manual request')) }} · Update the Windows app on ${{ matrix.channel }} (fresh Windows 11${{ ((((strategy.job-total > 2) && format('; round {0}', matrix.round)) || '')) }})",
+      "run_attempt": 1,
+      "run_id": 46892538067,
+      "runner_id": null,
+      "runner_name": null,
+      "status": "completed",
+      "steps": []
+    },
+    {
+      "conclusion": "success",
+      "id": 143509104972,
+      "labels": ["ubuntu-24.04"],
+      "name": "Automatic alpha · Linux packages / Automatic alpha · Install and run AppImage (Fedora; latest image)",
+      "run_attempt": 1,
+      "run_id": 46892538067,
+      "runner_id": 1000058190,
+      "runner_name": "GitHub Actions 1000058190",
+      "status": "completed",
+      "steps": [
+        {
+          "conclusion": "success",
+          "name": "Set up job",
+          "number": 1,
+          "status": "completed"
+        }
+      ]
+    },
+    {
+      "conclusion": "success",
+      "id": 143509105056,
+      "labels": ["ubuntu-24.04"],
+      "name": "Automatic alpha · Linux packages / Automatic alpha · Install and run package (Ubuntu 24.04 host)",
+      "run_attempt": 1,
+      "run_id": 46892538067,
+      "runner_id": 1000058186,
+      "runner_name": "GitHub Actions 1000058186",
+      "status": "completed",
+      "steps": [
+        {
+          "conclusion": "success",
+          "name": "Set up job",
+          "number": 1,
+          "status": "completed"
+        }
+      ]
+    },
+    {
+      "conclusion": "success",
+      "id": 143509105194,
+      "labels": ["ubuntu-24.04"],
+      "name": "Automatic alpha · Linux packages / Automatic alpha · Install and run package (Arch; latest image)",
+      "run_attempt": 1,
+      "run_id": 46892538067,
+      "runner_id": 1000058193,
+      "runner_name": "GitHub Actions 1000058193",
+      "status": "completed",
+      "steps": [
+        {
+          "conclusion": "success",
+          "name": "Set up job",
+          "number": 1,
+          "status": "completed"
+        }
+      ]
+    },
+    {
+      "conclusion": "success",
+      "id": 143509105204,
+      "labels": ["ubuntu-24.04"],
+      "name": "Automatic alpha · Linux packages / Automatic alpha · Install and run package (Nix on Ubuntu 24.04)",
+      "run_attempt": 1,
+      "run_id": 46892538067,
+      "runner_id": 1000058189,
+      "runner_name": "GitHub Actions 1000058189",
+      "status": "completed",
+      "steps": [
+        {
+          "conclusion": "success",
+          "name": "Set up job",
+          "number": 1,
+          "status": "completed"
+        }
+      ]
+    },
+    {
+      "conclusion": "success",
+      "id": 143509105205,
+      "labels": ["ubuntu-24.04"],
+      "name": "Automatic alpha · Linux packages / Automatic alpha · Install and run package (Ubuntu 26.04 container)",
+      "run_attempt": 1,
+      "run_id": 46892538067,
+      "runner_id": 1000058187,
+      "runner_name": "GitHub Actions 1000058187",
+      "status": "completed",
+      "steps": [
+        {
+          "conclusion": "success",
+          "name": "Set up job",
+          "number": 1,
+          "status": "completed"
+        }
+      ]
+    },
+    {
+      "conclusion": "success",
+      "id": 143509105251,
+      "labels": ["ubuntu-26.04"],
+      "name": "Automatic alpha · Linux packages / Automatic alpha · Install and run package (Ubuntu 26.04 host)",
+      "run_attempt": 1,
+      "run_id": 46892538067,
+      "runner_id": 1000058191,
+      "runner_name": "GitHub Actions 1000058191",
+      "status": "completed",
+      "steps": [
+        {
+          "conclusion": "success",
+          "name": "Set up job",
+          "number": 1,
+          "status": "completed"
+        }
+      ]
+    },
+    {
+      "conclusion": "success",
+      "id": 143509105464,
+      "labels": ["ubuntu-24.04"],
+      "name": "Automatic alpha · Linux packages / Automatic alpha · Install and run package (Fedora; latest image)",
+      "run_attempt": 1,
+      "run_id": 46892538067,
+      "runner_id": 1000058192,
+      "runner_name": "GitHub Actions 1000058192",
+      "status": "completed",
+      "steps": [
+        {
+          "conclusion": "success",
+          "name": "Set up job",
+          "number": 1,
+          "status": "completed"
+        }
+      ]
+    },
+    {
+      "conclusion": "success",
+      "id": 143509105613,
+      "labels": ["ubuntu-24.04"],
+      "name": "Automatic alpha · Linux packages / Automatic alpha · Install and run package (Ubuntu 24.04 container)",
+      "run_attempt": 1,
+      "run_id": 46892538067,
+      "runner_id": 1000058188,
+      "runner_name": "GitHub Actions 1000058188",
+      "status": "completed",
+      "steps": [
+        {
+          "conclusion": "success",
+          "name": "Set up job",
+          "number": 1,
+          "status": "completed"
+        }
+      ]
+    },
+    {
+      "conclusion": "skipped",
+      "id": 143600993963,
+      "labels": [],
+      "name": "Automatic alpha · Published-alpha update check",
+      "run_attempt": 1,
+      "run_id": 46892538067,
+      "runner_id": null,
+      "runner_name": null,
+      "status": "completed",
+      "steps": []
+    },
+    {
+      "conclusion": "skipped",
+      "id": 143600996234,
+      "labels": ["ubuntu-24.04"],
+      "name": "format(inputs.dry_run && '{0} · Preview uploads; upload nothing' || '{0} · Upload every download', needs.resolve.outputs.trigger)",
+      "run_attempt": 1,
+      "run_id": 46892538067,
+      "runner_id": null,
+      "runner_name": null,
+      "status": "completed",
+      "steps": []
+    },
+    {
+      "conclusion": "skipped",
+      "id": 143600997052,
+      "labels": ["mini-mac-release-light"],
+      "name": "format(inputs.dry_run && '{0} · Check every copy; switch nothing' || '{0} · Check every copy and switch downloads', needs.resolve.outputs.trigger)",
+      "run_attempt": 1,
+      "run_id": 46892538067,
+      "runner_id": null,
+      "runner_name": null,
+      "status": "completed",
+      "steps": []
+    },
+    {
+      "conclusion": "skipped",
+      "id": 143601605921,
+      "labels": ["ubuntu-24.04"],
+      "name": "${{ needs.resolve.outputs.trigger }} · Stop the cut (${{ matrix.job }})",
+      "run_attempt": 1,
+      "run_id": 46892538067,
+      "runner_id": null,
+      "runner_name": null,
+      "status": "completed",
+      "steps": []
+    }
+  ],
+  "annotations": {
+    "143502618323": [
+      "The job was not acquired by Runner of type hosted even after multiple attempts",
+      "Due to capacity constraints, jobs targeting macOS arm64 runners may experience longer queue times."
+    ]
+  }
+}

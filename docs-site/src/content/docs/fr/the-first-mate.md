@@ -1,5 +1,27 @@
 ---
-source: 17add309e1496974
+source:
+  start:
+    "92b4fe206b063c18"
+  "#what-your-first-mate-does":
+    "445bb8c333154838"
+  "#what-it-leaves-to-the-crew":
+    "b5449effe754d86b"
+  "#talking-to-your-first-mate":
+    "112ae9108f936249"
+  "#take-back-a-message":
+    "582900af3a0f234f"
+  "#add-pictures-and-files":
+    "db34374a8b8bda8c"
+  "#talk-instead-of-typing":
+    "78d2c6a8f9f154f6"
+  "#answer-it-on-a-card":
+    "82d07dfd17f22414"
+  "#the-whole-conversation":
+    "263cf06d77e02559"
+  "#choosing-its-model":
+    "72df05391e84e110"
+  "#keep-its-computer-on":
+    "08c683de7b7b2fe4"
 title: Le second
 description: Qui est votre second, ce qu’il fait et ne fait pas, comment lui parler et comment choisir le modèle avec lequel il répond.
 ---
@@ -26,7 +48,7 @@ Voir [Tâches et équipiers](/fr/tasks-and-crewmates/).
 
 Tapez dans la zone de message en bas de la fenêtre et envoyez.
 Vos deux derniers messages et les courtes réponses de votre second restent juste au-dessus de la zone.
-Une réponse que vous avez donnée sur une carte s’y affiche aussi.
+Une réponse que vous avez donnée sur une carte s’y affiche aussi, à côté d’une petite marque de carte et du titre de la carte.
 Le plus ancien des deux s’estompe après quelques secondes.
 Appuyez sur ces lignes pour lire [toute la conversation](#the-whole-conversation).
 
@@ -60,7 +82,7 @@ Maintenez le doigt sur le message pour **Annuler votre dernier message** ou **Mo
 Faites glisser des fichiers sur la zone de message, ou appuyez sur **Ajouter des fichiers**.
 Les images partent avec votre message jusqu’à 25 Mo au total, 5 Mo chacune, et les fichiers texte jusqu’à quatre.
 Le second voit les quatre premières images ; un équipier qu’il lance ou oriente depuis votre message les reçoit toutes.
-Pour les autres types de fichiers, comme un PDF, la zone ajoute l’emplacement du fichier sur votre ordinateur sous forme de texte, pour qu’un équipier puisse l’ouvrir là.
+Pour les autres types de fichiers, comme un PDF ou un fichier texte de plus de 5 Mo, la zone ajoute une pastille de fichier (jusqu’à 25 Mo au total) et garde une copie avec votre message ; un équipier lancé ou orienté depuis le message reçoit cette copie sur l’ordinateur où il tourne. Sur l’ordinateur de votre second ou sur un autre ordinateur qui exécute le travail, un fichier de plus de 25 Mo jusqu’à 1 Go (ou qui dépasse le budget de 25 Mo) devient une pastille qui reste sur son ordinateur sans rien copier à l’envoi, et l’équipier le copie à la demande depuis son emplacement ; sur un ordinateur qui contrôle seulement votre second, il est refusé avec un avis indiquant la limite de 25 Mo.
 
 ### Parler au lieu de taper {#talk-instead-of-typing}
 

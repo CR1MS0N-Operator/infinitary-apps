@@ -259,13 +259,15 @@ Focus the captain's own click had put there goes back through the frame's window
 ### A frame's links
 
 A link in a frame opens only through the host: the bridge turns a click or Enter on an `a[href]` into the one-way `link` message, and a card frame's host opens it in the browser (`openFrameLink` in `src/renderer/src/plugins/frames/frameLink.ts`).
-Every step that can stop it leaves one quiet line on the console, `[infinitary] link <address>: <what happened>`, and nothing on a surface.
+Every step that stops it leaves one quiet line on the console, `[infinitary] link <address>: <what happened>`.
+When the captain's own press on the shown card (or a past card or task record) hits an address the card gate (`isSafeCardHref`) or the main-process gate (`inf:app:open-external`) refuses, the card also shows a short notice in its attachment strip (`CardRefusedLink`) naming the refused address in mono with Copy and Dismiss, rather than failing silently to the console; an unadmitted or unfocused frame never raises that notice, and opening an allowed link or switching cards clears it.
 The window says it heard the frame (`FrameController.receive`), or why it dropped the message first: outside the envelope, from a document the frame no longer shows, or after the frame was gone.
-A card frame's host then says why it did not open it - not an address a card may open (`isSafeCardHref`), its card not the one on screen, or its frame not holding the window's focus, naming what held it (`whenFrameHoldsFocus`) - or that it is opening it, and why the system could not.
-The main process says when `inf:app:open-external` refuses an address or the system fails to open it.
+A card frame's host then says why it did not open it - not an address a card may open (`isSafeCardHref`), its card not the one on screen, or its frame not holding the window's focus, naming what held it (`whenFrameHoldsFocus`) - or that it is opening it, and why the main process refused or the system could not.
+The main process says when `inf:app:open-external` refuses an address (answering `{ ok: false, refused: true }`) or the system fails to open it.
 A click that leaves no line at all never became a `link` message in its frame.
 The window's lines are on its developer console, and on the Terminal for an app started from it with `ELECTRON_ENABLE_LOGGING=1`; the main process's are on the Terminal it was started from.
-`frameLink.test.ts` and `frameController.test.ts` pin each line, and `tests/e2e/card-facts-link.spec.ts` presses a fact strip's pull request link while the host refreshes the strip.
+`frameLink.test.ts` and `frameController.test.ts` pin each line and refusal callback, `tests/browser/card-refused-link.test.tsx` proves the card notice and Copy/Dismiss in the window, and `tests/e2e/card-facts-link.spec.ts` presses a fact strip's pull request link while the host refreshes the strip.
+On the phone, a body's link still checks `isSafeCardHref` before leaving the frame (`docs/ios.md`, "Cards on the phone"); surfacing a refused-link notice there waits for a follow-up.
 
 ### Frame scripts are their own compilation
 
@@ -311,7 +313,7 @@ The paragraphs that follow describe the behavior every shape it has had shares.
 It is the right rail's one `side-panel`, fed by `tasks.board`.
 It shows once the board holds an ask's record or a row it would list (`onRail` in `src/panels/now/rows.ts`, said with `rail.show`; FI3-1164), so a new profile's welcome, whose record is an answered question, docks it collapsed on the right, while a window with no tasks, or only the trail of app changes, keeps the rail zero-width, and `side-rails.spec.ts` stays pixel-identical with nothing open.
 Which rows it lists, and under which of its five groups (waiting on you, working, queued, backlog, done · 7d), is the one shared rule, `nowGroupsOf` in `src/shared/nowPanel.ts`, which the folder imports from `@infinitary/ui`.
-Its collapsed header counts each task by its own state (`nowGroupOf`), not the contextual tree rows the expanded Working group shows (`summaryOf` in `rows.ts`, said with `rail.summarize`).
+Its collapsed header counts each task by its own state (`nowGroupOf`), not the contextual tree rows the expanded Working group shows, and splits Working by each row's mark into working now and idle (`workingCountsOf`; `summaryOf` in `rows.ts`, said with `rail.summarize`).
 A started task that only someone outside the captain and crew can move, or that waits on the captain's own put-off, still lists in Working but rests at its end (`workingRestOf` in `src/shared/nowPanel.ts`): under a "waiting on others" sub-line, then a "put off by you" one, each row's word naming who holds it, and it leaves the Working counts of the collapsed header, the top bar's pills and the status command (`countsAsWorking`); the board's Working column still counts every tile it lists.
 A tree rests only when every live row in it rests the same way (`restingLast` in `rows.ts`), and a wait on a clock keeps its place and its count.
 Dropped rows and closed question/operation rows are deliberately outside the panel: an answered question is not landed work, and every plain captain turn files one (P1).
@@ -643,8 +645,11 @@ A line that both saves and removes, as your own ambient styles do, keeps only it
 Some lines it covers widen how far the app goes on its own, and a panel granted them may change them on the captain's click: a project's `autonomy` (merging without asking) and `requireChecks`, the cost limit (including lifting it), and an automation's prompt, which runs as the captain's scheduled words.
 The approval card names each such setting, as it names every other.
 The consent card of a panel from elsewhere names each setting as its own value in a Changes row, worded in the captain's language, with the catalog names and the click qualifier under Full details; a runbook's add card gives each setting one line under its panel's name (`consentWords.ts`), and an update that adds one asks again, because the canonical block differs.
+An app panel, one a runbook ships with the app, holds the grant its own manifest's `actions` names with no consent card, since it ships with the app (`appPanelChangeGrant`, `src/core/personal/appPanelsServed.ts`); the core reads it while the runbook is on and the panel open, and the feed names the panel's title.
+The Batches panel is the first: it names `project-batch-control` and `project-batch-answer` (`docs/forge.md`, "Batch controls").
 A panel with the grant gets `PanelProps.settings.change(action, value)` (`panelSettings.ts`), whose value is the line's own value, as the first mate's `app_change` takes it.
 A change counts only while the captain's click or key is in the page: the panel's frame holds the window's focus, the same gate as a task move.
+The gate reads the window's page first and, when the page never names the panel's frame, asks where Chromium itself keeps focus (`frameHoldsFocus`, `inf:frames:focused`): after the shell put focus on a card's frame itself, such as closing command search back into it, the page goes on naming that card when the captain's click moves focus straight into the panel.
 A change asked without it answers "Only your own click or key press in this panel changes a setting.
 Nothing was changed.", and nothing is written.
 Focus is the gate rather than a count of presses, because a frame's own script can send `pressed` itself, so while the captain's focus stays in the panel it may make more than one granted change.
@@ -658,7 +663,7 @@ The request reaches only this computer's own window (`reach: "home"`), so a pane
 The captain chose "Its own code, in a page kept running while it is collapsed".
 Every panel of the one shape keeps its body mounted while its dock is collapsed (`SidePanelBinding.rail`, `SidePanelChrome` `keepBody`), so its page runs on, and `PanelProps.rail` (the panel itself, never a card view) carries `collapsed` and three calls (`panelRail.ts`):
 
-- `rail.summarize(parts | null)`: at most three parts of at most 32 characters, drawn by the app in the collapsed header as its own chrome (`[data-panel-summary]`), a `strong` part in the primary color as the Tasks panel's waiting count is.
+- `rail.summarize(parts | null)`: at most four parts of at most 32 characters, drawn by the app in the collapsed header as its own chrome (`[data-panel-summary]`), a `strong` part in the primary color as the Tasks panel's waiting count is.
   The header draws whole parts only, in order, and leaves out whole each part that does not fit with every part after it; an `onRest` part it never draws (`SaidParts.tsx`).
   While any part is left out the summary is a Tab stop, and resting on it or its focus reads every part whole in the app's own label; assistive technology reads every part from the page, where a part left out stays out of sight (`[data-left-out]`).
   One part may be a line instead (`PanelSummaryLine`: `line` of at most 500 characters, a `lead` of at most 32 such as a task key, and a `tone` from the feed's own five).
@@ -677,7 +682,7 @@ In a frame the three calls are actions (`PANEL_RAIL_ACTIONS`) and `collapsed` ri
 
 ### The panel library grows (piece 6)
 
-`@infinitary/ui` exports what a panel that draws tasks draws them with: `TaskStatusMark`, the status words (`taskStatusOf`, `taskStatusLabel`, `waitRecordedTime`), the shared grouping (`NOW_GROUPS`, `NOW_GROUP_LABELS`, `nowGroupOf`, `nowGroupsOf`), Working's rests (`workingRestOf`, `WORKING_RESTS`, `WORKING_REST_TITLES`, `countsAsWorking`), `focusWithRing` and `useInPlaceReveal` (docs/personal-panels.md, "The library is the panel library").
+`@infinitary/ui` exports what a panel that draws tasks draws them with: `TaskStatusMark`, the status words (`taskStatusOf`, `taskStatusLabel`, `waitRecordedTime`), the shared grouping (`NOW_GROUPS`, `NOW_GROUP_LABELS`, `nowGroupOf`, `nowGroupsOf`), Working's rests (`workingRestOf`, `WORKING_RESTS`, `WORKING_REST_TITLES`, `countsAsWorking`), Working's counts by each row's mark (`workingLightOf`, `workingCountsOf`), `focusWithRing` and `useInPlaceReveal` (docs/personal-panels.md, "The library is the panel library").
 Piece 7 added the app's own words for what such a panel says: a task's search folded the app's way (`foldForSearch`), a feed line's age (`feedRelativeAge`), Drop task's question in the task record's own sentences (`DROP_TASK_LABEL`, `dropConfirmLead` and the rest of `src/shared/recordDrop.ts`), and the panel's expand chevron (`PanelExpandChevron`).
 The compiler admits a panel's own stylesheet as text: `import styles from "./board.css"` makes `board.css.mjs`, whose default export is the file's contents, which the panel puts in a `<style>` of its own; a stylesheet imported without a name, or from server code, is refused, and the lint reads it like any panel file.
 
@@ -702,10 +707,10 @@ Each entry in `APP_PANEL_FOLDERS` names the gate it waits on (`gate: "knowledge"
 For Knowledge the window asks `inf:knowledge:enabled`, again after each `knowledge_changed` and each project that comes or goes; for Automation it follows the `automation.list` and `automation.kept` reads, and an `unavailable` answer leaves the gate as it was.
 It takes a folder - its panel, cards and command - away when its gate shuts.
 Registered after the captain's own panels, a gated folder takes no suggested key from a panel added before it and takes its place on its rail however many panels the rail already holds; where its gate is shut - or, for Knowledge, on a view of a first mate too old to answer its question (`devicesNeedUpdateThere`) - it registers no panel, card or command.
-A view asks Knowledge's question again each time that first mate comes back in reach, since an ask made while it is away is refused.
+A home window asks Knowledge's question again on each resync or link return, and a view asks it again each time that first mate comes back in reach, since an ask made before the first mate answers or while it is away is refused.
 A view of another Mac follows that Mac's `automation.list` and `automation.kept`, so it shows the Automation panel as that Mac does; a Mac older than kept jobs refuses `automation.kept`, and the gate follows its rules alone.
 The core lists a gated folder among the first mate's surfaces only where its gate is open (`builtinSurfacesFor`, `listSurfaces`), and every app folder's id stays reserved from panels added from elsewhere either way.
-A built-in runbook's panel folder, such as Batches in `resources/runbooks/batches/panel/`, is one more gated folder: its gate is `runbook-<id>`, open while that built-in runbook is on, read from the runbooks list at start, after each `runbooks_changed` and when a view's first mate comes back in reach (`runbookGatesOf`; `docs/runbooks.md`, "Built-in panels").
+A built-in runbook's panel folder, such as Batches in `resources/runbooks/batches/panel/`, is one more gated folder: its gate is `runbook-<id>`, open while that built-in runbook is on, read from the runbooks list at start, after each `runbooks_changed`, on each home-window resync or link return, and when a view's first mate comes back in reach (`runbookGatesOf`; `docs/runbooks.md`, "Built-in panels").
 
 
 ## Personal extensions (talk-to-personalize Step 2)
@@ -870,9 +875,15 @@ Every panel's place is one saved arrangement ("Preferences by talking"), and the
 - **Settings → Panels** (`src/renderer/src/settings/PanelsTab.tsx`, the design skill's `components/core/PanelsSettings.prompt.md`) lists each rail's top and bottom groups in order, every panel the app knows among them, with the window's word on why one does not draw (`panelRowState`), a switch that hides or shows it, the keys, and Reset to defaults.
   A row drags as a header does, and the keyboard moves it.
   Reset to defaults asks once more on the same button, then puts every panel where it asks to be in its declared order (`defaultArrangement`), clears the placements and More picks saved before the arrangement, and keeps each panel's collapse and visibility.
+  The button is available whenever a reset would change the saved layout (`resetChangesLayout`): a panel out of its default place, a saved More pick, or a placement or More pick saved before the arrangement.
   On a Mac that controls another, the tab arranges that Mac's own layout and writes nothing to the first mate's computer (`docs/view.md`, "Settings on a view").
 - **The first mate's `panel` action** moves one panel to a slot's middle, or just above or below another, makes one a full rail's More pick, which moves it to its slot's edge, or, with `reset` alone, does what Reset to defaults does (`resetLayout`) ("Preferences by talking").
   A reset is the one first mate change that may move several panels at once, and only while it keeps every panel's visibility and collapse.
+
+**Removing a panel by hand.**
+While one of the captain's own or added panels is held on the rails, a remove zone shows above the message box, as wide as it (`removeZoneAbove`, `src/renderer/src/plugins/panelDrag.ts`); over it the zone names the panel and the ghost and line go, and letting go there puts the panel back and asks in the zone's place (`PanelRemoveBar.tsx`). ⌫ or Delete on the panel's chevron asks the same, and a Settings → Panels row asks in the row from its Remove button or ⌫.
+The question's Cancel has focus, Escape or a press outside it closes it, and only its Remove removes, through the one step every door takes (`stepRemove`, `panelRemoveFlow.ts`) and the core's one removal (`inf:plugins:remove`, `docs/personal-panels.md`, "Fix forward, remove").
+After a removal, focus goes to the next panel's chevron on that rail, or the row now in the removed row's place; the app's own panels and a runbook's offer no zone and no Remove, and their rows say why on ⌫ (the captain's pick: no zone for the app's own panels).
 
 A move names one panel on the Activity feed, with where it now sits ("Tokyo moved to the right rail, top, above Tasks"); a change that moves several at once is one line, and so is a More pick or a reset that moved nothing on screen.
 Two neighbours that trade places read the same either way, so the window's write names the panel the captain moved (`LayoutMove`, the optional second part of `inf:settings:layout:set`), and the first mate's `panel` action names its own.

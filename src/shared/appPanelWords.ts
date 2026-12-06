@@ -64,4 +64,20 @@ export const APP_PANEL_COMMAND_WORDS: Readonly<
     label: m.commandPanelBatchesPanelOpen,
     words: m.commandPanelBatchesPanelOpenWords,
   },
+  "panel:batches-panel/start-now": {
+    label: m.commandPanelBatchesPanelStartNow,
+    words: m.commandPanelBatchesPanelStartNowWords,
+  },
+  "panel:batches-panel/pause": {
+    label: m.commandPanelBatchesPanelPause,
+    words: m.commandPanelBatchesPanelPauseWords,
+  },
+  "panel:batches-panel/resume": {
+    label: m.commandPanelBatchesPanelResume,
+    words: m.commandPanelBatchesPanelResumeWords,
+  },
+  "panel:batches-panel/stop": {
+    label: m.commandPanelBatchesPanelStop,
+    words: m.commandPanelBatchesPanelStopWords,
+  },
 };

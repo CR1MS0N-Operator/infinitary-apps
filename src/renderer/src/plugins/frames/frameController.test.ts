@@ -4,7 +4,7 @@ import {
   type PersonalStoreChange,
   type PersonalStoreRequest,
 } from "@shared/personal/manifest";
-import type { HostMessage } from "@shared/plugins/bridge";
+import type { FrameAnswers, HostMessage } from "@shared/plugins/bridge";
 import { FRAME_MAX_IN_FLIGHT, FRAME_MAX_SUBSCRIPTIONS } from "@shared/plugins/bridge";
 import type { MediatedFetchResult } from "@shared/plugins/fetch";
 import { PANEL_SERVER_ACTION } from "@shared/plugins/frameDocument";
@@ -1286,6 +1286,57 @@ describe("a card body's form (inline decisions, contract 4.22)", () => {
     expect(onAnswers).not.toHaveBeenCalled();
   });
 
+  it("INF-8777: a replacement document invalidates steps before it reads the retained draft", () => {
+    const active: FrameAnswers = { ...reading, steps: 2 };
+    let observed = active;
+    const { controller, posted } = harness({
+      form: {
+        fill: () => observed.answers,
+        onAnswers: (fresh) => {
+          observed = fresh;
+        },
+        onDocumentChange: () => {
+          observed = { ...observed, steps: undefined };
+        },
+      },
+    });
+    controller.receive({ fm: 2, type: "ready", document: "survey" });
+    controller.receive({ fm: 2, type: "answers", document: "survey", ...active });
+    controller.expectDocument();
+    controller.receive({ fm: 2, type: "answers", document: "survey", ...active });
+    expect(observed.steps).toBeUndefined();
+    const beforeBirth = posted.length;
+    controller.receive({ fm: 2, type: "ready", document: "revised-survey" });
+    expect(posted.slice(beforeBirth)).toContainEqual({ fm: 2, type: "form", fill: active.answers });
+    controller.receive({ fm: 2, type: "answers", document: "revised-survey", ...active, steps: 1 });
+    expect(observed.steps).toBe(1);
+    controller.dispose();
+  });
+
+  it("INF-8777: accepts a step count only within the frame's answer total", () => {
+    const { controller, onAnswers } = formHarness();
+    controller.receive({ fm: 2, type: "ready" });
+    for (let of = 0; of <= reading.answers.length; of++) {
+      const report = {
+        ...reading,
+        answered: of,
+        changed: 0,
+        picked: 0,
+        of,
+        answers: reading.answers.slice(0, of),
+      };
+      for (const steps of [undefined, 0, 1, 2, 3]) {
+        onAnswers.mockClear();
+        const withSteps = steps === undefined ? report : { ...report, steps };
+        controller.receive({ fm: 2, type: "answers", ...withSteps });
+        if (steps === undefined || steps <= of)
+          expect(onAnswers).toHaveBeenCalledExactlyOnceWith(withSteps);
+        else expect(onAnswers).not.toHaveBeenCalled();
+      }
+    }
+    controller.dispose();
+  });
+
   it("collects a fresh reading for a footer click, and gives up on a frame that does not answer", async () => {
     vi.useFakeTimers();
     try {
@@ -1669,7 +1720,7 @@ it("admits annotation picks only for current known parts and range endpoints", (
     box,
     focus: false,
   });
-  expect(onAnnotation).toHaveBeenCalledWith(target, box, false);
+  expect(onAnnotation).toHaveBeenCalledWith(target, box, false, false);
   onAnnotation.mockClear();
   for (const message of [
     { document: "retired-document", target },

@@ -23,7 +23,8 @@ What a view keeps is `JoinedHome`'s (`src/core/devices/joinedHome.ts`), the one 
 | `home-addresses.json` | The other Mac's other addresses, refreshed from each welcome, kept beside the grant so a version that knows only the grant still reads `home.json` (`docs/devices.md`, "Finding the home again") |
 | `appearance.json` | This Mac's own look while it controls the other: size, theme, wash, crew model names, default card size and how its panels sit, and the keys a person changed here (`docs/keyboard.md`) |
 | `color-theme.json` | The color theme of that look and the base it was chosen on, beside it so an older version still reads `appearance.json` (`docs/themes.md`) |
-| `own-color-themes.json` | The person's own color themes that look can wear, beside it for the same reason (`docs/themes.md`, "Your own themes") |
+| `own-color-themes.json` | The person's own color themes that look can wear, beside it for the same reason; since the other Mac keeps them, a copy of its list ("Your own styles and themes" below) |
+| `own-list-joined.json` | That this Mac's own styles and themes joined the other Mac's list once, so no later connect joins them again; it goes with the grant |
 | `left.json` | The Mac it last stopped controlling, and whether it left or was removed |
 
 It keeps no record of the other Mac's work: a view never opens the app's database, and its cards, tasks, feed and threads live only in the window's memory and the shell's.
@@ -201,6 +202,7 @@ It reads the door's address, pin and key from the door's folder at each dial, as
 - `inf:shell:preferences` and the appearance and layout reads and writes are this Mac's own (`ViewLook`, `src/main/view/viewLook.ts`), starting from the other Mac's look the first time it is in reach (the captain's pick on FI3-681).
   The panels switch is the exception: it is the other Mac's, read at each welcome and followed when it changes ("Panels in every window" below), while how the panels sit is this Mac's own layout.
   The window's project focus rides that layout, so a Mac that controls another keeps its own focus, and its messages carry it to the first mate there as the project filter (`docs/project-focus.md`, "The first mate").
+- The person's own styles and themes are the other Mac's, one list every window shows, while what this Mac plays and wears stays its own ("Your own styles and themes" below).
 - The window's keys are this Mac's own too, and never a core channel: the main process's installed map reads and writes them through `ViewLook`, starting on a new profile's keyboard preset, or Legacy for a look kept from before presets, and the other Mac never hears of them (`docs/keyboard.md`, "Changing keys").
 - `inf:update:status`, `inf:update:check` and `inf:update:open-release` are this Mac's own: the app installed here, read by the same update checker the Mac where the first mate lives makes for itself (`createInstalledUpdateChecker`, `src/core/update/updateChecker.ts`; `docs/alpha.md`, "Update channels").
   The top bar shows the same update notice, with this Mac's version, channel and upgrade command, and the version in its line opens that version's release page here.
@@ -218,8 +220,10 @@ Streamed reply pieces and tool starts and ends arrive as `live` frames, outside 
 The captain's panels and their data reach it too (`inf:plugins:personal`, `inf:plugins:db`).
 The other Mac's look and voice are its own; of its look the view hears only the panels switch.
 
-A file given to the input or a reply goes to the other Mac only inside the message: a picture or text file as its chip, any other file not at all, because a path on this Mac means nothing there (`docs/composer.md`, "Files").
-The input's line names that Mac: "Only pictures and text files can go to MacBook Pro.
+A file given to the input, a reply or a task's Crewmate tab goes to the other Mac inside the message (`docs/composer.md`, "Files"): pictures and strict UTF-8 text files up to 5 MB always become chips, and once the home's welcome lists `message-any-files` (`thisMac.anyFiles`), any other file (including text over 5 MB or non-UTF-8) up to 25 MB together becomes a chip too, its bytes riding the message as staged strings (`docs/connection.md`, "A request longer than a frame").
+On a computer that runs work whose home lists `message-file-references`, a non-picture file over 25 MB up to 1 GB (or one past the 25 MB budget) becomes a reference chip that stays on this computer.
+Paths on this Mac still mean nothing there (`takesPaths` stays false), so on a view-only computer a file over 25 MB or past the 25 MB budget is refused with `files-budget` ("A message takes up to 25 MB of files together.").
+Against an older home that does not list `message-any-files`, non-text and >5 MB files are not added and the input's line names that Mac: "Only pictures and text files can go to MacBook Pro.
 Other files were not added."
 
 Frames are built by this app, as on the Mac where the first mate lives; a card picture's name is asked of the other Mac (`inf:cards:picture`, a `views` read that answers the home's own copy as base64), and the frame scheme serves the answer (`src/main/frames/frameProtocol.ts`).
@@ -234,7 +238,9 @@ A card's demo recording plays in this app's picture viewer a range at a time (a 
 
 A window's own settings are its computer's, so the first mate changes them at the window the captain names, never at its own computer's in their place (the captain's pick on the Settings parity review).
 `app_state` marks those lines `window: true`: a window's look and layout, its update check and channel, and its key reminder (`WINDOW_CHANNELS`, `src/shared/windowAsks.ts`).
-`app_change` takes the Mac by its name or id in `computer`, from the computers that control this one; left out, it means this computer.
+`app_state` and `app_change` each take the computer by its name or id in `computer`, from the computers that control this one; left out, it means this computer.
+The `ambient.own-style` and `theme.own-theme` reads take none: they answer the one list the first mate's computer keeps ("Your own styles and themes" below).
+On a captain turn while another computer or phone is paired, `captain_at` names which computer or phone the captain wrote or clicked from (`docs/devices.md`, "Where the captain is"), and `app_change`'s `computer` points at it.
 The core sends one live frame (`inf:view:ask`, `ViewWindows`, `src/core/viewWindows.ts`) to one connection of that Mac, the newest that lists the `window-asks` contract change, so the ask's id reaches no other connection and the change runs once.
 The window answers as its own Settings would, through the same `ViewBackend.dispatch` and the same key reminder store (`answerWindowAsk`, `src/shared/windowAnswer.ts`), by `inf:view:answer`.
 The first mate builds a change to the look or the layout from one reading of the window's value, and the ask carries every field this request sets, each with its value in that reading (`changes`), one it sets to the value read included; a line that owns several fields names those a value sets (`ActionLine.sets`), so music played with no volume named leaves the window's volume alone.
@@ -451,6 +457,7 @@ On macOS it dials through macOS's own nc, as every device does (`docs/devices.md
   A change asked while the other Mac is out of reach is refused at once, and a request in flight when the connection drops is refused and never asked again, whether or not the other Mac had done it.
   Only a read asked while the device is still reaching the other Mac - at its start, or in the one attempt right after a drop - waits for that attempt.
 - **Catching up**: a welcome that replays sends the missed pushes in order and nothing else is needed.
+  A push that skips a number was lost on the way: the link drops that connection and dials again at once from the push it held, so the other Mac replays the rest (`docs/connection.md`, "Catching up").
   `HomeLink` says each welcome to `onWelcoming` before its state turns in reach, with how many pushes it missed, and to `onReplayed` once the last push it sent again is handled; `ViewBackend` says `replaying` from the one to the other, and only when something was missed.
   A welcome that reloads - the other Mac restarted, or this one was away longer than its journal keeps - raises `caughtUp`, and the window reads everything again in place (`resync` in the shell store, and `resyncReads`, `src/renderer/src/plugins/reads/resync.ts`, which every read subscription follows).
   Nothing typed is lost to a reload: the window does not start over.
@@ -488,15 +495,42 @@ Catching up changes nothing about what is refused: changes are on as soon as the
   The words stay; nothing is queued, and nothing is sent later.
   The notice goes when changes are on again.
 
+## Your own styles and themes
+
+The person's own ambient styles and own color themes are one list, kept by the first mate's computer in its `ambient-own-styles` and `own-color-themes` rows (`src/shared/ownList.ts`; `docs/ambient-music.md`, "Your own styles"; `docs/themes.md`, "Your own themes").
+It is INF-9312's approved plan, the captain's pick of one shared list.
+Each computer keeps only which one it plays and wears, by id, in its own look.
+
+- **Reading.**
+  A view reads the list with `inf:settings:own-list:get` and keeps it in its look's lists (`ViewLook.keepList`), so the window still shows it while the other Mac is out of reach.
+  It follows each change by the `inf:shell:preferences` push, whose look carries the list; of the rest of that look it still takes only the panels switch.
+- **Joining once.**
+  On its first connect after the update, once caught up, a view sends its own list with `inf:settings:own-list:join` and marks `own-list-joined.json` (`ViewBackend.followOwnList`).
+  The first mate's computer keeps every item it holds as it is and adds each joining one under its own name, or, when that name holds different content, under the name and the lowest number from 2 that gives a free id (`joinOwnList`); nothing is dropped.
+  A join the view never heard answered is sent again at the next welcome, and one already kept under a numbered form of its name with the same content is found there rather than added again.
+  The view takes the joined list, and a pick of a renamed one follows its new id, so it keeps playing and wearing what it did (`ViewLook.joinedList`).
+  Until it has joined, the view never takes the list from a push, so a list kept only here is never overwritten before it joins.
+- **Saving and removing.**
+  Saving or changing one is the first mate's own setting, its `ambient-own-style` and `own-theme` lines; playing and wearing stay a window setting (`ambient-music`, `theme`).
+  Remove in Settings sends `inf:settings:own-list:remove`, which the first mate's computer answers with the list without it; out of reach, the view refuses it and keeps the list.
+  Every computer playing a removed style plays Infinitary and every computer wearing a removed theme wears its base: the first mate's computer resets its own look's pick, and a view resets its pick when its copy no longer holds it (`withoutGonePicks`).
+  Settings says so under Yours, for themes and for styles.
+- **Older views and homes.**
+  A view whose hello does not list `shared-own-list` keeps its own list in its own look, as before (`src/shared/contract-changes/shared-own-list.md`); an `inf:settings:appearance:set` carrying lists changes nothing on the first mate's computer.
+  A view of a home whose welcome does not list it keeps its own list too, and Remove takes one off this Mac only.
+  The window opened beside an older first mate a command started answers Remove itself, and the appearance save that follows carries the shorter list to that first mate's look (`BesideWindow.dispatch`).
+  The phone keeps no own styles or themes and is unchanged.
+
 ## Settings on a view
 
 Settings shows every section of the first mate's computer but Observe, each read and changed there, beside Appearance, this Mac's own look ("Set on this computer only.
 MacBook Pro keeps its own."), Keyboard, this Mac's own keys, and Panels, this Mac's own layout; Automation is the other Mac's own automations, read and changed there, where they run (`docs/automation.md`, "On a computer that controls another"), and Devices starts with `ControllingTab` (`src/renderer/src/settings/ControllingTab.tsx`): which Mac this one controls, when it joined and at what address, and Leave.
+A change to Appearance or Panels that this Mac cannot write is refused, so Settings says why beside the choice and shows the saved look again (`ViewLook.setAppearance`, `setLayout`); the window opened beside a first mate keeps a failed copy quietly instead, since that first mate keeps the look (`followAppearance`, `followLayout`).
 Under it is that computer's own Devices, read and changed there through the same pairing owners: its computers and phones with their sign-ins, links and commands made there, a computer added by its address, Update and Remove (`docs/devices.md`).
 A link or command made here is the first mate's computer's, so the computer it adds joins that one.
 The Notifications switch there governs this Mac's notifications too ("Notifications", above).
 Its words name the computer the first mate lives on where they would say this computer (`firstMatePlace`, `useFirstMatePlace`), and a sentence that computer says of itself as this computer is shown with its name (`hereAs`, through `useHereAs`).
-An account row under a computer that runs work names that computer instead, since the account is on it (`AccountRow`'s `place`, from `DeviceSignInGroups`).
+An account row under a computer that runs work names that computer instead, since the account is on it (`AccountRow`'s `place`, from `ComputerAccountGroups`).
 General leaves out that computer's Start at login, Dock, dictation and panels switch, which are set at its own window (`GeneralTab`); the panels it switches show here all the same.
 A project's folder is typed as its path on that computer, since a folder picker here shows only this computer's folders: Choose folder on the projects folder's line under Add project, and Folder on Mac mini in Add project (`FOLDER_THERE_WORDS`, `src/renderer/src/settings/addProjectWords.ts`); that computer checks the path and says why one cannot be used.
 Their keyboard commands work there (`src/renderer/src/app/commandRefusals.ts`).
@@ -576,6 +610,7 @@ The first-launch gate stays derived (`docs/first-launch.md`); the line only says
 - `src/main/view/namedHere.test.ts`: what naming changes - a line's fact and its places, a record's own lines with the pull request they link, its timeline readings and problem, a host card's title, body and change bar, and the brief and a crewmate's words left as written.
   `src/core/tasks/taskFeed.test.ts`, "the first mate's own words on the feed", and `src/core/tasks/recordActivity.test.ts`, "marks the lines in the first mate's computer's own words": which lines the core marks.
   `src/core/dispatcher.placement.test.ts`, `src/core/placed/placedReach.test.ts` and `src/core/placed/placedRunsOn.test.ts`: the lines that save here as a place.
+- `src/main/view/viewLook.test.ts`: this Mac's own look refuses an appearance or layout save it cannot write and keeps the saved look, while the beside window's copy of its first mate's look stays quiet.
 - `src/core/connection/localDoor.test.ts`, "the local door": the door the window dials (`docs/connection.md`, "Tests").
   Every journey drives the window through it.
 - `src/core/devices/homeLink.test.ts`: the device's side against the real connection and pairing - welcome with the other Mac's name, a read held while reaching, a change refused while out of reach and never sent, an exact catch-up after a drop, a request in flight refused and not asked again, Remove seen live and while away, Leave heard and unheard.
@@ -584,7 +619,7 @@ The first-launch gate stays derived (`docs/first-launch.md`); the line only says
   What it asks of that Mac, its sign-in's steps shown, a page it sends opened here once and a replayed one not.
 - `src/core/core.connection.test.ts`, "the connection serves the core to paired devices": every read a view may ask, the first mate's devices listed, linked and removed from a view, a card picture by its name from the real core, a demo recording's pieces with its size, a project font by its name, and Leave named in the feed.
 - `src/renderer/src/devices/viewWords.test.tsx`: the words, the top line, the join aside's steps and Leave's question, the card buttons it sends, its browser's words and where its Settings say it lives.
-- `src/renderer/src/attachments/intake.test.ts`: on a view, a dropped or chosen picture or text file is applied and any other file is refused by one notice, never a path.
+- `src/renderer/src/attachments/intake.test.ts`: on a view, a dropped or chosen picture or text file is applied, a >25 MB file up to 1 GB becomes a reference chip when the computer runs work and its home supports it, and unsupported files are refused by one notice, never a path.
 - `src/shared/cards.test.ts` and `src/core/orchestrator/cardActions.merge.test.ts`: which buttons open Settings, and that the core's answer to each click agrees.
 - `src/renderer/src/app/cardActions.test.ts`, "card action receipts": on a view, a button that opens Devices is sent and opens Devices here, and sends nothing on a first mate too old to answer it, while its other buttons, those that open other Settings sections included, are sent; a request card's take-over is sent and opens the browser view, and on a view of an older first mate sends nothing and says so, while its saved sign-in is sent.
 - `src/main/shell.test.ts`, "shows a task's browser from the other Mac": two windows watch one task through one watch there, only a watching window sizes the page, a drop watches again with its room, and the last window's end stops the pictures; an older first mate is told apart and asked nothing.

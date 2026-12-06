@@ -87,17 +87,24 @@ const BLOCKED_WORDS: readonly [Blocked["kind"], readonly [string, string]][] = [
 
 /**
  * What the crewmate's first look after the captain returned its browser
- * says when the page is on an address the browser refuses, so it shows the
- * browser engine's own refusal (docs/task-browser.md, "A page on a refused
- * address"). What the page asked for in the captain's time is his, but the
- * page it rests on is a fact of the page as it is now. It names the host and
- * port alone: the rest of the address may carry a sign-in's code.
+ * says when the page is on an address the browser refuses, so it usually
+ * shows the browser engine's own refusal (docs/task-browser.md, "A page on a
+ * refused address"). `heldHttp` is a page on a plain-http site the captain
+ * opened with Open over http, which the return just took back: it may still
+ * show what it loaded then, so the words say the captain opened it and the
+ * browser now refuses it ("Open over http"). What the page asked for in the
+ * captain's time is his, but the page it rests on is a fact of the page as it
+ * is now. It names the host and port alone: the rest of the address may carry
+ * a sign-in's code.
  */
-export function blockedPageWords(block: {
-  kind: TaskBrowserBlock;
-  host: string;
-  origin: string;
-}): string {
+export function blockedPageWords(
+  block: {
+    kind: TaskBrowserBlock;
+    host: string;
+    origin: string;
+  },
+  heldHttp = false,
+): string {
   // i18n-exempt: served only to the crewmate's model
   const lead = `This page is the browser's own refusal of ${block.host}`;
   // i18n-exempt: served only to the crewmate's model
@@ -107,6 +114,11 @@ export function blockedPageWords(block: {
     case "private":
       return `${lead}, an address on ${HERE.this}'s network or another private one, so nothing from it loaded. ${ALLOW_WORDS}`;
     case "insecure":
+      // The captain's Open over http loaded it; the return took that back, not the page.
+      if (heldHttp) {
+        // i18n-exempt: served only to the crewmate's model
+        return `The captain opened ${block.host} over plain http while holding this page, which may still show what it loaded then. The browser now refuses that site's requests and any move to it, since it reaches public websites only over https.`;
+      }
       return `${lead}, a website over plain http, so nothing from it loaded. This browser reaches public websites only over https.`;
   }
 }

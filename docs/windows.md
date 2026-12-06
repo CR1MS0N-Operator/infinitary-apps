@@ -13,7 +13,7 @@ It keeps only Windows x64's own native code: the speech library, koffi's addon, 
 Native modules are not rebuilt, as on Linux: better-sqlite3 carries a Node-API build for Windows x64 that Electron loads as it is.
 The load supervisor (`scripts/load-supervisor.c`) is a POSIX program, so a Windows build skips it and the installer ships no `load-bin`.
 The installer and the program carry the committed `packaging/build/icon.ico`, rendered from the same picture as the Mac and Linux icons (`scripts/render-app-ico.mjs`); electron-builder ships it unchanged, so the build runs no icon tool of its own.
-The task commands (`resources/axi-bin/`) are POSIX shell scripts that talk to the app over loopback with curl, so they run in Git Bash unchanged.
+The task commands (`resources/axi-bin/`) are POSIX shell scripts that talk to the app over loopback with curl, so they run in Git Bash unchanged; each crew task command also ships an identical `.cmd` launcher beside it (found by name through `PATHEXT` from PowerShell and Command Prompt) that runs the script in the app's Git Bash through `infinitary-crew-shell`, while `infinitary-axi` gets none (`docs/axi-commands.md`, "The launcher").
 
 ## The installer
 
@@ -42,6 +42,11 @@ It runs the installer for this person alone (`/CURRENTUSER`), silently but with 
 A failed step says what failed, installs nothing further, and offers to try again or quit.
 A run of the app with no window (`docs/run.md`) has nobody to ask, so it ends with the reason, and a run from source keeps Pi's own lookup.
 Moving to a newer Git for Windows changes the version, file, address, SHA-256 and size together, each read from the release's own page.
+
+## Antigravity
+
+Infinitary finds an installed Antigravity (`agy.exe`) on Windows by checking `%LOCALAPPDATA%\agy\bin` first — where Antigravity's `install.ps1` puts it — then the search path (`src/core/antigravity/agyExecutable.ts`), so installing Antigravity while the app or a work computer's runner is running enables it without a restart (`docs/antigravity-client.md`, "Finding and starting the program").
+Every start of `agy.exe` passes `windowsHide: true` (`acpConnection.ts`, `antigravityAuth.ts`, `antigravityUsage.ts`) so the console binary never opens or flashes a console window on the desktop.
 
 ## Joining another computer
 
@@ -121,7 +126,8 @@ That journey checks, in order:
    `Infinitary.exe start-at-boot` then turns the task's sign-in trigger on and starts it, and `start-at-boot --off` takes the task away; Task Scheduler's own answer for that task, which a refused removal reads, is there before and not found after.
 4. Launched again with the mock provider and the `tests/windows/windowsCrew.ts` scenario, the app adds a small Node project whose origin is a bare copy elsewhere on the PC, so it runs on Automatic.
    Its task starts on the PC with none of Automatic's checks refusing it, the task's activity says Automatic chose this computer, and the PC's own reading is fresh with a memory figure.
-   Its crewmate runs `git status`, `pnpm install`, one test file, a build and a task command in that Git's Git Bash, each step printing its mark only when it succeeded.
+   Its crewmate runs `git status`, `pnpm install`, one test file, a build and a task command in that Git's Git Bash, plus a task command by name from Windows PowerShell, each step printing its mark only when it succeeded.
+   The job also unpacks a pinned portable PowerShell 7 zip (checked by its SHA-256 in `windows.yml`, never installed system-wide) so the journey checks every crew `.cmd` launcher in the installed app from both Windows PowerShell 5.1 and PowerShell 7: bare-name lookup, JSON and quoted arguments, `infinitary-load-axi run` claiming its crew-shell Windows job, and `infinitary-axi` having no launcher and staying refused at the local door (`tests/windows/powershellAxiCheck.ts`).
    The crewmate then starts a background job whose program starts a child; cancelling the task ends both.
    During the data-folder takeover check, the journey brings the app forward with one desktop click on its drag strip if needed and verifies foreground ownership before pressing Ctrl+Q.
    The input evidence distinguishes a missing or lost window from failure to bring an existing window forward; the journey still checks that the app exits without starting anything else.
@@ -213,11 +219,12 @@ It checks, in order:
 1. Git for Windows installs on the person's yes, as in the installer check, and the window, opened again on the person's own data folder, starts the command through Task Scheduler.
 2. The window signs in to the stand-in provider, turns a setting away from its default and asks the first mate for a task, whose crewmate's turn the stand-in keeps running (`tests/e2e/scenarios/updateResume.ts`).
 3. Settings → General's Version row offers the newer version, and the journey takes its hero picture pair there.
-4. The feed offers it with another file's checksum: the row's Update and restart installs nothing and says the download did not match its published checksum, and the older copy goes on: its window and command still run, the turn is still running, and no installer is left in the data folder.
-5. The feed offers it with a download that stops a quarter of the way: the row's Try again installs nothing, says the download stopped, and the older copy goes on the same way.
-6. The feed offers, under the newer installer's name and with its own checksum, Windows' `where.exe`, which exits with an error on the installer's arguments: Try again saves the running turn and the command ends, the hand-over ends the window and opens the kept older copy, whose window starts the command again, which carries the turn on with the words of a turn an update stopped; the journey's window, opened again, finds the row saying the installer stopped beside Try again.
-7. The feed offers it as published: Try again saves the running turn, the command ends, the installer replaces the copy (the journey keeps every process of the hand-over it sees meanwhile), and the new copy's window opens through the Start menu entry, the hand-over ends once it sees that window, and the window starts the command again, which carries the turn on once more.
-8. Opened again, the new copy names the newer version on the same channel, with the same task, now finished by the resumed turn, setting and sign-in, the same Task Scheduler entry, one removal entry for this person, and no installer left in the data folder.
+4. Settings → General's Update channel row shows the channel under test, and in the alpha job choosing Stable saves it with no version and withdraws the offer, since the feed carries only the channel under test, and choosing Alpha again saves it with no version and offers the newer version again; the stable job chooses nothing.
+5. The feed offers it with another file's checksum: the row's Update and restart installs nothing and says the download did not match its published checksum, and the older copy goes on: its window and command still run, the turn is still running, and no installer is left in the data folder.
+6. The feed offers it with a download that stops a quarter of the way: the row's Try again installs nothing, says the download stopped, and the older copy goes on the same way.
+7. The feed offers, under the newer installer's name and with its own checksum, Windows' `where.exe`, which exits with an error on the installer's arguments: Try again saves the running turn and the command ends, the hand-over ends the window and opens the kept older copy, whose window starts the command again, which carries the turn on with the words of a turn an update stopped; the journey's window, opened again, finds the row saying the installer stopped beside Try again.
+8. The feed offers it as published: Try again saves the running turn, the command ends, the installer replaces the copy (the journey keeps every process of the hand-over it sees meanwhile), and the new copy's window opens through the Start menu entry, the hand-over ends once it sees that window, and the window starts the command again, which carries the turn on once more.
+9. Opened again, the new copy names the newer version on the same channel, with the same task, now finished by the resumed turn, setting and sign-in, the same Task Scheduler entry, the channel saved as the alpha job chose it, with no version, or in the stable job as the hand-over wrote it, with the newer version, one removal entry for this person, and no installer left in the data folder.
 
 A second test runs the hand-over itself (`windowsHandOverScript`) for the ways back the journey cannot reach, with a program it compiles standing in for the installer (recording its arguments and exiting as told) and a data folder of its own, with a space and an apostrophe in its name, opened with `--user-data-dir`, beside a window of the installed copy it opens on another folder, which every step finds still running: a disposable process still running after a wait shortened to seconds gets nothing installed, its channel marker put back and the copy opened on that folder once the process ends; a finished update runs the installer without `--force-run`, ends that folder's window and opens the copy there again; and an installer that stops beside a copy that starts but never shows a window, or a copy without its app, and a finished installer for the person's own folder that opens no window, each get the message naming the download page, which opens once the message is answered.
 It stops every process it started when it ends, and keeps the hand-overs' error output.

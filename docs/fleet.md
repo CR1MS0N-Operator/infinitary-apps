@@ -6,20 +6,29 @@ How repositories are set up, configured and unregistered, and how delivery and a
 
 The first mate may propose a project at any time: on the captain's message, after a crewmate's report, or on its own judgment (the captain's direction A on FI3-1531, built in FI3-1532).
 Its `app_change project-setup` never adds one; the line is tier `hands` with `proposes`, so `app_change` hands the value to `ProjectSetups.propose` (`src/core/workspace/projectSetups.ts`) at any wake, and the dispatcher refuses a first mate actor on `inf:repos:setup`.
-The value is the setup spec (`clone` with `origin`, `init` with `name`, `adopt` with `path`, each with an optional `key`, below) plus what the first mate suggests: `delivery`, `autonomy`, `rigor`, `runsOn` (`automatic`, a computer that runs work, or null), and `work`, the waiting work it starts once the project is added (`projectSetupProposalSchema`, `src/shared/projectSetup.ts`).
-`RepoRegistry.check` reads what the setup would do without writing anything: the name it would get, where the project lives, whether a plain folder would get git, and the task key it was asked to take.
-A project already on the list - the same folder, or another project with the same origin - gets no card, and the first mate is told its name and id; a request setup would refuse is refused in the same words now.
-Otherwise the host puts up one card it writes itself (design skill `components/projects/SetupCard`), under an id made from the project, so asking again for the same project revises that card.
-It names the project, where it comes from and how it lands on this computer, and the task key when the first mate named one, then the rows of its Settings entry: Runs on (when it has a remote), Where changes go, Ask before merging and Care, with the first mate's suggestions selected and today's defaults otherwise.
+The value is either one setup spec (`clone` with `origin`, `init` with `name`, `adopt` with `path`, each with an optional `key`, below) plus what the first mate suggests (`delivery`, `autonomy`, `rigor`, `runsOn` - `automatic`, a computer that runs work, or null - and `work`, the waiting work it starts once the project is added), or `kind: "batch"` carrying 2 to 24 `projects` (each a single proposal plus an optional one-line `note` shown beside its row) and one shared `work` (`projectSetupProposalSchema`, `src/shared/projectSetup.ts`).
+`RepoRegistry.check` reads what each setup would do without writing anything: the name it would get, where the project lives, whether a plain folder would get git, and the task key it was asked to take.
+A project already on the list - the same folder, or another project with the same origin - gets no card (and in a batch is left off the card), and the first mate is told its name and id; a request setup would refuse is refused in the same words now, and a batch checks every item and names every refused proposal together.
+Otherwise the host puts up one card it writes itself (design skill `components/projects/SetupCard`), under an id made from the project or the batch's set of projects, so asking again for the same project or set revises that card.
+For a single proposal (or a batch with only one project not already on the list), when the proposal carries `work` the card leads with it (INF-9573 part 2): its title names the work (`<work> in a new project?`, `<work> in <name>?` for a folder or existing project, or `<work> in a clone of <name>?`), its first sentence says Start adds the project and a crewmate begins the work, the facts row stays, the five settings fold under one `Suggested settings · <delivery> · <asks first or merges on its own> · <care>` disclosure that opens to the same rows, and the primary button reads Start; its title, lead, summary and buttons are saved catalog facts (`saidMark`, `cardWordsMark`), so every window and the phone word them in their own language.
+When a single proposal carries no `work` (including a dropped folder), it keeps the open layout: it names the project, where it comes from and how it lands on this computer, and the task key when the first mate named one, then the rows of its Settings entry: Runs on (when it has a remote), Where changes go, Ask before merging and Care, with the first mate's suggestions selected and today's defaults otherwise, and its primary button reads Add project (Add repository when joining an existing project).
+For 2 to 24 projects, the batch card shows one row per project with its name, where it comes from, a tick box that arrives ticked, and any one-line note; each row opens to the same facts and five setting rows with the first mate's suggestions selected.
 Runs on defaults to Automatic for a project with a remote; an explicit This computer selection stays explicit.
 A folder with a remote is linked where it is by default, and the card offers a fresh clone into the projects folder instead.
-Add project and Not now carry host ops (`add-project`, `decline-project`) whose argument is the card's own offer; an effect is never declared to the body's frame, so only the captain's click on the card's own button adds a project.
-Add project runs, as the captain, the same dispatcher Settings uses: the setup, then the settings the captain chose that differ from the new row, then Runs on; each writes its own feed line and operation, and all are saved before the first mate hears.
-The first mate then hears once, as an `[fm-op]` `project-setup` wake: added with its settings and the work the card named, which it starts; already on the list; not now, from the explicit Not now button; or failed with the reason, carrying a clone's typed sign-in refusal (`docs/forge.md`).
+Start, Add project, Add repository, Add projects and Not now carry host ops (`add-project`, `decline-project`) whose argument is the card's own offer; an effect is never declared to the body's frame, so only the captain's click on the card's own button adds a project.
+Start, Add project, Add repository or Add projects runs, as the captain, the same dispatcher Settings uses: for a batch, once per ticked row in order, so one row's failure never stops the others and unticked rows are never passed to setup; each row runs setup, then the settings the captain chose that differ from the new row, then Runs on; each writes its own feed line and operation, and all are saved before the first mate hears.
+The first mate then hears as an `[fm-op]` `project-setup` wake: for a single card, added with its settings and the work the card named, which it starts, already on the list, not now, or failed with the reason; for a batch card, every row's outcome in order (added with its settings, already on the list, not ticked, or failed with its reason, carrying a clone's typed sign-in refusal (`docs/forge.md`)), or Not now for the whole set.
+When a clone fails only because its host is not signed in, the host keeps that offer with the captain's chosen settings and `work`, drops it if the repository is added another way, declined, or superseded, and otherwise retries it once when that host's sign-in becomes ready, sending a follow-up `project-setup` wake with the retry's outcome (`docs/forge.md`).
 Putting the setup card aside leaves its offer and operation row pending and sends no setup outcome.
 That wake skips the inbox's coalescing window, so the first mate answers the click at once (`docs/inbox.md`).
 Settings' own Add project adds at once and shows no card.
 A folder dropped on the main message box puts up the same card with today's defaults, opening with the folder the captain dropped instead of the first mate's ask (`ProjectSetups.offerFolder`, `docs/composer.md` "Files"); the first mate never asked, so it hears nothing of that card's answer.
+
+## A folder inside a git checkout
+
+A task's working copy is always a whole repository, so a folder below the top of a git checkout is never a project of its own.
+Adding one, in Settings or through the first mate's `adopt`, answers the project already added at the checkout's top, and the setup card's check names that project as already on the list (`RepoRegistry.insideCheckout`, `src/core/workspace/repoRegistry.ts`).
+With none added there, both refuse it with the words a changed project folder gets, asking for the git project's main folder instead.
 
 ## A folder that is not there
 
@@ -40,6 +49,7 @@ The first mate passes `project` to `project-setup`; the setup card then asks "Ad
 Settings' Add a repository button adds to a project at once: it follows the last repository tab on every project's page, a project of one or several, and its form opens inside the page's Repositories panel.
 A repository already added moves to another project with `project-move`, below.
 Delivery, autonomy, rigor, scope and Runs on stay with each repository, and the project's directions reach every repository in it.
+A repository's own `.infinitary/settings.json` may set its scope, standing rigor and Require pull request checks, over the app's saved values and for that repository alone (`docs/project-files.md`, "Settings").
 A project of several has a name of its own, which the Name field in its page's Project box and the first mate's `project-name` action change through `inf:projects:rename` (`RepoRegistry.renameProject`), with one feed line and operation; a project of one is named with its repository and renamed with it.
 A project that shrinks back to one repository takes that repository's name again, in the same transaction that removes the other (`RepoRegistry.unregister`).
 
@@ -87,7 +97,8 @@ A project already on the list is answered as it is, with the key it has.
 ## Changing a project
 
 Settings and the first mate use the same action catalog and dispatcher for every project change.
-`project-settings` changes scope, delivery, autonomy, rigor, display name, folder and approved hosting address; `project-runs-on` changes where its next task runs.
+`project-settings` changes scope, delivery, autonomy, Decision cards, rigor, display name, folder and approved hosting address; `project-runs-on` changes where its next task runs.
+It refuses a change to a value the repository's own settings file sets, naming the file; that value changes only in the file, and a change to it the captain did not merge applies on their Apply (`project-file-apply`).
 The global `projects-folder` setting still changes where new projects go on typed captain words.
 The first mate applies an exact change the captain named in the captain's words, quoting them as evidence, wherever they reach it: the captain's message, one the captain sends while a turn runs, the captain's reply a crewmate relays, or a schedule the captain set (INF-751).
 The first mate declares that judgment with `on_words: true`; an omitted declaration proposes instead.
@@ -102,6 +113,7 @@ The personal workspace remains locked and takes no scope.
 
 Scope is optional free text describing what work belongs in the project.
 Settings saves it with Save details, and talking uses the same exact-words or Before/After proposal path; null clears it.
+A scope the repository's settings file sets reads without editing in Settings, and the first mate sees that scope.
 The first mate sees every project scope on attachment, after successful compaction, and after any project or scope change, never on an unchanged next turn.
 Only the first mate judges scope fit; an explicit project wins and follow-ups stay with their work.
 
@@ -116,6 +128,47 @@ Removing the origin also chooses Local merge and returns Runs on to this compute
 A project with no approved address cannot choose Pull requests in Settings or through the first mate.
 The expanded Settings row offers Name, Scope, Folder and Where it lives with Save details, using the same dispatcher; its hosting field accepts the address the folder already points at rather than editing git configuration.
 How a project joined, its key and its workspace kind are provenance, not editable settings.
+
+## Decision cards
+
+Each repository's page in Settings → Projects has a Decision cards row under Ask before merging, and the phone's project page has the same row.
+It says who answers a crewmate's decision card in that repository: Ask me (`ask`), Recommend defaults (`recommend`) or Decide automatically (`choose`) (`src/shared/decisionCards.ts`).
+Every repository reads Ask me until a person picks another value: the `repos.decision_cards` column is null on every existing row, and an unknown or missing value reads `ask`.
+The personal workspace has no row and always asks; so does a task with no repository, which covers lessons, since they run in the personal workspace.
+Only Settings and `app_change` project-settings on the captain's exact words or an Apply on its change card write the value; a repository's `.infinitary/settings.json` never sets it (`docs/project-files.md`).
+
+A task can override its repository with its own value, kept in `shape.policies.decisionCards` and set by `update_task decision_cards` on the captain's words; `project` clears it.
+It is not a merge policy: it moves no policy revision and applies to an answer task as well as work (`decisionCardsFor`).
+The task's record names the setting with its source when it is not Ask me (`TaskDetail.decisionCards`).
+
+When a crewmate's decision card first reaches the stage (`CardRelease`), `CardActions.chooseAutomatically` asks `automaticChoice` (`src/core/orchestrator/automaticChoice.ts`) whether the app answers it, and `recommendedPicks` whether it picks answers for the captain.
+It answers only from typed facts, never the card's words.
+All of these must hold:
+
+- the setting is Decide automatically to answer it, or Recommend defaults to pick in it, and the card's author is a crewmate on an active work task in a project, not one reading strangers' words;
+- no action on the card carries an effect, a care or a passed hold, so a merge, a settle, a kept write, an opened setting or a standing yes always waits;
+- the card has no `allows` yes, validation question, browser handoff, required actions or `design_only`;
+- exactly one action is the default, and it carries no Not until and does not decline;
+- every required question has an answer a skip would send (`recommendedAnswers` in `src/core/pi/cardLint.ts`, read as the frame bridge reads a skip: a marked option first, then a picked one, a select's opening option or a text field's prefill).
+
+A card that fails any of these waits for the captain as before, unpicked, and so does one held from before a restart that reaches the stage as the app starts.
+A card that comes back after the captain's reply is never decided automatically; under Recommend defaults it takes the newest recommendation in each question whose pick is untouched, as below.
+
+Recommend defaults leaves the card waiting for the captain and writes every answer a skip would send into the card's draft (`CardDrafts.prefill`), as a window's pick would, so each window and the phone show the recommended options picked and one press of the default sends them as the captain's own choice.
+The draft is written before the card reaches any stack, and each window and the phone read it when their stack gains the card; a question a window already picked keeps its pick.
+When the card is revised, or comes back after the captain's reply, each question that holds no pick or still holds the app's last pick takes the newest recommendation, and a question the app picked that has none left goes back to no pick (`CardActions.recommendAgain`); a question the captain picked keeps their pick.
+Untouched compares values: a question the captain changed and then set back to the app's last pick reads as untouched and takes the next recommendation.
+The app's own picks are kept beside the draft under `app:` parts, which no window reads, and these later picks reach each window as a window's change does.
+Nothing is chosen, no note goes up and the crewmate hears nothing until the captain presses.
+Under Decide automatically, the choice goes through the click's own resolution with the actor `host` and evidence source `host`, so the record, the past card ("Decided automatically: …") and the crewmate's wake all say the app chose it, never the captain.
+The row's resolution reads `host:<action>`.
+Only the readers that ask for the app's choice (`newestResolutionForTask` with `app`) take it as the card's answer: an approved plan's parts start from its answers, the unfiled-plan reminder sees the approval, and a successor's brief says the app chose.
+Every other read leaves it out, so it never stands as the captain's consent: the first mate's list of the captain's choices and knowledge `retire_many`'s approval (`docs/knowledge.md`) read only the captain's.
+Its `action` observation carries `automatic`, the value, whether it was the task's or the project's, and the repository (`docs/card-evidence.md`).
+The crewmate hears the choice and every answer taken, and that the captain may still reply to change course; a review's finding card is chosen under the reviewed task's setting and reaches its builder as the captain's choice would (`reviewChoice`), and an answer task's close carries `automatic` to the first mate.
+Decide automatically then puts up a note (`<card id>-chosen`) naming the chosen action and each answer; a reply under it goes to the crewmate, and the note outlives its task's delivered close, as a crewmate's note does.
+
+`src/core/orchestrator/automaticChoice.test.ts` runs every combination of setting, task setting, repository kind, effect, consent and default flags through `decisionCardsFor`, `automaticChoice` and `recommendedPicks`; it refuses any choice on a card with a consent or an effect, or whose effective setting is not Decide automatically, and any pick on a card Decide automatically would not answer.
 
 ## Notes
 

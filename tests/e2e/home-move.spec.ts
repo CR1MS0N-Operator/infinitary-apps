@@ -724,13 +724,16 @@ test("Secrets go along: one confirmation on the old home at Move now, and the ne
   await runFromSearch(pro.app, pro.page, "focus.card-actions");
   await pressKey(adding.getByRole("button", { name: SECRETS_WORDS.always, exact: true }), "Enter");
   await expect.poll(() => useState(pro.app, savedHere.request)).toBe("completed");
-  expect(
-    await pro.app.evaluate(
-      async () =>
-        (await (globalThis as SecretsJourneyGlobal).secretsJourney.core.services.secrets.view())
-          .rules.length,
-    ),
-  ).toBe(1);
+  // The use runs before its Always allow is saved, so its completion does not mean the rule is kept yet.
+  await expect
+    .poll(() =>
+      pro.app.evaluate(
+        async () =>
+          (await (globalThis as SecretsJourneyGlobal).secretsJourney.core.services.secrets.view())
+            .rules.length,
+      ),
+    )
+    .toBe(1);
 
   // A phone approves Secrets uses here, enrolled through the code card.
   await pro.app.evaluate(async (_electron, { device, label, key }) => {
@@ -780,11 +783,10 @@ test("Secrets go along: one confirmation on the old home at Move now, and the ne
     standbyLock: { custody: lock, authentication },
     // The first mate starts there with Secrets custody of its own and the lock Mac mini made.
     startHome: async () => {
-      const made = lock.slots.get("root");
-      if (!made) return false;
+      if (!lock.slots.has("root")) return false;
       mini = launchSecrets({
         userDataDir: dirname(dataDir),
-        standbyLock: made,
+        standbyLock: lock.slots,
         env: {
           INFINITARY_DEVICE_NAME: "Mac mini",
           INFINITARY_CONNECTION_LOOPBACK_PORT: String(miniPort),

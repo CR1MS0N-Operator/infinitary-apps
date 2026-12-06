@@ -21,7 +21,14 @@
 # in that order before the image's own archive (scripts/check-linux-package.sh
 # says which and why). A package list that cannot be downloaded fails the
 # refresh, so an archive that does not answer is never read as a store this
-# system does not package.
+# system does not package. Every download goes through
+# scripts/apt-next-mirror.sh, which drops a mirror that answers slowly.
+#
+# UBUNTU_APT names a folder every case of one check shares, the check's own
+# container and each throwaway one: apt keeps its package lists and the
+# packages it downloads there, and the first case writes the mirror list
+# there too, so a later case downloads only what an earlier one did not and
+# starts from the mirror an earlier one moved on to.
 set -euo pipefail
 
 PACKAGE="$1"
@@ -30,21 +37,37 @@ STORES="gnome-keyring kwallet6 libkf5wallet-bin kf6-kwallet keepassxc keepassxc-
 
 if command -v apt-get >/dev/null; then
   export DEBIAN_FRONTEND=noninteractive
+  apt_folder="${UBUNTU_APT:-/var/cache/infinitary-apt}"
+  mkdir -p "$apt_folder/archives/partial" "$apt_folder/lists/partial"
+  # The image's own clean-up deletes each downloaded package after the
+  # install, which would leave the next case nothing to reuse.
+  rm -f /etc/apt/apt.conf.d/docker-clean
+  printf 'Dir::Cache::Archives "%s/archives/";\nDir::State::Lists "%s/lists/";\n' "$apt_folder" "$apt_folder" \
+    > /etc/apt/apt.conf.d/90-infinitary-check
   sources=/etc/apt/sources.list.d/ubuntu.sources
   if [[ -n "${UBUNTU_MIRRORS:-}" && -f "$sources" ]]; then
-    read -ra mirrors <<<"$UBUNTU_MIRRORS"
-    read -ra own <<<"$(sed -n 's/^URIs: *//p' "$sources" | xargs)"
-    # apt's mirror method tries mirrors of equal priority in a random order,
-    # so each line takes its own.
-    printf '%s\n' "${mirrors[@]}" "${own[@]}" \
-      | awk '!seen[$0]++ { printf "%s\tpriority:%d\n", $0, ++n }' > /etc/apt/mirrors.txt
-    sed -i 's|^URIs: .*|URIs: mirror+file:/etc/apt/mirrors.txt|' "$sources"
+    if [[ ! -s "$apt_folder/mirrors.txt" ]]; then
+      read -ra mirrors <<<"$UBUNTU_MIRRORS"
+      read -ra own <<<"$(sed -n 's/^URIs: *//p' "$sources" | xargs)"
+      # apt's mirror method tries mirrors of equal priority in a random order,
+      # so each line takes its own.
+      printf '%s\n' "${mirrors[@]}" "${own[@]}" \
+        | awk '!seen[$0]++ { printf "%s\tpriority:%d\n", $0, ++n }' > "$apt_folder/mirrors.txt"
+    fi
+    sed -i "s|^URIs: .*|URIs: mirror+file:$apt_folder/mirrors.txt|" "$sources"
   fi
-  apt-get update -qq --error-on=any
+  fetch() { "$(dirname "${BASH_SOURCE[0]}")/apt-next-mirror.sh" "$apt_folder" "$@"; }
+  fetch update -qq --error-on=any
   packaged() { apt-cache show --no-all-versions "$1" >/dev/null 2>&1; }
   installed() { [[ "$(dpkg-query -W -f='${db:Status-Abbrev}' "$1" 2>/dev/null)" == ii* ]]; }
-  put_there() { apt-get install -y --no-install-recommends "$1"; }
-  install_package() { apt-get install -y "$PACKAGE"; }
+  put_there() {
+    fetch install -y --download-only --no-install-recommends "$1"
+    apt-get install -y --no-install-recommends "$1"
+  }
+  install_package() {
+    fetch install -y --download-only "$PACKAGE"
+    apt-get install -y "$PACKAGE"
+  }
   case "$HAVE" in
     kwallet) choices="kwallet6 libkf5wallet-bin" ;;
     keepassxc-full) choices="keepassxc-full keepassxc" ;;

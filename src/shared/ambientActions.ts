@@ -8,6 +8,7 @@ import {
   ownStyleId,
   ownStyleSchema,
 } from "./ambientOwn";
+import type { OwnList } from "./ownList";
 import {
   AMBIENT_STYLES,
   type Appearance,
@@ -62,25 +63,26 @@ export const ambientLines = {
     done: (v) =>
       `ambient music ${v.on ? "on" : "off"}, volume ${v.volume}%${v.style ? `, style ${v.style}` : ""}`,
   },
-  // A person's own ambient styles (docs/ambient-music.md, "Your own styles").
-  // The style is settings the app checks here, never code; the window
-  // balances its loudness, so a level written here is only a starting mix.
+  // A person's own ambient styles (docs/ambient-music.md, "Your own styles"),
+  // one list every computer's window shows. The style is settings the app
+  // checks here, never code; the window balances its loudness, so a level
+  // written here is only a starting mix.
   "ambient-own-style": {
-    fields: ["ambientOwnStyles", "ambientStyle", "ambientMusic"],
+    fields: ["styles"],
     area: "appearance",
     tier: "asked",
-    change: "inf:settings:appearance:set",
-    current: "inf:settings:appearance:get",
+    change: "inf:settings:own-list:set",
+    current: "inf:settings:own-list:get",
     value: z.strictObject({
       save: ownStyleSchema
         .optional()
-        .describe("A style to save under its name, replacing one of that name, and play"),
+        .describe("A style to save under its name, replacing one of that name"),
       remove: z.string().min(1).max(40).optional().describe("A saved style's name or id to remove"),
     }),
-    line: `Write the ambient music a person describes as their own style, or remove one, when asked: save plays it at once, and saving under a saved style's name changes that style. It is original music for the app's own instruments in the mood asked for, never a copy of a named song. The instruments make tones, sea waves, soft rain and wind; they cannot make voices singing words, recorded instruments or sounds such as birds, so when asked for those say so and offer the nearest the app can play. Start from a shipped style with like and change only what the words name, or write every field. The current value names the saved styles; to change one, read it whole with app_state read ambient.own-style and save it changed. The app sets each layer's loudness itself.`,
+    line: `Write the ambient music a person describes as their own style, or remove one, when asked. Saving keeps it under its name in the one list of own styles every computer's window shows, and saving under a saved style's name changes that style; removing takes it off every computer, and a window playing it plays the default. Saving does not play it: to play it, use ambient-music with its id as style, at the window the person asked from. It is original music for the app's own instruments in the mood asked for, never a copy of a named song. The instruments make tones, sea waves, soft rain and wind; they cannot make voices singing words, recorded instruments or sounds such as birds, so when asked for those say so and offer the nearest the app can play. Start from a shipped style with like and change only what the words name, or write every field. The current value names the saved styles; to change one, read it whole with app_state read ambient.own-style and save it changed. The app sets each layer's loudness itself.`,
     toRequest: (v, current) => {
-      const look = current as Appearance;
-      const saved = look.ambientOwnStyles ?? [];
+      const list = current as OwnList;
+      const saved = list.styles;
       const save = v.save as OwnStyle | undefined;
       const remove = v.remove as string | undefined;
       const oneOf = () => new Error("Give save or remove, one of them.");
@@ -95,26 +97,20 @@ export const ambientLines = {
           at === -1
             ? [...saved, { ...save, id }]
             : saved.map((own, i) => (i === at ? { ...save, id } : own));
-        return [{ ...look, ambientOwnStyles: styles, ambientStyle: id, ambientMusic: true }];
+        return [{ ...list, styles }];
       }
       if (remove === undefined) throw oneOf();
       const gone = findOwnStyle(saved, remove);
       if (!gone) throw new Error(noOwnStyle(remove, saved));
-      return [
-        {
-          ...look,
-          ambientOwnStyles: saved.filter((own) => own !== gone),
-          ...(look.ambientStyle === gone.id ? { ambientStyle: DEFAULT_AMBIENT_STYLE } : {}),
-        },
-      ];
+      return [{ ...list, styles: saved.filter((own) => own !== gone) }];
     },
     readValue: ambientOwnStylesValue,
     // The value names the styles alone, so a style saved again under its name
     // reads the same before and after: the trail compares the whole styles,
-    // each read back through the look's schema, which writes keys in one order.
+    // each read back through the list's schema, which writes keys in one order.
     trailOf: (_args, result, before) =>
-      JSON.stringify((before as Appearance | null)?.ambientOwnStyles ?? []) ===
-      JSON.stringify((result as Appearance).ambientOwnStyles ?? [])
+      JSON.stringify((before as OwnList | null)?.styles ?? []) ===
+      JSON.stringify((result as OwnList).styles)
         ? null
         : ambientOwnStylesValue(result),
     // The Activity line reads the value as it stands after the change.

@@ -58,10 +58,10 @@ export function journeyTimes(report: { suites: ReportSuite[] }): Map<string, num
 
 /**
  * The journey times at `path`: one verify result, or a folder of the results
- * the chooser downloaded from one passing verify run, each artifact in a
- * folder of its own - every Mac journey lane's `e2e-results.json` since
- * INF-2779, or the one result of a run from before it. Nothing at `path`
- * reads as no timings.
+ * the chooser downloaded from one passing verify run - every Mac journey
+ * lane's `e2e-results.json` since INF-2779, each artifact in a folder of its
+ * own, or the one result of a run from before it, which download-artifact
+ * puts straight in the folder. Nothing at `path` reads as no timings.
  */
 export function readJourneyTimes(path: string): Map<string, number> {
   if (!existsSync(path)) return new Map();
@@ -234,8 +234,12 @@ export function readLinuxObservations(directory: string, jobsFile: string): Linu
 }
 type LinuxBin = { lane: "parallel" | "desktop"; files: string; estimatedMs: number };
 
-/** INF-1987 change 2: estimate whole-file scheduling, never divide an indivisible file. */
-export function calibratedPlacement(fallback: LinuxBin[], observations: LinuxObservation[]) {
+/**
+ * Each file's largest comparable Linux elapsed time, each lane's largest setup
+ * and cleanup outside its executed files, and each lane's worker counts, from
+ * the observations that pass every identity and completeness check.
+ */
+function linuxReadings(observations: LinuxObservation[]) {
   const measured = new Map<string, number>();
   const overhead = new Map<LinuxBin["lane"], number>();
   const workerCounts = new Map<LinuxBin["lane"], Set<number>>();
@@ -271,11 +275,14 @@ export function calibratedPlacement(fallback: LinuxBin[], observations: LinuxObs
         JSON.stringify(report.selectedFiles.toSorted())
     )
       continue;
-    const files = report.files.filter((file) => file.file.startsWith("tests/e2e/"));
+    // A lane move makes only that file's old time incomparable, not its neighbors' times.
+    const files = report.files.filter(
+      (file) => file.file.startsWith("tests/e2e/") && laneOf(file.file) === report.lane,
+    );
     // Parallel reports may also contain styles files; their work still belongs
     // to the job's elapsed span, but they are not affected-journey selections.
     const executed = report.files.filter((file) => file.startMs !== null && file.endMs !== null);
-    if (files.some((file) => laneOf(file.file) !== report.lane)) continue;
+    if (!files.length) continue;
     const start = executed.length
       ? Math.min(...executed.map((file) => Number(file.startMs)))
       : job.startedAt;
@@ -299,6 +306,12 @@ export function calibratedPlacement(fallback: LinuxBin[], observations: LinuxObs
     for (const [file, elapsed] of grouped)
       measured.set(file, Math.max(measured.get(file) ?? 0, elapsed));
   }
+  return { measured, overhead, workerCounts };
+}
+
+/** INF-1987 change 2: estimate whole-file scheduling, never divide an indivisible file. */
+export function calibratedPlacement(fallback: LinuxBin[], observations: LinuxObservation[]) {
+  const { measured, overhead, workerCounts } = linuxReadings(observations);
   const selected = fallback.flatMap((bin) => bin.files.split(" ")).filter(Boolean);
   const missing = selected.filter((file) => !measured.has(file)).sort();
   // Preserve modest selections' existing count and packing. Partial coverage
@@ -357,6 +370,124 @@ export function calibratedPlacement(fallback: LinuxBin[], observations: LinuxObs
 }
 
 /**
+ * The most parts a request starts on GitHub's hosted Ubuntu. The Team plan
+ * runs 60 standard Linux jobs at once across the organization, so three
+ * requests this wide still start together beside a batch and branch checks.
+ */
+export const HOSTED_PARTS = 20;
+
+/**
+ * INF-8593's fix 3, the captain's pick: where a request's Linux parts run on
+ * GitHub's hosted Ubuntu, which starts every part at once, the PC's five
+ * places do not bound them. Each lane is cut by its files' measured hosted
+ * times into parts of at most six minutes, a parallel part's time being its
+ * files spread over the observed workers, so the serial lane splits like the
+ * parallel one. When one selected file runs longer, its time is the limit
+ * instead: that file's part already sets when the request ends, and a part
+ * filled up to it costs no time but saves a part's setup. A file
+ * with no reading takes its lane's middle reading (INF-2486 cut D). Without a
+ * reading in a lane, or with more than one parallel worker count, nothing is
+ * measured to cut by, and the caller keeps its own placement.
+ */
+export function hostedPlacement(
+  files: readonly string[],
+  observations: LinuxObservation[],
+): { linux: LinuxBin[]; missing: string[] } | undefined {
+  const { measured, workerCounts } = linuxReadings(observations);
+  const lanes = (["parallel", "desktop"] as const).filter((lane) =>
+    files.some((file) => laneOf(file) === lane),
+  );
+  const missing = files.filter((file) => !measured.has(file)).toSorted();
+  if (!lanes.length) return { linux: [], missing };
+  const workers = (lane: LinuxBin["lane"]) =>
+    lane === "desktop" ? 1 : [...(workerCounts.get(lane) ?? [])][0];
+  const middle = new Map<LinuxBin["lane"], number>();
+  for (const lane of lanes) {
+    const readings = [...measured]
+      .filter(([file]) => laneOf(file) === lane)
+      .map(([, ms]) => ms)
+      .sort((a, b) => a - b);
+    const reading = readings[Math.floor(readings.length / 2)];
+    if (reading === undefined || (workerCounts.get(lane)?.size ?? 0) !== 1) return undefined;
+    middle.set(lane, reading);
+  }
+  const cost = (file: string) => measured.get(file) ?? middle.get(laneOf(file)) ?? 0;
+  const byCost = (a: string, b: string) => cost(b) - cost(a) || a.localeCompare(b);
+  const estimate = (lane: LinuxBin["lane"], chosen: readonly string[]) => {
+    const slots = Array.from({ length: workers(lane) ?? 1 }, () => 0);
+    for (const file of chosen.toSorted(byCost)) {
+      const slot = slots.indexOf(Math.min(...slots));
+      slots[slot] = (slots[slot] ?? 0) + cost(file);
+    }
+    return Math.max(...slots);
+  };
+  const limit = Math.max(JOURNEY_BUDGET_MS, ...files.map(cost));
+  // Longest file first, each into the part it ends soonest in: within the
+  // limit while `places` is unbounded, otherwise into exactly `places` parts.
+  const pack = (lane: LinuxBin["lane"], places: number): string[][] => {
+    const bounded = Number.isFinite(places);
+    const parts: string[][] = [];
+    for (const file of files.filter((file) => laneOf(file) === lane).toSorted(byCost)) {
+      const best =
+        bounded && parts.length < places
+          ? undefined
+          : parts
+              .map((part, index) => ({ part, index, end: estimate(lane, [...part, file]) }))
+              .filter(({ end }) => bounded || end <= limit)
+              .sort((a, b) => a.end - b.end || a.part.length - b.part.length || a.index - b.index)[0];
+      if (best) best.part.push(file);
+      else parts.push([file]);
+    }
+    if (bounded) return parts;
+    // A part under two minutes joins its lane's lightest other part, since
+    // each part repeats the checkout, install and build (INF-2486 cut D),
+    // when the joined part still ends within the limit.
+    for (const small of parts.toSorted((a, b) => estimate(lane, a) - estimate(lane, b))) {
+      if (estimate(lane, small) >= SMALL_BIN_MS) continue;
+      const into = parts
+        .filter((part) => part !== small && estimate(lane, [...part, ...small]) <= limit)
+        .sort((a, b) => estimate(lane, a) - estimate(lane, b))[0];
+      if (!into) continue;
+      into.push(...small);
+      parts.splice(parts.indexOf(small), 1);
+    }
+    return parts;
+  };
+  // The fewest parts within the limit, then the same count evened out, so no
+  // part is left nearly empty beside full ones, unless evening runs past it.
+  const fit = (lane: LinuxBin["lane"]) => {
+    const fewest = pack(lane, Number.POSITIVE_INFINITY);
+    const even = pack(lane, fewest.length);
+    return Math.max(...even.map((part) => estimate(lane, part))) <= limit ? even : fewest;
+  };
+  let parts = lanes.map((lane) => ({ lane, parts: fit(lane) }));
+  if (parts.reduce((sum, { parts }) => sum + parts.length, 0) > HOSTED_PARTS) {
+    // Each lane takes parts by its share of the measured time, one at least.
+    const work = (lane: LinuxBin["lane"]) =>
+      files.filter((file) => laneOf(file) === lane).reduce((sum, file) => sum + cost(file), 0) /
+      (workers(lane) ?? 1);
+    const total = lanes.reduce((sum, lane) => sum + work(lane), 0);
+    const first = lanes[0] as LinuxBin["lane"];
+    const share =
+      lanes.length === 1
+        ? HOSTED_PARTS
+        : Math.min(HOSTED_PARTS - 1, Math.max(1, Math.round((HOSTED_PARTS * work(first)) / total)));
+    parts = lanes.map((lane) => ({
+      lane,
+      parts: pack(lane, lane === first ? share : HOSTED_PARTS - share),
+    }));
+  }
+  const linux = parts.flatMap(({ lane, parts }) =>
+    parts.map((part) => ({
+      lane,
+      files: part.toSorted(byCost).join(" "),
+      estimatedMs: estimate(lane, part),
+    })),
+  );
+  return { linux, missing };
+}
+
+/**
  * A test runs on the Mac only when it needs a Mac (docs/principles.md,
  * 2026-10-28): every picked file runs on Linux, and the Mac runs the picked
  * files that hold a test tagged MAC_ONLY_TAG, only those tests. A request may
@@ -370,6 +501,7 @@ export function budget(
   observations: LinuxObservation[] = [],
   applyLinux = false,
   platforms: "linux" | "mac" | "both" = "both",
+  hosted: LinuxObservation[] = [],
 ) {
   // New and previously skipped journeys use the middle measured file of their
   // lane (INF-2486 cut D): the slowest gave each one a job of its own.
@@ -445,6 +577,8 @@ export function budget(
     linux = lanes.flatMap((lane) => pack(lane, lane === first ? share : LINUX_PLACES - share));
   }
   const calibrated = calibratedPlacement(linux, observations);
+  // Observations made on GitHub's hosted Ubuntu, passed only when the parts run there.
+  const measured = hosted.length ? hostedPlacement(ordered, hosted) : undefined;
   return {
     // A request that asks for its files on the Mac (mac_once, mac_all) gets
     // its Mac round even when it names only Linux: a Linux-only request with
@@ -453,11 +587,12 @@ export function budget(
     mac: platforms === "linux" && !everyOnMac ? [] : mac,
     // INF-1987: retain conservative execution when live adoption is unsupported.
     // The calibrated model remains inspectable and explicitly runnable for proofs.
-    linux: platforms === "mac" ? [] : applyLinux ? calibrated.linux : linux,
-    timingSource: applyLinux ? calibrated.source : "conservative",
+    linux:
+      platforms === "mac" ? [] : (measured?.linux ?? (applyLinux ? calibrated.linux : linux)),
+    timingSource: measured ? ("hosted" as const) : applyLinux ? calibrated.source : "conservative",
     linuxCandidate: calibrated.linux,
     candidateTimingSource: calibrated.source,
-    linuxUnmeasured: calibrated.missing,
+    linuxUnmeasured: measured?.missing ?? calibrated.missing,
     unmeasured: ordered.filter((file) => !times.get(file)),
   };
 }
@@ -489,6 +624,11 @@ function main() {
       : [],
     process.argv.includes("--apply-linux"),
     platforms,
+    // The newest passing batch's readings, which journeys.yml downloads only
+    // when the request's Linux parts run on GitHub's hosted Ubuntu.
+    existsSync(value("--hosted-timings")) && existsSync(value("--hosted-jobs"))
+      ? readLinuxObservations(value("--hosted-timings"), value("--hosted-jobs"))
+      : [],
   );
   console.log(JSON.stringify(result, null, 2));
   if (process.env.GITHUB_OUTPUT)
@@ -515,7 +655,7 @@ function main() {
               `- Candidate ${index + 1} (${bin.lane}): ${(bin.estimatedMs / 60000).toFixed(1)} minutes: ${bin.files}`,
           )
           .join("\n") +
-        `\n\nExecution timing source: ${result.timingSource}. Candidate timing source: ${result.candidateTimingSource}. Calibrated placement is advisory unless explicitly requested for verification. Linux files without comparable readings: ${result.linuxUnmeasured.join(", ") || "none"}.\n\nUnmeasured Mac files (middle measured lane file used): ${result.unmeasured.join(", ") || "none"}. Linux-calibrated estimates include observed job overhead; conservative estimates exclude setup. Neither estimates runner waits. Indivisible files, and groups past the PC's ${LINUX_PLACES} Linux places, can exceed six minutes.\n`,
+        `\n\nExecution timing source: ${result.timingSource}. Candidate timing source: ${result.candidateTimingSource}. Calibrated placement is advisory unless explicitly requested for verification. Linux files without comparable readings: ${result.linuxUnmeasured.join(", ") || "none"}.\n\nUnmeasured Mac files (middle measured lane file used): ${result.unmeasured.join(", ") || "none"}. Linux-calibrated estimates include observed job overhead; conservative and hosted estimates exclude setup. None estimates runner waits. Indivisible files, groups past the PC's ${LINUX_PLACES} Linux places and hosted parts past ${HOSTED_PARTS} can exceed six minutes.\n`,
     );
 }
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) main();

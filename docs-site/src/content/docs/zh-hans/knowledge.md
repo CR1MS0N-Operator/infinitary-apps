@@ -1,5 +1,23 @@
 ---
-source: 0fee6cc7d6812497
+source:
+  start:
+    "d1785812f089a99e"
+  "#give-a-standing-direction":
+    "433204c10f890393"
+  "#who-follows-a-direction":
+    "10975ebbe1544901"
+  "#see-change-or-retire-a-direction":
+    "b18476d4286ac927"
+  "#tell-your-first-mate-about-yourself":
+    "9bd023e405ba11f3"
+  "#save-a-source":
+    "23ba43e1d418fb3e"
+  "#concepts-and-findings":
+    "2ed5abcb78e5f680"
+  "#open-knowledge":
+    "fe653d946272e3cf"
+  "#where-it-is-kept":
+    "092b0ef4921aa357"
 title: 知识
 description: 你的大副保存的长期指引、你告诉它的关于你自己的事，以及你让船员保存的来源，还有如何查看、更改或清除它们。
 ---

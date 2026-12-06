@@ -1,17 +1,17 @@
-import { existsSync, mkdirSync, rmSync, symlinkSync } from "node:fs";
+import { existsSync, mkdirSync, rmSync } from "node:fs";
 import { dirname, join } from "node:path";
-import { writePrivate } from "@core/devices/identity";
-import {
-  bootPlist,
-  bootUnit,
-  type Launchctl,
-  type Launcher,
-  loadAgent,
-  runAgentEnv,
-  wantedBy,
-} from "@core/helper/background";
+import { powerShellWord } from "@core/devices/joinCommand";
+import { bootPlist, bootUnit, runAgentEnv } from "@core/helper/background";
 import { type SystemdRuntime, systemdRuntime } from "@core/helper/linuxStartup";
 import { loginAgentFile, sessionAgentFile } from "@core/helper/runAgent";
+import {
+  type Launchctl,
+  type Launcher,
+  launchdLifecycle,
+  systemdLifecycle,
+  wantedBy,
+  writeAgent,
+} from "@core/helper/serviceLifecycle";
 import {
   registerRunTask,
   removeRunTask,
@@ -76,6 +76,16 @@ export const BOOT_WORDS = {
   macLog: (file: string) => `What it says: ${file}`,
   off: (user: string) => [`Infinitary no longer starts at boot as ${user}.`],
   wasOff: (user: string) => [`Infinitary was not set to start at boot as ${user}.`],
+  /** Linux's --off: the service and its link are gone, and systemd would not stop the run going now. */
+  linuxStopRefused: (user: string, reason: string) => [
+    m.bootOffStopRefusedLinux({ user, reason }),
+    m.bootOffRunAgain(),
+  ],
+  /** A Mac's --off: launchd would not stop the agent's run, so the agent stays and still starts it. */
+  macStopRefused: (user: string, reason: string) => [
+    m.bootOffStopRefusedMac({ user, reason }),
+    m.bootOffRunAgain(),
+  ],
   /** No systemctl to ask, or systemd does not run here: nothing can start the service. */
   noSystemd: [
     `${HERE.This} has no systemd for this user, so Infinitary cannot start at boot here.`,
@@ -188,8 +198,6 @@ export type BootResult = { code: number; out: string; error: string };
 /** Where a Mac's launchd reads the system's jobs at boot. */
 export const MAC_DAEMONS_DIR = "/Library/LaunchDaemons";
 
-export { userUnitsDir } from "@core/helper/runAgent";
-
 /**
  * The login agent an earlier `infinitary help run` showed how to save by
  * hand, under the name it gave: it starts the same run, so the command says
@@ -238,16 +246,18 @@ export async function runStartAtBoot(asked: BootAsked, context: BootContext): Pr
   if (context.platform !== "linux" || !context.systemctl) return fail(1, BOOT_WORDS.noSystemd);
   const systemctl = context.systemctl;
   const user = (args: readonly string[]) => systemctl(["--user", ...args]);
+  const systemd = systemdLifecycle(systemctl, context.uid, context.runtime);
   const file = join(context.unitsDir, `${context.label}.service`);
-  const wants = wantedBy(file);
 
   if (asked.off) {
     const lingers = await lingering(context);
-    const was = existsSync(file) || existsSync(wants);
-    rmSync(wants, { force: true });
-    rmSync(file, { force: true });
-    await user(["daemon-reload"]);
-    await user(["stop", `${context.label}.service`]);
+    const was = existsSync(file) || existsSync(wantedBy(file));
+    await systemd.remove(file);
+    // The stop is asked whether or not the unit was there, so running this
+    // again stops a run a refused stop left going. The unit goes first: a
+    // shell that cannot reach this user's systemd (`su`) still takes it away.
+    const stopped = await systemd.stop(`${context.label}.service`);
+    if (stopped.kept) return fail(1, BOOT_WORDS.linuxStopRefused(context.user, stopped.said));
     const lines = was ? BOOT_WORDS.off(context.user) : BOOT_WORDS.wasOff(context.user);
     return {
       code: 0,
@@ -272,19 +282,17 @@ export async function runStartAtBoot(asked: BootAsked, context: BootContext): Pr
   if (typeof settings === "object") return settings;
   const lingers = await lingering(context);
   try {
-    mkdirSync(dirname(wants), { recursive: true });
-    writePrivate(
+    // With the link that starts it at the next login or boot, even when this
+    // user's systemd cannot be asked now.
+    systemd.write(
       file,
       bootUnit({
         launcher: context.launcher,
         settings,
         env: runAgentEnv(context.label, context.env),
       }),
+      true,
     );
-    // What `systemctl --user enable` makes, made here so the service starts
-    // at the next login or boot even when this user's systemd cannot be asked now.
-    rmSync(wants, { force: true });
-    symlinkSync(file, wants);
   } catch (error) {
     return fail(1, BOOT_WORDS.couldNot(error instanceof Error ? error.message : String(error)));
   }
@@ -293,7 +301,7 @@ export async function runStartAtBoot(asked: BootAsked, context: BootContext): Pr
   // Its user's systemd reads the file again. A run of this service restarts
   // with the new file; any other Infinitary open here keeps the folder, so
   // the service waits for the next start rather than failing beside it.
-  if ((await user(["daemon-reload"])).ok) {
+  if (await systemd.reload()) {
     const holder = lockHolder(context.dataDir);
     const open = typeof holder === "number" && (context.alive ?? processAlive)(holder);
     const main = open
@@ -347,11 +355,21 @@ async function macStartAtBoot(asked: BootAsked, context: BootContext): Promise<B
   if (asked.off) {
     const loaded = existsSync(agent);
     const was = loaded || existsSync(prepared);
+    // Its run stops with it. A run started another way keeps running, the one
+    // the window's agent in the data folder started under this same label too,
+    // so only the agent in place says the job is this command's to stop: it
+    // stays while launchd refuses, so running this again asks launchd again.
+    if (launchctl && loaded) {
+      const stopped = await launchdLifecycle(launchctl, context.uid).stop(context.label);
+      if (stopped.kept)
+        return {
+          code: 1,
+          out: "",
+          error: said(BOOT_WORDS.macStopRefused(context.user, stopped.said)),
+        };
+    }
     rmSync(agent, { force: true });
     rmSync(prepared, { force: true });
-    // Its run stops with it. A run started another way keeps running, the one
-    // the window's agent in the data folder started under this same label too.
-    if (launchctl && loaded) await launchctl(["bootout", `${domain}/${context.label}`]);
     const lines = existsSync(placed)
       ? BOOT_WORDS.macOff(context.user, removal)
       : was
@@ -365,10 +383,9 @@ async function macStartAtBoot(asked: BootAsked, context: BootContext): Promise<B
   if (typeof settings === "object") return settings;
   const log = join(context.homeDir, "Library", "Logs", `${context.label}.log`);
   try {
-    mkdirSync(dirname(agent), { recursive: true });
     mkdirSync(dirname(log), { recursive: true });
-    writePrivate(
-      agent,
+    writeAgent(
+      { label: context.label, file: agent },
       bootPlist({
         label: context.label,
         launcher: context.launcher,
@@ -413,8 +430,11 @@ async function macStartNow(context: BootContext, agent: string, domain: string):
   const holder = lockHolder(context.dataDir);
   const open = typeof holder === "number" && (context.alive ?? processAlive)(holder);
   if (open && !(await launchctl(["print", job])).ok) return [...BOOT_WORDS.openNow];
-  // As the window loads its own agent, this same one (`loadAgent`).
-  const loaded = await loadAgent(launchctl, context.uid, { label: context.label, file: agent });
+  // As the window loads its own agent, this same one.
+  const loaded = await launchdLifecycle(launchctl, context.uid).load({
+    label: context.label,
+    file: agent,
+  });
   return loaded === "running" ? [BOOT_WORDS.startedNow] : later;
 }
 
@@ -518,9 +538,13 @@ export function helpCommand(argv: readonly string[], defaultApp: boolean): strin
 export function helpWords(
   words: readonly string[],
   launcher: Launcher,
+  platform: string,
 ): { code: number; lines: string[] } {
   const own = [launcher.executable, ...launcher.args];
-  const app = own.map(shellWord).join(" ");
+  // On Windows the lines are for PowerShell, which reads a quoted first word
+  // as a string, not a program, so the line calls it with `&`.
+  const app =
+    platform === "win32" ? `& ${own.map(powerShellWord).join(" ")}` : own.map(shellWord).join(" ");
   if (words.length === 1 && words[0] === "run")
     return {
       code: 0,

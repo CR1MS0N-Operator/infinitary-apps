@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { describe, expect, it } from "vitest";
-import { planMacRetry } from "../scripts/batch-mac-retry.mjs";
+import { planCutMacRetry, planMacRetry } from "../scripts/batch-mac-retry.mjs";
 import { judge, NEVER_PLACED, neverPlaced } from "../scripts/unplaced-jobs.mjs";
 import { githubScript, loadYamlFile, root, workflowValue } from "./helpers/releaseWorkflows";
 
@@ -52,6 +52,11 @@ const batch91 = fixture(91);
 const batch61 = fixture(61);
 // Batch #105 (run 45727530725): its release notes check failed, and a newer version cancelled the rest.
 const batch105 = fixture(105);
+// Alpha run 107 (release run 46892538067): GitHub never placed its Mac group
+// 2/4, and every other job passed, recorded the same way with every job's labels.
+const alpha107 = JSON.parse(
+  readFileSync(new URL("./fixtures/unplaced-jobs/alpha-run-107.json", import.meta.url), "utf8"),
+) as Fixture;
 
 const project = { owner: "infinitary-labs", repo: "infinitary-apps" };
 const UNPLACED_91 = 139100151348;
@@ -326,6 +331,122 @@ describe("a batch run's jobs GitHub never placed on a runner", () => {
       replaced: [139100151348],
     });
     await expect(plan(batch105)).resolves.toEqual({ lanes: [], replaced: [] });
+  });
+
+  // The cut's own retry, after alpha run 107 held on a lane GitHub never placed.
+  async function planCut(recording: Fixture) {
+    const { github } = gitHub(recording);
+    const outputs = new Map<string, unknown>();
+    await planCutMacRetry({
+      github,
+      context: { repo: project, runId: recording.run.id },
+      attempt: recording.run.run_attempt,
+      trigger: "Automatic alpha",
+      core: { ...core(), setOutput: (name, value) => outputs.set(name, JSON.parse(value)) },
+    });
+    return Object.fromEntries(outputs);
+  }
+
+  it("plans a retry of the one Mac lane GitHub never placed in alpha run 107", async () => {
+    await expect(planCut(alpha107)).resolves.toEqual({
+      lanes: ["parallel-2"],
+      replaced: [143502618323],
+    });
+  });
+
+  it("retries a cut's lanes only when no job failed and every unpassed desktop check is a hosted Mac lane GitHub never placed", async () => {
+    // The rule, worked out from each job's ending, with verify.yml's lane names typed.
+    const LANES: Record<string, string> = {
+      "Native tests, replay and package (Mac)": "mac",
+      "Parallel journeys (Mac; group 1/4)": "parallel-1",
+      "Parallel journeys (Mac; group 2/4)": "parallel-2",
+      "Parallel journeys (Mac; group 3/4)": "parallel-3",
+      "Parallel journeys (Mac; group 4/4)": "parallel-4",
+    };
+    const checks = "Automatic alpha · Desktop checks / ";
+    const unplacedWords = alpha107.annotations["143502618323"] ?? [];
+    type Recorded = Job & { labels: string[] };
+    const expected = ({ jobs, annotations }: Fixture) => {
+      const all = jobs as Recorded[];
+      const failed = all.some(
+        (each) =>
+          !each.name.endsWith(" · Watch for a stop") &&
+          (each.conclusion === "failure" || each.conclusion === "timed_out"),
+      );
+      const unpassed = all.filter(
+        (each) =>
+          each.name.startsWith(checks) &&
+          each.conclusion !== "success" &&
+          each.conclusion !== "skipped",
+      );
+      const lane = (each: Recorded) => LANES[each.name.slice(`${checks}Automatic alpha · `.length)];
+      const retries =
+        !failed &&
+        unpassed.length > 0 &&
+        unpassed.every(
+          (each) =>
+            each.conclusion === "cancelled" &&
+            !each.runner_id &&
+            !each.runner_name &&
+            each.steps.length === 0 &&
+            (annotations[String(each.id)] ?? []).some((words) => words.startsWith(NEVER_PLACED)) &&
+            lane(each) !== undefined &&
+            each.labels.some((label) => label.startsWith("macos-")),
+        );
+      return retries
+        ? { lanes: unpassed.map(lane), replaced: unpassed.map((each) => each.id) }
+        : { lanes: [], replaced: [] };
+    };
+    // Endings a job beside the desktop checks can reach: run and failed or
+    // timed out, cancelled after it ran, cancelled with GitHub's refusal and
+    // no runner, or cancelled with no runner and no refusal of GitHub's.
+    const endings = ["failure", "timed_out", "ran-cancelled", "refused", "unexplained"] as const;
+    let seed = 0x5eed107;
+    const random = () => {
+      seed = (seed + 0x6d2b79f5) | 0;
+      let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+    const seen = { none: 0, one: 0, several: 0 };
+    for (let round = 0; round < 400; round += 1) {
+      const rate = [0, 0.02, 0.05, 0.15][Math.floor(random() * 4)] ?? 0;
+      const annotations: Record<string, string[]> = { ...alpha107.annotations };
+      const jobs = (alpha107.jobs as Recorded[]).map((each) => {
+        if (each.conclusion === "skipped" || each.name.endsWith(" · Watch for a stop")) return each;
+        if (random() >= rate) return each;
+        const ending = endings[Math.floor(random() * endings.length)] ?? "failure";
+        delete annotations[String(each.id)];
+        if (ending === "failure" || ending === "timed_out")
+          return {
+            ...each,
+            conclusion: ending,
+            runner_id: 1,
+            runner_name: "GitHub Actions 1",
+            steps: [{}],
+          };
+        if (ending === "ran-cancelled") {
+          if (random() < 0.5) annotations[String(each.id)] = unplacedWords;
+          return {
+            ...each,
+            conclusion: "cancelled",
+            runner_id: 1,
+            runner_name: "GitHub Actions 1",
+            steps: [{}],
+          };
+        }
+        if (ending === "refused") annotations[String(each.id)] = unplacedWords;
+        return { ...each, conclusion: "cancelled", runner_id: 0, runner_name: "", steps: [] };
+      });
+      const recording = { ...alpha107, jobs, annotations };
+      const want = expected(recording);
+      seen[want.lanes.length === 0 ? "none" : want.lanes.length === 1 ? "one" : "several"] += 1;
+      await expect(planCut(recording), JSON.stringify(want)).resolves.toEqual(want);
+    }
+    // The generated cuts reach each kind of answer, so the rule is checked on all of them.
+    expect(seen.none).toBeGreaterThan(0);
+    expect(seen.one).toBeGreaterThan(0);
+    expect(seen.several).toBeGreaterThan(0);
   });
 
   it("distinguishes allocation failure from cancellation before the same Mac lane ran (INF-8061, fix 3)", () => {

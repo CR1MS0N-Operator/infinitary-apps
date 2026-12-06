@@ -1,0 +1,13 @@
+{
+  "entries": [
+    {
+      "id": "mcp-read-resource-keeps-always-allow",
+      "kind": "fix",
+      "area": "cards",
+      "title": "Always allow on an MCP server's Read a resource lasts when its resources change",
+      "body": "Read a resource on an MCP server used to ask again each time the server added or removed a resource, even after you chose Always allow. It now keeps running without a card, even while the server has no resources, and an Always allow you chose before this update carries over.",
+      "noPicture": "Nothing new appears on screen: the change is a card that no longer comes up.",
+      "provenance": { "origin": "change" }
+    }
+  ]
+}

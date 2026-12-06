@@ -1,0 +1,18 @@
+{
+  "entries": [
+    {
+      "id": "wrapped-december-door",
+      "kind": "feature",
+      "title": "Find Wrapped in the top bar in December",
+      "body": "In December, once a task has finished, the top bar shows Wrapped with the year. Press it to open your Wrapped picture. After you open Wrapped that month, the top bar keeps a small Wrapped icon until January. The Wrapped button in Usage now sits at the top of the tab. When you ask your first mate to see Wrapped, it can answer with an Open Wrapped button.",
+      "area": "settings",
+      "picture": {
+        "dark": "wrapped-december-door-dark.webp",
+        "light": "wrapped-december-door-light.webp",
+        "alt": "The right end of the top bar in December with a Wrapped 2026 button outlined in the accent color, beside the update, more and Settings buttons; the window background shows below it"
+      },
+      "docsSite": ["subscriptions-and-quota"],
+      "provenance": { "origin": "change" }
+    }
+  ]
+}

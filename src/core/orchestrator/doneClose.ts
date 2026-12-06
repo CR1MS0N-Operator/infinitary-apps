@@ -2,10 +2,12 @@ import type { BatchRecord } from "@shared/batches";
 import type { DeliveryFact, DoneWhy } from "@shared/deliveryFacts";
 import { type OverridableHold, overridePasses, softHoldWords } from "@shared/holds";
 import { TASK_CARD_VIA } from "@shared/provenance";
+import { assignedToFirstmate } from "@shared/routingPolicy";
 import { repairUnanswered } from "../batches/line";
 import type { ForgePull } from "../forge/forge";
 import { otherChangeRepoId } from "../storage/changeProjection";
 import type { TaskRecord } from "../storage/taskRecords";
+import { FIRSTMATE_TASK_CLOSE_WORDS } from "../tasks/firstmateTasks";
 import { type SettleRefusal, TaskGraphRefusal } from "../tasks/taskGraph";
 import { carriedOnClose, TaskService } from "../tasks/taskService";
 import { cardEmitter } from "./cardEmit";
@@ -139,6 +141,7 @@ export class DoneClose {
     // The real limits.
     const stepRefusal = refuseStepDone(record);
     if (stepRefusal) return stepRefusal;
+    if (assignedToFirstmate(record)) return this.closeFirstmateTask(record, input, refuse);
     if (record.kind !== "work") return refuse("it is not crew work.");
     const pending = this.locks.holder(record.id);
     if (pending || record.pendingSettle)
@@ -564,6 +567,50 @@ export class DoneClose {
       .blocking(record.id)
       .find((task) => !TaskService.isClosed(task));
     return waiting ? { task: waiting, data: { waitedOnBy: waiting.id } } : undefined;
+  }
+
+  /**
+   * A task assigned to the first mate (`WorkShape.doer`): the first mate did
+   * it with its own tools and says so with why finished, whose evidence and
+   * closing sentence name what it changed, or the captain closes it from its
+   * record. No crewmate, delivery or card holds it, so no merge proof
+   * applies; another why is refused, since work another task covers is a
+   * drop with a reason.
+   */
+  private async closeFirstmateTask(
+    record: TaskRecord,
+    input: DoneCloseInput,
+    refuse: (why: string) => DoneCloseResult,
+  ): Promise<DoneCloseResult> {
+    // i18n-exempt: served to the first mate's settle_task, never shown to a person
+    if (TaskService.isClosed(record)) return refuse(`it is already ${describeStatus(record)}.`);
+    const words =
+      input.captainWords?.trim() || (input.fromRecord ? CLOSE_AS_DONE_PRESS : undefined);
+    const evidence = input.evidence?.trim();
+    if (!words) {
+      if (input.why !== "finished")
+        // i18n-exempt: served to the first mate's settle_task, never shown to a person
+        return refuse(
+          `it is assigned to you, so it closes as finished. ${FIRSTMATE_TASK_CLOSE_WORDS}`,
+        );
+      if (!evidence)
+        // i18n-exempt: served to the first mate's settle_task, never shown to a person
+        return refuse("finished needs evidence: what you changed and what shows it.");
+    }
+    await this.closing.closeTask(record.id, {
+      status: "done",
+      reason: "finished",
+      actor: input.fromRecord ? "captain" : "firstmate",
+      text: evidence ? `finished: ${evidence}` : `finished: ${words}`,
+      data: {
+        firstmateTask: true,
+        ...(evidence ? { completionEvidence: evidence } : {}),
+        ...(words ? { captainWords: words } : {}),
+        ...(input.fromRecord ? { via: TASK_CARD_VIA } : {}),
+      },
+    });
+    // i18n-exempt: served to the first mate's settle_task, never shown to a person
+    return { ok: true, text: `Closed ${record.key || record.id} "${record.title}" as finished.` };
   }
 
   /**

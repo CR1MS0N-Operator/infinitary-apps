@@ -2,7 +2,8 @@ name: journeys
 
 # A test runs on the Mac only when it needs a Mac (docs/principles.md,
 # 2026-10-28): every chosen journey runs on Linux, at most one job per PC
-# place (INF-1720), and the Mac runs only the chosen tests tagged
+# place (INF-1720) or parts cut by measured time on GitHub's hosted Ubuntu
+# (INF-8593's fix 3), and the Mac runs only the chosen tests tagged
 # MAC_ONLY_TAG (tests/e2e/tags.ts). Every Linux job runs on the label
 # LINUX_RUNNER names, as ci.yml's do, hosted Ubuntu when it is unset. Every
 # alpha still runs the full Mac suite; main's desktop release check (main.yml)
@@ -266,14 +267,77 @@ jobs:
             core.setOutput('id', run.id);
             core.setOutput('artifacts', kept.map(artifact => artifact.id).join(','));
             await core.summary.addRaw(`Journey times: [passing verify run ${run.id}](${run.html_url})\n`).write();
-      # Each artifact in a folder of its own, which journey-budget.ts reads whole.
-      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+      # Two or more artifacts land each in a folder of its own and a lone one,
+      # an older run's e2e-results, straight in the folder; journey-budget.ts
+      # reads every e2e-results.json under it either way.
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
         if: steps.timing-run.outputs.id != ''
         with:
           artifact-ids: ${{ steps.timing-run.outputs.artifacts }}
           run-id: ${{ steps.timing-run.outputs.id }}
           github-token: ${{ github.token }}
           path: ${{ runner.temp }}/journey-times
+      # INF-8593's fix 3, the captain's pick: where every Linux part runs on
+      # GitHub's hosted Ubuntu, a request needs no PC place, so the chooser
+      # cuts its parts by the times the journeys took there. The newest
+      # passing batch of this project's own batch branches ran every journey
+      # on hosted Ubuntu (batch-checks.yml's sweep) and kept each group's
+      # compact timing; the jobs of each of its attempts join each report to
+      # its job (scripts/journey-budget.ts). Parts on the PC keep its five
+      # places. The plain run list, never the search by result (INF-850),
+      # asked again after a server error as the steps around it are.
+      # Run 47240112184: GitHub answered 502 Server Error for batch run
+      # 47224689116's second attempt's jobs past the retries, the step failed,
+      # and the request ran no journey. A job list GitHub cannot serve
+      # leaves the request on the PC's placement, as a missing archive does;
+      # an unreadable run or artifact list still fails the step after the
+      # retries, as in the steps around it.
+      - id: hosted-timing-run
+        name: Find the newest passing batch's hosted Linux timings
+        if: inputs.hosted || !vars.LINUX_RUNNER && !fromJSON(vars.LINUX_QUEUES || '{}').journeys
+        uses: actions/github-script@f28e40c7f34bde8b3046d885e986cb6290c5673b
+        with:
+          retries: 3
+          script: |
+            const fs = require('node:fs');
+            const own = `${context.repo.owner}/${context.repo.repo}`;
+            const {data} = await github.rest.actions.listWorkflowRuns({
+              ...context.repo, workflow_id: 'batch-pull-request.yml', exclude_pull_requests: true, per_page: 100
+            });
+            for (const run of data.workflow_runs) {
+              if (run.conclusion !== 'success' || run.head_repository?.full_name !== own) continue;
+              if (!run.head_branch?.startsWith('infinitary-batch/')) continue;
+              const artifacts = await github.paginate(github.rest.actions.listWorkflowRunArtifacts, {
+                ...context.repo, run_id: run.id, per_page: 100
+              });
+              if (!artifacts.some(a => !a.expired && a.name.startsWith('journey-timing-Linux-source-'))) continue;
+              const jobs = [];
+              try {
+                for (let attempt = 1; attempt <= run.run_attempt; attempt++)
+                  jobs.push(...await github.paginate(github.rest.actions.listJobsForWorkflowRunAttempt, {
+                    ...context.repo, run_id: run.id, attempt_number: attempt, per_page: 100
+                  }));
+              } catch (error) {
+                core.warning(`GitHub could not list batch run ${run.id}'s jobs: ${error.message}`);
+                await core.summary.addRaw(`GitHub could not list the jobs of [passing batch run ${run.id}](${run.html_url}): parts are placed as on the PC.\n`).write();
+                return;
+              }
+              fs.writeFileSync(`${process.env.RUNNER_TEMP}/hosted-journey-jobs.json`, JSON.stringify(jobs));
+              core.setOutput('id', run.id);
+              await core.summary.addRaw(`Hosted Linux journey times: [passing batch run ${run.id}](${run.html_url})\n`).write();
+              return;
+            }
+            await core.summary.addRaw('No passing batch kept hosted Linux journey times: parts are placed as on the PC.\n').write();
+      # A missing archive leaves the request on the PC's placement, never
+      # without a journey it named.
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        if: steps.hosted-timing-run.outputs.id != ''
+        continue-on-error: true
+        with:
+          pattern: journey-timing-Linux-source-*
+          run-id: ${{ steps.hosted-timing-run.outputs.id }}
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/hosted-journey-times
       # Optional Linux observations augment, never replace, the conservative
       # Mac timings above. Only successful default-branch runs can train placement.
       - id: linux-timing-runs
@@ -321,7 +385,7 @@ jobs:
       # on a storage host the PC's resolver stopped answering, and every proof
       # request failed here before choosing a journey. The failed step and its
       # error stay on the run; the selection and executed placement are unchanged.
-      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
         if: steps.linux-timing-runs.outputs.verify != ''
         continue-on-error: true
         with:
@@ -329,7 +393,7 @@ jobs:
           run-id: ${{ steps.linux-timing-runs.outputs.verify }}
           github-token: ${{ github.token }}
           path: ${{ runner.temp }}/linux-journey-times/verify
-      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
         if: steps.linux-timing-runs.outputs.journeys != ''
         continue-on-error: true
         with:
@@ -341,7 +405,7 @@ jobs:
         name: Choose and place the journeys
         run: |
           node scripts/affected-journeys.ts --named "$NAMED" --json > "$RUNNER_TEMP/affected.json"
-          node scripts/journey-budget.ts --selection "$RUNNER_TEMP/affected.json" --timings "$RUNNER_TEMP/journey-times" --linux-timings "$RUNNER_TEMP/linux-journey-times" --linux-jobs "$RUNNER_TEMP/linux-journey-jobs.json" --platforms "$PLATFORMS" $EVERY > "$RUNNER_TEMP/placement.json"
+          node scripts/journey-budget.ts --selection "$RUNNER_TEMP/affected.json" --timings "$RUNNER_TEMP/journey-times" --linux-timings "$RUNNER_TEMP/linux-journey-times" --linux-jobs "$RUNNER_TEMP/linux-journey-jobs.json" --hosted-timings "$RUNNER_TEMP/hosted-journey-times" --hosted-jobs "$RUNNER_TEMP/hosted-journey-jobs.json" --platforms "$PLATFORMS" $EVERY > "$RUNNER_TEMP/placement.json"
         env:
           NAMED: ${{ inputs.files }}
           PLATFORMS: ${{ inputs.platforms || 'linux' }}

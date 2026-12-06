@@ -72,7 +72,8 @@ export function batchMacReplacements(jobs, attempt) {
     PASSED_JOB.test(job.name.slice(BATCH_PULL_CHECKS.length)));
   if (!verdict) return new Set();
   const proof = current.find((job) => passed(job) && job.name.startsWith(`${BATCH_PULL_CHECKS}Merge batch · Hosted Mac allocation recovered `));
-  const ids = / recovered \[([0-9]+(?:,[0-9]+)*)\]$/.exec(proof?.name ?? "")?.[1].split(",") ?? [];
+  const ids =
+    / recovered \[([0-9]+(?:,[0-9]+)*)\](?: \[infinitary-recovery\])?$/.exec(proof?.name ?? "")?.[1]?.split(",") ?? [];
   const sweep = `${BATCH_PULL_CHECKS}Merge batch · Desktop checks / Merge batch · `;
   const retry = `${BATCH_PULL_CHECKS}Merge batch · Hosted Mac allocation retry / Merge batch · `;
   const replaced = current.filter((job) => job.status === "completed" &&
@@ -161,41 +162,24 @@ export function windowsOnlyCheckFiles(checkFiles) {
 }
 
 /**
- * Whether a batch changed a file its own run reads, from the files its pull
+ * The files a batch changed that its own run reads, from the files its pull
  * request changed as GitHub lists them, the count GitHub gives for all of
  * them, and the check files its run reads (batchRunCheckFiles). A list GitHub
- * cut short may hide one, so it counts as changed. A file under .github/ the
- * run never reads, such as the release's workflow, chose nothing of the
- * batch's check, so main does not check the batch again for it.
+ * cut short may hide one, so it reads as `null`, which counts as changed. A
+ * file under .github/ the run never reads, such as the release's workflow,
+ * chose nothing of the batch's check, so main does not check the batch again
+ * for it.
  */
-export function changedCheckFile(files, total, runCheckFiles, skipped = new Set()) {
-  if (files.length < total) return true;
-  return files.some((file) =>
-    [file.filename, file.previous_filename].some(
-      (path) =>
+export function changedCheckFiles(files, total, runCheckFiles, skipped = new Set()) {
+  if (files.length < total) return null;
+  return files
+    .flatMap((file) => [file.filename, file.previous_filename])
+    .filter(
+      (path, index, all) =>
         path?.startsWith(CHECK_FILES) &&
+        all.indexOf(path) === index &&
         !skipped.has(path) &&
         (runCheckFiles.has(path) ||
           [...runCheckFiles].some((read) => read.endsWith("/") && path.startsWith(read))),
-    ),
-  );
-}
-
-/**
- * How main's check treats a push that merged a batch pull request, from the
- * pushed files' `tree`, the pull request's runs newest first, each with its
- * latest jobs, its changed `files` with their `total`, and every file under
- * .github/ in the pushed version (`checkFiles`, path to text):
- * - covered: a run passed on exactly these files and the batch changed no
- *   check file that run reads, so nothing runs again;
- * - full otherwise: main moved under the batch, no run passed, or the batch
- *   changed a file its own check is made of.
- * The pushed version is the batch's whenever a run passed on its tree, so
- * its check files are the ones that run read.
- */
-export function sortBatchPull({ tree, runs, files, total, checkFiles }) {
-  if (changedCheckFile(files, total, batchRunCheckFiles(checkFiles), windowsOnlyCheckFiles(checkFiles)))
-    return { kind: "full" };
-  const run = runs.find((candidate) => batchPullTree(candidate.jobs) === tree);
-  return run ? { kind: "covered", run: run.id } : { kind: "full" };
+    );
 }

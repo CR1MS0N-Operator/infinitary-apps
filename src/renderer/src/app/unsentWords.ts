@@ -4,8 +4,8 @@ import { notesTaken, wordsTaken } from "./takenDrafts";
 
 /**
  * Whether this window holds words not yet sent: the message box's words,
- * pictures or pastes, or a reply under a card with its words, notes,
- * pastes or pictures typed here, while the card is still in this window's
+ * pictures, pastes or files, or a reply under a card with its words, notes,
+ * pastes, files or pictures typed here, while the card is still in this window's
  * stack: a card's words and notes this window took
  * from another window were typed there and are kept at the first mate's
  * computer (./takenDrafts.ts). An app following its home's version waits to start
@@ -23,6 +23,7 @@ export function holdsUnsentWords(state: ShellState): boolean {
     state.inputText.trim() !== "" ||
     state.attachments.length > 0 ||
     state.pastes.length > 0 ||
+    state.attachedFiles.length > 0 ||
     shown(state.replyDrafts).some(
       ([cardId, draft]) => draft.trim() !== "" && !wordsTaken(cardId, draft),
     ) ||
@@ -30,6 +31,7 @@ export function holdsUnsentWords(state: ShellState): boolean {
       ([cardId, notes]) => notes.length > 0 && !notesTaken(cardId, notes),
     ) ||
     shown(state.replyPastes).some(([, pastes]) => pastes.length > 0) ||
+    shown(state.replyFiles).some(([, files]) => files.length > 0) ||
     shown(state.replyImages).some(([, images]) => images.length > 0)
   );
 }

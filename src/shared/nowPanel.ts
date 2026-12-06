@@ -88,7 +88,7 @@ export type NowGroupInput = Pick<
   | "startAttempt"
   | "activity"
 > &
-  Partial<Pick<TaskView, "backlogSince" | "workPosture">>;
+  Partial<Pick<TaskView, "backlogSince" | "workPosture" | "firstmate">>;
 
 export function nowGroupOf(task: NowGroupInput): NowGroup | null {
   if (task.answerNoteId || task.minimizedCardId) return "waiting";
@@ -119,6 +119,8 @@ export function nowGroupOf(task: NowGroupInput): NowGroup | null {
           : "working";
     case "open":
       if (task.waitingCardId) return "waiting";
+      // Handed to the first mate, which works on it: Working, though it never went active.
+      if (task.firstmate === "handed") return "working";
       return task.startPolicy === "on-request" ? "backlog" : "queued";
   }
 }
@@ -167,6 +169,56 @@ export function workingRestOf(
  */
 export function countsAsWorking(task: NowGroupInput): boolean {
   return nowGroupOf(task) === "working" && workingRestOf(task) === null;
+}
+
+/** How a counted task reads in the counts: its row mark's color (INF-9261). */
+export type WorkingLight = "now" | "idle";
+
+/**
+ * Whether a task that counts as working is working now or idle, by its own
+ * row mark (INF-9261's plan, the captain's "Split by color: ember counts
+ * crew working now, cyan the rest"): `now` while the mark is the ember
+ * working mark - a turn, a background job, queued guidance or a settlement,
+ * a running crewmate whose posture is not read yet, or work the first mate
+ * holds - and `idle` for every other counted task: a checks or batch wait,
+ * which the stage banks to cyan, a dependency or timed wait, nothing
+ * continuing, paused and unknown. It reads the posture fields
+ * `taskStatusOf` draws the mark from, never a color. Null for a task that
+ * does not count as working. The stage's spoken count keeps a checks wait
+ * among the working (INF-676); only the counts the pill, the Tasks summary,
+ * the phone and the widget draw beside the marks read this.
+ */
+export function workingLightOf(task: NowGroupInput): WorkingLight | null {
+  if (!countsAsWorking(task)) return null;
+  const posture = task.workPosture;
+  // Open work counts as working only while the first mate holds it.
+  if (task.status === "open") return "now";
+  if (posture) return posture.state === "active" && posture.reason !== "checks" ? "now" : "idle";
+  return task.activity === "running" || task.activity === "starting" ? "now" : "idle";
+}
+
+/** The three numbers the pill and the collapsed Tasks summary draw. */
+export type WorkingCounts = { waiting: number; working: number; idle: number };
+
+/**
+ * Which of those numbers a task counts in, each task once by its own state:
+ * waiting on you, working now or idle; null for a task resting at Working's
+ * end or outside both groups.
+ */
+export function countedAs(task: NowGroupInput): keyof WorkingCounts | null {
+  if (nowGroupOf(task) === "waiting") return "waiting";
+  const light = workingLightOf(task);
+  return light === "now" ? "working" : light;
+}
+
+/** Count `tasks` as the pill and the collapsed Tasks summary do (`countedAs`). */
+export function workingCountsOf(tasks: Iterable<NowGroupInput>): WorkingCounts {
+  const counts = { waiting: 0, working: 0, idle: 0 };
+  for (const task of tasks) {
+    const counted = countedAs(task);
+    if (counted) counts[counted] += 1;
+  }
+  return counts;
 }
 
 type PlacedTask = NowGroupInput & Pick<TaskView, "id" | "parentId">;

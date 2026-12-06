@@ -395,7 +395,11 @@ function SoundRows() {
           id="ambient-own"
           error={errorFor("ambientOwnStyles")}
           title={m.settingsSoundOwn()}
-          description={m.settingsSoundOwnDescription()}
+          description={
+            own.length > 0
+              ? `${m.settingsSoundOwnDescription()} ${m.settingsSoundOwnEveryComputer()}`
+              : m.settingsSoundOwnDescription()
+          }
           control={
             <div style={{ display: "flex", gap: "var(--space-2)" }}>
               {ownChosen && (

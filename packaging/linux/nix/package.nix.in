@@ -92,8 +92,8 @@ stdenv.mkDerivation {
     libxshmfence
   ];
 
-  # The package carries glibc x64 code only; never satisfy a musl library.
-  autoPatchelfIgnoreMissingDeps = [ "libc.musl-x86_64.so.1" ];
+  # The package carries glibc code for its chip only; never satisfy a musl library.
+  autoPatchelfIgnoreMissingDeps = [ "@MUSLLIBC@" ];
 
   # Loaded by name while the app runs, so autoPatchelf cannot see them.
   runtimeDependencies = [
@@ -161,7 +161,7 @@ stdenv.mkDerivation {
     homepage = "https://getinfinitary.com/";
     license = lib.licenses.mit;
     mainProgram = "infinitary";
-    platforms = [ "x86_64-linux" ];
+    platforms = [ "@NIXPLATFORM@" ];
     sourceProvenance = [ lib.sourceTypes.binaryNativeCode ];
   };
 }

@@ -60,7 +60,7 @@ function project() {
 }
 
 describe("a merged task's first tag", () => {
-  it("names the earliest tag holding the merge commit, on a keyed read and in a list", async () => {
+  it("names the earliest tag holding the merge commit on a keyed read, and reads no tag for a list", async () => {
     const { folder, merged, read } = project();
     commitAt(folder, "start", "2026-11-20T10:00:00Z");
     gitIn(folder, ["tag", "v0.8.14-alpha.87"]);
@@ -72,7 +72,8 @@ describe("a merged task's first tag", () => {
     merged("t1", change);
 
     expect((await read({ key: "t1" }))[0]?.first_tag).toBe("v0.8.14-alpha.88");
-    expect((await read({}))[0]?.first_tag).toBe("v0.8.14-alpha.88");
+    // A list row is compact (INF-9156) and shows no first_tag, so a list runs no git read for it.
+    expect((await read({}))[0]?.first_tag).toBeUndefined();
   });
 
   it("is null while no tag holds the merge commit", async () => {

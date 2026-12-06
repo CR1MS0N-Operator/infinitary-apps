@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "heavy-run-nested-vitest-timing-file",
+      "reason": "The heavy-run test's local task shell no longer carries CI's timing report name, so the vitest run it starts leaves no report in the checkout for check:changed to lint; only how the project checks itself changes."
+    }
+  ]
+}

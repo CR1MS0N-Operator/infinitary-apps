@@ -32,23 +32,24 @@ import {
   personalManifestSchema,
   presenceSatisfied,
 } from "@shared/personal/manifest";
+import {
+  type OffPanel,
+  type RemovablePanelSource,
+  sameOffPanel,
+} from "@shared/personal/panelRemoval";
 import { type PluginCapabilities, unservableGrants } from "@shared/plugins/manifest";
 import { panelCardsProblem, withoutPanelCards } from "@shared/plugins/panelCards";
-import type { NamingRule } from "@shared/runbooks";
-import { isPublishedView, type SqlRequest, sqlQuerySchema, sqlRefusal } from "@shared/sql";
-import type { CoreEventSink } from "../events";
-import type { HostPanelCapture } from "../host";
-import type { PanelAskLine, PanelCaller, PanelIntegrationsReach } from "../integrations";
+import { isPublishedView, sqlQuerySchema, sqlRefusal } from "@shared/sql";
+import { zodRefusal } from "@shared/zodRefusal";
+import type { PanelCaller } from "../integrations";
 import {
   NO_PANEL_INTEGRATIONS,
   type PanelRuntime,
-  type PanelRuntimes,
   PanelStoppedError,
   stoppedLine,
 } from "../panels/panelRuntimes";
 import type { PanelRuntimeKind, PanelStop } from "../panels/panelStops";
 import { lintPanelSources, type PanelLintFinding } from "../plugins/pluginLint";
-import type { TaskRecord } from "../storage/taskRecords";
 import { APP_GIT_IDENTITY, git, isGitRepo } from "../workspace/git";
 import { composedName } from "../workspace/naming";
 import {
@@ -61,7 +62,6 @@ import { errorText } from "./errorText";
 import {
   checkFramed,
   type InstalledPluginEntry,
-  type InstalledRoot,
   type RunbookPanelEntry,
   runbookRefusal,
 } from "./framedPanels";
@@ -77,6 +77,7 @@ import {
   workingTree,
   writeCommittedTree,
 } from "./liveWorkspace";
+import { findOffPanel, hasOwnPanelFolder, listOffPanels } from "./offPanelInventory";
 import {
   PanelBuildTools,
   type PanelCaptureImage,
@@ -86,9 +87,8 @@ import {
   type PlacedPanel,
 } from "./panelBuildTools";
 import { PanelEvents, type PanelListening } from "./panelEvents";
-import type { PanelMountsHolder } from "./panelMounts";
-import { type PanelFailingReadsOptions, PanelReadCounting } from "./panelReadCounting";
-import type { PersonalStore } from "./personalStore";
+import { PanelReadCounting } from "./panelReadCounting";
+import type { PersonalExtensionsOptions } from "./personalExtensionsOptions";
 import { retiredViewsLine } from "./retiredViews";
 import { seedPersonalWorkspace } from "./workspace";
 
@@ -124,9 +124,9 @@ import { seedPersonalWorkspace } from "./workspace";
  * The host-owned switch (Step 5) is the one thing above all of that:
  * `setEnabled(false)` disposes every server module, forgets every compiled
  * panel and pushes ONE empty snapshot, which is what unmounts every panel
- * in the renderer - and while it is off the service seeds nothing, scans
- * nothing, compiles nothing and watches nothing, so no code the captain's
- * crewmate wrote runs anywhere. `setEnabled(true)` seeds and scans again,
+ * in the renderer - and while it is off the service seeds nothing, compiles
+ * nothing and stops its runtime watcher. General only reads metadata, so
+ * no code a panel contains runs. `setEnabled(true)` seeds and scans again,
  * which is the only way back. The switch lives in the core's preferences
  * (`panels` in src/shared/preferences.ts) because turning the panels off
  * has to stop the server modules too, not just hide the rails.
@@ -164,94 +164,19 @@ import { seedPersonalWorkspace } from "./workspace";
  * again, the rails take the new version in one push, and the draft, its
  * server and its store go.
  */
-export type PersonalTasksSource = {
-  get: (id: string) => TaskRecord | undefined;
-  onChange: (listener: () => void) => () => void;
-};
-
-export type PersonalExtensionsOptions = {
-  workspaceDir: string;
-  /** The active naming runbook's rule, which names every commit the host makes; absent or null, none is on. */
-  namingRule?: () => NamingRule | null;
-  /** Where the app-owned workspace skills are copied from (Step 3). */
-  skillsSourceDir?: string;
-  cacheRoot: string;
-  store: PersonalStore;
-  tasks: PersonalTasksSource;
-  emit: CoreEventSink;
-  log?: (message: string) => void;
-  /** Off in tests that drive `refresh()` by hand. */
-  watch?: boolean;
-  /**
-   * Fallback scan of extension sources so a dropped filesystem event still
-   * hot-reloads. 0 disables it. Off when `watch` is false.
-   */
-  pollMs?: number;
-  /**
-   * The host-owned switch (Step 5). False starts the service inert: no
-   * seed, no scan, no compile, no server module, and an empty snapshot.
-   */
-  enabled?: boolean;
-  debounceMs?: number;
-  /** The host's screenshot of a docked panel (Step 4, `capture_panel`); absent = captures refused. */
-  capture?: HostPanelCapture;
-  /** Where a task's captures are written: `crewmates/<taskId>/captures`. */
-  captureDirFor?: (taskId: string) => string;
-  /**
-   * What the window did with each panel, as it last said; `place_panel`
-   * waits on it and `capture_panel` explains a missing panel with it.
-   * Absent, both say the window has not answered.
-   */
-  mounts?: PanelMountsHolder;
-  /** How long `place` waits for the window's answer; `PLACE_WAIT_MS` unless a test shortens it. */
-  placeWaitMs?: number;
-  /** The `sql` read's engine, for `ServerContext.sql`; absent, a server's query fails. */
-  sql?: (request: SqlRequest) => Promise<SqlAnswer>;
-  /** The second root: the plugins the captain added (Phase A item 2); absent, none. */
-  installed?: InstalledRoot;
-  /**
-   * The one owner of every panel's background work (INF-2205 piece B): a
-   * `server.ts` runs there, in a process of its own, and nowhere else.
-   * Absent, no background module runs and a panel with one says so.
-   */
-  runtimes?: PanelRuntimes;
-  /**
-   * The captain pressed Update panel on a panel whose background work the
-   * app refused (INF-2470): tell the first mate, which starts the update.
-   * Absent, the press is refused.
-   */
-  askUpdate?: (ask: PanelUpdateAsk) => void;
-  /**
-   * One panel's reach into the captain's integrations (docs/integrations.md,
-   * "Panels"): the service's `forPanel`, over what its manifest names.
-   * Absent, a panel's calls are refused and its list is empty.
-   */
-  integrations?: (panel: PanelCaller) => PanelIntegrationsReach;
-  /**
-   * Each panel's integration asks waiting on the captain or turned down,
-   * by panel key (`source:id`), and the captain's Ask again on one.
-   */
-  panelAsks?: {
-    of: (panel: string) => PanelAskLine[];
-    askAgain: (panel: string, integration: string, action: string) => boolean;
-    subscribe: (listener: () => void) => () => void;
-  };
-  /** The reads of the captain's own panels that keep failing; absent, nothing is counted. */
-  failingReads?: PanelFailingReadsOptions;
-};
-
-/** A panel whose `server.ts` the app refused, as the first mate hears the captain asked to update it. */
-export type PanelUpdateAsk = {
-  id: string;
-  title: string;
-  /** The panel API its manifest names. */
-  api: number;
-  /** The panel APIs this version serves. */
-  serves: number[];
-};
-
 /** The panel APIs a `server.ts` may be written for; an older one is refused before it runs. */
 export const SERVED_PANEL_APIS: readonly number[] = [2];
+
+/**
+ * What `remove` did: removed, or not, with the task whose live turn is
+ * building the panel when that is why (`building`).
+ */
+export type PersonalRemoval = {
+  removed: boolean;
+  committed: boolean;
+  building?: string;
+  keptSharedState?: boolean;
+};
 
 /** What a live turn's commit did, for the task's timeline. */
 export type LiveTurnCommit = {
@@ -502,6 +427,22 @@ export class PersonalExtensions {
     await this.activate();
   }
 
+  async offPanels(): Promise<OffPanel[]> {
+    if (this.enabled || this.disposed) return [];
+    const panels = await listOffPanels(this.options.workspaceDir, this.options.installed);
+    return this.enabled || this.disposed ? [] : panels;
+  }
+
+  async offPanel(id: string, source: RemovablePanelSource): Promise<OffPanel | null> {
+    if (this.enabled || this.disposed) return null;
+    const panel = await findOffPanel(this.options.workspaceDir, this.options.installed, id, source);
+    return this.enabled || this.disposed ? null : panel;
+  }
+
+  hasOwnFolder(id: string): Promise<boolean> {
+    return hasOwnPanelFolder(this.options.workspaceDir, id);
+  }
+
   snapshot(): PersonalSnapshot {
     return this.lastSnapshot;
   }
@@ -564,11 +505,42 @@ export class PersonalExtensions {
   /** The live task a panel with uncommitted changes belongs to (`panelHolder`). */
   private async holder(id: string, ending: string | null): Promise<string | null> {
     const stamped = await readStamp(this.options.workspaceDir, id);
-    return panelHolder(stamped, [...this.liveTasks], ending, (taskId) => {
-      if (this.committing.includes(taskId)) return true;
-      const activity = this.options.tasks.get(taskId)?.activity;
-      return activity === "running" || activity === "starting";
-    });
+    return panelHolder(stamped, [...this.liveTasks], ending, (taskId) => this.underway(taskId));
+  }
+
+  /** A live task whose turn is running now, or whose turn's commit is. */
+  private underway(taskId: string): boolean {
+    if (this.committing.includes(taskId)) return true;
+    const activity = this.options.tasks.get(taskId)?.activity;
+    return activity === "running" || activity === "starting";
+  }
+
+  /**
+   * The task building a panel right now, which refuses its removal
+   * (outside issue #318): the panel's own task (its builder, else the task
+   * its manifest names) while that task is live and its turn underway,
+   * saved yet or not, since the crewmate would write into a deleted folder;
+   * or, for a panel with uncommitted changes, the live task whose underway
+   * turn's commit would take them - the one holding them (`panelHolder`),
+   * else any. A task idle between turns, waiting on the captain, or done,
+   * dropped or not started builds nothing, since every turn ends in a
+   * commit. Stamps first, as a reconcile does, so a save that landed since
+   * the last pass already names its task.
+   */
+  private async buildingTaskInQueue(id: string): Promise<string | null> {
+    if (!this.liveTasks.size) return null;
+    const entry = this.loaded.get(id);
+    const own = this.enabled
+      ? entry?.source === "yours"
+        ? (entry.builder ?? entry.manifest.origin?.taskId)
+        : null
+      : await readStamp(this.options.workspaceDir, id);
+    if (own && this.liveTasks.has(own) && this.underway(own)) return own;
+    const touched = await this.stamp();
+    if (!touched.includes(id)) return null;
+    const holder = await this.holder(id, null);
+    if (holder && this.underway(holder)) return holder;
+    return [...this.liveTasks].find((taskId) => this.underway(taskId)) ?? null;
   }
 
   /** Stamps each uncommitted panel with its holder, if it has one; answers the panels. */
@@ -861,11 +833,14 @@ export class PersonalExtensions {
   }
 
   /**
-   * Rescans the workspace and reconciles what is loaded. Serialized: a
-   * change arriving mid-refresh queues exactly one more pass.
+   * Rescans and reconciles runtime entries, or just invalidates the recovery
+   * list while off. A change mid-reconcile queues one more pass.
    */
   refresh(): Promise<void> {
-    if (!this.enabled) return Promise.resolve();
+    if (!this.enabled) {
+      if (!this.disposed) this.options.emit("inf:plugins:personal", this.lastSnapshot);
+      return Promise.resolve();
+    }
     if (this.refreshing) {
       this.refreshAgain = true;
       return this.refreshing;
@@ -905,23 +880,41 @@ export class PersonalExtensions {
    * app's identity - git keeps the history, so the removal is as reversible
    * as any other change a crewmate made - its store slice is cleared, its
    * server disposed, and the snapshot no longer carries it, which is what
-   * unregisters the panel from the rail. Only an extension the service has
-   * loaded can be removed: a bare id never reaches the filesystem.
+   * unregisters the panel from the rail. While off, the same workspace
+   * discovery used by the inventory takes the place of the loaded entries.
    */
-  async remove(id: string): Promise<{ removed: boolean; committed: boolean }> {
-    const entry = this.loaded.get(id);
-    // A panel the captain added leaves through the installer, never the workspace.
-    if (entry?.source !== "yours") return { removed: false, committed: false };
-    // A live task is building it (Step 4): the crewmate would be writing
-    // into a hole. Interrupt that task or wait for its report first.
-    const building = this.lastSnapshot.extensions.find((extension) => extension.id === id);
-    if (building?.running) {
-      throw new Error(
-        `"${building.title}" is still being built by a crewmate; interrupt that task or wait for its report, then remove it.`,
-      );
-    }
-    const dir = join(this.options.workspaceDir, id);
-    entry.server?.dispose();
+  async remove(id: string, confirmed?: OffPanel): Promise<PersonalRemoval> {
+    const result = await this.serialWrite(async (): Promise<PersonalRemoval> => {
+      if (!(await this.canRemoveOwn(id))) return { removed: false, committed: false };
+      const building = await this.buildingTaskInQueue(id);
+      if (building) return { removed: false, committed: false, building };
+      if (!(await this.canRemoveOwn(id))) return { removed: false, committed: false };
+      let keptSharedState: boolean | undefined;
+      if (confirmed) {
+        const current = await this.offPanel(id, "yours");
+        if (!current || !sameOffPanel(current, confirmed))
+          return { removed: false, committed: false };
+        keptSharedState = current.sharedData === true;
+      }
+      this.stopRemovedOwn(id);
+      const committed = await this.deleteOwnFolder(id, join(this.options.workspaceDir, id));
+      keptSharedState ??= this.options.installed?.list().some((panel) => panel.id === id);
+      if (!keptSharedState) this.options.store.clearExtension(id);
+      return { removed: true, committed, ...(keptSharedState ? { keptSharedState } : {}) };
+    });
+    if (result.removed) await this.refresh();
+    return result;
+  }
+
+  private async canRemoveOwn(id: string): Promise<boolean> {
+    if (this.disposed || !personalIdSchema.safeParse(id).success) return false;
+    if (this.enabled) return this.loaded.get(id)?.source === "yours";
+    const found = await this.hasOwnFolder(id);
+    return !this.disposed && (this.enabled ? this.loaded.get(id)?.source === "yours" : found);
+  }
+
+  private stopRemovedOwn(id: string): void {
+    this.loaded.get(id)?.server?.dispose();
     for (const runtime of ["live", "draft"] as const) {
       this.options.runtimes?.clear({ source: "yours", id, runtime });
     }
@@ -929,38 +922,37 @@ export class PersonalExtensions {
     this.reads.drop(id);
     this.placed.delete(id);
     this.dropDraft(id);
-    const committed = await this.serialWrite(async () => {
-      if (!(await isGitRepo(this.options.workspaceDir))) {
-        await rm(dir, { recursive: true, force: true });
-        return false;
-      }
-      try {
-        // Tracked files leave the index and the tree together; what was
-        // never committed goes with the directory below.
-        await git(this.options.workspaceDir, ["rm", "-r", "-q", "--ignore-unmatch", "--", id]);
-        await rm(dir, { recursive: true, force: true });
-        await git(this.options.workspaceDir, [
-          ...APP_GIT_IDENTITY,
-          "commit",
-          "-q",
-          "-m",
-          composedName(`remove ${id} on the captain's word`, this.options.namingRule?.() ?? null),
-          "--only",
-          "--",
-          id,
-        ]);
-        return true;
-      } catch (error) {
-        // Nothing staged (an untracked extension), or a repo state the commit
-        // cannot pass: the directory is gone either way.
-        await rm(dir, { recursive: true, force: true });
-        this.log(`personal: removed ${id} without a commit: ${errorText(error)}`);
-        return false;
-      }
-    });
-    this.options.store.clearExtension(id);
-    await this.refresh();
-    return { removed: true, committed };
+  }
+
+  private async deleteOwnFolder(id: string, dir: string): Promise<boolean> {
+    if (!(await isGitRepo(this.options.workspaceDir))) {
+      await rm(dir, { recursive: true, force: true });
+      return false;
+    }
+    try {
+      // Tracked files leave the index and the tree together; what was
+      // never committed goes with the directory below. Forced: an edit no
+      // turn committed goes with its panel, where git would keep the file.
+      await git(this.options.workspaceDir, ["rm", "-r", "-q", "-f", "--ignore-unmatch", "--", id]);
+      await rm(dir, { recursive: true, force: true });
+      await git(this.options.workspaceDir, [
+        ...APP_GIT_IDENTITY,
+        "commit",
+        "-q",
+        "-m",
+        composedName(`remove ${id} on the captain's word`, this.options.namingRule?.() ?? null),
+        "--only",
+        "--",
+        id,
+      ]);
+      return true;
+    } catch (error) {
+      // Nothing staged (an untracked extension), or a repo state the commit
+      // cannot pass: the directory is gone either way.
+      await rm(dir, { recursive: true, force: true });
+      this.log(`personal: removed ${id} without a commit: ${errorText(error)}`);
+      return false;
+    }
   }
 
   /** The D-13 purge: every store slice and every compiled module; the workspace itself stays. */
@@ -1571,13 +1563,14 @@ export class PersonalExtensions {
    * without a reload), answered once.
    */
   private async querySql(slice: string, text: string, params?: SqlParam[]): Promise<SqlAnswer> {
-    const parsed = sqlQuerySchema.safeParse({ sql: text, ...(params ? { params } : {}) });
+    const queryInput = { sql: text, ...(params ? { params } : {}) };
+    const parsed = sqlQuerySchema.safeParse(queryInput);
     if (!parsed.success) {
       const issue = parsed.error.issues[0];
       const tooLarge = issue?.code === "too_big" || /at most/.test(issue?.message ?? "");
       return sqlRefusal(
         tooLarge ? "sql_too_large" : "sql_invalid",
-        issue?.message ?? "invalid query",
+        zodRefusal(parsed.error, { input: queryInput }),
       );
     }
     if (!this.options.sql) throw new Error("this app has no query process");
@@ -1637,12 +1630,10 @@ export class PersonalExtensions {
       }
       return { manifest: parsed.data, granted };
     }
-    const issue = parsed.error.issues[0];
-    const where = issue && issue.path.length > 0 ? ` at ${issue.path.join(".")}` : "";
     return {
       error: {
         stage: "manifest",
-        message: `${id}/manifest.json${where}: ${issue?.message ?? "invalid"}`,
+        message: `${id}/manifest.json: ${zodRefusal(parsed.error, { input: raw, root: `${id}/manifest.json` })}`,
       },
     };
   }
@@ -1659,6 +1650,10 @@ export class PersonalExtensions {
       id: entry.id,
       source: entry.source,
       by: entry.by,
+      ...(entry.source === "yours" &&
+      this.options.installed?.list().some((panel) => panel.id === entry.id)
+        ? { sharedData: true }
+        : {}),
       ...(entry.runbook ? { runbook: entry.runbook } : {}),
       title: entry.manifest.title ?? entry.id,
       placement: entry.manifest.placement ?? { ...DEFAULT_PERSONAL_PLACEMENT },

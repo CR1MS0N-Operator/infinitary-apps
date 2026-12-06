@@ -30,13 +30,16 @@ import type { CrewSupervisorOptions } from "./crewSupervisorOptions";
  * one more wait, read in its `why` words. A step's card shows once every task it
  * waits on is done (`captainActionReady`). Each line is a saved fact
  * (`saidMark`), so the Mac and the phone word it in their own language. A
- * card that declares no parts gets no strip: the empty string.
+ * plan whose every part and step starts at the captain's approval gets its
+ * rows as a plain list instead of the chart (`rowList`). A card that declares
+ * no parts gets no strip: the empty string.
  *
- * On a card of two or more parts each part's row also carries its careful
- * review tick, one checkbox named `careful` whose value is the part's id, so
- * careful review is asked apart from every question's options and beside
- * the condition that builds the part (INF-7994, the captain's "careful
- * review vs not is an orthogonal choice"). A part whose planner gave a
+ * On every card that declares parts, one included, each part's row also
+ * carries its careful review tick, one checkbox named `careful` whose value
+ * is the part's id, so careful review is asked apart from every question's
+ * options and beside the condition that builds the part (INF-7994, the
+ * captain's "careful review vs not is an orthogonal choice"), and a plan of
+ * one part can still be built carefully (INF-9056). A part whose planner gave a
  * `review` reason arrives ticked and marked recommended, its reason under
  * it. The ticks form one question whose prompt is the hidden group label;
  * `carefulFromAnswers` reads its answer, and a tick on a part the answers
@@ -175,7 +178,10 @@ export function planPartsStrip(
         const approval = batched ? approvalOf(need, part) : undefined;
         const wait = after(partKey(other.id), approval !== undefined);
         waitOn(wait);
-        if (!approval) return saidPart("planNeedPartMerged", named(other.id));
+        if (!approval)
+          return need.moment === "merged" && need.why
+            ? saidPart("planNeedPartMergedFor", { ...named(other.id), why: need.why })
+            : saidPart("planNeedPartMerged", named(other.id));
         approvals.push(approval);
         if (wait) atApproval.push({ wait, merged: wait.at - APPROVED_AT + 1 });
         return saidPart("planNeedPartApproved", named(other.id));
@@ -187,7 +193,13 @@ export function planPartsStrip(
       const words =
         change && approval
           ? saidPart("planNeedTaskApproved", { key: change.key || need.on, title: change.title })
-          : done;
+          : change && need.moment === "merged" && need.why
+            ? saidPart("planNeedTaskMergedFor", {
+                key: change.key || need.on,
+                title: change.title,
+                why: need.why,
+              })
+            : done;
       const wait = { from: "", at: cleared ? 0 : approval ? APPROVED_AT : 1 };
       waits.push(wait);
       tasksOutside.push({
@@ -309,7 +321,8 @@ export function planPartsStrip(
 
   for (const part of parts) place(partKey(part.id));
   for (const step of steps.values()) place(stepKey(step.id));
-  const drawn = chart([...rows.values()]);
+  const placed = [...rows.values()];
+  const drawn = placed.some((row) => row.start > 0) ? chart(placed) : rowList(placed);
   const shown = ticks
     ? // i18n-exempt: element attributes; the words inside come from the catalog
       `${saidMark(said("planPartsCareful"), "span", `id="${CAREFUL_PROMPT_ID}" hidden`)}<div role="group" aria-labelledby="${CAREFUL_PROMPT_ID}">${drawn}</div>`
@@ -416,7 +429,7 @@ function chart(unsorted: ChartRow[]): string {
     const track = `<span class="inf-gantt" aria-hidden="true">${axis}${(tracks[at] ?? []).join("")}${bar}</span>`;
     if (row.id === undefined)
       return `<li data-inf-plan-outside><span class="inf-plan-part-n"></span><div class="inf-plan-part-out">${row.label}</div>${track}</li>`;
-    return `<li data-inf-plan-part="${escapeCardText(row.id)}"${row.step ? " data-inf-plan-step" : ""}><span class="inf-plan-part-n">${row.number}</span><div>${row.label}${row.lines}</div>${track}</li>`;
+    return rowItem(row, track);
   });
   // The key names only the marks this chart draws (INF-7986's plan: the
   // chart's legend words in every language), each beside a small copy of it.
@@ -435,6 +448,26 @@ function chart(unsorted: ChartRow[]): string {
     .join("");
   const legend = shown ? `<p class="inf-gantt-key">${shown}</p>` : "";
   return `<ol class="inf-gantt-rows">${items.join("")}</ol>${legend}${saidMark(said("planPartsBarsNote"), "p", 'class="inf-gantt-note"')}`;
+}
+
+/**
+ * The plan's parts and steps as a plain numbered list, for a plan whose every
+ * part and step starts when the captain approves it: there every bar would
+ * start at the same place, so the chart says nothing the rows' words do not.
+ * An outside wait's row goes with the chart: only a task already done clears
+ * that soon, and the waiting part's own words name it.
+ */
+function rowList(rows: ChartRow[]): string {
+  const items = rows
+    .filter((row) => row.id !== undefined)
+    .sort((a, b) => a.order - b.order)
+    .map((row) => rowItem(row, ""));
+  return `<ol>${items.join("")}</ol>`;
+}
+
+/** A part's or step's row: its number, its words, and the chart's track beside them when drawn. */
+function rowItem(row: ChartRow, track: string): string {
+  return `<li data-inf-plan-part="${escapeCardText(row.id ?? "")}"${row.step ? " data-inf-plan-step" : ""}><span class="inf-plan-part-n">${row.number}</span><div>${row.label}${row.lines}</div>${track}</li>`;
 }
 
 /**
@@ -512,7 +545,7 @@ function carefulTick(part: PlanPart, number: string): string {
 /**
  * Why a plan card's own words ask careful review where the app now asks it
  * itself (INF-7994): a part declaring `when.careful`, which offers careful
- * review as one more option of its question, or on a card of two or more
+ * review as one more option of its question, or on a card that declares
  * parts, a part whose `when` names the ticks' answer, a body control named
  * as the app's ticks, or a checkbox question, not one a part's `when` names,
  * whose options are part ids. Undefined when none.
@@ -551,7 +584,7 @@ export function carefulAskRefusal(parts: readonly PlanPart[], body: string): str
   );
   return list
     ? // i18n-exempt: a refusal served to the model that declares the chain, never shown to a person
-      `the body asks careful review in its own question ${list[0]}. On a card of two or more parts the app draws a careful review tick on each part's row: drop that question, and give each part you recommend a careful review of a review reason.`
+      `the body asks careful review in its own question ${list[0]}. The app draws a careful review tick on each part's row, a lone part's too: drop that question, and give each part you recommend a careful review of a review reason.`
     : undefined;
 }
 

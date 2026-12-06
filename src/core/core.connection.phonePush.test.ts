@@ -1,5 +1,5 @@
 import { createDecipheriv, randomBytes } from "node:crypto";
-import { readFileSync, rmSync } from "node:fs";
+import { cpSync, readFileSync, rmSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import type { Card } from "@shared/cards";
@@ -154,8 +154,10 @@ describe("a phone's cards reach it sealed through the push relay", () => {
   let relay: import("node:http").Server;
   let relayStatus = 204;
   let focused = false;
+  let relayUrl: string;
   const posted: string[] = [];
   const withdrawals: string[] = [];
+  const letterReads: string[] = [];
   // INF-5275: the stand-in relay keeps letters by box, as the relay's
   // letter requests do, and refuses the grants named here with a 403.
   const letters = new Map<string, string>();
@@ -170,6 +172,7 @@ describe("a phone's cards reach it sealed through the push relay", () => {
       });
       request.on("end", () => {
         if (request.method === "POST" && request.url === "/v1/letter/read") {
+          letterReads.push(raw);
           const sealed = letters.get(JSON.parse(raw).box);
           response.statusCode = sealed ? 200 : 204;
           response.end(sealed ? JSON.stringify({ sealed }) : undefined);
@@ -185,7 +188,8 @@ describe("a phone's cards reach it sealed through the push relay", () => {
     const { port } = relay.address() as import("node:net").AddressInfo;
     userDataDir = scratchDir("infinitary-core-phone-push-");
     process.env.PI_OFFLINE = "1";
-    process.env.INFINITARY_PUSH_RELAY_URL = `http://127.0.0.1:${port}/v1/push`;
+    relayUrl = `http://127.0.0.1:${port}/v1/push`;
+    process.env.INFINITARY_PUSH_RELAY_URL = relayUrl;
     const shell = fakeHost(userDataDir).host;
     try {
       // This computer cannot show notifications itself, as one with no
@@ -669,11 +673,17 @@ describe("a phone's cards reach it sealed through the push relay", () => {
     const phone = await connectClient(grant, { system: { system: "ios" } });
     const pushes = registration();
     expect(await phone.invoke("inf:devices:push", [pushes])).toEqual({ kept: true });
+    // The widget counts only work its row marks working now (INF-9261). A
+    // crewmate seeded running has no live turn here, so its row reads idle;
+    // work the first mate holds reads working now without a live session.
     const working = seedTask(core.services.tasks, {
       id: "glance-working",
       title: "Compress the hero images",
-      status: "running",
+      shape: { kind: "unclear", doer: "firstmate" },
+      status: "queued",
+      startPolicy: "on-request",
     });
+    expect(core.services.tasks.starts.handToFirstmate(working.id, "captain")).toBe(true);
     const before = posted.length;
     await card("card-glance-venue", "Pick a venue");
     // A phone an earlier test left paired hears it too: read this phone's.
@@ -689,5 +699,95 @@ describe("a phone's cards reach it sealed through the push relay", () => {
     ]);
     await phone.close();
     await core.dispatch("inf:devices:remove", [grant.deviceId]);
+  }, 60_000);
+
+  // INF-9451's accepted app change: a copied data folder (such as a lab copy
+  // or backup opened elsewhere) sends no card pushes and reads no letters
+  // until the phone connects to it and hands its registration again.
+  it("sends no push and reads no letters from a copied data folder until the phone hands its registration there", async () => {
+    const { link } = await core.dispatch("inf:devices:invite", [{ kind: "mac", at }]);
+    await connection.settled();
+    const grant = await claimLink(link, { ...AT_FIRST_LAUNCH, name: "iPhone" });
+    const phone = await connectClient(grant, { system: { system: "ios" } });
+    const pushes = registration();
+    expect(await phone.invoke("inf:devices:push", [pushes])).toEqual({ kept: true });
+    await phone.close();
+
+    // Copy the paired home's devices folder into a second data folder and boot a new core there.
+    const copiedDir = scratchDir("infinitary-core-phone-push-copy-");
+    cpSync(join(userDataDir, "devices"), join(copiedDir, "devices"), { recursive: true });
+    const beforePosts = posted.length;
+    const beforeReads = letterReads.length;
+    const emitOnCopy = async (targetCore: Core, id: string, title: string, body: string) => {
+      let seen = false;
+      const detach = targetCore.events.subscribe((channel, payload) => {
+        if (channel === "inf:cards" && (payload as Card[]).some((entry) => entry.id === id))
+          seen = true;
+      });
+      targetCore.services.supervisor.cards.hostCards.addSystemNoteCard(id, title, body);
+      try {
+        await waitFor(() => seen, 10_000);
+      } finally {
+        detach();
+      }
+    };
+    const copyShell = fakeHost(copiedDir).host;
+    process.env.INFINITARY_PUSH_RELAY_URL = relayUrl;
+    let copiedCore: Core | undefined;
+    let copiedConnection:
+      | (ReturnType<typeof serveConnection> extends Promise<infer T> ? T : never)
+      | undefined;
+    try {
+      copiedCore = await startCore({
+        ...copyShell,
+        notifications: { ...copyShell.notifications, supported: () => false, focused: () => false },
+      });
+    } finally {
+      delete process.env.INFINITARY_PUSH_RELAY_URL;
+    }
+    try {
+      copiedConnection = await serveConnection(copiedCore);
+      // Emit a card on the copied home: nothing reaches the relay, and startup read no letter boxes.
+      await emitOnCopy(
+        copiedCore,
+        "card-copied-home-quiet",
+        "Copied home card",
+        "<p>This copy must not push to the phone.</p>",
+      );
+      await new Promise((resolve) => setTimeout(resolve, 200));
+      expect(posted.slice(beforePosts)).toEqual([]);
+      expect(letterReads.slice(beforeReads)).toEqual([]);
+
+      // Once the phone connects to the copied home and hands its registration there, pushes resume.
+      const phoneOnCopy = await connectClient(
+        { ...grant, at: copiedConnection.at },
+        { system: { system: "ios" } },
+      );
+      try {
+        expect(await phoneOnCopy.invoke("inf:devices:push", [pushes])).toEqual({ kept: true });
+        await emitOnCopy(
+          copiedCore,
+          "card-copied-home-after-hand",
+          "After phone connected",
+          "<p>Now this home may push.</p>",
+        );
+        await waitFor(
+          () =>
+            posted
+              .slice(beforePosts)
+              .some(
+                (raw) => phonePushRelayRequestSchema.parse(JSON.parse(raw)).token === pushes.token,
+              ),
+          10_000,
+        );
+      } finally {
+        await phoneOnCopy.close();
+      }
+    } finally {
+      await copiedConnection?.connection.close();
+      await copiedCore?.dispose();
+      rmSync(copiedDir, { recursive: true, force: true });
+      await core.dispatch("inf:devices:remove", [grant.deviceId]);
+    }
   }, 60_000);
 });

@@ -1,0 +1,17 @@
+{
+  "entries": [
+    {
+      "id": "linux-work-leaves-desktop-display",
+      "kind": "fix",
+      "area": "devices",
+      "title": "Work on Linux leaves your desktop's display alone",
+      "body": "On a Linux computer whose desktop runs older apps through its own display, as Omarchy does, the work your first mate runs there could take that display over. Apps opened after the work started could not open a window, and they stayed broken after the work ended until you signed out. The work now draws on a display of its own that no desktop holds, and your apps open as before.",
+      "noPicture": "The change is in which display the work draws on in the background; no Infinitary window changes, and the desktop's own apps simply keep opening.",
+      "noDocsSite": "No docs site page covers which display the work draws on, and the pages on joining a Linux computer still read true.",
+      "provenance": {
+        "origin": "change"
+      }
+    }
+  ],
+  "exclusions": []
+}

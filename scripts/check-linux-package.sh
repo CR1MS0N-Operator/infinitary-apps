@@ -43,6 +43,14 @@
 # the archive, as an EC2 mirror can, still has one in another cloud; and the
 # image's own archive last. HTTPS mirrors are left out, as a clean image has
 # no certificates to check them; apt checks every list's signature either way.
+# apt moves on to the next mirror only when one fails, so each download also
+# drops a mirror that answers slowly (scripts/apt-next-mirror.sh).
+#
+# The Ubuntu check installs the package once in its own container and once in
+# a throwaway container for each other secret store case, each downloading
+# the same lists and packages. So every one of its containers keeps apt's
+# lists, packages and mirror list in one folder of the runner's, mounted at
+# UBUNTU_APT, and a case downloads only what an earlier one did not.
 # Environment: IMAGE, NIXPKGS, VERSION (the version the app must report),
 # DISPLAY.
 set -euo pipefail
@@ -68,9 +76,19 @@ one() {
 
 mkdir -p "$EVIDENCE"
 DEB="$(one '*.deb')"
-UBUNTU_MIRRORS=http://azure.archive.ubuntu.com/ubuntu/
+# azure.archive.ubuntu.com serves x86_64/i386 only; arm64 uses ports.ubuntu.com
+# (already in the image's ubuntu.sources) after any runner mirror in apt-mirrors.txt.
+UBUNTU_MIRRORS=""
+if [[ "$(uname -m)" == x86_64 ]]; then
+  UBUNTU_MIRRORS=http://azure.archive.ubuntu.com/ubuntu/
+fi
+SHARED_APT=()
+if [[ "$SYSTEM" == ubuntu ]]; then
+  SHARED_APT=(-v "$(mktemp -d):/var/cache/infinitary-apt" -e UBUNTU_APT=/var/cache/infinitary-apt)
+fi
 if [[ -f /etc/apt/apt-mirrors.txt ]]; then
   UBUNTU_MIRRORS="$(awk '$1 ~ /^http:\/\// { print $1 }' /etc/apt/apt-mirrors.txt | xargs) $UBUNTU_MIRRORS"
+  UBUNTU_MIRRORS="$(echo "$UBUNTU_MIRRORS" | xargs)"
 fi
 NODE="$(command -v node)"
 NODE_DIR="$(dirname "$(dirname "$NODE")")"
@@ -95,6 +113,18 @@ OLD_PATH='for old in /opt/firstmate-3000/firstmate-3000 /usr/bin/firstmate-3000;
   to="$(readlink -f "$old" || true)"
   [ "$to" = /opt/infinitary/infinitary ] || { echo "$old leads to ${to:-nothing}, not /opt/infinitary/infinitary" >&2; exit 1; }
 done'
+
+# The menu entry starts the package's launcher, as /usr/bin/infinitary
+# does, so a start from the menu turns the sandbox off only where it cannot
+# start (docs/linux-packages.md, "The sandbox"). Only the program is judged:
+# electron-builder writes the empty argument list as a second space before
+# %U.
+# shellcheck disable=SC2016 # the shell in the box expands it
+MENU_ENTRY='exec="$(grep "^Exec=" /usr/share/applications/infinitary.desktop || true)"
+case "$exec" in
+  "Exec=/opt/infinitary/resources/launcher/infinitary "*) ;;
+  *) echo "the menu entry has ${exec:-no Exec line}, not the launcher" >&2; exit 1 ;;
+esac'
 
 # Secrets keeps its keys in the session's secret store, so the Ubuntu
 # package recommends one, the Fedora package carries the same as a weak
@@ -144,7 +174,7 @@ judge_store_case() {
 
 store_case() {
   local package="$1" case="$2"
-  docker run --rm -e "UBUNTU_MIRRORS=$UBUNTU_MIRRORS" -v "$WORKSPACE:$WORKSPACE:ro" -v "$PACKAGES:$PACKAGES:ro" "$IMAGE" \
+  docker run --rm -e "UBUNTU_MIRRORS=$UBUNTU_MIRRORS" "${SHARED_APT[@]}" -v "$WORKSPACE:$WORKSPACE:ro" -v "$PACKAGES:$PACKAGES:ro" "$IMAGE" \
     "$WORKSPACE/scripts/linux-store-case.sh" "$package" "$case" | tee "$EVIDENCE/store-$case.txt"
 }
 
@@ -160,12 +190,57 @@ journey_in_box() {
 start_box() {
   sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0 >/dev/null 2>&1 || true
   docker run -d --name "$NAME" --privileged --network host --ipc host -e "UBUNTU_MIRRORS=$UBUNTU_MIRRORS" \
-    -v /tmp/.X11-unix:/tmp/.X11-unix \
+    "${SHARED_APT[@]}" -v /tmp/.X11-unix:/tmp/.X11-unix \
     -v "$WORKSPACE:$WORKSPACE" -v "$PACKAGES:$PACKAGES:ro" -v "$EVIDENCE:$EVIDENCE" \
     -v "$NODE_DIR:$NODE_DIR:ro" \
     "$IMAGE" sleep infinity >/dev/null
   in_box "mkdir -p /tmp/person && chown $(id -u):$(id -g) /tmp/person"
   in_box "cat /etc/os-release" | tee "$EVIDENCE/os-release.txt"
+}
+
+# Chromium aborts before any of the app's code runs where it can make
+# neither its namespaces nor its setuid helper's, as in a container with
+# Docker's defaults: its seccomp filter refuses user namespaces and its root
+# lacks CAP_SYS_ADMIN. There the package's command starts the app without
+# the sandbox, and the app says so (docs/linux-packages.md, "The sandbox").
+# The installed box, copied as an image, runs once more that way, as the
+# person: --version must answer with the package's version, which the
+# launcher gives before Chromium starts, and a run must say its sandbox is
+# off and reach its running line. Only what comes before the run's stop
+# line is judged.
+#
+# The run is told to stop as the app's own service and stop request tell it
+# (KillMode=mixed, requestRunStop): by a signal to its process alone, hence
+# timeout's --foreground. timeout's default signals the whole process group,
+# so Chromium's zygote dies at the same moment the app starts to stop, the
+# GPU process cannot start again, and Chromium aborts with "GPU process
+# isn't usable", sometimes before the app writes its stop line, where it
+# reads as an abort at start.
+SANDBOX_OFF_WORDS="Infinitary cannot turn its sandbox on here."
+RUNNING_WORDS="Infinitary is running here with no window, started by a command."
+judge_container_without_sandbox() {
+  local out="$1" before_stop
+  grep -qx "unshare: none" "$out" || fail "the container with Docker's defaults made a user namespace, so it checks nothing"
+  ! grep -qx "version exit: 133" "$out" || fail "infinitary --version aborted in a container with Docker's defaults: $(grep -m1 FATAL "$out")"
+  grep -qx "version exit: 0" "$out" || fail "infinitary --version did not exit 0"
+  grep -qxF "Infinitary $VERSION" "$out" || fail "infinitary --version did not answer Infinitary $VERSION"
+  before_stop="$(sed '/^Infinitary stopped\.$/q' "$out")"
+  ! grep -q "FATAL" <<< "$before_stop" || fail "Chromium aborted in a container with Docker's defaults: $(grep -m1 FATAL <<< "$before_stop")"
+  grep -qxF "$SANDBOX_OFF_WORDS" <<< "$before_stop" || fail "the run in a container with Docker's defaults did not say its sandbox is off"
+  grep -qxF "$RUNNING_WORDS" <<< "$before_stop" || fail "the run in a container with Docker's defaults did not start"
+}
+container_without_sandbox() {
+  local snapshot="$NAME-defaults" out="$EVIDENCE/container-without-sandbox.txt"
+  docker commit "$NAME" "$snapshot" >/dev/null
+  # shellcheck disable=SC2016 # the shell in the container expands it
+  docker run --rm -u "$(id -u):$(id -g)" -e HOME=/tmp/person "$snapshot" bash -c '
+    cd /tmp/person
+    if unshare -Ur true 2>/dev/null; then echo "unshare: a user namespace"; else echo "unshare: none"; fi
+    stat -c "helper: %a %U" /opt/infinitary/chrome-sandbox
+    timeout 60 infinitary --version > version.log 2>&1; echo "version exit: $?"; cat version.log
+    timeout --foreground --kill-after=30 30 infinitary run > run.log 2>&1; echo "run exit: $?"; cat run.log' | tee "$out" || true
+  docker rmi -f "$snapshot" >/dev/null
+  judge_container_without_sandbox "$out"
 }
 
 case "$SYSTEM" in
@@ -174,6 +249,7 @@ case "$SYSTEM" in
     "$WORKSPACE/scripts/apt-install.sh" "$DEB"
     [[ -f /etc/apparmor.d/infinitary ]] || fail "the package loaded no AppArmor profile"
     bash -euo pipefail -c "$OLD_PATH" || fail "the package left no link at Firstmate 3000's program path"
+    bash -euo pipefail -c "$MENU_ENTRY" || fail "the menu entry does not start the package's launcher"
     cat /etc/os-release > "$EVIDENCE/os-release.txt"
     INFINITARY_INSTALLED_APP=/usr/bin/infinitary INFINITARY_INSTALLED_VERSION="$VERSION" \
       INFINITARY_INSTALLED_EVIDENCE="$EVIDENCE" INFINITARY_INSTALLED_SECRET_POLICY="$SECRET_POLICY" \
@@ -185,6 +261,7 @@ case "$SYSTEM" in
     in_box "'$WORKSPACE/scripts/linux-store-case.sh' '$DEB' none" | tee "$EVIDENCE/store-none.txt"
     judge_store_case none "" gnome-keyring no
     in_box "$OLD_PATH" || fail "the package left no link at Firstmate 3000's program path"
+    in_box "$MENU_ENTRY" || fail "the menu entry does not start the package's launcher"
     # Only Ubuntu 24.04 keeps KeePassXC whole and KWallet at version 5; every
     # later release splits KeePassXC and ships kwallet6, so there the minimal
     # build must be installed and judged.
@@ -199,6 +276,7 @@ case "$SYSTEM" in
     judge_store_case keepassxc-full "$keepassxc_full" "" no
     store_case "$DEB" keepassxc-minimal
     judge_store_case keepassxc-minimal keepassxc-minimal gnome-keyring "$minimal_may_be_missing"
+    container_without_sandbox
     in_box "command -v git"
     journey_in_box /usr/bin/infinitary
     ;;
@@ -216,6 +294,7 @@ case "$SYSTEM" in
     store_case "$RPM" keepassxc-full
     judge_store_case keepassxc-full keepassxc "" no
     in_box "$OLD_PATH" || fail "the package left no link at Firstmate 3000's program path"
+    in_box "$MENU_ENTRY" || fail "the menu entry does not start the package's launcher"
     in_box "command -v git"
     journey_in_box /usr/bin/infinitary
     ;;
@@ -225,7 +304,8 @@ case "$SYSTEM" in
     in_box "useradd -m builder && mkdir /tmp/build && cp '$PACKAGES/aur/PKGBUILD' '$DEB' /tmp/build/ && chown -R builder /tmp/build"
     # The recipe is built as a person, with its checksum checked.
     in_box "cd /tmp/build && su builder -c 'makepkg --cleanbuild --nodeps'"
-    in_box "pacman -U --noconfirm /tmp/build/*.pkg.tar.zst"
+    in_box "pacman -U --noconfirm /tmp/build/*.pkg.tar.*"
+    in_box "$MENU_ENTRY" || fail "the menu entry does not start the package's launcher"
     in_box "pacman -Qi \$(pacman -Qq | grep '^infinitary')" | tee "$EVIDENCE/pacman.txt"
     # Each optional dependency's name, in order, from the field and its
     # continuation lines.
@@ -252,9 +332,16 @@ case "$SYSTEM" in
     # GTK's hidden leader window carries the app's name, "infinitary".
     for _ in $(seq 1 60); do
       on_screen xdotool search --onlyvisible --name '^Infinitary$' >/dev/null 2>&1 && break
+      in_box "test -f /tmp/person/no-git.exit" && break
       sleep 1
     done
-    WINDOW="$(on_screen xdotool search --onlyvisible --name '^Infinitary$' | head -n 1)" || fail "no question appeared"
+    WINDOW="$(on_screen xdotool search --onlyvisible --name '^Infinitary$' | head -n 1 || true)"
+    if [[ -z "$WINDOW" ]]; then
+      in_box "cat /tmp/person/no-git.log" > "$EVIDENCE/no-git.log" 2>/dev/null || true
+      cat "$EVIDENCE/no-git.log" >&2 || true
+      in_box "test -f /tmp/person/no-git.exit && echo \"no-git exit: \$(cat /tmp/person/no-git.exit)\"" >&2 || true
+      fail "no question appeared"
+    fi
     sleep 2
     on_screen import -window root "$EVIDENCE/no-git-ask.png"
     # No window manager runs here to give the question the keyboard, so the

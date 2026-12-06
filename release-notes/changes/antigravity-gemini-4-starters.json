@@ -1,0 +1,19 @@
+{
+  "entries": [
+    {
+      "id": "antigravity-gemini-4-starters",
+      "kind": "improvement",
+      "title": "Antigravity's Gemini 4 models start in Simple, Normal and Hard",
+      "body": "When you connect Antigravity, Gemini 4 Hydrogen now starts in Simple, Gemini 4 Neon in Normal and Gemini 4 Carbon in Hard, so crewmates can work on your Google AI plan without you placing a model first. Models you already placed or took out stay where you left them.",
+      "area": "subscriptions",
+      "picture": {
+        "dark": "antigravity-gemini-4-starters-dark.webp",
+        "light": "antigravity-gemini-4-starters-light.webp",
+        "alt": "The Hard, Normal and Simple levels in Settings, Intelligence, Models, holding Gemini 4 Carbon, Neon and Hydrogen from Antigravity above the Claude models"
+      },
+      "noDocsSite": "The docs site does not list which models start in which level for any subscription.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

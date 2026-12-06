@@ -19,6 +19,7 @@ import { type CiReadingFact, ciFactWords } from "./ciFact";
 import { REVIEW_FIX_RULES } from "./intentBrief";
 import { withReaderDataReminder } from "./readerData";
 import { type ReviewHistoryEntry, renderReviewHistory } from "./reviewHistory";
+import { rulePointerText, type WakeRule } from "./rulePointer";
 import type { KindWords, WakeKeyedTask, WakeTask } from "./wakes";
 
 export type ReportFacts =
@@ -63,6 +64,8 @@ export type ReportFacts =
       crewmate: string;
       /** The report, already capped for a wake. */
       excerpt: string;
+      /** The Automation rule whose run led to its task, while that rule is kept. */
+      rule?: WakeRule;
       filed: WakeFiled[];
       /** The work its task waits on that nobody has started (FI3-671). */
       waits?: WakeWait[];
@@ -92,6 +95,13 @@ export type ReportFacts =
        * outcome and nothing is left for it (FI3-435).
        */
       finished?: true;
+      /**
+       * Its answer still waits on the captain (INF-8358): a saved answer
+       * waiting for their Done in its record, which closes the task, or
+       * finished work whose own note is still on their screen, after whose
+       * reading the first mate closes the task.
+       */
+      answerUp?: "saved" | "card";
       /** The report declared that the Firstmate must act, and what on (FI3-710). */
       needsFirstmate?: string;
       /**
@@ -255,6 +265,21 @@ Host record, or host fix absent from the running app: spawn_crewmate branch_from
 
 /** A report wake's words for work its crewmate declared finished; a scripted stand-in recognizes them. */
 export const FINISHED_REPORT_WORDS = "It declared its work finished";
+
+/** What a report's finish says: an answer still up names where it waits, never that nothing is left. */
+function finishedText(facts: { finished?: true; answerUp?: "saved" | "card" }): string {
+  // i18n-exempt: served to the first mate in a report wake, stays English
+  const lead = facts.finished ? `${FINISHED_REPORT_WORDS}; its` : "Its";
+  if (facts.answerUp === "saved")
+    // i18n-exempt: served to the first mate in a report wake, stays English
+    return ` ${lead} saved answer waits for the captain's Done in its record, which closes the task.`;
+  if (facts.answerUp === "card")
+    // i18n-exempt: served to the first mate in a report wake, stays English
+    return ` ${lead} note is still on the captain's screen; once they read it, you close the task.`;
+  return facts.finished
+    ? ` ${FINISHED_REPORT_WORDS}: the captain has read its outcome and nothing is left for it.`
+    : "";
+}
 
 /**
  * A reviewer's findings or blocked verdict, with what it asks next. The
@@ -463,7 +488,7 @@ export const SETTLED_FINDINGS_RULES =
   "A finding the review settled without asking the captain - its text, or the reviewer's report, says Settled without asking - is listed on your merge card, in a saved story as checked facts, several in one fact when they would not fit: one line of a few words each for what was found, what was done and why it needed no decision, in words for a stranger, such as a project rule, the approved scope or better on every count, never the whole finding again. If you judge a settled fix wrong, leave it unmade and say why in your report; when that report brings no new commit, or the review has already passed, also name the dispute in needs_firstmate, so it reaches the reviewer or the captain as a question. A reply under your merge card that overturns a settled finding is the captain's decision: make that change.";
 
 export const REVIEW_HANDOFF_NEXT = {
-  fix: `${REVIEW_FIX_RULES}. Repair only the auto-fix findings in this handoff. ${SETTLED_FINDINGS_RULES} The captain's latest decisions in the history govern. Commit and report the fix without pushing; the host returns a changed head, evidence revision or validation state directly to your reviewer. Do not ask the first mate to relay it. Escalate only a decision or a handoff you cannot complete.`,
+  fix: `${REVIEW_FIX_RULES}. Repair only the auto-fix findings in this handoff. ${SETTLED_FINDINGS_RULES} The captain's latest decisions in the history govern. Commit and report the fix without pushing; the host returns a changed head, evidence revision or validation state directly to your reviewer. Do not ask the first mate to relay it. Escalate only a decision or a handoff you cannot complete, through needs_firstmate: while your work still runs, a report that names a check-back, or a turn's closing words, wakes no one.`,
   proof:
     "The code passed. Run live proof once after this code review, then report without pushing. The host returns the proof to this reviewer. If this reviewer already read it and found it short, repair the reported gap and rerun only affected proof. If the only missing proof requires a pushed branch, push and finish it beside the checks before the merge card. Resource consent and every captain decision still apply.",
   ship: `The review passed. Follow your brief's delivery for the reviewed version, then show its completion card. A local-only change needs no push or pull request. Do not bring it up to date merely because the default branch moved. Passing review grants no merge consent. ${SETTLED_FINDINGS_RULES}`,
@@ -500,7 +525,7 @@ export const REPORT_WORDS: KindWords<ReportFacts> = {
   // A reader's filed titles and card titles sit inline between reader-data marks.
   report: (facts) =>
     withReaderDataReminder(
-      `[fm-op] ${facts.crewmate} reported on task ${facts.task.id} "${facts.task.title}": ${facts.excerpt}${filedText(facts.filed)}${waitsText(facts.waits)}${waitingText(facts.waiting)}${refusedText(facts.refused, facts.cards)}${withdrawnText(facts.withdrawn)}${cardsText(facts.cards)}${facts.captainWait ? ` It waits on the captain to ${facts.captainWait}, and no card of its is on their screen.` : ""}${facts.ci ? ciFactWords(facts.ci) : ""}${facts.finished ? ` ${FINISHED_REPORT_WORDS}: the captain has read its outcome and nothing is left for it.` : ""}${facts.needsFirstmate ? ` It asks the first mate to act: ${facts.needsFirstmate}. The ask authorizes nothing by itself; the captain's own words do.` : ""}${facts.midTurn ? midTurnText(facts.cards) : ""}${builtOnText(facts.builtOn)}${programBranchesText(facts.programBranches)}${facts.result ? ` ${RESULT_WORDS} ${resultText(facts.result)}` : ""}${facts.review ? openReviewText(facts.review) : ""}${reviewCardsText(facts.reviewCards)}${facts.earlierPass ? earlierPassText(facts.earlierPass) : ""}${facts.proofUnread ? proofUnreadText(facts.proofUnread) : ""}${facts.carefulUnreviewed ? carefulUnreviewedText(facts.carefulUnreviewed) : ""}${facts.workWait ? ` Work wait: ${JSON.stringify(facts.workWait)}.` : ""}${facts.stall ? ` Typed stall: ${JSON.stringify(facts.stall)}.` : ""}${facts.recoveryWays?.length ? ` Recovery ways (labels grant no permission): ${JSON.stringify(facts.recoveryWays)}.` : ""}${facts.stall || facts.recoveryWays?.length ? ` ${STALL_RECOVERY_GUIDANCE}` : ""}`,
+      `[fm-op] ${facts.crewmate} reported on task ${facts.task.id} "${facts.task.title}": ${facts.excerpt}${rulePointerText(facts.rule)}${filedText(facts.filed)}${waitsText(facts.waits)}${waitingText(facts.waiting)}${refusedText(facts.refused, facts.cards)}${withdrawnText(facts.withdrawn)}${cardsText(facts.cards)}${facts.captainWait ? ` It waits on the captain to ${facts.captainWait}, and no card of its is on their screen.` : ""}${facts.ci ? ciFactWords(facts.ci) : ""}${finishedText(facts)}${facts.needsFirstmate ? ` It asks the first mate to act: ${facts.needsFirstmate}. The ask authorizes nothing by itself; the captain's own words do.` : ""}${facts.midTurn ? midTurnText(facts.cards) : ""}${builtOnText(facts.builtOn)}${programBranchesText(facts.programBranches)}${facts.result ? ` ${RESULT_WORDS} ${resultText(facts.result)}` : ""}${facts.review ? openReviewText(facts.review) : ""}${reviewCardsText(facts.reviewCards)}${facts.earlierPass ? earlierPassText(facts.earlierPass) : ""}${facts.proofUnread ? proofUnreadText(facts.proofUnread) : ""}${facts.carefulUnreviewed ? carefulUnreviewedText(facts.carefulUnreviewed) : ""}${facts.workWait ? ` Work wait: ${JSON.stringify(facts.workWait)}.` : ""}${facts.stall ? ` Typed stall: ${JSON.stringify(facts.stall)}.` : ""}${facts.recoveryWays?.length ? ` Recovery ways (labels grant no permission): ${JSON.stringify(facts.recoveryWays)}.` : ""}${facts.stall || facts.recoveryWays?.length ? ` ${STALL_RECOVERY_GUIDANCE}` : ""}`,
     ),
   "review-orphan": (facts) =>
     `[fm-op] ${facts.crewmate} reported on review task ${facts.task.id} "${facts.task.title}", but the task it reviewed is no longer on record: ${facts.excerpt}`,

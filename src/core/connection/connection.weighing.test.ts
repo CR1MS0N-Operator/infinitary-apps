@@ -102,10 +102,14 @@ describe("weighing each device's re-read by the shape it reads", () => {
     const { at: started, next } = weighingHome(f);
     const at = await started;
     const grant = await at.join();
+    // The window is a paired device of its own: the first system a device says
+    // fixes whether it is a phone (docs/devices.md, "What a device is"), so a
+    // window on the phone's pairing would be weighed as the phone.
+    const windowGrant = await at.join();
 
     const phone = await connectClient(grant, PHONE);
     await phoneReloads(phone);
-    const window = await connectClient(grant);
+    const window = await connectClient(windowGrant);
     await windowReloads(window);
     const cursor = phone.cursor();
     await phone.close();
@@ -117,7 +121,7 @@ describe("weighing each device's re-read by the shape it reads", () => {
       Math.ceil(whole / 2 / 150),
     );
 
-    const windowBack = await connectClient(grant, { cursor });
+    const windowBack = await connectClient(windowGrant, { cursor });
     expect(windowBack.welcome.catchUp).toBe("replay");
     await windowBack.close();
 

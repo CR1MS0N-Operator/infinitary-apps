@@ -1,0 +1,14 @@
+{
+  "entries": [
+    {
+      "id": "window-catches-up-lost-push",
+      "kind": "fix",
+      "area": "cards",
+      "title": "A card lost on its way to your window now arrives",
+      "body": "When a card or another update from your first mate was lost on its way to an Infinitary window, on this Mac or another, the window went on without it until it reconnected. The window now notices the gap at the next update and catches up at once.",
+      "noPicture": "The same cards and tasks show; one that was lost on the way now arrives a moment later instead of never.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

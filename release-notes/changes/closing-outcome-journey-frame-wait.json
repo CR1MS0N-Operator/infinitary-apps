@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "closing-outcome-journey-frame-wait",
+      "reason": "A journey waits for the task record's frame to grow around a row it just opened before photographing it; the app does not change."
+    }
+  ]
+}

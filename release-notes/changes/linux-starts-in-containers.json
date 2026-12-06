@@ -1,0 +1,14 @@
+{
+  "entries": [
+    {
+      "id": "linux-starts-in-containers",
+      "kind": "fix",
+      "area": "other",
+      "title": "Infinitary starts in a Linux container without Chromium's sandbox",
+      "body": "In a container that cannot give Chromium its sandbox, such as Ubuntu running in Docker, the Ubuntu, Fedora and Arch packages now start Infinitary without the sandbox and say so, from the command, the menu or at login, as the AppImage does. Before, every start stopped at once, even infinitary --version, which now prints the version. Wherever the sandbox can start, it stays on.",
+      "noPicture": "This changes how the app starts in a container, not how any view looks.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

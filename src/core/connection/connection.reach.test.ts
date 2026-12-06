@@ -4,6 +4,11 @@ import { CORE_INVOKE_CHANNELS, invokeContract, PROTOCOL_VERSION } from "@shared/
 import { describe, expect, it } from "vitest";
 import { connectClient } from "../../../tests/helpers/connectionClient";
 import { changed, home } from "../../../tests/helpers/connectionHome";
+import { asAView } from "../askedFromAView";
+import type { CoreServices } from "../coreServices";
+import { claimLink } from "../devices/dial";
+import type { CoreDispatch } from "../dispatcher";
+import { resetHandlers } from "../dispatcher/resetHandlers";
 
 /** The connection's reach checks: which requests a view may ask, by what its hello says and by version, against a stand-in core. */
 describe("the home's connection", () => {
@@ -227,12 +232,13 @@ describe("the home's connection", () => {
   it("answers Settings -> Secrets to a computer's window that lists the change, never to a phone or an older window", async () => {
     const at = await home();
     const grant = await at.join("view");
+    const phoneGrant = await at.join("view");
     const window = await connectClient(grant, {
       changes: ["secrets-from-a-view"],
       system: { system: "macos" },
     });
     const older = await connectClient(grant, { system: { system: "macos" } });
-    const phone = await connectClient(grant, {
+    const phone = await connectClient(phoneGrant, {
       changes: ["secrets-from-a-view"],
       system: { system: "ios" },
     });
@@ -251,5 +257,109 @@ describe("the home's connection", () => {
       "inf:secrets:action",
       "inf:secrets:approvals",
     ]);
+  });
+
+  // INF-9453, part fix-phone-class: a device that paired as a phone is never
+  // served inf:home-reset:start or the Secrets page channels, whatever system
+  // a later hello names.
+  it("refuses home reset and Secrets page channels to a paired phone whatever system its hello names", async () => {
+    const problems: string[] = [];
+    let resets = 0;
+    let handlers!: ReturnType<typeof resetHandlers>;
+    const dispatched: string[] = [];
+    const dispatch = (async (channel, _args, actor) => {
+      dispatched.push(channel);
+      if (channel === "inf:home-reset:start") {
+        const view = actor?.kind === "captain" ? actor.view : undefined;
+        return view
+          ? asAView(() => handlers["inf:home-reset:start"](), { view })
+          : handlers["inf:home-reset:start"]();
+      }
+      throw new Error(`Rejected ${channel}: malformed request`);
+    }) as CoreDispatch;
+    const at = await home({
+      pairing: { onProblem: (text) => problems.push(text) },
+      dispatch,
+    });
+    handlers = resetHandlers({ devices: at.pairing } as unknown as CoreServices, {
+      resetForController: async () => {
+        resets += 1;
+      },
+    });
+
+    const secretsChannels = [
+      "inf:secrets:shown",
+      "inf:secrets:view",
+      "inf:secrets:entry",
+      "inf:secrets:action",
+      "inf:secrets:history",
+      "inf:secrets:paired-copy",
+    ] as const;
+    const helloSystems = ["ios", "macos", "linux", "windows", undefined] as const;
+
+    // 1. Paired as a phone: every possible hello.system is still refused both.
+    const phoneLink = at.link("mac");
+    await at.connection.settled();
+    const phoneGrant = await claimLink(phoneLink, {
+      kind: "mac",
+      name: "Paired Phone",
+      system: "ios",
+    });
+
+    for (const system of helloSystems) {
+      const client = await connectClient(phoneGrant, {
+        changes: ["secrets-from-a-view", "paired-secret-copy"],
+        ...(system ? { system: { system } } : {}),
+      });
+      for (const channel of secretsChannels)
+        await expect(client.invoke(channel, [{}])).rejects.toThrow(`answered only on ${HOME.the}`);
+      await expect(client.invoke("inf:home-reset:start", [])).rejects.toThrow(
+        "Only a computer that controls this first mate can reset it.",
+      );
+      await client.close();
+    }
+    expect(resets).toBe(0);
+    expect(at.pairing.list().find((d) => d.id === phoneGrant.deviceId)?.system).toBe("ios");
+    expect(dispatched.filter((c) => c.startsWith("inf:secrets:"))).toEqual([]);
+    expect(problems).toHaveLength(3); // macos, linux, windows
+
+    // 2. Paired before systems were kept: first hello says ios, later hello
+    // (claiming macos) is still refused both.
+    const legacyGrant = await at.join("view", "Legacy Phone");
+    const first = await connectClient(legacyGrant, {
+      changes: ["secrets-from-a-view", "paired-secret-copy"],
+      system: { system: "ios" },
+    });
+    await first.close();
+    const spoofed = await connectClient(legacyGrant, {
+      changes: ["secrets-from-a-view", "paired-secret-copy"],
+      system: { system: "macos" },
+    });
+    for (const channel of secretsChannels)
+      await expect(spoofed.invoke(channel, [{}])).rejects.toThrow(`answered only on ${HOME.the}`);
+    await expect(spoofed.invoke("inf:home-reset:start", [])).rejects.toThrow(
+      "Only a computer that controls this first mate can reset it.",
+    );
+    await spoofed.close();
+    expect(resets).toBe(0);
+    expect(at.pairing.list().find((d) => d.id === legacyGrant.deviceId)?.system).toBe("ios");
+
+    // 3. Paired as a Mac: a later hello saying ios stays a Mac.
+    const macLink = at.link("view");
+    await at.connection.settled();
+    const macGrant = await claimLink(macLink, {
+      kind: "view",
+      name: "Paired Mac",
+      system: "macos",
+    });
+    const macAsIos = await connectClient(macGrant, {
+      changes: ["secrets-from-a-view", "paired-secret-copy"],
+      system: { system: "ios" },
+    });
+    await expect(macAsIos.invoke("inf:secrets:view", [{}])).rejects.toThrow("malformed request");
+    expect(await macAsIos.invoke("inf:home-reset:start", [])).toEqual({ ok: true });
+    expect(resets).toBe(1);
+    expect(at.pairing.list().find((d) => d.id === macGrant.deviceId)?.system).toBe("macos");
+    await macAsIos.close();
   });
 });

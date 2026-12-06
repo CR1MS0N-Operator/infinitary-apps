@@ -1,0 +1,8 @@
+{
+  "exclusions": [
+    {
+      "id": "phone-last-pass-earlier-batch",
+      "reason": "Internal CI: a phone check request after a pass now reads the passed version, and the branch, from the earlier batch version each was built on, as the branch check finds it, so a branch rebuilt with the same commits on a newer batch version runs no phone part. Nothing in the app changes."
+    }
+  ]
+}

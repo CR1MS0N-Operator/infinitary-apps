@@ -22,11 +22,13 @@ import { sha256OfFile } from "../tasks/handoverFiles";
 import { TaskGraph } from "../tasks/taskGraph";
 import type { TaskService } from "../tasks/taskService";
 import { checkedOutRefFor } from "../workspace/workspaceService";
-import { folderTagReader, linkedIssuesSection } from "./buildRows";
+import { decisionCardsBriefLine } from "./automaticChoice";
 import type { CardService } from "./cardService";
 import { otherCheckedOutBranch } from "./checkedOutHead";
+import { programsWithheld } from "./crewmatePrograms";
 import { type CrewmateProcedureFacts, crewmateProcedureFor } from "./crewSession";
 import type { CrewSupervisorOptions } from "./crewSupervisorOptions";
+import { handedFilesLines, referencedFilesLines } from "./handedPictures";
 import {
   type BasisBriefFacts,
   type BriefPart,
@@ -42,6 +44,7 @@ import {
   renderOperationShapeSection,
   renderPicturesSection,
   renderProgramPartSection,
+  renderProgramsWithheldLine,
   renderResultShapeSection,
   renderReviewedPlanSection,
   renderRigorSection,
@@ -52,6 +55,7 @@ import {
 import { lostComputer, SourceOutOfReach } from "./lostStarts";
 import {
   HANDOVER_UPDATE_REFUSAL,
+  handOverFiles,
   handOverPicture,
   handOverRead,
   handoverHost,
@@ -176,13 +180,19 @@ export class CrewBrief {
     const sources = briefSources(tasks, taskId, basis);
     const refs = briefPictureRefs(tasks, sources, extra);
     const files = [...sources.flatMap((id) => tasks.capture.messageFiles(id)), ...extraFiles];
-    const host = handoverHost(
-      this.host.machineOf(taskId),
-      this.options.machines,
-      (path, name, sha256) =>
-        this.host.deliverHandover(taskId, path, name, sha256).then((delivered) => delivered.path),
+    const dedupedFiles = [...new Map(files.map((file) => [file.sha256, file])).values()];
+    const binaryFiles = dedupedFiles.filter((file) => file.kind === "file");
+    const referencedFiles = dedupedFiles.filter(
+      (file): file is Extract<MessageFile, { kind: "reference" }> => file.kind === "reference",
     );
-    if (!host.receives && (refs.length || files.length)) throw new Error(HANDOVER_UPDATE_REFUSAL);
+    const textFiles = dedupedFiles.filter((file) => file.kind === "text");
+    const taskMachine = this.host.machineOf(taskId);
+    const host = handoverHost(taskMachine, this.options.machines, (path, name, sha256) =>
+      this.host.deliverHandover(taskId, path, name, sha256).then((delivered) => delivered.path),
+    );
+    if (!host.receives && (refs.length || binaryFiles.length || textFiles.length)) {
+      throw new Error(HANDOVER_UPDATE_REFUSAL);
+    }
     const deliver = host.deliver;
     const facts: BriefPictures = { riding: [], more: [], missing: 0 };
     const riding: AttachmentRef[] = [];
@@ -208,16 +218,22 @@ export class CrewBrief {
       if (named) facts.more.push(named);
       else facts.missing += 1;
     }
+    const binaryHanded =
+      binaryFiles.length > 0 ? await handOverFiles(host, binaryFiles) : undefined;
+    const textLines = await Promise.all(
+      textFiles.map(async (file) => {
+        if ((await sha256OfFile(file.path)) !== file.sha256)
+          throw new Error(`The attached file ${file.name} changed.`);
+        return `Attached file ${file.name}: ${await deliver(file.path, file.name, file.sha256)} (the full copy in your hand-over folder).`;
+      }),
+    );
+    const refLines = referencedFilesLines(referencedFiles, taskMachine);
     return {
       section: [
         renderPicturesSection(facts),
-        ...(await Promise.all(
-          [...new Map(files.map((file) => [file.sha256, file])).values()].map(async (file) => {
-            if ((await sha256OfFile(file.path)) !== file.sha256)
-              throw new Error(`The attached file ${file.name} changed.`);
-            return `Attached file ${file.name}: ${await deliver(file.path, file.name, file.sha256)} (the full copy in your hand-over folder).`;
-          }),
-        )),
+        binaryHanded ? handedFilesLines(binaryHanded.handed, binaryHanded.missing) : "",
+        refLines,
+        ...textLines,
       ]
         .filter(Boolean)
         .join("\n"),
@@ -260,6 +276,10 @@ export class CrewBrief {
       sections.push([
         `Current task policies: ${JSON.stringify(policies)}. Read current policies before pushing or merging; later policy notices supersede this brief, not the scope.`,
       ]);
+    // Only a setting other than Ask me is news: Ask me is how every card has waited.
+    const cards = record ? this.options.tasks.decisionCardsOf(record) : undefined;
+    if (cards && cards.value !== "ask")
+      sections.push([decisionCardsBriefLine(cards.value, cards.source)]);
     // What the captain already allowed when work (re)starts: the override
     // standing on the task (INF-1216) and each yes the app recorded on it or
     // on the work it does again (INF-3170 piece 2). A reviewer reads the
@@ -285,13 +305,6 @@ export class CrewBrief {
     }
     if (record?.shape?.unsafe_data_reader) {
       sections.push([UNSAFE_DATA_READER_WORDS]);
-      const folder = record.repoId ? this.options.repos.get(record.repoId)?.path : undefined;
-      const linked = await linkedIssuesSection(
-        this.options.tasks,
-        record,
-        folder ? folderTagReader(folder) : undefined,
-      );
-      if (linked) sections.push([linked]);
     }
     if (deliverable === "operation") sections.push([renderOperationShapeSection()]);
     // The waits' closes are read now, at the start they cleared for.
@@ -326,6 +339,11 @@ export class CrewBrief {
       sections.push([
         renderProgramPartSection({ key: program.key || program.id, title: program.title }),
       ]);
+    const withheld =
+      record && !program && record.shape?.kind !== "review" && !record.shape?.unsafe_data_reader
+        ? programsWithheld(this.options, record)
+        : undefined;
+    if (withheld) sections.push([renderProgramsWithheldLine(withheld)]);
     const branchFrom =
       fromSource && record?.shape?.branch_from
         ? branchFromSource(this.options.tasks, record.shape.branch_from, record.repoId, record.id)
@@ -651,8 +669,9 @@ export class CrewBrief {
    * The rigor a dispatch ships at (delivery rigor phase 2; derivation
    * revised by the captain 2026-09-19), derived by the host from facts it
    * holds - the posture, the captain's words on care, and the repository's
-   * own standing rigor (`repos.rigor`, the column set by talking since
-   * phase 3; null = derive) - and stamped on the shape so the record and a
+   * own standing rigor (the rigor its applied `.infinitary/settings.json`
+   * sets, else `repos.rigor`, the column set by talking since phase 3;
+   * null = derive) - and stamped on the shape so the record and a
    * re-dispatch carry it. Neither the intelligence tier nor an escalation
    * moves it: rejecting a result routes a stronger model, never more
    * ceremony. A shape that already names one keeps it: a pre-phase-2 row
@@ -713,7 +732,7 @@ export class CrewBrief {
   /**
    * The closed facts the runbook selectors read for a task (docs/runbooks.md,
    * "Typed crew reach"): its kind, place, delivery, care, backend, project
-   * and whether it is a side-effect task.
+   * and whether it is a side-effect task or an unsafe data reader.
    */
   runbookFacts(taskId: string, procedure: CrewmateProcedureFacts, backend: string): RunbookFacts {
     const record = this.options.tasks.get(taskId);
@@ -726,6 +745,7 @@ export class CrewBrief {
       backend,
       ...(record?.repoId ? { project: record.repoId } : {}),
       sideEffect: record?.shape?.side_effect === true,
+      reader: record?.shape?.unsafe_data_reader === true,
     };
   }
 

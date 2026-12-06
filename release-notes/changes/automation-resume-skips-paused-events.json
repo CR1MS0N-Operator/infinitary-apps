@@ -1,0 +1,14 @@
+{
+  "entries": [
+    {
+      "id": "automation-resume-skips-paused-events",
+      "kind": "fix",
+      "area": "settings",
+      "title": "Automation skips events that arrived while paused",
+      "body": "If you paused and resumed a rule during its first check, it could run for an event that arrived while paused.",
+      "noPicture": "The fix changes which events start a run without changing the Automation view.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

@@ -98,6 +98,7 @@ export function BrowserRequestColumn({
             theme={theme}
             size="regular"
             corner={false}
+            pointAt
             // Its natural height: the column's part above scrolls it whole,
             // head and all, rather than squeezing the card's own middle.
             style={{ flex: "none", height: "auto", maxHeight: "none", overflowY: "visible" }}
@@ -132,7 +133,7 @@ export function BrowserRequestColumn({
           borderBlockStart: talked ? "1px solid var(--line-2)" : "none",
         }}
       />
-      <ReplyRow cardId={card.id} inThread collect={collect} />
+      <ReplyRow cardId={card.id} inThread chat collect={collect} />
     </div>
   );
 }

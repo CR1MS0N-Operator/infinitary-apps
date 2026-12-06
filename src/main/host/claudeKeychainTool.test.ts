@@ -119,6 +119,26 @@ describe("Claude's trusted Apple-tool read", () => {
     ]);
   });
 
+  it("reads an account's own folder's item by its suffixed name, and no other app's item", async () => {
+    const calls: string[][] = [];
+    const run = async (args: string[]) => {
+      calls.push(args);
+      return " dummy \n";
+    };
+    const own = "Claude Code-credentials-afbda96f";
+    expect(await readClaudeThroughTrustedTool("someone", STORE, run, own)).toEqual({
+      kind: "value",
+      value: " dummy ",
+    });
+    expect(calls).toEqual([["find-generic-password", "-a", "someone", "-s", own, "-w", STORE]]);
+    for (const other of ["Claude Code-credentials-afbda96", "Chrome Safe Storage", "Claude Code"]) {
+      expect(await readClaudeThroughTrustedTool("someone", STORE, run, other)).toEqual({
+        kind: "refused",
+      });
+    }
+    expect(calls).toHaveLength(1);
+  });
+
   it("INF-2321: decodes Apple's hexadecimal output for a multiline Claude credential", async () => {
     const credential = JSON.stringify(
       { claudeAiOauth: { accessToken: "not-a-real-credential" } },

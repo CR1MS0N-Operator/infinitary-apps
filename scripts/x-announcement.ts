@@ -5,7 +5,7 @@ import type { XDraft } from "./x-announcement-draft.ts";
 
 export type XCredentials = XClient & { refresh: string; writer: string };
 export type XChannel = {
-  draft: () => XDraft;
+  draft: () => Promise<XDraft>;
   preview: (draft: XDraft) => void;
   credentials: () => XCredentials | null;
   saveGrant: (writer: string, refresh: string) => boolean;
@@ -92,7 +92,7 @@ export async function announceOnX(
 
   let draft: XDraft;
   try {
-    draft = channel.draft();
+    draft = await channel.draft();
   } catch (error) {
     return { exit: 1, result: "invalid", version, message: `Could not build the X draft: ${error instanceof Error ? error.message : "unknown error"}` };
   }

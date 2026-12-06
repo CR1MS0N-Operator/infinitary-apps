@@ -79,7 +79,7 @@ The crewmate answers in a thread beside the card, and updates the card when it h
 The task closes and moves to Done in Tasks.
 Its record keeps what you asked, what changed, the evidence and what you decided.
 
-If the change needs something only you can do after it merges, the merge card says so at its top, under "After merging, you need to…".
+If the change needs something only you can do after it merges, the merge card says so after its account of the change, under "After merging, you need to…".
 See [Cards and decisions](/cards-and-decisions/).
 
 ## Merging without asking

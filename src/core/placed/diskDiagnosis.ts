@@ -95,6 +95,7 @@ export class DiskDiagnosis {
     ]);
     const frame = {
       at,
+      processes,
       entries: ownedDiskFiles(openFiles, processes, owners, folders).filter(
         ({ device }) => falling.has(device) && active(device),
       ),

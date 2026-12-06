@@ -17,6 +17,7 @@ From its first send that does not get through until one does, that line in `--wa
 
 **Filters.**
 Under the header, a row of two labeled selects in `--text-sm` on `--bg-2` with a `--line-1` hairline and `--radius-m`: Period (Last 7 days, Last 30 days, All recorded time) and Work (All work, Task work, First mate, Other work), then the dates in `--fg-3`: "Sep 6–Oct 5 · Local dates", or "Since Sep 6 · Local dates" for all time.
+From the first finished task the row ends, on the right, with a secondary small "Wrapped" button led by Wrapped's mark, which opens the Wrapped view (`Wrapped.prompt.md`); the milestone strip holds no button.
 They open at Last 30 days and All work every time.
 
 **Readouts.**
@@ -75,10 +76,11 @@ The stops are 1, 10, 25 and 50 finished tasks; before the first it reads "No tas
 It rewards finished work only: no streak, score, notification, target or anything about spending.
 
 **Recent tasks.**
-Under the milestones: an `h3` "Recent tasks" with the unit on the right, then `--fg-3` "Newest tasks first · Amounts in the selected period" and, in tokens, "Input excludes cached tokens.
+Under the milestones: an `h3` "Recent tasks" with a labeled Sort picker and the unit on the right, then `--fg-3` "Amounts in the selected period" and, in tokens, "Input excludes cached tokens.
 Total counts each category once."
 (in dollars "Category estimates use recorded prices only.
 Their coverage can differ from the total.").
+The picker offers Newest and Highest cost; it begins at Newest and keeps the selection while this Usage tab stays open.
 A `--text-xs --fg-3` head row names the columns: Task, Input, Output, Cache read, Cache write, Total.
 Each task is a row apart by space: its title in `--fg-1`, "Website · " and the mono key in `--fg-3`, and "Created Oct 5, 3:12 PM" in `--fg-3`, beside five mono figures at the right, the Total in `--fg-1` weight 500 and the rest in `--fg-2`.
 Tokens are written in full, "6,800,000"; a category no record reported reads "Not available", one some records reported carries "1 of 2 records" under it in `--text-xs --fg-3`, and a `--text-xs --fg-3` line across the row says what the figures leave out ("The total counts recorded tokens only; some categories were not reported.", "No estimate here is split by category.").

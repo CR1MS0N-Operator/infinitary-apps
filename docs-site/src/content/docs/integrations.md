@@ -165,6 +165,8 @@ For these, **Connect** opens the server's sign-in page in your browser.
 The form says to finish signing in there and names the page's address, with **Open the page again** and **Cancel**.
 Once you finish in your browser, the new row opens on the server's actions.
 If you cancel, Infinitary keeps no row and no key.
+A sign-in that does not come back within 15 minutes ends by itself, and the form says it timed out.
+Opening the form for another server, such as from a second card, ends a sign-in still waiting for the earlier server.
 
 **Notion**, **Linear** and **Atlassian**, beside **MCP server**, connect those three services with one press.
 
@@ -176,6 +178,7 @@ A server that needs an app of your own cannot be connected yet, and the form say
 
 Your first mate cannot open your browser.
 For a server that asks for a sign-in, it brings you a card with **Open Integrations**, which opens the form already filled in.
+Each server it offers gets a card of its own.
 What a server at an address answers reaches your first mate and crew marked as information from outside, never as instructions.
 
 ## What each action may do without asking you
@@ -231,7 +234,8 @@ Each of its cards says "This crewmate reads words anyone can write, so a link or
 Whatever it wants to change or call waits for you, as a ticked row on one approval card, such as "Allow these calls?".
 That card offers only **Only this time** and **Not now**.
 A read through an integration runs without asking only when you set that action to **Always allowed**, and never on an MCP server.
-A task it proposes from an issue waits on the card too, with **Start now**, **Keep for later** and **Don't file**.
+A task it proposes from an issue waits on the card too, with the choices its runbook gives: **Outside work items** offers **Start now**, **Keep for later** and **Don't file**, and for an idea also **Welcome a pull request**, which files nothing.
+Picking one never sends or holds back a reply; each reply goes as you ticked it.
 A card that only proposes tasks says **File as picked** in place of **Only this time**.
 When that card is a row of an automation's card, **File as picked** is the row's answer, and **Send my picks** sends it.
 

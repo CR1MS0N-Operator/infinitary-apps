@@ -338,7 +338,7 @@ describe("a card button carries what waits in the card's field", () => {
       dirty: false,
       unlandedCommits: 1,
     });
-    const { taskId } = await h.supervisor.intake.commission({
+    await h.supervisor.intake.commission({
       title: "Ship the settings page",
       intent: intentOf("done work"),
       shape: { rigor_ask: "quick" },
@@ -371,6 +371,49 @@ describe("a card button carries what waits in the card's field", () => {
     expect(told[0]).toContain("Merge after the release");
     expect(told[0]).toContain("Use the wider column here");
     expect(told[0]).toContain("[attached: 1 picture: screen.png]");
+    expect(crewmate.steer).not.toHaveBeenCalled();
+  });
+
+  it("tells the first mate once the words typed alone beside a crewmate merge card's Merge", async () => {
+    // INF-9547's approved plan (question 1: wake): on Dec 5 the captain typed
+    // these words beside Merge on a crewmate's merge card with nothing else,
+    // they woke nobody, and the first mate could not name the card as the
+    // source of the planning task they asked for.
+    const words =
+      "start another task to plan a more prominent entry point to wrapped than what's implemented here";
+    prepared();
+    const crewmate = fakeCrewmate();
+    const h = setup(crewmate);
+    (h.workspace.taskWorkStatus as ReturnType<typeof vi.fn>).mockResolvedValue({
+      dirty: false,
+      unlandedCommits: 1,
+    });
+    await h.supervisor.intake.commission({
+      title: "Draw a Wrapped picture to post from the Usage tab",
+      intent: intentOf("done work"),
+      shape: { rigor_ask: "quick" },
+    });
+    await tick();
+    vi.spyOn(h.supervisor.facts, "taskAutonomy").mockReturnValue(false);
+    h.specs[0]?.onCard?.({
+      requiredActions: [],
+      title: "feat(usage): draw a Wrapped picture to post from the Usage tab",
+      body: completionBody("<p>Usage draws a Wrapped picture.</p>"),
+      actions: [{ id: "merge", label: "Merge", default: true, effect: SETTLE_MERGE }],
+    });
+    crewmate.finishPrompt();
+    await tick();
+    const settle = h.cards().find((card) => card.title.includes("Wrapped picture")) as Card;
+    const before = h.ops.length;
+    h.supervisor.cardActions.act(settle.id, "merge", "chrome", {
+      answers: withAnythingElse([], words),
+    });
+    await tick();
+    expect(h.workspace.landTaskWork).toHaveBeenCalled();
+    const told = h.ops.slice(before).filter((line) => line.includes(words));
+    expect(told).toHaveLength(1);
+    expect(told[0]).toContain(CARRIED_OUT_WORDS);
+    expect(told[0]).toContain(settle.id);
     expect(crewmate.steer).not.toHaveBeenCalled();
   });
 });

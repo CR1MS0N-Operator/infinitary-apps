@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "local-checks-own-load-place",
+      "reason": "Repository-only change: makes this repository's local check:changed, unit-repeats --run, and vitest run scripts take their own heavy-run load-line place within 4 processors, with no change to the Infinitary app."
+    }
+  ]
+}

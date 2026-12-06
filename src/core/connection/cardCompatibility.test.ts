@@ -361,6 +361,46 @@ describe("a past card's task key", () => {
   });
 });
 
+/**
+ * INF-9315 part 1 (`past-card-files.md`): a past card carries its latest version's files for the
+ * captain; an older desktop reads past cards strictly, so it gets the card without `files` when
+ * its hello does not list `past-card-files`.
+ */
+describe("a past card's files", () => {
+  const past = pastCardSchema.parse({
+    id: "letter-card",
+    taskId: "t1",
+    author: "crewmate",
+    title: "The letter to the landlord is ready",
+    meta: "crewmate",
+    body: "<p>Save the letter, then send it from your own mail.</p>",
+    actions: [],
+    files: [
+      {
+        id: "t1-0123456789abcdef0123456789abcdef",
+        name: "landlord-letter.txt",
+        bytes: 184,
+        sha256: "a".repeat(64),
+        path: "/cards/t1-0123456789abcdef0123456789abcdef.file",
+      },
+    ],
+    ending: { how: "chose", at: 1, label: "Got it", by: "captain" },
+    answers: [],
+    messages: [],
+  });
+
+  it("reaches a reader that lists the change", () => {
+    expect(pastCardFor("inf:cards:past", past, ["past-card-files"])).toEqual(past);
+  });
+
+  it("leaves files out for an older reader, on each reply that holds a past card", () => {
+    const { files: _files, ...older } = past;
+    for (const channel of ["inf:cards:show", "inf:cards:past", "inf:cards:show-past"]) {
+      expect(pastCardFor(channel, past, [CHOICE_ATTACHMENTS, "past-card-task-key"])).toEqual(older);
+    }
+  });
+});
+
 // INF-7521's approved plan, part 1 (`sent-pictures.md`): a captain's line and
 // a past card's choice carry the pictures they sent, which an older desktop's
 // strict decoder cannot read, so a view that does not list the change gets
@@ -652,5 +692,68 @@ describe("plan steps compatibility", () => {
       );
       expect(pastCardFor(channel, card, [...every, "plan-steps-in-body"])).toEqual(card);
     }
+  });
+});
+
+// `fseventsd-auto-restart.md`: an older view decodes a card's host op strictly, so it gets the
+// restart card without the automatic restart's action, and still has the plain restart.
+describe("automatic fseventsd restart compatibility", () => {
+  const card = cardSchema.parse({
+    id: "file-events:work-mac:4487:1795636800000",
+    author: "host",
+    priority: 30,
+    title: "I found a memory problem on Work Mac",
+    meta: "Infinitary",
+    body: "<p>75 GB</p>",
+    actions: [
+      {
+        id: "restart",
+        label: "Restart file change service",
+        default: true,
+        effect: {
+          kind: "host",
+          op: "restart-fseventsd",
+          arg: "file-events:work-mac:4487:1795636800000",
+        },
+      },
+      {
+        id: "restart-automatic",
+        label: "Restart and keep it in check",
+        effect: {
+          kind: "host",
+          op: "restart-fseventsd-automatic",
+          arg: "file-events:work-mac:4487:1795636800000",
+        },
+      },
+      { id: "later", label: "Not now" },
+    ],
+    status: "ready",
+    createdAt: 1,
+  });
+  const reads = {
+    updates: true,
+    ended: true,
+    annotations: true,
+    files: true,
+    fileOrigins: true,
+    through: true,
+    skipped: true,
+    places: true,
+    liveReads: true,
+    answeredByCrewmate: true,
+    sent: true,
+    planSteps: true,
+  };
+  const actions = (fseventsd: boolean, fseventsdAutomatic: boolean) =>
+    (
+      legacyCardSnapshot([card], { ...reads, fseventsd, fseventsdAutomatic }) as {
+        actions: { id: string }[];
+      }[]
+    )[0]?.actions.map((action) => action.id);
+
+  it("keeps each restart action only for a view that reads it", () => {
+    expect(actions(true, true)).toEqual(["restart", "restart-automatic", "later"]);
+    expect(actions(true, false)).toEqual(["restart", "later"]);
+    expect(actions(false, false)).toEqual(["later"]);
   });
 });

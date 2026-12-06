@@ -6,6 +6,7 @@ import { approvalHost } from "../scripts/evals/host";
 import { evaluationLimits, planAllowances, promptBytes } from "../scripts/evals/runner";
 import { evaluation, recoveryCases } from "../scripts/evals/stallRecovery";
 import { scratchDir } from "./helpers/scratchDirs";
+import { readTaskQueryText } from "./helpers/taskQueryText";
 
 // Real git for the disposable project's committed work (docs/test-cohorts.md, "Budgets").
 vi.setConfig({ testTimeout: 25_000 });
@@ -100,7 +101,7 @@ describe("stall recovery evaluation preparation", () => {
         expect(host.starts).toEqual(["VERIFY"]);
         const read = host.spec.tools.find(({ name }) => name === "tasks")!;
         const record = await read.run({ key: "VERIFY" });
-        const rows = JSON.parse(record.text.slice(record.text.indexOf("\n") + 1));
+        const rows = readTaskQueryText(record.text);
         expect(rows).toMatchObject([
           { task_id: host.ids.VERIFY, status: "idle", assignee: expect.any(String) },
         ]);

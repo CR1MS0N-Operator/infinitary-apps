@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "board-journeys-tell-every-page",
+      "reason": "The task board's moves and pages journeys bring focus into the board from the window's own page before their first key, instead of waiting for a focus handoff that a slow board never starts; nothing a person sees changes."
+    }
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "entries": [
+    {
+      "id": "vim-visual-mode-in-cards",
+      "kind": "feature",
+      "area": "cards",
+      "title": "Select words in a card with the keyboard, as in Vim",
+      "body": "With the Vim or Tmux keys, press v on a card to select its words without the pointer: the arrow keys, w, b and e, 0 and $, and { and } grow the selection, and o swaps its ends. Press Enter to write a note on the words, y to copy them, or Shift+V to point at the whole part. With other keys, search commands for Select words in the card.",
+      "picture": {
+        "dark": "vim-visual-mode-in-cards-dark.webp",
+        "light": "vim-visual-mode-in-cards-light.webp",
+        "alt": "A card with words selected by keys, a caret at the selection's end, Copy and Annotate under the words, and the Visual key strip at the bottom of the window"
+      },
+      "docsSite": [
+        "cards-and-decisions"
+      ],
+      "provenance": {
+        "origin": "change"
+      }
+    }
+  ],
+  "exclusions": []
+}

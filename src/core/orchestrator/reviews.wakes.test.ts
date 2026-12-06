@@ -134,6 +134,11 @@ describe("the reviewed tier (delivery rigor phase 2)", () => {
         `[fm-op] crewmate 2 reported on review task ${reviewId} "Review: Fix the meter test" - the review of task ${builderId} "Fix the meter test" - with no typed review record, so no verdict was recorded: Standing by for the new head, nothing to say yet. ${REVIEWER_IDLE_NEXT}`,
         `[fm-op] crewmate 2 reported on review task ${reviewId} "Review: Fix the meter test" - the review of task ${builderId} "Fix the meter test" - with verdict blocked: no access to the branch\n${renderReviewHistory([{ kind: "round", at: 0, review: reviewKey ?? "", verdict: "findings", head: HEAD, findings: ["F1 error src/meter.test.ts:12 racy - auto-fix"] }])}\n Its card on the captain's screen: card-${reviewId}-1 (note) "A finding to look at". ${reviewFindingsNext()}`,
       ]);
+      // The builder changes its code after the pass, so the pass no longer covers it.
+      vi.mocked(workspace.reviewChangeReading).mockImplementation(async (_dir, sha) =>
+        sha.padEnd(64, "0"),
+      );
+      vi.mocked(workspace.branchHead).mockResolvedValue(HEAD.replace("0123", "4567"));
       const { taskId: r2 } = await supervisor.intake.commission({
         title: "Review",
         intent: intentOf("fix it"),
@@ -372,6 +377,31 @@ describe("the reviewed tier (delivery rigor phase 2)", () => {
         expect(returns()).toHaveLength(1);
         expect(ops.slice(beforeDispute)).toEqual([expect.stringContaining(dispute)]);
         expect(sorts.at(-1)?.rule).toBe("review-reread");
+        // INF-8303 finding 1: a progress report naming a check-back while the
+        // findings stand is the builder's own next look, so it wakes no one;
+        // the same report through needs_firstmate still reaches the first mate.
+        const beforeCheckBack = ops.length;
+        const builderTurn = async (text: string) => {
+          const turns = builder.promptCalls.length;
+          await supervisor.steer.steerCrewmate(taskId, text);
+          await vi.waitFor(() => expect(builder.promptCalls).toHaveLength(turns + 1));
+        };
+        await builderTurn("Run the repair's tests again.");
+        specs[0]?.onReport?.("The repair's tests run in the background.", undefined, {
+          checkBack: { minutes: 20, waitingFor: "the repair's tests" },
+        });
+        await reportTurn(builder, taskId, "The repair's tests run in the background.");
+        expect(ops.slice(beforeCheckBack)).toEqual([]);
+        expect(sorts.at(-1)?.rule).toBe("still-moving");
+        const ask = "Decide whether F1 needs the captain while the tests run";
+        await builderTurn("Say what F1 asks of this task.");
+        specs[0]?.onReport?.("F1 asks for a change outside this task.", undefined, {
+          checkBack: { minutes: 20, waitingFor: "the repair's tests" },
+          needsFirstmate: ask,
+        });
+        await reportTurn(builder, taskId, "F1 asks for a change outside this task.");
+        expect(ops.slice(beforeCheckBack)).toContainEqual(expect.stringContaining(ask));
+        expect(sorts.at(-1)?.rule).toBe("needs-firstmate");
         console.info(
           "Direct review handoff:",
           JSON.stringify({

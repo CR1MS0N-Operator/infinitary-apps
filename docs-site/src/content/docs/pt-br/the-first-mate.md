@@ -1,5 +1,27 @@
 ---
-source: 17add309e1496974
+source:
+  start:
+    "92b4fe206b063c18"
+  "#what-your-first-mate-does":
+    "445bb8c333154838"
+  "#what-it-leaves-to-the-crew":
+    "b5449effe754d86b"
+  "#talking-to-your-first-mate":
+    "112ae9108f936249"
+  "#take-back-a-message":
+    "582900af3a0f234f"
+  "#add-pictures-and-files":
+    "db34374a8b8bda8c"
+  "#talk-instead-of-typing":
+    "78d2c6a8f9f154f6"
+  "#answer-it-on-a-card":
+    "82d07dfd17f22414"
+  "#the-whole-conversation":
+    "263cf06d77e02559"
+  "#choosing-its-model":
+    "72df05391e84e110"
+  "#keep-its-computer-on":
+    "08c683de7b7b2fe4"
 title: O imediato
 description: Quem é o seu imediato, o que ele faz e o que não faz, como falar com ele e como escolher o modelo com que ele responde.
 ---
@@ -26,7 +48,7 @@ Veja [Tarefas e tripulantes](/pt-br/tasks-and-crewmates/).
 
 Digite na caixa de mensagem, na parte de baixo da janela, e envie.
 Suas duas últimas mensagens e as respostas curtas do seu imediato ficam logo acima da caixa.
-Uma resposta que você deu em um cartão também aparece ali.
+Uma resposta que você deu em um cartão também aparece ali, ao lado de uma pequena marca de cartão e do título do cartão.
 A mais antiga das duas some depois de alguns segundos.
 Pressione essas linhas para ler [a conversa inteira](#the-whole-conversation).
 
@@ -60,7 +82,7 @@ Toque e segure a mensagem para **Reverter sua última mensagem** ou **Editar sua
 Arraste arquivos para a caixa de mensagem ou pressione **Adicionar arquivos**.
 Imagens vão com a sua mensagem até 25 MB no total, 5 MB cada, e arquivos de texto até quatro.
 O imediato vê as primeiras quatro imagens; um tripulante que ele inicia ou orienta a partir da sua mensagem recebe todas.
-Para outros tipos de arquivo, como um PDF, a caixa adiciona como texto o local do arquivo no seu computador, para que um tripulante possa abri-lo ali.
+Para outros tipos de arquivo, como um PDF ou um arquivo de texto acima de 5 MB, a caixa adiciona um chip de arquivo (até 25 MB no total) e guarda uma cópia com a sua mensagem; um tripulante iniciado ou orientado a partir da mensagem recebe essa cópia no computador em que estiver rodando. No computador do seu imediato ou em outro computador que executa trabalho, um arquivo acima de 25 MB até 1 GB (ou que não caiba no limite de 25 MB) vira um chip que fica no computador de origem sem copiar nada no envio, e o tripulante o copia sob demanda de onde ele está; em um computador que apenas controla o seu imediato, ele é recusado com um aviso de 25 MB.
 
 ### Falar em vez de digitar {#talk-instead-of-typing}
 

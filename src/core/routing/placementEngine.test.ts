@@ -9,6 +9,10 @@ import {
 } from "@shared/placement";
 import { describe, expect, it } from "vitest";
 import { memoryUsedBytes } from "../placed/memoryUsed";
+import type { QuotaService } from "../quota/quotaService";
+import { openInMemoryDatabase } from "../storage/db";
+import { DecisionStore } from "../storage/decisionStore";
+import { SettingsStore } from "../storage/settingsStore";
 import {
   evaluatePlacement,
   floorHold,
@@ -16,8 +20,9 @@ import {
   type PlacementCandidate,
   type PlacementReservation,
   resolvePlacementRequirements,
+  signInHold,
 } from "./placementEngine";
-import type { RoutePreview, RouteResult } from "./router";
+import { type RoutePreview, type RouteResult, Router } from "./router";
 
 /** INF-396: a hand-built reading takes its figure from the core function, never a typed number. */
 function figured(candidate: PlacementCandidate): PlacementCandidate {
@@ -789,12 +794,12 @@ describe("a model the captain named", () => {
       bucket: "premium",
       rule: "R0",
     },
-    named: { model: fable, served: true },
+    named: { model: fable, served: true, exact: false },
   };
   const substitutes: RoutePreview = {
     ...opus,
     preferenceRank: 1,
-    named: { model: fable, served: false },
+    named: { model: fable, served: false, exact: false },
   };
   const macMini: PlacementCandidate = {
     ...thisMac,
@@ -802,6 +807,62 @@ describe("a model the captain named", () => {
     physicalComputerId: "b".repeat(64),
     model: substitutes,
   };
+
+  // Outside issue #227 review: a name that is a whole key on one computer and only another
+  // provider's model's own id on another names the key, so the own-id computer never takes the
+  // task, whichever is listed first, and neither does a decision model's pick of it.
+  it("starts where the named whole key is served over a computer whose model only has that text as its own id", () => {
+    const named = "anthropic-claude/claude-fable-5";
+    const previewOn = (models: { provider: string; id: string }[]) =>
+      new Router({
+        decisions: new DecisionStore(openInMemoryDatabase()),
+        settings: new SettingsStore(openInMemoryDatabase()),
+        quota: {
+          latestModels: () => ({ generatedAt: "now", models: [] }),
+          latest: () => undefined,
+        } as unknown as QuotaService,
+        availableModels: () => models,
+      }).preview(
+        "build it",
+        { kind: "unclear", kind_source: "none", override_model_id: named },
+        { placed: { work: [], samples: [], charges: {} } },
+      ) ?? null;
+    const exact = previewOn([{ provider: "anthropic-claude", id: "claude-fable-5" }]);
+    const collision = previewOn([{ provider: "fm-custom-0123456789abcdef", id: named }]);
+    expect([exact?.named?.served, collision?.named?.served]).toEqual([true, true]);
+    for (const [first, second] of [
+      [exact, collision],
+      [collision, exact],
+    ]) {
+      const decision = evaluatePlacement({
+        requirements,
+        candidates: [
+          { ...thisMac, model: first ?? null },
+          { ...macMini, model: second ?? null },
+        ],
+        reservations: [],
+      });
+      const chosen = decision.candidates.find(
+        (row) => row.computerId === decision.chosen?.computerId,
+      );
+      expect(chosen?.model?.result.choice).toEqual({
+        provider: "anthropic-claude",
+        id: "claude-fable-5",
+      });
+    }
+    const picked = evaluatePlacement({
+      requirements,
+      candidates: [
+        { ...thisMac, model: exact },
+        { ...macMini, model: collision },
+      ],
+      reservations: [],
+      pick: { computerId: "mac-mini", mode: "start" },
+    });
+    expect(picked.picked).toBeUndefined();
+    expect(picked.chosen?.computerId).toBeNull();
+    expect(picked.candidates[1]?.rejections).toContain("model-unavailable");
+  });
 
   it("never starts on a computer that would run another model, even when the decision model picks it", () => {
     const decision = evaluatePlacement({
@@ -857,5 +918,72 @@ describe("a model the captain named", () => {
       fable,
     );
     expect(wait).toEqual({ kind: "model", words: placementNamedModelWait(fable) });
+  });
+});
+
+/**
+ * INF-9012: an Automatic task for a project whose host refused this
+ * computer's read for want of a sign-in waited with no card, since nothing
+ * read that refusal. The computer a task waits on for its own sign-in is one
+ * refused for that sign-in alone, this computer first.
+ */
+describe("signInHold when no computer took the task", () => {
+  const signedOut: PlacementCandidate = {
+    ...thisMac,
+    projectAccess: "unavailable",
+    projectSignIn: "github.com",
+  };
+  const linuxBox: PlacementCandidate = {
+    ...signedOut,
+    computerId: "linux-box",
+    system: "linux",
+    physicalComputerId: "c".repeat(64),
+  };
+  const hold = (candidates: PlacementCandidate[], project?: PlacementRequirements) => {
+    const requirements = resolvePlacementRequirements({
+      ...(project ? { project } : {}),
+      home: { system: "macos", chip: "arm64" },
+      workingCopy: true,
+    });
+    const decision = evaluatePlacement({ requirements, candidates, reservations: [] });
+    expect(decision.chosen).toBeUndefined();
+    return signInHold(candidates, decision.candidates);
+  };
+
+  it("waits on this computer's sign-in before another computer's", () => {
+    expect(hold([signedOut, linuxBox], { systems: ["macos", "linux"] })).toEqual({
+      computerId: null,
+      host: "github.com",
+    });
+  });
+
+  it("waits on another computer's own sign-in where this computer runs a system the project does not", () => {
+    expect(hold([signedOut, linuxBox], { systems: ["linux"] })).toEqual({
+      computerId: "linux-box",
+      host: "github.com",
+    });
+  });
+
+  it("waits on no sign-in while a signed-in computer waits only for room", () => {
+    const busyMini: PlacementCandidate = figured({
+      ...thisMac,
+      computerId: "mac-mini",
+      physicalComputerId: "b".repeat(64),
+      resources:
+        thisMac.resources.status === "fresh"
+          ? {
+              ...thisMac.resources,
+              observation: {
+                ...thisMac.resources.observation,
+                cpu: { logicalCpus: 10, idleFraction: 0 },
+              },
+            }
+          : thisMac.resources,
+    });
+    expect(hold([signedOut, busyMini])).toBeUndefined();
+  });
+
+  it("waits on no sign-in when the project answered unknown, as a slow host does", () => {
+    expect(hold([{ ...thisMac, projectAccess: "unknown" }])).toBeUndefined();
   });
 });

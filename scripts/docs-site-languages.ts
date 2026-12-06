@@ -26,8 +26,8 @@ import { REPO_ROOT } from "./moduleRunner.ts";
  *
  * - each language has every page English has, and no page English lacks;
  * - each translated page names, as `source` in its frontmatter, the
- *   fingerprint of the English page it was written from, and that English
- *   page has not changed since;
+ *   fingerprint of each part of the English page it was written from, and
+ *   none of those parts has changed since;
  * - each translated page keeps the English page's links (its language's
  *   address segment aside), pictures and videos, code, keys and frontmatter
  *   fields, and its headings keep their levels and the English page's ids,
@@ -37,7 +37,7 @@ import { REPO_ROOT } from "./moduleRunner.ts";
  *
  *   node scripts/docs-site-languages.ts --check          fails on any of these
  *   node scripts/docs-site-languages.ts --stamp <page>   records a translated
- *       page's English fingerprint, once its translator has re-read it
+ *       page's English fingerprints, once its translator has re-read it
  */
 
 /** Pages the build writes rather than a person: Keyboard has its own generator and check, What's new is English everywhere. */
@@ -48,9 +48,84 @@ export function isWhatsNew(name: string): boolean {
   return name === "whats-new.md" || name.startsWith("whats-new/");
 }
 
-/** The fingerprint a translated page records of the English page it was written from. */
-export function fingerprint(english: string): string {
+function fingerprint(english: string): string {
   return createHash("sha256").update(english).digest("hex").slice(0, 16);
+}
+
+/** The part of a page before its first heading: its frontmatter and opening lines. */
+const PAGE_START = "start";
+
+/**
+ * A page's parts as `source` names them: PAGE_START, then each heading's
+ * section, from its heading to the next heading of any level, keyed `#id`.
+ */
+function sectionsOf(text: string): Map<string, string> {
+  const sections = new Map<string, string>();
+  const seen = new Map<string, number>();
+  let key = PAGE_START;
+  let lines: string[] = [];
+  let fenced = false;
+  for (const line of text.split("\n")) {
+    if (line.startsWith("```")) fenced = !fenced;
+    const heading = fenced ? null : /^#{1,6} (.*)$/.exec(line);
+    if (heading) {
+      sections.set(key, lines.join("\n"));
+      key = `#${headingId(headingWords(heading[1] ?? ""), seen)}`;
+      lines = [];
+    }
+    lines.push(line);
+  }
+  sections.set(key, lines.join("\n"));
+  return sections;
+}
+
+/**
+ * The `source` a translated page records of its English page. Each part takes
+ * two lines, its key and then its fingerprint, so the fingerprints of two
+ * neighbouring parts never sit on touching lines: two changes that edit
+ * different parts of one English page combine without a clash, where one
+ * fingerprint of the whole page would be rewritten by both.
+ */
+function sourceOf(english: string): Map<string, string> {
+  return new Map([...sectionsOf(english)].map(([key, part]) => [key, fingerprint(part)]));
+}
+
+function sourceLines(source: ReadonlyMap<string, string>): string[] {
+  return [
+    "source:",
+    ...[...source].flatMap(([key, value]) => [`  ${key === PAGE_START ? key : JSON.stringify(key)}:`, `    "${value}"`]),
+  ];
+}
+
+/** The `source` a translated page records, or undefined when it records none or not as --stamp writes it. */
+function recordedSource(text: string): Map<string, string> | undefined {
+  const { lines } = splitPage(text);
+  const at = lines.indexOf("source:");
+  if (at === -1) return undefined;
+  const block: string[] = [];
+  for (const line of lines.slice(at + 1)) {
+    if (!line.startsWith(" ")) break;
+    block.push(line);
+  }
+  const source = new Map<string, string>();
+  for (let index = 0; index < block.length; index += 2) {
+    const key = /^ {2}(start|"#[^"]+"):$/.exec(block[index] ?? "")?.[1];
+    const value = /^ {4}"([0-9a-f]{16})"$/.exec(block[index + 1] ?? "")?.[1];
+    if (!key || !value) return undefined;
+    source.set(key === PAGE_START ? key : JSON.parse(key), value);
+  }
+  return source.size > 0 ? source : undefined;
+}
+
+/** A translated page with its `source` recorded from its English page, replacing any it had. */
+export function stamped(text: string, english: string): string {
+  const { lines } = splitPage(text);
+  const at = lines.findIndex((line) => /^source:/.test(line));
+  let end = at + 1;
+  while (at !== -1 && lines[end]?.startsWith(" ")) end += 1;
+  const kept = at === -1 ? lines : [...lines.slice(0, at), ...lines.slice(end)];
+  const body = text.slice(/^---\n[\s\S]*?\n---\n/.exec(text)?.[0].length ?? 0);
+  return `---\n${[...sourceLines(sourceOf(english)), ...kept].join("\n")}\n---\n${body}`;
 }
 
 export function splitPage(text: string): { fields: Map<string, string>; lines: string[]; body: string } {
@@ -240,13 +315,20 @@ export function languageProblems(site: SiteLanguages): string[] {
         continue;
       }
       if (GENERATED_PAGES.has(name)) continue;
-      const recorded = splitPage(text).fields.get("source");
-      if (recorded !== fingerprint(source)) {
-        problems.push(
-          recorded
-            ? `${segment}/${name} was written from an earlier ${name}: bring it up to date with the English page, then run node scripts/docs-site-languages.ts --stamp docs-site/src/content/docs/${segment}/${name}`
-            : `${segment}/${name} names no source: run node scripts/docs-site-languages.ts --stamp docs-site/src/content/docs/${segment}/${name} once it is translated`,
+      const recorded = recordedSource(text);
+      const stamp = `node scripts/docs-site-languages.ts --stamp docs-site/src/content/docs/${segment}/${name}`;
+      if (!recorded) {
+        problems.push(`${segment}/${name} names no source: run ${stamp} once it is translated`);
+      } else {
+        const current = sourceOf(source);
+        const moved = [...new Set([...current.keys(), ...recorded.keys()])].filter(
+          (key) => current.get(key) !== recorded.get(key),
         );
+        if (moved.length > 0) {
+          problems.push(
+            `${segment}/${name} was written from an earlier ${name} (${moved.join(", ")}): bring those parts up to date with the English page, then run ${stamp}`,
+          );
+        }
       }
       for (const problem of structureProblems(structureOf(source, name), structureOf(text, name, segment))) {
         problems.push(`${segment}/${name}: ${problem}`);
@@ -290,19 +372,14 @@ export function readSiteLanguages(): SiteLanguages {
   };
 }
 
-/** Records a translated page's English fingerprint in its frontmatter. */
+/** Records a translated page's English fingerprints in its frontmatter. */
 export function stamp(path: string): void {
   const full = resolve(path);
   const [segment, ...rest] = relative(pagesFolder(SOURCE_LANGUAGE), full).split(/[\\/]/);
   const known = catalogLanguages().filter((tag) => tag !== SOURCE_LANGUAGE).map(segmentOf);
   if (!segment || !known.includes(segment) || rest.length === 0) throw new Error(`${path} is not a translated page`);
   const english = readFileSync(join(pagesFolder(SOURCE_LANGUAGE), ...rest), "utf8");
-  const text = readFileSync(full, "utf8");
-  const line = `source: ${fingerprint(english)}`;
-  const stamped = /^---\n[\s\S]*?^source:.*$/m.test(text)
-    ? text.replace(/^source:.*$/m, line)
-    : text.replace(/^---\n/, `---\n${line}\n`);
-  writeFileSync(full, stamped);
+  writeFileSync(full, stamped(readFileSync(full, "utf8"), english));
 }
 
 if (process.argv[1]?.endsWith("docs-site-languages.ts")) {

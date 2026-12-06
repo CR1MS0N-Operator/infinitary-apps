@@ -179,6 +179,106 @@ describe("a Bitbucket Cloud pull request", () => {
     expect((await forge.pull(7)).readiness).toBe(readiness);
   });
 
+  // INF-8759: a pull request a blocking approval check holds says who it
+  // waits on, from its participants as Bitbucket lists them.
+  describe("the review a pull request waits for", () => {
+    const person = (nickname: string, role: string, approved: boolean, state: string | null) => ({
+      type: "participant",
+      user: { type: "user", display_name: nickname, nickname, account_id: `id-${nickname}` },
+      role,
+      approved,
+      state,
+      participated_on: approved || state ? "2026-11-30T10:00:00.000000+00:00" : null,
+    });
+    const holding = (kind: string) => [
+      { type: "git_mergeability_check", status: "PASSED", reason: "clean" },
+      { type: "standard_merge_check", status: "FAILED", blocking: true, check: { kind } },
+    ];
+    const read = (kind: string, participants: unknown[]) =>
+      standIn({
+        [`GET ${REPO}/pullrequests/7`]: () => Response.json({ ...pullRequest({}), participants }),
+        [`GET ${REPO}/pullrequests/7/mergeability/checks`]: () =>
+          Response.json({ values: holding(kind) }),
+        ...commits(HEAD),
+      }).forge.pull(7);
+
+    it("waits on the reviewers who have not approved while an approval check holds it", async () => {
+      const pull = await read("minimum_approvals", [
+        person("alice", "REVIEWER", false, null),
+        person("bob", "REVIEWER", true, "approved"),
+        person("carol", "PARTICIPANT", false, null),
+      ]);
+      expect(pull.review).toEqual({ state: "required", waitsOn: [{ name: "alice" }] });
+    });
+
+    it("names who asked for changes", async () => {
+      const pull = await read("no_changes_requested", [
+        person("bob", "REVIEWER", false, "changes_requested"),
+        person("alice", "REVIEWER", false, null),
+      ]);
+      expect(pull.review).toEqual({ state: "changes-requested", changesBy: [{ name: "bob" }] });
+    });
+
+    it("reads no review in a hold that is not one", async () => {
+      const pull = await read("minimum_successful_builds", [
+        person("alice", "REVIEWER", false, null),
+      ]);
+      expect(pull.review).toEqual({ state: "none" });
+    });
+  });
+
+  // INF-8759 (review finding bitbucket-default-reviewers): marking a draft
+  // ready reaches the reviewers it lists; with none listed, the strip names
+  // the repository's default reviewers as who may approve, and a lookup that
+  // fails is unknown, never no one.
+  describe("who marking a draft ready reaches", () => {
+    const user = (nickname: string) => ({ type: "user", nickname, account_id: `id-${nickname}` });
+    const DEFAULTS = `GET ${REPO}/effective-default-reviewers?pagelen=100`;
+    const read = (participants: unknown[], defaults: () => Response) =>
+      standIn({
+        [`GET ${REPO}/pullrequests/7`]: () =>
+          Response.json({ ...pullRequest({ draft: true }), author: user("kun"), participants }),
+        [DEFAULTS]: defaults,
+        ...commits(HEAD),
+      }).forge.pull(7);
+    const noDefaults = () => Response.json({ values: [] });
+
+    it("names the reviewers the draft lists, leaving out its author", async () => {
+      const pull = await read(
+        [
+          { user: user("alice"), role: "REVIEWER", approved: false, state: null },
+          { user: user("kun"), role: "REVIEWER", approved: false, state: null },
+          { user: user("carol"), role: "PARTICIPANT", approved: false, state: null },
+        ],
+        noDefaults,
+      );
+      expect(pull.readiness).toBe("draft");
+      expect(pull.review).toEqual({ state: "unknown", asks: [{ name: "alice" }] });
+    });
+
+    it("names the default reviewers as eligible when the draft lists none", async () => {
+      const pull = await read([], () =>
+        Response.json({ values: [{ user: user("dana") }, { user: user("kun") }] }),
+      );
+      expect(pull.review).toEqual({
+        state: "unknown",
+        asks: [{ name: "dana" }],
+        asksEligible: true,
+      });
+    });
+
+    it("tells a confirmed empty list from a lookup that failed", async () => {
+      expect((await read([], noDefaults)).review).toEqual({
+        state: "unknown",
+        asks: [],
+        asksEligible: true,
+      });
+      expect((await read([], () => new Response("busy", { status: 503 }))).review).toEqual({
+        state: "unknown",
+      });
+    });
+  });
+
   it("merges by squash at the approved version, naming the merged commit and version in full", async () => {
     const { forge, sent } = standIn({
       [`GET ${REPO}/refs/branches/${encodeURIComponent(BRANCH)}?fields=target.hash`]: () =>
@@ -822,5 +922,69 @@ describe("a Bitbucket Cloud contribution from a fork", () => {
     await expect(forge.putIn(opened, HEAD, "squash")).rejects.toMatchObject({
       failure: "permission",
     });
+  });
+});
+
+// Intent: the approved plan for batch controls, part 2: Stop stops the Bitbucket Pipelines still
+// running at the stopped batch's version on its own branch, by a push or for its pull request; a
+// completed pipeline, or another branch's, is left alone, and a refusal is said once.
+describe("stopping a stopped batch's Bitbucket pipelines", () => {
+  const LIST = `GET ${REPO}/pipelines?sort=-created_on&pagelen=100`;
+  const uuid = (n: number) => `{0b5e2c1a-7d3f-4e8a-9c6b-00000000000${n}}`;
+  const stop = (n: number) => `POST ${REPO}/pipelines/${encodeURIComponent(uuid(n))}/stopPipeline`;
+  const pipeline = (n: number, state: string, target: Record<string, unknown>, sha = HEAD) => ({
+    type: "pipeline",
+    uuid: uuid(n),
+    build_number: 40 + n,
+    state: { name: state, type: `pipeline_state_${state.toLowerCase()}` },
+    target: { ...target, commit: { type: "commit", hash: sha } },
+  });
+  const PIPELINES = [
+    pipeline(1, "IN_PROGRESS", {
+      type: "pipeline_pullrequest_target",
+      source: BRANCH,
+      destination: "main",
+    }),
+    pipeline(2, "PENDING", { type: "pipeline_ref_target", ref_type: "branch", ref_name: BRANCH }),
+    pipeline(3, "COMPLETED", { type: "pipeline_ref_target", ref_type: "branch", ref_name: BRANCH }),
+    // The same commit pushed to another branch runs that branch's pipeline, not the batch's.
+    pipeline(4, "IN_PROGRESS", {
+      type: "pipeline_ref_target",
+      ref_type: "branch",
+      ref_name: "main",
+    }),
+    // An earlier version of the batch's branch is not the stopped one.
+    pipeline(
+      5,
+      "IN_PROGRESS",
+      { type: "pipeline_ref_target", ref_type: "branch", ref_name: BRANCH },
+      NEWER,
+    ),
+  ];
+  const stops = (sent: Sent[]) =>
+    sent.filter((request) => request.method === "POST").map((request) => request.path);
+
+  it("stops the batch's own pipelines not completed, and none other", async () => {
+    const { forge, sent } = standIn({
+      [LIST]: () => Response.json({ values: PIPELINES, pagelen: 100 }),
+      [stop(1)]: () => new Response(null, { status: 204 }),
+      [stop(2)]: () => new Response(null, { status: 204 }),
+    });
+    await expect(forge.cancelChecks(change)).resolves.toBeUndefined();
+    expect(stops(sent)).toEqual([stop(1).slice(5), stop(2).slice(5)]);
+  });
+
+  it("tries every pipeline before a refusal throws, naming how many Bitbucket refused", async () => {
+    const { forge, sent } = standIn({
+      [LIST]: () => Response.json({ values: PIPELINES, pagelen: 100 }),
+      [stop(1)]: () =>
+        Response.json({ type: "error", error: { message: "Forbidden" } }, { status: 403 }),
+      [stop(2)]: () => new Response(null, { status: 204 }),
+    });
+    await expect(forge.cancelChecks(change)).rejects.toMatchObject({
+      failure: "refused",
+      message: expect.stringContaining("did not stop 1 of the pipelines"),
+    });
+    expect(stops(sent)).toHaveLength(2);
   });
 });

@@ -33,7 +33,56 @@ import "./annotations.css";
 
 export const NO_NOTES: CardNote[] = [];
 
-export function AnnotationControls({
+/**
+ * Point at (INF-3534), first in the card's head before find, maximize and minimize, on a card
+ * whose field shows (the captain's ask, INF-9039): it joins the head's other tools for the
+ * card's body and leaves the field's row its room. `onPoint` runs as it turns on, before the
+ * body takes the pointer: the in-place thread shows the card there.
+ */
+export function PointAtButton({ cardId, onPoint }: { cardId: string; onPoint?: () => void }) {
+  const supported = useAnnotationHome();
+  const mode = useShellStore((s) => s.pointAtCard === cardId);
+  const sending = useShellStore((s) => s.sendingReplies[cardId]);
+  const keys = useCommandKeys("cards.point-at");
+  if (!supported) return null;
+  return (
+    <IconButton
+      label={m.cardNotePointAt()}
+      disabled={sending}
+      keys={keys.keys}
+      data-card-point-at={cardId}
+      aria-pressed={mode}
+      aria-keyshortcuts={keys["aria-keyshortcuts"]}
+      data-key-command={keys["data-key-command"]}
+      style={mode ? { background: "var(--accent-dim)" } : undefined}
+      tone={mode ? "accent" : "neutral"}
+      onClick={() => {
+        if (!mode) onPoint?.();
+        useShellStore.setState({ pointAtCard: mode ? null : cardId, annotationOffer: null });
+      }}
+    >
+      <svg
+        width="16"
+        height="16"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth={1.5}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        aria-hidden="true"
+      >
+        <path d="m4 4 7.07 17 2.51-7.39L21 11.07 4 4z" />
+      </svg>
+    </IconButton>
+  );
+}
+
+/**
+ * The card's note editor and the Copy and Annotate offer under selected words, drawn over the
+ * window wherever the card's field is; Point at itself sits in the card's head (`PointAtButton`).
+ */
+export function AnnotationPopovers({
   cardId,
   collect,
 }: {
@@ -41,7 +90,6 @@ export function AnnotationControls({
   collect?: CollectAnswers;
 }) {
   const supported = useAnnotationHome();
-  const mode = useShellStore((s) => s.pointAtCard === cardId);
   const pick = useShellStore((s) =>
     s.annotationPick?.cardId === cardId ? s.annotationPick : null,
   );
@@ -49,42 +97,9 @@ export function AnnotationControls({
     s.annotationOffer?.cardId === cardId ? s.annotationOffer : null,
   );
   const sending = useShellStore((s) => s.sendingReplies[cardId]);
-  const keys = useCommandKeys("cards.point-at");
   if (!supported) return null;
   return (
     <>
-      {/* Centred on the reply field's last line (`--reply-line`), as the row's far end is. */}
-      <span style={{ display: "flex", alignItems: "center", height: "var(--reply-line)" }}>
-        <IconButton
-          label={m.cardNotePointAt()}
-          size={34}
-          disabled={sending}
-          keys={keys.keys}
-          data-card-point-at={cardId}
-          aria-pressed={mode}
-          aria-keyshortcuts={keys["aria-keyshortcuts"]}
-          data-key-command={keys["data-key-command"]}
-          style={{ flexShrink: 0, ...(mode ? { background: "var(--accent-dim)" } : {}) }}
-          tone={mode ? "accent" : "neutral"}
-          onClick={() =>
-            useShellStore.setState({ pointAtCard: mode ? null : cardId, annotationOffer: null })
-          }
-        >
-          <svg
-            width="16"
-            height="16"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth={1.5}
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            aria-hidden="true"
-          >
-            <path d="m4 4 7.07 17 2.51-7.39L21 11.07 4 4z" />
-          </svg>
-        </IconButton>
-      </span>
       {offer && !pick && !sending && <AnnotateOffer cardId={cardId} />}
       {pick && (
         <AnnotationPopover
@@ -379,14 +394,14 @@ export function AnnotationPopover({
   if (!pick || pick.cardId !== cardId) return null;
   const cancel = () => {
     useShellStore.setState({ annotationPick: null });
-    focusPointAt(cardId);
+    focusPointAt(cardId, pick.keys);
   };
   // Typing stops at the limit; dictated words past it stay whole, and nothing queues until trimmed.
   const over = limitBand(pick.note.comment.length, CARD_REPLY_MAX_CHARS) === "over";
   const queue = (now: boolean) => {
     if (useShellStore.getState().sendingReplies[cardId] || over) return;
     queueNote(cardId, pick.note);
-    if (!now) focusPointAt(cardId);
+    if (!now) focusPointAt(cardId, pick.keys);
     else if (send) send();
     else void useShellStore.getState().sendReply(cardId, collect);
   };
@@ -497,7 +512,7 @@ export function AnnotationPopover({
             style={{ marginInlineEnd: "auto" }}
             onClick={() => {
               removeNote(cardId, pick.note);
-              focusPointAt(cardId);
+              focusPointAt(cardId, pick.keys);
             }}
           >
             {m.cardNoteRemove()}

@@ -6,6 +6,7 @@ import type { RequiredAction } from "@shared/requiredActions";
 import type { CrewmateSpec } from "../../src/core/orchestrator/crewSession";
 import { EMIT_CARD_TOOL } from "../../src/core/pi/cardTool";
 import { bindTool } from "../../src/core/session/tools";
+import type { StartedPlan } from "../../src/core/tasks/planChain";
 import { fakeCrewmate, intentOf, setup, tick } from "./crewHarness";
 
 /** INF-7139's part 2, the captain's own request to Google, as its plan would declare it. */
@@ -20,6 +21,74 @@ export const GOOGLE_REQUEST = {
   prerequisites: [],
   completion: { kind: "manual", label: "I submitted it" },
 } satisfies RequiredAction;
+
+/** The Gemini sign-in plan's parts, paraphrased from a real one, and the request to Google that waits on its privacy page. */
+export const PRIVACY = {
+  id: "privacy-page",
+  title: "Publish the privacy page",
+  goal: "Publish the app's privacy page, which Google's verification request names.",
+  needs: [],
+};
+export const GUARD = {
+  id: "guard",
+  title: "Add the sign-in guard",
+  goal: "Never offer a sign-in Google has not verified.",
+  needs: [],
+};
+export const SIGN_IN = {
+  id: "sign-in",
+  title: "Add the Gemini sign-in",
+  goal: "Offer the Gemini sign-in once Google has verified the app.",
+  needs: [
+    { on: "google-request" },
+    { on: "guard", moment: "merged", why: "a release that holds the guard" },
+  ],
+};
+export const PRIVACY_REQUEST = { ...GOOGLE_REQUEST, prerequisites: ["privacy-page"] };
+export const CHAIN = { parts: [PRIVACY, GUARD, SIGN_IN], required_actions: [PRIVACY_REQUEST] };
+
+/** The step tasks one start_plan call answered. */
+export function stepsOf(started: StartedPlan | { refused: string }) {
+  if ("refused" in started) throw new Error(started.refused);
+  return started.filed.flatMap((entry) => (entry.kind === "step" ? [entry.task] : []));
+}
+
+/** The English of each saved fact in a card body, in order. */
+export const lines = (body: string) =>
+  [...body.matchAll(/<(?:p|span|div)[^>]*data-inf-said="[^"]*"[^>]*>([^<]*)</g)].map((hit) =>
+    (hit[1] ?? "").replaceAll("&quot;", '"'),
+  );
+
+/**
+ * The app's strip of when each part and step starts in a plan card's body:
+ * its lead, then each part's words by its number and each step's after them,
+ * as the plan declared them, whichever row the chart draws them on or in the
+ * list drawn without a chart; its careful ticks, which one test owns, left out.
+ */
+export const strip = (body: string) => {
+  const start = body.indexOf('<section class="inf-plan-parts"');
+  if (start < 0) return "";
+  const section = body.slice(start, body.indexOf("</section>", start));
+  const lead = section.match(/<div class="inf-plan-parts-k"[^>]*>[^<]*<\/div>/)?.[0] ?? "";
+  const rows = [
+    ...section.matchAll(
+      /<li data-inf-plan-part="[^"]*"[^>]*><span class="inf-plan-part-n">(.*?)<\/span>(<div>.*?<\/div>)(?:<span class="inf-gantt"|<\/li>)/g,
+    ),
+  ].map((row) => ({
+    number: Number(row[1]) || Number.POSITIVE_INFINITY,
+    words: (row[2] ?? "").replace(
+      /<label class="inf-plan-careful">[\s\S]*?<\/label>(<p class="inf-plan-careful-why">[^<]*<\/p>)?/g,
+      "",
+    ),
+  }));
+  return (
+    lead +
+    rows
+      .sort((a, b) => a.number - b.number)
+      .map((row) => row.words)
+      .join("")
+  );
+};
 
 /** A read-only planner whose plan card is up, declaring what `first` names. */
 export async function plannerWithPlanCard(

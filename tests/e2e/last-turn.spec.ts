@@ -31,6 +31,7 @@ import {
   SPAWN_PROMPT_MARKER,
   TALL_ANSWER_PROMPT_MARKER,
 } from "./mockProvider";
+import { pausePageClock } from "./pageClock";
 import { heroShot, regionShot } from "./pictures";
 import { promptInput } from "./prompt";
 import {
@@ -579,11 +580,19 @@ test("a press of a card's button shows on the strip with the card's name, and ev
   const strip = page.locator("[data-last-turn]");
   const fill = () => strip.evaluate((lane) => getComputedStyle(lane, "::before").opacity);
 
-  await test.step("the press is the newest round: the card's name, then Got it outlined, with no reply line", async () => {
+  await test.step("the press is the newest round: the card's name, then Chose “Got it” in the filled bubble, with no reply line", async () => {
     await expect(row).toHaveAttribute("data-card-round", "choice");
     await expect(name).toHaveText(BACKLOG_CARD_TITLE);
-    await expect(yourBubble(page)).toHaveText(NOTE_GOT_IT_LABEL);
+    await expect(yourBubble(page)).toHaveText(
+      m.shellConversationChose({ label: NOTE_GOT_IT_LABEL }),
+    );
     await expect(yourBubble(page)).toHaveAttribute("data-choice", "");
+    const shape = await yourBubble(page).evaluate((element) => {
+      const style = getComputedStyle(element);
+      return { border: style.borderTopWidth, background: style.backgroundColor };
+    });
+    expect(shape.border).toBe("0px");
+    expect(shape.background).not.toBe("rgba(0, 0, 0, 0)");
     await expect(mateBubble(page)).toHaveCount(0);
     // The message it answered is the older round above it, at half strength.
     await expect(bubbleWords(yourBubble(page, "older"))).toHaveText(BACKLOG_ASK);
@@ -653,8 +662,7 @@ test("once the older round has dissolved, the whole newest row lights and a pres
   await expect(promptInput(page)).toBeEnabled({ timeout: 30_000 });
   await askFirstmate(page, BACKLOG_ASK);
   await expect(shownCard(page, BACKLOG_CARD_TITLE)).toBeVisible({ timeout: 30_000 });
-  await page.clock.install();
-  await page.clock.pauseAt(new Date(Date.now() + 100));
+  await pausePageClock(page);
   await noteDone(page).click();
   await expect(shownCard(page, BACKLOG_CARD_TITLE)).toHaveCount(0);
   const row = cardRound(page);

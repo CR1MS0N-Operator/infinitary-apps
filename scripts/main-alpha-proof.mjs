@@ -3,6 +3,7 @@
  * The caller reads the run and its latest job executions from GitHub, not artifacts.
  */
 import { batchMacReplacements, BATCH_PULL_CHECKS, isBatchPullRun, isConfirmJob } from "./batch-pull.mjs";
+import { JOURNEY_LANES, lanesPassed, MAIN_LANES } from "./check-lanes.mjs";
 import { legacyJobName } from "./ci-job-names.mjs";
 
 // Main runs no phone check (INF-2492), so every job of the run is the
@@ -211,6 +212,34 @@ function verifyBatchPullEvidence(run, named, tree) {
   return { runId: run.id, attempt: run.run_attempt, url: run.html_url, journeys: everyLinuxJourney(jobs, "verify / ") };
 }
 
+// verify.yml's first job, and the Linux startup fixtures main's full check
+// runs beside verify.yml (main.yml's startup job), as a batch run names them
+// under its checks.
+const VERIFY_REQUEST = "verify / Check verification request";
+const LINUX_STARTUP = "Linux startup / Automatic startup checks (Linux)";
+
+/**
+ * Whether a batch pull request's run, by its latest jobs, ran every job main's
+ * full check runs and passed each outright: verify.yml's request, Linux checks
+ * and Mac lanes (checksPassed), and the Linux startup fixtures. A job its
+ * confirm or a Mac allocation retry stood in for does not count, since those
+ * are the batch's own workflow's verdicts, which a batch that changed its
+ * check files chose itself (scripts/batch.mjs, sortBatchPull).
+ */
+export function ranMainCheck(named) {
+  const jobs = under(named, BATCH_PULL_CHECKS);
+  const verify = jobs.filter((job) => job.name.startsWith("verify / "));
+  return checksPassed(verify, "verify / ") &&
+    [VERIFY_REQUEST, LINUX_STARTUP].every((name) => jobs.some((job) => job.name === name && green(job)));
+}
+
+/**
+ * The lanes a batch pull request's run passed on its first try, by its
+ * latest jobs (scripts/check-lanes.mjs): a lane its confirm or a Mac
+ * allocation retry stood in for is not one, as in ranMainCheck.
+ */
+export const batchFirstTry = (named) => lanesPassed(under(named, BATCH_PULL_CHECKS));
+
 /** The batch run's full check passed on exactly `tree`, the alpha source's files. */
 export function verifyBatchEvidence(run, named, repository, tree) {
   const pulled = isBatchPullRun(run, repository);
@@ -237,9 +266,59 @@ export function verifyBatchEvidence(run, named, repository, tree) {
   return { runId: run.id, attempt: run.run_attempt, url: run.html_url, journeys: everyLinuxJourney(jobs, "verify / ") };
 }
 
+// A push a batch partly covered (scripts/batch.mjs, kind partial): main's
+// run names the batch run in a job of its own and reran the lanes of its full
+// check that run did not pass on its first try.
+const PARTLY_COVERED = /^Partly covered by batch run (\d+)$/;
+
+/** The batch run a partly covered main run names, or null. */
+export function partlyCoveringBatch(named) {
+  const job = legacy(named).find((candidate) => PARTLY_COVERED.test(candidate.name) && green(candidate));
+  return job ? Number(PARTLY_COVERED.exec(job.name)[1]) : null;
+}
+
+/**
+ * The proof of a partly covered main push (docs/alpha.md, "Cutting an
+ * alpha"): every lane main's full check runs that is no journey lane passed
+ * on the alpha source's files, in the batch run on its first try or in main's
+ * own run, and `missing` names the journey lanes the batch run did not pass
+ * on its first try, which the alpha runs itself. `lanes` says where each
+ * lane passed: the batch, main, or the alpha still to come.
+ */
+export function verifyPartlyCoveredMain(run, named, batch, batchJobs, repository, source, tree) {
+  const jobs = legacy(named);
+  checkMainRun(run, jobs, repository, source);
+  if (partlyCoveringBatch(jobs) !== batch.id || jobs.some((job) => job.status !== "completed" ||
+      !["success", "skipped"].includes(job.conclusion)))
+    throw new Error("The partly covered main run did not pass every job it ran.");
+  if (!isBatchPullRun(batch, repository) || batch.status !== "completed")
+    throw new Error("A partly covered main push needs a batch pull request's completed run.");
+  if (batchJobs.some((job) => job.run_id !== batch.id || !Number.isSafeInteger(job.run_attempt) ||
+      job.run_attempt < 1 || job.run_attempt > batch.run_attempt))
+    throw new Error("Batch jobs must belong to a completed attempt of this run.");
+  if (!passedOn(under(batchJobs, BATCH_PULL_CHECKS), tree))
+    throw new Error("The batch run swept other files than the alpha source.");
+  const firstTry = batchFirstTry(batchJobs);
+  const own = lanesPassed(jobs);
+  const unpassed = MAIN_LANES.filter((lane) => !firstTry.has(lane) && !own.has(lane));
+  if (unpassed.length > 0)
+    throw new Error(`Neither batch run ${batch.id} on its first try nor main's run passed ${unpassed.join(", ")}.`);
+  const missing = JOURNEY_LANES.filter((lane) => !firstTry.has(lane));
+  return {
+    source, runId: run.id, attempt: run.run_attempt, url: run.html_url, batchUrl: batch.html_url,
+    journeys: missing.length === 0, missing,
+    lanes: {
+      batch: [...MAIN_LANES, ...JOURNEY_LANES].filter((lane) => firstTry.has(lane)),
+      main: MAIN_LANES.filter((lane) => !firstTry.has(lane)),
+      alpha: missing,
+    },
+  };
+}
+
 /**
  * The alpha's proof for a completed main run, read from GitHub: the run's
- * own full check, or the batch run a covered run names.
+ * own full check, the batch run a covered run names, or for a partly covered
+ * run that batch run's first-try lanes and main's own.
  */
 export async function proveMain(github, repo, run, source) {
   const repository = `${repo.owner}/${repo.repo}`;
@@ -247,6 +326,12 @@ export async function proveMain(github, repo, run, source) {
     ...repo, run_id, filter: "latest", per_page: 100,
   });
   const jobs = await jobsOf(run.id);
+  const partly = partlyCoveringBatch(jobs);
+  if (partly !== null) {
+    const { data: commit } = await github.rest.git.getCommit({ ...repo, commit_sha: source });
+    const { data: batch } = await github.rest.actions.getWorkflowRun({ ...repo, run_id: partly });
+    return verifyPartlyCoveredMain(run, jobs, batch, await jobsOf(batch.id), repository, source, commit.tree.sha);
+  }
   if (coveringBatch(jobs) === null) return verifyMainEvidence(run, jobs, repository, source);
   const batchId = verifyCoveredMain(run, jobs, repository, source);
   const { data: commit } = await github.rest.git.getCommit({ ...repo, commit_sha: source });
@@ -280,4 +365,22 @@ export function alphaVerification(named) {
       macPassed(lanes, "verify / ", MAC_JOURNEYS) && lanes.every((job) => green(job) || skipped(job)))
     return "journeys";
   return null;
+}
+
+/** The lanes an alpha's release run passed in its verify call (scripts/check-lanes.mjs). */
+export const alphaLanes = (named) => lanesPassed(legacy(named));
+
+/**
+ * Whether an alpha's release run ran only some lanes, with no Linux checks
+ * job, and every job of its verify call passed or skipped: the run of an
+ * alpha a partly covered main run proved, which ran the journey lanes its
+ * batch did not pass on its first try. Its job list alone cannot tell it from
+ * a journeys part missing a job, which alphaVerification refuses, so it
+ * stands only beside main's proof, which must name no journey lane the run
+ * did not pass (alphaLanes).
+ */
+export function alphaRanLanes(named) {
+  const lanes = legacy(named).filter((job) => job.name === "verify" || job.name.startsWith("verify / "));
+  return !lanes.some((job) => linuxCheck(job.name, "verify / ")) && alphaLanes(named).size > 0 &&
+    lanes.every((job) => green(job) || skipped(job));
 }

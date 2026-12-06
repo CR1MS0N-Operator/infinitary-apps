@@ -79,6 +79,10 @@ export const authNoticeSchema = z.object({
    * expired once a sign-in ends past it.
    */
   expiresAt: z.number().optional(),
+  /** Set when the system opener could not launch a browser for this address. */
+  openFailed: z.boolean().optional(),
+  /** Set when this sign-in flow offered Pi's headless device_code method. */
+  deviceCodeOption: z.boolean().optional(),
 });
 export type AuthNotice = z.infer<typeof authNoticeSchema>;
 
@@ -93,12 +97,21 @@ export type BackendId = z.infer<typeof backendIdSchema>;
 
 export type ProviderRole = "firstmate" | "crewmate";
 
+/**
+ * How a provider's accounts serve work: `spread` (default) lets routing and
+ * run-out moves spread work across every signed-in account; `one_active` runs
+ * only the provider's one active account (its pin in `registry.pins`), and
+ * another account becomes active only on the captain's click.
+ */
+export type AccountMode = "spread" | "one_active";
+
 export type ProviderCatalogEntry = {
   id: string;
   name: string;
   tier: ProviderView["tier"];
   backend: BackendId;
   roles: ReadonlyArray<ProviderRole>;
+  accountMode: AccountMode;
   /**
    * The provider signs in with a code the person types on its page, and the
    * app offers no key for it: its chip starts that sign-in at once, with no
@@ -152,6 +165,7 @@ export const PROVIDER_CATALOG: ReadonlyArray<ProviderCatalogEntry> = [
     tier: "subscription",
     backend: "pi",
     roles: ["firstmate", "crewmate"],
+    accountMode: "spread",
   },
   {
     id: "xai",
@@ -159,6 +173,7 @@ export const PROVIDER_CATALOG: ReadonlyArray<ProviderCatalogEntry> = [
     tier: "subscription",
     backend: "pi",
     roles: ["firstmate", "crewmate"],
+    accountMode: "spread",
   },
   {
     id: CLAUDE_PROVIDER_ID,
@@ -166,6 +181,7 @@ export const PROVIDER_CATALOG: ReadonlyArray<ProviderCatalogEntry> = [
     tier: "subscription",
     backend: "claude",
     roles: ["firstmate", "crewmate"],
+    accountMode: "spread",
   },
   {
     // Pi offers a device code or a pasted Kimi Code key; the chip starts
@@ -175,6 +191,7 @@ export const PROVIDER_CATALOG: ReadonlyArray<ProviderCatalogEntry> = [
     tier: "subscription",
     backend: "pi",
     roles: ["firstmate", "crewmate"],
+    accountMode: "spread",
     codeSignIn: { site: "Kimi" },
   },
   {
@@ -189,6 +206,7 @@ export const PROVIDER_CATALOG: ReadonlyArray<ProviderCatalogEntry> = [
     tier: "subscription",
     backend: "pi",
     roles: ["firstmate", "crewmate"],
+    accountMode: "spread",
     codeSignIn: { site: "GitHub", enterprise: true },
   },
   {
@@ -198,6 +216,7 @@ export const PROVIDER_CATALOG: ReadonlyArray<ProviderCatalogEntry> = [
     tier: "subscription",
     backend: "pi",
     roles: ["firstmate", "crewmate"],
+    accountMode: "spread",
     keySignIn: { site: "OpenCode Console" }, // i18n-exempt: a product's own page name
   },
   {
@@ -210,6 +229,7 @@ export const PROVIDER_CATALOG: ReadonlyArray<ProviderCatalogEntry> = [
     tier: "subscription",
     backend: "antigravity",
     roles: ["firstmate", "crewmate"],
+    accountMode: "one_active",
     signInWarning: ANTIGRAVITY_SIGN_IN_WARNING,
   },
   {
@@ -218,6 +238,7 @@ export const PROVIDER_CATALOG: ReadonlyArray<ProviderCatalogEntry> = [
     tier: "key",
     backend: "pi",
     roles: ["firstmate", "crewmate"],
+    accountMode: "spread",
   },
   {
     id: BEDROCK_PROVIDER_ID,
@@ -225,6 +246,7 @@ export const PROVIDER_CATALOG: ReadonlyArray<ProviderCatalogEntry> = [
     tier: "key",
     backend: "pi",
     roles: ["firstmate", "crewmate"],
+    accountMode: "spread",
   },
 ];
 
@@ -251,6 +273,7 @@ export function providerSignInNote(
     : API_KEY_LABEL;
 }
 
+export const CODEX_PROVIDER_ID = "openai-codex";
 export const COPILOT_PROVIDER_ID = "github-copilot";
 
 /**
@@ -258,13 +281,8 @@ export const COPILOT_PROVIDER_ID = "github-copilot";
  * after the GitHub sign-in in Settings -> Integrations.
  */
 export const CODE_STEP_WORDS = {
-  enter: (site: string) => `Enter this code on ${site}:`,
-  copyAndOpen: (site: string) => `Copy code and open ${site}`,
-  waiting: (site: string) => `Waiting for ${site}...`,
   /** GitHub names the app it asks to approve after VS Code's Copilot, never Infinitary. */
   approve: "GitHub will ask you to approve a GitHub Copilot app. That is this sign-in.",
-  expired: "The code expired.",
-  newCode: "Get a new code",
   useEnterprise: "Use GitHub Enterprise",
   useGitHubCom: "Use github.com",
   enterpriseLabel: "GitHub Enterprise address",
@@ -301,6 +319,14 @@ export function catalogEntry(id: string): ProviderCatalogEntry | undefined {
 
 export function backendForProvider(id: string): BackendId {
   return catalogEntry(id)?.backend ?? "pi";
+}
+
+export function accountModeForProvider(id: string): AccountMode {
+  return catalogEntry(id)?.accountMode ?? "spread";
+}
+
+export function isOneActiveProvider(id: string): boolean {
+  return accountModeForProvider(id) === "one_active";
 }
 
 /**

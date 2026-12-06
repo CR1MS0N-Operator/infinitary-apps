@@ -57,6 +57,9 @@
     "other": "{count} de plus"
   },
   "recordFromTask": "de {key}",
+  "recordGoCaptain": "votre Démarrer lui a donné le feu vert",
+  "recordGoFirstmate": "votre second lui a donné le feu vert",
+  "recordGoQueued": "vous l'avez mise en attente, ce qui lui donne le feu vert quand ses attentes prennent fin",
   "recordHelperAskFirstMate": "Demandez à votre second de les modifier pour cette tâche.",
   "recordHelperClosed": "Cette tâche est fermée. Ses règles sont conservées comme historique.",
   "recordHelperLocalCare": "La fusion locale utilise le soin Par défaut ; Minutieux reste demandé pour les demandes de tirage.",

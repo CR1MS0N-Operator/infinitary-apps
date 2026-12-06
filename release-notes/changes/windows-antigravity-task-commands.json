@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "windows-antigravity-task-commands",
+      "kind": "fix",
+      "area": "crewmates",
+      "title": "Antigravity crewmates on Windows can run Infinitary's task tools",
+      "body": "On a Windows PC, Antigravity crewmates can now use Infinitary's task browser, integrations, secrets, file copies, heavy-run line and leftover-program stops directly from their shell. Before, those commands could not run in an Antigravity crewmate's Windows shell.",
+      "noPicture": "This makes existing crewmate shell commands work on Windows; no view in the app changes.",
+      "noDocsSite": "The docs site already describes crewmate tools; this fix makes them work for Antigravity crewmates on Windows.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

@@ -1,5 +1,29 @@
 ---
-source: 16b2c5123e362abc
+source:
+  start:
+    "5750201927aca9d7"
+  "#a-change-to-a-project":
+    "89232d6daceb8748"
+  "#a-question-answered":
+    "874d102d02fd1a48"
+  "#a-plan-before-building":
+    "cf8a5a58fd5cc4fc"
+  "#research":
+    "906ba319089d713f"
+  "#a-schedule":
+    "09b345b0f338b280"
+  "#a-panel":
+    "77e772fef5b107b7"
+  "#a-subject-learned-across-days":
+    "7c1f1eb180129934"
+  "#a-small-project-for-fun":
+    "6bc246a97c6ec24d"
+  "#a-look-at-a-computer-under-strain":
+    "902958c7348accca"
+  "#a-job-kept-running":
+    "cc1604b082ef3e64"
+  "#the-guidance-behind-these":
+    "13640fdeeae2b303"
 title: Worum du bitten kannst
 description: Die Arten von Aufträgen, die dein erster Offizier und deine Crew übernehmen, mit je einem Beispiel und dem, was zurückkommt.
 ---
@@ -81,7 +105,7 @@ Nach deiner ersten abgeschlossenen Runde bekommt das Thema ein Panel mit deinem 
 
 „Bau mir ein kleines Spiel, in dem eine Katze fallende Fische fängt.“
 
-Dein erster Offizier richtet es als eigenes Projekt ein, auf einer Karte, auf der du **Projekt hinzufügen** drückst.
+Dein erster Offizier richtet es als eigenes Projekt ein, auf einer Karte, die deine Bitte voranstellt und die vorgeschlagenen Einstellungen in einer Zeile einklappt, bis du **Starten** drückst.
 Er schlägt vor, das Projekt auf diesem Computer zu behalten und fertige Arbeit ohne Rückfrage zusammenführen zu lassen.
 Das Crewmitglied baut es als einfache Webseite, die sich ohne Installation öffnet.
 Es spielt das Spiel zuerst selbst und bringt dann eine Notiz mit einem Bild und einer Schaltfläche **Öffnen**.

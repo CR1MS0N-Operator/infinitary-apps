@@ -11,9 +11,61 @@ import { PHONE_LANE_NEEDS } from "./phone-test-plan.ts";
  * until it ends. A shell whose app has no line starts the run at once, with
  * no other place to ask (INF-2137). The run says which path it took.
  */
-export type HeavyRunPlace = { close(): void };
+export type HeavyRunNeeds = { processors: number; memoryMib: number };
 
-export type HeavyRunKind = "phone" | "journeys";
+export type HeavyRunPlace = {
+  close(): void;
+  /** The load-line hold this run owns or rides, when admitted to the line. */
+  hold?: string;
+  /** The needs granted by the line; undefined in CI, BORROWED_PLACE, no line, or when riding an outer hold. */
+  needs?: HeavyRunNeeds;
+};
+
+export type HeavyRunKind = "phone" | "journeys" | "check-changed" | "unit-repeats" | "vitest";
+export type CheckChangedScope = "none" | "typecheck" | "full";
+
+/** INF-9271 captain choice (`run_size = up-to-four`): local repo checks and Vitest runs ask at most 4 processors. */
+export const LOCAL_RUN_MAX_PROCESSORS = 4;
+
+/** Measured on the 14-core Mac mini: a 1-file Vitest run took 1.04 avg processors and 1.76 GiB RSS. */
+const VITEST_WORKER_MIB = 1024;
+const VITEST_RUNNER_MIB = 1024;
+
+/**
+ * Needs for `scripts/check-changed.ts` after choosing its scope (INF-9271 part 1):
+ * - `none`: nothing runs, asks nothing.
+ * - `typecheck`: warm incremental `tsrs -b` (measured 0.71 s at 1.38 avg processors on the Mac mini), 1 lane.
+ * - `full`: 2 lanes within 4 processors (measured 30.75 s at 2.86 avg processors on the Mac mini, 19.6 s at 3.8 on the MacBook Pro), 2 GiB per lane.
+ */
+export function checkChangedNeeds(scope: CheckChangedScope): HeavyRunNeeds | undefined {
+  if (scope === "none") return undefined;
+  if (scope === "typecheck") return { processors: 2, memoryMib: 2048 };
+  return { processors: LOCAL_RUN_MAX_PROCESSORS, memoryMib: 4096 };
+}
+
+/** Each `check:changed` lane uses ~2 processors; derive lane count from the granted place, not `jobCores()`. */
+export function checkChangedLanes(needs: HeavyRunNeeds): number {
+  return Math.max(1, Math.floor(needs.processors / 2));
+}
+
+/**
+ * Worker count and load-line needs for a local Vitest or `unit-repeats --run` run,
+ * bounded to the file count, any caller limit, and `LOCAL_RUN_MAX_PROCESSORS` (INF-9271 part 1).
+ */
+export function vitestRunNeeds(
+  files: number,
+  maxWorkers?: number,
+): { workers: number; needs: HeavyRunNeeds } {
+  const limit =
+    maxWorkers !== undefined && maxWorkers > 0
+      ? Math.min(maxWorkers, LOCAL_RUN_MAX_PROCESSORS)
+      : LOCAL_RUN_MAX_PROCESSORS;
+  const workers = Math.max(1, Math.min(Math.max(1, files), limit));
+  return {
+    workers,
+    needs: { processors: workers, memoryMib: workers * VITEST_WORKER_MIB + VITEST_RUNNER_MIB },
+  };
+}
 
 /** INF-2165: local journeys default to two workers; CLI overrides are resolved by Playwright. */
 export const LOCAL_JOURNEY_WORKERS = 2;
@@ -53,10 +105,13 @@ export function phoneRunNeeds(simulators: number) {
   return { processors: processors * simulators, memoryMib: memoryMib * simulators + 4096 };
 }
 
-/** A phone gate of one simulated device; journeys follow their resolved worker count. */
-export const HEAVY_RUN_NEEDS: Record<HeavyRunKind, { processors: number; memoryMib: number }> = {
+/** Default needs per kind; journeys, phone, check-changed, unit-repeats and vitest size to their actual scope/workers. */
+export const HEAVY_RUN_NEEDS: Record<HeavyRunKind, HeavyRunNeeds> = {
   phone: phoneRunNeeds(1),
   journeys: journeyRunNeeds(LOCAL_JOURNEY_WORKERS),
+  "check-changed": { processors: LOCAL_RUN_MAX_PROCESSORS, memoryMib: 4096 },
+  "unit-repeats": vitestRunNeeds(LOCAL_RUN_MAX_PROCESSORS).needs,
+  vitest: vitestRunNeeds(LOCAL_RUN_MAX_PROCESSORS).needs,
 };
 
 export const heavyRunWords = {
@@ -64,6 +119,7 @@ export const heavyRunWords = {
     `Asking this computer's load line for ${needs.processors} processors and ${needs.memoryMib} MiB (${LOAD_COMMAND}).`,
   admitted: (kind: HeavyRunKind, needs = HEAVY_RUN_NEEDS[kind]) =>
     `Admitted by this computer's load line; holding ${needs.processors} processors and ${needs.memoryMib} MiB until this run ends.`,
+  held: (hold: string) => `This run rides load hold ${hold}; not asking the load line.`,
   borrowed: (place: string) => `This run rides borrowed place ${place}; not asking the load line.`,
   noLine: `${LOAD_COMMAND} is not available in this shell; starting at once.`,
 };
@@ -143,12 +199,12 @@ function takeLine(
   });
   return new Promise((done, reject) => {
     child.once("error", reject);
-    createInterface({ input: child.stdout }).once("line", () => {
+    createInterface({ input: child.stdout }).once("line", (line) => {
       log(heavyRunWords.admitted(kind, needs));
       // From here the gate's own work keeps it alive, and its end ends the hold.
       child.unref();
       for (const stream of [child.stdin, child.stdout, child.stderr]) (stream as unknown as Socket).unref();
-      done({ close: () => child.stdin.destroy() });
+      done({ close: () => child.stdin.destroy(), hold: line.trim() || undefined, needs });
     });
     child.once("close", (code) => {
       child.stdin.destroy();
@@ -163,7 +219,13 @@ function takeLine(
  */
 export async function takeHeavyRunPlace(
   kind: HeavyRunKind,
-  options: { env?: NodeJS.ProcessEnv; log?: (line: string) => void; workers?: number; simulators?: number } = {},
+  options: {
+    env?: NodeJS.ProcessEnv;
+    log?: (line: string) => void;
+    workers?: number;
+    simulators?: number;
+    needs?: HeavyRunNeeds;
+  } = {},
 ): Promise<HeavyRunPlace> {
   const env = options.env ?? process.env;
   const log = options.log ?? ((line: string) => console.error(line));
@@ -172,18 +234,27 @@ export async function takeHeavyRunPlace(
     return { close() {} };
   }
   if (env.CI) return { close() {} };
+  // Local repo check/test runs ride an already-held load place without asking again,
+  // including child processes spawned under a sidecar hold from an outer repo script.
+  // Phone and journey gates still verify against the line when nested.
+  if (env.INFINITARY_LOAD_HOLD && kind !== "phone" && kind !== "journeys") {
+    log(heavyRunWords.held(env.INFINITARY_LOAD_HOLD));
+    return { close() {}, hold: env.INFINITARY_LOAD_HOLD };
+  }
   const command = onPath(env);
-  if (command && (await lineAnswers(command, env))) return takeLine(
-    command,
-    kind,
-    kind === "journeys" && options.workers !== undefined
-      ? journeyRunNeeds(options.workers)
-      : kind === "phone" && options.simulators !== undefined
-        ? phoneRunNeeds(options.simulators)
-        : HEAVY_RUN_NEEDS[kind],
-    env,
-    log,
-  );
+  if (command && (await lineAnswers(command, env)))
+    return takeLine(
+      command,
+      kind,
+      options.needs ??
+        (kind === "journeys" && options.workers !== undefined
+          ? journeyRunNeeds(options.workers)
+          : kind === "phone" && options.simulators !== undefined
+            ? phoneRunNeeds(options.simulators)
+            : HEAVY_RUN_NEEDS[kind]),
+      env,
+      log,
+    );
   log(heavyRunWords.noLine);
   return { close() {} };
 }

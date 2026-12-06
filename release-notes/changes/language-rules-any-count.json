@@ -1,0 +1,8 @@
+{
+  "exclusions": [
+    {
+      "id": "language-rules-any-count",
+      "reason": "Updates repository contributor and documentation rules for adding and maintaining languages; nothing changes in the app."
+    }
+  ]
+}

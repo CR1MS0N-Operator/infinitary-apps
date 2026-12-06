@@ -2,7 +2,7 @@ import { automationEventFilterSchema } from "@shared/automation";
 import { Type } from "typebox";
 import { localTimeZone } from "../orchestrator/calendar";
 import { scheduleText } from "../orchestrator/scheduler";
-import { boundTool, stringEnum } from "../session/tools";
+import { boundTool, parseWithZodRefusal, stringEnum } from "../session/tools";
 import type { ScheduleRecord, ScheduleSpec } from "../storage/scheduleStore";
 
 /**
@@ -130,7 +130,11 @@ function specFrom(params: {
       integration,
       event,
       ...(params.event_filter
-        ? { filter: automationEventFilterSchema.parse(params.event_filter) }
+        ? {
+            filter: parseWithZodRefusal(automationEventFilterSchema, params.event_filter, {
+              prefix: "event_filter",
+            }),
+          }
         : {}),
       ...(params.event_waits_for?.trim() ? { waitsFor: params.event_waits_for.trim() } : {}),
     };

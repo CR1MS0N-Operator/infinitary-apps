@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { basename } from "node:path";
 import { sentFilesOf, sentPicturesOf, wordsWithFiles } from "@shared/attachments";
 import {
@@ -20,8 +21,11 @@ import {
 import type { FmEvent } from "@shared/events";
 import { planItemStateSchema } from "@shared/taskPlan";
 import { cutText, cutTextEnd } from "@shared/textCut";
+import { bridgedToolFromShellCommand } from "../axi/appToolRegistry";
 import { runsTaskCommand, taskCommandShown } from "../axi/names";
 import { redactObserveText } from "../observe/redact";
+import { CAPTAIN_MESSAGE_OPENINGS, CAPTAIN_WORDS_HEAD } from "../orchestrator/captainWakes";
+import { withoutOutsideWords } from "../storage/outsideDataScrub";
 import { spanWords, steerFiles, steerTyped } from "../storage/sentFiles";
 import { steerPictures } from "../storage/sentPictureRead";
 import {
@@ -83,9 +87,15 @@ export class CrewTranscripts {
    * The transcript of the task's crewmate: its sessions, oldest first, with
    * the lines it was sent told apart by the record's own `steered` events,
    * and the ones the captain sent that its session does not hold yet at the
-   * end, queued. `events` is the task's timeline.
+   * end, queued. `events` is the task's timeline; `servedBrief` reads its `briefed` receipt
+   * back whole (`TaskService.servedBrief`), only when the transcript is read again.
    */
-  of(task: TaskRecord, events: readonly TaskEvent[], closed: boolean): CrewTranscript {
+  of(
+    task: TaskRecord,
+    events: readonly TaskEvent[],
+    closed: boolean,
+    servedBrief: (receipt: TaskEvent) => string = (receipt) => receipt.text,
+  ): CrewTranscript {
     const sessions = this.files(task).map((path) => ({ path, ...this.follower(path).read() }));
     const steers = events.filter((event) => event.kind === "steered");
     const stops = events.filter(
@@ -94,6 +104,8 @@ export class CrewTranscripts {
     const revision = [
       ...sessions.map((session) => `${basename(session.path)}:${session.generation}`),
       `s${steers.length}:${steers.at(-1)?.id ?? 0}`,
+      // A read noted on a steer already recorded changes where it reads, though no event was added.
+      `r${steers.reduce((count, steer) => count + (readsOf(steer)?.length ?? 0), 0)}`,
       `i${stops.length}`,
       closed ? "closed" : "open",
     ].join("|");
@@ -110,6 +122,10 @@ export class CrewTranscripts {
       steers,
       stops,
       closed,
+      briefOf(
+        events.find((event) => event.kind === "briefed"),
+        servedBrief,
+      ),
     );
     const earlier = Math.max(0, lines.length - CREW_TRANSCRIPT_LINES_MAX);
     const transcript: CrewTranscript = {
@@ -235,6 +251,30 @@ export class CrewLiveText {
 
 type SessionEntries = { file: string; entries: readonly JsonRecord[] };
 
+/**
+ * The brief a first prompt served, whole, and for each prompt that served it, by `promptDigest`,
+ * how long the context it added after the lane's messages was and which lane rows it carried
+ * (`TaskTurns.notePromptContext`).
+ */
+type ServedBrief = { text: string; contexts: Readonly<Record<string, unknown>> };
+
+/** A prompt as its session holds it, ends trimmed, named by its text alone. */
+export function promptDigest(prompt: string): string {
+  return createHash("sha256").update(prompt.trim()).digest("hex").slice(0, 32);
+}
+
+function briefOf(
+  receipt: TaskEvent | undefined,
+  served: (receipt: TaskEvent) => string,
+): ServedBrief | undefined {
+  if (!receipt) return undefined;
+  const contexts = receipt.data?.contexts;
+  return {
+    text: served(receipt),
+    contexts: contexts && typeof contexts === "object" ? (contexts as Record<string, unknown>) : {},
+  };
+}
+
 /** The lines of a crewmate's sessions, oldest first, with what its record says about them. */
 export function transcriptLines(
   sessions: readonly SessionEntries[],
@@ -242,6 +282,7 @@ export function transcriptLines(
   steers: readonly TaskEvent[],
   stops: readonly TaskEvent[],
   closed: boolean,
+  servedBrief?: ServedBrief,
 ): CrewLine[] {
   const lines: CrewLine[] = [];
   const calls = new Map<string, Extract<CrewLine, { kind: "tool" }>>();
@@ -249,8 +290,12 @@ export function transcriptLines(
   /** The newest time a prompt reached the crewmate: a later steer is still on its way. */
   let lastPrompt = Number.NEGATIVE_INFINITY;
   let briefed = false;
+  // The first prompt is the brief; its receipt, when kept, is the brief it served.
+  const receipt = servedBrief ?? null;
   let clock = 0;
   for (const { file, entries } of sessions) {
+    // An entry id Pi or Antigravity gives is unique only within its session, which its read names.
+    const session = entries.find((entry) => entry.type === "session")?.id;
     entries.forEach((entry, index) => {
       const at = timeOf(entry) ?? clock;
       clock = Math.max(clock, at);
@@ -269,12 +314,18 @@ export function transcriptLines(
         const text = textOf(message.content).trim();
         if (!text || CLIENT_INTERRUPT_NOTICE.test(text)) return;
         lastPrompt = Math.max(lastPrompt, at);
-        if (!briefed) {
-          briefed = true;
-          lines.push({ kind: "brief", id, at, text: bounded(redactObserveText(text)) });
-          return;
-        }
-        lines.push(...sentLines(id, at, text, steers, delivered));
+        // Where the session's read of an input names it (`input_read`'s entry).
+        const served = [entry.served, entry.id].find((at) => typeof at === "string");
+        const held = [
+          ...(served ? [`id:${served}`] : []),
+          ...(typeof session === "string" && typeof entry.id === "string"
+            ? [`id:${session}/${entry.id}`]
+            : []),
+        ];
+        lines.push(
+          ...sentLines(id, at, text, steers, delivered, briefed ? undefined : receipt, false, held),
+        );
+        briefed = true;
         return;
       }
       if (message.role === "assistant") {
@@ -337,15 +388,17 @@ export function transcriptLines(
     });
   }
   // A line the captain sent that the session does not hold: on its way while
-  // no prompt reached the crewmate after it, else it went out in other words.
-  // One kept on the lane for a later turn that no prompt carried before the
-  // task closed never reached it, and says so.
+  // no prompt reached the crewmate after it, or no input its session read
+  // carried it, else it went out in other words. One kept on the lane for a
+  // later turn, or never read, before the task closed never reached it, and
+  // says so.
   for (const steer of steers) {
     if (delivered.has(steer.id) || steer.actor !== "captain") continue;
     const line = steerLine(steer, `steer#${steer.id}`, steer.at, false);
-    const waiting = steer.at >= lastPrompt;
+    // One its session read reads as sent even where no entry is known; only an older one goes by clock.
+    const waiting = neverRead(steer) || (unnoted(steer) && steer.at >= lastPrompt);
     if (waiting && !closed) lines.push({ ...line, queued: true });
-    else if (waiting && keptForLaterTurn(steer))
+    else if (waiting && (keptForLaterTurn(steer) || neverRead(steer)))
       lines.push({ ...line, queued: true, undelivered: true });
     else placeByTime(lines, line);
   }
@@ -357,7 +410,9 @@ export function transcriptLines(
  * record holds whose words it carries, by who sent it, or one line from the
  * app when no steer names it (a wake the host sent itself). The record's
  * steer is the steer's whole text, so this is a match on exact words the
- * host wrote, never a reading of them.
+ * host wrote, never a reading of them. The first prompt is the brief: the
+ * part before the first steer it carries, which a stop before the first turn
+ * can send together with a steer.
  */
 function sentLines(
   id: string,
@@ -365,21 +420,233 @@ function sentLines(
   text: string,
   steers: readonly TaskEvent[],
   delivered: Set<number>,
+  brief?: ServedBrief | null,
+  carriedKnown = false,
+  held: readonly string[] = [],
 ): CrewLine[] {
-  const carries = (steer: TaskEvent) => steer.text.trim() && text.includes(steer.text.trim());
-  const fresh = steers.filter((steer) => !delivered.has(steer.id) && carries(steer));
+  // The steers its session's read of this very entry noted as carried (`inputNote`, `entryNote`).
+  const notes = new Set(held.flatMap((at) => [inputNote(text, at), entryNote(at)]));
+  const noted = carriedKnown
+    ? []
+    : steers.filter((steer) => readsOf(steer)?.some((note) => notes.has(note)));
+  if (brief) {
+    // The brief the receipt served, whole, ends where it ends in the prompt. The lane's messages
+    // that rode with it follow it, and the context its turn added follows them, as the receipt kept
+    // for this very prompt says: only the steers of the rows it carried are matched between, and
+    // the context reads with the brief. A prompt the receipt kept nothing for - one sent before
+    // receipts kept it - has no known boundary: it reads whole only when no captain's message, the
+    // one kind that carries files, opens after the brief, else as the served brief alone. Its
+    // steers read as their own lines where their records place them, none claimed as delivered.
+    const start = text.indexOf(brief.text);
+    if (start >= 0) {
+      const end = start + brief.text.length;
+      const kept = brief.contexts[promptDigest(text)];
+      const length = (kept as { length?: unknown } | undefined)?.length;
+      const rows = (kept as { rows?: unknown } | undefined)?.rows;
+      if (typeof length !== "number" || !Array.isArray(rows)) {
+        const opens = CAPTAIN_MESSAGE_OPENINGS.some((opening) => text.includes(opening, end));
+        const shown = redactObserveText(opens ? text.slice(0, end) : text).trim();
+        return shown ? [{ kind: "brief", id, at, text: bounded(shown) }] : [];
+      }
+      // The rows the turn handed, those its session read here or recorded before reads were noted.
+      const carried = steers.filter(
+        (steer) => rows.includes(steer.data?.inboxId) && (unnoted(steer) || noted.includes(steer)),
+      );
+      const context = Math.max(end, text.length - length);
+      const lane = text.slice(end, context);
+      const shown = redactObserveText(
+        lane.trim()
+          ? [text.slice(0, end), text.slice(context)].map((part) => part.trim()).join("\n\n")
+          : text,
+      ).trim();
+      return [
+        ...(shown ? [{ kind: "brief" as const, id, at, text: bounded(shown) }] : []),
+        ...(lane.trim()
+          ? sentLines(`${id}#sent`, at, lane, carried, delivered, undefined, true)
+          : []),
+      ];
+    }
+  }
+  // The record keeps a steer's text as `TaskTurns.recordSteer` wrote it - outside words noted,
+  // then redacted - so it is found in the prompt written the same way.
+  const prompt = redactObserveText(withoutOutsideWords(text, at));
+  // Where in the prompt a steer stands, each place read once, so two steers with the same words
+  // (two lines of pictures or files alone) are two places, never one place twice.
+  const taken = new Set<number>();
+  // The rows noted with the session's read of this entry are what it carried. A prompt with none
+  // is matched by words, only to steers recorded before reads were noted: one recorded since is
+  // placed by its reads alone.
+  const known = carriedKnown || noted.length > 0;
+  const candidates = carriedKnown ? steers : known ? noted : steers.filter(unnoted);
+  // Every row a read confirms here is shown here, one it confirmed at an earlier entry too: a
+  // retry carried it again. Only a match by words leaves out a steer already shown.
+  const fresh = known
+    ? candidates
+    : matched(
+        prompt,
+        candidates.filter((steer) => !delivered.has(steer.id)),
+        taken,
+      );
+  if (known) for (const steer of fresh) placeOf(prompt, steer, taken);
+  if (brief !== undefined) {
+    // The brief reads as it was sent, outside words included, up to the first message after it: a
+    // steer it carries, or any captain's message, matched or not, whose files follow its opening.
+    const sent = redactObserveText(text);
+    const cuts = [
+      ...fresh
+        .map(steerHead)
+        .filter(Boolean)
+        .map((head) => sent.indexOf(head)),
+      ...CAPTAIN_MESSAGE_OPENINGS.map((opening) => sent.indexOf(opening)),
+    ].filter((start) => start >= 0);
+    const briefText =
+      cuts.length > 0 || fresh.length === 0
+        ? sent.slice(0, cuts.length > 0 ? Math.min(...cuts) : sent.length).trim()
+        : prompt.slice(0, Math.min(...taken)).trim();
+    const briefLine: CrewLine[] = briefText
+      ? [{ kind: "brief", id, at, text: bounded(briefText) }]
+      : [];
+    return [
+      ...briefLine,
+      ...fresh.map((steer, index) => {
+        delivered.add(steer.id);
+        return steerLine(steer, `${id}#${index}`, at, false);
+      }),
+    ];
+  }
   // A steer the crewmate was sent again - a turn's end took it back and sent it
   // as the next turn - reads as its sender's line again, never as the app's.
-  const carried = fresh.length > 0 ? fresh : steers.filter(carries);
+  const carried = fresh.length > 0 || known ? fresh : matched(prompt, candidates, new Set());
   if (carried.length === 0) {
-    return [
-      { kind: "sent", id, at, from: "app", text: bounded(redactObserveText(text)), queued: false },
-    ];
+    // A captain's message no steer was matched to stops at its lead: what follows is theirs and
+    // its files, which the app's own line never shows.
+    const shown = captainLead(prompt) ?? prompt;
+    return [{ kind: "sent", id, at, from: "app", text: bounded(shown), queued: false }];
   }
   return carried.map((steer, index) => {
     delivered.add(steer.id);
     return steerLine(steer, carried.length === 1 ? id : `${id}#${index}`, at, false);
   });
+}
+
+/**
+ * How a read of an input is noted on the steers it carried (`TaskEventStore.notePromptRows`): its
+ * words' digest and the session record's entry that holds it, `?` where its session named none.
+ */
+export function inputNote(text: string, entry: string | undefined): string {
+  return `${promptDigest(text)}@${entry ?? "?"}`;
+}
+
+/**
+ * How a read is noted when only the entry that holds the input is known, not its words: a prompt an
+ * earlier run of the app handed (`CrewSteer.adoptPrompt`). The entry names one saved input.
+ */
+export function entryNote(entry: string): string {
+  return `*@${entry}`;
+}
+
+/** The reads noted on a steer recorded since reads were noted; none on an older one. */
+function readsOf(steer: TaskEvent): string[] | undefined {
+  const prompts = steer.data?.prompts;
+  return Array.isArray(prompts) ? prompts.filter((note) => typeof note === "string") : undefined;
+}
+
+/** A steer recorded before the record noted the inputs that carried its row. */
+function unnoted(steer: TaskEvent): boolean {
+  return readsOf(steer) === undefined;
+}
+
+/** A steer recorded since rows were noted that no input its session read has carried yet. */
+function neverRead(steer: TaskEvent): boolean {
+  return readsOf(steer)?.length === 0;
+}
+
+/** Where a steer's recorded text stands in a prompt from `from`, its files left out between. */
+function placeOf(
+  prompt: string,
+  steer: TaskEvent,
+  taken: Set<number>,
+  from = 0,
+  allowed: (start: number) => boolean = () => true,
+): { start: number; files?: [number, number] } | undefined {
+  const at = steer.data?.filesAt;
+  const split = typeof at === "number" && at >= 0 && at <= steer.text.length;
+  // The record left the files block out at `filesAt`; the prompt holds both sides around it.
+  const head = steerHead(steer);
+  const tail = split ? steer.text.slice(at).trim() : "";
+  if (!head && !tail) return undefined;
+  for (
+    let start = prompt.indexOf(head, from);
+    start >= 0;
+    start = prompt.indexOf(head, start + 1)
+  ) {
+    if (taken.has(start) || !allowed(start)) continue;
+    const end = tail ? prompt.indexOf(tail, start + head.length) : start + head.length;
+    if (end < 0) return undefined;
+    // A tail found twice may be quoted in the files before it: where they end is not known.
+    const ends = tail && prompt.includes(tail, end + 1) ? prompt.length : end;
+    taken.add(start);
+    return {
+      start,
+      ...(split ? { files: [start + head.length, tail ? ends : prompt.length] } : {}),
+    };
+  }
+  return undefined;
+}
+
+/**
+ * The steers a prompt no turn noted rows for carries, by their words, read in order through it: a
+ * captain's message at a time, the next one found after the last; the span where a matched one's
+ * files stood, and all of the prompt from a captain's message no steer matches, may hold file text
+ * that repeats any message's words, so nothing is read as sent there.
+ */
+function matched(prompt: string, steers: readonly TaskEvent[], taken: Set<number>): TaskEvent[] {
+  const found = new Set<TaskEvent>();
+  const skipped: [number, number][] = [];
+  let open = prompt.length;
+  const allowed = (start: number) =>
+    start < open && !skipped.some(([from, to]) => start >= from && start < to);
+  const openings = CAPTAIN_MESSAGE_OPENINGS.flatMap((opening) => {
+    const all: number[] = [];
+    for (let at = prompt.indexOf(opening); at >= 0; at = prompt.indexOf(opening, at + 1))
+      all.push(at);
+    return all;
+  }).sort((a, b) => a - b);
+  let cursor = 0;
+  for (;;) {
+    let next: { steer: TaskEvent; start: number; files?: [number, number] } | undefined;
+    for (const steer of steers) {
+      if (steer.actor !== "captain" || found.has(steer)) continue;
+      const place = placeOf(prompt, steer, new Set(taken), cursor, allowed);
+      if (place && (!next || place.start < next.start)) next = { steer, ...place };
+    }
+    const unmatched = openings.find((at) => at >= cursor && allowed(at));
+    if (unmatched !== undefined && (!next || unmatched < next.start)) {
+      open = Math.min(open, unmatched);
+      break;
+    }
+    if (!next) break;
+    found.add(next.steer);
+    taken.add(next.start);
+    cursor = next.files ? next.files[1] : next.start + steerHead(next.steer).length;
+    if (next.files) skipped.push(next.files);
+  }
+  for (const steer of steers)
+    if (steer.actor !== "captain" && placeOf(prompt, steer, taken, 0, allowed)) found.add(steer);
+  return steers.filter((steer) => found.has(steer));
+}
+
+/** A steer's recorded words before where its files stood, or all of them. */
+function steerHead(steer: TaskEvent): string {
+  const at = steer.data?.filesAt;
+  const split = typeof at === "number" && at >= 0 && at <= steer.text.length;
+  return (split ? steer.text.slice(0, at) : steer.text).trim();
+}
+
+/** The host's lead of a captain's message, before their words; undefined for any other prompt. */
+function captainLead(prompt: string): string | undefined {
+  const head = prompt.indexOf(CAPTAIN_WORDS_HEAD);
+  return head < 0 ? undefined : prompt.slice(0, head).trimEnd();
 }
 
 function steerLine(
@@ -431,9 +698,12 @@ function senderOf(event: TaskEvent): CrewSender {
   return event.actor === "captain" ? "captain" : event.actor === "firstmate" ? "firstmate" : "app";
 }
 
-/** The captain's own words in a steer that carries them (`SteerEventData.words`). */
+/**
+ * The captain's own words in a steer that carries them (`SteerEventData.words`): empty for a line
+ * of pictures or files alone, whose steer text is only the host's lead.
+ */
 function captainWords(steer: TaskEvent): string | undefined {
-  return spanWords(steer) || undefined;
+  return spanWords(steer);
 }
 
 /** A line placed among the others by its time, after every line at or before it. */
@@ -483,19 +753,26 @@ function callLine(
   at: number,
   worktree: string,
 ): Extract<CrewLine, { kind: "tool" }> {
-  const target = clip(redactObserveText(targetOf(name, args, worktree)));
+  const bridged =
+    name.toLowerCase() === "bash" && typeof args.command === "string"
+      ? bridgedToolFromShellCommand(args.command)
+      : undefined;
+  const shownName = bridged?.tool ?? name;
+  const target = bridged?.verb
+    ? `${bridged.command} ${bridged.verb}`
+    : clip(redactObserveText(targetOf(name, args, worktree)));
   const described = firstLine(args.description);
   const reading = described
     ? clip(redactObserveText(described))
     : target
       ? ""
-      : actionText({ at, name, arguments: args }, worktree);
-  const diff = diffOf(name, args);
+      : actionText({ at, name: shownName, arguments: args }, worktree);
+  const diff = diffOf(shownName, args);
   return {
     kind: "tool",
     id,
     at,
-    name,
+    name: shownName,
     target,
     reading,
     result: null,

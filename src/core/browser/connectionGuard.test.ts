@@ -64,6 +64,8 @@ async function guarded(
   sitePort?: number,
   /** The captain's private sites list (INF-3116, answer A). */
   sites: readonly string[] = [],
+  /** Hosts and ports the captain allowed with Open over http, as `host:port` (INF-8676, part 2). */
+  allowed: readonly string[] = [],
 ): Promise<Started> {
   const refused: GuardRefusal[] = [];
   const lookups: string[] = [];
@@ -72,6 +74,7 @@ async function guarded(
   const guard = await startConnectionGuard({
     onRefused: (refusal) => refused.push(refusal),
     listed: (host) => listsPrivateSite(sites, host),
+    insecure: (host, port) => allowed.includes(`${host}:${port}`),
     lookup: (host) => {
       lookups.push(host);
       return lookup(host);
@@ -372,6 +375,26 @@ describe("the task browser's connection guard", () => {
     ]);
   });
 
+  // INF-9453, part 3: Azure's 168.63.129.16 is on the never-reach list and
+  // must be refused even when a listed private name resolves to it.
+  it("refuses a listed name that resolves to Azure's never-reach address", async () => {
+    const { port } = await site();
+    const { guard, connects, refused } = await guarded(
+      {
+        "azure.corp.example": ["168.63.129.16", "::ffff:168.63.129.16", "64:ff9b::a83f:8110"],
+      },
+      port,
+      [".corp.example"],
+    );
+    expect(await exchange(guard, connectTo("azure.corp.example:443", guard))).toMatch(
+      /^HTTP\/1\.1 403 /,
+    );
+    expect(connects).toEqual([]);
+    expect(refused.map(({ host, kind, listed }) => ({ host, kind, listed }))).toEqual([
+      { host: "azure.corp.example", kind: "private", listed: true },
+    ]);
+  });
+
   // INF-3116, answer 4: a listed site opens over plain http too.
   it("carries a plain http request for a listed name to the address it checked", async () => {
     const { port } = await webSite();
@@ -579,4 +602,142 @@ describe("the task browser's connection guard", () => {
     });
     expect(refused).toBe("ECONNREFUSED");
   });
+});
+
+/**
+ * Intent: the captain's approved plan for Open over http (INF-8676, part 2):
+ * the guard forwards plain http for an allowed name to its public answers
+ * only, never a private one.
+ */
+describe('Open over http through the guard (docs/task-browser.md, "Open over http")', () => {
+  const get = (guard: ConnectionGuardHandle, host: string, path = "/") =>
+    `GET http://${host}${path} HTTP/1.1\r\nHost: ${host}\r\n${signIn(guard)}\r\n`;
+
+  it("carries plain http for an allowed host and port to the public answer it checked", async () => {
+    const { port } = await webSite();
+    const { guard, connects } = await guarded(
+      { "plain.example": ["10.1.2.3", "93.184.215.14"] },
+      port,
+      [],
+      ["plain.example:80"],
+    );
+    const text = await exchange(guard, get(guard, "plain.example", "/verify?code=1"), {
+      until: /proxy=none/,
+    });
+    expect(text).toMatch(/^HTTP\/1\.1 200 /);
+    expect(text).toContain("GET /verify?code=1 host=plain.example proxy=none");
+    // The private answer comes first and is skipped, never dialed.
+    expect(connects).toEqual(["93.184.215.14:80"]);
+  });
+
+  it("refuses an allowed name whose only answers are private, before any connection", async () => {
+    const { port } = await webSite();
+    const { guard, connects, refused } = await guarded(
+      { "plain.example": ["127.0.0.1", "192.168.1.1", "169.254.169.254"] },
+      port,
+      [],
+      ["plain.example:80"],
+    );
+    expect(await exchange(guard, get(guard, "plain.example"))).toMatch(/^HTTP\/1\.1 403 /);
+    expect(connects).toEqual([]);
+    expect(refused).toMatchObject([{ host: "plain.example", kind: "private" }]);
+  });
+
+  it("refuses another port of the allowed name and a name not allowed, resolving nothing", async () => {
+    const { guard, lookups } = await guarded(
+      { "plain.example": ["93.184.215.14"], "other.example": ["93.184.215.15"] },
+      undefined,
+      [],
+      ["plain.example:80"],
+    );
+    for (const host of ["plain.example:8080", "other.example"]) {
+      expect(await exchange(guard, get(guard, host)), host).toMatch(/^HTTP\/1\.1 403 /);
+    }
+    expect(lookups).toEqual([]);
+  });
+
+  it("ends a connection the allowance carried once the allowance goes", async () => {
+    // A server that answers with its head and keeps the body open, as a long page does.
+    const server = createHttpServer((_request, response) => {
+      response.writeHead(200, { "content-type": "text/plain" });
+      response.write("streaming");
+    });
+    await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
+    open.push({ close: () => server.closeAllConnections() });
+    open.push({ close: () => server.close() });
+    const address = server.address();
+    const port = typeof address === "object" && address ? address.port : 0;
+    const allowed = ["plain.example:80"];
+    const { guard } = await guarded({ "plain.example": ["93.184.215.14"] }, port, [], allowed);
+    const text = await exchange(guard, get(guard, "plain.example"), {
+      afterHead: () => {
+        // Return control takes the allowance back while the page is still loading.
+        allowed.length = 0;
+        guard.recheck?.();
+      },
+    });
+    expect(text).toMatch(/^HTTP\/1\.1 200 /);
+    expect(await exchange(guard, get(guard, "plain.example"))).toMatch(/^HTTP\/1\.1 403 /);
+  });
+
+  /**
+   * Formal verification, bounded check: for every list of one to three
+   * answers drawn from the kinds a name server gives, an allowed name's plain
+   * http is dialed only at its public answers, in the order given, and
+   * refused with no dial when it has none.
+   */
+  it("dials only public answers, for every answer list up to three long", async () => {
+    const kinds: Record<string, "public" | "never"> = {
+      "93.184.215.14": "public",
+      "2606:2800:220:1:248:1893:25c8:1946": "public",
+      "10.1.2.3": "never",
+      "192.168.1.1": "never",
+      "172.16.0.9": "never",
+      "127.0.0.1": "never",
+      "::1": "never",
+      "169.254.169.254": "never",
+      "fd00:ec2::254": "never",
+      "::ffff:10.0.0.1": "never",
+      "100.64.0.1": "never",
+      "0.0.0.0": "never",
+      "203.0.113.5": "never",
+    };
+    const addresses = Object.keys(kinds);
+    const lists: string[][] = [];
+    for (const a of addresses) {
+      lists.push([a]);
+      for (const b of addresses) {
+        lists.push([a, b]);
+        for (const c of addresses) lists.push([a, b, c]);
+      }
+    }
+    let answer: string[] = [];
+    const connects: string[] = [];
+    const guard = await startConnectionGuard({
+      onRefused: () => undefined,
+      insecure: (host, port) => host === "plain.example" && port === 80,
+      lookup: async () => answer,
+      // Every dial fails at once, so the guard tries each answer it may reach in turn.
+      connect: (address, port) => {
+        connects.push(`${address}:${port}`);
+        const socket = new PassThrough();
+        setImmediate(() =>
+          socket.emit("error", Object.assign(new Error("refused"), { code: "ECONNREFUSED" })),
+        );
+        return socket;
+      },
+    });
+    open.push(guard);
+    for (const list of lists) {
+      answer = list;
+      connects.length = 0;
+      const text = await exchange(guard, get(guard, "plain.example"));
+      const reachable = list.filter((address) => kinds[address] === "public");
+      expect(connects, list.join(",")).toEqual(reachable.map((address) => `${address}:80`));
+      expect(text, list.join(",")).toMatch(
+        reachable.length === 0 ? /^HTTP\/1\.1 403 / : /^HTTP\/1\.1 502 /,
+      );
+    }
+    expect(lists).toHaveLength(13 + 13 ** 2 + 13 ** 3);
+  }, 120_000);
 });

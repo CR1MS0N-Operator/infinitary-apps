@@ -37,6 +37,29 @@ export function offeringKey(model: { provider: string; id: string }): string {
   return `${model.provider}/${model.id}`;
 }
 
+/**
+ * Whether a model a person named (`override_model_id`) is this offering: its
+ * whole provider/id key, or its own id. A model's own id may itself hold a
+ * slash (a custom connection keeps its server's ids, such as
+ * claude/claude-haiku-5-5), so a slash never means the name is a key.
+ */
+export function namesOffering(name: string, ref: { provider: string; id: string }): boolean {
+  return offeringKey(ref) === name || ref.id === name;
+}
+
+/**
+ * The offering a named model picks among several. A whole key wins over a
+ * model's own id, so a key such as anthropic/claude-fable-5-1 keeps naming that
+ * provider's model when another (OpenRouter) serves a model whose own id is
+ * the same text.
+ */
+export function findNamedOffering<T extends { provider: string; id: string }>(
+  name: string,
+  refs: readonly T[],
+): T | undefined {
+  return refs.find((ref) => offeringKey(ref) === name) ?? refs.find((ref) => ref.id === name);
+}
+
 export function parseOfferingKey(key: string): { provider: string; id: string } {
   const slash = key.indexOf("/");
   if (slash <= 0 || slash === key.length - 1) return { provider: "", id: key };
@@ -114,8 +137,8 @@ export const STARTER_SLOTS: StarterMap = {
   // should replace 6.1 sol in the default medium bucket"). GPT-6 Astra stays
   // premium and GPT-6 Luna stays low. Existing saved picks remain the
   // person's choices; migration 39 only moved earlier GPT-5.6 picks.
-  // GPT-6.2 Sol and Astra start in no level: Pi 1.5.0 bundles neither, so
-  // Sol 6.1 and Astra 6 are in HELD_BACK below.
+  // GPT-6.2 Sol and Astra start in no level: Sol 6.1 and Astra 6 are in
+  // HELD_BACK below until the captain moves them.
   "openai-codex": {
     "gpt-6-astra": ["premium"],
     "gpt-6.1-sol": ["high"],
@@ -157,6 +180,15 @@ export const STARTER_SLOTS: StarterMap = {
     "claude-fable-5.1": ["premium"],
     "claude-opus-5.5": ["high"],
     "claude-sonnet-5.5": ["medium"],
+  },
+  // Antigravity's Gemini 4 models start one per crewmate level (captain,
+  // INF-9032: "hydrogen on simple, neon on normal, carbon on hard"). A
+  // plan that offers only Hydrogen seeds only that row; the Orchestrator
+  // models start in no level.
+  "google-antigravity": {
+    "gemini-4-carbon": ["high"],
+    "gemini-4-neon": ["medium"],
+    "gemini-4-hydrogen": ["low"],
   },
   // OpenCode Go starts each model where the captain already placed it
   // elsewhere, and nothing in premium (INF-6873): Kimi Code's K3 high, Grok
@@ -224,13 +256,13 @@ export const TRACKED_FAMILIES: Readonly<
 export const HELD_BACK: Readonly<Record<string, Readonly<Record<string, string>>>> = {
   "openai-codex": {
     "gpt-6.1-sol":
-      "Pi 1.5.0 bundles no gpt-6.2-sol, so the pinned catalog check fails a 6.2 starter; only pi.dev's overlay can serve it, and moving the high starter is a captain call",
+      "Pi 1.8.0 bundles gpt-6.2-sol, but moving the high starter to it is a captain call, not part of a Pi update",
     "gpt-6-astra":
-      "Pi 1.5.0 bundles no gpt-6.2-astra, so the pinned catalog check fails a 6.2 starter; only pi.dev's overlay can serve it, and moving the premium starter is a captain call",
+      "Pi 1.8.0 bundles gpt-6.2-astra, but moving the premium starter to it is a captain call, not part of a Pi update",
   },
   "github-copilot": {
     "claude-fable-5.1":
-      "Pi 1.5.0 bundles no claude-fable-5.2 for Copilot, so the pinned catalog check fails a 5.2 starter; only pi.dev's overlay serves it, and moving it is a captain call",
+      "Pi 1.8.0 bundles claude-fable-5.2 for Copilot, but moving the premium starter to it is a captain call, not part of a Pi update",
   },
 };
 
@@ -423,6 +455,15 @@ export const modelSlotsViewSchema = z.object({
   usingDefaults: z.boolean(),
 });
 export type ModelSlotsView = z.infer<typeof modelSlotsViewSchema>;
+
+/**
+ * Every offered model in no level, listed and by-name alike: while anything
+ * is placed none of them is routed automatically, and each still runs when a
+ * task names it (`override_model_id`).
+ */
+export function offModelsOf(view: Pick<ModelSlotsView, "models" | "byName">): SlotModelView[] {
+  return [...view.models, ...view.byName].filter((row) => row.slots.length === 0);
+}
 
 export function providerLabel(providerId: string): string {
   return catalogEntry(providerId)?.name ?? providerId;

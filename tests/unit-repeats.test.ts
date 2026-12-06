@@ -4,7 +4,11 @@ import { describe, expect, it, vi } from "vitest";
 import { PROBE_FILES } from "../scripts/affected-probes.ts";
 import { MAC_UNIT_FILES } from "../scripts/mac-unit-tests.ts";
 import {
+  laterParts,
+  needsPart,
+  REACH_PART_FLOOR,
   REACH_PART_SECONDS,
+  REACH_PARTS_AT_ONCE,
   REACH_RUN_FILES,
   REPEATS,
   reachArgs,
@@ -267,7 +271,11 @@ describe("the pull request's direct-reader round", () => {
   it("runs an edited Mac-listed test on Linux too", () => {
     const mac = "src/main/host/darwinFreshAuthentication.test.ts";
     expect(MAC_UNIT_FILES).toContain(mac);
-    expect(selectLinuxReach([mac])).toEqual({ run: [mac], elsewhere: [] });
+    // INF-9437: any edited test file also selects tests/mac-unit-gates.test.ts.
+    expect(selectLinuxReach([mac])).toEqual({
+      run: [mac, "tests/mac-unit-gates.test.ts"],
+      elsewhere: [],
+    });
   });
 
   it("lists an edited probe or browser test apart, as it does a reader", () => {
@@ -479,10 +487,67 @@ describe("the pull request's direct-reader round", () => {
       expect(reachParts(files.toReversed(), timings)).toEqual(reachParts(files, timings));
     });
 
-    it("keeps a selection that fits one part whole", () => {
-      const { run } = selectLinuxReach(["src/shared/actions.ts"]);
+    it("keeps a selection too light for two parts of REACH_PART_FLOOR whole", () => {
+      const { run } = selectLinuxReach(["src/shared/ambient.ts"]);
       expect(run.length).toBeGreaterThan(0);
+      expect(seconds(run)).toBeLessThan(2 * REACH_PART_FLOOR);
       expect(reachParts(run, timings)).toEqual([run]);
+    });
+
+    // INF-8949's velocity review, the captain's pick "Split a branch check's
+    // reached tests across the four part machines it already starts, with a
+    // floor per part, instead of up to 900 seconds in part 1 alone": parts 2
+    // to 4 start on every change, so a selection under 900 measured seconds
+    // shares them, each part holding at least REACH_PART_FLOOR.
+    describe("a selection the parts that start at once can share", () => {
+      // The measured files shorter than `under` seconds, in name order, until
+      // they hold `seconds`: with every file short, balanced parts differ by
+      // less than one file, so the floor decides the count.
+      const upTo = (seconds: number, under: number) => {
+        const picked: string[] = [];
+        let held = 0;
+        for (const file of files.filter((path) => (timings[path] ?? 0) < under)) {
+          if (held >= seconds) break;
+          picked.push(file);
+          held += timings[file] ?? 0;
+        }
+        return picked;
+      };
+
+      it("spreads 800 measured seconds over every part that starts at once, each file in exactly one", () => {
+        const selection = upTo(800, 60);
+        expect(seconds(selection)).toBeLessThan(REACH_PART_SECONDS);
+        const parts = reachParts(selection, timings);
+        expect(parts).toHaveLength(REACH_PARTS_AT_ONCE);
+        for (const part of parts) {
+          expect(seconds(part)).toBeGreaterThanOrEqual(REACH_PART_FLOOR);
+          expect(seconds(part)).toBeLessThanOrEqual(seconds(selection) / REACH_PARTS_AT_ONCE + 60);
+        }
+        expect(parts.flat().toSorted()).toEqual(selection.toSorted());
+        for (let part = 2; part <= REACH_PARTS_AT_ONCE; part++)
+          expect(needsPart(parts, part), `part ${part}`).toBe(true);
+        expect(laterParts(parts)).toBe("");
+      });
+
+      it("takes only as many parts as it fills with REACH_PART_FLOOR each", () => {
+        // 300 to 330 measured seconds: two parts of at least 120, not three.
+        const selection = upTo(300, 30);
+        const parts = reachParts(selection, timings);
+        expect(parts).toHaveLength(2);
+        for (const part of parts) expect(seconds(part)).toBeGreaterThanOrEqual(REACH_PART_FLOOR);
+        expect(needsPart(parts, 3)).toBe(false);
+      });
+
+      it("keeps one part when a long file leaves a second part under REACH_PART_FLOOR", () => {
+        // tests/affected-journeys.test.ts, the longest measured file, beside
+        // about a minute of short files: two parts would hold that one file
+        // and a part under the floor.
+        const longest = "tests/affected-journeys.test.ts";
+        expect(timings[longest]).toBe(Math.max(...Object.values(timings)));
+        const selection = [longest, ...upTo(60, 5)];
+        expect(seconds(selection)).toBeGreaterThanOrEqual(2 * REACH_PART_FLOOR);
+        expect(reachParts(selection, timings)).toEqual([selection.toSorted()]);
+      });
     });
 
     it("runs the part a machine names, and fails a machine that counts the parts otherwise", () => {
@@ -492,6 +557,34 @@ describe("the pull request's direct-reader round", () => {
       expect(reachPart(parts, `${count}/${count}`)).toEqual(parts[count - 1]);
       for (const unrun of [`2/${count + 1}`, `${count + 1}`, "0", "two"])
         expect(() => reachPart(parts, unrun), unrun).toThrow();
+    });
+
+    // INF-8593's velocity review, the captain's pick "Start later test parts
+    // together with part 1; each part counts the parts itself and ends at
+    // once when the change needs fewer": a machine started for a part past
+    // the version's count has nothing to run, every counted part has a
+    // machine, and the code checks start only the parts past the ones that
+    // start at once.
+    it("gives every counted part a machine, and ends a machine started for a part the version lacks", () => {
+      const parts = reachParts(files, timings);
+      const narrow = reachParts(files.slice(0, 1), timings);
+      expect(narrow).toHaveLength(1);
+      for (let part = 2; part <= REACH_PARTS_AT_ONCE; part++)
+        expect(needsPart(narrow, part), `part ${part}`).toBe(false);
+      expect(needsPart(parts, parts.length)).toBe(true);
+      expect(needsPart(parts, parts.length + 1)).toBe(false);
+      expect(() => needsPart(parts, 0)).toThrow();
+      const started = [
+        ...Array.from({ length: Math.min(parts.length, REACH_PARTS_AT_ONCE) }, (_, at) => at + 1),
+        ...(JSON.parse(laterParts(parts) || "[]") as { part: number; parts: number }[]).map(
+          (entry) => {
+            expect(entry.parts).toBe(parts.length);
+            return entry.part;
+          },
+        ),
+      ];
+      expect(started).toEqual(Array.from({ length: parts.length }, (_, at) => at + 1));
+      expect(laterParts(narrow)).toBe("");
     });
   });
 });

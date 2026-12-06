@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "live-validation-section",
+      "kind": "improvement",
+      "title": "Runbooks can redraw the Live validation table",
+      "body": "The Live validation table on merge cards and pull requests is now drawn from section files the app ships, the same way a runbook draws its own sections. A runbook that declares a section with the same id redraws it from your own templates, still filled from the app's record of what was run, never from what a crewmate writes. If a runbook's version cannot show the record, the merge card shows the app's own table.",
+      "area": "cards",
+      "noPicture": "The table looks the same unless a runbook redraws it, and a redrawn table looks however its author writes it.",
+      "docsSite": ["runbooks"],
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

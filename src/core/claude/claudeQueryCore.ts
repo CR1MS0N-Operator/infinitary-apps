@@ -16,6 +16,7 @@ import {
   fmEventsFromClaudeMessage,
 } from "./claudeEvents";
 import type { ClaudeCompanyReporting } from "./claudeReporting";
+import { CLAUDE_FIRSTMATE_TOOL_RESULT_CHARACTERS } from "./claudeToolResults";
 
 /**
  * The core both Claude sessions stand on - the rolling session
@@ -43,6 +44,8 @@ export const CLAUDE_CONTROL_PROFILE: ControlProfile = {
   // Every failed turn is classified from the SDK's typed fields
   // (`classifyClaudeSignal`), never from the words it reports.
   failureSignals: "typed",
+  // The seat's own raised band; the seat pages a longer result inside it.
+  toolAnswerWhole: CLAUDE_FIRSTMATE_TOOL_RESULT_CHARACTERS,
 };
 
 export type ClaudeQueryFactory = (params: {
@@ -55,10 +58,23 @@ export const CLAUDE_MODEL_PROVIDER = "anthropic-claude";
 
 export type ClaudeSessionDeps = {
   /**
-   * The machine's default Claude config root: the store the lease guards,
-   * and where the client keeps a rolling session's own transcript.
+   * The terminal's own Claude config folder (`~/.claude`): the folder an
+   * account without one of its own runs in.
    */
   configDir: string;
+  /**
+   * The config folder an account's sessions run in: the store the lease
+   * guards, the folder CLAUDE_CONFIG_DIR names for its client, and where the
+   * client keeps a rolling session's own transcript. Absent, every account
+   * runs in `configDir`.
+   */
+  configDirOf?: (accountId: string) => string;
+  /**
+   * Every Claude login folder on this computer - each account's own and the
+   * Terminal's - where a resumed conversation's transcript may have been
+   * left when it last ran on another account. Absent, none is searched.
+   */
+  loginFolders?: () => string[];
   /** Whether managed settings permit app-local cost exports; absence keeps terminal accounting. */
   costReportingAllowed?: () => Promise<boolean>;
   /**
@@ -82,6 +98,17 @@ export type ClaudeSessionDeps = {
   records?: (dir: string) => SessionRecordStore;
   /** A plan-window reading the client pushed, for the account's quota. */
   onRateLimit?: (accountId: string, reading: ClaudeRateLimit) => void;
+  /**
+   * A turn on the account failed with a 429 and no typed cut-off
+   * (`ClaudeTurnFailure.limitRefused`): its allowance reader may say whether
+   * the allowance is spent.
+   */
+  onLimitRefused?: (accountId: string) => void;
+  /**
+   * A turn on the account failed because the client found no login there
+   * (`ClaudeTurnFailure.loginMissing`): the account's store is read again.
+   */
+  onLoginMissing?: (accountId: string) => void;
   /**
    * The client reported a permission mode other than bypass at start: a
    * Claude Code policy turned bypass off for this account's sessions
@@ -107,6 +134,10 @@ export type ClaudeSessionDeps = {
   accessSettings?: () => Promise<ClaudeAccessSettings>;
   resolveWorkSettings?: ResolveClaudeSettings;
 };
+
+export function configDirFor(deps: ClaudeSessionDeps, accountId: string): string {
+  return deps.configDirOf?.(accountId) ?? deps.configDir;
+}
 
 export function noteTo(deps: ClaudeSessionDeps): (line: string) => void {
   return deps.log ?? ((line) => console.warn(`[claude] ${line}`));

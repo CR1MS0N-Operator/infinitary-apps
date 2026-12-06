@@ -9,6 +9,7 @@ import {
   forgeStartProblemText,
 } from "@shared/forges";
 import type { ComputerForges, SignInStep } from "@shared/signIns";
+import { computerForgesOf } from "../computers/signInsReport";
 import {
   type ForgeServer,
   type ForgeSignInEnding,
@@ -16,7 +17,7 @@ import {
   ForgeSignInStore,
   ForgeSignIns,
   ForgeStartError,
-  forgeFiledHosts,
+  forgeGitHosts,
   forgeKnownHosts,
   forgeSignInProviders,
   forgeSignInServers,
@@ -130,21 +131,11 @@ export function configureComputerGit(options: {
   const dir = computerForgesDir(options.dataDir);
   const providers = forgeSignInProviders({ packaged: options.packaged });
   const servers = forgeSignInServers({ packaged: options.packaged });
-  configureGitSignIn({
-    askpass: options.askpass,
-    signInDir: dir,
-    // github.com, and every other host only once it is signed in to here,
-    // read at each spawn: a host signed in to after the start is answered by
-    // this computer's own sign-in alone from its next child on, and one with
-    // no sign-in here keeps the computer's own git login, so a GitLab project
-    // still clones there under a home too old to offer GitLab's sign-in.
-    hosts: () => [
-      ...new Set([
-        ...providers.map((provider) => provider.host),
-        ...forgeFiledHosts({ store: new ForgeSignInStore(dir), providers, servers }),
-      ]),
-    ],
-  });
+  // Read at each spawn: a host signed in to after the start is answered by
+  // this computer's own sign-in alone from its next child on.
+  const gitHostsHere = () =>
+    forgeGitHosts({ store: new ForgeSignInStore(dir), providers, servers }, { servers: false });
+  configureGitSignIn({ askpass: options.askpass, signInDir: dir, hosts: gitHostsHere });
 }
 
 /** What an ended flow says at home, in the words this Mac's own row uses (design skill `components/projects/ForgeRow`). */
@@ -172,16 +163,14 @@ export function startComputerForges(options: ComputerForgesOptions): HeldForges 
   const servers = options.servers ?? forgeSignInServers({ packaged: options.packaged });
   let told = "";
   const view = (): ComputerForges => {
-    const whole = signIns.view();
+    const whole = computerForgesOf(signIns.view());
     const signedIn = new Set(whole.signIns.map((row) => row.host));
     return {
-      signIns: whole.signIns.map(({ projects: _here, ...row }) => row),
+      ...whole,
       // A host of a kind of server gets a row once it is signed in to here;
       // until then its kind's chip offers it, so an older home, which knows
       // only the code, is never offered a host it would start a code for.
       hosts: whole.hosts.filter((host) => !host.server || signedIn.has(host.host)),
-      ...(whole.servers?.length ? { servers: whole.servers } : {}),
-      ...(whole.githubCli ? { githubCli: true } : {}),
     };
   };
   const signIns: ForgeSignIns = new ForgeSignIns({

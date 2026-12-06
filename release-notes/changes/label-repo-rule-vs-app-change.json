@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "label-repo-rule-vs-app-change",
+      "reason": "Adds one line to AGENTS.md for this repository's crew; no person using the app notices it."
+    }
+  ]
+}

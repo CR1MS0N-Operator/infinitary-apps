@@ -158,6 +158,7 @@
     "many": "{count} não iniciaram",
     "other": "{count} não iniciaram"
   },
+  "nowPanelRowFirstmate": "imediato",
   "nowPanelRowFoundOn": "encontrada em {key}",
   "nowPanelRowHeld": "retida",
   "nowPanelRowMaintainers": "mantenedores",
@@ -180,6 +181,12 @@
     "one": "{count} início falhou",
     "many": "{count} inícios falharam",
     "other": "{count} inícios falharam"
+  },
+  "nowPanelSummaryIdle": {
+    "plural": "count",
+    "one": "{count} ociosa",
+    "many": "{count} ociosas",
+    "other": "{count} ociosas"
   },
   "nowPanelSummaryWaiting": {
     "plural": "count",

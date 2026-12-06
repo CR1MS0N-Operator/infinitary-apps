@@ -5,6 +5,8 @@ import {
   type MachineLoginOutcome,
   machineLoginOutcomeSchema,
 } from "./accounts";
+import { useOnSchema } from "./accountUseOn";
+import { allowanceReaderCheckSchema, allowanceReaderCommandSchema } from "./allowanceReader";
 import { crewSpeedSchema } from "./crewSpeed";
 import {
   customApiAddressSchema,
@@ -259,6 +261,7 @@ export const signInOrders = {
         providerId: z.string().min(1).max(256),
         type: z.enum(["oauth", "api_key"]),
         accountId: z.string().min(1).max(256).optional(),
+        enterpriseHost: z.string().min(1).max(253).optional(),
       }),
     ]),
     response: okSchema,
@@ -420,6 +423,58 @@ export const signInOrders = {
   "inf:sign-ins:keep-going": {
     effect: "change",
     request: z.tuple([z.object({ accountId: z.string().min(1).max(256), on: z.boolean() })]),
+    response: okSchema,
+  },
+  /**
+   * Saves or removes the allowance reader of one of that computer's own
+   * accounts (docs/quota.md, "An allowance reader"), saved only there, from
+   * the contract change `allowance-reader`: the command crosses, approved by
+   * the person's Save, and its rows reach the home as that computer's
+   * sign-ins, whole.
+   */
+  "inf:sign-ins:allowance-reader": {
+    effect: "change",
+    request: z.tuple([
+      z.object({
+        accountId: z.string().min(1).max(256),
+        command: allowanceReaderCommandSchema.nullable(),
+      }),
+    ]),
+    response: okSchema,
+  },
+  /**
+   * Sets one of that computer's own accounts' Use on (docs/subscriptions-tab.md,
+   * "Use on"), saved only there, from the contract change `account-use-on`:
+   * the projects it may serve by the home's project ids, or null for All
+   * projects. Its rows reach the home as that computer's sign-ins, whole,
+   * and the home's routing reads the limit from them.
+   */
+  "inf:sign-ins:use-on": {
+    effect: "change",
+    request: z.tuple([
+      z.object({ accountId: z.string().min(1).max(256), projects: useOnSchema.nullable() }),
+    ]),
+    response: okSchema,
+  },
+  /**
+   * Check now in the allowance reader's sheet for one of that computer's
+   * own accounts: runs the command once there and answers what it read,
+   * saving nothing (the contract change `allowance-reader`).
+   */
+  "inf:sign-ins:allowance-reader-check": {
+    effect: "change",
+    request: z.tuple([z.object({ command: allowanceReaderCommandSchema })]),
+    response: allowanceReaderCheckSchema,
+  },
+  /** Extends a limited account’s list on its own computer (`project-setup-account-choices`). */
+  "inf:sign-ins:allow-new-project": {
+    effect: "change",
+    request: z.tuple([
+      z.strictObject({
+        accountId: z.string().min(1).max(256),
+        projectId: z.string().min(1).max(128),
+      }),
+    ]),
     response: okSchema,
   },
   /**
@@ -611,6 +666,11 @@ export const deviceSignInsSchema = z.object({
    */
   keepGoing: z.boolean().optional(),
   /**
+   * It runs an allowance reader for its own accounts (the contract change
+   * `allowance-reader`). Absent means it does not, so the item stays dim.
+   */
+  allowanceReader: z.boolean().optional(),
+  /**
    * It renames, pauses and prefers its own accounts and reads its allowance
    * on request (the contract change `computer-account-settings`). Absent
    * means it does not, so those items stay dim.
@@ -627,6 +687,12 @@ export const deviceSignInsSchema = z.object({
    * item stays dim.
    */
   autoSavedResets: z.boolean().optional(),
+  /**
+   * It takes Use on for its own accounts (the contract change
+   * `account-use-on`). Absent means it does not, so the item stays dim.
+   */
+  useOn: z.boolean().optional(),
+  allowNewProject: z.boolean().optional(),
   /** Active sign-ins and failures awaiting Done; absent on an older home. */
   flows: z.array(deviceSignInFlowSchema).optional(),
 });
@@ -640,6 +706,7 @@ export const deviceSignInEventSchema = z.object({
   providerId: z.string(),
   /** The account signing in again, when it is not a new one. */
   accountId: z.string().optional(),
+  askUseOn: z.boolean().optional(),
   step: signInStepSchema,
 });
 export type DeviceSignInEvent = z.infer<typeof deviceSignInEventSchema>;
@@ -689,20 +756,28 @@ export type PlaceWords = Pick<SignInPlace, "label" | "where" | "who">;
 /**
  * How the home names a computer that runs work in its words about sign-ins
  * (the design skill's `components/devices/SignInOnAMac`): another Mac by its
- * own name, and another macOS user on this Mac by that user.
+ * own name, and another macOS user on this Mac by that user. A name the
+ * person chose (`ownName` beside it) stands where either would.
  */
 export function signInPlace(device: {
   name: string;
+  ownName?: string | undefined;
   user?: string | undefined;
   onThisMac: boolean;
 }): SignInPlace {
-  const user = device.onThisMac && device.user ? userDisplayName(device.user) : undefined;
+  const renamed = device.ownName !== undefined;
+  const user =
+    device.onThisMac && device.user
+      ? renamed
+        ? device.name
+        : userDisplayName(device.user)
+      : undefined;
   return {
     label: deviceLabel(device),
     where: user ? `as ${user}` : `on ${device.name}`,
     who: user ?? device.name,
     said: {
-      label: user ? { m: "placeRunningAs", a: { user } } : device.name,
+      label: user && !renamed ? { m: "placeRunningAs", a: { user } } : device.name,
       where: user ? { m: "placeAs", a: { user } } : { m: "placeOn", a: { computer: device.name } },
       who: user ?? device.name,
     },
@@ -821,6 +896,7 @@ export function devicePlace(
   devices: readonly {
     id: string;
     name: string;
+    ownName?: string | undefined;
     user?: string | undefined;
     onThisMac?: boolean | undefined;
   }[],
@@ -830,6 +906,7 @@ export function devicePlace(
   if (device)
     return signInPlace({
       name: device.name,
+      ownName: device.ownName,
       user: device.user,
       onThisMac: device.onThisMac ?? false,
     });

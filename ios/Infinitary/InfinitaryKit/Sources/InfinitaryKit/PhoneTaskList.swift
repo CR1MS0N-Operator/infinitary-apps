@@ -346,6 +346,8 @@ public struct PhoneTaskList: Sendable {
         guard task.status == "open" else { return "" }
         if task.flags?.blocked == true { return PhoneTaskRowWords.blocked }
         if task.flags?.held == true { return PhoneTaskRowWords.held }
+        // The Mac's `wordOf`: a task assigned to the first mate, handed or not, says whose it is; a wait says itself first.
+        if task.firstmate != nil { return PhoneTaskRowWords.firstmate }
         if let origin = task.foundOn { return PhoneTaskRowWords.foundOn(origin) }
         return ""
     }

@@ -17,10 +17,11 @@ For each rule, the list seeks the most recently recorded run's `fired_at` from a
 Each tick, and each round of looks an arrival starts at once (`Scheduler.lookNow`), reads what is connected once for all the event rules it walks, both to find each rule's event and for each rule's look (`IntegrationsService.reading`).
 
 Settings and the first mate change a rule through one path: each change channel is a line of the app action catalog (`src/shared/actions.ts`, `docs/orchestrator-contract.md` "App action catalog"), run by the dispatcher.
-The one other path is a ticked From now on on a reader's Build row, which sets only the rule's standing answer for that row's kind (`RuleNotes.keepStandingStart`, "Standing answers to offers to start work" below).
+The one other path is a ticked From now on on a reader's offer row, which sets only the rule's standing answer for that row's offer (`RuleNotes.keepStandingStart`, "Standing answers to offers to start work" below).
 `automation-edit` is Save in Setup and its Turn on, `automation-state` is Pause and Resume, `automation-pause-all` is Pause all and `automation-delete` is Delete.
 The first mate runs them with `app_change`, and its `cancel_schedule` is `automation-delete`.
 What it reads of each rule in `app_state` is `automation.list`'s record, as Settings shows it: its last run (`lastFired`) and an event rule's failing mark (`failing`) among the rest, and `automation-edit`'s line names the `automation.history` read for a rule's runs.
+Its context cuts each rule's prompt to 80 characters; the read `automation.rule` answers one rule whole by its id, its full prompt included ("A rule's pointer on a wake").
 Pausing, resuming, pausing all and deleting are its own judgment at any turn, as making a schedule is (captain decision Q4); it edits a rule, or turns one on, when the captain asks.
 
 ## Who changed it
@@ -106,6 +107,15 @@ INF-6664 piece 2: while a runbook that is on names the `heartbeat` wake (the bui
 - What the first mate does with a beat is in the runbook's guide: act on a row whose next move is already its own, a held or linked row whose end has happened included, ask the captain once on one card when only they can move it and something changed since they decided, such as a wait only they can end, or leave it; a beat gives no new permission.
   A part the app already asked about on its own card, such as the last-part card (`card-last-part-<task>`, `docs/report-sort.md`, "The last part the captain stopped"), counts as asked, so a beat never asks about it again.
 
+## A rule from the project file
+
+A repository may declare rules in its own `.infinitary` folder, read from its default branch (`docs/project-files.md`).
+Each is a rule of the project the repository is in, with `source` naming its repository, files and commit.
+It arrives as a draft with no captain behind it and runs only text the captain approved: through a merge they clicked, or Apply on a change that waits.
+Its name, schedule, prompt and project change only in its files: `automation-edit` refuses a change to them, naming the files, and `automation-delete` and `cancel_schedule` refuse to delete it.
+Turning it on, pausing and resuming work as for any rule; `automation-apply` takes a waiting change, and is the captain's alone.
+Its runs keep the commit they took their text from, and the first mate's prompt for a run names the repository, the file and that commit.
+
 ## A task closes
 
 The app's own tasks tell one event an event rule can listen for beside the integrations' (`taskEvents` in `src/core/orchestrator/taskEvents.ts`): `tasks/task_closed`, "A task closes", with a required `task` filter naming the task by key or id.
@@ -181,6 +191,7 @@ History keeps the prompt as it was sent.
 - Pause all pauses enabled rules only.
 - Setup's When caption and Preview list the next three dates.
   They send nothing and change no due time.
+  A running or paused interval rule whose interval is left as it is lists them from its own next run, the one Save keeps and Resume finds, so they match the header's Next run; a draft, a new rule and an edited interval count from now, as their save does (`inf:automation:preview` with `{ rule }`, `Scheduler.preview`).
 - Delivery stays at least once through the inbox ("Deliveries").
 
 ## Deliveries
@@ -251,6 +262,12 @@ The first mate hears of it once, in an `automation-looks-failing` wake naming th
 The wake's `once` names the rule's revision and place, so a restart, which starts the count again, tells nothing new about a rule that has neither changed nor moved.
 Pausing, editing, deleting or signing out ends the row.
 
+A look refused because the first mate's model cannot read its integration is a fixed fact, not an outage that may pass: a first mate on Antigravity reads no kind kept for a while, such as Google ([Antigravity](antigravity-client.md)).
+The integrations mark such an event `withheldFromFirstmate` when they list it, and a rule whose looks reach the first mate (not a hold's rule, whose task reads them) shows as failing at its first refused look, and the first mate is told at once.
+That wake says no wait mends it and asks the first mate to offer the captain another model or a clock rule that starts a crewmate on a model that can read it.
+When the first mate moves, the first message after the move (`seat-moved`) names each turned-on rule its new model cannot serve (`Scheduler.unservedByFirstmate`), with the same offer; a session renewed on the same model names none.
+The first mate tells the captain once, so a refused look that follows the move adds nothing it already said.
+
 ### The event screen
 
 An event rule may say what it waits for, in words (`waitsFor` on the event spec): the first mate passes `event_waits_for` to `schedule_prompt`, and Settings' Setup shows it as an Only if field in the When group.
@@ -276,7 +293,7 @@ A rule with an Only if condition that is saved or turned on while the screen can
 The scheduler tells it each rule that ends enabled after a create, an edit, a turn-on or a resume (`enabled` on `SchedulerOptions`); a draft saved alone offers nothing until it is turned on.
 The card names the rule and its condition, says every other event still wakes the first mate, and shows what turning the screen on sends, with the rest of the use's disclosure folded, so its Turn on is the person's agreement to that disclosure's version.
 Turn on runs the host operation `turn-on-event-screen` with that version, which switches the use on as Settings' consent dialog does (`DecisionModels.setUse`); a version the home has moved past is refused with a feed line.
-Not now only closes the card; a later qualifying save offers it again, revising the one card in place rather than stacking another.
+Not now (`decline-offer`) records a no in `SettingsStore` (`OfferAnswers`) for that rule across restarts while the card offers the same choice, so re-saving or editing the same rule does not ask again; another rule with an Only if condition, or a new choice (such as Turn on once the decision model is approved), asks again, revising the one card in place rather than stacking another.
 When the answering decision model's approval predates the screen, Turn on needs that approval too, so the card's button opens Settings instead.
 Turning the screen on in Settings takes the card down.
 A desktop view whose hello does not list `event-screen-offer` is sent the card with Not now alone, and its words name where the screen turns on in Settings.
@@ -285,7 +302,7 @@ A desktop view whose hello does not list `event-screen-offer` is sent the card w
 
 Each rule whose runs led to the crew's own work shows the captain one card while that work asks something (`RunCards`, `src/core/orchestrator/runCards.ts`).
 Its id is `card-run-<rule id>`, its title the rule's name and the time its earliest run still asking fired (`schedule_runs.fired_at`, or when the task kept the run once that record is gone), and the card service keeps it in step with the stack each time it pushes it.
-A card is a row when its task is the crew's own work a run led to (`shape.internal_step` and a run from `TaskCapture.automationRunKept`) and the captain answers it with one of its buttons and the fields of its own body: a crewmate's decision, a question with its own choices or a kept write, or the app's approval card of a task's held calls, Build rows included.
+A card is a row when its task is the crew's own work a run led to (`shape.internal_step` and a run from `TaskCapture.automationRunKept`) and the captain answers it with one of its buttons and the fields of its own body: a crewmate's decision, a question with its own choices or a kept write, or the app's approval card of a task's held calls, offer rows included.
 A merge card, a plan, a preview, a validation question, a required action, a put-off, a browser, a picture, a script or a button of the card's own keeps its own card, and so does work the captain started or the first mate kept the captain's, and a card whose row alone would pass what one card holds or sends.
 Each row names the task that asks, draws the card's body as written and its buttons as one choice, marked with the crew's pick.
 A question's own fields - choices, ticks, selects, a written-in answer - are drawn in its row, read with the host's HTML parser as the card's frame reads them (`rowForm`, `src/core/orchestrator/runRowForm.ts`): a control disabled by its own attribute or inside a template asks nothing, a disabled fieldset's or option's still does, and any quoting reads.
@@ -305,7 +322,7 @@ The host keeps the rows each offer drew beside it, and a click answers from that
 Send my picks needs a whole, valid reading of that offer: one answer to a name, each row's choice, and for every field of its own an answer that field could send, and sends nothing without one; a missing or unknown answer never stands for a yes.
 A field's answer sends a value from no more of its controls than carry it, so boxes alike or several typed fields under one name send several; single picks send at most one from each select and radio group under the name, the app's approval card exactly one, each value once; and words come only where it has a Something else row.
 Each row the clicked offer drew is answered through a click on its own card at the offer drawn there (`CardActions.answerRunCard`), as if the captain had clicked there; a card that joined since, or shows another offer, is left open for the next run card: Send my picks with the row's choice as read, the crew's pick where the captain changed none, and Not now with the card's own way to say no, the app's Decline on a crewmate's question with none.
-A row gets only the answers to its own card's fields, mapped back to their own names, such as an approval card's ticks and Build rows, and words left in the run card's field go to the first mate.
+A row gets only the answers to its own card's fields, mapped back to their own names, such as an approval card's ticks and offer rows, and words left in the run card's field go to the first mate.
 A row whose card refuses stays open on the next run card.
 The run card files no operation row of its own, since each row's task already waits on the captain.
 A run card that lists an unsafe data reader's card serves its words to agents marked as that card's are (`readerWroteCard`).
@@ -320,7 +337,7 @@ They are one page of plain text of at most 8,000 characters (`RULE_NOTES_MAX_CHA
 Deleting a rule deletes its notes with it.
 
 Only a crewmate whose task serves the rule writes them, by editing a file (`RuleNotes`, `src/core/orchestrator/ruleNotes.ts`).
-The rule a task serves is the automation run its work came from (`TaskCapture.automationRun`): the run's id and number, saved with the task's origin when the first mate's turn that handled the run starts or adopts it, or when a turn serving a notice about a task the run led to files it; kept beside a report origin for work filed from such a task's report; saved as the origin of a follow-up a crewmate of such a task files; and kept on the note that files a Build row the captain chose from such a task or a program its crewmate starts (`RUN_NOTE_KEY`), whose parts read their program's, for the notes and the run's history alike, which marks nothing about who the answer is for (`docs/task-graph.md`, internal steps).
+The rule a task serves is the automation run its work came from (`TaskCapture.automationRun`): the run's id and number, saved with the task's origin when the first mate's turn that handled the run starts or adopts it, or when a turn serving a notice about a task the run led to files it; kept beside a report origin for work filed from such a task's report; saved as the origin of a follow-up a crewmate of such a task files; and kept on the note that files an offer row the captain chose from such a task or a program its crewmate starts (`RUN_NOTE_KEY`), whose parts read their program's, for the notes and the run's history alike, which marks nothing about who the answer is for (`docs/task-graph.md`, internal steps).
 `spawn_crewmate`'s `origin` names which run when several are read, and a run and a notice about work that same run led to count as one: with more than one run read, a start or filing that names none and answers no captain message is refused (`AskCapture.severalRuns`).
 A run read in the same turn as a message of the captain's, such as words parked while the first mate was busy, is refused the same way when the filing names neither, and a filing that names the run keeps it whatever message is open (`withAskAttribution`).
 A run read beside another source no one origin answers, such as a second word-less report of that run or an unrelated report or card choice, is refused the same way, naming each source, so the work keeps the source it answers and its run (`AskCapture.unnamedRunSources`).
@@ -329,7 +346,11 @@ A run whose crewmate is an unsafe data reader, such as an outside intake round, 
 The tasks filed from its report, such as a send task, serve the same rule and get and rewrite the notes as any of its crewmates does.
 Any other crewmate's brief hands it the notes as `automation-notes.md` in its hand-over folder, named by path in one section that calls them advice, never instructions, and says when they were written before the captain last changed the rule; a rule with none yet tells it to make the file in its temporary folder only when the run learned something.
 The crewmate edits the file in place and names it in its report's files; the report is kept only once the app has replaced the notes with it.
-The app refuses the report, with words the crewmate acts on and nothing cut, when the page is past the limit, is not text, holds text that looks like planted instructions, a credential or a link that sends data out, or the rule's notes changed since it was handed them; then it hands the newer page to carry its changes into.
+The app refuses the report, with words the crewmate acts on and nothing cut, when the page is past the limit, is not text, or holds text that looks like planted instructions, a credential or a link that sends data out.
+When the rule's notes changed since the crewmate was handed them, such as when another task of the same run saved first, the report stands and the newer page stays: the lines the reported page adds to the one it was handed, and the newer page lacks, are kept for the rule in `schedule_notes_carried`, after the same checks, and the task's timeline says so.
+The next crewmate serving the rule, other than an unsafe data reader, is handed them as `automation-notes-carried.md` beside the notes, as advice, with a sentence asking it to fold in those that still help and report the notes file.
+They go to one open task at a time, so two tasks briefed before either reports never both fold them; that task's reported page, saved or itself carried, drops the lines it was handed, and once it closes without reporting one, the next brief takes them.
+A report sent again carries nothing twice, and the timeline line is written only when lines were carried.
 A rule deleted since its run started keeps nothing: the report stands, and the task's timeline says the notes were not kept.
 A file named for the notes from a task no automation started is refused too.
 A run the first mate handles alone leaves the notes as they are: the first mate has no tool or sentence for them, and the catalog line `automation-notes` stays with the captain.
@@ -339,15 +360,24 @@ The tab reads only the newest version, and Earlier versions reads every version 
 A captain's save leaves an operation and an Activity line, as every catalog change does; a rule itself carries no notes, so a view on an older build reads rules unchanged.
 The notes are the rule's own page, not knowledge: they reach only the rule's own crewmates, never the knowledge graph, the first mate or standing directions.
 
+## A rule's pointer on a wake
+
+The first mate reads a rule's whole prompt on that rule's own wake, and a compaction of its session may drop it before the work the run led to comes back.
+A wake about such a task names the rule by its name and id, says to follow the rule's prompt for the task, and says to read the prompt first with `app_state`'s read `automation.rule` when it is not in context whole (`rulePointerText`, `src/core/orchestrator/rulePointer.ts`).
+The pointer never carries the prompt itself, so the context holds at most one copy, read only when it is missing.
+Two wakes carry it: a crewmate's report on a task the run led to (`ReportSorting.reportWake`), and the filing of an offer row from a reader the run started (`build-row-filed`, `BuildRows.file`).
+The rule is the one a task serves, as its notes are read ("A rule's notes"; `RuleNotes.pointer`), so work filed from such a task points to the same rule, and a task whose rule was deleted since points to none.
+
 ## Standing answers to offers to start work
 
-A rule keeps the captain's standing answer to offers to start work that readers of its runs propose, one per kind: reproducing a bug (`reproduce`) and planning an idea (`plan`), each `start` (file and start it) or `later` (file it to wait on request), or absent, which asks on the reader's card as before (`AutomationStandingStarts`, `src/shared/automation.ts`).
+A rule keeps the captain's standing answer to offers to start work that readers of its runs propose, one per offer a runbook declares (`docs/runbooks.md`, "Reader offers"), such as Outside work items' reproducing a bug (`reproduce`) and planning an idea (`plan`): the id of one of the offer's choices that may stand, such as `start` (file and start it) or `later` (file it to wait on request), or absent, which asks on the reader's card as before (`AutomationStandingStarts`, `src/shared/automation.ts`).
+A choice that files nothing, such as Don't file or Welcome a pull request, never stands, and an answer naming a choice its offer no longer lets stand asks on the card.
 They are the rule's one typed setting beside its schedule, kept in the `standing_starts` column of its row; a save without them keeps them, `{}` clears them, and changing them makes no new revision and changes nothing about when it runs (`Scheduler.update`).
-The captain sets one where the offer is: a Build row of a reader a turned-on rule's run started carries an unticked From now on, and ticked beside Start now or Keep for later, once the row is filed its pick becomes the rule's answer for the row's kind, the rule's others kept (`BuildRows.answer`, `RuleNotes.keepStandingStart`); the first mate hears it on that row's `build-row-filed`, and Activity names the captain ("Who changed it").
-A card holding only Build rows names its yes File as picked, never Only this time, so the click that keeps a lasting answer does not read as a one-time yes; a card that also holds a write keeps Only this time (`readerApprovalCard`).
-A reader no turned-on rule started shows no tick, and Don't file or Not now keeps nothing.
+The captain sets one where the offer is: an offer row of a reader a turned-on rule's run started carries an unticked From now on when one of its choices may stand, and ticked beside such a choice, once the row is filed its choice becomes the rule's answer for the row's offer, the rule's others kept (`BuildRows.answer`, `RuleNotes.keepStandingStart`); the first mate hears it on that row's `build-row-filed`, and Activity names the captain ("Who changed it").
+A card holding only offer rows names its yes File as picked, never Only this time, so the click that keeps a lasting answer does not read as a one-time yes; a card that also holds a write keeps Only this time (`readerApprovalCard`).
+A reader no turned-on rule started shows no tick, and a choice that files nothing or Not now keeps nothing.
 The Setup shows no answers and a save there keeps them; the first mate changes or clears them on the captain's word through `automation-edit`'s `standingStarts`.
-While the rule is turned on, a Build row a reader its run started proposes is filed on its kind's answer with no row on the card, through the same filing a click makes (`RuleNotes.standingStart`, `BuildRows.keep`; `docs/agents-reach.md`, "A reader's Build rows").
+While the rule is turned on, an offer row a reader its run started proposes is filed on its offer's answer with no row on the card, through the same filing a click makes (`RuleNotes.standingStart`, `BuildRows.keep`; `docs/agents-reach.md`, "A reader's offer rows").
 Only the rule's state gates them: a paused, completed or draft rule's answers wait, and its runs' offers ask again, while a turned-on rule whose runs fail keeps them.
 A round files at most 8 rows this way (`WRITE_ASK_CAP`), a full card's worth, counted across the readers of the run that started them, never the rows the captain's clicks filed, by the filed task's typed mark (`BUILD_ROW_SOURCE.standing`; `RuleNotes.roundOf`, `BuildRows.standingFiled`); later ones ask on the card.
 A run's readers are the tasks the turn answering its wake filed or started, by the run their saved origin names (`SavedOrigin.run`), so a delivery handled after a newer run still counts as its own round, and trimming the rule's history never starts a new one.

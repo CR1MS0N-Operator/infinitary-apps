@@ -1,5 +1,27 @@
 ---
-source: 9d4a1acd91fab44f
+source:
+  start:
+    "78e6646d23bafc62"
+  "#when-a-new-version-is-out":
+    "d311cf916f598c83"
+  "#a-mac-copy-from-the-downloads-page":
+    "048dfa5f7ca32722"
+  "#a-mac-copy-from-homebrew":
+    "c6ad36d0920072a7"
+  "#linux":
+    "584a86dc05deeb51"
+  "#windows":
+    "87eab9a58ad7fddf"
+  "#stable-or-alpha":
+    "0f0cd436ad84740e"
+  "#your-other-computers-and-your-phone":
+    "f2fb39e7bda5cea6"
+  "#remove-infinitary":
+    "6e29f8f528dc984c"
+  "#what-deletes-your-saved-work":
+    "349e8a9a01aed78c"
+  "#reset-infinitary":
+    "a7ac295a17a2ec48"
 title: تحديث Infinitary وإزالته
 description: كيف يحصل كل نوع من التثبيت على نسخة مستقرة جديدة، وكيف تزيل Infinitary مع الإبقاء على عملك المحفوظ.
 ---
@@ -74,6 +96,13 @@ brew update && brew upgrade --cask infinitary-labs/tap/infinitary
 3. يُغلق Infinitary، ويستبدله المثبّت، ثم يُفتح Infinitary من جديد على النسخة الجديدة.
 
 إذا تعذّر إكمال التثبيت، فلا يتغير شيء ويستمر عمل طاقمك.
+
+## الإصدار المستقر أو ألفا {#stable-or-alpha}
+
+في الإعدادات ← **عام** صف **قناة التحديث** تحت **الإصدار** على نسخة Mac من صفحة التنزيلات، وعلى Windows، وعلى Linux من حزمة .deb أو .rpm أو ملف AppImage.
+تتبع **المستقرة** الإصدارات المنشورة، وتشمل **ألفا** الإصدارات المبكرة.
+لا يثبّت تغيير القناة أبداً نسخة أقدم: على نسخة ألفا أحدث من آخر نسخة مستقرة، تنتظر **المستقرة** النسخة المستقرة التالية.
+تتبع النسخة المثبتة من Homebrew أو Arch أو Omarchy أو NixOS القناة التي ثبّتتها حزمتها.
 
 ## حواسيبك الأخرى وهاتفك {#your-other-computers-and-your-phone}
 

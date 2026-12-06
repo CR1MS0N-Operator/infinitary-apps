@@ -1,8 +1,9 @@
 import { execFileSync } from "node:child_process";
-import { mkdirSync } from "node:fs";
+import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { claimLink } from "@core/devices/dial";
 import { expect, type Locator, type Page, test } from "@playwright/test";
+import { armWatch } from "../../src/core/orchestrator/checkWatch";
 import { CardStore } from "../../src/core/storage/cardStore";
 import { openDatabase } from "../../src/core/storage/db";
 import { seedTask } from "../../src/core/tasks/seedTask";
@@ -11,14 +12,24 @@ import { FEEDBACK_WORD } from "../../src/shared/feedback";
 import { elsewhereWords } from "../../src/shared/projectFocus";
 import { connectClient } from "../helpers/connectionClient";
 import { scratchDir } from "../helpers/scratchDirs";
-import { waitForFirstmateIdle } from "./crew";
+import { seedDelivery } from "../helpers/taskDelivery";
+import { emberCrew, waitForFirstmateIdle } from "./crew";
 import { launchApp } from "./launch";
+import { resizeWindow } from "./layout";
 import { MOCK_MODEL_ID, MOCK_PROVIDER_ID } from "./mockModels";
+import { SPAWN_PROMPT_MARKER } from "./mockProvider";
+import { heroShot, regionShot } from "./pictures";
 import { seedHostedOrigins, seedProject } from "./projectSeed";
 import { promptInput } from "./prompt";
 import { latestServedTurn, servedContext } from "./providerRequest";
-import { activityFrame, expandDock, nowFrame } from "./rails";
-import { cardReply, pager, showCard } from "./stack";
+import { activityFrame, dockSummary, dockSummaryParts, expandDock, nowFrame } from "./rails";
+import { readSavedData } from "./savedData";
+import {
+  backgroundPosture,
+  WORK_POSTURE_MARKER,
+  WORK_POSTURE_QUIET_MARKER,
+} from "./scenarios/backgroundPosture";
+import { cardLeave, cardReply, pager, showCard, stageAtRest } from "./stack";
 import { pressKey, pressWindowKey, runFromSearch } from "./windowKeys";
 
 /**
@@ -468,6 +479,159 @@ test("with one project and an idle workspace the top bar shows no pill, and a wo
       await expect(page.locator("[data-project-focus-option]")).toHaveCount(3);
     });
   } finally {
+    await launched.close();
+  }
+});
+
+/**
+ * In infinitary: a crewmate waiting on its checks, one with nothing
+ * continuing, and one whose decision waits on the captain.
+ */
+function seedSplit(userDataDir: string): void {
+  const db = openDatabase(userDataDir);
+  const now = Date.now();
+  for (const project of PROJECTS.slice(0, 2))
+    seedProject(db, {
+      id: project.repoId,
+      path: repo(join(userDataDir, project.name)),
+      name: project.name,
+      setupKind: "clone",
+      origin: `https://github.com/o/${project.name}.git`,
+      runsOn: null,
+      delivery: "direct-pr",
+      addedAt: now,
+      key: project.key,
+    });
+  seedHostedOrigins(db, userDataDir);
+  const tasks = new TaskService({ db, strict: true });
+  for (const [id, title] of [
+    ["checks", "Check the harbour map"],
+    ["rested", "Draw the harbour map"],
+    ["choice", "Choose the harbour map"],
+  ] as const) {
+    const worktreeDir = join(userDataDir, "worktrees", id);
+    mkdirSync(worktreeDir, { recursive: true });
+    seedTask(tasks, { id, title, repoId: "repo-inf", status: "idle", worktreeDir });
+  }
+  const head = repo(join(userDataDir, "worktrees", "checks"));
+  const sha = execFileSync("git", ["-C", head, "rev-parse", "HEAD"], { encoding: "utf8" }).trim();
+  seedDelivery(tasks, "checks", {
+    mode: "direct-pr",
+    prNumber: 57,
+    headSha: sha,
+    ci: "pending",
+    ciWatch: armWatch(undefined, sha, now),
+  });
+  new CardStore(db).upsert({
+    id: "card-choice",
+    taskId: "choice",
+    author: "crewmate",
+    title: "Which map should we use?",
+    meta: "crewmate",
+    body: "<p>Choose the map.</p>",
+    priority: 50,
+    actions: [
+      { id: "harbour", label: "Harbour map", default: true },
+      { id: "bay", label: "Bay map" },
+    ],
+    status: "ready",
+    createdAt: now,
+  });
+  db.close();
+}
+
+const count = (page: Page, which: string): Locator =>
+  pill(page).locator(`[data-pf-count="${which}"]`);
+
+test("the pill and the collapsed Tasks summary count crew working now apart from idle Working, as the stage paints them", async () => {
+  // INF-9261's plan, the captain's "Split by color: ember counts crew
+  // working now, cyan the rest": the background job is the one ember
+  // crewmate; the checks wait, banked cyan, and the crewmate with nothing
+  // continuing count idle; the decision counts waiting on you.
+  test.setTimeout(180_000);
+  const userDataDir = scratchDir("infinitary-project-focus-split-");
+  seedSplit(userDataDir);
+  const launched = await launchApp({
+    userDataDir,
+    scenarios: [backgroundPosture],
+    withMockProvider: true,
+  });
+  const { app, page } = launched;
+  const words = `website ${WORK_POSTURE_MARKER} ${WORK_POSTURE_QUIET_MARKER}`;
+  let jobDir: string | undefined;
+  try {
+    await resizeWindow(app, page, { width: 1440, height: 900 });
+    await expect(pill(page)).toContainText("All projects");
+    const input = promptInput(page);
+    await input.fill(`${SPAWN_PROMPT_MARKER} ${words}`);
+    await pressKey(input, "Enter");
+    const job = async () =>
+      (await page.evaluate(() => window.infinitary.tasks.board())).tasks.find((task) =>
+        task.title.includes(WORK_POSTURE_MARKER),
+      );
+    await expect
+      .poll(async () => (await job())?.workPosture, { timeout: 30_000 })
+      .toEqual({ state: "active", reason: "job" });
+    const jobId = (await job())?.id;
+    jobDir = readSavedData(
+      userDataDir,
+      (db) =>
+        (
+          db.prepare("SELECT worktree_dir AS dir FROM tasks WHERE id = ?").get(jobId) as {
+            dir: string;
+          }
+        ).dir,
+    );
+    await waitForFirstmateIdle(page);
+
+    const pictures = process.env.FM_SPLIT_PICTURES;
+    if (pictures) {
+      mkdirSync(pictures, { recursive: true });
+      await regionShot(pill(page), join(pictures, "pill-folded.png"));
+      await regionShot(dockSummary(page, "now"), join(pictures, "tasks-summary.png"));
+      await pressWindowKey(app, "p", ["meta", "shift"]);
+      await expect(row(page)).toBeVisible();
+      await regionShot(row(page), join(pictures, "pill-open.png"));
+      await page.screenshot({ path: join(pictures, "window.png") });
+      await page.keyboard.press("Escape");
+      await expect(row(page)).toHaveCount(0);
+    }
+
+    await expect(count(page, "waiting")).toHaveText("1");
+    await expect(count(page, "working")).toHaveText("1");
+    await expect(count(page, "idle")).toHaveText("2");
+    await expect(pill(page)).toHaveAttribute("aria-label", /1 waiting on you · 1 working · 2 idle/);
+    await expect
+      .poll(() => dockSummaryParts(page, "now"))
+      .toEqual(["1 waiting", "1 working", "2 idle"]);
+    // The stage paints the job's crewmate ember, and only it; its spoken
+    // count keeps the checks wait among the working (INF-676). The stage
+    // is hidden while a card is shown, so the decision is put away first;
+    // it still waits on the captain.
+    await cardLeave(page).click();
+    await stageAtRest(page);
+    await expect(count(page, "waiting")).toHaveText("1");
+    await expect.poll(() => emberCrew(page)).toBe(1);
+    await expect(page.locator('canvas[data-crew-layer="near"]')).toHaveAttribute(
+      "aria-label",
+      /2 working/,
+    );
+    // Each project's pill splits the same way.
+    await pressWindowKey(app, "p", ["meta", "shift"]);
+    await expect(row(page)).toBeVisible();
+    const optionCount = (key: string, which: string) =>
+      option(page, key).locator(`[data-pf-count="${which}"]`);
+    await expect(optionCount("INF", "waiting")).toHaveText("1");
+    await expect(optionCount("INF", "working")).toHaveCount(0);
+    await expect(optionCount("INF", "idle")).toHaveText("2");
+    await expect(optionCount("WEB", "working")).toHaveText("1");
+    await expect(optionCount("WEB", "idle")).toHaveCount(0);
+    await page.keyboard.press("Escape");
+    await expect(row(page)).toHaveCount(0);
+    if (process.env.FM_SPLIT_HERO)
+      await heroShot(app, page, { region: pill(page), name: "project-pill-split-counts" });
+  } finally {
+    if (jobDir) writeFileSync(join(jobDir, ".posture-release"), "done");
     await launched.close();
   }
 });

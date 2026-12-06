@@ -1,7 +1,15 @@
 import type { AccountView } from "@shared/accounts";
+import { bandOf, SPEND_BANDS } from "@shared/quotaSignals";
 import type { ComputerSignIns } from "@shared/signIns";
 import { describe, expect, it } from "vitest";
-import { computerBoardModels, computerPool, heldThere, servesOnComputer } from "./computerPool";
+import { choiceOver, computerSelectors } from "../../../tests/helpers/accountSelectors";
+import { heldThere } from "../computers/accountChoice";
+import { effectiveFromProvider } from "../quota/catalog";
+import {
+  actualComputerPool as actualPoolBy,
+  computerBoardModels,
+  computerPool as poolBy,
+} from "./computerPool";
 import { route } from "./routingEngine";
 
 /**
@@ -21,6 +29,34 @@ const CATALOG = [
   { provider: "anthropic-claude", id: "claude-opus-5-5", name: "Claude Opus 5.5" },
   { provider: "anthropic-claude", id: "claude-sonnet-5-5", name: "Claude Sonnet 5.5" },
 ];
+
+/** A computer's pool, its accounts bound by that computer's selector, as the home binds them. */
+const computerPool = (
+  who: string,
+  signIns: ComputerSignIns | null | undefined,
+  catalog: Parameters<typeof poolBy>[2],
+  nowMs: number,
+) =>
+  poolBy(
+    who,
+    signIns,
+    catalog,
+    nowMs,
+    choiceOver(who, signIns, () => nowMs),
+  );
+const actualComputerPool = (
+  who: string,
+  signIns: ComputerSignIns | null,
+  catalog: Parameters<typeof actualPoolBy>[2],
+  nowMs: number,
+) =>
+  actualPoolBy(
+    who,
+    signIns,
+    catalog,
+    nowMs,
+    choiceOver(who, signIns, () => nowMs),
+  );
 
 function account(id: string, providerId: string, extra: Partial<AccountView> = {}): AccountView {
   return {
@@ -142,6 +178,175 @@ describe("computerPool", () => {
     expect(pool.accounts.get("xai")).toBe("acct_grok_a");
   });
 
+  // INF-8204, the captain's claude-moves answer: a computer that runs work ranks its Claude
+  // accounts as this Mac ranks its own, by the pin, then the allowance band of its own reading.
+  it("ranks a computer's Claude accounts by the pin, then the room each has there", () => {
+    const reading = (accountId: string, percentRemaining: number) => ({
+      provider: "claude",
+      label: "Claude",
+      accountId,
+      status: "ok" as const,
+      stale: false,
+      // A reset ahead in a known cycle gives the reading a spend priority, as a real one has.
+      windows: [
+        {
+          id: "five_hour",
+          label: "5h",
+          percentRemaining,
+          resetsAtMs: NOW + 3_600_000,
+          windowSeconds: 5 * 3600,
+        },
+      ],
+    });
+    const quota = {
+      generatedAt: new Date(NOW).toISOString(),
+      fetchedAt: NOW,
+      providers: [reading("acct_low", 5), reading("acct_room", 70)],
+    };
+    const models = [{ provider: "anthropic-claude", id: "claude-opus-5-5" }];
+    const there = (low: Partial<AccountView>) => ({
+      ...said(
+        [account("acct_low", "anthropic-claude", low), account("acct_room", "anthropic-claude")],
+        quota,
+      ),
+      served: [
+        { accountId: "acct_low", models },
+        { accountId: "acct_room", models },
+      ],
+    });
+    const unpinned = actualComputerPool("Mac mini", there({}), CATALOG, NOW);
+    expect(unpinned?.accounts.get("anthropic-claude")).toBe("acct_room");
+    expect(unpinned?.modelAccounts.get("anthropic-claude/claude-opus-5-5")).toBe("acct_room");
+    const pinned = actualComputerPool("Mac mini", there({ pinned: true }), CATALOG, NOW);
+    expect(pinned?.modelAccounts.get("anthropic-claude/claude-opus-5-5")).toBe("acct_low");
+  });
+
+  // The same rule across many computers: one to four Claude accounts, each read at any
+  // allowance or not read, with or without a pin. Fixed seed, so the run is deterministic.
+  // A spent account, pinned or not, is passed over, as this Mac passes over its own (`selectAccount`).
+  it("binds the pinned account there while it has room, else never one in a worse allowance band than another with room", () => {
+    let seed = 8204;
+    const next = (n: number) => {
+      seed = (seed * 1103515245 + 12345) % 2 ** 31;
+      // The high bits: a power-of-two modulus leaves the low ones short cycles.
+      return Math.floor(seed / 2 ** 16) % n;
+    };
+    const models = [{ provider: "anthropic-claude", id: "claude-opus-5-5" }];
+    for (let round = 0; round < 500; round += 1) {
+      const count = 1 + next(4);
+      const pin = next(count + 1);
+      const ids = Array.from({ length: count }, (_, i) => `acct_${i}`);
+      const providers = ids.flatMap((accountId) => {
+        const percent = next(12);
+        if (percent === 11) return [];
+        return [
+          {
+            provider: "claude",
+            label: "Claude",
+            accountId,
+            status: "ok" as const,
+            stale: false,
+            windows: [
+              {
+                id: "five_hour",
+                label: "5h",
+                percentRemaining: percent * 10,
+                resetsAtMs: NOW + (1 + next(5)) * 3_600_000,
+                windowSeconds: 5 * 3600,
+              },
+            ],
+          },
+        ];
+      });
+      const signIns = {
+        ...said(
+          ids.map((id, i) => account(id, "anthropic-claude", { pinned: i === pin })),
+          { generatedAt: new Date(NOW).toISOString(), fetchedAt: NOW, providers },
+        ),
+        served: ids.map((accountId) => ({ accountId, models })),
+      };
+      const bound = actualComputerPool("Mac mini", signIns, CATALOG, NOW)?.modelAccounts.get(
+        "anthropic-claude/claude-opus-5-5",
+      );
+      const spent = (id: string) =>
+        effectiveFromProvider(
+          providers.find((row) => row.accountId === id),
+          NOW,
+        ).effectivePercentRemaining === 0;
+      if (pin < count && !spent(`acct_${pin}`)) {
+        expect(bound).toBe(`acct_${pin}`);
+        continue;
+      }
+      const band = (id: string | undefined) =>
+        SPEND_BANDS.indexOf(
+          bandOf(
+            effectiveFromProvider(
+              providers.find((row) => row.accountId === id),
+              NOW,
+            ),
+          ),
+        );
+      for (const id of ids.filter((id) => !spent(id)))
+        expect(band(bound)).toBeLessThanOrEqual(band(id));
+    }
+  });
+
+  // INF-8853: on a computer that runs work, every Claude sign-in sat at or under 10% of
+  // its weekly allowance, so all shared the near-floor band, and the spent one (0%,
+  // resetting soonest) had the highest spend priority. Opus was bound to it, read as
+  // spent, and a review that asked for Opus found "no serveable catalog model".
+  it("passes over a spent sign-in that resets soonest when every sign-in is near the floor, and routes to a model there", () => {
+    const DAY = 86_400_000;
+    const weekly = (accountId: string, percentRemaining: number, resetsInDays: number) => ({
+      provider: "claude",
+      label: "Claude",
+      accountId,
+      status: "ok" as const,
+      stale: false,
+      windows: [
+        {
+          id: "seven_day",
+          label: "7d",
+          percentRemaining,
+          resetsAtMs: NOW + resetsInDays * DAY,
+          windowSeconds: 7 * 86_400,
+        },
+      ],
+    });
+    const ids = ["acct_spent", "acct_gmail", "acct_four", "acct_three"];
+    const models = [{ provider: "anthropic-claude", id: "claude-opus-5-5" }];
+    const signIns = {
+      ...said(
+        ids.map((id) => account(id, "anthropic-claude")),
+        {
+          generatedAt: new Date(NOW).toISOString(),
+          fetchedAt: NOW,
+          providers: [
+            weekly("acct_spent", 0, 0.5),
+            weekly("acct_gmail", 6, 3),
+            weekly("acct_four", 4, 4),
+            weekly("acct_three", 3, 5),
+          ],
+        },
+      ),
+      served: ids.map((accountId) => ({ accountId, models })),
+    };
+    const pool = actualComputerPool("Mac mini", signIns, CATALOG, NOW);
+    const bound = pool?.modelAccounts.get("anthropic-claude/claude-opus-5-5");
+    expect(bound).not.toBe("acct_spent");
+    expect(["acct_gmail", "acct_four", "acct_three"]).toContain(bound);
+    const opus = pool?.catalog.find((model) => model.id === "claude-opus-5-5");
+    expect(opus?.effectivePercentRemaining).toBeGreaterThan(0);
+    const routed = route({
+      catalog: pool?.catalog ?? [],
+      available: pool?.available ?? [],
+      slotted: [{ provider: "anthropic-claude", id: "claude-opus-5-5", slot: "medium" }],
+      pins: [],
+      bucket: "medium",
+    });
+    expect(routed.choice).toEqual({ provider: "anthropic-claude", id: "claude-opus-5-5" });
+  });
+
   it("carries the allowance as that computer read it, and none it did not read", () => {
     const pool = computerPool(
       "Mac mini",
@@ -181,23 +386,18 @@ describe("computerPool", () => {
       stale: false,
       windows: [{ id: "five_hour", label: "5h", percentRemaining }],
     });
-    const pool = computerPool(
-      "Mac mini",
-      said([account("acct_spent", "openai-codex"), account("acct_left", "openai-codex")], {
+    const signIns = said(
+      [account("acct_spent", "openai-codex"), account("acct_left", "openai-codex")],
+      {
         generatedAt: new Date(NOW).toISOString(),
         fetchedAt: NOW,
         providers: [reading("acct_spent", 0), reading("acct_left", 60)],
-      }),
-      CATALOG,
-      NOW,
+      },
     );
     const sol = { provider: "openai-codex", id: "gpt-6-sol" };
-    const listed = {
-      ...pool,
-      servedBy: new Map([["openai-codex/gpt-6-sol", new Set(["acct_spent", "acct_left"])]]),
-    };
-    expect(servesOnComputer(listed, "acct_spent", sol, NOW)).toBe(false);
-    expect(servesOnComputer(listed, "acct_left", sol, NOW)).toBe(true);
+    const there = computerSelectors(() => signIns, { now: () => NOW }).at("Mac mini");
+    expect(there.servesNow("acct_spent", sol, null)).toBe(false);
+    expect(there.servesNow("acct_left", sol, null)).toBe(true);
   });
 
   it("serves nothing for a computer that has said nothing", () => {
@@ -252,6 +452,98 @@ describe("computerPool", () => {
         bucket: "medium",
       }).choice,
     ).toBeUndefined();
+  });
+
+  // A work computer's custom connection with an allowance reader (docs/custom-api.md,
+  // "An allowance reader"): routing reads the room that computer's reader read,
+  // and a connection with no reading, or a reader that read nothing, stays unknown, never 0%.
+  it("ranks a computer's custom connection by the reading its allowance reader took there, and leaves one with no reading or a failed reader unknown", () => {
+    const provider = "fm-custom-0123456789abcdef";
+    const hub = account("acct_hub", provider, { kind: "api_key" });
+    const view = {
+      accountId: "acct_hub",
+      label: "Team hub",
+      baseUrl: "https://hub.example.test/v1",
+      mode: "public" as const,
+      protocol: "openai-completions" as const,
+      keyPresent: false,
+      noKey: false,
+      headers: [],
+      enabled: true,
+      allowStorageDefault: false,
+      certificates: [],
+      tokenCommand: { command: "~/bin/company-token", refreshSeconds: 300 },
+      allowanceReader: "~/bin/hub-allowance",
+      models: [
+        {
+          id: "hub-model",
+          context: 200_000,
+          output: 4096,
+          checked: true,
+          state: "checked" as const,
+        },
+      ],
+    };
+    const served = [{ accountId: "acct_hub", models: [{ provider, id: "hub-model" }] }];
+    const read = said([hub], {
+      generatedAt: new Date(NOW).toISOString(),
+      fetchedAt: NOW,
+      providers: [
+        {
+          provider,
+          label: "Team hub",
+          accountId: "acct_hub",
+          status: "ok",
+          stale: false,
+          measuredAt: NOW,
+          windows: [{ id: "seven_day", label: "weekly", percentRemaining: 62 }],
+        },
+      ],
+    });
+    read.custom = [view];
+    read.served = served;
+    const unread = said([hub]);
+    unread.custom = [view];
+    unread.served = served;
+    // What that computer sends home when its reader printed no reading (`readerOutcome`).
+    const failed = said([hub], {
+      generatedAt: new Date(NOW).toISOString(),
+      fetchedAt: NOW,
+      providers: [
+        {
+          provider,
+          label: "Team hub",
+          accountId: "acct_hub",
+          status: "unavailable",
+          stale: false,
+          reason: "reader_unreadable",
+          windows: [],
+        },
+      ],
+    });
+    failed.custom = [view];
+    failed.served = served;
+    for (const pool of [
+      computerPool("Work computer", read, CATALOG, NOW),
+      actualComputerPool("Work computer", read, CATALOG, NOW),
+    ])
+      expect(pool?.catalog).toMatchObject([
+        { provider, id: "hub-model", effectivePercentRemaining: 62 },
+      ]);
+    for (const pool of [
+      computerPool("Work computer", unread, CATALOG, NOW),
+      actualComputerPool("Work computer", unread, CATALOG, NOW),
+    ]) {
+      expect(pool?.available).toEqual([{ provider, id: "hub-model" }]);
+      expect(pool?.catalog).toEqual([]);
+    }
+    for (const pool of [
+      computerPool("Work computer", failed, CATALOG, NOW),
+      actualComputerPool("Work computer", failed, CATALOG, NOW),
+    ])
+      expect(pool?.catalog.map((model) => model.effectivePercentRemaining ?? "unknown")).toEqual([
+        "unknown",
+      ]);
   });
 
   it("takes a computer's own list for a provider this Mac's catalog lacks", () => {

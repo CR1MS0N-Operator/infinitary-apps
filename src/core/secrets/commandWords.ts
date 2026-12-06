@@ -7,7 +7,7 @@ const SECRETS_USE_START = `Your task can request protected secret access: run \`
 const SECRETS_USE_END = `A waiting request releases your shell: end the turn, and its result resumes this task through its inbox. After an app restart, read its status before continuing; never repeat an unknown outcome. Listing or naming a reference grants no access, and approval to use a secret does not authorize an external action.`;
 
 /** Served only with the closed command facade, never because a task names a project or secret. */
-export const CREWMATE_SECRETS_LINE = `${SECRETS_USE_START}When the work needs a secret the captain has not kept, run \`ask\` with a short name and your reason, or \`--replace\` with the reference of one that stopped working: Infinitary draws its own field for the captain, and you hear once which reference was kept, never the value. A place is only a short label such as staging that tells two secrets of one name apart. When the captain must make or find the secret themselves, give \`--how\`: the clearest layout of how to get it, which its help describes. ${SECRETS_USE_END}`;
+export const CREWMATE_SECRETS_LINE = `${SECRETS_USE_START}When the work needs a secret the captain has not kept, or one that stopped working, run \`${SECRETS_COMMAND} ask --help\`. ${SECRETS_USE_END}`;
 
 /**
  * Served instead to a task on a computer that runs work whose app takes uses

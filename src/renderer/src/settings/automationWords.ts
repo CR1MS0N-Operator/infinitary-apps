@@ -37,6 +37,12 @@ export type RuleForm = {
   /** An IANA zone; empty for a daily rule made before time zones, which follows this computer's clock. */
   timeZone: string;
   at: string;
+  /**
+   * A saved one-time rule's instant. `at` holds it only to the local minute
+   * and cannot tell a repeated hour's two copies apart, so while `at` still
+   * reads as this instant the save keeps it (docs/automation.md, "Timing").
+   */
+  savedAt?: number;
   /** An event rule's event, as `integration/event`; empty for none picked. */
   event: string;
   filter: Record<string, string>;
@@ -105,6 +111,7 @@ export function formOf(rule: AutomationRule): RuleForm {
     // A daily rule without a zone keeps following this computer's clock until one is picked.
     timeZone: calendar ? (spec.timeZone ?? "") : blank.timeZone,
     at: spec.kind === "once" ? localInput(spec.at) : "",
+    ...(spec.kind === "once" ? { savedAt: spec.at } : {}),
     event: spec.kind === "event" ? `${spec.integration}/${spec.event}` : "",
     filter: spec.kind === "event" ? (spec.filter ?? {}) : {},
     waitsFor: spec.kind === "event" ? (spec.waitsFor ?? "") : "",
@@ -175,6 +182,9 @@ export function specOf(form: RuleForm): AutomationSpec | string {
       ...alsoAt,
       timeZone: form.timeZone || hereZone(),
     };
+  }
+  if (form.savedAt !== undefined && form.at === localInput(form.savedAt)) {
+    return { kind: "once", at: form.savedAt };
   }
   const at = new Date(form.at).getTime();
   if (!form.at || Number.isNaN(at)) return m.settingsAutomationPickDateTime();

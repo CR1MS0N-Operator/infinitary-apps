@@ -153,11 +153,9 @@ test("paging away from a task record and back keeps its reading place", async ()
       .evaluate((el) => (el as HTMLElement).click());
     await pressRow(page, a.key);
     await expect(recordCard(page)).toHaveAttribute("data-task-record", a.id);
-    // The record appears once its body frame has drawn, and until then it is
-    // unseen and takes no pointer (docs/renderer.md). Opened before then, its
-    // words push that frame out of view, where the Mac does not draw it, so
-    // the record appears only when its hold ends and a wheel turn meanwhile
-    // scrolls nothing. The captain opens the words on the record they see.
+    // The record appears once it is ready, and until then it is unseen and
+    // takes no pointer (docs/renderer.md), so a wheel turn meanwhile scrolls
+    // nothing. The captain opens the words on the record they see.
     await expect(shownEntry(page)).toHaveCSS("opacity", "1");
     await recordCard(page)
       .locator('[data-record-section="words"] > summary')

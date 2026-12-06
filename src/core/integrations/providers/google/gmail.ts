@@ -78,15 +78,26 @@ const lineSchema = z
   .regex(/^[^\r\n]*$/, "one line, with no line breaks");
 const addressSchema = lineSchema.min(1);
 
-const outgoingSchema = z.strictObject({
-  to: z.array(addressSchema).min(1),
-  cc: z.array(addressSchema).optional(),
-  subject: lineSchema.optional(),
-  /** Plain text. */
-  body: z.string(),
-  /** A message id: the new one is its reply, in its thread. */
-  reply_to: messageIdSchema.optional(),
-});
+/**
+ * A reply names its subject: reading the mail it answers for one is a Gmail
+ * read Google asks the person about, a second question for one send (INF-9048).
+ */
+const outgoingSchema = z
+  .strictObject({
+    to: z.array(addressSchema).min(1),
+    cc: z.array(addressSchema).optional(),
+    subject: lineSchema.optional(),
+    /** Plain text. */
+    body: z.string(),
+    /** A message id: the new one is its reply, in its thread. */
+    reply_to: messageIdSchema.optional(),
+  })
+  .refine((value) => value.reply_to === undefined || value.subject !== undefined, {
+    path: ["subject"],
+    // i18n-exempt: words served to the crew, which stay English
+    message:
+      "a reply names its subject: Re: and the subject search_mail or read_message lists for the message it answers. The app reads no mail to make one",
+  });
 type Outgoing = z.infer<typeof outgoingSchema>;
 
 const labelSchema = z.string().min(1).max(225);
@@ -151,6 +162,8 @@ export const GMAIL_ACTIONS: readonly IntegrationActionSpec[] = [
     label: "Draft a message",
     effect: "changes",
     description:
+      "Write a draft in the captain's Gmail; nothing is sent. to and cc are addresses (Ada Park <ada@example.com>), body is plain text, and reply_to, a message's id, makes it a reply in that message's thread; a reply names its subject too, Re: and the subject search_mail or read_message lists for that message. Its approval state controls whether the host asks.",
+    earlier:
       "Write a draft in the captain's Gmail; nothing is sent. to and cc are addresses (Ada Park <ada@example.com>), body is plain text, and reply_to, a message's id, makes it a reply in that message's thread, with Re: and its subject when no subject is given. Its approval state controls whether the host asks.",
     input: outgoingSchema,
   },
@@ -160,6 +173,8 @@ export const GMAIL_ACTIONS: readonly IntegrationActionSpec[] = [
     effect: "sends",
     scope: recipientsScope,
     description:
+      "Send a message from the captain's Gmail, with the same input as draft_message, so a reply names its subject. Where Gmail's server offers no sending to the account, it writes the draft instead, sends nothing and says so. Its approval state controls whether the host asks before sending.",
+    earlier:
       "Send a message from the captain's Gmail, with the same input as draft_message. Where Gmail's server offers no sending to the account, it writes the draft instead, sends nothing and says so. Its approval state controls whether the host asks before sending.",
     input: outgoingSchema,
   },
@@ -319,21 +334,12 @@ function plainAddress(address: string): string {
   return (/<([^<>]*)>\s*$/.exec(address)?.[1] ?? address).trim();
 }
 
-/** A new message's fields as create_draft and send_message take them, with Re: and its subject for a reply. */
-async function outgoing(gmail: GoogleTool, input: Outgoing): Promise<Record<string, unknown>> {
-  let subject = input.subject;
-  if (input.reply_to && subject === undefined) {
-    const original = (await gmail("get_message", {
-      messageId: input.reply_to,
-      messageFormat: "MINIMAL",
-    })) as Message;
-    const theirs = original.subject ?? "";
-    subject = /^re:/i.test(theirs) ? theirs : `Re: ${theirs}`;
-  }
+/** A new message's fields as create_draft and send_message take them. */
+function outgoing(input: Outgoing): Record<string, unknown> {
   return {
     to: input.to.map(plainAddress),
     ...(input.cc?.length ? { cc: input.cc.map(plainAddress) } : {}),
-    ...(subject !== undefined ? { subject } : {}),
+    ...(input.subject !== undefined ? { subject: input.subject } : {}),
     body: input.body,
     ...(input.reply_to ? { replyToMessageId: input.reply_to } : {}),
   };
@@ -500,11 +506,11 @@ export async function runGmailAction(
       });
     }
     case "draft_message": {
-      const draft = await gmail("create_draft", await outgoing(gmail, input as Outgoing), true);
+      const draft = await gmail("create_draft", outgoing(input as Outgoing), true);
       return answer({ draft: draft.id, id: draft.messageId, thread: draft.threadId });
     }
     case "send_message": {
-      const fields = await outgoing(gmail, input as Outgoing);
+      const fields = outgoing(input as Outgoing);
       // Gmail's server may offer no sending to this account: the message
       // waits as a draft, which sends nothing, and the answer says so.
       if (!(await gmail.lists("send_message"))) {

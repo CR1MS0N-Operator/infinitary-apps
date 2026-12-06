@@ -1,8 +1,6 @@
 import { homedir, userInfo } from "node:os";
-import { isAbsolute, join } from "node:path";
+import { join } from "node:path";
 import {
-  type Launchctl,
-  type Launcher,
   launchctlAt,
   type ServiceManager,
   systemLaunchctl,
@@ -10,6 +8,7 @@ import {
 } from "@core/helper/background";
 import { appLauncher } from "@core/helper/launcher";
 import { type HelperPlace, helperPlace } from "@core/helper/place";
+import { type Launchctl, type Launcher, userConfigHome } from "@core/helper/serviceLifecycle";
 import { windowsAccount } from "@core/helper/windowsTask";
 import { hostEnv } from "@core/hostEnv";
 import { hostPlatform } from "@core/platform";
@@ -51,8 +50,19 @@ const CARRIED_STAND_INS: readonly string[] = [
 
 export type WorkContext = {
   place: HelperPlace;
-  /** The background starts this app again as it was started here. */
+  /**
+   * The background starts this app again as it was started here, for work
+   * from another computer: the program itself, never the Ubuntu, Fedora or
+   * Arch package's launcher (`appLauncher`'s `program`).
+   */
   launcher: Launcher;
+  /**
+   * How the person's own run agent starts this app (./commandStarter.ts):
+   * through the package's launcher, which turns Chromium's sandbox off only
+   * where it cannot start, as in a container (docs/linux-packages.md, "The
+   * sandbox").
+   */
+  personLauncher: Launcher;
   /** Null when nothing may be set up in the background, as in a test. */
   serviceManager: ServiceManager | null;
   backgroundEnv: Readonly<Record<string, string>>;
@@ -111,17 +121,19 @@ export function workContext(isolatedUserData?: string): WorkContext {
           ? settingFrom(env, "SCHTASKS")
           : settingFrom(env, "LAUNCHCTL")
       )?.trim();
+  const starts = {
+    packaged: app.isPackaged,
+    platform,
+    execPath: process.execPath,
+    appDir: app.getAppPath(),
+    resourcesDir: process.resourcesPath,
+    env,
+  };
   return {
     place:
       isolatedUserData && !named ? { ...place, dataDir: join(isolatedUserData, "work") } : place,
-    launcher: appLauncher({
-      packaged: app.isPackaged,
-      platform,
-      execPath: process.execPath,
-      appDir: app.getAppPath(),
-      resourcesDir: process.resourcesPath,
-      env,
-    }),
+    launcher: appLauncher({ ...starts, program: true }),
+    personLauncher: appLauncher(starts),
     serviceManager: standIn
       ? serviceManagerAt(platform, launchctlAt(standIn), env)
       : isolated
@@ -159,7 +171,7 @@ function systemServiceManager(platform: string, env: NodeJS.ProcessEnv): Service
     ? serviceManagerAt(platform, systemSystemctl(systemctl), env)
     : {
         systemctl: async () => ({ ok: false, output: "" }),
-        configHome: join(homedir(), ".config"),
+        configHome: userConfigHome(env, homedir()),
         runtime: () => "unavailable",
       };
 }
@@ -173,11 +185,5 @@ function serviceManagerAt(
   if (platform === "win32")
     return { schtasks: program, account: windowsAccount(env, userInfo().username) };
   if (platform !== "linux") return { launchctl: program };
-  // Where this user's own systemd reads their services: the person's
-  // XDG_CONFIG_HOME when they moved it, else ~/.config.
-  const xdg = env.XDG_CONFIG_HOME?.trim();
-  return {
-    systemctl: program,
-    configHome: xdg && isAbsolute(xdg) ? xdg : join(homedir(), ".config"),
-  };
+  return { systemctl: program, configHome: userConfigHome(env, homedir()) };
 }

@@ -92,6 +92,9 @@ describe("pageAddress", () => {
       ["https://10.1.2.3/", "a private network"],
       ["https://192.168.0.10/", "a private network"],
       ["https://169.254.169.254/latest/meta-data/", "169.254.169.254"],
+      ["https://168.63.129.16/", "168.63.129.16"],
+      ["https://[::ffff:168.63.129.16]/", "not on the internet"],
+      ["https://[64:ff9b::a83f:8110]/", "not on the internet"],
       ["example.com/page", "not a whole web address"],
     ] as const) {
       expect(() => pageAddress(input), input).toThrow(words);
@@ -111,6 +114,7 @@ describe("readPublicPage", () => {
       ["127.0.0.1", "this computer"],
       ["10.0.0.7", "a private network"],
       ["169.254.169.254", "169.254.169.254"],
+      ["168.63.129.16", "168.63.129.16"],
     ] as const) {
       const network = resolvingTo(["93.184.215.14", answer]);
       const refused = await refusal(readPublicPage("https://docs.example.org/", network));

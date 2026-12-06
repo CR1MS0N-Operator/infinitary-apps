@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 import { openInMemoryDatabase } from "../storage/db";
 import { DecisionStore } from "../storage/decisionStore";
 import { type AccountPool, AccountSelector } from "./accountRouter";
+import type { PlacedWorkData } from "./placedWork";
 
 const snapshot = (
   rows: { accountId: string; percent: number | undefined }[],
@@ -97,9 +98,9 @@ describe("AccountSelector", () => {
       decisions: new DecisionStore(openInMemoryDatabase()),
     });
     const terra = { provider: "openai-codex", id: "gpt-6.1-terra" };
-    expect(selector.servesNow("acct_a", terra)).toBe(false);
+    expect(selector.servesNow("acct_a", terra, null)).toBe(false);
     percent = 40;
-    expect(selector.servesNow("acct_a", terra)).toBe(true);
+    expect(selector.servesNow("acct_a", terra, null)).toBe(true);
   });
 
   it("selects the best-headroom account at spawn and records the decision", async () => {
@@ -394,5 +395,200 @@ describe("selecting an account of a provider with no quota reading at all", () =
     expect(row?.account_id).toBe(chosen);
     // The "why this account" record still says something a person can read.
     expect(JSON.parse(row?.reasons_json ?? "[]").length).toBeGreaterThan(0);
+  });
+});
+
+// The captain's ask: an account serves All projects or only Selected
+// projects, and no plan's kind keeps work apart (docs/subscriptions-tab.md,
+// "Use on").
+describe("AccountSelector keeps to each account's Use on", () => {
+  const useOn: Record<string, readonly string[] | undefined> = {
+    seat: ["project-acme"],
+    max: undefined,
+    pro: ["project-home"],
+  };
+  const projects: Record<string, string> = {
+    "task-acme": "project-acme",
+    "task-home": "project-home",
+    "task-other": "project-other",
+  };
+  const limited = (pinned?: string) => ({
+    ...pool([{ id: "seat" }, { id: "max" }, { id: "pro" }], pinned),
+    limitedToSync: (accountId: string) => useOn[accountId],
+  });
+  const selector = (
+    accountPool: AccountPool,
+    flagship: string | null,
+    percents: (number | undefined)[],
+  ) =>
+    new AccountSelector({
+      pool: accountPool,
+      quota: {
+        latest: () =>
+          snapshot([
+            { accountId: "seat", percent: percents[0] },
+            { accountId: "max", percent: percents[1] },
+            { accountId: "pro", percent: percents[2] },
+          ]),
+      },
+      flagshipAccountId: () => flagship,
+      decisions: new DecisionStore(openInMemoryDatabase()),
+      projectOf: (taskId) => projects[taskId] ?? null,
+    });
+
+  it("binds a task only to an account its project may use, whatever has more room", async () => {
+    const accounts = selector(limited(), null, [95, 10, 90]);
+    expect(await accounts.selectForSpawn("task-acme", "openai-codex")).toBe("seat");
+    expect(await accounts.selectForSpawn("task-home", "openai-codex")).toBe("pro");
+    expect(await accounts.selectForSpawn("task-other", "openai-codex")).toBe("max");
+  });
+
+  it("never binds a pinned account whose Use on leaves the project out", async () => {
+    expect(
+      await selector(limited("seat"), null, [95, 10, 0]).selectForSpawn(
+        "task-other",
+        "openai-codex",
+      ),
+    ).toBe("max");
+  });
+
+  // The rule's spent case: the one allowed account is spent, so the task
+  // waits; it binds no left-out account, and routing reads that account spent.
+  it("waits on its own spent account rather than use a left-out one", async () => {
+    const accounts = selector(limited(), null, [95, 0, 95]);
+    expect(await accounts.selectForSpawn("task-other", "openai-codex")).toBeUndefined();
+    const placed: PlacedWorkData = {
+      work: [],
+      samples: [],
+      readings: snapshot([
+        { accountId: "seat", percent: 95 },
+        { accountId: "max", percent: 0 },
+        { accountId: "pro", percent: 95 },
+      ]).providers,
+    };
+    expect(accounts.crewAccount("openai-codex", "gpt-5.5", placed, "task-other")).toBe("max");
+  });
+
+  it("offers a provider to a task only while an account on it may serve the task's project", () => {
+    const only = {
+      ...pool([{ id: "seat" }]),
+      limitedToSync: (accountId: string) => useOn[accountId],
+    };
+    const accounts = selector(only, null, [90]);
+    expect(accounts.servesProject("openai-codex", "task-acme")).toBe(true);
+    expect(accounts.servesProject("openai-codex", "task-home")).toBe(false);
+    expect(accounts.servesProject("openai-codex")).toBe(false);
+  });
+
+  // The model, not only its provider: an allowed sibling that lists another
+  // model does not offer one only a left-out account lists.
+  it("offers a task a model only while an account its project may use serves that model", () => {
+    const accounts = new AccountSelector({
+      pool: limited(),
+      quota: { latest: () => snapshot([]) },
+      accountModels: () => [
+        { accountId: "seat", models: [{ provider: "openai-codex", id: "gpt-6.1-sol" }] },
+        { accountId: "max", models: [{ provider: "openai-codex", id: "gpt-5.5" }] },
+        { accountId: "pro", models: [{ provider: "openai-codex", id: "gpt-5.5" }] },
+      ],
+      flagshipAccountId: () => null,
+      decisions: new DecisionStore(openInMemoryDatabase()),
+      projectOf: (taskId) => projects[taskId] ?? null,
+    });
+    expect(accounts.servesProject("openai-codex", "task-other", "gpt-6.1-sol")).toBe(false);
+    expect(accounts.servesProject("openai-codex", "task-acme", "gpt-6.1-sol")).toBe(true);
+    expect(accounts.servesProject("openai-codex", "task-other", "gpt-5.5")).toBe(true);
+    // A model no account serves is not Use on's to keep.
+    expect(accounts.servesProject("openai-codex", "task-other", "gpt-6.1-luna")).toBe(true);
+  });
+
+  it("moves work that ran out only to an account its project may use", () => {
+    expect(
+      selector(limited(), null, [95, 40, 90]).runOutTarget(
+        "openai-codex",
+        "max",
+        undefined,
+        "project-home",
+      ),
+    ).toBe("pro");
+    expect(
+      selector(limited(), null, [95, 0, 90]).runOutTarget(
+        "openai-codex",
+        "max",
+        undefined,
+        "project-other",
+      ),
+    ).toBeUndefined();
+    // An account with no reading still takes it (INF-8296's plan).
+    expect(
+      selector(limited(), null, [95, 0, undefined]).runOutTarget(
+        "openai-codex",
+        "max",
+        undefined,
+        "project-home",
+      ),
+    ).toBe("pro");
+    // A spent allowance the pool still holds on "pro", whatever its reading says.
+    expect(
+      selector({ ...limited(), heldSpent: (id) => id === "pro" }, null, [95, 40, 90]).runOutTarget(
+        "openai-codex",
+        "max",
+        undefined,
+        "project-home",
+      ),
+    ).toBeUndefined();
+  });
+
+  it("offers the captain room only on an account the waiting work's project may use", () => {
+    expect(
+      selector(limited(), null, [95, 0, 40]).roomElsewhere("openai-codex", "max", "project-home"),
+    ).toBe("pro");
+    expect(
+      selector(limited(), null, [95, 0, 40]).roomElsewhere("openai-codex", "max", "project-other"),
+    ).toBeUndefined();
+  });
+
+  it("keeps a resumed task on its account only while that account's Use on still allows it", async () => {
+    const accounts = selector(limited(), null, [95, 40, 90]);
+    expect(await accounts.reselectForResume("task-acme", "seat")).toEqual({
+      accountId: "seat",
+      changed: false,
+    });
+    const moved = await accounts.reselectForResume("task-other", "seat");
+    expect(moved.accountId).not.toBe("seat");
+  });
+
+  // The same ask: a resume whose only serving account now leaves its project out binds no
+  // account and says Use on is why, so the reopen waits instead of opening accountless; one
+  // whose provider's account is merely off is not Use on's to wait for.
+  it("binds no account at resume once Use on leaves the project its last serving account, and says so", async () => {
+    const db = openInMemoryDatabase();
+    for (const task of ["task-other", "task-acme"])
+      db.prepare(
+        "INSERT INTO decisions (kind, task_id, provider, model, bucket, reasons_json, at) VALUES ('routing', ?, ?, ?, ?, ?, ?)",
+      ).run(task, "openai-codex", "gpt-5.5", "medium", "[]", Date.now());
+    let enabled = true;
+    const accounts = new AccountSelector({
+      pool: {
+        ...pool([{ id: "seat" }]),
+        list: (providerId?: string) =>
+          providerId === undefined || providerId === "openai-codex"
+            ? [{ id: "seat", providerId: "openai-codex", label: "seat", enabled }]
+            : [],
+        limitedToSync: (accountId: string) => useOn[accountId],
+      },
+      quota: { latest: () => snapshot([{ accountId: "seat", percent: 90 }]) },
+      flagshipAccountId: () => null,
+      decisions: new DecisionStore(db),
+      projectOf: (taskId) => projects[taskId] ?? null,
+    });
+    expect(await accounts.reselectForResume("task-other", "seat")).toMatchObject({
+      changed: true,
+      leftOut: true,
+    });
+    expect((await accounts.reselectForResume("task-other", "seat")).accountId).toBeUndefined();
+    expect((await accounts.reselectForResume("task-acme", "seat")).leftOut).toBeUndefined();
+    enabled = false;
+    expect(await accounts.reselectForResume("task-other", "seat")).not.toHaveProperty("leftOut");
   });
 });

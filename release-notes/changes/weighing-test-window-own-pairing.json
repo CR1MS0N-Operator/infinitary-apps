@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "weighing-test-window-own-pairing",
+      "reason": "The connection weighing test pairs its computer window as a device of its own, since a device's first system now fixes whether it is a phone; no app behavior changes."
+    }
+  ]
+}

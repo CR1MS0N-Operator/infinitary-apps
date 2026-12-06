@@ -2,6 +2,8 @@ import { z } from "zod";
 import type { ActionLine } from "./actions";
 import { isServerIntegration, SERVER_INTEGRATION_KINDS } from "./forgeKinds";
 import { FORGE_HOST_NAME } from "./forges";
+import { inLanguage } from "./i18n/current.ts";
+import { SOURCE_LANGUAGE } from "./i18n/languages.ts";
 import * as m from "./i18n/messages.generated.ts";
 import {
   INBOX_WORDS,
@@ -15,6 +17,23 @@ import {
   integrationKindSchema,
   integrationMcpAddSchema,
 } from "./integrations";
+
+/**
+ * Each server's offer goes up under its own card, so two offered in one
+ * turn never revise one card into the other (INF-8837): the id names the
+ * server by a 64-bit FNV-1a digest of its name and address, encoded as one
+ * JSON pair so no two servers spell the same input. It is the same on every
+ * ask for that server, so asking again still revises its card. This runs
+ * where node:crypto does not, and the card id caps its length.
+ */
+function mcpOfferCardId(server: { name: string; runs: string }): string {
+  let hash = 0xcbf29ce484222325n;
+  for (const byte of new TextEncoder().encode(JSON.stringify([server.name, server.runs]))) {
+    hash ^= BigInt(byte);
+    hash = (hash * 0x100000001b3n) & 0xffffffffffffffffn;
+  }
+  return `app-integration-add-mcp-${hash.toString(16).padStart(16, "0")}`;
+}
 
 /**
  * The first mate's offer of an MCP server that asks for a sign-in: the
@@ -34,7 +53,7 @@ function mcpSignInOffer(v: Record<string, unknown>, view: IntegrationsView) {
     throw new Error("MCP servers cannot be added in this version of the app.");
   const item = `mcp?${new URLSearchParams({ name: server.name, runs: server.runs })}`;
   return {
-    cardId: "app-integration-add-mcp",
+    cardId: mcpOfferCardId(server),
     title: m.integrationsMcpAdd({ name: server.name }),
     paragraphs: [m.integrationsMcpOfferBody({ name: server.name }), m.integrationsMcpOfferOpen()],
     label: m.integrationsMcpOfferButton(),
@@ -97,12 +116,17 @@ export const integrationLines = {
       // The inbox signs in to nothing: its card opens its switch (INF-5348).
       if (kind === "inbox") {
         if (v.host) throw new Error(`${name} takes no host.`);
+        // The refusal and the offer's sentences are English, so the command's words stay English in them.
+        const inbox = inLanguage(SOURCE_LANGUAGE, () => ({
+          title: INBOX_WORDS.title,
+          intro: INBOX_WORDS.intro,
+        }));
         if (view.integrations.some((row) => row.kind === "inbox" && !row.paused))
-          throw new Error(`${INBOX_WORDS.title} is already on; integrations lists it.`);
+          throw new Error(`${inbox.title} is already on; integrations lists it.`);
         return {
           cardId: "app-integration-add-inbox",
-          title: `Turn on the ${INBOX_WORDS.title}`,
-          paragraphs: [INBOX_WORDS.intro, `Open Integrations and turn on ${INBOX_WORDS.title}.`],
+          title: `Turn on the ${inbox.title}`,
+          paragraphs: [inbox.intro, `Open Integrations and turn on ${inbox.title}.`],
           label: "Open Integrations",
           decline: "Not now",
           arrival: { section: "integrations", item: "inbox" },

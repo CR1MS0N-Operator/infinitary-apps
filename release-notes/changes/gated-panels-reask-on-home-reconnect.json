@@ -1,0 +1,14 @@
+{
+  "entries": [
+    {
+      "id": "gated-panels-reask-on-home-reconnect",
+      "kind": "fix",
+      "area": "other",
+      "title": "Batches and Knowledge panels still appear after a slow start",
+      "body": "When Infinitary opened while the first mate was still starting up, the Batches and Knowledge panels could stay missing until you quit and reopened the window. The window now checks both panels again once it catches up or reconnects, so they appear on their own.",
+      "noPicture": "Neither panel's appearance changed; this fix restores them when the window reconnects after a slow start.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

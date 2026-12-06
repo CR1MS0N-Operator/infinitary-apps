@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "main-check-rerun-confirm",
+      "reason": "Changes only how this repository checks main after a batch merges: main reruns a batch less often and confirms a failed Linux test group's files before failing; nothing in the app changes."
+    }
+  ]
+}

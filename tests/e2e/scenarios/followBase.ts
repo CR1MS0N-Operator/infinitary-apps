@@ -2,7 +2,7 @@ import { DELIVERY_WORDS } from "../../../src/core/orchestrator/deliveryWakes";
 import { GUIDANCE_MARK_WORDS } from "../../../src/core/orchestrator/wakes";
 import type { ScriptedCall } from "../../helpers/scriptedCalls";
 import { type Scenario, type ScenarioAnswer, SPAWN_PROMPT_MARKER } from "../mockProvider";
-import { contextRepos, providerMessages, sinceLastUser } from "../providerRequest";
+import { contextRepos, providerMessages, sinceLastUser, spawnedTaskOf } from "../providerRequest";
 import { MOCK_GITHUB_STORY, preparedRevision, prepareMockStory } from "./changeStory";
 import { mergeShellCall, mergeShellTurn } from "./mergeShell";
 
@@ -58,6 +58,8 @@ export const CLOSED_REPORT = (part: ChainPart) =>
   `the ${part} part builds on work that closed without merging; the first mate decides.`;
 
 export const BRING_FIRST_UP_TO_DATE = `${FOLLOW_BASE_MARKER}: the default branch moved, bring the first part up to date`;
+
+export const CHANGE_FIRST_WORK = "including a manual edit to the first part";
 
 export const movedSteer = (
   base: { key: string; title: string; branch: string },
@@ -188,7 +190,17 @@ function upToDateSteps(body: string, user: string, results: string[]): ScriptedC
       ?.match(/^ (\d+)/)?.[1] ?? 0,
   );
   return [
-    mergeShellCall(body, "git rebase main && git rev-parse ORIG_HEAD HEAD main"),
+    mergeShellCall(
+      body,
+      [
+        "old=$(git rev-parse HEAD)",
+        "git rebase main",
+        ...(user.includes(CHANGE_FIRST_WORK)
+          ? ["printf 'first, updated\\n' > first.txt", "git commit -a --amend --no-edit"]
+          : []),
+        "git rev-parse $old HEAD main",
+      ].join(" && "),
+    ),
     {
       name: "check_change",
       args: {
@@ -198,7 +210,9 @@ function upToDateSteps(body: string, user: string, results: string[]): ScriptedC
           newBase: base ?? "",
           impact: "none",
           changedPaths: [],
-          evidence: "Brought the first part up to date with the default branch; no conflicts.",
+          evidence: user.includes(CHANGE_FIRST_WORK)
+            ? "Rebased and adjusted the wording in first.txt."
+            : "Brought the first part up to date with the default branch; no conflicts.",
           validation: "Read the first file at the new version.",
         },
       },
@@ -284,7 +298,7 @@ function firstmateMove(body: string, user: string, results: string[]): ScenarioA
         },
       ],
     };
-  const first = /(?:Recorded|Queued) task (\S+);/.exec(results[0] ?? "")?.[1] ?? "missing";
+  const first = spawnedTaskOf(results[0]) ?? "missing";
   const second = /Planned (\S+) /.exec(results[1] ?? "")?.[1] ?? "missing";
   const filings = [
     { ...intent("second"), blocked_by: [first] },

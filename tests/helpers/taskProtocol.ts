@@ -70,6 +70,8 @@ export function taskProtocolFixture(
     ) => readonly import("@shared/tasks").TaskActionLine[];
     /** When each part of a board pushed from nothing runs; `afterThisTurn` by default. */
     nextTurn?: (run: () => void) => () => void;
+    /** How many rows a board pushed from nothing reads or views on one turn. */
+    boardPage?: number;
   } = {},
 ): TaskProtocolFixture {
   const db = openInMemoryDatabase();
@@ -117,6 +119,7 @@ export function taskProtocolFixture(
     coalesceMs: 0,
     nextTurn: options.nextTurn ?? afterThisTurn,
     ...(options.deltaTrigger ? { deltaTrigger: options.deltaTrigger } : {}),
+    ...(options.boardPage ? { boardPage: options.boardPage } : {}),
     ...(options.modelLabel ? { modelLabel: options.modelLabel } : {}),
     ...(options.actions ? { actions: options.actions } : {}),
   };

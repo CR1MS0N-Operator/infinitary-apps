@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "record-press-journey-short-reason",
+      "reason": "Test-only: the record press journey's follow-up gives a one-line reason, so its record still waits for its body frame now that a record whose facts push that frame out of sight appears at once; nothing a person sees changes."
+    }
+  ]
+}

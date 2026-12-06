@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "crewmate-app-tool-axi-bridge",
+      "reason": "Internal foundation adding the schema-driven AXI command bridge for 22 crewmate app tools behind six commands and Layer 1 translation checks; switched off for crewmates until evaluation and alpha switch-on, so people using the app see no change yet."
+    }
+  ]
+}

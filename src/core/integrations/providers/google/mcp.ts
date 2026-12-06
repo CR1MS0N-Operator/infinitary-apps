@@ -8,6 +8,7 @@ import {
   StreamableHTTPClientTransport,
 } from "@modelcontextprotocol/client";
 import { IntegrationOutcomeUnknown } from "../../binding";
+import type { GoogleKeptCalls, KeptCall } from "./keptCalls";
 
 /**
  * Google's Gmail, Calendar, Drive, Docs and Sheets MCP servers (docs/integrations.md, "Google"):
@@ -99,6 +100,15 @@ export type GoogleConfirm = {
   options: GoogleChoice[];
   state: string;
   asker: string;
+  /** The call Google stopped, by its tool's name, and whether it changes or sends something. */
+  call: { tool: string; change: boolean };
+  /**
+   * Words for the crew naming the action's calls that changed or sent
+   * something before Google asked, which no answer undoes; absent when none
+   * did. The crew hears them with every outcome of the question, so a
+   * question that never runs still says what already happened.
+   */
+  ran?: string;
 };
 
 /** The tool call stopped to ask the captain (`GoogleConfirm`). */
@@ -112,14 +122,60 @@ export class GoogleAsksToConfirm extends Error {
 /** The captain's pick for a question Google asked, with the state the question came with. */
 export type GoogleAnswer = { state: string; choice: string };
 
-/** What a confirmation's state keeps: the call it answers and where its answer goes. */
+/**
+ * What a confirmation's state keeps: the call it answers and where its
+ * answer goes. `kept` names the action's calls that finished before Google
+ * asked (`GoogleKeptCalls`), and `changed` says one of them changed or sent
+ * something; a state from before either has neither, and one from before
+ * `service` matches its call by tool and arguments alone.
+ */
 type ConfirmState = {
+  service?: GoogleService;
   tool: string;
   args: string;
   key: string;
   property: string;
   requestState?: string;
+  kept?: string;
+  changed?: true;
 };
+
+/**
+ * One run of one action, across every service it calls: the captain's
+ * answer, given to the first call that matches its question; the calls an
+ * earlier run finished before Google asked, whose answers this run takes in
+ * place of sending them again; and the calls this run finished, kept for a
+ * later question. Without `kept` nothing is kept, as for a look or a probe,
+ * which put no question to the captain.
+ */
+export type GoogleRun = {
+  answer?: { answer: GoogleAnswer; state: ConfirmState };
+  reused: KeptCall[];
+  finished: KeptCall[];
+  kept?: GoogleKeptCalls;
+};
+
+/**
+ * A run for one action. An answer whose earlier calls are no longer held,
+ * after a restart, runs them again, unless one of them changed or sent
+ * something: then nothing runs, since running it again would do it twice.
+ */
+export function googleRun(kept?: GoogleKeptCalls, answer?: GoogleAnswer): GoogleRun {
+  if (!answer) return { reused: [], finished: [], ...(kept ? { kept } : {}) };
+  const state = stateOf(answer);
+  const reused = state.kept !== undefined ? kept?.take(state.kept) : [];
+  if (!reused && state.changed)
+    // i18n-exempt: words served to the crew, which stay English
+    throw new Error(
+      "A step of this action changed or sent something before Google asked, and the app no longer holds that step's answer, so nothing ran again. Check in Google what that step did before calling again.",
+    );
+  return {
+    answer: { answer, state },
+    reused: reused ?? [],
+    finished: [],
+    ...(kept ? { kept } : {}),
+  };
+}
 
 /**
  * One request to a service's tool. `change` names a tool that changes
@@ -202,15 +258,33 @@ function textOf(result: CallToolResult): string {
 }
 
 /**
+ * What already happened before Google asked, for the crew: each change by
+ * its service and tool, with the id Google gave what it made, so the crew
+ * can find it in Google.
+ */
+function ranWords(changes: readonly KeptCall[]): string {
+  const named = changes.map((call) =>
+    typeof call.result.id === "string"
+      ? `${call.label} ${call.tool} (id ${call.result.id})`
+      : `${call.label} ${call.tool}`,
+  );
+  // i18n-exempt: words served to the crew, which stay English
+  return `Before Google asked, this action already ran ${named.join(", ")}, which no answer undoes.`;
+}
+
+/**
  * Google's question, when it is one the captain can answer on a card: a
  * form with one choice among named values. Anything else is refused, since
  * the host answers nothing itself.
  */
 function confirmOf(
+  service: GoogleService,
   tool: string,
   args: Record<string, unknown>,
+  change: boolean,
   result: { inputRequests?: Record<string, unknown>; requestState?: unknown },
   label: string,
+  run: GoogleRun,
 ): GoogleConfirm {
   const entries = Object.entries(result.inputRequests ?? {});
   const cannot = new Error(
@@ -257,20 +331,30 @@ function confirmOf(
     );
   }
   if (options.length === 0) throw cannot;
+  // Kept only once the question is one the captain can answer, so a refused one holds nothing.
+  const kept = run.kept && run.finished.length > 0 ? run.kept.keep(run.finished) : undefined;
   const state: ConfirmState = {
+    service,
     tool,
     args: canonical(args),
     key,
     property,
     ...(typeof result.requestState === "string" ? { requestState: result.requestState } : {}),
+    ...(kept !== undefined ? { kept } : {}),
+    ...(kept !== undefined && run.finished.some((call) => call.change)
+      ? { changed: true as const }
+      : {}),
   };
+  const changes = run.finished.filter((call) => call.change);
   return {
     message: params.message,
+    ...(changes.length > 0 ? { ran: ranWords(changes) } : {}),
     // Google words its question line in the choice's own title.
     ...(typeof schema.title === "string" && schema.title.trim() ? { question: schema.title } : {}),
     options,
     state: JSON.stringify(state),
     asker: label,
+    call: { tool, change },
   };
 }
 
@@ -290,12 +374,12 @@ function stateOf(answer: GoogleAnswer): ConfirmState {
 /**
  * One service's MCP client: connected on its first call and kept, and let
  * go after a failure of the connection itself, so the next call connects
- * again. `tools(answer)` gives the calls of one action; with the captain's
- * answer to Google's question, the first call that matches the question's
- * own carries that answer.
+ * again. `tools(run)` gives the calls of one action (`GoogleRun`): a call
+ * an earlier run finished answers from it, and the first call that matches
+ * the question's own carries the captain's answer.
  */
 export function googleMcp(options: GoogleMcpOptions): {
-  tools: (answer?: GoogleAnswer) => GoogleTool;
+  tools: (run?: GoogleRun) => GoogleTool;
   close: () => Promise<void>;
 } {
   let connecting: Promise<Client> | undefined;
@@ -464,9 +548,29 @@ export function googleMcp(options: GoogleMcpOptions): {
     }
   };
 
-  const tools = (answer?: GoogleAnswer): GoogleTool => {
-    let pending = answer ? { answer, state: stateOf(answer) } : undefined;
+  const tools = (run: GoogleRun = googleRun()): GoogleTool => {
     const call = async (tool: string, args: Record<string, unknown>, change = false) => {
+      const same = (entry: { service?: string; tool: string; args: string }) =>
+        (entry.service === undefined || entry.service === options.service) &&
+        entry.tool === tool &&
+        entry.args === canonical(args);
+      const at = run.reused.findIndex(same);
+      if (at !== -1) {
+        const [earlier] = run.reused.splice(at, 1) as [KeptCall];
+        run.finished.push(earlier);
+        return earlier.result;
+      }
+      const finished = (result: Record<string, unknown>) => {
+        run.finished.push({
+          service: options.service,
+          label: options.label,
+          tool,
+          args: canonical(args),
+          result,
+          change,
+        });
+        return result;
+      };
       let client: Client;
       try {
         client = await connected();
@@ -474,11 +578,8 @@ export function googleMcp(options: GoogleMcpOptions): {
         // Nothing was called yet, so nothing changed.
         return failed(error, false);
       }
-      const answering =
-        pending && pending.state.tool === tool && pending.state.args === canonical(args)
-          ? pending
-          : undefined;
-      if (answering) pending = undefined;
+      const answering = run.answer && same(run.answer.state) ? run.answer : undefined;
+      if (answering) delete run.answer;
       let result: unknown;
       try {
         result = await client.callTool(
@@ -505,16 +606,20 @@ export function googleMcp(options: GoogleMcpOptions): {
         return failed(error, change);
       }
       if (isInputRequiredResult(result))
-        throw new GoogleAsksToConfirm(confirmOf(tool, args, result as never, options.label));
+        throw new GoogleAsksToConfirm(
+          confirmOf(options.service, tool, args, change, result as never, options.label, run),
+        );
       const done = result as CallToolResult;
       if (done.isError) {
         const said = textOf(done);
         throw new GoogleToolRefused(`${options.label} refused${said ? `: ${said}` : "."}`);
       }
       if (done.structuredContent && typeof done.structuredContent === "object")
-        return done.structuredContent as Record<string, unknown>;
+        return finished(done.structuredContent as Record<string, unknown>);
       const parsed = jsonOf(textOf(done));
-      return parsed && typeof parsed === "object" ? (parsed as Record<string, unknown>) : {};
+      return finished(
+        parsed && typeof parsed === "object" ? (parsed as Record<string, unknown>) : {},
+      );
     };
     return Object.assign(call, { lists });
   };

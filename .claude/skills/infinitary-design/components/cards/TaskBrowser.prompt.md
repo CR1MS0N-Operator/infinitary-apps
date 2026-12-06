@@ -26,10 +26,11 @@ When the page is on an address the task's own build serves on its computer and n
 
 **When the page is blocked.**
 When the page rests on an address its browser refuses and shows the browser's own error page there, the same line under the row says why in Infinitary's words, in the same size and colour, after a line that nothing answers and before a stale card's words: `Infinitary blocked example.com: task browsers open websites over https only.` for a website over plain http, `Infinitary blocked 10.0.0.5, an address on a private network. A task browser reaches a private site only by its name, once you allow that name in Settings.` for a private network, and for a program on the browser's computer, while the captain holds the page, `Infinitary blocked localhost:1455, a program on the browser's computer. Return control, and the crewmate can let the page reach it.` It names the host and port alone, never the rest of the address, and goes once the page moves on.
+While the captain holds the page, a website over plain http reads `Infinitary blocked example.com, a website over plain http, which anyone on the network between can read or change.` and ends the line with a ghost small `Open over http` Button; the words give way with an ellipsis before the button does.
 
 **A page from the project.**
 A card's door may name a page from its task's project instead, such as a finished game's `Play` (the app's `docs/task-browser.md`, "A page from the project").
-Its click opens this view at the front with that page loaded and the row already violet: `127.0.0.1:52011 · you have control · the crewmate cannot see this page`, with no `finishing…` step when no crewmate browser was running.
+Its click opens this view at the front with that page loaded and already the captain's: the address field starts with the control button and the `captain` dot, then `127.0.0.1:52011`, and the notice under the row says the crewmate cannot see this page, with no `finishing…` step when no crewmate browser was running.
 A browser the click started is the captain's own: its control button is `Close page` (primary) in place of `Return control`, with no question, and its foot line reads `temporary · the crewmate never sees this page`.
 `Close page` stops it, and the view shows the stopped panel; no crewmate is told.
 It works on a task that has closed, so a game's note can play it after its task is done.
@@ -42,11 +43,21 @@ Hide sits in that corner on every tab of the task's card, in every state of the 
 - Back, Forward and Reload, 28 px icon buttons (Lucide `chevron-left`, `chevron-right`, `rotate-cw`).
   Navigation belongs to whoever has control, and watching is not control, so while the captain watches all three are marked off (`../core/IconButton.prompt.md`): dimmed, still Tab stops, their labels saying why (`Back · the crewmate is driving`).
   While the captain has control they are enabled and move the captain's page.
-- The status line takes the rest of the row: a `StatusDot`, the site in mono `--fg-1` (the page's host and port, `localhost:5173`), then who is driving in `--fg-2`, then, while the crewmate drives, what it just did in `--fg-3` - each part after `·`; while the browser is paused for the captain, the crewmate's reason takes that place.
-  It is one line and never wraps: the action gives way first with an ellipsis, then who is driving; the site never does.
-  The whole line, with the page's title and address, is on hover.
-- The control button, a small Button before More: `Take control` (secondary) while the crewmate drives or nobody does, `Take control` (primary) while the browser is paused for the captain's help, `Return control` (primary) while the captain has control, and none while the captain's Take control is finishing the crewmate's command or Return control is on its way.
-- Point at, an IconButton before the control button, the card's own control and key (`AnnotationControls`, the same arrow glyph, ⇧⌘A), offered where a note has somewhere to leave from: a card docked beside the page or the Crewmate column.
+- The address field takes the rest of the row, like a browser's address bar: a `--bg-1` field with a `--line-1` border and `--radius-m` corners.
+  In order it holds:
+  - the control button at its start, a small Button carrying the status dot before its words: `Take control` (secondary) while the crewmate drives or nobody does, `Take control` (primary) while the browser is paused for the captain's help, `Return control` (primary) while the captain has control, `Close page` (primary) on a page the captain's own click opened.
+    While the captain's Take control is finishing the crewmate's command, that place shows the `busy` dot and `finishing the crewmate's current action…` with no button.
+    Its accessible name and label on rest say who holds the page (`You have control. Return control`); it is its own Tab stop, and pressing it never focuses the address;
+  - on a website over plain http off the page's own computer, `Not secure` in `--text-xs` `--warn` before the host, also leading the field's description.
+  - the address: the host in mono `--fg-1` (`localhost:5173`), then the rest of the address in mono `--fg-3`;
+  - what the crewmate just did in `--fg-3` after `·`, while it drives; while the browser is paused for the captain, the crewmate's reason takes that place.
+    It is one line and never wraps: the action gives way first with an ellipsis, then the rest of the address; the host never does.
+    While the captain watches, the field is read-only, its label on rest saying why (`Address · the crewmate is driving`), and a click selects the whole address for copying.
+    While the captain holds the page, a click or ⌥⌘L focuses it with the whole address selected in mono `--fg-1`; Enter opens what it holds, Escape puts the page's address back and gives the keys back to the page.
+    No suggestions or history.
+    An address that does not open says why on the line under the row, in the same size and colour as a blocked page's line: `Type a web address, such as example.com or localhost:5173.` for words, or `Infinitary did not open 192.168.1.1, an address on a private network. …`, naming the host alone.
+    A public website the field read as https that did not answer there reads `example.com did not answer over https. Over plain http, anyone on the network between can read or change the page.` with the same `Open over http` Button.
+- Point at, an IconButton after the address field, the card's own control and key (`PointAtButton`, the same arrow glyph, ⇧⌘A), offered where a note has somewhere to leave from: a card docked beside the page or the Crewmate column.
   While it is on, its two tools sit before it as in the picture viewer (`PictureViewer.prompt.md`): the box and the freehand line, the chosen one pressed.
 - More, a small ghost Button, last in the row.
 
@@ -56,8 +67,7 @@ A name is the control's own accessible name, cut at 40 characters; what was type
 **Taking control.**
 Take control is the only way the page becomes the captain's: never a click on the page, a sign-in, Hide, a card closing or a timer.
 The crewmate's new browser commands refuse from that click on, and the one it is running finishes or fails within its bound; until then the row reads `finishing the crewmate's current action…` with a `busy` dot and no control button.
-Then the row tints violet, the captain's own color (`--captain-dim` behind the whole row, a `captain` dot), and reads `site · you have control · the crewmate cannot see this page`, with `Return control`.
-While the captain has control, the page takes the captain's pointer, the captain's wheel and the captain's keys: a click on it puts the keyboard there, its cursor is the pointer's own, and Escape, Tab and every other key go to the page rather than the app, while the app's own window commands stay the app's.
+Then the row tints violet, the captain's own color (`--captain-dim` behind the whole row, a `captain` dot in `Return control`), and the notice under the row starts `The crewmate cannot see this page.` While the captain has control, the page takes the captain's pointer, the captain's wheel and the captain's keys: a click on it puts the keyboard there, its cursor is the pointer's own, and Escape, Tab and every other key go to the page rather than the app, while the app's own window commands stay the app's.
 A Mac's editing keys reach the page as its editing commands - select all, undo, redo, cut, copy and paste - so the captain pastes on the page itself, never in a card or the first mate's input.
 Nothing the captain types is shown, logged or kept, and the crewmate sees none of it: its tools refuse, and what the page says while the captain holds it is never reported to it.
 The foot line's caption reads `temporary · returning control shares this page`, or, in the kept profile, `what you sign in to here stays on this computer`.
@@ -180,14 +190,14 @@ While it uses a signed-in site it names it instead: `signed in on aurora.example
 
 **States.**
 
-| State | Status line | Under the row |
+| State | The address field | Under the row |
 | --- | --- | --- |
-| Watching | `busy` dot · site · the crewmate is driving · what it just did | the page |
-| Nobody is driving: the crewmate's turn has ended and its browser stays open | `idle` dot · site · nobody is driving | the page, still |
-| Paused for your help: the crewmate's card asked | ember row · `warn` dot · site · paused for your help · its reason | the page, still |
-| Taking control: the crewmate's command finishing | `busy` dot · site · finishing the crewmate's current action… | the page |
-| You have control | violet row · `captain` dot · site · you have control · the crewmate cannot see this page | the page, taking the captain's input; the visible sharing notice and, in the kept profile, the site's rule under the row |
-| Returned | `busy` dot · site · the crewmate is driving · fresh look at the page | the page |
+| Watching | `busy` dot · `Take control` (secondary) · site · what it just did; read-only | the page |
+| Nobody is driving: the crewmate's turn has ended and its browser stays open | `idle` dot · `Take control` (secondary) · site; read-only | the page, still |
+| Paused for your help: the crewmate's card asked | ember row · `warn` dot · `Take control` (primary) · site · its reason; read-only | the page, still |
+| Taking control: the crewmate's command finishing | `busy` dot · finishing the crewmate's current action… · site | the page |
+| You have control | violet row · `captain` dot · `Return control` (primary) · site; typable | the page, taking the captain's input; the notice that the crewmate cannot see this page and, in the kept profile, the site's rule under the row |
+| Returned | `busy` dot · `Take control` (secondary) · site · fresh look at the page; read-only | the page |
 | Final payment: the crewmate's review card asked | as Paused for your help, then You have control on the payment page | the page; Return control after the captain pays, so the crewmate reads the confirmation |
 | Outcome unknown: the site never confirmed | as Paused for your help, from the crewmate's decision that says so | the page where the site lists it, for the captain to check; the crewmate never pays again |
 | Stopped | no browser row: the card's top names the task, with Hide in its corner | one centred sentence of why, a second line, Open again and its caption; no foot line |

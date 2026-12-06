@@ -53,25 +53,31 @@ Six start off until you turn them on: **Batched pull requests**, **Pull request 
   See [What you can ask for](/what-you-can-ask-for/#a-subject-learned-across-days).
 - **Batched pull requests**: merges your approved changes together as one batch pull request, so their checks run once.
   Turn it on to choose batched pull requests for a project in Settings → **Projects**.
+  Its **Batches** panel can start, pause, resume and stop a project's batches.
   See [Projects](/projects/#how-changes-reach-your-project).
 - **Pull request comments**: a crewmate answers comments on its pull request until it merges.
   It makes clear fixes by itself, and brings unclear ones to you as a choice.
 - **Outside work items**: when work answers an issue, ticket or request kept outside Infinitary, a task of its own replies to that item and closes it once the work ships.
   Each reply or close waits for your click unless you allowed it.
+  It also sets what a crewmate reading an issue may propose and the choices its card gives you, such as **Welcome a pull request** on an idea: nothing is filed, and the crewmate asks to reply that a pull request is welcome, the project's own way.
   See [A step that waits on work](/tasks-and-crewmates/#a-step-that-waits-on-work).
 - **Heartbeat**: when work starts waiting with nothing to bring it up, or after a long quiet spell, your first mate looks over the waiting work, moves it on or asks you once.
   It brings an automation you can pause in Settings → **Automation**, and turning the runbook off removes it.
 - **Computer cleanup**: a look that only reads, after you agree, and a card to choose which leftovers to stop.
   See [What you can ask for](/what-you-can-ask-for/#a-look-at-a-computer-under-strain).
+  While it is on, Infinitary also watches macOS's file change service on each Mac and shows a card when it uses too much memory, which offers **Restart and keep it in check**; while it is off, Infinitary does not check that service at all.
+  Turning it off offers a card to remove the automatic restart from each Mac where it is on.
 - **Moving secrets in**: how a crewmate moves secrets from another tool into **Secrets** without any agent seeing a value.
   A crewmate reads it only during such a move.
   See [Secrets](/secrets/).
+- **Moving from kunchenguid/firstmate**: how your first mate and a crewmate move projects, queued work, standing preferences and secrets files from a `kunchenguid/firstmate` folder into Infinitary without changing that folder.
+  See [Moving from kunchenguid/firstmate](/from-firstmate/).
 - **Feedback**: type `/feedback` and a few words in any message box, and a crewmate drafts an issue for Infinitary's maker that you read and publish yourself.
   It carries facts about the app and your system, never your names, paths or projects.
 - **Advanced architecture**: maps a project's parts and how they connect, and shows what a change moves on that map.
   It is an experiment.
-- **Formal verification**: when a change makes or changes a rule that must hold in every case, such as who may do what or which order things may happen in, a crewmate checks that rule against your project's real code, by default across many generated cases, or with a small model or a proof where those fit, and its merge card names the rule, how it was checked and what was left unchecked.
-  The card shows these in a block labeled Formal verification that says how strong each check was, such as tried 2,000 generated cases, not a proof, and says proved only for a real proof; the card's footer counts the rules checked.
+- **Formal verification**: when a change makes or changes a rule that must hold in every case, such as who may do what or which order things may happen in, a crewmate checks that rule against your project's real code, with the strongest method that fits: a proof, a check of every order of events or every case up to a bound, or otherwise many generated cases, and its merge card names the rule, how it was checked and what was left unchecked.
+  The card shows these in a block labeled Formal verification that lists each rule as a row led by how it was checked, such as Property test, 2,000 cases tried, and says Proof only for a real proof; press a row to see what the check found, each point not checked has its own Not checked row, and the card's footer counts the rules checked.
   A change with no such rule costs one line in its report.
   It is an experiment.
 
@@ -101,6 +107,10 @@ A runbook can also add its own section to merge cards.
 It keeps a schema for what the crewmate gives, and a template each for the card and the pull request, in its own folder.
 Ask your first mate for one, such as "Make a runbook that adds a Screen reader section to merge cards, listing each page read aloud."
 The next merge card shows the section, with no update to Infinitary.
+A runbook can redraw the merge card's Live validation table the same way, such as "Make a runbook that shows Live validation as one line per scenario."
+Infinitary fills it from its own record of what was checked live, so the crewmate never writes it.
+It can redraw the list of checks under Checked and the How it was checked fold too, such as "Make a runbook that shows the checks as a table."
+The crewmate still writes the checks it ran, and Infinitary draws them through the runbook's templates.
 
 ## Make a built-in runbook yours
 

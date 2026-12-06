@@ -146,6 +146,7 @@
     "plural": "count",
     "other": "{count}개 시작하지 못함"
   },
+  "nowPanelRowFirstmate": "일등항해사",
   "nowPanelRowFoundOn": "{key}에서 발견",
   "nowPanelRowHeld": "보류",
   "nowPanelRowMaintainers": "메인테이너",
@@ -164,6 +165,10 @@
   "nowPanelSummaryFailed": {
     "plural": "count",
     "other": "{count}개 시작 못 함"
+  },
+  "nowPanelSummaryIdle": {
+    "plural": "count",
+    "other": "{count}개 유휴"
   },
   "nowPanelSummaryWaiting": {
     "plural": "count",

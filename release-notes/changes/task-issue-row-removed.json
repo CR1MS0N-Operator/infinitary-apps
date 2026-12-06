@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "task-issue-row-removed",
+      "kind": "removal",
+      "area": "tasks",
+      "title": "A task's Info tab no longer shows an Issue row",
+      "body": "A task started from an issue no longer keeps a link to it, so its Info tab no longer shows the issue's number. The task that replies on the issue once the work ends still names it. Tasks saved by an earlier version open as before, without the row.",
+      "noPicture": "The change removes one row from the Info tab; what remains is the tab as every task without an issue already showed it.",
+      "noDocsSite": "No page on the docs site covers the Info tab's Issue row.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

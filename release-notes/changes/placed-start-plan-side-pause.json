@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "placed-start-plan-side-pause",
+      "kind": "fix",
+      "area": "devices",
+      "title": "No pause when work starts on another of your computers",
+      "body": "When a crewmate starts on another computer that runs your work, the app checks which plan, work or personal, that project has been using. That check read every task you have ever had, twice for each start, so with a long history the window could stop responding for up to a second and a half. It now reads only that project's earlier work, so starting no longer pauses the window. Choosing between a work and a personal Claude plan on this computer uses the same quicker check.",
+      "noPicture": "The fix changes how long a background check takes, not how any view looks.",
+      "noDocsSite": "No docs site page describes how long starting work on another computer takes.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

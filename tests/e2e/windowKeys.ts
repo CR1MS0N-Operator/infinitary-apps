@@ -7,6 +7,7 @@ import {
 } from "@playwright/test";
 import { withPreset } from "../../src/shared/keymap";
 import { PRESET_LABELS, type PresetId } from "../../src/shared/keyPresets";
+import { cardArrived, cardsArrived } from "./cardArrival";
 import { takeTurn } from "./inputQueue";
 import { readInMain } from "./mainProcess";
 
@@ -57,12 +58,18 @@ let presses = 0;
  * keyboard reaches the page through the debugger and skips the main
  * process, so a window command (docs/keyboard.md) never hears it. `meta` is
  * the command key: ⌘ on a Mac, Ctrl on Linux (`systemModifiers`).
+ *
+ * The key waits for a card still arriving (`cardsArrived`), since a card
+ * refuses its commands until then. `whileArriving` presses at once, for a
+ * journey whose subject is a key pressed during a card's move.
  */
 export async function pressWindowKey(
   app: ElectronApplication,
   keyCode: string,
   modifiers: readonly WindowKeyModifier[] = [],
+  { whileArriving = false }: { whileArriving?: boolean } = {},
 ): Promise<void> {
+  if (!whileArriving) await cardsArrived(app);
   // A busy main process can lose an evaluation to a garbage collection
   // (`readInMain`). The press marks its number there as it sends the key, so
   // asking again sends nothing when the key went and sends it when it did
@@ -93,7 +100,12 @@ export async function pressWindowKey(
  * stage prepared while the keyboard was in another page is waiting to hand
  * focus to the window's own page (docs/keyboard.md, "Cards and frames"):
  * it returns once the window's page has taken focus and given it back to
- * the page that held it.
+ * the page that held it. Only a page born after focus last moved from one
+ * page to another waits so: when the page holding the keyboard is slow
+ * enough to take focus after the stage prepared one, that move tells it,
+ * nothing is handed over, and this wait times out. A journey that only
+ * needs its next key to land goes through `focusFrameAfterStage`
+ * (./stack.ts), which tells every page whatever the order.
  */
 export async function windowComesForward(app: ElectronApplication, page: Page): Promise<void> {
   type Handoff = { handoff?: "taken" | "given back" };
@@ -129,7 +141,7 @@ export function commandSearch(page: Page): {
   row: (command: string) => Locator;
   rows: Locator;
 } {
-  const dialog = page.getByRole("dialog", { name: "Search commands" });
+  const dialog = page.getByRole("dialog", { name: "Search commands and cards", exact: true });
   return {
     dialog,
     field: dialog.getByRole("combobox"),
@@ -457,9 +469,16 @@ async function focusLanded(target: Locator): Promise<void> {
     .toBe(true);
 }
 
-/** Presses `key` on `target` once it holds the window's focus, as `focusOn` does, and one press at a time per page. */
+/**
+ * Presses `key` on `target` once no card is still arriving (`cardArrived`)
+ * and `target` holds the window's focus, as `focusOn` does, and one press at
+ * a time per page. The card's wait comes before the focus: a card a row
+ * brought forward takes the window's focus once it appears (`focusCard`),
+ * which would move the key elsewhere.
+ */
 export async function pressKey(target: Locator, key: string): Promise<void> {
   await takeTurn(target.page(), async () => {
+    await cardArrived(target.page());
     await untilFocusable(target);
     await target.focus();
     await focusLanded(target);
@@ -480,6 +499,7 @@ export async function pressKey(target: Locator, key: string): Promise<void> {
  */
 export async function pressKeyTakingFrame(target: Locator, key: string): Promise<void> {
   await takeTurn(target.page(), async () => {
+    await cardArrived(target.page());
     await untilFocusable(target);
     await target.focus();
     await focusLanded(target);

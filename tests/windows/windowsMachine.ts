@@ -1,6 +1,7 @@
 import { execFileSync, spawn } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
+import { type ProcessRow, topApps } from "./windowsProcesses";
 
 /**
  * What the Windows installer check reads of the PC it installed on, through
@@ -87,43 +88,45 @@ export function startMenuEntry(): { readonly link: string; readonly appId: strin
     }`);
 }
 
-/** Each running Infinitary.exe started by something other than Infinitary itself, with that parent's name. */
-export function topAppProcesses(): { readonly pid: number; readonly parent: string }[] {
-  return psList(`
-    $all = Get-CimInstance Win32_Process
-    $byId = @{}; foreach ($p in $all) { $byId[[int]$p.ProcessId] = $p }
-    $all | Where-Object { $_.Name -eq 'Infinitary.exe' } | ForEach-Object {
-      $parent = $byId[[int]$_.ParentProcessId]
-      if (-not $parent -or $parent.Name -ne 'Infinitary.exe') {
-        [pscustomobject]@{ pid = [int]$_.ProcessId; parent = if ($parent) { $parent.Name } else { '' } }
+/**
+ * Every running Infinitary.exe and each process its parent id names, as
+ * Windows lists them, with when each started (`./windowsProcesses.ts`).
+ */
+function appRows(): ProcessRow[] {
+  return psList<ProcessRow>(`
+    $all = @(Get-CimInstance Win32_Process)
+    $parents = @($all | Where-Object { $_.Name -eq 'Infinitary.exe' } | ForEach-Object { [int]$_.ParentProcessId })
+    $all | Where-Object { $_.Name -eq 'Infinitary.exe' -or $parents -contains [int]$_.ProcessId } | ForEach-Object {
+      [pscustomobject]@{
+        pid = [int]$_.ProcessId
+        parentPid = [int]$_.ParentProcessId
+        name = [string]$_.Name
+        commandLine = [string]$_.CommandLine
+        started = if ($_.CreationDate) { [long](($_.CreationDate.ToUniversalTime().Ticks - 621355968000000000) / 10) } else { 0 }
       }
     }`);
+}
+
+/** Each running Infinitary.exe started by something other than Infinitary itself, with that parent's name. */
+export function topAppProcesses(): { readonly pid: number; readonly parent: string }[] {
+  return topApps(appRows()).map(({ pid, parent }) => ({ pid, parent }));
 }
 
 /** Each running `Infinitary.exe run`, the command with no window, with the name of what started it; never a `work run`. */
 export function runProcesses(): { readonly pid: number; readonly parent: string }[] {
-  return psList(`
-    $all = Get-CimInstance Win32_Process
-    $byId = @{}; foreach ($p in $all) { $byId[[int]$p.ProcessId] = $p }
-    $all | Where-Object { $_.Name -eq 'Infinitary.exe' -and $_.CommandLine -match '\\s"?run"?(\\s|$)' -and $_.CommandLine -notmatch '\\s"?work"?\\s+"?run' } | ForEach-Object {
-      $parent = $byId[[int]$_.ParentProcessId]
-      if (-not $parent -or $parent.Name -ne 'Infinitary.exe') {
-        [pscustomobject]@{ pid = [int]$_.ProcessId; parent = if ($parent) { $parent.Name } else { '' } }
-      }
-    }`);
+  return topApps(appRows())
+    .filter(
+      (app) =>
+        /\s"?run"?(\s|$)/i.test(app.commandLine) && !/\s"?work"?\s+"?run/i.test(app.commandLine),
+    )
+    .map(({ pid, parent }) => ({ pid, parent }));
 }
 
 /** Each running `Infinitary.exe work run`, the work a home gives this computer, with the name of what started it. */
 export function workRunProcesses(): { readonly pid: number; readonly parent: string }[] {
-  return psList(`
-    $all = Get-CimInstance Win32_Process
-    $byId = @{}; foreach ($p in $all) { $byId[[int]$p.ProcessId] = $p }
-    $all | Where-Object { $_.Name -eq 'Infinitary.exe' -and $_.CommandLine -match '\\s"?work"?\\s+"?run"?(\\s|$)' } | ForEach-Object {
-      $parent = $byId[[int]$_.ParentProcessId]
-      if (-not $parent -or $parent.Name -ne 'Infinitary.exe') {
-        [pscustomobject]@{ pid = [int]$_.ProcessId; parent = if ($parent) { $parent.Name } else { '' } }
-      }
-    }`);
+  return topApps(appRows())
+    .filter((app) => /\s"?work"?\s+"?run"?(\s|$)/i.test(app.commandLine))
+    .map(({ pid, parent }) => ({ pid, parent }));
 }
 
 /** The run's task in this person's Task Scheduler, as Task Scheduler reads it; null for none. */

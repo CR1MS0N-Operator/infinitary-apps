@@ -1,6 +1,6 @@
 import type { OwnStyle } from "@shared/ambientOwn";
 import { englishOf, said } from "@shared/i18n/said";
-import type { Appearance } from "@shared/preferences";
+import type { OwnList } from "@shared/ownList";
 import { describe, expect, it } from "vitest";
 import type { CoreDispatch } from "../dispatcher";
 import { panelChange } from "./panelChange";
@@ -19,18 +19,13 @@ const warm: OwnStyle = {
   scale: "lydian",
   mix: { kick: -60 },
 };
-const saved: Appearance = {
-  theme: "dark",
-  ambientMusic: true,
-  ambientStyle: "own-warm-sleep",
-  ambientOwnStyles: [{ ...warm, id: "own-warm-sleep" }],
-};
+const saved: OwnList = { styles: [{ ...warm, id: "own-warm-sleep" }], themes: [] };
 
-/** The core's dispatch as a panel's change reaches it: the look read, every write kept. */
+/** The core's dispatch as a panel's change reaches it: the list read, every write kept. */
 function core() {
   const writes: unknown[][] = [];
   const dispatch = (async (channel: string, args: unknown) => {
-    if (channel === "inf:settings:appearance:get") return saved;
+    if (channel === "inf:settings:own-list:get") return saved;
     if (channel === "inf:integrations:list") return { integrations: [] };
     writes.push([channel, args]);
     return undefined;
@@ -53,8 +48,8 @@ describe("a panel's change of your own ambient styles", () => {
     ).toEqual({ ok: true });
     expect(writes).toEqual([
       [
-        "inf:settings:appearance:set",
-        [{ ...saved, ambientOwnStyles: [{ ...slower, id: "own-warm-sleep" }] }],
+        "inf:settings:own-list:set",
+        [{ styles: [{ ...slower, id: "own-warm-sleep" }], themes: [] }],
       ],
     ]);
   });

@@ -1,5 +1,4 @@
 import {
-  appendFileSync,
   closeSync,
   existsSync,
   fstatSync,
@@ -12,7 +11,6 @@ import {
   rmSync,
   statSync,
   writeFileSync,
-  writeSync,
 } from "node:fs";
 import { join, relative, sep } from "node:path";
 import {
@@ -21,6 +19,7 @@ import {
   parseCardPictureFileName,
 } from "@shared/cardPictures";
 import { turnFailedSchema } from "@shared/events";
+import type { KeptFilesKeep } from "@shared/keptFiles";
 import {
   PLACED_COPY_CHUNK_BYTES,
   type PlacedEventRecord,
@@ -32,12 +31,16 @@ import {
   workOrders,
 } from "@shared/work";
 import { z } from "zod";
-import type { JobRows } from "../jobs/jobManager";
+import { writePiece } from "../files/pieces";
+import { KeyedTurns } from "../keyedTurns";
 import { rm } from "../plainFs";
+import type { JobRowStore } from "../session/conversationRules";
+import { AppendLog } from "../storage/appendLog";
 import { receiveEvidenceFile } from "../tasks/evidenceFile";
 import { HANDOVER_IN_DIR_NAME } from "../tasks/handoverFiles";
-import { APP_KEPT_PARTS, removeTaskLeftovers } from "../tasks/taskLeftovers";
-import { provisionTaskTemp, removeOwnedTempFolder, type TempRemoval } from "../tasks/taskTemp";
+import { KeptFilesStore } from "../tasks/keptFilesStore";
+import { APP_KEPT_PARTS, leftoverNames, removeTaskLeftovers } from "../tasks/taskLeftovers";
+import { provisionTaskTemp, removeOwnedTempFolder } from "../tasks/taskTemp";
 import { sha256Of } from "../workspace/bundles";
 import { migrateConversations } from "./migrateConversations";
 
@@ -83,6 +86,12 @@ const taskStateSchema = z.object({
    * by itself. An older run drops it.
    */
   updateStop: z.enum(["stopping", "stopped", "withdrawn"]).optional(),
+  /**
+   * The computer's own account its conversation was last bound to here, kept
+   * while none is open so a home that restarted, or found this computer
+   * restarted, still reopens it there (`PlacedRosterTask.accountId`).
+   */
+  account: z.string().min(1).max(256).optional(),
 });
 export type PlacedTaskState = z.infer<typeof taskStateSchema>;
 
@@ -115,10 +124,24 @@ const placedJobSchema = z.object({
 });
 export type PlacedJob = z.infer<typeof placedJobSchema>;
 
+/**
+ * What a task's folder here keeps for the home whatever happens to its
+ * leftovers: the app's own parts and the conversation's protocol state.
+ */
+const PLACED_KEPT_PARTS: ReadonlySet<string> = new Set([
+  ...APP_KEPT_PARTS,
+  "state.json",
+  "orders.jsonl",
+  "outbox.jsonl",
+  "work",
+]);
+
 export class PlacedTasks {
   readonly tasksDir: string;
   private readonly trashDir: string;
-  private readonly sourceTransfers = new Map<string, Promise<unknown>>();
+  /** Kept working files here, outside every task's folder (`KeptFilesStore`). */
+  readonly kept: KeptFilesStore;
+  private readonly sourceTransfers = new KeyedTurns();
 
   /**
    * `worktreesDir` is where this computer's working copies are
@@ -131,6 +154,9 @@ export class PlacedTasks {
   ) {
     this.tasksDir = join(dataDir, "tasks");
     this.trashDir = join(dataDir, "worktree-trash");
+    this.kept = new KeptFilesStore(join(dataDir, "kept-files"), this.trashDir, (dir) => {
+      void rm(dir, { recursive: true, force: true }).catch(() => undefined);
+    });
     migrateConversations(dataDir);
   }
 
@@ -169,16 +195,7 @@ export class PlacedTasks {
     input: WorkOrderRequest<"inf:session:source-file">[0],
   ): Promise<WorkOrderResponse<"inf:session:source-file">> {
     const key = `${input.task}/${input.evidence ? "evidence" : (input.into ?? "")}/${input.name}`;
-    const run = (this.sourceTransfers.get(key) ?? Promise.resolve())
-      .catch(() => {})
-      .then(() => this.writeSourceFile(input));
-    this.sourceTransfers.set(key, run);
-    void run
-      .finally(() => {
-        if (this.sourceTransfers.get(key) === run) this.sourceTransfers.delete(key);
-      })
-      .catch(() => {});
-    return run;
+    return this.sourceTransfers.run(key, () => this.writeSourceFile(input));
   }
 
   private async writeSourceFile(
@@ -198,27 +215,8 @@ export class PlacedTasks {
       // A retried dispatch may carry a revised card; replace it only after verification.
     }
     const part = `${file}.${piece.sha256}.part`;
-    const bytes = Buffer.from(piece.data, "base64");
-    const held = existsSync(part) ? statSync(part).size : 0;
-    if (piece.offset > held || piece.offset + bytes.length > piece.size)
-      throw new Error("The source file's pieces are incomplete or exceed its size.");
-    const fd = openSync(part, "a+", 0o600);
-    closeSync(fd);
-    const handle = openSync(part, "r+");
-    try {
-      let written = 0;
-      while (written < bytes.length)
-        written += writeSync(
-          handle,
-          bytes,
-          written,
-          bytes.length - written,
-          piece.offset + written,
-        );
-    } finally {
-      closeSync(handle);
-    }
-    if (statSync(part).size !== piece.size) return { file, complete: false };
+    // i18n-exempt: the file's name in writePiece's error, which no person is shown as catalog words
+    if (!(await writePiece(part, piece, "source file")).complete) return { file, complete: false };
     if ((await sha256Of(part)) !== piece.sha256) {
       rmSync(part, { force: true });
       throw new Error("The source file did not arrive unchanged.");
@@ -252,30 +250,47 @@ export class PlacedTasks {
     rmSync(this.folders(task).root, { recursive: true, force: true });
   }
 
-  /** The home closed the task; only a provisioned temporary folder goes now. */
-  async removeOwnedTemp(task: string): Promise<TempRemoval> {
+  /**
+   * The home closed the task; only a provisioned temporary folder goes now,
+   * or with `keep` moves into this computer's kept-files folder instead.
+   */
+  async removeOwnedTemp(
+    task: string,
+    keep?: KeptFilesKeep,
+  ): Promise<WorkOrderResponse<"inf:session:clean-temp">> {
     const deletes: Promise<void>[] = [];
     const result = await removeOwnedTempFolder(
       this.folders(task).root,
       this.trashDir,
       task,
       (dir) => deletes.push(rm(dir, { recursive: true, force: true })),
+      keep ? (temp) => this.kept.keepTemp(task, temp, keep) : undefined,
     );
     await Promise.all(deletes);
+    if (result.status === "kept") return { status: "removed", bytes: result.bytes, kept: true };
     return result;
   }
 
-  /** The home checked the close age and live dependencies; protocol state stays here. */
-  async removeLeftovers(task: string): Promise<{ removedFiles: string[]; bytes: number }> {
+  /**
+   * The home checked the close age and live dependencies; protocol state
+   * stays here. With `keep` the leftovers move into this computer's
+   * kept-files folder instead of going.
+   */
+  async removeLeftovers(
+    task: string,
+    keep?: KeptFilesKeep,
+  ): Promise<WorkOrderResponse<"inf:session:clean-files">> {
     if (!this.state(task).closed)
       throw new Error("This task's conversation is not closed here yet.");
+    const root = this.folders(task).root;
+    if (keep) {
+      const names = await leftoverNames(root, PLACED_KEPT_PARTS);
+      if (names.length === 0) return { removedFiles: [], bytes: 0, keptFiles: [], keptBytes: 0 };
+      return this.kept.keepLeftovers(task, root, names, keep);
+    }
     const deletes: Promise<void>[] = [];
-    const result = await removeTaskLeftovers(
-      this.folders(task).root,
-      this.trashDir,
-      task,
-      new Set([...APP_KEPT_PARTS, "state.json", "orders.jsonl", "outbox.jsonl", "work"]),
-      (dir) => deletes.push(rm(dir, { recursive: true, force: true })),
+    const result = await removeTaskLeftovers(root, this.trashDir, task, PLACED_KEPT_PARTS, (dir) =>
+      deletes.push(rm(dir, { recursive: true, force: true })),
     );
     await Promise.all(deletes);
     return result;
@@ -299,71 +314,43 @@ export class PlacedTasks {
     renameSync(temporary, join(root, "state.json"));
   }
 
+  /** The events after `kept` in the task's outbox, oldest first. */
   outbox(task: string, kept: number): PlacedEventRecord[] {
-    let text: string;
-    try {
-      text = readFileSync(join(this.folders(task).root, "outbox.jsonl"), "utf8");
-    } catch {
-      return [];
-    }
-    const records: PlacedEventRecord[] = [];
-    for (const line of text.split("\n")) {
-      if (!line) continue;
-      try {
-        const record = placedEventRecordSchema.parse(JSON.parse(line));
-        if (record.seq > kept) records.push(record);
-      } catch {
-        // A line a quit cut short is the last one; the turn it ended says so.
-      }
-    }
-    return records;
+    return this.log(task, "outbox.jsonl").read((value) => {
+      const record = placedEventRecordSchema.safeParse(value);
+      return record.success && record.data.seq > kept ? record.data : undefined;
+    });
   }
 
-  append(task: string, records: readonly PlacedEventRecord[]): void {
+  /** Each event kept before it is sent, synced, so a stop never loses one the home was not told. */
+  keepEvents(task: string, records: readonly PlacedEventRecord[]): void {
     if (records.length === 0) return;
-    appendFileSync(
-      join(this.root(task), "outbox.jsonl"),
-      records.map((record) => `${JSON.stringify(record)}\n`).join(""),
-      { mode: 0o600 },
-    );
+    this.root(task);
+    this.log(task, "outbox.jsonl").append(records);
   }
 
   trim(task: string, kept: number): void {
-    const root = this.folders(task).root;
-    const left = this.outbox(task, kept);
-    const temporary = join(root, "outbox.jsonl.next");
-    writeFileSync(temporary, left.map((record) => `${JSON.stringify(record)}\n`).join(""), {
-      mode: 0o600,
-    });
-    renameSync(temporary, join(root, "outbox.jsonl"));
+    this.root(task);
+    this.log(task, "outbox.jsonl").rewrite(this.outbox(task, kept));
   }
 
   orders(task: string): Map<string, unknown> {
     const applied = new Map<string, unknown>();
-    let text: string;
-    try {
-      text = readFileSync(join(this.folders(task).root, "orders.jsonl"), "utf8");
-    } catch {
-      return applied;
-    }
-    for (const line of text.split("\n")) {
-      if (!line) continue;
-      try {
-        const order = orderLineSchema.parse(JSON.parse(line));
-        applied.set(order.orderId, order.answer);
-      } catch {
-        // As for the outbox.
-      }
-    }
+    for (const order of this.log(task, "orders.jsonl").read((value) => {
+      const line = orderLineSchema.safeParse(value);
+      return line.success ? line.data : undefined;
+    }))
+      applied.set(order.orderId, order.answer);
     return applied;
   }
 
   applied(task: string, orderId: string, answer: unknown): void {
-    appendFileSync(
-      join(this.root(task), "orders.jsonl"),
-      `${JSON.stringify({ orderId, answer })}\n`,
-      { mode: 0o600 },
-    );
+    this.root(task);
+    this.log(task, "orders.jsonl").append([{ orderId, answer }]);
+  }
+
+  private log(task: string, name: "outbox.jsonl" | "orders.jsonl"): AppendLog {
+    return new AppendLog(join(this.folders(task).root, name));
   }
 
   /** A verified card picture's copy, by the id the card names it by. */
@@ -464,29 +451,34 @@ export class PlacedTasks {
   }
 
   /**
-   * The background jobs a task's shell runs here, as `JobManager` keeps them
-   * (`JobRows`): a row while a job runs, gone when it exits or its owner
-   * stops it, and marked when this computer's stop kills it. A row that
-   * cannot be kept only leaves the next start less to say; the job runs on.
+   * The background jobs this computer's tasks run (`JobRowStore`), each in
+   * its task's own `jobs.json`: a shell job's row from its start, and a
+   * Claude client's background task's from when the client named it, until
+   * its home answered its end (`JobEnds`). A row that cannot be kept only
+   * leaves the next start less to say; the job runs on.
    */
-  readonly jobRows: JobRows = {
-    add: (job) =>
-      this.keepJobs(job.ownerId, (jobs) => [
-        ...jobs,
-        { id: job.id, command: job.command, startedAt: job.startedAt },
-      ]),
-    remove: (id, ownerId) => this.keepJobs(ownerId, (jobs) => jobs.filter((job) => job.id !== id)),
-    markStoppedByQuit: (id, ownerId, at) =>
+  readonly jobRowStore: JobRowStore = {
+    rows: () =>
+      this.list().flatMap((task) =>
+        this.jobs(task).map(({ id, command, startedAt, stoppedAt, exit }) => ({
+          id,
+          ownerId: task,
+          command,
+          startedAt,
+          ...(stoppedAt !== undefined ? { stoppedAt } : {}),
+          ...(exit ? { exit } : {}),
+        })),
+      ),
+    keep: ({ ownerId, ...row }) =>
+      this.keepJobs(ownerId, (jobs) => [...jobs.filter((job) => job.id !== row.id), row]),
+    forget: (id, ownerId) => this.keepJobs(ownerId, (jobs) => jobs.filter((job) => job.id !== id)),
+    markStopped: (id, ownerId, at) =>
       this.keepJobs(ownerId, (jobs) =>
         jobs.map((job) => (job.id === id ? { ...job, stoppedAt: at } : job)),
       ),
   };
 
-  /**
-   * The task's job rows. At a start, before its conversation opens, each is
-   * a job the last run's end cut off, or an exit its home had not answered
-   * yet (`SessionHost`).
-   */
+  /** The task's job rows (`jobRowStore`). */
   jobs(task: string): PlacedJob[] {
     let raw: unknown;
     try {
@@ -499,15 +491,6 @@ export class PlacedTasks {
       const job = placedJobSchema.safeParse(row);
       return job.success ? [job.data] : [];
     });
-  }
-
-  keepJob(task: string, row: PlacedJob): void {
-    this.keepJobs(task, (jobs) => [...jobs.filter((job) => job.id !== row.id), row]);
-  }
-
-  /** The home has heard of this job: its row goes. */
-  forgetJob(task: string, id: string): void {
-    this.keepJobs(task, (jobs) => jobs.filter((job) => job.id !== id));
   }
 
   /** Written whole, then moved into place, and never into a folder that is gone. */

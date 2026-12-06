@@ -2,35 +2,46 @@ import { randomUUID } from "node:crypto";
 import {
   type AutomationEventItem,
   type AutomationStandingStarts,
-  automationTimes,
   eventsWords,
   fillScheduleDetails,
-  RULE_NOTES_MAX_CHARS,
-  ruleNotesTooLong,
   standingStartsKept,
 } from "@shared/automation";
 import type { FmEvent } from "@shared/events";
 import { HEARTBEAT_RULE_ID } from "@shared/heartbeat";
-import { formatDateTime } from "@shared/i18n/format";
 import type { DecisionRecord } from "@shared/provenance";
 import { cutText } from "@shared/textCut";
-import { scanKnowledgeThreat } from "../knowledge/threatScan";
 import type { InboxRow } from "../storage/inboxStore";
-import {
-  MIN_INTERVAL_MINUTES,
-  type RecordedRun,
-  type RuleNotesVersion,
-  type RuleState,
-  type RunCancelReason,
-  type ScheduleRecord,
-  type ScheduleSpec,
-  type ScheduleStore,
+import type {
+  CarriedNotes,
+  RecordedRun,
+  RuleNotesVersion,
+  RuleSource,
+  RuleState,
+  RunCancelReason,
+  ScheduleRecord,
+  ScheduleSpec,
+  ScheduleStore,
 } from "../storage/scheduleStore";
-import { isTimeZone, localTimeZone, nextZonedFire, wallAt, zonedInstant } from "./calendar";
+import { eventsFact, newItems } from "./automationEventItems";
+import { localTimeZone } from "./calendar";
+import { fileRuleRefusal } from "./fileRules";
 import { HEARTBEAT_LINE, HEARTBEAT_MINUTES, type HeartbeatBeat } from "./heartbeat";
+import { checkNotesPage } from "./notesChecks";
 import { type RunView, runView } from "./scheduleRunView";
+import {
+  checkTimes,
+  computeNextFire,
+  missedOccurrences,
+  normalized,
+  resumeFire,
+  scheduleText,
+  timeZoneOf,
+  validate,
+} from "./scheduleTimes";
 import type { Ticker } from "./ticker";
 import type { TypedWake, WakeFacts } from "./wakes";
+
+export { computeNextFire, missedOccurrences, resumeFire, scheduleText, timeZoneOf };
 
 /**
  * The cron side of the shared substrate (R3): due schedules wake the
@@ -77,6 +88,12 @@ export type ListenedEvent = {
   once?: true;
   /** The person paused the integration: it answers no look, and its rules wait without looking. */
   paused?: boolean;
+  /**
+   * The first mate's model cannot read this integration: each look a rule
+   * makes for the first mate is refused, the same way, until the captain
+   * picks another model (docs/automation.md, "When every look fails").
+   */
+  withheldFromFirstmate?: true;
   /** Why a filter's value could never match, refused when the rule is saved; undefined when it can. */
   checkFilter?: (filter: Record<string, string> | undefined) => string | undefined;
 };
@@ -198,6 +215,15 @@ export type SchedulerOptions = {
    * Absent, that rule never runs.
    */
   heartbeat?: (now: number) => HeartbeatBeat | undefined;
+  /** A repository by id, for the wake of a rule its project file declares. */
+  repositoryOf?: (repoId: string) => { name: string } | undefined;
+  /**
+   * Whether a project file rule that came due may run now: its repository's
+   * files were read since it came due (docs/project-files.md, "Reading the
+   * files"). Asking starts that read when it is missing, and a false answer
+   * leaves the rule due for a later tick. Absent, every such rule runs.
+   */
+  fileRuleReady?: (record: ScheduleRecord) => boolean;
 };
 
 const TICK_MS = 60 * 1000;
@@ -226,9 +252,16 @@ type FailedLooks = {
   looks: number;
   /** What the newest failed look answered, cut short. */
   reason: string;
+  /**
+   * The newest look was refused because the first mate's model cannot read
+   * the integration, which no wait mends, so the row fails at once.
+   */
+  lasting: boolean;
   /** The first mate was told of this row. */
   told: boolean;
 };
+
+type PendingLook = { done: Promise<void>; cancel: AbortController };
 const PROMPT_EXCERPT = 80;
 const PREVIEW_COUNT = 3;
 
@@ -251,19 +284,6 @@ export type RuleChanges = {
   standingStarts?: AutomationStandingStarts;
 };
 
-const WEEKDAY_NAMES = [
-  "Sunday",
-  "Monday",
-  "Tuesday",
-  "Wednesday",
-  "Thursday",
-  "Friday",
-  "Saturday",
-] as const;
-
-/** Most occurrences a catch-up counts one by one before it stops counting. */
-const MISSED_COUNT_CAP = 10_000;
-
 /** Whether a rule looks at the event it found: the same connection, its integration not paused. */
 function looksAt(
   record: Pick<ScheduleRecord, "connection">,
@@ -273,6 +293,11 @@ function looksAt(
 }
 
 /** One event across every rule listening to it, whatever each one filters. */
+/** A rule whose looks reach the first mate, on an integration its model cannot read. */
+function withheldFromFirstmate(record: ScheduleRecord, found: ListenedEvent): boolean {
+  return found.withheldFromFirstmate === true && !record.task;
+}
+
 function listenerKey(spec: { integration: string; event: string }): string {
   return `${spec.integration}\u0000${spec.event}`;
 }
@@ -313,216 +338,6 @@ export const automationWords = {
  */
 export type SaysChange = { say?: (text: string) => void };
 
-function validate(spec: ScheduleSpec, prompt: string, now: number): void {
-  if (!prompt) throw new Error("The schedule needs a prompt.");
-  if (spec.kind === "every" && spec.minutes < MIN_INTERVAL_MINUTES) {
-    throw new Error(`Recurring schedules run at most every ${MIN_INTERVAL_MINUTES} minutes.`);
-  }
-  if (spec.kind === "daily" || spec.kind === "weekly") checkTimes(spec);
-  if (
-    spec.kind === "weekly" &&
-    (spec.days.length === 0 ||
-      spec.days.some((day) => !Number.isInteger(day) || day < 0 || day > 6))
-  ) {
-    throw new Error("Pick at least one day of the week.");
-  }
-  if ((spec.kind === "daily" || spec.kind === "weekly") && spec.timeZone !== undefined) {
-    if (!isTimeZone(spec.timeZone)) {
-      throw new Error(
-        `"${spec.timeZone}" is not a time zone. Use a name such as America/Los_Angeles.`,
-      );
-    }
-  }
-  if (spec.kind === "once" && spec.at <= now) {
-    throw new Error("A one-shot schedule needs a future time.");
-  }
-}
-
-/** A calendar rule's times: each valid, each once, each the floor from the next. */
-function checkTimes(spec: Extract<ScheduleSpec, { kind: "daily" | "weekly" }>): void {
-  const times = automationTimes(spec);
-  // The floor below allows no more than this many; refusing a longer list
-  // first keeps the checks after it from working through a huge one.
-  if (times.length > (24 * 60) / MIN_INTERVAL_MINUTES) {
-    throw new Error(`A schedule's times are at least ${MIN_INTERVAL_MINUTES} minutes apart.`);
-  }
-  if (
-    times.some(
-      (time) =>
-        !Number.isInteger(time.hour) ||
-        !Number.isInteger(time.minute) ||
-        time.hour < 0 ||
-        time.hour > 23 ||
-        time.minute < 0 ||
-        time.minute > 59,
-    )
-  ) {
-    throw new Error("daily_at needs a valid HH:MM time.");
-  }
-  const clocks = times.map((time) => clockText(time.hour, time.minute));
-  const repeated = clocks.find((clock, index) => clocks.indexOf(clock) !== index);
-  if (repeated) throw new Error(`${repeated} is in the schedule twice; give each time once.`);
-  // A day's times keep the floor a repeating rule has, the last one's gap to the next day's first included.
-  const minutes = times.map((time) => time.hour * 60 + time.minute).sort((a, b) => a - b);
-  const close = minutes.findIndex(
-    (at, index) =>
-      times.length > 1 &&
-      (minutes[index + 1] ?? (minutes[0] ?? 0) + 24 * 60) - at < MIN_INTERVAL_MINUTES,
-  );
-  if (close >= 0) {
-    throw new Error(
-      `A schedule's times are at least ${MIN_INTERVAL_MINUTES} minutes apart; ${clocks.sort()[close]} is closer to the next.`,
-    );
-  }
-}
-
-/**
- * The same schedule written one way: a weekly rule's days sorted, each once,
- * and an empty list of further times left out, so it saves as a rule that
- * runs once a day.
- */
-function normalized(spec: ScheduleSpec): ScheduleSpec {
-  if (spec.kind !== "daily" && spec.kind !== "weekly") return spec;
-  const { alsoAt, ...once } = spec;
-  const timed = alsoAt?.length ? { ...once, alsoAt } : once;
-  return timed.kind === "weekly"
-    ? { ...timed, days: [...new Set(timed.days)].sort((a, b) => a - b) }
-    : timed;
-}
-
-/** Occurrences beyond the one that fires, folded in because `now` is late. */
-export function missedOccurrences(spec: ScheduleSpec, due: number, now: number): number {
-  if (spec.kind === "once" || spec.kind === "event") return 0;
-  if (spec.kind === "every") return Math.max(0, Math.floor((now - due) / (spec.minutes * 60_000)));
-  // A rule made before time zones keeps this computer's own clock, as its
-  // next run does: count its occurrences by that clock, as it always was.
-  if (spec.kind === "daily" && !spec.timeZone) {
-    let missed = 0;
-    for (let at = computeNextFire(spec, due); at <= now && missed < MISSED_COUNT_CAP; missed++) {
-      at = computeNextFire(spec, at);
-    }
-    return missed;
-  }
-  // A calendar's days are not all the same length: walk them one by one,
-  // resolving each day's times once. Times a spring clock change moves onto
-  // the same instant are each an occurrence, so beyond the one that fires at
-  // `due` they count as missed too.
-  const zone = timeZoneOf(spec);
-  const days = spec.kind === "weekly" ? spec.days : undefined;
-  const times = automationTimes(spec);
-  const first = wallAt(due, zone);
-  let missed = -1;
-  for (let ahead = 0; missed < MISSED_COUNT_CAP; ahead++) {
-    const date = new Date(Date.UTC(first.year, first.month - 1, first.day + ahead));
-    const day = {
-      year: date.getUTCFullYear(),
-      month: date.getUTCMonth() + 1,
-      day: date.getUTCDate(),
-    };
-    if (zonedInstant(day, 0, 0, zone) > now) break;
-    if (days && !days.includes(date.getUTCDay())) continue;
-    for (const time of times) {
-      const at = zonedInstant(day, time.hour, time.minute, zone);
-      if (at >= due && at <= now) missed++;
-    }
-  }
-  return Math.min(Math.max(0, missed), MISSED_COUNT_CAP);
-}
-
-/** The zone a rule's times are read in: its own, or this computer's for one that keeps none. */
-export function timeZoneOf(spec: ScheduleSpec): string {
-  return (spec.kind === "daily" || spec.kind === "weekly") && spec.timeZone
-    ? spec.timeZone
-    : localTimeZone();
-}
-
-/** Pure: the first occurrence after `now`, an interval staying on its anchor. */
-export function resumeFire(spec: ScheduleSpec, anchor: number, now: number): number {
-  if (spec.kind === "every") {
-    const period = spec.minutes * 60_000;
-    return anchor > now ? anchor : anchor + (Math.floor((now - anchor) / period) + 1) * period;
-  }
-  return computeNextFire(spec, now);
-}
-
-/** Pure: the next fire strictly after `from`. */
-export function computeNextFire(spec: ScheduleSpec, from: number): number {
-  switch (spec.kind) {
-    case "every":
-      return from + spec.minutes * 60_000;
-    case "weekly":
-      return earliest(spec, (time) =>
-        nextZonedFire(from, time.hour, time.minute, spec.timeZone, spec.days),
-      );
-    case "daily": {
-      const { timeZone } = spec;
-      if (timeZone)
-        return earliest(spec, (time) => nextZonedFire(from, time.hour, time.minute, timeZone));
-      // Made before time zones: this computer's clock, as it always was.
-      return earliest(spec, (time) => {
-        const next = new Date(from);
-        next.setHours(time.hour, time.minute, 0, 0);
-        if (next.getTime() <= from) {
-          next.setDate(next.getDate() + 1);
-        }
-        return next.getTime();
-      });
-    }
-    case "once":
-      return spec.at;
-    case "event":
-      // An event rule has no time of its own: it looks on its cadence.
-      return from;
-  }
-}
-
-/** The schedule phrased for the feed and the context block. */
-export function scheduleText(spec: ScheduleSpec): string {
-  switch (spec.kind) {
-    case "every":
-      return `every ${spec.minutes} minutes`;
-    case "daily":
-      return `every day at ${clocksText(spec)}${spec.timeZone ? ` (${spec.timeZone})` : ""}`;
-    case "weekly":
-      return `every ${weekdaysText(spec.days)} at ${clocksText(spec)} (${spec.timeZone})`;
-    case "once":
-      return `once at ${formatDateTime(spec.at)}`;
-    case "event":
-      return `on each ${spec.event} from ${spec.integration}${spec.waitsFor ? `, only if "${spec.waitsFor}"` : ""}`;
-  }
-}
-
-/** The first time after `from` among a calendar rule's times. */
-function earliest(
-  spec: Extract<ScheduleSpec, { kind: "daily" | "weekly" }>,
-  next: (time: { hour: number; minute: number }) => number,
-): number {
-  return Math.min(...automationTimes(spec).map(next));
-}
-
-/** A calendar rule's times in order of the day: "09:00, 14:00 and 20:00". */
-function clocksText(spec: Extract<ScheduleSpec, { kind: "daily" | "weekly" }>): string {
-  const clocks = automationTimes(spec)
-    .map((time) => clockText(time.hour, time.minute))
-    .sort();
-  return servedList(clocks);
-}
-
-function clockText(hour: number, minute: number): string {
-  return `${String(hour).padStart(2, "0")}:${String(minute).padStart(2, "0")}`;
-}
-
-/** "Sunday", "Monday and Thursday", "Monday, Wednesday and Friday". */
-function weekdaysText(days: readonly number[]): string {
-  const names = [...new Set(days)].sort((a, b) => a - b).map((day) => WEEKDAY_NAMES[day] ?? "");
-  return servedList(names);
-}
-
-/** Words joined as the first mate reads them: "a", "a and b", "a, b and c". */
-function servedList(items: readonly string[]): string {
-  return items.length > 1 ? `${items.slice(0, -1).join(", ")} and ${items.at(-1)}` : items.join("");
-}
-
 export class Scheduler {
   private unregister: (() => void) | undefined;
   private readonly now: () => number;
@@ -530,7 +345,7 @@ export class Scheduler {
   private ticks = 0;
   /** The tick each event rule last looked at. */
   private readonly looked = new Map<string, number>();
-  private readonly looking = new Map<string, Promise<void>>();
+  private readonly looking = new Map<string, PendingLook>();
   /** Rules asked to look at once while a look was running: they look again after it. */
   private readonly again = new Set<string>();
   /** Each event rule's failed looks in a row, cleared by a look that answers. */
@@ -578,6 +393,7 @@ export class Scheduler {
         continue;
       }
       if (record.state !== "enabled" || record.nextFire > now) continue;
+      if (record.source && this.options.fileRuleReady?.(record) === false) continue;
       if (record.brought) {
         this.beat(record, now, options.catchUp === true);
         continue;
@@ -605,12 +421,13 @@ export class Scheduler {
           catchUp,
           missed,
           prompt,
+          ...(record.source ? { sourceCommit: record.source.commit } : {}),
         },
         next,
         now,
         (run) =>
           this.deliver(record, run, now, () =>
-            wakeOf(record, { prompt, catchUp, missed, run }, project),
+            wakeOf(record, { prompt, catchUp, missed, run }, project, this.repositoryOf(record)),
           ),
       );
     }
@@ -729,7 +546,7 @@ export class Scheduler {
    * Gmail or an MCP server answers its first look over the network.
    */
   async placed(id: string): Promise<boolean> {
-    for (let look = this.looking.get(id); look; look = this.looking.get(id)) await look;
+    for (let look = this.looking.get(id); look; look = this.looking.get(id)) await look.done;
     const record = this.options.store.get(id);
     return record?.state === "enabled" && record.cursor !== undefined;
   }
@@ -749,7 +566,8 @@ export class Scheduler {
 
   /** Every look still running has answered and been acted on: for a test. */
   async settled(): Promise<void> {
-    while (this.looking.size > 0) await Promise.all([...this.looking.values()]);
+    while (this.looking.size > 0)
+      await Promise.all([...this.looking.values()].map(({ done }) => done));
   }
 
   /**
@@ -787,7 +605,8 @@ export class Scheduler {
     const last = this.looked.get(record.id);
     if (!now && last !== undefined && this.ticks - last < found.every) return;
     this.looked.set(record.id, this.ticks);
-    const look = this.look(record, found, reading)
+    const cancel = new AbortController();
+    const done = this.look(record, found, cancel.signal, reading)
       .catch((error: unknown) =>
         console.warn(
           `[automation] ${record.id} could not look at ${found.name}: ${error instanceof Error ? error.message : String(error)}`,
@@ -799,7 +618,7 @@ export class Scheduler {
         const current = this.options.store.get(record.id);
         if (current) this.listen(current, true);
       });
-    this.looking.set(record.id, look);
+    this.looking.set(record.id, { done, cancel });
   }
 
   /**
@@ -872,15 +691,15 @@ export class Scheduler {
             every: found.every,
             looks: 0,
             reason: "",
+            lasting: false,
             told: false,
           };
     row.looks += 1;
     row.lastTick = this.ticks;
     row.reason = cutText(error instanceof Error ? error.message : String(error), FAILURE_EXCERPT);
+    row.lasting = withheldFromFirstmate(record, found);
     this.failedLooks.set(record.id, row);
     if (row.told || !this.failingByLooks(row)) return;
-    const current = this.options.store.get(record.id);
-    if (current?.state !== "enabled" || current.revision !== record.revision) return;
     row.told = true;
     this.options.notify(
       {
@@ -892,6 +711,7 @@ export class Scheduler {
           since: new Date(row.since).toISOString(),
           looks: row.looks,
           reason: row.reason,
+          ...(row.lasting ? { lasting: true as const } : {}),
         },
         once: `automation-looks-failing:${record.id}:${record.revision}:${record.cursor ?? ""}`,
       },
@@ -902,9 +722,11 @@ export class Scheduler {
   /**
    * Each failed look stands for its whole cadence, so thirty looks two ticks
    * apart are the hour; read at the newest failed look, so the rule turns
-   * failing only when a look fails, the moment the first mate is told.
+   * failing only when a look fails, the moment the first mate is told. A
+   * look the first mate's model is refused fails at once: no wait mends it.
    */
   private failingByLooks(row: FailedLooks): boolean {
+    if (row.lasting) return true;
     return (
       row.looks >= LOOKS_FAILING_LOOKS &&
       row.lastTick - row.sinceTick + row.every >= LOOKS_FAILING_TICKS
@@ -924,6 +746,24 @@ export class Scheduler {
     return this.failingByLooks(row) ? { since: row.since, reason: row.reason } : undefined;
   }
 
+  /**
+   * The turned-on event rules whose looks reach the first mate on an
+   * integration its model cannot read now, which the first mate hears of in
+   * the first message after a move (docs/automation.md, "When every look
+   * fails").
+   */
+  unservedByFirstmate(): { id: string; name: string; integration: string; event: string }[] {
+    const reading = this.reading();
+    if (!reading) return [];
+    return this.options.store.list().flatMap((record) => {
+      if (record.state !== "enabled" || record.spec.kind !== "event") return [];
+      const found = reading.find(record.spec.integration, record.spec.event);
+      return found && withheldFromFirstmate(record, found)
+        ? [{ id: record.id, name: label(record), integration: found.name, event: found.label }]
+        : [];
+    });
+  }
+
   listeners(integration: string): number {
     return this.options.store
       .list()
@@ -941,15 +781,26 @@ export class Scheduler {
    * An event a run of this rule already carried is never sent again. What
    * is new is one run, recorded with the new cursor in one transaction with
    * its delivery, or folded into the rule's delivery still waiting unsent.
-   * A rule changed, paused or deleted meanwhile drops the answer.
+   * A changed, paused or deleted rule drops the answer, even after a resume.
    */
   private async look(
     record: ScheduleRecord,
     found: ListenedEvent,
+    signal: AbortSignal,
     reading?: EventReading,
   ): Promise<void> {
     const events = this.options.events;
     if (!events || record.spec.kind !== "event") return;
+    const unchanged = () => {
+      if (signal.aborted) return;
+      const current = this.options.store.get(record.id);
+      return current &&
+        current.state === "enabled" &&
+        current.revision === record.revision &&
+        current.cursor === record.cursor
+        ? current
+        : undefined;
+    };
     let answer: EventLook;
     try {
       answer = await (reading ?? events).look(
@@ -961,21 +812,12 @@ export class Scheduler {
         record.task,
       );
     } catch (error: unknown) {
-      this.lookFailed(record, found, error);
+      if (unchanged()) this.lookFailed(record, found, error);
       return;
     }
-    this.failedLooks.delete(record.id);
-    const unchanged = () => {
-      const current = this.options.store.get(record.id);
-      return current &&
-        current.state === "enabled" &&
-        current.revision === record.revision &&
-        current.cursor === record.cursor
-        ? current
-        : undefined;
-    };
     let current = unchanged();
     if (!current) return;
+    this.failedLooks.delete(record.id);
     if (answer.resynced) {
       this.options.store.setCursor(record.id, answer.cursor);
       this.announce(automationWords.resynced(record, found.name), {});
@@ -1226,6 +1068,7 @@ export class Scheduler {
       record,
       { prompt, catchUp: true, missed: total, run: run.id, waited: true },
       project,
+      this.repositoryOf(record),
     );
     return this.options.store.foldFire(
       run.id,
@@ -1337,6 +1180,8 @@ export class Scheduler {
   ): ScheduleRecord {
     const record = this.require(id);
     if (record.brought) throw new Error(BROUGHT_RULE_REFUSAL);
+    const refusal = record.source && fileRuleRefusal(record, changes);
+    if (refusal) throw new Error(refusal);
     const now = this.now();
     const checked = changes.spec ? this.checkEvent(normalized(changes.spec)) : undefined;
     const spec = checked?.spec ?? record.spec;
@@ -1400,6 +1245,7 @@ export class Scheduler {
       ...(connection ? { connection } : {}),
       ...(record.card ? { card: record.card } : {}),
       ...(record.task ? { task: record.task } : {}),
+      ...(record.source ? { source: record.source } : {}),
     };
     const recalled = edited ? this.recall(id, "edited") : 0;
     this.options.store.save(next);
@@ -1421,11 +1267,18 @@ export class Scheduler {
   pause(id: string, options: SaysChange = {}): ScheduleRecord {
     const record = this.require(id);
     if (record.state !== "enabled") return record;
-    const next = { ...record, state: "paused" as const };
-    const recalled = this.recall(id, "paused");
-    this.options.store.save(next);
+    const { next, recalled } = this.pauseRule(record);
     this.announce(automationWords.paused(record, recalled), options);
     return next;
+  }
+
+  private pauseRule(record: ScheduleRecord): { next: ScheduleRecord; recalled: number } {
+    const next: ScheduleRecord = { ...record, state: "paused" };
+    const recalled = this.recall(record.id, "paused");
+    this.options.store.save(next);
+    this.looking.get(record.id)?.cancel.abort();
+    this.failedLooks.delete(record.id);
+    return { next, recalled };
   }
 
   /**
@@ -1465,28 +1318,31 @@ export class Scheduler {
     let recalled = 0;
     for (const record of this.options.store.list()) {
       if (record.state !== "enabled") continue;
-      recalled += this.recall(record.id, "paused");
-      this.options.store.save({ ...record, state: "paused" });
+      recalled += this.pauseRule(record).recalled;
       count += 1;
     }
     if (count > 0) this.announce(automationWords.pausedAll(count, recalled), options);
     return count;
   }
 
-  /** The next dates a schedule would run, for the preview: no effect at all; it throws for times a save refuses. */
-  preview(spec: ScheduleSpec, count = PREVIEW_COUNT): number[] {
+  /**
+   * The next dates a schedule would run, for the preview: no effect at all; it throws for times a save
+   * refuses. A running or paused interval `rule` whose schedule this keeps (`update`'s `rescheduled`)
+   * starts at its own next run, the one a save keeps and Resume finds; the rest count from now, as saved.
+   */
+  preview(spec: ScheduleSpec, options: { rule?: string } = {}): number[] {
     const now = this.now();
     if (spec.kind === "event") return [];
     if (spec.kind === "once") return spec.at > now ? [spec.at] : [];
     // Times a save would refuse are refused here with the same words, so
     // Setup says what to fix instead of showing no dates.
     if (spec.kind === "daily" || spec.kind === "weekly") checkTimes(spec);
-    const dates: number[] = [];
-    let from = now;
-    for (let i = 0; i < count; i++) {
-      from = computeNextFire(spec, from);
-      dates.push(from);
-    }
+    const kept =
+      spec.kind === "every" && options.rule ? this.options.store.get(options.rule) : null;
+    const keeps = kept && kept.state !== "draft" && kept.state !== "completed";
+    const same = keeps && specKey(unscreened(spec)) === specKey(unscreened(kept.spec));
+    const dates = [same ? resumeFire(spec, kept.nextFire, now) : computeNextFire(spec, now)];
+    while (dates.length < PREVIEW_COUNT) dates.push(computeNextFire(spec, dates.at(-1) ?? now));
     return dates;
   }
 
@@ -1512,6 +1368,12 @@ export class Scheduler {
     const record = this.options.store.get(id);
     if (!record) return false;
     if (record.brought) throw new Error(BROUGHT_RULE_REFUSAL);
+    if (record.source) throw new Error(fileRuleRefusal(record, { delete: true }) as string);
+    return this.remove(record, options);
+  }
+
+  private remove(record: ScheduleRecord, options: SaysChange): boolean {
+    const id = record.id;
     const inbox = this.options.inbox;
     if (inbox) {
       inbox.withdraw(
@@ -1646,6 +1508,20 @@ export class Scheduler {
     return this.options.store.notesHistory(id);
   }
 
+  /** Lines a late notes report added, kept for the rule's next task (docs/automation.md, "A rule's notes"). */
+  carryNotes(id: string, carried: Omit<CarriedNotes, "id" | "handedTo">): void {
+    this.options.store.carryNotes(id, carried);
+  }
+  carriedNotes(id: string): CarriedNotes[] {
+    return this.options.store.carriedNotes(id);
+  }
+  handCarriedNotes(id: string, taskId: string | null, ids: readonly number[]): void {
+    this.options.store.handCarriedNotes(id, taskId, ids);
+  }
+  clearCarriedNotes(id: string, taskId: string): void {
+    this.options.store.clearCarriedNotes(id, taskId);
+  }
+
   /**
    * A new version of a rule's notes (docs/automation.md, "A rule's notes"):
    * the captain's edit or clear in Settings, or the page a crewmate the
@@ -1664,14 +1540,7 @@ export class Scheduler {
   ): RuleNotesVersion | undefined {
     const record = this.require(id);
     const page = text.trim();
-    if (page.length > RULE_NOTES_MAX_CHARS) throw new Error(ruleNotesTooLong(page.length));
-    if (source.by === "crewmate") {
-      const threat = scanKnowledgeThreat(page);
-      if (threat)
-        throw new Error(
-          `These notes were refused: they hold text that looks like ${threat.pattern === "credential" ? "a credential" : threat.pattern === "url-exfil" ? "a link that sends data out" : "an instruction to ignore your instructions"}. Remove it and hand the notes back again.`,
-        );
-    }
+    checkNotesPage(page, source.by === "crewmate");
     const standing = this.options.store.notes(id);
     if (options.expected !== undefined && options.expected !== (standing?.version ?? 0))
       return undefined;
@@ -1707,6 +1576,123 @@ export class Scheduler {
     return moved;
   }
 
+  /**
+   * A rule a repository's project file declares, first read
+   * (docs/project-files.md): saved turned off with no captain behind it, so
+   * it runs only once the captain turns it on.
+   */
+  adoptFileRule(
+    source: RuleSource,
+    rule: { name: string; spec: ScheduleSpec; prompt: string },
+    projectId: string | undefined,
+  ): ScheduleRecord {
+    const now = this.now();
+    validate(rule.spec, rule.prompt, now);
+    const record: ScheduleRecord = {
+      id: randomUUID().slice(0, 8),
+      spec: rule.spec,
+      prompt: rule.prompt,
+      nextFire: computeNextFire(rule.spec, now),
+      createdAt: now,
+      captainRequested: false,
+      name: rule.name,
+      ...(projectId ? { projectId } : {}),
+      state: "draft",
+      revision: 1,
+      source,
+    };
+    this.options.store.insert(record);
+    this.announce(automationWords.created(true, rule.spec, rule.prompt), {});
+    return record;
+  }
+
+  /**
+   * A file rule takes its file's text at `commit` (docs/project-files.md,
+   * "Which text runs"): changed text reaches a rule that is on or paused
+   * only with `captain`, the caller's word that the captain approved it by
+   * their own merge or their Apply; a draft follows its file. The check
+   * sits here, at the rules' one writer, so a read that decided from an
+   * older look at a rule never runs unapproved text. Changed text is a new
+   * revision and takes back unsent deliveries; `captain` stamps the
+   * captain's authority, and nothing here turns a rule on.
+   */
+  applyFileRule(
+    id: string,
+    rule: { name: string; spec: ScheduleSpec; prompt: string },
+    commit: string,
+    options: { captain?: boolean; projectId?: string } = {},
+  ): ScheduleRecord {
+    const record = this.require(id);
+    if (!record.source) throw new Error("That automation is not from a project file.");
+    const now = this.now();
+    const rescheduled = specKey(rule.spec) !== specKey(record.spec);
+    const edited = rescheduled || rule.prompt !== record.prompt || rule.name !== record.name;
+    if (edited && record.state !== "draft" && options.captain !== true)
+      throw new Error("A rule that is on takes new text only with the captain's approval.");
+    if (edited) validate(rule.spec, rule.prompt, now);
+    const projectId = options.projectId ?? record.projectId;
+    const next: ScheduleRecord = {
+      ...record,
+      spec: rule.spec,
+      prompt: rule.prompt,
+      name: rule.name,
+      ...(projectId ? { projectId } : {}),
+      captainRequested: record.captainRequested === true || options.captain === true,
+      revision: edited ? record.revision + 1 : record.revision,
+      nextFire: rescheduled ? computeNextFire(rule.spec, now) : record.nextFire,
+      source: { ...record.source, commit },
+    };
+    if (!projectId) delete next.projectId;
+    if (edited) this.recall(id, "edited");
+    this.options.store.save(next);
+    if (edited && record.state !== "draft")
+      this.announce(automationWords.saved(false, rule.spec, rule.prompt), {});
+    return next;
+  }
+
+  /**
+   * A file rule whose repository left the app, or whose file left the
+   * default branch with the captain's approval, goes with its history.
+   */
+  retireFileRule(id: string): boolean {
+    const record = this.options.store.get(id);
+    return record?.source ? this.remove(record, {}) : false;
+  }
+
+  /** The rules project files declare: one repository's, or every one's. */
+  fileRules(repoId?: string): ScheduleRecord[] {
+    return repoId === undefined
+      ? this.options.store.list().filter((record) => record.source)
+      : this.options.store.fromRepository(repoId);
+  }
+
+  /**
+   * Every rule a repository's file declares joins the project the
+   * repository is in now (a move, docs/fleet.md). It arrives turned off
+   * with no captain behind it, as a rule joining a project does, and keeps
+   * its history; its unsent deliveries are taken back.
+   */
+  followRepository(repoId: string, projectId: string | undefined): number {
+    let moved = 0;
+    for (const record of this.options.store.fromRepository(repoId)) {
+      if (record.projectId === projectId) continue;
+      const { projectId: _was, ...rest } = record;
+      if (record.state !== "draft") this.recall(record.id, "paused");
+      const off: ScheduleRecord = { ...rest, state: "draft", captainRequested: false };
+      this.options.store.save(projectId ? { ...off, projectId } : off);
+      moved += 1;
+    }
+    return moved;
+  }
+
+  private repositoryOf(record: ScheduleRecord) {
+    const source = record.source;
+    const repository = source && this.options.repositoryOf?.(source.repoId);
+    return source && repository
+      ? { name: repository.name, file: `.infinitary/rules/${source.key}.md`, commit: source.commit }
+      : undefined;
+  }
+
   /** Every rule, whatever its state: what Automation shows. */
   rules(): ScheduleRecord[] {
     return this.options.store.list();
@@ -1735,6 +1721,7 @@ function wakeOf(
     events?: { integration: string; label: string; count: number; onlyIf?: string };
   },
   project: { key: string; name: string } | undefined,
+  repository?: { name: string; file: string; commit: string },
 ): TypedWake {
   const facts: WakeFacts = {
     kind: "scheduled",
@@ -1747,6 +1734,7 @@ function wakeOf(
     run: run.run,
     rule: { id: record.id, ...(record.name ? { name: record.name } : {}) },
     ...(project ? { project } : {}),
+    ...(repository ? { repository } : {}),
   };
   return { facts };
 }
@@ -1768,23 +1756,4 @@ function unscreened(spec: ScheduleSpec): ScheduleSpec {
   if (spec.kind !== "event") return spec;
   const { waitsFor: _waitsFor, ...rest } = spec;
   return rest;
-}
-
-/** The events a run carries, as its wake names them, with the rule's Only if condition. */
-function eventsFact(found: ListenedEvent, count: number, spec: ScheduleSpec) {
-  const onlyIf = spec.kind === "event" ? spec.waitsFor?.trim() : undefined;
-  return { integration: found.name, label: found.label, count, ...(onlyIf ? { onlyIf } : {}) };
-}
-
-/** The items not yet carried by a run of this rule, each once. */
-function newItems(
-  items: readonly AutomationEventItem[],
-  carried: ReadonlySet<string>,
-): AutomationEventItem[] {
-  const seen = new Set(carried);
-  return items.filter((item) => {
-    if (seen.has(item.id)) return false;
-    seen.add(item.id);
-    return true;
-  });
 }

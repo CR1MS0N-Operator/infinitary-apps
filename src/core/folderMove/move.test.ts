@@ -300,6 +300,33 @@ describe("the one-time move of a data folder", () => {
     expect(await runMove(world.move, world.deps)).toEqual({ kind: "nothing" });
   });
 
+  // Each Claude account keeps its sessions in a folder of its own beside the
+  // terminal's (docs/claude-client.md), and resumes them only under the
+  // working folder's new name too.
+  it("copies the sessions in each Claude account's own folder under the new names", async () => {
+    const world = olderFolder();
+    const own = join(world.base, ".claude-infinitary-one");
+    const session = join(
+      own,
+      "projects",
+      encodeClaudeProjectDir(join(world.from, "worktrees", "one")),
+    );
+    mkdirSync(session, { recursive: true });
+    writeFileSync(join(session, "s-own.jsonl"), '{"cwd":"x"}\n');
+    expect(await runMove(world.move, world.deps)).toMatchObject({ kind: "moved" });
+    expect(
+      existsSync(
+        join(
+          own,
+          "projects",
+          encodeClaudeProjectDir(join(world.to, "worktrees", "one")),
+          "s-own.jsonl",
+        ),
+      ),
+    ).toBe(true);
+    expect(existsSync(join(session, "s-own.jsonl"))).toBe(true);
+  });
+
   it("rewrites paths stored by either name of the folder, where a link lies on the way", async () => {
     const world = olderFolder();
     // The app reaches its folder through a link; everything stored names the resolved path.

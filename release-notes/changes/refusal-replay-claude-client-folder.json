@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "refusal-replay-claude-client-folder",
+      "reason": "Developer-only refusal replay: a live round now runs only under the Claude crewmate's own client and only on the account folder that client runs in, as the account evaluation's Claude roles do; nothing in the app changes."
+    }
+  ]
+}

@@ -28,6 +28,18 @@ export function actionSignature(spec: IntegrationActionSpec): string {
   return JSON.stringify([spec.description, spec.effect]);
 }
 
+/**
+ * Whether a kept signature still binds this action: its current one, or the
+ * one its `earlier` description gave with the same effect, which a yes
+ * saved before the action was reworded holds.
+ */
+export function signatureHolds(spec: IntegrationActionSpec, signature: string): boolean {
+  return (
+    signature === actionSignature(spec) ||
+    (spec.earlier !== undefined && signature === JSON.stringify([spec.earlier, spec.effect]))
+  );
+}
+
 /** What one yes would cover for this checked input. */
 export function scopeOf(spec: IntegrationActionSpec, input: unknown): IntegrationScope {
   return spec.scope ? spec.scope(input) : WHOLE_ACTION;
@@ -91,7 +103,7 @@ export class IntegrationYeses {
     spec: IntegrationActionSpec,
     kept: { signature: string; mark: string },
   ) {
-    return kept.signature === actionSignature(spec) && kept.mark === this.ruleMark(ref, spec);
+    return signatureHolds(spec, kept.signature) && kept.mark === this.ruleMark(ref, spec);
   }
 
   /**

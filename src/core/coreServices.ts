@@ -2,6 +2,8 @@ import type { AppCostLimitView, CostLimit } from "@shared/costLimit";
 import type { DeviceChip, DeviceInvite, DeviceInviteRequest, DeviceSystem } from "@shared/devices";
 import type { FmEvent } from "@shared/events";
 import type { ForgeChangesView } from "@shared/forges";
+import type { ModelCheckOutcome } from "@shared/modelCheck";
+import type { OffPanel, PanelRemoveAnswer } from "@shared/personal/panelRemoval";
 import type { ProviderView } from "@shared/providers";
 import type { QuotaSnapshotView } from "@shared/quota";
 import type { SavedResetResult } from "@shared/savedResets";
@@ -19,8 +21,10 @@ import type {
   UsageConnectionSaved,
   UsageConnectionView,
 } from "@shared/usageConnection";
+import type { UsageWrapped, UsageWrappedQuery } from "@shared/usageWrapped";
 import type { AxiChannel } from "./axi/channel";
 import type { Batches } from "./batches/batches";
+import type { ComputerPort } from "./computers/computers";
 import type { HomeSource } from "./connection/connection";
 import type { DecisionModels } from "./decisions/decisionModel";
 import type { EventScreenOffer } from "./decisions/eventScreenOffer";
@@ -74,6 +78,7 @@ import type { WorkDevices } from "./placed/workDevices";
 import type { MediatedFetch } from "./plugins/mediatedFetch";
 import type { ShellPreferencesService } from "./preferences/shellPreferences";
 import type { AppDataWatch } from "./privacy/appDataWatch";
+import type { ProjectFileRules } from "./projectFiles/projectFileRules";
 import type { QuotaService } from "./quota/quotaService";
 import type { ModelSlots } from "./routing/modelSlots";
 import type { Runbooks } from "./runbooks/runbooks";
@@ -87,6 +92,7 @@ import type { ActivityStore } from "./storage/activityStore";
 import type { AppDatabase } from "./storage/db";
 import type { SettingsStore } from "./storage/settingsStore";
 import type { CrewLiveText } from "./tasks/crewTranscript";
+import type { KeptFilesControl } from "./tasks/homeTaskFiles";
 import type { KeptRunning } from "./tasks/keptRunning";
 import type { LeftoverPrograms } from "./tasks/leftoverPrograms";
 import type { TaskProtocol } from "./tasks/taskProtocol";
@@ -130,6 +136,8 @@ export type CoreServices = {
   vault: AccountVault;
   flagship: Flagship;
   scheduler: Scheduler;
+  /** Rules from each repository's own files (docs/project-files.md). */
+  projectFiles: ProjectFileRules;
   /** The host's one clock and interval (P5); stopped at dispose. */
   ticker: Ticker;
   jobs: JobManager;
@@ -185,6 +193,8 @@ export type CoreServices = {
     summary: (query: UsageQuery) => Promise<UsageSummary>;
     tasks: (query: UsageTasksQuery) => Promise<UsageTasks>;
     taskCosts: (query: UsageTaskCostsQuery) => Promise<UsageTaskCosts>;
+    /** Usage's Wrapped numbers for a period (docs/usage.md, "Wrapped"). */
+    wrapped: (query: UsageWrappedQuery) => Promise<UsageWrapped>;
     /** Settings → Usage's line naming where usage is reported (docs/usage-report.md). */
     reporting: () => Promise<UsageReporting>;
     /** The reporting connection the person adds in Settings → Intelligence (docs/usage-report.md). */
@@ -206,6 +216,8 @@ export type CoreServices = {
   recordReader: import("./recordReads/recordReader").RecordReader;
   /** Personal extensions (talk-to-personalize Step 2): the seeded workspace, compiled and served. */
   personal: PersonalExtensions;
+  /** Removes one of the captain's own or added panels, as the first mate's remove does (`inf:plugins:remove`). */
+  removePanel: (id: string, confirmed?: OffPanel) => Promise<PanelRemoveAnswer>;
   /** What the window did with each panel, as it last said (`inf:plugins:personal:mounts`). */
   panelMounts: PanelMountsHolder;
   /**
@@ -244,11 +256,15 @@ export type CoreServices = {
   secretBrings: SecretBrings;
   /** Words from outside in saved conversations: their sweep and the captain's delete. */
   savedOutsideData: SavedOutsideData;
+  /** Keep a closed task's working files: its length, the kept folder and Remove (docs/task-retention.md). */
+  keptFiles: KeptFilesControl;
   /**
    * Pairing (docs/devices.md): the one writer over userData/devices, and the
    * connection's pairing seam. Nothing is on disk until the first link.
    */
   devices: DevicePairing;
+  /** This computer's own name, as its system gives it, under any name the person chose (`PairingNames.own`). */
+  ownComputerName: string;
   /**
    * The wait before a merge, a push, a secret use or a computer's kept
    * events, which the copies on other computers follow while they run
@@ -351,6 +367,11 @@ export type CoreServices = {
    * Settings -> Intelligence draws it (docs/helper.md, "Its own sign-ins").
    */
   deviceSignIns: DeviceSignIns;
+  /**
+   * The computer port (src/core/computers/): the home at null and each
+   * computer that runs work by its id, read and changed the same way.
+   */
+  computerPort: ComputerPort;
   /** The person's open proposed changes where their projects live: the `forge.changes` read. */
   forgeChanges: () => Promise<ForgeChangesView>;
   forgeProjects: (host: string) => Promise<import("@shared/forges").ForgeProject[]>;
@@ -371,6 +392,11 @@ export type CoreServices = {
    * that computer that runs work's own, and its switch is saved there.
    */
   setKeepGoingOnCredits: (accountId: string, on: boolean, deviceId?: string) => Promise<void>;
+  /**
+   * A row's sign-in ended, done or not: a Claude account it left on the
+   * Terminal's login is asked for its one sign-in again (`ClaudeAccountCards.signInEnded`).
+   */
+  claudeSignInEnded: (accountId: string) => void;
   /**
    * Uses one of a Codex account's saved resets (docs/codex-client.md) and
    * says what it came to in the feed; with `deviceId` on that computer that
@@ -395,10 +421,17 @@ export type CoreServices = {
   codexSignedIn: (accountId: string) => boolean;
   /**
    * The person opened Subscriptions: the allowances read only on a press
-   * are read now, and the snapshot comes back (docs/quota.md). Absent reads
-   * nothing.
+   * are read now, and the snapshot comes back (docs/quota.md); each
+   * account's model list not read in the last ten minutes is started too,
+   * never awaited (docs/model-lists.md). Absent reads nothing.
    */
   allowanceOpened?: () => Promise<QuotaSnapshotView | undefined>;
+  /**
+   * Check for new models on one of this Mac's account rows: its model list
+   * read now, Antigravity's through the offer check, answering how it ended
+   * (docs/model-lists.md, "Checking one account now"). Absent checks nothing.
+   */
+  checkModels?: (accountId: string) => Promise<ModelCheckOutcome>;
   settings: SettingsStore;
   /**
    * The Notifications switch changed (Settings -> General): a phone

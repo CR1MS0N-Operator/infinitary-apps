@@ -77,7 +77,7 @@
     }
   },
   "glanced": {
-    "sealed": "tLnYZW2DQx9cZY2gr_rARPvDcGvj2lQP92n8k0ZmjR1gyQvCna1jkEh2sbIJoq0hvnfLauSevSB7s56iQRtLEzcFeYOxnqwUiii6rJs-14aU0Kx4PeO8amvgNxYDzVkhPniSEOJgl7MUDyeXUJ4iYrP__OIspMIueM5qJtnWTLLHJI6eqoAKiI2us_rRhCCQMwW7X5teELC0hYip1NtCcUZPYwMyf-hdo3Kjy_u5xhI41XR5vNXlvr2nzfxh4idO9ReG1r8OrI3_nsyNfL87DmGmOzoyEILiHLCD9EWJT2FjOTwD3DQQ44uar_6716-PXPQY7_gUNDzlNvUXTi5dMbzd_wYvIjHj-d47RKZpacMgc26hSP5uT40l9sSQETIlwchxFZTpbxOReGo6zvKp9ZFpqCRcrT_vUK4fm-QgGf3WmS5MAX5nyH2ecBBd5NBIfpH8MBC7GeodXmCRK46gJ9xPY0-KBTsFx5awswbwQTROmCoC2QSWoiAyAHiVCRbLKFcYRZfpTHO3tu75LThwTGDU4H1w4MMuD5cGrUWpcM4FQ2hCJ-SVdP2_DiU3YY4gBy6eh5TKAHwiYAO-4-FFor-0W1Q1pYurzBsmCFuVYaNuPUyZuXsfjX4OvbF0n_U3BvdDGrNfWAvsYc4NDddnbz1-inoOhaSeoXn714VqX4_cucdQoTzTZbhQ4I6r_ZFJeV6Pj49G47Ya9fuxhPhcaNe5mOvrBO_7ypyQZpRPmWYVxVCch5wn9iAFXBymWTB-uHs9VwccvbLkKjXFiLUga5vaTwT3rMQ6XO03J8hT_m06Kc10vjefVP-7-1Eh-kVUsoSU0FgDZ_2C_i6JXSeOTE7ziy5t3PEv44VUwRehpVeoxNpS79qz6_R2eRVF1Du_Wtcl_Aq4WbVhjt0ZSdK-yUjnINzLwGNu4RbHF7o4OtKjL1_bOz_Zqlgj2PpSQxzXUBVqrqpLj91jZQWJXkKkaPGEwPNoWcifnMJqkZX8oqlDIhvo0tB7xOBBNPzsoGaqgWynn5U",
+    "sealed": "a2XJiziGaq1cQg6_nCPaKyaTues0VyHlFepGKDJFBy4AAYhlmt3-EhCX3Zzycb9VHjpUn15LL24sfTQfGeM_aNDFMY7ACKMKnvUK4mzT3Vhjgqfw1OFblUtiG8AfQNHRLQ4KLIaYwhKQMAaJVCU6SoNMn5-YnE9Q-I3kyo4V0DFApYHUBb6UDIeh3IeRq5ZVZR3gbYBan8EHbYtl3TNxy7P0qBhzoloqWZgBVH37p5uomXSd1nZuJeIdyMZdTqN2Ey2CrEbo6JkHRdcxV4swO4TluaKcdY4U_xJUc4t5ktdGcOxQtKUYcrMCOiwiKfYQtuk6UM5ZsaQpB35xMVEVCCRumI1p8hpdCYHDiiKwEanc3JCoRIrvlARfkx4LYO8CCKq0oUaKuZpG8q5j0qDTM_n1Xgphk93ru_OGXQ8pxk7L2vYtSw6vRyzk590dK10AK18AqI3ToAbXpCxXVyPVsuz8YSneciIZzrSr_33W9JuCDRfh7imEMzvOzx1W8gyL8weQJHvFVpX5gM8d_uu3SGtRQeZSqQxmhRswGZrBbBFBsFym070IGk2BtZVt3CL33hY_FP31iX278E1-7rzo7-Cykf5lHzE8iPgy_fBIsgbE8o7o6CuN2rNYqJTHIYoHlsG49GOpPuOGZ_LZEhJv9Heg8I4gVjZbyZcKtj_ImWCUISxopoESZJ71brmP4Jj70TOOaTfjYduNP42F14Xtr9EOo8itAZrRW8PFkZ8GeINXYdKyfBA1o95vw_0SXcgOWiPh3v9M1Duno1sQJ20oosNXHPcrJeWGYwGbCjhI1wT-C0anahoz2zMzF2_auH3IhFu94jjBJqnsV6yygP6m3I3FRPcT-WKsowF1XSByDJl_adu7d2OUu--iCIlqfatHa4bGDTOBSPUi7FQbEGoP1LtJD_lAalvhbui3fWzNXys9mEz3sxtkD5O2EVGkWAm-MkZjJeVol_GoKJyn-PxMqyo2uuYJtmv89x_2a7DRMagBnsHJygKj2D0a3gZFEyQyqCDmkDgXLkOxt_M9PA",
     "opens": {
       "v": 1,
       "kind": "card",
@@ -88,7 +88,7 @@
       "glance": {
         "at": 1793984400000,
         "waiting": 4,
-        "working": 4,
+        "working": 6,
         "open": 7,
         "cards": [
           {
@@ -128,21 +128,21 @@
             "title": "Port the row's word"
           },
           {
-            "id": "t-3",
-            "key": "INF-3",
-            "title": "Rebuild the pier"
-          },
-          {
             "id": "t-4",
             "key": "INF-4",
             "title": "Sink the piles"
+          },
+          {
+            "id": "t-7",
+            "key": "WEB-7",
+            "title": "Compress the hero images"
           }
         ]
       }
     }
   },
   "glancedWithdrawal": {
-    "sealed": "leEufzpNuMK2Y5jAsrQMaG6axXkWpDXlyRJfL_6BqxU7h1WASqDFjBC7Mw29oYeVbP0hT_1Hx3MViZilh6Emd2JBPdGsu22P85LbbrbKMc8PdbZzkLSb7RkZa5NPtG5WjruEFs9EK50HAZSMm-F0Yjy07kmvyW9bYe1odtb8VwoEfo1r6Zq3bs_jWq25ZFMw6iZGQWORVk34VcjcKmQnOGuwSi6HJSyBJ_G4WrGMjxrk1pgfTUaGV9huMs1RO4P00EINKB2-Q9EJd9ia3umvAsp3VvF4IVdAyNnwVtW6bh9B3NVHVxcspdTMEc7j-E8NdOu-UliXUHdDXV7Vjw__ldmZJ-2_DBwXW9E-C7eWE1nYLiB_Eq0oEZjxZ-zVVPqMM4GWKDV1iX6ckSqK70EQni2hetHvxNV5-q4hZZikuuqccJKjTVSEnXuY6_iSoZYO3eyg8-zKmCQjYSHvcjp6B_PN3RIVt3iOwwFtCn4Ht1Q_sRAy1Hja8AUPg7y73U22FceU4x-aer2yOf9-KM_MCSgjKDvcHCFjkHtF8H-1B6khb2fGeQa2spyJhFP6yyj6TOdxSk8M9dqjSTEnwRHXwRn3OgrEujtI2gQFlKvgwgdRbVRcVJowNj3TUAlIQZKnp7bOB6ts1t5LYMhN0NMpEzrpzwBLIU7EcPmv_T_-E7acGtBybrSo4r-BLuECHwh80_Cuzg5gwPEFXkl9VAqA4AMu3tjK1nEswsAiP5Df90Rhr5sH_vI7nHaeFt7-BiX09TBWJvxfMqBZPKOkJV-VRBLl_LrGPxKuTTVo0tITyyd5OQZovJ5YrZ5csk13puiNK6VHJpZKXbO-szj8HuPiDUY69V_R0jkBqPh2wM1DhyzZte_ibUY12a8JyaR-prvLCRuc3H3ssksmZC85CTTT6EVmCkWTxsKfjVTPedh9T5lxkkDGkubbh4Jpm6s0zhUvvz-FtaYd6YukI2KI",
+    "sealed": "rlPoBvkLiLA0C0Fm03MXhF0IecAceVjU99sd85WRWv_jA8ABgWSBau4BR7DVDWkZPf0FFX0PXBljT5CrTyAYfDerT_FJpMJxbDuux5QtIkiL6AqxE0LvOgAxjjrGzhZvg8ZTJmDr1L_-MRJryEBZ3v45MsB2i7J4iNWkiyZHuQDpZskMCyV5kP2YqHISiQ_BiV492eAzd0k8Zi2U9dd_LkMFVYWn9HidNjdWqa34tT3PTIhNg9qZE30ahPJZdf_v0cD1x2-ZRZO8Gxqg_dJnkPMrxb2Mlk3fHMBWbVlxNeXZbr7_AOLiE9zvo16RqTCcESaseVkGoAsDaf822QGyYcTiC5kXbqfYm7sh2A7KUIfjqepN0CXYx_NbhJNsCDB-yJ6uF_-YZXPF4fo3DuZZ635bmSELzEOIeReDmXTXn8euSEO84Uc9xHTMXS_e-a7i2JrwSpNrmpEGOi_domBRGmYqtolRaqi3sbWk7P1BUm-ZRw6_2GPyndrBlm0D3kGvP_boj8zK06HR2VhFpQqYd2Nhz5_IIlxPyLvLzQ2Jd3aSviWD9qxBbGpGfM5UJMM6qF9Sczex68m8LnFZLXi257wWyTYHqZv4dCJ8NPOq-t66ALHz3VKWVXTGJoJgboqFRMlpatgrCuOAteeoQ5iKGuefuuKldJnDxa-azyrp5WMgLV139QkBVzQ4T9B2JpJn8rvK-_9tjR702MAY0ivdtzAHS781XO96GpVn__djBTcCNkHZn1iaRH0OH5AZf6D9nxFqlt5y4j1-k-7QCB7Zvzf6sarMVKmBnuxqY-QXteAMi1qonhrqFgLLZH1uFNf0KAymM7e95e9O2FeblCxk9tGPgIOSUgy59JczlTuSsZ_ZkOP-v-UOZPtBRiNnbLLIz2_oRvuGRgxyyuFBCv49DaHv5AJUWqJCswcqb-a4aY4fiHYWoL419OMXoeYekON_C5fhapytXvJbZwhlZGFwcdDjvbI",
     "opens": {
       "v": 1,
       "kind": "withdraw",
@@ -157,7 +157,7 @@
       "glance": {
         "at": 1793984460000,
         "waiting": 4,
-        "working": 4,
+        "working": 6,
         "open": 7,
         "cards": [
           {
@@ -197,14 +197,14 @@
             "title": "Port the row's word"
           },
           {
-            "id": "t-3",
-            "key": "INF-3",
-            "title": "Rebuild the pier"
-          },
-          {
             "id": "t-4",
             "key": "INF-4",
             "title": "Sink the piles"
+          },
+          {
+            "id": "t-7",
+            "key": "WEB-7",
+            "title": "Compress the hero images"
           }
         ]
       }

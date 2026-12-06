@@ -1,4 +1,7 @@
 {
+  "knowledgeDirectionActivityNoLongerHeard": "لم تعد مسموعة منك",
+  "knowledgeDirectionActivityNotHeard": "لم تُسمع منك",
+  "knowledgeDirectionActivityNowHeard": "أصبحت مسموعة منك الآن",
   "knowledgePanelAbout": "عمّ تتحدث",
   "knowledgePanelAdvice": "نصيحة",
   "knowledgePanelAliases": "يُعرف أيضًا باسم: {aliases}",

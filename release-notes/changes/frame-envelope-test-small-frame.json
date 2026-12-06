@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "frame-envelope-test-small-frame",
+      "reason": "The frame envelope tests weigh their relays against a 1 MiB frame in an isolated test worker, so they stay inside their time limit on a busy test machine; the app's own frame limit and every byte boundary the tests check are unchanged, and only tests change."
+    }
+  ]
+}

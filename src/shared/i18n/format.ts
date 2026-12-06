@@ -18,6 +18,14 @@ export function formatNumber(value: number, options?: Intl.NumberFormatOptions):
   return value.toLocaleString(languageLocale(), options);
 }
 
+/** `formatNumber`'s pieces, to see what the language did with a request, such as whether compact shortened. */
+export function formatNumberParts(
+  value: number,
+  options?: Intl.NumberFormatOptions,
+): Intl.NumberFormatPart[] {
+  return new Intl.NumberFormat(languageLocale(), options).formatToParts(value);
+}
+
 /**
  * US dollars in the language's own money form: `$12` for a whole amount
  * and `$12.50` otherwise in English, or always `fractionDigits` places when

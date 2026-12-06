@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { allowanceReaderCommandSchema } from "./allowanceReader";
 import { HERE } from "./deviceNames";
 import { formatNumber } from "./i18n/format.ts";
 
@@ -147,6 +148,13 @@ export function customReasoningSwitch(way: CustomReasoningWay): boolean {
 }
 
 /**
+ * The reasoning levels a server's model list may name, in Pi's order. Off and
+ * none are not levels a list offers: a list naming only them names none.
+ */
+export const CUSTOM_LISTED_LEVELS = ["minimal", "low", "medium", "high", "xhigh", "max"] as const;
+export const customListedLevelSchema = z.enum(CUSTOM_LISTED_LEVELS);
+export type CustomListedLevel = z.infer<typeof customListedLevelSchema>;
+/**
  * Reasoning a connection file states for a model with no catalog profile:
  * the provider's own value for each level (null where it refuses one) and
  * the few compatibility settings that say how the server reads reasoning
@@ -158,6 +166,17 @@ export const customStatedReasoningSchema = z.object({
     .partialRecord(z.enum(CUSTOM_THINKING_LEVELS), z.string().max(64).nullable())
     .optional(),
   compat: z.record(z.string().max(64), z.union([z.boolean(), z.string().max(64)])).optional(),
+  /**
+   * Levels the server's list named that its check refused, on a way Find
+   * found from that list: each maps to null, and the line names them.
+   */
+  refused: z.array(customListedLevelSchema).max(CUSTOM_LISTED_LEVELS.length).optional(),
+  /**
+   * Find saw no way change the reply, so the listed levels were kept because
+   * the server accepted each one on the protocol's level field, not because a
+   * reply showed it reason more or less. The line says so.
+   */
+  unseen: z.literal(true).optional(),
 });
 export type CustomStatedReasoning = z.infer<typeof customStatedReasoningSchema>;
 export const customModelInputSchema = z.object({
@@ -212,6 +231,12 @@ export const customApiInputSchema = z.object({
   tokenCommand: z
     .object({ command: z.string().min(1), refreshSeconds: z.number().int().positive() })
     .optional(),
+  /**
+   * An allowance reader (docs/custom-api.md, "An allowance reader"): a command
+   * that asks the hub how much allowance is left, approved by the same Save
+   * as the token command it needs. Changing it checks no model.
+   */
+  allowanceReader: allowanceReaderCommandSchema.optional(),
   /** Absent in connections saved before FI3-974. */
   headers: z.array(customHeaderInputSchema).max(CUSTOM_API_MAX_HEADERS).default([]),
   approvedDestination: z.string().max(4096),
@@ -255,7 +280,23 @@ export type CustomApiInput = z.infer<typeof customApiInputSchema>;
  * reads it from the address's DNS answers, and a same-address edit keeps the
  * class the connection was saved with.
  */
-export const customApiConnectInputSchema = customApiInputSchema.omit({ mode: true });
+export const customApiConnectInputSchema = customApiInputSchema.omit({ mode: true }).extend({
+  /**
+   * On a computer that runs work, Use or Approve again from one of the first
+   * mate's computer's connections: each model line whose check counts there,
+   * as that computer holds it, with what its check found. Never a key, a
+   * secret or a fingerprint. Once the first of them passes its own check
+   * here, each other one that this computer's model list names and whose
+   * line here is the same counts as checked on the home (docs/custom-api.md,
+   * "On other computers"). An older computer drops it and checks each model.
+   */
+  homeChecks: z
+    .array(
+      customModelInputSchema.extend({ readsPictures: z.boolean(), reasonsOnItsOwn: z.boolean() }),
+    )
+    .max(100)
+    .optional(),
+});
 export type CustomApiConnectInput = z.infer<typeof customApiConnectInputSchema>;
 /** One model from the server's own list; a limit it does not state stays absent. */
 export const customListedModelSchema = z.object({
@@ -264,6 +305,15 @@ export const customListedModelSchema = z.object({
   output: z.number().int().positive().optional(),
   /** The server says this model takes no chat turn; the form shows it unpickable. */
   notChat: z.literal(true).optional(),
+  /**
+   * The reasoning levels the server's list names for it, in Pi's order: a
+   * suggestion Find tries and Save's check proves, never an offered level.
+   */
+  reasoningLevels: z
+    .array(customListedLevelSchema)
+    .min(1)
+    .max(CUSTOM_LISTED_LEVELS.length)
+    .optional(),
 });
 export type CustomListedModel = z.infer<typeof customListedModelSchema>;
 type CustomModelLimits = Pick<z.infer<typeof customModelInputSchema>, "id" | "context" | "output">;
@@ -317,6 +367,7 @@ export const customApiViewSchema = z.object({
     .object({ command: z.string(), refreshSeconds: z.number().int().positive() })
     .optional(),
   tokenCommandFailed: z.boolean().optional(),
+  allowanceReader: z.string().optional(),
   noKey: z.boolean(),
   /** A secret header's value is never returned. */
   headers: z
@@ -346,6 +397,8 @@ export const customApiViewSchema = z.object({
       readsPictures: z.boolean().optional(),
       /** Its check saw it reason with no reasoning level sent. */
       reasonsOnItsOwn: z.boolean().optional(),
+      /** Its check that counts here is the first mate's computer's, taken on Use or Approve again. */
+      checkedOnHome: z.boolean().optional(),
       state: z.enum([
         "untested",
         "checking",
@@ -364,10 +417,23 @@ export const customApiViewSchema = z.object({
         .string()
         .max(CUSTOM_API_REASON_MAX + 1)
         .optional(),
+      /** How long the server's Retry-After asked to wait after a rate-limit refusal. */
+      retryAfterMs: z.number().int().nonnegative().optional(),
     }),
   ),
 });
 export type CustomApiView = z.infer<typeof customApiViewSchema>;
+/**
+ * What the first mate's computer's own check of a model line says, beside
+ * that line in each definition it sends: whether it counts for the line as
+ * it stands, and what it found.
+ */
+export const customHomeCheckSchema = z.object({
+  counts: z.boolean(),
+  readsPictures: z.boolean(),
+  reasonsOnItsOwn: z.boolean(),
+});
+export type CustomHomeCheck = z.infer<typeof customHomeCheckSchema>;
 export const customApiFailureSchema = z.object({
   category: customApiFailureCategorySchema,
   /** A base address to offer instead, when the one entered ends in an operation. */

@@ -6,7 +6,7 @@ import {
   taskBoardSchema,
   taskDetailSchema,
 } from "@shared/tasks";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { seedDelivery } from "../../../tests/helpers/taskDelivery";
 import { taskProtocolFixture } from "../../../tests/helpers/taskProtocol";
 
@@ -530,9 +530,10 @@ describe("the delta carrier (task-system P5)", () => {
 // stretch was past the freeze line. It is built a part per turn instead.
 describe("a board pushed from nothing", () => {
   /** A fixture whose board parts wait for the test to run each turn. */
-  const turnByTurn = () => {
+  const turnByTurn = (options: Parameters<typeof taskProtocolFixture>[0] = {}) => {
     const turns: (() => void)[] = [];
     const f = taskProtocolFixture({
+      ...options,
       nextTurn: (run) => {
         turns.push(run);
         return () => {
@@ -587,6 +588,121 @@ describe("a board pushed from nothing", () => {
     expect(f.boards()).toEqual([f.fresh()]);
     f.protocol.dispose();
     f.db.close();
+  });
+
+  // INF-9305: on a slow Mac the part that read the week's rows, and the one
+  // that viewed them, were each still past the freeze line on a long
+  // record, so a turn takes at most a page of rows.
+  it("reads and views at most a page of the rows it shows on each turn", async () => {
+    const viewed: string[] = [];
+    const f = turnByTurn({
+      boardPage: 2,
+      workPosture: (record) => {
+        viewed.push(record.id);
+        return { state: "idle", reason: "captain" };
+      },
+    });
+    for (const id of ["notes", "changes", "summary", "review", "send"])
+      f.tasks.create({ id, title: `Draft the ${id}`, prompt: "Draft it", repoId: "r1" });
+    await f.settle();
+    const getMany = vi.spyOn(f.tasks, "getMany");
+    const read: number[] = [];
+    const views: number[] = [];
+    try {
+      while (f.turns.length > 0) {
+        getMany.mockClear();
+        viewed.length = 0;
+        f.next();
+        read.push(getMany.mock.calls.reduce((rows, [ids]) => rows + ids.length, 0));
+        views.push(viewed.length);
+      }
+    } finally {
+      getMany.mockRestore();
+    }
+    expect(Math.max(...read)).toBe(2);
+    expect(Math.max(...views)).toBe(2);
+    expect(read.reduce((all, rows) => all + rows)).toBe(5);
+    expect(views.reduce((all, rows) => all + rows)).toBe(5);
+    await f.settle();
+    expect(f.boards()).toEqual([f.fresh()]);
+    f.protocol.dispose();
+    f.db.close();
+  });
+
+  // INF-9305's rule, checked on every case up to its bound: a board built
+  // from nothing a page per turn, pushed once its last page is in, equals a
+  // fresh read of the record, whatever one write lands between two of its
+  // turns. The bound: one to five rows, a page of two, each write below on
+  // the first or the last row, after each turn.
+  it("pushes the board a fresh read gives, whatever one write lands between its turns", async () => {
+    const writes: [string, (f: ReturnType<typeof turnByTurn>, target: string) => void][] = [
+      [
+        "a task created",
+        (f) =>
+          f.tasks.create({
+            id: "late",
+            title: "Send the notes",
+            prompt: "Send them",
+            repoId: "r1",
+          }),
+      ],
+      [
+        "a part filed",
+        (f, target) =>
+          f.tasks.create({
+            id: "part",
+            title: "Check the links",
+            prompt: "Check them",
+            repoId: "r1",
+            parentId: target,
+          }),
+      ],
+      [
+        "a task closed",
+        (f, target) =>
+          f.tasks.close(target, { status: "done", reason: "merged", actor: "captain" }),
+      ],
+      [
+        "a task renamed",
+        (f, target) => f.tasks.updateFields(target, { title: "Draft it again" }, "firstmate"),
+      ],
+      ["a task removed", (f, target) => f.tasks.archive.discardFailedSpawn(target)],
+    ];
+    // The fixture pushes on a timer of no delay, so the timer after it has fired it.
+    const pushed = () => new Promise((resolve) => setTimeout(resolve, 0));
+    let cases = 0;
+    for (let size = 1; size <= 5; size += 1) {
+      const ids = Array.from({ length: size }, (_, at) => `draft-${at}`);
+      for (const target of new Set([ids[0] as string, ids.at(-1) as string])) {
+        for (const [what, write] of writes) {
+          for (let after = 0; ; after += 1) {
+            const f = turnByTurn({ boardPage: 2 });
+            try {
+              for (const id of ids) {
+                f.tasks.create({ id, title: `Draft ${id}`, prompt: "Draft it", repoId: "r1" });
+                f.tick();
+              }
+              await pushed();
+              for (let turn = 0; turn < after && f.turns.length > 0; turn += 1) f.next();
+              if (f.turns.length === 0) break;
+              write(f, target);
+              while (f.turns.length > 0) f.next();
+              await pushed();
+              expect(f.boards(), `${size} rows, ${what} on ${target} after turn ${after}`).toEqual([
+                f.fresh(),
+              ]);
+              cases += 1;
+            } finally {
+              f.protocol.dispose();
+              f.db.close();
+            }
+          }
+        }
+      }
+    }
+    // Five writes after each turn of each board: three turns for one or two
+    // rows (one target for one row), five for three or four, seven for five.
+    expect(cases).toBe(5 * (3 + 2 * 3 + 2 * 5 + 2 * 5 + 2 * 7));
   });
 
   it("starts again when the rows vanish wholesale between the parts", async () => {

@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "outside-intake-rule-stays-in-settings",
+      "reason": "Takes this repository's own outside intake rule back out of its project files, so it stays in the maintainer's Settings and contributors are never offered it; the app does not change."
+    }
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "tag-look-kept-ancestry",
+      "reason": "A tag wait keeps git's ancestry answers between looks, so a repeated look starts far fewer git processes and uses less processor time; tag answers are unchanged and no effect a person notices, such as fewer pauses, is established."
+    }
+  ]
+}

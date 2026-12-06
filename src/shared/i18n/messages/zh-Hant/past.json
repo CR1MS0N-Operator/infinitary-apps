@@ -1,6 +1,7 @@
 {
   "pastEndingAnOption": "一個選項",
   "pastEndingAuthorWithdrawal": "已由作者撤回",
+  "pastEndingChosenAutomatically": "已自動決定「{label}」",
   "pastEndingCrewmateChose": "它的船員選了{label}",
   "pastEndingDismissed": "未做選擇就關閉",
   "pastEndingDuplicate": "因重複而關閉",

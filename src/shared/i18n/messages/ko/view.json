@@ -1,4 +1,6 @@
 {
+  "viewBrowserAddressUpdateThere": "여기에 주소를 입력하려면 {mac}의 Infinitary를 업데이트하세요.",
+  "viewBrowserHttpUpdateThere": "여기서 http로 사이트를 열려면 {mac}의 Infinitary를 업데이트하세요.",
   "viewFromHomeOnly": "이 항목은 {mac}의 설정에만 있어요. 그곳에서 이 카드로 선택하세요.",
   "viewFromHomeOnlyThere": "이 항목은 일등항해사의 컴퓨터 설정에만 있어요. 그곳에서 이 카드로 선택하세요.",
   "viewGoogleUpdateThere": "여기서 Google에 로그인하려면 {mac}의 Infinitary를 업데이트하세요.",
@@ -28,6 +30,9 @@
   "viewHomeUpdateStarting": "{name}에서 업데이트를 시작하고 있어요.",
   "viewHomeUpdateTryAgain": "다시 시도",
   "viewHomeUpdateWaitingFor": "{tasks}이 실행 중인 일을 마치기를 기다리고 있어요.",
+  "viewModelCheckUpdateThere": "여기서 새 모델을 확인하려면 {mac}의 Infinitary를 업데이트하세요.",
+  "viewOwnListOutOfReach": "{mac}에 연락이 닿지 않습니다. 다시 연락이 닿으면 다시 시도하세요.",
+  "viewPillNewer": "{name}에서 더 최신 버전의 Infinitary를 사용하고 있습니다. 변경하려면 이 컴퓨터의 Infinitary를 업데이트하세요.",
   "viewPillNewerHears": "{name}의 Infinitary가 더 새로워요. 일등항해사는 계속 메시지를 듣고 있고, 이 컴퓨터의 Infinitary를 업데이트하면 버튼이 돌아와요.",
   "viewPillOlderHears": "{name}의 Infinitary가 더 오래됐어요. 일등항해사는 계속 메시지를 듣고 있고, 그곳의 Infinitary를 업데이트하면 버튼이 돌아와요.",
   "viewReturnPasteLabel": "{name} 이후 브라우저가 끝난 주소",

@@ -321,3 +321,11 @@ export const WORK_PACKAGE_ORDER = "inf:package:install" satisfies PackageOrderCh
 export type WorkPackageAnswer = z.infer<
   (typeof packageOrders)[typeof WORK_PACKAGE_ORDER]["response"]
 >;
+
+export const PACKAGE_KEPT_COPY_CHANGE = "package-kept-copy";
+export const WORK_PACKAGE_COPY_CHECK = "inf:package:copy-check";
+export const packageCopyCheck = {
+  effect: "read",
+  request: z.tuple([]),
+  response: z.boolean(),
+} as const;

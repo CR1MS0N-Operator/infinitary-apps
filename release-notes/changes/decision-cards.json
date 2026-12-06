@@ -1,0 +1,18 @@
+{
+  "entries": [
+    {
+      "id": "decision-cards",
+      "kind": "feature",
+      "title": "Let the app answer a crewmate's questions in a project",
+      "body": "Each project now has a Decision cards setting under Ask before merging. Ask me stays the default. Recommend defaults keeps each card waiting for you with the crewmate's recommended answers already picked, so one press accepts them; Decide automatically takes them at once and shows a note you can reply under to change course. Merging, secrets, spending, sign-ins and other consents always ask you, and your first mate can set it for one task alone.",
+      "area": "projects",
+      "picture": {
+        "dark": "decision-cards-dark.webp",
+        "light": "decision-cards-light.webp",
+        "alt": "A project's page in Settings with the Decision cards row under Ask before merging, set to Recommend defaults"
+      },
+      "docsSite": ["projects"],
+      "provenance": { "origin": "change" }
+    }
+  ]
+}

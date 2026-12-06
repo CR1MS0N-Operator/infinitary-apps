@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "row-press-before-card-reveal",
+      "kind": "fix",
+      "area": "tasks",
+      "title": "A quick second press on a Tasks row opens its card",
+      "body": "When you press one row in Tasks and then another right away, the second row's card now comes up. Before, a press that began just as the first card appeared could be lost, leaving the first card up until you pressed the row again.",
+      "noPicture": "The fix changes which existing card comes forward after a quick press, not how any view looks.",
+      "provenance": {
+        "origin": "change"
+      }
+    }
+  ]
+}

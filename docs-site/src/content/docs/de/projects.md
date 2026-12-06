@@ -1,5 +1,31 @@
 ---
-source: e40a64989571ddb8
+source:
+  start:
+    "ffd055e0083c7e6c"
+  "#add-a-project":
+    "090669ea089c0625"
+  "#your-github-gitlab-or-bitbucket-sign-in":
+    "b100558eb59d9466"
+  "#several-repositories-in-one-project":
+    "32a59e372a5d527f"
+  "#move-a-repository-to-another-project":
+    "c8f36ce7b626de8d"
+  "#tags":
+    "6943174dfe3fb49d"
+  "#working-copies":
+    "d41ec02a271c0d74"
+  "#focus-on-one-project":
+    "58fa9c4d1d0c5fd9"
+  "#how-changes-reach-your-project":
+    "b97e98bc7c182292"
+  "#settings-from-a-projects-files":
+    "db63456d6390a9f5"
+  "#the-accounts-a-project-uses":
+    "a5e960276b4c3c6e"
+  "#remove-a-project":
+    "075fb61057ceb150"
+  "#next":
+    "064e29330dd32907"
 title: Projekte
 description: Wie du ein Projekt zu Infinitary hinzufügst, mehrere Repositorys in einem zusammenfasst, ihm Tags gibst, das Fenster auf eines konzentrierst, wählst, wie seine Änderungen zusammengeführt werden, und es entfernst.
 ---
@@ -14,13 +40,13 @@ Deine Projekte stehen unter **Einstellungen → Projekte**, und wenn du auf die 
 Du kannst ein Projekt auf zwei Wegen hinzufügen.
 
 - **Bitte deinen ersten Offizier.**
-  Sag, an welchem Projekt gearbeitet werden soll, zum Beispiel „Klone das Projekt unter“ und dann seinen Link.
-  Dein erster Offizier bringt dir eine Karte, die das Projekt und seine Einstellungen nennt.
-  Es wird nichts hinzugefügt, bis du auf dieser Karte **Projekt hinzufügen** drückst.
+  Sag, an welchem Projekt gearbeitet werden soll, zum Beispiel „Klone das Projekt unter“ und dann seinen Link, oder bitte um Arbeit in einem neuen Projekt.
+  Wenn deine Bitte konkrete Arbeit nennt, stellt die Einrichtungskarte diese Arbeit voran, klappt die vorgeschlagenen Einstellungen in einer Zeile ein und startet, sobald du **Starten** drückst.
+  Wenn noch keine Arbeit ansteht, nennt die Karte das Projekt und seine Einstellungen, und es wird nichts hinzugefügt, bis du **Projekt hinzufügen** drückst.
 - **Füg es selbst hinzu.**
   Öffne **Einstellungen → Projekte** und nutze die Zeile **Projekt hinzufügen** am Ende der Liste.
 
-Die Zeile **Projekt hinzufügen** hat drei Schaltflächen:
+Die Zeile **Projekt hinzufügen** hat vier Schaltflächen:
 
 1. **Ordner auf diesem Computer** fügt einen Ordner hinzu, den du schon hast.
    Wenn der Ordner noch kein git nutzt, startet Infinitary dort git mit einem leeren ersten Commit.
@@ -28,6 +54,7 @@ Die Zeile **Projekt hinzufügen** hat drei Schaltflächen:
    Wähl es unter **Deine Projekte auf GitHub**, such es mit **Projekt suchen** oder füg seinen Link ein.
    Bei vielen Projekten sind vielleicht nicht alle geprüft, und die Liste sagt das; füg den Link ein, um ein fehlendes Projekt hinzuzufügen.
 3. **Neues Projekt** startet ein leeres Projekt mit dem Namen, den du eintippst.
+4. **Ein kunchenguid/firstmate-Setup übernehmen** öffnet auf dem Computer deines ersten Offiziers die Ordnerauswahl und entwirft die Umzugsbitte mit dem Pfad dieses Ordners im Nachrichtenfeld, ohne sie abzuschicken (oder entwirft von einem anderen Computer nur den Text); siehe [Von kunchenguid/firstmate umziehen](/de/from-firstmate/).
 
 Ein geklontes oder neues Projekt kommt in deinen Projektordner.
 Die Zeile **Neue Projekte kommen in** zeigt diesen Ordner, und **Ordner wählen** ändert ihn.
@@ -38,6 +65,8 @@ Gib bis zu vier Buchstaben oder Ziffern ein, und die Aufgaben des nächsten Proj
 Lass es leer, und Infinitary bildet ein Kürzel aus dem Namen des Projekts.
 
 Für ein Projekt bei einem anderen Host frag deinen ersten Offizier.
+
+Wenn Konten auf ausgewählte Projekte beschränkt sind, listet **Projekt hinzufügen** sie mit leeren Kontrollkästchen auf. Markiere nur die Konten, die das neue Projekt verwenden darf. Bei **Alle Projekte** ist es bereits eingeschlossen.
 
 ## Deine Anmeldung bei GitHub, GitLab oder Bitbucket {#your-github-gitlab-or-bitbucket-sign-in}
 
@@ -126,7 +155,7 @@ Deine Dateien bleiben unverändert, bis du eine Änderung zusammenführst.
 
 Bei zwei oder mehr Projekten zeigt die obere Leiste eine Projektauswahl.
 Drück darauf oder drück ⇧⌘P (Ctrl+Shift+P unter Linux und Windows), um eine Reihe deiner Projekte zu öffnen.
-Jede Auswahl zählt die Aufgaben, die auf dich warten, und die Aufgaben, die gerade in Arbeit sind.
+Jede Auswahl zählt die Aufgaben, die auf dich warten, die Crew, die gerade arbeitet, und die Aufgaben, die unter „In Arbeit“ im Leerlauf sind, etwa eine, die auf ihre Prüfungen wartet.
 Wähl ein Projekt, um das Fenster darauf zu konzentrieren.
 
 Solange ein Projekt im Fokus ist:
@@ -166,17 +195,65 @@ Wenn eine Änderung bereit ist, bringt dir ihr Crewmitglied eine Karte zum Zusam
 Die Schaltfläche der Karte sagt, was sie tut, etwa **Pull Request zusammenführen**, **Branch zusammenführen** oder **Im nächsten Bündel zusammenführen**.
 Laufen die Überprüfungen noch, steht auf der Schaltfläche **Zusammenführen, sobald die Überprüfungen erfolgreich sind**, und Infinitary führt zusammen, sobald sie erfolgreich waren.
 
+Bei einem Projekt mit gebündelten Pull Requests lässt dich das Panel **Bündel** seine Bündel von Hand steuern, und dein erster Offizier tut dasselbe, wenn du ihn darum bittest.
+**Jetzt starten** startet das wartende Bündel, bevor die Wartezeit zwischen Bündeln endet.
+**Pausieren** hält neue Bündel zurück, auch über diese Wartezeit hinaus und nach einem Neustart, bis du **Fortsetzen** drückst.
+**Stoppen** schließt nach einer Rückfrage das Bündel, das gerade überprüft wird: Seine Änderungen kommen zurück an den Anfang der Reihe, behalten ihre Genehmigung und warten pausiert, bis du sie startest.
+Seine noch laufenden Überprüfungen werden dort, wo das Projekt liegt, abgebrochen, außer bei Bitbucket Data Center, dessen Überprüfungen ein anderer Dienst ausführt.
+**Erneut versuchen** steht bei einem angehaltenen Bündel an erster Stelle, wenn eine Einstellung das Zusammenführen blockiert oder keine Reparatur daran arbeitet; es setzt das Bündel neu zusammen und führt alle Überprüfungen noch einmal aus.
+Während eine Reparatur läuft oder eine Korrektur auf deine Bestätigung wartet, zeigt das Panel **Bündel** nur den Status (mit **Korrektur prüfen** oder **Karte öffnen**, wenn eine Karte auf dich wartet), und manuelle Eingriffe bleiben in **Einstellungen → Projekte** unter **Selbst eingreifen**.
+Während Änderungen auf das nächste Bündel warten, zeigt das Panel **Bündel** außerdem, wie viele passen und welche wegen eines Konflikts bereits neu aufgebaut werden, auch wenn gegen den Stand eines angehaltenen Bündels geprüft wird, ohne wartende Arbeit in dessen Reparatur zu mischen.
+
 **Vor dem Zusammenführen fragen** entscheidet, wer zusammenführt.
 Bei einem neuen Projekt ist es an, damit fertige Arbeit auf dein Wort wartet.
 Schalte es aus, und Arbeit, die die Überprüfungen besteht, darf ohne Rückfrage zusammengeführt werden.
 
+**Zusammenführen braucht ein Review** schaltet sich von selbst ein, wenn die Regeln des Projekts oder sein erster Pull Request zeigen, dass ein Zusammenführen auf das Review einer Person wartet, und du kannst es auch selbst ein- oder ausschalten.
+Solange es an ist, öffnet sich jeder Pull Request als Entwurf, und **Zum Review senden** auf seiner Karte markiert ihn als bereit zum Review.
+Wo der Host des Projekts Entwürfe ablehnt, öffnet sich der Pull Request erst, wenn du dies ausschaltest.
+
+**Entscheidungskarten** legt fest, wer in diesem Repository die Entscheidungskarten eines Crewmitglieds beantwortet.
+**Mich fragen**, die Voreinstellung, wartet bei jeder Karte auf dich.
+**Standards vorschlagen** wartet weiter auf dich, mit den empfohlenen Antworten jeder Karte schon ausgewählt, sodass ein Klick auf ihre vorgeschlagene Wahl sie übernimmt.
+**Automatisch entscheiden** übernimmt sofort die vorgeschlagene Wahl und die empfohlenen Antworten jeder Karte, und ein Hinweis zeigt, was entschieden wurde; antworte darunter, um umzusteuern.
+Zusammenführen, Geheimnisse, Ausgaben, Anmeldungen und andere Zustimmungen fragen immer dich.
+Um es nur für eine Aufgabe festzulegen, bitte deinen ersten Offizier.
+
 **Sorgfalt** legt fest, wie gründlich Arbeit geprüft wird: **Schnell**, **Standard** oder **Sorgfältig**.
 Die Beschreibung eines Pull Requests enthält die Geschichte der Änderung ohne versteckte Zeilen.
-Auf GitHub endet sie bei einer **Sorgfältig** geprüften Änderung nur dann mit einem Prüfnachweis, wenn die Überprüfungen des Projekts einen lesen.
+Auf GitHub endet sie bei einer **Sorgfältig** geprüften Änderung nur dann mit einem Prüfnachweis, der auf der Seite nicht zu sehen ist, wenn die Überprüfungen des Projekts einen lesen.
 
 **KI-Unterstützung offenlegen** ist bei einem Projekt an, dessen Änderungen über Pull Requests laufen.
 Wenn ein Crewmitglied den Pull Request einer anderen Person prüft, beginnt sein Kommentar mit einer Zeile, die sagt, dass ein Infinitary-Crewmitglied ihn geschrieben hat.
 Ändere die Zeile und drücke **Speichern**, oder schalte den Schalter aus, um sie wegzulassen.
+
+## Einstellungen aus den Dateien eines Projekts {#settings-from-a-projects-files}
+
+Ein Repository kann seinen eigenen **Umfang**, seine **Sorgfalt** und **Überprüfungen für Pull Requests verlangen** in `.infinitary/settings.json` auf seinem Standard-Branch festlegen.
+
+```json
+{
+  "$schema": "https://docs.getinfinitary.com/schemas/project-settings.schema.json",
+  "scope": "The website and its blog.",
+  "rigor": "reviewed",
+  "requireChecks": true
+}
+```
+
+`rigor` ist `quick`, `standard` oder `reviewed`, für **Schnell**, **Standard** oder **Sorgfältig**.
+
+- Eine Einstellung, die die Datei nennt, steht auf der Seite des Projekts unter **Einstellungen → Projekte** mit der Datei und der Version, aus der sie stammt, und ändert sich nur in der Datei.
+- Eine Einstellung, die die Datei weglässt, änderst du weiter in den Einstellungen, und wenn du eine Einstellung aus der Datei entfernst, gilt wieder der Wert, den die Einstellungen behalten haben.
+- In einem Projekt mit mehreren Repositorys legt jede Datei nur ihr eigenes Repository fest.
+- Eine Änderung, die du selbst zusammengeführt hast, gilt sofort.
+  Jede andere Änderung wartet auf der Seite des Repositorys mit **Vorher**, **Nachher** und **Übernehmen**.
+- Tags, **Wohin Änderungen gehen**, **Vor dem Zusammenführen fragen**, **Entscheidungskarten** und das Kostenlimit bleiben in den Einstellungen.
+
+## Die Konten eines Projekts {#the-accounts-a-project-uses}
+
+Sobald ein Konto mit **Verwenden für** eingeschränkt ist, zeigt die Seite eines Projekts in **Einstellungen → Projekte** eine Zeile **Konten**: die Konten, auf denen seine Arbeit laufen darf, auf diesem Computer und auf deinen anderen Computern.
+Um das zu ändern, öffne das Menü des Kontos in **Einstellungen → Intelligenz** und wähle **Verwenden für**; siehe [Wählen, welches Konto was tut](/de/subscriptions-and-quota/#choose-which-account-does-what).
+Darf kein Konto das Projekt ausführen, wartet seine Arbeit, bis eines es darf.
 
 ## Ein Projekt entfernen {#remove-a-project}
 

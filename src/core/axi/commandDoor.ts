@@ -6,6 +6,7 @@ import {
   PROGRAM_ONLY_CHANNELS,
 } from "@shared/ipc";
 import { cutText } from "@shared/textCut";
+import { zodRefusal } from "@shared/zodRefusal";
 import { z } from "zod";
 import { asTheCommand } from "../askedFromTheCommand";
 import { EventJournal, type JournalEntry, type JournalLimits } from "../connection/journal";
@@ -147,15 +148,30 @@ function argumentsOf(channel: CoreInvokeChannel): {
   };
 }
 
-function refusalOf(error: z.ZodError, channel: string): string {
-  const issue = error.issues[0];
-  if (!issue) return `${channel} refused its arguments`;
-  const [first, ...rest] = issue.path;
-  const where =
-    typeof first === "number"
-      ? `argument ${first + 1}${rest.length > 0 ? ` (${rest.join(".")})` : ""}`
-      : "the arguments";
-  return `${channel}: ${where}: ${issue.message}`;
+export function refusalOf(error: z.ZodError, channel: string, args: readonly unknown[]): string {
+  const byArg = new Map<number, z.core.$ZodIssue[]>();
+  const other: z.core.$ZodIssue[] = [];
+  for (const issue of error.issues) {
+    const [first, ...rest] = issue.path;
+    if (typeof first === "number") {
+      const list = byArg.get(first) ?? [];
+      list.push({ ...issue, path: rest });
+      byArg.set(first, list);
+    } else {
+      other.push(issue);
+    }
+  }
+  const parts: string[] = [];
+  for (const [index, issues] of byArg) {
+    parts.push(
+      zodRefusal(issues, {
+        input: args[index],
+        prefix: `argument ${index + 1}`,
+      }),
+    );
+  }
+  if (other.length > 0) parts.push(zodRefusal(other, { input: args }));
+  return `${channel}: ${parts.join(" ")}`;
 }
 
 export type CommandDoorOptions = {
@@ -280,7 +296,7 @@ export class CommandDoor {
         `${channel} takes ${required === rows.length ? required : `${required} to ${rows.length}`} argument${rows.length === 1 ? "" : "s"}, ${args.length} given`,
       );
     const parsed = invokeContract[channel].request.safeParse(args);
-    if (!parsed.success) throw new CaptainInvalid(refusalOf(parsed.error, channel));
+    if (!parsed.success) throw new CaptainInvalid(refusalOf(parsed.error, channel, args));
     const value = await asTheCommand(() =>
       this.options.dispatch(channel, parsed.data, { kind: "captain" }),
     );

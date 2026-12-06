@@ -10,17 +10,22 @@ import {
   setup,
   tick,
 } from "../../../tests/helpers/firstmateHarness";
-import { firstmateTools } from "../../../tests/helpers/firstmateTools";
+import { firstmateSeat, firstmateTools } from "../../../tests/helpers/firstmateTools";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { seedDelivery } from "../../../tests/helpers/taskDelivery";
 import { readTaskQueryText } from "../../../tests/helpers/taskQueryText";
+import {
+  ANTIGRAVITY_CONTROL_PROFILE,
+  ANTIGRAVITY_TOOL_ANSWER_WHOLE,
+} from "../antigravity/antigravitySession";
 import { crewmateHandoverDir } from "../paths";
 import { toolsFingerprint } from "../pi/piResources";
 import { piToolsOf } from "../pi/toolSpec";
+import { parseAnswerPage } from "../session/answerPages";
 import { FIRSTMATE_TOOLS } from "../session/tools";
 import { CardStore } from "../storage/cardStore";
 import { keepHandoverFiles } from "../tasks/handoverFiles";
-import { queueWaitOf } from "../tasks/queueWait";
+import { seedTask } from "../tasks/seedTask";
 import { queryTasks, taskResolutionBody } from "../tasks/taskQuery";
 import { formatFlagshipError } from "./firstmateSeat";
 
@@ -86,6 +91,42 @@ describe("the Firstmate's served tool surface", () => {
       }),
     ).not.toBe(fingerprint);
     expect(toolsFingerprint([...served].reverse())).not.toBe(fingerprint);
+  });
+
+  // INF-8950 finding 1: on Antigravity the first mate read a cut middle of
+  // long answers. A seat pages inside what its client says it takes whole.
+  it("pages a long task list inside the Antigravity client's whole answer, read in one round of calls", async () => {
+    const { tools, tasks } = await firstmateSeat({ controlProfile: ANTIGRAVITY_CONTROL_PROFILE });
+    for (let index = 0; index < 60; index += 1) {
+      seedTask(tasks, {
+        id: `harbour-${index}`,
+        title: `Chart the harbour soundings for berth ${index}`,
+        status: "queued",
+      });
+    }
+    const run = (name: string, params: unknown) => {
+      const tool = tools.find((each) => each.name === name);
+      if (!tool) throw new Error(`${name} is not served`);
+      return tool.run(params);
+    };
+    const firstText = (await run("tasks", { limit: 60 })).text;
+    expect(Buffer.byteLength(firstText)).toBeLessThanOrEqual(ANTIGRAVITY_TOOL_ANSWER_WHOLE);
+    const first = parseAnswerPage(firstText);
+    if (!first) throw new Error("the first page has no page line");
+    // One round of calls, as the first page's list allows.
+    const rest = await Promise.all(
+      first.pageOffsets.map((offset) => run("read_more", { answer: first.answer, offset })),
+    );
+    for (const each of rest) {
+      expect(Buffer.byteLength(each.text)).toBeLessThanOrEqual(ANTIGRAVITY_TOOL_ANSWER_WHOLE);
+    }
+    const pages = [first, ...rest.map((each) => parseAnswerPage(each.text))];
+    expect(pages.length).toBeGreaterThan(1);
+    const whole = pages.map((each) => each?.text).join("");
+    expect(whole).toMatch(/^60 of 60 matching tasks:/);
+    for (let index = 0; index < 60; index += 1) {
+      expect(whole).toContain(`Chart the harbour soundings for berth ${index}"`);
+    }
   });
 });
 
@@ -239,11 +280,11 @@ describe("the graph tools at the Firstmate boundary (task-system P2)", () => {
     ).toContain('SCR-3 "Existing implementation" is starting.');
     await startedBehind(tasks, build.id);
     expect(tasks.get(build.id)?.intent?.goal).toBe(amendedGoal);
-    const read = await text("tasks", { key: "SCR-3" });
-    const receipt = JSON.parse(read.slice(read.indexOf("[")))[0];
-    expect(receipt.brief).toContain(`Goal: ${amendedGoal}`);
-    expect(receipt.brief).toContain("The full ready specification is recorded");
-    expect(receipt.brief).toContain("Later evidence preserves the original accepted scope");
+    // INF-8684 fix 3: the overview names the long brief, one field read away.
+    const brief = await text("tasks", { key: "SCR-3", field: "brief" });
+    expect(brief).toContain(`Goal: ${amendedGoal}`);
+    expect(brief).toContain("The full ready specification is recorded");
+    expect(brief).toContain("Later evidence preserves the original accepted scope");
     expect(tasks.get(build.id)?.status).toBe("active");
     expect(tasks.list().filter((row) => row.status === "active")).toHaveLength(1);
   });
@@ -361,7 +402,7 @@ describe("the graph tools at the Firstmate boundary (task-system P2)", () => {
     // it (INF-3060), so the model reaches the first mate when it runs.
     const started = tasks.list().find((task) => task.title === "Teach working colors");
     expect(answer).toBe(
-      `Recorded task ${started?.id}; it is starting now, and its tile shows any wait, such as for room on its computer. You hear an [fm-op] if it cannot start or waits for something its tile does not name, and which model took it once it runs.`,
+      `Recorded task ${started?.id}, key ${started?.key}, titled "Teach working colors"; it is starting now, and its tile shows any wait, such as for room on its computer. You hear an [fm-op] if it cannot start or waits for something its tile does not name, and which model took it once it runs.`,
     );
     await startedBehind(tasks, started?.id ?? "");
     expect(tasks.get(started?.id ?? "")).toMatchObject({ status: "active", model: null });
@@ -399,7 +440,9 @@ describe("the graph tools at the Firstmate boundary (task-system P2)", () => {
       user_words: "start the color work",
     });
     const audit = tasks.list().find((task) => task.title === "Color audit");
-    expect(spawned).toContain(`Recorded task ${audit?.id}; it is starting now`);
+    expect(spawned).toContain(
+      `Recorded task ${audit?.id}, key ${audit?.key}, titled "Color audit"; it is starting now`,
+    );
     await vi.waitFor(() => expect(supervisor.starts.startTask).toHaveBeenCalled());
     // Its tile reads Starting for as long as the start runs.
     expect(tasks.starts.startAttemptOf(audit?.id ?? "")?.phase).toBe("preparing");
@@ -690,8 +733,9 @@ describe("the graph tools at the Firstmate boundary (task-system P2)", () => {
     expect(readTaskQueryText(rows).find((row) => row.key === impl?.key)?.waiting).toBe(
       queryTasks(tasks, { key: impl?.id }, () => undefined).rows[0]?.waiting,
     );
-    expect(rows).toContain('"parent": "SCR-1"');
-    expect(rows).toContain('"children": "1 open of 1"');
+    // A list row is compact (INF-9156); the parent and children are a key read away.
+    expect(await text("tasks", { key: "SCR-2" })).toContain('"parent": "SCR-1"');
+    expect(await text("tasks", { key: "SCR-1" })).toContain('"children": "1 open of 1"');
     expect(await text("tasks", { key: "SCR-2" })).toContain('"title": "Build it"');
     expect(await text("tasks", { project: "NOPE" })).toBe("No tasks match.");
 
@@ -756,7 +800,7 @@ describe("the graph tools at the Firstmate boundary (task-system P2)", () => {
   // INF-416 piece I, captain's retype-test yes: a queued update adds a declared
   // prerequisite that is not linked yet. INF-143's omitted list stays refused.
   it("adds a declared prerequisite that is not linked yet and never removes one", async () => {
-    const { agent, specs, tasks } = setup();
+    const { agent, specs, tasks, supervisor } = setup();
     await agent.converse(
       "file the ADR and its implementation; enable automatic work after linking",
     );
@@ -838,7 +882,10 @@ describe("the graph tools at the Firstmate boundary (task-system P2)", () => {
         blocked_by: [],
       }),
     ).toMatch(/^Updated SCR-1:/);
-    expect(tasks.get(prerequisite.id)?.status).toBe("active");
+    // Its first start waits for the first mate's go (INF-9500's plan, part
+    // queued-start-go): it shows Starting, and the piece still waits on it.
+    expect(tasks.get(prerequisite.id)?.status).toBe("open");
+    expect(supervisor.hostOps.pendingStarts.get(prerequisite.id)?.ready).toBeDefined();
     expect(tasks.get(piece.id)?.status).toBe("open");
   });
 
@@ -872,7 +919,9 @@ describe("the graph tools at the Firstmate boundary (task-system P2)", () => {
     ).toBe(`Updated ${second.key}: starts at ${first.key}'s approval, waits for ${first.key}.`);
     expect(await read()).toMatchObject({ blocked_by: [first.key], start_at_approval: first.key });
     const listed = readTaskQueryText(await text("tasks", { status: "open" }));
-    expect(listed.find((row) => row.key === second.key)?.start_at_approval).toBe(first.key);
+    const waiting = (await read())?.waiting;
+    expect(waiting).toContain(first.key);
+    expect(listed.find((row) => row.key === second.key)?.waiting).toBe(waiting);
 
     // A task it does not wait on is refused in filing's words, and nothing changes.
     const before = tasks.get(second.id);
@@ -1375,17 +1424,14 @@ describe("the graph tools at the Firstmate boundary (task-system P2)", () => {
     );
     const record = tasks.byKey("SCR-1");
     if (!record) throw new Error("The independent task was not filed");
-    // The receipt describes filing, before the plan's immediate sweep starts work.
-    const filed = filing.mock.results[0]?.value;
-    if (!filed) throw new Error("The filing snapshot was not recorded");
-    const wait = queueWaitOf(
-      filed,
-      tasks.graph.blockers(filed.id),
-      tasks.graph.linksTo(filed.id),
-    )?.line;
+    // The receipt says its first start waits for the first mate's go, which
+    // the plan's immediate sweep asks for (INF-9500's plan, part queued-start-go).
+    expect(filing).toHaveBeenCalledOnce();
     expect(planned.content[0]?.text).toBe(
-      `Planned ${record.key} "Fix the meter" (task_id ${record.id}) - ${wait}.`,
+      `Planned ${record.key} "Fix the meter" (task_id ${record.id}) - it shows Starting until you give it the go on the ready-start wake that follows.`,
     );
-    expect(record.status).toBe("active");
+    await tick();
+    expect(tasks.get(record.id)?.status).toBe("open");
+    expect(supervisor.hostOps.pendingStarts.get(record.id)?.ready).toBeDefined();
   });
 });

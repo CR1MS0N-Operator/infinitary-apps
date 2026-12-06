@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "disk-watch-real-mount-readings",
+      "reason": "Test-only: the disk watch integration cases take real mount readings from the disk probe awaited to its answer, so a busy runner can no longer empty a reading at the reader's 150 ms deadline, and one case still runs the reader's own worker through a late answer; no app behavior changes."
+    }
+  ]
+}

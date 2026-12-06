@@ -245,10 +245,21 @@ export function pressMoveKey(contents: WebContents, id: MoveCommandId): void {
     contents.sendInputEvent({ type: "keyUp", keyCode: MOVE_KEY_CODES[key] });
     return;
   }
-  // A frame inside a card's frame is that card's to move in.
-  let frame = focused;
+  const frame = focusedFrameName(contents);
+  if (frame) contents.send("inf:keyboard:move", { key, frame });
+}
+
+/**
+ * The name of the card's or panel's frame focus is in, as Chromium keeps
+ * it, or null while the window's own page holds focus. A frame inside a
+ * card's frame is that card's.
+ */
+export function focusedFrameName(contents: WebContents): string | null {
+  if (contents.isDestroyed()) return null;
+  let frame = contents.focusedFrame;
+  if (!frame || frame === contents.mainFrame) return null;
   while (frame.parent && frame.parent !== contents.mainFrame) frame = frame.parent;
-  if (frame.name) contents.send("inf:keyboard:move", { key, frame: frame.name });
+  return frame.name || null;
 }
 
 export function moveCommands(contents: WebContents): Readonly<Record<MoveCommandId, () => void>> {

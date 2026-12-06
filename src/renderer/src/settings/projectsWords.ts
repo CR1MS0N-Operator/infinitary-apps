@@ -1,8 +1,15 @@
 import type { BatchHoldState } from "@shared/batches";
+import { shortCommit } from "@shared/buildIdentity";
 import { formatDate, formatList } from "@shared/i18n/format";
 import * as m from "@shared/i18n/messages.generated";
 import { AUTOMATIC_COMPUTER } from "@shared/placement";
-import { type NoChecksRecord, type RepoView, readsPullRequestChecks } from "@shared/repos";
+import { PROJECT_SETTINGS_PATH } from "@shared/projectFiles";
+import {
+  type NoChecksRecord,
+  type RepoView,
+  type ReviewGateRecord,
+  readsPullRequestChecks,
+} from "@shared/repos";
 import { type DeviceSignIns, devicePlace, wordedPlace } from "@shared/signIns";
 import { AUTONOMY_WORDS, PROJECT_DELIVERY_WORDS, RIGOR_WORDS } from "@shared/vocabulary";
 
@@ -66,6 +73,29 @@ export const PROJECT_POLICY_WORDS = {
   get checksOff() {
     return m.settingsProjectsRequireChecksOff();
   },
+  /** The Merges need a review row's name and its switch's (docs/forge.md, "A project whose merges need a review"). */
+  get reviewGateTitle() {
+    return m.settingsProjectsReviewGate();
+  },
+  /**
+   * What the Merges need a review row says under its name: on, that the
+   * crew's pull requests open as drafts the merge click sends for review,
+   * and where the app found the rule when it found it; off, that they open
+   * ready for review.
+   */
+  reviewGate: (record: ReviewGateRecord | undefined) => {
+    if (record?.state !== "on") return m.settingsProjectsReviewGateOff();
+    const date = formatDate(record.at, { month: "short", day: "numeric" });
+    const found =
+      record.from === "rules"
+        ? m.settingsProjectsReviewGateRules({ date })
+        : record.from === "pull" && record.task
+          ? m.settingsProjectsReviewGatePull({ date, task: record.task })
+          : undefined;
+    return found
+      ? `${m.settingsProjectsReviewGateOn()} ${found}`
+      : m.settingsProjectsReviewGateOn();
+  },
   /** The Disclose AI assistance row's name and its switch's (docs/forge.md, "Disclosing AI assistance"). */
   get disclosureTitle() {
     return m.settingsProjectsDisclosure();
@@ -104,12 +134,23 @@ export const BATCH_HOLD_WORDS = {
     checks.length
       ? m.settingsProjectsBatchHeldChecks({ since, checks: formatList(checks), count: changes })
       : m.settingsProjectsBatchHeldChecksUnnamed({ since, count: changes }),
+  notCarried: (since: string, changes: number) =>
+    m.settingsProjectsBatchHeldNotCarried({ since, count: changes }),
   noWay: (since: string) => m.settingsProjectsBatchHeldNoWay({ since }),
   refused: (since: string, detail: string) => m.settingsProjectsBatchHeldRefused({ since, detail }),
   rules: (since: string) => m.settingsProjectsBatchHeldRules({ since }),
   open: (label: string) => m.settingsProjectsBatchOpen({ label }),
   get tryAgain() {
     return m.settingsProjectsBatchTryAgain();
+  },
+  get tryAgainEffect() {
+    return m.settingsProjectsBatchTryAgainEffect();
+  },
+  get reviewFix() {
+    return m.settingsProjectsBatchReviewFix();
+  },
+  get openCard() {
+    return m.settingsProjectsBatchOpenCard();
   },
   get changes() {
     return m.settingsProjectsBatchChanges();
@@ -183,8 +224,13 @@ export const BATCH_HOLD_WORDS = {
         return null;
     }
   },
-  /** The declared fix its checks run with before approval (`OpenBatch.trial`), by key or title. */
+  /** The declared fix its checks run with before approval (`repairSet.fixes[].trial`), by key or title. */
   checkingFix: (key: string) => m.settingsProjectsBatchCheckingFix({ key }),
+  /** A held batch's declared fix could not be carried (INF-5323), naming the fix and combine's words. */
+  fixRefused: (key: string, reason: string) => m.settingsProjectsBatchFixRefused({ key, reason }),
+  /** A held batch's member could not be carried (INF-5323), naming the member and reason. */
+  memberRefused: (key: string, reason: string) =>
+    m.settingsProjectsBatchMemberRefused({ key, reason }),
   latestReport: (report: string) => m.settingsProjectsBatchLatestReport({ report }),
   openTask: (key: string) => m.settingsProjectsBatchOpenTask({ key }),
   get answerYourself() {
@@ -236,6 +282,12 @@ export const PROJECT_ROW_WORDS = {
     return m.settingsProjectsRowCare({ care: RIGOR_WORDS.reviewed });
   },
   runs: (where: string) => m.settingsProjectsRowRuns({ where }),
+  get chooses() {
+    return m.settingsProjectsRowChooses();
+  },
+  get recommends() {
+    return m.settingsProjectsRowRecommends();
+  },
   get noChecks() {
     return m.settingsProjectsRowNoChecks();
   },
@@ -256,7 +308,16 @@ export function inProjectsFolder(path: string, folder: string): boolean {
 export function projectRowWords(
   repo: Pick<
     RepoView,
-    "kind" | "path" | "delivery" | "autonomy" | "rigor" | "runsOn" | "noChecks" | "origin" | "host"
+    | "kind"
+    | "path"
+    | "delivery"
+    | "autonomy"
+    | "rigor"
+    | "runsOn"
+    | "noChecks"
+    | "origin"
+    | "host"
+    | "decisionCards"
   >,
   folder: string | null,
   runsWhere: string | null,
@@ -268,6 +329,8 @@ export function projectRowWords(
   if (repo.autonomy) words.push(PROJECT_ROW_WORDS.mergesOnItsOwn);
   if (repo.rigor === "quick") words.push(PROJECT_ROW_WORDS.quick);
   if (repo.rigor === "reviewed") words.push(PROJECT_ROW_WORDS.careful);
+  if (repo.decisionCards === "recommend") words.push(PROJECT_ROW_WORDS.recommends);
+  if (repo.decisionCards === "choose") words.push(PROJECT_ROW_WORDS.chooses);
   if (repo.noChecks && readsPullRequestChecks(repo)) words.push(PROJECT_ROW_WORDS.noChecks);
   if (runsWhere && repo.runsOn && repo.runsOn !== AUTOMATIC_COMPUTER)
     words.push(PROJECT_ROW_WORDS.runs(runsWhere));
@@ -293,4 +356,13 @@ export function runsOnWhere(
       repo.runsOn,
     ),
   ).where;
+}
+
+/**
+ * Where a value a repository's own settings file sets comes from, and where
+ * to change it, for the file applied at `commit` (docs/project-files.md, "In
+ * Settings and on the phone").
+ */
+export function fileSettingWords(commit: string): string {
+  return m.projectFilesSettingFrom({ path: PROJECT_SETTINGS_PATH, commit: shortCommit(commit) });
 }

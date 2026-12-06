@@ -1,47 +1,35 @@
 import { z } from "zod";
-import { cardFileSchema } from "./cardFiles";
 import {
   CARD_MEDIA_KINDS,
   CARD_MEDIA_PIECE_BYTES,
   CARD_SOUND_KINDS,
   CARD_TYPEFACE_KINDS,
 } from "./cardPictures";
-import { cardReadsSchema, cardViewsSchema } from "./cardReads";
-import {
-  cardEffectSchema,
-  cardMutationSchema,
-  cardPictureSchema,
-  riskDeclarationSchema,
-} from "./cards";
-import {
-  openChangeInputSchema,
-  showMergeCardInputSchema,
-  stagedChangePresentationSchema,
-} from "./changePresentation";
-import { checkChangeInputSchema } from "./checkRepair";
-import { crewResponseSchema } from "./crewResponses";
 import { crewSpeedSchema, speedSelectionSchema } from "./crewSpeed";
 import { cutOffSchema, fmEventSchema, turnFailedSchema } from "./events";
 import { filesAnswerSchema, filesReadInputSchema } from "./files";
+import { keptFilesKeepSchema } from "./keptFiles";
 import { closeOrder } from "./leftoverPrograms";
-import { keptValidationInputSchema } from "./liveValidation";
 import { personalVersionSchema } from "./personalSet";
 import {
   PLACEMENT_FACTS_ORDER,
   placementFactsAnswerSchema,
   placementFactsRequestSchema,
 } from "./placement";
-import { planPartsSchema } from "./planParts";
 import { privateSiteSchema } from "./privateSites";
-import { putOffUntilSchema } from "./putOff";
+import {
+  PROJECT_FILE_CHANGES_KEPT,
+  projectFileChangeSchema,
+  projectSettingChangeSchema,
+} from "./projectFiles";
 import { reasoningSchema } from "./reasoning";
-import { keptRecoveryWaySchema, workWaitSchema } from "./recovery";
-import { requiredActionRevisionInputSchema, requiredActionsSchema } from "./requiredActions";
 import { runbookSkillFilesSchema } from "./runbooks";
 import { sourceIdentitySchema } from "./selfSource";
+import { inputReadEventSchema, SESSION_IMAGES_MAX } from "./sessionOrders";
 import { placedCompactionSchema } from "./summaryPoint";
 import { heldSignInSchema, taskBrowserFactSchema, taskBrowserFrameSchema } from "./taskBrowser";
 import { toolObservationSchema } from "./toolCompletion";
+import { cardRefusalReasonSchema } from "./workCards";
 import {
   bundledRefSchema,
   bundleSchema,
@@ -52,11 +40,13 @@ import {
   unpushedSchema,
 } from "./workCopies";
 import { asked, commitSchema, placedTaskIdSchema, workingCopyBaseSchema } from "./workIdentity";
-import { knowledgeReadInputSchema, recordKnowledgeInputSchema } from "./workKnowledge";
 import { secretWorkRequests } from "./workSecretRequests";
+import { HANDOVER_FILE_NAME, workRequestsOfTools } from "./workTools";
 import { updateSaveOrders } from "./workUpdate";
 
+export { type PlacedCardAnswer, placedCardAnswerSchema, placedCardSchema } from "./workCards";
 export { placedSecretsSchema } from "./workSecrets";
+export { HANDOVER_FILE_NAME, type HandoverFile, handoverFileSchema } from "./workTools";
 
 /**
  * A crewmate's conversation held on a computer that runs work (piece 8,
@@ -186,7 +176,7 @@ const controlProfileSchema = z.object({
  */
 export const placedStateSchema = z.object({
   sessionId: z.string(),
-  backend: z.enum(["pi", "claude"]),
+  backend: z.enum(["pi", "claude", "antigravity"]),
   controlProfile: controlProfileSchema,
   streaming: z.boolean(),
   /** Where it resumes from on the computer: its record file, or its Claude session id. */
@@ -232,9 +222,15 @@ export const placedSpecSchema = z.object({
   /** Resolve the home’s saved speed before each request; eligibility stays on this computer. */
   speed: z.boolean().optional(),
   binding: z.object({
-    backend: z.enum(["pi", "claude"]),
+    backend: z.enum(["pi", "claude", "antigravity"]),
     accountId: z.string().min(1).max(256).optional(),
     provider: z.string().min(1).max(256).optional(),
+    /**
+     * The task's project, for that computer's accounts' Use on
+     * (docs/subscriptions-tab.md, "Use on"): null for work tied to none. An
+     * older home sends none, and the computer then reads no limit.
+     */
+    project: z.string().min(1).max(128).nullable().optional(),
   }),
   model: modelRefSchema.optional(),
   thinking: z.object({
@@ -343,11 +339,16 @@ export const placedEventSchema = z.union([
     z.object({ type: z.literal("turn_closed"), text: z.string().optional() }),
     /**
      * The conversation folded its context (major 15): sent
-     * only to a home on the current work major.
+     * only to a home on the current work major. `turn` says whether the
+     * turn goes on after it, as the home's own session says it
+     * (`fold-turn.md`); a computer without that change sends none.
      */
-    z.object({ type: z.literal("context_compacted") }),
+    z.object({
+      type: z.literal("context_compacted"),
+      turn: z.enum(["goes-on", "unknown"]).optional(),
+    }),
     z.object({ type: z.literal("request_started") }),
-    z.object({ type: z.literal("input_read"), textSha256: z.string() }),
+    inputReadEventSchema,
     z.object({ type: z.literal("continuation_started") }),
     z.object({
       type: z.literal("continuation_ended"),
@@ -378,6 +379,11 @@ export const placedEventSchema = z.union([
       error: z.string().optional(),
       /** A failed turn its model never took, stopped by an update's save: its words go again. */
       unstarted: z.literal(true).optional(),
+      /**
+       * Beside `unstarted`: the account the conversation holds there leaves the
+       * task's project out of its Use on, so its home lets it go (`account-use-on.md`).
+       */
+      leftOut: z.literal(true).optional(),
       undelivered: z.array(z.string()),
       promptUnread: z.literal(true).optional(),
       orderId: workOrderIdSchema.optional(),
@@ -405,119 +411,7 @@ export const placedEventsAnswerSchema = z.object({
 });
 export type PlacedEventsAnswer = z.infer<typeof placedEventsAnswerSchema>;
 
-const toolTextSchema = z.object({ text: z.string() });
 const doneSchema = z.object({ ok: z.literal(true) });
-
-/**
- * A file one task hands another, by its kept name (`handover-files.md`,
- * INF-992): its sha256's first sixteen digits, then its own name reduced
- * to letters, digits, `_` and `-`, with one extension.
- */
-export const HANDOVER_FILE_NAME = /^[0-9a-f]{16}-[A-Za-z0-9_-]{1,100}\.[A-Za-z0-9]{1,16}$/;
-
-/** A handed file as a report declares it: never its content, only its kept name, size and sha256. */
-export const handoverFileSchema = z.object({
-  file: z.string().regex(HANDOVER_FILE_NAME),
-  size: z
-    .number()
-    .int()
-    .positive()
-    .max(1024 * 1024 * 1024),
-  sha256: z.string().regex(/^[0-9a-f]{64}$/),
-});
-export type HandoverFile = z.infer<typeof handoverFileSchema>;
-
-/**
- * A card a crewmate on that computer emitted, as declared: an action may come
- * without a label, which the home's host words or refuses (FI3-249).
- */
-export const placedCardSchema = z.object({
-  title: z.string(),
-  body: z.string(),
-  actions: z.array(
-    z.object({
-      id: z.string(),
-      label: z.string().optional(),
-      default: z.boolean().optional(),
-      effect: cardEffectSchema.optional(),
-      danger: z.boolean().optional(),
-      /** Its author's own way to say no, so the home adds no Decline beside it (`card-action-declines.md`); an older home drops it. */
-      declines: z.literal(true).optional(),
-      until: putOffUntilSchema.optional(), // a put-off choice the home keeps and raises again
-    }),
-  ),
-  id: z.string().optional(),
-  pictures: z.array(cardPictureSchema).optional(),
-  /** Files for the captain kept there, by reference; the home names this computer. */
-  files: z.array(cardFileSchema.omit({ computer: true })).optional(),
-  presentationRevision: z.number().int().positive().optional(),
-  sinceSeen: z.string().optional(), // what changed since the captain last saw a merge card for it
-  width: z.enum(["wide", "full"]).optional(),
-  holdsPlace: z.boolean().optional(),
-  reply: z.string().optional(),
-  /** Its reply is a progress note (major 15); an older home drops it. */
-  interim: z.boolean().optional(),
-  riskDeclaration: riskDeclarationSchema.optional(),
-  requiredActions: requiredActionsSchema.optional(),
-  /** A plan card's parts (`plan-parts.md`); an older home drops them. */
-  planParts: planPartsSchema.optional(),
-  asking: z.boolean().optional(),
-  designOnly: z.boolean().optional(),
-  /** The choice on it is not its task's answer (INF-1226, `Card.continues`). */
-  continues: z.boolean().optional(),
-  /** It answers the captain's message it is about (INF-1610, `Card.answering`). */
-  answering: z.boolean().optional(),
-  /** It re-asks a question answered on this card, on purpose (`card-asks-again.md`); an older home drops it. */
-  asksAgain: z.object({ card: z.string(), why: z.string() }).optional(),
-  /** A write on someone else's card (major 15); an older home drops them. */
-  expectedRevision: z.string().optional(),
-  contributionReason: z.string().optional(),
-  operationId: z.string().optional(),
-  answersMessage: z.number().int().optional(),
-  /** The label of the card's door to its task's browser, from a crewmate whose task has one there. */
-  browserButton: z.string().optional(),
-  /** Its request that the captain take its browser over (docs/task-browser.md, "Asking for help"). */
-  browserHandoff: z
-    .object({
-      site: z.string(),
-      reason: z.string(),
-      after: z.string(),
-      /** The saved sign-in its browser was given did not sign the page in (docs/task-browser.md, "Signed-in sites"). */
-      savedFailed: z.literal(true).optional(),
-      /** The captain signs in there, so the take opens the kept profile (`browser-sign-in-mark.md`); an older home drops it. */
-      signIn: z.literal(true).optional(),
-    })
-    .optional(),
-  /** Bind the shown ordinary action to a recorded validation request; INF-1824: `gaps` names further gaps of the same version, drawn as one checklist. */
-  validationDecision: z
-    .object({ request: z.string(), action: z.string(), gaps: z.array(z.string()).optional() })
-    .optional(),
-  /** The page from its task's project that its browser button opens (docs/task-browser.md, "A page from the project"). */
-  browserPage: z.string().optional(),
-  /** The live reads and views its body may use while open (`card-live-reads.md`); an older home drops them. */
-  reads: cardReadsSchema.optional(),
-  sql: cardViewsSchema.optional(),
-  /** The ordinary action whose click the home keeps as the captain's yes, and what it covers (docs/delivery-rigor.md, "What the captain already allowed"). */
-  allows: z.object({ action: z.string(), covers: z.string() }).optional(),
-  /** The standing yes beside a kept write's send, and its direction's words (docs/forge.md, "A yes that still stands"). */
-  standing: z.object({ covers: z.string() }).optional(),
-});
-
-const cardRefusalReasonSchema = z.enum(["checks", "ci-cap", "review", "shape", "other"]);
-
-/** A card answer: shown, or refused with the typed reason a completion card's refusal keeps. */
-export const placedCardAnswerSchema = z.union([
-  z.object({
-    shown: z.literal(true),
-    cardId: z.string().optional(),
-    /** What a write on someone else's card did (major 15). */
-    mutation: cardMutationSchema.optional(),
-  }),
-  z.object({
-    refused: z.object({ message: z.string(), reason: cardRefusalReasonSchema, why: z.string() }),
-  }),
-]);
-export type PlacedCardAnswer = z.infer<typeof placedCardAnswerSchema>;
 
 /**
  * One answer of the home's integrations, as a crewmate's
@@ -536,122 +430,14 @@ const integrationAnswerSchema = z.object({
  * `invokeContract` (src/shared/channels/work.ts) with `reach: "work"`.
  */
 export const workRequests = {
-  "inf:work:card": {
-    effect: "change",
-    request: asked({ card: placedCardSchema }),
-    response: placedCardAnswerSchema,
-  },
+  // Each crewmate tool's own request, declared once in src/shared/workTools.ts.
+  ...workRequestsOfTools(),
   "inf:work:card-refused": {
     effect: "change",
     request: asked({
       refusal: z.object({ title: z.string(), reason: cardRefusalReasonSchema, why: z.string() }),
     }),
     response: doneSchema,
-  },
-  "inf:work:close-card": {
-    effect: "change",
-    request: asked({ cardId: z.string(), reason: z.string().optional() }),
-    response: toolTextSchema,
-  },
-  "inf:work:followup": {
-    effect: "change",
-    request: asked({
-      input: z.object({
-        title: z.string(),
-        goal: z.string(),
-        why: z.string(),
-        blocksMe: z.boolean().optional(),
-        testFailure: z.boolean().optional(),
-        testPath: z.string().optional(),
-      }),
-    }),
-    response: toolTextSchema,
-  },
-  "inf:work:start-program": {
-    effect: "change",
-    request: asked({
-      input: z.object({
-        title: z.string().optional(),
-        goal: z.string().optional(),
-        script: z.string().optional(),
-        args: z.unknown().optional(),
-        bound: z.number().optional(),
-        program: z.string().optional(),
-        stop: z.boolean().optional(),
-      }),
-    }),
-    response: toolTextSchema,
-  },
-  "inf:work:progress": {
-    effect: "change",
-    request: asked({
-      text: z.string(),
-      plan: z
-        .array(
-          z.object({
-            label: z.string(),
-            short: z.string(),
-            state: z.enum(["done", "current", "next", "skipped"]),
-          }),
-        )
-        .optional(),
-    }),
-    response: toolTextSchema,
-  },
-  "inf:work:report": {
-    effect: "change",
-    request: asked({
-      text: z.string(),
-      summary: z.string().optional(),
-      declared: z
-        .object({
-          responses: z.array(crewResponseSchema).optional(),
-          validation: keptValidationInputSchema.optional(),
-          workWait: workWaitSchema.optional(),
-          recoveryWays: z.array(keptRecoveryWaySchema).optional(),
-          wait: z.object({ reason: z.string(), cardId: z.string().optional() }).optional(),
-          finished: z.boolean().optional(),
-          needsFirstmate: z.string().optional(),
-          /** Where the captain typed the words it passes on (major 15); the home reads them. */
-          captainWordsFrom: z.string().optional(),
-          /** When it looks at its running job again (major 15); the home keeps it. */
-          checkBack: z.object({ minutes: z.number(), waitingFor: z.string() }).optional(),
-          /** The report's typed result (`report-result.md`); the home checks it. */
-          result: z.record(z.string(), z.unknown()).optional(),
-          /** Files it hands on (`handover-files.md`), sent home before the report. */
-          files: z.array(handoverFileSchema).optional(),
-        })
-        .optional(),
-    }),
-    response: toolTextSchema,
-  },
-  "inf:work:reply": {
-    effect: "change",
-    /** `interim` marks a still-working line. */
-    request: asked({
-      cardId: z.string(),
-      text: z.string(),
-      interim: z.boolean().optional(),
-      /** Major 15: the captain message it answers, its operation and response. */
-      answersMessage: z.number().int().optional(),
-      /** The captain's message says they are done with the answer. */
-      signsOff: z.boolean().optional(),
-      operationId: z.string().optional(),
-      response: crewResponseSchema.optional(),
-    }),
-    response: toolTextSchema,
-  },
-  /** Correct a required action's words (major 15); an older home lacks it. */
-  "inf:work:revise-required-action": {
-    effect: "change",
-    request: asked({ input: requiredActionRevisionInputSchema }),
-    response: toolTextSchema,
-  },
-  /** Read one card before revising or answering it (major 15); an older home lacks it. */
-  "inf:work:read-card": {
-    effect: "read",
-    request: asked({ cardId: z.string().min(1) }),
-    response: toolTextSchema,
   },
   "inf:work:speed-note": {
     effect: "change",
@@ -662,156 +448,6 @@ export const workRequests = {
     effect: "read",
     request: asked({ model: modelRefSchema }),
     response: crewSpeedSchema,
-  },
-  "inf:work:tasks": {
-    effect: "read",
-    request: asked({
-      input: z.object({
-        project: z.string().optional(),
-        status: z.enum(["open", "active", "done", "dropped", "live", "closed"]).optional(),
-        key: z.string().optional(),
-        field: z.string().optional(),
-        text: z.string().optional(),
-        parent: z.string().optional(),
-        limit: z.number().int().min(1).max(100).optional(),
-        skip: z.number().int().nonnegative().optional(),
-        // One cut of a list that stops short, and its later pages.
-        snapshot: z.boolean().optional(),
-        ids: z.array(z.string()).max(100).optional(),
-        // Every project and its folder instead of tasks (`project-folders.md`).
-        projects: z.boolean().optional(),
-      }),
-    }),
-    response: z.object({
-      rows: z.array(z.record(z.string(), z.unknown())),
-      total: z.number().int().nonnegative(),
-      projects: z
-        .array(
-          z.object({
-            key: z.string(),
-            name: z.string(),
-            folder: z.string().optional(),
-            // Each repository of a project of several (`project-repositories.md`).
-            repositories: z
-              .array(z.object({ name: z.string(), folder: z.string().optional() }))
-              .optional(),
-          }),
-        )
-        .optional(),
-      order: z.array(z.string()).optional(),
-    }),
-  },
-  "inf:work:read-workflow": {
-    effect: "read",
-    request: asked({
-      input: z.object({
-        runId: z.number().int().positive(),
-        // Omitted for the run's short read, which saves the home's run watch (since 8.5).
-        jobId: z.number().int().positive().optional(),
-        offset: z.number().int().positive().optional(),
-        limit: z.number().int().min(1).max(500).optional(),
-      }),
-    }),
-    response: toolTextSchema,
-  },
-  "inf:work:github-read": {
-    effect: "read",
-    request: asked({
-      input: z.object({
-        path: z.string(),
-        method: z.enum(["GET", "HEAD"]).optional(),
-        // The fields a successful answer keeps (`github-read-fields.md`).
-        fields: z.array(z.string()).optional(),
-      }),
-    }),
-    response: toolTextSchema,
-  },
-  "inf:work:github-write": {
-    effect: "change",
-    request: asked({
-      input: z.object({
-        method: z.enum(["POST", "PATCH", "PUT", "DELETE"]),
-        path: z.string(),
-        body: z.string().optional(),
-        validationEffect: z.string().optional(),
-        allowance: z.string().optional(),
-        // A reword of a waiting write (`github-write-replaces.md`).
-        replaces: z.string().optional(),
-      }),
-    }),
-    response: toolTextSchema,
-  },
-  /**
-   * open_change: the home offers the task's branch where the project lives,
-   * with its own sign-in, once it has brought the branch home.
-   */
-  "inf:work:prepare-change": {
-    effect: "change",
-    request: asked({ input: stagedChangePresentationSchema }),
-    response: toolTextSchema,
-  },
-  "inf:work:open-change": {
-    effect: "change",
-    request: asked({ input: openChangeInputSchema }),
-    response: toolTextSchema,
-  },
-  /**
-   * show_merge_card: the home walks the steps up to
-   * the merge card and shows it, or answers the one thing missing.
-   */
-  "inf:work:show-merge-card": {
-    effect: "change",
-    request: asked({ input: showMergeCardInputSchema }),
-    response: toolTextSchema,
-  },
-  /** check_change: the home reads the change's checks, and records what the crewmate declared. */
-  "inf:work:check-change": {
-    effect: "change",
-    request: asked({ input: checkChangeInputSchema }),
-    response: toolTextSchema,
-  },
-  /**
-   * download_artifact: the home downloads it with its own sign-in and
-   * writes it into the task's working copy here (`inf:working-copy:artifact`)
-   * before it answers.
-   */
-  "inf:work:download-artifact": {
-    effect: "change",
-    request: asked({
-      input: z.object({
-        runId: z.number().int().positive(),
-        artifactId: z.number().int().positive(),
-        /** One exact member streamed into task evidence. */
-        file: z.string().min(1).max(4096).optional(),
-        /** The archive's files instead of saving anything. */
-        list: z.boolean().optional(),
-        /** Paths inside the archive to save, or to narrow a listing to. */
-        files: z.array(z.string().min(1).max(4096)).optional(),
-        /** The listing's first file, 1-based. */
-        offset: z.number().int().positive().optional(),
-      }),
-    }),
-    response: toolTextSchema,
-  },
-  /**
-   * knowledge: the home reads its own knowledge for the crewmate, as the
-   * reader it binds for a crewmate of its own (docs/knowledge.md, "Who has
-   * it"), from `KNOWLEDGE_THERE_SINCE` on.
-   */
-  "inf:work:knowledge": {
-    effect: "read",
-    request: asked({ input: knowledgeReadInputSchema }),
-    response: toolTextSchema,
-  },
-  /**
-   * record_knowledge: the home writes its own knowledge for the crewmate, under the same rules.
-   * It repeats safely: knowledge keeps its own request id, so a cut-off is asked again.
-   */
-  "inf:work:record-knowledge": {
-    effect: "change",
-    repeats: "safe",
-    request: asked({ input: recordKnowledgeInputSchema }),
-    response: toolTextSchema,
   },
   /**
    * The integrations command's list, with no name, and its show: the home
@@ -959,10 +595,12 @@ export const workRequests = {
    * Claude client ran there comes only so, by the id its model was given,
    * with its description as the command; from protocol 9.2
    * (`CLIENT_JOB_ENDS_SINCE`), `client` when the client ended with it while
-   * that computer ran on.
+   * that computer ran on. It repeats safely: the home keeps each job's end
+   * once by its id, so an end asked again after a cut-off wakes nobody twice.
    */
   "inf:work:job-exit": {
     effect: "change",
+    repeats: "safe",
     request: asked({
       exit: z.object({
         jobId: z.string().min(1).max(64),
@@ -1129,6 +767,12 @@ export const placedRosterTaskSchema = z.object({
   /** The newest event number it has written. */
   seq: z.number().int().nonnegative(),
   state: placedStateSchema.optional(),
+  /**
+   * The computer's own account its conversation was last bound to there, also
+   * while none is open; absent when it was bound to none, or from a computer
+   * older than this (`claude-login-on-account-rows.md`).
+   */
+  accountId: z.string().min(1).max(256).optional(),
   /** Its working copy is there, not yet retired (`inf:working-copy:retire`). */
   workingCopy: z.boolean().optional(),
 });
@@ -1260,12 +904,14 @@ export const workOrders = {
     request: ordered({ spec: placedSpecSchema }),
     /**
      * `state` always, but for a `reattach` open that found none to keep: `needsOpen` (`reattach-only-open.md`);
-     * and for a `notOpened` open that failed leaving no new conversation there: `notOpened`, why (`open-not-opened.md`).
+     * and for a `notOpened` open that failed leaving no new conversation there: `notOpened`, why (`open-not-opened.md`),
+     * with `leftOut` when Use on left the task's project no account there (`account-use-on.md`).
      */
     response: z.object({
       state: placedStateSchema.optional(),
       needsOpen: z.literal(true).optional(),
       notOpened: z.string().optional(),
+      leftOut: z.literal(true).optional(),
     }),
   },
   /** Starts a turn, with the home's summary rule now (`summary-point.md`); answers once it has started. */
@@ -1273,7 +919,7 @@ export const workOrders = {
     effect: "change",
     request: ordered({
       text: z.string(),
-      images: z.array(sessionImageSchema).max(16).optional(),
+      images: z.array(sessionImageSchema).max(SESSION_IMAGES_MAX).optional(),
       compaction: placedCompactionSchema.optional(),
     }),
     response: z.object({ turn: z.number().int().positive() }),
@@ -1283,7 +929,7 @@ export const workOrders = {
     effect: "change",
     request: ordered({
       text: z.string(),
-      images: z.array(sessionImageSchema).max(16).optional(),
+      images: z.array(sessionImageSchema).max(SESSION_IMAGES_MAX).optional(),
     }),
     response: z.object({ delivered: z.boolean() }),
   },
@@ -1331,27 +977,37 @@ export const workOrders = {
     request: ordered(closeOrder.request),
     response: closeOrder.response,
   },
-  /** Removes leftovers only, after the home checks age and live dependencies. */
+  /**
+   * Removes leftovers only, after the home checks age and live dependencies.
+   * With `keep` (`kept-files-there.md`) it moves them into that computer's
+   * kept-files folder instead, and `keptFiles` and `keptBytes` say what moved.
+   */
   "inf:session:clean-files": {
     effect: "change",
-    request: ordered({}),
+    request: ordered({ keep: keptFilesKeepSchema.optional() }),
     response: z.object({
       removedFiles: z.array(z.string()),
       bytes: z.number().nonnegative(),
+      keptFiles: z.array(z.string()).optional(),
+      keptBytes: z.number().nonnegative().optional(),
     }),
   },
   /**
    * Removes only the task's provisioned temporary folder, after the
    * conversation is closed. Separate from the week-long leftover pass.
-   * A pending answer is not final: the home asks again.
+   * A pending answer is not final: the home asks again. With `keep`
+   * (`kept-files-there.md`) the folder moves into that computer's
+   * kept-files folder instead, answered as removed from the task's folder
+   * with `kept`.
    */
   "inf:session:clean-temp": {
     effect: "change",
-    request: ordered({}),
+    request: ordered({ keep: keptFilesKeepSchema.optional() }),
     response: z.object({
       status: z.enum(["removed", "absent", "pending"]),
       bytes: z.number().nonnegative(),
       reason: z.string().min(1).max(300).optional(),
+      kept: z.literal(true).optional(),
     }),
   },
   /**
@@ -1559,8 +1215,13 @@ export const workOrders = {
         headSha: commitSchema.optional(),
         /** The approved version a part started on (`built_on`), read from while the head builds on it. */
         builtOn: commitSchema.optional(),
-        /** Recorded batch commits to consider as the starting point for line counts only. */
+        /** Recorded batch commits to consider as the starting point for the line count and the change reading. */
         batchBases: z.array(commitSchema).optional(),
+        /**
+         * The reading is compared with another: bring the default branch up
+         * to date first when it may be stale. Absent, read as last fetched.
+         */
+        freshReading: z.boolean().optional(),
       }),
     ]),
     response: z.object({
@@ -1580,11 +1241,17 @@ export const workOrders = {
           base: commitSchema,
           added: z.number().int().nonnegative(),
           deleted: z.number().int().nonnegative(),
+          /** What the change does under `.infinitary/`; absent from an older computer. */
+          projectFiles: z.array(projectFileChangeSchema).max(PROJECT_FILE_CHANGES_KEPT).optional(),
+          /** What it does to each setting `settings.json` sets; absent from an older computer. */
+          projectSettings: z.array(projectSettingChangeSchema).max(3).optional(),
         })
         .optional(),
       /**
-       * The change reading at that commit (INF-148). Absent from a computer
-       * on an older contract, which then cannot carry a passed review.
+       * The change reading at that commit (INF-148), measured from the
+       * nearest of `batchBases` it builds on (INF-8988). Absent from a
+       * computer on an older contract, whose versions the home reads where
+       * they come home.
        */
       changeReading: z
         .string()

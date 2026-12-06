@@ -147,6 +147,7 @@ describe("independent correction offers", () => {
       text: h.offer.text,
       scope: h.offer.projectId,
       reason: "The captain chose the exact project offer.",
+      heard: { from: "card", card: h.offer.cardId },
     });
     // A quit after storage but before the success callback uses the same typed case.
     const recovered = new CorrectionCases(h.options);
@@ -196,6 +197,7 @@ describe("independent correction offers", () => {
       scope: h.offer.projectId,
       text: h.offer.text,
       reason: "The captain explicitly asked to keep the offered instruction.",
+      heard: { from: "card", card: h.offer.cardId },
     });
     h.cases.saved(h.offer.directionId);
     expect(h.tasks.capture.openCardTaskFor(h.offer.cardId)).toBeUndefined();
@@ -276,6 +278,7 @@ describe("independent correction offers", () => {
       expectedRevision: existing.direction.revision,
       text: revised,
       reason: "The captain kept the revised wording.",
+      heard: { from: "card", card: h.offer.cardId },
     });
     h.cases.saved(existing.direction.id);
     expect(h.consumer.input(h.inputId)?.offer?.savedRevision).toBe(saved.direction.revision);
@@ -359,6 +362,7 @@ describe("independent correction offers", () => {
       scope: offer.projectId,
       text: offer.text,
       reason: "The captain kept the displayed project instruction.",
+      heard: { from: "card", card: offer.cardId },
     });
     h.cases.saved(offer.directionId);
     expect(
@@ -398,6 +402,7 @@ describe("independent correction offers", () => {
       scope: h.offer.projectId,
       text: h.offer.text,
       reason: "The captain kept this exact wording.",
+      heard: { from: "card", card: h.offer.cardId },
     });
     h.cases.saved(h.offer.directionId);
     await expect(h.cases.handle({ op: "guide", inputId: h.inputId })).rejects.toThrow(
@@ -598,5 +603,93 @@ describe("independent correction offers", () => {
     h.cases.sweep();
     await h.consumer.drain();
     expect(h.inbox.allFor(CORRECTION_CASES)).toEqual([]);
+  });
+
+  it("does not tell the captain Kept for an unheard revision, and confirms once revised with heard", async () => {
+    // Intent: issue #612 / INF-9628 gap (c) - recover must not post Kept for an
+    // unheard revision, and must let the first mate re-cite the offer card.
+    const h = await fixture();
+    h.supervisor.cardActions.act(h.offer.cardId, h.offer.keepActionId, "chrome");
+    h.knowledge.directions.change({
+      op: "add",
+      id: h.offer.directionId,
+      scope: h.offer.projectId,
+      text: h.offer.text,
+      reason: "Saved without citing the offer card.",
+    });
+    const first = await h.cases.handle({ op: "recover", inputId: h.inputId });
+    expect(first).toMatchObject({
+      status: "not-kept",
+      directionId: h.offer.directionId,
+      expectedRevision: 1,
+      cardId: h.offer.cardId,
+    });
+    expect((first as { message: string }).message).toContain(`from "${h.offer.cardId}"`);
+    expect(h.cardStore.messages(h.originalCard)).toEqual([]);
+    expect(h.tasks.capture.openCardTaskFor(h.offer.cardId)).toBeDefined();
+    // Calling recover again while still unheard keeps the same actionable message.
+    const again = await h.cases.handle({ op: "recover", inputId: h.inputId });
+    expect(again).toMatchObject({
+      status: "not-kept",
+      expectedRevision: 1,
+      cardId: h.offer.cardId,
+    });
+    expect((again as { message: string }).message).toContain(`from "${h.offer.cardId}"`);
+    // Revising with heard from the offer card completes recovery and posts Kept once.
+    h.knowledge.directions.change({
+      op: "revise",
+      id: h.offer.directionId,
+      expectedRevision: 1,
+      text: h.offer.text,
+      reason: "Re-cited the offer card.",
+      heard: { from: "card", card: h.offer.cardId },
+    });
+    expect(await h.cases.handle({ op: "recover", inputId: h.inputId })).toMatchObject({
+      status: "kept",
+      direction: { revision: 2, heard: { from: "card", card: h.offer.cardId } },
+    });
+    expect(h.cardStore.messages(h.originalCard)).toHaveLength(1);
+    expect(h.cardStore.messages(h.originalCard)[0]?.text).toContain(h.offer.text);
+    expect(h.tasks.capture.openCardTaskFor(h.offer.cardId)).toBeUndefined();
+  });
+
+  it("keeps a pre-existing confirmed case kept without reopening or queuing a retry", async () => {
+    // Intent: INF-9679 finding f-recover-reopens-kept-cases - a case confirmed
+    // before heard readback existed already has savedRevision and must stay kept
+    // through recover, sweep and guide.
+    const h = await fixture();
+    h.supervisor.cardActions.act(h.offer.cardId, h.offer.keepActionId, "chrome");
+    h.knowledge.directions.change({
+      op: "add",
+      id: h.offer.directionId,
+      scope: h.offer.projectId,
+      text: h.offer.text,
+      reason: "Saved before heard readback existed.",
+    });
+    const current = h.consumer.input(h.inputId);
+    if (!current?.offer) throw new Error("Missing offer.");
+    h.inbox.revise(h.inputId, {
+      facts: { ...current, offer: { ...current.offer, savedRevision: 1 } },
+    });
+    h.inbox.ack(
+      h.inbox
+        .allFor(FIRSTMATE_RECIPIENT)
+        .filter((row) => row.facts?.kind === "correction-review")
+        .map((row) => row.id),
+    );
+    expect(await h.cases.handle({ op: "recover", inputId: h.inputId })).toMatchObject({
+      status: "kept",
+      direction: { revision: 1 },
+    });
+    h.cases.sweep();
+    expect(
+      h.inbox
+        .allFor(FIRSTMATE_RECIPIENT)
+        .filter((row) => row.facts?.kind === "correction-review" && row.facts.selected === true),
+    ).toEqual([]);
+    expect(await h.cases.handle({ op: "guide", inputId: h.inputId, affectedTaskIds: [] })).toEqual({
+      status: "complete",
+      told: [],
+    });
   });
 });

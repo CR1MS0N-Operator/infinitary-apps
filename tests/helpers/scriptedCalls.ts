@@ -42,7 +42,10 @@ export type ScriptedArgs<N extends ScriptedCall["name"]> = Extract<
   { name: N }
 >["args"];
 
-export type ScriptedCardAction = NonNullable<ScriptedArgs<"emit_card">["actions"]>[number];
+/** A crewmate's emit_card arguments: each scripted merge card is a crewmate's. */
+export type CrewmateCardArgs = Extract<CrewmateCall, { name: "emit_card" }>["args"];
+
+export type ScriptedCardAction = NonNullable<CrewmateCardArgs["actions"]>[number];
 
 /** A Firstmate call in Ollama's native wire shape, for a local-model stand-in. */
 export function nativeCall(id: string, call: FirstmateCall) {

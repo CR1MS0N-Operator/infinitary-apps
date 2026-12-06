@@ -1,3 +1,4 @@
+import type { BatchRecord } from "@shared/batches";
 import type { ChangePresentation } from "@shared/changePresentation";
 import * as m from "@shared/i18n/messages.generated";
 import {
@@ -10,10 +11,69 @@ import {
 } from "@shared/liveValidation";
 import { liveValidationSummary } from "@shared/liveValidationSummary";
 import { presentationValidation } from "@shared/presentationValidation";
+import { readingBatchBases } from "../batches/line";
 import type { TaskDelivery, TaskRecord } from "../storage/taskRecords";
 import type { TaskService } from "../tasks/taskService";
+import { readChangeReading } from "../workspace/changeReading";
 import { readFilesTree } from "../workspace/git";
-import { readChangeReading } from "../workspace/workspaceService";
+
+/** Reads a version's change reading in a folder; null when it cannot be read. */
+export type ChangeReader = (repoDir: string, sha: string) => Promise<string | null>;
+
+/** The recorded batch and practice versions a task's change readings measure from (`readingBatchBases`). */
+export function readingBasesOf(
+  repos: { get(repoId: string): { batch?: BatchRecord } | undefined },
+  record: Pick<TaskRecord, "id" | "repoId">,
+): string[] {
+  const batch = record.repoId ? repos.get(record.repoId)?.batch : undefined;
+  return batch ? readingBatchBases(batch, record.id) : [];
+}
+
+/**
+ * How the host reads a task's versions for their change reading
+ * (`readChangeReading`): from the recorded batch and practice versions the
+ * task's versions may be built on (`readingBatchBases`), in the folder named,
+ * and for a placed task whose version that folder lacks, on the computer
+ * holding it, measured the same way there (INF-8988).
+ */
+export function taskChangeReader(
+  host: {
+    /** Absent where the host reads delivery without the workspace: read as last fetched. */
+    workspace?: {
+      reviewChangeReading(
+        repoDir: string,
+        headSha: string,
+        defaultBranch?: string,
+        batchBases?: readonly string[],
+      ): Promise<string | null>;
+    };
+    repos: { get(repoId: string): { batch?: BatchRecord } | undefined };
+    machines?: {
+      revision(
+        machine: string,
+        taskId: string,
+        headSha?: string,
+        builtOn?: string,
+        batchBases?: readonly string[],
+        freshReading?: boolean,
+      ): Promise<{ headSha: string; changeReading?: string }>;
+    };
+  },
+  record: Pick<TaskRecord, "id" | "repoId" | "deviceId">,
+): ChangeReader {
+  const bases = readingBasesOf(host.repos, record);
+  return async (repoDir, sha) => {
+    const here = await (host.workspace
+      ? host.workspace.reviewChangeReading(repoDir, sha, undefined, bases)
+      : readChangeReading(repoDir, sha, { batchBases: bases })
+    ).catch(() => null);
+    if (here || !record.deviceId || !host.machines) return here;
+    const there = await host.machines
+      .revision(record.deviceId, record.id, sha, undefined, bases, true)
+      .catch(() => undefined);
+    return there?.headSha === sha ? (there.changeReading ?? null) : null;
+  };
+}
 
 /**
  * The change reading stored with `head` (INF-416 G): on the approval, on
@@ -146,9 +206,10 @@ export function earlierPassOf(
  * Record that a passed review covers `head` when its change reading matches,
  * or when its files are the same (INF-7520). Compares stored readings. A
  * version with none yet is read once and the reading is stored, a differing
- * one too - never a second carried-to head. Unreadable versions
- * record nothing. A placed task whose computer gave no reading does not
- * carry: an older computer reads none.
+ * one too - never a second carried-to head. Unreadable versions record
+ * nothing and carry nothing. A placed task's versions are read like any
+ * other's, through `read` (`taskChangeReader`), so a review its computer
+ * read no reading for is read now (INF-8988).
  */
 export async function carryPassedReview(options: {
   tasks: TaskService;
@@ -156,7 +217,7 @@ export async function carryPassedReview(options: {
   record: TaskRecord;
   repoDir: string | null | undefined;
   head: string;
-  read?: (repoDir: string, sha: string) => Promise<string | null>;
+  read?: ChangeReader;
   readTree?: (repoDir: string, sha: string) => Promise<string | null>;
 }): Promise<boolean> {
   const before = options.tasks.get(options.taskId)?.delivery ?? options.record.delivery;
@@ -179,7 +240,6 @@ export async function carryPassedReview(options: {
   const read = options.read ?? readChangeReading;
   let reviewed = delivery.reviewChange ?? null;
   if (!reviewed) {
-    if (options.record.deviceId) return false;
     reviewed = await read(options.repoDir, delivery.reviewSha).catch(() => null);
     if (!reviewed) return false;
     options.tasks.delivery.recordChangeEvidence(options.taskId, { reviewChange: reviewed });
@@ -231,7 +291,7 @@ async function storeFilesTrees(options: {
   record: TaskRecord;
   repoDir: string | null | undefined;
   head: string;
-  read?: (repoDir: string, sha: string) => Promise<string | null>;
+  read?: ChangeReader;
   readTree?: (repoDir: string, sha: string) => Promise<string | null>;
 }): Promise<void> {
   const delivery = options.tasks.get(options.taskId)?.delivery ?? options.record.delivery;

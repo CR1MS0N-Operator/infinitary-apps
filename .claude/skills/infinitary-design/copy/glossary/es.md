@@ -20,6 +20,7 @@ A count in a message without a plural form sits after a colon ("nuevos: 3", "eli
 | agent plugins | plugins de agente | Only the plugins turned on in the person's coding agent; a panel stays "panel". |
 | AI-powered agent (what Google's Gmail and Calendar servers serve) | agente con IA | "agentes de IA" for AI agents in general. |
 | Allow for this task (secrets approval button) | Permitir para esta tarea | Lets the same program use the secret again within one task. |
+| allowance reader (a command that reads an allowance Infinitary cannot) | lector de asignación | The row's menu item and its tag's short form follow it. |
 | Always allow (secrets approval button) | Permitir siempre | Saves one exact run for any task. |
 | Appearance | Apariencia | |
 | Approves secret uses (switch) | Aprueba usos de secretos | The computer's Settings → Devices should show the same words. |
@@ -29,6 +30,7 @@ A count in a message without a plural form sits after a colon ("nuevos: 3", "eli
 | borderless (a game's display mode) | sin bordes | As games name it in their display settings. |
 | branch | rama | GitHub's Spanish docs say "rama"; "la rama principal". |
 | bring up to date | poner al día | "lo haya puesto al día"; used where English says rebase or resolve a conflict. |
+| builder (the crewmate whose change a review reads) | quien construyó el cambio | The crewmate whose change a review reads; "el proveedor de quien construyó el cambio". |
 | built in place, builds in place | construido en el lugar, construye en el lugar | Delivery with no working copy and no pull request. |
 | Calendar, Drive, Docs, Sheets (Google's products) | Calendar, Drive, Documentos, Hojas de cálculo | Google's own Spanish names; Gmail stays Gmail. |
 | call (one request an integration action sends) | llamada | "{place} detuvo la llamada". |
@@ -50,6 +52,7 @@ A count in a message without a plural form sits after a colon ("nuevos: 3", "eli
 | crew | tripulación | |
 | crewmate | tripulante | Masculine by default ("el tripulante", "los tripulantes"). |
 | custom API | API personalizada | Feminine: "una API personalizada"; a connection the person adds to a server of their own. |
+| Decision cards (a project's setting) / Ask me / Recommend defaults / Decide automatically | Tarjetas de decisión / Preguntarme / Recomendar por defecto / Decidir automáticamente | |
 | decision record | registro de decisiones | What Contribution sends; "anonimizados" for redacted. |
 | default (a card question's option a skip sends) | predeterminada | The option a skipped card question sends; feminine, agreeing with "opción". |
 | demo, recording | demo, grabación | Never "video" or "clip". |
@@ -79,6 +82,8 @@ A count in a message without a plural form sits after a colon ("nuevos: 3", "eli
 | hold (on a task) | retención | "está retenida", "cuando termine su retención"; as in "lo retiene" for a merge. |
 | holds an override passes (named on a task's Activity) | asking first: la consulta previa; the open decisions: las decisiones abiertas; the waits: las esperas; the open parts: las partes abiertas; the checks: las comprobaciones; the delivery proof: la prueba de entrega; the saved story: la historia guardada; the heavy-run line: la cola de ejecuciones pesadas; the cost limit: el límite de costo; a retired hold: una retención que ya no existe | Joined as one list in the reader's language on the line. |
 | How to get it (an ask for a secret) | Cómo conseguirlo | The heading over the steps a crewmate lays out for making or finding a secret. |
+| hub (a company's own service Claude Code access goes through) | hub | |
+| idle (a count under Working) | en reposo | The tasks under Working whose row mark is not the ember working mark, such as one waiting for its checks. |
 | Infinitary | Infinitary | Never translated. |
 | intake round (a docs site guide) | ronda de recepción | A scheduled task that reads new issues and pull requests and drafts replies. |
 | Integrations, an integration | Integraciones, una integración | A Settings tab and each connection in it. |
@@ -113,6 +118,7 @@ A count in a message without a plural form sits after a colon ("nuevos: 3", "eli
 | on pace / empty (an allowance) | al ritmo / se agota, agotada | "se agota en 2h", "agotada"; never "vacía". |
 | Only this time (secrets approval button) | Solo esta vez | Gives the secret to one run. |
 | out of reach | fuera de alcance | Never "desconectado" or "sin conexión". |
+| Overruled (the Wrapped number) | Corregidas | |
 | panel | panel | |
 | part (of a task) | parte | Feminine: "todas las partes". |
 | passcode (iOS) | código | As in Apple's "Face ID y código". |
@@ -186,6 +192,7 @@ A count in a message without a plural form sits after a colon ("nuevos: 3", "eli
 | unmerged work | trabajo sin fusionar | What another computer still holds when it is removed: "Su trabajo sin fusionar viene primero a esta computadora". |
 | unsafe data reader | lector de datos no seguros | A crewmate that reads words anyone can write. |
 | Usage | Uso | |
+| Use on (an account's setting) | Usar en | Which projects an account may serve; «Todos los proyectos» or «Proyectos elegidos». |
 | Use this client for an AI-powered agent (Google Cloud's checkbox) | «Use this client for an AI-powered agent» | Google's console shows its own translation, which the app cannot check, so the label stays English in quotes. |
 | user (another user account on this computer) | usuario | "as {user}" is "como {user}"; "Se ejecuta como {user}" for running as that user. |
 | waiting on others (sub-line under Working) | esperando a otros | |
@@ -194,5 +201,6 @@ A count in a message without a plural form sits after a colon ("nuevos: 3", "eli
 | working copy | copia de trabajo | |
 | workspace (the personal one) | espacio de trabajo | The project that builds in place. |
 | worktree (never said) | copia de trabajo | |
+| Wrapped (the Usage view) | Wrapped | The feature's name, never translated. |
 | your plan's allowance | la asignación de tu plan | "Volver a consultar la asignación"; never "cuota" or "límite" in a sentence. |
 | your project | tu proyecto | |

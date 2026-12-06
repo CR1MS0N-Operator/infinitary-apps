@@ -302,7 +302,8 @@ describe("retiring mixed task storage", () => {
     old
       .prepare("UPDATE tasks SET shape_json = ?, delivery_json = ? WHERE id = 'unreadable'")
       .run("{unreadable", "{not-json");
-    const before = tasks.get("known");
+    // The older release reads the rows it saved, after a start that keeps no record.
+    const before = new TaskService({ db: old, strict: true }).get("known");
     old.close();
     const db = openDatabase(dir);
     const upgraded = new TaskService({ db, strict: true });

@@ -1,5 +1,5 @@
 import { type DecisionAnswer, decisionAnswerSchema } from "@shared/decisions";
-import type { CrewDecidedBy } from "@shared/modelChoice";
+import type { CrewDecidedBy, ReviewerOutcomeKind } from "@shared/modelChoice";
 import type { SpendBand } from "@shared/quotaSignals";
 import { z } from "zod";
 import type { WakeFacts } from "../orchestrator/wakes";
@@ -118,6 +118,8 @@ export type RoutingCandidateFact = {
   accountId?: string;
   measuredAt?: number;
   resetsAtMs?: number;
+  /** That reading is a held Claude row's last one, measured then; the decision's time gives its age. */
+  heldReadingAt?: number;
   /** What became of it: picked, eligible (ranked, not picked), or why it was skipped. */
   status: string;
   charge?: ChargeFact;
@@ -131,6 +133,8 @@ export type AccountCandidateFact = {
   spendPriority?: number;
   lastsThroughReset?: boolean;
   band?: SpendBand;
+  /** Ranked on a held Claude row's last reading, measured then. */
+  heldReadingAt?: number;
   status: string;
   charge?: ChargeFact;
 };
@@ -148,6 +152,12 @@ export type SelectionFacts = {
   computer: string;
   /** Models with no allowance reading took turns for it (INF-3782). */
   turns?: true;
+  /**
+   * The reviewer placement changed which model a review got (INF-9161):
+   * it stayed on the builder's provider (`kept`) or left it (`away`),
+   * passing over `passedOver`, as `provider/id`.
+   */
+  reviewer?: { outcome: ReviewerOutcomeKind; passedOver: string };
 };
 
 /**
@@ -169,6 +179,8 @@ export type CandidateFacts =
       candidates: AccountCandidateFact[];
       /** The provider's account pin chose it (INF-1714). */
       pinned?: true;
+      /** The computer that runs work whose accounts these are, by id; absent for the home. */
+      computer?: string;
     };
 
 export type RoutingDecisionInput = {
@@ -323,7 +335,11 @@ function fromRoutingRow(row: RoutingRow): RoutingDecision {
 const SORT_COLUMNS = `id, task_id, wake, verdict, summary, at, rule, card_id, model, prompt_sha,
   tools_sha, steered, wake_kind, missed_escalation, missed_note, missed_at, facts_json`;
 
-const ROUTING_COLUMNS = "id, task_id, provider, model, bucket, rule, served, at";
+// `named` reads as `latestChosenSlots` reads it, so a routing row says whether
+// the model its task named was the one routing resolved and chose.
+const ROUTING_COLUMNS = `id, task_id, provider, model, bucket, rule, served, at,
+  COALESCE(json_extract(facts_json, '$.named'),
+    json_extract(facts_json, '$.selection.decidedBy') = 'named') AS named`;
 
 export class DecisionStore {
   constructor(private readonly db: AppDatabase) {}

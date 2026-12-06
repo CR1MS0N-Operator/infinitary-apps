@@ -5,6 +5,7 @@ import { describe, expect, it, vi } from "vitest";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { scriptedClaudeWorld } from "../../../tests/helpers/scriptedClaudeContract";
 import {
+  api,
   MODEL,
   model,
   PROVIDER,
@@ -58,6 +59,74 @@ describe("a conversation held on a computer that runs work", () => {
       await at.order("inf:session:prompt", [{ orderId: "rows:5", task: TASK, text: "Go." }]),
     ).toEqual({ turn: 1 });
     expect(at.home.events.filter((record) => record.event.type === "turn_ended")).toHaveLength(1);
+  });
+
+  // The claude-midtask answer "stay": a conversation reopens on the computer's
+  // own account it ran on, so that account outlives a restart there.
+  it("names in its roster the account a conversation was last bound to, after this computer restarts", async () => {
+    const at = await placed({ accounts: { of: () => "acct_e4845125", noteCutOff: () => {} } });
+    await at.open();
+    await at.stopComputer();
+    await at.restartComputer();
+    const roster = await at.order("inf:session:roster", []);
+    expect(roster.tasks).toEqual([
+      expect.objectContaining({ task: TASK, open: false, accountId: "acct_e4845125" }),
+    ]);
+  });
+
+  // The captain's account Use on ask (docs/subscriptions-tab.md, "Use on"): a task never runs on
+  // an account whose Use on leaves out its project. Changed on the computer before its home heard,
+  // a conversation held there takes no turn on that account, and opened again it binds afresh.
+  it("takes no turn on an account whose Use on there now leaves the project out, and opens again afresh", async () => {
+    let allowed = true;
+    const at = await placed({
+      accounts: {
+        of: () => "acct_e4845125",
+        noteCutOff: () => {},
+        allows: async (_accountId, project) => allowed || project !== "proj-acme",
+      },
+    });
+    at.spec.binding = { ...at.spec.binding, project: "proj-acme" };
+    await at.open();
+    allowed = false;
+    model([{ text: "Never said." }]);
+    const asked = api.requests.length;
+    await at.order("inf:session:prompt", [{ orderId: "rows:5", task: TASK, text: "Go." }]);
+    await at.ended(1);
+    expect(
+      at.home.events.find((record) => record.event.type === "turn_ended")?.event,
+    ).toMatchObject({ turn: 1, outcome: "failed", unstarted: true, leftOut: true });
+    expect(api.requests.length).toBe(asked);
+    const opened = at.opened.length;
+    await at.open();
+    expect(at.opened.length).toBe(opened + 1);
+  });
+
+  // The same ask, for a conversation first opened by a home too old to send its project: the
+  // project a newer home sends when it opens the conversation again stays on it.
+  it("keeps the project a later open sends on a conversation already open, and takes no turn once it is left out", async () => {
+    let allowed = true;
+    const at = await placed({
+      accounts: {
+        of: () => "acct_e4845125",
+        noteCutOff: () => {},
+        allows: async (_accountId, project) => allowed || project !== "proj-acme",
+      },
+    });
+    await at.open();
+    const opened = at.opened.length;
+    at.spec.binding = { ...at.spec.binding, project: "proj-acme" };
+    await at.open();
+    expect(at.opened.length).toBe(opened);
+    allowed = false;
+    model([{ text: "Never said." }]);
+    const asked = api.requests.length;
+    await at.order("inf:session:prompt", [{ orderId: "rows:5", task: TASK, text: "Go." }]);
+    await at.ended(1);
+    expect(
+      at.home.events.find((record) => record.event.type === "turn_ended")?.event,
+    ).toMatchObject({ turn: 1, outcome: "failed", unstarted: true, leftOut: true });
+    expect(api.requests.length).toBe(asked);
   });
 
   // Finding 1: a shutdown or crash must not turn a known provider failure into a generic interruption.

@@ -1,0 +1,14 @@
+{
+  "entries": [
+    {
+      "id": "finished-answers-reach-first-mate",
+      "kind": "fix",
+      "area": "firstmate",
+      "title": "Your first mate acts on what a finished answer finds",
+      "body": "When a crewmate finishes an answer and its card is still waiting for you, your first mate now reads it too. If the answer shows other work falling short, such as a reply draft that misses a required line, the first mate fixes it or asks you. Pressing Done on an answer now reaches your first mate as your Done, not as a card you put aside.",
+      "noPicture": "This changes what the first mate does after an answer finishes, not how any view looks.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

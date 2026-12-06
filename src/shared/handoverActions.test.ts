@@ -184,10 +184,10 @@ describe("the other acts that stay the captain's", () => {
     }
   });
 
-  it("makes a phone's link from its own card", () => {
+  it("opens the phone panel from its own card", () => {
     expect(offer("device-invite", { how: "phone" }, [])).toMatchObject({
       title: "Connect your phone",
-      label: "Make a link",
+      label: "Show the code",
       arrival: { phone: true },
     });
   });

@@ -30,6 +30,9 @@ import { isLoopbackHost } from "./destinations";
  * "Private sites") may also reach its answers on a private network, never
  * one no allowance reaches (`neverReachable`), and only such a name may ask
  * for a plain http page, which the guard carries to the address it checked.
+ * The one other plain http page it carries is a public website's host and
+ * port the captain allowed with Open over http (`insecure`), and only to that
+ * name's public answers.
  *
  * An engine that cannot keep this Mac's loopback off its proxy for every
  * connection (Google Chrome's websockets, docs/task-browser.md, "Installed browser engines") sends loopback here too: the guard carries it
@@ -39,7 +42,8 @@ import { isLoopbackHost } from "./destinations";
  * It listens on loopback alone, only while its browser is open, and answers
  * only that browser: the session signs in with a secret made for this one
  * guard, and any other caller is refused before anything is resolved. It
- * carries `CONNECT`, and a plain http request only for a listed name. The session signs in once before its page
+ * carries `CONNECT`, and a plain http request only for a listed name or an
+ * allowed one. The session signs in once before its page
  * loads, by asking for `GUARD_SIGN_IN_HOST`, because a browser never
  * answers a sign-in challenge for a page's cross-origin picture, which may
  * be its first connection off this Mac.
@@ -84,6 +88,13 @@ export type ConnectionGuardOptions = {
    * absent.
    */
   local?: (host: string, port: number) => boolean;
+  /**
+   * Whether the captain allowed a public website's host and port over plain
+   * http in its browser with Open over http (docs/task-browser.md, "Open over
+   * http"), as `URL` writes the host, read at each request; none is when
+   * absent. Such a request reaches the name's public answers alone.
+   */
+  insecure?: (host: string, port: number) => boolean;
   /** Opens the socket to a checked address; a test stands in its own. */
   connect?: (address: string, port: number) => Duplex;
   /** How long one address may take to answer before the next is tried. */
@@ -101,8 +112,9 @@ export type GuardEndpoint = {
 export type ConnectionGuardHandle = GuardEndpoint & {
   close: () => void;
   /**
-   * The private sites list changed: every connection a name's listing let
-   * through ends once that name is no longer listed. A stand-in may omit it.
+   * The private sites list or a browser's Open over http allowance changed:
+   * every connection a name's listing or an allowance let through ends once
+   * it no longer stands. A stand-in may omit it.
    */
   recheck?: () => void;
 };
@@ -182,6 +194,8 @@ export async function startConnectionGuard(
   const sockets = new Set<Duplex>();
   /** Each connection to a listed name, by that name, so a Remove ends it. */
   const byListing = new Map<Duplex, string>();
+  /** Each plain http connection only an Open over http allowance let through, so its end ends it. */
+  const byAllowance = new Map<Duplex, { host: string; port: number }>();
   let closed = false;
   const track = (socket: Duplex): void => {
     sockets.add(socket);
@@ -314,8 +328,10 @@ export async function startConnectionGuard(
    * A plain http request, which a page's session sends its proxy whole: only
    * for a name on the private sites list, carried to the address the guard
    * checked, or for a host and port on this Mac's loopback its browser
-   * registered. Every other one is refused, since a public website is reached
-   * over https alone.
+   * registered, or for a public website's host and port the captain allowed
+   * with Open over http, carried to that name's public answers alone. Every
+   * other one is refused, since a public website is otherwise reached over
+   * https alone.
    */
   const forward = (request: IncomingMessage, response: ServerResponse): void => {
     if (!signedIn(request)) {
@@ -335,13 +351,15 @@ export async function startConnectionGuard(
     const written = url?.hostname.toLowerCase() ?? "";
     // `URL` keeps an IPv6 address in brackets; a dial takes it without.
     const host = written.replace(/^\[(.*)\]$/, "$1");
-    const reachable = isLoopbackHost(written) || (!isIP(host) && options.listed?.(host) === true);
-    if (url?.protocol !== "http:" || !reachable) {
+    const port = Number(url?.port || 80);
+    const listed = isLoopbackHost(written) || (!isIP(host) && options.listed?.(host) === true);
+    // The captain's allowance reaches a public website alone: its name's private answers are never dialed.
+    const allowed = !listed && options.insecure?.(written, port) === true;
+    if (url?.protocol !== "http:" || !(listed || allowed)) {
       response.writeHead(403, { connection: "close" });
       response.end();
       return;
     }
-    const port = Number(url.port || 80);
     const path = `${url.pathname}${url.search}`;
     void (async () => {
       const reached = await admit(host, port);
@@ -360,6 +378,17 @@ export async function startConnectionGuard(
           response.end();
         } else response.destroy();
         return;
+      }
+      if (allowed) {
+        // Return control that landed while this name was being dialed ends it here.
+        if (options.insecure?.(written, port) !== true) {
+          reached.upstream.destroy();
+          response.writeHead(403, { connection: "close" });
+          response.end();
+          return;
+        }
+        byAllowance.set(reached.upstream, { host: written, port });
+        reached.upstream.once("close", () => byAllowance.delete(reached.upstream));
       }
       const headers: Record<string, string | string[]> = {};
       for (const [name, value] of Object.entries(request.headers)) {
@@ -460,6 +489,8 @@ export async function startConnectionGuard(
     recheck: () => {
       for (const [upstream, host] of byListing)
         if (options.listed?.(host) !== true) upstream.destroy();
+      for (const [upstream, { host, port }] of byAllowance)
+        if (options.insecure?.(host, port) !== true) upstream.destroy();
     },
   };
 }

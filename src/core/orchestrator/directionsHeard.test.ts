@@ -11,6 +11,7 @@
 
 import { mkdirSync } from "node:fs";
 import { join } from "node:path";
+import { ACTIONS } from "@shared/actions";
 import { CREWMATE_TAB_VIA } from "@shared/provenance";
 import Database from "better-sqlite3";
 import { describe, expect, it, vi } from "vitest";
@@ -410,5 +411,121 @@ describe("confirming the directions saved before heard marks", () => {
     askToConfirmDirections({ knowledge, inbox, notify });
     expect(notify).not.toHaveBeenCalled();
     expect(inbox.woken("", DIRECTIONS_TO_CONFIRM_ONCE)).toBe(true);
+  });
+
+  it("refuses a mirrored heard field by naming from and all four citations, and saves nothing", async () => {
+    // Intent: issue #612 / INF-9628 gap (a) - passing the read-side `heard`
+    // field must point the first mate at `from` and its four citations.
+    const h = setup({ silent: true });
+    const knowledge = h.knowledge as KnowledgeService;
+    bindDirections(h.agent, knowledge);
+    await h.agent.converse("From now on, keep builds quiet.");
+    const replied = card(h, "Keep builds quiet?");
+    h.supervisor.cardActions.replyToCard(replied, "Yes, keep builds quiet.");
+    await tick();
+
+    const refused = await direction(
+      h,
+      {
+        op: "add",
+        id: "quiet-builds",
+        text: "Keep builds quiet.",
+        heard: { from: "card", card: replied },
+      },
+      "The captain replied on the card.",
+    );
+    expect(refused).toContain(DIRECTION_REFUSED);
+    expect(refused).toMatch(/\bheard\b/);
+    expect(refused).toMatch(/\bfrom\b/);
+    expect(refused).toContain("turn");
+    expect(refused).toContain("card's id");
+    expect(refused).toContain(CREWMATE_TAB_VIA);
+    expect(refused).toContain("standing");
+    expect(knowledge.directions.read({ id: "quiet-builds" })).toEqual({ state: "missing" });
+  });
+
+  it("answers uncited saves and revisions in words, and names heard changes in Activity lines", async () => {
+    // Intent: issue #612 / INF-9628 gaps (b) and (d) - uncited saves/revisions
+    // state in words that they are not heard and pass no hold (and when they
+    // dropped heard), and Activity lines surface heard status and changes.
+    const h = setup({ silent: true });
+    const knowledge = h.knowledge as KnowledgeService;
+    bindDirections(h.agent, knowledge);
+    await h.agent.converse("From now on, run checks before merge.");
+    const replied = card(h, "Run checks before merge?");
+    h.supervisor.cardActions.replyToCard(replied, "Yes, run checks before merge.");
+    await tick();
+
+    const rule = "Run checks before merge.";
+    const quoted = `${rule} Quote: "Yes, run checks before merge."`;
+
+    // Uncited add: answer says not heard / passes no hold, Activity says not heard.
+    const uncitedAdd = JSON.parse(
+      await direction(h, { op: "add", id: "checks", text: rule }, "Judgment alone."),
+    );
+    expect(uncitedAdd.answer).toMatchObject({ id: "d:checks", revision: 1, heard: false });
+    expect(uncitedAdd.answer.note).toMatch(/not heard from the captain/i);
+    expect(uncitedAdd.answer.note).toMatch(/passes no hold/i);
+    expect(ACTIONS.direction.done({ op: "add", text: rule, heard: false })).toBe(
+      `saved the standing direction "${rule}" (not heard from you)`,
+    );
+
+    // Cited revise of unheard revision: Activity says now heard, answer has no unheard note.
+    const citedRevise = JSON.parse(
+      await direction(
+        h,
+        { op: "revise", id: "d:checks", expectedRevision: 1, text: rule, from: replied },
+        "Cited the captain's card reply.",
+      ),
+    );
+    expect(citedRevise.answer).toMatchObject({
+      id: "d:checks",
+      revision: 2,
+      heard: { from: "card", card: replied },
+    });
+    expect(citedRevise.answer.note).toBeUndefined();
+    expect(ACTIONS.direction.done({ op: "revise", text: rule, wasHeard: false, heard: true })).toBe(
+      `revised the standing direction "${rule}" (now heard from you)`,
+    );
+
+    // Uncited revise of a heard revision: answer says it dropped heard and passes no hold;
+    // Activity says no longer heard.
+    const droppedRevise = JSON.parse(
+      await direction(
+        h,
+        { op: "revise", id: "d:checks", expectedRevision: 2, text: quoted },
+        "Added a supporting quote without citing.",
+      ),
+    );
+    expect(droppedRevise.answer).toMatchObject({ id: "d:checks", revision: 3, heard: false });
+    expect(droppedRevise.answer.note).toMatch(/dropped heard/i);
+    expect(droppedRevise.answer.note).toMatch(/passes no hold/i);
+    expect(
+      ACTIONS.direction.done({ op: "revise", text: quoted, wasHeard: true, heard: false }),
+    ).toBe(`revised the standing direction "${quoted}" (no longer heard from you)`);
+
+    // Uncited revise of an already-unheard revision: answer says not heard / passes no hold
+    // without claiming it dropped heard; Activity says not heard.
+    const stillUnheard = JSON.parse(
+      await direction(
+        h,
+        { op: "revise", id: "d:checks", expectedRevision: 3, text: `${quoted} (v2)` },
+        "Small rewording without citing.",
+      ),
+    );
+    expect(stillUnheard.answer.note).toMatch(/not heard from the captain/i);
+    expect(stillUnheard.answer.note).toMatch(/passes no hold/i);
+    expect(stillUnheard.answer.note).not.toMatch(/dropped heard/i);
+    expect(
+      ACTIONS.direction.done({ op: "revise", text: rule, wasHeard: false, heard: false }),
+    ).toBe(`revised the standing direction "${rule}" (not heard from you)`);
+
+    // Cited add and cited revise of a heard revision stay plain.
+    expect(ACTIONS.direction.done({ op: "add", text: rule, heard: true })).toBe(
+      `saved the standing direction "${rule}"`,
+    );
+    expect(ACTIONS.direction.done({ op: "revise", text: rule, wasHeard: true, heard: true })).toBe(
+      `revised the standing direction "${rule}"`,
+    );
   });
 });

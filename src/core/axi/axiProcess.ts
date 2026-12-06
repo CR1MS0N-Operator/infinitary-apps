@@ -1,5 +1,7 @@
 import { FEEDBACK_COMMAND } from "@shared/feedback";
 import { INBOX_COMMAND, INFINITARY_COMMAND } from "../integrations/commandWords";
+import { type AppToolOp, appToolAxi } from "./appToolCommands";
+import { isAppToolCommand } from "./appToolRegistry";
 import { browserAxi } from "./browserCommands";
 import { captainAxi, withRenamedNotice } from "./captainCommands";
 import { runTaskAxiCli, type TaskAxiCli } from "./cli";
@@ -78,7 +80,8 @@ type Connection = {
       | LoadOp
       | FilesOp
       | StopsOp
-      | FeedbackOp,
+      | FeedbackOp
+      | AppToolOp,
     input: unknown,
   ) => Promise<never>;
 };
@@ -116,7 +119,8 @@ async function run(message: AxiRunMessage): Promise<void> {
   process.argv[1] = message.bin;
   process.exitCode = 0;
   const make = Object.hasOwn(TOOLS, message.tool) ? TOOLS[message.tool] : undefined;
-  if (!make) {
+  const isBridged = !make && isAppToolCommand(message.tool);
+  if (!make && !isBridged) {
     port.send({
       type: "done",
       stdout: `error: ${message.tool} is not a command this app runs\ncode: UNKNOWN_TOOL\n`,
@@ -124,18 +128,23 @@ async function run(message: AxiRunMessage): Promise<void> {
     });
     return;
   }
-  const tool = make(
-    message.version,
-    async () => ({
-      call: (command, op, input) =>
-        new Promise<never>((resolve) => {
-          calls += 1;
-          waiting.set(calls, resolve);
-          port.send({ type: "call", id: calls, command, op, input });
-        }),
-    }),
-    message.cwd,
-  );
+  const connect = async (): Promise<Connection> => ({
+    call: (command, op, input) =>
+      new Promise<never>((resolve) => {
+        calls += 1;
+        waiting.set(calls, resolve);
+        port.send({ type: "call", id: calls, command, op, input });
+      }),
+  });
+  const tool = make
+    ? make(message.version, connect, message.cwd)
+    : (appToolAxi(
+        message.tool,
+        message.toolSpecs ?? [],
+        message.version,
+        connect as never,
+        message.cwd,
+      ) as unknown as TaskAxiCli<Connection>);
   try {
     await runTaskAxiCli(tool, message.argv, capture);
   } catch (error) {

@@ -5,8 +5,8 @@ import type { SettingStep } from "./actionTrail";
 /**
  * What an account action's trail says: its words'
  * values and, for a setting of the account, what it was and what it is now.
- * A rename and a disconnect are acts on an account; a pause, a preference
- * and Keep going on credits are its settings.
+ * A rename and a disconnect are acts on an account; a pause, a preference,
+ * Use on and Keep going on credits are its settings.
  */
 export function accountTrail(
   name: ActionName,
@@ -44,6 +44,14 @@ export function accountTrail(
   };
   if (name === "account-pause")
     return { value, step: { target, from: !account?.enabled, to: !args[1] } };
+  if (name === "account-use-on") {
+    // Use on as the trail keeps it: null is All projects.
+    const listed = (list: AccountView[]) => list.find((a) => a.id === args[0])?.useOn ?? null;
+    return {
+      value: { accountId: value.accountId, projects: args[1] },
+      step: { target, from: listed(before), to: listed(after) },
+    };
+  }
   if (name === "account-use-saved-resets") {
     return {
       value,

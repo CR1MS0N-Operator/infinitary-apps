@@ -13,7 +13,10 @@ import { BROWSER_COMMAND } from "../src/core/browser/commandWords";
 import { DELIVERY_COMPLETE } from "../src/core/orchestrator/contextDelivery";
 import { renderWake } from "../src/core/orchestrator/wakes";
 import { backgroundJobReceipt } from "../src/core/pi/bashWords";
+import { type CrewDelegate, createCrewTools } from "../src/core/pi/crewTools";
+import { createTasksQueryTool } from "../src/core/pi/taskTools";
 import { CLAUDE_SEAT_TOOL_PREFIX } from "../src/core/storage/sessionReader";
+import type { TaskQueryRow } from "../src/core/tasks/taskQuery";
 import {
   browser,
   firstSentence,
@@ -35,6 +38,8 @@ import {
   providerMessages,
   servedInstructions,
   sinceLastUser,
+  spawnedTaskOf,
+  toolCallCount,
 } from "./e2e/providerRequest";
 
 /** A chat-completions tool loop's two legs, as Pi sends them. */
@@ -85,6 +90,38 @@ describe("calledTool reads a call of a tool, never its definition", () => {
     });
     expect(calledTool(body, "report")).toBe(true);
     expect(calledTool(body, "emit_card")).toBe(false);
+  });
+
+  // Pi 1.8.0 puts a status between a call's name and its arguments; the
+  // critical path's crewmate repeated its commit forever while this read none.
+  it("on the Responses wire, as Pi 1.8.0 sends a finished call", () => {
+    const tools = [
+      { type: "function", name: "bash", description: 'Run a "shell" command.', parameters: {} },
+    ];
+    const ask = { role: "user", content: [{ type: "input_text", text: "go" }] };
+    expect(toolCallCount(JSON.stringify({ tools, input: [ask] }), "bash")).toBe(0);
+    const body = JSON.stringify({
+      tools,
+      input: [
+        ask,
+        {
+          type: "function_call",
+          id: "fc_5_1",
+          call_id: "call_5_1",
+          name: "bash",
+          status: "completed",
+          arguments:
+            '{"background":true,"command":"git commit -m \'fix: the meter reads on time\'"}',
+        },
+        {
+          type: "function_call_output",
+          call_id: "call_5_1",
+          output: "Still running as background job 0aac86f4.",
+        },
+      ],
+    });
+    expect(toolCallCount(body, "bash")).toBe(1);
+    expect(toolCallCount(body, "report")).toBe(0);
   });
 
   it("on Anthropic's wire, under the name Claude's client serves the tool by", () => {
@@ -233,23 +270,77 @@ describe("a task's id, read the way a first mate finds it", () => {
     expect(indexTaskId(body, "Steady")).toBeUndefined();
   });
 
-  it("off a tasks read when it is not started: the read, then the call that names it, then nothing", () => {
-    const steer = (taskId: string) =>
-      [{ name: "steer_crewmate", args: { task_id: taskId, message: "go" } }] as const;
-    expect(lookUpTask("Fix the gauge", [], (id) => [...steer(id)])).toEqual({
+  // The read is the tasks tool's own answer: a list row carries the key and no
+  // task id, so a hand-typed row of an older shape sent every journey that
+  // starts a filed task to start "missing".
+  it("off a tasks list when it is not started: the read, then the call that names its key, then nothing", async () => {
+    const start = (task: string) =>
+      [{ name: "update_task", args: { task, start_now: true } }] as const;
+    expect(lookUpTask("Fix the gauge", [], (task) => [...start(task)])).toEqual({
       calls: [{ name: "tasks", args: { text: "Fix the gauge" } }],
     });
-    const read = `Tasks matching "Fix the gauge":\n${JSON.stringify([
-      { task_id: "task-9", title: "Fix the gauge twice" },
-      { task_id: "task-8", title: "Fix the gauge" },
-    ])}`;
-    expect(lookUpTask("Fix the gauge", [read], (id) => [...steer(id)])).toEqual({
-      calls: [...steer("task-8")],
+    const planned = (task_id: string, key: string, title: string): TaskQueryRow => ({
+      key,
+      task_id,
+      kind: "work",
+      status: "open",
+      title,
+      project: "INF",
+      priority: 2,
+      waiting: "Waiting for the first mate’s go · since Dec 5, 9:39 AM",
+      updated_at: "2026-12-05T17:39:12.418Z",
     });
-    expect(lookUpTask("Fix the gauge", ["No tasks match."], (id) => [...steer(id)])).toEqual({
-      calls: [...steer("missing")],
+    const tasks = createTasksQueryTool(() => ({
+      rows: [
+        planned("5b9e21c4", "INF-9", "Fix the gauge twice"),
+        planned("7c3e9a1f", "INF-8", "Fix the gauge"),
+      ],
+      total: 2,
+    }));
+    const read = (await tasks.run({ text: "Fix the gauge" })).text;
+    expect(lookUpTask("Fix the gauge", [read], (task) => [...start(task)])).toEqual({
+      calls: [...start("INF-8")],
     });
-    expect(lookUpTask("Fix the gauge", [read, "Steered."], (id) => [...steer(id)])).toBeUndefined();
+    expect(lookUpTask("Fix the gauge", ["No tasks match."], (task) => [...start(task)])).toEqual({
+      calls: [...start("missing")],
+    });
+    expect(
+      lookUpTask("Fix the gauge", [read, "Started."], (task) => [...start(task)]),
+    ).toBeUndefined();
+  });
+});
+
+describe("a started task's id, read off spawn_crewmate's own answer", () => {
+  // Scenarios link, steer and file behind the task a spawn names, so this
+  // reads the tool's real answer, where the record's key and title follow the id.
+  const answer = async (crewmate: "starting" | "queued") => {
+    const delegate = {
+      commission: async () => ({
+        taskId: "7c3e9a1f",
+        crewmate,
+        key: "INF-8592",
+        title: "Ship the gauge",
+      }),
+    } as unknown as CrewDelegate;
+    const spawn = createCrewTools(delegate).find((tool) => tool.name === "spawn_crewmate");
+    const result = await spawn?.run({
+      title: "Ship the gauge",
+      goal: "Ship the gauge.",
+      user_words: "ship the gauge",
+    });
+    return result?.text;
+  };
+
+  it("from a recorded task's answer", async () => {
+    expect(spawnedTaskOf(await answer("starting"))).toBe("7c3e9a1f");
+  });
+
+  it("from a queued task's answer", async () => {
+    expect(spawnedTaskOf(await answer("queued"))).toBe("7c3e9a1f");
+  });
+
+  it("reads nothing of another tool's answer", () => {
+    expect(spawnedTaskOf('Planned INF-8593 "Ship the gauge" (task_id 7c3e9a20)')).toBeUndefined();
   });
 });
 

@@ -49,7 +49,7 @@ Current blocks are built as one JavaScript object and serialized in TOON; the ex
 |---|---|---|
 | captain | `<context>` + `[user]` + words | `user` |
 | captain carrying pending wakes (the wake diet, WI-13) | `<context>` + `[fm-op]` wakes + `[user]` + words | `mixed` |
-| operational drain (`FirstmateAgent.drainInbox`) | `<context>` + `[fm-op]` wakes, no `[user]` line | `op` |
+| operational drain (`FirstmateLane.drainInbox`) | `<context>` + `[fm-op]` wakes, no `[user]` line | `op` |
 
 Since R2 the host frames every served input (`src/shared/servedFrame.ts`, `docs/provenance-capture.md`): each segment opens with U+2063 and a `FIRSTMATE_OP: v1 <kind> [<origin>]:` header, so a framed turn is read by its segments alone and exports `kind_basis: "structural-frame"`, with the wakes in `ops`, the context in `context` and the captain's words in `user` - whatever any of them quotes.
 Everything below applies only to pre-frame history.

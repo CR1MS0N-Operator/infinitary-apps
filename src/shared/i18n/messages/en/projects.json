@@ -1,4 +1,9 @@
 {
+  "projectsContributionBuildLocally": {
+    "plural": "count",
+    "one": "{count} task in {project} now builds locally, without a pull request.",
+    "other": "{count} tasks in {project} now build locally, without a pull request."
+  },
   "projectsHost": "the project's host",
   "projectsMoveAfterNew": "A project of its own ({key})",
   "projectsMoveAfterRevive": "Its own project again ({key})",
@@ -17,6 +22,11 @@
   "projectsMoveColumnNow": "Project now",
   "projectsMoveColumnRepository": "Repository",
   "projectsMoveDirections": "Directions saved for any repository in {project} then reach every one of them, these included.",
+  "projectsMoveFileRules": {
+    "plural": "count",
+    "one": "{count} automation from the moving repositories' files moves to {project} turned off; turn it on again there.",
+    "other": "{count} automations from the moving repositories' files move to {project} turned off; turn each on again there."
+  },
   "projectsMoveFinishedTasks": {
     "plural": "count",
     "one": "{count} finished task follows, keys kept.",
@@ -44,5 +54,25 @@
   },
   "projectsMoveTitleInto": "Move {repositories} into {project}?",
   "projectsMoveTitleOwn": "Move {repositories} into a project of its own?",
-  "projectsSetupLeftFolder": "Its folder is still in your projects folder, so adding it links that folder instead of cloning a second copy."
+  "projectsSetupBatchAdd": "Add projects",
+  "projectsSetupBatchLead": "Your first mate asks to add these projects. Untick any you want to skip, or open a row to change its settings. Nothing changes until you click Add projects.",
+  "projectsSetupBatchListLegend": "Projects to add",
+  "projectsSetupBatchSuggested": "Suggested",
+  "projectsSetupBatchTitle": {
+    "plural": "count",
+    "one": "Add {count} project?",
+    "other": "Add {count} projects?"
+  },
+  "projectsSetupBatchWork": "Once they are added, your first mate starts this work: {work}",
+  "projectsSetupDeliveryDirectPr": "Pull requests",
+  "projectsSetupDeliveryLocalOnly": "Local merge",
+  "projectsSetupDeliveryQueuePr": "Batched pull requests",
+  "projectsSetupLeftFolder": "Its folder is still in your projects folder, so adding it links that folder instead of cloning a second copy.",
+  "projectsSetupWorkLead": "Start adds {name} to your projects, and a crewmate begins the work. Nothing changes until you click Start.",
+  "projectsSetupWorkLeadInto": "Start adds the repository {name} to {project} (key {key}), and a crewmate begins the work. Nothing changes until you click Start.",
+  "projectsSetupWorkStart": "Start",
+  "projectsSetupWorkSuggested": "Suggested settings · {delivery} · {autonomy} · {care}",
+  "projectsSetupWorkTitleClone": "{work} in a clone of {name}?",
+  "projectsSetupWorkTitleFolder": "{work} in {name}?",
+  "projectsSetupWorkTitleNew": "{work} in a new project?"
 }

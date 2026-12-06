@@ -1,6 +1,7 @@
 {
   "pastEndingAnOption": "uma opção",
   "pastEndingAuthorWithdrawal": "Retirado pelo autor",
+  "pastEndingChosenAutomatically": "Decidido automaticamente: {label}",
   "pastEndingCrewmateChose": "O tripulante dela escolheu {label}",
   "pastEndingDismissed": "Fechado sem escolha",
   "pastEndingDuplicate": "Fechado como duplicado",

@@ -10,7 +10,8 @@ export interface IconButtonProps {
   "aria-keyshortcuts"?: string;
   /** Outer hit target in px. Default 32; never below 28 on desktop. */
   size?: number;
-  tone?: "neutral" | "accent" | "danger" | "ok";
+  /** quiet: the text color beside it at rest, no fill until the pointer or the keyboard reaches it. */
+  tone?: "neutral" | "accent" | "danger" | "ok" | "quiet";
   disabled?: boolean;
   /** Cannot be pressed for the reason its label gives: dimmed, still a Tab stop (aria-disabled), a press does nothing. */
   off?: boolean;

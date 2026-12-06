@@ -4,7 +4,8 @@
  * with and without the `card-asks-again` change, and a builder's report
  * while its reviewer's Review finding card is up (INF-6523 parts 3 and 4).
  */
-import type { Card } from "@shared/cards";
+import { DECLINE_ACTION_ID } from "@shared/cardLeave";
+import { type Card, withAnythingElse } from "@shared/cards";
 import { describe, expect, it } from "vitest";
 import {
   fakeCrewmate,
@@ -119,4 +120,46 @@ describe("a question the captain already answered, through the crew", () => {
       else expect(report).not.toContain("Review finding card");
     },
   );
+
+  // INF-9684 part 3 (#597): Decline on a crewmate card settles the question
+  // through the real CrewSupervisor and emit_card tool, quoting typed words.
+  it("refuses a repeated question after captain Decline with typed words and allows asks_again", async () => {
+    const h = await crewmateOnMini(true);
+    const card = {
+      title: QUESTION.title,
+      body: QUESTION.body,
+      actions: [
+        { id: "send", label: "Send my answer", default: true },
+        { id: "skip", label: "Skip it" },
+      ],
+    };
+    await h.emitCard.run({ ...card, id: "a" });
+    const first = h.supervisor.cards.snapshot().find((entry) => entry.taskId === h.taskId) as Card;
+    const typed = "INF-9001 already moved the launch to the full checklist";
+    h.supervisor.cards.resolve(
+      first,
+      DECLINE_ACTION_ID,
+      DECLINE_ACTION_ID,
+      withAnythingElse([], typed),
+    );
+    await expect(
+      h.emitCard.run({ ...card, id: "b", title: "Second ask after Decline" }),
+    ).rejects.toThrow(
+      new RegExp(
+        `the captain declined every choice on card "${first.id}"[\\s\\S]*Their words: "${typed}"[\\s\\S]*asks_again \\{card: "${first.id}", why\\}`,
+      ),
+    );
+    expect(h.supervisor.cards.snapshot().map((entry) => entry.title)).not.toContain(
+      "Second ask after Decline",
+    );
+    await h.emitCard.run({
+      ...card,
+      id: "b",
+      title: "Second ask after Decline",
+      asks_again: { card: first.id, why: "INF-9001 was reverted." },
+    });
+    expect(h.supervisor.cards.snapshot().map((entry) => entry.title)).toContain(
+      "Second ask after Decline",
+    );
+  });
 });

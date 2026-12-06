@@ -6,6 +6,8 @@
  * Each case drives a real CrewSupervisor through the crew harness
  * (tests/helpers/crewHarness.ts) and reads what it answers, the cards and the record.
  */
+
+import type { Card } from "@shared/cards";
 import { closeDoneClosedRefusal, closeDoneNotStartedRefusal } from "@shared/recordCloseDone";
 import { queueStartedBacklogRefusal } from "@shared/taskQueue";
 import { describe, expect, it, vi } from "vitest";
@@ -17,7 +19,10 @@ import {
   setup,
   tick,
 } from "../../../tests/helpers/crewHarness";
+import { firstmateCard } from "../../../tests/helpers/firstmateHarness";
 import { FIRSTMATE_RECIPIENT } from "../storage/inboxStore";
+import type { TaskGate } from "../storage/taskRecords";
+import { seedTask } from "../tasks/seedTask";
 import { TaskService } from "../tasks/taskService";
 import { CLOSE_AS_DONE_PRESS } from "./doneClose";
 import { IDLE_NUDGE_TEXT } from "./idleWakes";
@@ -214,6 +219,356 @@ describe("the task graph (R1)", () => {
       await tick();
       expect(tasks.get(task.id)?.status).toBe("active");
       expect(tasks.taskCardClicksSince(0).map(({ op }) => op)).toEqual(["start-task"]);
+    });
+  });
+
+  // Intent: the captain's "shouldn't queued starts still go through first mate?" and their
+  // answer "Start as is, with Activity saying no directions were applied" (INF-9500's plan,
+  // part queued-start-go): the ready sweep's first start of a queued task waits for the first
+  // mate's go, which may hold it; anything that leaves it unanswered starts it as it is.
+  describe("the ready sweep's first start waits for the first mate's go", () => {
+    const AS_IS = "started without applying your standing directions: ";
+    const ready = (cannot?: string, cards: Card[] = []) => {
+      const ctx = setup(fakeCrewmate());
+      ctx.supervisor.setFirstmateHooks({
+        notifyOp: (wake, origin, ref) =>
+          ctx.inbox.enqueueWake(FIRSTMATE_RECIPIENT, wake, origin, ref),
+        firstmateCannotAnswer: () => cannot,
+        retryConverse: vi.fn(),
+      });
+      // The filing itself sweeps, so the open stack is set before it.
+      const shown = vi
+        .spyOn(ctx.supervisor.cards, "values")
+        .mockImplementation(() => cards.values());
+      const task = ctx.supervisor.intake.plan({
+        title: "Ship the gauge",
+        intent: intentOf("ship it"),
+        startPolicy: "when-ready",
+      });
+      const rows = () => ctx.inbox.allFor(FIRSTMATE_RECIPIENT).filter((row) => row.ref === task.id);
+      const notes = () => ctx.tasks.timeline(task.id).map((event) => event.text);
+      const sweep = () => ctx.supervisor.watch.sweepGates(Date.now());
+      return { ...ctx, task, rows, notes, sweep, shown };
+    };
+
+    it("holds Starting with one saved wake across sweeps, and starts on the first mate's start_now as the crew's", async () => {
+      const { supervisor, tasks, task, rows, notes, sweep, sessions } = ready();
+      await sweep();
+      await sweep();
+      expect(rows().map((row) => row.facts)).toEqual([
+        expect.objectContaining({
+          kind: "ready-start",
+          task: expect.objectContaining({ id: task.id }),
+        }),
+      ]);
+      expect(tasks.starts.startAttemptOf(task.id)?.phase).toBe("preparing");
+      expect(tasks.get(task.id)?.status).toBe("open");
+      expect(sessions.open).not.toHaveBeenCalled();
+      expect(await supervisor.starts.startQueuedNow(task.id)).toContain("is starting.");
+      await tick();
+      expect(tasks.get(task.id)?.status).toBe("active");
+      expect(tasks.starts.hadGo(task.id)).toBe(true);
+      expect(notes().some((text) => text.startsWith(AS_IS))).toBe(false);
+      // The first mate's go is no press of the captain's.
+      expect(tasks.taskCardClicksSince(0)).toEqual([]);
+      expect(supervisor.hostOps.firstmateTurnEnded([rows()[0]?.id ?? 0], "clean")).toEqual([]);
+    });
+
+    it("leaves a task the first mate held unstarted when its turn ends", async () => {
+      const { supervisor, tasks, task, rows, notes, sweep } = ready();
+      await sweep();
+      const [row] = rows();
+      tasks.updateFields(task.id, { startPolicy: "on-request" }, "firstmate");
+      expect(supervisor.hostOps.firstmateTurnEnded([row?.id ?? 0], "clean")).toEqual([row?.id]);
+      await tick();
+      expect(tasks.get(task.id)).toMatchObject({ status: "open", startedAt: null });
+      expect(tasks.starts.startAttemptOf(task.id)).toBeUndefined();
+      expect(notes().some((text) => text.startsWith(AS_IS))).toBe(false);
+    });
+
+    it.each([
+      ["clean", "your first mate finished its turn without starting it"],
+      ["failed", "your first mate's turn failed"],
+      ["broke", "your first mate's turn broke"],
+    ] as const)(
+      "starts as it is, said on Activity, when a %s turn neither started nor held it",
+      async (outcome, why) => {
+        const { supervisor, tasks, task, rows, notes, sweep } = ready();
+        await sweep();
+        const [row] = rows();
+        expect(supervisor.hostOps.firstmateTurnEnded([row?.id ?? 0], outcome)).toEqual([row?.id]);
+        await tick();
+        expect(tasks.get(task.id)?.status).toBe("active");
+        expect(notes()).toContain(`${AS_IS}${why}`);
+      },
+    );
+
+    it("starts at once as it is, said on Activity, when the first mate cannot answer", async () => {
+      const { tasks, task, rows, notes, sweep } = ready("your first mate is paused");
+      await sweep();
+      await tick();
+      expect(tasks.get(task.id)?.status).toBe("active");
+      expect(notes()).toContain(`${AS_IS}your first mate is paused`);
+      expect(rows()).toEqual([]);
+    });
+
+    it("keeps a wake saved before a quit as its one ask, and starts as it is once the wake is gone", async () => {
+      const { supervisor, tasks, inbox } = setup(fakeCrewmate());
+      supervisor.setFirstmateHooks({
+        notifyOp: (wake, origin, ref) => inbox.enqueueWake(FIRSTMATE_RECIPIENT, wake, origin, ref),
+        firstmateCannotAnswer: () => undefined,
+        retryConverse: vi.fn(),
+      });
+      // This launch has asked about nothing yet: the wake is the one an earlier launch saved.
+      const blocker = supervisor.intake.plan({ title: "Fix the fixture", intent: intentOf("fix") });
+      const task = supervisor.intake.plan({
+        title: "Ship the meter",
+        intent: intentOf("ship it"),
+        startPolicy: "when-ready",
+        blockedBy: [blocker.id],
+      });
+      const rows = () => inbox.allFor(FIRSTMATE_RECIPIENT).filter((row) => row.ref === task.id);
+      const id = inbox.enqueueWake(
+        FIRSTMATE_RECIPIENT,
+        {
+          facts: {
+            kind: "ready-start",
+            task: { id: task.id, key: task.key, title: task.title },
+            at: 1,
+          },
+        },
+        "agent",
+        task.id,
+      );
+      tasks.close(blocker.id, { status: "done", reason: "finished", actor: "host", text: "done" });
+      await supervisor.watch.sweepGates(Date.now());
+      expect(rows().map((row) => row.id)).toEqual([id]);
+      expect(tasks.starts.startAttemptOf(task.id)?.phase).toBe("preparing");
+      inbox.ack([id ?? 0]);
+      supervisor.reconcileCutOffs();
+      await tick();
+      expect(tasks.get(task.id)?.status).toBe("active");
+      expect(tasks.timeline(task.id).map((event) => event.text)).toContain(
+        `${AS_IS}your first mate's request for it was lost`,
+      );
+    });
+
+    // INF-9572's review, f6: a go asked for keeps when its start waits short of its claim.
+    it("asks the first mate once when its start_now waits for an update before the claim", async () => {
+      const { supervisor, tasks, task, rows, sweep } = ready();
+      await sweep();
+      const [row] = rows();
+      const updating = vi.spyOn(supervisor.updates, "updatingHere").mockReturnValue(true);
+      await supervisor.starts.startQueuedNow(task.id);
+      await tick();
+      expect(updating).toHaveBeenCalled();
+      expect(tasks.get(task.id)).toMatchObject({ status: "open", startedAt: null });
+      supervisor.hostOps.firstmateTurnEnded([row?.id ?? 0], "clean");
+      updating.mockReturnValue(false);
+      vi.setSystemTime(Date.now() + 60_000);
+      await sweep();
+      await tick();
+      const asks = rows().filter(
+        (entry) => (entry.facts as { kind?: string }).kind === "ready-start",
+      );
+      expect(asks.map((entry) => entry.id)).toEqual([row?.id]);
+      expect(tasks.get(task.id)?.status).toBe("active");
+    });
+
+    // INF-9572's review, f7: the first mate's link before a quit is still its hold after.
+    it("keeps a link the first mate added before a quit as its hold, read from the saved wake", async () => {
+      const { supervisor, tasks, inbox } = setup(fakeCrewmate());
+      supervisor.setFirstmateHooks({
+        notifyOp: (wake, origin, ref) => inbox.enqueueWake(FIRSTMATE_RECIPIENT, wake, origin, ref),
+        firstmateCannotAnswer: () => undefined,
+        retryConverse: vi.fn(),
+      });
+      seedTask(tasks, {
+        id: "key",
+        title: "Publish the key",
+        status: "queued",
+        startPolicy: "on-request",
+      });
+      seedTask(tasks, {
+        id: "meter",
+        title: "Ship the meter",
+        status: "queued",
+        startPolicy: "when-ready",
+      });
+      // The ask an earlier launch saved, when nothing held the task; its turn linked it, then the app quit.
+      const id = inbox.enqueueWake(
+        FIRSTMATE_RECIPIENT,
+        {
+          facts: {
+            kind: "ready-start",
+            task: { id: "meter", key: "meter", title: "Ship the meter" },
+            at: 1,
+            waits: [],
+          },
+        },
+        "agent",
+        "meter",
+      );
+      tasks.graph.link("key", "meter", "blocks", "firstmate");
+      supervisor.hostOps.resumePendingStarts();
+      expect(supervisor.hostOps.firstmateTurnEnded([id ?? 0], "clean")).toEqual([id]);
+      await tick();
+      expect(tasks.get("meter")).toMatchObject({ status: "open", startedAt: null });
+    });
+
+    it("asks nothing for work the captain queued, whose queue was its go", async () => {
+      const { supervisor, tasks, inbox } = ready();
+      const blocker = supervisor.intake.plan({ title: "Fix the fixture", intent: intentOf("fix") });
+      const queued = supervisor.intake.plan({
+        title: "Ship the meter",
+        intent: intentOf("ship it"),
+        blockedBy: [blocker.id],
+      });
+      expect(supervisor.hostOps.runTaskOp(queued.id, "queue-task")).toBeUndefined();
+      tasks.close(blocker.id, { status: "done", reason: "finished", actor: "host", text: "done" });
+      await supervisor.watch.sweepGates(Date.now());
+      await tick();
+      expect(tasks.get(queued.id)?.status).toBe("active");
+      expect(
+        inbox
+          .allFor(FIRSTMATE_RECIPIENT)
+          .filter((row) => row.ref === queued.id)
+          .map((row) => (row.facts as { kind?: string }).kind),
+      ).toEqual(["captain-start"]);
+    });
+
+    // INF-9572's review, finding 1: a first start the sweep reaches through an
+    // opened gate - a set start time or a quota reset - is asked about once,
+    // a hold holds, and a turn that neither started nor held it starts it as it is.
+    const gated = (gate: TaskGate, cleared = false) => {
+      const ctx = setup(fakeCrewmate(), { quotaGateCleared: () => cleared });
+      ctx.supervisor.setFirstmateHooks({
+        notifyOp: (wake, origin, ref) =>
+          ctx.inbox.enqueueWake(FIRSTMATE_RECIPIENT, wake, origin, ref),
+        firstmateCannotAnswer: () => undefined,
+        retryConverse: vi.fn(),
+      });
+      // start_after's filing: on-request, held by its gate until it opens.
+      const task = ctx.supervisor.intake.plan({
+        title: "Rotate the signing key",
+        intent: intentOf("rotate it at nine"),
+      });
+      ctx.tasks.placement.setGate(task.id, gate);
+      const asks = () =>
+        ctx.inbox
+          .allFor(FIRSTMATE_RECIPIENT)
+          .filter((row) => row.ref === task.id && row.facts?.kind === "ready-start");
+      const sweep = async () => {
+        await ctx.supervisor.watch.sweepGates(Date.now());
+        await tick();
+      };
+      return { ...ctx, task, asks, sweep };
+    };
+    const opened: TaskGate = { kind: "at-time", until: Date.now() - 1 };
+    const quota: TaskGate = { kind: "quota-reset", ref: "bucket:premium" };
+
+    it.each([
+      ["start policy", "on-request"],
+      ["link", "link"],
+    ] as const)(
+      "keeps a set start time's first start held by the first mate's %s, asked about once",
+      async (_hold, how) => {
+        const { supervisor, tasks, task, asks, sweep } = gated(opened);
+        await sweep();
+        const [row] = asks();
+        expect(row).toBeDefined();
+        if (how === "link") {
+          const fixture = supervisor.intake.plan({
+            title: "Publish the new key",
+            intent: intentOf("publish it"),
+          });
+          tasks.graph.link(fixture.id, task.id, "blocks", "firstmate");
+        } else tasks.updateFields(task.id, { startPolicy: "on-request" }, "firstmate");
+        supervisor.hostOps.firstmateTurnEnded([row?.id ?? 0], "clean");
+        await sweep();
+        await sweep();
+        expect(tasks.get(task.id)).toMatchObject({ status: "open", startedAt: null });
+        expect(asks()).toHaveLength(1);
+      },
+    );
+
+    it.each([
+      ["a set start time", opened],
+      ["a quota reset", quota],
+    ] as const)(
+      "starts %s's first start as it is when the first mate's turn neither started nor held it",
+      async (_gate, gate) => {
+        const { supervisor, tasks, task, asks, sweep } = gated(gate, true);
+        await sweep();
+        await sweep();
+        const [row] = asks();
+        expect(asks()).toHaveLength(1);
+        supervisor.hostOps.firstmateTurnEnded([row?.id ?? 0], "clean");
+        await tick();
+        expect(tasks.get(task.id)?.status).toBe("active");
+      },
+    );
+
+    // INF-9572's review, finding 3, the captain's pick "Keep it queued until your
+    // answer is read or the card withdrawn": the first mate's own open card asking
+    // about the task holds its ready start, asking nothing, until it is withdrawn.
+    it("keeps a first start queued while the first mate's own card asks about it", async () => {
+      const ctx = setup(fakeCrewmate());
+      const { supervisor, tasks, inbox } = ctx;
+      supervisor.setFirstmateHooks({
+        notifyOp: (wake, origin, ref) => inbox.enqueueWake(FIRSTMATE_RECIPIENT, wake, origin, ref),
+        firstmateCannotAnswer: () => undefined,
+        retryConverse: vi.fn(),
+      });
+      const cards = [
+        firstmateCard("card-fm-9-ask", "gauge", "Start the gauge now?", [
+          { id: "start", label: "Start it", default: true },
+        ]),
+      ];
+      vi.spyOn(supervisor.cards, "values").mockImplementation(() => cards.values());
+      seedTask(tasks, {
+        id: "gauge",
+        title: "Ship the gauge",
+        status: "queued",
+        startPolicy: "when-ready",
+      });
+      const asks = () => inbox.allFor(FIRSTMATE_RECIPIENT).filter((row) => row.ref === "gauge");
+      const sweep = async () => {
+        await supervisor.watch.sweepGates(Date.now());
+        await tick();
+      };
+      await sweep();
+      await sweep();
+      expect(asks()).toEqual([]);
+      expect(tasks.get("gauge")).toMatchObject({ status: "open", startedAt: null });
+      expect(tasks.starts.startAttemptOf("gauge")).toBeUndefined();
+      // Withdrawn, the card no longer holds it.
+      cards.length = 0;
+      await sweep();
+      expect(asks().map((row) => row.facts?.kind)).toEqual(["ready-start"]);
+    });
+
+    it("leaves a ready start queued when the first mate's turn ends with its card asking", async () => {
+      const cards: Card[] = [];
+      const { supervisor, tasks, task, rows, notes, sweep } = ready(undefined, cards);
+      await sweep();
+      const [row] = rows();
+      cards.push(
+        firstmateCard("card-fm-9-ask", task.id, "Start the gauge now?", [
+          { id: "start", label: "Start it", default: true },
+        ]),
+      );
+      supervisor.hostOps.firstmateTurnEnded([row?.id ?? 0], "clean");
+      await sweep();
+      await sweep();
+      expect(tasks.get(task.id)).toMatchObject({ status: "open", startedAt: null });
+      expect(tasks.starts.startAttemptOf(task.id)).toBeUndefined();
+      expect(notes().some((text) => text.startsWith(AS_IS))).toBe(false);
+      // Withdrawn, the card no longer holds it: a later sweep asks the first mate again.
+      cards.length = 0;
+      vi.setSystemTime(Date.now() + 60_000);
+      await sweep();
+      expect(supervisor.hostOps.pendingStarts.get(task.id)?.ready).toBeDefined();
     });
   });
 

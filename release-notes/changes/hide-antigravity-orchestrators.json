@@ -1,0 +1,19 @@
+{
+  "entries": [
+    {
+      "id": "hide-antigravity-orchestrators",
+      "kind": "improvement",
+      "area": "subscriptions",
+      "title": "Hide Antigravity's Orchestrator models",
+      "body": "Antigravity's Orchestrator models work only inside Antigravity, so Infinitary now leaves them out of Settings, the first mate's model picker and routing. Any saved placement stays on disk unused without showing a departure notice.",
+      "picture": {
+        "dark": "hide-antigravity-orchestrators-dark.webp",
+        "light": "hide-antigravity-orchestrators-light.webp",
+        "alt": "Settings, Intelligence, Models board with Antigravity connected, showing Gemini 4 Hydrogen, Gemini 4 Neon and Gemini 4 Carbon and no Orchestrator models."
+      },
+      "docsSite": ["subscriptions-and-quota"],
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "watch-electron-patch-releases",
+      "reason": "Documents the daily security check's comparison of Electron patch releases in the public CI page; nothing in the app changes."
+    }
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "intake-method-offers",
+      "reason": "Only this repository's own outside intake method changes: it names offer rows by the runbook's offer and choice ids, keeps an issue's writes in line with the pick itself, and has its send task drop a reply the maintainer's pick no longer fits."
+    }
+  ]
+}

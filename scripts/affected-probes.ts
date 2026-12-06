@@ -153,7 +153,12 @@ export const PROBES = [
   },
   {
     why: "whole-core sessions on the mock provider: the account evaluation and the benchmark's attempt",
-    files: ["tests/account-eval.test.ts", "tests/bench-attempt.test.ts"],
+    files: [
+      "tests/account-eval.test.ts",
+      "tests/account-eval-claude-account.test.ts",
+      "tests/task-restart-run.test.ts",
+      "tests/bench-attempt.test.ts",
+    ],
     paths: [
       "scripts/bench/",
       "scripts/evals/",

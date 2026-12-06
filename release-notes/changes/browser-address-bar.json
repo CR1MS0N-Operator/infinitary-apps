@@ -1,0 +1,19 @@
+{
+  "entries": [
+    {
+      "id": "browser-address-bar",
+      "kind": "feature",
+      "area": "crewmates",
+      "title": "Type an address in a crewmate's browser while you have control",
+      "body": "The row above a crewmate's browser page is now an address bar. While you have control, click it or press ⌥⌘L, type or paste an address and press Enter to open it, so a sign-in link from your email never needs to go through a reply. What you type is not kept anywhere. Take control and Return control now sit at the start of the bar, and the line under it says the crewmate cannot see the page.",
+      "picture": {
+        "dark": "browser-address-bar-dark.webp",
+        "light": "browser-address-bar-light.webp",
+        "alt": "A crewmate's browser with Return control at the start of the address bar, localhost:5173/sign-in typed in the bar, and a line under it saying the crewmate cannot see this page"
+      },
+      "docsSite": ["the-crews-browser"],
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

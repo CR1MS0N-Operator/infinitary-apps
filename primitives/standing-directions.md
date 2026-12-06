@@ -18,6 +18,7 @@ Directions are instructions to weigh with the work, not data to search: they nev
 - Do not use it for what one automation rule's runs learned: that is the rule's notes, advice for its own later runs and never a direction ([automation.md](automation.md), "Operations and lifecycle").
 - Do not build a second instruction store (a settings file of preferences, a skill file of rules, a per-feature "remember this" table, a prompt fragment a feature appends to).
   A second store drifts from this one, is not delivered whole to every conversation, and the captain cannot see or retire it in one place.
+  A repository's `.infinitary` folder is not one: it declares automation rules a team keeps with its code, each listed in Settings → Automation and run only as text the captain approved, and it never carries a direction (`../docs/project-files.md`).
 - The captain's panel instructions ("always use compact rows in my panels") are ordinary directions scoped to the personal workspace, so every crewmate building a panel or teaching a lesson there receives them.
   The personal workspace is registered as a project at startup so a direction can name it before any panel exists.
 

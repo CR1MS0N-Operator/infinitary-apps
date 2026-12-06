@@ -57,6 +57,9 @@
     "other": "mais {count}"
   },
   "recordFromTask": "de {key}",
+  "recordGoCaptain": "seu Iniciar deu sinal verde",
+  "recordGoFirstmate": "seu imediato deu sinal verde",
+  "recordGoQueued": "você a colocou na fila, o que dá sinal verde quando as esperas terminarem",
   "recordHelperAskFirstMate": "Peça ao seu imediato para mudar isso nesta tarefa.",
   "recordHelperClosed": "Esta tarefa está fechada. Suas políticas ficam guardadas como histórico.",
   "recordHelperLocalCare": "A mesclagem local usa o cuidado Padrão; para solicitações de pull, o pedido continua sendo Cuidadoso.",

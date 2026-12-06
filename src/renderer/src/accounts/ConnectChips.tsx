@@ -1,13 +1,15 @@
 import type { AccountView } from "@shared/accounts";
-import { ANTIGRAVITY_PROVIDER_ID } from "@shared/antigravity";
+import {
+  ANTIGRAVITY_PROVIDER_ID,
+  ANTIGRAVITY_SIGN_IN_WORDS,
+  antigravityMissingText,
+} from "@shared/antigravity";
 import * as m from "@shared/i18n/messages.generated";
-import type { AuthNotice, AuthPromptView, ProviderView, SignInWarning } from "@shared/providers";
+import type { AuthPromptView, ProviderView, SignInWarning } from "@shared/providers";
 import {
   API_KEY_LABEL,
   CLAUDE_PROVIDER_ID,
-  CODE_STEP_WORDS,
   catalogEntry,
-  githubEnterpriseHost,
   providerServesRole,
   providerSignInNote,
 } from "@shared/providers";
@@ -15,8 +17,7 @@ import type React from "react";
 import { useId, useState } from "react";
 import { Button, Input } from "../design";
 import { useRestLabel } from "../design/core/restLabel";
-import { useFirstMateName, useFirstMatePlace } from "../devices/useFirstMatePlace";
-import { CopyCodeButton, useCopyCode } from "./CopyCode";
+import { useFirstMatePlace } from "../devices/useFirstMatePlace";
 import { CustomApiDialog, CustomApiForm } from "./CustomApiForm";
 import "./connectChips.css";
 
@@ -127,7 +128,11 @@ function ProviderChip({
   );
 }
 
-/** The providers whose program keeps one login for the whole computer (`MACHINE_LOGINS`). */
+/**
+ * The providers whose program keeps one login for the whole computer
+ * (`MACHINE_LOGINS`): Antigravity everywhere, and Claude on a computer that
+ * runs work built before its Claude accounts had folders of their own.
+ */
 const ONE_LOGIN_PROVIDERS = new Set([CLAUDE_PROVIDER_ID, ANTIGRAVITY_PROVIDER_ID]);
 
 export type ProviderGroups = { firstmate: ProviderView[]; crew: ProviderView[] };
@@ -164,6 +169,7 @@ export type ProviderChipsProps = {
    * sign-ins"). A computer's Custom API chip is `custom`, drawn by its group.
    */
   place?: "here" | "there";
+  placeName?: string;
   /**
    * A computer's Custom API chip. `onOpen` absent keeps it disabled, with
    * `note` (an older Firstmate there).
@@ -179,11 +185,11 @@ export function ProviderChips({
   onConnect,
   variant,
   place = "here",
+  placeName,
   custom,
 }: ProviderChipsProps) {
   const [customOpen, setCustomOpen] = useState(false);
   const home = useFirstMatePlace();
-  const firstMateName = useFirstMateName();
   const groups = groupProviders(providers);
   const connected = new Map<string, AccountView>();
   for (const account of accounts) {
@@ -221,15 +227,28 @@ export function ProviderChips({
         </ConnectedAccount>
       );
     }
-    // Claude and Antigravity each run on the one login their program keeps
-    // on the computer, so a second account of either cannot be added.
-    const loginTaken = ONE_LOGIN_PROVIDERS.has(provider.id) && account !== undefined;
+    // Antigravity runs on the one login its program keeps on the computer,
+    // and so does Claude on a computer that runs work from before its Claude
+    // accounts had folders, so a second account cannot be added there. Each
+    // Claude account here, and on a newer computer, keeps its login in a
+    // folder of its own (docs/claude-client.md); a newer computer names
+    // which login each of its Claude subscription rows uses, signed in or
+    // not (`claudeLogin`), and an older one never does, so its rows tell
+    // them apart.
+    const loginTaken =
+      ONE_LOGIN_PROVIDERS.has(provider.id) &&
+      account !== undefined &&
+      (provider.id !== CLAUDE_PROVIDER_ID ||
+        (place === "there" &&
+          !accounts.some(
+            (row) => row.providerId === CLAUDE_PROVIDER_ID && row.claudeLogin !== undefined,
+          )));
+    // There, Claude's chip says in place why it is off; its rest label names
+    // the account the sign-in holds and how to change it, since signing in to
+    // another account in a terminal there is the one way to another Claude
+    // account and the row follows it (docs/quota.md, "A changed login").
+    // Neither names the client behind Claude (tests/e2e/phase5-quota.spec.ts).
     const claudeTaken = loginTaken && provider.id === CLAUDE_PROVIDER_ID;
-    // Claude's chip says in place why it is off; its rest label names the
-    // account the sign-in holds and how to change it, since signing in to
-    // another account in the terminal is the one way to another Claude account
-    // and the row follows it (docs/quota.md, "A changed login"). Neither names
-    // the client behind Claude (tests/e2e/phase5-quota.spec.ts).
     const note =
       unavailable && provider.id === CLAUDE_PROVIDER_ID && place === "there"
         ? CONNECT_CHIP_NOTES.installClaudeThere
@@ -239,9 +258,7 @@ export function ProviderChips({
         ? provider.id === ANTIGRAVITY_PROVIDER_ID
           ? m.accountsConnectAntigravityLoginThere()
           : m.accountsConnectClaudeLoginThere()
-        : provider.id === ANTIGRAVITY_PROVIDER_ID
-          ? m.accountsConnectAntigravityLoginOn({ here: home.this })
-          : m.accountsConnectClaudeLoginOn({ here: home.this })
+        : m.accountsConnectAntigravityLoginOn({ here: home.this })
       : account
         ? m.accountsConnectAddAnother({ provider: provider.name })
         : m.accountsConnectProvider({ provider: provider.name });
@@ -250,16 +267,13 @@ export function ProviderChips({
     // says that it cannot be added.
     const claudeRest =
       claudeTaken && account && !account.access
-        ? place === "there"
-          ? m.accountsConnectClaudeSignInRestThere({ account: account.label })
-          : m.accountsConnectClaudeSignInRest({
-              here: firstMateName ?? m.placeThisComputer(),
-              account: account.label,
-            })
+        ? m.accountsConnectClaudeSignInRestThere({ account: account.label })
         : undefined;
     const reason =
       provider.authTypes.length === 0
-        ? (unavailable?.detail ?? name)
+        ? unavailable && provider.id === ANTIGRAVITY_PROVIDER_ID && placeName
+          ? antigravityMissingText(placeName)
+          : (unavailable?.detail ?? name)
         : loginTaken
           ? (claudeRest ?? name)
           : undefined;
@@ -363,21 +377,6 @@ export function asksFirst(provider: Pick<ProviderView, "id" | "authTypes">): boo
 }
 
 /**
- * How a sign-in that did not finish ended: the person's own Cancel, which
- * says nothing; a code that ran out, past the moment the provider's own
- * answer gave (`expiresAt`); or a failure whose words the caller shows.
- */
-export function signInEnd(input: {
-  cancelled: boolean;
-  notice: AuthNotice | null | undefined;
-  now: number;
-}): "cancelled" | "expired" | "failed" {
-  if (input.cancelled) return "cancelled";
-  const expiresAt = input.notice?.kind === "device_code" ? input.notice.expiresAt : undefined;
-  return expiresAt !== undefined && input.now >= expiresAt ? "expired" : "failed";
-}
-
-/**
  * A provider that signs in either way asks which, before anything opens:
  * the browser bounce, or a pasted key. Rendered like Pi's own select, in
  * the same aside, so the two flows read as one. A provider with one way in
@@ -388,13 +387,19 @@ export function AuthMethodChoice({
   onPick,
   onCancel,
   framed = false,
+  placeName,
 }: {
   provider: ProviderView;
   onPick: (type: "oauth" | "api_key") => void;
   onCancel: () => void;
   framed?: boolean;
+  placeName?: string;
 }) {
-  const warning = catalogEntry(provider.id)?.signInWarning;
+  const catalogWarning = catalogEntry(provider.id)?.signInWarning;
+  const warning =
+    catalogWarning && provider.id === ANTIGRAVITY_PROVIDER_ID && placeName
+      ? { ...catalogWarning, sentences: ANTIGRAVITY_SIGN_IN_WORDS.sentencesAt(placeName) }
+      : catalogWarning;
   const methods = connectMethods(provider);
   const body = warning ? (
     <SignInWarningStep
@@ -561,276 +566,5 @@ export function AuthPromptPanel({
         </form>
       )}
     </div>
-  );
-}
-
-/**
- * A sign-in's notice and prompt, anchored under whatever started it: the
- * chip on the stage, the account row signing in again, or the "Add
- * account" foot for a new one. `framed` draws the panel the stage uses;
- * inside the tab's list box it sits flush.
- */
-export function AuthAside({
-  notice,
-  prompt,
-  promptValue,
-  onPromptValue,
-  onAnswerPrompt,
-  onCancel,
-  enterprise,
-  framed = false,
-}: {
-  notice?: AuthNotice;
-  prompt?: AuthPromptView;
-  promptValue: string;
-  onPromptValue: (value: string) => void;
-  onAnswerPrompt: (value: string | null) => void;
-  /** Stops the sign-in; a provider's code step shows it beside the code. */
-  onCancel: () => void;
-  /** The Use GitHub Enterprise row, on a new Copilot account's code step. */
-  enterprise?: EnterpriseChoice;
-  framed?: boolean;
-}) {
-  const site = notice ? catalogEntry(notice.providerId)?.codeSignIn?.site : undefined;
-  const codeStep = notice?.kind === "device_code" && notice.userCode && site;
-  const body = (
-    <>
-      {codeStep && notice.userCode ? (
-        <CodeStep
-          key={`${notice.providerId}:${notice.userCode}`}
-          providerId={notice.providerId}
-          site={site}
-          code={notice.userCode}
-          {...(notice.url ? { url: notice.url } : {})}
-          onCancel={onCancel}
-          {...(enterprise ? { enterprise } : {})}
-        />
-      ) : null}
-      {notice && !codeStep && (
-        <div
-          className="fm-connect-aside"
-          style={{ fontSize: "var(--text-sm)", color: "var(--fg-2)" }}
-        >
-          {notice.message}
-          {notice.url && (
-            <div style={{ marginTop: 8 }}>
-              <Button
-                variant="secondary"
-                size="sm"
-                onClick={() => {
-                  const url = notice.url;
-                  if (!url) return;
-                  void window.infinitary.app.openExternal(url).catch(() => {});
-                }}
-              >
-                {m.accountsConnectOpenSignIn()}
-              </Button>
-            </div>
-          )}
-          {notice.userCode && (
-            <span
-              style={{
-                fontFamily: "var(--font-mono)",
-                color: "var(--fg-1)",
-                letterSpacing: "0.12em",
-                background: "var(--bg-3)",
-                borderRadius: "var(--radius-s)",
-                padding: "2px 8px",
-                marginInlineStart: 8,
-              }}
-            >
-              {notice.userCode}
-            </span>
-          )}
-        </div>
-      )}
-      {prompt && (
-        <AuthPromptPanel
-          prompt={prompt}
-          promptValue={promptValue}
-          onPromptValue={onPromptValue}
-          onAnswer={onAnswerPrompt}
-        />
-      )}
-    </>
-  );
-  return framed ? (
-    <div className="fm-connect-aside-frame" data-connect-aside="">
-      {body}
-    </div>
-  ) : (
-    body
-  );
-}
-
-/** The host a new Copilot account signs in to, and the restart onto another. */
-export type EnterpriseChoice = {
-  /** The Enterprise host this attempt uses; absent is github.com. */
-  host?: string;
-  /** Start again on a GitHub Enterprise host, or on github.com with null. */
-  onUse: (host: string | null) => void;
-};
-
-/**
- * A provider's code step (INF-838), after the GitHub sign-in in Settings ->
- * Integrations: the code, Copy code, one button that copies the code and
- * opens the provider's page, Cancel, and a line that says the app is
- * waiting. Copilot adds that GitHub asks to approve a Copilot app, and a new
- * account's row to use GitHub Enterprise instead.
- */
-function CodeStep({
-  providerId,
-  site,
-  code,
-  url,
-  onCancel,
-  enterprise,
-}: {
-  providerId: string;
-  site: string;
-  code: string;
-  url?: string;
-  onCancel: () => void;
-  enterprise?: EnterpriseChoice;
-}) {
-  const { state, copy, status } = useCopyCode(code, true);
-  const [enterpriseOpen, setEnterpriseOpen] = useState(false);
-  const fieldId = useId();
-  const [host, setHost] = useState("");
-  const [hostError, setHostError] = useState<string | null>(null);
-  // An Enterprise sign-in names the address its code is entered at, even
-  // when signing in again took it from the account and not the field.
-  const page =
-    enterprise?.host ??
-    (url && catalogEntry(providerId)?.codeSignIn?.enterprise ? githubEnterpriseHost(url) : null) ??
-    site;
-  if (enterprise && enterpriseOpen) {
-    return (
-      <form
-        className="fm-connect-aside fm-code-step"
-        data-code-step={providerId}
-        data-enterprise-step=""
-        onSubmit={(event: React.FormEvent) => {
-          event.preventDefault();
-          const chosen = githubEnterpriseHost(host);
-          if (!chosen) {
-            setHostError(CODE_STEP_WORDS.badEnterprise);
-            return;
-          }
-          enterprise.onUse(chosen);
-        }}
-      >
-        <label htmlFor={fieldId} className="fm-code-step-line">
-          {CODE_STEP_WORDS.enterpriseLabel}
-        </label>
-        <div className="fm-code-step-actions">
-          <div style={{ flex: 1, minWidth: 220 }}>
-            <Input
-              id={fieldId}
-              mono
-              value={host}
-              placeholder={CODE_STEP_WORDS.enterprisePlaceholder}
-              aria-invalid={hostError ? "true" : undefined}
-              aria-describedby={hostError ? `${fieldId}-error` : undefined}
-              onChange={(event) => {
-                setHost(event.target.value);
-                setHostError(null);
-              }}
-              autoFocus
-            />
-          </div>
-          <Button variant="primary" size="sm" type="submit">
-            {CODE_STEP_WORDS.getCode}
-          </Button>
-          <Button variant="ghost" size="sm" onClick={() => setEnterpriseOpen(false)}>
-            {CODE_STEP_WORDS.useGitHubCom}
-          </Button>
-        </div>
-        {hostError && (
-          <p id={`${fieldId}-error`} role="alert" className="fm-code-step-error">
-            {hostError}
-          </p>
-        )}
-      </form>
-    );
-  }
-  return (
-    <div className="fm-connect-aside fm-code-step" data-code-step={providerId}>
-      <div className="fm-code-step-line">
-        {CODE_STEP_WORDS.enter(page)}
-        <span className="fm-code-step-code" data-code-step-code="">
-          {code}
-        </span>
-        <CopyCodeButton state={state} onCopy={() => void copy()} />
-        {status}
-      </div>
-      <div className="fm-code-step-actions">
-        {url && (
-          <Button
-            variant="primary"
-            size="sm"
-            autoFocus
-            onClick={() => {
-              void copy();
-              void window.infinitary.app.openExternal(url).catch(() => {});
-            }}
-          >
-            {CODE_STEP_WORDS.copyAndOpen(page)}
-          </Button>
-        )}
-        <Button variant="ghost" size="sm" onClick={onCancel}>
-          {m.accountsConnectCancel()}
-        </Button>
-        {enterprise && (
-          <Button
-            variant="ghost"
-            size="sm"
-            style={{ marginInlineStart: "auto" }}
-            onClick={() => (enterprise.host ? enterprise.onUse(null) : setEnterpriseOpen(true))}
-          >
-            {enterprise.host ? CODE_STEP_WORDS.useGitHubCom : CODE_STEP_WORDS.useEnterprise}
-          </Button>
-        )}
-      </div>
-      <p className="fm-code-step-waiting" data-code-step-waiting="">
-        {CODE_STEP_WORDS.waiting(page)}
-        {catalogEntry(providerId)?.codeSignIn?.enterprise ? ` ${CODE_STEP_WORDS.approve}` : ""}
-      </p>
-    </div>
-  );
-}
-
-/** A code that ran out: the step says so and offers a new one, as Integrations does. */
-export function CodeExpired({
-  providerId,
-  onNewCode,
-  onClose,
-  framed = false,
-}: {
-  providerId: string;
-  onNewCode: () => void;
-  /** Leaves the step, back to the chips. */
-  onClose: () => void;
-  framed?: boolean;
-}) {
-  const body = (
-    <div className="fm-connect-aside fm-code-step" data-code-expired={providerId}>
-      <div className="fm-code-step-line">{CODE_STEP_WORDS.expired}</div>
-      <div className="fm-code-step-actions">
-        <Button variant="secondary" size="sm" autoFocus onClick={onNewCode}>
-          {CODE_STEP_WORDS.newCode}
-        </Button>
-        <Button variant="ghost" size="sm" onClick={onClose}>
-          {m.accountsConnectCancel()}
-        </Button>
-      </div>
-    </div>
-  );
-  return framed ? (
-    <div className="fm-connect-aside-frame" data-connect-aside="">
-      {body}
-    </div>
-  ) : (
-    body
   );
 }

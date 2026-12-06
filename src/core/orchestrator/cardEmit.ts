@@ -29,7 +29,7 @@ import type { CardServiceHost, CardStack } from "./cardStackTypes";
 import type { CardThreads } from "./cardThreads";
 import { waitingCardWords } from "./idleWakes";
 import type { PutOffs } from "./putOffs";
-import { emittedSettleFacts } from "./settleCardFacts";
+import { emittedSettleFacts, settleFactsTargetOf } from "./settleCardFacts";
 
 /**
  * A card an agent emits (docs/card-threads.md): the first mate's through its
@@ -372,8 +372,9 @@ export class CardEmits {
     // merge card what the crew filed under its name (`emittedSettleFacts`).
     const taskId = context.factsOf ?? context.taskId;
     if (taskId) {
+      const target = settleFactsTargetOf(input, this.host.tasks.get(taskId));
       input = emittedSettleFacts(input, {
-        facts: (part) => this.host.settleFacts(taskId, part),
+        facts: (part) => this.host.settleFacts(taskId, part, target),
         othersOpen: () => this.stack.othersOpen(taskId, input.id),
         followups: () => this.host.followupNotice(taskId),
       });
@@ -654,11 +655,12 @@ export class CardEmits {
   }
 
   /**
-   * A decision asking a question the captain already answered on another
-   * closed card (INF-6523 part 4, `answeredQuestionRefusal`): read on the
-   * emitting task's cards and, for a reviewer, on every review of the same
-   * builder, since each round's Review finding card asks about one work.
-   * `asks_again` names the earlier card the author re-asks on purpose.
+   * A decision asking a question the captain already answered or declined on
+   * another closed card (INF-6523 part 4, INF-9684 part 3,
+   * `answeredQuestionRefusal`): read on the emitting task's cards and, for a
+   * builder or any independent review of it, across the builder and every
+   * review in that chain, matching `asksAbout`. `asks_again` names the
+   * earlier card the author re-asks on purpose.
    */
   private refuseAnsweredQuestion(
     resolved: string | undefined,
@@ -667,12 +669,10 @@ export class CardEmits {
   ): void {
     if (input.actions.length === 0 || !context.taskId || context.asksAgain === false) return;
     const scope = new Set([context.taskId]);
-    const builder = context.factsOf ?? (input.reviewTaskId ? context.taskId : undefined);
-    if (builder) {
-      scope.add(builder);
-      for (const child of this.host.tasks.graph.children(builder))
-        if (child.shape?.kind === "review") scope.add(child.id);
-    }
+    const builder = context.factsOf ?? context.taskId;
+    scope.add(builder);
+    for (const child of this.host.tasks.graph.children(builder))
+      if (child.shape?.kind === "review") scope.add(child.id);
     const store = this.host.cardStore;
     const earlier = () =>
       [...scope].flatMap((id) =>

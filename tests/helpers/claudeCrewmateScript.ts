@@ -14,6 +14,8 @@ export type CrewmateCase = CrewmateToolDelegate & {
   taskId: string;
   cwd: string;
   configDir: string;
+  /** Each account's own login folder, as the app's factory is given it. */
+  configDirOf?: (accountId: string) => string;
   systemPrompt: string;
   model?: string;
   thinking?: "low" | "medium" | "high" | "xhigh";
@@ -35,6 +37,7 @@ export async function createClaudeSession(spec: CrewmateCase, query: ClaudeQuery
   const onRateLimit = spec.onRateLimit;
   const session = await scriptedClaudeFactory({
     configDir: spec.configDir,
+    ...(spec.configDirOf ? { configDirOf: spec.configDirOf } : {}),
     query,
     ...(onRateLimit ? { onRateLimit: (_accountId, reading) => onRateLimit(reading) } : {}),
     ...(spec.onServed ? { onServed: spec.onServed } : {}),

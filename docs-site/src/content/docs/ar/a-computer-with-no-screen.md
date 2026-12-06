@@ -1,5 +1,29 @@
 ---
-source: 6298f79a1d1c8bf2
+source:
+  start:
+    "989446edf4bba757"
+  "#what-you-need":
+    "d78ccea7d31cbdb1"
+  "#1-install-infinitary":
+    "a8986359157edc55"
+  "#2-start-it":
+    "06c78753821318b5"
+  "#3-let-your-other-computer-in":
+    "c72bf6daf023e320"
+  "#4-make-a-link":
+    "fc29f647be5f206e"
+  "#5-join-from-your-other-computer":
+    "f6f020334a5a6d56"
+  "#6-connect-a-subscription":
+    "303332e2e33e7a8c"
+  "#if-your-other-computer-already-has-a-first-mate":
+    "aea009c1af082418"
+  "#update-it":
+    "46c844f4a66cc1c1"
+  "#stop-it":
+    "410b23e22dddaa67"
+  "#when-something-goes-wrong":
+    "c13851b777e93360"
 title: حاسوب بلا شاشة
 description: شغّل Infinitary بأمر على خادم Linux أو حاسوب آخر لا يجلس عنده أحد، ليقيم نائب القبطان هناك، وتحكّم فيه من Mac أو حاسوب Linux أو حاسوب Windows.
 ---
@@ -19,7 +43,7 @@ description: شغّل Infinitary بأمر على خادم Linux أو حاسوب 
 
 ## ما تحتاج إليه {#what-you-need}
 
-- **حاسوب Linux بمعالج x64 وsystemd**، مثل Ubuntu أو Fedora.
+- **حاسوب Linux بمعالج x64 أو ARM64 وsystemd**، مثل Ubuntu أو Fedora.
   على Ubuntu 24.04 أو 26.04 وعلى Fedora، تجلب الحزمة كل ما يحتاج إليه Infinitary هناك غير ذلك.
 - **حساب عادي هناك، لا root.**
   سجّل الدخول إلى ذلك الحساب عبر SSH لكل خطوة أدناه.
@@ -46,7 +70,7 @@ sudo apt install ./infinitary-*.deb
 على Fedora، ثبّت ملف .rpm بالطريقة نفسها، باستخدام `sudo dnf install ./infinitary-*.rpm`.
 تثبّت الحزمة أيضًا git وXvfb، اللذين يحتاج إليهما Infinitary ليعمل هناك.
 
-على نظام Linux آخر بمعالج x64، نزّل ملف AppImage واسمح له بالعمل باستخدام `chmod +x`.
+على نظام Linux آخر بمعالج x64 أو ARM64، نزّل ملف AppImage واسمح له بالعمل باستخدام `chmod +x`.
 يحتاج إلى تثبيت git وXvfb وFUSE 2، وإلى مكتبات يملكها حاسوب مكتبي وكثيرًا ما يفتقدها الخادم، مثل GTK 3.
 حيثما تقول هذه الصفحة `infinitary`، اكتب مسار ملف AppImage بدلًا منه.
 

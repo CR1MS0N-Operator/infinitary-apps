@@ -25,16 +25,20 @@ export function stopUnaskedPremium(
  * premium waits for its program's premium ask, never starting without it
  * (INF-7694); filing refused it already when it sat there. `before` is the
  * record as it stood before this attempt cleared its wait, which says
- * whether this wait was already said.
+ * whether this wait was already said. `stopped` is the wait a session open
+ * already decided on the offering it was about to open, which the name
+ * alone may not decide.
  */
 export function heldForPremium(
   core: CrewCore,
   taskId: string,
   before: TaskRecord,
   ignoreAsk: boolean,
+  stopped?: PlacementWait,
 ): boolean {
   const premium = core.sessions.premiumUnasked(taskId);
-  if (!premium) return false;
+  const wait = stopped ?? (premium ? placementPremiumModelWait(premium) : undefined);
+  if (!wait) return false;
   // A reservation Automatic committed before a quit, whose preparation
   // never began, holds no room for a start that cannot happen: it ends,
   // and the computer it chose stays. One whose preparation may have begun
@@ -42,7 +46,6 @@ export function heldForPremium(
   const placement = before.placement;
   if (placement?.reservation === "pending" && !placement.preparationStarted)
     core.options.tasks.placement.releasePlacement(taskId, placement.snapshot.orderId, "ended");
-  const wait = placementPremiumModelWait(premium);
   core.options.tasks.placement.waitForPlacement(taskId, ignoreAsk, wait.words, wait.said);
   if (before.shape?.placement_wait?.words === wait.words)
     core.options.tasks.placement.setPlacementWait(taskId, before.shape.placement_wait);

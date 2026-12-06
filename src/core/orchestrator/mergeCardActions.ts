@@ -5,6 +5,7 @@ import { hasChangeRequests, sameRequestLink } from "@shared/forge";
 import { changePageUrl } from "@shared/forgeKinds";
 import { choiceWords, type HoldOverride, overridePasses, overrideWords } from "@shared/holds";
 import { storyAtOrigin } from "@shared/presentationDestination";
+import { offersReviewDraft } from "@shared/pullReview";
 import { opensPullRequest } from "@shared/repos";
 import type { Rigor } from "@shared/rigor";
 import { MERGE_WORDS, mergeWordsFor, REVIEW_CAREFULLY_WORDS } from "@shared/vocabulary";
@@ -15,6 +16,7 @@ import type { CardActionUndone } from "./captainWakes";
 import type { CrewCore } from "./crewCore";
 import { approvableOffer, matchesOfferDestination, taskPull } from "./mergeAuthorization";
 import { publicationRepo } from "./publicationRepo";
+import { offeredDraftReview, offeredPullReview } from "./pullReviews";
 import { readerWroteCard } from "./readerData";
 import type { MergeBehind } from "./settleCardFacts";
 import { mergesInOwnBatch } from "./workShape";
@@ -172,7 +174,10 @@ export class MergeCardActions {
    * failed checks read Merge after fixing errors (captain INF-1555 F20);
    * otherwise Merge the pull request. Raw check results remain separate. The captain's override on the checks
    * at the card's version passes either, so a click merges now and it reads
-   * Merge the pull request (INF-756). Undefined - the
+   * Merge the pull request (INF-756). At green, a review the host still
+   * requires of the task's pull request reads Merge once approved, unless
+   * the host lets the sign-in skip it, while check words keep their place on
+   * pending or failed checks. Undefined - the
    * label as it stands - on a card whose click approves nothing
    * (`approvableOffer`), where a click on such checks is only refused.
    */
@@ -193,12 +198,35 @@ export class MergeCardActions {
     const reviewed = merge?.review
       ? record.delivery?.mergeReviews?.find((item) => item.id === merge.review)
       : record.delivery?.checkTarget;
+    const head = offer.baseline.headSha;
+    // A review the host still requires holds a merge the checks would let
+    // through: the click keeps the approval until it clears (docs/forge.md,
+    // "A review the host requires"). It is the fact the strip's Approval
+    // state shows, and holds only the pull request and version this card offers.
+    // A sign-in the host lets skip the review merges at once on the click, so
+    // its button keeps the plain merge words (INF-8780 f1, the captain's answer).
+    const kept = offeredPullReview(record.delivery);
+    const held =
+      kept &&
+      !kept.signInMaySkip &&
+      kept.head === (merge?.review ? reviewed?.headSha : head) &&
+      (!merge?.review || reviewed?.number === kept.number);
     const passed = reviewed?.batch
       ? MERGE_WORDS.batch
-      : merge?.review
+      : held
+        ? MERGE_WORDS.onceApproved
+        : merge?.review
+          ? MERGE_WORDS["merge-pr"]
+          : mergeWordsFor(delivery, mergesInOwnBatch(record, repo));
+    // The crew's review draft (docs/forge.md, "A project whose merges need a
+    // review"): the click sends it for review, whatever its checks read, since
+    // checks that skip drafts start only then. A sign-in the host lets merge
+    // past the review keeps the plain merge words: its click marks the draft
+    // ready and merges at once (INF-8780, the captain's answer).
+    if (!merge?.review && offersReviewDraft(record.delivery))
+      return offeredDraftReview(record.delivery)?.signInMaySkip
         ? MERGE_WORDS["merge-pr"]
-        : mergeWordsFor(delivery, mergesInOwnBatch(record, repo));
-    const head = offer.baseline.headSha;
+        : MERGE_WORDS.sendForReview;
     if (
       record.delivery?.headSha === head &&
       overridePasses(
@@ -335,6 +363,18 @@ export class MergeCardActions {
           }${assigned.uncommitted ? "; edits not yet committed are not in it" : ""}`,
           { news: true, data: { reviewTaskId: reviewId } },
         );
+      this.toldBuilder(
+        taskId,
+        {
+          review: {
+            key: review?.key || reviewId,
+            head: assigned.head,
+            ...(offered && offered !== assigned.head ? { offered } : {}),
+            ...(assigned.uncommitted ? { uncommitted: true as const } : {}),
+          },
+        },
+        `review-from-card:${reviewId}`,
+      );
     } catch (caught) {
       const message = caught instanceof Error ? caught.message : String(caught);
       this.core.options.broadcastEvent({
@@ -343,7 +383,36 @@ export class MergeCardActions {
         taskId,
       });
       this.cardActionUndone(card, taskId, label, "start-review", message);
+      this.toldBuilder(taskId, { undone: message }, `review-from-card:undone:${this.core.now()}`);
     }
+  }
+
+  /**
+   * The builder hears what its card's Review carefully press started, on its
+   * durable lane: guidance its next or running turn reads, never a turn of
+   * its own (`isStandingNotice`).
+   */
+  private toldBuilder(
+    taskId: string,
+    outcome:
+      | { review: { key: string; head: string; offered?: string; uncommitted?: true } }
+      | {
+          undone: string;
+        },
+    once: string,
+  ): void {
+    const record = this.core.options.tasks.get(taskId);
+    if (!record || TaskService.isClosed(record)) return;
+    this.core.options.inbox.enqueueSteerOnce(taskId, {
+      facts: {
+        kind: "review-from-card",
+        task: { id: taskId, key: record.key, title: record.title },
+        ...outcome,
+      },
+      once,
+    });
+    if (this.core.tasks.get(taskId)?.turn.running)
+      void this.core.watch.sweepTaskLane(taskId, this.core.now());
   }
 
   /**

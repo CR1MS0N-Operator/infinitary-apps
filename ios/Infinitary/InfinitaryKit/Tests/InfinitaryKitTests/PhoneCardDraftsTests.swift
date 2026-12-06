@@ -190,6 +190,20 @@ import Testing
         #expect(home.sent.isEmpty)
     }
 
+    /// INF-9066, the captain's "Re-pick the newest recommendation where you have not touched the pick": a revised
+    /// draft arrives while the earlier body is still on screen, which cannot show a newly added option, so the
+    /// phone's own answers still take it and the revised body is born with the new pick, not the stale one.
+    @Test func aDraftTheBodyOnScreenTookStillReachesTheNextBody() async {
+        let home = await joined()
+        let detach = home.drafts.attach("card-1") { _ in true }
+        home.drafts.heard(Self.draft("card-1", revision: 1, answers: [Self.answer("harbour", "north")]))
+        home.drafts.heard(Self.draft("card-1", revision: 2, answers: [Self.answer("harbour", "east")]))
+        detach()
+        #expect(home.drafts.fill("card-1") == .array([Self.answer("harbour", "east")]))
+        await home.pause()
+        #expect(home.sent.isEmpty)
+    }
+
     @Test func anotherScreensWordsWaitWhileTheFieldIsTypedIn() async {
         let home = await joined()
         home.drafts.typing("card-1", true)

@@ -107,6 +107,8 @@ export type PairedDevices = {
    * device as for a Remove.
    */
   leave(deviceId: string): void;
+  /** The system pairing currently keeps for this device, if any. */
+  systemOf(deviceId: string): DeviceSystem | undefined;
   /**
    * What a device said it is in its hello (docs/devices.md, "What a device
    * is"): kept beside its kind. Said only when its hello named either.
@@ -159,6 +161,8 @@ export type WorkDeviceVersion = {
   failedUpdate?: true;
   /** It runs on Linux with no copy of its own for the update order to replace, such as Ubuntu's system package (`system-package-hello`). */
   systemPackage?: true;
+  canKeepCopy?: true;
+  keepsOwnCopy?: true;
   /** Which system package it runs from, said beside `systemPackage` (`package-install-order`). */
   packageKind?: SystemPackageKind;
   /** Which build it runs, when its hello said (docs/devices.md, "Matching the home's build"). */
@@ -314,6 +318,12 @@ export type HomeConnection = {
     args: unknown,
     options?: { anyVersion?: boolean; secret?: boolean },
   ): Promise<unknown>;
+  /**
+   * How `ask` would frame an order on `channel` to a computer that runs work if it went now: the
+   * request id it would give and that computer's spelling of the channel; undefined while none in
+   * reach takes work. The id only grows while this connection lasts, and a new one starts again.
+   */
+  framing?(deviceId: string, channel: string): { id: number; spelled: string } | undefined;
   /**
    * Hears each computer that runs work come into reach, welcomed and taking
    * work, and go; answers its own unsubscribe.

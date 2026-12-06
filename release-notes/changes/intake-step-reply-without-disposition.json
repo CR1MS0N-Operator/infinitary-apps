@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "intake-step-reply-without-disposition",
+      "reason": "Repo rule only: the outside intake send task treats an issue without a disposition label as needing triage for its step-reply exception."
+    }
+  ]
+}

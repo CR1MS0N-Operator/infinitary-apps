@@ -26,35 +26,64 @@ export const APP_KEPT_PARTS: ReadonlySet<string> = new Set([
   "leftovers.json",
 ]);
 
-/** Removes only leftovers, never following a link, through the folder's own writer. */
-export async function removeTaskLeftovers(
+/**
+ * What the app itself derives in a task's folder and never keeps past the
+ * week, whatever the person chose: the completions journal its follower
+ * reads (with SQLite's sidecars), the task browser's last page and the
+ * registered stops. Nobody reads them as working files.
+ */
+export const NEVER_KEPT_PARTS: ReadonlySet<string> = new Set([
+  "completions.sqlite",
+  "completions.sqlite-wal",
+  "completions.sqlite-shm",
+  "browser.json",
+  "stops.json",
+]);
+
+/**
+ * The names in a task's folder that are leftovers, sorted: everything but
+ * the parts the app keeps, and never a provisioned temporary folder that
+ * still holds a volume, which the close-time pass retries so a recursive
+ * delete or a move never enters the volume. Empty when the folder is
+ * missing or is itself a link.
+ */
+export async function leftoverNames(
   folder: string,
-  trashDir: string,
-  taskId: string,
   keptParts: ReadonlySet<string>,
-  deleteInBackground: (dir: string) => void,
-): Promise<{ removedFiles: string[]; bytes: number }> {
+): Promise<string[]> {
   const stat = await lstat(folder).catch(() => undefined);
-  if (!stat?.isDirectory()) return { removedFiles: [], bytes: 0 };
+  if (!stat?.isDirectory()) return [];
   const names = (await readdir(folder)).filter((name) => !keptParts.has(name)).sort();
-  if (names.length === 0) return { removedFiles: [], bytes: 0 };
-  // A provisioned temporary folder that still holds a volume stays. The
-  // close-time pass retries it; a recursive delete must not enter the volume.
+  if (names.length === 0) return [];
   const tempUnsafe = names.includes(TEMP_DIR_NAME) && (await ownedTempUnsafe(folder));
-  const safe = names.filter(
+  return names.filter(
     (name) =>
       !tempUnsafe ||
       (name !== TEMP_DIR_NAME && name !== TEMP_MARKER_NAME && name !== OLDER_TEMP_MARKER_NAME),
   );
-  if (safe.length === 0) return { removedFiles: [], bytes: 0 };
+}
+
+/**
+ * Moves these names out of the folder, one rename apiece, into one folder
+ * in the trash and deletes it in the background; a name that cannot be
+ * moved is removed in place. Answers their bytes, links counted as links.
+ */
+export async function trashParts(
+  folder: string,
+  names: readonly string[],
+  trashDir: string,
+  taskId: string,
+  deleteInBackground: (dir: string) => void,
+): Promise<number> {
+  if (names.length === 0) return 0;
   let bytes = 0;
-  for (const name of safe) bytes += await sizeOf(join(folder, name));
+  for (const name of names) bytes += await sizeOf(join(folder, name));
   const aside = join(trashDir, `${taskId}-files-${randomUUID().slice(0, 8)}`);
   const movable = await mkdir(aside, { recursive: true }).then(
     () => true,
     () => false,
   );
-  for (const name of safe) {
+  for (const name of names) {
     const from = join(folder, name);
     const moved =
       movable &&
@@ -65,11 +94,25 @@ export async function removeTaskLeftovers(
     if (!moved) await rm(from, { recursive: true, force: true });
   }
   if (movable) deleteInBackground(aside);
-  return { removedFiles: safe, bytes };
+  return bytes;
+}
+
+/** Removes only leftovers, never following a link, through the folder's own writer. */
+export async function removeTaskLeftovers(
+  folder: string,
+  trashDir: string,
+  taskId: string,
+  keptParts: ReadonlySet<string>,
+  deleteInBackground: (dir: string) => void,
+): Promise<{ removedFiles: string[]; bytes: number }> {
+  const names = await leftoverNames(folder, keptParts);
+  if (names.length === 0) return { removedFiles: [], bytes: 0 };
+  const bytes = await trashParts(folder, names, trashDir, taskId, deleteInBackground);
+  return { removedFiles: names, bytes };
 }
 
 /** The bytes under a path, its links counted as links and never followed. */
-async function sizeOf(path: string): Promise<number> {
+export async function sizeOf(path: string): Promise<number> {
   const stat = await lstat(path).catch(() => undefined);
   if (!stat) return 0;
   if (!stat.isDirectory()) return stat.size;

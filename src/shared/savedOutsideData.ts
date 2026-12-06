@@ -1,4 +1,8 @@
 import { z } from "zod";
+import { inLanguage } from "./i18n/current.ts";
+import { formatList, formatNumber } from "./i18n/format.ts";
+import { SOURCE_LANGUAGE } from "./i18n/languages.ts";
+import * as m from "./i18n/messages.generated.ts";
 
 /**
  * What the app keeps of the words from outside its integrations hand an
@@ -47,8 +51,16 @@ export function outsideDataDeletedNote(what: string): string {
 
 type KeptWords = Omit<KeptOutsideData, "label">;
 
+/** The names of what the app keeps, in the app's words; a kind's own `what` names one it does not hold. */
+const KEPT_WHAT_WORDS: readonly (() => string)[] = [m.settingsOutsideDataGoogleContent];
+
+function wordedWhat(what: string): string {
+  const words = KEPT_WHAT_WORDS.find((word) => inLanguage(SOURCE_LANGUAGE, word) === what);
+  return words ? words() : what;
+}
+
 function whatOf(kept: readonly KeptWords[]): string {
-  return kept.map((entry) => entry.what).join(" and ");
+  return formatList(kept.map((entry) => wordedWhat(entry.what)));
 }
 
 function conversationCount(count: number): string {
@@ -57,12 +69,18 @@ function conversationCount(count: number): string {
 
 /** Settings → Integrations' Data row (`delete-outside-data`). */
 export const SAVED_OUTSIDE_DATA_WORDS = {
-  title: (kept: readonly KeptWords[]) => `Delete ${whatOf(kept)}`,
-  description: (kept: readonly KeptWords[]) => {
-    const days = [...new Set(kept.map((entry) => entry.days))].join(" or ");
-    return `Replaces the ${whatOf(kept)} your first mate and crew read with a note, in every saved conversation, on this computer and on the computers that run your work. It also goes on its own ${days} days after it was read.`;
+  title: (kept: readonly KeptWords[]) => m.settingsOutsideDataDelete({ what: whatOf(kept) }),
+  /** `computer` names the first mate's computer where the row shows on a computer that controls it. */
+  description: (kept: readonly KeptWords[], computer = m.placeThisComputer()) => {
+    const days = formatList(
+      [...new Set(kept.map((entry) => entry.days))].map((count) => formatNumber(count)),
+      "or",
+    );
+    return m.settingsOutsideDataDescription({ what: whatOf(kept), computer, days });
   },
-  delete: "Delete",
+  get delete() {
+    return m.settingsOutsideDataDeleteButton();
+  },
   confirm: "Confirm delete",
   pending: "Deleting...",
   done: ({ conversations, waiting, elsewhere = [] }: OutsideDataDeleted) => {

@@ -24,6 +24,7 @@ import {
   phonePassMs,
   phonePassName,
 } from "../scripts/phone-test-plan";
+import { downloadArtifactFolder } from "./helpers/downloadArtifact";
 import { loadYamlFile, root, workflowString, workflowValue } from "./helpers/releaseWorkflows";
 
 // INF-7079's fix 5, the captain's words: "Split TestFlight's every-device phone check into jobs of about 20 minutes
@@ -114,8 +115,8 @@ describe("the phone release's dealt call", () => {
 
   // INF-7175: dealt, no job's gate writes the record of every part's time on every device that the release's one job
   // wrote, so the part-times job joins the times each job kept. Each job's gate keeps them where its upload reads them,
-  // the join's download lays each job's artifact in a folder of its name, and the join step runs as GitHub runs it.
-  // The minutes are the recorded part times the chooser deals by.
+  // the join's download lays out the jobs' artifacts as download-artifact does, and the join step runs as GitHub runs
+  // it. The minutes are the recorded part times the chooser deals by.
   it("joins the times its dealt jobs kept into one part-times.json of every part on every device", () => {
     const dir = mkdtempSync(join(tmpdir(), "phone-release-"));
     try {
@@ -160,7 +161,7 @@ describe("the phone release's dealt call", () => {
         outcome: "passed",
         ms: phonePassMs(pass, recorded),
       });
-      for (const matrix of jobs) {
+      const uploads = jobs.map((matrix) => {
         expect(Boolean(workflowValue(upload.if!, { matrix }))).toBe(true);
         // The gate step's evidence folder is the runner's phone folder.
         const job = { temp: join(dir, matrix.key) };
@@ -169,10 +170,18 @@ describe("the phone release's dealt call", () => {
         endPhoneGate(matrix.passes, matrix.passes.map(end), evidence);
         const name = workflowString(upload.with!.name!, { matrix });
         expect(matchesGlob(name, fetch.with!.pattern!)).toBe(true);
-        const uploaded = workflowString(upload.with!.path!, { runner: job });
-        mkdirSync(join(fetched, name), { recursive: true });
-        copyFileSync(uploaded, join(fetched, name, basename(uploaded)));
-      }
+        return { name, file: workflowString(upload.with!.path!, { runner: job }) };
+      });
+      // The artifacts that arrived, laid out as the join's download lays them out on a fresh runner.
+      const download = (arrived: typeof uploads) => {
+        rmSync(fetched, { recursive: true, force: true });
+        for (const { name, file } of arrived) {
+          const folder = downloadArtifactFolder(fetch, fetched, name, arrived.length);
+          mkdirSync(folder, { recursive: true });
+          copyFileSync(file, join(folder, basename(file)));
+        }
+      };
+      download(uploads);
       const joinTimes = () =>
         execFileSync("bash", ["-e", "-c", joining.run!], {
           cwd: root,
@@ -201,12 +210,25 @@ describe("the phone release's dealt call", () => {
       // A job whose times never arrived, such as one stopped at its limit, leaves the record out and names its passes.
       rmSync(kept);
       const lost = jobs.at(-1)!;
-      rmSync(join(fetched, workflowString(upload.with!.name!, { matrix: lost })), {
-        recursive: true,
-      });
+      download(uploads.slice(0, -1));
       const warning = joinTimes();
       expect(existsSync(kept)).toBe(false);
       for (const pass of lost.passes) expect(warning).toContain(phonePassName(pass));
+
+      // When only one job's times arrived, download-artifact unpacks that lone artifact straight into the folder,
+      // and the join still reads them: it names exactly the other jobs' passes.
+      download(uploads.slice(0, 1));
+      const named = /kept no time for (.*), so this check keeps no part-times\.json/.exec(
+        joinTimes(),
+      )?.[1];
+      expect(existsSync(kept)).toBe(false);
+      expect(named?.split(", ").toSorted()).toEqual(
+        jobs
+          .slice(1)
+          .flatMap((job) => job.passes)
+          .map(phonePassName)
+          .toSorted(),
+      );
     } finally {
       rmSync(dir, { recursive: true, force: true });
     }

@@ -1,0 +1,21 @@
+{
+  "entries": [
+    {
+      "id": "claude-cards-every-computer",
+      "kind": "improvement",
+      "area": "devices",
+      "title": "Claude account cards on your other computers work as they do on this Mac",
+      "body": "On a computer that runs work, the card asking a Claude account to sign in once more now names the organization it signs in under, and asks again if that sign-in leaves the account on the terminal's sign-in. And when a sign-in on that computer lapses, a card asks you to sign in again, naming the computer, as it already did for this Mac's accounts.",
+      "docsSite": ["subscriptions-and-quota"],
+      "picture": {
+        "dark": "claude-cards-every-computer-dark.webp",
+        "light": "claude-cards-every-computer-light.webp",
+        "alt": "The card asking a Claude account on another computer to sign in once more names the organization it signs in under"
+      },
+      "provenance": {
+        "origin": "change"
+      }
+    }
+  ],
+  "exclusions": []
+}

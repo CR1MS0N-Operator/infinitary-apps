@@ -1,7 +1,6 @@
-import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
-import { basename, join } from "node:path";
-import { publicDigest, ReleaseStorage } from "./release-storage.mjs";
+import { join } from "node:path";
+import { publishDownloads, ReleaseStorage } from "./release-storage.mjs";
 
 // INF-1620: finalized private-record bytes become immutable downloads before any feed moves.
 // The release workflow runs its own copy, but the destination stays the release
@@ -24,17 +23,24 @@ for (const name of linuxNames) {
   if (!/^[A-Za-z0-9][A-Za-z0-9._-]*$/.test(name)) throw new Error("Invalid Linux asset name");
   files.push(join(linux, name));
 }
-for (const file of files) {
-  const key = `releases/v${version}/${basename(file)}`;
-  const digest = await storage.immutableFile(key, file);
-  const sidecar = Buffer.from(`${digest}  ${basename(file)}\n`);
-  await storage.immutable(`${key}.sha256`, sidecar, { contentType: "text/plain", cacheControl: "public, max-age=31536000, immutable" });
-  // These are intentionally unsigned reads, with no upload headers and no authentication.
-  const resumed: number[] = [];
-  for (const [object, expected] of [[key, digest], [`${key}.sha256`, createHash("sha256").update(sidecar).digest("hex")]] as const) {
-    const read = await publicDigest(new URL(object, configuration.downloadBase));
-    if (read.sha256 !== expected) throw new Error(`Public download bytes disagree: ${object}`);
-    resumed.push(...read.resumedAt);
+// Every file goes at once and finishes whatever happens to another; the log then lists each in
+// file order, since lines written while they ran interleave.
+const results = await publishDownloads(storage, { version: version!, files, downloadBase: configuration.downloadBase });
+const megabytes = (size: number) => (size / 1_000_000).toFixed(1);
+for (const result of results) {
+  if (result.error !== undefined) {
+    console.error(`Not published: ${result.key}: ${result.error}`);
+    continue;
   }
-  console.log(`Verified unsigned download: ${key}${resumed.length ? ` (the connection dropped and the read continued at byte ${resumed.join(", ")})` : ""}`);
+  const resumed = result.resumedAt.length
+    ? `; the connection dropped and the read continued at byte ${result.resumedAt.join(", ")}`
+    : "";
+  console.log(
+    `Verified unsigned download: ${result.key} (${megabytes(result.size)} MB; upload ${result.uploadSeconds}s, read-back ${result.readSeconds}s, ${result.resumedAt.length} resumed${resumed})`,
+  );
+}
+const failed = results.filter((result) => result.error !== undefined);
+if (failed.length) {
+  console.error(`${failed.length} of ${results.length} downloads did not publish; a rerun keeps every file that did.`);
+  process.exitCode = 1;
 }

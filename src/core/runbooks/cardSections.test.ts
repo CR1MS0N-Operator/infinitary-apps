@@ -1,10 +1,14 @@
 import { cpSync } from "node:fs";
 import { join } from "node:path";
+import { runbookManifestSchema } from "@shared/runbooks";
 import { describe, expect, it } from "vitest";
 import {
   SCREEN_READER_FILES,
   SCREEN_READER_MANIFEST,
+  SHORT_VALIDATION_MANIFEST,
+  SHORT_VALIDATION_SECTION,
   writeScreenReaderRunbook,
+  writeShortValidationRunbook,
 } from "../../../tests/helpers/cardSectionRunbook";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { openInMemoryDatabase } from "../storage/db";
@@ -73,5 +77,46 @@ describe("a runbook's card section files", () => {
     expect(books.list().find((book) => book.source === "personal")).toMatchObject({
       id: SCREEN_READER_MANIFEST.id,
     });
+  });
+});
+
+/**
+ * INF-8259's approved plan, part 2: a runbook replaces the app's Live
+ * validation section by declaring its id, and only a declaration drawn from
+ * that record may use the id.
+ */
+describe("a runbook's section for a host record", () => {
+  const manifest = (section: Record<string, unknown>) =>
+    runbookManifestSchema.safeParse({
+      ...SHORT_VALIDATION_MANIFEST,
+      cardSections: [{ ...SHORT_VALIDATION_SECTION, ...section }],
+    });
+
+  it("is found by the record's id once its runbook is on, and refused under another id", () => {
+    const personal = scratchDir("inf-record-section-runbooks-");
+    cpSync(writeShortValidationRunbook(), join(personal, SHORT_VALIDATION_MANIFEST.id), {
+      recursive: true,
+    });
+    const books = new Runbooks(
+      join(process.cwd(), "resources/runbooks"),
+      new SettingsStore(openInMemoryDatabase()),
+      () => [],
+      personal,
+    );
+    expect(books.cardSection("live-validation")?.declaration).toMatchObject({
+      id: "live-validation",
+      from: "live-validation",
+      title: "Scenarios run live",
+    });
+    expect(manifest({ id: "short-validation" }).error?.issues[0]?.message).toBe(
+      "A section drawn from the live-validation record has the id live-validation.",
+    );
+  });
+
+  it("is the only declaration that may use the record's id", () => {
+    expect(manifest({ from: undefined }).error?.issues[0]?.message).toBe(
+      'The id live-validation belongs to the host\'s live-validation record: declare "from": "live-validation" to redraw it, or choose another id.',
+    );
+    expect(manifest({}).success).toBe(true);
   });
 });

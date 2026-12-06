@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "move-carries-growing-file",
+      "kind": "fix",
+      "area": "devices",
+      "title": "Moving your first mate to another computer no longer fails on a file still being written",
+      "body": "When a file in your first mate's record was still being written as the move stopped, such as a conversation or a setting, the other computer could refuse it as not arriving whole, and your first mate started again where it was. Each file now crosses from a copy of its own, so the move finishes.",
+      "noPicture": "This changes whether a move finishes, not how any view looks.",
+      "noDocsSite": "The page on your other computers already says the move carries the whole record; it names no failure this fixes.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

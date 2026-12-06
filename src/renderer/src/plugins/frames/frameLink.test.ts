@@ -38,14 +38,53 @@ describe("openFrameLink", () => {
     expect(lines()).toEqual([`[infinitary] link ${PR}: opening it in the browser`]);
   });
 
-  it("says why when the address is not one a card may open", () => {
+  it("says why when the address is not one a card may open and notifies onRefused when admitted and focused", () => {
     vi.spyOn(console, "info").mockImplementation(() => {});
     const open = vi.fn(async () => undefined);
-    openFrameLink("file:///etc/hosts", steps({ open }));
+    const onRefused = vi.fn();
+    openFrameLink("file:///etc/hosts", steps({ open, onRefused }));
     expect(open).not.toHaveBeenCalled();
+    expect(onRefused).toHaveBeenCalledWith("file:///etc/hosts");
     expect(lines()).toEqual([
       "[infinitary] link file:///etc/hosts: not opened, it is not an address a card may open",
     ]);
+  });
+
+  it("does not notify onRefused for a refused address when the card is not admitted or unfocused", () => {
+    vi.spyOn(console, "info").mockImplementation(() => {});
+    const onRefused = vi.fn();
+    openFrameLink("http://192.168.1.20:8080/", steps({ admitted: () => false, onRefused }));
+    openFrameLink(
+      "http://192.168.1.20:8080/",
+      steps({ whenFocused: (_then, otherwise) => otherwise(), onRefused }),
+    );
+    expect(onRefused).not.toHaveBeenCalled();
+  });
+
+  it("notifies onRefused when the main-process gate answers refusal", async () => {
+    vi.spyOn(console, "info").mockImplementation(() => {});
+    const onRefused = vi.fn();
+    const onOpened = vi.fn();
+    const open = vi.fn(async () => ({ ok: false as const, refused: true as const }));
+    openFrameLink(PR, steps({ open, onRefused, onOpened }));
+    await Promise.resolve();
+    expect(onRefused).toHaveBeenCalledWith(PR);
+    expect(onOpened).not.toHaveBeenCalled();
+    expect(lines()).toEqual([
+      `[infinitary] link ${PR}: opening it in the browser`,
+      `[infinitary] link ${PR}: not opened, it is not an address the app opens`,
+    ]);
+  });
+
+  it("notifies onOpened once the browser accepts the link", async () => {
+    vi.spyOn(console, "info").mockImplementation(() => {});
+    const onRefused = vi.fn();
+    const onOpened = vi.fn();
+    const open = vi.fn(async () => ({ ok: true as const }));
+    openFrameLink(PR, steps({ open, onRefused, onOpened }));
+    await Promise.resolve();
+    expect(onOpened).toHaveBeenCalledTimes(1);
+    expect(onRefused).not.toHaveBeenCalled();
   });
 
   it("says why when its card is not the one on screen", () => {

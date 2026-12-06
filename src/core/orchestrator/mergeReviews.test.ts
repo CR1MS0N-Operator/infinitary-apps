@@ -725,6 +725,23 @@ describe("preparing a merge past the branch rules (FI3-1571 piece 2)", () => {
     expect(reviews().some((review) => review.skips)).toBe(false);
   });
 
+  it("does not refuse a merge past the rules over a rule set that only guards deleting the repository", async () => {
+    const { service, task, host, reviews, skipInput } = await onGitHub();
+    host.pull = openPull({ readiness: "blocked" });
+    host.rules = [
+      SKIPPABLE,
+      {
+        id: 10,
+        name: "protect repo",
+        bypass: "never",
+        rules: ["repository_delete", "repository_transfer", "repository_visibility"],
+      },
+    ];
+    const answer = await service.checkTool.checkForCrew(task.id, skipInput());
+    expect(answer).not.toContain("Merge review refused");
+    expect(reviews().some((review) => review.skips)).toBe(true);
+  });
+
   it("refuses, storing nothing, a pull request it cannot read or that is not open", async () => {
     const { service, task, host, reviews, skipInput } = await onGitHub();
     const ask = () => service.checkTool.checkForCrew(task.id, skipInput());

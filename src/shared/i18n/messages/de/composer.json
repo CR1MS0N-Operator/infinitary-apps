@@ -1,5 +1,7 @@
 {
   "composerContinueWriting": "Weiterschreiben",
+  "composerFileOver1gb": "Diese Datei ist größer als 1 GB, das Maximum, das ein Crewmate kopieren kann.",
+  "composerFilesBudget": "Eine Nachricht nimmt Dateien bis zu {max} MB zusammen auf.",
   "composerFolderNotProject": "Dieser Ordner konnte nicht als Projekt hinzugefügt werden.",
   "composerFolderProject": "Dieser Ordner ist schon eines deiner Projekte.",
   "composerHintFeedback": "{command}: dem Macher von Infinitary ein Problem oder eine Idee mitteilen",

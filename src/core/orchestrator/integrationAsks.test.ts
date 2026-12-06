@@ -13,6 +13,10 @@ import {
   cardReaderWritesLead,
   integrationsConfirmKeeps,
   integrationsConfirmNotNow,
+  integrationsConfirmSendAllowed,
+  integrationsConfirmSendAsks,
+  integrationsConfirmStepLine,
+  integrationsConfirmStepTitle,
   integrationsConfirmTitle,
 } from "@shared/i18n/messages.generated";
 import { INTEGRATION_APPROVAL_WORDS, integrationApprovalsTitle } from "@shared/integrations";
@@ -36,6 +40,7 @@ import { CardStore } from "../storage/cardStore";
 import { FIRSTMATE_RECIPIENT } from "../storage/inboxStore";
 import { TaskService } from "../tasks/taskService";
 import { CardChoiceUnavailableError } from "./cardActions";
+import { escapeCardText } from "./cardText";
 import { WRITE_ANSWERED_LEAD } from "./deliveryWakes";
 import type { WriteAskSent } from "./githubGateway";
 import { integrationAheadCard } from "./integrationAheadCard";
@@ -1160,6 +1165,116 @@ describe("a place's own question on its confirmation card", () => {
     expect(sent).toEqual([{ askId: confirm.id, choice: "once", picked: "ALLOW_TOOL_ALWAYS" }]);
   });
 
+  // INF-9048, the captain's answer "Always allow this tool: one question per send after one
+  // click": on Gmail's question about the send itself, Always allow this tool is the default
+  // while Infinitary asks before each send, and Allow once while the action is Always allowed;
+  // the card is drawn again when the captain changes that rule.
+  it("makes Always allow this tool the default on a send's own question while the action asks, and follows the rule", async () => {
+    let rule: "ask" | "allow" = "ask";
+    const asked: [string, string | undefined, string][] = [];
+    const h = setup(fakeCrewmate(), {
+      integrations: {
+        forTask: () => {
+          throw new Error("no crewmate calls here");
+        },
+        actionRule: (id, connection, action) => {
+          asked.push([id, connection, action]);
+          return rule;
+        },
+      },
+    });
+    const { taskId } = await h.supervisor.intake.commission({
+      title: "Answer Lena",
+      intent: intentOf("answer Lena"),
+    });
+    await tick();
+    const send = { ...ask("ia-send-own", 2), confirm: { ...question, tool: "send_message" } };
+    h.tasks.delivery.keepWriteAsk(taskId, send);
+    h.supervisor.integrationAsks.askIntegration(taskId, send);
+    const cardId = `integration-ask-${send.id}`;
+    const drawn = () => {
+      const card = h.supervisor.cards.get(cardId);
+      return {
+        buttons: card?.actions.map(
+          (action) => `${action.label} ${action.variant}${action.default ? " (default)" : ""}`,
+        ),
+        body: card?.body ?? "",
+      };
+    };
+    const words = { asker: "Gmail", action: "Send an email" };
+
+    expect(drawn().buttons).toEqual([
+      "Allow once secondary",
+      "Always allow for these recipients ghost",
+      "Always allow this tool primary (default)",
+      "Don't allow secondary",
+    ]);
+    expect(drawn().body).toContain(escapeCardText(integrationsConfirmSendAsks(words)));
+    expect(drawn().body).not.toContain(
+      escapeCardText(integrationsConfirmKeeps({ asker: "Gmail" })),
+    );
+    // The rule is read for the connection the ask was made through, never another by the same id.
+    expect(asked).toContainEqual(["google", "google#1", "send_message"]);
+
+    rule = "allow";
+    h.supervisor.integrationAsks.redrawQuestions();
+    expect(drawn().buttons).toEqual([
+      "Allow once primary (default)",
+      "Always allow for these recipients ghost",
+      "Always allow this tool ghost",
+      "Don't allow secondary",
+    ]);
+    expect(drawn().body).toContain(escapeCardText(integrationsConfirmSendAllowed(words)));
+
+    rule = "ask";
+    h.supervisor.integrationAsks.redrawQuestions();
+    expect(drawn().buttons?.find((button) => button.endsWith("(default)"))).toBe(
+      "Always allow this tool primary (default)",
+    );
+  });
+
+  // INF-9048: "Reads and step questions keep Allow once", and so does a question kept before
+  // the app named the call it asks about, whatever the action's rule. The captain's answer on
+  // its review: "Keep Allow once when Infinitary did not ask about that send".
+  it("keeps Allow once the default on a read step's question, a read's, one kept before it named its call, and a send the app ran with no card of its own", async () => {
+    const h = setup(fakeCrewmate(), {
+      integrations: {
+        forTask: () => {
+          throw new Error("no crewmate calls here");
+        },
+        actionRule: () => "ask",
+      },
+    });
+    const { taskId } = await h.supervisor.intake.commission({
+      title: "Answer Lena",
+      intent: intentOf("answer Lena"),
+    });
+    await tick();
+    const step = {
+      ...ask("ia-step", 2),
+      confirm: { ...question, tool: "get_message", step: "get_message" },
+    };
+    const read = {
+      ...ask("ia-read", 3),
+      action: "read_message",
+      label: "Read a message",
+      effect: "reads" as const,
+      confirm: { ...question, tool: "get_thread" },
+    };
+    const older = { ...ask("ia-older", 4), confirm: question };
+    const unasked = {
+      ...ask("ia-unasked", 5),
+      confirm: { ...question, tool: "send_message", unasked: true as const },
+    };
+    for (const kept of [step, read, older, unasked]) {
+      h.tasks.delivery.keepWriteAsk(taskId, kept);
+      h.supervisor.integrationAsks.askIntegration(taskId, kept);
+      const card = h.supervisor.cards.get(`integration-ask-${kept.id}`);
+      expect(card?.actions.find((action) => action.default)?.label).toBe("Allow once");
+      expect(card?.body).toContain(escapeCardText(integrationsConfirmKeeps({ asker: "Gmail" })));
+    }
+  });
+
   // INF-7093's review: a panel's Don't allow turns its ask down as Not now
   // does on any approval card, so a panel calling on a timer is not asked
   // again, and the panel's card names the panel, since Google's words name
@@ -1214,6 +1329,60 @@ describe("a place's own question on its confirmation card", () => {
     ]);
   });
 
+  // Review INF-8386: Sheets asked before naming a new sheet's tabs, after Drive made
+  // the file. The crewmate's Not now never reaches the service, so the card's own
+  // turn-down must still tell the crew the sheet exists, or it may make a second one.
+  it("tells the crewmate what already ran when the captain says Not now to a question asked partway through", async () => {
+    const crewmate = fakeCrewmate();
+    const send = vi.fn();
+    const h = setup(crewmate, { sendTakenIntegrationAsk: send });
+    const { taskId } = await h.supervisor.intake.commission({
+      title: "Track lens rentals",
+      intent: intentOf("track lens rentals"),
+    });
+    await tick();
+    const ran =
+      "Before Google asked, this action already ran Google Drive create_file (id 1sheetLens7), which no answer undoes.";
+    const tabs: IntegrationAsk = {
+      ...ask("ia-tabs", 2),
+      action: "create_spreadsheet",
+      label: "Make a Google Sheet",
+      effect: "changes",
+      reason: "Track the lens rentals.",
+      input: JSON.stringify({ title: "Lens rental", tabs: ["Lenses"] }),
+      confirm: {
+        message: "**Update** the spreadsheet Lens rental?",
+        options: [{ value: "ALLOW_ONCE", label: "Allow once" }],
+        state: '{"tool":"update_spreadsheet"}',
+        asker: "Google Sheets",
+        ran,
+      },
+    };
+    h.tasks.delivery.keepWriteAsk(taskId, tabs);
+    h.supervisor.integrationAsks.askIntegration(taskId, tabs);
+    await endTurn(crewmate, taskId, "Google's question waits on the captain.");
+
+    const cardId = `integration-ask-${tabs.id}`;
+    const notNow = h.supervisor.cards.get(cardId)?.actions.find((action) => action.declines);
+    h.supervisor.cardActions.act(cardId, notNow?.id ?? "", "chrome", { answers: [] });
+    await tick();
+    await tick();
+
+    expect(send).not.toHaveBeenCalled();
+    expect(
+      h.tasks.get(taskId)?.delivery?.writeAsks?.find((kept) => kept.id === tabs.id)?.outcome,
+    ).toEqual({
+      kind: "refused",
+      why: `The captain chose Not now. Nothing ran. ${ran}`,
+      declined: true,
+    });
+    const heard = [
+      ...crewmate.promptCalls,
+      ...crewmate.steer.mock.calls.map(([text]) => String(text)),
+    ].join("\n");
+    expect(heard).toContain(ran);
+  });
+
   // INF-7092's approved spec: "Not now goes when Google offers Don't allow
   // ... It stays only for a question without a deny choice."
   it("keeps Not now only for a question with no Don't allow, and names the place on a question kept before its asker", () => {
@@ -1240,5 +1409,54 @@ describe("a place's own question on its confirmation card", () => {
       [integrationsConfirmNotNow(), "deny", undefined, false, true],
       ["Allow once", "once", "ALLOW_ONCE", true, false],
     ]);
+  });
+
+  // INF-8374: every card in the captain's chain read Gmail asks before “Send a message”,
+  // including those where Google asked only to read the mail being answered. The task
+  // asked that such a card name what Google asks to run.
+  it("names the read Google asks about as a step of the action, not as the send", () => {
+    const step = {
+      ...question,
+      message: "**Read** this email?",
+      question: "Allow Infinitary to use get_message for this email?",
+      step: "get_message",
+    };
+    const card = integrationApprovalCard(
+      { ...ask("ia-read", 2), confirm: step },
+      { id: "task-1", title: "Answer Lena" },
+    );
+    expect(card.title).toBe(
+      integrationsConfirmStepTitle({
+        asker: "Gmail",
+        step: "get_message",
+        action: "Send an email",
+      }),
+    );
+    expect(card.title).not.toBe(
+      integrationsConfirmTitle({ asker: "Gmail", action: "Send an email" }),
+    );
+    expect(card.body).toContain(
+      escapeCardText(
+        integrationsConfirmStepLine({
+          asker: "Gmail",
+          step: "get_message",
+          action: "Send an email",
+        }),
+      ),
+    );
+    // The same question about the send itself keeps the action's title and no step line.
+    const own = integrationApprovalCard(
+      { ...ask("ia-send", 3), confirm: question },
+      { id: "task-1", title: "Answer Lena" },
+    );
+    expect(own.body).not.toContain(
+      escapeCardText(
+        integrationsConfirmStepLine({
+          asker: "Gmail",
+          step: "get_message",
+          action: "Send an email",
+        }),
+      ),
+    );
   });
 });

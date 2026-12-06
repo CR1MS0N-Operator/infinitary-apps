@@ -1,5 +1,6 @@
 import { type Card, onStage } from "@shared/cards";
 import type { PanelCardHeight, PanelCardWidth, StoreValue } from "@shared/personal/contracts";
+import type { CardView } from "@shared/preferences";
 import { arrivedInBrowser } from "../cards/browserRequest";
 
 /**
@@ -391,7 +392,25 @@ export type StackState = {
   /** Cards the project focus holds back off the stack (docs/project-focus.md). */
   heldBackCardIds: string[];
   cardsSeeded: boolean;
+  /**
+   * In the list view, whether an entry is open in front of the list
+   * (docs/renderer.md, "The list view"); false shows the list, with the
+   * shown entry as its lit row. The stack view never reads it.
+   */
+  listOpen?: boolean;
+  /** Which view the stage takes (the appearance's `cardView`); absent is the stack. */
+  cardView?: CardView;
 };
+
+/** The fewest entries the list draws: with one waiting, both views show that one, open. */
+export const LIST_LEAST = 2;
+
+/**
+ * Whether the list rests on the stage: in the list view with no entry open
+ * in front of it. Its lit row is not shown, so lighting one marks nothing seen.
+ */
+export const listRests = (s: Pick<StackState, "cardView" | "listOpen">): boolean =>
+  s.cardView === "list" && !(s.listOpen ?? false);
 
 /** First card, skipping held entries; only those left falls back to the first. */
 function firstCardIndex(shown: StackEntry[]): number {
@@ -494,6 +513,48 @@ function openerOf(shown: readonly StackEntry[], cardId: string): number {
   return shown.findIndex((entry) => entry.conversation?.opened === cardId);
 }
 
+/**
+ * The list view's return rule (docs/renderer.md, "The list view"): the list
+ * rests on the stage, and an entry open in front of it stays open until it
+ * leaves the stack, when the list shows again with the entry the stack would
+ * bring up (`departureIndex`) as its lit row. A live card the conversation
+ * opened returns to the conversation instead, which stays open. A lit row
+ * leaving the resting list opens nothing, and cards arriving or leaving
+ * elsewhere move nothing: an open entry stays open, and the list stays at rest.
+ * A lone entry shows open, as the stack shows it, and stays open when a
+ * second one arrives (`LIST_LEAST`).
+ */
+export function listOpenAfter(
+  prev: Pick<StackState, "listOpen" | "cardsSeeded">,
+  stays: boolean,
+  toOpener: boolean,
+  count: number,
+): boolean {
+  if (count < LIST_LEAST) return true;
+  if (!prev.cardsSeeded) return false;
+  if (stays) return prev.listOpen ?? false;
+  return (prev.listOpen ?? false) && toOpener;
+}
+
+/** The lines of the list view: the stack's entries in its order, then the cards put aside. */
+export type ListLines = { entries: StackEntry[]; aside: Card[] };
+
+/**
+ * What the list view draws (docs/renderer.md, "The list view"): every entry
+ * of the stack, in the stack's own order and nothing else, so the list and
+ * the pager agree; then, folded at its foot, the cards put aside that the
+ * project focus lets through, newest first.
+ */
+export function listLines(
+  s: Pick<StackState, "cards" | "heldBackCardIds" | "records">,
+  putAside: readonly Card[],
+): ListLines {
+  return {
+    entries: stackOf(s),
+    aside: [...putAside].sort((a, b) => b.createdAt - a.createdAt),
+  };
+}
+
 /** Keep local selection and project holds while applying the owner's current-update seen marks.
  * Legacy snapshots without that projection retain their window-local unread behavior.
  * `typing` says a person is typing in the shown entry, which then keeps the stage.
@@ -504,7 +565,10 @@ export function reconcileStack(
   holdsBack: (card: Card) => boolean = HOLDS_NOTHING,
   typing = false,
 ): {
-  state: Pick<StackState, "cardIndex" | "unreadCardIds" | "heldBackCardIds" | "cardsSeeded"> &
+  state: Pick<
+    StackState,
+    "cardIndex" | "unreadCardIds" | "heldBackCardIds" | "cardsSeeded" | "listOpen"
+  > &
     Partial<Pick<StackState, "records">>;
   noticed: number;
   lostCard: boolean;
@@ -600,9 +664,14 @@ export function reconcileStack(
   if (forward >= 0 && !(typing && stays >= 0)) cardIndex = forward;
   const activeCard = shown[cardIndex];
   const activeId = activeCard?.id;
+  const listOpen = listOpenAfter(prev, stays >= 0, opener >= 0, shown.length);
+  // A lit row of the resting list is not shown: it stays new (`listRests`).
+  const resting = listRests({ cardView: prev.cardView, listOpen });
   // A docked arrival is in view: news only once the owner says it was not seen.
   const unread = unseen.filter(
-    (id) => shared.has(id) || (id !== activeId && (cardIndex !== stays || id !== docking?.id)),
+    (id) =>
+      shared.has(id) ||
+      ((resting || id !== activeId) && (cardIndex !== stays || id !== docking?.id)),
   );
 
   // Nor is a card waiting on its author's first close-out: still open, only off the stage.
@@ -614,6 +683,7 @@ export function reconcileStack(
       unreadCardIds: unread,
       heldBackCardIds: heldBack,
       cardsSeeded: true,
+      listOpen,
       ...(records ? { records } : {}),
     },
     noticed: prev.cardsSeeded

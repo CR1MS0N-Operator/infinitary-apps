@@ -1,0 +1,19 @@
+{
+  "entries": [
+    {
+      "id": "first-crewmate-note-steps-aside",
+      "kind": "improvement",
+      "area": "cards",
+      "title": "Your first crewmate's answer now appears right away instead of waiting behind its note",
+      "body": "When the introductory “A crewmate is on it” card is still open and that crewmate's first card arrives, the note steps aside automatically so the answer takes the stage on desktop, iPhone and iPad, and moves to past cards. If you are typing a reply in the note, or a card arrives from another task, the note stays in place.",
+      "docsSite": ["first-launch"],
+      "picture": {
+        "dark": "first-crewmate-note-steps-aside-dark.webp",
+        "light": "first-crewmate-note-steps-aside-light.webp",
+        "alt": "The first crewmate's card shown alone on the open stage right after arriving while the “A crewmate is on it” note stepped aside"
+      },
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

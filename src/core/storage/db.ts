@@ -17,19 +17,19 @@ import { migrateChanges } from "./migrateChanges";
 import {
   addHousekeepingIndexes,
   addPluginKind,
-  addTaskPin,
   guardStableWriteAsks,
   MIGRATIONS,
 } from "./migrations";
 import { stampPlanChainTicks } from "./planChainTicks";
 import { privateCopy } from "./privateCopy";
-import { createQueryIndexes } from "./queryIndexes";
+import { createQueryIndexes, markDeferredQueryIndexes } from "./queryIndexes";
 import { moveReleaseWaitsToTags } from "./releaseWaitMigration";
 import {
   assertPersistedFormatsSupported,
   recordPersistedFormat,
   UnsupportedSavedDataError,
 } from "./savedDataCompatibility";
+import { addTaskPin } from "./taskPinMigration";
 import {
   migrateTaskDeliveryRecords,
   migrateTaskExecution,
@@ -186,13 +186,26 @@ export function openDatabase(userDataDir: string, throughVersion?: number): AppD
   return openCheckedDatabase(userDataDir, throughVersion);
 }
 
+export type OpenDatabaseOptions = {
+  /**
+   * Skip creating or rebuilding optional query indexes during open, leaving
+   * them for `schedulePendingQueryIndexes` after the core starts running
+   * (INF-9443, INF-9464).
+   */
+  deferQueryIndexes?: boolean;
+};
+
 /**
  * Open a folder whose saved data this start has already checked with
  * `assertSavedDataCompatible`, with nothing written to it since: the first
  * mate's start checks before anything else and opens later, so it reads
  * the database's history once, not twice.
  */
-export function openCheckedDatabase(userDataDir: string, throughVersion?: number): AppDatabase {
+export function openCheckedDatabase(
+  userDataDir: string,
+  throughVersion?: number,
+  options?: OpenDatabaseOptions,
+): AppDatabase {
   mkdirSync(userDataDir, { recursive: true });
   const db = new Database(join(userDataDir, "firstmate.db"));
   db.pragma("journal_mode = WAL");
@@ -203,7 +216,7 @@ export function openCheckedDatabase(userDataDir: string, throughVersion?: number
   db.pragma("cache_size = -32768");
   registerViewFunctions(db);
   registerTaskSearch(db);
-  migrate(db, throughVersion);
+  migrate(db, throughVersion, options?.deferQueryIndexes === true);
   // A home that already moved still names the older folder on a task held
   // elsewhere. The rewrite is idempotent, and a folder with no move record
   // is left alone (folderMove/taskFolders.ts).
@@ -220,7 +233,7 @@ export function openInMemoryDatabase(throughVersion?: number): AppDatabase {
   return db;
 }
 
-function migrate(db: AppDatabase, throughVersion?: number): void {
+function migrate(db: AppDatabase, throughVersion?: number, deferQueryIndexes = false): void {
   const through = throughVersion ?? DATABASE_VERSION;
   db.exec("CREATE TABLE IF NOT EXISTS schema_migrations (version INTEGER PRIMARY KEY)");
   const applied = new Set(
@@ -244,7 +257,10 @@ function migrate(db: AppDatabase, throughVersion?: number): void {
     });
     run();
   });
-  if (through === DATABASE_VERSION) createQueryIndexes(db);
+  if (through === DATABASE_VERSION) {
+    if (deferQueryIndexes && !fresh) markDeferredQueryIndexes(db);
+    else createQueryIndexes(db);
+  }
   // An edit to views.ts reaches an existing database without a migration of
   // its own: the views are derived, so a drift is re-created, never altered.
   if (through >= VIEWS_VERSION && !viewsCurrent(db)) db.transaction(() => createViews(db))();

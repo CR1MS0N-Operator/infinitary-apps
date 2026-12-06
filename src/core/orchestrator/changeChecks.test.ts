@@ -1013,6 +1013,19 @@ describe('a project with no checks (docs/forge.md, "A project with no checks")',
     ]);
   });
 
+  // The review of part 3 (INF-8221's plan) found the refusal saying the app
+  // keeps no settings for a project whose own file requires its checks.
+  it("leaves the project's checks required when its own settings file requires them, naming the file", async () => {
+    const { repos, service, task, repoId, headSha, absence } = await noCiProject();
+    repos.applyFileSettings(repoId, headSha, { requireChecks: true });
+    const answer = await service.checkTool.checkForCrew(task.id, { absentChecks: absence });
+    expect(answer).toContain(
+      "Project not recorded: the repository's own .infinitary/settings.json sets requireChecks true",
+    );
+    expect(answer).not.toContain(PROJECT_ABSENCE_WORDS.elsewhere);
+    expect(repos.get(repoId)?.noChecks).toBeUndefined();
+  });
+
   it("refuses the project record beside a named pull request, and where a check ran at the version", async () => {
     const { repos, service, forge, task, repoId, absence } = await noCiProject();
     expect(await service.checkTool.checkForCrew(task.id, { pull: 23, absentChecks: absence })).toBe(

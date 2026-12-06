@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "antigravity-home-seat-integration-cohort",
+      "reason": "Test placement only: the Antigravity home and first mate seat test files, which start the scripted Antigravity stand-in as a real child process, now run in the integration cohort instead of the shared in-memory unit project, with their measured times recorded."
+    }
+  ]
+}

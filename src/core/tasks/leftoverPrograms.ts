@@ -1,18 +1,20 @@
 import { spawn } from "node:child_process";
 import { existsSync } from "node:fs";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 import {
   keepsAtClose,
   LEFTOVERS_DATA_KEY,
   type LeftoversReport,
   leftoversKept,
   leftoversLine,
+  type ProgramOutcome,
   reportsAnything,
   type StopOutcome,
   type TaskStop,
 } from "@shared/leftoverPrograms";
 import { hostEnv } from "../hostEnv";
 import { windowsBash } from "../pi/windowsBash";
+import { type DiskPauses, diskPausesAt } from "../placed/diskPauses";
 import { endHolder, findFolderHolders, type HolderOptions } from "../placed/folderHolders";
 import { processRoots } from "../placed/processRoots";
 import { hostPlatform } from "../platform";
@@ -52,6 +54,7 @@ export type LeftoverSweep = {
   holders?: HolderOptions;
   stopTimeMs?: number;
   graceMs?: number;
+  endDiskPauses?: () => Promise<ProgramOutcome[]>;
 };
 
 /** Ends a program and every program under it on Windows, by force; `fallback` where taskkill cannot start. */
@@ -130,6 +133,7 @@ export function leftBehindHere(
 }
 
 export async function sweepLeftovers(input: LeftoverSweep): Promise<LeftoversReport> {
+  const paused = (await input.endDiskPauses?.()) ?? [];
   // A task carried on hands its stops and keeps to the task that goes on, and runs none.
   const handed = input.handTo
     ? handOverStops(input.taskFolder, input.handTo.folder)
@@ -182,21 +186,27 @@ export async function sweepLeftovers(input: LeftoverSweep): Promise<LeftoversRep
     input.holders,
   );
   if (reading.status !== "checked") {
-    const keptInFile = keepLeftovers(input.taskFolder, unfinished, []);
+    const keptInFile = keepLeftovers(input.taskFolder, unfinished, paused);
     return {
       stops,
-      programs: [],
+      programs: paused,
       holders: reading.status,
       ...handedTo,
       ...keepsReport,
       ...(keptInFile ? { keptInFile } : {}),
     };
   }
-  const programs = await Promise.all(
-    reading.holders.map((holder) =>
-      endHolder(holder, input.graceMs !== undefined ? { graceMs: input.graceMs } : {}),
-    ),
-  );
+  const checked = new Map(paused.map(({ pid, started }) => [pid, started]));
+  const programs = [
+    ...paused,
+    ...(await Promise.all(
+      reading.holders
+        .filter(({ pid, started }) => checked.get(pid) !== started)
+        .map((holder) =>
+          endHolder(holder, input.graceMs !== undefined ? { graceMs: input.graceMs } : {}),
+        ),
+    )),
+  ];
   // What it could not finish stays here, for a later look (docs/leftover-programs.md).
   const keptInFile = keepLeftovers(input.taskFolder, unfinished, programs);
   return {
@@ -238,7 +248,7 @@ export type PlacedTasksPart = {
  */
 export function placedLeftovers(
   tasks: PlacedTasksPart,
-  timing: { stopTimeMs?: number; graceMs?: number } = {},
+  timing: { stopTimeMs?: number; graceMs?: number; pauses?: DiskPauses } = {},
 ): (
   task: string,
   close: {
@@ -251,6 +261,9 @@ export function placedLeftovers(
     const folders = tasks.folders(task);
     return sweepLeftovers({
       taskFolder: folders.root,
+      ...(timing.pauses
+        ? { endDiskPauses: () => timing.pauses?.end(task, timing.graceMs) ?? Promise.resolve([]) }
+        : {}),
       folders: [folders.work, folders.temp],
       ...(keeps ? { keeps } : {}),
       ...(carriedTo
@@ -305,6 +318,7 @@ export type LeftoverProgramsOptions = {
   crewmatesDir: string;
   /** The home's record of the jobs closes kept running; at `<userData>/kept` when absent. */
   keptJobs?: KeptJobs;
+  pauses?: DiskPauses;
   tasks: TasksPart;
   stopTimeMs?: number;
   graceMs?: number;
@@ -420,6 +434,12 @@ export class LeftoverPrograms {
         ];
     const report = await sweepLeftovers({
       taskFolder,
+      ...(this.options.pauses
+        ? {
+            endDiskPauses: () =>
+              this.options.pauses?.end(taskId, this.options.graceMs) ?? Promise.resolve([]),
+          }
+        : {}),
       folders,
       ...(handTo ? { handTo } : {}),
       keeps: keepsAtClose(record.closedReason),
@@ -454,6 +474,7 @@ export function leftoverProgramsAt(
   return new LeftoverPrograms({
     crewmatesDir,
     keptJobs,
+    pauses: diskPausesAt(dirname(crewmatesDir)),
     tasks,
     log: (line) => console.warn(`[leftovers] ${line}`),
   });

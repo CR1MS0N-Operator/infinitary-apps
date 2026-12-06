@@ -12,7 +12,8 @@ The minor stays at 1 on major 10, the last minor typed before changes had names,
 The patch is always 0.
 
 Exactly one file is the major's, `major-<N>.md`, and `PROTOCOL_VERSION`'s major is its number.
-Every other file is a minor change, and its name without `.md` is what this build lists in its hello and its welcome (`changes`, `docs/connection.md`).
+Every other file is a minor change, and its name without `.md` is what this build lists in its hello and its welcome (`docs/connection.md`).
+The 256 names in `CHANGES_LISTED_FIRST` (`src/core/connection/changesListedFirst.ts`) go in `changes`, the most every older build reads, and every other name in `laterChanges` (`docs/contract.md`, "Two lists of names").
 `src/core/connection/contractChanges.test.ts` refuses a folder with no major file or two, and a version whose major is not the major file's.
 
 ## Adding a minor change
@@ -21,7 +22,7 @@ A minor change only adds: a new request, a new push, a new optional field, a new
 
 1. Add one file named for the change in lowercase words joined by hyphens, such as `story-around.md`, never with a version number.
 2. Write what the change adds and what an older side does without it, one sentence per line.
-3. Leave `PROTOCOL_VERSION` as it is, and run `pnpm generate:contract` when a published shape changed.
+3. Leave `PROTOCOL_VERSION` and `CHANGES_LISTED_FIRST` as they are, and run `pnpm generate:contract` when a published shape changed; the new name goes in `laterChanges` by itself.
 
 A file's name is the change's name for good: never rename a minor file, and delete one only in a major.
 
@@ -52,7 +53,7 @@ The numbers typed before changes had names (`*_SINCE`) stay as they are.
 
 A major change is anything a side written against the older contract could not survive: a request, push or field removed or renamed, a field made required, a new member of a closed set, a meaning changed.
 
-1. Add `major-<N+1>.md` and remove `major-<N>.md` and every minor file, since every side that takes work on the new major has them all.
+1. Add `major-<N+1>.md` and remove `major-<N>.md` and every minor file, since every side that takes work on the new major has them all, and empty `CHANGES_LISTED_FIRST`.
    On a line of its own the file says whether it broke what views send or read: `Views: keep.` or `Views: break.`
    A new member of an open list (`VIEW_OPEN_LISTS`, `src/shared/openLists.ts`) keeps views; a removed or renamed request, push or field a view uses, or a new member of any other closed set a view reads, breaks them.
    A major that breaks views sets `VIEW_FLOOR` (`src/shared/ipc.ts`) to its own number, and one that keeps them leaves it; `src/core/connection/contractChanges.test.ts` refuses a floor that disagrees.

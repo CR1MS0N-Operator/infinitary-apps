@@ -18,6 +18,11 @@ export function customApiStream(
     release: () => void;
     generation: Omit<CustomGeneration, "context">;
   }>,
+  /**
+   * Every failed turn the caller did not cancel, with its translated error;
+   * local failures arrive too, so the owner picks the classes it acts on.
+   */
+  refused?: (error: CustomApiError) => void,
 ): StreamFunction<string, SimpleStreamOptions> {
   return (model, context, options) => {
     const stream = createAssistantMessageEventStream();
@@ -42,6 +47,7 @@ export function customApiStream(
         );
       } catch (error) {
         const safe = error instanceof CustomApiError ? error : new CustomApiError("malformed");
+        if (!options?.signal?.aborted) refused?.(safe);
         const unknown = Number.NaN;
         const message: AssistantMessage = {
           role: "assistant",

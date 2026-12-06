@@ -16,6 +16,8 @@ export type ManagedAuth = {
   usingOAuth: boolean;
   /** Current identity carried by the same store read as the credential, when known. */
   account?: string;
+  /** The plan the same store read names (Claude's saved `subscriptionType`), when known. */
+  plan?: string;
 };
 
 /** One quota-sensed account: the vault account plus its provider mapping. */
@@ -23,7 +25,11 @@ export type QuotaAccountRef = {
   accountId: string;
   /** The account's user label ("Personal", "Work #2"). */
   accountLabel: string;
-  quotaId: QuotaProviderId;
+  /**
+   * The row's provider: a quota provider's id, or a custom connection's own
+   * provider id, whose only reading is its allowance reader's.
+   */
+  quotaId: QuotaProviderId | `fm-custom-${string}`;
   piId: string;
   providerLabel: string;
 };

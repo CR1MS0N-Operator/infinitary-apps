@@ -1,4 +1,9 @@
 import type { TestProject } from "vitest/node";
+import {
+  type HeavyRunPlace,
+  takeHeavyRunPlace,
+  vitestRunNeeds,
+} from "../../scripts/heavy-run-place";
 import { closeChromiumTemp, openChromiumTemp } from "./browserChromiumTemp";
 import { leaveRunnerSession } from "./runnerSession";
 import { closeRunTempRoot, leakReport, openRunTempRoot } from "./runTempRoot";
@@ -25,6 +30,32 @@ export default async function setup(project: TestProject): Promise<() => Promise
   // root and the rest share it.
   if (process.env[OWNED]) return async () => undefined;
   process.env[OWNED] = "1";
+  const files = project.vitest.state.pathsSet.size;
+  const previousHold = process.env.INFINITARY_LOAD_HOLD;
+  let runPlace: HeavyRunPlace = { close() {} };
+  if (!project.vitest.config.watch && files > 0) {
+    const rootMax = project.vitest.config.maxWorkers;
+    const projectMax = Math.max(
+      1,
+      ...project.vitest.projects.map((p) => p.config.maxWorkers ?? rootMax ?? 1),
+    );
+    const configured =
+      typeof rootMax === "number" && rootMax > 0 ? Math.min(rootMax, projectMax) : projectMax;
+    const sized = vitestRunNeeds(files, configured);
+    runPlace = await takeHeavyRunPlace("vitest", { needs: sized.needs });
+    if (runPlace.needs || runPlace.hold) {
+      project.vitest.config.maxWorkers = Math.min(
+        project.vitest.config.maxWorkers ?? sized.workers,
+        sized.workers,
+      );
+      for (const p of project.vitest.projects) {
+        p.config.maxWorkers = Math.min(p.config.maxWorkers ?? sized.workers, sized.workers);
+      }
+    }
+    if (runPlace.hold && !previousHold) {
+      process.env.INFINITARY_LOAD_HOLD = runPlace.hold;
+    }
+  }
   const run = await openRunTempRoot("unit");
   openChromiumTemp(run.root);
   return async () => {
@@ -45,6 +76,10 @@ export default async function setup(project: TestProject): Promise<() => Promise
       // Vitest prints a teardown error but keeps the run's exit code.
       process.exitCode = 1;
       throw error;
+    } finally {
+      if (previousHold === undefined) delete process.env.INFINITARY_LOAD_HOLD;
+      else process.env.INFINITARY_LOAD_HOLD = previousHold;
+      runPlace.close();
     }
   };
 }

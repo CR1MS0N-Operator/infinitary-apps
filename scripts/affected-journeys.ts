@@ -954,12 +954,12 @@ export function select({
  * selection", each journey one import further (rule 14), each one that
  * imports an edited helper's changed export (rule 2) when no more than
  * `JOURNEY_SELECTION_CAP` journeys do, and each one a fallback row marked
- * `request` names. INF-7820's weekly audit added, with the captain's choice
- * "keep the ones chosen through a keyboard hook or a stand-in", each keyboard
- * journey (`*-keys.spec.ts`) that reads a hook an edited region draws (rule
- * 6), since its Tab order moves with the region even when no hook changes,
- * and each journey that imports a stand-in declaring the edited area (rule
- * 13). The rest of the selection waits for the swept batch.
+ * `request` names. INF-7820's weekly audit added each journey that imports a
+ * stand-in declaring the edited area (rule 13), and INF-9437's audit kept hook
+ * rules 4 and 6 for every journey, not only `*-keys.spec.ts`: every journey
+ * reading a `data-*` hook the change adds or removes (rule 4) or drawn by an
+ * edited screen region (rule 6, hub hooks aside). The rest of the selection
+ * waits for the swept batch.
  */
 export function requested(reasons: Reasons): Reasons {
   const helperEdit = new RegExp(`^imports (${TESTS}/\\S+), which the change edits$`);
@@ -967,6 +967,8 @@ export function requested(reasons: Reasons): Reasons {
   for (const whys of reasons.values())
     for (const helper of new Set(whys.flatMap((why) => helperEdit.exec(why)?.[1] ?? [])))
       helperReaders.set(helper, (helperReaders.get(helper) ?? 0) + 1);
+  const changedHook = /^reads data-[a-z0-9-]+, which the change adds or removes$/;
+  const drawnHook = /^reads data-[a-z0-9-]+, which \S+ draws$/;
   const asks = (why: string) => {
     const helper = helperEdit.exec(why)?.[1];
     return (
@@ -974,17 +976,16 @@ export function requested(reasons: Reasons): Reasons {
       why.startsWith("directly imports ") ||
       / which imports src\/\S+, which the change edits$/.test(why) ||
       why.startsWith(REQUESTED_FALLBACK) ||
+      why.startsWith("imports stand-in ") ||
+      changedHook.test(why) ||
+      drawnHook.test(why) ||
       (helper !== undefined &&
         (helper.startsWith(`${E2E}/scenarios/`) || (helperReaders.get(helper) ?? 0) <= JOURNEY_SELECTION_CAP))
     );
   };
-  const drawnHook = /^reads data-[a-z0-9-]+, which \S+ draws$/;
   return new Map(
     [...reasons].flatMap(([spec, whys]) => {
-      const keyboard = spec.endsWith("-keys.spec.ts");
-      const kept = whys.filter(
-        (why) => asks(why) || why.startsWith("imports stand-in ") || (keyboard && drawnHook.test(why)),
-      );
+      const kept = whys.filter(asks);
       return kept.length ? [[spec, kept] as const] : [];
     }),
   );

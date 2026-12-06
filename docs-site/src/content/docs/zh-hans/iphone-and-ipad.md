@@ -1,7 +1,37 @@
 ---
-source: 4912d179a1caf0db
+source:
+  start:
+    "af6a28a5aeffad70"
+  "#getting-it":
+    "bdcf9aaa5370aeb3"
+  "#join-your-computer":
+    "980a5ef60c911993"
+  "#look-around-a-sample":
+    "713dc2a4a62d330a"
+  "#more-than-one-computer":
+    "9d8c6a349f2d62d9"
+  "#what-it-shows":
+    "d188846b2dd4392d"
+  "#open-a-cards-files":
+    "4587eb2ada3869a4"
+  "#your-phones-own-theme":
+    "30937530742d2a87"
+  "#read-a-card-on-an-open-foldable-iphone":
+    "9259d8f54a0ee6a1"
+  "#talk-to-your-first-mate":
+    "06967864c42e18e7"
+  "#infinitary-on-your-home-screen":
+    "b204efba7410bbd9"
+  "#shortcuts-and-siri":
+    "87b7285fd69ba52f"
+  "#settings-on-the-phone":
+    "7ff5290fa5aced0a"
+  "#when-your-computer-is-out-of-reach":
+    "a7f9c33d0dd52724"
+  "#leave-or-remove":
+    "059e1311ef9c76b1"
 title: iPhone 和 iPad
-description: 申请 iPhone 和 iPad 版 Infinitary 的私有 TestFlight 邀请，然后连接你的电脑，阅读卡片并发送消息。
+description: 在 App Store 获取 iPhone 和 iPad 版 Infinitary，然后连接你的电脑，阅读卡片并发送消息。
 ---
 
 iPhone 和 iPad 上的 Infinitary 会显示你电脑上的大副。
@@ -12,19 +42,20 @@ iPhone 和 iPad 上的 Infinitary 会显示你电脑上的大副。
 
 ## 获取 {#getting-it}
 
-iPhone 和 iPad 版 Infinitary 目前处于私有 TestFlight 阶段。
-[发邮件到 help@getinfinitary.com 申请邀请](mailto:help@getinfinitary.com?subject=Infinitary%20TestFlight%20request)。
+在 [App Store](https://apps.apple.com/app/infinitary/id6838484382) 获取 iPhone 和 iPad 版 Infinitary。
+想提前试用新版本，请[发邮件到 help@getinfinitary.com 加入 TestFlight](mailto:help@getinfinitary.com?subject=Infinitary%20TestFlight%20request)。
 
 ## 加入你的电脑 {#join-your-computer}
 
 1. 在你的电脑上，打开设置 → **设备**，然后点击 **+ 一部手机**。
-   屏幕上会出现一个要扫描的二维码，旁边是它的链接。
+   如果还没有手机连接，会先显示一个打开 App Store 的二维码：用手机相机扫描它来获取 Infinitary。
+   然后点击 **我已有 App**，屏幕上会出现一个要扫描的二维码，旁边是它的链接。
 2. 在手机上打开 Infinitary。
    它会用三种方式欢迎你加入：**扫描二维码**、**粘贴它的链接** 和 **通过地址加入**。
 3. 选择 **扫描二维码**，并把相机对准你电脑上的二维码。
 4. 核对电脑的名称，然后点击 **加入**，后面跟着那个名称。
 
-<video src="/videos/join-your-computer.mp4" poster="/videos/join-your-computer.webp" width="1920" height="1080" controls preload="none" playsinline aria-label="演示：电脑在设置的设备里显示一个二维码；手机粘贴它的链接并加入；在手机上回答的卡片随后也会从电脑上消失。"></video>
+<video src="/videos/join-your-computer.mp4" poster="/videos/join-your-computer.webp" width="1920" height="1080" controls preload="none" playsinline aria-label="演示：电脑在设置的设备里先显示 App Store 二维码，再显示连接用的二维码。手机粘贴连接链接并回答卡片，这张卡片也会从电脑上消失。"></video>
 
 演示中，手机用 **粘贴它的链接** 加入，然后回答一张来自电脑的卡片。
 
@@ -73,6 +104,7 @@ iPhone 和 iPad 版 Infinitary 目前处于私有 TestFlight 阶段。
 “**打开**”从电脑取来文件并显示已收到多少，可用“**取消**”停止。
 随后文件在手机的查看器中打开，用“**共享**”可发送到其他 App、“文件”，图片或视频还可存到“照片”。
 手机只在查看器显示文件期间保留它。
+你已经回答过的以前的卡片也会保留最新版本中相同的行，方便以后再次打开其中的文件。
 
 ## 手机自己的主题 {#your-phones-own-theme}
 
@@ -101,6 +133,8 @@ iPhone 或 iPad 上的设置 → 外观 → “**主题**”只属于这台设�
 
 消息框位于 **主页** 的底部。
 你可以输入文字，或使用键盘自带的听写，并从你的照片库添加照片。
+一条消息可以附带总计不超过 25 MB 的照片；电脑上的 Infinitary 版本较旧时，最多附带四张。
+在任务的记录里，它的 **船员** 标签页底部的输入框也能添加照片，不输入文字也能发送。
 你最近的消息和大副的回复显示在消息框上方。
 
 ## 主屏幕上的 Infinitary {#infinitary-on-your-home-screen}

@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "batch-mac-journeys",
+      "reason": "Only repository checks change: the batch distributes application journeys by runner speed and runs pure renderer coverage on Linux."
+    }
+  ]
+}

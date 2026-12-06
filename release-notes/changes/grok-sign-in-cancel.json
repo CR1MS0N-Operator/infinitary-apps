@@ -1,0 +1,18 @@
+{
+  "entries": [
+    {
+      "id": "grok-sign-in-cancel",
+      "kind": "fix",
+      "area": "subscriptions",
+      "title": "Cancel a browser sign-in you started by mistake",
+      "body": "While a sign-in waits for you to finish in your browser or enter a code, such as Grok's, a Cancel button now sits beside Open the sign-in page, in Settings and on the first screen. Cancel stops the sign-in and brings the provider buttons back, so you can choose API key instead without quitting Infinitary.",
+      "picture": {
+        "dark": "grok-sign-in-cancel-dark.webp",
+        "light": "grok-sign-in-cancel-light.webp",
+        "alt": "Settings, AI subscriptions: a Grok sign-in waiting on its code, with Open the sign-in page and Cancel side by side under the code's address"
+      },
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

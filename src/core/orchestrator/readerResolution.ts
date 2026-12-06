@@ -1,4 +1,5 @@
 import type { Card } from "@shared/cards";
+import { cardWords } from "@shared/cardWords";
 import type { CardResolution } from "../storage/cardStore";
 import type { CardThreads } from "./cardThreads";
 import { answersWithAuthorWordsMarked } from "./readerData";
@@ -13,6 +14,16 @@ type ReaderCards = {
 export function servedNewestBody(cards: ReaderCards, taskId: string): string | undefined {
   const card = cards.newestForTask(taskId);
   return card ? cards.threads.servedCardWords(card, card.body) : undefined;
+}
+
+/**
+ * That body's words, marked as its body is: the words are taken from the
+ * saved body before a reader's marks go around them, so markup in the body
+ * can never become a mark.
+ */
+export function servedNewestWords(cards: ReaderCards, taskId: string): string | undefined {
+  const card = cards.newestForTask(taskId);
+  return card ? cards.threads.servedCardWords(card, cardWords(card.body)) : undefined;
 }
 
 /**

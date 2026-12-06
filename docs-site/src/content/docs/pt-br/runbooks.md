@@ -1,5 +1,25 @@
 ---
-source: a8ceb0826cd4b7a4
+source:
+  start:
+    "363a59988a0fbe60"
+  "#where-runbooks-live":
+    "aa84e75e33b67321"
+  "#turn-a-runbook-on-or-off":
+    "4a743c64bda75e82"
+  "#the-built-in-runbooks":
+    "3e6642ea58927cab"
+  "#read-a-runbook":
+    "24bd42779c54ae45"
+  "#make-your-own":
+    "e8f69a71c316a9d6"
+  "#make-a-built-in-runbook-yours":
+    "33383ed4e56637b8"
+  "#add-a-runbook-someone-shared":
+    "6959af2be494a9d1"
+  "#from-another-computer":
+    "3dcf50c7e7a414fe"
+  "#use-the-keyboard":
+    "5a468dbc69944e02"
 title: Manuais
 description: As orientações escritas que seu imediato e sua tripulação seguem em cada tipo de trabalho, e como ativá-las ou desativá-las, lê-las e criar ou adicionar as suas.
 ---
@@ -54,25 +74,31 @@ Seis começam desativados até você ativá-los: **Batched pull requests**, **Pu
   Veja [O que você pode pedir](/pt-br/what-you-can-ask-for/#a-subject-learned-across-days).
 - **Batched pull requests**: mescla suas mudanças aprovadas juntas, como uma única solicitação de pull em lote, para que as verificações delas rodem uma vez só.
   Ative-o para poder escolher solicitações de pull em lote para um projeto em Ajustes → **Projetos**.
+  O painel **Lotes** dele pode começar, pausar, retomar e parar os lotes de um projeto.
   Veja [Projetos](/pt-br/projects/#how-changes-reach-your-project).
 - **Pull request comments**: um tripulante responde aos comentários na solicitação de pull dele até ela ser mesclada.
   Ele faz sozinho as correções claras e traz as que não estão claras para você, como uma escolha.
 - **Outside work items**: quando um trabalho responde a uma issue, um ticket ou um pedido guardado fora do Infinitary, uma tarefa própria responde a esse item e o fecha quando o trabalho é lançado.
   Cada resposta ou fechamento espera o seu clique, a menos que você tenha permitido.
+  Ele também define o que um tripulante que lê uma issue pode propor e as escolhas que o cartão dele dá a você, como **Receber uma solicitação de pull** em uma ideia: nada é registrado, e o tripulante pede para responder, do jeito do projeto, que uma solicitação de pull é bem-vinda.
   Veja [Um passo que espera o trabalho](/pt-br/tasks-and-crewmates/#a-step-that-waits-on-work).
 - **Heartbeat**: quando um trabalho começa a esperar sem nada que o mencione, ou depois de um longo período de calma, seu imediato revisa o trabalho em espera, faz ele avançar ou pergunta a você uma vez.
   Ele traz uma automação que você pode pausar em Ajustes → **Automação**, e desativar o manual a remove.
 - **Computer cleanup**: uma análise que só lê, depois que você concorda, e um cartão para escolher quais sobras parar.
   Veja [O que você pode pedir](/pt-br/what-you-can-ask-for/#a-look-at-a-computer-under-strain).
+  Enquanto ele está ativado, o Infinitary também acompanha o serviço de alterações de arquivos do macOS em cada Mac e mostra um cartão quando ele usa memória demais, que oferece **Reiniciar e manter sob controle**; enquanto está desativado, o Infinitary não verifica esse serviço.
+  Ao desativá-lo, um cartão oferece remover o reinício automático de cada Mac em que ele está ativado.
 - **Moving secrets in**: como um tripulante traz segredos de outra ferramenta para **Segredos** sem que nenhum agente veja um valor.
   Um tripulante só o lê durante uma transferência desse tipo.
   Veja [Segredos](/pt-br/secrets/).
+- **Migrar do kunchenguid/firstmate**: como seu imediato e um tripulante migram projetos, trabalho na fila, preferências permanentes e arquivos de segredos de uma pasta do `kunchenguid/firstmate` para o Infinitary sem alterar essa pasta.
+  Veja [Migrar do kunchenguid/firstmate](/pt-br/from-firstmate/).
 - **Feedback**: digite `/feedback` e algumas palavras em qualquer caixa de mensagem, e um tripulante redige uma issue para o criador do Infinitary que você lê e publica.
   Ela leva fatos sobre o app e o seu sistema, nunca seus nomes, caminhos ou projetos.
 - **Advanced architecture**: mapeia as partes de um projeto e como elas se conectam, e mostra o que uma mudança mexe nesse mapa.
   É um experimento.
-- **Formal verification**: quando uma mudança cria ou altera uma regra que precisa valer em todos os casos, como quem pode fazer o quê ou em que ordem as coisas podem acontecer, um tripulante verifica essa regra no código real do seu projeto, por padrão em muitos casos gerados, ou com um modelo pequeno ou uma prova quando eles servem, e o cartão de merge dele nomeia a regra, como ela foi verificada e o que ficou sem verificar.
-  O cartão mostra isso em um bloco chamado Formal verification que diz quão forte foi cada verificação, como 2,000 casos gerados testados, não é uma prova, e só diz provado para uma prova de verdade; o rodapé do cartão conta as regras verificadas.
+- **Formal verification**: quando uma mudança cria ou altera uma regra que precisa valer em todos os casos, como quem pode fazer o quê ou em que ordem as coisas podem acontecer, um tripulante verifica essa regra no código real do seu projeto, com o método mais forte que servir: uma prova, uma verificação de cada ordem de eventos ou de cada caso até um limite, ou então em muitos casos gerados, e o cartão de merge dele nomeia a regra, como ela foi verificada e o que ficou sem verificar.
+  O cartão mostra isso em um bloco chamado Formal verification que lista cada regra em uma linha que começa, em inglês, por como ela foi verificada, como Property test · 2,000 cases tried, e só escreve Proof para uma prova de verdade; tocar na linha mostra o que a verificação encontrou, cada ponto sem verificar tem sua própria linha Not checked, e o rodapé do cartão conta as regras verificadas.
   Uma mudança sem uma regra assim custa só uma linha no relatório.
   É um experimento.
 
@@ -102,6 +128,10 @@ Um manual também pode adicionar sua própria seção aos cartões de merge.
 Ele guarda na própria pasta um esquema do que o tripulante informa e um modelo para o cartão e outro para o pull request.
 Peça um ao seu imediato, como "Crie um manual que adicione uma seção Leitor de tela aos cartões de merge, listando cada página lida em voz alta."
 O próximo cartão de merge mostra a seção, sem atualizar o Infinitary.
+Um manual pode redesenhar da mesma forma a tabela Live validation do cartão de merge, como "Crie um manual que mostre Live validation em uma linha por cenário."
+O Infinitary a preenche com o próprio registro do que foi verificado ao vivo, então o tripulante nunca a escreve.
+Ele também pode redesenhar a lista de verificações em Checked e a seção recolhida How it was checked, como "Crie um manual que mostre as verificações em uma tabela."
+O tripulante continua escrevendo as verificações que fez, e o Infinitary as desenha com os modelos do manual.
 
 ## Tornar seu um manual incluído {#make-a-built-in-runbook-yours}
 

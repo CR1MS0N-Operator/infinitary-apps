@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "batch-confirm-browser-chromium",
+      "reason": "The merge batch's confirm of a failed browser test file now installs the browser tests' Chromium first; it changes only how this repository's checks run, nothing in the app."
+    }
+  ]
+}

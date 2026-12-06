@@ -346,6 +346,8 @@ export function EntrySurface({
           onBorn={born}
           onInteraction={onInteraction}
           inPlaceThread={inPlace}
+          // Wherever its field is drawn: under it, or at the thread's foot.
+          pointAt={replyable && (beside || !view.chatFirst)}
           threadWorking={working}
           // A card with masked fields keeps its choices under them, the
           // fields its Save sends.
@@ -371,7 +373,14 @@ export function EntrySurface({
               borderInlineStart: "1px solid var(--line-2)",
             }}
           >
-            <ReplyRow cardId={id} inThread collect={collect} onScrollCard={scrollShownCard} />
+            <ReplyRow
+              cardId={id}
+              inThread
+              // Masked fields keep the card's choices: Chat alone under the field.
+              chat={view.chatFirst}
+              collect={collect}
+              onScrollCard={scrollShownCard}
+            />
             <div data-card-choices-slot="" ref={setChoicesSlot} />
           </div>
         )}

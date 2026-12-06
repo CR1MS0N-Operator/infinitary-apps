@@ -304,6 +304,43 @@ describe("verifyCardImages", () => {
     ).rejects.toThrow(/relative/);
   });
 
+  // INF-9011: a Windows crewmate names its evidence as `C:\...\evidence/shot.png`; read as the
+  // URL scheme `c:`, it was left as written and the frame showed a blank picture with no refusal.
+  it("judges a Windows drive-letter src as a path, never as a URL left as written", async () => {
+    const at = await root();
+    // Off Windows the same text is a path relative to the working copy, so it reaches the path
+    // rules and the copy a Windows computer gives its absolute evidence path.
+    const windows = "C:\\Users\\captain\\evidence/shot.png";
+    await mkdir(join(at.worktree, "C:\\Users\\captain\\evidence"), { recursive: true });
+    await writeFile(join(at.worktree, windows), png(5, 4));
+
+    const { body, pictures } = await verifyCardImages(
+      `<img src="${windows}" alt="After the change">`,
+      at,
+    );
+    expect(pictures).toMatchObject([{ alt: "After the change", width: 5, height: 4 }]);
+    expect(body).toBe(
+      `<img src="app-frame://images/${pictures[0]?.id}.png" alt="After the change" width="5" height="4">`,
+    );
+
+    for (const missing of [
+      "C:\\Users\\captain\\evidence\\gone.png",
+      "c:/Users/captain/evidence/gone.png",
+      "D:\\worktrees\\t1\\gone.png",
+    ]) {
+      await expect(verifyCardImages(`<img src="${missing}" alt="Gone">`, at)).rejects.toThrow(
+        `Card picture refused: file not found: ${missing}`,
+      );
+    }
+    await writeFile(join(at.worktree, "poster.png"), png(4, 4));
+    await expect(
+      verifyCardImages(
+        `<figure data-inf-demo="C:\\evidence\\gone.mp4"><img src="poster.png" alt="Poster"></figure>`,
+        at,
+      ),
+    ).rejects.toThrow(/file not found: C:\\evidence\\gone\.mp4/);
+  });
+
   it("refuses files that merely claim to be pictures, and GIF", async () => {
     const at = await root();
     await writeFile(join(at.worktree, "fake.png"), "not an image");

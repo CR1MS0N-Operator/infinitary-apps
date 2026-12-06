@@ -120,6 +120,14 @@ html[data-window-material="translucent"] body {
 [data-card-body]:focus-visible {
   box-shadow: var(--focus-ring-inset);
 }
+/* A scrolled card body, and a card's middle whose title has scrolled up
+   under the head, fade their top 12 px instead of cutting a line flush
+   under the chrome above (ResponseCard). The focused body drops the fade,
+   which would fade its ring's top edge too. */
+[data-card-body][data-card-scrolled]:not(:focus-visible),
+[data-card-middle][data-card-scrolled] {
+  mask-image: linear-gradient(to bottom, transparent 0, #000 12px);
+}
 /* A pill's or theme tile's radio is unseen, so the pill or tile draws the ring for it. */
 [data-grouped-pill]:has(> input:focus-visible),
 [data-theme-tile]:has(> input:focus-visible) {
@@ -153,6 +161,13 @@ html {
   --rail-docked-right: 0px;
   --occupied-rail-left: var(--rail-docked-left);
   --occupied-rail-right: var(--rail-docked-right);
+  --crew-stage-rail-left: var(--rail-docked-left);
+  --crew-stage-rail-right: var(--rail-docked-right);
+}
+/* A card borrows rail space without changing the room the crew returns to. */
+html[data-rails-folded-for-prompt] {
+  --crew-stage-rail-left: 0px;
+  --crew-stage-rail-right: 0px;
 }
 /* The rails stay where a person docked them in a right-to-left language
    too: the left rail on the left, the right rail on the right, though the
@@ -534,8 +549,42 @@ html[data-panel-dragging] iframe {
   border: 1px solid var(--accent);
 }
 [data-panel-drop-line][hidden],
-[data-panel-drop-zone][hidden] {
+[data-panel-drop-zone][hidden],
+[data-panel-drag-ghost][hidden] {
   display: none;
+}
+/* The remove zone above the message box, shown while a removable panel is
+   held (components/panel/Panel.prompt.md, "Removing a panel"). Under the
+   pointer it turns danger and the ghost and line go. */
+[data-panel-remove-zone] {
+  position: fixed;
+  z-index: 998;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  padding: 0 var(--space-4);
+  border: 1px dashed var(--line-2);
+  border-radius: var(--radius-l);
+  font-family: var(--font-ui);
+  font-size: var(--text-sm);
+  color: var(--fg-3);
+  white-space: nowrap;
+  overflow: hidden;
+  pointer-events: none;
+}
+[data-panel-remove-zone] > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+[data-panel-remove-zone] > svg {
+  flex: none;
+}
+[data-panel-remove-zone][data-lit] {
+  border: 1px solid var(--danger);
+  background: var(--danger-dim);
+  color: var(--danger);
 }
 
 /* One header-sized reachable door for panels that cannot fit. */

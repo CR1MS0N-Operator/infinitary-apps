@@ -87,14 +87,19 @@ describe("SettingsStore preferences", () => {
       scale: "lydian" as const,
       mix: { kick: -60 },
     };
-    settings.setAppearance({ theme: "dark", ambientOwnStyles: [warm], ambientStyle: warm.id });
+    settings.setOwnList({ styles: [warm] });
+    settings.setAppearance({ theme: "dark", ambientStyle: warm.id });
     expect(readRow("ambient-music")).toEqual(music);
     settings.setAppearance({ theme: "light" });
     expect(new SettingsStore(db).getAppearance()).toMatchObject({
       ambientStyle: warm.id,
       ambientOwnStyles: [warm],
     });
+    // INF-9312's approved plan, part 2: the list is one, and a look carrying
+    // an older copy of it, as a window's save does, changes nothing.
     settings.setAppearance({ theme: "light", ambientOwnStyles: [] });
+    expect(new SettingsStore(db).getOwnList().styles).toEqual([warm]);
+    settings.setOwnList({ styles: [] });
     expect(readRow("ambient-own-styles")).toBeUndefined();
     expect(new SettingsStore(db).getAppearance().ambientOwnStyles).toBeUndefined();
   });
@@ -138,6 +143,25 @@ describe("SettingsStore preferences", () => {
     settings.setAppearance({ theme: "light", crewGrouping: "computer" });
     expect(readRow("crew-grouping")).toBeUndefined();
     expect(new SettingsStore(db).getAppearance().crewGrouping).toBeUndefined();
+  });
+
+  // INF-8704's plan: "the app reopens in List" once List is chosen; a saved
+  // look without the choice reads as the stack, and the choice lives in its
+  // own row, which an older build's stricter look never meets.
+  it("keeps the card list view in its own row across a relaunch, and only while chosen", () => {
+    const db = openInMemoryDatabase();
+    const settings = new SettingsStore(db);
+    const readRow = (key: string) =>
+      db.prepare("SELECT value FROM settings WHERE key = ?").get(key);
+    expect(settings.getAppearance().cardView).toBeUndefined();
+    settings.setAppearance({ theme: "dark", cardView: "list" });
+    expect(readRow("card-view")).toBeDefined();
+    expect(String((readRow("appearance") as { value: string }).value)).not.toContain("cardView");
+    settings.setAppearance({ theme: "light", washStrength: 30 });
+    expect(new SettingsStore(db).getAppearance().cardView).toBe("list");
+    settings.setAppearance({ theme: "light", cardView: "stack" });
+    expect(readRow("card-view")).toBeUndefined();
+    expect(new SettingsStore(db).getAppearance().cardView).toBeUndefined();
   });
 
   it("persists an OpenRouter decision pick and versioned consent without a credential", () => {
@@ -357,6 +381,60 @@ describe("SettingsStore preferences", () => {
     });
   });
 
+  // The approved Wrapped plan (INF-8916): "The app remembers" Wrapped's
+  // options, in a row an older build never meets, and an older view's look,
+  // which lacks them, keeps them.
+  it("keeps Wrapped's options in their own row, through a look written without them", () => {
+    const db = openInMemoryDatabase();
+    const settings = new SettingsStore(db);
+    const usageWrapped = {
+      look: "orbit",
+      colors: "ember",
+      period: "all",
+      name: "@ada",
+      order: ["peak", "tasks", "cost"],
+    };
+    settings.setAppearance({ theme: "dark", size: 125, usageWrapped });
+    settings.setAppearance({ theme: "light", size: 125 });
+    expect(new SettingsStore(db).getAppearance()).toMatchObject({ theme: "light", usageWrapped });
+    const row = JSON.parse(
+      (
+        db.prepare("SELECT value FROM settings WHERE key = ?").get("appearance") as {
+          value: string;
+        }
+      ).value,
+    );
+    // The store writes its own defaults with the look.
+    expect(appearanceSchema.omit({ usageWrapped: true }).strict().parse(row)).toEqual({
+      theme: "light",
+      size: 125,
+      washStrength: 40,
+      showCrewModelNames: true,
+    });
+  });
+
+  // INF-9541's plan, part 1: the top bar's December door turns to an icon once
+  // Wrapped opened that December, so the day it opened is kept in a row an
+  // older build never meets, and a look written without it keeps it.
+  it("keeps the day Wrapped last opened in its own row, through a look written without it", () => {
+    const db = openInMemoryDatabase();
+    const settings = new SettingsStore(db);
+    settings.setAppearance({ theme: "dark", size: 125, usageWrappedOpened: "2026-12-05" });
+    settings.setAppearance({ theme: "light", size: 125 });
+    expect(new SettingsStore(db).getAppearance()).toMatchObject({
+      theme: "light",
+      usageWrappedOpened: "2026-12-05",
+    });
+    const row = JSON.parse(
+      (
+        db.prepare("SELECT value FROM settings WHERE key = ?").get("appearance") as {
+          value: string;
+        }
+      ).value,
+    );
+    expect(row).not.toHaveProperty("usageWrappedOpened");
+  });
+
   // The approved plan (INF-3674): a Settings choice overrides the computer's
   // language, and an older build still reads the rest of the look.
   it("keeps the language choice in its own row, and a look without one follows the computer", () => {
@@ -439,11 +517,8 @@ describe("SettingsStore preferences", () => {
         captain: "#b99aff",
       },
     };
-    settings.setAppearance({
-      theme: "dark",
-      colorTheme: "own-old-terminal",
-      ownColorThemes: [terminal],
-    });
+    settings.setOwnList({ themes: [terminal] });
+    settings.setAppearance({ theme: "dark", colorTheme: "own-old-terminal" });
     const readRow = (key: string) =>
       JSON.parse(
         (db.prepare("SELECT value FROM settings WHERE key = ?").get(key) as { value: string })
@@ -463,7 +538,10 @@ describe("SettingsStore preferences", () => {
       theme: "light",
       ownColorThemes: [terminal],
     });
+    // INF-9312's approved plan, part 2: a look carrying an older copy of the list changes nothing.
     settings.setAppearance({ theme: "light", ownColorThemes: [] });
+    expect(new SettingsStore(db).getOwnList().themes).toEqual([terminal]);
+    settings.setOwnList({ themes: [] });
     expect(new SettingsStore(db).getAppearance().ownColorThemes).toBeUndefined();
     expect(
       db.prepare("SELECT 1 FROM settings WHERE key = ?").get("own-color-themes"),

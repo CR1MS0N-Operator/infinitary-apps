@@ -1,5 +1,27 @@
 ---
-source: 439edc08b24b7b0a
+source:
+  start:
+    "58f760ea0cb8cda0"
+  "#what-the-window-shows":
+    "67dd11e10c6bbc45"
+  "#connect-a-subscription":
+    "7a7e19bcb81c8068"
+  "#set-it-up-on-another-computer":
+    "7d5b8745b4e7e204"
+  "#with-commands":
+    "786a954212f936e8"
+  "#if-your-first-mate-already-lives-on-another-computer":
+    "a92cf625979f9165"
+  "#the-diagnostics-notice":
+    "1391c90b9f61dd6d"
+  "#what-greets-you-after-sign-in":
+    "b46ed796cb1e9b44"
+  "#your-first-crewmate":
+    "fcdc6b0e84fb759e"
+  "#add-your-first-project":
+    "c9e6ee30d7a4c9d6"
+  "#later-launches":
+    "929dc9f5544022f1"
 title: Premier lancement
 description: Ce qu’Infinitary affiche la première fois que vous l’ouvrez, comment choisir où vit votre second, comment connecter un abonnement et comment ajouter votre premier projet.
 ---
@@ -138,30 +160,26 @@ Choisissez **OK** pour le laisser activé, ou **Désactiver**.
 Vous pourrez changer ce choix plus tard dans les [Réglages](/fr/settings/#general).
 Voir [Ce qui quitte votre ordinateur](/fr/what-leaves-your-computer/).
 
-## La carte de bienvenue {#the-welcome-card}
+## Ce qui vous accueille après la connexion {#what-greets-you-after-sign-in}
 
-Dès que votre second peut répondre, une carte intitulée **Notre façon de travailler** apparaît.
+Dès que votre second peut répondre, la scène vide demande **Sur quoi travaillons-nous en premier ?** sous votre second, avec **Dites-le-moi dans la zone de message.** en dessous.
 
-<img class="picture-dark" src="/pictures/first-launch-welcome-dark.webp" alt="La carte Notre façon de travailler : une petite image de la fenêtre avec le second au-dessus de la zone de message, cinq points avec Retour et Suivant en dessous, les trois amorces, et Compris." width="930" height="523" />
-<img class="picture-light" src="/pictures/first-launch-welcome-light.webp" alt="La carte Notre façon de travailler : une petite image de la fenêtre avec le second au-dessus de la zone de message, cinq points avec Retour et Suivant en dessous, les trois amorces, et Compris." width="930" height="523" />
+<img class="picture-dark" src="/pictures/first-launch-welcome-dark.webp" alt="La scène vide après la connexion : le second au-dessus de Sur quoi travaillons-nous en premier ?, Dites-le-moi dans la zone de message., Ou commencez par l’une de celles-ci :, quatre amorces et la ligne plus discrète Migrer mes projets pour kunchenguid/firstmate au-dessus de la zone de message." width="930" height="523" />
+<img class="picture-light" src="/pictures/first-launch-welcome-light.webp" alt="La scène vide après la connexion : le second au-dessus de Sur quoi travaillons-nous en premier ?, Dites-le-moi dans la zone de message., Ou commencez par l’une de celles-ci :, quatre amorces et la ligne plus discrète Migrer mes projets pour kunchenguid/firstmate au-dessus de la zone de message." width="930" height="523" />
 
-C’est une petite image de la fenêtre qui en montre une partie à la fois.
-Appuyez sur **Suivant** et **Retour** pour voir la zone de message, une carte, Activité à gauche, où les équipiers font leur rapport, et Tâches à droite, où chaque demande a sa fiche.
+Sous **Ou commencez par l’une de celles-ci :** figurent quatre amorces :
 
-Sous l’image s’affiche « Pour commencer, appuyez sur l’une d’elles et terminez la phrase : », avec trois amorces :
-
-- **Cloner un projet** place « Cloner le projet à l’adresse » dans la zone de message.
-- **Démarrer un nouveau projet** place « Démarrer un nouveau projet nommé » dans la zone de message.
-- **Travailler dans un dossier de mon ordinateur** ouvre le sélecteur de dossier de votre ordinateur.
-  Le dossier que vous choisissez devient un projet, et une ligne sous le titre de la carte le nomme.
-  Dans un dossier qui n’est pas encore un projet git, git est initialisé avec un premier commit vide.
+- **Créer quelque chose de nouveau** place « Crée-moi  » dans la zone de message.
+- **Travailler dans un dossier de mon ordinateur** ouvre le sélecteur de dossier de votre ordinateur, ajoute le dossier choisi comme projet (en initialisant git avec un premier commit vide s’il ne l’est pas encore) et place « Dans `<project>`,  » dans la zone de message.
+- **Cloner un projet** place « Cloner le projet à l’adresse  » dans la zone de message.
+- **Se renseigner sur quelque chose** place « Renseigne-toi sur  » dans la zone de message.
 
 Terminez la phrase et envoyez-la.
 Une amorce n’envoie rien d’elle-même.
-Sur un ordinateur qui pilote un second situé sur un autre ordinateur, **Travailler dans un dossier de mon ordinateur** place plutôt « Travailler dans le dossier » dans la zone de message, puisque le sélecteur de dossier montrerait les dossiers de cet ordinateur-ci.
+Sur un ordinateur qui pilote un second situé sur un autre ordinateur, ou sur iPhone et iPad, **Travailler dans un dossier de mon ordinateur** place plutôt « Travailler dans le dossier  » dans la zone de message, puisque le sélecteur de dossier montrerait les dossiers du mauvais ordinateur.
+Sous les quatre amorces figure une option plus discrète pour les personnes venant de `kunchenguid/firstmate` : **Migrer mes projets** ouvre le sélecteur de dossier de votre ordinateur et prépare la demande de migration avec le chemin de ce dossier dans la zone de message (ou prépare seulement le texte depuis un autre ordinateur ou votre téléphone) ; voir [Migrer depuis kunchenguid/firstmate](/fr/from-firstmate/).
 
-La carte de bienvenue n’a pas de champ de réponse : c’est dans la zone de message en dessous que vous tapez.
-Appuyez sur **Compris** pour la ranger quand vous voulez.
+L’accueil disparaît dès que vous envoyez votre premier message, de sorte que la première carte affichée est la réponse à votre propre demande.
 
 ## Votre premier équipier {#your-first-crewmate}
 
@@ -174,7 +192,7 @@ Elle indique que l’équipier travaille en arrière-plan, ce qui peut prendre u
 Quand l’équipier a une réponse, ou a besoin que vous choisissiez, cela vous revient sous forme de carte.
 Seules les cartes ont besoin de vous.
 
-Si la carte Notre façon de travailler est encore ouverte, cette carte prend sa place.
+Si la première carte de cet équipier arrive pendant que celle-ci est encore affichée, elle s’efface pour laisser la réponse prendre le devant, sauf si vous êtes en train d’y taper une réponse.
 Elle ne s’affiche qu’une fois.
 Appuyez sur **Compris** ; le travail continue, et vous pouvez demander autre chose en attendant.
 Voir [Votre première tâche](/fr/your-first-task/).
@@ -182,7 +200,7 @@ Voir [Votre première tâche](/fr/your-first-task/).
 ## Ajouter votre premier projet {#add-your-first-project}
 
 Votre second a besoin d’un projet dans lequel travailler.
-Le plus simple est une amorce de la carte de bienvenue, ou les mêmes mots dans votre propre message.
+Le plus simple est une amorce de l’écran d’accueil, ou les mêmes mots dans votre propre message.
 
 **Travailler dans un dossier de mon ordinateur** ajoute tout de suite le dossier que vous choisissez.
 Pour les autres amorces, votre second affiche une carte qui nomme le projet et la façon dont il sera configuré.

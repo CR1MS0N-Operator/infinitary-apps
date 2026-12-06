@@ -10,7 +10,7 @@
  */
 
 import { createHash } from "node:crypto";
-import type { Card } from "@shared/cards";
+import { type Card, splitSettleFacts } from "@shared/cards";
 import type { ChangePresentation } from "@shared/changePresentation";
 import { softHoldWords } from "@shared/holds";
 import { RISK_DIMENSIONS, type RiskDeclaration } from "@shared/risk";
@@ -55,7 +55,7 @@ import { TaskService } from "../tasks/taskService";
 import { type ChangeDelivery, createChangeDelivery } from "./changeDelivery";
 import { COMPLETION_REVISED_WHILE_RUNNING } from "./crewmateCards";
 import { NO_RECORDED_WORDS_LEAD } from "./intentBrief";
-import { keptApprovalLine, keptFeedLine } from "./mergeAuthorization";
+import { guidanceHold, keptApprovalLine, keptFeedLine, keptNote } from "./mergeAuthorization";
 import { POLICY_GUIDANCE_HEADING } from "./noticeWakes";
 import { closingNoteTitle } from "./settleWords";
 import { renderWake } from "./wakes";
@@ -323,6 +323,93 @@ describe("CrewSupervisor", () => {
         });
       });
       await vi.waitFor(() => expect(h.forge.merges).toEqual([REPAIRED]));
+    });
+
+    // Guidance set aside before the crewmate read it is the first mate's to put back: the merge's
+    // wait says so, and never that the message told the crewmate.
+    it("tells the first mate a kept merge waits on guidance the lane set aside, and how it goes back", async () => {
+      const h = await continued();
+      h.crewmate.steer.mockRejectedValue(new Error("The turn did not take the steer."));
+      await h.supervisor.steer.steerCrewmate(h.taskId, "Keep the same approved work", "captain");
+      for (let hour = 1; hour <= 6; hour += 1)
+        await h.supervisor.watch.sweepTaskLane(h.taskId, Date.now() + hour * 3_600_000);
+      expect(h.authorization()?.guidance?.stranded).toHaveLength(1);
+      h.crewmate.finishPrompt();
+      await vi.waitFor(() => expect(h.authorization()?.waiting?.on).toBe("guidance"));
+      const approval = h.authorization();
+      if (!approval) throw new Error("no approval on the task");
+      // The guard's last look before a merge is sent, as the merge reads it.
+      expect(h.supervisor.settling.approvals.guardOf(h.taskId, approval, true).held?.()).toBe(
+        "the captain's guidance (mark 1) was set aside before its crewmate read it, and waits for the first mate's next message to put it back on its lane",
+      );
+      expect(guidanceHold(approval)).toEqual({ setAside: 1 });
+      const note = keptNote(
+        "guidance",
+        APPROVED,
+        "GitHub",
+        undefined,
+        undefined,
+        undefined,
+        guidanceHold(approval),
+      );
+      expect(note).toContain(
+        "The captain's words at mark 1 were set aside before the crewmate read them",
+      );
+      expect(note).toContain("your next steer_crewmate message to this task puts them back");
+      expect(note).not.toContain("The message itself told the crewmate");
+      expect(h.forge.merges).toEqual([]);
+    });
+
+    // A new click's marks go on past the old approval's, so the crewmate's late declaration of a
+    // mark it read under the approval before cannot clear or end the new one.
+    it("numbers a new approval's guidance past the old one's and refuses a late declaration of an old mark", async () => {
+      const h = await continued();
+      await h.supervisor.steer.steerCrewmate(h.taskId, "Keep the same approved work", "captain");
+      expect(h.authorization()?.guidance).toMatchObject({ latest: 1, declared: 0 });
+      const review = h.authorization()?.review?.id;
+      h.supervisor.settling.approvals.endAuthorization(
+        h.taskId,
+        "superseded",
+        "a new merge card is up",
+      );
+      expect(
+        h.supervisor.settling.approvals.authorizeMerge(
+          h.taskId,
+          {
+            cardId: h.card.id,
+            ...(h.card.lifecycleId ? { lifecycleId: h.card.lifecycleId } : {}),
+            ...(h.card.offerId ? { offerId: h.card.offerId } : {}),
+            actionId: "merge",
+          },
+          false,
+          review,
+        ),
+      ).toBe("standing");
+      const replacement = h.authorization()?.id;
+      await h.supervisor.steer.steerCrewmate(h.taskId, "Use the short name", "captain");
+      expect(h.authorization()?.guidance).toMatchObject({
+        latest: 2,
+        declared: 1,
+        from: 1,
+        scope: replacement,
+      });
+      const stale = await h.declare({
+        captainGuidance: { mark: 1, impact: "changed-work", evidence: "It moved the toggle." },
+      });
+      expect(stale).toContain(
+        "mark 1 named the captain's guidance under an earlier merge approval",
+      );
+      expect(h.authorization()).toMatchObject({
+        id: replacement,
+        status: "standing",
+        guidance: { latest: 2, declared: 1 },
+      });
+      expect(
+        await h.declare({
+          captainGuidance: { mark: 2, impact: "none", evidence: "The name is the same work." },
+        }),
+      ).toContain("no longer holds the merge");
+      expect(h.authorization()?.guidance).toMatchObject({ latest: 2, declared: 2 });
     });
 
     it("INF-1246 resumes a continued approval after restart without depending on the capped review list", async () => {
@@ -1087,6 +1174,17 @@ describe("CrewSupervisor", () => {
                 `the app started review ${review?.key} of version ${APPROVED.slice(0, 7)}`,
           ),
       ).toBe(true);
+      // INF-8592 finding 7: the builder hears which review its press
+      // started and at which version, so it asks the first mate for none.
+      const heard = () =>
+        [...h.crewmate.promptCalls, ...h.crewmate.steer.mock.calls.map(([text]) => text)].join(
+          "\n",
+        );
+      await vi.waitFor(() =>
+        expect(heard()).toContain(
+          `The captain pressed Review carefully on your merge card, and the app started review ${review?.key} of your committed version ${APPROVED.slice(0, 7)}. Do not ask the first mate to start a review of this version: its findings and verdict reach you as any review's do.`,
+        ),
+      );
       await expect(
         h.supervisor.intake.commission({
           title: "Review",
@@ -1128,6 +1226,17 @@ describe("CrewSupervisor", () => {
       expect(wakes[0]).toContain(`(${h.card.id}) for task ${key} "Ship the meter"`);
       expect(wakes[0]).toContain("could not start the review the button asks for");
       expect(wakes[0]).toContain("no commits on its branch to review yet");
+      // INF-8592 finding 7: the builder hears that none started and that
+      // the first mate already has it, so it does not ask again.
+      const heard = () =>
+        [...h.crewmate.promptCalls, ...h.crewmate.steer.mock.calls.map(([text]) => text)].join(
+          "\n",
+        );
+      await vi.waitFor(() =>
+        expect(heard()).toMatch(
+          /The captain pressed Review carefully on your merge card, and the app could not start its review: [^\n]*no commits on its branch to review yet[^\n]* The first mate heard this with the reason and starts the review or tells the captain what stops it, so do not ask it again\./,
+        ),
+      );
     });
 
     it("reviews a task with no recorded words of the captain's against its goal from the merge card", async () => {
@@ -1263,6 +1372,146 @@ describe("CrewSupervisor", () => {
       );
       await h.supervisor.settling.settle.settleTaskDetailed(h.taskId, "merge-pr");
       expect(h.forge.merges).toEqual([APPROVED]);
+    });
+
+    // Issue #619 (reproduced in INF-9633): when one task holds two pull
+    // requests, each merge card's fact strip must keep showing its own pull
+    // request's link, checks, and review (omitting line counts when non-current)
+    // while its Merge button still merges its own pull request.
+    it("keeps each merge card's fact strip bound to its own pull request when a second PR becomes current (issue #619)", async () => {
+      const h = await approved();
+      const SECOND = "secondpr0008";
+      seedDelivery(h.tasks, h.taskId, {
+        reviewVerdict: "pass",
+        reviewSha: APPROVED,
+        changeLines: { base: "base0000", head: APPROVED, added: 12, deleted: 3, at: Date.now() },
+      });
+      await tick();
+
+      const stripOf = (card: Card | undefined) =>
+        card ? (splitSettleFacts(card.body)?.facts ?? "") : "";
+      const before = stripOf(h.cards().find((c) => c.id === h.card.id));
+      expect(before).toContain('href="https://github.com/o/r/pull/7"');
+      expect(before).toContain(CHECK_WORDS.green);
+      expect(before).toContain("+12");
+
+      const ownPull = h.forge.pull.bind(h.forge);
+      h.forge.pull = async (number: number) =>
+        number === 8
+          ? {
+              number: 8,
+              state: "open" as const,
+              merged: false,
+              headSha: SECOND,
+              base: "main",
+              readiness: "clean" as const,
+              branch: "fm/task-next",
+              headRepo: "o/r",
+              title: "fix: label the meter",
+              url: "https://github.com/o/r/pull/8",
+            }
+          : ownPull(number);
+      const ownChange = h.forge.changeFor.bind(h.forge);
+      h.forge.changeFor = async (branch: string) =>
+        branch === "fm/task-next"
+          ? {
+              number: 8,
+              url: "https://github.com/o/r/pull/8",
+              branch,
+              headSha: SECOND,
+              title: "fix: label the meter",
+              body: "",
+            }
+          : ownChange(branch);
+      const ownChecks = h.forge.checks.bind(h.forge) as (
+        change?: { number?: number },
+        moved?: unknown,
+      ) => ReturnType<typeof h.forge.checks>;
+      h.forge.checks = (async (change?: { number?: number }, moved?: unknown) =>
+        change?.number === 8
+          ? {
+              items: [
+                { name: "linux-checks", state: "success" as const },
+                { name: "mac-checks", state: "pending" as const },
+              ],
+            }
+          : ownChecks(change, moved)) as typeof h.forge.checks;
+
+      await repairTurn(h, async () => {
+        await h.declare({ pull: 8 });
+      });
+      seedDelivery(h.tasks, h.taskId, {
+        reviewVerdict: "pass",
+        reviewSha: SECOND,
+        changeLines: { base: "base0000", head: SECOND, added: 240, deleted: 98, at: Date.now() },
+      });
+      await tick();
+
+      // While #8's checks are running, card 1 still shows #7's passed checks and link, and no #8 lines.
+      const whilePending = stripOf(h.cards().find((c) => c.id === h.card.id));
+      expect(whilePending).toContain('href="https://github.com/o/r/pull/7"');
+      expect(whilePending).not.toContain("pull/8");
+      expect(whilePending).toContain(CHECK_WORDS.green);
+      expect(whilePending).not.toContain(CHECK_WORDS.pending);
+      expect(whilePending).toContain(`Passed ${APPROVED.slice(0, 7)}`);
+      expect(whilePending).not.toContain('data-fact="lines"');
+      expect(whilePending).not.toContain("+240");
+
+      // #8's checks pass and card 2 goes up for #8.
+      h.forge.checks = (async (change?: { number?: number }, moved?: unknown) =>
+        change?.number === 8
+          ? {
+              items: [
+                { name: "linux-checks", state: "success" as const },
+                { name: "mac-checks", state: "success" as const },
+                { name: "windows-checks", state: "success" as const },
+              ],
+            }
+          : ownChecks(change, moved)) as typeof h.forge.checks;
+      await repairTurn(h, async () => {
+        await h.declare({});
+      });
+      const review8 = h.tasks
+        .get(h.taskId)
+        ?.delivery?.mergeReviews?.find((entry) => entry.number === 8);
+      await repairTurn(h, async () => {
+        await h.specs[0]?.onCard?.({
+          requiredActions: [],
+          title: "Second pull request ready",
+          body: "<p>The label fix is ready.</p>",
+          actions: [
+            {
+              id: "merge",
+              label: "Merge",
+              default: true,
+              effect: { kind: "merge", review: review8?.id ?? "", after: "continue" },
+            },
+            { id: "not-now", label: "Not now" },
+          ],
+        });
+      });
+      await tick();
+
+      const card1 = h.cards().find((c) => c.id === h.card.id);
+      const card2 = h.cards().find((c) => c.title === "Second pull request ready");
+      const strip1 = stripOf(card1);
+      const strip2 = stripOf(card2);
+
+      expect(strip1).toContain('href="https://github.com/o/r/pull/7"');
+      expect(strip1).not.toContain("pull/8");
+      expect(strip1).toContain(`Passed ${APPROVED.slice(0, 7)}`);
+      expect(strip1).not.toContain('data-fact="lines"');
+
+      expect(strip2).toContain('href="https://github.com/o/r/pull/8"');
+      expect(strip2).not.toContain("pull/7");
+      expect(strip2).toContain("3 passed");
+      expect(strip2).toContain(`Passed ${SECOND.slice(0, 7)}`);
+      expect(strip2).toContain("+240");
+
+      // Card 1's Merge button still merges #7.
+      h.supervisor.cardActions.act(h.card.id, "merge");
+      await vi.waitFor(() => expect(h.forge.merges).toEqual([APPROVED]));
+      expect(h.authorization()?.target.prNumber).toBe(7);
     });
   });
 });

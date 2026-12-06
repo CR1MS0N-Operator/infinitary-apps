@@ -3,7 +3,7 @@ import * as m from "@shared/i18n/messages.generated";
 import type { IntegrationConnection } from "./binding";
 import { IntegrationRefusal } from "./serviceTypes";
 import type { IntegrationConnectionRefs, IntegrationSettingsStore } from "./store";
-import { actionSignature } from "./yeses";
+import { actionSignature, signatureHolds } from "./yeses";
 
 type ConnectionRow = { connection: IntegrationConnection; ref: string };
 
@@ -68,7 +68,9 @@ export function reconcileRows(store: IntegrationSettingsStore, rows: ConnectionR
   const valid: Record<string, Record<string, string>> = {};
   for (const row of rows)
     for (const spec of row.connection.actions) {
-      if (all[row.ref]?.[spec.name] === actionSignature(spec)) {
+      const kept = all[row.ref]?.[spec.name];
+      // A yes kept under the action's earlier wording is saved again under its current one.
+      if (kept !== undefined && signatureHolds(spec, kept)) {
         const actions = valid[row.ref] ?? {};
         actions[spec.name] = actionSignature(spec);
         valid[row.ref] = actions;

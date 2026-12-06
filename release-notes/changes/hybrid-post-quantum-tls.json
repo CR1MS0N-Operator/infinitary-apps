@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "hybrid-post-quantum-tls",
+      "reason": "Every TLS connection the app makes or accepts now offers the hybrid X25519MLKEM768 key exchange first, with X25519 for a peer without it; connections behave as before and nothing a person sees changes."
+    }
+  ]
+}

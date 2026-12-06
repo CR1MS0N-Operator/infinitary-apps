@@ -1,4 +1,8 @@
 {
+  "projectsContributionBuildLocally": {
+    "plural": "count",
+    "other": "{project} 中的 {count} 个任务现在改为在本地构建，不创建拉取请求。"
+  },
   "projectsHost": "项目的托管平台",
   "projectsMoveAfterNew": "单独的项目（{key}）",
   "projectsMoveAfterRevive": "重新成为单独的项目（{key}）",
@@ -15,6 +19,10 @@
   "projectsMoveColumnNow": "当前项目",
   "projectsMoveColumnRepository": "仓库",
   "projectsMoveDirections": "为 {project} 中任一仓库保存的指引，之后会作用于其中每个仓库，包括这些仓库。",
+  "projectsMoveFileRules": {
+    "plural": "count",
+    "other": "移动的仓库文件中的 {count} 项自动化会以关闭状态移到 {project}，请在那里重新打开。"
+  },
   "projectsMoveFinishedTasks": {
     "plural": "count",
     "other": "{count} 项已完成的任务随之移动，编号不变。"
@@ -38,5 +46,24 @@
   },
   "projectsMoveTitleInto": "把 {repositories} 移入 {project}？",
   "projectsMoveTitleOwn": "把 {repositories} 移入一个单独的项目？",
-  "projectsSetupLeftFolder": "它的文件夹还在你的项目文件夹中，所以添加时会关联这个文件夹，而不是再克隆一份。"
+  "projectsSetupBatchAdd": "添加项目",
+  "projectsSetupBatchLead": "你的大副请求添加以下项目。取消勾选想跳过的项目，或展开某一行修改其设置。点击“添加项目”之前，不会更改任何内容。",
+  "projectsSetupBatchListLegend": "要添加的项目",
+  "projectsSetupBatchSuggested": "建议",
+  "projectsSetupBatchTitle": {
+    "plural": "count",
+    "other": "添加 {count} 个项目？"
+  },
+  "projectsSetupBatchWork": "添加完成后，你的大副会开始这项工作：{work}",
+  "projectsSetupDeliveryDirectPr": "拉取请求",
+  "projectsSetupDeliveryLocalOnly": "本地合并",
+  "projectsSetupDeliveryQueuePr": "批量拉取请求",
+  "projectsSetupLeftFolder": "它的文件夹还在你的项目文件夹中，所以添加时会关联这个文件夹，而不是再克隆一份。",
+  "projectsSetupWorkLead": "点击“开始”会将 {name} 添加到你的项目，并由一名船员开始这项工作。在你点击“开始”之前，不会更改任何内容。",
+  "projectsSetupWorkLeadInto": "点击“开始”会将仓库 {name} 添加到 {project}（编号前缀 {key}），并由一名船员开始这项工作。在你点击“开始”之前，不会更改任何内容。",
+  "projectsSetupWorkStart": "开始",
+  "projectsSetupWorkSuggested": "建议设置 · {delivery} · {autonomy} · {care}",
+  "projectsSetupWorkTitleClone": "在 {name} 的克隆中{work}？",
+  "projectsSetupWorkTitleFolder": "在 {name} 中{work}？",
+  "projectsSetupWorkTitleNew": "在新项目中{work}？"
 }

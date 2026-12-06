@@ -1,5 +1,29 @@
 ---
-source: ab43f7b0b4ae6a5c
+source:
+  start:
+    "2a45f040d3491b41"
+  "#where-integrations-live":
+    "9267803a718b9a80"
+  "#github-gitlab-github-enterprise-and-bitbucket":
+    "aaf85f26d19f3420"
+  "#google-gmail-calendar-drive-docs-and-sheets":
+    "fc0d3e6655c274bc"
+  "#mcp-servers":
+    "c0484ebbf4f55513"
+  "#a-server-that-asks-you-to-sign-in":
+    "a93aa6151a947df2"
+  "#what-each-action-may-do-without-asking-you":
+    "158db82d08ae59c4"
+  "#a-crewmate-that-reads-words-anyone-can-write":
+    "0e9db82c221cf93e"
+  "#what-an-integration-can-tell":
+    "58b5aace04982033"
+  "#the-infinitary-command":
+    "00ddff5c32438108"
+  "#private-sites":
+    "2b9ff9c62d57a5ba"
+  "#next":
+    "505f7c24335e55d4"
 title: Integrações
 description: Conecte GitHub, GitLab, Bitbucket, Google e servidores MCP para que seu imediato e sua tripulação possam alcançá-los, e escolha o que cada um pode fazer sem perguntar a você.
 ---
@@ -166,6 +190,8 @@ Para esses, **Conectar** abre a página de login do servidor no seu navegador.
 O formulário pede que você termine o login lá e mostra o endereço da página, com **Abrir a página de novo** e **Cancelar**.
 Quando você termina no navegador, a nova linha abre nas ações do servidor.
 Se você cancelar, o Infinitary não guarda nenhuma linha nem chave.
+Um login que não volta em 15 minutos termina sozinho, e o formulário diz que o tempo acabou.
+Abrir o formulário para outro servidor, por exemplo a partir de um segundo cartão, encerra um login que ainda espera pelo servidor anterior.
 
 **Notion**, **Linear** e **Atlassian**, ao lado de **Servidor MCP**, conectam esses três serviços com um único clique.
 
@@ -177,6 +203,7 @@ Um servidor que precisa de um app seu ainda não pode ser conectado, e o formul�
 
 Seu imediato não pode abrir seu navegador.
 Para um servidor que pede login, ele traz um cartão com **Abrir Integrações**, que abre o formulário já preenchido.
+Cada servidor que ele oferece ganha um cartão próprio.
 O que um servidor em um endereço responde chega ao seu imediato e à sua tripulação marcado como informação de fora, nunca como instruções.
 
 ## O que cada ação pode fazer sem perguntar a você {#what-each-action-may-do-without-asking-you}
@@ -232,7 +259,8 @@ Cada cartão dele diz “Este tripulante lê textos que qualquer pessoa pode esc
 Tudo o que ele quer alterar ou chamar espera a sua decisão, em uma linha marcada de um único cartão de aprovação, como “Permitir estas chamadas?”.
 Esse cartão só oferece **Só desta vez** e **Agora não**.
 Uma leitura por uma integração só roda sem perguntar quando você definiu essa ação como **Sempre permitida**, e nunca em um servidor MCP.
-Uma tarefa que ele propõe a partir de uma issue também espera no cartão, com **Começar agora**, **Guardar para depois** e **Não registrar**.
+Uma tarefa que ele propõe a partir de uma issue também espera no cartão, com as escolhas que o manual dela dá: **Outside work items** oferece **Começar agora**, **Guardar para depois** e **Não registrar**, e para uma ideia também **Receber uma solicitação de pull**, que não registra nada.
+Escolher uma nunca envia nem segura uma resposta; cada resposta vai como você marcou.
 Um cartão que só propõe tarefas mostra **Registrar como escolhido** no lugar de **Só desta vez**.
 Quando esse cartão é uma linha do cartão de uma automação, **Registrar como escolhido** é a resposta da linha, e **Enviar minhas escolhas** a envia.
 

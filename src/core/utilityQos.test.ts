@@ -35,11 +35,17 @@ describe("atUtilityQos", () => {
       const command = atUtilityQos("/bin/sleep", ["30"]);
       const child = spawn(command.file, command.args, { stdio: "ignore" });
       try {
-        await new Promise((resolve) => setTimeout(resolve, 200));
-        const name = execFileSync("ps", ["-o", "comm=", "-p", String(child.pid)], {
-          encoding: "utf8",
-        }).trim();
-        expect(name).toMatch(/sleep$/);
+        // taskpolicy holds the pid until it execs the program: wait for that, however long a
+        // loaded machine takes to get there. Run as a child instead, the pid never names sleep.
+        await expect
+          .poll(
+            () =>
+              execFileSync("ps", ["-o", "comm=", "-p", String(child.pid)], {
+                encoding: "utf8",
+              }).trim(),
+            { timeout: 3_000 },
+          )
+          .toMatch(/sleep$/);
       } finally {
         child.kill("SIGTERM");
       }

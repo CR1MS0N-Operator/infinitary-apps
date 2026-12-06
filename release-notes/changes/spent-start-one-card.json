@@ -1,0 +1,18 @@
+{
+  "entries": [
+    {
+      "id": "spent-start-one-card",
+      "kind": "fix",
+      "area": "tasks",
+      "title": "A spent allowance stops work with one card that holds your answer",
+      "body": "When a subscription's allowance for a level runs out and tasks cannot start, the reason now names that allowance, when it resets and which signed-in models still have room, instead of asking you to sign in. One card per computer and level lists every task it stopped and offers to run them on a model with room. Your choice also covers later work it stops there until the reset, so the same question does not come back for each task.",
+      "picture": {
+        "dark": "spent-start-one-card-dark.webp",
+        "light": "spent-start-one-card-light.webp",
+        "alt": "A card says Claude used up its allowance for hard tasks on Mac mini, lists three stopped tasks and offers Run on Claude Haiku 5.5, Run on GPT-5.5 and Leave them"
+      },
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

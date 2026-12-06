@@ -99,6 +99,20 @@ describe("createEventSeam", () => {
     expect(activityRun()).toBe("run-1");
   });
 
+  it("passes the started task id to attachFirstLaunch on task_started", () => {
+    const { broadcastEvent, attachFirstLaunch } = seam();
+    const started: string[] = [];
+    attachFirstLaunch((taskId) => started.push(taskId));
+    broadcastEvent({
+      type: "task_started",
+      taskId: "task-1",
+      title: "Fix the login page",
+      machineId: "local",
+      crewmate: "worker",
+    });
+    expect(started).toEqual(["task-1"]);
+  });
+
   it("takes a run's line away when the run came back where it started", () => {
     const { broadcastEvent, activityRun, lines } = seam();
     broadcastEvent({ type: "firstmate_note", text: "Before the run." });

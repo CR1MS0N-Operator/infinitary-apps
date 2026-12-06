@@ -8,6 +8,7 @@ import {
   openOutcome,
   type ReopenProgress,
   reopenedSpec,
+  routedSpec,
 } from "./placedSpecs";
 
 const STARTER = { provider: "openai-codex", id: "gpt-6.1-starter" };
@@ -142,7 +143,49 @@ it("asks a computer for Max only when it lists the change, and Extra high otherw
     speed: false,
     roster: { browsers: false },
     takes: takes(changes),
+    project: null,
   });
   expect(askedSpec("pi", held, there(["reasoning-max"])).thinking).toEqual({ level: "max" });
   expect(askedSpec("pi", held, there([])).thinking).toEqual({ level: "xhigh" });
+});
+
+// The captain's account Use on ask (docs/subscriptions-tab.md, "Use on"): a computer that runs
+// work binds no account of its own whose Use on leaves out the task's project, so the spec the
+// home asks it to open names that project, and a spec routed again onto another model keeps it.
+it("names the task's project on the spec a computer opens, and keeps it when the spec is routed again", () => {
+  const held = {
+    binding: { backend: "pi", runtime: {} },
+    model: STARTER,
+    thinking: { level: "medium" },
+    instructions: { base: "Fix the footer." },
+    tools: [{ name: "report" }],
+    shape: { turns: "rolling", record: {} },
+  } as unknown as HeldSpec;
+  const takes: OpenTakes = {
+    takesStops: () => false,
+    takesKeeps: () => undefined,
+    takesIntegrations: () => false,
+    takesFiles: () => false,
+    takesSecrets: () => false,
+    takesSecretUses: () => false,
+    takesSecretAsks: () => false,
+    takesSecretBrings: () => false,
+    listsChange: () => false,
+  };
+  const there = (project: string | null) => ({
+    deviceId: "mac",
+    resume: undefined,
+    speed: false,
+    roster: { browsers: false },
+    takes,
+    project,
+  });
+  const opened = askedSpec("pi", held, there("proj-acme"));
+  expect(opened.binding.project).toBe("proj-acme");
+  expect(askedSpec("pi", held, there(null)).binding.project).toBeNull();
+  const routed = routedSpec(opened, {
+    model: { provider: "zai", id: "glm-5.3" },
+    thinking: { level: "medium" },
+  });
+  expect(routed.binding).toEqual({ backend: "pi", provider: "zai", project: "proj-acme" });
 });

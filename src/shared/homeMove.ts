@@ -149,6 +149,9 @@ export const HOME_ARRIVE_ORDER = "inf:home:arrive";
 export const HOME_ABANDON_ORDER = "inf:home:abandon";
 export const HOME_LOCK_ORDER = "inf:home:lock";
 
+/** A lock's ML-KEM-768 public half, SPKI DER as base64: 1,206 bytes (`standby-secrets-hybrid`). */
+export const LOCK_HALF_KEY_CHARS = 1608;
+
 /**
  * The Secrets crossing in a move (docs/devices.md, "Secrets in a move"): the
  * contract change's name (`src/shared/contract-changes/home-move-secrets.md`).
@@ -212,8 +215,13 @@ export const homeMoveOrders = {
    */
   [HOME_LOCK_ORDER]: {
     effect: "change",
-    request: z.tuple([z.object({ move: homeMoveIdSchema })]),
-    response: z.object({ key: z.string().min(1).max(200).nullable() }),
+    /** `hybrid` asks the lock's ML-KEM half too (`standby-secrets-hybrid`). */
+    request: z.tuple([z.object({ move: homeMoveIdSchema, hybrid: z.boolean().optional() })]),
+    response: z.object({
+      key: z.string().min(1).max(200).nullable(),
+      /** The lock's ML-KEM-768 public half, when asked and this computer keeps one. */
+      pq: z.string().min(1).max(LOCK_HALF_KEY_CHARS).optional(),
+    }),
   },
   /**
    * A move that did not finish: its folder on the destination goes. While its

@@ -76,7 +76,9 @@ test("a signed-out crewmate's task moves to another provider by keys and goes on
   const toName = modelNames([...view.models, ...view.byName])(FIRSTMATE_MODEL_KEY);
   const move = card.getByRole("button", { name: moveLabel(toName), exact: true });
   await expect(move).toBeVisible();
-  await expect(card.getByRole("button", { name: "Open settings", exact: true })).toBeVisible();
+  // The task's account is known, so the card's other button lands on its row.
+  await expect(card.getByRole("button", { name: "Sign in", exact: true })).toBeVisible();
+  await expect(card.getByRole("button", { name: "Open settings", exact: true })).toHaveCount(0);
   const evidence = process.env.FM_TASK_EVIDENCE;
   if (evidence) await regionShot(card, join(evidence, "move-card-after.png"));
   if (process.env.MOVE_TASK_HERO === "1")

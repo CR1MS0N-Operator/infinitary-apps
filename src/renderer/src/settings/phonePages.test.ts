@@ -1,10 +1,13 @@
 import type { AccountView } from "@shared/accounts";
+import { ANTIGRAVITY_PROVIDER_ID } from "@shared/antigravity";
 import { automationRuleSchema, automationRunSchema, eventsWords } from "@shared/automation";
 import { inLanguage } from "@shared/i18n/current";
 import * as m from "@shared/i18n/messages.generated";
+import { repoViewSchema } from "@shared/repos";
 import { deviceSignInsSchema } from "@shared/signIns";
+import { projectViewSchema } from "@shared/tasks";
 import { describe, expect, it } from "vitest";
-import { automationRulePage, intelligencePage } from "./phonePages";
+import { automationRulePage, intelligencePage, projectsPage } from "./phonePages";
 
 /**
  * INF-3563's Intelligence page groups accounts by the computer they are on
@@ -101,6 +104,28 @@ describe("the phone's Intelligence page with a computer that runs work", () => {
   it("says where a waiting account signs in in the phone's language", () => {
     const { groups } = inLanguage("de", () => page("in-reach"));
     expect(groups[1]?.rows[1]?.signIn).toBe("Anmelden auf Mac mini.");
+  });
+
+  // INF-9071 part 1: phone Intelligence shows Active for an active one-active row,
+  // and keeps the crew-preference star for spread providers.
+  it("shows Active on an active one-active row and keeps the star on spread providers", () => {
+    const { groups } = intelligencePage({
+      accounts: [
+        { ...account("acct_ag1", "Personal"), providerId: ANTIGRAVITY_PROVIDER_ID, pinned: true },
+        { ...account("acct_ag2", "Work"), providerId: ANTIGRAVITY_PROVIDER_ID, pinned: false },
+        { ...account("acct_cx1", "Codex"), providerId: "openai-codex", pinned: true },
+      ],
+      snapshot: null,
+      providers,
+      devices: [],
+      firstmateAccount: null,
+      home: "Studio",
+      now: NOW,
+    });
+    const rows = groups[0]?.rows ?? [];
+    expect(rows.find((row) => row.id === "acct_ag1")?.marks).toEqual(["Active"]);
+    expect(rows.find((row) => row.id === "acct_ag2")?.marks).toEqual([]);
+    expect(rows.find((row) => row.id === "acct_cx1")?.marks).toEqual(["✱"]);
   });
 });
 
@@ -202,5 +227,179 @@ describe("the phone's page of an event rule that says what it waits for", () => 
       `${WAITS_FOR}. ${m.automationWaitsForNote()}`,
     );
     expect(review?.save).toMatchObject({ enable: true, spec: { waitsFor: WAITS_FOR } });
+  });
+});
+
+/**
+ * A draft from a repository's files was not set up by the first mate, so its
+ * page names its file and never says it was (docs/project-files.md, "In
+ * Settings and on the phone"). Fixture: a rule as the home lists a file
+ * rule's draft, parsed by the published schema.
+ */
+describe("the phone's page of a draft from a repository's files", () => {
+  it("names its file and commit, and does not say the first mate set it up", () => {
+    const rule = automationRuleSchema.parse({
+      id: "rule_weekly",
+      name: "Weekly summary",
+      state: "draft",
+      spec: { kind: "weekly", days: [5], hour: 16, minute: 0, timeZone: "America/Los_Angeles" },
+      prompt: "Sum up what merged this week and what still waits.",
+      revision: 1,
+      nextFire: null,
+      lastFired: null,
+      captainRequested: false,
+      when: "Fridays at 4:00 PM",
+      source: {
+        repoId: "repo-harbour",
+        repository: "harbour",
+        json: ".infinitary/rules/weekly-summary.json",
+        md: ".infinitary/rules/weekly-summary.md",
+        commit: "35d8cfbed0331dcbd0768a72b2d3a3e616ba5291",
+      },
+    });
+    const { notes } = automationRulePage({
+      rule,
+      dates: [],
+      runs: [],
+      projects: [],
+      integrations: null,
+      home: "Studio",
+      now: NOW,
+    });
+    expect(notes).toContain("From harbour/.infinitary/rules/weekly-summary.md at 35d8cfb");
+    expect(notes).not.toContain(m.settingsPhoneByFirstMate());
+  });
+});
+
+// INF-8221's plan, its project-file-settings part: a rigor a repository's own
+// settings file sets reads without a choice, naming the file, as on the computer.
+describe("the phone's project page for a repository whose file sets its rigor", () => {
+  const harbour = (fileSettings?: object) =>
+    repoViewSchema.parse({
+      id: "repo-harbour",
+      name: "harbour",
+      path: "/Users/sam/Projects/harbour",
+      setupKind: "clone",
+      kind: "project",
+      origin: "https://github.com/sam/harbour.git",
+      host: { kind: "github", name: null },
+      delivery: "direct-pr",
+      autonomy: false,
+      rigor: fileSettings ? "reviewed" : "quick",
+      runsOn: null,
+      ...(fileSettings ? { fileSettings } : {}),
+    });
+  const rigorRow = (repo: ReturnType<typeof harbour>) =>
+    projectsPage({ repos: [repo], folder: null, devices: null, home: "Mac mini" }).projects[0]
+      ?.rigor;
+
+  it("shows the file's rigor fixed, with the file and commit, and the app's own choices otherwise", () => {
+    const commit = "dc078f1a2b3c4d5e6f708192a3b4c5d6e7f80912";
+    expect(
+      rigorRow(
+        harbour({
+          commit,
+          settings: { rigor: "reviewed" },
+          saved: { scope: null, rigor: "quick", requireChecks: true },
+        }),
+      ),
+    ).toEqual({
+      title: "Rigor",
+      description:
+        "From .infinitary/settings.json at dc078f1. Change that file on the default branch to change this.",
+      fixed: "Careful",
+      value: "reviewed",
+      choices: [],
+    });
+    expect(rigorRow(harbour())).toMatchObject({ value: "quick", choices: expect.any(Array) });
+    expect(rigorRow(harbour())?.fixed).toBeUndefined();
+    expect(rigorRow(harbour())?.choices).toHaveLength(3);
+  });
+});
+
+// The captain's account Use on ask: the phone mirrors the computer's quiet
+// tag on a limited account and the project's read-only Accounts row.
+describe("the phone's pages once an account's Use on limits it to some projects", () => {
+  const harbour = repoViewSchema.parse({
+    id: "repo-harbour",
+    name: "harbour",
+    path: "/Users/sam/Projects/harbour",
+    setupKind: "clone",
+    kind: "project",
+    origin: "https://github.com/sam/harbour.git",
+    host: { kind: "github", name: null },
+    delivery: "direct-pr",
+    autonomy: false,
+    rigor: "standard",
+    runsOn: null,
+  });
+  const harbourProject = projectViewSchema.parse({
+    id: "proj-harbour",
+    key: "HAR",
+    name: "harbour",
+    repo: { id: "repo-harbour", name: "harbour", delivery: "direct-pr", autonomy: false },
+    archived: false,
+    counts: { needsYou: 0, waitingOnYou: 0, open: 0, active: 0, doneRecent: 0 },
+  });
+  const work = account("acct_work", "Work", { useOn: ["proj-other"] });
+  const personal = account("acct_personal", "Personal");
+  const projectNotes = (accounts: AccountView[]) =>
+    projectsPage({
+      repos: [harbour],
+      projects: [harbourProject],
+      folder: null,
+      devices: [mini("in-reach")],
+      accounts,
+      home: "Studio",
+    }).projects[0]?.notes;
+
+  it("tags the limited account's row with its count of projects", () => {
+    const rows = intelligencePage({
+      accounts: [work, personal],
+      snapshot: null,
+      providers,
+      devices: [],
+      firstmateAccount: null,
+      home: "Studio",
+      now: NOW,
+    }).groups[0]?.rows;
+    expect(rows?.map((row) => [row.name, row.marks])).toEqual([
+      ["Work", ["1 project"]],
+      ["Personal", []],
+    ]);
+  });
+
+  it("names the accounts a project may use, a computer's with where it is, once any is limited", () => {
+    expect(projectNotes([work, personal])).toEqual([
+      {
+        text: "Accounts: Codex Personal, Codex Builder on Mac mini and Codex Spare on Mac mini",
+        warn: false,
+      },
+    ]);
+    expect(projectNotes([personal])).toEqual([]);
+  });
+
+  it("says the work waits when no account may run the project", () => {
+    const limited = deviceSignInsSchema.parse({
+      deviceId: "mini",
+      name: "Mac mini",
+      onThisMac: false,
+      reach: "in-reach",
+      signIns: {
+        providers,
+        accounts: [account("acct_m1", "Builder", { useOn: ["proj-other"] })],
+        quota: { generatedAt: new Date(NOW).toISOString(), fetchedAt: NOW, providers: [] },
+      },
+    });
+    expect(
+      projectsPage({
+        repos: [harbour],
+        projects: [harbourProject],
+        folder: null,
+        devices: [limited],
+        accounts: [work],
+        home: "Studio",
+      }).projects[0]?.notes,
+    ).toEqual([{ text: m.settingsProjectsAccountsNone(), warn: true }]);
   });
 });

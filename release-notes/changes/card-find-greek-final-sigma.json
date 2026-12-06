@@ -1,0 +1,14 @@
+{
+  "entries": [
+    {
+      "id": "card-find-greek-final-sigma",
+      "kind": "fix",
+      "area": "cards",
+      "title": "Find in a card matches Greek words typed in lowercase",
+      "body": "Finding a Greek word in a card now matches it whether it is written in capitals or in lowercase with a final ς. Before, typing λόγος found nothing where the card showed ΛΟΓΟΣ.",
+      "noPicture": "The fix shows only as the match and count card Find already draws, so a picture would look the same as any other find.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

@@ -27,8 +27,8 @@ import { reportLine, taskKey } from "./rails";
  * account"). The real client meets the vendor's organisation refusal and
  * types it; the app records it on the account, pauses the crewmate without
  * spending a turn, and tells the Firstmate once. The refusal clears only
- * when a fact changes - here the machine's Claude login becomes another
- * account, as when the person signs in to a different one in Claude Code -
+ * when a fact changes - here the login in the account's own folder becomes
+ * another account, as when the person signs that folder in to a different one -
  * and then the kept guidance goes out as one turn and the Firstmate hears
  * that the refusal ended.
  *
@@ -119,7 +119,7 @@ test("a crewmate its organisation refuses waits without a turn, is told once, an
     launched = undefined;
     expect(crewTurns()).toHaveLength(1);
 
-    // 3. The machine's Claude login is another account now, and Claude
+    // 3. The account's own folder holds another login now, and Claude
     // answers it: the refusal clears at boot, the Firstmate hears it end,
     // and the kept guidance goes out as one turn.
     mockProvider.refuseClaude(false);

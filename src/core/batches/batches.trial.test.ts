@@ -1,4 +1,9 @@
-import { BATCH_STATUS_WORDS, type BatchChange } from "@shared/batches";
+import {
+  BATCH_STATUS_WORDS,
+  type BatchChange,
+  repairFixesOf,
+  repairTrialOf,
+} from "@shared/batches";
 import { formatTime } from "@shared/i18n/format";
 import { describe, expect, it } from "vitest";
 import { failed, id, passed, REPO, running, setup } from "../../../tests/helpers/batchesHarness";
@@ -84,7 +89,7 @@ describe("a held batch's early run with its declared fix", () => {
 
     await confirm(home, FIX);
 
-    const trial = home.open().trial;
+    const trial = repairTrialOf(home.record());
     expect(trial).toMatchObject({ task: FIX.taskId, version: FIX.head, base: held.base });
     expect(trial?.members.map((member) => member.taskId)).toEqual([
       "t-parser",
@@ -119,7 +124,7 @@ describe("a held batch's early run with its declared fix", () => {
   it("merges the run's exact commit once the fix is approved at that version and the run passed, and the line waits for the gap", async () => {
     const { home, held } = await heldWithFix();
     await confirm(home, FIX);
-    const trial = home.open().trial;
+    const trial = repairTrialOf(home.record());
     home.host.report([passed("build"), passed("unit-tests")]);
     home.host.ready("clean");
     await home.pass();
@@ -139,7 +144,7 @@ describe("a held batch's early run with its declared fix", () => {
     expect(home.heard.settled.flat()).toEqual(
       expect.arrayContaining(["t-parser", "t-export", "t-fix"]),
     );
-    expect(home.record().fixes ?? []).toEqual([]);
+    expect(repairFixesOf(home.record())).toEqual([]);
     // The line did not join, and waits for the project's batch gap from when the held batch formed.
     expect(home.record().open).toBeUndefined();
     expect(home.record().line.map((change) => change.taskId)).toEqual(["t-legend"]);
@@ -159,14 +164,14 @@ describe("a held batch's early run with its declared fix", () => {
   it("waits for the run when the fix is approved while it still runs, and merges it as it is once it passes", async () => {
     const { home, held } = await heldWithFix();
     await confirm(home, FIX);
-    const trial = home.open().trial;
+    const trial = repairTrialOf(home.record());
     const pushes = home.heard.pushes.length;
     home.host.report([passed("build"), running("unit-tests")]);
 
     await home.approve(FIX);
     await home.pass();
 
-    expect(home.open().trial).toEqual(trial);
+    expect(repairTrialOf(home.record())).toEqual(trial);
     expect(home.open()).toMatchObject({ head: held.head, hold: { head: held.head } });
     expect(home.heard.pushes).toHaveLength(pushes);
     expect(home.host.merges).toEqual([]);
@@ -211,7 +216,7 @@ describe("a held batch's early run with its declared fix", () => {
     expect(home.open().members.find((member) => member.taskId === "t-fix")?.head).toBe(
       FIX_AGAIN.head,
     );
-    expect(home.open().trial).toBeUndefined();
+    expect(repairTrialOf(home.record())).toBeUndefined();
   });
 
   it("keeps the hold when the run fails, tells the fix's crewmate once, and stays held when that version is approved anyway", async () => {
@@ -239,13 +244,13 @@ describe("a held batch's early run with its declared fix", () => {
   it("starts a new run for a new version of the fix in place of the earlier one", async () => {
     const { home, held } = await heldWithFix();
     await confirm(home, FIX);
-    const first = home.open().trial?.head;
+    const first = repairTrialOf(home.record())?.head;
     home.host.report([passed("build"), failed("unit-tests")]);
     await home.pass();
 
     await confirm(home, FIX_AGAIN);
 
-    const trial = home.open().trial;
+    const trial = repairTrialOf(home.record());
     expect(trial).toMatchObject({ version: FIX_AGAIN.head });
     expect(trial?.head).not.toBe(first);
     expect(trial?.failed).toBeUndefined();
@@ -280,7 +285,7 @@ describe("a held batch's early run with its declared fix", () => {
     await home.batches.withdraw(REPO, EXPORT.taskId);
     await home.pass();
 
-    expect(home.open().trial).toBeUndefined();
+    expect(repairTrialOf(home.record())).toBeUndefined();
     expect(home.host.merges).toEqual([]);
     expect(home.members()).not.toContain("t-export");
     expect(home.open().head).not.toBe(held.head);
@@ -291,7 +296,7 @@ describe("a held batch's early run with its declared fix", () => {
     older.home.builtOn.set(FIX.head, "e4d3c2b1a0f9e8d7c6b5a4938271605f4e3d2c1b");
     const olderPushes = older.home.heard.pushes.length;
     await confirm(older.home, FIX);
-    expect(older.home.open().trial).toBeUndefined();
+    expect(repairTrialOf(older.home.record())).toBeUndefined();
     expect(older.home.heard.pushes).toHaveLength(olderPushes);
 
     // A rerun declared passed for the failed check, while another check fails at that version.
@@ -302,7 +307,7 @@ describe("a held batch's early run with its declared fix", () => {
     expect(rerun.home.open().hold).toMatchObject({ reason: "checks", checks: ["lint"] });
     const rerunPushes = rerun.home.heard.pushes.length;
     await confirm(rerun.home, FIX);
-    expect(rerun.home.open().trial).toBeUndefined();
+    expect(repairTrialOf(rerun.home.record())).toBeUndefined();
     expect(rerun.home.heard.pushes).toHaveLength(rerunPushes);
 
     const home = setup();
@@ -317,7 +322,7 @@ describe("a held batch's early run with its declared fix", () => {
     expect(await home.batches.declareFix(REPO, FIX.taskId, FIX.head)).toBeUndefined();
     const pushes = home.heard.pushes.length;
     await confirm(home, FIX);
-    expect(home.open().trial).toBeUndefined();
+    expect(repairTrialOf(home.record())).toBeUndefined();
     expect(home.heard.pushes).toHaveLength(pushes);
   });
 
@@ -329,12 +334,12 @@ describe("a held batch's early run with its declared fix", () => {
     async (_part, words) => {
       const { home, held } = await heldWithFix();
       await confirm(home, FIX);
-      const trial = home.open().trial;
+      const trial = repairTrialOf(home.record());
 
       await home.batches.revise(REPO, { ...EXPORT, ...words });
       await home.pass();
 
-      expect(home.open().trial).toBeUndefined();
+      expect(repairTrialOf(home.record())).toBeUndefined();
       expect(home.members()).toEqual(["t-parser", "t-export"]);
       expect(home.open().members.at(-1)).toMatchObject(words);
       expect([held.head, trial?.head]).not.toContain(home.open().head);
@@ -354,13 +359,13 @@ describe("a held batch's early run with its declared fix", () => {
 
     expect(home.host.merges).toEqual([expect.objectContaining({ number: 31, head: held.head })]);
     expect(home.place(EXPORT)).toMatchObject({ state: "merged" });
-    expect(home.record().fixes).toEqual([FIX.taskId]);
+    expect(repairFixesOf(home.record())).toEqual([FIX.taskId]);
   });
 
   it("takes a generated commit the checks add on the run as the run's commit, and merges it at the fix's approval", async () => {
     const { home } = await heldWithFix();
     await confirm(home, FIX);
-    const ran = home.open().trial?.head as string;
+    const ran = repairTrialOf(home.record())?.head as string;
     const branch = home.open().branch;
     const pushedByChecks = id("generated by the checks");
     home.host.generated.set(pushedByChecks, { parent: ran, title: "chore: regenerate files" });
@@ -368,7 +373,7 @@ describe("a held batch's early run with its declared fix", () => {
 
     await home.pass();
 
-    const trial = home.open().trial;
+    const trial = repairTrialOf(home.record());
     expect(trial?.generated).toBeDefined();
     expect(trial?.head).toBe(trial?.generated);
     expect(home.host.branches.get(branch)).toBe(trial?.head);
@@ -393,7 +398,7 @@ describe("a held batch's early run with its declared fix", () => {
     await home.pass();
 
     expect(home.host.merges).toEqual([]);
-    expect(home.open().trial).toBeUndefined();
+    expect(repairTrialOf(home.record())).toBeUndefined();
     expect(home.members()).toEqual(["t-parser", "t-export", "t-fix"]);
     expect(home.record().line.map((change) => change.taskId)).toEqual(["t-legend"]);
   });
@@ -401,7 +406,7 @@ describe("a held batch's early run with its declared fix", () => {
   it("ends a failed run's failure once its checks pass when run again, and merges it at the fix's approval", async () => {
     const { home } = await heldWithFix();
     await confirm(home, FIX);
-    const trial = home.open().trial;
+    const trial = repairTrialOf(home.record());
     home.host.report([passed("build"), failed("unit-tests")]);
     await home.pass();
     expect(home.batches.status(REPO, FIX.taskId, FIX.head)).toMatchObject({ kind: "failed" });
@@ -409,7 +414,7 @@ describe("a held batch's early run with its declared fix", () => {
     home.host.report([passed("build"), passed("unit-tests")]);
     home.host.ready("clean");
     await home.pass();
-    expect(home.open().trial?.failed).toBeUndefined();
+    expect(repairTrialOf(home.record())?.failed).toBeUndefined();
     expect(home.batches.status(REPO, FIX.taskId, FIX.head)).not.toMatchObject({ kind: "failed" });
 
     await home.approve(FIX);
@@ -455,5 +460,105 @@ describe("a held batch's early run with its declared fix", () => {
     expect(home.members()).toEqual(["t-parser", "t-export", "t-fix"]);
     expect(home.record().line.map((change) => change.taskId)).toEqual(["t-legend"]);
     expect(home.open().hold).toBeUndefined();
+  });
+
+  // Intent: INF-9435 approved plan part 2 (absorbs INF-5323): startTrial records the same
+  // refusal instead of returning silently when the confirmed fix cannot be carried.
+  it("records a refusal and wakes once instead of returning silently when startTrial cannot carry the fix", async () => {
+    const { home, held } = await heldWithFix();
+    home.conflicting.add(FIX.taskId);
+    const pushesBefore = home.heard.pushes.length;
+
+    await confirm(home, FIX);
+    await confirm(home, FIX);
+
+    expect(home.heard.pushes).toHaveLength(pushesBefore);
+    expect(repairTrialOf(home.record())).toBeUndefined();
+    expect(home.open().hold?.head).toBe(held.head);
+    expect(
+      home.record().repairSet?.fixes.find((f) => f.taskId === FIX.taskId)?.refusal,
+    ).toMatchObject({
+      head: FIX.head,
+      reason: expect.stringContaining("no longer combines"),
+    });
+    expect(home.batches.status(REPO, FIX.taskId, FIX.head)).toMatchObject({
+      kind: "failed",
+      words: expect.stringContaining("Could not be carried in the held batch"),
+    });
+    expect(home.heard.repairRefused).toHaveLength(1);
+    expect(home.heard.repairRefused[0]).toMatchObject({
+      kind: "fix",
+      taskId: FIX.taskId,
+      head: FIX.head,
+      trial: true,
+    });
+  });
+
+  // When a held member's approval ends while an early run is running, a passing
+  // run with the fix approved must not promote and silently drop that member.
+  it("keeps the batch held without promoting when a held member's approval ended during an early run", async () => {
+    const { home, held } = await heldWithFix();
+    await confirm(home, FIX);
+    const pushesAfterTrial = home.heard.pushes.length;
+
+    // Member's approval ends while the early run is running; then the run passes and FIX is approved.
+    home.approvals.delete(EXPORT.taskId);
+    await home.pass();
+    expect(
+      home.record().repairSet?.members.find((m) => m.taskId === EXPORT.taskId)?.refusal?.cause,
+    ).toBe("approval");
+
+    home.host.report([passed("build"), passed("unit-tests")]);
+    home.host.ready("clean");
+    await home.approve(FIX);
+    await home.pass();
+
+    expect(home.host.merges).toEqual([]);
+    expect(home.heard.pushes).toHaveLength(pushesAfterTrial);
+    expect(home.open().hold?.head).toBe(held.head);
+    expect(home.open().members.map((m) => m.taskId)).toEqual(["t-parser", "t-export"]);
+
+    // Re-approving the held member clears the approval refusal and lets the passing run promote and merge.
+    await home.approve(EXPORT);
+    await home.pass();
+    expect(home.record().open).toBeUndefined();
+    expect(home.record().receipts.map((r) => r.taskId)).toEqual(["t-parser", "t-export", "t-fix"]);
+  });
+
+  // When a joined fix holds an active combine refusal (batch held after a moved
+  // default branch), confirming a new fix version must not start an early run (which would
+  // combine the old and new fix versions together and move the refusal, causing a second wake).
+  it("skips an early run and keeps the hold when a new fix version is confirmed while a joined fix refusal stands", async () => {
+    const { home, held } = await heldWithFix();
+    // Approve FIX so it joins and releases the hold, then main moves and FIX conflicts.
+    await home.approve(FIX);
+    await home.pass();
+    expect(home.open().hold).toBeUndefined();
+    const headWithFix = home.open().head;
+
+    home.conflicting.add(FIX.taskId);
+    home.host.report([passed("build"), passed("unit-tests")]);
+    home.host.ready("behind");
+    await home.pass();
+    expect(home.open().hold?.head).toBe(headWithFix);
+    expect(home.heard.repairRefused).toHaveLength(1);
+    const pushesAfterStop = home.heard.pushes.length;
+
+    // Confirm a rebuilt version of FIX on the original held base: startTrial must do nothing.
+    const rebuilt: BatchChange = {
+      ...FIX,
+      head: "9f8e7d6c5b4a39281706f5e4d3c2b1a098765432",
+    };
+    home.builtOn.set(rebuilt.head, held.head);
+    await confirm(home, rebuilt);
+    await home.pass();
+
+    expect(home.heard.pushes).toHaveLength(pushesAfterStop);
+    expect(repairTrialOf(home.record())).toBeUndefined();
+    expect(home.open().hold?.head).toBe(headWithFix);
+    expect(home.record().repairSet?.fixes.find((f) => f.taskId === FIX.taskId)?.refusal?.head).toBe(
+      FIX.head,
+    );
+    expect(home.heard.repairRefused).toHaveLength(1);
   });
 });

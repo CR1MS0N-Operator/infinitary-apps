@@ -51,7 +51,10 @@ Every choice still closes the card immediately; nothing keeps its page running w
 The card's body and scroll stay the same elements as the thread opens: only the surface's columns change.
 Its field moves from above the card's buttons to the thread's foot and keeps the focus through the send and the move, so a second reply is typed straight away (`docs/composer.md`, "The card reply row").
 The card's buttons move with it, under the field: `StackedCard` draws them into the thread column's reply slot (`choicesIn`), so a button plainly carries the field's words, and its keys and Go to the card's buttons still find them there.
+Chat comes with them and ends their row after the default, as on a card alone, and the field's row keeps only the field, with Add files inside it at its left end (the captain, INF-9039: "i wonder why the chat button is not on the right side of the close button?").
+The slot is narrower than the card, so its buttons wrap as one row, the default and Chat together on the last line at the trailing edge.
 A card with a secret's masked fields keeps its buttons under them instead (`EntryView.chatFirst`), so Save sits with the fields it sends and never under the thread's plain field; words left in the thread's field still go with a press.
+With no buttons under the thread's field, Chat sits alone at the right edge of a row under it, as on a card with no buttons, and so it does in a request docked beside a task's browser page.
 The field is the card's one place to write (`docs/card-authoring.md`, "The card's one field"): Enter or Chat sends its words as the reply, and words left in it when the captain clicks a button go with that choice instead.
 The author's answer redraws it at the close-out - see "When a card reaches the stage".
 A refused reply moves nothing and keeps the draft.
@@ -66,13 +69,13 @@ Three facts carry the answer to the agent that might ask again, and one refusal 
   The round's decisions are written when the round starts, so an answer that arrives later shows only on the card.
   The crewmate's card rules add that the approved plan its work is built from settles what it names in the same way (INF-6608's plan, part 5).
 - A builder's report wake names its reviewer's open Review finding cards (`CardThreads.wakeCards`), so the first mate asks nobody for a card already on the captain's screen.
-- `emit_card` refuses a decision whose radio, checkbox or select question repeats one on a closed card the captain answered (`answeredQuestionRefusal`, `answeredQuestion.ts`).
+- `emit_card` refuses a decision whose radio, checkbox or select question repeats one on a closed card the captain answered or declined with the app's Decline (`answeredQuestionRefusal`, `answeredQuestion.ts`; INF-6523, amended by INF-9684 part 3).
   A question repeats when it has the same control name and the same set of option values (`cardChoiceQuestions`, `cardLint.ts`), whatever its title, legend or body say; a Something else row is no option.
-  Only a choice that neither declines nor puts the card off answers it, and only an answer that names the question.
-  The check reads the emitting task's closed cards and, for an independent reviewer or a first mate relaying one, the cards of the builder and every review of it.
-  The refusal shows the earlier card, its legend, options, the choice, the answers and when, an unsafe data reader's words marked as data, and nothing is shown.
-  Only the newest answered card with the question counts, so a question asked again on purpose is settled by its latest answer.
-  The author judges whether the question is the same: when its facts changed, `asks_again` `{ card, why }` names that newest card and the card goes up, opening with the earlier answer and what changed; a different question that only shares the name takes a name of its own.
+  The captain's own Decline (`DECLINE_ACTION_ID`) settles every choice question on the card, whether or not the captain picked an option; a non-Decline choice settles only a question named in its answers, and an author's own declining choice (`declines: true`) and any put-off (`until`) still do not settle it.
+  The check reads the emitting task's closed cards and, across a builder and its independent reviews (`asksAbout`), the cards of the builder and every review of it.
+  The refusal shows the earlier card, its legend, options, when it closed, and either the choice and answers or that the captain declined every choice on that card with any words they typed quoted, an unsafe data reader's card words marked as data, and nothing is shown.
+  Only the newest answered or declined card with the question counts, so a question asked again on purpose is settled by its latest answer or decline.
+  The author judges whether the question is the same: when its facts changed, `asks_again` `{ card, why }` names that newest card and the card goes up, opening with the earlier answer or decline and what changed; a different question that only shares the name takes a name of its own.
   A crewmate on a computer that runs work without the `card-asks-again` change cannot send `asks_again`, so its cards skip this check.
 
 ## When a card reaches the stage
@@ -80,15 +83,17 @@ Three facts carry the answer to the agent that might ask again, and one refusal 
 Captain-approved on a board in two rounds on 2026-09-27 ("ship it", verdict "Ship it as recommended"; the decided design is sections 0, 6 and R2 of `fm3000-card-return-closeout-r1/design-excerpt.md`).
 **One rule for every crewmate card** (the captain's Q1 A and Q5 A): a crewmate's card - new, revised, or answered in its thread - reaches the stage at the crewmate's CLOSE-OUT after its last write.
 A new card's close-out is its next `report`, or its idle (its resumable turn ending), whichever comes first.
+A crewmate's card rules say so, and tell it to report right after a card it raises mid-turn that the captain needs now (INF-8284).
+Showing a card is its arrival too: `show-card` (`inf:cards:show`, `CardService.showOpenCard`) on a new card held off the stage for its close-out, or on a card already on the stage that the stage still draws at an earlier version while its crewmate's edit waits (the captain's choice on INF-8285's review), brings the newest write up at once with its revision lines, recorded as an idle close-out, unless it is a story note waiting for its merge; a card on the stage in a wait of its own, one the captain replied under or a reworked merge card, keeps its wait.
 Two exceptions wait for something other than their crewmate.
 The story note of a task that merges on its own stays in its close-out wait until the merge has a result, and shows once with its merged or close line (INF-2533; `docs/card-authoring.md`, "Work that closed without the captain's click").
 A merge card the captain replied under whose change moved to a newer version stays in its close-out wait until that version's checks end ("A reworked merge card" below).
-A card the stage has already shown in its lifecycle - one the captain replied under, put aside, or is reading while its crewmate revises it - waits for its crewmate's idle, so it comes back or redraws once, with the last write, never at a report while its crewmate works on (INF-926; INF-797: "it should come back when the crewmate's turn is finished").
+A card the stage has already shown in its lifecycle - one the captain replied under, put aside, or is reading while its crewmate revises it - waits for its crewmate's idle, so it comes back or redraws once, with the last write, never at a report while its crewmate works on (INF-926; INF-797: "it should come back when the crewmate's turn is finished"), and `show-card` brings a held edit up early only on a card in no wait of its own.
 Cancellation and terminal session failure close the task and retire all its open cards, including hidden replies and pending revisions, without releasing them onto the stage.
 Card rows, revisions and threads remain on the record; they do not return after restart.
 A recoverable provider-failed turn or interruption is still an idle boundary, not a task close.
 Emission also rechecks the task at publication, so a completion check that finishes after closure cannot recreate a retired choice.
-A task that closes done keeps its crewmate's notes and the first mate's notes (cards with no actions) on the stack until the captain closes them.
+A task that closes done keeps its crewmate's notes, the first mate's notes (cards with no actions) and the app's note of an automatic choice (`docs/fleet.md`, "Decision cards") on the stack until the captain closes them.
 A note asks nothing, so the close does not answer it, and an unread note must not vanish (FI3-419, FI3-1581).
 A question card still comes down with the close, and a dropped or cancelled task still retires everything.
 The crewmate is gone, so a captain reply on its kept note goes to the first mate, as on its own cards: its closing words land in the note's thread (`recordFirstmateThreadAnswer`), its reply naming the captain's message answers it, its turn's end after that answer releases the wait (`closeOut`), and the WI-12 refusal does not send it to steer a crewmate that is gone, so a card of its own on that task shows.
@@ -313,7 +318,7 @@ A first mate card is the first mate's to answer and a crewmate card its crewmate
   No host card turns replies off: a host card's builder cannot set `Card.replies`.
   That covers the idle ladder's stuck alert (`card-stall-<task>`, INF-1670, the captain's word: "i would remove the "drop task" option and leave nuanced operations to the reply"), the next-move check's card (`card-next-move-<task>`, `docs/report-sort.md` "The next-move check"), the decision on a stopped part left last under its parent (`card-last-part-<task>`, `docs/report-sort.md` "The last part the captain stopped"), the cost limit card (`card-cost-<task>`, `docs/usage.md`), the app's own offers a core service raises through `HostCardStack.raiseHostCard`, the sign-in cards for a crewmate, an account or where projects live, the cards after the first mate moves, the quiet card, and a panel's integration call, since a panel cannot answer one.
 - A card marked as taking no reply (`Card.replies` false, the `cards.replies` column) draws neither the field nor Chat, whoever its author is.
-  The welcome is one (FI3-1164, the captain's word: "for this particular card, let's disable "reply to this card" input box at the bottom. otherwise it's overwhelming"): the host marks it when it presents the note (`addRecordedFirstmateNote(..., { replies: false })`), and its words send the captain to the message box under the card, so the first-run hint ends on a message sent from there (`docs/first-launch.md` "The welcome").
+  A saved welcome card from an earlier install is one (FI3-1164, the captain's word: "for this particular card, let's disable "reply to this card" input box at the bottom. otherwise it's overwhelming"): it was marked as taking no reply when created (`replies: false`), and its words send the captain to the message box under the card (`docs/first-launch.md` "The stage greeting").
   It is the only one.
   The window refuses the Reply commands on such a card with "This card takes no reply"; `CardActions.replyToCard` refuses one with "takes no reply".
 
@@ -353,7 +358,7 @@ The thread draws them small under the captain's words instead of that line, each
 
 `inf:cards:reply` takes the same union converse does (words, or `{ text?, images? }`).
 An image-only reply is stored as `"sent a picture"`.
-The reply row pastes pictures the way the main input does, and takes dropped and chosen files exactly as it does (`docs/composer.md`, "Files"): supported files as named chips, an unsupported format as its path typed into the reply, always to this card's recorded author.
+The reply row pastes pictures the way the main input does, and takes dropped and chosen files exactly as it does (`docs/composer.md`, "Files"): pictures, text, and other files up to 25 MB as chips, and non-picture files over 25 MB up to 1 GB as reference chips staying on their computer, always to this card's recorded author.
 Its field is the composer's own (`ComposerField`, `docs/composer.md` "The card reply row"): the same keys, growth to 5 lines, and the count and refusal against `CARD_REPLY_MAX_CHARS`.
 Thread messages keep their line breaks.
 
@@ -471,9 +476,9 @@ The phone's card back keeps the same rule, with the same words.
 ## Ready decisions and choice admission
 
 Task waiting follows the version the stage shows, not the durable head (`docs/task-record.md`, "Ready waiting is a presentation projection").
-New crewmate cards still release at report or idle, whichever comes first; report can release a decision while its author keeps working.
+New crewmate cards still release at report or idle, whichever comes first, or when `show-card` shows them; report can release a decision while its author keeps working.
 A reply hides it at once.
-Acknowledgement or an unreleased revision does not redraw it, and neither does a later report: the crewmate's turn end does (INF-926).
+Acknowledgement or an unreleased revision does not redraw it, and neither does a later report: the crewmate's turn end does (INF-926), or `show-card` on a card in no wait of its own ("When a card reaches the stage").
 An unanswered reply keeps its send-time visibility across restart; restart releases close-out.
 These release and durable-gate policies are unchanged.
 
@@ -631,8 +636,9 @@ A desktop view below major 14 that does not name `shared-cards` gets thread line
 
 ### Pointing at a card
 
-On desktop cards that take replies, the cursor icon at the left of the input row or Point at in command search enters whole-part selection.
-The shared icon button sits outside the bordered field, centred on its last line as the reply grows, and shows Point at with its command key on rest, without a native tooltip.
+On desktop cards that take replies, Point at in the card's head, or in command search, enters whole-part selection.
+It is the head's first icon button, before find, maximize and minimize, with the outline pointer arrow, and shows Point at with its command key on rest, without a native tooltip; it stays while the find field is open (the captain's ask, INF-9039).
+It shows wherever the card's field does: on a card alone, with its thread open, in the in-place thread, where a press first shows the card, and on an ended card still taking a reply; a request docked beside a task's browser page has no corner, so Point at sits alone at its head's right end (`docs/task-browser.md`, "The request beside the page").
 The choices row keeps the queued-note count visible while notes wait.
 Its default key is ⇧⌘A (Ctrl+Shift+A on Linux).
 Arrow keys move through the body parts, Enter opens an annotation popover, and Escape leaves Point at.
@@ -640,6 +646,7 @@ With Point at off, selecting text shows two small buttons under the words, Copy 
 Copy shows the copy key (⌘C, or Ctrl+C on Windows and Linux) and copies the selected words whole, through the window's own copy command on the card's frame, the one the key runs (`inf:window:copy`); a press on it leaves the frame's focus and selection in place, never writes the note's shortened excerpt, and reads Copied for a moment.
 Words in a choice's label can be selected and annotated like any other words, and the note is a text note on the choice's question: dragging across them leaves the choice as it was, while a click on them, a double-click's first click included, still picks it.
 Annotate shows ⏎ as its key: a click on it, or Enter or Tab in the frame while the words are selected, opens the popover with the caret in its comment.
+Words can be selected by keys alone with Select words in the card, v in Vim and tmux, and the buttons follow them as they grow (`docs/keyboard.md`, "Selecting words by keys"); ⇧V there points at the part holding them.
 The buttons leave when a press in the card or the window clears the selection, and on Escape.
 With Point at on, selecting text or clicking a part opens the popover at once, with the caret in its comment.
 Point at turns off once it has picked a part or words, on the keyboard as with the pointer: the picked part stays lit and its popover open, and pointing at another part means turning Point at on again.
@@ -654,7 +661,7 @@ Picking another part with Point at on does the same before the new part opens; C
 A press outside never sends, and a card choice clicked in that press stays held because a note now waits.
 With Point at off, a click on queued words, or on a part with a queued note, opens that note's popover holding its comment; links, buttons and form fields keep their own click, and dragging still selects.
 The popover on a queued note adds Remove at the start of its button row, apart from Cancel and Queue.
-Queuing a note clears the frame's selection, and after Queue, Remove or a press outside that lands nowhere, keyboard focus returns to the card's Point at.
+Queuing a note clears the frame's selection, and after Queue, Remove or a press outside that lands nowhere, keyboard focus returns to the card's Point at; for words selected by keys, after Queue, Cancel or Remove it returns to the words in the card instead (`docs/keyboard.md`, "Selecting words by keys").
 This temporary host comment box is the annotation exception to the one-field rule, not another field an author creates.
 Queuing the first note opens the existing thread, where notes show Not sent with Edit and Remove in its scroller.
 While notes wait, Chat reads Send 1 note or Send N notes as the primary button; it or Enter in the ordinary reply field sends them together as one reply.

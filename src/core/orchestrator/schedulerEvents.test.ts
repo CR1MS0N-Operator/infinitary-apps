@@ -3,6 +3,7 @@ import { join } from "node:path";
 import type { DecisionAnswer, DecisionState } from "@shared/decisions";
 import type { FmEvent } from "@shared/events";
 import { describe, expect, it } from "vitest";
+import { deferred } from "../../../tests/helpers/deferred";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { automationRulesOf } from "../automationViews";
 import { EVENT_SCREEN_QUESTION, eventScreen } from "../decisions/eventScreen";
@@ -170,6 +171,48 @@ describe("Automation on an integration's event", () => {
     expect(served()).toHaveLength(1);
     expect(served()[0]).toContain("While the integration is paused");
   });
+
+  it.each(["pause", "pauseAll"] as const)(
+    "discards the first look across %s and resume",
+    async (pause) => {
+      const firstLook = deferred<void>();
+      const release = deferred<void>();
+      let lookingFirst = true;
+      const events: NonNullable<SchedulerOptions["events"]> = {
+        find: (integration, event) => {
+          const found = fixture.integrations.listenable(integration, event);
+          return found && { ...found, atOnce: true };
+        },
+        look: async (integration, event, cursor) => {
+          const first = lookingFirst;
+          lookingFirst = false;
+          const answer = await fixture.integrations.look(integration, event, cursor);
+          if (first) {
+            firstLook.resolve();
+            await release.promise;
+          }
+          return answer;
+        },
+      };
+      const fixture = setup(undefined, { events });
+      const { scheduler, arrive, tick, served, rule } = fixture;
+      const record = rule();
+      await firstLook.promise;
+      if (pause === "pause") scheduler.pause(record.id);
+      else scheduler.pauseAll();
+      arrive(["p", "While paused"]);
+      scheduler.resume(record.id);
+      release.resolve();
+      await scheduler.settled();
+      expect(served()).toEqual([]);
+      expect(scheduler.history(record.id)).toEqual([]);
+
+      arrive(["n", "After resuming"]);
+      await tick();
+      expect(served()).toHaveLength(1);
+      expect(scheduler.history(record.id)[0]?.events?.map((item) => item.id)).toEqual(["n"]);
+    },
+  );
 
   it("refuses an event nothing connected tells, and an edit points it elsewhere only by a known name", () => {
     const { scheduler, rule } = setup();

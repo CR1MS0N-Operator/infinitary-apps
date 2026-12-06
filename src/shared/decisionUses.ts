@@ -66,9 +66,8 @@ export type DecisionUse = {
 export const DECISION_USES: readonly DecisionUse[] = [
   {
     id: "kind",
-    name: "Task classification",
-    reads:
-      "Each new task runs on a model that fits the work, so easy tasks spend less of your plan's allowance. It reads the task's title, goal and your words, its project and related work.",
+    name: englishOf(said("settingsDecisionUseKindName")),
+    reads: englishOf(said("settingsDecisionUseKindReads")),
     kind: "always-on",
     // The first approval screen described exactly these facts.
     approval: DECISION_FIRST_APPROVAL_VERSION,
@@ -76,17 +75,15 @@ export const DECISION_USES: readonly DecisionUse[] = [
   {
     id: "reply-checks",
     // The id stays `reply-checks`, as saved switches hold it.
-    name: "Propose standing direction",
-    reads:
-      "When you tell your first mate how you like things done, it offers to keep that as a standing direction for the project, so you don't have to say it again. It reads your new replies, the conversation around them and the card you answered.",
+    name: englishOf(said("settingsDecisionUseReplyChecksName")),
+    reads: englishOf(said("settingsDecisionUseReplyChecksReads")),
     kind: "default-on",
     approval: DECISION_APPROVAL_VERSION,
   },
   {
     id: "computer",
-    name: "Choose a computer for new work",
-    reads:
-      "When more than one computer can run a new task, it starts where your standing directions point. It reads the task's title and goal, your standing directions and each computer's room and models.",
+    name: englishOf(said("settingsDecisionUseComputerName")),
+    reads: englishOf(said("settingsDecisionUseComputerReads")),
     // On like reply checks: it reaches only the person's own models, or a
     // decision model whose approval covers every listed use (INF-1729).
     kind: "default-on",
@@ -94,9 +91,8 @@ export const DECISION_USES: readonly DecisionUse[] = [
   },
   {
     id: "reviewer",
-    name: "Choose a model for reviews",
-    reads:
-      "When an independent review starts, it runs on the model your standing directions call for, or on the usual pick. It reads the task's title and goal, your standing directions and the models you placed.",
+    name: englishOf(said("settingsDecisionUseReviewerName")),
+    reads: englishOf(said("settingsDecisionUseReviewerReads")),
     // On like the computer use: the same kinds of facts, and the v2
     // approval screen covers every listed use (INF-5021).
     kind: "default-on",
@@ -104,9 +100,8 @@ export const DECISION_USES: readonly DecisionUse[] = [
   },
   {
     id: "event-screen",
-    name: "Screen automation events",
-    reads:
-      "When an automation sets an Only if condition, events that plainly do not meet it skip your first mate and are listed in the automation's history. It reads each new event's summary, such as an email's sender and subject, and the automation's condition.",
+    name: englishOf(said("settingsDecisionUseEventScreenName")),
+    reads: englishOf(said("settingsDecisionUseEventScreenReads")),
     // Each event's summary is words from outside, written by anyone who can
     // email or invite the person: the first use that waits for their OK.
     kind: "needs-ok",
@@ -114,17 +109,16 @@ export const DECISION_USES: readonly DecisionUse[] = [
     disclosure: {
       version: 1,
       text: [
-        "Each new event's summary, such as an email's sender and subject, and the automation's Only if condition go to the model answering decisions.",
-        "Only an automation with an Only if condition is screened. Turn this off at any time and every event reaches your first mate again.",
-        "One short question per event. When the answer is unclear, or no answer comes, the event reaches your first mate as before.",
+        englishOf(said("settingsDecisionUseEventScreenShared")),
+        englishOf(said("settingsDecisionUseEventScreenChoice")),
+        englishOf(said("settingsDecisionUseEventScreenCost")),
       ],
     },
   },
   {
     id: "card-reader",
-    name: "Reader check on cards",
-    reads:
-      "When a crewmate shows you a card, it learns whether the card's sentences are short and its opening says what it means for you, so it can rewrite one before you have to ask. It reads the card's title and open text.",
+    name: englishOf(said("settingsDecisionUseCardReaderName")),
+    reads: englishOf(said("settingsDecisionUseCardReaderReads")),
     // Two questions on every card a crewmate sends: on the person's own
     // models that is a few seconds and a little allowance a card, so it
     // waits for their OK (INF-4000).
@@ -133,9 +127,9 @@ export const DECISION_USES: readonly DecisionUse[] = [
     disclosure: {
       version: 1,
       text: [
-        "The title and open text of each card a crewmate shows you go to the model answering decisions.",
-        "The crewmate sees which readings did not pass and decides whether to rewrite the card; a card is never held back. Turn this off at any time.",
-        "Two short questions per card. With your own models answering, that takes a few seconds and a little of your plan's allowance each time.",
+        englishOf(said("settingsDecisionUseCardReaderShared")),
+        englishOf(said("settingsDecisionUseCardReaderChoice")),
+        englishOf(said("settingsDecisionUseCardReaderCost")),
       ],
     },
   },

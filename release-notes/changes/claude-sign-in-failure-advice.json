@@ -1,0 +1,17 @@
+{
+  "entries": [
+    {
+      "id": "claude-sign-in-failure-advice",
+      "kind": "fix",
+      "area": "subscriptions",
+      "title": "A failed Claude sign-in says what to try",
+      "body": "When a Claude sign-in ends without Claude saying why, Infinitary now asks you to check this computer's internet connection and try again. Before, it told you to sign in again from Terminal, which no longer reaches your Claude accounts, since each one keeps its own sign-in.",
+      "noPicture": "Only one line of words under the Claude chip or row changes, so a picture adds nothing the sentence does not say.",
+      "noDocsSite": "No docs site page describes the words a failed Claude sign-in shows.",
+      "provenance": {
+        "origin": "change"
+      }
+    }
+  ],
+  "exclusions": []
+}

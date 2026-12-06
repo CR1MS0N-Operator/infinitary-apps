@@ -564,6 +564,9 @@ describe("a run that does not answer, ended by force", () => {
       const seen = runPipeSeen(dataDir, run);
       expect(seen).not.toBeNull();
       let woken = 0;
+      // The asker's own clock, so its readings pass within one wake (it wakes once a second) at
+      // any machine speed.
+      vi.useFakeTimers({ toFake: ["Date", "setTimeout", "clearTimeout"] });
       try {
         const asked = endRunByForce(
           dataDir,
@@ -576,7 +579,7 @@ describe("a run that does not answer, ended by force", () => {
           },
         );
         // Several of the asker's readings pass before the helper reads.
-        await pause(700);
+        await vi.advanceTimersByTimeAsync(700);
         expect(woken).toBe(1);
         const helper = openSync(wakePipe, constants.O_RDONLY | constants.O_NONBLOCK);
         try {
@@ -586,8 +589,10 @@ describe("a run that does not answer, ended by force", () => {
         } finally {
           closeSync(helper);
         }
+        await vi.advanceTimersByTimeAsync(2_500);
         expect(await asked).toBe("withdrawn");
       } finally {
+        vi.useRealTimers();
         closeSync(held);
         closeSync(life);
       }
@@ -795,6 +800,8 @@ describe("a run that does not answer, ended by force", () => {
       const run = { pid: 4242, startedAt: STARTED };
       const pipe = join(dataDir, RUN_FORCE_DIR, runForceLifeFile(run.pid, run.startedAt));
       const holding = holdPipe(dataDir, run);
+      // The asker's own clock, so the pipe is taken before its time is over at any machine speed.
+      vi.useFakeTimers({ toFake: ["Date", "setTimeout", "clearTimeout"] });
       try {
         let answer: string | null = null;
         const asked = endRunByForce(dataDir, run, () => true, 600).then((end) => {
@@ -804,11 +811,13 @@ describe("a run that does not answer, ended by force", () => {
         expect(left(dataDir)).toHaveLength(1);
         rmSync(pipe);
         if (replace) expect(spawnSync("mkfifo", ["-m", "600", pipe]).status).toBe(0);
-        await pause(400);
+        await vi.advanceTimersByTimeAsync(400);
         expect(answer).toBeNull();
+        await vi.advanceTimersByTimeAsync(200);
         expect(await asked).toBe("withdrawn");
         expect(left(dataDir)).toEqual([]);
       } finally {
+        vi.useRealTimers();
         closeSync(holding);
       }
     }
@@ -1104,21 +1113,32 @@ describe("a run that does not answer, ended by force", () => {
       }, 50);
     `;
     const { run, pid } = await stuckRun(dataDir, STARTED, { program: commitsOnly });
-    let answer: string | null = null;
-    const asked = endRunByForce(dataDir, { pid, startedAt: STARTED }, processAlive, 300).then(
-      (end) => {
-        answer = end;
-        return end;
-      },
-    );
-    await pause(1_000);
-    expect(answer).toBeNull();
-    expect(left(dataDir).some((name) => name.endsWith(".ended"))).toBe(true);
-    const gone = exited(run);
-    run.kill("SIGKILL");
-    await gone;
-    expect(await asked).toBe("ended");
-    expect(left(dataDir)).toEqual([]);
+    // The asker runs on its own clock, held still until the run has committed, so the commitment
+    // always comes inside the stop's time and the asker then reads well past it.
+    vi.useFakeTimers({ toFake: ["Date", "setTimeout", "clearTimeout"] });
+    try {
+      let answer: string | null = null;
+      const asked = endRunByForce(dataDir, { pid, startedAt: STARTED }, processAlive, 300).then(
+        (end) => {
+          answer = end;
+          return end;
+        },
+      );
+      await expect
+        .poll(() => left(dataDir).some((name) => name.endsWith(".ended")), { timeout: 3_000 })
+        .toBe(true);
+      await vi.advanceTimersByTimeAsync(1_000);
+      expect(answer).toBeNull();
+      expect(left(dataDir).some((name) => name.endsWith(".ended"))).toBe(true);
+      const gone = exited(run);
+      run.kill("SIGKILL");
+      await gone;
+      await vi.advanceTimersByTimeAsync(100);
+      expect(await asked).toBe("ended");
+      expect(left(dataDir)).toEqual([]);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });
 

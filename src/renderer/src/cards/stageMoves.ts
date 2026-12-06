@@ -38,6 +38,21 @@ export function stageMove(
   return { kind: "swap" };
 }
 
+export type PagerTurn = { to: string; dir: 1 | -1 | 0 };
+
+/** An arrow's direction only applies to the destination that arrow selected. */
+export function pagerStageMove(
+  left: string,
+  stack: readonly { id: string }[],
+  destination: string | null,
+  turn: PagerTurn | null,
+  sameTask: boolean,
+): StageMove {
+  const step =
+    turn && turn.to === destination && turn.dir !== 0 ? { from: left, dir: turn.dir } : null;
+  return stageMove(left, stack, step, sameTask);
+}
+
 /**
  * Plays `move` on the stage: `drawing` is the leaving drawing, kept in the
  * box it was shown in, and `incoming` the entry now shown, or null when the

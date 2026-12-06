@@ -172,7 +172,7 @@ export class TaskWriter {
 
   constructor(private readonly options: TaskServiceOptions) {
     this.db = options.db;
-    this.store = new TaskStore(options.db);
+    this.store = new TaskStore(options.db, { keep: true, freeze: options.strict ?? false });
     this.events = new TaskEventStore(options.db);
     this.links = new TaskLinkStore(options.db);
     this.references = this.store.references;
@@ -263,6 +263,11 @@ export class TaskWriter {
       }
       const pending = this.pending;
       this.pending = freshPending();
+      // Before any listener reads: a kept record of a task this write named
+      // is no longer its saved rows (docs/task-record.md, "The kept copy").
+      // A republish alone wrote no row, so it keeps them.
+      if (pending.reset) this.store.forgetAll();
+      else if (!pending.republish) this.store.forget([...pending.taskIds, ...pending.removed]);
       if (seq > 0) {
         const change: TaskChange = {
           seq,
@@ -298,6 +303,9 @@ export class TaskWriter {
 
   touch(id: string): void {
     this.pending.taskIds.add(id);
+    // A row write outside any `write()` (a graph move called on its own)
+    // committed already and waits for no commit to drop its kept record.
+    if (this.depth === 0) this.store.forget([id]);
   }
 
   /**

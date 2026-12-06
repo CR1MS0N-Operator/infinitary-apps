@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "claude-idle-sign-in-renews",
+      "kind": "fix",
+      "area": "subscriptions",
+      "title": "An idle Claude account's allowance comes back on its own",
+      "body": "When Claude turns down an account's saved sign-in while no work runs on it, Infinitary now asks Claude Code on your computer to renew that sign-in, the way it does before its own usage check. The account's allowance reading comes back without signing in again, and no model turn runs.",
+      "noPicture": "This changes how a stale Claude row recovers, not how any view looks; the row reads as before once its allowance is back.",
+      "noDocsSite": "The docs site already says a lapsed sign-in shows Sign in; it does not describe idle renewal, which stays automatic.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

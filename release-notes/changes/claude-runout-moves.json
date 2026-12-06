@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "claude-runout-moves",
+      "kind": "improvement",
+      "title": "Carry on on another Claude account when one runs out",
+      "body": "When one of your Claude accounts runs out of allowance, the tasks on it now move by themselves, between turns, to the Claude account with the most allowance left, and each conversation carries on there. On a computer that runs work, tasks move among its own Claude accounts. Your first mate moves the same way and answers your waiting message at once. Only an account that actually runs out moves work, and nothing moves back after a reset.",
+      "area": "subscriptions",
+      "noPicture": "Nothing on screen changes; work carries on on another account, and Activity names each move.",
+      "docsSite": ["subscriptions-and-quota"],
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

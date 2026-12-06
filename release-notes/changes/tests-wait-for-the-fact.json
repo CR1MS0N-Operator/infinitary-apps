@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "tests-wait-for-the-fact",
+      "reason": "Seven unit tests stop depending on a fixed sleep against a real timer: three wait for the fact they check, two run the force stop's asker on a fake clock, and two beside-window tests take their order from the window's own timers. Tests only; nothing a person sees changes."
+    }
+  ]
+}

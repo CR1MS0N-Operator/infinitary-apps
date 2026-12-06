@@ -1,0 +1,14 @@
+{
+  "entries": [
+    {
+      "id": "cheap-load-line-wait",
+      "kind": "fix",
+      "area": "crewmates",
+      "title": "Heavy runs waiting their turn no longer use up the room they wait for",
+      "body": "When many crewmates' builds and checks wait in a computer's line, waiting now costs almost nothing. Before, each waiting run asked to start every two seconds, and with a few dozen waiting the asking alone used several processors, so the line could start only one run at a time.",
+      "noPicture": "This changes how waiting runs ask to start, not any view.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

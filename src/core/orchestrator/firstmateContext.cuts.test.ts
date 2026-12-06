@@ -193,7 +193,7 @@ describe("the first mate's context cuts text by whole characters", () => {
     expect(lonelySurrogates(session.prompts[0] ?? "")).toBe(0);
   });
 
-  it("serves a turn when a crewmate's check-back reason has an emoji across its 300-character cut", async () => {
+  it("serves a turn when a crewmate's check-back reason has an emoji across its 4,000-character cut", async () => {
     const { agent, session, supervisor, crewSpecs, crewSessions, tasks } = setup({});
     const { taskId } = await supervisor.intake.commission({
       title: "Run the suite",
@@ -202,7 +202,7 @@ describe("the first mate's context cuts text by whole characters", () => {
     await vi.waitFor(() => expect(crewSpecs).toHaveLength(1));
     const waitingFor = emojiAt(
       "The unit tests, then the native gate, then the replay gate",
-      299,
+      3999,
       " journeys",
     );
     const report = toolsOf(crewSpecs).get("report");
@@ -216,7 +216,7 @@ describe("the first mate's context cuts text by whole characters", () => {
     crewSessions[0]?.settle();
     await vi.waitFor(() => expect(tasks.get(taskId)?.delivery?.checkBack).toBeDefined());
     const kept = tasks.get(taskId)?.delivery?.checkBack?.waitingFor ?? "";
-    expect(kept).toBe(waitingFor.slice(0, 299));
+    expect(kept.startsWith(`${waitingFor.slice(0, 3999)} [cut:`)).toBe(true);
     await agent.converse("how is it going?");
     expect(session.prompts).toHaveLength(1);
     expect(lonelySurrogates(session.prompts[0] ?? "")).toBe(0);

@@ -1,4 +1,5 @@
 import { join } from "node:path";
+import { CONTRACT_CHANGES } from "@core/connection/contractChanges";
 import * as m from "@shared/i18n/messages.generated";
 import { presetKeymap, type SavedKeymap } from "@shared/keymap";
 import { DEFAULT_SHELL_PREFERENCES } from "@shared/preferences";
@@ -105,6 +106,54 @@ describe("the window beside a command's first mate", () => {
     at.shell.preferences.setKeymap(keys);
     expect(at.shell.preferences.keymap().saved).toEqual(keys);
     await expect.poll(() => command.there.keys).toEqual(keys);
+  });
+
+  // INF-9312's approved plan, part 2: a first mate from before the one list keeps its own in
+  // its look, so this window's Remove asks it nothing and the save that follows carries the
+  // shorter list; a first mate that keeps the list is asked to remove it there.
+  it("removes an own theme through the look of a first mate from before the one list", async () => {
+    const moss = {
+      id: "own-moss",
+      name: "Moss",
+      colors: {
+        background: "#0d1a10",
+        text: "#d8f0dc",
+        accent: "#7fe08f",
+        hot: "#ffd23d",
+        danger: "#ff5a4d",
+        captain: "#c79bff",
+      },
+    };
+    const dusk = { ...moss, id: "own-dusk", name: "Dusk" };
+    const older = commandRun();
+    older.there.look = {
+      ...older.there.look,
+      appearance: { ...older.there.look.appearance, ownColorThemes: [moss, dusk] },
+    };
+    await older
+      .open(
+        JOINED,
+        CONTRACT_CHANGES.names.filter((name) => name !== "shared-own-list"),
+      )
+      .settled();
+    const at = besideShell(older.doorDir);
+    await at.start();
+    const removal = { kind: "theme", id: "own-moss" };
+    expect(await at.shell.dispatch("inf:settings:own-list:remove", [removal])).toEqual({
+      styles: [],
+      themes: [dusk],
+    });
+    expect(older.asked("inf:settings:own-list:remove")).toEqual([]);
+    const shorter = { ...older.there.look.appearance, ownColorThemes: [dusk] };
+    await at.shell.dispatch("inf:settings:appearance:set", [shorter]);
+    expect(older.there.look.appearance.ownColorThemes).toEqual([dusk]);
+
+    const newer = commandRun();
+    await newer.open().settled();
+    const beside = besideShell(newer.doorDir);
+    await beside.start();
+    await beside.shell.dispatch("inf:settings:own-list:remove", [removal]);
+    expect(newer.asked("inf:settings:own-list:remove")).toEqual([[removal]]);
   });
 
   it("reads everything once the command's door opens after the window", async () => {
@@ -729,7 +778,8 @@ describe("the window beside a command's first mate", () => {
         ? here.then(() => answer?.(channel as never, args as never))
         : answer?.(channel as never, args as never)) as never);
     await command.open().settled();
-    const at = besideShell(command.doorDir, { readyMs: 2_000, answerWaitMs: 1_500 });
+    const answerWaitMs = 1_500;
+    const at = besideShell(command.doorDir, { readyMs: 2_000, answerWaitMs });
     const ending = () => {
       const mac = at.shell.thisMac();
       return "command" in mac ? mac.command?.ending : undefined;
@@ -739,11 +789,16 @@ describe("the window beside a command's first mate", () => {
     answerHere();
     await expect.poll(ending).toBeUndefined();
     // The same command's link drops while it still runs.
+    const dropped = Date.now();
     await command.stop();
+    // Read until a wait counted anew from the drop could be over. Each reading is stamped after it
+    // is taken, so one stamped inside that wait shows the notice only if the window did not wait
+    // anew, however slowly the readings come.
     const seen = new Set<string | undefined>();
-    const until = Date.now() + 1_000;
-    while (Date.now() < until) {
-      seen.add(ending());
+    for (;;) {
+      const reading = ending();
+      if (Date.now() - dropped >= answerWaitMs) break;
+      seen.add(reading);
       await new Promise((resolve) => setTimeout(resolve, 50));
     }
     expect(seen.has("not-answering")).toBe(false);
@@ -798,27 +853,51 @@ describe("the window beside a command's first mate", () => {
     const command = silentRun();
     await command.open().settled();
     let stuck = false;
+    const answerWaitMs = 1_500;
     const at = besideShell(command.doorDir, {
       starts: true,
       readyMs: 2_000,
-      answerWaitMs: 1_500,
+      answerWaitMs,
       dialHangs: () => stuck,
     });
     const ending = () => {
       const mac = at.shell.thisMac();
       return "command" in mac ? mac.command?.ending : undefined;
     };
+    // Half the window's wait after the welcome's first ask, the command ends with the welcome's
+    // asks unanswered, and another one runs in its place. The window's wait started no later than
+    // that ask, and Node runs timers in the order they are due, so this runs while the first
+    // welcome still waits, however late both run.
+    const silent = command.run.dispatch.getMockImplementation();
+    let asked = false;
+    const replaced = new Promise<{ before: string | undefined; replacedAt: number }>((resolve) => {
+      command.run.dispatch.mockImplementation(((channel: string, args: unknown[]) => {
+        if (channel === "inf:own-window:here" && !asked) {
+          asked = true;
+          setTimeout(() => {
+            const before = ending();
+            const replacedAt = Date.now();
+            stuck = true;
+            at.command.records = { running: true, run: { ...JOINED, pid: 42 }, lastStop: null };
+            resolve({ before, replacedAt });
+          }, answerWaitMs / 2);
+        }
+        return silent?.(channel as never, args as never);
+      }) as never);
+    });
     const starting = at.shell.start();
-    await new Promise((resolve) => setTimeout(resolve, 900));
-    expect(ending()).toBeUndefined();
-    // The command ends with the welcome's asks unanswered, and another one runs in its place.
-    stuck = true;
-    at.command.records = { running: true, run: { ...JOINED, pid: 42 }, lastStop: null };
+    const { before, replacedAt } = await replaced;
+    expect(before).toBeUndefined();
     await command.stop();
+    // Read past the first welcome's wait, until a wait of the new run's own, counted from no
+    // earlier than it took the old one's place, could be over. Each reading is stamped after it
+    // is taken, so one stamped inside that wait shows the notice only if the first welcome's wait
+    // called the new run silent.
     const seen = new Set<string | undefined>();
-    const until = Date.now() + 1_200;
-    while (Date.now() < until) {
-      seen.add(ending());
+    for (;;) {
+      const reading = ending();
+      if (Date.now() - replacedAt >= answerWaitMs) break;
+      seen.add(reading);
       await new Promise((resolve) => setTimeout(resolve, 50));
     }
     expect(seen.has("not-answering")).toBe(false);

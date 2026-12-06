@@ -16,6 +16,13 @@ import {
 } from "../session/projectResources";
 import type { SessionSpec } from "../session/session";
 import { stagePluginTrees } from "../session/stagedPlugins";
+import {
+  CLAUDE_TOOLS_PLUGIN,
+  CLAUDE_TOOLS_PLUGIN_DIR,
+  stageClaudeToolsPlugin,
+  stagedSkillNames,
+  stagedSkillsDeclareHooks,
+} from "./claudeClientTools";
 import { type ClaudePlugin, carriedPluginEntries } from "./claudePlugins";
 
 /**
@@ -46,7 +53,25 @@ export type ClaudeProjectResources = {
   runbookSkillsPlugin?: string;
   /** The staged plugin's folder, when the working copy has a skill. */
   skillsPlugin?: string;
+  /** The app's own tools plugin (`claudeClientTools.ts`), when it could be staged. */
+  toolsPlugin?: string;
+  /** Every staged skill as `<plugin>:<skill>`, for the client SDK's `skills` kept list. */
+  stagedSkills?: string[];
+  /** True when a staged skill has no SDK-acceptable alias, so the attach omits `skills`. */
+  keepAllSkills?: boolean;
+  /** Whether a staged skill declared hooks at this attach: such a session keeps every hook off. */
+  skillHooks?: boolean;
 };
+
+/** Every staged plugin folder that holds skills. */
+export function stagedSkillPlugins(project: ClaudeProjectResources | undefined): string[] {
+  return [
+    project?.skillsPlugin,
+    project?.personalSkillsPlugin,
+    ...(project?.pluginSkillsPlugins ?? []),
+    project?.runbookSkillsPlugin,
+  ].flatMap((path) => (path ? [path] : []));
+}
 
 export function claudeProjectInstructionsText(instructions: ProjectInstructions): string {
   return [
@@ -95,7 +120,7 @@ export async function stageClaudeSkills(
 }
 
 /** The names the app's own staged plugins take, which no person's plugin may. */
-const STAGED_NAMES = [CLAUDE_PROJECT_PLUGIN, "personal", "runbooks"];
+const STAGED_NAMES = [CLAUDE_PROJECT_PLUGIN, "personal", "runbooks", CLAUDE_TOOLS_PLUGIN];
 
 /**
  * Stage each of the person's Claude Code plugins as a local plugin in its
@@ -232,6 +257,24 @@ export async function claudeProjectResources(
     } catch (error) {
       note(`the runbook skills were not staged: ${String(error)}`);
     }
+  }
+  const skillPlugins = stagedSkillPlugins(project);
+  const { kept, unkept } = stagedSkillNames(skillPlugins);
+  if (unkept.length > 0) {
+    project.keepAllSkills = true;
+    // i18n-exempt: a line in the session's own log, for a developer.
+    note(
+      `the skill kept list was omitted because the client SDK refuses staged skill name(s): ${unkept.join(", ")}`,
+    );
+  } else if (kept.length > 0) {
+    project.stagedSkills = kept;
+  }
+  try {
+    project.toolsPlugin = await stageClaudeToolsPlugin(join(staged, CLAUDE_TOOLS_PLUGIN_DIR));
+    project.skillHooks = stagedSkillsDeclareHooks(skillPlugins);
+  } catch (error) {
+    // i18n-exempt: a line in the session's own log, for a developer.
+    note(`the tools plugin was not staged, so every client tool is sent whole: ${String(error)}`);
   }
   return { project, ...(personal ? { personalDigests: personal.digests } : {}) };
 }

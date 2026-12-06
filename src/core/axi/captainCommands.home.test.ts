@@ -45,9 +45,11 @@ function connectionWith(tasks: TaskView[]): CaptainConnection {
 }
 
 describe("the status command's task counts", () => {
-  it("counts moving work and a clock wait as working, and names each rest apart", async () => {
+  // INF-9261 splits Working as the pill does: moving work works now, a clock wait and a checks wait stand idle.
+  it("counts moving work as working, a clock or checks wait as idle, and names each rest apart", async () => {
     const connection = connectionWith([
       task("1", { state: "active", reason: "turn" }),
+      task("6", { state: "active", reason: "checks" }),
       task("2", { state: "idle", reason: "timed-wait", putOff: "date" }),
       task("3", { state: "idle", reason: "checks", maintainers: true }),
       task("4", { state: "idle", reason: "inactive", outside: "the caterer" }),
@@ -58,11 +60,8 @@ describe("the status command's task counts", () => {
       unknown
     >;
     expect(home.tasks).toBe(
-      "0 waiting on you · 2 working · 2 waiting on others · 1 put off by you · 0 queued · 0 in the backlog · 0 done this week",
+      "0 waiting on you · 1 working · 2 idle · 2 waiting on others · 1 put off by you · 0 queued · 0 in the backlog · 0 done this week",
     );
-    expect(home.working).toEqual([
-      { key: "INF-1", title: "Task 1", activity: "idle" },
-      { key: "INF-2", title: "Task 2", activity: "idle" },
-    ]);
+    expect(home.working).toEqual([{ key: "INF-1", title: "Task 1", activity: "idle" }]);
   });
 });

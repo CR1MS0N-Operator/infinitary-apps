@@ -2,6 +2,7 @@ import type { AttachmentRef, SentFile } from "@shared/attachments";
 import type { CutOff } from "@shared/authFailure";
 import type { KeptValidationInput } from "@shared/liveValidation";
 import type { InterruptEventData, SteerEventData } from "@shared/provenance";
+import type { OrderTooLongError } from "../connection/orderFrame";
 import type { OpenReads } from "../session/openReads";
 import type { BackgroundJobName, ModelSession } from "../session/session";
 import type { TaskRecord } from "../storage/taskRecords";
@@ -9,6 +10,7 @@ import type { ReportDeclaration } from "../tasks/taskTurns";
 import type { TaskWorkspace } from "../workspace/workspaceService";
 import type { CommittedVersion } from "./carefulReview";
 import type { HeldDirections } from "./crewDirections";
+import type { FoldToTell } from "./crewFolds";
 import type { CrewmateSpec } from "./crewSession";
 import type { CrewTurn } from "./crewTurn";
 import type { WakeWithdrawn } from "./reportWakes";
@@ -27,9 +29,9 @@ import type { ModelWaitCause } from "./taskMoves";
  * runs behind the first mate's answer, it waits to start by itself, or its
  * start failed and it waits open for update_task start_now - so
  * the message waits durably on the task's lane and its crewmate reads it
- * right after its brief once it starts. `after-files`: the first mate's
- * message is recorded on the task's lane, which is held while its earlier
- * message with files is still being handed over, so the crewmate reads them
+ * right after its brief once it starts. `after-files`: the message is
+ * recorded on the task's lane, which is held while an earlier message with
+ * files is still being handed over, so the crewmate reads them
  * in the order they were sent. `recorded-held`: the task's lane is held
  * (`LaneHold`: a cut-off on its account, its computer out of reach, an
  * update, a move, a hand-over or a cost limit), so the message is kept on
@@ -82,10 +84,13 @@ export type SteerSource = {
   captainText?: string;
   /** The kept copies of the pictures it carries, which its timeline event names. */
   pictures?: readonly AttachmentRef[];
+  /**
+   * The text files block the message carries (a captain line's `files`): delivered to the
+   * crewmate, never written into the timeline event, which others read as the captain's line.
+   */
+  filesBlock?: string;
   /** The text files the captain sent with it, by name and size, which its timeline event names. */
   files?: readonly SentFile[];
-  /** How long the captain's own words are before their files' previews (`steerCrewmate`). */
-  typedLength?: number;
   /** The captain's messages a first mate steer names, accepted on the task as its row is recorded (`TaskCapture.acceptAsks`). */
   named?: {
     asks: readonly string[];
@@ -155,6 +160,8 @@ export type MoveTarget = {
   accountId?: string;
   thinkingLevel: NonNullable<CrewmateSpec["thinkingLevel"]>;
   providerName: string;
+  /** Open a new conversation instead of resuming the prior session token. */
+  fresh?: true;
 };
 
 export type TaskRuntime = {
@@ -175,12 +182,6 @@ export type TaskRuntime = {
   clientJobsSince?: number;
   /** The longest-running job of that work, when its runner names it (a computer's Pi shell). */
   clientJob?: BackgroundJobName;
-  /**
-   * The background tasks this Mac's Claude client runs for the crewmate, by
-   * id, each with what the model said it is and when it was first seen: the
-   * ones a client end, or the quit, cuts off (`follow`, `disposeAll`).
-   */
-  clientTasks: Map<string, { description: string; since: number }>;
   currentTurnText: string;
   /** The last completed turn's text - the report shown on the task card. */
   lastCompleteText: string;
@@ -280,6 +281,14 @@ export type TaskRuntime = {
    */
   unreadSteers: UnreadSteer[];
   /**
+   * The inputs handed to its session - a turn's prompt and each steer into it - whose lane rows
+   * wait for the session to say it read them before the record notes them as carried
+   * (`CrewSteer.readInput`), oldest first.
+   */
+  handedInputs?: HandedInput[];
+  /** How many prompts its session was handed (`CrewSteer.handPrompt`). */
+  handedTurns?: number;
+  /**
    * Guidance kept on the lane for the turn after this one, by its lane row
    * and when it was sent, oldest first: what a review's running turn, or a
    * session that takes guidance only between turns, cannot read until it
@@ -302,6 +311,15 @@ export type TaskRuntime = {
    * current set. Kept in memory, so a restart of this app sends them once.
    */
   directions?: HeldDirections;
+  /** A fold of this conversation its next input still tells (`crewFolds.ts`). */
+  fold?: FoldToTell;
+  /** The fold line steered into the running turn, which a turn's end never hands back as guidance. */
+  foldSteer?: string;
+  /**
+   * The conversation a turn was last handed to: on a computer that cannot
+   * say it folded, every later turn of it names a fold as possible.
+   */
+  turnedIn?: string;
   /** The steers the previous twenty-minute check found unread: one still unread at the next wakes the first mate once. */
   steersAtCheck?: readonly UnreadSteer[];
   /** The app's own reads a conversation on this Mac has open, which the twenty-minute check may answer. */
@@ -319,10 +337,16 @@ export type TaskRuntime = {
   lastTurnCutOff?: CutOff;
   /** `lastTurnError` is the model's context limit, as the backend typed it. */
   lastTurnContextOverflow?: true;
+  /** `lastTurnError` is its computer's link refusing the prompt as longer than one frame. */
+  lastTurnTooLong?: OrderTooLongError;
+  /** The review assignment the last prompt carried, weighed again with a refused row. */
+  servedAssignment?: string;
   /** `lastTurnError` is the model refusing the conversation, as the backend typed it. */
   lastTurnRefused?: { category?: string };
   /** `lastTurnError` is a Claude Code policy that turned permission bypass off, as the backend typed it. */
   lastTurnBypassWithheld?: true;
+  /** `lastTurnError` is the stop or crash of the computer that ran the turn (`turn_failed`'s `cut`). */
+  lastTurnCut?: true;
   /**
    * This conversation is the one fresh conversation a context-limit failure
    * opened (`CrewTurns.recoverContext`), and no turn in it has ended clean
@@ -342,6 +366,26 @@ export type TaskRuntime = {
 
 /** A steer handed into a running turn, by its words' digest and when it was handed over. */
 export type UnreadSteer = { sha: string; since: number; woken?: true };
+
+/**
+ * An input handed to a session, by its words' digest, its words and the lane rows it carried;
+ * `read` is its note (`inputNote`) once the session read it before any steered event held those
+ * rows.
+ */
+export type HandedInput = {
+  sha: string;
+  text: string;
+  rows: readonly number[];
+  /** The order it was handed with, which its session's read names (`input_read`). */
+  order?: string;
+  /** The turn it was handed in, counted by `TaskRuntime.handedTurns`. */
+  turn: number;
+  read?: string;
+  /** Called once, when the session's read names this input. */
+  taken?: () => void;
+  /** Handed by an earlier run of this app, its words unknown here (`CrewSteer.adoptPrompt`). */
+  adopted?: true;
+};
 
 export type QueuedSteer = { inboxId: number; since: number; woken?: true };
 

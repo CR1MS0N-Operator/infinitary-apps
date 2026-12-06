@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "declined-question-stays-answered",
+      "kind": "improvement",
+      "area": "cards",
+      "title": "A question you declined does not come back unchanged",
+      "body": "When you end a decision card with Decline, the same question is no longer asked again with the same options unless its author names the declined card and what changed. Any words you typed with Decline are quoted back to the author. Putting a card off for later still lets the question return.",
+      "noPicture": "The change stops a repeated question from appearing after Decline; no screen changes.",
+      "noDocsSite": "No docs site page describes the repeat-question refusal; the Cards and decisions help page is updated separately.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

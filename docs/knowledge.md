@@ -163,6 +163,9 @@ A click whose answers name directions by `d:` id heard only the ones it names, a
 Yes, and make it standing on a crewmate's write card is such a click: its wake hands the first mate the words the card showed, to keep as the project's direction citing that card (`docs/forge.md`, "A write that asks").
 A change the captain makes in the window is heard from the window; the dispatcher drops any `heard` a request carries, so only the core sets it.
 A change with no `from` still saves, on the first mate's own judgment: it guides work as an instruction, but it is no yes and passes no hold.
+Passing the read-side `heard` field instead of `from` is refused without saving, naming `from` and its four citations (`turn`, a card's id, `crewmate-tab` or `standing` with `task`).
+An uncited save or revision answers the first mate in words that it is not heard and passes no hold (and says when it dropped `heard` from an earlier heard revision), and the direction's Activity line notes when a save is not heard or when `heard` changed.
+A correction offer's Keep wakes tell the first mate to cite the offer card as `from`, and `correction_case` `recover` confirms an offer as kept only once the saved revision is heard from the captain.
 A revision is heard only from what its own change carried, so a later revision with no cited words is not heard, even when an earlier one was.
 Only a heard current revision is consent: `keptYeses` (`src/core/tasks/alreadyAllowed.ts`) lists a project direction for a check approval, a visible validation effect or a kept write (`docs/forge.md`, "A write that asks") only then, so an approval that rests on one waits for a click once its current revision is not heard.
 `renderDirections` serves each direction's `heard`, where it was heard or `false`, and Knowledge's inspector says it for the current revision and for each one in the history.
@@ -228,7 +231,7 @@ Browsing reads and never writes: rotating, selecting, filtering and opening evid
 
 The Knowledge panel is an ordinary app panel folder, `src/panels/knowledge/` (`docs/ui-plugins.md`, "The app's own panels are ordinary folders"), under Tasks at the bottom of the right rail, collapsed at first.
 It waits on the `knowledge` gate (`AppPanelFolder.gate`, `src/shared/surfaces.ts`), which is open while this build keeps knowledge and has some to show: an entry in a collection the window reads, or an active direction, or a collection that cannot be read (`KnowledgeService.held`).
-The window asks `inf:knowledge:enabled` once the captain's own panels have their places, and again after each `knowledge_changed`, each project that comes or goes, and registers the panel, its card and its command while the gate is open (`startGatedPanels`, `src/renderer/src/plugins/builtin/index.ts`).
+The window asks `inf:knowledge:enabled` once the captain's own panels have their places, and again after each `knowledge_changed`, each project that comes or goes, each home-window resync or link return, and each time a view's first mate comes back in reach, and registers the panel, its card and its command while the gate is open (`startGatedPanels`, `src/renderer/src/plugins/builtin/index.ts`).
 A view of another computer asks the first mate's computer (`reach: "views"`), so it shows that computer's Knowledge; a view of a first mate too old to answer it, and a profile with nothing recorded, have none of them, and the first entry the crew records brings them; a purge takes them away again.
 It takes its place on that rail however many panels the rail already holds.
 The core lists the panel among the first mate's surfaces on the same gate (`listSurfaces`).

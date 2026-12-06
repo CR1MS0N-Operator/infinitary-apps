@@ -1,4 +1,6 @@
 import { z } from "zod";
+import { inLanguage } from "./i18n/current.ts";
+import { SOURCE_LANGUAGE } from "./i18n/languages.ts";
 import * as m from "./i18n/messages.generated.ts";
 
 /**
@@ -15,19 +17,25 @@ export const reasoningSchema = z.object({
 });
 export type Reasoning = z.infer<typeof reasoningSchema>;
 
-const LEVEL_WORD: Record<Exclude<Reasoning["level"], "max">, string> = {
-  off: "None",
-  minimal: "Minimal",
-  low: "Low",
-  medium: "Medium",
-  high: "High",
-  xhigh: "Extra high",
-  default: "Model's own",
+const LEVEL_WORD: Record<Reasoning["level"], () => string> = {
+  off: m.settingsReasoningNone,
+  minimal: m.settingsReasoningMinimal,
+  low: m.settingsReasoningLow,
+  medium: m.settingsReasoningMedium,
+  high: m.settingsReasoningHigh,
+  xhigh: m.settingsReasoningExtraHigh,
+  max: m.settingsReasoningMax,
+  default: m.settingsReasoningModelsOwn,
 };
 
-/** The summary's word for a reasoning level ("Extra high"). */
+/** The summary's word for a reasoning level ("Extra high"), in the app's language. */
 export function reasoningWord(reasoning: Reasoning): string {
-  return reasoning.level === "max" ? m.settingsReasoningMax() : LEVEL_WORD[reasoning.level];
+  return LEVEL_WORD[reasoning.level]();
+}
+
+/** The word for a reasoning level inside an English sentence, such as a feed line or a tool's answer. */
+export function reasoningWordInEnglish(reasoning: Reasoning): string {
+  return inLanguage(SOURCE_LANGUAGE, () => reasoningWord(reasoning));
 }
 
 /** Why the reasoning sits below what its level asks, as one sentence; null when it does not. */

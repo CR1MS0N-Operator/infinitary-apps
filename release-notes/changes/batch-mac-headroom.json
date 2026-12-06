@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "batch-mac-headroom",
+      "reason": "Only repository checks change: a batch uses one fewer hosted Mac and a failed contributor attempt stops its other checks."
+    }
+  ]
+}

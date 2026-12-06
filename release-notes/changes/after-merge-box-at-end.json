@@ -1,0 +1,24 @@
+{
+  "entries": [
+    {
+      "id": "after-merge-box-at-end",
+      "kind": "improvement",
+      "area": "cards",
+      "title": "A merge card says what happens after merging at its end, just above the merge button",
+      "body": "The box listing what you and the crew do once a change merges now follows the card's account of the change, so you read why and what changed first. Before, it opened the card, ahead of the change itself.",
+      "picture": {
+        "dark": "after-merge-box-at-end-dark.webp",
+        "light": "after-merge-box-at-end-light.webp",
+        "alt": "A whole merge card, Why and What changed at its top and the After merging, the crew starts box at the end of its words, just above the merge button"
+      },
+      "docsSite": [
+        "your-first-task",
+        "cards-and-decisions"
+      ],
+      "provenance": {
+        "origin": "change"
+      }
+    }
+  ],
+  "exclusions": []
+}

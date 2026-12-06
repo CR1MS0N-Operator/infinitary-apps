@@ -1,6 +1,7 @@
 import type { OpenEffect } from "@shared/cards";
 import { isRepairAssessment } from "@shared/checkRepair";
 import { fixedHoldWords, overridePasses } from "@shared/holds";
+import { assignedToFirstmate } from "@shared/routingPolicy";
 import { taskStatusSchema } from "@shared/tasks";
 import type { TaskEventActor } from "../storage/taskEventStore";
 import type { TaskLink, TaskLinkType } from "../storage/taskLinkStore";
@@ -16,6 +17,9 @@ import { liveWaitCycle, waitCycleWords } from "./waitCycles";
 export class TaskGraphRefusal extends Error {
   override readonly name = "TaskGraphRefusal";
 }
+
+/** The key of the dropped task's note naming the fresh task Start again filed for it (`TaskStarts.startAgain`). */
+export const START_AGAIN_KEY = "startAgain";
 
 /** A `blocks` edge into a task, with the blocker it runs from. */
 export type BlockingEdge = { link: TaskLink; task: TaskRecord };
@@ -404,6 +408,29 @@ export class TaskGraph {
     return this.writer.links
       .listFrom(id, "discovered-from")
       .flatMap((link) => [this.writer.store.get(link.toId)].filter((r): r is TaskRecord => !!r));
+  }
+
+  /**
+   * The tasks this one's title was written in: its discovered-from origins,
+   * and those of the dropped task Start again copied the title from, which
+   * links the fresh row by `replaced-by` alone (`TaskStarts.startAgain`).
+   * A predecessor counts only when its own `startAgain` note names this
+   * task: a task another was closed into also has that link, and keeps its
+   * own title. `servedTaskTitle` reads it.
+   */
+  titleOrigins(id: string): TaskRecord[] {
+    const origins: TaskRecord[] = [];
+    const seen = new Set<string>();
+    let current = this.writer.store.get(id);
+    while (current && !seen.has(current.id)) {
+      seen.add(current.id);
+      origins.push(...this.discoveredOrigins(current.id));
+      const { key } = current;
+      current = this.replacedPredecessors(current.id).find((predecessor) =>
+        this.writer.events.hasNoteWith(predecessor.id, START_AGAIN_KEY, key),
+      );
+    }
+    return origins;
   }
 
   /**
@@ -1231,10 +1258,13 @@ export class TaskGraph {
    * Whether only a start - the Firstmate's or the captain's - begins this
    * work (FI3-671): it is open and the ready sweep will not start it (on
    * request, held, or waiting on blockers of its own), or it was dropped.
+   * A task handed to the first mate stays open on request with no session,
+   * yet its start already happened: nothing waits for one.
    */
   awaitsStart(record: TaskRecord): boolean {
     if (record.status === "dropped") return true;
     if (record.status !== "open") return false;
+    if (assignedToFirstmate(record) && this.tasks.starts.handedToFirstmate(record.id)) return false;
     return !(record.startPolicy === "when-ready" && this.flagsOf(record).ready);
   }
 

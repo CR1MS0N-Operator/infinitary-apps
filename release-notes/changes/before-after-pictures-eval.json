@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "before-after-pictures-eval",
+      "reason": "Developer account-evaluation module, scorer and tests measuring whether builders show before-and-after pictures on the merge card; nothing in the app changes."
+    }
+  ]
+}

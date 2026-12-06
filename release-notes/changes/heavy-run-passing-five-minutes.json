@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "heavy-run-passing-five-minutes",
+      "kind": "improvement",
+      "area": "crewmates",
+      "title": "Smaller heavy runs pass a waiting large run for 5 minutes, not 10",
+      "body": "When a large build or test run waits first in a computer's heavy-run line, smaller runs that fit may now pass it for 5 minutes instead of 10. Once those 5 minutes elapse, smaller runs wait behind it so large runs start sooner on busy computers.",
+      "noPicture": "This changes how long smaller runs may pass a waiting heavy run, not any view.",
+      "noDocsSite": "No docs site page covers the heavy-run line's passing window.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

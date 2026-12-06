@@ -9,6 +9,7 @@ import {
   cardMediaUrl,
   cardPictureUrl,
 } from "@shared/cardPictures";
+import { servedNumber } from "@shared/i18n/format";
 import type {
   KeptValidationInput,
   LiveValidationInput,
@@ -24,6 +25,8 @@ import {
 const digest = (bytes: Buffer) => createHash("sha256").update(bytes).digest("hex");
 const attribute = (text: string) =>
   text.replaceAll("&", "&amp;").replaceAll('"', "&quot;").replaceAll("<", "&lt;");
+/** Maximum bytes of selected text kept in one validation report or file (1 MB). */
+const MAX_VALIDATION_TEXT_BYTES = 1024 * 1024;
 /** The selected kinds a run record keeps, by extension; only a picture's is checked as an image. */
 const TEXT_EXTENSIONS = [".txt", ".json", ".log"];
 const PICTURE_EXTENSIONS = [".png", ".jpg", ".jpeg", ".webp"];
@@ -59,14 +62,20 @@ export async function keepValidationEvidence(
     if (TEXT_EXTENSIONS.includes(extension)) {
       const file = await containedFile(source.path, homes, "Validation evidence refused");
       const info = await stat(file);
-      if (!info.isFile() || info.size === 0 || info.size > 1024 * 1024)
+      if (!info.isFile() || info.size === 0)
         throw new Error(
           "Keep a selected text transcript of at most 1 MB, never a database or a folder.",
         );
+      if (info.size > MAX_VALIDATION_TEXT_BYTES)
+        throw new Error(
+          `Selected text transcript "${source.path}" is ${servedNumber(info.size)} bytes, over the ${servedNumber(MAX_VALIDATION_TEXT_BYTES)}-byte (1 MB) limit; keep a smaller excerpt.`,
+        );
       const bytes = await readFile(file);
       textTotal += bytes.length;
-      if (textTotal > 1024 * 1024)
-        throw new Error("Keep at most 1 MB of selected text across one validation report.");
+      if (textTotal > MAX_VALIDATION_TEXT_BYTES)
+        throw new Error(
+          `Selected text across this validation report is ${servedNumber(textTotal)} bytes, over the ${servedNumber(MAX_VALIDATION_TEXT_BYTES)}-byte (1 MB) limit; keep smaller excerpts or fewer text files.`,
+        );
       const text = new TextDecoder("utf-8", { fatal: true }).decode(bytes);
       if (text.includes("\0"))
         throw new Error("Validation transcripts must be text, not binary data.");

@@ -46,6 +46,7 @@ import {
   CLAUDE_MODEL_PROVIDER,
   ClaudeQueryCore,
   type ClaudeSessionDeps,
+  configDirFor,
   MessageQueue,
   noteTo,
   refuseMissingClient,
@@ -57,7 +58,7 @@ import { CLAUDE_STEER_PRIORITY, claudeSessionOptions } from "./claudeSessionOpti
 import { ClaudeSessionRecord, type Pushed, sha256 } from "./claudeSessionRecord";
 import { folderToRestore, lastRecordedFolder, shellFolderRestore } from "./claudeShellFolder";
 import { acquireSessionLease } from "./claudeStoreLease";
-import type { ClaudeTranscriptLookup } from "./claudeTranscript";
+import { ClaudeTranscriptLookup, carryTranscript } from "./claudeTranscript";
 import { claudeCodingReasoning } from "./reasoning";
 
 /** The progress a shortening of the conversation reports itself by, as Pi's does. */
@@ -98,7 +99,7 @@ type Connection = {
 
 /** One prompt's caller, owned by its starting or running turn. */
 type Completion = { resolve: () => void; reject: (error: Error) => void };
-type Steer = { text: string; images?: SessionImage[] };
+type Steer = { text: string; images?: SessionImage[]; order?: string };
 /** `withheld`: the cut is the client's own mode refusing a crewmate's work (`notePermissionMode`). */
 type Interrupt = { at: number; cut?: string; withheld?: true };
 type Starting = {
@@ -175,6 +176,8 @@ export class ClaudeRollingSession extends ClaudeQueryCore<SessionEvent> implemen
   private afterSettle: (() => void)[] = [];
   /** The last settled prompt's messages, where `servedState` locates them. */
   private served: Pushed[] | undefined;
+  /** The inputs of the turn that settled last, whose acknowledgements can still arrive. */
+  private settled: Pushed[] = [];
   /** The session this one started over from, until the owner takes it. */
   private renewal: SessionRenewal | undefined;
   /** The client took a prompt under the current id: a reattach resumes it. */
@@ -244,7 +247,7 @@ export class ClaudeRollingSession extends ClaudeQueryCore<SessionEvent> implemen
     return claudeModelName(this.answering ?? this.asked);
   }
 
-  prompt(text: string, images?: SessionImage[]): Promise<void> {
+  prompt(text: string, images?: SessionImage[], order?: string): Promise<void> {
     if (this.life !== "open") return Promise.reject(new Error(ENDED_TEXT));
     if (this.isStreaming()) {
       // Overwriting the running turn would orphan whoever awaits it; work
@@ -256,15 +259,19 @@ export class ClaudeRollingSession extends ClaudeQueryCore<SessionEvent> implemen
     return new Promise<void>((resolve, reject) => {
       const mine: Starting = { kind: "starting", completion: { resolve, reject }, early: [] };
       this.turn = mine;
-      void this.start(mine, text, images);
+      void this.start(mine, text, images, order);
     });
   }
 
-  promptOrJoin(text: string, images?: SessionImage[]): Promise<undefined | "unread"> {
+  promptOrJoin(
+    text: string,
+    images?: SessionImage[],
+    order?: string,
+  ): Promise<undefined | "unread"> {
     if (this.afterJoined)
       return new Promise((resolve, reject) => {
         this.afterJoined?.push(() => {
-          void this.promptOrJoin(text, images).then(resolve, reject);
+          void this.promptOrJoin(text, images, order).then(resolve, reject);
         });
       });
     const turn = this.turn;
@@ -274,19 +281,24 @@ export class ClaudeRollingSession extends ClaudeQueryCore<SessionEvent> implemen
       turn.by !== "continuation" ||
       turn.joined
     )
-      return this.prompt(text, images).then(() => undefined);
+      return this.prompt(text, images, order).then(() => undefined);
     return new Promise<undefined | "unread">((resolve) => {
       const connection = this.connection;
       const input =
         connection && !this.safeStop.stopping
-          ? this.push(connection, "steer", text, images)
+          ? this.push(connection, "steer", text, images, order)
           : undefined;
       turn.joined = { input, resolve };
       this.joinedInput = turn.joined;
     });
   }
 
-  private async start(mine: Starting, text: string, images?: SessionImage[]): Promise<void> {
+  private async start(
+    mine: Starting,
+    text: string,
+    images?: SessionImage[],
+    order?: string,
+  ): Promise<void> {
     let connection: Connection;
     try {
       connection = await this.attach(mine);
@@ -310,8 +322,9 @@ export class ClaudeRollingSession extends ClaudeQueryCore<SessionEvent> implemen
       failed: false,
     };
     this.turn = running;
-    this.push(connection, "prompt", text, images);
-    for (const steer of mine.early) this.push(connection, "steer", steer.text, steer.images);
+    this.push(connection, "prompt", text, images, order);
+    for (const steer of mine.early)
+      this.push(connection, "steer", steer.text, steer.images, steer.order);
     // Keep a stop asked before attachment; only interrupt after the prompt
     // and its early steers are in the client's input.
     if (mine.stopAsked || this.life === "disposing") {
@@ -413,17 +426,17 @@ export class ClaudeRollingSession extends ClaudeQueryCore<SessionEvent> implemen
    * Into the running turn - a prompt's or a continuation's - at its next
    * step; with no turn to join, held for the owner to take back.
    */
-  steer(text: string, images?: SessionImage[]): Promise<void> {
+  steer(text: string, images?: SessionImage[], order?: string): Promise<void> {
     if (this.life !== "open") return Promise.reject(new Error(ENDED_TEXT));
     const connection = this.connection;
     if (this.safeStop.stopping) {
       // A stopping turn takes nothing more: the owner has it back at its end.
       this.held.push(text);
     } else if (this.turn.kind === "running" && connection) {
-      this.push(connection, "steer", text, images);
+      this.push(connection, "steer", text, images, order);
     } else if (this.turn.kind === "starting") {
       // The client is still starting: the steer follows the prompt in.
-      this.turn.early.push({ text, ...(images ? { images } : {}) });
+      this.turn.early.push({ text, ...(images ? { images } : {}), ...(order ? { order } : {}) });
     } else {
       this.held.push(text);
     }
@@ -680,7 +693,7 @@ export class ClaudeRollingSession extends ClaudeQueryCore<SessionEvent> implemen
     // This client holds the account's store for as long as it runs: it
     // refreshes its own login inside the run, and the refresh token behind
     // it is single use. A sign-in in progress is waited out first.
-    const release = await acquireSessionLease(this.deps.configDir);
+    const release = await acquireSessionLease(configDirFor(this.deps, this.config.accountId));
     // Every exit before the connection holds the lease hands it back: a
     // resume reads its transcript copy here, and that read can fail.
     const input = new MessageQueue();
@@ -690,6 +703,9 @@ export class ClaudeRollingSession extends ClaudeQueryCore<SessionEvent> implemen
     const fileEventsGeneration = fseventsdGeneration();
     const calls = this.callUsage();
     try {
+      this.stillServing(mine);
+      const configDir = configDirFor(this.deps, this.config.accountId);
+      await this.followFolder(configDir);
       this.stillServing(mine);
       // A session the client has recorded resumes; one it has not (no turn
       // yet) starts under the same id.
@@ -728,6 +744,7 @@ export class ClaudeRollingSession extends ClaudeQueryCore<SessionEvent> implemen
       const options = claudeSessionOptions({
         spec: this.spec,
         env,
+        configDir,
         executable: resolveClaudeExecutable(env),
         stderr: (data) => this.note((costReports?.redact(data) ?? data).trimEnd()),
         exit,
@@ -778,6 +795,34 @@ export class ClaudeRollingSession extends ClaudeQueryCore<SessionEvent> implemen
   }
 
   /**
+   * An account's sign-in can move it into another Claude Code folder while
+   * this session stays open (the own-folder sign-in, `claudeAuth.ts`). The
+   * client then runs in the new folder, so the conversation's transcript is
+   * carried there and read there from now on: resuming from the old
+   * folder's copy would have the client answer "No conversation found". A carry that fails leaves the old folder in place, so the next
+   * attach tries again.
+   */
+  private async followFolder(configDir: string): Promise<void> {
+    const from = this.record.clientFolder;
+    if (configDir === from) return;
+    const transcripts = new ClaudeTranscriptLookup(configDir, this.spec.cwd);
+    const carried = await carryTranscript(
+      transcripts,
+      [from, ...(this.deps.loginFolders?.() ?? [])],
+      this.spec.cwd,
+      this.id,
+    );
+    if (!carried && this.record.clientTranscript(this.id) !== null) {
+      // i18n-exempt: a log line, not shown
+      this.note(`the transcript of session ${this.id} could not be carried to ${configDir}`);
+      return;
+    }
+    // i18n-exempt: a log line, not shown
+    if (carried) this.note(`carried session ${this.id}'s transcript from ${from} to ${configDir}`);
+    this.record.follow(transcripts);
+  }
+
+  /**
    * Where a resumed coding session's shell goes back to (`claudeShellFolder.ts`).
    * Not on Windows: its shell's handling of the quoted folder is unmeasured.
    */
@@ -812,10 +857,11 @@ export class ClaudeRollingSession extends ClaudeQueryCore<SessionEvent> implemen
     kind: Pushed["kind"],
     text: string,
     images: SessionImage[] | undefined,
+    order?: string,
   ): Pushed | undefined {
     const uuid = randomUUID();
     if (this.turn.kind !== "running") return;
-    const input: Pushed = { uuid, kind, text, acked: false };
+    const input: Pushed = { uuid, kind, text, acked: false, ...(order ? { order } : {}) };
     this.turn.pushed.push(input);
     connection.input.push(
       userMessage(text, kind === "steer" ? CLAUDE_STEER_PRIORITY : undefined, images, uuid),
@@ -963,12 +1009,13 @@ export class ClaudeRollingSession extends ClaudeQueryCore<SessionEvent> implemen
     if (record.type === "user" && record.isReplay === true && typeof record.uuid === "string") {
       this.acksSeen = true;
       const joined = this.joinedInput?.input;
+      // An acknowledgement can arrive after its turn ended, even once the next one started.
       const pushed =
         joined?.uuid === record.uuid
           ? joined
-          : this.turn.kind === "starting"
-            ? undefined
-            : this.turn.pushed.find((entry) => entry.uuid === record.uuid);
+          : [...(this.turn.kind === "starting" ? [] : this.turn.pushed), ...this.settled].find(
+              (entry) => entry.uuid === record.uuid,
+            );
       if (pushed) this.acknowledge(pushed);
     }
     if (record.type === "stream_event" && record.event?.type === "message_start") {
@@ -976,6 +1023,8 @@ export class ClaudeRollingSession extends ClaudeQueryCore<SessionEvent> implemen
       this.emit({ type: "request_started" });
     }
     if (result.rateLimit) this.deps.onRateLimit?.(this.config.accountId, result.rateLimit);
+    if (result.failure?.limitRefused) this.deps.onLimitRefused?.(this.config.accountId);
+    if (result.failure?.loginMissing) this.deps.onLoginMissing?.(this.config.accountId);
   }
 
   /**
@@ -1126,7 +1175,13 @@ export class ClaudeRollingSession extends ClaudeQueryCore<SessionEvent> implemen
   private acknowledge(input: Pushed): void {
     if (input.acked) return;
     input.acked = true;
-    this.emit({ type: "input_read", textSha256: sha256(input.text) });
+    // The transcript records a prompt under this uuid, a folded steer naming it as its source.
+    this.emit({
+      type: "input_read",
+      textSha256: sha256(input.text),
+      entry: `id:${input.uuid}`,
+      ...(input.order ? { order: input.order } : {}),
+    });
   }
 
   private async settleJoined(joined: {
@@ -1152,6 +1207,7 @@ export class ClaudeRollingSession extends ClaudeQueryCore<SessionEvent> implemen
     if (turn.kind === "idle") return;
     const pushed = turn.kind === "running" ? turn.pushed : [];
     this.turn = { kind: "idle", pushed };
+    this.settled = pushed;
     const joined = turn.kind === "running" && turn.by === "continuation" ? turn.joined : undefined;
     for (const entry of pushed) {
       if (entry.kind === "steer" && !entry.acked && entry !== joined?.input)

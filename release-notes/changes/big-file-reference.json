@@ -1,0 +1,19 @@
+{
+  "entries": [
+    {
+      "id": "big-file-reference",
+      "kind": "improvement",
+      "area": "message-box",
+      "title": "Attach files over 25 MB up to 1 GB without copying them at send",
+      "body": "Drop or pick any non-picture file over 25 MB up to 1 GB—or a file that does not fit the 25 MB kept-file budget—and it becomes a file chip that stays on its computer on your first mate's computer or another computer that runs work. Nothing is copied when you send; any crewmate started or steered from the message is told where the file lives and copies it on demand, checking it against its digest and letting you know if that computer is out of reach or the file changed. On a computer that only controls your first mate, files over 25 MB or past the 25 MB budget keep the 25 MB notice.",
+      "picture": {
+        "dark": "big-file-reference-dark.webp",
+        "light": "big-file-reference-light.webp",
+        "alt": "The message box showing a 26.0 MB dataset-export.bin file chip labeled Stays on this computer above typed words"
+      },
+      "docsSite": ["the-first-mate"],
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

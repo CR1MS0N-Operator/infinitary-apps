@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "one-computer-rule-check",
+      "reason": "How the project is developed: records the principle that a rule about what every computer keeps is written once, and adds a check that keeps second copies and place branches from growing; nothing in the app changes."
+    }
+  ]
+}

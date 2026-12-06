@@ -774,14 +774,14 @@ export const remoteLoginWords = {
    * replace: the package route where the package is Ubuntu's, with its
    * password, or an update there.
    */
-  packageCopyMissing: (name: string): [string, string] => [
+  packageCopyMissing: (name: string, retry = false): [string, string] => [
     m.devicesPackageOnly({ device: name }),
-    m.devicesPackageOnlyUpdate(),
+    retry ? m.devicesPackageOnlyRetry() : m.devicesPackageOnlyUpdate(),
   ],
   /** `packageCopyMissing` as saved facts, for the feed and the card to word in each reader's language. */
-  packageCopyMissingSaid: (name: string): [Said, Said] => [
+  packageCopyMissingSaid: (name: string, retry = false): [Said, Said] => [
     said("devicesPackageOnly", { device: name }),
-    said("devicesPackageOnlyUpdate"),
+    retry ? said("devicesPackageOnlyRetry") : said("devicesPackageOnlyUpdate"),
   ],
 
   stillOnVersion: (device: Named, app?: string) =>

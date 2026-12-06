@@ -102,6 +102,25 @@ const CASES: WordsCases<FirstmateReportWakeKind> = {
         '[fm-op] crewmate 61 reported on task 479823ee "Restructure the wakes file": Pushed the guardrail branch.',
     },
     {
+      // INF-8353's fix, part 1: a task a rule's run led to points to that
+      // rule by id and name, so a compaction that dropped its prompt never
+      // leaves the first mate following a runbook's generic words instead.
+      name: "a task an automation's run led to",
+      wake: {
+        facts: {
+          kind: "report",
+          task: TASK,
+          crewmate: "crewmate 61",
+          excerpt: "Drafted two replies for the send task.",
+          rule: { id: "5f1c2b7e-intake", name: "Outside intake" },
+          filed: [],
+          cards: [],
+        },
+      },
+      words:
+        '[fm-op] crewmate 61 reported on task 479823ee "Restructure the wakes file": Drafted two replies for the send task. This task\'s work came from a run of the automation "Outside intake" (rule 5f1c2b7e-intake). Follow that rule\'s prompt for it; if the prompt is not in your context whole, read it first with app_state read automation.rule, args {"id":"5f1c2b7e-intake"}.',
+    },
+    {
       // INF-3022: a crewmate starts a program, and the branch a finished one
       // returned rides its starter's report as a typed fact (INF-3029's review).
       name: "a program it started this turn, and one that returned a branch",

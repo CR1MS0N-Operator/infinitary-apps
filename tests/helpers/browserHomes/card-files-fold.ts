@@ -17,6 +17,8 @@ type Input = {
   title: string;
   taskTitle: string;
   paragraph: string;
+  /** How many times the body says it: once fits beside the folded rows. */
+  paragraphs: number;
   files: { name: string; bytes: number }[];
 };
 
@@ -38,7 +40,7 @@ export default function seed(userDataDir: string, input: Input): void {
       meta: "crewmate",
       priority: 30,
       title: input.title,
-      body: `<p>${input.paragraph}</p>`.repeat(4),
+      body: `<p>${input.paragraph}</p>`.repeat(input.paragraphs),
       status: "ready",
       createdAt: Date.now(),
       actions: [],

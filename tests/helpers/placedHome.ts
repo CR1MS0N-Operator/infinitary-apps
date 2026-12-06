@@ -78,6 +78,7 @@ import {
   parseInvokeRequest,
 } from "../../src/shared/ipc";
 import { type CatalogModelView, servedProviderOf } from "../../src/shared/quota";
+import { computerSelectors } from "./accountSelectors";
 import { STAND_IN_CLIENT_ID, STAND_IN_CLIENT_SECRET } from "./googleStandIn";
 import { integrationKeys } from "./integrationKeys";
 
@@ -325,7 +326,12 @@ export function startPlacedHome(options: {
   const workspace = options.here
     ? new WorkspaceService(paths, { pool: false })
     : homeWorkspace(paths);
+  const accountSelectors = computerSelectors((deviceId) => signIns.lastSaid(deviceId), {
+    now,
+    decisions,
+  });
   const placed = new PlacedSessions({
+    selectors: () => accountSelectors,
     tasks,
     paths,
     devices,
@@ -516,7 +522,7 @@ export function startPlacedHome(options: {
     ? startHomeFiles({
         paths,
         home: options.files.home,
-        homeName: options.files.name,
+        homeName: () => options.files?.name,
         machines: placed,
         onThisMac: (deviceId) => options.pairing().onThisMac(deviceId),
         work: devices,
@@ -608,7 +614,7 @@ export function startPlacedHome(options: {
           tasks: () => tasks.list(),
           kept: () => composed.kept(),
           legacy: () => composed.legacyCalls(),
-          claudeConfigDir: () => join(options.userData, "claude"),
+          claudeConfigDirs: () => [join(options.userData, "claude")],
           firstmateClaudeSessions: () => [],
           conversations: {
             busy: (reader) =>

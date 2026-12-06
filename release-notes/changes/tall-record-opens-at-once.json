@@ -1,0 +1,14 @@
+{
+  "entries": [
+    {
+      "id": "tall-record-opens-at-once",
+      "kind": "fix",
+      "area": "tasks",
+      "title": "A task record with a long goal or many parts opens at once",
+      "body": "Opening a task whose goal, plan or parts fill the card no longer leaves you looking at the previous card, or an empty stage, for about four seconds. The record now appears as soon as its details are drawn, whether you open it from Tasks, page back to it or reopen it, and the rest of it fills in as you scroll down.",
+      "noPicture": "The record looks the same once it appears; what changed is that it appears without a four-second wait.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

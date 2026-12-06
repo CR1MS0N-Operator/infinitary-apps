@@ -83,8 +83,8 @@ jobs:
     name: Requested TestFlight · Phone checks
     uses: ./.github/workflows/phone.yml
     # GitHub starts no job of a called workflow that asks for more than this
-    # grant, even one its condition skips: phone.yml's Export phone pictures
-    # job asks for actions: read (tests/workflow-hygiene.test.ts).
+    # grant, even one its condition skips: phone.yml's request and Export
+    # phone pictures jobs ask for actions: read (tests/workflow-hygiene.test.ts).
     permissions:
       contents: read
       actions: read

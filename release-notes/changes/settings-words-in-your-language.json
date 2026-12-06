@@ -1,0 +1,18 @@
+{
+  "entries": [
+    {
+      "id": "settings-words-in-your-language",
+      "kind": "fix",
+      "area": "settings",
+      "title": "Settings speaks your language on more pages",
+      "body": "With Infinitary set to a language other than English, the decisions under Models, the built-in runbooks, Integrations, private sites, saved outside data, Secrets and signed-in sites, and the reasoning levels now show in that language. Three translated lines that still filled in an English word, such as this computer, now read whole in your language.",
+      "picture": {
+        "dark": "settings-words-in-your-language-dark.webp",
+        "light": "settings-words-in-your-language-light.webp",
+        "alt": "Settings in Simplified Chinese, with the built-in runbooks' names and descriptions in Chinese."
+      },
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

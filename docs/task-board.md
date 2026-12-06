@@ -107,12 +107,17 @@ Pressing Start, or dragging a tile to Working, shows it in Queued at once, label
 A Starting tile in Queued refuses Back to backlog and Start now with "It is starting.".
 Dragging a tile to Queued that nothing holds is a Start.
 A Start tells the first mate first (`captain-start`, `docs/inbox.md`): it applies the standing directions that bear on the task, then starts it.
+A task assigned to the first mate is the exception (`docs/task-graph.md`, "A task assigned to the first mate"): its Start hands it to the first mate at once, with no Starting label and no crewmate, since the first mate does the work with its own tools.
+The view's `firstmate` fact (`assigned` or `handed`) moves a handed one to Working, read as With your first mate, with Start and the Queued moves off (`taskMovesOf`); one not yet handed stays in Backlog, read as Your first mate does it when you press Start.
+Either way its tile and its Tasks row carry the dim word first mate, after blocked and held.
 Dragging a task that waits to Queued tells the first mate the same way and starts nothing; the ready sweep starts it when its wait ends.
+A queued task the ready sweep starts for the first time shows Starting too, while the first mate applies the standing directions that bear on it (`docs/task-graph.md`, "A queued task's go").
 A confirmed failure returns it to Backlog with Could not start, first in Backlog, and the Backlog header and the Backlog view's button count those tasks, as the collapsed Tasks header does.
 Every start that began no crewmate ends in one place (`TaskStarts.returnStart`), whoever started it: the captain's Start, the ready sweep, or the first mate.
 It leaves the task open and never started, so its record always offers Drop task: Could not start in Backlog, which Start tries again, or, when a sign-in refused it, queued behind that sign-in until it is back.
 The record says Could not start and its reason in its bar, between Drop task and Try again, never in its title row.
 A start the first mate asked for - a spawn, a review or its `start_now` - keeps any working copy the start made for the retry, and the first mate hears that the task is still open (`queued-start-failed` with `open`).
+A start a spent allowance stopped is the exception: its group's one `spent-start` wake tells the first mate instead, or nothing once that wake went, and after the captain chose Leave them each later one is told on its own with `spent-start` and `left` (docs/routing.md, "A start a spent allowance stops").
 A start behind the first mate's answer queues a backlog task while it starts (`TaskStarts.queueForStart`), so a quit that stops it tells nobody it failed and the next launch's ready sweep starts it, and a wait it ends in starts it when that wait ends; a failure puts it back in Backlog, and once it starts it is back on request (`TaskStarts.keepOnRequest`), as a started backlog task always was.
 
 ## A tile is a pointing gesture
@@ -194,7 +199,8 @@ When a live change takes the focused tile away - another surface moved its task,
 - Unit: `src/panels/now/boardTiles.test.ts` (lanes, words, chips, tags, counts, pages, earlier matches and the arrows), `boardMoves.test.ts` (every drop and the menu, on the moves the app's own rule gives each row), `src/core/personal/appPanels.test.ts` (the folder compiles for the frame realm on the panel library alone, its card view as the app lists it, and the lint passes), `src/renderer/src/app/stackActions.test.ts` (a panel card's aim as the turn's hint), `src/renderer/src/plugins/panelCards.test.ts` (a card put up again is one more revision), `src/shared/keymap.test.ts` (keys saved under `tasks.board*` carried over); `src/core/tasks/taskService.graph.test.ts` and `src/core/orchestrator/hostOps.start.test.ts` (queue and unqueue, and a refused Start's text); `src/core/tasks/taskProtocol.detail.test.ts` (the search's limit of 50).
 - E2E: `tests/e2e/task-board.spec.ts`, the journey by keys with a decision waiting behind the board, the window coming forward included, `tests/e2e/task-board-moves.spec.ts`, the moves by drag and by menu, `tests/e2e/task-board-pages.spec.ts`, 60 in the backlog and 300 done this week paged and reached by keys, `tests/e2e/key-hints.spec.ts`, the board's controls naming the keys its commands are given, changed and removed in Keyboard settings, `tests/e2e/key-reminder.spec.ts`, a mouse click on Backlog and Done · 7d naming their keys at the bottom of the window, and `tests/e2e/tasks-from-elsewhere.spec.ts`, the same folder added from elsewhere under another id running the board's journey by keys, drag and menu.
   Their helpers are `tests/e2e/taskBoard.ts`: they read inside the board's page - a tile, a lane, a view and its count, a lane's pages - take the panel whose card it is, press and drag with events dispatched in that page, and read where focus is from the page's own active element and the window's.
-  The keyboard, moves and pages journeys prepare the waiting card behind the board (`stagePrepared`) and complete the window's focus handoff (`windowComesForward`) before driving its keys, asserting that its tile keeps focus.
+  The keyboard journey prepares the waiting card behind the board (`stagePrepared`) and completes the window's focus handoff (`windowComesForward`) before driving its keys, asserting that its tile keeps focus.
+  The moves and pages journeys bring focus into the board from the window's own page once the card is prepared (`focusFrameAfterStage`), which tells the card's page where focus is whichever of the two came first, and put it back on the tile the board chose.
   Otherwise the first injected key can reach the board's body during that handoff, before the shell gives its tile focus back (`docs/e2e-contracts.md`, "Frame and rail helpers").
 
 Minimized messages use the same presentation-only waiting rows as Tasks (`docs/task-record.md`, "Minimized cards in Tasks").
@@ -208,7 +214,8 @@ The Tasks list and board list rows retain their existing presentation.
 Kanban columns keep their existing minimum and expand to the recorded event’s intrinsic width, using horizontal scrolling rather than clipping the time or shrinking text; where a line stops wraps instead, so a long key never widens the column.
 The task card reconciles every structured wait into its existing header, Checks and blocker or hold explanation, without another Wait section; the hover preview keeps its short status, blocker keys and one-row fact strip (INF-2528), its status naming where a lone wait's line stops and that task's hold (INF-5578).
 Checks keeps each named watch and its own next read separate from other runs’ results.
-Dependencies retain their keys and recorded-since dates; a wait with no recorded event shows no time.
+Dependencies retain their keys and recorded-since dates; a wait with no recorded event shows no time, except background work, which says when it started (`docs/task-record.md`, "What a background-work wait says of time").
 Only recorded events carry clock times: next read, check-back, reset or start time.
+The one other time is a fact that already happened: when background work started, shown in the task record (on the phone's record too) when it is known and no check-back owns the wait, in the header's status line or, where the record's attention section owns the wait, in that section, never on a tile and never as an estimate of when it ends.
 Past events say was due, not resumed; Backlog still requires Start.
 Older homes without the optional projection retain the previous presentation.

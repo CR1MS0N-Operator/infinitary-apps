@@ -284,9 +284,9 @@ test("a refused clone offers Firstmate's sign-in way and opens Projects with a c
     await cardBody(page, "Sign in before cloning your project").locator("p").first().waitFor();
     await page.screenshot({ path: test.info().outputPath("clone-firstmate-sign-in.png") });
     await signIn.click();
-    await expect(page.locator("[data-forge-code]")).toBeVisible();
+    await expect(page.locator("[data-code-step-code]")).toBeVisible();
     await page.screenshot({ path: test.info().outputPath("clone-sign-in-code.png") });
-    await page.locator("[data-forge-flow]").getByRole("button", { name: "Cancel" }).click();
+    await page.locator("[data-code-step]").getByRole("button", { name: "Cancel" }).click();
   } finally {
     writeFileSync(
       test.info().outputPath("clone-provider-requests.json"),

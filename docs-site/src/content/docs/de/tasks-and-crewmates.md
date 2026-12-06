@@ -1,12 +1,41 @@
 ---
-source: a2c4888f6acf5fd4
+source:
+  start:
+    "806201a37b5f0720"
+  "#where-a-task-stands":
+    "dd7d3b13d856fb59"
+  "#the-mark-beside-each-task":
+    "5aef6f4313035048"
+  "#the-task-board":
+    "dcf26d19e2edd05a"
+  "#a-tasks-card":
+    "f3501052d94b114e"
+  "#a-task-split-into-parts":
+    "426aecd18febc4fa"
+  "#tags":
+    "98285e6f6a3a52b1"
+  "#steering-a-crewmate":
+    "1d3f51a22bed8474"
+  "#rigor":
+    "ef3bd6c097ab587b"
+  "#when-a-new-review-runs":
+    "808a9743d8084b73"
+  "#which-model-reviews":
+    "aafa49e9940f1417"
+  "#asking-before-merging":
+    "253f96cb080d6559"
+  "#a-step-that-waits-on-work":
+    "0b054ac81962355a"
+  "#closing-a-task":
+    "7c8ffc068dacebfc"
 title: Aufgaben und Crewmitglieder
 description: Was eine Aufgabe ist, wie sie vom Backlog bis zu „Fertig“ wandert, wo du sie verfolgst und wie du das Crewmitglied lenkst, das sie bearbeitet.
 ---
 
 Eine Aufgabe ist ein Stück Arbeit, das dein erster Offizier im Blick behält, mit einem Kürzel wie `WEB-12`.
 Ein Crewmitglied ist der KI-Helfer, der die Arbeit einer Aufgabe erledigt, in seiner eigenen Arbeitskopie deines Projekts.
-Jede Aufgabe führt ein Protokoll darüber, worum du gebeten hast, was sich geändert hat, welche Belege es gibt und was du entschieden hast.
+Jede Aufgabe führt ein Protokoll darüber, worum du gebeten hast, was sich geändert hat und was du entschieden hast.
+Die Belege und anderen Arbeitsdateien eines Crewmitglieds bleiben eine Woche nach dem Abschluss der Aufgabe, oder länger, wenn du es in den [Einstellungen](/de/settings/#general) so wählst.
 
 ## Wo eine Aufgabe steht {#where-a-task-stands}
 
@@ -18,6 +47,7 @@ Aufgaben, rechts im Fenster, listet deine Aufgaben danach auf, wo sie stehen:
 - **Eingereiht**: Sie startet von selbst, sobald erledigt ist, worauf sie wartet, zum Beispiel eine andere Aufgabe.
 - **Backlog**: Sie wartet darauf, dass du sie startest.
   Drück in ihrer Zeile auf **Starten**, wenn sie beginnen soll.
+  Eine Aufgabe, die deinem ersten Offizier zugewiesen ist, etwa ein Schritt, den er nach dem Zusammenführen selbst erledigt, wartet ebenfalls hier: Ihr **Starten** übergibt sie deinem ersten Offizier statt einem Crewmitglied. Sobald er sie hat, wandert sie nach **Arbeitet**, zeigt *Bei deinem ersten Offizier* und hat kein **Starten** mehr, und sie bleibt, bis dein erster Offizier sie schließt.
 - **Fertig · 7 T.**: in dieser Woche abgeschlossen.
 
 Eine Zeile kann nach ihrem Titel ein Wort ergänzen, etwa „blockiert“, „zurückgehalten“, „Überprüfungen“ oder „nicht gestartet“.
@@ -133,6 +163,7 @@ Du kannst einem Crewmitglied auf drei Wegen etwas sagen:
 
 1. Schreib unter eine seiner Karten und drück auf **Chat**.
 2. Schreib in das Feld am Fuß seines Tabs **Crewmitglied**.
+   Du kannst dort auch Bilder und Dateien einfügen, ablegen oder hinzufügen und sie ohne Text senden.
    Ein arbeitendes Crewmitglied nimmt deine Worte während der Arbeit auf; ein freies beginnt von ihnen aus neu.
    Ein Crewmitglied, das ein unabhängiges Review macht, nimmt sie erst auf, wenn sein aktueller Durchgang endet; bis dahin zeigt sein Tab **Aktivität** sie als noch nicht zugestellt.
 3. Sag es deinem ersten Offizier, im Nachrichtenfeld.
@@ -159,7 +190,24 @@ Bei „Sorgfältig“ gelten das unabhängige Review und der Nachweis für die V
 Ein späterer Push behält beides, wenn seine Dateien gleich sind, etwa ein Push, der Commits nur umformuliert, umsortiert oder zusammenfasst.
 Die Angabe **Review** der Aufgabe lautet dann „gleiche Dateien wie diese Version“.
 Ein Push, der die Aufgabe auf den Stand ihres Hauptzweigs bringt, behält das Code-Review, wenn sich die Änderung selbst gleich liest, und der Prüfer beurteilt, ob der Nachweis noch gilt.
+Ein Push, der die Änderung auf anderen freigegebenen Änderungen neu aufbaut, die mit ihr zusammengeführt werden, behält das Code-Review genauso: Es zählen nur die eigenen Zeilen der Änderung, und Dateien, die das Projekt als generiert markiert, bleiben außen vor.
 Ein Push, der Dateien ändert, bekommt ein Review der Änderung, und das Crewmitglied führt die Prüfungen, die diese Änderung berührt, erneut aus.
+
+### Welches Modell das Review macht {#which-model-reviews}
+
+Ein unabhängiges Review läuft auf einem Modell eines anderen Anbieters als dem, der die Änderung erstellt hat, auf derselben Stufe, damit eine zweite Modellfamilie sie liest.
+Hat kein anderer Anbieter, bei dem du angemeldet bist, ein Modell auf dieser Stufe, läuft das Review beim Anbieter des Erstellers.
+
+Dein Kontingent ist die einzige Ausnahme.
+Wenn jedes Modell der anderen Anbieter auf dieser Stufe noch 10 % oder weniger hat oder Guthaben verbraucht, und der Anbieter des Erstellers dort ein Modell mit mehr als 10 % hat, bleibt das Review beim Anbieter des Erstellers.
+Ein Modell eines anderen Anbieters, dessen Kontingent noch nicht gelesen wurde, übernimmt das Review weiterhin.
+
+**Why this model** in der Aufgabe sagt, welches Modell das Review macht, und nennt das übergangene.
+
+Um das Modell selbst zu wählen, sag es deinem ersten Offizier:
+
+- „Mach das Review meiner Änderungen mit“ und den Namen des Modells: Dein erster Offizier behält das als dauerhafte Anweisung für spätere Reviews und nutzt sie, solange das Modell das Review übernehmen kann.
+- „Verschiebe“ den Schlüssel eines Reviews „auf“ ein Modell: Dein erster Offizier verschiebt dieses eine laufende Review.
 
 ## Vor dem Zusammenführen fragen {#asking-before-merging}
 

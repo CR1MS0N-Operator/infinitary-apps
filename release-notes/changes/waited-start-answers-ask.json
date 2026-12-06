@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "waited-start-answers-ask",
+      "reason": "The idle ladder now counts the first mate starting a task that a crewmate's request names in waits_on as acting on that request, so the first mate gets no 30-minute reminder about work it already started; it changes only what the first mate is woken with, which the person does not see."
+    }
+  ]
+}

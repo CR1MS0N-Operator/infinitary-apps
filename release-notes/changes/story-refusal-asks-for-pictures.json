@@ -1,0 +1,16 @@
+{
+  "entries": [
+    {
+      "id": "story-refusal-asks-for-pictures",
+      "kind": "improvement",
+      "area": "crewmates",
+      "title": "Merge cards for changes on screen more often show before and after pictures",
+      "body": "When a crewmate's merge card for a change you would see on screen comes up without pictures, the crewmate now more often goes back and takes a picture of each changed screen before and after the change. A change with nothing to see still says why in one sentence.",
+      "noPicture": "This changes how often crewmates add pictures to their merge cards, not how any screen looks.",
+      "noDocsSite": "The cards page already says each changed screen shows Before and After pictures.",
+      "provenance": {
+        "origin": "change"
+      }
+    }
+  ]
+}

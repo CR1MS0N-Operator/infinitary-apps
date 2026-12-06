@@ -1,0 +1,18 @@
+{
+  "entries": [
+    {
+      "id": "disk-floor-pause",
+      "kind": "feature",
+      "title": "Pause a task program before it fills the disk",
+      "body": "When a Mac runs very low on disk space, Infinitary can pause the one task program whose file keeps growing. Activity and the task record name the program. Other tasks keep running, and the paused program never resumes on its own.",
+      "area": "devices",
+      "picture": {
+        "dark": "disk-floor-pause-dark.webp",
+        "light": "disk-floor-pause-light.webp",
+        "alt": "Activity names the task program paused because disk space is low."
+      },
+      "docsSite": ["your-other-computers"],
+      "provenance": { "origin": "change" }
+    }
+  ]
+}

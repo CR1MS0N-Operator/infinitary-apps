@@ -1,5 +1,6 @@
 import type { PushPayload } from "@shared/ipc";
 import { DEFAULT_SAVED_KEYMAP, presetKeymap } from "@shared/keymap";
+import { DEFAULT_AMBIENT_STYLE } from "@shared/preferences";
 import { describe, expect, it } from "vitest";
 import { openInMemoryDatabase } from "../storage/db";
 import { keyboardPresets, MIGRATIONS } from "../storage/migrations";
@@ -218,4 +219,46 @@ it("INF-609: a lasting More move survives unrelated layout writes and clearing r
   expect(settings.getLayout().morePick).toBeUndefined();
   expect(settings.getLayout().arrangement?.left.bottom).toEqual(["activity"]);
   expect(settings.getLayout().hiddenPanels.activity).toBe(true);
+});
+
+// INF-9312's approved plan, part 2: own styles and themes are one list this computer keeps;
+// removing one takes it off every computer, and this computer, playing or wearing it, then plays
+// the default style and wears its theme's base. Each change pushes the look, which carries the list.
+it("removes an own style and theme from the one list, and the look it played and wore gives way", () => {
+  const { service, settings, pushes } = setup();
+  const rain = {
+    id: "own-rain",
+    name: "Rain",
+    words: "Lo-fi beats with soft rain",
+    like: "deep-drift" as const,
+    bpm: 72,
+  };
+  const moss = {
+    id: "own-moss",
+    name: "Moss",
+    colors: {
+      background: "#0d1a10",
+      text: "#d8f0dc",
+      accent: "#7fe08f",
+      hot: "#ffd23d",
+      danger: "#ff5a4d",
+      captain: "#c79bff",
+    },
+  };
+  service.setOwnList({ styles: [rain], themes: [moss] });
+  service.setAppearance({ theme: "dark", colorTheme: "own-moss", ambientStyle: "own-rain" });
+  pushes.length = 0;
+  expect(service.removeOwn({ kind: "theme", id: "own-moss" })).toEqual({
+    styles: [rain],
+    themes: [],
+  });
+  expect(settings.getAppearance()).toMatchObject({ theme: "dark", ambientStyle: "own-rain" });
+  expect(settings.getAppearance().colorTheme).toBeUndefined();
+  expect(service.setOwnList({ styles: [] })).toEqual({ styles: [], themes: [] });
+  expect(settings.getAppearance().ambientStyle).toBe(DEFAULT_AMBIENT_STYLE);
+  expect(pushes.map((push) => push.channel)).toEqual([
+    "inf:shell:preferences",
+    "inf:shell:preferences",
+  ]);
+  expect(pushes.at(-1)?.payload).toEqual(service.get());
 });

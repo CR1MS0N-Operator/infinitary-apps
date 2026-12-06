@@ -14,10 +14,14 @@ import {
   scenariosOfRun,
   unprovenRequired,
   type ValidationAllowance,
+  type ValidationObservation,
   type ValidationPermission,
+  type ValidationRequest,
   type ValidationReview,
   type ValidationRun,
+  type ValidationScenario,
   validationRevision,
+  validationScenarioSchema,
   validationStateRevision,
   verdictContradiction,
 } from "@shared/liveValidation";
@@ -50,6 +54,50 @@ function reviewVerdictProblem(
 
 function missingAllowance(source: string): string {
   return `${source === STANDING_WORDS_FROM ? "No standing override of the captain's stands on this task now." : `No current consent from ${source} stands on this task.`} Name a current project direction heard from the captain by its d: id, standing for the task override, or a kept yes's card from Already allowed whose words cover the request; a direction whose served heard is false is no yes. Otherwise ask through emit_card.validation_request.`;
+}
+
+function changedRequestFields(
+  previousRequest: ValidationRequest,
+  nextRequest: ValidationRequest,
+  previousScenario: ValidationScenario,
+  nextScenario: ValidationScenario,
+): string[] {
+  const changed: string[] = [];
+  const prevReq = previousRequest as Record<string, unknown>;
+  const nextReq = nextRequest as Record<string, unknown>;
+  const reqKeys = new Set([...Object.keys(prevReq), ...Object.keys(nextReq)]);
+  for (const key of reqKeys) {
+    if (JSON.stringify(prevReq[key]) !== JSON.stringify(nextReq[key]))
+      changed.push(`request.${key}`);
+  }
+  for (const key of Object.keys(validationScenarioSchema.shape) as (keyof ValidationScenario)[]) {
+    if (previousScenario[key] !== nextScenario[key]) changed.push(`scenario.${key}`);
+  }
+  return changed;
+}
+
+function gapMismatchReason(
+  scenario: ValidationScenario,
+  run: ValidationRun | undefined,
+  observation: ValidationObservation | undefined,
+  request: Extract<ValidationRequest, { kind: "gap" }>,
+  head: string,
+  scenarioRevision: number,
+): string {
+  // i18n-exempt: served only to crewmates as a report tool refusal
+  if (scenario.importance !== "required")
+    return `Scenario ${scenario.id} has importance ${scenario.importance}, not required; an exception covers only a required scenario's gap.`;
+  // i18n-exempt: served only to crewmates as a report tool refusal
+  if (!run)
+    return `The current run recorded no gap for ${scenario.id} because no run is recorded yet. Record an inconclusive run with ${scenario.id} untested first.`;
+  // i18n-exempt: served only to crewmates as a report tool refusal
+  if (run.head !== head || run.scenarioRevision !== scenarioRevision)
+    return `The latest run is for head ${run.head} at scenario revision ${run.scenarioRevision}, not current head ${head} at scenario revision ${scenarioRevision}, so the current version has no recorded gap for ${scenario.id}. Record an inconclusive run for ${head} at scenario revision ${scenarioRevision} first.`;
+  // i18n-exempt: served only to crewmates as a report tool refusal
+  if (run.verdict !== "inconclusive" || observation?.result !== "untested")
+    return `The current run (verdict ${run.verdict}) recorded no gap for ${scenario.id} (observation result: ${observation?.result ?? "missing"}). An exception covers only an untested required scenario in an inconclusive run, never a failure.`;
+  // i18n-exempt: served only to crewmates as a report tool refusal
+  return `The current run recorded a gap for ${scenario.id} with missingCapability ${JSON.stringify(observation.missingCapability ?? "")} and reason ${JSON.stringify(observation.reason ?? "")}, which does not match request missingCapability ${JSON.stringify(request.missingCapability)} and reason ${JSON.stringify(request.reason)}. Send the exact missingCapability and reason recorded by the current run.`;
 }
 
 /** Pure transitions; TaskService is the only writer. Reports only consume consent the captain still keeps. */
@@ -96,7 +144,9 @@ export function recordValidation(
   switch (input.kind) {
     case "plan": {
       if (input.previousRevision !== state.scenarioRevision)
-        fail("Read the current scenario revision before changing it.");
+        fail(
+          `previousRevision is ${input.previousRevision}, and the current scenario revision is ${state.scenarioRevision}. Send previousRevision ${state.scenarioRevision} with your scenarios.`,
+        );
       if (new Set(input.scenarios.map((item) => item.id)).size !== input.scenarios.length)
         fail("Scenario identities must be unique.");
       // INF-1824: an accepted gap lasts while its check is on the list.
@@ -119,7 +169,9 @@ export function recordValidation(
     case "run": {
       if (!state.scenarioRevision) fail("Record scenarios before recording their run.");
       if (input.head !== context.head)
-        fail("Run the committed version that is on this task's branch now.");
+        fail(
+          `head is ${input.head}, and this task's branch head is ${context.head}. Run validation on ${context.head} and send head ${context.head}.`,
+        );
       const problem = checkValidationRun(state, input);
       if (problem) fail(problem);
       const existing = state.runs.find((run) => run.id === input.id);
@@ -208,7 +260,10 @@ export function recordValidation(
     }
     case "request": {
       const request = input.request;
-      if (request.head !== context.head) fail("Ask about the current committed version.");
+      if (request.head !== context.head)
+        fail(
+          `request.head is ${request.head}, and this task's branch head is ${context.head}. Send request.head ${context.head}.`,
+        );
       const scenario = state.scenarios.find((item) => item.id === request.scenario);
       if (!scenario) fail("Name a scenario in the current plan.");
       const existing = state.permissions.find((item) => item.request.id === request.id);
@@ -216,8 +271,17 @@ export function recordValidation(
         if (
           JSON.stringify(existing.request) !== JSON.stringify(request) ||
           !sameScenario(existing.scenario, scenario)
-        )
-          fail("A changed request needs a new identity and a fresh captain answer.");
+        ) {
+          const changed = changedRequestFields(
+            existing.request,
+            request,
+            existing.scenario,
+            scenario,
+          );
+          fail(
+            `Request ${request.id} already exists with different ${changed.length ? changed.join(", ") : "fields"}. Use a new request.id for a changed request and a fresh captain answer.`,
+          );
+        }
         return state;
       }
       if (
@@ -296,7 +360,14 @@ export function recordValidation(
           request.reason !== observation.reason
         )
           fail(
-            "An exception covers only the specific required gap recorded by the current run, never a failure.",
+            gapMismatchReason(
+              scenario,
+              run,
+              observation,
+              request,
+              context.head,
+              state.scenarioRevision,
+            ),
           );
       }
       state.permissions.push({
@@ -380,7 +451,7 @@ export function recordValidation(
           !validationEffectClearance(state, context.head, permission.request)
         )
           fail(
-            "The reviewer must clear this exact action at the current version before it starts. Without coverage, record a new request without the allowance for review and a card.",
+            `The reviewer must clear this exact action ${permission.request.id} ("${permission.request.action}") at version ${context.head} before it starts. Without coverage, record a new request without the allowance for review and a card.`,
           );
         const scenario = state.scenarios.find((item) => item.id === permission.request.scenario);
         if (!scenario || !sameScenario(permission.scenario, scenario))

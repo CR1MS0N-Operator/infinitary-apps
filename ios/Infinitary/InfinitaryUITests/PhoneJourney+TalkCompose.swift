@@ -195,8 +195,9 @@ extension PhoneJourney {
         XCTAssertTrue(cardName.waitForPresence(timeout: 15), "The press shows on the strip as a card round: \(app.debugDescription)")
         XCTAssertTrue(cardName.label.contains(title), "The card round names the card")
         let bubble = app.buttons["last-turn-you"]
-        XCTAssertEqual(bubble.label, label, "The card round shows the button's own words")
+        XCTAssertEqual(bubble.label, "Chose “\(label)”", "The card round reads as a past choice")
         XCTAssertTrue(app.staticTexts["last-turn-older-you"].exists, "The message before it stays as the older round")
+        verifyCardRowPlaces(name: cardName, answer: bubble)
         try await appearances("strip-card-round", showing: bubble)
         // INF-6623's plan, the captain's "always open up the conversation first": the card's name opens the
         // Conversation at the card round, never the card; closing it leaves the strip as it was.
@@ -256,7 +257,7 @@ extension PhoneJourney {
         let newest = app.buttons["last-turn-card"], older = app.buttons["last-turn-older-card"]
         XCTAssertEqual(waitForPhonePredicate(NSPredicate(format: "label CONTAINS %@", title), object: newest, timeout: 15), .completed,
                        "The newer press is the newest round: \(app.debugDescription)")
-        XCTAssertEqual(app.buttons["last-turn-you"].label, try XCTUnwrap(waiting["label"] as? String))
+        XCTAssertEqual(app.buttons["last-turn-you"].label, "Chose “\(try XCTUnwrap(waiting["label"] as? String))”")
         XCTAssertTrue(older.waitForPresence(timeout: 10), "The press before it is the older round, not the message: \(app.debugDescription)")
         XCTAssertTrue(older.label.contains(chart), "The older round names the first card pressed")
         XCTAssertFalse(app.staticTexts["last-turn-older-you"].exists, "The message before both presses leaves the strip")
@@ -297,11 +298,32 @@ extension PhoneJourney {
                 // Taken before the check, so a run without the mark still keeps its picture.
                 try await appearances("strip-card-working", showing: newest)
                 XCTAssertTrue(spun, "While the first mate works, the card round starts with its mark: \(app.debugDescription)")
+                let column = verifyCardRowPlaces(name: newest, answer: app.buttons["last-turn-you"])
+                XCTAssertLessThanOrEqual(working.frame.maxX, column.minX + 24,
+                                         "The spinning mark stands in the logo column, apart from the card's name")
                 let finished = try await home("character-finished")
                 XCTAssertEqual(finished["busy"] as? Bool, false)
             }
             _ = try await home("empty-cards")
         }
+    }
+
+    /// INF-8555's plan, from a reporter who read the phone's card mark at the line's start as the first mate's logo
+    /// turned into a box: a card round draws the card's name beside the answer at the row's trailing edge, as the Mac
+    /// does, so the row's first 24 points stay the first mate's logo column; the answer keeps up to 55% of the row, the
+    /// staged `card_mark` the captain approved. The row spans the message box's column, which starts where the Photos
+    /// button's frame does and ends where Send's does, so the row is read from them, not from an accessibility container,
+    /// whose frame is only its children's. Data: the strip's card round as drawn. Resources: this part's simulator.
+    @discardableResult
+    private func verifyCardRowPlaces(name: XCUIElement, answer: XCUIElement) -> CGRect {
+        let start = app.buttons["add-photos"].frame.minX, end = app.buttons["send-message"].frame.maxX
+        let named = name.frame, said = answer.frame
+        let line = CGRect(x: start, y: named.minY, width: end - start, height: named.height)
+        XCTAssertGreaterThanOrEqual(named.minX, line.minX + 24, "The card's name stays out of the logo column: \(named) in \(line)")
+        XCTAssertEqual(said.maxX, line.maxX, accuracy: 1, "The answer ends the row: \(said) in \(line)")
+        XCTAssertEqual(said.minX - named.maxX, 8, accuracy: 1, "The card's name stands 8 points before the answer: \(named), \(said)")
+        XCTAssertLessThanOrEqual(said.width, line.width * 0.55 + 1, "The answer keeps at most 55% of the row")
+        return line
     }
 
     /// INF-64 piece 5: native input and controls reach the real Mac as captain actions.

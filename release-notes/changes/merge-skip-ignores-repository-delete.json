@@ -1,0 +1,14 @@
+{
+  "entries": [
+    {
+      "id": "merge-skip-ignores-repository-delete",
+      "kind": "fix",
+      "area": "crewmates",
+      "title": "A merge that skips the branch rules is no longer refused over a rule that only protects the repository itself",
+      "body": "A rule set that only guards the repository itself, such as stopping it from being deleted, renamed or transferred, no longer counts as holding a merge. Before, your sign-in could be told it may not skip a rule set that had nothing to do with the merge, and the merge was refused before it reached GitHub.",
+      "noPicture": "This changes when a merge past the rules is refused, not how any view looks.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

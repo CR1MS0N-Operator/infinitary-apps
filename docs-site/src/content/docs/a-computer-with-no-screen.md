@@ -18,7 +18,7 @@ It takes four steps on the computer with no screen, then two on your other compu
 
 ## What you need
 
-- **A Linux computer with an x64 processor and systemd**, such as Ubuntu or Fedora.
+- **A Linux computer with an x64 or ARM64 processor and systemd**, such as Ubuntu or Fedora.
   On Ubuntu 24.04 or 26.04 and on Fedora, the package brings everything else Infinitary needs there.
 - **An ordinary account there, not root.**
   Sign in to that account over SSH for each step below.
@@ -45,7 +45,7 @@ sudo apt install ./infinitary-*.deb
 On Fedora, install the .rpm the same way, with `sudo dnf install ./infinitary-*.rpm`.
 The package also installs git and Xvfb, which Infinitary needs to run there.
 
-On another x64 Linux system, download the AppImage and allow it to run with `chmod +x`.
+On another x64 or ARM64 Linux system, download the AppImage and allow it to run with `chmod +x`.
 It needs git, Xvfb and FUSE 2 installed, and libraries a desktop has and a server often lacks, such as GTK 3.
 Wherever this page says `infinitary`, type the AppImage file's path instead.
 

@@ -29,6 +29,11 @@ win:
   asarUnpack:
     - node_modules/@koromix/koffi-win32-x64/**
   files:
+    # The shared list's app rules first, as electron-builder.yml says why.
+    - out/**/*
+    - package.json
+    - "!**/*.map"
+    - "!**/*.md"
     # Only Windows x64's own native code: the speech library, koffi's addon,
     # the SQLite build and the terminal helper. pnpm installs the Mac's and Arm's too
     # (pnpm-workspace.yaml's supportedArchitectures).

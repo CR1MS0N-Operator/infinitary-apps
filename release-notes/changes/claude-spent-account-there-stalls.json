@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "claude-spent-account-there-stalls",
+      "kind": "fix",
+      "area": "other",
+      "title": "Fewer pauses while a Claude account on another computer has run out",
+      "body": "When a Claude account on a computer that runs your work ran out of allowance, the app looked at every task waiting on it each minute and after each change to a task, and it re-read that computer's sign-ins for each task it looked at, so the window could pause briefly. It now reads them once for each look, so the check is much shorter however much work waits.",
+      "noPicture": "The fix changes how long a background check takes, not how any view looks.",
+      "noDocsSite": "No docs site page describes how long this check takes.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

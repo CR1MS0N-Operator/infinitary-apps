@@ -15,6 +15,7 @@ function impactOf(services: Pick<MoveServices, "tasks" | "scheduler">, move: Rep
     tasksJoining: (joining) => services.tasks.tasksJoining(joining),
     automationsAbout: (projectId) =>
       services.scheduler.rules().filter((rule) => rule.projectId === projectId).length,
+    fileRulesOf: (repoId) => services.scheduler.fileRules(repoId).length,
   });
 }
 
@@ -47,6 +48,11 @@ export function moveRepositories(
     "captain",
     () => {
       const project = services.repos.applyMove(move);
+      // A repository's own rules belong to the project it is in and arrive
+      // there turned off (docs/project-files.md). They follow first: an
+      // emptied project's move below keeps each rule's state, and would
+      // otherwise leave them nothing to follow.
+      for (const repo of move.repos) services.scheduler.followRepository(repo.id, project.id);
       for (const source of move.sources)
         if (source.empties) services.scheduler.moveProject(source.id, project.id);
       joined = project;

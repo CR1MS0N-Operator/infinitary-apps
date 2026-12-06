@@ -73,6 +73,7 @@ jobs:
   # and MAC_RUNNER say. It confirms no failed test files, as the batch does:
   # the owner reads a failure.
   sweep:
+    concurrency: contributors-${{ github.run_id }}-${{ github.run_attempt }}-sweep
     needs: paths
     name: Pull request · Contributor's desktop checks
     permissions:
@@ -86,12 +87,14 @@ jobs:
       all_journeys: true
       hosted: true
       mac_runner: macos-15
+      native_runner: macos-15
 
   # Each edited journey file three rounds and then by itself (the run-alone
   # pass) on hosted Ubuntu, and once on GitHub's Mac, with base naming the
   # change's base parent so scripts/journey-runs.ts counts them as edited.
   # The sweep runs every journey once; this is the repeat it does not.
   journeys:
+    concurrency: contributors-${{ github.run_id }}-${{ github.run_attempt }}-journeys
     needs: paths
     if: ${{ needs.paths.outputs.journeys != '' }}
     name: Pull request · Contributor's edited journeys
@@ -114,6 +117,7 @@ jobs:
   # The Linux automatic startup fixtures, which the batch runs in a job of
   # its own; linux-startup.yml names hosted Ubuntu itself.
   startup:
+    concurrency: contributors-${{ github.run_id }}-${{ github.run_attempt }}-startup
     needs: paths
     name: Pull request · Contributor's Linux startup
     uses: ./.github/workflows/linux-startup.yml
@@ -124,6 +128,7 @@ jobs:
   # The Windows installer built on GitHub's hosted Windows; the fresh
   # Windows 11 check needs the PC's clean machine and waits for the alpha.
   windows:
+    concurrency: contributors-${{ github.run_id }}-${{ github.run_attempt }}-windows
     needs: paths
     if: ${{ needs.paths.outputs.windows == 'true' }}
     name: Pull request · Contributor's Windows build

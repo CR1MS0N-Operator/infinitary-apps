@@ -107,11 +107,38 @@ jobs:
             exit 1
           fi
 
-      # Every commit and tag: the What's new page is built from the release tags.
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
-        with:
-          ref: ${{ inputs.commit || github.sha }}
-          fetch-depth: 0
+      # Main's history and the release tags: the What's new page is built
+      # from them. The repository's other branches, about a thousand task
+      # branches the site never reads, are left out; actions/checkout takes
+      # no list of refs, so this fetches with plain git, as the branch check
+      # (ci.yml) and the site's own check do.
+      - name: Check out the commit with main and the release tags
+        env:
+          TOKEN: ${{ github.token }}
+          COMMIT: ${{ inputs.commit || github.sha }}
+        run: |
+          # A self-hosted machine may keep an earlier job's files here.
+          shopt -s dotglob
+          rm -rf -- ./*
+          git init -q .
+          git remote add origin "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY"
+          # The token rides this fetch alone, never the saved config, so no
+          # later step reads it from the checkout.
+          auth=$(printf 'x-access-token:%s' "$TOKEN" | base64 | tr -d '\n')
+          echo "::add-mask::$auth"
+          export GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0="http.$GITHUB_SERVER_URL/.extraheader" GIT_CONFIG_VALUE_0="AUTHORIZATION: basic $auth"
+          # Three tries, as actions/checkout makes, for a fetch the network drops.
+          for try in 1 2 3; do
+            if git -c protocol.version=2 fetch --no-tags --no-recurse-submodules origin "$COMMIT" \
+              '+refs/heads/main:refs/remotes/origin/main' \
+              '+refs/tags/v*:refs/tags/v*'; then
+              break
+            fi
+            [ "$try" = 3 ] && exit 1
+            sleep $((try * 10))
+          done
+          unset GIT_CONFIG_COUNT GIT_CONFIG_KEY_0 GIT_CONFIG_VALUE_0
+          git checkout -q --force --detach "$COMMIT"
 
       # A run waits its turn in the queue, and a run can be re-run later, so
       # main may have moved on. A merge run that is no longer newest stops

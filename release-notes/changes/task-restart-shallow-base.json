@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "task-restart-shallow-base",
+      "reason": "Evaluation tooling only: a task restart case now fetches its base from a shallow local copy, such as a depth-one CI checkout, instead of leaving its working copy empty; nothing the app does or shows changes."
+    }
+  ]
+}

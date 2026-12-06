@@ -93,10 +93,31 @@ The machine name sits 20 px under the cluster's edge and follows its seat.
 
 **The crew layer is the window.**
 With one computer or several, the two crew canvases grow to the window's width and to its height less the room the activity line and the input keep (`sceneBox` in `CrewOrbit.tsx`), centered on the first mate and never smaller than the home formation's 560 px square or than the scene reaches; they already lie under the rails, their panels, the cards and the message box, and nothing in the app moves or resizes for them.
-A cluster may sit under an open panel; a crewmate under a panel or a card takes no pointer and no hover, since the pointer counts only on the stage itself.
+At rest the scene keeps clear of an expanded panel (below); a crewmate under a panel or a card takes no pointer and no hover, since the pointer counts only on the stage itself.
 No box holds a crewmate in (captain, INF-5726: "why can't we just let the crewmates render anywhere without being bounded? two computers' animations can totally overlap"): a companion's circle and a task's moons keep their full size wherever they ride, so they may pass beyond the window's edge, under the top bar or the input, or over another computer's cluster or the first mate, and no cluster's seat moves apart for them.
-The whole scene, the first mate included, shrinks only when the window is shorter than the home formation (the existing fit) or narrower or shorter than the wings, never below 30 percent (`sceneFit`, written to the stylesheet as `sceneFitCss` so a still frame keeps fitting as the window changes); the model publishes how far the scene reaches as `OrbitFrame.scene`.
-At 1280 by 800 two computers of eight shrink nothing; five computers of twenty-four each fit at about 60 percent.
+The whole scene, the first mate included, shrinks only when the window is shorter than the home formation (the existing fit) or shorter than the wings (`sceneHeightFit`; the model publishes how far the scene reaches up and down as `OrbitFrame.scene`), or when it is wider than the room the open side panels leave, never below 30 percent from that width.
+At 1280 by 800 with no panel expanded, two computers of eight shrink nothing; five computers of twenty-four each fit at about 60 percent.
+
+**The room the panels leave.**
+The room is the window less each rail that holds an expanded panel (`--crew-stage-rail-left` and `--crew-stage-rail-right`); a rail folded for the message box or a rail of collapsed headers gives 0.
+A card can borrow rail space without changing the crew room (INF-8767's approved plan, the captain's "Fit to the open panels" and "Slide the scene into the room").
+The scene's reach is kept per side from the first mate's center, read from its orbits rather than its circling crew so it holds still while they circle, an idle crewmate's share further out, each fixed star where it stands, half the largest glyph and 24 px of clear air (`sceneReach` in `sceneFrame.ts`).
+The scale is the smaller of the height fit and the room's width over the scene's, never under the floor from the width; then the first mate moves from the window's center the least distance that keeps the whole scene inside the room, and the scene centers in the room when even the floor cannot fit it (`frameScene`).
+With no panel expanded nothing moves: the first mate keeps the window's center.
+At 960 by 640, 12 crew here and 8 on a second computer, both panels expanded, the scene fits at about 50 percent with the first mate about 60 px left of the window's center; with only Tasks expanded it keeps the height fit and the first mate moves about 175 px left.
+Panels, cards and the message box never move for it; only the scene does.
+The stylesheet holds the same rule (`frameSceneScaleCss`, `FRAME_SCENE_OFFSET_CSS`) over registered lengths for the room and the reach (`scene.css`), so opening or folding a panel, or a crewmate going out or coming home, glides the fit and the slide over the rails' motion token, reduced motion lands them at once, and a still frame keeps fitting; a warp draws the orbits in for a few seconds and the reach keeps its last value meanwhile, so the scene does not zoom with it.
+The loop writes the reach and reads the room and the reach as the glide has them, re-measures the scene on every pointer move while it glides, and paints a fresh still frame under reduced motion when a panel opens or folds, so hover, summaries, names, sparks and paging follow the moved scene.
+One computer follows the same rule.
+
+On the bare desktop stage, scroll or drag to pan, pinch or hold Command while scrolling to zoom at the pointer, and double-click to return to fit.
+On Windows and Linux, hold Ctrl to zoom with the wheel; hold Shift to pan sideways with a vertical wheel.
+The camera stays between fit and full size and stops panning at the room edges, without scroll bars.
+A still press opens the crewmate under it; a drag does not open one.
+The panels, cards, message box and top bar keep their own input.
+The untouched view follows the room; after an input, resizing or changing panels preserves the chosen point at the room's middle where the bounds allow.
+Once moved, the camera no longer follows the message box's vertical lift, so opening or closing a card does not move it.
+The view is not saved across restarts.
 
 **One path for a remote clip.**
 A remote spark flies one curved screen-space path from the first mate's core to its slot (`arcBetween` in `orbitPaths.ts`), re-aimed at the live slot each frame, eased out once and unfolding over its last two thirds like a home spawn; a finished remote crewmate falls home along the same kind of path, accelerating, and its packets ride the live line as at home.
@@ -119,7 +140,7 @@ The existing painter, solids, working/idle colors, review cues, request flickers
 Spawns, reports, steers and home departures connect to the one first mate, not to a remote invisible character.
 
 `ComputerOrbits` (`character/crew/computers.ts`) retains the original home orbit and adds remote adaptive orbits behind the existing `CrewOrbit` painter.
-The original adaptive orbit remains the unchanged single-computer rendering path, including character size, placement, motion, expressions, model names, empty state, its 560 px formation and its fit.
+The original adaptive orbit remains the unchanged single-computer rendering path, including character size, motion, expressions, model names, empty state, its 560 px formation and its height fit; its width fit and placement follow the room the panels leave, as with several computers.
 A control-only device contributes no cluster; a device explicitly known to be another user on this Mac shares the home cluster.
 The task board and `task_changed` carry `executionDeviceId`, the task's actual execution placement, with null meaning home.
 Names and the project's current Runs on never determine identity.

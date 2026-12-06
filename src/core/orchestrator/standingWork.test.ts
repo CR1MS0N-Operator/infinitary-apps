@@ -8,7 +8,9 @@
 
 import { describe, expect, it, vi } from "vitest";
 import { freshDatabase } from "../../../tests/helpers/database";
+import { declareFirstmateSteps, RULE_STEP } from "../../../tests/helpers/firstmateStepStory";
 import { InboxStore } from "../storage/inboxStore";
+import { liveFirstmateTasks } from "../tasks/firstmateTasks";
 import { startPlan } from "../tasks/planChain";
 import { seedTask } from "../tasks/seedTask";
 import { TaskService } from "../tasks/taskService";
@@ -757,6 +759,77 @@ describe("the standing list", () => {
     });
   });
 
+  // INF-8221 part 1, the captain's step_reminder answer "Keep it listed for
+  // the first mate, and on Heartbeat's list": an after-merge step left to the
+  // first mate is a task assigned to it, which stands as its own row until
+  // the first mate closes it.
+  it("lists a task assigned to the first mate until it closes it, and counts it nowhere else", () => {
+    const f = fixture();
+    seedTask(f.tasks, { id: "origin", title: "Repair batches", status: "idle", createdAt: T0 });
+    declareFirstmateSteps(f.tasks, "origin", [RULE_STEP]);
+    f.merge("origin");
+    const [filed] = liveFirstmateTasks(f.tasks);
+    if (!filed) throw new Error("The merge should file the step's row.");
+
+    f.at(1 * HOUR);
+    const list = f.read();
+    expect(list.rows).toEqual([
+      expect.objectContaining({
+        kind: "firstmate-task",
+        taskId: filed.id,
+        // It waits for nothing, so the merge handed it over at once: the
+        // Heartbeat guide's Act rule reads this.
+        handed: true,
+        origin: f.tasks.get("origin")?.key,
+        goal: RULE_STEP.goal,
+        since: T0,
+        new: true,
+      }),
+    ]);
+    expect(list.filedForLater).toEqual({ under3Days: 0, days3To14: 0, over14Days: 0 });
+    const text = standingWorkText(f.tasks, list, T0 + HOUR);
+    expect(text).toContain("tasks assigned to you that you have not closed");
+    expect(text).toContain(`firstmate-task,${filed.key},`);
+
+    const [row] = list.rows;
+    f.inbox.enqueueSteerOnce(filed.id, {
+      facts: { kind: "scheduled", prompt: "beat", catchUp: false, run: 1, rule: { id: "beat" } },
+      once: row?.once ?? "",
+    });
+    expect(f.read().rows.map((seen) => seen.new)).toEqual([false]);
+    f.at(3 * DAY);
+    expect(f.read().rows.map((again) => again.new)).toEqual([true]);
+
+    f.tasks.close(filed.id, { status: "done", reason: "finished", actor: "firstmate" });
+    expect(f.read().rows).toEqual([]);
+  });
+
+  // The captain's message 7874 on INF-8452: a task assigned to the first
+  // mate waits for other work through links, and starting it hands it to the
+  // first mate. Once handed, it is the first mate's work in hand, so started
+  // work linked to wait on it waits on nothing nobody has started.
+  it("reads a wait on a handed task as no wait on unstarted work", () => {
+    const f = fixture();
+    seedTask(f.tasks, {
+      id: "ruleoff",
+      title: "Turn off the nightly batch rule",
+      shape: { kind: "unclear", doer: "firstmate" },
+      status: "queued",
+      startPolicy: "on-request",
+      createdAt: T0,
+    });
+    seedTask(f.tasks, { id: "w", title: "Waits", status: "completed", createdAt: T0 });
+    f.tasks.graph.link("ruleoff", "w", "blocks", "firstmate");
+    f.at(1 * HOUR);
+    expect(f.waits.unstartedWaits(f.tasks.get("w")!).map((task) => task.id)).toEqual(["ruleoff"]);
+
+    expect(f.tasks.starts.handToFirstmate("ruleoff", "firstmate")).toBe(true);
+    expect(f.waits.unstartedWaits(f.tasks.get("w")!)).toEqual([]);
+    expect(f.read().rows).toEqual([
+      expect.objectContaining({ kind: "firstmate-task", taskId: "ruleoff", handed: true }),
+    ]);
+  });
+
   it("compiles no statement for each live task when read again", () => {
     // Intent: INF-6885's diagnosis. Once the Heartbeat rule came due, alpha
     // 0.8.11-alpha.55 read this list on every minute pass, and compiling the
@@ -769,6 +842,27 @@ describe("the standing list", () => {
       for (let part = 1; part <= parts; part++) f.parked(`p${part}`, `Part ${part}`, "plan");
       f.at(1 * HOUR);
       expect(f.read().rows).toHaveLength(Math.min(parts, 12));
+      // INF-8452: each task assigned to the first mate, and each started
+      // task waiting on one, asks whether it was handed over on every pass.
+      for (let part = 1; part <= parts; part++) {
+        seedTask(f.tasks, {
+          id: `fm${part}`,
+          title: `First mate ${part}`,
+          shape: { kind: "unclear", doer: "firstmate" },
+          status: "queued",
+          startPolicy: "on-request",
+          createdAt: T0,
+        });
+        if (part % 2 === 0) f.tasks.starts.handToFirstmate(`fm${part}`, "firstmate");
+        seedTask(f.tasks, {
+          id: `w${part}`,
+          title: `Waits ${part}`,
+          status: "running",
+          createdAt: T0,
+        });
+        f.tasks.graph.link(`fm${part}`, `w${part}`, "blocks", "firstmate");
+      }
+      f.read();
       const prepare = vi.spyOn(f.db, "prepare");
       f.read();
       return prepare.mock.calls.length;

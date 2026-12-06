@@ -1,0 +1,17 @@
+{
+  "entries": [
+    {
+      "id": "drag-select-keeps-diagram-closed",
+      "kind": "fix",
+      "title": "Selecting words in a card's diagram no longer opens it larger",
+      "body": "Dragging across words in a card's diagram keeps them selected for copying, even if you release just past the last letter. The larger view stays shut until you click the diagram.",
+      "area": "cards",
+      "noPicture": "The larger view opens in the window's own chrome, outside the card, so a still of the card looks the same with or without the fix.",
+      "noDocsSite": "The pages say a click on a picture shows it larger, which still holds.",
+      "provenance": {
+        "origin": "change"
+      }
+    }
+  ],
+  "exclusions": []
+}

@@ -101,6 +101,7 @@ The captain's click alone is no ground: a control with none of these is a catalo
 - The first mate's `project-setup` proposal card and its hand-over cards.
 - The first mate's `show-task` and `show-settings`, beside a panel's `point.openRecord` and `point.openSettings`.
 - A panel's `settings.change`, for the lines its `actions` grant names (`src/core/personal/panelChange.ts`).
+- A batched project's batches by hand, `project-batch-control` (Start now, Pause, Resume, Stop), from the Batches panel or the first mate (`docs/forge.md`, "Batch controls").
 
 ## Checks
 

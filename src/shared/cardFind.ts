@@ -18,22 +18,42 @@ const MARKS = /\p{M}/gu;
 const SPACES = /\s/u;
 
 /**
- * Text as find compares it, one character at a time: lowercase, without
- * accents, with curly quotes and apostrophes read as plain ones (as task
- * search reads them, `foldForSearch`) and any space as a plain space.
+ * Greek final sigma. A lone Σ lowercases to the medial σ, since choosing ς
+ * needs the word around it, which a fold of one character never sees; so ς
+ * reads as σ, one character for one, keeping `from` and `to` in step.
+ */
+const FINAL_SIGMA = /ς/gu;
+
+/**
+ * Text as find compares it, one character at a time: lowercase, Greek final
+ * sigma included, without accents, with curly quotes and apostrophes read
+ * as plain ones (as task search reads them, `foldForSearch`) and any space
+ * as a plain space.
+ * A run of spaces reads as one, as a page draws the spaces in its source
+ * (INF-8431): readers hand out a text node's raw characters, not the words
+ * drawn, so the run is folded here for every reader and for the typed words.
  * `from[i]` and `to[i]` give where the folded character `i` came from in
- * the original text, so a match maps back to the words as drawn.
+ * the original text, so a match maps back to the words as drawn; a folded
+ * run's one space covers every space of it.
  */
 export function foldForFind(text: string): { folded: string; from: number[]; to: number[] } {
   let folded = "";
   const from: number[] = [];
   const to: number[] = [];
   let at = 0;
+  let inSpaces = false;
   for (const character of text) {
     const next = at + character.length;
-    const plain = SPACES.test(character)
+    const space = SPACES.test(character);
+    if (space && inSpaces) {
+      to[to.length - 1] = next;
+      at = next;
+      continue;
+    }
+    inSpaces = space;
+    const plain = space
       ? " "
-      : foldForSearch(character.normalize("NFD").replace(MARKS, ""));
+      : foldForSearch(character.normalize("NFD").replace(MARKS, "")).replace(FINAL_SIGMA, "σ");
     for (let i = 0; i < plain.length; i++) {
       from.push(at);
       to.push(next);

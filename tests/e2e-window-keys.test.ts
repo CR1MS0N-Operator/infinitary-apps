@@ -27,6 +27,8 @@ function mainProcess(losses: Loss[] = []) {
   const electron = { BrowserWindow: { getAllWindows: () => [window] } };
   const realm = createContext({});
   const app = {
+    // Playwright's pages of the app: none here, so no card can be arriving.
+    windows: () => [],
     evaluate: async (run: (electron: unknown, arg: unknown) => unknown, arg: unknown) => {
       const loss = losses.shift();
       if (loss === "press") throw new Error(COLLECTED);
@@ -64,6 +66,7 @@ describe("pressWindowKey", () => {
 
   it("fails at once on any other error", async () => {
     const app = {
+      windows: () => [],
       evaluate: async (run: (electron: unknown, arg: unknown) => unknown, arg: unknown) =>
         runInContext(`(${run.toString()})`, createContext({}))(
           { BrowserWindow: { getAllWindows: () => [] } },

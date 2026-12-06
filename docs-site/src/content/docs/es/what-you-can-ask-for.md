@@ -1,5 +1,29 @@
 ---
-source: 16b2c5123e362abc
+source:
+  start:
+    "5750201927aca9d7"
+  "#a-change-to-a-project":
+    "89232d6daceb8748"
+  "#a-question-answered":
+    "874d102d02fd1a48"
+  "#a-plan-before-building":
+    "cf8a5a58fd5cc4fc"
+  "#research":
+    "906ba319089d713f"
+  "#a-schedule":
+    "09b345b0f338b280"
+  "#a-panel":
+    "77e772fef5b107b7"
+  "#a-subject-learned-across-days":
+    "7c1f1eb180129934"
+  "#a-small-project-for-fun":
+    "6bc246a97c6ec24d"
+  "#a-look-at-a-computer-under-strain":
+    "902958c7348accca"
+  "#a-job-kept-running":
+    "cc1604b082ef3e64"
+  "#the-guidance-behind-these":
+    "13640fdeeae2b303"
 title: Lo que puedes pedir
 description: Los tipos de pedidos que asumen tu primer oficial y tu tripulación, con un ejemplo de cada uno y lo que vuelve.
 ---
@@ -81,7 +105,7 @@ Después de tu primera ronda terminada, el tema recibe un panel con tu objetivo 
 
 «Hazme un juego pequeño en el que un gato atrapa peces que caen».
 
-Tu primer oficial lo configura como un proyecto propio, en una tarjeta donde presionas **Agregar proyecto**.
+Tu primer oficial lo configura como un proyecto propio, en una tarjeta encabezada por tu petición que pliega los ajustes sugeridos en una línea hasta que presionas **Empezar**.
 Propone guardar el proyecto en esta computadora y dejar que el trabajo terminado se fusione sin preguntar.
 El tripulante lo construye como una página web sencilla que se abre sin instalar nada.
 Primero juega al juego, y luego trae una nota con una imagen y un botón **Abrir**.

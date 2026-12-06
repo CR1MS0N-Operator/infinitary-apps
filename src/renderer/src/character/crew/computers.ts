@@ -35,8 +35,10 @@ export const COMPUTERS_PER_PAGE = 6;
  * The multi-computer stage the captain chose on the FI3-1519 plan: every
  * other computer's crew form the home formation at a share of its size, in
  * two wings left and right of the home formation beyond its edge plus a
- * gap, stacked within a wing; the whole scene shrinks only when the window
- * is narrower than it (docs/crew-orbits.md, "Multiple work computers").
+ * gap, stacked within a wing; the whole scene shrinks only when the room
+ * the open side panels leave is narrower than it, or the window shorter
+ * (docs/crew-orbits.md, "Multiple work computers" and "The room the panels
+ * leave").
  */
 export const CLUSTER_LAYOUT = {
   /** Clear air between the home formation's edge and a cluster's, px. */
@@ -54,7 +56,7 @@ export const CLUSTER_LAYOUT = {
   labelPx: 20,
   /** Room for that name between stacked clusters, on top of the gap, px. */
   stackPx: 22,
-  /** Clear air the scene keeps from the window's sides, px... */
+  /** Clear air the scene keeps from the room's sides, px... */
   sideMarginPx: 24,
   /** ...and from the top bar and the input, px. */
   endMarginPx: 44,
@@ -465,7 +467,8 @@ export class ComputerOrbits extends CrewOrbit {
   }
   /**
    * How far the scene reaches from the Firstmate's center, px, with the
-   * clear air it keeps: the view fits the whole scene to the window from it.
+   * clear air it keeps: the view fits the scene to the window's height from
+   * it; the width comes from the room the panels leave (./sceneFrame.ts).
    */
   private sceneNeed(clusters: readonly ComputerCluster[]): {
     halfWidth: number;

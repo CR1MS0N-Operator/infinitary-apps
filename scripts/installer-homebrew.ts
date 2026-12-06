@@ -12,6 +12,9 @@ export function installerHomebrewEnvironment(env: NodeJS.ProcessEnv, work: strin
   };
 }
 
+/** Homebrew's own default for `HOMEBREW_CORE_GIT_REMOTE` (its `brew.sh`). */
+const HOMEBREW_CORE_DEFAULT_GIT_REMOTE = "https://github.com/Homebrew/homebrew-core";
+
 /** Resolve Homebrew's real prerequisite before GitHub points at the fixture server. */
 export function prepareInstallerHomebrew(
   brewPath: string,
@@ -21,15 +24,27 @@ export function prepareInstallerHomebrew(
   const options = { env, timeout: 180_000 };
   const brew = (args: string[]) => run(brewPath, args, options);
   const taps = () => brew(["tap"]).split("\n");
+  const repository = brew(["--repository", "homebrew/core"]).split("\n").at(-1)!;
   // The full core tap is needed with the API disabled even for a cask-only
   // upgrade. Do not replace it with an empty tap or bypass Homebrew's check.
-  // A guest image without the tap clones all of homebrew-core once, which took
-  // longer than three minutes on the Mac mini's virtual Mac (run 40444437680).
+  // A guest image without the tap gets the tap's newest commit only: every
+  // formula and metadata file Homebrew reads, about 13 MB. `brew tap` clones
+  // all 1.4 GB of history, which took seven minutes on the Mac mini's virtual
+  // Mac and passed fifteen in release run 47006533527. The clone takes `brew
+  // tap`'s own options and Homebrew's own core address: Homebrew trusts the
+  // core tap's formulae, which a cask upgrade reads, only when the tap's
+  // origin is that address. Only `brew update` refuses a shallow core tap, and
+  // the check never runs it (HOMEBREW_NO_AUTO_UPDATE).
   if (!taps().includes("homebrew/core")) {
-    run(brewPath, ["tap", "--force", "homebrew/core"], { env, timeout: 900_000 });
+    const remote = env.HOMEBREW_CORE_GIT_REMOTE || HOMEBREW_CORE_DEFAULT_GIT_REMOTE;
+    run(
+      "/usr/bin/git",
+      ["clone", "--depth=1", "--origin=origin", "--template=", "--config", "core.fsmonitor=false",
+        "--end-of-options", remote, repository],
+      { env, timeout: 900_000 },
+    );
   }
   assert(taps().includes("homebrew/core"), "Homebrew core must be present before GitHub is redirected");
-  const repository = brew(["--repository", "homebrew/core"]).split("\n").at(-1)!;
   const commit = run("/usr/bin/git", ["-C", repository, "rev-parse", "HEAD"], options);
   return { repository, commit };
 }

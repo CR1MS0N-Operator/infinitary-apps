@@ -72,9 +72,10 @@ export function shellGroupsOf(tasks: Pick<TaskService, "get" | "onChange">): She
 }
 
 /**
- * A Claude crewmate's shell told the task channel its process number
- * (`resources/axi-bin/infinitary-crew-shell`, which its client runs each
- * command through): keep its shell's group for `owner`. The client starts
+ * A crewmate's shell told the task channel its process number
+ * (`resources/axi-bin/infinitary-crew-shell`, which Claude's client and the
+ * Windows `.cmd` task command launchers run through): keep its shell's group
+ * for `owner`. The client starts
  * each command's shell leading a process group of its own, and the shell
  * runs the program as itself, or, when it does not replace itself, as its
  * child; so the group kept is the one the program or its parent leads.

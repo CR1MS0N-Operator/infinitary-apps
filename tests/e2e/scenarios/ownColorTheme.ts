@@ -1,4 +1,4 @@
-import type { OwnThemeAsk } from "../../../src/shared/ownColorThemes";
+import { type OwnThemeAsk, ownThemeId } from "../../../src/shared/ownColorThemes";
 import type { Scenario } from "../mockProvider";
 
 /** The person's ask for a theme of their own, as the approved plan's trial words it. */
@@ -32,20 +32,40 @@ export const PUMPKIN: OwnThemeAsk = {
   colors: { background: "#140a02", text: "#ffe6cc", accent: "#ff9a3d", hot: "#ffa257" },
 };
 
-/** The first mate saves, changes, is refused, and removes the person's own theme, each with one call. */
-export const ownColorTheme: Scenario =
-  () =>
-  ({ isFirstmate, wantsStream, latestUserTail, hasToolResults }) => {
-    if (!isFirstmate || !wantsStream || hasToolResults) return undefined;
+/**
+ * The first mate saves, changes, is refused, and removes the person's own theme, each with one
+ * call; a new theme is then worn in a second call, since saving keeps it in the list alone.
+ */
+export const ownColorTheme: Scenario = () => {
+  let wear: string | undefined;
+  return ({ isFirstmate, wantsStream, latestUserTail, hasToolResults }) => {
+    if (!isFirstmate || !wantsStream) return undefined;
+    if (hasToolResults) {
+      const theme = wear;
+      wear = undefined;
+      return theme
+        ? {
+            calls: [
+              {
+                name: "app_change",
+                args: { action: "theme", value: { theme }, evidence: OWN_THEME_PROMPT },
+              },
+            ],
+          }
+        : undefined;
+    }
     for (const [words, value] of [
       [OWN_THEME_PROMPT, { save: TERMINAL }],
       [OWN_THEME_BLUE_PROMPT, { save: TERMINAL_BLUE }],
       [OWN_THEME_ORANGE_PROMPT, { save: PUMPKIN }],
       [OWN_THEME_REMOVE_PROMPT, { remove: TERMINAL.name }],
     ] as const)
-      if (latestUserTail.includes(words))
+      if (latestUserTail.includes(words)) {
+        if (words === OWN_THEME_PROMPT) wear = ownThemeId(TERMINAL.name);
         return {
           calls: [{ name: "app_change", args: { action: "own-theme", value, evidence: words } }],
         };
+      }
     return undefined;
   };
+};

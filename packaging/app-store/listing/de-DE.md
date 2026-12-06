@@ -36,7 +36,15 @@ Noch kein Computer? Tippe auf Ein Beispiel ansehen, um die App mit erfundener Ar
 
 ## What's New
 
-Die erste Version von Infinitary für iPhone und iPad.
+- Öffne die Dateien, die dir ein Crewmitglied auf einer Karte gibt, auch auf Karten, die du schon beantwortet hast.
+- Schick eine ganze Reihe Fotos auf einmal, und gib einem Crewmitglied Fotos über den Tab „Crewmitglied“ einer Aufgabe.
+- Die Bilder, die du schickst, erscheinen klein unter deinen Worten. Tippe auf eines, um es größer zu sehen.
+- Zoome mit zwei Fingern, um mehr von deiner Crew zu sehen.
+- Eine Plankarte zeigt nach dem Text des Plans als Diagramm, wann jeder Teil startet.
+- „Filter“ und das Widget auf dem Home-Bildschirm zählen die Aufgaben, an denen deine Crew gerade arbeitet, getrennt von denen im Leerlauf.
+- Scrollen und Verschieben bleiben flüssig, während deine Crew arbeitet, und die Aufgabenliste behält ihre Zeilen, wenn sich Aufgaben ändern.
+
+Manches davon braucht die neueste Version von Infinitary auf deinem Computer.
 
 ## URLs
 

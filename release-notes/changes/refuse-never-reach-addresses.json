@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "refuse-never-reach-addresses",
+      "reason": "Internal security hardening: addresses on the never-reach list, including Azure's 168.63.129.16, are no longer classified as public, so the task browser and web_read refuse them consistently with custom API connections; nothing a person sees in ordinary use changes."
+    }
+  ]
+}

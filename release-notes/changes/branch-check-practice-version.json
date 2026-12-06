@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "branch-check-practice-version",
+      "reason": "The project's own branch check recognizes a branch rebuilt on a practice version of the next batch and leaves it to the batch's run, as it does a branch built on a batch's version; only the project's own CI changes, nothing in the app."
+    }
+  ]
+}

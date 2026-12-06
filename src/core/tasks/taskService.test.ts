@@ -10,8 +10,8 @@ import { seedDelivery } from "../../../tests/helpers/taskDelivery";
 import { DECISION_RECORD_SCHEMA, type DecisionRecord } from "../../shared/provenance";
 import type { WorkShape } from "../../shared/routingPolicy";
 import { initOverflowDir, MESSAGE_EXCERPT_LIMIT } from "../overflow";
+import { KeptTaskRecords } from "../storage/keptTaskRecords";
 import { savedDeliveryReader } from "../storage/taskDeliveryFields";
-import type { TaskRecord } from "../storage/taskRecords";
 import { seedProject } from "../workspace/seedProject";
 import { condenseActivity } from "./recordActivity";
 import { reportEntryOf } from "./reportEntry";
@@ -307,6 +307,8 @@ describe("recovering a basis before implementation starts", () => {
     db.prepare(
       "UPDATE tasks SET status = 'open', activity = NULL, assignee = NULL WHERE id = 'started'",
     ).run();
+    // This version reads that row after a start, which keeps no record.
+    KeptTaskRecords.of(db).forgetAll();
     expect(tasks.get("started")).toMatchObject({ status: "open", startedAt: expect.any(Number) });
     expect(() => tasks.updateFields("started", { basis: plan.key }, "firstmate")).toThrow(
       "has not started",
@@ -723,6 +725,42 @@ describe("TaskService (task-system P0)", () => {
       shape: { ...shape, deliverable: "change" },
       delivery: { ...facts, ci: "merged" },
     });
+  });
+
+  // INF-6845's approved plan, piece 3: "A task saved before the change with
+  // an issue link still loads"; the link an older build kept with the task's
+  // contract facts reads as gone, and the row's next write drops it.
+  it("reads a task an older build saved with an issue link without it, and drops it at its next write", () => {
+    const { db, tasks } = setup();
+    const shape = {
+      kind: "reproduce",
+      kind_source: "firstmate:build-row",
+      deliverable: "answer",
+      internal_step: true,
+    } as const;
+    seedTask(tasks, {
+      id: "linked",
+      title: "Reproduce the negative reading",
+      status: "completed",
+      shape,
+    });
+    const issue = { number: 224, url: "https://github.com/octo/meter/issues/224" };
+    db.prepare(
+      "UPDATE task_contracts SET value_json = json_set(value_json, '$.issue', json(?)) WHERE task_id = ?",
+    ).run(JSON.stringify(issue), "linked");
+    const savedIssue = () =>
+      db
+        .prepare("SELECT json_extract(value_json, '$.issue') FROM task_contracts WHERE task_id = ?")
+        .pluck()
+        .get("linked");
+    expect(JSON.parse(String(savedIssue()))).toEqual(issue);
+
+    expect(tasks.get("linked")?.shape).toMatchObject(shape);
+    expect(tasks.get("linked")?.shape).not.toHaveProperty("issue");
+
+    tasks.placement.recordShape("linked", { deliverable: "answer" }, null);
+    expect(savedIssue()).toBeNull();
+    expect(tasks.get("linked")?.shape).toMatchObject(shape);
   });
 
   it("interrupts a turn a dead process left running at boot, and only then", () => {
@@ -1189,12 +1227,12 @@ describe("reading many tasks (INF-940)", () => {
       status: "active",
     });
 
-    const reads: [string, () => TaskRecord[], string[]][] = [
+    const reads: [string, () => readonly { id: string }[], string[]][] = [
       ["list", () => tasks.list(), ["stepped", "plan", "scratch", "piece", "shipped"]],
       ["listLive", () => tasks.listLive(), ["stepped", "plan", "scratch", "piece"]],
       [
-        "listLiveOrClosedSince",
-        () => tasks.listLiveOrClosedSince(closedAt),
+        "liveOrClosedSinceIds",
+        () => tasks.liveOrClosedSinceIds(closedAt).map((id) => ({ id })),
         ["stepped", "plan", "scratch", "piece", "shipped"],
       ],
       [
@@ -1205,13 +1243,20 @@ describe("reading many tasks (INF-940)", () => {
       ["children", () => tasks.graph.children(plan.id), ["stepped", "piece"]],
     ];
     for (const [name, read, oldestFirst] of reads) {
-      let rows: TaskRecord[] = [];
+      let rows: readonly { id: string }[] = [];
+      // Each read runs cold, building every record from its statements.
+      KeptTaskRecords.of(db).forgetAll();
       const ran = statementsRun(db, () => {
         rows = read();
       });
       expect(
         rows.map((row) => row.id),
         name,
+      ).toEqual(oldestFirst);
+      // Read again from the kept records, in the same order.
+      expect(
+        read().map((row) => row.id),
+        `${name}, kept`,
       ).toEqual(oldestFirst);
       expect(ran, name).not.toHaveLength(0);
       for (const { source, args } of ran) {
@@ -1445,5 +1490,29 @@ describe("guidance kept for a task's next turn", () => {
     );
     expect(row?.text).toBe(words);
     expect(tasks.turns.queuedSteersAmong("t", [7])).toEqual([]);
+  });
+});
+
+// A captain's line whose words the record redacts still
+// names where its left-out files stood, so its transcript reads it as the captain's line.
+describe("a captain's steer with files left out of its record", () => {
+  it("keeps where the files stood once the words before them are redacted", () => {
+    const { tasks, tick } = setup();
+    tasks.create({ id: "t", title: "T", prompt: "p", repoId: "r1", status: "active" });
+    tick();
+    const head = "Use sk-ant-api03-SECRETVALUE now";
+    tasks.turns.recordSteer("t", {
+      text: `${head}\nSettings, below`,
+      filesAt: head.length,
+      actor: "captain",
+      outcome: "mid-turn",
+      via: "crewmate-tab",
+      decision: null,
+      cardId: null,
+      inboxId: 7,
+    });
+    const event = tasks.timeline("t").find((entry) => entry.kind === "steered");
+    expect(event?.text).toBe("Use [redacted api key] now\nSettings, below");
+    expect(event?.data?.filesAt).toBe("Use [redacted api key] now".length);
   });
 });

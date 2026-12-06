@@ -65,6 +65,14 @@ export function assertPhoneReaderShapes(contract: ReaderContract): void {
   const busy = (event?.anyOf ?? event?.oneOf)?.find((part) => part.properties?.type?.const === "firstmate_state");
   requireFields("firstmate_state", busy, { busy: "boolean" });
   requireFields("inf:conversation:state", contract.requests["inf:conversation:state"]?.response, { busy: "boolean" });
+  const firstRun = object(contract.requests["inf:app:first-run"]?.response);
+  requireFields("inf:app:first-run", firstRun, { gateOpen: "boolean" });
+  const nullableNumber = (schema: Schema | undefined) =>
+    schema?.anyOf?.some((part) => part.type === "number") && schema.anyOf.some((part) => part.type === "null");
+  if (!firstRun?.required?.includes("firstTurnAt") || !nullableNumber(firstRun.properties?.firstTurnAt))
+    throw new Error("inf:app:first-run must require firstTurnAt: number | null for the phone decoder");
+  if (firstRun.properties?.greetingState?.type !== "string")
+    throw new Error("inf:app:first-run must expose greetingState: string for the phone decoder");
   requireRows("inf:computers:presence", contract.requests["inf:computers:presence"]?.response, { id: "string", name: "string" });
   requireRows("inf:computers:presence push", contract.pushes["inf:computers:presence"]?.payload, { id: "string", name: "string" });
   const last = object(contract.requests["inf:conversation:last-turn"]?.response);

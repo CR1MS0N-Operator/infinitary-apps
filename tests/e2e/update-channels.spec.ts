@@ -1,9 +1,13 @@
-import { mkdirSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync } from "node:fs";
 import { createServer } from "node:http";
 import type { AddressInfo } from "node:net";
+import { join } from "node:path";
 import { expect, type Page, test } from "@playwright/test";
+import { thisDeviceSystem } from "../../src/core/platform";
 import {
+  buildDownloadUrl,
   buildUpdateTarget,
+  UPDATE_CHANNEL_MARKER,
   type UpdateTarget,
   upgradeCommandFor,
 } from "../../src/core/update/updateChannels";
@@ -18,7 +22,8 @@ import {
 } from "../../src/shared/updateWords";
 import { scratchDir } from "../helpers/scratchDirs";
 import { type LaunchedApp, launchApp } from "./launch";
-import { within } from "./layout";
+import { resizeWindow, within } from "./layout";
+import { heroShot, regionShot } from "./pictures";
 import { promptInput } from "./prompt";
 import { writeInstallerMarker } from "./savedDataFixtures";
 import { pressKey, runFromSearch } from "./windowKeys";
@@ -39,17 +44,27 @@ type Reply = { status: number; body?: unknown };
 
 /** The public tap as the update reader sees it: the targets file and the legacy release list. */
 type Tap = {
-  reply: { targets: Reply; releases: Reply };
+  reply: { targets: Reply; releases: Reply; builds: Reply };
   env: Record<string, string>;
   close: () => Promise<void>;
 };
 
 async function startTap(): Promise<Tap> {
-  const reply: Tap["reply"] = { targets: { status: 404 }, releases: { status: 200, body: [] } };
+  const reply: Tap["reply"] = {
+    targets: { status: 404 },
+    releases: { status: 200, body: [] },
+    builds: { status: 404 },
+  };
   const server = createServer((request, response) => {
     const path = request.url ?? "";
     const answer =
-      path === "/targets" ? reply.targets : path === "/releases" ? reply.releases : { status: 404 };
+      path === "/targets"
+        ? reply.targets
+        : path === "/releases"
+          ? reply.releases
+          : path === "/builds"
+            ? reply.builds
+            : { status: 404 };
     response.writeHead(answer.status, { "content-type": "application/json" });
     response.end(
       typeof answer.body === "string" ? answer.body : JSON.stringify(answer.body ?? null),
@@ -63,6 +78,7 @@ async function startTap(): Promise<Tap> {
       INFINITARY_SIMULATE_UPDATE: "0",
       INFINITARY_UPDATE_TARGETS_URL: `${base}/targets`,
       INFINITARY_UPDATE_RELEASES_URL: `${base}/releases`,
+      INFINITARY_UPDATE_BUILDS_URL: `${base}/builds`,
     },
     close: () => new Promise<void>((resolve) => server.close(() => resolve())),
   };
@@ -92,14 +108,23 @@ test.afterEach(async () => {
 });
 
 /** The installed app at `version`, on a throwaway data root and HOME. */
-async function launchInstalled(userDataDir: string, version: string): Promise<LaunchedApp> {
+async function launchInstalled(
+  userDataDir: string,
+  version: string,
+  env: Record<string, string> = {},
+): Promise<LaunchedApp> {
   if (!tap) throw new Error("start the tap first");
   await running?.close();
   const homeDir = scratchDir("fm-update-home-");
   running = await launchApp({
     userDataDir,
     homeDir,
-    env: { ...tap.env, INFINITARY_UPDATE_CURRENT_VERSION: version, CFFIXED_USER_HOME: homeDir },
+    env: {
+      ...tap.env,
+      INFINITARY_UPDATE_CURRENT_VERSION: version,
+      CFFIXED_USER_HOME: homeDir,
+      ...env,
+    },
   });
   await recordOpenedPages(running);
   return running;
@@ -303,4 +328,156 @@ test("Check for updates reads the targets file again within four hours, and says
   await expect(button).toBeFocused();
   await expect(version.getByRole("button", { name: UPDATE_WORDS.copy })).toBeVisible();
   await expect(page.getByRole("button", { name: "Update available: 0.1.31" })).toBeVisible();
+});
+
+/** The builds file's entry for a version with a deb for this computer's chip. */
+function debBuild(version: string) {
+  const release = target(version);
+  const chip = thisDeviceSystem("linux").chip ?? process.arch;
+  return {
+    version,
+    releaseUrl: release.releaseUrl,
+    sourceCommit: release.sourceCommit,
+    systems: {
+      linux: {
+        [chip]: {
+          deb: {
+            url: buildDownloadUrl(version, `infinitary-${version}-linux-amd64.deb`),
+            sha256: "b".repeat(64),
+          },
+        },
+      },
+    },
+  };
+}
+
+// INF-8407: a copy installed from the old alpha downloads page reads as Alpha,
+// and outside a Mac it had no way to choose Stable. A deb copy stands in for
+// Windows and Linux copies here: both take the same Update channel row.
+test("a deb copy on an old alpha chooses Stable in Settings and is offered the stable release", async () => {
+  test.skip(process.platform !== "linux", "a deb copy is a Linux installation");
+  tap = await startTap();
+  tap.reply.builds = {
+    status: 200,
+    body: {
+      schemaVersion: 1,
+      channels: { stable: debBuild("0.8.13"), alpha: debBuild("0.8.14-alpha.106") },
+    },
+  };
+  const userDataDir = scratchDir("fm-update-deb-");
+  const { app, page } = await launchInstalled(userDataDir, "0.8.9-alpha.42", {
+    INFINITARY_UPDATE_LINUX_PACKAGE: "deb",
+  });
+  await resizeWindow(app, page, { width: 1280, height: 800 });
+  await runFromSearch(app, page, "updates.check");
+  const version = page.locator('[data-setting="version"]');
+  await expect(version.locator("[data-update-line]")).toContainText(
+    UPDATE_NOTICES.available("0.8.14-alpha.106"),
+  );
+  const choice = page.getByRole("radiogroup", { name: UPDATE_WORDS.channel });
+  await expect(choice.getByRole("radio", { name: "Alpha", exact: true })).toBeChecked();
+  await pressKey(choice.getByRole("radio", { name: "Alpha", exact: true }), "ArrowLeft");
+  await expect(choice.getByRole("radio", { name: "Stable", exact: true })).toBeChecked();
+  await expect(version.locator("[data-update-line]")).toContainText(
+    UPDATE_NOTICES.available("0.8.13"),
+  );
+  expect(await updateStatus(page)).toMatchObject({
+    channel: "stable",
+    channelChoice: true,
+    latestVersion: "0.8.13",
+    updateAvailable: true,
+  });
+  if (test.info().repeatEachIndex === 0 && test.info().retry === 0) {
+    const evidence = test.info().outputPath("evidence");
+    const row = page.locator('[data-setting="update-channel"]');
+    await regionShot(row, `${evidence}/deb-update-channel.png`);
+    // A run from source shows the dev-only local model section above Version, which a
+    // packaged copy never draws; the release note's picture shows what a person sees.
+    await page.locator("[data-local-seat]").evaluateAll((sections) => {
+      for (const section of sections) (section as HTMLElement).style.display = "none";
+    });
+    await heroShot(app, page, {
+      region: row,
+      anchors: [version],
+      name: "update-channel-on-windows-and-linux",
+      dir: evidence,
+    });
+  }
+  // The choice is saved: the copy started again follows Stable.
+  const again = await launchInstalled(userDataDir, "0.8.9-alpha.42", {
+    INFINITARY_UPDATE_LINUX_PACKAGE: "deb",
+  });
+  await expect
+    .poll(() => updateStatus(again.page))
+    .toMatchObject({ channel: "stable", latestVersion: "0.8.13" });
+});
+
+// INF-8407: the reported PC was a window controlling Infinitary on another
+// computer. Its Update channel row belongs to its own copy: the choice saves
+// in its own data folder and leaves the computer it controls alone.
+test("a deb window controlling another computer chooses its own channel", async () => {
+  test.skip(process.platform !== "linux", "a deb copy is a Linux installation");
+  tap = await startTap();
+  tap.reply.builds = {
+    status: 200,
+    body: {
+      schemaVersion: 1,
+      channels: { stable: debBuild("0.8.13"), alpha: debBuild("0.8.14-alpha.106") },
+    },
+  };
+  const homeData = scratchDir("fm-update-view-home-");
+  const home = await launchApp({
+    userDataDir: homeData,
+    env: { ...tap.env, INFINITARY_DEVICE_NAME: "Home computer" },
+  });
+  let view: LaunchedApp | undefined;
+  try {
+    const invite = await home.page.evaluate(() =>
+      window.infinitary.devices.invite({ kind: "mac" }),
+    );
+    const viewData = scratchDir("fm-update-view-");
+    view = await launchApp({
+      userDataDir: viewData,
+      env: {
+        ...tap.env,
+        INFINITARY_DEVICE_NAME: "Linux PC",
+        INFINITARY_UPDATE_CURRENT_VERSION: "0.8.9-alpha.42",
+        INFINITARY_UPDATE_LINUX_PACKAGE: "deb",
+      },
+    });
+    // Joining starts the window over, so its answer may never return to this page.
+    await view.page.evaluate((link) => {
+      void window.infinitary.devices.join(link);
+    }, invite.link);
+    await expect(view.page.locator("[data-remote-control]")).toHaveAttribute(
+      "data-remote-control",
+      "in-reach",
+    );
+    const { app, page } = view;
+    await runFromSearch(app, page, "updates.check");
+    const versionRow = page.locator('[data-setting="version"]');
+    await expect(versionRow.locator("[data-update-line]")).toContainText(
+      UPDATE_NOTICES.available("0.8.14-alpha.106"),
+    );
+    const choice = page.getByRole("radiogroup", { name: UPDATE_WORDS.channel });
+    await pressKey(choice.getByRole("radio", { name: "Alpha", exact: true }), "ArrowLeft");
+    await expect(choice.getByRole("radio", { name: "Stable", exact: true })).toBeChecked();
+    await expect(versionRow.locator("[data-update-line]")).toContainText(
+      UPDATE_NOTICES.available("0.8.13"),
+    );
+    expect(JSON.parse(readFileSync(join(viewData, UPDATE_CHANNEL_MARKER), "utf8"))).toEqual({
+      schemaVersion: 1,
+      channel: "stable",
+    });
+    expect(existsSync(join(homeData, UPDATE_CHANNEL_MARKER))).toBe(false);
+    if (test.info().repeatEachIndex === 0 && test.info().retry === 0) {
+      await regionShot(
+        page.locator('[data-setting="update-channel"]'),
+        `${test.info().outputPath("evidence")}/view-update-channel.png`,
+      );
+    }
+  } finally {
+    await view?.close();
+    await home.close();
+  }
 });

@@ -80,7 +80,7 @@ After your first finished round, the subject gets a panel with your goal and you
 
 "Make me a small game where a cat catches falling fish."
 
-Your first mate sets it up as a project of its own, on a card where you press **Add project**.
+Your first mate sets it up as a project of its own, on a card that leads with your ask and folds the suggested settings under one line until you press **Start**.
 It proposes keeping the project on this computer and letting finished work merge without asking.
 The crewmate builds it as a plain web page that opens with no install.
 It plays the game first, then brings a note with a picture and an **Open** button.

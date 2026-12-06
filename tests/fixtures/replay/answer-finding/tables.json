@@ -1,0 +1,51 @@
+{
+  "tasks": [
+    {
+      "id": "d4100001",
+      "title": "Reply to the reporter on issue 12",
+      "kind": "work",
+      "repo_id": "repo-lantern",
+      "status": "active",
+      "start_policy": "on-request",
+      "created_at": 1793638800000,
+      "started_at": 1793642404000,
+      "shape_json": "{\"kind\": \"implement\"}"
+    },
+    {
+      "id": "d4100002",
+      "title": "Check the issue 12 reply against the reply guide",
+      "kind": "work",
+      "repo_id": "repo-lantern",
+      "status": "done",
+      "start_policy": "on-request",
+      "created_at": 1793641800000,
+      "started_at": 1793642415000,
+      "shape_json": "{\"kind\": \"research\", \"deliverable\": \"answer\", \"constraints\": [\"read-only\"]}"
+    },
+    {
+      "id": "d4100003",
+      "title": "Check the issue 14 reply against the reply guide",
+      "kind": "work",
+      "repo_id": "repo-lantern",
+      "status": "active",
+      "start_policy": "on-request",
+      "created_at": 1793641800000,
+      "started_at": 1793642585000,
+      "shape_json": "{\"kind\": \"research\", \"deliverable\": \"answer\", \"constraints\": [\"read-only\"]}"
+    }
+  ],
+  "cards": [
+    {
+      "id": "card-d4100002-1",
+      "task_id": "d4100002",
+      "title": "The issue 12 reply lacks the thanks line",
+      "body": "<p>The reply drafted for issue 12 leaves out the thanks line the reply guide requires.</p><p>It names the fix and the release, as the guide asks.</p>",
+      "kind": "note",
+      "actions_json": "[]",
+      "created_at": 1793642441000,
+      "resolved_at": 1793642765000,
+      "chosen_action": "close"
+    }
+  ],
+  "card_messages": []
+}

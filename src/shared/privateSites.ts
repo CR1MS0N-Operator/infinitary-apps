@@ -1,4 +1,5 @@
 import { z } from "zod";
+import * as m from "./i18n/messages.generated.ts";
 
 /**
  * The private sites the captain lets task browsers reach (docs/task-browser.md,
@@ -80,11 +81,19 @@ export function listsPrivateSite(sites: readonly string[], hostname: string): bo
 
 /** Settings' words for the list (`PrivateSitesSection`, in Settings › Integrations). */
 export const PRIVATE_SITES_WORDS = {
-  title: "Private sites",
-  lead: "Sites on your office, home or VPN network that task browsers may open. The list applies on all your computers.",
-  empty: "None listed. When a crewmate needs one, your first mate asks you first.",
+  get title() {
+    return m.settingsPrivateSitesTitle();
+  },
+  get lead() {
+    return m.settingsPrivateSitesLead();
+  },
+  get empty() {
+    return m.settingsPrivateSitesEmpty();
+  },
   suffix: "and every name under it",
-  open: "Site",
+  get open() {
+    return m.settingsPrivateSitesOpen();
+  },
   openLabel: "Add a private site",
   field: "Private site",
   placeholder: "wiki.corp.example",

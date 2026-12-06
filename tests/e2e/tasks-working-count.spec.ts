@@ -5,7 +5,7 @@ import { expect, test } from "@playwright/test";
 import { openDatabase } from "../../src/core/storage/db";
 import { seedTask } from "../../src/core/tasks/seedTask";
 import { TaskService } from "../../src/core/tasks/taskService";
-import { nowGroupOf } from "../../src/shared/nowPanel";
+import { workingCountsOf } from "../../src/shared/nowPanel";
 import { scratchDir } from "../helpers/scratchDirs";
 import { launchApp } from "./launch";
 import { resizeWindow } from "./layout";
@@ -88,13 +88,18 @@ test("Tasks counts working tasks without counting their contextual tree", async 
       }),
     );
     await panel.screenshot({ path: test.info().outputPath("collapsed-header.png") });
-    // Read the calculation through the shared owner of a task's own state.
-    const working = board.tasks.filter((task) => nowGroupOf(task) === "working").length;
-    expect(working).toBe(1);
-    // The panel says waiting, then working, as the parts of its collapsed header.
+    // Read the calculation through the shared owner of a task's own state:
+    // only the child counts, working now or idle by its row's mark (INF-9261).
+    const counts = workingCountsOf(board.tasks);
+    expect(counts.working + counts.idle).toBe(1);
+    // The panel says waiting, working and idle, as the parts of its collapsed header.
     await expect
-      .poll(async () => (await dockSummaryParts(page, "now"))[1])
-      .toMatch(new RegExp(`^${working}\\b`));
+      .poll(() => dockSummaryParts(page, "now"))
+      .toEqual([
+        `${counts.waiting} waiting`,
+        `${counts.working} working`,
+        ...(counts.idle > 0 ? [`${counts.idle} idle`] : []),
+      ]);
     await expandDock(page, "now");
     // The parent, its working child and its queued part; the finished part
     // is listed under done, not Working.

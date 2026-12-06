@@ -8,10 +8,11 @@ export const collections = {
     loader: docsLoader(),
     schema: docsSchema({
       extend: z.object({
-        // A translated page's fingerprint of the English page it was written
-        // from (docs/docs-site.md, "Languages"); node scripts/docs-site-languages.ts
-        // stamps it and refuses one the English page has moved past.
-        source: z.string().optional(),
+        // A translated page's fingerprint of each part of the English page it
+        // was written from (docs/docs-site.md, "Languages"); node
+        // scripts/docs-site-languages.ts stamps it and refuses a part the
+        // English page has moved past.
+        source: z.record(z.string(), z.string()).optional(),
       }),
     }),
   }),

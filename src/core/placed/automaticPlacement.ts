@@ -3,7 +3,8 @@ import { tmpdir } from "node:os";
 import { speaksSince } from "@shared/contractFeatures";
 import { chipWords, HERE, SYSTEM_WORDS } from "@shared/deviceNames";
 import { type ComputerReach, type DeviceView, deviceLabel, deviceRunsWork } from "@shared/devices";
-import { forgeOf, type KnownForgeHost } from "@shared/forge";
+import { forgeOf, forgePlace, type KnownForgeHost } from "@shared/forge";
+import { namesOffering, offeringKey } from "@shared/modelSlots";
 import {
   PLACEMENT_FACT_MAX_AGE_MS,
   PLACEMENT_FACTS_ORDER,
@@ -21,6 +22,7 @@ import type { RepoView } from "@shared/repos";
 import { RESOURCE_READ_TIMEOUT_MS } from "@shared/resources";
 import type { WorkShape } from "@shared/routingPolicy";
 import type { ComputerForges, ComputerSignIns } from "@shared/signIns";
+import { type AccountSelectors, choiceThere } from "../computers/accountChoice";
 import { narrowServedThere } from "../models/piAccountLists";
 import { thisDeviceSystem } from "../platform";
 import type { QuotaCatalogModel } from "../quota/auth";
@@ -34,6 +36,7 @@ import {
   pickable,
   resolvePlacementRequirements,
   type SystemUnserved,
+  signInHold,
   unservedSystems,
 } from "../routing/placementEngine";
 import type { RouteResult, Router } from "../routing/router";
@@ -43,6 +46,7 @@ import type { ComputerChoiceComputer, ComputerPick } from "./computerChoice";
 import type { ComputerResourceFeed } from "./computerResourceFeed";
 import { withoutSignIn } from "./placedCopies";
 import { readPlacementFacts } from "./placementFacts";
+import { resourceCapacity } from "./resourceCapacity";
 import type { WorkDevices } from "./workDevices";
 
 type Facts = {
@@ -54,6 +58,9 @@ type Facts = {
   generation: number;
 };
 type Read = { result: Promise<Facts | null>; started: number };
+
+/** The shortest processor window that may leave a computer short of processors for a start. */
+const DECIDING_SAMPLE_MS = 1_000;
 
 /**
  * Why a started task cannot move to a computer: the words, and whether that
@@ -88,6 +95,12 @@ export type AutomaticWait = {
    * serves now: the first mate asks the captain instead of a silent swap.
    */
   namedUnserved?: string;
+  /**
+   * The computer that would take it once signed in where the project lives
+   * (`signInHold`): the supervisor holds it on that sign-in and asks for it,
+   * as a start refused for it is held. `place` is the host in a person's words.
+   */
+  signIn?: { computerId: string | null; host: string; place: string };
   leftOut?: NamedLeftOut[];
 };
 
@@ -125,6 +138,8 @@ export class AutomaticPlacement {
       catalog: () => readonly QuotaCatalogModel[];
       /** This Mac's rail, which narrows a computer's Codex and Grok lists (`narrowServedThere`). */
       protectedIds?: (providerId: string) => readonly string[];
+      /** Every computer's account selector: a computer's pool binds by the one rule over the facts it answered (`choiceThere`). */
+      selectors: () => Pick<AccountSelectors, "over">;
       /** The resource receiver's clock: a witness is compared with when its samples began. */
       now?: () => number;
       /** Evidence that the conversation is running, including one reconciled after restart. */
@@ -241,10 +256,25 @@ export class AutomaticPlacement {
               facts.generation !== (this.generations.get(id) ?? 0)))
         )
           return undefined;
-        const preview = this.options.router.preview(prompt, shape, prepared);
+        const preview = this.options.router.preview(prompt, shape, {
+          ...prepared,
+          taskId: record.id,
+        });
         // The computer it chose no longer serves the model the captain named:
-        // it waits there for it, as a new start waits, and never swaps.
-        if (preview?.named && !preview.named.served)
+        // it waits there for it, as a new start waits, and never swaps. That
+        // includes a computer that lost the named whole key and now serves
+        // only another model whose own id is that text. Only such an own-id
+        // match can be a swap: the name's exact whole key is the model named,
+        // whatever was committed, and a committed model the name no longer
+        // reaches was renamed (`update_task`); either starts there. The
+        // snapshot keeps the model, not the name it was committed under.
+        const committed = existing.snapshot.model;
+        const swapped =
+          preview?.result.choice !== undefined &&
+          !preview.named?.exact &&
+          offeringKey(preview.result.choice) !== offeringKey(committed) &&
+          namesOffering(preview.named?.model ?? "", committed);
+        if (preview?.named && (!preview.named.served || swapped))
           return {
             wait: { kind: "model", words: placementNamedModelWait(preview.named.model) },
             namedUnserved: preview.named.model,
@@ -273,7 +303,25 @@ export class AutomaticPlacement {
       home,
       workingCopy: true,
     });
-    const resourceRound = this.options.resources.readCurrent(); // The same round that views use.
+    // The same round that views use, finished before the probes below start: a
+    // quiet feed's first window is a quarter second, which the processes those
+    // probes start can fill.
+    await this.options.resources.readCurrent();
+    // A quarter second can also fall wholly inside a short burst of other
+    // work: a Windows 11 PC read nearly no idle processor in one as a task was
+    // created, then a third or more idle over the next two seconds. So a
+    // computer such a window leaves short of processors is read again over the
+    // feed's next round before it can be refused.
+    const brief = this.options.resources.snapshot().computers.flatMap(({ computerId, reading }) => {
+      const room = resourceCapacity(reading);
+      return reading.status === "fresh" &&
+        reading.observation.sampleMs < DECIDING_SAMPLE_MS &&
+        room &&
+        room.cpu < requirements.demand.cpu
+        ? [computerId]
+        : [];
+    });
+    if (brief.length > 0) await this.options.resources.readNext(brief);
     const computers = [
       {
         computerId: null as string | null,
@@ -300,7 +348,6 @@ export class AutomaticPlacement {
           : null,
       ),
     );
-    await resourceRound;
     if (existing) {
       const bound =
         facts[
@@ -342,7 +389,8 @@ export class AutomaticPlacement {
         const prepared = routingOptions[index];
         const model =
           valid && prepared && (computer.computerId === null || read.pool)
-            ? (this.options.router.preview(prompt, shape, prepared) ?? null)
+            ? (this.options.router.preview(prompt, shape, { ...prepared, taskId: record.id }) ??
+              null)
             : null;
         // An explicit start_now already owns acceptance of the existing fallback.
         if (model && options.ignoreAsk) model.requiresReasoningWait = false;
@@ -361,6 +409,7 @@ export class AutomaticPlacement {
           physicalComputerId: valid ? read.facts.physicalComputerId : null,
           tools: valid ? read.facts.tools : {},
           projectAccess: valid ? read.facts.projectAccess : "unknown",
+          ...(valid && read.facts.projectSignIn ? { projectSignIn: read.facts.projectSignIn } : {}),
           resources: live.computers.find((row) => row.computerId === computer.computerId)
             ?.reading ?? { status: "unknown", reason: "missing" },
           model,
@@ -394,6 +443,7 @@ export class AutomaticPlacement {
           if (!read || now < read.started || now - read.started > PLACEMENT_FACT_MAX_AGE_MS) {
             candidate.physicalComputerId = null;
             candidate.projectAccess = "unknown";
+            delete candidate.projectSignIn;
             candidate.model = null;
           }
         }
@@ -478,9 +528,14 @@ export class AutomaticPlacement {
             requirements.demand,
             namedUnserved,
           );
+          // A wait for the level is held on that level's reset alone.
+          const signIn = held ? undefined : signInHold(candidates, decision.candidates);
           wait = {
             wait: shown,
             ...(held ? { held } : {}),
+            ...(signIn
+              ? { signIn: { ...signIn, place: this.forgeWord(origin, signIn.host) } }
+              : {}),
             ...(unserved ? { unserved } : {}),
             ...(namedUnserved && shown.kind === "model" ? { namedUnserved } : {}),
             ...(leftOut.length ? { leftOut } : {}),
@@ -758,13 +813,16 @@ export class AutomaticPlacement {
     const reading = id
       ? this.options.work.ask(id, PLACEMENT_FACTS_ORDER, [request]).then((raw) => {
           const answer = placementFactsAnswerSchema.parse(raw);
+          const signIns = narrowServedThere(answer.signIns, this.options.protectedIds);
           const pool = actualComputerPool(
             id,
-            this.options.protectedIds
-              ? narrowServedThere(answer.signIns, this.options.protectedIds)
-              : answer.signIns,
+            signIns,
             this.options.catalog(),
             Date.now(),
+            choiceThere(
+              this.options.selectors().over(id, () => signIns),
+              signIns,
+            ),
           );
           return {
             facts: answer,
@@ -776,6 +834,7 @@ export class AutomaticPlacement {
         })
       : (this.options.localFacts ?? readPlacementFacts)(request, cwd, {
           signal: ending.signal,
+          knownForgeHosts: this.options.knownForgeHosts?.() ?? [],
         }).then((facts) => ({
           facts,
           started,
@@ -789,12 +848,17 @@ export class AutomaticPlacement {
     // At the limit this computer's read answers with what it has, a check
     // still waiting reading unknown on its own (`readPlacementFacts`); a
     // reader that does not answer then, and another computer's ask, read
-    // nothing.
-    const timer = setTimeout(() => {
+    // nothing. The limit comes from `AbortSignal.timeout`, so a unit test
+    // that reads a stand-in project host counts it on its load clock
+    // (`requestDeadlinesOnLoadClock`). Node keeps a timeout signal only
+    // while a listener holds it, so the listener stays until the read ends;
+    // its timer never holds the process open.
+    const limit = AbortSignal.timeout(RESOURCE_READ_TIMEOUT_MS);
+    const atLimit = () => {
       ending.abort();
       setTimeout(() => done(null), 0).unref();
-    }, RESOURCE_READ_TIMEOUT_MS);
-    timer.unref();
+    };
+    limit.addEventListener("abort", atLimit, { once: true });
     const held = { result, started: Infinity };
     this.reads.set(key, held);
     void reading
@@ -803,7 +867,7 @@ export class AutomaticPlacement {
         () => done(null),
       )
       .finally(() => {
-        clearTimeout(timer);
+        limit.removeEventListener("abort", atLimit);
         if (this.reads.get(key) === held) held.started = started;
       });
     return result;
@@ -876,6 +940,12 @@ export class AutomaticPlacement {
         text: `${name} is not signed in to ${host}, where ${repo?.name ?? "its project"} lives.`,
       };
     return undefined;
+  }
+
+  /** "GitHub" for github.com, else the host's own address (`forgePlace`). */
+  private forgeWord(origin: string | undefined, host: string): string {
+    const where = origin ? forgeOf(origin, this.options.knownForgeHosts?.() ?? []) : undefined;
+    return (where?.host === host ? forgePlace(where) : undefined) ?? host;
   }
 
   private now(): number {

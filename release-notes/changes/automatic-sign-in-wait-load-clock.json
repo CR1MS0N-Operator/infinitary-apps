@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "automatic-sign-in-wait-load-clock",
+      "reason": "Test reliability: the Automatic sign-in wait test counts the placement read's time limits on its run's load clock and runs its git at the run's own priority; the read's limits keep their lengths, so nothing a person sees changes."
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "entries": [
+    {
+      "id": "queued-start-go",
+      "kind": "improvement",
+      "area": "tasks",
+      "title": "Queued tasks follow your standing directions when they start",
+      "body": "A queued task that starts by itself, such as a planned part or work a merge unblocked, now shows Starting while your first mate applies the standing directions that bear on it, as it does when you press Start. If your first mate cannot answer, the task starts as it is, and its Activity says no directions were applied.",
+      "noPicture": "The Starting label and the Activity line it uses already exist; only when they appear changes.",
+      "noDocsSite": "The docs site already says a queued task starts by itself when it can and that your first mate reads every direction each time it works, which this change makes true for those starts too.",
+      "provenance": { "origin": "change" }
+    }
+  ]
+}

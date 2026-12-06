@@ -21,6 +21,7 @@ Words the person meets on GitHub follow what Taiwan's developers and Microsoft's
 | AI-powered agent (what Google's Gmail and Calendar servers serve) | AI 代理程式 | The same 代理程式 as agent plugins. |
 | Allow for this task (secrets approval button) | 在此任務中允許 | Lets the same program use the secret again within one task. |
 | allowance left | 剩餘 {percent}% | The meter's own short form. |
+| allowance reader (a command that reads an allowance Infinitary cannot) | 額度讀取器 | The row's menu item and its tag's short form follow it. |
 | Always allow (secrets approval button) | 一律允許 | Saves one exact run for any task. |
 | Always use | 一律使用 | The setting that sends all crew work to one model; quoted as「一律使用」in sentences. |
 | Appearance | 外觀 | Standard. |
@@ -33,6 +34,7 @@ Words the person meets on GitHub follow what Taiwan's developers and Microsoft's
 | borderless (a game's display mode) | 無邊框 | As games name it in their display settings. |
 | branch | 分支 | Standard. |
 | bring up to date | 更新到最新 | Avoids 重定基底 (rebase) and does not lean on 衝突 alone; 衝突 appears only where English says "conflicts". |
+| builder (the crewmate whose change a review reads) | 建置者 | The crewmate whose change a review reads; 建置者的供應商. |
 | built in place | 就地建置 | Taiwan writes 建置 for build, not 構建. |
 | Calendar, Drive, Docs, Sheets (Google's products) | 日曆、雲端硬碟、文件、試算表 | Google's own Taiwan names; Gmail stays Gmail. |
 | call (one request an integration action sends) | 呼叫 | 「停止了這次呼叫」. |
@@ -54,6 +56,7 @@ Words the person meets on GitHub follow what Taiwan's developers and Microsoft's
 | crew | 船員 | Chinese needs no plural; the orbit label reads 船員 and counts take 位. |
 | crewmate | 船員 | Same word as crew; context and the 位 counter carry the singular. |
 | custom API (a connection the person adds) | 自訂 API | Taiwan writes 自訂, not 自定義; a saved one is a 連線, and Disconnect is 中斷連線. |
+| Decision cards (a project's setting) / Ask me / Recommend defaults / Decide automatically | 決定卡片 / 問我 / 推薦預設 / 自動決定 | |
 | default (a card question's option a skip sends) | 預設 | The option a skipped card question sends. |
 | Devices | 裝置 | Taiwan writes 裝置, not 設備. |
 | Diagnostics (Settings → Sharing) | 診斷 | |
@@ -84,6 +87,8 @@ Words the person meets on GitHub follow what Taiwan's developers and Microsoft's
 | hold (on a task) | 暫緩 | 暫緩結束 for a hold ending. |
 | holds an override passes (named on a task's Activity) | asking first: 先問過你; the open decisions: 未決的決定; the waits: 對其他工作的等待; the open parts: 未完成的部分; the checks: 檢查; the delivery proof: 交付證明; the saved story: 已儲存的變更說明; the heavy-run line: 繁重執行的排隊; the cost limit: 費用上限; a retired hold: 已停用的項目 | Joined as one list in the reader's language on the line. |
 | How to get it (an ask for a secret) | 取得方法 | The heading over the steps a crewmate lays out for making or finding a secret. |
+| hub (a company's own service Claude Code access goes through) | 中轉服務 | |
+| idle (a count under Working) | 閒置 | The tasks under Working whose row mark is not the ember working mark, such as one waiting for its checks. |
 | Infinitary | Infinitary | Never translated. |
 | inspector | 檢閱器 | The Knowledge pane that reads one entry, as Apple's Taiwan apps say. |
 | intake round (a docs site guide) | 受理輪次 | A scheduled task that reads new issues and pull requests and drafts replies; 受理 as an office takes in what arrives. |
@@ -116,6 +121,7 @@ Words the person meets on GitHub follow what Taiwan's developers and Microsoft's
 | offline, disconnected (never said) | 連絡不上 | Never 離線. |
 | Only this time (secrets approval button) | 僅此一次 | Gives the secret to one run. |
 | out of reach | 連絡不上 | Avoids 離線 (offline) and 斷線 (disconnected). |
+| Overruled (the Wrapped number) | 推翻建議 | |
 | panel | 面板 | Counter 個. |
 | part (of a task) | 部分 | 各個部分 for its parts. |
 | personal context (Knowledge) | 個人背景 | What the person tells the first mate about themselves. |
@@ -204,6 +210,7 @@ Words the person meets on GitHub follow what Taiwan's developers and Microsoft's
 | unsafe data reader | 不安全資料讀取者 | A crewmate that reads words anyone can write. |
 | Usage | 用量 | Standard. |
 | usage record (on the Usage page) | 紀錄 | Counter 筆, as in 12 筆紀錄. |
+| Use on (an account's setting) | 用於 | Which projects an account may serve; 所有專案 or 選定的專案. |
 | Use this client for an AI-powered agent (Google Cloud's checkbox) | 「Use this client for an AI-powered agent」 | Google's console shows its own translation, which the app cannot check, so the label stays English in quotes. |
 | user (another user account on this computer) | 使用者 | "as {user}" is 以 {user} 身分, as in 以另一位使用者身分執行. |
 | waiting on others (sub-line under Working) | 等待他人 | |
@@ -211,5 +218,6 @@ Words the person meets on GitHub follow what Taiwan's developers and Microsoft's
 | working copy | 工作副本 | Not 工作樹 (worktree). |
 | workspace (the personal workspace) | 工作區 | Taiwan's software word; 工作空間 is avoided. |
 | worktree (never said) | 工作副本 | Never 工作樹. |
+| Wrapped (the Usage view) | Wrapped | The feature's name, never translated. |
 | your plan's allowance | 方案額度 | Avoids 配額 and 速率限制 (quota, rate limit). |
 | your project | 你的專案 / 你專案的 | Possessive kept wherever English has "your". |

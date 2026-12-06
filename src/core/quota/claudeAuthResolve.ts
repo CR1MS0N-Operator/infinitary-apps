@@ -23,6 +23,7 @@ export function managedFromClaudeStore(
         apiKey: result.auth.accessToken,
         usingOAuth: true,
         ...(result.identity.label ? { account: result.identity.label } : {}),
+        ...(result.auth.subscriptionType ? { plan: result.auth.subscriptionType } : {}),
       },
     };
   }

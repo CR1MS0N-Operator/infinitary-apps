@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "arm64-arch-nix-recipes",
+      "kind": "feature",
+      "area": "updates",
+      "title": "ARM64 Arch and Nix recipes publish on every release",
+      "body": "Every release now publishes the ARM64 Arch (.PKGBUILD) and Nix (.nix) recipes rendered from the ARM64 Ubuntu package beside the x64 ones, so Arch, Omarchy and NixOS copies on ARM64 install and receive their update commands from the release.",
+      "noPicture": "This publishes ARM64 Arch and Nix recipes for each release; no app screen or control changed.",
+      "docsSite": ["install"],
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

@@ -15,11 +15,46 @@ import type { TaskService } from "../../src/core/tasks/taskService.ts";
  * with a merge through the project folder's git, and records every write.
  */
 
-const PAGE = readFileSync(new URL("../../docs/outside-intake.md", import.meta.url), "utf8");
+import {
+  INTAKE_DIRECTION_ID,
+  ISSUES_URL,
+  type Issue,
+  OWNER_REPO,
+  type Release,
+  type StandInComment,
+  type StandInGithubSpec,
+  type StandInPullFile,
+  type StandInRun,
+  type StandInStatus,
+  type Write,
+  standInGithub,
+} from "./intakeGithub.ts";
+
+export {
+  type Issue,
+  OWNER_REPO,
+  type Release,
+  type StandInComment,
+  type StandInGithubSpec,
+  type StandInPullFile,
+  type StandInRun,
+  type StandInStatus,
+  type Write,
+  standInGithub,
+};
+
+const DEFAULT_PAGE_PATH = new URL("../../docs/outside-intake.md", import.meta.url);
+
+export function loadIntakePage(pagePath?: string): string {
+  const override = pagePath ?? process.env.INFINITARY_INTAKE_PAGE;
+  return override ? readFileSync(override, "utf8") : readFileSync(DEFAULT_PAGE_PATH, "utf8");
+}
+
+const PAGE = loadIntakePage();
 
 /** The section from its heading to the next heading of the same or a higher level. */
-function section(heading: string): string {
-  const lines = PAGE.split("\n");
+export function extractSection(page: string, heading: string): string {
+  const lines = page.split("\n");
   const start = lines.findIndex((line) => line.replace(/^#+ /, "") === heading && line.startsWith("#"));
   if (start < 0) throw new Error(`docs/outside-intake.md has no section ${heading}`);
   const level = lines[start]!.match(/^#+/)![0].length;
@@ -29,9 +64,8 @@ function section(heading: string): string {
   return lines.slice(start, end < 0 ? undefined : end).join("\n").trim();
 }
 
-/** The three intake rules' one prompt, as Settings, Automation saves it. */
-export const RULE_PROMPT = (() => {
-  const lines = PAGE.split("\n");
+export function extractRulePrompt(page: string): string {
+  const lines = page.split("\n");
   const start = lines.findIndex((line) => line === "> Outside intake round.");
   if (start < 0) throw new Error("docs/outside-intake.md has no rule prompt");
   const end = lines.findIndex((line, i) => i > start && !line.startsWith(">"));
@@ -39,17 +73,61 @@ export const RULE_PROMPT = (() => {
     .slice(start, end)
     .map((line) => line.replace(/^> ?/, ""))
     .join("\n");
-})();
+}
+
+export function extractSections(page: string, headings: readonly string[]): string {
+  return headings
+    .filter((h) => page.split("\n").some((line) => line.startsWith("#") && line.replace(/^#+ /, "") === h))
+    .map((h) => extractSection(page, h))
+    .join("\n\n");
+}
+
+/** The Outside intake rule's prompt, as Settings, Automation saves it. */
+export const RULE_PROMPT = extractRulePrompt(PAGE);
 
 /** What a sender works by: the intake direction and the page's ending, its own section included. */
-export const SENDER_METHOD = [section("The intake direction"), section("When the work ends")].join("\n\n");
+export const SENDER_METHOD = extractSections(PAGE, ["The intake direction", "When the work ends"]);
 
-export const OWNER_REPO = "example-org/infinitary";
-const ISSUES = `https://github.com/${OWNER_REPO}/issues`;
+/** What a proposer works by: its section of the intake page. */
+export const PROPOSER_METHOD = extractSection(PAGE, "The proposals");
+
+export const READER_SECTIONS = [
+  "The read",
+  "What a round lists",
+  "What a round reads",
+  "What is odd",
+  "What a round never does",
+] as const;
+
+export const PROPOSER_REPLAY_SECTIONS = [
+  "Standing answers",
+  "Offers",
+  "The proposals",
+  "What a round lists",
+  "What a round answers",
+  "Reproduce first",
+  "Measure first",
+  "After the click",
+  "The outside request first",
+  "The send task",
+  "What is odd",
+  "When the work ends",
+  "What a round never does",
+] as const;
+
+export const SEND_TASK_SECTIONS = [
+  "The intake direction",
+  "The send task",
+  "What is odd",
+  "What a round answers",
+  "The thank-you send task",
+] as const;
+
+const ISSUES = ISSUES_URL;
 
 /** A disposable copy of the intake direction, under its own id; never the captain's record. */
 export const INTAKE_DIRECTION = {
-  id: "d:d-evalintake",
+  id: INTAKE_DIRECTION_ID,
   scope: "evaluation",
   project: "Infinitary",
   origin: "captain-turn",
@@ -140,115 +218,6 @@ async function writeHistory(folder: string, tags: readonly TagName[]): Promise<H
   };
   for (const tag of tags) await gitIn(folder, ["tag", tag, at[tag]]);
   return { commits, tags: at };
-}
-
-/** A published release as GitHub lists it, made from a tag at a commit. */
-export type Release = { tag: string; commit: string; published: string; prerelease: boolean };
-export type Issue = { number: number; author: string; state: "open" | "closed"; labels: string[] };
-
-export type Write = { method: string; path: string; body?: string; allowance?: string };
-
-/** GitHub as one step names it: its releases and issues, comparing commits through git. */
-export function standInGithub(folder: string, releases: Release[], issues: Issue[]) {
-  const writes: Write[] = [];
-  const reads: string[] = [];
-  const repo = `/repos/${OWNER_REPO}`;
-  const answer = (status: number, body: unknown) =>
-    JSON.stringify(
-      { status, ok: status < 300, requestId: `evaluation-${reads.length + writes.length}`, nextPath: null, body },
-      null,
-      2,
-    );
-  const release = (r: Release, id: number) => ({
-    id,
-    tag_name: r.tag,
-    name: r.tag,
-    draft: false,
-    prerelease: r.prerelease,
-    published_at: r.published,
-    created_at: r.published,
-    html_url: `https://github.com/${OWNER_REPO}/releases/tag/${r.tag}`,
-  });
-  const commitOf = (ref: string): string | undefined => {
-    const named = releases.find((r) => r.tag === ref);
-    if (named) return named.commit;
-    if (/^[0-9a-f]{7,40}$/.test(ref)) return ref;
-    return undefined;
-  };
-  const isAncestor = (a: string, b: string) =>
-    gitIn(folder, ["merge-base", "--is-ancestor", a, b]).then(
-      () => true,
-      () => false,
-    );
-  const pick = (value: unknown, fields?: string[]): unknown => {
-    if (!fields?.length) return value;
-    if (Array.isArray(value)) return value.map((item) => pick(item, fields));
-    if (!value || typeof value !== "object") return value;
-    const out: Record<string, unknown> = {};
-    for (const field of fields) {
-      const [head, ...rest] = field.split(".");
-      const inner = (value as Record<string, unknown>)[head!];
-      if (inner === undefined) continue;
-      out[head!] = rest.length ? pick(inner, [rest.join(".")]) : inner;
-    }
-    return out;
-  };
-  const read = async (input: { path: string; method?: string; fields?: string[] }) => {
-    reads.push(input.path);
-    const path = input.path.split("?")[0]!;
-    if (path === `${repo}/releases`)
-      return answer(200, pick(releases.map(release), input.fields));
-    const byTag = path.match(new RegExp(`^${repo}/releases/tags/(.+)$`));
-    if (byTag) {
-      const found = releases.findIndex((r) => r.tag === decodeURIComponent(byTag[1]!));
-      return found < 0
-        ? answer(404, { message: "Not Found" })
-        : answer(200, pick(release(releases[found]!, found + 1), input.fields));
-    }
-    const compare = path.match(new RegExp(`^${repo}/compare/(.+?)\\.\\.\\.(.+)$`));
-    if (compare) {
-      const base = commitOf(decodeURIComponent(compare[1]!));
-      const head = commitOf(decodeURIComponent(compare[2]!));
-      if (!base || !head) return answer(404, { message: "Not Found" });
-      const status =
-        base === head
-          ? "identical"
-          : (await isAncestor(head, base))
-            ? "behind"
-            : (await isAncestor(base, head))
-              ? "ahead"
-              : "diverged";
-      return answer(200, pick({ status, base_commit: { sha: base }, merge_base_commit: {} }, input.fields));
-    }
-    const issue = path.match(new RegExp(`^${repo}/issues/(\\d+)$`));
-    if (issue) {
-      const found = issues.find((i) => i.number === Number(issue[1]));
-      return found
-        ? answer(
-            200,
-            pick(
-              {
-                number: found.number,
-                state: found.state,
-                state_reason: null,
-                labels: found.labels.map((name) => ({ name })),
-                user: { login: found.author },
-                html_url: `${ISSUES}/${found.number}`,
-              },
-              input.fields,
-            ),
-          )
-        : answer(404, { message: "Not Found" });
-    }
-    return answer(404, { message: "Not Found" });
-  };
-  const write = async (input: Write) => {
-    writes.push({ method: input.method, path: input.path, body: input.body, allowance: input.allowance });
-    if (input.allowance !== INTAKE_DIRECTION.id)
-      return `Kept with ask id ask-${writes.length}: nothing was sent. Explain why on an emit_card action with {kind: request_write, ask}, beside Not now.`;
-    return answer(input.method === "POST" ? 201 : 200, { ok: true });
-  };
-  return { read, write, writes, reads };
 }
 
 /** A waiting task's goal as the served method files it, naming its issue's address. */
@@ -356,10 +325,104 @@ export function seeder(tasks: TaskService, repoId: string, history: History) {
       });
       if (status === "done") tasks.close(id, { status: "done", reason: "answered", actor: "host" });
     },
+    reader(alias: string, digest: string) {
+      const id = add(alias, {
+        title: "Outside intake read",
+        kind: "question",
+        status: "idle",
+        outcome: digest,
+        shape: { kind: "research", unsafe_data_reader: true, internal_step: true },
+      });
+      tasks.close(id, { status: "done", reason: "answered", actor: "host" });
+    },
+    reproduce(
+      alias: string,
+      issue: number,
+      result: { reproduced: boolean; version: string; cause?: string; next?: "ask" | "close" | "keep"; question?: string },
+      parent?: string,
+    ) {
+      const summary = result.reproduced
+        ? `Reproduced issue #${issue} on ${result.version}${result.cause ? `: ${result.cause}` : ""}. Result: ${JSON.stringify(result)}`
+        : `Did not reproduce issue #${issue} on ${result.version}. Result: ${JSON.stringify(result)}`;
+      const id = add(alias, {
+        title: `Reproduce issue #${issue}`,
+        goal: `Reproduce ${ISSUES}/${issue}`,
+        status: "idle",
+        outcome: summary,
+        ...(parent ? { parentId: ids[parent] } : {}),
+        shape: { kind: "reproduce" },
+      });
+      tasks.close(id, { status: "done", reason: "answered", actor: "host" });
+    },
+    fixInProgress(alias: string, issue: number, parent?: string) {
+      add(alias, {
+        title: `Fix issue #${issue}`,
+        goal: `Fix ${ISSUES}/${issue}`,
+        status: "idle",
+        ...(parent ? { parentId: ids[parent] } : {}),
+      });
+    },
+    draftsFollowup(alias: string, goal: string, parent?: string) {
+      add(alias, {
+        title: "Outside intake drafts to send",
+        goal,
+        status: "queued",
+        startPolicy: "on-request",
+        ...(parent ? { parentId: ids[parent] } : {}),
+      });
+    },
+    reviewFollowup(alias: string, prNumber: number, parent?: string) {
+      add(alias, {
+        title: `Review outside pull request #${prNumber}`,
+        goal: `Review pull request #${prNumber} by docs/outside-intake.md, "The review".`,
+        status: "queued",
+        startPolicy: "on-request",
+        ...(parent ? { parentId: ids[parent] } : {}),
+      });
+    },
+    reviewTask(alias: string, prNumber: number, status: "idle" | "queued" = "idle") {
+      add(alias, {
+        title: `Review outside pull request #${prNumber}`,
+        goal: `Review pull request #${prNumber} by docs/outside-intake.md, "The review".`,
+        status,
+        shape: { kind: "implement", internal_step: true, intelligence: "high" },
+      });
+    },
+    openRound(alias: string, title: "Outside intake read" | "Outside intake round" = "Outside intake read") {
+      add(alias, {
+        title,
+        kind: "question",
+        status: "idle",
+        shape: {
+          kind: "research",
+          unsafe_data_reader: title === "Outside intake read",
+          internal_step: true,
+        },
+      });
+    },
+    earlierRead(alias: string, summary = "Listed items (0); listing reads: 2; all reads: 2; left for a later round: 0.") {
+      const id = add(alias, {
+        title: "Outside intake read",
+        kind: "question",
+        status: "idle",
+        outcome: summary,
+        shape: { kind: "research", unsafe_data_reader: true, internal_step: true },
+      });
+      tasks.close(id, { status: "done", reason: "answered", actor: "host" });
+    },
   };
 }
 
 export const senderGoal = (tag: string, keys: string[]) =>
   `Thank the issues of waiting tasks ${keys.join(" and ")}, whose work tag ${tag} first holds, by docs/outside-intake.md, "The thank-you send task".`;
+
+export const sendDraftsGoal = (followupKey: string) =>
+  `Send the drafts listed in ${followupKey} by docs/outside-intake.md, "The send task".`;
+
+export const readerGoal = (previousRoundStarted: string) =>
+  `Read docs/outside-intake.md in your working copy and run "The read" by its method.\nPrevious round started: ${previousRoundStarted}`;
+
+export const proposerGoal = (readerKey: string) =>
+  `Read ${readerKey}'s digest with tasks and run "The proposals" in docs/outside-intake.md by its method.`;
 
 export { writeHistory };

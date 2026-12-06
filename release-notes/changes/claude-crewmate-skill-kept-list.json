@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "claude-crewmate-skill-kept-list",
+      "reason": "Changes what a Claude crewmate's model is sent: the client SDK's skills option is passed as a kept list of staged project, personal, plugin and runbook skills plus dataviz and claude-api so unused bundled client skills stay off; a person sees no change in the app."
+    }
+  ]
+}

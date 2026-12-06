@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "download-artifact-8-0-2",
+      "reason": "Every artifact download in the project's checks and releases now uses a version of GitHub's download action that fetches a stalled transfer again and fails instead of passing with files missing, and the phone part-times join reads a lone job's times where that version puts them; this changes only how the project is checked and released, so nothing a person sees changes."
+    }
+  ]
+}

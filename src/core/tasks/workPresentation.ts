@@ -1,7 +1,7 @@
 import type { CrewCounts, FmEvent } from "@shared/events";
 import type { WorkPosture } from "@shared/workPosture";
 import type { TaskRecord } from "../storage/taskRecords";
-import type { TaskProtocol } from "./taskProtocol";
+import { type TaskProtocol, taskChangeTriggers } from "./taskProtocol";
 import type { TaskService } from "./taskService";
 
 /**
@@ -26,6 +26,7 @@ export class WorkPresentation {
   private holds = 0;
   private disposed = false;
   private announced: FmEvent | undefined;
+  private readonly triggers = new Set<string>();
   private readonly detach: () => void;
 
   constructor(
@@ -36,17 +37,30 @@ export class WorkPresentation {
       broadcastEvent: (event: FmEvent) => void;
       measured?: (durationMs: number) => void;
       /** Mark and time each refresh for the freeze recorder (`PassSteps.run`). */
-      step?: <T>(name: string, run: () => T) => T;
+      step?: <T>(name: string, run: () => T, options?: { triggers?: readonly string[] }) => T;
+      /** The step synchronously running right now, to name what set off a refresh (`PassSteps.current`). */
+      currentStep?: () => string | null;
     },
   ) {
     this.detach = options.tasks.onChange((change) => {
-      if (change.taskIds.length > 0 && !change.republish) this.schedule();
+      if (change.taskIds.length > 0 && !change.republish) {
+        this.noteTriggers(taskChangeTriggers(change));
+        this.schedule();
+      }
     });
   }
 
+  private noteTriggers(triggers: readonly string[]): void {
+    const enclosing = this.options.currentStep?.();
+    for (const trigger of triggers) {
+      this.triggers.add(enclosing ? `${trigger}@${enclosing}` : trigger);
+    }
+  }
+
   /** Ask for a pass after the event loop's ready callbacks; asks before it runs share it. */
-  schedule(): void {
+  schedule(trigger?: string): void {
     if (this.disposed) return;
+    if (trigger) this.noteTriggers([trigger]);
     this.queued = true;
     if (this.scheduled || this.holds > 0) return;
     this.scheduled = true;
@@ -56,9 +70,16 @@ export class WorkPresentation {
       this.scheduled = false;
       if (this.holds > 0 || this.disposed) return;
       this.queued = false;
+      const runTriggers = [...this.triggers];
+      this.triggers.clear();
       const started = performance.now();
       try {
-        if (this.options.step) this.options.step("presentation-refresh", () => this.run());
+        if (this.options.step)
+          this.options.step(
+            "presentation-refresh",
+            () => this.run(),
+            runTriggers.length ? { triggers: runTriggers } : undefined,
+          );
         else this.run();
       } finally {
         this.options.measured?.(performance.now() - started);
@@ -91,7 +112,7 @@ export class WorkPresentation {
 
   /** Every event the seam carries: another owner's crew counts ask for a pass. */
   heard(event: FmEvent): void {
-    if (event.type === "crew_counts" && event !== this.announced) this.schedule();
+    if (event.type === "crew_counts" && event !== this.announced) this.schedule("crew-counts");
   }
 
   dispose(): void {

@@ -17,12 +17,13 @@ function parsed(json: string | null | undefined): unknown {
   }
 }
 
-/** Each text file in a JSON list, skipping a picture or an entry of any other shape. */
+/** Each text, kept, or referenced file in a JSON list, skipping a picture or an entry of any other shape. */
 export function filesIn(value: unknown): SentFile[] {
   if (!Array.isArray(value)) return [];
   return value.flatMap((entry: unknown) => {
-    if (!entry || typeof entry !== "object" || (entry as { kind?: unknown }).kind !== "text")
-      return [];
+    const kind =
+      entry && typeof entry === "object" ? (entry as { kind?: unknown }).kind : undefined;
+    if (kind !== "text" && kind !== "file" && kind !== "reference") return [];
     const file = sentFileSchema.safeParse(entry);
     return file.success ? [file.data] : [];
   });

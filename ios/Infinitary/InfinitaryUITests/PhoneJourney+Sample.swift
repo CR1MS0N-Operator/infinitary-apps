@@ -76,6 +76,10 @@ extension PhoneJourney {
         XCTAssertFalse(app.buttons["phone-settings-integrations"].exists, "The sample shows only this phone's own pages")
         tapOnPhone(general)
         XCTAssertTrue(app.links["privacy-policy"].waitForPresence(timeout: 10), app.debugDescription)
+        // INF-7401's approved plan, piece 6: General links the live App Store listing in the phone's words.
+        let appStore = app.links["app-store"]
+        XCTAssertTrue(appStore.waitForPresence(timeout: 10), app.debugDescription)
+        XCTAssertEqual(appStore.label, "Infinitary on the App Store")
         picture("sample-settings-general")
         // The approved plan: every control works from the keyboard. With no update offered, Return on General opens the
         // privacy policy in the browser, with nothing focused first. That visits the public policy page, which only an
@@ -115,6 +119,15 @@ extension PhoneJourney {
                           "The address field shows \(policyPage): \(safari.debugDescription)")
             app.activate()
             XCTAssertTrue(app.links["privacy-policy"].waitForPresence(timeout: 10), app.debugDescription)
+        }
+        // Every control works from the keyboard: the first Tab rings the privacy policy and the second the App Store
+        // link. This follows the policy visit, whose Return must find nothing ringed.
+        if pad {
+            app.typeKey("\t", modifierFlags: [])
+            XCTAssertTrue(app.links["privacy-policy"].isSelected, "Tab rings the privacy policy: \(app.debugDescription)")
+            app.typeKey("\t", modifierFlags: [])
+            XCTAssertTrue(appStore.isSelected, "Tab rings the App Store link: \(app.debugDescription)")
+            XCTAssertFalse(app.links["privacy-policy"].isSelected, "One link is ringed at a time")
         }
         tapOnPhone(app.buttons["phone-settings-back"])
         let devices = app.buttons["phone-settings-devices"]

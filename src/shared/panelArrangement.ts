@@ -144,6 +144,23 @@ export function resetLayout(layout: Layout, panels: readonly ArrangedPanel[]): L
   return { ...rest, placements: {}, arrangement: defaultArrangement(panels) };
 }
 
+/**
+ * Whether Reset to defaults would change the saved layout: a More pick or
+ * older saved places it clears, or a panel out of its default place. A
+ * listed panel the caller does not know is left out, since the caller may
+ * know fewer panels than the core.
+ */
+export function resetChangesLayout(layout: Layout, panels: readonly ArrangedPanel[]): boolean {
+  if (layout.morePick !== undefined || (layout.panelOrder?.length ?? 0) > 0) return true;
+  if (Object.keys(layout.placements).length > 0) return true;
+  const known = new Set(panels.map((panel) => panel.id));
+  const now = arrangePanels(layout, panels);
+  const reduced = emptyArrangement();
+  for (const slot of RAIL_SLOTS)
+    reduced[slot.x][slot.y] = now[slot.x][slot.y].filter((id) => known.has(id));
+  return !sameArrangement(reduced, defaultArrangement(panels));
+}
+
 /** Every panel where it asks to be, in its declared order: what Reset to defaults writes. */
 export function defaultArrangement(panels: readonly ArrangedPanel[]): PanelArrangement {
   const next = emptyArrangement();

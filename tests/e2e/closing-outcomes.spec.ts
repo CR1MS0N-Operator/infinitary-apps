@@ -5,7 +5,7 @@ import { scratchDir } from "../helpers/scratchDirs";
 import { type LaunchedApp, launchApp } from "./launch";
 import { resizeWindow } from "./layout";
 import { regionShot } from "./pictures";
-import { expandDock, nowFrame, pressRow, recordFrame, recordTab } from "./rails";
+import { expandDock, expectRecordSized, nowFrame, pressRow, recordFrame, recordTab } from "./rails";
 import { pressKey } from "./windowKeys";
 
 async function openClosing(app: LaunchedApp, task: { key: string; title: string }) {
@@ -22,6 +22,10 @@ async function openClosing(app: LaunchedApp, task: { key: string; title: string 
   const closing = activity.locator('[data-record-event="status"]');
   if (!(await closing.evaluate((node) => (node as HTMLDetailsElement).open)))
     await pressKey(closing.locator(":scope > summary"), "Enter");
+  // The opened row grows the record's page at once, but its frame grows only
+  // once the window hears the new height: a region picture measured before
+  // that finds the region past the frame's old bottom and refuses it.
+  await expectRecordSized(app.page);
   return { activity, closing };
 }
 

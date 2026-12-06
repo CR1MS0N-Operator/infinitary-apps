@@ -5,6 +5,9 @@ import {
   type DeviceView,
   deviceLabel,
   deviceRunsWork,
+  isPhone,
+  type OwnComputerNames,
+  ownNameOf,
 } from "@shared/devices";
 import { formatNumber } from "@shared/i18n/format";
 import * as m from "@shared/i18n/messages.generated";
@@ -23,10 +26,12 @@ import type { DeviceSignIns } from "@shared/signIns";
 import { Fragment, useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import "../accounts/connectChips.css";
 import { useShellStore } from "../app/store";
+import { RowMenu } from "../design";
 import { thisDesktop } from "../design/core/desktop";
 import { useHereAs } from "../devices/useFirstMatePlace";
 import { isView, updateThereWords } from "../devices/viewWords";
 import { ControllingTab } from "./ControllingTab";
+import { RenameQuestion, THIS_ROW } from "./DeviceRename";
 import { AddressChange, CarryQuestion, DeviceRow, RemoveQuestion } from "./DeviceRow";
 import {
   AddingRow,
@@ -55,6 +60,7 @@ import {
   joinedNoticeClears,
   type LinkPanel,
   type PackageLineShown,
+  type PhoneStep,
   type ReachRefusal,
   reachRefusalAfter,
   reachRefusalOf,
@@ -394,6 +400,20 @@ function HomeDevicesTab() {
       }
     },
     [show],
+  );
+
+  // The phone panel's steps (components/devices/PhoneView): joining makes
+  // the link; going back to getting the app stops the link it showed, so a
+  // later join starts a fresh clock.
+  const phoneStep = useCallback(
+    async (step: PhoneStep) => {
+      if (step === "join") return make("phone");
+      const open = usePanel.getState().panel;
+      usePanel.getState().showApp();
+      if (open?.state === "open")
+        await window.infinitary.devices.stop(open.invite.id).catch(() => {});
+    },
+    [make],
   );
 
   const remove = useCallback(
@@ -819,7 +839,7 @@ function HomeDevicesTab() {
       shell.clearPendingDeviceArrival();
       return true;
     };
-    if ("make" in arrival) {
+    if ("make" in arrival && arrival.make !== "phone") {
       if (takeArrival()) void make(arrival.make);
       return;
     }
@@ -849,6 +869,17 @@ function HomeDevicesTab() {
           void update(arrival.update, now ? { now } : {});
         },
       );
+    } else if ("make" in arrival) {
+      // The phone card follows + A phone's rule: a first phone gets the app
+      // before its link exists.
+      void window.infinitary.devices.list().then(
+        (listed) => {
+          if (takeArrival()) void phoneStep(listed.some(isPhone) ? "join" : "app");
+        },
+        () => {
+          if (takeArrival()) void phoneStep("app");
+        },
+      );
     } else {
       const gone = arrival.remove;
       void window.infinitary.devices.list().then(
@@ -871,6 +902,7 @@ function HomeDevicesTab() {
   }, [
     arrival,
     make,
+    phoneStep,
     remove,
     addAt,
     openAddressForm,
@@ -988,6 +1020,7 @@ function HomeDevicesTab() {
       onLeaveAndAdd={(address) => void addAt(address, { leave: true })}
       onCancelLeave={() => setLeaving(null)}
       onMake={(what) => void make(what)}
+      onPhoneStep={(step) => void phoneStep(step)}
       onStop={() => void stop()}
       onDone={clear}
       onAskRemove={setRemoving}
@@ -1010,6 +1043,49 @@ function HomeDevicesTab() {
       onCopyWay={(what) => void make(what, true)}
     />
   );
+}
+
+/**
+ * This computer's own name and the one chosen for it (docs/devices.md, "A
+ * name the person chooses"), read again whenever the list changes and after
+ * a rename here, which leaves the list as it was when it renames this
+ * computer. Null until it answers, and on a home too old to answer, which
+ * cannot rename: no row offers Rename then.
+ */
+function useOwnComputerNames(
+  devices: readonly DeviceView[],
+): [OwnComputerNames | null, () => void] {
+  const [names, setNames] = useState<OwnComputerNames | null>(null);
+  const [asked, setAsked] = useState(0);
+  // biome-ignore lint/correctness/useExhaustiveDependencies: a new list, or a rename here, is the sign to read again.
+  useEffect(() => {
+    let live = true;
+    window.infinitary.devices.ownName().then(
+      (read) => {
+        if (live) setNames(read);
+      },
+      () => {
+        if (live) setNames(null);
+      },
+    );
+    return () => {
+      live = false;
+    };
+  }, [devices, asked]);
+  return [names, () => setAsked((count) => count + 1)];
+}
+
+/**
+ * This computer's mono line (design skill `components/devices/DevicesTab`,
+ * "Rename"): where the first mate lives and, once renamed, the name other
+ * places show and its own name. A computer that controls it already draws the
+ * chosen name as the row's name, so there it adds only the own name.
+ */
+function thisFacts(fromAView: boolean, names: OwnComputerNames | null): string {
+  const lives = fromAView ? m.settingsDevicesLivesThere() : m.settingsDevicesLivesHere();
+  if (!names?.chosen) return lives;
+  const shownAs = fromAView ? [] : [m.settingsDevicesShownAsPart({ name: names.chosen })];
+  return [lives, ...shownAs, m.settingsDevicesOwnNamePart({ name: names.name })].join(" · ");
 }
 
 export function DevicesTabView(
@@ -1037,6 +1113,13 @@ export function DevicesTabView(
     setStandbyAsking((id) => (devices.some((device) => device.id === id) ? id : null));
   }, [devices]);
   const [standbyProblem, setStandbyProblem] = useState<string | null>(null);
+  const [renaming, setRenaming] = useState<string | null>(null);
+  useEffect(() => {
+    setRenaming((id) =>
+      id === THIS_ROW || devices.some((device) => device.id === id) ? id : null,
+    );
+  }, [devices]);
+  const [ownNames, readOwnNames] = useOwnComputerNames(devices);
   const home = here(HERE.This);
   const localUsers = devices.filter((device) => deviceRunsWork(device.kind) && device.onThisMac);
   const peers = devices.filter((device) => !localUsers.includes(device));
@@ -1054,11 +1137,14 @@ export function DevicesTabView(
     changing,
     standbyAsking,
     homeMove.asking,
-  ].find((id) => devices.some((device) => device.id === id));
+    renaming,
+  ].find((id) => id === THIS_ROW || devices.some((device) => device.id === id));
   const selected = devices.find((device) => device.id === (question ?? props.selection));
   const selectedPeer = selected && !localUsers.includes(selected) ? selected : null;
   const inspector = useRef<HTMLDivElement>(null);
   const trigger = useRef<HTMLElement | null>(null);
+  // The row whose ⋯ opened the question: a rename redraws that ⋯ under a new label.
+  const triggerRow = useRef<string | null>(null);
   const select = (id: string | null) => {
     // Keep an open question and its side effects owned by the same inspector.
     if (
@@ -1071,14 +1157,21 @@ export function DevicesTabView(
   useEffect(() => {
     if (!question && trigger.current) {
       const source = trigger.current;
+      const row = triggerRow.current;
       trigger.current = null;
+      triggerRow.current = null;
       const replacement = source.isConnected
         ? source
-        : Array.from(inspector.current?.querySelectorAll<HTMLElement>("button") ?? []).find(
+        : (Array.from(inspector.current?.querySelectorAll<HTMLElement>("button") ?? []).find(
             (button) =>
               button.getAttribute("aria-label") === source.getAttribute("aria-label") &&
               button.textContent === source.textContent,
-          );
+          ) ??
+          (row
+            ? inspector.current?.querySelector<HTMLElement>(
+                `[data-device-row="${CSS.escape(row)}"] [aria-haspopup="menu"]`,
+              )
+            : undefined));
       replacement?.focus();
     }
   }, [question]);
@@ -1090,8 +1183,12 @@ export function DevicesTabView(
         id &&
         document.activeElement instanceof HTMLElement &&
         inspector.current?.contains(document.activeElement)
-      )
+      ) {
         trigger.current = document.activeElement;
+        triggerRow.current =
+          document.activeElement.closest("[data-device-row]")?.getAttribute("data-device-row") ??
+          null;
+      }
       open(id);
     };
   const keepCopy = (deviceId: string) => {
@@ -1173,20 +1270,44 @@ export function DevicesTabView(
             else if (question === carryRow) props.onAskCarry?.(null);
             else if (question === changing) props.onAskChangeAddress(null);
             else if (question === standbyAsking) setStandbyAsking(null);
+            else if (question === renaming) setRenaming(null);
             else homeMove.ask(null);
           }}
         >
           {!selectedPeer && (
             <>
-              <div className="fm-devices-row" data-device-row="this-mac">
-                <span className="fm-devices-dot" data-tone="ok" />
-                <span className="fm-devices-text">
-                  <span className="fm-devices-name">{home}</span>
-                  <span className="fm-devices-detail">
-                    {fromAView ? m.settingsDevicesLivesThere() : m.settingsDevicesLivesHere()}
+              {renaming === THIS_ROW && ownNames ? (
+                <RenameQuestion
+                  row={THIS_ROW}
+                  ownName={ownNames.name}
+                  shown={ownNames.chosen ?? ownNames.name}
+                  onClose={(saved) => {
+                    if (saved) readOwnNames();
+                    setRenaming(null);
+                  }}
+                />
+              ) : (
+                <div className="fm-devices-row" data-device-row={THIS_ROW}>
+                  <span className="fm-devices-dot" data-tone="ok" />
+                  <span className="fm-devices-text">
+                    <span className="fm-devices-name">{home}</span>
+                    <span className="fm-devices-detail">{thisFacts(fromAView, ownNames)}</span>
                   </span>
-                </span>
-              </div>
+                  {ownNames && (
+                    <RowMenu
+                      className="fm-devices-more"
+                      label={m.settingsDevicesRowActions({ device: home })}
+                      items={[
+                        {
+                          id: "rename",
+                          label: m.settingsDevicesRename(),
+                          onSelect: () => ask(setRenaming)(THIS_ROW),
+                        },
+                      ]}
+                    />
+                  )}
+                </div>
+              )}
               <WaysSection {...props} />
               {firewall && !panelForAnotherComputer(props.panel) && (
                 <FirewallLine firewall={firewall} under="address" />
@@ -1204,6 +1325,13 @@ export function DevicesTabView(
                 <CarryQuestion {...props} ask={props.carrying} />
               ) : changing === device.id ? (
                 <AddressChange device={device} {...props} />
+              ) : renaming === device.id ? (
+                <RenameQuestion
+                  row={device.id}
+                  ownName={deviceLabel({ ...device, name: ownNameOf(device), ownName: undefined })}
+                  shown={deviceLabel(device)}
+                  onClose={() => setRenaming(null)}
+                />
               ) : (
                 <>
                   <DeviceRow
@@ -1217,6 +1345,7 @@ export function DevicesTabView(
                     standby={standbys.get(device.id)}
                     onKeepCopy={fromAView ? undefined : keepCopy}
                     onAskStandbyReady={fromAView ? undefined : ask(setStandbyAsking)}
+                    onAskRename={ownNames ? ask(setRenaming) : undefined}
                   />
                   {props.packageUpdate?.id === device.id &&
                     (props.workerAskingAddress ||
@@ -1315,7 +1444,7 @@ export function DevicesTabView(
             className="fm-connect-chip"
             data-device-add="phone"
             disabled={busy === "link" || !!packageOwner}
-            onClick={() => props.onMake("phone")}
+            onClick={() => props.onPhoneStep(props.devices.some(isPhone) ? "join" : "app")}
           >
             {plusIcon}
             <span>{m.settingsDevicesAddPhone()}</span>

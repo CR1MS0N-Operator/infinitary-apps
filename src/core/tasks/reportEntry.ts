@@ -4,7 +4,37 @@ import {
   type WorkWait,
   workWaitSchema,
 } from "@shared/recovery";
+import { cutText } from "@shared/textCut";
 import type { TaskEvent, TaskEventActor } from "../storage/taskEventStore";
+
+/**
+ * How many characters of a report's needs_firstmate, waiting_on_captain
+ * reason and check_back waiting_for reach the first mate and the task's
+ * wait. A longer one is delivered cut, with its counts and where to read
+ * the rest, and its report's entry keeps it whole (`ReportEntry.whole`).
+ */
+export const DELIVERED_ASK_LIMIT = 4000;
+
+/** A report's asks kept whole on its entry because their delivered copies were cut. */
+export type WholeAsks = { needsFirstmate?: string; waitReason?: string; waitingFor?: string };
+
+/**
+ * `words` as delivered: whole up to the limit, otherwise its first
+ * characters and a mark naming the counts and the read that returns the
+ * whole, which `whole` then carries for the report's entry.
+ */
+export function deliveredAsk(
+  words: string,
+  field: string,
+  taskKey: string,
+): { delivered: string; whole?: string } {
+  if (words.length <= DELIVERED_ASK_LIMIT) return { delivered: words };
+  const shown = cutText(words, DELIVERED_ASK_LIMIT);
+  return {
+    delivered: `${shown} [cut: ${field} shows ${shown.length} of its ${words.length} characters; the whole is on this report: tasks key ${taskKey} field reports]`,
+    whole: words,
+  };
+}
 
 /**
  * A report as a typed durable entry (INF-1296 piece 1, docs/task-record.md
@@ -40,6 +70,8 @@ export type ReportEntry = {
     needsFirstmate?: string;
     checkBack?: { until: number; waitingFor: string };
   };
+  /** The whole words of each declared field whose delivered copy above was cut. */
+  whole: WholeAsks;
 };
 
 /** A task's latest typed result: the newest one a report carried. */
@@ -50,6 +82,10 @@ export function reportEntryOf(event: TaskEvent): ReportEntry {
   const data = event.data ?? {};
   const wait = plainObject(data.waitingOnCaptain);
   const checkBack = plainObject(data.checkBack);
+  const kept = plainObject(data.whole) ?? {};
+  const whole: WholeAsks = {};
+  for (const field of ["needsFirstmate", "waitReason", "waitingFor"] as const)
+    if (typeof kept[field] === "string") whole[field] = kept[field];
   const workWait = workWaitSchema.safeParse(data.workWait);
   const recoveryWays = Array.isArray(data.recoveryWays)
     ? data.recoveryWays.flatMap((way) => {
@@ -84,6 +120,7 @@ export function reportEntryOf(event: TaskEvent): ReportEntry {
     summary: typeof data.summary === "string" && data.summary ? data.summary : null,
     result: plainObject(data.result) ?? null,
     declared,
+    whole,
   };
 }
 

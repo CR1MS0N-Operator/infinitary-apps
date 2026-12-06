@@ -1,5 +1,35 @@
 ---
-source: d1606a057a235d76
+source:
+  start:
+    "db66a3082a8aaf6b"
+  "#where-your-secrets-live":
+    "a552c09e0a418aab"
+  "#keep-a-secret":
+    "b7dcb4bb45ef7e5d"
+  "#when-a-crewmate-needs-one-you-have-not-kept":
+    "2d0a0e30b49fc07e"
+  "#copy-a-value":
+    "1cc54d3483dc7550"
+  "#allow-a-use":
+    "fa2b398d3cc45f71"
+  "#saved-decisions":
+    "764dcaf5f8b2a097"
+  "#approve-from-your-phone":
+    "71b70beb032bd45f"
+  "#move-secrets-from-another-tool":
+    "f14128723a3f230e"
+  "#keys-for-your-integrations":
+    "c72fde7454e5ffb9"
+  "#use-history-and-backups":
+    "b44ee82ee559b556"
+  "#when-your-computer-cannot-confirm-you":
+    "ee654e7301e13374"
+  "#when-secrets-cannot-open":
+    "60edd3e493c98b74"
+  "#signed-in-sites":
+    "3555cb855578838e"
+  "#when-your-first-mate-moves":
+    "eb30b42b53a84d06"
 title: Secrets
 description: Gardez les mots de passe et les clés dont votre équipage a besoin, autorisez chaque utilisation sur une carte et voyez ce qui les a utilisés.
 ---

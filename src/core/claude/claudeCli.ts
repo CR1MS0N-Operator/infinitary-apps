@@ -9,6 +9,7 @@ import { settingFrom } from "@shared/envSettings";
 import { returnsToLoopback } from "@shared/signIns";
 import { hostEnv, loginPathCapture } from "../hostEnv";
 import { hostPlatform, hostPlatformProfile } from "../platform";
+import { isDefaultClaudeConfigDir } from "./claudeQuota";
 
 /**
  * Locating and driving Claude's own first-party client, which is what makes
@@ -17,22 +18,23 @@ import { hostPlatform, hostPlatformProfile } from "../platform";
  *
  * The client is the one the person installed (F14, captain lock of
  * 2026-09-20): the app ships no copy and downloads none. It is the same
- * install that holds the machine's default `claude login` (CD-1=B), so
- * "installed" and "signed in" are established the same way. The SDK still
+ * install that keeps every Claude account's login, each in its own config
+ * folder, so "installed" and "signed in" are established the same way. The SDK still
  * carries a copy in node_modules for the linux CI runner's tool-surface
  * capture; nothing here ever resolves it.
  *
  * Everything Claude-specific stays behind src/core/claude/ the way every Pi
  * touchpoint stays behind src/core/pi/ (Biome noRestrictedImports enforces
  * both). Nothing in THIS module reads a credential: the vendor's own client
- * owns the machine's default login, Infinitary only reads it. The one sanctioned
- * read is the in-process quota sensor (claudeQuota.ts). Claude runs leave
- * CLAUDE_CONFIG_DIR unset so the client uses the bare Keychain item.
+ * owns every login, Infinitary only reads it. The one sanctioned read is the
+ * in-process quota sensor (claudeQuota.ts). A run names the account's config
+ * folder through CLAUDE_CONFIG_DIR, left unset for the terminal's own
+ * `~/.claude` (claudeEnvFor).
  */
 
 /** How long a status read may take before we treat the store as unreadable. */
 export const STATUS_TIMEOUT_MS = 20_000;
-/** The client's non-interactive status request; it owns any refresh this causes. */
+/** The client's non-interactive status request: it reads the saved sign-in and renews nothing. */
 export const CLAUDE_AUTH_STATUS_ARGS = ["auth", "status", "--json"] as const;
 /** A login is a human-paced browser flow; give it room, but not forever. */
 export const LOGIN_TIMEOUT_MS = 5 * 60 * 1000;
@@ -399,20 +401,29 @@ function spawnableExecutable(candidate: string): string | undefined {
 export const INFINITARY_ENTRYPOINT = "infinitary";
 
 /**
- * The environment a Claude client run sees: the machine's default login
- * (CLAUDE_CONFIG_DIR left unset, so the client uses the bare Keychain item)
+ * The environment a Claude client run sees: the login kept in `configDir`
  * and nothing ambient, on the host search path (`hostEnv.ts`) so every
  * shell the client runs for a crewmate sees what the person installed.
- * Setting the variable even to ~/.claude would suffix the service name and
- * miss the everyday login (docs/claude-client.md).
+ * The terminal's own folder (`~/.claude`, the default) runs with
+ * CLAUDE_CONFIG_DIR unset: setting it even to ~/.claude would suffix the
+ * Keychain name and miss the terminal's login. An account's own folder runs
+ * with the variable naming it, which is how the client keeps that account's
+ * login, settings and transcripts apart (docs/claude-client.md).
  */
-export function claudeEnvFor(base: NodeJS.ProcessEnv = hostEnv()): NodeJS.ProcessEnv {
+export function claudeEnvFor(
+  base: NodeJS.ProcessEnv = hostEnv(),
+  configDir?: string,
+): NodeJS.ProcessEnv {
   const env = withoutAwsEnvironment(base);
   // Identify our own app, never an inherited SDK or first-party client.
   // Claude Code issue 97074's workaround requires an explicit overwrite.
   env.CLAUDE_CODE_ENTRYPOINT = INFINITARY_ENTRYPOINT;
-  // CD-1=B: the vendor's own default login, never a per-account store.
+  const ownFolder =
+    configDir !== undefined && !isDefaultClaudeConfigDir(configDir, env) ? configDir : undefined;
   delete env.CLAUDE_CONFIG_DIR;
+  // The client would read its Keychain item under another folder's name.
+  delete env.CLAUDE_SECURESTORAGE_CONFIG_DIR;
+  if (ownFolder !== undefined) env.CLAUDE_CONFIG_DIR = ownFolder;
   // Ambient credentials would silently serve a key the user never connected
   // here. The machine login, and a token command an organization or the
   // person set up for Claude Code with the address it is sent to
@@ -461,8 +472,6 @@ export const NO_BROWSER = "/usr/bin/true";
  * so no PTY is needed on the happy path.
  */
 export const runClaude: RunClaude = (args, configDir, options = {}) => {
-  // Lease identity for callers; production spawn leaves CLAUDE_CONFIG_DIR unset.
-  void configDir;
   const executable = resolveClaudeExecutable();
   if (!executable) {
     return Promise.reject(new Error(CLAUDE_CLIENT_MISSING_TEXT));
@@ -470,7 +479,7 @@ export const runClaude: RunClaude = (args, configDir, options = {}) => {
   return new Promise<ClaudeRunResult>((resolve, reject) => {
     const child = spawn(executable, args, {
       stdio: ["pipe", "pipe", "pipe"],
-      env: withoutAwsEnvironment({ ...claudeEnvFor(), ...options.env }),
+      env: withoutAwsEnvironment({ ...claudeEnvFor(hostEnv(), configDir), ...options.env }),
     });
     let stdout = "";
     let stderr = "";

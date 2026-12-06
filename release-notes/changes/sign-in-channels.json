@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "sign-in-channels",
+      "reason": "Internal channel consolidation: routes sign-in, project-host and custom API actions for every computer through the unified inf:accounts:*, inf:forges:* and inf:auth:* channels, keeps the 18 inf:devices:* copies as aliases, and carries the Copilot Enterprise host on inf:sign-ins:start with no visible UI change."
+    }
+  ]
+}

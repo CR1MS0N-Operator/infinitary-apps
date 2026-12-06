@@ -341,7 +341,7 @@ export const MACOS: FarSystem = {
 export const LINUX: FarSystem = {
   system: "linux",
   uname: "Linux",
-  // Firstmate is published for Linux on x64 alone (docs/linux-packages.md).
+  // Adding and joining Linux computers reaches x64 alone until ARM64 joining is added (docs/devices.md).
   chips: { x86_64: "x64", amd64: "x64" },
   published: "appimage",
   // Where Electron keeps a Linux user's data: XDG_CONFIG_HOME, else ~/.config.

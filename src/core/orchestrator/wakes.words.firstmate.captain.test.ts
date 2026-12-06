@@ -101,13 +101,13 @@ const CASES: WordsCases<FirstmateCaptainWakeKind> = {
         },
       },
       words:
-        "[fm-op] infinitary (repo_id b3483155) was already on the captain's list when they clicked Add project on its setup card, so nothing changed. The card said you start this once it is added: the large-file audit. Start it now.",
+        "[fm-op] infinitary (repo_id b3483155) was already on the captain's list when they confirmed its setup card, so nothing changed. The card said you start this once it is added: the large-file audit. Start it now.",
     },
     {
       name: "already there, bare",
       wake: { facts: { kind: "project-setup", outcome: "already", name: "infinitary" } },
       words:
-        "[fm-op] infinitary (repo_id unknown) was already on the captain's list when they clicked Add project on its setup card, so nothing changed.",
+        "[fm-op] infinitary (repo_id unknown) was already on the captain's list when they confirmed its setup card, so nothing changed.",
     },
     {
       name: "not now",
@@ -126,13 +126,71 @@ const CASES: WordsCases<FirstmateCaptainWakeKind> = {
         },
       },
       words:
-        "[fm-op] the captain clicked Add project on the setup card for infinitary, and it could not be added: the clone was refused. Nothing was added.",
+        "[fm-op] the captain confirmed the setup card for infinitary, and it could not be added: the clone was refused. Nothing was added.",
     },
     {
       name: "failed with none",
       wake: { facts: { kind: "project-setup", outcome: "failed", name: "infinitary" } },
       words:
-        "[fm-op] the captain clicked Add project on the setup card for infinitary, and it could not be added: no reason was given. Nothing was added.",
+        "[fm-op] the captain confirmed the setup card for infinitary, and it could not be added: no reason was given. Nothing was added.",
+    },
+    {
+      name: "batch answered with mixed row outcomes and work",
+      wake: {
+        facts: {
+          kind: "project-setup",
+          outcome: "batch",
+          rows: [
+            {
+              outcome: "added",
+              name: "alpha",
+              repoId: "r-alpha",
+              settings: "changes go as pull requests (direct-pr)",
+            },
+            { outcome: "already", name: "beta", repoId: "r-beta" },
+            { outcome: "not-ticked", name: "gamma" },
+            { outcome: "failed", name: "delta", reason: "sign in to GitHub first" },
+          ],
+          work: "survey the backlog",
+        },
+      },
+      words: [
+        "[fm-op] the captain answered the batch setup card:",
+        "- alpha: added (repo_id r-alpha): changes go as pull requests (direct-pr).",
+        "- beta: already on the list (repo_id r-beta), so nothing changed.",
+        "- gamma: not ticked, so not added.",
+        "- delta: it could not be added: sign in to GitHub first. Nothing was added.",
+        "The card said you start this once they are added: survey the backlog. Start it now.",
+      ].join("\n"),
+    },
+    {
+      name: "batch declined with Not now",
+      wake: {
+        facts: {
+          kind: "project-setup",
+          outcome: "not-now",
+          name: "alpha",
+          names: ["alpha", "beta"],
+        },
+      },
+      words:
+        "[fm-op] the captain did not add alpha, beta: they chose Not now on the batch setup card, or closed it. Nothing was added, so do not start work that needs them; ask again only if they do.",
+    },
+  ],
+  "forge-sign-in": [
+    {
+      name: "card-initiated forge sign-in succeeded",
+      wake: {
+        facts: {
+          kind: "forge-sign-in",
+          host: "github.com",
+          name: "GitHub",
+          card: { id: "alori-sign-in", title: "Sign in to GitHub to clone alori" },
+          actionLabel: "Sign in to GitHub",
+        },
+      },
+      words:
+        '[fm-op] the captain finished signing in to GitHub (github.com) after choosing Sign in to GitHub on card "Sign in to GitHub to clone alori" (alori-sign-in). Continue from where that card left off.',
     },
   ],
   "device-add": [

@@ -1,7 +1,10 @@
 import { createHash } from "node:crypto";
 import { Script } from "node:vm";
+import { offeringKey, parseOfferingKey } from "@shared/modelSlots";
 import type { Router } from "../routing/router";
+import type { PiModelRef } from "../routing/routingEngine";
 import type { TaskRecord } from "../storage/taskRecords";
+import type { TaskService } from "../tasks/taskService";
 
 /**
  * What the host checks of a program before it files one (INF-799 piece 2,
@@ -67,14 +70,46 @@ export function callDigest(op: string, input: readonly unknown[]): string {
  * carries no premium ask (INF-7694), or undefined. Read when the part is
  * filed and again at each start, since the captain may move the model to
  * premium meanwhile; a model the first mate later names for the part in its
- * place is the captain's own pick, so only the script's name is read.
+ * place is the captain's own pick, so only the script's name is read. The
+ * model the captain named for the task that started the program is their
+ * consent for it there too (`captainModel`, INF-8592 finding 3), so a part
+ * whose model is an offering that name reaches passes.
+ *
+ * `opens` is the offering a session is about to open on, and decides when
+ * given. Without it the name alone decides, and only when every offering it
+ * reaches is premium without consent: a name that also reaches another
+ * offering, or that names an Off one while a live own id collides, is
+ * judged again at the open, on the offering routing resolved.
  */
 export function namedPremiumUnasked(
-  router: Pick<Router, "namedSlots"> | undefined,
+  router: Pick<Router, "namedOfferings" | "slotsOf"> | undefined,
   part: { model?: string | undefined; override_model_id?: string | undefined },
   program: Pick<TaskRecord, "shape"> | undefined,
+  captainModel?: string,
+  opens?: PiModelRef,
 ): string | undefined {
   const { model } = part;
-  if (!model || part.override_model_id !== model || program?.shape?.premium_ask) return undefined;
-  return router?.namedSlots(model).includes("premium") ? model : undefined;
+  if (!model || !router || part.override_model_id !== model || program?.shape?.premium_ask)
+    return undefined;
+  const consented = new Set(captainModel ? router.namedOfferings(captainModel) : []);
+  const unasked = (key: string) =>
+    !consented.has(key) && router.slotsOf(parseOfferingKey(key)).includes("premium");
+  if (opens) return unasked(offeringKey(opens)) ? model : undefined;
+  const reached = router.namedOfferings(model);
+  return reached.length && reached.every(unasked) ? model : undefined;
+}
+
+/**
+ * The model the captain named for the task whose crewmate started this
+ * program (its `override_model_id`), read live so a later rename by the
+ * first mate is the one that counts; undefined for a program the first mate
+ * filed, which has no such task.
+ */
+export function programCaptainModel(
+  tasks: Pick<TaskService, "crewFilingOrigin">,
+  program: Pick<TaskRecord, "id"> | undefined,
+): string | undefined {
+  return program
+    ? tasks.crewFilingOrigin(program.id)?.shape?.override_model_id?.trim() || undefined
+    : undefined;
 }

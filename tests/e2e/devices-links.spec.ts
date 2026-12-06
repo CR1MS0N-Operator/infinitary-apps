@@ -6,6 +6,7 @@ import { claimLink } from "@core/devices/dial";
 import { expect, type Page, test } from "@playwright/test";
 import { CONNECTION_CLOSE } from "@shared/connection";
 import { PAIRING_LINK_PREFIX, parsePairingLink, phoneRouteWords } from "@shared/devices";
+import * as m from "@shared/i18n/messages.generated";
 import { PANEL_WORDS } from "../../src/renderer/src/settings/devicesWords";
 import { aDevice, chipWords } from "../../src/shared/deviceNames";
 import { connectClient } from "../helpers/connectionClient";
@@ -263,6 +264,17 @@ test("A phone opens its code by keyboard, joins read-only and can stop an unused
     const { page } = app;
     await openDevices(page);
     await pressKey(page.locator('[data-device-add="phone"]'), "Enter");
+    // INF-7401's approved plan, piece 6, the captain's pick of two steps: with
+    // no phone yet, the panel first shows the App Store code, and I have the
+    // app moves on to joining, by keyboard too.
+    const getApp = page.locator('[data-panel-state="app"]');
+    await expect(
+      getApp.getByRole("img", { name: m.settingsDevicesPhoneAppCodeLabel(), exact: true }),
+    ).toBeVisible();
+    await pressKey(
+      getApp.getByRole("button", { name: m.settingsDevicesPanelPhoneHaveApp(), exact: true }),
+      "Enter",
+    );
     const panel = page.locator('[data-panel-state="open"]');
     await expect(panel).toContainText(PANEL_WORDS.phone.say.join(" "));
     await expect(panel.locator("[data-phone-code]")).toBeVisible();
@@ -276,6 +288,7 @@ test("A phone opens its code by keyboard, joins read-only and can stop an unused
         .getByRole("button", { name: "Done", exact: true }),
       "Enter",
     );
+    // With Test iPhone listed, the panel opens at joining: that person has the app.
     await pressKey(page.locator('[data-device-add="phone"]'), "Enter");
     await expect(panel.locator("[data-phone-code]")).toBeVisible();
     await pressKey(panel.getByRole("button", { name: "Stop it", exact: true }), "Enter");
@@ -293,6 +306,12 @@ test("phone links explain private preference and local-only fallback", async () 
       const { page } = app;
       await openDevices(page);
       await pressKey(page.locator('[data-device-add="phone"]'), "Enter");
+      await pressKey(
+        page
+          .locator('[data-panel-state="app"]')
+          .getByRole("button", { name: m.settingsDevicesPanelPhoneHaveApp(), exact: true }),
+        "Enter",
+      );
       const panel = page.locator('[data-panel-state="open"]');
       const text = await panel.locator("[data-device-link]").innerText();
       await expect(panel).toContainText(phoneRouteWords(text));

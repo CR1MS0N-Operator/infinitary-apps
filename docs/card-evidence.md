@@ -38,7 +38,7 @@ The seven kinds:
 |---|---|---|
 | `offer` | a version of the card is written whose content differs from the last | the whole version: author, title, meta, model, where its task runs, body, actions, pictures, width, its live attachment, a declared asking, design-only or continues fact, and its fingerprint |
 | `availability` | the stage's view of an offer changes | `available`, or `waiting` on `answer` or `close-out`, the cause, the offer it replaced, and whether this started or reopened the lifecycle |
-| `action` | an action is admitted | the action id and label as the offer declared them, closes / keeps open, the effect, the answers, the question definitions, the display fidelity and the task slice read before the choice |
+| `action` | an action is admitted | the action id and label as the offer declared them, closes / keeps open, the effect, the answers, the question definitions, the display fidelity and the task slice read before the choice; for the app's automatic choice (source and actor `host`), `automatic`: the Decision cards value, whether the task or the project set it, and the repository (`docs/fleet.md`, "Decision cards") |
 | `message_ref` | a thread line is written | the message id, who wrote it, and for a captain line the offer the captain was looking at |
 | `exit` | a lifecycle ends without an action | dismissed, author withdrawal, host withdrawal, task retired or duplicate |
 | `effect_receipt` | never, in capture 1 | the schema a D4 receipt will use |
@@ -74,7 +74,7 @@ Its ending's `by` is that observation's actor, so a choice the body's own script
 Its actions travel without their `effect`.
 It is a pure read: it records no observation, takes no turn and never reopens the card.
 
-Bringing one forward is `inf:cards:show` (FI3-579 piece 4), the single door behind the `show-card` catalog action: it brings an open card back to the stack, refuses an unknown card in words, and for a closed card broadcasts `past_card_shown` and returns the same read (`inf:cards:show-past` is the closed-card half alone).
+Bringing one forward is `inf:cards:show` (FI3-579 piece 4), the single door behind the `show-card` catalog action: it brings an open card back to the stack, a crewmate's new card still waiting for its close-out and a crewmate's held edit of a card already up included (`docs/card-threads.md`, "When a card reaches the stage"), refuses an unknown card in words, and for a closed card broadcasts `past_card_shown` and returns the same read (`inf:cards:show-past` is the closed-card half alone).
 It stores nothing, emits no card and runs no effect.
 The first mate's call leaves one feed line and operation record; the captain's own gesture leaves none.
 What's new brings a closed release note forward the same way, broadcasting `past_card_shown` from `inf:release-notes:show` (`docs/release-notes.md` "Reading a note again").
@@ -104,7 +104,7 @@ A view leaves `input` out for a home that does not list `card-press-input` (`src
 The core normally reads that metadata leniently: a missing or malformed submission does not refuse a choice.
 For a durable required action's confirmation, a merge with declared requirements or a live validation decision, submitted metadata must name the current offer and lifecycle and must not say it remounted (`docs/required-actions.md`).
 The host refuses stale or unreadable submitted metadata before it records completion or authorizes merging; a legacy caller that submits no metadata remains supported.
-A yes on the app's approval card of a crewmate's held calls is the exception: it must submit metadata naming the current offer, and one with none is refused, while Not now needs none unless it would refuse a write waiting on another card behind one of the card's Build rows (`docs/integrations.md`, "The rules").
+A yes on the app's approval card of a crewmate's held calls is the exception: it must submit metadata naming the current offer, and one with none is refused, while Not now needs none (`docs/integrations.md`, "The rules").
 Those checks read only the offer, lifecycle and remount: what pressed the button (`input`, above) is never part of them, so an input the host cannot read never refuses a press (`src/core/orchestrator/cardActions.ts`).
 Otherwise it only decides the recorded **display fidelity**:
 

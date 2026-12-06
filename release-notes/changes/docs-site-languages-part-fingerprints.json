@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "docs-site-languages-part-fingerprints",
+      "reason": "How translated docs pages record the English page they were written from, so two changes to one English page combine in a batch; readers see the same pages."
+    }
+  ]
+}

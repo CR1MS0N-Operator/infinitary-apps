@@ -59,9 +59,9 @@ Changing the starting levels is a commit to that file in the tap; a development 
 
 | Provider | The runtime read | Shipped fallback |
 | --- | --- | --- |
-| Claude | the installed client's `supportedModels()` (`readClaudeModelCatalog`), checked for known-incomplete older metadata and an answer of aliases only, a one-shot under `claudeStoreLease` that **defers** while a crewmate session holds the store | `CLAUDE_MODELS` |
+| Claude | the installed client's `supportedModels()` (`readClaudeModelCatalog`), run in the account's own folder (the terminal's `~/.claude` only for an account connected before accounts had folders), checked for known-incomplete older metadata and an answer of aliases only, a one-shot under `claudeStoreLease` that **defers** while a crewmate session holds the store | `CLAUDE_MODELS` |
 | Codex, Grok | Pi's catalog (bundled plus the pi.dev overlay), filtered by the account's **own list**: `chatgpt.com/backend-api/codex/models?client_version=…` and `api.x.ai/v1/models`, read with the account's auth the way quota reads it, through the same bounded transport with a wider 8 MiB reply limit (a meter's is 64 KB; a list describing every model may run past that) | Pi's catalog, unfiltered |
-| Antigravity | the Gemini models the installed program offered when a session's conversation opened (`AntigravityOffers`), kept per account while the app runs; nothing starts the program just to ask (`docs/antigravity-client.md`, "The model list") | `ANTIGRAVITY_MODELS`, the model choice of the program's recorded answer |
+| Antigravity | the Gemini models (excluding Orchestrator models, which work only inside Antigravity) the installed program offered when a session's conversation opened or the background offer check opened a session with no prompt, after the startup sweep, on each catalog pass and when Settings → Intelligence opens with offers over ten minutes old (`AntigravityOffers`), kept per account while the app runs (`docs/antigravity-client.md`, "The model list") | `ANTIGRAVITY_MODELS`, the model choice of the program's recorded answer |
 | Kimi Code | Pi's catalog (Kimi serves no list of its own) | - |
 | Copilot | Pi's catalog, which Pi itself narrows at sign-in to the models the account may use (it stores their ids with the sign-in), and keeps narrowed while the catalog refreshes | - |
 | OpenCode Go | Pi's catalog; OpenCode publishes its own list at `opencode.ai/inference/go/v1/models`, which pi.dev's overlay follows and the app does not read itself | - |
@@ -69,10 +69,12 @@ Changing the starting levels is a commit to that file in the tap; a development 
 
 Claude ships Haiku 5.5 (`claude-haiku-5-5`) as its low starter; Sonnet 5.5 remains medium, Opus 5.5 high and Fable 5.2 premium.
 Copilot's starters are the same Claude rows as Copilot serves them - Fable 5.1 premium, Opus 5.5 high, Sonnet 5.5 medium - with no low row: the captain left out Haiku 4.5 (INF-560).
-Copilot's Fable 5.1 is in `HELD_BACK`: pi.dev's overlay serves Fable 5.2 there, but Pi 1.5.0 bundles none, so a 5.2 starter would fail the pinned catalog check.
+Copilot's Fable 5.1 is in `HELD_BACK`: Pi 1.8.0 bundles Fable 5.2 there, which lists in no level, and moving the premium starter to it is a captain call.
 OpenCode Go's starters (INF-6873) are Kimi K3 high, Grok 4.7 medium, and GPT-6 Luna and Claude Haiku 5.5 low, with nothing in premium; its other families get a row in no level, by the listing rule above.
-Codex's GPT-6.1 Sol (high) and GPT-6 Astra (premium) are in `HELD_BACK` for the same reason: GPT-6.2 Sol and Astra reach Codex accounts through pi.dev's overlay, in no level, and Pi 1.5.0 bundles neither.
-Moving either starter to GPT-6.2 is a captain call, through the served starter list or a release once Pi bundles them.
+Codex's GPT-6.1 Sol (high) and GPT-6 Astra (premium) are in `HELD_BACK` for the same reason: Pi 1.8.0 bundles GPT-6.2 Sol and Astra for Codex, which list in no level.
+Moving any of these starters is a captain call, through the served starter list or a release.
+Antigravity's starters (captain, INF-9032: "hydrogen on simple, neon on normal, carbon on hard") are Gemini 4 Hydrogen low, Gemini 4 Neon medium and Gemini 4 Carbon high; Orchestrator models are left out everywhere because they work only inside Antigravity, and a plan that offers only Hydrogen seeds only that row.
+The shipped Antigravity list names Hydrogen alone, so Neon and Carbon are seeded when the program first offers them, as models the install has not seen.
 Reconciliation seeds only unseen models, preserving saved Sonnet or Haiku 4.5 placements and leaving an already-seen, turned-off Haiku 5.5 off.
 A pre-2.1.293 client can run the explicit Haiku 5.5 id while omitting it from a successful picker catalog.
 `claudeCatalogIsOutdated` treats that specific omission as an unavailable read, so the existing fallback keeps the new default routable; it never inserts an account-specific row.
@@ -92,7 +94,7 @@ Neither endpoint can be verified from here without the credentials Infinitary ne
 Codex answers the list as a client of the version asked would see it, leaving out every model whose `minimal_client_version` is newer.
 So the paired list request is Codex client version 0.169.0, at or above every served model's floor: GPT-6.2 Sol and Astra need 0.166.0, and an older version hides them even once Pi can run them.
 The account-list safety rail still applies if a particular account does not serve a starter.
-Pi 1.5.0 bundles GPT-6.1 Terra in its Codex catalog, so Terra starts in medium in place of GPT-6.1 Sol, which keeps high (captain, 2026-11-02: "it should replace 6.1 sol in the default medium bucket").
+Pi bundles GPT-6.1 Terra in its Codex catalog, so Terra starts in medium in place of GPT-6.1 Sol, which keeps high (captain, 2026-11-02: "it should replace 6.1 sol in the default medium bucket").
 Pi's Codex catalog leaves out GPT-5.5 and GPT-5.3 Codex Spark, which Pi reports always fail for ChatGPT accounts.
 Saved slot choices, including GPT-6 Sol, are preserved rather than silently reassigned on upgrade.
 The session adapter discards `AgentSession.steer()`'s queue disposition after awaiting the call.
@@ -106,10 +108,19 @@ The captain's two rules:
   - A pass starts without being awaited - after the startup liveness sweep, daily, and when an account connects, signs in or is switched on - and each read is bounded.
   - While the app stays open, the catalog pass (`AccountStore.refreshCatalogs`) runs every `CATALOG_REFRESH_EVERY_MS`, five minutes past Pi's own 4-hour pi.dev window, on this Mac and on every computer that runs work.
     It asks pi.dev again for every enabled Pi account, then reads each Codex and Grok account's own list again, so a model the provider published since reaches the lists with no restart.
+    On this Mac it reads each Claude account's client list too (`clientLists`); a computer that runs work keeps Claude on its own daily schedule (`docs/helper.md`, "Its own sign-ins").
     The list is read after the catalog lands, so the safety rail judges it against the catalog it narrows.
+    On this Mac each pass also runs Antigravity's background offer check (`AntigravityHome.checkOffers`, `docs/antigravity-client.md`, "The model list").
     An account checked between passes, as at its sign-in, is still inside Pi's window at the next pass, so a model published just after can take up to two periods, about eight hours, to land.
     OpenRouter's catalog has no Pi window: Pi narrows it to the account's key, so every pass asks pi.dev and OpenRouter's own model list again.
-    Claude keeps its daily read: its list comes from the installed client, not pi.dev.
+  - Three more moments start reads on this Mac, none awaited and none sending a model turn:
+    - Opening Settings → Intelligence (`inf:quota:opened`) reads each enabled account whose last read that ran started `SETTINGS_READ_GAP_TICKS` periods ago or more, ten minutes in a packaged app (`AccountStore.readStale`), so a plan upgrade shows while the person looks.
+      Opening it twice inside that gap reads once.
+      A Pi account's catalog is asked for through Pi, whose own 4-hour window still decides whether pi.dev is asked, except OpenRouter's, which has none, so each such open asks pi.dev and OpenRouter again; Bedrock and custom connections are not asked at all.
+    - A read deferred because a session held its store is no try: the one before it stands, and the next allowance reading starts it again (`ServedModels.retryDeferred`), not the next day.
+      It starts where the allowance read ends (`OwnAllowance.reading`, on this Mac and on every computer that runs work), never on a snapshot push: a list read's own settle pushes the snapshot again, so a retry started from a push would start itself.
+    - An allowance reading that names a different plan than the account's previous reading did (Claude's saved `subscriptionType`, Codex's `plan_type`) starts that account's read once (`PlanWatch`); the first reading only sets what later ones are compared with.
+      Computers that run work read on a plan change too.
   - No user path awaits one: not launch, the first-run gate, opening Settings, starting a crewmate, or routing.
     Until a read lands, the shipped catalog serves.
     Either list carries each model's name, so the Models board names a Claude model ("Claude Opus 5.5") from launch, before the first allowance read builds the quota catalog (`createAccountStore`).
@@ -124,6 +135,21 @@ The captain's two rules:
   Each failure is logged once (`[models]` in the core log) until its reason changes, and retried on the next pass.
   A deferred read keeps what is in hand.
   PI_OFFLINE (e2e) skips the Pi filters entirely.
+
+## Checking one account now
+
+Each of this Mac's account rows in Settings → Intelligence offers "Check for new models" beside Model slots, with the line "Uses no allowance" (INF-8664's approved plan, part 3; the captain's answer "Both: on its own, plus that menu item").
+It reads that one account's list now through `inf:models:check` (`AccountStore.checkAccount`), the same read the schedule above starts, except that a Pi account's press asks pi.dev at once even inside Pi's own 4-hour window (Pi's `force`, one catalog request with no key and no tokens) and answers failed when that catalog did not land; then its own list, a Claude account's client list, and for Antigravity the offer check (`AntigravityHome.checkAccount`, `docs/antigravity-client.md`, "The model list").
+No read sends a model turn, and a newly offered model lands as any read's does ("The news").
+The answer is one of a closed set (`ModelCheckOutcome`, `src/shared/modelCheck.ts`), and the row says it for a minute under its name (`modelChecks.ts`): "Checked just now", or why not - busy (a session holds the Claude store, or Antigravity's sign-in runs), signed out, too slow, the provider's program missing, or any other failure.
+Neither a busy nor a failed check needs a second press, and the row says it runs again on its own: a busy read is deferred and starts again at the next allowance reading (`ServedModels.retryDeferred`), and a failed or too slow one waits for the schedule above, the next catalog pass or an opening of Settings → Intelligence once its gap has passed.
+A development run's `INFINITARY_PI_CATALOG_URL` (`src/core/standIns.ts`) points every Pi runtime's catalog at a stand-in pi.dev, so a press's catalog request can be checked live without reaching pi.dev; `accountStore.test.ts` checks the press through the real Pi backend against such a stand-in.
+Bedrock, custom connections and a paused account offer no item (`checksModelsFree`): Bedrock's check sends a request per model that AWS may bill, and a custom connection's listing sends the person's key to their server, so both stay on their own Sign in again and Fetch from server.
+A computer that runs work's rows share this computer's row menu (`AccountRow`) but offer none either, since `ComputerAccountGroups` passes them no check; their lists keep that computer's schedule.
+Command search's `models.check`, Check for new models, checks every row that offers the item and opens Subscriptions on the first row, so each row says how its check ended (`docs/keyboard.md`).
+A window controlling a home without the `model-check` change sends nothing and says that home needs an update.
+It is the asked catalog line `models-check` (`src/shared/settingsActs.ts`), an act like Recheck allowance, so the first mate checks an account when the captain asks, and each check that found an account to read leaves one Activity line.
+`accountStore.test.ts` and `antigravityOffers.integration.test.ts` own the outcomes, `modelChecks.test.ts` the row's line and which rows offer it, and `tests/e2e/model-lists.spec.ts` drives it by keys and from command search.
 
 ## Crew speed
 
@@ -148,9 +174,9 @@ Provider-reported allowance meters are unchanged.
 
 ## Codex instructions
 
-The same facade sends every Codex request's instructions as the first message of its input, a developer message, and fixes its `instructions` field to one short line (`src/core/pi/codexInstructions.ts`).
-GPT-6.2 never answers the `instructions` field from its prompt cache, so a long instruction text there is paid for in full on every request, while the input's leading items are reused like the rest of the conversation.
-Pi's OpenAI Responses driver sends a system prompt the same way, and the one fixed line keeps a conversation's requests alike, so its WebSocket still sends only what is new.
+Pi's Codex driver sends a request's instructions as the first message of its input, a developer message, and sends no `instructions` field.
+GPT-6.2 never answers the `instructions` field from its prompt cache, so a long instruction text there would be paid for in full on every request, while the input's leading items are reused like the rest of the conversation.
+`src/core/orchestrator/crewSession.test.ts` holds a crewmate's real Pi session on Codex to that.
 
 ## The Codex prompt cache
 
@@ -240,15 +266,31 @@ Specified in the design skill, `components/quota/ModelsBoard.prompt.md`:
 
 `ModelSlotsView.byName` carries what these controls offer.
 
+## What the first mate knows of models in no level
+
+The first mate's model list (`models_by_intelligence_bucket`, `FirstmateContext.modelBucketLines`) has one row per placed model and none for models in no level.
+After the placed rows, one line counts the offered models in no level per provider, listed and by-name alike, since each still runs when a task names it, and names the read that lists them.
+When nothing placed is available, the line says which fallback automatic routing uses instead (`ModelSlots.routable`'s rung): the starter levels, every listed model at medium, or every signed-in model at medium.
+The `models.offered` read (`app_state`, `src/core/pi/appReads.ts`) lists those models over `ModelSlots.view()`: key, name, provider, and computer when not this one, narrowed by an optional text to the rows holding each of its words, a hundred rows at most.
+A provider can offer hundreds of models by name, so the list carries the count and the read carries the rows.
+
+Turning the captain's everyday name ("Neon") into a key is the first mate's judgment, never the host's: `override_model_id`'s rule says to pass a key from the list or the read, to read the off models when no placed model fits, and to ask on a card when two names fit equally.
+The router still matches a named model only by its exact id or key, and a named model never falls back.
+When a task waits for a named model that no computer serves, the `named-model-wait` wake tells the first mate to set the key and start the task without asking when the waiting name is an everyday name that fits one placed model in the model list better than any other, or, when no placed model fits, one off model in the read better than any other, so a placed model wins as it does for `override_model_id`.
+Otherwise, as when the waiting name is itself a model's key, two models fit it equally or none does, the wake asks the captain, as the rule for `override_model_id` does.
+
 ## Tests
 
 - `modelListing.test.ts`: the rule against Claude's Sonnet 5.5 listing (including older generations) and each Pi provider's catalog shape.
 - `servedModels.test.ts`: never blocking; failure, deferral and the rail.
+- `homeQuota.test.ts`: a deferred read is tried again once per allowance read, never by the push its own settle makes.
+- `accountStore.test.ts`: Claude in this Mac's pass, a deferred read landing at the next allowance reading, and Settings opens reading an account only once its last read is ten minutes old, the last as a seeded property test.
+- `planWatch.test.ts` and `fetchQuota.test.ts`: a plan change reads once, from Codex's answer or Claude's saved login.
 - `catalogReaders.test.ts`: each reader's failures, and the rail.
 - `modelSlots.test.ts`: listing, news and the board's new mark, departures, the fallback rungs.
 - `servedStarters.test.ts`: a served list seeds first-seen models and reset, leaves saved levels alone, survives a start with no network, and a 404 withdraws it.
 - `modelRuntime.test.ts`: the create never waits on pi.dev.
-- `tests/e2e/model-lists.spec.ts`: a read that never answers, a successful read, a departure across a relaunch, a failed read - all end to end, over a Claude account whose stand-in client answers the SDK's model list.
+- `tests/e2e/model-lists.spec.ts`: a read that never answers, a successful read, a departure across a relaunch, a failed read, and a model gained while the app is open showing in Add model after Settings opens, with no turn - all end to end, over a Claude account whose stand-in client answers the SDK's model list.
 
 ## Notes moved from AGENTS.md
 

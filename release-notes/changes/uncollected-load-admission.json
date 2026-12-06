@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "uncollected-load-admission",
+      "kind": "fix",
+      "area": "crewmates",
+      "title": "A heavy run that never heard it could start no longer holds the computer's room",
+      "body": "When a crewmate's heavy run was let in while its command could no longer reach the app, the run kept its processors and memory reserved until the app restarted, and every run behind it waited. Now that reservation goes back to the line after two minutes, and the run starts from its place once its command asks again.",
+      "noPicture": "This changes how the line counts running work, not any view.",
+      "noDocsSite": "No docs site page describes how a computer's line counts heavy runs.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

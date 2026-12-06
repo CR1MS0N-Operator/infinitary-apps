@@ -29,11 +29,14 @@
 import { type CallToolResult, McpServer } from "@modelcontextprotocol/server";
 import { z } from "zod";
 import type { StandInDriveFile, StandInTab } from "./driveMcpStandIn";
+import { type ApprovalWorld, askingFirst } from "./googleMcpStandIn";
 
 export type DocsSheetsWorld = {
   files: Map<string, StandInDriveFile>;
   /** The permissions the request's key was granted. */
   granted: () => string[];
+  /** Google's question before the tools it names, as Gmail's stand-in asks it. */
+  asks?: ApprovalWorld;
 };
 
 type Cell = string | number | boolean | null;
@@ -150,7 +153,7 @@ const shown = (cell: Cell | undefined) =>
 
 /** Google Docs' MCP server, one per request. */
 export function docsMcpServer(world: DocsSheetsWorld): McpServer {
-  const server = new McpServer({ name: "docsmcp", version: "ESF" });
+  const server = askingFirst(new McpServer({ name: "docsmcp", version: "ESF" }), world.asks);
   const docOf = (id: string) => {
     const file = world.files.get(id);
     return file?.mimeType === "application/vnd.google-apps.document" ? file : undefined;
@@ -228,7 +231,7 @@ export function docsMcpServer(world: DocsSheetsWorld): McpServer {
 
 /** Google Sheets' MCP server, one per request. */
 export function sheetsMcpServer(world: DocsSheetsWorld): McpServer {
-  const server = new McpServer({ name: "sheetsmcp", version: "ESF" });
+  const server = askingFirst(new McpServer({ name: "sheetsmcp", version: "ESF" }), world.asks);
   const sheetOf = (id: string) => {
     const file = world.files.get(id);
     return file?.mimeType === "application/vnd.google-apps.spreadsheet" ? file : undefined;

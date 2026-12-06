@@ -1,4 +1,8 @@
 {
+  "projectsContributionBuildLocally": {
+    "plural": "count",
+    "other": "{project} 中的 {count} 個任務現在改為在本機建置，不建立 pull request。"
+  },
   "projectsHost": "專案的主機",
   "projectsMoveAfterNew": "單獨的專案（{key}）",
   "projectsMoveAfterRevive": "重新成為單獨的專案（{key}）",
@@ -15,6 +19,10 @@
   "projectsMoveColumnNow": "目前專案",
   "projectsMoveColumnRepository": "存放庫",
   "projectsMoveDirections": "為 {project} 中任一存放庫儲存的指引，之後會套用到其中每個存放庫，包括這些存放庫。",
+  "projectsMoveFileRules": {
+    "plural": "count",
+    "other": "移動的儲存庫檔案中的 {count} 項自動化會以關閉狀態移到 {project}，請在那裡重新開啟。"
+  },
   "projectsMoveFinishedTasks": {
     "plural": "count",
     "other": "{count} 項已完成的任務隨之移動，編號不變。"
@@ -38,5 +46,24 @@
   },
   "projectsMoveTitleInto": "將 {repositories} 移入 {project}？",
   "projectsMoveTitleOwn": "將 {repositories} 移入一個單獨的專案？",
-  "projectsSetupLeftFolder": "它的資料夾還在你的專案資料夾中，所以加入時會連結這個資料夾，而不是再複製一份。"
+  "projectsSetupBatchAdd": "新增專案",
+  "projectsSetupBatchLead": "你的大副請求新增以下專案。取消勾選想略過的專案，或展開任一列修改其設定。按下「新增專案」之前，不會變更任何內容。",
+  "projectsSetupBatchListLegend": "要新增的專案",
+  "projectsSetupBatchSuggested": "建議",
+  "projectsSetupBatchTitle": {
+    "plural": "count",
+    "other": "新增 {count} 個專案？"
+  },
+  "projectsSetupBatchWork": "新增完成後，你的大副會開始這項工作：{work}",
+  "projectsSetupDeliveryDirectPr": "Pull request",
+  "projectsSetupDeliveryLocalOnly": "本機合併",
+  "projectsSetupDeliveryQueuePr": "批次 pull request",
+  "projectsSetupLeftFolder": "它的資料夾還在你的專案資料夾中，所以加入時會連結這個資料夾，而不是再複製一份。",
+  "projectsSetupWorkLead": "按下「開始」會將 {name} 新增到你的專案，並由船員開始這項工作。在你按下「開始」之前，不會變更任何內容。",
+  "projectsSetupWorkLeadInto": "按下「開始」會將存放庫 {name} 新增到 {project}（代號 {key}），並由船員開始這項工作。在你按下「開始」之前，不會變更任何內容。",
+  "projectsSetupWorkStart": "開始",
+  "projectsSetupWorkSuggested": "建議設定 · {delivery} · {autonomy} · {care}",
+  "projectsSetupWorkTitleClone": "在 {name} 的複製本中{work}？",
+  "projectsSetupWorkTitleFolder": "在 {name} 中{work}？",
+  "projectsSetupWorkTitleNew": "在新專案中{work}？"
 }

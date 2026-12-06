@@ -2,7 +2,6 @@ import { readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { createServer } from "node:http";
 import { join } from "node:path";
 import { expect, type Page, test } from "@playwright/test";
-import { WELCOME_TITLE } from "@shared/welcome";
 import { FIRSTMATE_PERSONA } from "../../src/core/pi/piResources";
 import {
   CUSTOM_EXCEPTION_WORDS,
@@ -21,7 +20,7 @@ import {
   saveCustomApi,
 } from "./customApi";
 import { startCustomApiFixture } from "./customApiFixture";
-import { chooseWhereFirstMateLives, committedWelcome } from "./firstLaunch";
+import { chooseWhereFirstMateLives, committedStageGreeting } from "./firstLaunch";
 import { cardBody } from "./frames";
 import { type LaunchedApp, launchApp } from "./launch";
 import {
@@ -43,7 +42,7 @@ import { regionShot } from "./pictures";
 import { PASTE_PICTURE_PNG_BASE64, pastePictures, promptInput } from "./prompt";
 import { pressRow, recordFrame, showRecordTab } from "./rails";
 import { showCard } from "./stack";
-import { pressKey, typeInto } from "./windowKeys";
+import { focusOn, pressKey, typeInto } from "./windowKeys";
 
 /** Places a custom model at one crew level on the Models board, the one place crew use is set. */
 async function placeOnBoard(page: Page, model: string, level: "medium") {
@@ -353,10 +352,9 @@ for (const protocol of ["openai-completions", "openai-responses"] as const) {
     await page.keyboard.press("Escape");
     const input = promptInput(page);
     await expect(input).toBeEnabled();
-    // A profile set up here is still new: its once-only welcome is on the
-    // stage once the Firstmate can answer (docs/first-launch.md).
-    await showCard(page, WELCOME_TITLE);
-    await committedWelcome(page);
+    // A profile set up here is still new: its once-only stage greeting is on
+    // the stage once the Firstmate can answer (docs/first-launch.md).
+    await committedStageGreeting(page);
     await page.screenshot({
       path: test.info().outputPath(`custom-${protocol}-welcome.png`),
       animations: "disabled",
@@ -566,8 +564,44 @@ test("the server's model list supplies model names and limits nobody typed", asy
     .row("input-only")
     .getByRole("button", { name: /^Remove/ })
     .click();
+  // Picking many listed models at once, by keys (docs/custom-api.md, "Setup, models and
+  // selection"): the filter matches any part of the ID whatever its case, and Add N shown
+  // adds every shown chat model with its stated sizes.
+  await pressKey(f.fetch, "Tab");
+  await typeInto(f.filter, "LIMITS");
+  await expect(f.shownCount).toHaveText(m.accountsCustomApiShownCount({ shown: "2", count: "8" }));
+  await expect(f.listed("operator-model")).toHaveCount(0);
+  await expect(f.addShown).toHaveText(m.accountsCustomApiAddShown({ count: 2 }));
+  await pressKey(f.addShown, "Enter");
+  await expect(f.addShown).toHaveText(m.accountsCustomApiAllShownAdded());
+  await expect(f.addShown).toBeDisabled();
+  await expect(f.filter).toBeFocused();
+  await expect(f.row("nested-limits").getByLabel(/^Context tokens/)).toHaveValue("1050000");
+  await expect(f.row("unlisted-limits").getByLabel(/^Context tokens/)).toHaveValue("");
+  // A listed model the server states no sizes for takes them on its own line.
+  await focusOn(f.row("unlisted-limits").getByLabel(/^Context tokens/));
+  await typeInto(f.row("unlisted-limits").getByLabel(/^Context tokens/), "64000");
+  await focusOn(f.row("unlisted-limits").getByLabel(/^Output tokens/));
+  await typeInto(f.row("unlisted-limits").getByLabel(/^Output tokens/), "8000");
+  await expect(f.row("nested-limits").getByLabel(/^Context tokens/)).toHaveValue("1050000");
+  await expect(f.row("nested-limits").getByLabel(/^Output tokens/)).toHaveValue("128000");
+  // A listed model already added is pressed again to take its line away.
+  await expect(f.listed("nested-limits")).toHaveAttribute("aria-pressed", "true");
+  await pressKey(f.listed("nested-limits"), "Enter");
+  await expect(f.row("nested-limits")).toHaveCount(0);
+  await expect(f.listed("nested-limits")).toHaveAttribute("aria-pressed", "false");
+  // Add N shown counts only chat models: the filter shows two of them beside a
+  // decision and an embedding model.
+  await f.filter.fill("model");
+  await expect(f.shownCount).toHaveText(m.accountsCustomApiShownCount({ shown: "4", count: "8" }));
+  await expect(f.addShown).toHaveText(m.accountsCustomApiAddShown({ count: 2 }));
+  // Escape in a filter with words empties it and keeps the form open.
+  await pressKey(f.filter, "Escape");
+  await expect(f.filter).toHaveValue("");
+  await expect(f.shownCount).toHaveText(m.accountsCustomApiShownCount({ shown: "8", count: "8" }));
+  await expect(f.form).toBeVisible();
   await f.listed("operator-model").click();
-  await expect(f.listed("operator-model")).toBeDisabled();
+  await expect(f.listed("operator-model")).toHaveAttribute("aria-pressed", "true");
   await expect(f.row("operator-model").getByLabel(/^Context tokens/)).toHaveValue("200000");
   await expect(f.row("operator-model").getByLabel(/^Output tokens/)).toHaveValue("4096");
   // A model added by keys, its sizes left for the server's list to fill on Save.
@@ -584,6 +618,7 @@ test("the server's model list supplies model names and limits nobody typed", asy
   const saved = await page.evaluate(() => window.infinitary.accounts.custom.list());
   expect(saved.map((view) => view.models)).toEqual([
     [
+      expect.objectContaining({ id: "unlisted-limits", context: 64000, output: 8000 }),
       expect.objectContaining({ id: "operator-model", context: 200000, output: 4096 }),
       expect.objectContaining({ id: "typed-model", context: 131072, output: 8192 }),
     ],
@@ -1071,10 +1106,9 @@ for (const mode of [
       .toBe(false);
     await page.keyboard.press("Escape");
     const prompt = promptInput(page);
-    // A profile set up here is still new: its once-only welcome is on the
-    // stage once the Firstmate can answer (docs/first-launch.md).
-    await showCard(page, WELCOME_TITLE);
-    await committedWelcome(page);
+    // A profile set up here is still new: its once-only stage greeting is on
+    // the stage once the Firstmate can answer (docs/first-launch.md).
+    await committedStageGreeting(page);
     await page.screenshot({
       path: test.info().outputPath(`custom-${mode}-welcome.png`),
       animations: "disabled",

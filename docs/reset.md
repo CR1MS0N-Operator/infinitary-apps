@@ -6,7 +6,7 @@ Purge task data, the row above it, removes tasks alone and keeps projects, sign-
 ## The row
 
 The row resets the computer whose window shows it, and on a computer that controls another's first mate it resets both ("From a computer that controls the first mate").
-Pressing Reset turns the row into its question, as Secrets' Forget does: what it deletes, how many open tasks stop (`inf:app:reset-scope`), and that projects in the person's own folders keep every file and commit, with Purge task data named for clearing tasks only.
+Pressing Reset turns the row into its question, as Secrets' Forget does: what it deletes, including kept working files and their size when there are any (`docs/task-retention.md`, "Keeping working files longer"), how many open tasks stop (`inf:app:reset-scope`), and that projects in the person's own folders keep every file and commit, with Purge task data named for clearing tasks only.
 Keep everything has focus, so Enter never resets; it changes nothing and gives focus back to Reset.
 The danger button, Reset Infinitary, asks the system's own confirmation of the person at this computer, the one Secrets uses: Touch ID or the account password on a Mac, Windows Hello, or the Linux system prompt.
 Cancelling it, or a confirmation that fails, changes nothing and gives focus back to Reset; where the system has none to ask, such as an isolated folder, the row's question alone confirms.

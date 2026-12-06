@@ -30,7 +30,24 @@ import { BUDGET_TEST_NAME, BUDGET_TESTS } from "./prompt-budget.ts";
 const ROOT = resolve(fileURLToPath(new URL("..", import.meta.url)));
 const HOOK_FILE = "tests/helpers/promptBudget.ts";
 
-export type ServedReading = { label: string; systemPrompt: string; tools: unknown };
+export type ServedCommandHelp = {
+  command: string;
+  description?: string;
+  verbs?: {
+    verb: string;
+    tool?: string;
+    description?: string;
+    flags?: Record<string, { field?: string; description?: string }>;
+    fields?: { path: string; description: string }[];
+  }[];
+};
+
+export type ServedReading = {
+  label: string;
+  systemPrompt: string;
+  tools: unknown;
+  commandHelp?: ServedCommandHelp[];
+};
 export type ServedSet = Record<string, ServedReading[]>;
 
 /** One sentence where a seat is served it: the prompt or a tool's text. */
@@ -81,6 +98,39 @@ function toolSentences(tools: unknown): Placed[] {
   return found;
 }
 
+function commandHelpSentences(commandHelp: unknown): Placed[] {
+  const found: Placed[] = [];
+  if (!Array.isArray(commandHelp)) return found;
+  for (const entry of commandHelp as ServedCommandHelp[]) {
+    if (!entry || typeof entry !== "object") continue;
+    const commandWhere = `command ${entry.command ?? "?"}`;
+    for (const sentence of splitSentences(entry.description ?? "")) {
+      found.push({ where: commandWhere, sentence });
+    }
+    for (const verb of entry.verbs ?? []) {
+      const verbWhere = `${commandWhere} ${verb.verb ?? "?"}`;
+      for (const sentence of splitSentences(verb.description ?? "")) {
+        found.push({ where: verbWhere, sentence });
+      }
+      for (const [flag, flagMeta] of Object.entries(verb.flags ?? {})) {
+        if (typeof flagMeta?.description === "string") {
+          for (const sentence of splitSentences(flagMeta.description)) {
+            found.push({ where: `${verbWhere} · ${flag}`, sentence });
+          }
+        }
+      }
+      for (const field of verb.fields ?? []) {
+        if (typeof field?.description === "string") {
+          for (const sentence of splitSentences(field.description)) {
+            found.push({ where: `${verbWhere} · ${field.path}`, sentence });
+          }
+        }
+      }
+    }
+  }
+  return found;
+}
+
 /** Each placed sentence once, with the readings that are served it. */
 function placedSentences(readings: ServedReading[]): Map<string, Placed & { readings: string[] }> {
   const map = new Map<string, Placed & { readings: string[] }>();
@@ -88,6 +138,7 @@ function placedSentences(readings: ServedReading[]): Map<string, Placed & { read
     const placed = [
       ...splitSentences(reading.systemPrompt).map((sentence) => ({ where: "prompt", sentence })),
       ...toolSentences(reading.tools),
+      ...commandHelpSentences(reading.commandHelp),
     ];
     for (const item of placed) {
       const key = `${item.where}\u0000${item.sentence}`;

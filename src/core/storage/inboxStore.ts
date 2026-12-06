@@ -84,6 +84,8 @@ export const INBOX_GRACE_MS = 90_000;
 export const WAKE_COALESCE_MS = 3_000;
 /** Attempts before a task-lane row escalates (FM_TASK_INBOX_RING_MAX). */
 export const INBOX_ATTEMPT_MAX = 3;
+/** The most due rows `pending` selects, unless asked for fewer. */
+export const INBOX_PENDING_LIMIT = 50;
 /**
  * The honest retry's backoff after the nth provider failure of a row (the
  * captain's Q1): 90 s, 3 min, 5 min, 10 min, then every 15 min, forever.
@@ -317,6 +319,10 @@ function placeholders(ids: readonly unknown[]): string {
   return ids.map(() => "?").join(", ");
 }
 
+/** A cut turn's rows: pending again, the attempt given back, the cut counted (`resetInFlight`). */
+// i18n-exempt: SQL, never shown
+const CUT = "delivered_at = NULL, attempts = MAX(attempts - 1, 0), cuts = cuts + 1";
+
 export class InboxStore {
   private readonly serviceRecipients = new Set([FIRSTMATE_RECIPIENT, SUPERVISION_RECIPIENT]);
 
@@ -345,11 +351,17 @@ export class InboxStore {
   /** Invalidation is coalesced after the enclosing synchronous transaction. */
   private readonly changeListeners = new Set<() => void>();
   private changeQueued = false;
+  /** Monotonic counter bumped synchronously on every inbox write, for O(1) cache checks. */
+  private seq = 0;
+  changeSeq(): number {
+    return this.seq;
+  }
   onChange(listener: () => void): () => void {
     this.changeListeners.add(listener);
     return () => this.changeListeners.delete(listener);
   }
   private changed(): void {
+    this.seq += 1;
     if (this.changeQueued || this.changeListeners.size === 0) return;
     this.changeQueued = true;
     queueMicrotask(() => {
@@ -429,6 +441,17 @@ export class InboxStore {
         .run(taskId, body.once, this.now());
       return this.enqueue(taskId, body);
     });
+  }
+
+  /**
+   * A wake a lane hears once per fact whoever tells it again (a background
+   * job's end, `JobEnds`): its once-name about the lane and its row, in one
+   * transaction. Answers null when the name was spent already.
+   */
+  enqueueOnce(recipient: string, body: TypedWake & { once: string }): number | null {
+    return this.transaction(() =>
+      this.recordOnce(recipient, body.once) ? this.enqueue(recipient, body) : null,
+    );
   }
 
   /**
@@ -590,7 +613,7 @@ export class InboxStore {
         recipient,
         now,
         ...(options.maxAttempts !== undefined ? [options.maxAttempts] : []),
-        options.limit ?? 50,
+        options.limit ?? INBOX_PENDING_LIMIT,
       ) as Row[];
     return rows.map(fromRow);
   }
@@ -670,6 +693,18 @@ export class InboxStore {
          WHERE id IN (${placeholders(ids)})`,
       )
       .run(this.now(), this.graceMs, ...ids);
+  }
+
+  /**
+   * Its ladder ends at this attempt: a row not in flight counts `maxAttempts` spent, so the next
+   * sweep sets it aside as it does any spent row, whatever retries it had left.
+   */
+  spend(id: number, maxAttempts: number): void {
+    this.changed();
+    // i18n-exempt: SQL, never shown to a person
+    this.db
+      .prepare("UPDATE inbox SET attempts = MAX(attempts, ?) WHERE id = ? AND delivered_at IS NULL")
+      .run(maxAttempts, id);
   }
 
   /**
@@ -924,11 +959,24 @@ export class InboxStore {
     this.changed();
     const kept = keep.length > 0 ? ` AND recipient NOT IN (${placeholders(keep)})` : "";
     return this.db
-      .prepare(
-        `UPDATE inbox SET delivered_at = NULL, attempts = MAX(attempts - 1, 0), cuts = cuts + 1
-         WHERE delivered_at IS NOT NULL${kept}`,
-      )
+      .prepare(`UPDATE inbox SET ${CUT} WHERE delivered_at IS NOT NULL${kept}`)
       .run(...keep).changes;
+  }
+
+  /**
+   * A turn the stop or crash of the computer that ran it cut, while this
+   * process ran on (a conversation held on another computer): its rows go
+   * back by the boot sweep's own rule (`resetInFlight`).
+   */
+  releaseCut(ids: number[]): void {
+    this.changed();
+    if (ids.length === 0) return;
+    this.db
+      .prepare(
+        // i18n-exempt: SQL, never shown
+        `UPDATE inbox SET ${CUT} WHERE delivered_at IS NOT NULL AND id IN (${placeholders(ids)})`,
+      )
+      .run(...ids);
   }
 
   spent(recipient: string, maxAttempts: number): InboxRow[] {
@@ -992,6 +1040,32 @@ export class InboxStore {
   }
 
   /**
+   * A row the lane set aside goes back on it, carrying `body` from now on,
+   * with a fresh ladder in its own place, ahead of anything queued after it.
+   * False when the row is gone, in flight or was never set aside.
+   */
+  putBack(id: number, body: WakeBody): boolean {
+    const row = this.db
+      .prepare(
+        // i18n-exempt: SQL, never shown to a person
+        "SELECT origin FROM inbox WHERE id = ? AND delivered_at IS NULL AND escalated_at IS NOT NULL",
+      )
+      .get(id) as { origin: string | null } | undefined;
+    if (!row) return false;
+    this.changed();
+    this.db
+      .prepare(
+        // i18n-exempt: SQL, never shown to a person
+        `UPDATE inbox SET payload = ?, content_hash = ?, attempts = 0, last_attempt_at = NULL,
+           escalated_at = NULL, failures = 0, failing_since = NULL, next_attempt_at = NULL, cuts = 0,
+           refusal = NULL, refusals = 0, stuck_at = NULL
+         WHERE id = ?`,
+      )
+      .run(encodeWake(body), wakeIdentity(body, originOf(row.origin)), id);
+    return true;
+  }
+
+  /**
    * Every message no turn was handed yet written again through `scrub`,
    * which answers its payload with the words from outside it found due
    * replaced (INF-952; docs/task-retention.md, "Words from outside"): a
@@ -1042,9 +1116,10 @@ export class InboxStore {
 
   /** Every not-in-flight row for a recipient (pending + escalated), oldest first. */
   allFor(recipient: string): InboxRow[] {
-    const rows = this.db
-      .prepare("SELECT * FROM inbox WHERE recipient = ? AND delivered_at IS NULL ORDER BY id")
-      .all(recipient) as Row[];
+    const rows = prepared(
+      this.db,
+      "SELECT * FROM inbox WHERE recipient = ? AND delivered_at IS NULL ORDER BY id",
+    ).all(recipient) as Row[];
     return rows.map(fromRow);
   }
 
@@ -1058,9 +1133,10 @@ export class InboxStore {
 
   /** Recipients holding undelivered rows - what the tick sweep visits. */
   recipientsWithRows(): string[] {
-    const rows = this.db
-      .prepare("SELECT DISTINCT recipient FROM inbox WHERE delivered_at IS NULL")
-      .all() as { recipient: string }[];
+    const rows = prepared(
+      this.db,
+      "SELECT DISTINCT recipient FROM inbox WHERE delivered_at IS NULL",
+    ).all() as { recipient: string }[];
     return rows.map((row) => row.recipient);
   }
 

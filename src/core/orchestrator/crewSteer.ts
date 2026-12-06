@@ -5,26 +5,44 @@ import { TURN_IMAGES_MAX, type TurnImage } from "@shared/cards";
 import type { AskedResponsePolicy, ResponsePolicy } from "@shared/crewResponses";
 import type { CrewSendResult } from "@shared/crewTranscript";
 import { said, saidLine } from "@shared/i18n/said";
-import { ridingAndMore } from "@shared/pictureSets";
+import { isTurnReferencedFile, ridingAndMore, type TurnFile } from "@shared/pictureSets";
 import { CREWMATE_TAB_VIA, type TASK_CARD_VIA } from "@shared/provenance";
-import { keepImages } from "../attachments";
-import { capWithOverflow, type MessageFile } from "../overflow";
+import { keepFiles, keepImages } from "../attachments";
+import { OrderTooLongError } from "../connection/orderFrame";
+import { capWithOverflow, type MessageFile, withPastedFiles } from "../overflow";
 import { NotOpenThere } from "../placed/crewMachines";
 import type { SecretAskEnded } from "../secrets/asks";
 import type { SecretBringEnded } from "../secrets/bring";
 import type { EndedUseReceipt } from "../secrets/requests";
-import type { ModelSession } from "../session/session";
+import { LOCAL_MACHINE_ID, type ModelSession, type SessionEvent } from "../session/session";
 import { withoutOutsideWords } from "../storage/outsideDataScrub";
 import type { TaskRecord } from "../storage/taskRecords";
+import { entryNote, inputNote } from "../tasks/crewTranscript";
 import { TaskService } from "../tasks/taskService";
 import type { CrewCore } from "./crewCore";
-import type { SteerDelivery, SteerSource, TaskRuntime, UnreadSteer } from "./crewRuntime";
+import { handedFold } from "./crewFolds";
+import type {
+  HandedInput,
+  SteerDelivery,
+  SteerSource,
+  TaskRuntime,
+  UnreadSteer,
+} from "./crewRuntime";
 import { retiredResumeText } from "./crewSessions";
 import { laneOrder } from "./crewTurns";
-import { briefedPicturesLine, pendingPicturesLine } from "./handedPictures";
+import {
+  briefedFilesLine,
+  briefedPicturesLine,
+  handedFilesLines,
+  pendingFilesLine,
+  pendingPicturesLine,
+  type ReferencedFile,
+  referencedFilesLines,
+} from "./handedPictures";
 import { isCaptainGuidance } from "./mergeAuthorization";
 import {
   HANDOVER_UPDATE_REFUSED,
+  handOverFiles,
   handOverMore,
   handoverHost,
   type PictureHandoverHost,
@@ -32,6 +50,11 @@ import {
 import { describeStatus } from "./settleService";
 import { toldInCrewmateTabLine } from "./threadWords";
 import {
+  CAPTAIN_FILES_MISSING,
+  guidanceOf,
+  mapGuidance,
+  markRefused,
+  remarkGuidance,
   renderWake,
   replyWordsSpan,
   type WakeBody,
@@ -69,6 +92,9 @@ export class CrewSteer {
    * recorded on it meanwhile is read after the files, in the order sent.
    */
   private readonly handing = new Map<string, Promise<void>>();
+
+  /** Lane rows a native steer carries that the session has not accepted yet. */
+  private readonly steeringRows = new Set<number>();
 
   constructor(private readonly core: CrewCore) {}
 
@@ -190,11 +216,8 @@ export class CrewSteer {
       attachments?: AttachmentRef[];
       /** The text files the captain sent with it, pasted or dropped. */
       files?: readonly MessageFile[];
-      /**
-       * How long the captain's own words are at the start of a reply's words,
-       * which go on into their files' previews; the record's span ends there.
-       */
-      typedLength?: number;
+      /** Non-text or >5 MB kept files and file references attached to the message. */
+      attachedFiles?: readonly MessageFile[];
       /** The captain's messages a first mate steer names, which its record accepts on the task. */
       asks?: readonly string[];
       /** How many of those messages' pictures were left out because their saved copy could not be read. */
@@ -209,13 +232,19 @@ export class CrewSteer {
     } = {},
   ): Promise<SteerDelivery> {
     const checked = this.checkSteer(taskId, actor, source);
-    // A first mate message after one still waiting on its files is recorded
-    // now and read after it, in the order the first mate sent them.
-    if (actor === "firstmate" && this.handingOver(taskId)) {
+    // A message after one still waiting on its files is recorded now and read after it, in the
+    // order sent: a captain's later line steered into the turn first would carry a newer guidance
+    // mark the crewmate could declare before reading the earlier reply's.
+    if (this.handingOver(taskId)) {
       await this.sendSteer(taskId, message, actor, checked, true);
       return "after-files";
     }
     return this.sendSteer(taskId, message, actor, checked);
+  }
+
+  /** Whether lane row `id` rides a native steer the session has not accepted yet. */
+  steering(id: number): boolean {
+    return this.steeringRows.has(id);
   }
 
   /** Whether a hand-over of files to the task is still crossing, which holds its lane. */
@@ -229,6 +258,8 @@ export class CrewSteer {
     actor: "firstmate" | "captain",
     source: CheckedSteerSource,
     held = false,
+    /** Hears the lane row a held message was recorded on. */
+    onHeld?: (inboxId: number) => void,
   ): Promise<SteerDelivery> {
     // A steer answers a lane stuck at its provider: what it kept goes again
     // with the new words (docs/inbox.md, "Stuck at its provider").
@@ -241,7 +272,6 @@ export class CrewSteer {
       ...(source.panel ? { panel: source.panel } : {}),
       ...(source.captainWords ? { captainWords: true } : {}),
       ...(source.files?.length ? { files: sentFilesOf(source.files) } : {}),
-      ...(source.typedLength !== undefined ? { typedLength: source.typedLength } : {}),
       ...(source.asks?.length
         ? { named: { asks: source.asks, ...(source.gone ? { gone: source.gone } : {}) } }
         : {}),
@@ -255,6 +285,8 @@ export class CrewSteer {
       source.response,
       source.behind,
       held,
+      onHeld,
+      source.attachedFiles,
     );
   }
 
@@ -504,15 +536,29 @@ export class CrewSteer {
      * it crosses (`handingOver`), which delivers it when it ends.
      */
     held = false,
+    onHeld?: (inboxId: number) => void,
+    attachedFiles?: readonly MessageFile[],
   ): Promise<SteerDelivery> {
     // Behind a hand-over still crossing, every steer is recorded now and read after it.
     const holds = held || this.handingOver(taskId);
     const { riding, more } = ridingAndMore(attachments ?? []);
+    const keptFiles = attachedFiles?.filter((file) => file.kind === "file") ?? [];
+    const referencedFiles =
+      attachedFiles?.filter(
+        (file): file is Extract<MessageFile, { kind: "reference" }> => file.kind === "reference",
+      ) ?? [];
     // Pictures whose saved copy could not be read go unsent, said on the row as not arrived.
     const gone = given.named?.gone ?? 0;
-    if (more.length === 0) {
+    const taskMachine = this.core.facts.machineOf(taskId);
+    if (more.length === 0 && keptFiles.length === 0) {
       const split =
-        riding.length || gone ? { riding, ...(gone ? { pending: gone } : {}) } : undefined;
+        riding.length || gone || referencedFiles.length
+          ? {
+              riding,
+              ...(gone ? { pending: gone } : {}),
+              ...(referencedFiles.length ? { referencedFiles, taskMachine } : {}),
+            }
+          : undefined;
       return this.steerRecorded(
         taskId,
         body,
@@ -523,6 +569,7 @@ export class CrewSteer {
         holds,
         split,
         attachments,
+        onHeld && ((id) => onHeld(id)),
       );
     }
     // A first mate steer's messages are the task's once it is recorded, so a task that has not
@@ -537,14 +584,24 @@ export class CrewSteer {
         response,
         behind,
         holds,
-        { riding, briefed: more.length, ...(gone ? { pending: gone } : {}) },
+        {
+          riding,
+          ...(more.length ? { briefed: more.length } : {}),
+          ...(gone ? { pending: gone } : {}),
+          ...(keptFiles.length ? { briefedFiles: keptFiles.length } : {}),
+        },
         attachments,
+        onHeld && ((id) => onHeld(id)),
       );
-    const refused = this.pictureSetRefusal(taskId, attachments?.length ?? 0);
+    const refused =
+      this.pictureSetRefusal(taskId, attachments?.length ?? 0) ??
+      (keptFiles.length > 0 && !this.pictureHost(taskId).receives
+        ? HANDOVER_UPDATE_REFUSED
+        : undefined);
     if (refused) throw new Error(refused);
-    // Past the first few, a steer's pictures cross into the task's folder as a hand-over does: the
-    // steer is recorded now, with its place on the lane and any guidance mark, saying they have not
-    // arrived, and the lane is held until they do and the row names them.
+    // Past the first few, a steer's pictures and attached files cross into the task's folder
+    // through one hand-over path for home and work computers alike: the steer is recorded now,
+    // with its place on the lane and any guidance mark, and the lane is held until they arrive.
     let row: { id: number; body: WakeBody } | undefined;
     const recorded = this.steerRecorded(
       taskId,
@@ -554,24 +611,45 @@ export class CrewSteer {
       response,
       behind,
       true,
-      { riding, pending: more.length + gone },
+      {
+        riding,
+        ...(more.length + gone ? { pending: more.length + gone } : {}),
+        ...(keptFiles.length ? { pendingFiles: keptFiles.length } : {}),
+        ...(referencedFiles.length ? { referencedFiles, taskMachine } : {}),
+      },
       attachments,
       (id, durable) => {
         row = { id, body: durable };
+        onHeld?.(id);
       },
     );
     // Recording runs to its end before its first wait, so `row` is set unless it was refused.
     const kept = row;
     if (!kept) return recorded;
     const before = this.handing.get(taskId) ?? Promise.resolve();
-    // An accepted steer stays accepted: a copy that does not arrive is counted on its row and said
-    // once in the feed, and the words and every copy that did arrive still go.
-    const copied = handOverMore(this.pictureHost(taskId), more)
-      .catch(() => ({ handed: [], missing: more.length }))
-      .then(({ handed, missing }) => {
-        this.core.options.inbox.revise(kept.id, withHandedNamed(kept.body, handed, missing + gone));
-        if (missing + gone) this.tellPicturesMissing(taskId, missing + gone);
-      });
+    const host = this.pictureHost(taskId);
+    // An accepted steer stays accepted: a copy that does not arrive is counted/named on its row
+    // and the words and every copy that did arrive still go.
+    const copied = Promise.all([
+      more.length > 0
+        ? handOverMore(host, more).catch(() => ({ handed: [], missing: more.length }))
+        : Promise.resolve({ handed: [], missing: 0 }),
+      keptFiles.length > 0
+        ? handOverFiles(host, keptFiles).catch(() => ({
+            handed: [],
+            missing: keptFiles.map((file) => ({ name: file.name, bytes: file.bytes })),
+          }))
+        : Promise.resolve({ handed: [], missing: [] }),
+    ]).then(([pics, files]) => {
+      this.core.options.inbox.revise(
+        kept.id,
+        withHandedNamed(kept.body, pics.handed, pics.missing + gone, {
+          handedFiles: files.handed,
+          missingFiles: files.missing,
+        }),
+      );
+      if (pics.missing + gone) this.tellPicturesMissing(taskId, pics.missing + gone);
+    });
     const crossing = Promise.all([before, copied.catch(() => undefined)]).then(() => undefined);
     this.handing.set(taskId, crossing);
     void crossing.then(() => this.handOverEnded(taskId, crossing));
@@ -602,43 +680,75 @@ export class CrewSteer {
     response: ResponsePolicy | undefined,
     behind: boolean,
     held: boolean,
-    split: { riding: AttachmentRef[]; pending?: number; briefed?: number } | undefined,
+    split:
+      | {
+          riding: AttachmentRef[];
+          pending?: number;
+          briefed?: number;
+          pendingFiles?: number;
+          briefedFiles?: number;
+          referencedFiles?: readonly ReferencedFile[];
+          taskMachine?: string;
+        }
+      | undefined,
     attachments: readonly AttachmentRef[] | undefined,
     onRecorded?: (inboxId: number, durable: WakeBody) => void,
   ): Promise<SteerDelivery> {
     let message = renderWake(body);
     // A reply the captain typed under a card: the record reads the captain's words in the message.
-    const span = replyWordsSpan(body);
-    // Past the captain's own words come their files' previews, which are the app's words.
-    const words =
-      span && given.typedLength !== undefined
-        ? { from: span.from, to: Math.min(span.to, span.from + given.typedLength) }
-        : span;
+    const words = replyWordsSpan(body);
     const captainText =
       given.actor === "captain" &&
       typeof body !== "string" &&
       body.facts.kind === "crewmate-tab-line"
         ? body.facts.captainText
         : undefined;
+    const filesBlock =
+      typeof body !== "string" &&
+      (body.facts.kind === "crewmate-tab-line" || body.facts.kind === "thread-reply")
+        ? body.facts.files
+        : undefined;
     const source: SteerSource = {
       ...given,
       ...(words ? { words } : {}),
       ...(captainText !== undefined ? { captainText } : {}),
       ...(attachments?.length ? { pictures: attachments } : {}),
+      ...(filesBlock ? { filesBlock } : {}),
     };
     const reviewBuilder = this.core.reviewBuilderOf(this.core.options.tasks.get(taskId));
     const hasImages = Boolean(images?.length);
     const withPictures = (guidance: WakeBody): WakeBody =>
-      split && (split.riding.length || split.pending || split.briefed)
-        ? withAttachmentsKept(guidance, split.riding, split.pending, split.briefed)
+      split &&
+      (split.riding.length ||
+        split.pending ||
+        split.briefed ||
+        split.pendingFiles ||
+        split.briefedFiles ||
+        split.referencedFiles?.length)
+        ? withAttachmentsKept(guidance, split.riding, split.pending, split.briefed, {
+            ...(split.pendingFiles ? { pendingFiles: split.pendingFiles } : {}),
+            ...(split.briefedFiles ? { briefedFiles: split.briefedFiles } : {}),
+            ...(split.referencedFiles?.length
+              ? {
+                  referencedFiles: split.referencedFiles,
+                  ...(split.taskMachine ? { taskMachine: split.taskMachine } : {}),
+                }
+              : {}),
+          })
         : hasImages
           ? withAttachmentsDropped(guidance)
           : guidance;
     let durable = withPictures(body);
-    // What its row says about pictures that did not ride, for a steer sent straight into a turn;
-    // words rendered from the row itself, as a response's wrapper is, already carry it.
+    // What its row says about pictures and files that did not ride, for a steer sent straight into
+    // a turn; words rendered from the row itself, as a response's wrapper is, already carry it.
     let notice = `${split?.pending ? `\n\n${pendingPicturesLine(split.pending)}` : ""}${
       split?.briefed ? `\n\n${briefedPicturesLine(split.briefed)}` : ""
+    }${split?.pendingFiles ? `\n\n${pendingFilesLine(split.pendingFiles)}` : ""}${
+      split?.briefedFiles ? `\n\n${briefedFilesLine(split.briefedFiles)}` : ""
+    }${
+      split?.referencedFiles?.length
+        ? `\n\n${referencedFilesLines(split.referencedFiles, split.taskMachine)}`
+        : ""
     }`;
     const liveImages = hasImages ? images?.slice(0, TURN_IMAGES_MAX) : undefined;
     // The captain's guidance while his kept merge approval stands takes its
@@ -648,6 +758,7 @@ export class CrewSteer {
     // The host's own steer - a timed wait's end, a closed dependency, a
     // check's result - waits on a started task's lane in the backlog.
     const sentByHost = given.actor === "supervisor";
+    let recovered = false;
     const enqueue = (): number => {
       if (this.core.restarts.observing(taskId)) {
         this.core.restarts.recordRestartOutcome(
@@ -657,56 +768,129 @@ export class CrewSteer {
         );
         this.core.restarts.forget(taskId);
       }
-      const mark = guidance ? this.core.settling.approvals.holdForGuidance(taskId) : undefined;
-      if (mark !== undefined) {
-        const marked = withGuidanceMark(body, mark);
-        message = renderWake(marked);
-        durable = withPictures(marked);
-      }
+      // The mark, the rows put back and the row recorded commit together, so a stop between them
+      // leaves no mark without its row and no row without its hold.
       const id = this.core.options.inbox.transaction(() => {
+        // The first mate's message to a task whose lane set aside the captain's marked guidance
+        // puts those rows back ahead of it (`KeptApproval.resendStranded`). Each row put back
+        // then names this message's row among those it leads, which wait until the crewmate
+        // reads it (`CrewFacts.deliverableRows`).
+        const putBack: number[] = [];
         // The messages' pictures join the task in the transaction that writes
         // the steer's row, so a write that fails leaves them off it.
         if (given.named) this.core.options.tasks.capture.acceptAsks(taskId, given.named.asks);
+        // The requests this message cancels are gone before the rows it puts back are weighed:
+        // their block no longer rides a prompt beside those rows (`CrewFacts.guidanceUnfit`).
         for (const id of response?.cancel ?? []) this.core.options.inbox.cancelResponse(id);
-        if (response?.cancel?.length) {
-          durable = {
-            facts: {
-              kind: "responses-cancelled",
-              requests: response.cancel,
-              guidance: typeof durable === "string" ? durable : durable.facts,
-            },
-            ...(typeof durable !== "string" && durable.ways ? { ways: durable.ways } : {}),
-          };
-          message = renderWake(durable);
-          notice = "";
+        if (given.actor === "firstmate") {
+          this.core.settling.approvals.resendStranded(taskId, (row, mark, scope) => {
+            const kept = this.core.options.inbox.get(row);
+            if (!kept?.facts) return "gone";
+            // A row its task's link refused stays set aside, and holding, until it would fit:
+            // sent there unchanged it is only refused again (`CrewFacts.guidanceUnfit`).
+            if (this.core.facts.guidanceUnfit(taskId, row, { mark, scope }) !== undefined)
+              return kept.escalatedAt !== null ? "kept" : "gone";
+            // Its link's count can still grow past that weight before it goes, so the row keeps
+            // its refusal, marked tried: refused again, it is set aside at once
+            // (`CrewWatch.releaseTooLong`).
+            const refused = guidanceOf(kept.facts)?.refused;
+            const back = this.core.options.inbox.putBack(row, {
+              facts: markRefused(
+                remarkGuidance(kept.facts, mark, scope),
+                refused && { bytes: refused.bytes, tried: true },
+              ),
+              ...(kept.ways ? { ways: kept.ways } : {}),
+            });
+            if (back) {
+              this.captainRows.add(row);
+              putBack.push(row);
+            }
+            recovered ||= back;
+            return back ? "back" : "gone";
+          });
+          // A message these rows led when they went back before, still waiting, takes a mark
+          // after theirs, so a declaration through their marks never passes it unread.
+          const led = new Set(
+            putBack.flatMap(
+              (row) => guidanceOf(this.core.options.inbox.get(row)?.facts)?.leads ?? [],
+            ),
+          );
+          for (const row of [...led].sort((a, b) => a - b)) {
+            const waiting = this.core.options.inbox.get(row);
+            const marked = guidanceOf(waiting?.facts);
+            if (!waiting?.facts || !marked || waiting.deliveredAt !== null) continue;
+            if (waiting.escalatedAt !== null) continue;
+            const mark = this.core.settling.approvals.holdForGuidance(taskId, marked);
+            if (mark === undefined) continue;
+            this.core.options.inbox.revise(row, {
+              facts: remarkGuidance(waiting.facts, mark, marked.scope, marked.leads),
+              ...(waiting.ways ? { ways: waiting.ways } : {}),
+            });
+          }
         }
-        if (response?.mode !== "expected") return this.enqueueSteer(taskId, durable);
-        const requested = this.core.options.inbox.requestResponse(
-          taskId,
-          renderWake(body),
-          {
-            session: response.sourceSession,
-            message: given.decision,
-            card: response.card,
-            targetSession:
-              this.core.tasks.get(taskId)?.session?.recordPath() ??
-              this.core.options.tasks.get(taskId)?.sessionFile,
-          },
-          durable,
-        );
-        // A request asked for a captain's message ties that message to it.
-        for (const ask of response.ask ? [response.ask, ...(response.alsoAsks ?? [])] : [])
-          this.core.options.tasks.capture.tieRequest(ask, taskId, requested.request.id);
-        durable = requested.body;
-        message = renderWake(durable);
-        notice = "";
-        return requested.inboxId;
+        const recorded = recordMessage();
+        for (const row of putBack) {
+          const kept = this.core.options.inbox.get(row);
+          const marked = guidanceOf(kept?.facts);
+          if (!kept?.facts || !marked) continue;
+          this.core.options.inbox.revise(row, {
+            facts: remarkGuidance(kept.facts, marked.mark, marked.scope, [
+              ...(marked.leads ?? []),
+              recorded,
+            ]),
+            ...(kept.ways ? { ways: kept.ways } : {}),
+          });
+        }
+        return recorded;
       });
       if (guidance) this.captainRows.add(id);
       // A host steer to a task in the backlog waits there; any other send takes its turn.
       if (!(sentByHost && this.core.facts.inBacklog(taskId))) this.core.facts.admit(taskId, id);
       onRecorded?.(id, durable);
       return id;
+    };
+    const recordMessage = (): number => {
+      const mark = guidance ? this.core.settling.approvals.holdForGuidance(taskId) : undefined;
+      if (mark !== undefined) {
+        const scope =
+          this.core.options.tasks.get(taskId)?.delivery?.mergeAuthorization?.guidance?.scope;
+        const marked = withGuidanceMark(body, mark, scope);
+        message = renderWake(marked);
+        durable = withPictures(marked);
+      }
+      if (response?.cancel?.length) {
+        durable = {
+          facts: {
+            kind: "responses-cancelled",
+            requests: response.cancel,
+            guidance: typeof durable === "string" ? durable : durable.facts,
+          },
+          ...(typeof durable !== "string" && durable.ways ? { ways: durable.ways } : {}),
+        };
+        message = renderWake(durable);
+        notice = "";
+      }
+      if (response?.mode !== "expected") return this.enqueueSteer(taskId, durable);
+      const requested = this.core.options.inbox.requestResponse(
+        taskId,
+        renderWake(body),
+        {
+          session: response.sourceSession,
+          message: given.decision,
+          card: response.card,
+          targetSession:
+            this.core.tasks.get(taskId)?.session?.recordPath() ??
+            this.core.options.tasks.get(taskId)?.sessionFile,
+        },
+        durable,
+      );
+      // A request asked for a captain's message ties that message to it.
+      for (const ask of response.ask ? [response.ask, ...(response.alsoAsks ?? [])] : [])
+        this.core.options.tasks.capture.tieRequest(ask, taskId, requested.request.id);
+      durable = requested.body;
+      message = renderWake(durable);
+      notice = "";
+      return requested.inboxId;
     };
     const task = this.core.tasks.get(taskId);
     if (held) {
@@ -750,17 +934,28 @@ export class CrewSteer {
           return "queued-next-turn";
         }
         const id = enqueue();
+        if (recovered || this.core.facts.markedBehind(taskId, id)) {
+          // An older guidance mark the conversation has not taken - one waiting out a retry, still
+          // crossing, or just put back on the lane by this message - is read first: the sweep
+          // steers this after it, in order.
+          this.recordSteer(taskId, message, source, "recorded-retrying", id);
+          void this.core.watch.sweepTaskLane(taskId, this.core.now());
+          return "recorded-retrying";
+        }
         this.core.options.inbox.markDelivered([id]);
         this.announceReach(taskId);
         // Handled when the turn it landed in ends: ack rides turnComplete.
         const steered = this.steerIntoTurn(task, task.session, message + notice, [id], liveImages)
           .then((): SteerDelivery => {
             this.recordSteer(taskId, message, source, "mid-turn", id);
+            this.noteRead(task, [id]);
             return "mid-turn";
           })
           .catch((caught: unknown): SteerDelivery => {
             // A conversation that did not open there again: it goes back unspent.
             if (caught instanceof NotOpenThere) this.core.options.inbox.reparkUndelivered([id]);
+            else if (caught instanceof OrderTooLongError)
+              this.core.watch.releaseTooLong([id], caught);
             else this.core.options.inbox.release([id]);
             this.recordSteer(taskId, message, source, "recorded-retrying", id);
             return "recorded-retrying";
@@ -827,9 +1022,19 @@ export class CrewSteer {
    */
   private destinationRefusal(
     taskId: string,
-    source: { asks?: readonly string[]; attachments?: readonly AttachmentRef[] },
+    source: {
+      asks?: readonly string[];
+      attachments?: readonly AttachmentRef[];
+      attachedFiles?: readonly MessageFile[];
+    },
   ): string | undefined {
     if (source.asks?.length && this.unplaced(taskId)) return undefined;
+    if (
+      source.attachedFiles?.some((file) => file.kind === "file") &&
+      !this.pictureHost(taskId).receives
+    ) {
+      return HANDOVER_UPDATE_REFUSED;
+    }
     return this.pictureSetRefusal(taskId, source.attachments?.length ?? 0);
   }
 
@@ -898,6 +1103,91 @@ export class CrewSteer {
   }
 
   /**
+   * A turn's prompt is handed to its session. The inputs of the turn before stay handed, since a
+   * session can say it read one after the next turn starts; older ones its session never read
+   * are gone. Its brief's receipt keeps where the prompt's context starts
+   * (`TaskTurns.notePromptContext`).
+   */
+  handPrompt(
+    task: TaskRuntime,
+    rows: readonly number[],
+    prompt: string,
+    context: number,
+    order?: string,
+    taken?: () => void,
+  ): void {
+    const turn = (task.handedTurns ?? 0) + 1;
+    task.handedTurns = turn;
+    task.handedInputs = [
+      ...(task.handedInputs ?? []).filter((given) => given.turn === turn - 1),
+      { ...handedInput(prompt, rows, turn, order), ...(taken ? { taken } : {}) },
+    ];
+    this.core.options.tasks.turns.notePromptContext(task.id, rows, prompt, context);
+  }
+
+  /**
+   * A prompt an earlier run of this app handed with order `order`, carrying lane rows `rows`, runs
+   * there now that this one follows it: its kept guidance is noted delivered once the session's
+   * read names that order, as a prompt handed here is (`CrewTurns.runTurn`). Its words are not
+   * known here, so the read notes its rows by the saved entry it names (`entryNote`).
+   */
+  adoptPrompt(task: TaskRuntime, rows: readonly number[], order: string | undefined): void {
+    if (!order || rows.length === 0 || task.handedInputs?.some((given) => given.order === order))
+      return;
+    const input: HandedInput = {
+      ...handedInput("", rows, task.handedTurns ?? 0, order),
+      adopted: true,
+      taken: () => this.core.turns.noteKeptGuidance(task.id, rows),
+    };
+    task.handedInputs = [...(task.handedInputs ?? []), input];
+  }
+
+  /**
+   * The session read an input: the one handed with the order its read names, or, from a session
+   * that names none, the one input handed with those words; with two such, the read claims
+   * neither, since words alone cannot say which send it took. Only then does the record note its rows
+   * as carried, by the entry of the session's record that holds it, so an attempt the session
+   * refused or left undelivered, or a row still waiting, claims no input. A model request
+   * beginning confirms no input: it can start before one is taken, or for one later refused.
+   */
+  readInput(task: TaskRuntime, event: SessionEvent): void {
+    if (event.type !== "input_read") return;
+    const candidates = (task.handedInputs ?? []).filter(
+      (given) =>
+        !given.read &&
+        (event.order !== undefined ? given.order === event.order : given.sha === event.textSha256),
+    );
+    const input = candidates.length === 1 ? candidates[0] : undefined;
+    if (!input) return;
+    task.turn.noteHeard(input);
+    input.taken?.();
+    // A prompt an earlier run handed has no words here: its read places it by its entry alone, and
+    // one that names none is left unplaced.
+    const note = input.adopted
+      ? event.entry !== undefined
+        ? entryNote(event.entry)
+        : undefined
+      : inputNote(input.text, event.entry);
+    if (note === undefined) {
+      task.handedInputs = task.handedInputs?.filter((given) => given !== input);
+      return;
+    }
+    // A steer recorded only once its session took it holds no event yet: noted then (`noteRead`).
+    if (this.core.options.tasks.turns.notePromptRows(task.id, input.rows, note) > 0)
+      task.handedInputs = task.handedInputs?.filter((given) => given !== input);
+    else input.read = note;
+  }
+
+  /** The rows `rows` now have their steered events: a read input that carried them is noted. */
+  private noteRead(task: TaskRuntime, rows: readonly number[]): void {
+    for (const input of task.handedInputs ?? []) {
+      if (!input.read || !input.rows.some((row) => rows.includes(row))) continue;
+      this.core.options.tasks.turns.notePromptRows(task.id, input.rows, input.read);
+      task.handedInputs = task.handedInputs?.filter((given) => given !== input);
+    }
+  }
+
+  /**
    * Steer the running turn with lane rows already marked in flight. The
    * rows are the turn's before the session is asked, so a steer that lands
    * in the turn's own tail is known to the turn's end, which takes it back
@@ -911,13 +1201,16 @@ export class CrewSteer {
     ids: number[],
     images?: TurnImage[],
   ): Promise<void> {
-    const undo = task.turn.carrySteer(ids, text);
+    const order = laneOrder(ids);
+    const input = handedInput(text, ids, task.handedTurns ?? 0, order);
+    const undo = task.turn.carrySteer(ids, text, input);
     const handed: UnreadSteer = {
       sha: createHash("sha256").update(text).digest("hex"),
       since: this.core.now(),
     };
     task.unreadSteers.push(handed);
-    const order = laneOrder(ids);
+    task.handedInputs = [...(task.handedInputs ?? []), input];
+    for (const id of ids) this.steeringRows.add(id);
     try {
       if (images) await session.steer(text, images, order);
       else if (order) await session.steer(text, undefined, order);
@@ -925,8 +1218,43 @@ export class CrewSteer {
     } catch (caught) {
       undo();
       task.unreadSteers = task.unreadSteers.filter((steer) => steer !== handed);
+      task.handedInputs = task.handedInputs?.filter((given) => given !== input);
       throw caught;
+    } finally {
+      for (const id of ids) this.steeringRows.delete(id);
     }
+  }
+
+  /**
+   * The fold line steered into the running turn the fold landed in, as the
+   * first mate's recovery is (`FirstmateSessionEvents.afterFold`), so the rest of
+   * that turn reads it before going on. It is no lane row: a turn that ends
+   * before the line is read leaves the fold untold for the next turn
+   * (`CrewTurns`' undelivered steers). A backend that takes guidance only
+   * between turns, a review, and a turn held for its computer leave it to
+   * the next turn's input.
+   */
+  steerFold(task: TaskRuntime): void {
+    const session = task.session;
+    const fold = task.fold;
+    if (!session || !fold || task.turn.closing || !task.turn.running) return;
+    if (session.controlProfile.steer === "followup-queue") return;
+    if (this.core.reviewBuilderOf(this.core.options.tasks.get(task.id)) !== undefined) return;
+    if (this.core.facts.outOfReach(task.id) || this.core.updates.heldForUpdate(task.id)) return;
+    const text = this.core.sessions.foldToTell(task);
+    if (!text) return;
+    task.fold = handedFold(fold, text, true);
+    task.foldSteer = text;
+    // Ahead of the steers still queued, so the turn's next request reads it
+    // before going on; Pi's plain steer awaits before queueing, so its retry
+    // after a fold could start without it.
+    const steer = session.steerFirst ? session.steerFirst(text) : session.steer(text);
+    steer.catch(() => {
+      // Not taken: no read can witness it, so the next input tells it.
+      if (task.foldSteer !== text) return;
+      task.foldSteer = undefined;
+      if (task.fold) task.fold = { conversation: task.fold.conversation };
+    });
   }
 
   /**
@@ -941,9 +1269,16 @@ export class CrewSteer {
     outcome: SteerDelivery,
     inboxId: number,
   ): void {
+    // The files block sits after the captain's words, so their span stands without it.
+    const filesAt = source.filesBlock ? message.indexOf(`\n${source.filesBlock}`) : -1;
+    const text =
+      filesAt < 0
+        ? message
+        : message.slice(0, filesAt) + message.slice(filesAt + 1 + (source.filesBlock?.length ?? 0));
     try {
       this.core.options.tasks.turns.recordSteer(taskId, {
-        text: message,
+        text,
+        ...(filesAt < 0 ? {} : { filesAt }),
         actor: source.actor,
         outcome,
         via: source.via,
@@ -962,6 +1297,134 @@ export class CrewSteer {
   }
 
   /**
+   * Why a captain's message with text files cannot reach this task's computer, answered before
+   * the message is accepted: a work computer whose Infinitary takes no hand-over files.
+   */
+  filesRefusal(taskId: string): Error | undefined {
+    const machine = this.core.facts.machineOf(taskId);
+    if (machine === LOCAL_MACHINE_ID) return undefined;
+    const machines = this.core.options.machines;
+    return machines?.sourceFile && machines.takesHandover?.(machine)
+      ? undefined
+      : new Error(
+          "Update Infinitary on the work computer before it can receive this message’s attachments.",
+        );
+  }
+
+  /**
+   * The text files a captain's message hands a task's crewmate, as it reads them (`withPastedFiles`
+   * wrote each full copy here). A task on another computer gets each copy in its hand-over folder
+   * first and reads that path, so its crewmate can open every file whole; a copy that cannot cross
+   * throws.
+   */
+  async crewmateFiles(
+    taskId: string,
+    block: string,
+    kept: readonly MessageFile[],
+  ): Promise<string> {
+    if (kept.length === 0) return block;
+    const textFiles = kept.filter((file) => file.kind === "text");
+    const binaryFiles = kept.filter((file) => file.kind === "file");
+    const referencedFiles = kept.filter(
+      (file): file is Extract<MessageFile, { kind: "reference" }> => file.kind === "reference",
+    );
+    let there = block;
+    if (textFiles.length > 0 && this.core.facts.machineOf(taskId) !== LOCAL_MACHINE_ID) {
+      const refused = this.filesRefusal(taskId);
+      if (refused) throw refused;
+      for (const file of textFiles) {
+        const copy = await this.core.sessions.deliverHandover(
+          taskId,
+          file.path,
+          file.name,
+          file.sha256,
+        );
+        there = there.split(file.path).join(copy.path);
+      }
+    }
+    if (binaryFiles.length > 0) {
+      const refused = this.filesRefusal(taskId);
+      if (refused) throw refused;
+      const { handed, missing } = await handOverFiles(this.pictureHost(taskId), binaryFiles);
+      const lines = handedFilesLines(handed, missing);
+      there = [there, lines].filter(Boolean).join("\n\n");
+    }
+    if (referencedFiles.length > 0) {
+      const lines = referencedFilesLines(referencedFiles, this.core.facts.machineOf(taskId));
+      there = [there, lines].filter(Boolean).join("\n\n");
+    }
+    return there;
+  }
+
+  /**
+   * A captain's reply under a card with text, kept, or referenced files, already accepted on its
+   * thread: text files on this computer and reference-only replies ride immediately; kept non-text
+   * files (on home and work computers alike) and text files to another computer hold the lane
+   * while they cross into the task's hand-over folder, then revise the row with their paths.
+   */
+  async steerReplyWithFiles(
+    taskId: string,
+    reply: (files?: string) => WakeBody,
+    block: string,
+    kept: readonly MessageFile[],
+    source: NonNullable<Parameters<CrewSteer["steerCrewmate"]>[3]>,
+    failed: (why: string) => void,
+  ): Promise<void> {
+    const hasBinary = kept.some((file) => file.kind === "file");
+    const hasText = kept.some((file) => file.kind === "text");
+    if (
+      kept.length === 0 ||
+      (!hasBinary && (!hasText || this.core.facts.machineOf(taskId) === LOCAL_MACHINE_ID))
+    ) {
+      const withRefs = kept.some((file) => file.kind === "reference")
+        ? await this.crewmateFiles(taskId, block, kept)
+        : block;
+      await this.steerCrewmate(taskId, reply(withRefs || undefined), "captain", source);
+      return;
+    }
+    const checked = this.checkSteer(taskId, "captain", source);
+    let resolveRow: (inboxId: number) => void = () => {};
+    const row = new Promise<number>((resolve) => {
+      resolveRow = resolve;
+    });
+    const before = this.handing.get(taskId) ?? Promise.resolve();
+    const crossing = before.then(async () => {
+      const rowId = await row;
+      if (rowId < 0) return;
+      try {
+        this.reviseFiles(rowId, await this.crewmateFiles(taskId, block, kept));
+      } catch (caught) {
+        failed(caught instanceof Error ? caught.message : String(caught));
+      }
+    });
+    this.handing.set(taskId, crossing);
+    void crossing.then(() => this.handOverEnded(taskId, crossing));
+    let rowId = -1;
+    try {
+      await this.sendSteer(taskId, reply(CAPTAIN_FILES_MISSING), "captain", checked, true, (id) => {
+        rowId = id;
+      });
+    } finally {
+      resolveRow(rowId);
+    }
+  }
+
+  /**
+   * A held reply's row, its files arrived: its `files` fact now carries them, beneath whatever
+   * wraps the reply (kept pictures, a guidance mark); its words and every other fact stay as typed.
+   */
+  private reviseFiles(rowId: number, there: string): void {
+    const kept = this.core.options.inbox.get(rowId);
+    if (!kept?.facts || kept.deliveredAt !== null) return;
+    this.core.options.inbox.revise(rowId, {
+      facts: mapGuidance(kept.facts, (facts) =>
+        facts.kind === "thread-reply" ? { ...facts, files: there } : facts,
+      ),
+      ...(kept.ways ? { ways: kept.ways } : {}),
+    });
+  }
+
+  /**
    * A line the captain typed in the task card's Crewmate tab
    * (docs/task-card-tabs.md, "Typing"): his steer on the crewmate's own
    * lane, as a reply under its card is, with his words verbatim, and one
@@ -972,14 +1435,23 @@ export class CrewSteer {
   async steerFromCrewmateTab(
     taskId: string,
     words: string,
-    more: { notes?: CardNote[] | undefined; images?: TurnImage[] | undefined } = {},
+    more: {
+      notes?: CardNote[] | undefined;
+      images?: TurnImage[] | undefined;
+      files?: readonly { text: string; name?: string | undefined }[] | undefined;
+      attachedFiles?: readonly TurnFile[] | undefined;
+    } = {},
   ): Promise<CrewSendResult> {
     const text = words.trim();
     // Notes on the task's running page ride the line, with the pictures their marks are drawn
-    // on (docs/task-browser.md, "Pointing at a page"); they need no words beside them.
+    // on (docs/task-browser.md, "Pointing at a page"), and the pictures and files given to
+    // the box, as a reply under a card carries them; none of them needs words beside it.
     const notes = more.notes?.length ? more.notes : undefined;
     const images = more.images?.length ? more.images : undefined;
-    if (!text && !notes) return { ok: false, text: "There is nothing to send." };
+    const files = more.files?.length ? more.files : undefined;
+    const attachedFiles = more.attachedFiles?.length ? more.attachedFiles : undefined;
+    if (!text && !notes && !images && !files && !attachedFiles)
+      return { ok: false, text: "There is nothing to send." };
     const record = this.core.options.tasks.get(taskId);
     if (!record) return { ok: false, text: "This task is not on the record." };
     if (TaskService.isClosed(record)) {
@@ -989,6 +1461,22 @@ export class CrewSteer {
       return { ok: false, text: "This task's crewmate has not started yet." };
     }
     try {
+      const kept: MessageFile[] = [];
+      const textBlock = files ? withPastedFiles("", files, kept) : "";
+      if (attachedFiles) {
+        if (attachedFiles.some((file) => !isTurnReferencedFile(file))) {
+          const refused = this.filesRefusal(taskId);
+          if (refused) throw refused;
+        }
+        kept.push(
+          ...keepFiles(
+            randomUUID(),
+            attachedFiles,
+            this.core.options.captainPlaces?.sourceComputer?.(),
+          ),
+        );
+      }
+      const given = kept.length ? await this.crewmateFiles(taskId, textBlock, kept) : undefined;
       await this.steerCrewmate(
         taskId,
         {
@@ -997,6 +1485,7 @@ export class CrewSteer {
             words: text,
             captainText: words,
             ...(notes ? { notes } : {}),
+            ...(given ? { files: given } : {}),
           },
         },
         "captain",
@@ -1004,6 +1493,8 @@ export class CrewSteer {
           via: CREWMATE_TAB_VIA,
           // The accepted line owns copies of its pictures before its lane records it.
           ...(images ? { images, attachments: keepImages(randomUUID(), images) } : {}),
+          // The Crewmate tab draws each file as a row beside the words, never its contents.
+          ...(kept.length ? { files: kept } : {}),
         },
       );
     } catch (caught) {
@@ -1046,4 +1537,19 @@ export class CrewSteer {
  */
 function handoverMissingLine(from: string): string {
   return `Files from ${from} were to come with the message below, but they did not arrive. If you need them, say so in your report.`;
+}
+
+function handedInput(
+  text: string,
+  rows: readonly number[],
+  turn: number,
+  order: string | undefined,
+): HandedInput {
+  return {
+    sha: createHash("sha256").update(text).digest("hex"),
+    text,
+    rows: [...rows],
+    turn,
+    ...(order ? { order } : {}),
+  };
 }

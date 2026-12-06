@@ -29,7 +29,8 @@ export type StandbyFiles = RecoveryFiles & { carried?: { approvers: string; lock
 export type MoveSeal<T> = (
   files: RecoveryFiles,
   home: string,
-  lock: { device: string; key: string },
+  /** The destination's lock the captain confirmed, with its ML-KEM half when it gave one. */
+  lock: { device: string; key: string; pq?: string },
   devices: ApprovalDevice[],
 ) => T;
 

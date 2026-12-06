@@ -1,0 +1,19 @@
+{
+  "entries": [
+    {
+      "id": "decline-ends-decision",
+      "kind": "improvement",
+      "area": "cards",
+      "title": "Decline ends a decision with none of its choices",
+      "body": "Decline on a decision card now means none of these choices, with anything you type explaining why—whether the subject was settled elsewhere, no longer applies, or should continue without those options. Put aside on a decision now says it still waits on you and that Decline ends it, and command search finds Decline under dismiss, close, settled and no longer needed.",
+      "picture": {
+        "dark": "decline-ends-decision-dark.webp",
+        "light": "decline-ends-decision-light.webp",
+        "alt": "A decision card showing the Decline button at the foot and the Put aside corner tooltip reading Put aside · still waits on you; Decline ends it"
+      },
+      "docsSite": ["cards-and-decisions"],
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

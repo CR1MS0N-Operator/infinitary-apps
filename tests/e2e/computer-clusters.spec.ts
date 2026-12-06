@@ -14,7 +14,7 @@ import { crewSummary } from "./crew";
 import { launchApp } from "./launch";
 import { expectClearOf, intersects, type Rect, resizeWindow, within } from "./layout";
 import { promptInput } from "./prompt";
-import { expectRecordBody, hideRecord, recordCard } from "./rails";
+import { expandDock, expectRecordBody, hideRecord, recordCard } from "./rails";
 import { settingRow } from "./settings";
 import { focusOn, pressKey, runFromSearch } from "./windowKeys";
 
@@ -189,6 +189,19 @@ test("a crowded last-known fleet retains all 64 inspectable crew at minimum widt
           within(t.box, viewport).map((edge) => `${t.computer}: ${edge}`),
         ),
       )
+      .toEqual([]);
+    // INF-8767's approved plan: with the Tasks panel expanded the scene fits
+    // the room its rail leaves, so no crewmate sits under the panel.
+    await expandDock(page, "now");
+    const rail = page.locator('[data-rail="right"]');
+    await expect
+      .poll(async () => {
+        const panel = await rail.boundingBox();
+        if (!panel || panel.width === 0) return ["the Tasks rail is not drawn yet"];
+        return (await crewTargets(page))
+          .filter((t) => intersects(t.box, panel))
+          .map((t) => `${t.computer} at ${Math.round(t.box.x)},${Math.round(t.box.y)}`);
+      })
       .toEqual([]);
     for (const task of active.filter((task) => task.id.endsWith("-0"))) {
       const target = page.locator(`[data-crew-model-name="${task.id}"]`);

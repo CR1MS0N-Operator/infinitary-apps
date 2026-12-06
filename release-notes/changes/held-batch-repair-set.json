@@ -1,0 +1,18 @@
+{
+  "entries": [
+    {
+      "id": "held-batch-repair-set",
+      "kind": "fix",
+      "area": "projects",
+      "title": "Held batches keep approved fixes together and stop when a change cannot be included",
+      "body": "When a batched pull request is held, Infinitary now keeps its approved fixes together so retrying or updating the batch never drops one. If a fix conflicts or a change in the held batch loses its approval, Infinitary stops instead of pushing a partial batch, shows the reason in Settings → Projects, and alerts the crew once.",
+      "picture": {
+        "dark": "held-batch-repair-set-dark.webp",
+        "light": "held-batch-repair-set-light.webp",
+        "alt": "The held-batch box in Settings → Projects showing a red-orange notice that METE-3's fix could not be carried because it conflicts with the held batch, so nothing was pushed and the batch stays held."
+      },
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

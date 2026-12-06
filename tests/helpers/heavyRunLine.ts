@@ -62,6 +62,9 @@ export function computerLines() {
       const env = withoutLoadLine(hostEnv(granted.env));
       env.PATH = [...granted.path, env.PATH].join(delimiter);
       delete env.CI;
+      // CI names its timing report relative to the checkout; a vitest run
+      // started here would write it there, and check:changed then lints it.
+      delete env.INFINITARY_TEST_TIMING_FILE;
       return env;
     };
     const runs = () =>
@@ -70,10 +73,16 @@ export function computerLines() {
   };
 }
 
-/** A process started from the repository root, its output and error output kept together. */
-export function start(command: string, args: string[], env: NodeJS.ProcessEnv, detached = false) {
+/** A process started from `cwd` (default: repository root), its output and error output kept together. */
+export function start(
+  command: string,
+  args: string[],
+  env: NodeJS.ProcessEnv,
+  detached = false,
+  cwd = repoRoot,
+) {
   const child = spawn(command, args, {
-    cwd: repoRoot,
+    cwd,
     env,
     stdio: ["pipe", "pipe", "pipe"],
     detached,

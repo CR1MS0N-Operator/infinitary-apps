@@ -7,7 +7,8 @@ import {
 } from "@shared/cardSections";
 import { inLanguage } from "@shared/i18n/current";
 import { formatNumber, pluralCategory } from "@shared/i18n/format";
-import { languageFormatTag } from "@shared/i18n/languages";
+import { isPseudoLanguage, languageFormatTag } from "@shared/i18n/languages";
+import { CATALOG_LANGUAGES } from "@shared/i18n/messages.generated";
 import type { RunbookManifest } from "@shared/runbooks";
 import {
   checkPartials,
@@ -15,6 +16,7 @@ import {
   parseSectionTemplate,
   type SectionTemplate,
 } from "@shared/sectionFill";
+import { zodRefusal } from "@shared/zodRefusal";
 import { type ZodType, z } from "zod";
 import { presentationHtmlText, presentationMarkdownText } from "../forge/presentationText";
 import { runbookPath } from "./runbookFiles";
@@ -23,10 +25,10 @@ import { runbookPath } from "./runbookFiles";
  * The languages a runbook's foot words may come in: the app's catalog
  * languages, never a pseudo-language (docs/i18n.md, "The shipped languages").
  */
-const WORD_LANGUAGES = ["en", "ar", "de", "es", "fr", "ja", "ko", "pt-BR", "zh-Hans", "zh-Hant"];
+const WORD_LANGUAGES: readonly string[] = CATALOG_LANGUAGES.filter((tag) => !isPseudoLanguage(tag));
 const PLURAL_FORMS = ["zero", "one", "two", "few", "many", "other"] as const;
 
-type Message =
+export type Message =
   | string
   | ({ plural: "count" } & Partial<Record<(typeof PLURAL_FORMS)[number], string>>);
 
@@ -60,29 +62,70 @@ export type CardSectionDefinition = {
   messages: Readonly<Record<string, Readonly<Record<string, Message>>>>;
 };
 
-function textFile(root: string, file: string, what: string): string {
-  const path = runbookPath(root, file);
-  if (!existsSync(path) || !lstatSync(path).isFile() || lstatSync(path).isSymbolicLink())
-    throw new Error(`${what} ${file} is not a file in the runbook's folder.`);
-  return readFileSync(path, "utf8");
+/**
+ * Where a set of section files is read from: a runbook's folder on disk, or
+ * the app's default sections, which every bundle carries as a generated copy
+ * of `resources/card-sections` (`src/core/forge/appCardSections.generated.json`).
+ */
+export type SectionFiles = {
+  /** A file's text by its path inside the folder. */
+  text(file: string, what: string): string;
+  /** The `messages` folder's file names, or undefined when there is none. */
+  messageNames(): string[] | undefined;
+};
+
+export function folderFiles(root: string): SectionFiles {
+  return {
+    text(file, what) {
+      const path = runbookPath(root, file);
+      if (!existsSync(path) || !lstatSync(path).isFile() || lstatSync(path).isSymbolicLink())
+        throw new Error(`${what} ${file} is not a file in the runbook's folder.`);
+      return readFileSync(path, "utf8");
+    },
+    messageNames() {
+      const dir = join(root, "messages");
+      if (!existsSync(dir)) return undefined;
+      if (!lstatSync(dir).isDirectory()) throw new Error("A runbook's messages must be a folder.");
+      return readdirSync(dir).sort();
+    },
+  };
 }
 
-function template(root: string, file: string, what: string): SectionTemplate {
+function keptFiles(files: Readonly<Record<string, string>>): SectionFiles {
+  return {
+    text(file, what) {
+      const text = files[file];
+      if (text === undefined) throw new Error(`${what} ${file} is not one of the app's files.`);
+      return text;
+    },
+    messageNames() {
+      const names = Object.keys(files)
+        .filter((file) => file.startsWith("messages/"))
+        .map((file) => file.slice("messages/".length))
+        .sort();
+      return names.length ? names : undefined;
+    },
+  };
+}
+
+function template(files: SectionFiles, file: string, what: string): SectionTemplate {
   try {
     // An editor's final newline is not part of the template: a partial draws inside a line.
-    return parseSectionTemplate(textFile(root, file, what).replace(/\r?\n$/, ""));
+    return parseSectionTemplate(files.text(file, what).replace(/\r?\n$/, ""));
   } catch (error) {
     throw new Error(`${what} ${file}: ${error instanceof Error ? error.message : String(error)}`);
   }
 }
 
-/** A runbook's foot words, one file per language in its `messages` folder. */
-function readMessages(root: string): Record<string, Record<string, Message>> {
-  const dir = join(root, "messages");
-  if (!existsSync(dir)) return {};
-  if (!lstatSync(dir).isDirectory()) throw new Error("A runbook's messages must be a folder.");
+/**
+ * A runbook's words, one file per language in its `messages` folder. Which
+ * placeholders a message may fill is up to what uses it (`checkFills`).
+ */
+export function readMessages(files: SectionFiles): Record<string, Record<string, Message>> {
+  const names = files.messageNames();
+  if (!names) return {};
   const messages: Record<string, Record<string, Message>> = {};
-  for (const name of readdirSync(dir).sort()) {
+  for (const name of names) {
     const tag = basename(name, ".json");
     if (extname(name) !== ".json" || !WORD_LANGUAGES.includes(tag))
       throw new Error(
@@ -90,7 +133,8 @@ function readMessages(root: string): Record<string, Record<string, Message>> {
       );
     let parsed: unknown;
     try {
-      parsed = JSON.parse(readFileSync(join(dir, name), "utf8"));
+      // i18n-exempt: names the file in a runbook author's file problem
+      parsed = JSON.parse(files.text(`messages/${name}`, "A runbook's words"));
     } catch {
       throw new Error(`messages/${name} is not JSON.`);
     }
@@ -99,15 +143,35 @@ function readMessages(root: string): Record<string, Record<string, Message>> {
       throw new Error(
         `messages/${name}: each message is words, or {"plural": "count"} with one string per plural form.`,
       );
-    for (const [key, message] of Object.entries(read.data)) {
-      const forms = typeof message === "string" ? [message] : Object.values(message);
-      for (const form of forms)
-        if (/\{(?!count\})[^}]*\}/.test(form))
-          throw new Error(`messages/${name}: ${key} may fill only {count}.`);
-    }
     messages[tag] = read.data as Record<string, Message>;
   }
   return messages;
+}
+
+/**
+ * Refuse a message under `key`, in any language, that fills a placeholder
+ * other than `allowed`, or is a plural form where plain words are needed.
+ */
+export function checkFills(
+  messages: Readonly<Record<string, Readonly<Record<string, Message>>>>,
+  key: string,
+  allowed: readonly string[],
+): void {
+  for (const [tag, words] of Object.entries(messages)) {
+    const message = words[key];
+    if (message === undefined) continue;
+    if (!allowed.includes("count") && typeof message !== "string")
+      throw new Error(`messages/${tag}.json: ${key} must be plain words.`);
+    const forms = typeof message === "string" ? [message] : Object.values(message);
+    for (const form of forms)
+      for (const [, name] of form.matchAll(/\{([^}]*)\}/g))
+        if (!allowed.includes(name ?? ""))
+          throw new Error(
+            allowed.length
+              ? `messages/${tag}.json: ${key} may fill only ${allowed.map((one) => `{${one}}`).join(" and ")}.`
+              : `messages/${tag}.json: ${key} may fill nothing.`,
+          );
+  }
 }
 
 /**
@@ -120,17 +184,32 @@ export function readCardSections(
   root: string,
   manifest: Pick<RunbookManifest, "cardSections">,
 ): CardSectionDefinition[] {
+  return readSections(folderFiles(root), manifest);
+}
+
+/** The same read over files held in memory, by their paths inside the folder: the app's default sections. */
+export function readKeptCardSections(
+  files: Readonly<Record<string, string>>,
+  manifest: Pick<RunbookManifest, "cardSections">,
+): CardSectionDefinition[] {
+  return readSections(keptFiles(files), manifest);
+}
+
+function readSections(
+  files: SectionFiles,
+  manifest: Pick<RunbookManifest, "cardSections">,
+): CardSectionDefinition[] {
   const declarations = manifest.cardSections ?? [];
   if (new Set(declarations.map((section) => section.id)).size !== declarations.length)
     throw new Error("Each card section a runbook declares needs its own id.");
-  const messages = declarations.some((section) => section.foot) ? readMessages(root) : {};
+  const messages = declarations.some((section) => section.foot) ? readMessages(files) : {};
   return declarations.map((declaration) => {
     // i18n-exempt: names the section in a runbook author's file problem
     const where = `The card section ${declaration.id}`;
     let schema: ZodType;
     try {
       // i18n-exempt: names the file in a runbook author's file problem
-      const raw: unknown = JSON.parse(textFile(root, declaration.schema, `${where}'s schema`));
+      const raw: unknown = JSON.parse(files.text(declaration.schema, `${where}'s schema`));
       schema = z.fromJSONSchema(raw as Parameters<typeof z.fromJSONSchema>[0]);
     } catch (error) {
       throw new Error(
@@ -138,18 +217,22 @@ export function readCardSections(
       );
     }
     // i18n-exempt: names the file in a runbook author's file problem
-    const card = template(root, declaration.card, `${where}'s card template`);
+    const card = template(files, declaration.card, `${where}'s card template`);
     // i18n-exempt: names the file in a runbook author's file problem
-    const pullRequest = template(root, declaration.pullRequest, `${where}'s pull request template`);
+    const pullRequest = template(
+      files,
+      declaration.pullRequest,
+      `${where}'s pull request template`,
+    );
     const rest = declaration.foot?.rest
       ? // i18n-exempt: names the file in a runbook author's file problem
-        template(root, declaration.foot.rest, `${where}'s foot rest template`)
+        template(files, declaration.foot.rest, `${where}'s foot rest template`)
       : undefined;
     const partials = new Map(
       Object.entries(declaration.partials ?? {}).map(([name, file]) => [
         name,
         // i18n-exempt: names the file in a runbook author's file problem
-        template(root, file, `${where}'s partial`),
+        template(files, file, `${where}'s partial`),
       ]),
     );
     try {
@@ -159,9 +242,11 @@ export function readCardSections(
     }
     if (declaration.foot) {
       const english = messages.en ?? {};
-      for (const name of [declaration.foot.label, declaration.foot.value])
+      for (const name of [declaration.foot.label, declaration.foot.value]) {
         if (english[name] === undefined)
           throw new Error(`${where}'s foot names ${name}, which messages/en.json does not give.`);
+        checkFills(messages, name, ["count"]);
+      }
     }
     return {
       declaration,
@@ -176,26 +261,6 @@ export function readCardSections(
   });
 }
 
-function pathOf(path: readonly PropertyKey[]): string {
-  // i18n-exempt: part of a refusal served to the crewmate
-  return path.length ? path.map(String).join(".") : "the data";
-}
-
-type Issue = { path: readonly PropertyKey[]; message: string; errors?: Issue[][] };
-
-/**
- * The deepest reason zod gives: for a value that matches none of a schema's
- * alternatives, zod says only "Invalid input", so the alternative with the
- * fewest problems speaks instead.
- */
-function deepest(issue: Issue, prefix: readonly PropertyKey[] = []): Issue {
-  const at = [...prefix, ...issue.path];
-  const options = issue.errors?.filter((option) => option.length > 0) ?? [];
-  if (!options.length) return { ...issue, path: at };
-  const closest = options.reduce((best, option) => (option.length < best.length ? option : best));
-  return deepest(closest[0] as Issue, at);
-}
-
 /** A section's data checked against its schema: undefined when it matches, else what is wrong and where. */
 export function sectionDataRefusal(
   definition: CardSectionDefinition,
@@ -203,9 +268,8 @@ export function sectionDataRefusal(
 ): string | undefined {
   const read = definition.schema.safeParse(data);
   if (read.success) return undefined;
-  const issue = deepest(read.error.issues[0] as Issue);
   // i18n-exempt: served to the crewmate as a tool answer
-  return `the ${definition.declaration.title} section's data does not match ${definition.schemaFile}: at ${pathOf(issue.path)}, ${issue.message.replace(/^Invalid input: /, "")}.`;
+  return `the ${definition.declaration.title} section's data does not match ${definition.schemaFile}: ${zodRefusal(read.error, { input: data, root: "the data" })}`;
 }
 
 function lookupList(data: unknown, path: string): unknown[] | undefined {
@@ -226,6 +290,38 @@ function worded(message: Message, tag: string, count: number): string {
 }
 
 /**
+ * A section's state on the merge card's foot, counting the list its
+ * declaration names in the data; undefined when it declares none or the
+ * data holds no such list.
+ */
+function sectionFoot(
+  definition: CardSectionDefinition,
+  data: unknown,
+  context: Record<string, unknown>,
+): SavedCardSection["foot"] {
+  const { declaration, partials } = definition;
+  const list = declaration.foot ? lookupList(data, declaration.foot.count) : undefined;
+  if (!declaration.foot || !list) return undefined;
+  const count = list.length;
+  const english = definition.messages.en ?? {};
+  const words = (name: string) =>
+    Object.fromEntries(
+      Object.entries(definition.messages).flatMap(([tag, messages]) => {
+        const message = messages[name] ?? english[name];
+        return message === undefined ? [] : [[tag, worded(message, tag, count)]];
+      }),
+    );
+  const rest = definition.rest
+    ? fillSectionTemplate(definition.rest, context, (text) => text, partials).trim()
+    : "";
+  return {
+    label: words(declaration.foot.label),
+    value: words(declaration.foot.value),
+    ...(rest ? { rest: rest.slice(0, 2000) } : {}),
+  };
+}
+
+/**
  * A declared section filled with its data, as the saved story keeps it.
  * The caller has checked the data (`sectionDataRefusal`); the card HTML
  * still gets a free-form part's checks where it is saved.
@@ -243,27 +339,7 @@ export function fillCardSection(
     presentationMarkdownText,
     partials,
   ).trim();
-  const list = declaration.foot ? lookupList(data, declaration.foot.count) : undefined;
-  let foot: SavedCardSection["foot"];
-  if (declaration.foot && list) {
-    const count = list.length;
-    const english = definition.messages.en ?? {};
-    const words = (name: string) =>
-      Object.fromEntries(
-        Object.entries(definition.messages).flatMap(([tag, messages]) => {
-          const message = messages[name] ?? english[name];
-          return message === undefined ? [] : [[tag, worded(message, tag, count)]];
-        }),
-      );
-    const rest = definition.rest
-      ? fillSectionTemplate(definition.rest, context, (text) => text, partials).trim()
-      : "";
-    foot = {
-      label: words(declaration.foot.label),
-      value: words(declaration.foot.value),
-      ...(rest ? { rest: rest.slice(0, 2000) } : {}),
-    };
-  }
+  const foot = sectionFoot(definition, data, context);
   return savedCardSectionSchema.parse({
     id: declaration.id,
     title: declaration.title,
@@ -274,6 +350,33 @@ export function fillCardSection(
     markdown,
     ...(foot ? { foot } : {}),
   });
+}
+
+/**
+ * A section drawn from a host record (`from`), filled each time the host
+ * draws the card or the pull request: each output from its own data, since
+ * the record shows the card more than it publishes, and its foot from the
+ * card's. Each output is trimmed as a story's section is, so a template may
+ * end each list item with a line break; nothing is bounded: the card's size
+ * check measures the whole card.
+ */
+export function fillRecordSection(
+  definition: CardSectionDefinition,
+  data: { card: Record<string, unknown>; markdown: Record<string, unknown> },
+): { card: string; markdown: string; foot?: SavedCardSection["foot"] } {
+  const { declaration, partials } = definition;
+  const card = { ...data.card, title: declaration.title };
+  const foot = sectionFoot(definition, data.card, card);
+  return {
+    card: fillSectionTemplate(definition.card, card, presentationHtmlText, partials).trim(),
+    markdown: fillSectionTemplate(
+      definition.pullRequest,
+      { ...data.markdown, title: declaration.title },
+      presentationMarkdownText,
+      partials,
+    ).trim(),
+    ...(foot ? { foot } : {}),
+  };
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {

@@ -1,0 +1,7 @@
+{
+  "modelChoiceReviewAway": "A revisão foi para um provedor diferente do de quem construiu a mudança, deixando de lado {model}, que tinha mais franquia sobrando.",
+  "modelChoiceReviewKept": "{model}, o modelo do outro provedor neste nível, tinha {floor}% ou menos restante, então a revisão ficou no provedor de quem construiu a mudança.",
+  "modelChoiceReviewKeptCredits": "{model}, o modelo do outro provedor neste nível, tinha esgotado a franquia e gastaria créditos, então a revisão ficou no provedor de quem construiu a mudança.",
+  "modelReasonReviewKept": "Revisando {task} no provedor de quem construiu a mudança",
+  "modelReasonReviewKeptUnnamed": "Revisando no provedor de quem construiu a mudança"
+}

@@ -152,6 +152,7 @@
     "one": "{count} nicht gestartet",
     "other": "{count} nicht gestartet"
   },
+  "nowPanelRowFirstmate": "erster Offizier",
   "nowPanelRowFoundOn": "gefunden bei {key}",
   "nowPanelRowHeld": "zurückgehalten",
   "nowPanelRowMaintainers": "Maintainer",
@@ -172,6 +173,11 @@
     "plural": "count",
     "one": "{count} Start gescheitert",
     "other": "{count} Starts gescheitert"
+  },
+  "nowPanelSummaryIdle": {
+    "plural": "count",
+    "one": "{count} im Leerlauf",
+    "other": "{count} im Leerlauf"
   },
   "nowPanelSummaryWaiting": {
     "plural": "count",

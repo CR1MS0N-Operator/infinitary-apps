@@ -2,6 +2,7 @@ import { existsSync, statSync } from "node:fs";
 import { basename, join } from "node:path";
 import type { ToolObservation } from "@shared/toolCompletion";
 import Database from "better-sqlite3";
+import { bridgedToolFromShellCommand } from "../axi/appToolRegistry";
 import { completionDigest } from "../session/completionFingerprint";
 import {
   bareToolName,
@@ -192,8 +193,15 @@ export class SessionCompletionStore {
             .get(stream, callId)
         )
           continue;
-        const tool = bareToolName(block.name);
-        const operation = completionDigest([tool, pi ? block.arguments : block.input], (count) => {
+        const rawTool = bareToolName(block.name);
+        const input = pi ? block.arguments : block.input;
+        const shellCommand =
+          rawTool.toLowerCase() === "bash" && isRecordWithCommand(input)
+            ? input.command
+            : undefined;
+        const bridged = shellCommand ? bridgedToolFromShellCommand(shellCommand) : undefined;
+        const tool = bridged?.tool ?? rawTool;
+        const operation = completionDigest([tool, input], (count) => {
           this.work.fingerprintBytes += count;
         });
         this.db
@@ -254,4 +262,9 @@ function record(value: unknown): Record<string, unknown> | undefined {
   return value !== null && typeof value === "object" && !Array.isArray(value)
     ? (value as Record<string, unknown>)
     : undefined;
+}
+
+function isRecordWithCommand(value: unknown): value is { command: string } {
+  const rec = record(value);
+  return rec !== undefined && typeof rec.command === "string";
 }

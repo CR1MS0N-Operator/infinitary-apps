@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "panel-cards-shared-card-wait",
+      "reason": "Test-only: the panel cards journey drops its own waits before pressing Escape, since every journey key press now waits for a card to arrive in one shared helper; nothing in the app changes."
+    }
+  ]
+}

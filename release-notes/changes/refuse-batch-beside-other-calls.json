@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "refuse-batch-beside-other-calls",
+      "reason": "Internal tool-handling change: check_change now reads a batch declaration before change and pull and refuses it in words when sent beside pull, skipRules, another declaration, absentChecks, or a non-current change; only crewmate agents read the tool answer and nothing a person sees changes."
+    }
+  ]
+}

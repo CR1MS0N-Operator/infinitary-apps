@@ -289,6 +289,15 @@ struct PhonePhotoObservation {
     XCTAssertTrue(app.buttons["reply-photo-chip"].waitForPresence(timeout: 30), app.debugDescription)
 }
 
+/// Part 4 of the approved plan to hand a whole set of pictures to a running task: a library photo added to a task's
+/// steer box through its Photos button; its chip appears above the box once Photos handed the bytes over.
+@MainActor func addPhoneSteerPhoto(app: XCUIApplication) {
+    let photos = app.buttons["steer-photos"]
+    XCTAssertTrue(waitForPhonePress(photos), app.debugDescription); tapOnPhone(photos)
+    choosePhoneLibraryPhoto(app: app)
+    XCTAssertTrue(app.buttons["steer-photo-chip"].waitForPresence(timeout: 30), app.debugDescription)
+}
+
 /// Chooses the library's first photo in the open picker and adds it.
 @MainActor private func choosePhoneLibraryPhoto(app: XCUIApplication) {
     // INF-1576: a library photo's cell reads its kind, a comma and its date ("Photo, October 27, 12:04 AM"); the iPad

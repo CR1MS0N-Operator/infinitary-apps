@@ -1,0 +1,23 @@
+{
+  "entries": [
+    {
+      "id": "phone-card-answer-mark",
+      "kind": "fix",
+      "area": "message-box",
+      "title": "On iPhone and iPad, an answer you gave on a card shows a card mark beside it",
+      "body": "Above the message box, an answer you gave on a card now shows a small card mark and the card's title right beside your answer, as on the Mac. Before, an empty box stood at the start of the line where your first mate's logo goes, so it looked like a broken logo.",
+      "picture": {
+        "dark": "phone-card-answer-mark-dark.webp",
+        "light": "phone-card-answer-mark-light.webp",
+        "alt": "On an iPhone, above the message box, the line for an answer to a card shows a small card mark and the title Pick the chart style beside the answer Use bars, with the first mate's logo alone at the start of the line above"
+      },
+      "docsSite": [
+        "the-first-mate"
+      ],
+      "provenance": {
+        "origin": "change"
+      }
+    }
+  ],
+  "exclusions": []
+}

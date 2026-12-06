@@ -81,8 +81,12 @@ describe("the Claude store lease", () => {
 
   it("a live crewmate session makes a delegated renewal stand down", async () => {
     const dir = storeDir();
-    const run = vi.fn(async () => ({ code: 0, stdout: "{}", stderr: "" }));
-    const backend = new ClaudeAuthBackend({ run, available: () => true, configDir: () => dir });
+    const run = vi.fn(async () => {});
+    const backend = new ClaudeAuthBackend({
+      usageRead: run,
+      available: () => true,
+      configDir: () => dir,
+    });
     const ref = { providerId: "anthropic-claude", accountId: "acct_claude", dir };
     const session = await crewmateOn(dir, "task-1");
     try {

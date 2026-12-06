@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "linux-serial-journey-groups",
+      "reason": "Only the grouping and timing weights of repository checks change."
+    }
+  ]
+}

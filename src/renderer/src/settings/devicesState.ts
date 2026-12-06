@@ -14,6 +14,9 @@ import type { DeviceSignIns } from "@shared/signIns";
 import { create } from "zustand";
 import type { AddingMac, DevicePanelMake } from "./devicesWords";
 
+/** The phone panel's two steps: get the app, then join with its code. */
+export type PhoneStep = "app" | "join";
+
 /**
  * What Settings -> Devices holds (`DevicesTab.tsx`, docs/devices.md): the
  * link or command panel and what is under way over Remote Login, each a
@@ -21,8 +24,15 @@ import type { AddingMac, DevicePanelMake } from "./devicesWords";
  * props every part of the tab reads.
  */
 
-/** The open link's or command's panel: shown, used by a device, or gone unused. */
+/**
+ * The open link's or command's panel: shown, used by a device, or gone
+ * unused. A phone's panel has a first step, getting the app, which holds no
+ * link, so the link's clock starts only at its second step, joining. From
+ * + A phone or the first mate's card, it opens at getting the app when no
+ * phone is listed and at joining when one is.
+ */
 export type LinkPanel =
+  | { state: "app" }
   | { state: "open"; invite: DeviceInvite; make: DevicePanelMake; copied?: boolean }
   | {
       state: "joined";
@@ -89,6 +99,8 @@ type PanelStore = {
   panel: LinkPanel | null;
   stopListening: (() => void) | null;
   show: (invite: DeviceInvite, make: DevicePanelMake, copied?: boolean) => void;
+  /** The phone panel's first step, getting the app. */
+  showApp: () => void;
   clear: () => void;
 };
 
@@ -131,6 +143,10 @@ export const usePanel = create<PanelStore>((set, get) => ({
       panel: { state: "open", invite, make, ...(copied ? { copied: true } : {}) },
       stopListening,
     });
+  },
+  showApp: () => {
+    get().stopListening?.();
+    set({ panel: { state: "app" }, stopListening: null });
   },
   clear: () => {
     get().stopListening?.();
@@ -423,6 +439,8 @@ export type DevicesTabViewProps = {
   onLeaveAndAdd: (address: string) => void;
   onCancelLeave: () => void;
   onMake: (what: DevicePanelMake) => void;
+  /** The phone panel's step: getting the app, or joining, which makes the link. */
+  onPhoneStep: (step: PhoneStep) => void;
   onStop: () => void;
   onDone: () => void;
   onAskRemove: (deviceId: string | null) => void;

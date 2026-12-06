@@ -1,8 +1,15 @@
 import { fencedSpans } from "@shared/outsideData";
 import { afterEach, describe, expect, it } from "vitest";
-import { cleanup, fixture, PLANTED, RUNS } from "../../../../../tests/helpers/githubGatewayHarness";
+import {
+  cleanup,
+  fixture,
+  PLANTED,
+  RUN_LISTING,
+  RUNS,
+} from "../../../../../tests/helpers/githubGatewayHarness";
 import { GITHUB_READ_TOOL } from "../../../pi/forgeTools";
 import { bindTool } from "../../../session/tools";
+import { API_RESPONSE_MAX_BYTES } from "../../api";
 
 afterEach(async () => {
   for (const close of cleanup.splice(0)) await close();
@@ -114,6 +121,54 @@ describe("github_read's fields", () => {
       'fields are dot paths such as user.login, and "user..login" has an empty part.',
     );
     expect(seen).toEqual([]);
+  });
+
+  // INF-8950 finding 4: the cap measured the whole answer before the fields
+  // were kept, so 80 reads that named fields came back at a smaller page and
+  // 22 were refused, and one task made 99 reads to count issues.
+  it("serves a listing over 256 KiB at the asked page in one read once its kept fields fit", async () => {
+    const { read, seen } = await readerOf("task-side-effect");
+    expect(Buffer.byteLength(JSON.stringify(RUN_LISTING(RUNS.slice(0, 100))))).toBeGreaterThan(
+      API_RESPONSE_MAX_BYTES,
+    );
+    const answer = JSON.parse(
+      await read({
+        path: "/repos/octo/meter/actions/runs?per_page=100",
+        fields: ["total_count", "workflow_runs.id", "workflow_runs.conclusion"],
+      }),
+    );
+    expect(answer).toMatchObject({ status: 200, ok: true, requestId: "REQ-1" });
+    expect(answer.note).toBeUndefined();
+    expect(answer.body).toEqual({
+      total_count: 120,
+      workflow_runs: RUNS.slice(0, 100).map(({ id, conclusion }) => ({ id, conclusion })),
+    });
+    expect(answer.nextPath).toBe("/repositories/1296269/actions/runs?per_page=100&page=2");
+    expect(seen.map(({ path }) => path)).toEqual(["/repos/octo/meter/actions/runs?per_page=100"]);
+  });
+
+  it("pages a listing by the size of its kept fields when they still pass 256 KiB", async () => {
+    const { read, seen } = await readerOf("task-side-effect");
+    const text = await read({
+      path: "/repos/octo/meter/actions/runs?per_page=100",
+      fields: ["workflow_runs.id", "workflow_runs.repository"],
+    });
+    const answer = JSON.parse(text);
+    const served = answer.body.workflow_runs.length;
+    const wholeRunsThatFit = RUNS.findIndex(
+      (_, index) =>
+        Buffer.byteLength(JSON.stringify(RUN_LISTING(RUNS.slice(0, index + 1)))) >
+        API_RESPONSE_MAX_BYTES,
+    );
+    expect(served).toBeGreaterThan(wholeRunsThatFit);
+    expect(served).toBeLessThan(100);
+    expect(Buffer.byteLength(text)).toBeLessThanOrEqual(API_RESPONSE_MAX_BYTES);
+    expect(answer.body.workflow_runs.map(({ id }: { id: number }) => id)).toEqual(
+      RUNS.slice(0, served).map(({ id }) => id),
+    );
+    expect(answer.note).toContain("at per_page=100 exceeds the 256 KiB read limit");
+    expect(answer.note).toContain(`GitHub's page at per_page=${served}`);
+    expect(seen.at(-1)?.path).toBe(`/repos/octo/meter/actions/runs?per_page=${served}`);
   });
 
   // An unsafe data reader's fence still holds the kept fields, and its

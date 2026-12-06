@@ -1,0 +1,19 @@
+{
+  "entries": [
+    {
+      "id": "hidden-review-record",
+      "kind": "improvement",
+      "area": "projects",
+      "title": "Careful pull requests on GitHub no longer show a Pipeline section",
+      "body": "When a Careful change's pull request on GitHub carries a review record for the project's checks, the record is now hidden in the description. The Pipeline heading and the lines under it no longer appear on the page, and the checks that read the record still pass.",
+      "noPicture": "The change is on GitHub's pull request page, not in a view of the app.",
+      "docsSite": [
+        "projects"
+      ],
+      "provenance": {
+        "origin": "change"
+      }
+    }
+  ],
+  "exclusions": []
+}

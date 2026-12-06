@@ -2,6 +2,12 @@ import { z } from "zod";
 import { appCostLimitViewSchema, costLimitSchema } from "../costLimit";
 import { dictationSettingsSchema } from "../dictation";
 import { workedOwnThemeSchema } from "../ownColorThemes";
+import {
+  ownListChangeSchema,
+  ownListJoinedSchema,
+  ownListRemovalSchema,
+  ownListSchema,
+} from "../ownList";
 import { panelSettingNamesSchema } from "../panelSettingNames";
 import {
   appearanceSchema,
@@ -119,6 +125,39 @@ export const settingsChannels = {
     reach: "views",
     request: z.tuple([]),
     response: z.strictObject({ themes: z.array(workedOwnThemeSchema) }),
+  },
+  // The person's own styles and color themes, one list kept here and shown by
+  // every window (`shared-own-list.md`; docs/themes.md, "Your own themes").
+  "inf:settings:own-list:get": {
+    effect: "read",
+    surface: "core",
+    reach: "views",
+    request: z.tuple([]),
+    response: ownListSchema,
+  },
+  // Either half replaced whole: the first mate's own-style and own-theme lines.
+  "inf:settings:own-list:set": {
+    effect: "change",
+    surface: "core",
+    reach: "home",
+    request: z.tuple([ownListChangeSchema]),
+    response: ownListSchema,
+  },
+  // Remove in any window's Settings.
+  "inf:settings:own-list:remove": {
+    effect: "change",
+    surface: "core",
+    reach: "views",
+    request: z.tuple([ownListRemovalSchema]),
+    response: ownListSchema,
+  },
+  // A computer's own list joining this one, once, on its first connect after the update.
+  "inf:settings:own-list:join": {
+    effect: "change",
+    surface: "core",
+    reach: "views",
+    request: z.tuple([ownListSchema]),
+    response: ownListJoinedSchema,
   },
   "inf:settings:appearance:set": {
     effect: "change",

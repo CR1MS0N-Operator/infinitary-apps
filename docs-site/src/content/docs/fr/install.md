@@ -1,7 +1,21 @@
 ---
-source: 7d5e8f937191909c
+source:
+  start:
+    "c66c3127740a6480"
+  "#on-a-mac":
+    "41e34bebe6aafab9"
+  "#on-linux":
+    "ecca2a66dbe6c87a"
+  "#on-windows":
+    "58efc96df0345ded"
+  "#on-iphone-and-ipad":
+    "37bf114272f9b390"
+  "#what-you-need":
+    "8edaeb9a7c639d07"
+  "#your-first-launch":
+    "fb31037e15ecc404"
 title: Installer
-description: Téléchargez la version stable d’Infinitary pour Mac, Linux ou Windows, ou demandez une invitation TestFlight privée pour iPhone et iPad.
+description: Téléchargez la version stable d’Infinitary pour Mac, Linux ou Windows, ou obtenez-la pour iPhone et iPad dans l’App Store.
 ---
 
 Téléchargez la version stable d’Infinitary pour [Mac](https://getinfinitary.com/downloads/#macos), [Linux](https://getinfinitary.com/downloads/#linux) ou [Windows](https://getinfinitary.com/downloads/#windows).
@@ -17,7 +31,7 @@ Si vous choisissez plutôt le **ZIP**, ouvrez-le et déplacez l’app Infinitary
 
 Choisissez le paquet **.deb** pour Ubuntu ou Debian, ou le paquet **.rpm** pour Fedora, et ouvrez-le avec l’installateur de logiciels de votre système.
 Pour Arch ou Omarchy, utilisez la recette de paquet Arch ; pour NixOS, utilisez la recette Nix.
-Sur les autres systèmes Linux x64, téléchargez l’**AppImage**, autorisez son exécution comme programme dans les propriétés du fichier, puis ouvrez-la.
+Sur les autres systèmes Linux x64 ou ARM64, téléchargez l’**AppImage**, autorisez son exécution comme programme dans les propriétés du fichier, puis ouvrez-la.
 Une AppImage ne permet pas à votre ordinateur de confirmer que c’est vous, donc les utilisations de secrets par votre équipage n’y peuvent être autorisées que depuis un téléphone ou un Mac qui les approuve ; les paquets .deb, .rpm et Arch vous confirment sur l’ordinateur lui-même.
 
 ## Sous Windows {#on-windows}
@@ -38,14 +52,14 @@ Si votre PC n’a pas Git for Windows, Infinitary propose de l’installer à so
 
 ## Sur iPhone et iPad {#on-iphone-and-ipad}
 
-Infinitary pour iPhone et iPad est en TestFlight privé.
-[Écrivez à help@getinfinitary.com pour demander une invitation](mailto:help@getinfinitary.com?subject=Infinitary%20TestFlight%20request).
+Téléchargez Infinitary pour iPhone et iPad dans l’[App Store](https://apps.apple.com/app/infinitary/id6838484382).
+Pour essayer les nouvelles versions en avance, [écrivez à help@getinfinitary.com pour rejoindre TestFlight](mailto:help@getinfinitary.com?subject=Infinitary%20TestFlight%20request).
 Consultez [iPhone et iPad](/fr/iphone-and-ipad/) pour savoir comment rejoindre votre ordinateur.
 
 ## Ce qu’il vous faut {#what-you-need}
 
 - **Un ordinateur.**
-  Un Mac sous macOS 12 ou plus récent, un ordinateur Linux avec un processeur x64, ou un PC sous Windows 11 avec un processeur x64 (expérimental).
+  Un Mac sous macOS 12 ou plus récent, un ordinateur Linux avec un processeur x64 ou ARM64, ou un PC sous Windows 11 avec un processeur x64 (expérimental).
 - **Un abonnement d’IA.**
   Votre second a besoin d’au moins un abonnement capable de répondre : Codex, Grok, Claude, Kimi Code, Copilot, OpenCode Go, OpenRouter avec une clé d’API, ou Amazon Bedrock avec votre connexion AWS.
 - **Claude Code, pour Claude.**

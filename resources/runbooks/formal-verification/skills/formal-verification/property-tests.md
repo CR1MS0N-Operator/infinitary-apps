@@ -1,6 +1,7 @@
 # Property tests
 
 A property test generates many inputs and checks the rule for each one, in the project's own test runner, against the real code.
+It is the fallback, for a rule no proof, spec check or bounded check applies to, such as one over a wide range of values; the report says why no earlier method applied.
 
 - **The expected answer.** Work it out apart from the code under test: from the rule itself (the parts sum to the total), from a simpler but obviously right version (sorting by a plain comparison), or from a round trip (load after save gives the input). Never compute it with the function under test or a copy of its logic.
 - **Inputs that reach the hard cases.** Generate the shapes real data takes, then widen them to the rule's edges: empty, zero, one, the largest values, repeats, equal keys, unusual characters, every state an object can be in. Too-narrow inputs are the usual way a property test passes while the rule is broken; the break check is how you find out.

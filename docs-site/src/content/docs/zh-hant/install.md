@@ -1,7 +1,21 @@
 ---
-source: 7d5e8f937191909c
+source:
+  start:
+    "c66c3127740a6480"
+  "#on-a-mac":
+    "41e34bebe6aafab9"
+  "#on-linux":
+    "ecca2a66dbe6c87a"
+  "#on-windows":
+    "58efc96df0345ded"
+  "#on-iphone-and-ipad":
+    "37bf114272f9b390"
+  "#what-you-need":
+    "8edaeb9a7c639d07"
+  "#your-first-launch":
+    "fb31037e15ecc404"
 title: 安裝
-description: 下載 Mac、Linux 或 Windows 版的 Infinitary 穩定版，或索取 iPhone 和 iPad 的 TestFlight 私人邀請。
+description: 下載 Mac、Linux 或 Windows 版的 Infinitary 穩定版，或在 App Store 取得 iPhone 和 iPad 版。
 ---
 
 下載 [Mac](https://getinfinitary.com/downloads/#macos)、[Linux](https://getinfinitary.com/downloads/#linux) 或 [Windows](https://getinfinitary.com/downloads/#windows) 版的 Infinitary 穩定版。
@@ -17,7 +31,7 @@ description: 下載 Mac、Linux 或 Windows 版的 Infinitary 穩定版，或索
 
 Ubuntu 或 Debian 請選擇 **.deb** 套件，Fedora 請選擇 **.rpm** 套件，再用系統的軟體安裝程式打開。
 Arch 或 Omarchy 請使用 Arch 套件配方；NixOS 請使用 Nix 配方。
-在其他 x64 Linux 系統上，請下載 **AppImage**，在它的檔案內容中允許它以程式執行，然後打開它。
+在其他 x64 或 ARM64 Linux 系統上，請下載 **AppImage**，在它的檔案內容中允許它以程式執行，然後打開它。
 AppImage 無法讓你的電腦確認是你本人，所以在那裡只能從核准使用機密的手機或 Mac 允許船員使用機密；.deb、.rpm 和 Arch 套件會在電腦本身上確認你本人。
 
 ## 在 Windows 上 {#on-windows}
@@ -38,14 +52,14 @@ Windows 版 Infinitary 是實驗版。
 
 ## 在 iPhone 和 iPad 上 {#on-iphone-and-ipad}
 
-iPhone 和 iPad 版的 Infinitary 目前以私人 TestFlight 提供。
-[寄信到 help@getinfinitary.com 索取邀請](mailto:help@getinfinitary.com?subject=Infinitary%20TestFlight%20request)。
+在 [App Store](https://apps.apple.com/app/infinitary/id6838484382) 取得 iPhone 和 iPad 版 Infinitary。
+想搶先試用新版本，請[寫信到 help@getinfinitary.com 加入 TestFlight](mailto:help@getinfinitary.com?subject=Infinitary%20TestFlight%20request)。
 如何加入你的電腦，請參閱 [iPhone 和 iPad](/zh-hant/iphone-and-ipad/)。
 
 ## 你需要什麼 {#what-you-need}
 
 - **一台電腦。**
-  搭載 macOS 12 或更新版本的 Mac、搭載 x64 處理器的 Linux 電腦，或搭載 x64 處理器的 Windows 11 電腦（實驗版）。
+  搭載 macOS 12 或更新版本的 Mac、搭載 x64 或 ARM64 處理器的 Linux 電腦，或搭載 x64 處理器的 Windows 11 電腦（實驗版）。
 - **一個 AI 訂閱方案。**
   你的大副至少需要一個能回應的訂閱方案：Codex、Grok、Claude、Kimi Code、Copilot、OpenCode Go、搭配 API 金鑰的 OpenRouter，或搭配你 AWS 登入的 Amazon Bedrock。
 - **使用 Claude 需要 Claude Code。**

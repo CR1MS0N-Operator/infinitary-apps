@@ -1,0 +1,19 @@
+{
+  "entries": [
+    {
+      "id": "custom-home-checks",
+      "kind": "improvement",
+      "area": "subscriptions",
+      "title": "Using a custom connection on another computer checks fewer models there",
+      "body": "When you use a Custom API connection on a computer that runs work, or approve it again there, that computer now checks with its own key only the first model your first mate's computer checked. Once that check passes, each other model its own model list names, with the same sizes, keeps the check made on your first mate's computer. A model its list does not name, a server with no model list, or a model whose line differs is still checked there. Each model that kept the check says where it was made in its row.",
+      "picture": {
+        "dark": "custom-home-checks-dark.webp",
+        "light": "custom-home-checks-light.webp",
+        "alt": "A Custom API connection running on another computer: two of its four models show Where its check was made, one opened to Checked on this computer"
+      },
+      "docsSite": ["subscriptions-and-quota"],
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

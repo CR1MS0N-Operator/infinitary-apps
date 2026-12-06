@@ -1,0 +1,20 @@
+{
+  "entries": [
+    {
+      "id": "gap-checklist-question-keys",
+      "kind": "fix",
+      "area": "cards",
+      "title": "The question keys reach a checklist of checks waiting on your approval",
+      "body": "When several checks of a change could not run, their card lists them as one checklist. The keys that step through a card's questions now reach that checklist's first row, where before they said the card asked no questions. Check all still ticks every row. A checklist already on screen picks this up the next time its card changes.",
+      "picture": {
+        "dark": "gap-checklist-question-keys-dark.webp",
+        "light": "gap-checklist-question-keys-light.webp",
+        "alt": "A card listing four checks to accept without live proof, each with a checkbox under a Check all box, its footer reading 1 to answer"
+      },
+      "provenance": {
+        "origin": "change"
+      }
+    }
+  ],
+  "exclusions": []
+}

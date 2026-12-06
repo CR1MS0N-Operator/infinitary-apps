@@ -1,5 +1,29 @@
 ---
-source: 16b2c5123e362abc
+source:
+  start:
+    "5750201927aca9d7"
+  "#a-change-to-a-project":
+    "89232d6daceb8748"
+  "#a-question-answered":
+    "874d102d02fd1a48"
+  "#a-plan-before-building":
+    "cf8a5a58fd5cc4fc"
+  "#research":
+    "906ba319089d713f"
+  "#a-schedule":
+    "09b345b0f338b280"
+  "#a-panel":
+    "77e772fef5b107b7"
+  "#a-subject-learned-across-days":
+    "7c1f1eb180129934"
+  "#a-small-project-for-fun":
+    "6bc246a97c6ec24d"
+  "#a-look-at-a-computer-under-strain":
+    "902958c7348accca"
+  "#a-job-kept-running":
+    "cc1604b082ef3e64"
+  "#the-guidance-behind-these":
+    "13640fdeeae2b303"
 title: 你可以请求什么
 description: 你的大副和船员们能接手的各类请求，每类附一个例子，以及会带回什么。
 ---
@@ -81,7 +105,7 @@ description: 你的大副和船员们能接手的各类请求，每类附一个�
 
 “给我做一个小游戏，让一只猫接住掉下来的鱼。”
 
-大副会把它设为一个独立的项目，放在一张卡片上，由你点击**添加项目**。
+大副会把它设为一个独立的项目，放在一张以你的任务为标题、并将建议设置折叠成一行的卡片上，等你点击**开始**。
 它会建议把项目保存在这台电脑上，并让完成的工作无需询问就合并。
 船员会把它做成一个无需安装就能打开的普通网页。
 它会先玩一遍这个游戏，然后带来一张附有图片和**打开**按钮的便笺。

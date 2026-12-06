@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "batch-stop-cancels-checks",
+      "kind": "improvement",
+      "area": "projects",
+      "title": "Stopping a batch cancels its running checks",
+      "body": "When you stop a batch from the Batches panel or through your first mate, its checks still running on GitHub, GitLab or Bitbucket at bitbucket.org are cancelled, so they stop using the machines that run your checks. If the host refuses, Activity says so and the batch stays stopped.",
+      "noPicture": "The checks are cancelled where the project lives; the Batches panel looks the same after Stop.",
+      "docsSite": ["projects"],
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

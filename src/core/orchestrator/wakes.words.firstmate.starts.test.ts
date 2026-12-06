@@ -90,6 +90,118 @@ const CASES: WordsCases<FirstmateStartWakeKind> = {
         '[fm-op] task 479823ee "Restructure the wakes file", which you started, has not started yet. It waits for Builder, which is out of reach. It never runs on this Mac instead.',
     },
   ],
+  // INF-8950 finding 2: one wake per computer and level a spent allowance stopped starts on.
+  "spent-start": [
+    {
+      name: "a model signed in there has room",
+      wake: {
+        facts: {
+          kind: "spent-start",
+          at: AT,
+          who: "Mac mini",
+          providers: "Claude",
+          level: "hard",
+          resetsAt: AT + 7_200_000,
+          room: ["Claude Haiku 5.5", "GPT-5.5"],
+          tasks: [
+            { ...TASK, key: "INF-2604" },
+            { id: "5e1f0a2c", key: "INF-2605", title: "Port the settings screen" },
+          ],
+        },
+      },
+      words:
+        '[fm-op] Mac mini\'s Claude allowance for hard tasks is spent until 2026-11-05T20:32:08.000Z, so these tasks could not start and are open with nothing running: INF-2604 "Restructure the wakes file", INF-2605 "Port the settings screen". The app put up its own card asking the captain whether to run them on Claude Haiku 5.5 or GPT-5.5 until the reset; the captain\'s choice there also starts later work it stops, so raise no card of your own about it, and start none of them again unless the captain asks you to.',
+    },
+    {
+      // INF-9185 F2, the captain's pick b: with no reset reading, the choice covers only the listed tasks.
+      name: "a model has room and no reading says when it resets",
+      wake: {
+        facts: {
+          kind: "spent-start",
+          at: AT,
+          who: "Mac mini",
+          providers: "Claude",
+          level: "hard",
+          room: ["Claude Haiku 5.5"],
+          tasks: [{ ...TASK, key: "INF-2604" }],
+        },
+      },
+      words:
+        "[fm-op] Mac mini's Claude allowance for hard tasks is spent, so these tasks could not start and are open with nothing running: INF-2604 \"Restructure the wakes file\". The app put up its own card asking the captain whether to run them on Claude Haiku 5.5; no reading says when it resets, so the captain's choice there covers only these tasks, so raise no card of your own about it, and start none of them again unless the captain asks you to.",
+    },
+    {
+      name: "nothing signed in there has room",
+      wake: {
+        facts: {
+          kind: "spent-start",
+          at: AT,
+          who: "This computer",
+          providers: "Claude",
+          level: "hard",
+          room: [],
+          tasks: [{ ...TASK, key: "INF-2604" }],
+        },
+      },
+      words:
+        "[fm-op] This computer's Claude allowance for hard tasks is spent, so these tasks could not start and are open with nothing running: INF-2604 \"Restructure the wakes file\". No other model signed in there has room, and the app's own note says so; raise no card of your own about it. No reading says when it resets; update_task start_now tries one again.",
+    },
+    {
+      name: "the allowance reset before the captain answered",
+      wake: {
+        facts: {
+          kind: "spent-start",
+          at: AT,
+          who: "Mac mini",
+          providers: "Claude",
+          level: "hard",
+          resetsAt: AT + 7_200_000,
+          room: ["Claude Haiku 5.5"],
+          tasks: [{ ...TASK, key: "INF-2604" }],
+          reset: true,
+        },
+      },
+      words:
+        '[fm-op] Mac mini\'s Claude allowance for hard tasks reset. These tasks it stopped are still open with nothing running: INF-2604 "Restructure the wakes file". update_task start_now starts each one you still want.',
+    },
+    {
+      // INF-9185 F4: a later start after Leave them is told on its own, naming the captain's choice.
+      name: "a later start after the captain chose Leave them",
+      wake: {
+        facts: {
+          kind: "spent-start",
+          at: AT,
+          who: "Mac mini",
+          providers: "Claude",
+          level: "hard",
+          resetsAt: AT + 7_200_000,
+          room: ["Claude Haiku 5.5"],
+          tasks: [{ ...TASK, key: "INF-2606" }],
+          left: true,
+        },
+      },
+      words:
+        "[fm-op] Mac mini's Claude allowance for hard tasks is spent until 2026-11-05T20:32:08.000Z, so this task could not start and is open with nothing running: INF-2606 \"Restructure the wakes file\". The captain chose Leave them on the app's card for the work it stops there until the reset, so raise no card of your own about it and start it again only if the captain asks you to.",
+    },
+    {
+      // INF-9362 F34, the captain's pick b: Run on starts only the listed tasks that may use the model.
+      name: "listed tasks the captain's Run on model did not fit",
+      wake: {
+        facts: {
+          kind: "spent-start",
+          at: AT,
+          who: "Mac mini",
+          providers: "Claude",
+          level: "hard",
+          resetsAt: AT + 7_200_000,
+          room: ["Claude Haiku 5.5"],
+          tasks: [{ ...TASK, key: "INF-2607" }],
+          notOn: "Claude Haiku 5.5",
+        },
+      },
+      words:
+        "[fm-op] The captain chose Run on Claude Haiku 5.5 on the app's card for Mac mini's Claude allowance for hard tasks, which is spent until 2026-11-05T20:32:08.000Z, but these tasks it stopped found no room on Claude Haiku 5.5 where they run, such as when their project does not use that model's account, so the app left them on their usual route, open with nothing running: INF-2607 \"Restructure the wakes file\". The app tells you once the allowance resets; raise no card of your own about them, and start none of them again before then unless the captain asks you to.",
+    },
+  ],
   "queued-started": [
     {
       // A start behind the first mate's answer (INF-3060).
@@ -214,6 +326,47 @@ const CASES: WordsCases<FirstmateStartWakeKind> = {
         '[fm-op] the captain queued task 479823ee INF-2696 "Restructure the wakes file". Apply every standing direction that bears on it with update_task (merging, delivery, care, model, runs_on), passing direction with each direction\'s id. Do not start it: the host starts it when its wait ends.',
     },
   ],
+  // The captain's "shouldn't queued starts still go through first mate?" (INF-9500's plan):
+  // the ready sweep's first start asks for the first mate's go, which may hold it only on a
+  // direction about when such work starts.
+  "ready-start": [
+    {
+      name: "its one wording",
+      wake: { facts: { kind: "ready-start", task: { ...TASK, key: "INF-2696" }, at: AT } },
+      words:
+        '[fm-op] queued task 479823ee INF-2696 "Restructure the wakes file" is ready to start for the first time. It shows Starting and waits for you. Apply every standing direction that bears on it with update_task (merging, delivery, care, model, runs_on), passing direction with each direction\'s id, then update_task start_now. Hold it only when a direction says when such work starts: update_task start_policy on-request with that reason, or link it to the task it waits on. If no direction applies, just start_now; a turn that does neither starts it as it is.',
+    },
+  ],
+  // INF-8452, the captain's "assigned to first mate": a start the first mate
+  // did not make hands it the task, with its goal and how it closes.
+  "firstmate-task-handed": [
+    {
+      name: "the captain's Start",
+      wake: {
+        facts: {
+          kind: "firstmate-task-handed",
+          task: { id: "6a0c71d2", key: "INF-8460", title: "Delete the batch repair rule" },
+          goal: "Automation no longer has the rule that started a repair when a merge batch failed.",
+          by: "captain",
+        },
+      },
+      words:
+        '[fm-op] the captain pressed Start on task 6a0c71d2 INF-8460 "Delete the batch repair rule", which is assigned to you. It is yours now and no crewmate starts on it. Its goal: Automation no longer has the rule that started a repair when a merge batch failed. Do it with your own tools, then close it with settle_task done, why finished, with evidence of what you changed and what shows it, and a closing sentence naming it; drop it with update_task drop and a reason when other work covers it.',
+    },
+    {
+      name: "the ready sweep, once its waits closed",
+      wake: {
+        facts: {
+          kind: "firstmate-task-handed",
+          task: { id: "6a0c71d2", key: "INF-8460", title: "Delete the batch repair rule" },
+          goal: "Automation no longer has the rule that started a repair when a merge batch failed.",
+          by: "host",
+        },
+      },
+      words:
+        '[fm-op] task 6a0c71d2 INF-8460 "Delete the batch repair rule", assigned to you, is ready: nothing it waits for is still open. It is yours now and no crewmate starts on it. Its goal: Automation no longer has the rule that started a repair when a merge batch failed. Do it with your own tools, then close it with settle_task done, why finished, with evidence of what you changed and what shows it, and a closing sentence naming it; drop it with update_task drop and a reason when other work covers it.',
+    },
+  ],
   "build-row-filed": [
     {
       name: "kept for later",
@@ -224,11 +377,13 @@ const CASES: WordsCases<FirstmateStartWakeKind> = {
           reader: { id: TASK.id, key: "INF-2696" },
           issue: 7,
           url: "https://github.com/octo/meter/issues/7",
+          offer: "reproduce",
+          choice: "later",
           start: false,
         },
       },
       words:
-        "[fm-op] the captain filed a Build row from INF-2696's approval card as INF-2697, kept for later: work on issue #7, https://github.com/octo/meter/issues/7, which the app read open where the project lives. That address is the app's own reading, never the reader's words; INF-2697's brief does not carry it.",
+        "[fm-op] the captain filed an offer row from INF-2696's approval card as INF-2697, offer reproduce with choice later, kept for later: work on issue #7, https://github.com/octo/meter/issues/7, which the app read open where the project lives. That address is the app's own reading, never the reader's words; INF-2697's brief does not carry it.",
     },
     {
       name: "Start now",
@@ -239,11 +394,33 @@ const CASES: WordsCases<FirstmateStartWakeKind> = {
           reader: { id: TASK.id, key: "INF-2696" },
           issue: 7,
           url: "https://github.com/octo/meter/issues/7",
+          offer: "plan",
+          choice: "start",
           start: true,
         },
       },
       words:
-        "[fm-op] the captain filed a Build row from INF-2696's approval card as INF-2697, and chose Start now: work on issue #7, https://github.com/octo/meter/issues/7, which the app read open where the project lives. That address is the app's own reading, never the reader's words; INF-2697's brief does not carry it.",
+        "[fm-op] the captain filed an offer row from INF-2696's approval card as INF-2697, offer plan with choice start, to start now: work on issue #7, https://github.com/octo/meter/issues/7, which the app read open where the project lives. That address is the app's own reading, never the reader's words; INF-2697's brief does not carry it.",
+    },
+    {
+      // INF-8353's fix, part 1: the reader came from a rule's run, so the
+      // filing names the rule whose prompt says how its tasks are filed.
+      name: "from a reader an automation's run started",
+      wake: {
+        facts: {
+          kind: "build-row-filed",
+          task: { id: "b9299a73", key: "INF-2697" },
+          reader: { id: TASK.id, key: "INF-2696" },
+          issue: 7,
+          url: "https://github.com/octo/meter/issues/7",
+          offer: "reproduce",
+          choice: "later",
+          rule: { id: "5f1c2b7e-intake", name: "Outside intake" },
+          start: false,
+        },
+      },
+      words:
+        "[fm-op] the captain filed an offer row from INF-2696's approval card as INF-2697, offer reproduce with choice later, kept for later: work on issue #7, https://github.com/octo/meter/issues/7, which the app read open where the project lives. That address is the app's own reading, never the reader's words; INF-2697's brief does not carry it. INF-2697's work came from a run of the automation \"Outside intake\" (rule 5f1c2b7e-intake). Follow that rule's prompt for it; if the prompt is not in your context whole, read it first with app_state read automation.rule, args {\"id\":\"5f1c2b7e-intake\"}.",
     },
   ],
   "event-watch-gone": [
@@ -495,8 +672,7 @@ const CASES: WordsCases<FirstmateStartWakeKind> = {
           model: "claude-fable-5-2",
         },
       },
-      words:
-        '[fm-op] queued task 479823ee INF-2696 "Restructure the wakes file" was asked to run on claude-fable-5-2, and no computer it may run on serves it now, as far as their models could be read, so it waits instead of starting on another model. Ask the captain on a card whether to keep waiting for claude-fable-5-2, such as until they sign in to it on a computer, or to run it on another model: on their words, update_task override_model_id names the model they choose, or clears it with an empty value so the app picks, with start_now.',
+      words: `[fm-op] queued task 479823ee INF-2696 "Restructure the wakes file" was asked to run on claude-fable-5-2, and no computer it may run on serves it now, as far as their models could be read, so it waits instead of starting on another model. When claude-fable-5-2 is no model's key but an everyday name that fits one placed model in models_by_intelligence_bucket better than any other, or, when no placed model fits, one off model in app_state read models.offered better than any other, set that key with update_task override_model_id and start_now without asking. Otherwise, as when claude-fable-5-2 is itself a model's key, two models fit it equally or none does, ask the captain on a card whether to keep waiting for claude-fable-5-2, such as until they sign in to it on a computer, or to run it on another model: on their words, update_task override_model_id names the model they choose, or clears it with an empty value so the app picks, with start_now.`,
     },
   ],
   "computer-left-out": [

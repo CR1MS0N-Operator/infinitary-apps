@@ -1,0 +1,19 @@
+{
+  "entries": [
+    {
+      "id": "phone-picture-sets",
+      "kind": "improvement",
+      "area": "devices",
+      "title": "Send a whole set of photos from your iPhone or iPad, and photos to a crewmate",
+      "body": "On your iPhone or iPad, a message, a reply under a card and a card's choice now take photos up to 25 MB together instead of four. A task's Crewmate tab gets Photos beside its box too, so you can hand the crewmate photos, with or without words. Both need Infinitary updated where your first mate lives; until then the phone takes four photos per message and the Crewmate tab takes words only.",
+      "picture": {
+        "dark": "phone-picture-sets-dark.webp",
+        "light": "phone-picture-sets-light.webp",
+        "alt": "A task's Crewmate tab on an iPad with a photo waiting above its message box, the Photos button at the start of the box and words typed beside it"
+      },
+      "docsSite": ["iphone-and-ipad"],
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

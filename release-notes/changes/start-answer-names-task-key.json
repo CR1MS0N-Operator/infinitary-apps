@@ -1,0 +1,14 @@
+{
+  "entries": [
+    {
+      "id": "start-answer-names-task-key",
+      "kind": "fix",
+      "area": "firstmate",
+      "title": "Your first mate tells you the right key for work it starts",
+      "body": "When your first mate starts a task, it now learns the task's key and title right away, so the key it tells you is the one the task has. It can also redirect or stop a task you name by its key.",
+      "noPicture": "This changes what the first mate knows and which task names it accepts, not any view.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

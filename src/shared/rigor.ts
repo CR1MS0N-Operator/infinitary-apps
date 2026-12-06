@@ -16,8 +16,9 @@ export type Rigor = z.infer<typeof rigorSchema>;
 /**
  * Everything the derivation is made from. Each field is a fact the host
  * holds at dispatch: whether the work is gated, the captain's own words on
- * care (`rigor_ask`), and a rigor the repository itself declares
- * (`repos.rigor`, migration 36 - set by talking through `app_change project-settings`;
+ * care (`rigor_ask`), and a rigor the repository itself declares: the one
+ * its own applied `.infinitary/settings.json` sets, else `repos.rigor`
+ * (migration 36 - set by talking through `app_change project-settings`;
  * null = derive). Nothing else moves the rigor (captain ruling,
  * 2026-09-19): not the intelligence tier, not the kind, and not an
  * escalation - rejecting a result routes a stronger model, never more

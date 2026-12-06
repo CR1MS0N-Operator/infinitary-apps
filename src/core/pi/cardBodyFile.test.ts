@@ -28,7 +28,10 @@ it("bounds encoded reads and refuses invalid UTF-8 without changing the characte
   await writeFile(path, body);
   expect(await readCardBodyFile(path, dir)).toBe(body);
   await writeFile(path, `${body}界`);
-  await expect(readCardBodyFile(path, dir)).rejects.toThrow(/too large/);
+  // INF-9094 part 4: prints the measured byte size beside the byte and 64 KB character limits.
+  await expect(readCardBodyFile(path, dir)).rejects.toThrow(
+    "196,611 bytes, over the 196,608-byte file limit for a 65,536-character (64 KB) card body",
+  );
   await writeFile(path, Buffer.from([0xc3, 0x28]));
   await expect(readCardBodyFile(path, dir)).rejects.toThrow(/UTF-8/);
 });

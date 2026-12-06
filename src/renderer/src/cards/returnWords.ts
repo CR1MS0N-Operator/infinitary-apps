@@ -22,6 +22,7 @@ export async function returnWordsOf(
     return (
       (now.replyImages[cardId]?.length ?? 0) > 0 ||
       (now.replyPastes[cardId]?.length ?? 0) > 0 ||
+      (now.replyFiles[cardId]?.length ?? 0) > 0 ||
       (now.replyNotes[cardId]?.length ?? 0) > 0
     );
   };

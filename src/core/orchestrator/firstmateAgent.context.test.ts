@@ -454,6 +454,42 @@ describe("INF-1712: a context carries what changed, and a fold reads open work b
     expect(JSON.stringify(fourth)).not.toContain("Always squash-merge.");
   });
 
+  // INF-8684's fix 2, the captain's pick "Send only the changed open_asks rows
+  // on each wake, as crew and cards already are": an open message that did not
+  // change is not sent again, and one that ended goes as its id, removed.
+  it("sends an open message once, then only when it changes or ends", async () => {
+    const fixture = setup({
+      seedTasks: [{ id: "t1", title: "Steady the meter", status: "running" }],
+    });
+    const { tasks } = fixture;
+    for (const id of ["ask-0", "ask-1", "ask-2"]) {
+      tasks.capture.openAsk({ id, text: `Keep the meter steady (${id})` });
+      tasks.capture.attachAsk(id, "t1", "tool:steer_crewmate");
+      tasks.capture.closeAsk(id, "closed");
+    }
+    const asksOf = (context: Record<string, unknown>) => context.open_asks as unknown;
+    const first = await turn(fixture, "what is open?");
+    expect(first.delivery).toBe(DELIVERY_COMPLETE);
+    expect(asksOf(first)).toEqual(
+      expect.arrayContaining(
+        ["ask-0", "ask-1", "ask-2"].map((id) =>
+          expect.objectContaining({ ask_id: id, state: "working" }),
+        ),
+      ),
+    );
+    expect(String(first.open_asks_note)).toContain("open_work reads every one");
+
+    const second = await turn(fixture, "and now?");
+    expect(second.delivery).toBe(DELIVERY_CHANGES);
+    expect(JSON.stringify(asksOf(second) ?? {})).not.toMatch(/ask-[012]/);
+    expect(second).not.toHaveProperty("open_asks_note");
+
+    tasks.capture.markAnswered("ask-1", null);
+    const third = await turn(fixture, "anything new?");
+    expect((asksOf(third) as { removed?: string[] }).removed).toContain("ask-1");
+    expect(JSON.stringify(asksOf(third))).not.toMatch(/ask-[02]/);
+  });
+
   it("re-serves everything after a fold, with the recovery, until an input carrying it is read", async () => {
     const fixture = setup({
       seedTasks: [{ id: "t1", title: "Steady the meter", status: "running" }],
@@ -637,7 +673,7 @@ describe("INF-1712: a context carries what changed, and a fold reads open work b
     const current = overview.asks[count];
     expect(current).toMatchObject({ state: IN_TURN, words: "what is open?" });
     expect(
-      (decodeContext(agent.buildContextBlock()).open_asks as { asks: unknown[] }).asks,
+      decodeContext(agent.buildContextBlock()).open_asks as unknown as unknown[],
     ).toContainEqual(expect.objectContaining({ ask_id: current.ask_id, state: IN_TURN }));
     expect(overview.asks[0].ask_id).toBe("ask-0");
     expect(overview.asks[0].words).toMatch(/^Message 0: keep the meter steady/);
@@ -657,6 +693,36 @@ describe("INF-1712: a context carries what changed, and a fold reads open work b
       waits_on: "its author's answer",
       unanswered: replied,
     });
+
+    // INF-8684 fix 1: a fold reads the index, one short row per message and
+    // card, while the overview and each whole message or card stay a read away.
+    const indexText = textOf(await read?.execute("i1", { index: true }));
+    const indexRows = indexText
+      .split("\n")
+      .filter((line) => line.startsWith("{"))
+      .map((line) => JSON.parse(line));
+    expect(indexText).toContain(`asks (${count + 1}):`);
+    expect(indexText).toContain("cards (2):");
+    expect(indexRows[0]).toEqual({
+      ask_id: "ask-0",
+      sent: overview.asks[0].sent,
+      words: "Message 0: keep the meter steady keep the meter steady keep the meter steady kee…",
+      whole: "ask ask-0",
+      state: overview.asks[0].state,
+      tasks: 1,
+    });
+    expect(indexRows.find((row) => row.card_id === "card-t1-1")).toEqual({
+      card_id: "card-t1-1",
+      kind: cards.find((card) => card.card_id === "card-t1-1")?.kind,
+      task: tasks.get("t1")?.key,
+      title: "Which retry?",
+      waits_on: "its author's answer",
+    });
+    expect(indexRows).toHaveLength(count + 1 + 2);
+    expect(indexText.length * 3).toBeLessThan(textOf(await read?.execute("o1b", {})).length);
+    expect(textOf(await read?.execute("i2", { index: true, card: "card-t1-1" }))).toBe(
+      "Read one: ask, card or index.",
+    );
 
     const whole = jsonOf(textOf(await read?.execute("o2", { ask: "ask-3" })));
     expect(whole).toMatchObject({

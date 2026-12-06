@@ -7,8 +7,14 @@ import type {
   TaskMoveFrom,
 } from "@shared/cards";
 import { softHoldWords } from "@shared/holds";
-import { FSEVENTSD_RESTART_OP } from "@shared/hostOps";
+import {
+  FSEVENTSD_AUTO_OFF_OP,
+  FSEVENTSD_AUTO_RESTART_OP,
+  FSEVENTSD_RESTART_OP,
+} from "@shared/hostOps";
 import * as m from "@shared/i18n/messages.generated";
+import { said, saidLine } from "@shared/i18n/said";
+import { slotSchema } from "@shared/modelSlots";
 import { TASK_CARD_VIA } from "@shared/provenance";
 import {
   closeDoneClosedRefusal,
@@ -21,6 +27,7 @@ import {
   dropMissingRefusal,
   dropStartedRefusal,
 } from "@shared/recordDrop";
+import { assignedToFirstmate } from "@shared/routingPolicy";
 import {
   queueMissingRefusal,
   queueStartedBacklogRefusal,
@@ -29,12 +36,16 @@ import {
 import { isUnstartedWork } from "@shared/tasks";
 import { FIRSTMATE_RECIPIENT } from "../storage/inboxStore";
 import type { TaskRecord } from "../storage/taskRecords";
+import { FIRSTMATE_TASK_CLOSE_WORDS } from "../tasks/firstmateTasks";
 import { TaskService } from "../tasks/taskService";
+import { QUEUED_GO_LINE } from "../tasks/taskStarts";
 import { CardChoiceUnavailableError } from "./cardActions";
+import { cardQuestionHolds, unreadFirstmateChoices } from "./cardHeldStart";
 import type { CrewCore } from "./crewCore";
 import type { InterruptSource } from "./crewRuntime";
 import type { PluginConsentHandler, ProjectSetupHandler } from "./crewSupervisorOptions";
 import { stallCardId } from "./idleLadder";
+import { awaitsGo } from "./readyGo";
 import { describeStatus } from "./settleService";
 import { planUnfiledWake } from "./startWakes";
 
@@ -84,14 +95,26 @@ export function backlogLeftLine(actor: "captain" | "firstmate"): string {
  */
 export class HostOps {
   /**
-   * Starts the captain pressed that wait for the Firstmate to apply his
-   * standing directions: the wake's inbox row, and where the press came from
-   * so the history still records it as his. The row is the saved copy, so a
+   * Starts that wait for the Firstmate to apply the captain's standing
+   * directions - the captain's press, or a queued task's first start from
+   * the ready sweep: the wake's inbox row, and where a press came from so
+   * the history still records it as his. The row is the saved copy, so a
    * quit loses nothing (`resumePendingStarts`).
    */
   readonly pendingStarts = new Map<
     string,
-    { rowId: number; from?: typeof TASK_CARD_VIA; panel?: string }
+    {
+      rowId: number;
+      from?: typeof TASK_CARD_VIA;
+      panel?: string;
+      /**
+       * The ready sweep's first start, not the captain's press
+       * (`askFirstmateForGo`): the first mate may hold it, and its start
+       * is the crew's. `waits` are its unfinished waits when it asked, so a
+       * wait the first mate adds is told apart from one an approval answers.
+       */
+      ready?: { waits: string[] };
+    }
   >();
   private pendingStartsResumed = false;
   /** Charted starts requested and not yet claimed. A drop in that window refuses. */
@@ -104,10 +127,25 @@ export class HostOps {
   } | null = null;
   private secretsDecision: ((offer: string) => Promise<void>) | undefined;
   private eventScreen: ((arg: string | undefined) => void) | undefined;
+  private declineOffer: ((arg: string | undefined) => void) | undefined;
 
   /** The event screen's offer card turns the screen on (docs/automation.md, "Offering the screen"). */
   setEventScreen(turnOn: (arg: string | undefined) => void): void {
     this.eventScreen = turnOn;
+  }
+
+  /** App-raised offer cards record a no across restarts (`OfferAnswers`, INF-9313 part 2). */
+  setDeclineOffer(decline: (arg: string | undefined) => void): void {
+    this.declineOffer = decline;
+  }
+
+  /** A move that threw, said on the task's own row. */
+  private couldNotMove(taskId: string, error: unknown): void {
+    this.core.options.broadcastEvent({
+      type: "firstmate_note",
+      text: `The task could not move: ${error instanceof Error ? error.message : String(error)}`,
+      taskId,
+    });
   }
 
   /** Only an app-authored Secrets card can spend its private, one-use offer. */
@@ -116,16 +154,32 @@ export class HostOps {
   }
 
   private fseventsd:
-    | { check: (id: string | undefined) => void; start: (id: string | undefined) => void }
+    | {
+        check: (id: string | undefined, automatic?: boolean) => void;
+        start: (id: string | undefined, automatic?: boolean) => void;
+      }
     | undefined;
 
   setFseventsd(handler: NonNullable<HostOps["fseventsd"]>): void {
     this.fseventsd = handler;
   }
 
-  checkFseventsd(id: string | undefined): void {
+  checkFseventsd(id: string | undefined, automatic = false): void {
     if (!this.fseventsd) throw new Error(m.fseventsdReadingChanged());
-    this.fseventsd.check(id);
+    this.fseventsd.check(id, automatic);
+  }
+
+  private fseventsdOff:
+    | { check: (id: string | undefined) => void; start: (id: string | undefined) => void }
+    | undefined;
+
+  setFseventsdOff(handler: NonNullable<HostOps["fseventsdOff"]>): void {
+    this.fseventsdOff = handler;
+  }
+
+  checkFseventsdOff(id: string | undefined): void {
+    if (!this.fseventsdOff) throw new Error(m.fseventsdOffChanged());
+    this.fseventsdOff.check(id);
   }
 
   private projectSetup: ProjectSetupHandler | null = null;
@@ -155,6 +209,12 @@ export class HostOps {
       case FSEVENTSD_RESTART_OP:
         void this.fseventsd?.start(effect.arg);
         return {};
+      case FSEVENTSD_AUTO_RESTART_OP:
+        void this.fseventsd?.start(effect.arg, true);
+        return {};
+      case FSEVENTSD_AUTO_OFF_OP:
+        void this.fseventsdOff?.start(effect.arg);
+        return {};
       case "secrets-decision":
         if (effect.arg) void this.secretsDecision?.(effect.arg);
         return {};
@@ -183,6 +243,12 @@ export class HostOps {
         return {};
       case "move-flagship":
         if (effect.arg) this.core.hooks().moveFlagship?.(effect.arg);
+        return {};
+      case "decline-move-back":
+        this.core.hooks().declineMoveBack?.();
+        return {};
+      case "decline-offer":
+        this.declineOffer?.(effect.arg);
         return {};
       case "try-again":
         if (effect.arg) this.core.hooks().tryAgain?.(effect.arg);
@@ -246,13 +312,67 @@ export class HostOps {
           if (!answer.ok)
             this.core.options.broadcastEvent({ type: "firstmate_note", text: answer.text, taskId });
         };
-        void moved.then(answered).catch((error) => {
+        void moved.then(answered).catch((error) => this.couldNotMove(taskId, error));
+        return {};
+      }
+      case "switch-claude-account": {
+        // The switch card's Move / Make active: for a one-active provider,
+        // `activateOneActive` owns the whole switch (pin, seat, and moving
+        // started tasks with queueIfBusy). For Claude (spread), each idle task
+        // the card names, still on the spent account, reopens on the other one
+        // when Use on allows it.
+        const [from, to, named] = effect.arg?.split(":") ?? [];
+        if (!from || !to) return {};
+        if (named === undefined) {
           this.core.options.broadcastEvent({
             type: "firstmate_note",
-            text: `The task could not move: ${error instanceof Error ? error.message : String(error)}`,
-            taskId,
+            ...saidLine(said("cardClaudeSwitchOutdated")),
           });
-        });
+          return {};
+        }
+        const listed = new Set(named.split(","));
+        const moveClaudeTasks = () => {
+          for (const record of this.core.options.tasks.listActive()) {
+            if (!listed.has(record.id)) continue;
+            if (this.core.ladder.accountOf(record.id) !== from) continue;
+            if (this.core.options.accounts?.allowsTask?.(to, record.id) === false) continue;
+            void this.core.moves
+              .switchAccount(record.id, to)
+              .then((answer) => {
+                if (!answer.ok)
+                  this.core.options.broadcastEvent({
+                    type: "firstmate_note",
+                    ...saidLine(answer.said),
+                    taskId: record.id,
+                  });
+              })
+              .catch((error) => this.couldNotMove(record.id, error));
+          }
+        };
+        const activate = this.core.options.accounts?.activateOneActive;
+        if (activate) {
+          void activate(to, from)
+            .then((handled) => {
+              if (!handled) moveClaudeTasks();
+            })
+            .catch((error) => {
+              this.core.options.broadcastEvent({
+                type: "firstmate_note",
+                text: error instanceof Error ? error.message : String(error),
+              });
+            });
+        } else {
+          moveClaudeTasks();
+        }
+        return {};
+      }
+      case "spent-start-answer": {
+        // The spent-start card's choice (`SpentStarts`): `arg` is the
+        // computer, the level and the model to run its work on until the
+        // reset, empty for Leave them.
+        const [deviceId, bucket, model] = effect.arg?.split("|") ?? [];
+        const level = slotSchema.safeParse(bucket);
+        if (level.success) this.core.starts.spent.answer(deviceId ?? "", level.data, model ?? "");
         return {};
       }
       case "continue-task":
@@ -626,6 +746,15 @@ export class HostOps {
     audience: "tool" | "captain",
     handle = `${record.key || record.id} "${record.title}"`,
   ): string | undefined {
+    if (
+      record.status === "open" &&
+      assignedToFirstmate(record) &&
+      this.core.options.tasks.starts.handedToFirstmate(record.id)
+    )
+      return audience === "captain"
+        ? m.taskStartWithFirstmate({ task: handle })
+        : // i18n-exempt: served to the first mate's start tools, never shown to a person
+          `${handle} is assigned to you and was handed to you already; no crewmate starts on it. ${FIRSTMATE_TASK_CLOSE_WORDS}`;
     if (record.status !== "open" || record.kind !== "work") {
       return `Cannot start ${handle} now: it is ${describeStatus(record)}, not queued work.${record.status === "dropped" ? (audience === "tool" ? " On the captain’s request, use update_task start_again to create a replacement." : " Use Start again on its record to create a replacement.") : ""}`;
     }
@@ -653,6 +782,9 @@ export class HostOps {
   ): number | null {
     const record = this.core.options.tasks.get(taskId);
     if (!record) return null;
+    // Queuing is the captain's go: the sweep that starts it asks no one again.
+    if (move === "queue")
+      this.core.options.tasks.starts.recordGo(taskId, "captain", QUEUED_GO_LINE, false);
     const savedPlan = move === "start" ? this.unfiledPlanOf(record) : undefined;
     const id = this.core.hooks().notifyOp(
       {
@@ -672,6 +804,107 @@ export class HostOps {
       taskId,
     );
     return typeof id === "number" ? id : null;
+  }
+
+  /**
+   * The ready sweep's first start of a queued task waits for the
+   * Firstmate's go, as the captain's Start does (docs/task-graph.md, "A
+   * queued task's go"): Starting on its tile and one `ready-start` wake,
+   * whose row is the saved copy. A Firstmate that cannot answer - a paused
+   * seat or a lane in a provider outage, both typed facts - leaves the
+   * start to go on as it is, said on Activity (the captain's answer to the
+   * plan's question 1). True when the start now waits for the Firstmate.
+   */
+  askFirstmateForGo(record: TaskRecord): boolean {
+    const hooks = this.core.hooks();
+    if (!hooks.firstmateCannotAnswer) return false;
+    // After a quit, a saved row is this start's wake: it is not sent twice.
+    this.restoreSavedStarts();
+    if (this.pendingStarts.has(record.id)) return true;
+    // The captain's pick on its review: while the first mate's own card asks
+    // about the task, or the answer is unread, it stays queued, asked nothing.
+    if (this.cardQuestionHolds(record.id)) return true;
+    const cannot = hooks.firstmateCannotAnswer();
+    if (cannot) {
+      this.sayStartedAsIs(record.id, cannot);
+      return false;
+    }
+    // An opened gate - a set start time, a quota reset - is spent by this
+    // ask, and the task follows the ready query from here, as start_now's
+    // start does: the sweep's gate cases start it whatever its policy or
+    // waits say, so a hold would never hold and the ask would repeat.
+    if (record.gate) this.core.options.tasks.placement.setGate(record.id, null);
+    if (record.startPolicy !== "when-ready")
+      this.core.options.tasks.updateFields(record.id, { startPolicy: "when-ready" }, "host");
+    const waits = this.unfinishedWaits(record.id);
+    const id = this.core.hooks().notifyOp(
+      {
+        facts: {
+          kind: "ready-start",
+          task: { id: record.id, key: record.key || record.id, title: record.title },
+          at: this.core.now(),
+          waits,
+        },
+      },
+      "agent",
+      record.id,
+    );
+    if (typeof id !== "number") return false;
+    this.pendingStarts.set(record.id, { rowId: id, ready: { waits } });
+    this.core.options.tasks.starts.beginStartAttempt(record.id);
+    return true;
+  }
+
+  /**
+   * Whether the ready sweep's first start of this task will wait for the
+   * Firstmate's go, so the answer that filed it says so (`awaitsGo`).
+   */
+  readyStartAsks(record: TaskRecord): boolean {
+    const cannotAnswer = this.core.hooks().firstmateCannotAnswer;
+    return (
+      cannotAnswer !== undefined &&
+      cannotAnswer() === undefined &&
+      awaitsGo(this.core, record) &&
+      !this.cardQuestionHolds(record.id)
+    );
+  }
+
+  /** Whether the captain's own Start waits for the Firstmate on this task. */
+  captainStartPending(taskId: string): boolean {
+    const pending = this.pendingStarts.get(taskId);
+    return pending !== undefined && !pending.ready;
+  }
+
+  /**
+   * Whether the ready sweep's start still stands: the Firstmate left the
+   * task as it found it. A move to on-request, a wait it added or a hold is
+   * its hold, an open question card about it holds it for the captain, and
+   * a close or a start already ended it.
+   */
+  private stillReady(taskId: string, asked: { waits: string[] }): boolean {
+    const record = this.core.options.tasks.get(taskId);
+    if (record?.status !== "open" || record.kind !== "work") return false;
+    if (record.startPolicy !== "when-ready" || record.gate) return false;
+    if (this.unfinishedWaits(taskId).some((wait) => !asked.waits.includes(wait))) return false;
+    return !this.cardQuestionHolds(taskId);
+  }
+
+  /** The tasks a task still waits on: its `blocks` links from work not done. */
+  private unfinishedWaits(taskId: string): string[] {
+    return this.core.options.tasks.graph
+      .blockers(taskId)
+      .filter((blocker) => blocker.status !== "done")
+      .map((blocker) => blocker.id);
+  }
+
+  /** The card-question hold, read for a start nobody pressed (`cardQuestionHolds`). */
+  private cardQuestionHolds(taskId: string): boolean {
+    return cardQuestionHolds(
+      taskId,
+      this.core.cards,
+      this.core.options.tasks,
+      unreadFirstmateChoices(this.core.options.inbox),
+    );
   }
 
   /**
@@ -708,6 +941,8 @@ export class HostOps {
   askFirstmateFirst(record: TaskRecord, from?: typeof TASK_CARD_VIA, panel?: string): boolean {
     const hooks = this.core.hooks();
     if (!hooks.firstmateCannotAnswer) return false;
+    this.restoreSavedStarts();
+    if (this.pendingStarts.has(record.id)) return true;
     const cannot = hooks.firstmateCannotAnswer();
     // A saved plan's build never starts whole: its Start waits for the first mate's start_plan.
     if (cannot && !this.unfiledPlanOf(record)) {
@@ -726,13 +961,11 @@ export class HostOps {
   }
 
   private sayStartedAsIs(taskId: string, why: string): void {
-    this.core.options.tasks.note(
-      taskId,
-      `started without applying your standing directions: ${why}`,
-      {
-        news: true,
-      },
-    );
+    const text = `started without applying your standing directions: ${why}`;
+    // The first start's go is this line; a later Start only says it.
+    if (!this.core.options.tasks.starts.hadGo(taskId))
+      this.core.options.tasks.starts.recordGo(taskId, "as-is", { text }, true);
+    else this.core.options.tasks.note(taskId, text, { news: true });
   }
 
   private startPendingAsIs(taskId: string, why: string): void {
@@ -740,6 +973,15 @@ export class HostOps {
     if (!pending) return;
     this.pendingStarts.delete(taskId);
     this.core.options.tasks.starts.clearStartAttempt(taskId);
+    if (pending.ready) {
+      // The Firstmate's hold stands; anything else starts as the sweep would have.
+      if (!this.stillReady(taskId, pending.ready)) return;
+      this.sayStartedAsIs(taskId, why);
+      void this.core.starts.dispatchQueuedTask(taskId).catch((caught: unknown) => {
+        console.warn("[crew] a queued start without its go failed:", caught);
+      });
+      return;
+    }
     const record = this.core.options.tasks.get(taskId);
     const plan = record ? this.unfiledPlanOf(record) : undefined;
     if (record && plan) {
@@ -802,35 +1044,52 @@ export class HostOps {
    * is gone begins as it is. Run on the shared tick.
    */
   resumePendingStarts(): void {
-    const rows = () => [
-      ...this.core.options.inbox.allFor(FIRSTMATE_RECIPIENT),
-      ...this.core.options.inbox.inFlight(FIRSTMATE_RECIPIENT),
-    ];
-    if (!this.pendingStartsResumed) {
-      this.pendingStartsResumed = true;
-      for (const row of rows()) {
-        const facts = row.facts as
-          | { kind?: string; move?: string; task?: { id: string }; from?: string; panel?: string }
-          | undefined;
-        if (facts?.kind !== "captain-start" || facts.move !== "start" || !facts.task) continue;
-        const record = this.core.options.tasks.get(facts.task.id);
-        if (
-          record?.status !== "open" ||
-          record.kind !== "work" ||
-          this.pendingStarts.has(record.id)
-        )
-          continue;
-        this.pendingStarts.set(record.id, {
-          rowId: row.id,
-          ...(facts.from === TASK_CARD_VIA ? { from: TASK_CARD_VIA } : {}),
-          ...(facts.panel ? { panel: facts.panel } : {}),
-        });
-        this.core.options.tasks.starts.beginStartAttempt(record.id);
-      }
-    }
+    this.restoreSavedStarts();
     for (const [taskId, pending] of [...this.pendingStarts]) {
       if (this.core.options.inbox.get(pending.rowId)) continue;
       this.startPendingAsIs(taskId, "your first mate's request for it was lost");
+    }
+  }
+
+  /**
+   * Once per launch, before any start of this launch waits for the
+   * Firstmate, so it never brings back one this launch already ended: each
+   * saved `captain-start {move: "start"}` and `ready-start` row on the
+   * Firstmate's lane holds its task as Starting again.
+   */
+  private restoreSavedStarts(): void {
+    if (this.pendingStartsResumed) return;
+    this.pendingStartsResumed = true;
+    const rows = [
+      ...this.core.options.inbox.allFor(FIRSTMATE_RECIPIENT),
+      ...this.core.options.inbox.inFlight(FIRSTMATE_RECIPIENT),
+    ];
+    for (const row of rows) {
+      const facts = row.facts as
+        | {
+            kind?: string;
+            move?: string;
+            task?: { id: string };
+            from?: string;
+            panel?: string;
+            waits?: string[];
+          }
+        | undefined;
+      const ready = facts?.kind === "ready-start";
+      if (!facts?.task || !(ready || (facts.kind === "captain-start" && facts.move === "start")))
+        continue;
+      const record = this.core.options.tasks.get(facts.task.id);
+      if (record?.status !== "open" || record.kind !== "work" || this.pendingStarts.has(record.id))
+        continue;
+      this.pendingStarts.set(record.id, {
+        rowId: row.id,
+        ...(facts.from === TASK_CARD_VIA ? { from: TASK_CARD_VIA } : {}),
+        ...(facts.panel ? { panel: facts.panel } : {}),
+        // The waits it had when asked; a row saved before they were kept
+        // counts the waits it has now.
+        ...(ready ? { ready: { waits: facts.waits ?? this.unfinishedWaits(record.id) } } : {}),
+      });
+      this.core.options.tasks.starts.beginStartAttempt(record.id);
     }
   }
 

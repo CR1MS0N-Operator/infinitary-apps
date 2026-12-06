@@ -1,6 +1,7 @@
 import { fileSizeWords } from "@shared/attachments";
 import type { CardFile, SavedCardFiles } from "@shared/cardFiles";
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { languageLocale } from "@shared/i18n/current";
+import { type RefObject, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Button, MicroLabel } from "../design";
 import {
   CARD_FILE_WORDS,
@@ -39,7 +40,9 @@ const OPEN_ROWS = 6;
  * and the body's frame never sees it.
  *
  * Five or more files fold: the first three in the crewmate's order, then a
- * counting row with Show all and Save all. Show all opens every row in a
+ * counting row with Show all and Save all. In a card whose body would
+ * scroll with those rows whole, two or more files fold to that counting
+ * row alone, which names them all (#627). Show all opens every row in a
  * list that scrolls after six; the counting row stays below it with Show
  * fewer. Save all saves every file into one new folder in Downloads named
  * `folderName`, the task's title. A revision's new list folds again.
@@ -99,8 +102,10 @@ function CardFileList({
     };
   }, [cardId, files]);
   const list = useRef<HTMLDivElement>(null);
-  const folds = files.length > FOLD_AT;
-  const shown = folds && !open ? files.slice(0, SHOWN_FOLDED) : files;
+  const root = useRef<HTMLDivElement>(null);
+  const short = useBodyWouldScroll(root, files.length > 1, open);
+  const folds = short || files.length > FOLD_AT;
+  const shown = folds && !open ? files.slice(0, short ? 0 : SHOWN_FOLDED) : files;
   // The open list stops growing at its sixth row, measured from the rows
   // themselves so it follows the type size, and scrolls past it.
   useLayoutEffect(() => {
@@ -156,7 +161,8 @@ function CardFileList({
   const busy = saved === null || pending !== null;
   return (
     <div
-      data-card-files={folds ? (open ? "open" : "folded") : "whole"}
+      ref={root}
+      data-card-files={folds ? (open ? "open" : short ? "named" : "folded") : "whole"}
       style={{ display: "flex", flexDirection: "column", gap: "var(--space-2)", minWidth: 0 }}
     >
       <div
@@ -195,7 +201,8 @@ function CardFileList({
       {folds && (
         <CardFilesCount
           files={files}
-          hidden={open ? 0 : files.length - SHOWN_FOLDED}
+          hidden={open ? 0 : files.length - shown.length}
+          named={short && !open}
           open={open}
           saved={saved?.batch}
           saving={pending?.id === null && pending.saving}
@@ -213,6 +220,7 @@ function CardFileList({
 function CardFilesCount({
   files,
   hidden,
+  named,
   open,
   saved,
   saving,
@@ -223,6 +231,8 @@ function CardFilesCount({
 }: {
   files: readonly CardFile[];
   hidden: number;
+  /** The row stands for every file and names them. */
+  named: boolean;
   open: boolean;
   saved: SavedCardFiles["batch"] | undefined;
   saving: boolean;
@@ -233,7 +243,8 @@ function CardFilesCount({
 }) {
   const counted = open ? files : files.slice(files.length - hidden);
   const bytes = counted.reduce((sum, file) => sum + file.bytes, 0);
-  const count = open ? cardFilesAllWords(files.length) : cardFilesMoreWords(hidden);
+  const count = open || named ? cardFilesAllWords(files.length) : cardFilesMoreWords(hidden);
+  const names = named ? fileNameList(files) : undefined;
   const failed = saved?.failed[0];
   const problem =
     notice ||
@@ -262,7 +273,7 @@ function CardFilesCount({
       <MicroLabel style={{ flexShrink: 0 }}>{CARD_FILE_WORDS.label}</MicroLabel>
       <span
         data-card-files-count-line=""
-        title={line ?? undefined}
+        title={line ?? names}
         style={{
           flex: 1,
           minWidth: 0,
@@ -275,6 +286,17 @@ function CardFilesCount({
         {line ?? (
           <>
             <span style={{ color: "var(--fg-1)" }}>{count}</span> · {fileSizeWords(bytes)}
+            {names && (
+              <>
+                {" · "}
+                <span
+                  data-card-files-names=""
+                  style={{ fontFamily: "var(--font-mono)", color: "var(--fg-2)" }}
+                >
+                  {names}
+                </span>
+              </>
+            )}
           </>
         )}
       </span>
@@ -303,6 +325,103 @@ function CardFilesCount({
       </Button>
     </div>
   );
+}
+
+/** The files' names as one list in the app's language: `a, b, c` in English. */
+function fileNameList(files: readonly CardFile[]): string {
+  return new Intl.ListFormat(languageLocale(), { type: "unit", style: "short" }).format(
+    files.map((file) => file.name),
+  );
+}
+
+/**
+ * Whether the card's body would scroll with its file rows whole (#627): what
+ * the middle's title, asked line and body content need against the room the
+ * middle would have with the rows whole, the card grown to its cap. Folded,
+ * that room is the middle's own and the card's growth less what the whole
+ * rows took beyond the folded one, so the fold never gives the body the room
+ * that would unfold it again and the layout cannot loop. A list a person
+ * opened stays open until they fold it.
+ */
+function useBodyWouldScroll(
+  root: RefObject<HTMLElement | null>,
+  enabled: boolean,
+  open: boolean,
+): boolean {
+  const [short, setShort] = useState(false);
+  const shortNow = useRef(false);
+  const wholeHeight = useRef<number | null>(null);
+  useLayoutEffect(() => {
+    const files = root.current;
+    const row = files?.closest<HTMLElement>("[data-card-attachment-row]");
+    const card = files?.closest<HTMLElement>("[data-response-card]");
+    const middle = card?.querySelector<HTMLElement>(":scope > [data-card-middle]");
+    const body = middle?.querySelector<HTMLElement>(":scope > [data-card-body]");
+    if (!enabled || open || !card || !row || !middle || !body) return;
+    const decide = () => {
+      const rowHeight = row.offsetHeight;
+      if (!shortNow.current) wholeHeight.current = rowHeight;
+      const taken = shortNow.current ? (wholeHeight.current ?? rowHeight) - rowHeight : 0;
+      const room = middle.clientHeight + growthRoom(card) - taken;
+      const next = middleNeeds(middle, body) > room + 1;
+      shortNow.current = next;
+      setShort(next);
+    };
+    decide();
+    const observer = new ResizeObserver(decide);
+    const watch = () => {
+      observer.disconnect();
+      for (const element of [row, middle, ...middle.children, ...body.children])
+        observer.observe(element);
+    };
+    watch();
+    // A body's own lines come and go (its error, its frame), and each is watched.
+    const added = new MutationObserver(() => {
+      watch();
+      decide();
+    });
+    added.observe(body, { childList: true });
+    return () => {
+      observer.disconnect();
+      added.disconnect();
+    };
+  }, [root, enabled, open]);
+  return enabled && short;
+}
+
+/**
+ * How much taller the card may still grow: its own cap, or the surface's
+ * that holds it, less its height now. A cap given as a share of a parent
+ * says nothing on its own, so only one in pixels counts.
+ */
+function growthRoom(card: HTMLElement): number {
+  for (let at: HTMLElement | null = card; at && at !== document.body; at = at.parentElement) {
+    const cap = getComputedStyle(at).maxHeight;
+    if (cap.endsWith("px")) return Math.max(0, Number.parseFloat(cap) - at.offsetHeight);
+  }
+  return 0;
+}
+
+/** The height the middle's parts ask for: each line above the body, then the body's content and air. */
+function middleNeeds(middle: HTMLElement, body: HTMLElement): number {
+  let above = 0;
+  for (const child of middle.children)
+    if (child !== body) above += (child as HTMLElement).offsetHeight;
+  const style = getComputedStyle(body);
+  const air =
+    Number.parseFloat(style.marginTop) +
+    Number.parseFloat(style.paddingTop) +
+    Number.parseFloat(style.paddingBottom);
+  const first = body.firstElementChild as HTMLElement | null;
+  const last = body.lastElementChild as HTMLElement | null;
+  if (!first || !last) return above + air;
+  // Offsets, not boxes: a body's entrance moves its frame with a transform.
+  const content =
+    last.offsetTop +
+    last.offsetHeight +
+    Number.parseFloat(getComputedStyle(last).marginBottom) -
+    (first.offsetTop - Number.parseFloat(getComputedStyle(first).marginTop));
+  return above + air + content;
 }
 
 /** The same host button stays focused when Save becomes Open. */

@@ -5,7 +5,9 @@ import {
   forgePlace,
   hasChangeRequests,
   hostOfAddress,
+  installSshHostName,
   kindOfHost,
+  sshAliasOf,
 } from "./forge";
 import { changePageUrl } from "./forgeKinds";
 import { hostTakesBatches } from "./repos";
@@ -124,6 +126,102 @@ describe("a host on the person's own server", () => {
     }
     expect(hostOfAddress("")).toBeNull();
     expect(hostOfAddress("/Users/me/meter")).toBeNull();
+  });
+});
+
+/**
+ * An origin through an SSH host alias (`Host gh-work` / `HostName github.com`
+ * in the person's SSH config) lives on the host the alias names, so a
+ * GitHub project reached that way is GitHub and its checks are watched.
+ */
+describe("an SSH host alias", () => {
+  const sshHostName = (alias: string) =>
+    ({ "gh-work": "github.com", "corp-git": "github.corp.example", box: "git.example.com" })[alias];
+
+  it("reads an ssh address through an alias as the forge the alias names", () => {
+    for (const origin of [
+      "git@gh-work:octocat/Hello-World.git",
+      "ssh://git@gh-work/octocat/Hello-World.git",
+    ]) {
+      expect(forgeOf(origin, [], sshHostName), origin).toEqual({
+        kind: "github",
+        host: "github.com",
+        owner: "octocat",
+        name: "Hello-World",
+      });
+    }
+    const known = [{ host: "github.corp.example", kind: "github" as const }];
+    expect(forgeOf("git@corp-git:acme/meter.git", known, sshHostName)).toMatchObject({
+      kind: "github",
+      host: "github.corp.example",
+    });
+  });
+
+  it("keeps the address's own host when the alias names no forge or the address is not ssh", () => {
+    expect(forgeOf("git@box:me/notes.git", [], sshHostName)).toMatchObject({
+      kind: "git",
+      host: "box",
+    });
+    expect(forgeOf("https://gh-work/octocat/Hello-World.git", [], sshHostName)).toMatchObject({
+      kind: "git",
+      host: "gh-work",
+    });
+    expect(forgeOf("git@gh-work:octocat/Hello-World.git")).toMatchObject({
+      kind: "git",
+      host: "gh-work",
+    });
+  });
+
+  it("names the host of an ssh address no public name names, which the core reads the SSH config for", () => {
+    expect(sshAliasOf("git@gh-work:octocat/Hello-World.git")).toBe("gh-work");
+    expect(sshAliasOf("ssh://git@Box/me/notes.git")).toBe("box");
+    expect(sshAliasOf("git@github.com:octocat/Hello-World.git")).toBeUndefined();
+    expect(sshAliasOf("https://gh-work/octocat/Hello-World.git")).toBeUndefined();
+    expect(sshAliasOf(null)).toBeUndefined();
+  });
+
+  it("reads an alias for a host the core knows as that forge, where a caller passes no known hosts", () => {
+    installSshHostName(sshHostName, () => [{ host: "github.corp.example", kind: "github" }]);
+    try {
+      expect(forgeOf("git@corp-git:acme/meter.git")).toMatchObject({
+        kind: "github",
+        host: "github.corp.example",
+      });
+    } finally {
+      installSshHostName(undefined);
+    }
+    expect(forgeOf("git@corp-git:acme/meter.git")).toMatchObject({ kind: "git", host: "corp-git" });
+  });
+
+  it("asks the core's known hosts only for an alias no name or caller's list makes a forge, and never from inside that read", () => {
+    let reads = 0;
+    installSshHostName(sshHostName, () => {
+      reads += 1;
+      // A project row with no stamp is read while the known hosts are listed.
+      expect(forgeOf("git@corp-git:acme/ledger.git").kind).toBe("git");
+      return [{ host: "github.corp.example", kind: "github" }];
+    });
+    try {
+      expect(forgeOf("git@gh-work:octocat/Hello-World.git").host).toBe("github.com");
+      expect(reads).toBe(0);
+      expect(forgeOf("git@corp-git:acme/meter.git").kind).toBe("github");
+      expect(reads).toBe(1);
+    } finally {
+      installSshHostName(undefined);
+    }
+  });
+
+  it("reads every address through the reading the core installed, until it is removed", () => {
+    installSshHostName(sshHostName);
+    try {
+      expect(forgeOf("git@gh-work:octocat/Hello-World.git")).toMatchObject({
+        kind: "github",
+        host: "github.com",
+      });
+    } finally {
+      installSshHostName(undefined);
+    }
+    expect(forgeOf("git@gh-work:octocat/Hello-World.git").kind).toBe("git");
   });
 });
 

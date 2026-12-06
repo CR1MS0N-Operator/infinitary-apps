@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { appendFileSync, mkdirSync } from "node:fs";
+import { appendFileSync, existsSync, mkdirSync, readFileSync, utimesSync } from "node:fs";
 import { join } from "node:path";
 import type { SDKUserMessage } from "@anthropic-ai/claude-agent-sdk";
 import { SYSTEM_PROMPT_DYNAMIC_BOUNDARY } from "@anthropic-ai/claude-agent-sdk";
@@ -97,6 +97,8 @@ function seat(
     /** What the client check answers; read at each check, so a test can change it. */
     check?: { current: ClaudeClientCheck };
     env?: NodeJS.ProcessEnv;
+    /** Other Claude login folders the app knows of, in its order, before this seat's. */
+    otherFolders?: string[];
   } = {},
 ): Seat {
   const dir = scratchDir("infinitary-claude-seat-");
@@ -122,6 +124,9 @@ function seat(
   const sessions = new BoundsWatcher(clock).factory(
     createClaudeSessionFactory({
       configDir,
+      ...(options.otherFolders
+        ? { loginFolders: () => [...(options.otherFolders ?? []), configDir] }
+        : {}),
       records: (recordDir) => {
         if (recordDir !== claudeDir) throw new Error(`the seat's record is not in ${recordDir}`);
         return store;
@@ -157,7 +162,7 @@ function seat(
 }
 
 /** Lines the client appends to its own transcript of a session, where it keeps it. */
-function clientWrites(s: Seat, sessionId: string, entries: object[]): void {
+function clientWrites(s: Pick<Seat, "configDir">, sessionId: string, entries: object[]): void {
   const dir = join(s.configDir, "projects", encodeClaudeProjectDir(CWD));
   mkdirSync(dir, { recursive: true });
   appendFileSync(
@@ -284,8 +289,8 @@ describe("the Claude seat's options (the contract test)", () => {
     const session = await s.factory(spec());
     await session.prompt("hello");
     const options = s.harness().options;
-    // The machine's default login, nothing ambient, plus the idle signal.
-    expect(options.env?.CLAUDE_CONFIG_DIR).toBeUndefined();
+    // The account's own login folder, nothing ambient, plus the idle signal.
+    expect(options.env?.CLAUDE_CONFIG_DIR).toBe(s.configDir);
     expect(options.env?.CLAUDE_CODE_ENTRYPOINT).toBe("infinitary");
     expect(options.env?.ANTHROPIC_API_KEY).toBeUndefined();
     expect(options.env?.CLAUDE_CODE_OAUTH_TOKEN).toBeUndefined();
@@ -585,6 +590,68 @@ describe("the Claude seat's attachment", () => {
     session.dispose();
   });
 
+  it("resumes a conversation that last ran on another Claude account, carrying its transcript here", async () => {
+    const other = scratchDir("infinitary-claude-other-account-");
+    const s = seat({ onInput: answering(), otherFolders: [other] });
+    const id = "11111111-2222-4333-8444-555555555555";
+    clientWrites({ configDir: other }, id, [
+      { type: "user", uuid: "u1", message: { role: "user", content: "earlier" } },
+    ]);
+    await s.store.stamp(id, {
+      kind: "contract",
+      at: 1,
+      version: FIRSTMATE_CONTRACT_VERSION,
+      prompt_sha: firstmatePromptSha("claude"),
+      instructions_sha: "sha-1",
+      tools_sha: toolsFingerprint([crewStatus]),
+    });
+    const session = await s.factory(spec({ resume: { backend: "claude", sessionId: id } }));
+    expect(session.sessionId).toBe(id);
+    await session.prompt("hello");
+    expect(s.harness().options.resume).toBe(id);
+    const carried = join(s.configDir, "projects", encodeClaudeProjectDir(CWD), `${id}.jsonl`);
+    expect(readFileSync(carried, "utf8")).toContain("earlier");
+    // The folder it left keeps its own copy.
+    expect(existsSync(join(other, "projects", encodeClaudeProjectDir(CWD), `${id}.jsonl`))).toBe(
+      true,
+    );
+    session.dispose();
+  });
+
+  // Each folder a conversation left keeps a frozen copy, so the copy written
+  // last is the conversation; resuming any other loses every turn since.
+  it("carries the copy written last, wherever it is, over frozen copies of the folders it left", async () => {
+    const terminal = scratchDir("infinitary-claude-terminal-");
+    const first = scratchDir("infinitary-claude-first-account-");
+    const s = seat({ onInput: answering(), otherFolders: [terminal, first] });
+    const id = "11111111-2222-4333-8444-666666666666";
+    const at = (folder: string) =>
+      join(folder, "projects", encodeClaudeProjectDir(CWD), `${id}.jsonl`);
+    const frozen = { type: "user", uuid: "u1", message: { role: "user", content: "before" } };
+    const later = { type: "user", uuid: "u2", message: { role: "user", content: "since" } };
+    clientWrites({ configDir: terminal }, id, [frozen]);
+    clientWrites({ configDir: s.configDir }, id, [frozen]);
+    clientWrites({ configDir: first }, id, [frozen, later]);
+    utimesSync(at(terminal), 1_000, 1_000);
+    utimesSync(at(s.configDir), 2_000, 2_000);
+    utimesSync(at(first), 3_000, 3_000);
+    await s.store.stamp(id, {
+      kind: "contract",
+      at: 1,
+      version: FIRSTMATE_CONTRACT_VERSION,
+      prompt_sha: firstmatePromptSha("claude"),
+      instructions_sha: "sha-1",
+      tools_sha: toolsFingerprint([crewStatus]),
+    });
+    const session = await s.factory(spec({ resume: { backend: "claude", sessionId: id } }));
+    expect(session.sessionId).toBe(id);
+    await session.prompt("hello");
+    expect(s.harness().options.resume).toBe(id);
+    expect(readFileSync(at(s.configDir), "utf8")).toContain("since");
+    expect(readFileSync(at(terminal), "utf8")).not.toContain("since");
+    session.dispose();
+  });
+
   it("starts fresh, under a new id, when the recorded id has no transcript", async () => {
     const s = seat({ onInput: answering() });
     const session = await s.factory(
@@ -666,9 +733,11 @@ describe("the Claude seat's turns", () => {
     session.subscribe((event) => {
       if (event.type === "input_read") reads.push(event);
     });
-    const read = (text: string) => ({
+    // Each read names the uuid the client acknowledged, which its transcript records it under.
+    const read = (text: string, input: SDKUserMessage | undefined) => ({
       type: "input_read",
       textSha256: createHash("sha256").update(text).digest("hex"),
+      entry: `id:${input?.uuid}`,
     });
     const prompt = session.prompt("hello");
     await s.input(1);
@@ -678,7 +747,7 @@ describe("the Claude seat's turns", () => {
     emit?.(say.toolUse("toolu_1"));
     await session.steer("and check the queue");
     await settle();
-    expect(reads).toEqual([read("hello")]);
+    expect(reads).toEqual([read("hello", inputs[0])]);
     expect(CLAUDE_STEER_PRIORITY).toBe("next");
     expect(inputs[1]).toMatchObject({
       type: "user",
@@ -693,7 +762,7 @@ describe("the Claude seat's turns", () => {
     emit?.(say.ack(inputs[1] as SDKUserMessage));
     emit?.(say.ack(inputs[1] as SDKUserMessage)); // duplicate replay is not a second read
     await settle();
-    expect(reads).toEqual([read("hello"), read("and check the queue")]);
+    expect(reads).toEqual([read("hello", inputs[0]), read("and check the queue", inputs[1])]);
     emit?.(say.result("Queue checked."));
     emit?.(say.idle);
     await prompt;

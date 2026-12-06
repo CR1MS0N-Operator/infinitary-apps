@@ -1,4 +1,6 @@
 {
+  "viewBrowserAddressUpdateThere": "Mettez Infinitary à jour sur {mac} avant de saisir une adresse ici.",
+  "viewBrowserHttpUpdateThere": "Mettez Infinitary à jour sur {mac} avant d’ouvrir un site en http ici.",
   "viewFromHomeOnly": "Ceci ne se trouve que dans les Réglages de {mac}. Choisissez-le là-bas sur cette carte.",
   "viewFromHomeOnlyThere": "Ceci ne se trouve que dans les Réglages de l’ordinateur de votre second. Choisissez-le là-bas sur cette carte.",
   "viewGoogleUpdateThere": "Mettez Infinitary à jour sur {mac} pour vous connecter à Google d’ici.",
@@ -28,6 +30,9 @@
   "viewHomeUpdateStarting": "Démarrage de la mise à jour sur {name}.",
   "viewHomeUpdateTryAgain": "Réessayer",
   "viewHomeUpdateWaitingFor": "En attente que {tasks} termine ce qui est en cours.",
+  "viewModelCheckUpdateThere": "Mettez à jour Infinitary sur {mac} avant de rechercher de nouveaux modèles ici.",
+  "viewOwnListOutOfReach": "{mac} est hors de portée. Réessayez une fois qu’il est de retour.",
+  "viewPillNewer": "{name} utilise une version plus récente d’Infinitary. Mettez Infinitary à jour sur cet ordinateur pour apporter des modifications.",
   "viewPillNewerHears": "{name} a un Infinitary plus récent. Votre second entend toujours vos messages, et les boutons reviennent une fois Infinitary mis à jour sur cet ordinateur.",
   "viewPillOlderHears": "{name} a un Infinitary plus ancien. Votre second entend toujours vos messages, et les boutons reviennent une fois Infinitary mis à jour là-bas.",
   "viewReturnPasteLabel": "L’adresse où votre navigateur s’est arrêté après {name}",

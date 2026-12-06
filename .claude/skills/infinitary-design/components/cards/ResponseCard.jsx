@@ -18,7 +18,7 @@ export function ResponseCard({kind="note",title,meta,actions,onMinimize,children
       <IconButton label={kind==="record"?"Hide":"Put aside"} onClick={onMinimize} style={{marginLeft:"auto",flexShrink:0}}>{minimizeIco}</IconButton>
     </div>
     {title&&<div style={{padding:"10px 20px 0",fontSize:"var(--text-lg)",fontWeight:500,letterSpacing:"var(--tracking-display)",color:"var(--fg-1)",lineHeight:"var(--leading-tight)"}}>{title}</div>}
-    <div style={{flex:1,padding:"12px 20px 18px",fontSize:"var(--text-base)",color:"var(--fg-2)",lineHeight:"var(--leading-body)"}}>{children}</div>
+    <div style={{flex:1,padding:"12px 20px",fontSize:"var(--text-base)",color:"var(--fg-2)",lineHeight:"var(--leading-body)"}}>{children}</div>
     {actions&&<div style={{display:"flex",flexWrap:"wrap",justifyContent:"flex-end",gap:"var(--space-2)",rowGap:"var(--space-2)",padding:"var(--space-3) 16px 16px"}}>{actions}</div>}
   </div>;
 }

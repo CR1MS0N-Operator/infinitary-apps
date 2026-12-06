@@ -1,0 +1,14 @@
+{
+  "entries": [
+    {
+      "id": "comment-is-not-an-answer",
+      "kind": "fix",
+      "title": "A question you ask Firstmate always gets an answer you can see",
+      "body": "When you asked Firstmate something from the message box and it only added a line under a crewmate's card, it counted that line as its answer even though the card never came forward. Now Firstmate tries once more to show you the answer, and if it still can't, the card saying your message has no answer yet appears.",
+      "area": "firstmate",
+      "noPicture": "The existing answer and no-answer-yet cards now appear in a case they used to be skipped; neither card's look changes.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

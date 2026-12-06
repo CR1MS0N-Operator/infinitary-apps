@@ -219,6 +219,8 @@ describe("what it prints", () => {
     expect(said.code).toBe(0);
     expect(said.out.split("\n")).toEqual([
       ...LINK_SAY.phone,
+      // INF-7401's approved plan, piece 6: the phone's words name the live App Store listing.
+      "Get Infinitary for iPhone and iPad on the App Store. https://apps.apple.com/app/infinitary/id6838484382",
       "",
       ...terminalCode(phoneCodeModules(invite.link)),
       "",

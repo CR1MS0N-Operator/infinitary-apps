@@ -406,7 +406,7 @@ describe("card action receipts", () => {
       },
       view: "home",
       settingsSection: null,
-      pendingRestoreAccountId: null,
+      accountArrival: null,
       pendingDeviceArrival: null,
     });
     // The card's other button is that Mac's to answer, and is sent.

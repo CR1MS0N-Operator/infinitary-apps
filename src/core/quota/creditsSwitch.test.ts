@@ -296,12 +296,19 @@ describe("the crew's run-out card", () => {
       m.cardSavedResetsNow({ account: "Codex · Work", count: resets.available_count as number }),
     );
     expect(card.body).toContain(`<a href="${SAVED_RESETS_PAGE.codex}"`);
-    // INF-5478's plan, piece 1: Keep going on credits stays first, and Use a saved reset joins it.
+    // INF-5478's plan, piece 1: Keep going on credits stays first, and Use a saved reset joins it
+    // before Keep waiting (INF-9313 part 2).
     const { savedResets: _shown, ...plain } = offer as CreditsOffer;
-    expect(card.actions).toEqual([
-      ...creditsOfferCard(plain).actions,
+    expect(card.actions.slice(0, 2)).toEqual([
+      creditsOfferCard(plain).actions[0],
       redeemSavedResetAction("Work", false),
     ]);
+    expect(card.actions[2]).toMatchObject({
+      id: "keep-waiting",
+      label: m.cardCreditsKeepWaiting(),
+      declines: true,
+      effect: { kind: "host", op: "decline-offer" },
+    });
 
     const [resetOnly] = creditsOffers(
       snapshotOf(
@@ -318,9 +325,13 @@ describe("the crew's run-out card", () => {
       NOW,
     );
     expect(resetOnly?.credits).toBeUndefined();
-    expect(creditsOfferCard(resetOnly as CreditsOffer).actions).toEqual([
-      redeemSavedResetAction("Work", true),
-    ]);
+    const resetOnlyActions = creditsOfferCard(resetOnly as CreditsOffer).actions;
+    expect(resetOnlyActions[0]).toEqual(redeemSavedResetAction("Work", true));
+    expect(resetOnlyActions[1]).toMatchObject({
+      id: "keep-waiting",
+      declines: true,
+      effect: { kind: "host", op: "decline-offer" },
+    });
 
     // The live reading's saved reset does not apply yet: the card says nothing of it.
     const [notYet] = creditsOffers(

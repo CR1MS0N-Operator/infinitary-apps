@@ -84,7 +84,7 @@ The loader still has no extensions and never enables MCP discovery.
 Claude appends the explicit file after project instructions and stages skill folder links in `personal-skills` in the session's own staging folder beside its record, under `personal:<skill>`.
 It stages each plugin in `plugin-skills/<plugin id>` as a local plugin under the plugin's own name, listed as `<plugin>:<skill>`: a manifest the app writes, links to its skill folders, and links to (or for a file, a copy of) its other own entries, so `${CLAUDE_PLUGIN_ROOT}` reaches them; a plugin named `project`, `personal` or `runbooks`, or a name another staged plugin took, stays out and is named in the session's log.
 Only the app-owned staging folder is rebuilt; user files remain untouched.
-Claude settings sources stay empty, strict MCP stays on, and hooks are disabled whenever any skills plugin is served.
+Claude settings sources stay empty, strict MCP stays on, and no hook a staged skill declares runs: hooks are disabled when a staged skill declares hooks or the app's tools plugin could not be staged, and otherwise the app refuses to load a skill that declares hooks (`docs/claude-client.md`).
 
 Pi records a `personal-resources` custom entry in its session record when it opens.
 Claude adds `personalResources` to its served sidecar stamp after a prompt is acknowledged.

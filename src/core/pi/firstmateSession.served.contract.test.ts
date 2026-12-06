@@ -1,8 +1,8 @@
 import { createHash } from "node:crypto";
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { ModelRuntime } from "@earendil-works/pi-coding-agent";
-import { describe, expect, it } from "vitest";
+import { ModelRuntime, SessionManager } from "@earendil-works/pi-coding-agent";
+import { describe, expect, it, vi } from "vitest";
 import { mockModelsJson } from "../../../tests/e2e/mockModels";
 import { startMockProvider } from "../../../tests/e2e/mockProvider";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
@@ -62,12 +62,15 @@ describe("served state (R2 provenance)", () => {
       expect(session.servedState?.()).toBeUndefined();
 
       const reads: string[] = [];
+      const readAt: (string | undefined)[][] = [];
       session.subscribe((event) => {
-        if (event.type === "input_read") reads.push(event.textSha256);
+        if (event.type !== "input_read") return;
+        reads.push(event.textSha256);
+        readAt.push([event.entry, event.order]);
       });
-      await session.prompt("turn one: chart a course");
+      await session.prompt("turn one: chart a course", undefined, "order-one");
       const first = session.servedState?.();
-      await session.prompt("turn two: report our position");
+      await session.prompt("turn two: report our position", undefined, "order-two");
       const second = session.servedState?.();
       expect(reads).toEqual([
         sha256("turn one: chart a course"),
@@ -76,11 +79,12 @@ describe("served state (R2 provenance)", () => {
       const file = session.recordPath() as string;
       session.dispose();
 
-      const entries = readFileSync(file, "utf8")
+      const lines = readFileSync(file, "utf8")
         .trim()
         .split("\n")
-        .map((line) => JSON.parse(line) as Entry)
-        .filter((entry) => entry.type !== "session");
+        .map((line) => JSON.parse(line) as Entry);
+      const sessionId = lines.find((entry) => entry.type === "session")?.id;
+      const entries = lines.filter((entry) => entry.type !== "session");
       const byId = new Map(entries.map((entry) => [entry.id, entry]));
       const messageText = (entry: Entry | undefined) => {
         const content = (entry?.message as { content?: unknown } | undefined)?.content;
@@ -108,6 +112,79 @@ describe("served state (R2 provenance)", () => {
       expect(branch.length).toBeGreaterThanOrEqual(2);
       expect(second?.prompt?.prefix?.sha256).toBe(sha256(JSON.stringify(branch)));
       expect(second?.steers).toEqual([]);
+      // Each read names the entry its input was saved as, within its session, and the order it
+      // was given with, as the Crewmate transcript and the turn's owner find it.
+      expect(readAt).toEqual([
+        [`id:${sessionId}/${first?.prompt?.entryId}`, "order-one"],
+        [`id:${sessionId}/${second?.prompt?.entryId}`, "order-two"],
+      ]);
+    } finally {
+      await provider.close();
+      rmSync(root, { recursive: true, force: true });
+    }
+  });
+
+  // A prompt Pi could not save never reaches the model, so its session reads no input for it: the
+  // owner leaves its line waiting, and the next prompt's read names that prompt's own entry.
+  it("reads no input for a prompt whose save failed, and names the next prompt's own entry", {
+    timeout: 60_000,
+  }, async () => {
+    const provider = await startMockProvider();
+    const root = scratchDir("infinitary-served-failed-");
+    const home = join(root, "home");
+    const sessionsDir = join(root, "sessions");
+    mkdirSync(home, { recursive: true });
+    mkdirSync(sessionsDir, { recursive: true });
+    const store = join(root, "store");
+    mkdirSync(store, { recursive: true });
+    writeFileSync(join(store, "models.json"), mockModelsJson(provider.port));
+    try {
+      const runtime = await ModelRuntime.create({
+        authPath: join(store, "auth.json"),
+        modelsPath: join(store, "models.json"),
+      });
+      const session = await createPiSessionFactory({ agentDir: join(root, "pi-agent") }).open(
+        seatSpec({
+          cwd: home,
+          sessionsDir,
+          binding: { backend: "pi", runtime: runtime },
+          model: { provider: "fm-mock", id: "mock-1" },
+          tools: [],
+        }),
+      );
+      const reads: [string, string | undefined, string | undefined][] = [];
+      session.subscribe((event) => {
+        if (event.type === "input_read") reads.push([event.textSha256, event.entry, event.order]);
+      });
+      await session.prompt("turn one: chart a course", undefined, "order-one");
+      const asked = provider.requests();
+      const failing = vi
+        .spyOn(SessionManager.prototype, "appendMessage")
+        .mockImplementationOnce(() => {
+          throw new Error("The disk is full.");
+        });
+      const failed: string[] = [];
+      session.subscribe((event) => {
+        if (event.type === "turn_failed") failed.push(event.error);
+      });
+      try {
+        await session.prompt("turn two: report our position", undefined, "order-two");
+        await new Promise((resolve) => setTimeout(resolve, 50));
+      } finally {
+        failing.mockRestore();
+      }
+      expect(failed).toEqual(["The disk is full."]);
+      expect(provider.requests()).toBe(asked);
+      expect(reads.map(([, , order]) => order)).toEqual(["order-one"]);
+
+      await session.prompt("turn two: report our position", undefined, "order-three");
+      const served = session.servedState?.();
+      session.dispose();
+      expect(reads.map(([sha, , order]) => [sha, order])).toEqual([
+        [sha256("turn one: chart a course"), "order-one"],
+        [sha256("turn two: report our position"), "order-three"],
+      ]);
+      expect(reads[1]?.[1]).toMatch(new RegExp(`/${served?.prompt?.entryId}$`));
     } finally {
       await provider.close();
       rmSync(root, { recursive: true, force: true });

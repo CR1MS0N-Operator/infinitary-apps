@@ -8,5 +8,6 @@
   },
   "filePreparing": "正在准备",
   "fileReady": "已就绪",
-  "fileReadyAnnounce": "{name} 已就绪"
+  "fileReadyAnnounce": "{name} 已就绪",
+  "fileStaysOnComputer": "留在这台电脑上"
 }

@@ -13,5 +13,6 @@
   },
   "filePreparing": "قيد التجهيز",
   "fileReady": "جاهز",
-  "fileReadyAnnounce": "{name} جاهز"
+  "fileReadyAnnounce": "{name} جاهز",
+  "fileStaysOnComputer": "يبقى على هذا الكمبيوتر"
 }

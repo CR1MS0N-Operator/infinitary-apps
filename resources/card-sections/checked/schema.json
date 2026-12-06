@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Checked: the facts the story's author observed outside any live validation scenario",
+  "description": "The host gives this data from the story's own checked facts when it draws the card or the pull request; the crewmate gives those facts as the story's checked field, never as this section's data.",
+  "type": "object",
+  "required": ["facts"],
+  "properties": {
+    "facts": {
+      "description": "One item per checked fact, in the story's order; empty for a story saved without any.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["check", "result"],
+        "properties": {
+          "check": { "description": "What was checked, such as Unit tests.", "type": "string" },
+          "result": { "description": "What the check showed, such as 12 passed.", "type": "string" }
+        }
+      }
+    }
+  }
+}

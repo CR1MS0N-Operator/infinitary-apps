@@ -718,6 +718,53 @@ describe("UsageStore, where it went by project and kind of work, and recent task
     expect(store.tasks({ period: "30d", scope: "task", limit: 10 }, { now: NOW }).matching).toBe(7);
   });
 
+  it("orders the matching tasks by known estimated cost before the limit, as requested for Recent tasks", () => {
+    const store = ledger();
+    const read = (limit: number) =>
+      store.tasks({ ...DEFAULT_USAGE_QUERY, limit, sort: "highest-cost" }, { now: NOW });
+    expect(read(2).tasks.map((row) => row.task.title)).toEqual(["build", "homepage"]);
+    expect(read(10).tasks.map((row) => row.task.title)).toEqual([
+      "build",
+      "homepage",
+      "orphan",
+      "pricing",
+      "vague",
+      "older",
+      "repair",
+    ]);
+    expect(read(2).matching).toBe(7);
+  });
+
+  it("keeps measured zero before unknown and breaks equal-cost ties by creation and task ID", () => {
+    const db = openInMemoryDatabase();
+    const tasks = new TaskService({ db, strict: true, now: () => NOW - DAY });
+    const store = new UsageStore(db);
+    for (const [id, cost] of [
+      ["research", null],
+      ["review", 0],
+      ["plan", 2],
+      ["build", 2],
+    ] as const) {
+      seedTask(tasks, { id, title: id, status: "queued", startPolicy: "on-request" });
+      store.record({
+        taskId: id,
+        usage: cost === null ? { input: 100 } : { input: 100, cost, costSource: "listed-prices" },
+        at: NOW - HOUR,
+      });
+    }
+    const result = store.tasks(
+      { ...DEFAULT_USAGE_QUERY, limit: 10, sort: "highest-cost" },
+      { now: NOW },
+    );
+    expect(result.tasks.map((row) => row.task.title)).toEqual([
+      "plan",
+      "build",
+      "review",
+      "research",
+    ]);
+    expect(result.tasks.map((row) => row.amount.cost)).toEqual([2, 2, 0, null]);
+  });
+
   it("breaks a tie on the moment a task was created by the task, so no read skips or repeats one", () => {
     const db = openInMemoryDatabase();
     const tasks = new TaskService({ db, strict: true, now: () => NOW - DAY });

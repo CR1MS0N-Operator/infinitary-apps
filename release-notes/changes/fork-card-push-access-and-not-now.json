@@ -1,0 +1,14 @@
+{
+  "entries": [
+    {
+      "id": "fork-card-push-access-and-not-now",
+      "kind": "fix",
+      "area": "projects",
+      "title": "The fork card stops holding tasks once you can push, and Not now lets them go on",
+      "body": "When your sign-in could not push to a project, the card offering to make your fork held every task in it. Once your sign-in gains push access, the next start now notices, takes the card down and opens the pull request on the project itself. Pressing Not now on the card now lets the tasks it was holding go on as local branches you merge on this computer, instead of closing the card and asking again at the next start.",
+      "noPicture": "This changes when the fork card holds tasks and what Not now does, not how the card or any view looks.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

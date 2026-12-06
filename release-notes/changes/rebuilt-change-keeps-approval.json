@@ -1,0 +1,14 @@
+{
+  "entries": [
+    {
+      "id": "rebuilt-change-keeps-approval",
+      "kind": "fix",
+      "area": "crewmates",
+      "title": "A change rebuilt on a newer base keeps your merge approval",
+      "body": "When a change you approved is rebuilt unchanged on a newer version, such as after a group of changes merging together failed, your approval now covers the rebuilt version at once, without waiting for a separate check. For a careful change, the review the rebuilt version already gets also decides whether the rebuild kept your approved work, instead of a second separate check.",
+      "noPicture": "This changes when an existing merge goes ahead without asking again, not how any view looks.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

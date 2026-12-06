@@ -13,12 +13,8 @@ import { wireRepairImpact } from "@shared/checkRepair";
 import { changesStoryAround, keepsCardTypefaces } from "@shared/contractFeatures";
 import { HOME } from "@shared/deviceNames";
 import type { WorkInvokeChannel } from "@shared/ipc";
-import {
-  PLACED_COPY_CHUNK_BYTES,
-  placedCardAnswerSchema,
-  placedSecretsSchema,
-  workRequests,
-} from "@shared/work";
+import { PLACED_COPY_CHUNK_BYTES, placedCardAnswerSchema, placedSecretsSchema } from "@shared/work";
+import { toolTextSchema, WORK_TOOL_REQUESTS, type WorkToolChannel } from "@shared/workTools";
 import { contractChange, listsChange } from "../connection/contractChanges";
 import { filesAskedOfHome, type TaskFiles } from "../files/taskFiles";
 import { PLACED_RELEASE_FILE_REFUSAL } from "../forge";
@@ -26,9 +22,9 @@ import type { TaskIntegrations } from "../integrations";
 import type { MediaProbe, TypefaceProbe } from "../pi/cardImages";
 import { verifyKeptValidationEvidenceSync } from "../pi/validationEvidence";
 import type { SecretsCatalog } from "../secrets/requests";
+import { answersInWords, fieldsOf, forwardedCallbacks } from "../session/toolCrossing";
 import { CardRefusedError, type CrewmateToolDelegate } from "../session/tools";
 import { HANDOVER_OUT_DIR_NAME } from "../tasks/handoverFiles";
-import type { TaskQueryRow } from "../tasks/taskQuery";
 import { integrationsAskedOfHome } from "./integrationsThere";
 import {
   carryStory,
@@ -66,19 +62,27 @@ export type TaskAsks = {
 export type ToolCallbackOptions = {
   tasks: PlacedTasks;
   protectedPlaces?: readonly string[];
-  probeMedia?: MediaProbe;
-  probeTypeface?: TypefaceProbe;
+  mediaProbe?: MediaProbe;
+  typefaceProbe?: TypefaceProbe;
   homeVersion?: () => string | null;
   homeChanges?: () => readonly string[] | null;
 };
 
-const toolTextSchema = workRequests["inf:work:close-card"].response;
+/** A follow-up's issue and start, which only the home's own unsafe data reader may give (`followup-build-rows.md`). */
+const FOLLOWUP_BUILD_ROWS = contractChange("followup-build-rows");
+/** A reader's follow-up names a runbook offer by its id (`followup-offer.md`). */
+const FOLLOWUP_OFFER = contractChange("followup-offer");
+/** A report's waits on other tasks reach a home only once it keeps them. */
+const REPORT_WAITS_ON = contractChange("report-waits-on");
+/** A tasks query's `tag` filter reaches a home only once it reads it. */
+const TASKS_TAG = contractChange("tasks-tag");
+/** A tasks query's `side_effect` filter reaches a home only once it reads it. */
+const TASKS_SIDE_EFFECT = contractChange("tasks-side-effect");
 /** A reword of a waiting write (`github-write-replaces.md`). */
 const GITHUB_WRITE_REPLACES = contractChange("github-write-replaces");
 const PLACED_REPLACES_REFUSAL =
   // i18n-exempt: served to the crewmate as a tool answer
   "Refused: the home app is too old to reword a waiting write, so nothing was kept or sent. Update Infinitary on the home computer, or leave the write as it is.";
-const tasksAnswerSchema = workRequests["inf:work:tasks"].response;
 
 /** A read that keeps only some fields of its answer (`github-read-fields.md`). */
 const GITHUB_READ_FIELDS = contractChange("github-read-fields");
@@ -120,11 +124,25 @@ export function toolCallbacks(
   folders: ReturnType<PlacedTasks["folders"]>,
   options: ToolCallbackOptions,
 ): CrewmateToolDelegate {
-  const text = async (channel: WorkInvokeChannel, fields: object, signal?: AbortSignal) =>
-    toolTextSchema.parse(await asks.call(channel, { callId: randomUUID(), ...fields }, signal))
-      .text;
-  const ask = (channel: WorkInvokeChannel, fields: object, toolSignal?: AbortSignal) =>
-    asks.withDeadline(channel, (deadline) => text(channel, fields, deadline), toolSignal);
+  // One tool request, its callback's arguments as its fields, within the deadline the caller holds.
+  const send = async (channel: WorkToolChannel, args: readonly unknown[], signal: AbortSignal) => {
+    const answer = await asks.call(
+      channel,
+      { callId: randomUUID(), ...fieldsOf(channel, args) },
+      signal,
+    );
+    return answersInWords(channel)
+      ? toolTextSchema.parse(answer).text
+      : WORK_TOOL_REQUESTS[channel].response.parse(answer);
+  };
+  // A request in words, within a deadline of its own, for a tool whose forwarder checks first.
+  const words = (channel: WorkToolChannel, args: readonly unknown[], toolSignal?: AbortSignal) =>
+    asks.withDeadline(
+      channel,
+      async (deadline) => String(await send(channel, args, deadline)),
+      toolSignal,
+    );
+  const forwarded = forwardedCallbacks(send, asks.withDeadline);
   const media: PlacedMedia = {
     task: asks.task,
     tasks: options.tasks,
@@ -140,9 +158,11 @@ export function toolCallbacks(
     evidenceDir: folders.evidence,
     // Reported files are kept in the temporary folder, which goes when the task closes.
     handoverDir: join(folders.temp, HANDOVER_OUT_DIR_NAME),
-    ...(options.probeMedia ? { probeMedia: options.probeMedia } : {}),
-    ...(options.probeTypeface ? { probeTypeface: options.probeTypeface } : {}),
+    ...(options.mediaProbe ? { mediaProbe: options.mediaProbe } : {}),
+    ...(options.typefaceProbe ? { typefaceProbe: options.typefaceProbe } : {}),
     contributionNotes: true,
+    // Every tool's forwarder as its declaration gives it; those below check or send first.
+    ...forwarded,
     onCard: (card, toolSignal) =>
       asks.withDeadline(
         "inf:work:card",
@@ -225,110 +245,120 @@ export function toolCallbacks(
           asks.log(`a refused card was not recorded: ${messageOf(error)}`),
         );
     },
-    onCloseCard: (input, signal) => ask("inf:work:close-card", input, signal),
-    onFollowup: (input, signal) => ask("inf:work:followup", { input }, signal),
-    onStartProgram: (input, signal) => ask("inf:work:start-program", { input }, signal),
-    onProgress: (note, plan, signal) =>
-      ask("inf:work:progress", { text: note, ...(plan !== undefined ? { plan } : {}) }, signal),
+    onQueryTasks: (input, signal) => {
+      // An older home drops the tag filter and would answer any tag's name as first_tag.
+      if (input.tag !== undefined && !listsChange(options.homeChanges?.() ?? null, TASKS_TAG))
+        // i18n-exempt: served to the crewmate as a tool error
+        throw new Error(
+          `${HOME.the} runs an older Infinitary that cannot filter first_tag by tag.`,
+        );
+      // An older home drops the side_effect filter and would list every task.
+      if (
+        input.side_effect !== undefined &&
+        !listsChange(options.homeChanges?.() ?? null, TASKS_SIDE_EFFECT)
+      )
+        // i18n-exempt: served to the crewmate as a tool error
+        throw new Error(
+          `${HOME.the} runs an older Infinitary that cannot list tasks by side_effect.`,
+        );
+      return (
+        forwarded.onQueryTasks?.(input, signal) ??
+        Promise.reject(new Error("tasks is not forwarded."))
+      );
+    },
+    onFollowup: (input, signal) => {
+      // An older home drops these fields and would file an ordinary follow-up; a newer
+      // one judges them itself, refusing them from any task but an unsafe data reader.
+      const homeChanges = options.homeChanges?.() ?? null;
+      if (
+        ((input.issue !== undefined || input.startAs !== undefined) &&
+          !listsChange(homeChanges, FOLLOWUP_BUILD_ROWS)) ||
+        (input.offer !== undefined && !listsChange(homeChanges, FOLLOWUP_OFFER))
+      )
+        return Promise.resolve(
+          // i18n-exempt: served to the crewmate as a tool answer
+          `Refused: ${HOME.the} runs an older Infinitary that does not take this follow-up's issue or offer. Nothing was filed.`,
+        );
+      return words("inf:work:followup", [input], signal);
+    },
     onReport: (report, summary, declared, toolSignal) =>
-      asks.withDeadline(
-        "inf:work:report",
-        async (signal) => {
-          if (declared?.validation?.kind === "run") {
-            verifyKeptValidationEvidenceSync(
-              declared.validation.evidence,
-              folders.cards,
-              asks.task,
-            );
-            for (const proof of declared.validation.evidence) {
-              for (const file of [proof.file, ...(proof.posterFile ? [proof.posterFile] : [])]) {
-                if (file.includes("/") || !file.startsWith(`${asks.task}-`))
-                  throw new Error("That proof is not this task's.");
-                const dot = file.lastIndexOf(".");
-                const data = readFileSync(join(folders.cards, file));
-                for (let offset = 0; offset < data.length; offset += CARD_MEDIA_PIECE_BYTES) {
-                  await asks.call(
-                    "inf:work:media",
-                    {
-                      callId: randomUUID(),
-                      id: file.slice(0, dot),
-                      extension: file.slice(dot + 1),
-                      offset,
-                      size: data.length,
-                      data: data
-                        .subarray(offset, offset + CARD_MEDIA_PIECE_BYTES)
-                        .toString("base64"),
-                    },
-                    signal,
-                  );
-                }
-              }
-            }
-          }
-          // Each handed file goes home whole, a piece at a time, before the
-          // report that names it; its content is never logged here.
-          if (declared?.files && declared.files.length > 0) {
-            const piece = Buffer.alloc(PLACED_COPY_CHUNK_BYTES);
-            for (const handed of declared.files) {
-              const fd = openSync(join(folders.temp, HANDOVER_OUT_DIR_NAME, handed.file), "r");
-              try {
-                for (let offset = 0; offset < handed.size; ) {
-                  const read = readSync(fd, piece, 0, piece.length, offset);
-                  if (!read) throw new Error("A handed file changed before it was sent.");
-                  await asks.call(
-                    "inf:work:handover-file",
-                    {
-                      callId: randomUUID(),
-                      file: handed.file,
-                      size: handed.size,
-                      sha256: handed.sha256,
-                      offset,
-                      data: piece.subarray(0, read).toString("base64"),
-                    },
-                    signal,
-                  );
-                  offset += read;
-                }
-              } finally {
-                closeSync(fd);
-              }
-            }
-          }
-          return text(
+      // An older home drops the waits and would take the report with none
+      // recorded, so nothing is sent, proof and handed files included.
+      declared?.waitsOn?.length && !listsChange(options.homeChanges?.() ?? null, REPORT_WAITS_ON)
+        ? Promise.resolve(
+            // i18n-exempt: served to the crewmate as a tool answer
+            `Refused: ${HOME.the} runs an older Infinitary that cannot keep a report's waits_on. Nothing was reported; report again without waits_on and name the tasks in your text.`,
+          )
+        : asks.withDeadline(
             "inf:work:report",
-            {
-              text: report,
-              ...(summary !== undefined ? { summary } : {}),
-              ...(declared !== undefined ? { declared } : {}),
+            async (signal) => {
+              if (declared?.validation?.kind === "run") {
+                verifyKeptValidationEvidenceSync(
+                  declared.validation.evidence,
+                  folders.cards,
+                  asks.task,
+                );
+                for (const proof of declared.validation.evidence) {
+                  for (const file of [
+                    proof.file,
+                    ...(proof.posterFile ? [proof.posterFile] : []),
+                  ]) {
+                    if (file.includes("/") || !file.startsWith(`${asks.task}-`))
+                      throw new Error("That proof is not this task's.");
+                    const dot = file.lastIndexOf(".");
+                    const data = readFileSync(join(folders.cards, file));
+                    for (let offset = 0; offset < data.length; offset += CARD_MEDIA_PIECE_BYTES) {
+                      await asks.call(
+                        "inf:work:media",
+                        {
+                          callId: randomUUID(),
+                          id: file.slice(0, dot),
+                          extension: file.slice(dot + 1),
+                          offset,
+                          size: data.length,
+                          data: data
+                            .subarray(offset, offset + CARD_MEDIA_PIECE_BYTES)
+                            .toString("base64"),
+                        },
+                        signal,
+                      );
+                    }
+                  }
+                }
+              }
+              // Each handed file goes home whole, a piece at a time, before the
+              // report that names it; its content is never logged here.
+              if (declared?.files && declared.files.length > 0) {
+                const piece = Buffer.alloc(PLACED_COPY_CHUNK_BYTES);
+                for (const handed of declared.files) {
+                  const fd = openSync(join(folders.temp, HANDOVER_OUT_DIR_NAME, handed.file), "r");
+                  try {
+                    for (let offset = 0; offset < handed.size; ) {
+                      const read = readSync(fd, piece, 0, piece.length, offset);
+                      if (!read) throw new Error("A handed file changed before it was sent.");
+                      await asks.call(
+                        "inf:work:handover-file",
+                        {
+                          callId: randomUUID(),
+                          file: handed.file,
+                          size: handed.size,
+                          sha256: handed.sha256,
+                          offset,
+                          data: piece.subarray(0, read).toString("base64"),
+                        },
+                        signal,
+                      );
+                      offset += read;
+                    }
+                  } finally {
+                    closeSync(fd);
+                  }
+                }
+              }
+              return String(await send("inf:work:report", [report, summary, declared], signal));
             },
-            signal,
-          );
-        },
-        toolSignal,
-      ),
-    // The connection admits work only on this home's major. Every callback
-    // below is part of that contract, not a second per-feature permission.
-    onReply: (input, signal) => ask("inf:work:reply", input, signal),
-    onReviseRequiredAction: (input, signal) =>
-      ask("inf:work:revise-required-action", { input }, signal),
-    onReadCard: (cardId, signal) => ask("inf:work:read-card", { cardId }, signal),
-    onQueryTasks: (input, toolSignal) =>
-      asks.withDeadline(
-        "inf:work:tasks",
-        async (signal) => {
-          const answer = tasksAnswerSchema.parse(
-            await asks.call("inf:work:tasks", { callId: randomUUID(), input }, signal),
-          );
-          return {
-            rows: answer.rows as TaskQueryRow[],
-            total: answer.total,
-            ...(answer.projects ? { projects: answer.projects } : {}),
-            ...(answer.order ? { order: answer.order } : {}),
-          };
-        },
-        toolSignal,
-      ),
-    onReadWorkflow: (input, signal) => ask("inf:work:read-workflow", { input }, signal),
+            toolSignal,
+          ),
     onGithubRead: (input, signal) => {
       // An older home drops fields it does not know and would answer whole.
       if (
@@ -339,7 +369,7 @@ export function toolCallbacks(
           // i18n-exempt: served to the crewmate as a tool answer
           `Refused: ${HOME.the} runs an older Infinitary that would send the whole answer, not only fields. Nothing was read.`,
         );
-      return ask("inf:work:github-read", { input }, signal);
+      return words("inf:work:github-read", [input], signal);
     },
     onGithubWrite: (input, signal) => {
       if (input.file !== undefined) return Promise.resolve(PLACED_RELEASE_FILE_REFUSAL);
@@ -348,7 +378,7 @@ export function toolCallbacks(
         !listsChange(options.homeChanges?.() ?? null, GITHUB_WRITE_REPLACES)
       )
         return Promise.resolve(PLACED_REPLACES_REFUSAL);
-      return ask("inf:work:github-write", { input }, signal);
+      return words("inf:work:github-write", [input], signal);
     },
     // The home opens, checks and merges with its own sign-in, once it has
     // brought the branch home; an artifact is written here before it answers.
@@ -358,8 +388,8 @@ export function toolCallbacks(
       return asks.withDeadline(
         "inf:work:prepare-change",
         (signal) =>
-          carryStory(media, story, signal, () =>
-            text("inf:work:prepare-change", { input: story }, signal),
+          carryStory(media, story, signal, async () =>
+            String(await send("inf:work:prepare-change", [story], signal)),
           ),
         toolSignal,
       );
@@ -372,8 +402,8 @@ export function toolCallbacks(
       return asks.withDeadline(
         "inf:work:show-merge-card",
         (signal) =>
-          carryStory(media, input.story, signal, () =>
-            text("inf:work:show-merge-card", { input }, signal),
+          carryStory(media, input.story, signal, async () =>
+            String(await send("inf:work:show-merge-card", [input], signal)),
           ),
         toolSignal,
       );
@@ -385,20 +415,14 @@ export function toolCallbacks(
         throw new Error(
           `around refused: ${HOME.the} runs an older Infinitary that cannot change the words around a story; nothing was sent. Report it until ${HOME.the} is updated.`,
         );
-      return ask("inf:work:open-change", { input }, signal);
+      return words("inf:work:open-change", [input], signal);
     },
     onCheckChange: (input, signal) => {
       const repair = input?.conflictRepair;
       const wire = repair
         ? { ...input, conflictRepair: { ...repair, impact: wireRepairImpact(repair.impact) } }
         : input;
-      return ask("inf:work:check-change", { input: wire ?? {} }, signal);
-    },
-    onDownloadArtifact: (input, signal) => ask("inf:work:download-artifact", { input }, signal),
-    // The home's knowledge, read and written there as for a crewmate of its own.
-    knowledge: {
-      read: (input, signal) => ask("inf:work:knowledge", { input }, signal),
-      record: (input, signal) => ask("inf:work:record-knowledge", { input }, signal),
+      return words("inf:work:check-change", [wire ?? {}], signal);
     },
   };
 }

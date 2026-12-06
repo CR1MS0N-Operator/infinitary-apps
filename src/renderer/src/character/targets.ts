@@ -29,13 +29,14 @@ export const FM_STATES: Record<FirstmateState, StateTargets> = {
     eyeScale: 1,
     jitter: 0,
   },
+  // Listening holds still: no frame turn, dot pulse or size breath, only the rings' slow light (./calm).
   listening: {
-    sa: 0.015,
-    sb: 0.01,
-    pulse: 0.5,
+    sa: 0,
+    sb: 0,
+    pulse: 0,
     glow: 1,
     shimmer: 0,
-    breath: 0.09,
+    breath: 0,
     flat: 1,
     scale: 1,
     lidBase: 0,

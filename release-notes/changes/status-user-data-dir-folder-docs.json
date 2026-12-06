@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "status-user-data-dir-folder-docs",
+      "reason": "Corrects the project's internal docs page on reading status: Electron's --user-data-dir switch creates its folder at startup. Docs only; nothing a person sees changes."
+    }
+  ]
+}

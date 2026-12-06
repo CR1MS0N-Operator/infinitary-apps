@@ -8,6 +8,14 @@ import {
   placeBlackholeVertices,
 } from "./blackhole";
 import {
+  CALM_REST,
+  type CalmLights,
+  createCalmLights,
+  drawRingLight,
+  ringLight,
+  stepCalmLights,
+} from "./calm";
+import {
   CinchClock,
   cinchBody,
   cinchMotes,
@@ -99,9 +107,9 @@ import {
 // (spec and review record: firstmate/data/fm3000-character-animation-
 // prototypes-s1/report.md). An explicit state machine (./machine) drives it:
 // idle = near-still drift with wandering gaze and occasional fidgets;
-// listening = the shapeshift flat into two counter-rotating hexagons (the
-// inner square's vertices sink away - captain's call) breathing with the
-// voice, spun faster by keystroke kicks; working = fast double rotation +
+// listening = the shapeshift flat into two hexagons (the inner square's
+// vertices sink away - captain's call) standing still in the app icon's pose
+// while their light breathes slowly (./calm); working = fast double rotation +
 // shimmer with wires heated to ember. Heat rides the machine's busy
 // parameter rather than the state, so listening or an emote mid-turn runs
 // hot and cools in place when the turn ends. One-shot emotes (greet, celebrate, ponder,
@@ -257,7 +265,7 @@ function tesseract(): { v: number[][]; e: [number, number][] } {
 
 const { v: FM_V, e: FM_E } = tesseract();
 // Listening form (TARS-style shapeshift): the vertices reassemble into two
-// concentric counter-rotating hexagons - true cycles of the tesseract graph,
+// concentric hexagons standing in the app icon's pose (CALM_REST) - true cycles of the tesseract graph,
 // so the wires glide into rings. The third cycle (an inner square in the
 // original design) no longer forms: its four vertices sink to the center and
 // fade, leaving the plane behind the eyes clear (captain's call).
@@ -273,9 +281,8 @@ FM_RINGS.forEach((cyc, ri) => {
     FM_FLAT[vertex] = { ri, k, n: cyc.length };
   });
 });
-// Radius + spin direction per surviving ring (counter-rotating).
+// Radius per surviving ring.
 const FM_RING_R = [1, 0.62];
-const FM_RING_DIR = [1, -1];
 const FM_RINGEDGE = FM_E.map(([p, q]) => {
   const a = FM_FLAT[p] as FlatSlot;
   const b = FM_FLAT[q] as FlatSlot;
@@ -379,9 +386,6 @@ export type Sim = {
   lastRead: number;
   a: number;
   b: number;
-  hs: number;
-  vel: number;
-  lastKick: number;
   last: number;
   /** The last frame's real time: the eyes' own clock. */
   lastReal: number;
@@ -423,6 +427,8 @@ export type Sim = {
   stormHome: Float64Array;
   /** The fireball's turn of the frame last frame, so the turn is added as it changes (./meteors). */
   meteorFollow: number;
+  /** The rings' slow breath while listening (./calm). */
+  calm: CalmLights;
 };
 
 /** Each vertex's winding rank, inner square first: the order the storm's points come home in (./meteors). */
@@ -431,7 +437,7 @@ export const FM_WINDING_RANK: readonly number[] = BH_RANK;
 export function createSim(
   size: number,
   canvas: HTMLCanvasElement,
-  kick: number,
+  _kick: number,
   foldStarts: number,
 ): Sim {
   const dpr = window.devicePixelRatio || 1;
@@ -452,9 +458,6 @@ export function createSim(
     lastRead: 0,
     a: 0.4,
     b: 0.9,
-    hs: 0,
-    vel: 0.5,
-    lastKick: kick,
     last: stageNow(),
     lastReal: performance.now(),
     cur: { ...(FM_STATES.idle as StateTargets) },
@@ -482,6 +485,7 @@ export function createSim(
     cinchGate: 0,
     stormHome: new Float64Array(32),
     meteorFollow: 0,
+    calm: createCalmLights(),
   };
 }
 
@@ -612,7 +616,7 @@ export function drawFrame(
   real: number,
   snap: MachineSnapshot,
   level: number,
-  kick: number,
+  _kick: number,
   pointerSetup: PointerSetup,
 ): void {
   const ctx = canvas.getContext("2d");
@@ -743,20 +747,13 @@ export function drawFrame(
   // so the halo, ambient wash and eye light take only a whisper of it.
   const spill = flick * FLICKER_TUNING.glowSpill;
 
-  // Listening spin: default velocity, accelerated by voice level and
-  // keystroke kicks, decaying smoothly back.
-  if (kick !== sim.lastKick) {
-    sim.vel = Math.min(sim.vel + (kick - sim.lastKick) * 1.4, 30);
-    sim.lastKick = kick;
-  }
-  sim.vel += (0.5 + (level || 0) * 6 - sim.vel) * Math.min(dt * 1.5, 1);
+  stepCalmLights(sim.calm, state === "listening" && !reduced, dt, now);
   const mtSpin = mtB?.spin ?? 1;
   sim.a += (cur.sa * cinchB.spin * mtSpin + (wp?.sa ?? 0) + (snB?.spin ?? 0)) * dt;
   sim.b += (cur.sb * cinchB.spin * mtSpin + (wp?.sb ?? 0)) * dt;
   // The fireball turns the frame to follow its crossing, and back.
   if (mtB && mv === "fireball") sim.a += (mtB.follow - sim.meteorFollow) * 0.55;
   sim.meteorFollow = mv === "fireball" ? (mtB?.follow ?? 0) : 0;
-  sim.hs += dt * sim.vel * cur.flat;
 
   if (state === "listening") sim.gaze.look(0, 0);
   else if (state === "working")
@@ -830,6 +827,8 @@ export function drawFrame(
 
   const c = size / 2;
   const { accRgb, dimRgb, hotRgb, bgRgb, boost } = sim;
+  // On a light background a white core would vanish, so the breathing rings take the accent there.
+  const lightBg = (bgRgb[0] + bgRgb[1] + bgRgb[2]) / 3 > 128;
   const heat = sim.heat;
   // A crystal banks the ember: the wires give it up for the cool light, the
   // eyes and cores keep half (./crystal bankedHeat).
@@ -845,7 +844,7 @@ export function drawFrame(
   );
   const glowCol = fmMix(fmMixRgb(accRgb, hotRgb, heatWire), coolRgb, ck);
   const glowRgb: Rgb = fmMixRgb(fmMixRgb(accRgb, hotRgb, heatWire), coolRgb, ck);
-  // Listening: slow deep breath + live voice level; other states stay steady.
+  // The size breath and voice level ride `cur.breath`, which every state's target now holds at 0.
   // A send-off adds one small exhale at the moment of emission.
   const breathe =
     (1 + cur.breath * Math.sin(now / 650) + (level || 0) * cur.breath * 1.6) *
@@ -922,7 +921,8 @@ export function drawFrame(
       (reply?.glow ?? 0) * 0.18 +
       cinchKz * 0.08 * (0.4 + 0.6 * cinchFlight.arrival) +
       cinchLift * 0.3 +
-      spill * 0.5);
+      spill * 0.5 +
+      ringLight(sim.calm, 0) * 0.25 * cur.flat);
   const g = ctx.createRadialGradient(c, c, 0, c, c, size / 2);
   g.addColorStop(0, fmRgba(glowCol, glowA));
   g.addColorStop(1, fmRgba(glowCol, 0));
@@ -977,8 +977,8 @@ export function drawFrame(
         p[1] += (c - p[1]) * f;
         continue;
       }
-      const ang =
-        (FM_RING_DIR[slot.ri] as number) * sim.hs + (slot.k / slot.n) * Math.PI * 2 - Math.PI / 2;
+      // The rings stand still in the app icon's pose: listening never spins.
+      const ang = (CALM_REST[slot.ri] as number) + (slot.k / slot.n) * Math.PI * 2 - Math.PI / 2;
       p[0] += (c + Math.cos(ang) * (FM_RING_R[slot.ri] as number) * rf - p[0]) * f;
       p[1] += (c + Math.sin(ang) * (FM_RING_R[slot.ri] as number) * rf - p[1]) * f;
     }
@@ -1096,6 +1096,18 @@ export function drawFrame(
       edgeCore[i] = 1;
       edgeCoreAlpha[i] = Math.max(edgeCoreAlpha[i] as number, Math.min(1, alpha) * 0.7 * squeeze);
     }
+    if (FM_RINGEDGE[i] && f > 0.01) {
+      // The slow breath lifts the rings' own wires.
+      const L = ringLight(sim.calm, (FM_FLAT[p] as FlatSlot).ri) * f;
+      if (L > 0.01) {
+        edgeMix[i] = Math.min(1, (edgeMix[i] as number) + L);
+        edgeAlpha[i] = Math.min(1, (edgeAlpha[i] as number) * (1 + 0.6 * L));
+        if (!lightBg) {
+          edgeCore[i] = 1;
+          edgeCoreAlpha[i] = Math.max(edgeCoreAlpha[i] as number, Math.min(1, 0.75 * L));
+        }
+      }
+    }
     edgeCool[i] = ck;
     // The flicker is filament, not floodlight: the halo mask's shares divide
     // the waver back out, so the blurred under-glow stays at the rig's own
@@ -1142,6 +1154,13 @@ export function drawFrame(
     if (white > 0.02) {
       dotCore[i] = 1;
       dotCoreAlpha[i] = Math.max(dotCoreAlpha[i] as number, white * fade * dim);
+    }
+    if (slot.ri < 2 && f > 0.01 && !lightBg) {
+      const L = ringLight(sim.calm, slot.ri) * f;
+      if (L > 0.01) {
+        dotCore[i] = 1;
+        dotCoreAlpha[i] = Math.max(dotCoreAlpha[i] as number, Math.min(1, 0.85 * L));
+      }
     }
     dotCool[i] = ck;
     dotHalo[i] = apex ? 1 - ck + ck * CR.apexGlow : 1 - ck;
@@ -1239,6 +1258,18 @@ export function drawFrame(
     1,
   );
   ctx.globalAlpha = 1;
+  if (f > 0.01) {
+    drawRingLight(
+      ctx,
+      sim.calm,
+      [FM_RINGS[0] as number[], FM_RINGS[1] as number[]],
+      pts,
+      f,
+      lightBg ? accRgb : coolRgb,
+      lightBg ? accRgb : coolCoreRgb,
+      size / 280,
+    );
+  }
   if (stormGlints.length > 0) {
     drawMeteorStormGlints(ctx, stormGlints, { wire: briRgb, bg: bgRgb, boost });
   }

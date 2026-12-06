@@ -1,0 +1,14 @@
+{
+  "entries": [
+    {
+      "id": "linux-remote-session-cannot-confirm",
+      "kind": "fix",
+      "area": "settings",
+      "title": "A Linux package used remotely no longer offers secret allows it cannot confirm",
+      "body": "When Infinitary's .deb, .rpm or Arch package runs from a remote desktop, an SSH start or a session in the background, the system will not ask for your password. Secrets now counts that computer as unable to confirm you, as it already did for an AppImage, and Settings says to start Infinitary from the desktop at that computer. Before, a secret's card offered Only this time and Always allow, and each press came back with the same card.",
+      "noPicture": "The Settings notice and the card's cannot-confirm state already exist; this changes when a Linux package install shows them.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

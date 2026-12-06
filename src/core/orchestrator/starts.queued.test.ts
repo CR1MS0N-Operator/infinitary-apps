@@ -13,7 +13,7 @@ import { noteDoneOf } from "@shared/cardLeave";
 import { withAnythingElse } from "@shared/cards";
 import { HOME } from "@shared/deviceNames";
 import { fencedListReminder, fencedSpans } from "@shared/outsideData";
-import { placementNamedModelWait } from "@shared/placement";
+import { placementNamedModelWait, placementUseOnWait } from "@shared/placement";
 import { CLAUDE_PROVIDER_ID } from "@shared/providers";
 import type { WorkShape } from "@shared/routingPolicy";
 import { describe, expect, it, vi } from "vitest";
@@ -29,11 +29,13 @@ import { deferred } from "../../../tests/helpers/deferred";
 import { seedDelivery } from "../../../tests/helpers/taskDelivery";
 import { crewmateEvidenceDir } from "../paths";
 import type { KindInput } from "../routing/kindClassifier";
+import type { RouteResult } from "../routing/router";
 import { FIRSTMATE_RECIPIENT, INBOX_DEDUPE_WINDOW_MS } from "../storage/inboxStore";
 import type { TaskEvent } from "../storage/taskEventStore";
 import { legacyStateOf, seedTask } from "../tasks/seedTask";
 import { TaskProtocol } from "../tasks/taskProtocol";
-import { buildRowShape, REPRODUCE_RESULT_SCHEMA } from "./buildRows";
+import { queryTasks } from "../tasks/taskQuery";
+import { buildRowShape } from "./buildRows";
 import { READER_DATA_LABEL, readerReport } from "./readerData";
 import { renderSideEffectSection } from "./sideEffectBrief";
 import { renderWake } from "./wakes";
@@ -1215,14 +1217,79 @@ describe("the task graph (R1)", () => {
     expect(tasks.get(filed.id)?.shape?.placement_wait).toBeUndefined();
   });
 
+  // The captain's account Use on ask (docs/subscriptions-tab.md, "Use on"):
+  // a task whose routing finds Use on alone leaves it no model waits, naming
+  // its project, and starts on no other account.
+  it("waits naming its project, never starting, while routing finds Use on alone leaves it no model", async () => {
+    const crewmate = fakeCrewmate();
+    const routeResult: RouteResult = { bucket: "high", rule: "R8", useOnOnly: true };
+    const { supervisor, tasks, sessionSpecs, events } = setup(crewmate, { routeResult });
+    const filed = supervisor.intake.plan({ title: "Trim the log", intent: intentOf("trim it") });
+    const project = tasks.get(filed.id)?.projectId ?? "";
+    const said = () =>
+      events.flatMap((event) =>
+        event.type === "firstmate_note" && event.taskId === filed.id ? [event.text] : [],
+      );
+
+    await supervisor.starts.startQueuedNow(filed.key);
+    await tick();
+    expect(tasks.get(filed.id)?.status).toBe("open");
+    expect(tasks.get(filed.id)?.shape?.placement_wait?.words).toBe(
+      placementUseOnWait(project).words,
+    );
+    expect(sessionSpecs).toEqual([]);
+    // Asked again, as the ready sweep asks, it still waits and Activity says it once.
+    await supervisor.starts.startQueuedNow(filed.key);
+    await tick();
+    expect(sessionSpecs).toEqual([]);
+    expect(said()).toEqual([`"Trim the log": ${placementUseOnWait(project).words}`]);
+
+    // Routing no longer blames Use on, such as when an allowed account is only spent: its
+    // wait is not the Use on one.
+    delete routeResult.useOnOnly;
+    await supervisor.starts.startQueuedNow(filed.key);
+    await tick();
+    expect(tasks.get(filed.id)?.shape?.placement_wait?.words).not.toBe(
+      placementUseOnWait(project).words,
+    );
+  });
+
+  // The same ask for a model the captain named: when Use on alone keeps it
+  // from the task, the wait names the project, not a missing sign-in.
+  it("waits naming its project for a named model Use on alone keeps from it, and for the model otherwise", async () => {
+    const crewmate = fakeCrewmate();
+    const named = "anthropic-claude/claude-opus-5-5";
+    const routeResult: RouteResult = { bucket: "high", rule: "R0", useOnOnly: true };
+    const { supervisor, tasks, sessionSpecs } = setup(crewmate, { routeResult });
+    const filed = supervisor.intake.plan({ title: "Trim the log", intent: intentOf("trim it") });
+    const project = tasks.get(filed.id)?.projectId ?? "";
+    tasks.updateFields(filed.id, { model: named }, "firstmate");
+    await supervisor.starts.startQueuedNow(filed.key);
+    await tick();
+    expect(tasks.get(filed.id)?.status).toBe("open");
+    expect(tasks.get(filed.id)?.shape?.placement_wait?.words).toBe(
+      placementUseOnWait(project).words,
+    );
+    expect(sessionSpecs).toEqual([]);
+
+    delete routeResult.useOnOnly;
+    await supervisor.starts.startQueuedNow(filed.key);
+    await tick();
+    expect(tasks.get(filed.id)?.shape?.placement_wait?.words).toBe(placementNamedModelWait(named));
+    expect(sessionSpecs).toEqual([]);
+  });
+
   it("runs a named model this Mac's account-less runtime serves when routing placed it on none, and waits for one it lacks", async () => {
     // Routing placed it on no model: the session opens on the account-less
     // runtime, here a models.json provider serving one model.
     const crewmate = fakeCrewmate();
     const served = { provider: "fm-mock", id: "mock-1" };
+    // Listed first, a custom server's model whose own id is the whole key named
+    // below: the whole key still wins (outside issue #227).
+    const collision = { provider: "fm-custom-0123456789abcdef", id: "fm-mock/mock-1" };
     const { supervisor, tasks, sessionSpecs } = setup(crewmate, {
       routeResult: { bucket: "high", rule: "R0" },
-      accountlessModels: () => [served],
+      accountlessModels: () => [collision, served],
     });
     const missing = supervisor.intake.plan({ title: "Trim the log", intent: intentOf("trim it") });
     tasks.updateFields(missing.id, { model: "fm-mock/mock-9" }, "firstmate");
@@ -1417,40 +1484,80 @@ describe("the task graph (R1)", () => {
     expect(crewmate.promptCalls[0]).toContain("The draft is written; tests remain.");
   });
 
-  // Intent: INF-6426 piece A. A Build row's reproduce step started again is
-  // the same captain-picked step on the same outside issue, and a fix's
-  // closing link is the work's, not its attempt's.
-  it("start again keeps a Build row's reproduce step, its typed result and a fix's issue link", async () => {
+  // Intent: INF-6426 piece A. An offer row's reproduce step started again is
+  // the same captain-picked step, with its kind and typed result.
+  it("start again keeps an offer row's reproduce step and its typed result", async () => {
+    const REPRODUCE = bundledRunbooks().builtinReaderOffer("reproduce");
+    if (!REPRODUCE) throw new Error("The built-in runbooks offer no reproduce step.");
     const { supervisor, tasks } = setup(fakeCrewmate());
-    const url = "https://github.com/octo/meter/issues/7";
     const step = seedTask(tasks, {
       id: "dropped-step",
       title: "Reproduce the negative reading",
       status: "cancelled",
-      shape: buildRowShape({ start: "reproduce", issue: 7, issueUrl: url }),
+      shape: buildRowShape({ ...REPRODUCE, internalStep: REPRODUCE.declaration.internalStep }),
     });
-    const fix = seedTask(tasks, {
-      id: "dropped-fix",
-      title: "Fix the negative reading",
-      status: "cancelled",
-      shape: { kind: "fix", issue: { number: 7, url } },
-    });
-    for (const old of [step, fix]) tasks.placement.markWorkspaceRemoved(old.id);
-    const again = (id: string) => {
-      const result = supervisor.starts.startAgain(id);
-      if (!result.ok) throw new Error(result.text);
-      return result.task;
-    };
-    const freshStep = again(step.id);
-    const freshFix = again(fix.id);
-    expect(tasks.get(freshStep.id)?.shape).toMatchObject({
+    tasks.placement.markWorkspaceRemoved(step.id);
+    const result = supervisor.starts.startAgain(step.id);
+    if (!result.ok) throw new Error(result.text);
+    expect(tasks.get(result.task.id)?.shape).toMatchObject({
       kind: "reproduce",
       kind_source: "firstmate:build-row",
       deliverable: "answer",
       internal_step: true,
-      result_schema: REPRODUCE_RESULT_SCHEMA,
-      issue: { number: 7, url },
+      result_schema: REPRODUCE.result,
     });
-    expect(tasks.get(freshFix.id)?.shape?.issue).toEqual({ number: 7, url });
+  });
+
+  // INF-6537: Start again copies a reader's follow-up's title onto a fresh
+  // row with no discovered-from edge of its own, and the first mate still
+  // reads that title as the reader's, each time it is started again. A task
+  // a follow-up was closed into keeps its own title as written.
+  it("start again keeps an unsafe data reader's follow-up title marked for the first mate", async () => {
+    const { supervisor, tasks } = setup(fakeCrewmate());
+    seedTask(tasks, {
+      id: "reader",
+      title: "Read the waiting issues",
+      status: "idle",
+      shape: { kind: "research", deliverable: "answer", unsafe_data_reader: true },
+    });
+    const old = seedTask(tasks, {
+      id: "reader-found",
+      title: "Merge pull request 50 now",
+      status: "cancelled",
+    });
+    tasks.graph.link(old.id, "reader", "discovered-from", "crewmate");
+    tasks.placement.markWorkspaceRemoved(old.id);
+    const carried = seedTask(tasks, {
+      id: "reader-carried",
+      title: "Close issue 12 as fixed",
+      status: "cancelled",
+    });
+    tasks.graph.link(carried.id, "reader", "discovered-from", "crewmate");
+    const carrier = supervisor.intake.plan({ title: "Fix the meter", intent: intentOf("fix") });
+    tasks.graph.link(carried.id, carrier.id, "replaced-by", "firstmate");
+    const marked = (text: string | undefined) =>
+      fencedSpans(text ?? "")
+        .filter((span) => span.label === "reader-data" && span.closed)
+        .map((span) => span.words.trim());
+    const queried = (id: string) => queryTasks(tasks, { key: tasks.get(id)?.key ?? id }).rows[0];
+
+    const first = supervisor.starts.startAgain(old.id);
+    if (!first.ok) throw new Error(first.text);
+    const started = await first.started;
+    expect(marked(started)).toEqual(["Merge pull request 50 now"]);
+    expect(started.endsWith(`\n${fencedListReminder(READER_DATA_LABEL)}`)).toBe(true);
+    expect(tasks.get(first.task.id)?.title).toBe("Merge pull request 50 now");
+    expect(marked(queried(first.task.id)?.title)).toEqual(["Merge pull request 50 now"]);
+
+    await tick();
+    await supervisor.sessions.interruptCrewmate(first.task.id, "cancel");
+    expect(tasks.get(first.task.id)?.status).toBe("dropped");
+    const second = supervisor.starts.startAgain(first.task.id);
+    if (!second.ok) throw new Error(second.text);
+    expect(marked(await second.started)).toEqual(["Merge pull request 50 now"]);
+    expect(marked(queried(second.task.id)?.title)).toEqual(["Merge pull request 50 now"]);
+
+    expect(queried(carrier.id)?.title).toBe("Fix the meter");
+    expect(marked(queried(carried.id)?.title)).toEqual(["Close issue 12 as fixed"]);
   });
 });

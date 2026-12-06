@@ -1,0 +1,19 @@
+{
+  "entries": [
+    {
+      "id": "card-cursor",
+      "kind": "feature",
+      "area": "cards",
+      "title": "Move a cursor through cards and answer decisions from the keyboard",
+      "body": "Under the Vim and Tmux key presets, pressing a move key on a card now shows a cursor you can walk through its words before selecting or annotating, while the up and down arrows and Space still scroll. On a decision card, { and } step between questions, Space picks an option, Enter picks a radio choice and moves on, 1 to 9 pick an option by number, and Something else or i opens its field to type with Esc returning to the cursor. Under every preset, Move a cursor in the card is in command search.",
+      "docsSite": ["cards-and-decisions"],
+      "picture": {
+        "dark": "card-cursor-dark.webp",
+        "light": "card-cursor-light.webp",
+        "alt": "A decision card with the accent cursor block on an option and the bottom Cursor key strip showing Space Pick, Enter Pick and next, and option numbers"
+      },
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

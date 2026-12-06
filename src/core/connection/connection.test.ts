@@ -433,6 +433,7 @@ describe("the home's connection", () => {
       holds: (id) => pairing.holds(id),
       claim: (body, request) => pairing.claim(body, request),
       leave: (id) => pairing.leave(id),
+      systemOf: (id) => pairing.systemOf(id),
       admit: (request) => {
         const device = pairing.admit(request);
         if (device?.id === gone.deviceId) pairing.remove(gone.deviceId);

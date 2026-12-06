@@ -70,7 +70,8 @@ A completion also notes `gc` when the main thread collected garbage between the 
 `ms` is the collections' whole time, `fullMs` the part in full collections (V8's mark-compact), and `count` how many ran.
 The main thread reads them from V8's collection profile at each heartbeat and sends them with it; their time is part of the stall's `wallMs` and `cpuMs`, never added to it.
 A stall with no collection in it, and an old line, leave `gc` absent.
-Each line, started or completed, also carries `system`, the watchdog's newest reading of the whole computer's memory ("The system's memory").
+Each line, started or completed, also carries `system`, the watchdog's newest reading of the whole computer's memory ("The system's memory"), and `scheduling`: the system's 1-, 5- and 15-minute load averages (`loadAvg`, on macOS and Linux), the core process's scheduling `priority` and `nice` (read on the watchdog's thread via `/bin/ps` on macOS and `/proc/self/stat` on Linux), the macOS QoS band matching that priority (`qos`), and on completed stalls the fraction of the stall's wall time the main thread spent on CPU (`cpuShare`, 0 to 1).
+A completed stall also carries `taskWrites`, the count of committed task writes between the heartbeat before the stall and the one that ended it.
 `build` preserves the recording computer's existing source identity (version, source commit or unknown, and whether its source is mutable), not the investigating checkout's identity.
 It reads that identity from the installed source index alone (`readSelfSourceIdentity`), never checking each indexed file, so reading it at a start reads two small files.
 It records no arguments, values or text, and nothing sends it anywhere: Diagnostics sends nothing new.
@@ -96,21 +97,21 @@ With no recorder, which is every build but an alpha, a step only runs; with one,
 
 Each stall's line, started or completed, carries `step` when the main thread was inside a step or a step's promised work was outstanding:
 
-- `running`: the step whose synchronous work the main thread was in when the stall began.
+- `running`: the step whose synchronous work the main thread was in when the stall began, with `triggers` naming what set off a `presentation-refresh` or `board-push` run (such as the task event kind, `inbox`, `tick`, `crew-counts`, or `presentation-republish`, annotated with `@<step>` when scheduled inside another timed step).
 - `unsettled`: the steps whose promises had not settled yet.
 
 The main thread tells the watchdog each time the running step or the unsettled set changes, as a message apart from the heartbeat, so the tag is what the main thread said just before it stopped.
 Unsettled work says only that the stall fell while it was outstanding, not that it ran then: several steps' work can be outstanding at once.
 A stall seen only at its end carries the step mark as it stood at the heartbeat before it, which names no step running, since a heartbeat runs between steps.
 
-A completed stall's `step` also carries `ran`: every step that ended between the heartbeat before the stall and the one that ended it, added up by name, most time first, each with its runs, its own time (`ms`) and its own processor time (`cpuMs`).
+A completed stall's `step` also carries `ran`: every step that ended between the heartbeat before the stall and the one that ended it, added up by name, most time first, each with its runs, its own time (`ms`), its own processor time (`cpuMs`) and any `triggers` recorded on its runs.
 A step's own time leaves out the steps run inside it, so a board push inside a turn's end counts once, under the board push.
 The main thread sends each run's own time with the mark that follows its end, so `ran` costs no message of its own.
 Its sum against the stall's `wallMs` is the share of the stall the steps account for; the rest ran in no step (INF-7202 found two thirds of the stall time there, and stalls that looked like several short pieces run back to back).
 
 The pass record is `minute-passes.jsonl` in the app's data folder (`AppPaths.passRecordPath`), written only by the watchdog, off its watching timer so a large file never looks like the computer slept.
 It keeps the newest day of passes (`PASS_RECORD_MAX_LINES`) and drops older ones.
-Each line is one pass: when it began, the build identity, and every step run from its start to the next pass's start, board pushes and refreshes the crew set off included, each with when it started after the pass began (`startMs`), its synchronous time (`syncMs`), the main thread's own processor time in that (`cpuMs`) and, for a step that returned a promise, when it settled after the step started (`workMs`), or `unsettled` when it had not by the next pass.
+Each line is one pass: when it began, the build identity, and every step run from its start to the next pass's start, board pushes and refreshes the crew set off included, each with when it started after the pass began (`startMs`), its synchronous time (`syncMs`), the main thread's own processor time in that (`cpuMs`), any `triggers` that set it off, and, for a step that returned a promise, when it settled after the step started (`workMs`), or `unsettled` when it had not by the next pass.
 A pass's line is written when the next pass starts, so a run's last pass is never written.
 A step that runs many times a minute is tallied: its runs within the pass are added up per name in the line's `tallied`, each with its runs, synchronous time, processor time and longest run (`maxSyncMs`), instead of listed one by one, and its promise is not followed.
 Joining the two records by time shows which step was running at each stall and how long the same step took in minutes without one.

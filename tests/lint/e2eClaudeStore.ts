@@ -32,7 +32,10 @@ export function lintClaudeStore(files: string[]): ClaudeStoreDiagnostic[] {
         const value = declarations.get(node.text);
         return value ? storePath(value, new Set([...seen, node.text])) : false;
       }
-      if (ts.isCallExpression(node) && nameOf(node.expression) === "claudeDefaultStore")
+      if (
+        ts.isCallExpression(node) &&
+        /^(?:claudeDefaultStore|claudeAccountFolder)$/.test(nameOf(node.expression))
+      )
         return true;
       if (ts.isStringLiteralLike(node))
         return /(?:^|[/\\])(?:\.claude|\.credentials\.json|stub-credential)(?:$|[/\\])/.test(

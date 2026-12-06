@@ -1,0 +1,19 @@
+{
+  "entries": [
+    {
+      "id": "antigravity-faq-agrees",
+      "kind": "fix",
+      "area": "subscriptions",
+      "title": "The Antigravity sign-in no longer says Google's FAQ is out of date",
+      "body": "Google has updated its Antigravity FAQ to match its terms, so the words Infinitary shows before you sign in to Antigravity no longer say the FAQ has not caught up.",
+      "picture": {
+        "dark": "antigravity-faq-agrees-dark.webp",
+        "light": "antigravity-faq-agrees-light.webp",
+        "alt": "The Antigravity sign-in in Settings ends with Google's FAQ saying the same as its terms, above links to Google's terms and FAQ and the Sign in with Google button"
+      },
+      "noDocsSite": "The docs site's Antigravity section never mentioned Google's FAQ.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

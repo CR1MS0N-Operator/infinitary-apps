@@ -3,6 +3,7 @@ import { homedir, userInfo } from "node:os";
 import { join } from "node:path";
 import { systemSystemctl } from "@core/helper/background";
 import { appLauncher } from "@core/helper/launcher";
+import { userUnitsDir } from "@core/helper/serviceLifecycle";
 import { powerShellTaskLookup, type Schtasks, windowsAccount } from "@core/helper/windowsTask";
 import { hostEnv } from "@core/hostEnv";
 import { hostPlatform } from "@core/platform";
@@ -19,7 +20,6 @@ import {
   MAC_DAEMONS_DIR,
   runStartAtBoot,
   startEntryInPlace,
-  userUnitsDir,
 } from "./startAtBoot";
 import { ownRunFlavor } from "./workContext";
 
@@ -74,7 +74,7 @@ export async function answerBootCommand(
     env,
   });
   if (asked.help) {
-    const answer = helpWords(asked.help, launcher);
+    const answer = helpWords(asked.help, launcher, hostPlatform());
     const text = `${answer.lines.join("\n")}\n`;
     return answer.code === 0
       ? { code: 0, out: text, error: "" }

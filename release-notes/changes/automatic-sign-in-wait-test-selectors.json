@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "automatic-sign-in-wait-test-selectors",
+      "reason": "Two tests catch up with changes merged beside them: the test of an Automatic task waiting on a project host's sign-in now passes Automatic placement the account selectors it requires, and the card maximize journey's Tab round now steps through Point at, which leads a replyable card's head; nothing in the app changes."
+    }
+  ]
+}

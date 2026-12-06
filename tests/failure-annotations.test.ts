@@ -183,7 +183,7 @@ it("fails the batch a confirm stopped with one error line naming the confirm and
   });
   expect(ran.status).toBe(1);
   expect(ran.stdout).toBe(
-    "::error title=A confirm failed again::Confirm failed Integration tests (Linux; group 1/2) failed again on tests/gitlabMergeReview.test.ts src/core/core.projects.test.ts src/core/placed/placedSignIns.test.ts. Its own error lines say why; the batch stopped its other checks, which show as cancelled.\n",
+    "::error title=A confirm failed again::Confirm failed Integration tests (Linux; group 1/2) failed again on tests/gitlabMergeReview.test.ts src/core/core.projects.test.ts src/core/placed/placedSignIns.test.ts. Its own error lines say why; the batch stopped its Mac and Windows checks, which show as cancelled, while the Linux lanes finish.\n",
   );
   expect(runStep(step!, { STOP: "confirm", FAILED: "" }).stdout).toMatch(
     /^::error title=A confirm failed again::A confirm failed again\. /,

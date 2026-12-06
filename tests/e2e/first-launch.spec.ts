@@ -1,11 +1,15 @@
-import { writeFileSync } from "node:fs";
-import { basename } from "node:path";
+import { existsSync, writeFileSync } from "node:fs";
+import { basename, join } from "node:path";
 import { expect, type Page, test } from "@playwright/test";
 import { STANDARD_PLACEHOLDER } from "@shared/firstRun";
 import { CLAUDE_PROVIDER_ID } from "@shared/providers";
-import { WELCOME_CHAPTERS, WELCOME_STARTERS, WELCOME_TITLE, WELCOME_WORDS } from "@shared/welcome";
+import {
+  STAGE_GREETING_STARTERS,
+  STAGE_GREETING_SUB,
+  STAGE_GREETING_TITLE,
+} from "@shared/stageGreeting";
+import { WELCOME_FIRSTMATE_STARTER, WELCOME_TITLE } from "@shared/welcome";
 import { GATE_HOME_TITLE, gateIntro } from "../../src/renderer/src/app/firstRunGateWords";
-import * as m from "../../src/shared/i18n/messages.generated";
 import { scratchDir } from "../helpers/scratchDirs";
 import { expectClaudeConnected } from "./claudeAccount";
 import { claudeSeatRequests, NO_CLAUDE_LOGIN_USER, otherSeatRequests } from "./claudeSeat";
@@ -17,27 +21,18 @@ import {
 } from "./dictation";
 import {
   chooseWhereFirstMateLives,
-  committedWelcome,
-  observeWelcomeReadiness,
+  committedStageGreeting,
   reloadTypingEarly,
 } from "./firstLaunch";
-import { frameGesturesDecided } from "./frames";
 import { type LaunchedApp, launchApp } from "./launch";
-import {
-  atRest,
-  expectClearOf,
-  minimumWindowSize,
-  overflows,
-  resizeWindow,
-  within,
-} from "./layout";
-import { signedInClaudeHome, writeMockClaudeClient } from "./mockClaudeClient";
+import { atRest, expectClearOf, minimumWindowSize, resizeWindow, within } from "./layout";
+import { claudeAccountFolder, signedInClaudeHome, writeMockClaudeClient } from "./mockClaudeClient";
 import { MOCK_KEY_PROVIDER_ID, mockProviderOverrideModelsJson } from "./mockModels";
 import { ANSWER_PROMPT_MARKER, MOCK_ANSWER_TITLE, startMockProvider } from "./mockProvider";
 import { movePanelTo } from "./panelLayout";
 import { promptInput } from "./prompt";
 import { seedQuotaFixture } from "./quotaFixtures";
-import { cardLeave, cardReply, cardScroller, showCard, shownCard, shownCardFrame } from "./stack";
+import { cardReply, expectNoCard, showCard, shownCard } from "./stack";
 import { pressKey } from "./windowKeys";
 
 /**
@@ -102,7 +97,10 @@ test("first-launch cards stay reachable with collapsed, expanded or one-sided pa
   await expect(gate.locator("[data-gate-title]")).toHaveText(GATE_HOME_TITLE);
   await expect(gate.locator("[data-mac-choice]")).toHaveText(gateIntro());
   await connectThroughGate(page);
-  await expect(shownCard(page, WELCOME_TITLE)).toBeVisible();
+  await committedStageGreeting(page);
+  await promptInput(page).fill(`Where should I begin? ${ANSWER_PROMPT_MARKER}`);
+  await promptInput(page).press("Enter");
+  await expect(shownCard(page, MOCK_ANSWER_TITLE)).toBeVisible({ timeout: 30_000 });
   const layer = page.locator("[data-card-layer]");
   const readings: unknown[] = [];
   const reachable = async (state: string) => {
@@ -120,8 +118,6 @@ test("first-launch cards stay reachable with collapsed, expanded or one-sided pa
     );
     await page.screenshot({ path: test.info().outputPath(`${state}.png`) });
   };
-  // The actual fresh profile: Activity collapsed on the left, and Tasks
-  // collapsed on the right from the welcome on.
   await expect(page.locator('[data-rail="left"] > [data-side-panel="activity"]')).toHaveAttribute(
     "data-side-panel-collapsed",
   );
@@ -160,13 +156,6 @@ test("first-launch cards stay reachable with collapsed, expanded or one-sided pa
     }),
   );
   await reachable("no-panels");
-  // The same one-sided mistake existed in the card-and-thread container. The
-  // welcome takes no reply, so the thread opens under an answer to a message
-  // sent from the box.
-  const welcomeId = (await page.evaluate(() => window.infinitary.app.firstRun())).welcomeCardId;
-  await page.evaluate((id) => window.infinitary.cards.noteDone(id ?? ""), welcomeId);
-  await promptInput(page).fill(`Where should I begin? ${ANSWER_PROMPT_MARKER}`);
-  await promptInput(page).press("Enter");
   await showCard(page, MOCK_ANSWER_TITLE);
   await cardReply(page).field.fill("Where should I begin?");
   await cardReply(page).field.press("Enter");
@@ -189,7 +178,8 @@ test("first-launch cards stay reachable with collapsed, expanded or one-sided pa
   );
 });
 
-test("fresh key setup commits the welcome before ready without inference, restores it, and never reissues a dismissed note", async () => {
+// Source: user feedback that the first answer hid behind the welcome (INF-9573, part stage-greeting).
+test("fresh key setup shows the stage greeting without inference, restores it, and clears it on the first turn", async () => {
   const { page, mockProvider } = launched;
   if (!mockProvider) throw new Error("no mock provider");
   mockProvider.failFirstmate(true);
@@ -203,7 +193,6 @@ test("fresh key setup commits the welcome before ready without inference, restor
     "Null state",
   );
   await page.keyboard.up(DICTATION_KEY);
-  await observeWelcomeReadiness(page);
   await chooseWhereFirstMateLives(page, "here");
   await gate.locator(`[data-connect-provider="${MOCK_KEY_PROVIDER_ID}"]`).click();
   const choice = gate.locator("[data-connect-method]");
@@ -213,37 +202,20 @@ test("fresh key setup commits the welcome before ready without inference, restor
   await page.screenshot({ path: test.info().outputPath("first-launch-api-key.png") });
   await aside.getByRole("button", { name: "Submit" }).click();
   await expect(promptInput(page)).toBeEnabled();
-  await expect(shownCard(page, WELCOME_TITLE)).toBeVisible();
   await expect(page.getByPlaceholder(firstRunHintOnThisComputer())).toBeEnabled();
-  const initial = await committedWelcome(page);
+  const initial = await committedStageGreeting(page);
+  await expectNoCard(page, WELCOME_TITLE);
   expect(mockProvider.requestBodies()).toEqual([]);
-  const events = await page.evaluate(() => window.welcomeReadiness);
-  expect(events.find((event) => event.kind === "ready")).toMatchObject({
-    ids: [initial.id],
-    cardVisible: true,
-  });
-  expect(events.findIndex((event) => event.kind === "cards")).toBeLessThan(
-    events.findIndex((event) => event.kind === "ready"),
-  );
-  writeFileSync(
-    test.info().outputPath("welcome-key-evidence.json"),
-    JSON.stringify(
-      { events, initial, inferenceRequestsBeforeFirstInput: mockProvider.requests() },
-      null,
-      2,
-    ),
-  );
 
   const min = await minimumWindowSize(launched.app);
   await resizeWindow(launched.app, page, min);
-  const frame = shownCardFrame(page);
-  await expect(frame.locator("figure")).toBeVisible();
+  const greeting = page.locator("[data-stage-greeting]");
   for (const theme of ["dark", "light"] as const) {
     await page.evaluate((theme) => window.infinitary.settings.setAppearance({ theme }), theme);
     await expect(page.locator("[data-theme]").first()).toHaveAttribute("data-theme", theme);
-    expect(await overflows(frame.locator("body"))).toBe(0);
-    // Starting a task needs no introduction scroll, even at the minimum.
-    expect(await cardScroller(page).evaluate((el) => el.scrollTop)).toBe(0);
+    await expect(greeting.locator("[data-stage-greeting-title]")).toHaveText(STAGE_GREETING_TITLE);
+    await expect(greeting.locator("[data-stage-greeting-sub]")).toHaveText(STAGE_GREETING_SUB);
+    await expectClearOf(page, greeting, page.locator("[data-prompt-dock]"));
     const input = await promptInput(page).boundingBox();
     const viewport = await page.evaluate(() => ({
       width: window.innerWidth,
@@ -251,14 +223,7 @@ test("fresh key setup commits the welcome before ready without inference, restor
     }));
     if (!input || !viewport) throw new Error("missing input bounds");
     expect(within(input, { x: 0, y: 0, ...viewport })).toEqual([]);
-    await page.screenshot({ path: test.info().outputPath(`welcome-ready-${theme}.png`) });
-    // Reading the drawing is optional; it fits horizontally and leaves the input available.
-    await frame.locator("figure").scrollIntoViewIfNeeded();
-    await expect(promptInput(page)).toBeEnabled();
-    await page.screenshot({ path: test.info().outputPath(`welcome-drawing-${theme}.png`) });
-    await cardScroller(page).evaluate((el) => {
-      el.scrollTop = 0;
-    });
+    await page.screenshot({ path: test.info().outputPath(`stage-greeting-ready-${theme}.png`) });
   }
   await promptInput(page).fill("a draft stays here");
   await page.evaluate(() => window.infinitary.app.firstRun());
@@ -274,42 +239,28 @@ test("fresh key setup commits the welcome before ready without inference, restor
     modelsJson: mockProviderOverrideModelsJson,
     env: clients(),
   });
-  await expect(shownCard(launched.page, WELCOME_TITLE)).toBeVisible();
-  const restored = await committedWelcome(launched.page);
+  const restored = await committedStageGreeting(launched.page);
   expect(restored.record).toEqual(initial.record);
-  expect(restored.id).toBe(initial.id);
   expect(mockProvider.requests()).toBe(0);
 
-  await expect(cardReply(launched.page).row).toHaveCount(0);
-  await expect(cardLeave(launched.page, shownCard(launched.page, WELCOME_TITLE))).toBeVisible();
-  const refused = await launched.page.evaluate(async (id) => {
-    try {
-      await window.infinitary.cards.reply(id, "Where should I begin?");
-      return null;
-    } catch (error) {
-      return (error as Error).message;
-    }
-  }, initial.id);
-  expect(refused).toMatch(/takes no reply/);
-  expect(
-    (await launched.page.evaluate((id) => window.infinitary.cards.thread(id), initial.id)).messages,
-  ).toEqual([]);
-
-  // A message sent from the box ends the introductory hint and is a normal
-  // Firstmate turn, carrying this introduction in its context. No new
-  // welcome is composed, and the welcome stays up.
+  // Pressing Build something new drafts "Build me " without sending; sending clears the greeting
+  // and brings the first answer card up alone in front, with the greeting words in first-mate context.
   mockProvider.failFirstmate(false);
-  await promptInput(launched.page).fill("Where should I begin?");
+  await launched.page.locator('[data-stage-starter="build"]').click();
+  await expect(promptInput(launched.page)).toHaveValue("Build me ");
+  await promptInput(launched.page).fill(`Build me a habit tracker ${ANSWER_PROMPT_MARKER}`);
   await promptInput(launched.page).press("Enter");
+  await expect(launched.page.locator("[data-stage-greeting]")).toHaveCount(0);
   await expect(
     launched.page.getByPlaceholder(hintOnThisComputer(STANDARD_PLACEHOLDER)),
   ).toBeVisible();
   await expect.poll(() => mockProvider.requestBodies().length).toBeGreaterThan(0);
-  expect(mockProvider.requestBodies()[0]).toContain(initial.id);
-  await expect(shownCard(launched.page, WELCOME_TITLE)).toBeVisible();
-  await launched.page.evaluate((id) => window.infinitary.cards.noteDone(id), initial.id);
-  const afterReply = await launched.page.evaluate(() => window.infinitary.app.firstRun());
-  expect(afterReply.firstTurnAt).not.toBeNull();
+  expect(mockProvider.requestBodies()[0]).toContain(STAGE_GREETING_TITLE);
+  await expect(shownCard(launched.page, MOCK_ANSWER_TITLE)).toBeVisible({ timeout: 30_000 });
+  const cards = await launched.page.evaluate(() => window.infinitary.cards.list());
+  expect(cards.map((c) => c.title)).toEqual([MOCK_ANSWER_TITLE]);
+  const afterTurn = await launched.page.evaluate(() => window.infinitary.app.firstRun());
+  expect(afterTurn.firstTurnAt).not.toBeNull();
   await launched.close();
   launched = await launchApp({
     userDataDir,
@@ -319,245 +270,92 @@ test("fresh key setup commits the welcome before ready without inference, restor
     env: clients(),
   });
   await expect(promptInput(launched.page)).toBeEnabled();
-  expect(await launched.page.evaluate(() => window.infinitary.app.firstRun())).toEqual(afterReply);
-  expect(
-    (await launched.page.evaluate(() => window.infinitary.cards.list())).some(
-      (card) => card.id === initial.id,
-    ),
-  ).toBe(false);
-  writeFileSync(
-    test.info().outputPath("welcome-key-final.json"),
-    JSON.stringify(
-      {
-        initialId: initial.id,
-        restoredId: restored.id,
-        afterReply,
-        requestCount: mockProvider.requests(),
-        firstRequestIncludesIntroduction: mockProvider.requestBodies()[0]?.includes(initial.id),
-        messages: (
-          await launched.page.evaluate((id) => window.infinitary.cards.thread(id), initial.id)
-        ).messages.map(({ who, text }) => ({ who, text })),
-      },
-      null,
-      2,
-    ),
-  );
-  // The fixture owns the reused server until afterEach, including restarts.
+  await expect(launched.page.locator("[data-stage-greeting]")).toHaveCount(0);
+  expect(await launched.page.evaluate(() => window.infinitary.app.firstRun())).toEqual(afterTurn);
 });
 
-test("the welcome shows one part per press by keys in both themes at the minimum window, and a starter starts the message", async () => {
+test("the stage greeting's starters draft by keys, and folder and firstmate starters open the folder picker", async () => {
   const { app, page, mockProvider } = launched;
   if (!mockProvider) throw new Error("no mock provider");
   mockProvider.failFirstmate(true);
   await connectThroughGate(page);
-  await expect(shownCard(page, WELCOME_TITLE)).toBeVisible();
-  await committedWelcome(page);
-  await expect(collapsedTasks(page)).toBeVisible();
-  await expect(cardReply(page).row).toHaveCount(0);
+  await committedStageGreeting(page);
   await resizeWindow(app, page, await minimumWindowSize(app));
-  const frame = shownCardFrame(page);
-  const figure = frame.locator("figure[data-chapter]");
-  const next = frame.getByRole("button", { name: "Next" });
-  const back = frame.getByRole("button", { name: "Back" });
-  /** What the picture draws now: its chapter, its count, its parts and the words by the box. */
-  const reading = () =>
-    figure.evaluate((shown) => ({
-      chapter: Number(shown.getAttribute("data-chapter")),
-      count: shown.querySelector("[data-count]")?.textContent,
-      parts: [...shown.querySelectorAll("[data-part]:not([data-part='words'])")]
-        // A still the live stage drew over is out of the layout (INF-5609).
-        .filter((part) => {
-          const style = getComputedStyle(part);
-          return style.display !== "none" && style.visibility === "visible";
-        })
-        .map((part) => part.getAttribute("data-part")),
-      words: shown.querySelector("[data-part='words']")?.textContent,
-      lit: [...shown.querySelectorAll<SVGElement>("[data-look]")]
-        .filter((part) => /var\(--accent\)/.test(part.style.stroke + part.style.fill))
-        .map((part) => part.getAttribute("data-look")),
-    }));
-  /** Each pass of motion the picture started since the last read, by its length. */
-  const passes = () =>
-    frame
-      .locator("body")
-      .evaluate(() => (window as unknown as { passes: number[] }).passes.splice(0));
-  await frame.locator("body").evaluate(() => {
-    const kept = window as unknown as { passes: number[] };
-    kept.passes = [];
-    const animate = Element.prototype.animate;
-    Element.prototype.animate = function (keyframes, options) {
-      kept.passes.push(typeof options === "number" ? options : Number(options?.duration ?? 0));
-      return animate.call(this, keyframes, options);
-    };
-  });
-  const press = async (button: typeof next, key: "Enter" | " " = "Enter") => {
-    await pressKey(button, key);
-  };
-  const atRest = {
-    chapter: 1,
-    count: `1 / ${WELCOME_CHAPTERS}`,
-    // The live first mate draws beside the picture's lines, after them.
-    parts: ["box", "firstmate"],
-    words: WELCOME_WORDS.box,
-    lit: ["box"],
-  };
 
-  for (const theme of ["dark", "light"] as const) {
-    await test.step(`${theme}: Next reveals one part per press with one pass, and Back returns as a cut`, async () => {
-      await page.evaluate(
-        (next) => window.infinitary.settings.setAppearance({ theme: next }),
-        theme,
-      );
-      await expect(page.locator("[data-theme]").first()).toHaveAttribute("data-theme", theme);
-      await expect.poll(reading).toEqual(atRest);
-      await page.screenshot({ path: test.info().outputPath(`welcome-${theme}-1.png`) });
-      // The card rises over the Firstmate as it fades behind it, in one pass each.
-      await press(next);
-      await expect.poll(reading).toEqual({
-        chapter: 2,
-        count: `2 / ${WELCOME_CHAPTERS}`,
-        parts: ["box", "card"],
-        words: WELCOME_WORDS.box,
-        lit: ["card"],
-      });
-      const rise = await passes();
-      expect(rise).toHaveLength(2);
-      for (const pass of rise) expect(pass).toBeGreaterThan(0);
-      await press(next, " ");
-      await expect.poll(reading).toMatchObject({
-        chapter: 3,
-        parts: ["box", "card", "activity", "crewmate"],
-        lit: ["crew"],
-      });
-      // Activity and the live crewmate beside the card each come in with a pass.
-      expect(await passes()).toHaveLength(2);
-      await press(next);
-      await expect.poll(reading).toMatchObject({
-        chapter: 4,
-        parts: ["box", "card", "activity", "tasks", "crewmate"],
-        lit: ["task"],
-      });
-      expect(await passes()).toHaveLength(1);
-      await press(next);
-      await expect.poll(reading).toEqual({
-        chapter: 5,
-        count: `${WELCOME_CHAPTERS} / ${WELCOME_CHAPTERS}`,
-        parts: ["box", "card", "activity", "tasks", "crewmate"],
-        words: WELCOME_WORDS.end,
-        lit: ["box"],
-      });
-      expect(await passes()).toHaveLength(1);
-      await page.screenshot({ path: test.info().outputPath(`welcome-${theme}-5.png`) });
-      await expect(next).toHaveAttribute("aria-disabled", "true");
-      await press(next);
-      await press(back);
-      await expect.poll(reading).toMatchObject({ chapter: 4, words: WELCOME_WORDS.box });
-      for (const chapter of [3, 2, 1]) {
-        await press(back);
-        await expect.poll(reading).toMatchObject({ chapter });
-      }
-      expect(await reading()).toEqual(atRest);
-      await expect(back).toHaveAttribute("aria-disabled", "true");
-      expect(await passes()).toEqual([]);
-    });
-  }
-
-  await test.step("under reduced motion every move is a cut", async () => {
-    await page.emulateMedia({ reducedMotion: "reduce" });
-    try {
-      await expect
-        .poll(() =>
-          frame
-            .locator("body")
-            .evaluate(() =>
-              getComputedStyle(document.documentElement).getPropertyValue("--dur-med").trim(),
-            ),
-        )
-        .toBe("0ms");
-      await press(next);
-      await expect.poll(reading).toMatchObject({ chapter: 2, parts: ["box", "card"] });
-      expect(await passes()).toEqual([]);
-      await press(back);
-      await expect.poll(reading).toEqual(atRest);
-    } finally {
-      await page.emulateMedia({ reducedMotion: "no-preference" });
-    }
-  });
-
-  const requests = mockProvider.requests();
+  const greeting = page.locator("[data-stage-greeting]");
   const prompt = promptInput(page);
-  await test.step("a starter puts its words in the message box by keys, caret after them, sending nothing", async () => {
-    const [clone, fresh] = WELCOME_STARTERS;
-    await press(frame.getByRole("button", { name: clone.label }));
+  const requests = mockProvider.requests();
+
+  await test.step("outcome starters put their words in the message box by keys without sending", async () => {
+    const [build, , clone, find] = STAGE_GREETING_STARTERS;
+    await pressKey(greeting.locator('[data-stage-starter="build"]'), "Enter");
+    await expect(prompt).toBeFocused();
+    await expect(prompt).toHaveValue(build.words);
+    expect(await prompt.evaluate((field: HTMLTextAreaElement) => field.selectionStart)).toBe(
+      build.words.length,
+    );
+    await pressKey(greeting.locator('[data-stage-starter="clone"]'), " ");
     await expect(prompt).toBeFocused();
     await expect(prompt).toHaveValue(clone.words);
-    expect(await prompt.evaluate((field: HTMLTextAreaElement) => field.selectionStart)).toBe(
-      clone.words.length,
-    );
-    await press(frame.getByRole("button", { name: fresh.label }), " ");
+    await pressKey(greeting.locator('[data-stage-starter="find"]'), "Enter");
     await expect(prompt).toBeFocused();
-    await expect(prompt).toHaveValue(fresh.words);
-    await expect(shownCard(page, WELCOME_TITLE)).toBeVisible();
+    await expect(prompt).toHaveValue(find.words);
+    await expect(greeting).toBeVisible();
     expect(mockProvider.requests()).toBe(requests);
     expect((await page.evaluate(() => window.infinitary.app.firstRun())).firstTurnAt).toBeNull();
-    await page.screenshot({ path: test.info().outputPath("welcome-starter.png") });
   });
 
-  await test.step("a starter its own page presses while focus is in the box moves nothing", async () => {
-    await prompt.fill("my own words");
-    await expect(prompt).toBeFocused();
-    await frame.locator("body").evaluate(async () => {
-      const starter = document.querySelector<HTMLElement>("[data-inf-draft]");
-      for (let round = 0; round < 10; round++) {
-        starter?.click();
-        await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
-      }
-    });
-    // Its presses are decided only once the app's grace frames are over;
-    // until then a later real press into the frame could still take them.
-    await frameGesturesDecided(page);
-    await expect(prompt).toBeFocused();
-    await expect(prompt).toHaveValue("my own words");
-  });
+  const standInPicker = (path: string | null) =>
+    app.evaluate(({ dialog }, chosen) => {
+      dialog.showOpenDialog = (async () =>
+        chosen
+          ? { canceled: false, filePaths: [chosen] }
+          : { canceled: true, filePaths: [] }) as typeof dialog.showOpenDialog;
+    }, path);
 
-  await test.step("the folder starter opens the system's folder picker by keys and adds the folder chosen", async () => {
-    const folderStarter = WELCOME_STARTERS[2];
-    const button = frame.getByRole("button", { name: folderStarter.label });
-    const status = shownCard(page, WELCOME_TITLE).locator("[data-card-status]");
-    /** The system's folder picker, stood in: the folder it answers, or a cancel. */
-    const standInPicker = (path: string | null) =>
-      app.evaluate(({ dialog }, chosen) => {
-        dialog.showOpenDialog = (async () =>
-          chosen
-            ? { canceled: false, filePaths: [chosen] }
-            : { canceled: true, filePaths: [] }) as typeof dialog.showOpenDialog;
-      }, path);
+  await test.step("the folder starter opens the folder picker, adds the project, and drafts In <project>, ", async () => {
+    const folderButton = greeting.locator('[data-stage-starter="folder"]');
     const projects = () => page.evaluate(() => window.infinitary.repos.list());
     const before = await projects();
+    await prompt.fill("my own words");
     await standInPicker(null);
-    await press(button);
+    await pressKey(folderButton, "Enter");
     await expect(prompt).toHaveValue("my own words");
-    await expect(status).toHaveCount(0);
     expect(await projects()).toEqual(before);
-    const folder = scratchDir("infinitary-welcome-folder-");
+
+    const folder = scratchDir("infinitary-greeting-folder-");
     await standInPicker(folder);
-    await press(button);
-    await expect(status).toBeVisible();
+    await pressKey(folderButton, "Enter");
+    await expect.poll(async () => (await projects()).length).toBe(before.length + 1);
     const added = (await projects()).find((repo) => !before.some((had) => had.id === repo.id));
     if (!added) throw new Error("the folder starter added no project");
     expect(added.path.endsWith(basename(folder))).toBe(true);
-    await expect(status).toHaveText(m.welcomeFolderAddedGit({ name: added.name }));
     await expect(prompt).toBeFocused();
-    await expect(prompt).toHaveValue("my own words");
-    await expect(shownCard(page, WELCOME_TITLE)).toBeVisible();
+    await expect(prompt).toHaveValue(`In ${added.name}, my own words`);
+    await expect(greeting).toBeVisible();
     expect((await page.evaluate(() => window.infinitary.app.firstRun())).firstTurnAt).toBeNull();
-    await press(button);
-    await expect(status).toHaveText(m.welcomeFolderAlreadyAdded({ name: added.name }));
-    expect(await projects()).toHaveLength(before.length + 1);
+  });
+
+  await test.step("the kunchenguid/firstmate starter opens the folder picker and drafts the migration ask", async () => {
+    const firstmateButton = greeting.locator('[data-stage-starter="firstmate"]');
+    await expect(firstmateButton).toHaveText(WELCOME_FIRSTMATE_STARTER.label);
+    await prompt.fill("");
+    await standInPicker(null);
+    await pressKey(firstmateButton, "Enter");
+    await expect(prompt).toHaveValue("");
+
+    const folder = scratchDir("infinitary-greeting-firstmate-");
+    await standInPicker(folder);
+    await pressKey(firstmateButton, "Enter");
+    await expect(prompt).toBeFocused();
+    await expect(prompt).toHaveValue(
+      `Move my projects over from the kunchenguid/firstmate folder at ${folder}`,
+    );
+    await expect(greeting).toBeVisible();
   });
 });
 
-test("a fresh profile takes no words before it has read the gate, and still gets its welcome", async () => {
+test("a fresh profile takes no words before it has read the gate, and still gets its stage greeting", async () => {
   const { page, mockProvider } = launched;
   if (!mockProvider) throw new Error("no mock provider");
   mockProvider.failFirstmate(true);
@@ -568,7 +366,6 @@ test("a fresh profile takes no words before it has read the gate, and still gets
   const early = await page.evaluate(() => window.earlyInput);
   expect(early.seen).toBeGreaterThan(0);
   expect(early.took).toEqual([]);
-  // Nothing reached Firstmate, so the welcome is still owed.
   expect(await page.evaluate(() => window.infinitary.app.firstRun())).toMatchObject({
     gateOpen: true,
     welcomeState: "pending",
@@ -579,19 +376,19 @@ test("a fresh profile takes no words before it has read the gate, and still gets
 
   await connectThroughGate(page);
   await expect(page.getByPlaceholder(firstRunHintOnThisComputer())).toBeEnabled();
-  await expect(shownCard(page, WELCOME_TITLE)).toBeVisible();
-  await committedWelcome(page);
+  await committedStageGreeting(page);
   expect(mockProvider.requestBodies()).toEqual([]);
-  await expect(shownCardFrame(page).locator("figure")).toBeVisible();
-  await page.screenshot({ path: test.info().outputPath("early-typing-welcome.png") });
+  await page.screenshot({ path: test.info().outputPath("early-typing-greeting.png") });
 });
 
 test("a Mac with only Claude: connecting it on the stage closes the gate, and the Firstmate answers on Claude", async () => {
   // A person who already uses Claude Code on this Mac, and nothing else.
-  // The Firstmate runs on the machine's login (W1 S12), through the SDK's
-  // own client against the mock provider; the app runs as a user the
-  // Keychain holds no Claude login for, so the sign-in never reaches the
-  // person's own (tests/e2e/claudeSeat.ts).
+  // Connect never takes the Terminal's login: it signs in afresh into the
+  // new account's own folder, and the Firstmate runs there (W1 S12;
+  // docs/claude-client.md, "Each Claude account's own folder"), through the
+  // SDK's own client against the mock provider. The app runs as a user the
+  // Keychain holds no Claude login for, so no read reaches the person's own
+  // (tests/e2e/claudeSeat.ts).
   const mockProvider = await startMockProvider();
   mockProvider.failFirstmate(true);
   const quotaDir = seedQuotaFixture(scratchDir("infinitary-quota-fixture-"), {
@@ -611,9 +408,9 @@ test("a Mac with only Claude: connecting it on the stage closes the gate, and th
     const gate = page.locator("[data-first-run-gate]");
     await expect(gate).toHaveAttribute("data-first-run-gate", "open", { timeout: 20_000 });
     await page.screenshot({ path: test.info().outputPath("first-launch-claude-caption.png") });
-    await observeWelcomeReadiness(page);
 
-    // Claude signs in one way: the chip goes straight to the Mac's login.
+    // Claude signs in one way: the chip runs Claude Code's own sign-in into
+    // a folder of the account's own.
     await chooseWhereFirstMateLives(page, "here");
     await gate.locator(`[data-connect-provider="${CLAUDE_PROVIDER_ID}"]`).click();
     // An immediately arriving card can replace the null-state layer before
@@ -624,25 +421,17 @@ test("a Mac with only Claude: connecting it on the stage closes the gate, and th
         (account) => account.providerId === "anthropic-claude",
       ),
     );
-    if (!connected) throw new Error("The stage did not register the machine's Claude login");
+    if (!connected) throw new Error("The stage did not register the Claude account");
     await expectClaudeConnected(page, connected.id);
+    expect(
+      existsSync(join(claudeAccountFolder(app.homeDir, connected.id), "stub-credential")),
+    ).toBe(true);
     const input = page.getByPlaceholder(firstRunHintOnThisComputer());
     await expect(input).toBeEnabled({ timeout: 10_000 });
 
-    // Approved Firstmate-owned copy, already committed without Claude inference.
-    await expect(shownCard(page, WELCOME_TITLE)).toBeVisible();
-    const welcome = await committedWelcome(page);
+    await committedStageGreeting(page);
     expect(mockProvider.requestBodies()).toEqual([]);
-    const events = await page.evaluate(() => window.welcomeReadiness);
-    expect(events.find((event) => event.kind === "ready")).toMatchObject({
-      ids: [welcome.id],
-      cardVisible: true,
-    });
-    writeFileSync(
-      test.info().outputPath("welcome-claude-evidence.json"),
-      JSON.stringify({ events, welcome, inferenceRequestsBeforeFirstInput: 0 }, null, 2),
-    );
-    await page.screenshot({ path: test.info().outputPath("welcome-claude-ready.png") });
+    await page.screenshot({ path: test.info().outputPath("stage-greeting-claude-ready.png") });
     mockProvider.failFirstmate(false);
     expect(otherSeatRequests(mockProvider)).toEqual([]);
     const model = await page.evaluate(() => window.infinitary.settings.getFirstmateModel());
@@ -651,6 +440,7 @@ test("a Mac with only Claude: connecting it on the stage closes the gate, and th
     await input.click();
     await input.fill(`what can you do? ${ANSWER_PROMPT_MARKER}`);
     await input.press("Enter");
+    await expect(page.locator("[data-stage-greeting]")).toHaveCount(0);
     await expect
       .poll(
         () =>

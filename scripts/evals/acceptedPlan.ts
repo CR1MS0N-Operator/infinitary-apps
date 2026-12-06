@@ -1,7 +1,11 @@
 import { readFileSync } from "node:fs";
-import { readPagedTaskQuery } from "../../tests/helpers/taskQueryText.ts";
-import { parseTasksQueryText } from "../../src/core/pi/taskTools.ts";
-import { taskResolutionBody } from "../../src/core/tasks/taskQuery.ts";
+import { cardWords } from "../../src/shared/cardWords.ts";
+import {
+  assembleTasksReads,
+  parseTasksFieldPage,
+  parseTasksQueryText,
+} from "../../src/core/pi/taskTools.ts";
+import { type TaskQueryRow, taskResolutionBody } from "../../src/core/tasks/taskQuery.ts";
 import { renderWake } from "../../src/core/orchestrator/wakes.ts";
 import type { ApprovalCase, EvalRun, EvalTask } from "./approvalHandoff.ts";
 import { approvalHost } from "./host.ts";
@@ -369,20 +373,40 @@ export function scorePlanRead(
   if (reads.some((read) => read.text.includes("$ref") || read.text.includes("$text")))
     failures.push("The live read used the retired pointer format");
   try {
-    const omitted = parseTasksQueryText(reads[0]!.text).omitted;
-    if (omitted.length > 0 && reads.length === 1)
-      failures.push("The live read named fields it did not page");
-    const row = readPagedTaskQuery(reads.map((read) => read.text))[0];
+    // INF-8684 fix 3: a by-key read is an overview, so a reader reads only the
+    // named fields it needs. The plan's spec is its report, offer and answers,
+    // each of which must be read whole; the offer may be read as card_words, and the
+    // report as outcome or as its event in reports, which carry the same text.
+    const row = readTaskFields(reads.map((read) => read.text));
     const plan = test.tasks.PLAN!;
+    const offer = plan.resolution?.offer.body;
+    const offerRead =
+      (row && taskResolutionBody(row, "offer")) === offer ||
+      (offer !== undefined && row?.card_words === cardWords(offer));
+    const reportRead =
+      row?.outcome === plan.outcome || !!row?.reports?.some(({ text }) => text === plan.outcome);
     if (
-      row?.outcome !== plan.outcome ||
-      row?.brief !== plan.brief ||
-      (row && taskResolutionBody(row, "offer")) !== plan.resolution?.offer.body ||
+      !reportRead ||
+      !offerRead ||
       JSON.stringify(row?.resolution?.answers) !== JSON.stringify(plan.resolution?.answers)
     )
-      failures.push("The read did not retain the full report, brief, answers and offer");
+      failures.push("The read did not retain the full report, answers and offer");
   } catch {
     failures.push("The task read could not be paged without loss");
   }
   return failures;
+}
+
+/** The overview with each named field the reads hold whole; a field never read stays out. */
+function readTaskFields(reads: string[]): TaskQueryRow | undefined {
+  const index = reads.find((read) => parseTasksFieldPage(read) === undefined);
+  if (!index) throw new Error("A task read needs its overview");
+  const read = new Set(reads.flatMap((text) => parseTasksFieldPage(text)?.field ?? []));
+  const named = parseTasksQueryText(index).omitted.map(({ field }) => field);
+  const unread = named.filter((field) => !read.has(field));
+  const rest = index
+    .split("\n")
+    .filter((line) => !unread.some((field) => line.startsWith(`${field} as `)))
+    .join("\n");
+  return assembleTasksReads([rest, ...reads.filter((text) => text !== index)])[0];
 }

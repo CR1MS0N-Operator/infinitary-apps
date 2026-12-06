@@ -22,7 +22,13 @@ import {
 import type { TaskLinkType } from "../storage/taskLinkStore";
 import type { TaskStartPolicy, TaskStatus } from "../storage/taskRecords";
 import { parsePlanChanges } from "../tasks/planChain";
-import type { TaskQueryInput, TaskQueryProject, TaskQueryRow } from "../tasks/taskQuery";
+import {
+  type TaskListRow,
+  type TaskQueryInput,
+  type TaskQueryProject,
+  type TaskQueryRow,
+  taskListRow,
+} from "../tasks/taskQuery";
 import { CONSTRAINTS_PARAM, PLACEMENT_REQUIREMENTS_PARAM, RESULT_SCHEMA_PARAM } from "./crewTools";
 
 /**
@@ -252,6 +258,12 @@ export function createTaskTools(delegate: TaskToolsDelegate) {
           description: "As spawn_crewmate's shape.internal_step.",
         }),
       ),
+      doer: Type.Optional(
+        stringEnum(["firstmate"], {
+          description:
+            "firstmate assigns it to you, for work only you can do with your own tools, such as a change in the app: its start (start_now, the captain's Start, or blocked_by closing for when-ready) hands it to you and no crewmate starts on it; close it with settle_task done, why finished, with evidence, or update_task drop with a reason. Omit for crew work.",
+        }),
+      ),
       // Their rule is said once, in the served sequences guide (INF-799).
       result_schema: Type.Optional(RESULT_SCHEMA_PARAM),
       branch_from: Type.Optional(Type.String()),
@@ -306,6 +318,7 @@ export function createTaskTools(delegate: TaskToolsDelegate) {
         ...(params.kind ? { kind: params.kind } : {}),
         // Read by presence, as spawn_crewmate's (INF-7712 part 1).
         ...(params.internal_step !== undefined ? { internal_step: params.internal_step } : {}),
+        ...(params.doer ? { doer: params.doer } : {}),
         ...(params.result_schema
           ? { result_schema: params.result_schema as Record<string, unknown> }
           : {}),
@@ -352,7 +365,7 @@ export function createTaskTools(delegate: TaskToolsDelegate) {
       "Drop with drop true and reason; confirm true also supersedes open children. Use replaced_by for replacement, settle_task for started work.",
       "start_now applies edits first, stops on refusals, and starts queued work on an available model despite allowance waits.",
       "When the user names a model, pass override_model_id (start_now starts it): it keeps its key and links; never drop it to spawn a replacement.",
-      "Explicit captain requests alone authorize delivery/autonomy/rigor edits; don't re-ask. Project resets overrides, omission keeps them. Policy edits never start/restart work.",
+      "Explicit captain requests alone authorize delivery/autonomy/rigor/decision_cards edits; don't re-ask. Project resets overrides, omission keeps them. Policy edits never start/restart work.",
       "Local Careful = Default; keep request. No silent PR close or fallback without access. Ask only unclear task/scope/consent; refusals name blockers.",
     ].join(" "),
     parameters: Type.Object({
@@ -462,6 +475,12 @@ export function createTaskTools(delegate: TaskToolsDelegate) {
       autonomy: Type.Optional(
         stringEnum(["on", "off", "project"], {
           description: "on: the captain permits self-merging; off: asks first",
+        }),
+      ),
+      decision_cards: Type.Optional(
+        stringEnum(["ask", "recommend", "choose", "project"], {
+          description:
+            "The captain's Decision cards for this task alone: ask waits for them; recommend waits with its crewmate's recommended answers already picked; choose takes its crewmate's default action and recommended answers at once and shows a note; project follows the project's",
         }),
       ),
       rigor: Type.Optional(
@@ -779,6 +798,9 @@ export function createTaskTools(delegate: TaskToolsDelegate) {
         ...(params.rigor !== undefined
           ? { rigor: params.rigor === "project" ? null : params.rigor }
           : {}),
+        ...(params.decision_cards !== undefined
+          ? { decisionCards: params.decision_cards === "project" ? null : params.decision_cards }
+          : {}),
       };
       const edits = {
         task: params.task,
@@ -896,11 +918,12 @@ export const TASKS_QUERY_TOOL_NAME = "tasks";
  * over Pi and over Claude's tool server alike.
  */
 export const TASKS_QUERY_TOOL_DESCRIPTION = [
-  "Beyond context: key/task_id, kind/status/title/project, parent/blockers/blocked tasks/children, ready/wait; no bodies.",
-  "Filters: project/status/key/id/title/goal/parent.",
-  "Key reads: reports, cards, choices, brief, checks/reviews, sessions, earlier attempt. Timeline and exact sources only with field: timeline.",
+  "Beyond context: a list row is key, status, title, waiting line and closing reason; a key read gives the rest.",
+  "Filters: project/status/key/id/title/goal/parent/side_effect.",
+  "Key reads: reports with their whole asks, cards, choices, brief, checks/reviews, sessions, earlier attempt. Timeline and exact sources only with field: timeline.",
   "Resolution is facts; HANDOFF governs authorization.",
-  "Paging names remaining fields/lengths; identical card bodies appear once.",
+  "A key read is an overview: long fields are named with their length, one field read away; card_words is the newest card's words, card its markup.",
+  "Identical card bodies appear once.",
   "card alone reads one card.",
 ].join(" ");
 
@@ -914,8 +937,21 @@ export const TASKS_QUERY_TOOL_DESCRIPTION = [
  */
 export const TASK_QUERY_PAGE_CHARACTERS = ANSWER_WHOLE_MAX_CHARACTERS;
 
-const PAGE_NOTE =
-  "This record does not fit one read. Read remaining fields before acting; nextOffset continues.";
+/**
+ * INF-8684 fix 3: a by-key read keeps each field up to this many characters
+ * and names a longer one. The first mate's whole-record reads were a third
+ * of what filled its context between folds, and the long parts - brief,
+ * reports, outcome, card - were rarely used, so each is one field read away.
+ */
+export const TASK_OVERVIEW_FIELD_CHARACTERS = 1_000;
+/**
+ * Kept at any length while the read fits: the captain's closing choice and
+ * answers (INF-439: a hidden answer was missed) and a plan's declared parts,
+ * which a builder's goal is written from.
+ */
+const OVERVIEW_KEEPS = new Set(["resolution", "plan_parts"]);
+const OVERVIEW_NOTE =
+  "An overview: each field below is one read away with field; nextOffset continues it.";
 /** A list that stops short ends by naming the read that continues its one cut. */
 const morePagesLine = (next: string) => `More: read with next "${next}" for the next page.`;
 const MORE_PAGES = /\nMore: read with next "[^"]*" for the next page\.$/;
@@ -925,6 +961,8 @@ const LIST_NOTE =
 type FieldAs = "text" | "json";
 
 type OmittedField = { field: string; as: FieldAs; length: number };
+/** What a named field holds, said beside its length when its name alone does not. */
+type FieldRoles = Readonly<Record<string, string>>;
 
 function resultHeading(count: number, total: number): string {
   return `${count} of ${total} matching task${total === 1 ? "" : "s"}:\n`;
@@ -943,12 +981,26 @@ export function taskFieldBody(value: unknown): { as: FieldAs; text: string } {
   return { as: "json", text: JSON.stringify(value) };
 }
 
-function renderOversizedRow(head: string, row: TaskQueryRow): string {
+/**
+ * The row with its longest fields named instead of shown: every field over
+ * `longest` characters, then the longest that remain until the read fits.
+ */
+function renderOversizedRow(
+  head: string,
+  row: TaskQueryRow,
+  note: string,
+  longest: number,
+  keeps: ReadonlySet<string>,
+  roles: FieldRoles,
+): string {
   const omitted: OmittedField[] = [];
   const kept: Record<string, unknown> = { ...row };
   const render = (): string => {
-    const lines = omitted.map((item) => `${item.field} as ${item.as}, ${item.length} characters`);
-    return `${head}${PAGE_NOTE}\n${lines.join("\n")}${lines.length ? "\n" : ""}${JSON.stringify([kept], null, 2)}`;
+    const lines = omitted.map(
+      (item) =>
+        `${item.field} as ${item.as}, ${item.length} characters${roles[item.field] ? `, ${roles[item.field]}` : ""}`,
+    );
+    return `${head}${note}\n${lines.join("\n")}${lines.length ? "\n" : ""}${JSON.stringify([kept], null, 2)}`;
   };
   const sizes = Object.keys(row)
     .map((field) => ({
@@ -956,11 +1008,17 @@ function renderOversizedRow(head: string, row: TaskQueryRow): string {
       length: taskFieldBody(row[field as keyof TaskQueryRow]).text.length,
     }))
     .sort((a, b) => b.length - a.length || a.field.localeCompare(b.field));
-  for (const { field } of sizes) {
-    if (fitsPage(render())) break;
+  const omit = (field: string) => {
     const body = taskFieldBody(kept[field]);
     omitted.push({ field, as: body.as, length: body.text.length });
     delete kept[field];
+  };
+  for (const { field, length } of sizes) {
+    if (length > longest && !keeps.has(field)) omit(field);
+  }
+  for (const { field } of sizes) {
+    if (fitsPage(render())) break;
+    if (Object.hasOwn(kept, field)) omit(field);
   }
   omitted.sort((a, b) => a.field.localeCompare(b.field));
   return render();
@@ -971,16 +1029,59 @@ export function renderProjectsResult(projects: readonly TaskQueryProject[]): str
   return `Each project's folder is on ${HOME.the}:\n${JSON.stringify(projects, null, 2)}`;
 }
 
-/** The query result as tool text. A read that fits is unchanged. A longer one pages. */
-export function renderTasksQueryResult(result: { rows: TaskQueryRow[]; total: number }): string {
+/**
+ * A list as tool text: each row's key, status, title, waiting line and
+ * closing reason (`taskListRow`), so a page of the largest limit still fits.
+ */
+export function renderTasksList(result: { rows: TaskQueryRow[]; total: number }): string {
   if (result.rows.length === 0) return "No tasks match.";
-  const head = resultHeading(result.rows.length, result.total);
-  const original = head + JSON.stringify(result.rows, null, 2);
-  // INF-133 F2: fitting reads retain their exact format on every provider.
-  if (fitsPage(original)) return original;
-  if (result.rows.length !== 1) return head + LIST_NOTE;
-  return renderOversizedRow(head, result.rows[0]!);
+  const rows: TaskListRow[] = result.rows.map(taskListRow);
+  const text = resultHeading(rows.length, result.total) + JSON.stringify(rows, null, 2);
+  return fitsPage(text) ? text : resultHeading(rows.length, result.total) + LIST_NOTE;
 }
+
+/** A by-key read: the row's short fields, and each longer one named with its length. */
+export function renderTaskOverview(result: { rows: TaskQueryRow[]; total: number }): string {
+  const row = result.rows[0];
+  if (!row) return "No tasks match.";
+  const head = resultHeading(1, result.total);
+  const offerInCard = closingOfferInCard(row);
+  const keeps = offerInCard ? new Set([...OVERVIEW_KEEPS, "card_words"]) : OVERVIEW_KEEPS;
+  const long = Object.entries(row).some(
+    ([field, value]) =>
+      !keeps.has(field) &&
+      value !== undefined &&
+      taskFieldBody(value).text.length > TASK_OVERVIEW_FIELD_CHARACTERS,
+  );
+  const whole = head + JSON.stringify([row], null, 2);
+  if (!long && fitsPage(whole)) return whole;
+  return renderOversizedRow(
+    head,
+    row,
+    OVERVIEW_NOTE,
+    TASK_OVERVIEW_FIELD_CHARACTERS,
+    keeps,
+    offerInCard ? OFFER_IN_CARD : {},
+  );
+}
+
+/**
+ * A closing offer whose body is the newest card carries no body of its own
+ * (`taskResolutionBody`). The offer is what the captain chose from, so its
+ * words stay in the overview like the rest of the closing resolution while
+ * the read fits. In INF-8711's live evaluation a first mate given only the
+ * offer's actions, with its body named one read away even as the closing
+ * offer, started the continuation without reading it in three of three runs.
+ */
+function closingOfferInCard(row: TaskQueryRow): boolean {
+  const offer = row.resolution?.offer;
+  return offer !== undefined && !Object.hasOwn(offer, "body") && row.card !== undefined;
+}
+
+const OFFER_IN_CARD: FieldRoles = {
+  card: "the closing offer's body as markup",
+  card_words: "the closing offer's body as words",
+};
 
 /** One field of a by-key row, from a 1-based character offset. nextOffset continues. */
 export function renderTasksFieldPage(row: TaskQueryRow, field: string, offset: number): string {
@@ -1023,7 +1124,7 @@ function fieldPageHeader(
 
 const FIELD_PAGE =
   /^field ([A-Za-z0-9_]+) as (text|json), offset (\d+), nextOffset (\d+|none), length (\d+)\n/;
-const OMITTED_FIELD = /^([A-Za-z0-9_]+) as (text|json), (\d+) characters$/;
+const OMITTED_FIELD = /^([A-Za-z0-9_]+) as (text|json), (\d+) characters(?:, .+)?$/;
 
 export type TasksFieldPage = {
   field: string;
@@ -1067,7 +1168,7 @@ export function parseTasksQueryText(text: string): ParsedTasksQuery {
   const notes = text.slice(0, jsonAt).split("\n").slice(1);
   const omitted: OmittedField[] = [];
   for (const line of notes) {
-    if (!line || line === PAGE_NOTE) continue;
+    if (!line || line === OVERVIEW_NOTE) continue;
     const match = OMITTED_FIELD.exec(line);
     if (!match) throw new Error("A task read note must name a field");
     omitted.push({ field: match[1]!, as: match[2] as FieldAs, length: Number(match[3]) });
@@ -1142,6 +1243,12 @@ const TASKS_QUERY_PARAMETERS = {
     }),
   ),
   parent: Type.Optional(Type.String({ description: "List the children of this task" })),
+  side_effect: Type.Optional(
+    Type.Boolean({
+      description:
+        "true lists only side-effect tasks, which wait to act when work ends; false none",
+    }),
+  ),
   limit: Type.Optional(Type.Integer({ minimum: 1, maximum: 100 })),
   card: Type.Optional(Type.String()),
 };
@@ -1241,6 +1348,7 @@ function tasksQueryRun(
         ...(params.status ? { status: params.status as TaskStatus | "live" | "closed" } : {}),
         ...(params.text ? { text: params.text } : {}),
         ...(params.parent ? { parent: params.parent } : {}),
+        ...(params.side_effect !== undefined ? { side_effect: params.side_effect } : {}),
       };
       if (params.next !== undefined) {
         // Capture the cut before any await: a concurrent read may replace
@@ -1253,7 +1361,7 @@ function tasksQueryRun(
           ids.length > 0
             ? await callWithSignal(onQueryTasks, [{ ...cut.filters, ids }], signal)
             : { rows: [], total: 0 };
-        const text = renderTasksQueryResult({ rows: page.rows, total: cut.order.length });
+        const text = renderTasksList({ rows: page.rows, total: cut.order.length });
         const after = at.skip + ids.length;
         return {
           text:
@@ -1277,7 +1385,7 @@ function tasksQueryRun(
         ],
         signal,
       );
-      const text = renderTasksQueryResult(first);
+      const text = renderTasksList(first);
       const after = skip + first.rows.length;
       if (!first.order || first.order.length <= after) {
         cuts.delete(query);
@@ -1315,6 +1423,7 @@ function tasksQueryRun(
               ...(params.tag !== undefined ? { tag: params.tag } : {}),
               ...(params.text ? { text: params.text } : {}),
               ...(params.parent ? { parent: params.parent } : {}),
+              ...(params.side_effect !== undefined ? { side_effect: params.side_effect } : {}),
               ...(params.limit !== undefined ? { limit: params.limit } : {}),
               ...(params.skip !== undefined ? { skip: params.skip } : {}),
               ...(params.projects ? { projects: true } : {}),
@@ -1334,7 +1443,9 @@ function tasksQueryRun(
       }
       return { text };
     }
-    return { text: renderTasksQueryResult(result) };
+    return {
+      text: renderTaskOverview(result),
+    };
   };
 }
 

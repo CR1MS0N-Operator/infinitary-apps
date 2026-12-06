@@ -1,3 +1,4 @@
+import { type Card, onStage } from "@shared/cards";
 import { FIRST_CREWMATE_NOTE } from "@shared/firstCrewmateNote";
 import type { CrewWord, FirstRunRecord, FirstRunView, FreshCheck } from "@shared/firstRun";
 import type { CardService } from "./orchestrator/cardService";
@@ -33,19 +34,22 @@ export type FirstRunOptions = {
   hasFinishedTask: () => boolean;
   /** Three of the captain's crewmates have finished their tasks (`TaskService.finishedCrewmates`). */
   thirdCrewmateDone: () => boolean;
-  /** Commit the note, completed answer and consume callback in one transaction, then publish. */
-  createWelcome: (consume: (cardId: string) => void) => void;
   /**
    * Commit the first crewmate's note with the record callback in one
-   * transaction, then publish; put away the welcome first when it is open.
+   * transaction, then publish; put away an existing welcome card first when it is open.
    */
   createFirstCrewmateNote: (record: (cardId: string) => void, welcomeCardId?: string) => void;
+  /** Read an open card by id, to check whether the first crewmate's note is open and idle. */
+  getCard?: (cardId: string) => Pick<Card, "awaiting"> | undefined;
+  /** Whether the person has unsent words or notes in the card's reply field. */
+  isTypingInCard?: (cardId: string) => boolean;
+  /** Take down an open card with a typed host resolution, keeping it in past cards. */
+  takeDownCard?: (cardId: string, resolution: string) => void;
   onStep?: (step: FirstRunStep) => void;
   /**
    * A read found the gate closed where the last one found it open, or at a
-   * launch's first read: said after this read's welcome is committed, so a
-   * card waiting for the gate goes up behind the welcome and never stands in
-   * for the use that skips it.
+   * launch's first read: said after this read's stage greeting is committed,
+   * so a card waiting for the gate never stands in for prior use that skips it.
    */
   onGateClosed?: () => void;
   now?: () => number;
@@ -117,6 +121,9 @@ export function presentFirstCrewmateNote(
   };
 }
 
+/** Typed host resolution when the first crewmate's first on-stage card lets its note step aside. */
+export const FIRST_CREWMATE_CARD_ARRIVED = "first-crewmate-card-arrived";
+
 /** Durable once-only delivery, independent of the derived setup gate. */
 export class FirstRunService {
   private lastOpen: boolean | undefined;
@@ -126,7 +133,7 @@ export class FirstRunService {
   /**
    * The gate as the last read found it, up until a first read: what a card
    * waiting for the first mate to answer reads, so it never goes up before
-   * the read that commits the welcome.
+   * the read that commits the stage greeting.
    */
   gateUpAsRead(): boolean {
     return this.lastOpen !== false;
@@ -191,13 +198,11 @@ export class FirstRunService {
         if (record.firstTurnAt !== null || this.options.hasActivity()) {
           this.options.settings.setFirstRun({ ...record, welcomeState: "skipped" });
         } else if (this.options.usable()) {
-          this.options.createWelcome((cardId) => {
-            this.options.settings.setFirstRun({
-              ...record,
-              welcomedAt: this.now(),
-              welcomeCardId: cardId,
-              welcomeState: "consumed",
-            });
+          this.options.settings.setFirstRun({
+            ...record,
+            welcomedAt: this.now(),
+            welcomeState: "consumed",
+            greetingState: "stage",
           });
         }
       }
@@ -247,7 +252,7 @@ export class FirstRunService {
    * the welcome it presents the note in the same commit. A profile whose
    * record was never read, or that is past its first start, gets nothing.
    */
-  noteCrewmateStarted(): void {
+  noteCrewmateStarted(taskId?: string): void {
     const record = this.options.settings.getFirstRun();
     if (record.firstCrewmateAt !== null) return;
     const at = this.now();
@@ -261,12 +266,46 @@ export class FirstRunService {
           ...record,
           firstCrewmateAt: at,
           firstCrewmateNoteId: cardId,
+          ...(taskId ? { firstCrewmateTaskId: taskId } : {}),
         });
       }, record.welcomeCardId);
     } catch (error) {
       // A failed note never holds the crewmate's start; the next start tries again.
       console.warn("[first-run] the first crewmate's note could not be committed:", error);
     }
+  }
+
+  /**
+   * A card reached the stage (docs/first-launch.md "The first crewmate's
+   * note"): when the first crewmate's note is open and that crewmate's first
+   * on-stage card arrives, persist the decision by clearing
+   * `firstCrewmateTaskId` and take the note down with a typed resolution so
+   * the card takes the open stage, unless the person is typing in the note's
+   * reply field or waiting on a reply on the note. Cards held off stage and
+   * cards from other tasks leave the note in place.
+   */
+  noteCardArrived(card: Pick<Card, "id" | "taskId" | "awaiting">): void {
+    if (!onStage(card)) return;
+    const record = this.options.settings.getFirstRun();
+    const noteId = record.firstCrewmateNoteId;
+    const taskId = record.firstCrewmateTaskId;
+    if (!noteId || !taskId) return;
+    if (card.id === noteId || card.taskId !== taskId) return;
+    const { firstCrewmateTaskId: _decided, ...rest } = record;
+    this.options.settings.setFirstRun(rest);
+    const note = this.options.getCard?.(noteId);
+    if (!note) return;
+    if (note.awaiting === "answer" || this.options.isTypingInCard?.(noteId)) return;
+    this.options.takeDownCard?.(noteId, FIRST_CREWMATE_CARD_ARRIVED);
+  }
+
+  /**
+   * Startup catch-up: a first card still held at close-out when the app
+   * stopped is released inside `CardService`'s constructor before live
+   * `cardPlaced` hooks bind, so inspect open cards once at startup.
+   */
+  reconcileFirstCrewmateArrival(cards: readonly Pick<Card, "id" | "taskId" | "awaiting">[]): void {
+    for (const card of cards) this.noteCardArrived(card);
   }
 
   /** A state word was shown in full: recorded once, never overwritten. */

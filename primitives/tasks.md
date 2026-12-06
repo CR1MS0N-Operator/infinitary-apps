@@ -74,7 +74,7 @@ Retiring the working copy and branch on close belongs to [projects-and-working-c
 The first mate creates, links, starts and drops tasks within the captain's authorization; on-request filing needs no `blocked_by` declaration, so related work can be filed and linked before anything starts.
 `create_task` or `update_task` setting `when-ready` must declare `blocked_by` in the same call (`[]` declares none).
 A crewmate only files follow-ups, writes progress and reads; it never edits another task.
-`internal_step`, `basis`, `result_schema`, `branch_from`, `start_at_approval` and `needs_merge` are the first mate's declarations; the host stores and checks typed facts and infers no judgment from titles, kinds or words.
+`internal_step`, `doer`, `basis`, `result_schema`, `branch_from`, `start_at_approval` and `needs_merge` are the first mate's declarations; the host stores and checks typed facts and infers no judgment from titles, kinds or words.
 The one exception is a step the app files when a merge card that listed it merges: the app marks it `internal_step` itself, from the typed fact that the captain clicked a merge, not the step (INF-4574).
 Overriding a soft hold needs the captain's words in that turn.
 
@@ -83,6 +83,7 @@ Overriding a soft hold needs the captain's words in that turn.
 - Guided ways of working (plan then build, reproduce then fix): a parent left on request with child steps, each grounded on the previous by `basis` ([sequences](../docs/sequences.md)).
 - A program is a task whose script files its parts as child tasks ([programs.md](programs.md)).
 - A change's after-merge steps become `when-ready` `Continue: …` tasks, or start the unstarted tasks they name, inside the merged close's transaction, discovered from the origin and held by `blocks` links from the work each waits for ("After-merge steps", [task graph](../docs/task-graph.md)); a `Continue: …` filed during the work waits on its origin through a `blocks` edge set from origin to continuation before it is made `when-ready`.
+- Work only the first mate can do with its own tools is a task assigned to the first mate (`doer` `firstmate` on its shape): its start, by the captain, the first mate or the ready sweep, hands it to the first mate instead of a crewmate, its waits are ordinary `blocks` links, and every first mate context lists it until it closes ([task graph](../docs/task-graph.md), "A task assigned to the first mate"); a change's first-mate after-merge steps are filed this way.
 - Cards with actions hold their task through the `captain` gate ([cards-and-consent.md](cards-and-consent.md)).
 - Captain-owned required actions are durable operation records whose prerequisites are ordinary `blocks` links ([required actions](../docs/required-actions.md)).
   Their words change only through `TaskService.delivery.reviseRequiredAction`, which moves the requirement's generation and refuses a completed action ([required actions](../docs/required-actions.md), "Correcting the words").

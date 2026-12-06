@@ -52,6 +52,22 @@ export function appPanelGatesOf(
 }
 
 /**
+ * The panel name a change of `action` from the app panel `panelId` runs under, or null when
+ * that panel is not open under `gates` or its manifest grants no such change (docs/ui-plugins.md,
+ * "Changing settings"). An app panel's grant is its manifest's own `actions`: it ships with the
+ * app, so no approval card asks the captain for it, as one does for a panel added from elsewhere.
+ */
+export function appPanelChangeGrant(
+  gates: AppPanelGates,
+  panelId: string,
+  action: string,
+): string | null {
+  const folder = appPanelFoldersFor(gates).find((entry) => entry.id === panelId);
+  if (!folder || !(folder.manifest.actions ?? []).includes(action as never)) return null;
+  return folder.manifest.title ?? folder.id;
+}
+
+/**
  * The version of an app panel's files: a hash of the build they import the
  * library of and their pins, so it moves only when a file or that build does,
  * and a phone that keeps files by version keeps the library they need with

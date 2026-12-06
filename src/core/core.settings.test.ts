@@ -283,7 +283,7 @@ describe("the core, driven with no Electron in the process", () => {
         value: { limit: { usd: -1 } },
         evidence: "Set a negative limit",
       });
-      expect(Array.isArray(JSON.parse(malformed.text))).toBe(true);
+      expect(malformed.text).toBe("value.limit.usd is -1, and more than 0 pass.");
       expect((await core.dispatch("inf:settings:cost-limit:get", [])).limit).toEqual({
         none: true,
       });
@@ -291,6 +291,53 @@ describe("the core, driven with no Electron in the process", () => {
       await core.dispatch("inf:settings:cost-limit:set", [original.limit]);
       core.services.tasks.close(task.id, { status: "dropped", reason: "cancelled", actor: "host" });
       core.services.repos.unregister(created.repo.id);
+    }
+  });
+
+  // Intent: the captain's ask that batch controls be "something the user can do on the batch
+  // panel, and through first mate as well": the first mate pauses and resumes a batched
+  // project's new batches when asked, and its operation names the project.
+  it("pauses and resumes a batched project's new batches from the first mate, naming the project", async () => {
+    const change = createAppTools({
+      dispatch: core.dispatch,
+      actor: () => ({ kind: "firstmate", wake: "captain" }),
+    }).find((tool) => tool.name === "app_change");
+    if (!change) throw new Error("Missing app_change");
+    const created = await core.services.repos.setup({ kind: "init", name: "paused-batches" });
+    const repoId = created.repo.id;
+    // A project here has no host a batch can open on, so it reads as batched, as one on GitHub would.
+    const get = core.services.repos.get.bind(core.services.repos);
+    const batched = vi.spyOn(core.services.repos, "get").mockImplementation((id) => {
+      const repo = get(id);
+      return repo && id === repoId ? { ...repo, delivery: "queue-pr" } : repo;
+    });
+    const titles = () =>
+      core.services.tasks
+        .list()
+        .filter((task) => task.kind === "operation")
+        .map((task) => task.title);
+    const control = (value: unknown) =>
+      change.run({
+        action: "project-batch-control",
+        value,
+        evidence: "The captain asked to hold the next batch until the release is out.",
+      });
+    try {
+      await control({ repoId, control: "pause" });
+      expect(core.services.batches.record(repoId).paused?.at).toEqual(expect.any(Number));
+      expect(titles()).toContain("paused new batches of paused-batches");
+      await control({ repoId, control: "resume" });
+      expect(core.services.batches.record(repoId).paused).toBeUndefined();
+      expect(titles()).toContain("resumed new batches of paused-batches");
+      // Start now with nothing in line is refused in its own words, and changes nothing.
+      const refused = await control({ repoId, control: "start-now" });
+      expect(refused.text).toContain(
+        englishOf(said("batchesControlStartEmpty", { project: "paused-batches" })),
+      );
+      expect(core.services.batches.record(repoId).open).toBeUndefined();
+    } finally {
+      batched.mockRestore();
+      core.services.repos.unregister(repoId);
     }
   });
 
@@ -613,7 +660,8 @@ describe("the core, driven with no Electron in the process", () => {
     );
     expect(
       (await core.dispatch("inf:feed:recent", [])).filter(
-        (line) => line.text === `First mate · saved the standing direction "${rule}"`,
+        (line) =>
+          line.text === `First mate · saved the standing direction "${rule}" (not heard from you)`,
       ),
     ).toHaveLength(1);
     expect(await core.dispatch("inf:knowledge:direction", [{ id: "fix-merge" }])).toMatchObject({
@@ -649,9 +697,42 @@ describe("the core, driven with no Electron in the process", () => {
     expect(listed.current.directions).toContainEqual(
       expect.objectContaining({ id: "d:fix-merge" }),
     );
+    // Real dispatcher trail wiring for revise: heard revise of an unheard
+    // direction notes now heard, and uncited revise of a heard direction notes
+    // no longer heard (INF-9679 f-activity-revise-wiring-untested).
+    const ruleConfirmed = `${rule} Confirmed in Knowledge.`;
+    await core.dispatch("inf:knowledge:direction:set", [
+      {
+        op: "revise",
+        id: "d:fix-merge",
+        expectedRevision: 1,
+        text: ruleConfirmed,
+        reason: "Confirmed in Knowledge.",
+      },
+    ]);
+    expect(
+      (await core.dispatch("inf:feed:recent", [])).filter(
+        (line) =>
+          line.text ===
+          `Captain · revised the standing direction "${ruleConfirmed}" (now heard from you)`,
+      ),
+    ).toHaveLength(1);
+    const ruleDropped = `${rule} Reworded without citing.`;
     await change.run({
       action: "direction",
-      value: { op: "retire", id: "d:fix-merge", expectedRevision: 1 },
+      value: { op: "revise", id: "d:fix-merge", expectedRevision: 2, text: ruleDropped },
+      evidence: "Reworded without citing.",
+    });
+    expect(
+      (await core.dispatch("inf:feed:recent", [])).filter(
+        (line) =>
+          line.text ===
+          `First mate · revised the standing direction "${ruleDropped}" (no longer heard from you)`,
+      ),
+    ).toHaveLength(1);
+    await change.run({
+      action: "direction",
+      value: { op: "retire", id: "d:fix-merge", expectedRevision: 3 },
       evidence: "The captain retired it.",
     });
     const after = JSON.parse((await state.run({ area: "general" })).text).find(

@@ -158,7 +158,7 @@
   "phoneComputerShowHint": "顯示這台電腦",
   "phoneComputerTitle": "你的電腦",
   "phoneCrewSummaryOpenTask": "開啟任務",
-  "phoneFilterCounts": "{waiting} 項等你處理 · {working} 項進行中",
+  "phoneFilterCounts": "{waiting} 項等你處理 · {working} 項進行中 · {idle} 項閒置",
   "phoneFilterProject": "專案",
   "phoneFilterTitle": "篩選",
   "phoneFilterWaitingElsewhere": {
@@ -556,6 +556,7 @@
   "phoneSessionRequestRefused": "你的電腦拒絕了這項要求。",
   "phoneSessionUpdateComputer": "請更新你電腦上的 Infinitary 才能進行變更。",
   "phoneSessionUpdatePhone": "請更新這支手機上的 Infinitary 才能進行變更。",
+  "phoneSettingsAppStore": "App Store 上的 Infinitary",
   "phoneSettingsAppearance": "外觀",
   "phoneSettingsApprovalCode": "代碼 {code}",
   "phoneSettingsApprovalCodesDiffer": "如果代碼不同，請在那裡選擇「暫時不要」。",

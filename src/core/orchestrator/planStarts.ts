@@ -4,6 +4,7 @@ import type { RequiredAction } from "@shared/requiredActions";
 import { CardRefusedError } from "../session/tools";
 import type { TaskRecord } from "../storage/taskRecords";
 import {
+  mergedNeedRefusal,
   planChainRefusal,
   type StartedPlan,
   splitPlanDeclaration,
@@ -47,7 +48,8 @@ export type PlanEventCheck = { eventRefusal?(event: PlanEvent): string | undefin
 /**
  * Refuses a plan card whose declaration start_plan could not file, before the
  * card goes up: parts on a task that is no answer, a chain with a cycle or
- * an unresolved reference, a part waiting for an outside event Automation
+ * an unresolved reference, a merged need that does not say why
+ * (`mergedNeedRefusal`), a part waiting for an outside event Automation
  * cannot watch, or careful review asked in the card's own words where the
  * app asks it on each part's row (`carefulAskRefusal`). A step's part
  * prerequisites wait in the chain; the rest name existing tasks, checked as
@@ -74,6 +76,8 @@ export function checkPlanDeclaration(
     );
   const careful = carefulAskRefusal(input.planParts, input.body ?? "");
   if (careful) throw new CardRefusedError(`Card refused: ${careful}`, "shape", careful);
+  const unsaid = mergedNeedRefusal(input.planParts);
+  if (unsaid) throw new CardRefusedError(`Card refused: ${unsaid}`, "shape", unsaid);
   const steps = input.requiredActions ?? [];
   const split = splitPlanDeclaration(input.planParts, steps);
   const refusal = planChainRefusal(
@@ -116,7 +120,7 @@ export function startApprovedPlan(
   | { refused: string } {
   const offer = host.options.tasks.get(planId)?.delivery?.requiredActionOffer;
   const answers = offer
-    ? (host.cards.newestResolutionForTask(planId, offer.cardId)?.answers ?? [])
+    ? (host.cards.newestResolutionForTask(planId, offer.cardId, true)?.answers ?? [])
     : [];
   const started = startPlan(
     {
@@ -234,7 +238,7 @@ export function remindUnfiledPlans(host: PlanStartHost): void {
     const offer = plan.delivery?.requiredActionOffer;
     const chain = offer?.chain;
     if (!offer || !chain || host.intake.closeUnhandled(plan.id)) continue;
-    const resolution = host.cards.newestResolutionForTask(plan.id, offer.cardId);
+    const resolution = host.cards.newestResolutionForTask(plan.id, offer.cardId, true);
     const actions = resolution?.offer?.actions ?? resolution?.card.actions ?? [];
     const approved =
       resolution !== undefined &&

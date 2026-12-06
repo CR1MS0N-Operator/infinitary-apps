@@ -25,6 +25,7 @@ import {
   type UsageNames,
   UsageStore,
 } from "./usageStore";
+import { nameUsageWrapped, usageWrapped } from "./usageWrapped";
 
 export type HomeUsageFacts = {
   /** The app's own limit, from Settings → Intelligence. */
@@ -129,7 +130,10 @@ export function homeUsage(db: AppDatabase, facts: HomeUsageFacts): HomeUsage {
 export function usageReads(
   usageStore: UsageStore,
   slots: { view(): { models: SlotModelView[]; byName: SlotModelView[] } },
-  reader?: Pick<RecordReader, "available" | "usageSummary" | "usageTasks" | "usageTaskCosts">,
+  reader?: Pick<
+    RecordReader,
+    "available" | "usageSummary" | "usageTasks" | "usageTaskCosts" | "usageWrapped"
+  >,
 ): Omit<CoreServices["usage"], "reporting" | "connection"> {
   const names = (): UsageNames => {
     const view = slots.view();
@@ -167,6 +171,12 @@ export function usageReads(
       if (!away) return usageStore.taskCosts(query, { now: Date.now() });
       usageStore.fold();
       return away.usageTaskCosts({ query, now: Date.now() });
+    },
+    wrapped: async (query) => {
+      const away = background();
+      if (!away) return usageWrapped(usageStore, query, { now: Date.now(), names: names() });
+      usageStore.fold();
+      return nameUsageWrapped(await away.usageWrapped({ query, now: Date.now() }), names());
     },
   };
 }

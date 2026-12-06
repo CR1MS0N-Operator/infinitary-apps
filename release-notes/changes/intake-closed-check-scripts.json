@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "intake-closed-check-scripts",
+      "reason": "Repo rule only: adds outside-intake closed-check shell scripts, unit and property tests, and docs/outside-intake.md updates; changes no app code or user-facing behavior."
+    }
+  ]
+}

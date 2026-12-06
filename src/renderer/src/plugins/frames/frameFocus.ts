@@ -68,6 +68,30 @@ export function hearFrameOut(frame: HTMLIFrameElement | null): void {
 }
 
 /**
+ * Moves the window's focus to `target` for the captain's pointing, which a
+ * press he begins since decides instead (app/presses.ts). A press begun in
+ * the frame that holds focus reaches the window a moment after it began, so
+ * the move can take focus from under a press already under way in that
+ * frame, and the frame then turns away the click it ends in (INF-8505). So
+ * the frame is asked to answer as focus leaves it: if it says a press began
+ * by then, focus goes back to it the way the captain's click put it there,
+ * while focus still rests on `target`. A press that began after the move
+ * focused the frame itself, so giving focus back to it changes nothing.
+ */
+export function takeFocusFromFrame(target: HTMLElement, take: (target: HTMLElement) => void): void {
+  const from = document.activeElement;
+  const controller = from instanceof HTMLIFrameElement ? controllerOf(from) : null;
+  const begun = controller?.pressesBegun() ?? 0;
+  take(target);
+  if (!controller || !(from instanceof HTMLIFrameElement) || document.activeElement !== target)
+    return;
+  void controller.heard().then(() => {
+    if (controller.pressesBegun() === begun || document.activeElement !== target) return;
+    giveClickedFocusBack(from);
+  });
+}
+
+/**
  * Gives focus back to `target`, which had it before an overlay took it: an
  * element of the shell, or a frame, whose bridge then puts focus back on
  * the element inside it that had it. Returns whether focus landed there.
@@ -252,13 +276,27 @@ export function whenFrameHoldsFocus(
   else otherwise?.();
 }
 
+/**
+ * Whether the frame holds the window's focus now or within
+ * GESTURE_FOCUS_FRAMES animation frames, for a gate that may wait on the
+ * main process. After the shell put focus on a frame element itself, the
+ * page goes on naming that frame when the captain's click moves focus
+ * straight into another one (`focusFrame`, `giveFocusBack`), so a page that never names
+ * this frame asks where Chromium itself has focus (`inf:frames:focused`),
+ * which only his click or key moves into a frame (FRAME_ALLOW).
+ */
 export function frameHoldsFocus(frame: () => HTMLIFrameElement | null): Promise<boolean> {
   return new Promise((resolve) =>
     whenFrameHoldsFocus(
       frame,
       () => resolve(true),
       GESTURE_FOCUS_FRAMES,
-      () => resolve(false),
+      () => resolve(chromiumFocusIn(frame())),
     ),
   );
+}
+
+async function chromiumFocusIn(frame: HTMLIFrameElement | null): Promise<boolean> {
+  if (!frame?.name) return false;
+  return (await window.infinitary.plugins.focusedFrame()) === frame.name;
 }

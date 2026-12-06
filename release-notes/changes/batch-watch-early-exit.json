@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "batch-watch-early-exit",
+      "reason": "Only the repository's merge batch changes when it releases its watch runner."
+    }
+  ]
+}

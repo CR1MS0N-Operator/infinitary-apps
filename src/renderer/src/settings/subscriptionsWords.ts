@@ -1,7 +1,7 @@
 import { formatNumber } from "@shared/i18n/format";
 import * as m from "@shared/i18n/messages.generated";
 import type { AccountView } from "../../../shared/accounts";
-import { COMPUTER, HERE } from "../../../shared/deviceNames";
+import { HERE } from "../../../shared/deviceNames";
 import { API_KEY_LABEL } from "../../../shared/providers";
 import {
   type QuotaCreditsView,
@@ -32,6 +32,13 @@ export const SUBSCRIPTIONS_WORDS = {
   },
   get refusedHoldText() {
     return m.settingsSubscriptionsRefusedHoldText();
+  },
+  /** The row while the provider refuses for want of usage credits. */
+  get creditsRefusedHoldLabel() {
+    return m.settingsSubscriptionsCreditsRefusedHoldLabel();
+  },
+  get creditsRefusedHoldText() {
+    return m.settingsSubscriptionsCreditsRefusedHoldText();
   },
   /** The tag on the one row whose account Firstmate runs on, and its tooltip. */
   get firstmateAccountTag() {
@@ -82,10 +89,7 @@ export const PERSONAL_RESOURCES_WORDS = {
     return m.settingsSubscriptionsPersonalResourcesTitle();
   },
   get description() {
-    return m.settingsSubscriptionsPersonalResourcesDescription({
-      computer: COMPUTER.one,
-      computers: COMPUTER.many,
-    });
+    return m.settingsSubscriptionsPersonalResourcesDescription();
   },
 } as const;
 

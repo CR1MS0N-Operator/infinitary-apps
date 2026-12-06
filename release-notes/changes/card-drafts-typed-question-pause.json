@@ -1,0 +1,14 @@
+{
+  "entries": [
+    {
+      "id": "card-drafts-typed-question-pause",
+      "kind": "fix",
+      "title": "An answer changed in another window shows once you leave the field you were typing in",
+      "body": "When another window changes the answer to a card question you are typing in, your words stay while you type. Before, pausing for a moment there sent your words back over the other window's answer, so it never showed. Now it shows once you leave the field, unless you typed more after it arrived.",
+      "area": "cards",
+      "noPicture": "The card looks the same; the fix changes which words a field shows after a pause, which a still picture cannot show.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

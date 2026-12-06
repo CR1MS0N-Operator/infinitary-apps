@@ -1,11 +1,23 @@
 import { HOLD_KINDS, type HoldKind } from "@shared/holds";
-import { type LiveValidationInput, liveValidationInputSchema } from "@shared/liveValidation";
+import {
+  type LiveValidationInput,
+  liveValidationInputSchema,
+  observationEvidenceRefRefusal,
+} from "@shared/liveValidation";
 import { RECOVERY_APPROACHES, type RecoveryApproach } from "@shared/recovery";
+import type { WorkTool } from "@shared/workTools";
 import { Type } from "typebox";
 import { KNOWLEDGE_TOOL, RECORD_KNOWLEDGE_TOOL } from "../knowledge/knowledgeTools";
 import { ORDINARY_NOTE_READ_ACK } from "../prompts/cardContract";
-import { type CrewmateTool, callWithSignal, crewmateTool, stringEnum } from "../session/tools";
+import {
+  type CrewmateTool,
+  callWithSignal,
+  crewmateTool,
+  parseWithZodRefusal,
+  stringEnum,
+} from "../session/tools";
 import { keepHandoverFiles } from "../tasks/handoverFiles";
+import { DELIVERED_ASK_LIMIT } from "../tasks/reportEntry";
 import { cardPictureRoot } from "./cardImages";
 import { CLOSE_CARD_TOOL, EMIT_CARD_TOOL } from "./cardTool";
 import {
@@ -105,6 +117,7 @@ export const REPORT_TOOL_DESCRIPTION = [
   "For new outcomes, lead with the result in a few plain sentences.",
   "Not progress (note_progress) or repeated reports.",
   "Autonomy on: at green, show the merge card as with autonomy off; the app merges from it unless a standing exception passes asks_first, citing the direction.",
+  `needs_firstmate, waiting_for and a waiting reason deliver up to ${DELIVERED_ASK_LIMIT} characters each; a longer one arrives cut with its counts, and your report keeps it whole for a tasks key read of reports.`,
 ].join(" ");
 
 /** INF-2796: where work that needs a crewmate's own merge first goes now. */
@@ -161,9 +174,15 @@ export const FILE_FOLLOWUP_TOOL = crewmateTool({
         description: "Unsafe data reader only: the open issue of your project it answers.",
       }),
     ),
+    offer: Type.Optional(
+      Type.String({
+        description:
+          "With issue: the id of the offer you propose, as your runbook guidance names it.",
+      }),
+    ),
     start_as: Type.Optional(
       stringEnum(["reproduce", "plan"], {
-        description: "With issue: reproduce for a bug, plan for an idea.",
+        description: "Older word for offer: reproduce or plan.",
       }),
     ),
   }),
@@ -181,6 +200,7 @@ export const FILE_FOLLOWUP_TOOL = crewmateTool({
             ...(params.test_failure ? { testFailure: true } : {}),
             ...(params.test_path ? { testPath: params.test_path } : {}),
             ...(params.issue !== undefined ? { issue: params.issue } : {}),
+            ...(params.offer ? { offer: params.offer } : {}),
             ...(params.start_as ? { startAs: params.start_as } : {}),
           },
         ],
@@ -294,7 +314,7 @@ export const REPORT_TOOL = crewmateTool({
       Type.Object(
         {
           reason: Type.String({
-            description: "What the captain still has to read or decide, in a few plain words",
+            description: "What the captain still has to read or decide, in a few plain words.",
           }),
           card_id: Type.Optional(
             Type.String({
@@ -309,7 +329,10 @@ export const REPORT_TOOL = crewmateTool({
     ),
     check_back: Type.Optional(
       Type.Object(
-        { minutes: Type.Number(), waiting_for: Type.String() },
+        {
+          minutes: Type.Number(),
+          waiting_for: Type.String({ description: "What you wait for." }),
+        },
         {
           description:
             "Minutes until you look again, and what you wait for: a job of yours still running, or time alone. The app wakes you then; never start a background sleep to wait.",
@@ -390,7 +413,15 @@ export const REPORT_TOOL = crewmateTool({
             ...(params.validation
               ? {
                   validation: await keepValidationEvidence(
-                    liveValidationInputSchema.parse(params.validation),
+                    (() => {
+                      const refProblem = observationEvidenceRefRefusal(params.validation);
+                      if (refProblem) throw new Error(`Live validation refused: ${refProblem}`);
+                      return parseWithZodRefusal(liveValidationInputSchema, params.validation, {
+                        prefix: "validation",
+                        // i18n-exempt: refusal served only to the crewmate
+                        lead: "Live validation refused",
+                      });
+                    })(),
                     cardPictureRoot(delegate),
                   ),
                 }
@@ -634,6 +665,36 @@ export const CREWMATE_TOOLS = [
   READER_USE_INTEGRATION_TOOL,
   WEB_READ_TOOL,
 ] as const satisfies readonly CrewmateTool[];
+
+type CrewmateToolName = (typeof CREWMATE_TOOLS)[number]["name"];
+
+/**
+ * The crewmate tools a computer that runs work never serves, each with why;
+ * every other tool is declared in `WORK_TOOL_REQUESTS` (src/shared/workTools.ts),
+ * which is how a conversation there serves it by asking its home.
+ */
+export const HOME_ONLY_TOOLS = {
+  lint_panel: "the personal workspace and its live panel are the home's own",
+  place_panel: "the personal workspace and its live panel are the home's own",
+  capture_panel: "the personal workspace and its live panel are the home's own",
+  integrations: "an unsafe data reader runs only at the home",
+  use_integration: "an unsafe data reader runs only at the home",
+  web_read: "an unsafe data reader runs only at the home",
+} as const satisfies Partial<Record<CrewmateToolName, string>>;
+
+/** Fails the build when `T` names anything: each name is a tool to declare. */
+type None<T extends never> = T;
+
+/**
+ * Fails the build when a crewmate tool is neither declared for a computer
+ * that runs work nor listed home-only with a reason, when a declared tool is
+ * no crewmate tool, or when a tool is both (INF-8661's plan, part 8).
+ */
+export type CrewmateToolPlaces = None<
+  | Exclude<CrewmateToolName, WorkTool | keyof typeof HOME_ONLY_TOOLS>
+  | Exclude<WorkTool, CrewmateToolName>
+  | Extract<keyof typeof HOME_ONLY_TOOLS, WorkTool>
+>;
 
 /** This module, as the self-source map names where a crewmate tool is defined. */
 export const CREWMATE_TOOLS_MODULE = "src/core/pi/crewmateTaskTools.ts";

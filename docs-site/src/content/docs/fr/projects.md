@@ -1,5 +1,31 @@
 ---
-source: e40a64989571ddb8
+source:
+  start:
+    "ffd055e0083c7e6c"
+  "#add-a-project":
+    "090669ea089c0625"
+  "#your-github-gitlab-or-bitbucket-sign-in":
+    "b100558eb59d9466"
+  "#several-repositories-in-one-project":
+    "32a59e372a5d527f"
+  "#move-a-repository-to-another-project":
+    "c8f36ce7b626de8d"
+  "#tags":
+    "6943174dfe3fb49d"
+  "#working-copies":
+    "d41ec02a271c0d74"
+  "#focus-on-one-project":
+    "58fa9c4d1d0c5fd9"
+  "#how-changes-reach-your-project":
+    "b97e98bc7c182292"
+  "#settings-from-a-projects-files":
+    "db63456d6390a9f5"
+  "#the-accounts-a-project-uses":
+    "a5e960276b4c3c6e"
+  "#remove-a-project":
+    "075fb61057ceb150"
+  "#next":
+    "064e29330dd32907"
 title: Projets
 description: Comment ajouter un projet à Infinitary, y réunir plusieurs dépôts, lui donner des étiquettes, concentrer la fenêtre sur un seul projet, choisir comment ses changements sont fusionnés et le retirer.
 ---
@@ -14,13 +40,13 @@ Vos projets sont listés dans **Réglages → Projets**, et appuyer sur la ligne
 Vous pouvez ajouter un projet de deux façons.
 
 - **Demandez à votre second.**
-  Dites sur quel projet travailler, par exemple « Cloner le projet à l’adresse » suivi de son lien.
-  Votre second vous apporte une carte qui nomme le projet et ses réglages.
-  Rien n’est ajouté tant que vous n’appuyez pas sur **Ajouter un projet** sur cette carte.
+  Dites sur quel projet travailler, par exemple « Cloner le projet à l’adresse » suivi de son lien, ou demandez un travail à lancer dans un nouveau projet.
+  Lorsque votre demande nomme un travail à faire, la carte de configuration met ce travail en tête, replie les réglages suggérés sur une ligne et démarre lorsque vous appuyez sur **Démarrer**.
+  Lorsqu’il n’y a pas encore de travail à lancer, la carte nomme le projet et ses réglages, et rien n’est ajouté tant que vous n’appuyez pas sur **Ajouter un projet**.
 - **Ajoutez-le vous-même.**
   Ouvrez **Réglages → Projets** et utilisez la ligne **Ajouter un projet** au pied de la liste.
 
-La ligne **Ajouter un projet** a trois boutons :
+La ligne **Ajouter un projet** a quatre boutons :
 
 1. **Dossier sur cet ordinateur** ajoute un dossier que vous avez déjà.
    Si le dossier n’utilise pas encore git, Infinitary y initialise git avec un premier commit vide.
@@ -28,6 +54,7 @@ La ligne **Ajouter un projet** a trois boutons :
    Choisissez-le dans **Vos dépôts GitHub**, utilisez **Trouver un dépôt** pour chercher, ou collez son lien.
    Avec beaucoup de dépôts, certains peuvent ne pas avoir été vérifiés, et la liste le signale ; collez un lien pour en ajouter un qui manque.
 3. **Nouveau projet** démarre un projet vide avec le nom que vous tapez.
+4. **Migrer une configuration kunchenguid/firstmate** ouvre le sélecteur de dossier sur l’ordinateur de votre second et prépare la demande de migration avec le chemin de ce dossier dans la zone de message sans l’envoyer (ou prépare seulement le texte depuis un autre ordinateur) ; voir [Migrer depuis kunchenguid/firstmate](/fr/from-firstmate/).
 
 Un projet cloné ou nouveau va dans votre dossier de projets.
 La ligne **Les nouveaux projets vont dans** affiche ce dossier, et **Choisir un dossier** le change.
@@ -38,6 +65,8 @@ Tapez jusqu’à quatre lettres ou chiffres, et les tâches du prochain projet s
 Laissez-la vide, et Infinitary fabrique une clé à partir du nom du projet.
 
 Pour un projet chez un autre hébergeur, demandez à votre second.
+
+Si des comptes sont limités à certains projets, **Ajouter un projet** les affiche avec des cases non cochées. Cochez uniquement ceux que le nouveau projet pourra utiliser. Les comptes réglés sur **Tous les projets** l’incluent déjà.
 
 ## Votre connexion GitHub, GitLab ou Bitbucket {#your-github-gitlab-or-bitbucket-sign-in}
 
@@ -126,7 +155,7 @@ Vos fichiers restent tels quels jusqu’à ce que vous fusionniez un changement.
 
 À partir de deux projets, la barre du haut affiche une pastille de projet.
 Appuyez dessus, ou appuyez sur ⇧⌘P (Ctrl+Shift+P sous Linux et Windows), pour ouvrir une rangée de vos projets.
-Chaque pastille compte les tâches qui vous attendent et les tâches en cours.
+Chaque pastille compte les tâches qui vous attendent, l'équipage qui travaille en ce moment et les tâches au repos sous En cours, comme une tâche qui attend ses vérifications.
 Choisissez un projet pour y concentrer la fenêtre.
 
 Tant qu’un projet a le focus :
@@ -166,17 +195,65 @@ Quand un changement est prêt, son équipier vous apporte une carte de fusion.
 Le bouton de la carte dit ce qu’il fait, comme **Fusionner la demande de tirage**, **Fusionner la branche** ou **Fusionner dans le prochain lot**.
 Si les vérifications sont encore en cours, le bouton indique **Fusionner une fois les vérifications réussies**, et Infinitary fusionne dès qu’elles réussissent.
 
+Sur un projet en demandes de tirage groupées, le panneau **Lots** vous laisse gérer ses lots à la main, et votre second fait de même quand vous le lui demandez.
+**Démarrer maintenant** lance le lot en attente avant la fin de l’attente entre les lots.
+**Mettre en pause** retient les nouveaux lots, même au-delà de cette attente et après un redémarrage, jusqu’à ce que vous appuyiez sur **Reprendre**.
+**Arrêter** ferme le lot en cours de vérification après vous l’avoir demandé : ses modifications reviennent en tête de file, gardent leur approbation et attendent en pause jusqu’à ce que vous les lanciez.
+Ses vérifications encore en cours là où se trouve le projet sont annulées, sauf sur Bitbucket Data Center, dont les vérifications sont lancées par un autre service.
+**Réessayer** apparaît en premier sur un lot retenu lorsqu’un réglage bloque la fusion ou qu’aucune réparation n’y travaille ; il recombine le lot et relance toutes les vérifications.
+Pendant qu’une réparation travaille ou qu’un correctif attend votre approbation, le panneau **Lots** affiche seulement l’état (avec **Examiner le correctif** ou **Ouvrir sa carte** quand une carte vous attend), et les actions manuelles restent dans **Réglages → Projets** sous **Intervenir vous-même**.
+Pendant que des modifications attendent le prochain lot, le panneau **Lots** indique aussi combien s’accordent et lesquelles sont déjà en cours de reconstruction après un conflit, y compris lorsqu’elles sont vérifiées sur l’instantané d’un lot retenu sans mêler le travail en attente à sa réparation.
+
 **Demander avant de fusionner** décide qui fusionne.
 Il est activé pour un nouveau projet, si bien que le travail terminé attend votre feu vert.
 Désactivez-le, et le travail qui réussit les vérifications peut fusionner sans vous demander.
 
+**Les fusions demandent une revue** s’active d’elle-même quand les règles du projet, ou sa première demande de tirage, montrent qu’une fusion attend la revue d’une personne, et vous pouvez aussi l’activer ou la désactiver vous-même.
+Tant qu’elle est activée, chaque demande de tirage s’ouvre en brouillon, et **Envoyer en revue** sur sa carte la marque comme prête pour la revue.
+Si l’hébergeur du projet refuse les brouillons, la demande de tirage ne s’ouvre pas tant que vous ne désactivez pas cette option.
+
+**Cartes de décision** décide qui répond aux cartes de décision d’un équipier dans ce dépôt.
+**Me demander**, le réglage par défaut, vous attend sur chaque carte.
+**Proposer les choix par défaut** vous attend toujours, avec les réponses recommandées de chaque carte déjà cochées : un clic sur son option proposée les accepte.
+**Décider automatiquement** prend aussitôt l’option proposée et les réponses recommandées de chaque carte, et une note montre ce qui a été décidé ; répondez dessous pour changer de cap.
+La fusion, les secrets, les dépenses, les connexions et les autres consentements vous sont toujours demandés.
+Pour le régler sur une seule tâche, demandez à votre second.
+
 **Soin** règle le degré de vérification du travail : **Rapide**, **Par défaut** ou **Minutieux**.
 La description d’une demande de tirage contient l’histoire du changement, sans lignes cachées.
-Sur GitHub, un changement **Minutieux** la termine par une fiche de revue seulement quand les vérifications du projet en lisent une.
+Sur GitHub, un changement **Minutieux** la termine par une fiche de revue, masquée sur la page, seulement quand les vérifications du projet en lisent une.
 
 **Signaler l’aide de l’IA** est activé pour un projet dont les changements passent par des demandes de tirage.
 Quand un équipier relit la demande de tirage d’une autre personne, le commentaire qu’il publie commence par une ligne qui dit qu’un équipier d’Infinitary l’a écrit.
 Modifiez la ligne et appuyez sur **Enregistrer**, ou désactivez l’interrupteur pour ne pas l’ajouter.
+
+## Réglages depuis les fichiers d’un projet {#settings-from-a-projects-files}
+
+Un dépôt peut définir son propre **Périmètre**, son **Soin** et **Exiger les vérifications des demandes de tirage** dans `.infinitary/settings.json` sur sa branche par défaut.
+
+```json
+{
+  "$schema": "https://docs.getinfinitary.com/schemas/project-settings.schema.json",
+  "scope": "The website and its blog.",
+  "rigor": "reviewed",
+  "requireChecks": true
+}
+```
+
+`rigor` vaut `quick`, `standard` ou `reviewed`, pour **Rapide**, **Par défaut** ou **Minutieux**.
+
+- Un réglage que le fichier nomme apparaît sur la page du projet dans **Réglages → Projets** avec le fichier et la version dont il vient, et ne change que dans le fichier.
+- Un réglage que le fichier omet reste modifiable dans les Réglages, et retirer un réglage du fichier rend la valeur que les Réglages ont gardée.
+- Dans un projet de plusieurs dépôts, chaque fichier ne règle que son propre dépôt.
+- Une modification que tu as fusionnée toi-même s’applique tout de suite.
+  Toute autre modification attend sur la page du dépôt avec **Avant**, **Après** et **Appliquer**.
+- Les étiquettes, **Où vont les modifications**, **Demander avant de fusionner**, **Cartes de décision** et la limite de coût restent dans les Réglages.
+
+## Les comptes d’un projet {#the-accounts-a-project-uses}
+
+Dès qu’un compte est limité avec **Utiliser pour**, la page d’un projet dans **Réglages → Projets** affiche une ligne **Comptes** : les comptes sur lesquels son travail peut tourner, sur cet ordinateur et sur vos autres ordinateurs.
+Pour la modifier, ouvrez le menu du compte dans **Réglages → Intelligence** et choisissez **Utiliser pour** ; voir [Choisir ce que fait chaque compte](/fr/subscriptions-and-quota/#choose-which-account-does-what).
+Si aucun compte ne peut faire tourner le projet, son travail attend qu’un compte le puisse.
 
 ## Retirer un projet {#remove-a-project}
 

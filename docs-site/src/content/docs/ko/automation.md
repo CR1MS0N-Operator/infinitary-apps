@@ -1,5 +1,31 @@
 ---
-source: 5bb58bc3c84dc227
+source:
+  start:
+    "09458f6a717028f5"
+  "#where-automations-live":
+    "4d752cdec814c83c"
+  "#make-an-automation":
+    "84dbb4621596ed55"
+  "#when-it-runs":
+    "b5d239e3eb4521b1"
+  "#turn-it-on":
+    "daad71929ed133a3"
+  "#pause-change-or-delete":
+    "efd7220e4a5e77e2"
+  "#automations-from-a-projects-files":
+    "6d32cdeb12e0cfbb"
+  "#when-infinitary-is-closed":
+    "75c517d6a88b9a2d"
+  "#history":
+    "2bf386bd4c89b88d"
+  "#what-its-tasks-bring-you":
+    "d3bb156750640d67"
+  "#notes":
+    "5f18c1eb44373f41"
+  "#kept-running":
+    "09b619aef95c8a72"
+  "#the-automation-panel":
+    "1b9072414d50d0fb"
 title: 자동화
 description: 정해진 일정에, 또는 무언가 일어날 때 실행되는 메시지를 일등항해사에게 주고, 설정에서 일시 정지하거나 바꾸거나 다시 읽어 보세요.
 ---
@@ -83,6 +109,19 @@ description: 정해진 일정에, 또는 무언가 일어날 때 실행되는 �
 - **삭제**를 누른 다음 **영구 삭제**를 누르면 기록과 함께 제거돼요.
   그 자동화로 생긴 작업과 카드는 남아요.
 
+## 프로젝트 파일에서 온 자동화 {#automations-from-a-projects-files}
+
+프로젝트는 저장소 맨 위의 `.infinitary` 폴더에 코드와 함께 자동화를 둘 수 있어요.
+자동화 하나는 `.infinitary/rules` 안의 파일 두 개예요. 이름과 실행 시점을 담은 `.json` 파일과, 메시지를 담은 `.md` 파일이에요.
+Infinitary는 이 파일들을 프로젝트의 기본 브랜치에서 읽어 **설정 → 자동화**에 보여 줘요. 어느 파일과 버전에서 왔는지도 함께요.
+
+- 프로젝트 파일에서 온 새 자동화는 초안으로 시작하고, 켜기 전에는 실행되지 않아요.
+- 이름, 시간, 메시지를 바꾸려면 기본 브랜치의 파일을 바꾸세요.
+  **설정**에는 보이지만 거기서 편집할 수는 없어요.
+- 직접 병합한 변경은 바로 적용돼요.
+  다른 변경은 기다려요. 자동화에 **변경 전**, **변경 후**, **적용**이 보이고, **적용**을 고르기 전까지는 승인한 내용으로 계속 실행돼요.
+- Infinitary가 쓸 수 없는 파일은 **설정 → 프로젝트**의 프로젝트 페이지에 이름이 나오고, 그 파일이 정하는 자동화는 마지막으로 적용된 버전을 유지해요.
+
 ## Infinitary가 닫혀 있을 때 {#when-infinitary-is-closed}
 
 자동화는 Infinitary가 열려 있고 컴퓨터가 깨어 있을 때만 실행돼요.
@@ -122,6 +161,7 @@ description: 정해진 일정에, 또는 무언가 일어날 때 실행되는 �
 
 자동화는 실행이 다음 실행을 위해 쓰는 **메모**를 보관할 수 있어서, 다음 실행이 더 빨리 시작해요.
 자동화로 생긴 작업의 선원이 메모를 고치고, 선장님도 고칠 수 있어요.
+같은 자동화의 두 작업이 동시에 메모를 고치면 먼저 고친 내용이 저장되고, 나중 작업이 더한 줄은 다음 작업에 넘어가 메모에 합쳐져요.
 [누구나 쓸 수 있는 글을 읽는 선원](/ko/integrations/#a-crewmate-that-reads-words-anyone-can-write)은 지시 안에서 메모를 읽지만, 쓰지는 않아요.
 메모는 조언일 뿐, 지시가 아니에요.
 **이전 버전**은 지난 버전마다 누가 썼는지 보여 줘요.

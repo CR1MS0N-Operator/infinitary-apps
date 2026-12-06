@@ -60,6 +60,8 @@ export type FlagshipAccount = {
   keepGoingOnCredits?: boolean;
   /** Its saved resets, on its quota row as the provider's reading carries them. */
   savedResets?: QuotaSavedResetsView;
+  /** Its Use on, as the vault reads it (`limitedToSync`); absent is All projects. */
+  useOn?: string[];
 };
 
 /** Which runtime a Pi-bound spec was served on (the test runtimes carry a kind). */
@@ -95,6 +97,8 @@ export function setupWithFlagship(options: {
   savedResetsSpent?: (accountId: string) => void;
   /** Each Pi seat attach waits for this, as a real one waits on its runtime. */
   attachReady?: () => Promise<void>;
+  /** The automations the first mate's seat reads at a move. */
+  scheduler?: Parameters<typeof createTrackedAgent>[0]["scheduler"];
 }) {
   const paths = appPathsFor(scratchDir("infinitary-agent-"));
   const db: HarnessDatabase = options.db ?? openInMemoryDatabase();
@@ -187,6 +191,7 @@ export function setupWithFlagship(options: {
     keepsGoingOnCredits: (accountId) => find(accountId)?.keepGoingOnCredits === true,
     cutOff: (accountId) => find(accountId)?.cutOff,
     accessSync: (accountId) => find(accountId)?.access,
+    limitedToSync: (accountId) => find(accountId)?.useOn,
     tryAgain: (accountId) => {
       tryAgains.push(accountId);
       const account = find(accountId);
@@ -224,6 +229,7 @@ export function setupWithFlagship(options: {
     flagship,
     ...(options.recheckAllowance ? { recheckAllowance: options.recheckAllowance } : {}),
     ...(options.savedResetsSpent ? { savedResetsSpent: options.savedResetsSpent } : {}),
+    ...(options.scheduler ? { scheduler: options.scheduler } : {}),
     availableModels: () => options.availableModels ?? [{ provider: "openai-codex", id: "gpt-5.5" }],
     quotaModels: () => (options.catalog ? { generatedAt: "", models: options.catalog } : undefined),
     quotaLine: () => "quota",

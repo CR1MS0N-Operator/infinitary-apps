@@ -97,6 +97,16 @@ describe("one task status", () => {
   ] as const)("reads %j as %s", (input, mark, word) => {
     expect(read(input)).toMatchObject({ mark, word });
   });
+  // The captain's choice on INF-8452's review (card-b7110f58-review-8452-r1):
+  // a task handed to the first mate shows "under Working, marked first mate,
+  // Start off", since starting it means asking the first mate to work on it
+  // (the captain's message 7874).
+  it("reads a task handed to the first mate as Working with it, and one not yet handed as its Start", () => {
+    expect(taskStatusLabel(read({ firstmate: "handed" }))).toBe("Working · With your first mate");
+    expect(taskStatusLabel(read({ firstmate: "assigned" }))).toBe(
+      "Backlog · Your first mate does it when you press Start",
+    );
+  });
   it("preserves honest reasons without expanding the status vocabulary", () => {
     for (const [state, reason] of [
       ["idle", "checks"],

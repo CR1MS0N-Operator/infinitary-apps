@@ -16,8 +16,11 @@ import { placedCutOffStartRefusal } from "./taskPlacement";
  * about a task that is still there.
  */
 export class StartFailure extends Error {
-  constructor(readonly reason: string) {
-    super(`Could not commission a crewmate: ${reason}`);
+  constructor(
+    readonly reason: string,
+    options?: ErrorOptions,
+  ) {
+    super(`Could not commission a crewmate: ${reason}`, options);
   }
 }
 
@@ -92,36 +95,47 @@ export class StartSettle {
    * offers Drop task.
    */
   settleFailedStart(taskId: string, caught: unknown, machine: string, swept: boolean): void {
-    if (!(caught instanceof ForgeAuthRequiredError)) {
-      this.core.options.tasks.starts.returnStart(taskId, {
-        kind: "failed",
-        reason: startFailureReason(caught),
-        ...(swept ? { feed: true as const } : {}),
-      });
-    } else if (machine !== LOCAL_MACHINE_ID) {
-      this.core.placement.holdForDeviceForge(taskId, machine, caught.host);
+    if (caught instanceof ForgeAuthRequiredError) {
+      this.holdForSignIn(taskId, machine, caught.host, caught.place);
+      return;
+    }
+    this.core.options.tasks.starts.returnStart(taskId, {
+      kind: "failed",
+      reason: startFailureReason(caught),
+      ...(swept ? { feed: true as const } : {}),
+    });
+    this.core.cards.scheduleBroadcast();
+    this.core.facts.broadcastCrewCounts();
+  }
+
+  /**
+   * A task waits behind the sign-in where its project lives on `machine`,
+   * and the card asking for it goes up: on this computer the app's own
+   * sign-in for `host`, on another that computer's own. Both a start
+   * refused for it and an Automatic start no computer took for want of it
+   * (INF-9012) wait here, until the sign-in resumes them.
+   */
+  holdForSignIn(taskId: string, machine: string, host: string, place: string): void {
+    if (machine !== LOCAL_MACHINE_ID) {
+      this.core.placement.holdForDeviceForge(taskId, machine, host);
       const waiting = this.core.options.tasks.get(taskId);
       if (waiting)
         this.core.placement.sayPlacedWait(this.core.placement.waitSubject(waiting), machine, {
           kind: "forge",
-          host: caught.host,
+          host,
         });
     } else {
       this.core.options.tasks.starts.returnStart(taskId, {
         kind: "held",
         gate: {
           kind: "captain",
-          ref: `forge-sign-in:${caught.host}`,
-          reason: `waiting for ${caught.place} sign-in`,
+          ref: `forge-sign-in:${host}`,
+          reason: `waiting for ${place} sign-in`,
         },
       });
-      this.core.cards.hostCards.addForgeSignInCard(
-        forgeSignInCardId(caught.host),
-        caught.host,
-        caught.place,
-        0,
-        { reauth: false },
-      );
+      this.core.cards.hostCards.addForgeSignInCard(forgeSignInCardId(host), host, place, 0, {
+        reauth: false,
+      });
     }
     this.core.cards.scheduleBroadcast();
     this.core.facts.broadcastCrewCounts();
@@ -277,7 +291,7 @@ export class StartSettle {
     // A model the captain named routes only when it can serve; the tool's
     // answer says which model took the task, so the Firstmate never reports
     // the named one when routing fell back.
-    const named = namedModelOf(now);
+    const named = namedModelOf(now, this.core.options.router?.servedChoice(now.id));
     return {
       text:
         audience === "tool" && named

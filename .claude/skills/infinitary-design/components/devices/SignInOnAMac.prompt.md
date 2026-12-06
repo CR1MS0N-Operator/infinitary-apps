@@ -14,14 +14,15 @@ A row's state line that says this computer names that device instead, wherever t
 An empty group holds one `--fg-3` line, "No sign-ins yet."
 Each group's foot is the `ConnectChips` foot, `ADD ACCOUNT`, whose chips start the sign-in on that device, and ends with a Custom API chip while that device is in reach.
 The chip opens the same Custom API form, titled "Add a custom API on Mac mini", and every "this computer" in the form names that device; a localhost address reads "On Mac mini".
-A saved connection is a block in the group, with each model's status, Edit and Disconnect, and no choice for the first mate.
+A saved connection is the same block as this computer's own (`CustomConnection`): its tags, its status, Edit, Pause or Resume, Use on and Disconnect, a line per model, and no choice for the first mate.
 While that device runs an older Infinitary, the chip stays disabled with "update Infinitary there first".
 "Sign in again" is per device.
 
 **The sign-in, in the aside** (captain's pick: in Settings, beside this computer's sign-ins).
-The flow runs on that device and is drawn here, in the aside under its group, in the shapes `ConnectChips` already uses, headed "Sign in to Codex on Mac mini" ("as Builder" for a user):
-- a code to read, for Grok and GitHub: "Open the link in your browser here and enter this code.
-  Mac mini finishes the sign-in itself.", the code in a mono `--bg-3` chip with wide tracking, a primary "Open the link", and the mono line "waiting for you to finish in the browser".
+The flow runs on that device and is drawn here by the one sign-in step every computer's group uses (`SignInStep`), under the row that started it or under the foot for a new account, headed "Sign in to Codex on Mac mini" ("as Builder" for a user).
+A group is one component wherever its computer is (`AccountGroup`): the same row order (the providers' order, then age), the same menu, and a refused change's words under its row.
+- a code to read, for Grok and GitHub: the code step this computer uses, "Enter this code on github.com:", the code in a mono `--bg-3` chip with wide tracking, a primary "Copy code and open github.com", and the line "Open the link in your browser here and enter this code.
+  Mac mini finishes the sign-in itself."; once the code runs out, "The code expired." with "Get a new code".
 - the address the browser ends on, for a browser sign-in whose link sends the browser back to the computer it opens on (Codex, OpenRouter): that page waits on Mac mini, not here, so it cannot be reached, and its address carries what the sign-in needs.
   "Open the link in your browser here and sign in.
   Your browser then ends on a page that cannot be reached.
@@ -60,7 +61,15 @@ The first mate never sees a code or a key, and no card holds a box to type one i
 A task that runs on Mac mini meets a lost sign-in, a refusal or a spent allowance on Mac mini's own sign-in, and that is Mac mini's fact alone: this computer's own sign-ins keep serving its first mate and crew, and their rows here change nothing.
 A lost sign-in raises the usual crewmate sign-in card, "A provider needs sign in", which says where: "The crewmate on Mac mini could not reach Claude, which needs you to sign in again on Mac mini."
 ("as Builder" for a user).
-Its "Open settings" lands on Intelligence, where Mac mini's group signs in again.
+Its "Sign in" lands on that account's row in Mac mini's group, with its sign-in started; "Move to …" stays the default beside it.
+
+**Landing on a row.**
+Every card that asks to sign in to a model account, on this computer or another, opens Intelligence on that account's row, or on its group's Add account foot for a new account: scrolled into view, marked with the `--accent-dim` tint and a 2px `--accent` edge on its leading side, with focus on its sign-in action.
+The mark stays until focus or a press leaves the row.
+While Mac mini is reconnecting or out of reach, one `--fg-2` line under the row says so, "Mac mini is out of reach.
+Signing in starts when it is back.", beside a ghost Cancel; the sign-in starts once when Mac mini is back, while Settings stays open.
+A Mac mini on an older Infinitary reads "update Infinitary there first" instead, and a refused start puts Mac mini's words under the row.
+A Claude row on the Terminal login keeps its own "Sign in", beside its line "the Claude sign-in your terminal uses", while the card asking for a sign-in of its own would rise.
 The task waits as a task on this computer's own lapsed sign-in waits (captain's pick on FI3-1001): Infinitary skips that sign-in for Mac mini's next task, holds the task without trying it again, and goes on by itself once Mac mini is signed in again or its allowance resets, when the card comes down.
 Only the task that met it raises the card; another task for Mac mini waits for that sign-in with no card of its own, and the feed says "website's next task waits for Mac mini's own Claude sign-in." when the sign-in is lost or refused, or "website's next task waits for Mac mini's Claude plan's allowance, which resets 1:10pm." when the allowance is spent.
 A reply under a held task's card is kept, and its waiting line names where: "Saved, not sent yet: Claude needs you to sign in again on Mac mini.
@@ -70,7 +79,7 @@ Sign in from Settings, under Intelligence, and it goes to crewmate 3."
 Settings → Integrations lists a row per device that runs work under this computer's own connections, in the same list box and on the same row grid (`components/integrations/IntegrationRow.prompt.md`): "GitHub · <account>" with the mono line "Mac mini · clones and pushes its own work", and a `RowMenu` whose one item is "Sign out" (danger), which signs that device out.
 A device not signed in reads its name over "not signed in to GitHub", with a secondary "Sign in" whose code to read opens in the aside under it.
 Settings → Projects holds no sign-in, this computer's or a device's (the captain: it "should be only in integrations tab").
-Where that device has GitHub CLI installed, the aside closes as GitHub's own does on this computer (`components/integrations/IntegrationRow.prompt.md`): below a `--line-1` hairline, one `--text-sm --fg-3` line, "If your organization blocks apps like Infinitary, use the GitHub sign-in that GitHub CLI already holds on Mac mini.", and a small "Use GitHub CLI" that asks that device's own GitHub CLI; its row then reads "Mac mini · through GitHub CLI · clones and pushes its own work".
+Where that device has GitHub CLI installed, the aside closes as GitHub's own does on this computer (`components/integrations/IntegrationRow.prompt.md`): below a `--line-1` hairline, one `--text-sm --fg-3` line, "If your organization blocks apps like Infinitary, use the GitHub sign-in that GitHub CLI already holds on Mac mini.", and a small "Use GitHub CLI" that asks that device's own GitHub CLI; its row then reads "Mac mini · through GitHub CLI · clones and pushes its own work", and when that sign-in lapses the row says so with a "Check now" that asks Mac mini's GitHub CLI again, in place of "Sign in again".
 This computer's own GitHub connection above it is the one pull requests are still opened, checked and merged with.
 Under a device's rows, a `fm-forges-add` strip holds a `HostChip` per kind of server that device signs in to, "+ GitHub Enterprise on Mac mini" and "+ GitLab on Mac mini".
 A chip opens the same key form, or GitLab's browser setup, as this computer's own (`components/integrations/IntegrationRow.prompt.md`), its words naming that device ("It stays on Mac mini."); the signed-in host then joins the device's rows as "github.example.com · mona" over "Mac mini · clones and pushes its own work".

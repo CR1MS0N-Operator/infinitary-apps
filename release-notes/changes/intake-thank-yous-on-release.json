@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "intake-thank-yous-on-release",
+      "reason": "Changes only the outside intake method this project's own maintainers' crew follows (docs/outside-intake.md): thank-yous start from each published release and need no click, with no app behavior change."
+    }
+  ]
+}

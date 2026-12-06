@@ -1,6 +1,7 @@
 {
   "pastEndingAnOption": "選択肢",
   "pastEndingAuthorWithdrawal": "作成者が取り下げました",
+  "pastEndingChosenAutomatically": "自動で「{label}」に決定",
   "pastEndingCrewmateChose": "担当の乗組員が「{label}」を選びました",
   "pastEndingDismissed": "選ばずに閉じました",
   "pastEndingDuplicate": "重複として閉じました",

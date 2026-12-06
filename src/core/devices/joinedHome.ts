@@ -82,6 +82,14 @@ const ownThemesFileSchema = z.strictObject({
   themes: ownColorThemesSchema,
 });
 /**
+ * Says this computer's own styles and themes joined the one list its home
+ * keeps (docs/view.md, "Your own styles and themes"): from then on the look's
+ * lists are only a copy of the home's, and a later connect never joins them
+ * again, so one removed there while this computer was away stays removed. It
+ * goes with the grant, so a home joined later takes this computer's list again.
+ */
+const OWN_LIST_JOINED_FILE = "own-list-joined.json";
+/**
  * The grant this app kept its own first mate beside: it came while the
  * profile here had something done, so the window stays itself, after a
  * restart too (docs/view.md, "Following along").
@@ -223,6 +231,7 @@ export class JoinedHome {
     const joined: Joined = { version: 1, grant, name, joinedAt };
     this.writeHome(joined);
     rmSync(join(this.dir, LEFT_FILE), { force: true });
+    rmSync(join(this.dir, OWN_LIST_JOINED_FILE), { force: true });
     rmSync(join(this.dir, HOME_NUMBER_FILE), { force: true });
     rmSync(join(this.dir, HOME_TAKE_OVER_FILE), { force: true });
     rmSync(join(this.dir, STEPPED_DOWN_FILE), { force: true });
@@ -347,6 +356,7 @@ export class JoinedHome {
     rmSync(join(this.dir, LOOK_FILE), { force: true });
     rmSync(join(this.dir, WASH_MOVED_FILE), { force: true });
     rmSync(join(this.dir, COLOR_THEME_FILE), { force: true });
+    rmSync(join(this.dir, OWN_LIST_JOINED_FILE), { force: true });
     rmSync(join(this.dir, HOME_NUMBER_FILE), { force: true });
     rmSync(join(this.dir, STEPPED_DOWN_FILE), { force: true });
     this.write(LEFT_FILE, {
@@ -355,6 +365,15 @@ export class JoinedHome {
       ...(unfinished ? { unfinished } : {}),
       ...(deviceId ? { deviceId } : {}),
     });
+  }
+
+  /** Whether this computer's own list joined its home's (`OWN_LIST_JOINED_FILE`). */
+  ownListJoined(): boolean {
+    return existsSync(join(this.dir, OWN_LIST_JOINED_FILE));
+  }
+
+  markOwnListJoined(): void {
+    this.write(OWN_LIST_JOINED_FILE, { version: 1 });
   }
 
   /** Notes that this app kept its own first mate when the grant for `deviceId` came. */

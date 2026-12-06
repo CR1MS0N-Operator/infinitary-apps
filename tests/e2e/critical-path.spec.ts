@@ -1,10 +1,13 @@
 import { execFileSync } from "node:child_process";
 import { expect, test } from "@playwright/test";
-import { WELCOME_TITLE } from "@shared/welcome";
 import { GATE_HOME_TITLE } from "../../src/renderer/src/app/firstRunGateWords";
 import { MERGE_WORDS } from "../../src/shared/vocabulary";
 import { scratchDir } from "../helpers/scratchDirs";
-import { chooseWhereFirstMateLives, putAwayFirstCrewmateNote } from "./firstLaunch";
+import {
+  chooseWhereFirstMateLives,
+  committedStageGreeting,
+  putAwayFirstCrewmateNote,
+} from "./firstLaunch";
 import { cardBody } from "./frames";
 import { gitIdentityHome } from "./homeFixtures";
 import { launchApp } from "./launch";
@@ -23,7 +26,7 @@ import {
   DESTINATION_STORY_TITLE,
   destinationStory,
 } from "./scenarios/destinationStory";
-import { expectNoCard, factsStrip, noteDone, shownCard, stageAtRest } from "./stack";
+import { expectNoCard, factsStrip, shownCard, stageAtRest } from "./stack";
 
 /**
  * The critical path (INF-2480, captain: "path six-steps (launch, sign in,
@@ -99,14 +102,11 @@ test("a fresh install signs in, adds a project, asks the first mate and merges i
       await aside.locator("input[type='password']").fill("xai-critical-path");
       await aside.getByRole("button", { name: "Submit" }).click();
       await expect(input).toBeEnabled();
-      const welcome = shownCard(page, WELCOME_TITLE);
-      await expect(welcome).toBeVisible();
+      await committedStageGreeting(page);
       // Signing in asks no model anything; the first turn is the person's.
       expect(mockProvider.requests()).toBe(0);
       await stageAtRest(page);
       await windowShot(page, picture("2-signed-in"));
-      await noteDone(page, welcome).click();
-      await expectNoCard(page, WELCOME_TITLE);
     });
 
     let projectDir = "";

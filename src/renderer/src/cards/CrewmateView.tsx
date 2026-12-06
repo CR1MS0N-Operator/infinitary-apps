@@ -1,6 +1,7 @@
+import type { AttachedFile } from "@shared/attachments";
 import { placeKey, sendNotesLabel } from "@shared/cardNotes";
 import { CARD_REPLY_MAX_CHARS, onStage as cardOnStage } from "@shared/cards";
-import { COMPOSER_NOTICE_WORDS, limitBand } from "@shared/composer";
+import { limitBand, type PastedText } from "@shared/composer";
 import {
   type CrewLive,
   type CrewTranscript,
@@ -9,41 +10,46 @@ import {
 } from "@shared/crewTranscript";
 import * as m from "@shared/i18n/messages.generated";
 import { isSafeCardHref } from "@shared/linkify";
-import { messagePicturesGo, picturesBytes } from "@shared/pictureSets";
+import { messagePicturesGo, picturesBytes, toTurnFile } from "@shared/pictureSets";
 import { browserDriverOf } from "@shared/taskBrowser";
 import { taskFactsOf } from "@shared/taskFacts";
 import type { TaskDetail } from "@shared/tasks";
 import type React from "react";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
-import { picturesRefusal, takesPictureSets } from "../app/composer";
+import { ComposerNoticeView } from "../app/ComposerNotice";
+import { picturesRefusal, takesAnyFiles, takesPictureSets } from "../app/composer";
 import { useDictationField } from "../app/dictationField";
 import { useCommandKeys } from "../app/keyHints";
 import { useShellStore } from "../app/store";
 import { useModelNames } from "../app/useModelNames";
 import { VoiceNotice } from "../app/VoiceNotice";
-import { IconButton, KeyCap, StatusDot } from "../design";
+import { crewmateDestination } from "../attachments/destinations";
+import { isPreparing } from "../attachments/intake";
+import { useFileIntake } from "../attachments/useFileIntake";
+import { IconButton, type ImageAttachment, KeyCap, StatusDot } from "../design";
 import { CARD_MAX_HEIGHT, cardFloor } from "../design/cards/ResponseCard";
 import { ComposerCount, ComposerField } from "../design/core/ComposerField";
 import { thisDesktop } from "../design/core/desktop";
-import { DictationMark } from "../design/voice/VoiceInput";
+import {
+  AddFilesButton,
+  FilesStatus,
+  PendingFileChips,
+  useFileDrop,
+} from "../design/core/FileControls";
+import { AttachedFileChip, DictationMark, PastedTextChip } from "../design/voice/VoiceInput";
 import { appReadExecutor } from "../plugins/reads/appExecutor";
 import "./crewmate.css";
 import { AnnotationPopover, NO_NOTES, QueuedNotes } from "./AnnotationControls";
 import { collapseIcon, openIcon } from "./CardThread";
 import { CrewmateLines } from "./CrewmateLines";
-import {
-  type CrewState,
-  crewDraftOf,
-  crewStateOf,
-  keepCrewDraft,
-  liveWords,
-  runningCalls,
-} from "./crewmateState";
-import { forgetMarked, markedPictures, pageQueue } from "./markedPictures";
+import { type CrewState, crewStateOf, liveWords, runningCalls } from "./crewmateState";
+import { forgetMarked, markedPictureCount, markedPictures, pageQueue } from "./markedPictures";
 import { RecordPaneChrome } from "./RecordPaneChrome";
+import { ReplyPictureChips } from "./ReplyPictureChips";
 import { recordPillToneOf } from "./recordFooter";
 import { TaskTabStrip } from "./TaskTabStrip";
 import { taskTabFactsOf } from "./taskTabs";
+import { useCrewmateFilesHome } from "./useAnnotationHome";
 
 /**
  * A task's Crewmate tab on the stage (docs/task-card-tabs.md, "The Crewmate
@@ -82,6 +88,10 @@ const SURFACE: React.CSSProperties = {
 export const FOLLOW_SLACK_PX = 24;
 /** The prompt grows to this many lines, then scrolls inside. */
 const PROMPT_LINE_CAP = 6;
+/** Shared empty lists, so the box's store selectors stay referentially stable. */
+const NO_PASTES: PastedText[] = [];
+const NO_FILES: AttachedFile[] = [];
+const NO_IMAGES: ImageAttachment[] = [];
 
 /** One task's read, kept current by the app's read executor; null until it answers. */
 function useTaskRead<T>(
@@ -236,49 +246,148 @@ function Composer({
   onInterrupt: () => void;
   compact?: boolean;
 }) {
-  const [draft, setDraft] = useState(() => crewDraftOf(taskId));
-  const [sending, setSending] = useState(false);
-  const [refusal, setRefusal] = useState<string | null>(null);
-  const [focus, setFocus] = useState(false);
-  const field = useRef<HTMLTextAreaElement | null>(null);
-  const text = draft.trim();
   // The notes on the task's running page wait here when no card is beside it, and leave with
   // the line (docs/task-browser.md, "Pointing at a page").
   const pageNotes = pageQueue(taskId);
+  // One draft, one send and one refusal per task under that key, whichever of its boxes is on
+  // screen: the Crewmate tab's or the browser dock's, and a file read after one closed still
+  // lands in the draft.
+  const draft = useShellStore((s) => s.replyDrafts[pageNotes] ?? "");
+  const sending = useShellStore((s) => Boolean(s.sendingReplies[pageNotes]));
+  const refusal = useShellStore((s) => s.replyErrors[pageNotes]);
+  const setRefusal = (why: string) =>
+    useShellStore.setState((s) => ({ replyErrors: { ...s.replyErrors, [pageNotes]: why } }));
+  const [focus, setFocus] = useState(false);
+  const field = useRef<HTMLTextAreaElement | null>(null);
+  const text = draft.trim();
   const notes = useShellStore((s) => s.replyNotes[pageNotes] ?? NO_NOTES);
   const writing = useShellStore((s) =>
     s.annotationPick?.cardId === pageNotes ? s.annotationPick.note : undefined,
   );
+  // Pictures and files given to the box wait beside those notes, under the same key, so a
+  // marked picture and a chosen one count against one message's pictures (docs/composer.md, "Files").
+  const pastes = useShellStore((s) => s.replyPastes[pageNotes] ?? NO_PASTES);
+  const attachedFiles = useShellStore((s) => s.replyFiles[pageNotes] ?? NO_FILES);
+  const images = useShellStore((s) => s.replyImages[pageNotes] ?? NO_IMAGES);
+  const notice = useShellStore((s) => s.replyNotices[pageNotes]);
+  const change = (value: string) => useShellStore.getState().setReplyDraft(pageNotes, value);
+  const takesFiles = useCrewmateFilesHome();
+  const destination = useMemo(
+    () =>
+      takesFiles
+        ? crewmateDestination(pageNotes, () => field.current, {
+            read: () => useShellStore.getState().replyDrafts[pageNotes] ?? "",
+            write: (value) => useShellStore.getState().setReplyDraft(pageNotes, value),
+          })
+        : undefined,
+    [pageNotes, takesFiles],
+  );
+  const files = useFileIntake(destination);
+  const drop = useFileDrop(files);
+  const preparing = (files?.pending.length ?? 0) > 0;
   const canSend =
-    !sending && (text.length > 0 || notes.length > 0) && text.length <= CARD_REPLY_MAX_CHARS;
-  const change = (value: string) => {
-    setDraft(value);
-    keepCrewDraft(taskId, value);
-    setRefusal(null);
-  };
+    !sending &&
+    !preparing &&
+    (text.length > 0 ||
+      notes.length > 0 ||
+      images.length > 0 ||
+      pastes.length > 0 ||
+      attachedFiles.length > 0) &&
+    text.length <= CARD_REPLY_MAX_CHARS;
   // The dictation key writes into the box while it has focus (docs/composer.md, "Voice").
   const dictation = useDictationField(field, () => draft, change);
   const send = async () => {
     // Read now: a note queued by the key that sends is already in the queue.
-    const queued = useShellStore.getState().replyNotes[pageNotes] ?? NO_NOTES;
-    if (sending || (!text && queued.length === 0) || text.length > CARD_REPLY_MAX_CHARS) return;
-    setSending(true);
-    setRefusal(null);
-    useShellStore.setState((s) => ({ sendingReplies: { ...s.sendingReplies, [pageNotes]: true } }));
+    const held = useShellStore.getState();
+    const queued = held.replyNotes[pageNotes] ?? NO_NOTES;
+    const chosen = held.replyImages[pageNotes] ?? NO_IMAGES;
+    const pasted = held.replyPastes[pageNotes] ?? NO_PASTES;
+    const keptFiles = held.replyFiles[pageNotes] ?? NO_FILES;
+    if (
+      held.sendingReplies[pageNotes] ||
+      (!text &&
+        queued.length === 0 &&
+        chosen.length === 0 &&
+        pasted.length === 0 &&
+        keptFiles.length === 0) ||
+      text.length > CARD_REPLY_MAX_CHARS
+    )
+      return;
+    // A file still being read, or more pictures/files than the home takes in one message, keep the
+    // line here.
+    const sets = takesPictureSets(held);
+    const holdNotice = isPreparing(pageNotes)
+      ? ("files-preparing" as const)
+      : !messagePicturesGo(
+            markedPictureCount(pageNotes, queued) + chosen.length,
+            picturesBytes(chosen),
+            sets,
+          )
+        ? picturesRefusal(sets)
+        : keptFiles.length > 0 && !takesAnyFiles(held)
+          ? ("file-other-mac" as const)
+          : undefined;
+    if (holdNotice) {
+      held.showReplyNotice(pageNotes, holdNotice);
+      return;
+    }
+    useShellStore.setState((s) => ({
+      sendingReplies: { ...s.sendingReplies, [pageNotes]: true },
+      replyErrors: Object.fromEntries(
+        Object.entries(s.replyErrors).filter(([key]) => key !== pageNotes),
+      ),
+    }));
     try {
-      // Each marked picture of the page rides the line as one picture, drawn as it was marked.
-      const more = queued.length
-        ? { notes: queued, images: await markedPictures(pageNotes, queued) }
-        : undefined;
-      // A mark is weighed once drawn: past what the home takes the line and its notes stay, and it says why.
-      const sets = takesPictureSets(useShellStore.getState());
-      if (more && !messagePicturesGo(more.images.length, picturesBytes(more.images), sets)) {
-        setRefusal(COMPOSER_NOTICE_WORDS[picturesRefusal(sets)]);
+      // Each marked picture of the page rides the line as one picture, drawn as it was marked,
+      // after the pictures given to the box.
+      const marked = queued.length ? await markedPictures(pageNotes, queued) : [];
+      const pictures = [
+        ...chosen.map((image) => ({
+          mimeType: image.mimeType,
+          data: image.data,
+          ...(image.name ? { name: image.name } : {}),
+        })),
+        ...marked,
+      ];
+      const more =
+        queued.length || pictures.length || pasted.length || keptFiles.length
+          ? {
+              ...(queued.length ? { notes: queued } : {}),
+              ...(pictures.length ? { images: pictures } : {}),
+              ...(pasted.length
+                ? { files: pasted.map(({ text, name }) => ({ text, ...(name ? { name } : {}) })) }
+                : {}),
+              ...(keptFiles.length ? { attachedFiles: keptFiles.map(toTurnFile) } : {}),
+            }
+          : undefined;
+      // A mark is weighed once drawn: past what the home takes now the line and all it carries
+      // stay, and the box says why.
+      const drawnSets = takesPictureSets(useShellStore.getState());
+      if (!messagePicturesGo(pictures.length, picturesBytes(pictures), drawnSets)) {
+        useShellStore.getState().showReplyNotice(pageNotes, picturesRefusal(drawnSets));
         return;
       }
       const result = await window.infinitary.task.steer(taskId, text, more);
       if (result.ok) {
         change("");
+        // What left with the line leaves the box; anything given while it was leaving stays.
+        useShellStore.setState((s) => ({
+          replyImages: {
+            ...s.replyImages,
+            [pageNotes]: (s.replyImages[pageNotes] ?? []).filter((one) => !chosen.includes(one)),
+          },
+          replyPastes: {
+            ...s.replyPastes,
+            [pageNotes]: (s.replyPastes[pageNotes] ?? []).filter((one) => !pasted.includes(one)),
+          },
+          replyFiles: {
+            ...s.replyFiles,
+            [pageNotes]: (s.replyFiles[pageNotes] ?? []).filter((one) => !keptFiles.includes(one)),
+          },
+          replyNotices: Object.fromEntries(
+            Object.entries(s.replyNotices).filter(([key]) => key !== pageNotes),
+          ),
+        }));
         if (queued.length) {
           useShellStore.setState((s) => ({
             replyNotes: {
@@ -290,10 +399,10 @@ function Composer({
           forgetMarked(pageNotes, []);
         }
       } else setRefusal(result.text);
-    } catch {
-      setRefusal(m.cardCrewmateSendFailed());
+    } catch (caught) {
+      // The home's own reason, such as an update it needs, says more than a general failure.
+      setRefusal((caught instanceof Error && caught.message) || m.cardCrewmateSendFailed());
     } finally {
-      setSending(false);
       useShellStore.setState((s) => {
         const { [pageNotes]: _sent, ...rest } = s.sendingReplies;
         return { sendingReplies: rest };
@@ -312,66 +421,118 @@ function Composer({
           send={() => void send()}
         />
       )}
-      <div className="fm-crew-compose" data-crew-composer="" data-focus={focus ? "" : undefined}>
-        <span className="prompt" aria-hidden="true">
-          {/* i18n-exempt: a symbol */}
-          &gt;
-        </span>
-        <ComposerField
-          fieldRef={field}
-          aria-label={WORDS.field}
-          messageField="reply"
-          placeholder={
-            compact ? WORDS.field : working ? WORDS.placeholderWorking : WORDS.placeholderIdle
-          }
-          value={draft}
-          // Held, not disabled, while the line sends: a disabled field drops the focus.
-          readOnly={sending}
-          recording={dictation.recording}
-          lineCap={PROMPT_LINE_CAP}
-          frame={foot}
-          frameMaxHeight={footRoom}
-          canSend={canSend}
-          onSend={() => void send()}
-          onChange={(event) => change(event.target.value)}
-          onKeyDown={(event) => {
-            if (dictation.keyDown(event)) return;
-            // ⌃C stops the running turn, as it does in a CLI agent. Where
-            // Ctrl+C also copies (Linux), it copies words picked in the field.
-            const field = event.currentTarget;
-            if (
-              event.key.toLowerCase() === "c" &&
-              event.ctrlKey &&
-              !event.metaKey &&
-              !event.altKey &&
-              !event.shiftKey &&
-              !event.nativeEvent.isComposing &&
-              (thisDesktop().mac || field.selectionStart === field.selectionEnd)
-            ) {
-              event.preventDefault();
-              event.stopPropagation();
-              if (working) onInterrupt();
-              return;
+      {/* The whole box takes a drop: the pictures and files waiting in it, and its line. */}
+      <div
+        className="fm-crew-box"
+        data-file-drop={drop.over ? "over" : undefined}
+        {...drop.handlers}
+      >
+        {(pastes.length > 0 || attachedFiles.length > 0 || images.length > 0 || preparing) && (
+          <div className="fm-crew-held" data-crew-files="">
+            {pastes.map((paste) => (
+              <PastedTextChip
+                key={paste.id}
+                paste={paste}
+                // A file leaving with the line stays until it has left.
+                onRemove={() => {
+                  if (!sending) useShellStore.getState().removeReplyPaste(pageNotes, paste.id);
+                }}
+              />
+            ))}
+            {attachedFiles.map((file) => (
+              <AttachedFileChip
+                key={file.id}
+                file={file}
+                onRemove={() => {
+                  if (!sending) useShellStore.getState().removeReplyFile(pageNotes, file.id);
+                }}
+              />
+            ))}
+            <ReplyPictureChips
+              inRow
+              images={images}
+              sending={sending}
+              onRemove={(id) => useShellStore.getState().removeReplyImage(pageNotes, id)}
+            />
+            {files && <PendingFileChips intake={files} />}
+          </div>
+        )}
+        <div className="fm-crew-compose" data-crew-composer="" data-focus={focus ? "" : undefined}>
+          <span className="prompt" aria-hidden="true">
+            {/* i18n-exempt: a symbol */}
+            &gt;
+          </span>
+          <ComposerField
+            fieldRef={field}
+            aria-label={WORDS.field}
+            messageField="reply"
+            placeholder={
+              compact ? WORDS.field : working ? WORDS.placeholderWorking : WORDS.placeholderIdle
             }
-            // Escape still hides the card; every other key but the dictation
-            // key is the field's own, so none reaches the window's listeners.
-            if (event.key !== "Escape") event.stopPropagation();
-          }}
-          onFocus={() => setFocus(true)}
-          onBlur={() => setFocus(false)}
-          style={{
-            flex: 1,
-            minWidth: 0,
-            fontSize: "var(--text-sm)",
-            lineHeight: "var(--leading-body)",
-            opacity: dictation.recording ? 0.55 : 1,
-            transition: "opacity var(--dur-med) var(--ease-out)",
-          }}
-        />
-        <span className="to" data-crew-sends="">
-          {notes.length > 0 ? sendNotesLabel(notes.length) : WORDS.sendsTo} ·{" "}
-          <KeyCap>{thisDesktop().mac ? "↩" : "Enter"}</KeyCap>
-        </span>
+            value={draft}
+            // Held, not disabled, while the line sends: a disabled field drops the focus.
+            readOnly={sending}
+            recording={dictation.recording}
+            lineCap={PROMPT_LINE_CAP}
+            frame={foot}
+            frameMaxHeight={footRoom}
+            canSend={canSend}
+            onSend={() => void send()}
+            onChange={(event) => change(event.target.value)}
+            {...(destination
+              ? {
+                  onPasteText: (pasted: string) =>
+                    useShellStore.getState().attachReplyPaste(pageNotes, pasted),
+                  onAttach: (items: ImageAttachment[]) =>
+                    useShellStore.getState().attachReplyImages(pageNotes, items),
+                  onPictureTooBig: () =>
+                    useShellStore.getState().showReplyNotice(pageNotes, "picture-too-big"),
+                }
+              : {})}
+            onKeyDown={(event) => {
+              if (dictation.keyDown(event)) return;
+              // ⌃C stops the running turn, as it does in a CLI agent. Where
+              // Ctrl+C also copies (Linux), it copies words picked in the field.
+              const field = event.currentTarget;
+              if (
+                event.key.toLowerCase() === "c" &&
+                event.ctrlKey &&
+                !event.metaKey &&
+                !event.altKey &&
+                !event.shiftKey &&
+                !event.nativeEvent.isComposing &&
+                (thisDesktop().mac || field.selectionStart === field.selectionEnd)
+              ) {
+                event.preventDefault();
+                event.stopPropagation();
+                if (working) onInterrupt();
+                return;
+              }
+              // Escape still hides the card; every other key but the dictation
+              // key is the field's own, so none reaches the window's listeners.
+              if (event.key !== "Escape") event.stopPropagation();
+            }}
+            onFocus={() => setFocus(true)}
+            onBlur={() => setFocus(false)}
+            style={{
+              flex: 1,
+              minWidth: 0,
+              fontSize: "var(--text-sm)",
+              lineHeight: "var(--leading-body)",
+              opacity: dictation.recording ? 0.55 : 1,
+              transition: "opacity var(--dur-med) var(--ease-out)",
+            }}
+          />
+          {files && (
+            <span className="add">
+              <AddFilesButton intake={files} size={24} label={m.cardCrewmateAddFiles()} />
+            </span>
+          )}
+          <span className="to" data-crew-sends="">
+            {notes.length > 0 ? sendNotesLabel(notes.length) : WORDS.sendsTo} ·{" "}
+            <KeyCap>{thisDesktop().mac ? "↩" : "Enter"}</KeyCap>
+          </span>
+        </div>
       </div>
       <DictationMark
         recording={dictation.recording}
@@ -392,6 +553,14 @@ function Composer({
           </span>
           <ComposerCount length={text.length} max={CARD_REPLY_MAX_CHARS} />
         </p>
+      )}
+      <FilesStatus intake={files} />
+      {notice && (
+        <ComposerNoticeView
+          width="100%"
+          notice={notice}
+          onDismiss={() => useShellStore.getState().dismissReplyNotice(pageNotes)}
+        />
       )}
       <VoiceNotice width="100%" field={dictation.field} />
       {refusal && (

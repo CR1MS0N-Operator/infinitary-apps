@@ -1,4 +1,4 @@
-import { fileSizeWords } from "@shared/attachments";
+import { type AttachedFile, fileSizeWords } from "@shared/attachments";
 import { CONVERSE_TEXT_MAX_CHARS } from "@shared/cards";
 import {
   type ComposerHint,
@@ -220,6 +220,9 @@ export type VoiceInputProps = {
   /** A paste long enough to become a chip, exact clipboard text. */
   onPasteText?: (text: string) => void;
   onRemovePaste?: (id: string) => void;
+  /** Non-text or >5 MB files held as chips until send. */
+  attachedFiles?: AttachedFile[];
+  onRemoveAttachedFile?: (id: string) => void;
   /** Where the caret is, reported as it moves, so a transcript lands there. */
   onCaretChange?: (caret: number) => void;
   /** Up in an empty field: bring back the last message sent. */
@@ -293,26 +296,67 @@ const chipStyle: React.CSSProperties = {
   fontSize: "var(--text-xs)",
 };
 
-export function PastedTextChip({ paste, onRemove }: { paste: PastedText; onRemove: () => void }) {
-  const lines = lineCount(normalizeLineEndings(paste.text));
-  const bytes = new TextEncoder().encode(paste.text).length;
+function FileChip({
+  kind,
+  glyph,
+  name,
+  meta,
+  removeLabel,
+  reference,
+  onRemove,
+}: {
+  kind: "paste" | "file";
+  glyph: React.ReactNode;
+  name: string;
+  meta: string;
+  removeLabel: string;
+  reference?: boolean;
+  onRemove: () => void;
+}) {
   return (
-    <div data-voice-input-paste="" style={chipStyle}>
+    <div
+      {...(kind === "paste" ? { "data-voice-input-paste": "" } : { "data-voice-input-file": "" })}
+      {...(reference ? { "data-voice-input-file-reference": "" } : {})}
+      style={chipStyle}
+    >
       <div
         style={{
           display: "flex",
           alignItems: "center",
           gap: "var(--space-2)",
           minWidth: 0,
-          padding: 0,
-          border: "none",
-          background: "transparent",
-          color: "inherit",
-          font: "inherit",
-          textAlign: "start",
-          cursor: "default",
         }}
       >
+        {glyph}
+        <span style={{ display: "flex", flexDirection: "column", minWidth: 0 }}>
+          <span
+            style={{
+              maxWidth: "calc(2 * var(--space-9))",
+              overflow: "hidden",
+              textOverflow: "ellipsis",
+              whiteSpace: "nowrap",
+              color: "var(--fg-1)",
+            }}
+          >
+            {name}
+          </span>
+          <span style={{ color: "var(--fg-3)", whiteSpace: "nowrap" }}>{meta}</span>
+        </span>
+      </div>
+      <IconButton label={removeLabel} onClick={onRemove}>
+        {VIco.x}
+      </IconButton>
+    </div>
+  );
+}
+
+export function PastedTextChip({ paste, onRemove }: { paste: PastedText; onRemove: () => void }) {
+  const lines = lineCount(normalizeLineEndings(paste.text));
+  const bytes = new TextEncoder().encode(paste.text).length;
+  return (
+    <FileChip
+      kind="paste"
+      glyph={
         <span
           aria-hidden="true"
           style={{
@@ -334,29 +378,61 @@ export function PastedTextChip({ paste, onRemove }: { paste: PastedText; onRemov
         >
           {cutText(paste.text, 240)}
         </span>
-        <span style={{ display: "flex", flexDirection: "column", minWidth: 0 }}>
-          <span
-            style={{
-              maxWidth: "calc(2 * var(--space-9))",
-              overflow: "hidden",
-              textOverflow: "ellipsis",
-              whiteSpace: "nowrap",
-              color: "var(--fg-1)",
-            }}
+      }
+      name={paste.name ?? firstWords(paste.text)}
+      meta={
+        paste.name
+          ? `${fileSizeWords(bytes)} · ${FILE_WORDS.ready}`
+          : PASTED_TEXT_WORDS.meta(lines, bytes)
+      }
+      removeLabel={PASTED_TEXT_WORDS.remove(lines, paste.name)}
+      onRemove={onRemove}
+    />
+  );
+}
+
+/** A non-text or >5 MB file chip: document glyph, name, size · Ready (or Stays on this computer), and Remove. */
+export function AttachedFileChip({ file, onRemove }: { file: AttachedFile; onRemove: () => void }) {
+  return (
+    <FileChip
+      kind="file"
+      reference={file.reference}
+      glyph={
+        <span
+          aria-hidden="true"
+          style={{
+            flex: "0 0 auto",
+            width: "var(--space-6)",
+            height: "var(--space-6)",
+            display: "inline-flex",
+            alignItems: "center",
+            justifyContent: "center",
+            borderRadius: "var(--radius-xs)",
+            background: "var(--bg-3)",
+            color: "var(--fg-2)",
+          }}
+        >
+          <svg
+            width="14"
+            height="14"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth={1.6}
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            aria-hidden="true"
           >
-            {paste.name ?? firstWords(paste.text)}
-          </span>
-          <span style={{ color: "var(--fg-3)", whiteSpace: "nowrap" }}>
-            {paste.name
-              ? `${fileSizeWords(bytes)} · ${FILE_WORDS.ready}`
-              : PASTED_TEXT_WORDS.meta(lines, bytes)}
-          </span>
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+            <path d="M14 2v6h6" />
+          </svg>
         </span>
-      </div>
-      <IconButton label={PASTED_TEXT_WORDS.remove(lines, paste.name)} onClick={onRemove}>
-        {VIco.x}
-      </IconButton>
-    </div>
+      }
+      name={file.name}
+      meta={`${fileSizeWords(file.bytes)} · ${file.reference ? FILE_WORDS.staysOnComputer : FILE_WORDS.ready}`}
+      removeLabel={PASTED_TEXT_WORDS.remove(0, file.name)}
+      onRemove={onRemove}
+    />
   );
 }
 
@@ -392,6 +468,8 @@ export function VoiceInput({
   pastes = [],
   onPasteText,
   onRemovePaste,
+  attachedFiles = [],
+  onRemoveAttachedFile,
   onCaretChange,
   onRecall,
   onScrollCard,
@@ -406,7 +484,9 @@ export function VoiceInput({
   const inputId = useId();
   const hintId = useId();
   const markId = useId();
-  const showMark = typingMark !== undefined && !disabled && !recording && !focus;
+  // An empty field's placeholder already says how to start writing, so the
+  // mark covers only a draft to come back to.
+  const showMark = typingMark !== undefined && text !== "" && !disabled && !recording && !focus;
   const fieldRef = useRef<HTMLTextAreaElement | null>(null);
   const shellEl = useRef<HTMLDivElement | null>(null);
 
@@ -414,9 +494,12 @@ export function VoiceInput({
   // Whitespace alone is nothing to send.
   const length = composeTurnText(text, []).length;
   const preparing = (files?.pending.length ?? 0) > 0;
-  const sendable = (length > 0 || attachments.length > 0 || pastes.length > 0) && !preparing;
+  const sendable =
+    (length > 0 || attachments.length > 0 || pastes.length > 0 || attachedFiles.length > 0) &&
+    !preparing;
   const over = limitBand(length, CONVERSE_TEXT_MAX_CHARS) === "over";
-  const hasChips = attachments.length > 0 || pastes.length > 0 || preparing;
+  const hasChips =
+    attachments.length > 0 || pastes.length > 0 || attachedFiles.length > 0 || preparing;
   const drop = useFileDrop(files);
   const multiLine = text.includes("\n") || wrapped || hasChips;
   // A slash command being typed shows the foot row, whose hint names it.
@@ -569,6 +652,13 @@ export function VoiceInput({
               key={paste.id}
               paste={paste}
               onRemove={() => onRemovePaste?.(paste.id)}
+            />
+          ))}
+          {attachedFiles.map((file) => (
+            <AttachedFileChip
+              key={file.id}
+              file={file}
+              onRemove={() => onRemoveAttachedFile?.(file.id)}
             />
           ))}
           {files && <PendingFileChips intake={files} />}

@@ -1,11 +1,12 @@
 import { type Dirent, existsSync, readdirSync } from "node:fs";
 import { join } from "node:path";
-import { encodeClaudeProjectDir } from "../claude/claudeTranscript";
+import { claudeSessionFolders, encodeClaudeProjectDir } from "../claude/claudeTranscript";
 import { type CopyOptions, copyEntry } from "./copy";
 
 /**
  * Claude's own records for the folders that moved (./move.ts). The client
- * keeps a session under `~/.claude/projects/<encoded working folder>/`
+ * keeps a session under `~/.claude/projects/<encoded working folder>/`, or
+ * the same inside a Claude account's own folder beside it
  * (`claude/claudeTranscript.ts`) and resumes it only from the folder named
  * after the working folder it is started in, so a session started in a
  * working copy of the older folder is copied under the new working copy's
@@ -58,10 +59,20 @@ export async function mapClaudeSessions(input: {
   from: readonly string[];
   /** This app's folder by every path that names it: the client names a folder by the path it was started in. */
   to: readonly string[];
+  /** The terminal's Claude folder; each Claude account's own folder beside it is mapped too. */
   configDir: string;
   copy: CopyOptions;
 }): Promise<{ from: string; to: string }[]> {
-  const projects = join(input.configDir, "projects");
+  const copied: { from: string; to: string }[] = [];
+  for (const configDir of claudeSessionFolders(input.configDir))
+    copied.push(...(await mapProjects(join(configDir, "projects"), input)));
+  return copied;
+}
+
+async function mapProjects(
+  projects: string,
+  input: { from: readonly string[]; to: readonly string[]; copy: CopyOptions },
+): Promise<{ from: string; to: string }[]> {
   const existing = new Set(folders(projects));
   if (existing.size === 0) return [];
   const [own] = input.to;

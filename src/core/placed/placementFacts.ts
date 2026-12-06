@@ -3,6 +3,7 @@ import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { win32 } from "node:path";
 import { promisify } from "node:util";
+import type { KnownForgeHost } from "@shared/forge";
 import {
   PLACEMENT_FACTS_ANSWER_MS,
   PLACEMENT_FACTS_ORDER,
@@ -17,6 +18,7 @@ import { gitFound } from "../helper/found";
 import { captureLoginPath, hostEnv } from "../hostEnv";
 import { hostPlatform, thisDeviceSystem } from "../platform";
 import { onSearchPath } from "../userBin";
+import { forgeAuthRequired } from "../workspace/forgeAuth";
 import { git } from "../workspace/git";
 
 /** Where Windows keeps its MachineGuid, which every account may read. */
@@ -105,9 +107,10 @@ function identityHash(identity: string): string {
 export async function readPlacementFacts(
   request: PlacementFactsRequest,
   cwd: string,
-  options: { signal?: AbortSignal } = {},
+  options: { signal?: AbortSignal; knownForgeHosts?: readonly KnownForgeHost[] } = {},
 ): Promise<PlacementFacts> {
   const { signal } = options;
+  let signIn: string | undefined;
   const ended = signal ? aborted(signal) : undefined;
   const until = <T>(work: Promise<T>): Promise<T | undefined> =>
     ended ? Promise.race([work, ended]) : work;
@@ -138,15 +141,21 @@ export async function readPlacementFacts(
       // No clone, fetch, copied sign-ins, or generic signed-in inference.
       // The existing git runner supplies this computer's own forge sign-in.
       // A transport failure remains unknown; it is not proof of lost access.
+      // The read's own end stops it, or 5 s for a read with none. Both come
+      // from `AbortSignal.timeout`, not a timer of git's own, so a unit test
+      // counts them on its load clock (`requestDeadlinesOnLoadClock`).
       await git(cwd, ["ls-remote", "--", request.origin, "HEAD"], {
-        timeoutMs: 5_000,
         env: { GIT_TERMINAL_PROMPT: "0" },
-        ...(signal ? { signal } : {}),
+        signal: signal ?? AbortSignal.timeout(5_000),
       });
       return "available";
-    } catch {
-      /* Unknown is never spare capacity. */
-      return "unknown";
+    } catch (caught) {
+      // git's refusal for want of a sign-in the app makes is the one failure
+      // that proves something: the start's own fetch would be refused the
+      // same way (INF-9012). Every other failure is unknown, never spare
+      // capacity.
+      signIn = forgeAuthRequired(request.origin, caught, options.knownForgeHosts)?.host;
+      return signIn ? "unavailable" : "unknown";
     }
   };
   const [projectAccess] = await Promise.all([until(access()), until(read())]);
@@ -159,6 +168,7 @@ export async function readPlacementFacts(
     // A copy, so a check that answers after the read ended changes nothing.
     tools: Object.fromEntries(request.tools.map((tool) => [tool, tools[tool] ?? "unknown"])),
     projectAccess: projectAccess ?? "unknown",
+    ...(projectAccess === "unavailable" && signIn ? { projectSignIn: signIn } : {}),
   };
 }
 

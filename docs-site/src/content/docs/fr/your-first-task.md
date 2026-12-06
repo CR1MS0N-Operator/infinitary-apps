@@ -1,5 +1,21 @@
 ---
-source: b6464187ed8488d0
+source:
+  start:
+    "63f61c5cb7a186c3"
+  "#1-say-what-you-want":
+    "b50c11d9c34edf40"
+  "#2-your-first-mate-takes-it":
+    "d40fcd89239331ef"
+  "#3-a-crewmate-does-the-work":
+    "31988a501bd6d2c6"
+  "#4-the-merge-card":
+    "e2cebaa298c2fa5b"
+  "#5-merge-it":
+    "6f767099af980a34"
+  "#6-after-the-merge":
+    "77229c584df7e6f0"
+  "#merging-without-asking":
+    "9370703c65490bd4"
 title: Votre première tâche
 description: Le parcours d’une tâche, de ce que vous tapez jusqu’à la fusion du changement.
 ---
@@ -80,7 +96,7 @@ L’équipier répond dans un fil à côté de la carte, et met la carte à jour
 La tâche se ferme et passe dans Terminées, dans Tâches.
 Sa fiche garde ce que vous avez demandé, ce qui a changé, les éléments et ce que vous avez décidé.
 
-Si le changement demande, après sa fusion, quelque chose que vous seul pouvez faire, la carte de fusion le dit en haut, sous « Après la fusion, vous devez… ».
+Si le changement demande, après sa fusion, quelque chose que vous seul pouvez faire, la carte de fusion le dit après la description du changement, sous « Après la fusion, vous devez… ».
 Voir [Cartes et décisions](/fr/cards-and-decisions/).
 
 ## Fusionner sans demander {#merging-without-asking}

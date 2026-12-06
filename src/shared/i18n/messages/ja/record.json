@@ -49,6 +49,9 @@
     "other": "ほか{count}件"
   },
   "recordFromTask": "{key} から",
+  "recordGoCaptain": "あなたの開始で開始が許可されました",
+  "recordGoFirstmate": "一等航海士が開始を許可しました",
+  "recordGoQueued": "あなたが待機に入れたため、待っているものが終わると開始が許可されます",
   "recordHelperAskFirstMate": "このタスクのこれらの設定を変えるには、一等航海士に頼んでください。",
   "recordHelperClosed": "このタスクは終了しています。方針は履歴として残ります。",
   "recordHelperLocalCare": "ローカルマージでは慎重さが「標準」になります。プルリクエストには引き続き「慎重」を求めます。",

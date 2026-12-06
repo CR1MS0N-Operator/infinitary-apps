@@ -51,6 +51,8 @@ export class CustomApiError extends Error {
     readonly baseSuggestion?: string,
     readonly addresses?: readonly string[],
     readonly reason?: string,
+    /** How long a rate-limit refusal's Retry-After asks to wait, when it says. */
+    readonly retryAfterMs?: number,
   ) {
     super(messages[category]);
     this.name = "CustomApiError";

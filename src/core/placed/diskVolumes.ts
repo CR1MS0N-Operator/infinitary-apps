@@ -54,6 +54,12 @@ export class DiskVolumeReader {
       });
   }
 
+  async readFresh(entry: DiskPath): Promise<VolumeSpace | undefined> {
+    if (this.pending.has(entry.path)) return;
+    this.completed.delete(entry.path);
+    return (await this.read([entry])).volumes[0];
+  }
+
   async read(paths: readonly DiskPath[]): Promise<VolumeRead> {
     const unique = new Map<string, DiskPath>();
     for (const entry of paths) if (!unique.has(entry.path)) unique.set(entry.path, entry);

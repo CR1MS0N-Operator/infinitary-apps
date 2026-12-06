@@ -5,11 +5,14 @@ import { arrange, BRANCH, TASK } from "../../../tests/helpers/changePresentation
 // closing line of its own for a change linked to an outside issue. An outside
 // action, such as closing an issue, is its own task waiting on the work, and
 // the intake round closes an outside reporter's issue with its thank-you.
+// INF-6845 piece 3 retired the saved link, so the issue here is one an older
+// build saved on the task, which a newer home still holds and never publishes.
 
 describe("a change linked to an outside issue", () => {
   it("publishes the crewmate's words and the story with no closing line from the app", async () => {
     const issue = { number: 7, url: "https://github.com/example-studio/evidence-sample/issues/7" };
-    const at = await arrange({ shape: { kind: "fix", issue } });
+    const olderShape = { kind: "fix" as const, issue };
+    const at = await arrange({ shape: olderShape });
     await at.prepare();
     await at.service.publish(TASK, 1, at.forge, BRANCH, at.draft.title, "pending");
     const body = at.change?.body ?? "";

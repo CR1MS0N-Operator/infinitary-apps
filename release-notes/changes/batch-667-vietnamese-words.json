@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "batch-667-vietnamese-words",
+      "reason": "Adds the Vietnamese words for four batched changes' new text (the empty-stage greeting, the refused card link notice, the forge sign-in line and the direction heard words), which the Vietnamese language's own note covers."
+    }
+  ]
+}

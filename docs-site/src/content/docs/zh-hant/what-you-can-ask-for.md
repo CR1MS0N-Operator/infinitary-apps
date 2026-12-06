@@ -1,5 +1,29 @@
 ---
-source: 16b2c5123e362abc
+source:
+  start:
+    "5750201927aca9d7"
+  "#a-change-to-a-project":
+    "89232d6daceb8748"
+  "#a-question-answered":
+    "874d102d02fd1a48"
+  "#a-plan-before-building":
+    "cf8a5a58fd5cc4fc"
+  "#research":
+    "906ba319089d713f"
+  "#a-schedule":
+    "09b345b0f338b280"
+  "#a-panel":
+    "77e772fef5b107b7"
+  "#a-subject-learned-across-days":
+    "7c1f1eb180129934"
+  "#a-small-project-for-fun":
+    "6bc246a97c6ec24d"
+  "#a-look-at-a-computer-under-strain":
+    "902958c7348accca"
+  "#a-job-kept-running":
+    "cc1604b082ef3e64"
+  "#the-guidance-behind-these":
+    "13640fdeeae2b303"
 title: 你可以請它做什麼
 description: 大副和船員會接下的各種請求，每種附上一個例子，以及會帶回什麼。
 ---
@@ -81,7 +105,7 @@ description: 大副和船員會接下的各種請求，每種附上一個例子�
 
 「幫我做一個小遊戲，讓一隻貓去接掉下來的魚。」
 
-大副會把它設定成一個獨立的專案，放在一張讓你按 **加入專案** 的卡片上。
+大副會把它設定成一個獨立的專案，放在一張以你的需求為標題、並將建議設定收合為一行的卡片上，等你按下 **開始**。
 它會建議把專案放在這台電腦上，並讓完成的工作不經詢問就合併。
 船員會把它做成一個不需安裝就能打開的簡單網頁。
 它會先自己玩過一遍，再帶來一則附上圖片和 **開啟** 按鈕的筆記。

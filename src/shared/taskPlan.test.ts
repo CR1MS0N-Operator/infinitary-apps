@@ -29,10 +29,12 @@ describe("a crewmate's plan (FI3-734)", () => {
     }));
     expect(readPlanItems(long)).toEqual({ items: long });
     expect(readPlanItems([{ label: "x", short: "x", state: "soon" }])).toMatchObject({
-      refusal: expect.stringContaining("plan[0][state]"),
+      refusal: expect.stringContaining(
+        'plan[0].state is "soon"; use one of: "done", "current", "next", "skipped".',
+      ),
     });
     expect(readPlanItems([{ label: "", short: "x", state: "next" }])).toMatchObject({
-      refusal: expect.stringContaining("plan[0][label]"),
+      refusal: expect.stringContaining("plan[0].label is empty"),
     });
     expect(readPlanItems([])).toMatchObject({ refusal: expect.any(String) });
     expect(readPlanItems("soon")).toMatchObject({ refusal: expect.any(String) });

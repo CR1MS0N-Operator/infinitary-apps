@@ -32,6 +32,9 @@ import { scratchDir } from "./helpers/scratchDirs";
 const DEB = "infinitary-0.1.30-linux-amd64.deb";
 const RPM = "infinitary-0.1.30-x86_64.rpm";
 const APPIMAGE = "infinitary-0.1.30-linux-x86_64.AppImage";
+const ARM64_DEB = "infinitary-0.1.30-linux-arm64.deb";
+const ARM64_RPM = "infinitary-0.1.30-linux-aarch64.rpm";
+const ARM64_APPIMAGE = "infinitary-0.1.30-linux-arm64.AppImage";
 const FILES: Record<string, string> = {
   [DEB]: "!<arch>\ndebian-binary   ".repeat(4096),
   [RPM]: "rpm bytes ".repeat(2048),
@@ -39,12 +42,19 @@ const FILES: Record<string, string> = {
   "aur/PKGBUILD": "pkgname=infinitary-bin\n",
   "nix/package.nix": "{ stdenv }: stdenv.mkDerivation { }\n",
 };
+const ARM64_FILES: Record<string, string> = {
+  [ARM64_DEB]: "!<arch>\ndebian-arm64    ".repeat(4096),
+  [ARM64_RPM]: "rpm arm64 ".repeat(2048),
+  [ARM64_APPIMAGE]: "appimage arm64 ".repeat(8192),
+  "aur/PKGBUILD": "pkgname=infinitary-bin\narch=('aarch64')\n",
+  "nix/package.nix": "{ stdenv }: stdenv.mkDerivation { }\n",
+};
 
 /** The build's folder and its SHA256SUMS, written as `sha256sum` writes it. */
-function built(): { dir: string; sums: string } {
+function built(files: Record<string, string> = FILES): { dir: string; sums: string } {
   const dir = scratchDir("linux-package-sums-");
   const lines: string[] = [];
-  for (const [file, text] of Object.entries(FILES)) {
+  for (const [file, text] of Object.entries(files)) {
     mkdirSync(join(dir, file, ".."), { recursive: true });
     writeFileSync(join(dir, file), text);
     lines.push(`${createHash("sha256").update(text).digest("hex")}  ${file}\n`);
@@ -178,7 +188,7 @@ type Step = {
 
 const ACTION = ".github/actions/linux-packages";
 const action = loadYamlFile(`${ACTION}/action.yml`) as {
-  inputs: Record<string, { required?: boolean }>;
+  inputs: Record<string, { required?: boolean; default?: string }>;
   runs: { using: string; steps: Step[] };
 };
 
@@ -213,9 +223,12 @@ function fetchInJob(
   installed: string | undefined;
 } {
   const build = given?.build ?? built();
-  const inputs = given?.inputs ?? {
-    sums: build.sums,
-    path: join(scratchDir("linux-package-job-"), "linux-packages"),
+  const inputs = {
+    "artifact-name": action.inputs["artifact-name"]?.default ?? "linux-packages",
+    ...(given?.inputs ?? {
+      sums: build.sums,
+      path: join(scratchDir("linux-package-job-"), "linux-packages"),
+    }),
   };
   const { path } = inputs;
   const steps: Record<string, { outcome: string; outputs: Record<string, string> }> = {};
@@ -232,7 +245,7 @@ function fetchInJob(
     const outputs: Record<string, string> = {};
     let ok = true;
     if (step.uses?.startsWith("actions/download-artifact@")) {
-      expect(step.with?.name).toBe("linux-packages");
+      expect(workflowString(step.with?.name ?? "", { inputs })).toBe(inputs["artifact-name"]);
       // The download lands where the step says, which must be the job's folder.
       const into = workflowString(step.with?.path ?? "", { inputs });
       expect(into).toBe(path);
@@ -242,7 +255,10 @@ function fetchInJob(
         cpSync(build.dir, into, { recursive: true });
       }
       if (download === "whole") outputs["download-path"] = into;
-      if (download === "cut-short") truncateSync(join(into, DEB), 4096);
+      if (download === "cut-short") {
+        const deb = readdirSync(into).find((name) => name.endsWith(".deb")) ?? DEB;
+        truncateSync(join(into, deb), 4096);
+      }
       ok = download !== "failed";
     } else {
       // The script beside the action, wherever the job checked the action out.
@@ -271,11 +287,13 @@ describe("the check job's fetch of the Linux packages", () => {
   it("takes the build's list and the folder, and runs as a composite action", () => {
     expect(action.runs.using).toBe("composite");
     expect(Object.keys(action.inputs).toSorted()).toEqual([
+      "artifact-name",
       "github-token",
       "path",
       "run-id",
       "sums",
     ]);
+    expect(action.inputs["artifact-name"]?.default).toBe("linux-packages");
     expect([action.inputs.path?.required, action.inputs.sums?.required]).toEqual([true, true]);
   });
 
@@ -382,12 +400,14 @@ const packagesWorkflow = loadYamlFile(".github/workflows/linux-packages.yml") as
  * the build's files step wrote `list`, the build job passes it on, and the
  * workflow hands it to its caller.
  */
-function listOfLinuxJob(list: string): string {
-  const build = workflowString(packagesWorkflow.jobs?.build?.outputs?.sums ?? "", {
+function listOfLinuxJob(list: string, chip: "x64" | "arm64" = "x64"): string {
+  const buildJob = chip === "arm64" ? "build-arm64" : "build";
+  const outputName = chip === "arm64" ? "sums_arm64" : "sums";
+  const build = workflowString(packagesWorkflow.jobs?.[buildJob]?.outputs?.sums ?? "", {
     steps: { files: { outputs: { sums: list } } },
   });
-  return workflowString(packagesWorkflow.on.workflow_call.outputs?.sums?.value ?? "", {
-    jobs: { build: { outputs: { sums: build } } },
+  return workflowString(packagesWorkflow.on.workflow_call.outputs?.[outputName]?.value ?? "", {
+    jobs: { [buildJob]: { outputs: { sums: build } } },
   });
 }
 
@@ -401,15 +421,27 @@ function releaseFetch(job: string, renders: string) {
   const steps = release.jobs?.[job]?.steps ?? [];
   return {
     steps,
-    fetch: steps.findIndex((step) => step.name === "Fetch the Linux packages"),
+    fetchX64: steps.findIndex((step) => step.name === "Fetch the Linux x64 packages"),
+    fetchArm64: steps.findIndex((step) => step.name === "Fetch the Linux arm64 packages"),
     render: steps.findIndex((step) => step.id === renders),
     tooling: steps.findIndex((step) => step.with?.path === ".release-tooling"),
   };
 }
 
-function releaseInputs(step: Step | undefined, list: string, temp: string): Record<string, string> {
+function releaseInputs(
+  step: Step | undefined,
+  lists: { x64: string; arm64: string },
+  temp: string,
+): Record<string, string> {
   const contexts = {
-    needs: { linux: { outputs: { sums: listOfLinuxJob(list) } } },
+    needs: {
+      linux: {
+        outputs: {
+          sums: listOfLinuxJob(lists.x64, "x64"),
+          sums_arm64: listOfLinuxJob(lists.arm64, "arm64"),
+        },
+      },
+    },
     runner: { temp },
   };
   return Object.fromEntries(
@@ -421,21 +453,29 @@ function releaseInputs(step: Step | undefined, list: string, temp: string): Reco
 }
 
 describe("a release's fetch of the Linux packages", () => {
-  it("hands the build's own list to the release that calls linux-packages.yml", () => {
+  it("hands both builds' own lists to the release that calls linux-packages.yml", () => {
     expect(release.jobs?.linux?.uses).toBe("./.github/workflows/linux-packages.yml");
-    const list = built().sums;
-    expect(listOfLinuxJob(list)).toBe(list);
+    const x64List = built().sums;
+    const arm64List = built(ARM64_FILES).sums;
+    expect(listOfLinuxJob(x64List, "x64")).toBe(x64List);
+    expect(listOfLinuxJob(arm64List, "arm64")).toBe(arm64List);
   });
 
   for (const { job, renders } of RELEASE_FETCHES)
-    it(`checks the ${job} job's copy with the workflow's own action, against the linux job's list, before it renders anything`, () => {
-      const { steps, fetch, render, tooling } = releaseFetch(job, renders);
-      expect(fetch).toBeGreaterThan(-1);
-      expect(steps[fetch]?.uses).toBe(`./.release-tooling/${ACTION}`);
+    it(`checks the ${job} job's x64 and arm64 copies with the workflow's own action, against the linux job's lists, before it renders anything`, () => {
+      const { steps, fetchX64, fetchArm64, render, tooling } = releaseFetch(job, renders);
+      expect(fetchX64).toBeGreaterThan(-1);
+      expect(fetchArm64).toBeGreaterThan(fetchX64);
+      expect(steps[fetchX64]?.uses).toBe(`./.release-tooling/${ACTION}`);
+      expect(steps[fetchArm64]?.uses).toBe(`./.release-tooling/${ACTION}`);
       // The workflow's own copy of the action and of the script it runs, as
       // the launch gate is (INF-1768): a stable checks out an older alpha's
-      // commit, which may predate both. It is in place whenever the fetch runs.
-      expect([tooling > -1, tooling < fetch, steps[tooling]?.if]).toEqual([true, true, undefined]);
+      // commit, which may predate both. It is in place whenever either fetch runs.
+      expect([tooling > -1, tooling < fetchX64, steps[tooling]?.if]).toEqual([
+        true,
+        true,
+        undefined,
+      ]);
       expect(steps[tooling]).toMatchObject({
         uses: expect.stringMatching(/^actions\/checkout@[0-9a-f]{40}$/),
         // biome-ignore lint/suspicious/noTemplateCurlyInString: the workflow's own expression, matched literally.
@@ -445,24 +485,31 @@ describe("a release's fetch of the Linux packages", () => {
       const scripts = new Set(action.runs.steps.map(scriptOf).filter((path) => path !== undefined));
       expect(scripts).toEqual(new Set(["scripts/linux-package-sums.ts"]));
       expect(sparse).toEqual(expect.arrayContaining([`${ACTION}/`, ...scripts]));
-      const list = built().sums;
-      expect(releaseInputs(steps[fetch], list, "/runner/temp")).toEqual({
-        sums: list,
-        path: "/runner/temp/linux-packages",
+      const lists = { x64: built().sums, arm64: built(ARM64_FILES).sums };
+      expect(releaseInputs(steps[fetchX64], lists, "/runner/temp")).toEqual({
+        sums: lists.x64,
+        path: "/runner/temp/linux-packages-x64",
       });
-      expect(render).toBeGreaterThan(fetch);
-      expect(steps[render]?.run).toContain('--packages "$RUNNER_TEMP/linux-packages"');
-      expect(steps[fetch]?.if).toBe(steps[render]?.if);
+      expect(releaseInputs(steps[fetchArm64], lists, "/runner/temp")).toEqual({
+        "artifact-name": "linux-packages-arm64",
+        sums: lists.arm64,
+        path: "/runner/temp/linux-packages-arm64",
+      });
+      expect(render).toBeGreaterThan(fetchArm64);
+      expect(steps[render]?.run).toContain('--packages "$RUNNER_TEMP/linux-packages-x64"');
+      expect(steps[render]?.run).toContain('--packages "$RUNNER_TEMP/linux-packages-arm64"');
+      expect(steps[fetchX64]?.if).toBe(steps[render]?.if);
+      expect(steps[fetchArm64]?.if).toBe(steps[render]?.if);
     });
 
-  it("publishes nothing in the upload job before its copy is checked", () => {
-    const { steps, fetch } = releaseFetch("upload", "linux-files");
-    for (const step of steps.slice(0, fetch))
+  it("publishes nothing in the upload job before both copies are checked", () => {
+    const { steps, fetchArm64 } = releaseFetch("upload", "linux-files");
+    for (const step of steps.slice(0, fetchArm64 + 1))
       expect([step.name, PUBLISHES.test(step.run ?? "")]).toEqual([step.name, false]);
   });
 
-  it("renders the release's Linux files only from a copy that matches the linux job's list", () => {
-    const { steps, fetch, render } = releaseFetch("upload", "linux-files");
+  it("renders the release's Linux files only from x64 and arm64 copies that match the linux job's lists", () => {
+    const { steps, fetchX64, fetchArm64, render } = releaseFetch("upload", "linux-files");
     // The render step runs only when every step before it succeeded.
     expect(steps[render]?.if).toBeUndefined();
     const scenarios: Array<[Download[], boolean]> = [
@@ -472,23 +519,35 @@ describe("a release's fetch of the Linux packages", () => {
       [["cut-short", "cut-short"], false],
     ];
     for (const [downloads, rendered] of scenarios) {
-      const build = built();
+      const x64Build = built();
+      const arm64Build = built(ARM64_FILES);
+      const lists = { x64: x64Build.sums, arm64: arm64Build.sums };
       const temp = scratchDir("linux-release-job-");
-      const inputs = releaseInputs(steps[fetch], build.sums, temp) as {
+      const x64Inputs = releaseInputs(steps[fetchX64], lists, temp) as {
         sums: string;
         path: string;
       };
-      const job = fetchInJob(downloads, { build, inputs });
-      expect(job.passed, downloads.join(", ")).toBe(rendered);
-      if (!job.passed) continue;
-      // linux-files: node scripts/linux-recipes.ts release --packages "$RUNNER_TEMP/linux-packages" --out "$RUNNER_TEMP/linux-release"
+      const arm64Inputs = releaseInputs(steps[fetchArm64], lists, temp) as {
+        sums: string;
+        path: string;
+      };
+      const x64Job = fetchInJob(downloads, { build: x64Build, inputs: x64Inputs });
+      const arm64Job = fetchInJob(downloads, { build: arm64Build, inputs: arm64Inputs });
+      expect(x64Job.passed, `x64: ${downloads.join(", ")}`).toBe(rendered);
+      expect(arm64Job.passed, `arm64: ${downloads.join(", ")}`).toBe(rendered);
+      if (!x64Job.passed || !arm64Job.passed) continue;
       const out = join(temp, "linux-release");
-      writeRelease({ version: "0.1.30", packages: inputs.path, out });
+      writeRelease({ version: "0.1.30", packages: [x64Inputs.path, arm64Inputs.path], out });
       const published = parseSums(readFileSync(join(out, "SHA256SUMS"), "utf8"));
-      const made = parseSums(build.sums);
+      const madeX64 = parseSums(x64Build.sums);
+      const madeArm64 = parseSums(arm64Build.sums);
       for (const file of [DEB, RPM, APPIMAGE])
         expect(published.find((entry) => entry.file === file)?.sha256, file).toBe(
-          made.find((entry) => entry.file === file)?.sha256,
+          madeX64.find((entry) => entry.file === file)?.sha256,
+        );
+      for (const file of [ARM64_DEB, ARM64_RPM, ARM64_APPIMAGE])
+        expect(published.find((entry) => entry.file === file)?.sha256, file).toBe(
+          madeArm64.find((entry) => entry.file === file)?.sha256,
         );
     }
   });

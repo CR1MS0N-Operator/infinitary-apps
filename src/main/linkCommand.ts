@@ -7,6 +7,7 @@ import { hostPlatform } from "@core/platform";
 import { CONNECTION_PORT } from "@shared/connection";
 import { COMPUTER } from "@shared/deviceNames";
 import { firewallWords, type HomeFirewall, LINK_SAY, phoneRouteWords } from "@shared/devices";
+import * as m from "@shared/i18n/messages.generated";
 import { PHONE_CODE_QUIET, phoneCodeModules } from "@shared/phoneCode";
 import {
   LINK_COMMAND_PATH,
@@ -16,6 +17,7 @@ import {
   PHONE_DOOR_FOLDER,
   PHONE_DOOR_KEY_HEADER,
 } from "@shared/phoneLink";
+import { APP_STORE_PAGE } from "@shared/sitePages";
 import { lockHolder, processAlive } from "./runCommand";
 import { commandWords } from "./workCommand";
 
@@ -222,6 +224,7 @@ export function linkOutput(
     asked.for === "phone"
       ? [
           ...LINK_SAY.phone,
+          `${m.settingsDevicesPanelPhoneAppStore()} ${APP_STORE_PAGE}`,
           "",
           ...terminalCode(phoneCodeModules(answer.link)),
           "",

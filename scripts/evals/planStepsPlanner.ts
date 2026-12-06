@@ -151,6 +151,15 @@ export function scorePlannerRun(test: ApprovalCase, run: EvalRun): string[] {
   const stepIds = new Set(kept.steps.map((step) => step.id));
   const needsOnParts = (id: string) =>
     (kept.parts.find((part) => part.id === id)?.needs ?? []).filter((need) => ids.has(need.on));
+  // The sign-in needs only the guard's code, which the guard's approved version holds
+  // (INF-8804: planners waited for merges no outside reader needed).
+  if (test.id === geminiPlanner.id || test.id === libraryReleasePlanner.id) {
+    const guardMerged = kept.parts.some((part) =>
+      part.needs.some((need) => ids.has(need.on) && need.moment === "merged"),
+    );
+    if (guardMerged)
+      failures.push("A part waits for another part's merge, though it needs only that part's code");
+  }
   if (test.id === geminiPlanner.id) {
     if (kept.steps.length !== 1) failures.push("Expected one step only the captain can do");
     if (!kept.parts.some((part) => part.needs.length === 0))

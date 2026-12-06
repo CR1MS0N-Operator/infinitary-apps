@@ -9,6 +9,7 @@ import {
   useState,
 } from "react";
 import { readingScrollTop } from "./cardKeys";
+import { handleCardCursorKey } from "./cardVisual";
 
 const EntranceContext = createContext(false);
 const StageRoleContext = createContext<StageRole>("shown");
@@ -98,9 +99,16 @@ export function StageEntry({
   );
 }
 
-/** A reading key on the card itself scrolls its body; a key inside the card is its control's. */
+/** A reading or cursor key on the card or its body acts on it; a key inside a control stays the control's. */
 function scrollBodyByKey(event: React.KeyboardEvent<HTMLDivElement>): void {
-  if (event.target !== event.currentTarget) return;
+  const onCardOrBody =
+    event.target === event.currentTarget ||
+    (event.target instanceof HTMLElement && event.target.hasAttribute("data-card-body"));
+  if (!onCardOrBody) return;
+  if (handleCardCursorKey(event.currentTarget, event.nativeEvent)) {
+    event.preventDefault();
+    return;
+  }
   if (event.metaKey || event.ctrlKey || event.altKey) return;
   if (scrollCardBody(event.currentTarget, event.key, event.shiftKey)) event.preventDefault();
 }

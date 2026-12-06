@@ -76,6 +76,17 @@ describe("the record's action bar, from typed state only", () => {
     });
   });
 
+  // The captain's choice on INF-8452's review (card-b7110f58-review-8452-r1):
+  // a task handed to the first mate shows "Start off"; before the hand-off,
+  // Start is what hands it over (the captain's message 7874).
+  it("offers no Start on a task handed to the first mate, and Start before it is handed", () => {
+    expect(recordBarOf(task({ firstmate: "handed" }))).toEqual({
+      end: "drop-task",
+      next: null,
+      blocked: false,
+    });
+    expect(recordBarOf(task({ firstmate: "assigned" }))?.next).toBe("start");
+  });
   it("has no bar on Done work, but offers Start again on dropped work", () => {
     expect(recordBarOf(task({ status: "done", closedReason: "merged" }))).toBeNull();
     expect(recordBarOf(task({ status: "dropped", closedReason: "cancelled" }))).toEqual({

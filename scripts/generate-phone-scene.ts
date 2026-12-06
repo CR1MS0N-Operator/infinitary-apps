@@ -56,6 +56,7 @@ try {
   const meteors = await runner.import<typeof import("../src/renderer/src/character/meteors.ts")>(join(character, "meteors.ts"));
   const { CINCH, cinchFrame, cinchMotes } = await runner.import<typeof import("../src/renderer/src/character/cinch.ts")>(join(character, "cinch.ts"));
   const { FLICKER_TUNING } = await runner.import<typeof import("../src/renderer/src/character/flicker.ts")>(join(character, "flicker.ts"));
+  const { CALM, CALM_REST } = await runner.import<typeof import("../src/renderer/src/character/calm.ts")>(join(character, "calm.ts"));
   const { REPLY_EMOTES, replyFrame } = await runner.import<typeof import("../src/renderer/src/character/replies.ts")>(join(character, "replies.ts"));
   const { CAPTAIN_BREATH_MS, CrewOrbit, DEFAULT_ORBIT, PLANES_GLYPH_PX, REMOTE_TRIP, WAIT_ARC_RATE } = await runner.import<typeof import("../src/renderer/src/character/crew/orbit.ts")>(join(character, "crew/orbit.ts"));
   const { CORNERS, FIXED_STARS, JITTER, NARROW_STEP_DEG, REACH_DEG, RHO, ROOM_PX, STEP_DEG, skyPlaces } = await runner.import<typeof import("../src/renderer/src/character/crew/fixedStars.ts")>(join(character, "crew/fixedStars.ts"));
@@ -101,6 +102,7 @@ try {
   }>(join(REPO_ROOT, "src/renderer/src/app/stack.ts"));
   const { satellitePhase } = await runner.import<typeof import("../src/renderer/src/character/crew/satellites.ts")>(join(character, "crew/satellites.ts"));
   const { heldFocus, holdsBack, pillShown, projectPillsOf, waitingElsewhere } = await runner.import<typeof import("../src/shared/projectFocus.ts")>(join(REPO_ROOT, "src/shared/projectFocus.ts"));
+  const { workingLightOf } = await runner.import<typeof import("../src/shared/nowPanel.ts")>(join(REPO_ROOT, "src/shared/nowPanel.ts"));
   const { focusedKeyOf, linesInFocus } = await runner.import<typeof import("../src/panels/activity/feedRows.ts")>(join(REPO_ROOT, "src/panels/activity/feedRows.ts"));
   const { arrangePanels, RAIL_SLOTS } = await runner.import<typeof import("../src/shared/panelArrangement.ts")>(join(REPO_ROOT, "src/shared/panelArrangement.ts"));
   const { splitCardBodyUrls } = await runner.import<typeof import("../src/shared/linkify.ts")>(join(REPO_ROOT, "src/shared/linkify.ts"));
@@ -112,7 +114,7 @@ try {
       solids: TIER_SOLIDS, gemWires: GEM_WIRES, planes: CROWDED_PLANES,
       ring: { startRadiusPx: GROWING_RING.startRadiusPx, remoteShare: CLUSTER_LAYOUT.sizeShare, glyphPx: PLANES_GLYPH_PX,
         remoteGlyphPx: CLUSTER_LAYOUT.crewGlyphPx, crowdedGlyphPx: CLUSTER_LAYOUT.crowdedGlyphPx, crowdedCrew: CLUSTER_LAYOUT.crowdedCrew }, constellations: { orion: ORION, dipper: BIG_DIPPER },
-      saturn: SATURN, galaxy: GALAXY, algol: ALGOL, flicker: FLICKER_TUNING, cinch: CINCH, warp: warpData(), supernova: supernovaData(),
+      saturn: SATURN, galaxy: GALAXY, algol: ALGOL, flicker: FLICKER_TUNING, calm: { ...CALM, restOuter: CALM_REST[0], restInner: CALM_REST[1] }, cinch: CINCH, warp: warpData(), supernova: supernovaData(),
       meteors: meteorsData(),
       captain: { ...CAPTAIN_LIGHT, breathMs: CAPTAIN_BREATH_MS },
       wait: { ...WAIT_LIGHT, arcRate: WAIT_ARC_RATE },
@@ -430,6 +432,9 @@ try {
       ["backlog on a computer out of reach", { status: "open", activity: null, workPosture: undefined, startPolicy: "on-request",
         executionDeviceId: "dev-mini", place: { name: "Mac mini", where: "on Mac mini", reach: "out-of-reach" } }],
       ["backlog by itself", { status: "open", activity: null, workPosture: undefined, startPolicy: "on-request" }],
+      // INF-8452: a task handed to the first mate reads Working with its words; one only assigned waits for Start.
+      ["handed to the first mate", { status: "open", activity: null, workPosture: undefined, startPolicy: "on-request", assignee: "firstmate", firstmate: "handed" }],
+      ["assigned to the first mate", { status: "open", activity: null, workPosture: undefined, startPolicy: "on-request", assignee: "firstmate", firstmate: "assigned" }],
       ["waiting for a batch", { ...read, workPosture: { state: "active", reason: "checks", batch: "waiting" } }],
       ["running in a batch", { ...read, workPosture: { state: "active", reason: "checks", batch: "in-batch" } }],
       ["paused in a batch", { ...read, workPosture: { state: "active", reason: "checks", batch: "paused" } }],
@@ -549,6 +554,7 @@ try {
    * (`heldFocus`), the tail (`waitingElsewhere`) and the Activity lines a focus keeps (`linesInFocus`). Scratch and the
    * app's own workspace get a pill only while each lists a task, an archived project none.
    * INF-2820 piece 3: which cards each focus holds off Home (`holdsBack`), the board read and before it is.
+   * INF-9261: how each task that counts as working reads, working now or idle by its row's mark (`workingLightOf`).
    */
   function projectFocusReadings() {
     const { now, min, project, row, started, idle, running, done } = boardRows();
@@ -575,6 +581,20 @@ try {
         workPosture: { state: "idle", reason: "checks", maintainers: true } }),
       keyed(12, "HAR", "p-har", "Choose the logo later", { ...started(15), activity: "idle",
         workPosture: { state: "idle", reason: "captain", putOff: "word" } }),
+      // INF-9261: a checks or batch wait, a dependency and a timed wait count as idle; a background job works now.
+      keyed(13, "INF", "p-inf", "Wait for the pier checks", { ...started(12), activity: "idle",
+        workPosture: { state: "active", reason: "checks" } }),
+      keyed(14, "WEB", "p-web", "Wait for the batch check", { ...started(11), activity: "idle",
+        workPosture: { state: "active", reason: "checks", batch: "waiting" } }),
+      keyed(15, "HAR", "p-har", "Polish the lamp lens", { ...started(9), activity: "idle",
+        workPosture: { state: "active", reason: "job" } }),
+      keyed(16, "WEB", "p-web", "Swap the hero copy", { ...started(8), activity: "idle", blockedBy: ["INF-2"],
+        workPosture: { state: "idle", reason: "dependency" } }),
+      keyed(17, "INF", "p-inf", "Retry the tide table", { ...started(7), activity: "idle",
+        workPosture: { state: "idle", reason: "timed-wait" } }),
+      keyed(18, "HAR", "p-har", "Answer the guidance", { ...started(6), activity: "idle",
+        workPosture: { state: "active", reason: "guidance" } }),
+      keyed(19, "INF", "p-inf", "Plan the next pier", { status: "open", firstmate: "handed" }),
     ];
     const board = { seq: 1, tasks, projects, closedLeftOut: { done: { "p-scr": ["t-99"] } } };
     const pills = projectPillsOf(board);
@@ -596,7 +616,8 @@ try {
     ];
     return {
       board, one, lines,
-      pills, shown: pillShown(pills), oneShown: pillShown(projectPillsOf(one)),
+      pills, shown: pillShown(pills),
+      lights: tasks.map((task) => ({ id: task.id, light: workingLightOf(task) })), oneShown: pillShown(projectPillsOf(one)),
       held: ["p-inf", "p-old", "p-gone", null].map((saved) => ({ saved, held: heldFocus(saved, pills),
         oneHeld: heldFocus(saved, projectPillsOf(one)) })),
       elsewhere: [null, "p-inf", "p-har", "p-web"].map((focus) => ({ focus, waiting: waitingElsewhere(pills, focus) })),
@@ -713,6 +734,11 @@ try {
       row(2957, "Proof the menus", { ...started(38), ...posture({ state: "idle", reason: "inactive", outside: "the printer" }), parentId: "t-2956" }),
       row(2958, "Hang the signs", { ...started(36), ...posture({ state: "idle", reason: "inactive", outside: "the sign maker" }) }),
       row(2959, "Letter the signs", { ...started(34), ...running, parentId: "t-2958" }),
+      // INF-8759: a kept merge waiting on the review its host requires reads the review's own words.
+      row(2960, "Merge the invite expiry", { ...started(32),
+        ...posture({ state: "idle", reason: "inactive", outside: "@alice", review: { state: "required", who: "@alice" } }) }),
+      row(2961, "Merge the search fix", { ...started(30),
+        ...posture({ state: "idle", reason: "inactive", outside: "@bob", review: { state: "changes", who: "@bob" } }) }),
     ], projects: [project("p-inf", "INF", "Infinitary", "infinitary")] };
     return { readings: [read("several projects", several, "", []), read("one project", single, "", []),
       read("tasks resting at Working's end", resting, "", []),
@@ -898,6 +924,8 @@ try {
       ["queued", row(3110, "Count the buoys", { startPolicy: "when-ready" })],
       ["queued, waiting on a task", row(3111, "Light the buoys", { startPolicy: "when-ready", ...flags(true, false), blockedBy: ["INF-3110"] })],
       ["queued, starting", row(3112, "Ring the bell", { startPolicy: "when-ready", startAttempt: { phase: "preparing", since: now - 5_000 } })],
+      // INF-8452: a task handed to the first mate lists under Working with nothing to start or queue.
+      ["handed to the first mate", row(3128, "Draft the harbour notice", { startPolicy: "on-request", assignee: "firstmate", firstmate: "handed" })],
       ["working", row(3113, "Survey the floor", { ...started(30), activity: "running", workPosture: { state: "active", reason: "turn" } })],
       ["working, interrupted", row(3114, "Haul the nets", { ...started(40), activity: "interrupted", problem: "The model stopped answering." })],
       ["working, a part of a working parent", row(3115, "Mend the nets", { ...started(20), activity: "running",

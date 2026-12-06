@@ -1,6 +1,7 @@
 {
   "pastEndingAnOption": "一个选项",
   "pastEndingAuthorWithdrawal": "已由发起者撤回",
+  "pastEndingChosenAutomatically": "已自动决定“{label}”",
   "pastEndingCrewmateChose": "它的船员选择了 {label}",
   "pastEndingDismissed": "未作选择就已关闭",
   "pastEndingDuplicate": "因重复而关闭",

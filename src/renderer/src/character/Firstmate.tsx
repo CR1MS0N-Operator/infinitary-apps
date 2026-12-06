@@ -59,12 +59,13 @@ export type FirstmateProps = {
   hidden?: boolean;
   /** Canvas size in px. Null state is 280-320; docked is 56-72. */
   size?: number;
-  /** 0-1 live voice level; scales the structure and spin while listening. */
+  /** 0-1 live voice level; the listening rings stand still, so it draws nothing today. */
   level?: number;
   /**
-   * Monotonic counter; each increment kicks the listening spin. A reader is
-   * called on each drawing frame instead, so a keystroke reaches the spin
-   * without rendering the character again (INF-1073).
+   * Monotonic counter of keystrokes. A reader is called on each drawing frame
+   * instead, so a keystroke reaches the painter without rendering the
+   * character again (INF-1073); the listening rings stand still, so it draws
+   * nothing today.
    */
   kick?: number | (() => number);
   /** Monotonic counter; each increment is a submitted turn (plays intake). */
@@ -138,13 +139,9 @@ export function Firstmate({
   useEffect(() => {
     const canvas = ref.current;
     if (!canvas) return;
-    // A tap on the character: fidget when idle, a spin kick otherwise.
+    // A tap on the character fidgets when idle; the listening rings stand still, so any other tap draws nothing new.
     const onPointerDown = () => {
-      const machine = machineRef.current;
-      if (!machine) return;
-      if (machine.tap(stageNow()) === "kick" && simRef.current) {
-        simRef.current.vel = Math.min(simRef.current.vel + 1.4, 30);
-      }
+      machineRef.current?.tap(stageNow());
     };
     canvas.addEventListener("pointerdown", onPointerDown);
     return () => canvas.removeEventListener("pointerdown", onPointerDown);

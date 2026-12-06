@@ -187,6 +187,19 @@ export function ThemeTiles() {
             {m.settingsAppearanceThemeYours()}
           </span>
         )}
+        {ownTiles.length > 0 && (
+          <span
+            data-theme-yours-note=""
+            style={{
+              gridColumn: "1 / -1",
+              fontFamily: "var(--font-ui)",
+              fontSize: "var(--text-xs)",
+              color: "var(--fg-3)",
+            }}
+          >
+            {m.settingsAppearanceThemeYoursNote()}
+          </span>
+        )}
         {ownTiles.map(tile)}
       </div>
       <div style={{ display: "flex", gap: "var(--space-2)", marginTop: "var(--space-3)" }}>

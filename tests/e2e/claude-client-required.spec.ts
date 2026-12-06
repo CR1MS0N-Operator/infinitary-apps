@@ -16,7 +16,7 @@ import { seedAccountRegistry, seedAccountStore } from "./accountFixtures";
 import { claudeSeatRequests, launchClaudeSeat, say } from "./claudeSeat";
 import { cardBody } from "./frames";
 import { launchApp } from "./launch";
-import { signedInClaudeHome, writeMockClaudeClient } from "./mockClaudeClient";
+import { claudeOwnFolderHome, writeMockClaudeClient } from "./mockClaudeClient";
 import { mockProviderOverrideModelsJson } from "./mockModels";
 import { ANSWER_PROMPT_MARKER, startMockProvider } from "./mockProvider";
 import { expectNoCard, shownCard } from "./stack";
@@ -75,8 +75,8 @@ test("a signed-in Claude account on a Mac with no Claude Code is not ready, not 
   const app = await launchApp({
     withMockProvider: true,
     userDataDir,
-    // The machine's own login is on file; only the client is gone.
-    prepareHome: signedInClaudeHome,
+    // The account's own login is on file; only the client is gone.
+    prepareHome: claudeOwnFolderHome(userDataDir),
     env: { INFINITARY_CLAUDE_CLI: join(userDataDir, "no-such-client") },
   });
   try {
@@ -113,7 +113,7 @@ test("a Claude Code older than the SDK's own is named with both versions", async
   const app = await launchApp({
     withMockProvider: true,
     userDataDir,
-    prepareHome: signedInClaudeHome,
+    prepareHome: claudeOwnFolderHome(userDataDir),
     env: {
       INFINITARY_CLAUDE_CLI: writeMockClaudeClient(join(userDataDir, "old-client"), {
         version: "1.0.0",
@@ -203,7 +203,7 @@ test("with only Claude and no Claude Code, the stage says why the gate is still 
     withMockProvider: true,
     modelsJson: mockProviderOverrideModelsJson,
     userDataDir,
-    prepareHome: signedInClaudeHome,
+    prepareHome: claudeOwnFolderHome(userDataDir),
     env: { INFINITARY_CLAUDE_CLI: join(userDataDir, "no-such-client") },
   });
   try {

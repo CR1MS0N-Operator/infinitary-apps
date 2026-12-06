@@ -236,6 +236,20 @@ describe("evidence-backed check declarations", () => {
       says: "is queued and starts by itself",
       next: "report the wait once and end your turn",
     },
+    // INF-8452, the captain's message 7874: starting a task assigned to the
+    // first mate asks the first mate to work on it, so once handed it is
+    // nobody's start to make.
+    {
+      state: "handed to the first mate",
+      seed: {
+        status: "queued",
+        startPolicy: "on-request",
+        shape: { kind: "unclear", doer: "firstmate" },
+      },
+      handed: true,
+      says: "is with the first mate",
+      next: "report the wait once and end your turn",
+    },
     {
       state: "underway",
       seed: { status: "running" },
@@ -260,6 +274,7 @@ describe("evidence-backed check declarations", () => {
     const tasks = fixture();
     const owner = seedTask(tasks, { id: "baseline-owner", title: "Fix baseline", ...entry.seed });
     if ("done" in entry) tasks.close(owner.id, { status: "done", reason: "merged", actor: "host" });
+    if ("handed" in entry) expect(tasks.starts.handToFirstmate(owner.id, "firstmate")).toBe(true);
     if ("dropped" in entry)
       tasks.close(owner.id, {
         status: "dropped",

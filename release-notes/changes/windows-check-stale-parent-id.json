@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "windows-check-stale-parent-id",
+      "reason": "The Windows installer check now counts a process as another Infinitary process's child only when that parent started first, since Windows hands an exited parent's id to later processes; it changes only the check, not the app."
+    }
+  ]
+}

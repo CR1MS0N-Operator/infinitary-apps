@@ -1,0 +1,13 @@
+{
+  "entries": [
+    {
+      "id": "subfolder-answers-its-project",
+      "kind": "fix",
+      "area": "projects",
+      "title": "Adding a folder inside a project no longer adds a second project",
+      "body": "When you add a folder that sits inside a project you already added, Infinitary now says that project is already added. A folder inside another git project is refused, with a reminder to choose the project's main folder. Before, it was added as a second project whose tasks still worked on the whole outer project.",
+      "noPicture": "Settings shows its existing already-added line, or a refusal line, where it added a new project before; no view or control changes.",
+      "provenance": { "origin": "change" }
+    }
+  ]
+}

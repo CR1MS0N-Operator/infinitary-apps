@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "record-four-chosen-behaviors",
+      "reason": "Documentation only: records existing automation, consent, session backend and phone behavior without changing the app."
+    }
+  ]
+}

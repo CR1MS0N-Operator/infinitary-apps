@@ -1,5 +1,33 @@
 ---
-source: 1296d75ba324bd9f
+source:
+  start:
+    "d3d868fc33767f98"
+  "#a-subscription-needs-you-to-sign-in-again":
+    "f42f9260cfecf48f"
+  "#your-plans-allowance-ran-out":
+    "a6055740cf71959b"
+  "#your-first-mate-is-not-answering":
+    "5387c94a2c8542df"
+  "#a-crewmate-is-waiting":
+    "cc82fce1890bbc60"
+  "#the-checks-failed-on-a-pull-request":
+    "da68e82a774f3378"
+  "#another-computer-is-out-of-reach":
+    "d9438a4e80f53599"
+  "#a-computer-is-listed-twice":
+    "289823aac24ea8ee"
+  "#the-window-stops-answering":
+    "a961dd55a956a04f"
+  "#infinitary-could-not-start":
+    "4fe5c8eebae5340b"
+  "#reset-from-a-terminal":
+    "86d79a4f756d1371"
+  "#macos-asks-about-other-apps-data":
+    "200e1559573a7d1b"
+  "#claude-code-is-missing":
+    "c6c5482eb9430d5e"
+  "#still-stuck":
+    "0226f3408ff7aff0"
 title: Fehlerbehebung
 description: Häufige Probleme in Infinitary, die Worte, die die App für jedes zeigt, und was du tun kannst.
 ---

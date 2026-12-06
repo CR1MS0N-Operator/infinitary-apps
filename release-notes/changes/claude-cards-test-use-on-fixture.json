@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "claude-cards-test-use-on-fixture",
+      "reason": "The Claude account cards' narrowing test now leaves its waiting work on the spent account through an account that serves another model, since work and personal plan sides are gone and Use on alone decides where work may move; only how the project checks itself changes."
+    }
+  ]
+}

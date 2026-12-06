@@ -341,7 +341,7 @@ function Sheet({
               {one === "setup" ? (
                 setup
               ) : one === "history" ? (
-                <AutomationHistory id={rule.id} />
+                <AutomationHistory id={rule.id} file={rule.source?.md} />
               ) : (
                 <AutomationNotes rule={rule} />
               )}
@@ -414,7 +414,10 @@ function Header({
                 </span>
               </span>
             )}
-            {!rule.captainRequested && <span>· {m.settingsAutomationSetUpByFirstMate()}</span>}
+            {/* A rule from a repository's files names its file in Setup instead. */}
+            {!rule.captainRequested && !rule.source && (
+              <span>· {m.settingsAutomationSetUpByFirstMate()}</span>
+            )}
           </div>
         )}
       </div>

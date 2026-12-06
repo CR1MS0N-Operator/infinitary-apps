@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "review-carries-across-rebuild",
+      "kind": "improvement",
+      "area": "crewmates",
+      "title": "Careful changes skip a second review when only their neighbors moved",
+      "body": "When a Careful change is rebuilt on other approved changes merging with it, its passed review now carries over as long as the change's own lines read the same, on every computer that runs your crew. Files your project marks as generated no longer count, and asking for a review of a version a passed review already covers starts nothing. A change whose own lines or nearby lines moved still gets a fresh review.",
+      "noPicture": "This changes when a review starts, not any view or control.",
+      "docsSite": ["tasks-and-crewmates"],
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

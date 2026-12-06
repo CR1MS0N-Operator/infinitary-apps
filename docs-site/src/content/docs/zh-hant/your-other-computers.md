@@ -1,5 +1,33 @@
 ---
-source: 003dd9c28ef1e961
+source:
+  start:
+    "f7e8a7ed6ca46fe3"
+  "#the-computer-where-your-first-mate-lives":
+    "4b2f3b5445024d6a"
+  "#add-a-computer":
+    "8957e4e89d89c750"
+  "#control-your-first-mate-from-another-computer":
+    "6611076f89277d62"
+  "#rename-a-computer":
+    "b1feef273d5da84f"
+  "#a-computer-that-runs-work":
+    "356750b387362295"
+  "#disk-space-on-a-computer-that-runs-work":
+    "3f75e051c41b4c21"
+  "#move-a-task-to-another-computer":
+    "459a5044ad06307a"
+  "#files-on-another-computer":
+    "d6e1536f63b7c2d1"
+  "#move-your-first-mate":
+    "5f6f7c66559a76f4"
+  "#keep-a-copy-on-another-computer":
+    "f1c10ea3e6bea4e4"
+  "#take-over":
+    "61da125faf22be56"
+  "#if-the-lost-computer-comes-back":
+    "1e3636cfd5fa6a15"
+  "#how-computers-find-each-other":
+    "f5243383ae11e415"
 title: 你的其他電腦
 description: 加入你的其他電腦，從任何一台控制大副、讓它們執行專案的工作，並保留一份能接手的副本。
 ---
@@ -66,11 +94,21 @@ Infinitary 會問一次是否要從那裡控制大副；按 **從這裡控制它
 你的卡片、任務和對話都留在大副所在的電腦上。
 
 每台電腦都保有自己的外觀、鍵盤和面板設定。
+你自己的主題和音樂風格是例外：它們保存在大副所在的電腦上，每台電腦都顯示同樣的這些，而每台電腦仍各自選擇使用哪個主題、播放哪個風格。
+你在某台電腦上請大副更改其中一項設定時，除非你另外指定其他電腦，否則它會在那台電腦上讀取並更改。
 設定的其他部分，則是在大副所在的電腦上讀取和更改。
 
 想停止，就在那台電腦上打開設定 → **裝置**，按 **退出**。
 想讓一台電腦和大副所在的電腦切斷連結，打開它的選單（在它那一列的三個點裡），選擇 **移除**。
 只用來控制大副的電腦，需要新的連結才能回來。
+
+## 重新命名電腦 {#rename-a-computer}
+
+你加入的每台電腦、你的手機，以及你的大副所在的電腦，都可以用你選的名稱。
+打開它那一列的選單（三個點），選擇 **重新命名**，或請你的大副幫它重新命名。
+輸入名稱並按 Enter：Infinitary 中的每個地方都會顯示這個名稱，你用它自己的名稱提到它時，仍會選到它。
+名稱留空即可改回它自己的名稱。
+你的其他裝置已經在用的名稱會被拒絕。
 
 ## 執行工作的電腦 {#a-computer-that-runs-work}
 
@@ -97,11 +135,19 @@ Infinitary 不得不用密碼放入自己金鑰的電腦不在其中。
 在這些電腦上，它會先用設定裡的操作，例如更新或重新啟動。
 對於沒有任何操作能做到的步驟，例如讀取那裡的記錄，它會在自己所在的電腦上開始一個任務，用你的 SSH 只做這一步，那裡的其他東西都不碰。
 
+已加入的 Linux 電腦如果透過套件執行 Infinitary，並且能在不關閉沙盒的情況下執行副本，就能自動更新。
+此時，「裝置」會顯示該電腦正在執行自己的 Infinitary 副本。
+套件和 `infinitary` 指令會維持在已安裝的版本。移除電腦會刪除副本，但保留套件。
+如果電腦無法保留自己的副本，更新 Ubuntu 套件仍需要點按並輸入帳號密碼。
+
 ## 執行任務的電腦上的磁碟空間 {#disk-space-on-a-computer-that-runs-work}
 
 如果磁碟預計會在兩小時內寫滿，或剩餘空間不足 20 GiB，即使船員沒有在工作，活動也會發出一次警告。
 大副會聯絡負責寫入檔案的船員，船員無法處理時才會詢問你。
-警告不會停止正在進行的工作，也不會阻止新任務啟動。
+警告不會阻止新任務啟動。
+當 Mac 的可用空間低於 10 GiB 時，如果某個任務程式的檔案持續增大並會在 30 分鐘內填滿磁碟，Infinitary 可以只暫停該程式。
+活動與任務記錄會顯示暫停的程式。其他任務會繼續執行；如果空間雖少但沒有繼續減少，就不會暫停任何程式。
+船員可以結束或繼續執行該程式。Infinitary 不會自動恢復它。
 
 ## 把任務移到另一台電腦 {#move-a-task-to-another-computer}
 

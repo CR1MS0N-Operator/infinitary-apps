@@ -141,7 +141,7 @@ struct CharacterPose: Sendable {
     var flicker = 0.0
     var cur = CharacterTargets.of(.idle)
     var heat = 0.0
-    var a = 0.4, b = 0.9, hs = 0.0
+    var a = 0.4, b = 0.9
     var milliseconds = 0.0
     var eyeX = 0.0, eyeY = 0.0
     var lid = 0.0, wink = 0.0, happy = 0.0
@@ -149,6 +149,8 @@ struct CharacterPose: Sendable {
     var cinch: CharacterCinch.Frame?
     var cinchGate = 0.0
     var still = false
+    /// The rings' slow breath while listening in a moving frame; nil in Reduce Motion's still (CharacterCalm).
+    var calm: CharacterCalm?
     /// The cinch's tightness as drawn.
     var cinchK: Double { (cinch?.k ?? 0) * cinchGate }
 
@@ -163,7 +165,6 @@ struct CharacterPose: Sendable {
         let body = CharacterCinch.body(pose.cinchK)
         pose.a += pose.cur.sa * body.spin * time
         pose.b += pose.cur.sb * body.spin * time
-        pose.hs = 0.5 * time * pose.cur.flat
         if mode == .working { (pose.eyeX, pose.eyeY) = body.look }
         pose.lid = max(pose.cur.lidBase, body.lid)
         return pose
@@ -248,7 +249,6 @@ final class CharacterMotion: @unchecked Sendable {
     private var machine: CharacterMachine?
     private var last: Double?
     private var pose = CharacterPose()
-    private var vel = 0.5
     private var blinker = Blinker(), gaze = Gaze()
     private var cinch: CharacterCinch.Clock?
     /// The fireball's turn of the frame last frame, so the turn is added as it changes (CharacterMeteors).
@@ -299,7 +299,6 @@ final class CharacterMotion: @unchecked Sendable {
         pose.cinch = cinch?.frame(time)
         pose.cinchGate += ((mode == .working ? 1 : 0) - pose.cinchGate) * min(dt * 3, 1)
         let body = CharacterCinch.body(pose.cinchK)
-        vel += (0.5 - vel) * min(dt * 1.5, 1)
         let warp = CharacterWarp.pose(of: pose)
         let supernova = machine.variant == .supernova && mode == .fidget ? CharacterSupernova.eyes(et) : nil
         // A meteor fidget (CharacterMeteors): the hush slows the turn, the fireball turns the frame to follow it.
@@ -311,8 +310,10 @@ final class CharacterMotion: @unchecked Sendable {
         let follow = pose.variant == .fireball ? meteor?.follow ?? 0 : 0
         if meteor != nil, pose.variant == .fireball { pose.a += (follow - meteorFollow) * 0.55 }
         meteorFollow = follow
-        pose.hs += dt * vel * pose.cur.flat
         pose.milliseconds += dt * 1000
+        var calm = pose.calm ?? CharacterCalm()
+        calm.step(listening: mode == .listening, dt: dt, now: time)
+        pose.calm = calm
         let reply = CharacterReply.frame(mode, et)
         var look: (x: Double, y: Double)? = reply.gaze.map { ($0.x, $0.y) }
         switch mode {
@@ -372,7 +373,7 @@ enum CharacterPainter {
     private static let edges: [(Int, Int)] = (0..<16).flatMap { i in
         (i + 1..<16).filter { j in (i ^ j).nonzeroBitCount == 1 }.map { (i, $0) }
     }
-    /// The listening form: two counter-rotating hexagons, and the inner square's vertices sinking to the centre.
+    /// The listening form: two hexagons standing in the app icon's pose, and the inner square's vertices sinking to the centre.
     private static let rings = [[0, 1, 5, 4, 12, 8], [9, 11, 10, 14, 15, 13], [2, 3, 7, 6]]
     private static let slots: [(ring: Int, k: Int, n: Int)] = (0..<16).map { vertex in
         let ring = rings.firstIndex { $0.contains(vertex) }!
@@ -510,6 +511,7 @@ enum CharacterPainter {
         let glowA = haloBoost * cur.glow * (warp?.glow ?? 1) * (nova?.glow ?? 1)
             // The hush sinks the glow; a meteor's light on the frame lifts it.
             * (1 - 0.7 * meteorHush) * (1 + 3 * meteorLit) * (0.1 + heat * 0.16 + cur.breath * 0.6 * (0.5 + 0.5 * sin(now / 650))) + replyGlow * 0.18
+            + (p.calm.map { $0.light(ring: 0) * 0.25 * cur.flat } ?? 0)
             + cinchKz * 0.08 * (0.4 + 0.6 * cinchFlight.arrival) + cinchLift * 0.3
         context.fill(Path(CGRect(x: 0, y: 0, width: s, height: s)), with: .radialGradient(
             PenGradient(colors: [bright.color(glowA), bright.color(0)]), center: CGPoint(x: c, y: c), startRadius: 0, endRadius: s / 2))
@@ -532,7 +534,8 @@ enum CharacterPainter {
                     cache.points[i].x += (c - cache.points[i].x) * f; cache.points[i].y += (c - cache.points[i].y) * f
                     continue
                 }
-                let angle = (slot.ring == 0 ? 1 : -1) * p.hs + Double(slot.k) / Double(slot.n) * 2 * .pi - .pi / 2
+                // The rings stand still in the app icon's pose: listening never spins.
+                let angle = CharacterCalm.rest[slot.ring] + Double(slot.k) / Double(slot.n) * 2 * .pi - .pi / 2
                 let radius = (slot.ring == 0 ? 1 : 0.62) * rf
                 cache.points[i].x += (c + cos(angle) * radius - cache.points[i].x) * f
                 cache.points[i].y += (c + sin(angle) * radius - cache.points[i].y) * f
@@ -653,6 +656,26 @@ enum CharacterPainter {
             }
         }
 
+        if let calm = p.calm, f > 0.01 {
+            // The slow breath lights the rings: a soft wide stroke under a bright thin one. On a light background a
+            // white core would vanish, so the rings take the accent there.
+            let lightBg = (bg.r + bg.g + bg.b) / 3 > 128
+            let wide = lightBg ? acc : bright, core = lightBg ? acc : bright.mix(RGB(255, 248, 235), 0.8)
+            for (index, ring) in rings.prefix(2).enumerated() {
+                let L = min(1, calm.light(ring: index)) * f
+                if L < 0.02 { continue }
+                let path = Path { path in
+                    for (k, v) in ring.enumerated() {
+                        let point = CGPoint(x: cache.points[v].x, y: cache.points[v].y)
+                        if k == 0 { path.move(to: point) } else { path.addLine(to: point) }
+                    }
+                    path.closeSubpath()
+                }
+                for (width, color, alpha) in [(7.0, wide, 0.2 * L), (3.2, wide, 0.34 * L), (1.5, core, min(1, 0.95 * L))] {
+                    context.stroke(path, with: .color(color.color(alpha)), style: StrokeStyle(lineWidth: width * s / 280, lineJoin: .round))
+                }
+            }
+        }
         if !stormGlints.isEmpty {
             CharacterMeteors.drawGlints(stormGlints, wire: bright, background: bg, boost: boost, k: s / 280, in: &context)
         }

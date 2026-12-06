@@ -2,7 +2,9 @@ import { CARD_PRESENTATIONS, cardSchema } from "@shared/cards";
 import { frameTemplateSchema } from "@shared/plugins/frameDocument";
 import { READ_NAMES } from "@shared/reads";
 import { APP_PANEL_FOLDERS } from "@shared/surfaces";
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { useShellStore } from "../../app/store";
+import { resetShell, settle } from "../../app/storeTestKit";
 import { FramedPanelBody, type FramedPanelContent } from "../../personal/FramedPanelBody";
 import { orderSettingsSections, PluginHost, placeSidePanels } from "../host";
 import {
@@ -11,6 +13,7 @@ import {
   recordTemplate,
   registerBuiltinPlugin,
   registerGatedPanels,
+  startGatedPanels,
 } from "./index";
 import { BUILTIN_PLUGIN_ID, builtinManifest, gatedPluginId, UNGATED_FOLDERS } from "./manifest";
 
@@ -195,5 +198,135 @@ describe("the built-in plugin", () => {
       "now",
       "knowledge",
     ]);
+  });
+});
+
+describe("startGatedPanels reconnect re-asks (INF-9434)", () => {
+  let stop: (() => void) | null = null;
+  afterEach(() => {
+    stop?.();
+    stop = null;
+    vi.unstubAllGlobals();
+    resetShell();
+  });
+
+  function stubWindowWithRefusedFirstAsks() {
+    const knowledgeEnabled = vi
+      .fn<() => Promise<{ enabled: boolean; held: boolean }>>()
+      .mockRejectedValueOnce(new Error("home link lost"))
+      .mockResolvedValue({ enabled: true, held: true });
+    const getRunbooks = vi
+      .fn<() => Promise<{ id: string; source: "builtin"; enabled: boolean }[]>>()
+      .mockRejectedValueOnce(new Error("home link lost"))
+      .mockResolvedValue([{ id: "batches", source: "builtin", enabled: true }]);
+    vi.stubGlobal("window", {
+      infinitary: {
+        knowledge: { enabled: knowledgeEnabled },
+        settings: { getRunbooks },
+        events: { on: vi.fn(() => () => {}) },
+        automation: {
+          list: vi.fn(async () => ({ state: "ready", rules: [] })),
+          kept: vi.fn(async () => ({ jobs: [] })),
+        },
+        cards: {
+          list: vi.fn(async () => []),
+          thread: vi.fn(async (cardId: string) => ({ cardId, messages: [] })),
+        },
+        releaseNotes: { list: vi.fn(async () => null) },
+        tasks: {
+          board: vi.fn(async () => ({ seq: 1, at: 0, projects: [], tasks: [], links: [] })),
+        },
+        app: { firstRun: vi.fn(async () => Promise.reject(new Error("unreadable"))) },
+        conversation: { lastTurn: vi.fn(async () => null) },
+        devices: { shown: vi.fn(async () => ({ shown: false })) },
+        secrets: { shown: vi.fn(async () => ({ shown: false })) },
+      },
+    });
+    return { knowledgeEnabled, getRunbooks };
+  }
+
+  it("re-asks Knowledge and Batches when a home window catches up after refused first asks", async () => {
+    const { knowledgeEnabled, getRunbooks } = stubWindowWithRefusedFirstAsks();
+    useShellStore.setState({ thisMac: { role: "home", left: null } });
+    const host = appLikeHost();
+    registerBuiltinPlugin(host);
+
+    stop = startGatedPanels(host);
+    await settle();
+    expect(host.sidePanels.get("knowledge")).toBeUndefined();
+    expect(host.sidePanels.get("batches-panel")).toBeUndefined();
+    expect(knowledgeEnabled).toHaveBeenCalledTimes(1);
+    expect(getRunbooks).toHaveBeenCalledTimes(1);
+
+    useShellStore.getState().applyThisMac({ role: "home", left: null, caughtUp: 1 });
+    await settle();
+    expect(host.sidePanels.get("knowledge")?.title).toBe("Knowledge");
+    expect(host.sidePanels.get("batches-panel")?.title).toBe("Batches");
+    expect(knowledgeEnabled).toHaveBeenCalledTimes(2);
+    expect(getRunbooks).toHaveBeenCalledTimes(2);
+
+    stop();
+    stop = null;
+    expect(host.sidePanels.get("knowledge")).toBeUndefined();
+    expect(host.sidePanels.get("batches-panel")).toBeUndefined();
+    useShellStore.getState().applyThisMac({ role: "home", left: null, caughtUp: 2 });
+    await settle();
+    expect(knowledgeEnabled).toHaveBeenCalledTimes(2);
+    expect(getRunbooks).toHaveBeenCalledTimes(2);
+  });
+
+  it("re-asks Knowledge and Batches when a home window regains its link after refused first asks", async () => {
+    const { knowledgeEnabled, getRunbooks } = stubWindowWithRefusedFirstAsks();
+    useShellStore.setState({ thisMac: { role: "home", left: null } });
+    const host = appLikeHost();
+    registerBuiltinPlugin(host);
+
+    stop = startGatedPanels(host);
+    await settle();
+    expect(host.sidePanels.get("knowledge")).toBeUndefined();
+    expect(host.sidePanels.get("batches-panel")).toBeUndefined();
+
+    useShellStore.getState().applyThisMac({ role: "home", left: null, linkBack: 1 });
+    await settle();
+    expect(host.sidePanels.get("knowledge")?.title).toBe("Knowledge");
+    expect(host.sidePanels.get("batches-panel")?.title).toBe("Batches");
+    expect(knowledgeEnabled).toHaveBeenCalledTimes(2);
+    expect(getRunbooks).toHaveBeenCalledTimes(2);
+
+    // Unchanged linkBack does not re-ask either gate.
+    useShellStore.getState().applyThisMac({ role: "home", left: null, linkBack: 1 });
+    await settle();
+    expect(knowledgeEnabled).toHaveBeenCalledTimes(2);
+    expect(getRunbooks).toHaveBeenCalledTimes(2);
+  });
+
+  it("keeps re-asking Knowledge and Batches when a view of another computer comes back in reach", async () => {
+    const { knowledgeEnabled, getRunbooks } = stubWindowWithRefusedFirstAsks();
+    const lost = {
+      role: "view" as const,
+      // i18n-exempt: a test's stand-in computer name, never drawn for a person
+      name: "Studio",
+      address: "studio.local",
+      joinedAt: 1_000,
+      contact: "lost" as const,
+      readOnly: null,
+      heardAt: 1_500,
+      caughtUp: 0,
+    };
+    useShellStore.setState({ thisMac: lost });
+    const host = appLikeHost();
+    registerBuiltinPlugin(host);
+
+    stop = startGatedPanels(host);
+    await settle();
+    expect(host.sidePanels.get("knowledge")).toBeUndefined();
+    expect(host.sidePanels.get("batches-panel")).toBeUndefined();
+
+    useShellStore.getState().applyThisMac({ ...lost, contact: "in-reach", heardAt: 2_000 });
+    await settle();
+    expect(host.sidePanels.get("knowledge")?.title).toBe("Knowledge");
+    expect(host.sidePanels.get("batches-panel")?.title).toBe("Batches");
+    expect(knowledgeEnabled).toHaveBeenCalledTimes(2);
+    expect(getRunbooks).toHaveBeenCalledTimes(2);
   });
 });

@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "iphone-page-pairing-video-retake",
+      "reason": "Documentation only: the iPhone and iPad help page's joining demo now shows both Devices steps. The app itself does not change."
+    }
+  ]
+}

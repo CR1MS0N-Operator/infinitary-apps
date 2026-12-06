@@ -1,0 +1,23 @@
+{
+  "entries": [
+    {
+      "id": "review-allowance-provider",
+      "kind": "improvement",
+      "area": "crewmates",
+      "title": "A review stays off a nearly spent provider when the builder's has room",
+      "body": "An independent review still runs on another provider's model than the one that built the change. Now, when every other provider's model at that level has 10% or less left or is spending credits, and the builder's provider has a model there with more than 10% left, the review stays on the builder's provider. Why this model names the model the review passed over, and never calls its pick the only model while another one could have taken it. To pick the reviewing model yourself, tell your first mate which model to review with.",
+      "picture": {
+        "dark": "review-allowance-provider-dark.webp",
+        "light": "review-allowance-provider-light.webp",
+        "alt": "A finished review's record: Why this model says it stayed on the builder's provider because GPT-6.1 Sol, the other provider's model at this level, had 10% or less left, and lists Claude Opus 5.5 chosen at 80% left"
+      },
+      "docsSite": [
+        "tasks-and-crewmates"
+      ],
+      "provenance": {
+        "origin": "change"
+      }
+    }
+  ],
+  "exclusions": []
+}

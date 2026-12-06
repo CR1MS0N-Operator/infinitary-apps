@@ -1,0 +1,14 @@
+{
+  "entries": [
+    {
+      "id": "first-mate-reads-long-answers-whole",
+      "kind": "fix",
+      "area": "firstmate",
+      "title": "Your first mate on Antigravity gets long lookups page by page",
+      "body": "With Antigravity running your first mate, its own long lookups, such as a long task list or your settings, used to reach it with the middle cut out, and nothing told it so. It now gets each long lookup page by page, with a note to read the rest before acting.",
+      "noPicture": "The change is in what your first mate reads; nothing on screen looks different.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

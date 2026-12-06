@@ -102,6 +102,58 @@ describe("each preset", () => {
       });
     }
 
+  // INF-8998's plan: in Vim and tmux, n and ⇧N step through a card's matches
+  // outside a text field, beside ⌘G and ⇧⌘G, and / finds in the shown card or
+  // a task while Find a task keeps ⇧⌘F; the other presets keep their keys.
+  it("gives Vim and tmux n, ⇧N and / for finding, and no other preset", () => {
+    const n = { key: "n", when: "not-typing" } as const;
+    const shiftN = { key: "n", shift: true, when: "not-typing" } as const;
+    const slash = { key: "/", when: "not-typing" } as const;
+    for (const preset of ["vim", "tmux"] as const) {
+      const bindings = resolveBindings(presetKeymap(preset), panels);
+      expect(keysOf(bindings, "cards.find-next")).toEqual([n, { key: "g", meta: true }]);
+      expect(keysOf(bindings, "cards.find-previous")).toEqual([
+        shiftN,
+        { key: "g", meta: true, shift: true },
+      ]);
+      expect(keysOf(bindings, "cards.find-or-task")).toEqual([slash]);
+      expect(keysOf(bindings, panelCommandId("now", "find"))).toContainEqual({
+        key: "f",
+        meta: true,
+        shift: true,
+      });
+      expect(keysOf(bindings, panelCommandId("now", "find"))).not.toContainEqual(slash);
+    }
+    for (const preset of ["emacs", "vscode", "legacy"] as const)
+      for (const id of ["cards.find-next", "cards.find-previous", "cards.find-or-task"] as const)
+        expect(presetKeys(preset, id)).toEqual(DEFAULT_BINDINGS[id]);
+  });
+
+  // INF-9001's plan: in Vim and tmux, v picks words in the shown card and ⇧V
+  // is Point at beside ⇧⌘A, outside a text field; the other presets keep theirs.
+  it("gives Vim and tmux v and ⇧V for picking words in a card, and no other preset", () => {
+    for (const preset of ["vim", "tmux"] as const) {
+      const bindings = resolveBindings(presetKeymap(preset), panels);
+      expect(keysOf(bindings, "cards.select-words")).toEqual([{ key: "v", when: "not-typing" }]);
+      expect(keysOf(bindings, "cards.point-at")).toEqual([
+        { key: "v", shift: true, when: "not-typing" },
+        ...DEFAULT_BINDINGS["cards.point-at"],
+      ]);
+    }
+    for (const preset of ["emacs", "vscode", "legacy"] as const)
+      for (const id of ["cards.cursor", "cards.select-words", "cards.point-at"] as const)
+        expect(presetKeys(preset, id)).toEqual(DEFAULT_BINDINGS[id]);
+  });
+
+  // INF-9440's plan: tmux prefix [ goes to cards.cursor, while g c keeps focus.card-body.
+  it("gives tmux prefix [ to cards.cursor while keeping g c on focus.card-body", () => {
+    const bindings = resolveBindings(presetKeymap("tmux"), panels);
+    expect(keysOf(bindings, "cards.cursor")).toEqual([{ ...TMUX_PREFIX, second: { key: "[" } }]);
+    expect(keysOf(bindings, "focus.card-body")).toEqual([
+      { key: "g", second: { key: "c" }, when: "not-typing" },
+    ]);
+  });
+
   it("Legacy is the catalog's own keys", () => {
     for (const id of COMMAND_IDS) expect(presetKeys("legacy", id)).toEqual(DEFAULT_BINDINGS[id]);
   });

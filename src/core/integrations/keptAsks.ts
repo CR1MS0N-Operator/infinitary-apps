@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import type { IntegrationAsk, IntegrationScope } from "@shared/writeAsk";
+import type { IntegrationAsk, IntegrationScope, WriteAsk, WriteAskOutcome } from "@shared/writeAsk";
 import type { IntegrationAskStore } from "./askStore";
 import type {
   IntegrationActionSpec,
@@ -158,7 +158,8 @@ export function askOf(call: AskedCall): IntegrationAsk {
  * The place stopped a call the captain's rules let run, to ask the
  * captain first (`IntegrationAnswer.confirm`): its question is kept as an
  * ask on a card of its own, and the caller hears it waits, as a held call
- * does. Nothing ran.
+ * does. Nothing ran, unless the place asked partway through an action
+ * (`IntegrationConfirm.ran`), which the caller then hears.
  */
 export function keepConfirm(
   call: AskedCall,
@@ -172,7 +173,7 @@ export function keepConfirm(
   if ("refused" in kept) return { text: kept.refused, refused: "refused" };
   return {
     // i18n-exempt: words served to the crew, which stay English
-    text: `Not run yet: ${name} asks the captain to confirm ${spec.name} first. The app raised a card with ${name}'s question for ask ${ask.id}.${caller.kind === "panel" ? "" : " Do not emit another card or repeat the call. You will hear the outcome once through write-answered."}`,
+    text: `${confirm.ran ? `Partly run: ${confirm.ran} The rest waits:` : "Not run yet:"} ${name} asks the captain to confirm ${spec.name} first. The app raised a card with ${name}'s question for ask ${ask.id}.${caller.kind === "panel" ? "" : " Do not emit another card or repeat the call. You will hear the outcome once through write-answered."}`,
     refused: "refused",
     ...(kept.card ? { card: kept.card } : {}),
   };
@@ -199,15 +200,35 @@ export function confirmAgain(
     outcome: _outcome,
     ...asked
   } = answered;
-  const again: IntegrationAsk = { ...asked, id: newAskId(), confirm, at: now };
+  // A question asked again on a retry that reused the earlier changes still names them.
+  const ran = confirm.ran ?? answered.confirm?.ran;
+  // A place's question again about a call the app never asked about is still one.
+  const unasked = answered.confirm?.unasked;
+  const again: IntegrationAsk = {
+    ...asked,
+    id: newAskId(),
+    confirm: { ...confirm, ...(ran ? { ran } : {}), ...(unasked ? { unasked } : {}) },
+    at: now,
+  };
   const kept = presentConfirm(asks, taskId, again);
   return "refused" in kept
     ? { why: kept.refused }
     : {
         // i18n-exempt: words served to the crew, which stay English
-        why: `${answered.place} asked the captain to confirm it first, on a new card (ask ${again.id}). Nothing ran yet; you hear that ask's outcome once through write-answered.`,
+        why: `${answered.place} asked the captain to confirm it first, on a new card (ask ${again.id}). ${ran ? `${ran} The rest has not run` : "Nothing ran yet"}; you hear that ask's outcome once through write-answered.`,
         confirming: again.id,
       };
+}
+
+/**
+ * An outcome of a question the place asked partway through an action
+ * (`IntegrationConfirm.ran`): a refusal or an unknown outcome also names what
+ * already ran, so a question that never runs still tells the crew.
+ */
+export function withRan(ask: WriteAsk, outcome: WriteAskOutcome): WriteAskOutcome {
+  const ran = ask.kind === "integration" ? ask.confirm?.ran : undefined;
+  if (!ran || (outcome.kind !== "refused" && outcome.kind !== "unknown")) return outcome;
+  return { ...outcome, why: `${outcome.why.replace(/\.?$/, ".")} ${ran}` };
 }
 
 /**
@@ -222,7 +243,9 @@ function presentConfirm(
   ask: IntegrationAsk,
 ): { card?: string } | { refused: string } {
   // i18n-exempt: words served to the crew, which stay English
-  const cannot = `Not run: ${ask.place} asks the captain to confirm ${ask.action} first, and the app cannot put its question to the captain here.`;
+  const ran = ask.confirm?.ran ? ` ${ask.confirm.ran}` : "";
+  // i18n-exempt: words served to the crew, which stay English
+  const cannot = `Not run: ${ask.place} asks the captain to confirm ${ask.action} first, and the app cannot put its question to the captain here.${ran}`;
   try {
     if (ask.by === "firstmate") {
       const card = asks?.keepForFirstmate?.(ask);
@@ -234,7 +257,7 @@ function presentConfirm(
       if ("held" in kept)
         return {
           // i18n-exempt: words served to the crew, which stay English
-          refused: `Not run: ${ask.place} asks the captain to confirm ${ask.action} first, and the panel's ask for it already waits or was declined.`,
+          refused: `Not run: ${ask.place} asks the captain to confirm ${ask.action} first, and the panel's ask for it already waits or was declined.${ran}`,
         };
       return { card: kept.card };
     }
@@ -245,7 +268,7 @@ function presentConfirm(
   } catch (error) {
     return {
       // i18n-exempt: words served to the crew, which stay English
-      refused: `Not run: ${ask.place} asks the captain to confirm ${ask.action} first, and the app could not keep the question: ${error instanceof Error ? error.message : String(error)}`,
+      refused: `Not run: ${ask.place} asks the captain to confirm ${ask.action} first, and the app could not keep the question: ${error instanceof Error ? error.message : String(error)}.${ran}`,
     };
   }
 }

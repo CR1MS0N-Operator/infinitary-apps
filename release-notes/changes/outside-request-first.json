@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "outside-request-first",
+      "reason": "The project's own outside intake method now has each step and card that grows from an outside issue open with that issue's request in the crew's words, with a replay case scoring it; this changes only how the maintainers work in this repository, so nothing a person using the app sees changes."
+    }
+  ]
+}

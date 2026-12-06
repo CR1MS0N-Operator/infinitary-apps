@@ -21,6 +21,7 @@ import {
   panelLibraryRequestSchema,
   panelLibrarySchema,
 } from "../personal/panelFiles";
+import { offPanelSchema, panelRemoveAnswerSchema } from "../personal/panelRemoval";
 import { mediatedFetchCallSchema, mediatedFetchResultSchema } from "../plugins/fetch";
 import { frameMountAnswerSchema, frameMountRequestSchema } from "../plugins/frameDocument";
 import { actionNameSchema } from "../plugins/manifest";
@@ -153,6 +154,27 @@ export const panelChannels = {
     request: z.tuple([personalIdSchema]),
     response: z.boolean(),
   },
+  // Recovery reads metadata separately so an off inventory never mounts a panel.
+  "inf:plugins:off-panels": {
+    effect: "read",
+    surface: "core",
+    reach: "home",
+    request: z.tuple([]),
+    response: z.array(offPanelSchema),
+  },
+  // The captain's Remove on a panel built in their workspace or added from
+  // elsewhere, from its Settings → Panels row or the main window's remove
+  // zone, after its question (docs/personal-panels.md, "Fix forward,
+  // remove"): the same removal as the first mate's personalize remove. The
+  // core reads which kind the panel is; a window on another computer
+  // removes it as Remove project does. General names the source while off.
+  "inf:plugins:remove": {
+    effect: "change",
+    surface: "core",
+    reach: "views",
+    request: z.tuple([personalIdSchema, offPanelSchema.optional()]),
+    response: panelRemoveAnswerSchema,
+  },
   // The captain's Ask the first mate on a panel whose reads keep failing
   // (docs/personal-panels.md, "Reads that keep failing"): the first mate
   // looks into each failing read not asked about before. False when nothing
@@ -228,5 +250,14 @@ export const panelChannels = {
     surface: "host",
     request: z.tuple([]),
     response: okSchema,
+  },
+  // The name of the window's frame that holds focus as Chromium itself keeps
+  // it (`webContents.focusedFrame`), or null for the window's own page: the
+  // page's own record can go on naming another frame (`frameHoldsFocus`).
+  "inf:frames:focused": {
+    effect: "read",
+    surface: "host",
+    request: z.tuple([]),
+    response: z.string().nullable(),
   },
 } as const satisfies Record<string, ChannelDeclaration>;

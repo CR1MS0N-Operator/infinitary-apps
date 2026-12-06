@@ -58,6 +58,7 @@ The journey still owns its scenario values, enabled accounts, timestamps, author
 | Predecessor/future profile formats, retired stores and installer markers | `tests/e2e/savedDataFixtures.ts` |
 | A paired computer reached from elsewhere | `tests/e2e/deviceFixtures.ts` |
 | Staged card media directories | `tests/e2e/cardFixtures.ts` |
+| Closed tasks' working files kept apart | `tests/e2e/keptFilesFixtures.ts` |
 | Isolated service-manager behavior and retained sign-in sentinels | `tests/e2e/workFixtures.ts` |
 
 The existing fixture helpers for Claude seats, GitHub, GitLab, knowledge, older profiles, project origins, card revisions, usage and crew rosters also declare their product readers.
@@ -129,15 +130,17 @@ After a card script finishes sending synthetic gestures while focus is elsewhere
 Chromium drops native clicks into a hidden window's sandboxed frames, so an e2e spec dispatches clicks in-frame with `clickInBody` (`tests/e2e/stack.ts`), which focuses the target before dispatching its click.
 The `e2e-frame-actions` lint follows frame locator chains and helpers and refuses native pointer actions; a journey whose subject is native input itself keeps a reason next to that action (`docs/testing.md`, "The lint").
 Such a native press, or a wheel turn, into the shown card right after the stage changed waits for `stageAtRest` (`tests/e2e/stack.ts`): as a stage move ends, Chromium can still aim a press by the window's earlier drawing and send it to the window's own page, on the frame's element, so the page inside never hears it.
-A card command key right after a stage change waits for `stageAtRest` too, because the card refuses commands until its incoming move ends.
+A card refuses its commands until its incoming move ends, so every journey key waits for `cardArrived` (`tests/e2e/cardArrival.ts`) on its own: `pressWindowKey`, `pressKey`, the keyboard of each page `launchApp` opens and every `locator.press` wait until nothing on the stage is leaving, the shown entry has drawn and nothing on it is moving.
+A journey whose subject is a key pressed during a card's move, with that move held, presses with `pressWindowKey`'s `whileArriving` (`tests/e2e/card-command-arrival.spec.ts`, `tests/e2e/card-reveal-interruption.spec.ts`).
 A native press into a side panel's frame right after the panel expanded waits until the window has drawn the panel open (`panelDrawnOpen`, `tests/e2e/panel-tasks.spec.ts`): the collapsed body was out of the window's drawing, and a press aimed by that drawing reaches the window's own page instead.
 The window's own frames do not wait for the panel's page, which draws again only some frames after the expand, so the wait takes two frames in the panel's page before two in the window's.
 A card a row, a task key or a record's Show the card brings forward appears only once its body has drawn, and takes the window's focus then (`focusCard`), unless a press began since (`docs/keyboard.md`, "Cards and frames"); while it replaces another card or a record, Playwright already reads it as visible at opacity 0.
 Until then the stage keeps the drawing it replaces in front of it, behind a shield that takes the pointer (`docs/renderer.md`), so a wheel turn aimed at the new card scrolls nothing.
 Its body can already scroll by then: the frame's height applies at once, while its drawing counts only once the frame is at the width it drew at, which on Linux its first scrollbar can delay (`cards/drawnAtWidth.ts`, `tests/e2e/card-reading-place.spec.ts`).
-A task record opened on an empty stage is unseen and takes no pointer until its body frame draws, so a journey opens its words or presses its controls only once the shown entry's opacity reads 1.
+A task record opened on an empty stage is unseen and takes no pointer until it is ready: its body frame has drawn, or its facts are drawn with that frame below the card's view, where it does not draw until scrolled to (docs/renderer.md).
+A journey opens its words or presses its controls only once the shown entry's opacity reads 1.
 A record that replaces a card is unseen the same way but already takes the keyboard's focus, and if the card it replaced leaves the stack first, as a dismissed question does, it turns inert under that focus, so a journey waits for its opacity of 1 there too (`tests/e2e/card-leave.spec.ts`).
-A words fold opened before then pushes that frame out of view, where the Mac does not draw it, and the record appears only when its hold ends (`tests/e2e/card-reading-place.spec.ts`).
+`tests/e2e/record-tall-open.spec.ts` opens records whose facts push that frame out of view at 1280 × 800 and requires the stage's own `stage:drawn` mark before `stage:visible`, never a millisecond budget.
 `pressRow` focuses the Tasks panel and clicks a row with no `pointerdown`, so the window hears no press begin: a journey that presses another Tasks row with it right after waits for `shownEntry` to reach full opacity, or the card can take the focus `pressRow` gave the Tasks panel before its click counts, and no record opens (`tests/e2e/now-panel.spec.ts`).
 A row's card takes that focus only once the Tasks panel's page has answered as well, which can come after the card reads as shown at full opacity.
 A journey's own `focus()` and a window key the app takes begin no press, so a journey that moves focus or presses a key after `pressRow` first waits for `shownEntry` to hold the focus, or the card's focus lands after the journey's and takes it away (`tests/e2e/card-leave.spec.ts`).
@@ -155,6 +158,7 @@ The frame's bridge offers the window a key only while its page holds focus (`src
 Playwright's mouse takes the window's focus too: a move while the keyboard is in a frame puts focus on the window's own page, and the app gives it back to that frame.
 That hand-off lets a summary the pointer opened go, and a Tasks row the keyboard rests on opens its own, so a journey rests on a task key, or on anything else whose summary it reads while the keyboard may be in a frame, with Chromium's routed pointer, which moves no focus, as a real mouse moves none (`restOnTaskKey`, `slideOnStill`, `slidePointer`).
 A journey that drives a page's keys after the stage changed waits for `stagePrepared` (`tests/e2e/stack.ts`) and then puts the keyboard in the page with a command, which tells every page where focus is; `windowComesForward` (`tests/e2e/windowKeys.ts`) brings the window forward on purpose and waits for the focus to come back.
+Only a page born after focus last moved from one page to another hands that focus over: when the page holding the keyboard takes focus after the stage prepared one, as a slow frame on a loaded runner does, that move tells the prepared page, and the window coming forward hands nothing over.
 A focus move inside a frame tells no other page, so a journey whose next Playwright key goes into a frame right after the stage changed goes through `focusFrameAfterStage` (`tests/e2e/stack.ts`), which waits for `stagePrepared` and brings focus into that frame from the window's own page.
 Playwright runs every read inside a frame as a user gesture, which gives that frame user activation for about five seconds: a spec that claims a frame cannot take focus, or that the shell gives it focus, reads only from the window until the claim is checked (`tests/e2e/frame-focus.spec.ts`).
 An iframe fires `load` even for a 404, so a served mount's presence is asserted with Electron's `session.fetch`.
@@ -305,7 +309,7 @@ A session runs turns when it names a session (`--session-id=`, `--resume=`) or a
 `tests/e2e/claude-crew-turn.spec.ts` is the first spec on it: a Claude crewmate's `emit_card` becomes a card, and a steer lands mid-turn.
 
 - **The box.**
-  The client runs with `CLAUDE_CONFIG_DIR` and `TMPDIR` inside the run's throwaway HOME, the dummy `MOCK_CLAUDE_API_KEY`, `ANTHROPIC_BASE_URL` at the mock provider, nonessential traffic and the updater off, and a Keychain shim first on its `PATH`.
+  The client runs with `CLAUDE_CONFIG_DIR` and `TMPDIR` inside the run's throwaway HOME - the account's own folder when the app names one, else that HOME's `.claude`, and a folder outside HOME is refused - the dummy `MOCK_CLAUDE_API_KEY`, `ANTHROPIC_BASE_URL` at the mock provider, nonessential traffic and the updater off, and a Keychain shim first on its `PATH`.
   Neither the client nor the app inherits the session that ran the tests: the e2e global setup drops its `CLAUDECODE`, `AI_AGENT`, `CLAUDE_*` and `ANTHROPIC_*`, and `tests/e2e/launch.ts` builds the app's environment without them (`tests/helpers/runnerSession.ts`).
   A run from a Claude crewmate therefore hands the client no messaging socket, token, session id or effort, and the client's entrypoint and SDK version are the SDK's own, as in CI; every `CLAUDE_*` it sees is the app's or the box's.
   The shim records each lookup and answers "not found" (exit 44).
@@ -387,9 +391,10 @@ Moved verbatim from `AGENTS.md` on 2026-09-24; `docs/README.md` lists this page.
   Quota fixtures ride `INFINITARY_QUOTA_FIXTURE_DIR`.
   A seeded Grok API key's allowance read goes to a local port nothing listens on (`INFINITARY_GROK_KEY_URL`), never to xAI; a spec that serves that read names its own stub in `env` (`quota-live-sensor.spec.ts`, `docs/quota.md`).
   An OpenCode Go key's allowance read goes to that same unused port (`INFINITARY_OPENCODE_GO_USAGE_URL`), never to OpenCode; `opencode-go.spec.ts` names its own stub.
+  A seeded Claude login's allowance read goes there too (`INFINITARY_CLAUDE_USAGE_URL`), never to Anthropic with a made-up token; `quota-live-sensor.spec.ts` and `claude-seat-cutoff.spec.ts` name their own stubs.
   Each home's connection stays on loopback at a port kept per userData (`INFINITARY_CONNECTION_LOOPBACK_PORT`, `docs/devices.md`), so a relaunched home is where its devices left it, and no test listens on the Mac's own network or on the port a real app holds.
   The port comes from `claimedPort` (`tests/helpers/claimedPort.ts`): it lies below every ephemeral range, so the system never hands it to a listener that asks for port 0, and the worker holds a claim on it until it exits, so no other worker or run on the computer hands it out.
   A launched home never takes a port that a port-0 listener found and closed again: that port can go to any other port-0 listener in the run, and a probe would then read that listener as the home.
   `connectionPort` on the launched app names that port, so a probe of whether a home listens dials that home and no other process.
-  Claude credentials seed into that HOME's `.claude` (`prepareHome`), never a per-account vault store.
+  Claude credentials seed into each account's own folder in that HOME, `.claude-infinitary-<id>`, with the record naming it in the account's vault directory (`claudeOwnFolderHome`, `claudeOwnFolderLogins`); that HOME's `.claude` holds a login (`signedInClaudeHome`) only for a computer that runs work, which signs in there, or a journey about the Terminal's login, which then expects the card asking that account to sign in once more.
   Context/fixture maintenance and the shared request decoder: `docs/e2e-contracts.md`; current snapshots must never be unioned with conversation history.

@@ -8,6 +8,7 @@ import { PanelDrafts } from "../personal/PanelDrafts";
 import { guardFrameActivation } from "../plugins/frames/frameActivation";
 import { giveHandedFocusBack, guardFrameFocus } from "../plugins/frames/frameFocus";
 import { placeSidePanels, pluginHost, useContributions } from "../plugins/host";
+import { PanelRemoveBar } from "../plugins/PanelRemoveBar";
 import { PeekSummary } from "../plugins/point/PeekSummary";
 import { Rail } from "../plugins/Rail";
 import { useRailLayout } from "../plugins/railStore";
@@ -23,11 +24,16 @@ import { HomeScreen } from "./HomeScreen";
 import { guardHeldPresses } from "./heldKeys";
 import { KeyReminder } from "./KeyReminder";
 import { NextKeysHint } from "./NextKeysHint";
-import { escapeToMaximizedCard, followNotTypingKeys, leaveMessageField } from "./notTypingKeys";
+import {
+  escapeToMaximizedCard,
+  followNotTypingKeys,
+  leaveMessageField,
+  typingTarget,
+} from "./notTypingKeys";
 import { applyTheme } from "./preferences";
 import { projectFocus } from "./projectFocus";
 import { followShellCommands } from "./shellCommands";
-import { isHeldEntry, shownEntry } from "./stack";
+import { isHeldEntry, LIST_LEAST, listRests, shownEntry, stackOf } from "./stack";
 import { useShellStore } from "./store";
 import { TopBar } from "./TopBar";
 
@@ -89,11 +95,6 @@ export function App() {
           projectFocus.setOpen(false);
           return;
         }
-        // An Escape nothing in the card used restores a maximized card
-        // before anything else it would do (design skill ResponseCard,
-        // "Maximize"); its own controls, the picture viewer and command
-        // search use theirs first. With not-typing keys installed it goes
-        // to the card and stops there instead, as one from the body does.
         // An Escape nothing else used closes Find in this card before it
         // changes the card (docs/keyboard.md, "Finding in the shown card").
         if (
@@ -106,6 +107,11 @@ export function App() {
           closeCardFind();
           return;
         }
+        // An Escape nothing in the card used restores a maximized card
+        // before anything else it would do (design skill ResponseCard,
+        // "Maximize"); its own controls, the picture viewer and command
+        // search use theirs first. With not-typing keys installed it goes
+        // to the card and stops there instead, as one from the body does.
         const stage = cardStage();
         const shown = shownEntry(store);
         if (
@@ -119,12 +125,28 @@ export function App() {
           stage.toggleSize();
           return;
         }
-        if (store.view === "home" && isHeldEntry(shown)) {
+        // A held view lit on the resting list is a row, not shown: Escape
+        // there means only going back from an entry open in front of the list.
+        if (store.view === "home" && isHeldEntry(shown) && !listRests(store)) {
           if (!cardReadyForCommands(store, shown?.id)) return;
           // A panel's card hides on an Escape nothing in it used
           // (docs/ui-plugins.md, "A panel's cards"); one its own field took stays.
           if (shown?.panelCard && event.defaultPrevented) return;
           store.closeRecord();
+        } else if (
+          // A card opened in front of the list goes back to it (docs/renderer.md,
+          // "The list view"); a field keeps its own Escape.
+          store.view === "home" &&
+          shown !== undefined &&
+          store.cardView === "list" &&
+          store.listOpen &&
+          stackOf(store).length >= LIST_LEAST &&
+          !event.defaultPrevented &&
+          !event.isComposing &&
+          !store.recording &&
+          !event.composedPath().some(typingTarget)
+        ) {
+          store.showList();
         } else if (store.recording) {
           store.abandonRecording();
         } else if (store.view === "settings") {
@@ -205,6 +227,7 @@ export function App() {
       {/* The panels crewmates are building, out of sight (docs/personal-panels.md, "Built apart"). */}
       {home && <PanelDrafts />}
       {home && <HomePrompt />}
+      {home && <PanelRemoveBar />}
       {/* Above the rails, the cards and the input: a Tasks row's summary, or a
           task key's - in Settings too, where its keys rest the same way. */}
       {/* Crewmate summaries use this level only when the rails leave no clear place. */}

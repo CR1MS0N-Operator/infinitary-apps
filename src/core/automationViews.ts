@@ -1,4 +1,5 @@
 import { automationEventWords } from "@shared/automationWords";
+import { rulePaths } from "@shared/projectFiles";
 import type { CoreServices } from "./coreServices";
 import type { EventFinder } from "./orchestrator/scheduler";
 import type { RuleNotesVersion, ScheduleRecord } from "./storage/scheduleStore";
@@ -21,18 +22,22 @@ export function automationNotesOf(services: CoreServices, notes: RuleNotesVersio
   };
 }
 
+/** What a rule's view reads: the scheduler, and where file rules come from when the home has them. */
+type RuleReads = Pick<CoreServices, "scheduler"> &
+  Partial<Pick<CoreServices, "projectFiles" | "repos">>;
+
 /**
  * Every saved rule as Automation lists them, the read a connected window
  * repeats every 30 seconds. One reading of what is connected serves every
  * rule, so the read does not grow by a read of every connection per rule.
  */
-export function automationRulesOf(services: Pick<CoreServices, "scheduler">) {
+export function automationRulesOf(services: RuleReads) {
   const events = services.scheduler.eventsNow();
   return services.scheduler.rules().map((record) => automationRuleOf(services, record, events));
 }
 
 export function automationRuleOf(
-  services: Pick<CoreServices, "scheduler">,
+  services: RuleReads,
   record: ScheduleRecord,
   events: EventFinder | undefined = services.scheduler.eventsNow(),
 ) {
@@ -57,5 +62,50 @@ export function automationRuleOf(
     ...(stopped ? { stopped } : {}),
     ...(failing ? { failing } : {}),
     ...(record.brought ? { brought: record.brought } : {}),
+    ...fileSourceOf(services, record),
   };
+}
+
+/** Where a file rule comes from, and the change to its file that waits for Apply. */
+function fileSourceOf(services: RuleReads, record: ScheduleRecord) {
+  const source = record.source;
+  if (!source) return {};
+  const [json, md] = rulePaths(source.key);
+  const waiting = services.projectFiles?.pending(record);
+  const repository = services.repos?.get(source.repoId)?.name ?? source.repoId;
+  return {
+    source: { repoId: source.repoId, repository, json, md, commit: source.commit },
+    ...(waiting
+      ? {
+          pending:
+            "removed" in waiting
+              ? { commit: waiting.commit, removed: true as const }
+              : {
+                  commit: waiting.commit,
+                  name: waiting.rule.name,
+                  spec: waiting.rule.spec,
+                  prompt: waiting.rule.prompt,
+                },
+        }
+      : {}),
+  };
+}
+
+/** Faults in project files, by repository, for the automation list; nothing when none. */
+export function automationFilesOf(services: Pick<CoreServices, "projectFiles">) {
+  const files = services.projectFiles.faults();
+  return files.length > 0 ? { files } : {};
+}
+
+/**
+ * The captain's Apply of a file rule's waiting change (`inf:automation:apply`):
+ * the rule as it stands after, or none once the change removed it.
+ */
+export async function automationApplyOf(
+  services: RuleReads & Pick<CoreServices, "projectFiles">,
+  id: string,
+  commit: string,
+) {
+  const outcome = await services.projectFiles.apply(services.scheduler.rule(id), commit);
+  return outcome === "retired" ? null : automationRuleOf(services, services.scheduler.rule(id));
 }

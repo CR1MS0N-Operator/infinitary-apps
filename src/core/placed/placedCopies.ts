@@ -1,5 +1,5 @@
 import { createHash, randomUUID } from "node:crypto";
-import { closeSync, existsSync, mkdirSync, openSync, readSync, statSync, writeSync } from "node:fs";
+import { closeSync, existsSync, mkdirSync, openSync, readSync, rmSync, statSync } from "node:fs";
 import { rm } from "node:fs/promises";
 import { join } from "node:path";
 import { speaksInfinitaryNames } from "@shared/contractFeatures";
@@ -18,8 +18,12 @@ import {
   workOrders,
 } from "@shared/work";
 import type { BundledRef, CheckedOut, ReadableRef, Unpushed } from "@shared/workCopies";
+import { type ComputerCopiesSide, retireCopy } from "../computers/copies";
+import { retireClosedCopy } from "../computers/copyClose";
 import { DeviceOutOfReachError } from "../connection/connection";
 import { ComputerBehindError, contractChange, listsChange } from "../connection/contractChanges";
+import { writePiece } from "../files/pieces";
+import { KeyedTurns } from "../keyedTurns";
 import { type AppPaths, crewmatePlacedDir } from "../paths";
 import { TaskService } from "../tasks/taskService";
 import { ARTIFACTS_FOLDER, artifactPath, OLDER_ARTIFACTS_FOLDER } from "../workspace/artifacts";
@@ -32,10 +36,8 @@ import {
   checkedOutRefFor,
   type DependencyInstall,
   KEPT_REF_PREFIX,
-  type KeptWork,
   keptRefFor,
   keptRefsFor,
-  keptWorkWords,
   landingBranch,
   OLDER_KEPT_REF_PREFIX,
   sourceRefFor,
@@ -106,6 +108,8 @@ export type PlacedCopiesOptions = {
    * Mac's copy (`PlacedSessions.copyRecordThere`), before its folder there goes.
    */
   copyRecordThere: (deviceId: string, taskId: string) => Promise<void>;
+  /** The tasks that computer holds a folder for, as it says now; absent, none are listed. */
+  heldThere?: (deviceId: string) => Promise<string[]>;
 };
 
 /** The most commits the home names as ones it has when it asks for a bundle. */
@@ -119,13 +123,13 @@ export class PreparationFailed extends Error {}
 
 export class PlacedCopies {
   /** One bring-home or retirement per task at a time, in order. */
-  private readonly chains = new Map<string, Promise<unknown>>();
+  private readonly chains = new KeyedTurns();
   /**
    * One landing or read of the task's refs here at a time (`landing`):
    * git writes a ref before this Mac records what came with it, so a read
    * between the two would name the new commit without when it came.
    */
-  private readonly landings = new Map<string, Promise<unknown>>();
+  private readonly landings = new KeyedTurns();
   private stopping = false;
   /** Tasks whose working copy there is retired, so a second retirement says nothing twice. */
   private readonly retiredThere = new Set<string>();
@@ -301,6 +305,7 @@ export class PlacedCopies {
     headSha?: string,
     builtOn?: string,
     batchBases?: readonly string[],
+    freshReading?: boolean,
   ): Promise<WorkOrderResponse<"inf:working-copy:revision">> {
     return this.ask(deviceId, "inf:working-copy:revision", [
       {
@@ -308,6 +313,7 @@ export class PlacedCopies {
         ...(headSha ? { headSha } : {}),
         ...(builtOn ? { builtOn } : {}),
         ...(batchBases?.length ? { batchBases: [...batchBases] } : {}),
+        ...(freshReading ? { freshReading } : {}),
       },
     ]);
   }
@@ -610,6 +616,46 @@ export class PlacedCopies {
     return status.present ? status.unpushed : null;
   }
 
+  /**
+   * The working copies on that computer through the computer port
+   * (`../computers/copies.ts`): each step an order there, and its kept work
+   * brought here as a bundle. That computer checks the copy holds nothing
+   * beyond the kept commit before it deletes it (`WorkingCopies.retire`).
+   * A keep there always answers what is unmerged now, so `keepAlways` has
+   * nothing to add.
+   */
+  copiesOn(deviceId: string): ComputerCopiesSide {
+    return {
+      list: async () => (await this.options.heldThere?.(deviceId)) ?? [],
+      status: async (taskId) => {
+        const status = await this.ask(deviceId, "inf:working-copy:status", [{ task: taskId }]);
+        if (!status.present) return { present: false };
+        return {
+          present: true,
+          dirty: status.dirty,
+          unlandedCommits: status.unlandedCommits,
+          ...(status.origin !== undefined ? { origin: status.origin } : {}),
+          ...(status.checkedOut ? { branch: status.checkedOut.branch } : {}),
+        };
+      },
+      keep: async (taskId) =>
+        (
+          await this.ask(deviceId, "inf:working-copy:keep", [
+            { orderId: `keep:${taskId}`, task: taskId },
+          ])
+        ).kept,
+      take: async (taskId, kept, repoDir) => {
+        const sha = await this.take(deviceId, taskId, repoDir, "kept", keptRefFor(taskId));
+        if (sha !== kept.sha) throw new Error("The kept work that arrived is not what was kept.");
+      },
+      retire: async (taskId, kept) => {
+        await this.ask(deviceId, "inf:working-copy:retire", [
+          { orderId: `retire:${taskId}`, task: taskId, kept },
+        ]);
+      },
+    };
+  }
+
   private sendsCheckedOut(deviceId: string): boolean {
     return this.options.devices.takesCurrentWork(deviceId);
   }
@@ -630,23 +676,24 @@ export class PlacedCopies {
       if (!record || !deviceId || !TaskService.isClosed(record)) return;
       if (this.retiredThere.has(taskId) || !this.options.devices.inReach(deviceId)) return;
       try {
-        const { kept } = await this.ask(deviceId, "inf:working-copy:keep", [
-          { orderId: `keep:${taskId}`, task: taskId },
-        ]);
         const repoDir = await this.options.homeRepo(record.repoId ?? null);
-        if (kept) {
-          if (!repoDir) throw new Error(`${HERE.This} has no repository to keep its work in.`);
-          const sha = await this.take(deviceId, taskId, repoDir, "kept", keptRefFor(taskId));
-          if (sha !== kept.sha) throw new Error("The kept work that arrived is not what was kept.");
-        }
-        await this.ask(deviceId, "inf:working-copy:retire", [
-          { orderId: `retire:${taskId}`, task: taskId, kept: kept?.sha ?? null },
-        ]);
+        // Kept there, it is tried again the next time that computer is back,
+        // so the feed says nothing each time.
+        const closed = await retireClosedCopy(
+          this.options.tasks,
+          taskId,
+          () => retireCopy(this.copiesOn(deviceId), taskId, { home: async () => repoDir }),
+          { noteKept: false, there: { deviceId, name: this.options.deviceName(deviceId) } },
+        );
+        if (closed.outcome !== "removed")
+          throw new Error(
+            closed.outcome === "kept" ? closed.reason : "its work could not be kept here first",
+          );
+        this.retiredThere.add(taskId);
         // This Mac's copy of the branch goes with it, as a local task's does.
         if (repoDir && record.branch) await this.forgetBranch(repoDir, record.branch);
         if (repoDir)
           await git(repoDir, ["update-ref", "-d", checkedOutRefFor(taskId)]).catch(() => {});
-        this.retired(taskId, deviceId, kept);
       } catch (caught) {
         this.options.log(
           `could not retire ${taskId}'s working copy there yet: ${messageOf(caught)}`,
@@ -1121,23 +1168,15 @@ export class PlacedCopies {
     file: string,
   ): Promise<void> {
     mkdirSync(dir, { recursive: true });
-    const handle = openSync(file, "w", 0o600);
-    try {
-      let offset = 0;
-      while (offset < size) {
-        const piece = await this.ask(deviceId, "inf:working-copy:read", [
-          { task: taskId, ref, offset },
-        ]);
-        const bytes = Buffer.from(piece.data, "base64");
-        if (piece.size !== size || piece.offset !== offset || bytes.length === 0)
-          throw new Error("The bundle changed there while it was being read.");
-        let written = 0;
-        while (written < bytes.length)
-          written += writeSync(handle, bytes, written, bytes.length - written, offset + written);
-        offset += bytes.length;
-      }
-    } finally {
-      closeSync(handle);
+    rmSync(file, { force: true });
+    let held = 0;
+    while (held < size) {
+      const piece = await this.ask(deviceId, "inf:working-copy:read", [
+        { task: taskId, ref, offset: held },
+      ]);
+      if (piece.size !== size || piece.offset !== held || piece.data.length === 0)
+        throw new Error("The bundle changed there while it was being read.");
+      ({ held } = await writePiece(file, piece, "bundle"));
     }
   }
 
@@ -1183,25 +1222,6 @@ export class PlacedCopies {
     await git(repoDir, ["update-ref", "-d", ref]).catch(() => {});
   }
 
-  private retired(taskId: string, deviceId: string, kept: KeptWork | null): void {
-    this.retiredThere.add(taskId);
-    const record = this.options.tasks.get(taskId);
-    if (record?.placement)
-      this.options.tasks.placement.releasePlacement(
-        taskId,
-        record.placement.snapshot.orderId,
-        "ended",
-      );
-    if (record?.workspaceState === "present")
-      this.options.tasks.placement.markWorkspaceRemoved(taskId);
-    if (kept)
-      this.options.tasks.note(
-        taskId,
-        `working copy on ${this.options.deviceName(deviceId)} removed - ${keptWorkWords(kept)} saved here first`,
-        { news: false, data: { saved: kept, device: deviceId } },
-      );
-  }
-
   /**
    * A leftover working copy there: its unmerged work kept there, brought
    * here and verified, then the copy deleted there. Answers whether it is
@@ -1213,25 +1233,21 @@ export class PlacedCopies {
     origin: string | null | undefined,
     branch: string | null | undefined,
   ): Promise<boolean> {
-    const { kept } = await this.ask(deviceId, "inf:working-copy:keep", [
-      { orderId: `keep:${taskId}`, task: taskId },
-    ]);
-    if (kept) {
-      const repoDir = await this.leftoverHome(taskId, origin);
-      const ref = keptRefFor(taskId);
-      const here = repoDir ? await commitOf(repoDir, ref) : null;
-      // A kept ref here that holds other work is never written over.
-      if (!repoDir || (here !== null && here !== kept.sha)) {
-        this.sayLeftover(deviceId, taskId, branch);
-        return false;
-      }
-      const sha = await this.take(deviceId, taskId, repoDir, "kept", ref);
-      if (sha !== kept.sha) throw new Error("The kept work that arrived is not what was kept.");
-      this.options.log(`${taskId}'s leftover work there is saved here at ${ref}`);
+    const retired = await retireCopy(this.copiesOn(deviceId), taskId, {
+      home: async (kept) => {
+        const repoDir = await this.leftoverHome(taskId, origin);
+        // A kept ref here that holds other work is never written over.
+        const here = repoDir ? await commitOf(repoDir, keptRefFor(taskId)) : null;
+        return here === null || here === kept.sha ? repoDir : undefined;
+      },
+    });
+    if (retired.outcome === "nowhere") {
+      this.sayLeftover(deviceId, taskId, branch);
+      return false;
     }
-    await this.ask(deviceId, "inf:working-copy:retire", [
-      { orderId: `retire:${taskId}`, task: taskId, kept: kept?.sha ?? null },
-    ]);
+    if (retired.outcome === "kept") throw new Error(retired.reason);
+    if (retired.outcome === "removed" && retired.kept)
+      this.options.log(`${taskId}'s leftover work there is saved here at ${keptRefFor(taskId)}`);
     const placement = this.options.tasks.get(taskId)?.placement;
     if (placement)
       this.options.tasks.placement.releasePlacement(taskId, placement.snapshot.orderId, "ended");
@@ -1305,12 +1321,12 @@ export class PlacedCopies {
   /** Seal the queues and wait for every admitted operation before SQLite closes. */
   async stop(): Promise<void> {
     this.stopping = true;
-    await Promise.all(this.chains.values());
+    await this.chains.idle();
   }
 
   private serial<T>(key: string, run: () => Promise<T>): Promise<T> {
     if (this.stopping) return Promise.reject(new Error("This computer is stopping."));
-    return inTurn(this.chains, key, run);
+    return this.chains.run(key, run);
   }
 
   /**
@@ -1318,23 +1334,8 @@ export class PlacedCopies {
    * read waits at most for one ref write and its record.
    */
   private landing<T>(taskId: string, run: () => Promise<T>): Promise<T> {
-    return inTurn(this.landings, taskId, run);
+    return this.landings.run(taskId, run);
   }
-}
-
-/** Runs `run` after everything queued under `key`, whether it settled or failed. */
-function inTurn<T>(
-  chains: Map<string, Promise<unknown>>,
-  key: string,
-  run: () => Promise<T>,
-): Promise<T> {
-  const next = (chains.get(key) ?? Promise.resolve()).then(run, run);
-  const settled = next.catch(() => undefined);
-  chains.set(key, settled);
-  void settled.then(() => {
-    if (chains.get(key) === settled) chains.delete(key);
-  });
-  return next;
 }
 
 /**

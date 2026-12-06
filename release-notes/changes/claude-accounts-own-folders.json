@@ -1,0 +1,19 @@
+{
+  "entries": [
+    {
+      "id": "claude-accounts-own-folders",
+      "kind": "feature",
+      "title": "Add more than one Claude account",
+      "body": "You can now add more than one Claude subscription of your own, and your crew spreads work across them. Each account signs in through Claude in your browser and keeps its login in a Claude Code folder of its own, so your Terminal's Claude login stays as it is. Each row shows who is signed in, their plan and the allowance left. A Claude account added before asks once on a card to sign in again. When an account runs out mid-task, that work waits, and your first mate offers on a card to move it.",
+      "area": "subscriptions",
+      "picture": {
+        "dark": "claude-accounts-own-folders-dark.webp",
+        "light": "claude-accounts-own-folders-light.webp",
+        "alt": "Settings, Intelligence, listing two Claude accounts, one on a Max plan and one on a Team plan, each signed in for Infinitary only, with its own session and weekly allowance"
+      },
+      "docsSite": ["subscriptions-and-quota"],
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

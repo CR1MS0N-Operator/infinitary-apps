@@ -50,12 +50,14 @@ export function releaseStorageFixture({
         ? new Response(new Uint8Array(current.bytes), { headers: { etag: current.etag } })
         : new Response(null, { status: 404 });
     if (method !== "PUT") throw new Error(`Unexpected storage method ${method}`);
+    // The body is read before any refusal, as fetch sends it: a file stream left unread would
+    // still open its file after the caller let it go.
+    const bytes = Buffer.from(await new Response(init?.body).arrayBuffer());
     if (
       (headers.get("if-none-match") === "*" && current) ||
       (headers.has("if-match") && headers.get("if-match") !== current?.etag)
     )
       return new Response(null, { status: 412 });
-    const bytes = Buffer.from(await new Response(init?.body).arrayBuffer());
     const digest = createHash("sha256").update(bytes).digest("hex");
     if (headers.get("x-amz-content-sha256") !== digest) return new Response(null, { status: 400 });
     const etag = `"${digest}"`;

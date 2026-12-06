@@ -1,3 +1,4 @@
+import { fileSizeWords } from "@shared/attachments";
 import * as m from "@shared/i18n/messages.generated";
 import { useLayoutEffect, useRef, useState } from "react";
 import { Button } from "../design";
@@ -17,6 +18,7 @@ import { SettingRow } from "./settingRows";
 export function ResetRow({ home }: { home?: string } = {}) {
   const [asking, setAsking] = useState(false);
   const [openTasks, setOpenTasks] = useState(0);
+  const [keptBytes, setKeptBytes] = useState(0);
   const [resetting, setResetting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const keep = useRef<HTMLButtonElement>(null);
@@ -48,6 +50,11 @@ export function ResetRow({ home }: { home?: string } = {}) {
       .resetScope()
       .then(({ tasks }) => setOpenTasks(tasks))
       .catch(() => setOpenTasks(0));
+    // Kept working files live in Infinitary's own data, so a reset deletes them too.
+    void window.infinitary.retention
+      .keptFiles()
+      .then(({ bytes, tasks }) => setKeptBytes(tasks > 0 ? bytes : 0))
+      .catch(() => setKeptBytes(0));
   };
   const keepEverything = () => {
     returnFocus.current = true;
@@ -98,6 +105,9 @@ export function ResetRow({ home }: { home?: string } = {}) {
             {[
               home ? m.settingsGeneralResetDeletesBoth() : m.settingsGeneralResetDeletes(),
               ...(openTasks > 0 ? [m.settingsGeneralResetOpenTasks({ count: openTasks })] : []),
+              ...(keptBytes > 0
+                ? [m.settingsGeneralResetKeptFiles({ size: fileSizeWords(keptBytes) })]
+                : []),
               m.settingsGeneralResetKeeps(),
             ].map((line) => (
               <div key={line} style={{ fontSize: "var(--text-sm)", color: "var(--fg-2)" }}>

@@ -5,7 +5,7 @@ import { isSafeCardHref } from "@shared/linkify";
  * (docs/ui-plugins.md, "A frame's links"): one when the window hears the
  * frame ask to open it, and one for each step that does not open it, naming
  * why. A click that leaves no line at all never became a link message in
- * the frame. Nothing here reaches a surface.
+ * the frame.
  */
 export function noteFrameLink(href: string, what: string): void {
   console.info(`[infinitary] link ${href}: ${what}`);
@@ -32,18 +32,40 @@ export type FrameLinkSteps = {
   focusedOn: () => string;
   /** The browser: `inf:app:open-external`. */
   open: (href: string) => Promise<unknown>;
+  /** Called when the captain pressed a link whose address a card or the app refuses to open. */
+  onRefused?: (href: string) => void;
+  /** Called once the system browser accepted a link, so an earlier refusal notice can clear. */
+  onOpened?: () => void;
 };
+
+function isRefusedOpenResult(result: unknown): boolean {
+  return (
+    typeof result === "object" &&
+    result !== null &&
+    "ok" in result &&
+    result.ok === false &&
+    "refused" in result &&
+    result.refused === true
+  );
+}
 
 /**
  * A link a card's frame asked to open: only an address a card may open,
  * from the card on screen, by the captain's own click or Enter - the frame
  * holds the window's focus - and then in the browser. Each step that stops
- * it says so (`noteFrameLink`).
+ * it says so (`noteFrameLink`), and a refusal on the captain's own press
+ * also notifies `onRefused` so the card can surface the address with Copy.
  */
 export function openFrameLink(href: string, steps: FrameLinkSteps): void {
   if (!isSafeCardHref(href)) {
     // i18n-exempt: not shown (a console line)
     noteFrameLink(href, "not opened, it is not an address a card may open");
+    if (steps.onRefused && steps.admitted()) {
+      steps.whenFocused(
+        () => steps.onRefused?.(href),
+        () => {},
+      );
+    }
     return;
   }
   if (!steps.admitted()) {
@@ -55,11 +77,22 @@ export function openFrameLink(href: string, steps: FrameLinkSteps): void {
     () => {
       // i18n-exempt: not shown (a console line)
       noteFrameLink(href, "opening it in the browser");
-      steps.open(href).catch((caught: unknown) => {
-        const reason = caught instanceof Error ? caught.message : String(caught);
-        // i18n-exempt: not shown (a console line)
-        noteFrameLink(href, `not opened, the system could not open it: ${reason}`);
-      });
+      steps
+        .open(href)
+        .then((result) => {
+          if (isRefusedOpenResult(result)) {
+            // i18n-exempt: not shown (a console line)
+            noteFrameLink(href, "not opened, it is not an address the app opens");
+            steps.onRefused?.(href);
+            return;
+          }
+          steps.onOpened?.();
+        })
+        .catch((caught: unknown) => {
+          const reason = caught instanceof Error ? caught.message : String(caught);
+          // i18n-exempt: not shown (a console line)
+          noteFrameLink(href, `not opened, the system could not open it: ${reason}`);
+        });
     },
     () =>
       noteFrameLink(

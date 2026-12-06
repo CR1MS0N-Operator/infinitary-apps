@@ -33,6 +33,7 @@ if (values.help) {
   --claude-crew-turn
     Run from a Claude crewmate's own shell and hold the turn until the run exits.
     The runner refuses to start, or stops, when it is not under that crewmate's client.
+    Each Claude role names the account that crewmate runs on; its sessions open in that account's folder.
 Review responses.json independently, then use approval-handoff.ts --responses.`);
 } else {
   const runner = await openModuleRunner();
@@ -90,7 +91,7 @@ Review responses.json independently, then use approval-handoff.ts --responses.`)
   } catch {
     // Never print a provider's exception: it can contain headers or credentials.
     console.error(
-      "Evaluation refused or stopped. Check explicit model/account fields, the approved hash, the Claude crewmate's client and clean version. No automatic retry.",
+      "Evaluation refused or stopped. Check explicit model/account fields, the approved hash, the Claude crewmate's client and the account it runs on, and clean version. No automatic retry.",
     );
     process.exitCode = 2;
   } finally {

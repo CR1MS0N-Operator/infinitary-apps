@@ -13,7 +13,7 @@ import type { TaskDetail } from "@shared/tasks";
 import { presentTask } from "@shared/taskWaiting";
 import { taskWaitStatus } from "@shared/taskWaits";
 import { RIGOR_LABELS } from "@shared/vocabulary";
-import { type ComponentProps, useEffect, useMemo, useRef, useState } from "react";
+import { type ComponentProps, type RefObject, useEffect, useMemo, useRef, useState } from "react";
 import { focusPanelCard } from "../app/shellCommands";
 import type { RecordView } from "../app/stack";
 import { useShellStore } from "../app/store";
@@ -34,6 +34,7 @@ import {
   useKnowledgeHere,
 } from "../plugins/point/openKnowledge";
 import { appReadExecutor } from "../plugins/reads/appExecutor";
+import { CardRefusedLink } from "./CardRefusedLink";
 import { closeCardFindFrom } from "./cardFind";
 import { recordOpenSections, recordReadingPlaceId, useCardReadingPlace } from "./cardReadingPlace";
 import type { HtmlCardBody } from "./PrototypeBody";
@@ -136,6 +137,36 @@ function useParentKey(id: string | null): string | undefined {
   return parent && parent.id === id ? parent.key : undefined;
 }
 
+/**
+ * Whether the record's body frame sat out of the card's scroller's sight
+ * while `watching`: once it has, it stays so for this task, so the record
+ * that appeared on its facts never goes back to waiting for its frame.
+ * A frame touching the scroller's edge with no row of it inside counts as
+ * out of sight: it gets no drawing frames there either.
+ */
+function useBodyOutOfSight(
+  body: RefObject<HTMLDivElement | null>,
+  watching: boolean,
+  taskId: string,
+): boolean {
+  const [outOf, setOutOf] = useState<string | null>(null);
+  useEffect(() => {
+    const element = body.current;
+    const root = element?.closest<HTMLElement>("[data-card-body]");
+    if (!watching || !element || !root || typeof IntersectionObserver !== "function") return;
+    const watch = new IntersectionObserver(
+      (entries) => {
+        const entry = entries[entries.length - 1];
+        if (entry && entry.intersectionRect.height <= 0) setOutOf(taskId);
+      },
+      { root },
+    );
+    watch.observe(element);
+    return () => watch.disconnect();
+  }, [body, watching, taskId]);
+  return outOf === taskId;
+}
+
 /** A shell-held task view on the shared surface, with host lifecycle controls. */
 export function RecordCard({
   taskId,
@@ -190,7 +221,15 @@ export function RecordCard({
   // frame arrived (INF-510). The frame draws while the card is unseen; a
   // frame that never reports ends on the stage's hold limit, and the card
   // then appears as it is (FI3-948).
-  const loaded = (detail !== null && frameDrawn) || unreadable;
+  // Info's facts can push the frame below the card's scroller, where
+  // Chromium gives it no drawing frames until it is scrolled into view, so
+  // it would report only after the hold (INF-8653). The facts then already
+  // fill the card to the height it keeps, and the frame below grows nothing
+  // the captain sees, so the record is ready once they are drawn.
+  const recordBody = useRef<HTMLDivElement>(null);
+  const factsDrawn = view === "info" && detail !== null;
+  const bodyBelow = useBodyOutOfSight(recordBody, factsDrawn && !frameDrawn, taskId);
+  const loaded = (detail !== null && (frameDrawn || (factsDrawn && bodyBelow))) || unreadable;
   useEffect(() => {
     if (loaded) onDrawn();
   }, [loaded, onDrawn]);
@@ -296,8 +335,20 @@ export function RecordCard({
     const reason = start?.reason ?? (partsSentenceSpeaks(shown) ? "" : base.status.reason);
     return reason === base.status.reason ? base : { ...base, status: { ...base.status, reason } };
   }, [shown, start, modelName, clock, minute]);
+  const [refusedState, setRefusedState] = useState<{ taskId: string; href: string } | null>(null);
+  const refusedLink = refusedState?.taskId === taskId ? refusedState.href : null;
   const openLink = (href: string) => {
-    if (isSafeCardHref(href)) void window.infinitary.app.openExternal(href).catch(() => {});
+    if (!isSafeCardHref(href)) {
+      setRefusedState({ taskId, href });
+      return;
+    }
+    void window.infinitary.app
+      .openExternal(href)
+      .then((result) => {
+        if (!result.ok && result.refused) setRefusedState({ taskId, href });
+        else setRefusedState(null);
+      })
+      .catch(() => {});
   };
 
   const bodyRef = useCardReadingPlace(recordReadingPlaceId(taskId));
@@ -305,7 +356,6 @@ export function RecordCard({
   // changes back; the shown tab follows the record's stack entry.
   const openAtBirth = useMemo(() => recordOpenSections.get(taskId) ?? [], [taskId]);
   const frameState = useMemo(() => ({ openSections: openAtBirth, view }), [openAtBirth, view]);
-  const recordBody = useRef<HTMLDivElement>(null);
   const [wordsOpen, setWordsOpen] = useState(() => openAtBirth.includes(WORDS_SECTION));
   useEffect(() => {
     setWordsOpen((recordOpenSections.get(taskId) ?? []).includes(WORDS_SECTION));
@@ -330,6 +380,11 @@ export function RecordCard({
   return (
     <ResponseCard
       bodyRef={bodyRef}
+      attachment={
+        refusedLink !== null ? (
+          <CardRefusedLink href={refusedLink} onDismiss={() => setRefusedState(null)} />
+        ) : undefined
+      }
       recordTaskId={taskId}
       width="100%"
       chrome={
@@ -407,7 +462,6 @@ export function RecordCard({
                   <RecordRelations
                     detail={shown}
                     parentKey={parentKey}
-                    onOpenLink={openLink}
                     partsOpen={partsOpen}
                     onPartsToggle={toggleParts}
                   />

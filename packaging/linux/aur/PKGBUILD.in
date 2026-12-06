@@ -6,7 +6,7 @@ pkgname=@PKGNAME@
 pkgver=@PKGVER@
 pkgrel=1
 pkgdesc="Your own AI studio: a first mate and crew that work for you"
-arch=('x86_64')
+arch=('@ARCH@')
 url="https://getinfinitary.com/"
 license=('MIT')
 # git: Linux ships no git of its own; the app's crew works through the system's.
@@ -37,7 +37,14 @@ package() {
   chmod 0755 "$pkgdir/opt/infinitary/chrome-sandbox"
   rm -f "$pkgdir/opt/infinitary/resources/apparmor-profile"
   install -d "$pkgdir/usr/bin"
-  ln -s /opt/infinitary/infinitary "$pkgdir/usr/bin/infinitary"
+  # The command is the Ubuntu package's launcher, which turns the sandbox off
+  # only where it cannot start, as in a container (docs/linux-packages.md,
+  # "The sandbox").
+  ln -s /opt/infinitary/resources/launcher/infinitary "$pkgdir/usr/bin/infinitary"
+  # The menu entry starts it too, as the Ubuntu package's install script
+  # makes it.
+  sed -i 's|^Exec=/opt/infinitary/infinitary |Exec=/opt/infinitary/resources/launcher/infinitary |' \
+    "$pkgdir/usr/share/applications/infinitary.desktop"
   # Your own command by its short name, and its old name for one release
   # (docs/linux-packages.md, "Your own command").
   ln -s /opt/infinitary/resources/axi-bin/infinitary-axi "$pkgdir/usr/bin/infinitary-axi"

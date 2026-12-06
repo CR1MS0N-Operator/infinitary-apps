@@ -1,0 +1,14 @@
+{
+  "entries": [
+    {
+      "id": "gmail-reply-one-question",
+      "kind": "fix",
+      "area": "cards",
+      "title": "A Gmail reply asks one Gmail question, not two",
+      "body": "When your crew replies to an email through Gmail, Gmail now asks you only about the send. Before, Infinitary read the email being answered to copy its subject, and Gmail asked you about that read too, so each reply raised one more question.",
+      "noPicture": "This removes one of the existing question cards for a Gmail reply; no view changes how it looks.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

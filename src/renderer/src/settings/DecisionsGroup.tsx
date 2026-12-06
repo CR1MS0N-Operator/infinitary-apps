@@ -8,7 +8,9 @@ import type {
 import {
   DECISION_MODEL_CATALOG,
   decisionAnswererFor,
+  decisionCheckLine,
   decisionConsent,
+  decisionModelGroups,
   decisionModelRow,
   decisionPrice,
   decisionProviderName,
@@ -19,6 +21,7 @@ import {
 } from "@shared/decisions";
 import {
   DECISION_APPROVAL_VERSION,
+  type DecisionUseId,
   type DecisionUseRequest,
   type DecisionUseView,
 } from "@shared/decisionUses";
@@ -26,7 +29,7 @@ import * as m from "@shared/i18n/messages.generated";
 import { modelNames } from "@shared/modelDisplayName";
 import type { ModelSlotsView } from "@shared/modelSlots";
 import { offeringKey } from "@shared/modelSlots";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Button, Input, RowMenu, type RowMenuItem, StatusDot, type StatusDotTone } from "../design";
 import { ConsentDialog } from "../design/core/ConsentDialog";
 import { useOverflowTitle } from "../design/core/overflowTitle";
@@ -75,7 +78,8 @@ export function DecisionsGroup({
 }: {
   decisions: DecisionsView;
   slots: Pick<ModelSlotsView, "models" | "byName">;
-  onSetDecisions: (decisions: DecisionsSettings) => void;
+  /** Settles once the home answered, a provider pick's test question included. */
+  onSetDecisions: (decisions: DecisionsSettings) => unknown;
   onSetDecisionKey: (id: DecisionModelId, key: string) => Promise<boolean>;
   onRemoveDecisionKey: (id: DecisionModelId) => void;
   onSetDecisionUse: (request: DecisionUseRequest) => void;
@@ -85,6 +89,10 @@ export function DecisionsGroup({
   const [pickingProvider, setPickingProvider] = useState<string | null>(null);
   const [pickingDecisionModel, setPickingDecisionModel] = useState(false);
   const [consent, setConsent] = useState<Consent | null>(null);
+  /** The provider model whose test question is being asked, while the home asks it. */
+  const [checking, setChecking] = useState<{ provider: string; model: DecisionOffering } | null>(
+    null,
+  );
   /**
    * The key as it is being typed, and nowhere else. It is cleared the
    * moment it is submitted or the dialog is closed, and no state here ever
@@ -127,8 +135,13 @@ export function DecisionsGroup({
   const rejected = natives.find((entry) => entry.chosen && entry.state === "key-rejected");
 
   const providers = decisionProvidersOf(decisions);
+  const pick = decisionProviderPick(answerer);
+  /**
+   * A new pick is saved only once its test question came back a choice, so
+   * the list stays open, saying what the question came to, until it did.
+   */
   const chooseProvider = (provider: string, model: DecisionOffering, justApproved: boolean) => {
-    write({
+    const saving = write({
       ...decisions.settings,
       answerer: decisionAnswererFor(decisions, provider, model.id),
       egress: {
@@ -136,12 +149,21 @@ export function DecisionsGroup({
         [provider]: justApproved ? approved(provider) : kept(provider),
       },
     });
-    setPickingProvider(null);
+    if (pick?.provider === provider && pick.model === model.id) {
+      setPickingProvider(null);
+      return;
+    }
+    setChecking({ provider, model });
+    void Promise.resolve(saving).finally(() => setChecking(null));
   };
+  const pickKey = pick ? `${pick.provider}/${pick.model}` : null;
+  // The picked model answered its test question: the list has done its job.
+  useEffect(() => {
+    if (pickKey) setPickingProvider(null);
+  }, [pickKey]);
   const picking = providers.find(
     (entry) => entry.provider === pickingProvider && entry.models.length,
   );
-  const pick = decisionProviderPick(answerer);
   const pickRow = pick && providers.find((entry) => entry.provider === pick.provider);
   const pickModel = pick && pickRow?.models.find((model) => model.id === pick.model);
   const providerReady = pickModel && pickRow?.state === "ready";
@@ -400,23 +422,71 @@ export function DecisionsGroup({
             gap: 4,
           }}
         >
-          {picking.models.map((model) => (
-            <Button
-              key={model.id}
-              variant="ghost"
-              size="sm"
-              onClick={() => {
-                if (picking.consented) chooseProvider(picking.provider, model, false);
-                else setConsent({ kind: "provider", provider: picking.provider, model });
-              }}
-            >
-              {m.settingsDecisionsModelPrice({
-                model: model.name,
-                vendor: model.vendor,
-                price: decisionPrice(model.inputPrice),
-              })}
-            </Button>
-          ))}
+          {/* Above the scrolled list, so the line stays in view beside a model picked far down it. */}
+          <ProviderCheckLine
+            checking={checking?.provider === picking.provider ? checking.model : undefined}
+            line={(() => {
+              const check = picking.check;
+              const model = check && picking.models.find((entry) => entry.id === check.model);
+              return check && model ? decisionCheckLine(check, model, picking.provider) : undefined;
+            })()}
+          />
+          <div
+            className="fm-subs-scroll"
+            style={{
+              display: "flex",
+              flexDirection: "column",
+              gap: 4,
+              maxHeight: CARD_MAX_ROWS_HEIGHT,
+              overflowY: "auto",
+            }}
+          >
+            {decisionModelGroups(picking.models).map((group) => (
+              <fieldset
+                key={group.vendor}
+                aria-label={group.vendor}
+                style={{
+                  border: 0,
+                  margin: 0,
+                  padding: 0,
+                  minWidth: 0,
+                  display: "flex",
+                  flexDirection: "column",
+                  gap: 2,
+                }}
+              >
+                <span aria-hidden="true" style={{ ...LABEL_STYLE, padding: "6px 8px 2px" }}>
+                  {group.vendor}
+                </span>
+                {group.models.map((model) => (
+                  <Button
+                    key={model.id}
+                    variant="ghost"
+                    size="sm"
+                    disabled={Boolean(checking)}
+                    onClick={() => {
+                      if (picking.consented) chooseProvider(picking.provider, model, false);
+                      else setConsent({ kind: "provider", provider: picking.provider, model });
+                    }}
+                  >
+                    <span style={{ display: "flex", flexDirection: "column", alignItems: "start" }}>
+                      <span>
+                        {m.settingsDecisionsModelPrice({
+                          model: model.name,
+                          price: decisionPrice(model.inputPrice),
+                        })}
+                      </span>
+                      {model.refused && (
+                        <span style={{ fontSize: "var(--text-xs)", color: "var(--fg-3)" }}>
+                          {m.settingsDecisionsCannotAnswer()}
+                        </span>
+                      )}
+                    </span>
+                  </Button>
+                ))}
+              </fieldset>
+            ))}
+          </div>
         </fieldset>
       )}
       {pickingDecisionModel && (
@@ -499,6 +569,30 @@ export function DecisionsGroup({
         </section>
       )}
       {dialog()}
+    </div>
+  );
+}
+
+/** What a provider pick's test question is doing or came to, read out as it changes. */
+function ProviderCheckLine({
+  checking,
+  line,
+}: {
+  checking: DecisionOffering | undefined;
+  line: string | undefined;
+}) {
+  const text = checking ? m.settingsDecisionsChecking({ model: checking.name }) : line;
+  return (
+    <div
+      role="status"
+      style={{
+        fontFamily: "var(--font-mono)",
+        fontSize: "var(--text-xs)",
+        color: "var(--fg-2)",
+        padding: text ? "0 8px 4px" : 0,
+      }}
+    >
+      {text}
     </div>
   );
 }
@@ -617,33 +711,77 @@ function DecisionAnswerer({
   );
 }
 
-/** A use's name in the person's language, where the catalog holds it. */
+/**
+ * Each use's words in the person's language (docs/decision-models.md, "The
+ * uses"). The home's view carries the English (`DECISION_USES`), which a
+ * use this window does not know yet still shows.
+ */
+const USE_WORDS: Record<
+  DecisionUseId,
+  { name: () => string; reads: () => string; disclosure?: () => readonly string[] }
+> = {
+  kind: { name: m.settingsDecisionUseKindName, reads: m.settingsDecisionUseKindReads },
+  "reply-checks": {
+    name: m.settingsDecisionUseReplyChecksName,
+    reads: m.settingsDecisionUseReplyChecksReads,
+  },
+  computer: {
+    name: m.settingsDecisionUseComputerName,
+    reads: m.settingsDecisionUseComputerReads,
+  },
+  reviewer: {
+    name: m.settingsDecisionUseReviewerName,
+    reads: m.settingsDecisionUseReviewerReads,
+  },
+  "event-screen": {
+    name: m.settingsDecisionUseEventScreenName,
+    reads: m.settingsDecisionUseEventScreenReads,
+    disclosure: () => [
+      m.settingsDecisionUseEventScreenShared(),
+      m.settingsDecisionUseEventScreenChoice(),
+      m.settingsDecisionUseEventScreenCost(),
+    ],
+  },
+  "card-reader": {
+    name: m.settingsDecisionUseCardReaderName,
+    reads: m.settingsDecisionUseCardReaderReads,
+    disclosure: () => [
+      m.settingsDecisionUseCardReaderShared(),
+      m.settingsDecisionUseCardReaderChoice(),
+      m.settingsDecisionUseCardReaderCost(),
+    ],
+  },
+  "saved-reset": {
+    name: m.settingsDecisionUseSavedResetName,
+    reads: m.settingsDecisionUseSavedResetReads,
+  },
+  tags: { name: m.settingsDecisionUseTagsName, reads: m.settingsDecisionUseTagsReads },
+  "inside-job": {
+    name: m.settingsDecisionUseInsideJobName,
+    reads: m.settingsDecisionUseInsideJobReads,
+    disclosure: () => [
+      m.settingsDecisionUseInsideJobShared(),
+      m.settingsDecisionUseInsideJobChoice(),
+      m.settingsDecisionUseInsideJobCost(),
+    ],
+  },
+};
+
+function wordsOf(id: string) {
+  return Object.hasOwn(USE_WORDS, id) ? USE_WORDS[id as DecisionUseId] : undefined;
+}
+
 function nameOf(use: Pick<DecisionUseView, "id" | "name">): string {
-  if (use.id === "saved-reset") return m.settingsDecisionUseSavedResetName();
-  if (use.id === "tags") return m.settingsDecisionUseTagsName();
-  if (use.id === "inside-job") return m.settingsDecisionUseInsideJobName();
-  return use.name;
+  return wordsOf(use.id)?.name() ?? use.name;
 }
 
-/** What a use reads, in the person's language where the catalog holds it. */
 function readsOf(use: Pick<DecisionUseView, "id" | "reads">): string {
-  if (use.id === "kind") return m.settingsDecisionUseKindReads();
-  if (use.id === "saved-reset") return m.settingsDecisionUseSavedResetReads();
-  if (use.id === "tags") return m.settingsDecisionUseTagsReads();
-  if (use.id === "inside-job") return m.settingsDecisionUseInsideJobReads();
-  return use.reads;
+  return wordsOf(use.id)?.reads() ?? use.reads;
 }
 
-/** A use's disclosure, in the person's language where the catalog holds it. */
 function disclosureOf(
   use: Pick<DecisionUseView, "id">,
   text: readonly string[],
 ): readonly string[] {
-  if (use.id === "inside-job")
-    return [
-      m.settingsDecisionUseInsideJobShared(),
-      m.settingsDecisionUseInsideJobChoice(),
-      m.settingsDecisionUseInsideJobCost(),
-    ];
-  return text;
+  return wordsOf(use.id)?.disclosure?.() ?? text;
 }

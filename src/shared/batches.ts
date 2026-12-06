@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { formatTime } from "./i18n/format.ts";
 import * as m from "./i18n/messages.generated.ts";
 
 /**
@@ -17,6 +18,8 @@ export const batchChangeSchema = z.object({
   branch: z.string(),
   /** The approved version of the branch. */
   head: z.string(),
+  /** The kept approval that put this version in line, not a later approval at the same head. */
+  approval: z.string().optional(),
   /** The change's checked title: its commit's subject in a batch. */
   title: z.string(),
   /** The commit's body: the story's What changed and any breaking footer. */
@@ -46,7 +49,24 @@ export const batchChangeSchema = z.object({
    * never left out, until that task's work is merged or ahead of it.
    */
   after: z.string().optional(),
-  /** Declared the held batch's fix: it joins that batch and ends the hold. */
+  /** The exact candidate and its host-read boundary at admission; older entries cannot substitute a parent. */
+  admission: z
+    .object({
+      approval: z.string(),
+      base: z.string(),
+      parent: z
+        .object({
+          child: z.string(),
+          task: z.string(),
+          branch: z.string(),
+          permission: z.string(),
+          head: z.string(),
+          base: z.string(),
+        })
+        .optional(),
+    })
+    .optional(),
+  /** Legacy read-only field mapped into `BatchRecord.repairSet.fixes` on load. */
   fix: z.literal(true).optional(),
   /**
    * The held batch version a fix was built on, once its approval or a combine
@@ -93,6 +113,8 @@ export type BatchCredit = z.infer<typeof batchCreditSchema>;
  * and for an outside pull request, whose own commits keep their names.
  */
 export const batchMemberSchema = batchChangeSchema.extend({
+  /** Current approved parent whose verified replay let this member keep its earlier boundary. */
+  appliedParent: z.string().optional(),
   commit: z.string(),
   credit: batchCreditSchema.optional(),
 });
@@ -123,6 +145,87 @@ export const batchHoldSchema = z.object({
   notRun: z.array(z.string()).optional(),
 });
 export type BatchHold = z.infer<typeof batchHoldSchema>;
+
+/**
+ * A held batch's early run with its declared fix (docs/forge.md, "A held batch"):
+ * once the fix's story is confirmed on its own branch at `version`, built on the
+ * newest held version, the held members plus the fix's own difference are combined
+ * at `head` and pushed to the batch's branch and pull request, while `open.head`
+ * and `open.members` stay the held version. The fix is no member until approved;
+ * approved at `version` with the checks at `head` passed, the batch merges `head`
+ * as it is. `failed` names the checks that failed there.
+ */
+export const batchTrialSchema = z.object({
+  /** The fix's task, whose story was confirmed. */
+  task: z.string(),
+  /** The fix's confirmed version on its own branch. */
+  version: z.string(),
+  head: z.string(),
+  base: z.string(),
+  /** The held members, then the fix, each with its commit at `head`. */
+  members: z.array(batchMemberSchema),
+  at: z.number(),
+  /** The checks that failed at `head` as last read; gone once they read otherwise. */
+  failed: z.array(z.string()).optional(),
+  /**
+   * The commit of generated files the project's checks added on the run, written again
+   * on it and pushed: `head` then names it (docs/forge.md, "A generated commit").
+   */
+  generated: z.string().optional(),
+});
+export type BatchTrial = z.infer<typeof batchTrialSchema>;
+
+/** Why a held batch's repair set could not carry a fix or member at `head` (INF-5323). */
+export const batchRepairRefusalSchema = z.object({
+  head: z.string(),
+  reason: z.string(),
+  at: z.number(),
+  /** Whether the refusal came from an ended approval or from a combine failure. */
+  cause: z.enum(["approval", "combine"]).optional(),
+});
+export type BatchRepairRefusal = z.infer<typeof batchRepairRefusalSchema>;
+
+/** One declared fix inside a held batch's repair set (docs/forge.md, "A held batch"). */
+export const batchRepairFixSchema = z.object({
+  taskId: z.string(),
+  /** The exact commit its task had committed as it declared it. */
+  boundCommit: z.string().optional(),
+  /** The held version it builds on, once verified by an approval or combine. */
+  base: z.string().optional(),
+  /** The approved version of the fix, when approved in line or promoted. */
+  approved: z.string().optional(),
+  /** The batch's early run with this fix before approval. */
+  trial: batchTrialSchema.optional(),
+  /** Why this fix could not be carried by a combine or early run; clears on a new version. */
+  refusal: batchRepairRefusalSchema.optional(),
+});
+export type BatchRepairFix = z.infer<typeof batchRepairFixSchema>;
+
+/** One member of a held batch's repair set, at its version when the batch held. */
+export const batchRepairMemberSchema = z.object({
+  taskId: z.string(),
+  head: z.string(),
+  /** Why this member could not be carried (for example, its approval ended while held). */
+  refusal: batchRepairRefusalSchema.optional(),
+});
+export type BatchRepairMember = z.infer<typeof batchRepairMemberSchema>;
+
+/**
+ * The one repair set of a held batch (docs/forge.md, "A held batch"): held versions,
+ * members at their versions, changes sent back, each declared fix (with bound commit,
+ * verified base, approved version, early run and refusal), the awaited fix and any
+ * declared pass. Outlives the batch while a declared fix is outstanding, and replaces
+ * the earlier scattered fields, which `normalizeBatchRecord` maps in on read.
+ */
+export const batchRepairSetSchema = z.object({
+  held: z.array(z.string()),
+  members: z.array(batchRepairMemberSchema),
+  sentBack: z.array(z.string()),
+  fixes: z.array(batchRepairFixSchema),
+  awaits: z.string().optional(),
+  passed: z.object({ head: z.string(), checks: z.array(z.string()) }).optional(),
+});
+export type BatchRepairSet = z.infer<typeof batchRepairSetSchema>;
 
 /** The one open batch of a project at this home. */
 export const openBatchSchema = z.object({
@@ -160,20 +263,9 @@ export const openBatchSchema = z.object({
     .optional(),
   /** Its members, or the words of one, changed since it was pushed: the next pass combines it again. */
   stale: z.literal(true).optional(),
-  /**
-   * The repair whose declaration sent changes back beside its own fix: the
-   * batch stays held at its version until that task's change is approved,
-   * even once every member has left. Empty once that task closed first: the
-   * batch stays held until another declared fix is approved or Try again.
-   */
+  /** Legacy read-only field mapped into `BatchRecord.repairSet.awaits` on load. */
   awaits: z.string().optional(),
-  /**
-   * Its repair's judgment that the held version passed on a rerun of its
-   * failed checks, such as the project's own rerun of the failed tests: at
-   * `head`, the failed checks named in `checks` are answered, and the batch
-   * merges once every other check passed. A fix declared meanwhile goes to
-   * the next batch. A combine at a new version drops it.
-   */
+  /** Legacy read-only field mapped into `BatchRecord.repairSet.passed` on load. */
   passed: z.object({ head: z.string(), checks: z.array(z.string()) }).optional(),
   /** How many times it was held, counted at each fresh hold; absent before its first. */
   holds: z.number().int().positive().optional(),
@@ -192,40 +284,10 @@ export const openBatchSchema = z.object({
    * then `head`. Taken once per combine; the next combine starts without it.
    */
   generated: z.string().optional(),
-  /**
-   * The batch's own checks run early on a held batch's declared fix
-   * (docs/forge.md, "A held batch"): once the fix's story is confirmed on
-   * its own branch at `version`, built on the newest held version, the held
-   * members plus the fix's own difference are combined at `head` and pushed
-   * to the batch's branch and pull request, while `head` and `members` above
-   * stay the held version. The fix is no member until approved; approved at
-   * `version` with the checks at `head` passed, the batch merges `head` as it
-   * is. `failed` names the checks that failed there.
-   */
-  trial: z
-    .object({
-      /** The fix's task, whose story was confirmed. */
-      task: z.string(),
-      /** The fix's confirmed version on its own branch. */
-      version: z.string(),
-      head: z.string(),
-      base: z.string(),
-      /** The held members, then the fix, each with its commit at `head`. */
-      members: z.array(batchMemberSchema),
-      at: z.number(),
-      /** The checks that failed at `head` as last read; gone once they read otherwise. */
-      failed: z.array(z.string()).optional(),
-      /**
-       * The commit of generated files the project's checks added on the run, written again
-       * on it and pushed: `head` then names it (docs/forge.md, "A generated commit").
-       */
-      generated: z.string().optional(),
-    })
-    .optional(),
+  /** Legacy read-only field mapped into `BatchRecord.repairSet.fixes[].trial` on read. */
+  trial: batchTrialSchema.optional(),
 });
 export type OpenBatch = z.infer<typeof openBatchSchema>;
-/** A held batch's early run with its declared fix (`OpenBatch.trial`). */
-export type BatchTrial = NonNullable<OpenBatch["trial"]>;
 
 /**
  * The merge an open batch waits on while its host still reads it as running
@@ -303,6 +365,10 @@ export const batchLeftOutSchema = z.object({
    * since the rebuilt version goes in line behind it.
    */
   rebuild: z.object({ head: z.string(), branch: z.string() }).optional(),
+  /** The exact queued candidate, including any carrier, for an ordinary clash. */
+  candidate: batchChangeSchema.optional(),
+  /** The old instruction cannot be used; the kept merge must report recovery instead of waiting. */
+  recovery: z.literal(true).optional(),
   /**
    * An outside pull request left out because the project stopped allowing
    * merge commits: no batch carries it, so it has no batch check, and its
@@ -349,6 +415,11 @@ export const finishedBatchSchema = z.object({
   formed: z.number(),
   ended: z.number(),
   outcome: z.enum(["merged", "closed"]),
+  /**
+   * Closed by the captain's Stop (docs/forge.md, "Batch controls"). Optional, so an
+   * older app reads the batch as closed.
+   */
+  stopped: z.literal(true).optional(),
   members: z.array(z.object({ taskId: z.string(), title: z.string() })),
   /** How many times it was held while it was open. */
   holds: z.number().int().nonnegative(),
@@ -381,6 +452,10 @@ export const batchRebuildSchema = z.object({
    * told to bring the change up to date with the default branch at `on`.
    */
   practice: z.literal(true).optional(),
+  /** Only a historical base for a repair already in flight; no outstanding instruction. */
+  retired: z.literal(true).optional(),
+  /** Only this kept approval, not a later click at the same version, declined its old rebuild. */
+  restoredApproval: z.string().optional(),
   /**
    * Each version the crewmate was told before `on` for this task, with the
    * changes it carried, oldest first: a version the crewmate rebuilt on one
@@ -391,6 +466,7 @@ export const batchRebuildSchema = z.object({
     .array(
       z.object({
         on: z.string(),
+        restoredApproval: z.string().optional(),
         members: z.array(z.object({ taskId: z.string(), head: z.string() })),
       }),
     )
@@ -411,31 +487,21 @@ export const batchRecordSchema = z.object({
   leftOut: z.array(batchLeftOutSchema),
   /** The merges the project allows, as last read where it lives. */
   ways: mergeWaysSchema.optional(),
-  /** Tasks whose change a repair declared the held batch's fix. */
+  /**
+   * The held batch's one repair set (`BatchRepairSet`): replaces `fixes`, `held`, `fixBases`,
+   * `fixHeads`, `open.awaits`, `open.trial`, `open.passed` and `line[].fix`, and outlives the
+   * batch while a declared fix is outstanding.
+   */
+  repairSet: batchRepairSetSchema.optional(),
+  /** Legacy read-only field mapped into `repairSet` on read. */
   fixes: z.array(z.string()).optional(),
   /** Every send-back of an open task's change, oldest first (`BatchSendBack`). */
   sentBack: z.array(batchSendBackSchema).optional(),
-  /**
-   * Every version of the project's batch that held, newest first, kept
-   * while a declared fix is outstanding and otherwise until a batch merges
-   * or ends, through each combine and a batch closed and put back in line:
-   * a declared fix built on one of them
-   * combines as its own difference from that version, so it can change what
-   * members wrote, and never carries a change sent back.
-   */
+  /** Legacy read-only field mapped into `repairSet` on read. */
   held: z.array(z.string()).optional(),
-  /**
-   * The held version each declared fix was verified to build on, by task,
-   * kept with its repair, not with the change in line or in the batch, until
-   * a batch merges with the fix or its task closes: every later version of
-   * the fix is carried from it, or left out when it no longer builds on it.
-   */
+  /** Legacy read-only field mapped into `repairSet` on read. */
   fixBases: z.record(z.string(), z.string()).optional(),
-  /**
-   * The exact commit each declared fix's task had committed as it declared
-   * it, by task, kept as long as the declaration: another task's change
-   * approved at that commit, and no other, carries the same declaration.
-   */
+  /** Legacy read-only field mapped into `repairSet` on read. */
   fixHeads: z.record(z.string(), z.string()).optional(),
   /**
    * When the project's last batch formed from the line (epoch ms): a
@@ -443,6 +509,12 @@ export const batchRecordSchema = z.object({
    * batch combined again by its repair forms no new batch, so it moves nothing.
    */
   formed: z.number().optional(),
+  /**
+   * New batches are paused by the captain since `at` (epoch ms; docs/forge.md, "Batch
+   * controls"): no batch forms from the line, whatever the gap, until Resume or Start now.
+   * A held batch's repair never reads it. An older app ignores it and forms as before.
+   */
+  paused: z.object({ at: z.number() }).optional(),
   /** The batches that ended within `FINISHED_BATCH_KEPT_MS`, oldest first. */
   finished: z.array(finishedBatchSchema).optional(),
   /**
@@ -464,6 +536,185 @@ export const batchRecordSchema = z.object({
 export type BatchRecord = z.infer<typeof batchRecordSchema>;
 
 export const EMPTY_BATCH_RECORD: BatchRecord = { line: [], receipts: [], leftOut: [] };
+
+/**
+ * Map a saved `BatchRecord` from earlier scattered fields (`fixes`, `fixHeads`,
+ * `fixBases`, `held`, `open.awaits`, `open.trial`, `open.passed`, `line[].fix`)
+ * into `repairSet`, stripping those legacy fields so every reader and writer uses
+ * `repairSet` alone (`docs/saved-data-compatibility.md`). Returns the same object
+ * when already normalized.
+ */
+export function normalizeBatchRecord(record: BatchRecord): BatchRecord {
+  const open = record.open;
+  const hasLegacy =
+    record.fixes !== undefined ||
+    record.held !== undefined ||
+    record.fixBases !== undefined ||
+    record.fixHeads !== undefined ||
+    open?.awaits !== undefined ||
+    open?.trial !== undefined ||
+    open?.passed !== undefined ||
+    record.line.some((entry) => entry.fix !== undefined) ||
+    (open?.hold !== undefined && record.repairSet === undefined);
+  if (!hasLegacy) return record;
+
+  const existing = record.repairSet;
+  const held = [
+    ...new Set([
+      ...(open?.hold?.head ? [open.hold.head] : []),
+      ...(existing?.held ?? []),
+      ...(record.held ?? []),
+    ]),
+  ];
+  const members: BatchRepairMember[] =
+    existing && existing.members.length > 0
+      ? existing.members
+      : open?.hold
+        ? open.members.map(({ taskId, head }) => ({ taskId, head }))
+        : (existing?.members ?? []);
+  const sentBack = existing?.sentBack ?? [];
+
+  const fixMap = new Map<string, BatchRepairFix>();
+  for (const fix of existing?.fixes ?? []) fixMap.set(fix.taskId, { ...fix });
+  for (const taskId of record.fixes ?? []) {
+    const prev = fixMap.get(taskId) ?? { taskId };
+    const boundCommit = prev.boundCommit ?? record.fixHeads?.[taskId];
+    const base = prev.base ?? record.fixBases?.[taskId];
+    fixMap.set(taskId, {
+      ...prev,
+      ...(boundCommit ? { boundCommit } : {}),
+      ...(base ? { base } : {}),
+    });
+  }
+  for (const [taskId, base] of Object.entries(record.fixBases ?? {})) {
+    const prev = fixMap.get(taskId);
+    if (prev && !prev.base) fixMap.set(taskId, { ...prev, base });
+  }
+  for (const [taskId, boundCommit] of Object.entries(record.fixHeads ?? {})) {
+    const prev = fixMap.get(taskId);
+    if (prev && !prev.boundCommit) fixMap.set(taskId, { ...prev, boundCommit });
+  }
+  for (const entry of record.line) {
+    const matched =
+      fixMap.get(entry.taskId) ??
+      [...fixMap.values()].find((fix) => fix.boundCommit === entry.head);
+    if (matched) {
+      fixMap.set(matched.taskId, {
+        ...matched,
+        approved: matched.approved ?? entry.head,
+        ...(matched.base || entry.heldBase ? { base: matched.base ?? entry.heldBase } : {}),
+      });
+    } else if (entry.fix) {
+      fixMap.set(entry.taskId, {
+        taskId: entry.taskId,
+        approved: entry.head,
+        ...(entry.heldBase ? { base: entry.heldBase } : {}),
+      });
+    }
+  }
+  if (open?.trial) {
+    const trial = open.trial;
+    const matched =
+      fixMap.get(trial.task) ??
+      [...fixMap.values()].find((fix) => fix.boundCommit === trial.version);
+    if (matched) {
+      fixMap.set(matched.taskId, { ...matched, trial: matched.trial ?? trial });
+    } else {
+      fixMap.set(trial.task, { taskId: trial.task, trial });
+    }
+  }
+  const awaits = existing?.awaits ?? open?.awaits;
+  const passed = existing?.passed ?? open?.passed;
+  const fixes = [...fixMap.values()];
+
+  const hasRepairSet =
+    held.length > 0 ||
+    members.length > 0 ||
+    sentBack.length > 0 ||
+    fixes.length > 0 ||
+    awaits !== undefined ||
+    passed !== undefined;
+
+  const {
+    fixes: _fixes,
+    held: _held,
+    fixBases: _fixBases,
+    fixHeads: _fixHeads,
+    repairSet: _repairSet,
+    ...rest
+  } = record;
+  let nextOpen = open;
+  if (open) {
+    const { awaits: _awaits, trial: _trial, passed: _passed, ...openRest } = open;
+    nextOpen = openRest;
+  }
+  const line = record.line.map(({ fix: _fix, ...entry }) => entry);
+  return {
+    ...rest,
+    line,
+    ...(nextOpen ? { open: nextOpen } : {}),
+    ...(hasRepairSet
+      ? {
+          repairSet: {
+            held,
+            members,
+            sentBack,
+            fixes,
+            ...(awaits !== undefined ? { awaits } : {}),
+            ...(passed !== undefined ? { passed } : {}),
+          },
+        }
+      : {}),
+  };
+}
+
+/** The active early run (`BatchTrial`) in a batch record's repair set, if any. */
+export function repairTrialOf(
+  record: Pick<BatchRecord, "repairSet"> | undefined,
+): BatchTrial | undefined {
+  return record?.repairSet?.fixes.find((fix) => fix.trial)?.trial;
+}
+
+/** Declared fix task IDs in a batch record's repair set. */
+export function repairFixesOf(record: Pick<BatchRecord, "repairSet"> | undefined): string[] {
+  return record?.repairSet?.fixes.map((fix) => fix.taskId) ?? [];
+}
+
+/** One active refusal in a held batch's repair set (fix or member). */
+export type RepairRefusalEntry = {
+  kind: "fix" | "member";
+  taskId: string;
+  head: string;
+  reason: string;
+  at: number;
+};
+
+/** Every active refusal on fixes and members in a held batch's repair set. */
+export function repairRefusalsOf(repairSet: BatchRepairSet | undefined): RepairRefusalEntry[] {
+  if (!repairSet) return [];
+  const list: RepairRefusalEntry[] = [];
+  for (const fix of repairSet.fixes) {
+    if (fix.refusal)
+      list.push({
+        kind: "fix",
+        taskId: fix.taskId,
+        head: fix.refusal.head,
+        reason: fix.refusal.reason,
+        at: fix.refusal.at,
+      });
+  }
+  for (const member of repairSet.members) {
+    if (member.refusal && !repairSet.sentBack.includes(member.taskId))
+      list.push({
+        kind: "member",
+        taskId: member.taskId,
+        head: member.refusal.head,
+        reason: member.refusal.reason,
+        at: member.refusal.at,
+      });
+  }
+  return list;
+}
 
 /**
  * A by-hand answer to a held batch, from Settings, the first mate or a
@@ -489,6 +740,30 @@ export const batchAnswerSchema = z.discriminatedUnion("action", [
   }),
 ]);
 export type BatchAnswer = z.infer<typeof batchAnswerSchema>;
+
+/**
+ * The captain's control of a project's batches (docs/forge.md, "Batch controls"), from the
+ * Batches panel or the first mate: form the next batch now, pause or resume new batches, or
+ * stop the open batch. `head` names the version Stop answers, so a Stop of a batch that
+ * ended or was combined again since is refused.
+ */
+export const batchControlSchema = z.discriminatedUnion("control", [
+  z.object({ control: z.literal("start-now") }),
+  z.object({ control: z.literal("pause") }),
+  z.object({ control: z.literal("resume") }),
+  z.object({ control: z.literal("stop"), head: z.string().min(1) }),
+]);
+export type BatchControl = z.infer<typeof batchControlSchema>;
+export const BATCH_CONTROLS = ["start-now", "pause", "resume", "stop"] as const;
+
+/**
+ * When the project's next batch may form under its gap (epoch ms), or
+ * undefined when one may form at once: no gap, or no batch formed yet.
+ * A pause is read apart (`BatchRecord.paused`).
+ */
+export function nextBatchAt(record: Pick<BatchRecord, "formed">, gap?: number): number | undefined {
+  return gap && record.formed !== undefined ? record.formed + gap * 60_000 : undefined;
+}
 
 /**
  * A repair's answer to a held batch (`check_change` `batch`): its own change
@@ -564,18 +839,26 @@ export function batchKindOf(state: string): BatchStatus["kind"] {
 }
 
 export const BATCH_STATUS_WORDS = {
+  /** A change in line while the captain paused new batches. */
+  // i18n-exempt: a batch check's status words are served to models, which read English.
+  paused: `${BATCH_WAITING_WORDS}; new batches are paused`,
   /** A change in line while the project's batch gap runs: the time its next batch starts. */
   waitingUntil: (time: string) => `${BATCH_WAITING_WORDS}; the next batch starts at ${time}`,
   batch: "In a batch; its checks are running",
-  held: (reason: BatchHold["reason"]) =>
+  held: (reason: BatchHold["reason"], notCarried?: boolean) =>
     reason === "rules"
       ? "Its batch is held by a rule where the project lives, such as a required review"
       : reason === "merge-way"
         ? "Its batch is held because it could not be merged where the project lives"
-        : "Its batch is held because the batch's checks failed",
+        : notCarried
+          ? // i18n-exempt: a batch check's status words are served to models, which read English.
+            "Its batch is held because a change could not be carried"
+          : "Its batch is held because the batch's checks failed",
   failed: (checks: readonly string[]) =>
     checks.length ? `Its batch's checks failed: ${checks.join(", ")}` : "Its batch's checks failed",
   leftOut: (reason: string) => `Left out of its batch: ${reason}`,
+  // i18n-exempt: a batch check's status words are served to models, which read English.
+  refused: (reason: string) => `Could not be carried in the held batch: ${reason}`,
   sentBack: (reason: string) => `Sent back from its batch: ${reason}`,
   merged: "Merged with its batch",
 } as const;
@@ -695,6 +978,11 @@ export const BATCH_GAP_WORDS = {
   get description() {
     return m.settingsProjectsBatchGapDescription();
   },
+  /** The sentence the row adds while the captain paused new batches (docs/forge.md, "Batch controls"). */
+  paused: (at: number): string =>
+    m.settingsProjectsBatchGapPaused({
+      time: formatTime(at, { hour: "numeric", minute: "2-digit" }),
+    }),
   /** A gap in minutes as its choice reads, or As soon as a change is approved with none. */
   label: (gap: number | null | undefined): string =>
     !gap
@@ -750,6 +1038,13 @@ export const batchesViewSchema = z.object({
       gap: z.number().nullable(),
       /** When the next batch may form under the gap (epoch ms), or null for at once. */
       nextBatchAt: z.number().nullable(),
+      /**
+       * When the captain paused new batches (epoch ms), or null while they form. Optional,
+       * as `head` and `stopped` below: a home from before batch controls sends none.
+       */
+      paused: z.number().nullable().optional(),
+      /** Waiting-line practice ran against a verified snapshot of the currently held batch. */
+      practiceOnHeld: z.boolean().optional(),
       line: z.array(
         batchTaskSchema.extend({
           at: z.number(),
@@ -757,12 +1052,18 @@ export const batchesViewSchema = z.object({
           afterKey: z.string().nullable(),
           /** Declared the held batch's fix. */
           fix: z.boolean(),
+          /** Latest waiting-line practice result for this version, when known. */
+          practice: z.enum(["fits", "rebuilding", "waiting-repair"]).optional(),
+          /** Key of the change ahead it clashed with or waits on in practice, when known. */
+          practiceAheadKey: z.string().nullable().optional(),
         }),
       ),
       open: z
         .object({
           number: z.number().int().positive().nullable(),
           url: z.string().nullable(),
+          /** Its version, which Stop names. */
+          head: z.string().optional(),
           since: z.number(),
           members: z.array(batchTaskSchema),
           hold: z
@@ -814,8 +1115,10 @@ export const batchesViewSchema = z.object({
         }),
       ),
       finished: z.array(
-        finishedBatchSchema.omit({ members: true, url: true }).extend({
+        finishedBatchSchema.omit({ members: true, url: true, stopped: true }).extend({
           url: z.string().nullable(),
+          /** Closed by the captain's Stop. */
+          stopped: z.boolean().optional(),
           members: z.array(batchTaskSchema),
         }),
       ),

@@ -1,0 +1,19 @@
+{
+  "entries": [
+    {
+      "id": "crew-scene-fits-open-panels",
+      "kind": "improvement",
+      "area": "crewmates",
+      "title": "The crew animation fits beside your open side panels",
+      "body": "When the Activity or Tasks panel is open, the crew animation now fits the space between the panels and slides into it, so no crewmate hides behind a panel, even in a small window. It moves smoothly as you open or close a panel. With no panel open, it stays in the middle of the window as before.",
+      "picture": {
+        "dark": "crew-scene-fits-open-panels-dark.webp",
+        "light": "crew-scene-fits-open-panels-light.webp",
+        "alt": "The crew animation with two computers' crew, slid left so the second computer's crew sit clear of the open Tasks panel"
+      },
+      "noDocsSite": "No docs site page describes where the crew animation sits beside the panels, and the panels themselves do not change.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

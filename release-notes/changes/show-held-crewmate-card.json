@@ -1,0 +1,14 @@
+{
+  "entries": [
+    {
+      "id": "show-held-crewmate-card",
+      "kind": "fix",
+      "area": "cards",
+      "title": "A card a crewmate raises while it keeps working reaches your stack",
+      "body": "When a crewmate puts up a card in the middle of its work, such as the next step of a live check, it now reports right away so the card reaches you, and asking your first mate to show a crewmate's card brings it up, with the crewmate's latest edit if it changed the card since. Before, such a card or edit could wait until the crewmate finished, and showing it did nothing.",
+      "noPicture": "This changes when an existing card appears, not how any view looks.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

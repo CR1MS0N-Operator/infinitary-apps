@@ -406,3 +406,13 @@ A page's own script can see the highlights and the opened section, and so can le
 An authored script can post its own `find-text` or `found`: the window takes each only for the read and mark it asked for, by document, number and mark, so a forged answer changes at most that card's own count or scroll, never another card's.
 The window never acts on a box beyond scrolling the card's one scroller.
 The messages add no frame permission, network access or host action declaration; sandbox tokens and CSP sources stay unchanged, and the bridge hash is repinned with its script.
+
+## Selecting words by keys
+
+Moving a cursor and selecting words by keys (`docs/keyboard.md`, "Selecting words by keys") are started and driven only by the window's `visual`, `cursor-key`, `cursor-scroll`, `cursor-question` and `move` messages, which the bridge takes only from its parent for the current document id, so a card's own script cannot start or move the cursor or selection by posting to itself.
+While visual selection or cursor typing holds frame focus, the bridge moves or acts only for a trusted, non-composing press (outside typing controls for visual mode), or for the window's own `move`; a script's made-up `KeyboardEvent` does nothing.
+`y` copies with the document's own copy command inside that trusted press, so a page's script cannot copy through the mode, and the window's copy command is never asked to copy on the frame's word.
+The bridge's `visual-exit` and `visual-moved` messages carry only the box and closed cursor state (`mode`, bounded option count 0–9, field flag, carry flag, and focus-return signal `frame`/`buttons`/`card`), never card words; the window ignores `visual-moved` whenever focus rests outside that card, and honors `focus` and `mode` at most once for its own latest unexpired cursor request (and only a `focus` value that request can produce, never an accumulating credit, with visual starts never unlocking button focus, or while that frame already holds focus in active visual or cursor-typing mode), so a card's own script can never pull focus from the main message or another control, put the window into cursor mode at rest, or move focus onto a card's buttons unsolicited.
+While that frame holds the window's active cursor or visual mode in the same mode, a focus-less `visual-moved` may still refresh the strip's option/field state and scroll the card.
+The `annotate` message's `keys` flag only moves focus back to that card's body after Queue, instead of to Point at.
+The messages add no frame permission, network access or host action declaration; sandbox tokens and CSP sources stay unchanged, and the bridge hash is repinned with its script.

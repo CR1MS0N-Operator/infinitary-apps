@@ -38,11 +38,15 @@ The first mate's `own-theme` line (`src/shared/themeActions.ts`) saves it under 
   A theme saves under `own-<words>`, worked out from its name as an ambient style's is, so asking again under the same name changes that theme.
   The `theme` line wears a saved theme by its id.
 - **Removing.**
-  `remove` takes a name or id; a window wearing the removed theme keeps its base.
+  `remove` takes a name or id; every computer wearing the removed theme wears its base.
+- **Saving wears nothing.**
+  `own-theme` is the first mate's own setting and saves only; the `theme` line, a window setting, wears a saved theme on the computer named.
 
-Settings → Appearance → Theme shows the saved themes under Yours, after the built-in ones, in the same group of tiles.
-Remove under them takes away the theme worn, and Describe your own puts the start of an ask in the message box.
-`app_state`'s `theme.own-theme` read answers one saved theme whole.
+The saved themes are one list with the person's own styles, kept by the first mate's computer in its `own-color-themes` row and shown by every window (`docs/view.md`, "Your own styles and themes").
+Each computer wears its own pick of them.
+Settings → Appearance → Theme shows the saved themes under Yours, after the built-in ones, in the same group of tiles, with a line saying they are on every computer and that removing one takes it off all of them.
+Remove under them takes away the theme worn, on every computer, and Describe your own puts the start of an ask in the message box.
+`app_state`'s `theme.own-theme` read answers one saved theme whole from that one list.
 
 ## Working out the tokens
 

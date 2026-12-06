@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "browser-stage-at-rest-carriers",
+      "reason": "The browser tests' stageAtRest now also waits for an animation on anything carrying the card layer, such as the overlay panel's entrance that a change of direction replays, so the overlay width test no longer reads the right-to-left card a pixel short; only tests change."
+    }
+  ]
+}

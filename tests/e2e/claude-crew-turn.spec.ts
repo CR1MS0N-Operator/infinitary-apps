@@ -2,7 +2,7 @@ import { existsSync, readdirSync, readFileSync, rmSync } from "node:fs";
 import { basename, join } from "node:path";
 import { expect, test } from "@playwright/test";
 import { reportSummary } from "@shared/feed";
-import { launchClaudeCrew } from "./claudeCrew";
+import { CLAUDE_CREW_ACCOUNT, launchClaudeCrew } from "./claudeCrew";
 import { claudeQueued } from "./claudeSeat";
 import {
   CLAUDE_CREW_PROMPT_MARKER,
@@ -14,6 +14,7 @@ import {
 import { cardBody, observeBody } from "./frames";
 import type { LaunchedApp } from "./launch";
 import {
+  claudeAccountFolder,
   claudeDefaultStore,
   MOCK_CLAUDE_API_KEY,
   mockClaudeKeychainLookups,
@@ -171,10 +172,12 @@ test("a Claude crew turn shows its card, takes a mid-turn steer, and remains rea
       expect(headers.authorization).toBeUndefined();
     }
 
-    // Its transcript is in the throwaway HOME's config dir, where the stub
-    // pointed it.
-    expect(existsSync(join(claudeDefaultStore(homeDir), "projects"))).toBe(true);
-    expect(readdirSync(join(claudeDefaultStore(homeDir), "projects")).length).toBeGreaterThan(0);
+    // Its transcript is in the account's own folder in the throwaway HOME,
+    // the folder the app named, and none is in the Terminal's.
+    const own = join(claudeAccountFolder(homeDir, CLAUDE_CREW_ACCOUNT), "projects");
+    expect(existsSync(own)).toBe(true);
+    expect(readdirSync(own).length).toBeGreaterThan(0);
+    expect(existsSync(join(claudeDefaultStore(homeDir), "projects"))).toBe(false);
 
     // Every Keychain lookup went through the shim, and every one named the
     // service a set CLAUDE_CONFIG_DIR suffixes - never the bare item that
@@ -220,7 +223,7 @@ test("a Claude crew turn shows its card, takes a mid-turn steer, and remains rea
     expect(copies).toHaveLength(1);
     const sessionId = basename(copies[0] ?? "", ".jsonl");
 
-    const projects = join(claudeDefaultStore(homeDir), "projects");
+    const projects = join(claudeAccountFolder(homeDir, CLAUDE_CREW_ACCOUNT), "projects");
     const clientFiles = readdirSync(projects)
       .map((dir) => join(projects, dir, `${sessionId}.jsonl`))
       .filter((file) => existsSync(file));

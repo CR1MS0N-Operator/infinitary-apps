@@ -119,7 +119,9 @@ export function lintFixtureOwners(files: string[]): FixtureOwnerDiagnostic[] {
         return /^(?:homeDir|userDataDir|dataDir)$/.test(node.name.text);
       if (
         ts.isCallExpression(node) &&
-        !/^(?:join|resolve|dirname|claudeDefaultStore)$/.test(calleeName(node.expression))
+        !/^(?:join|resolve|dirname|claudeDefaultStore|claudeAccountFolder)$/.test(
+          calleeName(node.expression),
+        )
       )
         return false;
       return ts.forEachChild(node, (child) => homePath(child, seen)) ?? false;

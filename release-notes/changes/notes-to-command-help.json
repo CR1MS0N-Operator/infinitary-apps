@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "notes-to-command-help",
+      "reason": "Internal crewmate instruction trim (INF-9559 piece E): moves the keep-a-job paragraph into infinitary-stops-axi help, the secrets ask/place/--how details into infinitary-secrets-axi help, and the build-comparison steps to the top of self-map.json, leaving one-sentence pointers in the per-task notes; people using the app notice nothing."
+    }
+  ]
+}

@@ -1,9 +1,16 @@
-import { posix } from "node:path";
-import { describe, expect, it, vi } from "vitest";
+import { spawnSync } from "node:child_process";
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { createRequire } from "node:module";
+import { tmpdir } from "node:os";
+import { join, posix } from "node:path";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { runJobNames } from "./helpers/ciJobNames";
 import {
+  githubScript,
+  hookedClient,
   loadYamlFile,
   read,
+  root,
   type WorkflowStep as Step,
   workflowString,
   workflowValue,
@@ -113,13 +120,19 @@ describe("local packaging identity (electron-builder.dev.yml)", () => {
     // One group for every run, so a newer push waits instead of starting beside it.
     expect(main.concurrency.group).not.toContain("${{");
     expect(main.concurrency["cancel-in-progress"]).toBe(false);
-    // Each job but the swept batch's sort and its covered mark (INF-2430's
-    // plan, piece 3; tests/batch.test.ts holds them), the outside merge's
+    // Each job but the swept batch's sort and its covered and partly covered
+    // marks (INF-2430's plan, piece 3; tests/batch-pull.test.ts holds them), the outside merge's
     // stop (INF-6982; held below) and the last job that dispatches the alpha
     // cut (INF-3738; tests/main-alpha-proof.test.ts holds it) only calls a
     // check, so a full run is exactly those checks.
     const own = Object.entries(main.jobs).filter(([, job]) => !job.uses);
-    expect(own.map(([id]) => id).sort()).toEqual(["alpha", "covered", "outside", "sort"]);
+    expect(own.map(([id]) => id).sort()).toEqual([
+      "alpha",
+      "covered",
+      "outside",
+      "partial",
+      "sort",
+    ]);
     const calls = Object.values(main.jobs)
       .filter((job) => job.uses)
       .map((job) => job.uses);
@@ -404,5 +417,426 @@ describe("local packaging identity (electron-builder.dev.yml)", () => {
         return matches ? !excluded : included;
       }, false);
     expect(files.some(selected)).toBe(runs);
+  });
+});
+
+// INF-8458's fix, the captain's pick "Both: rerun less often, and confirm what
+// still reruns": main check #109 reran a batch's exact version and turned red
+// on one browser test's one-off miss, which the batch's own confirm would
+// have run again. Main's full check now confirms a failed Linux test group's
+// failed files, three rounds, in the group's own job, so its run, main's
+// green mark and the alpha read a confirmed group as passed.
+describe("main's confirm of a failed Linux test group", () => {
+  type GroupStep = Step & { shell?: string; "continue-on-error"?: boolean | string };
+  const verify = loadYamlFile(".github/workflows/verify.yml") as {
+    jobs: Record<string, { steps: GroupStep[] }>;
+  };
+  const steps = verify.jobs["linux-tests"]?.steps ?? [];
+  const tests = steps.find((step) => step.id === "tests");
+  const reader = steps.find((step) => step.id === "confirm-read");
+  const confirm = steps.find((step) => step.name === "Confirm the failed test files, three rounds");
+  const callWith = (file: string, job: string) =>
+    ((
+      loadYamlFile(`.github/workflows/${file}`) as {
+        jobs: Record<string, { with?: Record<string, unknown> }>;
+      }
+    ).jobs[job]?.with ?? {}) as Record<string, unknown>;
+  // The browser group's failure on main check #109, as Vitest printed it.
+  const FILE = "tests/browser/card-overlay-width.test.tsx";
+  const failedLog = [
+    ` FAIL  |browser| ${FILE} > the tradeoff card in a right-to-left window > keeps its trailing air`,
+    "AssertionError: expected 15 to be 16 // Object.is equality",
+    "",
+    " Test Files  1 failed | 225 passed (226)",
+    "      Tests  1 failed | 1386 passed (1387)",
+  ].join("\n");
+
+  /** The reader step's own script, run as GitHub runs it, on a test log. */
+  const readLog = (log: string) => {
+    const folder = mkdtempSync(join(tmpdir(), "main-confirm-"));
+    const env = {
+      ...process.env,
+      LOG: join(folder, "linux-tests.log"),
+      GITHUB_OUTPUT: join(folder, "output"),
+    };
+    writeFileSync(env.LOG, log);
+    writeFileSync(env.GITHUB_OUTPUT, "");
+    const ran = spawnSync("bash", ["-e", "-c", reader?.run ?? "exit 9"], {
+      cwd: root,
+      env,
+      encoding: "utf8",
+    });
+    const output = readFileSync(env.GITHUB_OUTPUT, "utf8");
+    rmSync(folder, { recursive: true, force: true });
+    return { status: ran.status, stdout: ran.stdout, output };
+  };
+
+  it("runs only for main's call, once a test group failed, and lets the confirm decide the group", () => {
+    expect(callWith("main.yml", "verify").confirm_in_group).toBe(true);
+    expect(callWith("batch-checks.yml", "sweep")).not.toHaveProperty("confirm_in_group");
+    // The tests' own failure stands for every other caller, and the log it keeps reaches the reader.
+    expect(
+      workflowString(String(tests?.["continue-on-error"]), { inputs: { confirm_in_group: true } }),
+    ).toBe("true");
+    for (const inputs of [{ confirm_in_group: false }, {}])
+      expect(workflowString(String(tests?.["continue-on-error"]), { inputs })).toBe("false");
+    expect(tests?.shell).toBe("bash");
+    expect(tests?.run).toMatch(/\| tee "\$RUNNER_TEMP\/linux-tests\.log"$/);
+    expect(workflowString(reader?.env?.LOG ?? "", { runner: { temp: "/tmp/runner" } })).toBe(
+      "/tmp/runner/linux-tests.log",
+    );
+    const ran = (step: GroupStep | undefined, inputs: object, outcomes: Record<string, string>) =>
+      workflowValue(step?.if ?? "", {
+        inputs,
+        steps: Object.fromEntries(
+          Object.entries(outcomes).map(([id, outcome]) => [id, { outcome }]),
+        ),
+      });
+    const main = { confirm_in_group: true };
+    expect(ran(reader, main, { tests: "failure" })).toBe(true);
+    expect(ran(confirm, main, { tests: "failure", "confirm-read": "success" })).toBe(true);
+    // A passing group, a log the reader could not answer, or any other caller confirms nothing.
+    expect(ran(reader, main, { tests: "success" })).toBe(false);
+    expect(ran(confirm, main, { tests: "failure", "confirm-read": "failure" })).toBe(false);
+    expect(ran(reader, { confirm_in_group: false }, { tests: "failure" })).toBe(false);
+    // The confirm runs the files the reader named through the swept batch's confirm.
+    expect(
+      workflowString(confirm?.env?.FILES ?? "", {
+        steps: { "confirm-read": { outputs: { files: FILE } } },
+      }),
+    ).toBe(FILE);
+    expect(confirm?.run?.split("\n")[0]).toBe('node scripts/batch-confirm.ts --files "$FILES"');
+  });
+
+  it("reads the failed test files from the group's log, and keeps the group failed when no rerun answers it", () => {
+    const failed = readLog(failedLog);
+    expect(failed.status).toBe(0);
+    expect(failed.output).toBe(`files=${FILE}\n`);
+    // A run its time limit stopped never printed Vitest's closing summary.
+    const stopped = readLog(failedLog.split("\n").slice(0, 2).join("\n"));
+    expect(stopped.status).toBe(1);
+    expect(stopped.stdout).toContain("::error title=The tests did not finish::");
+    expect(stopped.output).toBe("");
+    // A run that failed with no failed file named, such as a setup error.
+    const unnamed = readLog(" Test Files  226 passed (226)\n      Tests  1387 passed (1387)\n");
+    expect(unnamed.status).toBe(1);
+    expect(unnamed.stdout).toContain("::error title=No failed test file::");
+  });
+});
+
+// The same fix: the sort writes why it sorted the push to the run's summary,
+// so a full check such as main check #108's says why it ran.
+describe("main's sort saying why", () => {
+  it("writes its reason to the run's summary and a notice", async () => {
+    const main = loadYamlFile(".github/workflows/main.yml") as {
+      jobs: Record<string, { steps: Step[] }>;
+    };
+    const sort = main.jobs.sort?.steps.find((step) => step.id === "sort");
+    const run = async (eventName: string) => {
+      const said: string[] = [];
+      const outputs: Record<string, string> = {};
+      const summary = {
+        addHeading: (text: string) => (said.push(text), summary),
+        addRaw: (text: string) => (said.push(text), summary),
+        write: async () => {},
+      };
+      const core = {
+        summary,
+        info: () => undefined,
+        notice: (text: string) => said.push(`notice: ${text}`),
+        warning: (text: string) => said.push(`warning: ${text}`),
+        setOutput: (name: string, value: string) => {
+          outputs[name] = value;
+        },
+      };
+      // A commit GitHub names no merged pull request for.
+      const github = hookedClient({
+        rest: {
+          repos: { listPullRequestsAssociatedWithCommit: async () => ({ data: [] }) },
+        },
+      });
+      const context = {
+        eventName,
+        repo: { owner: "example", repo: "project" },
+        sha: "a".repeat(40),
+      };
+      await githubScript(String(sort?.with?.script), [
+        "require",
+        "core",
+        "github",
+        "context",
+        "process",
+      ])(createRequire(import.meta.url), core, github, context, {
+        env: { GITHUB_WORKSPACE: root, TREE: "b".repeat(40) },
+      });
+      return { said, outputs };
+    };
+    const pushed = await run("push");
+    const reason = "GitHub named no pull request this commit merged, so main's full check runs.";
+    expect(pushed.said).toEqual([`notice: ${reason}`, "How this push was sorted", reason]);
+    expect(pushed.outputs.kind).toBe("full");
+    const requested = await run("workflow_dispatch");
+    expect(requested.said).toContain("A check started by hand runs the full check.");
+    expect(requested.outputs.kind).toBe("full");
+  });
+});
+
+// The velocity review's fix 3, the captain's pick "Let main's sort step
+// wait out GitHub errors for up to 10 minutes": main run 117's sort read
+// "Server Error" once and ran the full check, and its alpha every journey.
+describe("main's sort waiting out GitHub not answering", () => {
+  const main = loadYamlFile(".github/workflows/main.yml") as {
+    jobs: Record<string, { steps: Step[] }>;
+  };
+  const script = String(main.jobs.sort?.steps.find((step) => step.id === "sort")?.with?.script);
+  const serverError = () =>
+    Object.assign(new Error("Server Error"), {
+      status: 502,
+      request: {
+        method: "GET",
+        url: "https://api.github.com/repos/infinitary-labs/infinitary-apps/commits/d20501875f7fe1b4f3439e20e1453fae4cd3a74c/pulls",
+      },
+    });
+  // A task's own pull request merged straight to main: no batch, so the
+  // sort answers from this one read.
+  const pulls = [
+    {
+      number: 512,
+      merge_commit_sha: "d20501875f7fe1b4f3439e20e1453fae4cd3a74c",
+      head: { ref: "inf/fix-footer", repo: { full_name: "infinitary-labs/infinitary-apps" } },
+      base: { ref: "main", repo: { full_name: "infinitary-labs/infinitary-apps" } },
+    },
+  ];
+
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  /** The sort step as github-script runs it, its pull request read failing `failures` times; answers the sort's notices and outputs. */
+  async function sortWith(failures: number) {
+    vi.useFakeTimers({ toFake: ["setTimeout", "Date"] });
+    let asked = 0;
+    const github = hookedClient({
+      rest: {
+        repos: {
+          listPullRequestsAssociatedWithCommit: async () => {
+            asked++;
+            if (asked <= failures) throw serverError();
+            return { status: 200, data: pulls };
+          },
+        },
+      },
+    });
+    const notices: string[] = [];
+    const outputs: Record<string, string> = {};
+    const summary = {
+      addHeading: () => summary,
+      addRaw: () => summary,
+      write: async () => summary,
+    };
+    const core = {
+      info: () => undefined,
+      warning: () => undefined,
+      notice: (line: string) => notices.push(line),
+      setOutput: (name: string, value: string) => (outputs[name] = value),
+      summary,
+    };
+    const context = {
+      eventName: "push",
+      sha: "d20501875f7fe1b4f3439e20e1453fae4cd3a74c",
+      repo: { owner: "infinitary-labs", repo: "infinitary-apps" },
+    };
+    const run = githubScript(script, ["require", "github", "context", "core", "process"])(
+      createRequire(import.meta.url),
+      github,
+      context,
+      core,
+      { env: { GITHUB_WORKSPACE: root, TREE: "7662c68ca88adf3b1b9ea674ac65e07d3e1ec9e0" } },
+    );
+    // The step imports its scripts from disk, so each 30-second pause is
+    // taken at once only after the real loader had its turn.
+    let done = false;
+    void run.finally(() => (done = true));
+    while (!done) {
+      await new Promise((next) => setImmediate(next));
+      await vi.advanceTimersByTimeAsync(30_000);
+    }
+    await run;
+    return { notices, outputs, asked };
+  }
+
+  it("asks again until GitHub answers, then sorts the push by that answer", async () => {
+    const sorted = await sortWith(19);
+    expect(sorted.asked).toBe(20);
+    expect(sorted.notices).toEqual([
+      "This push merged pull request #512, which is no batch pull request, so main's full check runs.",
+    ]);
+  });
+
+  it("runs the full check once GitHub has not answered for 10 minutes", async () => {
+    const sorted = await sortWith(Number.POSITIVE_INFINITY);
+    // Asked at 0s and every 30s through 600s.
+    expect(sorted.asked).toBe(21);
+    expect(sorted.notices).toEqual([
+      "The push could not be sorted, so the full check runs: GitHub still gave HTTP 502 for GET https://api.github.com/repos/infinitary-labs/infinitary-apps/commits/d20501875f7fe1b4f3439e20e1453fae4cd3a74c/pulls after 600s of waiting; it is not answering.",
+    ]);
+    expect(sorted.outputs.kind).toBe("full");
+  });
+});
+
+// The plan the captain approved on INF-9670 ("Main reruns only the
+// non-journey lanes the batch did not pass on the first try"): batch run
+// 47594742496 changed batch-checks.yml, and Browser tests (Linux) and App
+// journeys (Linux; serial group 2/6) passed only on its confirm, so main
+// check 130 ran its whole full check and alpha.130 every journey.
+describe("main's check of a push a batch partly covered", () => {
+  const batch = JSON.parse(read("tests/fixtures/batch-runs/run-47594742496.json")) as {
+    run: { id: number; head_sha: string } & Record<string, unknown>;
+    tree: string;
+    jobs: { name: string }[];
+    pull: {
+      number: number;
+      head: { ref: string; sha: string };
+      changed_files: number;
+      files: { filename: string }[];
+    };
+    main: { sha: string };
+  };
+  const main = loadYamlFile(".github/workflows/main.yml") as {
+    jobs: Record<string, { steps: Step[] }>;
+  };
+  const repository = { full_name: "infinitary-labs/infinitary-apps" };
+
+  /** The sort step as github-script runs it on main check 130's push, reading GitHub's recorded answers. */
+  async function sortPush() {
+    const script = String(main.jobs.sort?.steps.find((step) => step.id === "sort")?.with?.script);
+    const rest = {
+      repos: {
+        listPullRequestsAssociatedWithCommit: async () => ({
+          data: [
+            {
+              number: batch.pull.number,
+              merge_commit_sha: batch.main.sha,
+              head: { ...batch.pull.head, repo: repository },
+              base: { ref: "main", repo: repository },
+            },
+          ],
+        }),
+      },
+      pulls: {
+        get: async () => ({ data: { changed_files: batch.pull.changed_files } }),
+        listFiles: async () => ({ data: batch.pull.files }),
+      },
+      actions: {
+        listWorkflowRuns: async () => ({ data: { workflow_runs: [batch.run] } }),
+        listJobsForWorkflowRun: async () => ({ data: { jobs: batch.jobs } }),
+      },
+    };
+    // The step pages through the client's own wrapped methods.
+    const github: ReturnType<typeof hookedClient<{ rest: typeof rest; paginate: unknown }>> =
+      hookedClient({
+        rest,
+        paginate: async (method: unknown) =>
+          method === github.rest.pulls.listFiles
+            ? batch.pull.files
+            : method === github.rest.actions.listWorkflowRuns
+              ? [batch.run]
+              : batch.jobs,
+      });
+    const outputs: Record<string, string> = {};
+    const summaries: string[] = [];
+    const summary = {
+      addHeading: (text: string) => (summaries.push(text), summary),
+      addRaw: (text: string) => (summaries.push(text), summary),
+      write: async () => summary,
+    };
+    const core = {
+      info: () => undefined,
+      warning: () => undefined,
+      notice: () => undefined,
+      setOutput: (name: string, value: string) => (outputs[name] = value),
+      summary,
+    };
+    const context = {
+      eventName: "push",
+      sha: batch.main.sha,
+      repo: { owner: "infinitary-labs", repo: "infinitary-apps" },
+    };
+    await githubScript(script, ["require", "github", "context", "core", "process"])(
+      createRequire(import.meta.url),
+      github,
+      context,
+      core,
+      { env: { GITHUB_WORKSPACE: root, TREE: batch.tree } },
+    );
+    return { outputs, summaries };
+  }
+
+  it("names the batch run and reruns only Browser tests (Linux), the one lane of main's full check it did not pass on its first try", async () => {
+    const { outputs, summaries } = await sortPush();
+    expect(outputs).toEqual({
+      kind: "partial",
+      batch: "47594742496",
+      pull: "",
+      lanes: '["browser"]',
+      startup: "false",
+    });
+    // The summary lists what main reruns and what the alpha reruns.
+    expect(summaries.join("\n")).toContain(
+      "so main reruns only the lanes it did not pass on its first try: browser; the alpha reruns the journey lanes it did not pass on its first try: linux-serial-2.",
+    );
+
+    // The run shows the batch run's name, Browser tests alone, which
+    // confirms its failed files in its own job as main's full check does, no
+    // startup fixtures, and the alpha cut.
+    const shown = runJobNames("main.yml", {
+      github: { event_name: "push", sha: batch.main.sha },
+      needs: {
+        find: { outputs: { alphas: "[]", waited: "false" } },
+        sort: { outputs },
+        request: {
+          outputs: {
+            lanes: "[]",
+            tests: JSON.stringify([
+              {
+                tests: "Browser tests",
+                projects: "--project browser",
+                shard: 1,
+                shards: 1,
+                chromium: true,
+              },
+            ]),
+            journeys: "[]",
+          },
+        },
+      },
+    });
+    expect(shown).toEqual([
+      "Main push · Alpha cut wait / Main push · Find the alpha cuts to wait for",
+      "Main push · Compare with checked batches",
+      "Main push · Partly covered by batch run 47594742496",
+      "Main push · Desktop checks / Main push · Check verification request",
+      "Main push · Desktop checks / Main push · Browser tests (Linux)",
+      "Main push · Start the alpha cut",
+    ]);
+    const verify = loadYamlFile(".github/workflows/main.yml") as {
+      jobs: Record<string, { with?: Record<string, unknown> }>;
+    };
+    expect(workflowValue(String(verify.jobs.verify?.with?.confirm_in_group), {})).toBe(true);
+  });
+
+  it("runs only the startup fixtures when they are all the batch left, and nothing of verify.yml when it left none of its lanes", () => {
+    const shown = (lanes: string, startup: string) =>
+      runJobNames("main.yml", {
+        github: { event_name: "push", sha: batch.main.sha },
+        needs: {
+          find: { outputs: { alphas: "[]", waited: "false" } },
+          sort: { outputs: { kind: "partial", batch: "47594742496", lanes, startup } },
+        },
+      }).filter((name) => /Desktop checks|Linux startup/.test(name));
+    expect(shown("[]", "true")).toEqual([
+      "Main push · Linux startup / Main push · Automatic startup checks (Linux)",
+    ]);
+    expect(shown("[]", "false")).toEqual([]);
   });
 });

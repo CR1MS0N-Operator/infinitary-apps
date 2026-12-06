@@ -11,7 +11,7 @@ import type { RepetitionNotice, RepetitionOutcome } from "@shared/toolCompletion
 import { updateResumedWords } from "@shared/updateWords";
 import { type CrewmateRestart, crewmateRestartText } from "./crewSession";
 import { keptReportWords, sameAccountWords } from "./outageWakes";
-import type { KindWords, TypedWake, WakeTask } from "./wakes";
+import type { GuidanceUnfit, KindWords, TypedWake, WakeTask } from "./wakes";
 
 export type TurnFacts =
   | {
@@ -59,9 +59,14 @@ export type TurnFacts =
       /** A task lane's guidance spent its attempts and was set aside. */
       kind: "guidance-set-aside";
       task: WakeTask;
-      attempts: number;
+      /** The attempts every row made; absent when the rows made different numbers. */
+      attempts?: number;
       /** The guidance, already capped for a wake. */
       excerpt: string;
+      /** The newest captain's guidance mark among it, which holds the kept merge until it goes back on the lane. */
+      stranded?: number;
+      /** Why some of those words were too long for one order to the computer the task runs on. */
+      unfit?: GuidanceUnfit;
     }
   | {
       /** The quiet watchdog: a streaming turn with no events for this many minutes. */
@@ -176,6 +181,8 @@ export type TurnFacts =
       taskKey: string;
       /** The brief its first turn served, when the record holds it. */
       brief?: string;
+      /** `brief` is a review's served brief after its review section, which the current assignment carries. */
+      reviewRest?: true;
       /** Where the earlier conversation's transcript is saved, on the computer it runs on. */
       earlier?: string;
     };
@@ -214,6 +221,7 @@ export function conversationRestartWake(input: {
   restart: CrewmateRestart;
   taskKey: string;
   brief?: string;
+  reviewRest?: true;
   earlier?: string;
 }): TypedWake {
   const restart =
@@ -230,6 +238,7 @@ export function conversationRestartWake(input: {
       restart,
       taskKey: input.taskKey,
       ...(input.brief ? { brief: input.brief } : {}),
+      ...(input.brief && input.reviewRest ? { reviewRest: true as const } : {}),
       ...(input.earlier ? { earlier: input.earlier } : {}),
     },
     once: conversationRestartOnce(input.restart),
@@ -294,7 +303,8 @@ export const TURN_WORDS: KindWords<TurnFacts> = {
   "task-failed": (facts) =>
     `[fm-op] task ${facts.task.id} "${facts.task.title}" failed: ${facts.error}`,
   "guidance-set-aside": (facts) =>
-    `[fm-op] guidance for task ${facts.task.id} "${facts.task.title}" could not be delivered after ${facts.attempts} attempts and was set aside: ${facts.excerpt}. You can interrupt the task or spawn a follow-up.`,
+    // i18n-exempt: a wake served to the first mate, not shown to a person
+    `[fm-op] guidance for task ${facts.task.id} "${facts.task.title}" could not be delivered${afterAttempts(facts.attempts)} and was set aside: ${facts.excerpt}.${facts.stranded !== undefined ? ` It carried the captain's words under their kept merge approval, so that merge waits until the task's crewmate reads them: your next steer_crewmate message to this task puts back on its lane, ahead of your message, those its computer can take by the time it goes, so send it once the task can take messages again, and never send those words yourself.${facts.unfit === "bare" ? " Some of them, alone, are longer than one order to a computer that runs work can carry, so your message leaves them set aside while the task runs on such a computer: move_task it to this computer, whose orders have no such limit, before that message, or tell the captain their kept merge waits on words such a computer cannot take." : facts.unfit === "context" ? " Some of them were too long for one order to the computer the task runs on with what it carried beside them, such as pending answers listed beside them or the summary rule, or with the way that computer's link frames the order: your message puts back only those the order that would carry them then can take, as a steer into a turn running there carries the words alone, a prompt fits once less rides beside them, and that computer's link frames the order shorter once it speaks a shorter spelling or this app starts again and counts its orders from one, and leaves the rest set aside until a later message finds an order that fits; move_task it to this computer, whose orders have no such limit, if they must go sooner." : ""}` : ""} You can interrupt the task or spawn a follow-up.`,
   "possible-repetition": (facts) =>
     `${POSSIBLE_REPETITION_OPENING}${facts.task.id} "${facts.task.title}": ${facts.notice.toolName} returned the same result ${facts.notice.count} times for the same arguments, and ${REPETITION_OUTCOME_WORDS[facts.notice.outcome]}. First/latest call references: ${JSON.stringify({ first: facts.notice.first, latest: facts.notice.latest })}. Elapsed: ${Math.max(0, facts.notice.latest.at - facts.notice.first.at)} ms. Latest available usage reading (not a total): ${JSON.stringify(facts.usage)}. Missing fields and cost are unknown, not zero. Inspect the task. Repeated tests, rereads and polling may be useful. Judge against the original task before steering or interrupting within its scope. This observation is not a loop verdict or an automatic stop.`,
   quiet: (facts) =>
@@ -317,6 +327,7 @@ export const TURN_WORDS: KindWords<TurnFacts> = {
       restart: facts.restart,
       taskKey: facts.taskKey,
       ...(facts.brief ? { brief: facts.brief } : {}),
+      ...(facts.reviewRest ? { reviewRest: true as const } : {}),
       ...(facts.earlier ? { earlier: facts.earlier } : {}),
     }),
   "turn-resumed": (facts) =>
@@ -331,4 +342,15 @@ function handoverArrivedText(arrived: number, files: number | undefined): string
   if (files !== undefined && arrived >= files)
     return `All ${files} files reached its hand-over folder, verified, but its crewmate was not told about them.`;
   return `${arrived}${files !== undefined ? ` of ${files}` : ""} files reached its hand-over folder before the failure, with no receipt; its crewmate was not told about them.`;
+}
+
+/** A count of delivery attempts in words: "1 attempt", "3 attempts". */
+export function attemptWords(attempts: number): string {
+  return `${attempts} attempt${attempts === 1 ? "" : "s"}`;
+}
+
+/** " after N attempts" for a count, or nothing when set-aside rows made different numbers. */
+export function afterAttempts(attempts: number | undefined): string {
+  // i18n-exempt: words served to the first mate and its operational feed note, never a person's view
+  return attempts === undefined ? "" : ` after ${attemptWords(attempts)}`;
 }

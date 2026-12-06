@@ -58,7 +58,8 @@ import { cardScroller, shownCard, stageAtRest } from "./stack";
  * The fourth test is INF-3060's finding 4, the captain's "an after-merge step
  * names its doer, and app changes go to the first mate": a step that removes
  * an Automation rule names the first mate, the card says so, and the merge
- * files no task for it; the first mate's next turn is handed the step.
+ * files it as a task assigned to the first mate, which no crewmate starts;
+ * the first mate's next turn is handed the step by that task's key.
  */
 
 const DASHBOARD_FEED_TITLE = "Send the meter feed to the dashboard";
@@ -272,9 +273,25 @@ for (const variant of ["steps", "none", "waits", "firstmate"] as const) {
           startPolicy: "when-ready",
         });
       } else if (variant === "firstmate") {
-        // The merge hands the step to the first mate in its settled wake,
-        // and files no task, so no crewmate starts for it.
-        const handed = afterMergeWords([], [FIRSTMATE_AFTER_MERGE_STEP]);
+        // INF-8221 part 1: the merge files the step as a task assigned to
+        // the first mate, which no crewmate starts, and the settled wake
+        // names it by that task's key.
+        await expect
+          .poll(
+            async () =>
+              (await board()).tasks
+                .filter((row) => row.title === FIRSTMATE_AFTER_MERGE_STEP.title)
+                .map((row) => row.status),
+            { timeout: 45_000 },
+          )
+          .toEqual(["open"]);
+        const row = (await board()).tasks.find(
+          (task) => task.title === FIRSTMATE_AFTER_MERGE_STEP.title,
+        );
+        const handed = afterMergeWords(
+          [],
+          [{ ...FIRSTMATE_AFTER_MERGE_STEP, key: row?.key ?? "" }],
+        );
         await expect
           .poll(
             () =>
@@ -285,11 +302,19 @@ for (const variant of ["steps", "none", "waits", "firstmate"] as const) {
           )
           .toBe(true);
         expect(
-          (await board()).tasks.filter((row) => row.title.startsWith(AFTER_MERGE_TITLE_PREFIX)),
+          (await board()).tasks.filter((task) => task.title.startsWith(AFTER_MERGE_TITLE_PREFIX)),
         ).toEqual([]);
-        expect((await board()).tasks.map((row) => row.title)).not.toContain(
-          FIRSTMATE_AFTER_MERGE_STEP.title,
+        const detail = await page.evaluate(
+          (id) => window.infinitary.tasks.detail(id),
+          row?.id ?? "",
         );
+        // The step waits for nothing, so the merge handed it to the first
+        // mate: open on request, with no start, since no crewmate holds it.
+        expect(detail).toMatchObject({
+          status: "open",
+          startPolicy: "on-request",
+          startedAt: null,
+        });
       } else {
         expect(
           (await board()).tasks.filter((row) => row.title.startsWith(AFTER_MERGE_TITLE_PREFIX)),

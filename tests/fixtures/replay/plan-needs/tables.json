@@ -1,0 +1,28 @@
+{
+  "tasks": [
+    {
+      "id": "e8804001",
+      "title": "Plan the chat export",
+      "kind": "work",
+      "repo_id": "repo-harbor",
+      "status": "active",
+      "start_policy": "on-request",
+      "created_at": 1795194000000,
+      "started_at": 1795197603000,
+      "shape_json": "{\"kind\": \"plan\", \"deliverable\": \"answer\", \"constraints\": [\"read-only\"]}"
+    },
+    {
+      "id": "e8804002",
+      "title": "Plan the 2.4 release and its announcement",
+      "kind": "work",
+      "repo_id": "repo-harbor",
+      "status": "active",
+      "start_policy": "on-request",
+      "created_at": 1795194000000,
+      "started_at": 1795197723000,
+      "shape_json": "{\"kind\": \"plan\", \"deliverable\": \"answer\", \"constraints\": [\"read-only\"]}"
+    }
+  ],
+  "cards": [],
+  "card_messages": []
+}

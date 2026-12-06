@@ -19,3 +19,11 @@ export function publicDigest(
   request?: typeof fetch,
   waiting?: ReadWaiting,
 ): Promise<{ sha256: string; bytes: number; resumedAt: number[] }>;
+export type PublishedDownload =
+  | { key: string; size: number; uploadSeconds: number; readSeconds: number; resumedAt: number[]; error?: undefined }
+  | { key: string; error: string };
+export function publishDownloads(
+  storage: ReleaseStorage,
+  release: { version: string; files: string[]; downloadBase: string },
+  options?: { read?: (url: URL) => Promise<{ sha256: string; resumedAt: number[] }>; now?: () => number },
+): Promise<PublishedDownload[]>;

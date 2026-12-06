@@ -8,5 +8,6 @@
   },
   "filePreparing": "準備中",
   "fileReady": "準備完了",
-  "fileReadyAnnounce": "{name} の準備ができました"
+  "fileReadyAnnounce": "{name} の準備ができました",
+  "fileStaysOnComputer": "このコンピュータに残ります"
 }

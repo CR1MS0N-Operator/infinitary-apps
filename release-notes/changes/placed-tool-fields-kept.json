@@ -1,0 +1,17 @@
+{
+  "entries": [
+    {
+      "id": "placed-tool-fields-kept",
+      "kind": "fix",
+      "area": "crewmates",
+      "title": "A crewmate on another of your computers records its waits and narrows task searches by tag",
+      "body": "When a crewmate working on another of your computers reports that its task waits on other tasks, those waits are now recorded, and a task search it narrows to a tag now answers with that tag. Before, both details were lost on the way to your first mate, so a waiting task showed no wait and the search answered with any tag.",
+      "noPicture": "This changes what reaches the existing task record and task search, not how any view looks.",
+      "noDocsSite": "The docs site already describes waits and task search the same way on every computer.",
+      "provenance": {
+        "origin": "change"
+      }
+    }
+  ],
+  "exclusions": []
+}

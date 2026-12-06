@@ -22,8 +22,7 @@ type CheckRunJson = {
   completed_at?: string | null;
 };
 
-/** A commit status: posted at `created_at`, last changed at `updated_at`. */
-type MacRecoveryJob = {
+type AllocationRecoveryJob = {
   id: number;
   name: string;
   run_id: number;
@@ -33,7 +32,6 @@ type MacRecoveryJob = {
   runner_id?: number | null;
   runner_name?: string | null;
   steps?: unknown[];
-  labels?: string[];
 };
 
 type StatusJson = {
@@ -63,6 +61,17 @@ type SuiteRunJson = {
   head_repository?: RunRepository | null;
   pull_requests?: (Pick<BranchRequest, "number"> & Partial<Pick<BranchRequest, "head">>)[];
 };
+
+/** The events whose runs are a change's own checks: a push to its branch, or its pull request. */
+const CANCELLED_EVENTS = new Set(["push", "pull_request", "pull_request_target"]);
+
+// i18n-exempt: generic GitHub Actions same-attempt allocation-recovery protocol
+const ALLOCATION_RECOVERY_MARKER = "[infinitary-recovery]";
+// i18n-exempt: generic GitHub Actions same-attempt allocation-recovery annotation format
+const ALLOCATION_RECOVERY_NOTICE =
+  /^infinitary-recovered:\s*([0-9]+->[0-9]+(?:\s*,\s*[0-9]+->[0-9]+)*)$/;
+// i18n-exempt: matches GitHub's own annotation for an unplaced hosted runner, never drawn
+const HOSTED_RUNNER_NOT_ACQUIRED = "The job was not acquired by Runner of type hosted";
 
 type RunRepository = { id?: number; full_name?: string };
 
@@ -153,7 +162,7 @@ export class GitHubChecks {
           });
     const recovered =
       change.branch.startsWith(BATCH_BRANCH_PREFIX) && change.number !== undefined
-        ? await this.readMacRecovery(jobs, scoped)
+        ? await this.readAllocationRecovery(jobs, scoped)
         : new Map<number, ForgeCheckState>();
     const read: ForgeCheck[] = [
       ...this.withoutSupersededRuns(jobs, scoped, recovered),
@@ -192,6 +201,42 @@ export class GitHubChecks {
         workflowRuns !== null &&
         (workflowRuns.total_count ?? workflows.length) <= workflows.length,
     };
+  }
+
+  /**
+   * Cancel the workflow runs still queued or running at the closed change's version on its own
+   * branch of its own repository, which a push to it or its pull request started, through
+   * `cancel`, which settles quietly for a run GitHub says finished meanwhile. The branch, not the
+   * pull request link, decides: GitHub lists a run's pull requests only while they are open.
+   * Every run is tried before a refusal throws.
+   */
+  async cancel(change: ForgeChange, cancel: (run: number) => Promise<void>): Promise<void> {
+    const listed = (await this.options.read(
+      `${this.options.repoPath}/actions/runs?head_sha=${encodeURIComponent(change.headSha)}&per_page=100`,
+    )) as { workflow_runs?: SuiteRunJson[] } | null;
+    const source = this.options.source.toLowerCase();
+    const runs = (listed?.workflow_runs ?? []).filter(
+      (run) =>
+        CANCELLED_EVENTS.has(run.event) &&
+        run.head_branch === change.branch &&
+        (!run.head_repository?.full_name || run.head_repository.full_name.toLowerCase() === source),
+    );
+    const refused: string[] = [];
+    for (const run of runs) {
+      if (run.status === "completed" || run.id === undefined) continue;
+      try {
+        await cancel(run.id);
+      } catch (caught) {
+        if (isSignInForgeFailure(caught)) throw caught;
+        refused.push(caught instanceof Error ? caught.message : String(caught));
+      }
+    }
+    if (refused.length)
+      throw new ForgeError(
+        "refused",
+        // i18n-exempt: the host's own refusal, kept beside the Activity line that names it
+        `${this.options.place} did not cancel ${refused.length} of the runs: ${refused.join("; ")}`,
+      );
   }
 
   /**
@@ -283,104 +328,106 @@ export class GitHubChecks {
     return { runs: matched, ambiguous };
   }
 
-  private async readMacRecovery(jobs: CheckRunJson[], workflows: SuiteRunJson[]) {
+  /**
+   * Same-attempt hosted-runner allocation recovery (docs/forge.md, "A held batch").
+   * Any project's same-repository batch pull request workflow can retry an unplaced
+   * hosted job in the same attempt and declare each replacement from a passing job
+   * whose name contains `[infinitary-recovery]` via an annotation
+   * `infinitary-recovered: <originalId>-><replacementId>[,...]`.
+   */
+  private async readAllocationRecovery(jobs: CheckRunJson[], workflows: SuiteRunJson[]) {
     const states = new Map<number, ForgeCheckState>();
-    // i18n-exempt: exact GitHub Actions job-name protocol
-    const batch = "Merge batch · Batch checks / Merge batch · ";
-    // i18n-exempt: exact GitHub Actions job-name protocol
-    const sweep = `${batch}Desktop checks / Merge batch · `;
-    // i18n-exempt: exact GitHub Actions job-name protocol
-    const retry = `${batch}Hosted Mac allocation retry / Merge batch · `;
+    const repo = this.options.repoPath.slice("/repos/".length).toLowerCase();
     for (const run of workflows) {
       if (
-        run.path !== ".github/workflows/batch-pull-request.yml" ||
         run.event !== "pull_request" ||
         !run.id ||
         !run.run_attempt ||
-        run.head_repository?.full_name?.toLowerCase() !==
-          this.options.repoPath.slice("/repos/".length).toLowerCase()
+        run.head_repository?.full_name?.toLowerCase() !== repo
       )
         continue;
       const suite = jobs.filter(
         (job) => job.check_suite?.id === run.check_suite_id && job.app?.slug === "github-actions",
       );
-      const cancelled = suite.filter(
-        (job) =>
-          job.id &&
-          job.conclusion === "cancelled" &&
-          job.name.startsWith(sweep) &&
-          /^(?:Native tests, replay and package \(Mac\)|Parallel journeys \(Mac; group [1-4]\/4\))$/.test(
-            job.name.slice(sweep.length),
-          ),
-      );
-      if (
-        !cancelled.length ||
-        !suite.some(
-          (job) =>
-            // i18n-exempt: exact GitHub Actions job name
-            job.name === `${batch}Read the batch for Mac allocation recovery` &&
-            job.conclusion === "success",
-        )
-      )
-        continue;
-      const attempt = await this.options.pages<MacRecoveryJob>(
+      const cancelled = suite.filter((job) => job.id && job.conclusion === "cancelled");
+      if (!cancelled.length) continue;
+      const completed = run.status === "completed";
+      if (completed && run.conclusion !== "success" && run.conclusion !== "failure") continue;
+      const proofChecks = completed
+        ? suite.filter(
+            (job) =>
+              job.id &&
+              job.status === "completed" &&
+              job.conclusion === "success" &&
+              job.name.includes(ALLOCATION_RECOVERY_MARKER),
+          )
+        : [];
+      if (completed && !proofChecks.length) continue;
+      const attempt = await this.options.pages<AllocationRecoveryJob>(
         `${this.options.repoPath}/actions/runs/${run.id}/attempts/${run.run_attempt}/jobs`,
-        (page) => (page as { jobs?: MacRecoveryJob[] }).jobs ?? [],
+        (page) => (page as { jobs?: AllocationRecoveryJob[] }).jobs ?? [],
       );
       if (!attempt.complete) continue;
       const current = attempt.items.filter(
         (job) => job.run_id === run.id && job.run_attempt === run.run_attempt,
       );
-      const verdict = current.find(
-        (job) =>
-          job.conclusion === "success" &&
-          job.status === "completed" &&
-          // i18n-exempt: exact GitHub Actions job-name protocol
-          job.name.startsWith(`${batch}Batch passed (`),
-      );
-      const proof = current.find(
-        (job) =>
-          job.status === "completed" &&
-          job.conclusion === "success" &&
-          // i18n-exempt: exact GitHub Actions job-name protocol
-          job.name.startsWith(`${batch}Hosted Mac allocation recovered `),
-      );
-      const ids =
-        / recovered \[([0-9]+(?:,[0-9]+)*)\]$/.exec(proof?.name ?? "")?.[1]?.split(",") ?? [];
+      const byId = new Map(current.map((job) => [job.id, job]));
+      const replacements = new Map<number, number>();
+      if (completed) {
+        for (const proofCheck of proofChecks) {
+          const proof = proofCheck.id === undefined ? undefined : byId.get(proofCheck.id);
+          if (
+            proof?.status !== "completed" ||
+            proof.conclusion !== "success" ||
+            !proof.name.includes(ALLOCATION_RECOVERY_MARKER)
+          )
+            continue;
+          const notices = await this.options.pages<{ message?: string }>(
+            `${this.options.repoPath}/check-runs/${proof.id}/annotations`,
+            (page) => (Array.isArray(page) ? page : []),
+          );
+          if (!notices.complete) continue;
+          for (const { message } of notices.items) {
+            const match = ALLOCATION_RECOVERY_NOTICE.exec(message?.trim() ?? "");
+            if (!match?.[1]) continue;
+            for (const pair of match[1].split(",")) {
+              const [origRaw, repRaw] = pair.trim().split("->");
+              const originalId = Number(origRaw);
+              const replacementId = Number(repRaw);
+              const replacement = byId.get(replacementId);
+              if (
+                replacement &&
+                replacement.id !== originalId &&
+                replacement.id !== proof.id &&
+                !replacement.name.includes(ALLOCATION_RECOVERY_MARKER) &&
+                replacement.status === "completed" &&
+                replacement.conclusion === "success"
+              )
+                replacements.set(originalId, replacement.id);
+            }
+          }
+        }
+      }
       for (const candidate of cancelled) {
-        const original = current.find(
-          (job) => job.id === candidate.id && job.name === candidate.name,
-        );
+        const original = candidate.id === undefined ? undefined : byId.get(candidate.id);
         if (
-          original?.status !== "completed" ||
+          original?.name !== candidate.name ||
+          original.status !== "completed" ||
           original.conclusion !== "cancelled" ||
           original.runner_id ||
           original.runner_name ||
-          original.steps?.length !== 0 ||
-          !original.labels?.some((label) => label.startsWith("macos-"))
+          original.steps?.length !== 0
         )
           continue;
-        const replacement = current.find(
-          (job) => job.name === `${retry}${original.name.slice(sweep.length)}`,
-        );
-        const passed =
-          run.status === "completed" &&
-          (run.conclusion === "success" || run.conclusion === "failure") &&
-          verdict !== undefined &&
-          ids.includes(String(original.id)) &&
-          replacement?.status === "completed" &&
-          replacement.conclusion === "success";
-        if (!passed && run.status === "completed") continue;
+        const passed = completed && replacements.has(original.id);
+        if (completed && !passed) continue;
         const annotations = await this.options.pages<{ message?: string }>(
           `${this.options.repoPath}/check-runs/${original.id}/annotations`,
           (page) => (Array.isArray(page) ? page : []),
         );
         if (
           annotations.complete &&
-          annotations.items.some(({ message }) =>
-            // i18n-exempt: matches the provider’s annotation, never drawn
-            message?.startsWith("The job was not acquired by Runner of type hosted"),
-          )
+          annotations.items.some(({ message }) => message?.startsWith(HOSTED_RUNNER_NOT_ACQUIRED))
         )
           states.set(original.id, passed ? "success" : "pending");
       }

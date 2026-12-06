@@ -3,6 +3,7 @@ import type Database from "better-sqlite3";
 import { expect, it } from "vitest";
 import { freshDatabase } from "../../../tests/helpers/database";
 import { outsideCensus } from "../../../tests/helpers/statementCheck";
+import { KeptTaskRecords } from "../storage/keptTaskRecords";
 import { seedTask } from "../tasks/seedTask";
 import { TaskService } from "../tasks/taskService";
 import { askEndingOf } from "./askEnding";
@@ -104,9 +105,11 @@ it.each(["close", "choice"] as const)(
         status: "ready",
         createdAt: ++clock,
       };
-      // No listLive, board read or outer projection primes the cold read.
+      // No listLive, board read, outer projection or record the seeding kept
+      // primes the cold read.
       const respond = () =>
         ending.captainResponded(card, response, response === "choice" ? "keep" : undefined);
+      KeptTaskRecords.of(db).forgetAll();
       const reads = readsDuring(db, respond);
       const accepted = groups[0]!.map((id) => tasks.capture.getAsk(id));
       const samplesMs: number[] = [];

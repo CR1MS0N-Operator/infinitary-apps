@@ -1,0 +1,14 @@
+{
+  "entries": [
+    {
+      "id": "everyday-model-names",
+      "kind": "fix",
+      "title": "A task you ask to run on a model by its everyday name starts on that model",
+      "body": "Ask for work on a model by the name you know it by, such as \"Neon\", and your first mate now finds the model whose name fits, even one you have not put in a level, and the task starts on it. Before, a model in no level waited unless you gave its exact id. When two models fit the name equally, your first mate asks which one you meant.",
+      "area": "firstmate",
+      "noPicture": "Nothing on screen changes; the task now starts on the model you named instead of waiting.",
+      "noDocsSite": "The docs site already says you can name the model for a task in your own words; this makes that work for models in no level, so no page needs to change.",
+      "provenance": { "origin": "change" }
+    }
+  ]
+}

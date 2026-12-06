@@ -1,0 +1,18 @@
+{
+  "entries": [
+    {
+      "id": "card-body-room",
+      "kind": "improvement",
+      "title": "Cards with files and many buttons keep room for their words",
+      "body": "When a card's words would scroll, its files fold to one row that names them, with Show all and Save all. You asked shares one row with its message, and the count and Decline move beside the reply field when the buttons would need two rows. The top line of scrolled words fades instead of being cut.",
+      "area": "cards",
+      "picture": {
+        "dark": "card-body-room-dark.webp",
+        "light": "card-body-room-light.webp",
+        "alt": "A decision card with three files folded to one named row, You asked beside its message, and the count and Decline beside the reply field"
+      },
+      "docsSite": ["cards-and-decisions"],
+      "provenance": { "origin": "change" }
+    }
+  ]
+}

@@ -58,7 +58,7 @@ const SEPARATOR = "\n\n";
 export function batchDescription(
   entries: readonly BatchEntry[],
   limits: BatchLimits,
-  /** The title of a held batch's fix its early run carries last, not approved yet (`OpenBatch.trial`). */
+  /** The title of a held batch's fix its early run carries last, not approved yet (`repairSet.fixes[].trial`). */
   fix?: string,
   /** The sentence naming the outside pull requests the batch carries (`BATCH_DESCRIPTION_WORDS.outside`). */
   outside?: string,

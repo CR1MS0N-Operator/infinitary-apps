@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "refusal-carries-what-passes",
+      "reason": "Internal repo rule: records the refusal principle in docs/principles.md and AGENTS.md, updates the weekly reach audit in docs/agents-reach.md, and adds the offline scripts/refusal-counts.ts audit script; nothing a person sees changes."
+    }
+  ]
+}

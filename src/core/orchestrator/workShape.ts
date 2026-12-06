@@ -251,9 +251,6 @@ export function workShape(
       ...(unsafeDataReader ? { unsafe_data_reader: true } : {}),
       ...(inFolder ? { in_place: { folder: true as const } } : {}),
       ...(ask?.skipped_plan_because ? { skipped_plan_because: ask.skipped_plan_because } : {}),
-      ...(inherited?.issue
-        ? { issue: { number: inherited.issue.number, url: inherited.issue.url } }
-        : {}),
       escalate_from: escalation.stamp.from,
       escalation: escalation.stamp,
     };
@@ -274,21 +271,11 @@ export function workShape(
     ...(ask?.runs_on_ask?.trim() ? { runs_on_ask: ask.runs_on_ask.trim() } : {}),
     ...(ask?.placement_requirements ? { placement_requirements: ask.placement_requirements } : {}),
     ...(ask?.internal_step ? { internal_step: true } : {}),
+    ...(ask?.doer ? { doer: ask.doer } : {}),
     ...(ask?.unsafe_data_reader ? { unsafe_data_reader: true } : {}),
     ...(ask?.in_folder ? { in_place: { folder: true as const } } : {}),
     ...(ask?.skipped_plan_because ? { skipped_plan_because: ask.skipped_plan_because } : {}),
-    ...issueFromBasis(tasks, basis),
   };
-}
-
-/**
- * The outside issue a task built on another carries (docs/agents-reach.md,
- * "A reader's Build rows"): its basis's issue, a fact for the intake round
- * that closes nothing by itself.
- */
-function issueFromBasis(tasks: TaskService, basis: string | undefined): Pick<WorkShape, "issue"> {
-  const issue = basis ? tasks.resolve(basis)?.shape?.issue : undefined;
-  return issue ? { issue: { number: issue.number, url: issue.url } } : {};
 }
 
 /**
@@ -519,7 +506,7 @@ export function sourceFacts(
     : [];
   // The choice, the answers and the body all come off that one card, so a
   // later card on the task never lends the builder its choice instead.
-  const resolution = card ? cards.newestResolutionForTask(basis.id, card.id) : undefined;
+  const resolution = card ? cards.newestResolutionForTask(basis.id, card.id, true) : undefined;
   const offer = resolution?.offer ?? resolution?.card;
   const choice = offer?.actions.find((entry) => entry.id === resolution?.action)?.label;
   // Current submissions on that card (actions or replies) supersede
@@ -553,7 +540,7 @@ export function sourceFacts(
   return {
     key: basis.key || basis.id,
     taskId: basis.id,
-    title: servedTaskTitle(basis, options.tasks.graph.discoveredOrigins(basis.id), "line"),
+    title: servedTaskTitle(basis, options.tasks.graph, "line"),
     ...(basis.intent?.userWords ? { userWords: basis.intent.userWords } : {}),
     ...(basis.outcome ? { outcome: basis.outcome } : {}),
     ...(result ? { result: result.value } : {}),
@@ -567,6 +554,7 @@ export function sourceFacts(
     ...(keptRef ? { keptRef } : {}),
     ...(thread.length > 0 ? { thread } : {}),
     ...(choice ? { choice: mark(choice) } : {}),
+    ...(choice && resolution?.by === "host" ? { automatic: true as const } : {}),
     ...(answers ? { answers } : {}),
     ...(carried.length > 0 ? { carried } : {}),
   };
@@ -662,8 +650,8 @@ export function handOffShape(
 
 /**
  * The hidden ref a task's unlanded work was saved on when its working
- * copy went, read off the timeline's save note (`retireWorktreeOf`); none
- * when nothing was saved - an answer task, or work that was all in.
+ * copy went, read off the timeline's save note (`retireClosedCopy`); none
+ * when nothing was saved, its work all merged.
  */
 function keptRefOf(tasks: TaskService, taskId: string): string | undefined {
   const saves = tasks

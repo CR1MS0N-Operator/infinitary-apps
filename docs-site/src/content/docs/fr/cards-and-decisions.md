@@ -1,5 +1,35 @@
 ---
-source: 5d928a0d387810c0
+source:
+  start:
+    "9d7e569be61670c2"
+  "#the-stack":
+    "708592d99e378612"
+  "#the-list":
+    "849a894a786ac0a8"
+  "#notes-and-decisions":
+    "bf6b3aee1900440d"
+  "#answering-a-decision":
+    "1a7c11089dffd9a4"
+  "#the-reply-field-and-the-thread":
+    "f631f5ce0887530a"
+  "#pointing-at-part-of-a-card":
+    "e8a0fea915178768"
+  "#pointing-at-a-picture":
+    "fcd6ef23f15f740f"
+  "#putting-a-card-aside":
+    "991e188c22a3d426"
+  "#when-a-card-no-longer-fits":
+    "7933ab3dbe226270"
+  "#finding-words-in-a-card":
+    "b8d71a7e044ef381"
+  "#links-in-a-card":
+    "258c94a7e72b5fe8"
+  "#merge-cards":
+    "a40769bf23778a27"
+  "#things-only-you-can-do":
+    "57e2669030332ef6"
+  "#past-cards":
+    "74377ec88be08c7d"
 title: Cartes et décisions
 description: Comment votre second et votre équipage vous apportent réponses et décisions sous forme de cartes, et comment y répondre.
 ---
@@ -16,8 +46,23 @@ Une nouvelle carte arrive sans écarter celle que vous lisez.
 - **Afficher la carte suivante** : ⇧⌘] (Ctrl+Shift+] sous Linux et Windows).
 - **Afficher la carte précédente** : ⇧⌘[ (Ctrl+Shift+[ sous Linux et Windows).
 
+Pour trouver directement une carte, ouvrez la recherche de commandes avec ⌘K (Ctrl+K sous Linux et Windows) et saisissez une partie de son titre, de son projet ou de sa clé de tâche.
+Sélectionnez la carte sous **Cartes** et appuyez sur Entrée pour la ramener au premier plan, même si vous l’avez mise de côté ou si le projet sélectionné la masque.
+Choisissez **Aller à une carte** dans la recherche de commandes pour afficher toutes les cartes ouvertes sans saisir de filtre.
+
 Une tâche dont une carte vous attend est listée sous En attente de vous dans Tâches.
 Les touches de cette page sont les touches standard ; [Clavier](/fr/keyboard/) liste toutes les touches, pour chaque ensemble de touches que vous pouvez choisir.
+
+## La liste {#the-list}
+
+Pour voir toutes les cartes en attente d’un coup, appuie sur **Liste** à gauche des numéros de carte, ou sur ⇧⌘U (Ctrl+Shift+U sous Linux et Windows).
+Chaque carte devient une ligne, dans le même ordre que la pile, avec son type, la clé de sa tâche, son titre et son heure d’arrivée ; un point bleu signale une carte que tu n’as pas lue, et un point orange signale une carte dont l’équipier travaille en ce moment (il remplace le point bleu tandis que le titre reste vif et en gras).
+Appuie sur une ligne, ou va dessus avec ↑ et ↓ puis appuie sur Entrée, pour ouvrir sa carte.
+Une fois la carte répondue ou mise de côté, la liste revient avec la carte suivante sélectionnée ; Échap ou **Revenir à la liste** y retourne sans répondre.
+Sous le pointeur, une ligne propose **Mettre de côté**, et une note propose aussi sa propre coche, pour la traiter sans l’ouvrir.
+Le moins en haut à droite de la barre de titre de la liste met toutes les cartes de côté d’un coup, comme ⌥⇧⌘M (Ctrl+Alt+Shift+M sous Linux et Windows), pour libérer le milieu de la fenêtre.
+Les cartes mises de côté sont repliées en bas de la liste.
+Appuie sur **Pile** pour revenir à une carte à la fois ; l’app retient ton choix.
 
 ## Notes et décisions {#notes-and-decisions}
 
@@ -31,7 +76,7 @@ Une carte est de l’un de deux types, indiqué en haut :
 - Une **Décision** vous demande de choisir.
   Elle propose deux ou trois choix, et celui que recommande son auteur est le bouton principal.
 
-La plupart des décisions ont aussi un discret bouton **Refuser**, pour dire non à tous les choix.
+La plupart des décisions ont aussi un discret bouton **Refuser**, pour mettre fin à la carte sans aucun de ses choix ; écrivez dans le champ dessous si vous voulez dire pourquoi.
 
 ## Répondre à une décision {#answering-a-decision}
 
@@ -47,6 +92,7 @@ Cliquer dans la carte n’envoie jamais rien à lui seul.
 - Une question que vous pouvez passer étiquette plutôt cette option **Par défaut**.
   Si vous ne touchez pas à la question, votre réponse est celle par défaut.
 - Un compteur près des boutons indique combien de questions attendent encore une réponse.
+  Quand les boutons ne tiennent pas sur une ligne, le compteur et **Refuser** se placent à côté du champ de réponse.
 - Chaque question à options se termine par **Autre chose**.
   Choisissez-la et écrivez votre propre réponse dans le champ qui s’ouvre.
 
@@ -61,6 +107,7 @@ Une réponse sous une carte affichée pendant que votre second est arrêté atte
 Une réponse va à celui qui a écrit la carte.
 Sur une carte qu’Infinitary affiche lui-même, une réponse va à l’équipier qui l’a demandée, sinon à votre second.
 La première réponse ouvre un fil à côté de la carte, et l’auteur y répond.
+Le champ et les boutons de la carte passent au pied du fil, avec **Discuter** toujours en dernier, après le choix principal.
 Quand l’auteur modifie la carte en réponse, la carte est révisée sur place, et le fil le signale.
 Pour replier le fil dans la carte, appuyez sur ⌘\ (Ctrl+\ sous Linux et Windows).
 
@@ -71,7 +118,7 @@ Un équipier redessine sa carte une seule fois, quand il a terminé.
 
 Pour dire de quelle partie d’une carte parlent vos mots, désignez-la.
 
-1. Appuyez sur **Désigner**, le pointeur à côté du champ de réponse, ou sur ⇧⌘A (Ctrl+Shift+A sous Linux et Windows).
+1. Appuyez sur **Désigner**, le pointeur en haut à droite de la carte, avant la loupe, ou sur ⇧⌘A (Ctrl+Shift+A sous Linux et Windows).
 2. Cliquez sur une partie de la carte, ou allez-y avec les flèches et appuyez sur Entrée.
 3. Tapez un commentaire, ou laissez-le vide, et appuyez sur **Garder**.
 
@@ -79,6 +126,14 @@ Vous pouvez aussi sélectionner des mots dans la carte et appuyer sur **Annoter*
 Juste à côté, **Copier** copie les mots sélectionnés en entier, comme ⌘C (Ctrl+C sous Linux et Windows).
 Un clic droit sur des mots sélectionnés dans la fenêtre principale d’Infinitary ouvre un menu avec **Copier** ; dans un champ de texte, il propose aussi **Couper**, **Coller** et **Tout sélectionner**.
 Une page web dans l’onglet Navigateur d’une tâche, une image ouverte et le graphe des connaissances gardent leur propre clic droit.
+
+Vous pouvez aussi déplacer un curseur dans les mots d’une carte et sélectionner ou répondre au clavier, comme dans les modes normal et visuel de Vim.
+Avec les touches Vim ou Tmux, appuyer sur une touche de déplacement sur une carte (`h`, `j`, `k`, `l`, `w`, `b`, `e`, `0`, `$`, `G`, ←, →, Début ou Fin) affiche le curseur là où vous avez cliqué ou sur les premiers mots visibles, tandis que ↑, ↓ et Espace font toujours défiler et entraînent le curseur.
+Avec d’autres touches, cherchez **Déplacer un curseur dans la carte** dans les commandes (ou **Sélectionner des mots dans la carte** pour sélectionner tout de suite).
+Sur une carte de décision, utilisez `{` et `}` avec Vim ou Tmux (ou **Question suivante** et **Question précédente** avec d’autres touches) pour passer d’une question à l’autre et aux boutons du bas après la dernière ; Espace choisit une option, Entrée choisit une option unique et passe à la question suivante, `1` à `9` choisissent par numéro, et `i` ou Entrée ouvrent un champ texte où Échap ramène au curseur.
+Depuis le curseur, appuyez sur Maj avec une flèche (ou `v` avec Vim ou Tmux) pour sélectionner des mots, étendez la sélection avec les touches de déplacement (`o` échange ses bouts avec Vim ou Tmux), puis appuyez sur Entrée pour écrire une note, `y` pour copier ou `V` (Maj+V) avec Vim ou Tmux pour désigner la partie entière.
+Échap quitte la sélection pour revenir au curseur et un second Échap masque le curseur ; après avoir mis une note en attente, le curseur revient à la fin de ces mots.
+Une bande en bas de la fenêtre liste les touches actives de chaque mode.
 
 Chaque note attend dans le fil, marquée **Non envoyée**, avec **Modifier** et **Retirer**.
 **Désigner** se désactive après chaque note : appuyez de nouveau dessus pour la partie suivante.
@@ -104,11 +159,23 @@ Chaque carte a un signe moins dans son coin, **Mettre de côté**.
 Il masque la carte sans y répondre.
 Vos choix et tout ce que vous avez tapé restent avec elle.
 La carte attend sous En attente de vous dans Tâches, et revient quand son auteur la modifie.
+Sur une décision, le travail qui attend cette décision reste en suspens jusqu’à ce que vous répondiez ou appuyiez sur **Refuser**.
 
 - **Mettre la carte de côté** : ⇧⌘M (Ctrl+Shift+M sous Linux et Windows).
 - **Mettre toutes les cartes de côté ou les ramener** : ⌥⇧⌘M (Ctrl+Alt+Shift+M sous Linux et Windows).
 
 Pour ramener une carte, cliquez sur sa tâche dans Tâches.
+
+## Quand une carte ne convient plus {#when-a-card-no-longer-fits}
+
+Chaque raison pour laquelle vous voulez qu’une carte parte a une seule voie :
+
+- **Non, aucun de ces choix** : appuyez sur **Refuser**. La carte se ferme et son auteur poursuit sans ces choix.
+- **Réglé ailleurs** : indiquez où cela a été réglé et appuyez sur **Refuser**. La carte se ferme et son auteur lit ce travail et repart de là sans le refaire ni le défaire.
+- **Ne s’applique plus** : indiquez pourquoi et appuyez sur **Refuser**. La carte se ferme et son auteur abandonne la question.
+- **Pas encore** : appuyez sur **Mettre de côté**. La carte se masque et son travail attend toujours votre réponse.
+- **En discuter** : écrivez votre message et appuyez sur **Discuter**. La carte reste ouverte pendant que son auteur répond, la révise ou la retire.
+- **Vu et terminé** : appuyez sur **Fermer** sur une carte terminée, ou **Compris** sur une note. La carte quitte votre écran et l’historique reste inchangé.
 
 ## Rechercher des mots dans une carte {#finding-words-in-a-card}
 
@@ -120,6 +187,8 @@ Un compteur comme « 2 sur 7 » dit sur quel résultat vous êtes.
 - **Résultat suivant** : Entrée ou ⌘G (Ctrl+G sous Linux et Windows).
 - **Résultat précédent** : Maj+Entrée ou ⇧⌘G (Ctrl+Shift+G sous Linux et Windows).
 - **Fermer la recherche** : Échap.
+
+Avec les touches Vim ou Tmux, / ouvre la recherche dans la carte affichée, Entrée quitte le champ pour la carte en gardant les résultats surlignés, et N et Maj+N vont au résultat suivant et au précédent.
 
 La recherche parcourt toute la carte : son titre, son corps, ses sections repliées et son fil.
 Une section repliée s’ouvre quand le résultat s’y trouve.
@@ -154,22 +223,26 @@ Il n’y a pas de note globale.
 **Fichiers à enregistrer.**
 Un changement peut apporter des fichiers à conserver, comme un document qu’il modifie ou une image créée à partir de lui.
 Chacun a une ligne avec **Enregistrer**, et rien n’arrive sur votre ordinateur avant que vous appuyiez dessus.
+Quand les mots de la carte ont besoin de la place, deux fichiers ou plus se replient en une seule ligne qui les nomme, avec **Tout afficher** et **Tout enregistrer**.
 Un fichier de la modification vient de la version proposée, et la ligne indique quand un fichier a été créé à partir d’une version précédente.
 
 **Les boutons.**
 **Fusionner la demande de tirage** la fusionne, **Revoir minutieusement** demande d’abord une revue indépendante, et **Abandonner** écarte le travail.
+Quand l’hébergeur du projet attend encore la revue d’une personne, le bouton indique **Fusionner une fois approuvée** : votre clic est conservé, la tâche attend les relecteurs qu’il nomme, et la modification est fusionnée dès qu’ils l’approuvent. Si GitHub laisse votre connexion fusionner sans la revue, le bouton reste **Fusionner la demande de tirage**, la ligne **Approbation** indique que votre connexion peut fusionner sans elle, et votre clic fusionne aussitôt.
+Quand les fusions d’un projet demandent une revue, sa demande de tirage s’ouvre en brouillon, et le bouton indique **Envoyer en revue** : votre clic la marque comme prête pour les personnes que la carte nomme, ou la carte indique qui peut l’approuver quand l’hébergeur ne sollicite personne, et la modification est fusionnée une fois approuvée.
 Voir [Votre première tâche](/fr/your-first-task/) pour ce que fait chaque bouton pendant que les vérifications tournent ou après leur échec.
 
 ## Ce que vous seul pouvez faire {#things-only-you-can-do}
 
 Parfois, un changement demande après sa fusion quelque chose que vous seul pouvez faire, comme mettre à jour une app sur un autre ordinateur.
-La carte de fusion le liste alors en haut, sous « Après la fusion, vous devez… », avec ce qui se passe si vous attendez.
+La carte de fusion le liste alors après la description du changement, sous « Après la fusion, vous devez… », avec ce qui se passe si vous attendez.
 Un plan peut aussi demander une telle étape, comme un achat ou une demande en votre nom.
 Sa carte la liste sous « Étapes que vous seul pouvez faire », et une fois le plan approuvé, les parties qui en ont besoin l’attendent.
 Un plan en plusieurs parties affiche « Quand chaque partie et chaque étape démarre » sous forme de graphique après son propre texte et ses questions, avec ces étapes juste après ; tout autre plan liste ses étapes en haut.
 Dans le graphique, chaque partie et chaque étape est une barre placée là où elle démarre, par exemple quand vous approuvez le plan ou quand une partie précédente est fusionnée, avec une ligne pointillée depuis chaque chose qu’elle attend.
 Chaque barre a la même longueur : l’app connaît l’ordre de démarrage des parties, pas leur durée.
 Une légende sous le graphique nomme chaque marque qu’il dessine, et la case de revue minutieuse d'une partie se trouve sur sa ligne.
+Quand chaque partie et chaque étape démarre dès que vous approuvez le plan, la carte les liste sans le graphique, chacune avec son démarrage, sa condition et sa case de revue minutieuse.
 La carte d’une étape n’arrive qu’une fois que l’équipage a fini le travail dont elle a besoin.
 
 La carte qui annonce l’étape et la carte de l’étape elle-même expliquent pourquoi l’équipage ne peut pas la faire à votre place.
@@ -183,4 +256,5 @@ Si cela n’a pas marché, collez ce que vous avez vu dans son champ et choisiss
 
 Une carte à laquelle vous avez répondu est gardée.
 Ouvrez sa tâche et choisissez l’onglet **Cartes** pour la relire, avec ce que vous avez choisi.
+Si la carte contenait des fichiers, ils réapparaissent dessous avec **Enregistrer** (ou **Ouvrir** une fois enregistrés) et **Tout enregistrer** quand ils se replient, depuis la dernière version de la carte ; rien n’est copié tant que vous n’appuyez pas dessus.
 [Toute la conversation](/fr/the-first-mate/#the-whole-conversation) liste aussi les cartes auxquelles vous avez répondu, dans sa vue **Cartes**.

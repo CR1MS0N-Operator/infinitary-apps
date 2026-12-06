@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "careful-batch-repair-run-is-delivery",
+      "kind": "improvement",
+      "area": "projects",
+      "title": "A Careful repair of a held batch merges sooner",
+      "body": "On a project with batched pull requests, when you run a held batch's repair at Careful, its crewmate now starts the batch's checks with the fix as soon as the fix's code review passes, and runs its own live proof while those checks run. The batch's checks count as the fix's delivery check rather than its proof, so the merge card no longer waits for them and then for another proof read. Repairs at Default or Quick work as before.",
+      "noPicture": "This changes when a Careful repair pushes its fix and what it waits for; no screen looks different.",
+      "noDocsSite": "No docs site page describes how a held batch is repaired or what Careful asks of a repair.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

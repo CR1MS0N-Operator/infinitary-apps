@@ -312,7 +312,11 @@ test("a bare key works outside typing and cannot borrow a field, another frame o
       await keepsLetter(crewComposer(crewmateView(page, task.id)));
       await runFromSearch(app, page, "cards.show-browser");
       const browser = browserView(page, task.id);
-      await browser.getByRole("button", { name: TAKE_CONTROL_LABEL, exact: true }).click();
+      // The control button at the address's start, whose name also says who holds the page.
+      await browser
+        .locator("[data-browser-control-button]")
+        .getByRole("button", { name: TAKE_CONTROL_LABEL })
+        .click();
       await expect(browser).toHaveAttribute("data-browser-state", "captain");
       await clickOnPage(app, page, task.id, url, "note");
       await pressWindowKey(app, "s");
@@ -502,6 +506,11 @@ test("the first letter shortcut shows the Continue writing hint until writing re
     await runFromSearch(app, page, "cards.maximize");
     await stageAtRest(page);
     const reply = cardReply(page);
+    // INF-8787: an empty reply shows its own key, never the mark, as an empty message shows its placeholder.
+    await expect(reply.field).toHaveValue("");
+    await expect(reply.field).not.toBeFocused();
+    await expect(reply.row.locator("[data-reply-key]")).toBeVisible();
+    await expect(reply.row.locator(selector)).toHaveCount(0);
     await reply.field.fill(draft);
     await pressWindowKey(app, "Escape");
     await expect(reply.row.locator(selector)).toBeVisible();

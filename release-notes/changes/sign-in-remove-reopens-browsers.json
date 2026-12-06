@@ -1,0 +1,14 @@
+{
+  "entries": [
+    {
+      "id": "sign-in-remove-reopens-browsers",
+      "kind": "fix",
+      "area": "settings",
+      "title": "Removing one saved website sign-in signs running task browsers out at once",
+      "body": "When you remove a single saved website sign-in in Settings, any running task browser using it now drops that site and its sign-in pages and reopens its open page signed out, matching Remove all. A browser you currently hold stays as it is until you return control.",
+      "noPicture": "Removing a saved sign-in changes no screen layout; running task browsers reopen signed out in the background.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

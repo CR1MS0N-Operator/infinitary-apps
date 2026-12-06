@@ -39,14 +39,15 @@ Moved verbatim from `AGENTS.md` on 2026-09-24; `docs/README.md` lists this page.
 
 - The Subscriptions tab is the Instruments direction (captain's pick from the three-way prototype review, 2026-09-05; spec and evidence in the mini's `fm3000-subscriptions-ux-proto-s1/report.md`, handoff section): ONE flat list of accounts in catalog order then age - status dot, provider, label + plan/identity, every window as a `QuotaMicroMeter` with the row's one verdict, actions behind a `RowMenu` kebab - providers with no account are chips in the "Add account" foot, and Models is a disclosure expanded by default.
   Claude's row follows the current identity from the shared store reader, including when that reading arrives with its allowance, and has no Rename action; other providers retain their account labels and Rename.
-  Its second line ends "Claude sign-in on this computer" (or the computer it is on), since the terminal shares that sign-in and switching it switches the row (`docs/quota.md`, "A changed login").
-  Once it is connected, the foot's Claude chip is off with a mono "one sign-in per computer" note, and its reason on rest names the account and says to sign in to another in the terminal; neither names the client, which the hide-the-machinery check in `tests/e2e/phase5-quota.spec.ts` holds.
+  On the first mate's computer its second line ends "signed in for Infinitary only" for an account with a Claude Code folder of its own, or "the Claude sign-in your terminal uses" for one from before those folders (`claudeLogin`, `docs/claude-client.md`); a signed-out row names no login, and the foot's Claude chip stays a live way to add another account.
+  On a computer that runs work whose Claude rows name their login (`claudeLogin`, sent on every Claude subscription row there, signed in or not), an account in a folder of its own ends "signed in for Infinitary only" as here, and the chip there stays a live way to add another account.
+  One still on that computer's terminal login, or any on an older computer, ends "Claude sign-in on" that computer, since its terminal shares that one sign-in and switching it switches the row (`docs/quota.md`, "A changed login"); on an older computer the chip there is off with a mono "one sign-in per computer" note, and its reason on rest names the account and says to sign in to another in a terminal there; neither names the client, which the hide-the-machinery check in `tests/e2e/phase5-quota.spec.ts` holds.
   The row's state is one function (`rowView` in `src/renderer/src/settings/accountRows.ts`, which the phone's Intelligence page reads too, `docs/ios.md` "Settings pages in the computer's words") and its honesty rules must not regress: the verdict comes from `providerScopes().allModels` where a combined bound exists, a stale row dims its raw numbers and says `as of 3h ago` where the verdict goes, only `auth_required` (and an empty store) says "sign in again" and keeps the ONE inline action - `accounts.signIn` re-runs the provider's login into the account's EXISTING store (`AccountVault.signIn`), never a new account - `not_measured` renders the sensor's `detail` verbatim, an unread window is "–", and the internal account id never renders.
   A Claude row on access set up for Claude Code (`access`, `docs/claude-client.md` "Access a company set up") is named "Claude Code access" and names where the access comes from in place of a plan and email, a subscription whose requests go to an address in Claude Code's settings (`gateway`) says so after its email, and its sign-out hold asks for the access to be renewed and offers Try again, which opens no browser.
   The three components are design-skill rules first (`components/core/StatusDot`, `RowMenu`, `components/quota/QuotaMicroMeter`); layout that inline styles cannot express (row grid, hover, the 640px container query, reduced motion via the shared zeroed duration tokens in `design/tokens/effects.css`) is `settings/subscriptions.css`.
   `tests/e2e/subscriptions-instruments.spec.ts` runs the review's eleven-account every-state dataset; how the rows fit is judged by eye and by pictures (`docs/testing.md`, "The e2e assertion contract").
   A `RowMenu` swallows its own Escape so the shell's Escape-closes-Settings listener does not fire.
-  An account row's menu (`accountMenu`) lists its on/off settings first as switches that keep one name and leave the menu open when picked (Prefer for crew work, Keep going on credits, Use saved resets on their own, Paused; design skill `RowMenu`, "Settings"), then a line and its actions (Use a saved reset, Rename, Model slots, Reset model slots), then a line and Disconnect; a computer that runs work's account keeps the same order.
+  An account row's menu (`accountMenu`) lists its on/off settings first as switches that keep one name and leave the menu open when picked (Prefer for crew work, Keep going on credits, Use saved resets on their own, Paused; design skill `RowMenu`, "Settings"), then a line and its actions (Use a saved reset, Rename, Check for new models, Model slots, Reset model slots), then a line and Disconnect; a computer that runs work's account keeps the same order without Check for new models (`docs/model-lists.md`, "Checking one account now").
 
 ## Allowance forecasts
 
@@ -74,6 +75,8 @@ An unknown runway has no verdict, while an already empty scope still reports emp
 
 Two account choices sit on this tab, and each names whose work it steers.
 An account row's menu holds "Prefer for crew work", the provider's account pin (`AccountVault.setPin`) that account selection for crewmates and decisions reads; its row carries a ✱ that says "Crew work prefers this account" on rest and in its accessible name, a Tab stop hooked as `data-crew-preferred` (`docs/keyboard.md`, "Facts shown on rest").
+For a one-active provider (`accountMode: "one_active"` in `src/shared/providers.ts`, enabled for Antigravity), that pin is the provider's one active account: the active row carries an `Active` tag (`data-active-account`) in place of ✱, every other row's menu has `Make active` in place of the "Prefer for crew work" switch, the first mate's account picker lists only the active account, and the phone's Intelligence page shows the same `Active` mark.
+Clicking `Make active` sets the pin, moves the first mate's seat at its next idle boundary when on that provider, and moves started tasks on the old account via `TaskMoves.switchAccount` into a new conversation (idle now, mid-turn after their turn, re-routing at their level when the new account lacks their model).
 The first mate's own account is the persisted `firstmate-account` setting (`docs/architecture.md` §16, "The flagship"); the row it names carries the `firstmate` tag.
 The first mate model row carries a second dropdown, first mate account (`FirstmateAccountSelect`), beside the model's, when two or more accounts here of the provider of the first mate's model can answer (the captain, FI3-215); the row is then titled "First mate model and account" and its description names the provider (`firstmateSeatDescription`).
 With fewer there is no choice, the row is the model's alone, and the tag alone shows the first mate's account.
@@ -83,6 +86,44 @@ The setter refuses an ineligible account with the seat's own reason, and an acco
 From the keyboard, Tab from the model's dropdown reaches the account's, which draws the focus ring, and typing an account's first letter picks it (`docs/keyboard.md`, "A new feature").
 It is a setting chosen now and then rather than an action a person repeats, so it adds no command, as First mate model adds none.
 `SubscriptionsTab.test.ts` and `intelligenceBoard.test.tsx` own the choices and the picker's words; `tests/e2e/subscriptions-instruments.spec.ts` owns the journey, driven by keys, and `tests/e2e/phase5-quota.spec.ts` the crew pin's.
+
+## Use on
+
+Every connected account has a Use on setting: All projects, the default, or Selected projects, a list of project ids (`useOn` on the account; `src/shared/accountUseOn.ts`).
+It covers subscriptions, key sign-ins, Custom API connections, Amazon Bedrock and each computer's own accounts alike, and nothing sets it from a plan's kind.
+`usedOn` is the one rule every routing path reads: an account serves a task only while it is on All projects or lists the task's project, and work tied to no project uses only an account on All projects.
+An account saved before the setting existed reads All projects.
+
+After a sign-in from Add account, if another account is already connected here or on a computer that runs work, the new row asks once where to use this account.
+All projects is selected; Selected projects opens the same checklist the menu uses.
+In Settings → Projects, Add project lists limited accounts with unchecked boxes before setup, whether the project starts empty, links a folder or comes from a remote repository.
+A checked account adds only the newly created project to its own saved list; adding a repository to an existing project makes no account changes.
+If access cannot be confirmed for a selected account, setup still opens the new project's page and names the affected accounts.
+
+The row menu's Use on item, in its settings group after Prefer for crew work, says what it is set to now and opens a checklist under the row (`accounts/UseOnPanel.tsx`): All projects or Selected projects, and while Selected, one box per project not archived, plus any archived one the account still names.
+Save is off until Selected names a project, and says so; Escape or Cancel closes it unsaved; an error the save met shows beside the buttons.
+A limited row shows a quiet mono tag, such as "2 projects", a Tab stop whose rest label names the projects (`docs/keyboard.md`, "Facts shown on rest").
+A Custom API connection, here or on a computer, has a Use on button beside its actions that opens the same checklist.
+This Mac saves it with `inf:accounts:use-on`; a computer that runs work saves its own with the `inf:sign-ins:use-on` order (`account-use-on`), and a computer whose Infinitary predates it shows the item dimmed with "update Infinitary there first".
+Add project appends the new project on the account’s own computer using `inf:sign-ins:allow-new-project`; without `project-setup-account-choices` on that computer, its box is dimmed with “Update Infinitary there first”.
+
+Routing reads Use on wherever it binds an account: a spawn, a review, a project decision, a reopened conversation, a run-out move and the switch card's offer (`AccountSelector.allows`, `candidatesFor`, `offers`), the same selector on this Mac and on each computer that runs work.
+A provider with no allowed account offers the task no model.
+When no model is left, the task waits as on spent allowance, and the feed says no account may run the project and where to allow one (`placementUseOnWait`).
+A move by hand onto an account whose Use on leaves out the task's project is refused in a sentence (`TaskMoves.switchAccount`).
+A limit saved while a conversation is open takes hold at its next turn: a conversation whose account now leaves its project out takes no turn there and lets go with its words kept; its reopen binds an account the project allows, a sibling included, or waits, and only then says the wait once, so no line asks for a Settings change while the task carries on (`CrewTurns.runTurn`, `CrewSessions.openResumed`, `leftOutUnsaid`).
+A reopen that finds no account at all waits the same way when Use on is why, every account on that serves its model leaving the project out (`ResumeAccount.leftOut`); with no such account it opens as it did before.
+The same holds when a computer refuses the turn because its own account's Use on changed before this home heard: the task goes idle with the words waiting and its browser turn ended, and once that computer refuses the reopen too for Use on (`leftOut` on its open's answer), this home says the wait in its own words; a reopen that fails there for another reason says nothing of Use on.
+The Use on wait is said once whether routing or a computer's refusal finds it first, until the task opens a conversation or moves (`TaskMoves.firstUseOnWait`).
+That record is kept in memory, so after the app restarts, a wait still in effect is said once more.
+A start's wait is read from routing itself, so it is said only when Use on alone leaves the task no model, judged by the accounts that serve each model rather than by provider (`RouteResult.useOnOnly`, `AccountSelector.servesProject`).
+A review routes as a task of its builder's project before its own row is filed (`expectTaskProject`).
+A computer's own account is saved from home only once that computer's rows read the new Use on back (`DeviceSignIns.setUseOn`).
+The first mate's own account stays the captain's pick, whatever its Use on; its seat never moves by itself onto an account on Selected projects (`Flagship.sibling`).
+
+A project's page shows an Accounts row in its Project box once any account here or on a computer is limited, listing read only the enabled accounts that may serve it (`settings/ProjectAccounts.tsx`); the setting itself changes only from the account.
+The first mate changes it with the asked `account-use-on` action (`docs/helper.md`).
+`accountPolicy.test.ts`, `accountRouter.test.ts`, `accountChoice.test.ts` and `placedAccounts.useOn.test.ts` own the rule; `useOn.bounded.test.ts` checks it across every combination of a few accounts.
 
 ## A key sign-in
 
@@ -95,8 +136,8 @@ The same holds for every key sign-in, Grok's, OpenRouter's, Kimi Code's and Copi
 ## A code sign-in
 
 Copilot and Kimi Code sign in with a code the person enters on the provider's site (`codeSignIn` in `src/shared/providers.ts`; INF-842, the captain's answers on INF-838).
-Their chip asks no browser-or-key question and goes straight to the code step, which the first-run gate and this tab share (`CodeStep` in `src/renderer/src/accounts/ConnectChips.tsx`).
-The step shows the code with Copy code, a main button that copies the code and opens the site, Cancel, and a waiting line; its words come from `CODE_STEP_WORDS`.
+Their chip asks no browser-or-key question and goes straight to the code step, which the first-run gate, this tab, each computer's group and the Projects host rows share (`SignInStep` in `src/renderer/src/accounts/SignInStep.tsx`).
+The step shows the code with Copy code, a main button that copies the code and opens the site, Cancel, and a waiting line; its words are the catalog's `accountsCodeStep*`, and Copilot's Enterprise row's come from `CODE_STEP_WORDS`.
 Copilot assumes github.com: Pi's Enterprise question is answered before it reaches the screen, and a Use GitHub Enterprise row opens an address field that refuses a bad address with one sentence beside it.
 Sign in again answers it from the account's stored Enterprise address, so it asks nothing the account already knows.
 The code lasts as long as the provider says (`expiresAt` on the notice), not the app's own five-minute limit; an expired code reads "The code expired." with Get a new code.
@@ -119,21 +160,21 @@ A saved connection shows in the group with each model's status, Edit and Disconn
 Its checked models join the one Models board tagged with the computer, start not in use, and only a task on that computer routes to a placed one.
 While that computer runs an older Infinitary, the chip stays and reads "update Infinitary there first".
 Its Claude chip says "install Claude Code there first" when Claude Code is not there.
-The sign-in runs there and is drawn in the aside under the group, headed "Sign in to Codex on Mac mini": a code to read with Open the link, a code to paste back, the address the browser ends on, or a key, with "It goes to Mac mini once.
+The sign-in runs there and is drawn by the same sign-in step under the row or foot that started it, headed "Sign in to Codex on Mac mini": a code to read with Copy code and Copy code and open, and Get a new code once it runs out, a code to paste back, the address the browser ends on, or a key, with "It goes to Mac mini once.
 This computer keeps no copy." under a box that takes typing.
-Claude adopts the login already on that computer; with none, or when Sign in again follows Anthropic refusing it, the aside is a code to paste back: Claude Code's sign-in link opens here, and the code its page shows goes there once.
+Claude signs each account in into a folder of its own there, the first included, and on Sign in again after Anthropic refused it, so the step is a code to paste back: Claude Code's sign-in link opens here, and the code its page shows goes there once.
 A browser sign-in whose link sends the browser back to the Mac it opens on (Codex, OpenRouter) asks for the address of the page the browser ends on, which cannot be reached from another Mac; running as another user on this Mac, it says that user finishes the sign-in itself when the browser comes back.
-A computer older than `FORGE_SIGN_INS_SINCE` still ends a Claude sign-in with no login there as "Claude Code signs in on Mac mini itself", and the aside says to log in there once.
+A computer older than `FORGE_SIGN_INS_SINCE` still ends a Claude sign-in with no login there as "Claude Code signs in on Mac mini itself", and the step says to log in there once.
 A Claude row shows the allowance that computer read with its own login, or, when macOS there would have to ask first, why it is not read there, with no Retry: that computer never asks on a screen nobody may be at (`docs/helper.md`, "Claude's allowance, never asking").
 A row's menu holds Prefer for crew work, Rename (not for Claude) and Pause, each saved on that computer (`docs/helper.md`, "Prefer, rename and pause, saved here"), and Disconnect, which signs that computer out, and the feed says so; Sign in again runs on that computer too.
 A computer whose Infinitary predates those orders shows the three dimmed, with a note to update it there first; its saved Custom API connections gain Pause and Resume beside Disconnect on the same terms.
 Refresh asks each computer to read its allowance now.
-For Claude, Disconnect signs that computer's own Claude login out only when Infinitary made it there from the pasted code, leaves a login that was there before, and the feed line says which (`docs/helper.md`, "Its own sign-ins").
-The first mate's card for a sign-in on a computer opens this tab with that sign-in started (`pendingDeviceSignIn`) when the home publishes current `flows`.
+For Claude, Disconnect signs the account's own folder there out, leaves that computer's terminal login, and the feed line says which (`docs/helper.md`, "Its own sign-ins").
+A card asking to sign in to an account there lands on its row and starts it there (`accountArrival`; "Landing on a row" in the design skill's `SignInOnAMac`), once the home publishes current `flows`.
 A newer window connected to a home without that view keeps each computer's accounts, allowance, Disconnect and saved Custom API connections.
 Only provider sign-in starts, including Sign in again and a pending card's start, are disabled, with an update message beside the controls.
 Custom API connection management stays available under its own existing capability checks; Projects likewise keeps each computer's host rows and Sign out while disabling only sign-in starts.
-`settings/DeviceSignIns.test.tsx` owns the aside's words and the Claude row's, and `tests/e2e/device-sign-ins.spec.ts` the journey.
+`settings/DeviceSignIns.test.tsx` owns the step's words there and the Claude row's, and `tests/e2e/device-sign-ins.spec.ts` the journey.
 
 ## Custom API connections
 

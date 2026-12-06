@@ -97,7 +97,12 @@ declare module "vitest/browser" {
       argument?: unknown,
     ): Promise<unknown>;
     holdTouchInFrame(frame: string, selector: string, holdMs: number): Promise<void>;
-    dragAcrossWordsInFrame(title: string, selector: string, words: string): Promise<void>;
+    dragAcrossWordsInFrame(
+      title: string,
+      selector: string,
+      words: string,
+      overshootPx?: number,
+    ): Promise<void>;
     clickWordsInFrame(title: string, selector: string, words: string): Promise<void>;
     clearCookies(): Promise<void>;
     collectGarbage(): Promise<void>;

@@ -1,5 +1,27 @@
 ---
-source: 439edc08b24b7b0a
+source:
+  start:
+    "58f760ea0cb8cda0"
+  "#what-the-window-shows":
+    "67dd11e10c6bbc45"
+  "#connect-a-subscription":
+    "7a7e19bcb81c8068"
+  "#set-it-up-on-another-computer":
+    "7d5b8745b4e7e204"
+  "#with-commands":
+    "786a954212f936e8"
+  "#if-your-first-mate-already-lives-on-another-computer":
+    "a92cf625979f9165"
+  "#the-diagnostics-notice":
+    "1391c90b9f61dd6d"
+  "#what-greets-you-after-sign-in":
+    "b46ed796cb1e9b44"
+  "#your-first-crewmate":
+    "fcdc6b0e84fb759e"
+  "#add-your-first-project":
+    "c9e6ee30d7a4c9d6"
+  "#later-launches":
+    "929dc9f5544022f1"
 title: Der erste Start
 description: Was Infinitary beim ersten Öffnen zeigt, wie du wählst, wo dein erster Offizier lebt, wie du ein Abo verbindest und wie du dein erstes Projekt hinzufügst.
 ---
@@ -138,30 +160,26 @@ Wähl **OK**, um sie eingeschaltet zu lassen, oder **Ausschalten**.
 Du kannst das später in den [Einstellungen](/de/settings/#general) ändern.
 Siehe [Was deinen Computer verlässt](/de/what-leaves-your-computer/).
 
-## Die Willkommenskarte {#the-welcome-card}
+## Was dich nach der Anmeldung begrüßt {#what-greets-you-after-sign-in}
 
-Sobald dein erster Offizier antworten kann, erscheint eine Karte mit dem Titel **So arbeiten wir**.
+Sobald dein erster Offizier antworten kann, fragt die leere Bühne unter deinem ersten Offizier **Woran sollen wir zuerst arbeiten?**, mit **Sag es mir im Nachrichtenfeld.** darunter.
 
-<img class="picture-dark" src="/pictures/first-launch-welcome-dark.webp" alt="Die Karte „So arbeiten wir“: ein kleines Bild des Fensters mit dem ersten Offizier über dem Nachrichtenfeld, darunter fünf Punkte mit „Zurück“ und „Weiter“, die drei Einstiege und „Verstanden“." width="930" height="523" />
-<img class="picture-light" src="/pictures/first-launch-welcome-light.webp" alt="Die Karte „So arbeiten wir“: ein kleines Bild des Fensters mit dem ersten Offizier über dem Nachrichtenfeld, darunter fünf Punkte mit „Zurück“ und „Weiter“, die drei Einstiege und „Verstanden“." width="930" height="523" />
+<img class="picture-dark" src="/pictures/first-launch-welcome-dark.webp" alt="Die leere Bühne nach der Anmeldung: der erste Offizier über „Woran sollen wir zuerst arbeiten?“, „Sag es mir im Nachrichtenfeld.“, „Oder starte mit einem hiervon:“, den vier Einstiegen und der ruhigeren Zeile „Meine Projekte übernehmen“ für kunchenguid/firstmate über dem Nachrichtenfeld." width="930" height="523" />
+<img class="picture-light" src="/pictures/first-launch-welcome-light.webp" alt="Die leere Bühne nach der Anmeldung: der erste Offizier über „Woran sollen wir zuerst arbeiten?“, „Sag es mir im Nachrichtenfeld.“, „Oder starte mit einem hiervon:“, den vier Einstiegen und der ruhigeren Zeile „Meine Projekte übernehmen“ für kunchenguid/firstmate über dem Nachrichtenfeld." width="930" height="523" />
 
-Sie ist ein kleines Bild des Fensters, das jeweils einen Teil zeigt.
-Mit **Weiter** und **Zurück** siehst du das Nachrichtenfeld, eine Karte, links die Aktivität, wo Crewmitglieder berichten, und rechts die Aufgaben, wo jede Bitte ein Protokoll bekommt.
+Unter **Oder starte mit einem hiervon:** stehen vier Einstiege:
 
-Unter dem Bild steht „Drück zum Anfangen auf einen und vervollständige den Satz:“, mit drei Einstiegen:
-
-- **Ein Projekt klonen** setzt „Klone das Projekt unter“ ins Nachrichtenfeld.
-- **Ein neues Projekt starten** setzt „Starte ein neues Projekt namens“ ins Nachrichtenfeld.
-- **In einem Ordner auf meinem Computer arbeiten** öffnet die Ordnerauswahl deines Computers.
-  Der Ordner, den du wählst, wird ein Projekt, und eine Zeile unter dem Titel der Karte nennt ihn.
-  Nutzt der Ordner noch kein git, bekommt er git, mit einem leeren ersten Commit.
+- **Etwas Neues bauen** setzt „Bau mir “ ins Nachrichtenfeld.
+- **In einem Ordner auf meinem Computer arbeiten** öffnet die Ordnerauswahl deines Computers, fügt den gewählten Ordner als Projekt hinzu (und startet git mit einem leeren ersten Commit, falls es noch kein git-Projekt ist) und setzt „In `<project>`: “ ins Nachrichtenfeld.
+- **Ein Projekt klonen** setzt „Klone das Projekt unter “ ins Nachrichtenfeld.
+- **Etwas herausfinden** setzt „Finde heraus, “ ins Nachrichtenfeld.
 
 Vervollständige den Satz und sende ihn ab.
 Ein Einstieg sendet von sich aus nichts.
-Auf einem Computer, der einen ersten Offizier auf einem anderen Computer steuert, setzt **In einem Ordner auf meinem Computer arbeiten** stattdessen „Arbeite im Ordner“ ins Nachrichtenfeld, da die Ordnerauswahl die Ordner dieses Computers zeigen würde.
+Auf einem Computer, der einen ersten Offizier auf einem anderen Computer steuert, oder auf iPhone und iPad setzt **In einem Ordner auf meinem Computer arbeiten** stattdessen „Arbeite im Ordner “ ins Nachrichtenfeld, da die Ordnerauswahl die Ordner des falschen Computers zeigen würde.
+Unter den vier Einstiegen gibt es eine ruhigere Option für alle, die von `kunchenguid/firstmate` kommen: **Meine Projekte übernehmen** öffnet die Ordnerauswahl deines Computers und entwirft die Umzugsbitte mit dem Pfad dieses Ordners im Nachrichtenfeld (oder entwirft von einem anderen Computer oder deinem Telefon nur den Text); siehe [Von kunchenguid/firstmate umziehen](/de/from-firstmate/).
 
-Die Willkommenskarte hat kein Antwortfeld: Das Nachrichtenfeld darunter ist der Ort, an dem du tippst.
-Drück **Verstanden**, um sie wegzulegen, wann immer du willst.
+Die Begrüßung verschwindet, sobald du deine erste Nachricht absendest, sodass die erste Karte die Antwort auf deine eigene Bitte ist.
 
 ## Dein erstes Crewmitglied {#your-first-crewmate}
 
@@ -174,7 +192,7 @@ Sie sagt, dass das Crewmitglied im Hintergrund arbeitet, was eine Weile dauern k
 Wenn das Crewmitglied eine Antwort hat oder du etwas entscheiden musst, kommt das als Karte zurück.
 Nur die Karten brauchen dich.
 
-Ist die Karte „So arbeiten wir“ noch offen, tritt diese Karte an ihre Stelle.
+Kommt die erste Karte dieses Crewmitglieds an, solange diese Karte noch offen ist, tritt sie zur Seite, damit die Antwort direkt erscheint – es sei denn, du tippst gerade eine Antwort darin.
 Sie erscheint nur einmal.
 Drück **Verstanden**; die Arbeit geht weiter, und du kannst in der Zwischenzeit um etwas anderes bitten.
 Siehe [Deine erste Aufgabe](/de/your-first-task/).
@@ -182,7 +200,7 @@ Siehe [Deine erste Aufgabe](/de/your-first-task/).
 ## Dein erstes Projekt hinzufügen {#add-your-first-project}
 
 Dein erster Offizier braucht ein Projekt, in dem er arbeiten kann.
-Am einfachsten geht das mit einem Einstieg auf der Willkommenskarte oder mit denselben Worten in deiner eigenen Nachricht.
+Am einfachsten geht das mit einem Einstieg auf dem Begrüßungsbildschirm oder mit denselben Worten in deiner eigenen Nachricht.
 
 **In einem Ordner auf meinem Computer arbeiten** fügt den gewählten Ordner sofort hinzu.
 Bei den anderen Einstiegen zeigt dein erster Offizier eine Karte, die das Projekt nennt und wie es eingerichtet wird.

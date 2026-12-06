@@ -327,11 +327,11 @@
   },
   "sample": {
     "iphone": {
-      "reads": 147,
+      "reads": 163,
       "launches": 1
     },
     "ipad": {
-      "reads": 130,
+      "reads": 147,
       "launches": 1
     }
   },

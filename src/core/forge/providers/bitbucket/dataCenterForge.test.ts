@@ -412,6 +412,88 @@ describe("Bitbucket Data Center pull requests", () => {
     }
   });
 
+  // INF-8759: a vetoed merge names the reviewers it waits on by their typed
+  // status, never the veto's words.
+  it("reads who a vetoed pull request waits on from its reviewers' statuses", async () => {
+    const vetoed = {
+      canMerge: false,
+      conflicted: false,
+      outcome: "CLEAN",
+      vetoes: [{ summaryMessage: "Not all required reviewers have approved yet" }],
+    };
+    const reviewer = (slug: string, status: string) => ({
+      user: { name: slug, slug, displayName: slug },
+      role: "REVIEWER",
+      approved: status === "APPROVED",
+      status,
+    });
+    const review = async (reviewers: unknown[]) => {
+      const { fetcher } = server({
+        [`GET ${REPO}/pull-requests/7`]: () => Response.json(pullRequest({ reviewers })),
+        [`GET ${REPO}/pull-requests/7/merge`]: () => Response.json(vetoed),
+      });
+      return (await forgeWith(fetcher).pull(7)).review;
+    };
+    expect(await review([reviewer("alice", "UNAPPROVED"), reviewer("bob", "APPROVED")])).toEqual({
+      state: "required",
+      waitsOn: [{ name: "alice" }],
+    });
+    expect(await review([reviewer("bob", "NEEDS_WORK"), reviewer("alice", "UNAPPROVED")])).toEqual({
+      state: "changes-requested",
+      changesBy: [{ name: "bob" }],
+    });
+    // A veto with every reviewer approved, or none named, is not known to be a review.
+    expect(await review([reviewer("bob", "APPROVED")])).toEqual({ state: "unknown" });
+    expect(await review([])).toEqual({ state: "unknown" });
+  });
+
+  // INF-8759 (review finding bitbucket-default-reviewers): marking a draft
+  // ready reaches the reviewers it lists; with none listed, the strip names
+  // the default reviewers the server's conditions name for its source and
+  // target as who may approve, and a lookup that fails is unknown.
+  describe("who marking a draft ready reaches", () => {
+    const person = (slug: string) => ({ name: slug, slug, displayName: slug });
+    const DEFAULTS =
+      "/rest/default-reviewers/1.0/projects/PRJ/repos/app/reviewers?sourceRepoId=42&targetRepoId=42&sourceRefId=refs%2Fheads%2Finf%2Fexport&targetRefId=refs%2Fheads%2Fmain";
+    const read = async (reviewers: unknown[], defaults: () => Response) => {
+      const { fetcher } = server({
+        [`GET ${REPO}/pull-requests/7`]: () =>
+          Response.json(pullRequest({ draft: true, reviewers, author: { user: person("kun") } })),
+        [`GET ${REPO}/pull-requests/7/merge`]: () =>
+          Response.json({ canMerge: true, conflicted: false, outcome: "CLEAN", vetoes: [] }),
+        [`GET ${DEFAULTS}`]: defaults,
+      });
+      return forgeWith(fetcher).pull(7);
+    };
+    const noDefaults = () => Response.json([]);
+
+    it("names the reviewers the draft lists, leaving out its author", async () => {
+      const pull = await read([{ user: person("alice") }, { user: person("kun") }], noDefaults);
+      expect(pull.readiness).toBe("draft");
+      expect(pull.review).toEqual({ state: "unknown", asks: [{ name: "alice" }] });
+    });
+
+    it("names the default reviewers as eligible when the draft lists none", async () => {
+      const pull = await read([], () => Response.json([person("dana"), person("kun")]));
+      expect(pull.review).toEqual({
+        state: "unknown",
+        asks: [{ name: "dana" }],
+        asksEligible: true,
+      });
+    });
+
+    it("tells a confirmed empty list from a lookup that failed", async () => {
+      expect((await read([], noDefaults)).review).toEqual({
+        state: "unknown",
+        asks: [],
+        asksEligible: true,
+      });
+      expect((await read([], () => new Response("busy", { status: 503 }))).review).toEqual({
+        state: "unknown",
+      });
+    });
+  });
+
   it("replaces the description at the version read and keeps the reviewers", async () => {
     const { fetcher, calls } = server({
       [`GET ${REPO}/pull-requests/7`]: () => Response.json(pullRequest()),

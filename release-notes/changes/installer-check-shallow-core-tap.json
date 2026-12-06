@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "installer-check-shallow-core-tap",
+      "reason": "Release checks only: the signed installer check on a disposable Mac clones only the newest commit of Homebrew's core tap instead of its whole history, so a slow download no longer fails the alpha; the app is unchanged."
+    }
+  ]
+}

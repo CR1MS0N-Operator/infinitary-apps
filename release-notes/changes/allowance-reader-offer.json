@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "allowance-reader-offer",
+      "kind": "feature",
+      "area": "subscriptions",
+      "title": "Your first mate offers to write an allowance reader",
+      "body": "When a Claude row on your company's hub is not measured, your first mate offers once to have a crewmate write its allowance reader: after the hub first refuses work for its limit, or when you ask about limits. Choose Start and the crewmate works out how your hub reports what is left, writes the reader and checks it, then its card opens the reader in Settings for you to review. Nothing runs every five minutes until you save it. Choose Not now and your first mate does not offer again unless you ask.",
+      "noPicture": "The allowance reader sheet looks as it did; a crewmate's card now opens it with the command already filled in.",
+      "noDocsSite": "The subscriptions page already explains the allowance reader and its JSON, and the first mate's offer is a conversation rather than a setting to document.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

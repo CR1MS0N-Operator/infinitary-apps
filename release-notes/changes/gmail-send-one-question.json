@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "gmail-send-one-question",
+      "kind": "fix",
+      "area": "cards",
+      "title": "Gmail stops asking again about every message you send",
+      "body": "When Gmail asks before a message you just approved in Infinitary goes out, its card now suggests Gmail's choice to always allow it, so you answer one question per message instead of several. Infinitary still asks before each message you have not allowed another way; messages you already allowed then go with no question. When Gmail asks about a message you had already allowed, its card suggests allowing just that once. Settings → Integrations shows under Send a message that Gmail stopped asking, and says so when sends would go with no question.",
+      "picture": { "dark": "gmail-send-one-question-dark.webp", "light": "gmail-send-one-question-light.webp", "alt": "Gmail's question before a message is sent, with Always allow this tool as the default and a line saying Infinitary still asks before each send not already allowed another way" },
+      "noDocsSite": "The Integrations page already says Google, not Infinitary, keeps a choice to always allow, and the card and Settings say the rest where they show it.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

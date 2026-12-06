@@ -5,6 +5,7 @@ import { appPathsFor } from "../paths";
 import { PI_CONTROL_PROFILE } from "../pi/controlProfile";
 import { CardStore } from "../storage/cardStore";
 import { InboxStore } from "../storage/inboxStore";
+import { KeptTaskRecords } from "../storage/keptTaskRecords";
 import { seedTask } from "../tasks/seedTask";
 import { TaskService } from "../tasks/taskService";
 import { RepoRegistry } from "../workspace/repoRegistry";
@@ -70,10 +71,13 @@ it("reads a finished blocker's edge once and never its record when it counts the
       }
     };
     finishBlockers(4);
+    // Each count runs cold, as the first after a start: no kept record hides a read.
+    KeptTaskRecords.of(db).forgetAll();
     const before = rowsRead(db, () => {
       expect(supervisor.facts.crewCounts()).toMatchObject({ working: 0, idle: 1 });
     });
     finishBlockers(12);
+    KeptTaskRecords.of(db).forgetAll();
     const after = rowsRead(db, () => {
       expect(supervisor.facts.crewCounts()).toMatchObject({ working: 0, idle: 1 });
     });

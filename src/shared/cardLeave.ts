@@ -33,6 +33,16 @@ const aside = {
   },
   operation: "aside",
 } as const;
+const decisionAside = {
+  icon: "minus",
+  get label() {
+    return m.cardLeaveAside();
+  },
+  get restWords() {
+    return m.cardLeaveAsideDecisionRest();
+  },
+  operation: "aside",
+} as const;
 const hide = {
   icon: "minus",
   get label() {
@@ -44,7 +54,7 @@ const hide = {
   operation: "hide",
 } as const;
 export const CARD_LEAVE = {
-  decision: aside,
+  decision: decisionAside,
   // INF-2794: the minus only ever puts a card aside; a note ends on its own button.
   note: aside,
   attention: aside,
@@ -103,9 +113,9 @@ export function noteDoneOf(key: string | undefined, closesTask: boolean): NoteDo
 }
 
 /**
- * The app's own way to say no on a decision (INF-3108): the captain's
- * answer "no to every choice", pressed like any choice and recorded under
- * this id, so its author goes on without those choices. The core adds it
+ * The app's own way to say no on a decision (INF-3108, revised INF-9684): the
+ * captain's answer "none of these choices", pressed like any choice and
+ * recorded under this id, with their typed words saying why. The core adds it
  * (`withAppDecline`); no author declares it.
  */
 export const DECLINE_ACTION_ID = "app-decline";

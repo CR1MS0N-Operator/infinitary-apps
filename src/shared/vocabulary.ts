@@ -72,6 +72,14 @@ export const MERGE_WORDS = {
   get afterFixing() {
     return m.mergeButtonAfterFixing();
   },
+  /** A review the host requires still holds the pull request; the click waits for it. */
+  get onceApproved() {
+    return m.mergeButtonOnceApproved();
+  },
+  /** The crew's draft for a project whose merges need a review: the click marks it ready for review. */
+  get sendForReview() {
+    return m.mergeButtonSendForReview();
+  },
 };
 
 /**

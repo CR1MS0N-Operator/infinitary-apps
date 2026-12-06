@@ -67,12 +67,16 @@ test("a fast page back prepares the successor after interrupting the shown card'
     const position = Number(
       await page.locator("[data-card-pager]").getAttribute("data-pager-position"),
     );
-    await pressWindowKey(app, position === 1 ? "]" : "[", ["meta", "shift"]);
+    await pressWindowKey(app, position === 1 ? "]" : "[", ["meta", "shift"], {
+      whileArriving: true,
+    });
     await expect(page.locator("[data-card-pager]")).toHaveAttribute(
       "data-pager-position",
       String(position === 1 ? 2 : 1),
     );
-    await pressWindowKey(app, position === 1 ? "[" : "]", ["meta", "shift"]);
+    await pressWindowKey(app, position === 1 ? "[" : "]", ["meta", "shift"], {
+      whileArriving: true,
+    });
     await expect(shownCard(page, KEYBOARD_CARD_TITLES.inline)).toBeVisible();
     await stagePrepared(page);
   } finally {
@@ -111,12 +115,16 @@ test("a page back prepares the successor after interrupting a reveal whose drawi
     const position = Number(
       await page.locator("[data-card-pager]").getAttribute("data-pager-position"),
     );
-    await pressWindowKey(app, position === 1 ? "]" : "[", ["meta", "shift"]);
+    await pressWindowKey(app, position === 1 ? "]" : "[", ["meta", "shift"], {
+      whileArriving: true,
+    });
     await expect(page.locator("[data-card-pager]")).toHaveAttribute(
       "data-pager-position",
       String(position === 1 ? 2 : 1),
     );
-    await pressWindowKey(app, position === 1 ? "[" : "]", ["meta", "shift"]);
+    await pressWindowKey(app, position === 1 ? "[" : "]", ["meta", "shift"], {
+      whileArriving: true,
+    });
     await expect(shownCard(page, KEYBOARD_CARD_TITLES.inline)).toBeVisible();
     await stagePrepared(page);
   } finally {

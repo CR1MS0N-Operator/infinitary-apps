@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "claude-crewmate-rare-client-tools",
+      "reason": "Changes what a Claude crewmate's model is sent: four rarely used client tools are removed and every client tool off a short kept list is sent by name only and loaded on request; a person sees no change in the app."
+    }
+  ]
+}

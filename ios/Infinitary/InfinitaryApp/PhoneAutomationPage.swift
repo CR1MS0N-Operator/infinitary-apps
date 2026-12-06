@@ -119,13 +119,15 @@ struct PhoneAutomationView: View {
 
     private func choice(_ rule: PhoneAutomationPage.Rule, _ action: PhoneRuleAction) -> some View {
         Button(action.label) { act(rule.id, action) }
-            .buttonStyle(PhoneChoiceStyle(action.id == "review" ? .primary : .secondary))
+            .buttonStyle(PhoneChoiceStyle(action.id == "review" || action.id == "apply" ? .primary : .secondary))
             .disabled(!settings.canChange || settings.changing.contains(rule.id))
     }
 
     private func act(_ id: String, _ action: PhoneRuleAction) {
         guard settings.canChange, !settings.changing.contains(id) else { return }
-        if action.id == "review" { review(id) } else { Task { await settings.setRule(id, action.id) } }
+        if action.id == "review" { review(id) }
+        else if action.id == "apply", let commit = action.commit { Task { await settings.applyRule(id, commit) } }
+        else { Task { await settings.setRule(id, action.id) } }
     }
 }
 
@@ -228,7 +230,9 @@ struct PhoneRuleView: View {
 
     private func act(_ action: PhoneRuleAction) {
         guard settings.canChange, !settings.changing.contains(page.id) else { return }
-        if action.id == "review" { review() } else { Task { await settings.setRule(page.id, action.id) } }
+        if action.id == "review" { review() }
+        else if action.id == "apply", let commit = action.commit { Task { await settings.applyRule(page.id, commit) } }
+        else { Task { await settings.setRule(page.id, action.id) } }
     }
 }
 

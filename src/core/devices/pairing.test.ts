@@ -7,6 +7,7 @@ import { CONNECTION_PORT, type DeviceUser } from "@shared/connection";
 import {
   deviceRunsWork,
   grantRoutes,
+  isPhone,
   PAIRING_LINK_ALSO_MAX,
   parsePairingLink,
 } from "@shared/devices";
@@ -1074,6 +1075,77 @@ describe("device pairing", () => {
     again.remove(id);
     expect(JSON.parse(readFileSync(join(dir, "systems.json"), "utf8")).devices).toEqual({});
     expect(problems).toEqual([]);
+  });
+
+  // INF-9453, part fix-phone-class: whether a device is a phone is fixed by
+  // the first system it declares (at pairing, or at its first hello for a
+  // pre-systems device), and a later hello cannot flip it into or out of phone.
+  it("keeps a paired phone a phone and a computer a computer across every system transition", () => {
+    const ALL_SYSTEMS = ["ios", "macos", "linux", "windows"] as const;
+    const ALL_HELLOS = [undefined, ...ALL_SYSTEMS] as const;
+
+    // 1. Paired with an initial system: exhaustive over every initial system
+    // and every 2-step hello sequence (4 * 5 * 5 = 100 cases).
+    for (const initial of ALL_SYSTEMS) {
+      for (const firstHello of ALL_HELLOS) {
+        for (const secondHello of ALL_HELLOS) {
+          const { pairing, dir, clock, problems } = pairingAt();
+          const joined = pairing.claim(
+            {
+              code: parsePairingLink(pairing.invite({ kind: "mac" }).link).code,
+              kind: "mac",
+              name: "Device",
+              ...(initial === "ios" ? { system: initial } : { system: initial, user: BUILDER }),
+            },
+            shown(createKeyIdentity("Peer")),
+          );
+          if (!joined.ok) throw new Error(joined.reason);
+          const id = joined.grant.deviceId;
+          const expectedPhone = initial === "ios";
+
+          for (const said of [firstHello, secondHello]) {
+            const beforeProblems = problems.length;
+            pairing.noteSystem(id, { ...(said ? { system: said } : {}), chip: "arm64" });
+            const device = pairing.list().find((entry) => entry.id === id);
+            expect(isPhone(device ?? {})).toBe(expectedPhone);
+            expect(isPhone({ system: pairing.systemOf(id) })).toBe(expectedPhone);
+            expect(device?.chip).toBe("arm64");
+            const flipped = said !== undefined && (said === "ios") !== expectedPhone;
+            expect(problems.length).toBe(beforeProblems + (flipped ? 1 : 0));
+          }
+
+          // Persisted across restart from disk.
+          const reloaded = pairingAt(dir, clock).pairing;
+          const persisted = reloaded.list().find((entry) => entry.id === id);
+          expect(isPhone(persisted ?? {})).toBe(expectedPhone);
+          expect(isPhone({ system: reloaded.systemOf(id) })).toBe(expectedPhone);
+        }
+      }
+    }
+
+    // 2. Paired before systems were kept: first hello fixes phone class across
+    // every (firstHello, secondHello) pair (4 * 5 = 20 cases).
+    for (const firstHello of ALL_SYSTEMS) {
+      for (const secondHello of ALL_HELLOS) {
+        const { pairing, dir, clock, problems } = pairingAt();
+        const joined = claimWith(pairing, pairing.invite({ kind: "view" }).link, "view", "Legacy");
+        if (!joined.ok) throw new Error(joined.reason);
+        const id = joined.grant.deviceId;
+        const expectedPhone = firstHello === "ios";
+
+        pairing.noteSystem(id, { system: firstHello });
+        expect(problems).toEqual([]);
+        expect(isPhone(pairing.list().find((entry) => entry.id === id) ?? {})).toBe(expectedPhone);
+
+        pairing.noteSystem(id, secondHello ? { system: secondHello } : { chip: "arm64" });
+        const flipped = secondHello !== undefined && (secondHello === "ios") !== expectedPhone;
+        expect(problems).toHaveLength(flipped ? 1 : 0);
+
+        const reloaded = pairingAt(dir, clock).pairing;
+        expect(isPhone(reloaded.list().find((entry) => entry.id === id) ?? {})).toBe(expectedPhone);
+        expect(isPhone({ system: reloaded.systemOf(id) })).toBe(expectedPhone);
+      }
+    }
   });
 
   // INF-4774's plan (captain's Approve and build): a phone's push registration

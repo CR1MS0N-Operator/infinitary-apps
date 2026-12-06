@@ -21,10 +21,12 @@ import {
 } from "@shared/automationWords";
 import { COST_LIMIT_DEFAULT_USD, type CostLimit } from "@shared/costLimit";
 import { isCustomApiProvider } from "@shared/customApi";
+import { DECISION_CARDS, DECISION_CARDS_WORDS, decisionCardsOf } from "@shared/decisionCards";
 import { hereAs } from "@shared/deviceNames";
+import { formatList } from "@shared/i18n/format";
 import * as m from "@shared/i18n/messages.generated";
 import type { IntegrationsView } from "@shared/integrations";
-import { catalogEntry, type ProviderView } from "@shared/providers";
+import { catalogEntry, isOneActiveProvider, type ProviderView } from "@shared/providers";
 import type { QuotaSnapshotView } from "@shared/quota";
 import { hostTakesBatches, projectDeliveryChoices, type RepoView } from "@shared/repos";
 import type { RunbookView } from "@shared/runbooks";
@@ -42,8 +44,10 @@ import {
   AUTONOMY_SWITCH_NAME,
   AUTONOMY_WORDS,
   PROJECT_DELIVERY_WORDS,
+  RIGOR_LABELS,
   RIGOR_WORDS,
 } from "@shared/vocabulary";
+import { orderedAccounts } from "../accounts/signInFlow";
 import { quotaMicroMeterLook } from "../design/quota/quotaMeterLook";
 import { accountsSummary, awayNote, clockOf, DEVICE_SIGN_INS_WORDS, rowView } from "./accountRows";
 import {
@@ -60,10 +64,12 @@ import {
   runStateWords,
   runWords,
 } from "./automationWords";
+import { projectAccountNames } from "./projectAccountsWords";
 import { PROJECT_COST_WORDS } from "./projectCostWords";
 import { projectEntries } from "./projectGroups";
 import {
   batchNoHostWords,
+  fileSettingWords,
   PROJECT_POLICY_WORDS,
   PROJECT_ROW_WORDS,
   projectRowWords,
@@ -162,7 +168,7 @@ export type PhoneAccountRow = {
   sub: string;
   dot: DotTone;
   dotLabel: string;
-  /** The marks beside its name, in the computer's order: crew work prefers it, the first mate runs on it. */
+  /** The marks beside its name, in the computer's order: crew work prefers it, the first mate runs on it, its Use on. */
   marks: string[];
   meters: PhoneMeter[];
   verdict?: { text: string; tone: "ok" | "danger" | "warn" | "neutral" };
@@ -221,8 +227,18 @@ function accountRow(
     dot: view.dot,
     dotLabel: view.dotLabel,
     marks: [
-      ...(account.pinned ? [CREW_PREFERRED_MARK] : []),
+      ...(account.pinned
+        ? [
+            isOneActiveProvider(account.providerId)
+              ? m.settingsSubscriptionsActiveTag()
+              : CREW_PREFERRED_MARK,
+          ]
+        : []),
       ...(firstmate ? [SUBSCRIPTIONS_WORDS.firstmateAccountTag] : []),
+      // Use on's quiet tag, as the computer's row shows it: absent on All projects.
+      ...(account.useOn
+        ? [m.settingsSubscriptionsUseOnCount({ count: account.useOn.length })]
+        : []),
     ],
     meters: view.meters.map((meter) => {
       const look = quotaMicroMeterLook({
@@ -261,18 +277,12 @@ function accountRow(
 /** Settings → Intelligence on the phone: every account, grouped by the computer it is on. Read only. */
 export function intelligencePage(input: IntelligenceInput): PhoneIntelligence {
   const { accounts, snapshot, providers, devices, home, now } = input;
-  const order = new Map(providers.map((provider, index) => [provider.id, index]));
   const nameIn = (list: readonly ProviderView[]) => (id: string) =>
     list.find((provider) => provider.id === id)?.name ??
     providers.find((provider) => provider.id === id)?.name ??
     catalogEntry(id)?.name ??
     (isCustomApiProvider(id) ? m.settingsGeneralCustomApi() : id);
-  const ordered = [...accounts].sort(
-    (a, b) =>
-      (order.get(a.providerId) ?? Number.MAX_SAFE_INTEGER) -
-        (order.get(b.providerId) ?? Number.MAX_SAFE_INTEGER) || a.createdAt - b.createdAt,
-  );
-  const homeRows = ordered.map((account) =>
+  const homeRows = orderedAccounts(accounts, providers).map((account) =>
     accountRow(
       account,
       snapshot,
@@ -292,7 +302,10 @@ export function intelligencePage(input: IntelligenceInput): PhoneIntelligence {
     ...devices.map((device): PhoneAccountGroup => {
       const place = wordedPlace(signInPlace(device));
       const note = awayNote(device);
-      const rows = (device.signIns?.accounts ?? []).map((account) =>
+      const rows = orderedAccounts(
+        device.signIns?.accounts ?? [],
+        device.signIns?.providers ?? [],
+      ).map((account) =>
         accountRow(
           account,
           device.signIns?.quota,
@@ -343,7 +356,10 @@ export function intelligencePage(input: IntelligenceInput): PhoneIntelligence {
 }
 
 /** What a rule's one button does: pause or resume it, or open a draft's review. */
-export type PhoneRuleAction = { id: "pause" | "resume" | "review"; label: string };
+/** A rule's one action; Apply carries the commit of the change its page showed. */
+export type PhoneRuleAction =
+  | { id: "pause" | "resume" | "review"; label: string }
+  | { id: "apply"; label: string; commit: string };
 
 export type PhoneRuleRow = {
   id: string;
@@ -377,6 +393,9 @@ function runsNext(rule: AutomationRule): boolean {
 }
 
 function ruleAction(rule: AutomationRule): PhoneRuleAction | undefined {
+  // A change to a project file waits for the captain before anything else (docs/project-files.md).
+  if (rule.pending)
+    return { id: "apply", label: m.projectFilesApply(), commit: rule.pending.commit };
   if (rule.state === "enabled") return { id: "pause", label: m.settingsAutomationPause() };
   if (rule.state === "paused") return { id: "resume", label: m.settingsAutomationResume() };
   // A stopped event rule waits for its integration, which is picked on the computer.
@@ -492,6 +511,40 @@ function listenedOf(
   };
 }
 
+/** Where a rule from a repository's files comes from, and a change that waits for Apply. */
+function fileNotes(rule: AutomationRule): string[] {
+  const { source, pending } = rule;
+  if (!source) return [];
+  const commit = (sha: string) => sha.slice(0, 7);
+  return [
+    m.projectFilesSource({
+      file: `${source.repository}/${source.md}`,
+      commit: commit(source.commit),
+    }),
+    m.projectFilesSetup({ json: source.json, md: source.md }),
+    ...(pending
+      ? [
+          "removed" in pending
+            ? m.projectFilesPendingRemoved({ commit: commit(pending.commit) })
+            : m.projectFilesPending({ commit: commit(pending.commit) }),
+        ]
+      : []),
+  ];
+}
+
+/** What Apply would make the rule: its new name and times, then its new prompt. */
+function pendingFacts(rule: AutomationRule): PhoneFact[] {
+  const pending = rule.pending;
+  if (!pending || "removed" in pending) return [];
+  return [
+    {
+      term: m.projectFilesAfter(),
+      value: `${pending.name || automationRuleTitle(pending)} · ${automationWhenWords(pending.spec)}`,
+    },
+    { term: m.settingsAutomationPrompt(), value: pending.prompt, prompt: true as const },
+  ];
+}
+
 /** One rule's page: what it is, the prompt as the first mate gets it, its one action and its runs. */
 export function automationRulePage(input: RuleInput): PhoneRule {
   const { rule, home, now } = input;
@@ -517,7 +570,9 @@ export function automationRulePage(input: RuleInput): PhoneRule {
       ...(rule.failing ? automationLooksFailingWords(rule.failing) : []),
       ...(rule.stopped ? [PHONE_SETTINGS_WORDS.stoppedThere(rule.stopped, home)] : []),
       ...(rule.state === "draft" && !rule.stopped ? [AUTOMATION_SHEET_WORDS.draftNote] : []),
-      ...(rule.captainRequested ? [] : [PHONE_SETTINGS_WORDS.byFirstMate]),
+      // A rule from a repository's files names its file below instead.
+      ...(rule.captainRequested || rule.source ? [] : [PHONE_SETTINGS_WORDS.byFirstMate]),
+      ...fileNotes(rule),
     ],
     facts: [
       { term: m.settingsAutomationWhen(), value: ruleWhen(rule) },
@@ -545,6 +600,7 @@ export function automationRulePage(input: RuleInput): PhoneRule {
       ...(input.dates === null
         ? []
         : [{ term: m.settingsAutomationFirstMateGets(), value: prompt, prompt: true as const }]),
+      ...pendingFacts(rule),
     ],
     ...(action ? { action } : {}),
     ...(action?.id === "review"
@@ -581,7 +637,11 @@ export function automationRulePage(input: RuleInput): PhoneRule {
           id: run.id,
           tone: DELIVERY_TONES[run.delivery],
           state: runStateWords(run),
-          line: `${runWords(run)} · ${m.settingsAutomationVersion({ version: String(run.revision) })}`,
+          line: `${runWords(run)} · ${m.settingsAutomationVersion({ version: String(run.revision) })}${
+            rule.source && run.sourceCommit
+              ? ` · ${m.projectFilesSource({ file: rule.source.md, commit: run.sourceCommit.slice(0, 7) })}`
+              : ""
+          }`,
           ...(note ? { note } : {}),
           led: [
             ...run.tasks.map((task) => `${task.key} ${task.title}`),
@@ -764,6 +824,18 @@ export type PhoneProject = {
     choices: PhoneChoice[];
   };
   asks: { title: string; label: string; description: string; fixed: boolean; asksFirst: boolean };
+  /**
+   * Who answers its crewmates' decision cards (docs/fleet.md, "Decision
+   * cards"); absent for the personal workspace, which always asks, and from a home that predates the setting.
+   */
+  decisionCards?: {
+    title: string;
+    description: string;
+    /** What always waits for the captain, whatever the value. */
+    consents: string;
+    value: string;
+    choices: PhoneChoice[];
+  };
   rigor: {
     title: string;
     description: string;
@@ -814,6 +886,8 @@ export function projectsPage(input: {
   folder: string | null;
   /** The computers that run work, or null where the first mate offers no Devices. */
   devices: DeviceSignIns[] | null;
+  /** This computer's accounts, for the accounts each project may use; absent from an older phone. */
+  accounts?: AccountView[];
   home: string;
 }): PhoneProjects {
   const { repos, folder, devices, home } = input;
@@ -828,6 +902,10 @@ export function projectsPage(input: {
           name: entry.project.name,
           line: `${entry.project.key} · ${m.settingsProjectsRepositoryCount({ count: entry.repos.length })}`,
         });
+  const projectOf = new Map<string, string>();
+  for (const entry of entries)
+    for (const repo of entry.kind === "one" ? [entry.repo] : entry.repos)
+      if (entry.project) projectOf.set(repo.id, entry.project.id);
   const ordered = entries.flatMap((entry) => (entry.kind === "one" ? [entry.repo] : entry.repos));
   const projects = ordered.map((repo): PhoneProject => {
     const group = groupOf.get(repo.id);
@@ -837,6 +915,15 @@ export function projectsPage(input: {
       devices?.length || (repo.kind === "project" && repo.origin) ? (devices ?? []) : null;
     const words = projectRowWords(repo, folder, computers ? runsOnWhere(repo, computers) : null);
     const cost = personal ? undefined : costOf(repo.costLimit);
+    // A rigor the repository's own settings.json sets changes only in that file, as on the computer.
+    // The project's Accounts row, read only, as the computer shows it once any account is limited.
+    const projectId = projectOf.get(repo.id);
+    const accounts =
+      personal || !projectId
+        ? undefined
+        : projectAccountNames(input.accounts ?? [], devices ?? [], projectId);
+    const rigorFromFile =
+      repo.fileSettings?.settings.rigor !== undefined ? repo.fileSettings.commit : undefined;
     return {
       id: repo.id,
       name: repo.name,
@@ -869,22 +956,54 @@ export function projectsPage(input: {
         fixed: personal,
         asksFirst: !repo.autonomy,
       },
+      ...(personal || repo.decisionCards === undefined
+        ? {}
+        : {
+            decisionCards: {
+              title: DECISION_CARDS_WORDS.title,
+              description: DECISION_CARDS_WORDS.description(decisionCardsOf(repo.decisionCards)),
+              consents: DECISION_CARDS_WORDS.consents,
+              value: decisionCardsOf(repo.decisionCards),
+              choices: DECISION_CARDS.map((value) => ({
+                value,
+                label: DECISION_CARDS_WORDS.label(value),
+              })),
+            },
+          }),
       rigor: {
         title: PROJECT_POLICY_WORDS.rigorTitle,
-        description: PROJECT_POLICY_WORDS.rigor(personal),
-        ...(personal ? { fixed: PROJECT_POLICY_WORDS.rigorNone } : {}),
+        description: rigorFromFile
+          ? fileSettingWords(rigorFromFile)
+          : PROJECT_POLICY_WORDS.rigor(personal),
+        ...(personal
+          ? { fixed: PROJECT_POLICY_WORDS.rigorNone }
+          : rigorFromFile
+            ? { fixed: RIGOR_LABELS[repo.rigor ?? "standard"] }
+            : {}),
         value: repo.rigor ?? "standard",
-        choices: personal
-          ? []
-          : (["quick", "standard", "reviewed"] as const).map((value) => ({
-              value,
-              label: RIGOR_WORDS[value],
-            })),
+        choices:
+          personal || rigorFromFile
+            ? []
+            : (["quick", "standard", "reviewed"] as const).map((value) => ({
+                value,
+                label: RIGOR_WORDS[value],
+              })),
       },
       ...(cost ? { cost } : {}),
       notes: personal
         ? []
         : [
+            ...(accounts
+              ? [
+                  {
+                    text:
+                      accounts.length > 0
+                        ? m.settingsProjectsAccountsLine({ accounts: formatList(accounts) })
+                        : m.settingsProjectsAccountsNone(),
+                    warn: accounts.length === 0,
+                  },
+                ]
+              : []),
             ...(repo.batchesOffered !== false &&
             repo.origin &&
             repo.host &&

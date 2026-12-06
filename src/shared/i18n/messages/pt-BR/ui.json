@@ -11,10 +11,29 @@
   "uiCardKindDecision": "Decisão",
   "uiCardKindNote": "Nota",
   "uiCardKindTask": "Tarefa",
+  "uiCardListAside": {
+    "plural": "count",
+    "one": "{count} deixado de lado",
+    "many": "{count} deixados de lado",
+    "other": "{count} deixados de lado"
+  },
+  "uiCardListBack": "Voltar à lista",
+  "uiCardListCount": {
+    "plural": "count",
+    "one": "{count} cartão",
+    "many": "{count} cartões",
+    "other": "{count} cartões"
+  },
+  "uiCardListLabel": "Cartões esperando por você",
+  "uiCardListShow": "Lista",
+  "uiCardListStack": "Pilha",
+  "uiCardListTitle": "Aguardando você",
+  "uiCardListWorking": "Tripulante trabalhando",
   "uiCardMaximize": "Maximizar o cartão",
   "uiCardNextQuestion": "Próxima pergunta",
   "uiCardPreviousQuestion": "Pergunta anterior",
   "uiCardPutEveryCardAside": "Deixar todos os cartões de lado",
+  "uiCardPutEveryCardAsideRest": "Deixar todos os cartões de lado · cada um aguarda em Tarefas, volta quando mudar",
   "uiCardRestore": "Restaurar o cartão",
   "uiCardStackNew": {
     "plural": "count",

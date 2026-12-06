@@ -36,6 +36,8 @@ import Observation
 
     private enum Reading: Hashable {
         case accounts, quota, providers, flagship, devices, automations, names, summary, repos, folder, books, integrations
+        /// This computer's accounts as Projects reads them, apart from Intelligence's, which a refusal here must not empty.
+        case projectAccounts
     }
     private enum Answer { case value(PhoneJSON), away, refused }
 
@@ -140,7 +142,9 @@ import Observation
 
     private func readRule(_ id: String) async {
         guard let saved = savedRule(id) else { return }
-        async let dates = ask(.automationPreview, [(try? saved["spec"].foundation) ?? [:]])
+        // The rule's id beside its schedule, so an hourly rule's dates start at its own next run, as its Next run says.
+        let named = session.homePreviewsRule
+        async let dates = ask(.automationPreview, [(try? saved["spec"].foundation) ?? [:]] + (named ? [["rule": id]] : []))
         async let runs = ask(.automationHistory, [id])
         // Only a rule that listens to an integration names one.
         let integrations: Answer = saved["spec"]["kind"].text == "event" ? await ask(.integrations) : .value(.null)
@@ -174,6 +178,14 @@ import Observation
     public func setRule(_ id: String, _ action: String) async {
         await change(id) {
             _ = try await self.session.request(.automationState, args: [id, action], as: PhoneJSON.self)
+            await self.readAutomation()
+        }
+    }
+
+    /// Applies a project file's change to its rule at the commit the page showed (docs/project-files.md, "Apply").
+    public func applyRule(_ id: String, _ commit: String) async {
+        await change(id) {
+            _ = try await self.session.request(.automationApply, args: [id, commit], as: PhoneJSON.self)
             await self.readAutomation()
         }
     }
@@ -230,6 +242,7 @@ import Observation
     private func readProjects() async {
         // The projects the repositories belong to come with them, so a project of several reads as one group.
         async let repos = ask(.projects), folder = ask(.projectsFolder), names = ask(.automationProjects)
+        async let accounts = ask(.accounts)
         let devices = await readDevices()
         let (own, place, groups) = (await repos, await folder, await names)
         guard keep([(.repos, own)]) else {
@@ -239,6 +252,7 @@ import Observation
         take(.folder, place, otherwise: .null)
         take(.names, groups, otherwise: .array([]))
         take(.devices, devices, otherwise: .null)
+        take(.projectAccounts, await accounts, otherwise: .array([]))
         buildProjects()
     }
 
@@ -246,7 +260,8 @@ import Observation
         guard let repos = answers[.repos] else { return }
         projects = page("projects", [
             "repos": repos, "projects": answers[.names] ?? .array([]), "folder": answers[.folder]?["path"] ?? .null,
-            "devices": answers[.devices] ?? .null, "home": .string(session.mac.name),
+            "devices": answers[.devices] ?? .null, "accounts": answers[.projectAccounts] ?? .array([]),
+            "home": .string(session.mac.name),
         ], keeping: projects)
     }
 

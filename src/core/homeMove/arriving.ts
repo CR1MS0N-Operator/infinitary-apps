@@ -30,7 +30,7 @@ import { HOME_NUMBER_FILE, readHomeNumber, writeHomeNumber } from "../devices/ho
 import { writePrivate } from "../devices/identity";
 import { rewriteDatabases } from "../folderMove/rewrite";
 import type { SecretCustody } from "../secrets/custody";
-import { readStandbyLock } from "../standby/lock";
+import { keepHalf, readStandbyLock } from "../standby/lock";
 import { makeLock } from "../standby/sealedSecrets";
 import { git } from "../workspace/git";
 import { hashFile, landingOf, removePlaced, restoreAside, setAsideRecord } from "./record";
@@ -136,8 +136,8 @@ export class IncomingHomeMove {
         return this.abandon(move);
       }
       case HOME_LOCK_ORDER: {
-        const [{ move }] = homeMoveOrders[HOME_LOCK_ORDER].request.parse(args);
-        return this.lock(move);
+        const [{ move, hybrid }] = homeMoveOrders[HOME_LOCK_ORDER].request.parse(args);
+        return this.lock(move, hybrid === true);
       }
     }
   }
@@ -147,25 +147,31 @@ export class IncomingHomeMove {
    * "Secrets in a move"): this computer's own, or one made now when it keeps
    * none, whose public half alone leaves. The person here is not asked: the
    * captain confirms on the computer the Secrets leave. A lock made for a
-   * move is noted in its folder, so the move's abandon removes it.
+   * move is noted in its folder, so the move's abandon removes it. A
+   * `hybrid` ask answers the lock's ML-KEM half too, kept in its own item
+   * (docs/devices.md, "The post-quantum half").
    */
-  private async lock(move: string): Promise<{ key: string | null }> {
+  private async lock(move: string, hybrid: boolean): Promise<{ key: string | null; pq?: string }> {
     const custody = this.options.lock;
     const dir = this.dirOf(move);
     if (!custody || existsSync(join(dir, ARRIVED_FILE))) return { key: null };
     const held = await readStandbyLock(custody);
     if (held === "unavailable") return { key: null };
-    if (held) return { key: held.publicKey };
-    const made = makeLock();
-    const bytes = Buffer.from(JSON.stringify(made));
-    try {
-      if ((await custody.write("root", bytes)) !== "stored") return { key: null };
-    } finally {
-      bytes.fill(0);
+    let key = held?.publicKey;
+    if (!key) {
+      const made = makeLock();
+      const bytes = Buffer.from(JSON.stringify(made));
+      try {
+        if ((await custody.write("root", bytes)) !== "stored") return { key: null };
+      } finally {
+        bytes.fill(0);
+      }
+      mkdirSync(dir, { recursive: true, mode: 0o700 });
+      writePrivate(join(dir, LOCK_MADE_FILE), `${JSON.stringify({ key: made.publicKey })}\n`);
+      key = made.publicKey;
     }
-    mkdirSync(dir, { recursive: true, mode: 0o700 });
-    writePrivate(join(dir, LOCK_MADE_FILE), `${JSON.stringify({ key: made.publicKey })}\n`);
-    return { key: made.publicKey };
+    const half = hybrid ? await keepHalf(custody) : undefined;
+    return { key, ...(half && half !== "unavailable" ? { pq: half.publicKey } : {}) };
   }
 
   /** A lock made for a move that did not finish goes, while it is still the one made then. */
@@ -176,7 +182,11 @@ export class IncomingHomeMove {
     try {
       const { key } = JSON.parse(readFileSync(file, "utf8")) as { key?: unknown };
       const held = await readStandbyLock(custody);
-      if (held && held !== "unavailable" && held.publicKey === key) await custody.remove?.("root");
+      // Its half was made after it, so it goes too.
+      if (held && held !== "unavailable" && held.publicKey === key) {
+        await custody.remove?.("root");
+        await custody.remove?.("post-quantum");
+      }
     } catch (caught) {
       // i18n-exempt: a line of the work log, not shown
       this.options.log(`could not remove the lock made for a move: ${String(caught)}`);

@@ -14,6 +14,7 @@ import {
 } from "node:fs";
 import { join } from "node:path";
 import { contributorDisclosureLine } from "@shared/contributorDisclosure";
+import { installSshHostName, sshAliasOf } from "@shared/forge";
 import { AUTOMATIC_COMPUTER } from "@shared/placement";
 import { BATCH_HOST_REFUSAL, BATCHES_OFF_REFUSAL, NO_CHECKS_REFUSAL } from "@shared/repos";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -174,6 +175,46 @@ describe("RepoRegistry.setup initial history", () => {
     expect(await git(dir, ["show", ":notes.txt"])).toBe("staged notes");
     expect(readFileSync(join(dir, "notes.txt"), "utf8")).toBe("unstaged notes\n");
   });
+
+  // INF-8428: a task's working copy is the whole repository, so adding a
+  // folder below a checkout's top answers the project added at the top, by
+  // Settings (setup) and the setup card (check) alike, with or without an
+  // origin; with none added there, both refuse it.
+  it.each([
+    ["no origin", undefined],
+    ["an origin", "https://github.com/example/lab.git"],
+  ])(
+    "answers a subfolder of an added checkout with %s as the project at its top",
+    async (_, origin) => {
+      const top = scratchDir("infinitary-checkout-top-");
+      await git(top, ["init", "-q", "-b", "main"]);
+      mkdirSync(join(top, "picked"));
+      writeFileSync(join(top, "picked", "inside.txt"), "inside\n");
+      await git(top, ["add", "."]);
+      await git(top, [...APP_GIT_IDENTITY, "commit", "-m", "chore: seed"]);
+      if (origin) await git(top, ["remote", "add", "origin", origin]);
+      const picked = join(top, "picked");
+
+      await expect(registry.check({ kind: "adopt", path: picked })).rejects.toThrow(
+        "Choose the git project's main folder, not a folder inside it.",
+      );
+      await expect(registry.setup({ kind: "adopt", path: picked })).rejects.toThrow(
+        "Choose the git project's main folder, not a folder inside it.",
+      );
+      expect(registry.list().filter((repo) => repo.kind === "project")).toEqual([]);
+
+      const { repo: added } = await registry.setup({ kind: "adopt", path: top });
+      const atTop = { id: added.id, path: top };
+      expect(await registry.check({ kind: "adopt", path: picked })).toMatchObject({
+        existing: atTop,
+      });
+      expect(await registry.setup({ kind: "adopt", path: picked })).toMatchObject({
+        repo: atTop,
+        created: false,
+      });
+      expect(registry.list().filter((repo) => repo.kind === "project")).toMatchObject([atTop]);
+    },
+  );
 
   it.each(["init", "clone"] as const)("seeds empty history for %s too", async (kind) => {
     const source = scratchDir("infinitary-empty-remote-");
@@ -362,6 +403,64 @@ describe("RepoRegistry while Batched pull requests is off", () => {
  * the project parsed its whole saved batch record again and scanned the
  * runbook folders on disk, and the app reads projects many times a minute.
  */
+// INF-8759 piece 2: "a project records that its merges need a review. The
+// sources are its rule sets or its first pull request read as needing a
+// review", and the fact shows in Settings, Projects, where the person may
+// turn it on or off.
+describe("RepoRegistry's record that a project's merges need a review", () => {
+  const project = () => {
+    const fleet = scratchDir("infinitary-fleet-");
+    const db = openInMemoryDatabase();
+    seedProject(db, {
+      id: "meter",
+      name: "meter",
+      path: join(fleet, "meter"),
+      origin: "https://github.com/o/meter.git",
+      delivery: "direct-pr",
+    });
+    const registry = new RepoRegistry(db, fleet);
+    const reload = () =>
+      new RepoRegistry(db, scratchDir("infinitary-reloaded-fleet-")).get("meter");
+    return { registry, reload };
+  };
+
+  it("keeps the first finding, from its rules or a pull request, and never overwrites it", () => {
+    const { registry, reload } = project();
+    expect(reload()?.reviewGate).toBeUndefined();
+    registry.recordReviewGate("meter", { at: 1_000, from: "pull", task: "ab12cd34", number: 7 });
+    registry.recordReviewGate("meter", { at: 2_000, from: "rules" });
+    expect(reload()?.reviewGate).toEqual({
+      state: "on",
+      at: 1_000,
+      from: "pull",
+      task: "ab12cd34",
+      number: 7,
+    });
+  });
+
+  it("keeps the person's off, which no later finding turns on again", () => {
+    const { registry, reload } = project();
+    registry.recordReviewGate("meter", { at: 1_000, from: "rules" });
+    registry.configure("meter", { reviewGate: false });
+    expect(reload()?.reviewGate).toMatchObject({ state: "off", from: "person" });
+    registry.recordReviewGate("meter", { at: 3_000, from: "pull", task: "cd34ef56", number: 9 });
+    expect(reload()?.reviewGate).toMatchObject({ state: "off", from: "person" });
+    registry.configure("meter", { reviewGate: true });
+    expect(reload()?.reviewGate).toMatchObject({ state: "on", from: "person" });
+  });
+
+  it("writes nothing when the person's switch says what is already kept, and keeps an off said first", () => {
+    const { registry, reload } = project();
+    registry.recordReviewGate("meter", { at: 1_000, from: "rules" });
+    registry.configure("meter", { reviewGate: true });
+    expect(reload()?.reviewGate).toEqual({ state: "on", at: 1_000, from: "rules" });
+    const off = project();
+    off.registry.configure("meter", { reviewGate: false });
+    off.registry.recordReviewGate("meter", { at: 2_000, from: "rules" });
+    expect(off.reload()?.reviewGate).toMatchObject({ state: "off", from: "person" });
+  });
+});
+
 describe("RepoRegistry reads of a batched project", () => {
   const MAIN = "9d1c7e2a4b6f8091a3c5e7d9f1b3a5c7e9d1f3b5";
   const approved = (taskId: string, head: string) => ({
@@ -490,6 +589,96 @@ describe("RepoRegistry on a host on the person's own server", () => {
     known = [];
     expect(registry.stampKnownHosts(known)).toBe(0);
     expect(registry.get(meter.id)?.host?.kind).toBe("github");
+  });
+});
+
+/**
+ * A project whose origin goes through an SSH host alias that names a forge
+ * (`Host gh-work` / `HostName github.com`) is stamped that forge, so its
+ * checks are watched; one stamped a plain Git host by an earlier run moves
+ * at the next start.
+ */
+describe("RepoRegistry on an SSH host alias", () => {
+  // The core's SSH config reading: an alias's host is known only once it was
+  // read, as `readSshHostNames` and `sshHostName` keep it.
+  let read: Map<string, string>;
+  const readSshHosts = async (origins: readonly (string | null | undefined)[]) => {
+    for (const origin of origins)
+      if (sshAliasOf(origin) === "gh-work") read.set("gh-work", "github.com");
+  };
+  beforeEach(() => {
+    read = new Map();
+    installSshHostName((alias) => read.get(alias));
+  });
+  afterEach(() => installSshHostName(undefined));
+  const aliasClone = () => {
+    const dir = join(scratchDir("infinitary-ssh-alias-"), "Hello-World");
+    execFileSync("git", ["init", "-q", "-b", "main", dir]);
+    execFileSync("git", [
+      "-C",
+      dir,
+      "remote",
+      "add",
+      "origin",
+      "git@gh-work:octocat/Hello-World.git",
+    ]);
+    return dir;
+  };
+
+  it("stamps a project added through the alias the forge it names, keeping the address git uses", async () => {
+    const registry = new RepoRegistry(openInMemoryDatabase(), scratchDir("infinitary-fleet-"), {
+      readSshHosts,
+    });
+    const { repo } = await registry.setup({ kind: "adopt", path: aliasClone() });
+    expect(repo.host).toEqual({ kind: "github", name: "github.com" });
+    expect(repo.origin).toBe("git@gh-work:octocat/Hello-World.git");
+  });
+
+  it("shows a folder's alias as the forge it names before it is added", async () => {
+    const registry = new RepoRegistry(openInMemoryDatabase(), scratchDir("infinitary-fleet-"), {
+      readSshHosts,
+    });
+    expect(await registry.check({ kind: "adopt", path: aliasClone() })).toMatchObject({
+      host: { kind: "github", name: "github.com" },
+    });
+  });
+
+  it("moves a batched project's address to the alias, read before its deliveries are judged", async () => {
+    const registry = new RepoRegistry(openInMemoryDatabase(), scratchDir("infinitary-fleet-"), {
+      readSshHosts,
+    });
+    const dir = join(scratchDir("infinitary-ssh-alias-"), "Hello-World");
+    execFileSync("git", ["init", "-q", "-b", "main", dir]);
+    execFileSync("git", [
+      "-C",
+      dir,
+      "remote",
+      "add",
+      "origin",
+      "git@github.com:octocat/Hello-World.git",
+    ]);
+    const { repo } = await registry.setup({ kind: "adopt", path: dir });
+    registry.configure(repo.id, { delivery: "queue-pr" });
+    const origin = "git@gh-work:octocat/Hello-World.git";
+    execFileSync("git", ["-C", dir, "remote", "set-url", "origin", origin]);
+    await registry.checkDetails(repo.id, { origin });
+    expect(registry.configure(repo.id, { origin })).toMatchObject({
+      origin,
+      delivery: "queue-pr",
+      host: { kind: "github", name: "github.com" },
+    });
+  });
+
+  it("stamps a project an earlier run stamped a plain Git host once the next start reads the alias", async () => {
+    const db = openInMemoryDatabase();
+    const fleet = scratchDir("infinitary-fleet-");
+    // An earlier run, which read no SSH config, stamped it a plain Git host.
+    const { repo } = await new RepoRegistry(db, fleet).setup({ kind: "adopt", path: aliasClone() });
+    expect(repo.host).toEqual({ kind: "git", name: "gh-work" });
+    const next = new RepoRegistry(db, fleet, { readSshHosts });
+    await readSshHosts(next.list().map((each) => each.origin));
+    expect(next.stampKnownHosts([])).toBe(1);
+    expect(next.get(repo.id)?.host).toEqual({ kind: "github", name: "github.com" });
   });
 });
 

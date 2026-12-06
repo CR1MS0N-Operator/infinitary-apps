@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "batch-tests-follow-intended-changes",
+      "reason": "Tests only: four tests expect behavior other changes in the same batch made on purpose (the settled appearance write, reworded refusals, Linux packages for x64 and arm64), and the Linux native modules test runs in its own process so the electron-builder code it loads cannot change later tests' stacks. The app does not change."
+    }
+  ]
+}

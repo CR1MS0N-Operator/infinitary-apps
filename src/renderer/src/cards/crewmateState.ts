@@ -63,13 +63,3 @@ export function cardOfBlock(
   }
   return detail.cards.find((card) => card.title === block.title);
 }
-
-/** A typed line's draft per task, kept while the card hides and shows again; never saved. */
-const drafts = new Map<string, string>();
-
-export const crewDraftOf = (taskId: string): string => drafts.get(taskId) ?? "";
-
-export function keepCrewDraft(taskId: string, text: string): void {
-  if (text) drafts.set(taskId, text);
-  else drafts.delete(taskId);
-}

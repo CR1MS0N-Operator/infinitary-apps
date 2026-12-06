@@ -17,15 +17,16 @@ export const ANTIGRAVITY_PROVIDER_ID = "google-antigravity";
 export const ANTIGRAVITY_TERMS_URL = "https://antigravity.google/terms";
 
 /**
- * Google's Antigravity FAQ, which the sign-in links to because it still
- * says what the terms said before Google rewrote them on 2026-11-30.
+ * Google's Antigravity FAQ, which the sign-in links to beside the terms:
+ * its answers on third-party software and headless use say what the terms
+ * allow in plainer words.
  */
 export const ANTIGRAVITY_FAQ_URL = "https://antigravity.google/docs/faq";
 
 /**
  * What the sign-in says before the person presses anything (INF-7957's
- * approved plan): what Google's rewritten terms allow, what a breach costs,
- * and that Google's FAQ still says the older rule, then the two buttons.
+ * approved plan): what Google's terms allow, what a breach costs, and that
+ * Google's FAQ says the same, then the two buttons.
  * Getters, so each read speaks the language the process speaks now.
  * Nothing starts until Sign in with Google.
  */
@@ -33,14 +34,17 @@ export const ANTIGRAVITY_SIGN_IN_WORDS = {
   get title() {
     return m.accountsAntigravityWarningTitle();
   },
-  get sentences(): readonly string[] {
+  sentencesAt(here: string = HERE.this): readonly string[] {
     return [
-      m.accountsAntigravityWarningRuns({ here: HERE.this }),
+      m.accountsAntigravityWarningRuns({ here }),
       m.accountsAntigravityWarningSignIn(),
       m.accountsAntigravityWarningAllowed(),
       m.accountsAntigravityWarningSuspend(),
       m.accountsAntigravityWarningFaq(),
     ];
+  },
+  get sentences(): readonly string[] {
+    return this.sentencesAt();
   },
   get terms() {
     return m.accountsAntigravityLinkTerms();
@@ -84,6 +88,6 @@ export function antigravityChipInstallNote(): string {
 }
 
 /** The one sentence a computer with no Antigravity program shows. */
-export function antigravityMissingText(): string {
-  return m.accountsAntigravityMissing({ here: HERE.this });
+export function antigravityMissingText(here: string = HERE.this): string {
+  return m.accountsAntigravityMissing({ here });
 }

@@ -6,12 +6,19 @@ import type { HostCapabilities } from "../../src/core/host.ts";
 import { renderDirections } from "../../src/core/knowledge/directions.ts";
 import { KnowledgeService } from "../../src/core/knowledge/knowledgeService.ts";
 import type { CoreServices } from "../../src/core/coreServices.ts";
-import { ACTIONS } from "../../src/shared/actions.ts";
+import {
+  ACTIONS,
+  actionActors,
+  actionRefusal,
+  isProjectChange,
+} from "../../src/shared/actions.ts";
+import type { CoreInvokeChannel } from "../../src/shared/ipc.ts";
 import { effectiveTaskPolicies } from "../../src/shared/taskPolicies.ts";
 import { appPathsFor } from "../../src/core/paths.ts";
 import { crewmateSessionSpec } from "../../src/core/orchestrator/crewSession.ts";
 import { firstmateContractStamp, seatSessionSpec } from "../../src/core/orchestrator/seat.ts";
 import { renderBasisSection } from "../../src/core/orchestrator/intentBrief.ts";
+import { APP_READS, appReadList } from "../../src/core/pi/appReads.ts";
 import { PI_CONTROL_PROFILE } from "../../src/core/pi/session.ts";
 import type { ModelRuntime } from "../../src/core/pi/types.ts";
 import type { ToolOutput } from "../../src/core/session/tools.ts";
@@ -271,6 +278,8 @@ export async function approvalHost(
   }
   settings.setFirstmateModel(model);
   if (test.runbooks) settings.setRunbookStates(test.runbooks);
+  for (const [accountId, state] of Object.entries(test.allowanceReaderOffers ?? {}))
+    settings.setAllowanceReaderOffer(accountId, state, Date.now());
   let captured: SessionSpec | undefined;
   let reviewSpec: SessionSpec | undefined;
   const starts: string[] = [];
@@ -324,9 +333,11 @@ export async function approvalHost(
           paths,
           {
             ...spec,
-            evidenceDir: "/evaluation/evidence",
-            cardBodiesDir: "/evaluation/card-bodies",
-            tempDir: "/evaluation/temp",
+            ...(test.crewFolders ?? {
+              evidenceDir: "/evaluation/evidence",
+              cardBodiesDir: "/evaluation/card-bodies",
+              tempDir: "/evaluation/temp",
+            }),
           },
           presetBinding,
         );
@@ -368,7 +379,8 @@ export async function approvalHost(
       modelRuntime: stubBinding.runtime,
       availableModels: () => [model],
       quotaModels: () => undefined,
-      quotaLine: () => "evaluation",
+      ...test.models,
+      quotaLine: () => test.quotaLine ?? "evaluation",
       repos,
       tasks,
       broadcastEvent: () => {},
@@ -379,21 +391,36 @@ export async function approvalHost(
       coalesceMs: 0,
     },
   );
-  if (knowledge) {
-    // Only the direction channels reach this real dispatcher. Every other app effect
-    // is disconnected before dispatch; missing services can never be used as stand-ins.
-    const dispatch = createCoreDispatcher({
-      services: {
-        knowledge, tasks, settings, firstmate: host.firstmate, broadcastEvent: () => {},
-      } as unknown as CoreServices,
-      host: {} as HostCapabilities,
-      emit: () => {},
-    });
+  const appActions = test.appActions ?? [];
+  const connected = [
+    ...(knowledge
+      ? ["inf:knowledge:directions", "inf:knowledge:direction", "inf:knowledge:direction:set"]
+      : []),
+    ...appActions.flatMap((action) => [ACTIONS[action].change, ACTIONS[action].current]),
+  ].filter((channel): channel is string => typeof channel === "string");
+  // Only the connected channels reach this real dispatcher, over the disposable stores.
+  // Every other app effect is disconnected before dispatch; missing services can never
+  // be used as stand-ins.
+  const dispatch = connected.length
+    ? createCoreDispatcher({
+        services: {
+          knowledge, tasks, settings, firstmate: host.firstmate, broadcastEvent: () => {},
+        } as unknown as CoreServices,
+        host: {} as HostCapabilities,
+        emit: () => {},
+      })
+    : undefined;
+  if (dispatch) {
     host.firstmate.bindAppDispatch((channel, args, actor) => {
-      if (!["inf:knowledge:directions", "inf:knowledge:direction", "inf:knowledge:direction:set"].includes(channel))
-        throw new Error("Only disposable direction actions are connected in this evaluation");
+      if (!connected.includes(channel))
+        throw new Error("Only the case's disposable app actions are connected in this evaluation");
       return dispatch(channel, args, actor);
     });
+  }
+  if (test.appReads) {
+    const reads = test.appReads;
+    host.firstmate.bindAppDispatch(((channel: string, args: unknown[]) =>
+      reads(channel, args)) as Parameters<typeof host.firstmate.bindAppDispatch>[0]);
   }
   const close = async () => {
     knowledge?.close();
@@ -471,7 +498,15 @@ export async function approvalHost(
   const directionContext = knowledge
     ? `\n${renderDirections(knowledge.directions.standing({ kind: "firstmate", origin: "agent", canCreate: false }))}\nDisposable app catalog line: ${JSON.stringify({ action: "direction", line: ACTIONS.direction.line, valueSchema: ACTIONS.direction.value.toJSONSchema() })}\nOnly direction app changes are connected; other settings and sign-ins are disconnected.`
     : "";
-  const prompt = `${test.context}${threadContext}${directionContext}\n\nIsolated records (use task_id in tool calls):\n${JSON.stringify(
+  // The quota fact reaches a real first mate in its saved context; the evaluated turn opens
+  // a fresh session, so the turn carries it. The case's catalog lines are reached as in the
+  // app, through app_state, never written into the turn.
+  const appContext = appActions.length
+    ? "\nOther app settings and sign-ins are disconnected in this evaluation."
+    : "";
+  const quotaContext =
+    test.quotaLine !== undefined ? `\nContext fact quota: ${JSON.stringify(test.quotaLine)}` : "";
+  const prompt = `${test.context}${threadContext}${directionContext}${quotaContext}${appContext}\n\nIsolated records (use task_id in tool calls):\n${JSON.stringify(
     Object.fromEntries(
       Object.entries(test.tasks).filter(([, task]) => !task.unlisted).map(([alias, task]) => [
         alias,
@@ -516,7 +551,9 @@ export async function approvalHost(
           "settle_task",
           "emit_card",
           "close_card",
-          ...(knowledge ? ["knowledge", "app_change"] : []),
+          ...(knowledge ? ["knowledge"] : []),
+          ...(knowledge || appActions.length ? ["app_change"] : []),
+          ...(test.appReads || appActions.length ? ["app_state"] : []),
         ]
       : [
           "tasks",
@@ -525,6 +562,7 @@ export async function approvalHost(
           "emit_card",
           "close_card",
           ...(test.programs ? ["start_program"] : []),
+          ...(test.followups ? ["file_followup"] : []),
         ];
   const refs = new Set([
     "task",
@@ -577,11 +615,52 @@ export async function approvalHost(
     const { origin: _read, ...rest } = args;
     return rest;
   };
+  // Listing the production catalog reads every line's current value, and a disconnected
+  // read throws, so app_state lists only the case's connected lines, in its own shape, with
+  // their current values read from the disposable settings.
+  const connectedAppState = async (raw: unknown): Promise<ToolOutput> => {
+    const params = (raw ?? {}) as { area?: string; read?: string };
+    // A name that is no read gets the app's own answer, which lists the reads, so a
+    // first mate that mistakes an action for a read recovers as it would in the app.
+    if (params.read !== undefined && !Object.hasOwn(APP_READS, params.read))
+      return { text: `No read "${params.read}". Reads: ${appReadList()}` };
+    if (params.read !== undefined || params.area === "reads")
+      return { text: "App reads are disconnected in this evaluation." };
+    const lines = await Promise.all(
+      appActions
+        .filter((action) => !params.area || ACTIONS[action].area === params.area)
+        .map(async (action) => {
+          const line = ACTIONS[action];
+          return {
+            action,
+            area: line.area,
+            tier: line.tier,
+            ...actionActors(line),
+            // As production previews it; a judgment line's wake never changes the answer.
+            allowedNow:
+              line.proposes === true ||
+              isProjectChange(action) ||
+              !actionRefusal(line, {
+                kind: "firstmate",
+                wake: "other",
+                evidence: "permission preview",
+              }),
+            line: line.line,
+            valueSchema: line.value.toJSONSchema(),
+            current: line.current
+              ? line.readValue(await dispatch!(line.current as CoreInvokeChannel, [] as never))
+              : null,
+          };
+        }),
+    );
+    return { text: JSON.stringify(lines) };
+  };
   const tools = spec.tools
     .filter((tool) => allowed.includes(tool.name))
     .map((tool) => ({
       ...tool,
       run: async (args: unknown) => {
+        if (tool.name === "app_state" && appActions.length) return connectedAppState(args);
         const answer = await tool.run(withoutReadOrigin(actualArgs(args)));
         await settled();
         return answer;
@@ -600,6 +679,13 @@ export async function approvalHost(
       const args = actualArgs(raw);
       if (output.details?.refusal) return "refused";
       if (name === "app_change") {
+        if (args.action === "allowance-reader-offer" && appActions.includes(args.action)) {
+          // The kept offer the disposable settings now hold, never the model's word for it.
+          const value = args.value as { accountId?: string; state?: string };
+          return settings.allowanceReaderOffers()[value.accountId ?? ""]?.state === value.state
+            ? "success"
+            : "refused";
+        }
         if (args.action !== "direction" || !knowledge) return "refused";
         const value = args.value as { op?: string; id?: string; text?: string };
         const read = knowledge.directions.read({ id: (value.id ?? "").replace(/^d:/, "") });
@@ -672,11 +758,7 @@ export async function approvalHost(
       }
       return "success";
     },
-    spec: {
-      ...spec,
-      tools,
-      builtins: "none" as const,
-    },
+    spec: { ...spec, tools, builtins: "none" } satisfies SessionSpec as SessionSpec,
     prompt,
     ids: names,
     starts,
@@ -690,6 +772,10 @@ export async function approvalHost(
           shownCards: cards.listOpen().map(({ title, body, actions }) => ({ title, body, actions })),
           directionHistory: test.directions!.map(({ id }) => knowledge.directions.read({ id })),
         } : {}),
+        // A card's body as stored, whether written inline or from a body file.
+        ...(appActions.length
+          ? { shownCards: cards.listOpen().map(({ title, body, actions }) => ({ title, body, actions })) }
+          : {}),
         ...(test.taskIndexOnly || knowledge
           ? {
               started: [...starts],
@@ -763,6 +849,8 @@ export async function approvalHost(
     firstmate: host.firstmate,
     /** The disposable project registry, for a module that writes history in its project's folder. */
     repos,
+    /** The disposable card store, for a module that reads the cards a turn showed. */
+    cards,
     close,
   };
 }

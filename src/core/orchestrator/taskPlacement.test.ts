@@ -10,13 +10,14 @@
  */
 
 import { HERE } from "@shared/deviceNames";
-import { deviceForgeGateRef, updateWaitLine } from "@shared/deviceSetup";
+import { deviceForgeGateRef, deviceForgeWaitLine, updateWaitLine } from "@shared/deviceSetup";
 import {
   noNewWorkDayLine,
   noNewWorkStartRefusal,
   noNewWorkWaitLine,
 } from "@shared/deviceUpdateNudge";
 import type { FmEvent } from "@shared/events";
+import { forgeSignInCardId } from "@shared/forges";
 import { AUTOMATIC_COMPUTER, AUTOMATIC_WORD, UNCOMPARED_WAIT } from "@shared/placement";
 import { RUNS_ON_THIS_MAC } from "@shared/repos";
 import { RUNS_ON_SOURCE_WORDS } from "@shared/taskPolicies";
@@ -398,6 +399,42 @@ describe("where a task runs", () => {
     expect(crewmateComputersNote(there!)).not.toContain("SSH");
   });
 
+  // Intent: INF-8443's approved plan, part 1 - the served text names a
+  // renamed computer by its chosen name and once by its own, so either word
+  // from the captain resolves.
+  it("names a computer the captain renamed by that name and once by its own in a crewmate's list", () => {
+    const machines = {
+      ...oneComputer().machines,
+      nameOf: () => "Build box",
+      ownWordOf: () => MINI_NAME,
+      placeOf: () => ({ label: "Build box", where: "on Build box", who: "Build box" }),
+    } as unknown as CrewMachines;
+    const { supervisor } = setup(fakeCrewmate(), { machines });
+    const home = supervisor.placement.computersFor(LOCAL_MACHINE_ID).computers;
+    expect(home?.workers).toEqual([{ name: "Build box", ownName: MINI_NAME }]);
+    expect(crewmateComputersNote(home!)).toContain(
+      `Build box (also called ${MINI_NAME}), which runs work`,
+    );
+  });
+
+  // Intent: INF-8443's approved plan, part 1 - a renamed computer's own name
+  // still selects it, so a task placed by that name lands where it did on
+  // main, even for another user on this Mac, whose crew word is its user.
+  it("places a task on a renamed computer by its chosen name or its own, never by its user word", () => {
+    const machines = {
+      ...oneComputer().machines,
+      nameOf: () => "Studio box",
+      ownNameOf: () => "Mac Studio",
+      ownWordOf: () => "Builder",
+    } as unknown as CrewMachines;
+    const { supervisor } = setup(fakeCrewmate(), { machines });
+    expect(supervisor.placement.resolveRunsOn("studio box")).toBe(MINI);
+    expect(supervisor.placement.resolveRunsOn("Mac Studio")).toBe(MINI);
+    expect(() => supervisor.placement.resolveRunsOn("Builder")).toThrow(
+      "No computer that runs work has that deviceId",
+    );
+  });
+
   // Intent: INF-4461, main's failing check - docs/helper.md, "A quit lifts no
   // more of these gates". A computer's new sign-in starts the tasks held for
   // it one after another; a quit during one of those starts, after which the
@@ -431,5 +468,56 @@ describe("where a task runs", () => {
     db.close();
     held.resolve();
     await expect(resuming).resolves.toBeUndefined();
+  });
+  // INF-9012 review: an Automatic task held on the Mac mini's own GitHub
+  // sign-in is not bound to it, so once it started on this computer its
+  // wait stayed recorded and the next wait for that sign-in, after the
+  // Mac mini signed in and its sign-in lapsed, raised no card.
+  it("raises a computer's GitHub card for the next wait after a task held on it started on this computer", async () => {
+    const { machines } = oneComputer();
+    const { supervisor, tasks, cards } = setup(fakeCrewmate(), { machines });
+    for (const id of ["t-first", "t-second"])
+      seedTask(tasks, { id, title: "website", prompt: "Fix the footer.", status: "queued" });
+    const first = tasks.get("t-first");
+    if (!first) throw new Error("t-first is seeded");
+    const forge = { kind: "forge", host: "github.com" } as const;
+    const card = forgeSignInCardId("github.com", MINI);
+    supervisor.placement.sayPlacedWait(supervisor.placement.waitSubject(first), MINI, forge);
+    supervisor.placement.sayPlacedStarted("t-first");
+    await supervisor.placement.resumeDeviceForgeSignInTasks(MINI, "github.com");
+    await tick();
+    expect(cards().map((shown) => shown.id)).not.toContain(card);
+
+    const second = tasks.get("t-second");
+    if (!second) throw new Error("t-second is seeded");
+    supervisor.placement.sayPlacedWait(supervisor.placement.waitSubject(second), MINI, forge);
+    await tick();
+    expect(cards().map((shown) => shown.id)).toContain(card);
+  });
+
+  // INF-9012 review: the computer's sign-in resumes a task held on it, and
+  // that task starting there still says the wait's last line.
+  it("says a task held on a computer's own GitHub sign-in started there after that sign-in", async () => {
+    const { machines } = oneComputer();
+    const { supervisor, tasks, events } = setup(fakeCrewmate(), { machines });
+    seedTask(tasks, {
+      id: "t-held",
+      title: "website",
+      prompt: "Fix the footer.",
+      status: "queued",
+      deviceId: MINI,
+    });
+    const held = tasks.get("t-held");
+    if (!held) throw new Error("t-held is seeded");
+    supervisor.placement.sayPlacedWait(supervisor.placement.waitSubject(held), MINI, {
+      kind: "forge",
+      host: "github.com",
+    });
+    await supervisor.placement.resumeDeviceForgeSignInTasks(MINI, "github.com");
+    supervisor.placement.sayPlacedStarted("t-held");
+    expect(feed(events)).toEqual([
+      deviceForgeWaitLine("website's next task", MINI_NAME),
+      `website's next task started on ${MINI_NAME}.`,
+    ]);
   });
 });

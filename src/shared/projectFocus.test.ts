@@ -27,7 +27,7 @@ function task(id: string, projectId: string, more: Partial<TaskView> = {}) {
     captainWait: null,
     startPolicy: "when-ready",
     startAttempt: null,
-    activity: "working",
+    activity: "running",
     ...more,
   } as TaskView;
 }
@@ -43,8 +43,9 @@ const personal = project("p-personal", "PER", "personal", {
 
 describe("projectPillsOf", () => {
   // INF-7344: a task resting on someone outside, or on the captain's own
-  // put-off, leaves the pill's working count; a clock wait keeps counting.
-  it("leaves tasks resting at Working's end out of the working count", () => {
+  // put-off, leaves the pill's counts; a clock wait keeps counting, as idle
+  // since INF-9261 split Working by each row's mark.
+  it("leaves tasks resting at Working's end out of the counts and counts a clock wait idle", () => {
     const pills = projectPillsOf({
       projects: [app],
       tasks: [
@@ -61,9 +62,9 @@ describe("projectPillsOf", () => {
       ],
     });
     expect(pills.projects).toEqual([
-      { id: "p-app", key: "INF", name: "infinitary", waiting: 0, working: 1 },
+      { id: "p-app", key: "INF", name: "infinitary", waiting: 0, working: 0, idle: 1 },
     ]);
-    expect(pills.working).toBe(1);
+    expect([pills.working, pills.idle]).toEqual([0, 1]);
   });
   it("counts each project's waiting and working tasks the way the Tasks summary does", () => {
     const pills = projectPillsOf({
@@ -77,11 +78,36 @@ describe("projectPillsOf", () => {
     });
     expect(pills).toEqual({
       projects: [
-        { id: "p-app", key: "INF", name: "infinitary", waiting: 1, working: 1 },
-        { id: "p-site", key: "WEB", name: "website", waiting: 0, working: 0 },
+        { id: "p-app", key: "INF", name: "infinitary", waiting: 1, working: 1, idle: 0 },
+        { id: "p-site", key: "WEB", name: "website", waiting: 0, working: 0, idle: 0 },
       ],
       waiting: 1,
       working: 1,
+      idle: 0,
+    });
+  });
+
+  // INF-9261, the captain's "Split by color: ember counts crew working now,
+  // cyan the rest": a pill counts crew working now apart from idle Working.
+  it("counts each project's crew working now apart from its idle Working tasks", () => {
+    const pills = projectPillsOf({
+      projects: [app, site],
+      tasks: [
+        task("a1", "p-app", { workPosture: { state: "active", reason: "turn" } }),
+        task("a2", "p-app", { workPosture: { state: "active", reason: "checks" } }),
+        task("a3", "p-app", { activity: "idle" }),
+        task("s1", "p-site", { workPosture: { state: "active", reason: "job" } }),
+        task("s2", "p-site", { workPosture: { state: "idle", reason: "dependency" } }),
+      ],
+    });
+    expect(pills).toEqual({
+      projects: [
+        { id: "p-app", key: "INF", name: "infinitary", waiting: 0, working: 1, idle: 2 },
+        { id: "p-site", key: "WEB", name: "website", waiting: 0, working: 1, idle: 1 },
+      ],
+      waiting: 0,
+      working: 2,
+      idle: 3,
     });
   });
 

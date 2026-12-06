@@ -1,23 +1,31 @@
 import {
   type CustomApiView,
   type CustomCapabilityProfile,
+  type CustomListedLevel,
+  type CustomListedModel,
   type CustomReasoningWay,
   type CustomStatedReasoning,
   customExactProfile,
   customReasoningSwitch,
 } from "@shared/customApi";
+import { formatList } from "@shared/i18n/format";
 import * as m from "@shared/i18n/messages.generated";
+import { reasoningWord } from "@shared/reasoning";
 import { Badge } from "../design";
 
 export function CustomReasoningStatus({
   way,
+  unseen,
   reasonsOnItsOwn,
   checkedFind,
 }: {
   way?: CustomReasoningWay;
+  /** The way's levels were kept because the server accepted them, with no reply showing them. */
+  unseen?: boolean;
   reasonsOnItsOwn?: boolean;
   checkedFind?: boolean;
 }) {
+  if (way && unseen) return <Badge>{m.accountsCustomApiReasoningUnseen()}</Badge>;
   if (way)
     return (
       <Badge tone="ok">
@@ -88,6 +96,7 @@ export function CustomReasoningPicker({
         {m.accountsCustomApiReasoning()}
         <CustomReasoningStatus
           way={model.state === "ok" ? model.statedReasoning?.discovered : undefined}
+          unseen={model.statedReasoning?.unseen}
           reasonsOnItsOwn={model.reasonsOnItsOwn}
           checkedFind={model.state === "ok" && model.reasoningChoice === "find"}
         />
@@ -144,5 +153,43 @@ export function CustomReasoningDetail({ way }: { way?: CustomReasoningWay }) {
       <summary>{m.accountsCustomApiReasoningDetail()}</summary>
       <span>{customReasoningWayLabel(way)}</span>
     </details>
+  ) : null;
+}
+
+/**
+ * What the server's list says about a line's reasoning: the levels it names,
+ * while the line will find its reasoning on Save, and once Find kept a way
+ * from them, the ones the server refused.
+ */
+export function CustomListedLevels({
+  model,
+  listed,
+  profiles,
+  protocol,
+}: {
+  model: ReasoningLine;
+  listed?: readonly CustomListedModel[];
+  profiles: readonly CustomCapabilityProfile[];
+  protocol: CustomApiView["protocol"];
+}) {
+  const words = (levels: readonly CustomListedLevel[]) =>
+    formatList(levels.map((level) => reasoningWord({ level })));
+  const refused = model.statedReasoning?.discovered ? model.statedReasoning.refused : undefined;
+  if (refused?.length)
+    return (
+      <p className="fm-custom-hint" data-custom-listed-levels="refused">
+        {m.accountsCustomApiServerRefusedLevels({ levels: words(refused) })}
+      </p>
+    );
+  const levels = listed?.find((entry) => entry.id === model.id)?.reasoningLevels;
+  const finds =
+    !model.reasoningProfile &&
+    model.reasoningChoice !== "own" &&
+    !model.statedReasoning?.discovered &&
+    canFindCustomReasoning(model, profiles, protocol);
+  return finds && levels ? (
+    <p className="fm-custom-hint" data-custom-listed-levels="listed">
+      {m.accountsCustomApiServerListsLevels({ levels: words(levels) })}
+    </p>
   ) : null;
 }

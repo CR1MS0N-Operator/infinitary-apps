@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "plan-merged-need-why",
+      "kind": "fix",
+      "area": "cards",
+      "title": "Plan parts no longer wait for merges they do not need",
+      "body": "A part of a plan you approve now starts as soon as the work it builds on is approved to merge, when it only needs that work's code. A part that must wait for a merge, such as one that announces a release, says why on the plan card.",
+      "noPicture": "The plan card's chart gains a few words beside a part that waits for a merge; no view changes its layout.",
+      "noDocsSite": "The docs site already says a part may start once an earlier part merges; the reason now shown is the plan's own words.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

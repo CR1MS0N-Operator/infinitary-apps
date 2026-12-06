@@ -278,3 +278,136 @@ test("a press the window hears of only after the card appeared keeps the Tasks p
     await launched.close();
   }
 });
+
+/**
+ * INF-8505: a press on a Tasks row that begins after the panel has answered
+ * for the pointing a moment earlier, and just before that card takes focus,
+ * opens its task. The panel's notice of that press can reach the window a
+ * few milliseconds late, after the card has appeared and taken focus, so the
+ * press's click was turned away and nothing opened. The window here holds
+ * every message the panel sends from that press on, in their order, until
+ * the card has taken focus, so the late order real clicks met by chance is
+ * the order of every run. The data: the same two tasks and note. The completion
+ * signal: the idle task's record opens. Platform and shared resources: none
+ * beyond the hermetic launch.
+ */
+test("a press the window hears of only after the panel answered for the pointing still opens its task", async () => {
+  test.setTimeout(90_000);
+  const launched = await launchApp({ userDataDir: seeded(), withMockProvider: true });
+  try {
+    const { page } = launched;
+    type Held = {
+      panel: Window | null;
+      holdFrom: boolean;
+      holding: boolean;
+      released: "focus" | "time" | null;
+      held: number;
+    };
+    // The hold listens before the window's own code does, so the window
+    // hears a held message only when it is let go.
+    await page.addInitScript(() => {
+      const held: MessageEvent[] = [];
+      const state: Held = { panel: null, holdFrom: false, holding: false, released: null, held: 0 };
+      Object.assign(window, { heldPress: state });
+      const release = (by: Held["released"]) => {
+        if (!state.holding) return;
+        state.holding = false;
+        state.released = by;
+        for (const event of held.splice(0))
+          window.dispatchEvent(
+            new MessageEvent("message", {
+              data: event.data,
+              origin: event.origin,
+              source: event.source,
+            }),
+          );
+      };
+      window.addEventListener(
+        "message",
+        (event) => {
+          if (!state.panel || event.source !== state.panel) return;
+          if (!state.holding && !(state.holdFrom && event.data?.type === "pressed")) return;
+          event.stopImmediatePropagation();
+          if (!state.holding) {
+            state.holdFrom = false;
+            state.holding = true;
+            setTimeout(() => release("time"), 3000);
+          }
+          held.push(event);
+          state.held += 1;
+        },
+        true,
+      );
+      document.addEventListener(
+        "focusin",
+        () => {
+          // Let go in a task of its own, as a message from another process arrives.
+          if (document.activeElement?.closest?.("[data-stage-entry-id]"))
+            setTimeout(() => release("focus"), 0);
+        },
+        true,
+      );
+    });
+    await page.reload();
+    const board: TaskBoard = await page.evaluate(() => window.infinitary.tasks.board());
+    const keyOf = (id: string) => board.tasks.find((task) => task.id === id)?.key as string;
+    const waiting = keyOf("press-waiting");
+    const idle = keyOf("press-idle");
+
+    await showCard(page, NOTE);
+    await expandDock(page, "now");
+    await expect(nowRow(page, waiting)).toBeVisible();
+    await expect(nowRow(page, idle)).toBeVisible();
+    await focusOn(dockFrameElement(page, "now"));
+    await dockFrameElement(page, "now").evaluate((element) => {
+      const state = (window as unknown as { heldPress: Held }).heldPress;
+      state.panel = (element as HTMLIFrameElement).contentWindow;
+      state.holdFrom = true;
+    });
+    const held = () =>
+      page.evaluate(() => {
+        const { holding, released, held } = (window as unknown as { heldPress: Held }).heldPress;
+        return { holding, released, held };
+      });
+
+    // The click on the waiting row points at its decision. The window asks
+    // the panel to answer for that pointing, and the press on the idle row
+    // begins in the same task that answers, right after the answer: listened
+    // for after the panel's own bridge, so the answer always goes first.
+    await nowFrame(page)
+      .locator("body")
+      .evaluate(
+        (body, rows) => {
+          const press = (event: MessageEvent) => {
+            if (event.source !== parent || event.data?.type !== "ping") return;
+            window.removeEventListener("message", press);
+            body.querySelector(rows.idle)?.dispatchEvent(
+              new PointerEvent("pointerdown", {
+                bubbles: true,
+                isPrimary: true,
+                pointerType: "mouse",
+              }),
+            );
+          };
+          window.addEventListener("message", press);
+          body.querySelector<HTMLElement>(rows.waiting)?.click();
+        },
+        { waiting: nowRowSelector(waiting), idle: nowRowSelector(idle) },
+      );
+    // The press's notice and all the panel said after it arrived late, once
+    // the decision had taken focus.
+    await expect.poll(async () => (await held()).released).not.toBeNull();
+    expect((await held()).released).toBe("focus");
+    expect((await held()).held).toBeGreaterThan(0);
+    await expect(shownCard(page, DECISION)).toBeVisible();
+    await expect(shownEntry(page)).toHaveCSS("opacity", "1");
+    // Focus is the Tasks panel's, where the press put it.
+    await expect.poll(() => focusedRegion(page)).toBe("panel:now");
+
+    // The press ends in its click, which opens the idle task's record.
+    expect(await pressDrawnRow(page, idle), `the Tasks row ${idle} is drawn to press`).toBe(true);
+    await expect(recordCard(page)).toHaveAttribute("data-task-record", "press-idle");
+  } finally {
+    await launched.close();
+  }
+});

@@ -63,7 +63,7 @@ struct PhoneProjectsView: View {
 }
 
 /// One project's standing choices, the ones its row on the computer holds: where its changes go, whether it asks
-/// before merging, its rigor and its cost limit. Each saves through the computer's own project settings as it is
+/// before merging, who answers its decision cards, its rigor and its cost limit. Each saves through the computer's own project settings as it is
 /// chosen, and reads back what the computer kept.
 struct PhoneProjectView: View {
     let project: PhoneProjectsPage.Project
@@ -82,6 +82,11 @@ struct PhoneProjectView: View {
             stops += project.delivery.choices.map { choice in PhoneStop(id: "delivery-\(choice.value)", press: { choose(delivery: choice.value) }) }
         }
         if !project.asks.fixed { stops.append(PhoneStop(id: "asks", press: { setAsks(!project.asks.asksFirst) })) }
+        if let cards = project.decisionCards {
+            stops.append(PhoneStop(id: "decision-cards", step: { offset in
+                if let next = PhonePills.step(cards.choices, from: cards.value, by: offset) { choose(decisionCards: next, cards) }
+            }))
+        }
         if project.rigor.fixed == nil {
             stops.append(PhoneStop(id: "rigor", step: { offset in
                 if let next = PhonePills.step(project.rigor.choices, from: project.rigor.value, by: offset) { choose(rigor: next) }
@@ -109,6 +114,7 @@ struct PhoneProjectView: View {
             }
             delivery(ring)
             asks(ring)
+            if let cards = project.decisionCards { decisionCards(cards, ring) }
             rigor(ring)
             if let cost = project.cost { self.cost(cost, ring) }
             PhoneProblemLine(problem: settings.problem)
@@ -175,6 +181,16 @@ struct PhoneProjectView: View {
         .phoneStop("asks", ring, outset: 4)
     }
 
+    private func decisionCards(_ cards: PhoneProjectsPage.DecisionCards, _ ring: PhoneStopRing) -> some View {
+        VStack(alignment: .leading, spacing: PhoneTheme.space2) {
+            heading(cards.title, cards.description)
+            PhonePills(name: cards.title, choices: cards.choices, value: cards.value, enabled: canChange) { choose(decisionCards: $0, cards) }
+                .phoneStop("decision-cards", ring, outset: 3).accessibilityIdentifier("project-decision-cards")
+            Text(cards.consents).font(PhoneFont.caption).foregroundStyle(PhoneTheme.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+    }
+
     private func rigor(_ ring: PhoneStopRing) -> some View {
         VStack(alignment: .leading, spacing: PhoneTheme.space2) {
             heading(project.rigor.title, project.rigor.description)
@@ -235,6 +251,11 @@ struct PhoneProjectView: View {
     private func setAsks(_ asksFirst: Bool) {
         guard canChange, !project.asks.fixed, asksFirst != project.asks.asksFirst else { return }
         Task { await settings.configure(project.id, ["autonomy": !asksFirst]) }
+    }
+
+    private func choose(decisionCards value: String, _ cards: PhoneProjectsPage.DecisionCards) {
+        guard canChange, value != cards.value else { return }
+        Task { await settings.configure(project.id, ["decisionCards": value]) }
     }
 
     private func choose(rigor: String) {

@@ -20,7 +20,11 @@ Its record leaves the command's calls out, as it leaves out the app's own tools,
 
 `resources/axi-bin/infinitary-axi` is the one launcher, a POSIX shell script, and every `infinitary-<tool>-axi` in that folder is an identical copy of it; the name it ran as says which command it is.
 They are copies, not links, because a Windows checkout writes a link as a text file and the build's copy of the source cannot make one there.
-The folder also holds `infinitary-crew-shell`, no command of a crewmate's but the program a Claude crewmate's client runs each shell command through ("Never the crew's" below).
+The folder also holds `infinitary-crew-shell`, no command of a crewmate's but the program Claude's client and the Windows `.cmd` task command launchers run through ("Never the crew's" below).
+On Windows, each crew task command (`infinitary-browser-axi`, `infinitary-card-axi`, `infinitary-change-axi`, `infinitary-feedback-axi`, `infinitary-files-axi`, `infinitary-forge-axi`, `infinitary-integrations-axi`, `infinitary-knowledge-axi`, `infinitary-load-axi`, `infinitary-panel-axi`, `infinitary-secrets-axi`, `infinitary-stops-axi` and `infinitary-task-axi`) also has an identical `.cmd` launcher beside it, found by name through `PATHEXT` from PowerShell and Command Prompt.
+The `.cmd` launcher reads `!cmdcmdline!` with delayed expansion so the batch file passes that raw line through `infinitary-crew-shell --exec` into `infinitary-win-launch` in the app's chosen Git Bash (`INFINITARY_AXI_BASH`, set from `windowsBash()`) without a second `cmd.exe` parse (`cmd.exe` itself still parses the `/c` line before the batch runs), and ends the `/c` path with `exit %ERRORLEVEL%` rather than `exit /b` so `cmd.exe` stops before any chained command.
+Starting Git Bash directly on `infinitary-crew-shell` keeps its Windows parent chain unbroken from `cmd.exe` so it claims its shell's Windows job before `infinitary-win-launch` runs; `infinitary-win-launch` accepts only those thirteen crew command names (never `infinitary-axi` or `infinitary-inbox-axi`), refuses an outer `cmd.exe` `/c` line whose first token does not name the invoked tool (exit 2, `VALIDATION_ERROR`), refuses a `/c` line whose `cmd.exe` quote pairing leaves `&`, `|`, `<` or `>` outside quotes (exit 2, `VALIDATION_ERROR`; a redirection or pipe still acts before the batch runs), reconstructs arguments from the `/c` line, and runs the target script inside that claimed job.
+`infinitary-axi` and `infinitary-inbox-axi` get no `.cmd` launcher.
 The packaged app ships the folder outside its archive (`electron-builder.yml`), and an unpackaged run uses the checkout's.
 The packaged app's run-as-node fuse is off, so a shell has no Node to run: the launcher uses only shell builtins and the system's curl (`/usr/bin/curl`, read with `-q` so no `~/.curlrc` adds options, and with no proxy).
 A bare `-v` answers at once from `INFINITARY_AXI_VERSION`, without the app.
@@ -33,7 +37,7 @@ A shell with no channel, or a channel that does not answer, prints an error with
 The app listens on a port of this Mac's loopback (`127.0.0.1`) for the run.
 A task granted a tool gets its own key, a 256-bit secret written to a file only its owner can read (0600), as the one header line curl sends, in `userData/task-channel/` (`AppPaths.taskChannelDir`, 0700).
 The channel empties that folder when it opens and when it closes, so a run that was killed leaves no key that outlives the next start, and nothing is left in the system's temporary folder.
-The task's shell is told three things (`TaskShell` on the session spec, laid over the host's environment by `withTaskShell`): the address (`INFINITARY_AXI_ADDRESS`), the key's file (`INFINITARY_AXI_KEY`), never the key itself, and the version; and the launcher's folder goes first on its search path.
+The task's shell is told three things (`TaskShell` on the session spec, laid over the host's environment by `withTaskShell`): the address (`INFINITARY_AXI_ADDRESS`), the key's file (`INFINITARY_AXI_KEY`), never the key itself, and the version; on Windows it also carries the chosen Git Bash path (`INFINITARY_AXI_BASH`) for the `.cmd` launchers; and the launcher's folder goes first on its search path.
 A crewmate's shell also carries its commit name in `GIT_AUTHOR_*` and `GIT_COMMITTER_*`, resolved where its session opens (`withCommitName`, `src/core/workspace/commitName.ts`).
 Pi's own shell (`jobs/jobManager.ts`) and the Claude client, and so every command the client runs, carry it.
 A request names its task by its key alone: the app looks the key up by its digest, and a command reaches only the tools of the task whose key it holds; nothing in its arguments names a task.
@@ -44,11 +48,14 @@ The app's quit stops every running command process and removes the keys; a heavy
 ## The command process
 
 axi-sdk-js writes `process.exitCode` and reads `process.argv`, so each command runs in a process of its own, never the app's: the host starts one per request (`src/core/axi/axiProcess.ts`, a utility process in the app through `HostCapabilities.axiProcess`, a plain `fork` in tests).
+The load wrapper's own `claim` and `receipt` are the one exception: the host answers them itself with `answerTaskAxiCommand` (`src/core/axi/cli.ts`), which runs the same command table and prints the same words and exit codes without the SDK's dispatcher, because waiting runs ask often and a process per ask cost the processors the line was waiting for (INF-8835).
+Their help, and every other command, still runs in a command process.
 It runs `runTaskAxiCli` (`src/core/axi/cli.ts`) over the command's table with what the shell passed, its home view naming the path the shell ran it from, and sends back what the command printed and its exit code.
 The table reaches the task's tool only through one call per operation, which the app answers against the tool it granted that task: for the browser, `CrewmateBrowser`'s `navigate`, `inspect`, `act`, `capture`, `close` and `pages`, and never a picture's bytes.
 The Node fork stops accepting replies as soon as it is told to stop, and a failed IPC write stops the child through the same exit path instead of raising an uncaught error in the parent.
-A command process that has not answered in a minute is stopped.
+A command process that has not answered in a minute is stopped, and a claim or receipt the host answers itself gets the same minute.
 An interrupted native load claim returns `CLAIM_UNAVAILABLE` with the existing reading cadence, letting its waiting wrapper keep the same process group and ask again; other commands still fail without retry permission.
+A claim the host is holding ends that way at once when its task's key is revoked or the app quits.
 Its output goes to the app alone, never to the app's log.
 
 ## A shell's limit
@@ -59,7 +66,7 @@ A request that arrives once that limit has already run out counts from when it a
 A computer that runs work uses this same channel and this same shell, so its commands keep the same limit.
 That answer is kept for the task's next command: if it has finished by then, that command prints it under `earlier:` and does not run, saying so; if not, it refuses with `BUSY` and does not run either.
 The bare command is the way to look again, so an action is never sent twice.
-A shell with no limit, such as the Claude client's, waits for every answer.
+A shell with no limit, such as the Claude client's, waits for every answer except file copies and bridged app-tool verbs, which still park before the command process's one-minute bound so a slow effect never loses its answer.
 Every answer comes back through the shell that ran the command, and on a loaded Mac that way back, or the app's own process, can be held up past the limit, which no margin covers.
 So a request tells the shell whose id it carries that its command reached the app (`JobManager.answering`), and that shell waits for the answer to come back instead of turning it into a background job.
 It waits at most one limit more, so a shell that goes on with other work after the command still becomes a job.
@@ -67,7 +74,7 @@ A shell whose command reaches the app only after its limit is already a backgrou
 
 ## The runtime
 
-`runTaskAxiCli` (`src/core/axi/cli.ts`) is the shared runtime, built on `axi-sdk-js` 0.1.13, and runs only in the command process.
+`runTaskAxiCli` (`src/core/axi/cli.ts`) is the shared runtime, built on `axi-sdk-js` 0.1.13, and runs only in the command process; `answerTaskAxiCommand` answers one listed command of a table with the same parsing and words, for the load wrapper's claims and receipts in the app.
 Each tool supplies its name, purpose, version, home callback and command table, and each command its usage, description, accepted flags and callback.
 A flag is either a switch or consumes a value; unknown, repeated and missing-value flags refuse before connecting.
 `--` ends flag parsing so subsequent text is content, including literal `--help`.
@@ -83,7 +90,7 @@ The home grants it to local tasks with a command process and to every computer t
 Its bare invocation reads the task's declarations.
 Its `run --processors <number> --memory-mib <number> -- <program> [arguments]` path dispatches to the native Bash wrapper before the generic request path, so the program retains the caller's streams and environment.
 The wrapper's `claim` requests carry only its process identity, demand and optional outer hold.
-A claim timeout, command-process startup failure or premature exit does not end the wrapper's group or discard its queue position.
+A claim timeout does not end the wrapper's group or discard its queue position.
 The common launcher also distinguishes a claim's transport timeout from a channel refusal; only that idempotent operation may repeat before launch after its answer was lost.
 The host may still finish a timed-out claim, so recovery always asks with the same identity and requires a fresh admission reply before executing the program.
 A separate `receipt` operation records the exact living payload identity after launch; only that receipt can repeat after launch through `RECEIPT_UNAVAILABLE`.
@@ -181,7 +188,7 @@ It follows the captain's AXI principles: TOON on stdout, `--json` on every comma
 Bare, it shows `bin`, `description`, the open cards, the task lanes' counts, the working tasks, the crew's counts and each provider's allowance, then the next commands.
 Its nouns are the window's own reads: `card` (list, show one as plain words with its buttons and questions, its thread), `task` (list by lane, show, search, the crewmate's record), `activity`, `allowance`, `project`, `automation` and `knowledge`.
 Its changes are the window's own buttons, as the captain: `say <words>` sends the captain's words to the first mate as from the window's input, with `--card`, `--task` and `--project` naming what they look at and `--file` adding a text file, and answers at once; `--wait` waits up to `--for` seconds (45 by default, at most 50) for the first mate's reply line beside those words and prints it with any card the first mate showed or revised meanwhile.
-`card act <id> <button>` presses a card's button; `card show` prints an open card's `version`, and `--version` sends it back as the press's offer and lifecycle, which the app checks exactly as it checks a window's press (`docs/card-evidence.md`), so a button whose answer the app binds to the offer shown, such as an approval of a crewmate's held calls, refuses a press on a card redrawn since; a press with no version sends none, which an approval of a crewmate's held calls refuses, as it does a Not now that would refuse a write waiting on another card; with `--answer name=value` (repeated) answering the body's questions and `anything_else=<words>` the card's own field; `card reply <id> <words>` writes in its thread, and `card close <id>` closes it.
+`card act <id> <button>` presses a card's button; `card show` prints an open card's `version`, and `--version` sends it back as the press's offer and lifecycle, which the app checks exactly as it checks a window's press (`docs/card-evidence.md`), so a button whose answer the app binds to the offer shown, such as an approval of a crewmate's held calls, refuses a press on a card redrawn since; a press with no version sends none, which an approval of a crewmate's held calls refuses; with `--answer name=value` (repeated) answering the body's questions and `anything_else=<words>` the card's own field; a checkbox question takes one `--answer` per box it ticks, and `name=` alone leaves every box unticked, as the window sends a question emptied by hand, so `--answer inf-allow-<ask>=` leaves that row of an approval card unticked; a value the question does not offer, or `name=` beside a tick, exits 2 before anything is sent, except under a question with a Something else row, which takes words of your own; `card reply <id> <words>` writes in its thread, and `card close <id>` closes it.
 `task steer <key> <words>` and `task interrupt <key>` are the Crewmate tab's, and `task start|stop|continue|drop|queue|unqueue <key>` the record's and the board's buttons; a drop sends what the record's review lists and names the tasks waiting on it or underway.
 Nothing to do is an answer with exit 0 that says so: a closed card closed again answers `closed: already`, a stopped task stopped again `stopped: already`, a running one started again `started: already`.
 A button the card does not have, an unknown question or a verb the noun does not know exits 2 naming the valid ones; the app's own refusal prints its words with exit 1.
@@ -216,7 +223,7 @@ A Claude crewmate's client starts each command's shell in a group of its own too
 That program tells the task channel its process number with the task's key, then runs the command; the channel keeps the shell's group for the key's task (`claimShellGroup`) only when the program, or the shell that started it as a child, leads that group and Infinitary started that leader, directly or through programs it started, so no program can name another's group; a claim it could not keep is logged.
 The app never hears that shell end, so it keeps the shell's birth stamp from the process table: a living leader of the group with another stamp took the number later, and is not the crew's.
 On a Mac it finds the connection's owner with lsof, on Linux in `/proc/net/tcp` and the programs' open files, and on Windows in the system's connection table; on each it reads the parents and groups in the process table (`readProcesses`), reading only process numbers.
-On Windows a shell's group is a Windows job the app makes for it, since Windows has none: a crewmate's Pi shell leads one from its start, and `infinitary-crew-shell` tells the app its Windows process number, which Git Bash reads from `/proc/$$/winpid`, so the app makes it lead one before it runs a Claude crewmate's command (`docs/heavy-runs.md`, "On Windows").
+On Windows a shell's group is a Windows job the app makes for it, since Windows has none: a crewmate's Pi shell leads one from its start, and `infinitary-crew-shell` tells the app its Windows process number, which Git Bash reads from `/proc/$$/winpid`, so the app makes it lead one before it runs a Claude crewmate's command or, for a Windows `.cmd` task command launcher, runs `infinitary-win-launch` (`--exec`; `docs/heavy-runs.md`, "On Windows").
 There `infinitary-crew-shell` runs the command as its child rather than replacing itself, so its number stays its own while the command runs, and a program is in a crew shell's job by the birth the app kept for that job, never by which program holds the leader's number later.
 A request whose caller the system could not name is refused too, with help to run the command again.
 
@@ -249,6 +256,25 @@ The channel's task label is organizational context, not authenticated secret aut
 The channel adds the calling shell's working folder to an `inject` request as its working directory, a fact the owner binds, never authority.
 The operation boundary, backend requirements and current limitations are owned by [Secrets](../primitives/secrets.md) and [`secrets.md`](secrets.md).
 
+## The bridged crewmate app-tool commands
+
+Six commands (`src/core/axi/appToolRegistry.ts`, `src/core/axi/appToolCommands.ts`) bridge 22 of the 25 crewmate app tools onto the task channel (`AxiChannel.grantAppTools`, granted after `openReads.serve` and `serveAnswerFiles` on the home in `CrewSessions` and on computers that run work in `SessionHost`); the three unsafe-data-reader tools (`web_read`, `integrations`, `use_integration`) stay tools because a reader has no shell, and panel tools stay home-only.
+Crewmates still receive their tools until the switch-on turns commands on in alpha builds.
+
+| Command | Verbs (and the app tool each calls) |
+| --- | --- |
+| `infinitary-task-axi` | `report` (`report`), `progress` (`note_progress`), `followup` (`file_followup`), `program` (`start_program`), `tasks` (`tasks`) |
+| `infinitary-card-axi` | `emit` (`emit_card`), `close` (`close_card`), `reply` (`reply`), `revise-action` (`revise_required_action`) |
+| `infinitary-change-axi` | `prepare` (`prepare_change`), `open` (`open_change`), `check` (`check_change`), `merge-card` (`show_merge_card`) |
+| `infinitary-forge-axi` | `read` (`github_read`), `write` (`github_write`), `workflow` (`read_workflow`), `artifact` (`download_artifact`) |
+| `infinitary-knowledge-axi` | `search` (`knowledge`), `record` (`record_knowledge`) |
+| `infinitary-panel-axi` | `lint` (`lint_panel`), `place` (`place_panel`), `capture` (`capture_panel`) — home only |
+
+Each verb is generated from its tool's TypeBox schema and description: scalars become `--kebab-case` flags (strings also accept `--<flag>-file` when non-colliding), booleans become switches (`--<flag>` and `--no-<flag>`), scalar arrays become repeatable flags (plus `--<flag>-json` and `--<flag>-file`), objects and object arrays take inline JSON, `@<file>` or `--<flag>-file`, and `--input <file.json>` supplies the whole call.
+Help carries the tool's description and every top-level and nested field description word for word; calls validate through the shared `validateToolArgs` check and run through the bound tool's own `run`, so refusals stay with their owner and exit 1 (`REFUSED`), malformed calls exit 2 (`VALIDATION_ERROR`) naming the field and its help, and verbs past Pi's 3-second cap (or past the command process's one-minute bound on shells without a cap) park and answer `running:`.
+On the home, each bare command shows the task's state for it (such as open cards or delivery state); on a computer that runs work, each bare command lists the command's bound verbs and help.
+Tool repetition (`SessionCompletionStore`) and the transcript view (`crewTranscript`) recognize a bridged command and verb as the underlying tool it calls.
+
 ## Tests
 
 `cli.test.ts` holds the runtime: content-first home, flags, help and version without a task, refused updates and literal content.
@@ -265,7 +291,9 @@ When the shell itself becomes a background job, the helper ends the turn until t
 `channel.test.ts` also runs `infinitary-integrations-axi`: list, show and call reach only the integrations the task was granted, a refusal exits 1, a malformed input exits 2 before reaching them, and a task without the command is answered `NO_TOOL`.
 `placedOutside.test.ts` runs it from a Pi crewmate's shell on a computer that runs work, across the connection to this Mac's integrations (`docs/integrations.md`, "Tests").
 `channel.test.ts` also runs `infinitary-files-axi`: the computers, a listing and a copy reach only the task's own files, and a copy past the shell's limit answers `running` and is read with the next look; `placedOutside.test.ts` runs it across the connection in both directions (`docs/files.md`, "Tests").
-`tests/release-contract.test.ts` holds the launcher and its identical copies shipped outside the archive.
+`tests/release-contract.test.ts` holds the launcher, its identical POSIX copies, `infinitary-win-launch`, the thirteen crew `.cmd` launchers and the absence of `.cmd` launchers for `infinitary-axi` and `infinitary-inbox-axi` shipped outside the archive.
+`windowsLauncher.integration.test.ts` checks the `.cmd` launchers' allowlist, argument round-tripping across PowerShell 5.1 and PowerShell 7 command-line shapes, and `infinitary-crew-shell --exec` without shell interpolation; `windowsProcesses.integration.test.ts` runs the real `.cmd` launchers from PowerShell on Windows against `AxiChannel`, `LoadLine` and `ShellGroups`.
+`appToolCommands.integration.test.ts` holds the bridged app-tool command table: fixed-seed property round-trips over all 22 schemas through bash and PowerShell quoting, verbatim tool and field descriptions in help, `--input`/`-file`/`@file`/`--no-` parsing, refusals and malformed exit codes, and repetition/transcript attribution; `channel.test.ts` also runs all 22 bridged verbs through the real POSIX launchers, including forged-key refusal, `validateToolArgs` enforcement, slow-verb parking and home-only panel refusal.
 
 ## The stops command
 

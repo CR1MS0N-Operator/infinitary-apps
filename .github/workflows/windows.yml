@@ -106,6 +106,11 @@ env:
   # asset; the project publishes no list of its own.
   WIN32_OPENSSH: https://github.com/PowerShell/Win32-OpenSSH/releases/download/10.4.0.0p1-Preview/OpenSSH-Win64.zip
   WIN32_OPENSSH_SHA256: b67ff8becd203502190ec42ac7787c24c2cd3325ed7700485fe7a1c83d2a7957
+  # Portable PowerShell 7 for checking crew task command launchers under both
+  # Windows PowerShell 5.1 and PowerShell 7 on the clean Windows 11 machine
+  # (INF-9314 part 2; docs/windows.md, "The checks").
+  POWERSHELL_7: https://github.com/PowerShell/PowerShell/releases/download/v7.7.0/PowerShell-7.7.0-win-x64.zip
+  POWERSHELL_7_SHA256: 7c74e03b20a75b59715847439d046a6214b1863ee79b187872980f139bb4a05f
 
 jobs:
   build:
@@ -342,7 +347,7 @@ jobs:
       # reads as notes it cannot read (docs/release-notes.md).
       - name: Fetch the verified release notes catalog
         if: ${{ inputs.version }}
-        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
         with:
           name: release-notes-catalog
           path: ${{ runner.temp }}/release-notes
@@ -392,7 +397,7 @@ jobs:
       # check job then holds its download to as it holds a built one.
       - name: Fetch the earlier run's installer
         if: ${{ !inputs.update_check && steps.reuse.outputs.run }}
-        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
         with:
           name: ${{ format('windows-installer-{0}', steps.reuse.outputs.key) }}
           path: ${{ runner.temp }}/kept-installer
@@ -572,7 +577,7 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           node scripts/generate-messages.ts --compiled
         timeout-minutes: 20
-      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
         with:
           name: ${{ needs.build.outputs.installer }}
           path: ${{ runner.temp }}/windows-installer
@@ -610,6 +615,16 @@ jobs:
           Invoke-WebRequest -UseBasicParsing -Uri $env:WIN32_OPENSSH -OutFile $zip
           if ((Get-FileHash -Algorithm SHA256 $zip).Hash.ToLower() -ne $env:WIN32_OPENSSH_SHA256) { throw 'the OpenSSH download differs from its release' }
           Expand-Archive -LiteralPath $zip -DestinationPath (Join-Path $env:RUNNER_TEMP 'openssh-server')
+      # Portable PowerShell 7 unpacked into the job's temp folder so the
+      # installed-Windows journey checks crew task commands under both Windows
+      # PowerShell 5.1 and PowerShell 7 without installing it system-wide.
+      - name: Portable PowerShell 7 for the task-command check
+        run: |
+          $ProgressPreference = 'SilentlyContinue'
+          $zip = Join-Path $env:RUNNER_TEMP 'PowerShell-7-win-x64.zip'
+          Invoke-WebRequest -UseBasicParsing -Uri $env:POWERSHELL_7 -OutFile $zip
+          if ((Get-FileHash -Algorithm SHA256 $zip).Hash.ToLower() -ne $env:POWERSHELL_7_SHA256) { throw 'the PowerShell 7 download differs from its release' }
+          Expand-Archive -LiteralPath $zip -DestinationPath (Join-Path $env:RUNNER_TEMP 'pwsh7')
       # Each journey runs when the request named it or named none
       # (scripts/windows-journeys.ts); tests/windows-journeys.test.ts holds
       # every journey file to a step guarded this way.
@@ -620,6 +635,7 @@ jobs:
           INFINITARY_INSTALLED_VERSION: ${{ needs.build.outputs.version }}
           INFINITARY_WINDOWS_HOME_LINK: ${{ inputs.home_link }}
           INFINITARY_WINDOWS_SSHD: ${{ runner.temp }}/openssh-server/OpenSSH-Win64
+          INFINITARY_WINDOWS_PWSH7: ${{ runner.temp }}/pwsh7/pwsh.exe
         run: pnpm exec playwright test --config playwright.windows.config.ts tests/windows/installed-windows.spec.ts
       # The card overlay over a stand-in borderless game (docs/card-overlay.md,
       # "On Windows"; tests/windows/card-overlay-windows.spec.ts). The journey
@@ -772,7 +788,7 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           node scripts/windows-update-source.ts
         timeout-minutes: 20
-      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
         with:
           name: ${{ needs.build.outputs.installers }}
           path: ${{ runner.temp }}/windows-installer

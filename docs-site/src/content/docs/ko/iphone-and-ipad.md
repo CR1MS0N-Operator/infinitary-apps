@@ -1,7 +1,37 @@
 ---
-source: 4912d179a1caf0db
+source:
+  start:
+    "af6a28a5aeffad70"
+  "#getting-it":
+    "bdcf9aaa5370aeb3"
+  "#join-your-computer":
+    "980a5ef60c911993"
+  "#look-around-a-sample":
+    "713dc2a4a62d330a"
+  "#more-than-one-computer":
+    "9d8c6a349f2d62d9"
+  "#what-it-shows":
+    "d188846b2dd4392d"
+  "#open-a-cards-files":
+    "4587eb2ada3869a4"
+  "#your-phones-own-theme":
+    "30937530742d2a87"
+  "#read-a-card-on-an-open-foldable-iphone":
+    "9259d8f54a0ee6a1"
+  "#talk-to-your-first-mate":
+    "06967864c42e18e7"
+  "#infinitary-on-your-home-screen":
+    "b204efba7410bbd9"
+  "#shortcuts-and-siri":
+    "87b7285fd69ba52f"
+  "#settings-on-the-phone":
+    "7ff5290fa5aced0a"
+  "#when-your-computer-is-out-of-reach":
+    "a7f9c33d0dd52724"
+  "#leave-or-remove":
+    "059e1311ef9c76b1"
 title: iPhone과 iPad
-description: iPhone과 iPad용 Infinitary의 비공개 TestFlight 초대를 요청하고, 컴퓨터에 연결해 카드를 읽고 메시지를 보내세요.
+description: App Store에서 iPhone과 iPad용 Infinitary를 받고, 컴퓨터에 연결해 카드를 읽고 메시지를 보내세요.
 ---
 
 iPhone과 iPad용 Infinitary는 컴퓨터에 있는 일등항해사를 보여 줘요.
@@ -12,19 +42,20 @@ iOS 18 이상이 필요해요.
 
 ## 받기 {#getting-it}
 
-iPhone과 iPad용 Infinitary는 비공개 TestFlight로 제공돼요.
-[help@getinfinitary.com으로 메일을 보내 초대를 요청하세요](mailto:help@getinfinitary.com?subject=Infinitary%20TestFlight%20request).
+iPhone과 iPad용 Infinitary는 [App Store](https://apps.apple.com/app/infinitary/id6838484382)에서 받을 수 있어요.
+새 버전을 먼저 써 보려면 [help@getinfinitary.com으로 메일을 보내 TestFlight에 참여하세요](mailto:help@getinfinitary.com?subject=Infinitary%20TestFlight%20request).
 
 ## 컴퓨터에 연결하기 {#join-your-computer}
 
 1. 컴퓨터에서 설정 → **기기**를 열고 **+ 휴대폰**을 누르세요.
-   스캔할 코드가 링크와 함께 나타나요.
+   아직 연결된 휴대폰이 없으면 먼저 App Store를 여는 코드가 나타나요. 휴대폰 카메라로 스캔해 Infinitary를 받으세요.
+   그다음 **앱이 있어요**를 누르면 스캔할 코드가 링크와 함께 나타나요.
 2. 휴대폰에서 Infinitary를 여세요.
    **코드 스캔**, **링크 붙여 넣기**, **주소로 연결**, 세 가지 방법으로 맞이해요.
 3. **코드 스캔**을 고르고 카메라를 컴퓨터의 코드에 비추세요.
 4. 컴퓨터 이름을 확인한 다음, 그 이름이 붙은 **연결**을 누르세요.
 
-<video src="/videos/join-your-computer.mp4" poster="/videos/join-your-computer.webp" width="1920" height="1080" controls preload="none" playsinline aria-label="데모: 컴퓨터가 설정의 기기에 코드를 보여 주고, 휴대폰이 링크를 붙여 넣어 연결해요. 휴대폰에서 답한 카드는 컴퓨터에서도 사라져요."></video>
+<video src="/videos/join-your-computer.mp4" poster="/videos/join-your-computer.webp" width="1920" height="1080" controls preload="none" playsinline aria-label="데모: 컴퓨터에서 설정의 기기를 열면 App Store 코드가 먼저, 연결 코드가 그다음에 나와요. 휴대폰에서 연결 링크를 붙여 넣고 카드에 답하면 그 카드가 컴퓨터에서도 사라져요."></video>
 
 데모에서는 휴대폰이 **링크 붙여 넣기**로 연결한 다음, 컴퓨터의 카드에 답해요.
 
@@ -73,6 +104,7 @@ iPhone과 iPad용 Infinitary는 비공개 TestFlight로 제공돼요.
 **열기**는 컴퓨터에서 파일을 가져오며 얼마나 도착했는지 보여 주고, **취소**로 멈출 수 있어요.
 그다음 파일이 휴대폰의 뷰어에서 열리고, **공유**로 다른 앱이나 파일, 사진이나 동영상이면 사진 앱으로 보낼 수 있어요.
 휴대폰은 뷰어가 파일을 보여 주는 동안에만 파일을 보관해요.
+이미 답한 지난 카드에도 최신 버전과 같은 줄이 남아서 나중에 파일을 다시 열 수 있어요.
 
 ## 휴대폰만의 테마 {#your-phones-own-theme}
 
@@ -101,6 +133,8 @@ iPhone이나 iPad의 설정 → 모양 → **테마**는 그 기기만의 설정
 
 메시지 상자는 **홈** 아래쪽에 있어요.
 입력하거나 키보드의 받아쓰기를 쓰고, 사진 보관함에서 사진을 첨부하세요.
+메시지 하나에 사진을 합쳐서 25MB까지 첨부할 수 있어요. 이전 버전의 Infinitary를 쓰는 컴퓨터에는 4장까지예요.
+작업 기록의 **선원** 탭 아래쪽 상자에도 사진을 첨부할 수 있고, 아무것도 입력하지 않아도 보낼 수 있어요.
 최근 메시지와 일등항해사의 답장이 상자 위에 보여요.
 
 ## 홈 화면의 Infinitary {#infinitary-on-your-home-screen}

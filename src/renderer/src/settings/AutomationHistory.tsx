@@ -6,6 +6,7 @@ import { useShellStore } from "../app/store";
 import { KeyedText } from "../cards/TaskKey";
 import { Button, StatusDot } from "../design";
 import { appReadExecutor } from "../plugins/reads/appExecutor";
+import { shortCommit } from "./AutomationFileRule";
 import { NOTE_STYLE, PromptBox } from "./automationParts";
 import {
   DELIVERY_TONES,
@@ -21,7 +22,7 @@ import {
  * why it stands so, then the tasks and cards it led to; Details folds its
  * planned and sent times, its version and the prompt as sent.
  */
-export function AutomationHistory({ id }: { id: string }) {
+export function AutomationHistory({ id, file }: { id: string; file?: string }) {
   const [runs, setRuns] = useState<AutomationRun[] | null>(null);
   useEffect(
     () =>
@@ -46,13 +47,22 @@ export function AutomationHistory({ id }: { id: string }) {
       style={{ margin: 0, padding: 0, listStyle: "none", display: "flex", flexDirection: "column" }}
     >
       {runs.map((run, index) => (
-        <HistoryRow key={run.id} run={run} first={index === 0} />
+        <HistoryRow key={run.id} run={run} first={index === 0} file={file} />
       ))}
     </ul>
   );
 }
 
-function HistoryRow({ run, first }: { run: AutomationRun; first: boolean }) {
+function HistoryRow({
+  run,
+  first,
+  file,
+}: {
+  run: AutomationRun;
+  first: boolean;
+  /** The rule's file, when a repository's files declare it. */
+  file: string | undefined;
+}) {
   const note = deliveryNote(run);
   const state = runStateWords(run);
   return (
@@ -135,6 +145,11 @@ function HistoryRow({ run, first }: { run: AutomationRun; first: boolean }) {
             <div>
               {runWords(run)} · {m.settingsAutomationVersion({ version: String(run.revision) })}
             </div>
+            {file && run.sourceCommit && (
+              <div data-automation-run-source>
+                {m.projectFilesSource({ file, commit: shortCommit(run.sourceCommit) })}
+              </div>
+            )}
             {run.found && note && <div>{note}</div>}
             <span style={NOTE_STYLE}>{runPromptTitle(run)}</span>
             <PromptBox prompt={run.prompt} />

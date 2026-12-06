@@ -49,6 +49,8 @@ The tests, test data, generated files, check lists, pinned versions and comments
   If they fail, you hear it: repair the fix in a new version on the same held version and confirm its story again, and the batch runs its checks with that version.
   Approved at the version whose run passed, the batch merges as it is; approved otherwise, it joins the held changes alone and ends the hold; changes waiting in line go up in the next batch.
   A change already approved at its current version joins as you declare it, with no new merge card.
+  If a combine or early run cannot carry your fix (it conflicts, no longer builds on its held base, or its base cannot be read), nothing is pushed, the batch stays held, and you hear why once: rebuild the fix on its base and confirm or approve a new version, or withdraw your declaration with `check_change` `batch.fix` `false` (with `batch.evidence`).
+  The same stop holds if a held member's approval ends while held: nothing is pushed until its held version is re-approved or you send it back (a new version waits in line for the next batch).
 - **Send back.** Only when a change at fault needs its code under test changed, when the fix needs a decision only its crewmate or the captain can make, or when the fix is not small.
   Send each such change back with `check_change` `batch.sendBack`: each change's task key, and the reason its crewmate reads, saying what its change broke.
   Each keeps the captain's approval and its own crewmate repairs it: a repair it declares unchanged goes back in line once its checks pass, and a changed one comes back to the captain on a new merge card.

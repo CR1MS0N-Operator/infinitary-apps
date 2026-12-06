@@ -6,11 +6,11 @@ import { isCardOverlayPage } from "../overlay/overlayPage";
 
 /**
  * A folder chosen in the system's picker and added as a project, as
- * Settings -> Projects adds one (docs/first-launch.md, "The welcome";
- * docs/fleet.md, "A folder that is not there"): the welcome's folder starter
- * and a card's Choose folder button share it. Only a window on the first
- * mate's own computer runs it, since the picker shows this computer's
- * folders; a view keeps its typed way.
+ * Settings -> Projects adds one (docs/first-launch.md, "The stage greeting";
+ * docs/fleet.md, "A folder that is not there"): the stage greeting's folder
+ * starter, a saved welcome card's folder starter, and a card's Choose folder
+ * button share it. Only a window on the first mate's own computer runs it,
+ * since the picker shows this computer's folders; a view keeps its typed way.
  */
 export type FolderPick =
   | { kind: "cancelled" }

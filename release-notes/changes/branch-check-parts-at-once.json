@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "branch-check-parts-at-once",
+      "reason": "A branch check's later test parts now start beside its first part, each counting the parts itself and ending after its install when the change needs fewer, instead of waiting for the code checks job to count them; it changes only how the project is checked, not the app."
+    }
+  ]
+}

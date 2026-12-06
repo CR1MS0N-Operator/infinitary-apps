@@ -89,7 +89,7 @@ function renderInstructions(parts: readonly InstructionPart[], reader?: Instruct
 
 const CARD_AUTHORING_PARTS: readonly InstructionPart[] = [
   "CARD AUTHORING",
-  "A decision asks each question in its finding or section, never a closing list; a choice among sections follows their comparison. Give each question a short, stable control name and option values; put its words in the options' <fieldset><legend> or a <label> bound to a lone field, bind a <label> to each option, and mark required questions. Radio, checkbox and select answers arrive unpicked: check and select nothing. Open selects on <option value=\"\">Choose</option>; mark recommended inputs or options data-inf-recommended, tagging them without picking them. An optional question may be skipped, sending its data-inf-recommended option, tagged Default: leave it optional only when you would act on that option unasked, and mark one. Outside previews, end each radio group, select and group of two or more checkboxes with a Something else row marked data-inf-write-in, which opens a text field when picked: an input with the question's name or the select's last <option>. If options are the only possible answers, mark the <fieldset> or <select> data-inf-options-only instead. A written-in answer is the captain's words: follow it like a reply; ask only if it cannot be followed. Text fields keep prefilled text. A pick sends nothing: the clicked footer button carries every named field, the default after required answers, others whatever is picked. Never call inf.action from a control.",
+  "A decision asks each question in its finding or section, never a closing list; a choice among sections follows their comparison. Give each question a short, stable control name and option values; put its words in the options' <fieldset><legend> or a <label> bound to a lone field, bind a <label> to each option, and mark required questions. Radio, checkbox and select answers arrive unpicked: check and select nothing. Open selects on <option value=\"\">Choose</option>; mark recommended inputs or options data-inf-recommended, tagging them without picking them. An optional question may be skipped, sending its data-inf-recommended option, tagged Default: leave it optional only when you would act on that option unasked, and mark one. End each radio group, select and group of two or more checkboxes with a Something else row marked data-inf-write-in, which opens a text field when picked: an input with the question's name or the select's last <option>. If options are the only possible answers, mark the <fieldset> or <select> data-inf-options-only instead. A written-in answer is the captain's words: follow it like a reply; ask only if it cannot be followed. Text fields keep prefilled text. A pick sends nothing: the clicked footer button carries every named field, the default after required answers, others whatever is picked. Never call inf.action from a control.",
   // The Firstmate's fixed context has no room for it (tests/firstmate-fixed-context.test.ts):
   // it reads the field's answer by the written-in rule above, and the lint names the reserved name.
   crewOnly(
@@ -99,7 +99,7 @@ const CARD_AUTHORING_PARTS: readonly InstructionPart[] = [
   // its rules reach a crewmate in the answer-shape section, not every prompt.
   readBy(
     ["answer"],
-    "A playable preview is a decision body drawing the thing being chosen with its own controls; a hidden field or inf.stage(name, value, apply) carries settings as a JSON snapshot with stable names and units, at most 4,096 UTF-8 bytes; apply(value) sets the preview's own controls to a snapshot, so another window's or a restored setting shows as if picked. Controls update only the preview and the card's unsent draft, never an author turn; footer choices and author-directed replies submit current settings. A preview ships nothing: scratch stays private in the working copy, and revise the same card as feedback arrives.",
+    "A playable preview is a decision body drawing the thing being chosen with its own controls. Its named controls are questions like any decision's, so its own controls stay unnamed and carry their settings in a hidden field or inf.stage(name, value, apply), as a JSON snapshot with stable names and units, at most 4,096 UTF-8 bytes; apply(value) sets the preview's own controls to a snapshot, so another window's or a restored setting shows as if picked. Controls update only the preview and the card's unsent draft, never an author turn; footer choices and author-directed replies submit current settings. A preview ships nothing: scratch stays private in the working copy, and revise the same card as feedback arrives.",
   ),
   "A card leads with its answer: one sentence in the open.",
   "An answer implying any captain next step, even optional, is a decision; only a pure fact is a note.",
@@ -129,7 +129,7 @@ const CARD_AUTHORING_PARTS: readonly InstructionPart[] = [
   // INF-6293: the tradeoff chart is one shared block, said here once for
   // every author and card; a review or pull request comment card adds only
   // that its table is required with the as-built row.
-  "A question whose options differ under two or more whole-product qualities carries a <table data-inf-tradeoff> under its options, which the app draws as a chart: a first row of an empty cell and a cell per heading, then a <tr data-inf-option> per option holding its value, the option in a few words, and in each heading's cell data-inf-level high, medium or low (high is always better) with a few words. Headings are qualities wanted more of, named positively so high is better (save cost, never cost; easy to undo, never hard to undo), in one or two words that fit any change, the fewest that show the difference; choose whichever the choice turns on, such as user experience, security, privacy, reliability, control, save cost, maintainability or ship fast. Its options' labels are a dozen words at most; one line names headings where options are level, one the pick and what it gives up. An option for what the project does now marks its input data-inf-current, tagged As built, and has its row. No table for a look, wording or layout, one quality, a yes or no, a consent or the careful-review list.",
+  "A question whose options differ under two or more whole-product qualities carries a <table data-inf-tradeoff> inside its <fieldset>, after its options, which the app draws as a chart: a first row of an empty cell and a cell per heading, then a <tr data-inf-option=\"value\"> per option naming its own input's value, the option in a few words, and in each heading's cell data-inf-level high, medium or low (high is always better) with a few words. Headings are qualities wanted more of, named positively so high is better (save cost, never cost; easy to undo, never hard to undo), in one or two words that fit any change, the fewest that show the difference; choose whichever the choice turns on, such as user experience, security, privacy, reliability, control, save cost, maintainability or ship fast. Its options' labels are a dozen words at most; one line names headings where options are level, one the pick and what it gives up. An option for what the project does now marks its input data-inf-current, tagged As built, and has its row. No table for a look, wording or layout, one quality, a yes or no, a consent or the careful-review list.",
   readBy(
     ["answer"],
     "A preview or drawing of a project's screens takes that project's own look from its source (colors, type, spacing, controls; for Infinitary, the design system above). It may bring its own <style>, classes, CSS lengths and colors, and data-* hooks for its script, and restyles every element it draws. The card's own answer, explanation and questions keep the app's look. A preview loads a font file only by path: an @font-face src url() naming a WOFF2, WOFF, TTF or OTF file by its working-copy path or absolute evidence-folder path, which the host checks, keeps and serves like a picture; nothing else loads.",
@@ -238,18 +238,18 @@ const HANDOFF_PARTS: readonly InstructionPart[] = [
   ),
   readBy(
     ["firstmate", "answer"],
-    "Selection alone, praise, finish/keep, dismissal and script-triggered actions are not build permission, and neither is a preview's own report, settings capture or a control; feedback with settings builds nothing, and ordinary feedback revises the preview. Record their facts if needed, then stop; a closed answer is acknowledgement, not build permission. Do not reinterpret old offers or start unrelated backlog work.",
+    "Selection alone, praise, finish/keep, dismissal and script-triggered actions are not build permission, and neither is a preview's own report, settings capture or a control; feedback with settings builds nothing, and ordinary feedback revises the preview. Record their facts if needed and build nothing on them; a closed answer is acknowledgement, not build permission. Do not reinterpret old offers or start unrelated backlog work.",
   ),
   firstmateOnly(
     `${SAVE_AND_DEFER} keeps the agreed plan for later, starts nothing, and authorizes no build: in that turn the first mate reuses the plan's planned successor, or else files one with create_task, on request, titled "Build the saved plan: …", with the plan as basis, the implement constraint and the plan's original user words - never a second, and with no card or reminder. Abandon files nothing.`,
   ),
   readBy(
     ["answer"],
-    "Careful review is never an option of another question. On a plan card that declares more than one part, the app draws a careful review tick on each part's row, beside the answer a part's when names, and the body asks no careful question: give each part you recommend a careful review of its reason in review, which ticks it and marks it recommended. A plan card naming more than one piece without declaring parts asks one optional checkbox question listing each piece for careful review, its fieldset data-inf-options-only: none ticked means none; write each piece you recommend, with a reason, checked and marked data-inf-recommended: the one exception to choices arriving unpicked.",
+    "Careful review is never an option of another question. On a plan card that declares parts, one included, the app draws a careful review tick on each part's row, beside the answer a part's when names, and the body asks no careful question: give each part you recommend a careful review of its reason in review, which ticks it and marks it recommended. A plan card that builds work without declaring parts asks one optional checkbox question listing each piece for careful review, a lone piece too, its fieldset data-inf-options-only: none ticked means none; write each piece you recommend, with a reason, checked and marked data-inf-recommended: the one exception to choices arriving unpicked.",
   ),
   readBy(
     ["answer"],
-    "A plan card names each step only the captain alone can give, such as a purchase, an account or a request in their name, in required_actions as a merge card does, never a step the crew can do; approval makes each its own task with its own card, so put up no card of your own for one. It declares in parts each task its approval files and what each needs at the earliest moment that suffices: approved when the part can build on the approved version, merged only when it needs the merged code. A step's prerequisites name the parts it needs done first, a part filed only for some answers carries when, and a part that also waits for an outside event, such as another project's release, names it in waits_for.",
+    "A plan card names each step only the captain alone can give, such as a purchase, an account or a request in their name, in required_actions as a merge card does, never a step the crew can do; approval makes each its own task with its own card, so put up no card of your own for one. It declares in parts each task its approval files and what each needs at the earliest moment that suffices: approved, the default, when the part needs the other work's code, files or generated output, which its approved version holds, since on batched pull requests the part starts on that version and merges behind it; merged only when something outside the part's working copy must see it merged or released, such as a release, a deploy or a workflow that runs only from the default branch, saying what in why. A step's prerequisites name the parts it needs done first, a part filed only for some answers carries when, and a part that also waits for an outside event, such as another project's release, names it in waits_for.",
   ),
   readBy(
     ["answer"],
@@ -354,6 +354,9 @@ export const CARD_MECHANICS = [
 export const CREWMATE_CARD_ADDENDUM = [
   "For finished change work (not a plan's preview, review or internal step), show the outcome on a card before reporting. Ask every merge on a merge card, one per pull request: one merge action, risk and required_actions ([] when none); the host attaches buttons, so declare no others or labels, and with autonomy on merges it at green. Without a merge, emit a factual note with no merge action. A task that builds in place shows its story on a note with no actions, which stays until the captain presses its Got it.",
   "No merge or settle effects on intermediate questions; reuse an open merge card's id. Settle questions before a merge card or close unneeded ones. A continuing merge wakes you once merged; no other merge or settle click comes back to you as a steer.",
+  // INF-8284: a new card waits for its crewmate's close-out, so a card the
+  // captain needs while the turn goes on never showed.
+  "A new card shows at your next report or turn end: after one the captain needs mid-turn, report at once, then keep working.",
 ].join(" ");
 
 /**
@@ -425,9 +428,13 @@ const ACTIONS_EFFECTS =
   "Action buttons: id (stable, kebab-case), label (sentence case), default true on exactly one, optional effect, danger and declines. declines true marks your own way to say no to every choice, such as Not now or Abandon; without one the app adds Decline, reaching you as that no. effect is kind merge with after close (ends the task once nothing else is open) or continue, review (check_change pull's id; omit for your current change) and asks_first (why a standing direction leaves this merge to the captain); or kind settle with mode discard and confirm; proceed_with_open true settles a task with open children, keeping them planned, when a refusal names it;";
 const ACTIONS_OPEN_TARGETS =
   " or kind open with target settings|subscriptions|projects and sign_in naming the host whose sign-in the projects section starts, exactly as a not-signed-in refusal's way names it";
-const ACTIONS_OPEN = `${ACTIONS_OPEN_TARGETS}.`;
-/** The Firstmate's open effect also makes a Choose folder button (docs/fleet.md, "A folder that is not there"). */
-const ACTIONS_OPEN_FOLDER = `${ACTIONS_OPEN_TARGETS}; folder true with target projects makes a Choose folder button, adding the folder the captain picks as a project.`;
+/** A crewmate's reader for an account's allowance reader sheet (docs/quota.md, "Offering a reader"). */
+const ACTIONS_OPEN_READER = `${ACTIONS_OPEN_TARGETS}; reader_account (an account id) and reader_command with target subscriptions open that account's allowance reader sheet filled in, which only the captain's Save sets.`;
+/**
+ * The Firstmate's open effect also makes a Choose folder button (docs/fleet.md,
+ * "A folder that is not there") and opens Wrapped (docs/usage.md, "The December door").
+ */
+const ACTIONS_OPEN_FOLDER = `${ACTIONS_OPEN_TARGETS}; folder true with target projects makes a Choose folder button, adding the folder the captain picks as a project; target wrapped opens the captain's Wrapped picture, so an ask to see Wrapped gets a decision whose default action, Open Wrapped, opens it.`;
 
 /**
  * A put-off choice ("Not until…", INF-3846 piece 3): the app keeps the card
@@ -460,7 +467,7 @@ export const CARD_PARAMS = {
     "Body: short text narrow; wide 800 px; full ≤1,040 px; pass it only to require more room; it only widens.",
   actions: `${ACTIONS_EFFECTS}${ACTIONS_OPEN_FOLDER}${ACTIONS_UNTIL}`,
   /** A crewmate's actions, which may also ask to send a write it kept (FI3-1571 piece 4). */
-  crewActions: `${ACTIONS_EFFECTS} or kind request_write with ask naming the id github_write returned;${ACTIONS_OPEN}${ACTIONS_UNTIL}`,
+  crewActions: `${ACTIONS_EFFECTS} or kind request_write with ask naming the id github_write returned;${ACTIONS_OPEN_READER}${ACTIONS_UNTIL}`,
   risk: RISK_PARAM,
   asking: "True on a question card, not a ready plan.",
   design_only: "True only as the declared design-only fact.",

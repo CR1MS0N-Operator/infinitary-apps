@@ -158,3 +158,22 @@ export function sayingLetGo(
     },
   };
 }
+
+/** The core's crew (`CrewUpdates`) as this computer's work for an update, saying a let-go through `note`. */
+export function crewWorkFor(
+  updates: {
+    saveForUpdate: CrewWorkForUpdate["save"];
+    releaseUpdate: () => void;
+    resumingAfterUpdate: () => string[];
+  },
+  note: (fact: Said) => void,
+): CrewWorkForUpdate {
+  return sayingLetGo(
+    {
+      save: (options) => updates.saveForUpdate(options),
+      release: () => updates.releaseUpdate(),
+      resuming: () => updates.resumingAfterUpdate(),
+    },
+    note,
+  );
+}

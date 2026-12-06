@@ -18,3 +18,9 @@ These fixtures preserve all report fields and measured values; negative cases ch
 INF-3622: the PC's runners later could not fetch that archive, and every proof request's chooser failed downloading it.
 `unfetched-main-run.json` projects GitHub's answers for the same run: its entry in the run list, its artifact list and its attempt's job list, keeping the fields the chooser and the timing reader read and dropping URLs and runner names.
 The overflow job `130197735864` (23:15:05–23:17:47 UTC) is the report's job; its timing steps cover the report's start and observation times.
+
+`hosted-batch-run.json` is GitHub's record of the passing batch run [47123185073](https://github.com/infinitary-labs/infinitary-apps/actions/runs/47123185073), attempt 1, which ran every journey on hosted Ubuntu in nine groups.
+`reports` holds the nine compact reports by artifact name, projected to the fields the timing reader reads (dropping `requestedFiles`, `stats`, `timing`, `testStepStartedAt`, `testStepOutcome` and `reportState`), and `artifacts` their entries in the run's artifact list.
+`jobs` projects the nine journey jobs of the attempt's job list to the fields the timing reader reads, keeping only the two timing steps of each.
+`runs` holds two entries of the batch workflow's run list from the same hour: an outside contributor's pull request, its owner renamed `contributor`, and the passing run.
+`hosted-request.json` lists the 177 journeys journey request run [47068477973](https://github.com/infinitary-labs/infinitary-apps/actions/runs/47068477973) named, read from its `journey-placement` artifact; its serial part ran 49 minutes beside four parallel parts of 9 to 11.

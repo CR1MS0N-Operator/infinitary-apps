@@ -1,5 +1,5 @@
-import { randomBytes } from "node:crypto";
-import { cpSync, existsSync, mkdirSync } from "node:fs";
+import { randomUUID } from "node:crypto";
+import { cpSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { SECRETS_WORDS } from "@shared/secrets";
 import { describe, expect, it } from "vitest";
@@ -12,14 +12,15 @@ import { RECORD_ROOTS } from "../homeMove/record";
 import { httpSecretBroker } from "../secrets/httpBroker";
 import { ProtectedSecrets } from "../secrets/protected";
 import { SecretsSettings } from "../secrets/settings";
-import { readStandbyLock, StandbyLockKeeper } from "./lock";
+import { readStandbyHalf, readStandbyLock, StandbyLockKeeper } from "./lock";
 import {
+  makeHalf,
+  makeLock,
   openKeyWith,
   readSealedSecrets,
   readStandbyLocks,
   SEALED_SECRETS_FILE,
   STANDBY_LOCKS_FILE,
-  sealKeyTo,
   writeSealedSecrets,
   writeStandbyLocks,
 } from "./sealedSecrets";
@@ -46,6 +47,8 @@ type Computer = {
   confirms: number;
   confirmation: boolean;
   keeper: StandbyLockKeeper;
+  /** Each `inf:standby:lock` the home asked of it. */
+  asked: { request: string; ask: boolean; hybrid?: boolean; upgrade?: string }[];
 };
 
 function computer(id: string): Computer {
@@ -56,6 +59,7 @@ function computer(id: string): Computer {
     confirms: 0,
     confirmation: true,
     keeper: undefined as unknown as StandbyLockKeeper,
+    asked: [],
   };
   one.keeper = new StandbyLockKeeper(
     {
@@ -170,6 +174,7 @@ function standbySecrets(
   settings: SecretsSettings,
   listed: Computer[],
   ownLock?: DisposableCustody,
+  hybrid?: (deviceId: string) => boolean | undefined,
 ) {
   const byId = new Map(listed.map((each) => [each.id, each]));
   return new StandbySecrets({
@@ -177,9 +182,11 @@ function standbySecrets(
     secrets: settings,
     ownLock,
     speaks: () => true,
+    ...(hybrid ? { hybrid } : {}),
     ask: (deviceId, _channel, args) => {
       const there = byId.get(deviceId);
       if (!there) throw new Error("out of reach");
+      there.asked.push(...(args as Computer["asked"]));
       return there.keeper.answer(args);
     },
     listed: () => [...byId.keys()],
@@ -549,6 +556,208 @@ describe("Secrets on a computer that keeps a copy", () => {
     while (standbys.state("mini") === "asking") await new Promise((done) => setTimeout(done, 5));
     expect(readStandbyLocks(userData).locks.map((each) => each.device)).toEqual(["mini"]);
     expect(standbys.state("mini")).toBe("none");
+    standbys.dispose();
+  });
+});
+
+/** Until `done` holds, as a home's line or file changes after an order it did not wait for. */
+async function until(done: () => boolean | Promise<boolean>): Promise<void> {
+  while (!(await done())) await new Promise((next) => setTimeout(next, 5));
+}
+
+/** A computer's two keychain items, as a takeover there would read them. */
+async function halvesOf(one: Computer) {
+  const held = await readStandbyLock(one.lockCustody);
+  const half = await readStandbyHalf(one.lockCustody);
+  if (!held || held === "unavailable") throw new Error(`${one.id} kept no lock.`);
+  return { held, half: half && half !== "unavailable" ? half : undefined };
+}
+
+// Intent: INF-8542's approved plan, "Plan the hybrid seal for existing and new
+// users": a new Keep Secrets asks the same one confirmation and seals hybrid
+// from the first seal; an existing copy switches with no prompt, its
+// confirmed lock never rewritten; a copy that does not list the change, or no
+// longer does, is sealed X25519; a locked store is asked again on the next
+// connection. Custody and confirmation are stand-ins; the real owner,
+// archive, sealing, orders and record files run.
+describe("the post-quantum half of a copy's lock", () => {
+  it("a new Keep Secrets asks one confirmation and seals that copy's entry hybrid, which a takeover there opens", async () => {
+    const mini = computer("mini");
+    const oldHome = home(disposableCustody());
+    const userData = scratchDir("standby-secrets-record-");
+    await oldHome.put(TOKEN);
+    const standbys = standbySecrets(userData, oldHome.settings, [mini], undefined, () => true);
+    await standbys.keep("mini");
+    await kept(standbys, "mini");
+    expect(mini.confirms).toBe(1);
+    const { held, half } = await halvesOf(mini);
+    expect(readStandbyLocks(userData).locks[0]?.pq).toBe(half?.publicKey);
+    const file = readSealedSecrets(userData);
+    if (!file || !half) throw new Error("Nothing was sealed hybrid.");
+    expect(file.keys[0]?.kem).toEqual(expect.any(String));
+    expect(openKeyWith(held, file)).toBeUndefined();
+    standbys.dispose();
+
+    const newHome = home(mini.secretsCustody);
+    const taken = standbySecrets(copyRecord(userData), newHome.settings, [], mini.lockCustody);
+    await taken.adopt();
+    await newHome.use("after-takeover");
+    expect(newHome.sent).toEqual([`Bearer ${TOKEN}`]);
+    taken.dispose();
+  });
+
+  /** A copy kept as a version from before kept it: X25519 alone, confirmed once. */
+  async function keptBefore(hybrid: { now: boolean | undefined }) {
+    const mini = computer("mini");
+    const oldHome = home(disposableCustody());
+    const userData = scratchDir("standby-secrets-record-");
+    await oldHome.put(TOKEN);
+    const standbys = standbySecrets(userData, oldHome.settings, [mini], undefined, () =>
+      hybrid.now === undefined ? undefined : hybrid.now,
+    );
+    await standbys.keep("mini");
+    await kept(standbys, "mini");
+    const root = mini.lockCustody.slots.get("root");
+    return { mini, oldHome, userData, standbys, root: root && Buffer.from(root) };
+  }
+
+  it("an existing copy that lists the change gives its half with no prompt, its lock untouched, and the file is sealed again hybrid", async () => {
+    const hybrid = { now: false as boolean | undefined };
+    const { mini, oldHome, userData, standbys, root } = await keptBefore(hybrid);
+    const before = readSealedSecrets(userData);
+    expect(before?.keys[0]?.kem).toBeUndefined();
+    expect(mini.lockCustody.writes).toEqual(["root"]);
+
+    // The copy updates, and the home hears it on its next connection.
+    hybrid.now = true;
+    await standbys.sweep();
+    await until(() => readSealedSecrets(userData)?.keys[0]?.kem !== undefined);
+    expect(mini.confirms).toBe(1);
+    expect(mini.asked.at(-1)).toMatchObject({
+      ask: false,
+      upgrade: readStandbyLocks(userData).locks[0]?.key,
+    });
+    expect(mini.lockCustody.writes).toEqual(["root", "post-quantum"]);
+    expect(mini.lockCustody.slots.get("root")?.equals(root ?? Buffer.alloc(0))).toBe(true);
+    const after = readSealedSecrets(userData);
+    expect(after?.made).not.toBe(before?.made);
+    const { held, half } = await halvesOf(mini);
+    const key = after && openKeyWith(held, after, half);
+    expect(key?.length).toBe(32);
+    key?.fill(0);
+    // Asked once for this connection.
+    const asked = mini.asked.length;
+    await standbys.sweep();
+    expect(mini.asked.length).toBe(asked);
+    standbys.dispose();
+
+    const newHome = home(mini.secretsCustody);
+    const taken = standbySecrets(copyRecord(userData), newHome.settings, [], mini.lockCustody);
+    await taken.adopt();
+    await newHome.use("after-upgrade");
+    expect(newHome.sent).toEqual([`Bearer ${TOKEN}`]);
+    expect(oldHome.sent).toEqual([]);
+    taken.dispose();
+  });
+
+  it("answers no half and writes nothing for an upgrade naming a lock the person did not confirm there", async () => {
+    const mini = computer("mini");
+    await mini.lockCustody.write("root", Buffer.from(JSON.stringify(makeLock())));
+    const answer = await mini.keeper.answer([
+      { request: randomUUID(), ask: false, upgrade: makeLock().publicKey },
+    ]);
+    expect(answer).toEqual({ state: "none", key: null });
+    expect(mini.lockCustody.writes).toEqual(["root"]);
+    expect(mini.confirms).toBe(0);
+  });
+
+  it("takes no half from an upgrade answer naming a lock other than the one the person confirmed", async () => {
+    const hybrid = { now: false as boolean | undefined };
+    const { mini, userData, standbys } = await keptBefore(hybrid);
+    const confirmed = readStandbyLocks(userData).locks[0]?.key;
+    // A copy answering from a lock the person never confirmed to this home.
+    const other = makeLock().publicKey;
+    const half = makeHalf()?.publicKey;
+    mini.keeper.answer = async () => ({ state: "kept", key: other, pq: half });
+    hybrid.now = true;
+    await standbys.sweep();
+    await until(() => mini.asked.some((each) => each.upgrade === confirmed));
+    await standbys.seal();
+    expect(readStandbyLocks(userData).locks).toEqual([
+      expect.objectContaining({ device: "mini", key: confirmed }),
+    ]);
+    expect(readStandbyLocks(userData).locks[0]?.pq).toBeUndefined();
+    expect(readSealedSecrets(userData)?.keys[0]?.kem).toBeUndefined();
+    standbys.dispose();
+  });
+
+  it("asks nothing of a copy that does not list the change, whose entry stays X25519", async () => {
+    const hybrid = { now: false as boolean | undefined };
+    const { mini, userData, standbys } = await keptBefore(hybrid);
+    await standbys.sweep();
+    await standbys.seal();
+    expect(mini.asked.every((each) => !each.upgrade && !each.hybrid)).toBe(true);
+    expect(readStandbyLocks(userData).locks[0]?.pq).toBeUndefined();
+    expect(readSealedSecrets(userData)?.keys[0]?.kem).toBeUndefined();
+    standbys.dispose();
+  });
+
+  it("a copy that no longer lists the change is sealed X25519 again on its next connection, and keeps its half while away", async () => {
+    const hybrid = { now: true as boolean | undefined };
+    const { mini, userData, standbys } = await keptBefore(hybrid);
+    expect(readSealedSecrets(userData)?.keys[0]?.kem).toEqual(expect.any(String));
+
+    hybrid.now = undefined;
+    await standbys.sweep();
+    expect(readStandbyLocks(userData).locks[0]?.pq).toEqual(expect.any(String));
+
+    // It comes back downgraded.
+    hybrid.now = false;
+    await standbys.sweep();
+    expect(readStandbyLocks(userData).locks[0]?.pq).toBeUndefined();
+    const file = readSealedSecrets(userData);
+    expect(file?.keys[0]?.kem).toBeUndefined();
+    const { held } = await halvesOf(mini);
+    const key = file && openKeyWith(held, file);
+    expect(key?.length).toBe(32);
+    key?.fill(0);
+    standbys.dispose();
+  });
+
+  it("leaves the copies' lock file alone on a sweep that changes nothing, once a lock carries its half", async () => {
+    const { userData, standbys } = await keptBefore({ now: true });
+    expect(readStandbyLocks(userData).locks[0]?.pq).toEqual(expect.any(String));
+    const path = join(userData, STANDBY_LOCKS_FILE);
+    // Spaced out as this app never writes it, so any rewrite shows.
+    const spaced = JSON.stringify(JSON.parse(readFileSync(path, "utf8")), null, 2);
+    writeFileSync(path, spaced);
+    await standbys.sweep();
+    expect(readFileSync(path, "utf8")).toBe(spaced);
+    standbys.dispose();
+  });
+
+  it("a copy whose store is locked gives no half, and is asked again on its next connection", async () => {
+    const hybrid = { now: false as boolean | undefined };
+    const { mini, userData, standbys } = await keptBefore(hybrid);
+    const before = readSealedSecrets(userData);
+    mini.lockCustody.state = "locked";
+    hybrid.now = true;
+    await standbys.sweep();
+    await until(() => mini.asked.some((each) => each.upgrade));
+    await standbys.seal();
+    expect(readSealedSecrets(userData)).toEqual(before);
+    mini.lockCustody.state = "open";
+    // Still the same connection: not asked again.
+    await standbys.sweep();
+    expect(mini.asked.filter((each) => each.upgrade)).toHaveLength(1);
+
+    hybrid.now = undefined;
+    await standbys.sweep();
+    hybrid.now = true;
+    await standbys.sweep();
+    await until(() => readSealedSecrets(userData)?.keys[0]?.kem !== undefined);
+    expect(mini.confirms).toBe(1);
+    expect(mini.lockCustody.writes).toEqual(["root", "post-quantum"]);
     standbys.dispose();
   });
 });

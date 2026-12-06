@@ -1,0 +1,14 @@
+{
+  "entries": [
+    {
+      "id": "saved-progress-list-handed-back",
+      "kind": "fix",
+      "area": "crewmates",
+      "title": "A task's Progress keeps moving after a long crewmate conversation",
+      "body": "When a crewmate's conversation grew long enough to be summarized, it could lose its list of steps, and the task's Progress stayed on its first step until the end. Infinitary now hands the crewmate its saved list again at those moments, so it keeps marking steps done as it works.",
+      "noPicture": "The Progress view itself is unchanged; what changes is what the crewmate is told, so its list keeps moving.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

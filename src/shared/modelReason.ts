@@ -1,4 +1,5 @@
 import { z } from "zod";
+import * as m from "./i18n/messages.generated.ts";
 import { levelModels } from "./levelWords";
 import { slotSchema } from "./modelSlots";
 import { type Reasoning, reasoningNote } from "./reasoning";
@@ -25,6 +26,12 @@ export const modelReasonSchema = z.object({
   reviewOf: z.string().optional(),
   /** R9: another provider than the builder's serves the review. */
   elsewhere: z.boolean().optional(),
+  /**
+   * R9: the review stayed on the builder's provider because every other
+   * provider's model at its level was at or below the near-floor or on
+   * credits (INF-9161).
+   */
+  kept: z.boolean().optional(),
   /** R0: the served model is the one the captain named. */
   named: z.boolean().optional(),
   /** The served model is pinned in Settings, which outranks every slot. */
@@ -87,6 +94,10 @@ export function modelReasonLine(reason: ModelReason): string | null {
   if (reason.served !== reason.asked)
     return `None of your ${levelModels(reason.asked)} could take it`;
   if (reason.rule === "R1a") return "You asked for premium";
+  if (reason.rule === "R9" && reason.kept)
+    return reason.reviewOf
+      ? m.modelReasonReviewKept({ task: reason.reviewOf })
+      : m.modelReasonReviewKeptUnnamed();
   const work = workOf(reason);
   return work ? `${work.charAt(0).toUpperCase()}${work.slice(1)}` : null;
 }

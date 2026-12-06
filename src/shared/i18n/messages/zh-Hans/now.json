@@ -146,6 +146,7 @@
     "plural": "count",
     "other": "{count} 个无法开始"
   },
+  "nowPanelRowFirstmate": "大副",
   "nowPanelRowFoundOn": "发现于 {key}",
   "nowPanelRowHeld": "暂缓",
   "nowPanelRowMaintainers": "维护者",
@@ -164,6 +165,10 @@
   "nowPanelSummaryFailed": {
     "plural": "count",
     "other": "{count} 个无法开始"
+  },
+  "nowPanelSummaryIdle": {
+    "plural": "count",
+    "other": "{count} 个空闲"
   },
   "nowPanelSummaryWaiting": {
     "plural": "count",

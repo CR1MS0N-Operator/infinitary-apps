@@ -65,11 +65,21 @@ The top of the window reads "Controlling your first mate on" and that computer's
 Your cards, tasks and conversation stay on the computer where your first mate lives.
 
 Each computer keeps its own Appearance, Keyboard and Panels.
+Your own themes and music styles are the exception: every computer shows the same ones, kept on the computer where your first mate lives, and each computer still picks which one it wears and plays.
+When you ask your first mate to change one of those settings from a computer, it reads and changes it on that computer unless you name another.
 Other Settings sections are read and changed on the computer where your first mate lives.
 
 To stop, open Settings → **Devices** on that computer and press **Leave**.
 To cut a computer off from the computer where your first mate lives, open its menu, the three dots on its row, and choose **Remove**.
 A computer that only controls your first mate needs a new link to come back.
+
+## Rename a computer
+
+Every computer you add, your phone and the computer where your first mate lives can go by a name you choose.
+Open the menu on its row, the three dots, and choose **Rename**, or ask your first mate to rename it.
+Type the name and press Enter: every place in Infinitary then shows it, and its own name still selects it when you ask for it.
+Leave the name empty to go back to its own name.
+A name another of your devices already shows is refused.
 
 ## A computer that runs work
 
@@ -86,6 +96,11 @@ Press **+ Running as another user** to make its command.
 
 Removing a computer that runs work brings its unmerged work back first.
 
+A joined Linux computer that runs Infinitary from a package can update by itself if it can run a copy without turning off the sandbox.
+Devices then says it runs a copy of Infinitary of its own.
+The package and the `infinitary` command stay at their installed version; removing the computer deletes the copy and leaves the package.
+A computer that cannot keep its own copy still needs a click and the account password to update the Ubuntu package.
+
 **Restart Infinitary** on a computer's row starts Infinitary there again, as quitting and opening it would, with nothing changed there.
 Its crew's work is saved first, for at most a minute, and **Restart later** lets the restart go while it saves.
 A computer you added by its address restarts over your SSH, which works even when Infinitary there is stuck.
@@ -100,7 +115,10 @@ For a step no action covers, such as reading a log there, it starts a task on th
 
 Activity warns once when a disk is filling fast enough to run out within two hours or has less than 20 GiB free, even while the crew is idle.
 Your first mate contacts the crewmate whose task is writing the file, or asks you when the crew cannot handle it.
-A warning does not stop work or prevent new tasks from starting.
+A warning does not prevent new tasks from starting.
+If free space drops below 10 GiB on a Mac, Infinitary can pause one task program whose file keeps growing and would fill the disk within 30 minutes.
+Activity and the task record tell you which program paused. Other tasks keep running, and a disk that is low but steady does not pause anything.
+The crewmate can end or continue the paused program. Infinitary never resumes it automatically.
 
 ## Move a task to another computer
 

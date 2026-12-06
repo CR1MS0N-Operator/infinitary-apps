@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "intake-round-complete-waiting-list",
+      "reason": "Changes only how this repository's own outside intake rounds work: the round's brief ends its list of waiting tasks with a count line, a round with an incomplete list proposes no build and promises no work, a listed issue with no reply yet gets its first reply, and Don't file on an issue whose work is under way sends no decline. Nothing in the app changes."
+    }
+  ]
+}

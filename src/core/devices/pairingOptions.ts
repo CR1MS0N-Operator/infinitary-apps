@@ -87,4 +87,10 @@ export type DevicePairingOptions = {
    * mate offer the link and the command there instead.
    */
   addsByAddress?: false;
+  /**
+   * This computer's own identity (`physicalComputerId` or hostname), kept
+   * beside each phone's push registration so a copy opened on another
+   * computer sends nothing until the phone connects there (docs/phone-push.md).
+   */
+  computer?: string | null;
 };

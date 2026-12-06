@@ -1,4 +1,7 @@
 {
+  "knowledgeDirectionActivityNoLongerHeard": "더 이상 선장님께 들은 지시가 아니에요",
+  "knowledgeDirectionActivityNotHeard": "선장님께 듣지 않았어요",
+  "knowledgeDirectionActivityNowHeard": "이제 선장님께 들은 지시예요",
   "knowledgePanelAbout": "다루는 개념",
   "knowledgePanelAdvice": "조언",
   "knowledgePanelAliases": "다른 이름: {aliases}",

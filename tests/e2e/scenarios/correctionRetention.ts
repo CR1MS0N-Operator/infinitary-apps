@@ -23,6 +23,7 @@ export const CORRECTION_DELIVERED = "I will ask before adding scope to the curre
 type Offer = { id: string; text: string; scope: string; expectedRevision?: number };
 type Packet = {
   offer?: {
+    cardId: string;
     directionId: string;
     text: string;
     projectId: string;
@@ -130,6 +131,7 @@ export function correctionRetention(seen: CorrectionRetentionSeen): Scenario {
             id: offer.directionId,
             scope: offer.projectId,
             text: offer.text,
+            from: offer.cardId,
             ...(offer.expectedRevision === undefined
               ? {}
               : { expectedRevision: offer.expectedRevision }),

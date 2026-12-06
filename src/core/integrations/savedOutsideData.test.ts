@@ -174,6 +174,8 @@ async function world() {
   // The live conversations' owners, as the supervisor and the first mate answer.
   const busy = new Set<string>();
   const released: string[] = [];
+  /** What a conversation writes as it lets go, such as its last turn's closing lines. */
+  const lettingGo: (() => void)[] = [];
   const saved = new SavedOutsideData({
     paths,
     reads,
@@ -181,12 +183,13 @@ async function world() {
     tasks: () => tasks.list(),
     kept: () => service.kept(),
     legacy: () => service.legacyCalls(),
-    claudeConfigDir: () => claudeConfigDir,
+    claudeConfigDirs: () => [claudeConfigDir],
     firstmateClaudeSessions: () => [],
     conversations: {
       busy: (reader) => busy.has(reader),
       release: async (reader) => {
         if (busy.has(reader)) return false;
+        lettingGo.shift()?.();
         released.push(reader);
         return true;
       },
@@ -283,6 +286,7 @@ async function world() {
     inbox,
     busy,
     released,
+    lettingGo,
     saved,
     /** The delete a removed row started, if one did. */
     deleting: () => deleting,
@@ -391,6 +395,19 @@ describe("words from outside in saved conversations", () => {
     w.clock.now += 60_000;
     await w.saved.sweep();
     expect(readFileSync(w.piFile, "utf8")).not.toContain("Payment is due by Nov 4");
+    expect(w.released).toEqual(["task-1"]);
+  });
+
+  it("keep what a crewmate wrote after the pass read its conversation, and still replace what is due", async () => {
+    const w = await world();
+    w.append(w.piFile, w.piTurn("call-1", await w.crewReads("task-1")));
+    w.clock.now += 31 * DAY;
+    const later = w.piTurn("call-2", "exit 0\nInvoice 2214 is filed under October.");
+    w.lettingGo.push(() => w.append(w.piFile, later));
+    await w.saved.sweep();
+    const text = readFileSync(w.piFile, "utf8");
+    expect(text).not.toContain("Payment is due by Nov 4");
+    expect(text.trimEnd().endsWith(later)).toBe(true);
     expect(w.released).toEqual(["task-1"]);
   });
 

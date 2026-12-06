@@ -1,6 +1,6 @@
 ---
 title: Install
-description: Download stable Infinitary for Mac, Linux or Windows, or request a private TestFlight invitation for iPhone and iPad.
+description: Download stable Infinitary for Mac, Linux or Windows, or get it for iPhone and iPad on the App Store.
 ---
 
 Download the stable release of Infinitary for [Mac](https://getinfinitary.com/downloads/#macos), [Linux](https://getinfinitary.com/downloads/#linux) or [Windows](https://getinfinitary.com/downloads/#windows).
@@ -16,7 +16,7 @@ If you choose the **ZIP** instead, open it and move the extracted Infinitary app
 
 Choose the **.deb** package for Ubuntu or Debian, or the **.rpm** package for Fedora, and open it with your system’s software installer.
 For Arch or Omarchy, use the Arch package recipe; for NixOS, use the Nix recipe.
-On other x64 Linux systems, download the **AppImage**, allow it to run as a program in its file properties, then open it.
+On other x64 or ARM64 Linux systems, download the **AppImage**, allow it to run as a program in its file properties, then open it.
 An AppImage cannot let your computer confirm it is you, so your crew's uses of secrets can be allowed there only from a phone or Mac that approves them; the .deb, .rpm and Arch packages confirm you on the computer itself.
 
 ## On Windows
@@ -37,14 +37,14 @@ If your PC has no Git for Windows, Infinitary offers to install it at its first 
 
 ## On iPhone and iPad
 
-Infinitary for iPhone and iPad is in private TestFlight.
-[Email help@getinfinitary.com to request an invitation](mailto:help@getinfinitary.com?subject=Infinitary%20TestFlight%20request).
+Get Infinitary for iPhone and iPad on the [App Store](https://apps.apple.com/app/infinitary/id6838484382).
+To try new versions early, [email help@getinfinitary.com to join TestFlight](mailto:help@getinfinitary.com?subject=Infinitary%20TestFlight%20request).
 See [iPhone and iPad](/iphone-and-ipad/) for how to join your computer.
 
 ## What you need
 
 - **A computer.**
-  A Mac with macOS 12 or later, a Linux computer with an x64 processor, or a Windows 11 PC with an x64 processor (experimental).
+  A Mac with macOS 12 or later, a Linux computer with an x64 or ARM64 processor, or a Windows 11 PC with an x64 processor (experimental).
 - **An AI subscription.**
   Your first mate needs at least one subscription that can answer: Codex, Grok, Claude, Kimi Code, Copilot, OpenCode Go, OpenRouter with an API key, or Amazon Bedrock with your AWS sign-in.
 - **Claude Code, for Claude.**

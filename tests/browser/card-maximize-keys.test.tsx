@@ -1,3 +1,4 @@
+import { POINT_AT } from "@shared/cardNotes";
 import { expect, test } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { EDGE_KEY_STEP } from "../../src/renderer/src/app/stage/CardEdges";
@@ -63,8 +64,13 @@ test("a card maximizes from the keyboard, keeps Tab round it and its pager, and 
   // Find in this card's magnifying glass stands just before Maximize.
   await userEvent.keyboard("{Shift>}{Tab}{/Shift}");
   await expect.poll(() => focused() === control(FIND_LABEL)).toBe(true);
+  // Point at leads the card's head, before Find in this card.
+  await userEvent.keyboard("{Shift>}{Tab}{/Shift}");
+  await expect.poll(() => focused() === control(POINT_AT)).toBe(true);
   await userEvent.keyboard("{Shift>}{Tab}{/Shift}");
   await expect.poll(() => focused()?.closest("[data-card-pager]") !== null).toBe(true);
+  await userEvent.keyboard("{Tab}");
+  await expect.poll(() => focused() === control(POINT_AT)).toBe(true);
   await userEvent.keyboard("{Tab}");
   await expect.poll(() => focused() === control(FIND_LABEL)).toBe(true);
   await userEvent.keyboard("{Tab}");

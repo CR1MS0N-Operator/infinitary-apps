@@ -419,4 +419,15 @@ describe("a merge card's files from its saved story", () => {
     expect(await saved(card, "meter-guide.md", at.home)).toBe(GUIDE);
     expect(await saved(card, "meter-chart.csv", at.home)).toBe(CHART);
   });
+
+  it("prints the full commit ids when base or head is given as a short commit the branch holds (INF-9094)", async () => {
+    const at = await arrange();
+    const baseShort = at.base.slice(0, 7);
+    const headShort = at.head.slice(0, 7);
+    await expect(
+      at.stage(undefined, { ...at.draft, base: baseShort, head: headShort }),
+    ).rejects.toThrow(
+      `Story refused: base is short commit ${baseShort}; give the full commit id ${at.base}. head is short commit ${headShort}; give the full commit id ${at.head}.`,
+    );
+  });
 });

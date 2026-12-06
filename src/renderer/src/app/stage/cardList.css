@@ -1,0 +1,33 @@
+/*
+ * Row hover visuals (the quick actions, the timestamp fade, and the non-lit
+ * row fill) are driven by CSS :hover rather than React pointer-enter state:
+ * under Chromium's BoundaryEventDispatchTracksNodeRemoval, removing the
+ * hovered row dispatches pointerover with relatedTarget set to the connected
+ * listbox parent and no pointerout, which React 19 ignores, whereas CSS
+ * :hover immediately matches the row that shifted under the stationary pointer.
+ */
+[data-card-list-rows] [role="option"][data-list-row-lit] {
+  background: var(--accent-dim);
+}
+
+[data-card-list-rows] [role="option"]:not([data-list-row-lit]):hover {
+  background: color-mix(in srgb, var(--fg-1) 5%, transparent);
+}
+
+[data-card-list-rows] [role="option"] [data-list-row-time] {
+  opacity: 1;
+  transition: opacity var(--dur-fast) var(--ease-out);
+}
+
+[data-card-list-rows] [role="option"]:hover [data-list-row-time] {
+  opacity: 0;
+}
+
+[data-card-list-rows] [role="option"] [data-list-row-quick] {
+  opacity: 0;
+  transition: opacity var(--dur-fast) var(--ease-out);
+}
+
+[data-card-list-rows] [role="option"]:hover [data-list-row-quick] {
+  opacity: 1;
+}

@@ -1,0 +1,14 @@
+{
+  "entries": [
+    {
+      "id": "fork-route-read-after-start",
+      "kind": "fix",
+      "area": "projects",
+      "title": "A task that started before its project's fork was known publishes through the fork",
+      "body": "When a project you cannot push to had its fork found only after a task began, that task's change story stopped with a message that it needs write access to the original project. The task now pushes to your fork and opens its pull request on the original project, and tasks already stuck this way recover the next time they publish.",
+      "noPicture": "This changes where an existing task pushes and publishes, not how any view looks.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

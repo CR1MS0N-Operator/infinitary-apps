@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "linux-arm64-build-check",
+      "reason": "Repo rule: build and check ARM64 Linux packages in linux-packages.yml from chip-aware electron-builder.linux.yml and extend native-module tests to arm64; publishes nothing and changes no app behavior."
+    }
+  ]
+}

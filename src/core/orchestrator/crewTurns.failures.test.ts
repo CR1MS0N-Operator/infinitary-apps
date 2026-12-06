@@ -206,7 +206,8 @@ describe("CrewSupervisor", () => {
     expect(card?.actions.map((action) => [action.label, action.default === true])).toEqual([
       // The captain's words: show "Move to <model>", the model it would run on.
       ["Move to GPT-6.1 Sol", true],
-      ["Open settings", false],
+      // Beside it, Sign in lands on the account its turns were served by.
+      ["Sign in", false],
     ]);
     // A message the captain sent meanwhile is tried again on Copilot, and the
     // click waits for that turn to end: a turn is never cut short.

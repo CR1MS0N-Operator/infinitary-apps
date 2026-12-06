@@ -5,11 +5,6 @@ import type { AuthInteractionBridge } from "./piAuth";
 
 export type AuthInteractionOptions = {
   /**
-   * Opening the browser failed. The login must reject; swallowing this is
-   * what left Connect stuck on "Connecting..." with no follow-up.
-   */
-  onFatal?: (error: Error) => void;
-  /**
    * Answers a prompt the app already knows the answer to, so it never
    * reaches the person: undefined lets it through.
    */
@@ -30,8 +25,15 @@ export function buildAuthInteraction(
   bridge: AuthInteractionBridge,
   options: AuthInteractionOptions = {},
 ): Parameters<ModelRuntime["login"]>[2] {
+  let offeredDeviceCode = false;
   return {
     prompt: async (prompt) => {
+      if (
+        prompt.type === "select" &&
+        prompt.options.some((option) => option.id === "device_code")
+      ) {
+        offeredDeviceCode = true;
+      }
       const known = options.answer?.(prompt);
       if (known !== undefined) return known;
       const reply = bridge.prompt({
@@ -61,18 +63,20 @@ export function buildAuthInteraction(
     },
     notify: (event) => {
       if (event.type === "auth_url") {
-        const opening = bridge.openExternal(event.url);
-        bridge.notify({
+        const notice: AuthNotice = {
           providerId,
           accountId,
           kind: "auth_url",
           message: event.instructions ?? "Finish signing in with your browser.",
           url: event.url,
-        });
-        void opening.catch((caught) => {
-          options.onFatal?.(
-            caught instanceof Error ? caught : new Error("Could not open the sign-in page."),
-          );
+          ...(offeredDeviceCode ? { deviceCodeOption: true } : {}),
+        };
+        const opening = bridge.openExternal(event.url);
+        bridge.notify(notice);
+        // Keep the login alive when the browser fails to open so the person can
+        // copy the address and finish (or cancel and switch to device code).
+        void opening.catch(() => {
+          bridge.notify({ ...notice, openFailed: true });
         });
         return;
       }

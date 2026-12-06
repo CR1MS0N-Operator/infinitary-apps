@@ -212,7 +212,11 @@ export class StandingDirections {
       store.saveDirection(next, change.op === "add" ? "publish" : change.op, reason, heard);
     });
     this.handle.changed();
-    return { op: change.op, direction: this.row({ ...next, heard }) };
+    return {
+      op: change.op,
+      direction: this.row({ ...next, heard }),
+      ...(previous ? { wasHeard: Boolean(previous.heard) } : {}),
+    };
   }
 
   private visible(actor: KnowledgeActor, row: DirectionRow): boolean {

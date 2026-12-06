@@ -1,18 +1,27 @@
-import { mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { forgeSignInStateSchema } from "@shared/forges";
 import { z } from "zod";
 
 /**
  * The MCP servers the person added (docs/integrations.md, "Where it
- * lives"): one file, `userData/integrations/mcp.json` (0600 in the
- * integrations' 0700 folder) - each server's name, what it runs, and the
- * tools and resources it listed when it last answered, so its row shows
- * them with no program running. The MCP binding writes it, only as the
- * integrations service adds, removes or uses a server.
+ * lives"): `userData/integrations/mcp.json` (0600 in the integrations'
+ * 0700 folder) - each server's name, what it runs, and the tools and
+ * resources it listed when it last answered, so its row shows them with no
+ * program running - and `NO_RESOURCES_FILE` beside it. The MCP binding
+ * writes them, only as the integrations service adds, removes or uses a
+ * server.
  */
 
 const MCP_FILE = "mcp.json";
+/**
+ * The servers that declare resources but list none now (`noResources`), by
+ * id: a file of its own, as the sign-ins are, so a build that does not know
+ * the mark still reads `mcp.json` whole and keeps every server and its yeses.
+ * It is there only while some server carries the mark.
+ */
+const NO_RESOURCES_FILE = "mcp-no-resources.json";
+const noResourcesSchema = z.object({ servers: z.array(z.string().min(1).max(48)) }).strict();
 
 const toolSchema = z
   .object({
@@ -49,7 +58,14 @@ const serverSchema = z
     subscribe: z.boolean(),
   })
   .strict();
-export type McpSavedServer = z.infer<typeof serverSchema>;
+export type McpSavedServer = z.infer<typeof serverSchema> & {
+  /**
+   * The server declares resources but lists none now, so its read of a
+   * resource stays; absent whenever it lists one or declares none. Kept in
+   * `NO_RESOURCES_FILE`, never in `mcp.json`.
+   */
+  noResources?: true;
+};
 
 const fileSchema = z.object({ servers: z.array(serverSchema) }).strict();
 
@@ -69,20 +85,53 @@ export class McpServerStore {
     } catch (error) {
       return (error as NodeJS.ErrnoException).code === "ENOENT" ? [] : undefined;
     }
+    let servers: McpSavedServer[];
     try {
-      return fileSchema.parse(JSON.parse(raw)).servers;
+      servers = fileSchema.parse(JSON.parse(raw)).servers;
     } catch {
       console.warn("[integrations] the MCP servers file could not be read; showing none");
       return undefined;
     }
+    const marked = this.readNoResources();
+    return servers.map((server) =>
+      marked.has(server.id) ? { ...server, noResources: true } : server,
+    );
   }
 
-  /** Write the one file whole, never readable by anyone else even mid-write. */
+  /**
+   * A missing or unreadable mark file marks none: such a server then lacks
+   * its read of a resource until its next listing, which marks it again;
+   * reconciling forgets that action's Always allow, and its next read asks
+   * once.
+   */
+  private readNoResources(): Set<string> {
+    try {
+      const raw = readFileSync(join(this.root, NO_RESOURCES_FILE), "utf8");
+      return new Set(noResourcesSchema.parse(JSON.parse(raw)).servers);
+    } catch {
+      return new Set();
+    }
+  }
+
+  /**
+   * Write `mcp.json` whole, then the mark file (or remove it when nothing is
+   * marked), each never readable by anyone else even mid-write. The two are
+   * not written as one: a stop between them leaves an earlier mark file,
+   * which the next listing writes again.
+   */
   write(servers: readonly McpSavedServer[]): void {
     mkdirSync(this.root, { recursive: true, mode: 0o700 });
-    const file = join(this.root, MCP_FILE);
+    const marked = servers.filter((server) => server.noResources).map((server) => server.id);
+    const kept = servers.map(({ noResources: _mark, ...server }) => server);
+    this.writeWhole(MCP_FILE, { servers: kept });
+    if (marked.length > 0) this.writeWhole(NO_RESOURCES_FILE, { servers: marked });
+    else rmSync(join(this.root, NO_RESOURCES_FILE), { force: true });
+  }
+
+  private writeWhole(name: string, value: unknown): void {
+    const file = join(this.root, name);
     const temp = `${file}.${process.pid}.tmp`;
-    writeFileSync(temp, `${JSON.stringify({ servers })}\n`, { mode: 0o600 });
+    writeFileSync(temp, `${JSON.stringify(value)}\n`, { mode: 0o600 });
     renameSync(temp, file);
   }
 }

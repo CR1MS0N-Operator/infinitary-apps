@@ -1,0 +1,14 @@
+{
+  "entries": [
+    {
+      "id": "answer-beside-a-crewmates-card",
+      "kind": "fix",
+      "area": "cards",
+      "title": "Your first mate's answer shows as its own card when a crewmate's card is already up",
+      "body": "When you ask your first mate about a task whose crewmate already has a card open, the answer now comes as its own card. Before, the answer could land in the thread under the crewmate's card, where it was easy to miss.",
+      "noPicture": "The answer uses the existing card view; only when it appears changes.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

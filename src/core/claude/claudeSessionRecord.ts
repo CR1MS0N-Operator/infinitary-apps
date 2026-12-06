@@ -17,6 +17,8 @@ export type Pushed = {
   kind: "prompt" | "steer";
   text: string;
   acked: boolean;
+  /** The order its owner gave it, which its read names (`input_read`). */
+  order?: string;
 };
 
 type ContractRecord = Extract<SessionSidecarRecord, { kind: "contract" }>;
@@ -37,10 +39,20 @@ export class ClaudeSessionRecord {
 
   constructor(
     readonly store: SessionRecordStore,
-    private readonly transcripts: ClaudeTranscriptLookup,
+    private transcripts: ClaudeTranscriptLookup,
     private readonly clock: SessionClock,
     private readonly note: (line: string) => void,
   ) {}
+
+  /** The Claude Code folder whose transcripts this record reads. */
+  get clientFolder(): string {
+    return this.transcripts.configDir;
+  }
+
+  /** Read the client's transcripts in another folder from now on. */
+  follow(transcripts: ClaudeTranscriptLookup): void {
+    this.transcripts = transcripts;
+  }
 
   /** Where the client keeps a session's transcript, or null when it has none. */
   clientTranscript(sessionId: string): string | null {

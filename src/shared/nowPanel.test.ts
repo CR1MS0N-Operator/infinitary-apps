@@ -259,6 +259,19 @@ describe("nowGroupOf", () => {
     ).toBe("backlog");
   });
 
+  // The captain's choice on INF-8452's review (card-b7110f58-review-8452-r1):
+  // a task handed to the first mate shows "under Working, marked first mate,
+  // Start off", since starting it means asking the first mate to work on it
+  // (the captain's message 7874).
+  it("puts a task handed to the first mate under Working, and one not yet handed in Backlog", () => {
+    expect(nowGroupOf(task({ startPolicy: "on-request", firstmate: "handed" }))).toBe("working");
+    expect(nowGroupOf(task({ startPolicy: "on-request", firstmate: "assigned" }))).toBe("backlog");
+    // A card that waits on the captain still comes first.
+    expect(
+      nowGroupOf(task({ startPolicy: "on-request", firstmate: "handed", waitingCardId: "c" })),
+    ).toBe("waiting");
+  });
+
   it("lists landed work and nothing else that closed", () => {
     expect(nowGroupOf(task({ status: "done", closedReason: "landed" }))).toBe("landed");
     expect(nowGroupOf(task({ status: "done", closedReason: "merged" }))).toBe("landed");

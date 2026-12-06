@@ -16,6 +16,10 @@ export type AxiCommand<Context> = {
    * flag may repeat, and gathers each value in order.
    */
   flags?: Record<string, AxiFlagKind>;
+  /** Optional per-flag help lines included in validation errors when a flag is misused. */
+  flagHelp?: Record<string, string>;
+  /** Optional structured help payload replacing the default `{ flags }` block on `<cmd> <verb> --help`. */
+  helpDetails?: Record<string, unknown>;
   /** An object prints as TOON; a string prints as it is, for a tool that composes its own. */
   run: (args: AxiArguments, context: Context) => Promise<Record<string, unknown> | string>;
 };
@@ -38,9 +42,14 @@ function invalid(message: string, suggestions: string[]): never {
 export function parseAxiArguments(
   args: string[],
   flags: Record<string, AxiFlagKind> = {},
+  flagHelp: Record<string, string> = {},
 ): AxiArguments {
   const result: AxiArguments = { positional: [], flags: Object.create(null) };
   const valid = ["--help", ...Object.keys(flags)].join(", ");
+  const helpFor = (flag: string): string[] => {
+    const note = Object.hasOwn(flagHelp, flag) ? flagHelp[flag] : undefined;
+    return note ? [`${flag}: ${note}`, `Valid flags: ${valid}`] : [`Valid flags: ${valid}`];
+  };
   for (let i = 0; i < args.length; i++) {
     const arg = args[i];
     if (arg === undefined) continue;
@@ -52,18 +61,30 @@ export function parseAxiArguments(
       result.positional.push(arg);
       continue;
     }
-    const kind = Object.hasOwn(flags, arg) ? flags[arg] : undefined;
-    if (!kind) invalid(`Unknown flag: ${arg}`, [`Valid flags: ${valid}`]);
-    if (kind !== "values" && Object.hasOwn(result.flags, arg))
-      invalid(`Repeated flag: ${arg}`, [`Valid flags: ${valid}`]);
-    if (kind === "switch") result.flags[arg] = true;
-    else {
-      const value = args[++i];
-      if (value === undefined || value.startsWith("--")) {
-        invalid(`Flag ${arg} needs a value`, [`Valid flags: ${valid}`]);
+    const eq = arg.startsWith("--") ? arg.indexOf("=") : -1;
+    const flagName = eq > 2 ? arg.slice(0, eq) : arg;
+    const inlineValue = eq > 2 ? arg.slice(eq + 1) : undefined;
+    const kind = Object.hasOwn(flags, flagName) ? flags[flagName] : undefined;
+    if (!kind) invalid(`Unknown flag: ${flagName}`, [`Valid flags: ${valid}`]);
+    if (kind !== "values" && Object.hasOwn(result.flags, flagName))
+      invalid(`Repeated flag: ${flagName}`, helpFor(flagName));
+    if (kind === "switch") {
+      if (inlineValue !== undefined)
+        // i18n-exempt: served to the crew in English
+        invalid(`Switch flag ${flagName} does not take a value`, helpFor(flagName));
+      result.flags[flagName] = true;
+    } else {
+      let value: string | undefined;
+      if (inlineValue !== undefined) {
+        value = inlineValue;
+      } else {
+        value = args[++i];
+        if (value === undefined || value.startsWith("--")) {
+          invalid(`Flag ${flagName} needs a value`, helpFor(flagName));
+        }
       }
-      const gathered = result.flags[arg];
-      result.flags[arg] =
+      const gathered = result.flags[flagName];
+      result.flags[flagName] =
         kind === "values" ? [...(Array.isArray(gathered) ? gathered : []), value] : value;
     }
   }
@@ -88,9 +109,14 @@ export async function runTaskAxiCli<Context>(
   }));
   const help = (command: string): string | undefined => {
     const spec = Object.hasOwn(tool.commands, command) ? tool.commands[command] : undefined;
-    return spec
-      ? `${encode({ command, usage: `${tool.name} ${spec.usage}`, description: spec.description, flags: spec.flags ?? {}, help: [`${tool.name} --help`] })}\n`
-      : undefined;
+    if (!spec) return undefined;
+    return `${encode({
+      command,
+      usage: `${tool.name} ${spec.usage}`,
+      description: spec.description,
+      ...(spec.helpDetails ? spec.helpDetails : { flags: spec.flags ?? {} }),
+      help: [`${tool.name} --help`],
+    })}\n`;
   };
   // Reserved handlers exist even when absent from our public command table.
   // This also keeps the SDK from advertising its npm updater in global help.
@@ -104,7 +130,7 @@ export async function runTaskAxiCli<Context>(
     }
     commands[name] = async () => {
       // Validate before connecting, so invalid flags cannot cause task effects.
-      const parsed = parseAxiArguments(argv.slice(1), spec.flags);
+      const parsed = parseAxiArguments(argv.slice(1), spec.flags, spec.flagHelp);
       return spec.run(parsed, await tool.connect());
     };
   }
@@ -119,4 +145,37 @@ export async function runTaskAxiCli<Context>(
     getCommandHelp: help,
     home: async () => tool.home(await tool.connect()),
   });
+}
+
+/**
+ * One listed command of `tool`, answered where it is called, with the words
+ * and exit code `runTaskAxiCli` would print. It never reaches axi-sdk-js's
+ * dispatcher, which writes `process.exitCode`, so the app's own process may
+ * call it, for a command whose own code touches nothing of its process.
+ * Help, a missing command and an unlisted one answer `undefined`: those
+ * belong to the dispatcher.
+ */
+export async function answerTaskAxiCommand<Context>(
+  tool: TaskAxiCli<Context>,
+  argv: string[],
+): Promise<{ exitCode: number; stdout: string } | undefined> {
+  const [name] = argv;
+  const spec = name && Object.hasOwn(tool.commands, name) ? tool.commands[name] : undefined;
+  const flags = argv.includes("--") ? argv.slice(0, argv.indexOf("--")) : argv;
+  if (!spec || flags.includes("--help")) return undefined;
+  try {
+    const output = await spec.run(
+      parseAxiArguments(argv.slice(1), spec.flags, spec.flagHelp),
+      await tool.connect(),
+    );
+    return { exitCode: 0, stdout: `${typeof output === "string" ? output : encode(output)}\n` };
+  } catch (error) {
+    const axi = error instanceof AxiError;
+    const message = error instanceof Error ? error.message : String(error);
+    const suggestions = axi ? error.suggestions : [];
+    return {
+      exitCode: axi && error.code === "VALIDATION_ERROR" ? 2 : 1,
+      stdout: `${encode({ error: message, code: axi ? error.code : "UNKNOWN", ...(suggestions.length ? { help: suggestions } : {}) })}\n`,
+    };
+  }
 }

@@ -186,21 +186,26 @@ describe("a restored Antigravity account on this computer", () => {
         return { status: "unreadable", detail: "not read here" };
       },
     });
-    home.connect(vault, { record: () => {} }, quota, (id, cutOff) =>
-      recordCutOff(
-        {
-          providerOf: (accountId) => vault.get(accountId)?.providerId,
-          latest: () => undefined,
-          sensedLeft: () => undefined,
-          hold: (accountId, held, seen) => vault.noteCutOff(accountId, held, seen),
-          holding: (accountId) => vault.cutOff(accountId)?.class === "no_headroom",
-          refuse: () => {},
-          refresh: () => {},
-        },
-        id,
-        cutOff,
-        Date.now(),
-      ),
+    home.connect(
+      vault,
+      { record: () => {} },
+      quota,
+      (id, cutOff) =>
+        recordCutOff(
+          {
+            providerOf: (accountId) => vault.get(accountId)?.providerId,
+            latest: () => undefined,
+            sensedLeft: () => undefined,
+            hold: (accountId, held, seen) => vault.noteCutOff(accountId, held, seen),
+            holding: (accountId) => vault.cutOff(accountId)?.class === "no_headroom",
+            refuse: () => {},
+            refresh: () => {},
+          },
+          id,
+          cutOff,
+          Date.now(),
+        ),
+      { served: { refresh: async () => undefined }, accountsDir: scratchDir("infinitary-vault-") },
     );
     const spec = codingSpec({
       binding,

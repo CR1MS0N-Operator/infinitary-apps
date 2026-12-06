@@ -1,3 +1,4 @@
+import type { DiskObservation } from "@shared/diskResources";
 import type { FmEvent } from "@shared/events";
 import { said, saidLine } from "@shared/i18n/said";
 import { RUNS_ON_THIS_MAC } from "@shared/repos";
@@ -28,7 +29,10 @@ export function attachComputerNotices(
     computerResources: Pick<ComputerResources, "acknowledgeDisk">;
   },
   options: {
-    tasks: Pick<TaskService, "get" | "resolve" | "leftoverNotes" | "resolveLeftoverNote">;
+    tasks: Pick<
+      TaskService,
+      "get" | "resolve" | "leftoverNotes" | "resolveLeftoverNote" | "note" | "together"
+    >;
     here: Pick<LeftBehindHere, "list">;
     moves: Pick<TaskMoves, "readMoveOptions">;
     work: Pick<WorkDevices, "ask" | "inReach" | "takesCurrentWork">;
@@ -81,6 +85,33 @@ export function attachComputerNotices(
   });
   const fseventsdPrefix = "fseventsd-high-footprint:";
   const heardDaemon = new Set(heard(fseventsdPrefix));
+  const observePauses = (computerId: string | null, label: string, sample?: DiskObservation) => {
+    const pauses = sample?.disk.paused;
+    if (!sample || !pauses?.length) return;
+    const recorded: string[] = [];
+    for (const pause of pauses) {
+      if (!tasks.get(pause.taskId)) continue;
+      const once = `disk-pause:${pause.id}:floor`;
+      tasks.together(() => {
+        if (!inbox.recordOnce(pause.taskId, once)) return;
+        const line = saidLine(said("feedDiskWriterPaused", { program: pause.program }));
+        tasks.note(pause.taskId, line.text, {
+          news: true,
+          feed: true,
+          data: { ...line, feedLine: true, diskPause: pause },
+        });
+      });
+      recorded.push(pause.id);
+      options.notify({ once, facts: { kind: "disk-floor-paused", computerId, label, pause } });
+    }
+    if (!recorded.length) return;
+    feed.computerResources.acknowledgeDisk(computerId, {
+      epoch: sample.epoch,
+      through: sample.sequence,
+      volumes: [],
+      pauses: recorded,
+    });
+  };
   const lineBlocked = new LineBlocked({ finished, leftBehind, notify: options.notify });
   const lineWait = new LineWait({
     task: (id) => {
@@ -148,7 +179,16 @@ export function attachComputerNotices(
     lineBlocked.observe(view);
     lineWait.observe(view);
     diskWarning.observe(view);
+    for (const { computerId, label, reading } of view.computers)
+      if (reading.status === "fresh" && reading.observation.disk)
+        observePauses(computerId, label, {
+          ...reading.observation,
+          disk: reading.observation.disk,
+        });
   };
-  feed.attachPressure(observe, (sample) => diskWarning.observeDisks([sample], false));
+  feed.attachPressure(observe, (sample) => {
+    diskWarning.observeDisks([sample], false);
+    observePauses(sample.computerId, sample.label, sample.sample);
+  });
   observe(now);
 }

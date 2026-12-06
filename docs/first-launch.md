@@ -36,10 +36,10 @@ Sign-in happens right there: a chip runs the provider's own flow (Pi's select, a
 While a sign-in step is up (`data-sign-in-step`), the band takes the held input's room, the input is hidden, and a window under 720 pixels tall hides the heading, so a code step fits the smallest window without scrolling (INF-842).
 The input is disabled meanwhile, with its own line ("connect a subscription first") and at full opacity so the line reads over a bright desktop, and hold-to-talk is ignored in the same state.
 Before the window's first read of the gate settles, nobody knows yet whether it is up, so the input is held the same way: no typing, files, focus or hold-to-talk (`mainInputHeld`, `src/renderer/src/app/composer.ts`).
-Words sent in that moment would reach a first mate that cannot answer and skip the welcome.
+Words sent in that moment would reach a first mate that cannot answer and skip the stage greeting.
 The held input keeps its usual hint at full strength, as the gated input does, so nothing fades in or out when the gate's caption arrives.
 A first read that fails still settles it, and the input opens as it did before any read rather than waiting for a read that may not come.
-An answer that would open the input applies only after the window's fence (`docs/architecture.md` section 17), so every push the core sent before answering, the welcome's card among them, reaches the window before the input opens.
+An answer that would open the input applies only after the window's fence (`docs/architecture.md` section 17), so every push the core sent before answering reaches the window before the input opens.
 A newer read wins over an older one still waiting at the fence.
 An account connected while the gate is up - one that cannot answer yet - shows in place of its chip, with a hollow dot and why when the app knows ("install Claude Code first" when the Mac has no Claude Code, "not signed in" for a login not signed in yet), and the caption restates the one remaining need: "Your first mate still needs a subscription that answers - Codex, Grok, Claude, Kimi Code, Copilot, OpenCode Go, OpenRouter with an API key, or Amazon Bedrock with your AWS sign-in."
 
@@ -52,7 +52,7 @@ The words live in `src/renderer/src/app/firstRunGateWords.ts`, and the input rea
 A short window keeps that sentence, since it says what the check may cost before it is pressed, and the band scrolls.
 The provider chips stay below it for a person who would rather connect a subscription, and a Mac that controls another's first mate runs the same check there.
 
-A person with only Claude on this Mac completes the first launch on it: the Claude chip goes straight to the Mac's own login (Claude signs in one way), the gate closes, and the first mate - seated on Claude (`docs/architecture.md` §16.1) - owns the host-presented welcome and answers the first turn.
+A person with only Claude on this Mac completes the first launch on it: the Claude chip goes straight to the Mac's own login (Claude signs in one way), the gate closes, the stage greets them, and the first mate - seated on Claude (`docs/architecture.md` §16.1) - answers the first turn.
 `tests/e2e/first-launch.spec.ts` runs it against the mock provider through the SDK's own client, as a user the Keychain holds no Claude login for, so the sign-in never reaches the person's own (`tests/e2e/claudeSeat.ts`).
 
 The gate is **derived, never flagged**: `FirstRunService` (`src/core/ firstRun.ts`) reads it as "no routable model can answer the first mate" - its provider's role and an account the seat can stand on (`Flagship.servesFirstmate`), the exact pre-flight `resolveModel` (`firstmateModelPick.ts`) performs before a session can be built.
@@ -92,7 +92,7 @@ Continue runs seven steps in a list under "Setting up your first mate on studio"
 6. **Connect from here** - port 47623: Join by its address's two requests, asked again every two seconds for up to a minute while the first mate there opens, or for as long as a Mac account that is not logged in waits for its login, which a line says.
    Its key line was said yes to at step 1, so it joins without asking again.
 7. **Connect a subscription for it** - joined, the window starts over as that computer's, whose own first launch signs in from here.
-   This computer joined it from its own first launch as a Mac that runs work, and that first mate's "Finish setting up" card for this computer (`docs/devices.md`) waits while no subscription answers it, so the subscription step shows first; once one answers, the welcome goes up and the card follows it.
+   This computer joined it from its own first launch as a Mac that runs work, and that first mate's "Finish setting up" card for this computer (`docs/devices.md`) waits while no subscription answers it, so the subscription step shows first; once one answers, the stage greeting is recorded and the card follows it.
 
 The first five are one core request, `inf:devices:home-at`, asked again with each answer as Join by its address asks (`src/core/devices/homeAt.ts`, `docs/devices.md`, "Setting the first mate up from a first launch").
 A stop marks its step and says what stopped it and what to try (`homeAtRefusalLines`, `src/shared/homeAt.ts`), with **Ask again**, **Set it up with commands** and **Back** (to the address form, its fields kept), and a footer such as "4 more steps not started · nothing changed on studio", or that the first mate keeps running there once it started; once an account was made or the Ubuntu package went in, neither the footer nor the stop's own words say nothing changed, and the stop ends with Ask again or the commands instead.
@@ -112,53 +112,31 @@ The input reserves the notice's full height, and the gate stays above it in a sc
 The first-run steps themselves (the gate shown, the first sign-in, the first turn, the first crewmate's start, report and close) are Diagnostics' `ftue_*` events, each sent once per install.
 `docs/sharing.md` is its home.
 
-## The welcome
+## The stage greeting
 
-The approved immediate-welcome specification (FI3-314, 2026-09-30) replaces the earlier live-authorship decision: the host presents fixed copy as a first-mate-owned informational note, without a model request.
-The captain selected **compact orientation** and **skip a late, uncreated welcome if the first accepted ask wins**.
-The captain's redesign of 2026-10-06 (FI3-1164, direction C, the interactive presentation) replaced its copy and drawing, after a new person found the old tiles looked pressable and the next step unclear.
-This one introductory note is explicitly allowed to suggest a starter without footer actions; other cards retain the normal action rule.
+The captain's approved plan on INF-9573 (2026-12-05) replaces the five-page “How we work” welcome card for new profiles with an empty-stage greeting, so a new person's first card is the answer to their own ask rather than arriving behind a welcome card.
+On an eligible new profile, the host commits no How we work card: when a usable model closes the gate, `FirstRunService` records `welcomeState: "consumed"`, `welcomedAt`, and `greetingState: "stage"` (`src/shared/firstRun.ts`).
 
-The note is titled “How we work”, and everything in it is app copy in `src/shared/welcome.ts`, never a model's.
-Its body is a picture of the window, 520 by 212 units drawn at its pixel width, that shows one part per press, each with its words inside the picture beside the thing it names; no sentence sits above or below the picture.
+While the gate is closed, `greetingState` is `"stage"`, no captain message has been accepted (`firstTurnAt === null`), and no card is up (`showsStageGreeting`), the empty stage shows the greeting in the gate caption's place under the first mate (`StageGreeting`, `src/renderer/src/app/StageGreeting.tsx`), and on iPhone and iPad on the empty Home stage (`PhoneStageGreeting`, `ios/Infinitary/InfinitaryApp/PhoneStageGreeting.swift`):
 
-1. At rest: the first mate, large in the middle over the lit message box, and under the box “Type what you want done in the message box under this card.”
-2. A card rises over the first mate carrying “I bring back answers and choices as cards like this one.”, while the first mate fades behind it in the same pass, as the window hides the character while a card is up.
-3. Activity appears on the left with its label and report rows, a crewmate (a small tetrahedron) beside the card's top corner with a dashed leader into Activity, and the column reads “Crewmates do the work in the background and report here.”
-   The crewmate beside the card is a teaching liberty: the real window hides the crew while a card is up.
-4. Tasks appears on the right with its label and rows and reads “Every ask gets a record here.”
-5. The words under the box change to “That is all of it.
-   To begin, press a starter below.”
+- Heading: “What should we work on first?”
+- Line: “Tell me in the message box.”
+  (Under the captain's `lesson: note` answer, how a crewmate works is taught in the first crewmate's note alone.)
+- Starters lead: “Or start with one:” and four outcome starters:
+  - **Build something new** drafts “Build me ” in the message box.
+  - **Work in a folder on my computer** on the first mate's own computer opens the system's folder picker (`inf:app:choose-folder`), adds the chosen folder as a project (`pickProjectFolder`, `src/renderer/src/app/projectFolder.ts`), and drafts “In `<project>`, ” in the message box; Cancel changes nothing, and a refusal shows on the greeting's error line.
+    In a view (`docs/view.md`) or on iPhone/iPad it drafts “Work in the folder ” instead.
+  - **Clone a project** drafts “Clone the project at ” in the message box.
+  - **Find something out** drafts “Find out ” in the message box.
+- Under the four starters, behind a thin `--line-1` divider, sits the quieter `kunchenguid/firstmate` line from INF-9450: “Used kunchenguid/firstmate in a terminal before?” with **Move my projects over** (`startFirstmateMove`, `src/renderer/src/settings/firstmateMove.ts`), which opens the folder picker on the first mate's computer and drafts “Move my projects over from the kunchenguid/firstmate folder at `<path>`” (or the words alone in a view or on iPhone/iPad).
 
-One element is lit at a time, in `--accent`: the box, the card, the crewmate, the first task row, then the box again.
-Under the picture are only its controls: five dots and a mono count (“1 / 5”), then Back and Next.
-Next moves one pass of `--dur-med`, which reduced motion zeroes to a cut; Back is always a cut; Back at the first chapter and Next at the last are dimmed and do nothing.
-Back and Next are buttons Tab reaches and Enter or Space presses; nothing about them is a command, because nobody repeats them.
-The presentation is the figure's own script, inside the `<figure>`, with styles as attributes and no style sheet, so the body stays prose (`docs/card-authoring.md` "Scripting") and takes the mount path any scripted card does.
-Without the script the card reads whole: the full picture with every part and its words, the card over the first mate, and no controls, so nothing on it looks pressable that is not.
+Every starter press drafts through `beginDraft`, sends nothing, and is refused while the message box is held (`mainMessageRefusal`).
+Focus stays in the message box; Tab reaches each starter and Enter or Space activates it.
+The greeting fits the smallest window without clipping or overlapping the message box, and leaves immediately at the first accepted message (`markFirstTurn` / `noteCaptainTurn`).
+The first mate's context carries the stage greeting's English words (`STAGE_GREETING_TITLE`, `STAGE_GREETING_ANSWER` in `src/shared/stageGreeting.ts`) in `introduction` (`surface: "stage"`), without a composition wake.
 
-The first mate and the crewmate in the picture are the real ones, smaller (INF-5609, the captain's “render the same real animations we use in the center animation area”): the app's own stage part (`docs/card-authoring.md`, "The app's own stage") draws them with the center's painters, the first mate 176 units wide, fading behind the picture's card as the still did, and the crewmate live from chapter 3.
-Their motion is calm: the first mate drifts and blinks, with no greeting, fidget or turn toward the pointer.
-A reader without the part, such as an older phone, shows the still drawings in their place: the tesseract projected the way the character draws itself, with its two soft-light eyes, and the crewmate's tetrahedron.
-
-Below the picture, always: “To begin, press one and finish the sentence:” and three starters - Clone a project, Start a new project, Work in a folder on my computer.
-A press of Clone a project or Start a new project puts “Clone the project at ” or “Start a new project called ” in the message box under the card, with the caret after the words and focus in the box, through the store's `beginDraft` as the create-your-own-panel slot does: words already typed stay after them, and another starter's words replace the first one's while the box still starts with them.
-A press of Work in a folder on my computer, in a window on the first mate's own computer, opens the system's folder picker (`inf:app:choose-folder`) and adds the chosen folder as a project as Settings -> Projects does (`inf:repos:setup` with `adopt`; `pickProjectFolder`, `src/renderer/src/app/projectFolder.ts`).
-Cancel changes nothing.
-Once the folder is added, a quiet line under the card's title names the project and says to type what the captain wants done with it in the message box, and focus goes to the box; a folder already on the list is named the same way, and a plain folder's line says git was started in it.
-A refusal, such as a folder inside the app's own projects folder, shows on the card's error line.
-A view (`docs/view.md`) keeps the starter's words instead, since the picker would show the wrong computer's folders: its press puts “Work in the folder ” in the message box like the other two.
-The frame sends the window only a starter's words, so the window knows the folder starter by the app's own words in the welcome's body (`isWelcomeFolderStarter`, `src/shared/welcome.ts`).
-A press sends nothing and leaves the welcome up, and while the box is held - a recording, the dictation key's pick, the first-launch gate - it does nothing (`mainMessageRefusal`).
-A starter is a `data-inf-draft` button, the frame bridge's own message for a body that starts the captain's message, which the window takes only from the card on screen whose frame holds its focus, as a link opens only then (`docs/card-authoring.md` "Style").
-A press of a starter, Next or Back is not the first turn.
-
-The note has an ordinary close, normal priority, no footer buttons, no provider personalization, and no reply row: the captain asked for none on this card, since the message box under it is where to type (`docs/card-threads.md` "Who answers a card").
-It is a regular card, the width its picture was drawn for, which the host sets when it presents the note.
-It teaches default positions, never opens panels or overrides the captain's choices.
-Sending a message does not close it; if that message starts the first crewmate, the welcome steps aside for the first crewmate's note (“The first crewmate's note” below).
-From its creation on a new profile, the Tasks panel shows collapsed on the right, since the welcome's own record is an ask's record (`onRail`, `src/panels/now/rows.ts`), so “Every ask gets a record here.” points at something real.
-On a first installation no What's new card follows it: the welcome is the only card, and the version is recorded quietly as the baseline once the welcome is settled (`docs/release-notes.md` "A first installation").
+An existing profile whose How we work welcome card (`welcomeCardId`) already exists keeps that card, rendered via `appBodyOf` and `wordedTitle` (`src/shared/welcome.ts`), and never shows the stage greeting.
+On a first installation no What's new card follows it: the version is recorded quietly as the baseline once the greeting ends at the first accepted turn, or once an existing welcome card is closed (`docs/release-notes.md` "A first installation").
 
 ### Eligibility, commit and publication
 
@@ -173,28 +151,25 @@ A pause-only closed gate does not qualify.
 Unknown allowance is not zero; there is no paid health probe and no guarantee that the next request will succeed.
 A supported local seat qualifies only an already pending setup.
 
-`CardService.addRecordedFirstmateNote` uses `TaskService.atomic` to commit the first-mate-owned note, an ordinary completed standalone question/answer record, its identity and `consumed` state together through the existing writers.
-Task change listeners and the card broadcast run after commit.
-The note is published before normal fresh readiness, without waiting for inference, wake grouping, caption fade or a quiet period.
-New arrival keeps another shown card in place and unread rules, focus, drafts, voice and notifications unchanged.
+On fresh readiness, `FirstRunService` records `welcomedAt`, `welcomeState: "consumed"`, and `greetingState: "stage"` in the first-run record without creating a card or waiting for inference, wake grouping, caption fade, or a quiet period.
 No active task, crewmate or project work starts.
+Profiles that already saved a `How we work` welcome card on an earlier install keep their `welcomeCardId` intact and do not receive `greetingState: "stage"`.
 
 ### Recovery and first input
 
-Before commit, a write failure rolls everything back and leaves pending for the next reconciliation or boot; otherwise usable input is not held.
-After commit, restart restores the same card and thread.
-Dismissal, cleanup, copy changes, upgrade and reconnection never clear consumption or reissue it.
-`welcomedAt` means committed creation for new notes, not viewing; old values remain compatible and still mean scheduling.
-`welcomeCardId` retains identity after cleanup.
-This is at most one automatic creation per app-data profile, not proof of reading.
+Before commit, a write failure leaves `welcomeState` as `pending` for the next reconciliation or boot; otherwise usable input is not held.
+After commit, restart restores `greetingState: "stage"` (or an existing profile's saved welcome card).
+Dismissal, cleanup, copy changes, upgrade and reconnection never clear consumption or reissue the greeting.
+`welcomedAt` means committed delivery for new installs, not viewing; old values remain compatible and still mean scheduling.
+`welcomeCardId` retains identity for existing profiles that already had a saved welcome card.
+This is at most one automatic greeting per app-data profile, not proof of reading.
 Reset app data deliberately to start anew; release and development profiles stay separate.
 
-Captain-turn acceptance and welcome creation run synchronously before session work can yield.
-An accepted ask first terminally skips a pending introduction; a committed note first stays available.
-Never delay, rewrite or co-batch an ask for the welcome.
-Main-input and first-mate-thread turns stamp `firstTurnAt`; both end the existing introductory hint, and since the welcome takes no reply, on a new profile that is a message sent from the box.
-The first mate's next context carries the committed introduction's identity and recorded answer, without a composition wake.
-The recorded answer is the welcome in words (`WELCOME_ANSWER`): its chapters' words and its starters, never the picture and script, which would cost every turn.
+Captain-turn acceptance and greeting delivery run synchronously before session work can yield.
+An accepted ask first terminally skips a pending greeting; a committed stage greeting leaves the screen as soon as `firstTurnAt` is stamped.
+Never delay, rewrite or co-batch an ask for the greeting.
+Main-input and first-mate-thread turns stamp `firstTurnAt`; both end the stage greeting and the introductory hint.
+The first mate's context carries the stage greeting's title and words (`STAGE_GREETING_ANSWER`) when `greetingState` is `"stage"` (or a saved welcome card's identity and body for an existing profile), without a composition wake.
 Reconciliation never overwrites authored changes.
 Obsolete typed welcome inbox requests are retired before draining; unrelated work and legacy cards remain intact.
 
@@ -246,25 +221,32 @@ Both are the app's own stage part (`docs/card-authoring.md`, "The app's own stag
 Every run of words is a saved fact (`saidMark`) and the title's fact rides `cardWordsMark` (docs/i18n.md, "Saved facts"), so the window and the phone word the note in their own language when they draw it.
 Its record keeps the note's sentences in English as its answer, without the panels.
 
-It is a first-mate note like the welcome: committed with its completed answer through `CardService.addRecordedFirstmateNote`, the regular width, and one button, Got it, on Command-1.
-Unlike the welcome it takes a reply, which the first mate answers (docs/card-threads.md, "Who answers a card").
+It is a first-mate note committed with its completed answer through `CardService.addRecordedFirstmateNote`, the regular width, and one button, Got it, on Command-1.
+It takes a reply, which the first mate answers (docs/card-threads.md, "Who answers a card").
 It promises no system notification, and follows the standing notification rule like any note.
 
 - **When.**
   On the first `task_started` the app broadcasts, of any kind of work, after the event reached every window (`createEventSeam`'s `attachFirstLaunch`, `FirstRunService.noteCrewmateStarted`).
 - **Who.**
-  Only a profile whose welcome was committed (`welcomeState` `consumed`) and that never started a crewmate.
-  The first read of the record decides `firstCrewmateAt` with the crewmate state words: a profile that already has crew history is stamped as past it, so people already using Infinitary never see the note; a profile without the welcome gets its first start stamped and no note.
+  Only a profile greeted by the stage or an earlier welcome (`welcomeState` `consumed`) that never started a crewmate.
+  The first read of the record decides `firstCrewmateAt` with the crewmate state words: a profile that already has crew history is stamped as past it, so people already using Infinitary never see the note; a skipped profile gets its first start stamped and no note.
 - **Once.**
-  `firstCrewmateAt` and `firstCrewmateNoteId` join the first-run record (`src/shared/firstRun.ts`), written in the same commit as the note.
+  `firstCrewmateAt`, `firstCrewmateNoteId` and `firstCrewmateTaskId` join the first-run record (`src/shared/firstRun.ts`), written in the same commit as the note; `firstCrewmateTaskId` is cleared from the record once that crewmate's first on-stage card is decided, while `firstCrewmateAt` and `firstCrewmateNoteId` stay.
   Putting it away, a restart, an update and reconnection never show it again; a failed commit leaves the stamp unwritten, so the next start tries again.
 - **The welcome steps aside.**
   If the welcome is still open at that moment, the app takes it down (resolution `first-crewmate-started`) before the note goes up, so there is one card at a time and the crewmate's first card later arrives on an open stage rather than behind the welcome (the captain's “replace”).
   Someone partway through the welcome's pages loses their place.
+- **The note steps aside for its crewmate's first card.**
+  If the note is still open when that first crewmate's first on-stage card arrives, the host takes the note down (resolution `first-crewmate-card-arrived`, `FirstRunService.noteCardArrived`) and the card takes the stage on desktop, iPhone and iPad, keeping INF-5532's aim that the first answer arrives on an open stage (INF-9573's approved `note-arrival` choice).
+  This is a first-run exception to `STRATEGY.md`'s “A new card never takes the place of the one being read”; `STRATEGY.md` itself is unchanged.
+  If the person is typing in the note's reply field (`CardDrafts.hasReplyDraft`, unsent words or queued notes) or waiting on a reply in the note's thread (`awaiting: "answer"`), the note stays and the card waits as new, and clearing `firstCrewmateTaskId` ensures later revisions or cards from that task leave the note in place across restarts.
+  Startup checks open cards once (`FirstRunService.reconcileFirstCrewmateArrival`, called from `startFirstLaunch`'s `begin`) so a first card released inside `CardService`'s constructor at restart before live `cardPlaced` hooks bind is handled the same way.
+  A card still held off stage (`awaiting: "close-out"`) or from another task leaves the note in place.
+  The note stays in past cards as taken down by the app, and its once-only delivery is unchanged.
 - **Other cards.**
   No new rule for the stage: if another card is shown, the note waits as new like any note.
 
-`firstRun.test.ts` pins the record's rule, and `tests/e2e/first-crewmate-note.spec.ts` walks a new profile from the gate through the note, its Got it by key, the working crewmate, its first card and a second crewmate after a restart with no second note.
+`firstRun.test.ts` pins the record's rule and its bounded arrival check, and `tests/e2e/first-crewmate-note.spec.ts` walks a new profile from the gate through the note, the crewmate's first card taking the stage while the note is up, and after a restart putting that card away and starting a second crewmate with no second note and the working crewmate's state word on the open stage.
 A journey that signs a new profile in through the gate and starts a crewmate puts the note away with `putAwayFirstCrewmateNote` (`tests/e2e/firstLaunch.ts`).
 
 ## The create-your-own-panel slot
@@ -304,8 +286,8 @@ The captain's calls of 2026-10-06 (FI3-1124, on a reviewed plan) and 2026-10-12:
 
 ## What is deliberately not here
 
-- No first-run flag, no tour of the window, no coach marks on it, no pre-seeded sample task; the welcome's presentation stays inside its own card, and the first crewmate's note inside its own.
-- One surface teaches personalize, the create-your-own-panel slot above; there is no paragraph in the welcome, no reactive tip and no copy branch on the "Your panels" row.
+- No first-run flag, no tour of the window, no coach marks on it, no pre-seeded sample task; the stage greeting sits on the empty stage without opening a card, and the first crewmate's note stays inside its own.
+- One surface teaches personalize, the create-your-own-panel slot above; there is no paragraph in the stage greeting, no reactive tip and no copy branch on the "Your panels" row.
 - The input while gated does not park a typed turn; the captain chose the disabled input.
   `parkedCaptainTurn` stays what it was, the benched- flagship rung's.
 

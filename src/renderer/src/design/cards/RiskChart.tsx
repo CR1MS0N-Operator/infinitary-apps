@@ -41,7 +41,7 @@ export function riskChartBox(): Pick<RiskRadarGeometry, "width" | "height"> {
 
 /**
  * From the headline's top to the body frame's top on a card whose headline
- * is one line: the line (20 px at the tight leading), the body's padding
+ * is one line: the line (20 px at the tight leading), the body's air
  * above the frame and the frame's own inset.
  */
 const ONE_LINE_HEADLINE_TO_BODY = 23 + 12 + 4;

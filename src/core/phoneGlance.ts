@@ -1,5 +1,5 @@
 import { type Card, onStage } from "@shared/cards";
-import { countsAsWorking, nowGroupOf } from "@shared/nowPanel";
+import { workingCountsOf, workingLightOf } from "@shared/nowPanel";
 import { GLANCE_CARD_LIMIT, GLANCE_TASK_LIMIT, type PhonePushGlance } from "@shared/phonePush";
 import type { TaskBoard } from "@shared/tasks";
 import { cutText } from "@shared/textCut";
@@ -26,25 +26,20 @@ export const GLANCE_TITLE_CUT = 100;
 
 /**
  * The glance for `board` and the cards broadcast, as of `now`. The counts are
- * the phone's `PhoneProjectFocus.pills` totals: every task the board's
- * grouping (`nowGroupOf`) calls waiting, and every one that counts as working
- * (`countsAsWorking`), so a task resting at Working's end is left out; the
- * cards are the open stack in the broadcast's order, minimized, ended and
- * author-awaited ones left out; the working tasks are the ones the working
- * count counts, as the phone's `PhoneGlance.of` lists them, the most recently
- * written first, the board's order breaking a tie.
+ * the phone's `PhoneProjectFocus.pills` totals: every task waiting on you, and
+ * every one working now by its row's ember mark (`workingCountsOf`, INF-9261),
+ * so an idle crewmate, a checks wait included, and a task resting at
+ * Working's end are left out; the cards are the open stack in the broadcast's
+ * order, minimized, ended and author-awaited ones left out; the working tasks
+ * are the ones the working count counts, as the phone's `PhoneGlance.of` lists
+ * them, the most recently written first, the board's order breaking a tie.
  */
 export function glanceOf(
   board: Pick<TaskBoard, "tasks" | "projects">,
   cards: readonly GlanceCard[],
   now: number,
 ): PhonePushGlance {
-  let waiting = 0;
-  let working = 0;
-  for (const task of board.tasks) {
-    if (nowGroupOf(task) === "waiting") waiting += 1;
-    else if (countsAsWorking(task)) working += 1;
-  }
+  const { waiting, working } = workingCountsOf(board.tasks);
   const tasks = new Map(board.tasks.map((task) => [task.id, task]));
   const projects = new Map(board.projects.map((project) => [project.id, project.name]));
   const open = cards.filter((card) => onStage(card) && !card.minimized && card.ended === undefined);
@@ -67,7 +62,7 @@ export function glanceOf(
     }),
     tasks: board.tasks
       .map((task, index) => ({ task, index }))
-      .filter(({ task }) => countsAsWorking(task))
+      .filter(({ task }) => workingLightOf(task) === "now")
       .sort((a, b) => b.task.updatedAt - a.task.updatedAt || a.index - b.index)
       .slice(0, GLANCE_TASK_LIMIT)
       .map(({ task }) => ({

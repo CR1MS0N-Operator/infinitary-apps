@@ -64,6 +64,8 @@
     // The cost limit row's words; its journey reads the row by them.
     "src/renderer/src/settings/costLimitWords.ts",
     "src/renderer/src/settings/projectCostWords.ts",
+    // Settings' automation form, which a core test runs against the real Scheduler.
+    "src/renderer/src/settings/automationWords.ts",
     "src/renderer/src/devices/viewWords.ts",
     // The card words the card e2e specs read: the revised line, the answers
     // line and the picture viewer's.
@@ -119,6 +121,7 @@
     "src/renderer/src/character/crew/rush.ts",
     "src/renderer/src/character/blackhole.ts",
     "src/renderer/src/character/cinch.ts",
+    "src/renderer/src/character/calm.ts",
     "src/renderer/src/character/warp.ts",
     "src/renderer/src/character/crew/warp.ts",
     "src/renderer/src/character/supernova.ts",

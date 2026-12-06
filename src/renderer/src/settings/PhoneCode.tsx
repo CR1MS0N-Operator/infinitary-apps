@@ -2,8 +2,11 @@ import * as m from "@shared/i18n/messages.generated";
 import { useMemo } from "react";
 import { PHONE_CODE_QUIET, phoneCodeModules } from "../../../shared/phoneCode";
 
-/** The one-use link, encoded locally; neither a request nor a saved picture. */
-export function PhoneCode({ link }: { link: string }) {
+/**
+ * A link encoded locally, neither a request nor a saved picture: the
+ * one-use pairing link, or the App Store listing with its own `label`.
+ */
+export function PhoneCode({ link, label }: { link: string; label?: string }) {
   const { size, path } = useMemo(() => {
     const modules = phoneCodeModules(link);
     const cells: string[] = [];
@@ -20,7 +23,7 @@ export function PhoneCode({ link }: { link: string }) {
       className="inf-phone-code"
       viewBox={`0 0 ${size} ${size}`}
       role="img"
-      aria-label={m.settingsDevicesPhoneCodeLabel()}
+      aria-label={label ?? m.settingsDevicesPhoneCodeLabel()}
       shapeRendering="crispEdges"
     >
       <rect width={size} height={size} fill="white" />

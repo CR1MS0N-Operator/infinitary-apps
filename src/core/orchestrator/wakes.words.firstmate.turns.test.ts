@@ -151,6 +151,50 @@ const CASES: WordsCases<FirstmateTurnWakeKind> = {
       words:
         '[fm-op] guidance for task 479823ee "Restructure the wakes file" could not be delivered after 5 attempts and was set aside: Rebase onto main and push.. You can interrupt the task or spawn a follow-up.',
     },
+    {
+      name: "holding a kept merge",
+      wake: {
+        facts: {
+          kind: "guidance-set-aside",
+          task: TASK,
+          attempts: 5,
+          excerpt: "Rebase onto main and push.",
+          stranded: 2,
+        },
+      },
+      words:
+        "[fm-op] guidance for task 479823ee \"Restructure the wakes file\" could not be delivered after 5 attempts and was set aside: Rebase onto main and push.. It carried the captain's words under their kept merge approval, so that merge waits until the task's crewmate reads them: your next steer_crewmate message to this task puts back on its lane, ahead of your message, those its computer can take by the time it goes, so send it once the task can take messages again, and never send those words yourself. You can interrupt the task or spawn a follow-up.",
+    },
+    {
+      name: "too long for the computer the task runs on",
+      wake: {
+        facts: {
+          kind: "guidance-set-aside",
+          task: TASK,
+          attempts: 3,
+          excerpt: "Rebase onto main and push.",
+          stranded: 2,
+          unfit: "context",
+        },
+      },
+      words:
+        "[fm-op] guidance for task 479823ee \"Restructure the wakes file\" could not be delivered after 3 attempts and was set aside: Rebase onto main and push.. It carried the captain's words under their kept merge approval, so that merge waits until the task's crewmate reads them: your next steer_crewmate message to this task puts back on its lane, ahead of your message, those its computer can take by the time it goes, so send it once the task can take messages again, and never send those words yourself. Some of them were too long for one order to the computer the task runs on with what it carried beside them, such as pending answers listed beside them or the summary rule, or with the way that computer's link frames the order: your message puts back only those the order that would carry them then can take, as a steer into a turn running there carries the words alone, a prompt fits once less rides beside them, and that computer's link frames the order shorter once it speaks a shorter spelling or this app starts again and counts its orders from one, and leaves the rest set aside until a later message finds an order that fits; move_task it to this computer, whose orders have no such limit, if they must go sooner. You can interrupt the task or spawn a follow-up.",
+    },
+    {
+      name: "longer alone than one order to a computer that runs work",
+      wake: {
+        facts: {
+          kind: "guidance-set-aside",
+          task: TASK,
+          attempts: 3,
+          excerpt: "Rebase onto main and push.",
+          stranded: 2,
+          unfit: "bare",
+        },
+      },
+      words:
+        "[fm-op] guidance for task 479823ee \"Restructure the wakes file\" could not be delivered after 3 attempts and was set aside: Rebase onto main and push.. It carried the captain's words under their kept merge approval, so that merge waits until the task's crewmate reads them: your next steer_crewmate message to this task puts back on its lane, ahead of your message, those its computer can take by the time it goes, so send it once the task can take messages again, and never send those words yourself. Some of them, alone, are longer than one order to a computer that runs work can carry, so your message leaves them set aside while the task runs on such a computer: move_task it to this computer, whose orders have no such limit, before that message, or tell the captain their kept merge waits on words such a computer cannot take. You can interrupt the task or spawn a follow-up.",
+    },
   ],
   quiet: [
     {

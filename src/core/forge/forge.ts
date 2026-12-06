@@ -206,6 +206,13 @@ export type ForgePull = {
    */
   maintainerCanModify?: true;
   readiness: ForgeReadiness;
+  /**
+   * Whether a person's review still holds it (docs/forge.md, "A review the
+   * host requires"), read only for an open pull request its host does not
+   * read clean; absent where the host has no reviews or it was not read. A
+   * failed read is `unknown`, never `none`.
+   */
+  review?: import("@shared/pullReview").PullReview;
   mergeable?: boolean | null;
   mergeableState?: string;
   /**
@@ -567,6 +574,15 @@ export interface Forge {
   checksReadRecord?(): Promise<boolean>;
   /** Delete a branch the app pushed; one already gone is not an error. */
   deleteBranch?(branch: string): Promise<void>;
+  /**
+   * Cancel the runs still queued or running at a closed change's version on its own
+   * branch or for its pull request (docs/forge.md, "Batch controls"); a run that
+   * finished meanwhile is left as it is. Every run is tried before
+   * a refusal throws, naming how many the host refused.
+   * Absent on a host whose checks the app cannot cancel, such as Bitbucket Data Center's
+   * build statuses, which another service posts.
+   */
+  cancelChecks?(change: ForgeChange): Promise<void>;
   /** Close a change with a note saying where its work went. */
   closeWithNote?(change: ForgeChange, note: string): Promise<void>;
   /**
@@ -613,6 +629,14 @@ export interface Forge {
    * may skip it. GitHub only (FI3-1571 piece 2); absent elsewhere.
    */
   branchRules?(branch: string): Promise<ForgeRuleset[]>;
+  /**
+   * Whether the host's own rules ask for a person's approval before a change
+   * merges into `branch` (docs/forge.md, "A project whose merges need a
+   * review"): GitHub's rule sets with a required approval or code owner
+   * review, GitLab's approval rules. False when no rule the app can read
+   * asks for one; a failed read throws. Absent where the host has none.
+   */
+  reviewRequired?(branch: string): Promise<boolean>;
   /**
    * Merge the change with squash past the rules this sign-in may skip, only
    * while its head is still `headSha`, and read the result. Sent once and

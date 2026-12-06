@@ -4,16 +4,22 @@ import {
   readdirSync,
   readFileSync,
   renameSync,
+  type Stats,
   statSync,
+  utimesSync,
   writeFileSync,
 } from "node:fs";
 import { readFile, stat } from "node:fs/promises";
 import { basename, dirname, extname, join } from "node:path";
-import { encodeClaudeProjectDir, locateClaudeTranscript } from "../claude/claudeTranscript";
+import { setImmediate as nextTurn } from "node:timers/promises";
+import { locateClaudeTranscript } from "../claude/claudeTranscript";
 import {
+  CALL_HINTS,
+  FENCE_HINT,
   type LegacyCalls,
   type Scrubbed,
   type ScrubRule,
+  scrubJsonLineSteps,
   scrubJsonLines,
   scrubText,
   scrubValue,
@@ -33,10 +39,6 @@ const TEXT_FILES = new Set([".jsonl", ".json", ".txt", ".md", ".log"]);
 /** The Claude client's session id, as the app's copies are named (`SessionRecordStore`). */
 const SESSION_ID = /^[A-Za-z0-9][A-Za-z0-9-]*$/;
 
-/** What every fenced span or fetched answer starts with, read as bytes before any file is decoded. */
-const FENCE_HINT = Buffer.from("[[");
-const LEGACY_HINTS = [Buffer.from("use_integration"), Buffer.from("infinitary-integrations-axi")];
-
 /**
  * One kind's words due in a pass, as plain data a computer that runs work
  * can be sent: everything its label fenced and read by `until` goes, and
@@ -53,6 +55,7 @@ export function dueRule(kinds: readonly DueKind[]): ScrubRule {
       return until !== undefined && at <= until;
     },
     note: (label) => byLabel.get(label)?.note ?? label,
+    labels: [...byLabel.keys()],
   };
 }
 
@@ -79,43 +82,45 @@ export function conversationFiles(
 /**
  * Where the Claude client keeps a session: its transcript, and the folder
  * beside it with the outputs too long for the transcript and its helpers'
- * own transcripts. A full pass lists the client's folders once rather than
- * searching them for each session.
+ * own transcripts. Each Claude account may keep its sessions in a folder of
+ * its own, and a conversation moved between accounts leaves a copy in each,
+ * so every folder is searched and every copy found. A full pass lists the
+ * client's folders once rather than searching them for each session.
  */
 export class ClaudeFiles {
-  private index: Map<string, string> | undefined;
+  private index: Map<string, string[]> | undefined;
 
   constructor(
-    private readonly configDir: string,
+    private readonly configDirs: readonly string[],
     private readonly listAll: boolean,
   ) {}
 
   filesOf(sessionId: string, cwd: string): string[] {
-    const transcript = this.locate(sessionId, cwd);
-    if (!transcript) return [];
-    return [transcript, ...textFilesUnder(join(dirname(transcript), sessionId))];
+    return this.locate(sessionId, cwd).flatMap((transcript) => [
+      transcript,
+      ...textFilesUnder(join(dirname(transcript), sessionId)),
+    ]);
   }
 
-  private locate(sessionId: string, cwd: string): string | null {
-    if (!this.listAll) return locateClaudeTranscript({ configDir: this.configDir, cwd, sessionId });
-    const direct = join(
-      this.configDir,
-      "projects",
-      encodeClaudeProjectDir(cwd),
-      `${sessionId}.jsonl`,
-    );
-    if (isFile(direct)) return direct;
+  private locate(sessionId: string, cwd: string): string[] {
+    if (!this.listAll)
+      return this.configDirs.flatMap(
+        (configDir) => locateClaudeTranscript({ configDir, cwd, sessionId }) ?? [],
+      );
     this.index ??= this.list();
-    return this.index.get(sessionId) ?? null;
+    return this.index.get(sessionId) ?? [];
   }
 
-  private list(): Map<string, string> {
-    const index = new Map<string, string>();
-    const projects = join(this.configDir, "projects");
-    for (const dir of entriesOf(projects)) {
-      for (const name of entriesOf(join(projects, dir))) {
-        if (name.endsWith(".jsonl"))
-          index.set(name.slice(0, -".jsonl".length), join(projects, dir, name));
+  private list(): Map<string, string[]> {
+    const index = new Map<string, string[]>();
+    for (const configDir of this.configDirs) {
+      const projects = join(configDir, "projects");
+      for (const dir of entriesOf(projects)) {
+        for (const name of entriesOf(join(projects, dir))) {
+          if (!name.endsWith(".jsonl")) continue;
+          const id = name.slice(0, -".jsonl".length);
+          index.set(id, [...(index.get(id) ?? []), join(projects, dir, name)]);
+        }
       }
     }
     return index;
@@ -168,13 +173,14 @@ export function sessionIdsIn(dir: string): string[] {
 
 function scrubFile(
   file: string,
-  content: string,
+  bytes: Buffer,
   rule: ScrubRule,
   legacy: readonly LegacyCalls[],
   at: number,
-): Scrubbed<string> {
+): Scrubbed<Buffer | string> {
   const kind = extname(file);
-  if (kind === ".jsonl") return scrubJsonLines(content, rule, { at, legacy });
+  if (kind === ".jsonl") return scrubJsonLines(bytes, rule, { at, legacy });
+  const content = bytes.toString("utf8");
   if (kind === ".json") {
     try {
       const done = scrubValue(JSON.parse(content), rule, at);
@@ -188,50 +194,146 @@ function scrubFile(
   return scrubText(content, rule, at);
 }
 
-/** Whether a file holds anything due, reading it without changing it. */
+/**
+ * A saved JSONL record with its due words replaced, a step at a time with
+ * the main thread's other work let in between steps: a pass reads every
+ * conversation, and the first mate's run to tens of megabytes.
+ */
+async function scrubLetting(
+  bytes: Buffer,
+  rule: ScrubRule,
+  legacy: readonly LegacyCalls[],
+  at: number,
+): Promise<Scrubbed<Buffer>> {
+  const steps = scrubJsonLineSteps(bytes, rule, { at, legacy });
+  for (;;) {
+    const next = steps.next();
+    if (next.done) return next.value;
+    await nextTurn();
+  }
+}
+
+/**
+ * How much of what a pass would write it keeps for the rewrite, over the
+ * files of one conversation it found something due in before letting it
+ * go: two of a first mate's largest conversations. A delete can find every
+ * file due at once, and the app's memory holds only so many.
+ */
+const KEPT_WRITES_MAX_BYTES = 128 * 1024 * 1024;
+
+/** What a pass may still keep of what it would write, for one conversation's files. */
+export type KeptWrites = { bytes: number };
+
+export function keptWrites(): KeptWrites {
+  return { bytes: KEPT_WRITES_MAX_BYTES };
+}
+
+/**
+ * A file a pass found something due in: what it would be written as, when
+ * the pass could keep it, and its size and change time when read, which
+ * `rewriteDue` finds it still at.
+ */
+export type DueFile = {
+  file: string;
+  written?: Buffer | string;
+  replaced: number;
+  size: number;
+  mtimeMs: number;
+};
+
+/**
+ * What is due in a file, read without changing it; undefined when nothing
+ * is. What it would write is kept while `kept` has room for it.
+ */
 export async function dueIn(
   file: string,
   rule: ScrubRule,
   legacy: readonly LegacyCalls[],
   since: number | undefined,
-): Promise<boolean> {
+  kept?: KeptWrites,
+): Promise<DueFile | undefined> {
   let facts: Awaited<ReturnType<typeof stat>>;
   try {
     facts = await stat(file);
   } catch {
-    return false;
+    return undefined;
   }
-  if (since !== undefined && facts.mtimeMs < since) return false;
+  if (since !== undefined && facts.mtimeMs < since) return undefined;
   let bytes: Buffer;
   try {
     bytes = await readFile(file);
   } catch {
-    return false;
+    return undefined;
   }
-  const hinted =
-    bytes.includes(FENCE_HINT) ||
-    (legacy.length > 0 && LEGACY_HINTS.some((hint) => bytes.includes(hint)));
-  if (!hinted) return false;
-  return scrubFile(file, bytes.toString("utf8"), rule, legacy, facts.mtimeMs).replaced > 0;
+  let done: Scrubbed<Buffer | string>;
+  if (extname(file) === ".jsonl") done = await scrubLetting(bytes, rule, legacy, facts.mtimeMs);
+  else {
+    const hinted =
+      bytes.includes(FENCE_HINT) ||
+      (legacy.length > 0 && CALL_HINTS.some((hint) => bytes.includes(hint)));
+    if (!hinted) return undefined;
+    done = scrubFile(file, bytes, rule, legacy, facts.mtimeMs);
+  }
+  if (done.replaced === 0) return undefined;
+  const due: DueFile = { file, replaced: done.replaced, size: facts.size, mtimeMs: facts.mtimeMs };
+  const size = typeof done.value === "string" ? Buffer.byteLength(done.value) : done.value.length;
+  if (kept && size <= kept.bytes) {
+    kept.bytes -= size;
+    due.written = done.value;
+  }
+  return due;
 }
 
 /**
  * Write a file again with what is due replaced: read, replaced and renamed
- * into place in one go, keeping its mode. Answers how many it replaced.
+ * into place in one go, keeping its mode and its times. Answers how many it
+ * replaced.
  */
 export function rewrite(file: string, rule: ScrubRule, legacy: readonly LegacyCalls[]): number {
   let facts: ReturnType<typeof statSync>;
-  let content: string;
+  let bytes: Buffer;
   try {
     facts = statSync(file);
-    content = readFileSync(file, "utf8");
+    bytes = readFileSync(file);
   } catch {
     return 0;
   }
-  const done = scrubFile(file, content, rule, legacy, facts.mtimeMs);
+  const done = scrubFile(file, bytes, rule, legacy, facts.mtimeMs);
   if (done.replaced === 0) return 0;
-  const temp = `${file}.${process.pid}.outside`;
-  writeFileSync(temp, done.value, { mode: facts.mode & 0o777 });
-  renameSync(temp, file);
+  replaceWith(file, done.value, facts);
   return done.replaced;
+}
+
+/**
+ * Write a file `dueIn` found something due in, as that read made it while
+ * the file is still the size and change time it was read at; one written
+ * since, such as by a turn between the read and now, or one whose result
+ * was not kept, is read and replaced again in one go. Answers how many it
+ * replaced.
+ */
+export function rewriteDue(due: DueFile, rule: ScrubRule, legacy: readonly LegacyCalls[]): number {
+  let facts: ReturnType<typeof statSync>;
+  try {
+    facts = statSync(due.file);
+  } catch {
+    return 0;
+  }
+  if (!due.written || facts.size !== due.size || facts.mtimeMs !== due.mtimeMs)
+    return rewrite(due.file, rule, legacy);
+  replaceWith(due.file, due.written, facts);
+  return due.replaced;
+}
+
+/**
+ * Put what was written in a file's place, keeping its mode and its times.
+ * The times stay because readers pick the live copy of a Claude
+ * conversation, left in several login folders, by the one written last
+ * (`carryTranscript`, `newestClientTranscript`): a scrub that dated a frozen
+ * copy now would make it win over the conversation's live copy.
+ */
+function replaceWith(file: string, written: Buffer | string, facts: Stats): void {
+  const temp = `${file}.${process.pid}.outside`;
+  writeFileSync(temp, written, { mode: facts.mode & 0o777 });
+  renameSync(temp, file);
+  utimesSync(file, facts.atime, facts.mtime);
 }

@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "windows-help-run-powershell",
+      "kind": "fix",
+      "area": "other",
+      "title": "On a Windows PC, the start commands `help run` prints work in PowerShell",
+      "body": "Before, PowerShell refused both example lines with an unexpected token error, since the program's path was quoted the way Mac and Linux terminals quote it. Now each line starts with `&` and quotes the path for PowerShell, so it can be pasted as printed.",
+      "noPicture": "This changes the text a command prints in a terminal, not a view in the app.",
+      "noDocsSite": "No docs site page shows the lines `help run` prints on a Windows PC.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

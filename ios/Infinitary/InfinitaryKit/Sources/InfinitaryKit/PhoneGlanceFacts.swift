@@ -7,9 +7,9 @@ extension PhoneGlance {
     /// totals, every project on the computer whatever the phone's project focus, so they match the Filter's All
     /// projects; the cards are the open stack in Home's order, minimized ones left out as Home leaves them out, and
     /// answered or author-ended ones too: Home keeps such a card until it is put aside, but it waits on nothing of the
-    /// captain's (`PhoneConversation.waiting`). The working tasks are the ones the working count counts
-    /// (`PhoneProjectFocus.countsAsWorking`), the most recently written first: one resting at Working's end, waiting on
-    /// others or put off by you, is left out of both.
+    /// captain's (`PhoneConversation.waiting`). The working tasks are the ones the working count counts, working now by
+    /// their row's ember mark (`PhoneProjectFocus.light`), the most recently written first: an idle one, a checks wait
+    /// included, and one resting at Working's end, waiting on others or put off by you, are left out of both.
     public static func of(computer: Computer, board: PhoneBoard, stack: [PhoneCard], at: Date, colors: Colors?) -> PhoneGlance {
         let pills = PhoneProjectFocus.pills(board)
         let tasks = Dictionary(board.tasks.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
@@ -21,7 +21,7 @@ extension PhoneGlance {
                         project: task.flatMap { projects[$0.projectId] })
         }
         // Tasks written at the same moment keep the board's order, so the widget's rows hold still between writes.
-        let working = board.tasks.enumerated().filter { PhoneProjectFocus.countsAsWorking($0.element) }
+        let working = board.tasks.enumerated().filter { PhoneProjectFocus.light($0.element) == .now }
             .sorted { a, b in
                 let at = (a.element.updatedAt ?? a.element.createdAt, b.element.updatedAt ?? b.element.createdAt)
                 return at.0 != at.1 ? at.0 > at.1 : a.offset < b.offset

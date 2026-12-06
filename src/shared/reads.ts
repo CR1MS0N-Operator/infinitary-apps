@@ -19,6 +19,7 @@ import { RESOURCE_DEMAND_RENEW_MS } from "./resources";
 import { sameSqlAnswer, sqlQuerySchema } from "./sql";
 import { applyTaskBoardDelta, type TaskBoard, type TaskBoardDelta } from "./tasks";
 import { usageQuerySchema, usageTaskCostsQuerySchema, usageTasksQuerySchema } from "./usage";
+import { usageWrappedQuerySchema, WRAPPED_POLL_MS } from "./usageWrapped";
 
 /**
  * The read catalog (v0 in phase 1 of the UI plugin system, docs/ui-plugins.md;
@@ -357,7 +358,7 @@ export const readCatalog = {
       pushes: ["inf:tasks", "inf:tasks:delta"],
     },
     description:
-      "The newest tasks with recorded usage by period and kind of work, and their count.",
+      "Tasks with recorded usage by period and kind of work, ordered by creation time or estimated cost, and their count.",
   }),
   "usage.taskCosts": entry({
     channel: "inf:usage:task-costs",
@@ -371,6 +372,21 @@ export const readCatalog = {
     // i18n-exempt: served only to the first mate, as the read's description (src/core/pi/appReads.ts).
     description:
       "Each task finished in a period, and in the week before it, with what it and its reviews spent in tokens and estimated dollars.",
+  }),
+  // Usage's Wrapped numbers also count answered cards and merged changes,
+  // so a card's answer re-reads them too.
+  "usage.wrapped": entry({
+    channel: "inf:usage:wrapped",
+    args: usageWrappedQuerySchema,
+    toRequest: (args) => [args],
+    // Read on open and on a period change, then slowly: it scans the period's
+    // ledger records and resolved cards (tests/helpers/statementWalks.ts), too
+    // much to repeat after every response, and a picture to post needs no
+    // up-to-the-minute count.
+    invalidate: { pollMs: WRAPPED_POLL_MS },
+    // i18n-exempt: served only to the first mate, as the read's description (src/core/pi/appReads.ts).
+    description:
+      "What the crew did over a period (this year, the last 30 days or all time), counts and measures only: tasks finished, changes merged, decisions the captain made and how many kept or changed the recommended choice, the weekday with most tasks finished, each model's whole-percent share of crew time, tokens, the estimated dollars Usage shows, estimated crew time, the most tasks working at once, the longest run of days with a finished task, and tasks finished each day. A number with nothing recorded is absent.",
   }),
   // The captain's own panels, as the app has them mounted right now
   // (talk-to-personalize Step 5). Observe's Panels group: not a session -

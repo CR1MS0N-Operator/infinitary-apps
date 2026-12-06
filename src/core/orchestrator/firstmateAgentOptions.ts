@@ -3,6 +3,7 @@ import type { CutOff } from "@shared/authFailure";
 import type { TurnFailureReason, TurnTrigger } from "@shared/diagnostics";
 import type { FmEvent, FmUsage } from "@shared/events";
 import type { ForgeSignInState } from "@shared/forges";
+import type { ModelSlotsView } from "@shared/modelSlots";
 import type { ModelsCatalogView, QuotaSnapshotView, Slot } from "@shared/quota";
 import type { CorrectionCaseRequest } from "../decisions/correctionCases";
 import type { StepRunner } from "../freeze/passSteps";
@@ -15,6 +16,7 @@ import type { SecretAskReach } from "../pi/secretTools";
 import type { ModelRuntime } from "../pi/types";
 import type { PluginInstallRequest } from "../plugins/pluginInstaller";
 import type { ShellPreferencesService } from "../preferences/shellPreferences";
+import type { RoutingRung } from "../routing/modelSlots";
 import type { Runbooks } from "../runbooks/runbooks";
 import type { SessionFactories } from "../session/session";
 import type { DuplicateResult } from "../storage/cardStore";
@@ -106,6 +108,17 @@ export type FirstmateAgentOptions = {
   listedModels?: () => { provider: string; id: string }[];
   /** The slots an offering sits in; omitted means treat as medium. */
   slotsOf?: (ref: { provider: string; id: string }) => Slot[];
+  /**
+   * Every offered model, listed and by-name (`ModelSlots.view()`), which the
+   * model list counts the off ones of; omitted counts none (tests).
+   */
+  offeredModels?: () => Pick<ModelSlotsView, "models" | "byName">;
+  /**
+   * Whether routing stands on the person's own placements
+   * (`ModelSlots.routable().rung`) or a fallback rung when nothing placed is
+   * available; omitted reads as placed (tests).
+   */
+  routingRung?: () => RoutingRung;
   /**
    * Whether a model reads pictures, from its loaded description; undefined
    * when no description is loaded, which counts as reading them, the rule
@@ -258,5 +271,11 @@ export type FirstmateTurnOutcome =
 
 type PersonalizeOptions = Pick<
   PersonalizeDelegate,
-  "personal" | "removePersonal" | "uninstallPlugin" | "personalWorkspaceDir" | "gates" | "mounts"
+  | "personal"
+  | "removePersonal"
+  | "uninstallPlugin"
+  | "personalWorkspaceDir"
+  | "runbookOwnsLayout"
+  | "gates"
+  | "mounts"
 > & { preferences: ShellPreferencesService };

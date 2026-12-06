@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "strategy-all-mobile-devices",
+      "reason": "Repo rule documentation only: updates STRATEGY.md to cover all mobile devices rather than hard-coding iPhone and iPad; nothing in the apps changes."
+    }
+  ]
+}

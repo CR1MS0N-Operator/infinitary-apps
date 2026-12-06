@@ -1,0 +1,14 @@
+{
+  "entries": [
+    {
+      "id": "smaller-app-download",
+      "kind": "fix",
+      "area": "updates",
+      "title": "Infinitary takes about 400 MB less space on your computer",
+      "body": "The app on the Mac, Linux and Windows no longer carries a second copy of its own source files and documents that it never used, so each download and update is smaller too. Nothing the app does has changed.",
+      "noPicture": "This changes what the installed app carries on disk, not any view.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

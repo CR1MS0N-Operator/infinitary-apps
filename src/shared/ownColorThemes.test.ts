@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { ACTIONS } from "./actions";
 import { shippedTokens, themeOf } from "./colorThemes";
 import { checkOwnTheme, type OwnThemeAsk } from "./ownColorThemes";
+import { NO_OWN_LIST, type OwnList } from "./ownList";
 import type { Appearance } from "./preferences";
 
 // The approved plan for color themes (INF-6888, part 2): a person's own theme is made by
@@ -118,28 +119,27 @@ describe("checking a person's own theme", () => {
 
 const own = ACTIONS["own-theme"];
 const theme = ACTIONS.theme;
-const apply = (line: typeof own | typeof theme, value: Record<string, unknown>, look: Appearance) =>
-  line.toRequest(value, look, (path) => path)[0] as Appearance;
+const save = (value: Record<string, unknown>, list: OwnList) =>
+  ({ ...list, ...(own.toRequest(value, list, (path) => path)[0] as Partial<OwnList>) }) as OwnList;
+const wear = (value: Record<string, unknown>, look: Appearance) =>
+  theme.toRequest(value, look, (path) => path)[0] as Appearance;
 const start: Appearance = { theme: "light", washStrength: 20, colorTheme: "one-light" };
 
+// INF-9312's approved plan, part 2: own themes are one list every computer's
+// window shows; saving one wears nothing until the theme line picks it at a window.
 describe("the first mate's own color themes", () => {
-  it("saves a described theme and wears it at once on its base, naming what the app moved", () => {
-    const look = apply(own, { save: TERMINAL }, start);
-    expect(look).toMatchObject({ theme: "dark", colorTheme: "own-old-terminal", washStrength: 20 });
-    expect(look.ownColorThemes?.map((saved) => saved.name)).toEqual(["Old terminal"]);
-    const value = own.readValue(look);
-    expect(value).toMatchObject({
-      saved: [{ id: "own-old-terminal", name: "Old terminal" }],
-      chosen: "own-old-terminal",
-    });
-    expect(value.moved).toHaveLength(2);
+  it("saves a described theme to the list without wearing it, naming what the app moved", () => {
+    const list = save({ save: TERMINAL }, NO_OWN_LIST);
+    expect(list.themes.map((saved) => saved.name)).toEqual(["Old terminal"]);
+    const value = own.readValue(list) as { saved: { moved?: unknown[] }[] };
+    expect(value.saved).toMatchObject([{ id: "own-old-terminal", name: "Old terminal" }]);
+    expect(value.saved[0]?.moved).toHaveLength(2);
     expect(own.done(value)).toBe("your own color themes: Old terminal");
   });
 
   it("changes the same theme when saved under its name", () => {
-    const first = apply(own, { save: TERMINAL }, start);
-    const amber = apply(
-      own,
+    const first = save({ save: TERMINAL }, NO_OWN_LIST);
+    const amber = save(
       {
         save: {
           ...TERMINAL,
@@ -149,40 +149,40 @@ describe("the first mate's own color themes", () => {
       },
       first,
     );
-    expect(amber.ownColorThemes).toHaveLength(1);
-    expect(amber.ownColorThemes?.[0]?.colors.accent).toBe("#7fd6ff");
-    expect(themeOf("own-old-terminal", amber.ownColorThemes)?.tokens["--accent"]).toBe("#7fd6ff");
+    expect(amber.themes).toHaveLength(1);
+    expect(amber.themes[0]?.colors.accent).toBe("#7fd6ff");
+    expect(themeOf("own-old-terminal", amber.themes)?.tokens["--accent"]).toBe("#7fd6ff");
   });
 
-  it("refuses a faulty theme in words and leaves the look as it was", () => {
-    expect(() => apply(own, { save: ALL_ORANGE }, start)).toThrow(
+  it("refuses a faulty theme in words and leaves the list as it was", () => {
+    expect(() => save({ save: ALL_ORANGE }, NO_OWN_LIST)).toThrow(
       /^The theme was not saved, and nothing changed\. hot #ffa257 is too close to accent/,
     );
   });
 
-  it("removes a theme by its name, and a window wearing it keeps its base", () => {
-    const saved = apply(own, { save: TERMINAL }, start);
-    const removed = apply(own, { remove: "OLD TERMINAL" }, saved);
-    expect(removed).toEqual({ theme: "dark", washStrength: 20, ownColorThemes: [] });
-    expect(() => apply(own, { remove: "Old terminal" }, removed)).toThrow(
+  it("removes a theme by its name, and a window wearing it draws its base", () => {
+    const saved = save({ save: TERMINAL }, NO_OWN_LIST);
+    const removed = save({ remove: "OLD TERMINAL" }, saved);
+    expect(removed).toEqual(NO_OWN_LIST);
+    expect(() => save({ remove: "Old terminal" }, removed)).toThrow(
       "No own theme Old terminal. Saved: none.",
     );
-    // A theme removed while another is worn leaves that one on.
-    const worn = apply(theme, { theme: "dracula" }, saved);
-    expect(apply(own, { remove: "own-old-terminal" }, worn).colorTheme).toBe("dracula");
+    // A window still naming the removed theme draws its base: none is found by that id.
+    expect(themeOf("own-old-terminal", removed.themes)).toBeNull();
   });
 
   it("lets the theme line wear an own theme by its id and refuses one not saved", () => {
-    const saved = apply(own, { save: TERMINAL }, start);
-    const elsewhere = apply(theme, { theme: "light" }, saved);
-    expect(apply(theme, { theme: "own-old-terminal" }, elsewhere)).toMatchObject({
+    const { themes } = save({ save: TERMINAL }, NO_OWN_LIST);
+    const look = { ...start, ownColorThemes: themes };
+    expect(wear({ theme: "own-old-terminal" }, look)).toMatchObject({
       theme: "dark",
       colorTheme: "own-old-terminal",
     });
-    expect(() => apply(theme, { theme: "own-nothing" }, elsewhere)).toThrow(
+    expect(() => wear({ theme: "own-nothing" }, look)).toThrow(
       /^No theme own-nothing\. Themes: dark, light, rose-pine, .*, tokyo-night, own-old-terminal\.$/,
     );
     // Activity names an own theme as the person said it, never by its id.
-    expect(theme.done(theme.readValue(saved))).toBe("switched to the Old terminal theme");
+    const worn = wear({ theme: "own-old-terminal" }, look);
+    expect(theme.done(theme.readValue(worn))).toBe("switched to the Old terminal theme");
   });
 });

@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "outside-intake-rule-in-project-files",
+      "reason": "Moves this repository's own outside intake rule and its prompt into the repository's project files; the app does not change."
+    }
+  ]
+}

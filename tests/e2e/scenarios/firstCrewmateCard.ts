@@ -7,8 +7,8 @@ export const FIRST_CREWMATE_CARD_TITLE = "The readme typo is fixed";
 /**
  * A new person's first crewmate (docs/first-launch.md, "The first
  * crewmate's note"): its first card, a choice, is held until the journey
- * lets it go (`releaseThreadAnswer`), so the journey reads the note and the
- * open stage after Got it as an order before the card arrives.
+ * lets it go (`releaseThreadAnswer`), so the journey reads the note before
+ * the card arrives and lets the note step aside.
  */
 export const firstCrewmateCard: Scenario = () => (request) => {
   if (request.isFirstmate || !request.wantsStream) return undefined;

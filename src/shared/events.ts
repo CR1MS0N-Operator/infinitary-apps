@@ -198,6 +198,13 @@ export const turnFailedSchema = z.object({
    */
   bypassWithheld: z.literal(true).optional(),
   /**
+   * The computer that ran the turn stopped or crashed before it ended, as
+   * the home's own quit cuts one: no provider failed it, so its messages go
+   * again with their attempt given back (`InboxStore.releaseCut`). Set by
+   * the home on a conversation held on another computer (`cut-turn.md`).
+   */
+  cut: z.literal(true).optional(),
+  /**
    * The Firstmate's seat paused on this cut-off: its pause line and card
    * speak for the failure. Absent when the cut-off paused nothing (a
    * spent allowance with no known reset), which is an ordinary failure.
@@ -307,7 +314,9 @@ export const fmEventSchema = z.discriminatedUnion("type", [
   }),
   /**
    * A project's batch changed (docs/forge.md, "Batches of your own"): the
-   * changes in line, the open batch or its hold. Settings reads the project
+   * changes in line, the open batch or its hold; or the default branch moved
+   * past a settings change waiting for Apply (docs/project-files.md,
+   * "Settings"), so the commit Apply takes moved. Settings reads the project
    * again; no feed line.
    */
   z.object({
@@ -315,9 +324,10 @@ export const fmEventSchema = z.discriminatedUnion("type", [
     repoId: z.string(),
   }),
   /**
-   * A project's open batch's checks read differently, or went with the
-   * batch (docs/forge.md, "The Batches panel"): the Batches panel reads it
-   * again; no feed line. The reading is kept in memory, never on the record.
+   * A project's open batch's checks reading or waiting-line practice snapshot
+   * read differently, or went with the batch (docs/forge.md, "The Batches panel"):
+   * the Batches panel reads it again; no feed line. Both readings are kept in
+   * memory, never on the record.
    */
   z.object({
     type: z.literal("batch_checks"),

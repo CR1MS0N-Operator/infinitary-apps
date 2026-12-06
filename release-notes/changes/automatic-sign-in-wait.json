@@ -1,0 +1,14 @@
+{
+  "entries": [
+    {
+      "id": "automatic-sign-in-wait",
+      "kind": "fix",
+      "area": "projects",
+      "title": "A task for a private GitHub project asks for your sign-in when it runs on Automatic",
+      "body": "When a project runs on Automatic and GitHub refuses to show it to a computer that is not signed in, the task now waits for your GitHub sign-in and the card asking for it comes up at once. Before, the task waited with \"project access could not be checked\" and nothing asked you to sign in until you asked your first mate.",
+      "noPicture": "This raises the existing sign-in card sooner; no view changes how it looks.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

@@ -128,13 +128,17 @@ export function boardLaneOf(task: PanelTaskRow, at: number): BoardLane | null {
 }
 
 /**
- * A tile's one dim word: blocked or held open work first, urgent work at the
- * top priority, a crew filing's origin, then the parent of a child standing
+ * A tile's one dim word: blocked or held open work first, then open work
+ * assigned to the first mate, urgent work at the top priority, a crew filing's origin, then the parent of a child standing
  * alone.
  */
 export function tileWordOf(task: PanelTaskRow, partOf: string | null): string {
   if (task.status === "open" && task.flags.blocked) return "blocked";
   if (task.status === "open" && task.flags.held) return "held";
+  // The list row's first-mate word (`wordOf`), so a tile says whose task it
+  // is (the captain's answer on INF-8452's review: "Show it under Working,
+  // marked first mate, Start off").
+  if (task.status === "open" && task.firstmate) return m.nowPanelRowFirstmate();
   if (task.priority === 0 && (task.status === "open" || task.status === "active")) return "urgent";
   if (task.status === "open" && task.foundOn)
     return m.nowPanelBoardTileFoundOn({ key: task.foundOn });
@@ -374,7 +378,9 @@ export function boardChipsOf(board: PanelTaskBoard): BoardChip[] {
       .filter((task) => boardLaneOf(task, board.at) !== null)
       .map((task) => task.projectId),
   );
-  const projects = board.projects.filter((project) => withTiles.has(project.id));
+  const projects = board.projects.filter(
+    (project) => !project.archived && withTiles.has(project.id),
+  );
   if (projects.length < 2) return [];
   return [
     { id: null, label: m.nowPanelBoardAllProjects() },

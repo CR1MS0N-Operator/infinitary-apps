@@ -2,6 +2,7 @@ import type { AttachmentRef } from "@shared/attachments";
 import { type CutOff, isAuthFailureMessage } from "@shared/authFailure";
 import type { TurnFailureReason } from "@shared/diagnostics";
 import { isRunawayProviderError } from "@shared/plainProblem";
+import type { CaptainInputPlace } from "../devices/captainPlaces";
 import type { KnowledgeOrigin } from "../knowledge/origin";
 import type { TurnOrigin } from "./askCapture";
 import type { ReplyFacts } from "./replyLine";
@@ -36,8 +37,13 @@ export type FirstmateTurn = {
   closingText?: string;
   delivered: boolean;
   replyFacts: ReplyFacts;
-  /** Exact inputs waiting for the backend's read witness, in send order. */
-  pendingReads: { sha: string; asks: string[]; inboxIds: number[] }[];
+  /**
+   * Exact inputs waiting for the backend's read witness, in send order.
+   * `steered` marks the captain's words steered into a running turn: once
+   * the model reads them, the turn is the captain's for hands cards
+   * (`appWake`), never when the session merely queues them (INF-8837).
+   */
+  pendingReads: { sha: string; asks: string[]; inboxIds: number[]; steered?: true }[];
   read: Set<string>;
   /** The automation runs, clicks and reports the running turn has read, in reading order. */
   originsRead: TurnOrigin[];
@@ -140,4 +146,6 @@ export type AcceptedSteer = {
   askId?: string;
   /** The Suggest tags press these words came from; its note rides every copy of them. */
   tagSuggestion?: TagSuggestionFacts;
+  /** Where the captain wrote from, kept for parked turns and retries. */
+  place?: CaptainInputPlace;
 };

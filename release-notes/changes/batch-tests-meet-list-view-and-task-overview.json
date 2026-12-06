@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "batch-tests-meet-list-view-and-task-overview",
+      "reason": "Brings two tests up to date with behavior two changes in the same batch add on purpose: command search's test now expects the switch between the card stack and the card list among the card commands, and the stall recovery evaluation's test reads a task's by-key read through the shared reader, which takes the new overview as well as whole JSON; nothing a person sees changes."
+    }
+  ]
+}

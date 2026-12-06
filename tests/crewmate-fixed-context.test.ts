@@ -1,6 +1,17 @@
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
+import { decode } from "@toon-format/toon";
 import { describe, expect, it } from "vitest";
+import { appToolAxi, type BridgeToolSpec, type JsonSchema } from "../src/core/axi/appToolCommands";
+import {
+  APP_TOOL_COMMANDS,
+  appCommandForTool,
+  CARD_AXI_COMMAND,
+  CHANGE_AXI_COMMAND,
+  FORGE_AXI_COMMAND,
+  TASK_AXI_COMMAND,
+} from "../src/core/axi/appToolRegistry";
+import { runTaskAxiCli } from "../src/core/axi/cli";
 import { claudeToolServer } from "../src/core/claude/claudeTaskTools";
 import { renderRigorSection } from "../src/core/orchestrator/intentBrief";
 import { SAVED_STORY_RULE } from "../src/core/pi/cardTool";
@@ -10,12 +21,24 @@ import { LOCAL_CONTEXT_RESERVE, localInputFits } from "../src/core/pi/ollamaStre
 import {
   buildCrewmateSystemPrompt,
   type CrewmateBackend,
+  type CrewmateComputers,
+  type CrewmateLanguage,
   type CrewmateProcedureFacts,
-  crewmateCardBodiesNote,
 } from "../src/core/pi/piResources";
 import { piToolsOf } from "../src/core/pi/toolSpec";
 import { CLAUDE_TOOL_DESCRIPTION_CAP } from "../src/core/prompts/cardContract";
+import {
+  type SelfSourceFacts,
+  sourceContext,
+  sourceIdentity,
+} from "../src/core/selfSource/resolve";
 import { bindTools } from "../src/core/session/tools";
+import {
+  appToolCommandLines,
+  NON_BRIDGED_CREWMATE_TOOLS,
+  renderCommandHelp,
+  servedCommandHelp,
+} from "./helpers/appToolCommandHelp";
 import { crewmateToolDelegate } from "./helpers/crewmateToolDelegate";
 import {
   CREWMATE_BUDGET,
@@ -26,11 +49,12 @@ import {
 import { intentsWithoutSentence, type ProtectedIntent } from "./helpers/protectedSentences";
 
 /**
- * The fixed part of every crewmate request: the served prompt and the tool
+ * The fixed part of every crewmate request: the served prompt (including the
+ * per-task notes built with realistic facts, INF-9559 piece F) and the tool
  * list, counted the way the first mate's gauge counts (`fixedTokens` in
  * tests/firstmate-fixed-context.test.ts, characters / 4). Nothing measured
- * this side (INF-411 P3, INF-416 piece J). Path notes are per task and are
- * not in this gauge. The client's own coding tools are not the app's text.
+ * this side (INF-411 P3, INF-416 piece J). The client's own coding tools are
+ * not the app's text.
  *
  * A rule the trim took out of one text is still said in the text the ledger
  * names. A description that would meet the Claude cap fails by name and
@@ -52,9 +76,11 @@ const KINDS: (CrewmateProcedureFacts | undefined)[] = [
 ];
 
 const tools = piToolsOf(bindTools(CREWMATE_TOOLS, crewmateToolDelegate()));
+const readerTools = piToolsOf(bindTools(NON_BRIDGED_CREWMATE_TOOLS, crewmateToolDelegate()));
+const commandHelp = servedCommandHelp();
 
 function fixedTokens(systemPrompt: string): number {
-  return countFixed({ systemPrompt, tools });
+  return countFixed({ systemPrompt, tools, commandHelp });
 }
 
 function label(
@@ -64,11 +90,50 @@ function label(
   return `${runtime ?? "unplaced"} ${kind ? `${kind.delivery}/${kind.rigor}` : "unknown"}`;
 }
 
+/** Realistic per-task facts for the crewmate notes counted in every reading (INF-9559 piece F). */
+const TASK_EVIDENCE_DIR =
+  "/Users/person/Library/Application Support/infinitary/work/tasks/12345678/evidence";
+const TASK_TEMP_DIR =
+  "/Users/person/Library/Application Support/infinitary/work/tasks/12345678/temp";
+const TASK_CARD_BODIES_DIR =
+  "/Users/person/Library/Application Support/infinitary/work/tasks/12345678/card-bodies";
+const TASK_TIME_ZONE = "America/Los_Angeles (UTC-08:00)";
+const TASK_LANGUAGE: CrewmateLanguage = { name: "English (en)" };
+const TASK_COMPUTERS: CrewmateComputers = {
+  here: "Work Mac",
+  workers: [{ name: "Work Mac" }],
+  files: true,
+};
+const TASK_SOURCE: SelfSourceFacts = {
+  computer: "work-mac.local",
+  version: "0.8.15-alpha.1",
+  commit: "0123456789abcdef0123456789abcdef01234567",
+  mutable: false,
+  root: "/Applications/Infinitary.app/Contents/Resources/self-source",
+  index: "/Applications/Infinitary.app/Contents/Resources/self-source/self-map.json",
+  availability: "available",
+};
+
 function promptFor(
   runtime: CrewmateBackend | undefined,
   kind: CrewmateProcedureFacts | undefined,
 ): string {
-  return buildCrewmateSystemPrompt(runtime, undefined, undefined, undefined, undefined, kind);
+  return `${buildCrewmateSystemPrompt(
+    runtime,
+    TASK_EVIDENCE_DIR,
+    TASK_CARD_BODIES_DIR,
+    TASK_TIME_ZONE,
+    true,
+    kind,
+    TASK_TEMP_DIR,
+    TASK_COMPUTERS,
+    true,
+    true,
+    undefined,
+    "use",
+    true,
+    TASK_LANGUAGE,
+  )}\n${sourceContext(TASK_SOURCE, sourceIdentity(TASK_SOURCE))}`;
 }
 
 type Schema = { description?: string; properties?: Record<string, Schema> };
@@ -94,18 +159,57 @@ function standingText(): string {
   const briefs = (["quick", "standard", "reviewed"] as const).map((tier) =>
     renderRigorSection(tier),
   );
-  return [
-    ...prompts,
-    ...descriptions,
-    ...parameters,
-    ...briefs,
-    crewmateCardBodiesNote("/tmp/cards"),
-  ].join("\n");
+  return [...prompts, ...descriptions, ...parameters, ...briefs].join("\n");
 }
 
 const SIGNED_IN_RULE = "the captain signs in, never you";
 
-type Home = "prompt" | { tool: string; parameter?: string };
+type Home = "prompt" | { command: string; verb: string; flag?: string };
+
+type DecodedVerbHelp = {
+  description?: string;
+  flags?: Record<string, { description?: string }>;
+};
+
+const verbHelpCache = new Map<string, DecodedVerbHelp>();
+
+async function loadVerbHelp(command: string, verb: string): Promise<DecodedVerbHelp> {
+  const key = `${command}:${verb}`;
+  const cached = verbHelpCache.get(key);
+  if (cached) return cached;
+  const specs: BridgeToolSpec[] = CREWMATE_TOOLS.filter(
+    (tool) => appCommandForTool(tool.name)?.command === command,
+  ).map((tool) => ({
+    name: tool.name,
+    description: tool.description,
+    parameters: tool.parameters as unknown as JsonSchema,
+  }));
+  const savedExitCode = process.exitCode;
+  process.exitCode = 0;
+  let stdout = "";
+  try {
+    await runTaskAxiCli(
+      appToolAxi(command, specs, "0.0.0-test", async () => {
+        throw new Error("command help must not connect to the task channel");
+      }),
+      [verb, "--help"],
+      {
+        write: (chunk) => {
+          stdout += chunk;
+        },
+      },
+    );
+    const exitCode = Number(process.exitCode ?? 0);
+    if (exitCode !== 0) {
+      throw new Error(`${command} ${verb} --help exited with code ${exitCode}`);
+    }
+  } finally {
+    process.exitCode = savedExitCode;
+  }
+  const decoded = decode(stdout) as DecodedVerbHelp;
+  verbHelpCache.set(key, decoded);
+  return decoded;
+}
 
 /**
  * The ledger (docs/orchestrator-contract.md, "The fixed-context budget"): a
@@ -115,7 +219,7 @@ type Home = "prompt" | { tool: string; parameter?: string };
 const LEDGER: { rule: string; home: Home; says: string }[] = [
   {
     rule: "counts in the delivery guidance are the crew's judgment, never a host allowance",
-    home: { tool: "check_change" },
+    home: { command: CHANGE_AXI_COMMAND, verb: "check" },
     says: "Judge readiness, flakes, settlement and when to stop from your delivery guidance, not a host count.",
   },
   {
@@ -134,16 +238,16 @@ const LEDGER: { rule: string; home: Home; says: string }[] = [
     says: "report a sign-in or access only the captain can give as a blocker",
   },
   // INF-1876 trimmed the delivery judgment to what only it says: these two
-  // rules it dropped are on the tools whose use they govern.
+  // rules it dropped are in the help of the commands whose use they govern.
   {
     // INF-2796: it is listed on the story's afterMerge, and the merge files it.
     rule: "work that needs this merge first is an after-merge step on the story, not a filing",
-    home: { tool: "file_followup" },
+    home: { command: TASK_AXI_COMMAND, verb: "followup" },
     says: "Work needing your merge first goes in your story's afterMerge instead.",
   },
   {
     rule: "no intermediate card of the crewmate's merges the pull request; only a merge card can",
-    home: { tool: "emit_card" },
+    home: { command: CARD_AXI_COMMAND, verb: "emit" },
     says: "No merge or settle effects on intermediate questions; reuse an open merge card's id.",
   },
   // INF-2424 trimmed the testing guidance's repair and edited-test rules to
@@ -155,19 +259,15 @@ const LEDGER: { rule: string; home: Home; says: string }[] = [
   },
 ];
 
-function textOf(
+async function textOf(
   home: Home,
   runtime: CrewmateBackend | undefined,
   kind: CrewmateProcedureFacts | undefined,
-): string {
+): Promise<string> {
   if (home === "prompt") return promptFor(runtime, kind);
-  if (home.parameter)
-    return (
-      parameterDescriptions().find(
-        (item) => item.tool === home.tool && item.parameter === home.parameter,
-      )?.description ?? ""
-    );
-  return CREWMATE_TOOLS.find((tool) => tool.name === home.tool)?.description ?? "";
+  const decoded = await loadVerbHelp(home.command, home.verb);
+  if (home.flag) return decoded.flags?.[home.flag]?.description ?? "";
+  return decoded.description ?? "";
 }
 
 /**
@@ -204,7 +304,7 @@ const PROTECTED: { intent: ProtectedIntent; rule: string; home: Home; says: stri
   {
     intent: "consent",
     rule: "a kept write goes without the captain's click only on a yes still standing whose words cover it",
-    home: { tool: "github_write", parameter: "allowance" },
+    home: { command: FORGE_AXI_COMMAND, verb: "write", flag: "--allowance" },
     says: "Only for a write your task would keep, on your own project or through the github.com sign-in: a yes still standing whose words cover it - a heard project direction's d: id, an Already allowed card, or standing.",
   },
   {
@@ -270,7 +370,7 @@ const PROTECTED: { intent: ProtectedIntent; rule: string; home: Home; says: stri
   {
     intent: "deleted files",
     rule: "discarding unmerged work is confirmed only when the card says what is lost",
-    home: { tool: "emit_card" },
+    home: { command: CARD_AXI_COMMAND, verb: "emit" },
     says: "settle discard drops the worktree unmerged; confirm true only when the body already says there are unmerged commits or uncommitted edits",
   },
 ];
@@ -288,6 +388,82 @@ describe("the crewmate's fixed context (INF-416 piece J)", () => {
       })),
     );
     expect(overLine("Crewmate", CREWMATE_BUDGET, rows)).toEqual([]);
+  });
+
+  it("counts the bridged command lines and stays under budget in command mode (INF-9584 part 4)", () => {
+    const lines = appToolCommandLines();
+    expect(lines).toHaveLength(APP_TOOL_COMMANDS.length);
+    const block = lines.join("\n");
+    for (const def of APP_TOOL_COMMANDS) {
+      expect(block).toContain(def.command);
+    }
+    const lineTokens = Math.ceil(block.length / 4);
+    expect(lineTokens).toBeGreaterThan(0);
+    expect(lineTokens).toBeLessThan(600);
+
+    const rows = RUNTIMES.flatMap((runtime) =>
+      KINDS.map((kind) => {
+        const systemPrompt = `${promptFor(runtime, kind)}\n${block}`;
+        const tokens = Math.ceil((systemPrompt.length + JSON.stringify(readerTools).length) / 4);
+        return { label: label(runtime, kind), tokens };
+      }),
+    );
+    const over = rows.filter((row) => row.tokens > CREWMATE_BUDGET);
+    expect(over).toEqual([]);
+  });
+
+  it("counts each bridged command's help and keeps it bounded in the local window (INF-9584 part 4)", async () => {
+    const linesBlock = appToolCommandLines().join("\n");
+    const worstCommandPrompt = `${promptFor("claude", { delivery: "direct-pr", rigor: "reviewed" })}\n${linesBlock}`;
+    const readings: { command: string; tokens: number; verbs: number }[] = [];
+
+    for (const def of APP_TOOL_COMMANDS) {
+      const rendered = await renderCommandHelp(def.command);
+      expect(rendered.verbs).toHaveLength(def.verbs.length);
+      expect(rendered.tokens, def.command).toBeGreaterThan(0);
+      for (const verb of rendered.verbs) {
+        expect(verb.tokens, `${def.command} ${verb.verb}`).toBeGreaterThan(0);
+      }
+      // Command-mode fixed context plus any one command's full help fits in
+      // the smallest local window alongside its answer reserve.
+      expect(
+        localInputFits(
+          {
+            systemPrompt: worstCommandPrompt,
+            tools: readerTools,
+            messages: [{ role: "user", content: "x".repeat(rendered.totalChars), timestamp: 0 }],
+          },
+          OLLAMA_MIN_CONTEXT,
+        ),
+        `${def.command} help (${rendered.tokens} tokens)`,
+      ).toBe(true);
+      readings.push({
+        command: def.command,
+        tokens: rendered.tokens,
+        verbs: rendered.verbs.length,
+      });
+    }
+    expect(readings).toHaveLength(APP_TOOL_COMMANDS.length);
+  });
+
+  it("includes every per-task note in the counted prompt (INF-9559 piece F)", () => {
+    const prompt = promptFor("claude", { delivery: "direct-pr", rigor: "standard" });
+    for (const note of [
+      `Your evidence folder is ${TASK_EVIDENCE_DIR}`,
+      `Your temporary folder is ${TASK_TEMP_DIR}`,
+      `Your card body folder is ${TASK_CARD_BODIES_DIR}`,
+      `The captain's local time zone is ${TASK_TIME_ZONE}.`,
+      `The captain's language is ${TASK_LANGUAGE.name}.`,
+      "The captain's computers:",
+      "This task has its own browser:",
+      "Integrations reach places outside your projects",
+      "infinitary-load-axi",
+      "infinitary-stops-axi",
+      "infinitary-secrets-axi",
+      "<infinitary_source>",
+    ]) {
+      expect(prompt, note).toContain(note);
+    }
   });
 
   it("names each tool's headroom when a description would meet the Claude cap", () => {
@@ -367,7 +543,10 @@ describe("the crewmate's fixed context (INF-416 piece J)", () => {
   });
 
   it("serves the check_change judgment rule once to Pi and Claude", async () => {
-    const rule = LEDGER.find(({ home }) => home !== "prompt" && home.tool === "check_change");
+    const rule = LEDGER.find(
+      ({ home }) =>
+        home !== "prompt" && home.command === CHANGE_AXI_COMMAND && home.verb === "check",
+    );
     if (!rule) throw new Error("Missing check_change judgment rule in the ledger");
     const pi = tools.find(({ name }) => name === "check_change");
     const server = claudeToolServer(bindTools(CREWMATE_TOOLS, crewmateToolDelegate()));
@@ -402,7 +581,8 @@ describe("the crewmate's fixed context (INF-416 piece J)", () => {
             OLLAMA_MIN_CONTEXT,
           );
         // INF-2930: a prompt up to the hard line still leaves the
-        // conversation the room that line leaves, half of what the budget promises.
+        // conversation the room that line leaves, less than the promised one
+        // while an overrun waits for its trim.
         expect(fits(roomAtHardLine(CREWMATE_BUDGET)), label(runtime, kind)).toBe(true);
         const room = OLLAMA_MIN_CONTEXT - LOCAL_CONTEXT_RESERVE - fixedTokens(systemPrompt);
         expect(fits(room), label(runtime, kind)).toBe(true);
@@ -411,12 +591,13 @@ describe("the crewmate's fixed context (INF-416 piece J)", () => {
     }
   });
 
-  it("says each rule the trim took out of the delivery guidance in the home the ledger names", () => {
+  it("says each rule the trim took out of the delivery guidance in the home the ledger names", async () => {
     for (const runtime of RUNTIMES) {
       for (const kind of KINDS) {
-        const missing = LEDGER.filter(
-          ({ home, says }) => !textOf(home, runtime, kind).includes(says),
-        ).map(({ rule }) => rule);
+        const missing: string[] = [];
+        for (const { home, rule, says } of LEDGER) {
+          if (!(await textOf(home, runtime, kind)).includes(says)) missing.push(rule);
+        }
         expect(missing, `a rule the crewmate (${label(runtime, kind)}) is no longer told`).toEqual(
           [],
         );
@@ -426,12 +607,15 @@ describe("the crewmate's fixed context (INF-416 piece J)", () => {
 });
 
 describe("the crewmate's protected sentences (INF-6559 part 4)", () => {
-  it("serves each one word for word in the home it names, for each runtime and kind of work", () => {
+  it("serves each one word for word in the home it names, for each runtime and kind of work", async () => {
     for (const runtime of RUNTIMES) {
       for (const kind of KINDS) {
-        const missing = PROTECTED.filter(
-          ({ home, says }) => !textOf(home, runtime, kind).includes(says),
-        ).map(({ intent, rule }) => `${intent}: ${rule}`);
+        const missing: string[] = [];
+        for (const { home, intent, rule, says } of PROTECTED) {
+          if (!(await textOf(home, runtime, kind)).includes(says)) {
+            missing.push(`${intent}: ${rule}`);
+          }
+        }
         expect(
           missing,
           `a protected sentence the crewmate (${label(runtime, kind)}) is no longer told`,

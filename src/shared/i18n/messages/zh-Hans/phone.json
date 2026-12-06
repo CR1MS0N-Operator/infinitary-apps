@@ -158,7 +158,7 @@
   "phoneComputerShowHint": "显示这台电脑",
   "phoneComputerTitle": "你的电脑",
   "phoneCrewSummaryOpenTask": "打开任务",
-  "phoneFilterCounts": "{waiting} 个等你处理 · {working} 个进行中",
+  "phoneFilterCounts": "{waiting} 个等你处理 · {working} 个进行中 · {idle} 个空闲",
   "phoneFilterProject": "项目",
   "phoneFilterTitle": "筛选",
   "phoneFilterWaitingElsewhere": {
@@ -556,6 +556,7 @@
   "phoneSessionRequestRefused": "你的电脑拒绝了这个请求。",
   "phoneSessionUpdateComputer": "请更新你电脑上的 Infinitary 以进行更改。",
   "phoneSessionUpdatePhone": "请更新这台手机上的 Infinitary 以进行更改。",
+  "phoneSettingsAppStore": "App Store 中的 Infinitary",
   "phoneSettingsAppearance": "外观",
   "phoneSettingsApprovalCode": "代码 {code}",
   "phoneSettingsApprovalCodesDiffer": "如果代码不一致，请在那里选择“暂不”。",

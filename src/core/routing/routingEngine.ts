@@ -13,6 +13,7 @@ import {
   allowanceSpent,
   type BandRank,
   bandOf,
+  CREW_NEAR_FLOOR_PERCENT,
   compareBandRank,
   type SpendBand,
 } from "@shared/quotaSignals";
@@ -48,6 +49,11 @@ import { capabilityMiss, type ModelCapabilityLookup, type TurnNeeds } from "./ca
  *    next, ahead of the ladder, only while it passes the ladder's own
  *    per-model checks (`preferenceMiss`); `avoidProvider` does not apply
  *    to it.
+ * 6. A review (`avoidProvider`, rule R9) ranks among the other providers'
+ *    models at its level, except that it stays on the builder's provider
+ *    when every other provider's model there is at or below the near-floor
+ *    or on credits and a builder-provider model there is above it
+ *    (INF-9161, the captain's near-floor answer).
  *
  * Two boundaries sit outside the ladder:
  *
@@ -112,7 +118,10 @@ export type RoutingInput = {
    * than the one that served its builder when any other signed-in provider
    * can serve the slot, and falls back to it - saying so - when none can.
    * Never descends a tier for it, and a pin or a review's preferred model
-   * (`prefer`) still wins.
+   * (`prefer`) still wins. The one exception (INF-9161): when every other
+   * provider's model at the slot is at or below the near-floor or on
+   * credits, and one of this provider's is above the floor, the review
+   * stays on this provider.
    */
   avoidProvider?: string;
   /**
@@ -190,7 +199,38 @@ export type RoutingDecision = {
    * `preferenceMiss` read. Unset when it took the turn or none was given.
    */
   preferPassed?: string;
+  /**
+   * Set when the reviewer placement (`avoidProvider`) changed which model
+   * a review got (INF-9161): `kept` - it stayed on the builder's provider
+   * because every other provider's model at its level was at or below the
+   * near-floor or on credits; `away` - it went to another provider while a
+   * builder-provider model ranked ahead. `passedOver` is the model the
+   * outcome passed over: the other provider's best, or the builder's.
+   */
+  reviewer?: ReviewerOutcome;
 };
+
+export type ReviewerOutcome = { outcome: "kept" | "away"; passedOver: PiModelRef };
+
+/** A model at or below the near-floor, or past its allowance on credits. */
+function atFloor(rank: BandRank): boolean {
+  const band = bandOf(rank);
+  return band === "near_floor" || band === "credits";
+}
+
+/**
+ * A model known to be above the near-floor: a band read above it, or a
+ * reading above it whose score is missing. No reading is not above it.
+ */
+function aboveFloor(rank: BandRank): boolean {
+  const band = bandOf(rank);
+  if (band === "room" || band === "conserve") return true;
+  return (
+    band === "unknown" &&
+    typeof rank.effectivePercentRemaining === "number" &&
+    rank.effectivePercentRemaining > CREW_NEAR_FLOOR_PERCENT
+  );
+}
 
 export type DecidedBy =
   | "pin"
@@ -509,23 +549,52 @@ export function route(input: RoutingInput): RoutingDecision {
     }
     if (inSlot.length === 0) continue;
     // Reviewer placement (R9): another provider at this slot when one can
-    // serve, else the avoided one with the fallback on the record.
-    const elsewhere = input.avoidProvider
-      ? inSlot.filter((entry) => entry.ref.provider !== input.avoidProvider)
-      : inSlot;
-    if (input.avoidProvider) {
+    // serve, else the avoided one with the fallback on the record. The
+    // exception (INF-9161): every other provider's model here is at or
+    // below the near-floor or on credits while one of the builder's is
+    // above it, so the review stays on the builder's provider.
+    const avoid = input.avoidProvider;
+    const elsewhere = avoid ? inSlot.filter((entry) => entry.ref.provider !== avoid) : inSlot;
+    const builders = avoid ? inSlot.filter((entry) => entry.ref.provider === avoid) : [];
+    // With a builder-provider model above the floor, the review leaves every
+    // other provider's model at or below it: it goes to another provider's
+    // model above the floor or unread, else stays on the builder's.
+    const leaves = elsewhere.length > 0 && builders.some((entry) => aboveFloor(entry.model));
+    const roomy = leaves ? elsewhere.filter((entry) => !atFloor(entry.model)) : elsewhere;
+    const kept = leaves && roomy.length === 0;
+    if (avoid) {
       reasons.push(
-        elsewhere.length > 0
-          ? `rule R9: preferred a provider other than ${input.avoidProvider} (the builder's) at ${candidateSlot}`
-          : `rule R9: no other signed-in provider could serve ${candidateSlot}; falling back to ${input.avoidProvider}`,
+        // i18n-exempt: a routing record's reason, read by the first mate's model, never shown as is.
+        kept
+          ? `rule R9: every other provider's model at ${candidateSlot} is at or below the near-floor or on credits; kept the review on ${avoid} (the builder's), which is above it`
+          : roomy.length > 0
+            ? `rule R9: preferred a provider other than ${avoid} (the builder's) at ${candidateSlot}`
+            : `rule R9: no other signed-in provider could serve ${candidateSlot}; falling back to ${avoid}`,
       );
+      if (leaves && !kept && roomy.length < elsewhere.length)
+        reasons.push(
+          // i18n-exempt: a routing record's reason, read by the first mate's model, never shown as is.
+          `rule R9: left out the other providers' models at ${candidateSlot} at or below the near-floor or on credits`,
+        );
     }
     for (const entry of inSlot) {
-      if (!elsewhere.includes(entry) && elsewhere.length > 0) {
+      if (
+        (leaves && elsewhere.includes(entry) && !roomy.includes(entry)) ||
+        (kept && atFloor(entry.model))
+      ) {
+        mark(entry.ref, `eligible at ${candidateSlot}, passed over for allowance`);
+      } else if (!kept && !elsewhere.includes(entry) && elsewhere.length > 0) {
         mark(entry.ref, `eligible at ${candidateSlot}, avoided for the reviewer`);
       }
     }
-    const pool = elsewhere.length > 0 ? elsewhere : inSlot;
+    // A kept review ranks only the builder's models above the floor: bands
+    // put near_floor ahead of unknown, so a 4% sibling would otherwise beat
+    // one with room but no score.
+    const pool = kept
+      ? builders.filter((entry) => aboveFloor(entry.model))
+      : roomy.length > 0
+        ? roomy
+        : inSlot;
     const ranked = [...pool].sort((a, b) => compareBandRank(a.model, b.model));
     let chosen = ranked[0] as (typeof ranked)[number];
     // Recency overrides only inside the leader's band, so a newer id never
@@ -590,7 +659,28 @@ export function route(input: RoutingInput): RoutingDecision {
     if (candidateSlot !== bucket) {
       reasons.push(`no serveable ${bucket} model; fell back to ${candidateSlot}`);
     }
-    const runnerUp = ranked.find((entry) => entry !== chosen);
+    // What the reviewer placement changed, from the same ranking: the other
+    // providers' best when the review stayed, or the builder's model that
+    // ranked ahead of the pick when it left.
+    let reviewer: ReviewerOutcome | undefined;
+    if (kept) {
+      const best = [...elsewhere].sort((a, b) => compareBandRank(a.model, b.model))[0];
+      if (best) reviewer = { outcome: "kept", passedOver: best.ref };
+    } else if (pool === roomy && builders.length > 0) {
+      const best = [...builders].sort((a, b) => compareBandRank(a.model, b.model))[0];
+      if (best && compareBandRank(best.model, chosen.model) < 0)
+        reviewer = { outcome: "away", passedOver: best.ref };
+    }
+    // A model the reviewer placement left out still stood beside the pick,
+    // so the pick was never the only one: when the placement changed
+    // nothing, what decided is read against the next model in the slot.
+    const runnerUp =
+      ranked.find((entry) => entry !== chosen) ??
+      (reviewer
+        ? undefined
+        : [...inSlot]
+            .sort((a, b) => compareBandRank(a.model, b.model))
+            .find((entry) => entry !== chosen));
     const decidedBy: DecidedBy = recencyOverride
       ? "recency"
       : turnTakers.length > 0
@@ -629,6 +719,7 @@ export function route(input: RoutingInput): RoutingDecision {
       decidedBy,
       ...(turnTakers.length > 0 ? { turns: true as const } : {}),
       ...(preferPassed ? { preferPassed } : {}),
+      ...(reviewer ? { reviewer } : {}),
     };
   }
 

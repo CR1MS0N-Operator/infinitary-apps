@@ -1099,15 +1099,20 @@ describe("complete journey selection", () => {
       "tests/e2e/agents-reach.spec.ts",
     );
     expect(pick(["tests/e2e/secrets.spec.ts"])).toEqual(["tests/e2e/secrets.spec.ts"]);
-    // A journey selected only by a word, a hook or a fallback row waits for the swept batch.
+    // A journey selected only by a word or an unmarked fallback row waits for the swept batch.
+    // INF-9437: rule 4 (changed data-* hook) is now kept in requests for every journey.
     const reasons = new Map([
       [
         "tests/e2e/request-merge.spec.ts",
         ["reads data-inf-merge, which the change adds or removes"],
       ],
+      [
+        "tests/e2e/card-threads.spec.ts",
+        ['holds "Start a new conversation", which the change adds or removes'],
+      ],
       ["tests/e2e/devices.spec.ts", ["targeted fallback for src/core/devices/remoteLogin.ts"]],
     ]);
-    expect([...requested(reasons).keys()]).toEqual([]);
+    expect([...requested(reasons).keys()]).toEqual(["tests/e2e/request-merge.spec.ts"]);
   });
 
   // INF-6259's weekly audit (the captain's choice "Wider journey selection"):
@@ -1129,9 +1134,9 @@ describe("complete journey selection", () => {
       "tests/e2e/bedrock-provider.spec.ts",
       "tests/e2e/follow-along-owner.spec.ts",
     ])
-      expect(firstRun.get(spec)).toEqual([
+      expect(firstRun.get(spec)).toContain(
         "targeted fallback a request runs for src/renderer/src/app/FirstRunGate.tsx",
-      ]);
+      );
     // INF-6123 edited the repetition store, which the migrations module
     // imports; automatic-placement imports the migrations module.
     expect(
@@ -1155,13 +1160,15 @@ describe("complete journey selection", () => {
     expect(pick([page]).get("tests/e2e/project-page-keys.spec.ts")).toEqual([
       `reads data-project-back, which ${page} draws`,
     ]);
-    // A journey that is not a keyboard one, reading the same page's hook, waits for the swept batch.
+    // INF-9437: hook rule 6 (drawn data-* hook) is kept in requests for every journey, not only *-keys.spec.ts.
     expect(
       select({ changed: [page], sourceDiff: "", specs: actualSpecs, read: actualRead }).get(
         "tests/e2e/remove-project.spec.ts",
       ),
     ).toEqual([`reads data-project, which ${page} draws`]);
-    expect(pick([page]).has("tests/e2e/remove-project.spec.ts")).toBe(false);
+    expect(pick([page]).get("tests/e2e/remove-project.spec.ts")).toEqual([
+      `reads data-project, which ${page} draws`,
+    ]);
     expect(pick(["src/core/devices/hostKey.ts"]).get("tests/e2e/view.spec.ts")).toEqual([
       "imports stand-in tests/e2e/deviceFixtures.ts for src/core/devices/, which the change edits (src/core/devices/hostKey.ts)",
     ]);

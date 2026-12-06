@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "review-reread-check-back",
+      "reason": "Internal supervision: a reviewed builder's progress report that names a check-back, or a turn's closing text, no longer wakes the first mate while its work still runs. Nothing on screen changes; it only spends fewer first mate turns."
+    }
+  ]
+}

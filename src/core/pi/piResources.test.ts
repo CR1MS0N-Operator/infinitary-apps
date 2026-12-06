@@ -166,7 +166,7 @@ describe("the tradeoff chart's rules reach every card author (INF-6293)", () => 
   // for plan, decision and review cards alike, the first mate's included.
   it("serves the one text to the first mate and every crewmate runtime", () => {
     const facts = [
-      "A question whose options differ under two or more whole-product qualities carries a <table data-inf-tradeoff> under its options",
+      "A question whose options differ under two or more whole-product qualities carries a <table data-inf-tradeoff> inside its <fieldset>, after its options",
       "Headings are qualities wanted more of, named positively so high is better (save cost, never cost",
       "in one or two words that fit any change",
       // The captain: headings are open, "the agent should have the freedom to
@@ -808,9 +808,13 @@ it("keeps the full authoring and handoff sources word for word", () => {
   // INF-6614's approved plan names tradeoff headings positively so high is better (save cost), the suggestions examples only.
   // INF-6639 (the captain's yes) moves a preview's rules to an answer's brief and restores its app's-look sentence.
   // INF-7783's approved plan drops the say-instead and coined-term rules, keeping file or start and keys in mono.
+  // INF-9058's approved plan writes a tradeoff row as <tr data-inf-option="value">, naming its own input's value.
+  // INF-8777's approved plan makes a named control a question on every card: no preview exemption from the Something else row,
+  // and a preview's own settings stay unnamed, in a hidden field or inf.stage.
+  // INF-9666's answer puts a tradeoff table inside its question's fieldset, after its options.
   const hash = (text: string) => createHash("sha256").update(text).digest("hex");
   expect(hash(CARD_AUTHORING)).toBe(
-    "fa9576fcdddbd35a386ec47bfe0772039b8a3f03279a55e75705d67a4bb18b93",
+    "d84ef5168c95ffa0c553fd26a6dcd8093744c6874dfd608023568cc82f032556",
   );
   // INF-416 piece H drops HANDOFF's restatement of reading the saved plan by key; the core still says it.
   // INF-976 widens the first mate's check before a start to filing, read off the built-on work.
@@ -841,5 +845,9 @@ it("keeps the full authoring and handoff sources word for word", () => {
   // INF-7994 (the captain's "A tick the app draws on each part's row") asks careful review on each declared part's row, never as an option of another question,
   // and drops the first mate's filing for a part whose own question chose it.
   // The accepted plan-approval fix (INF-8032) treats notes as words in start_plan.
-  expect(hash(HANDOFF)).toBe("82b97465dcd9d16820bc02329bd9ceb094d139ce06b218e484b4e67c2902c77f");
+  // INF-8358's chosen fix narrows the closed-answer line from "then stop" to building nothing on its facts.
+  // INF-8804's approved plan has a planner give approved for a need on another part's code, and merged only with a why naming what outside must see the merge.
+  // INF-9056 (the captain: "one part still needs to offer that option") draws the careful review tick on a plan card of one part,
+  // and has a plan card that builds work without declaring parts ask careful review of a lone piece too.
+  expect(hash(HANDOFF)).toBe("7dbd22c4f99d7423002542f960841098417b22a222b414d9666dc20baf7ecd76");
 });

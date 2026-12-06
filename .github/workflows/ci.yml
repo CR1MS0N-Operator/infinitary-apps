@@ -16,7 +16,9 @@ name: ci
 # direction B); the check runs the same steps, so the longest of the jobs
 # sets its time instead of their sum. A change whose tests hold more measured
 # time than one part takes runs the parts past the first in one more job, one
-# machine per part, once the code checks have counted them (INF-5493).
+# machine per part (INF-5493): parts 2 to 4 start beside the others and each
+# ends after its install when the change needs fewer (INF-8593), and the code
+# checks count and start any part past those.
 # A version whose every path is a test, docs, the docs site, a release note or
 # the phone app
 # skips the build and the critical path (scripts/pr-paths.ts). The swept
@@ -99,9 +101,10 @@ concurrency:
 
 # The branch check's four jobs run on every pushed task branch and pull
 # request, including release notes, and each stops after its base step on a
-# branch built on a batch's version. A request runs the code checks and the
-# build; one that names branch_check runs the branch check as a push of its
-# branch does, and is what a diagnostic branch asks for when it needs it.
+# branch built on a batch's or a practice version. A request runs the code
+# checks and the build; one that names branch_check runs the branch check as a
+# push of its branch does, and is what a diagnostic branch asks for when it
+# needs it.
 # Full sweeps run only on a request: a push and a pull request name no
 # sweep, so those jobs skip at the job boundary.
 # Each test step ends at 30 minutes (INF-1083, the captain's choice for unit
@@ -113,23 +116,65 @@ jobs:
   # whose checks batch-pull-request.yml starts, a batch branch of this
   # repository itself into the default branch, which the swept batch checks
   # whole. Each starts on its own, with no `needs`, so none waits for another;
-  # only reached-tests-parts waits, for the code checks' count of its parts.
+  # only reached-tests-wide-parts waits, for the code checks' count of the
+  # parts past the ones that start at once.
   code-checks:
     if: ${{ !(github.event_name == 'pull_request' && startsWith(github.head_ref, 'infinitary-batch/') && github.event.pull_request.head.repo.full_name == github.repository && github.base_ref == github.event.repository.default_branch) }}
     name: ${{ github.event_name == 'pull_request' && 'Pull request · Code checks (Linux)' || github.event_name == 'push' && 'Branch push · Code checks (Linux)' || 'Manual request · Code checks (Linux)' }}
     # An outside contributor's pull request takes hosted Ubuntu before any variable.
     runs-on: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository && 'ubuntu-24.04' || fromJSON(vars.LINUX_QUEUES || '{}').typecheck || vars.LINUX_RUNNER || 'ubuntu-24.04' }}
     outputs:
-      # The parts of the tests a change reaches past the first, which
-      # reached-tests-parts runs; empty when they take one part.
+      # The parts of the tests a change reaches past REACH_PARTS_AT_ONCE,
+      # which reached-tests-wide-parts runs; empty when they take no more.
       reach-parts: ${{ steps.reach-parts.outputs.later }}
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      # A pull request's merge commit and its base parent, for the notes
+      # step, and a request's version and its parent.
+      - &pull-request-checkout
+        if: ${{ github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch' && !inputs.branch_check }}
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
-          # The pull request's merge commit and its base parent, for the notes
-          # step. A pushed branch has no merge commit, so it fetches every
-          # commit to find the one it left main at.
-          fetch-depth: ${{ (github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch' && !inputs.branch_check) && 2 || 0 }}
+          fetch-depth: 2
+      # A pushed branch has no merge commit, so it fetches main's whole
+      # history to find the commit it left main at, the batch branches the
+      # change's base reads, the release tags the notes step reads, stable
+      # and alpha alike (scripts/release-notes.ts reads an alpha's tag as
+      # where a stable was promoted from), and the pushed commit. It leaves
+      # out the repository's other branches, about a thousand task branches
+      # no step reads: on GitHub's machines a checkout of every branch took
+      # 27 to 41 seconds and this fetch 16. actions/checkout fetches every
+      # branch or a shallow history and takes no list of refs, and deepening
+      # its shallow checkout took 28 seconds, so this step fetches once with
+      # plain git. Each job of the branch check runs this same step.
+      - &branch-checkout
+        name: Check out the branch with main, the batches and the release tags
+        if: ${{ github.event_name == 'push' || github.event_name == 'workflow_dispatch' && inputs.branch_check }}
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          # A self-hosted machine may keep an earlier job's files here.
+          shopt -s dotglob
+          rm -rf -- ./*
+          git init -q .
+          git remote add origin "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY"
+          # The token rides this fetch alone, never the saved config, so no
+          # later step reads it from the checkout.
+          auth=$(printf 'x-access-token:%s' "$TOKEN" | base64 | tr -d '\n')
+          echo "::add-mask::$auth"
+          export GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0="http.$GITHUB_SERVER_URL/.extraheader" GIT_CONFIG_VALUE_0="AUTHORIZATION: basic $auth"
+          # Three tries, as actions/checkout makes, for a fetch the network drops.
+          for try in 1 2 3; do
+            if git -c protocol.version=2 fetch --no-tags --no-recurse-submodules origin "$GITHUB_SHA" \
+              '+refs/heads/main:refs/remotes/origin/main' \
+              '+refs/heads/infinitary-batch/*:refs/remotes/origin/infinitary-batch/*' \
+              '+refs/tags/v*:refs/tags/v*'; then
+              break
+            fi
+            [ "$try" = 3 ] && exit 1
+            sleep $((try * 10))
+          done
+          unset GIT_CONFIG_COUNT GIT_CONFIG_KEY_0 GIT_CONFIG_VALUE_0
+          git checkout -q --force -B "$GITHUB_REF_NAME" "$GITHUB_SHA"
       # Where the change starts, for the notes and phone flag steps here, and
       # the paths, reader and critical-path steps of the other two jobs, which
       # each find it the same way: the base parent of a pull request's merge
@@ -138,14 +183,15 @@ jobs:
       # branch built on a batch's version, as a held batch's repair is,
       # starts at the newest such version instead (INF-5379's plan, piece 2),
       # including an earlier version the batch's runs name after the batch
-      # moved on, and names it as the step's `batch` output. Every later step skips on
-      # it, so the check passes in about a minute: the batch's own run checks
-      # the branch with every change beside it once it joins, its release
-      # notes and phone contract flag included (batch-checks.yml's notes job;
-      # docs/testing.md, "A pushed branch"). The full checkout fetches every
-      # batch branch; a pull request's fetches none and asks for no earlier
-      # version, so it never skips. Plain git and the runner's Python, so it
-      # runs before anything is set up.
+      # moved on, or a practice version the batch line told it to rebuild on
+      # (INF-8389), and names it as the step's `batch` output. Every later
+      # step skips on it, so the check passes in about a minute: the batch's
+      # own run checks the branch with every change beside it once it joins,
+      # its release notes and phone contract flag included (batch-checks.yml's
+      # notes job; docs/testing.md, "A pushed branch"). The branch checkout
+      # fetches every batch branch; a pull request's fetches none and asks for
+      # no earlier or practice version, so it never skips. Plain git and the
+      # runner's Python, so it runs before anything is set up.
       - name: Find the change's base
         id: base
         if: ${{ (github.event_name != 'workflow_dispatch' || inputs.branch_check) }}
@@ -193,13 +239,16 @@ jobs:
         # Scope Node headers to this install, never to Electron rebuilds.
         env:
           NPM_PACKAGE_CONFIG_NODE_GYP_NODEDIR: ${{ env.INFINITARY_NODE_HEADERS }}
-      # How many parts the tests this change reaches take, each at most 900
-      # measured seconds (scripts/unit-repeats.ts, REACH_PART_SECONDS), so a
-      # wide change's reader step ends inside its limit on a slow machine as
-      # on a quick one (INF-5493). reached-tests runs the first part at once;
-      # this step names the others, which reached-tests-parts starts when
-      # this job ends. A few seconds, before the typecheck, so a typecheck
-      # or lint failure still lets every part run.
+      # How many parts the tests this change reaches take: as many of the
+      # first four as they fill with at least 120 measured seconds each
+      # (scripts/unit-repeats.ts, REACH_PART_FLOOR), and enough that each holds
+      # at most 900 (REACH_PART_SECONDS), so a wide change's reader step ends
+      # inside its limit on a slow machine as on a quick one (INF-5493).
+      # reached-tests and reached-tests-parts run
+      # the first four at once; this step names any past them, which
+      # reached-tests-wide-parts starts when this job ends. A few seconds,
+      # before the typecheck, so a typecheck or lint failure still lets every
+      # part run.
       - name: Count the parts of the tests a change reaches
         id: reach-parts
         if: ${{ (github.event_name != 'workflow_dispatch' || inputs.branch_check) && steps.base.outputs.batch == '' }}
@@ -223,10 +272,9 @@ jobs:
     # An outside contributor's pull request takes hosted Ubuntu before any variable.
     runs-on: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository && 'ubuntu-24.04' || fromJSON(vars.LINUX_QUEUES || '{}').typecheck || vars.LINUX_RUNNER || 'ubuntu-24.04' }}
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
-        with:
-          # As the code checks fetch, for the paths and reader steps.
-          fetch-depth: ${{ (github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch' && !inputs.branch_check) && 2 || 0 }}
+      # The code checks' two checkout steps, which say why.
+      - *pull-request-checkout
+      - *branch-checkout
       # The code checks' step, which says why.
       - name: Find the change's base
         id: base
@@ -268,7 +316,8 @@ jobs:
       # several Vitest runs one after another, each with fresh workers, so an
       # in-memory worker's memory stays inside this runner's (INF-4163).
       # A selection holding more measured time than one part runs here only
-      # its first part, and reached-tests-parts runs the others (INF-5493).
+      # its first part, and reached-tests-parts and reached-tests-wide-parts run
+      # the others (INF-5493).
       - name: Unit, integration and browser tests that read a changed file
         if: ${{ steps.base.outputs.batch == '' }}
         run: node scripts/unit-repeats.ts --reach --base "$CHANGE_BASE" --part 1 --run
@@ -290,10 +339,9 @@ jobs:
     # An outside contributor's pull request takes hosted Ubuntu before any variable.
     runs-on: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository && 'ubuntu-24.04' || fromJSON(vars.LINUX_QUEUES || '{}').typecheck || vars.LINUX_RUNNER || 'ubuntu-24.04' }}
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
-        with:
-          # As the code checks fetch, for the paths step.
-          fetch-depth: ${{ (github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch' && !inputs.branch_check) && 2 || 0 }}
+      # The code checks' two checkout steps, which say why.
+      - *pull-request-checkout
+      - *branch-checkout
       # The code checks' step, which says why.
       - name: Find the change's base
         id: base
@@ -335,31 +383,96 @@ jobs:
         timeout-minutes: 30
 
   # The parts past the first of the tests a change reaches, one machine per
-  # part, when the code checks counted more than one (INF-5493): a change to
-  # the shared orchestrator and forge files reached 334 files, which one
-  # machine ran in about 20 minutes and, on a slower one, not inside the
-  # step's 30. Each part finds the change's base and its selection as
-  # reached-tests does and runs the part the matrix names, failing if it
-  # counts the parts otherwise. It skips with the code checks, on a request
-  # that names no branch_check,
-  # on a branch built on a batch's version and on a change whose tests take
-  # one part, which is most.
+  # part (INF-5493): a change to the shared orchestrator and forge files
+  # reached 334 files, which one machine ran in about 20 minutes and, on a
+  # slower one, not inside the step's 30. Parts 2 to 4
+  # (scripts/unit-repeats.ts, REACH_PARTS_AT_ONCE) start beside the first,
+  # with no `needs` (INF-8593's velocity review, the captain's pick "Start
+  # later test parts together with part 1"): each finds the change's base,
+  # installs and counts the parts itself, and ends there when the version
+  # needs fewer, about a minute, as a change whose tests hold under 240
+  # measured seconds does (REACH_PART_FLOOR). It skips with
+  # reached-tests, and on a branch built on a batch's version stops after
+  # its base step.
   reached-tests-parts:
-    needs: code-checks
-    if: ${{ !cancelled() && needs.code-checks.outputs.reach-parts != '' }}
-    name: ${{ format('{0} · Tests a change reaches (Linux; part {1}/{2})', github.event_name == 'pull_request' && 'Pull request' || github.event_name == 'push' && 'Branch push' || 'Manual request', matrix.part, matrix.parts) }}
+    if: ${{ (github.event_name != 'workflow_dispatch' || inputs.branch_check) && !(github.event_name == 'pull_request' && startsWith(github.head_ref, 'infinitary-batch/') && github.event.pull_request.head.repo.full_name == github.repository && github.base_ref == github.event.repository.default_branch) }}
+    name: ${{ format('{0} · Tests a change reaches (Linux; part {1})', github.event_name == 'pull_request' && 'Pull request' || github.event_name == 'push' && 'Branch push' || 'Manual request', matrix.part) }}
     # An outside contributor's pull request takes hosted Ubuntu before any variable.
     runs-on: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository && 'ubuntu-24.04' || fromJSON(vars.LINUX_QUEUES || '{}').typecheck || vars.LINUX_RUNNER || 'ubuntu-24.04' }}
     strategy:
       # Every part runs, so one push shows each failing reader.
       fail-fast: false
       matrix:
+        part: [2, 3, 4]
+    steps:
+      # The code checks' two checkout steps, which say why.
+      - *pull-request-checkout
+      - *branch-checkout
+      # The code checks' step, which says why.
+      - name: Find the change's base
+        id: base
+        uses: ./.github/actions/change-base
+        with:
+          from: ${{ github.event_name == 'pull_request' && 'HEAD^1' || 'origin/main' }}
+      - uses: ./.github/actions/pnpm
+        if: ${{ steps.base.outputs.batch == '' }}
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        if: ${{ steps.base.outputs.batch == '' }}
+        with:
+          node-version: 24
+          cache: ${{ runner.environment == 'github-hosted' && 'pnpm' || '' }}
+      - uses: ./.github/actions/node-headers
+        if: ${{ steps.base.outputs.batch == '' }}
+      - uses: ./.github/actions/electron-download
+        if: ${{ steps.base.outputs.batch == '' }}
+      - run: pnpm install --frozen-lockfile
+        if: ${{ steps.base.outputs.batch == '' }}
+        # Scope Node headers to this install, never to Electron rebuilds.
+        env:
+          NPM_PACKAGE_CONFIG_NODE_GYP_NODEDIR: ${{ env.INFINITARY_NODE_HEADERS }}
+      # Whether this version's tests reach this machine's part; a version
+      # that needs fewer parts ends the job here, before Chromium and the
+      # test tools.
+      - name: Count the parts of the tests a change reaches
+        id: count
+        if: ${{ steps.base.outputs.batch == '' }}
+        env:
+          PART: ${{ matrix.part }}
+        run: node scripts/unit-repeats.ts --reach --base "$CHANGE_BASE" --needs-part "$PART"
+      # As reached-tests installs them, for the browser and integration
+      # files a part runs.
+      - uses: ./.github/actions/browser-chromium
+        if: ${{ steps.count.outputs.run == 'true' }}
+      - uses: ./.github/actions/linux-test-tools
+        if: ${{ steps.count.outputs.run == 'true' }}
+      # reached-tests's step, on this machine's part.
+      - name: Unit, integration and browser tests that read a changed file
+        if: ${{ steps.count.outputs.run == 'true' }}
+        env:
+          PART: ${{ matrix.part }}
+        run: node scripts/unit-repeats.ts --reach --base "$CHANGE_BASE" --part "$PART" --run
+        timeout-minutes: 30
+
+  # The parts past REACH_PARTS_AT_ONCE of the tests a change reaches, when
+  # the code checks counted more (INF-5493), one machine per part. Each runs
+  # the part its matrix names, failing if it counts the parts otherwise. It
+  # skips with the code checks, on a request that names no branch_check, on
+  # a branch built on a batch's version and on a change whose tests the
+  # parts above hold, which is nearly all.
+  reached-tests-wide-parts:
+    needs: code-checks
+    if: ${{ !cancelled() && needs.code-checks.outputs.reach-parts != '' }}
+    name: ${{ format('{0} · Tests a change reaches (Linux; part {1}/{2})', github.event_name == 'pull_request' && 'Pull request' || github.event_name == 'push' && 'Branch push' || 'Manual request', matrix.part, matrix.parts) }}
+    # An outside contributor's pull request takes hosted Ubuntu before any variable.
+    runs-on: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository && 'ubuntu-24.04' || fromJSON(vars.LINUX_QUEUES || '{}').typecheck || vars.LINUX_RUNNER || 'ubuntu-24.04' }}
+    strategy:
+      fail-fast: false
+      matrix:
         include: ${{ fromJSON(needs.code-checks.outputs.reach-parts) }}
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
-        with:
-          # As the code checks fetch, for the reader step.
-          fetch-depth: ${{ (github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch' && !inputs.branch_check) && 2 || 0 }}
+      # The code checks' two checkout steps, which say why.
+      - *pull-request-checkout
+      - *branch-checkout
       # The code checks' step, which says why.
       - name: Find the change's base
         id: base
@@ -404,10 +517,9 @@ jobs:
     # An outside contributor's pull request takes hosted Ubuntu before any variable.
     runs-on: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository && 'ubuntu-24.04' || fromJSON(vars.LINUX_QUEUES || '{}').typecheck || vars.LINUX_RUNNER || 'ubuntu-24.04' }}
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
-        with:
-          # As the code checks fetch, for the paths and critical-path steps.
-          fetch-depth: ${{ (github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch' && !inputs.branch_check) && 2 || 0 }}
+      # The code checks' two checkout steps, which say why.
+      - *pull-request-checkout
+      - *branch-checkout
       # The code checks' step, which says why.
       - name: Find the change's base
         id: base

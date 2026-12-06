@@ -209,3 +209,74 @@ test("saves every file of a folded card into one new Downloads folder named for 
     await launched.close();
   }
 });
+
+/**
+ * INF-9315 part 1: after closing a card with files, opening it again as a past
+ * card still draws its file rows (folding at five with Show all and Save all),
+ * and bytes move to Downloads only on Save / Save all through `inf:cards:file`.
+ */
+test("saves and opens files from a closed past card by keys", async () => {
+  const launched = await launchApp({ scenarios: [cardFilesPack], withMockProvider: true });
+  try {
+    const { app, page, userDataDir } = launched;
+    await recordOpens(launched);
+    const downloads = await app.evaluate(({ app: electron }) => electron.getPath("downloads"));
+    const input = promptInput(page);
+    await input.fill(`${SPAWN_PROMPT_MARKER} ${CARD_FILES_PACK_PROMPT_MARKER}`);
+    await input.press("Enter");
+    await expect(cardBody(page, CARD_FILES_PACK_TITLE).locator("body")).toBeVisible();
+
+    const card = shownCard(page, CARD_FILES_PACK_TITLE);
+    await expect(card.locator("[data-card-key]")).toBeVisible();
+    const cardId = await page.evaluate(
+      (title) =>
+        window.infinitary.cards.list().then((list) => list.find((c) => c.title === title)?.id),
+      CARD_FILES_PACK_TITLE,
+    );
+    expect(cardId).toBeTruthy();
+
+    // Close the note without saving anything; nothing has moved to Downloads.
+    await card.getByRole("button", { name: /^(Done|Got it)$/ }).click();
+    await expect(card).toHaveCount(0);
+    const before = new Set(existsSync(downloads) ? readdirSync(downloads) : []);
+    expect(existsSync(join(downloads, CARD_FILE_LETTER.name))).toBe(false);
+
+    // Reopen as a past card and verify folded rows, Save -> Open, and Save all.
+    await page.evaluate((id) => window.infinitary.cards.showPast(id), cardId as string);
+    await expect(page.locator(`[data-past-card="${cardId}"]`)).toBeVisible();
+    const pastCard = page.locator("[data-past-strip]").locator("xpath=../..");
+    const rows = pastCard.locator("[data-card-file]");
+    await expect(rows).toHaveCount(3);
+    const firstRow = rows.first();
+    const save = firstRow.getByRole("button");
+    await expect(save).toHaveText(CARD_FILE_WORDS.save);
+    await pressKey(save, "Enter");
+    await expect(firstRow).toHaveAttribute("data-card-file-state", "saved");
+    await expect(save).toHaveText(CARD_FILE_WORDS.open);
+    const saved = join(downloads, CARD_FILE_LETTER.name);
+    expect(sha256(readFileSync(saved))).toBe(sha256(CARD_FILE_LETTER.bytes));
+    await pressKey(save, "Enter");
+    await expect.poll(() => opens(launched)).toEqual([realpathSync(saved)]);
+
+    const count = pastCard.locator("[data-card-files-count]");
+    await expect(count).toContainText(cardFilesMoreWords(2));
+    const saveAll = count.getByRole("button", { name: CARD_FILE_WORDS.saveAll, exact: true });
+    await focusOn(saveAll, { focusVisible: true });
+    await pressKey(saveAll, "Enter");
+    await expect(count).toHaveAttribute("data-card-files-save-state", "saved");
+
+    const taskId = cardFileTask((await firstRow.getAttribute("data-card-file")) ?? "");
+    const taskTitle = readSavedData(
+      userDataDir,
+      (db) => new TaskStore(db).get(taskId ?? "")?.title,
+    );
+    const named = downloadsFolderName(taskTitle ?? "");
+    const folder = join(downloads, named);
+    expect(
+      readdirSync(downloads).filter((name) => !before.has(name) && name !== CARD_FILE_LETTER.name),
+    ).toEqual([named]);
+    expect(readdirSync(folder).sort()).toEqual(CARD_FILES_PACK.map((file) => file.name).sort());
+  } finally {
+    await launched.close();
+  }
+});

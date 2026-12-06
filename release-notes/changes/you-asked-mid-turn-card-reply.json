@@ -1,0 +1,14 @@
+{
+  "entries": [
+    {
+      "id": "you-asked-mid-turn-card-reply",
+      "kind": "fix",
+      "area": "cards",
+      "title": "Cards quote your card reply even when it arrived mid-turn",
+      "body": "When you replied under a card while the first mate was already handling a crewmate's report, work started from your reply could be linked to that earlier report instead, making the card's You asked line quote an unrelated request. The app now asks the first mate to name which source new work answers in that situation and reads the card-reply record when building the You asked line, fixing existing chains too.",
+      "noPicture": "The You asked line's appearance did not change; only which message it selects when a reply arrived mid-turn changed.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

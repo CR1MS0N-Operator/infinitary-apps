@@ -1,0 +1,7 @@
+{
+  "modelChoiceReviewAway": "Das Review ging an einen anderen Anbieter als den des Erstellers; {model} wurde übergangen, obwohl es mehr Kontingent übrig hatte.",
+  "modelChoiceReviewKept": "{model}, das Modell des anderen Anbieters auf dieser Stufe, hatte noch {floor} % oder weniger, deshalb blieb das Review beim Anbieter des Erstellers.",
+  "modelChoiceReviewKeptCredits": "{model}, das Modell des anderen Anbieters auf dieser Stufe, hatte sein Kontingent aufgebraucht und hätte Guthaben verbraucht, deshalb blieb das Review beim Anbieter des Erstellers.",
+  "modelReasonReviewKept": "Review von {task} beim Anbieter des Erstellers",
+  "modelReasonReviewKeptUnnamed": "Review beim Anbieter des Erstellers"
+}

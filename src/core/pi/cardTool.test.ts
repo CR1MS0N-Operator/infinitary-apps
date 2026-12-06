@@ -421,17 +421,21 @@ describe("createEmitCardTool", () => {
     );
     const { deps: _deps, ...sixOfSeven } = RISK;
     await expect(tool.execute("t2", { ...card, risk: sixOfSeven })).rejects.toThrow(
-      /Card refused: risk\.deps is missing or not right/,
+      /Card refused: risk\.deps is required \(an object\)\./,
     );
     await expect(
       tool.execute("t3", { ...card, risk: { ...RISK, undo: { level: "huge", why: "x" } } }),
-    ).rejects.toThrow(/Card refused: risk\.undo\.level is missing or not right/);
+    ).rejects.toThrow(
+      /Card refused: risk\.undo\.level is "huge"; use one of: "low", "medium", "high"\./,
+    );
     await expect(
       tool.execute("t4", {
         ...card,
         risk: { ...RISK, blast: { level: "low", why: "x".repeat(RISK_WHY_MAX + 1) } },
       }),
-    ).rejects.toThrow(/Card refused: risk\.blast\.why is missing or not right/);
+    ).rejects.toThrow(
+      /Card refused: risk\.blast\.why is 101 characters, and at most 100 characters pass\./,
+    );
     expect(onCard).not.toHaveBeenCalled();
     await tool.execute("t5", {
       ...card,
@@ -844,6 +848,42 @@ it("carries the first mate's folder flag on an open effect to projects, and refu
   expect(onCard).toHaveBeenCalledOnce();
 });
 
+// A user's report: a card's sign-in naming GitHub by its kind, "github", opened
+// GitHub Enterprise's key form for https://github/settings/tokens/new.
+it("sends a card's GitHub sign-in named by its kind as github.com, and refuses one that names no sign-in", async () => {
+  const onCard = vi.fn((_card: EmittedCard) => "card-fm-1");
+  const tool = piToolOf(
+    createEmitCardTool(onCard, undefined, { role: "firstmate" }),
+  ) as unknown as AnyTool;
+  const ask = (signIn: string) => ({
+    title: "Sign in to GitHub",
+    body: "<p>The crew needs your GitHub sign-in to open pull requests.</p>",
+    actions: [
+      { id: "not-now", label: "Not now" },
+      {
+        id: "sign-in",
+        label: "Sign in",
+        default: true,
+        effect: { kind: "open", target: "projects", sign_in: signIn },
+      },
+    ],
+  });
+  await tool.execute("t1", ask("GitHub"));
+  await tool.execute("t2", ask("github-enterprise:code.example.com"));
+  expect(onCard.mock.calls.map((call) => call[0]?.actions?.[1]?.effect)).toEqual([
+    { kind: "open", target: "projects", signIn: "github.com" },
+    {
+      kind: "open",
+      target: "projects",
+      signIn: "github-enterprise:code.example.com",
+    },
+  ]);
+  await expect(tool.execute("t3", ask("my GitHub account"))).rejects.toThrow(
+    'sign_in "my GitHub account" names no sign-in',
+  );
+  expect(onCard).toHaveBeenCalledTimes(2);
+});
+
 // INF-1849 piece 2: the crewmate's word that a saved sign-in did not sign its page in.
 it("carries saved_failed inside browser_handoff, and browser_sign_in beside it, to the declared handoff", async () => {
   const onCard = vi.fn((_card: DeclaredCardInput) => "card-1");
@@ -892,4 +932,65 @@ it("carries saved_failed inside browser_handoff, and browser_sign_in beside it, 
   });
   expect(onCard.mock.calls[1]?.[0]?.browserHandoff).not.toHaveProperty("signIn");
   expect(onCard).toHaveBeenCalledTimes(3);
+});
+
+// INF-8894's approved plan, part 3: a crewmate's card opens an account's
+// allowance reader sheet filled in with the reader it wrote, and only the
+// captain's Save sets it (docs/quota.md, "Offering a reader").
+it("opens a crewmate's reader in its account's allowance reader sheet, and refuses one that names no account or another target", async () => {
+  const onCard = vi.fn((_card: EmittedCard) => "card-t1-1");
+  const tool = piToolOf(createEmitCardTool(onCard)) as unknown as AnyTool;
+  const command = "sh ~/kept/hub-allowance.sh";
+  const card = (effect: Record<string, unknown>) => ({
+    title: "Your hub reports 62% of its weekly allowance left",
+    body: "<p>The reader I wrote read one weekly window, 62% left.</p>",
+    actions: [
+      { id: "review", label: "Review the reader", default: true, effect },
+      { id: "not-now", label: "Not now", declines: true },
+    ],
+  });
+  await tool.execute(
+    "t1",
+    card({
+      kind: "open",
+      target: "subscriptions",
+      reader_account: "acct_claude_hub",
+      reader_command: command,
+    }),
+  );
+  expect(onCard.mock.calls[0]?.[0]?.actions?.[0]?.effect).toEqual({
+    kind: "open",
+    target: "subscriptions",
+    item: "reader:acct_claude_hub",
+    readerCommand: command,
+  });
+  await expect(
+    tool.execute("t2", card({ kind: "open", target: "subscriptions", reader_command: command })),
+  ).rejects.toThrow("reader_account and reader_command go together");
+  await expect(
+    tool.execute(
+      "t3",
+      card({
+        kind: "open",
+        target: "settings",
+        reader_account: "acct_claude_hub",
+        reader_command: command,
+      }),
+    ),
+  ).rejects.toThrow("with target subscriptions");
+  expect(onCard).toHaveBeenCalledOnce();
+});
+
+// INF-9094 part 4: oversized card body prints its measured length beside the 64 KB limit.
+it("prints the body's character count beside the 64 KB limit when a card body is too large", async () => {
+  const onCard = vi.fn((_card: DeclaredCardInput) => "card-1");
+  const tool = bindTool(EMIT_CARD_TOOL, { onCard, taskId: "t1" });
+  const oversized = `<p>${"a".repeat(66_000)}</p>`;
+  await expect(
+    tool.run({
+      title: "Oversized note",
+      body: oversized,
+    }),
+  ).rejects.toThrow("66,007 characters, over the 65,536-character (64 KB) limit");
+  expect(onCard).not.toHaveBeenCalled();
 });

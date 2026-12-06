@@ -14,6 +14,7 @@ import { launchSignedInClaude } from "./claudeAccount";
 import { NO_CLAUDE_LOGIN_USER } from "./claudeSeat";
 import type { LaunchedApp, LaunchOptions } from "./launch";
 import { mainProcessSettled } from "./mainProcess";
+import { claudeFolderIdentity } from "./mockClaudeClient";
 import { MOCK_KEY_PROVIDER_ID, mockProviderOverrideModelsJson } from "./mockModels";
 
 /**
@@ -39,14 +40,12 @@ export const FIRSTMATE_MODEL_KEY = `${MOCK_KEY_PROVIDER_ID}/~openai/gpt-luna-lat
 /**
  * The two accounts. The Firstmate's runtime reads the app-scoped
  * models.json that points OpenRouter at the mock provider. The Claude
- * account is vault bookkeeping only; its login lives in HOME/.claude
- * (CD-1=B).
+ * account's vault directory holds the record naming its own folder,
+ * written with the login in it (`claudeOwnFolderHome`).
  */
-function seedAccounts(userDataDir: string): void {
-  seedAccountStore(userDataDir, "anthropic-claude", CLAUDE_CREW_ACCOUNT, {
-    recursive: true,
-    mode: 0o700,
-  });
+function seedAccounts(userDataDir: string, other?: OtherClaude): void {
+  for (const id of [CLAUDE_CREW_ACCOUNT, ...(other ? [other.id] : [])])
+    seedAccountStore(userDataDir, "anthropic-claude", id, { recursive: true, mode: 0o700 });
 
   seedAccountStore(userDataDir, MOCK_KEY_PROVIDER_ID, FIRSTMATE_ACCOUNT, {
     recursive: true,
@@ -78,11 +77,30 @@ function seedAccounts(userDataDir: string): void {
         enabled: true,
         createdAt: Date.parse("2026-08-02T00:00:00Z"),
       },
+      ...(other
+        ? [
+            {
+              id: other.id,
+              providerId: "anthropic-claude",
+              kind: "subscription_oauth",
+              label: other.label,
+              enabled: true,
+              createdAt: Date.parse("2026-08-03T00:00:00Z"),
+            },
+          ]
+        : []),
     ],
-    {},
+    // With a second Claude account, crew work starts on the first one.
+    other ? { "anthropic-claude": CLAUDE_CREW_ACCOUNT } : {},
     { mode: 0o600 },
   );
 }
+
+/**
+ * A second Claude account, signed in inside its own folder, with
+ * `percentRemaining` of its session allowance left.
+ */
+export type OtherClaude = { id: string; label: string; percentRemaining: number };
 
 /** The crew's Claude session allowance as the fixture reads it, and its credits past it. */
 export type ClaudeAllowance = { percentRemaining: number; credits?: QuotaCreditsView };
@@ -95,6 +113,7 @@ function writeQuotaFixture(
   now: number,
   catalog?: CatalogModelView[],
   allowance: ClaudeAllowance = { percentRemaining: 80 },
+  other?: OtherClaude,
 ): string {
   const dir = scratchDir("infinitary-quota-fixture-");
   if (catalog)
@@ -103,6 +122,25 @@ function writeQuotaFixture(
       JSON.stringify({ generatedAt: new Date(now).toISOString(), models: catalog }),
     );
   const HOUR = 3600 * 1000;
+  const row = (accountId: string, accountLabel: string, percentRemaining: number) => ({
+    provider: "claude",
+    label: "Claude",
+    accountId,
+    accountLabel,
+    status: "ok",
+    stale: false,
+    windows: [
+      {
+        id: "five_hour",
+        label: "session",
+        percentRemaining,
+        pace: "behind",
+        resetText: "resets 6pm",
+        resetsAtMs: now + 2 * HOUR,
+        windowSeconds: 18_000,
+      },
+    ],
+  });
   writeFileSync(
     join(dir, "snapshot.json"),
     JSON.stringify({
@@ -110,25 +148,10 @@ function writeQuotaFixture(
       fetchedAt: now,
       providers: [
         {
-          provider: "claude",
-          label: "Claude",
-          accountId: CLAUDE_CREW_ACCOUNT,
-          accountLabel: "kun@example.com",
-          status: "ok",
-          stale: false,
-          windows: [
-            {
-              id: "five_hour",
-              label: "session",
-              percentRemaining: allowance.percentRemaining,
-              pace: "behind",
-              resetText: "resets 6pm",
-              resetsAtMs: now + 2 * HOUR,
-              windowSeconds: 18_000,
-            },
-          ],
+          ...row(CLAUDE_CREW_ACCOUNT, "kun@example.com", allowance.percentRemaining),
           ...(allowance.credits ? { credits: allowance.credits } : {}),
         },
+        ...(other ? [row(other.id, other.label, other.percentRemaining)] : []),
       ],
     }),
   );
@@ -136,22 +159,18 @@ function writeQuotaFixture(
 }
 
 /**
- * The login the machine's Claude config names: an account in an
+ * The login the crew account's own folder names: an account in an
  * organisation. A spec swaps it between launches to change the login the
- * app reads at boot, as signing in to another account in Claude Code does.
+ * app reads at boot, as signing in to another account inside that folder
+ * does.
  */
 export function signedInAs(account: string): (homeDir: string) => void {
   return (homeDir) =>
-    writeFileSync(
-      join(homeDir, ".claude.json"),
-      JSON.stringify({
-        oauthAccount: {
-          accountUuid: account,
-          organizationUuid: "org-shipyard",
-          emailAddress: "kun@example.com",
-        },
-      }),
-    );
+    claudeFolderIdentity(homeDir, CLAUDE_CREW_ACCOUNT, {
+      accountUuid: account,
+      organizationUuid: "org-shipyard",
+      email: "kun@example.com",
+    });
 }
 
 /**
@@ -179,11 +198,13 @@ export async function launchClaudeCrew(
     catalog?: CatalogModelView[];
     /** The Claude account's session allowance and credits; absent, 80% left. */
     allowance?: ClaudeAllowance;
+    /** A second Claude account; crew work then starts on the first. */
+    otherClaude?: OtherClaude;
   } = {},
 ): Promise<LaunchedApp> {
   const userDataDir = options.userDataDir ?? scratchDir("infinitary-e2e-");
   const relaunch = existsSync(join(userDataDir, "accounts", "registry.json"));
-  if (!relaunch) seedAccounts(userDataDir);
+  if (!relaunch) seedAccounts(userDataDir, options.otherClaude);
   const launched = await launchSignedInClaude(CLAUDE_CREW_ACCOUNT, {
     ...(options.reuseMockProvider
       ? { reuseMockProvider: options.reuseMockProvider }
@@ -203,6 +224,7 @@ export async function launchClaudeCrew(
         Date.now(),
         options.catalog,
         options.allowance,
+        options.otherClaude,
       ),
     },
   });

@@ -142,3 +142,8 @@ export function stepSelection(count: number, selected: number, step: 1 | -1): nu
   if (selected < 0) return step === 1 ? 0 : count - 1;
   return (selected + step + count) % count;
 }
+
+/** A removed selection must not let Enter activate the row that took its place. */
+export function selectedSearchIndex(ids: readonly string[], selected: string | null): number {
+  return selected === null ? (ids.length === 0 ? -1 : 0) : ids.indexOf(selected);
+}

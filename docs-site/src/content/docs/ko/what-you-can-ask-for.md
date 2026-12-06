@@ -1,5 +1,29 @@
 ---
-source: 16b2c5123e362abc
+source:
+  start:
+    "5750201927aca9d7"
+  "#a-change-to-a-project":
+    "89232d6daceb8748"
+  "#a-question-answered":
+    "874d102d02fd1a48"
+  "#a-plan-before-building":
+    "cf8a5a58fd5cc4fc"
+  "#research":
+    "906ba319089d713f"
+  "#a-schedule":
+    "09b345b0f338b280"
+  "#a-panel":
+    "77e772fef5b107b7"
+  "#a-subject-learned-across-days":
+    "7c1f1eb180129934"
+  "#a-small-project-for-fun":
+    "6bc246a97c6ec24d"
+  "#a-look-at-a-computer-under-strain":
+    "902958c7348accca"
+  "#a-job-kept-running":
+    "cc1604b082ef3e64"
+  "#the-guidance-behind-these":
+    "13640fdeeae2b303"
 title: 요청할 수 있는 일
 description: 일등항해사와 선원들이 맡는 요청의 종류와, 각각의 예시와 돌아오는 결과예요.
 ---
@@ -81,7 +105,7 @@ description: 일등항해사와 선원들이 맡는 요청의 종류와, 각각�
 
 "고양이가 떨어지는 물고기를 잡는 작은 게임을 만들어 줘."
 
-일등항해사가 그것을 별도의 프로젝트로 설정하고, 카드에서 **프로젝트 추가**를 누르게 해요.
+일등항해사가 그것을 별도의 프로젝트로 준비하고, 요청한 작업을 제목에 앞세우고 추천 설정을 한 줄로 접은 카드에서 **시작**을 누르게 해요.
 프로젝트를 이 컴퓨터에 두고, 끝난 일은 묻지 않고 병합하자고 제안해요.
 선원은 설치 없이 열리는 평범한 웹 페이지로 만들어요.
 먼저 게임을 해 본 다음, 사진과 **열기** 버튼이 있는 알림을 가져와요.

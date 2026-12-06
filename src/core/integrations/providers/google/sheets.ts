@@ -3,7 +3,7 @@ import { z } from "zod";
 import type { IntegrationActionSpec, IntegrationAnswer } from "../../binding";
 import { googleFileScope, newGoogleFileScope } from "../../scopes";
 import { answer, DRIVE_READ_CHARS, fileIdSchema } from "./drive";
-import type { GoogleTool } from "./mcp";
+import { GoogleAsksToConfirm, type GoogleTool } from "./mcp";
 
 /**
  * Sheets on the Google row (docs/integrations.md, "Google"; INF-6447 piece
@@ -213,8 +213,9 @@ export async function runSheetsAction(
         link: typeof made.viewUrl === "string" ? made.viewUrl : sheetLink(id),
         ...(v.folder ? { folder: v.folder } : {}),
       };
-      // The sheet now exists: a later step that fails, or that Google stops to
-      // ask about, is answered beside it, since asking again would make a second sheet.
+      // The sheet now exists: a later step that fails is answered beside it. One
+      // Google stops to ask about goes to the captain, and the retry their answer
+      // runs takes create_file's answer from this run (`GoogleRun`), so it makes no second sheet.
       try {
         if (v.tabs) {
           const first = contentOf(
@@ -249,6 +250,7 @@ export async function runSheetsAction(
           await setCells(sheets, id, tab ? `${quotedTab(tab)}!A1` : "A1", v.rows, "typed");
         }
       } catch (error) {
+        if (error instanceof GoogleAsksToConfirm) throw error;
         return answer({
           ...named,
           // i18n-exempt: words served to the crew, which stay English

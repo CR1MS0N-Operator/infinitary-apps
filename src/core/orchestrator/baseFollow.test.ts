@@ -9,7 +9,7 @@ import { LEFT_OUT_WORDS } from "../batches/combine";
 import { openInMemoryDatabase } from "../storage/db";
 import { seedTask } from "../tasks/seedTask";
 import { TaskService } from "../tasks/taskService";
-import { approvedChangeBase, followBase, recordedBases } from "./baseFollow";
+import { approvedBaseCandidates, approvedChangeBase, followBase } from "./baseFollow";
 import { lineageFacts } from "./checkChangeTool";
 import { renderRepairAssessmentBrief } from "./intentBrief";
 import { unaccountedPaths } from "./mergeAuthorization";
@@ -213,7 +213,7 @@ describe("following the part under it", () => {
     };
     const read = await lineageFacts(facts.repo, {
       ...question,
-      recordedBases: [facts.newer, facts.first],
+      builtOn: [facts.newer, facts.first],
     });
     if (!read.known) throw new Error(read.why);
     expect(read.baseInTo).toBe(true);
@@ -227,13 +227,12 @@ describe("following the part under it", () => {
   });
 
   // The captain's answer on the review's question: the repair's independent assessment
-  // starts from the version the part was approved on, worked out when it is commissioned.
+  // starts from the version the part was approved on.
   it("briefs a repair's assessment with the approved change read from the version the part was built on", async () => {
     const facts = chain();
     const { tasks, later } = setup(facts);
-    const recorded = recordedBases(tasks, tasks.get(later.id)!, facts.newer);
+    const recorded = approvedBaseCandidates(tasks, later);
     expect(recorded).toEqual([facts.first]);
-    expect(recordedBases(tasks, tasks.get(later.id)!, facts.second)).toBeUndefined();
     const approvedBase = await approvedChangeBase(facts.repo, facts.second, facts.newer, recorded);
     expect(approvedBase).toBe(facts.first);
     const brief = renderRepairAssessmentBrief({

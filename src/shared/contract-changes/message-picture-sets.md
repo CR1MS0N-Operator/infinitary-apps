@@ -5,4 +5,4 @@ The first four ride with the words; a crewmate gets the rest as copies in its ta
 An older home refuses a request with more than four pictures, so a view hands more than four only while its home's welcome lists this change (the view's `thisMac.pictureSets`), and keeps four otherwise.
 A view sends such a request longer than a frame to such a home as several: a `stage` frame per long string naming the request's id, then the request marked `staged` naming each by key (`docs/connection.md`, "A request longer than a frame"); the home puts them back before reading it.
 A view refuses a request whose frame would pass the limit to a home that does not list the change, before sending anything.
-The phone keeps four per message until it offers the larger set.
+The phone offers the larger set the same way, only while its home's welcome lists this change (`docs/ios.md`, "Talk and tasks").

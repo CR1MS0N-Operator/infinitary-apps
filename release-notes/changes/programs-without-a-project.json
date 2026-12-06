@@ -1,0 +1,17 @@
+{
+  "entries": [
+    {
+      "id": "programs-without-a-project",
+      "kind": "improvement",
+      "area": "crewmates",
+      "title": "Work that splits into parts runs in parts outside a project, and on the model you named",
+      "body": "A crewmate can now split work into parts that run side by side even when the task belongs to no project. When you name a model for a task, its parts can run on that same model without asking you again. Where parts cannot run, in your personal workspace or with the Programs runbook off, the crewmate is told why and does the parts itself.",
+      "noPicture": "The change is in which crewmates may split work into parts and on which model; no view changes.",
+      "noDocsSite": "The Runbooks page says only what Programs does, not where parts run or on which model, so it stays true.",
+      "provenance": {
+        "origin": "change"
+      }
+    }
+  ],
+  "exclusions": []
+}

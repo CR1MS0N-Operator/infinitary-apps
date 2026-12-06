@@ -111,6 +111,111 @@ describe("a computer's sign-ins view", () => {
       signIns.dispose();
     }
   });
+  // INF-8894's approved plan, part 2: an older computer would drop a custom
+  // connection's allowance reader and save the connection without it.
+  it("forwards an allowance reader only to a computer listing that change", async () => {
+    const changes: string[] = [];
+    const ask = vi.fn(async () => ({ listed: [] }));
+    const signIns = new DeviceSignIns({
+      devices: () => [MINI],
+      work: {
+        ask,
+        onWorkDevice: () => () => {},
+        inReach: () => true,
+        version: () => ({ contract: PROTOCOL_VERSION, takesWork: true, changes: [...changes] }),
+      },
+      emit: () => {},
+      broadcastEvent: () => {},
+    });
+    try {
+      const tokenCommand = { command: "company-token --audience claude", refreshSeconds: 300 };
+      const withReader = [{ tokenCommand, allowanceReader: "~/bin/hub-allowance" }];
+      await expect(
+        signIns.custom(MINI.id, "inf:sign-ins:custom-connect", withReader),
+      ).rejects.toThrow("before saving an allowance reader");
+      expect(ask).not.toHaveBeenCalled();
+      await expect(
+        signIns.custom(MINI.id, "inf:sign-ins:custom-connect", [{ tokenCommand }]),
+      ).resolves.toEqual({ listed: [] });
+      changes.push("custom-allowance-reader");
+      await expect(
+        signIns.custom(MINI.id, "inf:sign-ins:custom-connect", withReader),
+      ).resolves.toEqual({ listed: [] });
+      expect(ask).toHaveBeenLastCalledWith(MINI.id, "inf:sign-ins:custom-connect", withReader);
+      expect(ask).toHaveBeenCalledTimes(2);
+    } finally {
+      signIns.dispose();
+    }
+  });
+  // INF-8364's plan, part 2: a computer from before refuses a second model check while one
+  // runs, so the home sends it one at a time; a computer with the change takes them at once.
+  it("sends a computer's custom model checks one at a time unless it lists the change", async () => {
+    const changes: string[] = [];
+    const answers: (() => void)[] = [];
+    const asked: string[] = [];
+    const view = {
+      draftId: "draft-1",
+      label: "Gateway",
+      baseUrl: "https://gateway.example.test/v1",
+      mode: "public",
+      protocol: "openai-completions",
+      keyPresent: true,
+      noKey: false,
+      headers: [],
+      enabled: false,
+      allowStorageDefault: false,
+      certificates: [],
+      models: [],
+    };
+    const ask = vi.fn(
+      (_deviceId: string, _channel: string, args: unknown[]) =>
+        new Promise((resolve) => {
+          asked.push(String(args[1]));
+          answers.push(() => resolve(view));
+        }),
+    );
+    const signIns = new DeviceSignIns({
+      devices: () => [MINI],
+      work: {
+        ask,
+        onWorkDevice: () => () => {},
+        inReach: () => true,
+        version: () => ({ contract: PROTOCOL_VERSION, takesWork: true, changes: [...changes] }),
+      },
+      emit: () => {},
+      broadcastEvent: () => {},
+    });
+    const settle = async () => {
+      for (let i = 0; i < 10; i++) await Promise.resolve();
+    };
+    try {
+      const checks = ["alpha", "beta", "gamma"].map((model) =>
+        signIns.custom(MINI.id, "inf:sign-ins:custom-check", ["draft-1", model]),
+      );
+      await settle();
+      expect(asked).toEqual(["alpha"]);
+      answers.shift()?.();
+      await settle();
+      expect(asked).toEqual(["alpha", "beta"]);
+      answers.shift()?.();
+      await settle();
+      answers.shift()?.();
+      await expect(Promise.all(checks)).resolves.toHaveLength(3);
+      expect(asked).toEqual(["alpha", "beta", "gamma"]);
+
+      changes.push("custom-checks-at-once");
+      asked.length = 0;
+      const atOnce = ["delta", "epsilon"].map((model) =>
+        signIns.custom(MINI.id, "inf:sign-ins:custom-check", ["draft-1", model]),
+      );
+      await settle();
+      expect(asked).toEqual(["delta", "epsilon"]);
+      for (const answer of answers.splice(0)) answer();
+      await expect(Promise.all(atOnce)).resolves.toHaveLength(2);
+    } finally {
+      signIns.dispose();
+    }
+  });
   // INF-4275: an older computer cannot save Keep going on credits, so the home never sends it.
   it("sends Keep going on credits only to a computer that lists the change, for an account it has", async () => {
     const changes: string[] = [];
@@ -160,6 +265,86 @@ describe("a computer's sign-ins view", () => {
       expect(ask.mock.calls.filter(([, channel]) => channel === "inf:sign-ins:keep-going")).toEqual(
         [[MINI.id, "inf:sign-ins:keep-going", [{ accountId: "acct-codex", on: true }]]],
       );
+    } finally {
+      signIns.dispose();
+    }
+  });
+  // The reader-claude-access part of the approved hub allowance plan: a
+  // computer that runs work keeps and runs the allowance reader of its own
+  // Claude Code access account, and receives the command only once it lists
+  // the change.
+  it("sends an allowance reader only to a computer that lists the change, for an account it has", async () => {
+    const changes: string[] = [];
+    const ask = vi.fn(async (_deviceId: string, channel: string) =>
+      channel === "inf:sign-ins:list"
+        ? {
+            providers: [],
+            accounts: [
+              {
+                id: "acct-hub",
+                providerId: "anthropic-claude",
+                kind: "subscription_oauth",
+                label: "Claude",
+                enabled: true,
+                connected: true,
+                pinned: false,
+                createdAt: 1,
+                access: "claude-settings",
+              },
+            ],
+            quota: null,
+          }
+        : channel === "inf:sign-ins:allowance-reader-check"
+          ? { ok: false, reason: "reader_timeout" }
+          : { ok: true },
+    );
+    const signIns = new DeviceSignIns({
+      devices: () => [MINI],
+      work: {
+        ask,
+        onWorkDevice: () => () => {},
+        inReach: () => true,
+        version: () => ({ contract: PROTOCOL_VERSION, takesWork: true, changes: [...changes] }),
+      },
+      emit: () => {},
+      broadcastEvent: () => {},
+    });
+    const sent = () =>
+      ask.mock.calls.filter(([, channel]) => channel.startsWith("inf:sign-ins:allowance-reader"));
+    try {
+      await signIns.refresh(MINI.id);
+      expect(signIns.view()[0]?.allowanceReader).toBe(false);
+      await expect(signIns.setAllowanceReader(MINI.id, "acct-hub", "hub-usage")).rejects.toThrow(
+        "Update Infinitary on Mac mini to read an allowance there.",
+      );
+      await expect(signIns.checkAllowanceReader(MINI.id, "hub-usage")).rejects.toThrow(
+        "Update Infinitary on Mac mini to read an allowance there.",
+      );
+      expect(sent()).toEqual([]);
+      changes.push("allowance-reader");
+      expect(signIns.view()[0]?.allowanceReader).toBe(true);
+      await expect(
+        signIns.setAllowanceReader(MINI.id, "acct-elsewhere", "hub-usage"),
+      ).rejects.toThrow("Mac mini has no account with that id.");
+      await expect(signIns.setAllowanceReader(MINI.id, "acct-hub", "hub-usage")).resolves.toEqual({
+        ok: true,
+      });
+      await expect(signIns.setAllowanceReader(MINI.id, "acct-hub", null)).resolves.toEqual({
+        ok: true,
+      });
+      await expect(signIns.checkAllowanceReader(MINI.id, "hub-usage")).resolves.toEqual({
+        ok: false,
+        reason: "reader_timeout",
+      });
+      expect(sent()).toEqual([
+        [
+          MINI.id,
+          "inf:sign-ins:allowance-reader",
+          [{ accountId: "acct-hub", command: "hub-usage" }],
+        ],
+        [MINI.id, "inf:sign-ins:allowance-reader", [{ accountId: "acct-hub", command: null }]],
+        [MINI.id, "inf:sign-ins:allowance-reader-check", [{ command: "hub-usage" }]],
+      ]);
     } finally {
       signIns.dispose();
     }

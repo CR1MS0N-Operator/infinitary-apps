@@ -1,0 +1,13 @@
+{
+  "entries": [
+    {
+      "id": "report-asks-kept-whole",
+      "kind": "fix",
+      "area": "firstmate",
+      "title": "Long requests from a crewmate reach your first mate",
+      "body": "A crewmate's request to the first mate was cut short after a few sentences, so a later part could be lost without either side knowing. Requests now carry far more before any cut, a cut one says how much is missing, and the whole request stays on the task for both of them to read.",
+      "noPicture": "This changes what the first mate and crewmates receive from a report, not a view or control.",
+      "provenance": { "origin": "change" }
+    }
+  ]
+}

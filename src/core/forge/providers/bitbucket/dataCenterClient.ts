@@ -208,9 +208,18 @@ export class DataCenterClient {
         `${this.place} answered with a redirect, which the gateway does not follow.`,
       );
     }
+    const retryAfter = Number(response.headers.get("retry-after"));
+    const answerOf = (text: string): ForgeApiResponse => ({
+      status: response.status,
+      requestId: response.headers.get("x-arequestid"),
+      rateLimit: null,
+      retryAfterSeconds: Number.isFinite(retryAfter) && retryAfter > 0 ? retryAfter : null,
+      link: response.ok ? dataCenterNextLink(this.options.serverUrl, path, text) : null,
+      body: text,
+    });
     let bytes: Uint8Array;
     try {
-      bytes = await gatewayAnswerBytes(response);
+      bytes = await gatewayAnswerBytes(response, answerOf);
     } catch (caught) {
       if (caught instanceof ForgeError) throw caught;
       throw new ForgeError("transient", `${this.place}'s answer could not be read.`);
@@ -218,15 +227,7 @@ export class DataCenterClient {
     const text = new TextDecoder().decode(bytes);
     if (response.status === 401 && dataCenterFailureOf(401, exceptionIn(text)) === "sign-in")
       this.options.onSignInRejected?.();
-    const retryAfter = Number(response.headers.get("retry-after"));
-    return {
-      status: response.status,
-      requestId: response.headers.get("x-arequestid"),
-      rateLimit: null,
-      retryAfterSeconds: Number.isFinite(retryAfter) && retryAfter > 0 ? retryAfter : null,
-      link: response.ok ? dataCenterNextLink(this.options.serverUrl, path, text) : null,
-      body: text,
-    };
+    return answerOf(text);
   }
 
   /**

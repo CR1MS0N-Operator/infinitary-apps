@@ -122,7 +122,7 @@ describe("a story's sections when it is saved", () => {
         ],
       }),
     ).rejects.toThrow(
-      "Refused: the Screen reader section's data does not match sections/pages.schema.json: at pages.0.result,",
+      'Refused: the Screen reader section\'s data does not match sections/pages.schema.json: pages[0].result is "maybe"; use one of: "passed", "failed".',
     );
     expect(at.tasks.delivery.changePresentation(TASK)).toBeUndefined();
   });

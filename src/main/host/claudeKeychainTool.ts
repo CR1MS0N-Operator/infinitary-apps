@@ -19,6 +19,15 @@ import { KEYCHAIN_READ_TIMEOUT_MS } from "./keychainProcess";
  */
 const TOOL = "/usr/bin/security";
 const SERVICE = "Claude Code-credentials";
+
+/**
+ * Claude Code's own item names and no other saved password's: the bare name
+ * the terminal's login keeps, or that name with the eight hex characters the
+ * client derives from an account's own config folder (`keychainServiceFor`).
+ */
+export function isClaudeCodeService(service: string): boolean {
+  return /^Claude Code-credentials(-[0-9a-f]{8})?$/.test(service);
+}
 const MAX_OUTPUT = 64 * 1024;
 
 type Run = (args: string[]) => Promise<string>;
@@ -121,13 +130,18 @@ export function appleToolMayRead(entries: readonly ClaudeAclEntry[]): boolean {
 }
 
 /** The item, not another entry in the same store, must trust the tool. */
-export function toolMayReadClaudeItem(dump: string, account: string): boolean {
+export function toolMayReadClaudeItem(
+  dump: string,
+  account: string,
+  service: string = SERVICE,
+): boolean {
+  if (!isClaudeCodeService(service)) return false;
   const items = dump.split(/(?=^keychain: )/m);
   const matching = items.filter((item) => {
     const attributes = item.split(/^access: /m)[0] ?? "";
     return (
       /^class: "genp"$/m.test(attributes) &&
-      attributes.includes(`"svce"<blob>=${JSON.stringify(SERVICE)}`) &&
+      attributes.includes(`"svce"<blob>=${JSON.stringify(service)}`) &&
       attributes.includes(`"acct"<blob>=${JSON.stringify(account)}`)
     );
   });
@@ -170,7 +184,9 @@ export async function readClaudeThroughTrustedTool(
   account: string,
   keychainPath: string,
   run: Run = runSecurity,
+  service: string = SERVICE,
 ): Promise<TrustedToolRead> {
+  if (!isClaudeCodeService(service)) return { kind: "refused" };
   if (!keychainPath.startsWith("/") || !/\.keychain(-db)?$/.test(keychainPath)) {
     return { kind: "refused" };
   }
@@ -180,7 +196,7 @@ export async function readClaudeThroughTrustedTool(
       "-a",
       account,
       "-s",
-      SERVICE,
+      service,
       "-w",
       keychainPath,
     ]);

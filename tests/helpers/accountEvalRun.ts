@@ -2,12 +2,19 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import { createServer } from "node:http";
 import { join } from "node:path";
 import { vi } from "vitest";
-import { accountModels, evaluationClaudeEnv, type Options } from "../../scripts/evals/runner.ts";
-import { createClaudeSessionFactory } from "../../src/core/claude/session.ts";
+import {
+  type AccountModel,
+  accountModels,
+  claudeConnection,
+  evaluationClaudeEnv,
+  type Options,
+} from "../../scripts/evals/runner.ts";
+import { CLAUDE_FOLDER_FILE } from "../../src/core/claude/claudeAuth.ts";
 import type { Ticker } from "../../src/core/orchestrator/ticker.ts";
-import { writeMockClaudeClient } from "../e2e/mockClaudeClient.ts";
+import { claudeAccountFolder, writeMockClaudeClient } from "../e2e/mockClaudeClient.ts";
 import { mockModelsJson } from "../e2e/mockModels.ts";
 
+/** The run's options. A Claude role names a disposable Claude account (`disposableClaudeFolder`). */
 export function options(root: string, backend: "pi" | "claude" = "pi"): Options {
   const role = {
     accountId: "disposable",
@@ -16,35 +23,68 @@ export function options(root: string, backend: "pi" | "claude" = "pi"): Options 
     model: backend === "pi" ? "mock-1" : "claude-opus-5-5",
     backend,
   };
+  const userData = join(root, "profile");
+  if (backend === "claude") {
+    const record = join(userData, "accounts", role.provider, role.accountId);
+    mkdirSync(record, { recursive: true });
+    writeFileSync(
+      join(userData, "accounts", "registry.json"),
+      JSON.stringify({
+        version: 1,
+        pins: {},
+        accounts: [
+          {
+            id: role.accountId,
+            providerId: role.provider,
+            kind: "subscription_oauth",
+            label: role.accountLabel,
+            enabled: true,
+            createdAt: 1,
+          },
+        ],
+      }),
+    );
+    writeFileSync(
+      join(record, CLAUDE_FOLDER_FILE),
+      JSON.stringify({ version: 1, configDir: disposableClaudeFolder(root) }),
+    );
+  }
   return {
     version: "hermetic-proof",
     sourceHash: "hermetic-proof",
     roles: { firstmate: role, builder: role },
     out: join(root, "out"),
-    userData: join(root, "profile"),
+    userData,
   };
 }
-/** The production Claude session on the boxed mock client, in a throwaway HOME reaching `port`. */
+/**
+ * The disposable Claude account's own folder, in the boxed HOME: the folder a stand-in crewmate's
+ * client runs in, passed as the run's `crewFolder`.
+ */
+export function disposableClaudeFolder(root: string): string {
+  return claudeAccountFolder(join(root, "home"), "disposable");
+}
+/**
+ * The production Claude session on the boxed mock client, in a throwaway HOME reaching `port`,
+ * opened in the folder the runner resolved for the role.
+ */
 export function boxedClaudeFactory(root: string, port: number) {
   const home = join(root, "home");
   mkdirSync(home, { recursive: true });
   const stub = writeMockClaudeClient(home, {
     turns: { baseUrl: `http://127.0.0.1:${port}`, credential: "subscription" },
   });
-  return async (_role: unknown, _dir: string, clock: Ticker) => ({
-    factory: createClaudeSessionFactory({
-      configDir: join(home, ".claude"),
-      clock,
-      env: () =>
-        evaluationClaudeEnv({
-          HOME: home,
-          CFFIXED_USER_HOME: home,
-          PATH: process.env.PATH,
-          INFINITARY_CLAUDE_CLI: stub,
-        }),
-    }),
-    binding: { backend: "claude" as const, accountId: "disposable" },
-  });
+  return async (role: AccountModel, _dir: string, clock: Ticker, folder?: string) => {
+    if (folder === undefined) throw new Error("The runner names no folder for this Claude role");
+    return claudeConnection(role, folder, clock, () =>
+      evaluationClaudeEnv({
+        HOME: home,
+        CFFIXED_USER_HOME: home,
+        PATH: process.env.PATH,
+        INFINITARY_CLAUDE_CLI: stub,
+      }),
+    );
+  };
 }
 /** A disposable profile whose two api-key accounts reach the local mock provider through Pi. */
 export function disposablePiAccounts(opts: Options, port: number): void {

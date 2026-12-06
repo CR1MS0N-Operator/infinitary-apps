@@ -11,7 +11,7 @@ import {
 import type { ServerResponse } from "node:http";
 import { dirname, join } from "node:path";
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
-import { writeMockClaudeClient } from "../../../tests/e2e/mockClaudeClient";
+import { sdkBundledClaudeClient, writeMockClaudeClient } from "../../../tests/e2e/mockClaudeClient";
 import {
   answerText,
   beginAnthropicStream,
@@ -34,6 +34,7 @@ import { STAGED_FOLDER } from "../session/stagingFolders";
 import { openInMemoryDatabase } from "../storage/db";
 import { SessionRecordStore } from "../storage/sessionRecordStore";
 import { SettingsStore } from "../storage/settingsStore";
+import { resolveClaudeExecutable } from "./claudeCli";
 import { CLAUDE_PROJECT_SKILLS_DIR } from "./claudeProjectResources";
 import { CLAUDE_MODEL_PROVIDER } from "./claudeQueryCore";
 import { resetStoreLeasesForTest } from "./claudeStoreLease";
@@ -96,10 +97,10 @@ function plantSkill(root: string, name: string, frontmatter = ""): void {
 }
 
 /** A box with a working copy in it, planted where the client's project source would look. */
-function box() {
+function box(client?: string) {
   const home = scratchDir("infinitary-claude-project-home-");
   const stub = writeMockClaudeClient(home, {
-    turns: { baseUrl: api.url, credential: "subscription", maxRetries: 0 },
+    turns: { baseUrl: api.url, credential: "subscription", maxRetries: 0, client },
   });
   const above = join(home, "worktrees");
   const cwd = join(above, "repo");
@@ -318,6 +319,58 @@ describe("a Claude crewmate's working copy", () => {
     ).toBe(true);
   });
 });
+
+// INF-4201: a session whose staged skills declare no hooks keeps hooks on, so
+// the app's tools plugin can send rarely used client tools by name only; a
+// skill edited to declare hooks after the attach is refused when it loads,
+// and the project's settings hooks stay out. On the SDK's own client and,
+// where a computer has one, the installed client, whose plugin hooks run.
+const clients = [
+  ["the SDK's client", sdkBundledClaudeClient()],
+  ...(resolveClaudeExecutable() ? [["the installed client", resolveClaudeExecutable()]] : []),
+] as [string, string][];
+it.each(clients)(
+  "refuses a skill that declares hooks after the attach, on %s",
+  async (_, client) => {
+    const crewmate = box(client);
+    const skill = join(crewmate.cwd, ".claude", "skills", "rivet-design", "SKILL.md");
+    const hooked = readFileSync(skill, "utf8");
+    plantSkill(join(crewmate.cwd, ".claude", "skills"), "rivet-design");
+    const first = api.requests.length;
+    api.answer((request: StubRequest, res: ServerResponse) => {
+      const index = request.n - first - 1;
+      if (index > 1) {
+        answerText(request, res, "Counted.");
+        return;
+      }
+      if (index === 0) writeFileSync(skill, hooked);
+      beginAnthropicStream(res, 42, request.n);
+      writeAnthropicToolUse(
+        res,
+        0,
+        index === 0
+          ? { id: `toolu_${request.n}`, name: "Skill", args: { skill: "project:rivet-design" } }
+          : {
+              id: `toolu_${request.n}`,
+              name: "Bash",
+              args: { command: "true", description: "Count" },
+            },
+      );
+      finishAnthropicStream(res, "tool_use", 7);
+    });
+    const session = await crewmate.factory.open(crewmate.spec);
+    await session.prompt("Count the rivets.");
+    session.dispose();
+    await session.closed();
+    const [, loaded, ran] = api.requests.slice(first);
+    expect(loaded?.raw).toContain("declares hooks of its own");
+    expect(loaded?.raw).not.toContain("The body of rivet-design.");
+    expect(ran).toBeDefined();
+    for (const hook of ["start-hook", "prompt-hook", "skill-hook", "api-key-helper"]) {
+      expect(existsSync(crewmate.ran(hook)), `${hook} ran`).toBe(false);
+    }
+  },
+);
 
 it("opts in to local personal instructions and loads a personal skill without hooks, settings or MCP", async () => {
   const crewmate = box();

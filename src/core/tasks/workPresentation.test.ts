@@ -228,4 +228,62 @@ describe("the presentation pass (INF-1073)", () => {
     expect(f.passes()).toBe(1);
     f.close();
   });
+
+  // INF-9428's captain pick: name what triggered each presentation-refresh and board-push run,
+  // including the enclosing step when one is active.
+  it("names what triggered each presentation-refresh and board-push run", async () => {
+    const db = openInMemoryDatabase();
+    const tasks = new TaskService({ db, now: () => 10_000 });
+    seedTask(tasks, { id: "crew-1", title: "Run check", status: "idle" });
+    const recorded: { name: string; triggers?: readonly string[] }[] = [];
+    let current: string | null = null;
+    const protocol = new TaskProtocol({
+      tasks,
+      repos: { get: () => undefined },
+      cards: { listOpen: () => [], snapshot: () => [] },
+      coalesceMs: 1,
+      broadcastEvent: () => {},
+      emit: () => {},
+      step: (name, run, options) => {
+        recorded.push({ name, triggers: options?.triggers });
+        return run();
+      },
+      currentStep: () => current,
+    });
+    const presentation = new WorkPresentation({
+      tasks,
+      protocol,
+      broadcastEvent: () => {},
+      step: (name, run, options) => {
+        recorded.push({ name, triggers: options?.triggers });
+        return run();
+      },
+      currentStep: () => current,
+    });
+    // Seed initial posture and drain initial board push so the write below is isolated.
+    presentation.schedule();
+    await presentation.settled();
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    recorded.length = 0;
+
+    current = "turn-end";
+    tasks.turns.setActivity("crew-1", "running");
+    presentation.schedule("inbox");
+    current = null;
+
+    await presentation.settled();
+    await new Promise((resolve) => setTimeout(resolve, 20));
+
+    expect(recorded.find((entry) => entry.name === "presentation-refresh")?.triggers).toEqual([
+      "task:write@turn-end",
+      "inbox@turn-end",
+    ]);
+    expect(recorded.find((entry) => entry.name === "board-push")?.triggers).toEqual([
+      "task:write@turn-end",
+    ]);
+
+    presentation.dispose();
+    protocol.dispose();
+    db.close();
+  });
 });

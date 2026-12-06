@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "review-carefully-names-review",
+      "reason": "Changes only what a crewmate is told after Review carefully: the started review's key and version, or why none started, so it no longer asks the first mate to start a review that already runs. No screen changes."
+    }
+  ]
+}

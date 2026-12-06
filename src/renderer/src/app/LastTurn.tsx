@@ -41,9 +41,9 @@ import "./lastTurn.css";
  * message round is the captain's words in a soft grey bubble on the right
  * and, under them, the reply as plain type beside the first mate's mark on
  * the left. A card round (./strip, INF-6337's plan) is one 22 px row: the
- * card's glyph and title, then the bubble,
- * outlined for a press of the card's button and filled for a typed line,
- * with no reply line. The older round sits above at half strength; while a
+ * card's glyph and title, then the filled bubble (Chose “…” for a press of
+ * the card's button, INF-9586's plan, or the typed words), with no reply
+ * line. The older round sits above at half strength; while a
  * card is up only the newest shows.
  *
  * While the Firstmate works, the newest round's mark turns ember and spins
@@ -434,10 +434,11 @@ export function LastTurnRound({
   card?: RoundCard;
   /**
    * A card round that is not also a message (INF-6337's plan): a press of
-   * one of the card's buttons, its words in an outlined bubble, or a line
-   * typed under a crewmate's card. Either is one row, with no reply line;
-   * while it is the newest and the Firstmate works, the row starts with the
-   * spinning mark and no words (the captain's choice in INF-6365's review).
+   * one of the card's buttons, drawn as Chose “…” in the filled bubble
+   * (INF-9586's plan), or a line typed under a crewmate's card. Either is
+   * one row, with no reply line; while it is the newest and the Firstmate
+   * works, the row starts with the spinning mark and no words (the captain's
+   * choice in INF-6365's review).
    */
   act?: "choice" | "reply";
   /**
@@ -450,8 +451,9 @@ export function LastTurnRound({
 }) {
   const said = (round.words ?? round.you).trim();
   const file = round.files?.[0];
-  const you =
+  const base =
     said || (file ? (file.pasted ? m.sentFilePasted() : file.name) : m.shellLastTurnPictureOnly());
+  const you = act === "choice" ? m.shellConversationChose({ label: base }) : base;
   const youFit = useOverflowTitle(leaving ? undefined : you);
   const youCut = useWholeWords(you, LANE);
   const youRef = useCuttingRef(youFit.ref, youCut);

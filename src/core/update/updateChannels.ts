@@ -132,6 +132,8 @@ export function buildsUrlOf(tap: TapNames): string {
  * its own beside the app. On Windows the app writes it too, just before it
  * hands its installer over, and puts the earlier one back when the hand-over
  * fails, or says it could not (`windowsInstall.ts`; docs/alpha.md "Update channels").
+ * On Windows and on a deb, rpm or AppImage copy, the person's choice in
+ * Settings writes it too, with no version (`chooseUpdateChannel`).
  */
 export const UPDATE_CHANNEL_MARKER = "update-channel.json";
 
@@ -142,7 +144,8 @@ export const updateChannelMarkerSchema = z
     /**
      * The version the installer installed. A marker that names one holds
      * only while that version runs, so a package installed by hand later
-     * decides its own channel again. The casks never name one.
+     * decides its own channel again. The casks and a channel chosen in
+     * Settings never name one.
      */
     version: z.string().optional(),
     /**

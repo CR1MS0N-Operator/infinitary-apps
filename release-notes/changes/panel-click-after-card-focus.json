@@ -1,0 +1,14 @@
+{
+  "entries": [
+    {
+      "id": "panel-click-after-card-focus",
+      "kind": "fix",
+      "area": "projects",
+      "title": "Start now and Resume in the Batches panel take your click after command search",
+      "body": "After you closed command search back into a card, a click on Start now, Resume or another button in a panel could be turned away with \"Only your own click or key press in this panel changes a setting\". Your click now counts, while a panel's own script still changes nothing on its own.",
+      "noPicture": "The panel looks as it did; a click it wrongly turned away now goes through.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

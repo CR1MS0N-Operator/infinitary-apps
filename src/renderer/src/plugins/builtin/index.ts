@@ -34,6 +34,7 @@ import type { PluginHost } from "../host";
 import { panelRail } from "../panelRail";
 import { railRefusals, refusalWords } from "../railRefusals";
 import { appReadExecutor } from "../reads/appExecutor";
+import { onResync } from "../reads/resync";
 import {
   BUILTIN_PLUGIN_ID,
   builtinManifest,
@@ -79,6 +80,8 @@ export function appPanelContent({ id, manifest, gate }: AppPanelFolder): FramedP
     code: { source: "builtin" },
     reads: [...(manifest.reads ?? [])],
     sql: [...(manifest.sql ?? [])],
+    // Its manifest's own grant: the app's panels ship with it, so no approval card asks for it.
+    actions: [...(manifest.actions ?? [])],
     moves: manifest.moves === true,
     decides: manifest.presence !== undefined && "code" in manifest.presence,
   };
@@ -280,12 +283,12 @@ function gateHolder(host: PluginHost, gate: AppPanelGate, title: string) {
  *
  * The Knowledge panel (docs/knowledge.md, "The browser") while this build
  * keeps knowledge and there is some to show: the window asks the core at
- * start, and again after each change to knowledge and each project that
- * comes or goes; the panel, its card and its command come and go with the
- * answer, a view's from the first mate's computer, asked again each time
- * that computer comes back in reach. A build that keeps no
- * knowledge - a stable one, or a view of a first mate too old to answer the
- * question - asks once and registers nothing.
+ * start, and again after each change to knowledge, each project that comes
+ * or goes, each home-window resync or link return, and each time a view's
+ * first mate comes back in reach; the panel, its card and its command come
+ * and go with the answer, a view's from the first mate's computer. A build
+ * that keeps no knowledge - a stable one, or a view of a first mate too old
+ * to answer the question - asks once and registers nothing.
  *
  * The Automation panel (docs/automation.md, "The Automation panel") while a
  * saved rule exists or a job is kept running past its task's close: the window follows the same `automation.list` read
@@ -295,7 +298,8 @@ function gateHolder(host: PluginHost, gate: AppPanelGate, title: string) {
  *
  * A built-in runbook's panels (docs/runbooks.md, "Panels") while that
  * runbook is on, as Settings → Runbooks lists them, asked again on every
- * `runbooks_changed`.
+ * `runbooks_changed`, each home-window resync or link return, and each time
+ * a view's first mate comes back in reach.
  *
  * Returns the stop function.
  */
@@ -340,16 +344,6 @@ export function startGatedPanels(host: PluginHost): () => void {
       });
   };
   ask();
-  // A view's window starts before its first mate is in reach, and an ask then
-  // is refused: it asks again each time that computer comes back in reach.
-  const offReach = useShellStore.subscribe((state, before) => {
-    if (
-      isView(state.thisMac) &&
-      state.thisMac.contact === "in-reach" &&
-      !(isView(before.thisMac) && before.thisMac.contact === "in-reach")
-    )
-      ask();
-  });
 
   // i18n-exempt: not shown (names a panel in a console line)
   const automationGate = gateHolder(host, "automation", "Automation");
@@ -389,9 +383,9 @@ export function startGatedPanels(host: PluginHost): () => void {
   );
 
   // A built-in runbook's panels while it is on (docs/runbooks.md, "Panels"):
-  // asked at start, after every change to which runbooks are on, and each
-  // time a view's first mate comes back in reach. A refused or unanswered
-  // ask leaves each panel as it was.
+  // asked at start, after every change to which runbooks are on, on each
+  // home-window resync or link return, and each time a view's first mate
+  // comes back in reach. A refused or unanswered ask leaves each panel as it was.
   const runbookGates = new Map(
     (Object.keys(runbookGatesOf([])) as RunbookPanelGate[]).map((gate) => [
       gate,
@@ -412,23 +406,38 @@ export function startGatedPanels(host: PluginHost): () => void {
   const offRunbooks = window.infinitary.events.on((event) => {
     if (event.type === "runbooks_changed") askRunbooks();
   });
-  const offRunbooksReach = useShellStore.subscribe((state, before) => {
+
+  // A window can ask before its first mate answers or lose its link to it,
+  // and a refused ask leaves each gate as it was: ask both again on a resync
+  // (when a home window catches up), when a home window's link returns, and
+  // each time a view's first mate comes back in reach.
+  const askBoth = () => {
+    ask();
+    askRunbooks();
+  };
+  const offResync = onResync(askBoth);
+  const offReach = useShellStore.subscribe((state, before) => {
+    const thisMac = state.thisMac;
+    const prev = before.thisMac;
     if (
-      isView(state.thisMac) &&
-      state.thisMac.contact === "in-reach" &&
-      !(isView(before.thisMac) && before.thisMac.contact === "in-reach")
+      (thisMac?.role === "home" &&
+        prev?.role === "home" &&
+        (thisMac.linkBack ?? 0) > (prev.linkBack ?? 0)) ||
+      (isView(thisMac) &&
+        thisMac.contact === "in-reach" &&
+        !(isView(prev) && prev.contact === "in-reach"))
     )
-      askRunbooks();
+      askBoth();
   });
 
   return () => {
     stopped = true;
     off?.();
+    offResync();
     offReach();
     offRules();
     offKept();
     offRunbooks();
-    offRunbooksReach();
     knowledgeGate.stop();
     automationGate.stop();
     for (const holder of runbookGates.values()) holder.stop();

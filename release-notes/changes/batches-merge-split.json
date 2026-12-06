@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "batches-merge-split",
+      "reason": "Internal: the end of a batch (its merge, a merge the host did not confirm, the receipts once it merged, and a batch every member left) moves from the batch writer into its own file, with the same behavior and the same tests; nothing a person sees changes."
+    }
+  ]
+}

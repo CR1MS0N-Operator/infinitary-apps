@@ -94,6 +94,20 @@ export const BOARD_PUSH_COALESCE_MS = 40;
 /** Most closed tasks a typed search returns. */
 const SEARCH_LIMIT = 50;
 
+export function taskChangeTriggers(change: TaskChange): string[] {
+  if (change.republish) return ["presentation-republish"];
+  if (change.presentation) return ["presentation-invalidate"];
+  if (change.reset) return ["task:reset"];
+  const triggers: string[] = [];
+  if (change.removed.length > 0) triggers.push("task:removed");
+  for (const event of change.events) {
+    const label = `task:${event.kind}`;
+    if (!triggers.includes(label)) triggers.push(label);
+  }
+  if (triggers.length === 0) triggers.push("task:write");
+  return triggers;
+}
+
 export type BoardPushMode = "snapshot" | "delta";
 
 function onNextTurn(run: () => void): () => void {
@@ -115,6 +129,7 @@ export class TaskProtocol {
   private pushTimer: ReturnType<typeof setTimeout> | undefined;
   private pushHolds = 0;
   private pushQueued = false;
+  private readonly pushTriggers = new Set<string>();
   private readonly detach: () => void;
   /** The board as last pushed: the base a delta applies to. */
   private lastPushed: TaskBoard | undefined;
@@ -400,9 +415,10 @@ export class TaskProtocol {
     const { tasks } = this.options;
     const record = tasks.get(id);
     if (!record) throw new Error(`Unknown task "${id}".`);
+    const closed = TaskService.isClosed(record);
+    const served = (receipt: TaskEvent) => tasks.servedBrief(receipt);
     return (
-      this.options.transcript?.of(record, tasks.timeline(id), TaskService.isClosed(record)) ??
-      emptyTranscript(id)
+      this.options.transcript?.of(record, tasks.timeline(id), closed, served) ?? emptyTranscript(id)
     );
   }
 
@@ -510,7 +526,7 @@ export class TaskProtocol {
       this.warming = undefined;
     }
     if (change.presentation) this.recheckFacts = true;
-    this.schedulePush();
+    this.schedulePush(taskChangeTriggers(change));
   }
 
   /** Keep one board update for changes spread over a housekeeping sweep's turns. */
@@ -529,14 +545,30 @@ export class TaskProtocol {
     };
   }
 
-  private schedulePush(): void {
+  private notePushTriggers(triggers?: readonly string[]): void {
+    if (!triggers?.length) return;
+    const enclosing = this.options.currentStep?.();
+    for (const trigger of triggers) {
+      this.pushTriggers.add(enclosing ? `${trigger}@${enclosing}` : trigger);
+    }
+  }
+
+  private schedulePush(triggers?: readonly string[]): void {
     if (this.disposed) return;
+    this.notePushTriggers(triggers);
     this.pushQueued = true;
     if (this.pushHolds > 0 || this.pushTimer) return;
     this.pushTimer = setTimeout(() => {
       this.pushTimer = undefined;
       this.pushQueued = false;
-      if (this.options.step) this.options.step("board-push", () => this.push());
+      const runTriggers = [...this.pushTriggers];
+      this.pushTriggers.clear();
+      if (this.options.step)
+        this.options.step(
+          "board-push",
+          () => this.push(),
+          runTriggers.length ? { triggers: runTriggers } : undefined,
+        );
       else this.push();
     }, this.coalesceMs);
   }
@@ -567,14 +599,21 @@ export class TaskProtocol {
    * A push from nothing - the first, or the one after rows vanished
    * wholesale - reads every row the board shows, and on a long record's
    * week that one stretch held the main thread past the freeze line; the
-   * main thread takes its other work between the parts. What is written
+   * main thread takes its other work between the parts, and the rows are
+   * read and viewed a page per part (`BOARD_PAGE_ROWS`). What is written
    * meanwhile is touched as ever, so the pushed board brings those rows up
    * to date as any later read does, and a read that cannot wait finishes
    * the parts at once (`warmed`).
    */
   private warm(): void {
     const cards = this.options.cards.snapshot();
-    const parts = rebuildParts(this.reads, this.now() - BOARD_RECENT_MS, minimizedOf(cards), cards);
+    const parts = rebuildParts(
+      this.reads,
+      this.now() - BOARD_RECENT_MS,
+      minimizedOf(cards),
+      cards,
+      this.options.boardPage,
+    );
     const warming: Warming = { parts, held: new Map(), cancel: () => {} };
     this.warming = warming;
     this.rebuildAll = false;
@@ -624,7 +663,7 @@ export class TaskProtocol {
     warming.cancel();
     this.warming = undefined;
     this.rebuildAll = true;
-    this.schedulePush();
+    this.schedulePush(["warm"]);
     return this.options.tasks.readProjection(() => {
       for (;;) {
         const part = warming.parts.next();

@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "card-list-keys-go-round",
+      "kind": "improvement",
+      "area": "cards",
+      "title": "Moving down past the last card in the list goes back to the first",
+      "body": "In the card list, ↓ on the last card now moves to the first card, and ↑ on the first card moves to the last, as the card arrows already do. Keys you chose for moving down and up, such as j and k with Vim's keys, go round the same way.",
+      "noPicture": "Which row a key moves to from either end of the list cannot show in a still picture.",
+      "noDocsSite": "The Cards and decisions page already says ↑ and ↓ move between the list's rows, which stays true.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

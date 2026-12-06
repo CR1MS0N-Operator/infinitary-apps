@@ -14,7 +14,6 @@ import {
   type ForgeKeySignIn,
   type ForgeKeySignInResult,
   type ForgeServerView,
-  type ForgeSignInFlow,
   type ForgeSignInView,
   type ForgesView,
   forgeAddressExample,
@@ -30,7 +29,8 @@ import {
 import * as m from "@shared/i18n/messages.generated";
 import { INTEGRATIONS_SIGN_IN_HOST, integrationHostArrival } from "@shared/integrations";
 import { type FormEvent, useCallback, useEffect, useId, useState } from "react";
-import { CopyCode } from "../accounts/CopyCode";
+import { SignInStep } from "../accounts/SignInStep";
+import { forgeFlow } from "../accounts/signInFlow";
 import { useShellStore } from "../app/store";
 import { Button, Input, type InputProps, type StatusDotTone } from "../design";
 import { useHereAs } from "../devices/useFirstMatePlace";
@@ -219,7 +219,7 @@ export function useForgeHostSignIn() {
     },
     asideFor: (host: string) => (
       <>
-        {flowUnderRow(host) && <SignInAside view={view} onRetry={signIn} />}
+        {flowUnderRow(host) && <ForgeSignInStep view={view} onRetry={signIn} />}
         {keyUnderRow(host) && keyAside}
       </>
     ),
@@ -246,7 +246,7 @@ export function useForgeHostSignIn() {
     foot: (
       <>
         {!keyForm && flowHost && !signedIn.has(flowHost) && (
-          <SignInAside view={view} onRetry={signIn} />
+          <ForgeSignInStep view={view} onRetry={signIn} />
         )}
         {keyForm && !signedIn.has(keyForm.host) && keyAside}
       </>
@@ -447,7 +447,13 @@ function KeyFormInput(props: InputProps) {
   return <Input mono {...props} />;
 }
 
-export function SignInAside({
+/**
+ * This computer's own sign-in where projects live, drawn by the one sign-in
+ * step (`SignInStep`): its code with Copy code and the button that copies it
+ * and opens the host, then a code that ran out (New code) or a host that did
+ * not answer (Try again). GitHub CLI's sign-in sits under a GitHub code.
+ */
+export function ForgeSignInStep({
   view,
   onRetry,
   githubCli = false,
@@ -457,51 +463,24 @@ export function SignInAside({
   /** Offer GitHub CLI's sign-in under the code: a GitHub host, with GitHub CLI on this computer. */
   githubCli?: boolean;
 }) {
-  const flow: ForgeSignInFlow | null = view.flow;
   const name = (host: string) =>
     view.hosts.find((entry) => entry.host === host)?.name ??
     view.signIns.find((entry) => entry.host === host)?.name ??
     host;
-  if (flow) {
-    return (
-      <div className="fm-connect-aside fm-forges-aside" data-forge-flow={flow.host}>
-        <div style={{ fontSize: "var(--text-sm)", color: "var(--fg-2)" }}>
-          {m.settingsForgeEnterCode({ host: name(flow.host) })}
-          <span className="fm-forges-code" data-forge-code="">
-            {flow.userCode}
-          </span>
-          <CopyCode key={`${flow.host}:${flow.userCode}:${flow.expiresAt}`} code={flow.userCode} />
-        </div>
-        <div className="fm-forges-aside-actions">
-          <Button
-            variant="primary"
-            size="sm"
-            onClick={() => void window.infinitary.app.openExternal(flow.verificationUri)}
-          >
-            {m.settingsForgeOpenHost({ host: name(flow.host) })}
-          </Button>
-          <Button variant="ghost" size="sm" onClick={() => void window.infinitary.forges.cancel()}>
-            {m.settingsForgeCancel()}
-          </Button>
-        </div>
-        {githubCli && <GitHubCliLine address={flow.host} />}
-      </div>
-    );
-  }
-  const ended = view.ended;
-  if (!ended) return null;
+  const step = forgeFlow(view, (host) => m.settingsForgeUnreachable({ host: name(host) }));
+  if (!step) return null;
+  const host = step.providerId;
   return (
-    <div className="fm-connect-aside fm-forges-aside" data-forge-ended={ended.end}>
-      <div style={{ fontSize: "var(--text-sm)", color: "var(--fg-2)" }}>
-        {ended.end === "expired"
-          ? m.settingsForgeCodeExpired()
-          : m.settingsForgeUnreachable({ host: name(ended.host) })}
-      </div>
-      <div className="fm-forges-aside-actions">
-        <Button variant="secondary" size="sm" onClick={() => onRetry(ended.host)}>
-          {ended.end === "expired" ? m.settingsForgeNewCode() : m.settingsForgeTryAgain()}
-        </Button>
-      </div>
-    </div>
+    <SignInStep
+      flow={step}
+      providerName={name(host)}
+      page={name(host)}
+      onAnswer={() => {}}
+      onCancel={() => void window.infinitary.forges.cancel()}
+      onNewCode={() => onRetry(host)}
+      onRetry={() => onRetry(host)}
+    >
+      {githubCli && <GitHubCliLine address={host} />}
+    </SignInStep>
   );
 }

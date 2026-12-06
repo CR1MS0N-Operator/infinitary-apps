@@ -46,7 +46,7 @@ fakeCrewTimersEachTest();
 describe("the idle ladder (idle crew recovery, docs/report-sort.md)", () => {
   const { clock, hostClock, clockedSetup, stopped, sweepWhenDue } = idleLadderHarness();
 
-  it("still says the last plan stands after compaction folds the note that carried it (INF-866 K2)", async () => {
+  it("still hands the last plan back after compaction folds the note that carried it (INF-866 K2, INF-9143)", async () => {
     const h = clockedSetup(fakeCrewmate());
     const { taskId } = await h.supervisor.intake.commission({
       title: "Long check",
@@ -64,7 +64,7 @@ describe("the idle ladder (idle crew recovery, docs/report-sort.md)", () => {
     const timeline = h.tasks.timeline(taskId);
     expect(timeline.some((event) => event.text === "Starting the check.")).toBe(false);
     expect(progress("Checked the last library.")).toBe(
-      "Noted on your task's timeline; your last plan stands.",
+      'Noted on your task\'s timeline; your saved plan, sent just now, reads 0 of 1 · Check libraries: [{"label":"Check libraries","short":"Check","state":"current"}]. If an item has moved, send the whole list with your next note.',
     );
   });
 
@@ -96,9 +96,12 @@ describe("the idle ladder (idle crew recovery, docs/report-sort.md)", () => {
     progress("Starting the library check.", plan);
     clock.now += 11_000;
     const before = h.tasks.timeline(taskId).length;
-    // INF-484 move 5: a note that omits the list is written, and the last list stands.
+    // INF-484 move 5: a note that omits the list is written, and the last list
+    // stands; INF-9143: its answer hands that list back.
     const kept = progress("The library check completed; preparing the test image.");
-    expect(kept).toBe("Noted on your task's timeline; your last plan stands.");
+    expect(kept).toBe(
+      'Noted on your task\'s timeline; your saved plan, sent just now, reads 0 of 3 · Check fixture libraries: [{"label":"Check fixture libraries","short":"Check","state":"current"},{"label":"Prepare test image","short":"Image","state":"next"},{"label":"Run the tests","short":"Test","state":"next"}]. If an item has moved, send the whole list with your next note.',
+    );
     expect(h.tasks.timeline(taskId)).toHaveLength(before + 1);
     expect(protocol.detail(taskId).plan?.items.map((item) => item.state)).toEqual([
       "current",

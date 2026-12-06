@@ -1,0 +1,19 @@
+{
+  "entries": [
+    {
+      "id": "sign-in-views-every-computer",
+      "kind": "improvement",
+      "area": "subscriptions",
+      "title": "Every computer's sign-ins work the same way in Settings",
+      "body": "Under each computer that runs work, Settings → Intelligence now lists accounts in the same order as this computer and shows the same code step, with Copy code and Get a new code. A change that computer refuses says why under its row, and its GitHub CLI sign-in has Check now. A card that asks you to sign in opens Settings on that account's row and starts the sign-in, or starts it once the computer is back if it is away.",
+      "picture": {
+        "dark": "sign-in-views-every-computer-dark.webp",
+        "light": "sign-in-views-every-computer-light.webp",
+        "alt": "A computer's Grok sign-in in Settings, with its code, Copy code and a button that copies the code and opens the page"
+      },
+      "docsSite": ["subscriptions-and-quota"],
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

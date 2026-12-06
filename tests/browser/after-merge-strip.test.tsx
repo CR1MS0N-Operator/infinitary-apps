@@ -12,10 +12,11 @@ import { openWindow } from "./window";
 /**
  * INF-3149, the captain's direction C on a merge card's after-merge steps:
  * "the box takes too much prime real state space ... it blocks the main card
- * body". The steps move into the top of the body, where they scroll away as
- * the captain reads on, as one strip: the captain's own steps first under a
- * label in the warning color, then the crew's. Nothing sits pinned between
- * the body and the field, and Merge stays in view.
+ * body". The steps move into the body, where they scroll with it, as one
+ * strip: the captain's own steps first under a label in the warning color,
+ * then the crew's. Nothing sits pinned between the body and the field, and
+ * Merge stays in view. INF-8391, the captain's "it should be close to the
+ * bottom": the strip ends the body, after the change's own account.
  */
 
 const TITLE = "The alert triage skill is ready to merge";
@@ -32,7 +33,7 @@ const RISK: RiskAssessment = {
   },
 };
 
-test("a merge card's after-merge steps lead its body and scroll away with it, the captain's first", async () => {
+test("a merge card's after-merge steps end its body and scroll with it, the captain's first", async () => {
   const bridge = fakeBridge(await seededHome({ title: TITLE, risk: RISK, paragraph: PARAGRAPH }));
   bridge.answer("inf:cards:seen-update", { ok: true });
   // The app's usual window, where the captain's photo showed the body squeezed.
@@ -43,33 +44,50 @@ test("a merge card's after-merge steps lead its body and scroll away with it, th
   await stageAtRest();
   expect(document.querySelector(`${SHOWN_ENTRY} [data-card-attachment-row]`)).toBeNull();
 
-  // One strip leads the body: the captain's steps under a lead in the
+  // One strip ends the body: the captain's steps under a lead in the
   // warning color, then the crew's under an untinted lead, every word shown.
-  const strip = await inCardBody(TITLE, () => {
-    const panel = document.querySelector("[data-inf-after-merge]");
-    if (!panel) return null;
-    const probe = document.createElement("span");
-    probe.style.color = "var(--warn)";
-    document.body.append(probe);
-    const warn = getComputedStyle(probe).color;
-    probe.remove();
-    const lead = (who: string) =>
-      getComputedStyle(panel.querySelector(`[data-inf-after-merge-lead="${who}"]`) as Element)
-        .color;
-    const { x, y, width, height } = panel.getBoundingClientRect();
-    return {
-      first: document.body.querySelector(":scope > :not([data-inf-inset])") === panel,
-      sections: [...panel.querySelectorAll("section")].map((section) => ({
-        label: section.getAttribute("aria-label"),
-        words: section.textContent,
-      })),
-      captainWarn: lead("captain") === warn,
-      crewWarn: lead("crew") === warn,
-      box: { x, y, width, height },
-    };
-  });
+  const strip = await inCardBody(
+    TITLE,
+    (paragraph) => {
+      const panel = document.querySelector("[data-inf-after-merge]");
+      if (!panel) return null;
+      const shown = [...document.body.children].filter(
+        (part) => part instanceof HTMLElement && !part.hidden,
+      );
+      const account = [...document.body.querySelectorAll("p")].filter(
+        (part) => part.textContent === paragraph,
+      );
+      const probe = document.createElement("span");
+      probe.style.color = "var(--warn)";
+      document.body.append(probe);
+      const warn = getComputedStyle(probe).color;
+      probe.remove();
+      const lead = (who: string) =>
+        getComputedStyle(panel.querySelector(`[data-inf-after-merge-lead="${who}"]`) as Element)
+          .color;
+      const { x, y, width, height } = panel.getBoundingClientRect();
+      return {
+        last: shown.at(-1) === panel,
+        accountCount: account.length,
+        accountEnd: Math.max(...account.map((part) => part.getBoundingClientRect().bottom)),
+        sections: [...panel.querySelectorAll("section")].map((section) => ({
+          label: section.getAttribute("aria-label"),
+          words: section.textContent,
+        })),
+        captainWarn: lead("captain") === warn,
+        crewWarn: lead("crew") === warn,
+        box: { x, y, width, height },
+      };
+    },
+    PARAGRAPH,
+  );
   if (!strip) throw new Error("The body drew no after-merge strip");
-  expect(strip.first, "the strip is the body's first part").toBe(true);
+  expect(strip.last, "the strip is the body's last part").toBe(true);
+  // The seed writes the paragraph three times in each of the body's four sections.
+  expect(strip.accountCount).toBe(12);
+  expect(strip.accountEnd, "the change's own account ends above the strip").toBeLessThanOrEqual(
+    strip.box.y,
+  );
   expect(strip.sections.map((section) => section.label)).toEqual([
     REQUIRED_ACTIONS_LEAD,
     AFTER_MERGE_LEAD,
@@ -87,15 +105,18 @@ test("a merge card's after-merge steps lead its body and scroll away with it, th
   const onScreen = { ...strip.box, x: strip.box.x + at.x, y: strip.box.y + at.y };
   expect(intersects(onScreen, chart)).toBe(false);
 
-  // Merge is in view, and reading on scrolls the strip out of the body's view.
+  // Merge is in view, and reading to the end brings the whole strip into the
+  // body's view, just above the field and Merge.
   const merge = page.getByRole("button", { name: "Merge" });
   await expect.element(merge).toBeInViewport();
   const scroller = document.querySelector<HTMLElement>(`${SHOWN_ENTRY} [data-card-body]`);
   if (!scroller) throw new Error("The card drew no body scroller");
   scroller.scrollTop = scroller.scrollHeight;
   await stageAtRest();
-  const scrolled = frame.getBoundingClientRect().y + strip.box.y + strip.box.height;
-  expect(scrolled).toBeLessThanOrEqual(scroller.getBoundingClientRect().top);
+  const view = scroller.getBoundingClientRect();
+  const top = frame.getBoundingClientRect().y + strip.box.y;
+  expect(top).toBeGreaterThanOrEqual(view.top);
+  expect(top + strip.box.height).toBeLessThanOrEqual(view.bottom);
   await expect.element(merge).toBeInViewport();
   expect([...new Set(bridge.unanswered)]).toEqual([]);
 });

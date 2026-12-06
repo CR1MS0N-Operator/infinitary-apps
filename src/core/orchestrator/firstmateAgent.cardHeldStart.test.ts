@@ -307,11 +307,22 @@ describe("FirstmateAgent start held by its own open card", () => {
       expect(claimed(id)).toBe(false);
     }
 
-    // The captain's typed words lift the hold, and the same edit lets the ready sweep start it.
+    // The captain's typed words lift the hold on the edit, which ends its waits.
     await f.agent.converse("the key fix only needs the signing code, start it");
     expect(await edit(keyFix.id, { needs_merge: [] })).toContain(`Updated ${keyFix.key}`);
+    expect(waits(keyFix.id)).toEqual([]);
+    // The ready sweep's start still waits while the card asks, asking the first mate
+    // nothing (the captain's pick on INF-9572's review, "Keep it queued until your
+    // answer is read or the card withdrawn"), and once the first mate withdraws the
+    // card the sweep holds it as Starting for the first mate's go.
+    await f.supervisor.watch.sweepGates(Date.now());
     await tick();
-    expect(claimed(keyFix.id)).toBe(true);
+    expect(claimed(keyFix.id)).toBe(false);
+    expect(f.supervisor.hostOps.pendingStarts.has(keyFix.id)).toBe(false);
+    await tools.get("close_card")?.execute("withdraw", { card_id: card.id, reason: "answered" });
+    await f.supervisor.watch.sweepGates(Date.now());
+    await tick();
+    expect(f.supervisor.hostOps.pendingStarts.get(keyFix.id)?.ready).toBeDefined();
   });
 
   // The captain's pick on the review: "Only your typed words, or your answer on that card".

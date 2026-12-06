@@ -1,0 +1,7 @@
+{
+  "modelChoiceReviewAway": "審查交給了建置者以外的供應商，沒有選 {model}，儘管它剩餘的額度更多。",
+  "modelChoiceReviewKept": "{model} 是這個等級上另一家供應商的模型，剩餘額度只有 {floor}% 或更少，所以審查留在建置者的供應商。",
+  "modelChoiceReviewKeptCredits": "{model} 是這個等級上另一家供應商的模型，額度已用完，會使用點數，所以審查留在建置者的供應商。",
+  "modelReasonReviewKept": "在建置者的供應商上審查 {task}",
+  "modelReasonReviewKeptUnnamed": "在建置者的供應商上審查"
+}

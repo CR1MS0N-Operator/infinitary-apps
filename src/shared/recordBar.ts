@@ -102,9 +102,13 @@ export function recordBarOf(task: RecordBarInput): RecordBar | null {
   // Start picks started work up from the backlog whatever it waits on: its crewmate goes on waiting.
   const backlog = task.status === "active" && task.backlogSince !== undefined;
   const blocked = !backlog && (task.blockedBy.length > 0 || task.flags.blocked);
+  // A task handed to the first mate has had its start (`TaskView.firstmate`).
   const startable =
     backlog ||
-    (task.status === "open" && !parent && (task.startPolicy === "on-request" || blocked));
+    (task.status === "open" &&
+      !parent &&
+      task.firstmate !== "handed" &&
+      (task.startPolicy === "on-request" || blocked));
   const next: RecordBarNext | null =
     mark === "waiting"
       ? task.waitingCardId || (task.requiredAction && task.requiredAction.state !== "blocked")

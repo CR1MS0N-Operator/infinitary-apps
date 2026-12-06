@@ -9,6 +9,7 @@ import {
   ownThemeAskSchema,
   THEME_COLOR_JOBS,
 } from "./ownColorThemes";
+import type { OwnList } from "./ownList";
 import { type Appearance, themeSchema } from "./preferences";
 import { ownColorThemesValue, themeChoiceValue } from "./settingValues";
 
@@ -60,32 +61,33 @@ export const themeLines = {
       return `switched to the ${isBuiltInTheme(theme) ? BUILT_IN_THEMES[theme].name : (name ?? theme)} theme`;
     },
   },
-  // A person's own color themes (docs/themes.md, "Your own themes"). The
-  // theme is six colors the app checks here, never code; the window works
-  // out every token from them, so a color written here is only a seed.
+  // A person's own color themes (docs/themes.md, "Your own themes"), one list
+  // every computer's window shows. The theme is six colors the app checks
+  // here, never code; the window works out every token from them, so a color
+  // written here is only a seed.
   "own-theme": {
-    fields: ["ownColorThemes", "colorTheme", "theme"],
+    fields: ["themes"],
     area: "appearance",
     tier: "asked",
-    change: "inf:settings:appearance:set",
-    current: "inf:settings:appearance:get",
+    change: "inf:settings:own-list:set",
+    current: "inf:settings:own-list:get",
     value: z.strictObject({
       save: ownThemeAskSchema
         .optional()
-        .describe("A theme to save under its name, replacing one of that name, and wear"),
+        .describe("A theme to save under its name, replacing one of that name"),
       remove: z.string().min(1).max(40).optional().describe("A saved theme's name or id to remove"),
     }),
     // i18n-exempt: served to the first mate, a model, never shown
-    line: `Make the window's color theme a person describes as their own, or remove one, when asked: save wears it at once in this window, and saving under a saved theme's name changes that theme. A theme is six colors, each #rrggbb: ${Object.entries(
+    line: `Make a color theme a person describes as their own, or remove one, when asked. Saving keeps it under its name in the one list of own themes every computer's window shows, and saving under a saved theme's name changes that theme; removing takes it off every computer, and a window wearing it goes back to Dark or Light. Saving does not wear it: to wear it, use the theme line with its id, at the window the person asked from. A theme is six colors, each #rrggbb: ${Object.entries(
       THEME_COLOR_JOBS,
     )
       .map(([job, words]) => `${job} (${words})`)
       .join(
         ", ",
-      )}. Start from a built-in theme with like and give only the colors the words change, or give background and accent at least; a color left out comes from like, else from Dark or Light. The app keeps every color readable by moving its lightness only; the answer's moved names each color it moved, so tell the person. It refuses a theme whose accent, hot and danger are too close to tell apart, naming them: choose hues further apart and save again. The current value names the saved themes; to change one, read it whole with app_state read theme.own-theme and save it changed.`,
+      )}. Start from a built-in theme with like and give only the colors the words change, or give background and accent at least; a color left out comes from like, else from Dark or Light. The app keeps every color readable by moving its lightness only; the value's moved names each color it moved in a theme, so tell the person. It refuses a theme whose accent, hot and danger are too close to tell apart, naming them: choose hues further apart and save again. The current value names the saved themes; to change one, read it whole with app_state read theme.own-theme and save it changed.`,
     toRequest: (v, current) => {
-      const look = current as Appearance;
-      const saved = look.ownColorThemes ?? [];
+      const list = current as OwnList;
+      const saved = list.themes;
       const save = v.save as OwnThemeAsk | undefined;
       const remove = v.remove as string | undefined;
       // i18n-exempt: served to the first mate, a model, never shown
@@ -94,31 +96,23 @@ export const themeLines = {
       if (save) {
         const checked = checkOwnTheme(save);
         if ("refusal" in checked) throw new Error(checked.refusal);
-        const { theme, worked } = checked;
+        const { theme } = checked;
         const at = saved.findIndex((own) => own.id === theme.id);
         const themes =
           at === -1 ? [...saved, theme] : saved.map((own, i) => (i === at ? theme : own));
-        return [wearing({ ...look, ownColorThemes: themes }, theme.id, worked.base)];
+        return [{ ...list, themes }];
       }
       if (remove === undefined) throw oneOf();
       const gone = findOwnTheme(saved, remove);
       if (!gone) throw new Error(noOwnTheme(remove, saved));
-      // A removed theme that was worn leaves its base: the look already holds it.
-      const { colorTheme, ...rest } = look;
-      return [
-        {
-          ...rest,
-          ...(colorTheme === undefined || colorTheme === gone.id ? {} : { colorTheme }),
-          ownColorThemes: saved.filter((own) => own !== gone),
-        },
-      ];
+      return [{ ...list, themes: saved.filter((own) => own !== gone) }];
     },
     readValue: ownColorThemesValue,
     // The value names the themes alone, so a theme saved again under its name
     // reads the same before and after: the trail compares the whole themes.
     trailOf: (_args, result, before) =>
-      JSON.stringify((before as Appearance | null)?.ownColorThemes ?? []) ===
-      JSON.stringify((result as Appearance).ownColorThemes ?? [])
+      JSON.stringify((before as OwnList | null)?.themes ?? []) ===
+      JSON.stringify((result as OwnList).themes)
         ? null
         : ownColorThemesValue(result),
     // The Activity line reads the value as it stands after the change.

@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "lean-task-reads",
+      "reason": "Internal: a by-key tasks read is now a short overview that names each long field for a field read, and carries the newest card's words beside its markup, so the first mate's conversation fills more slowly between summaries; nothing a person sees changes."
+    }
+  ]
+}

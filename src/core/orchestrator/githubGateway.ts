@@ -34,7 +34,7 @@ import {
   releaseFileIn,
   smallerPage,
 } from "../forge";
-import { fieldsRefusal, keepFields } from "../forge/answerFields";
+import { fieldsRefusal } from "../forge/answerFields";
 import { type ApiDialect, apiDialectAt, rawApiKind } from "../forge/api";
 import { guardApiWrite } from "../forge/apiWriteGuard";
 import { IntegrationOutcomeUnknown } from "../integrations";
@@ -44,6 +44,7 @@ import { progressCounter } from "../session/requestLimit";
 import { storyLedgers } from "../storage/changeProjection";
 import type { TaskService } from "../tasks/taskService";
 import type { RepoRegistry } from "../workspace/repoRegistry";
+import { render, rendered } from "./gatewayAnswer";
 import {
   type KeepReason,
   notStandingWords,
@@ -176,6 +177,12 @@ export type WriteAskSent = {
   answer?: string;
   /** The captain's Allow for the rest of this task the click kept (INF-2993). */
   allowance?: IntegrationAllowance;
+  /**
+   * A reader's offer row: the offer it proposed and the choice the captain
+   * picked, or none when Not now declined the card (docs/agents-reach.md,
+   * "A reader's offer rows").
+   */
+  pick?: { offer: string; choice?: string };
 };
 
 export class GithubGatewayService {
@@ -458,30 +465,47 @@ export class GithubGatewayService {
         ? `${API_RESPONSE_MAX_BYTES / 1024} KiB read limit`
         : `${most} characters an unsafe data reader's answer carries whole`;
     for (;;) {
-      let held: OversizedAnswer;
+      const asked = new URLSearchParams(route.path.split("?")[1]).get(pageParam);
+      const paged =
+        served === undefined
+          ? []
+          : [
+              `The answer ${asked === null ? "at the default page size" : `at ${pageParam}=${asked}`} exceeds the ${limit}, so this is ${api.place}'s page at ${pageParam}=${served}; nextPath continues at that size.`,
+            ];
+      // The served answer, or what held it past its bound. The fields a read
+      // names are kept before it is measured, so the bound holds what reaches
+      // the task, not the words it left out.
+      const serve = (response: ForgeApiResponse, pastCap = false) => {
+        const answer = rendered(response, api, paged, fields);
+        if (!pastCap && most === undefined) return answer.text;
+        // The JSON cap counts bytes; a reader's bound counts characters.
+        const size = most === undefined ? Buffer.byteLength(answer.text) : answer.text.length;
+        if (size <= bound) return answer.text;
+        return new OversizedAnswer(
+          size,
+          fields ? JSON.stringify(answer.body) : response.body || null,
+        );
+      };
+      let outcome: string | OversizedAnswer;
       try {
-        const response = await this.send(caller, api, route.method, path);
-        const asked = new URLSearchParams(route.path.split("?")[1]).get(pageParam);
-        const paged =
-          served === undefined
-            ? []
-            : [
-                `The answer ${asked === null ? "at the default page size" : `at ${pageParam}=${asked}`} exceeds the ${limit}, so this is ${api.place}'s page at ${pageParam}=${served}; nextPath continues at that size.`,
-              ];
-        const answer = render(response, api, paged, fields);
-        if (most === undefined || answer.length <= most) return answer;
-        held = new OversizedAnswer(answer.length, response.body || null);
+        outcome = serve(await this.send(caller, api, route.method, path));
       } catch (caught) {
         if (!(caught instanceof OversizedAnswer)) throw caught;
-        held = caught;
+        outcome =
+          fields && caught.answer && caught.answer.status < 300
+            ? serve(caught.answer, true)
+            : caught;
       }
+      if (typeof outcome === "string") return outcome;
+      const held = outcome;
       // i18n-exempt: served to the crewmate as a tool answer
       const over = most === undefined ? held.message : `The answer exceeds the ${limit}.`;
       if (route.method !== "GET")
         throw new ForgeError("refused", `${over}${most === undefined ? "" : READER_NARROW}`);
       const smaller = smallerPage(path, held, api.defaultPerPage, pageParam, bound);
-      // A reader's answer is measured as rendered, so a page can still miss
-      // by its estimate; each try must ask for fewer items, so the tries end.
+      // A reader's answer, or one that keeps fields, is measured as rendered,
+      // so a page can still miss by its estimate; each try must ask for fewer
+      // items, so the tries end.
       if ("refused" in smaller || (served !== undefined && smaller.perPage >= served))
         throw new ForgeError(
           "refused",
@@ -612,7 +636,7 @@ export class GithubGatewayService {
   /**
    * Whether a number is an open issue of an unsafe data reader's own project
    * on GitHub, read through the project's own sign-in as one call of the
-   * task's allowance (docs/agents-reach.md, "A reader's Build rows"). A
+   * task's allowance (docs/agents-reach.md, "A reader's offer rows"). A
    * pull request shares the numbering and is never one; only GitHub's
    * issues are offered, since only they read the closing line a change
    * names its issue with.
@@ -702,13 +726,13 @@ export class GithubGatewayService {
     ) {
       // An integration's ask runs through its binding (`IntegrationsService.sendAsk`),
       // a reader's web page through its page reader (`ReaderWebService.sendTaken`),
-      // and a Build row is answered by the host (`BuildRows.answer`).
+      // and an offer row is answered by the host (`BuildRows.answer`).
       // i18n-exempt: the why the crewmate's model hears in its write-answered wake
       const why =
         taken.ask.kind === "web"
           ? "a web page is not a write where a project lives, so it was not sent"
           : taken.ask.kind === "build"
-            ? "a Build row is not a write where a project lives, so nothing was sent"
+            ? "a reader's offer row is not a write where a project lives, so nothing was sent"
             : "an integration's action is not a write where a project lives, so it was not sent";
       this.options.tasks.delivery.recordWriteAskOutcome(taskId, taken.ask.id, {
         kind: "refused",
@@ -1531,24 +1555,6 @@ export class GithubGatewayService {
 }
 
 /**
- * Query names GitHub (and the same shape on GitLab) uses for a temporary
- * credential on a link. A private file's `download_url` carries `token`.
- * Anything else in the answer, including the file's content, stays.
- */
-const CREDENTIAL_QUERY = new Set(["token", "access_token"]);
-
-/**
- * Field names GitHub uses for a credential in an answer's body. A private
- * repository's answer carries `temp_clone_token`, which clones it (INF-652).
- * An empty one, as a public repository's answer has, holds nothing and stays.
- */
-const CREDENTIAL_FIELDS = new Set(["temp_clone_token"]);
-
-export const DOWNLOAD_TOKEN_NOTE = "Download tokens were removed from links.";
-
-export const CLONE_TOKEN_NOTE = "Temporary clone tokens were removed.";
-
-/**
  * Destroy a release file's stream and wait until it has closed. A stream the
  * host refused before reading (a missing release, a refused sign-in) may still
  * have its open queued; the upload's answer is already decided, so a late open
@@ -1561,109 +1567,6 @@ function closed(stream: Readable): Promise<void> {
     stream.once("close", () => resolve());
     stream.destroy();
   });
-}
-
-/**
- * Status, ids and the bounded answer; a next page only as a path a read may
- * reach. A read that names `fields` gets only those of a successful answer's
- * body; a refusal's body is the host's own words, kept whole so the caller
- * learns why.
- */
-function render(
-  response: ForgeApiResponse,
-  api: ForgeApi,
-  said: string[] = [],
-  fields?: readonly string[],
-): string {
-  let body: unknown = response.body;
-  if (response.body) {
-    try {
-      body = JSON.parse(response.body);
-    } catch {
-      body = response.body;
-    }
-  } else body = null;
-  const removed = { links: false, fields: false };
-  let cleaned = stripCredentials(body, removed);
-  let unmatched: string[] = [];
-  if (fields && response.status < 300) {
-    const kept = keepFields(cleaned, fields);
-    cleaned = kept.kept ?? null;
-    unmatched = kept.unmatched;
-  }
-  const notes = [
-    ...said,
-    response.status === 404 ? "404 can also mean the sign-in cannot see the route." : undefined,
-    response.status === 403 && response.rateLimit?.remaining === 0
-      ? "The hourly allowance is spent; retry after the reset time."
-      : undefined,
-    // Bitbucket answers a spent hourly allowance with a 429.
-    // i18n-exempt: a note in the gateway answer served to the crewmate
-    response.status === 429 ? "The hourly allowance is spent; retry later." : undefined,
-    removed.links ? DOWNLOAD_TOKEN_NOTE : undefined,
-    removed.fields ? CLONE_TOKEN_NOTE : undefined,
-    // i18n-exempt: a note in the gateway answer served to the crewmate
-    unmatched.length > 0 ? `Nothing in the answer matched ${unmatched.join(", ")}.` : undefined,
-  ].filter((note) => note !== undefined);
-  return JSON.stringify(
-    {
-      status: response.status,
-      ok: response.status < 300,
-      requestId: response.requestId,
-      ...(response.rateLimit ? { rateLimit: response.rateLimit } : {}),
-      ...(response.retryAfterSeconds ? { retryAfterSeconds: response.retryAfterSeconds } : {}),
-      nextPath: api.nextPath(response.link),
-      ...(notes.length > 0 ? { note: notes.join(" ") } : {}),
-      body: cleaned,
-    },
-    null,
-    2,
-  );
-}
-
-/**
- * Remove credentials from a parsed answer: credential query parameters from
- * every link, and every nonempty credential field at any depth. A value is a
- * link only when the whole string is one, so file content that mentions a
- * token is left as GitHub returned it.
- */
-function stripCredentials(value: unknown, removed: { links: boolean; fields: boolean }): unknown {
-  if (typeof value === "string") {
-    const stripped = stripCredentialQuery(value);
-    if (stripped === null) return value;
-    removed.links = true;
-    return stripped;
-  }
-  if (Array.isArray(value)) return value.map((item) => stripCredentials(item, removed));
-  if (value !== null && typeof value === "object") {
-    // fromEntries defines each key as its own field, so an answer's "__proto__" stays a field.
-    return Object.fromEntries(
-      Object.entries(value).flatMap(([key, item]) => {
-        if (CREDENTIAL_FIELDS.has(key) && typeof item === "string" && item !== "") {
-          removed.fields = true;
-          return [];
-        }
-        return [[key, stripCredentials(item, removed)]];
-      }),
-    );
-  }
-  return value;
-}
-
-function stripCredentialQuery(text: string): string | null {
-  if (!/^https?:\/\//i.test(text)) return null;
-  let url: URL;
-  try {
-    url = new URL(text);
-  } catch {
-    return null;
-  }
-  const drop = [...url.searchParams.keys()].filter((key) =>
-    CREDENTIAL_QUERY.has(key.toLowerCase()),
-  );
-  if (drop.length === 0) return null;
-  for (const key of drop) url.searchParams.delete(key);
-  return url.toString();
 }
 
 function isDispatch(forge: Forge, rest: string): boolean {

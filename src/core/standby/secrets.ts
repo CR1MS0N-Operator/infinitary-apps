@@ -3,8 +3,9 @@ import { STANDBY_LOCK_ORDER, type StandbyLock } from "@shared/standby";
 import type { StandbyFiles } from "../secrets/carriedApprovers";
 import type { SecretCustody } from "../secrets/custody";
 import type { RecoveryFiles } from "../secrets/recoveryArchive";
-import { readStandbyLock } from "./lock";
+import { readStandbyHalf, readStandbyLock } from "./lock";
 import {
+  isHalfKey,
   isLockKey,
   openKeyWith,
   readSealedHere,
@@ -12,6 +13,7 @@ import {
   readStandbyLocks,
   readTakenFile,
   type SealedSecrets,
+  type StandbyLocks,
   sealedFileId,
   sealedFor,
   sealKeyTo,
@@ -54,6 +56,12 @@ export type StandbySecretsOptions = {
   ownLock: SecretCustody | undefined;
   /** Whether a computer's version can keep secrets with its copy. */
   speaks: (deviceId: string) => boolean;
+  /**
+   * Whether a computer in reach lists `standby-secrets-hybrid`; undefined
+   * while it is out of reach or has not said, so a computer away keeps its
+   * half (docs/devices.md, "The post-quantum half").
+   */
+  hybrid?: (deviceId: string) => boolean | undefined;
   ask: (deviceId: string, channel: string, args: unknown[]) => Promise<unknown>;
   /** The computers that keep a copy now. */
   listed: () => string[];
@@ -79,6 +87,8 @@ export type StandbySecretsState = "none" | "asking" | "kept";
  */
 export class StandbySecrets {
   private readonly asking = new Map<string, { request: string; timer?: NodeJS.Timeout }>();
+  /** Computers asked for their half since they came into reach: asked again only on the next connection. */
+  private readonly upgradeAsked = new Set<string>();
   private queue: Promise<unknown> = Promise.resolve();
   private disposed = false;
   /**
@@ -125,7 +135,12 @@ export class StandbySecrets {
     const request = randomUUID();
     let answer: StandbyLock;
     try {
-      answer = await this.lockOrder(deviceId, request, true);
+      answer = await this.lockOrder(
+        deviceId,
+        request,
+        true,
+        this.options.hybrid?.(deviceId) === true,
+      );
     } catch (error) {
       this.options.log(`asking ${deviceId} to keep secrets failed: ${messageOf(error)}`);
       return "unavailable";
@@ -142,7 +157,7 @@ export class StandbySecrets {
     const entry = this.asking.get(deviceId);
     if (!entry || entry.request !== request || this.disposed) return;
     entry.timer = setTimeout(() => {
-      void this.lockOrder(deviceId, request, false).then(
+      void this.lockOrder(deviceId, request, false, false).then(
         async (answer) => {
           if (this.asking.get(deviceId)?.request !== request) return;
           if (answer.state === "asking") return this.poll(deviceId, request);
@@ -167,11 +182,24 @@ export class StandbySecrets {
     entry.timer.unref?.();
   }
 
-  private async lockOrder(deviceId: string, request: string, ask: boolean): Promise<StandbyLock> {
+  private async lockOrder(
+    deviceId: string,
+    request: string,
+    ask: boolean,
+    hybrid: boolean,
+    upgrade?: string,
+  ): Promise<StandbyLock> {
     const answer = (await this.options.ask(deviceId, STANDBY_LOCK_ORDER, [
-      { request, ask },
+      { request, ask, ...(hybrid ? { hybrid } : {}), ...(upgrade ? { upgrade } : {}) },
     ])) as StandbyLock;
     return answer;
+  }
+
+  /** An answer's ML-KEM half, kept only from a computer that lists the change now. */
+  private halfOf(deviceId: string, answer: StandbyLock): { pq: string } | object {
+    return answer.pq && isHalfKey(answer.pq) && this.options.hybrid?.(deviceId) === true
+      ? { pq: answer.pq }
+      : {};
   }
 
   private kept(deviceId: string, answer: StandbyLock): Promise<"kept" | "unavailable"> {
@@ -183,7 +211,7 @@ export class StandbySecrets {
       writeStandbyLocks(this.options.userData, {
         locks: [
           ...locks.locks.filter((each) => each.device !== deviceId),
-          { device: deviceId, key, at: this.now() },
+          { device: deviceId, key, ...this.halfOf(deviceId, answer), at: this.now() },
         ],
       });
       await this.sealNow();
@@ -203,12 +231,64 @@ export class StandbySecrets {
         clearTimeout(entry.timer);
         this.asking.delete(deviceId);
       }
-    return this.inTurn(async () => {
+    const swept = this.inTurn(async () => {
       const locks = readStandbyLocks(this.options.userData);
-      const kept = locks.locks.filter((each) => listed.has(each.device));
-      if (kept.length !== locks.locks.length)
+      // A computer that no longer lists the change, as after a downgrade, is sealed X25519 again.
+      const kept = locks.locks
+        .filter((each) => listed.has(each.device))
+        .map((lock) => {
+          if (!lock.pq || this.options.hybrid?.(lock.device) !== false) return lock;
+          const { pq: _dropped, ...each } = lock;
+          return each;
+        });
+      if (JSON.stringify(kept) !== JSON.stringify(locks.locks))
         writeStandbyLocks(this.options.userData, { locks: kept });
       await this.sealNow();
+      return kept;
+    });
+    return swept.then((locks) => this.askHalves(locks));
+  }
+
+  /**
+   * Each lock without its ML-KEM half, of a computer in reach that lists the
+   * change, is asked for it once per connection (docs/devices.md, "The
+   * post-quantum half"). No confirmation is shown: the computer answers only
+   * for the lock the person already confirmed there.
+   */
+  private async askHalves(locks: StandbyLocks["locks"]): Promise<void> {
+    if (!this.options.secrets || this.disposed) return;
+    for (const lock of locks) {
+      const hybrid = this.options.hybrid?.(lock.device);
+      if (hybrid === undefined) this.upgradeAsked.delete(lock.device);
+      if (hybrid !== true || lock.pq || this.upgradeAsked.has(lock.device)) continue;
+      this.upgradeAsked.add(lock.device);
+      void this.lockOrder(lock.device, randomUUID(), false, true, lock.key).then(
+        (answer) => this.upgraded(lock.device, lock.key, answer),
+        (error: unknown) =>
+          // i18n-exempt: a developer log line.
+          this.options.log(`asking ${lock.device} for its lock's half failed: ${messageOf(error)}`),
+      );
+    }
+  }
+
+  private upgraded(deviceId: string, confirmed: string, answer: StandbyLock): Promise<void> {
+    const half = this.halfOf(deviceId, answer);
+    if (answer.state !== "kept" || answer.key !== confirmed || !("pq" in half)) {
+      // i18n-exempt: a developer log line.
+      this.options.log(`${deviceId} gave no half for its lock: ${answer.state}`);
+      return Promise.resolve();
+    }
+    return this.inTurn(async () => {
+      const locks = readStandbyLocks(this.options.userData);
+      // Only the very lock that was asked about takes the half.
+      if (!locks.locks.some((each) => each.device === deviceId && each.key === confirmed)) return;
+      writeStandbyLocks(this.options.userData, {
+        locks: locks.locks.map((each) =>
+          each.device === deviceId && each.key === confirmed ? { ...each, ...half } : each,
+        ),
+      });
+      await this.sealNow();
+      this.options.changed();
     });
   }
 
@@ -239,7 +319,9 @@ export class StandbySecrets {
         JSON.stringify({
           home: state.home,
           revisions: state.revisions,
-          locks: locks.map(({ device, key }) => `${device}:${key}`).sort(),
+          locks: locks
+            .map(({ device, key, pq }) => (pq ? `${device}:${key}:${pq}` : `${device}:${key}`))
+            .sort(),
         }),
       )
       .digest("hex");
@@ -292,15 +374,22 @@ export class StandbySecrets {
       return;
     }
     const held = await readStandbyLock(custody);
+    // A hybrid entry opens only with the lock's ML-KEM half, read from its own item.
+    const half =
+      held &&
+      held !== "unavailable" &&
+      sealed.keys.some((each) => each.key === held.publicKey && each.kem)
+        ? await readStandbyHalf(custody)
+        : undefined;
     // Its own store locked or refusing: the lock may open them later.
-    if (held === "unavailable") {
+    if (held === "unavailable" || half === "unavailable") {
       this.holding = "retry";
       // Its own file for the copies holds no key for it: nothing waits for it.
       if (readSealedHere(userData) !== sealedFileId(sealed)) this.sayWaiting();
       return;
     }
     if (!held) return;
-    const key = openKeyWith(held, sealed);
+    const key = openKeyWith(held, sealed, half);
     if (!key) return;
     const archive = Buffer.from(sealed.archive, "base64");
     let result: string;

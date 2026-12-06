@@ -34,6 +34,15 @@ export const diskGrowthSchema = z.discriminatedUnion("kind", [
 export type DiskGrowth = z.infer<typeof diskGrowthSchema>;
 export type DiskRoot = z.infer<typeof root>;
 
+export const diskPauseSchema = z.object({
+  id: z.uuid(),
+  taskId,
+  program,
+  at: z.number().int().nonnegative(),
+  file: diskGrowthSchema.options[0].pick({ path: true, root: true }).optional(),
+});
+export type DiskPause = z.infer<typeof diskPauseSchema>;
+
 const location = z.discriminatedUnion("kind", [
   z.object({ kind: z.enum(["app-data", "helper-data", "work-area", "task-area"]) }),
   z.object({ kind: z.literal("task-root"), taskId, root }),
@@ -44,6 +53,7 @@ export const diskReceiptSchema = z.object({
   epoch: z.uuid(),
   through: z.number().int().positive(),
   volumes: z.array(z.number().int().positive()),
+  pauses: z.array(z.uuid()).max(32).optional(),
 });
 export type DiskReceipt = z.infer<typeof diskReceiptSchema>;
 
@@ -67,6 +77,7 @@ export const diskResourcesSchema = z.object({
   /** The platform could not read one or more of the known work locations. */
   incomplete: z.boolean(),
   volumes: z.array(volume),
+  paused: z.array(diskPauseSchema).max(32).optional(),
 });
 export type DiskResources = z.infer<typeof diskResourcesSchema>;
 

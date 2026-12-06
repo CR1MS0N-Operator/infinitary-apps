@@ -159,7 +159,9 @@ extension PhoneJourney {
 
         // The app is quit while a viewer shows, so nothing closed it: the copy goes when the app starts again.
         let again = try await home("answer-note-fixture")
-        showCard(try XCTUnwrap(again["title"] as? String))
+        let againTitle = try XCTUnwrap(again["title"] as? String)
+        let againID = try XCTUnwrap(again["id"] as? String)
+        showCard(againTitle)
         let first = app.otherElements.matching(identifier: "card-file-row").element(boundBy: 0)
         XCTAssertTrue(first.buttons["card-file-open"].waitForPresence(timeout: 10), app.debugDescription)
         tapOnPhone(first.buttons["card-file-open"])
@@ -169,6 +171,30 @@ extension PhoneJourney {
         XCTAssertFalse(quitCopy.isEmpty, "The quit app's copy is the one a start must remove")
         try await launchPhoneApp(app)
         try await noCopies("The app started again and kept a copy")
+
+        // INF-9315 part 1: after closing the card with Done, reopening it as a past card still draws its folded file
+        // rows and opens them through `inf:cards:file`.
+        showCard(againTitle)
+        let noteDone = app.buttons["note-done"]
+        XCTAssertTrue(noteDone.waitForPresence(timeout: 10), app.debugDescription)
+        tapOnPhone(noteDone)
+        XCTAssertTrue(cardHeading(againTitle).waitForAbsence(timeout: 10), app.debugDescription)
+        _ = try await home("sent-past", body: againID)
+        XCTAssertTrue(cardHeading(againTitle).waitForPresence(timeout: 20), app.debugDescription)
+        XCTAssertTrue(toggle.waitForPresence(timeout: 10), app.debugDescription)
+        reveal(toggle)
+        XCTAssertEqual(rows.count, 3, app.debugDescription)
+        XCTAssertEqual(rowLines(), Array(lines.prefix(3)))
+        XCTAssertEqual(toggle.label, "Show all")
+        picture("past-card-files")
+        tapOnPhone(rows.element(boundBy: 0).buttons["card-file-open"])
+        XCTAssertTrue(viewerClose.waitForPresence(timeout: 30), app.debugDescription)
+        XCTAssertTrue(page.waitForPresence(timeout: 20), "The past card's viewer does not show the PDF's page\n\(app.debugDescription)")
+        tapOnPhone(viewerClose)
+        XCTAssertTrue(viewerClose.waitForAbsence(timeout: 10), app.debugDescription)
+        try await noCopies("The past card's viewer closed and left its copy")
+        tapOnPhone(app.buttons["put-aside-card"])
+        XCTAssertTrue(cardHeading(againTitle).waitForAbsence(timeout: 10), app.debugDescription)
     }
 
     /// What opened files left in the simulator's own app folder (`card-file-copies`, scripts/test-phone.ts).

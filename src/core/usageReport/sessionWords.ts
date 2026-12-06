@@ -1,7 +1,7 @@
 import { statSync } from "node:fs";
 import { cutText, cutTextEnd } from "@shared/textCut";
 import { defaultClaudeConfigDir } from "../claude/claudeQuota";
-import { clientTranscriptAt, seatSessionFiles } from "../claude/claudeTranscript";
+import { newestClientTranscript, seatSessionFiles } from "../claude/claudeTranscript";
 import { redactDeep, redactObserveText } from "../observe/redact";
 import { type AppPaths, crewmateSessionsDir } from "../paths";
 import {
@@ -119,7 +119,7 @@ export function appSessionWords<Task>(
       return [
         ...sessionFilesIn(paths.firstmateSessionsDir),
         ...seatSessionFiles(paths.firstmateClaudeDir, since, (sessionId) =>
-          clientTranscriptAt(defaultClaudeConfigDir(), paths.firstmateHomeDir, sessionId),
+          newestClientTranscript(defaultClaudeConfigDir(), paths.firstmateHomeDir, sessionId),
         ),
       ];
     const task = taskOf(taskId);

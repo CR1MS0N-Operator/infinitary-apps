@@ -43,6 +43,8 @@ type EligibilityHost = {
   runtime(taskId: string): TaskRuntime | undefined;
   isPersonalTask(taskId: string): boolean;
   clientJobStart(taskId: string): number | undefined;
+  /** The background tasks the task's Claude client runs on this Mac now. */
+  clientTaskCount(taskId: string): number;
   modelName(model: { provider: string; id: string }): string;
   beingUpdated(deviceId: string): boolean;
   waitsOnAwaySource(record: TaskRecord): boolean;
@@ -203,7 +205,7 @@ export class ComputerMoveEligibility {
       return { text: `Infinitary on ${name} cannot take a started task yet. Update it first.` };
     const model = this.modelOfTask(record);
     if (model) {
-      const pool = await machines.served(to).catch(() => undefined);
+      const pool = await machines.served(to, false, record.id).catch(() => undefined);
       const serves = pool
         ? (pool.modelAccounts?.has(offeringKey(model)) ?? pool.accounts.has(model.provider))
         : false;
@@ -250,7 +252,7 @@ export class ComputerMoveEligibility {
     if (
       this.options.hasRunningJobs?.(taskId) === true ||
       this.host.clientJobStart(taskId) !== undefined ||
-      (runtime?.clientTasks.size ?? 0) > 0
+      this.host.clientTaskCount(taskId) > 0
     )
       blockers.push("the commands it started finish");
     if (record.pendingSettle) blockers.push("its merge is settled");

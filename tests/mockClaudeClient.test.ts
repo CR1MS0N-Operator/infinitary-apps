@@ -1,8 +1,9 @@
 import { spawn } from "node:child_process";
 import { existsSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { delimiter, dirname, join } from "node:path";
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { readClaudeStore } from "../src/core/claude/claudeQuota";
+import { askClaudeUsage } from "../src/core/claude/claudeUsageRead";
 import { absentKeychain } from "../src/core/host";
 import {
   claudeDefaultStore,
@@ -161,6 +162,19 @@ describe("a signed-in Claude home", () => {
 
 /** INF-2394 measure 4: moved quota stand-ins keep client-owned renewal and identity behavior. */
 describe("owned quota-client fixtures", () => {
+  afterEach(() => vi.unstubAllEnvs());
+
+  /** The product's idle renewal step against a wrapper, boxed in `home`. */
+  const usageRead = (wrapper: string, home: string) => {
+    vi.stubEnv("INFINITARY_CLAUDE_CLI", wrapper);
+    return askClaudeUsage({
+      configDir: claudeDefaultStore(home),
+      cwd: home,
+      timeoutMs: 30_000,
+      env: { HOME: home, PATH: process.env.PATH },
+    });
+  };
+
   it("renews through the installed-client protocol and the product reads the replacement token", async () => {
     const home = scratchDir("infinitary-owned-renewal-");
     const bin = join(home, "bin");
@@ -174,18 +188,21 @@ describe("owned quota-client fixtures", () => {
       1000,
     )(home);
     writeRenewingClaudeClient(bin, client, requests);
-    const status = await runStub(join(bin, "renewing-claude.mjs"), ["auth", "status", "--json"], {
+    const wrapper = join(bin, "renewing-claude.mjs");
+    // The status command reads; only the usage read renews (plan INF-8652, piece 2).
+    const status = await runStub(wrapper, ["auth", "status", "--json"], {
       HOME: home,
       PATH: process.env.PATH,
     });
     expect(status.code).toBe(0);
-    expect(JSON.parse(status.stdout)).toMatchObject({ loggedIn: true });
+    expect(existsSync(requests)).toBe(false);
+    await usageRead(wrapper, home);
     expect(
       readFileSync(requests, "utf8")
         .trim()
         .split("\n")
         .map((line) => JSON.parse(line)),
-    ).toEqual([["auth", "status", "--json"]]);
+    ).toEqual([["get_usage"]]);
     const reading = await readClaudeStore(claudeDefaultStore(home), {
       keychain: absentKeychain,
       env: { HOME: home },
@@ -209,7 +226,7 @@ describe("owned quota-client fixtures", () => {
     writeRefusedClaudeClient(bin, client);
     const wrapper = join(bin, "refused-claude.mjs");
     const env = { HOME: home, PATH: process.env.PATH };
-    expect((await runStub(wrapper, ["auth", "status", "--json"], env)).code).toBe(0);
+    await usageRead(wrapper, home);
     const rejected = await readClaudeStore(claudeDefaultStore(home), {
       keychain: absentKeychain,
       env,

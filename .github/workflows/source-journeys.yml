@@ -20,7 +20,7 @@ on:
   workflow_dispatch:
     inputs:
       suite:
-        description: Full nine-group Linux suite or four fresh-state shards
+        description: Full twelve-group Linux suite or four fresh-state shards
         type: choice
         options: [alone, full]
         default: alone
@@ -71,30 +71,24 @@ on:
         type: boolean
         default: false
       suite:
-        description: affected (files in one lane, with edited files' run-alone pass), full (nine journey groups), or alone (four run-alone shards)
+        description: affected (files in one lane, with edited files' run-alone pass), full (twelve journey groups), or alone (four run-alone shards)
         required: true
         type: string
+      # Only verify.yml's call takes it, from a call naming its lanes
+      # (scripts/check-lanes.mjs's JOURNEY_GROUPS, held equal to the list below).
+      groups:
+        description: With suite full, a JSON array of the full suite's groups to run alone, each as its matrix entry; empty runs all twelve
+        type: string
+        default: ""
 
 permissions:
   contents: read
 
 jobs:
   source-desktop:
-    # Affected files keep their lane; the full suite is the parallel lanes
-    # in six groups and the serial desktop lane in three, one job a group,
-    # so a failure names its own part of the suite; the desktop lane still
-    # runs alone on its machine (tests/e2e/lanes.ts). The groups are of
-    # about equal measured time, not equal counts of files
-    # (scripts/journey-groups.ts, INF-2987), and nine of them keep the
-    # swept batch's hosted jobs within the twenty GitHub runs at once. The
-    # serial groups are listed first, so they take the first free places: each
-    # runs about twice as long as a parallel one, and when the batch's hosted
-    # jobs pass GitHub's twenty, a serial group that waited behind the parallel
-    # ones finished the batch last. A requested
-    # run-alone pass over every spec file splits four ways (docs/testing.md
-    # "Each test owns its prerequisites"), each share on a machine of its own.
-    # The name leads with the caller's trigger (scripts/ci-job-names.mjs); a
-    # desktop lane runs one test at a time, so it reads as a serial group.
+    # Serial groups come first so a one-worker group does not wait behind the
+    # parallel lanes when hosted slots are scarce. Each group has its own
+    # machine; group 1 of each lane keeps the far-computer journeys together.
     # Each group's own, which a merge batch's stop enters to cancel it once
     # the batch stops, and an alpha cut's stop once one of the cut's jobs
     # failed (release.yml's stop, scripts/batch-stop.mjs). The suite and the
@@ -105,7 +99,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        include: ${{ fromJSON(inputs.suite == 'full' && '[{"lane":"desktop","shard":1,"groups":3,"farLinux":true},{"lane":"desktop","shard":2,"groups":3},{"lane":"desktop","shard":3,"groups":3},{"lane":"parallel","shard":1,"groups":6,"farLinux":true},{"lane":"parallel","shard":2,"groups":6},{"lane":"parallel","shard":3,"groups":6},{"lane":"parallel","shard":4,"groups":6},{"lane":"parallel","shard":5,"groups":6},{"lane":"parallel","shard":6,"groups":6}]' || inputs.suite == 'alone' && '[{"lane":"alone","shard":1,"groups":4},{"lane":"alone","shard":2,"groups":4},{"lane":"alone","shard":3,"groups":4},{"lane":"alone","shard":4,"groups":4}]' || format('[{{"lane":"{0}","shard":1,"groups":1}}]', inputs.lane)) }}
+        include: ${{ fromJSON(inputs.suite == 'full' && inputs.groups != '' && inputs.groups || inputs.suite == 'full' && '[{"lane":"desktop","shard":1,"groups":6,"farLinux":true},{"lane":"desktop","shard":2,"groups":6},{"lane":"desktop","shard":3,"groups":6},{"lane":"desktop","shard":4,"groups":6},{"lane":"desktop","shard":5,"groups":6},{"lane":"desktop","shard":6,"groups":6},{"lane":"parallel","shard":1,"groups":6,"farLinux":true},{"lane":"parallel","shard":2,"groups":6},{"lane":"parallel","shard":3,"groups":6},{"lane":"parallel","shard":4,"groups":6},{"lane":"parallel","shard":5,"groups":6},{"lane":"parallel","shard":6,"groups":6}]' || inputs.suite == 'alone' && '[{"lane":"alone","shard":1,"groups":4},{"lane":"alone","shard":2,"groups":4},{"lane":"alone","shard":3,"groups":4},{"lane":"alone","shard":4,"groups":4}]' || format('[{{"lane":"{0}","shard":1,"groups":1}}]', inputs.lane)) }}
     runs-on: ${{ inputs.hosted && 'ubuntu-24.04' || !inputs.far-linux && !matrix.farLinux && fromJSON(vars.LINUX_QUEUES || '{}').journeys || vars.LINUX_RUNNER || 'ubuntu-24.04' }}
     defaults:
       run:

@@ -916,7 +916,7 @@
       parent: word("recordPolicyParentTask"),
       project: word("recordPolicyProject"),
     };
-    /** @param {"delivery" | "merging" | "care" | "runs-on"} id
+    /** @param {"delivery" | "merging" | "care" | "runs-on" | "decision-cards"} id
      * @param {string} label
      * @param {string} value
      * @param {"task" | "parent" | "project"} source */
@@ -953,6 +953,16 @@
       );
     } else if (lands.length > 0)
       facts.push(...fact("delivery", word("recordFactDelivery"), lands.join(" · ")));
+    // Who answers its decision cards when it is not Ask me (docs/fleet.md, "Decision cards").
+    if (current.decisionCards)
+      policy(
+        "decision-cards",
+        word("recordFactDecisionCards"),
+        current.decisionCards.value === "recommend"
+          ? word("recordDecisionCardsRecommend")
+          : word("recordDecisionCardsChoose"),
+        current.decisionCards.source,
+      );
     // Where it runs (docs/helper.md, "A task's own Runs on"), once another Mac runs work.
     if (current.runsOn) {
       policy("runs-on", word("recordFactRunsOn"), current.runsOn.label, current.runsOn.source);

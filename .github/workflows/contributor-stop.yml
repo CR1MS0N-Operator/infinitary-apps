@@ -1,0 +1,59 @@
+name: Stop failed contributor checks
+
+# A fork's token stays read-only. The stop uses Actions' concurrency groups,
+# not a write token, and the observer runs from main even on a failed-jobs rerun.
+on:
+  workflow_run:
+    workflows: [contributors]
+    types: [in_progress]
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  watch:
+    if: >-
+      github.event.workflow_run.path == '.github/workflows/contributors.yml' &&
+      github.event.workflow_run.event == 'pull_request' &&
+      github.event.workflow_run.head_repository.full_name != '' &&
+      github.event.workflow_run.head_repository.full_name != github.repository
+    name: Pull request · Watch the contributor's checks
+    runs-on: ubuntu-24.04
+    outputs:
+      failed: ${{ steps.read.outputs.result }}
+    steps:
+      - id: read
+        uses: actions/github-script@f28e40c7f34bde8b3046d885e986cb6290c5673b
+        with:
+          retries: 3
+          script: |
+            const {id: run_id, run_attempt: attempt_number} = context.payload.workflow_run;
+            const attempt = {...context.repo, run_id, attempt_number};
+            for (;;) {
+              const {data} = await github.rest.actions.getWorkflowRunAttempt({...attempt, exclude_pull_requests: true});
+              if (data.status === 'completed') return false;
+              const jobs = await github.paginate(github.rest.actions.listJobsForWorkflowRunAttempt, {...attempt, per_page: 100});
+              const failure = jobs.find(job => job.status === 'completed' && ['failure', 'timed_out'].includes(job.conclusion));
+              if (failure) {
+                core.info(`Job ${failure.id} ${failure.conclusion}; stopping remaining contributor checks.`);
+                return true;
+              }
+              await new Promise(resolve => setTimeout(resolve, 30_000));
+            }
+
+  # Cancel the calls, not a snapshot of their children: this includes queued
+  # jobs and nested matrices without copying their lists of lanes or shards.
+  stop:
+    needs: watch
+    if: needs.watch.outputs.failed == 'true'
+    name: Pull request · Stop contributor checks (${{ matrix.call }})
+    strategy:
+      matrix:
+        call: [sweep, journeys, startup, windows]
+    concurrency:
+      group: contributors-${{ github.event.workflow_run.id }}-${{ github.event.workflow_run.run_attempt }}-${{ matrix.call }}
+      cancel-in-progress: true
+    runs-on: ubuntu-24.04
+    steps:
+      - run: echo 'Stopped the checks for this call in the failed attempt.'

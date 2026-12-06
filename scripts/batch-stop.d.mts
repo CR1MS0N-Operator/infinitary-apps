@@ -25,7 +25,7 @@ export type Stop = { kind: string; failed: string; notice: string };
 /** A watch's rule: when it stops, when the run ended, and what it says when nothing stopped. */
 export type StopRule = {
   stop(jobs: readonly (StopJob & { id?: number; completed_at?: string | null })[], read: unknown): Promise<Stop | null>;
-  state(jobs: readonly StopJob[]): "running" | "quiet" | "ended";
+  state(jobs: readonly (StopJob & { id?: number; steps?: readonly { name: string }[] })[], read: ReadonlySet<number>): "running" | "quiet" | "ended";
   none: string;
 };
 /** The merge batch's rule: failed code checks, or a confirm that failed again. */

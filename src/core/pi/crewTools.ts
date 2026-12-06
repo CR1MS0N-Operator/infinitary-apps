@@ -228,7 +228,12 @@ export type CrewDelegate = {
     crewmate: string;
     /** A review ask's assigned version (INF-3141). */
     review?: ReviewAssigned;
+    /** The record's key and title, which the answer names so the first mate tells the captain the key it was given. */
+    key?: string;
+    title?: string;
   }>;
+  /** The record's id for a task id or key; a ref that names no record comes back as given. */
+  taskId?(ref: string): string;
   /**
    * The work started from the captain's reply under a card (`from_card`):
    * the app's line in that card's thread naming the task, answered in words.
@@ -412,7 +417,7 @@ const SHAPE_FIELD_RULES = {
   override_speed: "As update_task.crew_speed.",
   override_reasoning: "As update_task.reasoning.",
   override_model_id:
-    "The user-named model: exact id or provider-qualified key if the provider matters. Only when named by the user; it wins when available; otherwise the task waits for a computer serving it. Omit for normal routing.",
+    'The user-named model, as a key from models_by_intelligence_bucket or app_state read models.offered, provider-qualified if the provider matters. Map their everyday name ("Neon") to that key; when no placed model fits, read the off models first. Two names that fit equally: ask on a card. Only when named by the user; it wins when available; otherwise the task waits for a computer serving it. Omit for normal routing.',
   escalate_from:
     "Task (id or key) whose result the user rejected, only under the escalation rule. The host stops that attempt, keeps its branch and report, and runs this one a tier up.",
   rigor_ask: "Only when the user said in words how careful to be.",
@@ -743,7 +748,7 @@ export function createCrewTools(delegate: CrewDelegate) {
         ...(params.delivery_note !== undefined ? { delivery_note: params.delivery_note } : {}),
         ...(params.personal_ui ? { kind: "personal-ui" } : {}),
       });
-      const { taskId, crewmate, review } = await delegate.commission({
+      const { taskId, crewmate, review, key, title } = await delegate.commission({
         title: params.title,
         intent,
         ...(params.repo_id ? { repoId: params.repo_id } : {}),
@@ -756,6 +761,7 @@ export function createCrewTools(delegate: CrewDelegate) {
         ...(params.priority !== undefined ? { priority: params.priority } : {}),
       });
       const queued = crewmate === "queued";
+      const named = `${key ? `, key ${key}` : ""}${title ? `, titled "${title}"` : ""}`;
       const fromCard = params.from_card?.trim();
       const started = fromCard ? (delegate.startedFrom?.(fromCard, taskId, queued) ?? "") : "";
       const line = `${started}${repairsBatch ? await batchRepairLine(delegate, taskId) : ""}`;
@@ -764,12 +770,12 @@ export function createCrewTools(delegate: CrewDelegate) {
       // (FI3-444).
       if (queued) {
         return {
-          text: `Queued task ${taskId}; it starts when its wait ends and you will hear about it as [fm-op] messages.${shape?.override_model_id ? " Which model takes it is known only once it starts." : ""}${line}`,
+          text: `Queued task ${taskId}${named}; it starts when its wait ends and you will hear about it as [fm-op] messages.${shape?.override_model_id ? " Which model takes it is known only once it starts." : ""}${line}`,
         };
       }
       // Recorded, and starting behind this answer (INF-3060).
       return {
-        text: `Recorded task ${taskId}; it is starting now, and its tile shows any wait, such as for room on its computer. You hear an [fm-op] if it cannot start or waits for something its tile does not name${shape?.override_model_id ? ", and which model took it once it runs" : ""}.${review ? reviewAssignedWords(review) : ""}${line}`,
+        text: `Recorded task ${taskId}${named}; it is starting now, and its tile shows any wait, such as for room on its computer. You hear an [fm-op] if it cannot start or waits for something its tile does not name${shape?.override_model_id ? ", and which model took it once it runs" : ""}.${review ? reviewAssignedWords(review) : ""}${line}`,
       };
     },
   });
@@ -782,7 +788,7 @@ export function createCrewTools(delegate: CrewDelegate) {
       "The result says when it queued for the next turn. " +
       "Messages expect a correlated response by default; guidance-only response_mode needs none. Responses wake you at once.",
     parameters: Type.Object({
-      task_id: Type.String({ description: "Task id from context or spawn" }),
+      task_id: Type.String({ description: "Task id or key from context or spawn" }),
       message: Type.String({ description: "What the crewmate should know or do next" }),
       // Its default and guidance-only behavior are in the tool description.
       response_mode: Type.Optional(stringEnum(["expected", "guidance-only"])),
@@ -819,18 +825,19 @@ export function createCrewTools(delegate: CrewDelegate) {
           : {}),
         ...(params.cancel_response_requests ? { cancel: params.cancel_response_requests } : {}),
       };
+      const taskId = delegate.taskId?.(params.task_id) ?? params.task_id;
       const from = params.files_from?.trim();
       if (from && delegate.steerAfterFiles) {
-        await delegate.steerAfterFiles(from, params.task_id, params.message, response);
+        await delegate.steerAfterFiles(from, taskId, params.message, response);
         return {
           text: `Task ${params.task_id} has your message, recorded; its crewmate reads it as soon as the files from ${from} are handed over, verified, once the task has started if it has not yet. You hear an [fm-op] only if the files do not arrive. Do not resend.`,
         };
       }
       const handed = from
-        ? await (delegate.handFiles ?? missingHandFiles)(from, params.task_id)
+        ? await (delegate.handFiles ?? missingHandFiles)(from, taskId)
         : undefined;
       const delivery = await delegate.steerCrewmate(
-        params.task_id,
+        taskId,
         handed ? `${params.message}\n\n${handed}` : params.message,
         response,
       );
@@ -844,7 +851,7 @@ export function createCrewTools(delegate: CrewDelegate) {
             : delivery === "recorded-retrying"
               ? `Task ${params.task_id} did not accept the message just now, but it is durably recorded: delivery is retried automatically, and you will hear an [fm-op] if it keeps failing. Do not resend.`
               : delivery === "recorded-held"
-                ? heldSteerText(params.task_id, delegate.laneHold?.(params.task_id))
+                ? heldSteerText(params.task_id, delegate.laneHold?.(taskId))
                 : delivery === "recorded-queued"
                   ? `Task ${params.task_id} has not started yet; your message is recorded and its crewmate reads it right after its brief once it starts. Do not resend.`
                   : delivery === "recorded-sending"
@@ -864,7 +871,7 @@ export function createCrewTools(delegate: CrewDelegate) {
       "the crewmate waits until steered. 'cancel' ends the task. " +
       "Never send lifecycle instructions as steer text.",
     parameters: Type.Object({
-      task_id: Type.String(),
+      task_id: Type.String({ description: "Task id or key" }),
       mode: stringEnum(["interrupt", "cancel"]),
       closing_sentence: Type.Optional(
         Type.String({ description: "Required with cancel, as settle_task's." }),
@@ -874,7 +881,7 @@ export function createCrewTools(delegate: CrewDelegate) {
       const sentence = params.closing_sentence?.trim();
       if (params.mode === "cancel" && !sentence) return { text: closingSentenceMissing("cancel") };
       const done = await delegate.interruptCrewmate(
-        params.task_id,
+        delegate.taskId?.(params.task_id) ?? params.task_id,
         params.mode,
         ...(params.mode === "cancel" && sentence ? [sentence] : []),
       );

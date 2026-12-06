@@ -24,9 +24,9 @@ import {
   GITLAB_PRIVATE_MEDIA_REFUSAL,
 } from "../forge";
 import type { MergeAuthorization } from "../storage/taskRecords";
+import { readChangeReading } from "../workspace/changeReading";
 import { git } from "../workspace/git";
 import { seedProject } from "../workspace/seedProject";
-import { readChangeReading } from "../workspace/workspaceService";
 import { BATCH_OPEN_WORDS } from "./changePublication";
 import { reviewCoversHead } from "./reviewCarry";
 
@@ -744,9 +744,12 @@ describe("the route a held batch's fix is published on", () => {
 
       let record: BatchRecord = {
         ...EMPTY_BATCH_RECORD,
-        fixes: [repair],
-        fixHeads: { [repair]: fix },
-        held: [held],
+        repairSet: {
+          held: [held],
+          members: [],
+          sentBack: [],
+          fixes: [{ taskId: repair, boundCommit: fix }],
+        },
       };
       const enqueued: BatchChange[] = [];
       const at = setup({
@@ -808,7 +811,15 @@ describe("the route a held batch's fix is published on", () => {
       const elsewhere = commit("other.md", "chore: an unrelated version");
       const earlier = commit("parser.ts", "fix(parser): read dates in one zone");
       run("checkout", "--quiet", "fm/task-ab12cd34");
-      record = { ...record, fixBases: { [repair]: elsewhere } };
+      record = {
+        ...record,
+        repairSet: {
+          held: [held],
+          members: [],
+          sentBack: [],
+          fixes: [{ taskId: repair, boundCommit: fix, base: elsewhere }],
+        },
+      };
       expect(await at.service.publication.open("ab12cd34", { title, presentation: 1 })).toContain(
         "its branch no longer builds on the batch's version",
       );
@@ -819,7 +830,15 @@ describe("the route a held batch's fix is published on", () => {
       // Another task's repair declared at another commit: this branch carries no declaration,
       // and names every commit past the default branch.
       const declared = record;
-      record = { ...record, fixes: ["repair09"], fixHeads: { repair09: held } };
+      record = {
+        ...record,
+        repairSet: {
+          held: [held],
+          members: [],
+          sentBack: [],
+          fixes: [{ taskId: "repair09", boundCommit: held }],
+        },
+      };
       expect(await at.service.publication.open("ab12cd34", { title, presentation: 1 })).toContain(
         inherited,
       );
@@ -837,16 +856,37 @@ describe("the route a held batch's fix is published on", () => {
         heldBase,
       });
       for (const kept of [
-        { ...declared, fixBases: {}, line: [waits(earlier, elsewhere)] },
+        {
+          ...declared,
+          repairSet: {
+            held: [held],
+            members: [],
+            sentBack: [],
+            fixes: [{ taskId: repair, boundCommit: fix }],
+          },
+          line: [waits(earlier, elsewhere)],
+        },
         { ...declared, line: [waits(fix, held)] },
-        { ...EMPTY_BATCH_RECORD, held: [held], line: [waits(fix, held)] },
+        {
+          ...EMPTY_BATCH_RECORD,
+          repairSet: { held: [held], members: [], sentBack: [], fixes: [] },
+          line: [waits(fix, held)],
+        },
       ]) {
         record = kept;
         expect(await at.service.publication.open("ab12cd34", { title, presentation: 1 })).toBe(
           BATCH_OPEN_WORDS.confirmed("fm/task-ab12cd34"),
         );
       }
-      record = { ...declared, fixBases: { [repair]: held } };
+      record = {
+        ...declared,
+        repairSet: {
+          held: [held],
+          members: [],
+          sentBack: [],
+          fixes: [{ taskId: repair, boundCommit: fix, base: held }],
+        },
+      };
 
       expect(await at.service.publication.open("ab12cd34", { title, presentation: 1 })).toBe(
         BATCH_OPEN_WORDS.confirmed("fm/task-ab12cd34"),
@@ -1389,5 +1429,77 @@ describe("a passed review covers the same change", () => {
     const moved = await reading("repair");
     expect(moved).toContain("Declare the repair with conflictRepair from that head.");
     expect(moved).not.toContain("brings the change up to date");
+  });
+});
+
+// INF-8759 piece 2: "the crew's pull request in such a project opens as a
+// draft", the project's record coming from its rule sets when nothing is
+// recorded yet, and the person's own off kept.
+describe("the crew's pull request in a project whose merges need a review", () => {
+  class RuledForge extends FakeForge {
+    rules: boolean | Error = true;
+    ruleReads: string[] = [];
+    async reviewRequired(branch: string) {
+      this.ruleReads.push(branch);
+      if (this.rules instanceof Error) throw this.rules;
+      return this.rules;
+    }
+    override async openChange(input: Parameters<FakeForge["openChange"]>[0]) {
+      const change = await super.openChange(input);
+      this.change = { ...change, draft: input.draft === true };
+      return this.change;
+    }
+  }
+  async function opening(rules: boolean | Error) {
+    const forge = new RuledForge();
+    forge.rules = rules;
+    forge.change = null;
+    const harness = setup({ forge });
+    await insertDirectPrTask(harness.tasks, harness.repos);
+    const repoId = harness.tasks.get("ab12cd34")?.repoId as string;
+    const open = () =>
+      harness.service.publication.open("ab12cd34", { title: "fix: ship the meter", body: "b" });
+    return { ...harness, forge, repoId, open };
+  }
+
+  it("opens a draft when the base branch's rules ask for a review, and records the project", async () => {
+    const { forge, repos, tasks, repoId, open } = await opening(true);
+    expect(await open()).toContain("Opened pull request #42");
+    expect(forge.drafts).toEqual([true]);
+    expect(forge.ruleReads).toEqual(["main"]);
+    expect(repos.get(repoId)?.reviewGate).toMatchObject({ state: "on", from: "rules" });
+    expect(tasks.get("ab12cd34")?.delivery?.reviewDraft).toEqual({ number: 42, draft: true });
+  });
+
+  it("opens it ready when the rules ask for none, the read fails, or the person turned it off", async () => {
+    const none = await opening(false);
+    await none.open();
+    expect(none.forge.drafts).toEqual([false]);
+    expect(none.repos.get(none.repoId)?.reviewGate).toBeUndefined();
+    expect(none.tasks.get("ab12cd34")?.delivery?.reviewDraft).toBeUndefined();
+
+    const failed = await opening(new ForgeError("transient", "GitHub answered 502"));
+    await failed.open();
+    expect(failed.forge.drafts).toEqual([false]);
+
+    const off = await opening(true);
+    off.repos.configure(off.repoId, { reviewGate: false });
+    await off.open();
+    expect(off.forge.drafts).toEqual([false]);
+    expect(off.forge.ruleReads).toEqual([]);
+  });
+
+  // Review finding project-review-switch-race: the person's switch set while
+  // the host's rules are read wins over what the rules said.
+  it("opens it ready when the person turns the switch off while the rules are read", async () => {
+    const racing = await opening(true);
+    racing.forge.reviewRequired = async (branch: string) => {
+      racing.forge.ruleReads.push(branch);
+      racing.repos.configure(racing.repoId, { reviewGate: false });
+      return true;
+    };
+    await racing.open();
+    expect(racing.forge.drafts).toEqual([false]);
+    expect(racing.repos.get(racing.repoId)?.reviewGate).toMatchObject({ state: "off" });
   });
 });

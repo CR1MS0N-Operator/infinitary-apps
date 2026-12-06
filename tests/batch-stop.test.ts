@@ -3,6 +3,7 @@ import { createRequire } from "node:module";
 import { describe, expect, it } from "vitest";
 import { failedLine, roundLine } from "../scripts/batch-confirm.ts";
 import {
+  batch,
   CODE_CHECKS,
   codeChecksFailure,
   codeChecksState,
@@ -248,14 +249,17 @@ describe("a confirm that failed again", () => {
     for (const job of failed) expect(confirmedAgain(confirmLogs[String(job.id)]!)).toEqual([]);
   });
 
-  it("stops PR #1790's batch once its first confirm failed again, with its journeys and Windows check still running", async () => {
-    const { outputs, logsRead, last } = await watchRun(run1790, "2026-11-19T05:18:00Z");
+  it("stops PR #1790's Mac and Windows checks once its first confirm failed again, with its journeys and Windows check still running", async () => {
+    const { outputs, notices, logsRead, last } = await watchRun(run1790, "2026-11-19T05:18:00Z");
     expect(last).toBe("2026-11-19T05:40:00Z");
     expect(outputs).toEqual({
       stop: "confirm",
       failed:
         "Confirm failed Integration tests (Linux; group 1/2) failed again on tests/gitlabMergeReview.test.ts src/core/core.projects.test.ts src/core/placed/placedSignIns.test.ts",
     });
+    expect(notices).toEqual([
+      "A confirm failed again on the test files it named, so the stop jobs cancel the Mac and Windows checks while the Linux lanes finish.",
+    ]);
     expect(logsRead).toEqual([135365404593]);
     // What the stop saves: the run went on until 05:51:56.
     const running = watchedAt(run1790, last)
@@ -270,20 +274,108 @@ describe("a confirm that failed again", () => {
     );
   });
 
-  it("lets PR #1768's batch run to its end, as its confirms named no test file", async () => {
+  it("releases PR #1768's runner when its later confirm skips, as its group confirms named no test file", async () => {
     const { outputs, notices, logsRead, last } = await watchRun(run1768, "2026-11-17T02:01:00Z");
     expect(outputs).toEqual({ stop: "none" });
     expect(logsRead.sort()).toEqual([133784445795, 133784445832]);
     expect(
       notices.filter((words) => words.includes("failed before it ran a test file")),
     ).toHaveLength(2);
-    // It ends on the reading that finds the last check job ended.
-    const lastJob = run1768.find((job) => job.name.includes(" · Batch passed ("))!;
-    expect(
-      last >= lastJob.completed_at! &&
-        Date.parse(last) - Date.parse(lastJob.completed_at!) < 30_000,
-    ).toBe(true);
-    expect(runState(watchedAt(run1768, last))).toBe("ended");
+    const later = run1768.find((job) => job.name.endsWith(", later failures)"))!;
+    expect(later.conclusion).toBe("skipped");
+    expect(Date.parse(last) - Date.parse(later.completed_at!)).toBeGreaterThanOrEqual(0);
+    expect(Date.parse(last) - Date.parse(later.completed_at!)).toBeLessThan(30_000);
+    expect(runState(watchedAt(run1768, last))).toBe("running");
+  });
+});
+
+// The early-exit rule keeps one watcher until Windows no longer needs a stop
+// (docs/testing.md, "The swept batch"). These are the skipped matrix and
+// final installer job GitHub actually listed, not a guess from absent jobs.
+describe("releasing the batch watch runner", () => {
+  const recorded = JSON.parse(
+    readFileSync(new URL("./fixtures/unplaced-jobs/batch-pull-91.json", import.meta.url), "utf8"),
+  ).jobs as (ListedJob & { id: number })[];
+  const ended = (suffix: string) => recorded.find((job) => job.name.endsWith(suffix))!;
+  const code = ended(CODE_CHECKS);
+  const skipped = ended(" · Confirm failed ${{ matrix.group }}");
+  const installer = ended(" · Install and run the Windows app (fresh Windows 11)");
+  const built = ended(" · Build the Windows installer");
+  const run = batchRun("batch-run-1768.json");
+  const starting = watchedAt(run, "2026-11-17T02:02:00Z");
+  const matrixSteps = (file: string, id: string, size: number) => {
+    const confirm = jobsOf(file)[id]!.steps!.find((step) =>
+      step.uses?.endsWith("/.github/actions/batch-confirm"),
+    )!;
+    return [{ name: workflowString(confirm.name!, { strategy: { "job-total": size } }) }];
+  };
+  const mac = starting.find((job) =>
+    job.name.endsWith(" · Native tests, replay and package (Mac)"),
+  )!;
+
+  it("releases after the skipped Linux confirm matrix only once code and Windows are settled", () => {
+    const skippedWindows = workflowString(jobsOf("batch-checks.yml").windows!.name!, {
+      inputs: { trigger: "Merge batch" },
+    });
+    const windows = [
+      { rows: [], settled: false },
+      { rows: [built], settled: false },
+      { rows: [built, { ...installer, status: "queued", conclusion: null }], settled: false },
+      { rows: [installer], settled: true },
+      { rows: [{ ...built, conclusion: "failure" }], settled: true },
+      { rows: [{ ...skipped, name: skippedWindows }], settled: true },
+    ];
+    for (const checks of [[], [{ ...code, status: "in_progress", conclusion: null }], [code]]) {
+      for (const confirms of [[], [skipped]]) {
+        for (const { rows, settled } of windows) {
+          const jobs = [...checks, ...confirms, ...rows];
+          const ready = checks[0] === code && confirms.length === 1 && settled;
+          expect(batch.state([mac, ...jobs], new Set())).toBe(ready ? "ended" : "running");
+          if (checks[0] === code)
+            expect(batch.state(jobs, new Set())).toBe(ready ? "ended" : "running");
+        }
+      }
+    }
+  });
+
+  it("waits for every expanded Linux confirm and its failed log, in any subset of finished groups", () => {
+    const finished = watchedAt(run, "2026-11-17T02:59:40Z");
+    const groupRows = finished.filter((job) => job.name.includes(" · Confirm failed "));
+    const steps = matrixSteps("verify.yml", "linux-tests-confirm", groupRows.length);
+    const confirms = groupRows.map((job) => ({ ...job, steps }));
+    const filesRead = new Set(failedConfirms(confirms).map((job) => job.id));
+    const subsets = 2 ** confirms.length;
+    for (let mask = 0; mask < subsets; mask++) {
+      const listed = confirms.filter((_job, i) => (mask & (1 << i)) !== 0);
+      const jobs = [code, installer, mac, ...listed];
+      expect(batch.state(jobs, filesRead)).toBe(mask === subsets - 1 ? "ended" : "running");
+    }
+    for (const unread of filesRead) {
+      const otherLogs = new Set(filesRead);
+      otherLogs.delete(unread);
+      expect(batch.state([code, installer, mac, ...confirms], otherLogs)).toBe("running");
+    }
+  });
+
+  it("releases an unfinished Windows check only after every selected later platform has finished", () => {
+    const run = batchRun("batch-run-1790.json");
+    const snapshot = watchedAt(run, "2026-11-19T05:49:00Z");
+    const windows = snapshot.find((job) =>
+      job.name.endsWith(" · Install and run the Windows app (fresh Windows 11)"),
+    )!;
+    const later = snapshot.filter((job) => job.name.endsWith(", later failures)"));
+    for (const selected of [[later[0]!], [later[1]!], later]) {
+      const steps = matrixSteps("batch-checks.yml", "confirm-later", selected.length);
+      const logs = new Set(selected.map((job) => job.id));
+      for (let mask = 0; mask < 2 ** selected.length; mask++) {
+        const listed = selected
+          .filter((_job, i) => mask & (1 << i))
+          .map((job) => ({ ...job, steps }));
+        expect(batch.state([windows, code, ...listed], logs)).toBe(
+          listed.length === selected.length ? "ended" : "running",
+        );
+      }
+    }
   });
 });
 
@@ -297,29 +389,35 @@ type Job = {
   outputs?: Record<string, string>;
   concurrency?: { group: string; "cancel-in-progress"?: boolean };
   strategy?: { matrix: Record<string, unknown> };
-  steps?: { run?: string; with?: Record<string, string> }[];
+  steps?: { name?: string; uses?: string; run?: string; with?: Record<string, string> }[];
 };
 const jobsOf = (file: string) =>
   (loadYamlFile(`.github/workflows/${file}`) as { jobs: Record<string, Job> }).jobs;
 const github = { run_id: "43188445742", run_attempt: "1" };
 const lead = `batch-stop-${github.run_id}-${github.run_attempt}-`;
 
-// verify.yml's parallel journeys are one job on the project's Macs and four
-// on GitHub's, which MAC_QUEUES's native kind chooses: a stop covers both.
+// verify.yml's parallel journeys are one job on the project's Macs (the
+// batch's release_split queue) and four on GitHub's (when split queues are
+// unset and MAC_QUEUES.native chooses macos-15): a stop covers both.
 const placements: Record<string, string>[] = [
-  {},
+  { MAC_QUEUES: JSON.stringify({ native: "macos-15", release_split: "mini-mac-release-split" }) },
   { MAC_QUEUES: JSON.stringify({ native: "macos-15" }) },
 ];
 
 function groups(job: Job, inputs: Record<string, unknown>): string[] {
   const matrix = job.strategy!.matrix;
-  const value = (raw: unknown, vars: Record<string, string>) =>
-    typeof raw === "string" && raw.includes("${{") ? workflowValue(raw, { inputs, vars }) : raw;
-  const entries = placements.flatMap((vars) =>
-    matrix.include
-      ? (value(matrix.include, vars) as Record<string, unknown>[])
-      : (value(matrix.lane, vars) as string[]).map((lane) => ({ lane })),
-  );
+  const value = (raw: unknown, vars: Record<string, string>, currentInputs = inputs) =>
+    typeof raw === "string" && raw.includes("${{")
+      ? workflowValue(raw, { github, inputs: currentInputs, vars })
+      : raw;
+  const entries = placements.flatMap((vars) => {
+    const resolved = Object.fromEntries(
+      Object.entries(inputs).map(([key, raw]) => [key, value(raw, vars)]),
+    );
+    return matrix.include
+      ? (value(matrix.include, vars, resolved) as Record<string, unknown>[])
+      : (value(matrix.lane, vars, resolved) as string[]).map((lane) => ({ lane }));
+  });
   return [
     ...new Set(
       entries.map((entry) =>
@@ -333,21 +431,30 @@ describe("batch-checks.yml stops at a failed code check", () => {
   const jobs = jobsOf("batch-checks.yml");
   const inputs = { trigger: "Merge batch" };
 
-  it("stops every job of the sweep but its code checks, each through that job's own concurrency group", () => {
+  // The watch's output `stop`: what it found, or `none`, read in this run attempt.
+  const needsFor = (stop: string) => ({
+    watch: { result: "success", outputs: { stop, attempt: github.run_attempt } },
+    stop: { result: "success" },
+  });
+
+  it("stops every sweep and Windows job on failed code checks, and only Mac and Windows jobs on a failed confirm", () => {
     const sweep = jobs.sweep!;
     expect(sweep.uses).toBe("./.github/workflows/verify.yml");
     const verify = jobsOf("verify.yml");
     const sweepInputs = { trigger: "Merge batch", ...sweep.with } as Record<string, unknown>;
     const journeys = verify["linux-e2e"]!;
     expect(journeys.uses).toBe("./.github/workflows/source-journeys.yml");
-    const sweepGroups = [
-      ...groups(verify.lane!, sweepInputs),
+    const macLaneGroups = groups(verify.lane!, sweepInputs).filter(
+      (group) => group !== `${lead}verify-lane-linux-checks`,
+    );
+    const linuxGroups = [
       ...groups(verify["linux-tests"]!, sweepInputs),
       ...groups(jobsOf("source-journeys.yml")["source-desktop"]!, {
         "artifact-suffix": "source",
         ...journeys.with,
       }),
     ];
+    const sweepGroups = [...groups(verify.lane!, sweepInputs), ...linuxGroups];
     // The Windows check, when the batch reaches it, stops with the sweep.
     expect(jobs.windows!.uses).toBe("./.github/workflows/windows.yml");
     const windows = jobsOf("windows.yml");
@@ -361,22 +468,26 @@ describe("batch-checks.yml stops at a failed code check", () => {
     expect(new Set(stoppable).size).toBe(stoppable.length);
     const stop = jobs.stop!;
     expect(stop.concurrency!["cancel-in-progress"]).toBe(true);
-    const stopped = (stop.strategy!.matrix.job as string[]).map((job) =>
-      workflowString(stop.concurrency!.group, { github, inputs, matrix: { job } }),
-    );
-    expect(stopped.sort()).toEqual(
+    const stoppedFor = (watched: string) => {
+      const raw = stop.strategy!.matrix.job;
+      const list = Array.isArray(raw)
+        ? (raw as string[])
+        : (workflowValue(String(raw), { inputs, github, needs: needsFor(watched) }) as string[]);
+      return list.map((job) =>
+        workflowString(stop.concurrency!.group, { github, inputs, matrix: { job } }),
+      );
+    };
+    expect(stoppedFor("code-checks").sort()).toEqual(
       stoppable.filter((group) => group !== `${lead}verify-lane-linux-checks`).sort(),
     );
+    // INF-9435 (stop=linux): a failed confirm stops only Mac and Windows jobs,
+    // letting the Linux test and journey lanes finish.
+    expect(stoppedFor("confirm").sort()).toEqual([...macLaneGroups, ...windowsGroups].sort());
+    for (const group of linuxGroups) expect(stoppedFor("confirm")).not.toContain(group);
     // A stop never cancels a whole called check: GitHub then ends the batch
     // cancelled, which is no verdict on it.
     for (const id of ["sweep", "critical-path", "startup", "windows"])
       expect(jobs[id]!.concurrency, id).toBeUndefined();
-  });
-
-  // The watch's output `stop`: what it found, or `none`, read in this run attempt.
-  const needsFor = (stop: string) => ({
-    watch: { result: "success", outputs: { stop, attempt: github.run_attempt } },
-    stop: { result: "success" },
   });
 
   it("stops only after failed code checks or a confirm that failed again", () => {

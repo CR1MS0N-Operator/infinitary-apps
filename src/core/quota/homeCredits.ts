@@ -1,10 +1,12 @@
 import { saidLine } from "@shared/i18n/said";
 import { AutoSavedResets, type SavedResetModels } from "../codex/autoSavedResets";
 import { SavedResets, savedResetReach, takesSavedReset } from "../codex/savedResets";
+import type { ComputerPort } from "../computers/computers";
 import type { CoreServices } from "../coreServices";
 import type { DeviceSignIns } from "../devices/deviceSignIns";
 import type { EventSeam } from "../eventSeam";
 import { creditsOfferCardId } from "../orchestrator/hostCards";
+import type { OfferAnswers } from "../orchestrator/offerAnswers";
 import type { AccountVault } from "../pi/accountVault";
 import { CreditsCards, type CreditsCardsOptions } from "./creditsCards";
 import type { HomeQuota } from "./homeQuota";
@@ -17,19 +19,31 @@ import type { QuotaService } from "./quotaService";
  * where the quota, routing and devices that call them are built.
  */
 export function startHomeCredits(options: {
-  homeQuota: Pick<HomeQuota, "setKeepGoingOnCredits" | "noteCredits">;
+  homeQuota: Pick<HomeQuota, "noteCredits">;
   vault: AccountVault;
   quota: Pick<QuotaService, "latest" | "refresh">;
   deviceSignIns: DeviceSignIns;
+  computerPort: Pick<ComputerPort, "at">;
   cards: CreditsCardsOptions["cards"];
   models: SavedResetModels;
   version: string;
   broadcastEvent: EventSeam["broadcastEvent"];
+  offerAnswers?: Pick<OfferAnswers, "isDeclined" | "clear">;
 }) {
-  const { homeQuota, vault, quota, deviceSignIns, cards, models, version, broadcastEvent } =
-    options;
+  const {
+    homeQuota,
+    vault,
+    quota,
+    deviceSignIns,
+    computerPort,
+    cards,
+    models,
+    version,
+    offerAnswers,
+  } = options;
+  const { broadcastEvent } = options;
   const creditsCards = new CreditsCards({
-    setHere: (accountId, on) => homeQuota.setKeepGoingOnCredits(accountId, on),
+    at: (deviceId) => computerPort.at(deviceId),
     onHere: (accountId) => vault.keepsGoingOnCredits(accountId),
     latest: () => quota.latest(),
     noteHere: (snapshot) => homeQuota.noteCredits(snapshot),
@@ -53,6 +67,7 @@ export function startHomeCredits(options: {
     },
     cards,
     note: (text) => broadcastEvent({ type: "firstmate_note", text }),
+    offerAnswers,
     now: Date.now,
   });
   const setKeepGoingOnCredits: CoreServices["setKeepGoingOnCredits"] = (accountId, on, deviceId) =>

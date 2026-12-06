@@ -67,7 +67,13 @@ export type Options = {
   apiUrl: string;
   token: string;
   webhook?: string;
-  x?: (version: string, publishedAt: string, highlights: readonly LedgerEntry[]) => XChannel;
+  /** releasedAt reads another stable's publication date from its release record. */
+  x?: (
+    version: string,
+    publishedAt: string,
+    highlights: readonly LedgerEntry[],
+    releasedAt: (stable: string) => Promise<string>,
+  ) => XChannel;
 };
 
 export type Deps = {
@@ -436,7 +442,12 @@ async function run(options: Options, deps: Deps, github: GitHub): Promise<Outcom
   if (options.x) {
     if (!release.published_at || !Number.isFinite(Date.parse(release.published_at)))
       return { exit: 1, result: "invalid", version, message: "The X release card needs a publication date." };
-    return announceOnX(mode, version, options.x(version, release.published_at, picked.entries), deps, {
+    const releasedAt = async (stable: string) => {
+      const at = (await github.read<Release>(`/releases/tags/v${stable}`)).published_at;
+      if (!at || !Number.isFinite(Date.parse(at))) throw new Error(`The release record of ${stable} has no publication date.`);
+      return at;
+    };
+    return announceOnX(mode, version, options.x(version, release.published_at, picked.entries, releasedAt), deps, {
       call: (method, path, body) => github.call(method, path, body),
       exists: (ref) => refExists(github, ref),
       commit: () => tagCommit(github, version),
@@ -606,8 +617,8 @@ async function main(): Promise<void> {
       repository,
       apiUrl: process.env.GITHUB_API_URL || "https://api.github.com",
       token,
-      ...(x ? { x: (version, publishedAt, highlights) => ({
-        draft: () => x.buildXDraft(ROOT, version, publishedAt, highlights, whatsNewPage(version), process.env.X_ANNOUNCE_CHROME || "google-chrome"),
+      ...(x ? { x: (version, publishedAt, highlights, releasedAt) => ({
+        draft: () => x.buildXDraft(ROOT, version, publishedAt, releasedAt, highlights, whatsNewPage(version), process.env.X_ANNOUNCE_CHROME || "google-chrome"),
         preview: (draft) => {
           x.writeXPreview(process.env.X_ANNOUNCE_PREVIEW_DIR || "x-announcement-preview", draft);
           const report = `${draft.text}\n\nWeight: ${draft.weight}/280\n`;

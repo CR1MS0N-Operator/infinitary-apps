@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "later-contract-changes",
+      "reason": "A hello and a welcome list contract change names added after the 256 every older build reads in a second list, so the next new name refuses no connection; computers, windows and phones connect as before and nothing a person sees changes."
+    }
+  ]
+}

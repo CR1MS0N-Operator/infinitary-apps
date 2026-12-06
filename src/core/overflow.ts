@@ -2,7 +2,12 @@ import { createHash, randomUUID } from "node:crypto";
 import { appendFileSync, mkdirSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { PASTED_TEXT_NAME, safeDisplayName } from "@shared/attachments";
+import {
+  fileSizeWords,
+  PASTED_TEXT_NAME,
+  safeDisplayName,
+  stripControlChars,
+} from "@shared/attachments";
 import { cutText, cutTextEnd } from "@shared/textCut";
 
 /**
@@ -50,15 +55,19 @@ export function capWithOverflow(
     keep?: "head" | "tail";
     force?: boolean;
     onFile?: (path: string) => void;
+    /** Return the text as long as the capped one would be, writing no file. */
+    measure?: boolean;
   } = {},
 ): string {
   const { limit = MESSAGE_EXCERPT_LIMIT, keep = "head" } = opts;
   if (text.length <= limit && !opts.force) return text;
   const dir = dirFor();
-  mkdirSync(dir, { recursive: true });
-  const file = join(dir, `${tag}-${randomUUID().slice(0, 8)}.txt`);
-  writeFileSync(file, text, { encoding: "utf8", mode: 0o600 });
-  opts.onFile?.(file);
+  const file = join(dir, `${tag}-${opts.measure ? "00000000" : randomUUID().slice(0, 8)}.txt`);
+  if (!opts.measure) {
+    mkdirSync(dir, { recursive: true });
+    writeFileSync(file, text, { encoding: "utf8", mode: 0o600 });
+    opts.onFile?.(file);
+  }
   const omitted = Math.max(0, text.length - limit);
   return keep === "tail"
     ? `[truncated ${omitted} earlier characters; full text: ${file}]\n${cutTextEnd(text, limit).trimStart()}`
@@ -85,18 +94,30 @@ export function appendOverflow(file: string, chunk: string): void {
  * preview (the name is text, never markup); the preview is its first 2,000
  * characters and the pointer is the managed full copy.
  */
-export type MessageFile = {
-  kind: "text";
-  name: string;
-  path: string;
-  bytes: number;
-  sha256: string;
-  /**
-   * It came with no name, pasted into the message box, so `name` is the
-   * app's; absent from a file saved before, which a view shows by its name.
-   */
-  pasted?: true;
-};
+export type MessageFile =
+  | {
+      kind: "text" | "file";
+      name: string;
+      path: string;
+      bytes: number;
+      sha256: string;
+      /**
+       * It came with no name, pasted into the message box, so `name` is the
+       * app's; absent from a file saved before, which a view shows by its name.
+       */
+      pasted?: true;
+    }
+  | {
+      kind: "reference";
+      name: string;
+      path: string;
+      bytes: number;
+      sha256: string;
+      /** Display name of the computer where the file stays (e.g. "home" or a paired computer's name). */
+      computer: string;
+      /** Machine id (`local` or paired device id) of the computer where the file stays. */
+      computerId?: string;
+    };
 
 /**
  * The line under a cut file's pointer in the first mate's copy only: the
@@ -109,9 +130,65 @@ export type MessageFile = {
 export const CUT_FILE_FIRSTMATE_HINT =
   "[First mate: only the part above reached you. If the ask needs the rest, start a crewmate from this message; it gets the whole file. Do not ask for the text again.]";
 
-/** A first mate's copy of cut files as a crewmate reads it: the same pointers, without the line. */
+/**
+ * The line under attached non-text or >5 MB files in the first mate's copy
+ * only: the first mate cannot open files, and a crewmate started or steered
+ * from the message gets the kept copy through the verified hand-over.
+ * Served to a model, so English.
+ */
+// i18n-exempt: served to a model, never shown to a person
+export const ATTACHED_FILE_FIRSTMATE_HINT =
+  "[First mate: you cannot open attached files. If the ask needs this file, start or steer a crewmate from this message; it gets the copy. Do not ask for the file again.]";
+
+/**
+ * The line under referenced >25 MB files in the first mate's copy only:
+ * nothing was copied at send, and a crewmate started or steered from the
+ * message gets instructions in its brief to copy the file from its computer.
+ * Served to a model, so English.
+ */
+// i18n-exempt: served to a model, never shown to a person
+export const REFERENCED_FILE_FIRSTMATE_HINT =
+  "[First mate: you cannot open attached files. If the ask needs a file that stays on its computer, start or steer a crewmate from this message; its brief tells it how to copy the file. Do not ask for the file again.]";
+
+/** A first mate's copy of cut or attached files as a crewmate reads it: without the hint lines. */
 export function withoutFirstmateHint(files: string): string {
-  return files.replaceAll(`\n${CUT_FILE_FIRSTMATE_HINT}`, "");
+  return files
+    .replaceAll(`\n${CUT_FILE_FIRSTMATE_HINT}`, "")
+    .replaceAll(`\n${ATTACHED_FILE_FIRSTMATE_HINT}`, "")
+    .replaceAll(`\n${REFERENCED_FILE_FIRSTMATE_HINT}`, "");
+}
+
+/**
+ * Format kept non-text / >5 MB files and >25 MB referenced files into the message's words:
+ * - kept files: `[attached file: name, size]` (never the original's local path)
+ * - referenced files: `[attached file: name, size, stays on <computer>: <path>]`
+ * The first mate's copy adds the matching served hint line(s).
+ */
+export function withKeptFiles(
+  text: string,
+  files: readonly MessageFile[],
+  reader: "firstmate" | "crewmate" = "crewmate",
+): string {
+  const kept = files.filter((file) => file.kind === "file");
+  const referenced = files.filter(
+    (file): file is Extract<MessageFile, { kind: "reference" }> => file.kind === "reference",
+  );
+  if (kept.length === 0 && referenced.length === 0) return text;
+  // i18n-exempt: served to a model, never shown to a person
+  const lines = [
+    ...kept.map((file) => `[attached file: ${file.name}, ${fileSizeWords(file.bytes)}]`),
+    ...referenced.map(
+      (file) =>
+        `[attached file: ${file.name}, ${fileSizeWords(file.bytes)}, stays on ${file.computer}: ${stripControlChars(file.path)}]`,
+    ),
+  ];
+  const hints: string[] = [];
+  if (reader === "firstmate") {
+    if (kept.length > 0) hints.push(ATTACHED_FILE_FIRSTMATE_HINT);
+    if (referenced.length > 0) hints.push(REFERENCED_FILE_FIRSTMATE_HINT);
+  }
+  const block = [...lines, ...hints].join("\n");
+  return [text, block].filter(Boolean).join("\n\n");
 }
 
 export function withPastedFiles(

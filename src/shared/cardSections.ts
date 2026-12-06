@@ -23,18 +23,48 @@ export const CARD_SECTION_PLACES = [
 export type CardSectionPlace = (typeof CARD_SECTION_PLACES)[number];
 
 /**
- * The order numbers of the app's own content at each place, which a
- * section's `order` sorts against; a section without one goes after it.
- * Under Checked, Live validation comes at 20 and the checked facts at 30;
- * inside How it was checked the crewmate's lines come at 50; at the other
- * places the app's words come at 50.
+ * The order number of the app's own words at a place, which a section's
+ * `order` sorts against; a section without one goes after them. Under
+ * Checked and inside How it was checked the app holds no words of its own:
+ * its default sections stand there (`resources/card-sections`), Live
+ * validation at 20 and the checked facts at 30 under Checked, and the
+ * crewmate's lines at 50 inside the fold.
  */
 export const CARD_SECTION_APP_ORDER = {
   content: 50,
-  liveValidation: 20,
-  checkedFacts: 30,
-  verification: 50,
 } as const;
+
+/**
+ * What the host draws a section from (`from`), a closed list: its
+ * validation record, or the story's own checked facts or verification
+ * lines, which the crewmate gives as the story's `checked` and
+ * `verification`. The host gives such a section's data each time it draws
+ * the card or the pull request, and a crewmate never gives it as a
+ * section. Each one's section id is its own name, so a runbook replaces
+ * the app's default section by declaring that id (docs/forge.md, "A
+ * section").
+ */
+export const CARD_SECTION_RECORDS = ["live-validation", "checked", "verification"] as const;
+export type CardSectionRecord = (typeof CARD_SECTION_RECORDS)[number];
+
+/**
+ * Where each record's data comes from, as a refusal names it to the
+ * crewmate: the checked facts and verification lines are the story's own
+ * fields, which the crewmate gives there.
+ */
+export const CARD_SECTION_RECORD_WORDS: Record<CardSectionRecord, string> = {
+  // i18n-exempt: part of a refusal served to the crewmate
+  "live-validation": "its own live-validation record",
+  // i18n-exempt: part of a refusal served to the crewmate
+  checked: "the story's own checked facts, which you give as the story's checked field",
+  // i18n-exempt: part of a refusal served to the crewmate
+  verification:
+    "the story's own verification lines, which you give as the story's verification field",
+};
+
+export function isCardSectionRecord(id: string): id is CardSectionRecord {
+  return (CARD_SECTION_RECORDS as readonly string[]).includes(id);
+}
 
 export const CARD_SECTIONS_MAX = 8;
 
@@ -52,35 +82,54 @@ const sectionData = z.json().refine((data) => JSON.stringify(data).length <= SEC
 });
 
 /** A runbook manifest's `cardSections` entry; each path stays inside the runbook's folder. */
-export const cardSectionDeclarationSchema = z.strictObject({
-  id: sectionId,
-  title: sectionTitle,
-  place: z.enum(CARD_SECTION_PLACES),
-  order: order.optional(),
-  /** A JSON Schema file the crewmate's data must match. */
-  schema: z.string().min(1),
-  /** The card template, filled with each value escaped as HTML text. */
-  card: z.string().min(1),
-  /** The pull request template, filled with each value escaped as Markdown text. */
-  pullRequest: z.string().min(1),
-  /** Shared files the templates draw with `{{>name}}`, by name. */
-  partials: z.record(z.string().regex(/^[A-Za-z0-9_-]+$/), z.string().min(1)).optional(),
-  /**
-   * A state on the merge card's foot counting a list in the data
-   * (docs/card-authoring.md, "The fact strip"): `label` and `value` name
-   * words in the runbook's `messages/<language>.json`, `value` filled with
-   * `{count}`, and `count` names the list. `rest` is a template whose plain
-   * text the state shows on rest.
-   */
-  foot: z
-    .strictObject({
-      label: z.string().min(1),
-      value: z.string().min(1),
-      count: z.string().min(1),
-      rest: z.string().min(1).optional(),
-    })
-    .optional(),
-});
+export const cardSectionDeclarationSchema = z
+  .strictObject({
+    id: sectionId,
+    title: sectionTitle,
+    place: z.enum(CARD_SECTION_PLACES),
+    order: order.optional(),
+    /** The host record the data comes from, in place of the crewmate (`CARD_SECTION_RECORDS`). */
+    from: z.enum(CARD_SECTION_RECORDS).optional(),
+    /** A JSON Schema file the data must match: the crewmate's, or the host's for a section drawn from a record. */
+    schema: z.string().min(1),
+    /** The card template, filled with each value escaped as HTML text. */
+    card: z.string().min(1),
+    /** The pull request template, filled with each value escaped as Markdown text. */
+    pullRequest: z.string().min(1),
+    /** Shared files the templates draw with `{{>name}}`, by name. */
+    partials: z.record(z.string().regex(/^[A-Za-z0-9_-]+$/), z.string().min(1)).optional(),
+    /**
+     * A state on the merge card's foot counting a list in the data
+     * (docs/card-authoring.md, "The fact strip"): `label` and `value` name
+     * words in the runbook's `messages/<language>.json`, `value` filled with
+     * `{count}`, and `count` names the list. `rest` is a template whose plain
+     * text the state shows on rest.
+     */
+    foot: z
+      .strictObject({
+        label: z.string().min(1),
+        value: z.string().min(1),
+        count: z.string().min(1),
+        rest: z.string().min(1).optional(),
+      })
+      .optional(),
+  })
+  .superRefine((section, context) => {
+    if (section.from !== undefined && section.from !== section.id)
+      context.addIssue({
+        code: "custom",
+        path: ["id"],
+        // i18n-exempt: a runbook author's manifest problem, shown with the runbook
+        message: `A section drawn from the ${section.from} record has the id ${section.from}.`,
+      });
+    else if (section.from === undefined && isCardSectionRecord(section.id))
+      context.addIssue({
+        code: "custom",
+        path: ["from"],
+        // i18n-exempt: a runbook author's manifest problem, shown with the runbook
+        message: `The id ${section.id} belongs to the host's ${section.id} record: declare "from": "${section.id}" to redraw it, or choose another id.`,
+      });
+  });
 export type CardSectionDeclaration = z.infer<typeof cardSectionDeclarationSchema>;
 
 /** What a crew section asks every story to give: a section id, or ids any one of which answers it. */

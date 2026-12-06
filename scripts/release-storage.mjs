@@ -1,5 +1,6 @@
 import { createHash, createHmac } from "node:crypto";
 import { createReadStream, statSync } from "node:fs";
+import { basename } from "node:path";
 
 const hash = (bytes) => createHash("sha256").update(bytes).digest("hex");
 const hmac = (key, bytes) => createHmac("sha256", key).update(bytes).digest();
@@ -259,6 +260,41 @@ export async function publicDigest(url, request = fetch, waiting) {
     log(`Public download ${url.pathname} brought no more bytes (${lostConnection(lost)}) after ${seconds}s; the download site is not answering, so the read is tried again in ${patience.pauseMs / 1000}s.`);
     await pause(patience.pauseMs);
   }
+}
+
+/**
+ * Publish a release's download files to `releases/v<version>/<name>`, each with its SHA-256
+ * sidecar, and read both back through unsigned public HTTPS. The files go at once, so the step
+ * takes about as long as its largest file rather than the sum of all of them; the client keeps no
+ * state between requests, so concurrent calls share nothing but its configuration. Every file
+ * finishes whatever happens to another, so a rerun keeps everything that landed: a failure is
+ * returned in that file's result, in file order, never thrown.
+ */
+export async function publishDownloads(storage, { version, files, downloadBase }, { read = publicDigest, now = Date.now } = {}) {
+  const seconds = (since) => Math.round((now() - since) / 1000);
+  return Promise.all(files.map(async (file) => {
+    const name = basename(file);
+    const key = `releases/v${version}/${name}`;
+    try {
+      const size = statSync(file).size;
+      const uploading = now();
+      const digest = await storage.immutableFile(key, file);
+      const sidecar = Buffer.from(`${digest}  ${name}\n`);
+      await storage.immutable(`${key}.sha256`, sidecar, { contentType: "text/plain", cacheControl: "public, max-age=31536000, immutable" });
+      const uploadSeconds = seconds(uploading);
+      const reading = now();
+      const resumedAt = [];
+      // Unsigned reads, with no upload headers and no authentication: the bytes anyone downloads.
+      for (const [object, expected] of [[key, digest], [`${key}.sha256`, hash(sidecar)]]) {
+        const fetched = await read(new URL(object, downloadBase));
+        if (fetched.sha256 !== expected) throw new Error(`Public download bytes disagree: ${object}`);
+        resumedAt.push(...fetched.resumedAt);
+      }
+      return { key, size, uploadSeconds, readSeconds: seconds(reading), resumedAt };
+    } catch (error) {
+      return { key, error: error instanceof Error ? error.message : String(error) };
+    }
+  }));
 }
 
 /** Upload a complete immutable snapshot, check it publicly, then switch one pointer. */

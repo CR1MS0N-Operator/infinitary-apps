@@ -9,7 +9,7 @@
  * tool, and the test reads the card as shown, the record and what the
  * crewmate heard.
  */
-import { DECLINE_ACTION_ID, DECLINE_LABEL } from "@shared/cardLeave";
+import { CARD_LEAVE, DECLINE_ACTION_ID, DECLINE_LABEL } from "@shared/cardLeave";
 import type { Card } from "@shared/cards";
 import { describe, expect, it } from "vitest";
 import {
@@ -105,6 +105,39 @@ describe("the app's Decline", () => {
     expect(h.tasks.get(h.taskId)).toMatchObject({ status: "active", closedReason: null });
   });
 
+  // INF-9684 part decline-words: Decline means "none of these choices", and the captain's typed words say why.
+  it("delivers the new Decline words with the captain's typed words and refuses firstmate close without naming a dismiss", async () => {
+    const h = await crewmateTask(false);
+    await h.emitCard.run({
+      ...CHECKLIST_QUESTION,
+      actions: [
+        { id: "full", label: "Use the full checklist", default: true },
+        { id: "short", label: "Use the short one" },
+      ],
+    });
+    await h.endTurn();
+    const card = h.shown() as Card;
+    expect(card.corner?.restWords).toBe(CARD_LEAVE.decision.restWords);
+    expect(() => h.supervisor.cards.close(card.id, { kind: "firstmate" })).toThrow(
+      /Decline or a choice[\s\S]*reply[\s\S]*Decline ends it/,
+    );
+    expect(() => h.supervisor.cards.close(card.id, { kind: "firstmate" })).not.toThrow(
+      /captain dismisses/i,
+    );
+    const prompts = h.crewmate.promptCalls.length;
+    const words = "INF-9001 already moved the launch to the full checklist";
+    h.supervisor.cardActions.act(card.id, DECLINE_ACTION_ID, "chrome", {
+      answers: [{ name: "anything_else", values: [], changed: true, written: words }],
+    });
+    await tick();
+    const heard = h.crewmate.promptCalls.slice(prompts);
+    expect(heard).toHaveLength(1);
+    expect(heard[0]).toContain("none of the choices");
+    expect(heard[0]).toContain("settled elsewhere");
+    expect(heard[0]).toContain("no longer applies");
+    expect(heard[0]).toContain(words);
+  });
+
   it("closes an answer task as answered", async () => {
     const h = await crewmateTask(true);
     expect(h.tasks.get(h.taskId)?.shape).toMatchObject({ deliverable: "answer" });
@@ -135,6 +168,7 @@ describe("the app's Decline", () => {
       ["neither", true],
       ["full", undefined],
     ]);
+    expect(h.shown()?.corner?.restWords).toBe(CARD_LEAVE.note.restWords);
   });
 
   it("stays off a merge card", async () => {
@@ -159,5 +193,6 @@ describe("the app's Decline", () => {
       ],
     });
     expect(h.shown()?.actions.map((action) => action.id)).toEqual(["merge"]);
+    expect(h.shown()?.corner?.restWords).toBe(CARD_LEAVE.note.restWords);
   });
 });

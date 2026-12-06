@@ -75,6 +75,7 @@ export type TaskStatusInput = Pick<
       | "answerNoteId"
       | "answerSince"
       | "partsStatus"
+      | "firstmate"
     >
   > & {
     closedReason: string | null;
@@ -211,6 +212,11 @@ export function taskStatusOf(task: TaskStatusInput, now = Date.now()): TaskStatu
     const mark = task.startPolicy === "on-request" ? "backlog" : "queued";
     return reading(mark, "Could not start");
   }
+  // The first mate has it (docs/task-graph.md, "A task assigned to the
+  // first mate"): it works on it with its own tools, so the task reads as
+  // Working although no crewmate holds it and it never went active.
+  if (task.status === "open" && task.firstmate === "handed")
+    return reading("working", m.taskStatusWithFirstmate());
   if (task.status === "open") {
     const mark = task.partsStatus ?? (task.startPolicy === "on-request" ? "backlog" : "queued");
     if (task.queueWait) return reading(mark, task.queueWait.line);
@@ -225,7 +231,12 @@ export function taskStatusOf(task: TaskStatusInput, now = Date.now()): TaskStatu
     if (away) return awayReading(mark, holds);
     return reading(
       mark,
-      holds ?? (mark === "backlog" ? "Starts when you press Start" : "Starts by itself when ready"),
+      holds ??
+        (mark === "backlog"
+          ? task.firstmate === "assigned"
+            ? m.taskStatusFirstmateOnStart()
+            : "Starts when you press Start"
+          : "Starts by itself when ready"),
     );
   }
   const waits = task.blockedBy ?? [];

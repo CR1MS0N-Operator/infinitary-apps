@@ -51,6 +51,21 @@ const grokLine: AccountModels = {
   ],
 };
 
+/**
+ * The Gemini models Infinitary serves from a Google AI plan's Antigravity
+ * offer (INF-8670, with Orchestrators hidden per INF-9508).
+ */
+const ANTIGRAVITY_OFFERED = ["gemini-4-neon", "gemini-4-carbon", "gemini-4-hydrogen"];
+
+function antigravity(ids: readonly string[]): AccountModels {
+  return {
+    accountId: "acct-agy",
+    accountLabel: "google",
+    providerId: "google-antigravity",
+    models: ids.map((id) => ({ provider: "google-antigravity", id })),
+  };
+}
+
 const claude: AccountModels = {
   accountId: "acct-claude",
   accountLabel: "max",
@@ -133,6 +148,55 @@ describe("ModelSlots.reconcile - first activation only", () => {
     expect(slots.slotsOf({ provider: "openai-codex", id: "gpt-6-luna" })).toEqual(["low"]);
     expect(slots.slotsOf({ provider: "openai-codex", id: "gemini-3.6-flash" })).toEqual([]);
     expect(slots.slotsOf({ provider: "xai", id: "grok-4.7" })).toEqual(["medium"]);
+  });
+
+  // The captain's words on INF-9032: "hydrogen on simple, neon on normal,
+  // carbon on hard".
+  it("seeds an Antigravity account with Hydrogen low, Neon medium and Carbon high", () => {
+    const { slots } = build([antigravity(ANTIGRAVITY_OFFERED)]);
+    expect(slots.reconcile()).toEqual([]);
+    const at = (id: string) => slots.slotsOf({ provider: "google-antigravity", id });
+    expect(at("gemini-4-hydrogen")).toEqual(["low"]);
+    expect(at("gemini-4-neon")).toEqual(["medium"]);
+    expect(at("gemini-4-carbon")).toEqual(["high"]);
+  });
+
+  // INF-9508: saved Orchestrator placements stay untouched on disk but unused.
+  it("leaves a saved Orchestrator placement on disk untouched and unused", () => {
+    const { slots, settings } = build([antigravity(ANTIGRAVITY_OFFERED)]);
+    settings.setModelSlots({
+      version: 1,
+      assignments: {
+        "google-antigravity/gemini-pro-orchestrator-neon": ["high"],
+      },
+      seen: ["google-antigravity/gemini-pro-orchestrator-neon"],
+    });
+    slots.reconcile();
+    expect(
+      settings.getModelSlots().assignments["google-antigravity/gemini-pro-orchestrator-neon"],
+    ).toEqual(["high"]);
+    expect(slots.view().models.some((row) => row.id === "gemini-pro-orchestrator-neon")).toBe(
+      false,
+    );
+    expect(
+      slots
+        .routable(antigravity(ANTIGRAVITY_OFFERED).models)
+        .models.some((row) => row.id === "gemini-pro-orchestrator-neon"),
+    ).toBe(false);
+  });
+
+  it("places Neon and Carbon when the offer check names them after the shipped Hydrogen", () => {
+    const { slots, setAccounts } = build([antigravity(["gemini-4-hydrogen"])]);
+    slots.reconcile();
+    const at = (id: string) => slots.slotsOf({ provider: "google-antigravity", id });
+    expect(at("gemini-4-hydrogen")).toEqual(["low"]);
+    slots.setSlotMembership("google-antigravity/gemini-4-hydrogen", "low", false);
+    setAccounts([antigravity(ANTIGRAVITY_OFFERED)]);
+    slots.reconcile();
+    expect(at("gemini-4-neon")).toEqual(["medium"]);
+    expect(at("gemini-4-carbon")).toEqual(["high"]);
+    // Hydrogen was already seen, so the person's choice to take it out stands.
+    expect(at("gemini-4-hydrogen")).toEqual([]);
   });
 
   it("seeds a Grok account with Grok 4.7 in medium and the older generation off", () => {
@@ -377,6 +441,51 @@ describe("ModelSlots.namedSlots - a model named as the captain names it", () => 
     expect(slots.namedSlots("gemini-3.6-flash").sort()).toEqual(["low", "premium"]);
     expect(slots.namedSlots("xai/gemini-3.6-flash")).toEqual([]);
     expect(slots.namedSlots("gemini-3.6")).toEqual([]);
+  });
+
+  // Outside issue #227: a custom connection keeps its server's ids, which may hold a slash.
+  it("reads a model's own id that holds a slash, and a whole key before it", () => {
+    const custom: AccountModels = {
+      accountId: "acct-custom",
+      accountLabel: "lab server",
+      providerId: "fm-custom-0123456789abcdef",
+      models: [
+        { provider: "fm-custom-0123456789abcdef", id: "claude/claude-haiku-5-5" },
+        { provider: "fm-custom-0123456789abcdef", id: "openai-codex/gemini-3.6-flash" },
+      ],
+    };
+    const { slots } = build([codex, custom]);
+    slots.reconcile();
+    slots.setSlotMembership("fm-custom-0123456789abcdef/claude/claude-haiku-5-5", "high", true);
+    slots.setSlotMembership("openai-codex/gemini-3.6-flash", "low", true);
+    slots.setSlotMembership(
+      "fm-custom-0123456789abcdef/openai-codex/gemini-3.6-flash",
+      "premium",
+      true,
+    );
+    expect(slots.namedSlots("claude/claude-haiku-5-5")).toEqual(["high"]);
+    expect(slots.namedSlots("fm-custom-0123456789abcdef/claude/claude-haiku-5-5")).toEqual([
+      "high",
+    ]);
+    expect(slots.namedSlots("openai-codex/gemini-3.6-flash")).toEqual(["low"]);
+    // Turned Off, the whole key still names that offering: it borrows no
+    // other provider's level through a model whose own id is that text.
+    slots.setSlotMembership("openai-codex/gemini-3.6-flash", "low", false);
+    expect(slots.namedSlots("openai-codex/gemini-3.6-flash")).toEqual([]);
+  });
+
+  it("reads a model whose own id is an inherited object name, such as constructor", () => {
+    const odd: AccountModels = {
+      accountId: "acct-custom",
+      accountLabel: "lab server",
+      providerId: "fm-custom-0123456789abcdef",
+      models: [{ provider: "fm-custom-0123456789abcdef", id: "constructor" }],
+    };
+    const { slots } = build([odd]);
+    slots.reconcile();
+    slots.setSlotMembership("fm-custom-0123456789abcdef/constructor", "medium", true);
+    expect(slots.namedSlots("constructor")).toEqual(["medium"]);
+    expect(slots.namedSlots("toString")).toEqual([]);
   });
 });
 
@@ -755,6 +864,52 @@ describe("ModelSlots.departures - only successful reads say a model left", () =>
     slots.departures([snapshot(["grok-build-0.1", "grok-4.7"])]);
     expect(slots.departures([snapshot(["grok-build-0.1"])])).toHaveLength(1);
     expect(slots.departures([snapshot(["grok-build-0.1"])])).toEqual([]);
+  });
+
+  // INF-9508: installs whose baseline previously held Orchestrators get no departure feed line.
+  it("stays silent when Antigravity Orchestrator models leave a saved baseline", () => {
+    const { slots, settings } = build([antigravity(ANTIGRAVITY_OFFERED)]);
+    settings.setModelSlots({
+      version: 1,
+      assignments: {
+        "google-antigravity/gemini-pro-orchestrator-neon": ["high"],
+      },
+      seen: ["google-antigravity/gemini-pro-orchestrator-neon"],
+    });
+    settings.setServedBaselines({
+      "acct-agy": [
+        "gemini-4-carbon",
+        "gemini-4-hydrogen",
+        "gemini-4-neon",
+        "gemini-pro-orchestrator",
+        "gemini-pro-orchestrator-argon",
+        "gemini-pro-orchestrator-neon",
+      ],
+    });
+    expect(
+      slots.departures([
+        {
+          accountId: "acct-agy",
+          providerId: "google-antigravity",
+          ids: ANTIGRAVITY_OFFERED,
+        },
+      ]),
+    ).toEqual([]);
+    expect(settings.getServedBaselines()["acct-agy"]).toEqual([
+      "gemini-4-carbon",
+      "gemini-4-hydrogen",
+      "gemini-4-neon",
+    ]);
+    // A real Gemini model leaving still announces a departure.
+    expect(
+      slots.departures([
+        {
+          accountId: "acct-agy",
+          providerId: "google-antigravity",
+          ids: ["gemini-4-hydrogen", "gemini-4-neon"],
+        },
+      ]),
+    ).toEqual([{ providerId: "google-antigravity", id: "gemini-4-carbon", slots: [] }]);
   });
 
   it("tags a computer's model with that computer and starts it not in use", () => {

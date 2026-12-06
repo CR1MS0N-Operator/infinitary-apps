@@ -27,6 +27,7 @@ import { appReadExecutor } from "../plugins/reads/appExecutor";
 export type ProjectFocusState = {
   /** Null until the board is read. */
   pills: ProjectPills | null;
+  projectNames: ReadonlyMap<string, string>;
   /** The focus that holds now; null is All projects. */
   focus: string | null;
   /** Whether the pill shows: two projects or more. */
@@ -41,6 +42,7 @@ export type ProjectFocusState = {
 };
 
 let pills: ProjectPills | null = null;
+let projectNames: ReadonlyMap<string, string> = new Map();
 /** Each task's project, by the board as last read; null until it is read. */
 let taskProjects: ReadonlyMap<string, string> | null = null;
 let open = false;
@@ -57,6 +59,7 @@ function compute(): ProjectFocusState {
   const focus = pills ? heldFocus(saved, pills) : saved;
   return {
     pills,
+    projectNames,
     focus,
     shown: pills ? pillShown(pills) : false,
     elsewhere: pills ? waitingElsewhere(pills, focus) : 0,
@@ -82,6 +85,7 @@ function start(): void {
       onValue: (value) => {
         const board = value as TaskBoard;
         pills = projectPillsOf(board);
+        projectNames = new Map(board.projects.map(({ id, name }) => [id, name]));
         taskProjects = new Map(board.tasks.map((task) => [task.id, task.projectId]));
         notify();
       },

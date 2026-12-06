@@ -1,5 +1,23 @@
 ---
-source: 74c66c62beef5b3a
+source:
+  start:
+    "0dc910d2444e7f37"
+  "#start-a-round-on-a-schedule":
+    "007c29018e1e6e12"
+  "#the-crewmate-that-reads":
+    "9e770d9d9cdd5198"
+  "#let-plain-replies-go-without-your-click":
+    "9e666e907a14bfe9"
+  "#answer-offers-to-start-work-once":
+    "6d6e59e7a39a33ac"
+  "#what-still-waits-for-you":
+    "4bb662c9b91303be"
+  "#see-what-went-out":
+    "8c6b4bffce165db3"
+  "#stop-it":
+    "07deda20b6680a49"
+  "#next":
+    "889af31b9411279d"
 title: Une tournée de réception
 description: Faites lire par votre équipage les nouveaux tickets et demandes de tirage d’un projet selon un horaire, rédiger les réponses et publier les plus simples sous une consigne dans vos propres mots.
 ---
@@ -46,6 +64,7 @@ Voir [Qui suit une consigne](/fr/knowledge/#who-follows-a-direction).
 
 Quand l’équipier qui lit propose du travail sur un ticket, comme reproduire un bug ou planifier une idée, sa carte vous demande s’il faut le lancer.
 Pour répondre une fois pour toutes les tournées, choisissez **Démarrer maintenant** ou **Garder pour plus tard** sur cette ligne et cochez **Désormais**, qui nomme l’automatisation.
+La ligne d’une idée propose aussi **Accueillir une demande de tirage** : rien n’est classé, et l’équipier demande, sur une carte à part, à répondre en remerciant son auteur et en disant comment le projet accepte une demande de tirage.
 Quand la ligne du lecteur sur la carte de l’automatisation ne contient que des propositions de lancer du travail, laisse sa réponse sur **Classer comme choisi** et choisis **Envoyer mes choix**.
 Tant que l’automatisation est activée, Infinitary enregistre alors ce travail sans carte, jusqu’à 8 par tournée.
 Pour changer ou effacer cette réponse, demandez-le à votre second.

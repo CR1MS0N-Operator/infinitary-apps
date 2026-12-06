@@ -484,7 +484,12 @@ export async function scriptedClaudeWorld(
     if ("refuse" in playing) {
       const error = playing.refuse === 401 ? "authentication_failed" : "oauth_org_not_allowed";
       emit({ type: "assistant", message: { content: [] }, error });
-      emit(result("The API refused the sign-in.", { is_error: true }));
+      emit(
+        result("The API refused the sign-in.", {
+          is_error: true,
+          ...(playing.refuse === 401 ? { api_error_status: 401 } : {}),
+        }),
+      );
       endTurn(client);
       return;
     }

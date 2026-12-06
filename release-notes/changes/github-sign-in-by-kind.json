@@ -1,0 +1,13 @@
+{
+  "entries": [
+    {
+      "id": "github-sign-in-by-kind",
+      "kind": "fix",
+      "area": "settings",
+      "title": "A card's GitHub sign-in starts GitHub's own sign-in",
+      "body": "A card asking you to sign in to GitHub could open the GitHub Enterprise key form with the address \"github\", whose Make a key button led to a broken page. It now opens GitHub's code sign-in in Settings -> Integrations.",
+      "noPicture": "The fix opens the existing GitHub sign-in in Integrations; no view changed.",
+      "provenance": { "origin": "change" }
+    }
+  ]
+}

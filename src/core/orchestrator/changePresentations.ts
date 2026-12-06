@@ -35,6 +35,7 @@ import {
   storyAtOrigin,
   widenedAudience,
 } from "@shared/presentationDestination";
+import { parseWithZodRefusal } from "@shared/zodRefusal";
 import type { NamingRule } from "../../shared/runbooks";
 import {
   AttachmentUploadError,
@@ -62,12 +63,14 @@ import {
   sameAttachmentDestination,
   storyAlone,
 } from "../forge";
+import { type RecordSectionLookup, recordFallbackWords } from "../forge/recordSections";
 import { restoreKeptCopy } from "../pi/cardImages";
 import type { StagedChangePresentation } from "../pi/changePresentation";
 import { noteStep } from "../session/requestLimit";
 import { storyLedgers } from "../storage/changeProjection";
 import type { TaskService } from "../tasks/taskService";
 import { requireNamed } from "../workspace/naming";
+import type { PublicationOpening } from "./publicationOpening";
 import { acceptedValidationOf, storyValidationOf, validationSummaryOf } from "./reviewCarry";
 import { atVersion, sameStoryWords, shownRevision } from "./storyRevisions";
 import { filledSections, type RankedCardSection, unansweredAsk } from "./storySections";
@@ -117,24 +120,6 @@ function hostWords(forge: Forge): { place: string; change: string; oneOpen: stri
   };
 }
 
-type PublicationOpening = {
-  draft?: boolean;
-  /** A merge-card walk for a selected request may update it, never open a replacement. */
-  selectedRequest?: number;
-  /** The branch the change targets when it opens (INF-1873); an open change keeps its own. */
-  base?: string;
-  /** Recheck and consume the caller's publication authority after preflight, before uploads. */
-  beforePublish?: (head: string) => void;
-  /** Re-read the approved address at the plain branch publication boundaries. */
-  branchOrigin?: () => string | null;
-  /** Whether Careful's records complete no-mistakes' review, test and document at this version. */
-  attests?: (head: string) => boolean;
-  /** A crewmate asked for the review record where a check outside the project's files reads it. */
-  record?: boolean;
-  /** The ref this Mac holds the branch at when not under its own name (INF-2490). */
-  source?: string;
-};
-
 type PresentationTarget = Forge | LocalPresentationDestination;
 
 async function storyDestination(target: PresentationTarget): Promise<PresentationDestination> {
@@ -147,7 +132,7 @@ async function storyDestination(target: PresentationTarget): Promise<Presentatio
 /**
  * The story as its merge card shows it: each validation row names the kept
  * proof the record holds for it. Each log is named on the card, never read
- * into it: the log reader opens its kept file (`validationCard`).
+ * into it: the log reader opens its kept file (the section's evidence partial).
  */
 function withKeptEvidence(
   story: ChangePresentation,
@@ -175,6 +160,10 @@ export type StartingCommit = "descends" | "missing" | "unrelated" | "unread";
 type ReadStartingCommit = (taskId: string, base: string, head: string) => Promise<StartingCommit>;
 
 /** Serialization, retained receipts and the all-files-first barrier; never merge authority. */
+// i18n-exempt: refusal served only to the crewmate
+export const parseStory = (input: unknown): ChangePresentation =>
+  parseWithZodRefusal(changePresentationSchema, input, { prefix: "story", lead: "Story refused" });
+
 export class ChangePresentations {
   private readonly active = new Map<string, ReadonlySet<string>>();
 
@@ -200,7 +189,8 @@ export class ChangePresentations {
       /**
        * The card section a runbook that is on declares under an id for the
        * task's project (`Runbooks.cardSection`), read when a story is
-       * saved; absent, no declared section can be given.
+       * saved, and at each draw for a host record's section; absent, no
+       * declared section can be given and the app's own draws each record.
        */
       cardSection?: (taskId: string, id: string) => RankedCardSection | undefined;
       /**
@@ -312,7 +302,7 @@ export class ChangePresentations {
             staged.version === 2 && given
               ? filledSections(given, (id) => this.options.cardSection?.(taskId, id))
               : undefined;
-          const story = changePresentationSchema.parse({
+          const story = parseStory({
             ...rest,
             ...(cardSections ? { cardSections } : {}),
             ...(staged.files
@@ -361,6 +351,7 @@ export class ChangePresentations {
               story.views.some((view) => view.map !== undefined)
                 ? await this.options.mapPart?.()
                 : undefined,
+              this.records(taskId),
             ),
             STORY_SHRINK,
           );
@@ -655,6 +646,7 @@ export class ChangePresentations {
               ]),
             ),
             existing ? checks : "pending",
+            this.records(taskId),
           ),
         ),
       existing,
@@ -664,7 +656,10 @@ export class ChangePresentations {
     // Uploading may have taken time. No write until code, destination and all retained files still match.
     await this.validateCurrent(story, forge, branch, remoteOnly);
     const region =
-      kept?.region ?? attested(presentationMarkdown(story, urls, existing ? checks : "pending"));
+      kept?.region ??
+      attested(
+        presentationMarkdown(story, urls, existing ? checks : "pending", this.records(taskId)),
+      );
     const fresh = await forge.changeFor(branch);
     if (existing?.number !== fresh?.number)
       throw new Error(`The ${words.change} changed during publication. Read it again.`);
@@ -883,6 +878,7 @@ export class ChangePresentations {
           cardStory.views.some((view) => view.map !== undefined)
             ? await this.options.mapPart?.()
             : undefined,
+          this.records(taskId),
         );
         // Measured as the window will receive it (INF-3887): a merge card too
         // large to open goes back to its crewmate, never to the captain.
@@ -931,7 +927,7 @@ export class ChangePresentations {
           current.label === newest.liveValidation.label)
       )
         return undefined;
-      const story = changePresentationSchema.parse({
+      const story = parseStory({
         ...newest,
         revision: newest.revision + 1,
         liveValidation: storyValidationOf(delivery, newest.head, newest.validationRows),
@@ -1086,8 +1082,21 @@ export class ChangePresentations {
         throw new Error("A batch needs a host that keeps a description.");
       await this.validatePrepared(story, forge, true);
       const urls = await this.uploadAssets(story, branch, forge, story.destination);
-      return { story, region: presentationMarkdown(story, urls, "pending") };
+      return { story, region: presentationMarkdown(story, urls, "pending", this.records(taskId)) };
     });
+  }
+
+  /** prepare_change's words when a saved revision's record falls back (`recordFallbackWords`). */
+  async recordFallbackWords(taskId: string, revision: number): Promise<string | undefined> {
+    const branch = await this.options.branch?.(taskId);
+    const saved = this.options.tasks.delivery.changePresentation(taskId, branch)?.revisions;
+    const story = saved?.find((entry) => entry.revision === revision);
+    return story && recordFallbackWords(story, this.records(taskId));
+  }
+
+  /** The runbooks' sections for the host's records, read at each draw (`RecordSectionLookup`). */
+  private records(taskId: string): RecordSectionLookup {
+    return (id) => this.options.cardSection?.(taskId, id);
   }
 
   private currentValidation(taskId: string, story: ChangePresentation) {
@@ -1585,7 +1594,7 @@ export class ChangePresentations {
     if (!story.files?.length || !this.options.retakeFiles) return story;
     const files = await this.options.retakeFiles(story.taskId, story.files, story.head, branch);
     const { files: _files, ...rest } = story;
-    return changePresentationSchema.parse({ ...rest, ...(files.length ? { files } : {}) });
+    return parseStory({ ...rest, ...(files.length ? { files } : {}) });
   }
 
   private current(taskId: string, branch: string, revision: number): ChangePresentation {
@@ -1596,7 +1605,7 @@ export class ChangePresentations {
       throw new Error(
         `Use the newest prepared story revision: ${story ? `the newest for ${branch} is revision ${story.revision}, not ${revision}` : `${branch} has no prepared story`}.`,
       );
-    return changePresentationSchema.parse(story);
+    return parseStory(story);
   }
   /** The story ledger of the change on `branch`; undefined names the task's current change. */
   private ledger(
@@ -1660,7 +1669,7 @@ export class ChangePresentations {
   ): Promise<ChangePresentation> {
     const current = await storyDestination(forge);
     return widenedAudience(story.destination, current)
-      ? changePresentationSchema.parse({ ...story, destination: current })
+      ? parseStory({ ...story, destination: current })
       : story;
   }
   private async validateCurrent(

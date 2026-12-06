@@ -29,6 +29,13 @@ function storeDir(): string {
   return scratchDir("infinitary-claude-quota-");
 }
 
+/** The Terminal's own Claude folder in a scratch home, whose item carries the bare service name. */
+function terminalFolder(env: NodeJS.ProcessEnv): string {
+  const dir = join(env.HOME ?? scratchDir("infinitary-claude-home-"), ".claude");
+  mkdirSync(dir, { recursive: true });
+  return dir;
+}
+
 function storeWithHomeIdentity(accountUuid: string): { home: string; dir: string } {
   const home = scratchDir("infinitary-claude-home-");
   const dir = join(home, ".claude");
@@ -83,10 +90,23 @@ function fakeKeychain(control: {
 }
 
 describe("keychain naming", () => {
-  it("reads the bare machine-default item, never a per-account suffix", () => {
-    expect(keychainServiceFor()).toBe("Claude Code-credentials");
-    // Two config roots used to be two items; CD-1=B is one login on the Mac.
-    expect(keychainServiceFor()).toBe(keychainServiceFor());
+  // The client names its item by the folder it runs in: the bare name for
+  // the Terminal's own ~/.claude, and the first eight hex digits of the
+  // folder path's SHA-256 for any other folder it is pointed at, as each
+  // Claude account's own folder is (docs/claude-client.md).
+  const env = { HOME: "/tmp/throwaway-home" };
+
+  it("reads the bare item for the Terminal's own folder", () => {
+    expect(keychainServiceFor("/tmp/throwaway-home/.claude", env)).toBe("Claude Code-credentials");
+  });
+
+  it("reads each account's own folder by the client's suffixed name, one item per folder", () => {
+    expect(keychainServiceFor("/tmp/throwaway-home/.claude-infinitary-one", env)).toBe(
+      "Claude Code-credentials-afbda96f",
+    );
+    expect(keychainServiceFor("/tmp/throwaway-home/.claude-infinitary-two", env)).toBe(
+      "Claude Code-credentials-a034874e",
+    );
   });
 
   it("resolves the default config root from HOME, never a vault account dir", () => {
@@ -111,6 +131,7 @@ describe("keychain naming", () => {
 describe("the client's item under an account other than USER", () => {
   const SERVICE = "Claude Code-credentials";
   const env = { HOME: "/tmp/infinitary-no-claude-home", USER: "kunchen" };
+  const dir = join(env.HOME, ".claude");
 
   function savedPasswords(items: Record<string, string>) {
     const found = (account: string | undefined): HostKeychainOutcome =>
@@ -133,7 +154,7 @@ describe("the client's item under an account other than USER", () => {
 
   it("reads the current login through its found item", async () => {
     const keychain = savedPasswords({ unknown: credentialJson("client-token") });
-    expect(await readClaudeStore(storeDir(), { keychain, env })).toMatchObject({
+    expect(await readClaudeStore(dir, { keychain, env })).toMatchObject({
       state: "present",
     });
     expect(keychain.finds).toEqual([
@@ -145,7 +166,7 @@ describe("the client's item under an account other than USER", () => {
 
   it("reads that one item's value for the meter, by the account presence found", async () => {
     const keychain = savedPasswords({ unknown: credentialJson("client-token", 4102444800000) });
-    expect(await readClaudeStore(storeDir(), { keychain, env })).toMatchObject({
+    expect(await readClaudeStore(dir, { keychain, env })).toMatchObject({
       state: "present",
       auth: { accessToken: "client-token", expiresAt: 4102444800000 },
     });
@@ -154,9 +175,7 @@ describe("the client's item under an account other than USER", () => {
 
   it("dates it for the cut-off stamp", async () => {
     const keychain = savedPasswords({ unknown: credentialJson("client-token") });
-    expect(
-      await readClaudeStore(storeDir(), { keychain, env }).then(claudeCredentialStamp),
-    ).toEqual({
+    expect(await readClaudeStore(dir, { keychain, env }).then(claudeCredentialStamp)).toEqual({
       written: "keychain:20261028213000Z",
     });
   });
@@ -166,7 +185,7 @@ describe("the client's item under an account other than USER", () => {
       unknown: credentialJson("other-token"),
       kunchen: credentialJson("user-token"),
     });
-    expect(await readClaudeStore(storeDir(), { keychain, env })).toMatchObject({
+    expect(await readClaudeStore(dir, { keychain, env })).toMatchObject({
       state: "present",
       auth: { accessToken: "user-token" },
     });
@@ -202,16 +221,33 @@ describe("readClaudeStore", () => {
   });
 
   it("the Keychain read routes through the host capability: presence first, value second", async () => {
-    const dir = storeDir();
+    const env = { USER: "kun", HOME: scratchDir("infinitary-claude-home-") };
+    const dir = terminalFolder(env);
     const keychain = fakeKeychain({
       read: { kind: "value", value: `${credentialJson("kc-token")}\n` },
     });
-    const auth = await readClaudeStore(dir, { keychain, env: { USER: "kun" } }).then((read) =>
+    const auth = await readClaudeStore(dir, { keychain, env }).then((read) =>
       read.state === "present" ? read.auth : undefined,
     );
     expect(auth).toEqual({ accessToken: "kc-token" });
     expect(keychain.finds).toEqual([{ service: "Claude Code-credentials", account: "kun" }]);
     expect(keychain.reads).toEqual([{ service: "Claude Code-credentials", account: "kun" }]);
+  });
+
+  it("reads an account's own folder from that folder's own item, never the Terminal's", async () => {
+    const keychain = fakeKeychain({
+      read: { kind: "value", value: credentialJson("own-token") },
+    });
+    const env = { USER: "kun", HOME: "/tmp/throwaway-home" };
+    expect(
+      await readClaudeStore("/tmp/throwaway-home/.claude-infinitary-one", { keychain, env }),
+    ).toMatchObject({ state: "present", auth: { accessToken: "own-token" } });
+    expect(keychain.finds).toEqual([
+      { service: "Claude Code-credentials-afbda96f", account: "kun" },
+    ]);
+    expect(keychain.reads).toEqual([
+      { service: "Claude Code-credentials-afbda96f", account: "kun" },
+    ]);
   });
 
   it("a declined value read is locked with a reason, not a silent empty store", async () => {
@@ -593,7 +629,7 @@ describe("a locked store", () => {
   }
 
   it("a background tick reports the lock without the VALUE read or the unlock", async () => {
-    const dir = storeDir();
+    const dir = terminalFolder(env);
     const { keychain } = lockedStore({ unlock: () => ({ kind: "unlocked" }) });
     const result = await readClaudeStore(dir, { keychain, env });
     expect(result).toEqual({ state: "unreadable", reason: "keychain_locked" });
@@ -616,7 +652,7 @@ describe("a locked store", () => {
   });
 
   it("Retry asks the host to unlock first, then reads in-app and recovers", async () => {
-    const dir = storeDir();
+    const dir = terminalFolder(env);
     const { keychain, state } = lockedStore({ unlock: () => ({ kind: "unlocked" }) });
     expect(await readClaudeStore(dir, { keychain, env })).toEqual({
       state: "unreadable",
@@ -887,9 +923,8 @@ describe("the remembered credential", () => {
       keychain,
       available: () => true,
       configDir: () => dir,
-      run: async () => {
+      usageRead: async () => {
         stored = credentialJson("after", 9e15);
-        return { code: 0, stdout: JSON.stringify({ loggedIn: true }), stderr: "" };
       },
     });
     const result = await backend.renew(
@@ -964,22 +999,54 @@ describe("readClaudeStore", () => {
   });
 
   it("uses CLAUDE_CONFIG_DIR for the non-legacy config location", async () => {
+    // The Terminal's own folder, read while this process carries
+    // CLAUDE_CONFIG_DIR, finds .claude.json where that variable says.
+    const home = scratchDir("infinitary-claude-home-");
     const configuredHome = scratchDir("infinitary-claude-config-");
-    const dir = join(configuredHome, ".claude");
+    const dir = join(home, ".claude");
     mkdirSync(dir);
     writeFileSync(join(dir, ".credentials.json"), credentialJson("tok"));
     writeFileSync(
       join(configuredHome, ".claude.json"),
       JSON.stringify({ oauthAccount: { emailAddress: "configured@example.com" } }),
     );
+    writeFileSync(
+      join(home, ".claude.json"),
+      JSON.stringify({ oauthAccount: { emailAddress: "wrong-home@example.com" } }),
+    );
     expect(
       await readClaudeStore(dir, {
         keychain: fakeKeychain({}),
-        env: { CLAUDE_CONFIG_DIR: configuredHome, HOME: "/tmp/infinitary-wrong-home" },
+        env: { CLAUDE_CONFIG_DIR: configuredHome, HOME: home },
       }),
     ).toMatchObject({
       state: "present",
       identity: { label: "configured@example.com" },
+    });
+  });
+
+  it("names an account's own folder from the config the client keeps inside it", async () => {
+    // Pointed at a folder of its own, the client keeps .claude.json in that
+    // folder, never in the home folder the Terminal's login uses.
+    const home = scratchDir("infinitary-claude-home-");
+    const dir = join(home, ".claude-infinitary-one");
+    mkdirSync(dir);
+    writeFileSync(join(dir, ".credentials.json"), credentialJson("tok"));
+    writeFileSync(
+      join(dir, ".claude.json"),
+      JSON.stringify({
+        oauthAccount: { emailAddress: "own@example.com", organizationName: "Example Co" },
+      }),
+    );
+    writeFileSync(
+      join(home, ".claude.json"),
+      JSON.stringify({ oauthAccount: { emailAddress: "terminal@example.com" } }),
+    );
+    expect(
+      await readClaudeStore(dir, { keychain: fakeKeychain({}), env: { HOME: home } }),
+    ).toMatchObject({
+      state: "present",
+      identity: { label: "own@example.com", organization: "Example Co" },
     });
   });
 
@@ -1099,7 +1166,8 @@ describe("readClaudeStore", () => {
   });
 
   it("reads a Keychain value once for health and allowance", async () => {
-    const dir = storeDir();
+    const env = { HOME: scratchDir("infinitary-claude-home-"), USER: "kun" };
+    const dir = terminalFolder(env);
     const keychain = fakeKeychain({
       find: { kind: "found" },
       read: { kind: "value", value: credentialJson("current-token") },
@@ -1107,7 +1175,7 @@ describe("readClaudeStore", () => {
     expect(
       await readClaudeStore(dir, {
         keychain,
-        env: { HOME: "/tmp/infinitary-no-claude-home", USER: "kun" },
+        env,
       }),
     ).toMatchObject({
       state: "present",

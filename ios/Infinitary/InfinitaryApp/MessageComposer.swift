@@ -16,6 +16,8 @@ struct MessageComposer: View {
     @Environment(\.verticalSizeClass) private var verticalSize
     @Environment(\.scenePhase) private var phase
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    /// The card mark on a card round: 14 points at the default text size, growing with the strip's words.
+    @ScaledMetric(relativeTo: .subheadline) private var cardMarkSize: CGFloat = 14
     /// INF-6366: the Conversation, open at the strip round pressed, and what it read, kept only while a card a tile
     /// opened is in front.
     @State private var conversationOpen: ConversationOpening?
@@ -69,6 +71,7 @@ struct MessageComposer: View {
     }
 
     typealias Photo = PhonePhoto
+    private var photoSizes: [Int] { photos.map(\.data.count) }
 
     var body: some View {
         VStack(alignment: .leading, spacing: PhoneTheme.space2) {
@@ -92,27 +95,17 @@ struct MessageComposer: View {
             // AnyLayout moves the same controls; neither rotation nor a tab creates a second draft.
             draftLayout {
                 if !photos.isEmpty {
-                    ScrollView(.horizontal) {
-                        HStack {
-                            ForEach(photos) { photo in
-                                Button { photos.removeAll { $0.id == photo.id } } label: {
-                                    Image(uiImage: photo.image).resizable().scaledToFill()
-                                        .frame(width: 44, height: 44).clipped()
-                                        .overlay(alignment: .topTrailing) { Image(systemName: "xmark.circle.fill").foregroundStyle(PhoneTheme.text, PhoneTheme.surface) }
-                                }.accessibilityLabel(PhoneMessages.phoneCommonRemovePhoto()).accessibilityIdentifier("photo-chip")
-                            }
-                        }
-                    }.frame(maxWidth: compact ? 96 : .infinity)
+                    PhonePhotoChips(photos: $photos, identifier: "photo-chip").frame(maxWidth: compact ? 96 : .infinity)
                 }
                 // INF-1517, the captain's pick from ChatGPT's input: 48 points tall, the photo glyph 16 points in,
                 // the words 52 points in, and send a 32-point circle 8 points from the end, each in a 44-point touch area.
                 HStack(alignment: .bottom, spacing: 0) {
-                    PhotosPicker(selection: $selection, maxSelectionCount: max(1, PhoneLimits.images - photos.count), matching: .images) {
+                    PhotosPicker(selection: $selection, maxSelectionCount: PhonePictureBudget.selectionLimit(held: photoSizes, sets: session.homeTakesPictureSets), matching: .images) {
                         // The glyph is about 22 points wide, centered in its 44: 5 + 11 puts it 16 in. The inset stays
                         // inside the button, so its frame starts where the box does, on the reading column.
                         Label(PhoneMessages.phoneComposerPhotos(), systemImage: "photo").labelStyle(.iconOnly).frame(width: 44, height: 48)
                             .padding(.leading, 5).contentShape(Rectangle())
-                    }.disabled(loading || photos.count >= PhoneLimits.images || session.messagesWhileReading)
+                    }.disabled(loading || !PhonePictureBudget.hasRoom(held: photoSizes, sets: session.homeTakesPictureSets) || session.messagesWhileReading)
                         // The box's text color overrides the system's disabled look, so between versions the
                         // photo glyph dims itself: only words can go until Infinitary is updated.
                         .opacity(session.messagesWhileReading ? 0.35 : 1)
@@ -201,8 +194,8 @@ struct MessageComposer: View {
     /// older at half strength and only the newest while a card is up. A message round is the captain's words in a soft
     /// grey bubble on the right and the first mate's reply beside its mark on the left; while the first mate works, the
     /// newest round's mark turns ember and spins (INF-2483), beside its reply or Working…. A card round (INF-6337's plan)
-    /// is one row: a card glyph and the card's title, then the button's words in an outlined bubble or the typed words in
-    /// the filled one; every press on it opens the Conversation, whose tile opens the card (INF-6623's plan). After 15 seconds of a complete newest round on screen the older round
+    /// is one row: a card glyph and the card's title, then Chose “…” or the typed words in the filled bubble (INF-9586's
+    /// plan); every press on it opens the Conversation, whose tile opens the card (INF-6623's plan). After 15 seconds of a complete newest round on screen the older round
     /// dissolves and keeps its room, so the input never moves. INF-1846 chose "A quiet glance": 15-point rows, 12 points
     /// between rounds and 12 above the box, one line each. With the box at the top for Apple Pencil only the newest round
     /// shows, card or no card, so a card coming or going never moves the box. Pressing a round anywhere else opens the
@@ -292,20 +285,20 @@ struct MessageComposer: View {
         }
     }
 
-    /// The captain's words in the bubble: filled for words they wrote, outlined for a button's own words. INF-3462, the
-    /// captain's pick: the bubble is solid in the colour it always showed, so the crew scene passing behind it is hidden.
-    /// A message's bubble stays words with a tap, its reply line the round's button; a card round's bubble is its button.
+    /// The captain's words in the filled bubble: typed words, or Chose “…” for a press of a card's button (INF-9586's
+    /// plan). INF-3462, the captain's pick: the bubble is solid in the colour it always showed, so the crew scene passing
+    /// behind it is hidden. A message's bubble stays words with a tap, its reply line the round's button; a card round's
+    /// bubble is its button.
     @ViewBuilder
     private func bubble(_ round: PhoneConversationRound, id: String, open: @escaping () -> Void) -> some View {
         let shape = PhoneConversationBubble()
-        let choice = round.kind == .choice
         // A message taken back, as on the Mac: its words struck in the muted colour, its bubble faint.
         let struck = round.takenBack
-        let words = WholeWordsLine(words: round.cue)
+        let label = round.kind == .choice ? PhoneMessages.shellConversationChose(label: round.cue) : round.cue
+        let words = WholeWordsLine(words: label)
             .strikethrough(struck).foregroundStyle(struck ? PhoneTheme.muted : PhoneTheme.text)
             .padding(.vertical, 4).padding(.horizontal, 12)
-            .background(choice ? Color.clear : PhoneTheme.text.opacity(struck ? 0.04 : 0.1), in: shape)
-            .overlay { if choice { shape.stroke(PhoneTheme.text.opacity(0.3), lineWidth: 1) } }
+            .background(PhoneTheme.text.opacity(struck ? 0.04 : 0.1), in: shape)
             .background(PhoneTheme.background, in: shape)
             .contentShape(shape)
         if round.card == nil, let ask = revertible, ask == round.askId, id == "last-turn" {
@@ -327,27 +320,30 @@ struct MessageComposer: View {
         }
     }
 
-    /// A card round's one row: the card glyph and title on the left and the bubble on the right, each opening the
-    /// Conversation at the round; the card itself opens from the Conversation's tile (INF-6623's plan).
-    /// A round that is not also a message has no reply line, so while it is the newest and the first mate works the row
-    /// starts with the spinning mark and no words, at its own height (INF-6365's review, the captain's choice).
+    /// A card round's one row, drawn as the Mac's (INF-8555's plan): the card mark and title beside the bubble at the
+    /// trailing edge, each opening the Conversation at the round; the card itself opens from the Conversation's tile
+    /// (INF-6623's plan). The row's first 24 points are the first mate's logo column, so the card mark never stands where
+    /// the logo does: a round that is not also a message has no reply line, so while it is the newest and the first mate
+    /// works the logo spins there with no words (INF-6365's review, the captain's choice), and leaving moves nothing.
     private func cardRow(_ round: PhoneConversationRound, card: PhoneConversationRound.Card, id: String, working: Bool,
                          open: @escaping () -> Void) -> some View {
-        HStack(spacing: PhoneTheme.space2) {
+        ZStack(alignment: .leading) {
+            CardRoundRow {
+                Button(action: open) {
+                    HStack(spacing: 6) {
+                        CardMark().stroke(style: StrokeStyle(lineWidth: cardMarkSize / 12, lineCap: .round))
+                            .frame(width: cardMarkSize, height: cardMarkSize).accessibilityHidden(true)
+                        WholeWordsLine(words: card.title)
+                    }.foregroundStyle(PhoneTheme.secondary).frame(minHeight: 28).contentShape(Rectangle())
+                }.buttonStyle(.plain).accessibilityHint(PhoneMessages.phoneComposerConversationHint())
+                    .accessibilityIdentifier("\(id)-card")
+                bubble(round, id: id, open: open)
+            }
             if working {
                 MateMark(working: true, still: reduceMotion).frame(width: 16, height: 16)
                     .accessibilityElement(children: .ignore).accessibilityLabel(PhoneMessages.phoneComposerWorking())
                     .accessibilityIdentifier("\(id)-card-working")
             }
-            Button(action: open) {
-                HStack(spacing: 6) {
-                    Image(systemName: "rectangle.portrait").font(.system(size: 11)).foregroundStyle(PhoneTheme.muted)
-                    WholeWordsLine(words: card.title).foregroundStyle(PhoneTheme.secondary)
-                }.frame(minHeight: 28).contentShape(Rectangle())
-            }.buttonStyle(.plain).accessibilityHint(PhoneMessages.phoneComposerConversationHint())
-                .accessibilityIdentifier("\(id)-card")
-            Spacer(minLength: 0)
-            bubble(round, id: id, open: open).layoutPriority(1)
         }.frame(maxWidth: .infinity)
     }
 
@@ -420,10 +416,10 @@ struct MessageComposer: View {
         let intent = PhoneIntent.Kind.send(text: words.trimmingCharacters(in: .whitespacesAndNewlines), before: PhoneTurnMark(session.lastTurn))
         Task {
             do {
-                let box = $text, shelf = $photos
+                let box = $text, shelf = $photos, sets = session.homeTakesPictureSets
                 let restore: @MainActor () -> Void = { @MainActor in
                     box.wrappedValue = box.wrappedValue.isEmpty ? words : words + "\n" + box.wrappedValue
-                    shelf.wrappedValue = Array((pictures + shelf.wrappedValue).prefix(PhoneLimits.images))
+                    shelf.wrappedValue = PhonePictureBudget.kept(pictures + shelf.wrappedValue, sets: sets) { $0.data.count }
                 }
                 if let replaces { try await session.replace(replaces, with: intent, args: args, restore: restore) }
                 else { try await session.change(intent, .converse, args: args, restore: restore) }
@@ -436,16 +432,8 @@ struct MessageComposer: View {
         guard !selection.isEmpty else { return }
         loading = true; problem = nil
         defer { loading = false; selection = [] }
-        for item in selection {
-            do {
-                guard photos.count < PhoneLimits.images, let bytes = try await item.loadTransferable(type: Data.self) else {
-                    throw PhoneError.refused(PhoneMessages.phoneComposerPhotoFailed())
-                }
-                try Task.checkCancellation()
-                photos.append(try PhonePhoto(bytes: bytes))
-            } catch is CancellationError { return }
-            catch { problem = error.localizedDescription }
-        }
+        if let words = await addPickedPhotos(selection, to: $photos, sets: session.homeTakesPictureSets,
+                                             failed: PhoneMessages.phoneComposerPhotoFailed()) { problem = words }
     }
 }
 
@@ -464,6 +452,52 @@ struct BubbleColumn: Layout {
 
     private func widest(_ width: CGFloat?) -> ProposedViewSize {
         ProposedViewSize(width: width.map { $0 * 0.75 }, height: nil)
+    }
+}
+
+/// A card round's name and bubble at the row's trailing edge, 8 points apart, clear of the first mate's 24-point logo
+/// column (INF-8555's plan, the captain's staged `card_mark`: the card mark beside the answer, which keeps up to 55% of
+/// the row). The bubble keeps its words up to that share and the name takes the room left; each cuts on a whole word.
+struct CardRoundRow: Layout {
+    static let logoColumn: CGFloat = 24
+    static let gap: CGFloat = 8
+    static let answerShare: CGFloat = 0.55
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        let (name, bubble) = sizes(proposal.width, subviews)
+        return CGSize(width: proposal.width ?? Self.logoColumn + name.width + Self.gap + bubble.width,
+                      height: max(name.height, bubble.height))
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        guard subviews.count == 2 else { return }
+        let (name, bubble) = sizes(bounds.width, subviews)
+        subviews[1].place(at: CGPoint(x: bounds.maxX, y: bounds.midY), anchor: .trailing,
+                          proposal: ProposedViewSize(width: bubble.width, height: nil))
+        subviews[0].place(at: CGPoint(x: bounds.maxX - bubble.width - Self.gap, y: bounds.midY), anchor: .trailing,
+                          proposal: ProposedViewSize(width: name.width, height: nil))
+    }
+
+    /// The bubble first, up to its share, then the name in what is left after the logo column and the gap.
+    private func sizes(_ width: CGFloat?, _ subviews: Subviews) -> (name: CGSize, bubble: CGSize) {
+        guard subviews.count == 2 else { return (.zero, .zero) }
+        let bubble = subviews[1].sizeThatFits(ProposedViewSize(width: width.map { $0 * Self.answerShare }, height: nil))
+        let room = width.map { max(0, $0 - Self.logoColumn - Self.gap - bubble.width) }
+        let name = subviews[0].sizeThatFits(ProposedViewSize(width: room, height: nil))
+        return (CGSize(width: min(name.width, room ?? name.width), height: name.height), bubble)
+    }
+}
+
+/// The Mac's card mark (`CardName` in src/renderer/src/app/LastTurn.tsx) on its 12-unit grid: a card with two lines.
+struct CardMark: Shape {
+    func path(in rect: CGRect) -> Path {
+        let unit = min(rect.width, rect.height) / 12
+        let at = { (x: CGFloat, y: CGFloat) in CGPoint(x: rect.minX + x * unit, y: rect.minY + y * unit) }
+        var path = Path(roundedRect: CGRect(origin: at(1.5, 2), size: CGSize(width: 9 * unit, height: 8 * unit)),
+                        cornerRadius: 1.5 * unit)
+        path.move(to: at(3.75, 5)); path.addLine(to: at(8.25, 5))
+        path.move(to: at(3.75, 7.25)); path.addLine(to: at(6.5, 7.25))
+        return path
     }
 }
 
@@ -595,6 +629,10 @@ struct PhonePhoto: Identifiable {
               ((data.count + 2) / 3) * 4 <= PhoneLimits.imageBase64 else {
             throw PhoneError.refused(PhoneMessages.phoneComposerPhotoTooLarge())
         }
-        self.data = data; self.image = image
+        // A whole set holds many photos at once, so a chip keeps a small copy rather than the full decoded picture.
+        let side = 132.0, scale = side / max(1, min(image.size.width, image.size.height))
+        let size = CGSize(width: image.size.width * min(1, scale), height: image.size.height * min(1, scale))
+        self.data = data
+        self.image = UIGraphicsImageRenderer(size: size).image { _ in image.draw(in: CGRect(origin: .zero, size: size)) }
     }
 }

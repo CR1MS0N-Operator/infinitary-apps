@@ -22,6 +22,7 @@ import { gitRepo } from "../../../tests/helpers/crewHarnessGit";
 import { noSurfaceProof } from "../../../tests/helpers/liveValidation";
 import { seedDelivery } from "../../../tests/helpers/taskDelivery";
 import type { CrewmateSpec } from "./crewSession";
+import { REVIEW_BRIEF_OPENING } from "./intentBrief";
 import { earlierPassText } from "./reportWakes";
 
 // This file chains real git and is not about the utility-QoS clamp, so what
@@ -318,6 +319,67 @@ describe("a review bound to the version it read (INF-3141)", () => {
       });
     } finally {
       h.repo.dispose();
+    }
+  });
+
+  // INF-4201 piece 2 (the captain's approved plan): a restarted reviewer reads its review
+  // section once, at the current version, and keeps the rest of its first brief once.
+  it.each([
+    ["the builder's head moved", NEW],
+    ["the head stayed put", OLD],
+  ])("serves a restarted reviewer its brief once when %s", async (_case, head) => {
+    const fresh = fakeCrewmate({
+      sessionId: "s2",
+      resume: { backend: "pi", sessionFile: "/tmp/s2.jsonl" },
+    });
+    const builder = fakeCrewmate();
+    const reviewer = fakeCrewmate();
+    const env = setup(builder, { crewmates: [reviewer, fresh] });
+    const repo = gitRepo();
+    try {
+      const { repo: view } = await env.repos.setup({
+        kind: "adopt",
+        path: repo.dir,
+        name: repo.name,
+      });
+      env.repos.configure(view.id, { delivery: "direct-pr" });
+      const { taskId: builderId } = await env.supervisor.intake.commission({
+        title: "Fix the meter test",
+        intent: intentOf("fix it"),
+        repoId: view.id,
+      });
+      await tick();
+      await reportTurn(builder, builderId, "Intent: fix. Committed.");
+      vi.mocked(env.workspace.branchHead).mockResolvedValue(OLD);
+      const { taskId: reviewId } = await env.supervisor.intake.commission({
+        title: "Review",
+        intent: intentOf("fix it"),
+        shape: { review_of: builderId },
+      });
+      await tick();
+      expect(reviewer.promptCalls).toHaveLength(1);
+      vi.mocked(env.workspace.branchHead).mockResolvedValue(head);
+      reviewer.emit({
+        type: "turn_failed",
+        taskId: reviewId,
+        error: "This request exceeds the context window.",
+        contextOverflow: true,
+      });
+      reviewer.emit({ type: "turn_end", taskId: reviewId });
+      reviewer.finishPrompt();
+      await vi.waitFor(() => expect(fresh.promptCalls).toHaveLength(1));
+      const prompt = fresh.promptCalls[0] ?? "";
+      expect(prompt).toContain("Your conversation has restarted");
+      expect(prompt.split(REVIEW_BRIEF_OPENING)).toHaveLength(2);
+      expect(prompt.split("Assigned live-validation record:")).toHaveLength(2);
+      expect(prompt).toContain(`Review branch ${env.tasks.get(builderId)?.branch} at head ${head}`);
+      // The builder's report, the review's basis, is a section of the brief after the review section.
+      expect(prompt.split("This work is grounded in ")).toHaveLength(2);
+      expect(prompt.indexOf("This work is grounded in ")).toBeLessThan(
+        prompt.indexOf(REVIEW_BRIEF_OPENING),
+      );
+    } finally {
+      repo.dispose();
     }
   });
 

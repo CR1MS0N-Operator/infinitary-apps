@@ -1,0 +1,16 @@
+{
+  "entries": [
+    {
+      "id": "xvfb-would-not-start-says-why",
+      "kind": "fix",
+      "area": "devices",
+      "title": "Says why its screen on Linux would not start",
+      "body": "On a Linux computer with no screen, Infinitary draws on a screen of its own in memory, made by Xvfb. When Xvfb is installed but would not start, Infinitary now says so at once, with Xvfb's own reason, such as a keyboard map it could not build. Before, it waited 10 seconds and then said to install Xvfb, though Xvfb was already installed.",
+      "noPicture": "The words show in a terminal or in the log of Infinitary's background service, not in a window.",
+      "provenance": {
+        "origin": "change"
+      }
+    }
+  ],
+  "exclusions": []
+}

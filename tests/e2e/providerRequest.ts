@@ -15,6 +15,7 @@ import {
 } from "../../src/core/orchestrator/reportWakes";
 import { renderWake } from "../../src/core/orchestrator/wakes";
 import { CLAUDE_SEAT_TOOL_PREFIX } from "../../src/core/storage/sessionReader";
+import type { TaskListRow } from "../../src/core/tasks/taskQuery";
 import { type CheckSnapshot, checkSnapshotSchema } from "../../src/shared/checkSnapshot";
 import type { ScriptedCall } from "../helpers/scriptedCalls";
 
@@ -476,10 +477,12 @@ export function onlyCheckNotices(words: string): boolean {
 
 /**
  * The task a spawn_crewmate answer names (`crewTools.ts`): it is recorded
- * and starting, or queued behind a wait. Undefined for any other answer.
+ * and starting, or queued behind a wait. The id comes first, followed by
+ * the record's key and title after a comma when it has them, otherwise by
+ * the semicolon. Undefined for any other answer.
  */
 export function spawnedTaskOf(result: string | undefined): string | undefined {
-  return result?.match(/^(?:Recorded|Queued) task ([\w-]+);/)?.[1];
+  return result?.match(/^(?:Recorded|Queued) task ([\w-]+)[,;]/)?.[1];
 }
 
 /** The instructions a request carries (system or developer), whichever dialect. */
@@ -522,20 +525,21 @@ export function calledTool(body: string, name: string): boolean {
 /**
  * How many CALLs of the named tool the conversation so far carries (not its
  * definition), under the app's own name or the prefixed one Claude's client
- * serves an in-process tool under (`CLAUDE_SEAT_TOOL_PREFIX`).
+ * serves an in-process tool under (`CLAUDE_SEAT_TOOL_PREFIX`). It reads text,
+ * not parsed JSON, because some callers pass only a request's tail. Short
+ * string fields may sit between the name and the call's arguments: Pi 1.8.0's
+ * Responses items carry `"status":"completed"` there. A definition carries
+ * `parameters` or `input_schema`, never `arguments` or `input`.
  */
 export function toolCallCount(body: string, name: string): number {
   let count = 0;
   for (const served of [name, `${CLAUDE_SEAT_TOOL_PREFIX}${name}`]) {
-    for (const call of [
-      `"name":"${served}","arguments"`,
-      `"name": "${served}", "arguments"`,
-      // Anthropic messages calls carry `input`; definitions carry `input_schema`.
-      `"name":"${served}","input":`,
-      `"name": "${served}", "input":`,
-    ]) {
-      count += body.split(call).length - 1;
-    }
+    const escaped = served.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    const call = new RegExp(
+      `"name": ?"${escaped}"(?:, ?"[a-z_]+": ?"[^"\\\\]*")*, ?"(?:arguments|input)":`,
+      "g",
+    );
+    count += body.match(call)?.length ?? 0;
   }
   return count;
 }
@@ -561,29 +565,27 @@ export function indexTaskId(body: string, title: string): string | undefined {
   return contextCrew(body).find((entry) => entry.title === title)?.task_id;
 }
 
-/** A task's id off a `tasks` read's result, by its exact title. */
-function queriedTaskId(result: string | undefined, title: string): string | undefined {
+/** A task's key off a `tasks` list's result, by its exact title. */
+function queriedTaskKey(result: string | undefined, title: string): string | undefined {
   const start = result?.indexOf("[") ?? -1;
   if (!result || start < 0) return undefined;
   const end = result.lastIndexOf("]");
-  const rows = JSON.parse(result.slice(start, end + 1)) as Array<{
-    task_id: string;
-    title: string;
-  }>;
-  return rows.find((row) => row.title === title)?.task_id;
+  const rows = JSON.parse(result.slice(start, end + 1)) as TaskListRow[];
+  return rows.find((row) => row.title === title)?.key;
 }
 
 /**
  * Unstarted work is not in the context (INF-1712): the first mate reads it
- * with `tasks` by its title, then makes the call that names it. Undefined
- * once both went out; the caller's later moves count two results more.
+ * with `tasks` by its title, then makes the call that names it by the key a
+ * list row carries. Undefined once both went out; the caller's later moves
+ * count two results more.
  */
 export function lookUpTask(
   title: string,
   results: string[],
-  then: (taskId: string) => ScriptedCall[],
+  then: (task: string) => ScriptedCall[],
 ): { calls: ScriptedCall[] } | undefined {
   if (results.length === 0) return { calls: [{ name: "tasks", args: { text: title } }] };
-  if (results.length === 1) return { calls: then(queriedTaskId(results[0], title) ?? "missing") };
+  if (results.length === 1) return { calls: then(queriedTaskKey(results[0], title) ?? "missing") };
   return undefined;
 }

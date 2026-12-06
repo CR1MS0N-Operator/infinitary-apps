@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "second-copies-ledger-batch-445",
+      "reason": "How the project is developed: brings the second-copies ledger in step with the changes that land with it, lowering a slice a routing fix removed and listing the copies and branches the Claude run-out moves and the kept working files add; nothing in the app changes."
+    }
+  ]
+}

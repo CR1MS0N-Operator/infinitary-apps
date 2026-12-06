@@ -1,4 +1,5 @@
 import { randomBytes } from "node:crypto";
+import type { AllowanceReaderCheck } from "@shared/allowanceReader";
 import { hasSince16, speaksCustomApi } from "@shared/contractFeatures";
 import type { CustomHomeDefinition } from "@shared/customApiFile";
 import { HERE } from "@shared/deviceNames";
@@ -27,6 +28,8 @@ import {
   signInOrders,
   signInPlace,
 } from "@shared/signIns";
+import { savedUseOn } from "../../shared/accountUseOn";
+import { ANTIGRAVITY_ON_COMPUTERS } from "../antigravity/placedContract";
 import { accountWords } from "../codex/savedResets";
 import { DeviceOutOfReachError, type WorkDeviceContact } from "../connection/connection";
 import { contractChange, listsChange } from "../connection/contractChanges";
@@ -56,6 +59,13 @@ import type { WorkDevices } from "../placed/workDevices";
 
 /** A computer that takes Keep going on credits for its own accounts (`computer-keep-going.md`). */
 const COMPUTER_KEEP_GOING = contractChange("computer-keep-going");
+/** A computer that runs an allowance reader for its own accounts (`allowance-reader.md`). */
+const ALLOWANCE_READER = contractChange("allowance-reader");
+/** A computer that keeps a custom connection's allowance reader (`custom-allowance-reader.md`). */
+const CUSTOM_ALLOWANCE_READER = contractChange("custom-allowance-reader");
+/** A computer that takes Use on for its own accounts (`account-use-on.md`). */
+const ACCOUNT_USE_ON = contractChange("account-use-on");
+const ALLOW_NEW_PROJECT = contractChange("project-setup-account-choices");
 /** Using a computer's own account's saved Codex reset there (`use-saved-reset.md`). */
 const USE_SAVED_RESET = contractChange("use-saved-reset");
 /** A computer that takes Use saved resets on their own for its own accounts (`auto-saved-resets.md`). */
@@ -66,8 +76,14 @@ const COMPUTER_ACCOUNT_SETTINGS = contractChange("computer-account-settings");
 /** A computer that approves and follows the home's own custom connections (`custom-connection-from-home.md`). */
 const CUSTOM_FROM_HOME = contractChange("custom-connection-from-home");
 
+/** A computer that checks several of a custom connection's models at once (`custom-checks-at-once.md`). */
+const CUSTOM_CHECKS_AT_ONCE = contractChange("custom-checks-at-once");
+
 /** A computer that signs in to GitLab and GitHub Enterprise from here (`computer-forge-servers.md`). */
 const COMPUTER_FORGE_SERVERS = contractChange("computer-forge-servers");
+
+/** A computer that accepts a GitHub Copilot Enterprise host on `inf:sign-ins:start` (`computer-sign-in-enterprise-host.md`). */
+const SIGN_IN_ENTERPRISE_HOST = contractChange("computer-sign-in-enterprise-host");
 
 type Running = DeviceSignInFlow & {
   /** The person's word for a project host ("GitHub"). */
@@ -89,6 +105,14 @@ export type DeviceSignInsOptions = {
   changed?: (deviceId: string) => void;
   /** The setup card follows a refusal without waking routing as if a report came in. */
   unanswered?: (deviceId: string) => void;
+  /**
+   * A sign-in of one of a computer's accounts ended, done or not: a Claude
+   * account it left on the Terminal's login is asked again
+   * (`ClaudeAccountCards.signInEnded`). One that signed in is told once the
+   * computer's next report is heard, which says what the sign-in changed;
+   * the report before it still names the account as it was.
+   */
+  accountSignInEnded?: (deviceId: string, accountId: string) => void;
   /**
    * The ids of one provider a computer's account list may never be trusted
    * to take away: the rail this Mac narrows its own accounts behind, read
@@ -121,6 +145,8 @@ export class DeviceSignIns {
 
   private readonly said = new Map<string, Said>();
   private readonly running = new Map<string, Running>();
+  /** Each older computer's last custom model check in line (`custom-checks-at-once.md`). */
+  private readonly customChecks = new Map<string, Promise<void>>();
   /** Each saved-reset use waiting for its end, by its flow's id. */
   private readonly uses = new Map<string, (step: Extract<SignInStep, { kind: "ended" }>) => void>();
   /** Each Use saved resets on their own switch turning on there, waiting for its end: it uses no reset. */
@@ -128,6 +154,9 @@ export class DeviceSignIns {
     string,
     (step: Extract<SignInStep, { kind: "ended" }>) => void
   >();
+  /** Each computer's accounts signed in there whose ends wait for its next report. */
+  private readonly endedBeforeReport = new Map<string, Set<string>>();
+  private readonly askUseOn = new Set<string>();
   private readonly reading = new Map<string, Promise<boolean>>();
   /** What this computer's own custom connections say now (`followCustomDefinitions`). */
   private customDefinitions: (() => CustomHomeDefinition[]) | undefined;
@@ -160,6 +189,9 @@ export class DeviceSignIns {
         customApi: speaksCustomApi(this.options.work.version(device.id)?.contract ?? ""),
         ...(this.takesCustomFromHome(device.id) ? { customFromHome: true } : {}),
         keepGoing: this.takesKeepGoing(device.id),
+        allowanceReader: this.takesAllowanceReader(device.id),
+        ...(this.takesUseOn(device.id) ? { useOn: true } : {}),
+        ...(this.takesNewProjectChoices(device.id) ? { allowNewProject: true } : {}),
         ...(this.takesSavedReset(device.id) ? { savedReset: true } : {}),
         ...(this.takesAutoSavedResets(device.id) ? { autoSavedResets: true } : {}),
         accountSettings: this.takesAccountSettings(device.id),
@@ -205,6 +237,12 @@ export class DeviceSignIns {
     return this.narrowed(this.said.get(deviceId)?.signIns ?? null);
   }
 
+  /** When the home heard what `lastSaid` answers; undefined when that is nothing. */
+  saidAt(deviceId: string): number | undefined {
+    const said = this.said.get(deviceId);
+    return said?.signIns ? said.asOf : undefined;
+  }
+
   didNotAnswer(deviceId: string): boolean {
     return this.said.get(deviceId)?.unanswered === true;
   }
@@ -228,10 +266,20 @@ export class DeviceSignIns {
     providerId: string,
     type: "oauth" | "api_key",
     accountId?: string,
+    enterpriseHost?: string,
+    connectedAtHome = false,
   ): Promise<{ signInId: string }> {
     const device = this.computer(deviceId);
     const words = signInPlace({ ...device, onThisMac: device.onThisMac === true });
     const signInId = randomBytes(16).toString("base64url");
+    if (
+      !accountId &&
+      this.takesUseOn(deviceId) &&
+      (connectedAtHome ||
+        this.view().some((device) => device.signIns?.accounts.some((account) => account.connected)))
+    ) {
+      this.askUseOn.add(signInId);
+    }
     this.begin({
       signInId,
       deviceId,
@@ -241,10 +289,23 @@ export class DeviceSignIns {
       ...(accountId ? { accountId } : {}),
     });
     try {
+      if (
+        enterpriseHost !== undefined &&
+        !listsChange(this.options.work.version(deviceId)?.changes, SIGN_IN_ENTERPRISE_HOST)
+      )
+        throw new Error(
+          `Update Infinitary on ${words.who} to sign in with GitHub Enterprise there.`,
+        );
       if (!this.options.work.inReach(deviceId))
         throw new Error(`${words.who} is out of reach, so no sign-in started.`);
       await this.options.work.ask(deviceId, "inf:sign-ins:start", [
-        { signInId, providerId, type, ...(accountId ? { accountId } : {}) },
+        {
+          signInId,
+          providerId,
+          type,
+          ...(accountId ? { accountId } : {}),
+          ...(enterpriseHost ? { enterpriseHost } : {}),
+        },
       ]);
     } catch (error) {
       this.end(signInId, {
@@ -255,6 +316,34 @@ export class DeviceSignIns {
       throw reachable(error, words.who);
     }
     return { signInId };
+  }
+
+  /** Signs an existing account on that computer in again, reading its provider and auth kind from its last report. */
+  async signInAccount(deviceId: string, accountId: string): Promise<{ signInId: string }> {
+    this.computer(deviceId);
+    const account = this.said
+      .get(deviceId)
+      ?.signIns?.accounts.find((entry) => entry.id === accountId);
+    if (!account)
+      throw new Error(
+        `${this.who(deviceId)} has no account with that id. Look in Settings → Intelligence.`,
+      );
+    return this.start(
+      deviceId,
+      account.providerId,
+      account.kind === "api_key" ? "api_key" : "oauth",
+      accountId,
+    );
+  }
+
+  /** Cancels every running or ended forge sign-in flow on that computer. */
+  async cancelForge(deviceId: string): Promise<{ ok: true }> {
+    this.computer(deviceId);
+    const ids = [...this.running.values()]
+      .filter((flow) => flow.deviceId === deviceId && flow.target === "forge")
+      .map((flow) => flow.signInId);
+    for (const id of ids) await this.cancel(id);
+    return { ok: true };
   }
 
   /**
@@ -424,6 +513,15 @@ export class DeviceSignIns {
       !hasSince16(version?.contract, version?.changes, "custom-token-command")
     )
       throw new Error(`Update Infinitary on ${who} before saving a token command.`);
+    // An older computer would drop the reader and save the connection without it.
+    if (
+      channel === "inf:sign-ins:custom-connect" &&
+      args[0] &&
+      typeof args[0] === "object" &&
+      "allowanceReader" in args[0] &&
+      !listsChange(version?.changes, CUSTOM_ALLOWANCE_READER)
+    )
+      throw new Error(`Update Infinitary on ${who} before saving an allowance reader.`);
     // An older computer would drop the link and save a connection that never follows this one.
     if (
       channel === "inf:sign-ins:custom-connect" &&
@@ -433,6 +531,32 @@ export class DeviceSignIns {
       !this.takesCustomFromHome(deviceId)
     )
       throw new Error(`Update Infinitary on ${who} to use this connection there.`);
+    if (
+      channel === "inf:sign-ins:custom-check" &&
+      !listsChange(version?.changes, CUSTOM_CHECKS_AT_ONCE)
+    ) {
+      // A computer from before refuses a second check while one runs, so its checks wait in line here.
+      const before = this.customChecks.get(deviceId) ?? Promise.resolve();
+      const turn = before.then(() => this.send(deviceId, channel, args, who));
+      const settled = turn.then(
+        () => {},
+        () => {},
+      );
+      this.customChecks.set(deviceId, settled);
+      void settled.then(() => {
+        if (this.customChecks.get(deviceId) === settled) this.customChecks.delete(deviceId);
+      });
+      return turn;
+    }
+    return this.send(deviceId, channel, args, who);
+  }
+
+  private async send<C extends SignInOrderChannel>(
+    deviceId: string,
+    channel: C,
+    args: unknown[],
+    who: string,
+  ): Promise<SignInOrderResponse<C>> {
     if (!this.options.work.inReach(deviceId))
       throw new Error(`${who} is out of reach, so nothing was sent.`);
     let answer: unknown;
@@ -468,6 +592,92 @@ export class DeviceSignIns {
     }
     await this.refresh(deviceId);
     return { ok: true };
+  }
+
+  /**
+   * Saves or removes the allowance reader of one of that computer's own
+   * accounts there (docs/quota.md, "An allowance reader"), on the person's
+   * Save or Remove in Settings. The command crosses only to a computer that
+   * lists the `allowance-reader` change; its rows come back as that
+   * computer's sign-ins, whole, and this resolves once they have.
+   */
+  async setAllowanceReader(
+    deviceId: string,
+    accountId: string,
+    command: string | null,
+  ): Promise<{ ok: true }> {
+    this.computer(deviceId);
+    const who = this.who(deviceId);
+    if (!this.takesAllowanceReader(deviceId))
+      throw new Error(`Update Infinitary on ${who} to read an allowance there.`);
+    if (!this.said.get(deviceId)?.signIns?.accounts.some((account) => account.id === accountId))
+      throw new Error(`${who} has no account with that id. Look in Settings → Intelligence.`);
+    if (!this.options.work.inReach(deviceId))
+      throw new Error(`${who} is out of reach, so nothing was sent.`);
+    try {
+      await this.options.work.ask(deviceId, "inf:sign-ins:allowance-reader", [
+        { accountId, command },
+      ]);
+    } catch (error) {
+      throw reachable(error, who);
+    }
+    await this.refresh(deviceId);
+    return { ok: true };
+  }
+
+  /**
+   * Sets Use on for one of that computer's own accounts (docs/subscriptions-tab.md,
+   * "Use on"), saved only there: the projects it may serve, or null for All
+   * projects. Its rows come back as that computer's sign-ins, whole, and this
+   * resolves once they have.
+   */
+  async setUseOn(
+    deviceId: string,
+    accountId: string,
+    projects: readonly string[] | null,
+  ): Promise<{ ok: true }> {
+    this.computer(deviceId);
+    const who = this.who(deviceId);
+    if (!this.takesUseOn(deviceId))
+      throw new Error(`Update Infinitary on ${who} to limit its accounts to projects there.`);
+    if (!this.said.get(deviceId)?.signIns?.accounts.some((account) => account.id === accountId))
+      throw new Error(`${who} has no account with that id. Look in Settings → Intelligence.`);
+    if (!this.options.work.inReach(deviceId))
+      throw new Error(`${who} is out of reach, so nothing was sent.`);
+    const saved = savedUseOn(projects) ?? null;
+    try {
+      await this.options.work.ask(deviceId, "inf:sign-ins:use-on", [
+        { accountId, projects: saved },
+      ]);
+    } catch (error) {
+      throw reachable(error, who);
+    }
+    // Saved only once that computer's own rows read it back: a refresh that
+    // failed, rows still showing the old limit, or rows that no longer list
+    // the account at all are no save to report.
+    const read = await this.refresh(deviceId);
+    const row = this.said
+      .get(deviceId)
+      ?.signIns?.accounts.find((account) => account.id === accountId);
+    if (!read || !row || JSON.stringify(row.useOn ?? null) !== JSON.stringify(saved))
+      throw new Error(
+        `${who} has not confirmed the new Use on yet. Look in Settings → Intelligence once it is back in reach.`,
+      );
+    return { ok: true };
+  }
+
+  /** Check now for one of that computer's own accounts: the command runs once there. */
+  async checkAllowanceReader(deviceId: string, command: string): Promise<AllowanceReaderCheck> {
+    this.computer(deviceId);
+    const who = this.who(deviceId);
+    if (!this.takesAllowanceReader(deviceId))
+      throw new Error(`Update Infinitary on ${who} to read an allowance there.`);
+    return this.send(deviceId, "inf:sign-ins:allowance-reader-check", [{ command }], who);
+  }
+
+  /** Whether that computer takes `inf:sign-ins:allowance-reader` (`allowance-reader.md`). */
+  takesAllowanceReader(deviceId: string): boolean {
+    return listsChange(this.options.work.version(deviceId)?.changes, ALLOWANCE_READER);
   }
 
   /**
@@ -713,6 +923,33 @@ export class DeviceSignIns {
     }
   }
 
+  /** Whether that computer takes `inf:sign-ins:use-on` (`account-use-on.md`). */
+  takesUseOn(deviceId: string): boolean {
+    return listsChange(this.options.work.version(deviceId)?.changes, ACCOUNT_USE_ON);
+  }
+
+  private takesNewProjectChoices(deviceId: string): boolean {
+    return listsChange(this.options.work.version(deviceId)?.changes, ALLOW_NEW_PROJECT);
+  }
+
+  async allowNewProject(deviceId: string, accountId: string, projectId: string): Promise<void> {
+    this.computer(deviceId);
+    const who = this.who(deviceId);
+    if (!this.takesNewProjectChoices(deviceId)) throw new Error("Update Infinitary there first.");
+    if (!this.options.work.inReach(deviceId)) throw new Error(`${who} is out of reach.`);
+    try {
+      await this.options.work.ask(deviceId, "inf:sign-ins:allow-new-project", [
+        { accountId, projectId },
+      ]);
+    } catch (error) {
+      throw reachable(error, who);
+    }
+    const read = await this.refresh(deviceId);
+    const row = this.said.get(deviceId)?.signIns?.accounts.find((one) => one.id === accountId);
+    if (!read || !row || (row.useOn && !row.useOn.includes(projectId)))
+      throw new Error(`${who} has not confirmed the new project.`);
+  }
+
   /** Whether that computer takes `inf:sign-ins:keep-going` (`computer-keep-going.md`). */
   takesKeepGoing(deviceId: string): boolean {
     return listsChange(this.options.work.version(deviceId)?.changes, COMPUTER_KEEP_GOING);
@@ -767,10 +1004,15 @@ export class DeviceSignIns {
    * only asked for its sign-ins again. Resolves once each answered or
    * could not; a refusal leaves that computer's last reading as it was.
    */
-  async readAllowance(): Promise<void> {
+  async readAllowance(trigger: "refresh" | "opened" = "refresh"): Promise<void> {
     await Promise.all(
       this.computers()
-        .filter((device) => this.options.work.inReach(device.id))
+        .filter(
+          (device) =>
+            this.options.work.inReach(device.id) &&
+            (trigger === "refresh" ||
+              listsChange(this.options.work.version(device.id)?.changes, ANTIGRAVITY_ON_COMPUTERS)),
+        )
         .map(async (device) => {
           if (this.takesAccountSettings(device.id))
             await this.options.work
@@ -802,6 +1044,11 @@ export class DeviceSignIns {
     // Its rows come back whole before this resolves, so a trail reads them.
     await this.refresh(deviceId);
     return { ok: true };
+  }
+
+  /** The work computer that owns a tracked sign-in flow, or null when none is tracked. */
+  deviceIdFor(signInId: string): string | null {
+    return this.running.get(signInId)?.deviceId ?? null;
   }
 
   /**
@@ -910,6 +1157,7 @@ export class DeviceSignIns {
     this.push();
     this.options.emit("inf:models:changed", { ok: true });
     this.options.changed?.(deviceId);
+    this.reported(deviceId);
     return { ok: true };
   }
 
@@ -920,11 +1168,10 @@ export class DeviceSignIns {
     this.running.clear();
   }
 
-  /** What a computer said, its Codex and Grok lists narrowed behind this Mac's rail. */
+  /** What a computer said, its lists narrowed behind this Mac's rules. */
   private narrowed(signIns: ComputerSignIns | null): ComputerSignIns | null {
     if (this.projection?.has(signIns)) return this.projection.get(signIns) ?? null;
-    const protectedIds = this.options.protectedIds;
-    const narrowed = protectedIds ? narrowServedThere(signIns, protectedIds) : signIns;
+    const narrowed = narrowServedThere(signIns, this.options.protectedIds);
     this.projection?.set(signIns, narrowed);
     return narrowed;
   }
@@ -974,6 +1221,7 @@ export class DeviceSignIns {
           if (parsed.success) {
             this.options.emit("inf:models:changed", { ok: true });
             this.options.changed?.(deviceId);
+            this.reported(deviceId);
           } else {
             this.options.unanswered?.(deviceId);
           }
@@ -1020,13 +1268,21 @@ export class DeviceSignIns {
     const { prompt: _prompt, ...identity } = running;
     if (step.outcome === "signed-in" || step.outcome === "cancelled") this.running.delete(signInId);
     else this.running.set(signInId, { ...identity, phase: "ended", ended: step });
-    this.tell(signInId, running, step);
+    this.tell(signInId, running, step, this.askUseOn.delete(signInId));
     const use = this.uses.get(signInId);
     const turned = this.switching.get(signInId);
     this.uses.delete(signInId);
     this.switching.delete(signInId);
     use?.(step);
     turned?.(step);
+    if (running.accountId && !use && !turned) {
+      if (step.outcome !== "signed-in")
+        this.options.accountSignInEnded?.(running.deviceId, running.accountId);
+      else {
+        const waiting = this.endedBeforeReport.get(running.deviceId) ?? new Set<string>();
+        this.endedBeforeReport.set(running.deviceId, waiting.add(running.accountId));
+      }
+    }
     // A saved reset used, or the switch turned on, there signed nothing new in; each says what it came to.
     if (step.outcome === "signed-in" && !use && !turned)
       this.options.broadcastEvent({
@@ -1037,12 +1293,22 @@ export class DeviceSignIns {
       });
   }
 
-  private tell(signInId: string, running: Running, step: SignInStep): void {
+  private reported(deviceId: string): void {
+    const ended = this.endedBeforeReport.get(deviceId);
+    if (!ended) return;
+    this.endedBeforeReport.delete(deviceId);
+    for (const accountId of ended) this.options.accountSignInEnded?.(deviceId, accountId);
+  }
+
+  private tell(signInId: string, running: Running, step: SignInStep, askUseOn = false): void {
     const event: DeviceSignInEvent = {
       signInId,
       deviceId: running.deviceId,
       providerId: running.providerId,
       ...(running.accountId ? { accountId: running.accountId } : {}),
+      ...(askUseOn && step.kind === "ended" && step.outcome === "signed-in" && step.accountId
+        ? { askUseOn: true }
+        : {}),
       step,
     };
     this.options.emit("inf:devices:sign-in", event);

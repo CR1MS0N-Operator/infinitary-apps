@@ -1,4 +1,6 @@
 {
+  "viewBrowserAddressUpdateThere": "Aktualisiere Infinitary auf {mac}, bevor du hier eine Adresse eingibst.",
+  "viewBrowserHttpUpdateThere": "Aktualisiere Infinitary auf {mac}, bevor du hier eine Seite über http öffnest.",
   "viewFromHomeOnly": "Das gibt es nur in den Einstellungen auf {mac}. Wähle es dort auf dieser Karte.",
   "viewFromHomeOnlyThere": "Das gibt es nur in den Einstellungen auf dem Computer deines ersten Offiziers. Wähle es dort auf dieser Karte.",
   "viewGoogleUpdateThere": "Aktualisiere Infinitary auf {mac}, um dich von hier aus bei Google anzumelden.",
@@ -28,6 +30,9 @@
   "viewHomeUpdateStarting": "Das Update auf {name} wird gestartet.",
   "viewHomeUpdateTryAgain": "Erneut versuchen",
   "viewHomeUpdateWaitingFor": "Warte darauf, dass {tasks} beendet, was gerade läuft.",
+  "viewModelCheckUpdateThere": "Aktualisiere Infinitary auf {mac}, bevor du hier nach neuen Modellen suchst.",
+  "viewOwnListOutOfReach": "{mac} ist außer Reichweite. Versuche es erneut, sobald er wieder erreichbar ist.",
+  "viewPillNewer": "Auf {name} läuft eine neuere Version von Infinitary. Aktualisiere Infinitary auf diesem Computer, um Änderungen vorzunehmen.",
   "viewPillNewerHears": "{name} hat ein neueres Infinitary. Dein erster Offizier hört deine Nachrichten weiterhin, und die Schaltflächen kommen zurück, sobald Infinitary auf diesem Computer aktualisiert ist.",
   "viewPillOlderHears": "{name} hat ein älteres Infinitary. Dein erster Offizier hört deine Nachrichten weiterhin, und die Schaltflächen kommen zurück, sobald Infinitary dort aktualisiert ist.",
   "viewReturnPasteLabel": "Die Adresse, auf der dein Browser nach {name} gelandet ist",

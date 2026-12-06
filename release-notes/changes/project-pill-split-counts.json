@@ -1,0 +1,19 @@
+{
+  "entries": [
+    {
+      "id": "project-pill-split-counts",
+      "kind": "improvement",
+      "area": "projects",
+      "title": "The project pill and the Tasks summary count crew working now apart from idle work",
+      "body": "The top bar's project pill, the collapsed Tasks summary, the phone's Filter counts and the widget now split Working by each row's mark: an ember dot counts crew working now, such as a turn or a background job, and a new cyan dot counts the rest of Working, a task waiting for its checks included. The pill reads, for example, 1 waiting on you · 1 working · 2 idle.",
+      "picture": {
+        "dark": "project-pill-split-counts-dark.webp",
+        "light": "project-pill-split-counts-light.webp",
+        "alt": "The top bar's project pill with a waiting ring, an ember working dot and a cyan idle dot, each with its count."
+      },
+      "docsSite": ["projects"],
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

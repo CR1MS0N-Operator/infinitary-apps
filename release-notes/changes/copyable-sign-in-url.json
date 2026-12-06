@@ -1,0 +1,18 @@
+{
+  "entries": [
+    {
+      "id": "copyable-sign-in-url",
+      "kind": "fix",
+      "area": "subscriptions",
+      "title": "Subscription sign-in shows a copyable address and warns when Linux opens no browser",
+      "body": "Browser sign-in steps now always show the full sign-in address with a Copy address button, so you can open it in any browser even if the system opener stays quiet. On Linux, Infinitary now detects when no browser opened, keeps the address ready to copy, and points Codex sign-ins to Device code login (headless).",
+      "picture": {
+        "dark": "copyable-sign-in-url-dark.webp",
+        "light": "copyable-sign-in-url-light.webp",
+        "alt": "Codex browser sign-in step showing a red alert that no browser opened, the full sign-in address in a box, Open the sign-in page and Copy address buttons, and the redirect paste field"
+      },
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

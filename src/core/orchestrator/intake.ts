@@ -1,10 +1,11 @@
 import { randomUUID } from "node:crypto";
 import type { AttachmentRef } from "@shared/attachments";
 import { formatDateTime } from "@shared/i18n/format";
-import { validationAssignment } from "@shared/liveValidation";
+import { latestValidationRun, validationAssignment } from "@shared/liveValidation";
 import type { InterruptEventData } from "@shared/provenance";
 import { deliveryFor, type RepoDelivery, type RepoView } from "@shared/repos";
 import {
+  assignedToFirstmate,
   isFolderWork,
   planSkippedText,
   type WorkShape,
@@ -17,6 +18,7 @@ import { NOTHING_SPAWNED, type ReviewAssigned } from "../pi/crewTools";
 import { programShape } from "../program/programRunner";
 import { tierFor } from "../routing/policy";
 import type { RouteResult } from "../routing/router";
+import { expectTaskProject, forgetTaskProject } from "../routing/taskProjects";
 import { FIRSTMATE_RECIPIENT } from "../storage/inboxStore";
 import type { TaskLinkType } from "../storage/taskLinkStore";
 import type { TaskGate, TaskRecord, TaskStartPolicy } from "../storage/taskRecords";
@@ -44,13 +46,19 @@ import {
   renderReviewBrief,
   type SpawnIntent,
 } from "./intentBrief";
-import { storeFilesTree } from "./reviewCarry";
+import {
+  acceptedValidationOf,
+  carryPassedReview,
+  storeFilesTree,
+  taskChangeReader,
+} from "./reviewCarry";
 import { reviewPick, reviewPickLine } from "./reviewPick";
 import type { Reviews } from "./reviews";
 import type { SettleOwners } from "./settleOwners";
 import { describeStatus } from "./settleService";
 import { workspaceOf } from "./taskClose";
 import type { TaskPlacement } from "./taskPlacement";
+import { limitWaitFor } from "./useOnHold";
 import {
   type EscalationPlan,
   handOffShape,
@@ -76,8 +84,8 @@ export type TaskIntakeHost = {
   readonly reviews: Reviews;
   /** The crewmate running a task here now, if one is. */
   runtime(taskId: string): TaskRuntime | undefined;
-  /** Let go of a crewmate's session (`CrewSessions.releaseSession`). */
-  releaseSession(runtime: TaskRuntime): void;
+  /** Let go of a crewmate's session (`CrewSessions.releaseSession`); `ended` when its task stops here. */
+  releaseSession(runtime: TaskRuntime, ended?: boolean): void;
   forgetRuntime(taskId: string): void;
   /** The interrupt request or outcome's timeline event. */
   recordInterrupt(
@@ -270,6 +278,7 @@ export class TaskIntake {
         {
           ...input,
           behind: true,
+          passAnswers: true,
           ...(input.shape.override_model_id?.trim()
             ? { named: input.shape.override_model_id.trim() }
             : {}),
@@ -468,6 +477,41 @@ export class TaskIntake {
   }
 
   /**
+   * The answer to a review ask on a version a passed review already covers
+   * (INF-8988): the same version, the same files, or the same change reading
+   * measured from its own base (`carryPassedReview`), which is recorded.
+   * Undefined when no pass covers it, or when a live proof run is recorded
+   * and not accepted at this version: only a review at this version can
+   * judge that the earlier run still reaches it.
+   */
+  private async passCovering(
+    builder: TaskRecord,
+    head: string,
+    reading: string | undefined,
+  ): Promise<string | undefined> {
+    const reviewed =
+      builder.delivery?.reviewVerdict === "pass" ? builder.delivery.reviewSha : undefined;
+    if (!reviewed) return undefined;
+    const read = taskChangeReader(this.options, builder);
+    const covered = await carryPassedReview({
+      tasks: this.options.tasks,
+      taskId: builder.id,
+      record: builder,
+      repoDir: builder.repoDir,
+      head,
+      // The version was just read where it lives, from its own base.
+      read: (dir, sha) => (sha === head && reading ? Promise.resolve(reading) : read(dir, sha)),
+    });
+    const delivery = this.options.tasks.get(builder.id)?.delivery;
+    const proofOwed =
+      latestValidationRun(delivery?.liveValidation) !== undefined &&
+      !acceptedValidationOf(delivery, head).ready;
+    if (!covered || proofOwed) return undefined;
+    const handle = builder.key || builder.id;
+    return `The passed review at ${reviewed.slice(0, 7)} already covers ${handle}'s version ${head.slice(0, 7)}: the same change, measured from the version it was built on. No review started; carry on with its delivery as a reviewed change.`;
+  }
+
+  /**
    * Commission the independent reviewer of a task's change (delivery rigor
    * phase 2; a review at any care since INF-1875). Every refusal is a loud
    * tool error before a row exists: the builder must be crewmate work that
@@ -495,6 +539,11 @@ export class TaskIntake {
       behind?: boolean;
       /** The model the first mate's words named, told beside the one that took it (FI3-444). */
       named?: string;
+      /**
+       * The first mate's ask: a version a passed review already covers is
+       * answered with that pass and no review starts (INF-8988).
+       */
+      passAnswers?: boolean;
     },
     reviewOf: string,
   ): Promise<{
@@ -523,6 +572,10 @@ export class TaskIntake {
     // out and its evidence, including unpublished repairs to an existing PR.
     const facts = await this.host.reviews.reviewFacts(builder);
     const { headSha, prUrl } = facts;
+    if (input.passAnswers) {
+      const pass = await this.passCovering(builder, headSha, facts.changeReading);
+      if (pass) throw new Error(`${NOTHING_SPAWNED} ${pass}`);
+    }
     const open = this.host.openReviewOf(builder.id);
     if (open) {
       throw new Error(
@@ -589,13 +642,10 @@ export class TaskIntake {
       );
     }
     const shape = pick ? { ...asked, review_model: pick.key } : asked;
-    const routed = await this.host.placement.routeTask(
-      taskId,
-      brief,
-      shape,
-      builder.deviceId ?? null,
-      route,
-      (routed) => {
+    // Use on reads the review as a task of its builder's project before its row is filed.
+    expectTaskProject(this.options.tasks, taskId, builder.projectId ?? null);
+    const routed = await this.host.placement
+      .routeTask(taskId, brief, shape, builder.deviceId ?? null, route, (routed) => {
         // A review never runs on another model than the one the captain
         // named: it has no queue to wait in, so nothing starts and the
         // first mate asks, as a start's named-model wait does.
@@ -604,6 +654,11 @@ export class TaskIntake {
           input.named &&
           !this.host.placement.servesNamed(input.named, builder.deviceId ?? null, routed)
         ) {
+          const useOn = limitWaitFor({ options: this.options }, builder, routed);
+          if (useOn)
+            throw new Error(
+              `${NOTHING_SPAWNED} The account that serves ${input.named} on ${handle}'s computer leaves its project out of its Use on. ${useOn.words} Ask the captain whether to allow it, or to review on another model: the same call without override_model_id starts it now.`,
+            );
           throw new Error(
             `${NOTHING_SPAWNED} No sign-in on ${handle}'s computer serves ${input.named}, the model named for this review, so it would run on another model. Ask the captain whether to wait for ${input.named}, such as until they sign in to it there, or to review on another model: the same call without override_model_id starts it now.`,
           );
@@ -641,8 +696,10 @@ export class TaskIntake {
           validationAssignment: validationAssignment(builder.delivery?.liveValidation, headSha),
         });
         storeFilesTree(this.options.tasks, builder.id, headSha, facts.filesTree);
-      },
-    );
+        // A review assigned at a repair's version its crewmate declared unknown settles that repair.
+        if (facts.repair) this.host.reviews.claimRepair(builder.id, taskId, headSha);
+      })
+      .finally(() => forgetTaskProject(this.options.tasks, taskId));
     if (pick)
       this.options.tasks.note(taskId, reviewPickLine(pick, routed, this.options.router), {
         news: true,
@@ -757,7 +814,7 @@ export class TaskIntake {
     const handOff = handOffShape(this.options.tasks, input.shape, placement.repoId);
     if ("refused" in handOff) throw new TaskGraphRefusal(`Nothing was filed. ${handOff.refused}`);
     const program = input.shape?.program
-      ? programShape(input.shape, placement.repoId, placement.personal, this.options.programProcess)
+      ? programShape(input.shape, placement.personal, this.options.programProcess)
       : undefined;
     if (typeof program === "string") throw new TaskGraphRefusal(`Nothing was filed. ${program}`);
     const startAt = this.startAtApproval(input.shape?.start_at_approval, placement.blockedBy);
@@ -828,8 +885,21 @@ export class TaskIntake {
       return filed;
     };
     // The feed line and the sweep below follow the one commit.
-    const record = alongside ? this.options.tasks.atomic(file, () => {}) : file();
-    if (quiet) return record;
+    const filed = alongside ? this.options.tasks.atomic(file, () => {}) : file();
+    if (quiet) return filed;
+    // A task assigned to the first mate, filed by it to start with nothing in
+    // its way, is its own at once: the ready sweep's hand-off wake would only
+    // repeat this filing's answer (docs/task-graph.md, "A task assigned to
+    // the first mate").
+    if (
+      assignedToFirstmate(filed) &&
+      filed.startPolicy === "when-ready" &&
+      !filed.gate &&
+      !eventStartWait(filed) &&
+      this.options.tasks.graph.waitingOn(filed.id).length === 0
+    )
+      this.options.tasks.starts.handToFirstmate(filed.id, "firstmate");
+    const record = this.options.tasks.get(filed.id) ?? filed;
     this.announcePlanned([record]);
     // A when-ready plan with nothing in its way starts on this very sweep.
     void this.host.sweepGates(this.host.now());
@@ -853,6 +923,9 @@ export class TaskIntake {
    * starts with its moment (INF-2715: file means the backlog).
    */
   plannedWaiting(record: TaskRecord): string {
+    if (this.options.tasks.starts.handedToFirstmate(record.id))
+      // i18n-exempt: a tool answer served to the first mate, as the other waiting words are
+      return "is handed to the first mate, since nothing it waits for is open";
     if (record.startPolicy === "on-request") return "waits in the backlog";
     const waiting = this.options.tasks.graph.waitingOn(record.id);
     const event = eventStartWait(record);
@@ -1059,7 +1132,7 @@ export class TaskIntake {
     if (runtime) {
       runtime.turn.request("cancel");
       await runtime.session?.abort().catch(() => {});
-      this.host.releaseSession(runtime);
+      this.host.releaseSession(runtime, true);
       this.host.forgetRuntime(taskId);
       this.host.settling.locks.turnEnded(taskId);
     }

@@ -10,7 +10,7 @@ import {
   viewablePictures,
 } from "@shared/cardPictures";
 import type { CardWidth } from "@shared/cards";
-import { isPlayableBody, REVISION_TARGETS_MAX } from "@shared/cards";
+import { isPlayableBody, REVISION_TARGETS_MAX, splitSettleFacts } from "@shared/cards";
 import * as m from "@shared/i18n/messages.generated";
 import { wordSaidBody } from "@shared/i18n/said";
 import type {
@@ -222,6 +222,13 @@ type BodyProps = {
    */
   admit?: () => boolean;
   /**
+   * A link in the body was refused by the card or main-process gate on the
+   * captain's own press (docs/ui-plugins.md, "A frame's links").
+   */
+  onRefusedLink?: (href: string) => void;
+  /** A link in the body was accepted by the browser, clearing any earlier refusal notice. */
+  onOpenedLink?: () => void;
+  /**
    * A starter in the body was pressed (`data-inf-draft`): the words to start
    * the message box with. Only the captain's own press reaches it - the
    * card on screen, its frame holding the window's focus. Absent, a press
@@ -232,10 +239,17 @@ type BodyProps = {
   reveal?: boolean;
   /**
    * The host's own markup that leads the body inside its document, so it
-   * scrolls away with it: a merge card's after-merge strip
-   * (`afterMergeStrip.ts`). Change bars and revision offsets move past it.
+   * scrolls away with it: the steps only the captain can do on a card that
+   * merges nothing (`afterMergeStrip.ts`). Change bars and revision offsets
+   * move past it.
    */
   lead?: string;
+  /**
+   * The host's own markup that ends the body inside its document: a merge
+   * card's after-merge strip (`afterMergeStrip.ts`). Nothing in the author's
+   * markup moves for it.
+   */
+  trail?: string;
   /**
    * The chrome the card holds over the body's top right - a merge card's
    * risk chart (docs/card-authoring.md "The risk chart") - and the box to
@@ -372,12 +386,13 @@ const frameStyle = (height: number | "100%"): React.CSSProperties => ({
  * wedges it. A body drawing in a project's own font is mounted too, so the
  * font engine reads that file in a renderer process of its own.
  */
-export function HtmlCardBody({ inset: chrome, lead, ...saved }: BodyProps) {
+export function HtmlCardBody({ inset: chrome, lead, trail, ...saved }: BodyProps) {
   const navigation = useRevisionNavigation();
   // A shown card's part opens full screen where the stage offers it.
   const offered = useContext(ExpandPartContext);
   const worded = useWordedBody(saved);
-  const led = lead ? leadBody(worded, lead) : worded;
+  const trailed = trail ? trailBody(worded, trail) : worded;
+  const led = lead ? leadBody(trailed, lead) : trailed;
   const input: BodyProps = led.expanded
     ? {
         ...led,
@@ -463,18 +478,13 @@ export function HtmlCardBody({ inset: chrome, lead, ...saved }: BodyProps) {
 }
 
 /**
- * The body with the host's `lead` markup at its start, the author's
- * document after it as markup (a plain text body would otherwise read as
- * markup once led); its change bars and revision offsets move past the lead.
- */
-/**
  * The body with each run of the app's own words worded in the window's
  * language (docs/i18n.md, "Saved facts"), its change bars and revision
  * places moved with it.
  */
 function useWordedBody(
-  saved: Omit<BodyProps, "inset" | "lead">,
-): Omit<BodyProps, "inset" | "lead"> {
+  saved: Omit<BodyProps, "inset" | "lead" | "trail">,
+): Omit<BodyProps, "inset" | "lead" | "trail"> {
   const worded = useMemo(() => {
     const app = appBodyOf(saved.body);
     return app === undefined ? wordSaidBody(saved.body) : { body: app, at: () => 0 };
@@ -494,13 +504,43 @@ function drawingsOffLine(): string {
   return `<p data-inf-drawings-off="" style="margin-top:0;color:var(--fg-3);font-size:var(--text-sm)">${escapeHtml(CARD_BODY_WORDS.drawingsOff)}</p>`;
 }
 
-function leadBody(input: Omit<BodyProps, "inset" | "lead">, lead: string): BodyProps {
+/**
+ * The body with the host's `lead` markup at its start, the author's
+ * document after it as markup (a plain text body would otherwise read as
+ * markup once led); its change bars and revision offsets move past the lead.
+ */
+function leadBody(input: Omit<BodyProps, "inset" | "lead" | "trail">, lead: string): BodyProps {
   const at = lead.length;
   return {
     ...input,
     body: `${lead}${cardBodyHtml(input.body)}`,
     ...(input.marks ? { marks: input.marks.map((mark) => mark + at) } : {}),
     revisionStart: (start) => (input.revisionStart?.(start) ?? start) + at,
+  };
+}
+
+/**
+ * The body with the host's `trail` markup after the author's document, as
+ * markup like a led body's, and before the host's fact strip when the body
+ * still carries it (a past card's): the strip stays last, as a shown card's
+ * sits under its body. Change bars and revision offsets in the fact strip
+ * move past the trail; the author's own move nowhere. An element the author
+ * left open at the end holds the trail, as the parser nests anything after
+ * it there.
+ */
+function trailBody(
+  input: Omit<BodyProps, "inset" | "lead" | "trail">,
+  trail: string,
+): Omit<BodyProps, "inset" | "lead" | "trail"> {
+  const markup = cardBodyHtml(input.body);
+  const at = splitSettleFacts(markup)?.at;
+  if (at === undefined) return { ...input, body: `${markup}${trail}` };
+  const moved = (place: number) => (place >= at ? place + trail.length : place);
+  return {
+    ...input,
+    body: `${markup.slice(0, at)}${trail}${markup.slice(at)}`,
+    ...(input.marks ? { marks: input.marks.map(moved) } : {}),
+    revisionStart: (start) => moved(input.revisionStart?.(start) ?? start),
   };
 }
 
@@ -580,7 +620,8 @@ function cardFrameSpec(
     },
     // A link takes the captain out of the app, into the browser: only the
     // captain's own click or Enter on it. Each step that stops it says why
-    // on the console (../plugins/frames/frameLink).
+    // on the console (../plugins/frames/frameLink), and a refusal on the
+    // captain's press surfaces on the card through `onRefusedLink`.
     onLink: (href) =>
       openFrameLink(href, {
         admitted,
@@ -588,6 +629,8 @@ function cardFrameSpec(
           whenFrameHoldsFocus(() => frameRef.current, then, GESTURE_FOCUS_FRAMES, otherwise),
         focusedOn: () => describeFocus(document.activeElement),
         open: (address) => window.infinitary.app.openExternal(address),
+        onRefused: props.onRefusedLink,
+        onOpened: props.onOpenedLink,
       }),
     // Words for the message box move the captain's focus there: only his
     // own press, as a link opens only then.
@@ -889,6 +932,8 @@ export function CardFactsFrame(props: {
   theme: FrameTheme;
   title: string;
   width?: CardWidth;
+  onRefusedLink?: (href: string) => void;
+  onOpenedLink?: () => void;
 }) {
   // The strip's own words are saved in English, like a body's (docs/i18n.md, "Saved facts").
   const facts = useMemo(() => wordSaidBody(props.facts).body, [props.facts]);
@@ -901,6 +946,8 @@ export function CardFactsFrame(props: {
       floor={0}
       declaredActionIds={[]}
       onAction={() => Promise.resolve()}
+      onRefusedLink={props.onRefusedLink}
+      onOpenedLink={props.onOpenedLink}
       inPlace
       {...(props.width ? { width: props.width } : {})}
     />

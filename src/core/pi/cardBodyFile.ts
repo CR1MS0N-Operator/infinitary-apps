@@ -1,5 +1,6 @@
 import { open, realpath, stat } from "node:fs/promises";
 import { isAbsolute, relative, resolve } from "node:path";
+import { servedNumber } from "@shared/i18n/format";
 
 /** The existing card limit is in JS characters, not encoded bytes. */
 export const MAX_CARD_BODY_LENGTH = 65_536;
@@ -29,7 +30,9 @@ export async function readCardBodyFile(path: string, dir?: string): Promise<stri
     if (!info.isFile())
       throw new Error("Card body file refused: body_file must be a regular file.");
     if (info.size > MAX_FILE_BYTES)
-      throw new Error("Card body too large (64KB max); emit a smaller card.");
+      throw new Error(
+        `Card body too large: body_file is ${servedNumber(info.size)} bytes, over the ${servedNumber(MAX_FILE_BYTES)}-byte file limit for a ${servedNumber(MAX_CARD_BODY_LENGTH)}-character (64 KB) card body; emit a smaller card.`,
+      );
     // Bound the read too, so a growing file cannot evade the pre-read limit.
     const bytes = Buffer.alloc(MAX_FILE_BYTES + 1);
     let size = 0;
@@ -39,7 +42,9 @@ export async function readCardBodyFile(path: string, dir?: string): Promise<stri
       size += read.bytesRead;
     }
     if (size > MAX_FILE_BYTES)
-      throw new Error("Card body too large (64KB max); emit a smaller card.");
+      throw new Error(
+        `Card body too large: body_file exceeded ${servedNumber(MAX_FILE_BYTES)} bytes (read ${servedNumber(size)} bytes) for the ${servedNumber(MAX_CARD_BODY_LENGTH)}-character (64 KB) card body limit; emit a smaller card.`,
+      );
     try {
       return new TextDecoder("utf-8", { fatal: true, ignoreBOM: true }).decode(
         bytes.subarray(0, size),

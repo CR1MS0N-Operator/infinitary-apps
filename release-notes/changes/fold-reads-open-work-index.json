@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "fold-reads-open-work-index",
+      "reason": "Internal: after its conversation is folded, the first mate reads a short index of open messages and cards instead of the full overview, so less of its conversation room goes to that read; the full overview and each whole message or card stay one read away, and nothing on screen changes."
+    }
+  ]
+}

@@ -1,4 +1,7 @@
 {
+  "knowledgeDirectionActivityNoLongerHeard": "不再是听你说过的",
+  "knowledgeDirectionActivityNotHeard": "没有听你说过",
+  "knowledgeDirectionActivityNowHeard": "现在是听你说过的",
   "knowledgePanelAbout": "关于",
   "knowledgePanelAdvice": "建议",
   "knowledgePanelAliases": "别名：{aliases}",

@@ -44,11 +44,8 @@ describe("budgeted pull-request journey workflow (INF-658)", () => {
   // INF-1417: split fresh-state checks four ways.
   // INF-2340 (captain's route "alone-at-author"): the full suite on main and
   // in an alpha adds no fresh-state jobs; only a request for them does.
-  // INF-2987 (captain: "Group journeys by measured time, add Linux groups"):
-  // the full suite runs the parallel lanes in six groups and the serial lane
-  // in three, nine jobs, so the swept batch stays within GitHub's twenty
-  // hosted jobs at once.
-  it("splits the full suite nine ways, a requested fresh-state pass four and affected files by lane", () => {
+  // INF-9124: split the one-worker lane without removing journeys or changing fresh-state checks.
+  it("splits each full lane six ways, a requested fresh-state pass four and affected files by lane", () => {
     type Group = { lane: string; shard: number; groups: number };
     // Which groups keep LINUX_RUNNER (farLinux) is release-workflows-runners.test.ts's.
     const groups = (suite: string, lane = "parallel") =>
@@ -59,7 +56,7 @@ describe("budgeted pull-request journey workflow (INF-658)", () => {
       Array.from({ length: count }, (_, at) => ({ lane, shard: at + 1, groups: count }));
     // INF-7512's fix 3 (captain's pick): the serial groups, the longest, are
     // listed first, so they start before the shorter parallel ones.
-    expect(groups("full")).toEqual([...of("desktop", 3), ...of("parallel", 6)]);
+    expect(groups("full")).toEqual([...of("desktop", 6), ...of("parallel", 6)]);
     expect(groups("alone")).toEqual(of("alone", 4));
     expect(groups("affected", "desktop")).toEqual(of("desktop", 1));
     // A release's stable promotion reads every Linux journeys job by name,
@@ -76,9 +73,9 @@ describe("budgeted pull-request journey workflow (INF-658)", () => {
       (group) => group.lane === "desktop" && group.shard === 2,
     );
     expect(name("full", serial as Group)).toBe(
-      "Main push · App journeys (Linux; serial group 2/3)",
+      "Main push · App journeys (Linux; serial group 2/6)",
     );
-    expect(legacyJobName(name("full", serial as Group))).toBe("journeys (desktop 2/3)");
+    expect(legacyJobName(name("full", serial as Group))).toBe("journeys (desktop 2/6)");
     const [sixth] = groups("full").filter(
       (group) => group.lane === "parallel" && group.shard === 6,
     );
@@ -105,7 +102,7 @@ describe("budgeted pull-request journey workflow (INF-658)", () => {
         step.name?.startsWith("Run the journeys with"),
       )?.run;
       expect(command).toBeDefined();
-      const count = lane === "desktop" ? 3 : 6;
+      const count = 6;
       for (const { suite, shard } of [
         { suite: "affected", shard: 1 },
         ...Array.from({ length: count }, (_, at) => ({ suite: "full", shard: at + 1 })),

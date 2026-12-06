@@ -167,13 +167,16 @@ function refuse(why: string): never {
 /**
  * An answer past the JSON cap, as the typed fact a read is paged from
  * (`smallerPage`): how many bytes it reached, and the answer whole when it
- * ended within `API_OVERSIZE_HOLD_BYTES`. Anywhere else it refuses like the
- * cap always has.
+ * ended within `API_OVERSIZE_HOLD_BYTES`. `answer` is that whole answer with
+ * its status and headers, when the client that read it could say them, so a
+ * read naming `fields` can keep them and be measured by what it keeps.
+ * Anywhere else it refuses like the cap always has.
  */
 export class OversizedAnswer extends ForgeError {
   constructor(
     readonly bytes: number,
     readonly whole: string | null,
+    readonly answer: ForgeApiResponse | null = null,
   ) {
     super("refused", `The answer exceeds the ${API_RESPONSE_MAX_BYTES / 1024} KiB read limit.`);
     this.name = "OversizedAnswer";
@@ -182,10 +185,14 @@ export class OversizedAnswer extends ForgeError {
 
 /**
  * A gateway answer's body within the JSON cap. A longer one is read on, up to
- * `API_OVERSIZE_HOLD_BYTES`, and thrown as an `OversizedAnswer`. A body that
- * breaks off mid-read throws the reader's own error, for the host to word.
+ * `API_OVERSIZE_HOLD_BYTES`, and thrown as an `OversizedAnswer`, carrying the
+ * answer `answerOf` makes of its text. A body that breaks off mid-read throws
+ * the reader's own error, for the host to word.
  */
-export async function gatewayAnswerBytes(response: Response): Promise<Uint8Array> {
+export async function gatewayAnswerBytes(
+  response: Response,
+  answerOf?: (text: string) => ForgeApiResponse,
+): Promise<Uint8Array> {
   const declared = Number(response.headers.get("content-length"));
   if (declared > API_OVERSIZE_HOLD_BYTES) {
     await response.body?.cancel();
@@ -211,7 +218,8 @@ export async function gatewayAnswerBytes(response: Response): Promise<Uint8Array
   }
   const bytes = Buffer.concat(chunks, size);
   if (size > API_RESPONSE_MAX_BYTES) {
-    throw new OversizedAnswer(size, new TextDecoder().decode(bytes));
+    const text = new TextDecoder().decode(bytes);
+    throw new OversizedAnswer(size, text, answerOf?.(text) ?? null);
   }
   return bytes;
 }

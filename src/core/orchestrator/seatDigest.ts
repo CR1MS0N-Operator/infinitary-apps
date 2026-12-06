@@ -63,6 +63,11 @@ export function seatIdentity(backend: string, sessionId: string): string {
   return `${backend}:${sessionId}`;
 }
 
+/** The backend a `seatIdentity` names. */
+export function seatBackendOf(identity: string): string {
+  return identity.slice(0, identity.indexOf(":"));
+}
+
 export function digestEntry(input: {
   seat: string;
   at: number;
@@ -113,7 +118,10 @@ export function keepDigest(
 /**
  * The turns a session has not seen, for the wake that moves the seat onto
  * it: those served elsewhere since that session's own last turn, the
- * newest `SEAT_DIGEST_TURNS` of them, oldest first.
+ * newest `SEAT_DIGEST_TURNS` of them, oldest first. A failed turn that
+ * called no tool did nothing the new session needs to know, and would
+ * crowd out the turns that did (a seat whose provider stopped answering
+ * fails every turn the same way).
  */
 export function digestFor(entries: readonly SeatDigestEntry[], seat: string): SeatDigestTurn[] {
   let from = 0;
@@ -122,6 +130,7 @@ export function digestFor(entries: readonly SeatDigestEntry[], seat: string): Se
   });
   return entries
     .slice(from)
+    .filter((entry) => !(entry.failed && entry.tools.length === 0))
     .slice(-SEAT_DIGEST_TURNS)
     .map(({ seat: _seat, at: _at, ...turn }) => turn);
 }

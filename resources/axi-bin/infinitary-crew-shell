@@ -14,10 +14,22 @@
 # still runs. Only shell builtins and the system's curl run here; the
 # key travels as a header read from its file, never on a command line.
 
-for command do :; done
+# Two call shapes:
+# 1. Claude's client hands the whole command line as its last argument, run
+#    through "$shell" -c "$command".
+# 2. Windows `.cmd` task command launchers pass `--exec <script> [args...]`,
+#    running the script directly in "$shell" with exact argv preservation.
+exec_mode=
+if [ "${1:-}" = --exec ]; then
+  exec_mode=1
+  shift
+fi
 if [ "$#" -eq 0 ]; then
   printf 'error: infinitary-crew-shell runs a command its client hands it\ncode: VALIDATION_ERROR\n' >&2
   exit 2
+fi
+if [ -z "$exec_mode" ]; then
+  for command do :; done
 fi
 
 # Git Bash numbers its programs itself; the app reads Windows' own number.
@@ -60,6 +72,13 @@ esac
 # On Windows this program leads the command's job, and Git Bash's exec would
 # end its Windows process and free its number while the command runs, so it
 # runs the command as its child and answers with the command's status.
+if [ -n "$exec_mode" ]; then
+  if [ -n "$windows" ]; then
+    "$shell" "$@"
+    exit $?
+  fi
+  exec "$shell" "$@"
+fi
 if [ -n "$windows" ]; then
   "$shell" -c "$command"
   exit $?

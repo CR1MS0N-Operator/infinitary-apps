@@ -862,6 +862,25 @@ describe("FirstmateAgent", () => {
       body,
       already_created: true,
     });
+    // A stage-greeted profile (no welcomeCardId) carries the stage greeting's words in introduction.
+    f.settings.setFirstRun({
+      welcomedAt: 1000,
+      firstTurnAt: null,
+      welcomeState: "consumed",
+      greetingState: "stage",
+    });
+    expect(decodeContext(f.agent.buildContextBlock()).introduction).toMatchObject({
+      surface: "stage",
+      title: "What should we work on first?",
+      already_created: true,
+    });
+    // Restore the welcome card record for the reply check below.
+    f.settings.setFirstRun({
+      welcomedAt: 1000,
+      firstTurnAt: null,
+      welcomeState: "consumed",
+      welcomeCardId: id,
+    });
     await f.agent.converse("   ");
     expect(accepted).not.toHaveBeenCalled();
     const main = f.agent.converse("Start here");

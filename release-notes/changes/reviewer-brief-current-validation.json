@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "reviewer-brief-current-validation",
+      "reason": "A careful reviewer's brief now carries only the current part of the live validation record and counts the earlier plans and reviews, and a restarted review reads its brief once; this changes only what a reviewer is told, so nothing a person sees changes."
+    }
+  ]
+}

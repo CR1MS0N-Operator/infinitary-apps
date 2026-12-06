@@ -1,4 +1,5 @@
 import { type Card, mergeEffectOf, TASK_LIFECYCLE_OPS, type TaskLifecycleOp } from "./cards";
+import * as m from "./i18n/messages.generated.ts";
 import { type RecordBarInput, recordBarOf } from "./recordBar";
 import { isUnstartedWork, type TaskView } from "./tasks";
 
@@ -69,21 +70,25 @@ export function taskMovesOf(task: TaskMovesInput): TaskMoves | undefined {
 
   const starting = bar?.next === "starting";
   const heldStart = no("It is starting.");
+  const withFirstmate =
+    task.status === "open" && task.firstmate === "handed" ? no(m.taskMoveWithFirstmate()) : null;
   const start: TaskMoveAllowance = starting
     ? heldStart
-    : bar?.next === "start" || bar?.next === "try-again"
-      ? bar.blocked
-        ? no(`${keyList(task.blockedBy)} must finish first.`)
-        : OK
-      : task.status === "active"
-        ? started
-        : parts
-          ? no("Its parts are the work. Start a part instead.")
-          : bar?.next === "show-card" || task.waitingCardId
-            ? no("It waits for your answer on its card.")
-            : task.startPolicy === "when-ready"
-              ? no("It is queued. It starts by itself once nothing holds it.")
-              : no("It cannot start from here.");
+    : withFirstmate
+      ? withFirstmate
+      : bar?.next === "start" || bar?.next === "try-again"
+        ? bar.blocked
+          ? no(`${keyList(task.blockedBy)} must finish first.`)
+          : OK
+        : task.status === "active"
+          ? started
+          : parts
+            ? no("Its parts are the work. Start a part instead.")
+            : bar?.next === "show-card" || task.waitingCardId
+              ? no("It waits for your answer on its card.")
+              : task.startPolicy === "when-ready"
+                ? no("It is queued. It starts by itself once nothing holds it.")
+                : no("It cannot start from here.");
 
   const stop: TaskMoveAllowance =
     bar?.end === "stop-task"
@@ -108,13 +113,15 @@ export function taskMovesOf(task: TaskMovesInput): TaskMoves | undefined {
   const inBacklog = underway && task.backlogSince !== undefined;
   const queueGuard: TaskMoveAllowance | null = starting
     ? heldStart
-    : underway
-      ? null
-      : !unstarted
-        ? started
-        : parts
-          ? no("Its parts do the work. Move a part instead.")
-          : null;
+    : withFirstmate
+      ? withFirstmate
+      : underway
+        ? null
+        : !unstarted
+          ? started
+          : parts
+            ? no("Its parts do the work. Move a part instead.")
+            : null;
   const queue =
     queueGuard ??
     (underway

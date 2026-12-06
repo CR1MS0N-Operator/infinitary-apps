@@ -42,6 +42,12 @@ import {
 } from "../../../tests/helpers/crewHarnessGit";
 import { deferred } from "../../../tests/helpers/deferred";
 import { AT, CODEX, row, snapshot } from "../../../tests/helpers/placedWorkRecord";
+import {
+  haiku,
+  opus,
+  type SpentReading,
+  spentClaudeRouter,
+} from "../../../tests/helpers/spentClaudeRouter";
 import { seedDelivery } from "../../../tests/helpers/taskDelivery";
 import type { ForgePull } from "../forge";
 import { buildModelsCatalog } from "../quota/catalog";
@@ -878,6 +884,26 @@ describe("CrewSupervisor", () => {
         started: "repair",
         models: [{ key, name: fable.id, levels: ["high"] }],
       });
+      await harness.supervisor.disposeAll();
+    });
+
+    // INF-9185 F21: docs/routing.md "A start a spent allowance stops" - the captain's Run on, held
+    // for that computer and level until the reset, reaches the repair's assessment too.
+    it("starts a repair's assessment on the model the captain chose for a spent allowance", async () => {
+      const reading: SpentReading = { resetsAtMs: Date.now() + 3 * 60 * 60 * 1000, opusLeft: 80 };
+      const harness = await kept({ realRouter: (db) => spentClaudeRouter(db, reading) });
+      expect(harness.sessionSpecs[0]?.model).toEqual(opus);
+      reading.opusLeft = 0;
+      // The captain's Run on Claude Haiku 5.5 for this computer's hard work, as the card holds it.
+      vi.spyOn(harness.supervisor.starts.spent, "held").mockImplementation((device, level) =>
+        device === "local" && level === "high" ? `${haiku.provider}/${haiku.id}` : undefined,
+      );
+      await repairTurn(harness, async () => {
+        harness.forge.headSha = REPAIRED;
+        await harness.declare(repair("unknown"));
+      });
+      await vi.waitFor(() => expect(harness.reviewer.promptCalls).toHaveLength(1));
+      expect(harness.sessionSpecs.at(-1)?.model).toEqual(haiku);
       await harness.supervisor.disposeAll();
     });
 

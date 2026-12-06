@@ -295,15 +295,8 @@ extension PhoneCardPane {
     func loadPhotos() async {
         guard !photoSelection.isEmpty else { return }
         defer { photoSelection = [] }
-        for item in photoSelection {
-            do {
-                guard photos.count < PhoneLimits.images, let bytes = try await item.loadTransferable(type: Data.self) else {
-                    throw PhoneError.refused(PhoneMessages.phoneCardsPhotoNotAdded())
-                }
-                photos.append(try PhonePhoto(bytes: bytes))
-            } catch is CancellationError { return }
-            catch { problem = error.localizedDescription }
-        }
+        if let words = await addPickedPhotos(photoSelection, to: $photos, sets: session.homeTakesPictureSets,
+                                             failed: PhoneMessages.phoneCardsPhotoNotAdded()) { problem = words }
     }
 }
 

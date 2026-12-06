@@ -45,6 +45,8 @@ export type OpenThere = {
   readonly speed: boolean;
   /** Its roster as last read, which says whether it keeps its tasks' own browsers. */
   readonly roster: { readonly browsers: boolean };
+  /** The task's project, which that computer's own accounts' Use on reads; null for none. */
+  readonly project: string | null;
   readonly takes: OpenTakes;
 };
 
@@ -54,13 +56,14 @@ export type OpenThere = {
  * asked for what it cannot serve.
  */
 export function askedSpec(backend: SessionBackend, spec: HeldSpec, there: OpenThere): PlacedSpec {
-  const { deviceId, resume, speed: supportsSpeed, roster, takes } = there;
+  const { deviceId, resume, speed: supportsSpeed, roster, takes, project } = there;
   const compaction = compactionNow(spec.compaction);
   return placedSpecSchema.parse({
     binding: {
       backend,
       ...(spec.binding.accountId ? { accountId: spec.binding.accountId } : {}),
       ...(spec.model?.provider ? { provider: spec.model.provider } : {}),
+      project,
     },
     ...(spec.model ? { model: spec.model } : {}),
     ...(spec.speed && supportsSpeed ? { speed: true } : {}),
@@ -149,7 +152,10 @@ export function sameModel(
   return !asked || (model !== undefined && offeringKey(model) === offeringKey(asked));
 }
 
-export type OpenOutcome<S> = { state: S } | { needsOpen: true } | { notOpened: string };
+export type OpenOutcome<S> =
+  | { state: S }
+  | { needsOpen: true }
+  | { notOpened: string; leftOut?: true };
 
 /**
  * Reads an open's answer as exactly one outcome: its state; `needsOpen`, only
@@ -159,15 +165,21 @@ export type OpenOutcome<S> = { state: S } | { needsOpen: true } | { notOpened: s
  * as an open whose outcome is unknown, never as leave to open anew.
  */
 export function openOutcome<S>(
-  answer: { state?: S | undefined; needsOpen?: true | undefined; notOpened?: string | undefined },
+  answer: {
+    state?: S | undefined;
+    needsOpen?: true | undefined;
+    notOpened?: string | undefined;
+    leftOut?: true | undefined;
+  },
   asked: Pick<PlacedSpec, "reattach" | "notOpened">,
 ): OpenOutcome<S> {
-  const { state, needsOpen, notOpened } = answer;
+  const { state, needsOpen, notOpened, leftOut } = answer;
   const given = [state !== undefined, needsOpen === true, notOpened !== undefined];
   if (given.filter(Boolean).length === 1) {
     if (state !== undefined) return { state };
     if (needsOpen && asked.reattach) return { needsOpen: true };
-    if (notOpened !== undefined && asked.notOpened) return { notOpened };
+    if (notOpened !== undefined && asked.notOpened)
+      return { notOpened, ...(leftOut ? { leftOut } : {}) };
   }
   // i18n-exempt: an internal failure the home catches; no person reads it.
   throw new Error("The computer's answer to an open said nothing sure about what opened there.");
@@ -187,6 +199,7 @@ export function routedSpec(
       backend: opened.binding.backend,
       ...(routed.accountId ? { accountId: routed.accountId } : {}),
       provider: routed.model.provider,
+      ...(opened.binding.project !== undefined ? { project: opened.binding.project } : {}),
     },
     model: routed.model,
     thinking: routed.thinking,

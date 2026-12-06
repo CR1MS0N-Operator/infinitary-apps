@@ -20,6 +20,7 @@ import type {
   UsageTasksQuery,
   UsageUnit,
 } from "../../src/shared/usage";
+import type { UsageWrapped, UsageWrappedQuery } from "../../src/shared/usageWrapped";
 import { seedProject } from "./projectSeed";
 import { starterFor } from "./starters";
 
@@ -110,12 +111,44 @@ export function usageSummary(page: Page, query: UsageQuery): Promise<UsageSummar
   ) as Promise<UsageSummary>;
 }
 
+export function usageWrapped(page: Page, query: UsageWrappedQuery): Promise<UsageWrapped> {
+  return page.evaluate(
+    (args) => window.infinitary.plugins.read("usage.wrapped", args),
+    query,
+  ) as Promise<UsageWrapped>;
+}
+
+/** Usage's Wrapped view by its hooks: the picture, a number's place and menu, and its options. */
+export function wrappedView(page: Page) {
+  const view = page.locator("[data-wrapped-view]");
+  return {
+    view,
+    open: page.locator("[data-usage-wrapped-open]"),
+    picture: view.locator("[data-wrapped-picture][data-wrapped-ready]"),
+    place: (place: number) => view.locator(`[data-wrapped-place="${place}"]`),
+    menu: view.locator("[data-wrapped-menu]"),
+    choices: view.locator("[data-wrapped-choice]"),
+    option: (group: "look" | "colors" | "period", value: string) =>
+      view.locator(`input[name="wrapped-${group}"][value="${value}"]`),
+    name: view.locator("[data-wrapped-name]"),
+    reset: view.locator("[data-wrapped-reset]"),
+    save: view.locator("[data-wrapped-save]"),
+    status: view.locator("[data-wrapped-status]"),
+  };
+}
+
 export function focusOnModel(page: Page): Promise<string | null> {
   return page.evaluate(() => document.activeElement?.getAttribute("data-usage-model") ?? null);
 }
 
 /** The seeded ledger's tasks: title, project, saved kind (none for an older task), tokens, estimate. */
-const SEEDED_TASKS: readonly [string, "fm" | "web", WorkKind | null, number, number | null][] = [
+export const SEEDED_TASKS: readonly [
+  string,
+  "fm" | "web",
+  WorkKind | null,
+  number,
+  number | null,
+][] = [
   ["Build command search", "fm", "implement", 6_800_000, 10.5],
   ["Repair the project picker", "fm", "fix", 5_400_000, 8.2],
   ["Refresh the homepage", "web", "implement", 2_100_000, 3.75],
@@ -190,7 +223,10 @@ function seedUsageProjects(db: AppDatabase, userDataDir: string, now: number): v
  * the way Claude prices, unpriced, or missing a category - the Firstmate's
  * own conversation and a model call made for no task.
  */
-export function seedUsageLedger(userDataDir: string): void {
+export function seedUsageLedger(
+  userDataDir: string,
+  options: { reverseChronology?: boolean } = {},
+): void {
   const db = openDatabase(userDataDir);
   const now = Date.now();
   const HOUR = 3_600_000;
@@ -202,7 +238,8 @@ export function seedUsageLedger(userDataDir: string): void {
   const usage = new UsageStore(db);
   const codex = { provider: "openai-codex", id: starterFor("openai-codex", "medium") };
   const claudeModel = { provider: "anthropic-claude", id: starterFor("anthropic-claude", "high") };
-  [...SEEDED_TASKS].reverse().forEach(([title, project, kind, tokens, usd], index) => {
+  const chronological = options.reverseChronology ? SEEDED_TASKS : [...SEEDED_TASKS].reverse();
+  chronological.forEach(([title, project, kind, tokens, usd], index) => {
     clock += 5 * HOUR;
     const id = `usage-${index}`;
     seedTask(tasks, {

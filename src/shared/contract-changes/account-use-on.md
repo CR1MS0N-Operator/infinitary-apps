@@ -1,0 +1,9 @@
+Adds the optional `useOn` field to an account view, the project ids an account may serve; absent means All projects. Adds the request `inf:accounts:use-on`, which sets it, with an optional third element naming the computer whose account it is.
+Adds the order `inf:sign-ins:use-on`, which sets it for one of a computer that runs work's own accounts, saved only on that computer, and an optional `useOn` field to each computer of `inf:devices:sign-ins`, saying it takes the order.
+A computer that runs work sends `useOn` on its rows only to a home that lists this change, and such a home never routes a task there onto an account whose Use on leaves out the task's project.
+Adds the optional `project` field to a placed spec's binding, the task's project id or null for work tied to none: the computer binds no account whose Use on leaves it out, the home's pick or a fallback alike. A computer without the change ignores it; a home without it sends none, and the computer reads no limit.
+Adds the optional `leftOut` field to `inf:session:open`'s answer: an open whose `notOpened` refusal is that every account there that could serve it leaves the task's project out says `leftOut`, so the home says its own Use on wait; a home without the change ignores it.
+Adds the optional `leftOut` field to `turn_ended`: a computer ends a turn it refuses because the conversation's account there now leaves its project out as failed, unstarted and `leftOut`, its words unread, and only a home that sent `project` hears it.
+A side with this change no longer sends or reads `planSide`, which stays in the schema as a retired optional field; a home keeps no project's work apart by plan type.
+A computer without the change is never sent the order, and the home shows the item dim, saying to update Infinitary there; its accounts serve every project.
+A view without the change ignores the field and never sends the request.

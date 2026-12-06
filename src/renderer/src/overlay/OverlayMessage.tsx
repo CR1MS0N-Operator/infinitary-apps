@@ -40,6 +40,8 @@ export function OverlayMessage({ alone }: { alone: boolean }) {
   const pastes = useShellStore((s) => s.pastes);
   const attachPastedText = useShellStore((s) => s.attachPastedText);
   const removePaste = useShellStore((s) => s.removePaste);
+  const attachedFiles = useShellStore((s) => s.attachedFiles);
+  const removeAttachedFile = useShellStore((s) => s.removeAttachedFile);
   const recallLastSent = useShellStore((s) => s.recallLastSent);
   const replacing = useShellStore((s) => s.replacing !== null);
   const showComposerNotice = useShellStore((s) => s.showComposerNotice);
@@ -152,6 +154,8 @@ export function OverlayMessage({ alone }: { alone: boolean }) {
         pastes={pastes}
         onPasteText={attachPastedText}
         onRemovePaste={removePaste}
+        attachedFiles={attachedFiles}
+        onRemoveAttachedFile={removeAttachedFile}
         onCaretChange={setInputCaret}
         files={fileIntake}
         onRecall={recallLastSent}

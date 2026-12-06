@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "main-sort-patience-and-faster-release",
+      "reason": "CI and release workflow work only: main's sort waits out GitHub errors, the release's update check starts from the signed zip, release notes are checked beside the phone check and the release checkouts fetch fewer branches. Nothing in the app changes."
+    }
+  ]
+}

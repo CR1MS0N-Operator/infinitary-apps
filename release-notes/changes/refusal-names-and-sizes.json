@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "refusal-names-and-sizes",
+      "reason": "Internal: tool refusals for first mate origin, captain_words_from, tradeoff chart options, unknown cards, card body size and validation text size now print the valid names or measured sizes for agents; nothing a person sees changes."
+    }
+  ]
+}

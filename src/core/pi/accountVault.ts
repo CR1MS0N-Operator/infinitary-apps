@@ -10,7 +10,8 @@ import {
 } from "node:fs";
 import { join } from "node:path";
 import type { ModelRuntime } from "@earendil-works/pi-coding-agent";
-import type { AccountView, CredentialKind } from "@shared/accounts";
+import type { AccountView } from "@shared/accounts";
+import { savedUseOn } from "@shared/accountUseOn";
 import {
   CUT_OFF_CLASSES,
   type CutOff,
@@ -48,6 +49,7 @@ import {
   type AccountBinding,
   type AccountRef,
   type AccountStatus,
+  accountViewStatusFields,
   type LogoutOutcome,
   statusFromHealth,
 } from "../accounts/accountBackend";
@@ -62,10 +64,18 @@ import {
   servesModels,
 } from "../accounts/credentialHealth";
 import type { AppPaths } from "../paths";
+import type { AccountCutOff, AccountRecord, HoldSeen, QuotaWait } from "./accountRecord";
+import type { AccountVaultOptions } from "./accountVaultOptions";
 import { COPILOT_PROVIDER_ID, copilotMeterAuth } from "./copilotMeter";
-import { MachineLogins } from "./machineLogins";
-import { type ModelHold, ModelHoldBook } from "./modelHolds";
+import { claudeLoginContext, MachineLogins } from "./machineLogins";
+import { ModelHoldBook } from "./modelHolds";
 import { modelLookup } from "./modelRuntime";
+import {
+  activateAddedOneActive,
+  clearOneActivePinOnPause,
+  migrateOneActivePins,
+  readOneActiveMigrated,
+} from "./oneActiveRegistry";
 import { authPathIn, enforceAuthFileMode, PiAccountBackend } from "./piAccountBackend";
 import type { AuthInteractionBridge, ResolvedProviderAuth } from "./piAuth";
 import { piReasoningCapabilities } from "./reasoning";
@@ -104,142 +114,19 @@ const REGISTRY_VERSION = 1;
  */
 const STATUS_TTL_MS = 30_000;
 
-export type AccountRecord = {
-  id: string;
-  providerId: string;
-  kind: CredentialKind;
-  label: string;
-  enabled: boolean;
-  createdAt: number;
-  lastConnectedAt?: number;
-  /** Round-robin cursor for selection among unknown-quota accounts. */
-  lastSelectedAt?: number;
-  /**
-   * The login its store last named (`CredentialStamp.login`), for a backend
-   * that can say: a different one later is a changed login (`onLoginChange`).
-   */
-  login?: string;
-  /**
-   * A typed cut-off standing on this account (`noteCutOff`). Absent on a row
-   * written before it existed, which is simply no cut-off.
-   */
-  cutOff?: AccountCutOff;
-  /** One model's spent allowances (`./modelHolds`); absent is none, as on an older row. */
-  modelHolds?: Record<string, ModelHold>;
-  /**
-   * Keep going on credits (docs/quota.md): once the allowance is spent, the
-   * account keeps serving on its provider's credits. Absent is off, as on a
-   * row written before it existed.
-   */
-  keepGoingOnCredits?: boolean;
-  /**
-   * Use saved resets on their own (docs/quota.md "Saved resets on their
-   * own"): with work waiting on the account's spent Codex allowance,
-   * Infinitary may use one of its saved resets without a click. Absent is
-   * off, as on a row written before it existed.
-   */
-  useSavedResets?: boolean;
-  /**
-   * The captain tried a spent allowance anyway (`tryPastSpent`): the
-   * account goes by its provider's answers, not its allowance reading,
-   * until the provider refuses it again or the store names another login.
-   * The client can answer on a login the store does not name, such as a
-   * token its launcher passes, and only the provider sees that one.
-   */
-  goesByAnswers?: boolean;
-  /**
-   * The attempt to use one of the account's saved Codex resets that Codex
-   * has not answered clearly yet (docs/codex-client.md): its key is sent
-   * again on the next try, so a lost answer never uses a second reset.
-   */
-  savedResetAttempt?: { key: string; creditId?: string };
-};
-
-/**
- * A cut-off recorded on an account (the cut-off contract, docs/quota.md
- * "Typed cut-offs"): the class a session observed, when, and the stamp -
- * the login and client it was seen under - so it clears only when a fact
- * changes, never on a timer:
- *
- * - `no_headroom` at `resetsAt`;
- * - `signed_out` when the store's credential is written again (a new
- *   sign-in; a dead login cannot renew itself), names another login, or the
- *   provider accepts that same login again (`noteAccepted`: a good allowance
- *   reading, a turn that succeeded, or the row's Sign in);
- * - `refused` when the store names another login, the client's version
- *   changes, or the captain says "Try Claude again" (`tryAgain`). A live
- *   credential renews itself routinely, so a rewrite alone is not a changed
- *   login for a refusal.
- *
- * A stamp part the note could not see is adopted from the next read that
- * does, never counted as a change.
- */
-export type AccountCutOff = {
-  class: CutOffClass;
-  /** When it was observed, epoch ms. */
-  since: number;
-  /** When a spent allowance returns, epoch ms (`no_headroom` only). */
-  resetsAt?: number;
-  /**
-   * The lowest percent left the sensor read since a spent allowance was
-   * observed (`noteCutOff`, then `noteReading`): a later reading that shows
-   * more ends the hold early, as after a top-up or a reset the vendor gave
-   * back before the one it named.
-   */
-  leftPercent?: number;
-  stamp: CredentialStamp;
-};
-
-/** What the sensor showed when a spent allowance was held (`noteCutOff`). */
-export type HoldSeen = { leftPercent?: number; creditsLeft?: number };
+export type { AccountCutOff, AccountRecord, HoldSeen, QuotaWait } from "./accountRecord";
 
 type Registry = {
   version: number;
   accounts: AccountRecord[];
   /** Per-provider account pin: always wins selection while healthy. */
   pins: Record<string, string>;
+  /** One-active providers whose pre-update accounts ran the one-time active-pin migration. */
+  oneActiveMigrated?: string[];
 };
 
+export type { AccountVaultOptions } from "./accountVaultOptions";
 export type { AccountBinding, AccountStatus };
-
-export type AccountVaultOptions = {
-  /** The Pi backend, named because in-process Pi has extra reach (runtimes). */
-  pi?: PiAccountBackend;
-  /** Every other registered backend. Pi alone is the phases 1-6 shape. */
-  backends?: AccountBackend[];
-  /**
-   * The models a non-Pi account serves. Pi accounts report their own
-   * availability from their runtime; Claude has no in-process catalog, so
-   * its models come from the account's last successful catalog read, else
-   * its module's shipped list (docs/model-lists.md). Each carries the name
-   * that list gives it, which the Models board shows until the quota
-   * catalog names it.
-   */
-  modelsForAccount?: (account: {
-    accountId: string;
-    providerId: string;
-  }) => { provider: string; id: string; name?: string }[];
-  /**
-   * The account's own model list, when a successful read of it is in hand:
-   * a Pi account then serves only the catalog ids it names. Undefined means
-   * no filter - the Pi catalog as it is (docs/model-lists.md).
-   */
-  piModelFilter?: (accountId: string) => ReadonlySet<string> | undefined;
-  /** The clock a cut-off is stamped and cleared by; production is `Date.now`. */
-  now?: () => number;
-  /**
-   * Called before a sign-in or sign-out rewrites an account's store: the
-   * Firstmate's seat stays off that account, and lets go of a client that
-   * holds its store, until the returned release (W1 S9).
-   */
-  holdSeat?: (accountId: string) => Promise<() => void>;
-  /**
-   * Signs the Codex CLI out of an account's Codex home before the account
-   * is removed (docs/codex-client.md); best effort, since removing the
-   * folder is the guarantee.
-   */
-  signOutCodex?: (home: string) => Promise<void>;
-};
 
 export class AccountVault {
   private registry: Registry;
@@ -259,6 +146,8 @@ export class AccountVault {
   private readonly healthInFlight = new Map<string, Promise<CredentialHealth>>();
   /** Pi accounts whose last credential read the provider refused the refresh token for. */
   private readonly lapsedRefresh = new Set<string>();
+  /** `acceptedMark`'s counts, in memory: a restart starts every account at zero. */
+  private readonly acceptedMarks = new Map<string, number>();
 
   private readonly pi: PiAccountBackend;
   private readonly now: () => number;
@@ -272,6 +161,7 @@ export class AccountVault {
   /** Who hears a cut-off recorded or cleared (`onCutOffChange`). */
   private readonly cutOffListeners = new Set<(accountId: string) => void>();
   private readonly loginListeners = new Set<(accountId: string) => void>();
+  private readonly readerListeners = new Set<(accountId: string) => void>();
   /** A failed sign-in's second sweep, once its backend's own work settles. */
   private readonly sweeping = new Set<Promise<void>>();
   /** The sign-in running now for each provider that keeps one login. */
@@ -290,6 +180,7 @@ export class AccountVault {
     private readonly options: AccountVaultOptions,
   ) {
     this.registry = this.loadRegistry();
+    if (!this.registryUnread && migrateOneActivePins(this.registry)) this.saveRegistry();
     this.now = options.now ?? Date.now;
     this.pi = options.pi ?? new PiAccountBackend();
     for (const account of this.registry.accounts) {
@@ -361,6 +252,7 @@ export class AccountVault {
         const status = await this.status(account.id);
         // Read after the status, so the row says what stands as it is sent.
         const cutOff = this.cutOff(account.id);
+        const modelHolds = this.modelHolds.standing(account.id);
         return {
           id: account.id,
           providerId: account.providerId,
@@ -371,13 +263,11 @@ export class AccountVault {
           pinned: this.registry.pins[account.providerId] === account.id,
           ...(account.keepGoingOnCredits === true ? { keepGoingOnCredits: true } : {}),
           ...(account.useSavedResets === true ? { useSavedResets: true } : {}),
+          ...(account.allowanceReader ? { allowanceReader: account.allowanceReader } : {}),
+          ...(account.useOn ? { useOn: [...account.useOn] } : {}),
           createdAt: account.createdAt,
           ...(account.lastConnectedAt ? { lastConnectedAt: account.lastConnectedAt } : {}),
-          ...(status.identity?.label ? { identity: status.identity.label } : {}),
-          ...(status.identity?.plan ? { plan: status.identity.plan } : {}),
-          ...(status.access ? { access: status.access } : {}),
-          ...(status.gateway ? { gateway: status.gateway } : {}),
-          ...(status.sentThrough ? { sentThrough: status.sentThrough } : {}),
+          ...accountViewStatusFields(status),
           ...(status.detail && isClientIssueReason(status.reason) ? { detail: status.detail } : {}),
           ...(cutOff
             ? {
@@ -385,9 +275,11 @@ export class AccountVault {
                   class: cutOff.class,
                   since: cutOff.since,
                   ...(cutOff.resetsAt !== undefined ? { resetsAt: cutOff.resetsAt } : {}),
+                  ...(cutOff.credits === true ? { credits: true as const } : {}),
                 },
               }
             : {}),
+          ...(modelHolds.length > 0 ? { modelHolds } : {}),
         };
       }),
     );
@@ -431,6 +323,7 @@ export class AccountVault {
         type,
         bridge,
         ...(enterpriseHost ? { enterpriseHost } : {}),
+        ...claudeLoginContext(providerId, id, this.liveAccounts(), (a) => this.refFor(a)),
       });
       const record: AccountRecord = {
         id,
@@ -441,14 +334,17 @@ export class AccountVault {
         createdAt: Date.now(),
         lastConnectedAt: Date.now(),
       };
+      const isFirstOfProvider = !this.registry.accounts.some(
+        (entry) => entry.providerId === providerId,
+      );
       this.registry.accounts.push(record);
+      activateAddedOneActive(this.registry, providerId, record.id, isFirstOfProvider);
       this.saveRegistry();
       return { ...record };
     } catch (caught) {
-      // Sweep now, and again once the backend's in-flight work settles: an
-      // aborted login rejects while its runtime creation is still running,
-      // and that work re-creates the store dir after a lone immediate
-      // sweep - the orphan-store leak (fm3000-devmode-auth-message-s1).
+      // Sweep now, and again once the backend's in-flight work settles: an aborted login rejects
+      // while its runtime creation is still running, and that work re-creates the store dir after a
+      // lone immediate sweep - the orphan-store leak (fm3000-devmode-auth-message-s1).
       if (backend && id) {
         const accountId = id;
         const owner = backend;
@@ -632,9 +528,12 @@ export class AccountVault {
       const release = await this.options.holdSeat?.(account.id);
       const label = this.pi.custom.draftLabel(draftId);
       try {
+        const reader = this.pi.custom.allowanceReader(account.id);
         await this.pi.custom.save(draftId, this.refFor(account), paused);
         account.label = label;
         this.saveRegistry();
+        if (this.pi.custom.allowanceReader(account.id) !== reader)
+          for (const listener of this.readerListeners) queueMicrotask(() => listener(account.id));
         await this.status(account.id, { refresh: true });
         // Warm-up skipped the runtime while the models were unchecked; the
         // checked replacement is what makes them offered.
@@ -663,6 +562,8 @@ export class AccountVault {
       await this.pi.custom.save(draftId, ref, paused);
       this.registry.accounts.push(account);
       this.saveRegistry();
+      if (this.pi.custom.allowanceReader(id))
+        for (const listener of this.readerListeners) queueMicrotask(() => listener(id));
       await this.status(id, { refresh: true });
       if (!paused) await this.runtimeFor(id);
       return { ...account };
@@ -682,17 +583,16 @@ export class AccountVault {
    * provider flow as `add`, same bridge tagging, but the registry row, its
    * label, its pin and its siblings all stay exactly where they are - only
    * the store's contents change, and only the harness writes them. The
-   * backend hears it is a sign-in again (`again`), so it runs the
-   * provider's own login rather than using the refused one once more.
+   * backend hears `again` and `another`: it does not reuse a refused login
+   * (Antigravity asks its program live first, docs/antigravity-client.md).
    */
-  async signIn(accountId: string, bridge: AuthInteractionBridge): Promise<void> {
+  async signIn(accountId: string, bridge: AuthInteractionBridge, another = false): Promise<void> {
     const account = this.requireAccount(accountId);
     if (isCustomApiProvider(account.providerId))
       throw new Error("Review or replace this connection's key in Intelligence.");
     const backend = this.requireBackend(account.providerId);
     const type = account.kind === "api_key" ? "api_key" : "oauth";
-    // Sign in runs the vendor's own login over the one it holds, so a
-    // second press while the first is open would start a second login.
+    // A second press while this login is open would start a second login.
     const releaseLogin = this.machineLogins.claim(account.providerId);
     let release: (() => void) | undefined;
     try {
@@ -704,6 +604,10 @@ export class AccountVault {
         type,
         bridge,
         again: true,
+        another,
+        ...claudeLoginContext(account.providerId, accountId, this.liveAccounts(), (a) =>
+          this.refFor(a),
+        ),
         ...(account.providerId === BEDROCK_PROVIDER_ID
           ? {
               onRelatedRechecked: async (siblingId: string) => {
@@ -879,6 +783,7 @@ export class AccountVault {
       ...(cutOff.class === "no_headroom" && seen?.leftPercent !== undefined
         ? { leftPercent: seen.leftPercent }
         : {}),
+      ...(cutOff.class === "refused" && cutOff.credits === true ? { credits: true as const } : {}),
       stamp: {},
     };
     this.saveRegistry();
@@ -914,10 +819,7 @@ export class AccountVault {
     return this.registry.accounts.find((entry) => entry.id === accountId)?.login;
   }
 
-  /**
-   * Where a Claude account's access comes from when it is not a
-   * subscription, as its backend last said (`CredentialHealth.access`).
-   */
+  /** Where an account's access comes from when not a subscription (`CredentialHealth.access`). */
   accessSync(accountId: string): ClaudeAccessSource | undefined {
     return this.lastStatus.get(accountId)?.access;
   }
@@ -927,12 +829,13 @@ export class AccountVault {
     return this.lastStatus.get(accountId)?.identity?.label;
   }
 
+  organizationSync(accountId: string): string | undefined {
+    return this.lastStatus.get(accountId)?.identity?.organization;
+  }
+
   /**
-   * A fresh credential read (health or allowance) names the current store.
-   * No token crosses this seam. Refusal facts keep their persisted stamps;
-   * Claude's row follows the current identity, not the old saved label:
-   * on access set up for Claude Code that identity is the access, never
-   * the subscription's email it carried before.
+   * A fresh credential read (health or allowance) names the current store; no token crosses here.
+   * Refusals keep their stamps; Claude's row follows the current identity, never an old label.
    */
   noteCredentialRead(
     accountId: string,
@@ -953,6 +856,15 @@ export class AccountVault {
       this.healthReadAt.delete(accountId);
       this.statusReadAt.delete(accountId);
     }
+  }
+
+  /**
+   * A standing spent allowance holds the whole account, whatever its
+   * reading says (`AccountPool.heldSpent`), as a computer that runs work's
+   * row holds its own: both are chosen by one rule.
+   */
+  heldSpent(accountId: string): boolean {
+    return this.cutOff(accountId)?.class === "no_headroom";
   }
 
   cutOff(accountId: string): AccountCutOff | undefined {
@@ -998,9 +910,38 @@ export class AccountVault {
    * sign-out stood.
    */
   noteAccepted(accountId: string): boolean {
+    this.acceptedMarks.set(accountId, this.acceptedMark(accountId) + 1);
     if (this.cutOff(accountId)?.class !== "signed_out") return false;
     this.clearCutOff(accountId);
     return true;
+  }
+
+  /**
+   * How many times this run the provider accepted the account's login
+   * (`noteAccepted`): a turn served on it, a good allowance reading or its
+   * Sign in. The quota sensor holds a rejected Claude sign-in until this
+   * moves, among other facts (docs/quota.md, "A rejected sign-in is held").
+   */
+  acceptedMark(accountId: string): number {
+    return this.acceptedMarks.get(accountId) ?? 0;
+  }
+
+  /** The allowance wait saved on the account's row, if one stands. */
+  quotaWait(accountId: string): QuotaWait | undefined {
+    const wait = this.registry.accounts.find((entry) => entry.id === accountId)?.quotaWait;
+    return wait ? { ...wait } : undefined;
+  }
+
+  /** Save, replace or end the account's allowance wait; an unchanged one writes nothing. */
+  setQuotaWait(accountId: string, wait: QuotaWait | undefined): void {
+    const account = this.registry.accounts.find((entry) => entry.id === accountId);
+    if (!account) return;
+    const saved = account.quotaWait;
+    if (!wait && !saved) return;
+    if (wait && saved?.until === wait.until && saved.login === wait.login) return;
+    if (wait) account.quotaWait = { ...wait };
+    else delete account.quotaWait;
+    this.saveRegistry();
   }
 
   /**
@@ -1392,6 +1333,7 @@ export class AccountVault {
     const account = this.requireRegistryAccount(accountId);
     if (isCustomApiProvider(account.providerId)) this.pi.custom.setEnabled(accountId, enabled);
     account.enabled = enabled;
+    clearOneActivePinOnPause(this.registry, account.providerId, accountId, enabled);
     if (enabled && isCustomApiProvider(account.providerId))
       void this.runtimeFor(accountId).catch(() => undefined);
     this.saveRegistry();
@@ -1413,6 +1355,44 @@ export class AccountVault {
   }
 
   /**
+   * The account's allowance reader, saved or removed by the person's Save
+   * or Remove in Settings (docs/quota.md, "An allowance reader"): only a
+   * Claude account takes one.
+   */
+  setAllowanceReader(accountId: string, command: string | undefined): void {
+    const account = this.requireRegistryAccount(accountId);
+    if (command !== undefined && allowanceProviderOf(account.providerId) !== "claude") {
+      throw new Error("Only a Claude account takes an allowance reader.");
+    }
+    if (command !== undefined) account.allowanceReader = command;
+    else delete account.allowanceReader;
+    this.saveRegistry();
+  }
+
+  /**
+   * The account's allowance reader, if the person saved one: a Claude
+   * account's on its registry row, a custom connection's with its token
+   * command in its private record (docs/custom-api.md, "An allowance reader").
+   */
+  allowanceReader(accountId: string): string | undefined {
+    const account = this.get(accountId);
+    if (!account) return undefined;
+    if (isCustomApiProvider(account.providerId)) return this.pi.custom.allowanceReader(accountId);
+    return account.allowanceReader;
+  }
+
+  /** A custom connection's Save changed or removed its allowance reader. */
+  onAllowanceReaderChange(listener: (accountId: string) => void): () => void {
+    this.readerListeners.add(listener);
+    return () => this.readerListeners.delete(listener);
+  }
+
+  /** A turn on a custom connection was refused with a 429 (`CustomApiAccountOwner.onLimitRefused`). */
+  onCustomLimitRefused(listener: (accountId: string) => void): () => void {
+    return this.pi.custom.onLimitRefused(listener);
+  }
+
+  /**
    * Use saved resets on their own, on or off (docs/quota.md "Saved resets
    * on their own"): only a Codex account takes it.
    */
@@ -1424,6 +1404,30 @@ export class AccountVault {
     if (on) account.useSavedResets = true;
     else delete account.useSavedResets;
     this.saveRegistry();
+  }
+
+  /**
+   * Use on (`src/shared/accountUseOn.ts`): null puts the account on All
+   * projects, a list limits it to those projects.
+   */
+  setUseOn(accountId: string, projects: readonly string[] | null): void {
+    const account = this.requireRegistryAccount(accountId);
+    const useOn = savedUseOn(projects);
+    if (useOn) account.useOn = useOn;
+    else delete account.useOn;
+    this.saveRegistry();
+  }
+
+  allowNewProject(accountId: string, projectId: string): void {
+    const account = this.requireRegistryAccount(accountId);
+    if (account.useOn && !account.useOn.includes(projectId)) {
+      this.setUseOn(accountId, [...account.useOn, projectId]);
+    }
+  }
+
+  /** The account's Use on list; undefined is All projects. */
+  limitedToSync(accountId: string): readonly string[] | undefined {
+    return this.get(accountId)?.useOn;
   }
 
   /** Whether the account's Use saved resets on their own switch is on. */
@@ -1511,7 +1515,7 @@ export class AccountVault {
   markSelected(accountId: string): void {
     const account = this.registry.accounts.find((entry) => entry.id === accountId);
     if (!account) return;
-    account.lastSelectedAt = Date.now();
+    account.lastSelectedAt = this.now();
     this.saveRegistry();
   }
 
@@ -1577,7 +1581,10 @@ export class AccountVault {
     const changed = account.login !== undefined;
     account.login = login;
     // The new login's reading is its own: nothing tried on the old one stands.
-    if (changed) delete account.goesByAnswers;
+    if (changed) {
+      delete account.goesByAnswers;
+      delete account.quotaWait;
+    }
     this.saveRegistry();
     if (!changed) return false;
     this.clearCutOff(accountId);
@@ -1729,6 +1736,7 @@ export class AccountVault {
           version: REGISTRY_VERSION,
           accounts: raw.accounts.map(withReadableCutOff),
           pins: raw.pins && typeof raw.pins === "object" ? raw.pins : {},
+          ...readOneActiveMigrated(raw.oneActiveMigrated),
         };
       }
     } catch (error) {
@@ -1772,6 +1780,7 @@ function withReadableCutOff(account: AccountRecord): AccountRecord {
     typeof cutOff.since === "number" &&
     (cutOff.resetsAt === undefined || typeof cutOff.resetsAt === "number") &&
     (cutOff.leftPercent === undefined || typeof cutOff.leftPercent === "number") &&
+    (cutOff.credits === undefined || cutOff.credits === true) &&
     cutOff.stamp !== null &&
     typeof cutOff.stamp === "object";
   if (!known) return rest;

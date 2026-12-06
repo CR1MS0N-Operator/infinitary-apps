@@ -1,7 +1,9 @@
 import { PlacedWorkScores } from "../routing/placedWork";
 import type { AppDatabase } from "../storage/db";
+import { WARM_TABLE_COLUMNS, type WarmableTable } from "../storage/queryIndexes";
 import { registerTaskSearch, selectClosedTasks, selectTasks } from "../storage/taskSelection";
 import { RECORDED_USAGE_NAMES, UsageStore } from "../storage/usageStore";
+import { usageWrapped } from "../storage/usageWrapped";
 import type { RecordAnswer, RecordChild, RecordParent, RecordRead } from "./protocol";
 
 /** Owns the reader's scoring state and one committed work snapshot per incoming batch. */
@@ -82,6 +84,44 @@ export class RecordReadEngine {
         return this.usage.tasks(request.input.query, { now: request.input.now });
       case "usageTaskCosts":
         return this.usage.taskCosts(request.input.query, { now: request.input.now });
+      case "usageWrapped":
+        return usageWrapped(this.usage, request.input.query, {
+          now: request.input.now,
+          names: RECORDED_USAGE_NAMES,
+        });
+      case "warmTable":
+        return warmTableChunk(
+          this.db,
+          request.input.table,
+          request.input.afterRowid,
+          request.input.limit,
+        );
     }
   }
+}
+
+/**
+ * Reads one rowid-bounded slice of `table` (including its payload column when
+ * indexed expressions decode JSON) so the OS page cache holds the table before
+ * the main connection runs `CREATE INDEX` (INF-9443, INF-9464).
+ */
+function warmTableChunk(
+  db: AppDatabase,
+  table: WarmableTable,
+  afterRowid: number,
+  limit: number,
+): { nextRowid: number | null } {
+  const column = WARM_TABLE_COLUMNS[table];
+  if (!column) return { nextRowid: null };
+  // i18n-exempt: SQL, never shown to a person
+  const sql =
+    column === "rowid"
+      ? `SELECT MAX(rowid) AS nextRowid FROM (
+           SELECT rowid FROM ${table} WHERE rowid > ? ORDER BY rowid LIMIT ?
+         )`
+      : `SELECT MAX(rowid) AS nextRowid, SUM(length(${column})) AS warmed FROM (
+           SELECT rowid, ${column} FROM ${table} WHERE rowid > ? ORDER BY rowid LIMIT ?
+         )`;
+  const row = db.prepare(sql).get(afterRowid, limit) as { nextRowid: number | null } | undefined;
+  return { nextRowid: row?.nextRowid ?? null };
 }

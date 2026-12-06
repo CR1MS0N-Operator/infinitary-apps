@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "schema-refusal-translator",
+      "reason": "Internal: one shared translator now words schema refusals returned across the Claude tool server, Pi prepareArguments, Antigravity AcpToolServer, inner tool parses, infinitary-axi 1-based argument refusals, and agent-facing validators, and two served descriptions state their existing limits; nothing a person sees in the app changes."
+    }
+  ]
+}

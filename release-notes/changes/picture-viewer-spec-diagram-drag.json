@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "picture-viewer-spec-diagram-drag",
+      "reason": "The design skill's picture viewer spec now names a mouse drag that selects words in a diagram among what opens nothing, as docs/card-authoring.md already records; documentation only, the app's behavior is unchanged."
+    }
+  ]
+}

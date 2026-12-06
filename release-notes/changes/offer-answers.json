@@ -1,0 +1,19 @@
+{
+  "entries": [
+    {
+      "id": "offer-answers",
+      "kind": "improvement",
+      "area": "cards",
+      "title": "Keep your no on credits, Claude switch, and event screen offers across restarts",
+      "body": "The crew run-out card now includes Keep waiting beside its credit and saved-reset actions, and declining that card, the Claude account switch card, or the event screen offer is remembered across restarts for the same subject and choices. A new account, computer, rule, or choice asks again, and a Claude switch no clears once that account's allowance answers again.",
+      "noDocsSite": "No docs site page describes the individual app-raised offer cards' Keep waiting or Not now persistence; the Subscriptions row's Keep going on credits menu item stays as documented.",
+      "picture": {
+        "dark": "offer-answers-dark.webp",
+        "light": "offer-answers-light.webp",
+        "alt": "A crew run-out card titled Claude · kun@example.com has used up its allowance with Keep going on credits and Keep waiting buttons."
+      },
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

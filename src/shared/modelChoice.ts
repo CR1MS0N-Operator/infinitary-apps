@@ -1,4 +1,6 @@
 import { z } from "zod";
+import { formatNumber } from "./i18n/format.ts";
+import * as m from "./i18n/messages.generated.ts";
 
 /**
  * How a crewmate's model was chosen (INF-1714; docs/routing.md, "Why this
@@ -28,6 +30,15 @@ export const crewDecidedBySchema = z.enum([
 ]);
 export type CrewDecidedBy = z.infer<typeof crewDecidedBySchema>;
 
+/**
+ * How the reviewer placement changed which model a review got (INF-9161):
+ * `kept` on the builder's provider, since every other provider's model at
+ * its level was at or below the near-floor or on credits; `away` from it,
+ * while a builder-provider model ranked ahead of the pick.
+ */
+export const reviewerOutcomeSchema = z.enum(["kept", "away"]);
+export type ReviewerOutcomeKind = z.infer<typeof reviewerOutcomeSchema>;
+
 /** One model the router ranked for the choice, with the reading behind it then. */
 export const modelChoiceCandidateSchema = z.object({
   /** The model as `provider/id`, named through the one model-name lookup. */
@@ -48,6 +59,8 @@ export const modelChoiceCandidateSchema = z.object({
   placedWorkPoints: z.number().optional(),
   measuredAt: z.number().optional(),
   resetsAtMs: z.number().optional(),
+  /** The model the reviewer placement passed over (`ModelChoice.reviewer`). */
+  passedOver: z.literal(true).optional(),
 });
 export type ModelChoiceCandidate = z.infer<typeof modelChoiceCandidateSchema>;
 
@@ -62,6 +75,11 @@ export const modelChoiceSchema = z.object({
    * (INF-3782): the picked one was the one picked least recently.
    */
   turns: z.literal(true).optional(),
+  /**
+   * Set when the reviewer placement changed which model a review got
+   * (INF-9161); the candidate it passed over carries `passedOver`.
+   */
+  reviewer: reviewerOutcomeSchema.optional(),
 });
 export type ModelChoice = z.infer<typeof modelChoiceSchema>;
 
@@ -105,6 +123,19 @@ export function modelChoiceLine(
   const picked = choice.candidates.find((candidate) => candidate.picked);
   const runnerUp = choice.candidates.find((candidate) => !candidate.picked);
   const name = picked ? modelName(picked.model) : "It";
+  const passed = choice.candidates.find((candidate) => candidate.passedOver);
+  // The reviewer placement decided, so the ranking inside its pool did not:
+  // never "the only model" while the passed-over one was eligible.
+  if (choice.reviewer === "kept" && passed) {
+    return passed.onCredits
+      ? m.modelChoiceReviewKeptCredits({ model: modelName(passed.model) })
+      : m.modelChoiceReviewKept({
+          model: modelName(passed.model),
+          floor: formatNumber(choice.floorPercent),
+        });
+  }
+  if (choice.reviewer === "away" && passed)
+    return m.modelChoiceReviewAway({ model: modelName(passed.model) });
   // Credits come only after every included allowance at this level.
   if (picked?.onCredits && choice.decidedBy !== "named" && choice.decidedBy !== "pinned")
     return `Every included allowance at this level was used up, so ${name} keeps going on credits.`;

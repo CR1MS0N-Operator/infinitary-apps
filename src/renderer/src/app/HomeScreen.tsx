@@ -1,7 +1,9 @@
+import { showsStageGreeting } from "@shared/firstRun";
 import { memo, useCallback, useRef, useState } from "react";
 import { FirstRunGate } from "./FirstRunGate";
 import { useListening } from "./HomeMate";
 import { useCardUp } from "./LastTurn";
+import { StageGreeting } from "./StageGreeting";
 import { CardLayer } from "./stage/CardLayer";
 import { useShellStore } from "./store";
 
@@ -12,8 +14,10 @@ import { useShellStore } from "./store";
  * Firstmate's word, and outranks the caption).
  */
 export const HomeScreen = memo(function HomeScreen() {
-  const gateOpen = useShellStore((s) => s.firstRun?.gateOpen === true);
+  const firstRun = useShellStore((s) => s.firstRun);
+  const gateOpen = firstRun?.gateOpen === true;
   const showCards = useCardUp();
+  const greetingShown = showsStageGreeting(firstRun, showCards);
   // The card layer outlives the stack by the last card's drop (CardLayer's `onEmptied`).
   const [layerUp, setLayerUp] = useState(showCards);
   if (showCards && !layerUp) setLayerUp(true);
@@ -25,7 +29,8 @@ export const HomeScreen = memo(function HomeScreen() {
       data-screen-label={screenLabel}
       style={{ position: "absolute", inset: 0, pointerEvents: showCards ? "auto" : "none" }}
     >
-      {!showCards && <GateLayer open={gateOpen} />}
+      {!showCards && !greetingShown && <GateLayer open={gateOpen} />}
+      {greetingShown && <StageGreeting />}
       {(showCards || layerUp) && <CardLayer onEmptied={emptied} />}
     </div>
   );

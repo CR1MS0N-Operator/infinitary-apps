@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "task-restart-eval",
+      "reason": "Evaluation tooling only: the account evaluation runner can rerun a recorded builder task in a disposable working copy and score its first story's pictures; nothing the app does or shows changes."
+    }
+  ]
+}

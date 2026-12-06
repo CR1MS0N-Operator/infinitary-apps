@@ -1,0 +1,7 @@
+{
+  "modelChoiceReviewAway": "レビューはビルダーとは別のプロバイダーに回しました。利用枠に余裕のある {model} は選んでいません。",
+  "modelChoiceReviewKept": "このレベルにあるもう一方のプロバイダーのモデル {model} は残りが {floor}% 以下だったため、レビューはビルダーのプロバイダーのままにしました。",
+  "modelChoiceReviewKeptCredits": "このレベルにあるもう一方のプロバイダーのモデル {model} は利用枠を使い切っていてクレジットを消費するため、レビューはビルダーのプロバイダーのままにしました。",
+  "modelReasonReviewKept": "ビルダーのプロバイダーで {task} をレビュー",
+  "modelReasonReviewKeptUnnamed": "ビルダーのプロバイダーでレビュー"
+}

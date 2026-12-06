@@ -327,20 +327,10 @@ export class GitLabClient {
         `${this.place} answered with a redirect, which the gateway does not follow.`,
       );
     }
-    let bytes: Uint8Array;
-    try {
-      bytes = await gatewayAnswerBytes(response);
-    } catch (caught) {
-      if (caught instanceof ForgeError) throw caught;
-      throw new ForgeError("transient", `${this.place}'s answer could not be read.`);
-    }
-    if (response.status === 401 && (await this.whoAmI(token)) === "sign-in") {
-      this.options.onSignInRejected?.();
-    }
     const remaining = response.headers.get("ratelimit-remaining");
     const reset = Number(response.headers.get("ratelimit-reset"));
     const retryAfter = Number(response.headers.get("retry-after"));
-    return {
+    const answerOf = (body: string): ForgeApiResponse => ({
       status: response.status,
       requestId: response.headers.get("x-request-id"),
       rateLimit:
@@ -353,8 +343,19 @@ export class GitLabClient {
             },
       retryAfterSeconds: Number.isFinite(retryAfter) && retryAfter > 0 ? retryAfter : null,
       link: response.headers.get("link"),
-      body: new TextDecoder().decode(bytes),
-    };
+      body,
+    });
+    let bytes: Uint8Array;
+    try {
+      bytes = await gatewayAnswerBytes(response, answerOf);
+    } catch (caught) {
+      if (caught instanceof ForgeError) throw caught;
+      throw new ForgeError("transient", `${this.place}'s answer could not be read.`);
+    }
+    if (response.status === 401 && (await this.whoAmI(token)) === "sign-in") {
+      this.options.onSignInRejected?.();
+    }
+    return answerOf(new TextDecoder().decode(bytes));
   }
 
   /**

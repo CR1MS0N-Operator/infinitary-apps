@@ -1,5 +1,23 @@
 ---
-source: 74c66c62beef5b3a
+source:
+  start:
+    "0dc910d2444e7f37"
+  "#start-a-round-on-a-schedule":
+    "007c29018e1e6e12"
+  "#the-crewmate-that-reads":
+    "9e770d9d9cdd5198"
+  "#let-plain-replies-go-without-your-click":
+    "9e666e907a14bfe9"
+  "#answer-offers-to-start-work-once":
+    "6d6e59e7a39a33ac"
+  "#what-still-waits-for-you":
+    "4bb662c9b91303be"
+  "#see-what-went-out":
+    "8c6b4bffce165db3"
+  "#stop-it":
+    "07deda20b6680a49"
+  "#next":
+    "889af31b9411279d"
 title: Eine Eingangsrunde
 description: Lass deine Crew die neuen Issues und Pull Requests eines Projekts nach Zeitplan lesen, die Antworten entwerfen und die einfachen unter einer Vorgabe in deinen eigenen Worten posten.
 ---
@@ -46,6 +64,7 @@ Siehe [Wer einer Vorgabe folgt](/de/knowledge/#who-follows-a-direction).
 
 Wenn das Crewmitglied, das liest, Arbeit an einem Issue vorschlägt, etwa einen Fehler nachzustellen oder eine Idee zu planen, fragt dich seine Karte, ob sie starten soll.
 Um einmal für jede Runde zu antworten, wähl in dieser Zeile **Jetzt starten** oder **Für später behalten** und hak **Ab jetzt** an, das die Automatisierung nennt.
+Die Zeile einer Idee bietet außerdem **Pull Request willkommen** an: Nichts wird abgelegt, und das Crewmitglied bittet auf einer eigenen Karte darum, mit einem Dank an die Verfasserin oder den Verfasser zu antworten und zu sagen, wie das Projekt einen Pull Request annimmt.
 Enthält die Zeile des Lesers auf der Karte der Automatisierung nur Angebote, Arbeit zu starten, lass ihre Antwort auf **Wie gewählt ablegen** und wähl **Meine Wahl senden**.
 Solange die Automatisierung eingeschaltet ist, legt Infinitary diese Arbeit dann ohne Karte an, bis zu 8 pro Runde.
 Um diese Antwort zu ändern oder zu löschen, bitte deinen ersten Offizier darum.

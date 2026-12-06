@@ -1,0 +1,19 @@
+{
+  "entries": [
+    {
+      "id": "project-file-settings",
+      "kind": "feature",
+      "area": "projects",
+      "title": "Set a repository's scope, rigor and checks from its own files",
+      "body": "A repository can now set its own scope, rigor and Require pull request checks in .infinitary/settings.json on its default branch. Settings → Projects shows each one as coming from that file, with its version, and a setting the file leaves out stays yours to change. A change you merge takes effect at once; any other change waits for you to compare it and choose Apply.",
+      "picture": {
+        "dark": "project-file-settings-dark.webp",
+        "light": "project-file-settings-light.webp",
+        "alt": "A repository's page in Settings → Projects, with Require pull request checks and Rigor read from its .infinitary/settings.json at a named version"
+      },
+      "docsSite": ["projects"],
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

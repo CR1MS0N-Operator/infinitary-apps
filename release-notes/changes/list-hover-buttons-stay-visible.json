@@ -1,0 +1,18 @@
+{
+  "entries": [
+    {
+      "id": "list-hover-buttons-stay-visible",
+      "kind": "fix",
+      "area": "cards",
+      "title": "List-view hover buttons appear right away on the next row",
+      "body": "Closing or putting aside a row from the card list's hover buttons now shows the hover buttons right away on the row that slides under your pointer, without moving out of the row and back in.",
+      "picture": {
+        "dark": "list-hover-buttons-stay-visible-dark.webp",
+        "light": "list-hover-buttons-stay-visible-light.webp",
+        "alt": "The card list after putting one card aside, with the top row showing its check and minus hover buttons while the rows below show their times"
+      },
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

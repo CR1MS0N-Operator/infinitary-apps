@@ -1,0 +1,19 @@
+{
+  "entries": [
+    {
+      "id": "card-list-view",
+      "kind": "feature",
+      "title": "See every waiting card as a list",
+      "body": "Press List beside the card numbers, or ⇧⌘U (Ctrl+Shift+U on Linux and Windows), to see every waiting card as one row each: its kind, task, title and when it arrived, with a dot on the ones you have not read. Open any row to handle that card; once you answer it or put it aside, the list comes back with the next card selected. Under the pointer a row can be put aside, and a note can be checked off, without opening it. The app remembers which view you chose.",
+      "area": "cards",
+      "picture": {
+        "dark": "card-list-view-dark.webp",
+        "light": "card-list-view-light.webp",
+        "alt": "Four waiting cards as rows in a list: two decisions and two notes, each with its task key, title, task and arrival time, the first row selected"
+      },
+      "docsSite": ["cards-and-decisions"],
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

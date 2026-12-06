@@ -6,6 +6,7 @@ import { describe, expect, it } from "vitest";
 import type { CoreDispatch } from "../dispatcher";
 import { ProjectChanges } from "./projectChanges";
 import type { RepoRegistry } from "./repoRegistry";
+import { moveImpact, type RepositoryMove } from "./repositoryMove";
 
 const WEBSITE: RepoView = {
   id: "repo-website",
@@ -99,6 +100,37 @@ describe("the app's exact-change card", () => {
       "Off",
       "On",
     ]);
+  });
+
+  // INF-8759 piece 2: the first mate can turn a project's "merges need a
+  // review" fact on or off, and its card words it from the project's record.
+  it("words Merges need a review from the project's record and the change", async () => {
+    const row = async (project: RepoView, reviewGate: boolean) => {
+      const raised: Omit<Card, "author" | "priority" | "status" | "createdAt">[] = [];
+      const changes = new ProjectChanges({
+        repos: { get: () => project, checkDetails: async () => {} } as unknown as RepoRegistry,
+        devices: () => [],
+        raiseCard: (card) => raised.push(card),
+        tell: () => {},
+      });
+      changes.bindDispatch((async (channel: string) => {
+        if (channel === "inf:repos:list") return [project];
+        throw new Error(`No ${channel} here.`);
+      }) as CoreDispatch);
+      await changes.request(
+        "project-settings",
+        { repoId: project.id, changes: { reviewGate } },
+        { kind: "firstmate", wake: "other" },
+      );
+      const cells = raised[0]?.body.match(
+        /<tr><th>Merges need a review<\/th><td[^>]*>([^<]*)<\/td><td[^>]*>([^<]*)<\/td><\/tr>/,
+      );
+      return cells?.slice(1);
+    };
+    expect(await row(WEBSITE, true)).toEqual(["Off", "On"]);
+    expect(
+      await row({ ...WEBSITE, reviewGate: { state: "on", at: 1, from: "rules" } }, false),
+    ).toEqual(["On", "Off"]);
   });
 
   it("offers a primary Apply change as the default and a ghost Not now", async () => {
@@ -220,5 +252,44 @@ describe("named project placement", () => {
     ).rejects.toThrow(/No computer/);
     expect(sent).toHaveLength(2);
     expect(raised).toHaveLength(1);
+  });
+});
+
+// INF-8221's approved plan, the project-file-rules part: a repository joining
+// a project by a move brings its rules turned off, and the move card counts
+// them, so the captain's Apply move never turns running automations off unsaid.
+describe("the move card's words for rules in a repository's files", () => {
+  it("says the moving repository's file rules move turned off, and nothing leaves the list", async () => {
+    const move: RepositoryMove = {
+      repos: [{ id: "repo-website", name: "website", from: "project-web" }],
+      sources: [{ id: "project-web", key: "WEB", name: "Web", empties: false }],
+      target: { kind: "existing", id: "project-sea", key: "SEA", name: "Sea" },
+    };
+    const raised: Omit<Card, "author" | "priority" | "status" | "createdAt">[] = [];
+    const changes = new ProjectChanges({
+      repos: { planMove: () => move } as unknown as RepoRegistry,
+      devices: () => [],
+      joining: (plan) =>
+        moveImpact(plan, {
+          tasksJoining: () => [],
+          automationsAbout: () => 4,
+          fileRulesOf: (repoId) => (repoId === "repo-website" ? 2 : 0),
+        }),
+      raiseCard: (card) => raised.push(card),
+      tell: () => {},
+    });
+    changes.bindDispatch((async (channel: string) => {
+      throw new Error(`No ${channel} here.`);
+    }) as CoreDispatch);
+    await changes.request(
+      "project-move",
+      { repoIds: ["repo-website"], project: "project-sea" },
+      { kind: "firstmate", wake: "other" },
+    );
+    const body = (raised[0]?.body ?? "").replaceAll("&#39;", "'");
+    expect(body).toContain(
+      ">2 automations from the moving repositories' files move to Sea turned off; turn each on again there.<",
+    );
+    expect(body).not.toContain("leave the list");
   });
 });

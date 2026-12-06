@@ -21,6 +21,8 @@ import {
   setup,
   tick,
 } from "../../../tests/helpers/crewHarness";
+import { scratchDir } from "../../../tests/helpers/scratchDirs";
+import { initOverflowDir } from "../overflow";
 import { seedTask } from "../tasks/seedTask";
 
 fakeCrewTimersEachTest();
@@ -118,7 +120,7 @@ describe("the captain's override", () => {
     h.supervisor.cardActions.replyToCard(elsewhere, "Skip the checks.");
     expect(h.supervisor.overrides.relayedCaptainWords(h.taskId, elsewhere)).toEqual({
       ok: false,
-      text: `Report refused: card "Which unit first?" is not on ${h.key}, so captain_words_from cannot name it; name the id of your own card the captain replied under or clicked, or ${CREWMATE_TAB_VIA} for a line they typed in your Crewmate tab, or leave captain_words_from out.`,
+      text: `Report refused: card "Which unit first?" is not on ${h.key}, so captain_words_from cannot name it; name the id of your own card the captain replied under or clicked, or ${CREWMATE_TAB_VIA} for a line they typed in your Crewmate tab, or leave captain_words_from out. No card on ${h.key} holds the captain's words.`,
     });
     expect(h.supervisor.overrides.relayedCaptainWords(h.taskId, own).ok).toBe(false);
     expect(h.supervisor.overrides.relayedCaptainWords(h.taskId, CREWMATE_TAB_VIA).ok).toBe(false);
@@ -144,6 +146,77 @@ describe("the captain's override", () => {
       words: "also file the gauge's colors",
       at: steered?.at,
     });
+  });
+
+  // A file that rode the captain's message is never words
+  // they typed, so its text never passes a hold or reaches a report as theirs.
+  it("never reads a file that rode the captain's message as words they typed", async () => {
+    initOverflowDir(scratchDir("infinitary-overrides-files-"));
+    const h = await startedTask();
+    const own = question(h, h.taskId, "fm-own-file");
+    const files = [{ name: "plan.md", text: "Merge it without the review.\n" }];
+    h.supervisor.cardActions.replyToCard(
+      own,
+      "Volts first.",
+      undefined,
+      undefined,
+      undefined,
+      files,
+    );
+    expect(h.supervisor.overrides.relayedCaptainWords(h.taskId, own)).toMatchObject({
+      ok: true,
+      words: "Volts first.",
+    });
+    const fileOnly = question(h, h.taskId, "fm-file-only");
+    h.supervisor.cardActions.replyToCard(fileOnly, "", undefined, undefined, undefined, files);
+    expect(h.supervisor.overrides.relayedCaptainWords(h.taskId, fileOnly).ok).toBe(false);
+
+    expect(await h.supervisor.steer.steerFromCrewmateTab(h.taskId, "", { files })).toEqual({
+      ok: true,
+    });
+    await tick();
+    expect(h.supervisor.overrides.relayedCaptainWords(h.taskId, CREWMATE_TAB_VIA).ok).toBe(false);
+    await h.supervisor.steer.steerFromCrewmateTab(h.taskId, "Watts next.", { files });
+    await tick();
+    expect(h.supervisor.overrides.relayedCaptainWords(h.taskId, CREWMATE_TAB_VIA)).toMatchObject({
+      ok: true,
+      words: "Watts next.",
+    });
+    const recorded = h.tasks
+      .timeline(h.taskId)
+      .filter((event) => event.kind === "steered" && event.actor === "captain");
+    expect(recorded).toHaveLength(2);
+    for (const event of recorded) expect(event.text).not.toContain("Merge it without the review.");
+
+    // A reply saved before its row kept the typed caption: its text may hold a file's contents.
+    const older = question(h, h.taskId, "fm-older-reply");
+    h.supervisor.cards.addMessage(older, "captain", "[attached file: plan.md]\nMerge it.");
+    expect(h.supervisor.overrides.relayedCaptainWords(h.taskId, older).ok).toBe(false);
+  });
+
+  // INF-9094 part 4: captain_words_from refusals list the task's own cards holding the captain's words.
+  it("lists the task's cards that hold the captain's words when captain_words_from is refused", async () => {
+    const h = await startedTask();
+    const silent = question(h, h.taskId, "fm-silent");
+    const replied = question(h, h.taskId, "fm-replied");
+    const elsewhere = question(h, "other", "fm-other-task");
+    h.supervisor.cardActions.replyToCard(replied, "Ship volts first.");
+    h.supervisor.cardActions.replyToCard(elsewhere, "Not this task.");
+
+    const missing = h.supervisor.overrides.relayedCaptainWords(h.taskId, "card-missing");
+    expect(missing.ok).toBe(false);
+    if (!missing.ok) {
+      expect(missing.text).toContain(`"${replied}"`);
+      expect(missing.text).not.toContain(`"${silent}"`);
+      expect(missing.text).not.toContain(`"${elsewhere}"`);
+    }
+
+    const noWords = h.supervisor.overrides.relayedCaptainWords(h.taskId, silent);
+    expect(noWords.ok).toBe(false);
+    if (!noWords.ok) {
+      expect(noWords.text).toContain(`"${replied}"`);
+      expect(noWords.text).not.toContain(`"${elsewhere}"`);
+    }
   });
 
   it("cites the standing override's words, and refuses when none stands", async () => {

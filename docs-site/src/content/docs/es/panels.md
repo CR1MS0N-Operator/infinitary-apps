@@ -1,5 +1,19 @@
 ---
-source: 50cdfc482323ce84
+source:
+  start:
+    "36cb9da5d82b7fde"
+  "#the-apps-own-panels":
+    "34f3e368de2569f9"
+  "#arrange-your-panels":
+    "03bec221a1bf3117"
+  "#remove-a-panel":
+    "2ff4bf3ec6a9225b"
+  "#use-the-keyboard":
+    "8f105bc859d03d84"
+  "#panels-your-first-mate-builds-for-you":
+    "9364095e5ee5a5d7"
+  "#turn-your-panels-off":
+    "eb9704164cae1067"
 title: Paneles
 description: Los paneles están a los lados izquierdo y derecho de la ventana y muestran tus tareas, la actividad de tu tripulación y cualquier otra cosa que pidas a tu primer oficial que construya.
 ---
@@ -51,6 +65,21 @@ Cuando una barra se queda sin espacio, los paneles más cercanos a su centro se 
 Si ni siquiera caben sus encabezados, una fila como **2 más** enumera el resto.
 Elige uno ahí para devolverlo a la barra.
 
+## Quitar un panel {#remove-a-panel}
+
+Puedes quitar un panel que pediste, o uno que añadiste.
+
+- **En las barras.**
+  Arrastra la cabecera del panel hasta el recuadro **Suelta aquí para quitar** que aparece sobre el cuadro de mensaje, y suéltala.
+- **En la configuración.**
+  Abre **Configuración**, luego **Paneles**, y haz clic en el botón de la papelera al final de la fila del panel.
+- **Con el teclado.**
+  Pulsa ⌫ sobre la flecha de la cabecera del panel, o sobre su fila en **Configuración**, **Paneles**.
+
+Infinitary pregunta primero: **Quitar** se lleva el panel con sus datos guardados, y **Cancelar** lo deja.
+Mientras un tripulante construye el panel, se queda; quítalo cuando termine el turno de esa tarea.
+Los paneles propios de la app no se pueden quitar, solo ocultar, y un panel que vino con un manual se va cuando desactivas ese manual.
+
 ## Usar el teclado {#use-the-keyboard}
 
 - Presiona F6 para ir a la siguiente parte de la ventana, incluido un panel.
@@ -77,7 +106,7 @@ Pide un panel cuando quieras ver algo de eso.
 Un panel que pediste aparece en la parte superior de la barra izquierda a menos que digas dónde.
 Lo mueves como cualquier otro panel.
 Para cambiarlo, dile a tu primer oficial lo que quieres distinto.
-Para retirarlo, pide a tu primer oficial que lo quite.
+Para retirarlo, quítalo como dice [Quitar un panel](#remove-a-panel), o pide a tu primer oficial que lo quite.
 
 ## Desactivar tus paneles {#turn-your-panels-off}
 
@@ -97,3 +126,7 @@ Deja el puntero sobre el punto, o llega a él con Tab, para ver una línea sobre
 Pulsa el punto, o pulsa Enter, para abrir sus detalles, y usa el botón que hay ahí: **Reintentar**, **Actualizar el panel**, **Volver a preguntar** o **Preguntar al primer oficial**.
 Pulsa Esc para cerrar los detalles.
 La app Infinitary en tu iPhone o iPad muestra el mismo punto; tócalo para leer los detalles.
+
+Puedes quitar un panel propio o añadido desde la lista sin volver a activar los paneles, incluso en modo seguro.
+Con **Tus paneles** desactivado, la lista aparece debajo del interruptor en **Ajustes → General**. Elige **Quitar** junto al panel y confirma.
+Si otro panel comparte los datos guardados, se conservan en el panel restante.

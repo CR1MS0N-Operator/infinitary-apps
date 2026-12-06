@@ -1,0 +1,14 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "How it was checked: the commands, file names and counts behind the story's checked facts",
+  "description": "The host gives this data from the story's own verification lines when it draws the card or the pull request; the crewmate gives those lines as the story's verification field, never as this section's data.",
+  "type": "object",
+  "required": ["lines"],
+  "properties": {
+    "lines": {
+      "description": "One item per verification line, in the story's order; empty when the story gives none.",
+      "type": "array",
+      "items": { "type": "string" }
+    }
+  }
+}

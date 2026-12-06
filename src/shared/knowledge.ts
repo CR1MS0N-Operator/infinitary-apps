@@ -352,6 +352,8 @@ export type KnowledgeDirectionChange = z.infer<typeof knowledgeDirectionChangeSc
 export const knowledgeDirectionChangedSchema = z.object({
   op: z.enum(["add", "revise", "retire"]),
   direction: knowledgeDirectionRowSchema,
+  /** Whether the direction's previous revision was heard from the captain; absent on add. */
+  wasHeard: z.boolean().optional(),
 });
 export type KnowledgeDirectionChanged = z.infer<typeof knowledgeDirectionChangedSchema>;
 

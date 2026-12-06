@@ -36,7 +36,15 @@ Para empezar: instala Infinitary en tu computadora Mac, Windows o Linux desde ge
 
 ## What's New
 
-La primera versión de Infinitary para iPhone y iPad.
+- Abre los archivos que un tripulante te entrega en una tarjeta, también en las tarjetas que ya respondiste.
+- Envía un conjunto completo de fotos de una vez y dale fotos a un tripulante desde la pestaña «Tripulante» de una tarea.
+- Las imágenes que envías se ven en pequeño debajo de tus palabras. Toca una para verla más grande.
+- Pellizca la pantalla para ver más de tu tripulación.
+- Una tarjeta de plan muestra en un gráfico cuándo empieza cada parte, después del texto del plan.
+- «Filtro» y el widget de la pantalla de inicio cuentan las tareas en las que tu tripulación trabaja ahora aparte de las que están en reposo.
+- El desplazamiento y el movimiento siguen fluidos mientras tu tripulación trabaja, y la lista de tareas conserva sus filas cuando las tareas cambian.
+
+Algunos de estos cambios necesitan la versión más reciente de Infinitary en tu computadora.
 
 ## URLs
 

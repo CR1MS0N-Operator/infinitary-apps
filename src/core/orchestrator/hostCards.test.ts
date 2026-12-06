@@ -166,4 +166,43 @@ describe("CardService", () => {
     );
     expect(cards.has("card-fm-no-headroom")).toBe(false);
   });
+
+  // Intent: INF-9313 part 1 — the move-back offer declares Move back as its
+  // primary default and Stay on <current provider> as its declines choice.
+  it("gives the move-back card both Move back and Stay on the current provider", () => {
+    const { make } = setup();
+    const cards = make();
+    cards.hostCards.addFirstmateMoveBackCard({
+      providerId: "openai-codex",
+      providerName: "Codex",
+      currentProviderName: "Claude",
+      body: "Codex can serve your first mate again. Your first mate stays on Claude until you choose.",
+    });
+    const card = cards.get("card-fm-move-back");
+    expect(card?.title).toBe("Move your first mate back to Codex?");
+    expect(card?.actions).toEqual([
+      {
+        id: "move-flagship",
+        label: "Move back to Codex",
+        variant: "primary",
+        default: true,
+        effect: { kind: "host", op: "move-flagship", arg: "openai-codex" },
+      },
+      {
+        id: "decline-move-back",
+        label: "Stay on Claude",
+        variant: "secondary",
+        declines: true,
+        effect: { kind: "host", op: "decline-move-back" },
+      },
+    ]);
+
+    cards.hostCards.withdrawHostCard("card-fm-move-back", "done");
+    cards.hostCards.addFirstmateMoveBackCard({
+      providerId: "openai-codex",
+      providerName: "Codex",
+      body: "Codex can serve your first mate again.",
+    });
+    expect(cards.get("card-fm-move-back")?.actions[1]?.label).toBe("Stay on current provider");
+  });
 });

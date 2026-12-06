@@ -1,0 +1,86 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Live validation: what the host's validation record holds for this version of the change",
+  "description": "The host gives this data from its validation record when it draws the card or the pull request; a crewmate never gives it. On the card each row carries its kept evidence; in the pull request evidence is empty and approvals are never published.",
+  "type": "object",
+  "required": ["line", "label", "reason", "revision", "rows", "approvals"],
+  "properties": {
+    "line": {
+      "description": "The one line the record, the card and the pull request share, such as: Demonstrated for this version. 2 of 3 scenarios driven live in the product.",
+      "type": "string"
+    },
+    "label": { "description": "The record's acceptance label.", "type": "string" },
+    "reason": { "description": "Why the record stands as it does.", "type": "string" },
+    "revision": { "description": "The run the record was read from; 0 before any run.", "type": "integer", "minimum": 0 },
+    "head": { "description": "The commit the latest run was recorded at.", "type": "string" },
+    "live": { "description": "How many scenarios passed live in the product.", "type": "integer", "minimum": 0 },
+    "total": { "description": "How many scenarios the record holds.", "type": "integer", "minimum": 0 },
+    "verdict": { "description": "The accepted run's verdict, once the proof was accepted.", "type": "string" },
+    "rows": {
+      "description": "One row per recorded scenario, in the record's order; empty when nothing was run yet or nothing could be run.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "action", "supplementary", "result", "reason", "evidence"],
+        "properties": {
+          "id": { "description": "The scenario's id.", "type": "string" },
+          "action": { "description": "The scenario as the story's public row words it.", "type": "string" },
+          "supplementary": { "description": "True for a supplementary scenario.", "type": "boolean" },
+          "result": {
+            "description": "The record's result words: Passed live, Supporting evidence, Failed, Not run, Accepted without live proof or Another version.",
+            "type": "string"
+          },
+          "reason": { "description": "The row's public evidence sentence.", "type": "string" },
+          "evidence": {
+            "description": "The kept files the row names, on the card only.",
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["kind", "description", "size"],
+              "properties": {
+                "kind": {
+                  "description": "file for a kept transcript, named by one line; view for a picture or recording, opened from a fold.",
+                  "enum": ["file", "view"]
+                },
+                "description": { "type": "string" },
+                "size": { "description": "The file's size in words, such as 12 KB.", "type": "string" },
+                "log": {
+                  "description": "A transcript the log reader opens: its address and its size in bytes, as digits.",
+                  "type": "object",
+                  "required": ["url", "bytes"],
+                  "properties": {
+                    "url": { "type": "string" },
+                    "bytes": { "type": "string", "pattern": "^[0-9]+$" }
+                  }
+                },
+                "picture": { "description": "The picture's address, or a recording's poster.", "type": "string" },
+                "demo": {
+                  "description": "A recording: its address and its length in milliseconds, as digits.",
+                  "type": "object",
+                  "required": ["url"],
+                  "properties": {
+                    "url": { "type": "string" },
+                    "duration": { "type": "string", "pattern": "^[0-9]+$" }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "approvals": {
+      "description": "The captain's validation approvals and how many runs each covered; on the card only.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["scenario", "source", "runs"],
+        "properties": {
+          "scenario": { "type": "string" },
+          "source": { "type": "string" },
+          "runs": { "description": "How many runs the approval covered, as digits.", "type": "string", "pattern": "^[0-9]+$" }
+        }
+      }
+    }
+  }
+}

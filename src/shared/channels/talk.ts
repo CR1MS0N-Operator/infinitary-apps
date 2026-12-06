@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { sentPictureOwnerSchema, sentPictureReadSchema } from "../attachments";
-import { batchAnswerSchema, batchesViewSchema } from "../batches";
+import { batchAnswerSchema, batchControlSchema, batchesViewSchema } from "../batches";
 import { cardNotesSchema } from "../cardNotes";
 import {
   CARD_REPLY_MAX_CHARS,
@@ -12,9 +12,10 @@ import {
 import { conversationPageRequestSchema, conversationPageSchema } from "../conversation";
 import { crewSendResultSchema } from "../crewTranscript";
 import { lastTurnSchema } from "../lastTurn";
-import { messagePicturesSchema, picturesFit } from "../pictureSets";
+import { messageFilesSchema, messagePicturesSchema, picturesFit } from "../pictureSets";
 import {
   folderOfferSchema,
+  projectAccountChoicesSchema,
   projectsFolderViewSchema,
   repoMoveResultSchema,
   repoMoveTargetSchema,
@@ -40,6 +41,7 @@ export const talkChannels = {
         z.object({
           text: z.string().min(0).max(CONVERSE_TEXT_MAX_CHARS).optional(),
           files: pastedFilesSchema.optional(),
+          attachedFiles: messageFilesSchema.optional(),
           images: z
             .array(
               z.object({
@@ -163,7 +165,9 @@ export const talkChannels = {
     surface: "core",
     reach: "views",
     // With it ride the notes on the task's running page and their marked pictures
-    // (docs/task-browser.md, "Pointing at a page"), which need no words (`card-note-places.md`).
+    // (docs/task-browser.md, "Pointing at a page"), which need no words (`card-note-places.md`),
+    // and the pictures and text files given to the box, as a card reply takes them
+    // (`crewmate-tab-files.md`).
     request: z.tuple([
       z.string().min(1).max(64),
       z.string().max(CARD_REPLY_MAX_CHARS),
@@ -171,6 +175,8 @@ export const talkChannels = {
         .object({
           notes: cardNotesSchema.optional(),
           images: messagePicturesSchema.optional(),
+          files: pastedFilesSchema.optional(),
+          attachedFiles: messageFilesSchema.optional(),
         })
         .optional(),
     ]),
@@ -286,7 +292,7 @@ export const talkChannels = {
     effect: "change",
     surface: "core",
     reach: "views",
-    request: z.tuple([repoSetupSpecSchema]),
+    request: z.tuple([repoSetupSpecSchema, projectAccountChoicesSchema.optional()]),
     response: repoSetupResultSchema,
   },
   // A folder the captain dropped on the main message box (docs/composer.md,
@@ -339,6 +345,16 @@ export const talkChannels = {
     request: z.tuple([z.string().min(1), repoPolicyPatchSchema]),
     response: repoViewSchema,
   },
+  // The captain's Apply of a repository's waiting change to its own
+  // `.infinitary/settings.json`, at the commit Settings showed
+  // (docs/project-files.md, "Settings"); refused once the change moved.
+  "inf:repos:apply-file-settings": {
+    effect: "change",
+    surface: "core",
+    reach: "views",
+    request: z.tuple([z.string().min(1), z.string().regex(/^[0-9a-f]{40}$/)]),
+    response: repoViewSchema,
+  },
   // A by-hand answer to a held batch of the captain's own approved changes
   // (Settings -> Projects, docs/forge.md "A held batch"): try it again, or
   // send changes back, each with its reason.
@@ -347,6 +363,16 @@ export const talkChannels = {
     surface: "core",
     reach: "views",
     request: z.tuple([z.string().min(1), batchAnswerSchema]),
+    response: okSchema,
+  },
+  // The captain's control of a project's batches (docs/forge.md, "Batch
+  // controls"), from the Batches panel or the first mate: start the next batch
+  // now, pause or resume new batches, or stop the open batch.
+  "inf:repos:batch-control": {
+    effect: "change",
+    surface: "core",
+    reach: "views",
+    request: z.tuple([z.string().min(1), batchControlSchema]),
     response: okSchema,
   },
   // The Batches panel's read (docs/forge.md, "The Batches panel"): each

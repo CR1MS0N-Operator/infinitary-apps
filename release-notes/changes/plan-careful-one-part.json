@@ -1,0 +1,18 @@
+{
+  "entries": [
+    {
+      "id": "plan-careful-one-part",
+      "kind": "fix",
+      "area": "cards",
+      "title": "A plan of one part offers careful review too",
+      "body": "A plan card with a single part now shows the careful review tick on that part's row, as a plan of several parts does, so you can still ask for it to be built with a careful review. A plan that names a single build without parts asks the same question.",
+      "picture": {
+        "dark": "plan-careful-one-part-dark.webp",
+        "light": "plan-careful-one-part-light.webp",
+        "alt": "A plan card with one part, its row in When each part and step starts showing an unticked Build part 1 with a careful review box."
+      },
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

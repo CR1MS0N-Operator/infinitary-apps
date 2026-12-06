@@ -15,10 +15,12 @@ import {
   type InvokeResponse,
   openPageSchema,
   type PushChannel,
+  parseInvokeRequest,
   signInPageSchema,
 } from "@shared/ipc";
 import type { JoinAtOptions, LinkAtAnswer } from "@shared/joinByAddress";
 import type { SavedKeymap, SavedKeymapRead } from "@shared/keymap";
+import { removeFromOwnList } from "@shared/ownList";
 import {
   dockPresenceSchema,
   type OwnWindowAnswer,
@@ -63,6 +65,8 @@ import type { PreferenceSource } from "./windowSize";
 const JOIN_BY_ADDRESS_BESIDE = contractChange("join-by-address-beside");
 /** Where a join by address could not reach (`join-by-address-reach.md`). */
 const JOIN_BY_ADDRESS_REACH = contractChange("join-by-address-reach");
+/** The one list of own styles and themes the first mate keeps (`shared-own-list.md`). */
+const SHARED_OWN_LIST = contractChange("shared-own-list");
 
 /** How often the window reads whether the command still runs while it is out of reach. */
 const BESIDE_RUN_READ_MS = 1_000;
@@ -639,11 +643,19 @@ export class BesideWindow {
       // so a held size key steps from the size just set.
       case "inf:settings:appearance:set": {
         const appearance = await this.ask("inf:settings:appearance:set", rawArgs);
-        return this.look.setAppearance(appearance) as InvokeResponse<C>;
+        return this.look.followAppearance(appearance) as InvokeResponse<C>;
       }
       case "inf:settings:layout:set": {
         const layout = await this.ask("inf:settings:layout:set", rawArgs);
-        return this.look.setLayout(layout) as InvokeResponse<C>;
+        return this.look.followLayout(layout) as InvokeResponse<C>;
+      }
+      // A first mate from before the one list keeps its own in its look, so Remove
+      // takes nothing there: the appearance save that follows carries the shorter list.
+      case "inf:settings:own-list:remove": {
+        if (this.held) await this.held;
+        if (listsChange(this.window.homeChanges(), SHARED_OWN_LIST)) break;
+        const [removal] = parseInvokeRequest("inf:settings:own-list:remove", rawArgs);
+        return removeFromOwnList(this.look.ownList(), removal) as InvokeResponse<C>;
       }
       default:
     }

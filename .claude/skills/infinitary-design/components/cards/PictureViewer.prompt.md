@@ -11,6 +11,8 @@ A click on a group's mono `+N` tile opens the set at the first picture the strip
 A picture inside a link, a button, a `summary`, a `label` or a `data-inf-action` element belongs to that control and opens nothing, and a body's own script that handles the click first keeps it.
 A click on a diagram opens it the same way, alone, as a set of one, never in the pictures' set: the outermost inline drawing in a figure, or one drawn the width of what holds it.
 A small mark beside words, a drawing in a control or a `figcaption`, and a playable preview's drawings open nothing.
+A mouse drag that selects words in a diagram keeps them selected and opens nothing, even when it ends on the box past the last letter.
+A deliberate click opens the diagram, even right after words were selected in it or elsewhere.
 The diagram opens as it stands at the press, in the card's colors and type, with no script; its caption is the figure's `figcaption`, else its label.
 In the body a picture or a diagram that opens the viewer shows the `zoom-in` cursor, and so does the `+N` tile.
 The keyboard reaches the same pictures and diagrams: each is a Tab stop with the body's `:focus-visible` ring, and `Enter` or `Space` opens it as a click does; a group's pictures past the fifth thumbnail are reached in the viewer.
@@ -46,7 +48,7 @@ The card leaving the stage closes its viewer with it.
 
 **Pointing at a place.**
 Feedback on a picture is about a place in it, so the viewer is where a place is marked (`docs/card-threads.md`, "Pointing at a place").
-The header carries Point at, the card's own control and key (`AnnotationControls`, the same arrow glyph), on a picture of a card that takes a reply, when its frame named the picture's part; a demo, a held record and a card that takes no reply show none.
+The header carries Point at, the card's own control and key (`PointAtButton`, the same arrow glyph), on a picture of a card that takes a reply, when its frame named the picture's part; a demo, a held record and a card that takes no reply show none.
 On, it reads pressed in `--accent` on `--accent-dim`, the cursor over the picture is a crosshair, and two tools appear before it in the header, pressed the same way: "Box or spot" and "Freehand line".
 With the box tool a drag draws a box and a press with no drag marks a spot; with the line tool the pointer draws one freehand line, as wide as a pen presses where the pointer reports its pressure.
 With Point at on the pointer only marks: it does not zoom, drag or close, and the wheel still moves a picture at 1:1.

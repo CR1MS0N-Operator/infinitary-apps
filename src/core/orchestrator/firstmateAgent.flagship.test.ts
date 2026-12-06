@@ -9,6 +9,7 @@ import {
   CLAUDE_SEAT_MODEL,
   claudeFlagship,
 } from "../../../tests/helpers/claudeFlagship";
+import { freshDatabase } from "../../../tests/helpers/database";
 import { deferred } from "../../../tests/helpers/deferred";
 import {
   CLAUDE_MODEL,
@@ -33,10 +34,13 @@ import type { SDKUserMessage } from "../../../tests/helpers/scriptedClaudeQuery"
 import type { ModelRuntime } from "../pi/types";
 import { parseCodexUsage } from "../quota/providers/codex";
 import type { SessionSpec } from "../session/session";
+import { InboxStore } from "../storage/inboxStore";
+import { ScheduleStore } from "../storage/scheduleStore";
 import { DELIVERY_COMPLETE } from "./contextDelivery";
 import { formatFlagshipError } from "./firstmateSeat";
 import { Flagship } from "./flagship";
 import { idleStallWays } from "./holds";
+import { Scheduler } from "./scheduler";
 import { renderWake, type TypedWake } from "./wakes";
 
 // This file chains real git and is not about the utility-QoS clamp, so what
@@ -529,6 +533,65 @@ describe("FirstmateAgent flagship binding (broker phase 6)", () => {
     expect(claude.prompts[0]).toContain('- the captain said "first"');
   });
 
+  it("names a mail watch the new model cannot serve in the first message after a move", async () => {
+    // INF-8950 finding 6, which the captain chose to build: after a move to a model that
+    // cannot read the mail an automation watches, the first message names that automation.
+    const db = freshDatabase();
+    let movedModel: () => string | undefined = () => undefined;
+    const scheduler = new Scheduler({
+      store: new ScheduleStore(db),
+      inbox: new InboxStore(db),
+      notify: () => {},
+      broadcastEvent: () => {},
+      // Mail is withheld from the first mate on Claude here, as the integrations withhold it on Antigravity.
+      events: {
+        find: (integration, event) => ({
+          integration,
+          connection: "google:ada@ortiz-studio.com",
+          name: "Google",
+          event,
+          label: "A message arrives",
+          every: 5,
+          ...(movedModel() === "anthropic-claude" ? { withheldFromFirstmate: true as const } : {}),
+        }),
+        look: async () => ({ cursor: "1", items: [] }),
+      },
+    });
+    const rule = scheduler.create(
+      { kind: "event", integration: "google", event: "message_received" },
+      "Tell me when the identity check email arrives: {{events}}",
+      true,
+      "Watch for Microsoft identity check email",
+    );
+    const t = setupWithFlagship({
+      db,
+      scheduler,
+      claudeSeat: true,
+      accounts: [
+        { id: "acct_codex", providerId: "openai-codex", label: "Codex", enabled: true },
+        claudeLogin(),
+      ],
+      availableModels: [CODEX_MODEL, CLAUDE_MODEL],
+    });
+    movedModel = () => t.agent.modelRef()?.provider;
+    t.setHeadroom("acct_codex", 40);
+    t.setHeadroom(CLAUDE_ACCOUNT, 80);
+    await t.agent.converse("first");
+    const codex = t.sessions[0] as FakeSession;
+    expect(codex.prompts[0]).not.toContain("Watch for Microsoft identity check email");
+    codex.emitTurnEnd("Answered on Codex.");
+    codex.resolveNextPrompt();
+    await tick();
+
+    await t.agent.applyModelSetting(CLAUDE_MODEL);
+    await t.agent.converse("second");
+    await tick();
+    const claude = t.sessions[1] as FakeSession;
+    expect(claude.prompts[0]).toContain(
+      `This turned-on automation reaches you on an integration that is not read for you on this model, so it fails from now on: "Watch for Microsoft identity check email" (rule id ${rule.id}, A message arrives in Google).`,
+    );
+  });
+
   it("records no move when a Settings pick keeps the seat's account", async () => {
     const t = setupWithFlagship({
       accounts: [{ id: "acct_codex", providerId: "openai-codex", label: "Codex", enabled: true }],
@@ -695,6 +758,8 @@ describe("the seat seam: the factory comes from the binding (W1 S4)", () => {
               throw new Error("the installed program's sign-in has no Pi runtime");
             },
             binding: () => ({ via: "antigravity-login" }),
+            pinnedAccount: (providerId) =>
+              providerId === account.providerId ? account.id : undefined,
           },
           settings: store,
           quota: { latest: () => undefined },

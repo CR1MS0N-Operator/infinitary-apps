@@ -1,5 +1,29 @@
 ---
-source: 6298f79a1d1c8bf2
+source:
+  start:
+    "989446edf4bba757"
+  "#what-you-need":
+    "d78ccea7d31cbdb1"
+  "#1-install-infinitary":
+    "a8986359157edc55"
+  "#2-start-it":
+    "06c78753821318b5"
+  "#3-let-your-other-computer-in":
+    "c72bf6daf023e320"
+  "#4-make-a-link":
+    "fc29f647be5f206e"
+  "#5-join-from-your-other-computer":
+    "f6f020334a5a6d56"
+  "#6-connect-a-subscription":
+    "303332e2e33e7a8c"
+  "#if-your-other-computer-already-has-a-first-mate":
+    "aea009c1af082418"
+  "#update-it":
+    "46c844f4a66cc1c1"
+  "#stop-it":
+    "410b23e22dddaa67"
+  "#when-something-goes-wrong":
+    "c13851b777e93360"
 title: Ein Computer ohne Bildschirm
 description: Starte Infinitary per Befehl auf einem Linux-Server oder einem anderen Computer, an dem niemand sitzt, damit dein erster Offizier dort lebt, und steuere ihn von deinem Mac, Linux-Computer oder Windows-PC aus.
 ---
@@ -19,7 +43,7 @@ Es braucht vier Schritte auf dem Computer ohne Bildschirm, dann zwei auf deinem 
 
 ## Was du brauchst {#what-you-need}
 
-- **Einen Linux-Computer mit x64-Prozessor und systemd**, etwa mit Ubuntu oder Fedora.
+- **Einen Linux-Computer mit x64- oder ARM64-Prozessor und systemd**, etwa mit Ubuntu oder Fedora.
   Unter Ubuntu 24.04 oder 26.04 und unter Fedora bringt das Paket alles andere mit, was Infinitary dort braucht.
 - **Ein gewöhnliches Konto dort, nicht root.**
   Melde dich für jeden der folgenden Schritte per SSH bei diesem Konto an.
@@ -46,7 +70,7 @@ sudo apt install ./infinitary-*.deb
 Unter Fedora installierst du die .rpm-Datei genauso, mit `sudo dnf install ./infinitary-*.rpm`.
 Das Paket installiert auch git und Xvfb, die Infinitary dort zum Laufen braucht.
 
-Auf einem anderen x64-Linux-System lädst du das AppImage herunter und erlaubst ihm mit `chmod +x`, zu laufen.
+Auf einem anderen x64- oder ARM64-Linux-System lädst du das AppImage herunter und erlaubst ihm mit `chmod +x`, zu laufen.
 Es braucht installiertes git, Xvfb und FUSE 2 sowie Bibliotheken, die ein Desktop hat und einem Server oft fehlen, etwa GTK 3.
 Wo diese Seite `infinitary` sagt, tipp stattdessen den Pfad der AppImage-Datei ein.
 

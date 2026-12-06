@@ -173,6 +173,7 @@ They hang off the frozen `window.infinitary.models` namespace; the top-level key
 ## The uses
 
 `DECISION_USES` in `src/shared/decisionUses.ts` is the one list of the ways Infinitary asks a decision model a question; the Uses list in Settings draws from it alone.
+Settings words each row from the catalog in the window's language (`DecisionsGroup.tsx`), and each entry's English name, reads line and disclosure are the same catalog messages in English.
 Each entry has a kind:
 
 - `always-on`: Infinitary needs it to work; its switch shows on and locked (task classification).
@@ -242,10 +243,10 @@ Neither a receipt nor a draft offer is an active direction.
 
 `CorrectionCases` exposes bounded inspection, exact project offers, verified saving recovery and agent-declared affected-work guidance through `correction_case`.
 Its ordinary first-mate card has its own operation row and never changes the original task's approval or merge controls.
-A keep choice resolves the card normally but leaves that operation pending until the existing direction writer's exact identifier, wording, scope and revision read back successfully.
+A keep choice resolves the card normally but leaves that operation pending until the existing direction writer's exact identifier, wording, scope, revision and heard mark read back successfully.
 The selected-case wake carries the recovery pointer across a quit before saving; readback also handles a quit after saving and before confirmation.
-It goes out once per chosen offer; when the first mate's turn on it ends without the save landing, the sweep asks once more, as its own retry, and never again.
-A different revision that landed meanwhile is not asked about again; it waits on the first mate's new offer.
+It goes out once per chosen offer; when the first mate's turn on it ends without a heard save landing, the sweep asks once more, as its own retry, and never again.
+An unheard save with matching wording stays pending, its expected revision is advanced to that revision so the sweep asks once more for a cited revise, and no kept confirmation is posted until a heard revision lands; a different wording that landed meanwhile is not asked about again and waits on the first mate's new offer.
 A chosen instruction the first mate cannot save ends through `ignore` with a reply.
 The captain's Keep already took the offer card off the stack, so the reply also goes where a kept confirmation goes, the card or task they replied on, and into the feed.
 A Keep on wording no offer recorded, such as a card revised outside `offer`, can never be read back: unless a written keep request already holds the operation, the card resolves like any first-mate card and the case ends.
@@ -332,20 +333,37 @@ Moved verbatim from `AGENTS.md` on 2026-09-24; `docs/README.md` lists this page.
 
 ## Decision models from a provider
 
-Settings → Intelligence → Models → Decisions offers **Use a decision model from** a provider for each enabled, signed-in account of that provider whose Pi catalog lists a choice-capable decision model.
+Settings → Intelligence → Models → Decisions offers **Use a decision model from** a provider for each enabled, signed-in account of that provider whose Pi catalog lists a System One decision model (`DECISION_PROVIDERS`).
 Today that is OpenRouter (FI3-505) and OpenCode Go.
-The picker lists the provider's choice-capable models from Pi's classifier catalog with maker and dollars per million input tokens; output is free.
+The picker lists every System One model in the provider's Pi classifier catalog, grouped under its maker, makers A to Z, a family's Latest alias (an id starting `~`) first and then by name, each row reading the model and dollars per million input tokens; output is free.
+The maker is the catalog name's `Maker: ` prefix (`LiquidAI: d1` reads LiquidAI); for an OpenCode Go row without one, the prefix of the wrap's entry of the same id ("OpenCode Go", below); else the id's owner segment, else the provider's name.
+The list scrolls like the "Use a specific model" picker, and every row is a button reached from the keyboard.
 These classifiers never appear in the chat model board or "Use a specific model".
 TypeSafe Jev and its separate key form remain.
 
 The accepted direction A uses `ModelRuntime.classify()` behind `src/core/pi/decisionModels.ts` (`classifyWithProvider`), with the account selected by the same `AccountSelector` as work.
 Pi owns and resolves that account's credential; the app neither reads it nor adds a second transport.
-The catalog's classifier type alone does not say which question types a model accepts, so `CHOICE_MODELS` keeps the established choice-capable IDs per provider, with each model's maker, intersected with Pi's catalog.
-A model joins `CHOICE_MODELS` when its provider says it answers a choice, with no scoring run first, the way a subscription's chat models are offered.
-Span's three yes/no-only models and unknown choice capabilities are excluded.
+The catalog's classifier type alone does not say which question types a model accepts, so a picked model is asked one test question before it answers anything ("The test question" below).
+No list of choice-capable models is kept: a model the provider's Pi catalog lists is offered, and a new one arrives with the Pi update that lists it.
 
-The first selection opens the consent dialog naming the model, its maker, the provider and the cost (`providerDecisionConsent()`): a subscription's call counts against its allowance at the model's list price, and an account with an API key pays that price.
-**Turn on** persists `{ kind: "provider", provider, model }` and the current approval screen in the provider's own egress entry, so each provider has its own approval.
+### The test question
+
+Picking a provider's model, after the consent dialog when the provider is not yet approved, asks that model one fixed test question (`src/core/decisions/decisionCheck.ts`) on the account work would use, through `ProviderDecisionModel` and bounded at 15 seconds.
+Its question and state are fixed English words that carry nothing of the person's; it proves only that the model answers a choice, never how well, so no answer is scored.
+`DecisionModels.setSettings` saves the pick only when the answer is a choice among the options with a finite confidence in [0, 1], the test every provider answer already meets.
+So a provider's decision model becomes the answerer only after its test question came back a choice; a write that keeps the pick already saved asks nothing.
+A refusal leaves everything as it was: a 4xx other than 401, 402, 403, 408 or 429 (reason `refused`), or a 200 whose answer is not a choice (`schema`).
+The model is then marked "can't answer Infinitary's questions" in the picker on this home, in the settings row `decision-refusals`, a row of its own so an older build reading the `decisions` row never meets a field it does not know; a later test question that comes back a choice clears the mark, and picking a marked model asks again.
+A model that cannot be reached also leaves everything as it was and is never marked: a timeout, OpenRouter's 408 request timeout included, a refused sign-in (401), no credit (402), 403, a rate limit (429), an overload (529) or a network failure.
+The picker stays open and says why in one line (`decisionCheckLine`), and says "Asking … one test question" while the question is out.
+A later write the person makes while the question is out wins, and a pick that passes saves only the answerer and its provider's approval onto the row as it then stands.
+The call's burn lands in `usage_events` under the purpose `decision-check`, at the cost the reply states.
+The consent dialog's Shared row says that turning the model on asks it one test question with none of the person's words.
+The set call answers with the outcome as the provider row's `check` and each refused model's `refused: true` (contract change `decision-checks`); a view from before reads neither and sees the setting unchanged after a refusal.
+The first mate's decision model setting goes through the same call, so its pick is checked the same way.
+
+The first selection opens the consent dialog naming the model, its maker, the provider, the test question and the cost (`providerDecisionConsent()`): a subscription's call counts against its allowance at the model's list price, and an account with an API key pays that price.
+**Turn on** asks the test question and, once it comes back a choice, persists `{ kind: "provider", provider, model }` and the current approval screen in the provider's own egress entry, so each provider has its own approval.
 A saved `{ kind: "openrouter", model }`, which earlier versions wrote, is read as provider `openrouter`, and the next write saves it in the new shape (`currentDecisions()`).
 Later model changes within a provider keep its approval; choosing a model never raises an older approval.
 Returning to auto preserves consent and the pick may be restored without a second note.
@@ -353,7 +371,7 @@ Signing out hides the provider's choice and uses the adapter; signing in restore
 A fresh installation has neither pick nor consent and sends no decision call.
 
 `ProviderDecisionModel` withholds the abstention and requires a recognized choice plus a finite confidence in [0, 1].
-Below 0.6 it returns the consumer's abstention; missing confidence, malformed answers, errors, no credit and rate limits use the existing adapter fallback, with the reason in the task record, never a card.
+Below 0.6 it returns the consumer's abstention; missing confidence, malformed answers, refusals, errors, no credit and rate limits use the existing adapter fallback, with the reason in the task record, never a card.
 Runtime construction and the request together are bounded to 15 seconds and honor caller cancellation.
 A reply past 64 KB, an answer or a refusal, is `oversized` and the adapter answers, as for Jev.
 The app reads the reply in Pi's request callback with the bounded reader Jev's transport uses: it is never read to the end, and Pi never parses it.
@@ -377,16 +395,17 @@ Hermetic tests use a stand-in System One server and fake account credentials, ne
 ### OpenRouter
 
 The address is `https://openrouter.ai/api/v1/systemone`, OpenRouter's System One equivalent of its alpha Decisions API.
-The Pi 1.5.0 catalog offers seven decision models there: Jev 1.13, Jev latest, Kev 4B, Solar Decide, Mercury Decide (free), Tev1 4B Experimental and OpenAI's GPT-6 Luna Decisions.
-Liquid D1 is not currently in that catalog.
+The Pi 1.8.0 catalog lists 48 decision models there from 18 makers, LiquidAI's d1 family and Respan's yes/no-only Span models among them, and Decisions offers all of them.
 `INFINITARY_OPENROUTER_DECISIONS_BASE_URL` redirects only this classifier's request address inside Pi's request callback in unpackaged dev/e2e runs; packaged builds ignore it.
 
 ### OpenCode Go
 
 OpenCode Go serves decision models at `https://opencode.ai/inference/go/systemone/v1` under the same Go key as its chat models, and each call counts against the Go allowance at list price.
-Pi 1.5.0 lists none for its opencode-go provider, so `src/core/pi/openCodeGoDecisions.ts` wraps that provider the way Amazon Bedrock's is wrapped: it adds Jev 1.14 ($0.042 per million input tokens), GPT-6 Luna Decision and Gemini Decision 1 (each $0.10), as OpenCode's own model list names and prices them, and the System One call.
-A decision model Pi lists for opencode-go, from its bundled list or the pi.dev catalog, replaces the wrap's entry of the same id, and the wrap keeps adding the System One call until Pi's own provider can classify; it is deleted with the Pi update whose provider classifies.
-Decisions offers all three; `CHOICE_MODELS` lists them.
+Pi 1.8.0's opencode-go provider lists Jev 1.14 ($0.042 per million input tokens), GPT-6 Luna Decision and Gemini Decision 1 (each $0.10) and makes the System One call itself.
+`src/core/pi/openCodeGoDecisions.ts` wraps that provider the way Amazon Bedrock's is wrapped, adding the same three models and the call, but only for a provider that cannot classify; Pi 1.8.0's can, so the wrap returns it unchanged until the wrap is deleted.
+A decision model Pi lists for opencode-go, from its bundled list or the pi.dev catalog, replaces the wrap's entry of the same id.
+Pi 1.8.0 names them without their maker, so Decisions takes each one's maker from the wrap's name of the same id (`TypeSafe: Jev 1.14`).
+Decisions offers all three.
 `INFINITARY_OPENCODE_GO_DECISIONS_BASE_URL` redirects Go's decision address in unpackaged dev/e2e runs, and the e2e launcher points it at a closed port so no journey reaches OpenCode.
 
 ### Learned charge facts

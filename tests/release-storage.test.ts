@@ -1,12 +1,15 @@
 import { createHash } from "node:crypto";
-import { readFileSync } from "node:fs";
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
 import type { AddressInfo } from "node:net";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import {
   parsePointer,
   publicDigest,
+  publishDownloads,
   publishSnapshot,
   READ_PATIENCE,
   ReleaseStorage,
@@ -396,6 +399,112 @@ describe("unsigned public read-back", () => {
       expect(clock).toBe(READ_PATIENCE.patienceMs);
     } finally {
       await site.close();
+    }
+  });
+});
+
+// INF-9670: the release uploads its download files to Cloudflare at once rather than one after
+// another, and a file that fails leaves every other file to finish, so a rerun keeps what landed.
+describe("publishing a release's downloads", () => {
+  const version = "0.8.15-alpha.130";
+  const downloadBase = "https://downloads.example.test/";
+  const [zip, ...rest] = [
+    "Infinitary-0.8.15-alpha.130-universal.zip",
+    "Infinitary-0.8.15-alpha.130-universal.dmg",
+    "Infinitary-0.8.15-alpha.130-x64-setup.exe",
+    "infinitary_0.8.15-alpha.130_amd64.deb",
+  ] as const;
+  const names = [zip, ...rest];
+  const keyOf = (name: string) => `releases/v${version}/${name}`;
+  const release = (count: number) => {
+    const folder = mkdtempSync(join(tmpdir(), "publish-downloads-"));
+    const files = names.slice(0, count).map((name) => {
+      writeFileSync(join(folder, name), bytes);
+      return join(folder, name);
+    });
+    return { files, done: () => rmSync(folder, { recursive: true, force: true }) };
+  };
+  /** The download site serving exactly what the storage holds, as the public read-back sees it. */
+  const siteOf =
+    (objects: Map<string, { bytes: Buffer }>, resumedAt: (key: string) => number[] = () => []) =>
+    async (url: URL) => {
+      const key = decodeURIComponent(url.pathname.slice(1));
+      const held = objects.get(key);
+      if (!held) throw new Error(`Public download unavailable (404): ${url.pathname}`);
+      return {
+        sha256: createHash("sha256").update(held.bytes).digest("hex"),
+        resumedAt: resumedAt(key),
+      };
+    };
+
+  it("starts every file's upload before any file's sidecar, and reports each file in file order", async () => {
+    const f = releaseStorageFixture();
+    const { files, done } = release(names.length);
+    try {
+      const results = await publishDownloads(
+        f.storage,
+        { version, files, downloadBase },
+        { read: siteOf(f.objects, (key) => (key === keyOf(zip) ? [4096] : [])) },
+      );
+      expect(
+        f.calls
+          .slice(0, names.length)
+          .map((call) => `${call.method} ${call.key}`)
+          .sort(),
+      ).toEqual(names.map((name) => `PUT ${keyOf(name)}`).sort());
+      expect(results.map((result) => result.key)).toEqual(names.map(keyOf));
+      expect(results.map((result) => ("size" in result ? result.size : null))).toEqual(
+        names.map(() => bytes.length),
+      );
+      expect(results.map((result) => ("resumedAt" in result ? result.resumedAt : null))).toEqual([
+        [4096],
+        [],
+        [],
+        [],
+      ]);
+      for (const name of names)
+        expect(f.objects.get(`${keyOf(name)}.sha256`)?.bytes.toString()).toBe(
+          `${sha256}  ${name}\n`,
+        );
+    } finally {
+      done();
+    }
+  });
+
+  // Bounded check: every subset of failing files, for releases of one to four files. A file fails
+  // the way a rerun with changed bytes does: storage already holds different bytes under its key.
+  it("lets every other file finish and names exactly the files that failed", async () => {
+    for (let count = 1; count <= names.length; count += 1) {
+      for (let failing = 0; failing < 2 ** count; failing += 1) {
+        const f = releaseStorageFixture();
+        const fails = (index: number) => (failing >> index) & 1;
+        names.slice(0, count).forEach((name, index) => {
+          if (fails(index))
+            f.objects.set(keyOf(name), { bytes: Buffer.from("other bytes"), etag: '"other"' });
+        });
+        const { files, done } = release(count);
+        try {
+          const results = await publishDownloads(
+            f.storage,
+            { version, files, downloadBase },
+            { read: siteOf(f.objects) },
+          );
+          expect(results.map((result) => result.key)).toEqual(names.slice(0, count).map(keyOf));
+          results.forEach((result, index) => {
+            const name = names[index] ?? "";
+            if (fails(index)) {
+              expect(result.error).toBe(`Published bytes never change: ${keyOf(name)}`);
+              expect(f.objects.has(`${keyOf(name)}.sha256`)).toBe(false);
+            } else {
+              expect(result.error).toBeUndefined();
+              expect(f.objects.get(keyOf(name))?.bytes.equals(bytes)).toBe(true);
+              expect(f.objects.has(`${keyOf(name)}.sha256`)).toBe(true);
+            }
+          });
+        } finally {
+          done();
+        }
+      }
     }
   });
 });

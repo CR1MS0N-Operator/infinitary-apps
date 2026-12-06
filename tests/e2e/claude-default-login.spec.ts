@@ -4,7 +4,7 @@ import { SUBSCRIPTIONS_WORDS } from "../../src/renderer/src/settings/subscriptio
 import { scratchDir } from "../helpers/scratchDirs";
 import { seedAccountRegistry, seedAccountStore } from "./accountFixtures";
 import { launchApp } from "./launch";
-import { writeMockClaudeClient } from "./mockClaudeClient";
+import { claudeOwnFolderHome, writeMockClaudeClient } from "./mockClaudeClient";
 import { starterFor } from "./starters";
 
 /**
@@ -44,6 +44,9 @@ test("a missing Claude login keeps the gate up and offers Sign in, never a sign-
   seedDisconnectedClaude(userDataDir);
   const app = await launchApp({
     userDataDir,
+    // The account has its own folder, as every account connected since each
+    // kept one does, and no login is in it.
+    prepareHome: claudeOwnFolderHome(userDataDir, { signedIn: false }),
     env: { INFINITARY_CLAUDE_CLI: writeMockClaudeClient(join(userDataDir, "bin")) },
   });
   try {

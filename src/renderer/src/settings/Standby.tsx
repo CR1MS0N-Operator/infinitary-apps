@@ -123,7 +123,7 @@ export function StandbyQuestion({
         ? {
             view: "settings",
             settingsSection: "subscriptions",
-            pendingDeviceSignIn: { deviceId: device.id, providerId: to.providerId },
+            accountArrival: { group: device.id, providerId: to.providerId },
           }
         : {
             view: "settings",

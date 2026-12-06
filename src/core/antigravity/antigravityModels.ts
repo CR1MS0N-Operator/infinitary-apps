@@ -1,13 +1,13 @@
 import { ANTIGRAVITY_PROVIDER_ID } from "@shared/antigravity";
 import type { ReasoningCapabilities } from "@shared/modelSlots";
 import type { CatalogReader, ServedModel } from "../models/servedModels";
-import { isGeminiModel, type OfferedModel } from "./acpReading";
+import { isOfferedAntigravityModel, type OfferedModel } from "./acpReading";
 
 /**
  * Infinitary's shipped Antigravity catalog (docs/model-lists.md): what an
- * Antigravity account serves until one of its sessions has named the
- * models the program offers this sign-in, and again whenever that list is
- * not in hand. Gemini models only (INF-3776, kept by INF-7957): Google's
+ * Antigravity account serves until a session or the offer check has named
+ * the models the program offers this sign-in, and again whenever that list
+ * is not in hand. Gemini models only (INF-3776, kept by INF-7957): Google's
  * ACP page offers its other models only to the editors it lists. The program names a model by its family in its model
  * choice and sets the thinking level apart, so ids carry no level.
  *
@@ -42,24 +42,34 @@ export function antigravityReasoningCapabilities(): ReasoningCapabilities {
 }
 
 /**
- * The models each account's sessions found the program offering, Gemini
- * only. A session hands them over when its conversation opens, so the list
- * is the program's own answer on that sign-in; nothing starts the program
- * just to ask (docs/antigravity-client.md, "The model list").
+ * The models the program last offered each account, Gemini only. A session
+ * hands them over when its conversation opens, as does the background offer
+ * check, which opens a session with no prompt (`AntigravityHome.checkOffers`),
+ * so the list is the program's own answer on that sign-in
+ * (docs/antigravity-client.md, "The model list").
  */
 export class AntigravityOffers {
   private readonly offered = new Map<string, ServedModel[]>();
+  private readonly heard = new Map<string, number>();
+
+  constructor(private readonly now: () => number = Date.now) {}
 
   /** Keeps what a session saw; true when it changed what the account offers. */
   note(accountId: string, models: readonly OfferedModel[]): boolean {
     const gemini = models
-      .filter(isGeminiModel)
+      .filter(isOfferedAntigravityModel)
       .map((model) => ({ id: model.id, name: model.name }));
     if (gemini.length === 0) return false;
+    this.heard.set(accountId, this.now());
     const before = this.offered.get(accountId);
     if (before && sameModels(before, gemini)) return false;
     this.offered.set(accountId, gemini);
     return true;
+  }
+
+  /** When the program last named this account's offers, changed or not. */
+  heardAt(accountId: string): number | undefined {
+    return this.heard.get(accountId);
   }
 
   /** The runtime read: the last list a session named, else nothing to read yet. */

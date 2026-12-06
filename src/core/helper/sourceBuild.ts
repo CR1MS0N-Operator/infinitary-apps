@@ -23,17 +23,18 @@ import { findOnPath } from "../userBin";
 import { atUtilityQos } from "../utilityQos";
 import {
   type BackgroundContext,
-  type Launcher,
   readInstalled,
   reloadInBackground,
   rewriteInBackground,
 } from "./background";
 import { homeDialOptions } from "./route";
+import type { Launcher } from "./serviceLifecycle";
 import {
   beginTrial,
   putBack,
   setAside,
   setAsidePath,
+  trialInProgress,
   trialWatchOf,
   watchTrial,
 } from "./updateTrial";
@@ -237,6 +238,7 @@ async function getSource(
 export async function buildSourceHere(options: SourceBuildOptions): Promise<SourceBuilt> {
   const { dataDir, commit, log } = options;
   if ((options.platform ?? hostPlatform()) !== "darwin") return { failed: "system" };
+  if (trialInProgress(dataDir)) return { failed: "keep" };
   const installed = readInstalled(dataDir);
   const background = options.background;
   if (!background || !("launchctl" in background.context) || !installed.service)

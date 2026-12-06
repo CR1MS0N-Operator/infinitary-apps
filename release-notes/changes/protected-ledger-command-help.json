@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "protected-ledger-command-help",
+      "reason": "Internal test-only repo rule moving two protected sentences and three ledger entries in tests/crewmate-fixed-context.test.ts to read from AXI command help; changes nothing a person using the app sees."
+    }
+  ]
+}

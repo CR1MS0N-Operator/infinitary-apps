@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "approved-stack-batch",
+      "kind": "improvement",
+      "area": "projects",
+      "title": "An approved change can stay on its branch when the change under it moves",
+      "body": "When one approved change builds on another, your batch can keep both approvals and apply just the later change. It does so only when Git confirms that the earlier change stayed the same on its new base and the later change still fits the batch.",
+      "noPicture": "The change affects batch assembly and whether the crewmate needs to rebuild, not the controls or layout.",
+      "noDocsSite": "The Projects page already describes approval order, one commit per change and checks on the combined batch; none of those steps changes.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

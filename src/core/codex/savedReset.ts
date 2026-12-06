@@ -299,14 +299,17 @@ async function signIn(
     bridge.signal?.addEventListener("abort", cancel, { once: true });
     cleanups.push(() => bridge.signal?.removeEventListener("abort", cancel));
   });
-  bridge.notify({
+  const notice = {
     providerId: use.providerId,
     accountId: use.accountId,
-    kind: "auth_url",
+    kind: "auth_url" as const,
     message: m.accountsSavedResetSignInNotice({ account: use.account }),
     url: authUrl,
+  };
+  bridge.notify(notice);
+  void bridge.openExternal(authUrl).catch(() => {
+    bridge.notify({ ...notice, openFailed: true });
   });
-  void bridge.openExternal(authUrl).catch(() => {});
   const redirect = loopbackRedirect(authUrl);
   if (redirect) void pasteBack(bridge, use, redirect, () => done);
   try {

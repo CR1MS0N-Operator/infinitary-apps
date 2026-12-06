@@ -23,12 +23,14 @@ name: Batch checks
 #
 # The batch stops at its first code-check failure (the captain's pick on
 # INF-3925), and once a confirm fails again on the test files it named (the
-# captain's pick on INF-5113): the watch job reads this run until every other
-# job ended, and on either failure a stop job per sweep job and per Windows
-# job enters that job's own concurrency group with cancel-in-progress and
-# cancels it, and the stopped job then fails naming what failed, so the batch
-# ends failed minutes after it did with one red line of its own that points
-# at the real failure (scripts/batch-stop.mjs). A confirm that failed before
+# captain's pick on INF-5113, revised on INF-9435 to let Linux lanes finish):
+# the watch job reads this run while a failure can still cancel work. On failed
+# code checks, a stop job per sweep job and per Windows job enters that job's
+# own concurrency group with cancel-in-progress and cancels it; on a failed
+# confirm, only the Mac and Windows jobs are stopped so the Linux test and
+# journey lanes finish. The stopped job then fails naming what failed, so the
+# batch ends failed with one red line of its own that points at the real
+# failure (scripts/batch-stop.mjs). A confirm that failed before
 # it ran a test file, its failed job's log naming none, never stops it. The
 # critical path, the startup fixtures, the release notes check and the
 # confirms end in a few minutes and run on. The stops and the stopped job
@@ -130,7 +132,7 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           ref: ${{ inputs.head }}
-      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
         with:
           name: regenerated-phone-files
           path: ${{ runner.temp }}/regenerated
@@ -164,7 +166,7 @@ jobs:
   batch:
     needs: regenerate
     if: ${{ needs.regenerate.outputs.changed == 'false' }}
-    name: ${{ format('{0} · Read the batch for Mac allocation recovery', inputs.trigger) }}
+    name: ${{ format('{0} · Read the batch', inputs.trigger) }}
     runs-on: ubuntu-24.04
     outputs:
       tree: ${{ steps.read.outputs.tree }}
@@ -204,6 +206,7 @@ jobs:
       hosted: true
       fleet_tests: true
       mac_runner: ${{ fromJSON(vars.MAC_QUEUES || '{}').release_split || '' }}
+      native_runner: &batch-native ${{ fromJSON(vars.MAC_QUEUES || '{}').release_split || fromJSON(vars.MAC_QUEUES || '{}').split || '' }}
       confirm: true
 
   read-mac-retry:
@@ -240,7 +243,9 @@ jobs:
 
   mac-retry:
     needs: read-mac-retry
-    if: ${{ needs.read-mac-retry.outputs.lanes != '' && needs.read-mac-retry.outputs.lanes != '[]' }}
+    # Without a status function GitHub reads this as success() && ..., which
+    # fails because the sweep before the reading did not pass.
+    if: ${{ !cancelled() && needs.read-mac-retry.outputs.lanes != '' && needs.read-mac-retry.outputs.lanes != '[]' }}
     name: ${{ format('{0} · Hosted Mac allocation retry', inputs.trigger) }}
     uses: ./.github/workflows/verify.yml
     with:
@@ -250,7 +255,8 @@ jobs:
       all_journeys: true
       hosted: true
       mac_runner: ${{ fromJSON(vars.MAC_QUEUES || '{}').release_split || '' }}
-      batch_retry_lanes: ${{ needs.read-mac-retry.outputs.lanes }}
+      native_runner: *batch-native
+      lanes: ${{ needs.read-mac-retry.outputs.lanes }}
 
   # The critical path (INF-2507; docs/testing.md, "The critical path") on the
   # batch's version, in a job of its own, so the batch's check runs it
@@ -344,7 +350,7 @@ jobs:
       trigger: ${{ inputs.trigger }}
       ref: ${{ inputs.head }}
 
-  # Reads this run until every other job ended, and names a stop: the
+  # Reads this run while a failure can still cancel work, and names a stop: the
   # sweep's code checks failed, or a confirm failed again on the test files
   # it named. It never fails the batch itself: a watch that cannot read the
   # run leaves the batch to run on. Its output `attempt` is the run attempt
@@ -353,8 +359,7 @@ jobs:
   watch:
     needs: batch
     name: ${{ format('{0} · Watch for a stop', inputs.trigger) }}
-    # A reading every half minute for as long as the batch runs, about 40
-    # minutes, so it takes a kind of its own, which the project's home sends
+    # A reading every half minute on a kind of its own, which the project's home sends
     # to the PC's Linux places, leaving GitHub's Linux machines to the
     # batch's checks (docs/public-ci.md, "The project's own Linux jobs").
     # Only this project's own batch branches reach this file.
@@ -379,11 +384,14 @@ jobs:
             const {watch} = await import(pathToFileURL(`${process.env.GITHUB_WORKSPACE}/scripts/batch-stop.mjs`).href);
             await watch({github, context, core});
 
-  # After failed code checks or a confirm that failed again: each sweep job's own concurrency group
-  # (verify.yml's lanes and test groups, source-journeys.yml's journey
-  # groups) and each Windows job's (windows.yml's build and check), entered with cancel-in-progress, which cancels that job, queued
-  # or running. Each stop passes, so the stops add no red line of their own
-  # beside the real failure; the stopped job below holds the batch failed.
+  # After failed code checks: every sweep job's own concurrency group
+  # (verify.yml's lanes and test groups, source-journeys.yml's journey groups)
+  # and both Windows jobs' (windows.yml's build and check), entered with
+  # cancel-in-progress, which cancels each job still queued or running. After a
+  # confirm that failed again: only the Mac lanes and Windows jobs, so the
+  # Linux test and journey lanes finish (INF-9435). Each stop passes, so the
+  # stops add no red line of their own beside the real failure; the stopped job
+  # below holds the batch failed.
   # Only on this attempt's watch: a stop an earlier attempt read would enter
   # this attempt's groups and cancel the checks it runs again.
   stop:
@@ -393,34 +401,11 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        job:
-          - verify-lane-mac
-          - verify-lane-parallel
-          - verify-lane-parallel-1
-          - verify-lane-parallel-2
-          - verify-lane-parallel-3
-          - verify-lane-parallel-4
-          - verify-lane-desktop-1
-          - verify-lane-desktop-2
-          - verify-tests-Unit tests-1
-          - verify-tests-Unit tests-2
-          - verify-tests-Unit tests-3
-          - verify-tests-Integration tests-1
-          - verify-tests-Integration tests-2
-          - verify-tests-Environment checks-1
-          - verify-tests-Environment checks-2
-          - verify-tests-Browser tests-1
-          - journeys-full-source-parallel-1
-          - journeys-full-source-parallel-2
-          - journeys-full-source-parallel-3
-          - journeys-full-source-parallel-4
-          - journeys-full-source-parallel-5
-          - journeys-full-source-parallel-6
-          - journeys-full-source-desktop-1
-          - journeys-full-source-desktop-2
-          - journeys-full-source-desktop-3
-          - windows-build
-          - windows-check
+        job: >-
+          ${{ fromJSON(format('[{0}{1}]',
+            '"verify-lane-mac","verify-lane-parallel","verify-lane-parallel-1","verify-lane-parallel-2","verify-lane-parallel-3","verify-lane-parallel-4","verify-lane-desktop-1","verify-lane-desktop-2","windows-build","windows-check"',
+            needs.watch.outputs.stop != 'confirm' && ',"verify-tests-Unit tests-1","verify-tests-Unit tests-2","verify-tests-Unit tests-3","verify-tests-Integration tests-1","verify-tests-Integration tests-2","verify-tests-Environment checks-1","verify-tests-Environment checks-2","verify-tests-Browser tests-1","journeys-full-source-parallel-1","journeys-full-source-parallel-2","journeys-full-source-parallel-3","journeys-full-source-parallel-4","journeys-full-source-parallel-5","journeys-full-source-parallel-6","journeys-full-source-desktop-1","journeys-full-source-desktop-2","journeys-full-source-desktop-3","journeys-full-source-desktop-4","journeys-full-source-desktop-5","journeys-full-source-desktop-6"' || ''
+          )) }}
     concurrency:
       group: ${{ format('batch-stop-{0}-{1}-{2}', github.run_id, github.run_attempt, matrix.job) }}
       cancel-in-progress: true
@@ -455,7 +440,7 @@ jobs:
           STOP: ${{ needs.watch.outputs.stop }}
         run: |
           if [ "$STOP" = confirm ]; then
-            echo "::error title=A confirm failed again::${FAILED:-A confirm failed again}. Its own error lines say why; the batch stopped its other checks, which show as cancelled."
+            echo "::error title=A confirm failed again::${FAILED:-A confirm failed again}. Its own error lines say why; the batch stopped its Mac and Windows checks, which show as cancelled, while the Linux lanes finish."
           else
             echo "::error title=The code checks failed::${FAILED:-The code checks failed}. Their own error lines say why; the batch stopped its other checks, which show as cancelled."
           fi
@@ -483,11 +468,16 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           ref: ${{ inputs.head }}
-          # The failure reader and the job names it reads the run by.
+          # The failure reader, the job names it reads the run by, and the
+          # patience its reads wait out GitHub not answering with.
           sparse-checkout: |
             scripts/batch-failures.mjs
             scripts/batch-pull.mjs
+            scripts/github-patience.mjs
           sparse-checkout-cone-mode: false
+      # Each read waits out a server error or a lost connection, as each Linux
+      # test group's confirm does (verify.yml's linux-tests-confirm), so one
+      # slow answer from GitHub does not hold a batch whose tests passed.
       - id: read
         uses: actions/github-script@f28e40c7f34bde8b3046d885e986cb6290c5673b
         env:
@@ -495,6 +485,8 @@ jobs:
         with:
           script: |
             const {pathToFileURL} = require('node:url');
+            const {waitOutGitHub} = await import(pathToFileURL(`${process.env.GITHUB_WORKSPACE}/scripts/github-patience.mjs`).href);
+            waitOutGitHub(github, {log: core.info});
             const {failures} = await import(pathToFileURL(`${process.env.GITHUB_WORKSPACE}/scripts/batch-failures.mjs`).href);
             await failures({github, context, core, replaced: JSON.parse(process.env.REPLACED || '[]')});
 
@@ -527,7 +519,9 @@ jobs:
         with:
           ref: ${{ inputs.head }}
           path: Application Support/firstmate
-      - uses: ./Application Support/firstmate/.github/actions/batch-confirm
+      # The watch needs the matrix size before releasing a still-running Windows check.
+      - name: "Confirm failed files (matrix size: ${{ strategy.job-total }})"
+        uses: ./Application Support/firstmate/.github/actions/batch-confirm
         with:
           files: ${{ needs.failures.outputs.files }}
           platform: ${{ matrix.platform }}
@@ -553,9 +547,33 @@ jobs:
   mac-retry-proof:
     needs: [passed, mac-retry, read-mac-retry]
     if: ${{ !cancelled() && needs.passed.result == 'success' && needs.mac-retry.result == 'success' }}
-    name: ${{ format('{0} · Hosted Mac allocation recovered {1}', inputs.trigger, needs.read-mac-retry.outputs.replaced) }}
+    name: ${{ format('{0} · Hosted Mac allocation recovered {1} [infinitary-recovery]', inputs.trigger, needs.read-mac-retry.outputs.replaced) }}
     runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      actions: read
     steps:
-      - env:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ inputs.head }}
+          persist-credentials: false
+          sparse-checkout: |
+            scripts/batch-mac-retry.mjs
+            scripts/batch-pull.mjs
+            scripts/batch-stop.mjs
+            scripts/unplaced-jobs.mjs
+          sparse-checkout-cone-mode: false
+      - uses: actions/github-script@f28e40c7f34bde8b3046d885e986cb6290c5673b
+        env:
           REPLACED: ${{ needs.read-mac-retry.outputs.replaced }}
-        run: echo "The batch passed after replacing cancelled hosted Mac checks $REPLACED."
+        with:
+          script: |
+            const {pathToFileURL} = require('node:url');
+            const {recordMacRecovery} = await import(pathToFileURL(`${process.env.GITHUB_WORKSPACE}/scripts/batch-mac-retry.mjs`).href);
+            await recordMacRecovery({
+              github,
+              context,
+              core,
+              attempt: Number(process.env.GITHUB_RUN_ATTEMPT),
+              replaced: JSON.parse(process.env.REPLACED || '[]'),
+            });

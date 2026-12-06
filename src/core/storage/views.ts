@@ -82,6 +82,18 @@ const MODE_FROM_EVIDENCE =
 const MODE_FROM_COLUMN = "json_extract(t.delivery_json, '$.mode')";
 const PLACEMENT_TASK = "/* placement task */";
 
+/**
+ * A repository's rigor as new tasks take it, written in place of this marker
+ * when the views are made: the rigor its own `.infinitary/settings.json`
+ * applied over the saved column (docs/project-files.md, "Settings"), or, on
+ * a database migrating through the versions before that column, the saved
+ * column alone.
+ */
+// i18n-exempt: SQL, never shown
+const REPO_RIGOR = "/* repo rigor */";
+// i18n-exempt: SQL, never shown
+const RIGOR_WITH_FILE = "COALESCE(json_extract(file_settings_json, '$.settings.rigor'), rigor)";
+
 export const PUBLISHED_VIEWS: readonly PublishedView[] = [
   {
     name: "v_placements_v1",
@@ -326,7 +338,7 @@ LEFT JOIN tasks t ON t.id = d.task_id`,
   {
     name: "v_repos_v1",
     columns: ["id", "name", "kind", "delivery", "autonomy", "rigor"],
-    select: `SELECT id AS id, name AS name, kind AS kind, delivery AS delivery, autonomy AS autonomy, rigor AS rigor FROM repos`,
+    select: `SELECT id AS id, name AS name, kind AS kind, delivery AS delivery, autonomy AS autonomy, ${REPO_RIGOR} AS rigor FROM repos`,
   },
   {
     // Tool-call rankings (round 2 composition truth): one row per task and
@@ -544,6 +556,15 @@ export function createViews(db: SchemaReader): void {
   for (const view of publishedViews(db)) db.exec(viewSql(view));
 }
 
+/** Whether a column a view reads exists yet. */
+function hasColumn(db: SchemaReader, table: string, column: string): boolean {
+  return (
+    // i18n-exempt: SQL, never shown
+    db.prepare(`SELECT 1 FROM pragma_table_info('${table}') WHERE name = '${column}'`).all()
+      .length > 0
+  );
+}
+
 /** Whether a table a view reads exists yet (INF-1296 pieces 2 to 4). */
 function hasTable(db: SchemaReader, name: string): boolean {
   return (
@@ -582,6 +603,7 @@ function publishedViews(db: SchemaReader): PublishedView[] {
       )
       .replace(PLACEMENT_TABLE, executing ? "task_execution" : "tasks")
       .replace(PLACEMENT_TASK, executing ? "task_id" : "id")
+      .replace(REPO_RIGOR, hasColumn(db, "repos", "file_settings_json") ? RIGOR_WITH_FILE : "rigor")
       .replaceAll(DELIVERY_MODE, mode),
   }));
 }

@@ -4,7 +4,8 @@ import { reviewFindingSchema, reviewRiskSchema } from "./rigor";
 
 /** Careful's closed facts. Judgment belongs to the builder and reviewer, never a prose parser. */
 const words = z.string().trim().min(1).max(4000);
-const id = z.string().regex(/^[a-zA-Z0-9][a-zA-Z0-9_-]{0,63}$/);
+const ID_RE = /^[a-zA-Z0-9][a-zA-Z0-9_-]{0,63}$/;
+const id = z.string().regex(ID_RE);
 const head = z.string().regex(/^[a-f0-9]{40,64}$/);
 const revision = z.number().int().nonnegative();
 /** What each verdict means is said once, in the Careful prompt every builder and reviewer is served. */
@@ -42,6 +43,56 @@ export const validationObservationSchema = z.object({
   reason: words.optional(),
 });
 export type ValidationObservation = z.infer<typeof validationObservationSchema>;
+
+function formatBadEvidenceRef(
+  obsIndex: number,
+  refIndex: number,
+  ref: string,
+  ids: readonly string[],
+): string {
+  // i18n-exempt: served only to crewmates as a report tool refusal
+  const shape =
+    ref.includes("/") || ref.includes("\\")
+      ? "a file path"
+      : ref.includes(".")
+        ? "a file name"
+        : "not a valid evidence id";
+  // i18n-exempt: served only to crewmates as a report tool refusal
+  const available = ids.length ? `: ${ids.join(", ")}` : " (none declared)";
+  // i18n-exempt: served only to crewmates as a report tool refusal
+  return `observations[${obsIndex}].evidence[${refIndex}] ("${ref}") is ${shape}; it must name an evidence id from validation.evidence${available}.`;
+}
+
+/**
+ * Checks a raw validation run payload for observation evidence references that
+ * fail the id pattern (such as file paths or file names) before schema parsing,
+ * so the refusal lists the ids declared in validation.evidence.
+ */
+export function observationEvidenceRefRefusal(input: unknown): string | undefined {
+  if (!input || typeof input !== "object") return undefined;
+  const record = input as { kind?: unknown; observations?: unknown; evidence?: unknown };
+  if (record.kind !== "run" || !Array.isArray(record.observations)) return undefined;
+  const ids = Array.isArray(record.evidence)
+    ? record.evidence
+        .map((item) =>
+          item && typeof item === "object" && typeof (item as { id?: unknown }).id === "string"
+            ? (item as { id: string }).id
+            : "",
+        )
+        .filter((item) => item.length > 0)
+    : [];
+  const problems: string[] = [];
+  for (const [obsIndex, obs] of record.observations.entries()) {
+    if (!obs || typeof obs !== "object") continue;
+    const refs = (obs as { evidence?: unknown }).evidence;
+    if (!Array.isArray(refs)) continue;
+    for (const [refIndex, ref] of refs.entries()) {
+      if (typeof ref === "string" && !ID_RE.test(ref))
+        problems.push(formatBadEvidenceRef(obsIndex, refIndex, ref, ids));
+    }
+  }
+  return problems.length ? problems.join(" ") : undefined;
+}
 export const validationEvidenceSourceSchema = z.object({
   id,
   path: words,
@@ -414,28 +465,79 @@ export function checkValidationRun(
     "scenarioRevision" | "observations" | "evidence" | "verdict" | "completion"
   >,
 ): string | undefined {
-  if (run.scenarioRevision !== state.scenarioRevision)
-    return "The scenario set changed; run the current scenarios.";
+  if (run.scenarioRevision !== state.scenarioRevision) {
+    const ids = state.scenarios.map((scenario) => scenario.id);
+    const list = ids.length ? `: ${ids.join(", ")}` : " (none)";
+    return `scenarioRevision is ${run.scenarioRevision}, and the current scenario revision is ${state.scenarioRevision} with ${ids.length} scenario${ids.length === 1 ? "" : "s"}${list}. Run the current scenarios and send scenarioRevision ${state.scenarioRevision}.`;
+  }
   const ids = new Set(state.scenarios.map((scenario) => scenario.id));
+  const observed = new Set(run.observations.map((item) => item.scenario));
   if (
     run.observations.length !== ids.size ||
-    new Set(run.observations.map((item) => item.scenario)).size !== ids.size ||
+    observed.size !== ids.size ||
     run.observations.some((item) => !ids.has(item.scenario))
-  )
-    return "Record one observation for every scenario, including ones that could not run.";
+  ) {
+    const missing = state.scenarios
+      .map((scenario) => scenario.id)
+      .filter((scenarioId) => !observed.has(scenarioId));
+    const unknown = [
+      ...new Set(
+        run.observations.map((item) => item.scenario).filter((scenarioId) => !ids.has(scenarioId)),
+      ),
+    ];
+    const seen = new Set<string>();
+    const duplicates = new Set<string>();
+    for (const item of run.observations) {
+      if (seen.has(item.scenario)) duplicates.add(item.scenario);
+      seen.add(item.scenario);
+    }
+    const parts: string[] = [];
+    // i18n-exempt: served only to crewmates as a report tool refusal
+    if (missing.length) parts.push(`missing ${missing.join(", ")}`);
+    // i18n-exempt: served only to crewmates as a report tool refusal
+    if (unknown.length) parts.push(`unknown ${unknown.join(", ")}`);
+    // i18n-exempt: served only to crewmates as a report tool refusal
+    if (duplicates.size) parts.push(`duplicate ${[...duplicates].join(", ")}`);
+    const expected = [...ids].join(", ") || "none";
+    // i18n-exempt: served only to crewmates as a report tool refusal
+    return `Record one observation for every scenario in revision ${state.scenarioRevision} (${expected}), including ones that could not run: ${parts.join("; ")}.`;
+  }
   const evidence = new Set(run.evidence.map((item) => item.id));
   if (evidence.size !== run.evidence.length) return "Evidence identities must be unique.";
+  const observationProblems: string[] = [];
   for (const observation of run.observations) {
-    if (observation.evidence.some((ref) => !evidence.has(ref)))
-      return "An observation names evidence that was not kept.";
+    const unkept = observation.evidence.filter((ref) => !evidence.has(ref));
+    if (unkept.length > 0) {
+      const kept = [...evidence];
+      // i18n-exempt: served only to crewmates as a report tool refusal
+      observationProblems.push(
+        `Observation for scenario ${observation.scenario} names evidence not kept in validation.evidence: ${unkept.join(", ")} (kept: ${kept.length ? kept.join(", ") : "none"}). Name kept evidence ids or add them to validation.evidence.`,
+      );
+    }
+    // i18n-exempt: served only to crewmates as a report tool refusal
     if (observation.result !== "untested" && observation.evidence.length === 0)
-      return "An executed result needs kept evidence.";
+      observationProblems.push(
+        `Observation for scenario ${observation.scenario} is an executed result and needs kept evidence.`,
+      );
     if (
       observation.result === "untested" &&
       (observation.live || !observation.reason || observation.attempted.length === 0)
-    )
-      return "An untested scenario needs attempted alternatives and a reason, never a live label.";
+    ) {
+      const problems: string[] = [];
+      // i18n-exempt: served only to crewmates as a report tool refusal
+      if (observation.live) problems.push("live is true (must be false)");
+      // i18n-exempt: served only to crewmates as a report tool refusal
+      if (!observation.reason) problems.push("reason is missing");
+      // i18n-exempt: served only to crewmates as a report tool refusal
+      if (observation.attempted.length === 0)
+        problems.push("attempted is empty (list at least one attempted alternative)");
+      // i18n-exempt: served only to crewmates as a report tool refusal
+      observationProblems.push(
+        `Untested observation for scenario ${observation.scenario} cannot be recorded: ${problems.join("; ")}. Set live false and give attempted alternatives and a reason.`,
+      );
+    }
   }
+  if (observationProblems.length > 0) return observationProblems.join(" ");
   return verdictContradiction(run.verdict, run, state.scenarios);
 }
 /** The required scenarios a run holds no live proof of, an accepted gap's among them. */
@@ -472,13 +574,25 @@ export function verdictContradiction(
     )
   )
     return "No running surface contradicts an executed result.";
+  const missing = unprovenRequired(run, scenarios).map((scenario) => scenario.id);
   if (
     verdict === "go" &&
-    (run.completion !== "complete" ||
-      scenarios.length === 0 ||
-      unprovenRequired(run, scenarios).length > 0)
-  )
-    return "Go requires completed live proof for every required scenario.";
+    (run.completion !== "complete" || scenarios.length === 0 || missing.length > 0)
+  ) {
+    const reasons: string[] = [];
+    // i18n-exempt: served only to agents as a report tool refusal
+    if (run.completion !== "complete")
+      reasons.push(`completion is ${run.completion} (must be complete)`);
+    // i18n-exempt: served only to agents as a report tool refusal
+    if (scenarios.length === 0) reasons.push("the plan has no scenarios");
+    // i18n-exempt: served only to agents as a report tool refusal
+    if (missing.length > 0)
+      reasons.push(
+        `this run lacks live proof for ${missing.length} required scenario${missing.length === 1 ? "" : "s"}: ${missing.join(", ")}`,
+      );
+    // i18n-exempt: served only to agents as a report tool refusal
+    return `Go requires completed live proof for every required scenario, but ${reasons.join("; ")}. Record verdict inconclusive until every required scenario has completed live proof.`;
+  }
   return undefined;
 }
 /** The scenarios a run was recorded against: its own plan revision, which a later plan may have replaced. */

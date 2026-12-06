@@ -11,9 +11,10 @@ import {
   validResourceMemory,
 } from "@shared/resources";
 import { hostPlatform } from "../platform";
+import { DiskBrake } from "./diskBrake";
 import type { DiskTaskFolders } from "./diskFolders";
-import type { VolumeRead } from "./diskVolumes";
-import { DiskWatch, type DiskWatchOptions } from "./diskWatch";
+import { DiskVolumeReader, type VolumeRead } from "./diskVolumes";
+import { DiskWatch, type DiskWatchOptions, diskPaths } from "./diskWatch";
 import { ProcessAttribution, type ProcessReading, processResources } from "./processResources";
 import { processRoots } from "./processRoots";
 import { folderOwners, readWorkingFolders } from "./workingFolders";
@@ -51,6 +52,7 @@ export class ResourceSampler {
   private sequence = 0;
   private readonly attribution = new ProcessAttribution();
   private readonly disk: DiskWatch | undefined;
+  private readonly brake?: DiskBrake;
   private pending: Promise<ResourceObservation> | undefined;
   private lastProcesses: ProcessReading[] | null = null;
   private processWindow: ProcessWindow | undefined;
@@ -66,12 +68,45 @@ export class ResourceSampler {
     | undefined;
 
   constructor(private readonly options: ResourceSamplerOptions = {}) {
-    this.disk = options.disk ? new DiskWatch(options.disk) : undefined;
+    const disk = options.disk;
+    this.disk = disk ? new DiskWatch(disk) : undefined;
+    // Mac only. A pause needs every open writer of the file, and on Linux a program
+    // that refuses to list its open files leaves that inventory incomplete.
+    if (disk?.pauses && hostPlatform() === "darwin") {
+      this.brake = new DiskBrake({ pauses: disk.pauses, tasks: () => this.diskTasks() });
+      const reader = new DiskVolumeReader(disk.discovery);
+      const attribution = new ProcessAttribution();
+      this.brake.start(
+        () => reader.read(diskPaths(disk.roots, this.diskTasks())),
+        async () => {
+          const tasks = this.diskTasks();
+          const processes = (await options.processes?.()) ?? [];
+          return {
+            processes,
+            owners: attribution.owners(
+              processes,
+              processRoots.read(),
+              processRoots.readGroups(),
+              await this.folderOwners(processes, tasks),
+            ),
+          };
+        },
+      );
+    }
   }
 
-  /** Simultaneous readers share one bounded window, not independent CPU baselines. */
-  read(receipt?: DiskReceipt): Promise<ResourceObservation> {
+  dispose(): void {
+    this.brake?.dispose();
+  }
+
+  /**
+   * Simultaneous readers share one bounded window, not independent CPU baselines.
+   * `fseventsd: false` neither reads the file change service nor reports its last reading.
+   */
+  read(receipt?: DiskReceipt, only?: { fseventsd: false }): Promise<ResourceObservation> {
     if (receipt?.epoch === this.epoch) this.disk?.acknowledge(receipt);
+    this.daemonWatched = only?.fseventsd !== false;
+    if (!this.daemonWatched) this.daemon = undefined;
     if (this.pending) return this.pending;
     const started = (this.options.now ?? (() => performance.now()))();
     const pending = this.sample()
@@ -168,15 +203,17 @@ export class ResourceSampler {
 
   private daemon?: { reading: FseventsdReading; at: number };
   private daemonInFlight = false;
+  private daemonWatched = true;
 
   private readDaemon(): void {
-    if (!this.options.fseventsd || this.daemonInFlight) return;
+    if (!this.options.fseventsd || !this.daemonWatched || this.daemonInFlight) return;
     this.daemonInFlight = true;
     void this.options
       .fseventsd()
       .then(
         (reading) => {
-          this.daemon = reading ? { reading, at: performance.now() } : undefined;
+          this.daemon =
+            reading && this.daemonWatched ? { reading, at: performance.now() } : undefined;
         },
         () => {
           this.daemon = undefined;
@@ -283,7 +320,7 @@ export class ResourceSampler {
         idle += after.idle - before.idle;
       }
       const fseventsd =
-        this.daemon && performance.now() - this.daemon.at < 90_000
+        this.daemonWatched && this.daemon && performance.now() - this.daemon.at < 90_000
           ? this.daemon.reading
           : undefined;
       this.cpuWindow = { epoch: this.epoch, start, end: at };

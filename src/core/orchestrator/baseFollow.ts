@@ -1,6 +1,6 @@
 import type { BatchRecord } from "@shared/batches";
 import { LEFT_OUT_WORDS } from "../batches/combine";
-import { versionsCarrying } from "../batches/line";
+import { builtOnVersions, versionsCarrying } from "../batches/line";
 import type { TaskRecord } from "../storage/taskRecords";
 import { TaskGraph } from "../tasks/taskGraph";
 import { TaskService } from "../tasks/taskService";
@@ -85,36 +85,57 @@ async function holds(repoDir: string, head: string, ancestor: string): Promise<b
 }
 
 /**
- * The versions of the part a task was built on, newest first, when a repair
- * names that part's newest approved version as its new base
- * (docs/task-graph.md, "Following the part under it"): the task's recorded
- * base, then the part's pushed versions. Undefined for any other new base.
+ * Every version an approved change of `record` may have been built on, as
+ * the record names them (docs/delivery-rigor.md, "Repairs"): the version of
+ * the part it was built on that it started on and that part's pushed
+ * versions, merged or not, and each batch or practice version its change
+ * was rebuilt on (`builtOnVersions`). Which one an approved head holds is
+ * git's to say (`approvedChangeBase`).
  */
-export function recordedBases(
+export function approvedBaseCandidates(
   tasks: TaskService,
   record: TaskRecord,
-  newBase: string,
-): string[] | undefined {
-  const base = newestBase(tasks, record);
-  if (!base || base.newest !== newBase.trim()) return undefined;
-  const pushed = (tasks.changeFor(base.task.id)?.versions ?? [])
-    .map((version) => version.head)
-    .reverse();
-  return [...new Set([base.from, ...pushed])];
+  repos?: { get(repoId: string): { batch?: BatchRecord } | undefined },
+): string[] {
+  const part = tasks.graph.startedOn(record);
+  const pushed = part
+    ? (tasks.changeFor(part.task.id)?.versions ?? []).map((version) => version.head).reverse()
+    : [];
+  const batch = record.repoId ? repos?.get(record.repoId)?.batch : undefined;
+  return [
+    ...new Set([
+      ...(part ? [part.head, ...pushed] : []),
+      ...(batch ? builtOnVersions(batch, record.id) : []),
+    ]),
+  ];
 }
 
 /**
  * The version an approved change was built on, which its own difference is
- * read from: the first of `recorded` the approved head builds on, for a part
- * built on another part's approved version, else where the approved head and
- * `newBase` meet.
+ * read from: the nearest of the `candidates` the approved head holds and
+ * where the approved head and `newBase` meet - the one each of the others
+ * is an ancestor of. Where the approved head and `newBase` meet stands
+ * alone when no candidate is held, or when two held ones are on separate
+ * lines, since no one of them is then the change's own base.
  */
 export async function approvedChangeBase(
   repoDir: string,
   approvedHead: string,
   newBase: string,
-  recorded: readonly string[] = [],
+  candidates: readonly string[] = [],
 ): Promise<string> {
-  for (const sha of recorded) if (await holds(repoDir, approvedHead, sha)) return sha;
-  return git(repoDir, ["merge-base", approvedHead, newBase]);
+  const meet = await git(repoDir, ["merge-base", approvedHead, newBase]);
+  const held: string[] = [meet];
+  for (const sha of candidates)
+    if (sha !== meet && (await holds(repoDir, approvedHead, sha))) held.push(sha);
+  for (const sha of held) {
+    let nearest = true;
+    for (const other of held)
+      if (other !== sha && !(await holds(repoDir, sha, other))) {
+        nearest = false;
+        break;
+      }
+    if (nearest) return sha;
+  }
+  return meet;
 }

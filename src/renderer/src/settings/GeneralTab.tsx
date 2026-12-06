@@ -19,7 +19,9 @@ import { thisDesktop } from "../design/core/desktop";
 import { isView } from "../devices/viewWords";
 import { purgedTasksText, YOUR_PANELS_WORDS } from "./generalWords";
 import { HomeUpdateRow } from "./HomeUpdateRow";
+import { KeptFilesRow } from "./KeptFilesRow";
 import { LocalSeatSection } from "./LocalSeatSection";
+import { OffPanelList } from "./OffPanelList";
 import { ResetRow } from "./ResetRow";
 import { SharingSection } from "./SharingSection";
 import { ROW_GAP, SECTION_GAP, SectionLabel, SettingRow } from "./settingRows";
@@ -51,6 +53,7 @@ function YourPanelsRow() {
     async () => (await window.infinitary.settings.getPreferences()).panels,
   );
   const panels = save.value;
+  const switchRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     void save.refresh();
@@ -75,14 +78,22 @@ function YourPanelsRow() {
       error={save.error}
       title={YOUR_PANELS_WORDS.title}
       description={description}
+      below={
+        panels?.enabled === false && (
+          <OffPanelList focusSwitch={() => switchRef.current?.querySelector("button")?.focus()} />
+        )
+      }
       control={
-        <Switch
-          checked={panels?.enabled ?? true}
-          disabled={!panels || save.saving}
-          onChange={(checked) => {
-            void save.save(() => window.infinitary.settings.setPanels(checked));
-          }}
-        />
+        <div ref={switchRef}>
+          <Switch
+            aria-label={YOUR_PANELS_WORDS.title}
+            checked={panels?.enabled ?? true}
+            disabled={!panels || save.saving}
+            onChange={(checked) => {
+              void save.save(() => window.infinitary.settings.setPanels(checked));
+            }}
+          />
+        </div>
       }
     />
   );
@@ -528,6 +539,7 @@ export function GeneralTab() {
   const [purgeArmed, setPurgeArmed] = useState(false);
   const [purgedNote, setPurgedNote] = useState<string | null>(null);
   const [purging, setPurging] = useState(false);
+  const [purges, setPurges] = useState(0);
   const purgeInFlight = useRef(false);
   // Knowledge, where this build keeps it, goes with a purge: the row says so
   // before the first click (docs/knowledge.md).
@@ -583,6 +595,7 @@ export function GeneralTab() {
         purgeInFlight.current = false;
         setPurging(false);
         setPurgeArmed(false);
+        setPurges((count) => count + 1);
       });
   };
 
@@ -645,6 +658,7 @@ export function GeneralTab() {
         />
         {!remote && <DictationRow />}
         {!remote && <YourPanelsRow />}
+        <KeptFilesRow remote={remote} purges={purges} />
         <SettingRow
           id="purge-task-data"
           title={m.settingsGeneralPurge()}

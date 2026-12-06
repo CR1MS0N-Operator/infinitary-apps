@@ -335,6 +335,37 @@ const CASES: WordsCases<CrewmateOtherWakeKind> = {
         'Current policies for 479823ee: {"delivery":{"value":"direct-pr","source":"project"},"autonomy":{"value":false,"source":"project"},"rigor":{"value":"standard","source":"project","requested":"standard"},"revision":1}. These replace earlier delivery/care/merging instructions, not scope. Keep working without restarting; never start queued work from this notice. Before the next push or merge, perform any validation/review the new care requires. Retain published work, the existing pull request, evidence, repair counts and all unrelated holds. A lower care removes only policy-owned requirements. Explicit self-merging permission can release an already-ready result: the first mate rechecks every requirement and uses the existing settle path, without another approval click. It grants no permission past other decisions, explicit withdrawal holds, dependencies, caps or failed checks. Ask-first cancels unsent merges; a merge already sent cannot be stopped. Read the current record before acting.',
     },
   ],
+  "review-from-card": [
+    {
+      name: "the press started a review of a newer commit than the card offered, with edits not committed",
+      wake: {
+        facts: {
+          kind: "review-from-card",
+          task: { id: TASK.id, key: "INF-2696", title: TASK.title },
+          review: {
+            key: "INF-2701",
+            head: "0123456789abcdef0123456789abcdef01234567",
+            offered: "fedcba9876543210fedcba9876543210fedcba98",
+            uncommitted: true,
+          },
+        },
+      },
+      words:
+        "The captain pressed Review carefully on your merge card, and the app started review INF-2701 of your committed version 0123456, newer than fedcba9 on that card; edits you have not committed are not in it. Do not ask the first mate to start a review of this version: its findings and verdict reach you as any review's do.",
+    },
+    {
+      name: "the press started no review",
+      wake: {
+        facts: {
+          kind: "review-from-card",
+          task: { id: TASK.id, key: "INF-2696", title: TASK.title },
+          undone: "INF-2696 has no commits on its branch to review yet.",
+        },
+      },
+      words:
+        "The captain pressed Review carefully on your merge card, and the app could not start its review: INF-2696 has no commits on its branch to review yet. The first mate heard this with the reason and starts the review or tells the captain what stops it, so do not ask it again.",
+    },
+  ],
   "task-override-changed": [
     {
       name: "standing",
@@ -1014,6 +1045,89 @@ const CASES: WordsCases<CrewmateOtherWakeKind> = {
       },
       words:
         "Your conversation has restarted: your task moved to this computer while Mac mini, where it ran, was out of reach, so nothing came from Mac mini. Your working copy starts at commit 9f2c1e4, the newest of your commits that the computer the first mate lives on held, and your task folders hold only what that computer had of them. What only Mac mini held stays there: commits after that one, edits you had not committed, files git did not track, and the evidence and card bodies you wrote there. Check your working copy against your record before you act, and redo what it lacks. When Mac mini is back, the app keeps that copy and tells you where it is. Paths in your earlier messages and your brief name the folders on Mac mini, so use the ones your instructions name now. Your earlier conversation is not in this one.\n\nYou are continuing your task, not starting it. What you committed and changed is in your working copy, and your reports, your last card and your brief are on your task's record: read it with tasks (key INF-2696) before you act, and do not redo work it shows done.\n\nThe message that brought you back follows.",
+    },
+  ],
+  "batch-repair-refused": [
+    {
+      name: "declared fix could not be carried in the held batch",
+      wake: {
+        facts: {
+          kind: "batch-repair-refused",
+          role: "fix",
+          head: "1111111111111111111111111111111111111111",
+          held: "2222222222222222222222222222222222222222",
+          reason: "conflicts with the held batch",
+          change: "PR #12",
+          url: "https://example.test/pull/12",
+        },
+      },
+      words:
+        "Your declared fix at 1111111111111111111111111111111111111111 could not be carried in the held batch PR #12 (https://example.test/pull/12): conflicts with the held batch. Nothing was pushed and the batch stays held at 2222222222222222222222222222222222222222. Rebuild your fix on 2222222222222222222222222222222222222222, push and confirm or approve a new version, or withdraw the declaration with check_change batch.fix false.",
+    },
+    {
+      name: "declared fix refused with a verified base distinct from the held batch version",
+      wake: {
+        facts: {
+          kind: "batch-repair-refused",
+          role: "fix",
+          head: "1111111111111111111111111111111111111111",
+          held: "4444444444444444444444444444444444444444",
+          base: "2222222222222222222222222222222222222222",
+          reason: "conflicts with the moved default branch",
+          change: "PR #12",
+          url: "https://example.test/pull/12",
+        },
+      },
+      words:
+        "Your declared fix at 1111111111111111111111111111111111111111 could not be carried in the held batch PR #12 (https://example.test/pull/12): conflicts with the moved default branch. Nothing was pushed and the batch stays held at 4444444444444444444444444444444444444444. Rebuild your fix on 2222222222222222222222222222222222222222, push and confirm or approve a new version, or withdraw the declaration with check_change batch.fix false.",
+    },
+    {
+      name: "held member approval ended, told to the batch's repair",
+      wake: {
+        facts: {
+          kind: "batch-repair-refused",
+          role: "member",
+          other: "INF-42",
+          head: "3333333333333333333333333333333333333333",
+          held: "2222222222222222222222222222222222222222",
+          reason: "its approval ended while the batch was held",
+          cause: "approval",
+          trial: true,
+        },
+      },
+      words:
+        "Held batch member INF-42 at 3333333333333333333333333333333333333333 could not be carried in the early run with the held batch: its approval ended while the batch was held. Nothing was pushed and the batch stays held at 2222222222222222222222222222222222222222. INF-42's crewmate can re-approve the held version 3333333333333333333333333333333333333333, or you can send INF-42 back from the held batch with check_change batch.sendBack.",
+    },
+    {
+      name: "held member combine refusal, told to the member's crewmate",
+      wake: {
+        facts: {
+          kind: "batch-repair-refused",
+          role: "member",
+          head: "3333333333333333333333333333333333333333",
+          held: "2222222222222222222222222222222222222222",
+          reason: "its pushed branch is no longer at the approved version",
+          cause: "combine",
+        },
+      },
+      words:
+        "Your change in the held batch at 3333333333333333333333333333333333333333 could not be carried in the held batch: its pushed branch is no longer at the approved version. Nothing was pushed and the batch stays held at 2222222222222222222222222222222222222222. Let the batch's repair send your change back from the held batch, or ask the first mate with report needs_firstmate to try the held batch again if the cause can clear (approving a new version waits in line for the next batch).",
+    },
+    {
+      name: "held member combine refusal, told to the batch's repair",
+      wake: {
+        facts: {
+          kind: "batch-repair-refused",
+          role: "member",
+          other: "INF-42",
+          head: "3333333333333333333333333333333333333333",
+          held: "2222222222222222222222222222222222222222",
+          reason: "its pushed branch is no longer at the approved version",
+          cause: "combine",
+        },
+      },
+      words:
+        "Held batch member INF-42 at 3333333333333333333333333333333333333333 could not be carried in the held batch: its pushed branch is no longer at the approved version. Nothing was pushed and the batch stays held at 2222222222222222222222222222222222222222. Send INF-42 back from the held batch with check_change batch.sendBack, or ask the first mate with report needs_firstmate to try the held batch again if the cause can clear.",
     },
   ],
 };

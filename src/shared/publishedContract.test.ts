@@ -31,6 +31,7 @@ import { BROWSER_ORDER_CHANNELS } from "./workBrowsers";
 import {
   DOWNLOAD_ORDER_CHANNELS,
   downloadOrders,
+  PACKAGE_ORDER_CHANNELS,
   SOURCE_ORDER_CHANNELS,
   UPDATE_ORDER_CHANNELS,
   WORK_PROGRESS_ORDER,
@@ -80,6 +81,8 @@ const shapes: [string, unknown][] = [
   ...pairsOf("sourceOrders.requests", published.sourceOrders.requests),
   ...pairsOf("browserOrders.requests", published.browserOrders.requests),
   ...pairsOf("resourceOrders.requests", published.resourceOrders.requests),
+  ...pairsOf("packageCopyOrders.requests", published.packageCopyOrders.requests),
+  ...pairsOf("packageOrders.requests", published.packageOrders.requests),
   ["connection.clientFrame", published.connection.clientFrame],
   ["connection.homeFrame", published.connection.homeFrame],
   ["connection.pair.request", published.connection.pair.request],
@@ -138,6 +141,14 @@ describe("the published contract", () => {
     expect(Object.keys(published.sourceOrders.requests)).toEqual(SOURCE_ORDER_CHANNELS);
   });
 
+  // docs/contract.md: checking for a kept copy and installing a package are separate capabilities.
+  it("publishes the package route check separately from the install order", () => {
+    expect(published.packageCopyOrders.change).toBe("package-kept-copy");
+    expect(Object.keys(published.packageCopyOrders.requests)).toEqual(["inf:package:copy-check"]);
+    expect(published.packageOrders.change).toBe("package-install-order");
+    expect(Object.keys(published.packageOrders.requests)).toEqual(["inf:package:install"]);
+  });
+
   describe("gives a standard validator a schema for every shape, on its own", () => {
     it("reads a shape from every request, push, order and frame", () => {
       expect(shapes).toHaveLength(
@@ -149,6 +160,7 @@ describe("the published contract", () => {
           2 * DOWNLOAD_ORDER_CHANNELS.length +
           2 * SOURCE_ORDER_CHANNELS.length +
           2 * BROWSER_ORDER_CHANNELS.length +
+          2 * (PACKAGE_ORDER_CHANNELS.length + 1) +
           2 * Object.keys(resourceOrders).length +
           5,
       );

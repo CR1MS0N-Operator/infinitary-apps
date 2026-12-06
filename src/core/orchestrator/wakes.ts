@@ -30,6 +30,7 @@ import { isFeedbackRequest } from "@shared/feedback";
 import { ridingAndMore } from "@shared/pictureSets";
 import type { ServedOrigin } from "@shared/servedFrame";
 import type { Through } from "@shared/through";
+import type { CaptainInputPlace } from "../devices/captainPlaces";
 import { FROM_THE_COMMAND } from "../integrations/commandWords";
 import type { InboxRow, WAKE_ENVELOPE_VERSION } from "../storage/inboxStore";
 import {
@@ -41,11 +42,18 @@ import {
 } from "./captainWakes";
 import { DELIVERY_WORDS, type DeliveryFacts } from "./deliveryWakes";
 import {
+  briefedFilesLine,
   briefedPicturesLine,
+  type HandedFile,
   type HandedPicture,
+  handedFilesLines,
   handedPicturesLines,
+  type MissingFile,
   morePicturesFirstmateHint,
+  pendingFilesLine,
   pendingPicturesLine,
+  type ReferencedFile,
+  referencedFilesLines,
 } from "./handedPictures";
 import type { HoldWay } from "./holds";
 import { IDLE_WORDS, type IdleFacts } from "./idleWakes";
@@ -122,6 +130,8 @@ type CarrierFacts =
       through?: Through;
       /** The captain pressed Suggest tags, which sent these words (docs/task-tags.md, "Suggesting tags"). */
       tagSuggestion?: TagSuggestionFacts;
+      /** Where the captain wrote from (docs/devices.md, "Where the captain is"); absent with one computer. */
+      place?: CaptainInputPlace;
     }
   | {
       /** Guidance whose pictures a legacy durable copy could not keep, and says so. */
@@ -139,6 +149,18 @@ type CarrierFacts =
       pending?: number;
       /** How many past those that ride the task's brief delivers, for a task not yet placed for its start. */
       briefed?: number;
+      /** Attached non-text or >5 MB files delivered into the task's hand-over folder. */
+      handedFiles?: HandedFile[];
+      /** Attached files whose kept copy was gone or changed. */
+      missingFiles?: MissingFile[];
+      /** Attached files still crossing to the task's hand-over folder. */
+      pendingFiles?: number;
+      /** Attached files the task's brief will deliver at start. */
+      briefedFiles?: number;
+      /** >25 MB files staying on their computer, referenced by path and sha256. */
+      referencedFiles?: ReferencedFile[];
+      /** The machine id where the steered task runs, for same-computer vs cross-computer reference wording. */
+      taskMachine?: string;
     }
   | {
       /**
@@ -149,6 +171,21 @@ type CarrierFacts =
       kind: "kept-merge-guidance";
       guidance: string | WakeFacts;
       mark: number;
+      /** The approval scope the mark was numbered under (`MergeAuthorization.guidance.scope`). */
+      scope?: string;
+      /**
+       * The lane rows of the first mate's messages that put this row back on the lane
+       * (`KeptApproval.resendStranded`), one per time it went back: each waits until the
+       * crewmate reads this row, even while the lane sets it aside again.
+       */
+      leads?: number[];
+      /**
+       * Its computer's link refused an order carrying this row alone, with whatever context its
+       * prompt held, as `bytes` long (`CrewWatch.releaseTooLong`). It goes back to a framed link
+       * only once the whole order a prompt would carry it in now fits one frame
+       * (`CrewFacts.guidanceUnfit`).
+       */
+      refused?: GuidanceRefusal;
     };
 
 /**
@@ -233,6 +270,7 @@ export function captainTurn(
   askId?: string,
   through?: Through,
   tagSuggestion?: TagSuggestionFacts,
+  place?: CaptainInputPlace,
 ): TypedWake {
   return {
     facts: {
@@ -243,6 +281,7 @@ export function captainTurn(
       ...(askId ? { askId } : {}),
       ...(through ? { through } : {}),
       ...(tagSuggestion ? { tagSuggestion } : {}),
+      ...(place ? { place } : {}),
     },
   };
 }
@@ -315,7 +354,17 @@ const CARRIER_WORDS: KindWords<CarrierFacts> = {
       facts.attachments.length ? `\n\n[attached: ${attachmentWords(facts.attachments)}]` : "\n"
     }${facts.handed?.length ? `\n${handedPicturesLines(facts.handed)}` : ""}${
       facts.pending ? `\n${pendingPicturesLine(facts.pending, Boolean(facts.handed?.length))}` : ""
-    }${facts.briefed ? `\n${briefedPicturesLine(facts.briefed)}` : ""}`,
+    }${facts.briefed ? `\n${briefedPicturesLine(facts.briefed)}` : ""}${
+      facts.handedFiles?.length || facts.missingFiles?.length
+        ? `\n${handedFilesLines(facts.handedFiles ?? [], facts.missingFiles ?? [])}`
+        : ""
+    }${facts.pendingFiles ? `\n${pendingFilesLine(facts.pendingFiles)}` : ""}${
+      facts.briefedFiles ? `\n${briefedFilesLine(facts.briefedFiles)}` : ""
+    }${
+      facts.referencedFiles?.length
+        ? `\n${referencedFilesLines(facts.referencedFiles, facts.taskMachine)}`
+        : ""
+    }`,
   "kept-merge-guidance": (facts, wake) =>
     `${
       typeof facts.guidance === "string"
@@ -442,8 +491,25 @@ export function withAttachmentsKept(
   attachments: readonly AttachmentRef[],
   pending = 0,
   briefed = 0,
+  fileCounts?: {
+    pendingFiles?: number;
+    briefedFiles?: number;
+    referencedFiles?: readonly ReferencedFile[];
+    taskMachine?: string;
+  },
 ): TypedWake {
-  const more = { ...(pending ? { pending } : {}), ...(briefed ? { briefed } : {}) };
+  const more = {
+    ...(pending ? { pending } : {}),
+    ...(briefed ? { briefed } : {}),
+    ...(fileCounts?.pendingFiles ? { pendingFiles: fileCounts.pendingFiles } : {}),
+    ...(fileCounts?.briefedFiles ? { briefedFiles: fileCounts.briefedFiles } : {}),
+    ...(fileCounts?.referencedFiles?.length
+      ? {
+          referencedFiles: [...fileCounts.referencedFiles],
+          ...(fileCounts.taskMachine ? { taskMachine: fileCounts.taskMachine } : {}),
+        }
+      : {}),
+  };
   if (typeof body === "string") {
     return {
       facts: { kind: "attachments-kept", guidance: body, attachments: [...attachments], ...more },
@@ -461,23 +527,33 @@ export function withAttachmentsKept(
 }
 
 /**
- * A recorded steer's body once its pictures past those that ride crossed to the task's folder:
- * its `attachments-kept` wrapper names those that arrived and counts those that did not, under
- * any response wrapper around it.
+ * A recorded steer's body once its pictures past those that ride and any attached files crossed
+ * to the task's folder: its `attachments-kept` wrapper names those that arrived and counts or
+ * names those that did not, under any response wrapper around it.
  */
 export function withHandedNamed(
   body: WakeBody,
   handed: readonly HandedPicture[],
   missing = 0,
+  files?: { handedFiles?: readonly HandedFile[]; missingFiles?: readonly MissingFile[] },
 ): WakeBody {
   if (typeof body === "string") return body;
   const named = (facts: WakeFacts): WakeFacts => {
     if (facts.kind === "attachments-kept") {
-      const { pending: _crossing, handed: _none, ...kept } = facts;
+      const {
+        pending: _crossing,
+        handed: _none,
+        pendingFiles: _crossingFiles,
+        handedFiles: _noneFiles,
+        missingFiles: _noneMissing,
+        ...kept
+      } = facts;
       return {
         ...kept,
         ...(handed.length ? { handed: [...handed] } : {}),
         ...(missing ? { pending: missing } : {}),
+        ...(files?.handedFiles?.length ? { handedFiles: [...files.handedFiles] } : {}),
+        ...(files?.missingFiles?.length ? { missingFiles: [...files.missingFiles] } : {}),
       };
     }
     if (
@@ -495,14 +571,169 @@ export function withHandedNamed(
  * the mark rides the message itself, so its crewmate can declare only
  * guidance it read. Pictures wrap outside it (`withAttachmentsKept`).
  */
-export function withGuidanceMark(body: WakeBody, mark: number): TypedWake {
+export function withGuidanceMark(body: WakeBody, mark: number, scope?: string): TypedWake {
+  const scoped = scope !== undefined ? { scope } : {};
   if (typeof body === "string") {
-    return { facts: { kind: "kept-merge-guidance", guidance: body, mark } };
+    return { facts: { kind: "kept-merge-guidance", guidance: body, mark, ...scoped } };
   }
   return {
-    facts: { kind: "kept-merge-guidance", guidance: body.facts, mark },
+    facts: { kind: "kept-merge-guidance", guidance: body.facts, mark, ...scoped },
     ...(body.ways ? { ways: body.ways } : {}),
     ...(body.once !== undefined ? { once: body.once } : {}),
+  };
+}
+
+/**
+ * The guidance mark a lane row's message carries, beneath the wrappers a steer can put around it -
+ * its pictures, and a tracked answer's request or cancellation - if any.
+ */
+export function guidanceMarkOf(facts: WakeFacts | undefined): number | undefined {
+  return guidanceOf(facts)?.mark;
+}
+
+/** The guidance mark a lane row's message carries, with the approval scope it was numbered under. */
+export function guidanceOf(
+  facts: WakeFacts | undefined,
+): { mark: number; scope?: string; leads?: number[]; refused?: GuidanceRefusal } | undefined {
+  if (facts?.kind === "kept-merge-guidance")
+    return {
+      mark: facts.mark,
+      ...(facts.scope !== undefined ? { scope: facts.scope } : {}),
+      ...(facts.leads !== undefined ? { leads: facts.leads } : {}),
+      ...(facts.refused !== undefined ? { refused: facts.refused } : {}),
+    };
+  if (
+    (facts?.kind === "attachments-kept" ||
+      facts?.kind === "attachments-dropped" ||
+      facts?.kind === "response-request" ||
+      facts?.kind === "responses-cancelled") &&
+    typeof facts.guidance !== "string"
+  )
+    return guidanceOf(facts.guidance);
+  return undefined;
+}
+
+/**
+ * A lane row's message with its guidance mark, beneath the same wrappers, numbered anew, and the
+ * message rows it leads (`leads`).
+ */
+export function remarkGuidance(
+  facts: WakeFacts,
+  mark: number,
+  scope?: string,
+  leads?: number[],
+): WakeFacts {
+  return editMark(facts, (marked) => ({
+    ...marked,
+    mark,
+    ...(scope !== undefined ? { scope } : {}),
+    ...(leads !== undefined ? { leads } : {}),
+  }));
+}
+
+/**
+ * The frame bytes its computer's link found in an order carrying one lane row alone: a record of
+ * that refusal, never a limit, since whether the row fits is weighed against the link as it frames
+ * orders when it would go (`candidateFrameBytes`). `tried` marks a row the first mate's message put
+ * back since, and `again` the attempts it had made when its link refused it after that, which spent
+ * the rest of its ladder at once.
+ */
+export type GuidanceRefusal = {
+  bytes: number;
+  tried?: true;
+  again?: number;
+};
+
+/**
+ * Why a refused row cannot go to a framed link (`refusedKind`): its line alone passes every such
+ * link's limit, or it passes only with what its prompt carries beside it.
+ */
+export type GuidanceUnfit = "bare" | "context";
+
+/** The reason a set of rows tells: one whose line alone passes the frame outranks the rest. */
+export function unfitOf(kinds: readonly (GuidanceUnfit | undefined)[]): GuidanceUnfit | undefined {
+  return kinds.includes("bare") ? "bare" : kinds.includes("context") ? "context" : undefined;
+}
+
+/** A lane row's message with its link's refusal (`refused`), or with none. */
+export function markRefused(facts: WakeFacts, refused: GuidanceRefusal | undefined): WakeFacts {
+  return editMark(facts, ({ refused: _refused, ...marked }) =>
+    refused !== undefined ? { ...marked, refused } : marked,
+  );
+}
+
+function editMark(
+  facts: WakeFacts,
+  edit: (marked: Extract<WakeFacts, { kind: "kept-merge-guidance" }>) => WakeFacts,
+): WakeFacts {
+  if (facts.kind === "kept-merge-guidance") return edit(facts);
+  if (
+    (facts.kind === "attachments-kept" ||
+      facts.kind === "attachments-dropped" ||
+      facts.kind === "response-request" ||
+      facts.kind === "responses-cancelled") &&
+    typeof facts.guidance !== "string"
+  )
+    return { ...facts, guidance: editMark(facts.guidance, edit) } as WakeFacts;
+  return facts;
+}
+
+/**
+ * A lane row's message with `map` applied beneath the wrappers a steer can put around it - its
+ * pictures, a guidance mark, and a tracked answer's request or cancellation.
+ */
+export function mapGuidance(facts: WakeFacts, map: (inner: WakeFacts) => WakeFacts): WakeFacts {
+  if (
+    (facts.kind === "attachments-kept" ||
+      facts.kind === "attachments-dropped" ||
+      facts.kind === "kept-merge-guidance" ||
+      facts.kind === "response-request" ||
+      facts.kind === "responses-cancelled") &&
+    typeof facts.guidance !== "string"
+  )
+    return { ...facts, guidance: mapGuidance(facts.guidance, map) } as WakeFacts;
+  return map(facts);
+}
+
+/** Where a captain's reply carries its files while they cross, as it reads if they never arrive. */
+export const CAPTAIN_FILES_MISSING =
+  // i18n-exempt: served to the crewmate, never shown to a person
+  "The captain sent text files with this message, but they did not arrive on this computer. If you need them, say so in your report.";
+
+/** What stands in for the captain's text files where a lane row is quoted outside its lane. */
+// i18n-exempt: served to the first mate and kept in an English-only timeline note
+export const FILES_LEFT_OUT =
+  "[The captain attached text files here; only the crewmate's own copy holds them.]";
+
+/** What stands in for a reply's files that never crossed, where its row is quoted outside its lane. */
+// i18n-exempt: served to the first mate and kept in an English-only timeline note
+export const FILES_NOT_ARRIVED =
+  "[The captain attached text files here; they did not reach the crewmate's computer.]";
+
+/**
+ * A lane row as it is quoted outside its lane - on the task's record, or to the first mate: the
+ * captain's message saying it carried text files, without their start or full-copy path, which
+ * stay on the row for its crewmate alone.
+ */
+export function withoutFiles(row: InboxRow): InboxRow {
+  if (!row.facts) return row;
+  return {
+    ...row,
+    facts: mapGuidance(row.facts, (inner) => {
+      // A reply whose files never crossed holds the crewmate's own line saying so, quoted as the
+      // failure it records, never as a copy the crewmate has.
+      if ((inner.kind === "crewmate-tab-line" || inner.kind === "thread-reply") && inner.files)
+        return {
+          ...inner,
+          files: inner.files === CAPTAIN_FILES_MISSING ? FILES_NOT_ARRIVED : FILES_LEFT_OUT,
+        };
+      if (inner.kind === "card-choice" && inner.choice.carried?.files)
+        return {
+          ...inner,
+          choice: { ...inner.choice, carried: { ...inner.choice.carried, files: FILES_LEFT_OUT } },
+        };
+      return inner;
+    }),
   };
 }
 

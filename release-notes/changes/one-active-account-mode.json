@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "one-active-account-mode",
+      "kind": "improvement",
+      "area": "subscriptions",
+      "title": "Antigravity runs one active account at a time and asks before switching",
+      "body": "Providers can now run in one-active mode, enabled for Antigravity. The active account shows an Active tag in Settings → Intelligence (and on the phone), other rows offer Make active in their menu, and the first mate binds only the active account. When the active account runs out, is paused or removed, or work waits with none active, the first mate offers to make an account with room active and moves tasks on other accounts between turns.",
+      "noPicture": "With one Antigravity account connected until multi-account sign-in lands, only the Active tag replaces the crew-preference star on the existing row.",
+      "noDocsSite": "Connecting a second Antigravity account is not enabled yet; docs site updates for multi-account Antigravity land with that change.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

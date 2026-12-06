@@ -356,7 +356,7 @@ export class FirstmateMachine {
     return true;
   }
 
-  /** A tap on the character: fidget when idle, a spin kick otherwise. */
+  /** A tap on the character: fidget when idle; otherwise a kick, which the still listening rings no longer draw. */
   tap(now: number): "fidget" | "kick" {
     if (this.state === "idle" && this.requestEmote("fidget", now)) return "fidget";
     return "kick";

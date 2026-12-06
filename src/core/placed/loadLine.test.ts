@@ -820,9 +820,10 @@ describe("reservations that nothing uses", () => {
     expect(f.journal()[0]).toMatchObject({ taskId: "old" });
   });
 
-  // INF-6381, the captain's answers: a run too big for its computer is refused, a run
-  // that fits may pass the first in line during its first 10 minutes of waiting, the
-  // pressure stop stays, and "ahead" counts only runs waiting before it.
+  // INF-6381 and INF-9271, the captain's answers: a run too big for its computer is
+  // refused, a run that fits may pass the first in line during its first 5 minutes of
+  // waiting (INF-9271, the captain's 5 minutes), the pressure stop stays, and
+  // "ahead" counts only runs waiting before it.
   describe("the line's order", () => {
     const minute = 60_000;
     // Recorded Mac rows: a crewmate's wrapper (parent 4210) leading each run's group.
@@ -873,7 +874,7 @@ describe("reservations that nothing uses", () => {
       ]);
     });
 
-    it("lets a run that fits pass the first in line only during its first 10 minutes", async () => {
+    it("lets a run that fits pass the first in line only during its first 5 minutes and journals the rule", async () => {
       let rows = [...leader(4302), ...leader(4403), ...leader(4503), ...leader(4603)];
       const clock = { now: 0 };
       const f = line(
@@ -890,14 +891,24 @@ describe("reservations that nothing uses", () => {
       expect((await f.line.forTask("A").claim(a)).state).toBe("running");
       const front = await f.line.forTask("B").claim(b);
       expect(front).toMatchObject({ state: "waiting", reason: "capacity", ahead: 0 });
+      expect(
+        f.journal().filter((entry) => entry.event === "blocked" && entry.taskId === "B"),
+      ).toMatchObject([{ event: "blocked", passing: "window" }]);
 
-      // A memory warning still starts nothing, not even a run that fits.
+      // A memory warning still starts nothing, not even a run that fits, and omits passing.
       f.line.observe({ ...busy, memory: { ...busy.memory, memoryPressure: "warning" } }, rows);
       expect(await f.line.forTask("C").claim(c)).toMatchObject({
         state: "waiting",
         reason: "pressure",
       });
-      clock.now = 9 * minute;
+      const pressureBlock = f
+        .journal()
+        .filter((entry) => entry.event === "blocked" && entry.taskId === "B")
+        .at(-1);
+      expect(pressureBlock).toMatchObject({ capacity: null, pressure: "warning" });
+      expect(pressureBlock?.passing).toBeUndefined();
+
+      clock.now = 4 * minute;
       f.line.observe(busy, rows);
       expect(f.line.snapshot().runs.map((run) => [run.taskId, run.state])).toEqual([
         ["A", "running"],
@@ -911,9 +922,19 @@ describe("reservations that nothing uses", () => {
         passed: front.id,
       });
 
-      // After the window, D fits the 1.6 processors left but waits behind B.
-      clock.now = 10 * minute;
+      // After the 5-minute window, D fits the 1.6 processors left but waits behind B,
+      // and B's blocked journal line records the closed passing rule once.
+      clock.now = 5 * minute;
       f.line.observe(busy, rows);
+      f.line.observe(busy, rows);
+      expect(
+        f
+          .journal()
+          .filter(
+            (entry) =>
+              entry.event === "blocked" && entry.taskId === "B" && entry.passing === "closed",
+          ),
+      ).toHaveLength(1);
       expect(await f.line.forTask("D").claim(d)).toMatchObject({
         state: "waiting",
         reason: "line",
@@ -977,7 +998,228 @@ describe("reservations that nothing uses", () => {
       }
       expect(passed).toBeGreaterThan(0);
       expect(started).toBeDefined();
-      expect(started).toBeLessThanOrEqual(10 + 3);
+      expect(started).toBeLessThanOrEqual(5 + 3);
+    });
+
+    // Formal verification (INF-9271): seeded property check of the 5-minute passing rule
+    // over generated sequences of arrivals, completions, clock steps, pressure readings
+    // and restarts against the real LoadLine.
+    it("obeys the 5-minute passing rule across generated sequences of arrivals, clocks, pressure and restarts", async () => {
+      const fiveMinutesMs = 5 * 60_000;
+      const seed = 20261205;
+      const cases = Number(process.env.LOAD_LINE_PROPERTY_CASES ?? 120);
+      let state = seed >>> 0;
+      const next = (): number => {
+        state = (state + 0x6d2b79f5) >>> 0;
+        let t = Math.imul(state ^ (state >>> 15), 1 | state);
+        t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+      };
+      const pick = <T>(items: readonly T[]): T => items[Math.floor(next() * items.length)] as T;
+
+      const idleChoices = [0, 0.25, 0.5, 0.7, 0.9] as const;
+      const cpuChoices = [1, 2, 3, 4, 6, 8] as const;
+      const memChoices = [0.25 * gib, gib, 2 * gib, 4 * gib, 8 * gib] as const;
+
+      for (let c = 0; c < cases; c++) {
+        const folder = scratchDir(`prop-order-${c}-`);
+        const clock = { now: 0 };
+        let rows: ProcessReading[] = [];
+        let activeLine = line(
+          () => rows,
+          undefined,
+          () => clock.now,
+          folder,
+        );
+        let currentObs = { ...busy, cpu: { ...busy.cpu, idleFraction: pick(idleChoices) } };
+        let obsAt = clock.now;
+        activeLine.line.observe(currentObs, rows);
+
+        // Independent oracle state derived only from observed queue transitions.
+        // These wrappers never ask again after their first claim, so an admission
+        // that claim did not answer lapses after two minutes, and a lapsed run is
+        // out of line until a restart (docs/heavy-runs.md, "Asking and running").
+        const lapsed = new Set<string>();
+        const inLine = (run: LoadRun) => run.state === "waiting" && !lapsed.has(run.id);
+        let frontId: string | undefined;
+        let frontSince = 0;
+        let nextPid = 6002;
+        const pidByTask = new Map<string, number>();
+
+        const syncFront = (runs: ReturnType<LoadLine["snapshot"]>["runs"], restarted = false) => {
+          const first = runs.find(inLine);
+          if (!first) {
+            frontId = undefined;
+            frontSince = 0;
+            return;
+          }
+          if (restarted) {
+            frontId = first.id;
+            frontSince = -Infinity;
+            return;
+          }
+          if (first.id !== frontId) {
+            frontId = first.id;
+            frontSince = clock.now;
+          }
+        };
+
+        const readJournal = (): LoadJournalEntry[] => {
+          try {
+            return activeLine.journal();
+          } catch {
+            return [];
+          }
+        };
+
+        for (let step = 0; step < 16; step++) {
+          const beforeRuns = activeLine.line.snapshot().runs;
+          const beforeWaiting = beforeRuns.filter(inLine);
+          const beforeRunningCount = beforeRuns.filter((run) => run.state === "running").length;
+          const beforeJournalLen = readJournal().length;
+          let prevFrontId = frontId;
+          let prevFrontSince = frontSince;
+
+          // Choose a clock delta, frequently targeting the exact 5-minute boundary.
+          const deltaKind = Math.floor(next() * 6);
+          let delta = 0;
+          if (deltaKind === 1) delta = 30_000;
+          else if (deltaKind === 2) delta = 2 * minute;
+          else if (deltaKind === 3 && prevFrontId && Number.isFinite(prevFrontSince))
+            delta = Math.max(0, prevFrontSince + fiveMinutesMs - 1 - clock.now);
+          else if (deltaKind === 4 && prevFrontId && Number.isFinite(prevFrontSince))
+            delta = Math.max(0, prevFrontSince + fiveMinutesMs - clock.now);
+          else if (deltaKind === 5) delta = 5 * minute + 1_000;
+          clock.now += delta;
+
+          const action = Math.floor(next() * 10);
+          let refreshed = false;
+
+          if (action < 4) {
+            // New run arrives under a fresh or current reading.
+            if (next() < 0.7) {
+              const pressure =
+                next() < 0.15 ? (next() < 0.5 ? "warning" : "critical") : ("normal" as const);
+              currentObs = {
+                ...busy,
+                cpu: { ...busy.cpu, idleFraction: pick(idleChoices) },
+                memory: { ...busy.memory, memoryPressure: pressure },
+              };
+              obsAt = clock.now;
+              refreshed = true;
+            }
+            const pid = nextPid;
+            nextPid += 10;
+            const taskId = `t-${c}-${step}`;
+            pidByTask.set(taskId, pid);
+            rows = [...rows, ...leader(pid)];
+            if (refreshed) activeLine.line.observe(currentObs, rows);
+            await activeLine.line.forTask(taskId).claim({
+              pid,
+              demand: { cpu: pick(cpuChoices), memoryBytes: pick(memChoices) },
+            });
+          } else if (action < 7 && beforeRuns.length > 0) {
+            // An existing run finishes (its process group exits).
+            const ending = pick(beforeRuns);
+            const pid = pidByTask.get(ending.taskId);
+            if (pid !== undefined) rows = without(rows, pid);
+            const pressure =
+              next() < 0.15 ? (next() < 0.5 ? "warning" : "critical") : ("normal" as const);
+            currentObs = {
+              ...busy,
+              cpu: { ...busy.cpu, idleFraction: pick(idleChoices) },
+              memory: { ...busy.memory, memoryPressure: pressure },
+            };
+            obsAt = clock.now;
+            activeLine.line.observe(currentObs, rows);
+          } else if (action < 9) {
+            // Fresh observation arrives with varied room or pressure.
+            const pressure =
+              next() < 0.2 ? (next() < 0.5 ? "warning" : "critical") : ("normal" as const);
+            currentObs = {
+              ...busy,
+              cpu: { ...busy.cpu, idleFraction: pick(idleChoices) },
+              memory: { ...busy.memory, memoryPressure: pressure },
+            };
+            obsAt = clock.now;
+            activeLine.line.observe(currentObs, rows);
+          } else if (beforeWaiting.length > 0) {
+            // Restart LoadLine on the same holds file; restored front has no passing window left.
+            activeLine.line.dispose();
+            lapsed.clear();
+            activeLine = line(
+              () => rows,
+              undefined,
+              () => clock.now,
+              folder,
+            );
+            syncFront(activeLine.line.snapshot().runs, true);
+            prevFrontId = frontId;
+            prevFrontSince = frontSince;
+            currentObs = {
+              ...busy,
+              cpu: { ...busy.cpu, idleFraction: pick(idleChoices) },
+              memory: { ...busy.memory, memoryPressure: "normal" },
+            };
+            obsAt = clock.now;
+            activeLine.line.observe(currentObs, rows);
+          }
+
+          const afterRuns = activeLine.line.snapshot().runs;
+          const afterJournal = readJournal();
+          const newEntries = afterJournal.slice(beforeJournalLen);
+          const newAdmits = newEntries.filter((entry) => entry.event === "admit");
+          for (const entry of newEntries)
+            if (entry.event === "lapse" && entry.hold) lapsed.add(entry.hold);
+
+          // 1. Pressure or stale reading admits nothing.
+          const freshNormal =
+            clock.now - obsAt <= 30_000 && currentObs.memory.memoryPressure === "normal";
+          if (!freshNormal) expect(newAdmits).toHaveLength(0);
+
+          // 2. Check passing admissions against the independent 5-minute rule.
+          const afterWaitingFront = afterRuns.find(inLine);
+          if (afterWaitingFront) {
+            const effectiveSince =
+              prevFrontId === afterWaitingFront.id ? prevFrontSince : clock.now;
+            const windowOpen = clock.now - effectiveSince < fiveMinutesMs;
+
+            for (const admit of newAdmits) {
+              if (admit.passed !== undefined) {
+                expect(admit.passed).toBe(afterWaitingFront.id);
+                expect(admit.basis).toBe("capacity");
+                expect(windowOpen).toBe(true);
+                expect(beforeRunningCount > 0 || newAdmits.length > 1).toBe(true);
+              }
+            }
+            // No run that was behind the still-waiting front may have been admitted without a valid pass.
+            const frontPriorIdx = beforeWaiting.findIndex((run) => run.id === afterWaitingFront.id);
+            if (frontPriorIdx >= 0) {
+              const behindPrior = new Set(beforeWaiting.slice(frontPriorIdx + 1).map((r) => r.id));
+              for (const admit of newAdmits) {
+                if (admit.hold && behindPrior.has(admit.hold)) {
+                  expect(windowOpen).toBe(true);
+                  expect(admit.passed).toBe(afterWaitingFront.id);
+                }
+              }
+            }
+
+            // 3. Check the journal's blocked line records the exact passing rule.
+            const lastBlocked = [...afterJournal]
+              .reverse()
+              .find((entry) => entry.event === "blocked" && entry.hold === afterWaitingFront.id);
+            if (lastBlocked) {
+              if (lastBlocked.capacity === null) {
+                expect(lastBlocked.passing).toBeUndefined();
+              } else if (freshNormal) {
+                expect(lastBlocked.passing).toBe(windowOpen ? "window" : "closed");
+              }
+            }
+          }
+
+          syncFront(afterRuns);
+        }
+      }
     });
 
     it("counts only runs waiting before it, and the first in line carries the room it waits for", async () => {
@@ -1015,6 +1257,99 @@ describe("reservations that nothing uses", () => {
           }),
         }),
       );
+    });
+
+    // INF-8949 fix 5, chosen by the captain: "keep a dropped wait's place for 2 minutes".
+    // A crewmate's shell time limit stops a waiting wrapper; the run asked again rejoins.
+    describe("a dropped wait's place", () => {
+      const joinedAt = Date.parse("2026-12-04T11:00:00Z");
+      function kept() {
+        let rows = [...leader(4302), ...leader(4403), ...leader(4503)];
+        const clock = { now: 0 };
+        const folder = scratchDir("kept-place-");
+        const created = new LoadLine({
+          stateFile: join(folder, "holds.json"),
+          now: () => clock.now,
+          wallClock: () => joinedAt + clock.now,
+          processes: async () => rows,
+          groupExists: () => true,
+        });
+        lines.push(created);
+        const pass = (ms: number) => {
+          clock.now += ms;
+          created.observe(busy, rows);
+        };
+        const set = (next: ProcessReading[]) => {
+          rows = next;
+        };
+        return { line: created, rows: () => rows, set, pass, folder };
+      }
+      const b = { cpu: 6, memoryBytes: 4 * gib };
+
+      it("rejoins at its old place and wait when its task asks again within 2 minutes", async () => {
+        const f = kept();
+        f.pass(0);
+        // 7.6 processors to give: A takes 4, so B's 6 waits, and C's 6 waits behind it.
+        await f.line.forTask("A").claim({ pid: 4302, demand: { cpu: 4, memoryBytes: gib } });
+        expect(await f.line.forTask("B").claim({ pid: 4403, demand: b })).toMatchObject({
+          state: "waiting",
+          ahead: 0,
+        });
+        f.pass(minute);
+        expect(
+          await f.line.forTask("C").claim({ pid: 4503, demand: { cpu: 6, memoryBytes: gib } }),
+        ).toMatchObject({ state: "waiting", ahead: 1 });
+
+        // B's wrapper is stopped, and C moves up.
+        f.set(without(f.rows(), 4403));
+        f.pass(30_000);
+        expect(f.line.snapshot().runs.map((run) => [run.taskId, run.ahead])).toEqual([
+          ["A", 0],
+          ["C", 0],
+        ]);
+
+        // Asked again 1 minute 59 seconds after it left, B is first again and has waited since it first joined.
+        f.set([...f.rows(), ...leader(4406)]);
+        f.pass(minute + 59_000);
+        expect(await f.line.forTask("B").claim({ pid: 4406, demand: b })).toMatchObject({
+          state: "waiting",
+          ahead: 0,
+          ageMs: 3 * minute + 29_000,
+        });
+        expect(f.line.snapshot().runs.map((run) => [run.taskId, run.ahead])).toEqual([
+          ["A", 0],
+          ["B", 0],
+          ["C", 1],
+        ]);
+      });
+
+      it("is gone after 2 minutes, and never taken by another declaration", async () => {
+        const f = kept();
+        f.pass(0);
+        await f.line.forTask("A").claim({ pid: 4302, demand: { cpu: 4, memoryBytes: gib } });
+        await f.line.forTask("B").claim({ pid: 4403, demand: b });
+        f.pass(minute);
+        await f.line.forTask("C").claim({ pid: 4503, demand: { cpu: 6, memoryBytes: gib } });
+        f.set(without(f.rows(), 4403));
+        f.pass(0);
+
+        // Another declaration from B's task joins at the back and leaves the place kept.
+        f.set([...f.rows(), ...leader(4406)]);
+        expect(
+          await f.line.forTask("B").claim({ pid: 4406, demand: { cpu: 5, memoryBytes: 4 * gib } }),
+        ).toMatchObject({ state: "waiting", ahead: 1, ageMs: 0 });
+        f.set(without(f.rows(), 4406));
+        f.pass(2 * minute);
+
+        // Two minutes after it left, B's own declaration joins at the back too.
+        f.set([...f.rows(), ...leader(4409)]);
+        expect(await f.line.forTask("B").claim({ pid: 4409, demand: b })).toMatchObject({
+          state: "waiting",
+          ahead: 1,
+          ageMs: 0,
+        });
+        expect(f.line.snapshot().runs.map((run) => run.taskId)).toEqual(["A", "C", "B"]);
+      });
     });
   });
 });
@@ -1279,6 +1614,8 @@ describe("a task that moves", () => {
     await held(f.line.forTask("front").claim(run));
     expect((await f.line.forTask("moving").claim(waits)).state).toBe("waiting");
     f.table.rows = null;
+    // The sampler's reading lists no table either, so the claim reads one (INF-8835).
+    f.line.observe(busy, null);
     f.table.reading = () => f.moving.add("moving");
     // The waiting run's own claim, and a new run's first claim.
     await expect(f.line.forTask("moving").claim(waits)).rejects.toThrow(words);
@@ -1297,5 +1634,102 @@ describe("a task that moves", () => {
       id: front.id,
       state: "running",
     });
+  });
+});
+
+// INF-8835: 34 waiting runs asking every two seconds, each ask a command process
+// and a full process listing, spent about four processors the line then lacked.
+// A waiting run's repeated claim is kept until its run changes, and a caller the
+// sampler's newest table lists is verified from that table without another listing.
+// Fixture: the recorded identities above as the sampler's table, and the busy reading
+// (no idle processors), so the second run waits behind the first.
+describe("held claims", () => {
+  const gib = 1024 ** 3;
+  function heldLine(claimHoldMs?: number) {
+    const rows: ProcessReading[] = identities.map((row) => ({ ...row }));
+    const listings = { count: 0 };
+    const line = new LoadLine({
+      stateFile: join(scratchDir("held-claims-"), "holds.json"),
+      now: () => 0,
+      wallClock: () => 0,
+      processes: async () => {
+        listings.count++;
+        return rows;
+      },
+      groupExists: () => true,
+      ...(claimHoldMs === undefined ? {} : { claimHoldMs }),
+    });
+    lines.push(line);
+    line.observe(reading, rows);
+    const front = { pid: rowAt(rows, 0).pid, demand: { cpu: 4, memoryBytes: gib } };
+    const waiter = { pid: rowAt(rows, 1).pid, demand: { cpu: 4, memoryBytes: gib } };
+    return { line, rows, listings, front, waiter };
+  }
+  /** Whether `claim` is still unanswered after a tenth of a second. */
+  async function unanswered(claim: Promise<unknown>): Promise<boolean> {
+    const pending = Symbol("pending");
+    const raced = await Promise.race([
+      claim,
+      new Promise((resolve) => setTimeout(() => resolve(pending), 100)),
+    ]);
+    return raced === pending;
+  }
+
+  it("keeps a waiting run's repeated claim until its run starts, verified from the sampler's table", async () => {
+    const f = heldLine();
+    expect((await f.line.forTask("front").claim(f.front, {})).state).toBe("running");
+    // The first claim answers at once, so the wrapper shows where its run waits.
+    expect(await f.line.forTask("waiting").claim(f.waiter, {})).toMatchObject({
+      state: "waiting",
+      ahead: 0,
+      reason: "capacity",
+    });
+    const repeated = f.line.forTask("waiting").claim(f.waiter, {});
+    expect(await unanswered(repeated)).toBe(true);
+    // The front run's group ends: the next reading lists only the waiter, which starts.
+    f.rows.splice(0, 1);
+    f.line.observe(reading, f.rows);
+    expect(await repeated).toMatchObject({ state: "running", taskId: "waiting" });
+    expect(f.listings.count).toBe(0);
+  });
+
+  it("answers a held claim as soon as its reason changes", async () => {
+    const f = heldLine();
+    await f.line.forTask("front").claim(f.front, {});
+    await f.line.forTask("waiting").claim(f.waiter, {});
+    const repeated = f.line.forTask("waiting").claim(f.waiter, {});
+    expect(await unanswered(repeated)).toBe(true);
+    f.line.observe(
+      { ...reading, memory: { ...reading.memory, memoryPressure: "warning" } },
+      f.rows,
+    );
+    expect(await repeated).toMatchObject({ state: "waiting", reason: "pressure" });
+  });
+
+  it("answers a held claim unchanged when its hold time passes, and never after its key ends", async () => {
+    const f = heldLine(200);
+    await f.line.forTask("front").claim(f.front, {});
+    await f.line.forTask("waiting").claim(f.waiter, {});
+    expect(await f.line.forTask("waiting").claim(f.waiter, {})).toMatchObject({
+      state: "waiting",
+      ahead: 0,
+      reason: "capacity",
+    });
+    // A revoked key: the wait ends at once with what the claim first found.
+    const ended = new AbortController();
+    const revoked = f.line.forTask("waiting").claim(f.waiter, { signal: ended.signal });
+    ended.abort();
+    expect(await revoked).toMatchObject({ state: "waiting", reason: "capacity" });
+    // A task whose command is gone when the wait ends is told nothing it could start.
+    await expect(
+      f.line.forTask("waiting").claim(f.waiter, { permitted: () => false }),
+    ).rejects.toThrow("This task no longer has a load command.");
+  });
+
+  it("lists the process table for a caller the sampler's table does not yet list", async () => {
+    const f = heldLine();
+    f.line.observe(reading, f.rows.slice(1));
+    expect((await f.line.forTask("front").claim(f.front, {})).state).toBe("running");
+    expect(f.listings.count).toBe(1);
   });
 });

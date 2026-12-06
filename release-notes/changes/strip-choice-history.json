@@ -1,0 +1,19 @@
+{
+  "entries": [
+    {
+      "id": "strip-choice-history",
+      "kind": "improvement",
+      "area": "message-box",
+      "title": "Past card choices above the message box read as history",
+      "body": "A button you pressed on a card now shows above the message box as Chose “Approve and build” in your filled bubble on the computer and the phone, so it reads as what you did rather than a button to press again.",
+      "picture": {
+        "dark": "strip-choice-history-dark.webp",
+        "light": "strip-choice-history-light.webp",
+        "alt": "The strip above the message box showing a card's title beside Chose “Got it” in a filled grey bubble with no outline"
+      },
+      "noDocsSite": "The first mate page describes an answer on a card by what it says, not by its look.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

@@ -92,14 +92,16 @@ describe("nativeSecrets", () => {
 // locked again after an Unlock that answered yes. Unlock answers yes only when
 // Secrets' own silent reads then work.
 describe("interactiveUnlock", () => {
-  type Answers = Record<CustodySlot, CustodyRead["kind"]>;
+  // The Secrets custody's own two slots; `post-quantum` is the standby lock's.
+  type Answers = Record<Exclude<CustodySlot, "post-quantum">, CustodyRead["kind"]>;
   function custody(answers: Answers) {
     const reads: CustodySlot[] = [];
     const handed: Buffer[] = [];
     const store: SecretCustody = {
       read: async (slot) => {
         reads.push(slot);
-        if (answers[slot] !== "value") return { kind: answers[slot] } as CustodyRead;
+        const answer = slot === "post-quantum" ? "absent" : answers[slot];
+        if (answer !== "value") return { kind: answer } as CustodyRead;
         const bytes = Buffer.from([7, 7, 7]);
         handed.push(bytes);
         return { kind: "value", bytes };

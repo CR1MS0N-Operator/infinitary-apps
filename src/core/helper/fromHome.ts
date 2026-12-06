@@ -6,7 +6,6 @@ import type { ExpectedHome } from "@shared/sshConnection";
 import { JoinedHome } from "../devices/joinedHome";
 import {
   type BackgroundContext,
-  type Launcher,
   pauseInBackground,
   readInstalled,
   restartInBackground,
@@ -19,12 +18,14 @@ import { cleanUp } from "./cleanUp";
 import { homePlace } from "./homePlace";
 import { fetchedLauncher, keepApp } from "./join";
 import { STOPPED_RUN_WAIT_MS, takeFolderWithin } from "./lock";
+import type { Launcher } from "./serviceLifecycle";
 import {
   beginTrial,
+  disarmTrial,
   putBack,
   setAside,
   setAsidePath,
-  trialPathOf,
+  trialInProgress,
   trialWatchOf,
   watchTrial,
 } from "./updateTrial";
@@ -91,6 +92,11 @@ export async function updateFromHome(
   const before = readInstalled(dataDir);
   const release = await takeFolder(context, before.service);
   if (!release) return { firstmate: "refused", reason: "busy" };
+  if (trialInProgress(dataDir)) {
+    release();
+    if (before.service && background) await resumeInBackground(background, before.service);
+    return { firstmate: "refused", reason: "busy" };
+  }
   const watch = background && before.service ? trialWatchOf(background, before.service) : null;
   const previous = setAsidePath(dataDir);
   let aside: { from: string; to: string }[] = [];
@@ -135,7 +141,7 @@ export async function updateFromHome(
     if (!moved) {
       rmSync(kept, { recursive: true, force: true });
       if (watch && before.service && background) {
-        rmSync(trialPathOf(dataDir), { force: true });
+        if (!disarmTrial(dataDir)) return { firstmate: "refused", reason: "not-kept" };
         putBack(aside, previous);
         await resumeInBackground(background, before.service);
       }
@@ -155,8 +161,7 @@ export async function updateFromHome(
         commands: watch.reload(before.service),
       },
     });
-  else if (watch) {
-    rmSync(trialPathOf(dataDir), { force: true });
+  else if (watch && disarmTrial(dataDir)) {
     rmSync(previous, { recursive: true, force: true });
   }
   return { firstmate: "updated", background: state };

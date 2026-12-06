@@ -102,7 +102,9 @@ export const MERGE_REVIEW_CAP = 8;
 /**
  * A GitHub rule type in plain words, for the rules that can hold a pull
  * request's merge; undefined for the ones that only guard creating,
- * deleting, renaming or force-pushing a branch, which a merge never meets.
+ * deleting, renaming or force-pushing a branch, or creating, deleting,
+ * renaming, transferring or changing the visibility of the repository,
+ * which a merge never meets.
  * A type the app does not know yet reads as GitHub names it.
  */
 export function mergeRuleWords(type: string): string | undefined {
@@ -113,6 +115,11 @@ export function mergeRuleWords(type: string): string | undefined {
 const NOT_MERGE_RULES = new Set([
   "creation",
   "deletion",
+  "repository_create",
+  "repository_delete",
+  "repository_name",
+  "repository_transfer",
+  "repository_visibility",
   "non_fast_forward",
   "branch_name_pattern",
   "tag_name_pattern",

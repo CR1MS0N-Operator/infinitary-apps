@@ -1,0 +1,7 @@
+{
+  "modelChoiceReviewAway": "审查交给了构建者以外的服务商，没有选 {model}，尽管它的剩余额度更多。",
+  "modelChoiceReviewKept": "{model} 是这个级别上另一家服务商的模型，剩余额度只有 {floor}% 或更少，所以审查留在了构建者的服务商。",
+  "modelChoiceReviewKeptCredits": "{model} 是这个级别上另一家服务商的模型，额度已用完，会消耗点数，所以审查留在了构建者的服务商。",
+  "modelReasonReviewKept": "在构建者的服务商上审查 {task}",
+  "modelReasonReviewKeptUnnamed": "在构建者的服务商上审查"
+}

@@ -61,6 +61,51 @@ describe("the task protocol (task-system P3)", () => {
     }
   });
 
+  // The captain's choice on INF-8452's review (card-b7110f58-review-8452-r1):
+  // a task handed to the first mate shows "under Working, marked first mate,
+  // Start off", which the board reads from this one typed fact.
+  it("says which tasks are assigned to the first mate and which it has, on the board", () => {
+    const { tasks, protocol } = taskProtocolFixture();
+    for (const id of ["waiting", "handed"])
+      seedTask(tasks, {
+        id,
+        title: id,
+        shape: { kind: "unclear", doer: "firstmate" },
+        status: "queued",
+        startPolicy: "on-request",
+      });
+    seedTask(tasks, { id: "ordinary", title: "Ordinary", status: "queued" });
+    // Read once before the hand-off, so a kept board row must move with it.
+    expect(protocol.board().tasks.find((task) => task.id === "handed")?.firstmate).toBe("assigned");
+    expect(tasks.starts.handToFirstmate("handed", "captain")).toBe(true);
+    const board = Object.fromEntries(protocol.board().tasks.map((task) => [task.id, task]));
+    expect(board.waiting?.firstmate).toBe("assigned");
+    expect(board.handed?.firstmate).toBe("handed");
+    expect(board.ordinary).not.toHaveProperty("firstmate");
+    expect(board.handed?.moves?.["start-task"]).toEqual({
+      ok: false,
+      text: "It is with your first mate.",
+    });
+  });
+
+  // Same choice: a handed task is under Working, so its tile must not read
+  // "Waiting for Start"; an assigned one still waits for the Start that hands it.
+  it("lists no Start wait on a task handed to the first mate", () => {
+    const { tasks, protocol } = taskProtocolFixture();
+    for (const id of ["waiting", "handed"])
+      seedTask(tasks, {
+        id,
+        title: id,
+        shape: { kind: "unclear", doer: "firstmate" },
+        status: "queued",
+        startPolicy: "on-request",
+      });
+    expect(tasks.starts.handToFirstmate("handed", "captain")).toBe(true);
+    const board = Object.fromEntries(protocol.board().tasks.map((task) => [task.id, task]));
+    expect(board.waiting?.waits?.map((wait) => wait.label)).toEqual(["Waiting for Start"]);
+    expect(board.handed?.waits).toEqual([]);
+  });
+
   it("publishes actual placement together on the board and task-change stream", () => {
     const { tasks, protocol, events } = taskProtocolFixture();
     tasks.create({ id: "placed", title: "Placed crew", prompt: "p", repoId: "r1" });

@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "windows-find-and-hide-agy",
+      "kind": "fix",
+      "area": "subscriptions",
+      "title": "Antigravity is found right away and runs without flashing windows on Windows",
+      "body": "When you install Antigravity on a Windows PC while Infinitary is already running, Subscriptions now offers Sign in right away without restarting the app. Signing in, checking your allowance, and running crewmates on Antigravity also stay quiet instead of opening or flashing blank console windows.",
+      "noPicture": "This fixes finding Antigravity and hiding its console window on Windows; no app screen or control changed.",
+      "noDocsSite": "Subscriptions and quota already explains Antigravity sign-in without platform install folders.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

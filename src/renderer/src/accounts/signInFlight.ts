@@ -1,4 +1,6 @@
+import type { AccountView } from "@shared/accounts";
 import type { AuthNotice, AuthPromptView } from "@shared/providers";
+import type { SignInView } from "./signInFlow";
 
 /**
  * The sign-in the person started, owned here rather than in the mounted
@@ -6,11 +8,31 @@ import type { AuthNotice, AuthPromptView } from "@shared/providers";
  * sign-in was still running, and a second click started another one.
  */
 
-type Snapshot = {
-  providerId: string | null;
-  notice: AuthNotice | null;
-  prompt: AuthPromptView | null;
-};
+const accountUseQuestions = new Set<string>();
+
+export function pendingAccountUseQuestions(): ReadonlySet<string> {
+  return new Set(accountUseQuestions);
+}
+
+export function dismissAccountUseQuestion(id: string): void {
+  if (accountUseQuestions.delete(id)) emit();
+}
+
+export async function addWithAccountUseQuestion(add: () => Promise<AccountView>) {
+  const [existing, devices] = await Promise.all([
+    window.infinitary.accounts.list().catch(() => []),
+    window.infinitary.devices.signIns().catch(() => []),
+  ]);
+  const added = await add();
+  if (
+    existing.some((account) => account.connected && account.id !== added.id) ||
+    devices.some((device) => device.signIns?.accounts.some((account) => account.connected))
+  ) {
+    accountUseQuestions.add(added.id);
+    emit();
+  }
+  return added;
+}
 
 const flights = new Map<string, Promise<unknown>>();
 let notice: AuthNotice | null = null;
@@ -34,6 +56,12 @@ function ensure(): void {
     notice = incoming;
     emit();
   });
+  window.infinitary.devices.onSignIn(({ askUseOn, step, deviceId }) => {
+    if (!askUseOn || step.kind !== "ended" || step.outcome !== "signed-in" || !step.accountId)
+      return;
+    accountUseQuestions.add(`${step.accountId}@${deviceId}`);
+    emit();
+  });
   window.infinitary.auth.onPrompt((incoming) => {
     if (flights.size === 0) return;
     prompt = incoming;
@@ -41,13 +69,21 @@ function ensure(): void {
   });
 }
 
-/** The sign-in still running, and the notice and prompt it already sent. */
-export function signInFlightSnapshot(): Snapshot {
+/**
+ * The add still running, in the one shape every sign-in step draws, with
+ * the notice and prompt it already sent; null while none runs.
+ */
+export function runningAdd(): SignInView | null {
   ensure();
+  const providerId: string | undefined = flights.keys().next().value;
+  if (providerId === undefined) return null;
+  const accountId = prompt?.accountId ?? notice?.accountId;
   return {
-    providerId: flights.keys().next().value ?? null,
-    notice,
-    prompt,
+    key: `${providerId}:${prompt?.promptId ?? ""}`,
+    providerId,
+    ...(accountId ? { accountId } : {}),
+    ...(notice ? { notice } : {}),
+    ...(prompt ? { prompt } : {}),
   };
 }
 

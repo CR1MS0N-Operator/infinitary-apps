@@ -1,0 +1,14 @@
+{
+  "entries": [
+    {
+      "id": "run-round-one-read",
+      "kind": "fix",
+      "area": "settings",
+      "title": "Automations file steps on your standing answer without pausing the window",
+      "body": "When an automation's run filed a step on an answer you set with From now on, the window could pause for a second or more each time on a long task history. Each step now files without that pause.",
+      "noPicture": "The fix changes how the app counts one run's filed steps, not how any view looks.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

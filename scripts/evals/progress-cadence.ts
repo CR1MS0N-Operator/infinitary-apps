@@ -6,7 +6,8 @@ import { openModuleRunner } from "../moduleRunner.ts";
 
 /**
  * Scores a recorded progress-cadence run (docs/account-evaluation.md, "Progress cadence"):
- * each case's saved plan at every step's start, and whether it moved between steps.
+ * each case's saved plan at every step's start, and whether it moved between steps; a
+ * progress-after-fold case by its own check instead.
  */
 const { values } = parseArgs({
   options: { out: { type: "string" }, responses: { type: "string" } },
@@ -15,7 +16,7 @@ if (!values.out || !values.responses) throw new Error("Name out and the recorded
 const responses = JSON.parse(readFileSync(values.responses, "utf8")) as Record<string, EvalRun>;
 const runner = await openModuleRunner();
 try {
-  const { evaluation, scoreProgressCadence } = await runner.import<
+  const { evaluation, scoreProgressAfterFold, scoreProgressCadence } = await runner.import<
     typeof import("./progressCadence.ts")
   >("scripts/evals/progressCadence.ts");
   const scores = evaluation.cases.map((test) => {
@@ -25,7 +26,7 @@ try {
       id: test.id,
       endedNormally: run.endedNormally,
       stepStarts: (run.state as { stepStarts?: unknown }).stepStarts,
-      failures: scoreProgressCadence(run),
+      failures: test.fold ? scoreProgressAfterFold(run) : scoreProgressCadence(run),
     };
   });
   mkdirSync(values.out, { recursive: true });

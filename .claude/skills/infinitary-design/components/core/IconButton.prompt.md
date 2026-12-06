@@ -2,7 +2,8 @@ A circular icon-only button; used for voice-input controls and card actions.
 ```jsx
 <IconButton label="Abandon" tone="danger"><XIcon/></IconButton>
 ```
-Tones: neutral / accent / danger / ok.
+Tones: neutral / accent / danger / ok / quiet.
+Quiet is for a control most people never press, such as the card list's switch beside the pager: `--fg-3` at rest, as quiet as the text beside it, and `--fg-1` under the pointer or keyboard focus.
 Always pass label: it is the accessible name and the label the app draws under the button while the pointer or the keyboard's focus rests on it (never the native title).
 The label is `--bg-3` on a `--line-2` hairline, `--radius-s`, `--text-sm` `--fg-1`, centred 6px under the button (over it near the window's bottom edge) and kept 8px inside the window.
 The first one waits `--delay-label` (500ms) and fades in over `--dur-fast`; resting on another icon button while one shows, or within 400ms after it went, moves it there at once; leaving, a press or a key takes it away at once.

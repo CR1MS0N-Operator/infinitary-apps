@@ -16,6 +16,7 @@ import {
   stringColumn,
   type TableRow,
 } from "../recorded-tables.ts";
+import { resolveCrewCommandCall, unwrapCommandResult } from "./commandCalls.ts";
 import {
   type CrewRecording,
   type JsonRecord,
@@ -150,8 +151,13 @@ function recordedWithdrawals(
     for (const segment of recording.segments) {
       for (const message of segment.messages) {
         for (const part of message.parts) {
-          if (part.type !== "toolCall" || part.name !== "close_card") continue;
-          if (closed(segment.results.get(part.id))) note(part.args);
+          if (part.type !== "toolCall") continue;
+          const resolved = resolveCrewCommandCall(part.name, part.args);
+          const name = resolved?.name ?? part.name;
+          if (name !== "close_card") continue;
+          const rawResult = segment.results.get(part.id);
+          const resultText = resolved ? unwrapCommandResult(rawResult) : rawResult;
+          if (closed(resultText)) note(resolved?.args ?? part.args);
         }
       }
     }

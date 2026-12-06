@@ -1,6 +1,8 @@
-import { type AccountView, standingCutOff } from "@shared/accounts";
+import { type AccountView, asksOwnFolderSignIn, standingCutOff } from "@shared/accounts";
+import { ANTIGRAVITY_PROVIDER_ID } from "@shared/antigravity";
 import {
   CLAUDE_ACCESS_LABEL,
+  CLAUDE_ACCESS_REASON,
   CLAUDE_ACCESS_REFUSED_TEXT,
   CLAUDE_ACCESS_TRY_AGAIN_LABEL,
   CLAUDE_GATEWAY_LABEL,
@@ -41,6 +43,18 @@ import {
  * `SubscriptionsTab.tsx` only draws what this answers.
  */
 
+/** Which login a Claude subscription's row says it uses (`AccountView.claudeLogin`). */
+const CLAUDE_LOGIN_WORDS = {
+  "own-folder": m.settingsSubscriptionsClaudeOwnLogin,
+  terminal: m.settingsSubscriptionsClaudeTerminalLogin,
+} as const;
+
+/** Which login an Antigravity account's row says it uses (`AccountView.antigravityLogin`). */
+const ANTIGRAVITY_LOGIN_WORDS = {
+  "own-folder": m.settingsSubscriptionsClaudeOwnLogin,
+  terminal: m.settingsSubscriptionsAntigravityTerminalLogin,
+} as const;
+
 function kindCopy(kind: AccountView["kind"]): string {
   return kind === "api_key" ? API_KEY_LABEL : m.settingsSubscriptionsKindSubscription();
 }
@@ -66,7 +80,7 @@ function emptyQuotaText(status: QuotaProviderView["status"]): string {
 }
 
 /** How old a carried-forward reading is, in the words a person would use. */
-function measuredAgeText(measuredAt: number, now: number): string {
+export function measuredAgeText(measuredAt: number, now: number): string {
   const minutes = Math.floor((now - measuredAt) / 60_000);
   if (minutes < 1) return m.settingsSubscriptionsAsOfJustNow();
   if (minutes < 60) return m.settingsSubscriptionsAsOfMinutes({ minutes: String(minutes) });
@@ -124,6 +138,11 @@ export type RowView = {
   signInLabel?: string;
   /** A Keychain VALUE refusal: retry the read (may raise the macOS ask). */
   retry: boolean;
+  /**
+   * Claude Code access measured by the allowance reader the person saved
+   * (docs/quota.md, "An allowance reader"): the row carries a Reader tag.
+   */
+  reader?: true;
 };
 
 /**
@@ -145,8 +164,10 @@ function rowKind(account: AccountView, row: QuotaProviderView | undefined): RowK
   if (!account.connected) return "disconnected";
   // A sensed provider with no snapshot row yet is waiting on its first
   // read - not a provider Infinitary never reads. OpenRouter and other
-  // unsensed providers stay `no_row` (the existing sentence).
-  if (!row) return isSensedProvider(account.providerId) ? "pending" : "no_row";
+  // unsensed providers stay `no_row` (the existing sentence), unless an
+  // allowance reader the person saved reads them.
+  if (!row)
+    return isSensedProvider(account.providerId) || account.allowanceReader ? "pending" : "no_row";
   if (row.stale) return "stale";
   if (row.status === "ok") return row.windows.length > 0 ? "ok" : "no_data";
   return row.status;
@@ -214,6 +235,25 @@ export function rowView(
   row: QuotaProviderView | undefined,
   now: number,
 ): RowView {
+  return ownFolderSignIn(readRow(account, row, now), account);
+}
+
+/**
+ * A Claude subscription still on the Terminal's login keeps its own Sign in,
+ * by the rule that raises the once-more card (`asksOwnFolderSignIn`), so the
+ * row still offers it once the card is gone; its line already names the
+ * Terminal's login. An account the computer cannot run yet keeps that remedy
+ * instead.
+ */
+export function ownFolderSignIn(view: RowView, account: AccountView): RowView {
+  if (view.signIn || account.detail || !asksOwnFolderSignIn(account)) return view;
+  if (account.providerId !== CLAUDE_PROVIDER_ID && account.providerId !== ANTIGRAVITY_PROVIDER_ID) {
+    return view;
+  }
+  return { ...view, signIn: true };
+}
+
+function readRow(account: AccountView, row: QuotaProviderView | undefined, now: number): RowView {
   const kind = rowKind(account, row);
   // Prefer what the provider itself says about the account; fall back to the
   // quota sensor's view, and only then to the kind of credential. Never the
@@ -225,11 +265,27 @@ export function rowView(
   // earlier reading kept. A subscription whose requests go to an address in
   // Claude Code's settings says so after its plan, and a Bedrock account
   // names the organization address it sends through.
+  // Access its allowance reader measured says how old that reading is, kept
+  // on one line so a narrow column never splits "as of" from its age.
   const sub = account.access
-    ? CLAUDE_ACCESS_LABEL[account.access]
+    ? [
+        CLAUDE_ACCESS_LABEL[account.access],
+        account.allowanceReader && kind === "ok" && row?.measuredAt !== undefined
+          ? measuredAgeText(row.measuredAt, now).replaceAll(" ", "\u00a0")
+          : undefined,
+      ]
+        .filter(Boolean)
+        .join(" · ")
     : [
         plan ?? kindCopy(account.kind),
         identity,
+        // A row signed out names no login; its state says what to do instead.
+        account.claudeLogin && account.connected
+          ? CLAUDE_LOGIN_WORDS[account.claudeLogin]()
+          : undefined,
+        account.antigravityLogin && account.connected
+          ? ANTIGRAVITY_LOGIN_WORDS[account.antigravityLogin]()
+          : undefined,
         account.gateway ? CLAUDE_GATEWAY_LABEL[account.gateway] : undefined,
         account.sentThrough
           ? m.settingsSubscriptionsSentThrough({ host: account.sentThrough })
@@ -264,6 +320,7 @@ export function rowView(
     meters: [],
     signIn: false,
     retry: false,
+    ...(account.access && account.allowanceReader ? { reader: true as const } : {}),
   };
   if (kind === "auth") {
     view.stateText =
@@ -321,6 +378,9 @@ export function rowView(
       if (row.detail) view.stateText = row.detail;
     } else {
       view.stateText = row.detail ?? emptyQuotaText(row.status);
+      // Access with no reader names the one thing that would measure it.
+      if (account.access && !account.allowanceReader && row.reason === CLAUDE_ACCESS_REASON)
+        view.stateText = `${view.stateText} ${m.settingsSubscriptionsReaderLine()}`;
       // Access set up for Claude Code is never measured, so its hold would
       // never show behind the allowance line: the hold says it instead.
       return account.access ? withHold(view, account, now) : view;
@@ -360,11 +420,15 @@ function withHold(view: RowView, account: AccountView, now: number): RowView {
   view.dotLabel =
     hold.class === "signed_out"
       ? SUBSCRIPTIONS_WORDS.signedOutHoldLabel
-      : SUBSCRIPTIONS_WORDS.refusedHoldLabel;
+      : hold.credits
+        ? SUBSCRIPTIONS_WORDS.creditsRefusedHoldLabel
+        : SUBSCRIPTIONS_WORDS.refusedHoldLabel;
   view.stateText =
     hold.class === "signed_out"
       ? SUBSCRIPTIONS_WORDS.signedOutHoldText
-      : SUBSCRIPTIONS_WORDS.refusedHoldText;
+      : hold.credits
+        ? SUBSCRIPTIONS_WORDS.creditsRefusedHoldText
+        : SUBSCRIPTIONS_WORDS.refusedHoldText;
   view.stateTone = "danger";
   if (hold.class === "signed_out") {
     view.signIn = true;

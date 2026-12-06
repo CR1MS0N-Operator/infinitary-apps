@@ -1,3 +1,5 @@
+import { existsSync, statSync } from "node:fs";
+import { join } from "node:path";
 import { git, REMOTE_TIMEOUT_MS } from "./git";
 
 /** A project's tag, by name, with the commit it tags (an annotated tag peeled to its commit). */
@@ -63,17 +65,90 @@ export async function heldCommitTimes(
   return times;
 }
 
-/** Whether `ancestor` is in the history of `descendant`. */
+/**
+ * How many ancestry answers `holds` keeps: about four times the pairs a look
+ * asked at 54 open tag waits and 91 tags, so a growing project keeps its
+ * answers while the memory stays a few megabytes.
+ */
+export const ANCESTRY_ANSWERS_KEPT = 20_000;
+
+/**
+ * Ancestry answers `holds` already had, by folder and commit pair, the one
+ * asked longest ago dropped first once `limit` are kept. A commit names its
+ * parents, so one commit's ancestry of another never changes; only a shallow
+ * folder's "not an ancestor" can turn when it is deepened.
+ */
+export class KeptAncestry {
+  private readonly answers = new Map<string, boolean>();
+  constructor(private readonly limit: number) {}
+
+  get size(): number {
+    return this.answers.size;
+  }
+
+  get(key: string): boolean | undefined {
+    const known = this.answers.get(key);
+    if (known === undefined) return undefined;
+    // Asked again: it moves to the end, last to be dropped.
+    this.answers.delete(key);
+    this.answers.set(key, known);
+    return known;
+  }
+
+  keep(key: string, answer: boolean): void {
+    this.answers.set(key, answer);
+    if (this.answers.size > this.limit) {
+      const oldest = this.answers.keys().next().value;
+      if (oldest !== undefined) this.answers.delete(oldest);
+    }
+  }
+}
+
+const keptAncestry = new KeptAncestry(ANCESTRY_ANSWERS_KEPT);
+
+/**
+ * Whether the folder's history is complete: no `shallow` file in its own
+ * `.git` folder. A folder whose `.git` is a file, a linked worktree or a
+ * submodule, reads as not known complete.
+ */
+function completeHistory(repoDir: string): boolean {
+  const gitDir = join(repoDir, ".git");
+  try {
+    return statSync(gitDir).isDirectory() && !existsSync(join(gitDir, "shallow"));
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Whether commit `ancestor` is in the history of commit `descendant`, both
+ * full commit ids, never a ref that can move (docs/task-record.md, "A tag
+ * wait"). Each answer is kept, so a later look asks git only of a
+ * pair it has not answered: "not an ancestor" only from git's own exit 1 in
+ * a folder with complete history, never from another failure, which reads
+ * as not held this time and is asked again.
+ */
 export async function holds(
   repoDir: string,
   ancestor: string,
   descendant: string,
+  kept: KeptAncestry = keptAncestry,
 ): Promise<boolean> {
+  const key = `${repoDir}\0${ancestor}\0${descendant}`;
+  const known = kept.get(key);
+  if (known !== undefined) return known;
   return git(repoDir, ["merge-base", "--is-ancestor", ancestor, descendant], {
     env: NO_LAZY_FETCH,
   }).then(
-    () => true,
-    () => false,
+    () => {
+      kept.keep(key, true);
+      return true;
+    },
+    (caught: unknown) => {
+      if ((caught as { code?: unknown } | undefined)?.code === 1 && completeHistory(repoDir))
+        kept.keep(key, false);
+      return false;
+    },
   );
 }
 

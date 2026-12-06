@@ -24,8 +24,9 @@ import { LINUX_APP_FILE } from "./farSystems";
 /**
  * The Firstmate published for another system, at this computer's own
  * version (docs/devices.md, "Infinitary for another system"): a Mac's
- * universal zip, or Linux's AppImage on x64, from this version's release on
- * the public tap. Its SHA-256 is the one the tap's builds file names for this
+ * universal zip, or Linux's AppImage or Ubuntu package on x64 or arm64,
+ * from this version's release on the public tap. Its SHA-256 is the one the
+ * tap's builds file names for this
  * version (`infinitary-builds.json`), written after the release fetched
  * every file back and checked it; a version the file no longer names is
  * checked against the `.sha256` its release publishes beside the file. The
@@ -81,13 +82,30 @@ const SHA256 = /^[0-9a-f]{64}$/;
 const MAX_BYTES = 2 * 1024 * 1024 * 1024;
 const HEADERS = { "User-Agent": "infinitary" };
 
+const LINUX_ASSET_NAMES: Record<
+  "x64" | "arm64",
+  Record<"appimage" | "deb", (version: string) => string>
+> = {
+  x64: {
+    appimage: (version) => `infinitary-${version}-linux-x86_64.AppImage`,
+    deb: (version) => `infinitary-${version}-linux-amd64.deb`,
+  },
+  arm64: {
+    appimage: (version) => `infinitary-${version}-linux-arm64.AppImage`,
+    deb: (version) => `infinitary-${version}-linux-arm64.deb`,
+  },
+};
+
 /** The name each kind's file has on a release (`electron-builder.yml`, `electron-builder.linux.yml`). */
 export function publishedAssetName(version: string, want: PublishedWant): string | null {
   if (want.kind === "zip" && want.system === "macos") return `Infinitary-${version}-universal.zip`;
-  if (want.kind === "appimage" && want.system === "linux" && want.chip === "x64")
-    return `infinitary-${version}-linux-x86_64.AppImage`;
-  if (want.kind === "deb" && want.system === "linux" && want.chip === "x64")
-    return `infinitary-${version}-linux-amd64.deb`;
+  if (
+    want.system === "linux" &&
+    (want.chip === "x64" || want.chip === "arm64") &&
+    (want.kind === "appimage" || want.kind === "deb")
+  ) {
+    return LINUX_ASSET_NAMES[want.chip][want.kind](version);
+  }
   return null;
 }
 

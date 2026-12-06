@@ -1,0 +1,19 @@
+{
+  "entries": [
+    {
+      "id": "project-file-rules",
+      "kind": "feature",
+      "area": "projects",
+      "title": "Keep a project's automations in its own repository",
+      "body": "A project can now keep automations beside its code, as files in a .infinitary folder on its default branch. Each one shows up in Settings → Automation as a draft that runs only once you turn it on. A change you merge takes effect at once; any other change waits for you to compare it and choose Apply, and a file Infinitary cannot use is named on the project's page in Settings → Projects.",
+      "picture": {
+        "dark": "project-file-rules-dark.webp",
+        "light": "project-file-rules-light.webp",
+        "alt": "An automation from a project's files in Settings, naming its file and version, with a change that waits beside Before, After and Apply"
+      },
+      "docsSite": ["automation"],
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

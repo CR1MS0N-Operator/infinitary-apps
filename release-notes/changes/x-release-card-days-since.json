@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "x-release-card-days-since",
+      "reason": "The project's X release announcement card says how many days passed since the previous stable instead of the date; nothing in the app changes."
+    }
+  ]
+}

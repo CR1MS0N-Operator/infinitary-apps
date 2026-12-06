@@ -13,6 +13,7 @@ import { ReducedMotionIndicator } from "./ReducedMotionIndicator";
 import type { ShellView } from "./store";
 import { UpdateIndicator } from "./UpdateIndicator";
 import { WorkSetupLine } from "./WorkSetupNotice";
+import { WrappedDoor } from "./WrappedDoor";
 
 const icoS = {
   fill: "none",
@@ -207,6 +208,8 @@ export function TopBar({ view, onSettings, onBack, backButtonRef }: TopBarProps)
         style={{ display: "flex", alignItems: "center", gap: 6 }}
         data-topbar-actions
       >
+        {/* In December, Wrapped's door, first in the group (docs/usage.md, "The December door"). */}
+        <WrappedDoor style={noDrag} hidden={view === "settings"} />
         <UpdateIndicator />
         {view !== "settings" && <ReducedMotionIndicator />}
         {view !== "settings" && <AmbientSoundControl />}

@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "claude-credits-refusal",
+      "kind": "fix",
+      "area": "subscriptions",
+      "title": "A Claude account short of credits says so",
+      "body": "When Claude declines because the account's credit balance is too low, its row under Subscriptions now says that, beside the line about extra usage. Before, it said the sign-in was being refused, which pointed at the wrong fix.",
+      "noPicture": "The row keeps its layout and only one line of its words changes, so a picture adds nothing the sentence does not say.",
+      "noDocsSite": "No docs site page describes the words a held account's row shows.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

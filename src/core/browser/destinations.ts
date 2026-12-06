@@ -76,8 +76,18 @@ function parse(value: string): URL | undefined {
 /** Whether a name is on the captain's private sites list; none is when absent. */
 export type ListedSite = (hostname: string) => boolean;
 
-/** Why a crewmate's own address was not opened, in words its answer carries. */
-export type OpenRefusal = { ok: false; reason: string };
+/**
+ * Why an address was not opened: in words a crewmate's answer carries, and
+ * as a kind the captain's own words are chosen by (`captainAddress`):
+ * `address` not a web address, `scheme` not over http or https, `listener`
+ * where a server listens, `private` an address on a network, `insecure` a
+ * website over plain http.
+ */
+export type OpenRefusal = {
+  ok: false;
+  reason: string;
+  kind: "address" | "scheme" | "listener" | "private" | "insecure";
+};
 
 /**
  * Check an address the crewmate asked to open: a public website over
@@ -93,18 +103,21 @@ export function checkOpenable(
   if (!url) {
     return {
       ok: false,
+      kind: "address",
       reason: `"${value}" is not a web address. Give the full address, such as https://example.com/ or http://localhost:5173/.`,
     };
   }
   if (url.protocol !== "http:" && url.protocol !== "https:") {
     return {
       ok: false,
+      kind: "scheme",
       reason: `This browser opens web pages over http or https; ${url.protocol} addresses are not opened.`,
     };
   }
   if (url.hostname === "0.0.0.0" || url.hostname === "[::]") {
     return {
       ok: false,
+      kind: "listener",
       reason: `${url.hostname} is where a server listens, not an address to open. Open http://localhost:${url.port || DEFAULT_PORTS[url.protocol]}/ instead.`,
     };
   }
@@ -113,6 +126,7 @@ export function checkOpenable(
   if (literal !== undefined && !isPublicAddress(literal)) {
     return {
       ok: false,
+      kind: "private",
       reason: `${url.hostname} is an address on a private network or kept for special use. This browser opens public websites and the pages a project serves on ${HERE.this} (localhost, 127.0.0.1 or a name ending in .localhost), and a private site the captain allowed by its name, never an address on a network.`,
     };
   }
@@ -122,10 +136,108 @@ export function checkOpenable(
     secure.protocol = "https:";
     return {
       ok: false,
+      kind: "insecure",
       reason: `This browser opens a site over plain http only when it is a private site the captain allowed. Open ${secure.href} instead; if the task needs ${url.hostname} over http on an office, home or VPN network, ask the first mate in your report (needs_firstmate), naming ${url.hostname}.`,
     };
   }
   return { ok: true, url };
+}
+
+/** What the captain typed that is not an address to open, or the refusal of one that is. */
+export type CaptainAddressRefusal = {
+  ok: false;
+  kind: "words" | Exclude<OpenRefusal["kind"], "address" | "scheme" | "insecure">;
+  /** The host the refusal names, never the rest of the address, which may carry a sign-in's code. */
+  host?: string;
+};
+
+/**
+ * Read an address the captain typed into the task browser's own address
+ * field while holding it (docs/task-browser.md, "Typing an address"), and
+ * judge it by the crew's own open check with the private sites list.
+ *
+ * Read as a person's browser reads it: a name on this Mac (`localhost:5173`,
+ * `127.0.0.1:8080/app`) gets http, a name with a dot or a listed private
+ * site's name gets https, and a public website written with http is tried
+ * over https, since the open check refuses plain http there. Words that are
+ * not an address, an address of another scheme (`javascript:`, `file:`)
+ * and anything with a space are `words`: no search service ever sees them.
+ *
+ * The open check's `origin` comes back for a page on this Mac, which the
+ * caller lets only that page reach (`reached`), never every later page.
+ * `upgraded` marks a public site the reading chose https for, written with
+ * http or with no scheme: when https does not answer there, the captain may
+ * open it over http (`captainHttp`).
+ */
+export function captainAddress(
+  typed: string,
+  listed: ListedSite = () => false,
+): { ok: true; url: URL; origin?: string; upgraded?: true } | CaptainAddressRefusal {
+  const text = typed.trim();
+  if (!text || /\s/.test(text)) return { ok: false, kind: "words" };
+  // A scheme is letters before a colon that a port's digits do not follow.
+  const scheme = /^([a-z][a-z0-9+.-]*):(?!\d)/i.exec(text)?.[1]?.toLowerCase();
+  let written: string;
+  if (scheme !== undefined) {
+    if (scheme !== "http" && scheme !== "https") return { ok: false, kind: "words" };
+    written = text;
+  } else {
+    const authority = text.split(/[/?#]/, 1)[0] ?? "";
+    const parsed = parse(`http://${authority}`);
+    if (!parsed || !authority) return { ok: false, kind: "words" };
+    const host = parsed.hostname;
+    const named = host.includes(".") || host.startsWith("[") || listed(host);
+    if (isLoopbackHost(host)) written = `http://${text}`;
+    else if (named) written = `https://${text}`;
+    else return { ok: false, kind: "words" };
+  }
+  const url = parse(written);
+  if (!url || !url.hostname) return { ok: false, kind: "words" };
+  let upgraded = false;
+  if (url.protocol === "http:" && !isLoopbackHost(url.hostname)) {
+    const literal = literalAddress(url.hostname);
+    const publicSite = literal === undefined ? !listed(url.hostname) : isPublicAddress(literal);
+    if (publicSite) {
+      url.protocol = "https:";
+      upgraded = true;
+    }
+  } else if (scheme === undefined && url.protocol === "https:") {
+    const literal = literalAddress(url.hostname);
+    upgraded = literal === undefined ? !listed(url.hostname) : isPublicAddress(literal);
+  }
+  const check = checkOpenable(url.href, listed);
+  if (check.ok) return upgraded ? { ...check, upgraded: true } : check;
+  if (check.kind === "private" || check.kind === "listener") {
+    return { ok: false, kind: check.kind, host: url.hostname };
+  }
+  return { ok: false, kind: "words" };
+}
+
+/**
+ * Read an address the captain asked to open over plain http with Open over
+ * http (docs/task-browser.md, "Open over http"): what they typed whose
+ * https did not answer, or the plain-http address a page they hold rests on.
+ * It is read as `captainAddress` reads it, then taken back to http. `origin`
+ * is the http origin the caller allows for this browser until Return
+ * control: a public website's, by name or written-out public address. A
+ * listed private site's name is opened over http already and needs no
+ * allowance; a page on this Mac is opened as a typed address is, and an
+ * address on a private network stays refused.
+ */
+export function captainHttp(
+  typed: string,
+  listed: ListedSite = () => false,
+): { ok: true; url: URL; origin?: string; reach?: string } | CaptainAddressRefusal {
+  const read = captainAddress(typed, listed);
+  if (!read.ok) return read;
+  if (isLoopbackHost(read.url.hostname)) {
+    return { ok: true, url: read.url, ...(read.origin ? { reach: read.origin } : {}) };
+  }
+  const url = new URL(read.url.href);
+  url.protocol = "http:";
+  const literal = literalAddress(url.hostname);
+  if (literal === undefined && listed(url.hostname)) return { ok: true, url };
+  return { ok: true, url, origin: originKey(url) };
 }
 
 /**
@@ -203,9 +315,12 @@ export function decidePageRequest(
   origins: ReadonlySet<string>,
   reached: ReadonlySet<string>,
   listed: ListedSite = () => false,
+  insecure: ReadonlySet<string> = new Set(),
 ): RequestDecision | { allowed: true; reach: string } {
   const decision = decideRequest(request.url, origins, listed);
-  if (decision.allowed || decision.kind !== "local") return decision;
+  if (decision.allowed) return decision;
+  if (decision.kind === "insecure") return allowedOverHttp(request, insecure) ?? decision;
+  if (decision.kind !== "local") return decision;
   const url = parse(request.url);
   if (!url) return decision;
   const key = originKey(url);
@@ -220,6 +335,29 @@ export function decidePageRequest(
 }
 
 /**
+ * A plain http or ws request to an origin the captain allowed with Open
+ * over http (docs/task-browser.md, "Open over http"): a page's own move
+ * there, or a request from a page at that origin for its own parts, goes
+ * through. Any other page's request to it, and the page's own to another
+ * plain-http origin, keeps today's refusal.
+ */
+function allowedOverHttp(
+  request: PageRequest,
+  insecure: ReadonlySet<string>,
+): { allowed: true } | undefined {
+  if (insecure.size === 0) return undefined;
+  const url = parse(request.url);
+  if (!url) return undefined;
+  const key = originKey(url);
+  if (!insecure.has(key)) return undefined;
+  if (request.topLevel && url.protocol === "http:") return { allowed: true };
+  const page = request.page ? parse(request.page) : undefined;
+  return page && page.protocol === "http:" && originKey(page) === key
+    ? { allowed: true }
+    : undefined;
+}
+
+/**
  * Why a page's own address is one its browser refuses, so the page shows
  * the browser engine's own refusal (docs/task-browser.md, "A page on a
  * refused address"): the address's host and port and its scheme's origin,
@@ -231,10 +369,14 @@ export function pageBlock(
   value: string,
   origins: ReadonlySet<string>,
   listed: ListedSite = () => false,
+  insecure: ReadonlySet<string> = new Set(),
 ): { kind: TaskBrowserBlock; host: string; origin: string } | undefined {
   const decision = decideRequest(value, origins, listed);
   if (decision.allowed || decision.kind === "scheme") return undefined;
   const url = parse(value);
   if (!url) return undefined;
+  if (decision.kind === "insecure" && url.protocol === "http:" && insecure.has(originKey(url))) {
+    return undefined;
+  }
   return { kind: decision.kind, host: url.host, origin: `${url.protocol}//${url.host}/` };
 }

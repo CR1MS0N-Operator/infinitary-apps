@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "phone-home-disk-isolation",
+      "reason": "Isolate the phone test home from the host computer's real disk so a filling CI disk never raises a disk warning during phone checks; no app behavior changes."
+    }
+  ]
+}

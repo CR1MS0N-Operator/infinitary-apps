@@ -1,4 +1,5 @@
 import { type IntegrationAsk, WRITE_ASK_CAP } from "@shared/writeAsk";
+import { zodRefusal } from "@shared/zodRefusal";
 import { z } from "zod";
 import type { IntegrationAskStore } from "./askStore";
 import type { IntegrationAnswer } from "./binding";
@@ -82,9 +83,7 @@ export async function askAhead(
   if (!parsed.success)
     return {
       // i18n-exempt: words served to the crew, which stay English
-      text: `Not kept: ask ahead with a JSON list of 1 to ${WRITE_ASK_CAP} rows, each {"name", "action", "input", "reason"} with a reason: ${parsed.error.issues
-        .map((issue) => `${issue.path.join(".") || "list"}: ${issue.message}`)
-        .join("; ")}.`,
+      text: `Not kept: ask ahead with a JSON list of 1 to ${WRITE_ASK_CAP} rows, each {"name", "action", "input", "reason"} with a reason: ${zodRefusal(parsed.error, { input: rows, prefix: "list" })}`,
       refused: "invalid",
     };
   const answered: Record<string, unknown>[] = [];

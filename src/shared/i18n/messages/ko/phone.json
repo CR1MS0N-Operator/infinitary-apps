@@ -158,7 +158,7 @@
   "phoneComputerShowHint": "이 컴퓨터를 보여줘요",
   "phoneComputerTitle": "내 컴퓨터",
   "phoneCrewSummaryOpenTask": "작업 열기",
-  "phoneFilterCounts": "내 응답 대기 {waiting} · 작업 중 {working}",
+  "phoneFilterCounts": "내 응답 대기 {waiting} · 작업 중 {working} · 유휴 {idle}",
   "phoneFilterProject": "프로젝트",
   "phoneFilterTitle": "필터",
   "phoneFilterWaitingElsewhere": {
@@ -556,6 +556,7 @@
   "phoneSessionRequestRefused": "컴퓨터가 이 요청을 거부했어요.",
   "phoneSessionUpdateComputer": "변경하려면 컴퓨터의 Infinitary를 업데이트하세요.",
   "phoneSessionUpdatePhone": "변경하려면 이 휴대폰의 Infinitary를 업데이트하세요.",
+  "phoneSettingsAppStore": "App Store의 Infinitary",
   "phoneSettingsAppearance": "모양",
   "phoneSettingsApprovalCode": "코드 {code}",
   "phoneSettingsApprovalCodesDiffer": "코드가 다르면 그곳에서 나중에를 선택하세요.",

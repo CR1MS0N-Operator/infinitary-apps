@@ -421,7 +421,9 @@ describe("a change that clashes with the open batch", () => {
     await home.pass();
     expect(home.members()).toEqual(["t-parser", "t-fix"]);
     expect(home.open().hold).toBeUndefined();
-    expect(home.record().fixBases).toEqual({ [FIX.taskId]: held.head });
+    expect(home.record().repairSet?.fixes).toEqual([
+      expect.objectContaining({ taskId: FIX.taskId, base: held.head }),
+    ]);
     expect(home.heard.rebuilds).toEqual([]);
   });
 });

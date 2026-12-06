@@ -1,0 +1,18 @@
+{
+  "entries": [
+    {
+      "id": "account-setup-projects",
+      "kind": "improvement",
+      "title": "Choose where accounts work during setup",
+      "body": "When you sign in to another account, its row asks whether to use it on all or selected projects. When you add a project, you can choose which limited accounts it may use.",
+      "area": "subscriptions",
+      "picture": {
+        "dark": "account-setup-projects-dark.webp",
+        "light": "account-setup-projects-light.webp",
+        "alt": "Add project with an unchecked box for a Claude account limited to selected projects"
+      },
+      "docsSite": ["subscriptions-and-quota", "projects"],
+      "provenance": { "origin": "change" }
+    }
+  ]
+}

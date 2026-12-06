@@ -1,6 +1,11 @@
 import { z } from "zod";
 import { deviceNameSchema, dialAddressSchema, PAIRING_LINK_ALSO_MAX } from "./devices";
-import { homeMoveGapSchema, homeMoveManifestSchema, recordPathSchema } from "./homeMove";
+import {
+  homeMoveGapSchema,
+  homeMoveManifestSchema,
+  LOCK_HALF_KEY_CHARS,
+  recordPathSchema,
+} from "./homeMove";
 import { phoneStandbysSchema } from "./standbyPhone";
 import { PLACED_COPY_CHUNK_BYTES } from "./work";
 
@@ -139,6 +144,15 @@ export const STANDBY_LOCK_ORDER = "inf:standby:lock";
 export const STANDBY_SECRETS_CHANGE = "standby-secrets";
 
 /**
+ * A lock's ML-KEM-768 half beside its X25519 one (docs/devices.md, "The
+ * post-quantum half"): the contract change's name
+ * (`src/shared/contract-changes/standby-secrets-hybrid.md`). A home asks a
+ * hybrid or upgrade `inf:standby:lock`, and a hybrid `inf:home:lock`, only of
+ * a computer whose hello lists it.
+ */
+export const STANDBY_SECRETS_HYBRID_CHANGE = "standby-secrets-hybrid";
+
+/**
  * Where a computer's lock for the first mate's secrets stands, for one ask of
  * the home's: `asking` while its own system confirmation waits for the
  * captain, `kept` once confirmed with its lock's public key, `refused` when
@@ -150,6 +164,12 @@ export const standbyLockSchema = z.object({
   state: z.enum(["none", "asking", "kept", "refused", "unavailable"]),
   /** The lock's public half (X25519, SPKI DER as base64), only with `kept`. */
   key: z.string().min(1).max(200).nullable(),
+  /**
+   * The lock's ML-KEM-768 public half (SPKI DER as base64), only with
+   * `kept`, from a computer that lists `standby-secrets-hybrid` when the
+   * ask was hybrid; absent where its runtime has no ML-KEM.
+   */
+  pq: z.string().min(1).max(LOCK_HALF_KEY_CHARS).optional(),
 });
 export type StandbyLock = z.infer<typeof standbyLockSchema>;
 export const STANDBY_HOME_ORDER = "inf:standby:home";
@@ -284,10 +304,21 @@ export const standbyOrders = {
    * (`standby-secrets`): `ask` true starts this computer's own system
    * confirmation for `request`, once, and answers at once; false reads how
    * that ask stands. Only a confirmed ask answers the lock's public half.
+   * `hybrid` asks the lock's ML-KEM half too; `upgrade` names the lock the
+   * person already confirmed there, and answers its half with no
+   * confirmation, only while that is this computer's lock
+   * (`standby-secrets-hybrid`).
    */
   [STANDBY_LOCK_ORDER]: {
     effect: "change",
-    request: z.tuple([z.object({ request: z.string().uuid(), ask: z.boolean() })]),
+    request: z.tuple([
+      z.object({
+        request: z.string().uuid(),
+        ask: z.boolean(),
+        hybrid: z.boolean().optional(),
+        upgrade: z.string().min(1).max(200).optional(),
+      }),
+    ]),
     response: standbyLockSchema,
   },
   /** The captain stopped keeping a copy there: the copy goes. */

@@ -15,6 +15,7 @@ import {
 import { type SaidPart, said, saidLine, saidList } from "@shared/i18n/said";
 import type { KnowledgeDirectionHeard } from "@shared/knowledge";
 import { CREWMATE_TAB_VIA } from "@shared/provenance";
+import { formatRefusalList } from "@shared/refusalList";
 import type { TaskRecord } from "../storage/taskRecords";
 import { alreadyAllowed, inheritedOverride, sameWorkLineage } from "../tasks/alreadyAllowed";
 import { TaskService } from "../tasks/taskService";
@@ -120,6 +121,9 @@ export const SCHEDULED_CITES_DIRECTION =
 export const DIRECTION_REFUSED = "Direction refused: nothing was saved.";
 // i18n-exempt: a refusal served to the first mate, never shown to a person
 const DIRECTION_CITES = `Cite turn for words the captain typed this turn, a card's id for the captain's reply or click there, or ${CREWMATE_TAB_VIA} or ${STANDING_WORDS_FROM} with task naming the task; or leave from out to save it on your own judgment, not heard.`;
+/** Refusal when `app_change` `direction` receives the read-side `heard` field instead of `from`. */
+// i18n-exempt: a refusal served to the first mate, never shown to a person
+export const DIRECTION_HEARD_FIELD_REFUSAL = `${DIRECTION_REFUSED} value has unrecognized field heard (the host sets heard from your citation). Pass from instead. ${DIRECTION_CITES}`;
 
 /** Why a direction change's citation is refused, after `DIRECTION_REFUSED`. */
 // i18n-exempt: refusals served to the first mate, never shown to a person
@@ -206,6 +210,8 @@ export type CaptainOverridesHost = {
   runtime(taskId: string): TaskRuntime | undefined;
   /** Deliver what is due on a task's lane now. */
   sweepTaskLane(taskId: string, now: number): Promise<void>;
+  /** What the captain typed in a thread line, apart from what rode it (`CardStore.captainCaption`). */
+  captainCaption(cardId: string, messageId: number): string | undefined;
 };
 
 /**
@@ -215,7 +221,8 @@ export type CaptainOverridesHost = {
  */
 export class CaptainOverrides {
   constructor(
-    private readonly options: Pick<CrewSupervisorOptions, "inbox" | "tasks" | "knowledge">,
+    private readonly options: Pick<CrewSupervisorOptions, "inbox" | "tasks" | "knowledge"> &
+      Partial<Pick<CrewSupervisorOptions, "cardStore">>,
     private readonly host: CaptainOverridesHost,
   ) {}
 
@@ -739,29 +746,48 @@ export class CaptainOverrides {
         at: found.at,
         ...(found.line !== undefined ? { line: found.line } : {}),
       };
+    const validCards = this.cardsWithCaptainWords(taskId);
+    const available =
+      validCards.length > 0
+        ? // i18n-exempt: refusal served to a crewmate, never shown to a person
+          ` Cards on ${handle} holding the captain's words: ${formatRefusalList(
+            validCards.map((id) => `"${id}"`),
+            // i18n-exempt: refusal served to a crewmate, never shown to a person
+            `read ${handle} with tasks for the rest`,
+          )}.`
+        : // i18n-exempt: refusal served to a crewmate, never shown to a person
+          ` No card on ${handle} holds the captain's words.`;
     const fix = `name the id of your own card the captain replied under or clicked, or ${CREWMATE_TAB_VIA} for a line they typed in your Crewmate tab, or leave captain_words_from out.`;
     switch (found.missing) {
       case "tab":
         return {
           ok: false,
-          text: `Report refused: captain_words_from names ${CREWMATE_TAB_VIA}, but the record holds no words the captain typed in ${handle}'s Crewmate tab; ${fix}`,
+          text: `Report refused: captain_words_from names ${CREWMATE_TAB_VIA}, but the record holds no words the captain typed in ${handle}'s Crewmate tab; ${fix}${available}`,
         };
       case "card":
         return {
           ok: false,
-          text: `Report refused: there is no card "${cited}" for captain_words_from; ${fix}`,
+          text: `Report refused: there is no card "${cited}" for captain_words_from; ${fix}${available}`,
         };
       case "elsewhere":
         return {
           ok: false,
-          text: `Report refused: card "${found.card}" is not on ${handle}, so captain_words_from cannot name it; ${fix}`,
+          text: `Report refused: card "${found.card}" is not on ${handle}, so captain_words_from cannot name it; ${fix}${available}`,
         };
       case "silent":
         return {
           ok: false,
-          text: `Report refused: the record holds no words of the captain's on card "${found.card}" for captain_words_from: no reply in its thread and no click on its buttons; ${fix}`,
+          text: `Report refused: the record holds no words of the captain's on card "${found.card}" for captain_words_from: no reply in its thread and no click on its buttons; ${fix}${available}`,
         };
     }
+  }
+
+  /** Ids of cards on `taskId` that hold the captain's reply or button click, newest first. */
+  private cardsWithCaptainWords(taskId: string): string[] {
+    return (this.options.cardStore?.forTask(taskId) ?? []).flatMap((row) => {
+      const card = this.host.cards.get(row.id) ?? this.host.cards.stored(row.id);
+      return card && this.captainWordsOnCard(card) !== undefined ? [card.id] : [];
+    });
   }
 
   /**
@@ -808,7 +834,10 @@ export class CaptainOverrides {
     const reply = this.host.cards
       .messages(card.id)
       .findLast((message) => message.who === "captain");
-    const typed = reply?.text.trim();
+    // A reply's attached files are never the captain's words: read what they typed where the
+    // row kept it apart from what rode along. An older row kept no such caption, and its text may
+    // hold a file's contents, so its words are unknown, never read from that text.
+    const typed = reply ? this.host.captainCaption(card.id, reply.id)?.trim() : undefined;
     const past = this.host.cards.past(card.id);
     const ending = past?.ending;
     const clicked =

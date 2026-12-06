@@ -1,0 +1,19 @@
+{
+  "entries": [
+    {
+      "id": "custom-save-keeps-model-checks",
+      "kind": "improvement",
+      "area": "subscriptions",
+      "title": "Editing a custom connection checks only the models that changed",
+      "body": "When you edit a Custom API connection, Save now checks only the models whose check no longer counts: a model you added, or one whose sizes, reasoning, cache or pictures setting you changed. Removing a model or renaming one checks nothing. A new key, address, protocol, header, certificate or storage choice still checks every model, and pressing Save with nothing changed checks them all again. A line under Save says how many models it will check and how many keep their checks. After a Save fails on some models, one press removes those lines.",
+      "picture": {
+        "dark": "custom-save-keeps-model-checks-dark.webp",
+        "light": "custom-save-keeps-model-checks-light.webp",
+        "alt": "The Custom API form after a model line was added: under Save, a line says Save checks 1 model and 3 checks are kept"
+      },
+      "noDocsSite": "The Custom API section of the docs site says Save checks each model before your crew can use it, which stays true; it does not describe which models an edit checks again.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

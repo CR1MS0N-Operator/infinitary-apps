@@ -554,6 +554,47 @@ describe("the crewmate tool spec", () => {
     expect(declared).toEqual([expected, expected]);
   });
 
+  it("INF-9094: refuses a file path or file name in observation.evidence and lists validation.evidence ids on both runtimes", async () => {
+    const delegate = {
+      ...crewmateToolDelegate(),
+      onReport: () => "reported",
+    };
+    const params = {
+      text: "Recorded validation run.",
+      validation: {
+        kind: "run",
+        id: "run-1",
+        head: "a".repeat(40),
+        scenarioRevision: 1,
+        completion: "complete",
+        verdict: "go",
+        reason: "Ran locally.",
+        observations: [
+          {
+            scenario: "count-press",
+            result: "pass",
+            live: true,
+            actual: "Counted 8.",
+            evidence: ["/tmp/evidence/meter.log", "shot.png"],
+            standIns: [],
+            unproven: [],
+            attempted: [],
+          },
+        ],
+        evidence: [
+          { id: "meter-log", path: "/tmp/evidence/meter.log", description: "Meter transcript" },
+          { id: "meter-shot", path: "/tmp/evidence/shot.png", description: "Meter screenshot" },
+        ],
+      },
+    };
+    const expected =
+      'Live validation refused: observations[0].evidence[0] ("/tmp/evidence/meter.log") is a file path; it must name an evidence id from validation.evidence: meter-log, meter-shot. observations[0].evidence[1] ("shot.png") is a file name; it must name an evidence id from validation.evidence: meter-log, meter-shot.';
+    const pi = createCrewmateTools(delegate).find((tool) => tool.name === "report");
+    const claude = claudeCrewmateTools(delegate).find((tool) => tool.name === "report");
+    await expect(runPi(pi as PiTool, params)).rejects.toThrow(expected);
+    await expect(runClaude(claude as ClaudeTool, params)).rejects.toThrow(expected);
+  });
+
   it("INF-2441: refuses a value past a limit its served schema leaves out, on both runtimes", async () => {
     // The served form of a zod-owned parameter keeps its shape and leaves the
     // owner's lengths and item counts out for room; the tool's own parse

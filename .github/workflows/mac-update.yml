@@ -2,10 +2,11 @@ name: Update from the last published alpha
 
 # INF-1900 direction D (docs/alpha.md, "The update check"): on Apple silicon,
 # a disposable virtual Mac installs the version alpha subscribers have now from its
-# public disk image and updates it through a local alpha feed. After signing,
-# the release calls it with the signing job's handoff, and the release's own
-# signed zip must replace the installed app, restart it as the new version and
-# keep its saved work. It builds, signs and sends nothing.
+# public disk image and updates it through a local alpha feed. Once the
+# signing job uploaded its checked zip, the release calls it with that
+# artifact, and the release's own signed zip must replace the installed app,
+# restart it as the new version and keep its saved work. It builds, signs and
+# sends nothing.
 # Intel is a best-effort side effect of the universal build, never a hosted
 # Mac run (the captain, INF-1900).
 
@@ -24,13 +25,10 @@ on:
         required: true
         type: string
       handoff_id:
-        description: The signing job's handoff artifact
+        description: The signing job's checked zip artifact
         required: true
         type: string
       zip_name:
-        required: true
-        type: string
-      zip_sha256:
         required: true
         type: string
       runner:
@@ -38,6 +36,10 @@ on:
         required: false
         type: string
         default: ''
+    outputs:
+      zip_sha256:
+        description: The sha256 of the zip this check updated to, which the caller's upload holds to the signing job's
+        value: ${{ jobs.update.outputs.zip_sha256 }}
 
 permissions:
   contents: read
@@ -55,6 +57,8 @@ jobs:
     # nothing else enters it.
     concurrency:
       group: ${{ format('batch-stop-{0}-{1}-mac-update', github.run_id, github.run_attempt) }}
+    outputs:
+      zip_sha256: ${{ steps.zip.outputs.sha256 }}
     steps:
       # A refused checkout waits until GitHub takes the job's token again,
       # then runs once more (docs/testing.md, "GitHub refusing a job's token").
@@ -108,25 +112,30 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - name: Confirm the native architecture
         run: node -e 'if(process.arch !== "arm64") throw new Error("This runner is not Apple silicon");'
-      # By the immutable id the signing job recorded; the next step is the gate.
+      # By the immutable id of the artifact the signing job uploaded; the
+      # download fails on bytes whose digest differs from the one GitHub
+      # recorded at upload.
       - name: Fetch the release's signed zip
-        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
         with:
           artifact-ids: ${{ inputs.handoff_id }}
           path: ${{ runner.temp }}/handoff-download
           merge-multiple: true
-      - name: Check it is the zip the signing job handed over
+      # The signing job may still be building the disk image, so its checksum
+      # is not out yet: this names the zip it tests, and the caller's upload
+      # refuses a zip other than the one the signing job checked.
+      - name: Name the zip the signing job handed over
         id: zip
         env:
           ZIP_NAME: ${{ inputs.zip_name }}
-          ZIP_SHA256: ${{ inputs.zip_sha256 }}
           VERSION: ${{ inputs.version }}
         run: |
           set -euo pipefail
           ZIP="$RUNNER_TEMP/handoff-download/zip/$ZIP_NAME"
           [[ "$ZIP_NAME" == "Infinitary-$VERSION-universal.zip" ]]
-          [[ "$(shasum -a 256 "$ZIP" | awk '{print $1}')" == "$ZIP_SHA256" ]]
+          [[ -f "$ZIP" && ! -L "$ZIP" ]]
           echo "path=$ZIP" >> "$GITHUB_OUTPUT"
+          echo "sha256=$(shasum -a 256 "$ZIP" | awk '{print $1}')" >> "$GITHUB_OUTPUT"
       - name: Update the published alpha to this release
         env:
           UPDATE_TARGET_VERSION: ${{ inputs.version }}

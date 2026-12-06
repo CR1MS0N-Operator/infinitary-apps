@@ -1,0 +1,24 @@
+{
+  "entries": [
+    {
+      "id": "phone-app-store-link",
+      "kind": "feature",
+      "area": "devices",
+      "title": "Get Infinitary for iPhone and iPad on the App Store",
+      "body": "Infinitary for iPhone and iPad is now on the App Store. When you add a phone in Settings → Devices, the panel first shows a code your phone's camera opens the App Store listing with, then the code your phone joins with. On the phone, Settings → General links the listing too. New versions still reach TestFlight testers first.",
+      "picture": {
+        "dark": "phone-app-store-link-dark.webp",
+        "light": "phone-app-store-link-light.webp",
+        "alt": "The phone panel in Settings → Devices at its first step, Get the app, with a code to scan for the App Store listing and an I have the app button"
+      },
+      "docsSite": [
+        "install",
+        "iphone-and-ipad"
+      ],
+      "provenance": {
+        "origin": "change"
+      }
+    }
+  ],
+  "exclusions": []
+}

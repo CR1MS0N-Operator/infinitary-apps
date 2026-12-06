@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "generic-allocation-recovery-protocol",
+      "reason": "Internal: replaces repository-specific workflow and job names in the GitHub check reader with a generic same-attempt hosted-runner allocation recovery protocol while keeping this repository's Mac recovery behavior intact."
+    }
+  ]
+}

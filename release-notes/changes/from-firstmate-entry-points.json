@@ -1,0 +1,19 @@
+{
+  "entries": [
+    {
+      "id": "from-firstmate-entry-points",
+      "kind": "feature",
+      "title": "Start a kunchenguid/firstmate migration from the welcome card or Settings → Projects",
+      "body": "The welcome card now includes a quieter Move my projects over starter under the three starters, and Settings → Projects adds a Migrate a kunchenguid/firstmate setup button beside New project (plus a command of the same name). On your first mate's computer, each opens the folder picker and drafts the migration ask with that folder's path in the message box without sending it; on another computer or your phone, it drafts the words alone.",
+      "area": "projects",
+      "picture": {
+        "dark": "from-firstmate-entry-points-dark.webp",
+        "light": "from-firstmate-entry-points-light.webp",
+        "alt": "Settings, Projects: the Add project row with the new Migrate a kunchenguid/firstmate setup button beside Folder on this computer, repository buttons and New project"
+      },
+      "docsSite": ["first-launch", "from-firstmate", "projects"],
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

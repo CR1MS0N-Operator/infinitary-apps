@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "branch-check-two-hop-reach",
+      "reason": "Internal repo-rule test selection: widen branch-check unit reach with four rows and capped two-hop reach, and keep hook rules 4 and 6 in journey requests."
+    }
+  ]
+}

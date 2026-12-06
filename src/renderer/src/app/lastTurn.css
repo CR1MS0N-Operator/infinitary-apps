@@ -217,33 +217,23 @@
   border-radius: 11px 11px 4px 11px;
   background: color-mix(in srgb, var(--fg-1) 8%, transparent);
 }
-/* A press of a card's button: its words in the bubble's outline, no fill. */
-[data-last-turn-bubble="you"][data-choice] {
-  border: 1px solid color-mix(in srgb, var(--fg-1) 16%, transparent);
-  background: none;
-}
 /* INF-1968's C: newest ordinary words stay quiet until that round is read.
    Only colors change, immediately; the resting mark stays cyan. */
 [data-last-turn-pair]:not([data-older]) {
   --last-turn-words: color-mix(in srgb, var(--fg-2) 75%, var(--fg-3));
   --last-turn-bubble: color-mix(in srgb, var(--fg-1) 4%, transparent);
-  --last-turn-outline: color-mix(in srgb, var(--fg-1) 12%, transparent);
 }
 [data-last-turn-pair]:not([data-older]):hover,
 [data-last-turn-pair]:not([data-older]):has(button:focus) {
   --last-turn-words: var(--fg-1);
   --last-turn-bubble: color-mix(in srgb, var(--fg-1) 8%, transparent);
-  --last-turn-outline: color-mix(in srgb, var(--fg-1) 16%, transparent);
 }
 [data-last-turn-pair]:not([data-older]) [data-last-turn-bubble="you"],
 [data-last-turn-pair]:not([data-older]) [data-last-turn-bubble][data-state="reply"] {
   color: var(--last-turn-words);
 }
-[data-last-turn-pair]:not([data-older]) [data-last-turn-bubble="you"]:not([data-choice]) {
+[data-last-turn-pair]:not([data-older]) [data-last-turn-bubble="you"] {
   background: var(--last-turn-bubble);
-}
-[data-last-turn-pair]:not([data-older]) [data-last-turn-bubble="you"][data-choice] {
-  border-color: var(--last-turn-outline);
 }
 
 /* Reading the older round lifts only its own half-strength treatment. */
@@ -372,7 +362,7 @@ button[data-last-turn-bubble] {
   line-height: 18px;
   white-space: nowrap;
 }
-[data-last-turn-pair][data-taken-back] [data-last-turn-bubble="you"]:not([data-choice]) {
+[data-last-turn-pair][data-taken-back] [data-last-turn-bubble="you"] {
   background: color-mix(in srgb, var(--fg-1) 4%, transparent);
   color: var(--fg-3);
 }

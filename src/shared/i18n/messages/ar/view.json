@@ -1,4 +1,6 @@
 {
+  "viewBrowserAddressUpdateThere": "حدّث Infinitary على {mac} قبل كتابة عنوان هنا.",
+  "viewBrowserHttpUpdateThere": "حدّث Infinitary على {mac} قبل فتح موقع عبر http هنا.",
   "viewFromHomeOnly": "هذا موجود في الإعدادات على {mac} فقط. اختره من هذه البطاقة هناك.",
   "viewFromHomeOnlyThere": "هذا موجود في الإعدادات على حاسوب نائب القبطان فقط. اختره من هذه البطاقة هناك.",
   "viewGoogleUpdateThere": "حدّث Infinitary على {mac} لتسجيل الدخول إلى Google من هنا.",
@@ -28,6 +30,9 @@
   "viewHomeUpdateStarting": "جارٍ بدء التحديث على {name}.",
   "viewHomeUpdateTryAgain": "حاول مرة أخرى",
   "viewHomeUpdateWaitingFor": "في انتظار أن تُنهي {tasks} ما يعمل الآن.",
+  "viewModelCheckUpdateThere": "حدّث Infinitary على {mac} قبل التحقق من نماذج جديدة هنا.",
+  "viewOwnListOutOfReach": "{mac} خارج المتناول. حاول مرة أخرى عند عودته.",
+  "viewPillNewer": "يستخدم {name} إصدارًا أحدث من Infinitary. حدّث Infinitary على هذا الكمبيوتر لإجراء تغييرات.",
   "viewPillNewerHears": "لدى {name} إصدار أحدث من Infinitary. لا يزال نائب القبطان يسمع رسائلك، وستعود الأزرار بعد تحديث Infinitary على هذا الحاسوب.",
   "viewPillOlderHears": "لدى {name} إصدار أقدم من Infinitary. لا يزال نائب القبطان يسمع رسائلك، وستعود الأزرار بعد تحديث Infinitary هناك.",
   "viewReturnPasteLabel": "العنوان الذي انتهى عنده متصفحك بعد {name}",

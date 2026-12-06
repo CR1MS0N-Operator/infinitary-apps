@@ -5,6 +5,7 @@ import { wordSaid } from "@shared/i18n/said";
 import { providerLabel } from "@shared/modelSlots";
 import type { TaskView } from "@shared/tasks";
 import type { TaskRecord } from "../storage/taskRecords";
+import { waitedTaskWords } from "./taskWaits";
 
 /**
  * What an unstarted part's start waits for when it waits for an outside
@@ -75,12 +76,13 @@ export function queueWaitOf(
     if (link.type === "blocks" && link.toId === record.id && !sinceByBlocker.has(link.fromId))
       sinceByBlocker.set(link.fromId, link.createdAt);
   }
-  // A dropped prerequisite still holds START; name it rather than inventing readiness.
+  // A dropped prerequisite still holds START; name it rather than inventing
+  // readiness, and mark one nobody started, which this wait alone never starts.
   const holding = blockers.filter((task) => task.status !== "done");
   if (holding.length) {
     const dates = holding.map((task) => sinceByBlocker.get(task.id));
     return dated(
-      `Waiting for ${holding.map((task) => `${task.key || task.id}${task.status === "dropped" ? " (dropped)" : ""}`).join(", ")}`,
+      `Waiting for ${holding.map(waitedTaskWords).join(", ")}`,
       dates.every((at) => at !== undefined) ? Math.min(...(dates as number[])) : undefined,
     );
   }

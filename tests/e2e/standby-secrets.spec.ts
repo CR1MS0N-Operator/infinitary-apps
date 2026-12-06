@@ -207,9 +207,12 @@ test("Secrets kept with a copy: confirmed once there, sealed with each change, a
   apps.splice(apps.indexOf(home), 1);
   const takenOver = scratchDir("infinitary-standby-secrets-new-home-");
   cpSync(copyOf(mini), takenOver, { recursive: true });
-  const miniLock = mini.lock.slots.get("root");
-  if (!miniLock) throw new Error("Mac mini kept no lock.");
-  const newHome = await launchSecrets({ userDataDir: takenOver, standbyLock: miniLock, env });
+  if (!mini.lock.slots.has("root")) throw new Error("Mac mini kept no lock.");
+  const newHome = await launchSecrets({
+    userDataDir: takenOver,
+    standbyLock: mini.lock.slots,
+    env,
+  });
   apps.push(newHome);
 
   await test.step("the first mate started from the copy runs an approved use with the changed value", async () => {

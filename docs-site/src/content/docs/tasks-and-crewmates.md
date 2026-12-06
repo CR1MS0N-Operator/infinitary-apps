@@ -5,7 +5,8 @@ description: What a task is, how it moves from backlog to done, where to follow 
 
 A task is one piece of work your first mate is tracking, with a key such as `WEB-12`.
 A crewmate is the AI helper that does a task's work, in its own working copy of your project.
-Every task keeps a record of what you asked, what changed, the evidence and what you decided.
+Every task keeps a record of what you asked, what changed and what you decided.
+A crewmate's evidence and other working files stay a week after the task closes, or longer if you choose so in [Settings](/settings/#general).
 
 ## Where a task stands
 
@@ -17,6 +18,7 @@ Tasks, on the right of the window, lists your tasks by where they stand:
 - **Queued**: it starts by itself once what it waits on is done, such as another task.
 - **Backlog**: it waits for you to start it.
   Press **Start** on its row when you want it to begin.
+  A task assigned to your first mate, such as a step it does itself after a merge, waits here too: its **Start** hands it to your first mate instead of a crewmate. Once your first mate has it, it moves to **Working**, reads *With your first mate* and has no **Start**, and it stays until your first mate closes it.
 - **Done · 7d**: finished this week.
 
 A row may add a word after its title, such as "blocked", "held", "checks" or "could not start".
@@ -132,6 +134,7 @@ You can tell a crewmate something three ways:
 
 1. Type under one of its cards, and press **Chat**.
 2. Type in the box at the foot of its **Crewmate** tab.
+   You can also paste, drop or add pictures and files there, and send them with nothing typed.
    A working crewmate takes your words in while it works; an idle one starts again from them.
    A crewmate doing an independent review takes them in only once its current turn ends; until then its **Activity** tab shows them as waiting to be delivered.
 3. Tell your first mate, in the message box.
@@ -158,7 +161,24 @@ At Careful, the independent review and the proof cover the version they read.
 A later push keeps both when its files are the same, such as a push that only rewords, reorders or squashes commits.
 The task's **Review** fact then reads "same files as this version".
 A push that brings the task up to date with its main branch keeps the code review when the change itself reads the same, and the reviewer judges whether the proof still holds.
+A push that rebuilds the change on other approved changes merging with it keeps the code review the same way: only the change's own lines count, and files the project marks as generated are left out.
 A push that changes files gets a review of what changed, and the crewmate runs again the checks that change reaches.
+
+### Which model reviews
+
+An independent review runs on a model from another provider than the one that built the change, at the same level, so a second family of models reads it.
+When no other provider you signed in to has a model at that level, the review runs on the builder's provider.
+
+Your allowance is the one exception.
+When every other provider's model at that level has 10% or less left, or is spending credits, and the builder's provider has a model there with more than 10% left, the review stays on the builder's provider.
+Another provider's model whose allowance has not been read yet still takes the review.
+
+The task's **Why this model** says which model reviews and names the one it passed over.
+
+To choose the model yourself, tell your first mate:
+
+- "Review my changes with" and the model's name: your first mate keeps it as a standing direction for later reviews, used while that model can take the review.
+- "Move" a review's key "to" a model: your first mate moves that one running review.
 
 ## Asking before merging
 

@@ -20,11 +20,12 @@ import {
   TURN_IMAGES_MAX,
 } from "@shared/cards";
 import { COMPUTER, HERE } from "@shared/deviceNames";
-import type { ProjectSetupOutcome } from "@shared/projectSetup";
+import type { ProjectSetupOutcome, ProjectSetupRowOutcome } from "@shared/projectSetup";
 import { SAVED_SIGN_IN_FAILED_WORDS, UNKNOWN_OUTCOME_WORDS } from "@shared/taskBrowser";
 import type { Through } from "@shared/through";
 import type { WriteAskOutcome } from "@shared/writeAsk";
 import { browserCommand } from "../browser/commandWords";
+import type { CaptainInputPlace } from "../devices/captainPlaces";
 import { FROM_THE_COMMAND } from "../integrations/commandWords";
 import { appCardThreadPreamble } from "../prompts/appCardThread";
 import { browserSlotFreeWords } from "../prompts/browserSlotFree";
@@ -87,11 +88,21 @@ export type CaptainFacts =
       source?: "chrome" | "frame";
       choice: WakeChoice;
       /**
+       * The app made this choice under a Decision cards setting
+       * (docs/fleet.md, "Decision cards"): the captain did not pick it.
+       */
+      automatic?: AutomaticChoiceMark;
+      /**
        * The computer or phone whose window the captain chose from, in the
        * crewmate's words (docs/devices.md, "Where the captain is"); absent
        * with one computer, from a script, and on older rows.
        */
       from?: string;
+      /**
+       * The structured place the captain chose from, for the first mate's
+       * `captain_at` line; absent with one computer, from a script, and on older rows.
+       */
+      place?: CaptainInputPlace;
       /**
        * The choice was a request card's open-browser action, and the browser
        * the card named was gone (docs/task-browser.md, "Asking for help"): it
@@ -149,6 +160,8 @@ export type CaptainFacts =
       kind: "project-setup";
       outcome: ProjectSetupOutcome;
       name: string;
+      /** All proposed project names when a batch setup card was declined with Not now. */
+      names?: string[];
       repoId?: string;
       /** The settings it was added with, in words. */
       settings?: string;
@@ -156,6 +169,29 @@ export type CaptainFacts =
       work?: string;
       /** Why it could not be added, or which setting could not be saved. */
       reason?: string;
+    }
+  | {
+      /**
+       * The captain clicked Add projects on a batch setup card: every proposed
+       * row's outcome in order, told once.
+       */
+      kind: "project-setup";
+      outcome: "batch";
+      rows: ProjectSetupRowOutcome[];
+      /** The work the card said the Firstmate starts once they are added. */
+      work?: string;
+    }
+  | {
+      /**
+       * A forge sign-in the captain started from a first mate card's open
+       * effect reached `ok` (issue #613): told once when no waiting project
+       * setup already resumed for that host.
+       */
+      kind: "forge-sign-in";
+      host: string;
+      name: string;
+      card: { id: string; title: string };
+      actionLabel: string;
     }
   | {
       /**
@@ -192,6 +228,12 @@ export type CaptainFacts =
       words: string;
       answers?: CardAnswer[];
       notes?: CardNote[];
+      /**
+       * The text files that rode the message, as the crewmate reads them: each one's name, its
+       * start and where its full copy is. Kept apart from the captain's words, which overrides and
+       * the record cite as theirs, so a file's content is never quoted as something they typed.
+       */
+      files?: string;
       /** The computer or phone whose window they wrote from, as `card-choice` names it. */
       from?: string;
       /**
@@ -218,6 +260,12 @@ export type CaptainFacts =
       captainText?: string;
       /** The notes on the task's running page that left with the line (docs/task-browser.md, "Pointing at a page"). */
       notes?: CardNote[];
+      /**
+       * The text files that rode the message, as the crewmate reads them: each one's name, its
+       * start and where its full copy is. Kept apart from the captain's words, which overrides and
+       * the record cite as theirs, so a file's content is never quoted as something they typed.
+       */
+      files?: string;
     }
   | {
       /**
@@ -306,22 +354,22 @@ export type CaptainFacts =
       replacement?: string;
     };
 
-/** What the app's Decline means to the card's author (INF-3108). */
+/** What the app's Decline means to the card's author (INF-3108, revised INF-9684). */
 export const DECLINE_WORDS =
-  "The captain declined every choice on the card: go on without them, and ask again only with something new.";
+  "The captain chose none of the choices on the card; their words, if any, say why. If the subject was settled elsewhere, treat it as settled there, read that work and go on from it without redoing or undoing it; if the question no longer applies, drop it; otherwise go on without these choices, and ask again only with something new.";
 
 /** What the first mate hears beside `DECLINE_WORDS` when that Decline dropped a step (INF-7234). */
 // i18n-exempt: a wake served to the first mate, never shown to a person
 export const DECLINED_STEP_WORDS = "The app dropped the step's task and closed its card.";
 
-/** The steps waiting on a declined one, which its drop never clears (INF-7234). */
+/** The steps waiting on a declined one, which its drop never clears (INF-7234, revised INF-9684). */
 function declinedStepText(
   declined: { waiting: { key: string; title: string }[] } | undefined,
 ): string {
   if (!declined) return "";
   const waiting = declined.waiting.map((step) => `${step.key} "${step.title}"`).join(", ");
   // i18n-exempt: a wake served to the first mate, never shown to a person
-  return ` ${DECLINED_STEP_WORDS}${waiting ? ` These steps wait on it and stay blocked, since a dropped step never clears a wait: ${waiting}.` : ""}`;
+  return ` ${DECLINED_STEP_WORDS}${waiting ? ` These steps wait on it and stay blocked, since a dropped step never clears a wait: ${waiting}. If the captain's words name the task doing the step, move each waiting step's wait onto that task.` : ""}`;
 }
 
 /** How the steer telling a crewmate the captain closed its card begins (FI3-435). */
@@ -391,7 +439,16 @@ export type AnswerTaskClosedPayload = {
   task: { id: string; key: string; title: string };
   card: { id: string; title: string };
   choice: { id: string; label: string; effect: CardEffect | null };
-  close: { status: "done"; reason: "answered"; actor: "captain" };
+  /** `host`: the app chose under a Decision cards setting, never the captain (docs/fleet.md). */
+  close: { status: "done"; reason: "answered"; actor: "captain" | "host" };
+  /** The Decision cards setting the app chose under, on its own choice only. */
+  automatic?: AutomaticChoiceMark;
+};
+
+/** The setting an automatic choice was made under, and where it was set. */
+export type AutomaticChoiceMark = {
+  setting: "choose";
+  source: "task" | "project";
 };
 
 /**
@@ -475,20 +532,54 @@ export const BROWSER_GONE_OPENING = "The captain chose to open your browser from
  * what the click could not do, and how to ask anew. It never names the
  * action, so a saved sign-in the host offered on the card stays unnamed.
  */
-/** What the Firstmate hears when the captain's Add project could not add the project. */
+/** What the Firstmate hears when the captain's setup-card confirmation could not add the project. */
 export const SETUP_CARD_FAILED_WORDS = "it could not be added";
 
+function renderProjectSetupRow(row: ProjectSetupRowOutcome): string {
+  // i18n-exempt: wake served to the first mate, not shown to a person
+  switch (row.outcome) {
+    case "added":
+      // i18n-exempt: wake served to the first mate, not shown to a person
+      return `- ${row.name}: added (repo_id ${row.repoId}): ${row.settings}.${row.reason ? ` ${row.reason}` : ""}`;
+    case "already":
+      // i18n-exempt: wake served to the first mate, not shown to a person
+      return `- ${row.name}: already on the list (repo_id ${row.repoId}), so nothing changed.`;
+    case "not-ticked":
+      // i18n-exempt: wake served to the first mate, not shown to a person
+      return `- ${row.name}: not ticked, so not added.`;
+    case "failed":
+      // i18n-exempt: wake served to the first mate, not shown to a person
+      return `- ${row.name}: ${SETUP_CARD_FAILED_WORDS}: ${row.reason}. Nothing was added.`;
+  }
+}
+
 function renderProjectSetup(facts: Extract<WakeFacts, { kind: "project-setup" }>): string {
+  if (facts.outcome === "batch") {
+    const anyReady = facts.rows.some((row) => row.outcome === "added" || row.outcome === "already");
+    const lines = [
+      // i18n-exempt: wake served to the first mate, not shown to a person
+      "[fm-op] the captain answered the batch setup card:",
+      ...facts.rows.map(renderProjectSetupRow),
+    ];
+    if (facts.work && anyReady) {
+      // i18n-exempt: wake served to the first mate, not shown to a person
+      lines.push(`The card said you start this once they are added: ${facts.work}. Start it now.`);
+    }
+    return lines.join("\n");
+  }
   const work = facts.work ? ` The card said you start this once it is added: ${facts.work}` : "";
   switch (facts.outcome) {
     case "added":
       return `[fm-op] the captain added ${facts.name} (repo_id ${facts.repoId ?? "unknown"}) on its setup card${facts.settings ? `: ${facts.settings}` : ""}.${facts.reason ? ` ${facts.reason}` : ""}${work ? `${work}. Start it now.` : ""}`;
     case "already":
-      return `[fm-op] ${facts.name} (repo_id ${facts.repoId ?? "unknown"}) was already on the captain's list when they clicked Add project on its setup card, so nothing changed.${work ? `${work}. Start it now.` : ""}`;
+      return `[fm-op] ${facts.name} (repo_id ${facts.repoId ?? "unknown"}) was already on the captain's list when they confirmed its setup card, so nothing changed.${work ? `${work}. Start it now.` : ""}`;
     case "not-now":
-      return `[fm-op] the captain did not add ${facts.name}: they chose Not now on its setup card, or closed it. Nothing was added, so do not start work that needs it; ask again only if they do.`;
+      return facts.names && facts.names.length > 1
+        ? // i18n-exempt: wake served to the first mate, not shown to a person
+          `[fm-op] the captain did not add ${facts.names.join(", ")}: they chose Not now on the batch setup card, or closed it. Nothing was added, so do not start work that needs them; ask again only if they do.`
+        : `[fm-op] the captain did not add ${facts.name}: they chose Not now on its setup card, or closed it. Nothing was added, so do not start work that needs it; ask again only if they do.`;
     case "failed":
-      return `[fm-op] the captain clicked Add project on the setup card for ${facts.name}, and ${SETUP_CARD_FAILED_WORDS}: ${facts.reason ?? "no reason was given"}. Nothing was added.`;
+      return `[fm-op] the captain confirmed the setup card for ${facts.name}, and ${SETUP_CARD_FAILED_WORDS}: ${facts.reason ?? "no reason was given"}. Nothing was added.`;
   }
 }
 
@@ -525,6 +616,30 @@ function standingText(facts: Extract<WakeFacts, { kind: "card-choice" }>): strin
   if (!facts.standing || !facts.card.id) return "";
   // i18n-exempt: served to the first mate
   return ` The captain's click ${standingSendWords(facts.standing.sent)} and asked to make that yes standing for project ${facts.standing.project.name} (${facts.standing.project.id}), in the words the card showed: "${facts.standing.covers}". Keep them now as one of that project's directions: app_change direction, op add, scope ${facts.standing.project.id}, those words as text, from ${facts.card.id}. Revise a direction of that project that already says the same instead of adding a second.`;
+}
+
+/**
+ * An answer task the app's own choice closed: the setting is the captain's
+ * grant, so the choice authorizes what their click would, and the record
+ * and every word keep it the app's.
+ */
+// i18n-exempt: a wake served to the first mate, never shown to a person
+export const AUTOMATIC_ANSWER_WORDS =
+  "The app made this choice automatically under the Decision cards setting named in automatic; the user did not pick it. Their setting authorizes it as their click would; never say they chose it.";
+
+/**
+ * The app's choice on a crewmate's card under a Decision cards setting: its
+ * crewmate hears it was the app's, never the user's, and that a reply may
+ * still change course.
+ */
+function renderAutomaticChoice(
+  facts: Extract<WakeFacts, { kind: "card-choice" }>,
+  mark: AutomaticChoiceMark,
+): string {
+  // i18n-exempt: served to the crewmate, never shown to a person
+  const where = mark.source === "task" ? "this task's" : "its project's";
+  // i18n-exempt: served to the crewmate, never shown to a person
+  return `Card "${facts.card.title}": the app chose "${facts.choice.label}" (${facts.choice.id}) automatically under ${where} Decision cards setting, with every recommended answer; the user did not pick it. A note tells the user what was chosen, and the user may reply to change course: carry on with this choice until they do.${answersText(facts.choice, "host")}`;
 }
 
 function renderBrowserGone(facts: Extract<WakeFacts, { kind: "card-choice" }>): string {
@@ -613,12 +728,15 @@ export const THREAD_BROWSER_HELD =
 
 export const THREAD_APP_CARD_PREAMBLE = appCardThreadPreamble(THIS_CARD_RELAY);
 
+/** The line after which a captain's message to a crewmate carries their words, then what rode them. */
+export const CAPTAIN_WORDS_HEAD = "The captain's words, verbatim:";
+
 export function threadReplyLead(facts: Extract<WakeFacts, { kind: "thread-reply" }>): string {
   return [
     facts.appCard ? THREAD_APP_CARD_PREAMBLE : THREAD_STEER_PREAMBLE,
     ...(facts.browserHeld ? [THREAD_BROWSER_HELD] : []),
     `Card "${facts.card.title}" (${facts.card.id}).${facts.card.messageId !== undefined ? ` This is the captain's message ${facts.card.messageId}${facts.card.lifecycle ? ` in lifecycle ${facts.card.lifecycle}` : ""}; a line on this card answers it only when it names it in answers_message.` : ""}${fromText(facts.from, "wrote it")}`,
-    "The captain's words, verbatim:",
+    CAPTAIN_WORDS_HEAD,
   ].join("\n");
 }
 
@@ -635,8 +753,19 @@ export const CREWMATE_TAB_STEER_LEAD = [
   "Treat it as their direct guidance: do what their words need, and answer through your work and your next report, never with an acknowledgement or a card about having read it.",
   "Putting the change in, discarding it, a stronger model, or unrelated work is not yours: report the captain's words verbatim with needs_firstmate, so the first mate runs it.",
   standingWordsRelay("the Crewmate tab"),
-  "The captain's words, verbatim:",
+  CAPTAIN_WORDS_HEAD,
 ].join("\n");
+
+/**
+ * The first line of each message that carries the captain's words to a crewmate: from the
+ * Crewmate tab, or under a card of theirs or of the app's. A prompt that opens with a brief has
+ * the brief end before any of them, and their files after.
+ */
+export const CAPTAIN_MESSAGE_OPENINGS: readonly string[] = [
+  CREWMATE_TAB_STEER_LEAD,
+  THREAD_STEER_PREAMBLE,
+  THREAD_APP_CARD_PREAMBLE,
+].map((lead) => lead.split("\n")[0] ?? lead);
 
 /** How the answer-delivery retry's wake opens; a scripted stand-in recognizes the retry by it. */
 export const ANSWER_MISSING_OPENING = "Nothing took effect after the captain's message";
@@ -684,9 +813,15 @@ function valueText(choice: WakeChoice): string {
 }
 
 /** The answers a footer click carried, as the card's author reads them. */
-function answersText(choice: WakeChoice, source?: "chrome" | "frame"): string {
+function answersText(choice: WakeChoice, source?: "chrome" | "frame" | "host"): string {
   if (!choice.answers?.length) return "";
-  const who = source === "frame" ? "The script submitted answers" : "The user's answers";
+  const who =
+    source === "frame"
+      ? "The script submitted answers"
+      : source === "host"
+        ? // i18n-exempt: served to the crewmate, never shown to a person
+          "The recommended answers the app took"
+        : "The user's answers";
   return `\n${who} to the card's questions:\n${cardAnswerLines(choice.answers).join("\n")}`;
 }
 
@@ -729,7 +864,7 @@ export const CAPTAIN_WORDS: KindWords<CaptainFacts> = {
           tool: "tasks",
           arguments: { key: facts.handoff.task.key || facts.handoff.task.id },
         },
-        next: `This receipt is not the plan. For any choice that files, starts or saves work, use read to recover the full report, closing offer and submitted answers before acting. Judge the choice by meaning, not its label: ${APPROVE_AND_BUILD}, ${START_THE_NEXT_STEP} and ${SAVE_AND_DEFER} are examples, not an allowlist. Routine acknowledgements and choices that abandon work (for example, ${ABANDON}) need no read. Follow HANDOFF: reuse an existing successor for authorized work, save deferred work unstarted, and keep design-only and later gates.`,
+        next: `This receipt is not the plan. For any choice that files, starts or saves work, use read to recover the full report, closing offer and submitted answers before acting. Judge the choice by meaning, not its label: ${APPROVE_AND_BUILD}, ${START_THE_NEXT_STEP} and ${SAVE_AND_DEFER} are examples, not an allowlist. Routine acknowledgements and choices that abandon work (for example, ${ABANDON}) need no read. Follow HANDOFF: reuse an existing successor for authorized work, save deferred work unstarted, and keep design-only and later gates.${facts.handoff.automatic ? ` ${AUTOMATIC_ANSWER_WORDS}` : ""}`,
       })}${carriedText(facts.carried, "firstmate")}`,
     );
   },
@@ -743,6 +878,7 @@ export const CAPTAIN_WORDS: KindWords<CaptainFacts> = {
         : `[user]\n${facts.choice.label}\nChoice on ${about}${facts.through ? `, ${FROM_THE_COMMAND}` : ""}.${declined}${declinedStepText(facts.declinedStep)}${facts.carriedOut ? ` ${CARRIED_OUT_WORDS}` : ""}${standingText(facts)}${valueText(facts.choice)}${answersText(facts.choice)}${carriedText(facts.choice.carried, "firstmate")}`;
     }
     if (facts.browserGone) return renderBrowserGone(facts);
+    if (facts.automatic) return renderAutomaticChoice(facts, facts.automatic);
     return `Card "${facts.card.title}": ${facts.source === "frame" ? "a script" : "the user"} chose "${facts.choice.label}" (${facts.choice.id}).${fromText(facts.from, "chose it")}${declined}${facts.carriedOut ? ` ${CARRIED_OUT_ASKER_WORDS}` : ""}${valueText(facts.choice)}${answersText(facts.choice, facts.source)}${carriedText(facts.choice.carried)}`;
   },
   "card-closed": (facts) =>
@@ -754,13 +890,20 @@ export const CAPTAIN_WORDS: KindWords<CaptainFacts> = {
   "project-change": (facts) =>
     `The captain answered the app’s project change card “${facts.title}”: ${facts.outcome}.${facts.reason ? ` ${facts.reason}` : ""} Read the current project values before starting work. This is an outcome, not permission for another change.`,
   "project-setup": (facts) => renderProjectSetup(facts),
+  "forge-sign-in": (facts) =>
+    // i18n-exempt: a wake served to the first mate, never shown to a person
+    `[fm-op] the captain finished signing in to ${facts.name} (${facts.host}) after choosing ${facts.actionLabel} on card "${facts.card.title}" (${facts.card.id}). Continue from where that card left off.`,
   "device-add": (facts) => renderDeviceAdd(facts),
-  "crewmate-tab-line": (facts) => [CREWMATE_TAB_STEER_LEAD, crewmateTabLine(facts)].join("\n"),
+  "crewmate-tab-line": (facts) =>
+    [CREWMATE_TAB_STEER_LEAD, crewmateTabLine(facts), ...(facts.files ? [facts.files] : [])].join(
+      "\n",
+    ),
   "thread-reply": (facts) =>
     [
       threadReplyLead(facts),
       facts.words,
       ...pointedAtLines(facts.notes ?? []),
+      ...(facts.files ? [facts.files] : []),
       ...(facts.answers?.length ? [REPLY_SETTINGS_HEAD, ...cardAnswerLines(facts.answers)] : []),
     ].join("\n"),
   "browser-returned": (facts) => renderBrowserReturned(facts),

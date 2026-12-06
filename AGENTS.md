@@ -1,7 +1,7 @@
 # Project agent memory
 
-This file holds what almost every session needs and cannot find by reading: the captain's principles, the rules no check will stop you from breaking, and where the ground truth for everything else lives.
-How a feature behaves is in its code and its page under `docs/`; read those when the work reaches them.
+This file holds the captain's principles, the rules no check will stop you from breaking, and where the ground truth lives.
+How a feature behaves is in its code and its page under `docs/`.
 
 ## What this project is
 
@@ -18,9 +18,10 @@ Product vision and interaction model: `.claude/skills/infinitary-design/readme.m
 - **Every feature works from the keyboard** (`docs/keyboard.md`, "A new feature").
 - **Reuse the primitives you already have**: read `primitives/README.md` before adding behavior.
 - **Put ambiguous judgments in agent instructions.** Code is for closed, typed facts and never parses what a person meant.
-- **Build the agent's reach, never its verdicts.** The host hard-codes only a typed fact it holds, consent for an effect, or a physical limit (`docs/delivery-rigor.md`).
+- **Build the agent's reach, never its verdicts.** The host hard-codes only a typed fact it holds, consent for an effect, or a physical limit, and its refusal carries what passes (`docs/delivery-rigor.md`, `docs/agents-reach.md`).
 - **A test runs on the Mac only when it needs a Mac.**
 - **Integrations reach every surface the same way** (`docs/integrations.md`).
+- **A rule about what every computer keeps is written once, for every computer** (`docs/helper.md`, "A new feature").
 - **The captain decides and the fleet does the work** (`docs/required-actions.md`).
 
 ## Rules no check will stop you from breaking
@@ -41,13 +42,15 @@ Product vision and interaction model: `.claude/skills/infinitary-design/readme.m
 ## Every change
 
 1. UI follows the `infinitary-design` skill: consume its tokens, and extend the skill before inventing a rule.
-2. Every word a person reads follows the vocabulary and goes in the catalog with all nine translations in the same change (`docs/i18n.md`, "Translating"). Text served to a model stays English.
+2. Every word a person reads follows the vocabulary and goes in the catalog in every catalog language in the same change (`docs/i18n.md`, "Translating"). Text served to a model stays English.
 3. A change a person notices adds a note under `release-notes/changes/`, and a feature, improvement or removal names the docs site page it updated or says why none needs to; internal work adds an exclusion with a reason (`docs/release-notes.md`).
 4. Regenerate a generated file with its script; never hand-edit one (`*.generated.ts`, the phone's message files, `docs/contract.json`, `CHANGELOG.md`).
-5. Run `pnpm check:changed` after the final file change and before every push; any later change makes that proof stale.
+5. Run `pnpm check:changed` after the final file change and before every push; any later change makes that proof stale, and after a rebase that brings in only others' changes it re-checks only what the rebase changed, which is the push's proof (`docs/testing.md`, "After a rebase").
 6. An edited test file needs three passing runs with no retries: unit files locally, journeys and phone parts through the requests in `docs/testing.md`, "What a task branch requests", made once at the final version.
 7. This project merges in batches: a change is a task's pushed branch with no pull request of its own (`docs/testing.md`, "The swept batch").
 8. Commit subjects are `type(scope): summary` (`CONTRIBUTING.md`). Final reports carry Intent, What changed, Verified, Risk, Not done (`docs/delivery-rigor.md`).
+9. When proposing changes (plans, merge cards, reports), label each piece plainly as a repo rule (only how we work in our own repositories) or an app change (exposed to all Infinitary users).
+   Work grown from an outside issue or pull request opens its reports, plans and merge cards with the outside request (`docs/outside-intake.md`, "The outside request first").
 
 ## Where the ground truth lives
 

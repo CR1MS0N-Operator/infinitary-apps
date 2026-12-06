@@ -306,7 +306,7 @@ describe("Careful's accepted live-validation contract", () => {
   it("INF-3664: a review records only a verdict its run can carry, so an accepted gap's proof read stays inconclusive", () => {
     const permitted = approve(askGap(run(plan(), head, true)), "no-device");
     expect(() => review(permitted, head, { verdict: "go" })).toThrow(
-      "Live validation refused: Go requires completed live proof for every required scenario. Run 1's own record rules out go, so a review of it cannot record it either; record the verdict that run can carry. The captain's accepted gap for keyboard-close leaves that proof missing, so the run and its review stay inconclusive; the host shows the gap as Proceeding without live proof.",
+      "Live validation refused: Go requires completed live proof for every required scenario, but this run lacks live proof for 1 required scenario: keyboard-close. Record verdict inconclusive until every required scenario has completed live proof. Run 1's own record rules out go, so a review of it cannot record it either; record the verdict that run can carry. The captain's accepted gap for keyboard-close leaves that proof missing, so the run and its review stay inconclusive; the host shows the gap as Proceeding without live proof.",
     );
     const read = review(permitted);
     expect(read.reviews.at(-1)?.verdict).toBe("inconclusive");

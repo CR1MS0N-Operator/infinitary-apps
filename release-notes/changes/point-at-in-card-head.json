@@ -1,0 +1,19 @@
+{
+  "entries": [
+    {
+      "id": "point-at-in-card-head",
+      "kind": "improvement",
+      "area": "cards",
+      "title": "A card's reply field keeps its room once the thread opens",
+      "body": "Point at now sits at the top right of a card, before the magnifying glass, and Add files sits inside the reply field at its left end, as in the message box, so the field's row holds only the field. With a card's thread open, Chat stays last after the main choice under the field, as it does on a card alone, and the field gets nearly twice the room for your words.",
+      "picture": {
+        "dark": "point-at-in-card-head-dark.webp",
+        "light": "point-at-in-card-head-light.webp",
+        "alt": "A card with its thread open: Point at first in the card's head, a wide reply field at the thread's foot with Add files inside it at the left, and Chat right of the main choice under it"
+      },
+      "docsSite": ["cards-and-decisions"],
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

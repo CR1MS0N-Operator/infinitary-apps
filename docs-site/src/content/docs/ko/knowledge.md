@@ -1,5 +1,23 @@
 ---
-source: 0fee6cc7d6812497
+source:
+  start:
+    "d1785812f089a99e"
+  "#give-a-standing-direction":
+    "433204c10f890393"
+  "#who-follows-a-direction":
+    "10975ebbe1544901"
+  "#see-change-or-retire-a-direction":
+    "b18476d4286ac927"
+  "#tell-your-first-mate-about-yourself":
+    "9bd023e405ba11f3"
+  "#save-a-source":
+    "23ba43e1d418fb3e"
+  "#concepts-and-findings":
+    "2ed5abcb78e5f680"
+  "#open-knowledge":
+    "fe653d946272e3cf"
+  "#where-it-is-kept":
+    "092b0ef4921aa357"
 title: 지식
 description: 일등항해사가 지키는 지침, 선장님이 자신에 대해 알려 준 것, 선원들에게 저장해 달라고 한 출처, 그리고 그것들을 읽고 바꾸고 지우는 방법이에요.
 ---

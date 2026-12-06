@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "open-asks-by-row",
+      "reason": "The first mate's per-turn context sends only the open messages that changed instead of the whole list each time; a person notices nothing directly, only that the first mate's conversation needs summarizing a little less often."
+    }
+  ]
+}

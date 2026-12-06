@@ -6,13 +6,14 @@ import Foundation
 /// `pillShown`, `heldFocus`, `waitingElsewhere`, `holdsBack`) and src/panels/activity/feedRows.ts (`linesInFocus`), so
 /// both read one rule.
 public enum PhoneProjectFocus {
-    /// One project the Filter sheet offers, and how many of its tasks wait on the captain and work.
+    /// One project the Filter sheet offers, and how many of its tasks wait on the captain, work now and stand idle.
     public struct Pill: Equatable, Sendable, Identifiable {
         public let id: String
         public let key: String
         public let name: String
         public let waiting: Int
         public let working: Int
+        public let idle: Int
     }
 
     /// The projects offered, and the totals All projects shows.
@@ -20,24 +21,33 @@ public enum PhoneProjectFocus {
         public let projects: [Pill]
         public let waiting: Int
         public let working: Int
+        public let idle: Int
         /// The Mac's `pillShown`: the Filter button shows only while there is a choice, two projects or more.
         public var shown: Bool { projects.count >= 2 }
+        /// Before the board is read: no project, and nothing waiting, working or idle.
+        public static let none = Pills(projects: [], waiting: 0, working: 0, idle: 0)
     }
+
+    /// The Mac's `WorkingLight`: how a task that counts as working reads in the counts, by its row mark's color.
+    public enum Light: Equatable, Sendable { case now, idle }
 
     /// The Mac's `projectPillsOf`: every project that is not archived, in the board's order, except Scratch (no
     /// repository) and the app's own workspace (a repository of kind `personal`), which get one only while each has a
     /// task Tasks lists, counting the Done rows a board read without its closed rows left out. Each task counts once, by
-    /// its own state (`PhoneTask.group`, the Mac's `nowGroupOf`), not the Working tree Tasks draws it in, and a task
-    /// resting at Working's end (`PhoneTaskList.rest`) is not working, as the Mac's `countsAsWorking` reads it.
+    /// its own state (`PhoneTask.group`, the Mac's `nowGroupOf`), not the Working tree Tasks draws it in, a task
+    /// resting at Working's end (`PhoneTaskList.rest`) counts in none, as the Mac's `countsAsWorking` reads it, and the
+    /// rest of Working splits into working now and idle by its row's mark (`light`, the Mac's `workingLightOf`).
     public static func pills(_ board: PhoneBoard) -> Pills {
-        var counts: [String: (waiting: Int, working: Int, listed: Int)] = [:]
-        var waiting = 0, working = 0
+        var counts: [String: (waiting: Int, working: Int, idle: Int, listed: Int)] = [:]
+        var waiting = 0, working = 0, idle = 0
         for task in board.tasks {
             guard let group = task.group else { continue }
-            var entry = counts[task.projectId] ?? (0, 0, 0)
+            var entry = counts[task.projectId] ?? (0, 0, 0, 0)
             entry.listed += 1
             if group == .waiting { entry.waiting += 1; waiting += 1 }
-            else if countsAsWorking(task) { entry.working += 1; working += 1 }
+            else if let light = light(task) {
+                if light == .now { entry.working += 1; working += 1 } else { entry.idle += 1; idle += 1 }
+            }
             counts[task.projectId] = entry
         }
         let projects = board.projects.filter { project in
@@ -46,24 +56,41 @@ public enum PhoneProjectFocus {
             return (counts[project.id]?.listed ?? 0) + (board.closedLeftOut?.done[project.id]?.count ?? 0) > 0
         }.map { project in
             Pill(id: project.id, key: project.key ?? "", name: project.name,
-                 waiting: counts[project.id]?.waiting ?? 0, working: counts[project.id]?.working ?? 0)
+                 waiting: counts[project.id]?.waiting ?? 0, working: counts[project.id]?.working ?? 0,
+                 idle: counts[project.id]?.idle ?? 0)
         }
-        return Pills(projects: projects, waiting: waiting, working: working)
+        return Pills(projects: projects, waiting: waiting, working: working, idle: idle)
     }
 
-    /// The Mac's `countsAsWorking`: in the Working group and not resting at its end. The widget's record lists its
-    /// working rows by this rule too, so its rows agree with the counts.
+    /// The Mac's `countsAsWorking`: in the Working group and not resting at its end.
     public static func countsAsWorking(_ task: PhoneTask) -> Bool {
         task.group == .working && PhoneTaskList.rest(task) == nil
+    }
+
+    /// The Mac's `workingLightOf` (INF-9261): a task that counts as working is working now while its row mark is the
+    /// ember working mark - a turn, a background job, queued guidance or a settlement, a running task whose posture is
+    /// not read yet, or work the first mate holds - and idle otherwise, a checks or batch wait included. Nil for a task
+    /// that does not count as working. The widget's record lists its working rows by `.now`, so its rows agree with the
+    /// working count.
+    public static func light(_ task: PhoneTask) -> Light? {
+        guard countsAsWorking(task) else { return nil }
+        // Open work counts as working only while the first mate holds it.
+        if task.status == "open" { return .now }
+        if let posture = task.workPosture { return posture.state == "active" && posture.reason != "checks" ? .now : .idle }
+        return task.activity == "running" || task.activity == "starting" ? .now : .idle
     }
 
     /// The Mac's `heldFocus`: the saved project while it still has a pill and the pills show, otherwise All projects
     /// (nil), so a removed or archived project lets go without anyone writing it. Before the first board read the saved
     /// project holds, as the plan asks, so a relaunch opens on it.
     public static func held(_ saved: String?, board: PhoneBoard?) -> String? {
+        held(saved, pills: board.map(pills))
+    }
+
+    /// `held` from the board's pills, read once for both; nil pills is a board not yet read.
+    static func held(_ saved: String?, pills: Pills?) -> String? {
         guard let saved else { return nil }
-        guard let board else { return saved }
-        let pills = pills(board)
+        guard let pills else { return saved }
         return pills.shown && pills.projects.contains { $0.id == saved } ? saved : nil
     }
 
@@ -134,14 +161,4 @@ public enum PhoneProjectFocus {
     }
 
     static let savedKey = "projectFocus."
-}
-
-extension ReadOnlySession {
-    /// The project the phone is focused on now (`PhoneProjectFocus.held`), or nil for All projects.
-    public var projectFocus: String? { PhoneProjectFocus.held(savedProjectFocus, board: board) }
-
-    /// The projects the Filter sheet offers; none before the board is read.
-    public var projectPills: PhoneProjectFocus.Pills {
-        board.map(PhoneProjectFocus.pills) ?? PhoneProjectFocus.Pills(projects: [], waiting: 0, working: 0)
-    }
 }

@@ -11,10 +11,25 @@
   "uiCardKindDecision": "判断",
   "uiCardKindNote": "お知らせ",
   "uiCardKindTask": "タスク",
+  "uiCardListAside": {
+    "plural": "count",
+    "other": "脇に置いたカード {count}枚"
+  },
+  "uiCardListBack": "リストに戻る",
+  "uiCardListCount": {
+    "plural": "count",
+    "other": "{count}枚のカード"
+  },
+  "uiCardListLabel": "対応を待つカード",
+  "uiCardListShow": "リスト",
+  "uiCardListStack": "スタック",
+  "uiCardListTitle": "あなた待ち",
+  "uiCardListWorking": "乗組員が作業中",
   "uiCardMaximize": "カードを最大化",
   "uiCardNextQuestion": "次の質問",
   "uiCardPreviousQuestion": "前の質問",
   "uiCardPutEveryCardAside": "すべてのカードを脇に置く",
+  "uiCardPutEveryCardAsideRest": "すべてのカードを脇に置く · 各カードはタスクで待機し、変化があると戻ります",
   "uiCardRestore": "カードを元に戻す",
   "uiCardStackNew": {
     "plural": "count",

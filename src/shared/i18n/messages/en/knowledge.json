@@ -1,4 +1,7 @@
 {
+  "knowledgeDirectionActivityNoLongerHeard": "no longer heard from you",
+  "knowledgeDirectionActivityNotHeard": "not heard from you",
+  "knowledgeDirectionActivityNowHeard": "now heard from you",
   "knowledgePanelAbout": "About",
   "knowledgePanelAdvice": "Advice",
   "knowledgePanelAliases": "Also found as: {aliases}",

@@ -1,6 +1,6 @@
 import type { UpdateChannel } from "@shared/update";
 import { UPDATE_CHANNEL_NAMES, UPDATE_WORDS } from "@shared/updateWords";
-import { chooseUpdateChannel, useUpdateState } from "../app/updateState";
+import { channelLocked, chooseUpdateChannel, useUpdateState } from "../app/updateState";
 import { GroupedPills } from "../design";
 import { SettingRow } from "./settingRows";
 
@@ -11,7 +11,8 @@ import { SettingRow } from "./settingRows";
  * problem, a failed channel change.
  */
 export function UpdateChannelRow() {
-  const { status, channelProblem } = useUpdateState();
+  const state = useUpdateState();
+  const { status, channelProblem } = state;
   if (!status?.channelChoice) return null;
   return (
     <SettingRow
@@ -24,7 +25,7 @@ export function UpdateChannelRow() {
           name={UPDATE_WORDS.channel}
           htmlName="update-channel"
           value={status.channel}
-          disabled={status.phase === "installing" || status.phase === "ready"}
+          disabled={channelLocked(state)}
           options={[
             { value: "stable", label: UPDATE_CHANNEL_NAMES.stable },
             { value: "alpha", label: UPDATE_CHANNEL_NAMES.alpha },

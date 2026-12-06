@@ -59,7 +59,7 @@ describe("a held batch whose version passes on a rerun", () => {
     expect(home.host.merges.map((merge) => merge.head)).toEqual([held.head]);
     expect(home.place(PARSER)).toMatchObject({ state: "merged" });
     expect(home.members()).toEqual(["t-fix"]);
-    expect(home.open().members[0]?.fix).toBe(true);
+    expect(home.record().repairSet?.fixes.map((f) => f.taskId)).toEqual([FIX.taskId]);
     expect(home.heard.combinedOn.at(-1)).toEqual([held.head]);
   });
 
@@ -88,7 +88,7 @@ describe("a held batch whose version passes on a rerun", () => {
     expect(
       await home.batches.declarePassed(REPO, held.head, FIX.taskId, FIX.taskId),
     ).toBeUndefined();
-    expect(home.record().fixes).toEqual([FIX.taskId]);
+    expect(home.record().repairSet?.fixes.map((f) => f.taskId)).toEqual([FIX.taskId]);
     // The task that declared it is recorded as the hold's repair, which the Batches panel names.
     expect(home.open().repair).toBe(FIX.taskId);
     // The host still reads the failed jobs; a check still running is waited for.
@@ -103,7 +103,7 @@ describe("a held batch whose version passes on a rerun", () => {
     await home.pass();
     expect(home.host.merges.map((merge) => merge.head)).toEqual([held.head]);
     expect(home.members()).toEqual(["t-fix"]);
-    expect(home.open().members[0]?.fix).toBe(true);
+    expect(home.record().repairSet?.fixes.map((f) => f.taskId)).toEqual([FIX.taskId]);
   });
 
   it("holds a version declared passed when a check it did not answer fails", async () => {
@@ -131,7 +131,7 @@ describe("a held batch whose version passes on a rerun", () => {
       FIX.taskId,
     );
     expect(await home.batches.declarePassed(REPO, held.head)).toBe("sent-back");
-    expect(home.open().passed).toBeUndefined();
+    expect(home.record().repairSet?.passed).toBeUndefined();
     const fresh = setup();
     fresh.approve(PARSER);
     fresh.approve(EXPORT);

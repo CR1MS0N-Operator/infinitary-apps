@@ -80,7 +80,7 @@ What you need:
 - At least one AI subscription or API key. For Claude, install Claude Code first; Infinitary uses your copy.
 - Ideally a computer that stays on. The first mate works while that computer is awake, and your other devices reach it there.
 
-Infinitary for iPhone and iPad is in private TestFlight; the [downloads page](https://getinfinitary.com/downloads/#ios) says how to ask for an invitation.
+Infinitary for iPhone and iPad is on the [App Store](https://apps.apple.com/app/infinitary/id6838484382).
 
 ## What leaves your computer
 

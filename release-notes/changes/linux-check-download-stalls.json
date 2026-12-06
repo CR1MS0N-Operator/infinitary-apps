@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "linux-check-download-stalls",
+      "reason": "The Linux package checks now limit and retry the fetch of the built packages, move apt to the next mirror when one is slow, and reuse one download of the Ubuntu check's packages across its secret store cases, so a slow download holds a release less; the packages themselves do not change."
+    }
+  ]
+}

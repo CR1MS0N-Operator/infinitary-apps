@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "firstmate-lane-events-split",
+      "reason": "Internal: the first mate's inbox lane and its handling of session events move unchanged out of src/core/orchestrator/firstmateAgent.ts into their own modules to keep it under the size warning; nothing a person sees changes."
+    }
+  ]
+}

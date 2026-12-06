@@ -1,0 +1,11 @@
+# The first mate offers to have a crewmate write an allowance reader
+
+INF-8894's approved plan, part reader-firstmate-offer, with the captain's offer answer left at its default: "On the first refusal for the limit, and when asked about limits".
+
+- The allowance line (`quotaContextLine`) now lists each account on Claude Code access with no allowance reader, by its account id, with its last refusal for the limit on the home and the first mate's reader offer, and says when to offer (`READER_OFFER_WHEN`, its one home): `claude/Hub not measured (account <id>: Claude Code access with no allowance reader, refused for its limit at 2026-12-04T18:00:00.000Z, reader offer none; offer a reader for it once, on a card, when this line shows it refused for its limit or the captain asks about limits, allowance or routing; once its reader offer is offered, started or declined, offer again only when the captain asks for a reader, with no button or draft inviting the ask; app_state with area intelligence lists the allowance-reader-offer action, whose line says how to offer and keep it)`.
+  The timing sits on the line, and the catalog line only points to it, because a refusal reaches the first mate as a bare report in a turn that opens no `app_state`.
+  Its home is the context block; it adds about 120 tokens per such account and nothing for anyone without one.
+- The catalog line `allowance-reader-offer` (`judgment`) keeps the offer per account as offered, started or declined, points to the allowance line for when to offer, and is the one home of the card's shape (the account as Settings names it, by Claude and the label after `claude/` on the allowance line, never by its id alone, with Start beside Not now) and what the crewmate's brief asks, including the whole command in its card body and the key kept where the token command keeps its own.
+  It names no hub.
+- `show-settings` gains the item `reader:<account id>` in subscriptions, which opens that account's allowance reader sheet.
+- The crewmate's `emit_card` actions description gains `reader_account` and `reader_command` on an open subscriptions effect, which open the account's reader sheet filled in; only the captain's Save sets it.

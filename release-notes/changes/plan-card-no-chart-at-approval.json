@@ -1,0 +1,23 @@
+{
+  "entries": [
+    {
+      "id": "plan-card-no-chart-at-approval",
+      "kind": "improvement",
+      "area": "tasks",
+      "title": "A plan whose parts all start when you approve it lists them without a chart",
+      "body": "When every part and step of a plan starts as soon as you approve it, \"When each part and step starts\" no longer draws a chart whose bars all start at the same place. It lists the parts instead, each with when it starts, the answer it needs and its careful review tick, using the card's full width. A plan with a part or step that starts later still shows the chart, on your Mac and your phone.",
+      "picture": {
+        "dark": "plan-card-no-chart-at-approval-dark.webp",
+        "light": "plan-card-no-chart-at-approval-light.webp",
+        "alt": "A plan card whose two parts both start when you approve it: When each part and step starts lists part 1 with its condition and a ticked careful review, and part 2 with an unticked one, with no chart beside them"
+      },
+      "docsSite": [
+        "cards-and-decisions"
+      ],
+      "provenance": {
+        "origin": "change"
+      }
+    }
+  ],
+  "exclusions": []
+}

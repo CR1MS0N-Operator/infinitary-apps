@@ -1,5 +1,7 @@
 {
   "composerContinueWriting": "Continuer à écrire",
+  "composerFileOver1gb": "Ce fichier dépasse 1 Go, le maximum qu’un équipier peut copier.",
+  "composerFilesBudget": "Un message porte jusqu’à {max} Mo de fichiers au total.",
   "composerFolderNotProject": "Impossible d’ajouter ce dossier comme projet.",
   "composerFolderProject": "Ce dossier fait déjà partie de vos projets.",
   "composerHintFeedback": "{command} : signalez un problème ou une idée au créateur d’Infinitary",

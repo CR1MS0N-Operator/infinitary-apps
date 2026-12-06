@@ -28,7 +28,7 @@ describe("a read task's delivery facts", () => {
     try {
       const decodedEvidence = () =>
         parse.mock.calls.some(([text]) => typeof text === "string" && text.includes(PULL));
-      const [listed] = tasks.listLiveOrClosedSince(0);
+      const [listed] = tasks.getMany(tasks.liveOrClosedSinceIds(0));
       expect(listed?.title).toBe("Fix the gauge's reading");
       expect(decodedEvidence()).toBe(false);
       expect(listed?.delivery?.prUrl).toBe(PULL);
@@ -62,9 +62,15 @@ describe("a read task's delivery facts", () => {
       expect({ ...listed }.delivery?.prNumber).toBe(7);
       expect(structuredClone(listed).delivery?.prNumber).toBe(7);
       expect(JSON.parse(JSON.stringify(listed)).delivery.prUrl).toBe(PULL);
-      listed.delivery = null;
-      expect(listed.delivery).toBeNull();
-      expect({ ...listed }.delivery).toBeNull();
+      // A kept record is shared by every reader, so strict mode freezes it
+      // (docs/task-record.md, "The kept copy"); a copy takes a write.
+      expect(() => {
+        listed.delivery = null;
+      }).toThrow(TypeError);
+      const copy = { ...listed };
+      copy.delivery = null;
+      expect(copy.delivery).toBeNull();
+      expect({ ...copy }.delivery).toBeNull();
       expect(tasks.get("gauge")?.delivery?.prNumber).toBe(7);
     } finally {
       db.close();

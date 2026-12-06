@@ -1,0 +1,19 @@
+{
+  "entries": [
+    {
+      "id": "setup-work-first",
+      "kind": "improvement",
+      "area": "projects",
+      "title": "Project setup cards lead with your work",
+      "body": "When you ask your first mate to do work in a project that is not set up yet, the setup card now puts your work in the title, folds the five settings under one Suggested settings line, and uses Start to add the project and begin the work right away. Open Suggested settings whenever you want to adjust where changes go, merging, or rigor first. Proposals with no work to start, and multi-project setup cards, keep their layout.",
+      "picture": {
+        "dark": "setup-work-first-dark.webp",
+        "light": "setup-work-first-light.webp",
+        "alt": "The setup card titled Build a habit tracker web app in a new project? showing the Start lead sentence, From and On this computer facts, a folded Suggested settings · Local merge · Asks first · Default row, and the Not now and Start buttons"
+      },
+      "docsSite": ["what-you-can-ask-for", "projects"],
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

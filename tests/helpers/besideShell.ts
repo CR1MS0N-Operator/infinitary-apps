@@ -108,15 +108,17 @@ export function commandRun() {
   let connection: HomeConnection | null = null;
   /**
    * Opens the command's door, naming the run it stands for, as a command does: the joined run
-   * unless another is given, and none for a door from before doors named their run.
+   * unless another is given, and none for a door from before doors named their run; `changes`
+   * stands in the contract changes of a first mate from another build.
    */
-  const open = (doorRun: OwnedRun | null = JOINED) => {
+  const open = (doorRun: OwnedRun | null = JOINED, changes?: readonly string[]) => {
     connection = startConnection({
       dispatch: run.core.dispatch,
       events: run.core.events,
       devices: pairing,
       localDoor: doorDir,
       ...(doorRun ? { localDoorRun: doorRun } : {}),
+      ...(changes ? { changes } : {}),
       port: 0,
       onProblem: () => {},
     });

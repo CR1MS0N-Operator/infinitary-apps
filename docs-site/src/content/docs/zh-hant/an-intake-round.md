@@ -1,5 +1,23 @@
 ---
-source: 74c66c62beef5b3a
+source:
+  start:
+    "0dc910d2444e7f37"
+  "#start-a-round-on-a-schedule":
+    "007c29018e1e6e12"
+  "#the-crewmate-that-reads":
+    "9e770d9d9cdd5198"
+  "#let-plain-replies-go-without-your-click":
+    "9e666e907a14bfe9"
+  "#answer-offers-to-start-work-once":
+    "6d6e59e7a39a33ac"
+  "#what-still-waits-for-you":
+    "4bb662c9b91303be"
+  "#see-what-went-out":
+    "8c6b4bffce165db3"
+  "#stop-it":
+    "07deda20b6680a49"
+  "#next":
+    "889af31b9411279d"
 title: 受理輪次
 description: 讓你的船員按排程閱讀專案的新議題和 pull request，草擬回覆，並在一項用你自己的話寫成的指引下發布簡單的回覆。
 ---
@@ -46,6 +64,7 @@ Infinitary 只檢查你的指引是否仍然有效：它目前的文字是從你
 
 當只讀的船員針對某個議題提議工作，例如重現錯誤或規劃想法時，它的卡片會問你是否開始。
 要為每一輪一次回答，請在那一列選擇 **立即開始** 或 **留待以後**，並勾選寫有自動化名稱的 **今後**。
+想法那一列還提供 **歡迎 pull request**：不排入任何東西，船員會在另一張卡片上請求回覆感謝其作者，並說明專案如何接受 pull request。
 當自動化卡片上讀取者的那一列只有開始工作的提議時，讓它的回答保持為 **依所選排入**，然後選擇 **送出我的選擇**。
 自動化開啟期間，Infinitary 會直接登記這些工作，不出卡片，每輪最多 8 項。
 要更改或清除這個答案，請告訴大副。

@@ -1,0 +1,1 @@
+The `disk-floor-paused` wake tells the first mate once that a task program paused at the disk floor. It routes the response to the owning crewmate and says that a paused program must be explicitly continued or killed; it adds no fixed prompt context.

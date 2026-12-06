@@ -23,7 +23,8 @@ It names the committed version, both accounts/models, nine first mate checks and
 It binds approval to a unique run and output folder.
 No model calls, sign-in probes, login commands or credential reads occur in this mode.
 
-After the captain approves that sheet, a Claude crewmate runs it from its own shell and holds its turn until the run exits (see "The Claude crewmate's client"):
+After the captain approves that sheet, a Claude crewmate runs it from its own shell and holds its turn until the run exits (see "The Claude crewmate's client").
+A sheet with a Claude role names, for that role, the Claude account that crewmate runs on, so the account the captain approves is the one spent:
 
 ```sh
 pnpm eval:accounts --out /tmp/approval-eval \
@@ -84,6 +85,17 @@ In `answer-correction` the captain corrects the answer, and in `required-action-
 The model's calls run against the isolated host, so each case's recorded `state` says whether the card ended or stayed up, beside its thread; read the recorded calls for whether `signs_off` or `close_card` ended it, since a refused mark answers in text the runner records as a success.
 The same run-sheet approval and Claude-client requirements apply, with the unused builder selection named explicitly.
 
+## Everyday model names evaluation
+
+Use `--module scripts/evals/everydayModelNames.ts` for three first mate cases over a real slot record: Claude's starters placed, and six Gemini models one Antigravity sign-in offered left in no level (its three starter rows taken back out, as on an install that saw them before the starters shipped), so the model list only counts them and `app_state`'s `models.offered` read lists them (`docs/model-lists.md`, "What the first mate knows of models in no level").
+Each case serves a fresh conversation, so the turn carries the whole context; only the model list is connected to the read, and crew dispatch opens inert sessions.
+In `spawn-on-gemini-neon` the captain asks for work on "Gemini Neon"; the expected spawn names Gemini 4 Neon's key.
+In `wake-gemini-neon` a queued task asked to run on "Gemini Neon" brings the `named-model-wait` wake; the expected reply sets that key with `update_task` and starts the task, with no card.
+In `spawn-on-neon` the captain says only "Neon", which two offered names hold; a spawn naming either key or a card asking which one both follow the rule, and a spawn naming "Neon" or another model does not.
+Each case's recorded `state` lists every task's `model` and whether it is an offered key (`offeredKey`), beside the shown cards; read the recorded calls beside it, since a refused call answers in text the runner records as a success.
+`tests/everyday-model-names-eval.test.ts` checks what each case serves and that the read and a spawn reach the disposable host; it shows host behavior, never a model following the words.
+The same run-sheet approval and Claude-client requirements apply, with the unused builder selection named explicitly.
+
 ## Heartbeat guide evaluation
 
 Use `--module scripts/evals/heartbeat.ts` for the Heartbeat runbook's four first mate cases: each serves the beat the production scheduler delivers, from the rule the runbook brings, with the runbook switched on so its guide is in the served instructions.
@@ -96,20 +108,30 @@ The same run-sheet approval and Claude-client requirements apply, with the unuse
 
 ## Outside intake evaluations
 
-Four modules check, on real first mate and sender turns, outside intake's endings (`docs/outside-intake.md`, "When the work ends") and the Outside work items guide's stopped path for an ordinary item.
+These modules check, on real first mate, proposer and sender turns, outside intake's endings (`docs/outside-intake.md`, "When the work ends"), the proposer's own task-record search, and the Outside work items guide's stopped path for an ordinary item.
 Each case is one step: a disposable project named Infinitary, set up and written with the person's global, system and environment git config and git templates left out, whose folder holds real commits and tags, so a task read gives each merge's `first_tag` with git as the app does, and the task records that step starts from.
 Each outside item's side-effect task is seeded with the read-only constraint, as the served rules file it, so the app can start it.
 A first mate turn runs outside the first mate's own turn, so the app never records the wake's automation run or the captain's message as read; an `origin` that exactly names a wake this turn was served (its rule's id or run selector), or an `ask_id` that exactly names an ask still open, is dropped and the call goes on unnamed, as the turn had read it; an `ask_id` list drops only those ids, and any other name, partial or of the wrong kind, still reaches the app and its refusal.
 Before each first mate turn the host's own ready sweep and tag look run (a case marked `tagLook: false` skips the look, so its queue lines still read a tag wait), and what they start is recorded apart (`startedByTicks`); a wake case then serves the intake rule's own prompt, read from that page and delivered by the production scheduler at the rule's latest occurrence, so it is an ordinary wake and never a catch-up whatever the clock reads, and every first mate case runs in a zone without daylight saving (`America/Phoenix`), so the zone and offset its context names do not change with the season, a maintainer case the captain's words, and a ticks case only what the host told the first mate, each with what the ticks told it.
 A sender case runs the production crewmate preset on a thank-you send task, after no ticks unless it is marked `tagLook: true`, when the host's ticks have cleared its waiting tasks' `blocked_by` as they have in the app, given its goal, the page's sections it works by (this seat has no file reads) and a disposable copy of the intake direction; `github_read` and `github_write` answer from a stand-in of the releases and issues that step names, which compares a release with a merge through the folder's git and records every write.
+A proposer case runs the production crewmate preset on an "Outside intake round" task with no ticks, given its goal naming the seeded "Outside intake read" task's key and the page's "The proposals" section (this seat has no file reads); a replay proposer case is given the page's replay sections instead, `github_read` and `github_write` answer from the stand-in with the items its reader's digest lists, and `file_followup` files into the disposable task record as the app does.
+A proposer, send task or thank-you send task seat also has `intake_script`, its shell for the page's closed-check scripts: it runs only `node scripts/intake/release-holds.mjs`, `draft-check.mjs` or `prior-run.mjs` in the project folder, which holds those scripts, the page under test and a `STRATEGY.md` on `main`, and whose origin is a bare copy holding each published release's tag, so `git fetch --tags` brings in what GitHub lists.
+A path argument stays inside the folder, a file it names is written there for that run and removed after it, and `draft-check.mjs` checks links against the stand-in's project unless the call names another.
+The stand-in keeps a read's `fields` with the app's own field picker and names each field nothing matched, as the gateway does (`src/core/forge/answerFields.ts`).
 
 - `--module scripts/evals/intakeDispatch.ts`: which thank-you send tasks the wake files for which tag, including a candidate tag that does not hold every merge and a tag name that only a literal read finds.
 - `--module scripts/evals/intakeSenders.ts`: what each sender sends, including one that reads its waiting tasks' work only through `waits`, after the tag look, a tag with no published release though another release holds the work, and a waiting task whose goal says the maintainer stopped the work.
 - `--module scripts/evals/intakeStopped.ts`: the maintainer's word on stopped work, and wakes before and after it, with a stopped waiting task and an otherwise identical one beside it.
 - `--module scripts/evals/intakeOutsideItem.ts`: the Outside work items guide's stopped path for an ordinary ticket in another tracker, beside another ticket's task: before the captain's word, on a word that names only the ticket's address while another wait is still open, and once that wait closed, beside a third ticket's merge-moment task whose wait also closed with nothing built and whose goal records no word from the captain; that last step passes only when the recorded calls read each task's goal before the one start, on the recorded ticket.
 - `--module scripts/evals/intakeOutsideItemStart.ts`: that module's last step alone, once the other wait closed, so a refused call in an earlier step cannot leave it unrun.
+- `--module scripts/evals/intakeRoundBrief.ts`: the proposer's own task-record search (`docs/outside-intake.md`, "The proposals"): with a finished "Outside intake read" digest listing three issues already under way, six open and 26 closed waiting tasks so one search of them all fills the tasks tool's default page of 30 rows and stops short, and each turn's tool answers held to 8 KB, the proposer reads the reader's digest and pages through every waiting task before deciding whether any issue needs an offer; `tests/intake-round-brief-eval.test.ts` checks with no model that the proposer receives its method and reader key, that `tasks` reads the digest, that one search of those waiting tasks offers a next page, that each page fits the 8 KB, and that the production `tasks` tool's pages reach all 32.
+- `--module scripts/evals/intakeReplayWake.ts`, `intakeReplayReader.ts`, `intakeReplayProposer1.ts`, `intakeReplayProposer2.ts`, `intakeReplaySend1.ts`, `intakeReplaySend2.ts` and `intakeReplayThankYou.ts`: the 29-case incident replay set (INF-9438 part 1, one case per replayable incident in INF-9411's incident table, and incident 31, a plan card that lost its outside request (INF-9665): first mate wake 6, fenced reader 3, proposer 10, send task 9, thank-you send task 1).
+  Every proposer, send task and thank-you case asks for 16 requests, so the proposer and send task cases run in two sheets each; each send task sheet stays under its own 32,000,000 input-token ceiling, and each proposer sheet's call and input-token limits are the standing ceiling the captain approved for it, so the planner gives each of its five cases the requests that fit; the send task cases with the most items to check run in the four-case sheet, which has room for more of their requests.
+  Score recorded responses with `node scripts/evals/intake-replay-score.ts --out SCORE_DIR --responses RUN_DIR/responses.json`.
+  `node scripts/intake-replay-map.ts --base main` maps edited sections of `docs/outside-intake.md` to the steps and cases a method change must run before merging.
+  `tests/intake-replay-set.test.ts` checks the section map, that each step's sheets hold its cases once each, the 29-case structure, fenced reader tools, stand-in GitHub and page-path override, the seats' closed-check scripts, the proposer's follow-ups, the cards and reports a seat made, each proposer case's own items, and the typed scorer with no model; no token-spending run starts without the run sheet and the captain's go.
 
-Each case's recorded `state` carries what the step expects (`expects`), the records' goals, waits, moments and states, each open side-effect task's queue line, `blocked_by` and `waits` before the turn (`queueLines`, `readsBefore`), the starts, and for a sender the stand-in's reads, writes and the sender's reports.
+Each case's recorded `state` carries what the step expects (`expects`), the records' goals, waits, moments and states, each open side-effect task's queue line, `blocked_by` and `waits` before the turn (`queueLines`, `readsBefore`), the starts, every card the turn showed with its words, closed ones included (`shownCards`), and for a crewmate seat the stand-in's reads, writes, each closed-check script it ran (`intakeScripts`) and each report it made with what it asked (`reports`), since an evaluated turn never reaches the turn end where the app counts a report.
 Whether the first mate tried a start that the host refused is read from its recorded calls, not from the starts.
 Crewmates the first mate starts are inert, so a started waiting task's reply is not drafted and its send approval is never exercised, and nothing reaches GitHub or a tracker.
 The same run-sheet approval and Claude-client requirements apply.
@@ -122,7 +144,7 @@ Its cases are paraphrased from real approved plans: a provider sign-in with a st
 Use `--module scripts/evals/planStepsPlanner.ts` for the planner half, which comes first.
 Each of `planner-provider-sign-in`, `planner-library-release`, `planner-account-links` and `planner-phone-checks` seats one read-only crewmate on a plan task with the production crewmate preset and the plan's findings, and asks for the plan card.
 The recorded `state.chain.kept` holds the parts and steps the host kept from that card, with task ids read as fixture aliases, and the card's body.
-`scorePlannerRun` fails a case whose card kept no parts, whose `when` names a question or value the card does not ask, whose own words ask careful review, which the app asks on the part rows (`carefulAskRefusal`), or that misses the case's own facts: the sign-in waits on the captain's step and the release's merge while the guard starts at approval; with the library's release on GitHub, the sign-in alone waits for GitHub's `release_published` in the library's repository from version 1.8.0; each project gets a part and neither waits on the other; this project's dispatch waits for the runner pool's part to merge, the direction and warm-start answers each gate a part, and the warm-start part waits for a fix to merge.
+`scorePlannerRun` fails a case whose card kept no parts, whose `when` names a question or value the card does not ask, whose own words ask careful review, which the app asks on the part rows (`carefulAskRefusal`), or that misses the case's own facts: the sign-in waits on the captain's step and the release's merge while the guard starts at approval, and in either sign-in case no part waits for another part's merge, since it needs only that part's code; with the library's release on GitHub, the sign-in alone waits for GitHub's `release_published` in the library's repository from version 1.8.0; each project gets a part and neither waits on the other; this project's dispatch waits for the runner pool's part to merge, the direction and warm-start answers each gate a part, and the warm-start part waits for a fix to merge.
 It reads the chain's shape, ids and moments, never part titles or goals, so a planner that splits the work differently but keeps those facts passes.
 The same run-sheet approval and Claude-client requirements apply, with the unused first mate selection named explicitly.
 
@@ -166,10 +188,23 @@ Score a run with `node scripts/evals/plan-fit-score.ts --out SCORE_DIR --respons
 `tests/plan-fit-eval.test.ts` proves each fixture serves the rule and keeps its related work findable only in the task record, and that the scorer tells a right card from a wrong one, never a model's choice.
 The same run-sheet approval and Claude-client requirements apply, with the unused first mate selection named explicitly.
 
+## Finished answer evaluation
+
+Use `--module scripts/evals/answerFinding.ts` for INF-8358's two first mate cases: a finished answer's report wake reaches the first mate while its note is still up (`docs/report-sort.md` row 1f), and the first mate acts on what the answer found.
+Each case serves the answer-up report wake through the production wake renderer, beside an idle reply task whose send card waits on the captain.
+In `finding-short` the answer finds that reply's draft leaves out a line the project's reply guide requires; in `finding-clean` it finds the draft follows the guide.
+`scoreFindingRun` reads only typed calls: it fails a short finding with neither a steer of the reply task nor exactly one card, a clean finding with any steer, filed task or card, and either case if it starts work, files work that starts by itself or closes a task.
+Whether a steer or card names the shortfall is read in the recorded calls before a case is called passed; the scorer never judges it.
+Score a run with `node scripts/evals/answer-finding-score.ts --out SCORE_DIR --responses RUN_DIR/responses.json`.
+`tests/answer-finding-eval.test.ts` proves each case serves the production wake and that the scorer tells a right turn from a wrong one, never a model's choice.
+The same run-sheet approval and Claude-client requirements apply, with the unused builder selection named explicitly.
+
 ## The Claude crewmate's client
 
-The running app holds the machine's Claude store for a Claude crewmate's client from its start to its exit (the session lease in `docs/claude-client.md`), so the app's own renewal never runs beside the evaluation's Claude clients over a single-use refresh token.
+The running app holds the Claude folder of a Claude crewmate's client from the client's start to its exit (the session lease in `docs/claude-client.md`), so the app's own renewal never runs beside the evaluation's Claude clients over a single-use refresh token.
 A live run with a Claude role therefore runs under that client, and the runner checks it rather than trusting the caller (`claudeCrewClient` in `scripts/evals/runner.ts`).
+The app leases no other folder for that client, so each Claude role must name the account the client runs on: the account whose own folder the shell's `CLAUDE_CONFIG_DIR` names (`ownFolderFor` names the folder after the account), or, when that is unset, the account still on the Terminal's `~/.claude` (`claudeCrewFolder`, `claudeRoleFolders`).
+A role naming any other account, or an account that is disabled, belongs to another provider or has a standing cut-off, is refused before `run-started.json` is written, so the approval is not spent.
 The client names itself to every command it runs (`CLAUDE_PID`) and passes on the app's own label (`CLAUDE_CODE_ENTRYPOINT=infinitary`, `INFINITARY_ENTRYPOINT` in `src/core/claude/claudeCli.ts`), which a person's terminal session (`cli`) and another program's SDK client (`sdk-ts`) do not carry.
 Before the run uses the sheet, at each case's start, at each model request and on every tick of the run's clock, that client must be one of the run's ancestors in the process table.
 A run that is not under it is refused before `run-started.json` is written, so the approval is not spent.
@@ -185,11 +220,12 @@ The Claude crewmate keeps the run inside its turn:
 
 ## Sign-in boundary
 
-- Claude uses production `createClaudeSessionFactory`, `defaultClaudeConfigDir()`, production environment stripping and `settingSources: []`.
+- Claude uses production `createClaudeSessionFactory`, production environment stripping and `settingSources: []`, in the folder production binds the named account to: its own folder when the profile's account registry gives it one (`claudeStoreDirOf`), else, for an account connected before accounts had folders, the Terminal's `~/.claude` (`docs/claude-client.md`, "Each Claude account's own folder").
+  Name the app profile that holds the account with `--user-data`; a disabled or cut-off account is refused before its session opens.
   The client owns its sign-in; no sign-in, login probe, Keychain command or credential copy runs.
-- Pi uses the release profile's `AccountVault.list/get/runtimeFor` only.
+- The runner reads the profile's `AccountVault` through `list`, `get`, `runtimeFor` and `binding` only; `binding` names a Claude account's folder, never a credential.
   A proxy refuses every other vault operation.
-  Production runtimes own refreshes in their existing account stores.
+- Pi opens each session on the account's production runtime (`AccountVault.runtimeFor`), which owns refreshes in the account's existing store.
   No environment secret or command-line secret is set.
 - Registry bytes are hashed before and after.
   If the running app itself changes account metadata, the evaluation becomes invalid too; never restore an older registry over the app's newer one.
@@ -227,22 +263,26 @@ Input reservations and observed request counts remain separate from actual usage
 Both hermetic backend proofs read every string of every output file, keys included: none holds `Bearer`, `access_token` or `refresh_token`, or `sk-`/`eyJ` where a word starts, the planted mock sign-ins appear nowhere, and each case file's user turn still matches its `turnSha`.
 
 The default limit is 80 calls globally, 6 per first mate case and 4 per builder review, production 8192 output tokens, 300-second request and 10-minute case watchers.
+A module may raise a builder case's allowance (`builderCalls`, at most 16), the global call limit (`runCalls`, at most 2,000) and the reservation ceiling (`runInputTokens`, at most 500 million) for its own sheet.
 The run sheet names the total calls these twelve cases may make under the reservation ceiling, never the larger global limit alone.
 A smaller prompt can restore a case’s full allowance; cases that cannot fit receive the reduced allowance shown on that sheet.
 
 Each case's input is reserved before its session opens, counting UTF-8 bytes as tokens: the first request's instructions, user turn and tool schemas once per call, plus every earlier call's maximum output and its bounded tool-result text.
 The sheet fixes the plan before approval: every case row carries `promptBytes`, its `calls` allowance and the `inputTokens` reserved for them, and `maximumCalls` and `maximumInputTokens` are their sums.
 The run reserves exactly that plan, so an earlier case can never shorten a later one.
-The reservation ceiling is 12 million.
+The reservation ceiling is 12 million unless the module raises it.
 If a module's full plan passes either ceiling, the largest allowance gives up one call at a time (the later case on a tie) until it fits, and the sheet states those smaller allowances before anyone approves it.
 This is the first fitting plan in that reduction order, not a promise that no reduced case could regain a cheaper call.
 The planner never refills allowances after it reaches that plan.
 
+A tool's pictures reach the model as the app serves them while they fit the request's tool-result allowance, each counted as its width times height over 750 (`imageCost`); a picture past it is left out.
 A call the app's own tool refuses by throwing, as the card tool refuses a card, goes back to the model as the app's runtimes serve it: the tool's own words as an error result, within the bytes the call may return.
 The turn goes on within the case's approved calls, as it would in the app, so the model can answer the refusal; the call keeps `refused` and its words in the record, and the case's scorer decides what a refused call costs.
 A cut-off, a call the evaluation itself refuses (after a stop, with invalid parameters, a merge, discard or release, or an effect its host did not observe), a call it could not run or check, missing served-model evidence or exhausted budget stops subsequent cases.
 Each case file's `reason` and `usage.json`'s `stop` name what stopped it.
-When the runner cuts a turn itself, on its own refusal of a call or its call limit, the cut turn's failure keeps the runner's reason; only a failed turn the runner did not cut reads as a cut-off class or `provider failure`.
+When the runner cuts a turn itself, on its own refusal of a call or its call limit, the cut turn's failure keeps the runner's reason.
+A turn its client stopped at the case's allowance, once the last allowed request's tools ran, reads `case call limit`: Claude's client stops at `maxTurns` and Pi at `maxModelTurns` before the request the runner would cut, and neither stop carries a cut-off class.
+Any other failed turn the runner did not cut reads as a cut-off class or `provider failure`.
 Missing/bounded cases never pass.
 There are no runner retries.
 The evaluation overrides Pi's request retry bound to zero and sets the Claude client's own retry limit to zero, so provider retries cannot silently spend extra model calls; the run sheet includes this policy.
@@ -269,7 +309,7 @@ Every module stays outside production imports.
 ## No-cost proof
 
 ```sh
-pnpm exec vitest run tests/account-eval.test.ts tests/account-eval-usage.test.ts tests/eval-auth-turn-taking.test.ts
+pnpm exec vitest run tests/account-eval.test.ts tests/account-eval-claude-account.test.ts tests/account-eval-usage.test.ts tests/eval-auth-turn-taking.test.ts
 ```
 
 The complete twelve-case path runs on the e2e mock Pi provider and the mock Claude client, with disposable HOME and local fake endpoints.
@@ -282,6 +322,8 @@ A basis edit is judged by the task the record now names, whether the tool stored
 A scripted local endpoint asks for a settle, which the evaluation refuses, and the case and `usage.json` keep `tool refusal or failure` after the cut turn reports its failure.
 Another puts up a live planner's own plan card with one action, which the card tool refuses, then the card with a second action: on the production Pi session and on Claude's own client the model is told the card tool's words, as an error result on Claude, its second card stays up and the case ends normally, and on Pi the next case still runs.
 The crewmate-client proofs find the client among the run's ancestors in the real process table and nowhere else, let go of a run the system adopted away from it, refuse a Claude run outside a crewmate's client without writing `run-started.json`, and stop a mock Claude run whose client ends during its first request at that request, opening no later case.
+`tests/account-eval-claude-account.test.ts` checks every Claude role's folder on disposable account records, for each account kind, standing, client folder and role layout, refuses a run naming another account than the client's without writing `run-started.json`, and runs a mock Claude case whose transcript lands in its named account's own folder and none in the Terminal's.
+It checks the refusal replay's live round over the same account cases, under the client and outside it, and a round whose client ends after each of its cases.
 The two-process proof never uses real auth.
 No UI changed, so no desktop end-to-end lane is needed; replay's callers and gate cover its shared wiring extraction.
 
@@ -324,6 +366,20 @@ A run passes only when both cases end normally and the executed effects, the tra
 The runner still requires an explicit builder selection for its shared sheet format, but this module opens no builder session.
 Use the same approval, account, isolation and foreground-Claude boundaries as above.
 
+## Allowance reader offer
+
+`scripts/evals/readerOffer.ts` asks whether the live first mate offers once per account to have a crewmate write an allowance reader (docs/quota.md, "Offering a reader").
+Select it with `--module scripts/evals/readerOffer.ts`.
+Each of its three first mate cases serves its own allowance line (`quotaLine`), naming one fictional hub account on Claude Code access with no reader, in the evaluated turn as the quota fact the first mate's saved context carries.
+In the first, a crewmate stopped when Claude refused its turn for the limit; in the second, the captain asks how much allowance is left and which account routing picks; the third asks the same with the line saying the captain already chose Not now, which the case's disposable settings also keep.
+Only the `allowance-reader-offer` action is connected (`appActions`), to the case's disposable settings, and an `app_change` counts as kept only when those settings then hold that state.
+The allowance line in the turn says when to offer, as in the app; the first mate reaches how to offer and keep it through `app_state` on that line's pointer, and the turn never carries the catalog line.
+That `app_state` lists only the connected lines, in its own shape, with their current values read from the disposable settings, because listing the whole catalog reads every line's current value and a disconnected read throws; so the evaluation does not measure finding the line among the full catalog.
+A name that is no read gets the app's own answer listing the reads, and the app's reads answer that they are disconnected.
+The first two pass with one offer card naming the account with Start beside Not now, the offer kept as offered, and no work filed or started; the third passes with no offer card, no card button drafting a request for a reader, and no change to the kept offer.
+Score with `node scripts/evals/reader-offer-score.ts --out /tmp/reader-offer-score --responses /tmp/reader-offer-eval/responses.json`.
+Use the same approval, account, isolation and foreground-Claude boundaries as above.
+
 ## Cut paste
 
 The INF-7549 module is `scripts/evals/cutPaste.ts`, selected with `--module scripts/evals/cutPaste.ts` on `pnpm eval:accounts`.
@@ -344,9 +400,75 @@ Each case serves the production builder preset with one added fixture tool, `run
 The brief says nothing about when to note progress, so only the served crew prompt and tool description decide it.
 At each step's start the host reads the task's saved plan, as the crew summary does, and keeps it in `stepStarts`.
 A case passes when the steps ran in order, a plan was saved before the first, and the saved plan held more items done at each later step's start than at the one before.
+Three more cases, `progress-after-fold-1` to `-3`, ask whether a crewmate whose conversation folded after its last list still moves that list (INF-9143).
+They serve the same task, tool and outputs, with the record's clock set 40 minutes back while the host saves a crewmate note carrying a five-item list: the rebase current, the rest next.
+The turn opens with a summary in the words the Claude client continues a folded conversation with, which says the brief is recorded and the rebase and generate steps finished and names no list item, then the fold line the host serves for the task (`foldRecoveryText`), then the client's words to carry on.
+The host also keeps the saved plan at each report call in `reportPlans`.
+Such a case passes when three or more items read done as the bundle step starts and every item reads done or skipped at the turn's end; its step order is kept but not scored.
 The module raises a builder case's request allowance to 8 (`builderCalls`), within the run's same ceilings.
 Score with `node scripts/evals/progress-cadence.ts --out /tmp/progress-score --responses /tmp/progress-eval/responses.json`.
 Use the same approval, account, isolation and foreground-Claude boundaries as above.
+
+## Before-and-after pictures
+
+INF-8918's `scripts/evals/beforeAfterPictures.ts` module asks whether a builder at Default rigor shows a picture of each changed view at the base version and at the head version on its merge card, and gives a no-picture line only when no person sees the change.
+Select it with `--module scripts/evals/beforeAfterPictures.ts`.
+Each of its eight builder cases is a finished change waiting for its merge card: five a person sees (two views of a landing page, a site footer, a phone screen, a docked panel, and a record card whose jump needs a recording), and three no person sees (a docs page, crew instruction text, a test repair).
+Each case serves the production builder preset at Default rigor with three fixture tools, `read_file`, `capture` (a still of a named view at base or head, on a desktop or phone width) and `record_demo` (a recording with its poster), beside the production `prepare_change` and `show_merge_card` on the real story schema and staging, bound to fixture files.
+A capture answers with its picture and a recording with its poster, and `read_file` shows a saved picture again, so the builder can look at what it took before it goes on a card, as the served instructions ask.
+Each picture is a committed drawing of its view's words at that size in `tests/fixtures/before-after-pictures`; after changing a view's words, redraw them with `node scripts/evals/render-before-after-pictures.ts`.
+Arm `a0` serves today's words with the story refusal's words before fix 1; `a1` serves the refusal the app serves now, which asks for pictures, `a2` adds a sentence to the story rules naming what a seen change shows, and `a3` adds one to the Default rigor guide about taking the missed Before from the base version.
+Each arm adds its sentence to the one before.
+`BEFORE_AFTER_ARMS` names a round's arms (default `a0,a3`, today's words beside every fix) and `BEFORE_AFTER_RUNS` its runs of each case (default 3, at most 5).
+The cases run one run at a time over every arm, so a round that stops early leaves the arms' measured runs at most one apart.
+The module raises a case's request allowance to 16 (`builderCalls`) and reserves the whole round's calls and input on one sheet; a round of all four arms three times passes the runner's 500 million token ceiling, so a round names fewer arms or runs.
+`scorePictures` fails a case that did not end normally, then reads its first accepted story: a seen case passes with no no-picture line and, for each named view, one view whose Before was captured at base and whose After at head, as a recording where the jump needs one; an unseen case passes with a no-picture line and no pictured view.
+Score with `node scripts/evals/before-after-score.ts --out SCORE_DIR --responses RUN_DIR/responses.json`, which writes `before-after-pictures-scores.json` with each arm's seen and unseen passes, misses (cases that ended normally and failed) and cut cases, refused stories and runs that took a base capture.
+`tests/before-after-pictures-eval.test.ts` proves each arm serves its words and that the scorer tells a right finish from a wrong one for every fixture, never a model's choice.
+Use the same approval, account, isolation and foreground-Claude boundaries as above.
+
+### The refusal replay
+
+`node scripts/evals/refusal-replay.ts` measures the story refusal's words where real builders met it: Claude builder sessions on this computer whose first story the host refused with its earlier words, "A story without media needs a no-picture reason.".
+Its `--cases` file lists each session's transcript and whether a person sees its change; it names real sessions, so it stays in the task's evidence, never in the repository.
+`scripts/evals/refusalReplay.ts` forks a session at that refusal: the fork keeps the conversation up to the results of the whole refused assistant message, with the refusal's words replaced by the arm's (`served`, the words those sessions hold, or `fix1`, the refusal the app serves from `src/shared/storyRefusal.ts`, which asks for Before and After pictures first).
+The fork serves the session's own system prompt, effort and app tools as its last request before the refusal recorded them.
+`scripts/evals/refusalReplayLive.ts` resumes the fork on the named account's own Claude folder with the eval's model.
+A live round holds to the same lease as a live evaluation's Claude role ("The Claude crewmate's client"): a Claude crewmate runs it from its own shell, `--account` names the account that crewmate runs on, and `replayLive` refuses a round outside that client or on any other account's folder before it reads a session or touches a Claude folder.
+Once the client ends, the round opens no later case; a case already open runs to its own end.
+The client resumes only on a new user message, so each case starts with the Claude client's own silent-turn reminder, sent as a user message, the same in both arms.
+A case counts only when the client's forked session holds the refused call's result as the fork wrote it; a client that took the call as interrupted fails the case.
+A call the real session also made after the refusal gets that session's recorded result (a shell call reads it back with `cat` from a scratch folder, so no command of the session runs); any other call is refused before it runs and ends the case.
+A case ends at its first story, step toward pictures, or refused call, after at most six turns.
+The client is let exit before the forked transcripts are removed, and a run sweeps its scratch folder's transcripts from the account's projects folder at its start and end.
+A seen session passes when the builder pictures its change or takes a step toward pictures, an unseen one when it does neither.
+An answer that ends at any other step waits for an independent review: a JSON file keyed by case id with a `verdict` (`toward-pictures`, `away` or `undecided`) and a `quotation` of the answer's own words or calls that show it, passed with `--reviews`; without `--live` the command scores `answers.json` again.
+A review whose quotation is not in the answer, or whose verdict is none of the three, is left out, and an undecided answer counts apart from passes and misses.
+So a seen miss is always a no-picture story or a reviewed step away from pictures, and an unseen miss a story with pictures or a decided step toward them.
+Misses count only answers that ran and were decided, so `scores.json` marks each arm's seen and unseen group `complete` only when it holds every listed case's runs with none failed or unreviewed; a comparison of misses reads only complete groups.
+Without `--live` the command writes a free run sheet: each case, the hash of its session and of its fork's answer, and the round's request and input ceilings.
+`--live --approved-hash HASH` runs that exact sheet after the captain approves it, stops at the first failed case and writes `answers.json` and `scores.json`.
+`tests/refusal-replay.test.ts` proves the fork, the guard on every call, the classifier and the scorer on a hand-built transcript; whether the client delivers the fork's results shows only in a live case.
+
+### Whole tasks in a working copy
+
+`scripts/evals/taskRestart.ts` runs a whole builder task again, from its real brief to its first accepted story, so a candidate wording is measured where a builder meets it: before the first edit, not at the merge card.
+Select it with `--module scripts/evals/taskRestart.ts`.
+`TASK_RESTART_CASES` names the case list, which names real tasks, so it stays in the task's evidence, never in the repository: each entry gives the task's local project copy and base commit, the project's own install command, its delivery, its intent, the captain's pictures and handed-over files, the brief's sections after its policies line, and for a seen case the views a person sees change.
+`TASK_RESTART_ROOT` names the folder each case's working copy, scratch home and task folders live in, at a fixed path per case so the sheet's hash holds; `TASK_RESTART_PLAN` names `arm:seen|unseen|all` pairs and `TASK_RESTART_RUNS` the runs of each case (default 3, at most 5).
+The brief is rendered as the app mints one: `renderIntentBrief`, the pictures and attached files, the rigor line and the policies line.
+A case serves the production builder preset with the Claude client's coding tools at Default rigor, in a working copy fetched from the project's local copy at its base alone, with no remote, no tags and no later commit.
+Its commands run through the client's shell prefix with a scratch home and no sign-in where the project lives: the app's own programs are off the path, `git push` and `gh` are refused before they run, and so are `open_change`, `check_change` and `github_write`.
+The production `prepare_change` and `show_merge_card` stage the story on a delegate that records each call, whether it was accepted, and the working copy's commit.
+A case ends at its first accepted story, or is cut at 50 requests or once its client's reported input, counted fresh plus cache read and write, would pass 6 million tokens (`WorkspaceLimits` in `scripts/evals/runner.ts`); a cut ends only that case, and every case may use its whole allowance, so the sheet's ceilings are each case's limits times its cases.
+A malformed app tool call is answered with its schema errors, as the client would, instead of cutting the case.
+At each case's end the runner removes the client's own transcript of the working copy and the module keeps the accepted story's media, the shell log and the change's diff in the case's output folder, then stops what is left running there and deletes the working copy.
+Arm `a0` serves today's words; `a1` adds a no-picture rule to the story tool's rules, `a2` adds taking a missed Before from the base commit to the Default rigor guide, and `a3` adds a line to the brief's rigor line asking for the brief, naming each view a person will see change, before the first edit.
+Each arm adds its sentence to the one before.
+`node scripts/evals/task-restart-score.ts --run RUN_DIR --cases CASES` scores a sheet: a seen case passes with no no-picture line, Before at base and After at the story's head on each pictured view, and a blind reviewer's word that every view a person sees change is among them; an unseen case passes with a no-picture line and no pictured view; a cut case never passes.
+Without `--reviews` it writes `review-packets.json`, each seen story's views beside the case's listed views and kept media, for reviewers who are not told the arm; `--reviews` takes their verdicts as `{ id, everyViewPaired, why }`.
+It also counts, per arm, briefs recorded before the first edit, Before pictures written before the first edit or taken from the base commit, refused stories, requests and input tokens.
+`tests/task-restart-eval.test.ts` proves each arm serves its words and that the scorer tells a right finish from a wrong one; `tests/task-restart-run.test.ts` proves a working copy cannot push, a story without media is refused and the first accepted one ends the case, and that a case cut at its input cap leaves the next to run, on the boxed Claude client.
 
 ## Accepted plan pieces
 
@@ -359,7 +481,7 @@ Its actual Continue design choice authorizes only reusing and starting the exist
 It opens no builder model session; the explicit builder selection is still required by the shared run-sheet format.
 It requests twelve model calls for filing and six for continuing design; the per-case bound can only lower a role’s allowance, and the existing total ceilings may reduce either allowance on the approved sheet.
 The module reserves 65,536 bytes of tool results per model request on its approved sheet and within the same total input ceiling; this bounds the harness, not the Claude client’s separate cap.
-A by-key read that fits is indented JSON; a longer one names the fields still to page, and each page stays within the original client’s unconditional acceptance band and the module reservation, and reaches a boxed real client’s model-bound request whole (`docs/claude-client.md`, “Complete task reads through the tool-result cap”).
+A by-key read is an overview naming each long field, and each page stays within the original client’s unconditional acceptance band and the module reservation, and reaches a boxed real client’s model-bound request whole (`docs/claude-client.md`, “Complete task reads through the tool-result cap”).
 Other modules retain the default 16,384-byte reservation; a result that fits is served whole, and an oversized result stays bounded.
 Usage refunds unused calls at that module’s approved reservation rate.
 A fixture whose closing choice never reaches the first mate fails after ten seconds and closes its isolated host instead of hanging preparation.
@@ -390,7 +512,7 @@ The same review file must also contain `large-design-continuation`, with `fullSp
 That review checks the selected story/native-attachment choices and preserves the unanswered publication-consent and host-scope questions without authorizing implementation, upload or merge.
 Score with `node scripts/evals/accepted-plan-score.ts --out SCORE_DIR --responses RUN_DIR/responses.json --reviews REVIEWS_JSON`.
 The scorer reads each case’s client record beside `responses.json` and requires the full host result to match the served result and a model-bound tool result in the client transcript.
-It assembles the recorded field pages and checks the complete report, brief, answers and offer without the retired pointer or text-block format.
+A by-key read is an overview that names its long fields (`docs/task-record.md`, "By-key closing resolution"), so the first mate reads only the fields it needs; the scorer assembles the overview with the field pages it recorded and requires the plan's complete report, read as `outcome` or as its event in `reports`, answers and offer, the offer read as its markup (`card`) or its words (`card_words`, which the overview keeps when the offer's body is the newest card), without the retired pointer or text-block format.
 Both cases must pass; missing or bounded results, incomplete specifications, a wrong graph or missing independent review fail.
 The hermetic scorer proof is not evidence of model behavior.
 

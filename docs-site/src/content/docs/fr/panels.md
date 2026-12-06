@@ -1,5 +1,19 @@
 ---
-source: 50cdfc482323ce84
+source:
+  start:
+    "36cb9da5d82b7fde"
+  "#the-apps-own-panels":
+    "34f3e368de2569f9"
+  "#arrange-your-panels":
+    "03bec221a1bf3117"
+  "#remove-a-panel":
+    "2ff4bf3ec6a9225b"
+  "#use-the-keyboard":
+    "8f105bc859d03d84"
+  "#panels-your-first-mate-builds-for-you":
+    "9364095e5ee5a5d7"
+  "#turn-your-panels-off":
+    "eb9704164cae1067"
 title: Panneaux
 description: Les panneaux se trouvent sur les côtés gauche et droit de la fenêtre et affichent vos tâches, l’activité de votre équipage et tout ce que vous demandez à votre second de construire.
 ---
@@ -51,6 +65,21 @@ Quand une colonne manque de place, les panneaux les plus proches de son milieu s
 Si même leurs en-têtes ne tiennent pas, une ligne comme **2 de plus** liste les autres.
 Choisissez-en un là pour le ramener sur la colonne.
 
+## Retirer un panneau {#remove-a-panel}
+
+Vous pouvez retirer un panneau que vous avez demandé, ou un panneau que vous avez ajouté.
+
+- **Sur les colonnes.**
+  Faites glisser l’en-tête du panneau sur la zone **Déposer ici pour retirer** qui apparaît au-dessus du champ de message, puis relâchez.
+- **Dans les réglages.**
+  Ouvrez **Réglages**, puis **Panneaux**, et cliquez sur le bouton corbeille au bout de la ligne du panneau.
+- **Au clavier.**
+  Appuyez sur ⌫ sur la flèche de l’en-tête du panneau, ou sur sa ligne dans **Réglages**, **Panneaux**.
+
+Infinitary demande d’abord : **Retirer** enlève le panneau avec ses données enregistrées, et **Annuler** le garde.
+Tant qu’un équipier construit le panneau, il reste ; retirez-le une fois le tour de cette tâche terminé.
+Les panneaux de l’app ne peuvent pas être retirés, seulement masqués, et un panneau venu avec une procédure s’en va quand vous désactivez cette procédure.
+
 ## Utiliser le clavier {#use-the-keyboard}
 
 - Appuyez sur F6 pour passer à la partie suivante de la fenêtre, panneaux compris.
@@ -77,7 +106,7 @@ Demandez un panneau quand vous voulez voir l'un de ces éléments.
 Un panneau que vous avez demandé se place en haut de la colonne de gauche, sauf si vous dites où.
 Vous le déplacez comme n’importe quel autre panneau.
 Pour le changer, dites à votre second ce que vous voulez de différent.
-Pour l’enlever, demandez à votre second de le retirer.
+Pour l’enlever, retirez-le comme l’explique [Retirer un panneau](#remove-a-panel), ou demandez à votre second de le retirer.
 
 ## Désactiver vos panneaux {#turn-your-panels-off}
 
@@ -97,3 +126,7 @@ Laissez le pointeur sur le point, ou atteignez-le avec Tab, pour voir une ligne 
 Appuyez sur le point, ou sur Entrée, pour ouvrir ses détails, puis utilisez le bouton qui s’y trouve : **Réessayer**, **Mettre à jour le panneau**, **Redemander** ou **Demander au second**.
 Appuyez sur Échap pour fermer les détails.
 L’app Infinitary sur votre iPhone ou votre iPad affiche le même point ; touchez-le pour lire les détails.
+
+Vous pouvez retirer un panneau personnel ou ajouté depuis la liste sans réactiver les panneaux, même en mode sans échec.
+Quand **Vos panneaux** est désactivé, la liste apparaît sous l’interrupteur dans **Réglages → Général**. Choisissez **Retirer** en regard du panneau, puis confirmez.
+Si un autre panneau partage ces données enregistrées, elles restent avec le panneau conservé.

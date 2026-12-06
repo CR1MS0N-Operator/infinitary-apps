@@ -2,6 +2,7 @@ import type { Core } from "@core/index";
 import { planCardBody } from "@core/orchestrator/planPartsStrip";
 import { seedTask } from "@core/tasks/seedTask";
 import { cardReaderUnsafeData } from "@shared/i18n/messages.generated";
+import { type ProjectSetupRowOutcome, SETUP_CARD_WORDS } from "@shared/projectSetup";
 import type { RequiredAction } from "@shared/requiredActions";
 import { APPROVAL_CHOICES, approvalQuestion } from "./googleMcpStandIn";
 
@@ -94,17 +95,19 @@ export function raiseGoogleQuestionCard(core: Core): {
 
 /**
  * INF-4425: a decision with one required question and one the captain may
- * skip, its Default marked. Answers its title and the Default line it shows.
+ * skip, its Default marked; with `preview`, the same card under a drawing of
+ * its own (INF-8777). Answers its title and the Default line it shows.
  */
 export async function raiseDefaultCard(
   core: Core,
+  preview = false,
 ): Promise<{ title: string; defaultLine: string }> {
   await clearPhoneCards(core);
-  const title = "Send the harbour report";
+  const title = preview ? "Preview and send the harbour report" : "Send the harbour report";
   core.services.supervisor.addFirstmateCard({
-    id: "phone-default-card",
+    id: preview ? "phone-preview-default-card" : "phone-default-card",
     title,
-    body: `<p>The harbour report is ready once these two calls are made.</p>
+    body: `${preview ? '<figure aria-label="Harbour chart"><canvas width="240" height="40"></canvas></figure>' : ""}<p>The harbour report is ready once these two calls are made.</p>
               <fieldset data-inf-options-only><legend>Who reads the report?</legend>
               <label><input type="radio" name="audience" required value="crew" data-inf-recommended> The crew</label>
               <label><input type="radio" name="audience" required value="harbour"> The harbour office</label></fieldset>
@@ -213,9 +216,117 @@ export async function raisePlanCarefulCard(core: Core): Promise<{
   return { title, opening, approaches, ticks, step, part: "Watch each task's disk use", fold };
 }
 
+/** The reading before each survey question puts the last one below the phone's initial view. */
+async function raiseSurveyQuestions(core: Core, preview: boolean) {
+  await clearPhoneCards(core);
+  const title = preview ? "Preview and plan the harbour survey" : "Plan the harbour survey";
+  const questions = [
+    "Which day should the survey run?",
+    "Which boat goes out?",
+    "What should the crew measure first?",
+  ];
+  const reading = (text: string) => `<p>${text}</p>`.repeat(6);
+  core.services.supervisor.addFirstmateCard({
+    id: preview ? "phone-preview-question-card" : "phone-question-card",
+    title,
+    body: `${preview ? '<figure aria-label="Harbour chart"><canvas width="240" height="40"></canvas></figure>' : ""}<p>The harbour survey needs three answers before the crew books the boat.</p>
+      ${reading("Tuesday has the calmest forecast. Thursday has the lowest tide, which shows more of the north wall.")}
+      <fieldset data-inf-options-only><legend>${questions[0]}</legend>
+      <label><input type="radio" name="day" required value="tuesday" data-inf-recommended> Tuesday</label>
+      <label><input type="radio" name="day" required value="thursday"> Thursday</label></fieldset>
+      ${reading("The pilot boat is faster. The survey launch carries the depth sounder without moving it between boats.")}
+      <fieldset data-inf-options-only><legend>${questions[1]}</legend>
+      <label><input type="radio" name="boat" required value="pilot"> The pilot boat</label>
+      <label><input type="radio" name="boat" required value="launch" data-inf-recommended> The survey launch</label></fieldset>
+      ${reading("Depth is the reading the chart needs. Silt and the wall's condition can wait for the spring survey.")}
+      <fieldset data-inf-options-only><legend>${questions[2]}</legend>
+      <label><input type="radio" name="measure" required value="depth"> Depth</label>
+      <label><input type="radio" name="measure" required value="silt"> Silt</label>
+      <label><input type="radio" name="measure" required value="wall"> The north wall</label></fieldset>`,
+    actions: [
+      { id: "book", label: "Book the survey", default: true },
+      { id: "wait", label: "Not now" },
+    ],
+  });
+  core.services.supervisor.cards.closeOut({ kind: "firstmate" }, "turn-end");
+  core.services.supervisor.cards.flushBroadcast();
+  return { title, questions };
+}
+
+async function raiseSurveyPreviewSettings(core: Core) {
+  await clearPhoneCards(core);
+  const title = "Try a harbour chart scale";
+  core.services.supervisor.addFirstmateCard({
+    id: "phone-preview-settings-card",
+    title,
+    body: '<label>Chart scale <input type="range" min="1" max="3" value="2"></label><input type="hidden" name="scale" value="2"><script>inf.stage("chart", { scale: 2 });</script>',
+    actions: [
+      { id: "keep", label: "Keep this scale", default: true },
+      { id: "wait", label: "Not now" },
+    ],
+  });
+  core.services.supervisor.cards.closeOut({ kind: "firstmate" }, "turn-end");
+  core.services.supervisor.cards.flushBroadcast();
+  return { title };
+}
+
+const batchSetupOutcomes = new WeakMap<Core, readonly ProjectSetupRowOutcome[]>();
+const batchSetupObserved = new WeakSet<Core>();
+
+function watchBatchSetupOutcome(core: Core): void {
+  if (batchSetupObserved.has(core)) return;
+  batchSetupObserved.add(core);
+  const firstmate = core.services.firstmate;
+  const notifyOp = firstmate.notifyOp.bind(firstmate);
+  firstmate.notifyOp = (wake, origin, ref) => {
+    if (wake.facts.kind === "project-setup" && wake.facts.outcome === "batch") {
+      batchSetupOutcomes.set(core, wake.facts.rows);
+    }
+    return notifyOp(wake, origin, ref);
+  };
+}
+
+async function raiseBatchSetupCard(core: Core) {
+  await clearPhoneCards(core);
+  watchBatchSetupOutcome(core);
+  batchSetupOutcomes.delete(core);
+  const raised = await core.services.projectSetups.propose({
+    kind: "batch",
+    projects: [
+      { kind: "init", name: "alpha-service", rigor: "reviewed", note: "Main service" },
+      { kind: "init", name: "beta-cli", note: "Companion CLI" },
+    ],
+  });
+  core.services.supervisor.cards.closeOut({ kind: "firstmate" }, "turn-end");
+  core.services.supervisor.cards.flushBroadcast();
+  return { title: SETUP_CARD_WORDS.titleBatch(2), cardId: raised.cardId };
+}
+
 /** The crew-card fixtures the phone home raises by their command's name. */
 export const CREW_CARD_FIXTURES: Record<string, (core: Core) => Promise<unknown>> = {
   "reader-card": raiseReaderCard,
-  "default-card": raiseDefaultCard,
+  "default-card": (core) => raiseDefaultCard(core),
+  "preview-default-card": (core) => raiseDefaultCard(core, true),
   "plan-careful-card": raisePlanCarefulCard,
+  "question-card": (core) => raiseSurveyQuestions(core, false),
+  "preview-question-card": (core) => raiseSurveyQuestions(core, true),
+  "preview-settings-card": raiseSurveyPreviewSettings,
+  "batch-setup-card": raiseBatchSetupCard,
 };
+
+/** Answers the crew-card fixtures and the batch project-setup completion read for the phone home. */
+export async function phoneCrewCardCommand(core: Core, route: string): Promise<unknown> {
+  if (route === "GET batch-setup-result") {
+    const rows = batchSetupOutcomes.get(core);
+    return {
+      done: rows !== undefined,
+      rows: rows ?? [],
+      repos: core.services.repos
+        .list()
+        .filter((repo) => repo.kind !== "personal")
+        .map((repo) => ({ name: repo.name, rigor: repo.rigor, delivery: repo.delivery })),
+    };
+  }
+  if (!route.startsWith("POST ")) return undefined;
+  return await CREW_CARD_FIXTURES[route.slice("POST ".length)]?.(core);
+}

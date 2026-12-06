@@ -1,5 +1,27 @@
 ---
-source: d48d479419254865
+source:
+  start:
+    "0c94c7b0c508c877"
+  "#a-tasks-own-browser":
+    "4ae29374ba9b3d6c"
+  "#watch-it-work":
+    "5c437ad4a0b07294"
+  "#take-control":
+    "a748e98542207ac8"
+  "#point-at-a-place-on-the-page":
+    "510b7d8da72dba9b"
+  "#when-a-page-needs-you":
+    "00899ce5117f2c30"
+  "#signed-in-sites":
+    "9238972fb5a402e0"
+  "#private-sites":
+    "06be0830f254c7a1"
+  "#purchases-and-bookings-are-yours":
+    "9ddf67213f52de9a"
+  "#files-and-downloads":
+    "e5a532ba7dfc59d5"
+  "#on-your-other-computers":
+    "74cb53fc5e7c75ef"
 title: Der Browser der Crew
 description: Ein Crewmitglied kann für seine Aufgabe Websites in einem eigenen Browser öffnen. Sieh ihm zu, übernimm die Steuerung, wenn eine Seite dich braucht, und entscheide, welche deiner Anmeldungen spätere Aufgaben nutzen dürfen.
 ---
@@ -9,8 +31,8 @@ Er öffnet Websites und Seiten, die dein Projekt bereitstellt, liest sie, klickt
 Du kannst ihm bei der Arbeit zusehen, die Steuerung übernehmen, wenn eine Seite einen Menschen braucht, und sie wieder zurückgeben.
 Ein Kauf, eine Buchung oder alles andere, das dich bindet, bleibt immer deine Sache.
 
-<img class="picture-dark" src="/pictures/browser-dark.webp" alt="Die Karte einer Aufgabe auf ihrem Tab „Browser“, während du die Steuerung hast: Die Zeile über einer ausgedachten Seite eines Gartenvereins sagt, dass du die Steuerung hast und das Crewmitglied die Seite nicht sieht, mit „Zeigen auf“ und „Steuerung zurückgeben“. Daneben bittet die Entscheidungskarte des Crewmitglieds dich, dich auf der Seite des Vereins anzumelden." width="1272" height="636" />
-<img class="picture-light" src="/pictures/browser-light.webp" alt="Die Karte einer Aufgabe auf ihrem Tab „Browser“, während du die Steuerung hast: Die Zeile über einer ausgedachten Seite eines Gartenvereins sagt, dass du die Steuerung hast und das Crewmitglied die Seite nicht sieht, mit „Zeigen auf“ und „Steuerung zurückgeben“. Daneben bittet die Entscheidungskarte des Crewmitglieds dich, dich auf der Seite des Vereins anzumelden." width="1272" height="636" />
+<img class="picture-dark" src="/pictures/browser-dark.webp" alt="Die Karte einer Aufgabe auf ihrem Tab „Browser“, während du die Steuerung hast: „Steuerung zurückgeben“ steht am Anfang der Adressleiste über einer ausgedachten Vereinsseite, die Zeile darunter sagt, dass das Crewmitglied die Seite nicht sieht. Daneben bittet die Entscheidungskarte des Crewmitglieds dich, dich auf der Seite des Vereins anzumelden." width="1272" height="636" />
+<img class="picture-light" src="/pictures/browser-light.webp" alt="Die Karte einer Aufgabe auf ihrem Tab „Browser“, während du die Steuerung hast: „Steuerung zurückgeben“ steht am Anfang der Adressleiste über einer ausgedachten Vereinsseite, die Zeile darunter sagt, dass das Crewmitglied die Seite nicht sieht. Daneben bittet die Entscheidungskarte des Crewmitglieds dich, dich auf der Seite des Vereins anzumelden." width="1272" height="636" />
 
 ## Der eigene Browser einer Aufgabe {#a-tasks-own-browser}
 
@@ -38,7 +60,8 @@ Ein Computer führt höchstens vier Aufgabenbrowser gleichzeitig aus.
 Auch **Browser anzeigen** in der Befehlssuche öffnet ihn, wenn du auf einer Karte zur Aufgabe bist.
 Die Karte eines Crewmitglieds kann außerdem eine Schaltfläche tragen, etwa „Try it“ oder „View booking“, die den Browser neben dieser Karte öffnet.
 
-Die Zeile über der Seite zeigt **Zurück**, **Vorwärts** und **Neu laden**, wer gerade steuert, **Zeigen auf**, **Steuerung übernehmen** und **Mehr**.
+Die Zeile über der Seite zeigt **Zurück**, **Vorwärts** und **Neu laden**, das Adressfeld, **Zeigen auf** und **Mehr**.
+Das Adressfeld beginnt mit **Steuerung übernehmen**, dessen Punkt zeigt, wer gerade steuert, und zeigt dann die Adresse der Seite und was das Crewmitglied zuletzt getan hat.
 Solange du zusiehst, ist die Seite ein Bild dessen, was das Crewmitglied sieht, und deine Klicks erreichen sie nicht.
 Unter **Mehr** findest du **Einpassen** oder **Originalgröße**, **Browser stoppen**, **Seitenadresse kopieren** und **Problem melden**, was eine Nachricht an deinen ersten Offizier beginnt, die du zu Ende schreibst.
 
@@ -53,7 +76,7 @@ Ein gestoppter Browser nennt den Grund.
 
 1. Drück in der Zeile über der Seite **Steuerung übernehmen**.
    Das Crewmitglied beendet zuerst seine aktuelle Aktion, und die Zeile zeigt „das Crewmitglied beendet seine aktuelle Aktion …“.
-2. Die Zeile zeigt „du hast die Steuerung · das Crewmitglied sieht diese Seite nicht“.
+2. Die Zeile färbt sich violett, ihre Schaltfläche heißt **Steuerung zurückgeben**, und die Zeile darunter sagt, dass das Crewmitglied diese Seite nicht sieht.
    Deine Klicks, dein Scrollen, Tippen und Einfügen erreichen jetzt die Seite.
 3. Drück **Steuerung zurückgeben**, um sie zurückzugeben.
    Bevor du das tust, erinnert dich die Ansicht: „Wenn du die Steuerung zurückgibst, kann das Crewmitglied diesen Browser lesen und nutzen, auch angemeldete Seiten.“
@@ -64,6 +87,8 @@ Nichts anderes verschiebt die Steuerung: kein Klick auf die Seite, keine Anmeldu
 Solange du die Steuerung hast:
 
 - wird nichts, was du auf der Seite tust, aufgezeichnet, und das Crewmitglied erfährt nie, was die Seite in deiner Zeit gezeigt hat;
+- du kannst eine Webadresse ins Adressfeld tippen oder einfügen, in das dich ein Klick oder ⌥⌘L (Strg+Alt+L unter Linux und Windows) bringt, und sie mit Enter öffnen; nichts hält fest, was du dort tippst, also muss ein Anmeldelink aus deinen E-Mails nie durch eine Karte;
+- eine Website, die über https nicht antwortet, oder ein Link, der zu einfachem http führt, bietet in der Zeile unter dem Adressfeld **Über http öffnen** an; dein Klick öffnet diese Website über http, bis du die Steuerung zurückgibst, das Feld zeigt dort **Nicht sicher**, und das Crewmitglied öffnet Websites weiterhin nur über https;
 - fragt dich eine Seite, die deine Kamera, dein Mikrofon, die Zwischenablage oder Mitteilungen verlangt, in einer Zeile über der Seite, mit **Einmal erlauben** und **Nicht jetzt**, und „Steuerung zurückgeben“ nimmt zurück, was du erlaubt hast;
 - öffnet eine Seite, die eine Datei verlangt, die eigene Dateiauswahl von Infinitary für dich.
 

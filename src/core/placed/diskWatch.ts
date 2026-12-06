@@ -1,6 +1,7 @@
 import type { DiskReceipt, DiskResources } from "@shared/diskResources";
 import { DiskDiagnosis, type DiskProcessSource } from "./diskDiagnosis";
 import type { DiskTaskFolders } from "./diskFolders";
+import type { DiskPauses } from "./diskPauses";
 import { DiskRates } from "./diskRates";
 import {
   type DiskDiscovery,
@@ -14,6 +15,7 @@ export type DiskWatchOptions = {
   roots: readonly DiskPath[];
   discovery?: DiskDiscovery | undefined;
   tasks: () => readonly DiskTaskFolders[];
+  pauses?: DiskPauses;
 };
 
 /** One computer's disk history; volume identities are scoped to this sampler lifetime. */
@@ -39,24 +41,11 @@ export class DiskWatch {
   }
 
   space(tasks: readonly DiskTaskFolders[]): Promise<VolumeRead> {
-    return this.reader.read([
-      ...this.options.roots,
-      ...tasks.flatMap(({ taskId, root, temp, evidence, work }) => {
-        const path = (
-          path: string,
-          root: "task" | "temp" | "evidence" | "working-copy",
-        ): DiskPath => ({ path, location: { kind: "task-root", taskId, root } });
-        return [
-          path(root, "task"),
-          path(temp, "temp"),
-          path(evidence, "evidence"),
-          ...(work ? [path(work, "working-copy")] : []),
-        ];
-      }),
-    ]);
+    return this.reader.read(diskPaths(this.options.roots, tasks));
   }
 
-  acknowledge({ through, volumes }: DiskReceipt): void {
+  acknowledge({ through, volumes, pauses }: DiskReceipt): void {
+    if (pauses) this.options.pauses?.acknowledge(pauses);
     const received = new Set(volumes);
     for (const [identity, episode] of this.qualifying) {
       const volume = this.volumes.get(identity);
@@ -154,8 +143,10 @@ export class DiskWatch {
     }
     this.mountedByDevice = mounted;
     this.diagnosis.sample(at, falling, tasks, processes);
+    const paused = this.options.pauses?.observed();
     return {
       incomplete,
+      ...(paused?.length ? { paused } : {}),
       volumes: reading.map(({ device, needsBaseline, present, episode, ...volume }) => {
         const { ready, growth } = present
           ? this.diagnosis.read(device, at)
@@ -177,4 +168,25 @@ export class DiskWatch {
       }),
     };
   }
+}
+
+export function diskPaths(
+  roots: readonly DiskPath[],
+  tasks: readonly DiskTaskFolders[],
+): DiskPath[] {
+  return [
+    ...roots,
+    ...tasks.flatMap(({ taskId, root, temp, evidence, work }) => {
+      const path = (
+        path: string,
+        root: "task" | "temp" | "evidence" | "working-copy",
+      ): DiskPath => ({ path, location: { kind: "task-root", taskId, root } });
+      return [
+        path(root, "task"),
+        path(temp, "temp"),
+        path(evidence, "evidence"),
+        ...(work ? [path(work, "working-copy")] : []),
+      ];
+    }),
+  ];
 }

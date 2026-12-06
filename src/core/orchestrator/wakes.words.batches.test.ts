@@ -182,7 +182,25 @@ const CASES: WordsCases<OwnBatchWakeKind> = {
         },
       },
       words:
-        'Your change at 7c3e9a1f5b2d8c4a0e6f1b9d3a7c5e2f8b4d0a6c clashes with this project\'s open batch of approved changes, #34 (https://github.com/acme/meter/pull/34): it combines with the default branch but clashes with "feat(meter): show the weekly window", an approved change ahead of it in the batch that is not merged yet. Rebuild it on that batch\'s version now rather than waiting for the batch to merge: git fetch origin infinitary-batch/3f9a0c1d, then bring only your own commits onto 9a1e4c7b2d8f0a3e6c5b1d9f7a2e4c8b0d6f3a1e, resolve the clash, run your validation again and push. That version carries, in order: MTR-12 "fix(meter): read the reset date", MTR-14 "feat(meter): show the weekly window". Declare that push with check_change conflictRepair, giving 9a1e4c7b2d8f0a3e6c5b1d9f7a2e4c8b0d6f3a1e as newBase. The captain\'s merge approval is kept and covers 7c3e9a1f5b2d8c4a0e6f1b9d3a7c5e2f8b4d0a6c: impact none keeps it, with no new card. Once its own checks pass, the rebuilt version waits right behind that batch\'s changes, joins it if the batch is combined again before it ever holds, and goes first in the next batch as one commit of its own difference from 9a1e4c7b2d8f0a3e6c5b1d9f7a2e4c8b0d6f3a1e. If the batch merges first with those changes, a version already rebuilt on 9a1e4c7b2d8f0a3e6c5b1d9f7a2e4c8b0d6f3a1e still goes first in the next batch; if yours is still at 7c3e9a1f5b2d8c4a0e6f1b9d3a7c5e2f8b4d0a6c then, you are told once to bring it up to date with the default branch instead. If the batch\'s changes change before it merges, you are told once to rebuild on its new version.',
+        'Your change at 7c3e9a1f5b2d8c4a0e6f1b9d3a7c5e2f8b4d0a6c clashes with this project\'s open batch of approved changes, #34 (https://github.com/acme/meter/pull/34): it combines with the default branch but clashes with "feat(meter): show the weekly window", an approved change ahead of it in the batch that is not merged yet. Rebuild it on that batch\'s version now rather than waiting for the batch to merge: git fetch origin infinitary-batch/3f9a0c1d, then bring only your own commits onto 9a1e4c7b2d8f0a3e6c5b1d9f7a2e4c8b0d6f3a1e, resolve the clash, run your validation again and push. That version carries, in order: MTR-12 "fix(meter): read the reset date", MTR-14 "feat(meter): show the weekly window". Declare that push with check_change conflictRepair, giving 9a1e4c7b2d8f0a3e6c5b1d9f7a2e4c8b0d6f3a1e as newBase. The captain\'s merge approval is kept and covers 7c3e9a1f5b2d8c4a0e6f1b9d3a7c5e2f8b4d0a6c: impact none keeps it, with no new card. Once its own checks pass, the rebuilt version waits right behind that batch\'s changes, joins it if the batch is combined again before it ever holds, and goes first in the next batch as one commit of its own difference from 9a1e4c7b2d8f0a3e6c5b1d9f7a2e4c8b0d6f3a1e. If the batch merges first with those changes, a version already rebuilt on 9a1e4c7b2d8f0a3e6c5b1d9f7a2e4c8b0d6f3a1e still goes first in the next batch; if yours is still at 7c3e9a1f5b2d8c4a0e6f1b9d3a7c5e2f8b4d0a6c then, you are told once to bring it up to date with the default branch instead. If the batch changes before it merges, follow the next instruction: it can replace the target or stop an obsolete rebuild.',
+    },
+    {
+      // The exclusion handoff withdraws the earlier instruction when the exact approved difference fits.
+      name: "the approved version fits and the rebuild in progress must stop",
+      wake: {
+        facts: {
+          kind: "batch-rebuild",
+          cancelled: true,
+          head: "3fea81d337dbf8ce349ded15bf661e6502f12d0e",
+          on: "58ae6ea206b56c8c1b7a4b364d5f560d4312e171",
+          branch: "infinitary-batch/meter",
+          members: [],
+          reason: "its earlier target is obsolete",
+          approval: "The approval is kept.",
+        },
+      },
+      words:
+        "Stop the rebuild on 58ae6ea206b56c8c1b7a4b364d5f560d4312e171: your approved version 3fea81d337dbf8ce349ded15bf661e6502f12d0e now fits the changed batch. Do not push or declare that rebuild. The kept merge will check its ordinary holds before returning the approved version to the line.",
     },
     {
       // INF-7484: a practice combine of the waiting line finds a clash with a change ahead in line.

@@ -166,7 +166,7 @@
   "phoneComputerShowHint": "Muestra esta computadora",
   "phoneComputerTitle": "Tu computadora",
   "phoneCrewSummaryOpenTask": "Abrir tarea",
-  "phoneFilterCounts": "{waiting} esperándote · {working} trabajando",
+  "phoneFilterCounts": "{waiting} esperándote · {working} trabajando · {idle} en reposo",
   "phoneFilterProject": "Proyecto",
   "phoneFilterTitle": "Filtro",
   "phoneFilterWaitingElsewhere": {
@@ -596,6 +596,7 @@
   "phoneSessionRequestRefused": "Tu computadora rechazó esta solicitud.",
   "phoneSessionUpdateComputer": "Actualiza Infinitary en tu computadora para hacer cambios.",
   "phoneSessionUpdatePhone": "Actualiza Infinitary en este teléfono para hacer cambios.",
+  "phoneSettingsAppStore": "Infinitary en el App Store",
   "phoneSettingsAppearance": "Apariencia",
   "phoneSettingsApprovalCode": "Código {code}",
   "phoneSettingsApprovalCodesDiffer": "Si los códigos no coinciden, elige Ahora no allí.",

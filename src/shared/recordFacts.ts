@@ -11,6 +11,7 @@ export type RecordFact =
   | "merging"
   | "care"
   | "runs-on"
+  | "decision-cards"
   | "computer-choice"
   | "personal"
   | "parent"

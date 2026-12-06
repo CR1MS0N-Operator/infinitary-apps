@@ -1,0 +1,19 @@
+{
+  "entries": [
+    {
+      "id": "custom-connection-allowance-reader",
+      "kind": "feature",
+      "area": "subscriptions",
+      "title": "Measure a custom API connection with an allowance reader",
+      "body": "A custom API connection that signs in with a token command can now have an allowance reader too: a command that asks your hub how much is left. Type it under the token command, and Save shows the whole command and approves it with the token command; changing only the reader checks no model again. Infinitary runs it every five minutes, shows the allowance on the connection with its age and a Reader tag, and weighs that connection's models by it. When the hub refuses work as too many requests, Infinitary asks the reader at once and pauses the connection until a spent allowance resets.",
+      "picture": {
+        "dark": "custom-connection-allowance-reader-dark.webp",
+        "light": "custom-connection-allowance-reader-light.webp",
+        "alt": "A custom API connection named Team hub in Settings, tagged Token command and Reader, showing its session allowance at 81% and weekly allowance at 62%, read just now"
+      },
+      "docsSite": ["subscriptions-and-quota"],
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

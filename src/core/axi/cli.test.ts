@@ -1,5 +1,11 @@
+import { decode } from "@toon-format/toon";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { CREWMATE_LOAD_LINE, CREWMATE_STOPS_LINE } from "../pi/piResources";
+import { CREWMATE_SECRETS_LINE } from "../secrets/commandWords";
 import { parseAxiArguments, runTaskAxiCli, type TaskAxiCli } from "./cli";
+import { loadAxi } from "./loadCommands";
+import { secretsAxi } from "./secretsCommands";
+import { stopsAxi } from "./stopCommands";
 
 const originalExitCode = process.exitCode;
 afterEach(() => {
@@ -123,5 +129,122 @@ describe("the isolated task AXI runtime", () => {
       positional: ["--full", "-text"],
       flags: {},
     });
+  });
+
+  // INF-9559 piece E (captain approved): infinitary-stops-axi help carries the
+  // keep-a-job rules verbatim alongside its existing description, and CREWMATE_STOPS_LINE points to it.
+  it("carries the moved keep-a-job sentences verbatim in stops command help", async () => {
+    const movedSentences = [
+      "A job the captain's words ask to keep running after the task, such as a scheduled backup, is theirs, not scaffolding: register no stop for it.",
+      "Set it up with the system's own scheduler as the account your shell runs as - a systemd user unit or timer on Linux, a launchd agent on a Mac, where cron cannot read protected folders such as Documents - never as a plain background program.",
+      `Before you set it up, record a keep with \`infinitary-stops-axi keep --label "<the job>" --check '<command that checks it runs>' '<command that removes it>'\`; it answers a kept folder outside your working copy and temporary folder, which no close removes, so keep the job's script and files there and point the job at them.`,
+      "A merge or an answer leaves the job running; a discard, cancel or failure runs its remove once.",
+      "Keep a job only when the captain's words asked for it to keep running; otherwise ask on a card first.",
+      "Your outcome card names the job, the computer it runs on, when it runs, how to check it and how to remove it.",
+      "A step that needs an administrator, such as a system-wide unit or letting a job run while the captain is logged out, is one required action naming its one command, never a password asked for.",
+    ];
+    const tool = stopsAxi("1.0.0", async () => {
+      throw new Error("help must not connect");
+    });
+    for (const argv of [["--help"], ["keep", "--help"]]) {
+      process.exitCode = 0;
+      let text = "";
+      await runTaskAxiCli(tool, argv, {
+        write: (chunk) => {
+          text += chunk;
+        },
+      });
+      expect(process.exitCode).toBe(0);
+      const parsed = decode(text) as {
+        description?: string;
+        commands?: { command: string; description: string }[];
+      };
+      const description =
+        argv[0] === "--help"
+          ? parsed.commands?.find((entry) => entry.command === "keep")?.description
+          : parsed.description;
+      for (const sentence of movedSentences) {
+        expect(description, `${argv.join(" ")} missing: ${sentence}`).toContain(sentence);
+      }
+      expect(description).toContain(
+        "A merge or an answer leaves it running; a discard, cancel or failure runs its remove once, after the stops.",
+      );
+    }
+    expect(CREWMATE_STOPS_LINE).toContain("`infinitary-stops-axi keep --help`");
+    for (const sentence of movedSentences) {
+      expect(CREWMATE_STOPS_LINE).not.toContain(sentence);
+    }
+  });
+
+  // INF-9559 piece E (captain approved): infinitary-secrets-axi help carries the
+  // ask, place and --how details verbatim alongside its existing description, and CREWMATE_SECRETS_LINE points to it.
+  it("carries the moved secrets ask, place and --how sentences verbatim in secrets command help", async () => {
+    const movedSentences = [
+      "When the work needs a secret the captain has not kept, run `ask` with a short name and your reason, or `--replace` with the reference of one that stopped working: Infinitary draws its own field for the captain, and you hear once which reference was kept, never the value.",
+      "A place is only a short label such as staging that tells two secrets of one name apart.",
+      "When the captain must make or find the secret themselves, give `--how`: the clearest layout of how to get it, which its help describes.",
+    ];
+    const tool = secretsAxi("1.0.0", async () => {
+      throw new Error("help must not connect");
+    });
+    for (const argv of [["--help"], ["ask", "--help"]]) {
+      process.exitCode = 0;
+      let text = "";
+      await runTaskAxiCli(tool, argv, {
+        write: (chunk) => {
+          text += chunk;
+        },
+      });
+      expect(process.exitCode).toBe(0);
+      const parsed = decode(text) as {
+        description?: string;
+        commands?: { command: string; description: string }[];
+      };
+      const description =
+        argv[0] === "--help"
+          ? parsed.commands?.find((entry) => entry.command === "ask")?.description
+          : parsed.description;
+      for (const sentence of movedSentences) {
+        expect(description, `${argv.join(" ")} missing: ${sentence}`).toContain(sentence);
+      }
+      expect(description).toContain(
+        "Ask the captain to keep a secret, by name and reason, never a value: Infinitary draws its own field for them.",
+      );
+    }
+    expect(CREWMATE_SECRETS_LINE).toContain("`infinitary-secrets-axi ask --help`");
+    for (const sentence of movedSentences) {
+      expect(CREWMATE_SECRETS_LINE).not.toContain(sentence);
+    }
+  });
+
+  // The load command's top-level help holds how a declared run waits and what stays reserved, and
+  // CREWMATE_LOAD_LINE names that help (docs/orchestrator-contract.md, "How a trim works"). It is the
+  // top-level help because the launcher sends `run --help` to the native wrapper's usage.
+  it("says in load command help how a declared run waits and what stays reserved", async () => {
+    const tool = loadAxi("1.0.0", async () => {
+      throw new Error("help must not connect");
+    });
+    process.exitCode = 0;
+    let text = "";
+    await runTaskAxiCli(tool, ["--help"], {
+      write: (chunk) => {
+        text += chunk;
+      },
+    });
+    expect(process.exitCode).toBe(0);
+    const parsed = decode(text) as {
+      description?: string;
+      commands?: { command: string; description: string }[];
+    };
+    expect(parsed.description).toContain("Running work is never killed, paused or slowed.");
+    const run = parsed.commands?.find((entry) => entry.command === "run")?.description;
+    expect(run).toContain("Wait in this computer's line, which this task shows,");
+    expect(run).toContain(
+      "Processors stay reserved until a complete reading covers verified launch, then measured load counts instead; memory growth stays reserved until the group exits.",
+    );
+    expect(CREWMATE_LOAD_LINE).toContain(
+      "`infinitary-load-axi --help` says how a run waits and what stays reserved.",
+    );
+    expect(CREWMATE_LOAD_LINE).not.toContain("measured processor load");
   });
 });

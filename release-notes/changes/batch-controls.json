@@ -1,0 +1,19 @@
+{
+  "entries": [
+    {
+      "id": "batch-controls",
+      "kind": "feature",
+      "area": "projects",
+      "title": "Start, pause and stop your batches by hand",
+      "body": "On a project with batched pull requests, the Batches panel now has Start now, Pause, Resume and Stop. Start now starts the waiting batch without waiting for the time between batches. Pause holds new batches, even after a restart, until you resume. Stop closes the batch being checked after asking, and its changes go back to the front of the line with their approval, paused until you start them. Try again on a held batch is in the panel too, and your first mate does each of these when you ask.",
+      "picture": {
+        "dark": "batch-controls-dark.webp",
+        "light": "batch-controls-light.webp",
+        "alt": "The Batches panel with batch #31 being checked and a Stop button under it, and one change waiting with a Pause button"
+      },
+      "docsSite": ["projects", "runbooks"],
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

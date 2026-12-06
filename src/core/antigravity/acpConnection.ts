@@ -72,6 +72,7 @@ export class AcpConnection {
       cwd: launch.cwd,
       env: launch.env,
       stdio: ["pipe", "pipe", "pipe"],
+      windowsHide: true,
     });
     this.exited = new Promise<void>((resolve) => {
       const done = (code: number | null, signal: NodeJS.Signals | null) => {

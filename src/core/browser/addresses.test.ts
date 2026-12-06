@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { addressKind, isPublicAddress, literalAddress } from "./addresses";
+import { addressKind, isPublicAddress, literalAddress, neverReachable } from "./addresses";
 
 /**
  * Which addresses a task browser may connect to on the internet: public
@@ -112,5 +112,128 @@ describe("public addresses", () => {
     expect(
       kinds(["0.0.0.0", "198.18.0.42", "169.254.169.254", "224.0.0.251", "::", "fe80::1"]),
     ).toEqual(["reserved", "reserved", "reserved", "reserved", "reserved", "reserved"]);
+  });
+
+  // INF-9453, part 3: Azure's 168.63.129.16 is on the never-reach list and
+  // must not be classified public in any form.
+  it("refuses Azure's 168.63.129.16 and its IPv4-mapped and NAT64 forms", () => {
+    for (const address of [
+      "168.63.129.16",
+      "::ffff:168.63.129.16",
+      "::ffff:a83f:8110",
+      "64:ff9b::168.63.129.16",
+      "64:ff9b::a83f:8110",
+    ]) {
+      expect(neverReachable(address), address).toBe(true);
+      expect(isPublicAddress(address), address).toBe(false);
+      expect(addressKind(address), address).toBe("reserved");
+    }
+  });
+
+  // INF-9453, part 3 (formal verification): no address on the never-reach list
+  // is classified public.
+  it("never classifies any never-reach address as public across seeded IPv4, mapped, NAT64 and IPv6 cases", () => {
+    const seed = 0x5e3d9453;
+    let state = seed >>> 0;
+    const nextU32 = (): number => {
+      state = (state + 0x6d2b79f5) >>> 0;
+      let t = Math.imul(state ^ (state >>> 15), 1 | state);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return (t ^ (t >>> 14)) >>> 0;
+    };
+    const nextBigInt = (bits: number): bigint => {
+      let value = 0n;
+      let left = bits;
+      while (left > 0) {
+        const take = Math.min(32, left);
+        const chunk = BigInt(nextU32() >>> (32 - take));
+        value = (value << BigInt(take)) | chunk;
+        left -= take;
+      }
+      return value;
+    };
+    const formatV4 = (n: number): string =>
+      [(n >>> 24) & 255, (n >>> 16) & 255, (n >>> 8) & 255, n & 255].join(".");
+    const formatV4Hex = (n: number): string =>
+      `${((n >>> 16) & 0xffff).toString(16)}:${(n & 0xffff).toString(16)}`;
+    const formatV6Full = (n: bigint): string => {
+      const groups: string[] = [];
+      for (let i = 7; i >= 0; i -= 1) {
+        groups.push(Number((n >> BigInt(i * 16)) & 0xffffn).toString(16));
+      }
+      return groups.join(":");
+    };
+    const v4Representations = (n: number, pick: number): string => {
+      const dotted = formatV4(n);
+      const hex = formatV4Hex(n);
+      switch (pick % 6) {
+        case 0:
+          return dotted;
+        case 1:
+          return `::ffff:${dotted}`;
+        case 2:
+          return `::ffff:${hex}`;
+        case 3:
+          return `64:ff9b::${dotted}`;
+        case 4:
+          return `64:ff9b::${hex}`;
+        default:
+          return `::FFFF:${hex.toUpperCase()}`;
+      }
+    };
+
+    const ipv4NeverRanges: readonly [number, number][] = [
+      [0x00000000, 8],
+      [0x7f000000, 8],
+      [0xa9fe0000, 16],
+      [0xe0000000, 3],
+      [0x646464c8, 32], // 100.100.100.200
+      [0xa83f8110, 32], // 168.63.129.16
+    ];
+    const ipv6NeverRanges: readonly [bigint, number][] = [
+      [0n, 128],
+      [1n, 128],
+      [0xfe80n << 112n, 10],
+      [0xff00n << 112n, 8],
+      [(0xfd00n << 112n) | (0x0ec2n << 96n) | 0x0254n, 128],
+      [(0xfd20n << 112n) | (0x00cen << 96n) | 0x0254n, 128],
+    ];
+
+    const cases = Number(process.env.INFINITARY_FV_CASES ?? 2000);
+    for (let i = 0; i < cases; i += 1) {
+      const bucket = i % 4;
+      let address: string;
+      if (bucket === 0) {
+        const range = ipv4NeverRanges[nextU32() % ipv4NeverRanges.length];
+        if (!range) continue;
+        const [base, prefix] = range;
+        const hostBits = 32 - prefix;
+        const offset =
+          hostBits === 0
+            ? 0
+            : i % 16 === 0
+              ? 0
+              : i % 16 === 4
+                ? ((1 << hostBits) - 1) >>> 0
+                : Number(nextBigInt(hostBits));
+        address = v4Representations((base + offset) >>> 0, nextU32());
+      } else if (bucket === 1) {
+        const range = ipv6NeverRanges[nextU32() % ipv6NeverRanges.length];
+        if (!range) continue;
+        const [base, prefix] = range;
+        const hostBits = 128 - prefix;
+        const offset = hostBits === 0 ? 0n : nextBigInt(hostBits);
+        address = formatV6Full(base | offset);
+      } else if (bucket === 2) {
+        address = v4Representations(nextU32(), nextU32());
+      } else {
+        address = formatV6Full(nextBigInt(128));
+      }
+
+      if (neverReachable(address)) {
+        expect(isPublicAddress(address), address).toBe(false);
+        expect(addressKind(address), address).not.toBe("public");
+      }
+    }
   });
 });

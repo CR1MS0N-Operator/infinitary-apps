@@ -1,6 +1,7 @@
 import { CARD_OVERLAY_ATTRIBUTE } from "@shared/cardOverlay";
 import { expect, test } from "vitest";
 import { page, userEvent } from "vitest/browser";
+import { CARD_SIZES } from "../../src/renderer/src/cards/cardGeometry";
 import { fakeBridge } from "./bridge";
 import { seededHome } from "./freshHome";
 import { shownEntry, stageAtRest } from "./stack";
@@ -38,9 +39,6 @@ const NOTES = [
   { title: WIDE, body: `<p>The overlay's panel can grow with the screen.</p>${CHART}` },
   { title: SHORT, body: "<p>Press the key again to hide it.</p>" },
 ];
-/** The window's widths for these two cards (`CARD_SIZES` wide and regular). */
-const WIDE_PX = 800;
-const REGULAR_PX = 560;
 /** The stage's air between the card and the panel's trailing edge: half its 32 px margin. */
 const TRAILING_AIR = 16;
 /**
@@ -78,11 +76,16 @@ test("each card opens in the overlay at its window width, hugging the panel's tr
   await openWindow(bridge);
 
   for (const rightToLeft of [false, true]) {
+    // The direction changes with the stage at rest, so the panel's entrance it
+    // replays (card-overlay-in-rtl) is the only move left for `show` to wait
+    // out, and a read before that entrance ends fails here every time, not
+    // only on a slow runner.
+    await stageAtRest();
     document.documentElement.setAttribute("dir", rightToLeft ? "rtl" : "ltr");
     const side = rightToLeft ? "in a right-to-left language" : "left to right";
-    expectPlace(await show(WIDE), WIDE_PX, rightToLeft, `the tradeoff card, ${side}`);
+    expectPlace(await show(WIDE), CARD_SIZES.wide, rightToLeft, `the tradeoff card, ${side}`);
     await userEvent.click(page.getByRole("button", { name: "Next card", exact: true }));
-    expectPlace(await show(SHORT), REGULAR_PX, rightToLeft, `the short note, ${side}`);
+    expectPlace(await show(SHORT), CARD_SIZES.regular, rightToLeft, `the short note, ${side}`);
     await userEvent.click(page.getByRole("button", { name: "Previous card", exact: true }));
   }
   expect([...new Set(bridge.unanswered)]).toEqual([]);

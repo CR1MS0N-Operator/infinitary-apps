@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { createServer } from "node:http";
 import type { AddressInfo } from "node:net";
@@ -12,15 +13,24 @@ import {
   scorePlanRead,
 } from "../../../scripts/evals/acceptedPlan";
 import { approvalHost } from "../../../scripts/evals/host";
-import { sdkBundledClaudeClient } from "../../../tests/e2e/mockClaudeClient";
-import { answerText, startStubApi } from "../../../tests/helpers/anthropicDialect";
+import { sdkBundledClaudeClient, writeMockClaudeClient } from "../../../tests/e2e/mockClaudeClient";
+import {
+  answerText,
+  beginAnthropicStream,
+  finishAnthropicStream,
+  type StubRequest,
+  startStubApi,
+  writeAnthropicToolUse,
+} from "../../../tests/helpers/anthropicDialect";
 import { CLAUDE_MCP_UNCONDITIONAL_TEXT_CHARACTERS } from "../../../tests/helpers/claudeMcpLimit";
+import { installClaudePlugin } from "../../../tests/helpers/claudePluginHome";
 import {
   answersTool,
   answerTool,
   claudeSeatBox,
   seatBoxesFlushed,
 } from "../../../tests/helpers/claudeSeatHarness";
+import { codingSpec } from "../../../tests/helpers/codingSession";
 import { crewmateToolDelegate } from "../../../tests/helpers/crewmateToolDelegate";
 import { firstmateTools } from "../../../tests/helpers/firstmateTools";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
@@ -40,11 +50,22 @@ import {
   CLAUDE_SEAT_TOOL_SERVER,
   readSession,
 } from "../storage/sessionReader";
+import { SessionRecordStore } from "../storage/sessionRecordStore";
 import { resolveClaudeExecutable } from "./claudeCli";
-import { CLAUDE_FIRSTMATE_TOOL_RESULT_CHARACTERS } from "./claudeSessionOptions";
+import {
+  CLAUDE_KEPT_BUNDLED_SKILLS,
+  CLAUDE_KEPT_CLIENT_TOOLS,
+  stageClaudeToolsPlugin,
+} from "./claudeClientTools";
+import { CLAUDE_MODEL_PROVIDER, MessageQueue, userMessage } from "./claudeQueryCore";
+import {
+  CLAUDE_FIRSTMATE_TOOL_RESULT_CHARACTERS,
+  claudeSessionOptions,
+} from "./claudeSessionOptions";
 import { resetStoreLeasesForTest } from "./claudeStoreLease";
 import { claudeToolOf, claudeToolServer, claudeToolsOf, zodShapeOf } from "./claudeTaskTools";
 import { locateClaudeTranscript } from "./claudeTranscript";
+import { createClaudeSessionFactory } from "./session";
 
 /**
  * What the Claude transport actually SERVES of the app's own tools.
@@ -275,7 +296,12 @@ type Schema = {
   const?: unknown;
 };
 
-type ServedTool = { name: string; description?: string; input_schema?: Schema };
+type ServedTool = {
+  name: string;
+  description?: string;
+  input_schema?: Schema;
+  defer_loading?: boolean;
+};
 
 /**
  * Every parameter description a schema carries, by its path: `constraints`
@@ -795,7 +821,7 @@ describe("the accepted plan through the real Claude client", () => {
               },
         );
         const nextPage = (): { field: string; offset: number } | undefined => {
-          const index = served.find((text) => text.includes("does not fit one read"));
+          const index = served.find((text) => parseTasksFieldPage(text) === undefined);
           if (!index) return undefined;
           const finished = new Set(
             served.flatMap((text) => {
@@ -857,8 +883,15 @@ describe("the accepted plan through the real Claude client", () => {
             scorePlanRead(test, [{ ...reads[0]!, servedText: "truncated" }], native),
           ).not.toEqual([]);
           expect(scorePlanRead(test, reads, [])).not.toEqual([]);
-          if (parseTasksQueryText(served[0]!).omitted.length > 0) {
-            expect(scorePlanRead(test, reads.slice(0, -1), native)).not.toEqual([]);
+          // INF-8684 fix 3: the report and offer must be read whole, as words or markup;
+          // an offer whose words the overview keeps (INF-8711) needs no further read.
+          const spec = ["outcome", "reports", "card", "card_words"];
+          const named = parseTasksQueryText(served[0]!).omitted.map(({ field }) => field);
+          if (named.some((field) => field === "outcome" || field === "card_words")) {
+            const withoutSpec = reads.filter(
+              ({ text }) => !spec.includes(parseTasksFieldPage(text)?.field ?? ""),
+            );
+            expect(scorePlanRead(test, withoutSpec, native)).not.toEqual([]);
           }
         }
         expect(api.requests).toHaveLength(served.length + 1);
@@ -931,4 +964,311 @@ describe("a first mate tool result past the client's default band", () => {
       await api.close();
     }
   });
+});
+
+/**
+ * The client tools a request names for ToolSearch to load, from the list the
+ * client puts in its opening message: a tool sent by name only is not in the
+ * request's tools, but a placeholder.
+ */
+function namedOnly(request: StubRequest): string[] {
+  const texts = (request.body.messages ?? []).flatMap((message) =>
+    Array.isArray(message.content)
+      ? message.content.flatMap((block: { text?: unknown }) =>
+          typeof block.text === "string" ? [block.text] : [],
+        )
+      : [],
+  );
+  const list = texts.find((text) => text.includes("deferred tools are now available"));
+  if (!list) return [];
+  return list
+    .slice(list.indexOf(":\n") + 2)
+    .split("\n")
+    .map((line) => line.trim())
+    .filter((line) => /^[A-Za-z][\w-]*$/.test(line));
+}
+
+/**
+ * The skills the client lists for its Skill tool in the opening request's
+ * system reminder, in the order listed.
+ */
+function listedSkills(request: StubRequest): string[] {
+  const marker = "The following skills are available for use with the Skill tool:";
+  const texts = (request.body.messages ?? []).flatMap((message) =>
+    Array.isArray(message.content)
+      ? message.content.flatMap((block: { text?: unknown }) =>
+          typeof block.text === "string" ? [block.text] : [],
+        )
+      : [],
+  );
+  const block = texts.find((text) => text.includes(marker));
+  if (!block) return [];
+  const tail = block.slice(block.indexOf(marker) + marker.length);
+  const section = tail.includes("</system-reminder>")
+    ? tail.slice(0, tail.indexOf("</system-reminder>"))
+    : tail;
+  const names: string[] = [];
+  for (const line of section.split("\n")) {
+    const match = /^- ([^\s:]+(?::[^\s:(]+)?)/.exec(line.trim());
+    if (match?.[1]) names.push(match[1]);
+  }
+  return names;
+}
+
+// INF-9559 piece A, the captain's answers: a Claude crewmate passes the client
+// SDK's `skills` option as a kept list — every staged project, personal,
+// plugin and runbook skill plus `dataviz` and `claude-api` — so every other
+// bundled client skill, and any new one, stays off.
+describe("which client skills a Claude crewmate is sent", () => {
+  it("lists only staged project, personal, plugin and runbook skills plus the kept bundled skills", {
+    timeout: 180_000,
+  }, async () => {
+    const installed = resolveClaudeExecutable();
+    const client = installed ?? sdkBundledClaudeClient();
+    const instruction = "You are a crewmate counting the client's skills.";
+    const api = await startStubApi((body) =>
+      JSON.stringify(body.system ?? "").includes(instruction),
+    );
+    try {
+      const home = scratchDir("infinitary-client-skills-");
+      const stub = writeMockClaudeClient(home, {
+        turns: { baseUrl: api.url, credential: "subscription", maxRetries: 0, client },
+      });
+      const cwd = join(home, "worktrees", "repo");
+      mkdirSync(join(cwd, ".claude", "skills", "rivets"), { recursive: true });
+      writeFileSync(
+        join(cwd, ".claude", "skills", "rivets", "SKILL.md"),
+        "---\nname: rivets\ndescription: Counts rivets.\n---\nCount them.\n",
+      );
+      mkdirSync(join(cwd, ".claude", "skills", "rivet_guide"), { recursive: true });
+      writeFileSync(
+        join(cwd, ".claude", "skills", "rivet_guide", "SKILL.md"),
+        "---\nname: rivet-guide\ndescription: Guides rivet counts.\n---\nFollow the guide.\n",
+      );
+      mkdirSync(join(home, ".claude", "skills", "bench-notes"), { recursive: true });
+      writeFileSync(
+        join(home, ".claude", "skills", "bench-notes", "SKILL.md"),
+        "---\nname: bench-notes\ndescription: Personal bench notes.\n---\nRead notes.\n",
+      );
+      const plugin = installClaudePlugin(home, { name: "acme-tools" });
+      writeFileSync(
+        join(home, ".claude", "settings.json"),
+        JSON.stringify({ enabledPlugins: { [plugin.id]: true } }),
+      );
+      vi.stubEnv("HOME", home);
+      vi.stubEnv("CLAUDE_CONFIG_DIR", join(home, ".claude"));
+      const env = { PATH: process.env.PATH ?? "", HOME: home, INFINITARY_CLAUDE_CLI: stub };
+      const factory = createClaudeSessionFactory({
+        configDir: join(home, ".claude"),
+        env: () => env,
+        clock: { now: () => Date.now(), register: () => () => {} },
+        log: () => {},
+        records: (dir) => new SessionRecordStore(dir),
+      });
+      api.answer((request, res) => answerText(request, res, "Counted."));
+      const session = await factory.open({
+        ...codingSpec({
+          binding: { backend: "claude", accountId: "acct_claude" },
+          cwd,
+          instructions: instruction,
+          model: { provider: CLAUDE_MODEL_PROVIDER, id: "claude-opus-5-5" },
+          tools: [...censusTools(cwd)],
+        }),
+        personalResources: true,
+        runbookSkills: [
+          {
+            name: "careful-check",
+            files: {
+              "SKILL.md": Buffer.from(
+                "---\nname: careful-check\ndescription: Checks carefully.\n---\nCheck it.\n",
+              ).toString("base64"),
+            },
+          },
+        ],
+      });
+      await session.prompt("Count the skills.");
+      session.dispose();
+      await session.closed();
+      const [opening] = api.requests;
+      const listed = opening ? listedSkills(opening) : [];
+      const expectedStaged = [
+        "project:rivets",
+        "project:rivet_guide",
+        "personal:bench-notes",
+        "acme-tools:acme-tools",
+        "runbooks:careful-check",
+      ];
+      console.info("INF-9559 client skills", JSON.stringify({ client, listed }));
+      expect(new Set(listed)).toEqual(new Set([...expectedStaged, ...CLAUDE_KEPT_BUNDLED_SKILLS]));
+    } finally {
+      vi.unstubAllEnvs();
+      await api.close();
+    }
+  });
+});
+
+// INF-4201, the captain's answers: a Claude crewmate is sent only the kept
+// client tools whole and every other client tool by name only, loaded when it
+// searches for one. The installed client answers the app's tools plugin's
+// `tool.describe`; the SDK's own copy (2.1.234) has no such event, nor
+// ToolSearch, and sends its tools whole, which a session on it must survive.
+// The four tools a crewmate loses are served only to a signed-in client, so
+// no hermetic run can show them gone (`claudeClientTools.test.ts` holds the
+// option that removes them).
+describe("which client tools a Claude crewmate is sent", () => {
+  it("sends the kept client tools and the app's whole, and the rest by name only", {
+    timeout: 180_000,
+  }, async () => {
+    const installed = resolveClaudeExecutable();
+    const client = installed ?? sdkBundledClaudeClient();
+    const instruction = "You are a crewmate counting the client's tools.";
+    const api = await startStubApi((body) =>
+      JSON.stringify(body.system ?? "").includes(instruction),
+    );
+    try {
+      const home = scratchDir("infinitary-client-tools-");
+      const stub = writeMockClaudeClient(home, {
+        turns: { baseUrl: api.url, credential: "subscription", maxRetries: 0, client },
+      });
+      const cwd = join(home, "worktrees", "repo");
+      mkdirSync(join(cwd, ".claude", "skills", "rivets"), { recursive: true });
+      writeFileSync(
+        join(cwd, ".claude", "skills", "rivets", "SKILL.md"),
+        "---\nname: rivets\ndescription: Counts rivets.\n---\nCount them.\n",
+      );
+      const env = { PATH: process.env.PATH ?? "", HOME: home, INFINITARY_CLAUDE_CLI: stub };
+      const factory = createClaudeSessionFactory({
+        configDir: join(home, ".claude"),
+        env: () => env,
+        clock: { now: () => Date.now(), register: () => () => {} },
+        log: () => {},
+        records: (dir) => new SessionRecordStore(dir),
+      });
+      let searched: string | undefined;
+      api.answer((request, res) => {
+        const deferred = namedOnly(request);
+        if (request.n === 1 && deferred[0]) {
+          searched = deferred[0];
+          beginAnthropicStream(res, 42, request.n);
+          writeAnthropicToolUse(res, 0, {
+            id: "toolu_client_tools",
+            name: "ToolSearch",
+            args: { query: `select:${searched}`, max_results: 1 },
+          });
+          finishAnthropicStream(res, "tool_use", 7);
+          return;
+        }
+        answerText(request, res, "Counted.");
+      });
+      const session = await factory.open(
+        codingSpec({
+          binding: { backend: "claude", accountId: "acct_claude" },
+          cwd,
+          instructions: instruction,
+          model: { provider: CLAUDE_MODEL_PROVIDER, id: "claude-opus-5-5" },
+          tools: [...censusTools(cwd)],
+        }),
+      );
+      await session.prompt("Count the tools.");
+      session.dispose();
+      await session.closed();
+      const [opening, next] = api.requests;
+      const tools = (opening?.body.tools ?? []) as ServedTool[];
+      console.info(
+        "INF-4201 client tools",
+        JSON.stringify({
+          client,
+          tools: tools.map((tool) => `${tool.name}${tool.defer_loading ? " (by name)" : ""}`),
+          namedOnly: opening ? namedOnly(opening) : [],
+        }),
+      );
+      const own = tools.filter((tool) => !tool.name.startsWith("mcp__"));
+      const whole = (tool: ServedTool) => tool.defer_loading !== true;
+      const kept = ["Bash", "Read", "Edit", "Write", "Skill", "ToolSearch", "Agent"];
+      const listed = opening ? namedOnly(opening) : [];
+      expect(listed.filter((name) => kept.includes(name))).toEqual([]);
+      const sentWhole = own.filter(whole).map((tool) => tool.name);
+      // Only a client with `tool.describe` sends the rest by name only; the
+      // SDK's copy, which has no ToolSearch either, sends every tool whole.
+      if (installed) expect(new Set(sentWhole)).toEqual(new Set(kept));
+      else expect(sentWhole).toEqual(own.map((tool) => tool.name));
+      const ours = tools.filter((tool) => tool.name.startsWith(CLAUDE_SEAT_TOOL_PREFIX));
+      expect(ours.length).toBe(censusTools(cwd).length);
+      expect(ours.filter((tool) => !whole(tool)).map((tool) => tool.name)).toEqual([]);
+      if (installed) {
+        expect(listed.length, "the client tools sent by name only").toBeGreaterThan(0);
+        expect(searched).toBe(listed[0]);
+        expect(next?.raw).toContain(`"tool_name":"${searched}"`);
+      }
+    } finally {
+      await api.close();
+    }
+  });
+
+  // In a box with no sign-in the installed client already sends every tool
+  // off the kept list by name only, plugin or not, so the test above cannot
+  // see the plugin. Agent is sent whole without it: a plugin whose kept list
+  // leaves Agent out must keep it from being sent whole, which fails once a
+  // client stops asking the plugin's `tool.describe`.
+  it.skipIf(!resolveClaudeExecutable())(
+    "asks the app's tools plugin how each client tool is sent, on the installed client",
+    { timeout: 180_000 },
+    async () => {
+      const instruction = "You are a crewmate whose plugin keeps Agent off its list.";
+      const api = await startStubApi((body) =>
+        JSON.stringify(body.system ?? "").includes(instruction),
+      );
+      try {
+        const home = scratchDir("infinitary-tools-plugin-");
+        const stub = writeMockClaudeClient(home, {
+          turns: {
+            baseUrl: api.url,
+            credential: "subscription",
+            maxRetries: 0,
+            client: resolveClaudeExecutable(),
+          },
+        });
+        const cwd = join(home, "worktrees", "repo");
+        mkdirSync(cwd, { recursive: true });
+        const toolsPlugin = await stageClaudeToolsPlugin(
+          join(home, "tools-plugin"),
+          CLAUDE_KEPT_CLIENT_TOOLS.filter((name) => name !== "Agent"),
+        );
+        api.answer((request, res) => answerText(request, res, "Counted."));
+        const input = new MessageQueue();
+        const run = query({
+          prompt: input,
+          options: claudeSessionOptions({
+            spec: codingSpec({
+              binding: { backend: "claude", accountId: "acct_claude" },
+              cwd,
+              instructions: instruction,
+              model: { provider: CLAUDE_MODEL_PROVIDER, id: "claude-opus-5-5" },
+            }),
+            env: { PATH: process.env.PATH ?? "", HOME: home },
+            executable: stub,
+            stderr: () => {},
+            attachment: {
+              model: "claude-opus-5-5",
+              session: { sessionId: randomUUID() },
+              project: { toolsPlugin, skillHooks: false },
+            },
+          }),
+        });
+        input.push(userMessage("Count the tools."));
+        for await (const message of run) {
+          if (message.type === "result") input.close();
+        }
+        const [opening] = api.requests;
+        const whole = ((opening?.body.tools ?? []) as ServedTool[])
+          .filter((tool) => tool.defer_loading !== true)
+          .map((tool) => tool.name);
+        expect(new Set(whole)).toEqual(
+          new Set(CLAUDE_KEPT_CLIENT_TOOLS.filter((name) => name !== "Agent")),
+        );
+      } finally {
+        await api.close();
+      }
+    },
+  );
 });

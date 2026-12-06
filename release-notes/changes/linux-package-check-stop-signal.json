@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "linux-package-check-stop-signal",
+      "reason": "The Linux package check now stops its run in a container with Docker's defaults by a signal to the app's process alone, as the app's own service does, so Chromium's abort after a whole-group signal no longer fails a release; the packages and the app are unchanged."
+    }
+  ]
+}

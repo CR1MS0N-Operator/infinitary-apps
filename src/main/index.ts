@@ -6,6 +6,7 @@ import { hostPlatform } from "../core/platform";
 import { appExecutable } from "./appExecutable";
 import { compileCacheBuild, startCompileCache } from "./compileCache";
 import { keepFaultSignalsFatal } from "./faultSignals";
+import { preferHybridKeyExchange } from "./hybridKeyExchange";
 import { linkCommand, runLinkCommand } from "./linkCommand";
 import { hasNoScreen, NO_SCREEN_WORDS } from "./noScreen";
 import { personWordArg } from "./personWordArg";
@@ -44,6 +45,12 @@ installMainProcessErrorHandlers();
 // loaded later listens for its signal (./faultSignals.ts): a listener would
 // freeze it at full processor use instead.
 keepFaultSignalsFatal();
+
+// Every mode below, the app, its windowless run and the work mode included,
+// makes its TLS contexts after this line, and each reads the default when it
+// is made: set here, the hybrid post-quantum key exchange reaches the device
+// link and every outbound HTTPS call (./hybridKeyExchange.ts).
+preferHybridKeyExchange();
 
 // Both modes set things Electron reads only before the app is ready - the
 // privileged schemes, userData, hardware acceleration - and Electron is

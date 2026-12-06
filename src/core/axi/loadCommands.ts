@@ -30,7 +30,7 @@ export function loadAxi(
   return {
     name: LOAD_COMMAND,
     description:
-      "This task's declared heavy runs, in this computer's line. Running work is never stopped or slowed.",
+      "This task's declared heavy runs, in this computer's line. Running work is never killed, paused or slowed.",
     version,
     connect,
     home: async (connection) =>
@@ -73,7 +73,7 @@ export function loadAxi(
       run: {
         usage: "run --processors <number> --memory-mib <number> -- <program> [arguments]",
         description:
-          "Wait in this computer's line, then run the program with its original input, output, environment and exit status. Processors stay reserved until a complete reading covers verified launch; memory growth stays reserved until the group exits.",
+          "Wait in this computer's line, which this task shows, then run the program with its original input, output, environment and exit status. Processors stay reserved until a complete reading covers verified launch, then measured load counts instead; memory growth stays reserved until the group exits.",
         flags: { "--processors": "value", "--memory-mib": "value" },
         run: async () => {
           throw new AxiError(

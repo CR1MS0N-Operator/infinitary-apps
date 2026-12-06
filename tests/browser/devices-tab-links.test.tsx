@@ -131,18 +131,52 @@ test("the link panel makes, copies, stops, joins and expires one link at a time"
     expect(panel.querySelector("[data-device-link]")?.textContent).toBe(linkOf(1));
   }
 
-  // Section: a new one closes the one it replaces first: A phone stops link 1.
+  // Section: with no phone listed, + A phone opens at getting the app (INF-7401's
+  // approved plan, piece 6, the captain's pick of two steps): it closes the
+  // link it replaces and makes none of its own, and its code opens the App
+  // Store listing; I have the app makes the phone's link.
   {
+    const made = bridge.requests("inf:devices:invite").length;
     await userEvent.click(devices.querySelector('[data-device-add="phone"]') as HTMLElement);
+    const panel = await shown('[data-panel-state="app"]');
+    await expect.poll(() => bridge.requests("inf:devices:stop")).toEqual([["link-1"]]);
+    expect(bridge.requests("inf:devices:invite").length).toBe(made);
+    expect(panel.querySelector("[data-device-link]")).toBeNull();
+    expect(panel.querySelector("[data-phone-code]")?.getAttribute("aria-label")).toBe(
+      m.settingsDevicesPhoneAppCodeLabel(),
+    );
+    await userEvent.click(button(panel, m.settingsDevicesPanelPhoneHaveApp()));
     await expect
       .poll(
         () => document.querySelector('[data-panel-state="open"] [data-device-link]')?.textContent,
       )
       .toBe(linkOf(2));
-    expect(bridge.requests("inf:devices:stop")).toEqual([["link-1"]]);
     expect(bridge.requests("inf:devices:invite").at(-1)).toEqual([{ kind: "mac", phone: true }]);
-    const panel = document.querySelector('[data-panel-state="open"]') as HTMLElement;
-    expect(panel.textContent).toContain(PANEL_WORDS.phone.label);
+    const open = document.querySelector('[data-panel-state="open"]') as HTMLElement;
+    expect(open.textContent).toContain(PANEL_WORDS.phone.label);
+    expect(open.querySelector("[data-phone-code]")?.getAttribute("aria-label")).toBe(
+      m.settingsDevicesPhoneCodeLabel(),
+    );
+  }
+
+  // Section: the step row is one Tab stop whose arrows change the step (the
+  // captain's pick: every step works from the keyboard). Back to getting the
+  // app stops the link; forward to pairing makes a fresh one.
+  {
+    const join = await shown('[role="tab"][data-step="join"][aria-selected="true"]');
+    expect(document.querySelectorAll('[data-phone-steps] [tabindex="0"]')).toHaveLength(1);
+    join.focus();
+    await userEvent.keyboard("{ArrowLeft}");
+    await shown('[data-panel-state="app"]');
+    expect(bridge.requests("inf:devices:stop")).toEqual([["link-1"], ["link-2"]]);
+    expect(document.activeElement?.getAttribute("data-step")).toBe("app");
+    await userEvent.keyboard("{ArrowRight}");
+    await expect
+      .poll(
+        () => document.querySelector('[data-panel-state="open"] [data-device-link]')?.textContent,
+      )
+      .toBe(linkOf(3));
+    expect(document.activeElement?.getAttribute("data-step")).toBe("join");
   }
 
   // Section: Stop it closes the link at the home, and the panel goes.
@@ -150,7 +184,7 @@ test("the link panel makes, copies, stops, joins and expires one link at a time"
     const panel = await shown('[data-panel-state="open"]');
     await userEvent.click(button(panel, "Stop it"));
     await gone("[data-panel-state]");
-    expect(bridge.requests("inf:devices:stop")).toEqual([["link-1"], ["link-2"]]);
+    expect(bridge.requests("inf:devices:stop")).toEqual([["link-1"], ["link-2"], ["link-3"]]);
   }
 
   // Section: another user's command turns to the joined note when that user
@@ -162,7 +196,7 @@ test("the link panel makes, copies, stops, joins and expires one link at a time"
       { kind: "work", command: "another-user" },
     ]);
     expect(panel.getAttribute("data-panel-holds")).toBe("command");
-    expect(panel.querySelector("[data-device-link]")?.textContent).toBe(userCommandOf(linkOf(3)));
+    expect(panel.querySelector("[data-device-link]")?.textContent).toBe(userCommandOf(linkOf(4)));
     const joined = {
       type: "device_joined",
       deviceId: "builder",
@@ -226,6 +260,9 @@ test("the link panel makes, copies, stops, joins and expires one link at a time"
     // panel compares its end with the clock as it opens, so no time passes.
     lives = -THIRTY_MINUTES;
     await userEvent.click(devices.querySelector('[data-device-add="phone"]') as HTMLElement);
+    await userEvent.click(
+      button(await shown('[data-panel-state="app"]'), m.settingsDevicesPanelPhoneHaveApp()),
+    );
     const expired = await shown('[data-panel-state="expired"]');
     expect(expired.textContent).toContain("The link expired before any phone used it.");
     expect(expired.textContent).toContain("Make a new one when the phone is ready.");
@@ -252,6 +289,9 @@ test("the link panel makes, copies, stops, joins and expires one link at a time"
   }
   refuseNext = `Could not make a link: ${COMPUTER.one} has no address on any network.`;
   await userEvent.click(devices.querySelector('[data-device-add="phone"]') as HTMLElement);
+  await userEvent.click(
+    button(await shown('[data-panel-state="app"]'), m.settingsDevicesPanelPhoneHaveApp()),
+  );
   await expect
     .poll(problemLine)
     .toBe(`Could not make a link: ${COMPUTER.one} has no address on any network.`);

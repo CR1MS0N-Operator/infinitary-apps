@@ -153,6 +153,16 @@ function shell(
   };
 }
 
+/**
+ * What a view asked of the other Mac's settings, leaving out the one ask it
+ * makes there on connect: joining its own styles and themes (INF-9312's plan,
+ * part 2), never its look.
+ */
+const settingsAsks = (asked: readonly string[]) =>
+  asked.filter(
+    (channel) => channel.startsWith("inf:settings:") && channel !== "inf:settings:own-list:join",
+  );
+
 describe("the app as a view of another Mac", () => {
   it("joins with a pasted link: stops its own Firstmate and asks the other Mac instead", async () => {
     const pro = await otherMac();
@@ -230,7 +240,7 @@ describe("the app as a view of another Mac", () => {
     });
     await air.shell.dispatch("inf:settings:appearance:set", [{ theme: "dark", size: 110 }]);
     expect(air.shell.preferences.get().appearance).toEqual({ theme: "dark", size: 110 });
-    expect(pro.asked.filter((channel) => channel.startsWith("inf:settings:"))).toEqual([]);
+    expect(settingsAsks(pro.asked)).toEqual([]);
     // INF-3660's plan, "Your panels, in every window": "the first mate would
     // send each panel's built files over the window's connection, instead of
     // naming a folder", so this Mac asks there, and the panels switch it
@@ -305,7 +315,7 @@ describe("the app as a view of another Mac", () => {
     // Its size keys step this Mac's own look, through the same door, and never ask there.
     air.shell.size["size.larger"]();
     await air.until(() => air.shell.preferences.get().appearance.size === 125);
-    expect(pro.asked.filter((channel) => channel.startsWith("inf:settings:"))).toEqual([]);
+    expect(settingsAsks(pro.asked)).toEqual([]);
   });
 
   it("starts as a view after joining, with no core, and Leave brings its own Firstmate back in place", async () => {

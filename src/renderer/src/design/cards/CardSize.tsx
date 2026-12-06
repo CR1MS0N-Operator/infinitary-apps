@@ -127,15 +127,19 @@ function useOptionHeld(): [boolean, (event: { altKey: boolean }) => void] {
 }
 
 /**
- * The only card corner: the magnifying glass where the stage lends finding,
- * maximize, then a minus that never ends work. With
- * ⌥ held the minus puts every card aside, and its label says so (INF-4002).
+ * The only card corner: Point at on a card whose field shows (`lead`), the
+ * magnifying glass where the stage lends finding, maximize, then a minus that
+ * never ends work. With ⌥ held the minus puts every card aside, and its label
+ * says so (INF-4002).
  */
 export function CardCorner({
   buttonRef,
+  lead,
   style,
 }: {
   buttonRef?: React.Ref<HTMLButtonElement> | undefined;
+  /** What comes first, before find: the card's Point at (INF-9039). */
+  lead?: React.ReactNode;
   style?: React.CSSProperties;
 }) {
   const size = useContext(CardSizeContext);
@@ -156,6 +160,7 @@ export function CardCorner({
         ...style,
       }}
     >
+      {lead}
       <CardFindButton />
       <CardSizeToggle />
       <IconButton

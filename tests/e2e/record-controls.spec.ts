@@ -192,13 +192,18 @@ function seeded(): string {
   });
   // A follow-up its crewmate filed, as file_followup does: its record leads
   // with why it was filed, so its body draws taller than the card's floor.
+  // The reason is one line, so its body frame still starts in the card's
+  // sight: a record whose facts push that frame below the card's scroller
+  // appears on its facts alone, at the height it keeps
+  // (record-tall-open.spec.ts), and the press below needs a record that
+  // waits for its frame and grows once it draws.
   tasks.fileFollowup({
     id: "rc-press",
     originId: "rc-decision",
     title: "Coil the mooring lines",
     goal: "The mooring lines are coiled, dried and stowed in the forward locker.",
     prompt: "",
-    why: "While sounding the channel I found the mooring lines left wet on deck since the last tide. Wet lines stiffen in the locker, and the next crew to need them finds them short. Coiling them is not part of picking a channel, so I left them as they are.",
+    why: "The mooring lines were left wet on deck since the last tide.",
   });
   const cards = new CardStore(db);
   const card = (fields: Partial<Card> & Pick<Card, "id" | "title">): Card => ({
@@ -577,6 +582,14 @@ test("a press on the bar that goes down before the record's body draws lands on 
     await expect(shownEntry(page)).toHaveCSS("opacity", "1", { timeout: HOLD_WINDOW_MS });
     const body = pane(page).locator("[data-record-body]");
     await expect(body.locator("[data-frame-mount-pending]")).toBeVisible();
+    expect(
+      await body.evaluate(
+        (element, scroller) =>
+          element.getBoundingClientRect().top < scroller.getBoundingClientRect().bottom,
+        await pane(page).locator("[data-card-body]").elementHandle(),
+      ),
+      "the record's body starts in the card's sight, so the record waited for its frame",
+    ).toBe(true);
     await expect(end(page)).toHaveAccessibleName(DROP_TASK_LABEL);
     await atRest(end(page));
     const drop = await end(page).boundingBox();

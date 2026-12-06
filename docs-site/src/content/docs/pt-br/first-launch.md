@@ -1,5 +1,27 @@
 ---
-source: 439edc08b24b7b0a
+source:
+  start:
+    "58f760ea0cb8cda0"
+  "#what-the-window-shows":
+    "67dd11e10c6bbc45"
+  "#connect-a-subscription":
+    "7a7e19bcb81c8068"
+  "#set-it-up-on-another-computer":
+    "7d5b8745b4e7e204"
+  "#with-commands":
+    "786a954212f936e8"
+  "#if-your-first-mate-already-lives-on-another-computer":
+    "a92cf625979f9165"
+  "#the-diagnostics-notice":
+    "1391c90b9f61dd6d"
+  "#what-greets-you-after-sign-in":
+    "b46ed796cb1e9b44"
+  "#your-first-crewmate":
+    "fcdc6b0e84fb759e"
+  "#add-your-first-project":
+    "c9e6ee30d7a4c9d6"
+  "#later-launches":
+    "929dc9f5544022f1"
 title: Primeira abertura
 description: O que o Infinitary mostra na primeira vez que você o abre, como escolher onde seu imediato mora, como conectar uma assinatura e como adicionar seu primeiro projeto.
 ---
@@ -138,30 +160,26 @@ Escolha **OK** para mantê-lo ligado, ou **Desativar**.
 Você pode mudar isso depois em [Ajustes](/pt-br/settings/#general).
 Veja [O que sai do seu computador](/pt-br/what-leaves-your-computer/).
 
-## O cartão de boas-vindas {#the-welcome-card}
+## O que recebe você após entrar {#what-greets-you-after-sign-in}
 
-Assim que seu imediato consegue responder, aparece um cartão chamado **Como trabalhamos**.
+Assim que seu imediato consegue responder, o palco vazio pergunta **No que vamos trabalhar primeiro?** abaixo do imediato, com **Me diga na caixa de mensagem.** logo abaixo.
 
-<img class="picture-dark" src="/pictures/first-launch-welcome-dark.webp" alt="O cartão Como trabalhamos: uma pequena imagem da janela com o imediato acima da caixa de mensagem, cinco pontos com Voltar e Avançar abaixo dela, os três pontos de partida e Entendi." width="930" height="523" />
-<img class="picture-light" src="/pictures/first-launch-welcome-light.webp" alt="O cartão Como trabalhamos: uma pequena imagem da janela com o imediato acima da caixa de mensagem, cinco pontos com Voltar e Avançar abaixo dela, os três pontos de partida e Entendi." width="930" height="523" />
+<img class="picture-dark" src="/pictures/first-launch-welcome-dark.webp" alt="O palco vazio após entrar: o imediato acima de No que vamos trabalhar primeiro?, Me diga na caixa de mensagem., Ou comece por um destes:, quatro pontos de partida e a linha mais discreta Trazer meus projetos para kunchenguid/firstmate acima da caixa de mensagem." width="930" height="523" />
+<img class="picture-light" src="/pictures/first-launch-welcome-light.webp" alt="O palco vazio após entrar: o imediato acima de No que vamos trabalhar primeiro?, Me diga na caixa de mensagem., Ou comece por um destes:, quatro pontos de partida e a linha mais discreta Trazer meus projetos para kunchenguid/firstmate acima da caixa de mensagem." width="930" height="523" />
 
-Ele é uma pequena imagem da janela que mostra uma parte de cada vez.
-Pressione **Avançar** e **Voltar** para ver a caixa de mensagem, um cartão, a Atividade à esquerda, onde os tripulantes relatam, e as Tarefas à direita, onde todo pedido ganha um registro.
+Abaixo de **Ou comece por um destes:** há quatro pontos de partida:
 
-Abaixo da imagem, ele diz “Para começar, pressione um e complete a frase:”, com três pontos de partida:
-
-- **Clonar um projeto** coloca “Clone o projeto em” na caixa de mensagem.
-- **Começar um projeto novo** coloca “Comece um projeto novo chamado” na caixa de mensagem.
-- **Trabalhar em uma pasta do meu computador** abre o seletor de pastas do seu computador.
-  A pasta que você escolher vira um projeto, e uma linha abaixo do título do cartão diz o nome dela.
-  Uma pasta que ainda não é um projeto git ganha o git, com um primeiro commit vazio.
+- **Criar algo novo** coloca “Crie para mim ” na caixa de mensagem.
+- **Trabalhar em uma pasta do meu computador** abre o seletor de pastas do seu computador, adiciona a pasta escolhida como projeto (iniciando o git com um primeiro commit vazio se ainda não for um projeto git) e coloca “Em `<project>`, ” na caixa de mensagem.
+- **Clonar um projeto** coloca “Clone o projeto em ” na caixa de mensagem.
+- **Descobrir algo** coloca “Descubra ” na caixa de mensagem.
 
 Complete a frase e envie.
 O ponto de partida não envia nada sozinho.
-Em um computador que controla um imediato em outro computador, **Trabalhar em uma pasta do meu computador** coloca “Trabalhe na pasta” na caixa de mensagem em vez disso, já que o seletor de pastas mostraria as pastas deste computador.
+Em um computador que controla um imediato em outro computador, ou no iPhone e iPad, **Trabalhar em uma pasta do meu computador** coloca “Trabalhe na pasta ” na caixa de mensagem em vez disso, já que o seletor de pastas mostraria as pastas do computador errado.
+Abaixo dos quatro pontos de partida há uma opção mais discreta para quem vem do `kunchenguid/firstmate`: **Trazer meus projetos** abre o seletor de pastas do seu computador e prepara o pedido de migração com o caminho dessa pasta na caixa de mensagem (ou prepara só o texto a partir de outro computador ou do seu telefone); veja [Migrar do kunchenguid/firstmate](/pt-br/from-firstmate/).
 
-O cartão de boas-vindas não tem campo de resposta: é na caixa de mensagem abaixo dele que você digita.
-Pressione **Entendi** para guardá-lo quando quiser.
+A saudação sai assim que você envia sua primeira mensagem, então o primeiro cartão que você vê é a resposta ao seu próprio pedido.
 
 ## Seu primeiro tripulante {#your-first-crewmate}
 
@@ -174,7 +192,7 @@ Ele diz que o tripulante trabalha em segundo plano, o que pode levar um tempo, e
 Quando o tripulante tiver uma resposta, ou precisar que você escolha, isso volta como um cartão.
 Só os cartões precisam de você.
 
-Se o cartão Como trabalhamos ainda estiver aberto, este cartão toma o lugar dele.
+Se o primeiro cartão desse tripulante chegar enquanto este cartão ainda estiver aberto, este sai da frente para a resposta aparecer, a menos que você esteja digitando uma resposta nele.
 Ele aparece uma vez só.
 Pressione **Entendi**; o trabalho continua, e enquanto isso você pode pedir outra coisa.
 Veja [Sua primeira tarefa](/pt-br/your-first-task/).
@@ -182,7 +200,7 @@ Veja [Sua primeira tarefa](/pt-br/your-first-task/).
 ## Adicionar seu primeiro projeto {#add-your-first-project}
 
 Seu imediato precisa de um projeto para trabalhar.
-O jeito mais fácil é um ponto de partida no cartão de boas-vindas, ou as mesmas palavras na sua própria mensagem.
+O jeito mais fácil é um ponto de partida na tela de saudação, ou as mesmas palavras na sua própria mensagem.
 
 **Trabalhar em uma pasta do meu computador** adiciona na hora a pasta que você escolher.
 Para os outros pontos de partida, seu imediato mostra um cartão que diz o nome do projeto e como ele será configurado.

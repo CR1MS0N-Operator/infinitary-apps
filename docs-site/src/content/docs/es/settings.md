@@ -1,5 +1,21 @@
 ---
-source: 45d40eff87505e7d
+source:
+  start:
+    "7c080db9059e33bf"
+  "#the-sections":
+    "acc8f324980df860"
+  "#general":
+    "dc60d6e31ea377f5"
+  "#appearance":
+    "ab2db7813aa64607"
+  "#fonts":
+    "1aabbfb466bd221d"
+  "#language":
+    "7af8f07f49c88f79"
+  "#sound":
+    "ce8c318fad843683"
+  "#runbooks":
+    "c087bb55ce4698c1"
 title: Configuración
 description: Lo que contiene cada sección de Configuración, con General y Apariencia explicadas aquí y un enlace para el resto.
 ---
@@ -10,16 +26,16 @@ Las flechas arriba y abajo se mueven entre ellas, y Escape o **Atrás** salen de
 
 También puedes pedirle a tu primer oficial que cambie una opción por ti, como «cambia al tema claro» o «activa la música ambiental».
 
-<img class="picture-dark" src="/pictures/settings-dark.webp" alt="Configuración abierta en General: las doce secciones a la izquierda, de General a Devices, y las filas Start at login, Show in dock, notificaciones, Dictation, Your panels, Purge task data y Reset Infinitary." width="1040" height="661" />
-<img class="picture-light" src="/pictures/settings-light.webp" alt="Configuración abierta en General: las doce secciones a la izquierda, de General a Devices, y las filas Start at login, Show in dock, notificaciones, Dictation, Your panels, Purge task data y Reset Infinitary." width="1040" height="661" />
+<img class="picture-dark" src="/pictures/settings-dark.webp" alt="Configuración abierta en General: las secciones a la izquierda, de General a Devices con Observe debajo, y las filas Start at login, Show in dock, notificaciones, Dictation, Your panels, Keep a closed task's working files, Purge task data y Reset Infinitary." width="1100" height="764" />
+<img class="picture-light" src="/pictures/settings-light.webp" alt="Configuración abierta en General: las secciones a la izquierda, de General a Devices con Observe debajo, y las filas Start at login, Show in dock, notificaciones, Dictation, Your panels, Keep a closed task's working files, Purge task data y Reset Infinitary." width="1100" height="764" />
 
 ## Las secciones {#the-sections}
 
 | Sección | Lo que contiene | Más |
 | --- | --- | --- |
-| **General** | Abrir al iniciar sesión, notificaciones, dictado, tus paneles, Compartir y la versión que usas | [Abajo](#general) |
+| **General** | Abrir al iniciar sesión, notificaciones, dictado, tus paneles, cuánto tiempo se conservan los archivos de trabajo de una tarea cerrada, Compartir y la versión que usas | [Abajo](#general) |
 | **Apariencia** | Tamaño, tarjetas, tema, fuentes, idioma y música ambiental | [Abajo](#appearance) |
-| **Paneles** | Dónde va cada panel en los costados de la ventana, y cuáles se muestran | [Paneles](/es/panels/#arrange-your-panels) |
+| **Paneles** | Dónde va cada panel en los costados de la ventana, cuáles se muestran, y quitar los tuyos | [Paneles](/es/panels/#arrange-your-panels) |
 | **Teclado** | Tu conjunto de teclas, y las teclas de cada comando y **Mostrar la tecla cuando el campo de entrada no tiene el foco** | [Teclado](/es/keyboard/) |
 | **Proyectos** | Tus proyectos, y para cada uno su cuidado, cómo se fusiona y dónde se ejecuta | [Proyectos](/es/projects/) |
 | **Inteligencia** | Tus suscripciones de IA, el modelo de tu primer oficial, los modelos que usa tu tripulación y un límite de gasto | [Suscripciones y asignación](/es/subscriptions-and-quota/) |
@@ -42,7 +58,14 @@ Consulta [Tus otras computadoras](/es/your-other-computers/).
   Desactivado deja la tecla y el micrófono a otras apps.
   Consulta [El primer oficial](/es/the-first-mate/#talk-instead-of-typing).
 - **Tus paneles** retira todos los paneles que tu primer oficial construyó para ti, y los que agregaste, hasta que lo vuelvas a activar.
-- **Eliminar los datos de las tareas** quita todas las tareas, con su copia de trabajo, sus notas y sus tarjetas, y el conocimiento que registró tu tripulación.
+- **Conservar los archivos de trabajo de una tarea cerrada** elige cuánto tiempo se conservan las pruebas, la carpeta temporal y los borradores de un tripulante después de que su tarea se cierra: **Una semana**, **30 días**, **90 días**, **Un año** o **Hasta que los elimine**.
+  Un tiempo más largo los mueve a una carpeta de archivos de trabajo conservados, aparte del registro de la tarea, y los elimina cuando termina el tiempo.
+  **Abrir carpeta** los muestra, y **Eliminar** los elimina todos tras una pregunta; un tiempo más corto dice de cuántas tareas elimina archivos y pregunta antes.
+  En una computadora que hace trabajo, pasan a una carpeta de archivos de trabajo conservados en esa computadora, y la fila muestra cuánto conserva cada computadora.
+  Una computadora con una versión anterior sigue borrando la carpeta temporal de una tarea al cerrarse, y deja sus demás archivos donde están hasta que termina el tiempo.
+  Algunos archivos se van por su propia regla elijas lo que elijas: los archivos de Google a los 30 días, la copia de trabajo de una tarea al cerrarse y los archivos que Infinitary crea para sí mismo.
+  Otros quedan fuera del alcance de Infinitary: los archivos propios de los programas de IA, los borradores que dejan en la carpeta temporal de tu computadora, lo que guardan los proveedores de IA, los registros en el host de tu proyecto y tus copias de seguridad.
+- **Eliminar los datos de las tareas** quita todas las tareas, con su copia de trabajo, sus notas, sus tarjetas y sus archivos de trabajo conservados, y el conocimiento que registró tu tripulación.
   Tus proyectos, inicios de sesión y configuración se conservan.
   Presiona **Eliminar** y luego **Confirmar la eliminación**.
 - **Restablecer Infinitary** devuelve Infinitary en esta computadora al estado en que quedó al instalarlo.
@@ -58,6 +81,9 @@ Consulta [Tus otras computadoras](/es/your-other-computers/).
 
 En una computadora que controla a tu primer oficial desde otro lugar, General también enumera **Inicios de sesión en sitios web**: los sitios en los que iniciaste sesión en el [navegador de una tarea](/es/the-crews-browser/#signed-in-sites) ahí.
 En la computadora donde vive tu primer oficial, están en **Sitios con sesión iniciada**, en **Secretos**.
+
+Puedes quitar un panel propio o añadido desde la lista sin volver a activar los paneles, incluso en modo seguro.
+Con **Tus paneles** desactivado, la lista aparece debajo del interruptor en **Ajustes → General**. Elige **Quitar** junto al panel y confirma.
 
 ## Apariencia {#appearance}
 
@@ -75,6 +101,7 @@ En la computadora donde vive tu primer oficial, están en **Sitios con sesión i
   Tu elección cambia al instante los colores de la ventana, sus tarjetas y sus paneles, y las flechas del teclado pasan de una opción a otra.
   Para tener un tema propio, descríbeselo a tu primer oficial, por ejemplo «una terminal verde antigua»: lo guarda en **Tuyos** y lo aplica al instante, e Infinitary mantiene cada color fácil de leer.
   **Describe el tuyo** empieza ese mensaje, y **Quitar** borra el tema tuyo que tienes puesto.
+  Tus temas están en todas tus computadoras, así que **Quitar** lo saca de todas, y una computadora que lo tenía puesto vuelve a **Oscuro** o **Claro**.
 
 ### Fuentes {#fonts}
 
@@ -91,7 +118,7 @@ Cada una ofrece la fuente propia de Infinitary, **Fuente de esta computadora**, 
 
 **Idioma** define las palabras que muestra Infinitary, y el idioma en el que te escriben tu primer oficial y tu tripulación.
 El inglés es el predeterminado.
-Los demás son chino simplificado, chino tradicional, japonés, coreano, español, francés, alemán, portugués como se escribe en Brasil y árabe, cada uno nombrado en su propio idioma.
+Los demás son chino simplificado, chino tradicional, japonés, coreano, español, francés, alemán, portugués como se escribe en Brasil, vietnamita y árabe, cada uno nombrado en su propio idioma.
 Algunas partes de Infinitary todavía se muestran en inglés.
 
 ### Sonido {#sound}
@@ -105,6 +132,7 @@ Está desactivada hasta que la activas.
 - **Tu propia música** tiene **Describe la tuya**, que empieza un mensaje para tu primer oficial.
   Describe la música que quieres, y tu primer oficial la escribe como un estilo, en la lista **Tuyos** de **Estilo**.
   **Quitar** aparece mientras está elegido uno de tus propios estilos, y lo saca de la lista.
+  Tus estilos también están en todas tus computadoras, así que **Quitar** lo saca de todas, y una computadora que lo reproducía pasa a **Infinitary**.
 - **Volumen** define qué tan fuerte suena la música.
 - **Pausar cuando no estés**, en una Mac o una PC con Windows, pausa la música mientras tu pantalla está apagada o bloqueada, para que no mantenga despierta tu computadora.
   Vuelve a sonar cuando regresas, y está activado hasta que lo desactivas.

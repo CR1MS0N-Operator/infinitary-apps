@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "batch-repair-no-full-run",
+      "reason": "Docs-only repo rule: a held batch's repair in this repository requests no full check run of its own, since the batch's rebuild with the fix runs every check anyway; nothing in the app changes."
+    }
+  ]
+}

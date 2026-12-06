@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "usage-wrapped-numbers",
+      "reason": "Adds the read behind Usage's Wrapped picture, which no screen shows yet; the picture, and the note a person reads, come with the Wrapped view that draws these numbers."
+    }
+  ]
+}

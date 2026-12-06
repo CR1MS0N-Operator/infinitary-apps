@@ -2,9 +2,15 @@ import { appendFileSync } from "node:fs";
 import { rm } from "node:fs/promises";
 import { homedir } from "node:os";
 import { dirname, join } from "node:path";
+import { UseOnLeftOut, usedOn } from "@shared/accountUseOn";
+import { ANTIGRAVITY_PROVIDER_ID } from "@shared/antigravity";
+import { HERE } from "@shared/deviceNames";
+import * as m from "@shared/i18n/messages.generated";
 import type { WorkInvokeChannel } from "@shared/ipc";
 import { CLAUDE_PROVIDER_ID } from "@shared/providers";
 import type { PlacedSpec } from "@shared/work";
+import { checkMissingLogin } from "../accounts/loginMissing";
+import { ANTIGRAVITY_CONTROL_PROFILE } from "../antigravity/session";
 import {
   accessFlagSettings,
   readClaudeAccess,
@@ -18,23 +24,23 @@ import { ForgeSignInStore } from "../forge";
 import { captureLoginPath, hostEnv } from "../hostEnv";
 import { JobManager } from "../jobs/jobManager";
 import { Ticker } from "../orchestrator/ticker";
+import type { AccountVault } from "../pi/accountVault";
 import type { MediaProbe, TypefaceProbe } from "../pi/cardImages";
 import { createPiSessionFactory } from "../pi/sessionFactory";
-import {
-  heldAgainst,
-  sensedLeftOf,
-  sensedRoomOf,
-  spentAllowanceHold,
-} from "../quota/spentAllowance";
+import { diskPausesAt } from "../placed/diskPauses";
+import { type AccountPool, AccountSelector } from "../routing/accountRouter";
 import type { SessionBinding } from "../session/session";
 import { placedLeftovers } from "../tasks/leftoverPrograms";
 import { resolveCommitName } from "../workspace/commitName";
 import type { ComputerAccounts } from "./accounts";
 import { ComputerBrowsers, type ComputerBrowsersOptions } from "./browsers";
+import { claudeFoldersHere } from "./claudeFolders";
 import { computerForgesDir, computerKnownHosts } from "./forges";
+import type { OwnAccounts } from "./ownAccounts";
 import { PersonalCopy } from "./personalCopy";
 import { PlacedTasks } from "./placedTasks";
-import { type OwnAccounts, SessionHost } from "./sessionHost";
+import { readOnRefusal } from "./readOnRefusal";
+import { SessionHost } from "./sessionHost";
 import { PLACED_TOOL_WAIT_MS } from "./toolWait";
 import { WorkingCopies } from "./workingCopies";
 
@@ -42,7 +48,7 @@ import { WorkingCopies } from "./workingCopies";
  * The conversations a computer that runs work holds, composed with this
  * computer's own parts (docs/helper.md, "Holding a conversation"): Pi with
  * an agent folder of its own, Claude on this macOS user's own client and
- * login, a crewmate's shell whose long commands are background jobs here,
+ * each account's own folder, a crewmate's shell whose long commands are background jobs here,
  * and the working copies they run in (docs/helper.md, "Its working
  * copies"). The helper loads this only once a home asks for work, or when a
  * conversation from an earlier run is still on disk, so a computer that is
@@ -66,50 +72,122 @@ export const CLAUDE_LOGIN_HERE = "claude";
 
 /**
  * The binding a home described, with this computer's own sign-ins and never
- * the home's (docs/helper.md, "Its own sign-ins"): Claude on this user's
- * login, which the client holds, named as this computer's own Claude account
- * when it has one - the one the home named when it is this computer's, else
- * the one preferred here, else the first one on - and a Pi binding on one of
- * this computer's own accounts for that provider, chosen the same way among
- * those that can serve. A Pi binding with none is refused; a Claude one runs
- * on the login with no account (`CLAUDE_LOGIN_HERE`).
+ * the home's (docs/helper.md, "Its own sign-ins"): the account of this
+ * computer's own the home named when it is here and can serve - the home
+ * chose it by the same rule over what this computer said - else the one the
+ * same rule picks here now (`selectAccount`, through `AccountSelector` over
+ * this computer's vault and allowance reading), as on the home, else its
+ * pin or first account that serves. Claude runs on one of this computer's
+ * own Claude accounts (`claudeFoldersHere` says which login), else on the
+ * login with no account (`CLAUDE_LOGIN_HERE`); a Pi binding with no
+ * account here that serves is refused.
  */
 export async function bindHere(
   binding: PlacedSpec["binding"],
   accounts?: Pick<ComputerAccounts, "vault"> & Partial<Pick<ComputerAccounts, "allowance">>,
+  model?: { provider: string; id: string },
 ): Promise<SessionBinding> {
-  if (binding.backend === "claude") {
-    const vault = accounts?.vault;
-    const claude = (accountId: string) => {
-      const account = vault?.get(accountId);
-      return account?.enabled === true && account.providerId === CLAUDE_PROVIDER_ID;
-    };
-    const pinned = vault?.pinnedAccount(CLAUDE_PROVIDER_ID);
-    const own =
-      (binding.accountId && claude(binding.accountId) ? binding.accountId : undefined) ??
-      (pinned && claude(pinned) ? pinned : undefined) ??
-      vault?.list(CLAUDE_PROVIDER_ID).find((account) => claude(account.id))?.id;
-    return { backend: "claude", accountId: own ?? CLAUDE_LOGIN_HERE };
-  }
+  // Use on (docs/subscriptions-tab.md, "Use on"): no account here whose Use
+  // on leaves out the task's project binds it, the rule's pick or a fallback
+  // alike. A home that sends no project reads no limit.
+  const allowed = (accountId: string) =>
+    binding.project === undefined ||
+    usedOn(accounts?.vault.limitedToSync(accountId), binding.project);
   const vault = accounts?.vault;
-  const serving = (accountId: string) => {
+  if (binding.backend === "antigravity") {
+    const signedIn = ({ id, enabled }: { id: string; enabled: boolean }) =>
+      enabled &&
+      vault?.backendIdOf(id) === "antigravity" &&
+      vault.connectedSync(id) !== false &&
+      vault.cutOff(id)?.class !== "signed_out";
+    const here = vault?.list(ANTIGRAVITY_PROVIDER_ID).filter(signedIn) ?? [];
+    const account = here.find(({ id }) => allowed(id));
+    if (!account && here.length > 0) throw new UseOnLeftOut();
+    if (!account) throw new Error(m.accountsAntigravitySignedOut({ here: HERE.this }));
+    return { backend: "antigravity", accountId: account.id };
+  }
+  const provider =
+    binding.backend === "claude"
+      ? CLAUDE_PROVIDER_ID
+      : (binding.provider ??
+        (binding.accountId ? vault?.get(binding.accountId)?.providerId : undefined));
+  const serves = (accountId: string) => {
     const account = vault?.get(accountId);
-    return (
-      account?.enabled === true &&
-      vault?.backendIdOf(accountId) === "pi" &&
-      vault.connectedSync(accountId) !== false &&
-      (binding.provider === undefined || account.providerId === binding.provider)
-    );
+    if (account?.enabled !== true || account.providerId !== provider) return false;
+    // A Claude account's client is this computer's own, read when it opens.
+    return binding.backend === "claude"
+      ? true
+      : vault?.backendIdOf(accountId) === "pi" && vault.connectedSync(accountId) !== false;
   };
+  const serving = (accountId: string) => serves(accountId) && allowed(accountId);
   const named = binding.accountId && serving(binding.accountId) ? binding.accountId : undefined;
-  const provider = binding.provider ?? (named ? vault?.get(named)?.providerId : undefined);
+  // When the rule picks nothing, as when every account here is spent or
+  // withheld, the work still runs on an account of this computer's own -
+  // its pin, else the first that serves - so its turn meets that account's
+  // own cut-off; the login with no account is only for a computer with no
+  // Claude account of its own, never one whose accounts Use on left out.
   const pinned = provider ? vault?.pinnedAccount(provider) : undefined;
+  const picked = async () => {
+    const id =
+      vault && provider
+        ? await pickHere(vault, accounts, provider, model, binding.project)
+        : undefined;
+    return id && serving(id) ? id : undefined;
+  };
   const own =
     named ??
+    (await picked()) ??
     (pinned && serving(pinned) ? pinned : undefined) ??
     (provider ? vault?.list(provider).find((account) => serving(account.id))?.id : undefined);
+  if (!own && provider && vault?.list(provider).some((account) => serves(account.id)))
+    throw new UseOnLeftOut();
+  if (binding.backend === "claude")
+    return { backend: "claude", accountId: own ?? CLAUDE_LOGIN_HERE };
   if (!vault || !own) throw new Error(noSignInHere(binding.provider));
   return { backend: "pi", accountId: own, runtime: await vault.runtimeFor(own) };
+}
+
+/**
+ * The account the one rule picks among this computer's own for `provider`
+ * now, in `model`'s scope when it is that provider's. The home records its
+ * own comparison of this computer's accounts, so nothing is recorded here;
+ * the pick is still marked, so equal accounts here take turns. It reads
+ * Use on for `project`, the task's, as the home sent it; an older home sends
+ * none, and then the pick reads no limit, as `bindHere` does, rather than
+ * ranking only All-projects accounts as projectless work would.
+ */
+async function pickHere(
+  vault: AccountVault,
+  accounts: Partial<Pick<ComputerAccounts, "allowance">> | undefined,
+  provider: string,
+  model: { provider: string; id: string } | undefined,
+  project: string | null | undefined,
+): Promise<string | undefined> {
+  const pool: AccountPool =
+    project === undefined
+      ? {
+          list: (id) => vault.list(id),
+          pinnedAccount: (id) => vault.pinnedAccount(id),
+          connectedSync: (id) => vault.connectedSync(id),
+          withheldReason: (id) => vault.withheldReason(id),
+          markSelected: (id) => vault.markSelected(id),
+          heldSpent: (id) => vault.heldSpent(id),
+        }
+      : vault;
+  const selector = new AccountSelector({
+    pool,
+    projectOf: () => project ?? null,
+    quota: { latest: () => accounts?.allowance?.() ?? undefined },
+    accountModels: () => vault.availableModelsByAccount(),
+    // The first mate never runs on a computer that runs work.
+    flagshipAccountId: () => null,
+    decisions: { recordAccount: () => 0, latestRouting: () => undefined },
+  });
+  return selector.selectForSpawn(
+    "here",
+    provider,
+    model?.provider === provider ? { model: model.id } : undefined,
+  );
 }
 
 /**
@@ -119,9 +197,7 @@ export async function bindHere(
  * and that account's own store, where a typed cut-off a turn met is recorded.
  */
 export function ownAccounts(
-  accounts: () => Promise<
-    (Pick<ComputerAccounts, "vault"> & Partial<Pick<ComputerAccounts, "allowance">>) | undefined
-  >,
+  accounts: () => Promise<Pick<ComputerAccounts, "noteCutOff" | "vault"> | undefined>,
   log: (line: string) => void,
 ): OwnAccounts {
   return {
@@ -129,34 +205,29 @@ export function ownAccounts(
       binding.backend === "claude" && binding.accountId === CLAUDE_LOGIN_HERE
         ? undefined
         : binding.accountId,
-    noteCutOff: (accountId, cutOff) => {
-      void accounts()
-        .then((loaded) => {
-          if (!loaded) return;
-          // A spent allowance with no reset of its own (xAI's 402) takes the
-          // limiting window of this computer's latest reading of the account;
-          // either kind keeps what that reading showed, which lays no refusal
-          // over it here.
-          const reading = loaded.allowance?.();
-          const spent = heldAgainst(
-            cutOff,
-            loaded.vault.get(accountId)?.providerId,
-            reading,
-            accountId,
-            Date.now(),
-          );
-          const held = spentAllowanceHold(
-            cutOff,
-            spent,
-            sensedLeftOf(reading, accountId),
-            sensedRoomOf(reading, accountId),
-          );
-          loaded.vault.noteCutOff(accountId, held.cutOff, held.seen);
-        })
-        .catch((error: unknown) =>
-          log(`a cut-off on ${accountId} was not recorded: ${messageOf(error)}`),
-        );
+    allows: async (accountId, project) => {
+      const loaded = await accounts();
+      return !loaded || usedOn(loaded.vault.limitedToSync(accountId), project);
     },
+    noteCutOff: recordedWhenLoaded(accounts, log),
+  };
+}
+
+/**
+ * A typed cut-off a turn met, recorded on its account here once this
+ * computer's sign-ins have loaded, by the rule every computer records one by
+ * (`OwnAllowance.noteCutOff`).
+ */
+function recordedWhenLoaded(
+  accounts: () => Promise<Pick<ComputerAccounts, "noteCutOff"> | undefined>,
+  log: (line: string) => void,
+): OwnAccounts["noteCutOff"] {
+  return (accountId, cutOff) => {
+    void accounts()
+      .then((loaded) => loaded?.noteCutOff(accountId, cutOff))
+      .catch((error: unknown) =>
+        log(`a cut-off on ${accountId} was not recorded: ${messageOf(error)}`),
+      );
   };
 }
 
@@ -199,9 +270,9 @@ export async function startConversations(options: {
    */
   signedIn?: () => Promise<ComputerAccounts> | undefined;
   /** This computer's decoder for a card's demo recording (src/main/mediaProbe.ts). */
-  probeMedia?: MediaProbe;
+  mediaProbe?: MediaProbe;
   /** This computer's loader for a preview's project font (src/main/mediaProbe.ts). */
-  probeTypeface?: TypefaceProbe;
+  typefaceProbe?: TypefaceProbe;
   /** The contract the home said in its welcome, while it is known. */
   homeVersion?: () => string | null;
   /** The contract changes its home listed, while known (`handover-files.md`). */
@@ -245,7 +316,7 @@ export async function startConversations(options: {
   const jobs = new JobManager({
     // Each job's row in its task's folder, so the next start can tell the
     // home of a job this run's end cuts off (`SessionHost`).
-    rows: tasks.jobRows,
+    rows: tasks.jobRowStore,
     onChange: () => host?.jobsChanged(),
     onExit: (exit) => host?.jobExit(exit),
     now: ticker.now,
@@ -287,6 +358,7 @@ export async function startConversations(options: {
   await rm(secretRunsDir, { recursive: true, force: true }).catch((error: unknown) =>
     log(`could not remove the Secrets runs an earlier start left: ${messageOf(error)}`),
   );
+  const claudeFolders = claudeFoldersHere(options.dataDir, defaultClaudeConfigDir);
   host = new SessionHost({
     tasks,
     copies,
@@ -296,6 +368,15 @@ export async function startConversations(options: {
     ...(options.source ? { source: options.source } : {}),
     ask: options.ask,
     factories: {
+      antigravity: {
+        backend: "antigravity",
+        controlProfile: ANTIGRAVITY_CONTROL_PROFILE,
+        open: async (spec) => {
+          const factory = (await options.accounts?.())?.antigravitySessions;
+          if (!factory) throw new Error(noSignInHere(ANTIGRAVITY_PROVIDER_ID));
+          return factory.open(spec);
+        },
+      },
       pi: createPiSessionFactory({
         agentDir: join(options.dataDir, "pi-agent"),
         runBash: (input) => jobs.run(input),
@@ -306,6 +387,8 @@ export async function startConversations(options: {
       }),
       claude: createClaudeSessionFactory({
         configDir: defaultClaudeConfigDir(),
+        configDirOf: claudeFolders.folderOf,
+        loginFolders: claudeFolders.all,
         clock: ticker,
         env: () => hostEnv(PLACED_CLAUDE_ENV),
         onServed: (accountId) => {
@@ -317,6 +400,27 @@ export async function startConversations(options: {
               log(`a served login on ${accountId} was not recorded: ${messageOf(error)}`),
             );
         },
+        onRateLimit: readOnRefusal((reason) => {
+          void options.signedIn?.()?.then((accounts) => accounts.readAllowance(reason));
+        }),
+        // A 429 on Claude Code access asks this computer's allowance reader for the account.
+        onLimitRefused: (accountId) => {
+          void options.signedIn?.()?.then((accounts) => accounts.limitRefused?.(accountId));
+        },
+        onLoginMissing: (accountId) => {
+          const loaded = options.signedIn?.();
+          if (!loaded) return;
+          void loaded
+            .then((accounts) =>
+              checkMissingLogin(accounts.vault, accountId, (id, cutOff) =>
+                accounts.noteCutOff(id, cutOff),
+              ),
+            )
+            .catch((error: unknown) =>
+              // i18n-exempt: a line in this computer's own log, read in English like its others
+              log(`a missing login on ${accountId} was not checked: ${messageOf(error)}`),
+            );
+        },
         log: (line) => log(`claude: ${line}`),
         accessSettings: async () => accessFlagSettings(await readClaudeAccess()),
         ...(options.placedClaudePolicy
@@ -325,10 +429,11 @@ export async function startConversations(options: {
         ...claudeReportingDeps(),
       }),
     },
-    bind: async (binding) =>
+    bind: async (binding, model) =>
       bindHere(
         binding,
-        binding.backend === "pi" ? await options.accounts?.() : await options.signedIn?.(),
+        binding.backend === "claude" ? await options.signedIn?.() : await options.accounts?.(),
+        model,
       ),
     // Bound to an account of its own, a conversation's sign-ins are loaded.
     accounts: ownAccounts(async () => options.signedIn?.(), log),
@@ -341,22 +446,23 @@ export async function startConversations(options: {
       home: hostEnv().HOME ?? homedir(),
       workDir: options.dataDir,
     }),
-    ...(options.probeMedia ? { probeMedia: options.probeMedia } : {}),
-    ...(options.probeTypeface ? { probeTypeface: options.probeTypeface } : {}),
+    ...(options.mediaProbe ? { mediaProbe: options.mediaProbe } : {}),
+    ...(options.typefaceProbe ? { typefaceProbe: options.typefaceProbe } : {}),
     ...(options.homeVersion ? { homeVersion: options.homeVersion } : {}),
     ...(options.homeChanges ? { homeChanges: options.homeChanges } : {}),
     ...(browsers
       ? {
           commands: {
             grant: (task, tools) => browsers.grant(task, tools),
+            grantAppTools: (task, appTools) => browsers.grantAppTools(task, appTools),
             close: (task) => browsers.close(task),
           },
         }
       : {}),
-    claudeConfigDir: () => defaultClaudeConfigDir(),
+    claudeConfigDirs: claudeFolders.all,
     // What a closed task left running here stops before its folders go
     // (docs/leftover-programs.md, "On a computer that runs work").
-    leftovers: placedLeftovers(tasks),
+    leftovers: placedLeftovers(tasks, { pauses: diskPausesAt(options.dataDir) }),
     ...(options.leftBehind ? { closing: options.leftBehind.sweep.bind(options.leftBehind) } : {}),
     log,
   });

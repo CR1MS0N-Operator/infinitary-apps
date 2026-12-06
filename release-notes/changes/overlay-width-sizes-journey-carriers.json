@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "overlay-width-sizes-journey-carriers",
+      "reason": "The overlay width browser test reads its two card widths from the card sizes it checks instead of typing them, and the journeys' stageAtRest also waits for an animation on anything carrying the card layer, as the browser tests' helper does; only tests change."
+    }
+  ]
+}

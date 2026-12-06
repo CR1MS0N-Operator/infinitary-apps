@@ -14,13 +14,14 @@ import { launchApp } from "./launch";
 import { resizeWindow } from "./layout";
 import { measured } from "./perf";
 import { seedHostedOrigins, seedProject } from "./projectSeed";
-import { SHOWN_ENTRY, stagePrepared } from "./stack";
+import { focusFrameAfterStage, SHOWN_ENTRY, stagePrepared } from "./stack";
 import {
   BOARD_PANEL,
   boardConfirm,
   boardDrop,
   boardEntry,
   boardFocusOn,
+  boardFrameElement,
   boardLive,
   boardMenu,
   boardTile,
@@ -30,7 +31,7 @@ import {
   laneKeys,
   pressInBoard,
 } from "./taskBoard";
-import { pressKey, pressWindowKey, runFromSearch, windowComesForward } from "./windowKeys";
+import { focusOn, pressKey, pressWindowKey, runFromSearch } from "./windowKeys";
 
 /**
  * The task board's moves (docs/task-board.md, "Moves"; FI3-979 piece 3,
@@ -195,15 +196,18 @@ test("the task board moves tasks by drag and by menu, asking on the tile and wri
     await pressWindowKey(app, "b", ["meta"]);
     await expect(boardEntry(page)).toBeVisible();
     await expect.poll(() => laneKeys(page, "waiting")).toEqual(["FM3K-1"]);
-    await test.step("the prepared card hands focus back before the board's first key", async () => {
+    await test.step("the prepared card is told where focus is before the board's first key", async () => {
       // INF-1125: the waiting card is prepared in a new process behind the
-      // focused board. The next injected key focuses the window, and that
-      // page hands focus to the shell: Space can reach the board's BODY
-      // before the shell restores its tile. Complete that focus handoff
-      // without a key first, as task-board.spec does; never retry the press.
+      // board. Born after the board took focus, its page would hand focus to
+      // the shell at the next injected key, and Space could reach the board's
+      // body before the shell gave the tile focus back; born before, it is
+      // told and hands nothing. Which comes first rests on how fast the
+      // board's page draws, so focus comes into the board from the window's
+      // own page, which tells every page, and then onto the tile the board
+      // chose; never retry the press.
       await expect.poll(() => focusedTileKey(page)).toBe("FM3K-1");
-      await stagePrepared(page);
-      await windowComesForward(app, page);
+      await focusFrameAfterStage(page, boardFrameElement(page));
+      await focusOn(boardTile(page, "FM3K-1"));
       await expect.poll(() => focusedTileKey(page)).toBe("FM3K-1");
     });
 

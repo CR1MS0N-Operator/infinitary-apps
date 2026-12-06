@@ -74,6 +74,8 @@ export type AppPaths = {
    * bound.
    */
   panelLogPath: string;
+  /** Each Claude sign-in renewal on this computer, newest last (`claudeRenewalRecord.ts`); never sent. */
+  claudeRenewalRecordPath: string;
   /**
    * The task channel's keys (docs/axi-commands.md, "The channel"): 0700,
    * one 0600 file per task granted a command, emptied each time the app
@@ -105,6 +107,14 @@ export type AppPaths = {
    * settle never waits on deleting the tree; emptied in the background.
    */
   worktreeTrashDir: string;
+  /**
+   * Kept working files: a closed task's evidence, temporary folder and other
+   * crewmate leftovers, moved here instead of deleted while the person keeps
+   * them longer than a week (docs/task-retention.md, "Keeping working files
+   * longer"). One folder per task key; never the task's record, and not the
+   * kept running jobs' `kept/`.
+   */
+  keptFilesDir: string;
   /**
    * Warm working copies between tasks (the worktree pool): a closed task's
    * tree, saved and reset clean with its dependencies kept, parked here
@@ -187,6 +197,7 @@ export function appPathsFor(userData: string): AppPaths {
     passRecordPath: join(userData, "minute-passes.jsonl"),
     memoryRecordPath: join(userData, "memory.jsonl"),
     panelLogPath: join(userData, "logs", "panels.log"),
+    claudeRenewalRecordPath: join(userData, "logs", "claude-renewals.jsonl"),
     taskChannelDir: join(userData, "task-channel"),
     phoneDoorDir: join(userData, PHONE_DOOR_FOLDER),
     localDoorDir: join(userData, LOCAL_DOOR_FOLDER),
@@ -194,6 +205,7 @@ export function appPathsFor(userData: string): AppPaths {
     crewmatesDir: join(userData, "crewmates"),
     worktreesDir: join(userData, "worktrees"),
     worktreeTrashDir: join(userData, "worktree-trash"),
+    keptFilesDir: join(userData, "kept-files"),
     worktreePoolDir: join(userData, "worktree-pool"),
     fleetDir: join(userData, "fleet"),
     personalWorkspaceDir: join(userData, "fleet", PERSONAL_WORKSPACE_NAME),

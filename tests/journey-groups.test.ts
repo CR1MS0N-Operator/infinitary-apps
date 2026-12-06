@@ -17,8 +17,7 @@ import { scratchDir } from "./helpers/scratchDirs";
 
 // INF-2987, the captain: "Group journeys by measured time, add Linux groups
 // and even out the three Mac jobs". The fixture is the committed record of
-// measured times the groups are balanced by, and trimmed results of the
-// passing full check it was written from.
+// measured times the groups are balanced by and trimmed results from a passing full check.
 const timings = readJourneyTimings();
 const fixture = (name: string) =>
   JSON.parse(readFileSync(join(root, "tests/fixtures/journey-groups", name), "utf8"));
@@ -29,9 +28,9 @@ const splits: {
   count: number;
   jobs?: string[];
 }[] = [
-  // source-journeys.yml's full suite: six parallel groups and three serial.
+  // INF-9124: the Linux sweep balances both lanes six ways.
   { platform: "linux", lane: "parallel", count: 6 },
-  { platform: "linux", lane: "desktop", count: 3 },
+  { platform: "linux", lane: "desktop", count: 6 },
   // verify.yml: the parallel lanes between the parallel and mac jobs.
   { platform: "mac", lane: "parallel", count: 2, jobs: ["parallel", "mac"] },
   // verify.yml: the desktop lane in two jobs, each alone on its own Mac.
@@ -173,9 +172,14 @@ describe("the journey groups command", () => {
 });
 
 describe("timingsFromJourneyReports", () => {
-  // The fixtures come from the same run the committed record was written
-  // from, so the writer must give back the record's own times for them.
-  it("reads each platform's file times and each Mac job's own work as the record holds them", () => {
+  // Expected seconds come from the captured reports, not the regularly refreshed weights.
+  const macFiles = {
+    "tests/renderer/collapsedRailPanel.spec.ts": 2.4,
+    "tests/renderer/detailsReveal.spec.ts": 1.2,
+  };
+  const macJobs = { mac: 408, parallel: 87 };
+
+  it("reads each platform's file times and each Mac job's own work from the run", () => {
     const linux = fixture("linux-report.json");
     const mac = fixture("mac-report.json");
     const { jobs } = fixture("mac-jobs.json");
@@ -186,16 +190,14 @@ describe("timingsFromJourneyReports", () => {
       macHosted: {},
       macHostedJobs: {},
     });
-    const linuxFiles = [...new Set(linux.files.map((entry: { file: string }) => entry.file))];
-    expect(Object.keys(written.linux).toSorted()).toEqual(linuxFiles.toSorted());
-    for (const file of Object.keys(written.linux))
-      expect(written.linux[file], file).toBe(timings.linux[file]);
-    expect(Object.keys(written.mac)).toHaveLength(mac.suites.length);
-    for (const file of Object.keys(written.mac)) {
-      expect(laneFiles("parallel")).toContain(file);
-      expect(written.mac[file], file).toBe(timings.mac[file]);
-    }
-    expect(written.macJobs).toEqual(timings.macJobs);
+    expect(written.linux).toEqual({
+      "tests/e2e/activity-runs.spec.ts": 0.1,
+      "tests/e2e/activity-updates.spec.ts": 9.3,
+      "tests/e2e/add-project.spec.ts": 11,
+    });
+    expect(written.mac).toEqual(macFiles);
+    for (const file of Object.keys(written.mac)) expect(laneFiles("parallel")).toContain(file);
+    expect(written.macJobs).toEqual(macJobs);
   });
 
   it("keeps the record's times for what a run did not measure", () => {
@@ -220,9 +222,7 @@ describe("timingsFromJourneyReports", () => {
     const written = timingsFromJourneyReports([mac], [grouped], kept, true);
     expect(written.mac).toBe(kept.mac);
     expect(written.macJobs).toBe(kept.macJobs);
-    expect(Object.keys(written.macHosted)).toHaveLength(mac.suites.length);
-    for (const file of Object.keys(written.macHosted))
-      expect(written.macHosted[file], file).toBe(timings.mac[file]);
-    expect(written.macHostedJobs).toEqual(timings.macJobs);
+    expect(written.macHosted).toEqual(macFiles);
+    expect(written.macHostedJobs).toEqual(macJobs);
   });
 });

@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "journeys-read-spawn-answer-key",
+      "reason": "Test-only: the journeys' reader of a started task's id accepts the start answer that now names the task's key and title, so the journeys that link, steer or file behind a started task find it again. No product code changes."
+    }
+  ]
+}

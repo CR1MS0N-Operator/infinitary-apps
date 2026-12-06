@@ -170,4 +170,59 @@ describe("the minute pass's steps", () => {
     expect(order).toEqual(["quiet-turns", "idle-ladder"]);
     expect(marks.at(-1)).toEqual({ running: null, unsettled: [] });
   });
+
+  // INF-9428's captain pick ("Measure, and also fix the resuming-tasks inbox read now"):
+  // name what triggered each presentation-refresh and board-push run in the pass record
+  // and in each stall's timed steps, and expose the currently running step.
+  it("records deduplicated triggers on step timings, marks and run-ended events, and reports current()", () => {
+    const { steps, spend } = manualClock();
+    const marks: StepMark[] = [];
+    const passes: PassTiming[] = [];
+    const ran: RunEnded[] = [];
+    steps.listen({
+      mark: (mark) => marks.push(mark),
+      pass: (pass) => passes.push(pass),
+      ran: (run) => ran.push(run),
+    });
+    expect(steps.current()).toBeNull();
+    steps.passStarted();
+    let insideCurrent: string | null = null;
+    steps.run(
+      "presentation-refresh",
+      () => {
+        insideCurrent = steps.current();
+        spend(12, 10);
+      },
+      { triggers: ["task:progress@turn-end", "inbox", "task:progress@turn-end"] },
+    );
+    expect(steps.current()).toBeNull();
+    steps.passStarted();
+
+    expect(insideCurrent).toBe("presentation-refresh");
+    expect(marks).toEqual([
+      {
+        running: "presentation-refresh",
+        triggers: ["task:progress@turn-end", "inbox"],
+        unsettled: [],
+      },
+      { running: null, unsettled: [] },
+    ]);
+    expect(passes[0]?.steps).toEqual([
+      {
+        name: "presentation-refresh",
+        startMs: 0,
+        syncMs: 12,
+        cpuMs: 10,
+        triggers: ["task:progress@turn-end", "inbox"],
+      },
+    ]);
+    expect(ran).toEqual([
+      {
+        name: "presentation-refresh",
+        selfMs: 12,
+        cpuSelfMs: 10,
+        triggers: ["task:progress@turn-end", "inbox"],
+      },
+    ]);
+  });
 });

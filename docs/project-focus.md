@@ -28,9 +28,11 @@ Scratch (the project with no repository) and the app's own workspace, personal, 
 The board's project view says which repository is the workspace (`repo.kind` is `personal`), so the rule reads a typed fact, never the name.
 An archived project gets none.
 The pill shows only while there are two projects or more; with one there is nothing to choose.
-A pill counts its project's tasks that wait on the captain and that work, each task once by its own state (`nowGroupOf`), so a pill and the Tasks panel's collapsed summary narrowed to its project always agree.
-A task resting at Working's end, waiting on others or put off by the captain, is not working there either (`countsAsWorking`), on the phone too.
-A project with nothing waiting and nothing working reads dimmer.
+A pill counts its project's tasks that wait on the captain, that work now and that sit idle under Working, each task once by its own state (`workingCountsOf`), so a pill and the Tasks panel's collapsed summary narrowed to its project always agree.
+Working splits by each row's own mark (INF-9261, the captain's "Split by color: ember counts crew working now, cyan the rest"): a task counts as working while its mark is the ember working mark - a turn, a background job, queued guidance or a settlement - and idle otherwise, a checks or batch wait included (`workingLightOf`).
+The stage's spoken count still counts a checks wait as working (INF-676); only the counts drawn beside the marks split this way.
+A task resting at Working's end, waiting on others or put off by the captain, counts in neither (`countsAsWorking`), on the phone too.
+A project with nothing waiting, nothing working and nothing idle reads dimmer.
 
 ## What the focus does
 
@@ -85,7 +87,7 @@ How the stack draws it is the design skill's `components/cards/CardStack.prompt.
 - The pager counts only the cards on the stack; the pill's tail counts what waits on the captain in other projects, held cards among them.
 - A card that arrives while it is held back stirs nothing on the stack and gives no notice pulse.
 - Picking its project or All projects brings a held card back in its place: one that arrived while held comes back marked new, and one the captain had seen comes back seen.
-- A card the captain points at (the first mate shows it, a task key, a record's Show the card) comes to the front without moving the focus, and stays until the focus changes (`focusCard`).
+- A card the captain points at (the first mate shows it, a task key, a record's Show the card or a card chosen in [command search](keyboard.md#command-search)) comes to the front without moving the focus, and stays until the focus changes (`focusCard`).
 
 Every reading of the window's stack passes its project-held cards through `stackOf` and `shownEntry`; no automatic note-collapse list exists.
 The hold moves with the focus and the board: the stack reads them as each cards snapshot lands and again whenever the focus store speaks (`applyHold`), and writes nothing when the held cards stay the same.

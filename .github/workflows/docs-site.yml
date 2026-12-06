@@ -57,11 +57,48 @@ jobs:
     runs-on: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository && 'ubuntu-24.04' || fromJSON(vars.LINUX_QUEUES || '{}').light || vars.LINUX_RUNNER || 'ubuntu-24.04' }}
     timeout-minutes: 15
     steps:
-      # What's new is written from every stable release's tag, so the
-      # checkout carries full history and tags (scripts/docs-site-whats-new.ts).
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      # What's new is written from every stable release's tag, and from an
+      # alpha's tag where a stable was promoted from one, so the checkout
+      # carries full history and the release tags
+      # (scripts/docs-site-whats-new.ts). A pull request's merge commit is
+      # checked out by actions/checkout with every branch and tag.
+      - if: ${{ github.event_name == 'pull_request' }}
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           fetch-depth: 0
+      # A pushed branch fetches main's history, the release tags and the
+      # pushed commit, and leaves out the repository's other branches, about
+      # a thousand task branches the site never reads; actions/checkout
+      # takes no list of refs, so the branch check's own checkout
+      # (ci.yml) does it the same way with plain git.
+      - name: Check out the branch with main and the release tags
+        if: ${{ github.event_name == 'push' }}
+        env:
+          TOKEN: ${{ github.token }}
+          COMMIT: ${{ github.sha }}
+        run: |
+          # A self-hosted machine may keep an earlier job's files here.
+          shopt -s dotglob
+          rm -rf -- ./*
+          git init -q .
+          git remote add origin "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY"
+          # The token rides this fetch alone, never the saved config, so no
+          # later step reads it from the checkout.
+          auth=$(printf 'x-access-token:%s' "$TOKEN" | base64 | tr -d '\n')
+          echo "::add-mask::$auth"
+          export GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0="http.$GITHUB_SERVER_URL/.extraheader" GIT_CONFIG_VALUE_0="AUTHORIZATION: basic $auth"
+          # Three tries, as actions/checkout makes, for a fetch the network drops.
+          for try in 1 2 3; do
+            if git -c protocol.version=2 fetch --no-tags --no-recurse-submodules origin "$COMMIT" \
+              '+refs/heads/main:refs/remotes/origin/main' \
+              '+refs/tags/v*:refs/tags/v*'; then
+              break
+            fi
+            [ "$try" = 3 ] && exit 1
+            sleep $((try * 10))
+          done
+          unset GIT_CONFIG_COUNT GIT_CONFIG_KEY_0 GIT_CONFIG_VALUE_0
+          git checkout -q --force --detach "$COMMIT"
       - uses: ./.github/actions/pnpm
         with:
           working-directory: docs-site

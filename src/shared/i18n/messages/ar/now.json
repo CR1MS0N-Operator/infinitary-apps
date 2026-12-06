@@ -176,6 +176,7 @@
     "many": "تعذّر بدء {count}",
     "other": "تعذّر بدء {count}"
   },
+  "nowPanelRowFirstmate": "نائب القبطان",
   "nowPanelRowFoundOn": "وُجدت في {key}",
   "nowPanelRowHeld": "معلّقة",
   "nowPanelRowMaintainers": "المشرفون",
@@ -204,6 +205,15 @@
     "few": "تعذّر بدؤها: {count}",
     "many": "تعذّر بدؤها: {count}",
     "other": "تعذّر بدؤها: {count}"
+  },
+  "nowPanelSummaryIdle": {
+    "plural": "count",
+    "zero": "خامل: {count}",
+    "one": "خامل: {count}",
+    "two": "خامل: {count}",
+    "few": "خامل: {count}",
+    "many": "خامل: {count}",
+    "other": "خامل: {count}"
   },
   "nowPanelSummaryWaiting": {
     "plural": "count",

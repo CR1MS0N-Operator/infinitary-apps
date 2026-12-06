@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "keep-paired-phone-class",
+      "reason": "Fixes a security hardening gap so a paired phone's class stays fixed across later hellos, matching the already-documented phone restrictions on home reset and the Secrets page without changing ordinary use."
+    }
+  ]
+}

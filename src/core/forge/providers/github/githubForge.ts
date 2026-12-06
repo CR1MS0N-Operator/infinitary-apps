@@ -3,6 +3,7 @@ import { CONTRIBUTION_MERGE_REFUSAL } from "@shared/contributions";
 import { settingFrom } from "@shared/envSettings";
 import { branchComparePage, forgePlace, GITHUB_COM, isGitHubEnterpriseCloud } from "@shared/forge";
 import { notSignedInText } from "@shared/forges";
+import type { PullReviewer } from "@shared/pullReview";
 import type { NamingRule } from "../../../../shared/runbooks";
 import { requestAbort } from "../../../session/requestLimit";
 import { requireNamed } from "../../../workspace/naming";
@@ -39,12 +40,14 @@ import {
 import { waysUnderRules } from "../../mergeWays";
 import { GitHubAttachments, githubStoryDestination } from "./attachments";
 import { GitHubChecks } from "./checkReads";
+import { CODEOWNERS_PATHS, codeOwnersFor, parseCodeOwners } from "./codeOwners";
 import { readCommitFiles, readOwnComments, readPullComments } from "./comments";
 import { GitHubContributions } from "./contributions";
 import { GitHubDownloads } from "./downloads";
 import { failureOf } from "./failures";
 import { checksReadRecord } from "./recordChecks";
 import { GitHubReleaseUploads, githubUploadOrigin } from "./releaseUploads";
+import { REVIEW_QUERY, reviewOfAnswer } from "./reviews";
 import { GitHubWorkflows } from "./workflows";
 
 /**
@@ -69,6 +72,9 @@ const ASYNC_MERGE_API_VERSION = "2026-03-10";
 const ASYNC_MERGE_READ_DELAYS_MS = [250, 500, 1000, 2000, 3000, 4000];
 /** The most pages of a branch's rules a reading follows (100 a page). */
 const MAX_RULE_PAGES = 5;
+
+/** GitHub lists at most 3,000 files of a pull request, 100 to a page. */
+const MAX_PULL_FILE_PAGES = 30;
 const REQUEST_TIMEOUT_MS = 30_000;
 
 /**
@@ -145,6 +151,7 @@ type PullStateJson = PullJson & {
   mergeable?: boolean | null;
   mergeable_state?: string;
   maintainer_can_modify?: boolean;
+  user?: { login?: string } | null;
 };
 
 type AsyncMergeJson = {
@@ -412,7 +419,7 @@ export class GitHubForge implements Forge {
     return changeOf(JSON.parse(answer.body) as PullJson, input.branch);
   }
 
-  checks(change: ForgeChange, movedPast?: string) {
+  private checkReads(change: ForgeChange): GitHubChecks {
     return new GitHubChecks({
       place: this.place,
       repoPath: this.repoPath(),
@@ -422,7 +429,33 @@ export class GitHubForge implements Forge {
         `${this.owner()}/${this.location.name}`,
       read: (path) => this.request("GET", path),
       pages: (path, itemsOf) => this.pages(path, itemsOf),
-    }).read(change, movedPast);
+    });
+  }
+
+  checks(change: ForgeChange, movedPast?: string) {
+    return this.checkReads(change).read(change, movedPast);
+  }
+
+  async cancelChecks(change: ForgeChange): Promise<void> {
+    await this.checkReads(change).cancel(change, async (run) => {
+      let status: number | undefined;
+      try {
+        await this.request(
+          "POST",
+          `${this.repoPath()}/actions/runs/${run}/cancel`,
+          undefined,
+          API_VERSION,
+          undefined,
+          undefined,
+          (observed) => {
+            status = observed;
+          },
+        );
+      } catch (caught) {
+        // GitHub answers 409 for a run that finished between the reading and the cancel.
+        if (status !== 409) throw caught;
+      }
+    });
   }
 
   async branchChecks(): Promise<{ sha: string; checks: ForgeChecks }> {
@@ -755,6 +788,30 @@ export class GitHubForge implements Forge {
     return queued;
   }
 
+  /**
+   * The pull request's review fact (`./reviews.ts`); a read that fails, but
+   * for a refused sign-in, is unknown, never none.
+   */
+  private async review(number: number): Promise<NonNullable<ForgePull["review"]>> {
+    try {
+      const answer = await this.request(
+        "POST",
+        "",
+        {
+          query: REVIEW_QUERY,
+          variables: { owner: this.owner(), name: this.location.name as string, number },
+        },
+        API_VERSION,
+        undefined,
+        githubGraphqlUrl(this.base),
+      );
+      return reviewOfAnswer(answer, this.place, number);
+    } catch (caught) {
+      if (isSignInForgeFailure(caught)) throw caught;
+      return { state: "unknown" };
+    }
+  }
+
   async markReady(change: ForgeChange, beforeSend: () => void): Promise<ForgeChange> {
     const pull = (await this.request(
       "GET",
@@ -802,6 +859,22 @@ export class GitHubForge implements Forge {
     const pull = (await this.request("GET", `${this.repoPath()}/pulls/${number}`)) as PullStateJson;
     const merged = pull.merged === true;
     const headRepo = pull.head.repo?.full_name;
+    const readiness = readinessOf(pull);
+    const open = pull.state === "open" && !merged;
+    // Only a pull request GitHub holds by its rules may be held by a review;
+    // one behind keeps it for when it is brought up to date. Other states
+    // (clean, a conflict, a draft, still computing) cost no second read.
+    // A draft's review is read too, with who marking it ready would ask
+    // (docs/forge.md, "A project whose merges need a review").
+    const read =
+      open && (readiness === "blocked" || readiness === "behind" || readiness === "draft")
+        ? await this.review(number)
+        : undefined;
+    const asks =
+      read && readiness === "draft"
+        ? await this.draftAsks(number, pull.base.ref, pull.user?.login, read.waitsOn ?? [])
+        : undefined;
+    const review = read && asks ? { ...read, asks } : read;
     return {
       number: pull.number,
       url: pull.html_url,
@@ -815,11 +888,69 @@ export class GitHubForge implements Forge {
       ...(pull.title ? { title: pull.title } : {}),
       ...(headRepo ? { headRepo } : {}),
       ...(pull.head.repo?.id !== undefined ? { headRepoId: pull.head.repo.id } : {}),
-      readiness: readinessOf(pull),
+      readiness,
+      ...(review ? { review } : {}),
       mergeable: pull.mergeable ?? null,
       ...(pull.mergeable_state ? { mergeableState: pull.mergeable_state } : {}),
       ...(pull.maintainer_can_modify === true ? { maintainerCanModify: true } : {}),
     };
+  }
+
+  /**
+   * Who GitHub would ask to review draft `number` once it is ready: the
+   * reviewers already asked, then the code owners of its changed files from
+   * the CODEOWNERS file on `base`. No file asks no one; a read that fails,
+   * or more files than GitHub lists, is unknown.
+   */
+  private async draftAsks(
+    number: number,
+    base: string,
+    author: string | undefined,
+    requested: readonly PullReviewer[],
+  ): Promise<PullReviewer[] | undefined> {
+    try {
+      let text: string | undefined;
+      for (const path of CODEOWNERS_PATHS) {
+        const file = (await this.request(
+          "GET",
+          `${this.repoPath()}/contents/${path}?ref=${encodeURIComponent(base)}`,
+        ).catch((caught: unknown) => {
+          if (caught instanceof ForgeError && caught.failure === "not-found") return null;
+          throw caught;
+        })) as { content?: string; encoding?: string } | null;
+        if (file?.encoding === "base64" && typeof file.content === "string") {
+          text = Buffer.from(file.content, "base64").toString("utf8");
+          break;
+        }
+      }
+      const owners = text
+        ? codeOwnersFor(parseCodeOwners(text), await this.pullFiles(number), author)
+        : [];
+      const asks = new Map<string, PullReviewer>();
+      for (const reviewer of [...requested, ...owners])
+        if (!asks.has(reviewer.name.toLowerCase())) asks.set(reviewer.name.toLowerCase(), reviewer);
+      return [...asks.values()];
+    } catch (caught) {
+      if (isSignInForgeFailure(caught)) throw caught;
+      return undefined;
+    }
+  }
+
+  /** The paths a pull request changes, each page of GitHub's list; past its last page, refused. */
+  private async pullFiles(number: number): Promise<string[]> {
+    const files: string[] = [];
+    for (let page = 1; page <= MAX_PULL_FILE_PAGES; page++) {
+      const listed = (await this.request(
+        "GET",
+        `${this.repoPath()}/pulls/${number}/files?per_page=100&page=${page}`,
+      )) as { filename?: string; previous_filename?: string }[];
+      for (const file of listed) {
+        if (file.filename) files.push(file.filename);
+        if (file.previous_filename) files.push(file.previous_filename);
+      }
+      if (listed.length < 100) return files;
+    }
+    throw new ForgeError("refused", `${this.place} lists more files for #${number} than it reads.`);
   }
 
   /** The signed-in account's name, read once for this forge. */
@@ -945,6 +1076,36 @@ export class GitHubForge implements Forge {
       });
     }
     return sets;
+  }
+
+  /**
+   * Whether a rule set's pull request rule on `branch` asks for an approval
+   * or a code owner's review (`GET /rules/branches/{branch}`). A branch
+   * protection rule is readable only by an administrator, so a project held
+   * only by one is found from its first pull request instead.
+   */
+  async reviewRequired(branch: string): Promise<boolean> {
+    const path = `${this.repoPath()}/rules/branches/${branch.split("/").map(encodeURIComponent).join("/")}`;
+    for (let page = 1; page <= MAX_RULE_PAGES; page++) {
+      const rules = (await this.request("GET", `${path}?per_page=100&page=${page}`)) as {
+        type?: string;
+        parameters?: {
+          required_approving_review_count?: number;
+          require_code_owner_review?: boolean;
+        };
+      }[];
+      if (
+        rules.some(
+          (rule) =>
+            rule.type === "pull_request" &&
+            ((rule.parameters?.required_approving_review_count ?? 0) > 0 ||
+              rule.parameters?.require_code_owner_review === true),
+        )
+      )
+        return true;
+      if (rules.length < 100) return false;
+    }
+    return false;
   }
 
   /**
@@ -1226,11 +1387,10 @@ export class GitHubForge implements Forge {
         "GitHub answered with a redirect, which the gateway does not follow.",
       );
     }
-    const bytes = await gatewayAnswerBytes(response);
     const remaining = response.headers.get("x-ratelimit-remaining");
     const reset = Number(response.headers.get("x-ratelimit-reset"));
     const retryAfter = Number(response.headers.get("retry-after"));
-    return {
+    const answerOf = (body: string): ForgeApiResponse => ({
       status: response.status,
       requestId: response.headers.get("x-github-request-id"),
       rateLimit:
@@ -1243,8 +1403,9 @@ export class GitHubForge implements Forge {
             },
       retryAfterSeconds: Number.isFinite(retryAfter) && retryAfter > 0 ? retryAfter : null,
       link: response.headers.get("link"),
-      body: new TextDecoder().decode(bytes),
-    };
+      body,
+    });
+    return answerOf(new TextDecoder().decode(await gatewayAnswerBytes(response, answerOf)));
   }
 
   /**

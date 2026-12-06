@@ -257,3 +257,64 @@ describe("selectAccount - crew allowance bands (INF-1714)", () => {
     expect(decision.accountId).toBe("personal");
   });
 });
+
+// The captain's ask: each account is used on All projects or on Selected
+// projects, never kept apart by its plan's kind (docs/subscriptions-tab.md,
+// "Use on").
+describe("selectAccount keeps to each account's Use on", () => {
+  it("never picks an account whose Use on leaves the project out, even with more headroom", () => {
+    const decision = selectAccount({
+      providerId: "anthropic-claude",
+      candidates: [
+        candidate({
+          accountId: "seat",
+          label: "Work seat",
+          useOn: ["proj_work"],
+          effectivePercentRemaining: 90,
+        }),
+        candidate({ accountId: "max", label: "Own Max", effectivePercentRemaining: 20 }),
+      ],
+      project: "proj_home",
+    });
+    expect(decision.accountId).toBe("max");
+    expect(decision.reasons).toContain("skipped Work seat: its Use on leaves out this project");
+    expect(decision.candidates.find((row) => row.accountId === "seat")?.status).toBe(
+      "skipped: not used on this project",
+    );
+  });
+
+  it("waits rather than use a left-out account when the allowed one is spent", () => {
+    const decision = selectAccount({
+      providerId: "anthropic-claude",
+      candidates: [
+        candidate({ accountId: "seat", useOn: ["proj_work"], effectivePercentRemaining: 80 }),
+        candidate({ accountId: "max", effectivePercentRemaining: 0 }),
+      ],
+      project: "proj_home",
+    });
+    expect(decision.accountId).toBeUndefined();
+  });
+
+  it("picks a limited account for a project it lists", () => {
+    const decision = selectAccount({
+      providerId: "anthropic-claude",
+      candidates: [
+        candidate({ accountId: "seat", useOn: ["proj_work"], effectivePercentRemaining: 90 }),
+        candidate({ accountId: "max", effectivePercentRemaining: 20 }),
+      ],
+      project: "proj_work",
+    });
+    expect(decision.accountId).toBe("seat");
+  });
+
+  it("gives work tied to no project only an account on All projects", () => {
+    const decision = selectAccount({
+      providerId: "anthropic-claude",
+      candidates: [
+        candidate({ accountId: "seat", useOn: ["proj_work"], effectivePercentRemaining: 90 }),
+      ],
+      project: null,
+    });
+    expect(decision.accountId).toBeUndefined();
+  });
+});

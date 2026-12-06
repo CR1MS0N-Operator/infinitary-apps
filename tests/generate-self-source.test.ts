@@ -11,6 +11,7 @@ import { createCrewmateTools } from "../src/core/pi/crewmateTools";
 import { EMOTE_TOOL_NAME } from "../src/core/pi/emoteTool";
 import { buildCrewmateSystemPrompt, buildFirstmateSystemPrompt } from "../src/core/pi/piResources";
 import { piToolsOf } from "../src/core/pi/toolSpec";
+import { SOURCE_INDEX_COMPARING_BUILDS } from "../src/core/selfSource/resolve";
 import { FIRSTMATE_TOOLS } from "../src/core/session/tools";
 import { crewmateToolDelegate } from "./helpers/crewmateToolDelegate";
 import { firstmateTools } from "./helpers/firstmateTools";
@@ -65,6 +66,7 @@ describe("generate-self-source", () => {
       );
 
     const map = JSON.parse(readFileSync(join(outDir, "self-map.json"), "utf8")) as {
+      comparingBuilds: string;
       version: string;
       commit: string;
       modules: Record<string, string | string[]>;
@@ -78,6 +80,9 @@ describe("generate-self-source", () => {
     expect(readFileSync(join(selfSource, "self-map.json"), "utf8")).toBe(
       readFileSync(join(outDir, "self-map.json"), "utf8"),
     );
+    // INF-9559 piece E (captain approved): build-comparison steps live at the top of self-map.json.
+    expect(Object.keys(map)[0]).toBe("comparingBuilds");
+    expect(map.comparingBuilds).toBe(SOURCE_INDEX_COMPARING_BUILDS);
 
     const pkg = JSON.parse(readFileSync(join(repoRoot, "package.json"), "utf8")) as {
       version: string;

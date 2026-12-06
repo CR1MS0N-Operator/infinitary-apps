@@ -1,0 +1,19 @@
+{
+  "entries": [
+    {
+      "id": "custom-listed-reasoning-levels",
+      "kind": "improvement",
+      "area": "settings",
+      "title": "Your own server's listed reasoning levels reach its models",
+      "body": "When your custom server's model list names a model's reasoning levels, the model's line shows them and Save tries exactly those, Extra high and Max included. The model then offers only the listed levels the server accepted, and names any it refused. Before, Find offered Low, Medium and High whatever the server listed.",
+      "picture": {
+        "dark": "custom-listed-reasoning-levels-dark.webp",
+        "light": "custom-listed-reasoning-levels-light.webp",
+        "alt": "A custom connection's model line set to Find when checking, saying Server lists Low, Medium, High, Extra high and Max under its reasoning setting"
+      },
+      "docsSite": ["subscriptions-and-quota"],
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

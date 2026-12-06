@@ -1,0 +1,14 @@
+{
+  "entries": [
+    {
+      "id": "ssh-host-alias-forge",
+      "kind": "fix",
+      "area": "projects",
+      "title": "A project reached through an SSH host alias is recognized as GitHub, GitLab or Bitbucket",
+      "body": "When a project's address uses a host alias from your SSH config, such as gh-work for github.com, the app now knows the project lives on GitHub and watches its pull request checks. Before, it treated the project as a plain Git host and watched no checks. Git keeps reaching the project through your alias.",
+      "noPicture": "No view changes its layout; where a project's host is named, it now reads GitHub instead of the alias, as for any GitHub project.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

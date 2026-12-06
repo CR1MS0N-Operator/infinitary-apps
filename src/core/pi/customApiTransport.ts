@@ -344,7 +344,18 @@ export function createCustomApiTransport(
                 classifyServerError(reply, status, fail, heard, (text) => !echoes(text));
                 return;
               }
-              fail(new CustomApiError(category, status));
+              fail(
+                new CustomApiError(
+                  category,
+                  status,
+                  undefined,
+                  undefined,
+                  undefined,
+                  category === "rate-limit"
+                    ? customRetryAfterMs(reply.headers["retry-after"])
+                    : undefined,
+                ),
+              );
               reply.destroy();
               return;
             }
@@ -571,6 +582,21 @@ function classifyServerError(
   reply.on("end", finish);
   reply.on("error", finish);
   reply.on("aborted", finish);
+}
+
+/**
+ * A Retry-After header's wait: whole seconds, or an HTTP date from now.
+ * Anything else, a date already past included, says nothing.
+ */
+export function customRetryAfterMs(
+  header: string | undefined,
+  now = Date.now(),
+): number | undefined {
+  const value = header?.trim();
+  if (!value) return undefined;
+  if (/^\d+$/.test(value)) return Number(value) * 1000;
+  const at = Date.parse(value);
+  return Number.isNaN(at) || at <= now ? undefined : at - now;
 }
 
 function statusCategory(status: number): CustomApiFailure {

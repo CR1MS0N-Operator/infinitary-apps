@@ -19,6 +19,8 @@ export const firstRunRecordSchema = z.object({
   welcomedAt: z.number().nullable(),
   /** Durable delivery eligibility; absent on legacy profiles, which are skipped. */
   welcomeState: z.enum(["uninitialized", "pending", "skipped", "consumed"]).optional(),
+  /** Typed stage-greeting state for new profiles greeted on the empty stage instead of a welcome card. */
+  greetingState: z.enum(["stage"]).optional(),
   /** Identity of the once-only introduction, retained after dismissal or cleanup. */
   welcomeCardId: z.string().optional(),
   /** When the captain's first turn was accepted; null = not yet. */
@@ -53,6 +55,8 @@ export const firstRunRecordSchema = z.object({
   firstCrewmateAt: z.number().nullable().optional(),
   /** The note that start presented, when the profile had the welcome; kept after it is put away. */
   firstCrewmateNoteId: z.string().optional(),
+  /** The first crewmate's task whose first on-stage card lets the note step aside; cleared once decided. */
+  firstCrewmateTaskId: z.string().optional(),
 });
 export type FirstRunRecord = z.infer<typeof firstRunRecordSchema>;
 
@@ -135,4 +139,22 @@ export function withDictationKey(hint: string, keyLabel: string): string {
 
 export function isFirstRunHint(view: Pick<FirstRunView, "welcomedAt" | "firstTurnAt">): boolean {
   return view.welcomedAt !== null && view.firstTurnAt === null;
+}
+
+/**
+ * Whether the empty stage shows the first-run greeting (INF-9573;
+ * docs/first-launch.md): only for a profile greeted by the stage, while the
+ * gate is closed, no captain turn has been accepted, and no card is up.
+ */
+export function showsStageGreeting(
+  view: Pick<FirstRunView, "gateOpen" | "greetingState" | "firstTurnAt"> | null | undefined,
+  cardUp: boolean,
+): boolean {
+  return (
+    view != null &&
+    !view.gateOpen &&
+    view.greetingState === "stage" &&
+    view.firstTurnAt === null &&
+    !cardUp
+  );
 }

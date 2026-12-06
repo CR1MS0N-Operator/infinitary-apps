@@ -1,8 +1,10 @@
 import type { AutomationSpec } from "@shared/automation";
 import type { Card, CardAction } from "@shared/cards";
 import { decisionUse } from "@shared/decisionUses";
+import { encodeDeclineOffer } from "@shared/offerAnswers";
 import { cutText } from "@shared/textCut";
 import { escapeCardText } from "../orchestrator/cardText";
+import type { OfferAnswers } from "../orchestrator/offerAnswers";
 import type { DecisionModels } from "./decisionModel";
 
 /**
@@ -19,10 +21,15 @@ export const EVENT_SCREEN_OFFER_TITLE = "Skip events your automation does not ne
 const NAME_CHARS = 80;
 const CONDITION_CHARS = 240;
 
-export type OfferedRule = { name?: string; prompt: string; spec: AutomationSpec };
+export type OfferedRule = { id?: string; name?: string; prompt: string; spec: AutomationSpec };
+
+/** The non-decline choice an event screen offer card shows. */
+export function eventScreenChoices(needsApproval: boolean): string[] {
+  return [needsApproval ? "open-settings" : "turn-on"];
+}
 
 export function eventScreenOfferCard(input: {
-  rule: { label: string; waitsFor: string };
+  rule: { id?: string; label: string; waitsFor: string };
   /** The disclosure the card shows, by version: Turn on agrees to exactly this one. */
   disclosure: { version: number; text: readonly string[] };
   /** The answering decision model's approval predates the screen: Settings shows both. */
@@ -44,6 +51,25 @@ export function eventScreenOfferCard(input: {
         default: true,
         effect: { kind: "host", op: "turn-on-event-screen", arg: String(disclosure.version) },
       };
+  const notNow: CardAction = {
+    id: "not-now",
+    label: "Not now",
+    variant: "secondary",
+    declines: true,
+    ...(rule.id
+      ? {
+          effect: {
+            kind: "host",
+            op: "decline-offer",
+            arg: encodeDeclineOffer({
+              kind: "event-screen",
+              subject: rule.id,
+              choices: eventScreenChoices(input.needsApproval),
+            }),
+          },
+        }
+      : {}),
+  };
   return {
     id: EVENT_SCREEN_OFFER_CARD_ID,
     title: EVENT_SCREEN_OFFER_TITLE,
@@ -59,7 +85,7 @@ export function eventScreenOfferCard(input: {
         : "<p>Change it later in Settings → Intelligence → Decisions.</p>",
       "</details>",
     ].join(""),
-    actions: [turnOn, { id: "not-now", label: "Not now", variant: "secondary", declines: true }],
+    actions: [turnOn, notNow],
   };
 }
 
@@ -71,6 +97,8 @@ export type EventScreenOfferOptions = {
   };
   /** One feed line, for a Turn on the home refused. */
   note: (text: string) => void;
+  /** Persistent offer-decline record at the home (`OfferAnswers`, INF-9313 part 2). */
+  offerAnswers?: Pick<OfferAnswers, "isDeclined">;
 };
 
 export class EventScreenOffer {
@@ -89,14 +117,19 @@ export class EventScreenOffer {
     const use = decisionUse("event-screen");
     if (!use?.disclosure) return false;
     const view = decisions.view().uses?.find((row) => row.id === "event-screen");
+    const needsApproval = view?.needsApproval === true;
+    const choices = eventScreenChoices(needsApproval);
+    if (rule.id && this.options.offerAnswers?.isDeclined("event-screen", rule.id, choices))
+      return false;
     this.options.cards.raiseHostCard(
       eventScreenOfferCard({
         rule: {
+          ...(rule.id ? { id: rule.id } : {}),
           label: rule.name?.trim() || cutText(rule.prompt, NAME_CHARS),
           waitsFor: cutText(waitsFor, CONDITION_CHARS),
         },
         disclosure: use.disclosure,
-        needsApproval: view?.needsApproval === true,
+        needsApproval,
       }),
     );
     return true;

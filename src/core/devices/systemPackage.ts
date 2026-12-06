@@ -1,5 +1,9 @@
 import type { DeviceView } from "@shared/devices";
-import { PACKAGE_INSTALL_ORDER, SYSTEM_PACKAGE_HELLO } from "../connection/cardCompatibility";
+import {
+  PACKAGE_INSTALL_ORDER,
+  PACKAGE_KEPT_COPY,
+  SYSTEM_PACKAGE_HELLO,
+} from "../connection/cardCompatibility";
 import type { WorkDeviceVersion } from "../connection/connectionTypes";
 import { listsChange } from "../connection/contractChanges";
 
@@ -16,7 +20,7 @@ export function systemPackageOf(
   version: WorkDeviceVersion | undefined,
 ): DeviceView["systemPackage"] {
   if (!version || device.remoteLogin || (device.onThisMac && device.user)) return undefined;
-  if (version.systemPackage) return true;
+  if (version.systemPackage) return canKeepOwnCopy(version) ? undefined : true;
   if (device.system === "linux" && !listsChange(version.changes, SYSTEM_PACKAGE_HELLO))
     return "maybe";
   return undefined;
@@ -50,11 +54,13 @@ export function mayKeepNoCopy(device: DeviceView, version: WorkDeviceVersion | u
 export function takesPackageOrder(
   device: DeviceView,
   version: WorkDeviceVersion | undefined,
+  copyRefused = false,
 ): boolean {
   return (
     device.system === "linux" &&
     !device.remoteLogin &&
     version?.systemPackage === true &&
+    (copyRefused || !canKeepOwnCopy(version)) &&
     version.packageKind === "deb" &&
     listsChange(version.changes, PACKAGE_INSTALL_ORDER)
   );
@@ -71,10 +77,20 @@ export function packageRouteFact(
   device: DeviceView,
   version: WorkDeviceVersion | undefined,
   line: () => { line: string; ubuntu?: true } | undefined,
-): Pick<DeviceView, "packageOrder" | "packageLine" | "packageLineUbuntu"> {
+): Pick<DeviceView, "packageOrder" | "packageLine" | "packageLineUbuntu" | "keepsOwnCopy"> {
+  if (
+    version?.keepsOwnCopy &&
+    !version.systemPackage &&
+    listsChange(version.changes, PACKAGE_KEPT_COPY)
+  )
+    return { keepsOwnCopy: true };
   if (takesPackageOrder(device, version)) return { packageOrder: true };
   if (!systemPackageOf(device, version)) return {};
   const known = line();
   if (!known) return {};
   return { packageLine: known.line, ...(known.ubuntu ? { packageLineUbuntu: true } : {}) };
+}
+
+export function canKeepOwnCopy(version: WorkDeviceVersion): boolean {
+  return version.canKeepCopy === true && listsChange(version.changes, PACKAGE_KEPT_COPY);
 }

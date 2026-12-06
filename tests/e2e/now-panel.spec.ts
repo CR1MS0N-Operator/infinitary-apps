@@ -162,9 +162,17 @@ test("Tasks panel, record hints, stack navigation, sizing and filings", {
     const { page } = launched;
     await send(page, `${SPAWN_PROMPT_MARKER} ${STATUS_NOTE}`);
     const panel = page.locator('[data-side-panel="now"]');
+    // The crewmate counts as working while its turn runs and idle once it
+    // ends (INF-9261), so the step reads the one row it adds either way.
     await expect
-      .poll(() => dockSummaryParts(page, "now"), { timeout: 30_000 })
-      .toEqual(["0 waiting", "1 working"]);
+      .poll(
+        async () => {
+          const [waiting, ...rest] = await dockSummaryParts(page, "now");
+          return [waiting, rest.reduce((sum, part) => sum + Number.parseInt(part, 10), 0)];
+        },
+        { timeout: 30_000 },
+      )
+      .toEqual(["0 waiting", 1]);
 
     await expandDock(page, "now");
     const frame = nowFrame(page);

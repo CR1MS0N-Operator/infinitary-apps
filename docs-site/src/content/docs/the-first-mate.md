@@ -25,7 +25,7 @@ See [Tasks and crewmates](/tasks-and-crewmates/).
 
 Type in the message box at the bottom of the window and send it.
 Your last two messages and your first mate's short replies stay just above the box.
-An answer you gave on a card shows there too.
+An answer you gave on a card shows there too, beside a small card mark and the card's title.
 The older of the two fades after a few seconds.
 Press these lines to read [the whole conversation](#the-whole-conversation).
 
@@ -59,7 +59,7 @@ Touch and hold the message for **Revert your last message** or **Edit your last 
 Drag files onto the message box, or press **Add files**.
 Pictures go with your message up to 25 MB together, 5 MB each, and text files up to four.
 The first mate sees the first four pictures; a crewmate it starts or steers from your message gets every one.
-For other kinds of file, such as a PDF, the box adds the file's location on your computer as text, so a crewmate can open it there.
+For other kinds of file, such as a PDF, or a text file over 5 MB, the box adds a file chip (up to 25 MB together) and keeps a copy with your message; a crewmate started or steered from the message gets that copy on whichever computer it runs. On your first mate's computer or another computer that runs work, a file over 25 MB up to 1 GB (or one that does not fit the 25 MB kept budget) becomes a chip that stays on its computer with nothing copied at send, and the crewmate copies it on demand from where it lies; on a computer that only controls your first mate, it is refused with a 25 MB notice.
 
 ### Talk instead of typing
 

@@ -13,8 +13,6 @@ globalThis.fetch = async (input, init = {}) => {
   const key = decodeURIComponent(
     signed ? url.pathname.replace(/^\/installers\//, "") : url.pathname.slice(1),
   );
-  const state = existsSync(file) ? JSON.parse(readFileSync(file, "utf8")) : {};
-  const current = state[key];
   const headers = new Headers(init.headers);
   const method = init.method ?? "GET";
   if (
@@ -22,17 +20,24 @@ globalThis.fetch = async (input, init = {}) => {
     !headers.get("authorization")?.startsWith("AWS4-HMAC-SHA256 Credential=disposable/")
   )
     return new Response(null, { status: 403 });
+  if (method !== "GET" && (!signed || method !== "PUT"))
+    throw new Error("Fixture refuses unexpected write");
+  // The publication uploads every file at once (`publishDownloads`), so a write reads the stored
+  // objects only after its body: one that read them first, then waited on its body, would put
+  // back a copy missing what another upload stored meanwhile. Nothing waits between this read
+  // and the write below.
+  const bytes = method === "PUT" ? Buffer.from(await new Response(init.body).arrayBuffer()) : null;
+  const state = existsSync(file) ? JSON.parse(readFileSync(file, "utf8")) : {};
+  const current = state[key];
   if (method === "GET")
     return current
       ? new Response(Buffer.from(current.bytes, "base64"), { headers: { etag: current.etag } })
       : new Response(null, { status: 404 });
-  if (!signed || method !== "PUT") throw new Error("Fixture refuses unexpected write");
   if (
     (headers.get("if-none-match") === "*" && current) ||
     (headers.has("if-match") && headers.get("if-match") !== current?.etag)
   )
     return new Response(null, { status: 412 });
-  const bytes = Buffer.from(await new Response(init.body).arrayBuffer());
   const digest = createHash("sha256").update(bytes).digest("hex");
   if (headers.get("x-amz-content-sha256") !== digest) return new Response(null, { status: 400 });
   state[key] = { bytes: bytes.toString("base64"), etag: `"${digest}"` };

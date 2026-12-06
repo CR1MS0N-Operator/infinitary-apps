@@ -1,6 +1,8 @@
 import { describe, expect, it, vi } from "vitest";
 import type { AskAttachedVia } from "../storage/askStore";
+import { CardStore } from "../storage/cardStore";
 import { openInMemoryDatabase } from "../storage/db";
+import { createQueryIndexes } from "../storage/queryIndexes";
 import { TaskEventStore } from "../storage/taskEventStore";
 import { seedTask } from "./seedTask";
 import { TaskService } from "./taskService";
@@ -32,7 +34,27 @@ function setup() {
     tasks.capture.attachAsk(id, taskId, via, starts);
     tasks.capture.closeAsk(id, "closed");
   };
-  return { tasks, said, tick: () => (now += 1) };
+  const cards = new CardStore(db);
+  const addCard = (id: string, title: string, taskId?: string) => {
+    now += 1;
+    cards.upsert({
+      id,
+      ...(taskId ? { taskId } : {}),
+      author: taskId ? "crewmate" : "firstmate",
+      priority: 0,
+      title,
+      meta: taskId ? "crewmate" : "firstmate",
+      body: "<p>Body.</p>",
+      actions: [],
+      status: "ready",
+      createdAt: now,
+    });
+  };
+  const addReply = (cardId: string, text: string) => {
+    now += 1;
+    return cards.appendMessage({ cardId, who: "captain", text, at: now });
+  };
+  return { db, tasks, cards, addCard, addReply, said, tick: () => (now += 1) };
 }
 
 /**
@@ -367,6 +389,258 @@ describe("where a card's work came from", () => {
       );
     } finally {
       read.mockRestore();
+    }
+  });
+
+  // INF-9278: INF-9268 (review) -> INF-9066 (build) -> INF-9049 (plan with a
+  // wordless report origin to INF-8785 and a startedFromCard note) -> INF-8785
+  // -> INF-8768 (Dec 3 listening animation ask). The walk reads the
+  // started-from-card note ahead of the wordless report and quotes the reply
+  // 2 tasks away without reopening the closed ask's thread.
+  it("quotes a started-from-card reply ahead of a wordless report without reopening the ask's thread", () => {
+    const { db, tasks, addCard, addReply, said } = setup();
+    try {
+      seedTask(tasks, {
+        id: "inf-8768",
+        title: "Prototype non-spinning listening",
+        status: "completed",
+      });
+      said(
+        "dec3",
+        "let's prototype some variants of the listening animation",
+        "inf-8768",
+        "tool:spawn_crewmate",
+        true,
+      );
+      const inf8768 = tasks.get("inf-8768");
+      seedTask(tasks, {
+        id: "inf-8785",
+        title: "Make calm first mate the default",
+        status: "completed",
+        shape: { kind: "implement", basis: inf8768?.key },
+      });
+
+      const cardId = "card-run-91e2cfe0";
+      addCard(cardId, "Outside intake: issue #287");
+      const reply = addReply(cardId, "actually i'd like to plan this one");
+      const replyAskAt = 5_000;
+      tasks.capture.openAsk({
+        id: "64c3eecf",
+        text: "actually i'd like to plan this one",
+        at: replyAskAt,
+        typedUnder: { cardId, line: reply.id },
+      });
+      // Fallback filed the ask to a closed scratch question and ended its thread.
+      tasks.capture.fileQuestion({
+        id: "scr-1897",
+        title: "actually i'd like to plan this one",
+        outcome: "Planned.",
+        fallback: "question",
+      });
+      tasks.capture.attachAsk("64c3eecf", "scr-1897", "host:fallback", true);
+      tasks.capture.closeAsk("64c3eecf", "closed");
+      tasks.capture.markAnswered("64c3eecf", null);
+      const answeredAt = tasks.capture.getAsk("64c3eecf")?.answeredAt;
+      expect(answeredAt).toEqual(expect.any(Number));
+
+      seedTask(tasks, { id: "inf-9049", title: "Plan for issue #287", status: "completed" });
+      tasks.capture.saveOrigin("inf-9049", { kind: "report", taskId: "inf-8785" });
+      tasks.capture.recordStartedFromCard("inf-9049", { cardId, reply: reply.id });
+
+      const inf9049 = tasks.get("inf-9049");
+      seedTask(tasks, {
+        id: "inf-9066",
+        title: "Decision cards setting per repository",
+        status: "idle",
+        shape: { kind: "implement", basis: inf9049?.key },
+      });
+      seedTask(tasks, {
+        id: "inf-9268",
+        title: "Review of the Decision cards setting",
+        status: "idle",
+        parentId: "inf-9066",
+        shape: { kind: "review", kind_source: "host:review" },
+      });
+
+      expect(tasks.capture.originAbout("inf-9268")).toEqual({
+        kind: "asked",
+        at: replyAskAt,
+        text: "actually i'd like to plan this one",
+        through: 2,
+      });
+      expect(tasks.capture.originAbout("inf-9066")).toEqual({
+        kind: "asked",
+        at: replyAskAt,
+        text: "actually i'd like to plan this one",
+        through: 1,
+      });
+      expect(tasks.capture.originAbout("inf-9049")).toEqual({
+        kind: "asked",
+        at: replyAskAt,
+        text: "actually i'd like to plan this one",
+        through: 0,
+      });
+      // The closed ask stays answered and never reopens into open threads or asksAbove.
+      expect(tasks.capture.getAsk("64c3eecf")?.answeredAt).toBe(answeredAt);
+      expect(tasks.capture.openThreadAsks().some((ask) => ask.id === "64c3eecf")).toBe(false);
+      expect(tasks.capture.asksAbove("inf-9268").some((ask) => ask.id === "64c3eecf")).toBe(false);
+      expect(tasks.capture.asksAbove("inf-9049").some((ask) => ask.id === "64c3eecf")).toBe(false);
+    } finally {
+      db.close();
+    }
+  });
+
+  it("falls back to the card reply's own text and time when no typed ask row names it", () => {
+    const { db, tasks, addCard, addReply } = setup();
+    try {
+      seedTask(tasks, { id: "reporter", title: "Reporter task", status: "completed" });
+      const cardId = "card-crew-1";
+      addCard(cardId, "Crewmate card", "reporter");
+      const reply = addReply(cardId, "split that into a follow-up");
+      seedTask(tasks, { id: "follow", title: "Follow-up task", status: "idle" });
+      tasks.capture.saveOrigin("follow", { kind: "report", taskId: "reporter" });
+      tasks.capture.recordStartedFromCard("follow", { cardId, reply: reply.id });
+
+      expect(tasks.capture.originAbout("follow")).toEqual({
+        kind: "asked",
+        at: reply.at,
+        text: "split that into a follow-up",
+        through: 0,
+      });
+    } finally {
+      db.close();
+    }
+  });
+
+  it("upgrades an older task_events_origin partial index so startedFromCard notes are read", () => {
+    const { db, tasks, addCard, addReply } = setup();
+    try {
+      db.exec("DROP INDEX task_events_origin");
+      db.exec(
+        `CREATE INDEX task_events_origin ON task_events (task_id, at, id)
+         WHERE (kind = 'ask' OR (kind = 'note'
+           AND CASE WHEN json_valid(data_json) THEN json_type(data_json, '$.origin') END = 'object'))`,
+      );
+      createQueryIndexes(db);
+      const cardId = "card-upgrade";
+      addCard(cardId, "Upgraded card");
+      const reply = addReply(cardId, "plan this after upgrade");
+      seedTask(tasks, { id: "upgraded", title: "Upgraded plan", status: "idle" });
+      tasks.capture.recordStartedFromCard("upgraded", { cardId, reply: reply.id });
+
+      expect(tasks.capture.originAbout("upgraded")).toEqual({
+        kind: "asked",
+        at: reply.at,
+        text: "plan this after upgrade",
+        through: 0,
+      });
+    } finally {
+      db.close();
+    }
+  });
+
+  // Bounded check for INF-9278's walk rule: across every combination of earlier
+  // origin (none, starting ask, automation, wordless report), startedFromCard
+  // presence (absent, present), and resolution state (typed ask + card reply,
+  // card reply only, neither) on the real TaskService and CardStore.
+  it("resolves started-from-card precedence across every bounded combination of earlier origins and resolution states", () => {
+    const { db, tasks, addCard, addReply, said } = setup();
+    let cases = 0;
+    try {
+      seedTask(tasks, { id: "upstream", title: "Upstream task", status: "completed" });
+      said("upstream-ask", "upstream request", "upstream", "tool:spawn_crewmate", true);
+
+      for (const earlier of ["none", "starting-ask", "automation", "wordless-report"] as const)
+        for (const hasFromCard of [false, true])
+          for (const resolution of ["typed-ask", "card-reply", "neither"] as const) {
+            cases += 1;
+            const taskId = `walk-${cases}`;
+            const cardId = `card-${cases}`;
+            seedTask(tasks, { id: taskId, title: `Task ${cases}`, status: "idle" });
+
+            if (earlier === "starting-ask") {
+              said(`ask-${cases}`, `direct ask ${cases}`, taskId, "tool:spawn_crewmate", true);
+            } else if (earlier === "automation") {
+              tasks.capture.saveOrigin(taskId, {
+                kind: "automation",
+                ruleId: `rule-${cases}`,
+                name: `Rule ${cases}`,
+                run: cases,
+              });
+            } else if (earlier === "wordless-report") {
+              tasks.capture.saveOrigin(taskId, { kind: "report", taskId: "upstream" });
+            }
+
+            let replyLine = 999;
+            let replyAt = 0;
+            const typedAt = 9_000 + cases;
+            if (resolution !== "neither") {
+              addCard(cardId, `Card ${cases}`);
+              const msg = addReply(cardId, `reply words ${cases}`);
+              replyLine = msg.id;
+              replyAt = msg.at;
+            }
+            if (resolution === "typed-ask") {
+              tasks.capture.openAsk({
+                id: `typed-${cases}`,
+                text: `typed ask ${cases}`,
+                at: typedAt,
+                typedUnder: { cardId, line: replyLine },
+              });
+              tasks.capture.closeAsk(`typed-${cases}`, "closed");
+              tasks.capture.markAnswered(`typed-${cases}`, null);
+            }
+            if (hasFromCard) {
+              tasks.capture.recordStartedFromCard(taskId, { cardId, reply: replyLine });
+            }
+
+            const label = `earlier=${earlier}, fromCard=${hasFromCard}, resolution=${resolution}`;
+            const line = tasks.capture.originAbout(taskId);
+            if (earlier === "starting-ask") {
+              expect(line, label).toMatchObject({
+                kind: "asked",
+                text: `direct ask ${cases}`,
+                through: 0,
+              });
+            } else if (earlier === "automation") {
+              expect(line, label).toMatchObject({
+                kind: "automation",
+                name: `Rule ${cases}`,
+                through: 0,
+              });
+            } else if (hasFromCard && resolution === "typed-ask") {
+              expect(line, label).toEqual({
+                kind: "asked",
+                at: typedAt,
+                text: `typed ask ${cases}`,
+                through: 0,
+              });
+            } else if (hasFromCard && resolution === "card-reply") {
+              expect(line, label).toEqual({
+                kind: "asked",
+                at: replyAt,
+                text: `reply words ${cases}`,
+                through: 0,
+              });
+            } else if (earlier === "wordless-report") {
+              expect(line, label).toMatchObject({
+                kind: "asked",
+                text: "upstream request",
+                through: 1,
+              });
+            } else {
+              expect(line, label).toBeUndefined();
+            }
+            if (resolution === "typed-ask") {
+              expect(
+                tasks.capture.openThreadAsks().some((a) => a.id === `typed-${cases}`),
+                label,
+              ).toBe(false);
+            }
+          }
+      expect(cases).toBe(24);
+    } finally {
+      db.close();
     }
   });
 });

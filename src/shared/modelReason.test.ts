@@ -52,6 +52,14 @@ describe("modelReasonLine", () => {
     expect(modelReasonLine(reason("R2", "high", review))).toBe("Reviewing FI3-423");
   });
 
+  // INF-9161: a review kept on the builder's provider for allowance says so.
+  it("says a review stayed on the builder's provider when the allowance kept it there", () => {
+    const review = { kind: "review", reviewOf: "INF-123" } as const;
+    expect(modelReasonLine(reason("R9", "high", { ...review, kept: true }))).toBe(
+      "Reviewing INF-123 on the builder's provider",
+    );
+  });
+
   it("puts the captain's own choice of model before any level", () => {
     expect(modelReasonLine(reason("R0", "premium", { named: true }))).toBe(
       "You asked for this model",

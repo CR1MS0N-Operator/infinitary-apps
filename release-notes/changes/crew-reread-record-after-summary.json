@@ -1,0 +1,14 @@
+{
+  "entries": [
+    {
+      "id": "crew-reread-record-after-summary",
+      "kind": "fix",
+      "area": "crewmates",
+      "title": "A crewmate rereads its task after a long conversation is summarized",
+      "body": "When a crewmate's conversation grows long enough to be summarized, the crewmate now reads its brief, your replies under its cards and the cards it still has open again before it carries on. Before, it carried on from the summary alone, which could leave out something you had told it.",
+      "noPicture": "This changes what a crewmate is told after a summary, not how any view looks.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

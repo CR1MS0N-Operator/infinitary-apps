@@ -2,6 +2,7 @@ import { z } from "zod";
 import {
   automationListSchema,
   automationNotesSchema,
+  automationPreviewOptionsSchema,
   automationPreviewSchema,
   automationRuleSchema,
   automationRunSchema,
@@ -23,6 +24,7 @@ import {
   usageTasksQuerySchema,
   usageTasksSchema,
 } from "../usage";
+import { usageWrappedQuerySchema, usageWrappedSchema } from "../usageWrapped";
 import type { ChannelDeclaration } from "./common";
 
 export const activityChannels = {
@@ -76,7 +78,7 @@ export const activityChannels = {
     effect: "read",
     surface: "core",
     reach: "views",
-    request: z.tuple([automationSpecSchema]),
+    request: z.tuple([automationSpecSchema, automationPreviewOptionsSchema.optional()]),
     response: automationPreviewSchema,
   },
   "inf:automation:save": {
@@ -85,6 +87,15 @@ export const activityChannels = {
     reach: "views",
     request: z.tuple([automationSaveSchema]),
     response: automationRuleSchema,
+  },
+  // The captain's Apply of a file rule's waiting change, at the commit
+  // Settings showed (docs/project-files.md, "Apply"); null once it removed the rule.
+  "inf:automation:apply": {
+    effect: "change",
+    surface: "core",
+    reach: "views",
+    request: z.tuple([z.string().min(1), z.string().regex(/^[0-9a-f]{40}$/)]),
+    response: automationRuleSchema.nullable(),
   },
   "inf:automation:state": {
     effect: "change",
@@ -166,8 +177,8 @@ export const activityChannels = {
     request: z.tuple([usageQuerySchema]),
     response: usageSummarySchema,
   },
-  // Usage's recent tasks: the newest tasks with recorded usage in a period
-  // and kind of work, as many as asked, and how many there are.
+  // Usage's recent tasks: recorded usage in a period and kind of work,
+  // ordered by creation time or estimated cost before the limit.
   "inf:usage:tasks": {
     effect: "read",
     surface: "core",
@@ -183,6 +194,15 @@ export const activityChannels = {
     reach: "views",
     request: z.tuple([usageTaskCostsQuerySchema]),
     response: usageTaskCostsSchema,
+  },
+  // Usage's Wrapped numbers: what the crew did over a period, counts and
+  // measures only, never a project name, a task title or a card's words.
+  "inf:usage:wrapped": {
+    effect: "read",
+    surface: "core",
+    reach: "views",
+    request: z.tuple([usageWrappedQuerySchema]),
+    response: usageWrappedSchema,
   },
   // Usage's reporting line: the host the usage report sends every model's work to, or where only Claude's own records go.
   "inf:usage:reporting": {

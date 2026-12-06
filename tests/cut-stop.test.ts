@@ -269,6 +269,7 @@ describe("release.yml stops the cut at its first failed job", () => {
             "linux",
             "windows",
             "release",
+            "zip",
             "update",
             "signed-installer",
             "upload",

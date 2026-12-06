@@ -167,7 +167,7 @@ export class PageStarts {
     } catch {
       return Promise.resolve({ kind: "failed", exit: null, log });
     }
-    const release = child.pid ? processRoots.add(child.pid, taskId) : () => undefined;
+    const release = child.pid ? processRoots.add(child.pid, taskId, true) : () => undefined;
     const probe = this.options.probe ?? probeLoopback;
     const run: Running = {
       child,

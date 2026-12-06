@@ -1,29 +1,59 @@
+import { namesOffering, offeringKey, parseOfferingKey } from "@shared/modelSlots";
 import type { TaskRecord } from "../storage/taskRecords";
 
 /**
  * The model a task's user named (`override_model_id`) beside the model that
  * took it (FI3-444). A start never falls back to another model: it waits for
- * a computer that serves the named model (`evaluatePlacement`, `routesNamed`).
+ * a computer that serves the named model (`evaluatePlacement`).
  * The Firstmate still hears which model took a started task, so it never
  * reports the named model on its own word. `took` is the record's dispatched
- * model, `provider/id`, or null when none is recorded.
+ * model, `provider/id`, or null when none is recorded. `served` is routing's
+ * own answer when it is read: whether `took` is the offering routing
+ * resolved the name to and chose (`Router.servedChoice`).
  */
-export type NamedModel = { named: string; took: string | null };
+export type NamedModel = { named: string; took: string | null; served?: boolean };
+
+/** The task's newest routing choice, as `Router.servedChoice` reads it. */
+type RoutedChoice = { model: { provider: string; id: string }; named: boolean };
 
 /** Read after a start: absent when no model was named or nothing has started. */
-export function namedModelOf(record: Pick<TaskRecord, "model" | "shape">): NamedModel | undefined {
+export function namedModelOf(
+  record: Pick<TaskRecord, "model" | "shape">,
+  routed?: RoutedChoice,
+): NamedModel | undefined {
   const named = record.shape?.override_model_id?.trim();
-  return named ? { named, took: record.model } : undefined;
+  return named ? namedModelFor(named, record.model, routed) : undefined;
+}
+
+/** `namedModelOf`, read with the task's routing choice from `router`. */
+export function namedModelServed(
+  record: Pick<TaskRecord, "id" | "model" | "shape">,
+  router?: { servedChoice(taskId: string): RoutedChoice | undefined },
+): NamedModel | undefined {
+  return namedModelOf(record, router?.servedChoice(record.id));
+}
+
+/** The named model beside the one that took the task, with routing's answer when it is read. */
+export function namedModelFor(
+  named: string,
+  took: string | null,
+  routed?: RoutedChoice,
+): NamedModel {
+  return {
+    named,
+    took,
+    ...(routed ? { served: routed.named && offeringKey(routed.model) === took } : {}),
+  };
 }
 
 /**
- * Whether the model that took it is the one named, matched the way the
- * router matches a pin: a `provider/model` key whole, a bare id against the
- * model's own id (which may itself hold a slash).
+ * Whether the model that took it is the one named: routing's answer when it
+ * was read, since one name can be a whole key on one provider and an own id
+ * on another; otherwise its whole `provider/model` key or its own id.
  */
-function servedNamed({ named, took }: NamedModel): boolean {
+function servedNamed({ named, took, served }: NamedModel): boolean {
   if (!took) return false;
-  return named.includes("/") ? took === named : took.slice(took.indexOf("/") + 1) === named;
+  return served ?? namesOffering(named, parseOfferingKey(took));
 }
 
 /**
@@ -34,10 +64,6 @@ function servedNamed({ named, took }: NamedModel): boolean {
  */
 export function namedModelDiffers(model: NamedModel): boolean {
   return !servedNamed(model);
-}
-
-export function routesNamed(named: string, choice?: { provider: string; id: string }): boolean {
-  return servedNamed({ named, took: choice ? `${choice.provider}/${choice.id}` : null });
 }
 
 /**

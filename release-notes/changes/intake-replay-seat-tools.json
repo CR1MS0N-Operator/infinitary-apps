@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "intake-replay-seat-tools",
+      "reason": "Repo rule: the outside-intake replay seats in scripts/evals get a shell for the closed-check scripts, the proposer's follow-ups, shown cards and GitHub stand-in items; each replay case asks for 16 requests in split sheets; the evaluation runner names a case stopped at its own request allowance a case call limit. Tests and developer docs only; no app code changed."
+    }
+  ]
+}

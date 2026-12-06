@@ -1,5 +1,5 @@
 import { accessSync, constants, statSync } from "node:fs";
-import { delimiter, join } from "node:path";
+import { posix, win32 } from "node:path";
 import { hostPlatform } from "../platform";
 
 /**
@@ -9,23 +9,46 @@ import { hostPlatform } from "../platform";
  * downloads none, and never runs a path inside its own archive.
  */
 
-const PROGRAM = hostPlatform() === "win32" ? "agy.exe" : "agy";
+export type AgyExecutableOptions = {
+  readonly platform?: NodeJS.Platform;
+  readonly isExecutable?: (path: string) => boolean;
+};
 
-/** The folders an install puts `agy` in, before the search path is read. */
-function knownHomes(env: NodeJS.ProcessEnv): string[] {
-  const home = env.HOME ?? env.USERPROFILE;
-  return [...(home ? [join(home, ".local", "bin")] : []), "/opt/homebrew/bin", "/usr/local/bin"];
+/**
+ * The folders an install puts `agy` in, before the search path is read:
+ * on Windows, `install.ps1` puts `agy.exe` in `%LOCALAPPDATA%\agy\bin`;
+ * on macOS and Linux, `install.sh` puts `agy` in `~/.local/bin`, beside
+ * Homebrew and `/usr/local/bin`.
+ */
+function knownHomes(env: NodeJS.ProcessEnv, isWindows: boolean): string[] {
+  if (isWindows) {
+    const localAppData = env.LOCALAPPDATA?.trim();
+    return localAppData ? [win32.join(localAppData, "agy", "bin")] : [];
+  }
+  const home = env.HOME;
+  return [
+    ...(home ? [posix.join(home, ".local", "bin")] : []),
+    "/opt/homebrew/bin",
+    "/usr/local/bin",
+  ];
 }
 
-export function resolveAgyExecutable(env: NodeJS.ProcessEnv): string | undefined {
-  for (const dir of knownHomes(env)) {
-    const candidate = join(dir, PROGRAM);
-    if (isExecutable(candidate)) return candidate;
+export function resolveAgyExecutable(
+  env: NodeJS.ProcessEnv,
+  options: AgyExecutableOptions = {},
+): string | undefined {
+  const isWindows = (options.platform ?? hostPlatform()) === "win32";
+  const pathMod = isWindows ? win32 : posix;
+  const program = isWindows ? "agy.exe" : "agy";
+  const check = options.isExecutable ?? isExecutable;
+  for (const dir of knownHomes(env, isWindows)) {
+    const candidate = pathMod.join(dir, program);
+    if (check(candidate) && !candidate.includes(".asar")) return candidate;
   }
-  for (const dir of (env.PATH ?? "").split(delimiter)) {
+  for (const dir of (env.PATH ?? "").split(pathMod.delimiter)) {
     if (!dir) continue;
-    const candidate = join(dir, PROGRAM);
-    if (isExecutable(candidate) && !candidate.includes(".asar")) return candidate;
+    const candidate = pathMod.join(dir, program);
+    if (check(candidate) && !candidate.includes(".asar")) return candidate;
   }
   return undefined;
 }

@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "account-eval-claude-account-folder",
+      "reason": "Developer-only account evaluation runner: a live run's Claude role now opens its sessions in the named account's own Claude folder and is refused unless the running Claude crewmate is on that account; nothing in the app changes."
+    }
+  ]
+}

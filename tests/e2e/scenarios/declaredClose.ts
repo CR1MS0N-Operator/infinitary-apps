@@ -1,6 +1,6 @@
 import { MERGE_CONTINUED_LEAD } from "../../../src/core/orchestrator/deliveryWakes";
 import { completionCardBody } from "../../helpers/completionCard";
-import type { ScriptedArgs } from "../../helpers/scriptedCalls";
+import type { CrewmateCardArgs } from "../../helpers/scriptedCalls";
 import type { Scenario } from "../mockProvider";
 import { sinceLastUser } from "../providerRequest";
 
@@ -36,7 +36,7 @@ export const STALE_STEER = "check the meter fix as well";
  */
 export type DeclaredCloseShape = "two-pulls" | "release" | "taken-over" | "stale";
 
-const finishCard: ScriptedArgs<"emit_card"> = {
+const finishCard: CrewmateCardArgs = {
   title: FINISH_CARD_TITLE,
   body: completionCardBody(
     "<p>The meter read before its first paint.</p>",

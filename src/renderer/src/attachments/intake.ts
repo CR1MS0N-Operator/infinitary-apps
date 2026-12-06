@@ -1,16 +1,20 @@
 import {
   ATTACHMENT_HEAD_BYTES,
   ATTACHMENT_MAX_BYTES,
+  type AttachedFile,
   CHOSEN_FILES_MAX,
   type ChosenFile,
   classifyHead,
   type DroppedPath,
   decodeText,
+  hasControlChars,
+  REFERENCED_FILE_MAX_BYTES,
   safeDisplayName,
   sniffImageType,
 } from "@shared/attachments";
 import { type ComposerNotice, FILE_WORDS } from "@shared/composer";
 import * as m from "@shared/i18n/messages.generated";
+import { MESSAGE_FILES_MAX_BYTES } from "@shared/pictureSets";
 import { create } from "zustand";
 import type { ImageAttachment } from "../design/core/ComposerField";
 import { isCardOverlayPage } from "../overlay/overlayPage";
@@ -20,22 +24,29 @@ import { isCardOverlayPage } from "../overlay/overlayPage";
  * dropped File and a picked file both take, for the main input and a card's
  * reply alike.
  *
- * A supported file - a picture, or text that is strict UTF-8 - becomes a
- * chip in the draft it was given to. An unsupported format becomes its
- * absolute path, typed into that input as ordinary text; it is never copied,
- * read past its head or opened. On an app controlling Firstmate on another
- * Mac, where a path on this Mac means nothing (docs/view.md), it is not
- * added and a notice says so. Work is bound to a destination key, not to
- * whichever input is on screen when it finishes.
+ * A supported file - a picture, strict UTF-8 text up to 5 MB, or any other
+ * file up to 25 MB together - becomes a chip in the draft it was given to
+ * (on the home computer, and on a view once its home lists `message-any-files`).
+ * Non-picture files over 25 MB up to 1 GB (and files that overflow the 25 MB
+ * kept-file budget) become reference chips that stay on their computer with
+ * nothing copied at send, on the home computer and on any paired work computer
+ * whose home lists `message-file-references`. On a view-only computer a file
+ * over 25 MB or past the 25 MB budget gets `files-budget`, and an older home
+ * keeps `file-other-mac`. Work is bound to a destination key, not to whichever
+ * input is on screen when it finishes.
  */
 
-/** The main input's destination key; a card reply's is its card id. */
+/** The main input's destination key; a card reply's is its card id, a Crewmate tab box's its page queue. */
 export const MAIN_FILES_KEY = "main";
 
 /** One file's outcome, before it touches a draft. */
 export type IntakeResult =
   | { kind: "image"; item: ImageAttachment }
   | { kind: "text"; text: string; name: string }
+  /** Non-text file, or text over 5 MB / not strict UTF-8, up to 25 MB: kept as a file chip. */
+  | { kind: "file"; item: AttachedFile }
+  /** Non-picture file over 25 MB up to 1 GB: stays on its computer and is copied later by reference. */
+  | { kind: "reference"; item: AttachedFile }
   /** Neither a picture nor text: its path on this Mac, or null when it has no place on disk. */
   | { kind: "unsupported"; path: string | null }
   | { kind: "folder"; path: string }
@@ -43,14 +54,19 @@ export type IntakeResult =
 
 /** Where a file's outcome lands: one draft, named by key, applied through the store. */
 export type FileDestination = {
-  /** "main", or a card's id. */
+  /** "main", a card's id, or a running page's own queue for a Crewmate tab box. */
   key: string;
   /** Whether the input takes files now (not gated, not sending). */
   accepts: () => boolean;
   /** Whether a path on this Mac means anything where its words go: not on another Mac. */
   takesPaths: () => boolean;
+  /** Whether this destination accepts non-text / >5 MB file chips (home, or a view whose home lists `message-any-files`). */
+  takesFiles?: () => boolean;
+  /** Whether this destination accepts >25 MB file references up to 1 GB (home, or work+view with message-file-references). */
+  takesReferences?: () => boolean;
   applyImages: (items: ImageAttachment[]) => void;
   applyText: (text: string, name: string) => void;
+  applyFiles?: (items: AttachedFile[]) => AttachedFile[];
   notice: (notice: ComposerNotice) => void;
   insertPaths: (paths: string[]) => void;
   /**
@@ -99,10 +115,56 @@ function pictureOf(
   };
 }
 
+let fileCounter = 0;
+
+/** A non-text or >5 MB file chip and send payload from its bytes. */
+function attachedFileOf(bytes: Uint8Array, name: string, path?: string): IntakeResult {
+  return {
+    kind: "file",
+    item: {
+      id: `attached-file-${++fileCounter}-${Math.random().toString(36).slice(2)}`,
+      name,
+      bytes: bytes.length,
+      data: base64Of(bytes),
+      ...(path ? { path } : {}),
+    },
+  };
+}
+
+/** A >25 MB (up to 1 GB) file chip that stays on its computer with nothing copied at send. */
+function referencedFileOf(name: string, path: string, bytes: number, sha256: string): IntakeResult {
+  return {
+    kind: "reference",
+    item: {
+      id: `attached-file-${++fileCounter}-${Math.random().toString(36).slice(2)}`,
+      name,
+      bytes,
+      data: "",
+      path,
+      reference: true,
+      sha256,
+    },
+  };
+}
+
+/** Computes lowercase hex SHA-256 of base64-encoded bytes in the renderer (for <=25 MB budget overflow -> reference). */
+async function sha256OfBase64(data: string): Promise<string | undefined> {
+  try {
+    const binary = atob(data);
+    const bytes = new Uint8Array(binary.length);
+    for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+    const digest = await globalThis.crypto.subtle.digest("SHA-256", bytes);
+    return Array.from(new Uint8Array(digest), (b) => b.toString(16).padStart(2, "0")).join("");
+  } catch {
+    return undefined;
+  }
+}
+
 /**
  * What a dropped File is. Classified from its leading bytes through the
- * browser's own File reads; the host is asked only where it lives on disk,
- * and only an unsupported format uses the answer.
+ * browser's own File reads; pictures up to 5 MB become picture chips, strict
+ * UTF-8 text up to 5 MB becomes text chips with preview, and any other file
+ * (including text over 5 MB or non-UTF-8) up to 25 MB becomes a file chip.
  */
 export async function readDroppedFile(
   file: File,
@@ -126,13 +188,19 @@ export async function readDroppedFile(
     return { kind: "notice", notice: "file-unreadable" };
   }
   const kind = classifyHead(head, file.size);
-  const unsupported = (): IntakeResult => ({
-    kind: "unsupported",
-    path: place.kind === "regular" ? place.path : null,
-  });
-  if (kind.kind === "unsupported") return unsupported();
-  if (file.size > ATTACHMENT_MAX_BYTES) {
-    return { kind: "notice", notice: kind.kind === "image" ? "picture-too-big" : "file-too-big" };
+  if (kind.kind === "image" && file.size > ATTACHMENT_MAX_BYTES) {
+    return { kind: "notice", notice: "picture-too-big" };
+  }
+  if (kind.kind !== "image" && file.size > REFERENCED_FILE_MAX_BYTES) {
+    return { kind: "notice", notice: "file-over-1gb" };
+  }
+  const maxBytes = kind.kind === "image" ? ATTACHMENT_MAX_BYTES : MESSAGE_FILES_MAX_BYTES;
+  if (file.size > maxBytes) {
+    if (place.kind !== "regular") return { kind: "unsupported", path: null };
+    if (!place.sha256 || hasControlChars(place.path)) {
+      return { kind: "notice", notice: "file-unreadable" };
+    }
+    return referencedFileOf(name, place.path, place.bytes ?? file.size, place.sha256);
   }
   let bytes: Uint8Array;
   try {
@@ -146,8 +214,11 @@ export async function readDroppedFile(
       ? pictureOf(bytes, name, mimeType)
       : { kind: "notice", notice: "file-unreadable" };
   }
-  const text = decodeText(bytes);
-  return text === undefined ? unsupported() : { kind: "text", text, name };
+  if (kind.kind === "text" && file.size <= ATTACHMENT_MAX_BYTES) {
+    const text = decodeText(bytes);
+    if (text !== undefined) return { kind: "text", text, name };
+  }
+  return attachedFileOf(bytes, name, place.kind === "regular" ? place.path : undefined);
 }
 
 /** What a file the picker brought back is: the host already read it as far as its class allows. */
@@ -158,13 +229,20 @@ export async function readChosenFile(chosen: ChosenFile): Promise<IntakeResult> 
     case "text": {
       const text = decodeText(chosen.data);
       return text === undefined
-        ? { kind: "notice", notice: "file-unreadable" }
+        ? attachedFileOf(chosen.data, chosen.name)
         : { kind: "text", text, name: chosen.name };
     }
+    case "file":
+      return attachedFileOf(chosen.data, chosen.name, chosen.path);
+    case "reference":
+      if (hasControlChars(chosen.path)) return { kind: "notice", notice: "file-unreadable" };
+      return referencedFileOf(chosen.name, chosen.path, chosen.bytes, chosen.sha256);
+    case "over-limit":
+      return { kind: "notice", notice: "file-over-1gb" };
     case "unsupported":
       return { kind: "unsupported", path: chosen.path };
     case "too-big":
-      return { kind: "notice", notice: chosen.image ? "picture-too-big" : "file-too-big" };
+      return { kind: "notice", notice: "picture-too-big" };
     case "folder":
       return { kind: "notice", notice: "file-folder" };
     case "shortcut":
@@ -245,31 +323,84 @@ async function run(
       .read()
       .catch((): IntakeResult => ({ kind: "notice", notice: "file-unreadable" }));
     if (cancelled.delete(entry.id)) continue;
-    setPending(dest.key, (held) => held.filter((file) => file.id !== entry.id));
     // An input that no longer takes files (its card closed, its send under
     // way) never has a late result land in a message it was not for.
-    if (!dest.accepts()) continue;
-    switch (result.kind) {
-      case "image":
-        dest.applyImages([result.item]);
-        added.push(FILE_WORDS.readyAnnounce(entry.name));
-        break;
-      case "text":
-        dest.applyText(result.text, result.name);
-        added.push(FILE_WORDS.readyAnnounce(entry.name));
-        break;
-      case "unsupported":
-        if (!dest.takesPaths()) dest.notice("file-other-mac");
-        else if (result.path === null) dest.notice("file-not-local");
-        else paths.push(result.path);
-        break;
-      case "folder":
-        if (dest.addFolder && dest.takesPaths()) dest.addFolder(result.path);
-        else dest.notice("file-folder");
-        break;
-      case "notice":
-        dest.notice(result.notice);
-        break;
+    if (!dest.accepts()) {
+      setPending(dest.key, (held) => held.filter((file) => file.id !== entry.id));
+      continue;
+    }
+    try {
+      switch (result.kind) {
+        case "image":
+          dest.applyImages([result.item]);
+          added.push(FILE_WORDS.readyAnnounce(entry.name));
+          break;
+        case "text":
+          dest.applyText(result.text, result.name);
+          added.push(FILE_WORDS.readyAnnounce(entry.name));
+          break;
+        case "file": {
+          const takesFiles = dest.takesFiles ? dest.takesFiles() : dest.takesPaths();
+          const takesRefs = dest.takesReferences ? dest.takesReferences() : dest.takesPaths();
+          if (!takesFiles || !dest.applyFiles) {
+            dest.notice("file-other-mac");
+          } else {
+            const returned = dest.applyFiles([result.item]);
+            const overflow = Array.isArray(returned) ? returned : [];
+            if (overflow.length === 0) {
+              added.push(FILE_WORDS.readyAnnounce(entry.name));
+            } else {
+              for (const item of overflow) {
+                if (takesRefs && item.path) {
+                  if (hasControlChars(item.path)) {
+                    dest.notice("file-unreadable");
+                    continue;
+                  }
+                  const sha256 = await sha256OfBase64(item.data);
+                  if (cancelled.has(entry.id) || !dest.accepts()) break;
+                  if (sha256) {
+                    dest.applyFiles([{ ...item, data: "", reference: true, sha256 }]);
+                    added.push(FILE_WORDS.readyAnnounce(entry.name));
+                    continue;
+                  }
+                }
+                if (!dest.takesPaths()) dest.notice("files-budget");
+                else if (!item.path) dest.notice("file-not-local");
+                else paths.push(item.path);
+              }
+            }
+          }
+          break;
+        }
+        case "reference": {
+          const takesRefs = dest.takesReferences ? dest.takesReferences() : dest.takesPaths();
+          if (!takesRefs || !dest.applyFiles) {
+            const takesFiles = dest.takesFiles ? dest.takesFiles() : dest.takesPaths();
+            dest.notice(takesFiles ? "files-budget" : "file-other-mac");
+          } else {
+            dest.applyFiles([result.item]);
+            added.push(FILE_WORDS.readyAnnounce(entry.name));
+          }
+          break;
+        }
+        case "unsupported": {
+          const takesFiles = dest.takesFiles ? dest.takesFiles() : dest.takesPaths();
+          if (!dest.takesPaths()) dest.notice(takesFiles ? "files-budget" : "file-other-mac");
+          else if (result.path === null) dest.notice("file-not-local");
+          else paths.push(result.path);
+          break;
+        }
+        case "folder":
+          if (dest.addFolder && dest.takesPaths()) dest.addFolder(result.path);
+          else dest.notice("file-folder");
+          break;
+        case "notice":
+          dest.notice(result.notice);
+          break;
+      }
+    } finally {
+      cancelled.delete(entry.id);
+      setPending(dest.key, (held) => held.filter((file) => file.id !== entry.id));
     }
   }
   if (paths.length > 0) {

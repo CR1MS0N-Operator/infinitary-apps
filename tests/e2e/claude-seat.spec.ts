@@ -25,7 +25,8 @@ import { shownCard } from "./stack";
 
 /**
  * The Firstmate on Claude (W1 S12): a person whose Firstmate the captain
- * put on the machine's Claude login talks to it like any other. The seat
+ * put on a Claude account, signed in inside its own folder, talks to it
+ * like any other. The seat
  * runs the SDK's own client against the mock provider
  * (tests/e2e/claudeSeat.ts), so each turn crosses the real stream-json
  * protocol and the real in-process tool server: a card comes back through

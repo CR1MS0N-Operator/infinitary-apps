@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "intake-split-read-propose-plain",
+      "reason": "Only this repository's own outside intake method changes: each round splits into an unsafe data reader returning a digest and an ordinary read-only crewmate proposing from the digest and task record, with no app change."
+    }
+  ]
+}

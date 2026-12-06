@@ -8,6 +8,8 @@ import {
   movedPanels,
   movePanel,
   pickToEdge,
+  resetChangesLayout,
+  resetLayout,
   stepPanel,
 } from "./panelArrangement";
 import type { PersonalExtensionView } from "./personal/manifest";
@@ -212,6 +214,52 @@ describe("defaultArrangement", () => {
         ["now", "batches-panel", "knowledge", "automation"],
       ),
     );
+  });
+});
+
+describe("resetChangesLayout", () => {
+  // INF-8435: Reset to defaults went dim once the order matched the
+  // default, though a More pick left from earlier still kept its header on
+  // a short rail and only a reset clears it.
+  const atDefault = layout({ arrangement: defaultArrangement(PANELS) });
+
+  it("is false for a layout already at its defaults, and for what a reset writes", () => {
+    expect(resetChangesLayout(atDefault, PANELS)).toBe(false);
+    const leftovers = layout({
+      arrangement: defaultArrangement(PANELS),
+      morePick: "tokyo-clock",
+      placements: { scratchpad: { x: "right", y: "top" } },
+      panelOrder: ["now"],
+      hiddenPanels: { now: true },
+    });
+    expect(resetChangesLayout(resetLayout(leftovers, PANELS), PANELS)).toBe(false);
+  });
+
+  it("is true while a More pick is saved, even with every panel in its default place", () => {
+    expect(resetChangesLayout({ ...atDefault, morePick: "tokyo-clock" }, PANELS)).toBe(true);
+  });
+
+  it("is true while places saved before the arrangement remain", () => {
+    expect(
+      resetChangesLayout(
+        { ...atDefault, placements: { scratchpad: { x: "right", y: "top" } } },
+        PANELS,
+      ),
+    ).toBe(true);
+    expect(resetChangesLayout({ ...atDefault, panelOrder: ["now"] }, PANELS)).toBe(true);
+  });
+
+  it("is true when a panel sits out of its default place, and ignores panels the caller does not know", () => {
+    const moved = arrangement(
+      ["scratchpad"],
+      ["activity"],
+      ["tokyo-clock", "open-prs"],
+      ["now", "batches-panel", "knowledge", "automation"],
+    );
+    expect(resetChangesLayout(layout({ arrangement: moved }), PANELS)).toBe(true);
+    const withUnknown = defaultArrangement(PANELS);
+    withUnknown.left.top = ["scratchpad", "gone-panel"];
+    expect(resetChangesLayout(layout({ arrangement: withUnknown }), PANELS)).toBe(false);
   });
 });
 

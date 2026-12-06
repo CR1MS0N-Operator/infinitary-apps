@@ -1,0 +1,19 @@
+{
+  "entries": [
+    {
+      "id": "shared-own-list",
+      "kind": "improvement",
+      "area": "settings",
+      "title": "Your own themes and music styles are on every computer",
+      "body": "A theme or music style you make with your first mate now shows on every computer you use Infinitary on, and each computer still wears and plays its own pick. The first time a computer connects after the update, the ones it kept on its own join the list, and one whose name is already taken by something different joins under a new name. Removing one in Settings takes it off every computer.",
+      "picture": {
+        "dark": "shared-own-list-dark.webp",
+        "light": "shared-own-list-light.webp",
+        "alt": "Settings, Theme, under Yours: a line saying your own themes are on every computer, then the Moss and Dusk themes and Describe your own"
+      },
+      "docsSite": ["settings", "your-other-computers"],
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

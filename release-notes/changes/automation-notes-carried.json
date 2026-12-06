@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "automation-notes-carried",
+      "kind": "fix",
+      "area": "crewmates",
+      "title": "Two tasks of one automation no longer lose each other's notes",
+      "body": "When two tasks from the same automation edit its notes at once, the second task's report is no longer refused. The first edit is saved, and the lines the second task added go to the next task serving the automation, which folds them into the notes.",
+      "noPicture": "This changes how a crewmate's report keeps an automation's notes, not how any view looks.",
+      "docsSite": ["automation"],
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

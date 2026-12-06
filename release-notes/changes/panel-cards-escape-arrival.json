@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "panel-cards-escape-arrival",
+      "reason": "Test-only: the panel cards journey waits for a card to come to rest before pressing Escape, which the card refuses while it is still arriving; nothing in the app changes."
+    }
+  ]
+}

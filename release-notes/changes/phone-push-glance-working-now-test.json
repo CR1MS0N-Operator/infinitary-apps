@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "phone-push-glance-working-now-test",
+      "reason": "Brings the phone push test's working task up to the widget's working-now count: it seeds work the first mate holds instead of a crewmate with no live turn, which now reads idle. Only a test changes, so nothing a person sees changes."
+    }
+  ]
+}

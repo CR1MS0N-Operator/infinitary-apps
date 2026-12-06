@@ -19,8 +19,11 @@ type End =
   | { kind: "stop"; pause?: TurnPause }
   | { kind: "cancel" | "settle" }
   | { kind: "pause"; pause: TurnPause };
-/** A steer the turn carries: its rows and the words the session was handed. */
-type CarriedSteer = { ids: number[]; text: string };
+/**
+ * A steer the turn carries: its rows, the words the session was handed and the hand-off it was
+ * handed as, `heard` once the session's read named that hand-off (`CrewSteer.readInput`).
+ */
+type CarriedSteer = { ids: number[]; text: string; handed?: object; heard?: boolean };
 type Batch = { ids: number[]; steers: CarriedSteer[]; prompt: number[] };
 type Phase =
   | { kind: "idle" | "stopped" }
@@ -35,9 +38,14 @@ function isRest(phase: Phase): phase is Extract<Phase, { kind: "idle" | "stopped
   return phase.kind === "idle" || phase.kind === "stopped";
 }
 
+/** A mid-turn account switch waiting for the turn's idle boundary. */
+export type QueuedAccountSwitch = { providerId: string; fallbackAccountId: string };
+
 /** One owner for a runtime's phase and the durable rows its current work carries. */
 export class CrewTurn {
   private phase: Phase;
+  /** An account switch asked for mid-turn, carried out at the turn's end. */
+  private pendingAccountSwitch: QueuedAccountSwitch | undefined;
 
   constructor(kind: "opening" | "idle") {
     this.phase = kind === "idle" ? { kind } : { kind, batch: { ids: [], steers: [], prompt: [] } };
@@ -93,6 +101,14 @@ export class CrewTurn {
     };
   }
 
+  /** Lets rows go from the prompt this turn starts with, before it is sent; they stay on the lane. */
+  leave(ids: readonly number[]): void {
+    if (isRest(this.phase)) return;
+    const { batch } = this.phase;
+    batch.ids = batch.ids.filter((id) => !ids.includes(id));
+    batch.prompt = batch.prompt.filter((id) => !ids.includes(id));
+  }
+
   /** Undo only this request if abort fails, never an end requested later. */
   request(kind: "stop" | "cancel" | "settle"): () => void {
     const phase = this.phase;
@@ -138,6 +154,16 @@ export class CrewTurn {
     if (!isRest(this.phase)) this.phase.move = move;
   }
 
+  queueAccountSwitch(next: QueuedAccountSwitch): void {
+    if (!isRest(this.phase)) this.pendingAccountSwitch = next;
+  }
+
+  takeAccountSwitch(): QueuedAccountSwitch | undefined {
+    const next = this.pendingAccountSwitch;
+    this.pendingAccountSwitch = undefined;
+    return next;
+  }
+
   /** A numbered prompt can arrive after the client continuation it joined. */
   adoptPrompt(ids: number[]): void {
     if (this.phase.kind !== "continuation" || ids.length === 0) return;
@@ -151,10 +177,10 @@ export class CrewTurn {
   }
 
   /** A steer belongs to this exact batch even if its rejection arrives late. */
-  carrySteer(ids: number[], text: string): () => void {
+  carrySteer(ids: number[], text: string, handed?: object): () => void {
     if (!this.running || isRest(this.phase)) throw new Error("No running turn to steer");
     const batch = this.phase.batch;
-    const steer: CarriedSteer = { ids, text };
+    const steer: CarriedSteer = { ids, text, ...(handed ? { handed } : {}) };
     batch.ids.push(...ids);
     batch.steers.push(steer);
     return () => {
@@ -164,24 +190,45 @@ export class CrewTurn {
   }
 
   /**
+   * The session read the steer handed as `handed`: it is never handed back unheard. Only that
+   * hand-off, never another steer that carries one of its rows again after a retry.
+   */
+  noteHeard(handed: object): void {
+    if (isRest(this.phase)) return;
+    for (const steer of this.phase.batch.steers) if (steer.handed === handed) steer.heard = true;
+  }
+
+  /**
+   * Whether row `id` rides a steer of this turn the session has not read: one it took, or one a
+   * computer that runs work answered undelivered, which the turn's end hands back.
+   */
+  carriesUnread(id: number): boolean {
+    if (isRest(this.phase)) return false;
+    return this.phase.batch.steers.some((steer) => !steer.heard && steer.ids.includes(id));
+  }
+
+  /**
    * The rows of the steers the session handed back unheard, each found by
-   * its words. Which steers are left over is not always the newest: a
-   * conversation on another computer refuses a steer that arrives before
-   * its turn starts there, and takes the later ones (INF-7116). Words the
-   * session changed on the way match no steer and fall back to the newest
-   * still unmatched, as many as are left.
+   * its words among the steers the session has not read. Which steers are
+   * left over is not always the newest: a conversation on another computer
+   * refuses a steer that arrives before its turn starts there, and takes the
+   * later ones (INF-7116). With more unread steers of the same words than
+   * are handed back, words cannot say which was left, so all of them go back:
+   * a line read twice is better than one lost. Words the session changed on
+   * the way match no steer and fall back to the newest still unmatched, as
+   * many as are left.
    */
   takeUnheard(unheard: readonly string[]): number[] {
     if (isRest(this.phase)) return [];
-    const steers = this.phase.batch.steers;
+    const steers = this.phase.batch.steers.filter((carried) => !carried.heard);
     this.phase.batch.steers = [];
     const found = new Set<CarriedSteer>();
     let unmatched = 0;
-    for (const text of unheard) {
-      // A session delivers oldest first, so of two with the same words the newer is left over.
-      const steer = steers.findLast((carried) => !found.has(carried) && carried.text === text);
-      if (steer) found.add(steer);
-      else unmatched += 1;
+    for (const text of new Set(unheard)) {
+      const left = unheard.filter((words) => words === text).length;
+      const same = steers.filter((carried) => carried.text === text);
+      for (const steer of same) found.add(steer);
+      unmatched += Math.max(left - same.length, 0);
     }
     for (const steer of steers.toReversed()) {
       if (unmatched === 0) break;

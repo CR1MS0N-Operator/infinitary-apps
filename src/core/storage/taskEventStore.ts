@@ -1,5 +1,7 @@
 import type { AppDatabase } from "./db";
 import { feedGroups } from "./feedProjection";
+import { indexedBy } from "./indexReadiness";
+import { runTaskIds } from "./runTasks";
 import { prepared } from "./statements";
 import { COMPACTION_CANDIDATE } from "./taskEventCompaction";
 import { taskReadTable } from "./taskRecordFields";
@@ -153,7 +155,8 @@ export function timelineEventIdentity(
  */
 // i18n-exempt: SQL, never shown to a person
 export const ORIGIN_EVENT = `(kind = 'ask' OR (kind = 'note'
-  AND CASE WHEN json_valid(data_json) THEN json_type(data_json, '$.origin') END = 'object'))`;
+  AND CASE WHEN json_valid(data_json) THEN json_type(data_json, '$.origin') END = 'object') OR (kind = 'note'
+  AND CASE WHEN json_valid(data_json) THEN json_type(data_json, '$.startedFromCard') END = 'object'))`;
 
 // i18n-exempt: SQL, never shown to a person
 export const STOP_LINE = `kind IN ('note', 'status') AND CASE WHEN json_valid(data_json) THEN
@@ -404,6 +407,43 @@ export class TaskEventStore {
       .run(eventId);
   }
 
+  /**
+   * A brief's receipt keeps, per prompt that served it (by `promptDigest`), how long the context
+   * that prompt's turn added after the lane's messages was and which lane rows it carried: the
+   * transcript reads the split of the prompt the session actually holds, whichever attempt that
+   * was, and matches only those rows' steers in it.
+   */
+  setBriefContext(eventId: number, prompt: string, length: number, rows: readonly number[]): void {
+    this.db
+      .prepare(
+        // i18n-exempt: SQL, never shown to a person
+        `UPDATE task_events SET data_json = json_set(coalesce(data_json, '{}'), '$.contexts',
+           json(json_insert(coalesce(json_extract(data_json, '$.contexts'), '{}'), '$."' || ? || '"', json(?))))
+         WHERE id = ? AND kind = 'briefed' AND (data_json IS NULL OR json_valid(data_json))`,
+      )
+      .run(prompt, JSON.stringify({ length, rows }), eventId);
+  }
+
+  /**
+   * The steers of lane rows `rows` were carried by an input their session read, noted as `note`
+   * (`inputNote`): the entry of its session's record that holds it, so the Crewmate transcript
+   * reads that entry as sent with exactly those rows, never by its words. Answers how many
+   * steered events took the note; none means no event holds those rows yet.
+   */
+  notePromptRows(taskId: string, rows: readonly number[], note: string): number {
+    if (rows.length === 0) return 0;
+    return this.db
+      .prepare(
+        // i18n-exempt: SQL, never shown to a person
+        `UPDATE task_events SET data_json = json_set(data_json, '$.prompts',
+           json(json_insert(coalesce(json_extract(data_json, '$.prompts'), '[]'), '$[#]', ?)))
+         WHERE task_id = ? AND kind = 'steered' AND json_valid(data_json)
+           AND json_extract(data_json, '$.inboxId') IN (SELECT value FROM json_each(?))
+           AND NOT EXISTS (SELECT 1 FROM json_each(coalesce(json_extract(data_json, '$.prompts'), '[]')) WHERE value = ?)`,
+      )
+      .run(note, taskId, JSON.stringify(rows), note).changes;
+  }
+
   /** A response request a message asked of the task its `ask` event names. */
   addAskRequest(eventId: number, requestId: string): void {
     this.db
@@ -473,7 +513,7 @@ export class TaskEventStore {
   latestRestartObservation(taskId: string): Pick<TaskEvent, "at" | "text"> | undefined {
     return this.db
       .prepare(
-        `SELECT at, text FROM task_events INDEXED BY task_events_restart_outcome
+        `SELECT at, text FROM task_events ${indexedBy(this.db, "task_events_restart_outcome")}
          WHERE task_id = ? AND kind = 'note'
          AND CASE WHEN json_valid(data_json) THEN json_type(data_json, '$.restartOutcome') END = 'object'
          ORDER BY at DESC, id DESC LIMIT 1`,
@@ -485,7 +525,7 @@ export class TaskEventStore {
   leftoverNotes(computerId: string | null): TaskEvent[] {
     const rows = this.db
       .prepare(
-        `SELECT * FROM task_events INDEXED BY task_events_leftovers
+        `SELECT * FROM task_events ${indexedBy(this.db, "task_events_leftovers")}
        WHERE kind = 'note'
        AND CASE WHEN json_valid(data_json) THEN json_extract(data_json, '$.leftoversUnresolved') END = 1
        AND json_extract(data_json, '$.leftoversComputerId') IS ?
@@ -528,13 +568,21 @@ export class TaskEventStore {
    * second after a start (INF-5047).
    */
   hasNoteWith(taskId: string, key: string, value: string | number): boolean {
+    return this.hasEventWith(taskId, "note", key, value);
+  }
+
+  /**
+   * `hasNoteWith` for an event of any kind. A JSON true reads back from
+   * SQLite as 1, so a flag set true is asked for with the value 1.
+   */
+  hasEventWith(taskId: string, kind: TaskEventKind, key: string, value: string | number): boolean {
     return (
       prepared(
         this.db,
-        `SELECT 1 FROM task_events WHERE task_id = ? AND kind = 'note'
+        `SELECT 1 FROM task_events WHERE task_id = ? AND kind = ?
          AND CASE WHEN json_valid(data_json) THEN json_extract(data_json, '$.' || ?) END = ?
          LIMIT 1`,
-      ).get(taskId, key, value) !== undefined
+      ).get(taskId, kind, key, value) !== undefined
     );
   }
 
@@ -615,7 +663,7 @@ export class TaskEventStore {
     const row = prepared(
       this.db,
       // Without the hint, SQLite can prefer the full timeline index on a record without statistics.
-      `SELECT * FROM task_events INDEXED BY task_events_stop_line
+      `SELECT * FROM task_events ${indexedBy(this.db, "task_events_stop_line")}
        WHERE task_id = ? AND ${STOP_LINE} ORDER BY at DESC, id DESC LIMIT 1`,
     ).get(taskId) as Row | undefined;
     return row ? fromRow(row) : undefined;
@@ -757,6 +805,11 @@ export class TaskEventStore {
     this.db.prepare(`DELETE FROM task_events WHERE id IN (${marks})`).run(...ids);
   }
 
+  /** The tasks run `run` of rule `ruleId` started, as each one's first run note and program parent say (`runTaskIds`). */
+  runTaskIds(ruleId: string, run: number, partsInProgramTable: boolean): string[] {
+    return runTaskIds(this.db, ruleId, run, partsInProgramTable);
+  }
+
   listFor(taskId: string): TaskEvent[] {
     const rows = this.db
       .prepare("SELECT * FROM task_events WHERE task_id = ? ORDER BY at, id")
@@ -776,7 +829,7 @@ export class TaskEventStore {
   listOriginEvents(taskId: string): TaskEvent[] {
     const rows = prepared(
       this.db,
-      `SELECT * FROM task_events INDEXED BY task_events_origin
+      `SELECT * FROM task_events ${indexedBy(this.db, "task_events_origin")}
        WHERE task_id = ? AND ${ORIGIN_EVENT} ORDER BY at, id`,
     ).all(taskId) as Row[];
     return rows.map(fromRow);

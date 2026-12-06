@@ -1,6 +1,6 @@
 # Models
 
-A model is a small description of the actors, their steps and the rule, which a model checker explores in every order up to a bound.
+A spec check uses a model: a small description of the actors, their steps and the rule, which a model checker explores in every order up to a bound.
 It is for rules about orders of events: several actors, retries, messages arriving late, a restart in the middle.
 
 - **Write it from the documents and the user's words**, not from the code, so it says what should happen.

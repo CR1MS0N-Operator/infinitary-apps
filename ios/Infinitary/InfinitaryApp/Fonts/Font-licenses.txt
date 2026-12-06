@@ -6,7 +6,7 @@ JetBrains Mono
 Copyright 2020 The JetBrains Mono Project Authors (https://github.com/JetBrains/JetBrainsMono)
 Source: https://github.com/google/fonts/blob/main/ofl/jetbrainsmono/OFL.txt
 
-These fonts are the project's vendored Latin WOFF2 files converted to TTF without outline or naming changes.
+These fonts are subsetted from the upstream SIL OFL variable TTF releases to match every normal unicode-range served by the design skill, keeping original names, metrics, and weight axes.
 Both are licensed under the SIL Open Font License, Version 1.1.
 
 -----------------------------------------------------------

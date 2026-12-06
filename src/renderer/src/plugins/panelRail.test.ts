@@ -17,7 +17,7 @@ import {
 afterEach(() => panelRail.forget("desk"));
 
 describe("what a panel says on its rail", () => {
-  it("keeps what it holds, at most three short parts, and clears it", () => {
+  it("keeps what it holds, at most four short parts, and clears it", () => {
     const rail = railProp("desk", true, false);
     expect(rail.collapsed).toBe(true);
     rail.summarize([{ text: "2 waiting", strong: true }, { text: "1 working" }]);
@@ -25,10 +25,10 @@ describe("what a panel says on its rail", () => {
       { text: "2 waiting", strong: true },
       { text: "1 working" },
     ]);
-    expect(() => rail.summarize([{ text: "x".repeat(33) }])).toThrow("at most 3 parts");
+    expect(() => rail.summarize([{ text: "x".repeat(33) }])).toThrow("at most 4 parts");
     expect(() =>
-      rail.summarize([{ text: "a" }, { text: "b" }, { text: "c" }, { text: "d" }]),
-    ).toThrow("at most 3 parts");
+      rail.summarize([{ text: "a" }, { text: "b" }, { text: "c" }, { text: "d" }, { text: "e" }]),
+    ).toThrow("at most 4 parts");
     rail.summarize(null);
     expect(panelRail.get("desk").summary).toBeNull();
   });

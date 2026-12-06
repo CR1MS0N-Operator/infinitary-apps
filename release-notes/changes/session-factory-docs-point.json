@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "session-factory-docs-point",
+      "reason": "The architecture and Claude client pages name the file that now builds the model session factories; only the project's own documentation changes."
+    }
+  ]
+}

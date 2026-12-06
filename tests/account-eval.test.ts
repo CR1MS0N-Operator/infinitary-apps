@@ -54,8 +54,8 @@ import { createPiSessionFactory } from "../src/core/pi/session.ts";
 import {
   assembleTasksReads,
   parseTasksQueryText,
+  renderTaskOverview,
   renderTasksFieldPage,
-  renderTasksQueryResult,
   TASK_QUERY_PAGE_CHARACTERS,
 } from "../src/core/pi/taskTools.ts";
 import type { SessionBinding, SessionSpec } from "../src/core/session/session.ts";
@@ -66,6 +66,7 @@ import { mockModelsJson } from "./e2e/mockModels.ts";
 import { startMockProvider } from "./e2e/mockProvider.ts";
 import {
   boxedClaudeFactory,
+  disposableClaudeFolder,
   disposablePiAccounts,
   options,
   scriptedEndpoint,
@@ -74,6 +75,7 @@ import {
   beginAnthropicStream,
   finishAnthropicStream,
   startStubApi,
+  writeAnthropicError,
   writeAnthropicEvent,
   writeAnthropicText,
   writeAnthropicToolUse,
@@ -180,6 +182,9 @@ describe("account evaluation approval and isolation", () => {
       list: () => [],
       get: () => undefined,
       runtimeFor: async () => {
+        throw new Error("No account");
+      },
+      binding: () => {
         throw new Error("No account");
       },
     });
@@ -574,6 +579,7 @@ describe("account evaluation stop reasons", () => {
       registryHash: () => "unchanged-disposable-registry",
       scratch: () => scratchDir("eval-case-"),
       crewClient: () => true,
+      crewFolder: disposableClaudeFolder(root),
       factory: boxedClaudeFactory(root, Number(new URL(api.url).port)),
     };
     const dry = await runEvaluation(opts, deps);
@@ -586,6 +592,53 @@ describe("account evaluation stop reasons", () => {
     expect(told[0]).toEqual({ text: record.results[0].text, isError: true });
     expect(record).toMatchObject({ ending: "normal" });
     expect(record.state.openCards).toEqual([{ task_id: "BUILD", actions: 2 }]);
+  });
+  // The intake replay run whose cases stopped at their request allowance, which the runner named
+  // provider failures; a provider that fails that last request is still the provider's.
+  it.each([
+    { last: "asks for a tool again", reason: "case call limit" },
+    { last: "fails mid-answer", reason: "provider failure" },
+  ])("names a Claude case whose last allowed request $last by $reason", async ({ reason }) => {
+    const root = scratchDir("eval-claude-case-cap-");
+    const api = await startStubApi();
+    closeProvider = api.close;
+    const allowance = 3;
+    const refusal = { type: "invalid_request_error", message: "The request was refused." };
+    api.answer(({ n, body }, res) => {
+      const fails = reason === "provider failure" && n >= allowance;
+      // After a failed stream the client asks once more without streaming, which fails too.
+      if (fails && n > allowance) return writeAnthropicError(res, 400, refusal);
+      beginAnthropicStream(res, 42, n);
+      if (fails) {
+        writeAnthropicEvent(res, "error", { type: "error", error: refusal });
+        return res.end();
+      }
+      const note = body.tools?.find((tool) => tool.name.endsWith("note_progress"));
+      writeAnthropicToolUse(res, 0, {
+        id: `toolu_${n}`,
+        name: note?.name ?? "note_progress",
+        args: { text: `Step ${n} of the plan is done.` },
+      });
+      finishAnthropicStream(res, "tool_use", 7);
+    });
+    const opts = options(root, "claude");
+    const test = { ...plannerCase, maxCalls: allowance };
+    const deps = {
+      module: { ...plannerEvaluation, cases: [test] },
+      registryHash: () => "unchanged-disposable-registry",
+      scratch: () => scratchDir("eval-case-"),
+      crewClient: () => true,
+      crewFolder: disposableClaudeFolder(root),
+      factory: boxedClaudeFactory(root, Number(new URL(api.url).port)),
+    };
+    const dry = await runEvaluation(opts, deps);
+    await runEvaluation(
+      { ...opts, live: true, claudeCrewTurn: true, approvedHash: dry.sheetHash },
+      deps,
+    );
+    const record = JSON.parse(readFileSync(join(opts.out, `${test.id}.json`), "utf8"));
+    expect(record).toMatchObject({ ending: "bounded", reason, requests: allowance });
+    expect(JSON.parse(readFileSync(join(opts.out, "usage.json"), "utf8")).stop).toBe(reason);
   });
 });
 
@@ -670,12 +723,13 @@ describe("a live Claude run stays under the Claude crewmate's client", () => {
       module: { ...approvalEvaluation, cases: [first, second] },
       scratch: () => scratchDir("eval-case-"),
       registryHash: () => "unchanged-disposable-registry",
-      factory: (role: unknown, dir: string, clock: Ticker) => {
+      factory: (role: AccountModel, dir: string, clock: Ticker, folder?: string) => {
         connects++;
-        return boxed(role, dir, clock);
+        return boxed(role, dir, clock, folder);
       },
       // The crewmate's client ends while the first model request is in flight.
       crewClient: () => api.requests() === 0,
+      crewFolder: disposableClaudeFolder(root),
     };
     const dry = await runEvaluation(opts, deps);
     const result = await runEvaluation(
@@ -743,6 +797,7 @@ it.each(
       factory: backend === "pi" ? undefined : boxedClaudeFactory(root, port),
       // The run stands in for one started from a Claude crewmate's shell.
       crewClient: () => true,
+      crewFolder: disposableClaudeFolder(root),
     };
     const dry = await runEvaluation(opts, deps);
     const result = await runEvaluation(
@@ -860,8 +915,9 @@ describe("Claude evaluation usage artifacts", () => {
         registryHash: () => "unchanged-disposable-registry",
         scratch: () => scratchDir("eval-case-"),
         crewClient: () => true,
-        factory: async (role: unknown, dir: string, clock: Ticker) => {
-          const connected = await boxed(role, dir, clock);
+        crewFolder: disposableClaudeFolder(root),
+        factory: async (role: AccountModel, dir: string, clock: Ticker, folder?: string) => {
+          const connected = await boxed(role, dir, clock, folder);
           if (!missing) return connected;
           const factory = connected.factory;
           return {
@@ -1010,6 +1066,7 @@ describe("Claude evaluation usage artifacts", () => {
       registryHash: () => "unchanged-disposable-registry",
       scratch: () => scratchDir("eval-case-"),
       crewClient: () => true,
+      crewFolder: disposableClaudeFolder(root),
       factory: boxedClaudeFactory(root, Number(new URL(api.url).port)),
     };
     const dry = await runEvaluation(opts, deps);
@@ -1187,7 +1244,9 @@ it("keeps the accepted plan off the index and serves the entire native read with
     const first = parseTasksQueryText(result.text);
     // INF-439 live failure: the small plan must expose its non-default answer in one read,
     // rather than hiding it in an omitted resolution full of repeated card bodies.
-    expect(first.omitted).toEqual([]);
+    // INF-8684 fix 3: the overview names the long report and card, never the resolution;
+    // INF-8711 keeps the closing offer's words, here the newest card's, beside it.
+    expect(first.omitted.map(({ field }) => field)).toEqual(["card", "outcome", "reports"]);
     expect(first.rows[0]?.resolution?.answers).toEqual(
       acceptedPlanCase.tasks.PLAN!.resolution!.answers,
     );
@@ -1210,7 +1269,7 @@ it("keeps the accepted plan off the index and serves the entire native read with
       readFileSync("tests/fixtures/accepted-plan/inf64.json", "utf8"),
     ).body;
     expect(differingOffer.resolution!.offer!.body).not.toBe(differingOffer.card);
-    const rendered = renderTasksQueryResult({ rows: [differingOffer], total: 1 });
+    const rendered = renderTaskOverview({ rows: [differingOffer], total: 1 });
     const renderedReads = [rendered];
     for (const omitted of parseTasksQueryText(rendered).omitted) {
       let offset = 1;
@@ -1229,7 +1288,8 @@ it("keeps the accepted plan off the index and serves the entire native read with
       expect(boundedToolText(text, acceptedPlanEvaluation.toolResultBytes)).toBe(text);
     }
     expect(JSON.stringify(row).length).toBeGreaterThan(LIMITS.toolResultBytes);
-    expect(result.text.length).toBeGreaterThan(LIMITS.toolResultBytes);
+    // INF-8684 fix 3: the overview is short, and its card page is what needs the reservation.
+    expect(Math.max(...reads.map((text) => text.length))).toBeGreaterThan(LIMITS.toolResultBytes);
     expect(boundedToolText(result.text, acceptedPlanEvaluation.toolResultBytes)).toBe(result.text);
     // An oversized response remains bounded, including multibyte characters.
     expect(Buffer.byteLength(boundedToolText(result.text, 20))).toBeLessThanOrEqual(20);
@@ -1632,7 +1692,7 @@ it("serves the large design through production task tools as lossless field page
     const result = await tool.run({ key: "PLAN" });
     const first = parseTasksQueryText(result.text);
     // The remaining page now contains unique design text, not copies hidden with the choices.
-    expect(first.omitted.map(({ field }) => field)).toEqual(["card"]);
+    expect(first.omitted.map(({ field }) => field)).toEqual(["brief", "card"]);
     expect(first.rows[0]?.resolution?.answers).toEqual(
       largeDesignCase.tasks.PLAN!.resolution!.answers,
     );
@@ -1642,7 +1702,7 @@ it("serves the large design through production task tools as lossless field page
     }
     const row = assembleTasksReads(reads)[0]!;
     expect(result.text).not.toContain("$text");
-    expect(result.text).toContain("does not fit one read");
+    expect(result.text).toContain("An overview: each field below is one read away");
     for (const text of reads) {
       expect(boundedToolText(text, acceptedPlanEvaluation.toolResultBytes)).toBe(text);
     }

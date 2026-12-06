@@ -36,6 +36,7 @@ import {
   writeInstalled,
 } from "./background";
 import { fetchedLauncher, keepApp } from "./join";
+import { canKeepPackageCopy, keepPackageCopy } from "./packageCopy";
 import { homeDialOptions } from "./route";
 import {
   beginTrial,
@@ -43,6 +44,7 @@ import {
   putBack,
   setAside,
   setAsidePath,
+  trialInProgress,
   trialWatchOf,
   watchTrial,
 } from "./updateTrial";
@@ -93,6 +95,8 @@ export type UpdateHereOptions = {
    */
   homeProtocol?: string | null;
   packageFallback?: boolean;
+  /** A recognized package, not an AppImage or an unpackaged run. */
+  fromPackage?: boolean;
   /** How long a quiet stretch of the copy may last. */
   timeoutMs?: number;
   now?: () => number;
@@ -149,12 +153,24 @@ export async function canRestart(
  */
 export async function updateHere(options: UpdateHereOptions): Promise<UpdatedHere> {
   const { dataDir, grant } = options;
+  if (trialInProgress(dataDir)) throw new Error("The previous update is still on trial.");
   const installed = readInstalled(dataDir);
   const first = keepsFirst(options, installed);
-  if (options.packageFallback && runsSystemPackage(options, installed))
+  const { chip } = thisDeviceSystem();
+  const readsSystem = readsFetchAppSystem(options.homeProtocol ?? "");
+  const packageRun = runsSystemPackage(options, installed);
+  const packageCopy =
+    packageRun &&
+    options.fromPackage &&
+    readsSystem &&
+    chip &&
+    options.background &&
+    installed.service &&
+    (await canKeepPackageCopy(options.background.context, installed.service));
+  if (options.packageFallback && packageRun && !packageCopy)
     return { restarts: false, needsPackage: true };
   let afterRun: (() => Promise<void>) | undefined;
-  if (installed.app || first) {
+  if (installed.app || first || packageCopy) {
     // Unpacked beside the folder's own copy, on the same disk, so keeping it
     // clones rather than copies; deleted whatever happens.
     const into = mkdtempSync(join(dataDir, "update-"));
@@ -162,8 +178,7 @@ export async function updateHere(options: UpdateHereOptions): Promise<UpdatedHer
       // From the home the way its connection reaches it now: at the route
       // its SSH connection keeps, or the grant's address.
       // It asks for the system of the copy it keeps: a Mac's bundle, or a Linux AppImage.
-      const { chip } = thisDeviceSystem();
-      const system = installed.app?.endsWith(".AppImage") ? "linux" : "macos";
+      const system = packageCopy || installed.app?.endsWith(".AppImage") ? "linux" : "macos";
       const bundle = await getFirstmate(
         grant,
         into,
@@ -172,10 +187,12 @@ export async function updateHere(options: UpdateHereOptions): Promise<UpdatedHer
           ...homeDialOptions(dataDir, grant, options.now),
           ...(options.signal ? { signal: options.signal } : {}),
         },
-        options.homeProtocol && readsFetchAppSystem(options.homeProtocol) && chip
-          ? { system, chip }
-          : undefined,
+        readsSystem && chip ? { system, chip } : undefined,
       );
+      if (packageCopy && options.background && installed.service) {
+        await keepPackageCopy(options.background, installed.service, bundle, options.trialSeconds);
+        return { restarts: true };
+      }
       afterRun = first
         ? keepFirst(first, bundle, options)
         : await keepHere(options, installed, bundle);
@@ -201,10 +218,9 @@ type FirstCopy = {
 
 /**
  * This Linux computer keeps no copy of its own for the update order to
- * replace: the order answers `needsPackage`, and its hello says
- * `systemPackage` (`system-package-hello`). Ubuntu's system package is one
- * such run, and only that one has a package route over Remote Login; an
- * AppImage started by hand, or another system's package, is updated there.
+ * replace. Its hello says `systemPackage` (`system-package-hello`). Unless
+ * it can keep a first copy on trial, the update order answers `needsPackage`
+ * to a home that understands the package route.
  */
 export function runsSystemPackage(
   options: Pick<UpdateHereOptions, "dataDir" | "background" | "fromSource">,
@@ -401,6 +417,7 @@ const CODESIGN = "/usr/bin/codesign";
  */
 export async function downloadHere(options: DownloadHereOptions): Promise<DownloadedHere> {
   const { dataDir } = options;
+  if (trialInProgress(dataDir)) return { fallback: "failed", received: 0 };
   const installed = readInstalled(dataDir);
   const first = keepsFirst(options, installed);
   if (!installed.app && !first) return { ...(await updateHere(options)), received: 0 };

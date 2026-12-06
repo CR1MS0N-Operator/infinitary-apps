@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "intake-reproduced-on-tested-release",
+      "reason": "Repo rule only: this project's outside intake thank-you names a release it reproduced a bug on only when the reproduction ran against that release's tagged source and failed; nothing in the app changes."
+    }
+  ]
+}

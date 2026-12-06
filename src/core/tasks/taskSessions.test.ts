@@ -2,7 +2,7 @@ import { writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
-import { renderTasksQueryResult } from "../pi/taskTools";
+import { renderTaskOverview } from "../pi/taskTools";
 import { DATABASE_VERSION, openDatabase, openInMemoryDatabase } from "../storage/db";
 import { TaskSessionStore } from "../storage/taskSessionStore";
 import { exportTaskRecords, parseTaskExport } from "./taskExport";
@@ -166,7 +166,7 @@ describe("task conversation associations (INF-1288)", () => {
     expect(query().rows[0]?.sessions).toHaveLength(2);
     console.info(
       "By-key task read with one recorded and one historical conversation:\n" +
-        renderTasksQueryResult(query()),
+        renderTaskOverview(query()),
     );
     db.close();
   });
@@ -187,8 +187,7 @@ describe("task conversation associations (INF-1288)", () => {
     expect(queryTasks(tasks, { key: read?.earlier_attempt }).rows[0]?.sessions).toHaveLength(1);
     for (const row of queryTasks(tasks, {}).rows) expect(row).not.toHaveProperty("sessions");
     console.info(
-      "Stronger-model task read:\n" +
-        renderTasksQueryResult({ rows: read ? [read] : [], total: 1 }),
+      "Stronger-model task read:\n" + renderTaskOverview({ rows: read ? [read] : [], total: 1 }),
     );
     db.close();
   });

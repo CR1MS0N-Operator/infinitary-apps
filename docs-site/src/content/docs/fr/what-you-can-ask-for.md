@@ -1,5 +1,29 @@
 ---
-source: 16b2c5123e362abc
+source:
+  start:
+    "5750201927aca9d7"
+  "#a-change-to-a-project":
+    "89232d6daceb8748"
+  "#a-question-answered":
+    "874d102d02fd1a48"
+  "#a-plan-before-building":
+    "cf8a5a58fd5cc4fc"
+  "#research":
+    "906ba319089d713f"
+  "#a-schedule":
+    "09b345b0f338b280"
+  "#a-panel":
+    "77e772fef5b107b7"
+  "#a-subject-learned-across-days":
+    "7c1f1eb180129934"
+  "#a-small-project-for-fun":
+    "6bc246a97c6ec24d"
+  "#a-look-at-a-computer-under-strain":
+    "902958c7348accca"
+  "#a-job-kept-running":
+    "cc1604b082ef3e64"
+  "#the-guidance-behind-these":
+    "13640fdeeae2b303"
 title: Ce que vous pouvez demander
 description: Les types de demandes que prennent en charge votre second et votre équipage, avec un exemple de chacune et ce qui vous revient.
 ---
@@ -81,7 +105,7 @@ Après votre première série terminée, le sujet reçoit un panneau avec votre 
 
 « Fais-moi un petit jeu où un chat attrape des poissons qui tombent. »
 
-Votre second le configure comme un projet à part, sur une carte où vous appuyez sur **Ajouter un projet**.
+Votre second le configure comme un projet à part, sur une carte qui met votre demande en tête et replie les réglages suggérés sur une ligne jusqu’à ce que vous appuyiez sur **Démarrer**.
 Il propose de garder le projet sur cet ordinateur et de laisser le travail terminé fusionner sans demander.
 L’équipier le construit comme une simple page web qui s’ouvre sans installation.
 Il joue d’abord au jeu, puis apporte une note avec une image et un bouton **Ouvrir**.

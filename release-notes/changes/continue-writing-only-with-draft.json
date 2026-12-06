@@ -1,0 +1,18 @@
+{
+  "entries": [
+    {
+      "id": "continue-writing-only-with-draft",
+      "kind": "fix",
+      "area": "message-box",
+      "title": "Continue writing shows only when you have a draft",
+      "body": "The Continue writing hint now appears only when the message box or a maximized card's reply has words you have not sent. An empty message box shows just its placeholder, and an empty reply shows its own key again.",
+      "picture": {
+        "dark": "continue-writing-only-with-draft-dark.webp",
+        "light": "continue-writing-only-with-draft-light.webp",
+        "alt": "An empty message box showing only its placeholder, press i to write a message, with no Continue writing hint."
+      },
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

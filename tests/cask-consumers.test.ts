@@ -388,20 +388,30 @@ describe.skipIf(!homebrew)("the casks under a real Homebrew, in scratch state", 
   const versions = (process.env.INFINITARY_CASK_HOMEBREW_VERSIONS ?? "current").split(",");
 
   // INF-643 run 40168241408: a cask upgrade with the API disabled needs core
-  // metadata. Exercise the real CoreTap reader and preflight using a local Git
-  // source; this proves prerequisite handling, not signed app installation.
-  it("prepares the missing Homebrew core prerequisite before network isolation", () => {
+  // metadata. Release run 47006533527: cloning the core tap's whole history
+  // passed the check's fifteen-minute limit, so the check takes only its newest
+  // commit. Exercise the real CoreTap reader and preflight using a local Git
+  // source with history; this proves prerequisite handling, not signed app
+  // installation.
+  it("prepares the missing Homebrew core prerequisite from its newest commit before network isolation", () => {
     const world = scratchWorld(homebrew as string, "current");
     const core = join(world.prefix, "Library/Taps/homebrew/homebrew-core");
     const source = join(world.dir, "core-source");
     renameSync(core, source);
+    // Entries from homebrew-core's own tap_migrations.json, on a commit after
+    // the source's first, as the real tap's metadata sits on a long history.
+    const migrations = { "android-ndk": "homebrew/cask", az: "homebrew/cask/azure-cli" };
+    writeFileSync(join(source, "tap_migrations.json"), `${JSON.stringify(migrations, null, 2)}\n`);
+    world.git(source, "add", "tap_migrations.json");
+    world.git(source, "commit", "--quiet", "-m", "tap_migrations: move two formulae to casks");
     const brew = join(world.prefix, "bin/brew");
     const env = installerHomebrewEnvironment(world.env, world.dir);
     env.HOMEBREW_CORE_GIT_REMOTE = join(world.dir, "unavailable-core");
     const metadata = ["ruby", "-e", 'require "tap"; puts CoreTap.instance.tap_migrations.to_json'];
     expect(() => runInstallerCommand(brew, metadata, env)).toThrow("failed");
     expect(existsSync(core)).toBe(false);
-    env.HOMEBREW_CORE_GIT_REMOTE = source;
+    // A file:// address, as Git ignores a clone's depth from a bare local path.
+    env.HOMEBREW_CORE_GIT_REMOTE = pathToFileURL(source).href;
     const run = vi.fn(
       (command: string, args: string[], options: { env: NodeJS.ProcessEnv; timeout: number }) =>
         runInstallerCommand(command, args, env, options),
@@ -411,12 +421,13 @@ describe.skipIf(!homebrew)("the casks under a real Homebrew, in scratch state", 
       repository: core,
       commit: expected,
     });
-    expect(JSON.parse(runInstallerCommand(brew, metadata, env))).toEqual({});
+    expect(world.git(core, "rev-list", "--count", "HEAD").trim()).toBe("1");
+    expect(JSON.parse(runInstallerCommand(brew, metadata, env))).toEqual(migrations);
     run.mockClear();
     expect(prepareInstallerHomebrew(brew, env, run).commit).toBe(expected);
-    expect(run.mock.calls.some(([, args]) => args.includes("--force"))).toBe(false);
+    expect(run.mock.calls.some(([, args]) => args.includes("clone"))).toBe(false);
     console.info(
-      "Homebrew prerequisite: cold metadata read refused; the prepared local source is readable and an existing tap is preserved.",
+      "Homebrew prerequisite: cold metadata read refused; the prepared tap holds only the source's newest commit, its metadata is readable, and an existing tap is preserved.",
     );
   });
 

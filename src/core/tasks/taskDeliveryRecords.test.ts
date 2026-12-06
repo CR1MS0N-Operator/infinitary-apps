@@ -391,8 +391,10 @@ describe("a task's delivery records", () => {
     seedDelivery(tasks, "t", { completionOffers: undefined });
     expect(tasks.get("t")?.delivery).toEqual({ mode: "direct-pr", prNumber: 9, headSha: APPROVED });
     expect(counts()).toEqual([1, 0]);
-    new TaskStore(db).update("t", { delivery: null });
-    expect(tasks.get("t")?.delivery).toBeNull();
+    // A store of its own writes past the task writer, so it reads its write back itself.
+    const store = new TaskStore(db);
+    store.update("t", { delivery: null });
+    expect(store.get("t")?.delivery).toBeNull();
     expect(counts()).toEqual([0, 0]);
   });
 });

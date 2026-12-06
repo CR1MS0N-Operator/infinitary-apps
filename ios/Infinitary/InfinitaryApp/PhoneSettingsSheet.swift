@@ -30,6 +30,8 @@ struct PhoneSettingsSheet: View {
     @FocusState private var foldFocused: Bool
     @FocusState private var pencilFocused: Bool
     @FocusState private var groupingFocused: Bool
+    /// Which General link the keyboard rings; none until Tab is pressed.
+    @State private var generalRing: String?
     @Environment(\.openURL) private var openURL
     @State private var section: Section?
     /// The pages opened inside a section, outermost first: an automation, its review, a project.
@@ -167,21 +169,41 @@ struct PhoneSettingsSheet: View {
                     .accessibilityIdentifier("app-version")
                 // INF-4012's direction 1: Infinitary on the computer, its version and update, where it answers them.
                 if session.homeUpdates { PhoneHomeUpdateControls(session: session, row: true).padding(.top, PhoneTheme.space3) }
-                if let privacy = URL(string: PhoneContract.privacyPolicyPage) {
+                if let privacy = URL(string: PhoneContract.privacyPolicyPage),
+                   let store = URL(string: PhoneContract.appStorePage) {
                     Link(PhoneMessages.phoneSettingsPrivacy(), destination: privacy)
                         .font(PhoneFont.callout).foregroundStyle(PhoneTheme.accent).frame(minHeight: 44)
                         .padding(.top, PhoneTheme.space3).accessibilityIdentifier("privacy-policy")
                         .pressedByKeys { openURL(privacy) }
-                        // The page's only control on a sample or a computer that offers no update, so Return or Space opens
-                        // it from the start through the scene's native keyboard owner: SwiftUI focus set as the page
-                        // appears inside this sheet can fail to land, as it did on the sample's Your computer.
+                        .phoneStop("privacy-policy", PhoneStopRing(at: generalRing), outset: 4)
+                        .accessibilityAddTraits(generalRing == "privacy-policy" ? .isSelected : [])
+                    Link(PhoneMessages.phoneSettingsAppStore(), destination: store)
+                        .font(PhoneFont.callout).foregroundStyle(PhoneTheme.accent).frame(minHeight: 44)
+                        .accessibilityIdentifier("app-store")
+                        .pressedByKeys { openURL(store) }
+                        .phoneStop("app-store", PhoneStopRing(at: generalRing), outset: 4)
+                        .accessibilityAddTraits(generalRing == "app-store" ? .isSelected : [])
+                        // On a sample or a computer that offers no update the two links are the page's only controls.
+                        // SwiftUI focus set as the page appears inside this sheet can fail to land, as it did on the
+                        // sample's Your computer, and never takes Tab, so the scene's native keyboard owner walks them as
+                        // a Settings page walks its stops: Return or Space with nothing ringed opens the privacy policy,
+                        // Tab or the arrows ring a link and Return or Space opens the ringed one. Esc stays the sheet's.
                         .background {
-                            PhoneBrowsingKeys(active: !session.homeUpdates, returnOpens: true, keys: [.open]) { key in
-                                if key == .open { openURL(privacy) }
+                            PhoneBrowsingKeys(active: !session.homeUpdates, returnOpens: true, keys: [.up, .down, .next, .open]) { key in
+                                let stops = ["privacy-policy", "app-store"]
+                                let at = generalRing.flatMap { stops.firstIndex(of: $0) }
+                                switch key {
+                                case .up: generalRing = stops[max((at ?? 1) - 1, 0)]
+                                case .down: generalRing = stops[at.map { min($0 + 1, stops.count - 1) } ?? 0]
+                                case .next: generalRing = stops[at.map { ($0 + 1) % stops.count } ?? 0]
+                                case .open: openURL(generalRing == "app-store" ? store : privacy)
+                                case .left, .right, .stop: break
+                                }
                             }.frame(width: 0, height: 0).accessibilityHidden(true)
                         }
                 }
             }
+            .onDisappear { generalRing = nil }
         case .appearance:
             if let appearance { theme(appearance) }
         case .integrations:

@@ -1,0 +1,18 @@
+{
+  "entries": [
+    {
+      "id": "skip-archived-project-filter-chips",
+      "kind": "fix",
+      "area": "tasks",
+      "title": "Removed projects no longer stay in the task filter",
+      "body": "Removing a project whose closed tasks were still recent left its key as a filter chip in the Tasks panel and on the task board, even though clicking that chip did nothing. Both filters now skip removed projects just like the top bar's project filter, while closed tasks from removed projects stay readable under All projects with their keys intact.",
+      "picture": {
+        "dark": "skip-archived-project-filter-chips-dark.webp",
+        "light": "skip-archived-project-filter-chips-light.webp",
+        "alt": "The task board showing All projects, LED, and WEB filter chips with no chip for the removed LEO project, while closed task LEO-1 stays listed under Done"
+      },
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

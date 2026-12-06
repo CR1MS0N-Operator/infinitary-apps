@@ -9,7 +9,7 @@ import { seedDelivery } from "../../../tests/helpers/taskDelivery";
 import { recordValidation } from "../tasks/liveValidation";
 import { seedTask } from "../tasks/seedTask";
 import { TaskService } from "../tasks/taskService";
-import { readChangeReading } from "../workspace/workspaceService";
+import { readChangeReading } from "../workspace/changeReading";
 import { carryPassedReview, reviewCoversHead, sameFilesOf } from "./reviewCarry";
 
 // INF-7520's approved plan, point 6: a version whose files are the same as

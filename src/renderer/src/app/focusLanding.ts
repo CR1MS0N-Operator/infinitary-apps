@@ -1,4 +1,5 @@
 import type { KeyPress } from "@shared/keyboard";
+import { handleFrameCursorKey } from "../cards/cardVisual";
 import { isCardOverlayPage } from "../overlay/overlayPage";
 import { available, type Landing } from "./focusRecovery";
 import { typingTarget } from "./notTypingKeys";
@@ -77,6 +78,14 @@ function trackRest(): () => void {
  */
 export function offerNotTypingKey(press: KeyPress, frame?: string): void {
   restedTyping = false;
+  if (
+    frame !== undefined &&
+    document.activeElement instanceof HTMLIFrameElement &&
+    document.activeElement.name === frame &&
+    handleFrameCursorKey(document.activeElement, press)
+  ) {
+    return;
+  }
   void window.infinitary.keyboard.offer(press, frame).catch(() => {});
 }
 

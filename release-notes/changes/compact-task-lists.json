@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "compact-task-lists",
+      "reason": "The first mate's and crew's tasks tool lists each task in a short row and can list only tasks that wait to act when work ends, so a long list is no longer cut by a model runtime; nothing on a person's screen changes."
+    }
+  ]
+}

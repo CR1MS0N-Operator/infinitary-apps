@@ -50,6 +50,25 @@ describe("taskMovesOf", () => {
     });
   });
 
+  // The captain's choice on INF-8452's review (card-b7110f58-review-8452-r1):
+  // a task handed to the first mate shows "under Working, marked first mate,
+  // Start off", since starting it means asking the first mate to work on it
+  // (the captain's message 7874).
+  it("turns Start and the queue moves off for a task handed to the first mate, and keeps Drop", () => {
+    const handed = task({ firstmate: "handed" });
+    const off = { ok: false, text: "It is with your first mate." };
+    expect(taskMovesOf(handed)?.["start-task"]).toEqual(off);
+    expect(taskMovesOf(handed)?.["queue-task"]).toEqual(off);
+    expect(taskMovesOf(handed)?.["unqueue-task"]).toEqual(off);
+    expect(allowed(handed)).toEqual(["drop-task"]);
+    // Before the hand-off, Start is what hands it over.
+    expect(allowed(task({ firstmate: "assigned" }))).toEqual([
+      "start-task",
+      "drop-task",
+      "queue-task",
+    ]);
+  });
+
   it("names what blocked work waits on", () => {
     const blocked = task({
       blockedBy: ["FM-2", "FM-3"],

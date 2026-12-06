@@ -1,0 +1,7 @@
+{
+  "entries": [],
+  "exclusions": [{
+    "id": "practice-version-reads",
+    "reason": "Internal: the project's own checks list practice versions with the run's token and three tries, and the phone check on request reads practice versions and fetches only the refs it reads; nothing a person sees changes."
+  }]
+}

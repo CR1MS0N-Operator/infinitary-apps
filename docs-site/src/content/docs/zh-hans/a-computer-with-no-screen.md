@@ -1,5 +1,29 @@
 ---
-source: 6298f79a1d1c8bf2
+source:
+  start:
+    "989446edf4bba757"
+  "#what-you-need":
+    "d78ccea7d31cbdb1"
+  "#1-install-infinitary":
+    "a8986359157edc55"
+  "#2-start-it":
+    "06c78753821318b5"
+  "#3-let-your-other-computer-in":
+    "c72bf6daf023e320"
+  "#4-make-a-link":
+    "fc29f647be5f206e"
+  "#5-join-from-your-other-computer":
+    "f6f020334a5a6d56"
+  "#6-connect-a-subscription":
+    "303332e2e33e7a8c"
+  "#if-your-other-computer-already-has-a-first-mate":
+    "aea009c1af082418"
+  "#update-it":
+    "46c844f4a66cc1c1"
+  "#stop-it":
+    "410b23e22dddaa67"
+  "#when-something-goes-wrong":
+    "c13851b777e93360"
 title: 没有屏幕的电脑
 description: 在一台 Linux 服务器或另一台没人坐在前面的电脑上用命令启动 Infinitary，让你的大副住在那里，再从你的 Mac、Linux 电脑或 Windows PC 控制它。
 ---
@@ -19,7 +43,7 @@ description: 在一台 Linux 服务器或另一台没人坐在前面的电脑上
 
 ## 你需要什么 {#what-you-need}
 
-- **一台有 x64 处理器和 systemd 的 Linux 电脑**，例如 Ubuntu 或 Fedora。
+- **一台有 x64 或 ARM64 处理器和 systemd 的 Linux 电脑**，例如 Ubuntu 或 Fedora。
   在 Ubuntu 24.04 或 26.04 以及 Fedora 上，软件包会带上 Infinitary 在那里需要的其他一切。
 - **那里的一个普通账户，不是 root。**
   下面的每一步都通过 SSH 登录那个账户来做。
@@ -46,7 +70,7 @@ sudo apt install ./infinitary-*.deb
 在 Fedora 上，用同样的方式安装 .rpm：`sudo dnf install ./infinitary-*.rpm`。
 软件包还会安装 git 和 Xvfb，Infinitary 在那里运行需要它们。
 
-在其他 x64 Linux 系统上，下载 AppImage，并用 `chmod +x` 允许它运行。
+在其他 x64 或 ARM64 Linux 系统上，下载 AppImage，并用 `chmod +x` 允许它运行。
 它需要安装 git、Xvfb 和 FUSE 2，还需要桌面电脑上有、服务器上却常常没有的库，例如 GTK 3。
 本页凡是写 `infinitary` 的地方，都改为输入 AppImage 文件的路径。
 

@@ -45,13 +45,16 @@ import type { CardServiceHost, CloseOut } from "./cardStackTypes";
  * stood before the choice was admitted.
  */
 export type CardInteractionEvidence = {
-  source: CardActionSource;
+  /** `host`: the app's own choice under a Decision cards setting (`chooseAutomatically`). */
+  source: CardActionSource | "host";
   submission?: unknown;
   frameValue?: string;
   context?: CardDecisionContext;
   contextGap?: "no-task" | "task-missing";
   /** What else the card's field sent with the choice (`choice-attachments.md`). */
   carried?: ChoiceCarriedRecord;
+  /** The setting and repository behind an automatic choice (`source` `host`). */
+  automatic?: CardObservationPayload<"action">["automatic"];
 };
 
 /** Why an offer came to exist, as its observation says. */
@@ -272,7 +275,7 @@ export class CardEvidence {
     input: {
       closes: boolean;
       answers?: CardAnswer[] | undefined;
-      by: "captain" | "firstmate" | "crewmate";
+      by: "captain" | "firstmate" | "crewmate" | "host";
       evidence?: CardInteractionEvidence | undefined;
     },
   ): string | undefined {
@@ -302,7 +305,7 @@ export class CardEvidence {
       lifecycleId,
       taskId: shown.taskId,
       at: this.host.now(),
-      actor: source === "chrome" ? "captain" : "frame",
+      actor: source === "chrome" ? "captain" : source === "host" ? "host" : "frame",
       source,
       offerId,
       interactionId: submission?.id ?? randomUUID(),
@@ -326,6 +329,7 @@ export class CardEvidence {
         interactionSource: submission ? "shell" : "host",
         ...(submission?.input ? { input: submission.input } : {}),
         ...(evidence?.carried ? { carried: evidence.carried } : {}),
+        ...(evidence?.automatic ? { automatic: evidence.automatic } : {}),
       },
     });
     return kept ? id : undefined;

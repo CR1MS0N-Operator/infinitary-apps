@@ -1057,12 +1057,13 @@ describe("the task graph (task-system P2)", () => {
     expect(tasks.timeline(taskId).at(-1)).toMatchObject({ kind: "progress", data: { plan } });
     const before = tasks.timeline(taskId).length;
     expect(spec.onProgress?.("odd", [{ label: "x", short: "x", state: "soon" }])).toMatch(
-      /^plan was refused at plan\[0\]\[state\]/,
+      /^plan was refused: plan\[0\]\.state is "soon"/,
     );
     expect(tasks.timeline(taskId)).toHaveLength(before);
-    // A note that omits the list keeps the last one (INF-484 move 5).
+    // A note that omits the list keeps the last one (INF-484 move 5), and its
+    // answer hands that list back (INF-9143: a fold can drop it from the conversation).
     expect(spec.onProgress?.("tests pass; opening the PR")).toBe(
-      "Noted on your task's timeline; your last plan stands.",
+      'Noted on your task\'s timeline; your saved plan, sent just now, reads 0 of 1 · Fix the meter: [{"label":"Fix the meter","short":"Fix","state":"current"}]. If an item has moved, send the whole list with your next note.',
     );
     expect(tasks.timeline(taskId)).toHaveLength(before + 1);
     expect(spec.onProgress?.("tests pass; opening the PR", plan)).toBe(

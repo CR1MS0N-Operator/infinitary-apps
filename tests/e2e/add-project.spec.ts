@@ -20,7 +20,7 @@ import { projectLine, projectSettings } from "./projects";
 import { promptInput } from "./prompt";
 import { served } from "./providerRequest";
 import { assertReadableSettingsFeedback, assertSettingsFits } from "./settings";
-import { focusOn, pressKey, pressWindowKey, typeInto } from "./windowKeys";
+import { focusOn, pressKey, pressWindowKey, runFromSearch, typeInto } from "./windowKeys";
 
 // Optional task evidence export is outside the working copy, like the host's evidence folder.
 const evidence = process.env.INFINITARY_TASK_EVIDENCE;
@@ -407,6 +407,37 @@ test("adds a second repository to a project by keys, and a task filed in it take
     expect(key).toMatch(/^WAL-\d+$/);
     const board = await page.evaluate(() => window.infinitary.tasks.board());
     expect(board.tasks.find((task) => task.key === key)?.projectId).toBe(walletProject.id);
+  } finally {
+    await launched.close();
+  }
+});
+
+// INF-9424 part 3: Migrate a kunchenguid/firstmate setup driven by keys from command search.
+test("runs Migrate a kunchenguid/firstmate setup from command search and drafts the path without sending", async () => {
+  const launched = await launchApp({ withMockProvider: true });
+  try {
+    const { app, page } = launched;
+    const requestsBefore = launched.mockProvider?.requests() ?? 0;
+    const folder = realpathSync(scratchDir("infinitary-firstmate-migrate-"));
+    await app.evaluate(({ dialog }, path) => {
+      dialog.showOpenDialog = async () => ({ canceled: false, filePaths: [path] });
+    }, folder);
+
+    await page.getByRole("button", { name: "Settings", exact: true }).click();
+    await page.getByRole("tab", { name: "Projects", exact: true }).click();
+    await expect(
+      page.locator("[data-add-project]").getByRole("button", {
+        name: m.settingsAddProjectFirstmate(),
+        exact: true,
+      }),
+    ).toBeVisible();
+
+    await runFromSearch(app, page, "projects.move-from-firstmate");
+    await expect(promptInput(page)).toHaveValue(
+      m.welcomeStarterFirstmateDraftPath({ path: folder }),
+    );
+    await expect(promptInput(page)).toBeFocused();
+    expect(launched.mockProvider?.requests() ?? 0).toBe(requestsBefore);
   } finally {
     await launched.close();
   }

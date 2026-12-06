@@ -8,11 +8,13 @@ export function taskResultResponse(
   card: Card,
   record: TaskRecord | undefined,
   action: string,
-  by: "captain" | "firstmate" | "crewmate",
+  by: "captain" | "firstmate" | "crewmate" | "host",
 ): boolean {
   // A line its crewmate signed off is the captain's words, judged by it (INF-2845).
   const signedOff = action === SIGNED_OFF_ACTION_ID && by === "crewmate";
-  if ((by !== "captain" && !signedOff) || !card.taskId) return false;
+  // The app's choice under a Decision cards setting answers as the captain's
+  // click would: the setting is the captain's grant (docs/fleet.md).
+  if ((by !== "captain" && by !== "host" && !signedOff) || !card.taskId) return false;
   if (record?.status !== "active" || record.kind !== "work") return false;
   if (cardEmitter(card.id, card.taskId) !== "crewmate") return false;
   if (card.continues || card.awaiting === "answer") return false;

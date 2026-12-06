@@ -30,6 +30,21 @@ runs:
       run: pnpm install --frozen-lockfile
       env:
         NPM_PACKAGE_CONFIG_NODE_GYP_NODEDIR: ${{ env.INFINITARY_NODE_HEADERS }}
+    # A browser test file draws the window in the headless Chromium that
+    # verify.yml's Browser tests job installs (docs/testing.md, "The browser
+    # layer"). Without it Vitest stops before the file's first test, and the
+    # round fails for a test that never ran. Only a browser test file takes
+    # the download.
+    - id: browser
+      shell: bash
+      env:
+        FILES: ${{ inputs.files }}
+      run: |
+        case " $FILES " in *\ tests/browser/*) echo "any=true" >> "$GITHUB_OUTPUT" ;; esac
+    - if: steps.browser.outputs.any == 'true'
+      uses: ./Application Support/firstmate/.github/actions/browser-chromium
+      with:
+        working-directory: Application Support/firstmate
     # A journey among the files needs the built app, and on Linux the
     # virtual desktop source-journeys.yml prepares.
     - id: journeys

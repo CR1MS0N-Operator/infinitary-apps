@@ -2,13 +2,12 @@ import { randomUUID } from "node:crypto";
 import { tmpdir } from "node:os";
 import { ACTION_NAMES, ACTIONS, type ActionActor, type ActionName } from "@shared/actions";
 import { APP_FOLLOW_ONLY } from "@shared/appFollow";
-import { AUTOMATION_UNREADABLE, type AutomationRule } from "@shared/automation";
 import { isCustomApiProvider } from "@shared/customApi";
 import { HERE } from "@shared/deviceNames";
 import { computerPresenceOf, deviceRunsWork } from "@shared/devices";
 import { settingFrom } from "@shared/envSettings";
 import { isFeedbackRequest } from "@shared/feedback";
-import { forgeOf, forgePlace } from "@shared/forge";
+import { forgeOf } from "@shared/forge";
 import {
   type CoreInvokeChannel,
   HOME_CAPABILITIES,
@@ -30,9 +29,7 @@ import { opensPullRequest, repoRemovalRefusal } from "@shared/repos";
 import { resolveWorkComputer } from "@shared/workComputer";
 import { WORK_SETUP_ONLY } from "@shared/workSetup";
 import { asAView, askedFromAView } from "./askedFromAView";
-import { automationNotesOf, automationRuleOf, automationRulesOf } from "./automationViews";
-import { batchesView } from "./batches/view";
-import { batchTaskSources } from "./batches/viewSources";
+import { batchesViewOf } from "./batches/viewSources";
 import { type BrowserViewer, BrowserViews } from "./browser/browserViews";
 import { privateSiteChannels } from "./browser/privateSites";
 import { prepareComposerTurn } from "./composerTurn";
@@ -43,13 +40,14 @@ import { RemoteLoginRefusedError } from "./devices/remoteLogin";
 import { accountHandlers } from "./dispatcher/accountHandlers";
 import { createActionTrail } from "./dispatcher/actionTrail";
 import { appearanceHandlers } from "./dispatcher/appearanceHandlers";
-import { automationHistoryOf } from "./dispatcher/automationHistory";
+import { automationHandlers } from "./dispatcher/automationHandlers";
 import { cardMediaHandlers } from "./dispatcher/cardMedia";
 import { type CoreHandlers, createCatalogDispatch } from "./dispatcher/catalogDispatch";
 import { crewGroupingHandlers } from "./dispatcher/crewGroupingHandlers";
 import { projectHandlers } from "./dispatcher/projectHandlers";
 import { moveRepositories } from "./dispatcher/repositoryMove";
 import { resetHandlers } from "./dispatcher/resetHandlers";
+import { signInActionHandlers } from "./dispatcher/signInActions";
 import type { CoreEventSink } from "./events";
 import { SignInRequiredError, signInRefusal } from "./forge";
 import { homeMoveHandlers } from "./homeMove/handlers";
@@ -59,7 +57,12 @@ import { isAllowedOpenExternalUrl } from "./openExternal";
 import { CardChoiceUnavailableError } from "./orchestrator/cardActions";
 import { projectFilterOf } from "./orchestrator/projectFilter";
 import type { OwnWindow } from "./ownWindow";
-import { appPanelGatesOf, appPanelsFor, appPanelVersion } from "./personal/appPanelsServed";
+import {
+  appPanelChangeGrant,
+  appPanelGatesOf,
+  appPanelsFor,
+  appPanelVersion,
+} from "./personal/appPanelsServed";
 import { panelChange } from "./personal/panelChange";
 import { readPanelGraph } from "./personal/panelGraph";
 import {
@@ -243,8 +246,6 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
     services.broadcastEvent,
   );
 
-  /** The automation rules as last read: what an unreadable list answers with (docs/automation.md). */
-  let lastRules: AutomationRule[] = [];
   /**
    * What the Scheduler says of a change to a rule this dispatcher runs: the
    * words of its trail, in place of a feed line of the Scheduler's own
@@ -298,6 +299,44 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
     },
   };
 
+  const accounts = accountHandlers(services);
+  const signInActions = signInActionHandlers(services, {
+    stoppable,
+    reapplyCustomFile: () => options.customApiFile?.reapply(),
+  });
+  const flowBridge = {
+    answer: (promptId: string, value: string | null) => {
+      const pending = pendingAuthPrompts.get(promptId);
+      if (pending) {
+        pendingAuthPrompts.delete(promptId);
+        if (value === null) {
+          pending.reject(new Error("Sign in cancelled"));
+        } else {
+          pending.resolve(value);
+        }
+      }
+      return { ok: true as const };
+    },
+    cancel: () => {
+      for (const controller of signInsRunning) controller.abort();
+      for (const [promptId, pending] of pendingAuthPrompts) {
+        pendingAuthPrompts.delete(promptId);
+        pending.reject(new Error("Sign in cancelled"));
+      }
+      return { ok: true as const };
+    },
+  };
+  const replyAuthPrompt = async (promptId: string, value: string | null, signInId?: string) => {
+    const computer = services.computerPort.forSignIn(signInId);
+    if (!computer) throw new Error("That sign-in is no longer running.");
+    return computer.signIns.answer(promptId, value, flowBridge, signInId);
+  };
+  const cancelAuth = async (signInId?: string) => {
+    const computer = services.computerPort.forSignIn(signInId);
+    if (!computer) return { ok: true as const };
+    return computer.signIns.cancel(flowBridge, signInId);
+  };
+
   const handlers: CoreHandlers = {
     "inf:app:healthcheck": () => ({
       ok: true as const,
@@ -310,7 +349,12 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
     "inf:converse": async (turn) => {
       // Acceptance (including thread replies) stamps first-run state inside Firstmate.
       const projectFilter = projectFilterOf(turn, services.captainPlaces.fromPhone());
-      await services.firstmate.converse({ ...prepareComposerTurn(turn), projectFilter });
+      const captainPlace = services.captainPlaces.place();
+      await services.firstmate.converse({
+        ...prepareComposerTurn(turn, services.captainPlaces.sourceComputer()),
+        projectFilter,
+        ...(captainPlace ? { captainPlace } : {}),
+      });
       return { ok: true as const };
     },
     "inf:conversation:take-back": ({ askId }) => services.firstmate.takeBack(askId),
@@ -328,9 +372,15 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
     "inf:task:steer": async (taskId, text, more) => {
       if (!isFeedbackRequest(text))
         return services.supervisor.steer.steerFromCrewmateTab(taskId, text, more);
-      await services.firstmate.converse(
-        prepareComposerTurn({ text, taskId, ...(more?.images ? { images: more.images } : {}) }),
-      );
+      const { images, files, attachedFiles } = more ?? {};
+      const captainPlace = services.captainPlaces.place();
+      await services.firstmate.converse({
+        ...prepareComposerTurn(
+          { text, taskId, images, files, attachedFiles },
+          services.captainPlaces.sourceComputer(),
+        ),
+        ...(captainPlace ? { captainPlace } : {}),
+      });
       return { ok: true as const };
     },
     "inf:task:interrupt": (taskId) => services.supervisor.steer.interruptFromCrewmateTab(taskId),
@@ -365,7 +415,7 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
 
     "inf:repos:list": () => services.repos.list(),
 
-    "inf:repos:setup": async (spec) => {
+    "inf:repos:setup": async (spec, accounts) => {
       try {
         const result = await services.repos.setup(spec);
         if (result.repo.kind === "personal")
@@ -379,7 +429,28 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
           });
         }
         if (result.created && spec.project) services.tasks.invalidatePresentation(); // the board's project names its repositories
-        return { ...result, repo: services.repos.get(result.repo.id) ?? result.repo };
+        const projectId =
+          result.created && !spec.project
+            ? services.repos.projectOf(result.repo.id)?.id
+            : undefined;
+        const accountAccessFailed = [];
+        if (projectId && accounts)
+          for (const account of accounts) {
+            try {
+              await services.computerPort.at(account.deviceId ?? null).signIns.set({
+                kind: "allow-new-project",
+                accountId: account.accountId,
+                projectId,
+              });
+            } catch {
+              accountAccessFailed.push(account);
+            }
+          }
+        return {
+          ...result,
+          repo: services.repos.get(result.repo.id) ?? result.repo,
+          ...(accountAccessFailed.length ? { accountAccessFailed } : {}),
+        };
       } catch (caught) {
         // A refused task key is checked before any clone, so it is never a sign-in.
         if (spec.kind === "clone" && !(caught instanceof ProjectKeyRefusal)) {
@@ -417,15 +488,9 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
     "inf:repos:move": (repoIds, target, expected) =>
       moveRepositories(services, repoIds, target, expected),
     "inf:repos:batch-answer": (repoId, answer) => services.batches.answerOrThrow(repoId, answer),
-    "inf:batches:list": () =>
-      batchesView({
-        repos: services.repos.list(),
-        projectOf: (repoId) => services.repos.projectOf(repoId)?.id,
-        place: (repo) => forgePlace(forgeOf(repo.origin)) ?? undefined,
-        reading: (repoId) => services.batches.checksReading(repoId),
-        ...batchTaskSources(services.tasks),
-        now: Date.now(),
-      }),
+    "inf:repos:batch-control": (repoId, control) =>
+      services.batches.controlOrThrow(repoId, control),
+    "inf:batches:list": () => batchesViewOf(services),
     "inf:repos:configure": async (repoId, changes) => {
       if (changes.contributionDestination !== undefined) {
         const { contributionDestination, ...rest } = changes;
@@ -469,6 +534,13 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
       }
     },
 
+    "inf:repos:apply-file-settings": async (repoId, commit) => {
+      await services.projectFiles.applySettings(repoId, commit);
+      const repo = services.repos.get(repoId);
+      if (!repo) throw new Error(`Unknown repo_id "${repoId}".`);
+      return repo;
+    },
+
     "inf:repos:offer-folder": (path) => services.projectSetups.offerFolder(path),
 
     // Where new projects go: refused folders throw their reason, which
@@ -485,6 +557,8 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
     "inf:devices:list": () => services.computers.list(),
     "inf:devices:invite": (request) => services.inviteDevice(request),
     "inf:devices:remove": (deviceId, when) => services.computers.remove(deviceId, when),
+    "inf:devices:own-name": () => services.devices.names.ownNames(services.ownComputerName),
+    "inf:devices:rename": (...a) => services.devices.rename(...a, services.ownComputerName),
     // Answered in `Computers.foldAsked`, which knows the window that asked.
     "inf:devices:fold": () => Promise.reject(new Error("Only a Mac's own window folds its entry.")),
     "inf:devices:keep": (deviceId) => services.computers.keep(deviceId),
@@ -576,45 +650,53 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
       }
     },
     // A computer that runs work signing in to its own subscriptions
-    // (docs/helper.md, "Its own sign-ins"). The answer is sent there once and
-    // kept nowhere here: no action line names this channel, so nothing trails it.
+    // (docs/helper.md, "Its own sign-ins"). The 18 action channels below are
+    // aliases of the unified `inf:accounts:*`, `inf:forges:*` and `inf:auth:*`
+    // handlers until the next major removes them (`computer-sign-in-channels`).
     "inf:devices:sign-ins": () => services.deviceSignIns.read(),
     "inf:devices:sign-in": (deviceId, providerId, type, accountId) =>
-      services.deviceSignIns.start(deviceId, providerId, type, accountId),
+      accountId
+        ? services.deviceSignIns.start(deviceId, providerId, type, accountId)
+        : (signInActions["inf:accounts:add"](providerId, type, { deviceId }) as Promise<{
+            signInId: string;
+          }>),
     "inf:devices:sign-in:answer": (signInId, promptId, value) =>
-      services.deviceSignIns.answer(signInId, promptId, value),
-    "inf:devices:sign-in:cancel": (signInId) => services.deviceSignIns.cancel(signInId),
+      replyAuthPrompt(promptId, value, signInId),
+    "inf:devices:sign-in:cancel": (signInId) => cancelAuth(signInId),
     "inf:devices:sign-out": (deviceId, accountId) =>
-      services.deviceSignIns.signOut(deviceId, accountId),
-    // Its own sign-in where projects live, for its clones and pushes: the
-    // device flow runs there, and nothing is typed (docs/forge.md).
+      accounts["inf:accounts:remove"](accountId, deviceId),
     "inf:devices:forge-sign-in": (deviceId, host) =>
-      services.deviceSignIns.startForge(deviceId, host),
+      signInActions["inf:forges:sign-in"](host, deviceId) as Promise<{ signInId: string }>,
     "inf:devices:forge-sign-in-cli": (deviceId, host) =>
-      services.deviceSignIns.forgeWithCli(deviceId, host),
-    "inf:devices:forge-sign-in-key": (...a) => services.deviceSignIns.forgeWithKey(...a),
-    "inf:devices:forge-sign-in-browser": (...a) => services.deviceSignIns.forgeBrowser(...a),
-    "inf:devices:forge-sign-out": (deviceId, host) =>
-      services.deviceSignIns.signOutForge(deviceId, host),
-    // The key rides connect once and is parsed out of the answer before it returns.
+      signInActions["inf:forges:sign-in-cli"](host, deviceId),
+    "inf:devices:forge-sign-in-key": (deviceId, input) =>
+      signInActions["inf:forges:sign-in-key"](input, deviceId),
+    "inf:devices:forge-sign-in-browser": (deviceId, input) =>
+      signInActions["inf:forges:sign-in-browser"](input, deviceId) as Promise<{
+        signInId: string;
+      }>,
+    "inf:devices:forge-sign-out": async (deviceId, host) => {
+      await signInActions["inf:forges:sign-out"](host, deviceId);
+      return { ok: true as const };
+    },
     "inf:devices:custom:address": (deviceId, baseUrl) =>
-      services.deviceSignIns.custom(deviceId, "inf:sign-ins:custom-address", [baseUrl]),
+      signInActions["inf:accounts:custom:address"](baseUrl, deviceId),
     "inf:devices:custom:profiles": (deviceId) =>
-      services.deviceSignIns.custom(deviceId, "inf:sign-ins:custom-profiles", []),
+      signInActions["inf:accounts:custom:profiles"](deviceId),
     "inf:devices:custom:review": (deviceId, baseUrl, mode, pem) =>
-      services.deviceSignIns.custom(deviceId, "inf:sign-ins:custom-review", [baseUrl, mode, pem]),
+      signInActions["inf:accounts:custom:review"](baseUrl, mode, pem, deviceId),
     "inf:devices:custom:connect": (deviceId, input) =>
-      services.deviceSignIns.custom(deviceId, "inf:sign-ins:custom-connect", [input]),
+      signInActions["inf:accounts:custom:connect"](input, deviceId),
     "inf:devices:custom:check": (deviceId, draftId, modelId) =>
-      services.deviceSignIns.custom(deviceId, "inf:sign-ins:custom-check", [draftId, modelId]),
+      signInActions["inf:accounts:custom:check"](draftId, modelId, deviceId),
     "inf:devices:custom:discover": (deviceId, draftId) =>
-      services.deviceSignIns.custom(deviceId, "inf:sign-ins:custom-discover", [draftId]),
+      signInActions["inf:accounts:custom:discover"](draftId, deviceId),
     "inf:devices:custom:cancel": (deviceId, draftId) =>
-      services.deviceSignIns.custom(deviceId, "inf:sign-ins:custom-cancel", [draftId]),
+      signInActions["inf:accounts:custom:cancel"](draftId, deviceId),
     "inf:devices:custom:save": (deviceId, draftId, paused) =>
-      services.deviceSignIns.custom(deviceId, "inf:sign-ins:custom-save", [draftId, paused]),
+      signInActions["inf:accounts:custom:save"](draftId, paused, deviceId),
     "inf:devices:custom:recheck": (deviceId, accountId) =>
-      services.deviceSignIns.custom(deviceId, "inf:sign-ins:custom-recheck", [accountId]),
+      signInActions["inf:accounts:custom:recheck"](accountId, deviceId),
 
     "inf:cards:list": () => services.supervisor.cards.ended.stack(),
 
@@ -873,6 +955,8 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
       services.activity.clear();
       services.knowledge?.purge();
       await services.personal.purge();
+      // The captain's purge answer on INF-8658: kept working files go with the tasks.
+      await services.keptFiles.removeAll();
       return { purgedTasks };
     },
 
@@ -885,6 +969,13 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
     // on this computer, and every other word stays (docs/task-retention.md,
     // "Words from outside").
     "inf:retention:delete-outside": () => services.savedOutsideData.deleteNow(),
+
+    // Keep a closed task's working files (docs/task-retention.md, "Keeping
+    // working files longer"): the row's view, its length and Remove.
+    "inf:retention:kept-files:get": () => services.keptFiles.view(),
+    "inf:retention:kept-files:set": (length) => services.keptFiles.setLength(length),
+    "inf:retention:kept-files:remove": () => services.keptFiles.removeAll(),
+    "inf:retention:kept-files:computers": () => services.keptFiles.computers(),
 
     // The Knowledge browser (docs/knowledge.md, "The browser") is available
     // in every build. Isolated callers without a service refuse each read
@@ -1018,8 +1109,14 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
     },
 
     // Opening Subscriptions reads the allowances only a press reads.
-    "inf:quota:opened": async () =>
-      (await services.allowanceOpened?.()) ?? services.quota.latest() ?? null,
+    "inf:quota:opened": async () => {
+      void services.deviceSignIns.readAllowance("opened");
+      return (await services.allowanceOpened?.()) ?? services.quota.latest() ?? null;
+    },
+
+    "inf:models:check": async (accountId) => ({
+      outcome: (await services.checkModels?.(accountId)) ?? "none",
+    }),
 
     "inf:quota:models": () => services.quota.latestModels() ?? null,
 
@@ -1206,102 +1303,15 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
 
     "inf:auth:providers": () => services.providerViews(),
 
-    "inf:accounts:custom:review": (baseUrl, mode, pem) =>
-      services.vault.customReview(baseUrl, mode, pem),
-    "inf:accounts:custom:address": (baseUrl) => services.vault.customAddress(baseUrl),
-    "inf:accounts:custom:connect": (input) => services.vault.customConnect(input),
     "inf:accounts:custom:prepare": (input) => services.vault.customPrepare(input),
-    "inf:accounts:custom:check": (draftId, modelId) => services.vault.customCheck(draftId, modelId),
-    "inf:accounts:custom:discover": (draftId) => services.vault.customDiscover(draftId),
-    "inf:accounts:custom:cancel": (draftId) => {
-      services.vault.customCancel(draftId);
-      return { ok: true as const };
-    },
-    "inf:accounts:custom:save": async (draftId, paused) => {
-      const replacement = services.vault.customReplacement(draftId);
-      if (
-        replacement &&
-        (services.supervisor.sessions.accountHasActiveTurns(replacement) ||
-          ((services.firstmate.boundAccount() ?? services.settings.getFirstmateAccount()) ===
-            replacement &&
-            services.firstmate.isBusy()))
-      )
-        throw new Error(
-          "Matching work is still running. Apply this checked replacement once it is idle.",
-        );
-      const record = await services.vault.customSave(draftId, paused);
-      // A connection approved from the file starts following it at once.
-      options.customApiFile?.reapply();
-      services.slots.reconcile();
-      services.firstRun.reconcile();
-      const view = services.vault.customViews().find((entry) => entry.accountId === record.id);
-      if (!view) throw new Error("This connection could not be saved.");
-      emit("inf:models:changed", { ok: true });
-      return view;
-    },
-    "inf:accounts:custom:recheck": async (accountId) => {
-      const view = await services.vault.customRecheck(accountId);
-      services.slots.reconcile();
-      services.firstRun.reconcile();
-      emit("inf:models:changed", { ok: true });
-      return view;
-    },
-    "inf:accounts:custom:profiles": () => services.vault.customProfiles(),
     "inf:accounts:custom:list": () => services.vault.customViews(),
     "inf:accounts:custom:file": () => customApiFile().view(),
     "inf:accounts:custom:file:set": (path) => customApiFile().set(path),
 
     "inf:accounts:list": () => services.vault.views(),
 
-    "inf:accounts:add": async (providerId, type, options) => {
-      const record = await stoppable((bridge) =>
-        services.vault.add(providerId, type, bridge, options ?? {}),
-      );
-      const views = await services.vault.views();
-      const added = views.find((view) => view.id === record.id);
-      if (!added) throw new Error("The account was not registered.");
-      services.slots.reconcile();
-      // Its own catalog, in the background: nothing waits on it.
-      void services.servedModels.refresh(record.id);
-      // The gate may just have closed: the first time, that is the welcome.
-      services.firstRun.reconcile();
-      // An account whose models are known without a catalog read, such as
-      // Antigravity's shipped list, changes the pickers now; no read will say so.
-      emit("inf:models:changed", { ok: true });
-      return added;
-    },
-
-    "inf:accounts:sign-in": async (accountId) => {
-      await stoppable((bridge) => services.vault.signIn(accountId, bridge));
-      void services.servedModels.refresh(accountId);
-      const view = (await services.vault.views()).find((entry) => entry.id === accountId);
-      if (!view) throw new Error("The account is no longer registered.");
-      services.firstRun.reconcile();
-      return view;
-    },
-
-    // One saved Codex reset (docs/codex-client.md): with `signIn`, Codex may
-    // sign in through the same prompts and links a sign-in uses.
-    "inf:accounts:use-saved-reset": (accountId, options) => {
-      const where = options?.deviceId ? { deviceId: options.deviceId } : {};
-      return options?.signIn
-        ? stoppable((bridge) => services.redeemSavedReset(accountId, { ...where, bridge }))
-        : services.redeemSavedReset(accountId, where);
-    },
-
-    // Use saved resets on their own (docs/quota.md): turning it on with
-    // `signIn` lets Codex sign in first through the prompts a sign-in uses.
-    "inf:accounts:use-saved-resets": async (accountId, on, options) => {
-      const where = options?.deviceId ? { deviceId: options.deviceId } : {};
-      if (on && options?.signIn)
-        await stoppable((bridge) =>
-          services.setUseSavedResets(accountId, on, { ...where, bridge }),
-        );
-      else await services.setUseSavedResets(accountId, on, where);
-      return { ok: true as const };
-    },
-
-    ...accountHandlers(services, emit),
+    ...signInActions,
+    ...accounts,
     ...resetHandlers(services, host),
 
     // The sign-ins where projects live (git integration PR 1.2): the
@@ -1311,25 +1321,7 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
 
     "inf:forges:list": () => services.forges.view(),
 
-    "inf:forges:sign-in": (host) => services.forges.signIn(host),
-
-    "inf:forges:sign-in-browser": (input) => services.forges.signInWithBrowser(input),
-    "inf:forges:sign-in-key": (input) => services.forges.signInWithKey(input),
-    "inf:forges:sign-in-cli": (address) => services.forges.signInWithCli(address),
-
-    "inf:forges:cancel": () => {
-      services.forges.cancel();
-      return services.forges.view();
-    },
-
     "inf:forges:changes": () => services.forgeChanges(),
-
-    "inf:forges:sign-out": async (host, deviceId) => {
-      // A computer that runs work's own sign-in there, for its clones and pushes.
-      if (deviceId) await services.deviceSignIns.signOutForge(deviceId, host);
-      else services.forges.signOut(host);
-      return services.forges.view();
-    },
 
     ...secretsHandlers(services),
     ...homeMoveHandlers(options.homeMove),
@@ -1337,9 +1329,9 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
     // Integrations (docs/integrations.md): Settings and app_change alike.
     "inf:integrations:list": () => services.integrations.view(),
     "inf:integrations:add": (server, how) =>
-      services.integrations.add("mcp", server, how?.signIn === true),
+      services.integrations.add("mcp", server, how?.signIn === true, how?.attempt),
     "inf:integrations:sign-in-again": (id) => services.integrations.signInAgain(id),
-    "inf:integrations:sign-in-page": () => services.integrations.openSignInPage(),
+    "inf:integrations:sign-in-page": (only) => services.integrations.openSignInPage(only?.attempt),
     "inf:integrations:sign-in": async (kind, consent) => {
       const signedIn = await services.integrations.signIn(kind, consent);
       // Adding the inbox turns its rule on with it (docs/integrations.md, "The inbox").
@@ -1353,8 +1345,8 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
       if (!options.signInReturns) throw new Error(SIGN_IN_RETURN_WORDS.gone);
       return options.signInReturns.deliver(id, address);
     },
-    "inf:integrations:sign-in-cancel": () => {
-      services.integrations.cancelSignIn();
+    "inf:integrations:sign-in-cancel": (only) => {
+      services.integrations.cancelSignIn(only?.attempt);
       return services.integrations.view();
     },
     "inf:integrations:inbox-link": () => {
@@ -1413,27 +1405,10 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
       return services.settings.getFirstmateAccount();
     },
 
-    "inf:auth:prompt-reply": (promptId, value) => {
-      const pending = pendingAuthPrompts.get(promptId);
-      if (pending) {
-        pendingAuthPrompts.delete(promptId);
-        if (value === null) {
-          pending.reject(new Error("Sign in cancelled"));
-        } else {
-          pending.resolve(value);
-        }
-      }
-      return { ok: true as const };
-    },
+    "inf:auth:prompt-reply": (promptId, value, signInId) =>
+      replyAuthPrompt(promptId, value, signInId),
 
-    "inf:auth:cancel": () => {
-      for (const controller of signInsRunning) controller.abort();
-      for (const [promptId, pending] of pendingAuthPrompts) {
-        pendingAuthPrompts.delete(promptId);
-        pending.reject(new Error("Sign in cancelled"));
-      }
-      return { ok: true as const };
-    },
+    "inf:auth:cancel": (signInId) => cancelAuth(signInId),
 
     "inf:observe:enabled": () => ({ enabled: services.observe.enabled }),
 
@@ -1443,75 +1418,11 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
 
     "inf:observe:live": (sessionId) => services.observe.live(sessionId),
 
-    "inf:automation:list": () => {
-      try {
-        lastRules = automationRulesOf(services);
-        return { state: "ready" as const, rules: lastRules };
-      } catch {
-        // Unreadable is never empty: the rules last read stay, marked so.
-        return { state: "unavailable" as const, reason: AUTOMATION_UNREADABLE, rules: lastRules };
-      }
-    },
-    "inf:automation:history": (id) => automationHistoryOf(services, id),
-    "inf:automation:preview": (spec) => ({ dates: services.scheduler.preview(spec) }),
-    // A new rule is a draft until the review's Turn on (`enable`).
-    // A linked rule taking its place in an event again answers once its
-    // first look did, as it stands then (docs/automation.md, "A rule that
-    // ends a hold"); every other save answers at once.
-    "inf:automation:save": async (rule) => {
-      const record = rule.id
-        ? services.scheduler.update(
-            rule.id,
-            {
-              name: rule.name,
-              spec: rule.spec,
-              prompt: rule.prompt,
-              projectId: rule.projectId ?? null,
-              ...(rule.reconnect === true ? { reconnect: true } : {}),
-              ...(rule.standingStarts ? { standingStarts: rule.standingStarts } : {}),
-            },
-            { enable: rule.enable === true, say },
-          )
-        : services.scheduler.create(rule.spec, rule.prompt, true, rule.name, rule.projectId, {
-            draft: rule.enable !== true,
-            ...(rule.standingStarts ? { standingStarts: rule.standingStarts } : {}),
-            say,
-          });
-      return automationRuleOf(services, await services.scheduler.armed(record));
-    },
-    "inf:automation:state": async (id, change) =>
-      automationRuleOf(
-        services,
-        change === "pause"
-          ? services.scheduler.pause(id, { say })
-          : await services.scheduler.armed(services.scheduler.resume(id, { say })),
-      ),
-    "inf:automation:notes": (id, versions) =>
-      (versions === "all"
-        ? services.scheduler.notesHistory(id)
-        : [services.scheduler.notes(id)].filter((notes) => notes !== undefined)
-      ).map((notes) => automationNotesOf(services, notes)),
-    // The captain's own edit or clear; a notes save makes no new revision.
-    "inf:automation:notes-save": (id, text) => {
-      const saved = services.scheduler.saveNotes(id, text, { by: "captain" }, { say });
-      return saved ? automationNotesOf(services, saved) : null;
-    },
-    "inf:automation:pause-all": () => ({ paused: services.scheduler.pauseAll({ say }) }),
-    "inf:automation:delete": (id) => {
-      services.scheduler.cancel(id, { say });
-      return { id };
-    },
-    "inf:automation:kept": () => services.keptRunning.list(),
-    "inf:automation:kept-check": (id) => services.keptRunning.check(id),
-    "inf:automation:kept-remove": (id) => services.keptRunning.remove(id, { say }),
-    // Its own feed line: after Forget it is the one place still naming a job that may run.
-    "inf:automation:kept-forget": (id) =>
-      services.keptRunning.forget(id, {
-        say: (text) => services.broadcastEvent({ type: "personalized", actor: "captain", text }),
-      }),
+    ...automationHandlers(services, say),
     "inf:usage:summary": (query) => services.usage.summary(query),
     "inf:usage:tasks": (query) => services.usage.tasks(query),
     "inf:usage:task-costs": (query) => services.usage.taskCosts(query),
+    "inf:usage:wrapped": (query) => services.usage.wrapped(query),
     "inf:usage:reporting": () => services.usage.reporting(),
 
     "inf:plugins:fetch": (call) => services.pluginFetch(call),
@@ -1575,6 +1486,8 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
     "inf:plugins:retry": (extensionId, options) => services.personal.retry(extensionId, options),
     "inf:plugins:update": (extensionId) => services.personal.askUpdate(extensionId),
     "inf:plugins:ask-firstmate": (extensionId) => services.personal.askFirstmate(extensionId),
+    "inf:plugins:off-panels": () => services.personal.offPanels(),
+    "inf:plugins:remove": (extensionId, source) => services.removePanel(extensionId, source),
     "inf:plugins:integrations": (extensionId, request, options) =>
       services.personal.integrationsRequest(extensionId, request, options),
     "inf:plugins:ask-again": (extensionId, integration, action) =>
@@ -1583,7 +1496,9 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
     "inf:plugins:settings:change": (extensionId, action, value) =>
       panelChange(
         outer,
-        (id, name) => services.personal.changeGrant(id, name),
+        (id, name) =>
+          appPanelChangeGrant(appPanelGatesOf(services), id, name) ??
+          services.personal.changeGrant(id, name),
         extensionId,
         action,
         value,

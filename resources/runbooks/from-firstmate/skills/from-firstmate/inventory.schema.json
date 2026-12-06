@@ -1,0 +1,77 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "What a survey of a kunchenguid/firstmate home found",
+  "type": "object",
+  "required": ["homes", "projects", "notReached"],
+  "additionalProperties": false,
+  "properties": {
+    "homes": {
+      "description": "Every home read or named: the first, then each second mate's.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["path", "role", "reached"],
+        "additionalProperties": false,
+        "properties": {
+          "path": { "type": "string" },
+          "role": { "enum": ["first", "secondmate"] },
+          "id": { "type": "string" },
+          "host": { "type": "string", "description": "The SSH alias of a home on another computer." },
+          "scope": { "type": "string" },
+          "reached": { "type": "boolean" },
+          "version": { "type": "string", "description": "The code root's short commit and its date." },
+          "running": { "type": "boolean" },
+          "readAt": { "type": "string", "format": "date-time" }
+        }
+      }
+    },
+    "projects": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["name", "folder", "posture", "landing", "delivery", "autonomy", "rigor"],
+        "additionalProperties": false,
+        "properties": {
+          "name": { "type": "string" },
+          "folder": { "type": "string" },
+          "origin": { "type": ["string", "null"] },
+          "posture": { "type": "string", "description": "The registry bracket as written, or 'none'." },
+          "already": { "type": "string", "description": "Its key in Infinitary when it is already a project." },
+          "landing": { "enum": ["clone", "link", "leave-out"] },
+          "delivery": { "enum": ["direct-pr", "local-only"] },
+          "autonomy": { "type": "boolean" },
+          "rigor": { "enum": ["quick", "standard", "reviewed"] },
+          "runsOn": { "type": ["string", "null"] },
+          "onlyHere": {
+            "description": "Work that exists only in this clone or its worktrees.",
+            "type": "array",
+            "items": { "type": "string" }
+          },
+          "line": { "type": "string", "description": "The one line the captain sees beside it." }
+        }
+      }
+    },
+    "queued": { "type": "integer", "minimum": 0 },
+    "held": { "type": "integer", "minimum": 0 },
+    "inFlight": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "project", "branch"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "type": "string" },
+          "project": { "type": "string" },
+          "branch": { "type": "string" },
+          "pullRequest": { "type": "string" },
+          "onOrigin": { "type": "boolean" }
+        }
+      }
+    },
+    "notReached": {
+      "description": "Each thing the survey could not read, and why.",
+      "type": "array",
+      "items": { "type": "string" }
+    }
+  }
+}

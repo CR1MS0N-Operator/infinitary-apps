@@ -69,3 +69,29 @@ export function useChoiceAttachmentsHome(): boolean {
   }, [view]);
   return homeTakesChoiceAttachments(view, changes);
 }
+
+/**
+ * The Crewmate tab's box takes pictures and files only where its home reads them
+ * (`crewmate-tab-files.md`): an older home would drop the files and refuse a line of pictures alone.
+ */
+export function useCrewmateFilesHome(): boolean {
+  const view = useShellStore((s) => s.thisMac?.role === "view");
+  // Read again each time the link to the home comes back: it may be another version now.
+  const linkBack = useShellStore((s) => s.thisMac?.linkBack ?? 0);
+  const [available, setAvailable] = useState(false);
+  // biome-ignore lint/correctness/useExhaustiveDependencies: linkBack is the trigger to read again, not a value read.
+  useEffect(() => {
+    if (!view) return;
+    let live = true;
+    void window.infinitary.app
+      .healthcheck()
+      .then((home) => {
+        if (live) setAvailable(home.changes?.includes("crewmate-tab-files") ?? false);
+      })
+      .catch(() => {});
+    return () => {
+      live = false;
+    };
+  }, [view, linkBack]);
+  return !view || available;
+}

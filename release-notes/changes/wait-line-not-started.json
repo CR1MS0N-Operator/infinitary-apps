@@ -1,0 +1,21 @@
+{
+  "entries": [
+    {
+      "id": "wait-line-not-started",
+      "kind": "improvement",
+      "area": "tasks",
+      "title": "A task waiting on work nobody has started says so",
+      "body": "When a task waits on another task that has not started yet, its wait line now reads \"(not started)\" after that task, as it already read \"(dropped)\" for a dropped one. Your first mate reads the same mark, so it can start that work or ask you instead of waiting on something that would never finish by itself.",
+      "picture": {
+        "dark": "wait-line-not-started-dark.webp",
+        "light": "wait-line-not-started-light.webp",
+        "alt": "A queued task on the board whose wait line reads Queued, SCR-1 (not started)"
+      },
+      "noDocsSite": "No docs site page describes the words of a queued task's wait line.",
+      "provenance": {
+        "origin": "change"
+      }
+    }
+  ],
+  "exclusions": []
+}

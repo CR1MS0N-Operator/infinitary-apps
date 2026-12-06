@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "view-files-journey-any-file",
+      "reason": "Tests only: the journey for files given on a computer controlling another one now expects any file up to 25 MB to become a chip and go with the message, and a file over 25 MB to be refused with the 25 MB line, as the change in the same batch that lets a view send any file made on purpose. The app does not change."
+    }
+  ]
+}

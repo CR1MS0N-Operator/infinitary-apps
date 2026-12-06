@@ -1,0 +1,19 @@
+{
+  "entries": [
+    {
+      "id": "usage-task-sort",
+      "kind": "feature",
+      "area": "subscriptions",
+      "title": "Find the highest-cost tasks in Usage",
+      "body": "In Recent tasks, choose Newest or Highest cost to change the order. See more keeps adding the next ten tasks in the order you chose.",
+      "picture": {
+        "dark": "usage-task-sort-dark.webp",
+        "light": "usage-task-sort-light.webp",
+        "alt": "Recent tasks in Usage with the Sort picker set to Highest cost"
+      },
+      "docsSite": ["subscriptions-and-quota"],
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

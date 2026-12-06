@@ -11,8 +11,9 @@ import { LOCAL_CONTEXT_RESERVE } from "../../src/core/pi/ollamaStream";
  * Each budget is derived from the smallest local window; only the captain
  * raises one, when a trim finds that what every task needs no longer fits.
  * The captain raised the first mate's by half when the first trim under
- * "How a trim works" found its always-needed rules over the budget, and kept
- * a crewmate's.
+ * "How a trim works" found its always-needed rules over the budget, and a
+ * crewmate's by 4,096 tokens when the trim after the per-task notes were
+ * counted stopped at moves of conditional text the captain did not pick.
  * INF-2930's plan, which the captain approved ("fail only if we exceed budget
  * by a lot (say 50%), and anything lower than that result in a follow up trim
  * task not blocking release"), gives it two lines: the tests fail past the
@@ -25,11 +26,14 @@ import { LOCAL_CONTEXT_RESERVE } from "../../src/core/pi/ollamaStream";
 const WINDOW_AFTER_RESERVE = OLLAMA_MIN_CONTEXT - LOCAL_CONTEXT_RESERVE;
 
 /**
- * A crewmate's budget: the conversation is promised at least as much room as
- * the fixed part takes, so it is half of what the window leaves after the
- * reserve.
+ * A crewmate's budget before the raise: the conversation is promised at least
+ * as much room as the fixed part takes, so it is half of what the window
+ * leaves after the reserve, which is 26,624.
  */
-export const CREWMATE_BUDGET = WINDOW_AFTER_RESERVE / 2;
+const CREWMATE_DERIVED_BUDGET = WINDOW_AFTER_RESERVE / 2;
+
+/** The captain's raise of a crewmate's budget, by 4,096 tokens, to 30,720. */
+export const CREWMATE_BUDGET = CREWMATE_DERIVED_BUDGET + 4_096;
 
 /**
  * The first mate's budget before the raise: the window less ten status
@@ -48,8 +52,10 @@ export const FIRSTMATE_PROMISED_CONVERSATION = WINDOW_AFTER_RESERVE - FIRSTMATE_
 const HARD_LINE_FACTOR = 1.5;
 
 /**
- * A raised budget's hard line sits a quarter over it, as the approved plan's
- * raise said, so the smallest local window keeps room for a conversation.
+ * The first mate's raised budget's hard line sits a quarter over it, as the
+ * approved plan's raise said, so the smallest local window keeps room for a
+ * conversation. A crewmate's raised budget keeps the one-and-a-half hard line
+ * the captain's raise stated.
  */
 export const RAISED_HARD_LINE_FACTOR = 1.25;
 
@@ -69,7 +75,7 @@ export function roomAtHardLine(budget: number, factor = HARD_LINE_FACTOR): numbe
   return WINDOW_AFTER_RESERVE - hardLine(budget, factor);
 }
 
-type Counted = { systemPrompt: string; tools: unknown };
+type Counted = { systemPrompt: string; tools: unknown; commandHelp?: unknown };
 
 /** Each fixed part counted since the last `overLine`, while `SERVED_TEXT_OUT` is set. */
 const counted: Counted[] = [];
@@ -77,7 +83,11 @@ const counted: Counted[] = [];
 /** The app's own count of a fixed part (`localInputFits`): characters / 4. */
 export function fixedTokens(context: Counted): number {
   if (process.env.SERVED_TEXT_OUT)
-    counted.push({ systemPrompt: context.systemPrompt, tools: context.tools });
+    counted.push({
+      systemPrompt: context.systemPrompt,
+      tools: context.tools,
+      ...(context.commandHelp ? { commandHelp: context.commandHelp } : {}),
+    });
   return Math.ceil((context.systemPrompt.length + JSON.stringify(context.tools).length) / 4);
 }
 

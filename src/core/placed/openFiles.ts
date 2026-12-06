@@ -20,7 +20,7 @@ const exec = promisify(execFile);
  */
 export async function readLsof(
   select: readonly string[],
-  options: { timeoutMs: number; maxBuffer?: number },
+  options: { timeoutMs: number; maxBuffer?: number; requireComplete?: boolean },
 ): Promise<string | null> {
   try {
     // `-b` keeps lsof off the kernel calls that can block on a stuck mount,
@@ -34,7 +34,8 @@ export async function readLsof(
     return stdout;
   } catch (caught) {
     const failed = caught as { stdout?: unknown; code?: unknown; killed?: boolean };
-    return failed.code === 1 &&
+    return !options.requireComplete &&
+      failed.code === 1 &&
       failed.killed !== true &&
       typeof failed.stdout === "string" &&
       failed.stdout.length > 0

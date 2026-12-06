@@ -1,4 +1,4 @@
-import { fileSizeWords } from "@shared/attachments";
+import type { AttachedFile } from "@shared/attachments";
 import { markNumbers, placeKey, queuedNotesWords, sendNotesLabel } from "@shared/cardNotes";
 import {
   CARD_CHAT_LABEL,
@@ -54,12 +54,13 @@ import {
 } from "../design/core/FileControls";
 import { installedBindings } from "../design/core/installedKeys";
 import { TypingMark } from "../design/core/TypingMark";
-import { DictationMark, PastedTextChip } from "../design/voice/VoiceInput";
+import { AttachedFileChip, DictationMark, PastedTextChip } from "../design/voice/VoiceInput";
 import { isCardOverlayPage } from "../overlay/overlayPage";
-import { AnnotationControls, NO_NOTES, NoteAnchor, QueuedNotes } from "./AnnotationControls";
+import { AnnotationPopovers, NO_NOTES, NoteAnchor, QueuedNotes } from "./AnnotationControls";
 import { FOLLOW_SLACK_PX } from "./CrewmateView";
 import { LinkedText } from "./LinkedText";
 import type { CollectAnswers } from "./PrototypeBody";
+import { ReplyPictureChips } from "./ReplyPictureChips";
 import { RevisionLinks } from "./RevisionNavigation";
 import { useMessageEntrance, useWorkingEntrance } from "./SurfaceReveal";
 import {
@@ -79,6 +80,7 @@ import { SentRows } from "./SentRows";
 
 /** Shared empty list so the reply-image selector is referentially stable. */
 const NO_REPLY_PASTES: PastedText[] = [];
+const NO_REPLY_FILES: AttachedFile[] = [];
 const NO_REPLY_IMAGES: ImageAttachment[] = [];
 
 /**
@@ -122,6 +124,33 @@ const WHO: Record<CardMessageWho, { label: string; color: string }> = {
     color: "var(--fg-3)",
   },
 };
+
+/**
+ * A thread row's two columns. The who column is as wide as the longest who
+ * in the window's language, at least 34px, and the same on every row so the
+ * words line up: "tripulante" in Spanish is ten mono characters, twice the
+ * 34px English fits.
+ */
+const ROW_COLUMNS = "minmax(34px, max-content) minmax(0,1fr)";
+
+/**
+ * A row's who, carrying every who of the language in a hidden `::after`
+ * (`cardThread.css`) that sizes its column. Generated content stays out of
+ * the row's text, so a find, a copy or a read of the row sees one who.
+ */
+function WhoCell({ who, color }: { who: CardMessageWho; color: string }) {
+  return (
+    <span
+      data-thread-who=""
+      data-thread-who-sizes={Object.values(WHO)
+        .map((each) => each.label)
+        .join("\n")}
+      style={{ fontFamily: "var(--font-mono)", fontSize: "var(--text-xs)", color, paddingTop: 1 }}
+    >
+      {WHO[who].label}
+    </span>
+  );
+}
 
 function timeOf(at: number): string {
   return formatTime(at, { hour: "2-digit", minute: "2-digit" });
@@ -170,9 +199,10 @@ const fieldIn = (from: Element, cardId: string) =>
 
 /**
  * Chat (INF-924): the quiet button that sends the card's field as a reply,
- * at the right edge of the card's choices, or beside the field at the
- * thread's foot. It never closes the card and takes no number key; it shows
- * ⏎, which does the same from the field, and lights once there is something
+ * at the right edge of the card's choices, after the default, wherever they
+ * sit (INF-9039), or alone at the right edge of a row under a thread's field
+ * with no choices under it. It never closes the card and takes no number
+ * key; it shows ⏎, which does the same from the field, and lights once there is something
  * to send. With nothing to send it puts the caret in the field. While notes
  * wait it reads Send 2 notes as the primary button (INF-3786), so the send is
  * named; the notes and the field's words still leave as one reply.
@@ -196,12 +226,18 @@ export function ChatButton({
   const draft = useShellStore((s) => s.replyDrafts[cardId] ?? "");
   const images = useShellStore((s) => s.replyImages[cardId] ?? NO_REPLY_IMAGES);
   const pastes = useShellStore((s) => s.replyPastes[cardId] ?? NO_REPLY_PASTES);
+  const attachedFiles = useShellStore((s) => s.replyFiles[cardId] ?? NO_REPLY_FILES);
   const sending = useShellStore((s) => s.sendingReplies[cardId] === true);
   const sendReply = useShellStore((s) => s.sendReply);
   const length = composeTurnText(draft, []).length;
   const over = limitBand(length, CARD_REPLY_MAX_CHARS) === "over";
   const notes = useShellStore((s) => s.replyNotes[cardId] ?? NO_NOTES);
-  const something = length > 0 || images.length > 0 || pastes.length > 0 || notes.length > 0;
+  const something =
+    length > 0 ||
+    images.length > 0 ||
+    pastes.length > 0 ||
+    attachedFiles.length > 0 ||
+    notes.length > 0;
   const lit = something && !over;
   const naming = notes.length > 0;
   if (onOpen)
@@ -305,17 +341,21 @@ export function ReplyRow({
   cardId,
   placeholder = m.cardReplyHint(),
   inThread,
+  chat,
   lead,
   collect,
   onScrollCard,
 }: {
   cardId: string;
   placeholder?: string;
-  /**
-   * Inside the thread column, with its own Chat beside the field; above the
-   * card's choices, Chat sits at the right edge of their row instead.
-   */
+  /** Inside the thread column, at its foot. */
   inThread?: boolean;
+  /**
+   * No choices come under the field, as in a thread beside masked fields or
+   * a request docked beside a page: Chat sits alone at the right edge of a
+   * row under it. Elsewhere Chat ends the card's choices (`StackedCard`).
+   */
+  chat?: boolean;
   /** What sits between the hairline and the field: a collapsed thread's latest line. */
   lead?: ReactNode;
   collect?: CollectAnswers;
@@ -324,6 +364,8 @@ export function ReplyRow({
   const pastes = useShellStore((s) => s.replyPastes[cardId] ?? NO_REPLY_PASTES);
   const attachPaste = useShellStore((s) => s.attachReplyPaste);
   const removePaste = useShellStore((s) => s.removeReplyPaste);
+  const attachedFiles = useShellStore((s) => s.replyFiles[cardId] ?? NO_REPLY_FILES);
+  const removeAttachedFile = useShellStore((s) => s.removeReplyFile);
   const draft = useShellStore((s) => s.replyDrafts[cardId] ?? "");
   const images = useShellStore((s) => s.replyImages[cardId] ?? NO_REPLY_IMAGES);
   const sending = useShellStore((s) => s.sendingReplies[cardId] === true);
@@ -340,7 +382,8 @@ export function ReplyRow({
   const maximized = useContext(CardSizeContext)?.maximized === true;
   const typingMark = useTypingMark(maximized && !focus);
   const markId = useId();
-  const showMark = typingMark !== undefined && !sending;
+  // An empty reply shows its own key instead, as the main message shows its placeholder.
+  const showMark = typingMark !== undefined && draft !== "" && !sending;
   const field = useRef<HTMLTextAreaElement | null>(null);
   // The dictation key writes here while the field has focus (docs/composer.md, "Voice").
   const dictation = useDictationField(
@@ -376,7 +419,11 @@ export function ReplyRow({
     !sending &&
     !over &&
     !preparing &&
-    (length > 0 || images.length > 0 || pastes.length > 0 || notes.length > 0);
+    (length > 0 ||
+      images.length > 0 ||
+      pastes.length > 0 ||
+      attachedFiles.length > 0 ||
+      notes.length > 0);
   return (
     <div
       data-card-reply={cardId}
@@ -392,7 +439,7 @@ export function ReplyRow({
     >
       {lead}
       {!inThread && <QueuedNotes cardId={cardId} />}
-      {(pastes.length > 0 || preparing) && (
+      {(pastes.length > 0 || attachedFiles.length > 0 || preparing) && (
         <div style={{ display: "flex", gap: "var(--space-2)", overflowX: "auto" }}>
           {pastes.map((paste) => (
             <PastedTextChip
@@ -401,90 +448,29 @@ export function ReplyRow({
               onRemove={() => removePaste(cardId, paste.id)}
             />
           ))}
+          {attachedFiles.map((file) => (
+            <AttachedFileChip
+              key={file.id}
+              file={file}
+              onRemove={() => removeAttachedFile(cardId, file.id)}
+            />
+          ))}
           {files && <PendingFileChips intake={files} />}
         </div>
       )}
-      {images.length > 0 && (
-        <div style={{ display: "flex", gap: "var(--space-2)", overflowX: "auto" }}>
-          {images.map((image) => (
-            <div
-              key={image.id}
-              data-card-reply-picture=""
-              style={{
-                display: "flex",
-                flex: "0 0 auto",
-                alignItems: "center",
-                gap: "var(--space-1)",
-                padding: "var(--space-1)",
-                borderRadius: "var(--radius-s)",
-                background: "var(--bg-2)",
-                border: "1px solid var(--line-1)",
-              }}
-            >
-              <img
-                src={image.preview}
-                alt=""
-                style={{
-                  width: "var(--space-6)",
-                  height: "var(--space-6)",
-                  objectFit: "cover",
-                  borderRadius: "var(--radius-xs)",
-                }}
-              />
-              {image.name && (
-                <span style={{ display: "flex", flexDirection: "column", minWidth: 0 }}>
-                  <span
-                    style={{
-                      maxWidth: "calc(2 * var(--space-9))",
-                      overflow: "hidden",
-                      textOverflow: "ellipsis",
-                      whiteSpace: "nowrap",
-                      color: "var(--fg-1)",
-                    }}
-                  >
-                    {image.name}
-                  </span>
-                  <span style={{ color: "var(--fg-3)", whiteSpace: "nowrap" }}>
-                    {fileSizeWords(Math.floor((image.data.length * 3) / 4))}
-                  </span>
-                </span>
-              )}
-              <IconButton
-                label={
-                  image.name
-                    ? m.cardThreadRemoveNamed({ name: image.name })
-                    : m.cardThreadRemovePicture()
-                }
-                size={20}
-                disabled={sending}
-                onClick={() => removeReplyImage(cardId, image.id)}
-              >
-                ×
-              </IconButton>
-            </div>
-          ))}
-        </div>
-      )}
-      <div
-        style={
-          {
-            display: "flex",
-            gap: "var(--space-2)",
-            alignItems: "flex-end",
-            // The field's last line, where the controls at both ends centre:
-            // `--reply-height` plus the field's own 2px above and below it.
-            "--reply-line": "calc(var(--reply-height) + 4px)",
-          } as CSSProperties
-        }
-      >
-        <AnnotationControls cardId={cardId} collect={collect} />
+      <ReplyPictureChips
+        images={images}
+        sending={sending}
+        onRemove={(id) => removeReplyImage(cardId, id)}
+      />
+      <div style={{ display: "flex" }}>
         <div
           className="inf-reply-pill"
           style={{
             position: "relative",
             display: "flex",
             alignItems: "center",
-            gap: showMark ? "var(--space-2)" : undefined,
+            gap: "var(--space-2)",
             flex: 1,
             minWidth: 0,
             boxSizing: "border-box",
@@ -523,6 +509,19 @@ export function ReplyRow({
               >
                 {replyKeys.keys}
               </span>
+            </span>
+          )}
+          {files && (
+            // Inside the field at its left end, as the main message box holds it;
+            // held to the line's height, so the one-line pill never grows.
+            <span
+              style={{
+                display: "flex",
+                margin: "calc(-1 * var(--space-1)) 0",
+                marginInlineStart: "calc(-1 * var(--space-2))",
+              }}
+            >
+              <AddFilesButton intake={files} size={28} label={m.cardThreadAddFiles()} />
             </span>
           )}
           <ComposerField
@@ -576,24 +575,6 @@ export function ReplyRow({
           />
           {showMark && <TypingMark id={markId} keys={typingMark ?? null} />}
         </div>
-        {/* Centred on the field's last line, at every height. */}
-        <span
-          style={{
-            display: "flex",
-            alignItems: "center",
-            gap: "var(--space-1)",
-            height: "var(--reply-line)",
-          }}
-        >
-          {files && <AddFilesButton intake={files} size={28} label={m.cardThreadAddFiles()} />}
-          {inThread && (
-            <ChatButton
-              cardId={cardId}
-              collect={collect}
-              focusField={() => field.current?.focus()}
-            />
-          )}
-        </span>
       </div>
       <DictationMark
         recording={dictation.recording}
@@ -630,6 +611,12 @@ export function ReplyRow({
           {error}
         </p>
       )}
+      {chat && (
+        <div data-card-chat-row="" style={{ display: "flex", justifyContent: "flex-end" }}>
+          <ChatButton cardId={cardId} collect={collect} focusField={() => field.current?.focus()} />
+        </div>
+      )}
+      <AnnotationPopovers cardId={cardId} collect={collect} />
     </div>
   );
 }
@@ -857,16 +844,14 @@ function EndedLine({ card }: { card: Pick<Card, "id" | "ended" | "lifecycleId" |
       data-thread-ended=""
       style={{
         display: "grid",
-        gridTemplateColumns: "34px minmax(0,1fr)",
+        gridTemplateColumns: ROW_COLUMNS,
         gap: 8,
         fontSize: "var(--text-xs)",
         lineHeight: "var(--leading-body)",
         color: "var(--fg-3)",
       }}
     >
-      <span style={{ fontFamily: "var(--font-mono)", fontSize: "var(--text-xs)", paddingTop: 1 }}>
-        {WHO.host.label}
-      </span>
+      <WhoCell who="host" color="var(--fg-3)" />
       <div
         style={{
           minWidth: 0,
@@ -1278,23 +1263,14 @@ function Message({ message }: { message: CardMessage }) {
       data-stage-reveal={reveal ? "entrance" : "static"}
       style={{
         display: "grid",
-        gridTemplateColumns: "34px minmax(0,1fr)",
+        gridTemplateColumns: ROW_COLUMNS,
         gap: 8,
         fontSize: host ? "var(--text-xs)" : "var(--text-sm)",
         lineHeight: "var(--leading-body)",
         color: host ? "var(--fg-3)" : "var(--fg-1)",
       }}
     >
-      <span
-        style={{
-          fontFamily: "var(--font-mono)",
-          fontSize: "var(--text-xs)",
-          color: host ? "var(--fg-3)" : who.color,
-          paddingTop: 1,
-        }}
-      >
-        {who.label}
-      </span>
+      <WhoCell who={message.who} color={host ? "var(--fg-3)" : who.color} />
       <div
         style={{
           minWidth: 0,

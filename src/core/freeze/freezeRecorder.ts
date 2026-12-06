@@ -70,6 +70,7 @@ const speedSchema = z.object({
  */
 const stepSchema = z.object({
   running: z.string().optional(),
+  triggers: z.array(z.string()).optional(),
   unsettled: z.array(z.string()).optional(),
   // The steps that ran in a completed stall, by name: their runs, and their
   // own time and processor time less that of steps inside them, most first.
@@ -81,9 +82,31 @@ const stepSchema = z.object({
         runs: z.number().int().positive(),
         ms: z.number().nonnegative(),
         cpuMs: z.number().nonnegative(),
+        triggers: z.array(z.string()).optional(),
       }),
     )
     .optional(),
+});
+
+/** macOS QoS band derived from the core's Mach scheduling priority. */
+export const qosClassSchema = z.enum([
+  "user-interactive",
+  "user-initiated",
+  "default",
+  "utility",
+  "background",
+  "maintenance",
+]);
+
+/** System load average, process scheduling priority/QoS, and on-CPU share for a stall. */
+const schedulingSchema = z.object({
+  loadAvg: z
+    .tuple([z.number().nonnegative(), z.number().nonnegative(), z.number().nonnegative()])
+    .optional(),
+  priority: z.number().int().optional(),
+  nice: z.number().int().optional(),
+  qos: qosClassSchema.optional(),
+  cpuShare: z.number().nonnegative().optional(),
 });
 
 /**
@@ -165,6 +188,10 @@ export const freezeLineSchema = z.object({
   gc: gcSchema.optional(),
   // Optional for old records, hosts the watchdog cannot read, and stalls before its first reading.
   system: systemMemorySchema.optional(),
+  // Optional for old records and hosts where scheduling/load readings are unavailable.
+  scheduling: schedulingSchema.optional(),
+  // Optional for old records and recorders without a task-write counter.
+  taskWrites: z.number().int().nonnegative().optional(),
 });
 export type FreezeLine = z.infer<typeof freezeLineSchema>;
 
@@ -184,6 +211,7 @@ export const freezeIncidentSchema = z.union([
     step: stepSchema.optional(),
     sleep: sleepSchema.optional(),
     system: systemMemorySchema.optional(),
+    scheduling: schedulingSchema.optional(),
   }),
 ]);
 export type FreezeIncident = z.infer<typeof freezeIncidentSchema>;
@@ -293,6 +321,8 @@ export class FreezeRecorder {
       memory?: { recordPath: string; footprint?: () => Promise<number | null> };
       /** The environment of the watchdog's system memory reading (`hostEnv()`). */
       childEnv?: NodeJS.ProcessEnv;
+      /** Monotonic counter of committed task writes, read on each heartbeat to count writes per stall. */
+      taskWrites?: () => number;
     },
   ) {
     this.memory = options.memory
@@ -382,6 +412,7 @@ export class FreezeRecorder {
     // WINDOW_READ_BEATS; the watchdog notes them at a pause. The stamp is
     // taken first, so a stall's length is the gap between two beats' starts.
     const windowState = this.options.windowState;
+    const taskWrites = this.options.taskWrites;
     let beats = 0;
     let shown: WindowState | undefined;
     this.collections = new GCProfiler();
@@ -396,11 +427,13 @@ export class FreezeRecorder {
         const now = windowState();
         if (now !== shown) window = shown = now;
       }
+      const writes = taskWrites ? taskWrites() : undefined;
       worker.postMessage({
         at,
         probeNs,
         ...(window ? { window } : {}),
         ...(gc ? { gc } : {}),
+        ...(writes !== undefined ? { taskWrites: writes } : {}),
         cpu: process.threadCpuUsage(),
       });
     };

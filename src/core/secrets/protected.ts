@@ -216,7 +216,9 @@ export class ProtectedSecrets implements SecretsBackend {
    * "Secrets in a move"): the move and the lock it may seal to, held only
    * here and spent by the first seal that asks, whatever it names.
    */
-  private movePass: { move: string; lock: { device: string; key: string } } | undefined;
+  private movePass:
+    | { move: string; lock: { device: string; key: string; pq?: string } }
+    | undefined;
 
   private constructor(
     private readonly options: ProtectedSecretsOptions,
@@ -1489,7 +1491,7 @@ export class ProtectedSecrets implements SecretsBackend {
    */
   async confirmMove(
     move: string,
-    lock: { device: string; key: string },
+    lock: { device: string; key: string; pq?: string },
     reason: string,
   ): Promise<"confirmed" | "refused" | "unavailable"> {
     this.movePass = undefined;
@@ -1504,7 +1506,10 @@ export class ProtectedSecrets implements SecretsBackend {
       /* A failed or cancelled confirmation gives no pass. */
     }
     if (!confirmed) return "refused";
-    this.movePass = { move, lock: { device: lock.device, key: lock.key } };
+    this.movePass = {
+      move,
+      lock: { device: lock.device, key: lock.key, ...(lock.pq ? { pq: lock.pq } : {}) },
+    };
     return "confirmed";
   }
 

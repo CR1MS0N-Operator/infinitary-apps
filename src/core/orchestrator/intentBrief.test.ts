@@ -509,6 +509,158 @@ describe("renderReviewBrief (delivery rigor phase 2, review-before-PR)", () => {
     );
   });
 
+  // INF-4201 piece 2 (the captain's approved plan): a reviewer reads the record's current
+  // entries and a count of its history, which made up most of a long record's bytes.
+  describe("the assigned live-validation record", () => {
+    const HEAD = facts.headSha;
+    const scenario = (signal: string) => ({
+      id: "off-inventory",
+      source: "Approved off-mode list in Settings, General",
+      importance: "required" as const,
+      action: "Open the list with panels switched off and in safe mode.",
+      expected: "Own and added titles appear without any custom panel starting.",
+      adverse: "Include a panel that cannot compile.",
+      environment: "Isolated Electron with a disposable workspace",
+      signal,
+      boundary: "Electron Settings, IPC and the core panel inventory",
+    });
+    const first = scenario("Titles appear and the runtime snapshot stays empty.");
+    const current = scenario(
+      "Titles appear, the runtime snapshot stays empty and the compile cache is unchanged.",
+    );
+    const review = (revision: number, at: number) => ({
+      kind: "review" as const,
+      head: HEAD,
+      revision,
+      code: "findings" as const,
+      findings: [
+        {
+          id: `empty-snapshot-${revision}`,
+          severity: "warning" as const,
+          text: "An empty snapshot does not show that compilation never started.",
+          action: "auto-fix" as const,
+        },
+      ],
+      coverage: "missing" as const,
+      coverageReason: "Proof runs after the code passes.",
+      effects: [],
+      omitted: [],
+      verdict: "inconclusive" as const,
+      reason: "Proof runs after the code passes.",
+      reviewer: "INF-77",
+      scenarioRevision: 3,
+      at,
+    });
+    const run = {
+      kind: "run" as const,
+      id: "off-panel-live-1",
+      head: HEAD,
+      scenarioRevision: 3,
+      revision: 1,
+      deviceId: null,
+      at: 40,
+      completion: "complete" as const,
+      verdict: "go" as const,
+      reason: "The manual-off leg passed.",
+      observations: [
+        {
+          scenario: "off-inventory",
+          result: "pass" as const,
+          live: true,
+          actual: "General listed six own panels with no custom panel mounted.",
+          evidence: ["manual-log"],
+          standIns: ["Disposable panels in an isolated Electron home"],
+          unproven: [],
+          attempted: [],
+        },
+      ],
+      evidence: [],
+    };
+    const permission = {
+      request: {
+        kind: "check" as const,
+        id: "electron-off-run",
+        head: HEAD,
+        scenario: "off-inventory",
+      },
+      scenario: first,
+      state: "approved" as const,
+      at: 12,
+    };
+    const latest = { ...review(1, 50), code: "clear" as const, findings: [] };
+    const record = {
+      stateRevision: 24,
+      scenarioRevision: 3,
+      scenarios: [current],
+      plans: [
+        {
+          revision: 1,
+          reason: "Approved piece B of the panel-removal plan.",
+          scenarios: [first],
+          at: 1,
+        },
+        {
+          revision: 2,
+          reason: "The review asked for the compile cache.",
+          scenarios: [current],
+          at: 20,
+        },
+        { revision: 3, reason: "Tie the fixture to the scenario.", scenarios: [current], at: 30 },
+      ],
+      runs: [run],
+      reviews: [review(0, 21), review(0, 31), latest],
+      permissions: [permission],
+    };
+    const served = (brief: string) => {
+      const line = brief
+        .split("\n")
+        .find((text) => text.startsWith("Assigned live-validation record: "));
+      return JSON.parse(line?.slice("Assigned live-validation record: ".length) ?? "undefined");
+    };
+    const intent = { goal: "g", userWords: "review this carefully" };
+
+    it("serves the current scenarios, runs, permissions and newest review, and counts the earlier plans and reviews", () => {
+      const brief = renderReviewBrief(intent, "queue-pr", { ...facts, validation: record });
+      expect(served(brief)).toEqual({
+        stateRevision: 24,
+        scenarioRevision: 3,
+        scenarios: [current],
+        runs: [run],
+        permissions: [permission],
+        reviews: [latest],
+      });
+      expect(brief).toContain(
+        "The builder's task record, this review's parent, also holds 2 earlier scenario revisions and 2 earlier reviews, left out here; read them with tasks only when a finding turns on them.",
+      );
+      // The check's approval keeps the words it was asked under, so a rewording stays judgeable.
+      expect(served(brief).permissions[0].scenario.signal).toBe(
+        "Titles appear and the runtime snapshot stays empty.",
+      );
+    });
+
+    it("adds no count for a record with no history or no review yet, and serves null with no record", () => {
+      const fresh = {
+        ...record,
+        scenarioRevision: 1,
+        plans: record.plans.slice(0, 1),
+        reviews: [latest],
+      };
+      const brief = renderReviewBrief(intent, "queue-pr", { ...facts, validation: fresh });
+      expect(served(brief).reviews).toEqual([latest]);
+      expect(brief).not.toContain("left out here");
+      // A record planned but not yet reviewed, as most are before their first review round.
+      const unreviewed = renderReviewBrief(intent, "queue-pr", {
+        ...facts,
+        validation: { ...fresh, reviews: [] },
+      });
+      expect(served(unreviewed).reviews).toEqual([]);
+      expect(unreviewed).not.toContain("left out here");
+      const none = renderReviewBrief(intent, "queue-pr", facts);
+      expect(none).toContain("Assigned live-validation record: null");
+      expect(none).not.toContain("left out here");
+    });
+  });
+
   it("is byte-stable: the same facts render the same brief", () => {
     const intent = { goal: "g", userWords: "review this carefully" };
     expect(renderReviewBrief(intent, "direct-pr", facts)).toBe(

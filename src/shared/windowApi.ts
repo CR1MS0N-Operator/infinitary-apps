@@ -1,8 +1,10 @@
 import type { AccountView } from "./accounts";
+import type { AllowanceReaderCheck } from "./allowanceReader";
 import type { ChosenFile, DroppedPath, SentPictureOwner, SentPictureRead } from "./attachments";
 import type {
   AutomationList,
   AutomationNotes,
+  AutomationPreviewOptions,
   AutomationRule,
   AutomationSave,
   AutomationSpec,
@@ -29,7 +31,13 @@ import type {
   TaskMoveFrom,
   TurnImage,
 } from "./cards";
-import type { Idle, Presence, WindowControl, WindowState } from "./channels/shell";
+import type {
+  Idle,
+  OpenExternalResult,
+  Presence,
+  WindowControl,
+  WindowState,
+} from "./channels/shell";
 import type { ConversationPage, ConversationPageRequest } from "./conversation";
 import type { AppCostLimitView, CostLimit } from "./costLimit";
 import type { CrewSpeed } from "./crewSpeed";
@@ -43,7 +51,6 @@ import type {
   CustomApiView,
   CustomCapabilityProfile,
   CustomListedModel,
-  CustomNetworkMode,
 } from "./customApi";
 import type { CustomApiFileView } from "./customApiFile";
 import type { DecisionModelId, DecisionsSettings, DecisionsView } from "./decisions";
@@ -57,6 +64,7 @@ import type {
   DeviceRemoveWhen,
   DeviceView,
   JoinOutcome,
+  OwnComputerNames,
   ThisMac,
 } from "./devices";
 import type { DictationSettings } from "./dictation";
@@ -87,14 +95,17 @@ import type {
 } from "./integrations";
 import type { AppInfo, InvokeResponse, RecordedKey } from "./ipc";
 import type { JoinAtAnswer, JoinAtOptions, SetUpHere, SetUpReads } from "./joinByAddress";
+import type { KeptFilesComputers, KeptFilesLength, KeptFilesView } from "./keptFiles";
 import type { KeptJobsView, KeptJobView, KeptRemoveResult } from "./keptJobs";
 import type { MainCommandId, PanelCommand, PanelCommandId, ShellCommandId } from "./keyboard";
 import type { KeymapSnapshot, SavedKeymap } from "./keymap";
 import type { LastTurn } from "./lastTurn";
 import type { LocalOrchestratorSetting, LocalOrchestratorView } from "./localOrchestrator";
+import type { ModelCheck } from "./modelCheck";
 import type { ModelSlotsView, ReasoningChoice, Slot } from "./modelSlots";
 import type { NearbyMacsView } from "./nearbyMacs";
 import type { ObserveSessionDetail, ObserveSessionSummary } from "./observe";
+import type { OwnList, OwnListRemoval } from "./ownList";
 import type { UpdateAsked } from "./ownWindow";
 import type {
   PanelIntegrationsRequest,
@@ -107,6 +118,7 @@ import type {
   PersonalStoreResponse,
 } from "./personal/manifest";
 import type { PanelMounts } from "./personal/mounts";
+import type { OffPanel, PanelRemoveAnswer } from "./personal/panelRemoval";
 import type { MediatedFetchCall, MediatedFetchResult } from "./plugins/fetch";
 import type { FrameMountAnswer, FrameMountRequest } from "./plugins/frameDocument";
 import type {
@@ -137,6 +149,7 @@ import type {
 } from "./remoteLogin";
 import type {
   FolderOffer,
+  ProjectAccountRef,
   ProjectsFolderView,
   RepoMoveResult,
   RepoMoveTarget,
@@ -241,12 +254,14 @@ export type FirstmateApi = {
     firstRun: () => Promise<FirstRunView>;
     /** A crewmate state word was shown in full; the core records it once. */
     noteCrewWord: (word: CrewWord) => Promise<FirstRunView>;
-    /** Open an https (or http loopback) URL in the system browser. */
-    openExternal: (url: string) => Promise<{ ok: true }>;
+    /** Open an https (or http loopback) URL in the system browser; reports refusal when the gate declines the address. */
+    openExternal: (url: string) => Promise<OpenExternalResult>;
     /** The system's folder picker: the chosen folder, or null when cancelled. */
     chooseFolder: (startAt?: string) => Promise<string | null>;
     /** The system's picker for one file: its path, or null when cancelled. */
     chooseFile: (startAt?: string) => Promise<string | null>;
+    /** Wrapped's Save picture: the save sheet, then the PNG (base64) where the person chose; null when cancelled. */
+    savePicture: (name: string, png: string) => Promise<{ savedAs: string } | null>;
     /**
      * Start it here, on the notice over a window whose command stopped
      * (`ThisMac.command`): the app starts again as this computer's own
@@ -371,8 +386,15 @@ export type FirstmateApi = {
     steer: (
       taskId: string,
       text: string,
-      /** The notes on the task's running page and their marked pictures, which leave with the line. */
-      more?: { notes?: CardNote[]; images?: TurnImage[] },
+      /**
+       * The notes on the task's running page with their marked pictures, and the pictures and
+       * text files given to the box, which leave with the line.
+       */
+      more?: {
+        notes?: CardNote[];
+        images?: TurnImage[];
+        files?: { text: string; name?: string }[];
+      },
     ) => Promise<CrewSendResult>;
     /** ⌃C or Stop in the Crewmate tab: his interrupt of the crewmate's running turn. */
     interrupt: (taskId: string) => Promise<CrewSendResult>;
@@ -380,11 +402,16 @@ export type FirstmateApi = {
   automation: {
     list: () => Promise<AutomationList>;
     /** The next dates a schedule would run; nothing is sent or changed. */
-    preview: (spec: AutomationSpec) => Promise<{ dates: number[] }>;
+    preview: (
+      spec: AutomationSpec,
+      options?: AutomationPreviewOptions,
+    ) => Promise<{ dates: number[] }>;
     /** Save a new rule (no id) or an edit; refused with a readable reason. */
     save: (rule: AutomationSave) => Promise<AutomationRule>;
     /** Pause, or resume at the next future occurrence. */
     setState: (id: string, change: "pause" | "resume") => Promise<AutomationRule>;
+    /** Apply a file rule's waiting change at the commit shown; null once it removed the rule. */
+    apply: (id: string, commit: string) => Promise<AutomationRule | null>;
     /** The captain's edit or clear of a rule's notes; makes no new revision. */
     saveNotes: (id: string, text: string) => Promise<AutomationNotes | null>;
     pauseAll: () => Promise<{ paused: number }>;
@@ -399,7 +426,7 @@ export type FirstmateApi = {
     forgetKept: (id: string) => Promise<{ id: string }>;
   };
   repos: {
-    setup: (spec: RepoSetupSpec) => Promise<RepoSetupResult>;
+    setup: (spec: RepoSetupSpec, accounts?: ProjectAccountRef[]) => Promise<RepoSetupResult>;
     /** A folder dropped on the main message box: its setup card goes up, or the project it already is. */
     offerFolder: (path: string) => Promise<FolderOffer>;
     /** The tasks still on a project; any of them blocks `remove`. */
@@ -410,6 +437,8 @@ export type FirstmateApi = {
     move: (repoIds: string[], target: RepoMoveTarget) => Promise<RepoMoveResult>;
     list: () => Promise<RepoView[]>;
     configure: (repoId: string, changes: RepoPolicyPatch) => Promise<RepoView>;
+    /** Apply a waiting change to the repository's own settings file, at the commit shown. */
+    applyFileSettings: (repoId: string, commit: string) => Promise<RepoView>;
     /** Answer a held batch of the captain's own approved changes: try again, or send changes back. */
     batchAnswer: (repoId: string, answer: BatchAnswer) => Promise<{ ok: true }>;
     /** Where new projects go. */
@@ -546,6 +575,10 @@ export type FirstmateApi = {
      * out of reach is removed `when-back` or `now`, as the captain chose.
      */
     remove: (deviceId: string, when?: DeviceRemoveWhen) => Promise<DeviceView>;
+    /** This computer's own name and the one chosen for it (docs/devices.md, "A name the person chooses"). */
+    ownName: () => Promise<OwnComputerNames>;
+    /** A device's chosen name, or this computer's as `"this"`; null goes back to its own (docs/devices.md, "A name the person chooses"). */
+    rename: (target: string, name: string | null) => Promise<{ ok: true }>;
     /** Keep it: a computer waiting to be removed once it is back stays. */
     keep: (deviceId: string) => Promise<DeviceView>;
     /**
@@ -680,56 +713,7 @@ export type FirstmateApi = {
     /** Each computer that runs work, with what it last said of its own sign-ins. */
     signIns: () => Promise<DeviceSignIns[]>;
     onSignIns: (listener: (devices: DeviceSignIns[]) => void) => () => void;
-    /** Starts a sign-in on that computer, or signs one of its accounts in again; its steps arrive on `onSignIn`. */
-    signIn: (
-      deviceId: string,
-      providerId: string,
-      type: "oauth" | "api_key",
-      accountId?: string,
-    ) => Promise<{ signInId: string }>;
-    /** What the captain typed or chose, sent to that computer once and kept nowhere here; null stops it. */
-    answerSignIn: (
-      signInId: string,
-      promptId: string,
-      value: string | null,
-    ) => Promise<{ ok: true }>;
-    cancelSignIn: (signInId: string) => Promise<{ ok: true }>;
     onSignIn: (listener: (event: DeviceSignInEvent) => void) => () => void;
-    /** Signs that computer out of one of its own accounts. */
-    signOut: (deviceId: string, accountId: string) => Promise<{ ok: true }>;
-    /** Starts that computer's own sign-in where projects live; its code to read arrives on `onSignIn`. */
-    forgeSignIn: (deviceId: string, host: string) => Promise<{ signInId: string }>;
-    /** Signs that computer in through its own GitHub CLI's sign-in; the answer carries no token. */
-    forgeSignInWithCli: (deviceId: string, host: string) => Promise<ForgeCliSignInResult>;
-    /** Signs that computer in to GitLab or GitHub Enterprise with a key, kept only there; the answer carries no key. */
-    forgeSignInWithKey: (deviceId: string, input: ForgeKeySignIn) => Promise<ForgeKeySignInResult>;
-    /** Starts GitLab's browser code sign-in on that computer; its code rides `onSignIn`. */
-    forgeSignInWithBrowser: (
-      deviceId: string,
-      input: ForgeBrowserSignIn,
-    ) => Promise<{ signInId: string }>;
-    /** Signs that computer out where projects live. */
-    forgeSignOut: (deviceId: string, host: string) => Promise<{ ok: true }>;
-    /**
-     * A custom API connection on that computer. The key rides connect once
-     * and is kept nowhere here.
-     */
-    custom: {
-      profiles: (deviceId: string) => Promise<CustomCapabilityProfile[]>;
-      address: (deviceId: string, baseUrl: string) => Promise<CustomApiAddress>;
-      review: (
-        deviceId: string,
-        baseUrl: string,
-        mode: CustomNetworkMode,
-        pem?: string,
-      ) => Promise<CustomApiReview>;
-      connect: (deviceId: string, input: CustomApiConnectInput) => Promise<CustomApiConnectResult>;
-      check: (deviceId: string, draftId: string, modelId: string) => Promise<CustomApiView>;
-      discover: (deviceId: string, draftId: string) => Promise<CustomListedModel[]>;
-      cancel: (deviceId: string, draftId: string) => Promise<{ ok: true }>;
-      save: (deviceId: string, draftId: string, paused: boolean) => Promise<CustomApiView>;
-      recheck: (deviceId: string, accountId: string) => Promise<CustomApiView>;
-    };
   };
   cards: {
     list: () => Promise<Card[]>;
@@ -988,6 +972,8 @@ export type FirstmateApi = {
     setNotifications: (enabled: boolean) => Promise<boolean>;
     getAppearance: () => Promise<Appearance>;
     setAppearance: (appearance: Appearance) => Promise<Appearance>;
+    /** Removes one own style or theme from the one list, so from every computer. */
+    removeOwn: (removal: OwnListRemoval) => Promise<OwnList>;
     /** How the app is arranged: today, which rail panels are collapsed. */
     getLayout: () => Promise<Layout>;
     /** `move` names the one panel the captain moved, for the Activity line. */
@@ -1022,6 +1008,8 @@ export type FirstmateApi = {
     /** Re-read model/use/readiness state after any confirmed model mutation. */
     onChanged: (listener: () => void) => () => void;
     available: () => Promise<PiModelRefView[]>;
+    /** Check for new models: one account's model list read now, with no model turn. */
+    check: (accountId: string) => Promise<ModelCheck>;
     /** The slot-first Settings board. */
     slots: () => Promise<ModelSlotsView>;
     /** Adds or removes one slot from an offering's membership; returns the refreshed view. */
@@ -1096,6 +1084,14 @@ export type FirstmateApi = {
     scope: () => Promise<{ knowledge: boolean; kept?: KeptOutsideData[] }>;
     /** Replace the Google content every saved conversation holds with a note (INF-952). */
     deleteOutside: () => Promise<OutsideDataDeleted>;
+    /** Keep a closed task's working files: its length and what is kept (docs/task-retention.md). */
+    keptFiles: () => Promise<KeptFilesView>;
+    setKeptFiles: (length: KeptFilesLength) => Promise<KeptFilesView>;
+    removeKeptFiles: () => Promise<KeptFilesView>;
+    /** What each computer keeps, this one first (`kept-files-there.md`). */
+    keptFilesComputers: () => Promise<KeptFilesComputers>;
+    /** Shows the Kept working files folder; only a window on the first mate's computer can. */
+    openKeptFiles: () => Promise<{ ok: true }>;
   };
   knowledge: {
     /**
@@ -1116,28 +1112,33 @@ export type FirstmateApi = {
   };
   auth: {
     providers: () => Promise<ProviderView[]>;
-    replyPrompt: (promptId: string, value: string | null) => Promise<{ ok: true }>;
-    cancel: () => Promise<{ ok: true }>;
+    replyPrompt: (
+      promptId: string,
+      value: string | null,
+      signInId?: string,
+    ) => Promise<{ ok: true }>;
+    cancel: (signInId?: string) => Promise<{ ok: true }>;
     onPrompt: (listener: (prompt: AuthPromptView) => void) => () => void;
     onNotice: (listener: (notice: AuthNotice) => void) => () => void;
   };
   accounts: {
     custom: {
-      profiles: () => Promise<CustomCapabilityProfile[]>;
+      profiles: (deviceId?: string) => Promise<CustomCapabilityProfile[]>;
       review: (
         baseUrl: string,
         mode: CustomApiInput["mode"],
         pem?: string,
+        deviceId?: string,
       ) => Promise<CustomApiReview>;
-      address: (baseUrl: string) => Promise<CustomApiAddress>;
-      connect: (input: CustomApiConnectInput) => Promise<CustomApiConnectResult>;
+      address: (baseUrl: string, deviceId?: string) => Promise<CustomApiAddress>;
+      connect: (input: CustomApiConnectInput, deviceId?: string) => Promise<CustomApiConnectResult>;
       prepare: (input: CustomApiInput) => Promise<CustomApiView>;
-      check: (draftId: string, modelId: string) => Promise<CustomApiView>;
-      discover: (draftId: string) => Promise<CustomListedModel[]>;
-      cancel: (draftId: string) => Promise<{ ok: true }>;
-      save: (draftId: string, paused: boolean) => Promise<CustomApiView>;
+      check: (draftId: string, modelId: string, deviceId?: string) => Promise<CustomApiView>;
+      discover: (draftId: string, deviceId?: string) => Promise<CustomListedModel[]>;
+      cancel: (draftId: string, deviceId?: string) => Promise<{ ok: true }>;
+      save: (draftId: string, paused: boolean, deviceId?: string) => Promise<CustomApiView>;
       /** A saved connection's one fresh check; a failure comes back on its model. */
-      recheck: (accountId: string) => Promise<CustomApiView>;
+      recheck: (accountId: string, deviceId?: string) => Promise<CustomApiView>;
       list: () => Promise<CustomApiView[]>;
       /** The connection file this computer reads, as last read. */
       file: () => Promise<CustomApiFileView>;
@@ -1145,15 +1146,43 @@ export type FirstmateApi = {
       setFile: (path: string | null) => Promise<CustomApiFileView>;
     };
     list: () => Promise<AccountView[]>;
-    /** Add an account: runs the provider's own sign-in into a fresh store. */
-    add: (
-      providerId: string,
-      type: "oauth" | "api_key",
-      options?: { enterpriseHost: string },
-    ) => Promise<AccountView>;
-    /** Sign an existing account in again, into its own store; nothing else moves. */
-    signIn: (accountId: string) => Promise<AccountView>;
-    remove: (accountId: string) => Promise<{ ok: true }>;
+    /** Add an account: runs the provider's own sign-in into a fresh store (or on `deviceId`). */
+    add: {
+      (
+        providerId: string,
+        type: "oauth" | "api_key",
+        options?: { enterpriseHost?: string },
+      ): Promise<AccountView>;
+      (
+        providerId: string,
+        type: "oauth" | "api_key",
+        options: { enterpriseHost?: string; deviceId: string },
+      ): Promise<{ signInId: string }>;
+      (
+        providerId: string,
+        type: "oauth" | "api_key",
+        options?: { enterpriseHost?: string; deviceId?: string },
+      ): Promise<AccountView | { signInId: string }>;
+    };
+    /**
+     * Sign an existing account in again, into its own store; nothing else
+     * moves. `another` signs in with another account of the provider's;
+     * `deviceId` starts the sign-in on that computer that runs work.
+     */
+    signIn: {
+      (accountId: string, options?: { another?: true }): Promise<AccountView>;
+      (
+        accountId: string,
+        options: { another?: true; deviceId: string },
+      ): Promise<{
+        signInId: string;
+      }>;
+      (
+        accountId: string,
+        options?: { another?: true; deviceId?: string },
+      ): Promise<AccountView | { signInId: string }>;
+    };
+    remove: (accountId: string, deviceId?: string) => Promise<{ ok: true }>;
     /** With `deviceId`, rename, pause and prefer act on that computer that runs work's own account. */
     rename: (accountId: string, label: string, deviceId?: string) => Promise<{ ok: true }>;
     setEnabled: (accountId: string, enabled: boolean, deviceId?: string) => Promise<{ ok: true }>;
@@ -1161,6 +1190,24 @@ export type FirstmateApi = {
     /** Keep going on credits once the allowance is spent (docs/quota.md), on or off. */
     /** With `deviceId`, the account is that computer that runs work's own. */
     keepGoing: (accountId: string, on: boolean, deviceId?: string) => Promise<{ ok: true }>;
+    /** Saves (a command) or removes (null) an account's allowance reader (docs/quota.md, "An allowance reader"). */
+    setAllowanceReader: (
+      accountId: string,
+      command: string | null,
+      deviceId?: string,
+    ) => Promise<{ ok: true }>;
+    /** Check now: runs a reader once on the computer the account is on, saving nothing. */
+    checkAllowanceReader: (command: string, deviceId?: string) => Promise<AllowanceReaderCheck>;
+    /**
+     * Use on (docs/subscriptions-tab.md, "Use on"): the projects the account
+     * may serve, by id, or null for All projects. With `deviceId`, the
+     * account is that computer that runs work's own.
+     */
+    setUseOn: (
+      accountId: string,
+      projects: string[] | null,
+      deviceId?: string,
+    ) => Promise<{ ok: true }>;
     /**
      * Uses one of a Codex account's saved resets through the Codex CLI
      * (docs/codex-client.md); with `signIn`, Codex may sign in first.
@@ -1192,12 +1239,23 @@ export type FirstmateApi = {
     /** A host's projects, and whether the listing read them all. */
     projects: (host: string) => Promise<ForgeProjectListing>;
     list: () => Promise<ForgesView>;
-    signIn: (host: string) => Promise<ForgeSignInFlow>;
-    signInWithBrowser: (input: ForgeBrowserSignIn) => Promise<ForgeSignInFlow>;
-    signInWithKey: (input: ForgeKeySignIn) => Promise<ForgeKeySignInResult>;
-    signInWithCli: (address: string) => Promise<ForgeCliSignInResult>;
-    cancel: () => Promise<ForgesView>;
-    signOut: (host: string) => Promise<ForgesView>;
+    signIn: {
+      (host: string): Promise<ForgeSignInFlow>;
+      (host: string, deviceId: string): Promise<{ signInId: string }>;
+      (host: string, deviceId?: string): Promise<ForgeSignInFlow | { signInId: string }>;
+    };
+    signInWithBrowser: {
+      (input: ForgeBrowserSignIn): Promise<ForgeSignInFlow>;
+      (input: ForgeBrowserSignIn, deviceId: string): Promise<{ signInId: string }>;
+      (
+        input: ForgeBrowserSignIn,
+        deviceId?: string,
+      ): Promise<ForgeSignInFlow | { signInId: string }>;
+    };
+    signInWithKey: (input: ForgeKeySignIn, deviceId?: string) => Promise<ForgeKeySignInResult>;
+    signInWithCli: (address: string, deviceId?: string) => Promise<ForgeCliSignInResult>;
+    cancel: (deviceId?: string) => Promise<ForgesView>;
+    signOut: (host: string, deviceId?: string) => Promise<ForgesView>;
     /** The person's open proposed changes there, newest first (the `forge.changes` read). */
     changes: () => Promise<ForgeChangesView>;
     onChange: (listener: (view: ForgesView) => void) => () => void;
@@ -1222,8 +1280,8 @@ export type FirstmateApi = {
     ) => Promise<{ id: string; view: IntegrationsView }>;
     /** Sign an MCP server's row in again in the person's browser; Always allow on its actions ends. */
     signInAgain: (id: string) => Promise<IntegrationsView>;
-    /** Open the waiting sign-in's page once more. */
-    openSignInPage: () => Promise<IntegrationsView>;
+    /** Open the waiting sign-in's page once more; with `attempt`, only that attempt's page. */
+    openSignInPage: (only?: { attempt: string }) => Promise<IntegrationsView>;
     /**
      * Sign in to a kind that signs in in the person's browser (Google): it
      * opens the page there and answers once the browser comes back. A kind
@@ -1233,8 +1291,8 @@ export type FirstmateApi = {
       kind: IntegrationKind,
       consent?: IntegrationSignInConsent,
     ) => Promise<{ id: string; view: IntegrationsView }>;
-    /** End the sign-in waiting for the browser. */
-    cancelSignIn: () => Promise<IntegrationsView>;
+    /** End the sign-in waiting for the browser; with `attempt`, only that attempt. */
+    cancelSignIn: (only?: { attempt: string }) => Promise<IntegrationsView>;
     /**
      * On a computer that controls a first mate: the address the browser ended
      * on, pasted, for the sign-in there whose return this computer could not
@@ -1274,6 +1332,8 @@ export type FirstmateApi = {
     unmountFrame: (mountId: string) => Promise<{ ok: true }>;
     /** Answers once the main process runs; the frame watchdog asks it each tick. */
     mainAlive: () => Promise<{ ok: true }>;
+    /** The name of the window's frame Chromium has focus in, or null for the window's own page. */
+    focusedFrame: () => Promise<string | null>;
     /**
      * Executes one read-catalog entry (src/shared/reads.ts) by name. `grant`
      * is what the plugin host adds from the plugin's manifest (the views a
@@ -1302,6 +1362,9 @@ export type FirstmateApi = {
       update: (extensionId: string) => Promise<boolean>;
       /** The captain's Ask the first mate on a panel whose reads keep failing. */
       askFirstmate: (extensionId: string) => Promise<boolean>;
+      /** The captain's Remove of their own or an added panel, after its question. */
+      offPanels: () => Promise<OffPanel[]>;
+      remove: (extensionId: string, confirmed?: OffPanel) => Promise<PanelRemoveAnswer>;
       /** The captain's Ask again on a panel's integration call waiting on him or turned down. */
       askAgain: (extensionId: string, integration: string, action: string) => Promise<boolean>;
     };

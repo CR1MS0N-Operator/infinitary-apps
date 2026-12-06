@@ -1,0 +1,14 @@
+{
+  "entries": [
+    {
+      "id": "claude-folder-move-keeps-conversation",
+      "kind": "fix",
+      "area": "firstmate",
+      "title": "Signing Claude in once more keeps your first mate's conversation going",
+      "body": "When you sign in to a Claude account once more so it gets a Claude Code folder of its own, your first mate and crew on that account carry on the conversation they were having. Before, their next turn could stop with \"No conversation found\", and Retry kept failing until you restarted the app or picked another model.",
+      "noPicture": "This removes an error card after the sign-in; no view looks different.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

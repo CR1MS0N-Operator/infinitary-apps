@@ -367,7 +367,7 @@ const outgoingInput = {
  * or its refusal after a no.
  */
 function approval(
-  world: GoogleMcpWorld,
+  world: ApprovalWorld,
   tool: string,
   context: { mcpReq: { inputResponses?: Record<string, unknown>; requestState: () => unknown } },
   message: string,
@@ -394,6 +394,30 @@ function approval(
   if (choice === "DENY_ONCE") return refused("UserDeniedAction: The user denied this action.");
   if (choice === "ALLOW_TOOL_ALWAYS") world.knobs.confirm.delete(tool);
   return undefined;
+}
+
+/** What Google's question reaches: the tools it asks about, and the answers it heard. */
+export type ApprovalWorld = {
+  knobs: { confirm: Set<string> };
+  answers: GoogleMcpWorld["answers"];
+};
+
+/**
+ * Every tool this server registers from here on asks Google's question
+ * first when `world.knobs.confirm` names it, as Gmail's and Calendar's
+ * tools do one by one: Drive's, Docs' and Sheets' servers ask the same way.
+ */
+export function askingFirst(server: McpServer, world: ApprovalWorld | undefined): McpServer {
+  if (!world) return server;
+  const register = server.registerTool.bind(server) as (...args: unknown[]) => unknown;
+  server.registerTool = ((name: string, config: unknown, handler: (...args: never[]) => unknown) =>
+    register(
+      name,
+      config,
+      (input: never, context: never) =>
+        approval(world, name, context, `**Use ${name}**?`) ?? handler(input, context),
+    )) as never;
+  return server;
 }
 
 /** Gmail's MCP server, one per request, over the stand-in's mailbox. */

@@ -289,6 +289,27 @@ export class AskCapture {
     return [...names].map(([id, run]) => ({ id, run }));
   }
 
+  /** Whether this turn read any automation run, card choice or crewmate report. */
+  hasReadOrigins(): boolean {
+    return this.readOrigins().length > 0;
+  }
+
+  /**
+   * One name `origin` accepts per source this turn read (report, card choice
+   * or automation run, with the run's name beside its selector when present).
+   */
+  readSourceNames(): string[] {
+    const names = this.readOrigins().flatMap(({ origin, refs }) => {
+      if (origin.kind === "automation") {
+        const id = runSelector(origin);
+        return [origin.name ? `${id} ("${origin.name}")` : id];
+      }
+      const ref = refs[refs.length - 1];
+      return ref ? [ref] : [];
+    });
+    return [...new Set(names)];
+  }
+
   /**
    * One name `origin` accepts per source this turn read, when an
    * automation's run is among several and no one origin answers them all,
@@ -376,6 +397,30 @@ export class AskCapture {
         seen.add(ref.sha256);
         return true;
       });
+  }
+
+  /**
+   * The kept files and file references of every message the action acts on
+   * (or of the card-choice / answer-closed wake origin when no ask is active),
+   * in order, each file once by its digest.
+   */
+  actionFiles(): MessageFile[] {
+    const seen = new Set<string>();
+    const asks = this.actionAsks();
+    const origin = asks.length === 0 ? this.actionOrigin() : undefined;
+    const sources =
+      asks.length > 0
+        ? asks.flatMap((ask) => ask.messageFiles ?? [])
+        : origin?.kind === "chose"
+          ? (origin.keptFiles ?? [])
+          : [];
+    return sources.filter((file) => {
+      if ((file.kind !== "file" && file.kind !== "reference") || seen.has(file.sha256)) {
+        return false;
+      }
+      seen.add(file.sha256);
+      return true;
+    });
   }
 
   /** The task the current ask's card or panel pointed at, if it still exists. */

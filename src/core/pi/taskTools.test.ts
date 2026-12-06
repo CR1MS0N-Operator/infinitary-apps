@@ -14,9 +14,10 @@ import {
   createTasksQueryTool,
   createTaskTools,
   LIST_PAGING_RESTART,
+  parseTasksFieldPage,
   parseTasksQueryText,
+  renderTaskOverview,
   renderTasksFieldPage,
-  renderTasksQueryResult,
   TASK_QUERY_PAGE_CHARACTERS,
   TASKS_QUERY_TOOL,
   type TaskToolsDelegate,
@@ -528,7 +529,7 @@ it.each([false, true])(
         (id) => cards.resolvedSince(0, 1, () => true, id)[0],
       );
       const original = structuredClone(result.rows);
-      const text = renderTasksQueryResult(result);
+      const text = renderTaskOverview(result);
       expect(text).not.toContain("$ref");
       expect(text).not.toContain("$text");
       const reads = [text];
@@ -585,8 +586,26 @@ it("pages the large design record without losing the report, answers or offer", 
   );
 });
 
-// INF-133 F2: captain chose byte-for-byte compatibility for every read that already fits.
-it("leaves fitting reads byte for byte as before, including repeated report text", () => {
+// INF-8684 fix 3: a by-key read is an overview. On the production INF-91 record its
+// brief, card and closing resolution are each named, one field read away, while its
+// short fields - outcome and reports among them - are read at once.
+it("names a key read's long fields and keeps its short ones", async () => {
+  const rows = JSON.parse(readFileSync("tests/fixtures/accepted-plan/inf91.json", "utf8"));
+  const tool = createTasksQueryTool(() => ({ rows, total: 1 }));
+  const overview = (await tool.run({ key: "182c1d82" })).text;
+  const read = parseTasksQueryText(overview);
+  expect(read.omitted.map((item) => item.field)).toEqual(["brief", "card", "resolution"]);
+  expect(read.rows[0]?.outcome).toBe(rows[0].outcome);
+  expect(read.rows[0]?.goal).toBe(rows[0].goal);
+  expect(overview.length).toBeLessThan(5_000);
+  const brief = await pageTaskField((args) => tool.run(args), "182c1d82", "brief");
+  expect(brief).toHaveLength(1);
+  expect(parseTasksFieldPage(brief[0]!)?.text).toBe(rows[0].brief);
+});
+
+// INF-133 F2 narrowed by INF-8684 fix 3: a by-key record whose fields are each 1,000
+// characters or fewer keeps the original heading and indented JSON byte for byte.
+it("leaves a by-key read with no long field byte for byte as before", () => {
   const db = openInMemoryDatabase();
   try {
     const tasks = new TaskService({ db });
@@ -596,13 +615,11 @@ it("leaves fitting reads byte for byte as before, including repeated report text
       prompt: "Finish the welcome plan.",
       repoId: null,
     });
-    tasks.turns.recordReport(task.id, {
-      text: readFileSync("tests/fixtures/approval-handoff/welcome-spec.md", "utf8"),
-    });
+    tasks.turns.recordReport(task.id, { text: "The welcome plan is ready for review." });
     const result = queryTasks(tasks, { key: task.key }, () => undefined);
-    const original = `1 of 1 matching task:\n${JSON.stringify(result.rows, null, 2)}`;
-    expect(original.length).toBeLessThan(CLAUDE_MCP_UNCONDITIONAL_TEXT_CHARACTERS);
-    expect(renderTasksQueryResult(result)).toBe(original);
+    expect(renderTaskOverview(result)).toBe(
+      `1 of 1 matching task:\n${JSON.stringify(result.rows, null, 2)}`,
+    );
   } finally {
     db.close();
   }

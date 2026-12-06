@@ -23,6 +23,8 @@ export function pastEndingWords(ending: NamedEnding): string {
       const label = ending.label ?? m.pastEndingAnOption();
       if (ending.by === "firstmate") return m.pastEndingFirstmateChose({ label });
       if (ending.by === "crewmate") return m.pastEndingCrewmateChose({ label });
+      // The app's choice under a Decision cards setting (docs/fleet.md), never the captain's.
+      if (ending.by === "host") return m.pastEndingChosenAutomatically({ label });
       return m.pastEndingYouChose({ label });
     }
     case "dismissed":

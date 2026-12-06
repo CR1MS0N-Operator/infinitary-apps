@@ -14,12 +14,15 @@ import {
   setup,
   tick,
 } from "../../../tests/helpers/crewHarness";
+import { openInMemoryDatabase } from "../storage/db";
 import { InboxStore } from "../storage/inboxStore";
+import { ScheduleStore } from "../storage/scheduleStore";
 import { seedTask } from "../tasks/seedTask";
 import type { SavedOrigin } from "../tasks/taskOrigin";
 import { CrewBrief } from "./crewBrief";
 import { CrewSessions } from "./crewSessions";
 import { FLEET_STARTED_ANSWER_WORDS, type SpawnIntent } from "./intentBrief";
+import { Scheduler } from "./scheduler";
 
 fakeCrewTimersEachTest();
 
@@ -74,6 +77,38 @@ describe("work an automation leads to", () => {
     };
     expect(await receiptFor(RUN)).toContain(handed);
     expect(await receiptFor(undefined)).not.toContain(handed);
+  });
+
+  // INF-8353's fix, part 1: the first mate filed a round's waiting task from
+  // a runbook's generic words once a compaction dropped the rule's prompt, so
+  // a report on work a rule's run led to points to that rule.
+  it("reports to the first mate with a pointer to the rule its run came from", async () => {
+    const crewmate = fakeCrewmate();
+    const { supervisor, ledger, ops } = setup(crewmate);
+    const scheduler = new Scheduler({
+      store: new ScheduleStore(openInMemoryDatabase()),
+      notify: () => {},
+      broadcastEvent: () => {},
+    });
+    const rule = scheduler.create(
+      { kind: "daily", hour: 9, minute: 0, timeZone: "America/Los_Angeles" },
+      "Start one outside intake round and file each waiting task on request.",
+      true,
+      "Outside intake",
+    );
+    supervisor.bindRuleNotes(scheduler);
+    const { taskId } = await supervisor.intake.commission({
+      title: "Read the round's new issues",
+      intent: answer("read the round's new issues"),
+      origin: { kind: "automation", ruleId: rule.id, name: "Outside intake", run: 41 },
+    });
+    await tick();
+    await reportTurn(crewmate, taskId, "Drafted two replies for the send task.");
+    const heard = [...ledger, ...ops].join("\n");
+    expect(heard).toContain("Drafted two replies for the send task.");
+    expect(heard).toContain(
+      `This task's work came from a run of the automation "Outside intake" (rule ${rule.id}).`,
+    );
   });
 
   it("replays an intake round: its sends close with no card, and the next starts with no Done", async () => {

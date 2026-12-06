@@ -65,6 +65,7 @@ import { claimedPort } from "../helpers/claimedPort";
 import { scratchDir } from "../helpers/scratchDirs";
 import { launchInstalled } from "../installed/installedApp";
 import { startLoopbackSshd } from "./loopbackSshd";
+import { verifyPowerShellTaskCommands } from "./powershellAxiCheck";
 import {
   JOB_PIDS_FILE,
   stepMark,
@@ -884,6 +885,27 @@ test("the Windows installer installs for this person, offers Git, starts the com
     } finally {
       await launched.close();
     }
+  });
+
+  await test.step("crew task commands answer from Windows PowerShell 5.1 and PowerShell 7, preserve quotes and JSON, claim the shell job for heavy runs, and keep infinitary-axi refused", async () => {
+    const pwsh7 = process.env.INFINITARY_WINDOWS_PWSH7;
+    if (!pwsh7 || !existsSync(pwsh7)) {
+      throw new Error(
+        `INFINITARY_WINDOWS_PWSH7 must name the pinned portable PowerShell 7 executable (got ${pwsh7 ?? "unset"})`,
+      );
+    }
+    const axiBinDir = join(dirname(executable), "resources", "axi-bin");
+    const bashPath = join(gitRoot, "bin", "bash.exe");
+    const psReport = await verifyPowerShellTaskCommands({
+      axiBinDir,
+      bashPath,
+      shells: [
+        { name: "Windows PowerShell 5.1", exe: "powershell.exe" },
+        { name: "PowerShell 7", exe: pwsh7 },
+      ],
+    });
+    keep("powershell-commands.json", JSON.stringify(psReport, null, 2));
+    expect(psReport.shells).toHaveLength(2);
   });
 
   await test.step("the Devices line run by the home's own Windows account is refused, its yes typed in a PowerShell console", async () => {

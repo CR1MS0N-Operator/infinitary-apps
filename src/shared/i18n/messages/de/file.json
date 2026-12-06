@@ -9,5 +9,6 @@
   },
   "filePreparing": "Wird vorbereitet",
   "fileReady": "Bereit",
-  "fileReadyAnnounce": "{name} ist bereit"
+  "fileReadyAnnounce": "{name} ist bereit",
+  "fileStaysOnComputer": "Bleibt auf diesem Computer"
 }

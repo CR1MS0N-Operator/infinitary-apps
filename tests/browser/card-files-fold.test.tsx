@@ -22,6 +22,12 @@ import { openSize, openWindow } from "./window";
  * picks: three rows, then one row for the rest, and Save all into one new
  * Downloads folder named for the task. Data: that note's sixteen files by
  * their names and sizes in the captain's picture.
+ *
+ * Issue #627, built as INF-9659's plan with the captain's pick "Fold two or
+ * more files to one named row, only when the body scrolls": the three rows
+ * and the counting row stay for a body that fits beside them, and a body
+ * that would scroll beside them gets the counting row alone, naming every
+ * file.
  */
 
 const TITLE = "Four hero shots re-recorded with pauses and close-ups; the rigor shot stays";
@@ -59,7 +65,13 @@ const button = (name: string) =>
 
 test("a note's sixteen files fold to three rows and a counting row; Show all, Show fewer and Save all work by keys", async () => {
   const home = subscribed(
-    await seededHome({ title: TITLE, taskTitle: TASK_TITLE, paragraph: PARAGRAPH, files: FILES }),
+    await seededHome({
+      title: TITLE,
+      taskTitle: TASK_TITLE,
+      paragraph: PARAGRAPH,
+      paragraphs: 1,
+      files: FILES,
+    }),
   );
   const bridge = fakeBridge(home);
   answerStack(bridge, home);
@@ -150,5 +162,30 @@ test("a note's sixteen files fold to three rows and a counting row; Show all, Sh
   await expect.poll(() => count().textContent).toContain(cardFilesMoreWords(2));
   expect(rows()).toHaveLength(3);
   expect(count().getAttribute("data-card-files-save-state")).toBe("idle");
+
+  // Section: a revision whose body would scroll beside those rows folds its files to the counting row alone, naming them all.
+  bridge.push("inf:cards", [{ ...revised, body: `<p>${PARAGRAPH}</p>`.repeat(8) }]);
+  await expect
+    .poll(() => shown("[data-card-files]")?.getAttribute("data-card-files"))
+    .toBe("named");
+  expect(rows()).toHaveLength(0);
+  const line = count().querySelector("[data-card-files-count-line]") as HTMLElement;
+  expect(line.textContent).toContain(
+    `${cardFilesAllWords(5)} · ${fileSizeWords(sum(FILES.slice(0, 5)))}`,
+  );
+  for (const file of FILES.slice(0, 5)) expect(line.textContent).toContain(file.name);
+  expect(FILES.slice(5).some((file) => line.textContent?.includes(file.name))).toBe(false);
+
+  // Section: Show all opens every row and Show fewer folds back to the one row; the fold never unfolds itself.
+  const named = button(CARD_FILE_WORDS.showAll) as HTMLButtonElement;
+  named.click();
+  await expect.poll(() => rows().length).toBe(5);
+  (button(CARD_FILE_WORDS.showFewer) as HTMLButtonElement).click();
+  await expect
+    .poll(() => shown("[data-card-files]")?.getAttribute("data-card-files"))
+    .toBe("named");
+  for (let frame = 0; frame < 6; frame++) await new Promise((done) => requestAnimationFrame(done));
+  expect(shown("[data-card-files]")?.getAttribute("data-card-files")).toBe("named");
+  expect(rows()).toHaveLength(0);
   expect([...new Set(bridge.unanswered)]).toEqual([]);
 });

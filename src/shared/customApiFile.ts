@@ -2,6 +2,7 @@ import { z } from "zod";
 import {
   type CustomApiView,
   customCompactionSchema,
+  customHomeCheckSchema,
   customModelInputSchema,
   customProtocolSchema,
 } from "./customApi";
@@ -88,13 +89,23 @@ export const customApiFileViewSchema = z.object({
 export type CustomApiFileView = z.infer<typeof customApiFileViewSchema>;
 
 /**
+ * A connection of the first mate's computer as it sends it: a file's
+ * definition, with each model line saying what that computer's own check of
+ * it says (`homeCheck`). An older computer drops `homeCheck`.
+ */
+export const customHomeConnectionSchema = customFileDefinitionSchema.extend({
+  models: z.array(customModelInputSchema.extend({ homeCheck: customHomeCheckSchema.optional() })),
+});
+export type CustomHomeConnection = z.infer<typeof customHomeConnectionSchema>;
+
+/**
  * One connection of the first mate's computer as a computer that runs work
- * follows it: its account id there, and what it says now, with no key and
- * no secret header value.
+ * follows it: its account id there, and what it says now, with no key, no
+ * secret header value and no check's fingerprint.
  */
 export const customHomeDefinitionSchema = z.object({
   name: z.string().min(1).max(256),
-  definition: customFileDefinitionSchema,
+  definition: customHomeConnectionSchema,
 });
 export type CustomHomeDefinition = z.infer<typeof customHomeDefinitionSchema>;
 
@@ -108,11 +119,15 @@ export type CustomHomeDefinition = z.infer<typeof customHomeDefinitionSchema>;
 export function customHomeDefinition(
   view: CustomApiView,
   file: Pick<CustomApiFileView, "connections"> | undefined,
-): CustomFileDefinition | undefined {
+): CustomHomeConnection | undefined {
   if (view.file?.state === "missing") return undefined;
-  if (view.file?.state === "changed")
-    return file?.connections.find((entry) => entry.name === view.file?.name)?.definition;
-  const parsed = customFileDefinitionSchema.safeParse({
+  if (view.file?.state === "changed") {
+    const held = file?.connections.find((entry) => entry.name === view.file?.name)?.definition;
+    // No check of this computer's was made for what the file says now.
+    const none = { counts: false, readsPictures: false, reasonsOnItsOwn: false };
+    return held && { ...held, models: held.models.map((line) => ({ ...line, homeCheck: none })) };
+  }
+  const parsed = customHomeConnectionSchema.safeParse({
     label: view.label,
     baseUrl: view.baseUrl,
     protocol: view.protocol,
@@ -122,7 +137,14 @@ export function customHomeDefinition(
         : { name: header.name, secret: false, value: header.value ?? "" },
     ),
     ...(view.compaction ? { compaction: view.compaction } : {}),
-    models: view.models,
+    models: view.models.map(({ checked, readsPictures, reasonsOnItsOwn, ...line }) => ({
+      ...line,
+      homeCheck: {
+        counts: checked,
+        readsPictures: checked && readsPictures === true,
+        reasonsOnItsOwn: checked && reasonsOnItsOwn === true,
+      },
+    })),
   });
   return parsed.success ? parsed.data : undefined;
 }

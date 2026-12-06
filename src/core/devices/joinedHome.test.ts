@@ -285,3 +285,26 @@ it("keeps a 0% wash on a look this version seeded", () => {
   });
   expect(new JoinedHome(dir).look()?.appearance.washStrength).toBe(0);
 });
+
+// INF-9312's approved plan, part 2: a computer's own styles and themes join its first mate's one
+// list once; joining another first mate, or leaving, has them join that one's list again.
+it("notes the one-time join of the own list until this computer joins or leaves a first mate", () => {
+  const dir = scratchDir("joined-own-list-");
+  const joined = new JoinedHome(dir);
+  const grant = {
+    at: "127.0.0.1:1",
+    homeKey: "home-key",
+    deviceId: "studio",
+    kind: "mac" as const,
+    key: "key",
+    cert: "cert",
+  };
+  expect(joined.ownListJoined()).toBe(false);
+  joined.markOwnListJoined();
+  expect(new JoinedHome(dir).ownListJoined()).toBe(true);
+  joined.join(grant, 1);
+  expect(joined.ownListJoined()).toBe(false);
+  joined.markOwnListJoined();
+  joined.leave({ name: "MacBook Pro", reason: "left", at: 2 });
+  expect(joined.ownListJoined()).toBe(false);
+});

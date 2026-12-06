@@ -8,6 +8,7 @@ import {
   encodeClaudeProjectDir,
   locateClaudeTranscript,
   locateClaudeTranscriptAsync,
+  newestClientTranscript,
   seatSessionFiles,
 } from "./claudeTranscript";
 
@@ -125,4 +126,29 @@ it("reads the first mate seat's session from the client's own transcript while i
 
   // A session served before the turn began is not looked up.
   expect(seatSessionFiles(recordDir, servedAt + 60_000, clientFile)).toEqual([copy]);
+});
+
+// Review finding N1: after the first mate's seat moves to another Claude
+// account, the usage report reads the copy that holds its words now.
+describe("newestClientTranscript", () => {
+  it("picks the copy written last, not the terminal folder's frozen one", () => {
+    const home = scratchDir("fm-newest-transcript-");
+    const cwd = join(home, "firstmate");
+    mkdirSync(cwd, { recursive: true });
+    const session = "6a1d3b5f-2222-4333-8444-a55566667777";
+    const place = (folder: string, seconds: number) => {
+      const dir = join(home, folder, "projects", encodeClaudeProjectDir(realpathSync(cwd)));
+      mkdirSync(dir, { recursive: true });
+      const path = join(dir, `${session}.jsonl`);
+      writeFileSync(path, "{}\n");
+      utimesSync(path, seconds, seconds);
+      return path;
+    };
+    // The terminal folder's copy is listed first and froze at the move.
+    place(".claude", 1_800_000_000);
+    const moved = place(".claude-infinitary-work", 1_800_000_600);
+    place(".claude-infinitary-old", 1_799_999_000);
+
+    expect(newestClientTranscript(join(home, ".claude"), cwd, session)).toBe(moved);
+  });
 });

@@ -3,6 +3,7 @@ import {
   RISK_DIMENSIONS,
   type RiskDeclaration,
   SETTLE_FACT_VALUE_CLASS,
+  splitSettleFacts,
   type TaskFactsPart,
 } from "@shared/cards";
 import type { ChangePresentation } from "@shared/changePresentation";
@@ -17,14 +18,24 @@ import {
 import { inLanguage } from "@shared/i18n/current";
 import * as m from "@shared/i18n/messages.generated";
 import { wordSaidBody } from "@shared/i18n/said";
-import { BATCH_CHECK_WORDS, REVIEW_WORDS, RUN_WATCH_WORDS } from "@shared/vocabulary";
+import type { ProjectSettingChange } from "@shared/projectFiles";
+import { BATCH_CHECK_WORDS, CHECK_WORDS, REVIEW_WORDS, RUN_WATCH_WORDS } from "@shared/vocabulary";
 import { describe, expect, it } from "vitest";
-import { screenReaderLookup } from "../../../tests/helpers/cardSectionRunbook";
+import {
+  SHORT_VALIDATION_MANIFEST,
+  SHORT_VALIDATION_SECTION,
+  screenReaderLookup,
+  writeShortValidationRunbook,
+} from "../../../tests/helpers/cardSectionRunbook";
 import { seedDelivery } from "../../../tests/helpers/taskDelivery";
 import type { WorkflowJobLine } from "../forge";
+import { readCardSections } from "../runbooks/cardSections";
+import { CardStore } from "../storage/cardStore";
 import { openInMemoryDatabase } from "../storage/db";
 import { seedTask } from "../tasks/seedTask";
 import { TaskService } from "../tasks/taskService";
+import { seedProject } from "../workspace/seedProject";
+import { CardService } from "./cardService";
 import { CHECK_VERDICT_WORDS } from "./checkVerdicts";
 import type { CrewSupervisorOptions } from "./crewSupervisorOptions";
 import { RUN_WATCH_TICK_MS, type RunReading, RunWatcher } from "./runWatch";
@@ -34,6 +45,7 @@ import {
   type MergeBehind,
   SettleFacts,
   settleCardFacts,
+  settleFactsTargetOf,
 } from "./settleCardFacts";
 import { filledSections } from "./storySections";
 
@@ -322,6 +334,206 @@ describe("a merge card's status line (INF-3709)", () => {
   });
 });
 
+// Intent: INF-8759's approved plan, piece 1: "The strip adds one Review
+// line. It names who the review waits on, or who asked for changes, or says
+// no one is asked yet." It is drawn as Approval, beside the crew's own
+// Review state, so the two never share a label.
+describe("a merge card's Approval state (INF-8759)", () => {
+  const now = Date.parse("2026-11-30T18:00:00Z");
+  const strip = (pullReview: Parameters<typeof seedDelivery>[2]["pullReview"]) => {
+    const tasks = new TaskService({ db: openInMemoryDatabase(), strict: true, now: () => now });
+    seedTask(tasks, { id: "t1", title: "Show the card's pictures", status: "completed" });
+    seedDelivery(tasks, "t1", {
+      mode: "direct-pr",
+      prNumber: 412,
+      headSha: HEAD,
+      ci: "green",
+      ciAt: now,
+      ...(pullReview ? { pullReview } : {}),
+    });
+    const facts = new SettleFacts(
+      { tasks, repos: { get: () => undefined } } as unknown as CrewSupervisorOptions,
+      { now: () => now, taskDelivery: () => "direct-pr", reviewOpen: () => false },
+    );
+    const html = facts.strip("t1") ?? "";
+    // The state's own markup runs to the next state, its rest line or the line's end.
+    const state = html
+      .split(/(?=<span class="inf-foot-(?:state|rest)|<\/p>)/)
+      .find((part) => part.includes('data-fact="approval"'));
+    if (!state) return undefined;
+    return {
+      level: state.match(/data-level="(\w+)"/)?.[1],
+      words: state
+        .replace(/<svg.*?<\/svg>/, "")
+        .replace(/<[^>]*>/g, "")
+        .trim(),
+    };
+  };
+  const at = { number: 412, head: HEAD, at: now - 60_000 };
+
+  it("names the code owners it waits on", () => {
+    expect(
+      strip({
+        state: "required",
+        waitsOn: [{ name: "octo/web-owners", team: true, codeOwner: true }],
+        ...at,
+      }),
+    ).toEqual({ level: "waiting", words: "Approval waits on @octo/web-owners (code owners)" });
+  });
+
+  // INF-8780 review, f4: a code owner is marked whoever else the review waits on.
+  it("marks the code owners among other reviewers", () => {
+    expect(
+      strip({
+        state: "required",
+        waitsOn: [{ name: "alice" }, { name: "octo/web-owners", team: true, codeOwner: true }],
+        ...at,
+      }),
+    ).toEqual({
+      level: "waiting",
+      words: "Approval waits on @alice, @octo/web-owners (code owners: @octo/web-owners)",
+    });
+  });
+
+  it("names who asked for changes", () => {
+    expect(strip({ state: "changes-requested", changesBy: [{ name: "bob" }], ...at })).toEqual({
+      level: "warn",
+      words: "Approval changes requested by @bob",
+    });
+  });
+
+  it("says no one is asked yet when the host names no one", () => {
+    expect(strip({ state: "required", ...at })).toEqual({
+      level: "waiting",
+      words: "Approval required, no one is asked yet",
+    });
+  });
+
+  // INF-8780 f1, the captain's answer: a sign-in GitHub lets skip the review
+  // reads that it may merge without it, since its button merges at once.
+  it("says when the sign-in may merge without the review", () => {
+    expect(
+      strip({ state: "required", waitsOn: [{ name: "alice" }], signInMaySkip: true, ...at }),
+    ).toEqual({
+      level: "waiting",
+      words: "Approval waits on @alice; your sign-in may merge without it",
+    });
+  });
+
+  it("shows nothing once approved, or for a review of an earlier version", () => {
+    expect(strip({ state: "approved", ...at })).toBeUndefined();
+    expect(
+      strip({ state: "required", waitsOn: [{ name: "alice" }], ...at, head: EARLIER }),
+    ).toBeUndefined();
+    expect(strip(undefined)).toBeUndefined();
+  });
+});
+
+// INF-8759 piece 2: before the click, the strip's Pull request line reads
+// "#42 · draft · your click marks it ready" (the captain's answer on the
+// review of INF-8763: no claim that it is unseen), and the Approval line
+// "names who the click asks, or says no one would be asked automatically".
+describe("a merge card's review draft (INF-8759 piece 2)", () => {
+  const now = Date.parse("2026-11-30T18:00:00Z");
+  const at = { number: 412, head: HEAD, at: now - 60_000 };
+  const line = (delivery: {
+    reviewDraft?: { number: number; draft: boolean };
+    pullReview?: Parameters<typeof seedDelivery>[2]["pullReview"];
+  }) => {
+    const tasks = new TaskService({ db: openInMemoryDatabase(), strict: true, now: () => now });
+    seedTask(tasks, { id: "t1", title: "Show the card's pictures", status: "completed" });
+    seedDelivery(tasks, "t1", {
+      mode: "direct-pr",
+      prNumber: 412,
+      headSha: HEAD,
+      ci: "green",
+      ciAt: now,
+      ...delivery,
+    });
+    const facts = new SettleFacts(
+      { tasks, repos: { get: () => undefined } } as unknown as CrewSupervisorOptions,
+      { now: () => now, taskDelivery: () => "direct-pr", reviewOpen: () => false },
+    );
+    const html = facts.strip("t1") ?? "";
+    const words = (fact: string) =>
+      html
+        .split(/(?=<span class="inf-foot-(?:state|rest)|<span data-fact=|<\/p>)/)
+        .find((part) => part.includes(`data-fact="${fact}"`))
+        ?.replace(/<svg.*?<\/svg>/, "")
+        .replace(/<[^>]*>/g, "")
+        .trim();
+    return { change: words("change"), approval: words("approval") };
+  };
+  const draft = { number: 412, draft: true };
+
+  it("says the click marks the draft ready and names who it asks, code owners marked", () => {
+    expect(
+      line({
+        reviewDraft: draft,
+        pullReview: {
+          state: "required",
+          asks: [{ name: "alice" }, { name: "acme/web-owners", team: true, codeOwner: true }],
+          ...at,
+        },
+      }),
+    ).toEqual({
+      change: "#412 · draft · your click marks it ready",
+      approval:
+        "Approval your click asks @alice and @acme/web-owners (code owners: @acme/web-owners), then merges once they approve",
+    });
+  });
+
+  it("says no one would be asked automatically, and never reads an unknown as no one", () => {
+    expect(
+      line({ reviewDraft: draft, pullReview: { state: "none", asks: [], ...at } }).approval,
+    ).toBe("Approval no one would be asked automatically; name a reviewer in a reply");
+    expect(line({ reviewDraft: draft, pullReview: { state: "unknown", ...at } }).approval).toBe(
+      "Approval your click sends it for review, then merges once approved",
+    );
+    expect(line({ reviewDraft: draft }).approval).toBe(
+      "Approval your click sends it for review, then merges once approved",
+    );
+  });
+
+  // Review finding eligibility-is-not-notification: who a draft's rules let
+  // approve is not who the click asks.
+  it("names who may approve, never as asked, when the host requests no one on ready", () => {
+    expect(
+      line({
+        reviewDraft: draft,
+        pullReview: {
+          state: "unknown",
+          asks: [{ name: "alice", codeOwner: true }, { name: "bob" }],
+          asksEligible: true,
+          ...at,
+        },
+      }).approval,
+    ).toBe(
+      "Approval your click sends it for review; its rules let @alice and @bob approve, then it merges once approved",
+    );
+  });
+
+  // INF-8780, the captain's answer: such a sign-in "still merges at once".
+  it("says a sign-in that may skip the review merges at once", () => {
+    expect(
+      line({
+        reviewDraft: draft,
+        pullReview: { state: "required", asks: [{ name: "alice" }], signInMaySkip: true, ...at },
+      }).approval,
+    ).toBe(
+      "Approval your click marks it ready and merges at once; your sign-in may merge without a review",
+    );
+  });
+
+  it("drops the draft words once it is ready, and for another pull request's draft", () => {
+    expect(line({ reviewDraft: { number: 412, draft: false } })).toEqual({
+      change: "#412",
+      approval: undefined,
+    });
+    expect(line({ reviewDraft: { number: 7, draft: true } }).change).toBe("#412");
+  });
+});
+
 // Intent: INF-5097 piece 1: the merge card's Batch check says how many times the
 // change was sent back from its batches, with each reason and the checks that never
 // ran there in its details.
@@ -577,14 +789,14 @@ describe("a merge card's section state", () => {
       pictures: [],
       assets: [],
     }) as ChangePresentation;
-  const strip = (saved: ChangePresentation) => {
+  const strip = (saved: ChangePresentation, runbooks?: CrewSupervisorOptions["runbooks"]) => {
     const db = openInMemoryDatabase();
     const tasks = new TaskService({ db, strict: true, now: () => 0 });
     seedTask(tasks, { id: "t1", title: "Name the sign in button", status: "completed" });
     seedDelivery(tasks, "t1", { mode: "local-only", headSha: HEAD });
     tasks.delivery.updateChangePresentation("t1", () => ({ revisions: [saved], receipts: [] }));
     const facts = new SettleFacts(
-      { tasks, repos: { get: () => undefined } } as unknown as CrewSupervisorOptions,
+      { tasks, repos: { get: () => undefined }, runbooks } as unknown as CrewSupervisorOptions,
       { now: () => 0, taskDelivery: () => "local-only", reviewOpen: () => false },
     );
     return facts.strip("t1") ?? "";
@@ -605,6 +817,59 @@ describe("a merge card's section state", () => {
     expect(inLanguage("fr", () => wordSaidBody(state).body)).toContain(">2 pages<");
   });
 
+  it("counts the record for a runbook that redraws Live validation with a foot (the captain's choice on the review)", () => {
+    const counted = {
+      ...SHORT_VALIDATION_MANIFEST,
+      cardSections: [
+        {
+          ...SHORT_VALIDATION_SECTION,
+          foot: { label: "footLabel", value: "footRows", count: "rows" },
+        },
+      ],
+    };
+    const root = writeShortValidationRunbook({
+      "runbook.json": JSON.stringify(counted),
+      "messages/en.json": JSON.stringify({
+        footLabel: "Live",
+        footRows: { plural: "count", one: "{count} scenario", other: "{count} scenarios" },
+      }),
+    });
+    const [redrawn] = readCardSections(root, counted);
+    const runbooks = {
+      cardSection: (id: string) => (id === "live-validation" ? redrawn : undefined),
+    } as unknown as CrewSupervisorOptions["runbooks"];
+    const validated = {
+      ...story(HEAD, []),
+      liveValidation: {
+        label: "Demonstrated for this version",
+        reason: "Every required scenario passed live on this version.",
+        revision: 1,
+        rows: [
+          {
+            id: "sign-in",
+            action: "Sign in with a screen reader on",
+            result: "Passed live",
+            reason: "The reader said Sign in, button.",
+            evidence: [],
+          },
+          {
+            id: "settings",
+            action: "Open settings with a screen reader on",
+            result: "Passed live",
+            reason: "The reader named every row.",
+            evidence: [],
+          },
+        ],
+      },
+    } as ChangePresentation;
+    const state = section(strip(validated, runbooks)) ?? "";
+    expect(state).toContain('data-section="live-validation"');
+    expect(inLanguage("en", () => wordSaidBody(state).body)).toContain(">Live<");
+    expect(inLanguage("en", () => wordSaidBody(state).body)).toContain(">2 scenarios<");
+    // The app's own Live validation declares no foot.
+    expect(section(strip(validated))).toBeUndefined();
+  });
+
   it("shows nothing for the crewmate's own section, or a story written for another version", () => {
     const own = {
       title: "Load test",
@@ -616,5 +881,454 @@ describe("a merge card's section state", () => {
     expect(
       section(strip(story(EARLIER, [{ id: "screen-reader", data: { pages } }]))),
     ).toBeUndefined();
+  });
+});
+
+// INF-8221's approved plan, the project-file-rules part: the merge card's
+// host strip says what merging does to the repository's own rules, one
+// sentence each, from the paths the change touches under `.infinitary/`.
+describe("a merge card's project files line", () => {
+  const now = Date.parse("2026-12-01T20:00:00Z");
+  const strip = (
+    projectFiles: { path: string; change: "add" | "edit" | "remove" }[],
+    head = HEAD,
+    projectSettings?: ProjectSettingChange[],
+  ) => {
+    const db = openInMemoryDatabase();
+    const tasks = new TaskService({ db, strict: true, now: () => now });
+    seedTask(tasks, {
+      id: "t1",
+      title: "Reword the intake rule",
+      status: "completed",
+      repoId: "repo-harbour",
+    });
+    seedDelivery(tasks, "t1", {
+      mode: "queue-pr",
+      headSha: HEAD,
+      changeLines: {
+        head,
+        base: EARLIER,
+        added: 4,
+        deleted: 1,
+        at: now,
+        projectFiles,
+        ...(projectSettings ? { projectSettings } : {}),
+      },
+    });
+    const facts = new SettleFacts(
+      {
+        tasks,
+        repos: { get: () => undefined },
+        fileRules: () => [
+          {
+            name: "Outside intake",
+            source: { repoId: "repo-harbour", key: "outside-intake", commit: HEAD },
+          },
+        ],
+      } as unknown as CrewSupervisorOptions,
+      { now: () => now, taskDelivery: () => "queue-pr", reviewOpen: () => false },
+    );
+    const html = facts.strip("t1") ?? "";
+    const line = html.match(/<div class="inf-foot-files" data-project-files>(.*?)<\/div>/)?.[1];
+    return line === undefined
+      ? undefined
+      : [...line.matchAll(/<p [^>]*>([^<]*)<\/p>/g)].map((each) => each[1]);
+  };
+
+  it("names each rule by its name, the settings and any other file the change reaches", () => {
+    expect(
+      strip([
+        { path: ".infinitary/rules/outside-intake.md", change: "edit" },
+        { path: ".infinitary/rules/triage.json", change: "add" },
+        { path: ".infinitary/rules/triage.md", change: "add" },
+        { path: ".infinitary/settings.json", change: "edit" },
+        { path: ".infinitary/notes.txt", change: "add" },
+      ]),
+    ).toEqual([
+      "Merging changes the Outside intake rule's prompt.",
+      "Merging adds the triage rule, turned off.",
+      "Merging changes the project's settings file.",
+      "Merging changes .infinitary/notes.txt, which the app does not read.",
+    ]);
+  });
+
+  // The plan's project-file-settings part: the merge card line names what
+  // merging does to each setting the repository's settings file sets.
+  it("names what merging does to each setting the settings file sets", () => {
+    expect(
+      strip([{ path: ".infinitary/settings.json", change: "edit" }], HEAD, [
+        { key: "rigor", change: "set", to: "reviewed" },
+        { key: "requireChecks", change: "set", to: false },
+        { key: "scope", change: "remove" },
+      ]),
+    ).toEqual([
+      "Merging sets this repository's rigor to Careful.",
+      "Merging stops requiring pull request checks for this repository.",
+      "Merging returns this repository's scope to the one saved in the app.",
+    ]);
+  });
+
+  it("shows no line for a change outside the folder, or one read at another version", () => {
+    expect(strip([])).toBeUndefined();
+    expect(
+      strip([{ path: ".infinitary/rules/outside-intake.md", change: "edit" }], EARLIER),
+    ).toBeUndefined();
+  });
+});
+
+// Issue #619: each merge card's fact strip draws from its own offer target
+// (PR number, destination branch, head, or merge review id), reading link,
+// checks, and review from that PR's ChangeRecord when non-current and omitting
+// line counts rather than showing another PR's.
+describe("SettleFacts.strip per-target facts (issue #619)", () => {
+  const HEAD_7 = "1111111111111111111111111111111111111117";
+  const HEAD_8 = "2222222222222222222222222222222222222228";
+  const NOW = Date.parse("2026-12-06T04:00:00Z");
+
+  function setupRepoAndTasks() {
+    const db = openInMemoryDatabase();
+    seedProject(db, {
+      id: "repo-pr",
+      path: "/tmp/meter",
+      name: "meter-app",
+      setupKind: "clone",
+      origin: "https://github.com/o/r.git",
+      runsOn: null,
+      delivery: "direct-pr",
+    });
+    const repo = { id: "repo-pr", name: "meter-app", origin: "https://github.com/o/r.git" };
+    const tasks = new TaskService({ db, strict: true, now: () => NOW });
+    const facts = new SettleFacts(
+      {
+        tasks,
+        repos: { get: (id: string) => (id === "repo-pr" ? repo : undefined) },
+      } as unknown as CrewSupervisorOptions,
+      { now: () => NOW, taskDelivery: () => "direct-pr", reviewOpen: () => false },
+    );
+    return { db, tasks, facts };
+  }
+
+  function snapshotFor(prNumber: number, headSha: string, ci: "green" | "red" | "pending") {
+    const state = ci === "green" ? "success" : ci === "red" ? "failure" : "pending";
+    return {
+      headSha,
+      prNumber,
+      items: [{ name: `check-pr-${prNumber}`, state: state as "success" | "failure" | "pending" }],
+      complete: true,
+      absenceDeclared: false,
+    };
+  }
+
+  it("reads link, checks, and review from a non-current PR's ChangeRecord and omits line counts", () => {
+    const { tasks, facts } = setupRepoAndTasks();
+    seedTask(tasks, {
+      id: "t1",
+      title: "Fix meter and label",
+      status: "idle",
+      repoId: "repo-pr",
+      branch: "inf/meter-7",
+    });
+    // Record PR #7 while current so ChangeStore keeps its ChangeRecord.
+    seedDelivery(tasks, "t1", {
+      mode: "direct-pr",
+      prNumber: 7,
+      prUrl: "https://github.com/o/r/pull/7",
+      changeLabel: "#7",
+      headSha: HEAD_7,
+      ci: "green",
+      ciAt: NOW,
+      checks: snapshotFor(7, HEAD_7, "green"),
+      reviewVerdict: "pass",
+      reviewSha: HEAD_7,
+      changeLines: { base: EARLIER, head: HEAD_7, added: 12, deleted: 3, at: NOW },
+    });
+    // PR #8 becomes current with red checks, findings review, and different line counts.
+    const rev8 = {
+      id: "rev-8",
+      kind: "github" as const,
+      host: "github.com",
+      owner: "o",
+      name: "r",
+      number: 8,
+      headSha: HEAD_8,
+      base: "main",
+      branch: "inf/label-8",
+      method: "squash" as const,
+      title: "fix: label",
+      at: NOW,
+    };
+    seedDelivery(tasks, "t1", {
+      mode: "direct-pr",
+      prNumber: 8,
+      prUrl: "https://github.com/o/r/pull/8",
+      changeLabel: "#8",
+      headSha: HEAD_8,
+      ci: "red",
+      ciAt: NOW,
+      checks: snapshotFor(8, HEAD_8, "red"),
+      reviewVerdict: "findings",
+      reviewSha: HEAD_8,
+      changeLines: { base: EARLIER, head: HEAD_8, added: 240, deleted: 98, at: NOW },
+      checkTarget: rev8,
+      mergeReviews: [rev8],
+    });
+
+    const strip7 =
+      facts.strip("t1", "whole", {
+        prNumber: 7,
+        repoId: "repo-pr",
+        branch: "inf/meter-7",
+        headSha: HEAD_7,
+      }) ?? "";
+    expect(strip7).toContain('href="https://github.com/o/r/pull/7"');
+    expect(strip7).toContain(CHECK_WORDS.green);
+    expect(strip7).toContain(REVIEW_WORDS.pass);
+    expect(strip7).not.toContain("pull/8");
+    expect(strip7).not.toContain('data-fact="lines"');
+    expect(strip7).not.toContain("+240");
+
+    // Extract target from a card whose merge action names only a review id.
+    const reviewTarget = settleFactsTargetOf(
+      {
+        actions: [
+          {
+            id: "merge",
+            label: "Merge",
+            default: true,
+            effect: { kind: "merge", review: "rev-8", after: "continue" },
+          },
+        ],
+      },
+      tasks.get("t1"),
+    );
+    expect(reviewTarget).toEqual({
+      prNumber: 8,
+      branch: "inf/label-8",
+      headSha: HEAD_8,
+      reviewId: "rev-8",
+      prUrl: "https://github.com/o/r/pull/8",
+    });
+
+    const strip8 = facts.strip("t1", "whole", reviewTarget) ?? "";
+    expect(strip8).toContain('href="https://github.com/o/r/pull/8"');
+    expect(strip8).toContain(CHECK_WORDS.red);
+    expect(strip8).toContain(REVIEW_WORDS.findings);
+    expect(strip8).toContain('data-fact="lines"');
+    expect(strip8).toContain("+240");
+  });
+
+  // Bounded formal verification check (method: bounded):
+  // Rule: For any task holding two pull requests and open merge cards targeting
+  // different pull requests, each merge card's fact strip displays only its own
+  // target pull request's link, checks, and review and never another pull
+  // request's link, checks, review, or line counts, regardless of which pull
+  // request is current or what order cards are refreshed.
+  it("bounded check: every combination of current PR, checks, review verdicts, and refresh order keeps each card's strip isolated", () => {
+    const { db, tasks, facts } = setupRepoAndTasks();
+    const cardStore = new CardStore(db);
+    const cards = new CardService({
+      now: () => NOW,
+      tasks,
+      cardStore,
+      syncCaptainGate: () => {},
+      closeAnsweredTask: () => false,
+      settleFacts: (taskId, part, target) => facts.strip(taskId, part, target),
+      followupNotice: () => undefined,
+      broadcastCrewCounts: () => {},
+      broadcastEvent: () => {},
+      broadcastCards: () => {},
+      broadcastThread: () => {},
+    });
+
+    const ciStates = ["green", "red", "pending"] as const;
+    const reviewVerdicts = ["pass", "findings", "blocked", undefined] as const;
+    const currentChoices = [7, 8] as const;
+    const orders = ["7-then-8", "8-then-7"] as const;
+
+    let cases = 0;
+    for (const currentPr of currentChoices) {
+      for (const ci7 of ciStates) {
+        for (const ci8 of ciStates) {
+          for (const rev7 of reviewVerdicts) {
+            for (const rev8 of reviewVerdicts) {
+              for (const order of orders) {
+                cases++;
+                const taskId = `fv-${cases}`;
+                const rev8Obj = {
+                  id: `rev-8-${cases}`,
+                  kind: "github" as const,
+                  host: "github.com",
+                  owner: "o",
+                  name: "r",
+                  number: 8,
+                  headSha: HEAD_8,
+                  base: "main",
+                  branch: "inf/label-8",
+                  method: "squash" as const,
+                  title: "fix: label",
+                  at: NOW,
+                };
+                seedTask(tasks, {
+                  id: taskId,
+                  title: "Bounded check",
+                  status: "idle",
+                  repoId: "repo-pr",
+                  branch: "inf/meter-7",
+                });
+                const seed7 = () =>
+                  seedDelivery(tasks, taskId, {
+                    mode: "direct-pr",
+                    prNumber: 7,
+                    prUrl: "https://github.com/o/r/pull/7",
+                    changeLabel: "#7",
+                    headSha: HEAD_7,
+                    ci: ci7,
+                    ciAt: NOW,
+                    checks: snapshotFor(7, HEAD_7, ci7),
+                    reviewVerdict: rev7,
+                    reviewSha: rev7 ? HEAD_7 : undefined,
+                    changeLines: { base: EARLIER, head: HEAD_7, added: 12, deleted: 3, at: NOW },
+                    checkTarget: undefined,
+                    mergeReviews: [rev8Obj],
+                  });
+                const seed8 = () =>
+                  seedDelivery(tasks, taskId, {
+                    mode: "direct-pr",
+                    prNumber: 8,
+                    prUrl: "https://github.com/o/r/pull/8",
+                    changeLabel: "#8",
+                    headSha: HEAD_8,
+                    ci: ci8,
+                    ciAt: NOW,
+                    checks: snapshotFor(8, HEAD_8, ci8),
+                    reviewVerdict: rev8,
+                    reviewSha: rev8 ? HEAD_8 : undefined,
+                    changeLines: { base: EARLIER, head: HEAD_8, added: 240, deleted: 98, at: NOW },
+                    checkTarget: rev8Obj,
+                    mergeReviews: [rev8Obj],
+                  });
+
+                // Seed the non-current PR first so its ChangeRecord is saved, then the current PR.
+                if (currentPr === 8) {
+                  seed7();
+                  seed8();
+                } else {
+                  seed8();
+                  seed7();
+                }
+
+                const emit7 = () =>
+                  cards.emitCrewmateCard(
+                    taskId,
+                    {
+                      id: `pr7-${cases}`,
+                      title: "PR 7",
+                      body: "<p>PR 7</p>",
+                      actions: [
+                        {
+                          id: "merge",
+                          label: "Merge",
+                          default: true,
+                          effect: { kind: "merge", after: "continue" },
+                        },
+                      ],
+                    },
+                    "Bounded check",
+                    "model",
+                  );
+                const emit8 = () =>
+                  cards.emitCrewmateCard(
+                    taskId,
+                    {
+                      id: `pr8-${cases}`,
+                      title: "PR 8",
+                      body: "<p>PR 8</p>",
+                      actions: [
+                        {
+                          id: "merge",
+                          label: "Merge",
+                          default: true,
+                          effect: { kind: "merge", review: rev8Obj.id, after: "continue" },
+                        },
+                      ],
+                    },
+                    "Bounded check",
+                    "model",
+                  );
+                const [id7, id8] =
+                  order === "7-then-8" ? [emit7(), emit8()] : [emit8(), emit7()].reverse();
+                cards.closeOut({ kind: "crewmate", taskId }, "report");
+                const offer7 = cards.get(id7 as string)?.offerId ?? "";
+                const offer8 = cards.get(id8 as string)?.offerId ?? "";
+                seedDelivery(tasks, taskId, {
+                  completionOffers: [
+                    {
+                      cardId: id7 as string,
+                      offerId: offer7,
+                      headSha: HEAD_7,
+                      shownFor: 7,
+                      prNumber: 7,
+                      at: NOW,
+                      destination: {
+                        repoId: "repo-pr",
+                        origin: "https://github.com/o/r.git",
+                        branch: "inf/meter-7",
+                      },
+                    },
+                    {
+                      cardId: id8 as string,
+                      offerId: offer8,
+                      headSha: HEAD_8,
+                      shownFor: 8,
+                      prNumber: 8,
+                      at: NOW,
+                      destination: {
+                        repoId: "repo-pr",
+                        origin: "https://github.com/o/r.git",
+                        branch: "inf/label-8",
+                      },
+                    },
+                  ],
+                });
+                cards.refreshSettleFacts([taskId]);
+
+                const strip7 = splitSettleFacts(cards.get(id7 as string)?.body ?? "")?.facts ?? "";
+                const strip8 = splitSettleFacts(cards.get(id8 as string)?.body ?? "")?.facts ?? "";
+
+                expect(strip7).toContain('href="https://github.com/o/r/pull/7"');
+                expect(strip7).not.toContain("pull/8");
+                expect(strip7).toContain(CHECK_WORDS[ci7]);
+                if (rev7) expect(strip7).toContain(`data-fact="review"`);
+                else expect(strip7).not.toContain(`data-fact="review"`);
+                if (rev7) expect(strip7).toContain(REVIEW_WORDS[rev7]);
+                if (currentPr === 7) expect(strip7).toContain("+12");
+                else {
+                  expect(strip7).not.toContain('data-fact="lines"');
+                  expect(strip7).not.toContain("+240");
+                }
+
+                expect(strip8).toContain('href="https://github.com/o/r/pull/8"');
+                expect(strip8).not.toContain("pull/7");
+                expect(strip8).toContain(CHECK_WORDS[ci8]);
+                if (rev8) expect(strip8).toContain(`data-fact="review"`);
+                else expect(strip8).not.toContain(`data-fact="review"`);
+                if (rev8) expect(strip8).toContain(REVIEW_WORDS[rev8]);
+                if (currentPr === 8) expect(strip8).toContain("+240");
+                else {
+                  expect(strip8).not.toContain('data-fact="lines"');
+                  expect(strip8).not.toContain("+12");
+                }
+
+                // Close cards so the stack stays O(1) across the 576 bounded cases.
+                cards.close(id7 as string, { kind: "crewmate", taskId }, "superseded");
+                cards.close(id8 as string, { kind: "crewmate", taskId }, "superseded");
+              }
+            }
+          }
+        }
+      }
+    }
+    expect(cases).toBe(576);
+    cards.dispose();
   });
 });

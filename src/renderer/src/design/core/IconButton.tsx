@@ -2,7 +2,7 @@ import type React from "react";
 import { useState } from "react";
 import { useRestLabelWith } from "./restLabel";
 
-export type IconButtonTone = "neutral" | "accent" | "danger" | "ok";
+export type IconButtonTone = "neutral" | "accent" | "danger" | "ok" | "quiet";
 
 /** An icon button's side when its caller names none, in px. */
 export const ICON_BUTTON_SIZE = 32;
@@ -44,6 +44,9 @@ const tones: Record<IconButtonTone, React.CSSProperties> = {
   accent: { color: "var(--accent)" },
   danger: { color: "var(--danger)" },
   ok: { color: "var(--ok)" },
+  // A control most people never press, such as the card list's switch: as
+  // quiet as the text beside it until the pointer or the keyboard reaches it.
+  quiet: { color: "var(--fg-3)" },
 };
 
 export function IconButton({
@@ -66,11 +69,25 @@ export function IconButton({
   ...rest
 }: IconButtonProps) {
   const [hover, setHover] = useState(false);
+  const [focused, setFocused] = useState(false);
   // The label on rest, the pointer's or the keyboard's focus (./restLabel).
   const restLabel = useRestLabelWith(
     restWords ?? label,
     { keys },
-    { ref, onPointerEnter, onPointerLeave, onFocus, onBlur, onKeyDown },
+    {
+      ref,
+      onPointerEnter,
+      onPointerLeave,
+      onFocus: (event) => {
+        setFocused(true);
+        onFocus?.(event);
+      },
+      onBlur: (event) => {
+        setFocused(false);
+        onBlur?.(event);
+      },
+      onKeyDown,
+    },
   );
   return (
     <button
@@ -98,8 +115,12 @@ export function IconButton({
         background: hover && !disabled && !off ? "var(--bg-3)" : "transparent",
         cursor: disabled || off ? "default" : "pointer",
         opacity: disabled || off ? 0.4 : 1,
-        transition: "background var(--dur-fast) var(--ease-out)",
+        transition:
+          "background var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out)",
         ...tones[tone],
+        ...(tone === "quiet" && (hover || focused) && !disabled && !off
+          ? { color: "var(--fg-1)" }
+          : {}),
         ...style,
       }}
       {...rest}

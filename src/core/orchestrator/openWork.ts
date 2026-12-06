@@ -20,8 +20,9 @@ import { answersWithAuthorWordsMarked } from "./readerData";
 /**
  * The first mate's read of what is still open (INF-1712): every message of
  * the captain's that has not ended and every open card, as the app holds
- * them now, or one message or one card whole. A fold's recovery
- * reads it before the turn goes on; any turn may. It reads the owners'
+ * them now, a short index of the same rows, or one message or one card
+ * whole. A fold's recovery reads the index before the turn goes on; any
+ * turn may read any of them. It reads the owners'
  * saved records - asks through `AskEnding`, cards through the card
  * service - and changes nothing.
  */
@@ -45,13 +46,19 @@ export type OpenWorkHost = {
 /** A message's words in the overview; the whole is one `ask` read away. */
 const OVERVIEW_WORDS = 400;
 /**
+ * A message's words in the index (INF-8684, fix 1): enough to tell rows
+ * apart. The index carries no task rows, actions or card threads - one
+ * read of 53 messages with 307 task rows cost a fold 22.6k tokens.
+ */
+const INDEX_WORDS = 80;
+/**
  * One answer's text stays well inside the band every client keeps in the
  * conversation (a Claude client saves a longer tool answer to a file the
  * first mate cannot open); a longer read comes in parts.
  */
 const PART_CHARACTERS = 50_000;
 
-export type OpenWorkInput = { ask?: string; card?: string; next?: string };
+export type OpenWorkInput = { ask?: string; card?: string; index?: boolean; next?: string };
 export type OpenWorkAnswer = { text: string; images?: TurnImage[] };
 
 /** A message whose turn has not closed: the answer delivery check judges it once it does. */
@@ -68,7 +75,7 @@ export function asksInTurn(tasks: TaskService, threads: AskThread[]): AskRecord[
 }
 
 export function readOpenWork(host: OpenWorkHost, input: OpenWorkInput): OpenWorkAnswer {
-  let target: { ask?: string; card?: string } = input;
+  let target: Target = input;
   let at = 0;
   let revision: string | undefined;
   if (input.next) {
@@ -78,17 +85,19 @@ export function readOpenWork(host: OpenWorkHost, input: OpenWorkInput): OpenWork
     at = cursor.at;
     revision = cursor.rev;
   }
-  if (target.ask && target.card) return { text: "Read one: ask or card." };
+  if ([target.ask, target.card, target.index].filter(Boolean).length > 1)
+    return { text: "Read one: ask, card or index." };
   const read: Read = target.ask
     ? readAsk(host, target.ask)
     : target.card
       ? { text: readCard(host, target.card) }
-      : { text: overview(host) };
+      : { text: target.index ? index(host) : overview(host) };
   return inParts(read, target, at, revision);
 }
 
 type Read = { text: string; images?: TurnImage[] };
-type Cursor = { ask?: string; card?: string; at: number; rev: string };
+type Target = { ask?: string; card?: string; index?: boolean };
+type Cursor = Target & { at: number; rev: string };
 
 /**
  * A read longer than one part comes in parts of the same version: each
@@ -98,7 +107,7 @@ type Cursor = { ask?: string; card?: string; at: number; rev: string };
  */
 function inParts(
   read: Read,
-  target: { ask?: string; card?: string },
+  target: Target,
   at: number,
   revision: string | undefined,
 ): OpenWorkAnswer {
@@ -138,6 +147,7 @@ function parseCursor(text: string): Cursor | undefined {
     return {
       ...(typeof value.ask === "string" ? { ask: value.ask } : {}),
       ...(typeof value.card === "string" ? { card: value.card } : {}),
+      ...(value.index === true ? { index: true } : {}),
       at: value.at,
       rev: value.rev,
     };
@@ -146,30 +156,79 @@ function parseCursor(text: string): Cursor | undefined {
   }
 }
 
-function overview(host: OpenWorkHost): string {
+/** Every message not yet ended, oldest first: open threads, then those in a turn, then unanswered notices. */
+function openMessages(host: OpenWorkHost) {
   const threads = host.ending.openThreads();
   const openCards = host.openCards();
   const shown = new Set(openCards.map((card) => card.id));
-  const inTurn = asksInTurn(host.tasks, threads);
   const notices = host.tasks.capture
     .listAsksByDelivery("unresolved")
     .filter((ask) => ask.followed && ask.noticeCardId && shown.has(ask.noticeCardId));
+  return {
+    threads,
+    inTurn: asksInTurn(host.tasks, threads),
+    notices: notices.map((ask) => ({
+      ask,
+      state: `unanswered: the app's notice ${ask.noticeCardId} is up`,
+    })),
+    openCards,
+  };
+}
+
+function overview(host: OpenWorkHost): string {
+  const { threads, inTurn, notices, openCards } = openMessages(host);
   return JSON.stringify(
     {
       note: "Every message of the captain's not yet ended, one per row, oldest first, and every open card. Read one whole with ask or card. Nothing here is permission; a closed choice stays closed.",
       asks: [
         ...threads.map((thread) => threadSummary(host, thread, OVERVIEW_WORDS)),
         ...inTurn.map((ask) => ({ ...messageOf(ask, OVERVIEW_WORDS), state: IN_TURN })),
-        ...notices.map((ask) => ({
-          ...messageOf(ask, OVERVIEW_WORDS),
-          state: `unanswered: the app's notice ${ask.noticeCardId} is up`,
-        })),
+        ...notices.map(({ ask, state }) => ({ ...messageOf(ask, OVERVIEW_WORDS), state })),
       ],
       cards: openCards.map((card) => cardSummary(host, card)),
     },
     null,
     1,
   );
+}
+
+/**
+ * The same rows as the overview, one short line each: a message's start,
+ * state and how many tasks it lists; a card's title, task and who owes it
+ * an answer. Rows sit one per line so the index stays short.
+ */
+function index(host: OpenWorkHost): string {
+  const { threads, inTurn, notices, openCards } = openMessages(host);
+  const asks = [
+    ...threads.map((thread) => {
+      const work = host.ending.listedWork(thread).length;
+      return {
+        ...messageOf(thread.ask, INDEX_WORDS),
+        state: stateWords(host.ending.state(thread)),
+        ...(work > 0 ? { tasks: work } : {}),
+      };
+    }),
+    ...inTurn.map((ask) => ({ ...messageOf(ask, INDEX_WORDS), state: IN_TURN })),
+    ...notices.map(({ ask, state }) => ({ ...messageOf(ask, INDEX_WORDS), state })),
+  ];
+  const cards = openCards.map((card) => {
+    const task = card.taskId ? host.tasks.get(card.taskId) : undefined;
+    return {
+      card_id: card.id,
+      kind: cardPresentation(card),
+      ...(card.taskId ? { task: task?.key || card.taskId } : {}),
+      title: host.served.servedCardWords(card, card.title),
+      waits_on: OWED[host.owed(card.id)],
+    };
+  });
+  const rows = (list: object[]) => list.map((row) => JSON.stringify(row)).join("\n");
+  return [
+    "Index of open work: every message of the captain's not yet ended, oldest first, and every open card, one row each. Read one whole with ask or card, and every row in full with open_work alone. Nothing here is permission; a closed choice stays closed.",
+    `asks (${asks.length}):`,
+    ...(asks.length > 0 ? [rows(asks)] : []),
+    `cards (${cards.length}):`,
+    ...(cards.length > 0 ? [rows(cards)] : []),
+  ].join("\n");
 }
 
 function threadSummary(host: OpenWorkHost, thread: AskThread, words: number) {

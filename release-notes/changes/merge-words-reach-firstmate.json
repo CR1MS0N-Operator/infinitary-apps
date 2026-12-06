@@ -1,0 +1,14 @@
+{
+  "entries": [
+    {
+      "id": "merge-words-reach-firstmate",
+      "kind": "fix",
+      "area": "cards",
+      "title": "Words you type beside Merge reach your first mate",
+      "body": "When you typed a request in a card's field and pressed Merge, Discard or a button Infinitary carries out itself, with no picture, file or note beside it, your first mate saw the words only in a summary and could not start work from them. Your first mate now reads those words at once, as your choice on that card, and work it starts from them names the card as where it came from.",
+      "noPicture": "Nothing on screen changes; only what your first mate reads after the press changed.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

@@ -7,6 +7,7 @@ import { useLayoutEffect, useMemo, useRef } from "react";
 import { useShellStore } from "../app/store";
 import type { FrameController } from "../plugins/frames/frameController";
 import { whenFrameHoldsFocus } from "../plugins/frames/frameFocus";
+import { startCardCursorAtWordsEnd } from "./cardVisual";
 import { cardBodyHtml } from "./prototypeSrcdoc";
 import { revealInCard } from "./RevisionNavigation";
 import { useAnnotationHome } from "./useAnnotationHome";
@@ -20,6 +21,7 @@ const bridges = new Map<
     reveal: (note: CardNote, edit: boolean, mark?: number) => Promise<NoteReveal>;
     partNote: (picked: FrameAnnotationTarget) => CardNote | undefined;
     partOf: (note: CardNote) => number | undefined;
+    focusWords: () => void;
   }
 >();
 export function syncAnnotation(cardId?: string): void {
@@ -38,9 +40,16 @@ export function sameNote(a: CardNote, b: CardNote): boolean {
 
 /**
  * Keyboard focus goes back to Point at once its row is drawn again: the picture viewer's or the
- * Browser tab's while one of them is where the note was made, else the card's.
+ * Browser tab's while one of them is where the note was made, else the card's. Words picked by
+ * keys in visual mode (`words`) give it back to the words in the card instead, so v, n and V go
+ * on at once (docs/keyboard.md, "Selecting words by keys").
  */
-export function focusPointAt(cardId: string): void {
+export function focusPointAt(cardId: string, words = false): void {
+  const bridge = bridges.get(cardId);
+  if (words && bridge) {
+    requestAnimationFrame(() => bridge.focusWords());
+    return;
+  }
   requestAnimationFrame(() =>
     (
       document.querySelector<HTMLButtonElement>("[data-viewer-point-at]") ??
@@ -229,6 +238,9 @@ export function useAnnotationBridge(
         }),
       partOf: (note: CardNote) =>
         notePartIn(latest.current.parts, note, latest.current.originalToRendered),
+      focusWords: () => {
+        if (!startCardCursorAtWordsEnd(frame.current)) frame.current?.focus();
+      },
       reveal: async (note: CardNote, edit: boolean, mark?: number): Promise<NoteReveal> => {
         if (!frame.current || !controller.current || latest.current.admit?.() === false)
           return "unavailable";
@@ -264,7 +276,7 @@ export function useAnnotationBridge(
     };
     bridges.set(cardId, bridge);
     controller.current?.update({
-      onAnnotation: (picked, box, focusComment) => {
+      onAnnotation: (picked, box, focusComment, keys) => {
         if (latest.current.admit?.() === false || useShellStore.getState().sendingReplies[cardId])
           return;
         whenFrameHoldsFocus(
@@ -306,7 +318,7 @@ export function useAnnotationBridge(
             if (!settleAnnotation()) return;
             // Point at turns off once it has picked; pointing at another part takes it again.
             useShellStore.setState((state) => ({
-              annotationPick: { cardId, note, box: at },
+              annotationPick: { cardId, note, box: at, ...(keys ? { keys } : {}) },
               annotationOffer: null,
               ...(state.pointAtCard === cardId ? { pointAtCard: null } : {}),
             }));

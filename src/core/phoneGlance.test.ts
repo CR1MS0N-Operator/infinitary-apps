@@ -94,7 +94,21 @@ describe("glanceOf", () => {
       task.id === "t-7" ? { ...task, updatedAt: AT } : task,
     );
     const glance = glanceOf({ ...home.board, tasks }, home.cards, AT);
-    expect(glance.tasks.map((task) => task.id)).toEqual(["t-7", "t-2", "t-3"]);
+    expect(glance.tasks.map((task) => task.id)).toEqual(["t-7", "t-2", "t-4"]);
+  });
+
+  // INF-9261, the captain's "Split by color: ember counts crew working now, cyan the rest": a crewmate waiting for its
+  // checks (t-13) or with nothing continuing (t-3) is idle, so it never takes a working row or counts as working,
+  // however recently it was written.
+  it("gives an idle crewmate, a checks wait included, no working row and no working count", () => {
+    const home = focus();
+    const written: Record<string, number> = { "t-13": AT, "t-3": AT - 10_000 };
+    const tasks = home.board.tasks.map((task) =>
+      written[task.id] === undefined ? task : { ...task, updatedAt: written[task.id] as number },
+    );
+    const glance = glanceOf({ ...home.board, tasks }, home.cards, AT);
+    expect(glance.tasks.map((task) => task.id)).toEqual(["t-2", "t-4", "t-7"]);
+    expect(glance.working).toBe(6);
   });
 
   // INF-7418's review of the combined version: a task resting at Working's end, waiting on others (t-11) or put off by
@@ -106,7 +120,7 @@ describe("glanceOf", () => {
       written[task.id] === undefined ? task : { ...task, updatedAt: written[task.id] as number },
     );
     const glance = glanceOf({ ...home.board, tasks }, home.cards, AT);
-    expect(glance.tasks.map((task) => task.id)).toEqual(["t-2", "t-3", "t-4"]);
+    expect(glance.tasks.map((task) => task.id)).toEqual(["t-2", "t-4", "t-7"]);
     expect(glance.working).toBe(home.pills.working);
   });
 

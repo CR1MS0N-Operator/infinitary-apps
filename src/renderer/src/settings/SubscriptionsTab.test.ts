@@ -1,4 +1,5 @@
 import type { AccountView } from "@shared/accounts";
+import { ANTIGRAVITY_PROVIDER_ID } from "@shared/antigravity";
 import {
   CLAUDE_ACCESS_ALLOWANCE_TEXT,
   CLAUDE_ACCESS_LABEL,
@@ -12,8 +13,9 @@ import * as m from "@shared/i18n/messages.generated";
 import type { QuotaProviderView } from "@shared/quota";
 import { KEYCHAIN_VALUE_FAILURE_DETAIL } from "@shared/quota";
 import { describe, expect, it } from "vitest";
+import { accountSettingItems, keepGoingItem } from "./AccountRow";
 import { offersKeepGoing } from "./accountRows";
-import { firstmateAccountChoices, keepGoingItem, rowView } from "./SubscriptionsTab";
+import { firstmateAccountChoices, rowView } from "./SubscriptionsTab";
 import { SUBSCRIPTIONS_WORDS } from "./subscriptionsWords";
 
 const account: AccountView = {
@@ -227,6 +229,21 @@ describe("Subscriptions rowView: the machine has no Claude Code (F14)", () => {
   });
 });
 
+// The approved plan: each Claude row says which login it uses, so a person
+// can tell an account signed in for Infinitary only from one still on the
+// Terminal's login (docs/claude-client.md).
+describe("Subscriptions rowView: which login a Claude row uses", () => {
+  it("names an own folder's login and the Terminal's after the plan and email", () => {
+    const own = { ...account, plan: "Max", identity: "alex@example.com" };
+    expect(rowView({ ...own, claudeLogin: "own-folder" }, undefined, 0).sub).toBe(
+      "Max · alex@example.com · signed in for Infinitary only",
+    );
+    expect(rowView({ ...own, claudeLogin: "terminal" }, undefined, 0).sub).toBe(
+      "Max · alex@example.com · the Claude sign-in your terminal uses",
+    );
+  });
+});
+
 describe("Subscriptions rowView: Claude first-run", () => {
   const unsigned: AccountView = { ...account, connected: false };
 
@@ -392,6 +409,36 @@ describe("Firstmate account choices", () => {
     );
     expect(read).toEqual([]);
   });
+
+  // INF-9071 part 1: one-active providers (Antigravity) list only the active account
+  // in the First mate account picker, and offer Make active in non-active rows' menus.
+  it("lists only the active account for a one-active provider and offers Make active on non-active rows", () => {
+    const ag = (id: string, label: string, extra: Partial<AccountView> = {}): AccountView => ({
+      ...account,
+      id,
+      providerId: ANTIGRAVITY_PROVIDER_ID,
+      label,
+      ...extra,
+    });
+    const active = ag("acct_ag1", "Personal", { pinned: true });
+    const other = ag("acct_ag2", "Work", { pinned: false });
+    const paused = ag("acct_ag3", "Spare", { pinned: false, enabled: false });
+    // Even with multiple enabled Antigravity accounts, only the active one is eligible,
+    // so the multi-account picker returns [].
+    expect(
+      firstmateAccountChoices([active, other], ANTIGRAVITY_PROVIDER_ID, noRow, Date.now()),
+    ).toEqual([]);
+
+    const noop = { onTogglePin: () => {}, onStartRename: () => {}, onSetEnabled: () => {} };
+    expect(accountSettingItems(active, noop).prefer).toBeNull();
+    const makeActive = accountSettingItems(other, noop).prefer;
+    expect(makeActive).toMatchObject({ id: "make-active", label: "Make active" });
+    expect(makeActive && "checked" in makeActive ? makeActive.checked : undefined).toBeUndefined();
+    expect(accountSettingItems(paused, noop).prefer).toMatchObject({
+      id: "make-active",
+      disabled: true,
+    });
+  });
 });
 
 describe("Subscriptions rowView: scope forecasts", () => {
@@ -524,6 +571,22 @@ describe("Subscriptions rowView: a withholding cut-off", () => {
     expect(view.signIn).toBe(false);
     expect(view.meters).toHaveLength(1);
   });
+
+  // INF-8330: Claude's "Credit balance is too low" read as "This sign-in is
+  // being refused." beside "Extra usage off", naming neither credits nor
+  // extra usage.
+  it("names a credits refusal as credits, not as a refused sign-in", () => {
+    const view = rowView(
+      { ...account, cutOff: { class: "refused", since: 1, credits: true } },
+      ok,
+      Date.now(),
+    );
+    expect(view.dotLabel).toBe("needs credits");
+    expect(view.stateText).toBe("This sign-in's credit balance is too low.");
+    expect(view.stateTone).toBe("danger");
+    expect(view.signIn).toBe(false);
+    expect(view.meters).toHaveLength(1);
+  });
 });
 
 /**
@@ -591,6 +654,71 @@ describe("Subscriptions rowView: Claude access set up for Claude Code", () => {
       Date.now(),
     );
     expect(view.sub).toBe(CLAUDE_ACCESS_LABEL["claude-settings"]);
+  });
+});
+
+/**
+ * The reader-claude-access part of the approved hub allowance plan: the
+ * not-measured line names the allowance reader, and a row it measures
+ * shows its windows with their age and a Reader tag.
+ */
+describe("Subscriptions rowView: an allowance reader on Claude Code access", () => {
+  const now = Date.parse("2026-12-04T09:00:00Z");
+  const access: AccountView = { ...account, kind: "api_key", access: "claude-settings" };
+  const withReader: AccountView = { ...access, allowanceReader: "hub-usage --json" };
+  const notMeasured: QuotaProviderView = {
+    provider: "claude",
+    label: "Claude",
+    accountId: "acct_cl1",
+    status: "not_measured",
+    stale: false,
+    windows: [],
+    reason: "claude_access",
+    detail: CLAUDE_ACCESS_ALLOWANCE_TEXT["claude-settings"],
+  };
+  const read: QuotaProviderView = {
+    provider: "claude",
+    label: "Claude",
+    accountId: "acct_cl1",
+    status: "ok",
+    stale: false,
+    measuredAt: now - 3 * 60_000,
+    windows: [{ id: "seven_day", label: "weekly", percentRemaining: 62 }],
+  };
+
+  it("names the reader on the not-measured line of access with none", () => {
+    const view = rowView(access, notMeasured, now);
+    expect(view.stateText).toBe(
+      `${CLAUDE_ACCESS_ALLOWANCE_TEXT["claude-settings"]} ${m.settingsSubscriptionsReaderLine()}`,
+    );
+    expect(view.meters).toEqual([]);
+    expect(view.reader).toBeUndefined();
+  });
+
+  it("shows the windows a reader read, how old they are, and a Reader tag", () => {
+    const view = rowView(withReader, read, now);
+    expect(view.kind).toBe("ok");
+    expect(view.meters.map((meter) => [meter.label, meter.percent])).toEqual([["weekly", 62]]);
+    // The age stays on one line: its spaces do not break.
+    expect(view.sub).toBe(
+      `${CLAUDE_ACCESS_LABEL["claude-settings"]} · ${m.settingsSubscriptionsAsOfMinutes({ minutes: "3" }).replaceAll(" ", "\u00a0")}`,
+    );
+    expect(view.reader).toBe(true);
+  });
+
+  it("keeps the last windows with their age and says why a later run read nothing", () => {
+    const failed = {
+      ...read,
+      status: "unavailable" as const,
+      stale: true,
+      reason: "reader_timeout",
+      detail: m.settingsSubscriptionsReaderTimeout(),
+    };
+    const view = rowView(withReader, failed, now);
+    expect(view.kind).toBe("stale");
+    expect(view.meters.map((meter) => meter.percent)).toEqual([62]);
+    expect(view.verdict?.text).toBe(m.settingsSubscriptionsAsOfMinutes({ minutes: "3" }));
+    expect(view.stateText).toBe(m.settingsSubscriptionsReaderTimeout());
   });
 });
 
@@ -708,5 +836,40 @@ describe("Subscriptions rowView: saved resets", () => {
     expect(rowView(codex, reading("codex", { available: 0 }), now).savedResets).toBeUndefined();
     expect(rowView(codex, reading("codex", undefined), now).savedResets).toBeUndefined();
     expect(rowView(account, reading("claude", { available: 1 }), now).savedResets).toBeUndefined();
+  });
+});
+
+// INF-8749: a Claude row on the Terminal's login keeps its own Sign in by the
+// same condition that raises the once-more card, so it is still there once the
+// card is gone.
+describe("a Claude row still on the Terminal's login", () => {
+  const terminal: AccountView = {
+    ...account,
+    identity: "alex@example.com",
+    claudeLogin: "terminal",
+  };
+  it("offers its own Sign in beside its allowance, and its line names the Terminal's login", () => {
+    const view = rowView(
+      terminal,
+      {
+        provider: "claude",
+        label: "Claude",
+        accountId: terminal.id,
+        status: "ok",
+        stale: false,
+        windows: [{ id: "session", label: "5h", percentRemaining: 80 }],
+      },
+      Date.now(),
+    );
+    expect(view.signIn).toBe(true);
+    expect(view.meters).toHaveLength(1);
+    expect(view.sub).toContain("the Claude sign-in your terminal uses");
+  });
+
+  it("offers none once it has a folder of its own, while paused, or for access a company set up", () => {
+    const now = Date.now();
+    expect(rowView({ ...terminal, claudeLogin: "own-folder" }, undefined, now).signIn).toBeFalsy();
+    expect(rowView({ ...terminal, enabled: false }, undefined, now).signIn).toBeFalsy();
+    expect(rowView({ ...terminal, access: "organization" }, undefined, now).signIn).toBeFalsy();
   });
 });

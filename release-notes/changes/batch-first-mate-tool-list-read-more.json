@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "batch-first-mate-tool-list-read-more",
+      "reason": "Test only: the first mate's served tool list test now includes the read_more tool the paged tool answers change adds; nothing in the app changes."
+    }
+  ]
+}

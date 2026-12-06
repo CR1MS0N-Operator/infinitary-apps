@@ -1,4 +1,7 @@
 {
+  "knowledgeDirectionActivityNoLongerHeard": "ya no consta que lo dijeras tú",
+  "knowledgeDirectionActivityNotHeard": "no consta que lo dijeras tú",
+  "knowledgeDirectionActivityNowHeard": "ahora consta que lo dijiste tú",
   "knowledgePanelAbout": "Sobre",
   "knowledgePanelAdvice": "Consejo",
   "knowledgePanelAliases": "También aparece como: {aliases}",

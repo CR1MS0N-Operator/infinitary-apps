@@ -17,6 +17,7 @@ import {
   type ForgeReadiness,
   ForgeWriteError,
   isFullCommitId,
+  isSignInForgeFailure,
   type TeamQueueLeftovers,
 } from "../../forge";
 import { gitLabReleaseUpload, nextGitLabPagePath, parseGitLabApiRequest } from "./api";
@@ -24,6 +25,7 @@ import { GitLabAttachments, gitlabStoryDestination } from "./attachments";
 import { GITLAB_READ_MAX_BYTES, GitLabClient, type GitLabOptions } from "./client";
 import { GitLabContributions } from "./contributions";
 import { GitLabProjects } from "./projects";
+import { gitlabDraftAsks, gitlabReview, gitlabRulesRequire } from "./reviews";
 import { GitLabWorkflows } from "./workflows";
 
 /**
@@ -80,6 +82,9 @@ type MergeRequestJson = {
   merge_commit_sha?: string | null;
   squash_commit_sha?: string | null;
   merge_error?: string | null;
+  /** The people asked to review it. */
+  reviewers?: { username?: string }[];
+  author?: { username?: string } | null;
 };
 
 type PipelineJson = {
@@ -124,6 +129,9 @@ const TEAM_QUEUE_FILES: Record<string, readonly string[]> = {
   ".gitlab": ["infinitary-queue.yml", "infinitary-batch.yml", "infinitary-batch-checks.yml"],
   ".gitlab/infinitary": ["compose.sh", "rules.mjs", "message.mjs", "gitlab.mjs", "gitlab-cli.mjs"],
 };
+
+/** A pipeline's statuses past cancelling: finished, or already being cancelled. */
+const PIPELINE_ENDED = new Set(["success", "failed", "canceled", "canceling", "skipped"]);
 
 /** A merge request's own refs: its head, its merged result, its merge train. */
 const MERGE_REQUEST_REF = /^refs\/merge-requests\/(\d+)\/(head|merge|train)$/;
@@ -358,6 +366,45 @@ export class GitLabForge implements Forge {
   }
 
   /**
+   * The pipelines that speak for the closed change's head, as `checks` counts them, on its
+   * own branch or its merge request's refs; each one not finished is cancelled.
+   */
+  async cancelChecks(change: ForgeChange): Promise<void> {
+    const iid = change.number;
+    const ofRequest =
+      iid === undefined
+        ? []
+        : await this.pipelines(`${this.mergeRequestPath(iid)}/pipelines?per_page=100`);
+    const onHead = await this.pipelines(
+      `${this.sourcePath()}/pipelines?sha=${encodeURIComponent(change.headSha)}&per_page=100`,
+    );
+    const counted = await this.countedPipelines([...ofRequest, ...onHead], change.headSha, iid);
+    const refused: string[] = [];
+    for (const pipeline of counted) {
+      const ref = MERGE_REQUEST_REF.exec(pipeline.ref);
+      const own = ref ? Number(ref[1]) === iid : pipeline.ref === change.branch;
+      if (!own || PIPELINE_ENDED.has(pipeline.status)) continue;
+      try {
+        await this.client.request(
+          "POST",
+          `${this.pipelineProject(pipeline)}/pipelines/${pipeline.id}/cancel`,
+          undefined,
+          GITLAB_READ_MAX_BYTES,
+        );
+      } catch (caught) {
+        if (isSignInForgeFailure(caught)) throw caught;
+        refused.push(caught instanceof Error ? caught.message : String(caught));
+      }
+    }
+    if (refused.length)
+      throw new ForgeError(
+        "refused",
+        // i18n-exempt: the host's own refusal, kept beside the Activity line that names it
+        `${this.place} did not cancel ${refused.length} of the pipelines: ${refused.join("; ")}`,
+      );
+  }
+
+  /**
    * GitLab's commit read also resolves a short id or a branch, so its answer
    * must name `sha` itself (INF-1184); a 404 means no such commit only once
    * the project reads, as for GitHub.
@@ -505,6 +552,26 @@ export class GitLabForge implements Forge {
     const request = await this.mergeRequest(number);
     const merged = request.state === "merged";
     const mergedSha = request.merge_commit_sha ?? request.squash_commit_sha;
+    const readiness = readinessOf(request);
+    const open = request.state === "opened" || request.state === "locked";
+    // Only a merge request GitLab does not read clean may be held by a review.
+    const read =
+      open && readiness !== "clean"
+        ? await gitlabReview(request.detailed_merge_status, request.reviewers, (part) =>
+            this.read(`${this.mergeRequestPath(number)}/${part}`),
+          )
+        : undefined;
+    // A draft's eligible approvers: who its rules let approve once it is
+    // ready, which GitLab requests from no one (docs/forge.md, "A project
+    // whose merges need a review").
+    const asks =
+      read && readiness === "draft"
+        ? await gitlabDraftAsks(
+            () => this.read(`${this.mergeRequestPath(number)}/approval_rules`),
+            request.author?.username,
+          )
+        : undefined;
+    const review = read && asks ? { ...read, asks, asksEligible: true as const } : read;
     return {
       number: request.iid,
       url: request.web_url,
@@ -525,10 +592,20 @@ export class GitLabForge implements Forge {
             headRepoId: request.source_project_id,
           }
         : {}),
-      readiness: readinessOf(request),
+      readiness,
+      ...(review ? { review } : {}),
       mergeable: null,
       mergeableState: request.detailed_merge_status ?? request.merge_status,
     };
+  }
+
+  /**
+   * Whether one of the project's approval rules asks for an approval before
+   * a change merges into `branch`: a rule for every branch, for every
+   * protected branch, or naming this one.
+   */
+  async reviewRequired(branch: string): Promise<boolean> {
+    return gitlabRulesRequire(await this.read(`${this.projectPath()}/approval_rules`), branch);
   }
 
   async close(change: ForgeChange): Promise<void> {

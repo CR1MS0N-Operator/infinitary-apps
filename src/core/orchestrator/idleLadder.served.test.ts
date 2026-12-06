@@ -586,6 +586,73 @@ describe("the idle ladder (idle crew recovery, docs/report-sort.md)", () => {
       expect(other.promptCalls.slice(otherPrompts)).toEqual(["and the docs"]);
     });
 
+    // INF-8296's approved plan (crew-too): a task on a spent Claude account
+    // with an account its project allows to go to moves by itself, so the
+    // first mate is told it moves, never that it waits for the reset or needs
+    // a follow-up.
+    it("a spent allowance names a task that moves by itself as moving, and only the rest as paused", async () => {
+      const login = claudeLogin();
+      const moving = new Set<string>();
+      const other = claudeCrewmate();
+      const harness = await stopped(
+        {
+          ...login.extras,
+          serveability: {
+            ...login.extras.serveability,
+            movesByItself: (id, accountId) => accountId === CLAUDE_ACCOUNT && moving.has(id),
+          },
+          crewmates: [other],
+        },
+        claudeCrewmate(),
+      );
+      const { supervisor, crewmate, taskId, ops, ledgerFacts } = harness;
+      const { taskId: otherId } = await supervisor.intake.commission({
+        title: "Other",
+        intent: intentOf("Start"),
+      });
+      await settle();
+      await endTurn(other, otherId, "Started on the other job.");
+      moving.add(otherId);
+      await supervisor.steer.steerCrewmate(taskId, "use the other library");
+      await settle();
+      const resetsAt = clock.now + minutes(120);
+      await cutOffTurn(crewmate, taskId, { class: "no_headroom", resetsAt });
+      const wakes = ops.filter((line) => line.includes("[fm-op] Claude has used up"));
+      expect(wakes).toHaveLength(1);
+      expect(wakes[0]).toContain(`are paused: task ${taskId} "Job". Their guidance is kept`);
+      expect(wakes[0]).toContain(
+        `This task moves by itself when its turn ends, with its conversation, to another Claude account its project may use, with room, and its timeline names the move: task ${otherId} "Other". Spawn no follow-up for it.`,
+      );
+      expect(ledgerFacts.at(-1)).toMatchObject({
+        kind: "provider-cut-off",
+        class: "no_headroom",
+        tasks: [{ id: taskId, title: "Job" }],
+        moving: [{ id: otherId, title: "Other" }],
+      });
+    });
+
+    it("a spent allowance whose every task moves by itself tells the first mate nothing waits", async () => {
+      const login = claudeLogin();
+      const harness = await stopped(
+        {
+          ...login.extras,
+          serveability: { ...login.extras.serveability, movesByItself: () => true },
+        },
+        claudeCrewmate(),
+      );
+      const { supervisor, crewmate, taskId, ops } = harness;
+      await supervisor.steer.steerCrewmate(taskId, "use the other library");
+      await settle();
+      await cutOffTurn(crewmate, taskId, {
+        class: "no_headroom",
+        resetsAt: clock.now + minutes(120),
+      });
+      const wakes = ops.filter((line) => line.includes("[fm-op] Claude has used up"));
+      expect(wakes).toEqual([
+        `[fm-op] Claude has used up this plan's allowance. This task moves by itself when its turn ends, with its conversation, to another Claude account its project may use, with room, and its timeline names the move: task ${taskId} "Job". Spawn no follow-up for it.`,
+      ]);
+    });
+
     it("a spent allowance the vault clears on a swapped login frees the held lanes before its reset, with their kept guidance", async () => {
       const login = claudeLogin();
       const harness = await stopped(login.extras, claudeCrewmate());

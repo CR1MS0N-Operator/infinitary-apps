@@ -24,7 +24,7 @@ import {
   IntegrationSettingsStore,
   IntegrationsService,
 } from "../../../integrations";
-import { CLONE_TOKEN_NOTE, DOWNLOAD_TOKEN_NOTE } from "../../../orchestrator/githubGateway";
+import { CLONE_TOKEN_NOTE, DOWNLOAD_TOKEN_NOTE } from "../../../orchestrator/gatewayAnswer";
 import { writeAskStrip } from "../../../orchestrator/requestStrips";
 import { API_CALLS_PER_TASK, API_RESPONSE_MAX_BYTES } from "../../api";
 import { GitHubForge } from "./githubForge";

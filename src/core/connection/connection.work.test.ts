@@ -2,7 +2,8 @@ import { once } from "node:events";
 import { writeFileSync } from "node:fs";
 import type { Socket } from "node:net";
 import { join } from "node:path";
-import { CONNECTION_CLOSE } from "@shared/connection";
+import { channelIn, FIRST_SPELLING, OWN_SPELLING } from "@shared/codeNames";
+import { CONNECTION_CLOSE, CONNECTION_MAX_FRAME_BYTES } from "@shared/connection";
 import { PLACED_WORK_SINCE } from "@shared/contractFeatures";
 import { HOME } from "@shared/deviceNames";
 import type { DeviceGrant } from "@shared/devices";
@@ -16,6 +17,7 @@ import {
   type ViewDeviceContact,
   type WorkDeviceContact,
 } from "./connection";
+import { FIRST_REQUEST_ID, frameRoom, orderFrameBytes, shortestChannel } from "./orderFrame";
 
 /**
  * A version too old to hold a conversation: one minor before `PLACED_WORK_SINCE` while
@@ -161,6 +163,136 @@ describe("the home's connection", () => {
       { personal: { version: order.version, since: 1, files: 1 } },
     ]);
     await mini.close();
+  });
+
+  // A frame longer than the computer takes cuts its link, and every order on it with it: the home
+  // refuses that one order before it goes, and the link keeps answering the rest.
+  it("refuses an order longer than one frame without sending it, and the computer keeps answering", async () => {
+    const at = await home();
+    const grant = await at.join("work", "Mini");
+    const heard: string[] = [];
+    const mini = await connectClient(grant, {
+      answer: (channel, args) => {
+        heard.push(channel);
+        const [{ version, since, files }] = args as [
+          { version: string; since: number; files: unknown[] },
+        ];
+        return { personal: { version, since, files: files.length } };
+      },
+    });
+    const order = (bytes: number) => ({
+      version: "b".repeat(64),
+      since: 1,
+      files: [{ path: ".agents/skills/big/assets/a.bin", data: "A".repeat(bytes) }],
+    });
+    await expect(
+      at.connection.ask(grant.deviceId, "inf:session:personal", [
+        order(CONNECTION_MAX_FRAME_BYTES),
+      ]),
+    ).rejects.toThrow(/longer than any frame the connection takes/);
+    await expect(
+      at.connection.ask(grant.deviceId, "inf:session:personal", [order(1024)]),
+    ).resolves.toEqual({ personal: { version: "b".repeat(64), since: 1, files: 1 } });
+    expect(heard).toEqual(["inf:session:personal"]);
+    await mini.close();
+  });
+
+  // The cap is on the whole frame the computer receives, its request id included, so the home
+  // weighs the order as numbered: at a two-digit id, a frame of exactly the cap goes and one byte
+  // more is refused unsent.
+  it("weighs an order at its own request id: a frame of exactly the cap goes, one byte more does not", async () => {
+    const at = await home();
+    const grant = await at.join("work", "Mini");
+    const mini = await connectClient(grant, {
+      answer: (_channel, args) => {
+        const [{ version, since, files }] = args as [
+          { version: string; since: number; files: unknown[] },
+        ];
+        return { personal: { version, since, files: files.length } };
+      },
+    });
+    const order = (bytes: number) => ({
+      version: "b".repeat(64),
+      since: 1,
+      files: [{ path: ".agents/skills/big/assets/a.bin", data: "A".repeat(bytes) }],
+    });
+    const ask = (bytes: number) =>
+      at.connection.ask(grant.deviceId, "inf:session:personal", [order(bytes)]);
+    while (mini.orders.length < 10) await ask(1);
+    const small = mini.orders.at(-1)!;
+    expect(small.id).toBe(10);
+    await expect(ask(1 + CONNECTION_MAX_FRAME_BYTES - small.bytes)).resolves.toMatchObject({
+      personal: { files: 1 },
+    });
+    expect(mini.orders.at(-1)).toEqual({ id: 11, bytes: CONNECTION_MAX_FRAME_BYTES });
+    await expect(ask(2 + CONNECTION_MAX_FRAME_BYTES - small.bytes)).rejects.toThrow(
+      /longer than any frame the connection takes/,
+    );
+    expect(mini.orders).toHaveLength(11);
+    await mini.close();
+  });
+
+  // How the connection would frame the next order (`HomeConnection.framing`) is what the lane
+  // weighs a refused row by before any conversation opens (`CrewMachines.frameRoom`): its next
+  // request id and that computer's spelling of the channel. Weighed in the shortest spelling at the
+  // first id with that room added, an order comes to exactly the frame the computer receives, on a
+  // link in either spelling and two digits into its count.
+  it("answers how it would frame the next order, its id and the computer's spelling, to the byte", async () => {
+    for (const spellings of [undefined, null] as const) {
+      const at = await home();
+      const grant = await at.join("work", "Mini");
+      const mini = await connectClient(grant, {
+        ...(spellings === null ? { spellings } : {}),
+        answer: () => ({ personal: { files: 1 } }),
+      });
+      const args = [{ version: "b".repeat(64), since: 1, files: [] }];
+      const ask = () => at.connection.ask(grant.deviceId, "inf:session:personal", args);
+      while (mini.orders.length < 10) await ask();
+      const framing = at.connection.framing?.(grant.deviceId, "inf:session:personal");
+      expect(framing).toEqual({
+        id: 11,
+        spelled: channelIn(
+          "inf:session:personal",
+          spellings === null ? FIRST_SPELLING : OWN_SPELLING,
+        ),
+      });
+      await ask();
+      expect(
+        orderFrameBytes(shortestChannel("inf:session:personal"), args, FIRST_REQUEST_ID) +
+          frameRoom("inf:session:personal", framing!),
+      ).toBe(mini.orders.at(-1)?.bytes);
+      expect(at.connection.framing?.("no-such-device", "inf:session:personal")).toBeUndefined();
+      await mini.close();
+    }
+  });
+
+  // The home's connection keeps one count of orders for every computer's link (docs/inbox.md): a
+  // computer that reconnects, even in another spelling, finds the count where it was, so an order
+  // a long-running home refused frames no shorter for the reconnect alone; only a new home
+  // connection counts from the first id again.
+  it("keeps one count of orders across a computer's reconnect, and a new home counts from the first", async () => {
+    const channel = "inf:session:personal";
+    const args = [{ version: "b".repeat(64), since: 1, files: [] }];
+    const answer = () => ({ personal: { files: 1 } });
+    const at = await home();
+    const grant = await at.join("work", "Mini");
+    const mini = await connectClient(grant, { answer });
+    while (mini.orders.length < 10) await at.connection.ask(grant.deviceId, channel, args);
+    await mini.close();
+    const back = await connectClient(grant, { spellings: null, answer });
+    expect(at.connection.framing?.(grant.deviceId, channel)).toEqual({
+      id: 11,
+      spelled: channelIn(channel, FIRST_SPELLING),
+    });
+    await at.connection.ask(grant.deviceId, channel, args);
+    expect(back.orders.at(-1)?.id).toBe(11);
+    await back.close();
+
+    const restarted = await home();
+    const joined = await restarted.join("work", "Mini");
+    const again = await connectClient(joined, { answer });
+    expect(restarted.connection.framing?.(joined.deviceId, channel)?.id).toBe(FIRST_REQUEST_ID);
+    await again.close();
   });
 
   it("gives work only to a computer whose version can hold a conversation", async () => {

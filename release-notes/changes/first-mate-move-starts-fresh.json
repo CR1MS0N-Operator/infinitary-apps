@@ -1,0 +1,14 @@
+{
+  "entries": [
+    {
+      "id": "first-mate-move-starts-fresh",
+      "kind": "fix",
+      "area": "firstmate",
+      "title": "Moving your first mate to another kind of subscription starts a new conversation",
+      "body": "When you move your first mate between Claude, Antigravity and your other subscriptions, it now starts a new conversation with a summary of its recent turns. Before, it could pick up an old conversation from weeks ago on that subscription. The summary also leaves out turns that failed before doing anything, so it holds the turns that matter.",
+      "noPicture": "This changes what your first mate remembers after a move, not how any view looks.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

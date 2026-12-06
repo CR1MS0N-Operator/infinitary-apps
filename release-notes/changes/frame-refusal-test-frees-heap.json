@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "frame-refusal-test-frees-heap",
+      "reason": "Test infrastructure only: Vitest's mock registry holds mocks weakly and the frame refusal test restores its spies, so a shared unit worker no longer keeps that file's 3.7 GB of test data. The app does not change."
+    }
+  ]
+}

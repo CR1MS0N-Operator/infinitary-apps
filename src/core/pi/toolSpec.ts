@@ -1,4 +1,6 @@
+import { type Tool, type ToolCall, validateToolArguments } from "@earendil-works/pi-ai";
 import type { ToolDefinition } from "@earendil-works/pi-coding-agent";
+import { type JsonSchema, validateToolArgs } from "../session/toolArgs";
 import { type BoundTool, toolContent } from "../session/tools";
 
 /**
@@ -9,7 +11,61 @@ import { type BoundTool, toolContent } from "../session/tools";
  * (`src/core/claude/claudeTaskTools.ts`).
  */
 
+function allowsNull(schema: JsonSchema): boolean {
+  if (schema.type === "null") return true;
+  if (Array.isArray(schema.type) && schema.type.includes("null")) return true;
+  const members = schema.anyOf ?? schema.oneOf;
+  return Boolean(members?.some((member) => member.type === "null"));
+}
+
+/**
+ * Mirror pi-schema's coercion rules on a failed call before handing it to
+ * `validateToolArgs`, so a value Pi itself accepts after coercion (such as
+ * `null` on an optional field, `"42"` for a number, `"true"` for a boolean,
+ * or a single item for a list) is never reported as a fault alongside real ones.
+ */
+function coerceLikePi(schema: JsonSchema, value: unknown): unknown {
+  if (value === null || value === undefined) return value;
+  const type = Array.isArray(schema.type)
+    ? schema.type.find((entry) => entry !== "null")
+    : schema.type;
+  if (type === "object" && typeof value === "object" && !Array.isArray(value)) {
+    const props = schema.properties;
+    if (!props) return value;
+    const required = new Set(schema.required ?? []);
+    const out: Record<string, unknown> = {};
+    for (const [key, entry] of Object.entries(value as Record<string, unknown>)) {
+      const prop = props[key];
+      if (entry === null && prop && !required.has(key) && !allowsNull(prop)) continue;
+      out[key] = prop ? coerceLikePi(prop, entry) : entry;
+    }
+    return out;
+  }
+  if (type === "array") {
+    const list = Array.isArray(value) ? value : [value];
+    return schema.items ? list.map((item) => coerceLikePi(schema.items as JsonSchema, item)) : list;
+  }
+  if (
+    (type === "number" || type === "integer") &&
+    typeof value === "string" &&
+    value.trim() !== ""
+  ) {
+    const n = Number(value);
+    if (Number.isFinite(n)) return n;
+  }
+  if (type === "boolean" && typeof value === "string") {
+    if (value === "true") return true;
+    if (value === "false") return false;
+  }
+  return value;
+}
+
 export function piToolOf(tool: BoundTool): ToolDefinition {
+  const piSchemaTool: Tool = {
+    name: tool.name,
+    description: tool.description,
+    parameters: tool.parameters,
+  };
   // defineTool is the SDK's parameter-inference identity helper. This adapter
   // already has a concrete return type: declaring data must not boot the SDK.
   return {
@@ -17,6 +73,35 @@ export function piToolOf(tool: BoundTool): ToolDefinition {
     label: tool.label,
     description: tool.description,
     parameters: tool.parameters,
+    prepareArguments: (args) => {
+      // Pi passes `{}` for unreadable or non-object JSON while keeping the
+      // parse reason in `toolCall.argumentsError`, which this hook cannot see.
+      // Return empty objects untouched so Pi's own check prints that message.
+      if (
+        args === null ||
+        typeof args !== "object" ||
+        Array.isArray(args) ||
+        Object.keys(args).length === 0
+      ) {
+        return args;
+      }
+      // Let Pi's coercing validator decide pass or fail first so calls Pi
+      // accepts after coercion (optional nulls, numeric strings, single items)
+      // still run unchanged.
+      try {
+        return validateToolArguments(piSchemaTool, {
+          type: "toolCall",
+          id: "",
+          name: tool.name,
+          arguments: args as ToolCall["arguments"],
+        });
+      } catch (piError) {
+        const coerced = coerceLikePi(tool.parameters as JsonSchema, args);
+        const checked = validateToolArgs(tool, coerced);
+        if (!checked.ok) throw new Error(checked.message);
+        throw piError;
+      }
+    },
     execute: async (_toolCallId, params) => {
       const output = await tool.run(params);
       return { content: toolContent(output), details: output.details ?? {} };

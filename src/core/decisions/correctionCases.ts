@@ -1,6 +1,7 @@
 import { createHash, randomUUID } from "node:crypto";
 import { CARD_REPLY_MAX_CHARS } from "@shared/cards";
 import { CORRECTION_OFFER_WORDS, keptProjectDirection } from "@shared/correctionWords";
+import type { KnowledgeDirectionHeard } from "@shared/knowledge";
 import { z } from "zod";
 import { FIRSTMATE_CARD_PREFIX } from "../orchestrator/cardEmit";
 import { escapeCardText } from "../orchestrator/cardText";
@@ -43,10 +44,15 @@ export class CorrectionCases {
       supervisor: CrewSupervisor;
       now: () => number;
       project: (id: string) => { id: string; name: string } | undefined;
-      direction: (
-        id: string,
-      ) =>
-        | { id: string; text: string; scope: string; revision: number; retired?: boolean }
+      direction: (id: string) =>
+        | {
+            id: string;
+            text: string;
+            scope: string;
+            revision: number;
+            retired?: boolean;
+            heard?: KnowledgeDirectionHeard;
+          }
         | undefined;
     },
   ) {}
@@ -421,12 +427,35 @@ export class CorrectionCases {
     if (!this.options.project(offer.projectId))
       return { status: "not-kept", reason: "The project was removed." };
     const actual = this.options.direction(offer.directionId);
+    const expectedNext = offer.expectedRevision === undefined ? 1 : offer.expectedRevision + 1;
+    if (
+      !offer.savedRevision &&
+      actual &&
+      actual.retired !== true &&
+      actual.text === offer.text &&
+      actual.scope === offer.projectId &&
+      !actual.heard &&
+      (actual.revision === expectedNext || actual.revision === offer.expectedRevision)
+    ) {
+      // Advance expectedRevision once so the re-cited revise lands as the next
+      // revision and sweep's unwritten() knows the heard save is still pending.
+      if (offer.expectedRevision !== actual.revision)
+        this.save(id, { ...input, offer: { ...offer, expectedRevision: actual.revision } });
+      return {
+        status: "not-kept",
+        directionId: offer.directionId,
+        expectedRevision: actual.revision,
+        cardId: offer.cardId,
+        // i18n-exempt: tool answer served to the first mate, never shown to a person
+        message: `Revision ${actual.revision} was saved without citing the offer card, so it is not heard from the captain and passes no hold. Revise it with app_change direction using expectedRevision ${actual.revision} and from "${offer.cardId}".`,
+      };
+    }
     if (
       !actual ||
       actual.retired === true ||
       actual.text !== offer.text ||
       actual.scope !== offer.projectId ||
-      actual.revision !== (offer.expectedRevision === undefined ? 1 : offer.expectedRevision + 1)
+      actual.revision !== expectedNext
     )
       return {
         status: "not-kept",

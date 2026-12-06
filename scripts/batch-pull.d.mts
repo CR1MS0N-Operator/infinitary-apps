@@ -34,25 +34,19 @@ export function isBatchPull(pull: BatchPull, repository: string): boolean;
 export function isBatchPullRun(run: BatchPullRun, repository: string): boolean;
 /** The tree a batch pull request's run passed, from its jobs, or null when its last job did not pass. */
 export function batchPullTree(jobs: readonly BatchPullJob[]): string | null;
+/** Original Mac checks the current attempt's verdict names and a passing retry replaced. */
+export function batchMacReplacements(
+  jobs: readonly (BatchPullJob & { id: number; run_attempt?: number })[],
+  attempt: number,
+): Set<number>;
 /** The check files a batch pull request's own run reads, and the folders it names ending in a slash, from every file under .github/ (path to text). */
 export function batchRunCheckFiles(checkFiles: ReadonlyMap<string, string>, without?: string): Set<string>;
 /** The check files only the Windows check drives: its workflow and the actions only it uses. */
 export function windowsOnlyCheckFiles(checkFiles: ReadonlyMap<string, string>): Set<string>;
-/** Whether a batch changed a file its own run reads; a list GitHub cut short counts as changed. */
-export function changedCheckFile(
+/** The files a batch changed that its own run reads, or null when GitHub cut the list short, which counts as changed. */
+export function changedCheckFiles(
   files: readonly ChangedFile[],
   total: number,
   runCheckFiles: ReadonlySet<string>,
   skipped?: ReadonlySet<string>,
-): boolean;
-/** How main's check treats a push that merged a batch pull request. */
-export function sortBatchPull(input: {
-  tree: string;
-  /** The pull request's runs on its version, newest first, each with its latest jobs. */
-  runs: readonly { id: number; jobs: readonly BatchPullJob[] }[];
-  files: readonly ChangedFile[];
-  /** How many files GitHub says the pull request changed. */
-  total: number;
-  /** Every file under .github/ in the pushed version, path to text. */
-  checkFiles: ReadonlyMap<string, string>;
-}): { kind: "full" | "covered"; run?: number };
+): string[] | null;

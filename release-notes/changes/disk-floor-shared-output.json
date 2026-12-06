@@ -1,0 +1,14 @@
+{
+  "entries": [
+    {
+      "id": "disk-floor-shared-output",
+      "kind": "fix",
+      "area": "devices",
+      "title": "A log that feeds itself is paused before it fills a Mac's disk",
+      "body": "When free space on a Mac falls below 10 GiB, Infinitary now also pauses a runaway log behind a heavy run, where the run's wrapper and shells hold the log too, and a runaway command a Claude crewmate started. It pauses the program producing the bytes, such as a follower copying the log into itself, and leaves the shells above it and the Claude client running. The disk warning now names that file and program. Before, such a log could fill the disk with nothing paused.",
+      "noPicture": "This changes which program the existing disk pause stops; no view looks different.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

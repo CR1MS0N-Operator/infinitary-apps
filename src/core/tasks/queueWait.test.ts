@@ -210,6 +210,31 @@ describe("queued task wait facts (nightly audit finding 4)", () => {
     }
   });
 
+  // INF-8950 finding 7: a "tell me when" wait sat ten hours on two tasks
+  // nobody had started, and its line wrote them like running work.
+  it("marks a prerequisite nobody started, and drops the mark once it starts", () => {
+    const f = fixture();
+    try {
+      const fix = f.create("fix");
+      f.create("tell", "when-ready");
+      f.tasks.graph.link("fix", "tell", "blocks", "firstmate");
+      expect(f.line("tell")?.line).toMatch(
+        new RegExp(`^Waiting for ${fix.key} \\(not started\\) · `),
+      );
+      expect(f.view("tell").waits?.map((wait) => wait.label)).toContain(`${fix.key} (not started)`);
+      f.tasks.starts.dispatch("fix", {
+        workspace: { repoDir: "", worktreeDir: "", branch: "" },
+        accountId: null,
+        assignee: "crewmate",
+      });
+      expect(f.line("tell")?.line).toMatch(new RegExp(`^Waiting for ${fix.key} · `));
+      expect(f.view("tell").waits?.map((wait) => wait.label)).toContain(fix.key);
+    } finally {
+      f.protocol.dispose();
+      f.db.close();
+    }
+  });
+
   it("dates only holding parts and dates the next wait when the final part finishes", () => {
     const f = fixture();
     try {

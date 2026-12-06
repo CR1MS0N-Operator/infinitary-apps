@@ -1,7 +1,37 @@
 ---
-source: 4912d179a1caf0db
+source:
+  start:
+    "af6a28a5aeffad70"
+  "#getting-it":
+    "bdcf9aaa5370aeb3"
+  "#join-your-computer":
+    "980a5ef60c911993"
+  "#look-around-a-sample":
+    "713dc2a4a62d330a"
+  "#more-than-one-computer":
+    "9d8c6a349f2d62d9"
+  "#what-it-shows":
+    "d188846b2dd4392d"
+  "#open-a-cards-files":
+    "4587eb2ada3869a4"
+  "#your-phones-own-theme":
+    "30937530742d2a87"
+  "#read-a-card-on-an-open-foldable-iphone":
+    "9259d8f54a0ee6a1"
+  "#talk-to-your-first-mate":
+    "06967864c42e18e7"
+  "#infinitary-on-your-home-screen":
+    "b204efba7410bbd9"
+  "#shortcuts-and-siri":
+    "87b7285fd69ba52f"
+  "#settings-on-the-phone":
+    "7ff5290fa5aced0a"
+  "#when-your-computer-is-out-of-reach":
+    "a7f9c33d0dd52724"
+  "#leave-or-remove":
+    "059e1311ef9c76b1"
 title: iPhone と iPad
-description: iPhone と iPad 版 Infinitary の TestFlight 非公開招待を申し込み、コンピューターに接続して、カードを読んだりメッセージを送ったりできます。
+description: iPhone と iPad 版 Infinitary を App Store で入手し、コンピューターに接続して、カードを読んだりメッセージを送ったりできます。
 ---
 
 iPhone と iPad 版の Infinitary には、コンピューターにいる一等航海士が表示されます。
@@ -12,19 +42,20 @@ iOS 18 以降が必要です。
 
 ## 入手する {#getting-it}
 
-iPhone と iPad 版の Infinitary は、TestFlight で非公開に提供しています。
-[help@getinfinitary.com にメールして招待を申し込む](mailto:help@getinfinitary.com?subject=Infinitary%20TestFlight%20request)。
+iPhone と iPad 版の Infinitary は [App Store](https://apps.apple.com/app/infinitary/id6838484382) で入手できます。
+新しいバージョンをいち早く試すには、[help@getinfinitary.com にメールして TestFlight に参加してください](mailto:help@getinfinitary.com?subject=Infinitary%20TestFlight%20request)。
 
 ## コンピューターに接続する {#join-your-computer}
 
 1. コンピューターで設定 → **デバイス** を開き、**+ スマートフォン** を押します。
-   スキャン用のコードが表示され、その横にリンクが表示されます。
+   まだスマートフォンを接続していない場合は、まず App Store を開くコードが表示されます。スマートフォンのカメラで読み取って Infinitary を入手してください。
+   次に **アプリを入手済み** を押すと、スキャン用のコードが表示され、その横にリンクが表示されます。
 2. スマートフォンで Infinitary を開きます。
    **コードをスキャン**、**リンクを貼り付け**、**アドレスで接続** の 3 つの方法が表示されます。
 3. **コードをスキャン** を選び、カメラをコンピューターのコードに向けます。
 4. コンピューターの名前を確認し、その名前の入った **〜に接続** を押します。
 
-<video src="/videos/join-your-computer.mp4" poster="/videos/join-your-computer.webp" width="1920" height="1080" controls preload="none" playsinline aria-label="デモ：コンピューターが設定のデバイスにコードを表示し、スマートフォンがそのリンクを貼り付けて接続します。スマートフォンで答えたカードは、コンピューターからも消えます。"></video>
+<video src="/videos/join-your-computer.mp4" poster="/videos/join-your-computer.webp" width="1920" height="1080" controls preload="none" playsinline aria-label="デモ：コンピューターの設定にあるデバイスに、まず App Store のコード、次に接続用のコードが表示されます。スマートフォンで接続用のリンクを貼り付けてカードに答えると、そのカードはコンピューターからも消えます。"></video>
 
 デモでは、スマートフォンが **リンクを貼り付け** で接続し、コンピューターのカードに答えます。
 
@@ -73,6 +104,7 @@ iPhone と iPad 版の Infinitary は、TestFlight で非公開に提供して�
 **開く** はコンピューターからファイルを取り寄せ、届いた量を表示します。止めるには **キャンセル** を使います。
 届いたファイルはスマートフォンのビューアで開き、**共有** から別のアプリやファイル、画像や動画なら写真に送れます。
 スマートフォンがファイルを保持するのは、ビューアに表示している間だけです。
+すでに答えた過去のカードにも最新版と同じ行が残るため、あとからファイルをもう一度開けます。
 
 ## スマートフォン独自のテーマ {#your-phones-own-theme}
 
@@ -101,6 +133,8 @@ iPhone や iPad の設定 → 外観 → **テーマ** は、その端末だけ�
 
 メッセージ欄は **ホーム** の下部にあります。
 入力するか、キーボード自体の音声入力を使い、ライブラリから写真を添付できます。
+1 通のメッセージには合計 25 MB までの写真を添付できます。古いバージョンの Infinitary を使っているコンピューターでは 4 枚までです。
+タスクの記録では、**乗組員** タブのいちばん下の欄にも写真を添付でき、何も入力せずに送れます。
 最近のメッセージと一等航海士の返信は、メッセージ欄の上に表示されます。
 
 ## ホーム画面の Infinitary {#infinitary-on-your-home-screen}

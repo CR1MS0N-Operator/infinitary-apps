@@ -3,6 +3,7 @@ import { CONTRIBUTION_MERGE_REFUSAL } from "@shared/contributions";
 import { branchComparePage, forgePlace } from "@shared/forge";
 import type { ForgeProject } from "@shared/forges";
 import type { PresentationDestination } from "@shared/presentationDestination";
+import type { PullReviewer } from "@shared/pullReview";
 import type { NamingRule } from "@shared/runbooks";
 import { requireNamed } from "../../../workspace/naming";
 import type { ForgeApi } from "../../api";
@@ -23,6 +24,7 @@ import {
   type ForgeReadiness,
   ForgeWriteError,
   isFullCommitId,
+  isSignInForgeFailure,
   type MergeAnswer,
 } from "../../forge";
 import {
@@ -39,6 +41,12 @@ import {
   repositoryPathOf,
 } from "./contributions";
 import { BitbucketProjects } from "./projects";
+import {
+  bitbucketDraftAsks,
+  type CloudParticipantJson,
+  cloudReview,
+  cloudReviewers,
+} from "./reviews";
 import { BitbucketWorkflows } from "./workflows";
 
 /**
@@ -97,6 +105,8 @@ type PullRequestJson = {
   destination?: Endpoint;
   merge_commit?: { hash?: string } | null;
   links?: { html?: { href?: string } };
+  participants?: CloudParticipantJson[];
+  author?: { nickname?: string; username?: string } | null;
 };
 
 type StatusJson = {
@@ -121,6 +131,15 @@ type MergeabilityJson = {
 
 /** Bitbucket's largest page of a list read. */
 const PAGE_LENGTH = 100;
+/** Bitbucket Pipelines' largest page. */
+const PIPELINE_PAGE_LENGTH = 100;
+
+/** A pipeline as the repository's list gives it: a push's names its branch, a pull request's its source. */
+type PipelineListJson = {
+  uuid?: string;
+  state?: { name?: string } | null;
+  target?: { ref_name?: string; source?: string; commit?: { hash?: string } | null } | null;
+};
 
 /** The page size Bitbucket answers a list with when the read names none. */
 const BITBUCKET_DEFAULT_PAGE_LENGTH = 10;
@@ -705,7 +724,19 @@ export class BitbucketForge implements Forge {
       ? await this.fullCommit(request.merge_commit?.hash).catch(() => undefined)
       : undefined;
     const headRepo = request.source?.repository?.full_name;
-    const readiness = open ? await this.readiness(request) : "computing";
+    const held = open ? await this.readiness(request) : undefined;
+    const readiness = held?.readiness ?? "computing";
+    // Only a pull request its merge checks block may be held by a review.
+    const review =
+      readiness === "blocked"
+        ? cloudReview(request.participants, held?.blocking ?? [])
+        : readiness === "draft"
+          ? await bitbucketDraftAsks(
+              cloudReviewers(request.participants),
+              request.author?.nickname ?? request.author?.username,
+              () => this.defaultReviewers(),
+            )
+          : undefined;
     return {
       number: request.id,
       ...(request.links?.html?.href ? { url: request.links.html.href } : {}),
@@ -722,6 +753,7 @@ export class BitbucketForge implements Forge {
       ...(request.title ? { title: request.title } : {}),
       ...(headRepo ? { headRepo } : {}),
       readiness,
+      ...(review ? { review } : {}),
       mergeable: null,
       mergeableState: readiness,
       mergeNamesNoVersion: true,
@@ -755,6 +787,44 @@ export class BitbucketForge implements Forge {
     }
   }
 
+  /**
+   * The newest pipelines at the closed change's head on its own branch, by a push to it or
+   * for its pull request; each one not completed is stopped. A pipeline older than the
+   * newest page of the repository's pipelines has long finished.
+   */
+  async cancelChecks(change: ForgeChange): Promise<void> {
+    const listed = await this.read<{ values?: PipelineListJson[] } | null>(
+      `${this.repositoryPath()}/pipelines?sort=-created_on&pagelen=${PIPELINE_PAGE_LENGTH}`,
+    );
+    if (!Array.isArray(listed?.values)) throw unreadableError(this.place, "its pipelines");
+    const refused: string[] = [];
+    for (const pipeline of listed.values) {
+      const target = pipeline.target;
+      if (
+        !pipeline.uuid ||
+        pipeline.state?.name === "COMPLETED" ||
+        target?.commit?.hash !== change.headSha ||
+        (target.ref_name !== change.branch && target.source !== change.branch)
+      )
+        continue;
+      try {
+        await this.client.request(
+          "POST",
+          `${this.repositoryPath()}/pipelines/${encodeURIComponent(pipeline.uuid)}/stopPipeline`,
+        );
+      } catch (caught) {
+        if (isSignInForgeFailure(caught)) throw caught;
+        refused.push(caught instanceof Error ? caught.message : String(caught));
+      }
+    }
+    if (refused.length)
+      throw new ForgeError(
+        "refused",
+        // i18n-exempt: the host's own refusal, kept beside the Activity line that names it
+        `${this.place} did not stop ${refused.length} of the pipelines: ${refused.join("; ")}`,
+      );
+  }
+
   label(change: ForgeChange): string {
     return change.number !== undefined ? `#${change.number}` : change.branch;
   }
@@ -782,21 +852,27 @@ export class BitbucketForge implements Forge {
    * to be brought up to date, any other blocking rule, or Bitbucket not
    * able to say yet. Anything the app cannot place reads computing.
    */
-  private async readiness(request: PullRequestJson): Promise<ForgeReadiness> {
-    if (request.draft === true) return "draft";
+  /**
+   * Whether Bitbucket would merge it now, from its own mergeability checks,
+   * with the kinds of the blocking checks, which say whether an approval holds it.
+   */
+  private async readiness(
+    request: PullRequestJson,
+  ): Promise<{ readiness: ForgeReadiness; blocking?: string[] }> {
+    if (request.draft === true) return { readiness: "draft" };
     let checks: MergeabilityJson[];
     try {
       const read = await this.read<{ values?: MergeabilityJson[] } | null>(
         `${this.pullRequestPath(request.id)}/mergeability/checks`,
       );
-      if (!Array.isArray(read?.values)) return "computing";
+      if (!Array.isArray(read?.values)) return { readiness: "computing" };
       checks = read.values;
     } catch (caught) {
       if (caught instanceof ForgeError && caught.failure === "sign-in") throw caught;
-      return "computing";
+      return { readiness: "computing" };
     }
     const git = checks.find((check) => check.type === "git_mergeability_check");
-    if (git?.reason === "conflicts") return "conflict";
+    if (git?.reason === "conflicts") return { readiness: "conflict" };
     const blocking = checks.filter((check) => check.blocking === true);
     if (
       blocking.some(
@@ -804,12 +880,16 @@ export class BitbucketForge implements Forge {
           check.type === "standard_merge_check" && check.check?.kind === "maximum_commits_behind",
       )
     )
-      return "behind";
-    if (blocking.length > 0) return "blocked";
-    if (git?.status !== "PASSED") return "computing";
+      return { readiness: "behind" };
+    if (blocking.length > 0)
+      return {
+        readiness: "blocked",
+        blocking: blocking.flatMap((check) => (check.check?.kind ? [check.check.kind] : [])),
+      };
+    if (git?.status !== "PASSED") return { readiness: "computing" };
     if (checks.some((check) => check.status === "PENDING" || check.status === "UNKNOWN"))
-      return "computing";
-    return "clean";
+      return { readiness: "computing" };
+    return { readiness: "clean" };
   }
 
   /** `expected`: the pull request a write named, which its answer must be about. */
@@ -889,6 +969,19 @@ export class BitbucketForge implements Forge {
 
   private async read<T>(path: string): Promise<T> {
     return this.client.get<T>(path);
+  }
+
+  /** The repository's default reviewers, its first page of 100 (Bitbucket's `effective-default-reviewers`). */
+  private async defaultReviewers(): Promise<PullReviewer[]> {
+    const page = await this.read<{ values?: { user?: CloudParticipantJson["user"] }[] }>(
+      `${this.repositoryPath()}/effective-default-reviewers?pagelen=100`,
+    );
+    if (!Array.isArray(page?.values))
+      throw new ForgeError("transient", "Bitbucket listed no default reviewers.");
+    return page.values.flatMap((item) => {
+      const name = item.user?.nickname ?? item.user?.username;
+      return name ? [{ name }] : [];
+    });
   }
 
   private repositoryPath(): string {

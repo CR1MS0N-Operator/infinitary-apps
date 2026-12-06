@@ -1,6 +1,7 @@
 import type { ServedWakeOrigin } from "@shared/servedFrame";
 import type { EffectiveTaskPolicies, TaskPolicyEdits } from "@shared/taskPolicies";
 import type { CrewPrograms, ProgramRunner } from "../program/programRunner";
+import type { JobEnds } from "../session/conversationRules";
 import type { TaskRecord } from "../storage/taskRecords";
 import type { BuildRows } from "./buildRows";
 import type { CaptainOverrides } from "./captainOverrides";
@@ -50,6 +51,8 @@ import type { WorkPostures } from "./workPosture";
 export type CrewCore = {
   readonly options: CrewSupervisorOptions;
   readonly tasks: Map<string, TaskRuntime>;
+  /** Every background job's end the crew waits on, and each Claude client's background tasks (`JobEnds`). */
+  readonly jobEnds: JobEnds;
   now(): number;
   /** The app is quitting: a turn that settles now is not the crew's to act on. */
   disposed(): boolean;
@@ -106,7 +109,7 @@ export type CrewCore = {
     before?: EffectiveTaskPolicies | null,
   ): string;
   /** Refresh only between review turns; never move a checkout under a running reviewer. */
-  refreshReview(task: TaskRuntime): Promise<string | undefined>;
+  refreshReview(task: TaskRuntime, rows?: readonly number[]): Promise<string | undefined>;
   /** The builder a review task reads: its parent, the one stored join. */
   reviewBuilderOf(record: PlacementRecord | undefined): TaskRecord | undefined;
   /** A builder's open review whose last verdict was findings or blocked, while no cap holds its re-reviews. */

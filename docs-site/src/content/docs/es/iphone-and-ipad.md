@@ -1,7 +1,37 @@
 ---
-source: 4912d179a1caf0db
+source:
+  start:
+    "af6a28a5aeffad70"
+  "#getting-it":
+    "bdcf9aaa5370aeb3"
+  "#join-your-computer":
+    "980a5ef60c911993"
+  "#look-around-a-sample":
+    "713dc2a4a62d330a"
+  "#more-than-one-computer":
+    "9d8c6a349f2d62d9"
+  "#what-it-shows":
+    "d188846b2dd4392d"
+  "#open-a-cards-files":
+    "4587eb2ada3869a4"
+  "#your-phones-own-theme":
+    "30937530742d2a87"
+  "#read-a-card-on-an-open-foldable-iphone":
+    "9259d8f54a0ee6a1"
+  "#talk-to-your-first-mate":
+    "06967864c42e18e7"
+  "#infinitary-on-your-home-screen":
+    "b204efba7410bbd9"
+  "#shortcuts-and-siri":
+    "87b7285fd69ba52f"
+  "#settings-on-the-phone":
+    "7ff5290fa5aced0a"
+  "#when-your-computer-is-out-of-reach":
+    "a7f9c33d0dd52724"
+  "#leave-or-remove":
+    "059e1311ef9c76b1"
 title: iPhone y iPad
-description: Pide una invitación privada de TestFlight para Infinitary en iPhone y iPad, y luego únete a tu computadora para leer tarjetas y enviar mensajes.
+description: Consigue Infinitary para iPhone y iPad en el App Store, y luego únete a tu computadora para leer tarjetas y enviar mensajes.
 ---
 
 Infinitary en iPhone y iPad muestra el primer oficial de tu computadora.
@@ -12,19 +42,20 @@ Necesita iOS 18 o posterior.
 
 ## Cómo conseguirlo {#getting-it}
 
-Infinitary para iPhone y iPad está en TestFlight privado.
-[Escribe a help@getinfinitary.com para pedir una invitación](mailto:help@getinfinitary.com?subject=Infinitary%20TestFlight%20request).
+Consigue Infinitary para iPhone y iPad en el [App Store](https://apps.apple.com/app/infinitary/id6838484382).
+Para probar las versiones nuevas antes, [escribe a help@getinfinitary.com para unirte a TestFlight](mailto:help@getinfinitary.com?subject=Infinitary%20TestFlight%20request).
 
 ## Unirse a tu computadora {#join-your-computer}
 
 1. En tu computadora, abre Configuración → **Dispositivos** y presiona **+ Un teléfono**.
-   Aparece un código para escanear, con su enlace al lado.
+   Si todavía no se ha unido ningún teléfono, primero muestra un código que abre el App Store: escanéalo con la cámara de tu teléfono para conseguir Infinitary.
+   Luego presiona **Ya tengo la app** y aparece un código para escanear, con su enlace al lado.
 2. Abre Infinitary en tu teléfono.
    Te da la bienvenida con tres formas de entrar: **Escanea el código**, **Pega su enlace** y **Unirse por su dirección**.
 3. Elige **Escanea el código** y apunta la cámara al código de tu computadora.
 4. Comprueba el nombre de la computadora y luego presiona **Unirse a** y ese nombre.
 
-<video src="/videos/join-your-computer.mp4" poster="/videos/join-your-computer.webp" width="1920" height="1080" controls preload="none" playsinline aria-label="Una demo: la computadora muestra un código en Configuración, Dispositivos; el teléfono pega su enlace y se une; una tarjeta respondida en el teléfono luego sale también de la computadora."></video>
+<video src="/videos/join-your-computer.mp4" poster="/videos/join-your-computer.webp" width="1920" height="1080" controls preload="none" playsinline aria-label="Una demo: en Configuración, Dispositivos, la computadora muestra primero el código del App Store y luego el código para unirse. El teléfono pega el enlace para unirse y responde una tarjeta, que desaparece también de la computadora."></video>
 
 La demo muestra un teléfono que se une con **Pega su enlace** y luego responde una tarjeta de la computadora.
 
@@ -73,6 +104,7 @@ Con cinco archivos o más, la tarjeta muestra los tres primeros; **Mostrar todo*
 **Abrir** trae el archivo desde tu computadora y muestra cuánto ha llegado, con **Cancelar** para detenerlo.
 Después el archivo se abre en el visor de tu teléfono, donde **Compartir** lo envía a otra app, a Archivos o, si es una imagen o un video, a Fotos.
 Tu teléfono guarda el archivo solo mientras el visor lo muestra.
+Una tarjeta anterior que ya respondiste conserva las mismas filas de su última versión, para que puedas volver a abrir sus archivos más tarde.
 
 ## El tema propio de tu teléfono {#your-phones-own-theme}
 
@@ -101,6 +133,8 @@ También vuelve cuando la ventana se ensancha lo suficiente.
 
 El cuadro de mensaje está al pie de **Inicio**.
 Escribe, o usa el dictado de tu propio teclado, y adjunta fotos de tu biblioteca.
+Un mensaje lleva fotos de hasta 25 MB en total; desde una computadora con una versión anterior de Infinitary, lleva cuatro.
+En el registro de una tarea, el cuadro al pie de su pestaña **Tripulante** también lleva fotos y las envía aunque no escribas nada.
 Tus últimos mensajes y las respuestas de tu primer oficial se muestran encima del cuadro.
 
 ## Infinitary en tu pantalla de inicio {#infinitary-on-your-home-screen}

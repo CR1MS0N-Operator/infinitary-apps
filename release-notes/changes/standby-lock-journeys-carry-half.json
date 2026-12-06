@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "standby-lock-journeys-carry-half",
+      "reason": "The standby Secrets and home move journeys now start the taken-over home with every item of the computer's lock, its ML-KEM half included, as the hybrid seal needs; only tests change."
+    }
+  ]
+}

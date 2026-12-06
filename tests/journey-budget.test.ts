@@ -5,6 +5,8 @@ import { describe, expect, it } from "vitest";
 import {
   budget,
   calibratedPlacement,
+  HOSTED_PARTS,
+  hostedPlacement,
   JOURNEY_BUDGET_MS,
   journeyTimes,
   LINUX_PLACES,
@@ -457,5 +459,154 @@ describe("INF-1987 Linux-calibrated placement", () => {
     expect(readLinuxObservations(reportDir, jobsFile)).toEqual([]);
     writeFileSync(`${reportDir}/journey-timing.json`, "not-json");
     expect(readLinuxObservations(reportDir, jobsFile)).toEqual([]);
+  });
+});
+
+// INF-8593's fix 3, the captain's pick: "Cut journey requests into parts by
+// measured time on GitHub's machines, splitting the serial part, instead of
+// the PC's five places." The readings are a passing batch's nine hosted
+// Ubuntu groups, and the selection a request whose serial part ran 49 minutes.
+describe("INF-8593 hosted journey parts", () => {
+  const recorded = JSON.parse(
+    readFileSync(
+      new URL("./fixtures/journey-timing/hosted-batch-run.json", import.meta.url),
+      "utf8",
+    ),
+  ) as {
+    reports: Record<string, { files: { file: string; elapsedMs: number | null }[] }>;
+    jobs: unknown[];
+  };
+  const hosted = (() => {
+    const dir = scratchDir("hosted-readings-");
+    for (const [name, report] of Object.entries(recorded.reports)) {
+      mkdirSync(join(dir, name));
+      writeFileSync(join(dir, name, "journey-timing.json"), JSON.stringify(report));
+    }
+    writeFileSync(join(dir, "jobs.json"), JSON.stringify(recorded.jobs));
+    return readLinuxObservations(dir, join(dir, "jobs.json"));
+  })();
+  /** Each journey's elapsed time in the batch, read straight from its report. */
+  const reading = new Map(
+    Object.values(recorded.reports).flatMap((report) =>
+      report.files.map((file) => [file.file, file.elapsedMs ?? 0] as const),
+    ),
+  );
+  const named = (
+    JSON.parse(
+      readFileSync(
+        new URL("./fixtures/journey-timing/hosted-request.json", import.meta.url),
+        "utf8",
+      ),
+    ) as { files: string[] }
+  ).files;
+  const request = new Map(named.map((file) => [file, ["requested by name"]]));
+  const place = (files: Map<string, string[]>, readings = hosted) =>
+    budget(files, times, () => false, false, [], false, "linux", readings);
+
+  it("reads every one of the batch's nine hosted groups", () => {
+    expect(hosted).toHaveLength(9);
+  });
+
+  // INF-9124: moving a file changes its own timing compatibility, not its old neighbors'.
+  it("keeps a single requested journey's hosted reading only in its recorded lane", () => {
+    for (const { report } of hosted) {
+      for (const file of report.selectedFiles.filter((name) => name.startsWith("tests/e2e/"))) {
+        const expectedMissing = laneOf(file) === report.lane ? [] : [file];
+        expect(hostedPlacement([file], hosted)?.missing, file).toEqual(expectedMissing);
+      }
+    }
+  });
+
+  it("splits the request's serial lane into parts by the batch's hosted times", () => {
+    const result = place(request);
+    expect(result.timingSource).toBe("hosted");
+    // The same journeys run, each once, as the PC's placement runs them.
+    expect(linuxFiles(result).toSorted()).toEqual(linuxFiles(place(request, [])).toSorted());
+    expect(new Set(linuxFiles(result)).size).toBe(named.length);
+    const serial = result.linux.filter((part) => part.lane === "desktop");
+    // Six minutes, or the longest named journey's reading when it is longer.
+    const limit = Math.max(JOURNEY_BUDGET_MS, ...named.map((file) => reading.get(file) ?? 0));
+    // The PC's five places give the serial lane what is left after the parallel lane's share.
+    expect(serial.length).toBeGreaterThan(
+      place(request, []).linux.filter((part) => part.lane === "desktop").length,
+    );
+    for (const part of serial) {
+      const files = part.files.split(" ");
+      expect(files.every((file) => laneOf(file) === "desktop")).toBe(true);
+      const measured = files.reduce((sum, file) => sum + (reading.get(file) ?? 0), 0);
+      expect(measured).toBeLessThanOrEqual(limit);
+    }
+    for (const part of result.linux.filter((part) => part.lane === "parallel"))
+      expect(part.files.split(" ").every((file) => laneOf(file) === "parallel")).toBe(true);
+    expect(result.linux.length).toBeLessThanOrEqual(HOSTED_PARTS);
+  });
+
+  it("fills serial parts up to the longest selected journey when it runs past six minutes", () => {
+    const [long] = [...reading]
+      .filter(([, ms]) => ms > JOURNEY_BUDGET_MS)
+      .sort((a, b) => b[1] - a[1]);
+    if (!long) throw new Error("the batch ran no journey past six minutes");
+    const serialFiles = [...reading.keys()].filter((file) => laneOf(file) === "desktop");
+    const result = place(new Map([...serialFiles, long[0]].map((file) => [file, ["x"]])));
+    const serial = result.linux.filter((part) => part.lane === "desktop");
+    const sums = serial.map((part) =>
+      part.files.split(" ").reduce((sum, file) => sum + (reading.get(file) ?? 0), 0),
+    );
+    for (const sum of sums) expect(sum).toBeLessThanOrEqual(long[1]);
+    expect(sums.some((sum) => sum > JOURNEY_BUDGET_MS)).toBe(true);
+  });
+
+  it("holds a wide request to the hosted part limit, each journey once", () => {
+    // Every journey within six minutes: about 150 measured minutes in six-minute parts.
+    const every = new Map(
+      [...reading]
+        .filter(([, ms]) => ms <= JOURNEY_BUDGET_MS)
+        .map(([file]) => [file, ["every journey"]]),
+    );
+    const result = place(every);
+    expect(result.linux).toHaveLength(HOSTED_PARTS);
+    expect(linuxFiles(result).toSorted()).toEqual([...every.keys()].toSorted());
+  });
+
+  it("keeps the PC's placement with no hosted reading of a selected lane", () => {
+    const pc = place(request, []);
+    const parallelOnly = hosted.filter(({ report }) => report.lane === "parallel");
+    const result = place(request, parallelOnly);
+    expect(result.linux).toEqual(pc.linux);
+    expect(result.timingSource).toBe("conservative");
+  });
+
+  // Formal verification: every journey a request selects runs in exactly
+  // one hosted part, which holds only journeys of its own lane, whatever
+  // journeys are selected and whichever groups' readings arrived.
+  it("runs each selected journey in exactly one part of its lane, for any selection and readings", () => {
+    const known = [...reading.keys()];
+    // Journeys the batch never ran, as a request's new files are.
+    const fresh = [...known.slice(0, 8).map((file) => file.replace(".spec.ts", "-new.spec.ts"))];
+    let seed = 8593;
+    const random = () => {
+      seed = (seed * 1103515245 + 12345) % 2 ** 31;
+      return seed / 2 ** 31;
+    };
+    let placed = 0;
+    for (let round = 0; round < 300; round++) {
+      const pool = [...known, ...fresh];
+      const size = Math.floor(random() * pool.length) + 1;
+      const chosen = [
+        ...new Set(
+          Array.from({ length: size }, () => pool[Math.floor(random() * pool.length)] as string),
+        ),
+      ];
+      const readings = hosted.filter(() => random() < 0.8);
+      const result = hostedPlacement(chosen.toSorted(), readings);
+      if (!result) continue;
+      placed++;
+      const files = result.linux.flatMap((part) => part.files.split(" "));
+      expect(files.toSorted()).toEqual(chosen.toSorted());
+      for (const part of result.linux)
+        expect(part.files.split(" ").every((file) => laneOf(file) === part.lane)).toBe(true);
+      expect(result.linux.length).toBeLessThanOrEqual(HOSTED_PARTS);
+    }
+    expect(placed).toBeGreaterThan(100);
   });
 });

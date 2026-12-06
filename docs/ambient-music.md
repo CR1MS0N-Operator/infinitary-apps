@@ -95,7 +95,7 @@ Every note's nodes are disconnected when it ends, so memory stays flat however l
 ## Your own styles
 
 It is INF-5541's approved plan: a person describes the music they want, and the first mate writes it as a style for the app's own instruments.
-Asked "play lofi beats to code to", the first mate saves a new style and plays it in the same reply; asked "make it slower", it saves the same style again under its name, and the music starts again from its first bar.
+Asked "play lofi beats to code to", the first mate saves a new style and plays it in the same reply, saving through its own setting and playing through the window's `ambient-music` line; asked "make it slower", it saves the same style again under its name, and the music starts again from its first bar.
 The first mate does it through its `ambient-own-style` setting (`src/shared/ambientActions.ts`), whose line teaches what the instruments can make: tones, the sea's waves, soft rain and wind, and never voices singing words, recorded instruments or sounds such as birds, so asked for those it says so and offers the nearest it can play.
 No code judges the person's words; the line is the whole of that teaching.
 The line's current value names the saved styles by id and name alone, so however many are saved they cost the first mate only their names; to change one, it reads that style whole through `app_state`'s read `ambient.own-style` (`src/core/pi/appReads.ts`) and saves it changed.
@@ -117,10 +117,11 @@ Rain is a dark, pink hush with many faint, rounded drops, some ringing as they l
 At its fullest each reads about -32.5 LUFS alone, 2 dB above the sea's waves, and the style sets how much of it plays.
 
 The styles are `ambientOwnStyles` in the look, as many as the person saves, kept in a row of their own, `ambient-own-styles`, so an older build never meets them.
+They are one list with the person's own themes, kept by the first mate's computer and shown by every window, while each computer plays its own pick (`docs/view.md`, "Your own styles and themes").
 A view from before the change, or from before the look could hold more than 12, is never sent them (`src/shared/contract-changes/ambient-own-styles.md`, `ambient-own-styles-uncapped.md`).
 Each has an id made from its name, `own-` and a few lowercase words, which `ambientStyle` names while it plays.
 Settings lists them under Yours in the Style picker, with the person's own words as the chosen style's description.
-The Your own music row below it has Describe your own, which goes home and starts the ask to the first mate in the message box, and Remove while a style of the person's own is chosen, which deletes it and plays Infinitary.
+The Your own music row below it has Describe your own, which goes home and starts the ask to the first mate in the message box, and Remove while a style of the person's own is chosen, which deletes it from every computer, so each one playing it plays Infinitary; its description then says so.
 
 ## When it goes quiet
 

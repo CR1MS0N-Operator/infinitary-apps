@@ -228,6 +228,7 @@ export default defineConfig({
             { slug: "knowledge" },
             { slug: "runbooks" },
             { slug: "secrets" },
+            { slug: "from-firstmate" },
             { slug: "tasks-and-crewmates" },
             { slug: "the-crews-browser" },
             { slug: "cards-and-decisions" },

@@ -1,4 +1,5 @@
 import { HERE } from "@shared/deviceNames";
+import * as m from "@shared/i18n/messages.generated";
 import type { InvokeRequest, InvokeResponse } from "@shared/ipc";
 import type {
   ComputerSignIns,
@@ -78,6 +79,10 @@ const BROWSER_ASKS = contractChange("browser-asks");
 const CARD_NOTE_PLACES = contractChange("card-note-places");
 /** A page's saved start there, which lives through its crewmate's turn (`page-start.md`). */
 const PAGE_START = contractChange("page-start");
+/** An address the captain typed in the view's address field (`browser-typed-address.md`). */
+const TYPED_ADDRESS = contractChange("browser-typed-address");
+/** The captain's Open over http there (`browser-open-over-http.md`). */
+const OVER_HTTP = contractChange("browser-open-over-http");
 
 export type PlacedBrowsersOptions = {
   devices: Pick<WorkDevices, "ask" | "onWorkDevice" | "version">;
@@ -268,6 +273,25 @@ export class PlacedBrowsers implements PlacedBrowserSink {
 
   /** The captain's input there; its answer carries what the page copied there back (`browser-copy-carried`). */
   async captainInput(taskId: string, input: TaskBrowserInput): Promise<TaskBrowserInputResult> {
+    const deviceId = this.options.deviceOf(taskId);
+    if (
+      input.kind === "open" &&
+      !listsChange(
+        deviceId ? this.options.devices.version(deviceId)?.changes : undefined,
+        TYPED_ADDRESS,
+      )
+    ) {
+      return { ok: false, text: m.cardBrowserAddressUpdate() };
+    }
+    if (
+      input.kind === "http" &&
+      !listsChange(
+        deviceId ? this.options.devices.version(deviceId)?.changes : undefined,
+        OVER_HTTP,
+      )
+    ) {
+      return { ok: false, text: m.cardBrowserHttpUpdate() };
+    }
     const answer = (await this.order(taskId, "inf:task-browser:input", {
       input,
       here: this.captainThere(taskId),

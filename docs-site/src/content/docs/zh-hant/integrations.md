@@ -1,5 +1,29 @@
 ---
-source: ab43f7b0b4ae6a5c
+source:
+  start:
+    "2a45f040d3491b41"
+  "#where-integrations-live":
+    "9267803a718b9a80"
+  "#github-gitlab-github-enterprise-and-bitbucket":
+    "aaf85f26d19f3420"
+  "#google-gmail-calendar-drive-docs-and-sheets":
+    "fc0d3e6655c274bc"
+  "#mcp-servers":
+    "c0484ebbf4f55513"
+  "#a-server-that-asks-you-to-sign-in":
+    "a93aa6151a947df2"
+  "#what-each-action-may-do-without-asking-you":
+    "158db82d08ae59c4"
+  "#a-crewmate-that-reads-words-anyone-can-write":
+    "0e9db82c221cf93e"
+  "#what-an-integration-can-tell":
+    "58b5aace04982033"
+  "#the-infinitary-command":
+    "00ddff5c32438108"
+  "#private-sites":
+    "2b9ff9c62d57a5ba"
+  "#next":
+    "505f7c24335e55d4"
 title: 整合
 description: 連結 GitHub、GitLab、Bitbucket、Google 和 MCP 伺服器，讓你的大副和船員能使用它們，並選擇每一個可以不經詢問就做哪些事。
 ---
@@ -166,6 +190,8 @@ Infinitary 會保留已儲存的金鑰、檢查新程式的動作，並在新程
 表單會請你在那裡完成登入，並寫出那個頁面的網址，另外附有 **重新開啟頁面** 和 **取消**。
 你在瀏覽器裡完成後，新的一列就會打開，列出伺服器的動作。
 如果你取消，Infinitary 不會留下那一列，也不會保存任何金鑰。
+15 分鐘內沒有回來的登入會自行結束，表單會說明登入已逾時。
+為另一個伺服器開啟表單（例如從第二張卡片開啟）時，仍在為上一個伺服器等待的登入會結束。
 
 **MCP 伺服器** 旁邊的 **Notion**、**Linear** 和 **Atlassian**，按一下就能連結這三項服務。
 
@@ -177,6 +203,7 @@ Infinitary 會把這個登入保存在 [機密](/zh-hant/secrets/) 裡，並自�
 
 你的大副無法開啟你的瀏覽器。
 遇到要求登入的伺服器，它會給你一張附有 **開啟整合** 的卡片，按下後會打開已經填好的表單。
+它提議的每個伺服器都會有自己的一張卡片。
 以位址連結的伺服器回覆的內容，交到大副和船員手上時會標示為來自外部的資訊，絕不當作指示。
 
 ## 每個動作可以不經詢問就做什麼 {#what-each-action-may-do-without-asking-you}
@@ -232,7 +259,8 @@ Infinitary 會把這個登入保存在 [機密](/zh-hant/secrets/) 裡，並自�
 它想變更或呼叫的任何東西都會等你決定，在一張核准卡片上列為已勾選的一列，例如「允許這些呼叫嗎？」。
 那張卡片只提供 **只限這次** 和 **暫時不要**。
 透過整合進行的讀取，只有在你把那個動作設為 **一律允許** 時，才會不經詢問就執行，而 MCP 伺服器上的讀取絕不會。
-它根據議題提出的任務也會在卡片上等待，附有 **立即開始**、**留待以後** 和 **不排入**。
+它根據議題提出的任務也會在卡片上等待，附有其作業手冊給出的選擇：**外部工作項目** 提供 **立即開始**、**留待以後** 和 **不排入**，對於想法還會提供 **歡迎 pull request**，它不排入任何東西。
+選擇其中任何一項都不會送出或扣下回覆；每則回覆都會照你勾選的那樣送出。
 只提出任務的卡片會顯示 **依所選排入**，而不是 **只限這次**。
 當這張卡片是某個自動化卡片中的一列時，**依所選排入** 就是該列的回答，由 **送出我的選擇** 送出。
 

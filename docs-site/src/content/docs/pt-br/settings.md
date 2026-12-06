@@ -1,5 +1,21 @@
 ---
-source: 45d40eff87505e7d
+source:
+  start:
+    "7c080db9059e33bf"
+  "#the-sections":
+    "acc8f324980df860"
+  "#general":
+    "dc60d6e31ea377f5"
+  "#appearance":
+    "ab2db7813aa64607"
+  "#fonts":
+    "1aabbfb466bd221d"
+  "#language":
+    "7af8f07f49c88f79"
+  "#sound":
+    "ce8c318fad843683"
+  "#runbooks":
+    "c087bb55ce4698c1"
 title: Ajustes
 description: O que cada seção dos Ajustes contém, com Geral e Aparência explicadas aqui e um link para as demais.
 ---
@@ -10,16 +26,16 @@ As setas para cima e para baixo passam de uma para outra, e Escape ou **Voltar**
 
 Você também pode pedir ao seu imediato para mudar um ajuste por você, como “mude para o tema claro” ou “ative a música ambiente”.
 
-<img class="picture-dark" src="/pictures/settings-dark.webp" alt="Ajustes abertos em Geral: as doze seções à esquerda, de Geral a Dispositivos, e as linhas Abrir ao fazer login, Mostrar no Dock, avisos, Ditado, Seus painéis, Excluir dados das tarefas e Redefinir o Infinitary." width="1040" height="661" />
-<img class="picture-light" src="/pictures/settings-light.webp" alt="Ajustes abertos em Geral: as doze seções à esquerda, de Geral a Dispositivos, e as linhas Abrir ao fazer login, Mostrar no Dock, avisos, Ditado, Seus painéis, Excluir dados das tarefas e Redefinir o Infinitary." width="1040" height="661" />
+<img class="picture-dark" src="/pictures/settings-dark.webp" alt="Ajustes abertos em Geral: as seções à esquerda, de Geral a Dispositivos com Observar abaixo, e as linhas Abrir ao fazer login, Mostrar no Dock, avisos, Ditado, Seus painéis, Manter os arquivos de trabalho de uma tarefa fechada, Excluir dados das tarefas e Redefinir o Infinitary." width="1100" height="764" />
+<img class="picture-light" src="/pictures/settings-light.webp" alt="Ajustes abertos em Geral: as seções à esquerda, de Geral a Dispositivos com Observar abaixo, e as linhas Abrir ao fazer login, Mostrar no Dock, avisos, Ditado, Seus painéis, Manter os arquivos de trabalho de uma tarefa fechada, Excluir dados das tarefas e Redefinir o Infinitary." width="1100" height="764" />
 
 ## As seções {#the-sections}
 
 | Seção | O que contém | Mais |
 | --- | --- | --- |
-| **Geral** | Abrir ao fazer login, avisos, ditado, seus painéis, Compartilhamento e a versão que você usa | [Abaixo](#general) |
+| **Geral** | Abrir ao fazer login, avisos, ditado, seus painéis, por quanto tempo os arquivos de trabalho de uma tarefa fechada ficam, Compartilhamento e a versão que você usa | [Abaixo](#general) |
 | **Aparência** | Tamanho, cartões, tema, fontes, idioma e música ambiente | [Abaixo](#appearance) |
-| **Painéis** | Onde cada painel fica nas laterais da janela, e quais aparecem | [Painéis](/pt-br/panels/#arrange-your-panels) |
+| **Painéis** | Onde cada painel fica nas laterais da janela, quais aparecem, e remover os seus | [Painéis](/pt-br/panels/#arrange-your-panels) |
 | **Teclado** | Seu conjunto de teclas e as teclas de cada comando e **Mostrar a dica de tecla quando o campo de entrada estiver sem foco** | [Teclado](/pt-br/keyboard/) |
 | **Projetos** | Seus projetos e, para cada um, o cuidado, como ele mescla e onde ele roda | [Projetos](/pt-br/projects/) |
 | **Inteligência** | Suas assinaturas de IA, o modelo do seu imediato, os modelos que sua tripulação usa e um limite de gastos | [Assinaturas e franquia](/pt-br/subscriptions-and-quota/) |
@@ -42,7 +58,14 @@ Veja [Seus outros computadores](/pt-br/your-other-computers/).
   Desligado, ele deixa a tecla e o microfone para outros apps.
   Veja [O imediato](/pt-br/the-first-mate/#talk-instead-of-typing).
 - **Seus painéis** tira do ar todos os painéis que seu imediato criou para você, e os que você adicionou, até você ligá-lo de novo.
-- **Excluir dados das tarefas** remove todas as tarefas, com a cópia de trabalho, as notas e os cartões de cada uma, e o conhecimento que sua tripulação registrou.
+- **Manter os arquivos de trabalho de uma tarefa fechada** define por quanto tempo as evidências, a pasta temporária e os rascunhos de um tripulante ficam depois que a tarefa fecha: **Uma semana**, **30 dias**, **90 dias**, **Um ano** ou **Até eu removê-los**.
+  Um tempo maior os move para uma pasta de arquivos de trabalho mantidos, separada do registro da tarefa, e os exclui quando o tempo acaba.
+  **Abrir pasta** mostra os arquivos, e **Remover** exclui todos depois de uma pergunta; um tempo menor diz de quantas tarefas exclui arquivos e pergunta antes.
+  Em um computador que executa o trabalho, eles vão para uma pasta de arquivos de trabalho mantidos nesse computador, e a linha mostra quanto cada computador mantém.
+  Um computador com uma versão mais antiga continua apagando a pasta temporária de uma tarefa quando ela fecha, e deixa os outros arquivos onde estão até o tempo acabar.
+  Alguns arquivos saem pela própria regra, seja qual for a escolha: arquivos do Google depois de 30 dias, a cópia de trabalho de uma tarefa quando ela fecha e os arquivos que o Infinitary cria para si.
+  Outros estão fora do alcance do Infinitary: os arquivos dos próprios programas de IA, os rascunhos que eles deixam na pasta temporária do seu computador, o que os provedores de IA guardam, os logs no host do seu projeto e seus backups.
+- **Excluir dados das tarefas** remove todas as tarefas, com a cópia de trabalho, as notas, os cartões e os arquivos de trabalho mantidos de cada uma, e o conhecimento que sua tripulação registrou.
   Seus projetos, logins e ajustes ficam.
   Pressione **Excluir** e depois **Confirmar exclusão**.
 - **Redefinir o Infinitary** deixa o Infinitary neste computador como estava logo depois de instalado.
@@ -58,6 +81,9 @@ Veja [Seus outros computadores](/pt-br/your-other-computers/).
 
 Em um computador que controla seu imediato de outro lugar, Geral também lista **Logins em sites**: os sites em que você fez login no [navegador de uma tarefa](/pt-br/the-crews-browser/#signed-in-sites) ali.
 No computador em que seu imediato vive, eles ficam em **Sites com login** em **Segredos**.
+
+Você pode remover um painel seu ou adicionado pela lista sem reativar os painéis, mesmo no modo de segurança.
+Com **Seus painéis** desativado, a lista aparece abaixo do interruptor em **Ajustes → Geral**. Escolha **Remover** ao lado do painel e confirme.
 
 ## Aparência {#appearance}
 
@@ -75,6 +101,7 @@ No computador em que seu imediato vive, eles ficam em **Sites com login** em **S
   A escolha muda na hora as cores da janela, dos cartões e dos painéis, e as setas do teclado passam de uma opção para outra.
   Para ter um tema seu, descreva-o ao seu imediato, como "um terminal verde antigo": ele salva o tema em **Seus** e o aplica na hora, e o Infinitary mantém todas as cores fáceis de ler.
   **Descrever o seu** começa essa mensagem, e **Remover** apaga o tema seu que está em uso.
+  Seus temas estão em todos os seus computadores, então **Remover** tira um de todos, e um computador que o usava volta para **Escuro** ou **Claro**.
 
 ### Fontes {#fonts}
 
@@ -91,7 +118,7 @@ Cada uma oferece a fonte própria do Infinitary, **Fonte deste computador** ou u
 
 **Idioma** define as palavras que o Infinitary mostra e o idioma em que seu imediato e sua tripulação escrevem para você.
 Inglês é o padrão.
-Os outros são chinês simplificado, chinês tradicional, japonês, coreano, espanhol, francês, alemão, português do Brasil e árabe, cada um com o nome no próprio idioma.
+Os outros são chinês simplificado, chinês tradicional, japonês, coreano, espanhol, francês, alemão, português do Brasil, vietnamita e árabe, cada um com o nome no próprio idioma.
 Algumas partes do Infinitary ainda aparecem em inglês.
 
 ### Som {#sound}
@@ -105,6 +132,7 @@ Ela fica desligada até você ligá-la.
 - **Sua própria música** tem **Descrever a sua**, que começa uma mensagem para o seu imediato.
   Descreva a música que você quer, e seu imediato a escreve como um estilo, listado em **Seus**, em **Estilo**.
   **Remover** aparece enquanto um dos seus próprios estilos está escolhido, e o tira da lista.
+  Seus estilos também estão em todos os seus computadores, então **Remover** tira um de todos, e um computador que o tocava passa a tocar **Infinitary**.
 - **Volume** define o quanto a música toca alto.
 - **Pausar quando você sair**, em um Mac ou um PC com Windows, pausa a música enquanto sua tela está desligada ou bloqueada, para que ela não mantenha seu computador acordado.
   Ela volta a tocar quando você retorna, e essa chave fica ligada até você desligá-la.

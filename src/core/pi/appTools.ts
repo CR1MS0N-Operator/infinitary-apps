@@ -22,12 +22,14 @@ import { knownPanels } from "@shared/panelArrangement";
 import type { Layout } from "@shared/preferences";
 import { runbookGatesOf } from "@shared/surfaces";
 import { isWindowChannel, WINDOW_ONLY_CHANNELS } from "@shared/windowAsks";
+import { parseWithZodRefusal } from "@shared/zodRefusal";
 import { Type } from "typebox";
 import { LOCAL_CLIENT } from "../connection/connection";
 import type { CoreDispatch } from "../dispatcher";
 import { renderSignInRefusal, SignInRequiredError } from "../forge";
+import { DIRECTION_HEARD_FIELD_REFUSAL } from "../orchestrator/captainOverrides";
 import { boundTool, stringEnum } from "../session/tools";
-import { appReadList, type ReadHost, runAppRead } from "./appReads";
+import { appReadList, type ReadHost, runAppRead, windowComputer } from "./appReads";
 import { listSurfaces } from "./personalizeTool";
 
 export type AppToolsDelegate = {
@@ -68,6 +70,8 @@ function heardOf(
     text?: string;
     scope?: string;
   };
+  if (typeof change === "object" && change !== null && Object.hasOwn(change, "heard"))
+    return { ok: false, text: DIRECTION_HEARD_FIELD_REFUSAL };
   if (change.from === undefined && change.task === undefined) return { ok: true };
   return delegate.heard
     ? delegate.heard(change)
@@ -96,7 +100,10 @@ export async function handoverOffer(
     };
   // A value the line does not read is refused, never offered as something
   // else: an address that is not one never becomes a card for a link.
-  const value = line.value.parse(raw ?? {}) as Record<string, unknown>;
+  const value = parseWithZodRefusal(line.value, raw ?? {}, { prefix: "value" }) as Record<
+    string,
+    unknown
+  >;
   const current = line.current ? await dispatch(line.current as CoreInvokeChannel, []) : null;
   const also = line.offerReads ? await dispatch(line.offerReads, []) : undefined;
   return line.offer(value, current, { platform, ...(also === undefined ? {} : { also }) });
@@ -118,20 +125,7 @@ export async function windowOf(
       throw new Error(
         "computer names a window only for a window's own setting; this one is the first mate's computer's.",
       );
-    const macs = (await dispatch("inf:devices:list", [])).filter(
-      (device) => device.kind === "mac" || device.kind === "view",
-    );
-    const wanted = computer.trim().toLowerCase();
-    const byId = macs.find((device) => device.id === computer);
-    const byName = macs.filter((device) => device.name.toLowerCase() === wanted);
-    if (!byId && byName.length > 1)
-      throw new Error(`More than one Mac is named ${computer}; name it by its id.`);
-    const found = byId ?? byName[0];
-    if (!found)
-      throw new Error(
-        `No Mac that controls this one is named ${computer}. Leave computer out for this computer${macs.length ? `, or name one of ${macs.map((device) => device.name).join(", ")}` : ""}.`,
-      );
-    return { deviceId: found.id, name: found.name };
+    return windowComputer(dispatch, computer);
   }
   return line.change && WINDOW_ONLY_CHANNELS.has(line.change)
     ? { deviceId: LOCAL_CLIENT, name: "this computer" }
@@ -146,7 +140,10 @@ export async function actionRequest(
   evidence?: string,
 ): Promise<unknown[]> {
   const line: ActionLine = ACTIONS[action];
-  const value = line.value.parse(raw) as Record<string, unknown>;
+  const value = parseWithZodRefusal(line.value, raw, { prefix: "value" }) as Record<
+    string,
+    unknown
+  >;
   let current: unknown = line.current
     ? await dispatch(line.current as CoreInvokeChannel, [])
     : null;
@@ -195,18 +192,34 @@ export function actionValue(action: ActionName, current: unknown): Record<string
   return ACTIONS[action].readValue(current);
 }
 /**
- * A line's current value for app_state: this computer's, or, for a key
- * reminder, this computer's window's; one no window answers now reads null.
+ * A line's current value for app_state: from the named computer's window when
+ * `namedWindow` is set and the line belongs to a window, else this computer's
+ * (or this computer's window's for a key reminder, where no window reads null).
  */
 async function stateOf(
   delegate: AppToolsDelegate,
   line: ActionLine,
   name: ActionName,
+  namedWindow?: { deviceId: string; name: string },
+  windowReads?: Map<string, Promise<unknown>>,
 ): Promise<unknown> {
+  const channel = line.current as CoreInvokeChannel;
+  if (namedWindow && line.change && isWindowChannel(line.change)) {
+    let reading = windowReads?.get(channel);
+    if (!reading) {
+      reading = delegate.dispatch(channel, [], {
+        ...delegate.actor(),
+        action: name,
+        window: namedWindow,
+      });
+      windowReads?.set(channel, reading);
+    }
+    return reading;
+  }
   const window = await windowOf(delegate.dispatch, line, undefined);
-  if (!window) return delegate.dispatch(line.current as CoreInvokeChannel, []);
+  if (!window) return delegate.dispatch(channel, []);
   return delegate
-    .dispatch(line.current as CoreInvokeChannel, [], {
+    .dispatch(channel, [], {
       ...delegate.actor(),
       action: name,
       window,
@@ -236,42 +249,65 @@ export function createAppTools(delegate: AppToolsDelegate) {
         ),
         read: Type.Optional(Type.String()),
         args: Type.Optional(Type.Unsafe<Record<string, unknown>>({ type: "object" })),
+        computer: Type.Optional(
+          Type.String({
+            minLength: 1,
+            description:
+              "For a window's own setting (window true): the computer, by name or id, that controls this one and whose window to read. Omit it for this computer.",
+          }),
+        ),
       }),
       run: async (params) => {
-        if (params.read !== undefined)
+        if (params.read !== undefined) {
+          if (params.computer !== undefined)
+            throw new Error(
+              "Reads answer the first mate's computer; computer names a window only for a window's own setting.",
+            );
           return {
             text: await runAppRead(delegate.dispatch, params.read, params.args, delegate),
           };
+        }
         if (params.area === "reads") return { text: appReadList() };
-        const lines = await Promise.all(
-          ACTION_NAMES.filter((name) => !params.area || ACTIONS[name].area === params.area).map(
-            async (name) => {
-              const line = ACTIONS[name];
-              return {
-                action: name,
-                area: line.area,
-                tier: line.tier,
-                ...actionActors(line),
-                allowedNow:
-                  line.proposes === true ||
-                  isProjectChange(name) ||
-                  !actionRefusal(line, {
-                    ...delegate.actor(),
-                    evidence: "permission preview",
-                  }),
-                line: line.lineOn?.(delegate.platform ?? "darwin") ?? line.line,
-                valueSchema: line.value.toJSONSchema(),
-                // A window's own setting: app_change's computer names which window.
-                ...(line.change && isWindowChannel(line.change) ? { window: true } : {}),
-                current: actionValue(
-                  name,
-                  line.current ? await stateOf(delegate, line, name) : null,
-                ),
-              };
-            },
-          ),
-        );
-        return { text: JSON.stringify(lines) };
+        try {
+          const namedWindow =
+            params.computer !== undefined
+              ? await windowComputer(delegate.dispatch, params.computer as string)
+              : undefined;
+          const windowReads = namedWindow ? new Map<string, Promise<unknown>>() : undefined;
+          const lines = await Promise.all(
+            ACTION_NAMES.filter((name) => !params.area || ACTIONS[name].area === params.area).map(
+              async (name) => {
+                const line = ACTIONS[name];
+                return {
+                  action: name,
+                  area: line.area,
+                  tier: line.tier,
+                  ...actionActors(line),
+                  allowedNow:
+                    line.proposes === true ||
+                    isProjectChange(name) ||
+                    !actionRefusal(line, {
+                      ...delegate.actor(),
+                      evidence: "permission preview",
+                    }),
+                  line: line.lineOn?.(delegate.platform ?? "darwin") ?? line.line,
+                  valueSchema: line.value.toJSONSchema(),
+                  // A window's own setting: app_change's computer names which window.
+                  ...(line.change && isWindowChannel(line.change) ? { window: true } : {}),
+                  current: actionValue(
+                    name,
+                    line.current
+                      ? await stateOf(delegate, line, name, namedWindow, windowReads)
+                      : null,
+                  ),
+                };
+              },
+            ),
+          );
+          return { text: JSON.stringify(lines) };
+        } catch (error) {
+          return { text: error instanceof Error ? error.message : String(error) };
+        }
       },
     }),
     boundTool({
@@ -287,7 +323,7 @@ export function createAppTools(delegate: AppToolsDelegate) {
           Type.String({
             minLength: 1,
             description:
-              "For a window's own setting (window true in app_state): the Mac, by name or id, that controls this one and whose window the captain means, usually where they are. Omit it for this computer.",
+              "For a window's own setting (window true in app_state): the Mac, by name or id, that controls this one and whose window the captain means, usually the one captain_at names. Omit it for this computer.",
           }),
         ),
       }),
@@ -370,7 +406,13 @@ export function createAppTools(delegate: AppToolsDelegate) {
                   ...window,
                   read,
                   ...(line.sets
-                    ? { sets: line.sets(line.value.parse(params.value) as Record<string, unknown>) }
+                    ? {
+                        sets: line.sets(
+                          parseWithZodRefusal(line.value, params.value, {
+                            prefix: "value",
+                          }) as Record<string, unknown>,
+                        ),
+                      }
                     : {}),
                 },
               })

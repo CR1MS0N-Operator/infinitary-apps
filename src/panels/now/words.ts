@@ -41,6 +41,9 @@ export const ROW_WORDS = {
   get putOff() {
     return m.nowPanelRowPutOff();
   },
+  get firstmate() {
+    return m.nowPanelRowFirstmate();
+  },
 };
 
 /** The word of a row a crewmate filed while working on another task. */

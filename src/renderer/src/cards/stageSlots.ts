@@ -190,3 +190,8 @@ function withOrder<V>(state: StageSlots<V>): StageSlots<V> {
   for (const key of keys) order[key] = state.order[key] ?? next++;
   return { ...state, order, next };
 }
+
+/** Only an in-stack outgoing drawing can hold the pager's unread reference. */
+export function heldPagerIndex(revealed: boolean, outgoingIndex: number): number | null {
+  return !revealed && outgoingIndex >= 0 ? outgoingIndex : null;
+}

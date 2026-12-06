@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "heavy-run-start-line",
+      "reason": "A crewmate's heavy run now says when it starts after waiting, a stopped wait keeps its place in line for 2 minutes, and a refused run started inside another names what the outer run must declare; these change what a crewmate reads from its own command, not any view a person sees."
+    }
+  ]
+}

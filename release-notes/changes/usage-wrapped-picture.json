@@ -1,0 +1,19 @@
+{
+  "entries": [
+    {
+      "id": "usage-wrapped-picture",
+      "kind": "feature",
+      "title": "Wrapped draws a picture of your crew's work to post",
+      "body": "Usage has a Wrapped button beside its milestones, and Open Wrapped in command search. It draws a picture of what your crew did this year, in the last 30 days or all time, in one of three looks and three color sets, with your name if you add it. Press a number on the picture to swap another into its place, then save the picture or copy it into your post. It is drawn on your computer, and nothing is uploaded.",
+      "area": "settings",
+      "picture": {
+        "dark": "usage-wrapped-picture-dark.webp",
+        "light": "usage-wrapped-picture-light.webp",
+        "alt": "Usage's Wrapped view with the Tiles picture of a crew's year beside its Look, Colors, Period and Name options"
+      },
+      "docsSite": ["subscriptions-and-quota"],
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

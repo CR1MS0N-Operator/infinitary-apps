@@ -1,0 +1,19 @@
+{
+  "entries": [
+    {
+      "id": "from-firstmate-runbook",
+      "kind": "feature",
+      "title": "Move projects, queued tasks and preferences from a kunchenguid/firstmate folder",
+      "body": "Settings › Runbooks now includes Moving from kunchenguid/firstmate, on by default. Ask your first mate to move your projects over and name your kunchenguid/firstmate folder: a crewmate surveys the folder without changing a file, proposes your projects with matching settings, and offers queued tasks, standing preferences and secrets files on one card while leaving your original folder untouched.",
+      "area": "settings",
+      "picture": {
+        "dark": "from-firstmate-runbook-dark.webp",
+        "light": "from-firstmate-runbook-light.webp",
+        "alt": "Settings, Runbooks: the new Moving from kunchenguid/firstmate row under Moving secrets in, with its description, a View button and a switch that is on"
+      },
+      "docsSite": ["from-firstmate", "runbooks"],
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

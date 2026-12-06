@@ -6,7 +6,10 @@ import { prepared } from "./statements";
 
 /** The compact selection for `tasks`; bodies are loaded only for its page. */
 export type TaskSelection = { ids: string[]; total: number; order?: string[] };
-export type TaskSelectionInput = Pick<TaskQueryInput, "status" | "text" | "snapshot"> & {
+export type TaskSelectionInput = Pick<
+  TaskQueryInput,
+  "status" | "text" | "side_effect" | "snapshot"
+> & {
   projectId?: string;
   parentId?: string;
   limit: number;
@@ -59,6 +62,12 @@ export function selectTasks(db: AppDatabase, input: TaskSelectionInput): TaskSel
   if (input.parentId) {
     where.push("parent_id = ?");
     params.push(input.parentId);
+  }
+  if (input.side_effect !== undefined) {
+    where.push(
+      // i18n-exempt: SQL, never shown to a person
+      `id ${input.side_effect ? "IN" : "NOT IN"} (SELECT task_id FROM task_placement_requests WHERE json_type(value_json, '$.side_effect') = 'true')`,
+    );
   }
   const needle = input.text?.trim();
   if (needle) {

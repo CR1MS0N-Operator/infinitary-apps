@@ -3,6 +3,7 @@ import { CONTRIBUTION_MERGE_REFUSAL } from "@shared/contributions";
 import { branchComparePage, forgePlace } from "@shared/forge";
 import type { ForgeProject } from "@shared/forges";
 import type { PresentationDestination } from "@shared/presentationDestination";
+import type { PullReviewer } from "@shared/pullReview";
 import type { NamingRule } from "@shared/runbooks";
 import { requireNamed } from "../../../workspace/naming";
 import type { ForgeApi } from "../../api";
@@ -42,6 +43,13 @@ import {
   dataCenterProjectKey,
   dataCenterRepositoryPath,
 } from "./dataCenterProjects";
+import {
+  bitbucketDraftAsks,
+  type DataCenterReviewerJson,
+  dataCenterReview,
+  dataCenterReviewers,
+  dataCenterUser,
+} from "./reviews";
 
 /**
  * Bitbucket Data Center 8.19 or newer over its REST API (`docs/forge.md`,
@@ -92,7 +100,8 @@ type PullRequestJson = {
   draft?: boolean;
   fromRef?: RefJson;
   toRef?: RefJson;
-  reviewers?: { user?: { name?: unknown } | null }[];
+  reviewers?: DataCenterReviewerJson[];
+  author?: { user?: { name?: unknown; slug?: unknown } | null } | null;
   links?: { self?: { href?: unknown }[] };
   properties?: { mergeCommit?: { id?: unknown } | null } | null;
 };
@@ -618,6 +627,17 @@ export class DataCenterForge implements Forge {
     const mergedSha = request.properties?.mergeCommit?.id;
     const from = request.fromRef?.repository;
     const readiness = open ? await this.readiness(request) : "computing";
+    // A veto is held by a review only as the reviewers' own statuses say.
+    const review =
+      readiness === "blocked"
+        ? dataCenterReview(request.reviewers)
+        : readiness === "draft"
+          ? await bitbucketDraftAsks(
+              dataCenterReviewers(request.reviewers),
+              dataCenterUser(request.author?.user)[0]?.name,
+              () => this.defaultReviewers(request),
+            )
+          : undefined;
     const change = this.changeOf(request);
     return {
       number: request.id,
@@ -636,6 +656,7 @@ export class DataCenterForge implements Forge {
         : {}),
       ...(typeof from?.id === "number" ? { headRepoId: from.id } : {}),
       readiness,
+      ...(review ? { review } : {}),
       mergeable: null,
       mergeableState: readiness,
     };
@@ -813,6 +834,37 @@ export class DataCenterForge implements Forge {
 
   private async read<T>(path: string): Promise<T> {
     return this.client.get<T>(path);
+  }
+
+  /**
+   * The default reviewers Data Center's conditions name for this pull
+   * request's source and target (its default reviewers REST API).
+   */
+  private async defaultReviewers(request: PullRequestJson): Promise<PullReviewer[]> {
+    const from = request.fromRef;
+    const to = request.toRef;
+    if (
+      typeof from?.repository?.id !== "number" ||
+      typeof to?.repository?.id !== "number" ||
+      !from.id ||
+      !to.id
+    )
+      throw new ForgeError(
+        "transient",
+        "Bitbucket named no source and target for the pull request.",
+      );
+    const query = new URLSearchParams({
+      sourceRepoId: String(from.repository.id),
+      targetRepoId: String(to.repository.id),
+      sourceRefId: from.id,
+      targetRefId: to.id,
+    });
+    const users = await this.read<unknown>(
+      `/rest/default-reviewers/1.0/projects/${encodeURIComponent(this.projectKey())}/repos/${encodeURIComponent(this.slug())}/reviewers?${query}`,
+    );
+    if (!Array.isArray(users))
+      throw new ForgeError("transient", "Bitbucket listed no default reviewers.");
+    return users.flatMap((user) => dataCenterUser(user as { name?: unknown; slug?: unknown }));
   }
 
   private projectKey(): string {

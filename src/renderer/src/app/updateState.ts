@@ -19,6 +19,8 @@ type State = {
   /** Update later let the last update go: it waits, and the work carries on. */
   later: string | null;
   noticeOpen: boolean;
+  /** This window's pressed install is running. */
+  installing: boolean;
 };
 export const useUpdateState = create<State>(() => ({
   status: null,
@@ -28,6 +30,7 @@ export const useUpdateState = create<State>(() => ({
   channelProblem: null,
   later: null,
   noticeOpen: false,
+  installing: false,
 }));
 export function setUpdateNoticeOpen(next: boolean | ((open: boolean) => boolean)): void {
   useUpdateState.setState((state) => ({
@@ -43,6 +46,18 @@ export const letGoUpdate = (status: UpdateStatus | null): boolean =>
   status?.work?.state !== "saving" && status?.letGo !== undefined && status.install !== undefined;
 
 export { checksUpdates };
+
+/**
+ * The Update channel row takes no choice while the copy installs. A Mac copy
+ * reports its own phase, and a change while it only downloads stops that
+ * download; a Windows or Linux copy reports none and refuses a change for
+ * the whole install, so its row locks while this window's install runs.
+ */
+export function channelLocked(state: Pick<State, "status" | "installing">): boolean {
+  const phase = state.status?.phase;
+  if (phase === "installing" || phase === "ready") return true;
+  return state.installing && (phase === undefined || phase === "error");
+}
 
 let reading = 0;
 let subscription = 0;
@@ -135,7 +150,7 @@ export async function chooseUpdateChannel(channel: UpdateChannel): Promise<void>
  */
 export async function installOfferedUpdate(options?: UpdateInstallOptions): Promise<void> {
   const own = subscription;
-  useUpdateState.setState({ busy: true, problem: null, later: null });
+  useUpdateState.setState({ busy: true, installing: true, problem: null, later: null });
   const timer = setInterval(() => {
     void refreshUpdateStatus();
   }, 250);
@@ -150,6 +165,7 @@ export async function installOfferedUpdate(options?: UpdateInstallOptions): Prom
       });
   } finally {
     clearInterval(timer);
+    useUpdateState.setState({ installing: false });
     if (own === subscription) useUpdateState.setState({ busy: false });
     await refreshUpdateStatus();
   }

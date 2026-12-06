@@ -193,15 +193,16 @@ async function wordsOnPage(page: Page, title: string, selector: string, words: s
 /**
  * The browser's own mouse pressed on the first letter of `words` in a frame
  * (`wordsOnPage`), dragged to their last letter and released, as a person
- * selects words.
+ * selects words. An overshoot moves past the last letter before releasing.
  */
 const dragAcrossWordsInFrame: BrowserCommand<
-  [title: string, selector: string, words: string]
-> = async ({ page }, title, selector, words) => {
+  [title: string, selector: string, words: string, overshootPx?: number]
+> = async ({ page }, title, selector, words, overshootPx = 0) => {
   const { start, end } = await wordsOnPage(page, title, selector, words);
   await page.mouse.move(start.x, start.y);
   await page.mouse.down();
   await page.mouse.move(end.x, end.y, { steps: 8 });
+  if (overshootPx) await page.mouse.move(end.x + overshootPx, end.y);
   await page.mouse.up();
 };
 

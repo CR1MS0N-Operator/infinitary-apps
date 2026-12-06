@@ -77,9 +77,36 @@ describe.skipIf(process.platform !== "linux")("Linux fresh authentication", () =
   });
 
   it("is available only where polkit knows the app's action", async () => {
-    expect(await createLinuxFreshAuthentication(polkit(0, 0).programs)?.available()).toBe(true);
-    expect(await createLinuxFreshAuthentication(polkit(0, 1).programs)?.available()).toBe(false);
+    expect(await createLinuxFreshAuthentication(polkit(2, 0).programs)?.available()).toBe(true);
+    expect(await createLinuxFreshAuthentication(polkit(2, 1).programs)?.available()).toBe(false);
   });
+
+  // Intent: INF-7920 - a package install whose session polkit will not ask (a
+  // remote desktop, an SSH start, an inactive session) cannot confirm, so it
+  // offers no allow that comes back unconfirmed. The exits are real polkit's
+  // dialog-less answers measured by INF-8328 on Debian 12 and Ubuntu 22.04: 2
+  // ("requires authentication and -u wasn't passed") in the local session or
+  // a user service under it, 1 ("Not authorized") over SSH, in a remote
+  // session or outside every session.
+  it.each([
+    [2, true],
+    [0, true],
+    [1, false],
+    [127, false],
+  ])(
+    "asks polkit without a dialog whether this session could confirm: exit %i is %s",
+    async (code, can) => {
+      const { programs } = polkit(code, 0);
+      expect(await createLinuxFreshAuthentication(programs)?.available()).toBe(can);
+      const args = readFileSync(`${programs.pkcheck}.args`, "utf8").trim().split("\n");
+      expect(args).toEqual([
+        "--action-id",
+        POLKIT_ACTION,
+        "--process",
+        expect.stringMatching(new RegExp(`^${process.pid},\\d+,${process.getuid?.()}$`)),
+      ]);
+    },
+  );
 
   it("never runs a polkit command from the person's search path", async () => {
     const { dir, programs } = polkit(0, 0);

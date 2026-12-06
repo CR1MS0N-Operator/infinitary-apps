@@ -1,7 +1,14 @@
 import { STANDBY_LOCK_ORDER, type StandbyLock, standbyOrders } from "@shared/standby";
 import type { FreshAuthentication } from "../secrets/approvals";
 import type { SecretCustody } from "../secrets/custody";
-import { type HeldLock, makeLock, readHeldLock } from "./sealedSecrets";
+import {
+  type HeldHalf,
+  type HeldLock,
+  makeHalf,
+  makeLock,
+  readHeldHalf,
+  readHeldLock,
+} from "./sealedSecrets";
 
 /**
  * What a computer keeps its own lock with (docs/devices.md, "Secrets on a
@@ -35,15 +42,17 @@ export class StandbyLockKeeper {
   ) {}
 
   async answer(args: unknown): Promise<StandbyLock> {
-    const [{ request, ask }] = standbyOrders[STANDBY_LOCK_ORDER].request.parse(args);
+    const [{ request, ask, hybrid, upgrade }] =
+      standbyOrders[STANDBY_LOCK_ORDER].request.parse(args);
     if (this.current?.request === request) return this.current.state;
+    if (upgrade) return this.upgrade(upgrade);
     if (!ask) return { state: "none", key: null };
     const host = this.host;
     if (!host || !(await host.authentication.available().catch(() => false)))
       return { state: "unavailable", key: null };
     const entry = { request, state: { state: "asking", key: null } as StandbyLock };
     this.current = entry;
-    void this.confirm(host).then(
+    void this.confirm(host, hybrid === true).then(
       (state) => {
         if (this.current === entry) entry.state = state;
       },
@@ -57,7 +66,24 @@ export class StandbyLockKeeper {
     return entry.state;
   }
 
-  private async confirm(host: StandbyLockHost): Promise<StandbyLock> {
+  /**
+   * The home's ask for the ML-KEM half of a lock the person already
+   * confirmed here (docs/devices.md, "The post-quantum half"): answered with
+   * no confirmation, and only when `confirmed` is this computer's own lock,
+   * so that earlier consent carries. The lock itself is never written.
+   */
+  private async upgrade(confirmed: string): Promise<StandbyLock> {
+    const custody = this.host?.custody;
+    if (!custody) return { state: "unavailable", key: null };
+    const held = await readStandbyLock(custody);
+    if (held === "unavailable") return { state: "unavailable", key: null };
+    if (!held || held.publicKey !== confirmed) return { state: "none", key: null };
+    const half = await keepHalf(custody);
+    if (half === "unavailable") return { state: "unavailable", key: null };
+    return { state: "kept", key: held.publicKey, ...(half ? { pq: half.publicKey } : {}) };
+  }
+
+  private async confirm(host: StandbyLockHost, hybrid: boolean): Promise<StandbyLock> {
     let confirmed = false;
     try {
       confirmed = (await host.authentication.confirm(STANDBY_LOCK_REASON)) === true;
@@ -67,16 +93,25 @@ export class StandbyLockKeeper {
     if (!confirmed) return { state: "refused", key: null };
     const held = await readStandbyLock(host.custody);
     if (held === "unavailable") return { state: "unavailable", key: null };
-    if (held) return { state: "kept", key: held.publicKey };
-    const made = makeLock();
-    const bytes = Buffer.from(JSON.stringify(made));
-    try {
-      if ((await host.custody.write("root", bytes)) !== "stored")
-        return { state: "unavailable", key: null };
-    } finally {
-      bytes.fill(0);
+    let key = held?.publicKey;
+    if (!key) {
+      const made = makeLock();
+      const bytes = Buffer.from(JSON.stringify(made));
+      try {
+        if ((await host.custody.write("root", bytes)) !== "stored")
+          return { state: "unavailable", key: null };
+      } finally {
+        bytes.fill(0);
+      }
+      key = made.publicKey;
     }
-    return { state: "kept", key: made.publicKey };
+    // A half this store cannot keep now leaves the lock X25519 until the home's next upgrade.
+    const half = hybrid ? await keepHalf(host.custody) : undefined;
+    return {
+      state: "kept",
+      key,
+      ...(half && half !== "unavailable" ? { pq: half.publicKey } : {}),
+    };
   }
 }
 
@@ -98,5 +133,49 @@ export async function readStandbyLock(
     }
   } catch {
     return "unavailable";
+  }
+}
+
+/**
+ * This computer's ML-KEM half, read from its own item beside the lock:
+ * undefined when it never kept one, unavailable when the store cannot be
+ * read now.
+ */
+export async function readStandbyHalf(
+  custody: SecretCustody,
+): Promise<HeldHalf | undefined | "unavailable"> {
+  try {
+    const read = await custody.read("post-quantum");
+    if (read.kind === "absent") return undefined;
+    if (read.kind !== "value") return "unavailable";
+    try {
+      return readHeldHalf(read.bytes);
+    } finally {
+      read.bytes.fill(0);
+    }
+  } catch {
+    return "unavailable";
+  }
+}
+
+/**
+ * This computer's ML-KEM half, made and kept now when it has none: undefined
+ * where this runtime has no ML-KEM, unavailable when the store cannot read or
+ * keep it now. Only the half's own item is written.
+ */
+export async function keepHalf(
+  custody: SecretCustody,
+): Promise<HeldHalf | undefined | "unavailable"> {
+  const held = await readStandbyHalf(custody);
+  if (held !== undefined) return held;
+  const made = makeHalf();
+  if (!made) return undefined;
+  const bytes = Buffer.from(JSON.stringify(made));
+  try {
+    return (await custody.write("post-quantum", bytes)) === "stored" ? made : "unavailable";
+  } catch {
+    return "unavailable";
+  } finally {
+    bytes.fill(0);
   }
 }

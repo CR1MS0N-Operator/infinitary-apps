@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "electron-43-8-13",
+      "reason": "Library upgrade: the app's Electron engine moves from 43.8.7 to the 43.8.13 patch release, which carries upstream Chromium and V8 security fixes, drops revoked eMudhra intermediate certificates and moves Node to 24.22.3; nothing a person sees changes."
+    }
+  ]
+}

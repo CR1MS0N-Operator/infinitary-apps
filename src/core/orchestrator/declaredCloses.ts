@@ -36,7 +36,7 @@ export class DeclaredCloses {
   closeAnsweredTask(
     card: Card,
     action: string,
-    by: "captain" | "firstmate" | "crewmate",
+    by: "captain" | "firstmate" | "crewmate" | "host",
     carried?: ChoiceCarriedRecord,
   ): boolean {
     const record = card.taskId ? this.host.tasks.get(card.taskId) : undefined;
@@ -52,12 +52,12 @@ export class DeclaredCloses {
       : action === SIGNED_OFF_ACTION_ID
         ? "signed off under the answer"
         : "marked answer Done";
-    const handoff = choice ? this.answerTaskClosedPayload(record, card, choice) : undefined;
+    const handoff = choice ? this.answerTaskClosedPayload(record, card, choice, by) : undefined;
     void this.closing
       .closeTask(card.taskId, {
         status: "done",
         reason: "answered",
-        actor: "captain",
+        actor: by === "host" ? "host" : "captain",
         text,
         ...(handoff ? { answerHandoff: handoff } : {}),
         ...(handoff && carried ? { answerCarried: carried } : {}),
@@ -71,14 +71,22 @@ export class DeclaredCloses {
     task: TaskRecord,
     card: Card,
     choice: Card["actions"][number],
+    by: "captain" | "firstmate" | "crewmate" | "host",
   ): AnswerTaskClosedPayload {
+    // The app's own choice says so; only Decide automatically chooses.
+    const cards = this.host.tasks.decisionCardsOf(task);
+    const automatic =
+      by === "host" && cards.value === "choose"
+        ? { setting: cards.value, source: cards.source }
+        : undefined;
     return {
       version: 1,
       event: "answer_task_closed",
       task: { id: task.id, key: task.key, title: task.title },
       card: { id: card.id, title: card.title },
       choice: { id: choice.id, label: choice.label, effect: choice.effect ?? null },
-      close: { status: "done", reason: "answered", actor: "captain" },
+      close: { status: "done", reason: "answered", actor: automatic ? "host" : "captain" },
+      ...(automatic ? { automatic } : {}),
     };
   }
 

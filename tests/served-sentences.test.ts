@@ -126,4 +126,83 @@ describe("the served-sentence list (INF-6559 part 2)", () => {
       },
     ]);
   });
+
+  it("lists removed, altered, added, and moved sentences in bridged command help (INF-9584 part 4)", () => {
+    const withHelp = (
+      label: string,
+      checkDesc: string,
+      flagDesc: string,
+      nestedDesc: string,
+    ): ServedReading => ({
+      label,
+      systemPrompt: PROMPT,
+      tools: [],
+      commandHelp: [
+        {
+          command: "infinitary-change-axi",
+          description: "Prepare change stories and check CI status.",
+          verbs: [
+            {
+              verb: "check",
+              tool: "check_change",
+              description: checkDesc,
+              flags: {
+                "--rerun": { field: "rerun", description: flagDesc },
+              },
+              fields: [{ path: "rerun.evidence", description: nestedDesc }],
+            },
+          ],
+        },
+      ],
+    });
+
+    const before = {
+      Crewmate: [
+        withHelp(
+          "claude direct-pr/reviewed",
+          CHECK_BEFORE,
+          "Record the decision to rerun.",
+          "Cite the failed run id.",
+        ),
+      ],
+    };
+    const after = {
+      Crewmate: [
+        withHelp(
+          "claude direct-pr/reviewed",
+          CHECK_AFTER,
+          "Record the evidenced decision to rerun.",
+          "Cite the failed run id.",
+        ),
+      ],
+    };
+    const [seat] = compareServed(before, after);
+    expect(seat?.removedOrAltered).toEqual([
+      {
+        where: "command infinitary-change-axi check",
+        before:
+          "Judge readiness, flakes, settlement and when to stop from your delivery guidance, not a host count.",
+        after: {
+          where: "command infinitary-change-axi check",
+          sentence: "Judge readiness, flakes and when to stop from your delivery guidance.",
+        },
+        readings: ["claude direct-pr/reviewed"],
+      },
+      {
+        where: "command infinitary-change-axi check",
+        before: "Never replay an unclear write.",
+        after: undefined,
+        readings: ["claude direct-pr/reviewed"],
+      },
+      {
+        where: "command infinitary-change-axi check · --rerun",
+        before: "Record the decision to rerun.",
+        after: {
+          where: "command infinitary-change-axi check · --rerun",
+          sentence: "Record the evidenced decision to rerun.",
+        },
+        readings: ["claude direct-pr/reviewed"],
+      },
+    ]);
+  });
 });

@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "split-read-only-session",
+      "reason": "Moves the phone session's Activity line, card notice, connection socket and reading-only send rules into their own files to keep the session file under the size warning line, with no behavior change."
+    }
+  ]
+}

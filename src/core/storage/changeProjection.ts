@@ -626,9 +626,10 @@ export function otherChangeNumbers(record: TaskRecord): number[] {
  * The slot's facts about one other pull request the task names (INF-2490):
  * each fact that names that number, by the same stamps `ownFacts` reads -
  * its reviews, the approval that targets it, the offers and the override
- * given for it, the reading stamped with its number, and the story published
- * on it. A reading or an override saved before its writer stamped it names
- * no number, so it is never another change's.
+ * given for it, the reading stamped with its number, the review verdict
+ * recorded while that pull request is named, and the story published on it.
+ * A reading or an override saved before its writer stamped it names no
+ * number, so it is never another change's.
  */
 function factsFor(
   delivery: TaskDelivery,
@@ -666,6 +667,17 @@ function factsFor(
       : {}),
     ...(override?.until === "task" || override?.prNumber === number
       ? { override: delivery.override }
+      : {}),
+    ...(named && delivery.reviewVerdict && delivery.reviewSha
+      ? {
+          reviewVerdict: delivery.reviewVerdict,
+          reviewSha: delivery.reviewSha,
+          ...(delivery.reviewRisk ? { reviewRisk: delivery.reviewRisk } : {}),
+          ...(delivery.reviewRiskNote ? { reviewRiskNote: delivery.reviewRiskNote } : {}),
+          ...(delivery.reviewedAt !== undefined ? { reviewedAt: delivery.reviewedAt } : {}),
+          ...(delivery.reviewChange ? { reviewChange: delivery.reviewChange } : {}),
+          ...(delivery.liveValidation ? { liveValidation: delivery.liveValidation } : {}),
+        }
       : {}),
     // Its own story: the ledger kept for its branch, while it was published on this pull request.
     ...(story && (storyNumber === undefined || storyNumber === number)

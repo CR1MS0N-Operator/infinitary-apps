@@ -40,10 +40,10 @@ const WORKFLOWS = ".github/workflows";
 // Each workflow whose request names the version it checks out, and the job
 // that refuses one no branch holds.
 const REQUESTS = [
-  { file: "verify.yml", job: "request" },
-  { file: "source-journeys.yml", job: "source-desktop" },
-  { file: "windows.yml", job: "build" },
-  { file: "linux-packages.yml", job: "build" },
+  { file: "verify.yml", jobs: ["request"] },
+  { file: "source-journeys.yml", jobs: ["source-desktop"] },
+  { file: "windows.yml", jobs: ["build"] },
+  { file: "linux-packages.yml", jobs: ["build", "build-arm64"] },
 ];
 
 const workflow = (file: string) => loadYamlFile(`${WORKFLOWS}/${file}`) as unknown as Workflow;
@@ -62,29 +62,37 @@ describe("a check requested by hand", () => {
       .toSorted();
     expect(named).toEqual(REQUESTS.map(({ file }) => file).toSorted());
 
-    for (const { file, job } of REQUESTS) {
+    for (const { file, jobs: guardJobs } of REQUESTS) {
       const { name, jobs } = workflow(file);
-      const steps = jobs[job]?.steps ?? [];
-      const guard = steps.findIndex((step) => step.name === GUARD);
-      const checkout = steps.findIndex((step) => step.uses?.startsWith("actions/checkout@"));
-      expect(guard, file).toBeGreaterThanOrEqual(0);
-      if (checkout >= 0) expect(guard, file).toBeLessThan(checkout);
+      for (const job of guardJobs) {
+        const steps = jobs[job]?.steps ?? [];
+        const guard = steps.findIndex((step) => step.name === GUARD);
+        const checkout = steps.findIndex((step) => step.uses?.startsWith("actions/checkout@"));
+        expect(guard, `${file}:${job}`).toBeGreaterThanOrEqual(0);
+        if (checkout >= 0) expect(guard, `${file}:${job}`).toBeLessThan(checkout);
 
-      // Every other job waits for the refusing one, directly or through another.
+        // It reads the workflow's own request; a caller chose the version it passes.
+        const runs = (github: Record<string, string>) =>
+          workflowValue(guardOf(file, job).if ?? "", { github });
+        expect(runs({ event_name: "workflow_dispatch", workflow: name }), `${file}:${job}`).toBe(
+          true,
+        );
+        for (const caller of ["verify", "release", "main"].filter((other) => other !== name)) {
+          expect(
+            runs({ event_name: "workflow_dispatch", workflow: caller }),
+            `${file}:${job}`,
+          ).toBe(false);
+        }
+        expect(runs({ event_name: "push", workflow: name }), `${file}:${job}`).toBe(false);
+        expect(runs({ event_name: "pull_request", workflow: name }), `${file}:${job}`).toBe(false);
+      }
+
+      // Every other job waits for one of the refusing jobs, directly or through another.
+      const guardSet = new Set(guardJobs);
       const reaches = (id: string, seen = new Set<string>()): boolean =>
-        id === job ||
+        guardSet.has(id) ||
         needsOf(jobs[id] ?? {}).some((need) => !seen.has(need) && reaches(need, seen.add(need)));
       for (const id of Object.keys(jobs)) expect(reaches(id), `${file}: ${id}`).toBe(true);
-
-      // It reads the workflow's own request; a caller chose the version it passes.
-      const runs = (github: Record<string, string>) =>
-        workflowValue(guardOf(file, job).if ?? "", { github });
-      expect(runs({ event_name: "workflow_dispatch", workflow: name }), file).toBe(true);
-      for (const caller of ["verify", "release", "main"].filter((other) => other !== name)) {
-        expect(runs({ event_name: "workflow_dispatch", workflow: caller }), file).toBe(false);
-      }
-      expect(runs({ event_name: "push", workflow: name }), file).toBe(false);
-      expect(runs({ event_name: "pull_request", workflow: name }), file).toBe(false);
     }
   });
 
@@ -99,8 +107,9 @@ describe("a check requested by hand", () => {
         ? expression
         : `success() && (${expression})`;
     };
-    for (const { file, job } of REQUESTS) {
+    for (const { file, jobs: guardJobs } of REQUESTS) {
       const { on, jobs } = workflow(file);
+      const guardSet = new Set(guardJobs);
       const inputs = Object.fromEntries(
         Object.entries({ ...on.workflow_call?.inputs, ...on.workflow_dispatch?.inputs }).map(
           ([input, { type }]) => [input, type === "boolean" ? true : "chosen"],
@@ -117,28 +126,30 @@ describe("a check requested by hand", () => {
         runner: {},
       });
 
-      const steps = jobs[job]?.steps ?? [];
-      const guard = steps.findIndex((step) => step.name === GUARD);
-      const outcomes = Object.fromEntries(
-        steps.flatMap((step, index) =>
-          step.id
-            ? [[step.id, { outcome: index < guard ? "success" : "skipped", outputs: {} }]]
-            : [],
-        ),
-      );
-      for (const step of steps.slice(guard + 1)) {
-        if (!step.uses?.startsWith("actions/checkout@")) continue;
-        if (!String(step.with?.ref ?? "").includes("inputs.ref")) continue;
-        const runs = workflowValue(condition(step.if), contexts(outcomes, {}), afterRefusal);
-        expect(runs, `${file}: ${step.name}`).toBeFalsy();
+      for (const job of guardJobs) {
+        const steps = jobs[job]?.steps ?? [];
+        const guard = steps.findIndex((step) => step.name === GUARD);
+        const outcomes = Object.fromEntries(
+          steps.flatMap((step, index) =>
+            step.id
+              ? [[step.id, { outcome: index < guard ? "success" : "skipped", outputs: {} }]]
+              : [],
+          ),
+        );
+        for (const step of steps.slice(guard + 1)) {
+          if (!step.uses?.startsWith("actions/checkout@")) continue;
+          if (!String(step.with?.ref ?? "").includes("inputs.ref")) continue;
+          const runs = workflowValue(condition(step.if), contexts(outcomes, {}), afterRefusal);
+          expect(runs, `${file}:${job}: ${step.name}`).toBeFalsy();
+        }
       }
 
       for (const [id, other] of Object.entries(jobs)) {
-        if (id === job) continue;
+        if (guardSet.has(id)) continue;
         const needs = Object.fromEntries(
           needsOf(other).map((need) => [
             need,
-            { result: need === job ? "failure" : "skipped", outputs: {} },
+            { result: guardSet.has(need) ? "failure" : "skipped", outputs: {} },
           ]),
         );
         const runs = workflowValue(condition(other.if), contexts({}, needs), afterRefusal);
@@ -148,7 +159,9 @@ describe("a check requested by hand", () => {
   });
 
   it("is the same step in each of them", () => {
-    const [first, ...rest] = REQUESTS.map(({ file, job }) => guardOf(file, job));
+    const [first, ...rest] = REQUESTS.flatMap(({ file, jobs }) =>
+      jobs.map((job) => guardOf(file, job)),
+    );
     for (const step of rest) {
       expect(step.env).toEqual(first?.env);
       expect(step.run).toEqual(first?.run);

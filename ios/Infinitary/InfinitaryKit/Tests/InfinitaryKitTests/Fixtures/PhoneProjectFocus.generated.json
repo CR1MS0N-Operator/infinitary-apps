@@ -487,6 +487,293 @@
           "reason": "captain",
           "putOff": "word"
         }
+      },
+      {
+        "id": "t-13",
+        "key": "INF-13",
+        "projectId": "p-inf",
+        "parentId": null,
+        "kind": "work",
+        "title": "Wait for the pier checks",
+        "goal": "Wait for the pier checks",
+        "priority": 2,
+        "status": "active",
+        "activity": "idle",
+        "closedReason": null,
+        "startPolicy": "when-ready",
+        "flags": {
+          "blocked": false,
+          "held": false,
+          "needsYou": false,
+          "ready": false
+        },
+        "blockedBy": [],
+        "blocks": [],
+        "children": {
+          "total": 0,
+          "closed": 0
+        },
+        "assignee": "crewmate",
+        "model": null,
+        "tier": null,
+        "repo": null,
+        "delivery": null,
+        "outcomeSummary": null,
+        "waitingCardId": null,
+        "createdAt": 1793805180000,
+        "updatedAt": 1793984340000,
+        "startedAt": 1793983680000,
+        "closedAt": null,
+        "workPosture": {
+          "state": "active",
+          "reason": "checks"
+        }
+      },
+      {
+        "id": "t-14",
+        "key": "WEB-14",
+        "projectId": "p-web",
+        "parentId": null,
+        "kind": "work",
+        "title": "Wait for the batch check",
+        "goal": "Wait for the batch check",
+        "priority": 2,
+        "status": "active",
+        "activity": "idle",
+        "closedReason": null,
+        "startPolicy": "when-ready",
+        "flags": {
+          "blocked": false,
+          "held": false,
+          "needsYou": false,
+          "ready": false
+        },
+        "blockedBy": [],
+        "blocks": [],
+        "children": {
+          "total": 0,
+          "closed": 0
+        },
+        "assignee": "crewmate",
+        "model": null,
+        "tier": null,
+        "repo": null,
+        "delivery": null,
+        "outcomeSummary": null,
+        "waitingCardId": null,
+        "createdAt": 1793805240000,
+        "updatedAt": 1793984340000,
+        "startedAt": 1793983740000,
+        "closedAt": null,
+        "workPosture": {
+          "state": "active",
+          "reason": "checks",
+          "batch": "waiting"
+        }
+      },
+      {
+        "id": "t-15",
+        "key": "HAR-15",
+        "projectId": "p-har",
+        "parentId": null,
+        "kind": "work",
+        "title": "Polish the lamp lens",
+        "goal": "Polish the lamp lens",
+        "priority": 2,
+        "status": "active",
+        "activity": "idle",
+        "closedReason": null,
+        "startPolicy": "when-ready",
+        "flags": {
+          "blocked": false,
+          "held": false,
+          "needsYou": false,
+          "ready": false
+        },
+        "blockedBy": [],
+        "blocks": [],
+        "children": {
+          "total": 0,
+          "closed": 0
+        },
+        "assignee": "crewmate",
+        "model": null,
+        "tier": null,
+        "repo": null,
+        "delivery": null,
+        "outcomeSummary": null,
+        "waitingCardId": null,
+        "createdAt": 1793805300000,
+        "updatedAt": 1793984340000,
+        "startedAt": 1793983860000,
+        "closedAt": null,
+        "workPosture": {
+          "state": "active",
+          "reason": "job"
+        }
+      },
+      {
+        "id": "t-16",
+        "key": "WEB-16",
+        "projectId": "p-web",
+        "parentId": null,
+        "kind": "work",
+        "title": "Swap the hero copy",
+        "goal": "Swap the hero copy",
+        "priority": 2,
+        "status": "active",
+        "activity": "idle",
+        "closedReason": null,
+        "startPolicy": "when-ready",
+        "flags": {
+          "blocked": false,
+          "held": false,
+          "needsYou": false,
+          "ready": false
+        },
+        "blockedBy": [
+          "INF-2"
+        ],
+        "blocks": [],
+        "children": {
+          "total": 0,
+          "closed": 0
+        },
+        "assignee": "crewmate",
+        "model": null,
+        "tier": null,
+        "repo": null,
+        "delivery": null,
+        "outcomeSummary": null,
+        "waitingCardId": null,
+        "createdAt": 1793805360000,
+        "updatedAt": 1793984340000,
+        "startedAt": 1793983920000,
+        "closedAt": null,
+        "workPosture": {
+          "state": "idle",
+          "reason": "dependency"
+        }
+      },
+      {
+        "id": "t-17",
+        "key": "INF-17",
+        "projectId": "p-inf",
+        "parentId": null,
+        "kind": "work",
+        "title": "Retry the tide table",
+        "goal": "Retry the tide table",
+        "priority": 2,
+        "status": "active",
+        "activity": "idle",
+        "closedReason": null,
+        "startPolicy": "when-ready",
+        "flags": {
+          "blocked": false,
+          "held": false,
+          "needsYou": false,
+          "ready": false
+        },
+        "blockedBy": [],
+        "blocks": [],
+        "children": {
+          "total": 0,
+          "closed": 0
+        },
+        "assignee": "crewmate",
+        "model": null,
+        "tier": null,
+        "repo": null,
+        "delivery": null,
+        "outcomeSummary": null,
+        "waitingCardId": null,
+        "createdAt": 1793805420000,
+        "updatedAt": 1793984340000,
+        "startedAt": 1793983980000,
+        "closedAt": null,
+        "workPosture": {
+          "state": "idle",
+          "reason": "timed-wait"
+        }
+      },
+      {
+        "id": "t-18",
+        "key": "HAR-18",
+        "projectId": "p-har",
+        "parentId": null,
+        "kind": "work",
+        "title": "Answer the guidance",
+        "goal": "Answer the guidance",
+        "priority": 2,
+        "status": "active",
+        "activity": "idle",
+        "closedReason": null,
+        "startPolicy": "when-ready",
+        "flags": {
+          "blocked": false,
+          "held": false,
+          "needsYou": false,
+          "ready": false
+        },
+        "blockedBy": [],
+        "blocks": [],
+        "children": {
+          "total": 0,
+          "closed": 0
+        },
+        "assignee": "crewmate",
+        "model": null,
+        "tier": null,
+        "repo": null,
+        "delivery": null,
+        "outcomeSummary": null,
+        "waitingCardId": null,
+        "createdAt": 1793805480000,
+        "updatedAt": 1793984340000,
+        "startedAt": 1793984040000,
+        "closedAt": null,
+        "workPosture": {
+          "state": "active",
+          "reason": "guidance"
+        }
+      },
+      {
+        "id": "t-19",
+        "key": "INF-19",
+        "projectId": "p-inf",
+        "parentId": null,
+        "kind": "work",
+        "title": "Plan the next pier",
+        "goal": "Plan the next pier",
+        "priority": 2,
+        "status": "open",
+        "activity": null,
+        "closedReason": null,
+        "startPolicy": "when-ready",
+        "flags": {
+          "blocked": false,
+          "held": false,
+          "needsYou": false,
+          "ready": false
+        },
+        "blockedBy": [],
+        "blocks": [],
+        "children": {
+          "total": 0,
+          "closed": 0
+        },
+        "assignee": null,
+        "model": null,
+        "tier": null,
+        "repo": null,
+        "delivery": null,
+        "outcomeSummary": null,
+        "waitingCardId": null,
+        "createdAt": 1793805540000,
+        "updatedAt": 1793984340000,
+        "startedAt": null,
+        "closedAt": null,
+        "firstmate": "handed"
       }
     ],
     "projects": [
@@ -868,6 +1155,126 @@
           "reason": "checks",
           "maintainers": true
         }
+      },
+      {
+        "id": "t-13",
+        "key": "INF-13",
+        "projectId": "p-inf",
+        "parentId": null,
+        "kind": "work",
+        "title": "Wait for the pier checks",
+        "goal": "Wait for the pier checks",
+        "priority": 2,
+        "status": "active",
+        "activity": "idle",
+        "closedReason": null,
+        "startPolicy": "when-ready",
+        "flags": {
+          "blocked": false,
+          "held": false,
+          "needsYou": false,
+          "ready": false
+        },
+        "blockedBy": [],
+        "blocks": [],
+        "children": {
+          "total": 0,
+          "closed": 0
+        },
+        "assignee": "crewmate",
+        "model": null,
+        "tier": null,
+        "repo": null,
+        "delivery": null,
+        "outcomeSummary": null,
+        "waitingCardId": null,
+        "createdAt": 1793805180000,
+        "updatedAt": 1793984340000,
+        "startedAt": 1793983680000,
+        "closedAt": null,
+        "workPosture": {
+          "state": "active",
+          "reason": "checks"
+        }
+      },
+      {
+        "id": "t-17",
+        "key": "INF-17",
+        "projectId": "p-inf",
+        "parentId": null,
+        "kind": "work",
+        "title": "Retry the tide table",
+        "goal": "Retry the tide table",
+        "priority": 2,
+        "status": "active",
+        "activity": "idle",
+        "closedReason": null,
+        "startPolicy": "when-ready",
+        "flags": {
+          "blocked": false,
+          "held": false,
+          "needsYou": false,
+          "ready": false
+        },
+        "blockedBy": [],
+        "blocks": [],
+        "children": {
+          "total": 0,
+          "closed": 0
+        },
+        "assignee": "crewmate",
+        "model": null,
+        "tier": null,
+        "repo": null,
+        "delivery": null,
+        "outcomeSummary": null,
+        "waitingCardId": null,
+        "createdAt": 1793805420000,
+        "updatedAt": 1793984340000,
+        "startedAt": 1793983980000,
+        "closedAt": null,
+        "workPosture": {
+          "state": "idle",
+          "reason": "timed-wait"
+        }
+      },
+      {
+        "id": "t-19",
+        "key": "INF-19",
+        "projectId": "p-inf",
+        "parentId": null,
+        "kind": "work",
+        "title": "Plan the next pier",
+        "goal": "Plan the next pier",
+        "priority": 2,
+        "status": "open",
+        "activity": null,
+        "closedReason": null,
+        "startPolicy": "when-ready",
+        "flags": {
+          "blocked": false,
+          "held": false,
+          "needsYou": false,
+          "ready": false
+        },
+        "blockedBy": [],
+        "blocks": [],
+        "children": {
+          "total": 0,
+          "closed": 0
+        },
+        "assignee": null,
+        "model": null,
+        "tier": null,
+        "repo": null,
+        "delivery": null,
+        "outcomeSummary": null,
+        "waitingCardId": null,
+        "createdAt": 1793805540000,
+        "updatedAt": 1793984340000,
+        "startedAt": null,
+        "closedAt": null,
+        "firstmate": "handed"
       }
     ],
     "projects": [
@@ -929,41 +1336,125 @@
         "key": "INF",
         "name": "Infinitary",
         "waiting": 1,
-        "working": 3
+        "working": 3,
+        "idle": 3
       },
       {
         "id": "p-har",
         "key": "HAR",
         "name": "Harbour",
         "waiting": 2,
-        "working": 0
+        "working": 2,
+        "idle": 0
       },
       {
         "id": "p-web",
         "key": "WEB",
         "name": "Website",
         "waiting": 0,
-        "working": 1
+        "working": 1,
+        "idle": 2
       },
       {
         "id": "p-scr",
         "key": "SCR",
         "name": "Scratch",
         "waiting": 0,
-        "working": 0
+        "working": 0,
+        "idle": 0
       },
       {
         "id": "p-ws",
         "key": "WS",
         "name": "Workspace",
         "waiting": 0,
-        "working": 0
+        "working": 0,
+        "idle": 0
       }
     ],
     "waiting": 4,
-    "working": 4
+    "working": 6,
+    "idle": 5
   },
   "shown": true,
+  "lights": [
+    {
+      "id": "t-1",
+      "light": null
+    },
+    {
+      "id": "t-2",
+      "light": "now"
+    },
+    {
+      "id": "t-3",
+      "light": "idle"
+    },
+    {
+      "id": "t-4",
+      "light": "now"
+    },
+    {
+      "id": "t-5",
+      "light": null
+    },
+    {
+      "id": "t-6",
+      "light": null
+    },
+    {
+      "id": "t-7",
+      "light": "now"
+    },
+    {
+      "id": "t-8",
+      "light": null
+    },
+    {
+      "id": "t-9",
+      "light": null
+    },
+    {
+      "id": "t-10",
+      "light": null
+    },
+    {
+      "id": "t-11",
+      "light": null
+    },
+    {
+      "id": "t-12",
+      "light": null
+    },
+    {
+      "id": "t-13",
+      "light": "idle"
+    },
+    {
+      "id": "t-14",
+      "light": "idle"
+    },
+    {
+      "id": "t-15",
+      "light": "now"
+    },
+    {
+      "id": "t-16",
+      "light": "idle"
+    },
+    {
+      "id": "t-17",
+      "light": "idle"
+    },
+    {
+      "id": "t-18",
+      "light": "now"
+    },
+    {
+      "id": "t-19",
+      "light": "now"
+    }
+  ],
   "oneShown": false,
   "held": [
     {

@@ -6,11 +6,13 @@ import {
   type HomeFirewall,
   phoneRouteWords,
 } from "@shared/devices";
+import { formatNumber } from "@shared/i18n/format";
 import * as m from "@shared/i18n/messages.generated";
-import { useEffect, useState } from "react";
-import { Button } from "../design";
+import { APP_STORE_PAGE } from "@shared/sitePages";
+import { Fragment, useEffect, useId, useRef, useState } from "react";
+import { Button, focusWithRing } from "../design";
 import { useHereAs } from "../devices/useFirstMatePlace";
-import type { DevicesTabViewProps, LinkPanel } from "./devicesState";
+import type { DevicesTabViewProps, LinkPanel, PhoneStep } from "./devicesState";
 import {
   type DevicePanelMake,
   linkTimeLeft,
@@ -206,6 +208,7 @@ export function LinkPanelView({
   onStop,
   onDone,
   onMake,
+  onPhoneStep,
 }: DevicesTabViewProps) {
   const here = useHereAs();
   if (!panel) return null;
@@ -253,6 +256,18 @@ export function LinkPanelView({
         </Button>
       </div>
     );
+  if (panel.state === "app" || panel.make === "phone")
+    return (
+      <PhonePanel
+        panel={panel}
+        now={now}
+        busy={busy}
+        firewall={homeFirewallOf(addresses)}
+        onStop={onStop}
+        onDone={onDone}
+        onPhoneStep={onPhoneStep}
+      />
+    );
   return (
     <OpenLink
       key={panel.invite.id}
@@ -266,14 +281,7 @@ export function LinkPanelView({
   );
 }
 
-function OpenLink({
-  invite,
-  make,
-  now,
-  firewall,
-  startCopied,
-  onStop,
-}: {
+type OpenLinkProps = {
   invite: DeviceInvite;
   make: DevicePanelMake;
   now: number;
@@ -281,15 +289,192 @@ function OpenLink({
   /** The section's Copy button already copied it, so the panel opens reading Copied. */
   startCopied?: boolean;
   onStop: () => void;
+};
+
+function OpenLink(props: OpenLinkProps) {
+  const words = PANEL_WORDS[props.make];
+  return (
+    <div className="fm-devices-panel" data-panel-state="open" data-panel-holds={words.thing}>
+      <SectionLabel>{words.label}</SectionLabel>
+      <LinkBody {...props} />
+    </div>
+  );
+}
+
+/**
+ * A phone's panel (components/devices/PhoneView): two steps, one code at a
+ * time. Getting the app shows a code the phone's camera opens the App Store
+ * listing with; joining shows the one-use link's code. The step row stays
+ * mounted across both, so the arrows keep focus as the step changes.
+ */
+function PhonePanel({
+  panel,
+  now,
+  busy,
+  firewall,
+  onStop,
+  onDone,
+  onPhoneStep,
+}: {
+  panel: Extract<LinkPanel, { state: "app" | "open" }>;
+  now: number;
+  busy: DevicesTabViewProps["busy"];
+  firewall: HomeFirewall | undefined;
+  onStop: () => void;
+  onDone: () => void;
+  onPhoneStep: (step: PhoneStep) => void;
 }) {
+  const step: PhoneStep = panel.state === "app" ? "app" : "join";
+  const id = useId();
+  return (
+    <div
+      className="fm-devices-panel"
+      data-panel-state={panel.state}
+      data-panel-holds="link"
+      data-phone-step={step}
+    >
+      <SectionLabel>{PANEL_WORDS.phone.label}</SectionLabel>
+      <PhoneSteps
+        step={step}
+        panelId={id}
+        busy={busy === "link"}
+        onStep={(next) => {
+          if (next !== step && busy !== "link") onPhoneStep(next);
+        }}
+      />
+      <div role="tabpanel" id={id} aria-labelledby={`${id}-${step}`}>
+        {panel.state === "app" ? (
+          <>
+            <div className="fm-devices-panel-say">{m.settingsDevicesPanelPhoneAppScan()}</div>
+            <PhoneCode link={APP_STORE_PAGE} label={m.settingsDevicesPhoneAppCodeLabel()} />
+            <div className="fm-devices-panel-foot">
+              <Button size="sm" disabled={busy === "link"} onClick={() => onPhoneStep("join")}>
+                {m.settingsDevicesPanelPhoneHaveApp()}
+              </Button>
+              <Button variant="ghost" size="sm" onClick={onDone}>
+                {m.settingsDevicesCancel()}
+              </Button>
+            </div>
+          </>
+        ) : (
+          <LinkBody
+            key={panel.invite.id}
+            invite={panel.invite}
+            make="phone"
+            now={now}
+            startCopied={panel.copied === true}
+            firewall={firewall}
+            onStop={onStop}
+          />
+        )}
+      </div>
+    </div>
+  );
+}
+
+/**
+ * The phone panel's step row: one tablist and one Tab stop, as a task
+ * card's tab strip is (docs/keyboard.md); the arrows move to the other step
+ * and show it, and a step behind the current one reads done.
+ */
+function PhoneSteps({
+  step,
+  panelId,
+  busy,
+  onStep,
+}: {
+  step: PhoneStep;
+  panelId: string;
+  busy: boolean;
+  onStep: (step: PhoneStep) => void;
+}) {
+  const steps: { id: PhoneStep; label: string }[] = [
+    { id: "app", label: m.settingsDevicesPanelPhoneStepApp() },
+    { id: "join", label: m.settingsDevicesPanelPhoneStepJoin() },
+  ];
+  const at = steps.findIndex((each) => each.id === step);
+  const buttons = useRef<(HTMLButtonElement | null)[]>([]);
+  const onKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
+    // Right-to-left languages draw the first step on the right, so the arrows follow the drawing.
+    const rtl = getComputedStyle(event.currentTarget).direction === "rtl";
+    const forward = rtl ? "ArrowLeft" : "ArrowRight";
+    const back = rtl ? "ArrowRight" : "ArrowLeft";
+    const to =
+      event.key === forward || event.key === "ArrowDown" || event.key === "End"
+        ? steps.length - 1
+        : event.key === back || event.key === "ArrowUp" || event.key === "Home"
+          ? 0
+          : null;
+    if (to === null) return;
+    event.preventDefault();
+    const button = buttons.current[to];
+    if (button) focusWithRing(button);
+    const target = steps[to];
+    if (target) onStep(target.id);
+  };
+  return (
+    <div
+      role="tablist"
+      aria-label={m.settingsDevicesPanelPhoneSteps()}
+      className="fm-devices-steps"
+      data-phone-steps=""
+      onKeyDown={onKeyDown}
+    >
+      {steps.map((each, index) => {
+        const done = index < at;
+        return (
+          <Fragment key={each.id}>
+            {index > 0 && <span className="fm-devices-step-rule" aria-hidden="true" />}
+            <button
+              ref={(node) => {
+                buttons.current[index] = node;
+              }}
+              type="button"
+              role="tab"
+              id={`${panelId}-${each.id}`}
+              aria-controls={panelId}
+              aria-selected={each.id === step}
+              aria-busy={busy && each.id !== step ? true : undefined}
+              tabIndex={each.id === step ? 0 : -1}
+              className="fm-devices-step"
+              data-step={each.id}
+              data-done={done ? "" : undefined}
+              onClick={() => onStep(each.id)}
+            >
+              <span className="fm-devices-step-mark" aria-hidden="true">
+                {done ? (
+                  <svg viewBox="0 0 12 12" width="10" height="10" aria-hidden="true">
+                    <path
+                      d="M2.5 6.2 5 8.5 9.5 3.5"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="1.6"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    />
+                  </svg>
+                ) : (
+                  formatNumber(index + 1)
+                )}
+              </span>
+              {each.label}
+            </button>
+          </Fragment>
+        );
+      })}
+    </div>
+  );
+}
+
+/** An open link's or command's words, code, Copy, clock and Stop it. */
+function LinkBody({ invite, make, now, firewall, startCopied, onStop }: OpenLinkProps) {
   const here = useHereAs();
   const words = PANEL_WORDS[make];
   const text = invite.command?.text ?? invite.link;
   const [copied, copyText] = useCopied(startCopied);
   const copy = () => copyText(text);
   return (
-    <div className="fm-devices-panel" data-panel-state="open" data-panel-holds={words.thing}>
-      <SectionLabel>{words.label}</SectionLabel>
+    <>
       <div className="fm-devices-panel-say">{here(words.say.join(" "))}</div>
       {make === "phone" && (
         <>
@@ -323,7 +508,7 @@ function OpenLink({
           }
         />
       )}
-    </div>
+    </>
   );
 }
 

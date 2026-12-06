@@ -1,5 +1,21 @@
 ---
-source: b6464187ed8488d0
+source:
+  start:
+    "63f61c5cb7a186c3"
+  "#1-say-what-you-want":
+    "b50c11d9c34edf40"
+  "#2-your-first-mate-takes-it":
+    "d40fcd89239331ef"
+  "#3-a-crewmate-does-the-work":
+    "31988a501bd6d2c6"
+  "#4-the-merge-card":
+    "e2cebaa298c2fa5b"
+  "#5-merge-it":
+    "6f767099af980a34"
+  "#6-after-the-merge":
+    "77229c584df7e6f0"
+  "#merging-without-asking":
+    "9370703c65490bd4"
 title: Tu primera tarea
 description: Un recorrido por una tarea, desde escribir lo que quieres hasta fusionar el cambio.
 ---
@@ -80,7 +96,7 @@ El tripulante responde en un hilo junto a la tarjeta, y actualiza la tarjeta cua
 La tarea se cierra y pasa a Terminadas en Tareas.
 Su registro guarda lo que pediste, lo que cambió, las pruebas y lo que decidiste.
 
-Si el cambio necesita algo que solo tú puedes hacer después de fusionarse, la tarjeta de fusión lo dice en su parte superior, bajo «Después de fusionar, necesitas…».
+Si el cambio necesita algo que solo tú puedes hacer después de fusionarse, la tarjeta de fusión lo dice después de describir el cambio, bajo «Después de fusionar, necesitas…».
 Consulta [Tarjetas y decisiones](/es/cards-and-decisions/).
 
 ## Fusionar sin preguntar {#merging-without-asking}

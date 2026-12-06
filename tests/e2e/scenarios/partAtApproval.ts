@@ -1,6 +1,6 @@
 import type { ScriptedCall } from "../../helpers/scriptedCalls";
 import { type Scenario, type ScenarioAnswer, SPAWN_PROMPT_MARKER } from "../mockProvider";
-import { contextRepos, sinceLastUser } from "../providerRequest";
+import { contextRepos, sinceLastUser, spawnedTaskOf } from "../providerRequest";
 import { MOCK_GITHUB_STORY, preparedRevision, prepareMockStory } from "./changeStory";
 import { mergeShellCall, mergeShellTurn } from "./mergeShell";
 
@@ -121,7 +121,7 @@ function firstmateMove(body: string, user: string, results: string[]): ScenarioA
         },
       ],
     };
-  const first = /(?:Recorded|Queued) task (\S+);/.exec(results[0] ?? "")?.[1] ?? "missing";
+  const first = spawnedTaskOf(results[0]) ?? "missing";
   const second = /Planned (\S+) /.exec(results[1] ?? "")?.[1] ?? "missing";
   // No dependency carries a start mark: on batched pull requests each starts at the approval.
   const filings = [

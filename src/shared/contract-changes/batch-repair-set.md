@@ -1,0 +1,3 @@
+A project's batch record adds the optional `repairSet`: one repair set holding a held batch's held versions, members, sent-back list, declared fixes (with bound commit, verified base, approved version, early run and refusal), awaited fix and declared pass.
+Older records saved with the scattered fields (`fixes`, `fixHeads`, `fixBases`, `held`, `open.awaits`, `open.trial`, `open.passed`, `line[].fix`) map into `repairSet` on read.
+An older side's schema strips `repairSet` and this build no longer writes the legacy fields, so an older build that opens a held batch keeps its `hold` and `members` but drops declared fixes, bound commits, verified bases, early run, awaited fix and declared pass on its next save.

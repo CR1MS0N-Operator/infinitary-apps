@@ -1,6 +1,7 @@
+import { DECISION_CARDS_ENGLISH, decisionCardsFor } from "@shared/decisionCards";
 import { fixedHoldWords } from "@shared/holds";
 import { placementRequirementsSchema } from "@shared/placement";
-import { reasoningWord } from "@shared/reasoning";
+import { reasoningWordInEnglish } from "@shared/reasoning";
 import { tagExpressionRefusal } from "@shared/tagExpression";
 import {
   POLICY_DELIVERY_WORDS,
@@ -34,6 +35,7 @@ export type TaskFieldEditContext = {
     | "resolve"
     | "setParent"
     | "policiesOf"
+    | "repoOf"
     | "isClosed"
     | "capture"
   >;
@@ -430,7 +432,7 @@ export function updateTaskFields(
       if (reasoning !== current?.override_reasoning) {
         update.shape = withShapeKey(current, "override_reasoning", reasoning || undefined);
         const words = reasoning
-          ? `reasoning ${reasoningWord({ level: reasoning }).toLowerCase()}`
+          ? `reasoning ${reasoningWordInEnglish({ level: reasoning }).toLowerCase()}`
           : "reasoning follows Models";
         changes.push(`${words}${from}`);
       }
@@ -464,7 +466,28 @@ export function updateTaskFields(
         changes.push(`Runs on: ${patch.runsOn.words}${from}`);
       }
     }
-    if (patch.policies && Object.keys(patch.policies).length > 0) {
+    // Decision cards (docs/fleet.md, "Decision cards") follow a task of any
+    // kind in a project, an answer's plan card included, so its own setting
+    // is not one of the merge policies below and moves no policy revision,
+    // which only invalidates merge attempts.
+    const { decisionCards, ...mergePolicies } = patch.policies ?? {};
+    if (decisionCards !== undefined) {
+      const repo = record.repoId ? service.repoOf(record.repoId) : undefined;
+      if (service.isClosed(record) || !repo || repo.kind === "personal")
+        throw new TaskGraphRefusal(
+          // i18n-exempt: a tool answer served to the first mate, not shown to a person
+          "Decision cards can only change on an open task in a project; the personal workspace and tasks with no project always ask.",
+        );
+      const shape = update.shape ?? record.shape ?? { kind: "unclear" as const };
+      const own = shape.policies ?? { revision: 0 };
+      update.shape = { ...shape, policies: { ...own, decisionCards } };
+      const next = decisionCardsFor({ task: decisionCards, repo });
+      changes.push(
+        // i18n-exempt: the update_task answer the first mate reads, in the English of every policy line here
+        `Decision cards: ${DECISION_CARDS_ENGLISH[next.value]} (${POLICY_SOURCE_WORDS[next.source]})${from}`,
+      );
+    }
+    if (Object.keys(mergePolicies).length > 0) {
       if (service.isClosed(record) || !service.policiesOf(record)) {
         throw new TaskGraphRefusal(
           `Policies can only change on open work that ships a change; answers, reviews and the personal workspace have no merge policy. ${fixedHoldWords("nothing-to-merge")}`,
@@ -473,14 +496,14 @@ export function updateTaskFields(
       const shape = update.shape ?? record.shape ?? { kind: "unclear" as const };
       const policies = {
         ...shape.policies,
-        ...patch.policies,
+        ...mergePolicies,
         revision: (shape.policies?.revision ?? 0) + 1,
       };
       update.shape = { ...shape, policies };
       const next = service.policiesOf({ ...record, shape: update.shape });
       if (!next) throw new TaskGraphRefusal("This task has no delivery policies.");
       for (const key of ["delivery", "autonomy", "rigor"] as const) {
-        if (patch.policies[key] === undefined) continue;
+        if (mergePolicies[key] === undefined) continue;
         const value =
           key === "delivery"
             ? POLICY_DELIVERY_WORDS[next.delivery.value]
@@ -494,8 +517,8 @@ export function updateTaskFields(
       // Cancel pending attempts in this same transaction. The revision also
       // invalidates attempts already reading asynchronous checks.
       const cancel =
-        patch.policies.delivery !== undefined ||
-        (patch.policies.autonomy !== undefined && !next.autonomy.value);
+        mergePolicies.delivery !== undefined ||
+        (mergePolicies.autonomy !== undefined && !next.autonomy.value);
       const approval = record.delivery?.mergeAuthorization;
       if (cancel) {
         update.pendingSettle = null;

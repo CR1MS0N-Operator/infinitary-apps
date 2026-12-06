@@ -1,0 +1,14 @@
+{
+  "entries": [
+    {
+      "id": "windows-card-picture-paths",
+      "kind": "fix",
+      "area": "cards",
+      "title": "Pictures a crewmate shows from a Windows computer appear on its cards",
+      "body": "When a crewmate on a Windows computer puts a screenshot on a card, the card now shows it. Before, a picture named by a Windows path such as C:\\... stayed blank and no one was told, and a demo recording named that way was refused as if it were a web address.",
+      "noPicture": "The fixed card looks like any card with a picture; the change is that the picture is no longer blank on Windows.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

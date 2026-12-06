@@ -70,6 +70,8 @@ struct PhoneCards<Content: View>: View {
         VStack(spacing: PhoneTheme.space3) {
             if card != nil {
                 cardRow
+            } else if session.showsStageGreeting {
+                PhoneStageGreeting(session: session, pan: scenePan)
             } else {
                 // INF-1060 keeps the empty stage free of placeholder words; INF-1066 adds its native crew.
                 PhoneCrewScene(session: session, pan: scenePan)
@@ -796,10 +798,7 @@ struct PhoneCardPane: View {
     var takesNotes: Bool { takesReply && session.cardNotes && host.failure == nil }
     /// The task the card is about, which leads its head as its door to the task's record.
     /// A first mate card is its own (INF-2714) and leads with no task's key.
-    var task: PhoneTask? {
-        guard !card.isFirstmateOwn, let id = card.value["taskId"].text ?? card.reviewTaskId else { return nil }
-        return session.board?.tasks.first { $0.id == id }
-    }
+    var task: PhoneCardTask? { PhoneCardTask.taskID(card).flatMap(session.cardTask) }
     var working: Bool { card.working(firstmateBusy: session.firstmateBusy, taskActivity: task?.activity) }
     var asking: Bool { !card.isPast && (host.reading["of"].numeric ?? 0) > 0 }
     /// A closing choice waits until every required question has an answer (the captain's Q2 A on the Mac).
@@ -954,12 +953,20 @@ struct PhoneCardPane: View {
             if let request = host.expansion { CardDiagramCover(host: host, request: request, session: session) }
         }
         .photosPicker(isPresented: $libraryOpen, selection: $photoSelection,
-                      maxSelectionCount: max(1, PhoneLimits.images - photos.count), matching: .images)
+                      maxSelectionCount: PhonePictureBudget.selectionLimit(held: photos.map(\.data.count), sets: session.homeTakesPictureSets),
+                      matching: .images)
         .task(id: photoSelection) { await loadPhotos() }
         .fullScreenCover(isPresented: $cameraOpen) {
             PhoneCamera { image in
-                do { photos.append(try PhonePhoto(bytes: image.jpegData(compressionQuality: 0.95) ?? Data())) }
-                catch { problem = error.localizedDescription }
+                do {
+                    let photo = try PhonePhoto(bytes: image.jpegData(compressionQuality: 0.95) ?? Data())
+                    let sets = session.homeTakesPictureSets
+                    guard PhonePictureBudget.takes(photo.data.count, held: photos.map(\.data.count), sets: sets) else {
+                        problem = phonePicturesBudgetWords(sets: sets, failed: PhoneMessages.phoneCardsPhotoNotAdded())
+                        return
+                    }
+                    photos.append(photo)
+                } catch { problem = error.localizedDescription }
             }.ignoresSafeArea()
         }
     }
@@ -1360,15 +1367,17 @@ struct PhoneCardPane: View {
             if card.isPast {
                 Text(ending).font(PhoneFont.caption).foregroundStyle(PhoneTheme.secondary).accessibilityIdentifier("past-ending")
             }
-            // INF-3149, the captain's direction C: what happens after the merge leads the body and scrolls away with it.
-            // The Mac's stepsWaitForMerge: a merge button, or the risk only a merge card carries, which it keeps once
-            // its buttons go (the app merging on its own, a past card).
+            // INF-3149, the captain's direction C: what happens after the merge scrolls with the body. The Mac's
+            // stepsWaitForMerge: a merge button, or the risk only a merge card carries, which it keeps once its buttons
+            // go (the app merging on its own, a past card).
             let merges = card.value["risk"] != .null || card.actions.contains { action in
                 let effect = action["effect"]
                 return effect["kind"].text == "merge" || effect["kind"].text == "request_merge"
                     || (effect["kind"].text == "settle" && effect["mode"].text == "merge")
             }
-            PhoneAfterMerge(actions: card.captainSteps(merges: merges), steps: card.value["afterMerge"].list, merges: merges)
+            let afterMerge = PhoneAfterMerge(actions: card.captainSteps(merges: merges), steps: card.value["afterMerge"].list, merges: merges)
+            // The Mac's afterMergeParts: a card that merges nothing leads its body with the steps only the captain can do.
+            if !merges { afterMerge }
             if let failure = host.failure {
                 Text(failure).foregroundStyle(PhoneTheme.secondary)
                 if host.reading["of"].numeric != nil {
@@ -1402,6 +1411,9 @@ struct PhoneCardPane: View {
                     }
                 }
             }
+            // INF-8391, the captain's "it should be close to the bottom": a merge card's strip follows the change's own
+            // account, as the Mac's ends its body.
+            if merges { afterMerge }
             if let notice = host.notice { Text(notice).foregroundStyle(PhoneTheme.warning).accessibilityIdentifier("card-notice") }
             if card.value["attachment"] != .null {
                 PhoneBrowserStrip(attachment: card.value["attachment"], session: session) { host.notice = PhoneMessages.phoneCardsDoThisOn(computer: session.mac.name) }
@@ -1409,8 +1421,8 @@ struct PhoneCardPane: View {
             if !card.isPast, CardSound.shared.clip?.cardID == card.id {
                 CardSoundStrip(sound: CardSound.shared)
             }
-            // INF-7850 part 2: a card's files, each with Open; a past card draws none, as on the desktop.
-            if !card.isPast, case let files = PhoneCardFile.list(card.value["files"]), !files.isEmpty {
+            // A card's files, open or past, each with Open, from its latest version (INF-9315 part 1).
+            if case let files = PhoneCardFile.list(card.value["files"]), !files.isEmpty {
                 PhoneCardFileRows(cardID: card.id, files: files, session: session)
             }
             // A computer from before every note had its button still sends only an answer's Done here.

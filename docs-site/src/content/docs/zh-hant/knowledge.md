@@ -1,5 +1,23 @@
 ---
-source: 0fee6cc7d6812497
+source:
+  start:
+    "d1785812f089a99e"
+  "#give-a-standing-direction":
+    "433204c10f890393"
+  "#who-follows-a-direction":
+    "10975ebbe1544901"
+  "#see-change-or-retire-a-direction":
+    "b18476d4286ac927"
+  "#tell-your-first-mate-about-yourself":
+    "9bd023e405ba11f3"
+  "#save-a-source":
+    "23ba43e1d418fb3e"
+  "#concepts-and-findings":
+    "2ed5abcb78e5f680"
+  "#open-knowledge":
+    "fe653d946272e3cf"
+  "#where-it-is-kept":
+    "092b0ef4921aa357"
 title: 知識
 description: 大副保留的長期指引、你告訴它的關於你自己的事，以及你請船員保存的來源，還有如何閱讀、更改或清除它們。
 ---

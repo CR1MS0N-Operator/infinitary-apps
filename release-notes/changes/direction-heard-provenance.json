@@ -1,0 +1,14 @@
+{
+  "entries": [
+    {
+      "id": "direction-heard-provenance",
+      "kind": "fix",
+      "area": "firstmate",
+      "title": "Standing directions clearly surface when a save was not heard from you",
+      "body": "When the first mate saves or revises a standing direction without citing your words, Activity now notes that the revision is not heard (or no longer heard) from you, and keeping a suggested rule from a correction card confirms it as kept only once the saved revision cites that card.",
+      "noPicture": "Changes tool refusals, tool answers, correction-offer recovery and Activity wording with no new screen or layout.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

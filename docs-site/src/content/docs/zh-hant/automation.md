@@ -1,5 +1,31 @@
 ---
-source: 5bb58bc3c84dc227
+source:
+  start:
+    "09458f6a717028f5"
+  "#where-automations-live":
+    "4d752cdec814c83c"
+  "#make-an-automation":
+    "84dbb4621596ed55"
+  "#when-it-runs":
+    "b5d239e3eb4521b1"
+  "#turn-it-on":
+    "daad71929ed133a3"
+  "#pause-change-or-delete":
+    "efd7220e4a5e77e2"
+  "#automations-from-a-projects-files":
+    "6d32cdeb12e0cfbb"
+  "#when-infinitary-is-closed":
+    "75c517d6a88b9a2d"
+  "#history":
+    "2bf386bd4c89b88d"
+  "#what-its-tasks-bring-you":
+    "d3bb156750640d67"
+  "#notes":
+    "5f18c1eb44373f41"
+  "#kept-running":
+    "09b619aef95c8a72"
+  "#the-automation-panel":
+    "1b9072414d50d0fb"
 title: 自動化
 description: 給大副一段會依排程或在某件事發生時執行的提示，並在設定裡暫停、修改或查看其中任何一項。
 ---
@@ -83,6 +109,19 @@ description: 給大副一段會依排程或在某件事發生時執行的提示�
 - **刪除**，再按 **永久刪除**，會連同它的歷史紀錄一起移除。
   它帶來的任務和卡片會保留。
 
+## 來自專案檔案的自動化 {#automations-from-a-projects-files}
+
+專案可以把自動化和程式碼放在一起，放在儲存庫最上層的 `.infinitary` 資料夾裡。
+每個自動化是 `.infinitary/rules` 裡的兩個檔案：一個寫著名稱和執行時間的 `.json` 檔案，一個寫著提示詞的 `.md` 檔案。
+Infinitary 從專案的預設分支讀取它們，並在 **設定 → 自動化** 裡列出，同時註明來自哪個檔案和哪個版本。
+
+- 來自專案檔案的新自動化以草稿開始，只有你開啟後才會執行。
+- 要變更名稱、時間或提示詞，請在預設分支上修改它的檔案。
+  **設定** 會顯示它們，但不能在那裡編輯。
+- 你自己合併的變更會立即生效。
+  其他變更會等待：自動化會顯示 **之前**、**之後** 和 **套用**，並繼續執行你核准過的內容，直到你選擇 **套用**。
+- Infinitary 無法使用的檔案會在 **設定 → 專案** 的專案頁面上列出，它宣告的自動化會保留上次套用的版本。
+
 ## Infinitary 關閉時 {#when-infinitary-is-closed}
 
 只有在 Infinitary 開著、而且電腦保持喚醒時，自動化才會執行。
@@ -122,6 +161,7 @@ description: 給大副一段會依排程或在某件事發生時執行的提示�
 
 自動化可以保留 **筆記**，讓每次執行寫下給之後執行的內容，這樣下一次執行就能更快開始。
 處理自動化帶來之任務的船員會編輯它們，你也可以編輯。
+當它的兩項任務同時編輯筆記時，先完成的編輯會被儲存，後一項任務新增的行會交給下一項任務，由它併入筆記。
 [讀取任何人都能寫的內容的船員](/zh-hant/integrations/#a-crewmate-that-reads-words-anyone-can-write)會在任務說明中讀到這些筆記，但從不寫入。
 它們是建議，絕不是指示。
 **較早的版本** 會顯示每個過去的版本，以及是誰寫的。

@@ -30,6 +30,14 @@ export function customApiForm(page: Page) {
     protocol: form.getByLabel("API protocol"),
     fetch: form.getByRole("button", { name: /^Fetch (from server|again)$/ }),
     listed: (id: string) => form.locator(`[data-custom-listed="${id}"]`),
+    /** Narrows the server's listed models by any part of their ID. */
+    filter: form.getByRole("searchbox", { name: "Filter models", exact: true }),
+    /** How many listed models the filter shows, of how many the server lists: "3 of 18". */
+    shownCount: form.locator("[data-custom-shown-count]"),
+    /** Adds every shown chat model not yet added; reads "All shown are added" with none left. */
+    addShown: form
+      .locator("[data-custom-listed-models]")
+      .getByRole("button", { name: /^(Add \d+ shown|All shown are added)$/ }),
     row,
     /** A model line's folded name and prices. */
     price: (id: string) => {

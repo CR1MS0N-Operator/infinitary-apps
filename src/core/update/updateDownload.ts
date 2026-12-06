@@ -1,13 +1,17 @@
 import { createHash, randomBytes } from "node:crypto";
 import { createWriteStream } from "node:fs";
-import { readFile, rename, rm, writeFile } from "node:fs/promises";
+import { mkdir, readFile, rename, rm, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { Readable, Transform } from "node:stream";
 import { pipeline } from "node:stream/promises";
 import * as m from "@shared/i18n/messages.generated";
 import type { UpdateChannel } from "@shared/update";
 import type { BuildDownload } from "./releaseBuilds";
-import { UPDATE_CHANNEL_MARKER, type UpdateChannelMarker } from "./updateChannels";
+import {
+  readUpdateMarker,
+  UPDATE_CHANNEL_MARKER,
+  type UpdateChannelMarker,
+} from "./updateChannels";
 
 /**
  * Why an update did not install, in words the update panel shows as they
@@ -72,14 +76,28 @@ export async function downloadChecked(
  * Remembers the channel an update was installed from, for the version it
  * installed, so an alpha installation that took a stable version stays on
  * alpha (docs/alpha.md "Update channels"). The marker holds only while
- * that version runs.
+ * that version runs, unless the person chose this channel in Settings: a
+ * chosen channel names no version, and an update from it keeps it so.
  */
 export async function rememberUpdateChannel(
   dataRoot: string,
   channel: UpdateChannel,
   version: string,
 ): Promise<void> {
+  const chosen = readUpdateMarker(dataRoot);
+  if (chosen && chosen.version === undefined && chosen.channel === channel) return;
   const marker: UpdateChannelMarker = { schemaVersion: 1, channel, version };
+  await replaceChannelMarker(dataRoot, `${JSON.stringify(marker)}\n`);
+}
+
+/**
+ * Saves the channel a person chose in Settings (docs/alpha.md "Update
+ * channels"). It names no version, so it holds through every later
+ * version, installed by the app or by hand, until the person chooses again.
+ */
+export async function chooseUpdateChannel(dataRoot: string, channel: UpdateChannel): Promise<void> {
+  await mkdir(dataRoot, { recursive: true });
+  const marker: UpdateChannelMarker = { schemaVersion: 1, channel };
   await replaceChannelMarker(dataRoot, `${JSON.stringify(marker)}\n`);
 }
 

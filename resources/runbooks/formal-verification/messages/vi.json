@@ -1,0 +1,7 @@
+{
+  "footLabel": "Xác minh hình thức",
+  "footRules": {
+    "plural": "count",
+    "other": "{count} quy tắc"
+  }
+}

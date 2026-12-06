@@ -1,0 +1,19 @@
+{
+  "entries": [
+    {
+      "id": "batches-waiting-practice",
+      "kind": "improvement",
+      "area": "projects",
+      "title": "Waiting batch changes catch conflicts early and show their status in the Batches panel",
+      "body": "When approved changes wait for the next batch, Infinitary now checks stacked children using only their own edits (even when they also descend from an older batch), places stacked children right behind their parent in the batch, and practices the next batch against a verified snapshot while the current batch is held without mixing waiting work into the held repair. The Batches panel now shows how many waiting changes fit or are rebuilding for the next batch, with clickable chips for rebuilding changes and a note when checked on a held snapshot.",
+      "docsSite": ["projects"],
+      "picture": {
+        "dark": "batches-waiting-practice-dark.webp",
+        "light": "batches-waiting-practice-light.webp",
+        "alt": "The Batches details view showing three waiting changes checked on a snapshot of held #31, with METE-4 rebuilding for the next batch while waiting changes stay out of its repair"
+      },
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

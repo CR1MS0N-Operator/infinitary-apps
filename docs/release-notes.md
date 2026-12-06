@@ -130,7 +130,7 @@ The captain's INF-6704 plan: the docs site (`docs/docs-site.md`) changes in the 
   They refuse an entry that should declare and declares neither, a page that is not a hand-written page, and a page whose English file the change did not add or modify; in a batch, the commit that adds the note must edit the page, or for an outside pull request, the merge that carries it ("The release check").
   The refusal lists the page names.
   Every other check parses the fields by shape only, so renaming a page never breaks an older note, and the packaged catalog leaves both fields out.
-- **Translations** follow the English page through the languages check (`docs/docs-site.md`, "The languages check"), which makes the same change carry all nine.
+- **Translations** follow the English page through the languages check (`docs/docs-site.md`, "The languages check"), which makes the same change carry every catalog language.
 - **Whether the page tells the truth** stays with the author and the reviewing crewmate ("Who writes what" above), as a note's prose does.
 
 ### Backfill and its limits
@@ -233,10 +233,10 @@ A run from source on the person's own data records nothing, since its package.js
   That covers a profile with no baseline and one 0.1.28-alpha.23 seeded silently; an upgrade, a downgrade or a delivery fills one of those fields, so it happens once.
   With no readable notes, a profile with no baseline is recorded quietly and stays unrecorded; one with a baseline gets the ordinary honest note.
 - **A first installation.**
-  A clean new installation shows no note (FI3-1164, the captain's call for a clean first launch): the welcome is its only card, and nothing follows it until the person asks.
-  While setup or the welcome is pending (the welcome card still open), nothing is written: the baseline stays unknown, so a restart still finds a fresh profile and the welcome is never preceded or suppressed.
-  Setup and card changes look again.
-  Once the welcome is closed, or skipped on a start that needed no setup, the version is recorded quietly as the baseline, so the next forward upgrade's note lists only what changed since.
+  A clean new installation shows no note (FI3-1164, INF-9573, the captain's call for a clean first launch): the empty stage greets the person, and nothing follows it until the person asks.
+  While setup or the first-run greeting is pending (the stage greeting before the first accepted turn, or an existing welcome card still open), nothing is written: the baseline stays unknown, so a restart still finds a fresh profile and the greeting is never preceded or suppressed.
+  Setup, first-turn acceptance and card changes look again.
+  Once the greeting ends at the first accepted turn, an existing welcome card is closed, or a start that needed no setup is skipped, the version is recorded quietly as the baseline, so the next forward upgrade's note lists only what changed since.
   The Help menu's What's New stays greyed until a note has been shown.
 - **Honesty.**
   A missing, placeholder or inconsistent catalog gives one note saying the notes could not be read, with the range kept in `unresolved`.

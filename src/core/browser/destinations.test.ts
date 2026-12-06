@@ -1,11 +1,14 @@
 import { listsPrivateSite } from "@shared/privateSites";
 import { describe, expect, it } from "vitest";
 import {
+  captainAddress,
+  captainHttp,
   checkOpenable,
   decidePageRequest,
   decideRequest,
   isLoopbackHost,
   originKey,
+  pageBlock,
 } from "./destinations";
 
 /**
@@ -68,6 +71,7 @@ describe("the task browser's destinations", () => {
       "http://192.168.1.5/router",
       "https://10.0.0.2/",
       "https://169.254.169.254/latest",
+      "https://168.63.129.16/",
       "https://[fe80::1]/",
       "https://[::ffff:127.0.0.1]/",
     ]) {
@@ -221,5 +225,257 @@ describe("the task browser's destinations", () => {
     expect(
       decidePageRequest({ url: "http://example.com/", topLevel: true }, none, none),
     ).toMatchObject({ allowed: false, kind: "insecure" });
+  });
+});
+
+/**
+ * What the captain types in the task browser's address field while holding
+ * the page (docs/task-browser.md, "Typing an address"). The captain chose a
+ * browser's address bar, "words that are not an address: a line saying to
+ * type a web address" with no search, and "like Chrome" for plain http, which
+ * this part meets by trying a public http address over https.
+ */
+describe("the captain's typed address", () => {
+  const opened = (typed: string, listed?: (host: string) => boolean) => {
+    const read = captainAddress(typed, listed);
+    return read.ok ? read.url.href : read;
+  };
+
+  it("reads a name with a dot as a website over https, and this computer's pages over http", () => {
+    expect(opened("example.com")).toBe("https://example.com/");
+    expect(opened("  docs.example.com/start?tab=2#top ")).toBe(
+      "https://docs.example.com/start?tab=2#top",
+    );
+    expect(opened("localhost:5173/sign-in")).toBe("http://localhost:5173/sign-in");
+    expect(opened("127.0.0.1:8080")).toBe("http://127.0.0.1:8080/");
+    expect(opened("[::1]:3000/")).toBe("http://[::1]:3000/");
+    expect(captainAddress("localhost:5173")).toMatchObject({ origin: "http://localhost:5173" });
+  });
+
+  it("keeps a written https address and tries a public http one over https", () => {
+    expect(opened("https://mail.example.com/link?token=abc")).toBe(
+      "https://mail.example.com/link?token=abc",
+    );
+    expect(opened("http://example.com/verify")).toBe("https://example.com/verify");
+    expect(opened("HTTP://93.184.215.14/")).toBe("https://93.184.215.14/");
+    expect(opened("http://localhost:5173/")).toBe("http://localhost:5173/");
+  });
+
+  it("keeps plain http for a private site the captain listed", () => {
+    const listed = (host: string): boolean => listsPrivateSite([".corp.example", "intranet"], host);
+    expect(opened("http://wiki.corp.example/start", listed)).toBe("http://wiki.corp.example/start");
+    expect(opened("intranet/home", listed)).toBe("https://intranet/home");
+  });
+
+  it("answers words that are not an address with no search", () => {
+    for (const typed of [
+      "",
+      "   ",
+      "sign in link",
+      "example",
+      "mailto:someone@example.com",
+      "file:///etc/hosts",
+      "javascript:alert(1)",
+    ]) {
+      expect(captainAddress(typed), typed).toEqual({ ok: false, kind: "words" });
+    }
+  });
+
+  it("refuses a private network address or a listener by naming its host alone", () => {
+    expect(captainAddress("192.168.1.5/router")).toEqual({
+      ok: false,
+      kind: "private",
+      host: "192.168.1.5",
+    });
+    expect(captainAddress("https://169.254.169.254/latest")).toEqual({
+      ok: false,
+      kind: "private",
+      host: "169.254.169.254",
+    });
+    expect(captainAddress("http://0.0.0.0:8000/")).toEqual({
+      ok: false,
+      kind: "listener",
+      host: "0.0.0.0",
+    });
+  });
+});
+
+/**
+ * Intent: the captain's approved plan for Open over http (INF-8676, part 2,
+ * "Like Chrome: https first, then your click opens a plain-http site").
+ */
+describe('Open over http (docs/task-browser.md, "Open over http")', () => {
+  it("marks a public site the reading sent to https, and only that", () => {
+    expect(captainAddress("example.com")).toMatchObject({ ok: true, upgraded: true });
+    expect(captainAddress("http://example.com/verify")).toMatchObject({ ok: true, upgraded: true });
+    expect(captainAddress("93.184.215.14")).toMatchObject({ ok: true, upgraded: true });
+    for (const typed of ["https://example.com/", "localhost:5173", "http://127.0.0.1:8080/"]) {
+      expect(captainAddress(typed), typed).not.toHaveProperty("upgraded");
+    }
+    const listed = (host: string): boolean => listsPrivateSite(["intranet"], host);
+    expect(captainAddress("intranet/home", listed)).not.toHaveProperty("upgraded");
+  });
+
+  it("reads the click's address back to http and names the origin it allows", () => {
+    const read = (typed: string, listed?: (host: string) => boolean) => {
+      const http = captainHttp(typed, listed);
+      return http.ok ? { url: http.url.href, origin: http.origin, reach: http.reach } : http;
+    };
+    expect(read("neverssl.com/online?x=1")).toEqual({
+      url: "http://neverssl.com/online?x=1",
+      origin: "http://neverssl.com:80",
+      reach: undefined,
+    });
+    expect(read("http://example.com:8080/verify?code=1")).toEqual({
+      url: "http://example.com:8080/verify?code=1",
+      origin: "http://example.com:8080",
+      reach: undefined,
+    });
+    expect(read("93.184.215.14")).toEqual({
+      url: "http://93.184.215.14/",
+      origin: "http://93.184.215.14:80",
+      reach: undefined,
+    });
+    // A listed private site is opened over http already; this computer's pages are reached as typed.
+    const listed = (host: string): boolean => listsPrivateSite([".corp.example"], host);
+    expect(read("wiki.corp.example", listed)).toEqual({
+      url: "http://wiki.corp.example/",
+      origin: undefined,
+      reach: undefined,
+    });
+    expect(read("localhost:5173")).toEqual({
+      url: "http://localhost:5173/",
+      origin: undefined,
+      reach: "http://localhost:5173",
+    });
+  });
+
+  it("never allows an address on a private network, nor words", () => {
+    expect(captainHttp("http://192.168.1.1/")).toEqual({
+      ok: false,
+      kind: "private",
+      host: "192.168.1.1",
+    });
+    expect(captainHttp("http://169.254.169.254/latest")).toEqual({
+      ok: false,
+      kind: "private",
+      host: "169.254.169.254",
+    });
+    expect(captainHttp("my sign in link")).toEqual({ ok: false, kind: "words" });
+  });
+
+  it("lets a page move to an allowed origin and that page load its own parts, nothing else", () => {
+    const allowed = new Set(["http://plain.example:80"]);
+    const decide = (url: string, topLevel: boolean, page?: string) =>
+      decidePageRequest(
+        { url, topLevel, ...(page ? { page } : {}) },
+        new Set(),
+        new Set(),
+        () => false,
+        allowed,
+      ).allowed;
+    expect(decide("http://plain.example/verify", true)).toBe(true);
+    expect(decide("http://plain.example/logo.png", false, "http://plain.example/verify")).toBe(
+      true,
+    );
+    expect(decide("ws://plain.example/live", false, "http://plain.example/verify")).toBe(true);
+    // Another page's hidden request to it, and its page's own to another plain-http site, stay refused.
+    expect(decide("http://plain.example/logo.png", false, "https://mail.example/inbox")).toBe(
+      false,
+    );
+    expect(decide("http://plain.example/logo.png", false)).toBe(false);
+    expect(decide("http://tracker.example/pixel", false, "http://plain.example/verify")).toBe(
+      false,
+    );
+    expect(decide("http://plain.example:8080/", true)).toBe(false);
+    expect(decide("http://other.example/", true)).toBe(false);
+  });
+
+  it("leaves a page on an allowed origin unblocked, and blocks it again once the allowance goes", () => {
+    const at = "http://plain.example/verify?code=1";
+    expect(pageBlock(at, new Set(), () => false, new Set(["http://plain.example:80"]))).toBe(
+      undefined,
+    );
+    expect(pageBlock(at, new Set(), () => false, new Set())).toEqual({
+      kind: "insecure",
+      host: "plain.example",
+      origin: "http://plain.example/",
+    });
+  });
+
+  it("keeps the crew's own open check as it was", () => {
+    expect(checkOpenable("http://plain.example/")).toMatchObject({ ok: false, kind: "insecure" });
+  });
+
+  /**
+   * Formal verification, bounded check: for every request in the grid below,
+   * the allowance changes the fence's answer only for a plain http or ws
+   * request to an allowed origin that is a page's own move or comes from a
+   * page at that origin; every other answer equals the answer with no allowance.
+   */
+  it("changes no other answer, for every request, page and allowance in the grid", () => {
+    const urls = [
+      "http://plain.example/a",
+      "ws://plain.example/live",
+      "https://plain.example/a",
+      "wss://plain.example/live",
+      "http://plain.example:8080/a",
+      "http://other.example/a",
+      "http://93.184.215.14/a",
+      "http://192.168.1.5/a",
+      "http://localhost:5173/a",
+      "http://wiki.corp.example/a",
+      "file:///etc/hosts",
+      "data:text/plain,hi",
+    ];
+    const pages = [
+      undefined,
+      "http://plain.example/x",
+      "http://plain.example:8080/x",
+      "https://plain.example/x",
+      "http://other.example/x",
+      "http://localhost:5173/x",
+      "https://mail.example/x",
+    ];
+    const allowances = [
+      [],
+      ["http://plain.example:80"],
+      ["http://plain.example:80", "http://93.184.215.14:80"],
+      ["http://plain.example:8080"],
+    ];
+    const listed = (host: string): boolean => listsPrivateSite([".corp.example"], host);
+    const origins = registered("http://localhost:5173/");
+    let cases = 0;
+    for (const url of urls)
+      for (const page of pages)
+        for (const topLevel of [true, false])
+          for (const allowance of allowances) {
+            cases += 1;
+            const request = { url, topLevel, ...(page ? { page } : {}) };
+            const before = decidePageRequest(request, origins, new Set(), listed);
+            const after = decidePageRequest(
+              request,
+              origins,
+              new Set(),
+              listed,
+              new Set(allowance),
+            );
+            const target = new URL(url);
+            const key = `http://${target.hostname}:${target.port || "80"}`;
+            const plain = target.protocol === "http:" || target.protocol === "ws:";
+            const fromSite =
+              page !== undefined &&
+              new URL(page).protocol === "http:" &&
+              `http://${new URL(page).hostname}:${new URL(page).port || "80"}` === key;
+            const opened =
+              plain &&
+              !before.allowed &&
+              allowance.includes(key) &&
+              ((topLevel && target.protocol === "http:") || fromSite);
+            expect(after, JSON.stringify({ request, allowance })).toEqual(
+              opened ? { allowed: true } : before,
+            );
+          }
+    expect(cases).toBe(urls.length * pages.length * 2 * allowances.length);
   });
 });

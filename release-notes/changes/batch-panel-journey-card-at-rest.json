@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "batch-panel-journey-card-at-rest",
+      "reason": "The batches panel journey aims its press in the details card only once the card has taken its new height and come to rest after Resume, and opens command search only once that press has put focus in the card; a test-only change with no app behavior change."
+    }
+  ]
+}

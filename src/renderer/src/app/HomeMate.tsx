@@ -211,7 +211,7 @@ export const HomeMate = memo(function HomeMate() {
         style={{
           position: "absolute",
           left: "50%",
-          top: STAGE_TOP,
+          top: `var(--crew-camera-top, ${STAGE_TOP})`,
           transform: "translate(-50%,-50%)",
           opacity: showCards ? 0 : 1,
           visibility: showCards ? "hidden" : "visible",

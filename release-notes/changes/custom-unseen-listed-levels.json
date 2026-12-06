@@ -1,0 +1,23 @@
+{
+  "entries": [
+    {
+      "id": "custom-unseen-listed-levels",
+      "kind": "improvement",
+      "area": "settings",
+      "title": "Listed reasoning levels reach models whose server hides reasoning",
+      "body": "When your custom server's model list names a model's reasoning levels but its replies never show the model reasoning, Save now checks each listed level and the model offers the ones the server accepted. Its line says Level sent · reasoning not shown. Before, such a model stayed at Model's own.",
+      "picture": {
+        "dark": "custom-unseen-listed-levels-dark.webp",
+        "light": "custom-unseen-listed-levels-light.webp",
+        "alt": "A custom connection's models in Settings: two whose server hides reasoning say Level sent · reasoning not shown, while the rest say Model's own or Follows your reasoning level"
+      },
+      "docsSite": [
+        "subscriptions-and-quota"
+      ],
+      "provenance": {
+        "origin": "change"
+      }
+    }
+  ],
+  "exclusions": []
+}

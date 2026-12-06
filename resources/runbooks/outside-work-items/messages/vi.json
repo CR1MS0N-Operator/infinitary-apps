@@ -1,0 +1,15 @@
+{
+  "reproduce": "Tái hiện trước",
+  "plan": "Lập kế hoạch trước",
+  "legend": "Thời điểm khởi chạy",
+  "alwaysReproduce": "Từ giờ trở đi, tự động đưa vào kho chờ mọi lỗi mà “{rule}” yêu cầu tái hiện theo cách này, không cần thẻ",
+  "alwaysPlan": "Từ giờ trở đi, tự động đưa vào kho chờ mọi ý tưởng mà “{rule}” yêu cầu lập kế hoạch theo cách này, không cần thẻ",
+  "start": "Khởi chạy ngay",
+  "later": "Giữ lại sau",
+  "skip": "Không đưa vào kho chờ",
+  "welcome": "Chào đón pull request",
+  "startHelp": "Đưa tác vụ vào kho chờ và khởi chạy ngay khi bạn duyệt thẻ này.",
+  "laterHelp": "Đưa tác vụ vào kho chờ mà chưa khởi chạy.",
+  "skipHelp": "Không đưa gì vào kho chờ.",
+  "welcomeHelp": "Không đưa gì vào kho chờ; thủy thủ sẽ đề nghị trả lời theo cách của dự án rằng pull request luôn được chào đón."
+}

@@ -33,8 +33,9 @@ import { DevicePairing } from "../devices/pairing";
 import type { CoreDispatch } from "../dispatcher";
 import { CoreEventBus } from "../events";
 import { type BackgroundContext, separateMac, serviceLabel, writeInstalled } from "./background";
-import { cleanUp, LEFT_CLAUDE_LOGIN } from "./cleanUp";
+import { cleanUp, LEFT_CLAUDE_ACCOUNTS } from "./cleanUp";
 import { connectFromHome } from "./connect";
+import type { Conversations } from "./conversations";
 import { updateFromHome } from "./fromHome";
 import { onHomeMac } from "./homePlace";
 import { type HelperIO, homeDialAddress, joinHome } from "./join";
@@ -736,8 +737,8 @@ describe("finding the home again after its address changes", () => {
     runs.push(started.run);
     await expect.poll(() => loadedWhileSignedIn).toEqual([false]);
     expect(ran).toContain(helperWords.claudeLogin("signed-out")[0]);
-    expect(claude.seen.logouts).toBe(1);
-    expect(existsSync(join(dataDir, LEFT_CLAUDE_LOGIN))).toBe(false);
+    expect(claude.seen.logouts).toEqual([".claude-infinitary-claude"]);
+    expect(existsSync(join(dataDir, LEFT_CLAUDE_ACCOUNTS))).toBe(false);
   });
 
   it("names what that removal could not remove, without promising a second try, and joins it anew all the same", async () => {
@@ -1507,5 +1508,48 @@ describe("a home that reaches this computer through its own SSH connection", () 
     });
     expect(outcome).toMatchObject({ ok: false });
     expect(new JoinedHome(dataDir).read()?.grant).toEqual(grant);
+  });
+});
+
+describe("a computer that runs work, asked for its sign-ins after its stop", () => {
+  // Intent: a merge batch's integration run failed on a placed computer's
+  // work folder that came back, holding only Pi's catalog sign-in file
+  // (pi-base/auth.json), after its test had removed it: the sign-ins loaded
+  // once the run had stopped, with nothing left to close them.
+  it("loads no sign-ins once stopped, so nothing they write comes back after the stop", async () => {
+    const at = await home();
+    const dataDir = scratchDir("infinitary-helper-");
+    const joined = await join_(await at.link(), dataDir, person().io);
+    if (!joined.ok) throw new Error(joined.reason);
+    // A conversation an earlier run left here, so the conversations load at start.
+    mkdirSync(join(dataDir, "tasks", "t-left"), { recursive: true });
+    let accounts: (() => Promise<unknown>) | undefined;
+    let loaded = 0;
+    const started = startHelper({
+      dataDir,
+      say: () => {},
+      retryMs: [20],
+      conversations: async (start) => {
+        accounts = start.accounts;
+        return {
+          host: { stopping: () => {}, reached: () => {}, homeAsked: () => {} },
+          close: async () => {},
+        } as unknown as Conversations;
+      },
+      signIns: async () => {
+        loaded += 1;
+        return {
+          host: { reached: () => {}, dropped: () => {} },
+          close: async () => {},
+        } as unknown as HeldSignIns;
+      },
+    });
+    if (!started.ok) throw new Error(started.reason);
+    runs.push(started.run);
+    await expect.poll(() => accounts).toBeDefined();
+
+    await started.run.stop();
+    await expect(accounts?.()).rejects.toThrow("This computer is stopping.");
+    expect(loaded).toBe(0);
   });
 });

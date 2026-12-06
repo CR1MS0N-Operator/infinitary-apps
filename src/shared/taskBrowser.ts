@@ -342,7 +342,8 @@ export type TaskBrowserFrame = z.infer<typeof taskBrowserFrameSchema>;
  * (docs/task-browser.md, "Taking control"): a pointer at a point of the
  * page, a wheel, a key - the window's editing keys as their commands, paste
  * with the words on the captain's own clipboard - Back, Forward and
- * Reload, or a page of the selector. Points are the page's own pixels, at
+ * Reload, a page of the selector, or an address he typed in the view's
+ * address field (docs/task-browser.md, "Typing an address"). Points are the page's own pixels, at
  * whatever size it has now. Nothing records any of it.
  */
 const pagePoint = {
@@ -387,6 +388,19 @@ export const taskBrowserInputSchema = z.discriminatedUnion("kind", [
   z.object({ kind: z.literal("go"), go: z.enum(["back", "forward", "reload"]) }),
   /** The captain's pick in the page selector: the page his input and the crewmate's next look go to. */
   z.object({ kind: z.literal("page"), page: z.number().int().min(1).max(TASK_BROWSER_PAGES_MAX) }),
+  /**
+   * What the captain typed or pasted in the address field, as typed: the
+   * page's computer reads it. Like a paste, it fits one connection frame.
+   */
+  z.object({ kind: z.literal("open"), url: z.string().min(1).max(TASK_BROWSER_PASTE_MAX) }),
+  /**
+   * The captain's Open over http on the line under the row
+   * (docs/task-browser.md, "Open over http"): what they typed whose https did
+   * not answer, or the plain-http address the page rests on. The page's
+   * computer reads it again and allows its origin over http until Return
+   * control or a stop.
+   */
+  z.object({ kind: z.literal("http"), url: z.string().min(1).max(TASK_BROWSER_PASTE_MAX) }),
 ]);
 export type TaskBrowserInput = z.infer<typeof taskBrowserInputSchema>;
 
@@ -417,7 +431,11 @@ export const taskBrowserInputResultSchema = z.union([
     copied: z.string().max(TASK_BROWSER_PASTE_MAX).optional(),
     menu: z.literal(true).optional(),
   }),
-  z.object({ ok: z.literal(false), text: z.string() }),
+  /**
+   * `http`: a typed address whose https did not answer, so the line may offer
+   * Open over http for it (docs/task-browser.md, "Open over http").
+   */
+  z.object({ ok: z.literal(false), text: z.string(), http: z.literal(true).optional() }),
 ]);
 export type TaskBrowserInputResult = z.infer<typeof taskBrowserInputResultSchema>;
 
@@ -577,7 +595,9 @@ export const VIEW_DRIVER_WORDS: Record<TaskBrowserDriver, string> = {
     return m.taskBrowserDriverWaiting();
   },
   taking: "finishing the crewmate's current action…",
-  captain: "you have control · the crewmate cannot see this page",
+  get captain() {
+    return m.taskBrowserDriverCaptain();
+  },
 };
 
 export const TAKE_CONTROL_LABEL = "Take control";
@@ -730,8 +750,61 @@ export function blockedWords(
     case "private":
       return m.cardBrowserBlockedPrivate({ site });
     case "insecure":
-      return m.cardBrowserBlockedInsecure({ site });
+      return driver === "captain"
+        ? m.cardBrowserBlockedInsecureHeld({ site })
+        : m.cardBrowserBlockedInsecure({ site });
   }
+}
+
+/**
+ * Whether a page's own address is a website over plain http, which the
+ * view's address field marks Not secure (docs/task-browser.md, "Open over
+ * http"): any http address but one on the page's own computer's loopback,
+ * which a browser treats as secure.
+ */
+export function notSecureAddress(url: string): boolean {
+  let parsed: URL;
+  try {
+    parsed = new URL(url);
+  } catch {
+    return false;
+  }
+  if (parsed.protocol !== "http:") return false;
+  const host = parsed.hostname.toLowerCase();
+  if (host === "localhost" || host.endsWith(".localhost") || host === "[::1]") return false;
+  return !/^127\.\d{1,3}\.\d{1,3}\.\d{1,3}$/.test(host);
+}
+
+/**
+ * Whether a page's address is the https form of a typed address's site,
+ * where that address's failed https load lands, often after the answer
+ * saying why it did not open: those words, and any Open over http offer,
+ * stay there, and go once the page moves on, over http included.
+ */
+export function onTypedHttps(typed: string, url: string): boolean {
+  try {
+    const written = /^[a-z][a-z\d+.-]*:\/\//i.test(typed) ? typed : `http://${typed}`;
+    const page = new URL(url);
+    return page.protocol === "https:" && new URL(written).hostname === page.hostname;
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * The line under the view's row when an address the captain typed did not
+ * open (docs/task-browser.md, "Typing an address"): words that are not a web
+ * address, or the host alone of one the browser does not open, never the rest
+ * of the address, which may carry a sign-in's code.
+ */
+export function addressRefusalWords(refusal: {
+  kind: "words" | "private" | "listener";
+  host?: string | undefined;
+}): string {
+  if (refusal.kind === "words" || !refusal.host) return m.cardBrowserAddressWords();
+  return refusal.kind === "private"
+    ? m.cardBrowserAddressPrivate({ site: refusal.host })
+    : m.cardBrowserAddressListener({ site: refusal.host });
 }
 
 /**

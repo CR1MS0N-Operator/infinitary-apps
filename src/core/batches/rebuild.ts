@@ -1,15 +1,26 @@
-import type { BatchChange, BatchRecord } from "@shared/batches";
+import type { BatchChange, BatchLeftOut, BatchRecord } from "@shared/batches";
 import type { RepoView } from "@shared/repos";
 import type { Forge } from "../forge";
 import type { BatchesOptions } from "./batches";
-import { batchVersionIn, clashesWithBatch, LEFT_OUT_WORDS } from "./combine";
+import {
+  batchVersionIn,
+  clashesWithBatch,
+  combine,
+  fetchDefault,
+  LEFT_OUT_WORDS,
+  readBatchBranches,
+  readRebuildBatch,
+  rebuildTargetUsable,
+} from "./combine";
 import {
   builtOnBatch,
   declarationsOf,
+  mainTold,
   practiceStands,
   rebuildStands,
   rebuildTold,
   rebuildVersions,
+  sameBatch,
   toldPractice,
   toldRebuild,
 } from "./line";
@@ -25,12 +36,55 @@ import { BATCH_WORDS } from "./words";
 export type RebuildOwner = {
   options: Pick<
     BatchesOptions,
-    "builtOnVersion" | "clashes" | "merged" | "now" | "rebuild" | "settle" | "taskNote"
-  >;
+    | "builtOnVersion"
+    | "clashes"
+    | "merged"
+    | "mergedBase"
+    | "now"
+    | "rebuild"
+    | "rebuildApproval"
+    | "settle"
+    | "stackReplay"
+    | "taskNote"
+    | "unmergedBase"
+  > &
+    Partial<Pick<BatchesOptions, "approved" | "live" | "forgeFor">>;
   record: (repoId: string) => BatchRecord;
   save: (repoId: string, record: BatchRecord) => BatchRecord;
   stillAt: (repo: RepoView) => boolean;
 };
+
+/** All three combines share a durable default-branch instruction for a separately landed parent. */
+export function tellStackMain(
+  host: {
+    save: RebuildOwner["save"];
+    options: Pick<BatchesOptions, "rebuild" | "now" | "taskNote">;
+  },
+  repoId: string,
+  record: BatchRecord,
+  change: BatchChange,
+  reason: string,
+  target: { branch: string; head: string },
+): void {
+  if (!host.options.rebuild || mainTold(record, change)) return;
+  const told = toldPractice(
+    record,
+    change,
+    { on: target.head, branch: target.branch, members: [] },
+    host.options.now(),
+  );
+  host.save(repoId, {
+    ...told.record,
+    leftOut: told.record.leftOut.map((entry) => {
+      if (entry.taskId !== change.taskId || entry.head !== change.head || !entry.rebuild)
+        return entry;
+      const { rebuild: _oldTarget, ahead: _oldBlocker, ...left } = entry;
+      return { ...left, reason };
+    }),
+  });
+  host.options.taskNote(change.taskId, BATCH_WORDS.rebuildMain(reason, target.head));
+  host.options.rebuild({ change, reason, told: told.told, carries: [] });
+}
 
 /** A change stacked on another pull request's branch, rather than built on another task's version. */
 export function stacked(change: Pick<BatchChange, "after" | "base">): boolean {
@@ -66,14 +120,14 @@ export class BatchRebuilds {
    * of batch versions; one that cannot be read now is read again next pass.
    */
   async markRebuilt(repo: RepoView, record: BatchRecord): Promise<BatchRecord> {
-    // A held batch's version is its repair's to build on: a version built on it is a fix,
-    // carried from the held version, never a change rebuilt on the batch.
+    // An unprompted build on a held batch's version is its repair's fix, carried from the held
+    // version; only a waiting change explicitly told a provisional practice ref is marked onBatch.
     const tried = this.triedAt(repo.id, record.open?.head ?? "");
     let next = record;
     for (const change of record.line) {
       // A part built on another's version is marked too: the combine counts a batch version
       // that carried that part as built on it (INF-6854). A stacked pull request is not.
-      if (change.onBatch || change.fix || stacked(change)) continue;
+      if (change.onBatch || stacked(change)) continue;
       if (declarationsOf(record, change).length) continue;
       const versions = rebuildVersions(record, change.taskId);
       if (versions.length === 0) continue;
@@ -119,7 +173,8 @@ export class BatchRebuilds {
     for (const change of record.line) {
       // A version rebuilt on a batch whose changes no longer stand in the open batch at their
       // versions, nor merged at them, is told once to rebuild on the open batch as it is now.
-      if (change.onBatch && !change.fix) {
+      const isFix = declarationsOf(record, change).length > 0;
+      if (change.onBatch && !isFix) {
         if (!this.batchStands(record, change.onBatch) && !rebuildTold(record, change))
           this.tellRebuild(repo.id, change, LEFT_OUT_WORDS.batchChanged(change.onBatch.head));
         continue;
@@ -128,7 +183,14 @@ export class BatchRebuilds {
       // have their own place; the combine judges them. Once that part merged, the part's own
       // difference from it is tried, as the combine carries it (INF-6854).
       const merged = change.after ? this.mergedBase(record, change.after) : undefined;
-      if (change.fix || stacked(change) || (change.after && !merged)) continue;
+      // An older approved boundary needs the receipt-based combine, not a whole-branch clash probe.
+      if (
+        isFix ||
+        stacked(change) ||
+        (change.after && !merged) ||
+        (change.admission?.parent && merged && merged !== change.admission.base)
+      )
+        continue;
       const key = `${change.taskId}:${change.head}:${open.head}`;
       if (tried.has(key) || rebuildTold(record, change) || rebuildStands(record, change)) continue;
       const clashes = await (this.host.options.clashes ?? clashesWithBatch)({
@@ -145,6 +207,268 @@ export class BatchRebuilds {
       if (!clashes || !this.host.stillAt(repo)) continue;
       this.tellRebuild(repo.id, change, LEFT_OUT_WORDS.clashesBatch);
     }
+  }
+
+  awaitingReconciliation(repo: RepoView, record: BatchRecord, left: BatchLeftOut): boolean {
+    const eligible = this.excludedCandidate(repo, record, left);
+    return !!eligible && !sameBatch(eligible.told, eligible.open);
+  }
+
+  async reconcileExcluded(repo: RepoView): Promise<void> {
+    if (!this.host.options.rebuild || !this.host.options.rebuildApproval) return;
+    for (const left of this.host.record(repo.id).leftOut) {
+      await this.reconcileOne(repo, left);
+    }
+  }
+
+  private excludedCandidate(repo: RepoView, record: BatchRecord, left: BatchLeftOut) {
+    const options = this.host.options;
+    const open = record.open;
+    const told = record.rebuilds?.find((entry) => entry.taskId === left.taskId);
+    const candidate = left.candidate;
+    if (
+      !options.rebuild ||
+      !options.rebuildApproval ||
+      !open ||
+      open.hold ||
+      open.stale ||
+      !open.members.length ||
+      !left.rebuild ||
+      left.fork !== undefined ||
+      left.alone ||
+      !told ||
+      told.retired ||
+      told.practice ||
+      told.merged ||
+      told.head !== left.head ||
+      told.branch !== open.branch ||
+      told.on !== left.rebuild.head ||
+      told.branch !== left.rebuild.branch ||
+      options.live?.(left.taskId) !== true ||
+      (sameBatch(told, open) && told.on === open.head) ||
+      declarationsOf(record, left).length ||
+      (candidate &&
+        (candidate.taskId !== left.taskId ||
+          candidate.head !== left.head ||
+          candidate.number !== left.number ||
+          candidate.fork !== undefined ||
+          candidate.heldBase)) ||
+      !open.members.every((member) => options.approved?.(member.taskId, member.head, repo) === true)
+    )
+      return undefined;
+    const approval = candidate?.approval ? options.rebuildApproval(candidate, repo) : undefined;
+    const replacement =
+      !approval && candidate?.approval
+        ? options.rebuildApproval({ ...candidate, approval: undefined }, repo)
+        : undefined;
+    if (
+      !approval &&
+      !replacement &&
+      (candidate?.approval || options.approved?.(left.taskId, left.head, repo) !== true)
+    )
+      return undefined;
+    return { open, told, candidate, approval, replacement };
+  }
+
+  private async reconcileOne(repo: RepoView, left: BatchLeftOut): Promise<void> {
+    const record = this.host.record(repo.id);
+    const eligible = this.excludedCandidate(repo, record, left);
+    if (!eligible) return;
+    const { open, told, candidate, approval } = eligible;
+    const options = this.host.options;
+    const mergedWith = (current: BatchRecord, taskId: string) =>
+      current.receipts.find((entry) => entry.taskId === taskId)?.head ?? options.merged?.(taskId);
+    const facts = (current: BatchRecord) => {
+      const parent =
+        candidate?.after && current.open?.members.find((entry) => entry.taskId === candidate.after);
+      return {
+        replay: candidate && parent ? options.stackReplay?.(repo, candidate, parent) : undefined,
+        merged: candidate?.after ? options.merged?.(candidate.after) : undefined,
+        mergedBase: candidate ? options.mergedBase?.(candidate) : undefined,
+        unmergedBase: candidate ? options.unmergedBase?.(candidate) : undefined,
+        carriers: candidate?.onBatch?.members.map(({ taskId }) => mergedWith(current, taskId)),
+      };
+    };
+    const before = facts(record);
+    const stamp = JSON.stringify(before);
+    const current = () => {
+      const latest = this.host.record(repo.id);
+      return this.host.stillAt(repo) &&
+        JSON.stringify(this.excludedCandidate(repo, latest, left)) === JSON.stringify(eligible) &&
+        latest.leftOut.some((entry) => JSON.stringify(entry) === JSON.stringify(left)) &&
+        !latest.line.some((entry) => entry.taskId === left.taskId) &&
+        !latest.open?.members.some((entry) => entry.taskId === left.taskId) &&
+        JSON.stringify(facts(latest)) === stamp
+        ? latest
+        : undefined;
+    };
+    const git = { repoDir: repo.path, ...(repo.origin ? { remote: repo.origin } : {}) };
+    const same = sameBatch(told, open);
+    if (
+      !(await readRebuildBatch({
+        ...git,
+        branch: open.branch,
+        head: open.head,
+        base: open.base,
+      }).catch(() => false))
+    )
+      return;
+    if (same) {
+      const usable = await rebuildTargetUsable(repo.path, told.on, open.head).catch(
+        () => undefined,
+      );
+      if (usable !== false) return;
+    }
+
+    // The default branch can advance past the open batch's base when the parent lands separately.
+    let defaultBranch = "";
+    let defaultTip: string | undefined;
+    if (
+      !same &&
+      approval &&
+      candidate?.admission?.parent &&
+      before.merged &&
+      before.mergedBase?.landed
+    ) {
+      const branch = await options
+        .forgeFor?.(repo)
+        .defaultBranch()
+        .catch(() => undefined);
+      if (!branch) return;
+      defaultBranch = branch;
+      defaultTip = await fetchDefault({
+        ...git,
+        defaultBranch,
+        ref: "refs/infinitary/batch/excluded-default",
+      }).catch(() => undefined);
+      if (!defaultTip) return;
+    }
+
+    // The live combiner owns the boundaries, including closed parents and previously verified carriers.
+    const result =
+      candidate && approval && !same
+        ? await combine({
+            ...git,
+            defaultBranch,
+            defaultTip,
+            onto: open.base,
+            probe: { head: open.head, members: open.members },
+            stackReplay: () => before.replay,
+            changes: [candidate],
+            at: options.now(),
+            merged: () => before.merged,
+            mergedBase: () => before.mergedBase,
+            unmergedBase: () => before.unmergedBase,
+            mergedWith: (taskId) => mergedWith(record, taskId),
+          }).catch(() => undefined)
+        : undefined;
+    const heads = await readBatchBranches({
+      ...git,
+      branches: [
+        open.branch,
+        ...(candidate ? [candidate.branch] : []),
+        ...(defaultTip ? [defaultBranch] : []),
+      ],
+    }).catch(() => undefined);
+    const latest = current();
+    if (
+      !latest ||
+      heads?.get(open.branch) !== open.head ||
+      (defaultTip && heads.get(defaultBranch) !== defaultTip)
+    )
+      return;
+    const atHead = candidate && heads.get(candidate.branch) === candidate.head;
+    if (candidate && !atHead) {
+      this.recovery(repo.id, latest, left, LEFT_OUT_WORDS.moved);
+    } else if (!candidate || !approval || approval.id !== candidate.approval) {
+      this.recovery(repo.id, latest, left, LEFT_OUT_WORDS.rebuildUnverified);
+    } else if (same) {
+      this.tellRebuild(repo.id, candidate, left.reason, true);
+    } else if (result?.members.length === open.members.length + 1) {
+      this.host.save(repo.id, {
+        ...this.retire(latest, left, approval.id),
+        leftOut: latest.leftOut.filter(
+          (entry) => entry.taskId !== left.taskId || entry.head !== left.head,
+        ),
+      });
+      options.rebuild?.({
+        change: candidate,
+        reason: left.reason,
+        told,
+        open,
+        carries: [],
+        cancelled: true,
+      });
+      // Only the kept merge has the last-look guards and the current story for enqueue.
+      options.settle([candidate.taskId]);
+    } else if (!result || result.leftOut[0]?.reason === LEFT_OUT_WORDS.moved) {
+      // Exact refs are readable: try a failed object read again before asking for recovery.
+      const retried = this.triedAt(repo.id, open.head);
+      const key = `excluded:${candidate.taskId}:${candidate.head}:${approval.generation}`;
+      if (retried.has(key)) this.recovery(repo.id, latest, left, LEFT_OUT_WORDS.rebuildUnverified);
+      else retried.add(key);
+    } else {
+      const excluded = result.leftOut[0];
+      if (excluded?.stackMain) {
+        tellStackMain(this.host, repo.id, latest, candidate, excluded.reason, excluded.stackMain);
+        options.settle([candidate.taskId]);
+      } else if (excluded?.clash) {
+        this.host.save(
+          repo.id,
+          this.updateExclusion(latest, left, excluded.reason, excluded.ahead),
+        );
+        this.tellRebuild(repo.id, candidate, excluded.reason);
+      } else if (excluded) {
+        this.recovery(repo.id, latest, left, excluded.reason);
+      } else if (result.waiting?.length) {
+        this.recovery(repo.id, latest, left, LEFT_OUT_WORDS.rebuildUnverified);
+      }
+    }
+  }
+
+  private updateExclusion(
+    record: BatchRecord,
+    left: BatchLeftOut,
+    reason: string,
+    ahead?: string,
+  ): BatchRecord {
+    return {
+      ...record,
+      leftOut: record.leftOut.map((entry) => {
+        if (entry.taskId !== left.taskId || entry.head !== left.head) return entry;
+        const { ahead: _ahead, ...rest } = entry;
+        return { ...rest, reason, ...(ahead ? { ahead } : {}) };
+      }),
+    };
+  }
+
+  private retire(record: BatchRecord, left: BatchLeftOut, restoredApproval?: string): BatchRecord {
+    return {
+      ...record,
+      rebuilds: record.rebuilds?.map((told) => {
+        if (told.taskId !== left.taskId || told.head !== left.head) return told;
+        if (!restoredApproval) return { ...told, retired: true };
+        return {
+          ...told,
+          retired: true,
+          restoredApproval,
+          earlier: told.earlier?.map((base) => ({ ...base, restoredApproval })),
+        };
+      }),
+    };
+  }
+
+  private recovery(repoId: string, record: BatchRecord, left: BatchLeftOut, reason: string): void {
+    const retired = this.retire(record, left);
+    this.host.save(repoId, {
+      ...retired,
+      leftOut: retired.leftOut.map((entry) => {
+        if (entry.taskId !== left.taskId || entry.head !== left.head) return entry;
+        const { rebuild: _rebuild, ...rest } = entry;
+        return { ...rest, reason, recovery: true };
+      }),
+    });
+    this.host.options.settle([left.taskId]);
   }
 
   /** The version of `taskId` that merged, while no open batch carries it. */
@@ -237,8 +561,18 @@ export class BatchRebuilds {
    * per version of the change and set of changes in the batch, and keep
    * that on the record (`toldRebuild`).
    */
-  tellRebuild(repoId: string, change: Pick<BatchChange, "taskId" | "head">, reason: string): void {
-    const told = toldRebuild(this.host.record(repoId), change, this.host.options.now());
+  tellRebuild(
+    repoId: string,
+    change: Pick<BatchChange, "taskId" | "head">,
+    reason: string,
+    replaceUnavailable = false,
+  ): void {
+    const told = toldRebuild(
+      this.host.record(repoId),
+      change,
+      this.host.options.now(),
+      replaceUnavailable,
+    );
     if (!told.told) return;
     const saved = this.host.save(repoId, told.record);
     if (!told.fresh || !saved.open) return;

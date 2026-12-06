@@ -76,8 +76,25 @@ export type FrameInset = { width: number; height: number };
 
 export type FrameMountSpec = {
   pluginId: string;
-  onAnnotation?: (target: FrameAnnotationTarget, box: FrameBox, focusComment: boolean) => void;
+  onAnnotation?: (
+    target: FrameAnnotationTarget,
+    box: FrameBox,
+    focusComment: boolean,
+    keys: boolean,
+  ) => void;
   onPointExit?: () => void;
+  /** Visual mode ended in the frame (docs/keyboard.md, "Selecting words by keys"). */
+  onVisualExit?: () => void;
+  /** Visual or cursor mode moved to this box, in the document. */
+  onVisualMoved?: (box: {
+    top: number;
+    height: number;
+    mode?: "cursor" | "visual";
+    options?: number;
+    field?: boolean;
+    focus?: "frame" | "buttons" | "card";
+    carry?: boolean;
+  }) => void;
   /** The selection a Copy and Annotate offer was shown for is gone. */
   onSelectionCleared?: () => void;
   /** The captain pressed inside the frame's annotated document. */
@@ -285,14 +302,13 @@ export type FrameMountSpec = {
   form?: {
     fill: () => CardAnswer[] | undefined;
     onAnswers: (answers: FrameAnswers) => void;
+    onDocumentChange?: () => void;
     /**
      * A past card's body (FI3-579): the document fills the draft, then
      * disables every control it holds and any that arrive later, except a
      * demo's Play button, which only opens the viewer.
      */
     readOnly?: true;
-    /** A playable preview's body: its questions are settings, none tagged Default (INF-4425). */
-    preview?: true;
   };
 };
 
@@ -429,6 +445,8 @@ export class FrameController {
    */
   private watched: { seq: number; judgedBy: number }[] = [];
   private answeredSeq = 0;
+  /** Presses the frame said began in its window (`pressed`), counted from its birth. */
+  private pressed = 0;
   /** Each `heard` waiting on the pong to its own ping, by that ping's number. */
   private readonly hearing = new Map<number, () => void>();
   private missed = 0;
@@ -627,7 +645,10 @@ export class FrameController {
     switch (message.type) {
       case "ready":
         if (message.document && this.retiredDocuments.has(message.document)) return;
-        if (this.documentId !== message.document) this.retireDocument();
+        if (this.documentId !== message.document) {
+          this.retireDocument();
+          this.spec.form?.onDocumentChange?.();
+        }
         // The bridge posts this before any template code runs, so it marks
         // a document's birth: a fresh document (a card body rebuilt) starts
         // with no subscriptions, and whatever the old one held is void.
@@ -646,7 +667,6 @@ export class FrameController {
             type: "form",
             fill: this.spec.form.fill() ?? null,
             ...(this.spec.form.readOnly ? { readOnly: true as const } : {}),
-            ...(this.spec.form.preview ? { preview: true as const } : {}),
           });
         }
         if (this.spec.width) this.port.post({ fm: V, type: "width", width: this.spec.width });
@@ -696,10 +716,24 @@ export class FrameController {
             (message.target.span.endPart >= message.target.start &&
               this.spec.revision.starts.includes(message.target.span.endPart)))
         )
-          this.spec.onAnnotation(message.target, message.box, message.focus);
+          this.spec.onAnnotation(message.target, message.box, message.focus, message.keys === true);
         return;
       case "point-exit":
         this.spec.onPointExit?.();
+        return;
+      case "visual-exit":
+        this.spec.onVisualExit?.();
+        return;
+      case "visual-moved":
+        this.spec.onVisualMoved?.({
+          top: message.top,
+          height: message.height,
+          ...(message.mode !== undefined ? { mode: message.mode } : {}),
+          ...(message.options !== undefined ? { options: message.options } : {}),
+          ...(message.field !== undefined ? { field: message.field } : {}),
+          ...(message.focus !== undefined ? { focus: message.focus } : {}),
+          ...(message.carry === true ? { carry: true } : {}),
+        });
         return;
       case "selection-cleared":
         this.spec.onSelectionCleared?.();
@@ -788,8 +822,9 @@ export class FrameController {
         if (!message.focused && message.document === this.documentId)
           this.spec.onTyping?.(undefined);
         return;
-      // The window's own press count reads it (app/presses.ts).
+      // The window's own press count reads it too (app/presses.ts).
       case "pressed":
+        this.pressed += 1;
         return;
       case "key":
         if (message.document === this.documentId) this.spec.onKey?.(message.press);
@@ -849,8 +884,9 @@ export class FrameController {
       }
       case "answers": {
         if (!this.spec.form) return;
-        const { answered, of, changed, picked, defaults, answers, seq } = message;
+        const { answered, of, changed, picked, defaults, steps, answers, seq } = message;
         if (answered > of || changed > of || picked > of || answers.length !== of) return;
+        if (steps !== undefined && steps > of) return;
         if (defaults !== undefined && defaults > of) return;
         const reading = {
           answered,
@@ -858,6 +894,7 @@ export class FrameController {
           changed,
           picked,
           ...(defaults ? { defaults } : {}),
+          ...(steps !== undefined ? { steps } : {}),
           answers,
         };
         this.spec.form.onAnswers(reading);
@@ -1084,6 +1121,68 @@ export class FrameController {
     this.port.post({ fm: V, type: "focus" });
   }
 
+  /**
+   * Starts visual or cursor mode in the body, leaves visual to cursor, or
+   * ends it with its selection cleared (docs/keyboard.md, "Selecting words by keys").
+   * Only the host starts it.
+   */
+  visual(
+    start:
+      | {
+          mode?: "cursor" | "visual";
+          vim: boolean;
+          top: number;
+          page: number;
+          initialMove?: string;
+          atWordsEnd?: boolean;
+        }
+      | { leaveToCursor: true }
+      | null,
+  ): void {
+    if (this.disposed || !this.ready || !this.documentId) return;
+    if (start && "leaveToCursor" in start) {
+      this.port.post({
+        fm: V,
+        type: "visual",
+        document: this.documentId,
+        on: false,
+        leaveToCursor: true,
+      });
+      return;
+    }
+    this.port.post({
+      fm: V,
+      type: "visual",
+      document: this.documentId,
+      on: start !== null,
+      ...(start ?? {}),
+    });
+  }
+
+  /** Sends a cursor key from the window to the body's bridge while focus stays on the card. */
+  cursorKey(input: {
+    key: string;
+    shift?: boolean;
+    repeat?: boolean;
+    top: number;
+    page: number;
+  }): void {
+    if (this.disposed || !this.ready || !this.documentId) return;
+    this.port.post({ fm: V, type: "cursor-key", document: this.documentId, ...input });
+  }
+
+  /** Carries the visible cursor into view after the card body scrolled. */
+  cursorScroll(view: { top: number; page: number }): void {
+    if (this.disposed || !this.ready || !this.documentId) return;
+    this.port.post({ fm: V, type: "cursor-scroll", document: this.documentId, ...view });
+  }
+
+  /** Steps between questions in cursor mode, or returns to the last/first question from buttons. */
+  cursorQuestion(ask: { step: 1 | -1; fromButtons?: boolean; top: number; page: number }): void {
+    if (this.disposed || !this.ready || !this.documentId) return;
+    this.port.post({ fm: V, type: "cursor-question", document: this.documentId, ...ask });
+  }
+
   /** A movement command's key: the bridge presses it on the element focused inside. */
   move(key: MoveKey): void {
     if (this.disposed || !this.ready) return;
@@ -1113,6 +1212,11 @@ export class FrameController {
       this.hearing.set(seq, answered);
       this.port.post({ fm: V, type: "ping", seq });
     });
+  }
+
+  /** How many presses the frame has said began in its window. */
+  pressesBegun(): number {
+    return this.pressed;
   }
 
   dispose(): void {
@@ -1156,6 +1260,7 @@ export class FrameController {
     if (this.disposed) return;
     this.retireDocument();
     this.documentId = undefined;
+    this.spec.form?.onDocumentChange?.();
     this.births += 1;
     this.ready = false;
     this.dropSubscriptions();

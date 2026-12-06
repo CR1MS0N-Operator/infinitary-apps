@@ -1,4 +1,16 @@
-import { existsSync, mkdirSync, readdirSync, realpathSync, statSync, writeFileSync } from "node:fs";
+import {
+  closeSync,
+  existsSync,
+  ftruncateSync,
+  mkdirSync,
+  openSync,
+  readdirSync,
+  readFileSync,
+  realpathSync,
+  statSync,
+  writeFileSync,
+  writeSync,
+} from "node:fs";
 import { createServer } from "node:http";
 import type { AddressInfo } from "node:net";
 import { userInfo } from "node:os";
@@ -527,17 +539,26 @@ test("a second Mac joins at its first launch, controls this Firstmate, rides out
   }
 });
 
-test("a file given on the Mac that controls goes with the message when it is a picture or text, and is refused otherwise", async () => {
+test("a file given on the Mac that controls goes with the message up to 25 MB, and one over it is refused", async () => {
   // Two launches: the Mac where Firstmate lives and the one that joins it.
+  // A view whose home lists message-any-files takes any file up to 25 MB, and this
+  // view-only Mac refuses one over it (docs/view.md, "What the window asks").
   test.setTimeout(120_000);
   const homeDir = scratchDir("infinitary-view-files-home-");
   seedHome(homeDir);
   const files = scratchDir("infinitary-view-files-");
   const pdf = join(files, "Harbour survey.pdf");
-  writeFileSync(
-    pdf,
-    Buffer.concat([Buffer.from("%PDF-1.7\n%"), Buffer.from([0xe2, 0xe3, 0xcf, 0xd3, 0, 1, 2])]),
-  );
+  const pdfBytes = Buffer.concat([
+    Buffer.from("%PDF-1.7\n%"),
+    Buffer.from([0xe2, 0xe3, 0xcf, 0xd3, 0, 1, 2]),
+  ]);
+  writeFileSync(pdf, pdfBytes);
+  const chart = join(files, "Harbour chart.bin");
+  const chartHeader = Buffer.from([0x89, 0x00, 0xff, 0xfe, 0x42, 0x49, 0x47, 0x00]);
+  const chartFd = openSync(chart, "w");
+  writeSync(chartFd, chartHeader, 0, chartHeader.length, 0);
+  ftruncateSync(chartFd, 26 * 1024 * 1024);
+  closeSync(chartFd);
   const pictureBytes = encodePng(16, 16, (x) => (x < 8 ? [230, 80, 60] : [60, 110, 230]));
   const picture = join(files, "soundings.png");
   writeFileSync(picture, pictureBytes);
@@ -561,18 +582,21 @@ test("a file given on the Mac that controls goes with the message when it is a p
     await expect(topLine(page)).toHaveAttribute("data-remote-control", "in-reach");
     const input = promptInput(page);
     const shell = page.locator("[data-voice-input-shell]");
-    const refused = page.locator('[data-composer-notice="file-other-mac"]');
+    const refused = page.locator('[data-composer-notice="files-budget"]');
 
-    await test.step("a picture and a text file become chips; any other file is not added, and the line names that Mac", async () => {
+    await test.step("a picture, a text file and any other file become chips; a file over 25 MB is not added, and the line says so", async () => {
       await input.fill("Use these for the chart");
-      await dropFiles(page, shell, [picture, notes, pdf]);
+      await dropFiles(page, shell, [picture, notes, pdf, chart]);
       await expect(shell.locator("[data-voice-input-attachment]")).toContainText("soundings.png");
       await expect(shell.locator("[data-voice-input-paste]")).toContainText("tide notes.txt");
-      await expect(refused).toContainText("MacBook Pro");
+      await expect(shell.locator("[data-voice-input-file]")).toHaveCount(1);
+      await expect(shell.locator("[data-voice-input-file]")).toContainText("Harbour survey.pdf");
+      await expect(refused).toContainText("25 MB", { timeout: 15_000 });
+      await expect(page.locator('[data-composer-notice="file-other-mac"]')).toHaveCount(0);
       await expect(input).toHaveValue("Use these for the chart");
     });
 
-    await test.step("sending takes the picture and the text to that Mac, and no path on this one", async () => {
+    await test.step("sending takes the picture, the text and the file to that Mac, and no path on this one", async () => {
       await input.press("Enter");
       await expect(input).toHaveValue("");
       // The line leaves with the message it was about.
@@ -587,15 +611,23 @@ test("a file given on the Mac that controls goes with the message when it is a p
       await expect.poll(sent, { timeout: 30_000 }).toBeTruthy();
       const words = sent() ?? "";
       expect(words).toContain("Use these for the chart");
+      expect(words).toContain("[attached file: Harbour survey.pdf,");
       // The text's full copy is kept on the Mac where Firstmate lives, where its crewmates read it.
       const pointer = /full text: (\S+\.txt)\]/.exec(words)?.[1] ?? "";
       expect(existsSync(pointer)).toBe(true);
       expect(realpathSync(dirname(pointer))).toBe(realpathSync(join(homeDir, "overflow")));
-      // The picture reached that Mac's model, and that Mac keeps its own copy for the message.
+      // The picture reached that Mac's model, and that Mac keeps its own copies of it and the file.
       const bodies = provider.requestBodies().join("\n");
       expect(bodies).toContain(pictureBytes.toString("base64"));
-      expect(readdirSync(join(homeDir, "attachments"))).toHaveLength(1);
-      expect(bodies).not.toContain("Harbour survey.pdf");
+      const attachments = join(homeDir, "attachments");
+      const kept = readdirSync(attachments).flatMap((dir) =>
+        readdirSync(join(attachments, dir)).map((name) =>
+          readFileSync(join(attachments, dir, name)),
+        ),
+      );
+      expect(kept.filter((copy) => copy.equals(pictureBytes))).toHaveLength(1);
+      expect(kept.filter((copy) => copy.equals(pdfBytes))).toHaveLength(1);
+      expect(bodies).not.toContain("Harbour chart.bin");
       expect(bodies).not.toContain(realpathSync(files));
       expect(bodies).not.toContain(files);
     });
@@ -608,18 +640,22 @@ test("a file given on the Mac that controls goes with the message when it is a p
             filePaths: paths,
           })) as typeof dialog.showOpenDialog;
         },
-        [pdf],
+        [pdf, chart],
       );
       await input.fill("picked");
       await page.getByRole("button", { name: "Add files", exact: true }).click();
-      await expect(refused).toContainText("MacBook Pro");
+      await expect(shell.locator("[data-voice-input-file]")).toContainText("Harbour survey.pdf");
+      await expect(refused).toContainText("25 MB", { timeout: 15_000 });
       await expect(input).toHaveValue("picked");
 
       await showCard(page, "Name the harbour");
       const reply = cardReply(page);
       await reply.field.fill("North fits better");
-      await dropFiles(page, reply.row, [pdf]);
-      await expect(reply.notice("file-other-mac")).toContainText("MacBook Pro");
+      await dropFiles(page, reply.row, [pdf, chart]);
+      await expect(reply.row.locator("[data-voice-input-file]")).toContainText(
+        "Harbour survey.pdf",
+      );
+      await expect(reply.notice("files-budget")).toContainText("25 MB", { timeout: 15_000 });
       await expect(reply.field).toHaveValue("North fits better");
     });
   } finally {

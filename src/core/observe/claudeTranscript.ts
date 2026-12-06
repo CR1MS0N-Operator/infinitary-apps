@@ -120,8 +120,9 @@ export function* claudeTranscript(raw: string, summary = false): Generator<numbe
         turns.push({ id: `${id}:error`, at, kind: "error", text: error, isError: true });
       meta.error = error;
       // The client writes the typed error beside its words; only that field
-      // says whether the sign-in was the problem - no longer accepted, or
-      // refused here (docs/quota.md "Typed cut-offs").
+      // says whether the sign-in was the problem - no longer accepted,
+      // refused here, or not found by the client (docs/quota.md "Typed
+      // cut-offs").
       const outcome =
         typeof entry.error === "string"
           ? classifyClaudeSignal({
@@ -133,8 +134,9 @@ export function* claudeTranscript(raw: string, summary = false): Generator<numbe
             })
           : undefined;
       meta.authFailure =
-        outcome?.kind === "cut-off" &&
-        (outcome.cutOff.class === "signed_out" || outcome.cutOff.class === "refused");
+        (outcome?.kind === "cut-off" &&
+          (outcome.cutOff.class === "signed_out" || outcome.cutOff.class === "refused")) ||
+        (outcome?.kind === "turn-failed" && outcome.loginMissing === true);
       touchTime(meta, at);
       continue;
     }

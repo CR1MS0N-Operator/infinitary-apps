@@ -1,6 +1,45 @@
+import { formatDate } from "@shared/i18n/format";
 import * as m from "@shared/i18n/messages.generated";
-import { type IntegrationPlacesView, type IntegrationView, placeWords } from "@shared/integrations";
+import {
+  type IntegrationActionView,
+  type IntegrationPlacesView,
+  type IntegrationView,
+  placeWords,
+} from "@shared/integrations";
 import { Button } from "../design";
+
+/**
+ * The Always choice the place keeps for the call this action is named for
+ * (INF-9048), under the action: that the place stopped asking, and what that
+ * means under the action's rule now. The place keeps it, so it has no Remove.
+ */
+export function ActionPlaceKept({ action }: { action: IntegrationActionView }) {
+  const kept = action.placeKept;
+  if (!kept) return null;
+  const said = {
+    asker: kept.asker,
+    choice: kept.label,
+    date: formatDate(kept.at, { dateStyle: "medium" }),
+  };
+  const words =
+    action.rule === "ask"
+      ? m.settingsIntegrationsPlaceKeptAsks(said)
+      : action.rule === "allow"
+        ? m.settingsIntegrationsPlaceKeptAllowed(said)
+        : m.settingsIntegrationsPlaceKeptOff(said);
+  return (
+    <li
+      className="fm-integrations-place"
+      data-integration-place-kept={action.name}
+      data-integration-place-kept-rule={action.rule}
+    >
+      <span className="fm-integrations-place-kind">
+        {m.settingsIntegrationsPlaceKept({ asker: kept.asker })}
+      </span>
+      <span className="fm-integrations-place-words">{words}</span>
+    </li>
+  );
+}
 
 /**
  * The places an action always runs in (INF-7339 piece 2), each a row under

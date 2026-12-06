@@ -95,7 +95,7 @@ import { followWindowCommands, moveCommands, shellCommands } from "./keyboard";
 import { KeyReminderStore } from "./keyReminders";
 import { deferCoreDisposal } from "./lifecycle";
 import { answerStartupAsks, STARTUP_ASK_BUTTONS, startupAsks } from "./linuxStartup";
-import { startOwnDisplay } from "./ownDisplay";
+import { startOwnDisplay, xvfbFailedWords } from "./ownDisplay";
 import { choosePresenceReading, followPresence, presenceWatch } from "./presence";
 import { followSecondLaunches, watchRefusedLaunch } from "./refusedLaunch";
 import { followRendererRecovery } from "./rendererRecovery";
@@ -126,7 +126,7 @@ import {
   runEnvironment,
   startedByAgent,
 } from "./runEnvironment";
-import { handOverInRun, type RunHandOver, STOP_SIGNALS } from "./runHandOver";
+import { handOverInRun, type RunHandOver } from "./runHandOver";
 import { bundleOf, openNewCopy, openWindowOnReopen } from "./runReopen";
 import { readRunSettings } from "./runSettings";
 import { readRunStatus } from "./runStatus";
@@ -141,6 +141,7 @@ import {
 } from "./security/rendererSource";
 import { Shell } from "./shell";
 import { ownStartEntry } from "./startAtBootContext";
+import { onStopSignals, STOP_SIGNALS } from "./stopSignals";
 import { showTrayIcon } from "./trayIcon";
 import {
   chooseUserDataDir,
@@ -508,21 +509,20 @@ export async function startApp(
     // On Linux a run draws its hidden pages - a task's browser, a card's
     // demo checked before it goes up - on a display of its own, which
     // outlives any desktop session, as the work mode does (./ownDisplay.ts).
-    ownDisplay = Boolean(
-      await startOwnDisplay({
-        platform: hostPlatform(),
-        env: process.env,
-        chromiumPlatform: app.commandLine.getSwitchValue("ozone-platform"),
-        dataDir: app.getPath("userData"),
-      }),
-    );
+    const own = await startOwnDisplay({
+      platform: hostPlatform(),
+      env: process.env,
+      chromiumPlatform: app.commandLine.getSwitchValue("ozone-platform"),
+      dataDir: app.getPath("userData"),
+    });
+    ownDisplay = own.kind === "started";
     if (
       !ownDisplay &&
       hostPlatform() === "linux" &&
       !process.env.DISPLAY &&
       !process.env.WAYLAND_DISPLAY
     ) {
-      endRun(1, RUN_WORDS.needsDisplay);
+      endRun(1, own.kind === "xvfb-failed" ? xvfbFailedWords(own) : RUN_WORDS.needsDisplay);
       return;
     }
   }
@@ -875,7 +875,7 @@ export async function startApp(
         stopping = true;
         app.quit();
       };
-      const onStopSignal = (signal: (typeof STOP_SIGNALS)[number]) => () => {
+      onStopSignals((signal) => {
         if (stopping) return;
         runEnd = {
           reason: "signal",
@@ -883,16 +883,14 @@ export async function startApp(
           lines: [`Infinitary stopped after ${signal}.`],
         };
         stopRun();
-      };
-      const stopListeners = STOP_SIGNALS.map((signal) => [signal, onStopSignal(signal)] as const);
-      for (const [signal, listener] of stopListeners) process.on(signal, listener);
+      });
       // Once ready, Electron puts its own handler for these signals in the system's place, which
       // quits as a quit does: a run on a Mac never heard its stop as a stop, and one asked while its
       // first mate started ended as if it controlled another computer. Node asks the system for a
       // signal again only when its first listener comes, so every listener (signal-exit's too) is
       // taken off and put back, in its order, after Electron's: the signal comes here again.
       void app.whenReady().then(() => {
-        for (const [signal] of stopListeners) {
+        for (const signal of STOP_SIGNALS) {
           // Raw, so a listener added once stays one that runs once.
           const listeners = process.rawListeners(signal) as (() => void)[];
           process.removeAllListeners(signal);
@@ -1003,6 +1001,7 @@ export async function startApp(
           packaged: app.isPackaged,
           searchPath: hostPath(),
           sandboxOff: app.commandLine.hasSwitch("no-sandbox"),
+          appImage: !!process.env.APPIMAGE,
         }),
         async (question) => {
           if (windowless) {
@@ -1410,7 +1409,8 @@ export async function startApp(
             // Where devices find this computer: every address a link may carry.
             address: () => core.services.devices.listenHosts(),
             port: core.services.devices.port,
-            name: () => nameNow,
+            // The name the person chose for this computer, read on each welcome (docs/devices.md, "A name the person chooses").
+            name: () => core.services.devices.names.own() ?? nameNow,
             // What a command on another Mac gets from this one, and what a
             // computer that names its system gets (docs/devices.md).
             app: () => core.services.appBundle(),

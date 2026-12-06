@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "unserved-automations-after-a-move",
+      "kind": "fix",
+      "area": "firstmate",
+      "title": "Your first mate tells you at once when a move stops an automation",
+      "body": "When you move your first mate to a model that cannot read what an automation watches, such as Gmail on Antigravity, its first message after the move names that automation and offers another model or a crewmate to run it. Settings, Automation shows the automation as failing at its first refused look. Before, nothing said so for an hour.",
+      "noPicture": "Settings already shows a failing automation the same way; this changes when it shows and what the first mate says.",
+      "noDocsSite": "No docs site page describes failing automations or what a first mate on Antigravity cannot read.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

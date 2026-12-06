@@ -2,10 +2,16 @@ import { relative, sep } from "node:path";
 import { type DiskGrowth, diskGrowthSchema } from "@shared/diskResources";
 import type { DiskFolder, FolderSize } from "./diskFolders";
 import type { DiskFile } from "./diskOpenFiles";
+import { deepestWriters } from "./diskWriters";
 import type { ProcessReading } from "./processResources";
 import { under } from "./workingFolders";
 
-export type DiskFrame<T> = { at: number; entries: readonly T[] };
+/** `processes` is the table the entries were read with; it chooses among a shared file's writers. */
+export type DiskFrame<T> = {
+  at: number;
+  entries: readonly T[];
+  processes?: readonly ProcessReading[];
+};
 export type OwnedDiskFile = DiskFile & { birth: string; folder?: DiskFolder };
 export type GrowthOnVolume = { device: bigint; growth: DiskGrowth };
 
@@ -42,11 +48,14 @@ function writerIdentity(file: OwnedDiskFile): string {
   return `${file.pid}:${file.birth}`;
 }
 
+function ownerIdentity(file: OwnedDiskFile): string {
+  return file.folder ? `${file.folder.taskId}\0${file.folder.root}` : "";
+}
+
+type HeldFile = { size: number; writers: Map<string, OwnedDiskFile>; readers: Set<string> };
+
 function byFile(frame: DiskFrame<OwnedDiskFile>) {
-  const files = new Map<
-    string,
-    { size: number; writers: Map<string, OwnedDiskFile>; readers: Set<string> }
-  >();
+  const files = new Map<string, HeldFile>();
   for (const file of frame.entries) {
     const identity = fileIdentity(file);
     const entry = files.get(identity) ?? { size: 0, writers: new Map(), readers: new Set() };
@@ -56,6 +65,33 @@ function byFile(frame: DiskFrame<OwnedDiskFile>) {
     files.set(identity, entry);
   }
   return files;
+}
+
+/**
+ * The one owner every writer agrees on (a task's folder, or none) and the
+ * writer the warning names, chosen as the disk pause chooses: a running writer
+ * that started no other, one that also reads the file first.
+ */
+function namedWriter(file: HeldFile, processes: readonly ProcessReading[] | undefined) {
+  const writers = [...file.writers];
+  const owners = new Set(writers.map(([, descriptor]) => ownerIdentity(descriptor)));
+  if (owners.size !== 1) return;
+  if (writers.length === 1) return { owner: [...owners][0] ?? "", writer: writers[0] };
+  if (!processes) return;
+  const chosen = new Set(
+    deepestWriters(
+      writers.map(([, descriptor]) => descriptor.pid),
+      processes,
+    ),
+  );
+  const candidates = writers
+    .filter(([, descriptor]) => chosen.has(descriptor.pid))
+    .sort(
+      ([a, left], [b, right]) =>
+        Number(file.readers.has(b)) - Number(file.readers.has(a)) || left.pid - right.pid,
+    );
+  const writer = candidates[0];
+  return writer && { owner: [...owners][0] ?? "", writer };
 }
 
 function rate(before: number, after: number, elapsed: number) {
@@ -71,30 +107,31 @@ export function openFileGrowth(
   const before = byFile(previous);
   for (const [key, file] of byFile(current)) {
     const old = before.get(key);
-    // A growing inode shared by different writers does not establish which one wrote it.
-    if (old?.writers.size !== 1 || file.writers.size !== 1) continue;
-    for (const [writer, descriptor] of file.writers) {
-      if (!old.writers.has(writer)) continue;
-      const growthBytesPerMinute = rate(old.size, file.size, current.at - previous.at);
-      if (!growthBytesPerMinute) continue;
-      const program = descriptor.program.slice(0, 256);
-      const folder = descriptor.folder;
-      const candidate = diskGrowthSchema.safeParse(
-        folder
-          ? {
-              kind: "task-file",
-              taskId: folder.taskId,
-              root: folder.root,
-              program,
-              path: relative(folder.path, descriptor.path).split(sep).join("/"),
-              sizeBytes: file.size,
-              growthBytesPerMinute,
-              readsItToo: file.readers.has(writer),
-            }
-          : { kind: "other-program", program, growthBytesPerMinute },
-      );
-      if (candidate.success) result.push({ device: descriptor.device, growth: candidate.data });
-    }
+    const named = namedWriter(file, current.processes);
+    if (!old || !named?.writer) continue;
+    // Continuity is the same file under the same owner, whichever programs hold it.
+    const oldOwners = new Set([...old.writers.values()].map(ownerIdentity));
+    if (oldOwners.size !== 1 || !oldOwners.has(named.owner)) continue;
+    const [writer, descriptor] = named.writer;
+    const growthBytesPerMinute = rate(old.size, file.size, current.at - previous.at);
+    if (!growthBytesPerMinute) continue;
+    const program = descriptor.program.slice(0, 256);
+    const folder = descriptor.folder;
+    const candidate = diskGrowthSchema.safeParse(
+      folder
+        ? {
+            kind: "task-file",
+            taskId: folder.taskId,
+            root: folder.root,
+            program,
+            path: relative(folder.path, descriptor.path).split(sep).join("/"),
+            sizeBytes: file.size,
+            growthBytesPerMinute,
+            readsItToo: file.readers.has(writer),
+          }
+        : { kind: "other-program", program, growthBytesPerMinute },
+    );
+    if (candidate.success) result.push({ device: descriptor.device, growth: candidate.data });
   }
   return result;
 }

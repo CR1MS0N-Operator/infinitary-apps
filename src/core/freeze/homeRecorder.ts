@@ -27,6 +27,8 @@ export function startHomeFreezeRecorder(options: {
   steps: Pick<PassSteps, "listen">;
   projects: () => readonly { id: string; name: string; origin: string | null }[];
   notify: (wake: TypedWake) => void;
+  /** Monotonic counter of committed task writes, read on each heartbeat. */
+  taskWrites?: () => number;
 }): FreezeRecorder | null {
   const { host, paths } = options;
   if (
@@ -49,6 +51,7 @@ export function startHomeFreezeRecorder(options: {
     childEnv: hostEnv(),
     onFreeze: () => {},
     steps: { source: options.steps, recordPath: paths.passRecordPath },
+    ...(options.taskWrites ? { taskWrites: options.taskWrites } : {}),
     tally: new FreezeTally(paths.freezeTallyPath, host.app.version, build),
     // One summary per ended version (the inbox's once-identity); a
     // version that ends with no such project is never summarized.

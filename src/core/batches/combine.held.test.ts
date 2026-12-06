@@ -15,7 +15,16 @@ import {
   write,
 } from "../../../tests/helpers/combineHost";
 import { combine, LEFT_OUT_WORDS, pushBatch } from "./combine";
-import { carried, combined, declared, enqueue, heldVersions, release, withdraw } from "./line";
+import {
+  carried,
+  combined,
+  declarationsOf,
+  declared,
+  enqueue,
+  heldVersions,
+  release,
+  withdraw,
+} from "./line";
 
 // This file chains real git and is not about the utility-QoS clamp, so what
 // the product spawns runs at this run's own priority (tests/helpers/unclampedQos.ts).
@@ -113,6 +122,7 @@ describe("a held batch's fix built on the version that held", () => {
       repoDir: at.home,
       defaultBranch: "main",
       changes: [column, page, fix],
+      fixTasks: new Set(["task-fix"]),
       at: AT + 60_000,
       held: [held],
     });
@@ -154,6 +164,7 @@ describe("a held batch's fix built on the version that held", () => {
       repoDir: at.home,
       defaultBranch: "main",
       changes: [column, fix],
+      fixTasks: new Set(["task-fix"]),
       at: AT + 60_000,
       held: [held],
     });
@@ -186,6 +197,7 @@ describe("a held batch's fix built on the version that held", () => {
       repoDir: at.home,
       defaultBranch: "main",
       changes: [column, fix],
+      fixTasks: new Set(["task-fix"]),
       at: AT + 60_000,
       held: [held],
     });
@@ -215,6 +227,7 @@ describe("a held batch's fix built on the version that held", () => {
       repoDir: at.home,
       defaultBranch: "main",
       changes: [column, fix],
+      fixTasks: new Set(["task-fix"]),
       at: AT + 60_000,
       held: [held],
     });
@@ -275,6 +288,7 @@ describe("a held batch's fix built on the version that held", () => {
       repoDir: at.home,
       defaultBranch: "main",
       changes: [column, fix],
+      fixTasks: new Set(["task-fix"]),
       at: AT + 60_000,
       held: [held],
     });
@@ -295,6 +309,7 @@ describe("a held batch's fix built on the version that held", () => {
       repoDir: at.home,
       defaultBranch: "main",
       changes: [column, replaced],
+      fixTasks: new Set(["task-fix"]),
       at: AT + 120_000,
       held: [held],
     });
@@ -346,10 +361,15 @@ describe("a held batch's fix built on the version that held", () => {
 
   /** The batch record's own combine, as the app runs it, over real git. */
   async function recombined(at: Host, record: BatchRecord, when: number): Promise<BatchRecord> {
+    const changes = carried(record, "line");
+    const fixTasks = new Set(
+      changes.filter((item) => declarationsOf(record, item).length > 0).map((item) => item.taskId),
+    );
     const result = await combine({
       repoDir: at.home,
       defaultBranch: "main",
-      changes: carried(record, "line"),
+      changes,
+      ...(fixTasks.size ? { fixTasks } : {}),
       at: when,
       held: heldVersions(record),
     });
@@ -393,7 +413,7 @@ describe("a held batch's fix built on the version that held", () => {
       "task-column",
       "task-fix",
     ]);
-    expect(record.fixBases).toEqual({ "task-fix": held });
+    expect(record.repairSet?.fixes.find((f) => f.taskId === "task-fix")?.base).toBe(held);
     const head = record.open?.head as string;
     expect(run(at.home, "show", `${head}:src/report.ts`)).toBe(
       "export const rows = ['date', 'total', 'time_zone'];",
@@ -426,7 +446,7 @@ describe("a held batch's fix built on the version that held", () => {
       heldBase: held,
     };
     record = enqueue(record, fix);
-    expect(record.fixBases).toEqual({ "task-fix": held });
+    expect(record.repairSet?.fixes.find((f) => f.taskId === "task-fix")?.base).toBe(held);
 
     // Replaced before any combine by a version that squashed the batch's commits into its own.
     const rewritten: BatchChange = {
@@ -470,7 +490,7 @@ describe("a held batch's fix built on the version that held", () => {
       fix: true,
     };
     record = await recombined(at, enqueue(record, fix), AT + 60_000);
-    expect(record.fixBases).toEqual({ "task-fix": held });
+    expect(record.repairSet?.fixes.find((f) => f.taskId === "task-fix")?.base).toBe(held);
 
     // The repair squashes the batch's commits into its own and pushes that in its place:
     // the page sent back rides along, on no version that held.
@@ -519,7 +539,7 @@ describe("a held batch's fix built on the version that held", () => {
     expect(record.leftOut).toEqual([
       expect.objectContaining({ taskId: "task-fix", reason: LEFT_OUT_WORDS.fixClash(held) }),
     ]);
-    expect(record.fixBases).toEqual({ "task-fix": held });
+    expect(record.repairSet?.fixes.find((f) => f.taskId === "task-fix")?.base).toBe(held);
 
     // The repair pushes its new version from the default branch with the page folded in.
     const rewritten: BatchChange = {
@@ -595,6 +615,7 @@ describe("a held batch's fix built on the version that held", () => {
       repoDir: at.home,
       defaultBranch: "main",
       changes: [column, page, fix],
+      fixTasks: new Set(["task-fix"]),
       at: AT + 60_000,
       held: [held],
     });

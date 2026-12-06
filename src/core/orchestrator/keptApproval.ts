@@ -20,6 +20,8 @@ import {
   carryUnsettled,
   endedAuthorization,
   FAILED_BATCH_NOTE,
+  type GuidanceHold,
+  guidanceHold,
   type HostKindAt,
   outstandingGuidance,
   putInFront,
@@ -29,9 +31,11 @@ import {
   taskPull,
 } from "./mergeAuthorization";
 import { publicationRepo } from "./publicationRepo";
+import { readingBasesOf } from "./reviewCarry";
 import type { SettleOutcome, SettleServiceHost } from "./settleHost";
 import type { SettleLocks } from "./settleLocks";
 import { changeName } from "./settleWords";
+import { originalStackBase } from "./stackApproval";
 
 /**
  * The captain's click on a merge card's offer, as the click handler read it
@@ -57,6 +61,7 @@ function waitOf(result: SettleOutcome, undecided: boolean): MergeWait {
     case "checks":
       return "checks";
     case "protected":
+    case "review":
     case "computing":
     case "draft":
     case "sign-in":
@@ -290,9 +295,15 @@ export class KeptApproval {
     if (minted) {
       // Approvals still waiting behind one that just ended wait behind this one.
       const waiting = (previous?.queued ?? []).filter((item) => !samePull(item, minted));
+      // Its marks go on past the ones the approval before it gave, so a late declaration of an
+      // older mark never stands for this approval's guidance.
+      const from = previous?.guidance?.latest ?? 0;
       const kept = {
         ...minted,
         ...(waiting.length > 0 ? { queued: waiting } : {}),
+        ...(from > 0
+          ? { guidance: { latest: from, declared: from, at: now, scope: minted.id, from } }
+          : {}),
       };
       // The approved pull request is the task's current change from the click on (INF-2490).
       if (standing) this.removeQueueMark(taskId, standing);
@@ -544,6 +555,10 @@ export class KeptApproval {
     const offerId = approval.offerId;
     if (!offer || !offerId || !record.repoId || !record.branch) return undefined;
     const { baseline } = offer;
+    const stackBase =
+      repo && !review && !pull?.review
+        ? originalStackBase(this.host.tasks, record, repo, baseline.headSha)
+        : undefined;
     const boundReview = review ?? (pull?.review?.repoId ? pull.review : undefined);
     return {
       version: 1,
@@ -573,6 +588,7 @@ export class KeptApproval {
       ...(boundReview ? { review: boundReview } : {}),
       ...(declared.after ? { after: declared.after } : {}),
       approvedHead: baseline.headSha,
+      ...(stackBase ? { stackBase } : {}),
       ...(record.delivery?.versionReadings?.[baseline.headSha]
         ? { changeReading: record.delivery.versionReadings[baseline.headSha] }
         : {}),
@@ -668,24 +684,38 @@ export class KeptApproval {
    * The captain's guidance reached the task while his approval stands
    * (FI3-662): it takes the next mark, which rides the message to the
    * crewmate, and the merge holds until the crewmate declares that mark's
-   * impact. Called as the steer's row is recorded, so guidance nothing
-   * could deliver holds nothing. Undefined when no approval stands.
+   * impact. Called in the transaction that records the steer's row, so
+   * guidance nothing could deliver holds nothing. Answers the mark, numbered
+   * under `guidance.scope`; undefined when no approval stands. A waiting
+   * message re-marked behind rows put back names its earlier mark,
+   * `vacates`, which no declaration names after (`guidance.vacated`).
    */
-  holdForGuidance(taskId: string): number | undefined {
+  holdForGuidance(taskId: string, vacates?: { mark: number; scope?: string }): number | undefined {
     const record = this.host.tasks.get(taskId);
     const authorization = standingAuthorization(record?.delivery);
     if (!record || !authorization || TaskService.isClosed(record)) return undefined;
     const now = this.host.now();
-    const before = authorization.guidance ?? { latest: 0, declared: 0, at: now };
+    const before = authorization.guidance ?? {
+      latest: 0,
+      declared: 0,
+      at: now,
+      scope: authorization.id,
+    };
     const mark = before.latest + 1;
     const began = outstandingGuidance(authorization) === undefined;
     this.removeQueueMark(taskId, authorization);
     for (const item of authorization.queued ?? []) this.removeQueueMark(taskId, item);
+    // Words that move to the new mark leave theirs in the same write, so no declaration of the old
+    // one can stand for them.
+    const vacated =
+      vacates && vacates.scope === before.scope && vacates.mark > (before.from ?? 0)
+        ? [...(before.vacated ?? []), vacates.mark]
+        : before.vacated;
     this.host.tasks.delivery.recordPermissionRecords(taskId, {
       mergeAuthorization: {
         ...authorization,
         queueRemovals: this.pendingRemovals(taskId),
-        guidance: { ...before, latest: mark, at: now },
+        guidance: { ...before, latest: mark, at: now, ...(vacated ? { vacated } : {}) },
       },
     });
     this.host.tasks.note(
@@ -704,6 +734,110 @@ export class KeptApproval {
   }
 
   /**
+   * What of the captain's guidance holds `authorization`, the task's kept merge, naming whether a
+   * row set aside would still not fit its task's link as things stand now, and why
+   * (`guidanceUnfit`).
+   */
+  guidanceHoldOf(taskId: string, authorization: MergeAuthorization | undefined): GuidanceHold {
+    return guidanceHold(authorization, (row) => this.host.guidanceUnfit?.(taskId, row));
+  }
+
+  /**
+   * The lane set aside rows carrying the captain's marked guidance unread:
+   * the approval stands, and each such row holds its merge, whatever later
+   * mark is declared, until `resendStranded` puts it back on the lane. Only
+   * a mark numbered under this approval's scope (a row from before the
+   * update has none), not yet declared and not past the newest, holds.
+   * Called in the transaction that sets the rows aside. Answers the newest
+   * mark that now holds, if any.
+   */
+  strandGuidance(
+    taskId: string,
+    rows: readonly { row: number; mark: number; scope?: string }[],
+  ): number | undefined {
+    const record = this.host.tasks.get(taskId);
+    const authorization = standingAuthorization(record?.delivery);
+    const guidance = authorization?.guidance;
+    if (!record || !authorization || !guidance || TaskService.isClosed(record)) return undefined;
+    const unread = rows.filter(
+      (entry) =>
+        (entry.scope === undefined || entry.scope === guidance.scope) &&
+        entry.mark > guidance.declared &&
+        entry.mark <= guidance.latest,
+    );
+    if (unread.length === 0) return undefined;
+    const kept = (guidance.stranded ?? []).filter(
+      (entry) => !unread.some((row) => row.row === entry.row),
+    );
+    const stranded = [...kept, ...unread.map(({ row, mark }) => ({ row, mark }))];
+    this.removeQueueMark(taskId, authorization);
+    for (const item of authorization.queued ?? []) this.removeQueueMark(taskId, item);
+    this.host.tasks.delivery.recordPermissionRecords(taskId, {
+      mergeAuthorization: {
+        ...authorization,
+        queueRemovals: this.pendingRemovals(taskId),
+        guidance: { ...guidance, stranded },
+      },
+    });
+    const newest = Math.max(...unread.map((entry) => entry.mark));
+    this.host.tasks.note(
+      taskId,
+      // i18n-exempt: a timeline note, English-only like the approval's other notes
+      `The captain's guidance (mark ${newest}) never reached its crewmate: the kept merge waits until the first mate puts it back on the task's lane.`,
+      { news: true, feed: true, data: { mergeGuidance: { stranded: newest } } },
+    );
+    return newest;
+  }
+
+  /**
+   * The first mate sends the task a message while rows the lane set aside
+   * hold its kept merge: each goes back on the lane, ahead of that message,
+   * through `putBack` under the next mark, which holds the merge as any new
+   * guidance does until the crewmate reads and declares it. A row no longer
+   * set aside (taken back, or gone with its lane) holds nothing more; one
+   * `putBack` keeps set aside still holds. Called in the transaction that
+   * records the first mate's message.
+   */
+  resendStranded(
+    taskId: string,
+    putBack: (row: number, mark: number, scope: string | undefined) => "back" | "kept" | "gone",
+  ): void {
+    const record = this.host.tasks.get(taskId);
+    const authorization = standingAuthorization(record?.delivery);
+    const guidance = authorization?.guidance;
+    if (!record || !authorization || !guidance?.stranded?.length) return;
+    let latest = guidance.latest;
+    const kept: typeof guidance.stranded = [];
+    const vacated = [...(guidance.vacated ?? [])];
+    for (const entry of [...guidance.stranded].sort((a, b) => a.row - b.row)) {
+      const outcome = putBack(entry.row, latest + 1, guidance.scope);
+      if (outcome === "back") {
+        latest += 1;
+        vacated.push(entry.mark);
+      } else if (outcome === "kept") kept.push(entry);
+    }
+    this.host.tasks.delivery.recordPermissionRecords(taskId, {
+      mergeAuthorization: {
+        ...authorization,
+        guidance: {
+          ...guidance,
+          latest,
+          at: this.host.now(),
+          stranded: kept.length > 0 ? kept : undefined,
+          vacated: vacated.length > 0 ? vacated : undefined,
+        },
+      },
+    });
+    if (latest > guidance.latest)
+      this.host.tasks.note(
+        taskId,
+        // i18n-exempt: a timeline note, English-only like the approval's other notes
+        `The captain's set-aside guidance went back on the task's lane (marks ${guidance.latest + 1}-${latest}): the kept merge waits until its crewmate declares them.`,
+        { news: true, data: { mergeGuidance: { resent: latest - guidance.latest } } },
+      );
+  }
+
+  /**
    * The guard a merge under the approval runs with: its candidate head and
    * pinned pull request, and the last look right before the request goes
    * out - the same approval, the same generation and head, the crewmate
@@ -718,6 +852,7 @@ export class KeptApproval {
     let sent: string | undefined;
     const guard: MergeGuard = {
       head,
+      approval: authorization.id,
       prNumber: authorization.target.prNumber,
       unattended,
       approvedAt: authorization.at,
@@ -731,10 +866,13 @@ export class KeptApproval {
       // spending the approval, read right before the last look (FI3-662).
       held: () => {
         const now = standingAuthorization(this.host.tasks.get(taskId)?.delivery);
-        const mark = now?.id === authorization.id ? outstandingGuidance(now) : undefined;
-        return mark === undefined
-          ? undefined
-          : `the captain's guidance (mark ${mark}) waits for its crewmate to declare its impact`;
+        const hold = now?.id === authorization.id ? this.guidanceHoldOf(taskId, now) : {};
+        return hold.pending !== undefined
+          ? `the captain's guidance (mark ${hold.pending}) waits for its crewmate to declare its impact`
+          : hold.setAside !== undefined
+            ? // i18n-exempt: served in the merge answer, stays English
+              `the captain's guidance (mark ${hold.setAside}) was set aside before its crewmate read it, and waits for the first mate's next message to put it back on its lane${hold.unfit === "bare" ? "; words of it longer than one order to a computer that runs work can carry stay set aside until the task runs on this computer" : hold.unfit === "context" ? "; words of it too long for the order that would carry them now stay set aside until that order fits, as a steer into a turn running there, a prompt with less beside them, a link that speaks a shorter spelling or this app's restart, which counts its orders from one again, can, or until the task runs on this computer" : ""}`
+            : undefined;
       },
       // The host's own merge queue took this version under this approval:
       // its place there is read before anything is sent again, and a
@@ -1002,7 +1140,13 @@ export class KeptApproval {
       const repo = fresh.repoId ? this.host.repos.get(fresh.repoId) : undefined;
       const dir = home ?? repo?.path ?? fresh.repoDir;
       if (!dir) return;
-      const reading = await read.call(this.host.workspace, dir, authorization.approvedHead);
+      const reading = await read.call(
+        this.host.workspace,
+        dir,
+        authorization.approvedHead,
+        undefined,
+        readingBasesOf(this.host.repos, fresh),
+      );
       if (!reading) return;
       const current = standingAuthorization(this.host.tasks.get(taskId)?.delivery);
       if (

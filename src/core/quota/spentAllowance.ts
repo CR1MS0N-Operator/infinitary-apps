@@ -136,23 +136,6 @@ export function spentAllowanceHold(
   return { cutOff };
 }
 
-export function sensedLeftOf(
-  snapshot: QuotaSnapshotView | null | undefined,
-  accountId: string,
-): number | undefined {
-  const view = snapshot?.providers.find((entry) => entry.accountId === accountId);
-  return view?.status === "ok" ? lowestLeft(view.windows) : undefined;
-}
-
-/** The account's room in its latest reading (`roomOf`); undefined before one. */
-export function sensedRoomOf(
-  snapshot: QuotaSnapshotView | null | undefined,
-  accountId: string,
-): SensedRoom | undefined {
-  const view = snapshot?.providers.find((entry) => entry.accountId === accountId);
-  return view?.status === "ok" ? roomOf(view.windows) : undefined;
-}
-
 /** What recording a cut-off on this Mac reaches (the vault, the pushed readings, the quota clock). */
 export type SpentAllowanceSeams = {
   providerOf(accountId: string): string | undefined;
@@ -201,4 +184,29 @@ export function recordCutOff(
     seams.refuse(accountId, { windowId: spent.window.id, resetsAt: spent.resetsAt, at: now });
     seams.refresh();
   }
+}
+
+/**
+ * Whether an allowance reader's reading holds an account after a 429 its
+ * hub sent (docs/quota.md, "An allowance reader"): only a reading the
+ * reader took at or after the refusal, that read, with a window that
+ * bounds the whole account at 0% left (a model's own weekly bounds only
+ * that model, as `roomOf` reads it) and its reset still ahead. The hold runs
+ * to the latest such reset, since the account serves again only once each
+ * spent window has. A reader that failed, timed out or printed no reading
+ * never holds: unknown is never zero.
+ */
+export function readerHold(
+  read: { at: number; check: { ok: true; windows: readonly QuotaWindowView[] } | { ok: false } },
+  refusedAt: number,
+  now: number,
+): { resetsAt: number } | undefined {
+  if (read.at < refusedAt || !read.check.ok) return undefined;
+  let resetsAt: number | undefined;
+  for (const window of classifyProviderWindows("claude", [...read.check.windows]).bounding) {
+    if (window.percentRemaining !== 0) continue;
+    if (window.resetsAtMs === undefined || window.resetsAtMs <= now) continue;
+    resetsAt = Math.max(resetsAt ?? 0, window.resetsAtMs);
+  }
+  return resetsAt === undefined ? undefined : { resetsAt };
 }

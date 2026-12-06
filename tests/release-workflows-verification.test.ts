@@ -1,11 +1,26 @@
 import { execFileSync, spawnSync } from "node:child_process";
-import { readdirSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { basename, join, posix } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it, vi } from "vitest";
+import {
+  JOURNEY_GROUPS,
+  JOURNEY_LANES,
+  MAIN_LANES,
+  selectLanes,
+  TEST_GROUPS,
+} from "../scripts/check-lanes.mjs";
 import { fileArgument, laneFiles } from "../scripts/journey-groups.ts";
 import { MAC_UNIT_FILES } from "../scripts/mac-unit-tests.ts";
+import {
+  alphaLanes,
+  alphaRanLanes,
+  alphaVerification,
+  type MainJob,
+  type MainRun,
+  verifyPartlyCoveredMain,
+} from "../scripts/main-alpha-proof.mjs";
 import vitestConfig from "../vitest.config";
 import { E2E_PROJECTS } from "./e2e/lanes.ts";
 import { MAC_ONLY_TAG } from "./e2e/tags.ts";
@@ -13,6 +28,7 @@ import { runJobNames } from "./helpers/ciJobNames";
 import {
   ciJobs,
   githubScript,
+  hookedClient,
   journeysRun,
   loadYamlFile,
   PUBLISHES,
@@ -82,7 +98,8 @@ describe("the signed channel workflow", () => {
     );
     // The whole browser project, in one group of one part.
     const everyBrowserFile = steps.findIndex(
-      ({ run }) => run === "pnpm test --project browser --shard=1/1",
+      ({ run }) =>
+        run === 'pnpm test --project browser --shard=1/1 2>&1 | tee "$RUNNER_TEMP/linux-tests.log"',
     );
     expect(chromium).toBeGreaterThanOrEqual(0);
     expect(everyBrowserFile).toBeGreaterThan(chromium);
@@ -155,10 +172,13 @@ describe("the signed channel workflow", () => {
       "resolve",
       "notes",
       "verify",
+      "read-mac-retry",
+      "mac-retry",
       "linux",
       "windows",
       "phone",
       "release",
+      "zip",
       "update",
       "signed-installer",
       "watch",
@@ -313,9 +333,15 @@ describe("the signed channel workflow", () => {
 
     // main.yml's call: no Linux journey, and on the Mac only the tagged tests beside every check.
     const main = loadYamlFile(".github/workflows/main.yml") as Workflow;
-    const checks = called(
-      Object.values(main.jobs).find((job) => job.uses?.endsWith("verify.yml"))?.with ?? {},
-    );
+    const mainCall =
+      Object.values(main.jobs).find((job) => job.uses?.endsWith("verify.yml"))?.with ?? {};
+    // A push main's sort sent to its full check names no lanes.
+    const checks = called({
+      ...mainCall,
+      lanes: workflowValue(String(mainCall.lanes), {
+        needs: { sort: { outputs: { kind: "full" } } },
+      }),
+    });
     expect(linuxJourneys(checks)).toBe(false);
     // The project's own Mac, or GitHub's Macs when the project names none,
     // where the parallel journeys are four jobs.
@@ -435,7 +461,9 @@ describe("the signed channel workflow", () => {
     );
     expect(linuxTests).toHaveLength(8);
     for (const run of linuxTests)
-      expect(run).toMatch(/^pnpm test( --project [\w-]+)+ --shard=\d+\/\d+$/);
+      expect(run).toMatch(
+        /^pnpm test( --project [\w-]+)+ --shard=\d+\/\d+ 2>&1 \| tee "\$RUNNER_TEMP\/linux-tests\.log"$/,
+      );
     const filters = execFileSync(process.execPath, ["scripts/mac-unit-tests.ts"], {
       cwd: root,
       encoding: "utf8",
@@ -482,10 +510,24 @@ describe("the signed channel workflow", () => {
   // INF-2074's sign-early, the captain's checked fix: "Build and sign an
   // alpha while its checks run, and publish only after they pass." The
   // signing job waits for the notes and the phone, never for a verify lane or the Linux packages; the update check, the
-  // record and publication wait for every check.
+  // record and publication wait for every check. The update check starts once
+  // the zip job found the signing job's zip, and that job waits for every check
+  // (the velocity review's fix 3, the captain's pick "start the update check
+  // from the zip").
   it("records and publishes only after full verification or explicitly inherited verification, never after a failed lane, and signs while the lanes run", () => {
     const signing = jobOf(release, "release");
+    const zip = jobOf(release, "zip");
     const update = jobOf(release, "update");
+    expect(update.needs).toEqual(["resolve", "zip"]);
+    for (const found of ["success", "failure", "cancelled", "skipped"])
+      expect(
+        workflowValue(update.if ?? "", {
+          needs: {
+            resolve: { result: "success", outputs: { verify_required: "true" } },
+            zip: { result: found },
+          },
+        }),
+      ).toBe(found === "success");
     const upload = jobOf(release, "upload");
     const publish = jobOf(release, "publish");
     expect(signing.needs).toEqual(["resolve", "notes", "phone"]);
@@ -515,7 +557,7 @@ describe("the signed channel workflow", () => {
         expect(workflowValue(signing.if ?? "", { needs })).toBe(
           required === "true" || required === "false",
         );
-        expect(workflowValue(update.if ?? "", { needs })).toBe(
+        expect(workflowValue(zip.if ?? "", { needs })).toBe(
           required === "true" && result === "success",
         );
         expect(workflowValue(upload.if ?? "", { needs })).toBe(verified);
@@ -531,13 +573,13 @@ describe("the signed channel workflow", () => {
           expect(workflowValue(signing.if ?? "", held)).toBe(
             required === "true" || required === "false",
           );
-          expect(workflowValue(update.if ?? "", held)).toBe(false);
+          expect(workflowValue(zip.if ?? "", held)).toBe(false);
           expect(workflowValue(upload.if ?? "", held)).toBe(false);
           expect(workflowValue(publish.if ?? "", held)).toBe(false);
         }
         // INF-1649: a release with no phone build that keeps changing things on it never signs.
         for (const phone of ["failure", "cancelled", "skipped"]) {
-          for (const job of [signing, update, upload, publish]) {
+          for (const job of [signing, zip, upload, publish]) {
             expect(
               workflowValue(job.if ?? "", {
                 needs: { ...needs, phone: { result: phone } },
@@ -547,7 +589,7 @@ describe("the signed channel workflow", () => {
         }
         // A release whose notes were not checked never signs, whatever else passed.
         for (const notes of ["failure", "cancelled", "skipped"]) {
-          for (const job of [signing, update, upload, publish]) {
+          for (const job of [signing, zip, upload, publish]) {
             expect(
               workflowValue(job.if ?? "", {
                 needs: { ...needs, notes: { result: notes } },
@@ -627,7 +669,10 @@ describe("the signed channel workflow", () => {
         needs: {
           resolve: { ...pass, outputs: { skip: "false", verify_required: "true", ...outputs } },
           ...Object.fromEntries(
-            ["notes", "verify", "linux", "phone", "release", "update"].map((id) => [id, pass]),
+            ["notes", "verify", "linux", "phone", "release", "zip", "update"].map((id) => [
+              id,
+              pass,
+            ]),
           ),
           // windows.yml's build, which lists the one round its check runs.
           build: { ...pass, outputs: { rounds: "[1]" } },
@@ -817,7 +862,7 @@ describe("the signed channel workflow", () => {
           summary,
         },
         {},
-        {
+        hookedClient({
           rest: {
             actions: {
               listWorkflowRuns: listRuns,
@@ -879,7 +924,7 @@ describe("the signed channel workflow", () => {
             expect(parameters.run_id).toBe(123);
             return jobs;
           },
-        },
+        }),
         { repo: { owner: "example", repo: "project" } },
         {
           env: {
@@ -918,5 +963,458 @@ describe("the signed channel workflow", () => {
         }),
       );
     }
+  });
+});
+
+// The plan the captain approved on INF-9670: an alpha ships only when every
+// lane passed on its exact files, in its batch's run on the first try, in
+// main's run, or in the alpha's own run. Batch run 47594742496 is the fixture:
+// it changed batch-checks.yml, and Browser tests (Linux) and App journeys
+// (Linux; serial group 2/6) passed only on its confirm.
+describe("an alpha from a push a batch partly covered", () => {
+  const release = loadYamlFile(".github/workflows/release.yml") as Workflow;
+  const verify = loadYamlFile(".github/workflows/verify.yml") as Workflow;
+  const journeys = loadYamlFile(".github/workflows/source-journeys.yml") as Workflow;
+  const { jobOf } = signedChannel(release, verify);
+  const requested = (lanes: string[]) =>
+    Object.fromEntries(
+      Object.entries(selectLanes(lanes)).map(([key, value]) => [key, JSON.stringify(value)]),
+    );
+  const recorded = JSON.parse(
+    readFileSync(join(root, "tests/fixtures/batch-runs/run-47594742496.json"), "utf8"),
+  ) as {
+    run: MainRun;
+    tree: string;
+    jobs: (MainJob & { id: number })[];
+    main: { sha: string; run_id: number };
+  };
+  const repository = "infinitary-labs/infinitary-apps";
+  const repo = { owner: "infinitary-labs", repo: "infinitary-apps" };
+  const source = recorded.main.sha;
+  const mainUrl = `https://github.com/${repository}/actions/runs/${recorded.main.run_id}`;
+  const pass = { result: "success" };
+
+  /** Main's run of the push, by the names main.yml gives its jobs, each passed, when its sort named `lanes`. */
+  const shownMain = new Map<string, string[]>();
+  const mainRun = (lanes: string[]) => {
+    const key = lanes.join(",");
+    const shown =
+      shownMain.get(key) ??
+      runJobNames("main.yml", {
+        github: { event_name: "push", sha: source },
+        needs: {
+          find: { outputs: { alphas: "[]", waited: "false" } },
+          sort: {
+            outputs: {
+              kind: "partial",
+              batch: String(recorded.run.id),
+              lanes: JSON.stringify(lanes.filter((lane) => lane !== "startup")),
+              startup: String(lanes.includes("startup")),
+            },
+          },
+          request: { outputs: requested(lanes.filter((lane) => lane !== "startup")) },
+        },
+      });
+    shownMain.set(key, shown);
+    const run = {
+      id: recorded.main.run_id,
+      run_attempt: 1,
+      path: ".github/workflows/main.yml",
+      event: "push",
+      head_branch: "main",
+      head_sha: source,
+      status: "completed",
+      conclusion: "success",
+      head_repository: { full_name: repository },
+      repository: { full_name: repository },
+      html_url: mainUrl,
+    };
+    const jobs = shown.map((name, index) => ({
+      id: index + 1,
+      name,
+      run_id: run.id,
+      run_attempt: 1,
+      head_sha: source,
+      status: "completed",
+      conclusion: "success",
+    }));
+    return { run, jobs };
+  };
+
+  it("lists the lanes the workflows run exactly as the lane catalog names them", () => {
+    // verify.yml's test groups when a call names no lanes, and the full suite's journey groups.
+    const tests = workflowValue(String(jobOf(verify, "linux-tests").strategy?.matrix?.include), {
+      inputs: { lanes: "" },
+    });
+    expect(tests).toEqual(TEST_GROUPS.map(({ lane: _lane, ...group }) => group));
+    const full = workflowValue(
+      String(jobOf(journeys, "source-desktop").strategy?.matrix?.include),
+      {
+        inputs: { suite: "full", groups: "" },
+      },
+    );
+    expect(full).toEqual(JOURNEY_GROUPS);
+    // A name no lane has runs nothing and fails instead.
+    expect(() => selectLanes(["browser", "brwoser"])).toThrow("verify.yml has no lane brwoser.");
+  });
+
+  it("proves main from the batch's first-try lanes and main's own, and leaves the alpha App journeys (Linux; serial group 2/6)", () => {
+    const { run, jobs } = mainRun(["browser"]);
+    const proof = verifyPartlyCoveredMain(
+      run,
+      jobs,
+      recorded.run,
+      recorded.jobs,
+      repository,
+      source,
+      recorded.tree,
+    );
+    expect(proof).toMatchObject({
+      source,
+      url: mainUrl,
+      batchUrl: recorded.run.html_url,
+      journeys: false,
+      missing: ["linux-serial-2"],
+    });
+    expect(proof.lanes.main).toEqual(["browser"]);
+    expect(proof.lanes.alpha).toEqual(["linux-serial-2"]);
+    expect(proof.lanes.batch).not.toContain("browser");
+    expect(proof.lanes.batch).toContain("parallel");
+    // A main run that did not rerun the lane its batch left is refused.
+    const none = mainRun([]);
+    expect(() =>
+      verifyPartlyCoveredMain(
+        none.run,
+        none.jobs,
+        recorded.run,
+        recorded.jobs,
+        repository,
+        source,
+        recorded.tree,
+      ),
+    ).toThrow(
+      `Neither batch run ${recorded.run.id} on its first try nor main's run passed browser.`,
+    );
+    // A batch run on other files proves nothing.
+    expect(() =>
+      verifyPartlyCoveredMain(
+        run,
+        jobs,
+        recorded.run,
+        recorded.jobs,
+        repository,
+        source,
+        "f".repeat(40),
+      ),
+    ).toThrow("The batch run swept other files than the alpha source.");
+  });
+
+  it("runs only the journey lanes main's proof left, beside signing, and records where every lane passed", async () => {
+    // The release's own proof step, reading the two runs from GitHub.
+    const { run, jobs } = mainRun(["browser"]);
+    const script = (jobOf(release, "resolve").steps ?? []).find(
+      (candidate) => candidate.id === "main-proof",
+    )?.with?.script;
+    const outputs: Record<string, string> = {};
+    const summaries: string[] = [];
+    const summary = {
+      addHeading: () => summary,
+      addRaw: (text: string) => (summaries.push(text), summary),
+      write: async () => {},
+    };
+    const listJobs = Symbol("jobs");
+    await githubScript(String(script), ["core", "github", "context", "process", "require"])(
+      {
+        setOutput: (name: string, value: string) => (outputs[name] = value),
+        info: () => {},
+        summary,
+      },
+      hookedClient({
+        rest: {
+          actions: {
+            listJobsForWorkflowRun: listJobs,
+            getWorkflowRun: async ({ run_id }: { run_id: number }) => ({
+              data: run_id === run.id ? run : recorded.run,
+            }),
+          },
+          git: { getCommit: async () => ({ data: { sha: source, tree: { sha: recorded.tree } } }) },
+        },
+        paginate: async (_method: symbol, parameters: { run_id: number }) =>
+          parameters.run_id === run.id ? jobs : recorded.jobs,
+      }),
+      { repo },
+      {
+        env: { MAIN_RUN: String(run.id), SOURCE: source, CHANNEL: "alpha", GITHUB_WORKSPACE: root },
+      },
+      createRequire(import.meta.url),
+    );
+    expect(outputs).toMatchObject({
+      source,
+      url: mainUrl,
+      journeys: "false",
+      journey_lanes: '["linux-serial-2"]',
+    });
+    expect(summaries[0]).toContain(`main's run ${mainUrl} passed browser`);
+
+    // The alpha's desktop checks run App journeys (Linux; serial group 2/6) alone.
+    const shown = runJobNames("release.yml", {
+      github: { event_name: "workflow_dispatch" },
+      inputs: {
+        channel: "alpha",
+        candidate: source,
+        main_run: String(run.id),
+        main_run_number: "130",
+      },
+      needs: {
+        resolve: {
+          ...pass,
+          outputs: { skip: "false", verify_required: "true", main_run: outputs.url!, ...outputs },
+        },
+        request: {
+          outputs: requested(JSON.parse(outputs.journey_lanes!)),
+        },
+        ...Object.fromEntries(
+          ["notes", "verify", "linux", "phone", "release", "zip", "update"].map((id) => [id, pass]),
+        ),
+        build: { ...pass, outputs: { rounds: "[1]" } },
+      },
+    }).filter((name) => name.startsWith("Automatic alpha · Desktop checks / "));
+    expect(shown).toEqual([
+      "Automatic alpha · Desktop checks / Automatic alpha · Check verification request",
+      "Automatic alpha · Desktop checks / Automatic alpha · Linux journeys / Automatic alpha · App journeys (Linux; serial group 2/6)",
+    ]);
+
+    // The release record names where each lane passed.
+    const record = (jobOf(release, "publish").steps ?? []).find(
+      (candidate) => candidate.name === "Summarize the publication",
+    );
+    const resolve = { outputs: { verify_required: "true", main_run: outputs.url!, ...outputs } };
+    expect(workflowValue(String(record?.env?.LANES), { needs: { resolve } })).toBe(
+      `linux-serial-2 (journey lanes batch run ${recorded.run.html_url} did not pass on its first try)`,
+    );
+    const omitted = String(workflowValue(String(record?.env?.OMITTED), { needs: { resolve } }));
+    expect(omitted).toMatch(
+      new RegExp(
+        `^linux-checks, mac, unit-1, .* passed in batch run ${recorded.run.html_url} on its first try; browser passed in rolling main ${mainUrl}; not repeated here$`,
+      ),
+    );
+  });
+
+  it("promotes such an alpha to stable only when its own run passed App journeys (Linux; serial group 2/6)", async () => {
+    const script = (jobOf(release, "resolve").steps ?? []).find(
+      (candidate) => candidate.id === "verification",
+    )?.with?.script;
+    const { run: main, jobs: mainJobs } = mainRun(["browser"]);
+    const alphaUrl = `https://github.com/${repository}/actions/runs/123`;
+    const promote = async (group: number) => {
+      const lead = "Automatic alpha · ";
+      const alphaJobs = [
+        `${lead}Desktop checks / ${lead}Check verification request`,
+        `${lead}Desktop checks / ${lead}Linux journeys / ${lead}App journeys (Linux; serial group ${group}/6)`,
+        `${lead}Published-alpha update check / ${lead}Apply published-alpha update (Mac; Apple silicon)`,
+      ].map((name, index) => ({
+        id: index + 1,
+        name,
+        run_id: 123,
+        run_attempt: 1,
+        status: "completed",
+        conclusion: "success",
+      }));
+      const outputs: Record<string, string> = {};
+      const failures: string[] = [];
+      const summary = { addHeading: () => summary, addRaw: () => summary, write: async () => {} };
+      const listRuns = Symbol("runs");
+      const listJobs = Symbol("jobs");
+      await githubScript(String(script), [
+        "core",
+        "exec",
+        "github",
+        "context",
+        "process",
+        "require",
+      ])(
+        {
+          setOutput: (name: string, value: string) => (outputs[name] = value),
+          setFailed: (message: string) => failures.push(message),
+          info: () => {},
+          summary,
+        },
+        {},
+        hookedClient({
+          rest: {
+            actions: {
+              listWorkflowRuns: listRuns,
+              listJobsForWorkflowRun: listJobs,
+              getWorkflowRun: async () => ({ data: recorded.run }),
+            },
+            git: {
+              getCommit: async () => ({ data: { sha: source, tree: { sha: recorded.tree } } }),
+            },
+          },
+          paginate: async (
+            method: symbol,
+            parameters: { workflow_id?: string; run_id?: number },
+          ) => {
+            if (method === listRuns)
+              return parameters.workflow_id === "main.yml"
+                ? [main]
+                : [
+                    {
+                      id: 123,
+                      run_number: 130,
+                      status: "completed",
+                      conclusion: "success",
+                      html_url: alphaUrl,
+                    },
+                  ];
+            if (parameters.run_id === main.id) return mainJobs;
+            if (parameters.run_id === recorded.run.id) return recorded.jobs;
+            return alphaJobs;
+          },
+        }),
+        { repo },
+        {
+          env: {
+            CHANNEL: "stable",
+            PROMOTED_FROM: "1.2.3-alpha.130",
+            SOURCE_COMMIT: source,
+            GITHUB_WORKSPACE: root,
+          },
+        },
+        createRequire(import.meta.url),
+      );
+      return { outputs, failures };
+    };
+    expect(await promote(2)).toEqual({
+      outputs: { required: "false", alpha_run: alphaUrl },
+      failures: [],
+    });
+    expect((await promote(3)).failures).toEqual([
+      `Alpha 1.2.3-alpha.130 cannot be promoted: neither its release run ${alphaUrl} nor the runs it reused passed linux-serial-2.`,
+    ]);
+  });
+
+  it("reads the journey lanes an alpha's own run passed", () => {
+    const alphaJobs = (lane: string) =>
+      [
+        "Automatic alpha · Desktop checks / Automatic alpha · Check verification request",
+        `Automatic alpha · Desktop checks / Automatic alpha · Linux journeys / Automatic alpha · App journeys (Linux; ${lane})`,
+      ].map((name) => ({ name, status: "completed", conclusion: "success" }));
+    // Alone it proves too little to promote; beside main's proof it stands.
+    expect(alphaVerification(alphaJobs("serial group 2/6"))).toBe(null);
+    expect(alphaRanLanes(alphaJobs("serial group 2/6"))).toBe(true);
+    expect([...alphaLanes(alphaJobs("serial group 2/6"))]).toEqual(["linux-serial-2"]);
+    expect([...alphaLanes(alphaJobs("serial group 3/6"))]).toEqual(["linux-serial-3"]);
+    // A failed lane refuses the alpha outright, beside one that passed.
+    const failed = [
+      ...alphaJobs("serial group 2/6"),
+      ...alphaJobs("serial group 3/6")
+        .slice(1)
+        .map((job) => ({ ...job, conclusion: "failure" })),
+    ];
+    expect(alphaRanLanes(failed)).toBe(false);
+  });
+
+  /**
+   * Bounded check of the rule over the lane catalog: every lane alone and
+   * every pair of lanes, in every state of the batch run's first try (passed,
+   * failed by one of its jobs, absent), main's run (passed or not run) and the alpha's run
+   * (passed or not run), every other lane passing in the batch on its first
+   * try. Whenever main's proof holds and the alpha's run passed every lane it
+   * left, each lane passed in one of the three runs; and every lane that did
+   * not is reported, never shipped.
+   */
+  it("ships an alpha only when every lane passed on its exact files in one of the three runs", () => {
+    const { run } = mainRun([]);
+    const lanes = [...MAIN_LANES, ...JOURNEY_LANES];
+    const batchName = (lane: string): string[] => {
+      const lead = "Merge batch · Batch checks / Merge batch · ";
+      const verifyLead = `${lead}Desktop checks / Merge batch · `;
+      const group = TEST_GROUPS.find((each) => each.lane === lane);
+      if (group)
+        return [
+          `${verifyLead}${group.shards > 1 ? `${group.tests} (Linux; group ${group.shard}/${group.shards})` : `${group.tests} (Linux)`}`,
+        ];
+      const journey = /^linux-(serial|parallel)-(\d)$/.exec(lane);
+      if (journey)
+        return [
+          `${verifyLead}Linux journeys / Merge batch · App journeys (Linux; ${journey[1]} group ${journey[2]}/6)`,
+        ];
+      return {
+        "linux-checks": [`${verifyLead}Code checks and build (Linux)`],
+        mac: [`${verifyLead}Native tests, replay and package (Mac)`],
+        parallel: [1, 2, 3, 4].map((n) => `${verifyLead}Parallel journeys (Mac; group ${n}/4)`),
+        "desktop-1": [`${verifyLead}Desktop journeys (Mac; group 1/2)`],
+        "desktop-2": [`${verifyLead}Desktop journeys (Mac; group 2/2)`],
+        startup: [`${lead}Linux startup / Merge batch · Automatic startup checks (Linux)`],
+      }[lane]!;
+    };
+    const passed = recorded.jobs.find((job) => job.name.includes("Batch passed (tree "))!;
+    type State = { batch: "passed" | "failed" | "absent"; main: boolean; alpha: boolean };
+    const states: State[] = (["passed", "failed", "absent"] as const).flatMap((batch) =>
+      [true, false].flatMap((main) => [true, false].map((alpha) => ({ batch, main, alpha }))),
+    );
+    let cases = 0;
+    const check = (chosen: Record<string, State>) => {
+      cases++;
+      const batchJobs: MainJob[] = [
+        passed,
+        ...lanes.flatMap((lane) => {
+          const state = chosen[lane]?.batch ?? "passed";
+          if (state === "absent") return [];
+          return batchName(lane).map((name, index) => ({
+            id: index,
+            head_sha: passed.head_sha,
+            name,
+            run_id: recorded.run.id,
+            run_attempt: 1,
+            status: "completed",
+            // A failed lane of several jobs fails by its first alone.
+            conclusion: state === "passed" || index > 0 ? "success" : "failure",
+          }));
+        }),
+      ];
+      // Main reruns what the sort names; here what the case says it passed.
+      const mainLanes = Object.entries(chosen)
+        .filter(([lane, state]) => state.main && MAIN_LANES.includes(lane))
+        .map(([lane]) => lane);
+      const main = mainRun(mainLanes);
+      let proof: { missing: string[] } | null = null;
+      try {
+        proof = verifyPartlyCoveredMain(
+          run,
+          main.jobs,
+          recorded.run,
+          batchJobs,
+          repository,
+          source,
+          recorded.tree,
+        );
+      } catch {
+        proof = null;
+      }
+      const alphaPassed = new Set(
+        Object.entries(chosen)
+          .filter(([, state]) => state.alpha)
+          .map(([lane]) => lane),
+      );
+      const ships = proof !== null && proof.missing.every((lane) => alphaPassed.has(lane));
+      // Worked out from the case alone: a lane passed if its batch first try
+      // passed, main reran it (a main lane), or the alpha ran it (a journey lane).
+      const passedSomewhere = (lane: string) => {
+        const state = chosen[lane] ?? { batch: "passed", main: false, alpha: false };
+        return (
+          state.batch === "passed" ||
+          (MAIN_LANES.includes(lane) && state.main) ||
+          (JOURNEY_LANES.includes(lane) && state.alpha)
+        );
+      };
+      expect(ships, JSON.stringify(chosen)).toBe(lanes.every(passedSomewhere));
+    };
+    for (const lane of lanes) for (const state of states) check({ [lane]: state });
+    for (const [index, first] of lanes.entries())
+      for (const second of lanes.slice(index + 1))
+        for (const a of states) for (const b of states) check({ [first]: a, [second]: b });
+    expect(cases).toBe(lanes.length * 12 + ((lanes.length * (lanes.length - 1)) / 2) * 144);
   });
 });

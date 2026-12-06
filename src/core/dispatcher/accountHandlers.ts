@@ -1,7 +1,8 @@
-import { isCustomApiProvider } from "@shared/customApi";
 import type { CoreInvokeChannel, InvokeRequest, InvokeResponse } from "@shared/ipc";
+import { isOneActiveProvider } from "@shared/providers";
+import { activateOneActiveAndMoveTasks } from "../accounts/oneActiveSwitch";
 import type { CoreServices } from "../coreServices";
-import type { CoreEventSink } from "../events";
+import { accountKeyOn } from "../placed/placedAccounts";
 
 type AccountHandlers = {
   [C in Extract<
@@ -10,7 +11,12 @@ type AccountHandlers = {
     | "inf:accounts:rename"
     | "inf:accounts:set-enabled"
     | "inf:accounts:keep-going"
+    | "inf:accounts:use-on"
     | "inf:accounts:pin"
+    | "inf:accounts:allowance-reader"
+    | "inf:accounts:allowance-reader-check"
+    | "inf:accounts:allowance-reader-offers"
+    | "inf:accounts:allowance-reader-offer"
   >]: (...args: InvokeRequest<C>) => Promise<InvokeResponse<C>> | InvokeResponse<C>;
 };
 
@@ -21,6 +27,8 @@ type AccountHandlers = {
  */
 export const CHANGES_THERE: Partial<Record<string, number>> = {
   "inf:accounts:keep-going": 2,
+  "inf:accounts:allowance-reader": 2,
+  "inf:accounts:use-on": 2,
   "inf:accounts:use-saved-resets": 2,
   "inf:accounts:rename": 2,
   "inf:accounts:set-enabled": 2,
@@ -30,76 +38,62 @@ export const CHANGES_THERE: Partial<Record<string, number>> = {
 };
 
 /**
- * An account's own settings and its disconnect, on this Mac or, given a
- * computer that runs work, on that computer's own account (docs/helper.md,
- * "Its own sign-ins"). The core dispatcher validates requests and
- * authority before these calls.
+ * An account's own settings and its disconnect, on the computer that holds
+ * it: this Mac's own, or a computer that runs work's own (docs/helper.md,
+ * "Its own sign-ins"), each through the computer port. The core dispatcher
+ * validates requests and authority before these calls.
  */
-export function accountHandlers(services: CoreServices, emit: CoreEventSink): AccountHandlers {
+export function accountHandlers(services: CoreServices): AccountHandlers {
+  const at = (deviceId: string | undefined) => services.computerPort.at(deviceId ?? null).signIns;
   return {
     "inf:accounts:remove": async (accountId, deviceId) => {
-      // A computer that runs work's own account is signed out there.
-      if (deviceId) return services.deviceSignIns.signOut(deviceId, accountId);
-      const removed = services.vault.get(accountId);
-      const custom = isCustomApiProvider(removed?.providerId ?? "");
-      if (custom) {
-        services.vault.customClose(accountId);
-        await services.firstmate.disconnectAccount(accountId);
-        await services.supervisor.sessions.disconnectAccount(accountId);
-      }
-      await services.vault.remove(accountId);
-      services.servedModels.forget(accountId);
-      if (custom && removed) {
-        services.slots.forgetProvider(removed.providerId);
-        const routing = services.settings.getRoutingSettings();
-        services.settings.setRoutingSettings({
-          ...routing,
-          pins: routing.pins.filter((pin) => pin.provider !== removed.providerId),
-        });
-      }
-      emit("inf:models:changed", { ok: true });
-      // A removed flagship un-pins; the agent re-derives at the next idle
-      // boundary and announces the move.
-      if (!custom && services.settings.getFirstmateAccount() === accountId) {
-        services.settings.setFirstmateAccount(null);
-      }
-      services.firstRun.reconcile();
+      await at(deviceId).set({ kind: "remove", accountId });
       return { ok: true as const };
     },
-
     "inf:accounts:rename": async (accountId, label, deviceId) => {
-      if (deviceId)
-        return services.deviceSignIns.setAccount(deviceId, { kind: "rename", accountId, label });
-      services.vault.rename(accountId, label);
-      emit("inf:models:changed", { ok: true });
+      await at(deviceId).set({ kind: "rename", accountId, label });
       return { ok: true as const };
     },
-
     "inf:accounts:set-enabled": async (accountId, enabled, deviceId) => {
-      if (deviceId)
-        return services.deviceSignIns.setAccount(deviceId, {
-          kind: "set-enabled",
-          accountId,
-          enabled,
-        });
-      services.vault.setEnabled(accountId, enabled);
-      if (enabled && isCustomApiProvider(services.vault.get(accountId)?.providerId ?? ""))
-        await services.vault.runtimeFor(accountId);
-      if (enabled) void services.servedModels.refresh(accountId);
-      services.firstRun.reconcile();
-      emit("inf:models:changed", { ok: true });
+      await at(deviceId).set({ kind: "set-enabled", accountId, enabled });
       return { ok: true as const };
     },
-
     "inf:accounts:keep-going": async (accountId, on, deviceId) => {
       await services.setKeepGoingOnCredits(accountId, on, deviceId);
       return { ok: true as const };
     },
-
+    "inf:accounts:allowance-reader": async (accountId, command, deviceId) => {
+      await at(deviceId).set({ kind: "allowance-reader", accountId, command });
+      return { ok: true as const };
+    },
+    "inf:accounts:allowance-reader-check": (command, deviceId) => at(deviceId).checkReader(command),
+    "inf:accounts:use-on": async (accountId, projects, deviceId) => {
+      await at(deviceId).set({ kind: "use-on", accountId, projects });
+      return { ok: true as const };
+    },
+    "inf:accounts:allowance-reader-offers": () => services.settings.allowanceReaderOffers(),
+    "inf:accounts:allowance-reader-offer": (accountId, state) => {
+      services.settings.setAllowanceReaderOffer(accountId, state, Date.now());
+      return { ok: true as const };
+    },
     "inf:accounts:pin": async (providerId, accountId, deviceId) => {
-      if (deviceId)
-        return services.deviceSignIns.setAccount(deviceId, { kind: "pin", providerId, accountId });
-      services.vault.setPin(providerId, accountId);
+      if (accountId !== null && isOneActiveProvider(providerId)) {
+        const computer = deviceId ?? null;
+        await activateOneActiveAndMoveTasks({
+          toAccountKey: accountKeyOn(computer, accountId),
+          providerId,
+          port: services.computerPort,
+          settings: services.settings,
+          firstmate: services.firstmate,
+          tasks: services.tasks,
+          boundAccount: (taskId) => services.supervisor.boundAccount(taskId),
+          switchAccount: (taskId, toKey, opts) =>
+            services.supervisor.moves.switchAccount(taskId, toKey, opts),
+          broadcastEvent: services.broadcastEvent,
+        });
+        return { ok: true as const };
+      }
+      await at(deviceId).set({ kind: "pin", providerId, accountId });
       return { ok: true as const };
     },
   };

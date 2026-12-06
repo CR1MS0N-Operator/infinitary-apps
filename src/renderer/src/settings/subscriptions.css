@@ -32,6 +32,29 @@
   opacity: 0.55;
 }
 
+/* The row or Add account foot a sign-in card landed on: the accent tint and
+   a 2px accent edge on its leading side, as a selected Settings tab marks
+   itself, until focus or a press leaves it. Box-shadow keeps the grid still. */
+.fm-subs-row[data-arrived],
+.fm-subs-add[data-arrived] {
+  background: var(--accent-dim);
+  box-shadow: inset 2px 0 0 var(--accent);
+}
+
+[dir="rtl"] .fm-subs-row[data-arrived],
+[dir="rtl"] .fm-subs-add[data-arrived] {
+  box-shadow: inset -2px 0 0 var(--accent);
+}
+
+/* What a landed sign-in waits for: its computer's words, then Cancel. */
+.fm-arrival-wait {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+  color: var(--fg-2);
+}
+
 .fm-subs-dot {
   display: inline-flex;
   align-items: center;
@@ -112,6 +135,29 @@
   color: var(--danger);
 }
 
+/* Check for new models' line under its row (docs/model-lists.md, "Checking
+   one account now"): indented to the account's name, as the row's own facts
+   read, and only a failure takes a warning color. */
+.fm-subs-model-check {
+  padding-block: 0 9px;
+  padding-inline: calc(var(--space-4) + 6px + 14px + 112px + 14px) var(--space-4);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  color: var(--fg-3);
+  overflow-wrap: anywhere;
+}
+
+.fm-subs-model-check:is(
+  [data-outcome="busy"],
+  [data-outcome="signed-out"],
+  [data-outcome="timed-out"],
+  [data-outcome="missing"],
+  [data-outcome="failed"],
+  [data-outcome="refused"]
+) {
+  color: var(--warn);
+}
+
 .fm-subs-verdict {
   font-family: var(--font-mono);
   font-size: var(--text-xs);
@@ -148,6 +194,9 @@
 /* A cramped column: dot · identity · kebab, the meter flow underneath, and
    the provider name joins the label ("Codex · Personal"). */
 @container (max-width: 640px) {
+  .fm-subs-model-check {
+    padding-inline-start: calc(var(--space-4) + 6px + 14px);
+  }
   .fm-subs-row {
     grid-template-columns: 6px minmax(0, 1fr) 28px;
     grid-template-areas:

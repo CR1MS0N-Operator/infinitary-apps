@@ -748,4 +748,32 @@ describe("the typed wake envelope (the primitives review, P3)", () => {
       expect(inbox.woken("t1", stillDownOnce(0))).toBe(false);
     });
   });
+
+  // INF-9428's captain pick: changeSeq() bumps synchronously on every inbox write, and
+  // allFor / recipientsWithRows return accurate undelivered rows via cached statements.
+  it("bumps changeSeq synchronously on inbox writes and reads undelivered rows with cached statements", () => {
+    const { db, inbox } = setup();
+    const seq0 = inbox.changeSeq();
+    const id1 = inbox.enqueue("task-a", "first");
+    const seq1 = inbox.changeSeq();
+    expect(seq1).toBeGreaterThan(seq0);
+    const id2 = inbox.enqueue("task-b", "second");
+    expect(inbox.changeSeq()).toBeGreaterThan(seq1);
+
+    expect(inbox.recipientsWithRows().sort()).toEqual(["task-a", "task-b"]);
+    expect(inbox.allFor("task-a").map((row) => row.id)).toEqual([id1]);
+    expect(inbox.allFor("task-b").map((row) => row.id)).toEqual([id2]);
+
+    const seqBeforeDeliver = inbox.changeSeq();
+    inbox.markDelivered([id1]);
+    expect(inbox.changeSeq()).toBeGreaterThan(seqBeforeDeliver);
+    expect(inbox.recipientsWithRows()).toEqual(["task-b"]);
+    expect(inbox.allFor("task-a")).toEqual([]);
+
+    const seqBeforeAck = inbox.changeSeq();
+    inbox.ack([id2]);
+    expect(inbox.changeSeq()).toBeGreaterThan(seqBeforeAck);
+    expect(inbox.recipientsWithRows()).toEqual([]);
+    db.close();
+  });
 });

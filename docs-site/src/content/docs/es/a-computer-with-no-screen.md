@@ -1,5 +1,29 @@
 ---
-source: 6298f79a1d1c8bf2
+source:
+  start:
+    "989446edf4bba757"
+  "#what-you-need":
+    "d78ccea7d31cbdb1"
+  "#1-install-infinitary":
+    "a8986359157edc55"
+  "#2-start-it":
+    "06c78753821318b5"
+  "#3-let-your-other-computer-in":
+    "c72bf6daf023e320"
+  "#4-make-a-link":
+    "fc29f647be5f206e"
+  "#5-join-from-your-other-computer":
+    "f6f020334a5a6d56"
+  "#6-connect-a-subscription":
+    "303332e2e33e7a8c"
+  "#if-your-other-computer-already-has-a-first-mate":
+    "aea009c1af082418"
+  "#update-it":
+    "46c844f4a66cc1c1"
+  "#stop-it":
+    "410b23e22dddaa67"
+  "#when-something-goes-wrong":
+    "c13851b777e93360"
 title: Una computadora sin pantalla
 description: Inicia Infinitary con un comando en un servidor Linux u otra computadora frente a la que no se sienta nadie, para que tu primer oficial viva ahí, y contrólalo desde tu Mac, tu computadora Linux o tu PC con Windows.
 ---
@@ -19,7 +43,7 @@ Son cuatro pasos en la computadora sin pantalla y luego dos en tu otra computado
 
 ## Lo que necesitas {#what-you-need}
 
-- **Una computadora Linux con procesador x64 y systemd**, como Ubuntu o Fedora.
+- **Una computadora Linux con procesador x64 o ARM64 y systemd**, como Ubuntu o Fedora.
   En Ubuntu 24.04 o 26.04 y en Fedora, el paquete trae todo lo demás que Infinitary necesita ahí.
 - **Una cuenta normal ahí, no root.**
   Inicia sesión en esa cuenta por SSH para cada paso de abajo.
@@ -46,7 +70,7 @@ sudo apt install ./infinitary-*.deb
 En Fedora, instala el .rpm de la misma forma, con `sudo dnf install ./infinitary-*.rpm`.
 El paquete también instala git y Xvfb, que Infinitary necesita para ejecutarse ahí.
 
-En otro sistema Linux x64, descarga el AppImage y permite que se ejecute con `chmod +x`.
+En otro sistema Linux x64 o ARM64, descarga el AppImage y permite que se ejecute con `chmod +x`.
 Necesita git, Xvfb y FUSE 2 instalados, y bibliotecas que tiene un escritorio y que a un servidor suelen faltarle, como GTK 3.
 Donde esta página dice `infinitary`, escribe en su lugar la ruta del archivo AppImage.
 

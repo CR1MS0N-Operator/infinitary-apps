@@ -113,13 +113,13 @@ describe("the signed channel workflow", () => {
     const noteSteps = notes.steps ?? [];
     // Declarations only, with no secret and no install: node's type stripping.
     expect(JSON.stringify(notes)).not.toContain("secrets.");
-    // The captain asked for release notes to wait until the phone check passes.
-    expect(notes.needs).toEqual(["resolve", "phone"]);
+    // The velocity review's fix 3, the captain's pick "check release notes
+    // beside the phone check": the notes wait for nothing but the resolve job,
+    // and every job that builds or publishes waits for both.
+    expect(notes.needs).toBe("resolve");
     expect(notes.if).not.toContain("always()");
-    expect(noteSteps[0]).toMatchObject({
-      uses: expect.stringMatching(/^actions\/checkout@[0-9a-f]{40}$/),
-      with: { "fetch-depth": 0 },
-    });
+    // Its source checkout fetches the history it walks (tests/release-checkouts.test.ts).
+    expect(noteSteps[0]?.name).toBe("Check out the source commit with main and the release tags");
     const check = noteSteps.find(
       (candidate) => candidate.name === "Check the notes cover this release",
     );
@@ -222,8 +222,8 @@ describe("the signed channel workflow", () => {
     ]) {
       expect(partOf(name), name).toContain("matrix.part == 'catalog'");
     }
-    // Both parts walk the history themselves and name themselves apart.
-    expect(steps[0]).toMatchObject({ with: { "fetch-depth": 0 } });
+    // Both parts check out the history themselves and name themselves apart.
+    expect(steps[0]?.id).toBe("checkout");
     const names = ["check", "catalog"].map((part) =>
       workflowString((notes as { name?: string }).name as string, {
         needs: { resolve: { outputs: { trigger: "Requested alpha" } } },

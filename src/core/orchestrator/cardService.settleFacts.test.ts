@@ -183,4 +183,99 @@ describe("a merge card's facts", () => {
     );
     cards.dispose();
   });
+
+  // Issue #619: two open merge cards on the same task targeting different PRs
+  // must not share one cached strip in projectedFact.
+  it("keys the projectedFact cache by target as well as task and part (issue #619)", () => {
+    const { tasks, cardStore, make } = setup();
+    seedTask(tasks, { id: "t1", title: "Two pull requests", status: "idle" });
+    const calls: (number | undefined)[] = [];
+    const cards = make(undefined, undefined, {
+      settleFacts: (_taskId, _part, target) => {
+        calls.push(target?.prNumber);
+        return `${SETTLE_FACTS_OPEN}<span>pr-${target?.prNumber ?? "current"}</span></div>`;
+      },
+    });
+    const rev8 = {
+      id: "rev-8",
+      kind: "github" as const,
+      host: "github.com",
+      owner: "o",
+      name: "r",
+      number: 8,
+      headSha: "head0008",
+      base: "main",
+      branch: "fm/task-next",
+      method: "squash" as const,
+      title: "Second PR",
+      at: 2000,
+    };
+    seedDelivery(tasks, "t1", {
+      prNumber: 8,
+      headSha: "head0008",
+      checkTarget: rev8,
+      mergeReviews: [rev8],
+    });
+    const id1 = cards.emitCrewmateCard(
+      "t1",
+      { ...completion, id: "pr-7", title: "PR 7 ready" },
+      "Two pull requests",
+      "model",
+    );
+    const id2 = cards.emitCrewmateCard(
+      "t1",
+      {
+        id: "pr-8",
+        title: "PR 8 ready",
+        body: "<p>Second PR.</p>",
+        actions: [
+          {
+            id: "merge",
+            label: "Merge",
+            default: true,
+            effect: { kind: "merge", review: "rev-8", after: "continue" },
+          },
+        ],
+      },
+      "Two pull requests",
+      "model",
+    );
+    cards.closeOut({ kind: "crewmate", taskId: "t1" }, "report");
+    const offer1 = cards.get(id1)?.offerId ?? "";
+    const offer2 = cards.get(id2)?.offerId ?? "";
+    seedDelivery(tasks, "t1", {
+      prNumber: 8,
+      headSha: "head0008",
+      checkTarget: rev8,
+      mergeReviews: [rev8],
+      completionOffers: [
+        {
+          cardId: id1,
+          offerId: offer1,
+          headSha: "head0007",
+          shownFor: 7,
+          prNumber: 7,
+          at: 1000,
+        },
+        {
+          cardId: id2,
+          offerId: offer2,
+          headSha: "head0008",
+          shownFor: 8,
+          prNumber: 8,
+          at: 2000,
+        },
+      ],
+    });
+    calls.length = 0;
+    cards.refreshSettleFacts(["t1"]);
+    expect(calls).toEqual([7, 8]);
+    expect(cards.get(id1)?.body).toContain("pr-7");
+    expect(cards.get(id1)?.body).not.toContain("pr-8");
+    expect(cards.get(id2)?.body).toContain("pr-8");
+    expect(cards.get(id2)?.body).not.toContain("pr-7");
+    expect(cardStore.get(id1)?.body).toContain("pr-7");
+    expect(cardStore.get(id2)?.body).toContain("pr-8");
+    cards.dispose();
+  });
 });

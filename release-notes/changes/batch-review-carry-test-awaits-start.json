@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "batch-review-carry-test-awaits-start",
+      "reason": "Test only: the review-carry tests now wait for each review they start, so no start writes into a test folder after the folder is removed; nothing in the app changes."
+    }
+  ]
+}

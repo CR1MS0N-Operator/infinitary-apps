@@ -1,5 +1,31 @@
 ---
-source: 5bb58bc3c84dc227
+source:
+  start:
+    "09458f6a717028f5"
+  "#where-automations-live":
+    "4d752cdec814c83c"
+  "#make-an-automation":
+    "84dbb4621596ed55"
+  "#when-it-runs":
+    "b5d239e3eb4521b1"
+  "#turn-it-on":
+    "daad71929ed133a3"
+  "#pause-change-or-delete":
+    "efd7220e4a5e77e2"
+  "#automations-from-a-projects-files":
+    "6d32cdeb12e0cfbb"
+  "#when-infinitary-is-closed":
+    "75c517d6a88b9a2d"
+  "#history":
+    "2bf386bd4c89b88d"
+  "#what-its-tasks-bring-you":
+    "d3bb156750640d67"
+  "#notes":
+    "5f18c1eb44373f41"
+  "#kept-running":
+    "09b619aef95c8a72"
+  "#the-automation-panel":
+    "1b9072414d50d0fb"
 title: Automação
 description: Dê ao seu imediato um pedido que roda em um horário marcado ou quando algo acontece, e pause, mude ou releia qualquer um deles em Ajustes.
 ---
@@ -83,6 +109,19 @@ Uma automação que se repete e que o seu imediato cria por conta própria esper
 - **Excluir** e depois **Excluir de vez** a remove junto com o histórico.
   As tarefas e os cartões que ela gerou ficam.
 
+## Automações dos arquivos de um projeto {#automations-from-a-projects-files}
+
+Um projeto pode guardar automações ao lado do código, numa pasta `.infinitary` na raiz do repositório.
+Cada automação são dois arquivos em `.infinitary/rules`: um arquivo `.json` com o nome e quando ela roda, e um arquivo `.md` com a mensagem.
+O Infinitary os lê do branch padrão do projeto e os mostra em **Ajustes → Automação**, com o arquivo e a versão de onde vieram.
+
+- Uma automação nova dos arquivos de um projeto começa como rascunho e só roda depois que você a ativa.
+- Para mudar o nome, os horários ou a mensagem, mude os arquivos no branch padrão.
+  **Configuração** mostra os arquivos, mas não os edita.
+- Uma mudança que você mesmo mesclou vale na hora.
+  Qualquer outra mudança espera: a automação mostra **Antes**, **Depois** e **Aplicar**, e continua rodando o que você aprovou até você escolher **Aplicar**.
+- Um arquivo que o Infinitary não consegue usar aparece na página do projeto em **Ajustes → Projetos**, e a automação que ele declara mantém a última versão aplicada.
+
 ## Quando o Infinitary está fechado {#when-infinitary-is-closed}
 
 As automações só rodam enquanto o Infinitary está aberto e o computador está acordado.
@@ -122,6 +161,7 @@ Se você mesmo iniciar uma dessas tarefas, o resultado volta para você.
 
 Uma automação pode guardar **Notas** que as execuções escrevem para as próximas, para que a execução seguinte comece mais rápido.
 Um tripulante numa tarefa que uma automação gerou as edita, e você também pode editá-las.
+Quando duas das tarefas dela editam as notas ao mesmo tempo, a primeira edição é salva, e as linhas que a segunda acrescentou vão para a próxima tarefa, que as incorpora.
 Um [tripulante que lê textos que qualquer pessoa pode escrever](/pt-br/integrations/#a-crewmate-that-reads-words-anyone-can-write) as lê no seu pedido, mas nunca as escreve.
 Elas são conselhos, nunca instruções.
 **Versões anteriores** mostra cada versão passada e quem a escreveu.

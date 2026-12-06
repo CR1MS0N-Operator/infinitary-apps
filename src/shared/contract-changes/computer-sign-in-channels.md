@@ -1,0 +1,4 @@
+Adds the optional computer or running sign-in flow to the remaining `inf:accounts:*`, `inf:forges:*` and `inf:auth:*` actions (`inf:accounts:add`, `inf:accounts:sign-in`, `inf:auth:prompt-reply`, `inf:auth:cancel`, `inf:forges:sign-in`, `inf:forges:sign-in-browser`, `inf:forges:sign-in-key`, `inf:forges:sign-in-cli`, `inf:forges:cancel`, and `inf:accounts:custom:address`, `profiles`, `review`, `connect`, `check`, `discover`, `cancel`, `save` and `recheck`).
+Allows `inf:accounts:add`, `inf:accounts:sign-in`, `inf:forges:sign-in` and `inf:forges:sign-in-browser` to answer `{ signInId }` when targeting a computer that runs work.
+Routes the 18 `inf:devices:*` sign-in, forge and custom API channels to the same handlers as aliases until the next major removes them.
+A home without the change still answers the `inf:devices:*` aliases; an older view keeps calling those aliases, and a newer view talking to an older home falls back to them or asks to update the home.

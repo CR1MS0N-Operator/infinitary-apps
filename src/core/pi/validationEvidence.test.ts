@@ -224,4 +224,37 @@ describe("INF-125 selected proof custody", () => {
       "is not a structurally valid PNG, JPEG or WebP",
     );
   });
+
+  // INF-9094 part 4: oversized selected text prints its byte count beside the 1 MB limit.
+  it("prints the selected text size beside the 1 MB limit for a single file and combined report", async () => {
+    const { root, input } = await fixture();
+    const oneOver = join(root.evidenceDir, "too-big.log");
+    await writeFile(oneOver, "a".repeat(1024 * 1024 + 17));
+    await expect(
+      keepValidationEvidence(
+        {
+          ...input,
+          evidence: [{ id: "big", path: oneOver, description: "Oversized single transcript" }],
+        },
+        root,
+      ),
+    ).rejects.toThrow("1,048,593 bytes, over the 1,048,576-byte (1 MB) limit");
+
+    const halfA = join(root.evidenceDir, "part-a.log");
+    const halfB = join(root.evidenceDir, "part-b.log");
+    await writeFile(halfA, "a".repeat(600_000));
+    await writeFile(halfB, "b".repeat(500_000));
+    await expect(
+      keepValidationEvidence(
+        {
+          ...input,
+          evidence: [
+            { id: "part-a", path: halfA, description: "First transcript" },
+            { id: "part-b", path: halfB, description: "Second transcript" },
+          ],
+        },
+        root,
+      ),
+    ).rejects.toThrow("1,100,000 bytes, over the 1,048,576-byte (1 MB) limit");
+  });
 });

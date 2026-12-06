@@ -1,0 +1,18 @@
+{
+  "entries": [
+    {
+      "id": "panels-reset-more-pick",
+      "kind": "fix",
+      "title": "Reset to defaults stays available after a More pick",
+      "body": "After you chose a panel from a full rail's More row and moved it back to its own place, Settings, Panels dimmed Reset to defaults, though the rail still kept that panel's header on screen first. The button now stays available while a reset would change anything saved, so it can clear the pick.",
+      "area": "settings",
+      "picture": {
+        "dark": "panels-reset-more-pick-dark.webp",
+        "light": "panels-reset-more-pick-light.webp",
+        "alt": "Settings, Panels with every clock panel in its default order and Reset to defaults available below the keys"
+      },
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

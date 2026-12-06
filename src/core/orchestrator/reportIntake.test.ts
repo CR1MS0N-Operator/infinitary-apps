@@ -181,7 +181,9 @@ describe("what a crewmate reports", () => {
         ],
       },
     });
-    expect(answer).toMatch(/^Validation plan recorded/);
+    expect(answer).toMatch(
+      /^Validation plan recorded at scenario revision 1 \(evidence revision 0\)\./,
+    );
     expect(
       local.tasks.get(local.taskId)?.delivery?.liveValidation?.scenarios.map((row) => row.id),
     ).toEqual(["count-press"]);

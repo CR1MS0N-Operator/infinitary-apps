@@ -1,20 +1,13 @@
-import {
-  closeSync,
-  mkdirSync,
-  openSync,
-  renameSync,
-  rmSync,
-  statSync,
-  writeFileSync,
-  writeSync,
-} from "node:fs";
+import { mkdirSync, renameSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { HERE } from "@shared/deviceNames";
 import type { InvokeRequest, WorkInvokeChannel } from "@shared/ipc";
+import { type FilePiece, writePiece } from "../files/pieces";
 import { isIntegrationAnswer } from "../integrations";
 import { cardMutationText } from "../orchestrator/cardMutationText";
 import { type AppPaths, crewmateCardPicturesDir, crewmateHandoverDir } from "../paths";
 import { keepContentFile } from "../pi/cardImages";
+import { answersInWords, argumentsOf, isToolChannel, slotOf } from "../session/toolCrossing";
 import { CardRefusedError, type DeclaredCardInput } from "../session/tools";
 import { sha256OfFile } from "../tasks/handoverFiles";
 import type { PlacedBrowserSink, PlacedHost } from "./crewMachines";
@@ -79,7 +72,6 @@ export async function answerCall(
       const { exit } = request as InvokeRequest<"inf:work:job-exit">[0];
       const host = reach.host();
       if (!host) throw new NotHeldHere(`${HERE.This} is still starting.`);
-      placed.ledger.begin(channel, request);
       host.jobExit(placed.task, { ...exit, ownerId: placed.task });
       return { ok: true };
     }
@@ -128,50 +120,6 @@ export async function answerCall(
       callbacks?.onCardRefused?.(refusal);
       return { ok: true };
     }
-    case "inf:work:close-card": {
-      const { cardId, reason } = request as InvokeRequest<"inf:work:close-card">[0];
-      const onCloseCard = callbacks?.onCloseCard ?? missing();
-      return { text: await onCloseCard({ cardId, ...(reason ? { reason } : {}) }) };
-    }
-    case "inf:work:followup": {
-      const { input } = request as InvokeRequest<"inf:work:followup">[0];
-      return { text: await (callbacks?.onFollowup ?? missing())(input) };
-    }
-    case "inf:work:start-program": {
-      const { input } = request as InvokeRequest<"inf:work:start-program">[0];
-      return { text: await (callbacks?.onStartProgram ?? missing())(input) };
-    }
-    case "inf:work:progress": {
-      const { text, plan } = request as InvokeRequest<"inf:work:progress">[0];
-      return { text: await (callbacks?.onProgress ?? missing())(text, plan) };
-    }
-    case "inf:work:report": {
-      const { text, summary, declared } = request as InvokeRequest<"inf:work:report">[0];
-      return { text: await (callbacks?.onReport ?? missing())(text, summary, declared) };
-    }
-    case "inf:work:reply": {
-      const { cardId, text, interim, answersMessage, signsOff, operationId, response } =
-        request as InvokeRequest<"inf:work:reply">[0];
-      return {
-        text: await (callbacks?.onReply ?? missing())({
-          cardId,
-          text,
-          ...(interim !== undefined ? { interim } : {}),
-          ...(answersMessage !== undefined ? { answersMessage } : {}),
-          ...(signsOff === true ? { signsOff } : {}),
-          ...(operationId ? { operationId } : {}),
-          ...(response ? { response } : {}),
-        }),
-      };
-    }
-    case "inf:work:revise-required-action": {
-      const { input } = request as InvokeRequest<"inf:work:revise-required-action">[0];
-      return { text: await (callbacks?.onReviseRequiredAction ?? missing())(input) };
-    }
-    case "inf:work:read-card": {
-      const { cardId } = request as InvokeRequest<"inf:work:read-card">[0];
-      return { text: await (callbacks?.onReadCard ?? missing())(cardId) };
-    }
     case "inf:work:speed-note": {
       const { model, selection } = request as InvokeRequest<"inf:work:speed-note">[0];
       callbacks?.onSpeed?.(model, selection);
@@ -181,53 +129,12 @@ export async function answerCall(
       const { model } = request as InvokeRequest<"inf:work:speed">[0];
       return (await callbacks?.requestedSpeed?.(model)) ?? "standard";
     }
-    case "inf:work:tasks": {
-      const { input } = request as InvokeRequest<"inf:work:tasks">[0];
-      return await (callbacks?.onQueryTasks ?? missing())(input);
-    }
-    case "inf:work:read-workflow": {
-      const { input } = request as InvokeRequest<"inf:work:read-workflow">[0];
-      return { text: await (callbacks?.onReadWorkflow ?? missing())(input) };
-    }
-    case "inf:work:github-read": {
-      const { input } = request as InvokeRequest<"inf:work:github-read">[0];
-      return { text: await (callbacks?.onGithubRead ?? missing())(input) };
-    }
-    case "inf:work:github-write": {
-      const { input } = request as InvokeRequest<"inf:work:github-write">[0];
-      return { text: await (callbacks?.onGithubWrite ?? missing())(input) };
-    }
-    case "inf:work:prepare-change": {
-      const { input } = request as InvokeRequest<"inf:work:prepare-change">[0];
-      return { text: await (callbacks?.onPrepareChange ?? missing())(input) };
-    }
-    case "inf:work:open-change": {
-      const { input } = request as InvokeRequest<"inf:work:open-change">[0];
-      return { text: await (callbacks?.onOpenChange ?? missing())(input) };
-    }
-    case "inf:work:show-merge-card": {
-      const { input } = request as InvokeRequest<"inf:work:show-merge-card">[0];
-      return { text: await (callbacks?.onShowMergeCard ?? missing())(input) };
-    }
     case "inf:work:check-change": {
       if (!reach.takesCheckDeclarations(placed.deviceId))
         return {
           text: "Update Infinitary on the work computer before it reads check facts and records check or repair declarations. No declaration was recorded.",
         };
-      const { input } = request as InvokeRequest<"inf:work:check-change">[0];
-      return { text: await (callbacks?.onCheckChange ?? missing())(input) };
-    }
-    case "inf:work:download-artifact": {
-      const { input } = request as InvokeRequest<"inf:work:download-artifact">[0];
-      return { text: await (callbacks?.onDownloadArtifact ?? missing())(input) };
-    }
-    case "inf:work:knowledge": {
-      const { input } = request as InvokeRequest<"inf:work:knowledge">[0];
-      return { text: await (callbacks?.knowledge ?? missing()).read(input) };
-    }
-    case "inf:work:record-knowledge": {
-      const { input } = request as InvokeRequest<"inf:work:record-knowledge">[0];
-      return { text: await (callbacks?.knowledge ?? missing()).record(input) };
+      break;
     }
     // The integrations command there, answered by this Mac's own integrations under the task's rules.
     case "inf:work:integrations": {
@@ -282,8 +189,12 @@ export async function answerCall(
       return await (callbacks?.files ?? missing()).copy(input.target);
     }
     default:
-      throw new Error(`${channel} is not a request ${HERE.this} answers.`);
+      break;
   }
+  // Every other tool's request, answered by the callback its declaration names.
+  if (!isToolChannel(channel)) throw new Error(`${channel} is not a request ${HERE.this} answers.`);
+  const answer = await (slotOf(callbacks, channel) ?? missing())(...argumentsOf(channel, request));
+  return answersInWords(channel) ? { text: answer } : answer;
 }
 
 /** A report a turn gave before this Mac restarted, given to the turn this Mac follows now. */
@@ -350,13 +261,13 @@ function typeface(
  * file; the last piece makes it the recording its poster names, so a card
  * never names one this Mac holds only part of.
  */
-function recordingPiece(
+async function recordingPiece(
   paths: AppPaths,
   task: string,
   request: InvokeRequest<"inf:work:media">[0],
-): { ok: true } {
+): Promise<{ ok: true }> {
   const { dir, file } = cardFile(paths, task, request, "recording");
-  const piece = writePiece(dir, file, request, "recording");
+  const piece = await receivePiece(dir, file, request, "recording");
   if (piece.last) renameSync(piece.partial, file);
   return { ok: true };
 }
@@ -374,7 +285,7 @@ async function handoverPiece(
 ): Promise<{ ok: true }> {
   const dir = crewmateHandoverDir(paths, task);
   const file = join(dir, request.file);
-  const piece = writePiece(dir, file, request, "handed file", { dir: 0o700, file: 0o600 });
+  const piece = await receivePiece(dir, file, request, "handed file", { dir: 0o700, file: 0o600 });
   if (!piece.last) return { ok: true };
   if (
     statSync(piece.partial).size !== request.size ||
@@ -389,29 +300,20 @@ async function handoverPiece(
 
 /**
  * One piece of a file sent in pieces, written at its offset in the file's
- * `.partial` beside it in `dir` (made new by the first piece, with `modes`
- * when given); answers whether it was the last, which the caller turns into
- * the file. A piece that runs past the file's size is refused before
- * anything is written.
+ * `.partial` beside it in `dir` (`writePiece`); the first piece starts the
+ * partial over, made with `modes` when given. Answers whether the file is
+ * whole, which the caller turns into the file.
  */
-function writePiece(
+async function receivePiece(
   dir: string,
   file: string,
-  request: { data: string; offset: number; size: number },
+  request: FilePiece,
   what: string,
   modes?: { dir: number; file: number },
-): { partial: string; last: boolean } {
-  const piece = Buffer.from(request.data, "base64");
-  if (request.offset + piece.length > request.size)
-    throw new Error(`That piece runs past the ${what}'s end.`);
+): Promise<{ partial: string; last: boolean }> {
   mkdirSync(dir, { recursive: true, ...(modes ? { mode: modes.dir } : {}) });
   const partial = `${file}.partial`;
-  const flags = request.offset === 0 ? "w" : "r+";
-  const handle = modes ? openSync(partial, flags, modes.file) : openSync(partial, flags);
-  try {
-    writeSync(handle, piece, 0, piece.length, request.offset);
-  } finally {
-    closeSync(handle);
-  }
-  return { partial, last: request.offset + piece.length === request.size };
+  if (request.offset === 0) rmSync(partial, { force: true });
+  const { complete } = await writePiece(partial, request, what, modes?.file);
+  return { partial, last: complete };
 }

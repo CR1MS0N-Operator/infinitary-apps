@@ -1,7 +1,9 @@
 import { compareSemver } from "@shared/semver";
 import { describe, expect, it } from "vitest";
 import { declaredStepOnly } from "../../../tests/helpers/olderCask";
+import { BUILDS_FILE, parseBuilds } from "./releaseBuilds";
 import {
+  advanceBuilds,
   advanceUpdateTargets,
   alphaActivationProblem,
   BUNDLE_ID,
@@ -821,5 +823,46 @@ describe("Firstmate 3000's casks after the old-cask switch", () => {
     expect(
       parseUpdateTargets(JSON.parse(result.files["firstmate-3000-updates.json"] ?? "")),
     ).toBeNull();
+  });
+
+  // INF-9050 part arm64-publish: infinitary-builds.json carries linux -> arm64
+  // beside linux -> x64 and enforces channel-neutral byte agreement on both chips.
+  it("writes linux x64 and arm64 builds into infinitary-builds.json and enforces arm64 channel agreement", () => {
+    const version = "0.8.15";
+    const x64Deb = { asset: `infinitary-${version}-linux-amd64.deb`, sha256: SHA_A };
+    const arm64Deb = { asset: `infinitary-${version}-linux-arm64.deb`, sha256: SHA_B };
+    const arm64Rpm = { asset: `infinitary-${version}-linux-aarch64.rpm`, sha256: SHA_B };
+    const arm64AppImage = { asset: `infinitary-${version}-linux-arm64.AppImage`, sha256: SHA_B };
+    const linuxChannel = {
+      x64: { deb: x64Deb },
+      arm64: { deb: arm64Deb, rpm: arm64Rpm, appimage: arm64AppImage },
+    };
+    const result = tapFilesFor(
+      undefined,
+      publication("stable", version, { linux: { stable: linuxChannel, alpha: linuxChannel } }),
+      NOTICE,
+    );
+    const parsed = parseBuilds(JSON.parse(result.files[BUILDS_FILE] ?? "null"));
+    expect(parsed?.channels.stable?.systems.linux?.x64?.deb?.sha256).toBe(SHA_A);
+    expect(parsed?.channels.stable?.systems.linux?.arm64?.deb?.url).toContain(arm64Deb.asset);
+    expect(parsed?.channels.stable?.systems.linux?.arm64?.rpm?.url).toContain(arm64Rpm.asset);
+    expect(parsed?.channels.stable?.systems.linux?.arm64?.appimage?.url).toContain(
+      arm64AppImage.asset,
+    );
+    expect(parsed?.channels.alpha?.systems.linux?.arm64).toEqual(
+      parsed?.channels.stable?.systems.linux?.arm64,
+    );
+    // Disagreement on channel-neutral arm64 bytes between stable and alpha is refused.
+    const mismatch = publication("stable", version, {
+      linux: {
+        stable: linuxChannel,
+        alpha: {
+          ...linuxChannel,
+          arm64: { ...linuxChannel.arm64, deb: { ...arm64Deb, sha256: SHA_A } },
+        },
+      },
+    });
+    const advanced = advanceUpdateTargets(undefined, mismatch);
+    expect(() => advanceBuilds(undefined, advanced, mismatch)).toThrow(TapPublicationRefusal);
   });
 });

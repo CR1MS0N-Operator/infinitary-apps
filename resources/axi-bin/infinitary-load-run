@@ -130,6 +130,8 @@ if [ -r "/proc/$$/winpid" ]; then
 fi
 last=
 retryDelay=
+# Set once the crewmate was told the run waits, so its start is told too.
+queued=
 # The five-minute step of the wait last shown, so a long quiet wait still says how long it has waited.
 toldStep=
 while :; do
@@ -165,7 +167,7 @@ while :; do
     # Only the claim's typed interruption is recoverable. Keep this group and
     # its declaration; a late host reply cannot launch the payload from here.
     if [ "$failure" != CLAIM_UNAVAILABLE ]; then printf '%s\n' "$answer" >&2; exit "$code"; fi
-    if [ "$shown" != "$last" ]; then printf '%s\n' "$answer" >&2; last=$shown; fi
+    if [ "$shown" != "$last" ]; then printf '%s\n' "$answer" >&2; last=$shown; queued=1; fi
     if [ -n "$delay" ]; then retryDelay=$delay; fi
     # A first transport timeout has already waited out curl's bound and may
     # not yet have received the app's cadence. Later polls reuse that cadence.
@@ -179,6 +181,16 @@ while :; do
     running)
       [ -n "$hold" ] || invalid 'The app answered without the run’s hold.'
       if [ -n "${INFINITARY_LOAD_HOLD:-}" ]; then exec -- "$@"; fi
+      # A crewmate reading the last line would otherwise still see waiting and
+      # poll a run that already started, or even ended.
+      if [ -n "$queued" ]; then
+        case $waited in
+          ''|*[!0-9]*) printf 'state: running; the program starts now\n' >&2 ;;
+          0) printf 'state: running after less than a minute in line; the program starts now\n' >&2 ;;
+          1) printf 'state: running after 1 minute in line; the program starts now\n' >&2 ;;
+          *) printf 'state: running after %s minutes in line; the program starts now\n' "$waited" >&2 ;;
+        esac
+      fi
       export INFINITARY_LOAD_HOLD=$hold
       # Windows has no native supervisor or launch receipt: the program runs
       # in this job as this leader's child. Git Bash's exec of one of its own
@@ -196,6 +208,7 @@ while :; do
       if [ "$shown" != "$last" ]; then
         printf '%s\n' "$answer" >&2
         last=$shown
+        queued=1
         toldStep=$step
       elif [ -n "$step" ] && [ "$step" != "$toldStep" ]; then
         printf 'waitedMinutes: %s\n' "$waited" >&2

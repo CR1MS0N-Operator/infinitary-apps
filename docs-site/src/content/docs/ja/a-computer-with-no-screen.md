@@ -1,5 +1,29 @@
 ---
-source: 6298f79a1d1c8bf2
+source:
+  start:
+    "989446edf4bba757"
+  "#what-you-need":
+    "d78ccea7d31cbdb1"
+  "#1-install-infinitary":
+    "a8986359157edc55"
+  "#2-start-it":
+    "06c78753821318b5"
+  "#3-let-your-other-computer-in":
+    "c72bf6daf023e320"
+  "#4-make-a-link":
+    "fc29f647be5f206e"
+  "#5-join-from-your-other-computer":
+    "f6f020334a5a6d56"
+  "#6-connect-a-subscription":
+    "303332e2e33e7a8c"
+  "#if-your-other-computer-already-has-a-first-mate":
+    "aea009c1af082418"
+  "#update-it":
+    "46c844f4a66cc1c1"
+  "#stop-it":
+    "410b23e22dddaa67"
+  "#when-something-goes-wrong":
+    "c13851b777e93360"
 title: 画面のないコンピューター
 description: 誰も前に座らない Linux サーバーなどのコンピューターでコマンドから Infinitary を起動して一等航海士をそこに置き、Mac、Linux コンピューター、Windows PC から操作します。
 ---
@@ -19,7 +43,7 @@ description: 誰も前に座らない Linux サーバーなどのコンピュー
 
 ## 必要なもの {#what-you-need}
 
-- **x64 プロセッサーと systemd を備えた Linux コンピューター**（Ubuntu や Fedora など）。
+- **x64 または ARM64 プロセッサーと systemd を備えた Linux コンピューター**（Ubuntu や Fedora など）。
   Ubuntu 24.04 または 26.04 と Fedora では、Infinitary がそこで必要とするほかのものはすべてパッケージに含まれています。
 - **そのコンピューターの、root ではない通常のアカウント。**
   以下の各手順では、SSH でそのアカウントにログインします。
@@ -46,7 +70,7 @@ sudo apt install ./infinitary-*.deb
 Fedora では、同じように `sudo dnf install ./infinitary-*.rpm` で .rpm をインストールします。
 パッケージは、Infinitary がそこで動くのに必要な git と Xvfb もインストールします。
 
-そのほかの x64 Linux システムでは、AppImage をダウンロードし、`chmod +x` で実行を許可します。
+そのほかの x64 または ARM64 の Linux システムでは、AppImage をダウンロードし、`chmod +x` で実行を許可します。
 git、Xvfb、FUSE 2 がインストールされている必要があり、GTK 3 など、デスクトップにはあってもサーバーには入っていないことが多いライブラリも必要です。
 このページで `infinitary` と書かれているところでは、代わりに AppImage ファイルのパスを入力します。
 

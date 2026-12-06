@@ -15,9 +15,10 @@ import type { CardEvidence } from "./cardEvidence";
 import type { CardService } from "./cardService";
 import type { CardStage } from "./cardStage";
 import type { ReworkVerdict } from "./reworkHold";
-import type { MergeBehind } from "./settleCardFacts";
+import type { MergeBehind, SettleFactsTarget } from "./settleCardFacts";
 
-export type CardActor = "captain" | "firstmate" | "crewmate";
+/** Who resolved a card: `host` is the app's own choice under a Decision cards setting. */
+export type CardActor = "captain" | "firstmate" | "crewmate" | "host";
 type CardResponse = Parameters<AskEnding["captainResponded"]>[1];
 
 /**
@@ -55,7 +56,7 @@ export type CardServiceHost = {
     carried?: ChoiceCarriedRecord,
   ): boolean;
   /** The fact strip a settle card carries (an HTML fragment), as much of it as the card takes. */
-  settleFacts(taskId: string, part: TaskFactsPart): string | undefined;
+  settleFacts(taskId: string, part: TaskFactsPart, target?: SettleFactsTarget): string | undefined;
   /** The words a settle card's merge reads now, when the host names it; undefined leaves it. */
   mergeLabel?(card: Card): string | undefined;
   /** Whether a settle card offers Merge anyway beside its merge now (INF-1137 friction 6). */
@@ -115,6 +116,18 @@ export type CardServiceHost = {
    * close-out hold: a notice it answers may be taken back.
    */
   cardPlaced?: (card: Card) => void;
+  /**
+   * A crewmate's card first reached the stage: the app takes its choice when
+   * a Decision cards setting allows it (`CardActions.chooseAutomatically`),
+   * before any broadcast or phone push shows it. Whether it chose.
+   */
+  chooseAutomatically?: (card: Card) => boolean;
+  /**
+   * A crewmate's card on the stage was revised or came back after the
+   * captain's reply: Recommend defaults' untouched picks follow its newest
+   * recommendation (`CardActions.recommendAgain`).
+   */
+  recommendAgain?: (card: Card) => void;
   /** The app build every observation is stamped with (docs/card-evidence.md). */
   build?: string;
   /**

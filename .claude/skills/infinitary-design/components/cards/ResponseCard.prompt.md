@@ -42,15 +42,16 @@ The app sets it from the task's recorded shape, never the author and never the c
 ### The You asked line
 
 A card about one of the captain's messages carries the "You asked" line under its title and the revised line, `--space-2` below them, so every card about that message, from a plan to a merge, names what the captain asked (INF-1610).
-It reads "You asked · 9:10 AM" on its own line in the meta line's voice (`--font-mono` `--text-xs` `--fg-3`), then the captain's words without added quotation marks in regular-weight `--font-ui` `--text-sm` `--fg-2` (INF-1958, D Bubble).
-The words sit in the soft grey bubble used above the input: `--fg-1` at 8%, padding 3 px vertically and 10 px horizontally, corners 4/11/11/11 px clockwise from the top left, with `--space-1` between label and bubble.
-The bubble fits its words up to the available width; a message that was only pictures reads "A picture".
-The iPhone and iPad use the same label, unquoted regular-weight words and bubble treatment.
+It reads "You asked · 9:10 AM" in the meta line's voice (`--font-mono` `--text-xs` `--fg-3`), then the captain's words without added quotation marks in regular-weight `--font-ui` `--text-sm` `--fg-2` (INF-1958, D Bubble).
+The words sit in the soft grey bubble used above the input: `--fg-1` at 8%, padding 3 px vertically and 10 px horizontally, corners 4/11/11/11 px clockwise from the top left.
+On desktop the label and the bubble share one row, the bubble `--space-2` after the label on its baseline; the bubble moves under the label, `--space-1` below it, only when less than 240 px is left beside it, such as after a long "You chose on" label (#627).
+The bubble fits its words up to the room it has; a message that was only pictures reads "A picture".
+The iPhone and iPad use the same label, unquoted regular-weight words and bubble treatment, with the bubble on its own line under the label: their cards scroll as one page.
 The time has no leading zero (1:03 PM, not 01:03 PM), on this line and the revised line.
 It is the captain's local time of day, with the date in front when it was not today, as the revised line writes it.
 The app draws the line from the saved message the card's task leads to, never from the card's words, and work handed over to another task keeps the first message.
 The line says where the card's work came from, nearest first (INF-2326): "You asked" for the captain's message that filed or started it, "You chose on “card title”" for their card click, naming the card it was on, with the button's words and anything they wrote, "Run by an automation" for an automation, and "You said" for a message of theirs aimed at that work alone.
-Only the captain's own words sit in the bubble: an automation's name, and a task's title under "From INF-2081", sit without it in the same `--font-ui` `--text-sm` `--fg-2`.
+Only the captain's own words sit in the bubble: an automation's name, and a task's title under "From INF-2081", sit without it in the same `--font-ui` `--text-sm` `--fg-2`, beside the label by the same 240 px rule.
 A source on another task adds "· through 3 tasks" to the label, in its voice.
 A long message never fills the card: folded, its lines run together and are cut after two lines with an ellipsis.
 Only when the words are cut, the bubble itself is the control: click or tap it to open the whole message with its paragraphs as written, and again to fold it; no separate Show all or Show less link is drawn (INF-1963).
@@ -75,6 +76,9 @@ A decision whose author declared no way to say no carries the app's Decline, a q
 Every action closes the card: the captain asks for a revision by replying, so there is no Revise or Explain more button, no automatic Later and no Keep button - closing the card is keep.
 Keep `--space-3` above the action row so the body and buttons stay distinct.
 The choices are one non-wrapping group in a right-aligned wrapping row: when the card is too narrow for one row they move down together, and the default never sits alone on a row.
+On a card with its own field (not under an open thread's), when the queue group, Decline and the choices with Chat would not fit one row, the queue group and Decline move into the field's row after the field, `--space-3` apart and vertically centred, keeping their order and keys, and the choices with Chat take the action row alone (#627).
+They move only while the field keeps at least 280 px beside them, so the field's row keeps room for words (INF-9039); otherwise the footer wraps as above.
+The card decides from each group's own one-row width and the rows' widths, which the move changes none of, so the footer never flips back and forth; Tab still reaches the field, the count, Decline, the choices and Chat in that order.
 Each live footer choice shows its direct key inside the button, after its label on the same line, the button six pixels wider than its label alone. ⌘1 is always the default, so a person learns one key for the recommended step; ⌘2 through ⌘4 take the other buttons from the right edge leftward, quiet actions included, and a footer with no default starts ⌘1 at its rightmost button.
 The key is quiet mono at `--text-sm` in the button's own text color, set on the label's baseline near the button's right edge; the label moves left to make most of the room, the button widens by six pixels, and its height does not change (`Button.prompt.md`).
 A key too long for that room, such as Ctrl+1 on Linux, widens the button only by what it still needs.
@@ -85,12 +89,12 @@ Hints follow the installed keys and this computer's key words.
 Migration 73 removes saved non-closing actions from open cards and returns cards left streaming to ready.
 Every remaining footer action closes its card; changes come by reply.
 A decision may ask several questions in its body, each inside the section it is about and never gathered in one list at the end, as ordinary named form controls the author presents as it likes (a radio group, checkboxes, a select, a text field; the question worded in its `fieldset`'s `legend`, or a lone field's bound `<label>`; short, stable names and values; radio, checkbox and select questions arriving unpicked - a select opening on an empty `Choose` option - with the recommended input or option marked `data-inf-recommended`, while a text field keeps its prefilled text; `required` on a must-pick, a bound `<label>` per option; `docs/card-authoring.md` "Questions in the body").
-A pick never sends anything: the footer's queue group - the first thing in the action row, pushed left, `--font-mono` `--text-xs` `--fg-3`, `aria-live="polite"` - counts them as "1 to answer" while a required question lacks an answer, else "2 of 3 picked", then " · 2 defaults" for the skippable questions left untouched (INF-4425) and " · 1 changed" once an answer differs from the proposal, and is absent on a card whose body asks nothing.
-On a card whose body is not a preview the count is a stepper through the body's questions (INF-3963; `docs/keyboard.md` "Moving between a card's questions"): the count itself is a quiet button, unboxed in the same type, that goes to the next question with no answer, and from two questions on a 24-pixel ghost arrow sits on each side of it, previous to the left and next to the right, drawn with the card pager's stroke.
+A pick never sends anything: the footer's queue group - the first thing in the action row, pushed left (or beside the field, below), `--font-mono` `--text-xs` `--fg-3`, `aria-live="polite"` - counts them on every card, a preview included, as "1 to answer" while a required question lacks an answer, else "2 of 3 picked" (a preview's staged setting counting as picked), then " · 2 defaults" for the skippable questions left untouched (INF-4425) and " · 1 changed" once an answer differs from the proposal, and is absent on a card whose body asks nothing.
+When the frame reports reachable questions, the count is a stepper through them, whether the body is a preview or not (INF-3963; `docs/keyboard.md` "Moving between a card's questions"): the count itself is a quiet button, unboxed in the same type, that goes to the next question with no answer, and from two questions on a 24-pixel ghost arrow sits on each side of it, previous to the left and next to the right, drawn with the card pager's stroke.
 A pointer's step goes round past either end, brings the question into view with the revision highlight for a moment, and leaves focus where it was; the arrows' rest labels name their keys, ⌘J and ⇧⌘J. Only the default closing choice waits until every required question has an answer: it is muted (`--bg-2`, `--fg-3`, `--line-1`) but focusable, and click or Enter focuses the first unpicked question without sending.
 Other closing choices, and a saved card's ghost action, send what there is.
 Options marked `data-inf-recommended` get an app-drawn Recommended tag (`--accent`, `--accent-dim`, `--radius-pill`, `--font-mono`, `--text-xs`); a select gets a Recommended label below it, leaving its value untouched.
-On a question the captain may skip - not `required`, outside a preview - the same pill reads Default, the option a skip sends, and a select's label reads "Default:" (INF-4425).
+On a question the captain may skip - not `required`, on any card, a preview included (INF-8777) - the same pill reads Default, the option a skip sends, and a select's label reads "Default:" (INF-4425).
 While nothing in that question is picked, written in or changed, its Default radio or checkbox is drawn as a 13-pixel hollow ring in a 1.5px `--accent` stroke (a 3px-radius square for a checkbox); any pick in the question removes it, and a past card shows a skipped question's Default picked, as the answer it sent.
 An option marked `data-inf-current`, what the project does now (always offered on a review finding), gets an app-drawn As built tag: the same pill in outline only (`--fg-2` words, a 1px `--line-2` border, no fill), placed before Recommended when one option carries both; a select gets an "As built:" label below it.
 A question's tradeoff table, a `<table data-inf-tradeoff>` under its options (`docs/card-authoring.md`, "The tradeoff chart"), is drawn by the app as a chart where each option appears once, as a mark in its option's own words the captain presses to pick it; the option rows it stands for leave view, never drawn twice, and the mark shows the keyboard's focus with `--focus-ring`.
@@ -98,7 +102,7 @@ Two headings draw one plane: the first heading up and the second across, a 1.5px
 Three or more headings draw a small radar on each option: tiles at least 210 pixels wide that wrap to one column in a narrow card, three `--line-1` rings with spokes, the headings in 11-pixel `--font-mono` `--fg-3` capitals, and the option's shape in `--fg-1` over a 20% `--fg-3` fill, the outer ring being high.
 The recommended option's shape or mark takes the accent (`--accent` stroke, `--accent-dim` fill or border); the mark's words carry the same As built and Recommended or Default pills as its option, and an 11-pixel ring before them, `--line-2`, fills with `--accent` and the mark's border turns `--accent` while its option is picked.
 The table as written folds under the chart, The tradeoff as a table.
-Every radio group, select and group of two or more checkboxes outside a preview ends with the author's own row worded "Something else" and marked `data-inf-write-in` - a select's last option - and never carries the Recommended tag (FI3-1002).
+Every radio group, select and group of two or more checkboxes, a preview's included, ends with the author's own row worded "Something else" and marked `data-inf-write-in` - a select's last option - and never carries the Recommended tag (FI3-1002).
 Picking it opens a text field under it, focused: one line growing to three, `--text-sm`, indented to the row's words (full width under a select), placeholder "Say what you want instead", at most 500 characters.
 Picking another option hides the field and keeps its words, which are sent only with the row; an empty field is no answer, so a required question's default still waits and its click focuses the field.
 What the captain writes there counts as picked and changed, and reaches the author as the captain's own answer.
@@ -181,13 +185,16 @@ While it saves, the button reads `Saving` and is off; once saved, the line after
 If the file is gone, the line says to save it again and the button returns to `Save`; if the system cannot open it, the line says it is shown in its folder.
 When the file cannot be saved, the line reads why in `--fg-2` instead, one line with an ellipsis and the whole sentence on hover, until the next click.
 A click saves into Downloads on the computer whose window was clicked and is never a card action: it runs no effect, answers nothing, stays enabled while the card's buttons wait on a request, and the body's script can neither see nor press it.
-With five or more files the rows fold so they never squeeze the body: the first three in the crewmate's order, then one counting row in the same style - the micro label `FILE`, the count in `--fg-1` (`13 more files`), then in `--fg-3` their total size after `·` (`10.7 MB`), then, pushed right, a small `ghost` Button `Show all` and a small `secondary` Button `Save all`; folded, the strip is never taller than four rows.
+In a card whose body would scroll with its file rows whole, two or more files fold to one row so they never squeeze the body (#627): the micro label `FILE`, the count in `--fg-1` (`3 files`), then in `--fg-3` the total size after `·` (`7 KB`), then after `·` the files' names in mono `--fg-2` as one list in the app's language (`issue-380-notes.txt, issue-597-notes.txt, issue-614-notes.txt`), cut with an ellipsis and the whole list on hover, then, pushed right, `Show all` and `Save all` as on the counting row below.
+`Show all` opens every row as below and `Show fewer` folds back to the one row; one file keeps its own row.
+The card decides from the body's own content height against the room the body would have with the rows whole and the card grown to its cap, so the fold never unfolds itself; it decides again when the window, the body or its revision changes.
+In a card whose body fits, with five or more files the rows fold so they never squeeze the body: the first three in the crewmate's order, then one counting row in the same style - the micro label `FILE`, the count in `--fg-1` (`13 more files`), then in `--fg-3` their total size after `·` (`10.7 MB`), then, pushed right, a small `ghost` Button `Show all` and a small `secondary` Button `Save all`; folded, the strip is never taller than four rows.
 `Show all` opens every row in a list that scrolls after six rows; the counting row stays below it reading every file (`16 files · 14.8 MB`) with `Show fewer` and `Save all`, and the focus stays on the toggle; one to four files show whole, with no counting row.
 `Save all` saves every file into one new folder in Downloads named for the task; while it saves it reads `Saving` and is off; once saved the line reads `saved in Downloads in the folder <name>` in place of the count, the whole line on hover, and when a file could not be saved the line reads how many were saved and which file was not, and why, in `--fg-2`.
 After `Save all`, each saved row reads `saved in the folder <folder>` with `Open`, and the counting row offers `Open folder`.
 Rows that were not saved still offer `Save`.
 On the phone each file is the same row with `Open` in place of `Save`, folding the same way with no `Save all`: while it reads, the line reads `1.2 MB of 3.4 MB` with a progress bar under the row and `Cancel` in place of `Open`, and a failure keeps the name and size and reads its words on a line under them in `--fg-1`; folded, a file still opening keeps its row; the file then shows in the system viewer, with Share.
-A past card does not draw the rows.
+A past card draws the same rows from the card's latest version, on the desktop and the phone.
 
 **A live attachment.**
 A card may carry one live thing the app owns and its author labels: a crewmate's door to its task's own browser (`TaskBrowser.prompt.md`, "From a card"), which may open a page from its task's project, such as a finished game's `Play`.
@@ -217,11 +224,12 @@ A clip that cannot be played turns the time into `This sound could not be played
 A past card does not draw the strip.
 At the end of the body on a card whose button merges, the host draws "Filed while working on this" (`.inf-followups`): one single-line row per open follow-up filed from the task - key in `--font-mono`, title cut with an ellipsis, and one word at the end (must close first in `--warn` with the warning mark, starts once this merges, working, queued, backlog), the full sentence on hover.
 In the body of a plan card that declares parts, after the plan's own words and questions and before its trailing folded sections, the host draws "When each part and step starts" (`.inf-plan-parts`, `planPartsStrip`): a `--line-1` / `--radius-m` panel with that micro label in `--fg-3`, then a chart whose rows touch, split by `--line-1` rules, each in three columns shared through a subgrid.
-The first column holds a part's number in mono `--fg-3`, or "You" in `--captain` for a step; the second its title in `--fg-1` at weight 500, and in `--text-sm` `--fg-2` the moment it starts (when the captain approves the plan, after one need, or after all of a short list of them, an outside event the part waits for counting as one in its own words), "Only if you choose" its condition's option words, "Plans first" for a part that plans, and on a card of two or more parts the part's careful review tick ("Build part 2 with a careful review", an ordinary option row in `--text-sm` `--fg-2`, ticked and tagged for a part its planner recommends, the planner's reason under it in `--fg-3`), or, for a step, when its card asks the captain; an outside event or existing task a part waits on gets a row of its own in `--fg-3`.
+The first column holds a part's number in mono `--fg-3`, or "You" in `--captain` for a step; the second its title in `--fg-1` at weight 500, and in `--text-sm` `--fg-2` the moment it starts (when the captain approves the plan, after one need, or after all of a short list of them, an outside event the part waits for counting as one in its own words), "Only if you choose" its condition's option words, "Plans first" for a part that plans, and the part's careful review tick ("Build part 2 with a careful review", an ordinary option row in `--text-sm` `--fg-2`, ticked and tagged for a part its planner recommends, the planner's reason under it in `--fg-3`), or, for a step, when its card asks the captain; an outside event or existing task a part waits on gets a row of its own in `--fg-3`.
 The third is the track, hidden from screen readers: a 1 px `--accent` line where the captain approves, labeled "You approve" in `--text-xs` `--accent` above the first row, a 10 px bar of one length on `--bg-3` with a `--line-2` border where the row starts (a step's on `--captain-dim` with a `--captain` border, a part with a condition dashed), a 2 px `--fg-2` tick partway along a bar another part starts at the approval of, a 10 px `--fg-2` diamond for an outside wait, and 1 px dashed `--fg-3` lines from where each wait clears down and across to the bar it starts.
 Positions are percentages on logical sides, so a right-to-left language mirrors the chart.
 Under the rows a `--text-xs` `--fg-3` key (`.inf-gantt-key`) names only the marks the chart draws, each beside a small copy of its mark: "Waits for" by a dashed line, "Approved to merge" by the tick, "Only if you choose it" by a dashed bar, "Outside the plan" by the diamond.
 Under the key a `--text-xs` `--fg-3` line says every bar is drawn the same length.
+When every part and step starts as the captain approves, the bars would all start at one place, so the host draws no track, key or bar note: the rows sit in a plain list of two columns, the number and the words, `--space-2` apart with no rules between them, and an existing task already done gets no row of its own.
 Each line is a saved fact, so the Mac and the phone word it in their own language.
 Right after it, the plan's steps only the captain can do sit in their own `--line-1` / `--radius-m` panel (`.inf-plan-steps`) under "Steps only you can do" in `--warn`, each step's title and target in `--fg-1`, its consequence in `--fg-2`, and under it, when the step names one, its “Why only you” line in `--fg-2`.
 At the end of the body on a card whose button sends something where the project lives, the host draws what the click sends, once (`.inf-call`): a `--line-1` / `--radius-m` panel with the `h6` micro label naming where it goes, the call in `--font-mono`, and one `--text-sm` line in `--fg-3`.
@@ -277,10 +285,23 @@ Replacement width and rail folding resolve immediately before the body is born; 
 A drag follows the pointer, and a resized window or dock is followed at once.
 Only the presentation shell height interpolates on replacement after initialized first draw; its intrinsic iframe height stays immediate and independent.
 Height: a card is at most the stage's room for it, and only its reading space gives way to a short window.
+Before the body scrolls, the chrome takes its compact form: two or more files fold to one named row, and the count and Decline sit beside the field when the buttons would need two rows (#627).
 The body shrinks and scrolls first; when even the title and the body's box no longer fit together, the title scrolls up out of the body's way, so the head with close, the attachment, the action row and the reply row are never cut.
+The body's 12 px of air above its words sits outside its scroller, so a scrolled line stops 12 px under the line above it (the title, the revised line, the You asked line) and is never cut flush against it; while the body is scrolled from its top, its top 12 px fade from transparent, and while the title has scrolled up under the head, the card's reading area fades its top 12 px the same way.
+The focused body drops the fade so its inset ring draws whole.
+The body keeps 12 px of air under its last line.
 A card too short even for those scrolls as a whole rather than cutting them.
 Inside the body, prose (paragraphs, lists, headings, captions, summaries) keeps a 66-character measure in any width while tables, code, picture groups and figures take the room, and a `width="100%"` drawing is capped at its own viewBox units, so a 750-unit figure draws 1:1 in a wide card rather than growing with it.
 The body's document carries `data-width` (`regular`, `wide`, `full`) for the size it is shown at.
+
+**Point at.**
+A card that takes a reply carries Point at first in its head's corner, before the magnifying glass, Maximize and the minus: an `IconButton` with the outline pointer arrow, labelled `Point at` with its installed key hint (default ⇧⌘A) on rest, and no native tooltip (`docs/card-threads.md`, "Pointing at a card").
+It joins the head's other tools for the card's body, so the field's row keeps the room for words (the captain's ask, INF-9039).
+While it is on, its face fills `--accent-dim` and its arrow turns `--accent`; it is off, with the same look as any off icon button, while a reply sends.
+It stays while the find field is open, and keyboard focus comes back to it after Queue, Remove or a press outside a note's editor.
+It shows wherever the card's field does: on a card alone, with its thread open beside it, in the in-place thread, where a press first turns the control back to the card, and on an ended card still taking a reply.
+A request docked beside a task's browser page draws no corner, and Point at sits alone at its head's top right.
+A card with a secret's masked fields has no field under them until its thread opens, and Point at with it.
 
 **Find in this card.**
 A card, a past card, a task's record and its Crewmate tab carry a magnifying glass just before Maximize: an `IconButton` with the app's search icon (Lucide `search`), labelled `Find in this card`, with its installed key hint (default ⌘F); a panel's card and a task's Browser tab carry none; the conversation carries one, which finds words in the rounds it has read.
@@ -358,7 +379,7 @@ The author writes the link - `<a class="inf-mono" href="its page">PR #N</a>` - w
 
 **The card's one field (INF-680, INF-924).**
 Every card whose author can read a reply - a crewmate's card about its task and the first mate's, merge cards, previews and notes included - carries the app's own field, pinned between the body (and any live attachment) and the action row, so it stays in view however long the body is.
-It is host chrome, never the author's: a `--line-1` hairline above it, `--space-3` above, 16 px at its sides like the action row; it is the reply pill (`CardThread.prompt.md`) reading `anything to add?`, with the clip beside it and no send arrow.
+It is host chrome, never the author's: a `--line-1` hairline above it, `--space-3` above, 16 px at its sides like the action row; it is the reply pill (`CardThread.prompt.md`) reading `anything to add?`, with the clip beside it, no send arrow and nothing else on its row: Point at sits in the head ("Point at").
 The action row ends with **Chat** at its right edge, after the default: the design rule is that the default is the right-most closing choice, and Chat, which closes nothing, sits after the choices.
 In a card too short for the body and the field, the field gives way first: the middle keeps `--space-4` of room, so the body stays in sight, and the field's row shrinks and scrolls.
 Enter or Chat sends its words as a reply; any other button carries them with the captain's choice, and the footer's picked count never counts them.
@@ -382,7 +403,7 @@ Hide only hides; the saved card, its thread and its record keep everything.
 - **Buttons are history, not controls** (the captain's 1A: read-only everywhere).
   The footer shows the actions the card offered, in their place, all `disabled` and dimmed to `--fg-3`; the one the captain chose is marked `✓` with the `--accent` hairline and stays at full contrast.
   A card that ended without a choice marks none.
-  No button on a past card runs an effect, resolves, or asks the host anything; acting on it means talking to the first mate while it is shown.
+  No button on a past card runs an effect or resolves the card; its file rows still Save or Open from the kept copy, and acting on the card itself means talking to the first mate while it is shown.
 - **The thread is read-only beside the card** when it has messages (the same pair placement as a live thread) and has no reply row; a card with no thread draws no column.
   Closing the thread column is not offered.
 - **Keyboard.**
@@ -394,12 +415,12 @@ Hide only hides; the saved card, its thread and its record keep everything.
   A task record's Cards row (`TaskRecord`), the Tasks filter's results and the first mate all open the same entry through the one shared show-card action.
   Nothing about a past card is a new stored card or a notification; its own opening is not a feed line either, except the first mate's pointing, which leaves one.
 
-A merge card's after-merge strip leads its body, inside the body's scroller, so it scrolls away as the captain reads on and never takes room from the body, the field or the buttons.
-The host writes it as the body document's own first part, an `inf-panel` above the author's words, never as chrome above the body's frame: a frame scrolled wholly out of sight never draws.
-Beside the risk chart it keeps its border clear of the chart, as any panel at the body's start does.
+A merge card's after-merge strip ends its body, inside the body's scroller, so the captain reads it after the change's own account, just above the field and Merge, and it never takes room from the body, the field or the buttons.
+The host writes it as the body document's own last part, an `inf-panel` below the author's words and above the fact strip a past card's body still carries, never as chrome around the body's frame: a frame scrolled wholly out of sight never draws.
+Beside the risk chart it keeps its border clear of the chart, as any panel does.
 The strip draws nothing when the card has neither required captain actions nor after-merge steps.
 The required captain actions come first, under the lead “After merging, you need to…” in `--warn`, the only tinted words in the strip: they are work only the captain can do.
-A card that merges nothing, such as a plan card, draws its steps for the captain in the same strip under the lead “Steps only you can do” in `--warn`, since no merge comes first; a merge card keeps the merge lead after its buttons go, read from its risk chart (`stepsWaitForMerge`).
+A card that merges nothing, such as a plan card, draws its steps for the captain in the same strip at the start of its body under the lead “Steps only you can do” in `--warn`, since no merge comes first; a merge card keeps the merge lead and the end of its body after its buttons go, read from its risk chart (`stepsWaitForMerge`).
 A plan card that declares parts draws those steps in its body instead, beside when each part starts, and the strip leaves them out.
 Each names its action, target and consequence in the normal body size, followed by its “Why only you” line when available, with no count, disclosure or truncation.
 After successful merging, each independent obligation gets a decision card that repeats the reason beside its inert instructions, with a specific confirmation and Not now.

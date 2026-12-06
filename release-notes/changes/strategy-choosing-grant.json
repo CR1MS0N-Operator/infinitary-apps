@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "strategy-choosing-grant",
+      "reason": "Amends two sentences of the project's vision document so a per-project setting to take the crew's recommended choice counts as a standing grant; the document only, nothing in the app changes."
+    }
+  ]
+}

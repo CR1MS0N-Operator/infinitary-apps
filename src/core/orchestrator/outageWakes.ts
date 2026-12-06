@@ -83,8 +83,14 @@ export type OutageFacts =
        * account's others (docs/quota.md, "A hold on one model").
        */
       model?: string;
-      /** The open tasks on the account, or on the held model. */
+      /** The open tasks on the account, or on the held model, that wait. */
       tasks: WakeTask[];
+      /**
+       * The open tasks on the account that move by themselves, between
+       * turns, to another account its project may use (docs/claude-client.md,
+       * "Moving work between Claude accounts"); absent, none.
+       */
+      moving?: WakeTask[];
     }
   | {
       /** The cut-off the Firstmate heard about ended: the account serves again. */
@@ -231,7 +237,10 @@ export function providerCutOffWake(
   account: { id: string; provider: string; model?: string },
   cutOff: { class: CutOffClass; since: number; resetsAt?: number },
   tasks: readonly WakeTask[],
+  /** Whether a task moves by itself to another account: named as moving, not waiting. */
+  moves: (task: WakeTask) => boolean = () => false,
 ): TypedWake {
+  const moving = tasks.filter(moves);
   return {
     facts: {
       kind: "provider-cut-off",
@@ -242,7 +251,12 @@ export function providerCutOffWake(
         ? { resetsAt: cutOff.resetsAt }
         : {}),
       ...(account.model ? { model: account.model } : {}),
-      tasks: tasks.map((task) => ({ id: task.id, title: task.title })),
+      tasks: tasks
+        .filter((task) => !moves(task))
+        .map((task) => ({ id: task.id, title: task.title })),
+      ...(moving.length > 0
+        ? { moving: moving.map((task) => ({ id: task.id, title: task.title })) }
+        : {}),
     },
     once: cutOffOnce(
       account.model ? modelHoldKey(account.id, account.model) : account.id,
@@ -269,6 +283,18 @@ export function providerBackWake(
       since,
     ),
   };
+}
+
+/**
+ * The tasks on a spent account that move by themselves: the first mate
+ * hears that they go on elsewhere, so it files no follow-up for them.
+ */
+function movingWords(facts: Pick<CutOffFacts, "provider" | "moving">): string {
+  const moving = facts.moving ?? [];
+  if (moving.length === 0) return "";
+  const one = moving.length === 1;
+  // i18n-exempt: served to the first mate, never shown to a person
+  return ` ${one ? "This task moves by itself" : "These tasks move by themselves"} when ${one ? "its" : "each"} turn ends, with ${one ? "its" : "their"} conversation, to another ${facts.provider} account its project may use, with room, and ${one ? "its" : "each"} timeline names the move: ${tasksText(moving)}. Spawn no follow-up for ${one ? "it" : "them"}.`;
 }
 
 function tasksText(tasks: readonly WakeTask[]): string {
@@ -340,7 +366,9 @@ export const OUTAGE_WORDS: KindWords<OutageFacts> = {
   "outage-recovered": (facts) =>
     `[fm-op] ${facts.crewmate} on task ${facts.task.id} "${facts.task.title}" is answering again after ${facts.failures} failed tries at the provider; its guidance went through.`,
   "provider-cut-off": (facts) =>
-    `[fm-op] ${cutOffOpening(facts)}: ${tasksText(facts.tasks)}. Their guidance is kept, and nothing is sent to ${facts.model ?? facts.provider} ${cutOffWayBack(facts)}; you will hear when it answers again. Nothing moves a crewmate to another model on its own: to go on sooner, spawn a follow-up on another model.`,
+    (facts.tasks.length > 0 || !facts.moving?.length
+      ? `[fm-op] ${cutOffOpening(facts)}: ${tasksText(facts.tasks)}. Their guidance is kept, and nothing is sent to ${facts.model ?? facts.provider} ${cutOffWayBack(facts)}; you will hear when it answers again. Nothing moves a crewmate to another model on its own: to go on sooner, spawn a follow-up on another model.`
+      : `[fm-op] ${cutOffCause(facts)}.`) + movingWords(facts),
   "provider-back": (facts) =>
     facts.tasks.length > 0
       ? `[fm-op] ${providerBackOpening(facts.provider, facts.model)}: ${tasksText(facts.tasks)}. Their kept guidance goes out now.`

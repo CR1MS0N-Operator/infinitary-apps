@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "trim-crewmate-repeats",
+      "reason": "Internal crewmate instruction trim: removes repeats between the folder notes and the card tool, says the report tool's length rule once, moves how a declared heavy run waits into infinitary-load-axi's help, and raises the crewmate prompt budget the repository's tests hold from 26,624 to 30,720 tokens. People using the app notice nothing."
+    }
+  ]
+}

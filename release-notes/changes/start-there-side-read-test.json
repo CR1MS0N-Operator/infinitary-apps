@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "start-there-side-read-test",
+      "reason": "A test now holds that a task starting on a computer that runs work reads its project's plan side from that project's runs in the task record without listing every task; only how the project checks itself changes."
+    }
+  ]
+}

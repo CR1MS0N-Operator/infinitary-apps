@@ -3,6 +3,7 @@ import { isStreamedEvent } from "./events";
 import { CORE_INVOKE_CHANNELS, invokeContract } from "./ipc";
 import { isReadName, READ_NAMES, readCatalog } from "./reads";
 import { DEFAULT_USAGE_QUERY, USAGE_TASK_PAGE } from "./usage";
+import { DEFAULT_USAGE_WRAPPED_QUERY } from "./usageWrapped";
 
 /**
  * The read catalog is named once, in the protocol's own terms: every entry
@@ -51,6 +52,7 @@ describe("the read catalog", () => {
       "usage.summary",
       "usage.taskCosts",
       "usage.tasks",
+      "usage.wrapped",
     ]);
     expect(isReadName("observe.sessions")).toBe(true);
     expect(isReadName("cards.list")).toBe(false);
@@ -72,23 +74,25 @@ describe("the read catalog", () => {
               ? { ...DEFAULT_USAGE_QUERY, limit: USAGE_TASK_PAGE }
               : name === "usage.taskCosts"
                 ? { period: DEFAULT_USAGE_QUERY.period }
-                : name === "knowledge.entry"
-                  ? { id: "c-abc123" }
-                  : name === "knowledge.refs"
-                    ? { ids: ["f-abc123"] }
-                    : name === "knowledge.uses"
-                      ? { task: "t-1" }
-                      : name === "tasks.keys"
-                        ? { keys: ["INF-1"] }
-                        : name === "settings.current"
-                          ? { names: ["ambient-music"] }
-                          : "scope" in shape
-                            ? { scope: "captain" }
-                            : "query" in shape
-                              ? { query: "x" }
-                              : "id" in shape
-                                ? { id: "x" }
-                                : {};
+                : name === "usage.wrapped"
+                  ? DEFAULT_USAGE_WRAPPED_QUERY
+                  : name === "knowledge.entry"
+                    ? { id: "c-abc123" }
+                    : name === "knowledge.refs"
+                      ? { ids: ["f-abc123"] }
+                      : name === "knowledge.uses"
+                        ? { task: "t-1" }
+                        : name === "tasks.keys"
+                          ? { keys: ["INF-1"] }
+                          : name === "settings.current"
+                            ? { names: ["ambient-music"] }
+                            : "scope" in shape
+                              ? { scope: "captain" }
+                              : "query" in shape
+                                ? { query: "x" }
+                                : "id" in shape
+                                  ? { id: "x" }
+                                  : {};
       const args = entry.args.parse(sample);
       const request = (entry.toRequest as (a: unknown, grant: object) => unknown[])(args, {});
       expect(invokeContract[entry.channel].request.safeParse(request).success, name).toBe(true);

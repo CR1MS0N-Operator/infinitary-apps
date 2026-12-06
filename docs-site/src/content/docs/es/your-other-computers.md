@@ -1,5 +1,33 @@
 ---
-source: 003dd9c28ef1e961
+source:
+  start:
+    "f7e8a7ed6ca46fe3"
+  "#the-computer-where-your-first-mate-lives":
+    "4b2f3b5445024d6a"
+  "#add-a-computer":
+    "8957e4e89d89c750"
+  "#control-your-first-mate-from-another-computer":
+    "6611076f89277d62"
+  "#rename-a-computer":
+    "b1feef273d5da84f"
+  "#a-computer-that-runs-work":
+    "356750b387362295"
+  "#disk-space-on-a-computer-that-runs-work":
+    "3f75e051c41b4c21"
+  "#move-a-task-to-another-computer":
+    "459a5044ad06307a"
+  "#files-on-another-computer":
+    "d6e1536f63b7c2d1"
+  "#move-your-first-mate":
+    "5f6f7c66559a76f4"
+  "#keep-a-copy-on-another-computer":
+    "f1c10ea3e6bea4e4"
+  "#take-over":
+    "61da125faf22be56"
+  "#if-the-lost-computer-comes-back":
+    "1e3636cfd5fa6a15"
+  "#how-computers-find-each-other":
+    "f5243383ae11e415"
 title: Tus otras computadoras
 description: Agrega tus otras computadoras para controlar a tu primer oficial desde cualquiera de ellas, dejar que hagan el trabajo de tus proyectos y guardar una copia que pueda tomar el relevo.
 ---
@@ -66,11 +94,21 @@ La parte superior de la ventana dice «Controlando tu primer oficial en» y el n
 Tus tarjetas, tareas y conversación se quedan en la computadora donde vive tu primer oficial.
 
 Cada computadora conserva su propia Apariencia, Teclado y Paneles.
+Tus propios temas y estilos de música son la excepción: todas las computadoras muestran los mismos, guardados en la computadora donde vive tu primer oficial, y cada computadora sigue eligiendo cuál lleva y cuál reproduce.
+Cuando le pides a tu primer oficial que cambie uno de esos ajustes desde una computadora, lo lee y lo cambia en esa computadora a menos que nombres otra.
 Las demás secciones de Configuración se leen y se cambian en la computadora donde vive tu primer oficial.
 
 Para dejar de hacerlo, abre Configuración → **Dispositivos** en esa computadora y presiona **Salir**.
 Para desconectar una computadora de la computadora donde vive tu primer oficial, abre su menú, los tres puntos de su fila, y elige **Quitar**.
 Una computadora que solo controla a tu primer oficial necesita un enlace nuevo para volver.
+
+## Cambiar el nombre de una computadora {#rename-a-computer}
+
+Cada computadora que agregas, tu teléfono y la computadora donde vive tu primer oficial pueden llevar un nombre que tú elijas.
+Abre el menú de su fila, los tres puntos, y elige **Cambiar nombre**, o pídele a tu primer oficial que le cambie el nombre.
+Escribe el nombre y pulsa Intro: todos los lugares de Infinitary muestran ese nombre, y su propio nombre la sigue seleccionando cuando lo pides.
+Deja el nombre vacío para volver a su propio nombre.
+Se rechaza un nombre que ya muestra otro de tus dispositivos.
 
 ## Una computadora que hace trabajo {#a-computer-that-runs-work}
 
@@ -97,11 +135,19 @@ Una computadora donde Infinitary tuvo que dejar entrar su propia clave con una c
 En una de ellas, usa primero acciones de Configuración, como actualizar o reiniciar.
 Para un paso que ninguna acción cubre, como leer un registro allí, inicia una tarea en la computadora donde vive, que hace ese único paso por tu SSH y deja todo lo demás allí como está.
 
+Un ordenador Linux vinculado que ejecuta Infinitary desde un paquete puede actualizarse solo si puede ejecutar una copia sin desactivar el aislamiento.
+Dispositivos indica entonces que ejecuta su propia copia de Infinitary.
+El paquete y el comando `infinitary` conservan la versión instalada. Al quitar el ordenador se borra la copia y se conserva el paquete.
+Si el ordenador no puede guardar su propia copia, actualizar el paquete de Ubuntu sigue requiriendo un clic y la contraseña de la cuenta.
+
 ## Espacio en disco en un equipo que ejecuta tareas {#disk-space-on-a-computer-that-runs-work}
 
 Actividad avisa una vez si un disco se va a llenar en dos horas o tiene menos de 20 GiB libres, incluso cuando la tripulación no está trabajando.
 Tu primer oficial avisa al tripulante cuya tarea escribe el archivo o te pregunta si la tripulación no puede intervenir.
-Una advertencia no detiene el trabajo ni impide iniciar otras tareas.
+Una advertencia no impide que se inicien tareas nuevas.
+Si quedan menos de 10 GiB libres en una Mac, Infinitary puede pausar un programa de una tarea si su archivo sigue creciendo y llenaría el disco en 30 minutos.
+Actividad y el registro de la tarea indican qué programa se pausó. Las demás tareas siguen funcionando, y si el poco espacio libre se mantiene estable, nada se pausa.
+El tripulante puede terminar o reanudar el programa. Infinitary nunca lo reanuda automáticamente.
 
 ## Mover una tarea a otra computadora {#move-a-task-to-another-computer}
 

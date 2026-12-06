@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "claude-unreadable-sign-in-not-signed-out",
+      "kind": "fix",
+      "area": "subscriptions",
+      "title": "Claude asks you to sign in again only when the sign-in is gone",
+      "body": "When Claude on a computer could not read its saved sign-in, for example because macOS kept its saved passwords out of reach, Infinitary paused that account's work and asked you to sign in again, though nothing had signed you out. Infinitary now checks the saved sign-in first, and asks you to sign in again only when it is really gone.",
+      "noPicture": "No view changes: the change removes a false sign-in request, and the sign-in request a lapsed login gets looks as before.",
+      "noDocsSite": "The docs site's sign-in pages describe a lapsed sign-in, which still asks the same way; no page describes the false request this removes.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

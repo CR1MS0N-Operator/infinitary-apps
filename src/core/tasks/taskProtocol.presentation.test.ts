@@ -218,7 +218,7 @@ describe("the task protocol (task-system P3)", () => {
       posture = { state: "active", reason: "job" };
       f.tasks.invalidatePresentation();
       readPosture.mockClear();
-      const fullRows = vi.spyOn(f.tasks, "listLiveOrClosedSince");
+      const fullRows = vi.spyOn(f.tasks, "liveOrClosedSinceIds");
       const parse = vi.spyOn(JSON, "parse");
       let parsed: number;
       let fullReads: number;

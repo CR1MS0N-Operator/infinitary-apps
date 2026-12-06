@@ -18,7 +18,7 @@ import {
 } from "../scripts/release-announce.ts";
 
 import { X_API } from "../scripts/x-announcement-auth.ts";
-import { fitXText, type XDraft } from "../scripts/x-announcement-draft.ts";
+import { fitXText, sinceLine, type XDraft } from "../scripts/x-announcement-draft.ts";
 import { connectX } from "../scripts/x-connect.ts";
 import { loadYamlFile, type WorkflowStep, workflowValue } from "./helpers/releaseWorkflows";
 
@@ -43,6 +43,7 @@ const STABLE_RUN = fixture<RunFixture>("release-run-45219209472.json");
 const ALPHA_RUN = fixture<RunFixture>("release-run-45177463244.json");
 const REHEARSAL_RUN = fixture<RunFixture>("release-run-44898655966.json");
 const STABLE = fixture<Release>("release-v0.8.7.json");
+const PREVIOUS_STABLE = fixture<Release>("release-v0.8.6.json");
 const ALPHA = fixture<Release>("release-v0.8.7-alpha.31.json");
 const LEDGER = readLedger(FIXTURES);
 const REPOSITORY = "infinitary-labs/infinitary-apps";
@@ -84,6 +85,7 @@ function network(discord: DiscordAnswer, { claimRule = false } = {}) {
     if (run) return json(200, runs.get(run[1]!)!.run);
     if (path === "/releases/latest") return json(200, STABLE);
     if (path === `/releases/tags/${STABLE.tag_name}`) return json(200, STABLE);
+    if (path === `/releases/tags/${PREVIOUS_STABLE.tag_name}`) return json(200, PREVIOUS_STABLE);
     if (path === `/releases/tags/${ALPHA.tag_name}`) return json(200, ALPHA);
     if (path === "/git/ref/tags/v0.8.7")
       return json(200, { object: { sha: TAG_COMMIT, type: "commit" } });
@@ -270,6 +272,18 @@ describe("the X draft", () => {
     );
     expect(draft.weight).toBe(131);
   });
+  // The card's last line reads "N days since <previous stable>" in place of the date, as the captain asked.
+  it.each([
+    // 0.8.14 and 0.8.15's release records, 45 hours apart from December 3 to 5: a 24-hour count would say 1.
+    ["0.8.14", "2026-12-03T23:57:39Z", "2026-12-05T21:07:28Z", "2 days since 0.8.14"],
+    // 0.8.11 and 0.8.12's, 11 hours apart from November 26 to 27.
+    ["0.8.11", "2026-11-26T22:07:53Z", "2026-11-27T08:59:57Z", "1 day since 0.8.11"],
+  ])(
+    "counts calendar days from %s to the next stable's release",
+    (previous, previousAt, at, line) => {
+      expect(sinceLine(previous, previousAt, at)).toBe(line);
+    },
+  );
 });
 
 type XNetworkOptions = { save?: boolean; postStatus?: number; metadata?: unknown };
@@ -310,13 +324,15 @@ function xNetwork(settings: XNetworkOptions = {}) {
     return baseFetch(url, init);
   };
   let preview: XDraft | undefined;
+  let since: string | undefined;
   const opts = (mode: Options["mode"] = "normal") =>
     options({
       webhook: undefined,
       version: "0.8.7",
       mode,
-      x: (version, _, highlights) => ({
-        draft: () => {
+      x: (version, publishedAt, highlights, releasedAt) => ({
+        draft: async () => {
+          since = sinceLine("0.8.6", await releasedAt("0.8.6"), publishedAt);
           const lead = highlights[0]!.picture!;
           const text = fitXText(
             version,
@@ -365,6 +381,7 @@ function xNetwork(settings: XNetworkOptions = {}) {
     metadataBodies,
     markerBodies,
     preview: () => preview,
+    since: () => since,
   };
 }
 
@@ -471,6 +488,14 @@ describe("the X announcement", () => {
     expect(preview()?.text).toContain("https://docs.getinfinitary.com/whats-new/0-8-7/");
     expect(traffic).toEqual(["listing"]);
     expect(refs.size).toBe(0);
+  });
+
+  // 0.8.6 came out at 9:37 PM on November 22 Pacific time and 0.8.7 at 9:14 AM the next day: one Pacific
+  // calendar day apart, though both release records name November 23 in UTC.
+  it("counts the card's days from the previous stable's own release record", async () => {
+    const { deps, opts, since } = xNetwork();
+    expect((await announce(opts("preview"), deps)).result).toBe("preview");
+    expect(since()).toBe("1 day since 0.8.6");
   });
 });
 

@@ -1,4 +1,13 @@
 {
+  "projectsContributionBuildLocally": {
+    "plural": "count",
+    "zero": "لا مهام في {project} تُنفَّذ الآن محليًا، دون طلب سحب.",
+    "one": "مهمة واحدة في {project} تُنفَّذ الآن محليًا، دون طلب سحب.",
+    "two": "مهمتان في {project} تُنفَّذان الآن محليًا، دون طلب سحب.",
+    "few": "{count} مهام في {project} تُنفَّذ الآن محليًا، دون طلب سحب.",
+    "many": "{count} مهمةً في {project} تُنفَّذ الآن محليًا، دون طلب سحب.",
+    "other": "{count} مهمة في {project} تُنفَّذ الآن محليًا، دون طلب سحب."
+  },
   "projectsHost": "مستضيف المشروع",
   "projectsMoveAfterNew": "مشروع مستقل ({key})",
   "projectsMoveAfterRevive": "مشروعه المستقل مجددًا ({key})",
@@ -25,6 +34,15 @@
   "projectsMoveColumnNow": "المشروع الآن",
   "projectsMoveColumnRepository": "المستودع",
   "projectsMoveDirections": "التوجيهات المحفوظة لأي مستودع في {project} تشمل بعدها كل مستودعاته، ومنها هذه.",
+  "projectsMoveFileRules": {
+    "plural": "count",
+    "zero": "تنتقل {count} أتمتة من ملفات المستودعات المنقولة إلى {project} وهي متوقفة؛ شغّلها هناك من جديد.",
+    "one": "تنتقل {count} أتمتة من ملفات المستودعات المنقولة إلى {project} وهي متوقفة؛ شغّلها هناك من جديد.",
+    "two": "تنتقل {count} أتمتتان من ملفات المستودعات المنقولة إلى {project} وهما متوقفتان؛ شغّل كلًّا منهما هناك من جديد.",
+    "few": "تنتقل {count} أتمتات من ملفات المستودعات المنقولة إلى {project} وهي متوقفة؛ شغّل كلًّا منها هناك من جديد.",
+    "many": "تنتقل {count} أتمتةً من ملفات المستودعات المنقولة إلى {project} وهي متوقفة؛ شغّل كلًّا منها هناك من جديد.",
+    "other": "تنتقل {count} أتمتة من ملفات المستودعات المنقولة إلى {project} وهي متوقفة؛ شغّل كلًّا منها هناك من جديد."
+  },
   "projectsMoveFinishedTasks": {
     "plural": "count",
     "zero": "تنتقل معها {count} مهمة منتهية مع الاحتفاظ برموزها.",
@@ -68,5 +86,29 @@
   },
   "projectsMoveTitleInto": "هل تنقل {repositories} إلى {project}؟",
   "projectsMoveTitleOwn": "هل تنقل {repositories} إلى مشروع مستقل؟",
-  "projectsSetupLeftFolder": "مجلده لا يزال في مجلد مشاريعك، لذا تربط إضافتُه ذلك المجلد بدل استنساخ المشروع مرة أخرى."
+  "projectsSetupBatchAdd": "إضافة المشاريع",
+  "projectsSetupBatchLead": "يطلب نائب القبطان إضافة هذه المشاريع. أزِل التحديد عن أي مشروع تريد تخطيه، أو افتح صفًا لتغيير إعداداته. لن يتغير شيء حتى تنقر على «إضافة المشاريع».",
+  "projectsSetupBatchListLegend": "المشاريع المراد إضافتها",
+  "projectsSetupBatchSuggested": "المقترح",
+  "projectsSetupBatchTitle": {
+    "plural": "count",
+    "zero": "إضافة {count} مشروع؟",
+    "one": "إضافة مشروع واحد؟",
+    "two": "إضافة مشروعين؟",
+    "few": "إضافة {count} مشاريع؟",
+    "many": "إضافة {count} مشروعًا؟",
+    "other": "إضافة {count} مشروع؟"
+  },
+  "projectsSetupBatchWork": "بمجرد إضافتها، يبدأ نائب القبطان هذا العمل: {work}",
+  "projectsSetupDeliveryDirectPr": "طلبات السحب",
+  "projectsSetupDeliveryLocalOnly": "دمج محلي",
+  "projectsSetupDeliveryQueuePr": "طلبات سحب مجمّعة",
+  "projectsSetupLeftFolder": "مجلده لا يزال في مجلد مشاريعك، لذا تربط إضافتُه ذلك المجلد بدل استنساخ المشروع مرة أخرى.",
+  "projectsSetupWorkLead": "يضيف «ابدأ» {name} إلى مشاريعك، ويبدأ أحد أفراد الطاقم العمل. لن يتغير شيء حتى تنقر على «ابدأ».",
+  "projectsSetupWorkLeadInto": "يضيف «ابدأ» المستودع {name} إلى {project} (المفتاح {key})، ويبدأ أحد أفراد الطاقم العمل. لن يتغير شيء حتى تنقر على «ابدأ».",
+  "projectsSetupWorkStart": "ابدأ",
+  "projectsSetupWorkSuggested": "الإعدادات المقترحة · {delivery} · {autonomy} · {care}",
+  "projectsSetupWorkTitleClone": "{work} في نسخة مستنسخة من {name}؟",
+  "projectsSetupWorkTitleFolder": "{work} في {name}؟",
+  "projectsSetupWorkTitleNew": "{work} في مشروع جديد؟"
 }

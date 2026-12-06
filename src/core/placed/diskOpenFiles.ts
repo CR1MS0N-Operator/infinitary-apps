@@ -11,6 +11,7 @@ export type DiskFile = {
   device: bigint;
   inode: bigint;
   sizeBytes: number;
+  allocatedBytes?: number;
   read: boolean;
   write: boolean;
 };
@@ -120,7 +121,10 @@ async function procFiles(processes: readonly ProcessReading[]): Promise<DiskFile
 }
 
 /** No file contents, command-line arguments, or environments are read. */
-export async function readDiskOpenFiles(processes: readonly ProcessReading[]): Promise<DiskFile[]> {
+export async function readDiskOpenFiles(
+  processes: readonly ProcessReading[],
+  requireComplete = false,
+): Promise<DiskFile[]> {
   switch (hostPlatform()) {
     case "darwin": {
       const uid = process.getuid?.();
@@ -128,13 +132,15 @@ export async function readDiskOpenFiles(processes: readonly ProcessReading[]): P
       const text = await readLsof(["-u", String(uid), "-F0pcftasnDi"], {
         timeoutMs: 3_000,
         maxBuffer: 16 * 1024 * 1024,
+        requireComplete,
       });
       return text
         ? lsofFiles(text).map((file) => ({ ...file, program: basename(file.program) }))
         : [];
     }
     case "linux":
-      return procFiles(processes);
+      // A program here can refuse to list its open files, so no reading is complete.
+      return requireComplete ? [] : procFiles(processes);
     default:
       return [];
   }

@@ -1,0 +1,18 @@
+{
+  "entries": [
+    {
+      "id": "update-channel-on-windows-and-linux",
+      "kind": "improvement",
+      "title": "Choose Stable or Alpha on Windows and Linux",
+      "body": "Settings → General now has the Update channel row on Windows and on Linux copies from the .deb or .rpm package or an AppImage, as it already did on a Mac. A copy installed from the early alpha downloads page followed Alpha with no way to leave it; choose Stable there and Infinitary offers the latest stable release instead. Your choice stays through later updates, and changing channels never installs an older version. Arch, Omarchy and NixOS copies keep the channel their package installed.",
+      "area": "updates",
+      "docsSite": ["update-and-remove"],
+      "picture": {
+        "dark": "update-channel-on-windows-and-linux-dark.webp",
+        "light": "update-channel-on-windows-and-linux-light.webp",
+        "alt": "Settings → General on a Linux copy: the Version row says version 0.8.13 is available with Install, above the Update channel row with Stable chosen"
+      },
+      "provenance": { "origin": "change" }
+    }
+  ]
+}

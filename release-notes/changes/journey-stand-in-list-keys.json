@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "journey-stand-in-list-keys",
+      "reason": "The journeys' scripted first mate names an unstarted task by the key a tasks list row carries, now that list rows carry no task id; a test-only change with nothing a person notices."
+    }
+  ]
+}

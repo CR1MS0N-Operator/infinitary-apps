@@ -6,21 +6,20 @@ import { catalogEntry } from "@shared/providers";
 import type React from "react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
-  AuthAside,
   AuthMethodChoice,
   asksFirst,
-  CodeExpired,
   connectMethods,
   ProviderChips,
-  signInEnd,
 } from "../accounts/ConnectChips";
+import { SignInStep } from "../accounts/SignInStep";
 import {
   answeredSignInPrompt,
   lastSignInNotice,
   runAccountAdd,
-  signInFlightSnapshot,
+  runningAdd,
   subscribeSignInFlight,
 } from "../accounts/signInFlight";
+import { codeRanOut } from "../accounts/signInFlow";
 import { Button } from "../design";
 import { focusWithRing } from "../design/focus";
 import { JoinAnotherMac } from "../devices/JoinAnotherMac";
@@ -126,7 +125,6 @@ export function FirstRunGate() {
   const [accounts, setAccounts] = useState<AccountView[]>([]);
   const [busyProviderId, setBusyProviderId] = useState<string | null>(null);
   const [prompt, setPrompt] = useState<AuthPromptView | null>(null);
-  const [promptValue, setPromptValue] = useState("");
   const [notice, setNotice] = useState<AuthNotice | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -144,10 +142,7 @@ export function FirstRunGate() {
   useEffect(() => {
     if (!shown || waits) return;
     refresh();
-    const offPrompt = window.infinitary.auth.onPrompt((incoming) => {
-      setPrompt(incoming);
-      setPromptValue(incoming.kind === "text" ? (incoming.value ?? "") : "");
-    });
+    const offPrompt = window.infinitary.auth.onPrompt(setPrompt);
     const offNotice = window.infinitary.auth.onNotice((incoming) => setNotice(incoming));
     return () => {
       offPrompt();
@@ -191,14 +186,9 @@ export function FirstRunGate() {
         void window.infinitary.app.controlWindow("front").catch(() => {});
       })
       .catch((caught) => {
-        const end = signInEnd({
-          cancelled: cancelled.current,
-          notice: lastSignInNotice(provider.id),
-          now: Date.now(),
-        });
-        if (end === "expired") setExpired(provider);
-        else if (end === "failed")
-          setError(caught instanceof Error ? caught.message : String(caught));
+        if (cancelled.current) return;
+        if (codeRanOut(lastSignInNotice(provider.id), Date.now())) setExpired(provider);
+        else setError(caught instanceof Error ? caught.message : String(caught));
       })
       .finally(() => {
         setBusyProviderId(null);
@@ -222,12 +212,12 @@ export function FirstRunGate() {
   useEffect(() => {
     let sawFlight = false;
     const apply = () => {
-      const snap = signInFlightSnapshot();
-      if (snap.providerId) {
+      const running = runningAdd();
+      if (running) {
         sawFlight = true;
-        setBusyProviderId(snap.providerId);
-        if (snap.notice) setNotice(snap.notice);
-        if (snap.prompt) setPrompt(snap.prompt);
+        setBusyProviderId(running.providerId);
+        if (running.notice) setNotice(running.notice);
+        if (running.prompt) setPrompt(running.prompt);
         return;
       }
       if (!sawFlight) return;
@@ -457,14 +447,17 @@ export function FirstRunGate() {
           />
         )}
         {(notice || prompt) && (
-          <AuthAside
+          <SignInStep
             framed
-            {...(notice ? { notice } : {})}
-            {...(prompt ? { prompt } : {})}
-            promptValue={promptValue}
-            onPromptValue={setPromptValue}
-            onAnswerPrompt={answerPrompt}
-            onCancel={cancel}
+            flow={{
+              key: `${prompt?.providerId ?? notice?.providerId}:${prompt?.promptId ?? ""}`,
+              providerId: prompt?.providerId ?? notice?.providerId ?? "",
+              ...(notice ? { notice } : {}),
+              ...(prompt ? { prompt } : {}),
+            }}
+            providerName={busyProvider?.name ?? ""}
+            onAnswer={answerPrompt}
+            onCancel={() => (prompt ? answerPrompt(null) : cancel())}
             {...(busyProvider && catalogEntry(busyProvider.id)?.codeSignIn?.enterprise
               ? {
                   enterprise: {
@@ -479,9 +472,16 @@ export function FirstRunGate() {
           />
         )}
         {expired && !notice && !prompt && (
-          <CodeExpired
+          <SignInStep
             framed
-            providerId={expired.id}
+            flow={{
+              key: `${expired.id}:ended`,
+              providerId: expired.id,
+              ended: { outcome: "failed", expired: true },
+            }}
+            providerName={expired.name}
+            onAnswer={() => {}}
+            onCancel={() => setExpired(null)}
             onNewCode={() => start(expired, "oauth", enterpriseHost)}
             onClose={() => setExpired(null)}
           />

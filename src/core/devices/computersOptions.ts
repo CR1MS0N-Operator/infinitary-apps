@@ -63,9 +63,14 @@ export type ComputersOptions = Pick<RestartHost, "restartOverSsh" | "onNote"> & 
   /**
    * The tasks whose turn an update stopped and which have not started
    * again, by title, under the id of the computer they run on
-   * (`CrewUpdates.resumingByComputer`), read once per list.
+   * (`CrewUpdates.resumingByComputer`), read when the inbox changed.
    */
   resumingTasks?: () => ReadonlyMap<string, readonly string[]>;
+  /**
+   * Monotonic inbox write sequence backing `resumingTasks`: when provided,
+   * `list()` skips re-reading `resumingTasks()` while this value is unchanged.
+   */
+  resumingVersion?: () => number;
   /**
    * Whether a computer reads updating moved (`updatingOf`): its update
    * began or ended, or it went quiet past `UPDATE_RETURN_MS`.

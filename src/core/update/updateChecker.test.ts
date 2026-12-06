@@ -1,4 +1,4 @@
-import { writeFileSync } from "node:fs";
+import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import type { UpdateChannel } from "@shared/update";
 import {
@@ -1031,5 +1031,229 @@ describe("a Windows copy opened on a data folder of its own", () => {
     [["Infinitary.exe", "run"], false],
   ])("reads %j as %s", (argv, opened) => {
     expect(openedOnSwitch(argv)).toBe(opened);
+  });
+});
+
+// INF-8407: a Windows copy installed from the old alpha downloads page reads
+// as Alpha and had no way to choose Stable, since only a direct Mac copy
+// offered the choice. A copy that takes its channel's newest from its own
+// window now offers Stable or Alpha too; a package manager's copy does not.
+describe("choosing Stable or Alpha outside a Mac", () => {
+  const exeOf = (version: string) => ({
+    url: buildDownloadUrl(version, `Infinitary-${version}-windows-x64-setup.exe`),
+    sha256: "d".repeat(64),
+  });
+  const debOf = (version: string) => ({
+    url: buildDownloadUrl(version, `infinitary-${version}-linux-amd64.deb`),
+    sha256: "b".repeat(64),
+  });
+  // Each channel's build on every system, keyed by the chip each run reads.
+  function builds(entries: Record<UpdateChannel, string>) {
+    const windowsChip = thisDeviceSystem("win32").chip ?? process.arch;
+    const linuxChip = thisDeviceSystem("linux").chip ?? process.arch;
+    const channels: Record<string, unknown> = {};
+    for (const [channel, version] of Object.entries(entries)) {
+      const release = target(version);
+      channels[channel] = {
+        version,
+        releaseUrl: release.releaseUrl,
+        sourceCommit: release.sourceCommit,
+        systems: {
+          windows: { [windowsChip]: { exe: exeOf(version) } },
+          linux: { [linuxChip]: { deb: debOf(version) } },
+        },
+      };
+    }
+    return (async () => Response.json({ schemaVersion: 1, channels })) as typeof fetch;
+  }
+  const published = builds({ stable: "0.8.13", alpha: "0.8.14-alpha.106" });
+  const savedMarker = (root: string) =>
+    JSON.parse(readFileSync(join(root, UPDATE_CHANNEL_MARKER), "utf8"));
+  const packagedAs = (kind: string) => {
+    const resourcesDir = scratchDir("infinitary-update-resources-");
+    writeFileSync(join(resourcesDir, PACKAGE_TYPE_FILE), kind);
+    return resourcesDir;
+  };
+
+  it("lets a Windows copy on the old alpha choose Stable, which keeps through a restart", async () => {
+    const userDataDir = scratchDir("infinitary-update-root-");
+    const app = {
+      version: "0.8.9-alpha.42",
+      packaged: true,
+      userDataDir,
+      platform: "win32" as const,
+    };
+    const updates = createInstalledUpdateChecker({
+      app,
+      openExternal: () => {},
+      env: {},
+      fetchImpl: published,
+    });
+    expect(await updates.getStatus()).toMatchObject({
+      channel: "alpha",
+      channelChoice: true,
+      latestVersion: "0.8.14-alpha.106",
+      updateAvailable: true,
+    });
+    expect(await updates.setChannel?.("stable")).toMatchObject({
+      channel: "stable",
+      channelChoice: true,
+      latestVersion: "0.8.13",
+      updateAvailable: true,
+      releaseUrl: target("0.8.13").releaseUrl,
+    });
+    expect(savedMarker(userDataDir)).toEqual({ schemaVersion: 1, channel: "stable" });
+    const restarted = createInstalledUpdateChecker({
+      app,
+      openExternal: () => {},
+      env: {},
+      fetchImpl: published,
+    });
+    expect(await restarted.getStatus()).toMatchObject({
+      channel: "stable",
+      latestVersion: "0.8.13",
+    });
+  });
+
+  it("lets a deb copy on Stable choose Alpha", async () => {
+    const userDataDir = scratchDir("infinitary-update-root-");
+    const updates = createInstalledUpdateChecker({
+      app: {
+        version: "0.8.13",
+        packaged: true,
+        userDataDir,
+        platform: "linux",
+        resourcesDir: packagedAs("deb"),
+      },
+      openExternal: () => {},
+      env: {},
+      fetchImpl: published,
+    });
+    expect(await updates.getStatus()).toMatchObject({
+      channel: "stable",
+      channelChoice: true,
+      updateAvailable: false,
+    });
+    expect(await updates.setChannel?.("alpha")).toMatchObject({
+      channel: "alpha",
+      latestVersion: "0.8.14-alpha.106",
+      updateAvailable: true,
+    });
+    expect(savedMarker(userDataDir)).toEqual({ schemaVersion: 1, channel: "alpha" });
+  });
+
+  it("leaves an Arch copy's channel to its package, with no choice", async () => {
+    const updates = createInstalledUpdateChecker({
+      app: {
+        version: "0.8.9-alpha.42",
+        packaged: true,
+        userDataDir: scratchDir("infinitary-update-root-"),
+        platform: "linux",
+        resourcesDir: packagedAs("arch"),
+      },
+      openExternal: () => {},
+      env: {},
+      fetchImpl: published,
+    });
+    expect((await updates.getStatus()).channelChoice).toBeUndefined();
+    expect(updates.setChannel).toBeUndefined();
+  });
+
+  it("refuses a channel change while an update installs", async () => {
+    let finish!: () => void;
+    const updates = createUpdateChecker({
+      currentVersion: "0.8.9-alpha.42",
+      channel: () => "alpha",
+      windows: { chip: "x64" },
+      buildsUrl: "https://builds.example.invalid/infinitary-builds.json",
+      fetchImpl: (async () =>
+        Response.json({
+          schemaVersion: 1,
+          channels: {
+            alpha: {
+              version: "0.8.14-alpha.106",
+              releaseUrl: target("0.8.14-alpha.106").releaseUrl,
+              sourceCommit: target("0.8.14-alpha.106").sourceCommit,
+              systems: { windows: { x64: { exe: exeOf("0.8.14-alpha.106") } } },
+            },
+          },
+        })) as typeof fetch,
+      openExternal: () => {},
+      installWindows: () =>
+        new Promise<void>((resolve) => {
+          finish = resolve;
+        }),
+      saveChannel: async () => {
+        throw new Error("nothing is saved while an update installs");
+      },
+    });
+    await updates.getStatus();
+    const refusal = "The update is installing. Change channels after Infinitary restarts.";
+    const installing = updates.install();
+    // Before the installer starts, while the install still reads the builds file.
+    await expect(updates.setChannel?.("stable")).rejects.toThrow(refusal);
+    await vi.waitFor(() => expect(finish).toBeDefined());
+    await expect(updates.setChannel?.("stable")).rejects.toThrow(refusal);
+    finish();
+    expect(await installing).toEqual({ ok: true });
+  });
+
+  it("refuses a channel change during a second install that outlived the first", async () => {
+    const offered = {
+      schemaVersion: 1,
+      channels: {
+        alpha: {
+          version: "0.8.14-alpha.106",
+          releaseUrl: target("0.8.14-alpha.106").releaseUrl,
+          sourceCommit: target("0.8.14-alpha.106").sourceCommit,
+          systems: { windows: { x64: { exe: exeOf("0.8.14-alpha.106") } } },
+        },
+      },
+    };
+    let reads = 0;
+    let releaseSecondRead!: () => void;
+    const secondRead = new Promise<void>((resolve) => {
+      releaseSecondRead = resolve;
+    });
+    let failFirst!: (problem: Error) => void;
+    let finishSecond!: () => void;
+    let installs = 0;
+    const updates = createUpdateChecker({
+      currentVersion: "0.8.9-alpha.42",
+      channel: () => "alpha",
+      windows: { chip: "x64" },
+      buildsUrl: "https://builds.example.invalid/infinitary-builds.json",
+      fetchImpl: (async () => {
+        reads += 1;
+        // The third read is the second install's: it waits until the first install has failed.
+        if (reads === 3) await secondRead;
+        return Response.json(offered);
+      }) as typeof fetch,
+      openExternal: () => {},
+      installWindows: () => {
+        installs += 1;
+        return new Promise<void>((resolve, reject) => {
+          if (installs === 1) failFirst = reject;
+          else finishSecond = resolve;
+        });
+      },
+      saveChannel: async () => {
+        throw new Error("nothing is saved while an update installs");
+      },
+    });
+    await updates.getStatus();
+    const first = updates.install();
+    await vi.waitFor(() => expect(failFirst).toBeDefined());
+    const second = updates.install();
+    await vi.waitFor(() => expect(reads).toBe(3));
+    failFirst(new Error("the installer stopped"));
+    expect((await first).ok).toBe(false);
+    releaseSecondRead();
+    await vi.waitFor(() => expect(finishSecond).toBeDefined());
+    await expect(updates.setChannel?.("stable")).rejects.toThrow(
+      "The update is installing. Change channels after Infinitary restarts.",
+    );
+    finishSecond();
+    expect(await second).toEqual({ ok: true });
   });
 });

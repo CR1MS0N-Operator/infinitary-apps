@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "journeys-wait-card-arrival-helper",
+      "reason": "Test-only: every journey key now waits in one shared helper for a card still arriving before it is pressed, so a journey no longer needs a wait of its own after a card changes; nothing in the app changes."
+    }
+  ]
+}

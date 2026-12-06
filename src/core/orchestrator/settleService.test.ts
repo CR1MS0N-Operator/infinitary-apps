@@ -9,8 +9,8 @@ import type { InboxStore } from "../storage/inboxStore";
 import type { MergeAuthorization } from "../storage/taskRecords";
 import { seedTask } from "../tasks/seedTask";
 import { TaskService } from "../tasks/taskService";
+import { readChangeReading } from "../workspace/changeReading";
 import { RepoRegistry } from "../workspace/repoRegistry";
-import { readChangeReading } from "../workspace/workspaceService";
 import type { CardService } from "./cardService";
 import type { MergeBoundary, MergeGuard } from "./changeMerge";
 import { declareMergeRepair } from "./mergeAuthorization";
@@ -294,7 +294,9 @@ describe("a kept merge carries a passed review across a pure update", () => {
 
   it("carries a pass from before the reading was stored when the commit is still here", async () => {
     // INF-148 assumption 4: a pass recorded before this ships carries by
-    // reading the reviewed commit, unless the task runs on another computer.
+    // reading the reviewed commit. INF-8988's approved part 1, point 3: a
+    // task on another computer carries the same way, its versions read
+    // through the reader that asks that computer (`taskChangeReader`).
     const db = freshDatabase();
     const tasks = new TaskService({ db, strict: true });
     seedTask(tasks, {
@@ -346,7 +348,8 @@ describe("a kept merge carries a passed review across a pure update", () => {
         head: later,
         read,
       }),
-    ).toBe(false);
+    ).toBe(true);
+    expect(tasks.get("oldpass")?.delivery?.reviewChange).toBe("same-change");
   });
 });
 

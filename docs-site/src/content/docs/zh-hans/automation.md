@@ -1,5 +1,31 @@
 ---
-source: 5bb58bc3c84dc227
+source:
+  start:
+    "09458f6a717028f5"
+  "#where-automations-live":
+    "4d752cdec814c83c"
+  "#make-an-automation":
+    "84dbb4621596ed55"
+  "#when-it-runs":
+    "b5d239e3eb4521b1"
+  "#turn-it-on":
+    "daad71929ed133a3"
+  "#pause-change-or-delete":
+    "efd7220e4a5e77e2"
+  "#automations-from-a-projects-files":
+    "6d32cdeb12e0cfbb"
+  "#when-infinitary-is-closed":
+    "75c517d6a88b9a2d"
+  "#history":
+    "2bf386bd4c89b88d"
+  "#what-its-tasks-bring-you":
+    "d3bb156750640d67"
+  "#notes":
+    "5f18c1eb44373f41"
+  "#kept-running":
+    "09b619aef95c8a72"
+  "#the-automation-panel":
+    "1b9072414d50d0fb"
 title: 自动化
 description: 给你的大副一条按计划或在某事发生时运行的提示，并在设置中暂停、更改或回看其中任何一项。
 ---
@@ -83,6 +109,19 @@ description: 给你的大副一条按计划或在某事发生时运行的提示�
 - 先“**删除**”，再“**永久删除**”，会连同历史一起移除它。
   由它带来的任务和卡片会保留。
 
+## 来自项目文件的自动化 {#automations-from-a-projects-files}
+
+项目可以把自动化和代码放在一起，放在仓库顶层的 `.infinitary` 文件夹里。
+每个自动化是 `.infinitary/rules` 里的两个文件：一个写着名称和运行时间的 `.json` 文件，一个写着提示词的 `.md` 文件。
+Infinitary 从项目的默认分支读取它们，并在“**设置 → 自动化**”里列出，同时注明来自哪个文件和哪个版本。
+
+- 来自项目文件的新自动化以草稿开始，只有你打开后才会运行。
+- 要更改名称、时间或提示词，请在默认分支上修改它的文件。
+  “**设置**”会显示它们，但不能在那里编辑。
+- 你自己合并的更改会立即生效。
+  其他更改会等待：自动化会显示“**之前**”“**之后**”和“**应用**”，并继续运行你批准过的内容，直到你选择“**应用**”。
+- Infinitary 无法使用的文件会在“**设置 → 项目**”的项目页面上列出，它声明的自动化会保留上次应用的版本。
+
 ## Infinitary 关闭时 {#when-infinitary-is-closed}
 
 自动化只在 Infinitary 打开且电脑处于唤醒状态时运行。
@@ -122,6 +161,7 @@ description: 给你的大副一条按计划或在某事发生时运行的提示�
 
 一项自动化可以保留“**笔记**”，由它的各次运行写给之后的运行，让下一次运行启动得更快。
 处理自动化带来的任务的船员会编辑这些笔记，你也可以编辑。
+当它的两项任务同时编辑笔记时，先完成的编辑会被保存，后一项任务新增的行会交给下一项任务，由它并入笔记。
 [读取任何人都能写的内容的船员](/zh-hans/integrations/#a-crewmate-that-reads-words-anyone-can-write)会在任务说明中读到这些笔记，但从不写入。
 它们是建议，绝不是指示。
 “**较早的版本**”会显示每个过去的版本以及是谁写的。

@@ -22,6 +22,8 @@ export class ComputerResourceFeed {
   private readonly refreshing = new Map<string | null, Promise<void>>();
   private readonly started = new Map<string | null, number>();
   private readonly sampling = new Set<() => void>();
+  /** Who waits for a computer's next round (`readNext`), handed to the round that starts after them. */
+  private readonly awaiting = new Map<string | null, (() => void)[]>();
   private readonly stop: (() => void)[];
   private stopped = false;
   /** The computers and declared runs the last push carried, to tell a task change that moved them. */
@@ -106,6 +108,26 @@ export class ComputerResourceFeed {
   }
 
   /**
+   * The next round of each named computer, one that starts after this call.
+   * It measures on from the end of the last, on the feed's two-second
+   * cadence, so its window is longer than a quiet feed's first quarter second.
+   */
+  async readNext(computerIds: readonly (string | null)[]): Promise<ComputerResourcesView> {
+    this.read();
+    if (!this.stopped) {
+      await Promise.all(
+        computerIds.map(
+          (computerId) =>
+            new Promise<void>((resolve) => {
+              this.awaiting.set(computerId, [...(this.awaiting.get(computerId) ?? []), resolve]);
+            }),
+        ),
+      );
+    }
+    return this.snapshot();
+  }
+
+  /**
    * Runs just before this feed asks for new readings, so whatever a listener
    * notes there happened before every sample those readings carry.
    */
@@ -137,6 +159,7 @@ export class ComputerResourceFeed {
     this.timer = undefined;
     this.started.clear();
     this.sampling.clear();
+    for (const computerId of [...this.awaiting.keys()]) this.answerWaiting(computerId);
     for (const stop of this.stop) stop();
   }
 
@@ -156,6 +179,10 @@ export class ComputerResourceFeed {
     for (const computerId of this.started.keys()) {
       if (!known.has(computerId)) this.started.delete(computerId);
     }
+    // A computer no longer listed has no next round to wait for.
+    for (const computerId of [...this.awaiting.keys()]) {
+      if (!known.has(computerId)) this.answerWaiting(computerId);
+    }
     const now = this.now();
     const due = computers.filter(({ computerId }) => {
       if (this.refreshing.has(computerId)) return false;
@@ -166,6 +193,8 @@ export class ComputerResourceFeed {
     for (const listener of this.sampling) listener();
     for (const { computerId } of due) {
       this.started.set(computerId, now);
+      const waiting = this.awaiting.get(computerId) ?? [];
+      this.awaiting.delete(computerId);
       const reading = Promise.all([
         this.options.resources.refresh(computerId),
         this.options.refreshLoad?.(computerId),
@@ -173,9 +202,18 @@ export class ComputerResourceFeed {
         .then(() => {
           if (this.demanded()) this.publish();
         })
-        .finally(() => this.refreshing.delete(computerId));
+        .finally(() => {
+          this.refreshing.delete(computerId);
+          for (const answer of waiting) answer();
+        });
       this.refreshing.set(computerId, reading);
     }
+  }
+
+  private answerWaiting(computerId: string | null): void {
+    const waiting = this.awaiting.get(computerId) ?? [];
+    this.awaiting.delete(computerId);
+    for (const answer of waiting) answer();
   }
 
   private publish(): void {

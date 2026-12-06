@@ -105,7 +105,7 @@ describe("appearance saves", () => {
 
   it("lets a push behind the window's own write give way to that write's answer", async () => {
     let answer!: (appearance: unknown) => void;
-    arrange(
+    const { wash } = arrange(
       () =>
         new Promise((resolve) => {
           answer = resolve;
@@ -116,8 +116,13 @@ describe("appearance saves", () => {
     // An echo of an older look while the write is unanswered changes nothing shown.
     useShellStore.getState().applyAppearance(SAVED);
     expect(useShellStore.getState().showCrewModelNames).toBe(false);
+    const painted = wash.length;
     answer({ ...SAVED, showCrewModelNames: false });
-    await vi.waitFor(() => expect(useShellStore.getState().showCrewModelNames).toBe(false));
+    // The shown look already matches the answer, so only the wash the settled
+    // write paints says it has landed; the save settles some promise turns
+    // after its answer, and a push sent before then still gives way.
+    await vi.waitFor(() => expect(wash.length).toBeGreaterThan(painted));
+    expect(useShellStore.getState().showCrewModelNames).toBe(false);
     useShellStore.getState().applyAppearance({ ...SAVED, theme: "light" });
     expect(useShellStore.getState()).toMatchObject({ theme: "light", showCrewModelNames: true });
   });

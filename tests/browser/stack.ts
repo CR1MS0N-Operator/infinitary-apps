@@ -65,9 +65,25 @@ export const cardLeave = (): HTMLElement => inShown("[data-card-leave]");
 const nextFrame = () => new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
 
 /**
+ * What carries the card layer: an animation on any of them moves every card
+ * with it, as the overlay panel's entrance does, which a change of direction
+ * replays (`card-overlay-in-rtl` in overlay.css).
+ */
+function layerCarriers(): Element[] {
+  const carriers: Element[] = [];
+  for (
+    let part = document.querySelector("[data-card-layer]")?.parentElement;
+    part;
+    part = part.parentElement
+  )
+    carriers.push(part);
+  return carriers;
+}
+
+/**
  * Returns once the stage has finished what a change of the shown entry
- * starts: nothing is leaving and nothing on it moves, then two frames, the
- * first drawing the stage at rest and the second starting after it.
+ * starts: nothing is leaving and nothing on it or carrying it moves, then two
+ * frames, the first drawing the stage at rest and the second starting after it.
  */
 export async function stageAtRest(): Promise<void> {
   const moving = () =>
@@ -76,6 +92,7 @@ export async function stageAtRest(): Promise<void> {
       ...document.querySelectorAll(
         "[data-card-layer] :is([data-stage-entry], [data-card-peek], [data-card-presentation])",
       ),
+      ...layerCarriers(),
     ].some((part) => part.getAnimations().some((animation) => animation.playState === "running"));
   while (moving()) await nextFrame();
   await nextFrame();

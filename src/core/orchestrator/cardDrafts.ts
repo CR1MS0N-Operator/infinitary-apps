@@ -13,7 +13,9 @@ import type { AppDatabase } from "../storage/db";
 /**
  * Each open card's unsent draft (docs/card-authoring.md, "Unsent picks
  * follow you"): the one writer of `card_drafts`. Every window that shows a
- * card reads its draft at each welcome and sends what it changed; each
+ * card reads its draft at each welcome and sends what it changed, and the
+ * app writes Recommend defaults' picks as a card arrives, is revised or
+ * comes back (`prefill`); each
  * change goes to every window as a live frame (`inf:cards:draft`), never
  * through the journal. The table's triggers delete a card's draft in the
  * same write that resolves or removes the card, and a change for a card
@@ -28,6 +30,8 @@ type Card = { resolved_at: number | null; lifecycle_id: string | null };
 const ANSWER = "answer:";
 const WORDS = "words";
 const NOTES = "notes";
+/** The app's own last pick of a question (`prefill`), which no draft carries. */
+const APP = "app:";
 
 function draftOf(cardId: string, lifecycle: string | null, rows: readonly Row[]): CardDraft {
   const draft: CardDraft = { ...emptyDraft(cardId), ...(lifecycle ? { lifecycle } : {}) };
@@ -74,6 +78,20 @@ export class CardDrafts {
     return [...byCard].map(([cardId, held]) => draftOf(cardId, held.lifecycle, held.rows));
   }
 
+  /** Whether an open card holds unsent reply words or queued notes in its reply field. */
+  hasReplyDraft(cardId: string): boolean {
+    for (const row of this.rows(cardId)) {
+      if (row.part === WORDS) {
+        const value: unknown = JSON.parse(row.value_json);
+        if (typeof value === "string" && value.trim().length > 0) return true;
+      } else if (row.part === NOTES) {
+        const value: unknown = JSON.parse(row.value_json);
+        if (Array.isArray(value) && value.length > 0) return true;
+      }
+    }
+    return false;
+  }
+
   /**
    * Takes what a window changed since it last heard the card's draft at
    * `change.since`. A part another window changed after that keeps the
@@ -83,6 +101,69 @@ export class CardDrafts {
    * may send in size or count.
    */
   change(cardId: string, change: CardDraftChange): CardDraftChanged {
+    return this.write(cardId, change, true);
+  }
+
+  /**
+   * The app's own picks in a card as it reaches the stage, is revised or
+   * comes back (Recommend defaults, docs/fleet.md "Decision cards"):
+   * `answers` is the card's newest recommendation, empty when it has none.
+   * A question takes it only while it holds no pick or still holds the
+   * app's last pick untouched, and a pick already in place is not written
+   * again. A question the app picked that no longer has a recommendation
+   * goes back to no pick (an answer with no values). Each pick the app
+   * makes is kept beside the draft (`APP`, which no window reads), so a
+   * window's change to another answer stays the captain's. Untouched
+   * compares values, not who wrote them: a question set back to the app's
+   * last pick reads as untouched and takes the next recommendation, which
+   * also keeps the app's pick when a window briefly reads a revised card
+   * differently and writes the same answer back.
+   * Pushed like a window's change; a window that does not hold the card
+   * yet reads the draft when its stack gains it.
+   */
+  prefill(cardId: string, lifecycle: string | undefined, answers: FrameAnswer[]): void {
+    this.db.transaction(() => {
+      const held = this.rows(cardId);
+      const value = new Map(held.map((row) => [row.part, row.value_json]));
+      const untouched = (name: string) => {
+        const now = value.get(ANSWER + name);
+        return now === undefined || now === value.get(APP + name);
+      };
+      const next = answers.filter(
+        (answer) =>
+          untouched(answer.name) && value.get(APP + answer.name) !== JSON.stringify(answer),
+      );
+      const recommended = new Set(answers.map((answer) => answer.name));
+      const none = (name: string): FrameAnswer => ({ name, values: [], changed: false });
+      for (const row of held) {
+        const name = row.part.slice(APP.length);
+        if (!row.part.startsWith(APP) || recommended.has(name) || !untouched(name)) continue;
+        if (row.value_json !== JSON.stringify(none(name))) next.push(none(name));
+      }
+      if (next.length === 0) return;
+      const since = held.reduce((most, row) => Math.max(most, row.revision), 0);
+      const changed = this.write(
+        cardId,
+        { since, ...(lifecycle ? { lifecycle } : {}), answers: next },
+        true,
+      );
+      if (!("draft" in changed)) return;
+      const revision = changed.draft.revision;
+      const keep = this.db.prepare<[string, string, string, number]>(
+        // i18n-exempt: SQL, never shown
+        `INSERT INTO card_drafts (card_id, part, value_json, revision) VALUES (?, ?, ?, ?)
+         ON CONFLICT(card_id, part) DO UPDATE SET value_json = excluded.value_json, revision = excluded.revision`,
+      );
+      for (const answer of next)
+        keep.run(cardId, APP + answer.name, JSON.stringify(answer), revision);
+    })();
+  }
+
+  private write(
+    cardId: string,
+    change: CardDraftChange,
+    push: boolean,
+  ): CardDraftChanged & { moved?: true } {
     const result = this.db.transaction((): CardDraftChanged & { moved?: true } => {
       const card = this.db
         .prepare<[string], Card>(
@@ -131,7 +212,7 @@ export class CardDrafts {
       if (error instanceof DraftTooLarge) return { refused: "too-large" };
       throw error;
     }
-    if ("draft" in changed) {
+    if ("draft" in changed && push) {
       const { moved, ...answer } = changed;
       if (moved) this.push(answer.draft);
       return answer;

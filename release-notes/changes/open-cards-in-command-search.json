@@ -1,0 +1,19 @@
+{
+  "entries": [
+    {
+      "id": "open-cards-in-command-search",
+      "kind": "feature",
+      "area": "cards",
+      "title": "Find open cards in command search",
+      "body": "Type a card's title, project, task key or author in command search. Press Enter on a card to bring it forward, even if you put it aside or your project focus holds it back. Choose Go to a card to list all open cards.",
+      "picture": {
+        "dark": "open-cards-in-command-search-dark.webp",
+        "light": "open-cards-in-command-search-light.webp",
+        "alt": "Search open cards lists three cards with their project or author, task key when present, and state."
+      },
+      "docsSite": ["cards-and-decisions"],
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

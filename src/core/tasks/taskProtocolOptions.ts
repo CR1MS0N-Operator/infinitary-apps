@@ -62,14 +62,21 @@ export type TaskProtocolOptions = {
    * (`CrewTranscripts`; docs/task-card-tabs.md, "The Crewmate tab").
    */
   transcript?: {
-    of(record: TaskRecord, events: readonly TaskEvent[], closed: boolean): CrewTranscript;
+    of(
+      record: TaskRecord,
+      events: readonly TaskEvent[],
+      closed: boolean,
+      servedBrief: (receipt: TaskEvent) => string,
+    ): CrewTranscript;
     result(record: TaskRecord, ref: string): CrewResultText | null;
     picture(record: TaskRecord, ref: string): CrewPicture | null;
   };
   /** Deliver the focusable stack before any board shortcuts to it. */
   beforePush?: () => void;
   /** Mark and time each board push for the freeze recorder (`PassSteps.run`). */
-  step?: <T>(name: string, run: () => T) => T;
+  step?: <T>(name: string, run: () => T, options?: { triggers?: readonly string[] }) => T;
+  /** The step synchronously running right now, to name what set off a board push (`PassSteps.current`). */
+  currentStep?: () => string | null;
   /**
    * The slot each work task's crewmate is served on (`TaskView.tier`),
    * read for the rows a view shows; absent means every tier reads null.
@@ -121,4 +128,6 @@ export type TaskProtocolOptions = {
    * turn (`setImmediate` by default) and answers how to call it off.
    */
   nextTurn?: (run: () => void) => () => void;
+  /** How many rows a board from nothing reads or views on one turn (`BOARD_PAGE_ROWS` by default). */
+  boardPage?: number;
 };

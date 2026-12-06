@@ -44,14 +44,16 @@
   margin-top: var(--space-3);
 }
 
-.fm-usage-filters label {
+.fm-usage-filters label,
+.fm-usage-task-sort {
   display: inline-flex;
   align-items: center;
   gap: var(--space-2);
   font-size: var(--text-sm);
 }
 
-.fm-usage-filters select {
+.fm-usage-filters select,
+.fm-usage-task-sort select {
   font-family: var(--font-ui);
   font-size: var(--text-sm);
   color: var(--fg-1);
@@ -98,6 +100,10 @@
   align-items: baseline;
   gap: var(--space-3);
   margin-bottom: var(--space-3);
+}
+
+.fm-usage-recent .fm-usage-section-head {
+  flex-wrap: wrap;
 }
 
 .fm-usage-section-head h3 {
@@ -698,4 +704,8 @@
   margin: 0;
   padding: var(--space-6) 0;
   text-align: center;
+}
+
+.fm-usage-recent .fm-usage-section-head > :nth-child(2) {
+  margin-inline-start: auto;
 }

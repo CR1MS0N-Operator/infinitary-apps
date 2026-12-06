@@ -1,0 +1,2113 @@
+{
+  "readAt": "2026-12-06T06:01:26Z",
+  "about": "GitHub REST answers for merge batch run 47594742496, trimmed to the fields main's sort and the alpha's proof read: the run, and its latest jobs (filter=latest, per_page=100), in GitHub's order. The batch changed .github/workflows/batch-checks.yml; Browser tests (Linux) and App journeys (Linux; serial group 2/6) failed and passed only on the batch's confirm, and every other lane passed on its first try. Its push was main check 130, which ran the full check, and alpha.130 then ran every journey. pull is the batch pull request it ran for, with its changed_files count and every file it changed (pulls/626/files, filename and previous_filename only); main is main check 130's push, which merged it.",
+  "run": {
+    "id": 47594742496,
+    "name": "batch",
+    "path": ".github/workflows/batch-pull-request.yml",
+    "event": "pull_request",
+    "status": "completed",
+    "conclusion": "failure",
+    "run_attempt": 1,
+    "head_branch": "infinitary-batch/b4f1a995",
+    "head_sha": "a5723f1947461ab27f655b8b2d0b854141ef3c25",
+    "html_url": "https://github.com/infinitary-labs/infinitary-apps/actions/runs/47594742496",
+    "head_repository": {
+      "full_name": "infinitary-labs/infinitary-apps"
+    },
+    "repository": {
+      "full_name": "infinitary-labs/infinitary-apps"
+    }
+  },
+  "tree": "b8f61d92f12bd5b03dbd1760df884ace2b67b7af",
+  "jobs": [
+    {
+      "id": 145908976547,
+      "run_id": 47594742496,
+      "run_attempt": 1,
+      "head_sha": "a5723f1947461ab27f655b8b2d0b854141ef3c25",
+      "status": "completed",
+      "conclusion": "success",
+      "name": "Merge batch · Batch checks / Merge batch · Regenerate the phone files"
+    },
+    {
+      "id": 145909288336,
+      "run_id": 47594742496,
+      "run_attempt": 1,
+      "head_sha": "a5723f1947461ab27f655b8b2d0b854141ef3c25",
+      "status": "completed",
+      "conclusion": "success",
+      "name": "Merge batch · Batch checks / Merge batch · Read the batch"
+    },
+    {
+      "id": 145909289240,
+      "run_id": 47594742496,
+      "run_attempt": 1,
+      "head_sha": "a5723f1947461ab27f655b8b2d0b854141ef3c25",
+      "status": "completed",
+      "conclusion": "skipped",
+      "name": "Merge batch · Batch checks / ${{ inputs.trigger }} · Push the regenerated phone files"
+    },
+    {
+      "id": 145909314708,
+      "run_id": 47594742496,
+      "run_attempt": 1,
+      "head_sha": "a5723f1947461ab27f655b8b2d0b854141ef3c25",
+      "status": "completed",
+      "conclusion": "success",
+      "name": "Merge batch · Batch checks / Merge batch · Read the Windows-relevant files"
+    },
+    {
+      "id": 145909314742,
+      "run_id": 47594742496,
+      "run_attempt": 1,
+      "head_sha": "a5723f1947461ab27f655b8b2d0b854141ef3c25",
+      "status": "completed",
+      "conclusion": "success",
+      "name": "Merge batch · Batch checks / Merge batch · Release notes and phone contract flag"
+    },
+    {
+      "id": 145909314767,
+      "run_id": 47594742496,
+      "run_attempt": 1,
+      "head_sha": "a5723f1947461ab27f655b8b2d0b854141ef3c25",
+      "status": "completed",
+      "conclusion": "success",
+      "name": "Merge batch · Batch checks / Merge batch · Watch for a stop"
+    },
+    {
+      "id": 145909314848,
+      "run_id": 47594742496,
+      "run_attempt": 1,
+      "head_sha": "a5723f1947461ab27f655b8b2d0b854141ef3c25",
+      "status": "completed",
+      "conclusion": "success",
+      "name": "Merge batch · Batch checks / Merge batch · Linux startup / Merge batch · Automatic startup checks (Linux)"
+    },
+    {
+      "id": 145909315206,
+      "run_id": 47594742496,
+      "run_attempt": 1,
+      "head_sha": "a5723f1947461ab27f655b8b2d0b854141ef3c25",
+      "status": "completed",
+      "conclusion": "success",
+      "name": "Merge batch · Batch checks / Merge batch · Critical-path journey / Merge batch · Selected app journeys (Linux; serial)"
+    },
+    {
+      "id": 145909315396,
+      "run_id": 47594742496,
+      "run_attempt": 1,
+      "head_sha": "a5723f1947461ab27f655b8b2d0b854141ef3c25",
+      "status": "completed",
+      "conclusion": "success",
+      "name": "Merge batch · Batch checks / Merge batch · Desktop checks / Merge batch · Check verification request"
+    },
+    {
+      "id": 145909337212,
+      "run_id": 47594742496,
+      "run_attempt": 1,
+      "head_sha": "a5723f1947461ab27f655b8b2d0b854141ef3c25",
+      "status": "completed",
+      "conclusion": "success",
+      "name": "Merge batch · Batch checks / Merge batch · Desktop checks / Merge batch · Parallel journeys (Mac; group 4/4)"
+    },
+    {
+      "id": 145909337213,
+      "run_id": 47594742496,
+      "run_attempt": 1,
+      "head_sha": "a5723f1947461ab27f655b8b2d0b854141ef3c25",
+      "status": "completed",
+      "conclusion": "success",
+      "name": "Merge batch · Batch checks / Merge batch · Desktop checks / Merge batch · Native tests, replay and package (Mac)"
+    },
+    {
+      "id": 145909337216,
+      "run_id": 47594742496,
+      "run_attempt": 1,
+      "head_sha": "a5723f1947461ab27f655b8b2d0b854141ef3c25",
+      "status": "completed",
+      "conclusion": "success",
+      "name": "Merge batch · Batch checks / Merge batch · Desktop checks / Merge batch · Parallel journeys (Mac; group 3/4)"
+    },
+    {
+      "id": 145909337225,
+      "run_id": 47594742496,
+      "run_attempt": 1,
+      "head_sha": "a5723f1947461ab27f655b8b2d0b854141ef3c25",
+      "status": "completed",
+      "conclusion": "success",
+      "name": "Merge batch · Batch checks / Merge batch · Desktop checks / Merge batch · Desktop journeys (Mac; group 1/2)"
+    },
+    {
+      "id": 145909337250,
+      "run_id": 47594742496,
+      "run_attempt": 1,
+      "head_sha": "a5723f1947461ab27f655b8b2d0b854141ef3c25",
+      "status": "completed",
+      "conclusion": "success",
+      "name": "Merge batch · Batch checks / Merge batch · Desktop checks / Merge batch · Desktop journeys (Mac; group 2/2)"
+    },
+    {
+      "id": 145909337260,
+      "run_id": 47594742496,
+      "run_attempt": 1,
+      "head_sha": "a5723f1947461ab27f655b8b2d0b854141ef3c25",
+      "status": "completed",
+      "conclusion": "success",
+      "name": "Merge batch · Batch checks / Merge batch · Desktop checks / Merge batch · Parallel journeys (Mac; group 1/4)"
+    },
+    {
+      "id": 145909337287,
+      "run_id": 47594742496,
+      "run_attempt": 1,
+      "head_sha": "a5723f1947461ab27f655b8b2d0b854141ef3c25",
+      "status": "completed",
+      "conclusion": "success",
+      "name": "Merge batch · Batch checks / Merge batch · Desktop checks / Merge batch · Integration tests (Linux; group 1/2)"
+    },
+    {
+      "id": 145909337294,
+      "run_id": 47594742496,
+      "run_attempt": 1,
+      "head_sha": "a5723f1947461ab27f655b8b2d0b854141ef3c25",
+      "status": "completed",
+      "conclusion": "success",
+      "name": "Merge batch · Batch checks / Merge batch · Desktop checks / Merge batch · Code checks and build (Linux)"
+    },
+    {
+      "id": 145909337320,
+      "run_id": 47594742496,
+      "run_attempt": 1,
+      "head_sha": "a5723f1947461ab27f655b8b2d0b854141ef3c25",
+      "status": "completed",
+      "conclusion": "success",
+      "name": "Merge batch · Batch checks / Merge batch · Desktop checks / Merge batch · Integration tests (Linux; group 2/2)"
+    },
+    {
+      "id": 145909337343,
+      "run_id": 47594742496,
+      "run_attempt": 1,
+      "head_sha": "a5723f1947461ab27f655b8b2d0b854141ef3c25",
+      "status": "completed",
+      "conclusion": "success",
+      "name": "Merge batch · Batch checks / Merge batch · Desktop checks / Merge batch · Parallel journeys (Mac; group 2/4)"
+    },
+    {
+      "id": 145909337373,
+      "run_id": 47594742496,
+      "run_attempt": 1,
+      "head_sha": "a5723f1947461ab27f655b8b2d0b854141ef3c25",
+      "status": "completed",
+      "conclusion": "failure",
+      "name": "Merge batch · Batch checks / Merge batch · Desktop checks / Merge batch · Browser tests (Linux)"
+    },
+    {
+      "id": 145909337376,
+      "run_id": 47594742496,
+      "run_attempt": 1,
+      "head_sha": "a5723f1947461ab27f655b8b2d0b854141ef3c25",
+      "status": "completed",
+      "conclusion": "success",
+      "name": "Merge batch · Batch checks / Merge batch · Desktop checks / Merge batch · Environment checks (Linux; group 1/2)"
+    },
+    {
+      "id": 145909337400,
+      "run_id": 47594742496,
+      "run_attempt": 1,
+      "head_sha": "a5723f1947461ab27f655b8b2d0b854141ef3c25",
+      "status": "completed",
+      "conclusion": "success",
+      "name": "Merge batch · Batch checks / Merge batch · Desktop checks / Merge batch · Environment checks (Linux; group 2/2)"
+    },
+    {
+      "id": 145909337401,
+      "run_id": 47594742496,
+      "run_attempt": 1,
+      "head_sha": "a5723f1947461ab27f655b8b2d0b854141ef3c25",
+      "status": "completed",
+      "conclusion": "success",
+      "name": "Merge batch · Batch checks / Merge batch · Desktop checks / Merge batch · Unit tests (Linux; group 2/3)"
+    },
+    {
+      "id": 145909337415,
+      "run_id": 47594742496,
+      "run_attempt": 1,
+      "head_sha": "a5723f1947461ab27f655b8b2d0b854141ef3c25",
+      "status": "completed",
+      "conclusion": "success",
+      "name": "Merge batch · Batch checks / Merge batch · Desktop checks / Merge batch · Unit tests (Linux; group 3/3)"
+    },
+    {
+      "id": 145909337443,
+      "run_id": 47594742496,
+      "run_attempt": 1,
+      "head_sha": "a5723f1947461ab27f655b8b2d0b854141ef3c25",
+      "status": "completed",
+      "conclusion": "success",
+      "name": "Merge batch · Batch checks / Merge batch · Desktop checks / Merge batch · Unit tests (Linux; group 1/3)"
+    },
+    {
+      "id": 145909337527,
+      "run_id": 47594742496,
+      "run_attempt": 1,
+      "head_sha": "a5723f1947461ab27f655b8b2d0b854141ef3c25",
+      "status": "completed",
+      "conclusion": "failure",
+      "name": "Merge batch · Batch checks / Merge batch · Desktop checks / Merge batch · Linux journeys / Merge batch · App journeys (Linux; serial group 2/6)"
+    },
+    {
+      "id": 145909337556,
+      "run_id": 47594742496,
+      "run_attempt": 1,
+      "head_sha": "a5723f1947461ab27f655b8b2d0b854141ef3c25",
+      "status": "completed",
+      "conclusion": "success",
+      "name": "Merge batch · Batch checks / Merge batch · Desktop checks / Merge batch · Linux journeys / Merge batch · App journeys (Linux; serial group 3/6)"
+    },
+    {
+      "id": 145909337558,
+      "run_id": 47594742496,
+      "run_attempt": 1,
+      "head_sha": "a5723f1947461ab27f655b8b2d0b854141ef3c25",
+      "status": "completed",
+      "conclusion": "success",
+      "name": "Merge batch · Batch checks / Merge batch · Desktop checks / Merge batch · Linux journeys / Merge batch · App journeys (Linux; serial group 4/6)"
+    },
+    {
+      "id": 145909337568,
+      "run_id": 47594742496,
+      "run_attempt": 1,
+      "head_sha": "a5723f1947461ab27f655b8b2d0b854141ef3c25",
+      "status": "completed",
+      "conclusion": "success",
+      "name": "Merge batch · Batch checks / Merge batch · Desktop checks / Merge batch · Linux journeys / Merge batch · App journeys (Linux; parallel group 2/6)"
+    },
+    {
+      "id": 145909337586,
+      "run_id": 47594742496,
+      "run_attempt": 1,
+      "head_sha": "a5723f1947461ab27f655b8b2d0b854141ef3c25",
+      "status": "completed",
+      "conclusion": "success",
+      "name": "Merge batch · Batch checks / Merge batch · Desktop checks / Merge batch · Linux journeys / Merge batch · App journeys (Linux; serial group 1/6)"
+    },
+    {
+      "id": 145909337621,
+      "run_id": 47594742496,
+      "run_attempt": 1,
+      "head_sha": "a5723f1947461ab27f655b8b2d0b854141ef3c25",
+      "status": "completed",
+      "conclusion": "success",
+      "name": "Merge batch · Batch checks / Merge batch · Desktop checks / Merge batch · Linux journeys / Merge batch · App journeys (Linux; parallel group 5/6)"
+    },
+    {
+      "id": 145909337629,
+      "run_id": 47594742496,
+      "run_attempt": 1,
+      "head_sha": "a5723f1947461ab27f655b8b2d0b854141ef3c25",
+      "status": "completed",
+      "conclusion": "success",
+      "name": "Merge batch · Batch checks / Merge batch · Desktop checks / Merge batch · Linux journeys / Merge batch · App journeys (Linux; parallel group 3/6)"
+    },
+    {
+      "id": 145909337635,
+      "run_id": 47594742496,
+      "run_attempt": 1,
+      "head_sha": "a5723f1947461ab27f655b8b2d0b854141ef3c25",
+      "status": "completed",
+      "conclusion": "success",
+      "name": "Merge batch · Batch checks / Merge batch · Desktop checks / Merge batch · Linux journeys / Merge batch · App journeys (Linux; parallel group 6/6)"
+    },
+    {
+      "id": 145909337692,
+      "run_id": 47594742496,
+      "run_attempt": 1,
+      "head_sha": "a5723f1947461ab27f655b8b2d0b854141ef3c25",
+      "status": "completed",
+      "conclusion": "success",
+      "name": "Merge batch · Batch checks / Merge batch · Desktop checks / Merge batch · Linux journeys / Merge batch · App journeys (Linux; serial group 6/6)"
+    },
+    {
+      "id": 145909337696,
+      "run_id": 47594742496,
+      "run_attempt": 1,
+      "head_sha": "a5723f1947461ab27f655b8b2d0b854141ef3c25",
+      "status": "completed",
+      "conclusion": "success",
+      "name": "Merge batch · Batch checks / Merge batch · Desktop checks / Merge batch · Linux journeys / Merge batch · App journeys (Linux; serial group 5/6)"
+    },
+    {
+      "id": 145909337709,
+      "run_id": 47594742496,
+      "run_attempt": 1,
+      "head_sha": "a5723f1947461ab27f655b8b2d0b854141ef3c25",
+      "status": "completed",
+      "conclusion": "success",
+      "name": "Merge batch · Batch checks / Merge batch · Desktop checks / Merge batch · Linux journeys / Merge batch · App journeys (Linux; parallel group 4/6)"
+    },
+    {
+      "id": 145909337715,
+      "run_id": 47594742496,
+      "run_attempt": 1,
+      "head_sha": "a5723f1947461ab27f655b8b2d0b854141ef3c25",
+      "status": "completed",
+      "conclusion": "success",
+      "name": "Merge batch · Batch checks / Merge batch · Desktop checks / Merge batch · Linux journeys / Merge batch · App journeys (Linux; parallel group 1/6)"
+    },
+    {
+      "id": 145909337737,
+      "run_id": 47594742496,
+      "run_attempt": 1,
+      "head_sha": "a5723f1947461ab27f655b8b2d0b854141ef3c25",
+      "status": "completed",
+      "conclusion": "skipped",
+      "name": "Merge batch · Batch checks / Merge batch · Desktop checks / Merge batch · Linux startup"
+    },
+    {
+      "id": 145909337950,
+      "run_id": 47594742496,
+      "run_attempt": 1,
+      "head_sha": "a5723f1947461ab27f655b8b2d0b854141ef3c25",
+      "status": "completed",
+      "conclusion": "skipped",
+      "name": "Merge batch · Batch checks / Merge batch · Desktop checks / Merge batch · Signed installer checks"
+    },
+    {
+      "id": 145909590813,
+      "run_id": 47594742496,
+      "run_attempt": 1,
+      "head_sha": "a5723f1947461ab27f655b8b2d0b854141ef3c25",
+      "status": "completed",
+      "conclusion": "success",
+      "name": "Merge batch · Batch checks / Merge batch · Windows installer / Merge batch · Build the Windows installer"
+    },
+    {
+      "id": 145911387036,
+      "run_id": 47594742496,
+      "run_attempt": 1,
+      "head_sha": "a5723f1947461ab27f655b8b2d0b854141ef3c25",
+      "status": "completed",
+      "conclusion": "success",
+      "name": "Merge batch · Batch checks / Merge batch · Windows installer / Merge batch · Install and run the Windows app (fresh Windows 11)"
+    },
+    {
+      "id": 145911388254,
+      "run_id": 47594742496,
+      "run_attempt": 1,
+      "head_sha": "a5723f1947461ab27f655b8b2d0b854141ef3c25",
+      "status": "completed",
+      "conclusion": "skipped",
+      "name": "Merge batch · Batch checks / Merge batch · Windows installer / ${{ ((inputs.trigger || 'Manual request')) }} · Update the Windows app on ${{ matrix.channel }} (fresh Windows 11${{ ((((strategy.job-total > 2) && format('; round {0}', matrix.round)) || '')) }})"
+    },
+    {
+      "id": 145913107667,
+      "run_id": 47594742496,
+      "run_attempt": 1,
+      "head_sha": "a5723f1947461ab27f655b8b2d0b854141ef3c25",
+      "status": "completed",
+      "conclusion": "success",
+      "name": "Merge batch · Batch checks / Merge batch · Desktop checks / Merge batch · Confirm failed Environment checks (Linux; group 1/2)"
+    },
+    {
+      "id": 145913107691,
+      "run_id": 47594742496,
+      "run_attempt": 1,
+      "head_sha": "a5723f1947461ab27f655b8b2d0b854141ef3c25",
+      "status": "completed",
+      "conclusion": "success",
+      "name": "Merge batch · Batch checks / Merge batch · Desktop checks / Merge batch · Confirm failed Browser tests (Linux)"
+    },
+    {
+      "id": 145913107708,
+      "run_id": 47594742496,
+      "run_attempt": 1,
+      "head_sha": "a5723f1947461ab27f655b8b2d0b854141ef3c25",
+      "status": "completed",
+      "conclusion": "success",
+      "name": "Merge batch · Batch checks / Merge batch · Desktop checks / Merge batch · Confirm failed Unit tests (Linux; group 1/3)"
+    },
+    {
+      "id": 145913107719,
+      "run_id": 47594742496,
+      "run_attempt": 1,
+      "head_sha": "a5723f1947461ab27f655b8b2d0b854141ef3c25",
+      "status": "completed",
+      "conclusion": "success",
+      "name": "Merge batch · Batch checks / Merge batch · Desktop checks / Merge batch · Confirm failed Unit tests (Linux; group 2/3)"
+    },
+    {
+      "id": 145913107725,
+      "run_id": 47594742496,
+      "run_attempt": 1,
+      "head_sha": "a5723f1947461ab27f655b8b2d0b854141ef3c25",
+      "status": "completed",
+      "conclusion": "success",
+      "name": "Merge batch · Batch checks / Merge batch · Desktop checks / Merge batch · Confirm failed Unit tests (Linux; group 3/3)"
+    },
+    {
+      "id": 145913107741,
+      "run_id": 47594742496,
+      "run_attempt": 1,
+      "head_sha": "a5723f1947461ab27f655b8b2d0b854141ef3c25",
+      "status": "completed",
+      "conclusion": "success",
+      "name": "Merge batch · Batch checks / Merge batch · Desktop checks / Merge batch · Confirm failed Integration tests (Linux; group 1/2)"
+    },
+    {
+      "id": 145913107752,
+      "run_id": 47594742496,
+      "run_attempt": 1,
+      "head_sha": "a5723f1947461ab27f655b8b2d0b854141ef3c25",
+      "status": "completed",
+      "conclusion": "success",
+      "name": "Merge batch · Batch checks / Merge batch · Desktop checks / Merge batch · Confirm failed Integration tests (Linux; group 2/2)"
+    },
+    {
+      "id": 145913107771,
+      "run_id": 47594742496,
+      "run_attempt": 1,
+      "head_sha": "a5723f1947461ab27f655b8b2d0b854141ef3c25",
+      "status": "completed",
+      "conclusion": "success",
+      "name": "Merge batch · Batch checks / Merge batch · Desktop checks / Merge batch · Confirm failed Environment checks (Linux; group 2/2)"
+    },
+    {
+      "id": 145916697198,
+      "run_id": 47594742496,
+      "run_attempt": 1,
+      "head_sha": "a5723f1947461ab27f655b8b2d0b854141ef3c25",
+      "status": "completed",
+      "conclusion": "skipped",
+      "name": "Merge batch · Batch checks / ${{ inputs.trigger }} · Stop after ${{ (((needs.watch.outputs.stop == 'confirm') && 'a failed confirm') || 'failed code checks') }} (${{ matrix.job }})"
+    },
+    {
+      "id": 145916698367,
+      "run_id": 47594742496,
+      "run_attempt": 1,
+      "head_sha": "a5723f1947461ab27f655b8b2d0b854141ef3c25",
+      "status": "completed",
+      "conclusion": "skipped",
+      "name": "Merge batch · Batch checks / ${{ inputs.trigger }} · Batch stopped because ${{ (((needs.watch.outputs.stop == 'confirm') && 'a confirm failed again') || 'the code checks failed') }}"
+    },
+    {
+      "id": 145931456758,
+      "run_id": 47594742496,
+      "run_attempt": 1,
+      "head_sha": "a5723f1947461ab27f655b8b2d0b854141ef3c25",
+      "status": "completed",
+      "conclusion": "success",
+      "name": "Merge batch · Batch checks / Merge batch · Read hosted Mac allocation cancellations"
+    },
+    {
+      "id": 145931524373,
+      "run_id": 47594742496,
+      "run_attempt": 1,
+      "head_sha": "a5723f1947461ab27f655b8b2d0b854141ef3c25",
+      "status": "completed",
+      "conclusion": "success",
+      "name": "Merge batch · Batch checks / Merge batch · Read the failures"
+    },
+    {
+      "id": 145931524980,
+      "run_id": 47594742496,
+      "run_attempt": 1,
+      "head_sha": "a5723f1947461ab27f655b8b2d0b854141ef3c25",
+      "status": "completed",
+      "conclusion": "skipped",
+      "name": "Merge batch · Batch checks / Merge batch · Hosted Mac allocation retry"
+    },
+    {
+      "id": 145931591707,
+      "run_id": 47594742496,
+      "run_attempt": 1,
+      "head_sha": "a5723f1947461ab27f655b8b2d0b854141ef3c25",
+      "status": "completed",
+      "conclusion": "success",
+      "name": "Merge batch · Batch checks / Merge batch · Confirm failed tests (Linux, later failures)"
+    },
+    {
+      "id": 145932603419,
+      "run_id": 47594742496,
+      "run_attempt": 1,
+      "head_sha": "a5723f1947461ab27f655b8b2d0b854141ef3c25",
+      "status": "completed",
+      "conclusion": "success",
+      "name": "Merge batch · Batch checks / Merge batch · Batch passed (tree b8f61d92f12bd5b03dbd1760df884ace2b67b7af; base d74288d106a894832d009f66b7a4624e89c39b93)"
+    },
+    {
+      "id": 145932623576,
+      "run_id": 47594742496,
+      "run_attempt": 1,
+      "head_sha": "a5723f1947461ab27f655b8b2d0b854141ef3c25",
+      "status": "completed",
+      "conclusion": "skipped",
+      "name": "Merge batch · Batch checks / ${{ inputs.trigger }} · Hosted Mac allocation recovered ${{ needs.read-mac-retry.outputs.replaced }} [infinitary-recovery]"
+    }
+  ],
+  "pull": {
+    "number": 626,
+    "head": {
+      "ref": "infinitary-batch/b4f1a995",
+      "sha": "a5723f1947461ab27f655b8b2d0b854141ef3c25"
+    },
+    "changed_files": 517,
+    "files": [
+      {
+        "filename": ".claude/skills/infinitary-design/components/cards/CardStack.prompt.md"
+      },
+      {
+        "filename": ".claude/skills/infinitary-design/components/projects/AddProject.prompt.md"
+      },
+      {
+        "filename": ".claude/skills/infinitary-design/components/projects/SetupCard.prompt.md"
+      },
+      {
+        "filename": ".claude/skills/infinitary-design/components/usage/UsageTab.prompt.md"
+      },
+      {
+        "filename": ".claude/skills/infinitary-design/readme.md"
+      },
+      {
+        "filename": ".gitattributes"
+      },
+      {
+        "filename": ".github/actions/linux-packages/action.yml"
+      },
+      {
+        "filename": ".github/workflows/batch-checks.yml"
+      },
+      {
+        "filename": ".github/workflows/linux-packages.yml"
+      },
+      {
+        "filename": ".github/workflows/release.yml"
+      },
+      {
+        "filename": ".github/workflows/windows.yml"
+      },
+      {
+        "filename": "biome.json"
+      },
+      {
+        "filename": "docs-site/astro.config.mjs"
+      },
+      {
+        "filename": "docs-site/public/pictures/first-launch-welcome-dark.webp"
+      },
+      {
+        "filename": "docs-site/public/pictures/first-launch-welcome-light.webp"
+      },
+      {
+        "filename": "docs-site/src/content/docs/ar/cards-and-decisions.md"
+      },
+      {
+        "filename": "docs-site/src/content/docs/ar/first-launch.md"
+      },
+      {
+        "filename": "docs-site/src/content/docs/ar/from-firstmate.md"
+      },
+      {
+        "filename": "docs-site/src/content/docs/ar/keyboard.mdx"
+      },
+      {
+        "filename": "docs-site/src/content/docs/ar/projects.md"
+      },
+      {
+        "filename": "docs-site/src/content/docs/ar/runbooks.md"
+      },
+      {
+        "filename": "docs-site/src/content/docs/ar/settings.md"
+      },
+      {
+        "filename": "docs-site/src/content/docs/ar/subscriptions-and-quota.md"
+      },
+      {
+        "filename": "docs-site/src/content/docs/ar/your-other-computers.md"
+      },
+      {
+        "filename": "docs-site/src/content/docs/cards-and-decisions.md"
+      },
+      {
+        "filename": "docs-site/src/content/docs/de/cards-and-decisions.md"
+      },
+      {
+        "filename": "docs-site/src/content/docs/de/first-launch.md"
+      },
+      {
+        "filename": "docs-site/src/content/docs/de/from-firstmate.md"
+      },
+      {
+        "filename": "docs-site/src/content/docs/de/keyboard.mdx"
+      },
+      {
+        "filename": "docs-site/src/content/docs/de/projects.md"
+      },
+      {
+        "filename": "docs-site/src/content/docs/de/runbooks.md"
+      },
+      {
+        "filename": "docs-site/src/content/docs/de/settings.md"
+      },
+      {
+        "filename": "docs-site/src/content/docs/de/subscriptions-and-quota.md"
+      },
+      {
+        "filename": "docs-site/src/content/docs/de/your-other-computers.md"
+      },
+      {
+        "filename": "docs-site/src/content/docs/es/cards-and-decisions.md"
+      },
+      {
+        "filename": "docs-site/src/content/docs/es/first-launch.md"
+      },
+      {
+        "filename": "docs-site/src/content/docs/es/from-firstmate.md"
+      },
+      {
+        "filename": "docs-site/src/content/docs/es/keyboard.mdx"
+      },
+      {
+        "filename": "docs-site/src/content/docs/es/projects.md"
+      },
+      {
+        "filename": "docs-site/src/content/docs/es/runbooks.md"
+      },
+      {
+        "filename": "docs-site/src/content/docs/es/settings.md"
+      },
+      {
+        "filename": "docs-site/src/content/docs/es/subscriptions-and-quota.md"
+      },
+      {
+        "filename": "docs-site/src/content/docs/es/your-other-computers.md"
+      },
+      {
+        "filename": "docs-site/src/content/docs/first-launch.md"
+      },
+      {
+        "filename": "docs-site/src/content/docs/fr/cards-and-decisions.md"
+      },
+      {
+        "filename": "docs-site/src/content/docs/fr/first-launch.md"
+      },
+      {
+        "filename": "docs-site/src/content/docs/fr/from-firstmate.md"
+      },
+      {
+        "filename": "docs-site/src/content/docs/fr/keyboard.mdx"
+      },
+      {
+        "filename": "docs-site/src/content/docs/fr/projects.md"
+      },
+      {
+        "filename": "docs-site/src/content/docs/fr/runbooks.md"
+      },
+      {
+        "filename": "docs-site/src/content/docs/fr/settings.md"
+      },
+      {
+        "filename": "docs-site/src/content/docs/fr/subscriptions-and-quota.md"
+      },
+      {
+        "filename": "docs-site/src/content/docs/fr/your-other-computers.md"
+      },
+      {
+        "filename": "docs-site/src/content/docs/from-firstmate.md"
+      },
+      {
+        "filename": "docs-site/src/content/docs/ja/cards-and-decisions.md"
+      },
+      {
+        "filename": "docs-site/src/content/docs/ja/first-launch.md"
+      },
+      {
+        "filename": "docs-site/src/content/docs/ja/from-firstmate.md"
+      },
+      {
+        "filename": "docs-site/src/content/docs/ja/keyboard.mdx"
+      },
+      {
+        "filename": "docs-site/src/content/docs/ja/projects.md"
+      },
+      {
+        "filename": "docs-site/src/content/docs/ja/runbooks.md"
+      },
+      {
+        "filename": "docs-site/src/content/docs/ja/settings.md"
+      },
+      {
+        "filename": "docs-site/src/content/docs/ja/subscriptions-and-quota.md"
+      },
+      {
+        "filename": "docs-site/src/content/docs/ja/your-other-computers.md"
+      },
+      {
+        "filename": "docs-site/src/content/docs/keyboard.mdx"
+      },
+      {
+        "filename": "docs-site/src/content/docs/ko/cards-and-decisions.md"
+      },
+      {
+        "filename": "docs-site/src/content/docs/ko/first-launch.md"
+      },
+      {
+        "filename": "docs-site/src/content/docs/ko/from-firstmate.md"
+      },
+      {
+        "filename": "docs-site/src/content/docs/ko/keyboard.mdx"
+      },
+      {
+        "filename": "docs-site/src/content/docs/ko/projects.md"
+      },
+      {
+        "filename": "docs-site/src/content/docs/ko/runbooks.md"
+      },
+      {
+        "filename": "docs-site/src/content/docs/ko/settings.md"
+      },
+      {
+        "filename": "docs-site/src/content/docs/ko/subscriptions-and-quota.md"
+      },
+      {
+        "filename": "docs-site/src/content/docs/ko/your-other-computers.md"
+      },
+      {
+        "filename": "docs-site/src/content/docs/projects.md"
+      },
+      {
+        "filename": "docs-site/src/content/docs/pt-br/cards-and-decisions.md"
+      },
+      {
+        "filename": "docs-site/src/content/docs/pt-br/first-launch.md"
+      },
+      {
+        "filename": "docs-site/src/content/docs/pt-br/from-firstmate.md"
+      },
+      {
+        "filename": "docs-site/src/content/docs/pt-br/keyboard.mdx"
+      },
+      {
+        "filename": "docs-site/src/content/docs/pt-br/projects.md"
+      },
+      {
+        "filename": "docs-site/src/content/docs/pt-br/runbooks.md"
+      },
+      {
+        "filename": "docs-site/src/content/docs/pt-br/settings.md"
+      },
+      {
+        "filename": "docs-site/src/content/docs/pt-br/subscriptions-and-quota.md"
+      },
+      {
+        "filename": "docs-site/src/content/docs/pt-br/your-other-computers.md"
+      },
+      {
+        "filename": "docs-site/src/content/docs/runbooks.md"
+      },
+      {
+        "filename": "docs-site/src/content/docs/settings.md"
+      },
+      {
+        "filename": "docs-site/src/content/docs/subscriptions-and-quota.md"
+      },
+      {
+        "filename": "docs-site/src/content/docs/your-other-computers.md"
+      },
+      {
+        "filename": "docs-site/src/content/docs/zh-hans/cards-and-decisions.md"
+      },
+      {
+        "filename": "docs-site/src/content/docs/zh-hans/first-launch.md"
+      },
+      {
+        "filename": "docs-site/src/content/docs/zh-hans/from-firstmate.md"
+      },
+      {
+        "filename": "docs-site/src/content/docs/zh-hans/keyboard.mdx"
+      },
+      {
+        "filename": "docs-site/src/content/docs/zh-hans/projects.md"
+      },
+      {
+        "filename": "docs-site/src/content/docs/zh-hans/runbooks.md"
+      },
+      {
+        "filename": "docs-site/src/content/docs/zh-hans/settings.md"
+      },
+      {
+        "filename": "docs-site/src/content/docs/zh-hans/subscriptions-and-quota.md"
+      },
+      {
+        "filename": "docs-site/src/content/docs/zh-hans/your-other-computers.md"
+      },
+      {
+        "filename": "docs-site/src/content/docs/zh-hant/cards-and-decisions.md"
+      },
+      {
+        "filename": "docs-site/src/content/docs/zh-hant/first-launch.md"
+      },
+      {
+        "filename": "docs-site/src/content/docs/zh-hant/from-firstmate.md"
+      },
+      {
+        "filename": "docs-site/src/content/docs/zh-hant/keyboard.mdx"
+      },
+      {
+        "filename": "docs-site/src/content/docs/zh-hant/projects.md"
+      },
+      {
+        "filename": "docs-site/src/content/docs/zh-hant/runbooks.md"
+      },
+      {
+        "filename": "docs-site/src/content/docs/zh-hant/settings.md"
+      },
+      {
+        "filename": "docs-site/src/content/docs/zh-hant/subscriptions-and-quota.md"
+      },
+      {
+        "filename": "docs-site/src/content/docs/zh-hant/your-other-computers.md"
+      },
+      {
+        "filename": "docs/README.md"
+      },
+      {
+        "filename": "docs/ambient-music.md"
+      },
+      {
+        "filename": "docs/antigravity-client.md"
+      },
+      {
+        "filename": "docs/axi-commands.md"
+      },
+      {
+        "filename": "docs/card-authoring.md"
+      },
+      {
+        "filename": "docs/claude-client.md"
+      },
+      {
+        "filename": "docs/contract.json"
+      },
+      {
+        "filename": "docs/contract.md"
+      },
+      {
+        "filename": "docs/delivery-rigor.md"
+      },
+      {
+        "filename": "docs/first-launch.md"
+      },
+      {
+        "filename": "docs/fleet.md"
+      },
+      {
+        "filename": "docs/forge.md"
+      },
+      {
+        "filename": "docs/from-firstmate.md"
+      },
+      {
+        "filename": "docs/ios.md"
+      },
+      {
+        "filename": "docs/keyboard.md"
+      },
+      {
+        "filename": "docs/linux-packages.md"
+      },
+      {
+        "filename": "docs/model-lists.md"
+      },
+      {
+        "filename": "docs/orchestrator-contract.md"
+      },
+      {
+        "filename": "docs/public-ci.md"
+      },
+      {
+        "filename": "docs/renderer.md"
+      },
+      {
+        "filename": "docs/runbooks.md"
+      },
+      {
+        "filename": "docs/saved-data-compatibility.md"
+      },
+      {
+        "filename": "docs/task-browser.md"
+      },
+      {
+        "filename": "docs/test-cohorts.md"
+      },
+      {
+        "filename": "docs/testing.md"
+      },
+      {
+        "filename": "docs/themes.md"
+      },
+      {
+        "filename": "docs/usage.md"
+      },
+      {
+        "filename": "docs/view.md"
+      },
+      {
+        "filename": "docs/windows.md"
+      },
+      {
+        "filename": "electron-builder.linux.yml"
+      },
+      {
+        "filename": "ios/Infinitary/InfinitaryApp/CardAssets/CardHost.generated.js"
+      },
+      {
+        "filename": "ios/Infinitary/InfinitaryApp/CardAssets/PanelHost.generated.js"
+      },
+      {
+        "filename": "ios/Infinitary/InfinitaryApp/Fonts/Font-licenses.txt"
+      },
+      {
+        "filename": "ios/Infinitary/InfinitaryApp/Fonts/JetBrainsMono.ttf"
+      },
+      {
+        "filename": "ios/Infinitary/InfinitaryApp/Fonts/SpaceGrotesk.ttf"
+      },
+      {
+        "filename": "ios/Infinitary/InfinitaryApp/SettingsWords.generated.js"
+      },
+      {
+        "filename": "ios/Infinitary/InfinitaryKit/Sources/InfinitaryKit/PhoneMessages.generated.swift"
+      },
+      {
+        "filename": "ios/Infinitary/InfinitaryKit/Sources/InfinitaryKit/Resources/ar.lproj/Localizable.strings"
+      },
+      {
+        "filename": "ios/Infinitary/InfinitaryKit/Sources/InfinitaryKit/Resources/ar.lproj/Localizable.stringsdict"
+      },
+      {
+        "filename": "ios/Infinitary/InfinitaryKit/Sources/InfinitaryKit/Resources/de.lproj/Localizable.strings"
+      },
+      {
+        "filename": "ios/Infinitary/InfinitaryKit/Sources/InfinitaryKit/Resources/de.lproj/Localizable.stringsdict"
+      },
+      {
+        "filename": "ios/Infinitary/InfinitaryKit/Sources/InfinitaryKit/Resources/en.lproj/Localizable.strings"
+      },
+      {
+        "filename": "ios/Infinitary/InfinitaryKit/Sources/InfinitaryKit/Resources/en.lproj/Localizable.stringsdict"
+      },
+      {
+        "filename": "ios/Infinitary/InfinitaryKit/Sources/InfinitaryKit/Resources/es.lproj/Localizable.strings"
+      },
+      {
+        "filename": "ios/Infinitary/InfinitaryKit/Sources/InfinitaryKit/Resources/es.lproj/Localizable.stringsdict"
+      },
+      {
+        "filename": "ios/Infinitary/InfinitaryKit/Sources/InfinitaryKit/Resources/fr.lproj/Localizable.strings"
+      },
+      {
+        "filename": "ios/Infinitary/InfinitaryKit/Sources/InfinitaryKit/Resources/fr.lproj/Localizable.stringsdict"
+      },
+      {
+        "filename": "ios/Infinitary/InfinitaryKit/Sources/InfinitaryKit/Resources/ja.lproj/Localizable.strings"
+      },
+      {
+        "filename": "ios/Infinitary/InfinitaryKit/Sources/InfinitaryKit/Resources/ja.lproj/Localizable.stringsdict"
+      },
+      {
+        "filename": "ios/Infinitary/InfinitaryKit/Sources/InfinitaryKit/Resources/ko.lproj/Localizable.strings"
+      },
+      {
+        "filename": "ios/Infinitary/InfinitaryKit/Sources/InfinitaryKit/Resources/ko.lproj/Localizable.stringsdict"
+      },
+      {
+        "filename": "ios/Infinitary/InfinitaryKit/Sources/InfinitaryKit/Resources/pt-BR.lproj/Localizable.strings"
+      },
+      {
+        "filename": "ios/Infinitary/InfinitaryKit/Sources/InfinitaryKit/Resources/pt-BR.lproj/Localizable.stringsdict"
+      },
+      {
+        "filename": "ios/Infinitary/InfinitaryKit/Sources/InfinitaryKit/Resources/zh-Hans.lproj/Localizable.strings"
+      },
+      {
+        "filename": "ios/Infinitary/InfinitaryKit/Sources/InfinitaryKit/Resources/zh-Hans.lproj/Localizable.stringsdict"
+      },
+      {
+        "filename": "ios/Infinitary/InfinitaryKit/Sources/InfinitaryKit/Resources/zh-Hant.lproj/Localizable.strings"
+      },
+      {
+        "filename": "ios/Infinitary/InfinitaryKit/Sources/InfinitaryKit/Resources/zh-Hant.lproj/Localizable.stringsdict"
+      },
+      {
+        "filename": "ios/Infinitary/InfinitaryKit/Tests/InfinitaryKitTests/Fixtures/PhoneWords.generated.json"
+      },
+      {
+        "filename": "ios/Infinitary/InfinitaryUITests/PhoneJourney+CardQuestions.swift"
+      },
+      {
+        "filename": "packaging/linux/aur/PKGBUILD.in"
+      },
+      {
+        "filename": "packaging/linux/nix/package.nix.in"
+      },
+      {
+        "filename": "release-notes/changes/batch-confirm-stop-mac-windows-only.json"
+      },
+      {
+        "filename": "release-notes/changes/batch-tests-follow-intended-changes.json"
+      },
+      {
+        "filename": "release-notes/changes/branch-check-two-hop-reach.json"
+      },
+      {
+        "filename": "release-notes/changes/closing-outcome-journey-frame-wait.json"
+      },
+      {
+        "filename": "release-notes/changes/from-firstmate-entry-points.json"
+      },
+      {
+        "filename": "release-notes/changes/from-firstmate-runbook.json"
+      },
+      {
+        "filename": "release-notes/changes/heavy-run-vitest-case-budget.json"
+      },
+      {
+        "filename": "release-notes/changes/hidden-review-record.json"
+      },
+      {
+        "filename": "release-notes/changes/hide-antigravity-orchestrators.json"
+      },
+      {
+        "filename": "release-notes/changes/linux-arm64-build-check.json"
+      },
+      {
+        "filename": "release-notes/changes/list-view-title-bar.json"
+      },
+      {
+        "filename": "release-notes/changes/merge-skip-ignores-repository-delete.json"
+      },
+      {
+        "filename": "release-notes/changes/phone-fonts-accented-letters.json"
+      },
+      {
+        "filename": "release-notes/changes/project-setup-batch.json"
+      },
+      {
+        "filename": "release-notes/changes/refusal-names-and-sizes.json"
+      },
+      {
+        "filename": "release-notes/changes/reviewer-brief-current-validation.json"
+      },
+      {
+        "filename": "release-notes/changes/schema-refusal-translator.json"
+      },
+      {
+        "filename": "release-notes/changes/shared-own-list.json"
+      },
+      {
+        "filename": "release-notes/changes/sign-in-remove-reopens-browsers.json"
+      },
+      {
+        "filename": "release-notes/changes/usage-task-sort.json"
+      },
+      {
+        "filename": "release-notes/changes/validation-story-refusals.json"
+      },
+      {
+        "filename": "release-notes/changes/windows-antigravity-task-commands.json"
+      },
+      {
+        "filename": "release-notes/pictures/from-firstmate-entry-points-dark.webp"
+      },
+      {
+        "filename": "release-notes/pictures/from-firstmate-entry-points-light.webp"
+      },
+      {
+        "filename": "release-notes/pictures/from-firstmate-runbook-dark.webp"
+      },
+      {
+        "filename": "release-notes/pictures/from-firstmate-runbook-light.webp"
+      },
+      {
+        "filename": "release-notes/pictures/hide-antigravity-orchestrators-dark.webp"
+      },
+      {
+        "filename": "release-notes/pictures/hide-antigravity-orchestrators-light.webp"
+      },
+      {
+        "filename": "release-notes/pictures/list-view-title-bar-dark.webp"
+      },
+      {
+        "filename": "release-notes/pictures/list-view-title-bar-light.webp"
+      },
+      {
+        "filename": "release-notes/pictures/phone-fonts-accented-letters-dark.webp"
+      },
+      {
+        "filename": "release-notes/pictures/phone-fonts-accented-letters-light.webp"
+      },
+      {
+        "filename": "release-notes/pictures/project-setup-batch-dark.webp"
+      },
+      {
+        "filename": "release-notes/pictures/project-setup-batch-light.webp"
+      },
+      {
+        "filename": "release-notes/pictures/shared-own-list-dark.webp"
+      },
+      {
+        "filename": "release-notes/pictures/shared-own-list-light.webp"
+      },
+      {
+        "filename": "release-notes/pictures/usage-task-sort-dark.webp"
+      },
+      {
+        "filename": "release-notes/pictures/usage-task-sort-light.webp"
+      },
+      {
+        "filename": "resources/axi-bin/infinitary-browser-axi.cmd"
+      },
+      {
+        "filename": "resources/axi-bin/infinitary-crew-shell"
+      },
+      {
+        "filename": "resources/axi-bin/infinitary-feedback-axi.cmd"
+      },
+      {
+        "filename": "resources/axi-bin/infinitary-files-axi.cmd"
+      },
+      {
+        "filename": "resources/axi-bin/infinitary-integrations-axi.cmd"
+      },
+      {
+        "filename": "resources/axi-bin/infinitary-load-axi.cmd"
+      },
+      {
+        "filename": "resources/axi-bin/infinitary-secrets-axi.cmd"
+      },
+      {
+        "filename": "resources/axi-bin/infinitary-stops-axi.cmd"
+      },
+      {
+        "filename": "resources/axi-bin/infinitary-win-launch"
+      },
+      {
+        "filename": "resources/runbooks/formal-verification/crew.md"
+      },
+      {
+        "filename": "resources/runbooks/from-firstmate/guide.md"
+      },
+      {
+        "filename": "resources/runbooks/from-firstmate/runbook.json"
+      },
+      {
+        "filename": "resources/runbooks/from-firstmate/skills/from-firstmate/SKILL.md"
+      },
+      {
+        "filename": "resources/runbooks/from-firstmate/skills/from-firstmate/home.md"
+      },
+      {
+        "filename": "resources/runbooks/from-firstmate/skills/from-firstmate/inventory.schema.json"
+      },
+      {
+        "filename": "resources/runbooks/from-firstmate/skills/from-firstmate/live-work.md"
+      },
+      {
+        "filename": "resources/runbooks/from-firstmate/skills/from-firstmate/mapping.md"
+      },
+      {
+        "filename": "scripts/affected-journeys.ts"
+      },
+      {
+        "filename": "scripts/batch-stop.mjs"
+      },
+      {
+        "filename": "scripts/check-linux-package.sh"
+      },
+      {
+        "filename": "scripts/evals/everydayModelNames.ts"
+      },
+      {
+        "filename": "scripts/limits.ts"
+      },
+      {
+        "filename": "scripts/linux-recipes.ts"
+      },
+      {
+        "filename": "scripts/raw-words.ts"
+      },
+      {
+        "filename": "scripts/unit-reach.ts"
+      },
+      {
+        "filename": "src/core/.architecture.json"
+      },
+      {
+        "filename": "src/core/antigravity/acpReading.test.ts"
+      },
+      {
+        "filename": "src/core/antigravity/acpReading.ts"
+      },
+      {
+        "filename": "src/core/antigravity/acpToolServer.ts"
+      },
+      {
+        "filename": "src/core/antigravity/antigravityAuth.ts"
+      },
+      {
+        "filename": "src/core/antigravity/antigravityModels.ts"
+      },
+      {
+        "filename": "src/core/antigravity/antigravitySeat.integration.test.ts"
+      },
+      {
+        "filename": "src/core/antigravity/antigravitySession.integration.test.ts"
+      },
+      {
+        "filename": "src/core/antigravity/antigravitySession.ts"
+      },
+      {
+        "filename": "src/core/axi/channel.test.ts"
+      },
+      {
+        "filename": "src/core/axi/channel.ts"
+      },
+      {
+        "filename": "src/core/axi/commandDoor.ts"
+      },
+      {
+        "filename": "src/core/axi/names.ts"
+      },
+      {
+        "filename": "src/core/axi/windowsLauncher.integration.test.ts"
+      },
+      {
+        "filename": "src/core/browser/savedSignInGrants.ts"
+      },
+      {
+        "filename": "src/core/browser/taskBrowsers.signIns.test.ts"
+      },
+      {
+        "filename": "src/core/browser/taskBrowsers.ts"
+      },
+      {
+        "filename": "src/core/claude/claudeTaskTools.ts"
+      },
+      {
+        "filename": "src/core/claude/claudeToolValidation.test.ts"
+      },
+      {
+        "filename": "src/core/core.settings.test.ts"
+      },
+      {
+        "filename": "src/core/core.settingsParity.test.ts"
+      },
+      {
+        "filename": "src/core/devices/deviceSignIns.ts"
+      },
+      {
+        "filename": "src/core/devices/joinedHome.test.ts"
+      },
+      {
+        "filename": "src/core/devices/joinedHome.ts"
+      },
+      {
+        "filename": "src/core/dispatcher/appearanceHandlers.ts"
+      },
+      {
+        "filename": "src/core/forge/pipelineAttestation.test.ts"
+      },
+      {
+        "filename": "src/core/forge/pipelineAttestation.ts"
+      },
+      {
+        "filename": "src/core/forge/recordSections.test.ts"
+      },
+      {
+        "filename": "src/core/integrations/askAhead.ts"
+      },
+      {
+        "filename": "src/core/integrations/service.ts"
+      },
+      {
+        "filename": "src/core/models/modelListing.test.ts"
+      },
+      {
+        "filename": "src/core/models/piAccountLists.ts"
+      },
+      {
+        "filename": "src/core/orchestrator/askAttribution.test.ts"
+      },
+      {
+        "filename": "src/core/orchestrator/askAttribution.ts"
+      },
+      {
+        "filename": "src/core/orchestrator/captainOverrides.test.ts"
+      },
+      {
+        "filename": "src/core/orchestrator/captainOverrides.ts"
+      },
+      {
+        "filename": "src/core/orchestrator/captainWakes.ts"
+      },
+      {
+        "filename": "src/core/orchestrator/cardActions.test.ts"
+      },
+      {
+        "filename": "src/core/orchestrator/cardActions.ts"
+      },
+      {
+        "filename": "src/core/orchestrator/cardService.test.ts"
+      },
+      {
+        "filename": "src/core/orchestrator/cardService.ts"
+      },
+      {
+        "filename": "src/core/orchestrator/changePresentations.files.test.ts"
+      },
+      {
+        "filename": "src/core/orchestrator/changePresentations.sections.test.ts"
+      },
+      {
+        "filename": "src/core/orchestrator/changePresentations.test.ts"
+      },
+      {
+        "filename": "src/core/orchestrator/changePresentations.ts"
+      },
+      {
+        "filename": "src/core/orchestrator/crewCore.ts"
+      },
+      {
+        "filename": "src/core/orchestrator/crewSession.ts"
+      },
+      {
+        "filename": "src/core/orchestrator/crewSessions.ts"
+      },
+      {
+        "filename": "src/core/orchestrator/crewSupervisor.ts"
+      },
+      {
+        "filename": "src/core/orchestrator/crewTurns.ts"
+      },
+      {
+        "filename": "src/core/orchestrator/firstmateAgent.capture.test.ts"
+      },
+      {
+        "filename": "src/core/orchestrator/firstmateContext.offModels.test.ts"
+      },
+      {
+        "filename": "src/core/orchestrator/intake.taskGraph.test.ts"
+      },
+      {
+        "filename": "src/core/orchestrator/intentBrief.test.ts"
+      },
+      {
+        "filename": "src/core/orchestrator/intentBrief.ts"
+      },
+      {
+        "filename": "src/core/orchestrator/mergeReviews.test.ts"
+      },
+      {
+        "filename": "src/core/orchestrator/planSteps.test.ts"
+      },
+      {
+        "filename": "src/core/orchestrator/reportIntake.test.ts"
+      },
+      {
+        "filename": "src/core/orchestrator/reportIntake.ts"
+      },
+      {
+        "filename": "src/core/orchestrator/reviewReads.ts"
+      },
+      {
+        "filename": "src/core/orchestrator/reviews.tier.test.ts"
+      },
+      {
+        "filename": "src/core/orchestrator/reviews.version.test.ts"
+      },
+      {
+        "filename": "src/core/orchestrator/storyRevisions.ts"
+      },
+      {
+        "filename": "src/core/orchestrator/storySections.test.ts"
+      },
+      {
+        "filename": "src/core/orchestrator/turnWakes.ts"
+      },
+      {
+        "filename": "src/core/orchestrator/wakes.words.firstmate.captain.test.ts"
+      },
+      {
+        "filename": "src/core/personal/panelChange.test.ts"
+      },
+      {
+        "filename": "src/core/personal/personalExtensions.ts"
+      },
+      {
+        "filename": "src/core/pi/appReads.offered.test.ts"
+      },
+      {
+        "filename": "src/core/pi/appReads.ts"
+      },
+      {
+        "filename": "src/core/pi/appTools.ts"
+      },
+      {
+        "filename": "src/core/pi/cardBodyFile.test.ts"
+      },
+      {
+        "filename": "src/core/pi/cardBodyFile.ts"
+      },
+      {
+        "filename": "src/core/pi/cardTool.test.ts"
+      },
+      {
+        "filename": "src/core/pi/cardTool.ts"
+      },
+      {
+        "filename": "src/core/pi/changePresentation.ts"
+      },
+      {
+        "filename": "src/core/pi/crewmateTaskTools.test.ts"
+      },
+      {
+        "filename": "src/core/pi/crewmateTaskTools.ts"
+      },
+      {
+        "filename": "src/core/pi/forgeTools.ts"
+      },
+      {
+        "filename": "src/core/pi/scheduleTools.ts"
+      },
+      {
+        "filename": "src/core/pi/toolSpec.ts"
+      },
+      {
+        "filename": "src/core/pi/validationEvidence.test.ts"
+      },
+      {
+        "filename": "src/core/pi/validationEvidence.ts"
+      },
+      {
+        "filename": "src/core/placed/automaticPlacement.ts"
+      },
+      {
+        "filename": "src/core/placed/shellGroups.ts"
+      },
+      {
+        "filename": "src/core/placed/windowsProcesses.integration.test.ts"
+      },
+      {
+        "filename": "src/core/plugins/pluginInstaller.test.ts"
+      },
+      {
+        "filename": "src/core/plugins/pluginInstaller.ts"
+      },
+      {
+        "filename": "src/core/preferences/shellPreferences.test.ts"
+      },
+      {
+        "filename": "src/core/preferences/shellPreferences.ts"
+      },
+      {
+        "filename": "src/core/prompts/contract-revisions/from-firstmate-runbook.md"
+      },
+      {
+        "filename": "src/core/prompts/contract-revisions/project-setup-batch.md"
+      },
+      {
+        "filename": "src/core/prompts/contract-revisions/schema-refusal-translator.md"
+      },
+      {
+        "filename": "src/core/prompts/contract-revisions/shared-own-list.md"
+      },
+      {
+        "filename": "src/core/recordReads/recordReader.integration.test.ts"
+      },
+      {
+        "filename": "src/core/routing/modelSlots.test.ts"
+      },
+      {
+        "filename": "src/core/routing/modelSlots.ts"
+      },
+      {
+        "filename": "src/core/runbooks/cardSections.formalVerification.test.ts"
+      },
+      {
+        "filename": "src/core/runbooks/cardSections.ts"
+      },
+      {
+        "filename": "src/core/runbooks/runbooks.test.ts"
+      },
+      {
+        "filename": "src/core/runbooks/runbooks.ts"
+      },
+      {
+        "filename": "src/core/session/refusalSites.test.ts"
+      },
+      {
+        "filename": "src/core/session/toolArgs.ts"
+      },
+      {
+        "filename": "src/core/session/tools.ts"
+      },
+      {
+        "filename": "src/core/storage/settingsStore.test.ts"
+      },
+      {
+        "filename": "src/core/storage/settingsStore.ts"
+      },
+      {
+        "filename": "src/core/storage/usageStore.test.ts"
+      },
+      {
+        "filename": "src/core/storage/usageStore.ts"
+      },
+      {
+        "filename": "src/core/tasks/liveValidation.refusals.test.ts"
+      },
+      {
+        "filename": "src/core/tasks/liveValidation.test.ts"
+      },
+      {
+        "filename": "src/core/tasks/liveValidation.ts"
+      },
+      {
+        "filename": "src/core/tasks/planChain.ts"
+      },
+      {
+        "filename": "src/core/tasks/taskDeliveries.ts"
+      },
+      {
+        "filename": "src/core/workspace/projectChanges.ts"
+      },
+      {
+        "filename": "src/core/workspace/projectSetups.test.ts"
+      },
+      {
+        "filename": "src/core/workspace/projectSetups.ts"
+      },
+      {
+        "filename": "src/main/besideWindow.ts"
+      },
+      {
+        "filename": "src/main/shell.beside.test.ts"
+      },
+      {
+        "filename": "src/main/shell.test.ts"
+      },
+      {
+        "filename": "src/main/view/viewBackend.test.ts"
+      },
+      {
+        "filename": "src/main/view/viewBackend.ts"
+      },
+      {
+        "filename": "src/main/view/viewLook.ts"
+      },
+      {
+        "filename": "src/preload/api.ts"
+      },
+      {
+        "filename": "src/preload/readableRequest.ts"
+      },
+      {
+        "filename": "src/renderer/src/app/appearance.test.ts"
+      },
+      {
+        "filename": "src/renderer/src/app/appearance.ts"
+      },
+      {
+        "filename": "src/renderer/src/app/commandRefusals.test.ts"
+      },
+      {
+        "filename": "src/renderer/src/app/commandRefusals.ts"
+      },
+      {
+        "filename": "src/renderer/src/app/shellCommands.ts"
+      },
+      {
+        "filename": "src/renderer/src/app/stackActions.test.ts"
+      },
+      {
+        "filename": "src/renderer/src/app/stackActions.ts"
+      },
+      {
+        "filename": "src/renderer/src/app/stage/CardLayer.tsx"
+      },
+      {
+        "filename": "src/renderer/src/app/stage/CardList.test.tsx"
+      },
+      {
+        "filename": "src/renderer/src/app/stage/CardList.tsx"
+      },
+      {
+        "filename": "src/renderer/src/app/stage/StackedCard.tsx"
+      },
+      {
+        "filename": "src/renderer/src/cards/welcome.test.ts"
+      },
+      {
+        "filename": "src/renderer/src/settings/AddProject.tsx"
+      },
+      {
+        "filename": "src/renderer/src/settings/AppearanceTab.tsx"
+      },
+      {
+        "filename": "src/renderer/src/settings/ThemeTiles.tsx"
+      },
+      {
+        "filename": "src/renderer/src/settings/UsageTab.tsx"
+      },
+      {
+        "filename": "src/renderer/src/settings/firstmateMove.test.ts"
+      },
+      {
+        "filename": "src/renderer/src/settings/firstmateMove.ts"
+      },
+      {
+        "filename": "src/renderer/src/settings/usage.css"
+      },
+      {
+        "filename": "src/shared/actionCoverage.ts"
+      },
+      {
+        "filename": "src/shared/actions.ts"
+      },
+      {
+        "filename": "src/shared/ambientActions.test.ts"
+      },
+      {
+        "filename": "src/shared/ambientActions.ts"
+      },
+      {
+        "filename": "src/shared/changePresentation.test.ts"
+      },
+      {
+        "filename": "src/shared/changePresentation.ts"
+      },
+      {
+        "filename": "src/shared/channels/activity.ts"
+      },
+      {
+        "filename": "src/shared/channels/settings.ts"
+      },
+      {
+        "filename": "src/shared/contract-changes/shared-own-list.md"
+      },
+      {
+        "filename": "src/shared/contract-changes/usage-task-sort.md"
+      },
+      {
+        "filename": "src/shared/devices.ts"
+      },
+      {
+        "filename": "src/shared/i18n/messages/ar/accounts.json"
+      },
+      {
+        "filename": "src/shared/i18n/messages/ar/command.json"
+      },
+      {
+        "filename": "src/shared/i18n/messages/ar/projects.json"
+      },
+      {
+        "filename": "src/shared/i18n/messages/ar/settings.json"
+      },
+      {
+        "filename": "src/shared/i18n/messages/ar/ui.json"
+      },
+      {
+        "filename": "src/shared/i18n/messages/ar/view.json"
+      },
+      {
+        "filename": "src/shared/i18n/messages/ar/welcome.json"
+      },
+      {
+        "filename": "src/shared/i18n/messages/de/accounts.json"
+      },
+      {
+        "filename": "src/shared/i18n/messages/de/command.json"
+      },
+      {
+        "filename": "src/shared/i18n/messages/de/projects.json"
+      },
+      {
+        "filename": "src/shared/i18n/messages/de/settings.json"
+      },
+      {
+        "filename": "src/shared/i18n/messages/de/ui.json"
+      },
+      {
+        "filename": "src/shared/i18n/messages/de/view.json"
+      },
+      {
+        "filename": "src/shared/i18n/messages/de/welcome.json"
+      },
+      {
+        "filename": "src/shared/i18n/messages/en/accounts.json"
+      },
+      {
+        "filename": "src/shared/i18n/messages/en/command.json"
+      },
+      {
+        "filename": "src/shared/i18n/messages/en/projects.json"
+      },
+      {
+        "filename": "src/shared/i18n/messages/en/settings.json"
+      },
+      {
+        "filename": "src/shared/i18n/messages/en/ui.json"
+      },
+      {
+        "filename": "src/shared/i18n/messages/en/view.json"
+      },
+      {
+        "filename": "src/shared/i18n/messages/en/welcome.json"
+      },
+      {
+        "filename": "src/shared/i18n/messages/es/accounts.json"
+      },
+      {
+        "filename": "src/shared/i18n/messages/es/command.json"
+      },
+      {
+        "filename": "src/shared/i18n/messages/es/projects.json"
+      },
+      {
+        "filename": "src/shared/i18n/messages/es/settings.json"
+      },
+      {
+        "filename": "src/shared/i18n/messages/es/ui.json"
+      },
+      {
+        "filename": "src/shared/i18n/messages/es/view.json"
+      },
+      {
+        "filename": "src/shared/i18n/messages/es/welcome.json"
+      },
+      {
+        "filename": "src/shared/i18n/messages/fr/accounts.json"
+      },
+      {
+        "filename": "src/shared/i18n/messages/fr/command.json"
+      },
+      {
+        "filename": "src/shared/i18n/messages/fr/projects.json"
+      },
+      {
+        "filename": "src/shared/i18n/messages/fr/settings.json"
+      },
+      {
+        "filename": "src/shared/i18n/messages/fr/ui.json"
+      },
+      {
+        "filename": "src/shared/i18n/messages/fr/view.json"
+      },
+      {
+        "filename": "src/shared/i18n/messages/fr/welcome.json"
+      },
+      {
+        "filename": "src/shared/i18n/messages/ja/accounts.json"
+      },
+      {
+        "filename": "src/shared/i18n/messages/ja/command.json"
+      },
+      {
+        "filename": "src/shared/i18n/messages/ja/projects.json"
+      },
+      {
+        "filename": "src/shared/i18n/messages/ja/settings.json"
+      },
+      {
+        "filename": "src/shared/i18n/messages/ja/ui.json"
+      },
+      {
+        "filename": "src/shared/i18n/messages/ja/view.json"
+      },
+      {
+        "filename": "src/shared/i18n/messages/ja/welcome.json"
+      },
+      {
+        "filename": "src/shared/i18n/messages/ko/accounts.json"
+      },
+      {
+        "filename": "src/shared/i18n/messages/ko/command.json"
+      },
+      {
+        "filename": "src/shared/i18n/messages/ko/projects.json"
+      },
+      {
+        "filename": "src/shared/i18n/messages/ko/settings.json"
+      },
+      {
+        "filename": "src/shared/i18n/messages/ko/ui.json"
+      },
+      {
+        "filename": "src/shared/i18n/messages/ko/view.json"
+      },
+      {
+        "filename": "src/shared/i18n/messages/ko/welcome.json"
+      },
+      {
+        "filename": "src/shared/i18n/messages/pt-BR/accounts.json"
+      },
+      {
+        "filename": "src/shared/i18n/messages/pt-BR/command.json"
+      },
+      {
+        "filename": "src/shared/i18n/messages/pt-BR/projects.json"
+      },
+      {
+        "filename": "src/shared/i18n/messages/pt-BR/settings.json"
+      },
+      {
+        "filename": "src/shared/i18n/messages/pt-BR/ui.json"
+      },
+      {
+        "filename": "src/shared/i18n/messages/pt-BR/view.json"
+      },
+      {
+        "filename": "src/shared/i18n/messages/pt-BR/welcome.json"
+      },
+      {
+        "filename": "src/shared/i18n/messages/zh-Hans/accounts.json"
+      },
+      {
+        "filename": "src/shared/i18n/messages/zh-Hans/command.json"
+      },
+      {
+        "filename": "src/shared/i18n/messages/zh-Hans/projects.json"
+      },
+      {
+        "filename": "src/shared/i18n/messages/zh-Hans/settings.json"
+      },
+      {
+        "filename": "src/shared/i18n/messages/zh-Hans/ui.json"
+      },
+      {
+        "filename": "src/shared/i18n/messages/zh-Hans/view.json"
+      },
+      {
+        "filename": "src/shared/i18n/messages/zh-Hans/welcome.json"
+      },
+      {
+        "filename": "src/shared/i18n/messages/zh-Hant/accounts.json"
+      },
+      {
+        "filename": "src/shared/i18n/messages/zh-Hant/command.json"
+      },
+      {
+        "filename": "src/shared/i18n/messages/zh-Hant/projects.json"
+      },
+      {
+        "filename": "src/shared/i18n/messages/zh-Hant/settings.json"
+      },
+      {
+        "filename": "src/shared/i18n/messages/zh-Hant/ui.json"
+      },
+      {
+        "filename": "src/shared/i18n/messages/zh-Hant/view.json"
+      },
+      {
+        "filename": "src/shared/i18n/messages/zh-Hant/welcome.json"
+      },
+      {
+        "filename": "src/shared/ipc.test.ts"
+      },
+      {
+        "filename": "src/shared/keyboard.test.ts"
+      },
+      {
+        "filename": "src/shared/keyboardCommands.ts"
+      },
+      {
+        "filename": "src/shared/liveValidation.ts"
+      },
+      {
+        "filename": "src/shared/mergeReview.ts"
+      },
+      {
+        "filename": "src/shared/ownColorThemes.test.ts"
+      },
+      {
+        "filename": "src/shared/ownList.test.ts"
+      },
+      {
+        "filename": "src/shared/ownList.ts"
+      },
+      {
+        "filename": "src/shared/planParts.ts"
+      },
+      {
+        "filename": "src/shared/projectSetup.ts"
+      },
+      {
+        "filename": "src/shared/reads.ts"
+      },
+      {
+        "filename": "src/shared/refusalList.test.ts"
+      },
+      {
+        "filename": "src/shared/refusalList.ts"
+      },
+      {
+        "filename": "src/shared/runbookWords.ts"
+      },
+      {
+        "filename": "src/shared/settingValues.ts"
+      },
+      {
+        "filename": "src/shared/taskPlan.test.ts"
+      },
+      {
+        "filename": "src/shared/taskPlan.ts"
+      },
+      {
+        "filename": "src/shared/themeActions.ts"
+      },
+      {
+        "filename": "src/shared/tradeoffChart.test.ts"
+      },
+      {
+        "filename": "src/shared/tradeoffChart.ts"
+      },
+      {
+        "filename": "src/shared/usage.ts"
+      },
+      {
+        "filename": "src/shared/welcome.ts"
+      },
+      {
+        "filename": "src/shared/windowApi.ts"
+      },
+      {
+        "filename": "src/shared/zodRefusal.test.ts"
+      },
+      {
+        "filename": "src/shared/zodRefusal.ts"
+      },
+      {
+        "filename": "tests/affected-journeys.test.ts"
+      },
+      {
+        "filename": "tests/batch-stop.test.ts"
+      },
+      {
+        "filename": "tests/browser/firstmate-entry-points.test.tsx"
+      },
+      {
+        "filename": "tests/e2e/add-project.spec.ts"
+      },
+      {
+        "filename": "tests/e2e/card-list-view.spec.ts"
+      },
+      {
+        "filename": "tests/e2e/closing-outcomes.spec.ts"
+      },
+      {
+        "filename": "tests/e2e/project-setup-card.spec.ts"
+      },
+      {
+        "filename": "tests/e2e/scenarios/ambientOwn.ts"
+      },
+      {
+        "filename": "tests/e2e/scenarios/ownColorTheme.ts"
+      },
+      {
+        "filename": "tests/e2e/scenarios/projectProposal.ts"
+      },
+      {
+        "filename": "tests/e2e/shared-own-list.spec.ts"
+      },
+      {
+        "filename": "tests/e2e/task-browser-saved-sign-ins.spec.ts"
+      },
+      {
+        "filename": "tests/e2e/usage.spec.ts"
+      },
+      {
+        "filename": "tests/e2e/usage.ts"
+      },
+      {
+        "filename": "tests/everyday-model-names-eval.test.ts"
+      },
+      {
+        "filename": "tests/failure-annotations.test.ts"
+      },
+      {
+        "filename": "tests/fixtures/antigravity/offeredModels.ts"
+      },
+      {
+        "filename": "tests/heavy-run-place.test.ts"
+      },
+      {
+        "filename": "tests/helpers/axiProcessBundle.ts"
+      },
+      {
+        "filename": "tests/helpers/besideShell.ts"
+      },
+      {
+        "filename": "tests/helpers/phoneCrewCards.ts"
+      },
+      {
+        "filename": "tests/helpers/phoneHome.ts"
+      },
+      {
+        "filename": "tests/helpers/phoneSettings.ts"
+      },
+      {
+        "filename": "tests/helpers/statementWalks.ts"
+      },
+      {
+        "filename": "tests/linux-native-modules.test.ts"
+      },
+      {
+        "filename": "tests/linux-package-sums.test.ts"
+      },
+      {
+        "filename": "tests/linux-packages-fetch-retry.test.ts"
+      },
+      {
+        "filename": "tests/phone-fonts.test.ts"
+      },
+      {
+        "filename": "tests/release-contract.test.ts"
+      },
+      {
+        "filename": "tests/release-workflows-installers.test.ts"
+      },
+      {
+        "filename": "tests/release-workflows-runners.test.ts"
+      },
+      {
+        "filename": "tests/requested-version.test.ts"
+      },
+      {
+        "filename": "tests/unit-reach.test.ts"
+      },
+      {
+        "filename": "tests/unit-repeats.test.ts"
+      },
+      {
+        "filename": "tests/windows/installed-windows.spec.ts"
+      },
+      {
+        "filename": "tests/windows/powershellAxiCheck.ts"
+      },
+      {
+        "filename": "tests/windows/windowsCrew.ts"
+      },
+      {
+        "filename": "tests/workflow-hygiene.test.ts"
+      },
+      {
+        "filename": "vitest.config.ts"
+      }
+    ]
+  },
+  "main": {
+    "sha": "c96bebce84d9abd353d9a07669ecf6680accdd32",
+    "run_id": 47602316473,
+    "run_number": 130
+  }
+}

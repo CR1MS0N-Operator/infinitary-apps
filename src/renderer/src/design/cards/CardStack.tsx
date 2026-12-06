@@ -35,9 +35,46 @@ const unreadDot: React.CSSProperties = {
 
 type CommandKeyHint = { keys?: string | undefined; "aria-keyshortcuts"?: string | undefined };
 
+/**
+ * The switch between the stack and the list beside the pager (design skill
+ * CardStack, "The list view"), named for where a press goes: the list, the
+ * stack, or back to the list from an entry opened in front of it.
+ */
+export type CardViewSwitch = {
+  to: "list" | "stack" | "back";
+  onPress: () => void;
+  keys?: CommandKeyHint;
+};
+
+const SWITCH_ICONS: Record<CardViewSwitch["to"], React.ReactNode> = {
+  list: (
+    <>
+      <path d="M9 6h11M9 12h11M9 18h11" />
+      <path d="M4.5 6h.01M4.5 12h.01M4.5 18h.01" />
+    </>
+  ),
+  stack: (
+    <>
+      <rect x="4" y="9" width="16" height="11" rx="2.5" />
+      <path d="M6.5 5.5h11" />
+    </>
+  ),
+  back: (
+    <>
+      <path d="M10 6h10M10 12h10M10 18h10" />
+      <path d="m6 9-3 3 3 3" />
+    </>
+  ),
+};
+
+const switchLabel = (to: CardViewSwitch["to"]) =>
+  to === "list" ? m.uiCardListShow() : to === "stack" ? m.uiCardListStack() : m.uiCardListBack();
+
 export type CardStackProps = {
   index?: number;
   count?: number;
+  /** The number names a destination whose drawing has not replaced the held one yet. */
+  pendingPage?: boolean;
   /** Unseen cards before the shown one: a dot on "Previous card". */
   unreadBefore?: number;
   /** Unseen cards after the shown one: a dot on "Next card". */
@@ -51,7 +88,7 @@ export type CardStackProps = {
   /** A new card besides the shown one that "N new" has not yet shown (`newCardIndex`). */
   newLeft?: boolean;
   /**
-   * How the shown card came up, for the page number's slide: 1 or -1 an
+   * How the destination was selected, for the page number's slide: 1 or -1 an
    * arrow's way, so going round from the last card to the first still slides
    * forward; 0 a jump, which changes the number at once. Unset reads the way
    * from the numbers.
@@ -66,11 +103,16 @@ export type CardStackProps = {
   style?: React.CSSProperties;
   /** Stage-only maximum envelope; the pager never follows measured shell height. */
   envelopeHeight?: string;
+  /** The switch to the list or back to the stack, hung left of the pager. */
+  viewSwitch?: CardViewSwitch | undefined;
+  /** The list rests on the stage: the count of cards stands where the arrows and number are. */
+  listing?: boolean;
 };
 
 export function CardStack({
   index = 0,
   count = 1,
+  pendingPage = false,
   unreadBefore = 0,
   unreadAfter = 0,
   unreadCurrent = false,
@@ -86,6 +128,8 @@ export function CardStack({
   children,
   style,
   envelopeHeight,
+  viewSwitch,
+  listing = false,
 }: CardStackProps) {
   const unread = unreadBefore + unreadAfter + Number(unreadCurrent);
   // Once "N new" has shown each new card besides the shown one it goes away,
@@ -108,7 +152,7 @@ export function CardStack({
       >
         <div style={{ position: "relative" }}>{children}</div>
       </div>
-      {count > 1 && (
+      {(count > 1 || viewSwitch) && (
         <div
           data-card-pager=""
           data-pager-position={index + 1}
@@ -122,32 +166,83 @@ export function CardStack({
             width: "100%",
           }}
         >
-          <div style={{ position: "relative", display: "flex", alignItems: "center", gap: 6 }}>
-            <span style={{ position: "relative", display: "inline-flex" }}>
-              <IconButton label={m.uiCardStackPrevious()} size={28} onClick={onPrev} {...prevKeys}>
-                <svg width="14" height="14" viewBox="0 0 24 24" {...csIcoS} aria-hidden="true">
-                  <path d="m15 18-6-6 6-6" />
-                </svg>
-              </IconButton>
-              {unreadBefore > 0 && <span data-unread-dot="before" style={unreadDot} />}
-            </span>
-            <span
-              style={{
-                fontFamily: "var(--font-mono)",
-                fontSize: "var(--text-xs)",
-                color: "var(--fg-3)",
-              }}
-            >
-              <PagerNumber value={index + 1} count={count} turn={turn} /> / {count}
-            </span>
-            <span style={{ position: "relative", display: "inline-flex" }}>
-              <IconButton label={m.uiCardStackNext()} size={28} onClick={onNext} {...nextKeys}>
-                <svg width="14" height="14" viewBox="0 0 24 24" {...csIcoS} aria-hidden="true">
-                  <path d="m9 18 6-6-6-6" />
-                </svg>
-              </IconButton>
-              {unreadAfter > 0 && <span data-unread-dot="after" style={unreadDot} />}
-            </span>
+          <div
+            style={{
+              position: "relative",
+              display: "flex",
+              alignItems: "center",
+              gap: 6,
+              minHeight: 28,
+            }}
+          >
+            {viewSwitch && (
+              // Outside the centred group's flow, as the badge is on its
+              // other side, so nothing moves as the switch changes.
+              <span
+                data-card-view-switch={viewSwitch.to}
+                style={{
+                  position: "absolute",
+                  right: "100%",
+                  marginInlineEnd: "var(--space-2)",
+                  display: "inline-flex",
+                }}
+              >
+                <IconButton
+                  label={switchLabel(viewSwitch.to)}
+                  size={28}
+                  tone="quiet"
+                  onClick={viewSwitch.onPress}
+                  {...viewSwitch.keys}
+                >
+                  <svg width="14" height="14" viewBox="0 0 24 24" {...csIcoS} aria-hidden="true">
+                    {SWITCH_ICONS[viewSwitch.to]}
+                  </svg>
+                </IconButton>
+              </span>
+            )}
+            {count > 1 && (
+              // The count and the arrows share one cell, the one not in use
+              // hidden, so the switch and the badge stay put as the view changes.
+              <div style={{ display: "grid", justifyItems: "center", alignItems: "center" }}>
+                <span
+                  data-card-list-count={listing ? "" : undefined}
+                  aria-hidden={listing ? undefined : true}
+                  style={{
+                    gridArea: "1 / 1",
+                    visibility: listing ? "visible" : "hidden",
+                    fontFamily: "var(--font-mono)",
+                    fontSize: "var(--text-xs)",
+                    color: "var(--fg-3)",
+                    lineHeight: "28px",
+                    whiteSpace: "nowrap",
+                  }}
+                >
+                  {m.uiCardListCount({ count })}
+                </span>
+                <div
+                  style={{
+                    gridArea: "1 / 1",
+                    display: "flex",
+                    alignItems: "center",
+                    gap: 6,
+                    visibility: listing ? "hidden" : "visible",
+                  }}
+                >
+                  <PagerArrows
+                    index={index}
+                    pendingPage={pendingPage}
+                    count={count}
+                    turn={turn}
+                    unreadBefore={unreadBefore}
+                    unreadAfter={unreadAfter}
+                    onPrev={onPrev}
+                    onNext={onNext}
+                    prevKeys={prevKeys}
+                    nextKeys={nextKeys}
+                  />
+                </div>
+              </div>
+            )}
             {badge && (
               // Outside the centred arrow group's flow, so the arrows never
               // move under the pointer as the badge comes and goes.
@@ -162,7 +257,7 @@ export function CardStack({
               >
                 {/* A new card besides the shown one: a press shows it. The shown
                     card alone, its sighting not yet confirmed, is only counted. */}
-                {unreadBefore + unreadAfter > 0 ? (
+                {unreadBefore + unreadAfter > 0 && !listing ? (
                   <NewBadgeButton count={unread} onPress={onNew} keys={newKeys} />
                 ) : (
                   <Badge tone="accent" mono>
@@ -175,6 +270,59 @@ export function CardStack({
         </div>
       )}
     </div>
+  );
+}
+
+/** The arrows and the page number between them. */
+function PagerArrows({
+  index,
+  pendingPage,
+  count,
+  turn,
+  unreadBefore,
+  unreadAfter,
+  onPrev,
+  onNext,
+  prevKeys,
+  nextKeys,
+}: Pick<CardStackProps, "onPrev" | "onNext" | "prevKeys" | "nextKeys" | "turn"> & {
+  index: number;
+  pendingPage: boolean;
+  count: number;
+  unreadBefore: number;
+  unreadAfter: number;
+}) {
+  return (
+    <>
+      <span style={{ position: "relative", display: "inline-flex" }}>
+        <IconButton label={m.uiCardStackPrevious()} size={28} onClick={onPrev} {...prevKeys}>
+          <svg width="14" height="14" viewBox="0 0 24 24" {...csIcoS} aria-hidden="true">
+            <path d="m15 18-6-6 6-6" />
+          </svg>
+        </IconButton>
+        {unreadBefore > 0 && <span data-unread-dot="before" style={unreadDot} />}
+      </span>
+      <span
+        style={{
+          fontFamily: "var(--font-mono)",
+          fontSize: "var(--text-xs)",
+          color: "var(--fg-3)",
+        }}
+      >
+        <span data-pager-number="" style={{ opacity: pendingPage ? 0.4 : undefined }}>
+          <PagerNumber value={index + 1} count={count} turn={turn} />
+        </span>{" "}
+        / {count}
+      </span>
+      <span style={{ position: "relative", display: "inline-flex" }}>
+        <IconButton label={m.uiCardStackNext()} size={28} onClick={onNext} {...nextKeys}>
+          <svg width="14" height="14" viewBox="0 0 24 24" {...csIcoS} aria-hidden="true">
+            <path d="m9 18 6-6-6-6" />
+          </svg>
+        </IconButton>
+        {unreadAfter > 0 && <span data-unread-dot="after" style={unreadDot} />}
+      </span>
+    </>
   );
 }
 
@@ -276,8 +424,8 @@ export function CardPeeks({ count, style }: { count: number; style?: React.CSSPr
 const PAGER_NUMBER_TRAVEL = 12;
 
 /**
- * The shown card's place in the pager. Paging slides the old number out and
- * the new one in from the arrow's side, over `--dur-page` like the card, so
+ * The selected position slides at the arrow press, even if the previous
+ * drawing has to stay while the destination gets ready. It uses `--dur-page`, so
  * 20 → 1 by the next arrow slides as a step forward; a jump ("N new") and a
  * change of count (a close, an arrival) change it at once.
  */

@@ -14,7 +14,7 @@ import { projectFocus, useProjectFocus } from "./projectFocus";
  * The top bar's project pill (docs/project-focus.md; the design skill's
  * components/core/ProjectFocus.prompt.md). At rest one pill sits centred in
  * the bar: All projects, or the focused project's name, with the Tasks
- * panel's waiting and working marks and a right-pointing arrow, because the
+ * panel's waiting, working and idle marks and a right-pointing arrow, because the
  * projects open to the right of All projects. Pressing it opens the row,
  * centred on the bar: All projects, then one pill per project, each gliding
  * out from where the pill was so the row fans out both ways, and at its end
@@ -60,6 +60,11 @@ const workingMark = (
     <circle cx="8" cy="8" r="6" fill="var(--warn)" />
   </svg>
 );
+const idleMark = (
+  <svg width="10" height="10" viewBox="0 0 16 16" aria-hidden="true" data-pf-mark="idle">
+    <circle cx="8" cy="8" r="6" fill="var(--ok)" />
+  </svg>
+);
 
 function arrow(back: boolean) {
   return (
@@ -79,7 +84,9 @@ function arrow(back: boolean) {
   );
 }
 
-function Counts({ waiting, working }: { waiting: number; working: number }) {
+type CountsOf = { waiting: number; working: number; idle: number };
+
+function Counts({ waiting, working, idle }: CountsOf) {
   return (
     <>
       {waiting > 0 && (
@@ -94,20 +101,27 @@ function Counts({ waiting, working }: { waiting: number; working: number }) {
           {working}
         </span>
       )}
+      {idle > 0 && (
+        <span className="fm-pf-n" data-pf-count="idle">
+          {idleMark}
+          {idle}
+        </span>
+      )}
     </>
   );
 }
 
-/** The words a pill's rest shows: its name and both counts. */
-function wordsOf(name: string, waiting: number, working: number): string {
+/** The words a pill's rest shows: its name and its three counts. */
+function wordsOf(name: string, { waiting, working, idle }: CountsOf): string {
   return m.shellProjectPillWords({
     name,
     waiting: formatNumber(waiting),
     working: formatNumber(working),
+    idle: formatNumber(idle),
   });
 }
 
-type Item = { id: string; name: string; waiting: number; working: number; key?: string };
+type Item = CountsOf & { id: string; name: string; key?: string };
 
 function OptionPill({
   item,
@@ -127,7 +141,7 @@ function OptionPill({
   onPick: (id: string) => void;
   setRef: (id: string, node: HTMLButtonElement | null) => void;
 }) {
-  const rest = useRestLabel(wordsOf(item.name, item.waiting, item.working));
+  const rest = useRestLabel(wordsOf(item.name, item));
   const restRef = rest.ref;
   const ref = useCallback(
     (node: HTMLButtonElement | null) => {
@@ -145,11 +159,13 @@ function OptionPill({
       role="radio"
       className="fm-pf-pill fm-pf-slide"
       aria-checked={checked ? "true" : "false"}
-      aria-label={wordsOf(item.name, item.waiting, item.working)}
+      aria-label={wordsOf(item.name, item)}
       tabIndex={stop ? 0 : -1}
       data-project-focus-option={item.key ?? "all"}
       data-pf-id={item.id}
-      data-pf-quiet={item.id !== "all" && item.waiting + item.working === 0 ? "" : undefined}
+      data-pf-quiet={
+        item.id !== "all" && item.waiting + item.working + item.idle === 0 ? "" : undefined
+      }
       data-pf-keep={keep ? "" : undefined}
       style={slide}
       onPointerEnter={rest.onPointerEnter}
@@ -173,7 +189,7 @@ function OptionPill({
       onClick={() => onPick(item.id)}
     >
       {item.name}
-      <Counts waiting={item.waiting} working={item.working} />
+      <Counts waiting={item.waiting} working={item.working} idle={item.idle} />
     </button>
   );
 }
@@ -209,6 +225,7 @@ export function ProjectFocusControl({ room }: { room: () => BarRoom | null }) {
       name: m.shellProjectAll(),
       waiting: pills?.waiting ?? 0,
       working: pills?.working ?? 0,
+      idle: pills?.idle ?? 0,
     },
     ...projects.map((project) => ({ ...project })),
   ];
@@ -380,15 +397,17 @@ export function ProjectFocusControl({ room }: { room: () => BarRoom | null }) {
 
   if (phase === "closed") {
     const name = focused ? focused.name : m.shellProjectAll();
-    const waiting = focused ? focused.waiting : (pills?.waiting ?? 0);
-    const working = focused ? focused.working : (pills?.working ?? 0);
+    const counts: CountsOf = focused ?? {
+      waiting: pills?.waiting ?? 0,
+      working: pills?.working ?? 0,
+      idle: pills?.idle ?? 0,
+    };
     return (
       <div ref={rootRef} data-project-focus="closed">
         <SummaryPill
           ref={pillRef}
           name={name}
-          waiting={waiting}
-          working={working}
+          counts={counts}
           focused={focused !== null}
           keys={openKeys}
           onOpen={openRow}
@@ -481,7 +500,7 @@ export function ProjectFocusControl({ room }: { room: () => BarRoom | null }) {
           }}
         >
           <span className="fm-pf-n" style={{ color: "inherit" }}>{`+${hidden.length}`}</span>
-          <Counts waiting={hiddenWaiting} working={0} />
+          <Counts waiting={hiddenWaiting} working={0} idle={0} />
         </button>
       )}
       <span className="fm-pf-slide" style={slide("fold", shownIds.length + 2)}>
@@ -511,21 +530,19 @@ export function ProjectFocusControl({ room }: { room: () => BarRoom | null }) {
 function SummaryPill({
   ref,
   name,
-  waiting,
-  working,
+  counts,
   focused,
   keys,
   onOpen,
 }: {
   ref: React.Ref<HTMLButtonElement>;
   name: string;
-  waiting: number;
-  working: number;
+  counts: CountsOf;
   focused: boolean;
   keys: CommandKeys;
   onOpen: (event: React.MouseEvent) => void;
 }) {
-  const words = wordsOf(name, waiting, working);
+  const words = wordsOf(name, counts);
   const rest = useRestLabel(words, { keys: keys.keys });
   const restRef = rest.ref;
   const setRef = useCallback(
@@ -552,7 +569,7 @@ function SummaryPill({
       onClick={onOpen}
     >
       {name}
-      <Counts waiting={waiting} working={working} />
+      <Counts {...counts} />
       <span className="fm-pf-arrow">{arrow(false)}</span>
     </button>
   );
@@ -611,7 +628,7 @@ function MoreMenu({
         >
           {project.name}
           <span style={{ display: "inline-flex", gap: 6 }}>
-            <Counts waiting={project.waiting} working={project.working} />
+            <Counts waiting={project.waiting} working={project.working} idle={project.idle} />
           </span>
         </button>
       ))}

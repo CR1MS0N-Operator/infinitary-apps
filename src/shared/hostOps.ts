@@ -2,7 +2,10 @@
  * The host's own operations, carried only by the cards it authors (the
  * agent-down set, the consent card, and the idle-stall card): re-run an
  * account's sign-in (`arg` = account id), move the Firstmate flagship to
- * another provider (`arg` = provider id), retry the failed Firstmate turn,
+ * another provider (`arg` = provider id), decline a move-back offer and keep
+ * the current first mate provider (`decline-move-back`), record a no on an
+ * app-raised offer (`decline-offer`, `arg` = JSON `DeclineOfferArg`; INF-9313
+ * part 2), retry the failed Firstmate turn,
  * try a refused account again (`arg` = account id; the only way a refusal
  * clears on the captain's word, W1 S9), turn an account's Keep going on
  * credits switch on from a run-out card (`arg` = account id; docs/quota.md),
@@ -17,6 +20,9 @@
  * crewmate to carry on or stop its task, or park it in the backlog with its
  * work kept (`arg` = task id; idle crew recovery, INF-3143), move a started task off the provider that failed it to the
  * app's pick (`arg` = task id and that provider, joined by a colon; INF-849),
+ * move the idle work waiting on a spent Claude account to another Claude
+ * account (`arg` = the two account ids, joined by a colon;
+ * docs/claude-client.md, "Moving work between Claude accounts"),
  * start a charted task now (`arg` = task id), answer a task's cost limit
  * card - Allow more, No limit for this task or Stop here (`arg` = task id;
  * docs/usage.md, "The cost limit") - and send a message
@@ -43,11 +49,19 @@
  * are not card effects. Merge, discard and keep stay on cards.
  */
 export const FSEVENTSD_RESTART_OP = "restart-fseventsd" as const;
+/** The same restart, turning the Mac's automatic restart on in its one prompt. */
+export const FSEVENTSD_AUTO_RESTART_OP = "restart-fseventsd-automatic" as const;
+/** Removes a Mac's automatic restart job once Computer cleanup is off. */
+export const FSEVENTSD_AUTO_OFF_OP = "turn-off-fseventsd-automatic" as const;
 
 export const HOST_OPS = [
   FSEVENTSD_RESTART_OP,
+  FSEVENTSD_AUTO_RESTART_OP,
+  FSEVENTSD_AUTO_OFF_OP,
   "restore-account",
   "move-flagship",
+  "decline-move-back",
+  "decline-offer",
   "retry-firstmate",
   "try-again",
   "keep-going-on-credits",
@@ -64,6 +78,8 @@ export const HOST_OPS = [
   "continue-task",
   "backlog-task",
   "move-task",
+  "switch-claude-account",
+  "spent-start-answer",
   "stop-task",
   "start-task",
   "ask-again",

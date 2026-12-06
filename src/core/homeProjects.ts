@@ -1,4 +1,5 @@
 import type { FmEvent } from "@shared/events";
+import { saidLine } from "@shared/i18n/said";
 import type { CrewSupervisor } from "./orchestrator/crewSupervisor";
 import type { FirstmateAgent } from "./orchestrator/firstmateAgent";
 import { TeamQueueLeft } from "./orchestrator/teamQueueLeft";
@@ -19,6 +20,7 @@ export function startHomeProjects({
   broadcastEvent,
   notify,
   automationsAbout,
+  fileRulesOf,
 }: {
   repos: RepoRegistry;
   tasks: TaskService;
@@ -30,6 +32,8 @@ export function startHomeProjects({
   notify: (notice: Parameters<FirstmateAgent["notifyOp"]>[0]) => void;
   /** How many automations are about a project, for a move card (INF-5005). */
   automationsAbout: (projectId: string) => number;
+  /** How many rules a repository's own files declare, which move with it. */
+  fileRulesOf: (repoId: string) => number;
 }) {
   const projectContributions = new ProjectContributions({
     repos,
@@ -45,9 +49,11 @@ export function startHomeProjects({
             (Boolean(record.worktreeDir) || record.activity === "starting"),
         ),
     raise: (card) => supervisor.cards.hostCards.raiseHostCard(card),
+    withdraw: (id, reason) => supervisor.cards.hostCards.withdrawHostCard(id, reason),
     note: (text, outcome) => {
-      broadcastEvent({ type: "firstmate_note", text });
-      notify({ facts: { kind: "project-change", outcome, title: text } });
+      const line = typeof text === "string" ? { text } : saidLine(text);
+      broadcastEvent({ type: "firstmate_note", ...line });
+      notify({ facts: { kind: "project-change", outcome, title: line.text } });
     },
   });
   const projectSetups = new ProjectSetups({
@@ -75,6 +81,7 @@ export function startHomeProjects({
       moveImpact(move, {
         tasksJoining: (joining) => tasks.tasksJoining(joining),
         automationsAbout,
+        fileRulesOf,
       }),
     raiseCard: (card) => supervisor.cards.hostCards.raiseHostCard(card),
     tell: (facts) => notify({ facts }),
@@ -87,6 +94,17 @@ export function startHomeProjects({
     forgeFor,
     tell: (facts) => notify({ facts }),
     withdrawCard: (id, reason) => supervisor.cards.hostCards.withdrawHostCard(id, reason),
+  });
+  supervisor.hostOps.setProjectChange({
+    apply: (arg) => {
+      if (ProjectContributions.ownsOffer(arg)) void projectContributions.answer(arg);
+      else void projectChanges.apply(arg);
+    },
+    decline: (arg) => {
+      if (ProjectContributions.ownsOffer(arg)) projectContributions.decline(arg);
+      else projectChanges.decline(arg);
+    },
+    inspect: (repoId) => projectChanges.inspect(repoId),
   });
   tasks.onChange((change) => {
     for (const event of change.events) {

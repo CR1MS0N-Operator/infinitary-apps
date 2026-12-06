@@ -4,12 +4,14 @@ import {
   CONTRIBUTION_WORDS,
   type ContributionProject,
   type ContributionRoute,
+  contributesUpstream,
   contributionOriginMatches,
   contributionRouteSchema,
   contributionTransport,
 } from "@shared/contributions";
 import type { FmEvent } from "@shared/events";
 import { forgeOf } from "@shared/forge";
+import { type Said, said } from "@shared/i18n/said";
 import { deliveryForRecord, opensPullRequest, type RepoView } from "@shared/repos";
 import { type Forge, ForgeAllowanceSpent, ForgeError, ForgeWriteError } from "../forge";
 import { escapeCardText } from "../orchestrator/cardText";
@@ -20,6 +22,8 @@ import type { RepoRegistry } from "./repoRegistry";
 type HostCard = Omit<Card, "author" | "priority" | "status" | "createdAt">;
 const stamp = (route: ContributionRoute) =>
   createHash("sha256").update(JSON.stringify(route)).digest("hex");
+
+const offerCardId = (repoId: string) => `card-project-contribution-${repoId}`;
 
 /** Project-owned fork routing, with creation reachable only from an app-authored consent card. */
 export class ProjectContributions {
@@ -35,7 +39,8 @@ export class ProjectContributions {
       broadcastEvent?: (event: FmEvent) => void;
       forgeFor: (repo: RepoView) => Pick<Forge, "contributions" | "defaultBranch">;
       raise: (card: HostCard) => void;
-      note: (text: string, outcome: "applied" | "failed") => void;
+      withdraw?: (id: string, reason: string) => void;
+      note: (text: string | Said, outcome: "applied" | "failed") => void;
       /** A later destination change waits for the project's current code tasks. */
       hasWorkingCopy?: (repoId: string) => boolean;
     },
@@ -55,8 +60,10 @@ export class ProjectContributions {
     if (
       (record.delivery?.publicationOrigin !== undefined || record.delivery?.contribution) &&
       (record.worktreeDir || record.branch || record.delivery?.prNumber !== undefined)
-    )
+    ) {
+      await this.repairUnrouted(taskId, tasks);
       return undefined;
+    }
     if (!discover && !this.options.repos.get(record.repoId)?.contribution) return undefined;
     await this.discover(record.repoId);
     await this.finishChoice(record.repoId);
@@ -101,7 +108,8 @@ export class ProjectContributions {
     if (!repo?.origin || repo.kind !== "project") return;
     if (!repo.contribution && repo.contributionChecked) return;
     if (repo.contribution) {
-      if (repo.contribution.destination === null || !repo.contribution.fork) this.offer(repo);
+      if (!repo.contribution.fork && (await this.canPushNow(repo))) this.release(repo);
+      else if (repo.contribution.destination === null || !repo.contribution.fork) this.offer(repo);
       else {
         const project =
           repo.contribution.destination === "upstream"
@@ -129,10 +137,32 @@ export class ProjectContributions {
       return;
     }
     this.checkHost(repo, route);
-    await this.preservePrepared(repo, facts.project);
+    // Live tasks are recorded against the route being saved: recorded against
+    // the unrouted project instead, they would keep the original's push
+    // address and no contribution, and their story would need write access upstream.
+    await this.preservePrepared(repo, facts.project, route);
     const saved = this.saveRoute(repo.id, route);
     if (route.destination && route.fork) await this.choose(repo.id, route.destination);
     else this.offer(saved);
+  }
+
+  /**
+   * A route without a fork holds every start until the captain answers, so it
+   * reads push access again: a sign-in granted push since the add needs no fork.
+   * A host that cannot be read keeps the hold the saved route already makes.
+   */
+  private async canPushNow(repo: RepoView): Promise<boolean> {
+    const facts = await this.options
+      .forgeFor(repo)
+      .contributions?.inspect()
+      .catch(() => undefined);
+    return facts?.canPush === true && !(facts.owned && facts.parent);
+  }
+
+  private release(repo: RepoView): void {
+    const updated = this.options.repos.markContributionChecked(repo.id);
+    this.options.withdraw?.(offerCardId(repo.id), "push-access-granted");
+    this.announce(updated);
   }
 
   private checkHost(repo: RepoView, raw: ContributionRoute): void {
@@ -177,7 +207,7 @@ export class ProjectContributions {
       effect: { kind: "host" as const, op: "apply-project-change" as const, arg: arg(picked) },
     });
     this.options.raise({
-      id: `card-project-contribution-${repo.id}`,
+      id: offerCardId(repo.id),
       title: choice
         ? CONTRIBUTION_WORDS.destinationTitle(repo.name)
         : CONTRIBUTION_WORDS.consentTitle(repo.name),
@@ -191,7 +221,16 @@ export class ProjectContributions {
         ? [
             action("contribute-upstream", CONTRIBUTION_WORDS.contribute, "upstream", true),
             action("keep-fork", CONTRIBUTION_WORDS.keepFork, "fork"),
-            { id: "not-now", label: "Not now", declines: true },
+            {
+              id: "not-now",
+              label: "Not now",
+              declines: true,
+              effect: {
+                kind: "host" as const,
+                op: "decline-project-change" as const,
+                arg: arg("local"),
+              },
+            },
           ]
         : [
             action(
@@ -200,7 +239,16 @@ export class ProjectContributions {
               "create",
               true,
             ),
-            { id: "not-now", label: "Not now", declines: true },
+            {
+              id: "not-now",
+              label: "Not now",
+              declines: true,
+              effect: {
+                kind: "host" as const,
+                op: "decline-project-change" as const,
+                arg: arg("local"),
+              },
+            },
           ],
     });
   }
@@ -260,6 +308,42 @@ export class ProjectContributions {
     }
   }
 
+  /**
+   * Not now on the host's card: the change tasks it holds build as local
+   * branches instead of waiting for the captain's choice. The route stays, so
+   * a later task asks again.
+   */
+  decline(raw: string | undefined): void {
+    const ask = JSON.parse(raw?.slice("contribution:".length) ?? "null") as {
+      repo: string;
+      action: string;
+      before: string;
+    } | null;
+    const repo = ask ? this.options.repos.get(ask.repo) : undefined;
+    const tasks = this.options.tasks;
+    if (ask?.action !== "local" || !repo?.contribution || !tasks) return;
+    if (stamp(repo.contribution) !== ask.before) return;
+    // Only a row with a delivery policy can change it: the first mate's decision
+    // rows, reviews and folder repairs in the project have none, and updateFields refuses them.
+    const held = tasks
+      .listLive()
+      .filter(
+        (record) =>
+          record.repoId === repo.id &&
+          opensPullRequest(tasks.policiesOf(record)?.delivery.value) &&
+          !record.branch &&
+          !record.worktreeDir &&
+          record.delivery?.prNumber === undefined,
+      );
+    for (const record of held)
+      tasks.updateFields(record.id, { policies: { delivery: "local-only" } }, "captain");
+    if (held.length > 0)
+      this.options.note(
+        said("projectsContributionBuildLocally", { count: held.length, project: repo.name }),
+        "applied",
+      );
+  }
+
   private announce(repo: RepoView): void {
     this.options.broadcastEvent?.({
       type: "repo_configured",
@@ -289,7 +373,46 @@ export class ProjectContributions {
     return updated;
   }
 
-  private async preservePrepared(repo: RepoView, source?: ContributionProject): Promise<void> {
+  /**
+   * A task started before its project's fork route was read kept the original
+   * as its address with no contribution (INF-9146). Once the saved route sends
+   * changes upstream through a fork, that task takes the route and pushes to
+   * the fork, as a task started on the route would.
+   */
+  private async repairUnrouted(taskId: string, tasks: TaskService): Promise<void> {
+    const record = tasks.get(taskId);
+    const repo = record?.repoId ? this.options.repos.get(record.repoId) : undefined;
+    const route = repo?.contribution;
+    const origin = record?.delivery?.publicationOrigin;
+    if (
+      !repo ||
+      !route?.fork ||
+      !contributesUpstream(route) ||
+      !origin ||
+      record.delivery?.contribution?.fork ||
+      record.delivery?.prNumber !== undefined ||
+      !contributionOriginMatches(route.upstream, origin, repo.host?.kind)
+    )
+      return;
+    const preferredPush = await git(repo.path, ["config", "--get", "remote.origin.pushurl"]).catch(
+      () => "",
+    );
+    const pushOrigin = contributionTransport(route.fork, preferredPush || repo.origin);
+    tasks.delivery.recordChangeEvidence(taskId, {
+      contribution: route,
+      publicationPushOrigin: pushOrigin,
+    });
+    if (record.branch && record.worktreeDir && record.worktreeDir !== repo.path)
+      await preserveWorktreeRemotes(repo.path, [
+        { dir: record.worktreeDir, branch: record.branch, remote: { origin, pushOrigin } },
+      ]);
+  }
+
+  private async preservePrepared(
+    repo: RepoView,
+    source?: ContributionProject,
+    route: ContributionRoute | undefined = repo.contribution,
+  ): Promise<void> {
     source ??= [repo.contribution?.upstream, repo.contribution?.fork].find(
       (project): project is ContributionProject =>
         Boolean(project && contributionOriginMatches(project, repo.origin, repo.host?.kind)),
@@ -298,7 +421,10 @@ export class ProjectContributions {
     const preferredPush = await git(repo.path, ["config", "--get", "remote.origin.pushurl"]).catch(
       () => "",
     );
-    const copies: { dir: string; branch: string }[] = [];
+    // A route read only now was never this project's push address, so its
+    // copies take the route's addresses rather than the project's current ones.
+    const discovered = route !== repo.contribution && contributesUpstream(route);
+    const copies: Parameters<typeof preserveWorktreeRemotes>[1] = [];
     for (const record of this.options.tasks?.listLive() ?? []) {
       if (
         record.repoId !== repo.id ||
@@ -306,19 +432,37 @@ export class ProjectContributions {
         !opensPullRequest(deliveryForRecord(record, repo.delivery))
       )
         continue;
-      if (record.branch && record.worktreeDir && record.worktreeDir !== repo.path)
-        copies.push({ dir: record.worktreeDir, branch: record.branch });
-      if (record.delivery?.publicationOrigin !== undefined) continue;
-      this.options.tasks?.delivery.recordChangeEvidence(record.id, {
+      const copy =
+        record.branch && record.worktreeDir && record.worktreeDir !== repo.path
+          ? { dir: record.worktreeDir, branch: record.branch }
+          : undefined;
+      if (record.delivery?.publicationOrigin !== undefined) {
+        if (copy) copies.push(copy);
+        continue;
+      }
+      const evidence = {
         publicationPushOrigin: contributionTransport(
-          repo.contribution?.destination === "upstream" && repo.contribution.fork
-            ? repo.contribution.fork
-            : source,
+          route?.destination === "upstream" && route.fork ? route.fork : source,
           preferredPush || repo.origin,
         ),
         publicationOrigin: contributionTransport(source, repo.origin),
-        ...(repo.contribution?.destination ? { contribution: repo.contribution } : {}),
+      };
+      this.options.tasks?.delivery.recordChangeEvidence(record.id, {
+        ...evidence,
+        ...(route?.destination ? { contribution: route } : {}),
       });
+      if (copy)
+        copies.push(
+          discovered
+            ? {
+                ...copy,
+                remote: {
+                  origin: evidence.publicationOrigin,
+                  pushOrigin: evidence.publicationPushOrigin,
+                },
+              }
+            : copy,
+        );
     }
     await preserveWorktreeRemotes(repo.path, copies);
   }

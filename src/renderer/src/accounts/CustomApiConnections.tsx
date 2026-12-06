@@ -1,36 +1,45 @@
+import type { AccountView } from "@shared/accounts";
 import { CUSTOM_READS_PICTURES, CUSTOM_TOKEN_FAILURE, type CustomApiView } from "@shared/customApi";
+import type { QuotaProviderView, QuotaSnapshotView } from "@shared/quota";
+import type React from "react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useShellStore } from "../app/store";
 import { Badge, Button, StatusDot } from "../design";
+import { CustomAllowance, CustomReaderTag } from "./CustomAllowance";
 import { CustomReasoningStatus } from "./CustomReasoningStatus";
 import { CUSTOM_EXCEPTION_WORDS } from "./customApiFailures";
+import {
+  choicesForUseOn,
+  type UseOnOffer,
+  UseOnPanel,
+  UseOnTag,
+  useUseOnProjects,
+} from "./UseOnPanel";
 import "./customApi.css";
 import {
   type CustomApiFileView,
-  type CustomFileDefinition,
+  type CustomHomeConnection,
   customHomeDefinition,
 } from "@shared/customApiFile";
 import { HERE } from "@shared/deviceNames";
 import * as m from "@shared/i18n/messages.generated";
 import { type DeviceSignIns, signInPlace, wordedPlace } from "@shared/signIns";
 import { useFirstMatePlace } from "../devices/useFirstMatePlace";
+import { closeReaderSheet, useReaderSheet } from "../settings/AllowanceReaderSheet";
 import { useDeviceSignIns } from "../settings/useDeviceSignIns";
 import { CustomApiFileRow, FileApproval, FileConnectionRow, FileWarnings } from "./CustomApiFile";
 import { type FirstmateModel, FirstmateRadio } from "./CustomApiFirstmate";
-import {
-  type CustomApiClient,
-  CustomApiDialog,
-  CustomApiForm,
-  deviceCustomClient,
-} from "./CustomApiForm";
+import { CustomApiDialog, CustomApiForm } from "./CustomApiForm";
+import { CustomCheckedOnHome } from "./CustomCheckedOnHome";
+import { type CustomApiClient, deviceCustomClient } from "./customApiClient";
 
 /**
  * What each of the first mate's computer's own connections says now, by its
  * account id there, as a computer that runs work follows it. Read only while
  * `active`, such as while a computer has a connection approved from one of them.
  */
-export function useHomeCustomDefinitions(active: boolean): Map<string, CustomFileDefinition> {
-  const [definitions, setDefinitions] = useState(new Map<string, CustomFileDefinition>());
+export function useHomeCustomDefinitions(active: boolean): Map<string, CustomHomeConnection> {
+  const [definitions, setDefinitions] = useState(new Map<string, CustomHomeConnection>());
   useEffect(() => {
     if (!active) return;
     let live = true;
@@ -41,7 +50,7 @@ export function useHomeCustomDefinitions(active: boolean): Map<string, CustomFil
       ])
         .then(([views, file]) => {
           if (!live) return;
-          const next = new Map<string, CustomFileDefinition>();
+          const next = new Map<string, CustomHomeConnection>();
           for (const view of views) {
             const definition = customHomeDefinition(view, file);
             if (view.accountId && definition) next.set(view.accountId, definition);
@@ -62,40 +71,83 @@ export function useHomeCustomDefinitions(active: boolean): Map<string, CustomFil
 }
 
 /**
- * One connection saved on a computer that runs work: status, Edit, Pause or
- * Resume, and Disconnect. No Firstmate choice — that model stays on this Mac.
+ * One custom connection's block, wherever it is saved (INF-8661's plan,
+ * part 5): its name and address with its tags and status, Edit (or Approve
+ * again), Pause or Resume and Disconnect, then a line per model, what holds
+ * it, how to use it and what the crew does with it. The first mate's own
+ * computer adds a Firstmate column (`firstmate`); a computer that runs work
+ * (`place`) saves its edits there, through `client`.
  */
-export function RemoteCustomConnection({
+export function CustomConnection({
   view,
-  homeDefinition,
-  replaced = false,
-  client,
+  account,
+  quotaRow,
   place,
-  onDisconnect,
+  client,
+  fromHome,
+  replaced = false,
+  held,
+  heldLine,
+  tag,
+  approveAgain,
+  onEdit,
+  onSaved,
   onSetEnabled,
   pauseOff,
+  useOn,
+  disconnect,
+  firstmate,
+  crewUse,
+  children,
 }: {
   view: CustomApiView;
-  /** What the first mate's computer's connection it was approved from says now. */
-  homeDefinition?: CustomFileDefinition;
-  /** Approved again there as a new connection, the same home connection already runs; this one only waits to be disconnected. */
+  /** Its account where it is saved, and that computer's allowance row for it. */
+  account?: AccountView;
+  quotaRow?: QuotaProviderView;
+  /** A computer that runs work it is saved on; absent for the first mate's own computer. */
+  place?: { who: string; on: string };
+  client?: CustomApiClient;
+  /** The connection it follows, which its edit form starts from. */
+  fromHome?: { name: string; definition: CustomHomeConnection };
+  /** Approved again as a new connection, the same one already runs; this one only waits to be disconnected. */
   replaced?: boolean;
-  client: CustomApiClient;
-  place: { who: string; on: string };
-  onDisconnect: (accountId: string) => void;
-  /** Pauses or resumes it, saved on that computer. */
-  onSetEnabled: (accountId: string, enabled: boolean) => void;
+  /** A change where it comes from holds it until approved again: it runs nothing. */
+  held: boolean;
+  heldLine?: React.ReactNode;
+  /** Where it comes from: the connection file, or the first mate's computer. */
+  tag?: React.ReactNode;
+  /** Its source changed and can be approved again, in Edit's place. */
+  approveAgain: boolean;
+  /** Edits it another way than its own form, such as the file's approval. */
+  onEdit?: () => void;
+  onSaved?: () => void;
+  onSetEnabled: (enabled: boolean) => void;
   /** Why Pause is off while that computer's Infinitary cannot take it yet. */
   pauseOff?: string;
+  /** Its Use on as that computer said it, and how to change it (docs/subscriptions-tab.md, "Use on"). */
+  useOn?: { current: readonly string[] | undefined; offer: UseOnOffer };
+  disconnect: { warning: string; label: string; run: () => void };
+  /** The first mate's own computer's Firstmate choice for one model. */
+  firstmate?: (model: CustomApiView["models"][number], running: boolean) => React.ReactNode;
+  crewUse: string;
+  /** Lines of its own after its models, such as the file's warnings and the home's Use on <computer> buttons that copy it to another computer. */
+  children?: React.ReactNode;
 }) {
   const [editing, setEditing] = useState(false);
   const [armed, setArmed] = useState(false);
+  const [useOnOpen, setUseOnOpen] = useState(false);
   const home = useFirstMatePlace();
   const accountId = view.accountId ?? "";
   const checked = view.models.length > 0 && view.models.every((model) => model.checked);
-  // A change at the home to its address, protocol or headers holds it there until approved again.
-  const held = Boolean(view.home && view.home.state !== "current");
-  const ready = view.enabled && checked && !held;
+  const running = view.enabled && !held;
+  const ready = running && checked;
+  const edit = onEdit ?? (() => setEditing(true));
+  const modelWord = (model: CustomApiView["models"][number]) =>
+    model.checked
+      ? running
+        ? m.accountsCustomApiStatusReady()
+        : m.accountsCustomApiStatusChecked()
+      : m.accountsCustomApiStatusNotChecked();
   return (
     <section className="fm-custom-conn" data-custom-account={accountId}>
       <div className="fm-custom-conn-head">
@@ -106,11 +158,17 @@ export function RemoteCustomConnection({
             {m.accountsCustomApiUnencrypted()}
           </span>
         )}
-        {view.home && (
-          <span className="fm-custom-tag" data-custom-home-tag>
-            {m.accountsCustomApiHomeTag({ home: home.this })}
+        {view.tokenCommand && (
+          <span className="fm-custom-tag">{m.accountsCustomApiTokenCommand()}</span>
+        )}
+        <CustomReaderTag view={view} />
+        {view.addressException && (
+          <span className="fm-custom-tag" data-tone="warn">
+            {CUSTOM_EXCEPTION_WORDS.tag}
           </span>
         )}
+        {tag}
+        {useOn && <UseOnTag useOn={useOn.current} projects={useOn.offer.projects} />}
         <span
           className="fm-custom-tag"
           data-tone={view.tokenCommandFailed ? "danger" : ready ? "ok" : "idle"}
@@ -119,19 +177,19 @@ export function RemoteCustomConnection({
             ? CUSTOM_TOKEN_FAILURE.status
             : ready
               ? m.accountsCustomApiStatusReady()
-              : view.enabled && !held
+              : running
                 ? m.accountsCustomApiStatusNotChecked()
                 : checked
                   ? m.accountsCustomApiStatusPaused()
                   : m.accountsCustomApiStatusPausedNotChecked()}
         </span>
         <span className="fm-custom-acts">
-          {replaced ? null : view.home?.state === "changed" && homeDefinition ? (
-            <Button variant="secondary" size="sm" onClick={() => setEditing(true)}>
+          {replaced ? null : approveAgain ? (
+            <Button variant="secondary" size="sm" onClick={edit}>
               {m.accountsCustomApiFileApproveAgain()}
             </Button>
           ) : (
-            <Button variant="ghost" size="sm" onClick={() => setEditing(true)}>
+            <Button variant="ghost" size="sm" onClick={edit}>
               {m.accountsCustomApiEdit()}
             </Button>
           )}
@@ -143,23 +201,44 @@ export function RemoteCustomConnection({
               pauseOff ??
               (!view.enabled && !checked ? m.accountsCustomApiResumeNeedsCheck() : undefined)
             }
-            onClick={() => onSetEnabled(accountId, !view.enabled)}
+            onClick={() => onSetEnabled(!view.enabled)}
           >
             {view.enabled ? m.accountsCustomApiPause() : m.accountsCustomApiResume()}
           </Button>
+          {useOn && (
+            <Button
+              variant="ghost"
+              size="sm"
+              off={Boolean(useOn.offer.off)}
+              note={useOn.offer.off}
+              onClick={() => setUseOnOpen(true)}
+            >
+              {m.settingsSubscriptionsMenuUseOn()}
+            </Button>
+          )}
           <Button variant="ghost" size="sm" onClick={() => setArmed(true)}>
             {m.accountsCustomApiDisconnect()}
           </Button>
         </span>
       </div>
+      {useOnOpen && useOn && (
+        <UseOnPanel
+          account={view.label}
+          useOn={useOn.current}
+          offer={useOn.offer}
+          onClose={() => setUseOnOpen(false)}
+        />
+      )}
       {view.tokenCommandFailed && (
         <p role="alert" className="fm-custom-field-error">
           {CUSTOM_TOKEN_FAILURE.row}
         </p>
       )}
+      <CustomAllowance view={view} account={account} row={quotaRow} />
       <div className="fm-custom-lrow fm-custom-lcols" aria-hidden="true">
         <span>{m.accountsCustomApiColumnModel()}</span>
         <span>{m.accountsCustomApiColumnStatus()}</span>
+        {firstmate && <span>{m.accountsCustomApiColumnFirstmate()}</span>}
       </div>
       {view.models.map((model) => (
         <div className="fm-custom-lrow" key={model.id} data-custom-model={model.id}>
@@ -167,50 +246,45 @@ export function RemoteCustomConnection({
             <span className="fm-custom-mono fm-custom-model-id">{model.id}</span>
             <CustomReasoningStatus
               way={model.checked ? model.statedReasoning?.discovered : undefined}
+              unseen={model.statedReasoning?.unseen}
               reasonsOnItsOwn={model.reasonsOnItsOwn}
               checkedFind={model.checked && model.reasoningChoice === "find"}
             />
+            {model.checkedOnHome && <CustomCheckedOnHome home={home.this} />}
           </span>
           <span className="fm-custom-status">
             <StatusDot
-              tone={model.checked ? (view.enabled && !held ? "ok" : "idle") : "ring"}
-              label={
-                model.checked
-                  ? view.enabled && !held
-                    ? m.accountsCustomApiStatusReady()
-                    : m.accountsCustomApiStatusChecked()
-                  : m.accountsCustomApiStatusNotChecked()
-              }
+              tone={model.checked ? (running ? "ok" : "idle") : "ring"}
+              label={modelWord(model)}
               nativeTitle={false}
             />
-            {model.checked
-              ? view.enabled && !held
-                ? m.accountsCustomApiStatusReady()
-                : m.accountsCustomApiStatusChecked()
-              : m.accountsCustomApiStatusNotChecked()}
+            {modelWord(model)}
             {model.readsPictures && <Badge tone="accent">{CUSTOM_READS_PICTURES}</Badge>}
           </span>
+          {firstmate?.(model, running)}
         </div>
       ))}
-      {view.home?.state === "changed" && (
-        <p className="fm-custom-lock" data-custom-home-held>
-          {replaced
-            ? m.accountsCustomApiHomeReplaced({ home: home.this, who: place.who })
-            : m.accountsCustomApiHomeChanged({ home: home.this, who: place.who })}
-        </p>
-      )}
-      {view.home?.state === "missing" && (
-        <p className="fm-custom-lock" data-custom-home-held>
-          {m.accountsCustomApiHomeGone({ home: home.this, who: place.who })}
-        </p>
-      )}
-      <p className="fm-custom-lock">{m.accountsCustomApiCrewUseRemote({ who: place.who })}</p>
+      {heldLine}
+      {children}
+      {held ? null : !checked ? (
+        <p className="fm-custom-lock">{m.accountsCustomApiCheckBeforeUse()}</p>
+      ) : !view.enabled ? (
+        <p className="fm-custom-lock">{m.accountsCustomApiPausedHint()}</p>
+      ) : null}
+      <p className="fm-custom-lock">{crewUse}</p>
       {armed && (
         <div className="fm-custom-disconnect">
-          <p>{m.accountsCustomApiDisconnectRemote({ who: place.who, here: HERE.This })}</p>
+          <p>{disconnect.warning}</p>
           <div className="fm-custom-acts">
-            <Button variant="secondary" size="sm" onClick={() => onDisconnect(accountId)}>
-              {m.accountsCustomApiDisconnect()}
+            <Button
+              variant="secondary"
+              size="sm"
+              onClick={() => {
+                disconnect.run();
+                setArmed(false);
+              }}
+            >
+              {disconnect.label}
             </Button>
             <Button variant="ghost" size="sm" onClick={() => setArmed(false)}>
               {m.accountsCustomApiKeepConnection()}
@@ -221,16 +295,21 @@ export function RemoteCustomConnection({
       {editing && (
         <CustomApiDialog
           label={m.accountsCustomApiEditTitle({ name: view.label })}
-          onClose={() => setEditing(false)}
+          onClose={() => {
+            setEditing(false);
+            onSaved?.();
+          }}
         >
           <CustomApiForm
             original={view}
-            {...(view.home && homeDefinition
-              ? { fromHome: { name: view.home.name, definition: homeDefinition } }
-              : {})}
-            client={client}
-            place={place}
-            onClose={() => setEditing(false)}
+            {...(fromHome ? { fromHome } : {})}
+            {...(client ? { client } : {})}
+            {...(place ? { place } : {})}
+            onClose={() => {
+              setEditing(false);
+              onSaved?.();
+            }}
+            {...(onSaved ? { onSaved } : {})}
           />
         </CustomApiDialog>
       )}
@@ -238,24 +317,136 @@ export function RemoteCustomConnection({
   );
 }
 
+/**
+ * One connection saved on a computer that runs work, as its group draws it:
+ * the one block (`CustomConnection`), held by a change at the first mate's
+ * computer it was approved from, and saved there.
+ */
+export function ComputerCustomConnection({
+  view,
+  account,
+  quotaRow,
+  views,
+  homeDefinition,
+  client,
+  place,
+  onDisconnect,
+  onSetEnabled,
+  pauseOff,
+  useOn,
+}: {
+  view: CustomApiView;
+  /** Its account on that computer, and that computer's allowance row for it. */
+  account?: AccountView;
+  quotaRow?: QuotaProviderView;
+  /** Every connection saved there, for the one that replaced this one. */
+  views: readonly CustomApiView[];
+  homeDefinition?: CustomHomeConnection;
+  client: CustomApiClient;
+  place: { who: string; on: string };
+  onDisconnect: (accountId: string) => Promise<unknown>;
+  onSetEnabled: (accountId: string, enabled: boolean) => Promise<unknown>;
+  pauseOff?: string;
+  /** Its Use on as that computer said it, and how to change it (docs/subscriptions-tab.md, "Use on"). */
+  useOn?: { current: readonly string[] | undefined; offer: UseOnOffer };
+}) {
+  const home = useFirstMatePlace().this;
+  // A refusal from that computer shows under its block, as this computer's own do.
+  const [error, setError] = useState("");
+  const failed = (fallback: string) => (caught: unknown) =>
+    setError(caught instanceof Error ? caught.message : fallback);
+  const accountId = view.accountId ?? "";
+  // A change at the home to its address, protocol or headers holds it there until approved again.
+  const held = Boolean(view.home && view.home.state !== "current");
+  const replaced =
+    view.home?.state === "changed" &&
+    views.some(
+      (other) =>
+        other !== view && other.home?.name === view.home?.name && other.home?.state === "current",
+    );
+  return (
+    <CustomConnection
+      view={view}
+      {...(account ? { account } : {})}
+      {...(quotaRow ? { quotaRow } : {})}
+      place={place}
+      client={client}
+      {...(view.home && homeDefinition
+        ? { fromHome: { name: view.home.name, definition: homeDefinition } }
+        : {})}
+      replaced={replaced}
+      held={held}
+      heldLine={
+        view.home?.state === "changed" ? (
+          <p className="fm-custom-lock" data-custom-home-held>
+            {replaced
+              ? m.accountsCustomApiHomeReplaced({ home, who: place.who })
+              : m.accountsCustomApiHomeChanged({ home, who: place.who })}
+          </p>
+        ) : view.home?.state === "missing" ? (
+          <p className="fm-custom-lock" data-custom-home-held>
+            {m.accountsCustomApiHomeGone({ home, who: place.who })}
+          </p>
+        ) : null
+      }
+      tag={
+        view.home ? (
+          <span className="fm-custom-tag" data-custom-home-tag>
+            {m.accountsCustomApiHomeTag({ home })}
+          </span>
+        ) : null
+      }
+      approveAgain={view.home?.state === "changed" && Boolean(homeDefinition)}
+      onSetEnabled={(enabled) => {
+        setError("");
+        void onSetEnabled(accountId, enabled).catch(failed(m.accountsCustomApiChangeFailed()));
+      }}
+      {...(pauseOff ? { pauseOff } : {})}
+      {...(useOn ? { useOn } : {})}
+      disconnect={{
+        warning: m.accountsCustomApiDisconnectRemote({ who: place.who, here: HERE.This }),
+        label: m.accountsCustomApiDisconnect(),
+        run: () => {
+          setError("");
+          void onDisconnect(accountId).catch(failed(m.accountsCustomApiDisconnectFailed()));
+        },
+      }}
+      crewUse={m.accountsCustomApiCrewUseRemote({ who: place.who })}
+    >
+      {error && (
+        <p role="alert" className="fm-custom-field-error" data-custom-error="">
+          {error}
+        </p>
+      )}
+    </CustomConnection>
+  );
+}
+
 /** The Settings list: one block per connection, one line per model. */
 export function CustomApiAccountsSection() {
   const [views, setViews] = useState<CustomApiView[]>([]);
-  const [providers, setProviders] = useState<Record<string, string>>({});
+  const [accounts, setAccounts] = useState<Record<string, AccountView>>({});
+  // Allowance its reader read, for a connection with one (docs/custom-api.md, "An allowance reader").
+  const [snapshot, setSnapshot] = useState<QuotaSnapshotView | null>(null);
+  const useOnProjects = useUseOnProjects();
   const [chosen, setChosen] = useState<FirstmateModel>(null);
   // A choice in flight is shown at once; the poll does not put the old one back meanwhile.
   const choosing = useRef(false);
   const [editing, setEditing] = useState<CustomApiView>();
+  const [editingReaderDraft, setEditingReaderDraft] = useState<{ draft?: string; fill: number }>();
+  const handledReader = useRef<{ accountId: string; fill: number } | null>(null);
+  const readerOpen = useReaderSheet((state) => state.open);
+  const readerDraft = useReaderSheet((state) => state.draft);
+  const readerFill = useReaderSheet((state) => state.fill);
   const [approving, setApproving] = useState<CustomApiView>();
   // One of these connections being used on a computer that runs work.
   const [using, setUsing] = useState<{
     view: CustomApiView;
-    definition: CustomFileDefinition;
+    definition: CustomHomeConnection;
     device: DeviceSignIns;
   }>();
   const computers = useDeviceSignIns();
   const [file, setFile] = useState<CustomApiFileView>();
-  const [armed, setArmed] = useState<string>();
   const [error, setError] = useState("");
   const refresh = useCallback(() => {
     void useShellStore.getState().loadFirstRun();
@@ -266,12 +457,11 @@ export function CustomApiAccountsSection() {
     ])
       .then(([custom, accounts, selected]) => {
         setViews(custom);
-        setProviders(
-          Object.fromEntries(accounts.map((account) => [account.id, account.providerId])),
-        );
+        setAccounts(Object.fromEntries(accounts.map((account) => [account.id, account])));
         if (!choosing.current) setChosen(selected);
       })
       .catch(() => setError(m.accountsCustomApiListFailed()));
+    window.infinitary.quota.snapshot().then(setSnapshot, () => {});
     // On its own: a home too old to read a connection file still lists every connection.
     window.infinitary.accounts.custom.file().then(setFile, () => setFile(undefined));
   }, []);
@@ -285,6 +475,29 @@ export function CustomApiAccountsSection() {
       off();
     };
   }, [refresh]);
+  useEffect(() => {
+    if (!readerOpen) {
+      handledReader.current = null;
+      return;
+    }
+    if (
+      handledReader.current?.accountId === readerOpen &&
+      handledReader.current.fill === readerFill
+    )
+      return;
+    const target = views.find((view) => view.accountId === readerOpen && view.tokenCommand);
+    if (!target || target.file?.state === "changed") return;
+    handledReader.current = { accountId: readerOpen, fill: readerFill };
+    setEditing(target);
+    setEditingReaderDraft({ draft: readerDraft, fill: readerFill });
+  }, [readerOpen, readerDraft, readerFill, views]);
+  const closeEditing = () => {
+    if (editing && useReaderSheet.getState().open === editing.accountId) closeReaderSheet();
+    handledReader.current = null;
+    setEditing(undefined);
+    setEditingReaderDraft(undefined);
+    refresh();
+  };
   const failed = (fallback: string) => (caught: unknown) =>
     setError(caught instanceof Error ? caught.message : fallback);
   const fileConnection = (view: CustomApiView) =>
@@ -306,13 +519,11 @@ export function CustomApiAccountsSection() {
       />
       {views.map((view) => {
         const accountId = view.accountId ?? "";
-        const provider = providers[accountId] ?? "";
-        const checked = view.models.length > 0 && view.models.every((model) => model.checked);
+        const account = accounts[accountId];
+        const provider = account?.providerId ?? "";
+        const quotaRow = snapshot?.providers.find((row) => row.accountId === accountId);
         // A change in the file to its address, protocol or headers holds it until approved again.
         const held = Boolean(view.file && view.file.state !== "current");
-        // Held by the file, it runs nothing, though its checks still stand.
-        const running = view.enabled && !held;
-        const ready = running && checked;
         const fromFile = fileConnection(view);
         // Approved again as a new connection, the same entry already runs; this one only waits to be disconnected.
         const replaced =
@@ -324,158 +535,93 @@ export function CustomApiAccountsSection() {
               other.file?.state === "current",
           );
         return (
-          <section className="fm-custom-conn" data-custom-account={accountId} key={accountId}>
-            {view.tokenCommandFailed && (
-              <p role="alert" className="fm-custom-field-error">
-                {CUSTOM_TOKEN_FAILURE.row}
-              </p>
-            )}
-            <div className="fm-custom-conn-head">
-              <h3>{view.label}</h3>
-              <span className="fm-custom-mono fm-custom-address">{view.baseUrl}</span>
-              {view.baseUrl.startsWith("http:") && (
-                <span className="fm-custom-tag" data-tone="warn">
-                  {m.accountsCustomApiUnencrypted()}
-                </span>
-              )}
-              {view.tokenCommand && (
-                <span className="fm-custom-tag">{m.accountsCustomApiTokenCommand()}</span>
-              )}
-              {view.addressException && (
-                <span className="fm-custom-tag" data-tone="warn">
-                  {CUSTOM_EXCEPTION_WORDS.tag}
-                </span>
-              )}
-              {view.file && (
+          <CustomConnection
+            key={accountId}
+            view={view}
+            {...(account ? { account } : {})}
+            {...(quotaRow ? { quotaRow } : {})}
+            replaced={replaced}
+            held={held}
+            heldLine={
+              view.file?.state === "changed" ? (
+                <p className="fm-custom-lock" data-custom-file-held>
+                  {replaced ? m.accountsCustomApiFileReplaced() : m.accountsCustomApiFileChanged()}
+                </p>
+              ) : view.file?.state === "missing" ? (
+                <p className="fm-custom-lock" data-custom-file-held>
+                  {m.accountsCustomApiFileGone()}
+                </p>
+              ) : null
+            }
+            tag={
+              view.file ? (
                 <span className="fm-custom-tag" data-custom-file-tag>
                   {m.accountsCustomApiFileTag()}
                 </span>
-              )}
-              <span
-                className="fm-custom-tag"
-                data-tone={view.tokenCommandFailed ? "danger" : ready ? "ok" : "idle"}
-              >
-                {view.tokenCommandFailed
-                  ? CUSTOM_TOKEN_FAILURE.status
-                  : ready
-                    ? m.accountsCustomApiStatusReady()
-                    : checked
-                      ? m.accountsCustomApiStatusPaused()
-                      : m.accountsCustomApiStatusPausedNotChecked()}
-              </span>
-              <span className="fm-custom-acts">
-                {replaced ? null : view.file?.state === "changed" && fromFile?.definition ? (
-                  <Button variant="secondary" size="sm" onClick={() => setApproving(view)}>
-                    {m.accountsCustomApiFileApproveAgain()}
-                  </Button>
-                ) : (
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    onClick={() => (fromFile?.definition ? setApproving(view) : setEditing(view))}
-                  >
-                    {m.accountsCustomApiEdit()}
-                  </Button>
-                )}
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  off={!view.enabled && !checked}
-                  note={
-                    !view.enabled && !checked ? m.accountsCustomApiResumeNeedsCheck() : undefined
-                  }
-                  onClick={() =>
-                    void window.infinitary.accounts
-                      .setEnabled(accountId, !view.enabled)
-                      .then(refresh)
-                      .catch(failed(m.accountsCustomApiChangeFailed()))
-                  }
-                >
-                  {view.enabled ? m.accountsCustomApiPause() : m.accountsCustomApiResume()}
-                </Button>
-                <Button variant="ghost" size="sm" onClick={() => setArmed(accountId)}>
-                  {m.accountsCustomApiDisconnect()}
-                </Button>
-              </span>
-            </div>
-            <div className="fm-custom-lrow fm-custom-lcols" aria-hidden="true">
-              <span>{m.accountsCustomApiColumnModel()}</span>
-              <span>{m.accountsCustomApiColumnStatus()}</span>
-              <span>{m.accountsCustomApiColumnFirstmate()}</span>
-            </div>
-            {view.models.map((model) => {
+              ) : null
+            }
+            approveAgain={view.file?.state === "changed" && Boolean(fromFile?.definition)}
+            {...(fromFile?.definition ? { onEdit: () => setApproving(view) } : {})}
+            onSaved={refresh}
+            onSetEnabled={(enabled) =>
+              void window.infinitary.accounts
+                .setEnabled(accountId, enabled)
+                .then(refresh)
+                .catch(failed(m.accountsCustomApiChangeFailed()))
+            }
+            disconnect={{
+              warning: m.accountsCustomApiDisconnectWarning(),
+              label: m.accountsCustomApiStopAndDisconnect(),
+              run: () =>
+                void window.infinitary.accounts
+                  .remove(accountId)
+                  .then(refresh)
+                  .catch(failed(m.accountsCustomApiDisconnectFailed())),
+            }}
+            firstmate={(model, running) => {
               const usable = Boolean(provider) && running && model.checked;
               const isChosen = chosen?.provider === provider && chosen.id === model.id;
               return (
-                <div className="fm-custom-lrow" key={model.id} data-custom-model={model.id}>
-                  <span className="fm-custom-model-cell">
-                    <span className="fm-custom-mono fm-custom-model-id">{model.id}</span>
-                    <CustomReasoningStatus
-                      way={model.checked ? model.statedReasoning?.discovered : undefined}
-                      reasonsOnItsOwn={model.reasonsOnItsOwn}
-                      checkedFind={model.checked && model.reasoningChoice === "find"}
-                    />
-                  </span>
-                  <span className="fm-custom-status">
-                    <StatusDot
-                      tone={model.checked ? (running ? "ok" : "idle") : "ring"}
-                      label={
-                        model.checked
-                          ? running
-                            ? m.accountsCustomApiStatusReady()
-                            : m.accountsCustomApiStatusChecked()
-                          : m.accountsCustomApiStatusNotChecked()
-                      }
-                      nativeTitle={false}
-                    />
-                    {model.checked
-                      ? running
-                        ? m.accountsCustomApiStatusReady()
-                        : m.accountsCustomApiStatusChecked()
-                      : m.accountsCustomApiStatusNotChecked()}
-                    {model.readsPictures && <Badge tone="accent">{CUSTOM_READS_PICTURES}</Badge>}
-                  </span>
-                  <FirstmateRadio
-                    model={model.id}
-                    chosen={isChosen}
-                    off={
-                      held
-                        ? m.accountsCustomApiFileApproveToUse()
-                        : usable
-                          ? undefined
-                          : model.checked
-                            ? m.accountsCustomApiResumeToUse()
-                            : m.accountsCustomApiCheckModelFirst()
-                    }
-                    onChoose={() => {
-                      const before = chosen;
-                      choosing.current = true;
-                      setChosen({ provider, id: model.id });
-                      void window.infinitary.settings
-                        .setFirstmateModel({ provider, id: model.id })
-                        .then(setChosen, (caught: unknown) => {
-                          setChosen(before);
-                          failed(m.accountsCustomApiChooseFailed())(caught);
-                        })
-                        .finally(() => {
-                          choosing.current = false;
-                          refresh();
-                        });
-                    }}
-                  />
-                </div>
+                <FirstmateRadio
+                  model={model.id}
+                  chosen={isChosen}
+                  off={
+                    held
+                      ? m.accountsCustomApiFileApproveToUse()
+                      : usable
+                        ? undefined
+                        : model.checked
+                          ? m.accountsCustomApiResumeToUse()
+                          : m.accountsCustomApiCheckModelFirst()
+                  }
+                  onChoose={() => {
+                    const before = chosen;
+                    choosing.current = true;
+                    setChosen({ provider, id: model.id });
+                    void window.infinitary.settings
+                      .setFirstmateModel({ provider, id: model.id })
+                      .then(setChosen, (caught: unknown) => {
+                        setChosen(before);
+                        failed(m.accountsCustomApiChooseFailed())(caught);
+                      })
+                      .finally(() => {
+                        choosing.current = false;
+                        refresh();
+                      });
+                  }}
+                />
               );
-            })}
-            {view.file?.state === "changed" && (
-              <p className="fm-custom-lock" data-custom-file-held>
-                {replaced ? m.accountsCustomApiFileReplaced() : m.accountsCustomApiFileChanged()}
-              </p>
-            )}
-            {view.file?.state === "missing" && (
-              <p className="fm-custom-lock" data-custom-file-held>
-                {m.accountsCustomApiFileGone()}
-              </p>
-            )}
+            }}
+            crewUse={m.accountsCustomApiCrewUse()}
+            useOn={{
+              current: account?.useOn,
+              offer: {
+                projects: choicesForUseOn(useOnProjects, account?.useOn),
+                onSave: (projects) =>
+                  window.infinitary.accounts.setUseOn(accountId, projects).then(refresh),
+              },
+            }}
+          >
             {fromFile && <FileWarnings connection={fromFile} approved />}
             {(() => {
               const definition = held ? undefined : customHomeDefinition(view, file);
@@ -506,38 +652,7 @@ export function CustomApiAccountsSection() {
                 </p>
               ) : null;
             })()}
-            {held ? null : !checked ? (
-              <p className="fm-custom-lock">{m.accountsCustomApiCheckBeforeUse()}</p>
-            ) : !view.enabled ? (
-              <p className="fm-custom-lock">{m.accountsCustomApiPausedHint()}</p>
-            ) : null}
-            <p className="fm-custom-lock">{m.accountsCustomApiCrewUse()}</p>
-            {armed === accountId && (
-              <div className="fm-custom-disconnect">
-                <p>{m.accountsCustomApiDisconnectWarning()}</p>
-                <div className="fm-custom-acts">
-                  <Button
-                    variant="secondary"
-                    size="sm"
-                    onClick={() =>
-                      void window.infinitary.accounts
-                        .remove(accountId)
-                        .then(() => {
-                          setArmed(undefined);
-                          refresh();
-                        })
-                        .catch(failed(m.accountsCustomApiDisconnectFailed()))
-                    }
-                  >
-                    {m.accountsCustomApiStopAndDisconnect()}
-                  </Button>
-                  <Button variant="ghost" size="sm" onClick={() => setArmed(undefined)}>
-                    {m.accountsCustomApiKeepConnection()}
-                  </Button>
-                </div>
-              </div>
-            )}
-          </section>
+          </CustomConnection>
         );
       })}
       {pending.map((connection) => (
@@ -582,17 +697,13 @@ export function CustomApiAccountsSection() {
       {editing && (
         <CustomApiDialog
           label={m.accountsCustomApiEditTitle({ name: editing.label })}
-          onClose={() => {
-            setEditing(undefined);
-            refresh();
-          }}
+          onClose={closeEditing}
         >
           <CustomApiForm
+            key={`${editing.accountId ?? editing.label}-${editingReaderDraft?.fill ?? 0}`}
             original={editing}
-            onClose={() => {
-              setEditing(undefined);
-              refresh();
-            }}
+            readerDraft={editingReaderDraft?.draft}
+            onClose={closeEditing}
             onSaved={refresh}
           />
         </CustomApiDialog>

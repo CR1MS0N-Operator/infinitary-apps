@@ -14,6 +14,7 @@ export function useCopyCode(
   code: string,
   /** The status line sits beside the button rather than under it. */
   inline = false,
+  words?: { copied?: string; copyFailed?: string },
 ): {
   state: CopyState;
   copy: () => Promise<void>;
@@ -42,9 +43,9 @@ export function useCopyCode(
       }}
     >
       {state === "copied"
-        ? FORGE_SECTION_WORDS.copied
+        ? (words?.copied ?? FORGE_SECTION_WORDS.copied)
         : state === "failed"
-          ? FORGE_SECTION_WORDS.copyFailed
+          ? (words?.copyFailed ?? FORGE_SECTION_WORDS.copyFailed)
           : ""}
     </span>
   );

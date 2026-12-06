@@ -13,11 +13,10 @@ import {
   DIAGNOSTICS_NOTICE_TEXT,
   DIAGNOSTICS_SUMMARY,
 } from "../../src/shared/sharing";
-import { WELCOME_TITLE } from "../../src/shared/welcome";
 import { scratchDir } from "../helpers/scratchDirs";
 import { waitForFirstmateIdle } from "./crew";
 import { firstRunHintOnThisComputer } from "./dictation";
-import { chooseWhereFirstMateLives, committedWelcome } from "./firstLaunch";
+import { chooseWhereFirstMateLives, committedStageGreeting } from "./firstLaunch";
 import { type LaunchedApp, type LaunchOptions, launchApp } from "./launch";
 import { minimumWindowSize, resizeWindow, within } from "./layout";
 import { writeMockClaudeClient } from "./mockClaudeClient";
@@ -29,7 +28,6 @@ import {
   SPAWN_PROMPT_MARKER,
 } from "./mockProvider";
 import { assertReadableSettingsFeedback, REFUSAL, refuseNext, releaseSave } from "./settings";
-import { shownCard } from "./stack";
 
 /**
  * Diagnostics, on by default (docs/sharing.md): the allowlisted events of
@@ -468,10 +466,9 @@ test.describe("diagnostics: allowlisted events with an anonymous install ID, on 
         await aside.locator("input[type='password']").fill("sk-first-launch");
         await aside.getByRole("button", { name: "Submit" }).click();
         await expect(gate).toHaveCount(0, { timeout: 30_000 });
-        // The welcome is a note the app commits itself, with no model turn
-        // (docs/first-launch.md); the sign-in that let it through is a step.
-        await expect(shownCard(page, WELCOME_TITLE)).toBeVisible();
-        await committedWelcome(page);
+        // The stage greeting shows with no model turn (docs/first-launch.md);
+        // the sign-in that let it through is a step.
+        await committedStageGreeting(page);
         await expect.poll(() => names(stub), { timeout: 15_000 }).toContain("ftue_signed_in");
 
         // The first turn, typed, and answered with a card. Left unanswered it

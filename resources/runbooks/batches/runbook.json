@@ -2,6 +2,16 @@
   "id": "batches",
   "name": "Batched pull requests",
   "description": "Merge your approved changes together as one batch pull request, so their checks run once. Turn it on to choose it for a project.",
+  "crew": [
+    {
+      "file": "careful.md",
+      "when": { "care": ["reviewed"], "delivery": ["queue-pr"] }
+    },
+    {
+      "file": "review.md",
+      "when": { "kind": ["review"], "place": ["project"] }
+    }
+  ],
   "skills": "skills",
   "offers": ["batched-pull-requests"],
   "panels": ["panel"],

@@ -634,10 +634,18 @@ export const SECRETS_CREW_OFF_WORDS = {
 };
 
 export const SECRETS_WORDS = {
-  title: "Secrets",
-  protected: "Protected secrets",
-  signedInSites: "Signed-in sites",
-  management: "Access, history & recovery",
+  get title() {
+    return m.settingsSecretsTitle();
+  },
+  get protected() {
+    return m.settingsSecretsProtected();
+  },
+  get signedInSites() {
+    return m.settingsSecretsSignedInSites();
+  },
+  get management() {
+    return m.settingsSecretsManagement();
+  },
   access: "Access",
   historyAndRecovery: "History and recovery",
   /**
@@ -659,7 +667,9 @@ export const SECRETS_WORDS = {
   placeHint: "For example, staging or production",
   save: "Save secret",
   historyRegion: "Secrets history",
-  add: "Add secret",
+  get add() {
+    return m.settingsSecretsAdd();
+  },
   replace: "Replace",
   forget: "Forget",
   /** What happened's line for a use an app sign-in covered (`signIn`). */
@@ -694,7 +704,9 @@ export const SECRETS_WORDS = {
   },
   search: "Search secrets",
   noMatch: "No matching secrets.",
-  noneYet: "No secrets added yet.",
+  get noneYet() {
+    return m.settingsSecretsNoneYet();
+  },
   waitingStorage: "Secrets will appear when storage is available.",
   decisionsRegion: "Saved decisions",
   noDecisions: "No saved decisions. Every use asks you first.",

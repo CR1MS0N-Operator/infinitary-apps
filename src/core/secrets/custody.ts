@@ -7,8 +7,10 @@ import { dirname } from "node:path";
  * (docs/secrets.md, "Native custody"): the root key that seals every value and
  * keys every integrity check, and the head of the protected authority record,
  * which stops an older valid record from being put back. Values never live here.
+ * `post-quantum` is the standby lock's alone: its ML-KEM half, kept beside
+ * the lock in `root` (docs/devices.md, "The post-quantum half").
  */
-export type CustodySlot = "root" | "authority-head";
+export type CustodySlot = "root" | "authority-head" | "post-quantum";
 
 export type CustodyRead =
   | { kind: "value"; bytes: Buffer }

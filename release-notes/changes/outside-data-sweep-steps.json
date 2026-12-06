@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "outside-data-sweep-steps",
+      "kind": "fix",
+      "area": "firstmate",
+      "title": "No pause while old integration content is cleared from long conversations",
+      "body": "The app no longer stops answering for up to a second at a time while it clears what your integrations read from long saved conversations once those words are due to go. It now does that work in short pieces between everything else.",
+      "noPicture": "This removes a pause in the app's own work without changing any screen or control.",
+      "noDocsSite": "The docs site says what is cleared and when, which this change leaves as it is; only how the app reads the files changed.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

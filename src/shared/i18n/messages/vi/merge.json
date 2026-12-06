@@ -1,0 +1,23 @@
+{
+  "mergeButtonAfterFixing": "Gộp sau khi sửa các sự cố",
+  "mergeButtonBatch": "Gộp trong lô tiếp theo",
+  "mergeButtonBranch": "Gộp nhánh",
+  "mergeButtonOnceApproved": "Gộp ngay khi được phê duyệt",
+  "mergeButtonPullRequest": "Gộp pull request",
+  "mergeButtonSendForReview": "Gửi đi rà soát",
+  "mergeButtonWhenChecksPass": "Gộp khi các kiểm tra đạt",
+  "mergeContinues": "Tác vụ sẽ tiếp tục sau lần gộp này.",
+  "mergeHeldEarlier": "Một phiên bản Infinitary cũ hơn đã hiển thị thẻ này. Nút Gộp sẽ trở lại khi thẻ này được hiển thị lại. Bản thân thay đổi không dịch chuyển.",
+  "mergeHeldOther": "Một pull request khác đã trở thành thay đổi hiện tại của tác vụ này sau khi thẻ này xuất hiện. Nút Gộp sẽ trở lại khi thẻ này hiển thị pull request đó.",
+  "mergeHeldPushed": "Một phiên bản mới hơn đã được đẩy lên sau khi thẻ này xuất hiện. Nút Gộp sẽ trở lại khi thẻ này hiển thị phiên bản mới hơn đó.",
+  "mergeHeldUnpushed": "Nhánh của tác vụ này có các commit mới hơn chưa được đẩy lên. Nút Gộp sẽ trở lại khi thủy thủ đẩy chúng lên và hiển thị lại thẻ này.",
+  "mergeRefusedEarlier": "Một phiên bản Infinitary cũ hơn đã hiển thị thẻ này, nên tôi chưa gộp. Nút Gộp sẽ trở lại khi thẻ được hiển thị lại.",
+  "mergeRefusedUnpushed": "Nhánh của tác vụ này có các commit mới hơn chưa được đẩy lên, nên tôi chưa gộp. Thủy thủ phải đẩy chúng lên và hiển thị lại thẻ.",
+  "mergeReviewChangesRunbook": "{who} đã yêu cầu chỉnh sửa trên pull request. Thủy thủ đoàn của bạn đang chờ lệnh của bạn. Để thủy thủ đoàn tự trả lời bình luận rà soát, hãy bật Bình luận pull request trong Cài đặt, Quy trình.",
+  "mergeReviewChangesRunbookUnnamed": "Một người rà soát đã yêu cầu chỉnh sửa trên pull request. Thủy thủ đoàn của bạn đang chờ lệnh của bạn. Để thủy thủ đoàn tự trả lời bình luận rà soát, hãy bật Bình luận pull request trong Cài đặt, Quy trình.",
+  "mergeSentForReview": "Đã gửi {change} đi rà soát; {place} đã mời {who}.",
+  "mergeSentForReviewUnnamed": "Đã gửi {change} đi rà soát trên {place}.",
+  "mergeSetByFirstMate": "Do thuyền phó của bạn đặt cho tác vụ này.",
+  "mergeSetInProject": "Được đặt trong cài đặt của dự án này.",
+  "mergeWaitsForReview": "Lần gộp này đang chờ bạn trả lời lượt rà soát:"
+}

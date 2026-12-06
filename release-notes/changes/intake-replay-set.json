@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "intake-replay-set",
+      "reason": "Repo rule: adds 28 outside-intake incident replay cases in scripts/evals, a section-to-step map script, unit tests and developer documentation; no app code changed."
+    }
+  ]
+}

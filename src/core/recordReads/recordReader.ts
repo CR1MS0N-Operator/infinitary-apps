@@ -6,15 +6,23 @@ import type {
   UsageTasks,
   UsageTasksQuery,
 } from "@shared/usage";
+import type { UsageWrapped, UsageWrappedQuery } from "@shared/usageWrapped";
 import type { HostChildProcess, HostChildSpawner } from "../host";
 import type { PlacedWorkAnswer, PlacedWorkRead } from "../routing/placedWork";
+import type { WarmableTable } from "../storage/queryIndexes";
 import type {
   ClosedTaskSearch,
   ClosedTaskSearchInput,
   TaskSelection,
   TaskSelectionInput,
 } from "../storage/taskSelection";
-import type { RecordAnswer, RecordChild, RecordParent, RecordRead } from "./protocol";
+import type {
+  RecordAnswer,
+  RecordChild,
+  RecordParent,
+  RecordRead,
+  WarmTableAnswer,
+} from "./protocol";
 
 // Keep reader failure recoverable at attachment points. Opening uses the SQL
 // process startup allowance; answering gets the same bounded wait before
@@ -73,6 +81,21 @@ export class RecordReader {
 
   usageTaskCosts(input: { query: UsageTaskCostsQuery; now: number }): Promise<UsageTaskCosts> {
     return this.read({ kind: "usageTaskCosts", input }) as Promise<UsageTaskCosts>;
+  }
+
+  /** Usage's Wrapped numbers; its models carry their recorded ids as names. */
+  usageWrapped(input: { query: UsageWrappedQuery; now: number }): Promise<UsageWrapped> {
+    return this.read({ kind: "usageWrapped", input }) as Promise<UsageWrapped>;
+  }
+
+  /** Reads one rowid-bounded slice of a table so deferred index creation hits warm pages. */
+  warmTable(table: WarmableTable, afterRowid: number, limit: number): Promise<number | null> {
+    return (
+      this.read({
+        kind: "warmTable",
+        input: { table, afterRowid, limit },
+      }) as Promise<WarmTableAnswer>
+    ).then((answer) => answer.nextRowid);
   }
 
   /** Whether this host has the process to read in; without it every read is refused. */

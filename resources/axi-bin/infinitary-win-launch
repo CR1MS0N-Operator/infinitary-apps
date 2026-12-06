@@ -1,0 +1,305 @@
+#!/bin/bash
+# Shared Windows launcher helper invoked by each crew task command's `.cmd`
+# file in `resources/axi-bin/` (docs/axi-commands.md, "The launcher").
+#
+# Validates the tool name against the closed crew command allowlist (never
+# `infinitary-axi` or `infinitary-inbox-axi`), refuses outer `/c` lines that do
+# not start with this tool or leave `& | < >` outside `cmd.exe` quotes,
+# reconstructs argv from `INFINITARY_WIN_CMDLINE`, and runs the target script.
+# Each `.cmd` launcher starts Git Bash directly on `infinitary-crew-shell --exec`
+# pointing at this script, so the shell's Windows job is already claimed before
+# this script runs.
+
+tool=${INFINITARY_WIN_TOOL:-}
+win_dir=${INFINITARY_WIN_DIR:-}
+win_self=${INFINITARY_WIN_SELF:-}
+win_cmdline=${INFINITARY_WIN_CMDLINE:-}
+
+unset INFINITARY_WIN_TOOL INFINITARY_WIN_DIR INFINITARY_WIN_SELF INFINITARY_WIN_CMDLINE
+
+case $tool in
+  infinitary-browser-axi | infinitary-card-axi | infinitary-change-axi | infinitary-feedback-axi | infinitary-files-axi | infinitary-forge-axi | infinitary-integrations-axi | infinitary-knowledge-axi | infinitary-load-axi | infinitary-panel-axi | infinitary-secrets-axi | infinitary-stops-axi | infinitary-task-axi) ;;
+  *)
+    printf 'error: %s is not a Windows crew task command\ncode: REFUSED\n' "${tool:-unknown}" >&2
+    exit 1
+    ;;
+esac
+
+if [ -n "$win_dir" ] && command -v cygpath >/dev/null 2>&1; then
+  dir=$(cygpath -u "$win_dir")
+  dir=${dir%/}
+else
+  dir=${0%/*}
+fi
+
+args=()
+if [ "${1:-}" = --argv ]; then
+  shift
+  args=("$@")
+else
+  awk_err=0
+  parsed_file=$(mktemp) || exit 1
+  trap 'rm -f "$parsed_file"' EXIT
+  WIN_CMDLINE="$win_cmdline" WIN_SELF="$win_self" WIN_TOOL="$tool" awk '
+function is_ws(c) {
+  return c == " " || c == "\t"
+}
+
+function ltrim(s,    i, n) {
+  n = length(s)
+  i = 1
+  while (i <= n && is_ws(substr(s, i, 1))) i++
+  return substr(s, i)
+}
+
+function rtrim(s,    i) {
+  i = length(s)
+  while (i >= 1 && is_ws(substr(s, i, 1))) i--
+  return substr(s, 1, i)
+}
+
+function base_name(p,    i, c, last) {
+  last = 0
+  for (i = 1; i <= length(p); i++) {
+    c = substr(p, i, 1)
+    if (c == "\\" || c == "/") last = i
+  }
+  return substr(p, last + 1)
+}
+
+function matches_tool(tok, self_path, tool_name,    low_tok, low_self, low_base, low_tool) {
+  low_tok = tolower(tok)
+  low_self = tolower(self_path)
+  if (low_self != "" && low_tok == low_self) return 1
+  low_base = tolower(base_name(tok))
+  low_tool = tolower(tool_name)
+  return low_base == low_tool || low_base == (low_tool ".cmd")
+}
+
+# Scan a JSON object or array starting at pos (pointing to "{" or "[").
+# Returns the index of the matching closing "}" or "]", or 0 if not balanced.
+function scan_json(s, pos,    n, i, ch, depth, in_str, esc, open_ch, close_ch) {
+  n = length(s)
+  open_ch = substr(s, pos, 1)
+  if (open_ch != "{" && open_ch != "[") return 0
+  depth = 0
+  in_str = 0
+  esc = 0
+  for (i = pos; i <= n; i++) {
+    ch = substr(s, i, 1)
+    if (in_str) {
+      if (esc) {
+        esc = 0
+      } else if (ch == "\\") {
+        esc = 1
+      } else if (ch == "\"") {
+        in_str = 0
+      }
+      continue
+    }
+    if (ch == "\"") {
+      in_str = 1
+    } else if (ch == "{" || ch == "[") {
+      depth++
+    } else if (ch == "}" || ch == "]") {
+      depth--
+      if (depth == 0) return i
+      if (depth < 0) return 0
+    } else if (ch == "\\") {
+      # A bare backslash outside a JSON string is escaped CommandLineToArgvW
+      # input (e.g. {\"a\":1}), not raw unescaped JSON.
+      return 0
+    }
+  }
+  return 0
+}
+
+# Strip cmd.exe /c prefix and verify the invoked first token names this tool.
+# Sets global `extract_ok = 1` on success, `0` if cmdcmdline belongs to another
+# outer command (such as a .bat file or nested cmd /c).
+function extract_argstr(line, self_path, tool_name,    s, low, idx, n, i, q2, inner, first_part, first_tok) {
+  extract_ok = 0
+  s = rtrim(line)
+  low = tolower(s)
+  idx = index(low, " /c")
+  if (idx == 0) return ""
+  s = substr(s, idx + 3)
+  s = ltrim(s)
+  if (s == "") return ""
+
+  # Windows CreateProcessW wraps .cmd invocations as:
+  #   /c ""C:\path\tool.cmd" args..."  or  /c "C:\path\tool.cmd args..."
+  n = length(s)
+  if (n >= 2 && substr(s, 1, 2) == "\"\"" && substr(s, n, 1) == "\"") {
+    s = substr(s, 2, n - 2)
+  } else if (n >= 2 && substr(s, 1, 1) == "\"" && substr(s, n, 1) == "\"") {
+    q2 = index(substr(s, 2), "\"") + 1
+    if (q2 == n) {
+      inner = substr(s, 2, n - 2)
+      if (matches_tool(inner, self_path, tool_name)) {
+        extract_ok = 1
+        return ""
+      }
+      s = inner
+    } else {
+      first_part = substr(s, 2, q2 - 2)
+      if (!(matches_tool(first_part, self_path, tool_name) && q2 < n && is_ws(substr(s, q2 + 1, 1)))) {
+        s = substr(s, 2, n - 2)
+      }
+    }
+  }
+
+  # Strip and verify the first token (the .cmd command name or path).
+  s = ltrim(s)
+  n = length(s)
+  i = 1
+  if (substr(s, 1, 1) == "\"") {
+    i = 2
+    while (i <= n && substr(s, i, 1) != "\"") i++
+    first_tok = substr(s, 2, i - 2)
+    if (i <= n) i++
+  } else {
+    while (i <= n && !is_ws(substr(s, i, 1))) i++
+    first_tok = substr(s, 1, i - 1)
+  }
+  if (!matches_tool(first_tok, self_path, tool_name)) return ""
+  extract_ok = 1
+  return ltrim(substr(s, i))
+}
+
+# Check whether cmd.exe quote pairing leaves any metacharacter (& | < >)
+# outside double quotes. In cmd.exe every `"` toggles quote state (`\"` is
+# not an escape), and `^` outside quotes escapes only the next character.
+function has_unquoted_cmd_meta(s,    n, i, ch, in_q) {
+  n = length(s)
+  in_q = 0
+  for (i = 1; i <= n; i++) {
+    ch = substr(s, i, 1)
+    if (ch == "\"") {
+      in_q = !in_q
+    } else if (!in_q) {
+      if (ch == "^") {
+        i++
+      } else if (ch == "&" || ch == "|" || ch == "<" || ch == ">") {
+        return 1
+      }
+    }
+  }
+  return 0
+}
+
+BEGIN {
+  argstr = extract_argstr(ENVIRON["WIN_CMDLINE"], ENVIRON["WIN_SELF"], ENVIRON["WIN_TOOL"])
+  if (!extract_ok) exit 3
+  if (has_unquoted_cmd_meta(argstr)) exit 4
+  n = length(argstr)
+  i = 1
+  while (i <= n) {
+    while (i <= n && is_ws(substr(argstr, i, 1))) i++
+    if (i > n) break
+
+    ch = substr(argstr, i, 1)
+
+    # Rule A: unquoted JSON object or array (PowerShell Legacy NeedQuotes leaves
+    # JSON unwrapped whenever all whitespace sits inside JSON strings).
+    if (ch == "{" || ch == "[") {
+      end_j = scan_json(argstr, i)
+      if (end_j > 0 && (end_j == n || is_ws(substr(argstr, end_j + 1, 1)))) {
+        printf "%s%c", substr(argstr, i, end_j - i + 1), 0
+        i = end_j + 1
+        continue
+      }
+    }
+
+    # Rule B: PowerShell-wrapped JSON with unescaped inner quotes (PowerShell
+    # Legacy NeedQuotes wraps JSON when whitespace sits outside JSON strings).
+    if (ch == "\"" && i < n && (substr(argstr, i + 1, 1) == "{" || substr(argstr, i + 1, 1) == "[")) {
+      end_j = scan_json(argstr, i + 1)
+      if (end_j > 0 && end_j < n && substr(argstr, end_j + 1, 1) == "\"" && (end_j + 1 == n || is_ws(substr(argstr, end_j + 2, 1)))) {
+        printf "%s%c", substr(argstr, i + 1, end_j - i), 0
+        i = end_j + 2
+        continue
+      }
+    }
+
+    # Rule C: standard Windows CommandLineToArgvW tokenization.
+    tok = ""
+    in_q = 0
+    while (i <= n) {
+      ch = substr(argstr, i, 1)
+      if (!in_q && is_ws(ch)) break
+      if (ch == "\\") {
+        bs = 0
+        while (i <= n && substr(argstr, i, 1) == "\\") {
+          bs++
+          i++
+        }
+        if (i <= n && substr(argstr, i, 1) == "\"") {
+          half = int(bs / 2)
+          for (k = 0; k < half; k++) tok = tok "\\"
+          if (bs % 2 == 1) {
+            tok = tok "\""
+            i++
+          } else {
+            if (in_q && i < n && substr(argstr, i + 1, 1) == "\"") {
+              tok = tok "\""
+              i += 2
+            } else {
+              in_q = !in_q
+              i++
+            }
+          }
+        } else {
+          for (k = 0; k < bs; k++) tok = tok "\\"
+        }
+      } else if (ch == "\"") {
+        if (in_q && i < n && substr(argstr, i + 1, 1) == "\"") {
+          tok = tok "\""
+          i += 2
+        } else {
+          in_q = !in_q
+          i++
+        }
+      } else {
+        tok = tok ch
+        i++
+      }
+    }
+    printf "%s%c", tok, 0
+  }
+}
+' >"$parsed_file"
+  awk_err=$?
+  if [ "$awk_err" -eq 3 ]; then
+    rm -f "$parsed_file"
+    printf 'error: %s.cmd cannot read arguments from an outer cmd.exe line; invoke it directly\ncode: VALIDATION_ERROR\n' "$tool" >&2
+    exit 2
+  elif [ "$awk_err" -eq 4 ]; then
+    rm -f "$parsed_file"
+    printf 'error: %s.cmd refused arguments with unquoted cmd.exe metacharacters (& | < >); use compact JSON with \\u0022 for quotes inside strings, wrap a spaceless word holding them in double quotes inside single quotes (as '\''"R&D"'\''), or pass untrusted text through a file where the command takes one\ncode: VALIDATION_ERROR\n' "$tool" >&2
+    exit 2
+  elif [ "$awk_err" -ne 0 ]; then
+    rm -f "$parsed_file"
+    exit "$awk_err"
+  fi
+  while IFS= read -r -d '' token; do
+    args+=("$token")
+  done <"$parsed_file"
+  rm -f "$parsed_file"
+  trap - EXIT
+fi
+
+if [ "${1:-}" = --parse-only ]; then
+  for a in "${args[@]}"; do
+    printf '%s\0' "$a"
+  done
+  exit 0
+fi
+
+# The .cmd launcher starts Git Bash directly on infinitary-crew-shell --exec
+# infinitary-win-launch so infinitary-crew-shell keeps an unbroken Windows
+# parent chain from cmd.exe and claims its Windows job before this script runs.
+# Run the target script as a child rather than exec so cmd.exe waits on it and
+# it inherits the claimed job.
+/bin/sh "$dir/$tool" "${args[@]}"
+exit $?

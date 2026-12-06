@@ -211,6 +211,8 @@ export class AskThreads {
         hostRaised: (taskId) => this.writer.store.hostRaised(taskId),
         events: (taskId) => this.writer.events.listOriginEvents(taskId),
         ask: (askId) => this.writer.asks.get(askId),
+        typedAsk: (cardId, line) => this.writer.asks.getTypedUnder(cardId, line),
+        cardReply: (cardId, line) => this.writer.asks.cardReply(cardId, line),
       },
       id,
     );

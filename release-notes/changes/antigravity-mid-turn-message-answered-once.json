@@ -1,0 +1,14 @@
+{
+  "entries": [
+    {
+      "id": "antigravity-mid-turn-message-answered-once",
+      "kind": "fix",
+      "area": "firstmate",
+      "title": "A message you send while your first mate works on Antigravity is answered once",
+      "body": "When your first mate runs on Antigravity and you send a message while it is still working, the work it starts for that message now stays tied to it. Before, the app refused that tie until the turn ended, so your first mate answered the same message a second time.",
+      "noPicture": "This changes how many answers a message gets, not how any view looks.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

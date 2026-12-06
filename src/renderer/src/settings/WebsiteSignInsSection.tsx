@@ -13,7 +13,7 @@ import {
 import { useCallback, useEffect, useState } from "react";
 import { useShellStore } from "../app/store";
 import { Button } from "../design";
-import { useFirstMatePlace, useHereAs } from "../devices/useFirstMatePlace";
+import { useFirstMateName, useFirstMatePlace, useHereAs } from "../devices/useFirstMatePlace";
 import { isView } from "../devices/viewWords";
 import "./secrets.css";
 import { ROW_GAP, SECTION_GAP, SectionLabel, SettingError } from "./settingRows";
@@ -259,7 +259,8 @@ export function WebsiteSignInsSectionView({
   inSecrets?: boolean;
 }) {
   const here = useHereAs();
-  const place = useFirstMatePlace();
+  const firstMateName = useFirstMateName();
+  const thisComputer = firstMateName ?? m.placeThisComputer();
   if (!view?.available) return null;
   const computers = view.computers ?? [];
   const busy =
@@ -292,7 +293,7 @@ export function WebsiteSignInsSectionView({
       >
         {inSecrets ? m.settingsWebsiteSignInsStorage() : WEBSITE_SIGN_INS_WORDS.lead}
       </div>
-      {computers.length > 0 && heading(place.this)}
+      {computers.length > 0 && heading(thisComputer)}
       <SignInList
         label={label}
         inSecrets={inSecrets}
@@ -305,7 +306,7 @@ export function WebsiteSignInsSectionView({
       />
       {onRemoveAll && (
         <RemoveAll
-          computer={place.this}
+          computer={thisComputer}
           busy={busy()(EVERY_SITE)}
           onRemoveAll={() => onRemoveAll({})}
         />

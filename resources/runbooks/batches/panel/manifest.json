@@ -6,6 +6,7 @@
   "size": "content",
   "presence": { "code": true },
   "reads": ["batches.list", "tasks.board"],
+  "actions": ["project-batch-control", "project-batch-answer"],
   "cards": {
     "details": { "view": "details", "title": "Batches", "width": "wide" }
   },
@@ -16,6 +17,30 @@
       "label": "Show your batches",
       "emits": "details",
       "words": ["batch", "merge", "pull", "request", "held", "waiting"]
+    },
+    {
+      "id": "start-now",
+      "label": "Start the next batch now",
+      "asks": "start-now",
+      "words": ["batch", "start", "now", "early", "form"]
+    },
+    {
+      "id": "pause",
+      "label": "Pause new batches",
+      "asks": "pause",
+      "words": ["batch", "pause", "hold", "wait"]
+    },
+    {
+      "id": "resume",
+      "label": "Resume new batches",
+      "asks": "resume",
+      "words": ["batch", "resume", "continue", "unpause"]
+    },
+    {
+      "id": "stop",
+      "label": "Stop the open batch",
+      "asks": "stop",
+      "words": ["batch", "stop", "close", "cancel"]
     }
   ]
 }

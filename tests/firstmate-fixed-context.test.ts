@@ -197,6 +197,8 @@ const WAKES = {
     move: "queue",
     at: 0,
   },
+  // INF-9500's plan, part queued-start-go: the ready sweep's first start asks for the go.
+  "ready start": { kind: "ready-start", task: { ...BUILDER, key: "FI3-8" }, at: 0 },
   "ci cap": { kind: "ci-cap", task: BUILDER, rounds: 3, cap: 3, head: "0123456789ab" },
   // INF-6987's approved plan, piece P: the one ask to confirm the directions
   // saved before heard marks were kept.
@@ -519,7 +521,7 @@ const LEDGER: { rule: string; home: Home; says: string }[] = [
   {
     rule: "removing an added panel is personalize",
     home: { tool: "personalize" },
-    says: "takes an added panel away with its data",
+    says: "takes an added panel away. Saved data stays if another panel shares it.",
   },
   {
     rule: "where a card's task id comes from",
@@ -625,6 +627,11 @@ const LEDGER: { rule: string; home: Home; says: string }[] = [
     rule: "a task the captain queued gets its directions and no start",
     home: { wake: "captain queue" },
     says: "Do not start it: the host starts it when its wait ends.",
+  },
+  {
+    rule: "a queued task's first start gets the directions, held only on a direction about when",
+    home: { wake: "ready start" },
+    says: "Hold it only when a direction says when such work starts: update_task start_policy on-request with that reason, or link it to the task it waits on.",
   },
   // INF-547's closing sentence: settle_task and the core no longer restate each other.
   {

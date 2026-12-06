@@ -10,7 +10,9 @@ export type DeviceMake = z.infer<typeof deviceMakeSchema>;
 
 /**
  * What Settings -> Devices does on arrival from a card's button, carried
- * from the card's open effect: make a link or a command, remove a device,
+ * from the card's open effect: make a link or a command, open the phone
+ * panel by + A phone's rule (getting the app first when no phone is
+ * listed, so nothing is made yet), remove a device,
  * add the Mac at an address over Remote Login, open + A computer's address
  * form for one the captain will name there, or update Firstmate on a Mac
  * added that way - with `now`, Update now, which waits for no running work.

@@ -38,7 +38,11 @@ export {
   nowGroupsOf,
   WORKING_REST_TITLES,
   WORKING_RESTS,
+  type WorkingCounts,
+  type WorkingLight,
   type WorkingRest,
+  workingCountsOf,
+  workingLightOf,
   workingRestOf,
 } from "@shared/nowPanel";
 export {

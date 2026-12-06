@@ -88,8 +88,9 @@ function ipv4OfValue(value: bigint): string {
   return [v4 >>> 24, (v4 >>> 16) & 255, (v4 >>> 8) & 255, v4 & 255].join(".");
 }
 
-/** Whether an IP address is on the public internet; anything that is not an address is not. */
+/** Whether an IP address is on the public internet and not on the never-reach list; anything that is not an address is not. */
 export function isPublicAddress(address: string): boolean {
+  if (neverReachable(address)) return false;
   const family = isIP(address);
   if (family === 4) {
     const value = ipv4Value(address);

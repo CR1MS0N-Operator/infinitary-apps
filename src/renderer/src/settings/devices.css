@@ -296,6 +296,70 @@
   margin: -6px 0 10px;
 }
 
+/*
+ * A phone panel's two steps, Get the app then Join (components/devices/PhoneView):
+ * the current step reads in --fg-1 with an accent mark, a step behind it
+ * reads done with a check, and a step ahead stays quiet.
+ */
+.fm-devices-steps {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 2px 0 14px;
+}
+
+.fm-devices-step {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font: inherit;
+  font-size: var(--text-sm);
+  padding: 2px 4px;
+  border: none;
+  background: none;
+  cursor: pointer;
+  color: var(--fg-3);
+  border-radius: var(--radius-s);
+}
+
+.fm-devices-step[aria-selected="true"] {
+  color: var(--fg-1);
+  cursor: default;
+}
+
+.fm-devices-step[data-done] {
+  color: var(--fg-2);
+}
+
+.fm-devices-step-mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--line-2);
+  font-size: var(--text-xs);
+  font-variant-numeric: tabular-nums;
+}
+
+.fm-devices-step[aria-selected="true"] .fm-devices-step-mark {
+  border-color: var(--accent);
+  background: var(--accent-dim);
+  color: var(--accent);
+}
+
+.fm-devices-step[data-done] .fm-devices-step-mark {
+  border-color: var(--ok);
+  color: var(--ok);
+}
+
+.fm-devices-step-rule {
+  width: 24px;
+  height: 1px;
+  background: var(--line-2);
+}
+
 /* A home's firewall that may keep its devices out (components/devices/DevicesTab). */
 .fm-devices-firewall {
   margin: 0 0 12px;

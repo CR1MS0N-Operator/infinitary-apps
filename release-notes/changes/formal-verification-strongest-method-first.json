@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "formal-verification-strongest-method-first",
+      "kind": "improvement",
+      "area": "crewmates",
+      "title": "Formal verification tries the strongest check that fits first",
+      "body": "With the Formal verification runbook on, a crewmate now checks each rule with the first method that fits it: a proof where a maintained prover reads your project's language, a spec check for a rule about the order of events, and a bounded check where every case can run. Generated cases are the fallback when none of those fits, and the report says why. A stronger check can take longer and use more of your subscription on those rules.",
+      "noPicture": "This changes the guidance a crewmate follows when it picks a check, and the merge card's block looks the same.",
+      "docsSite": ["runbooks"],
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

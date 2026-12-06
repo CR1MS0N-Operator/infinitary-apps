@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "journey-requests-survive-unreadable-batch-jobs",
+      "reason": "CI only: a journeys request whose chooser cannot read the newest passing batch run's job list places its parts as on the PC instead of failing before any journey runs. No product code changes."
+    }
+  ]
+}

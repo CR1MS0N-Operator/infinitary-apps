@@ -5,6 +5,7 @@ import { RUN_NOTE_KEY } from "../tasks/taskOrigin";
 import { TaskService } from "../tasks/taskService";
 import type { CrewCore } from "./crewCore";
 import type { TaskRuntime } from "./crewRuntime";
+import type { CrewSupervisorOptions } from "./crewSupervisorOptions";
 
 /** The built-in runbook whose switch serves programs, to the crewmate as to the first mate. */
 export const PROGRAMS_RUNBOOK_ID = "programs";
@@ -24,17 +25,16 @@ export class CrewmatePrograms {
   constructor(private readonly core: CrewCore) {}
 
   /**
-   * Whether this task's crewmate may start a program: its task is in a
-   * project that is not the personal workspace, it is not a program's part,
-   * the app has a program process, and the Programs runbook is on. Elsewhere
-   * the tool is not served at all.
+   * Whether this task's crewmate may start a program: it is not a program's
+   * part, the app has a program process, and `programsWithheld` names no
+   * reason. A task with no project starts one too, its parts in working
+   * copies of the default workspace (INF-8592 finding 3). Elsewhere the tool
+   * is not served at all.
    */
   servedTo(taskId: string): boolean {
-    const { tasks, repos, programProcess, runbooks } = this.core.options;
-    const record = tasks.get(taskId);
-    if (!record?.repoId || !programProcess || record.shape?.program_part) return false;
-    if (repos.get(record.repoId)?.kind === "personal") return false;
-    return runbooks?.list().find((book) => book.id === PROGRAMS_RUNBOOK_ID)?.enabled !== false;
+    const record = this.core.options.tasks.get(taskId);
+    if (!record || !this.core.options.programProcess || record.shape?.program_part) return false;
+    return programsWithheld(this.core.options, record) === undefined;
   }
 
   /** start_program: a new program, or with `program` a change to one this task started. */
@@ -121,6 +121,22 @@ export class CrewmatePrograms {
     tasks.updateFields(program.id, { programBound: input.bound }, "crewmate");
     return `${keyOf(program)}'s bound is now ${input.bound}; its held call is filed.`;
   }
+}
+
+/**
+ * Why a task's crewmate is served no start_program where a person could
+ * expect one, said in its brief (INF-8592 finding 3): the personal
+ * workspace's tasks build in one shared folder, so parts would edit the same
+ * files at once; or the captain switched the Programs runbook off.
+ */
+export function programsWithheld(
+  options: Pick<CrewSupervisorOptions, "repos" | "runbooks">,
+  record: Pick<TaskRecord, "repoId">,
+): "personal" | "off" | undefined {
+  if (record.repoId && options.repos.get(record.repoId)?.kind === "personal") return "personal";
+  if (options.runbooks?.list().find((book) => book.id === PROGRAMS_RUNBOOK_ID)?.enabled === false)
+    return "off";
+  return undefined;
 }
 
 function keyOf(record: Pick<TaskRecord, "key" | "id">): string {

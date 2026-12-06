@@ -3,6 +3,7 @@ import { mkdirSync } from "node:fs";
 import { join } from "node:path";
 import { claimLink } from "@core/devices/dial";
 import { type ElectronApplication, expect, type Locator, type Page, test } from "@playwright/test";
+import * as m from "@shared/i18n/messages.generated";
 import { readHomeNumber } from "../../src/core/devices/homeNumber";
 import { openDatabase } from "../../src/core/storage/db";
 import { KeptJobs } from "../../src/core/tasks/keptJobs";
@@ -119,7 +120,7 @@ test("the Inbox and Secrets cards and a panel's call open their own place in Set
       // Turning it on stays the captain's own switch.
       await expect(toggle).not.toBeChecked();
       await expect(
-        page.locator("[data-forge-key-form], [data-forge-flow], [data-device-sign-in-provider]"),
+        page.locator("[data-forge-key-form], [data-code-step], [data-sign-in-there]"),
       ).toHaveCount(0);
       await leaveSettings(page);
     });
@@ -203,7 +204,7 @@ test("the phone and kept-job cards, a panel's calls and the asked lines point at
     const linksMade = await countLinksMade(launched.app);
 
     const phone =
-      await test.step("the phone card makes no link before its click or after Not now, and Make a link shows the code", async () => {
+      await test.step("the phone card makes no link before its click or after Not now, and with no phone yet opens at Get the app", async () => {
         const offer = offeredCard("device-invite", { how: "phone" }, []);
         await ask(page, "device-invite", { how: "phone" });
         let card = await handoverCard(page, offer);
@@ -216,6 +217,17 @@ test("the phone and kept-job cards, a panel's calls and the asked lines point at
         await ask(page, "device-invite", { how: "phone" });
         card = await handoverCard(page, offer);
         await pressKey(card.getByRole("button", { name: offer.label, exact: true }), "Enter");
+        // The card follows + A phone's rule, so a first phone gets the app
+        // before any link exists.
+        const getApp = page.locator('[data-panel-state="app"]');
+        await expect(
+          getApp.getByRole("img", { name: m.settingsDevicesPhoneAppCodeLabel(), exact: true }),
+        ).toBeVisible();
+        expect(await linksMade()).toBe(0);
+        await pressKey(
+          getApp.getByRole("button", { name: m.settingsDevicesPanelPhoneHaveApp(), exact: true }),
+          "Enter",
+        );
         const panel = page.locator('[data-panel-state="open"]');
         await expect(panel.locator("[data-phone-code]")).toBeVisible();
         // The one link the first mate's own computer made is the captain's click's.

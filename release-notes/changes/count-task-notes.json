@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "count-task-notes",
+      "reason": "Internal test change (INF-9559 piece F, repo rule): tests/crewmate-fixed-context.test.ts now builds the crewmate's per-task notes with realistic facts and counts them against the 26,624 budget; people using the app notice nothing."
+    }
+  ]
+}

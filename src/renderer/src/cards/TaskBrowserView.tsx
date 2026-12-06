@@ -11,7 +11,9 @@ import {
   CLOSE_PAGE_LABEL,
   canOpenAgain,
   NOT_NOW_LABEL,
+  notSecureAddress,
   OPEN_AGAIN_LABEL,
+  onTypedHttps,
   REPORT_PROBLEM_DRAFT,
   RETURN_CONTROL_LABEL,
   RETURN_CONTROL_NOTICE,
@@ -59,7 +61,6 @@ import { CardSizeContext } from "../design/cards/CardSize";
 import { CARD_MAX_HEIGHT, cardFloor } from "../design/cards/ResponseCard";
 import { thisDesktop } from "../design/core/desktop";
 import { useOverflowTitle } from "../design/core/overflowTitle";
-import { useRestLabel } from "../design/core/restLabel";
 import { useConnectionNoticeCovers } from "../devices/RemoteControl";
 import {
   browserShownThereWords,
@@ -83,6 +84,8 @@ import { RecordPaneChrome } from "./RecordPaneChrome";
 import { recordPillToneOf } from "./recordFooter";
 import { returnWordsOf } from "./returnWords";
 import { useStageFocusable } from "./SurfaceReveal";
+import { type AddressRefusal, TaskBrowserAddress } from "./TaskBrowserAddress";
+import { TaskBrowserHttpOffer } from "./TaskBrowserHttpOffer";
 import { TaskTabStrip } from "./TaskTabStrip";
 import { NO_TAB_FACTS, taskTabFactsOf } from "./taskTabs";
 import { usePlacesHome } from "./useAnnotationHome";
@@ -748,6 +751,8 @@ export function TaskBrowserView({
   const [saveWarning, setSaveWarning] = useState<string | null>(null);
   /** The rule the captain picked for the shown site, by the site it was picked for. */
   const [ruleFor, setRuleFor] = useState<{ key: string; automatic: boolean } | null>(null);
+  /** Why the address the captain typed did not open, for the line under the row. */
+  const [addressRefusal, setAddressRefusal] = useState<AddressRefusal | null>(null);
   /** The captain's Take control or Return control is on its way. */
   const [moving, setMoving] = useState<"take" | "return" | null>(null);
   /** The captain's answer to the page's ask is on its way. */
@@ -820,7 +825,16 @@ export function TaskBrowserView({
   const factUrl = fact?.state === "open" ? fact.url : undefined;
   useEffect(() => {
     if (factUrl !== undefined) setRefusal(null);
+    setAddressRefusal((now) =>
+      now?.typed !== undefined && factUrl !== undefined && onTypedHttps(now.typed, factUrl)
+        ? now
+        : null,
+    );
   }, [factUrl]);
+  // An address refusal is the captain's own while they hold the page.
+  useEffect(() => {
+    if (!captain) setAddressRefusal(null);
+  }, [captain]);
   const currentSite = fact?.state === "open" ? fact.site : undefined;
   const kept = fact?.state === "open" && fact.kept === true;
   const currentKey = `${fact?.session}:${fact?.generation}:${currentSite}`;
@@ -850,7 +864,10 @@ export function TaskBrowserView({
       ? blockedWords(fact.site, fact.blocked, driver)
       : undefined;
   const noticeWords =
-    unanswered ?? blocked ?? (standing === "same" ? undefined : STALE_ATTACHMENT_WORDS[standing]);
+    addressRefusal?.text ??
+    unanswered ??
+    blocked ??
+    (standing === "same" ? undefined : STALE_ATTACHMENT_WORDS[standing]);
   // A request docks beside the page it asked about, never beside another,
   // and only while that page is the captain's; any other card docks beside
   // the page the task's browser shows, whoever drives it.
@@ -876,20 +893,25 @@ export function TaskBrowserView({
     if (!pointOffered) endPoint();
   }, [pointOffered, endPoint]);
   const noticeFit = useOverflowTitle(noticeWords);
-  const whoFit = useOverflowTitle(who ? `· ${who}` : undefined);
+  // Open over http (docs/task-browser.md, "Open over http"): for a typed
+  // address whose https did not answer, or the plain-http address the page
+  // the captain holds rests on.
+  const httpUrl = !captain
+    ? undefined
+    : addressRefusal
+      ? addressRefusal.http
+      : unanswered === undefined && fact?.state === "open" && fact.blocked === "insecure"
+        ? fact.url
+        : undefined;
 
-  // The page's title and whole address, which the status line has no room
-  // for: it is a Tab stop that shows them on rest (docs/keyboard.md, "Facts
-  // shown on rest").
-  const pageWords =
-    fact && fact.state !== "stopped" ? [fact.title, fact.url].filter(Boolean).join(" · ") : "";
-  const pageRest = useRestLabel(pageWords || undefined, { fact: true });
   const notice =
     noticeWords === undefined ? null : (
       <div
-        data-browser-notice={unanswered ? "unanswered" : blocked ? "blocked" : standing}
-        ref={noticeFit.ref}
-        title={noticeFit.title}
+        data-browser-notice={
+          addressRefusal ? "address" : unanswered ? "unanswered" : blocked ? "blocked" : standing
+        }
+        ref={httpUrl === undefined ? noticeFit.ref : undefined}
+        title={httpUrl === undefined ? noticeFit.title : undefined}
         style={{
           ...LINE,
           height: NOTICE_HEIGHT,
@@ -899,9 +921,26 @@ export function TaskBrowserView({
           fontSize: "var(--text-sm)",
           color: "var(--fg-2)",
           flexShrink: 0,
+          ...(httpUrl === undefined
+            ? {}
+            : { display: "flex", alignItems: "center", gap: "var(--space-2)" }),
         }}
       >
-        {noticeWords}
+        {httpUrl === undefined ? (
+          noticeWords
+        ) : (
+          <>
+            <span ref={noticeFit.ref} title={noticeFit.title} style={{ ...LINE, flex: "1 1 auto" }}>
+              {noticeWords}
+            </span>
+            <TaskBrowserHttpOffer
+              taskId={taskId}
+              url={httpUrl}
+              off={offWords ?? undefined}
+              onRefusal={(text) => setAddressRefusal({ text })}
+            />
+          </>
+        )}
       </div>
     );
   const facts = detail ? taskFactsOf(detail, modelName) : null;
@@ -1085,51 +1124,69 @@ export function TaskBrowserView({
         {glyph}
       </IconButton>
     );
+  // The dot and the button's words say who holds the page; its name and
+  // label on rest say it in words too.
+  const holder = who.charAt(0).toLocaleUpperCase() + who.slice(1);
+  const dot = (
+    <span aria-hidden="true" style={{ display: "inline-flex", marginInlineEnd: "var(--space-2)" }}>
+      <StatusDot tone={DOT_TONE[driver]} label={holder} nativeTitle={false} />
+    </span>
+  );
+  const controlButton = (
+    label: string,
+    onClick: () => void,
+    emphasis: "primary" | "secondary",
+    keys: boolean,
+  ) => (
+    <Button
+      variant={emphasis}
+      size="sm"
+      icon={dot}
+      pending={moving !== null}
+      off={offWords !== null}
+      // Marked off, the reason is its description; on rest it is hidden while the connection notice says it.
+      note={offWords !== null ? offNote : holder}
+      aria-description={offWords ?? undefined}
+      aria-label={m.cardBrowserControlName({ holder, action: label })}
+      onClick={onClick}
+      {...(keys ? controlKeys : {})}
+      style={{ flexShrink: 0, alignItems: "center" }}
+    >
+      {label}
+    </Button>
+  );
   const control =
     driver === "captain" ? (
       // A browser his own click opened has no crewmate to hand to: it closes.
       fact.own ? (
-        <Button
-          variant="primary"
-          size="sm"
-          pending={moving === "return"}
-          off={offWords !== null}
-          note={offNote}
-          aria-description={offWords ?? undefined}
-          onClick={() => void handOver("return")}
-          style={{ flexShrink: 0 }}
-        >
-          {CLOSE_PAGE_LABEL}
-        </Button>
+        controlButton(CLOSE_PAGE_LABEL, () => void handOver("return"), "primary", false)
       ) : (
-        <Button
-          variant="primary"
-          size="sm"
-          pending={moving === "return"}
-          off={offWords !== null}
-          note={offNote}
-          aria-description={offWords ?? undefined}
-          onClick={() => void handOver("return")}
-          {...controlKeys}
-          style={{ flexShrink: 0 }}
-        >
-          {RETURN_CONTROL_LABEL}
-        </Button>
+        controlButton(RETURN_CONTROL_LABEL, () => void handOver("return"), "primary", true)
       )
-    ) : driver === "taking" ? null : (
-      <Button
-        variant={driver === "waiting" ? "primary" : "secondary"}
-        size="sm"
-        pending={moving === "take"}
-        off={offWords !== null}
-        note={offNote}
-        aria-description={offWords ?? undefined}
-        onClick={() => void handOver("take")}
-        {...controlKeys}
-        style={{ flexShrink: 0 }}
+    ) : driver === "taking" ? (
+      // The crewmate's current action finishes first: the place shows that, with no button.
+      <span
+        data-browser-taking=""
+        style={{
+          display: "inline-flex",
+          alignItems: "center",
+          gap: "var(--space-2)",
+          paddingInlineStart: "var(--space-2)",
+          color: "var(--fg-2)",
+          whiteSpace: "nowrap",
+          flexShrink: 0,
+        }}
       >
-        {TAKE_CONTROL_LABEL}
-      </Button>
+        <StatusDot tone={DOT_TONE.taking} label={who} />
+        {who}
+      </span>
+    ) : (
+      controlButton(
+        TAKE_CONTROL_LABEL,
+        () => void handOver("take"),
+        driver === "waiting" ? "primary" : "secondary",
+        true,
+      )
     );
   const question = captain && !fact.own;
   const sharingHeight = !question ? 0 : kept ? QUESTION_HEIGHT : CHROME_HEIGHT;
@@ -1260,60 +1317,44 @@ export function TaskBrowserView({
             <div
               data-browser-status=""
               data-browser-driver={driver}
-              tabIndex={pageWords ? 0 : undefined}
-              aria-description={pageWords || undefined}
-              {...pageRest}
               style={{
                 flex: 1,
                 minWidth: 0,
+                alignSelf: "stretch",
+                margin: "var(--space-1) 0",
                 display: "flex",
                 alignItems: "center",
                 gap: "var(--space-2)",
-                padding: "0 var(--space-2)",
+                padding: "0 var(--space-2) 0 var(--space-1)",
+                border: "1px solid var(--line-1)",
+                borderRadius: "var(--radius-m)",
+                background: "var(--bg-1)",
                 fontSize: "var(--text-sm)",
               }}
             >
-              <StatusDot tone={DOT_TONE[driver]} label={who} nativeTitle={whoFit.hidden} />
+              {/* The control button at the field's start says who holds the page and hands it over. */}
               <span
-                data-browser-site=""
-                style={{
-                  fontFamily: "var(--font-mono)",
-                  fontSize: "var(--text-xs)",
-                  color: "var(--fg-1)",
-                  whiteSpace: "nowrap",
-                  flexShrink: 0,
-                }}
+                data-browser-control-button=""
+                data-browser-handoff={fact.own ? undefined : ""}
+                style={{ display: "contents" }}
               >
-                {fact.site}
+                {control}
               </span>
-              <span ref={whoFit.ref} style={{ ...LINE, color: "var(--fg-2)", flexShrink: 1 }}>
-                · {who}
-              </span>
-              {did && (
-                <span
-                  data-browser-did=""
-                  style={{
-                    ...LINE,
-                    color: "var(--fg-3)",
-                    flexShrink: 1000,
-                    flexBasis: 0,
-                    flexGrow: 1,
-                  }}
-                >
-                  · {did}
-                </span>
-              )}
+              <TaskBrowserAddress
+                taskId={taskId}
+                url={fact.url}
+                site={fact.site}
+                notSecure={fact.blocked === undefined && notSecureAddress(fact.url)}
+                did={did}
+                typable={captain && offWords === null}
+                readOnlyWhy={captain ? (offWords ?? undefined) : who}
+                page={() => input.ref.current}
+                onRefusal={setAddressRefusal}
+              />
             </div>
             {pointOffered && (
               <PagePointAtButton point={point} site={fact.site} off={offWords ?? undefined} />
             )}
-            <span
-              data-browser-control-button=""
-              data-browser-handoff={fact.own ? undefined : ""}
-              style={{ display: "contents" }}
-            >
-              {control}
-            </span>
             <RowMenu
               label={m.cardBrowserMore()}
               word={m.cardBrowserMore()}
@@ -1357,7 +1398,7 @@ export function TaskBrowserView({
               }}
             >
               <p style={{ margin: 0, lineHeight: "var(--leading-normal)" }}>
-                {RETURN_CONTROL_NOTICE}
+                {m.cardBrowserCrewmateCannotSee()} {RETURN_CONTROL_NOTICE}
               </p>
               {kept && (
                 <fieldset

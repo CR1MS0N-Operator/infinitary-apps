@@ -17,6 +17,7 @@ import { standInDnsSd } from "../helpers/dnsSdStandIn";
 import { withoutRunnerSession } from "../helpers/runnerSession";
 import { scratchDir } from "../helpers/scratchDirs";
 import { seedMockModelCatalog } from "./accountFixtures";
+import { keysWaitForCards } from "./cardArrival";
 import { launchDiagnostics } from "./launchDiagnostics";
 import { readInMain, rememberApp } from "./mainProcess";
 import { type MockClaudeTurns, writeMockClaudeClient } from "./mockClaudeClient";
@@ -112,6 +113,30 @@ export function packagedEntry(appDir = builtAppDir(), devFlavor = false, version
     app.getAppPath = () => ${JSON.stringify(metadataDir)};
     ${version === undefined ? "" : `app.getVersion = () => ${JSON.stringify(version)};`}
     BrowserWindow.prototype.show = function () {};
+    await import(${JSON.stringify(pathToFileURL(join(appDir, "out/main/index.js")).href)});
+  `,
+  );
+  return entry;
+}
+
+/**
+ * A test-only main entry that removes Playwright's
+ * `BoundaryEventDispatchTracksNodeRemoval` override (microsoft/playwright#38568)
+ * so Chromium dispatches pointer boundary events on node removal as the
+ * installed app does.
+ */
+export function shippedChromiumEntry(appDir = builtAppDir()): string {
+  const entry = join(scratchDir("infinitary-shipped-chromium-entry-"), "entry.mjs");
+  writeFileSync(
+    entry,
+    `
+    import { app } from "electron";
+    const kept = app.commandLine
+      .getSwitchValue("disable-features")
+      .split(",")
+      .filter((feature) => feature && feature !== "BoundaryEventDispatchTracksNodeRemoval");
+    app.commandLine.appendSwitch("disable-features", kept.join(","));
+    app.setAppPath(${JSON.stringify(appDir)});
     await import(${JSON.stringify(pathToFileURL(join(appDir, "out/main/index.js")).href)});
   `,
   );
@@ -435,6 +460,10 @@ export function hermeticEnv(input: {
     // listens on (9, discard), never to xAI with a made-up key; a spec
     // that serves the read names its own stub in `env`.
     INFINITARY_GROK_KEY_URL: "http://127.0.0.1:9/v1/api-key",
+    // A seeded Claude login's allowance read goes there too, never to
+    // Anthropic with a made-up token, whose answer (a 429 or a 401) would
+    // make the row depend on the network.
+    INFINITARY_CLAUDE_USAGE_URL: "http://127.0.0.1:9/api/oauth/usage",
     // An OpenCode Go key's allowance read goes there too, never to OpenCode.
     INFINITARY_OPENCODE_GO_USAGE_URL: "http://127.0.0.1:9/inference/go/v1/usage",
     // So does a decision asked of OpenCode Go's decision models.
@@ -442,6 +471,10 @@ export function hermeticEnv(input: {
     // The served starter list is asked of the same unused port, so every
     // journey starts on the shipped starter map (docs/model-lists.md).
     INFINITARY_STARTERS_URL: "http://127.0.0.1:9/infinitary-starters.json",
+    // Phone card pushes, withdrawals and letter reads go to the same unused
+    // port, never to Infinitary's real relay (docs/phone-push.md); a spec that
+    // tests pushes names its own stand-in in `env`.
+    INFINITARY_PUSH_RELAY_URL: "http://127.0.0.1:9/v1/push",
     // A task browser resolves only the names a spec gives it, so no page
     // reaches a real network (docs/task-browser.md, "Where a page may go").
     INFINITARY_TASK_BROWSER_HOSTS: "{}",
@@ -623,7 +656,11 @@ export async function launchApp(options: LaunchOptions = {}): Promise<LaunchedAp
   rememberApp(app);
   let page: Page;
   try {
+    // Each page's keys wait for a card still arriving (`cardArrived`); a
+    // page the app opens later, such as a relaunched window, waits too.
+    app.on("window", keysWaitForCards);
     page = await app.firstWindow();
+    keysWaitForCards(page);
     emulateFocusInFrames(page);
     if (process.platform === "linux") await paintLikeAMac(app);
     await page.waitForLoadState("domcontentloaded");

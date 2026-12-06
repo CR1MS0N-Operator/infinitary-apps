@@ -11,10 +11,27 @@
   "uiCardKindDecision": "Decision",
   "uiCardKindNote": "Note",
   "uiCardKindTask": "Task",
+  "uiCardListAside": {
+    "plural": "count",
+    "one": "{count} put aside",
+    "other": "{count} put aside"
+  },
+  "uiCardListBack": "Back to list",
+  "uiCardListCount": {
+    "plural": "count",
+    "one": "{count} card",
+    "other": "{count} cards"
+  },
+  "uiCardListLabel": "Cards waiting on you",
+  "uiCardListShow": "List",
+  "uiCardListStack": "Stack",
+  "uiCardListTitle": "Waiting on you",
+  "uiCardListWorking": "Crewmate working",
   "uiCardMaximize": "Maximize card",
   "uiCardNextQuestion": "Next question",
   "uiCardPreviousQuestion": "Previous question",
   "uiCardPutEveryCardAside": "Put every card aside",
+  "uiCardPutEveryCardAsideRest": "Put every card aside · each waits in Tasks, back when it changes",
   "uiCardRestore": "Restore card",
   "uiCardStackNew": {
     "plural": "count",

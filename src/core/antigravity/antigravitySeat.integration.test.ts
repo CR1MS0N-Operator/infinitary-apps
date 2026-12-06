@@ -19,8 +19,8 @@ import { type BoundTool, boundTool } from "../session/tools";
 import { AntigravityHome } from "./antigravityHome";
 import {
   type AgyLaunch,
-  ANTIGRAVITY_PERSONAL_OFF,
   ANTIGRAVITY_SEAT_AGENT,
+  ANTIGRAVITY_WINDOWS_SHELL,
   ANTIGRAVITY_WORDS,
 } from "./antigravitySession";
 import { createAntigravitySessionFactory } from "./session";
@@ -81,6 +81,7 @@ function setUp(
   bounds?: SessionSpec["bounds"],
   tools: BoundTool[] = [noteTool],
   kept?: Pick<IntegrationsService, "kept">,
+  platform?: NodeJS.Platform,
 ) {
   const home = scratchDir("infinitary-antigravity-seat-");
   const paths = appPathsFor(home);
@@ -104,6 +105,7 @@ function setUp(
         cancelGraceMs: 2_000,
         seatHome: paths.firstmateAntigravityDir,
         launch,
+        ...(platform ? { platform } : {}),
         onCutOff: (accountId, cutOff) => cutOffs.push({ accountId, cutOff }),
       });
   const cutOffs: { accountId: string; cutOff: unknown }[] = [];
@@ -212,20 +214,26 @@ describe("the first mate's seat on Antigravity", () => {
     expect(run.log()).toContainEqual({
       toolResult: { content: [{ type: "text", text: "Noted: Seat opened." }] },
     });
-    // The prompt carries the captain's served text, never the base prompt
-    // again nor what a crewmate is told about the person's own folder.
+    // The prompt carries the captain's served text, never the base prompt again.
     const [first] = run.prompts();
     expect(first).toEqual([`<instructions>\n${SERVED.text}\n</instructions>`, "Begin."]);
     // The agent was established before that: one opening prompt, cancelled unread.
     expect(run.sent()).toHaveLength(2);
     expect(run.openings()).toHaveLength(1);
-    expect(first?.join("\n")).not.toContain(ANTIGRAVITY_PERSONAL_OFF);
     expect(run.events).toContainEqual({
       type: "turn_end",
       taskId: "firstmate",
       usage: { input: 1200, output: 40 },
     });
     expect(run.events.some((event) => event.type === "turn_failed")).toBe(false);
+  });
+
+  it("omits the Windows PowerShell crewmate instruction on the first mate's seat even on Windows", async () => {
+    // Intent: INF-9314 part 2 item 5 (crewmate-only instruction).
+    const run = setUp({ turns: [[{ say: "Ready." }]] }, undefined, [noteTool], undefined, "win32");
+    await (await run.start()).prompt("Begin.");
+    const [first] = run.prompts();
+    expect(first?.join("\n")).not.toContain(ANTIGRAVITY_WINDOWS_SHELL);
   });
 
   it("takes a steer into the running turn and says it was read", async () => {
@@ -321,6 +329,25 @@ describe("the first mate's seat on Antigravity", () => {
     expect(session.takeUndeliveredSteers()).toEqual(["Stop and say STEERED."]);
   });
 
+  it("serves the seat's tools' field notes in its instructions, beside the captain's served text", async () => {
+    // Intent: review finding f-firstmate-field-guide-unguarded on INF-9194:
+    // the program's tool budget leaves the first mate's schemas bare, so each
+    // field's note reaches its model in the instructions instead.
+    const noted = boundTool({
+      name: "note_progress",
+      label: "Note progress",
+      description: "Put one line on the task's timeline.",
+      parameters: Type.Object({ text: Type.String({ description: "One line, sentence case." }) }),
+      run: ({ text }) => ({ text: `Noted: ${text}` }),
+    });
+    const run = setUp({ turns: [[{ say: "One." }, { usage: USAGE }]] }, undefined, [noted]);
+    const session = await run.start();
+    await session.prompt("Operate.");
+    const [first] = run.prompts();
+    expect(first?.[0]).toContain(SERVED.text);
+    expect(first?.[0]).toContain("note_progress\n- text: One line, sentence case.");
+  });
+
   it("sets the thinking level each turn asks for before its prompt", async () => {
     const run = setUp({
       thoughtLevels: ["low", "medium", "high"],
@@ -408,6 +435,57 @@ describe("the first mate's seat on Antigravity", () => {
       error: modelTurnsErrorMessage(2),
     });
     expect(run.log()).toContainEqual({ method: "session/cancel", params: expect.anything() });
+  });
+
+  // INF-8950 finding 1: the paged first page asks for every later page in one
+  // round, and 1.5.23 names that round's calls one by one, each answered before
+  // the next; a live first mate turn showed four model requests in this order.
+  describe("counts a round of calls the program names one by one as one model request", () => {
+    const call = (text: string) => ({ tool: { name: "note_progress", args: { text } } });
+    const rounds = [
+      { think: "Two lookups." },
+      { contextUsed: 25_039 },
+      call("first"),
+      call("second"),
+      // A request with no thinking: only its context report opens it.
+      { contextUsed: 29_385 },
+      call("third"),
+      call("fourth"),
+      { think: "One answer." },
+      { contextUsed: 33_400 },
+      call("fifth"),
+      { say: "Done." },
+      { contextUsed: 33_530 },
+    ];
+
+    it("lets a four-request turn finish under a cap of four", async () => {
+      const run = setUp(
+        { turns: [[...rounds, { usage: USAGE }]] },
+        { request: { maxModelTurns: 4 } },
+      );
+      const session = await run.start();
+      await session.prompt("Look up.");
+      expect(run.events.filter((event) => event.type === "turn_failed")).toEqual([]);
+      expect(run.events).toContainEqual({
+        type: "assistant_delta",
+        taskId: "firstmate",
+        text: "Done.",
+      });
+    });
+
+    it("still stops it at a cap of three", async () => {
+      const run = setUp(
+        { turns: [[...rounds, { wait: "cancel" }]] },
+        { request: { maxModelTurns: 3 } },
+      );
+      const session = await run.start();
+      await session.prompt("Look up.");
+      expect(run.events).toContainEqual({
+        type: "turn_failed",
+        taskId: "firstmate",
+        error: modelTurnsErrorMessage(3),
+      });
+    });
   });
 
   it("stops a turn whose answer runs past the seat's output cap", async () => {

@@ -4,13 +4,20 @@ export type ProcessGroupOwner = { owner: string; started: string };
 export class ProcessRoots {
   private readonly roots = new Map<number, string>();
   private readonly groups = new Map<number, ProcessGroupOwner>();
+  private readonly protectedRoots = new Set<number>();
 
-  add(pid: number, owner: string): () => void {
+  add(pid: number, owner: string, protect = false): () => void {
     this.roots.set(pid, owner);
+    if (protect) this.protectedRoots.add(pid);
     return () => {
       if (this.roots.get(pid) !== owner) return;
       this.roots.delete(pid);
+      this.protectedRoots.delete(pid);
     };
+  }
+
+  protected(): ReadonlySet<number> {
+    return new Set(this.protectedRoots);
   }
 
   read(): ReadonlyMap<number, string> {

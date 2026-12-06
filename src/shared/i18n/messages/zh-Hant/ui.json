@@ -11,10 +11,25 @@
   "uiCardKindDecision": "決定",
   "uiCardKindNote": "筆記",
   "uiCardKindTask": "任務",
+  "uiCardListAside": {
+    "plural": "count",
+    "other": "已擱置 {count} 張"
+  },
+  "uiCardListBack": "返回清單",
+  "uiCardListCount": {
+    "plural": "count",
+    "other": "{count} 張卡片"
+  },
+  "uiCardListLabel": "等你處理的卡片",
+  "uiCardListShow": "清單",
+  "uiCardListStack": "卡片堆",
+  "uiCardListTitle": "等你處理",
+  "uiCardListWorking": "船員正在工作",
   "uiCardMaximize": "放大卡片",
   "uiCardNextQuestion": "下一個問題",
   "uiCardPreviousQuestion": "上一個問題",
   "uiCardPutEveryCardAside": "把所有卡片放到一旁",
+  "uiCardPutEveryCardAsideRest": "把所有卡片放到一旁 · 每張都留在任務中，有變動時再回來",
   "uiCardRestore": "還原卡片",
   "uiCardStackNew": {
     "plural": "count",

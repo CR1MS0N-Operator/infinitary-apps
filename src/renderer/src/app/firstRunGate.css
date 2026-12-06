@@ -214,7 +214,8 @@
     [data-connecting],
     [data-fresh-check-line],
     [data-mac-choice],
-    [data-gate-where]
+    [data-gate-where],
+    [data-stage-greeting-sub]
   ) {
     display: none;
   }
@@ -240,5 +241,118 @@ html:has(.fm-gate[data-sign-in-step][data-open="true"]) [data-prompt-dock] {
 @media (max-height: 719px) {
   .fm-gate[data-sign-in-step] .fm-gate-display {
     display: none;
+  }
+}
+
+/* The empty-stage greeting (INF-9573; docs/first-launch.md): sits in the
+   gate caption's band under the first mate, with four outcome starters and
+   the quieter kunchenguid/firstmate line behind a thin divider. No last
+   turn exists while firstTurnAt is null, so the band uses that room too. */
+.fm-stage-greeting {
+  bottom: calc(var(--prompt-floor) + var(--prompt-height) + var(--space-3));
+}
+
+.fm-stage-greeting-inner {
+  gap: var(--space-2);
+}
+
+.fm-stage-greeting-lead {
+  margin: var(--space-1) 0 0;
+  font-size: var(--text-sm);
+  color: var(--fg-3);
+}
+
+.fm-stage-greeting-starters {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-2);
+  max-width: 100%;
+}
+
+.fm-stage-greeting-starter {
+  padding: var(--space-2) var(--space-3);
+  font: inherit;
+  font-size: var(--text-sm);
+  font-weight: 500;
+  color: var(--fg-1);
+  background: var(--bg-1);
+  border: 1px solid var(--line-2);
+  border-radius: var(--radius-m);
+  cursor: pointer;
+  transition:
+    background var(--dur-fast) var(--ease-out),
+    border-color var(--dur-fast) var(--ease-out);
+}
+
+.fm-stage-greeting-starter:hover:not(:disabled) {
+  background: var(--bg-2);
+  border-color: var(--accent);
+}
+
+.fm-stage-greeting-starter:disabled,
+.fm-stage-greeting-firstmate-btn:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.fm-stage-greeting-firstmate {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  margin-block-start: var(--space-2);
+  padding-block-start: var(--space-2);
+  border-block-start: 1px solid var(--line-1);
+  max-width: 560px;
+  width: 100%;
+  font-size: var(--text-sm);
+  color: var(--fg-3);
+}
+
+.fm-stage-greeting-firstmate-btn {
+  padding: 2px var(--space-2);
+  font: inherit;
+  font-size: var(--text-sm);
+  font-weight: 500;
+  color: var(--fg-2);
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: var(--radius-s);
+  cursor: pointer;
+  transition:
+    color var(--dur-fast) var(--ease-out),
+    background var(--dur-fast) var(--ease-out),
+    border-color var(--dur-fast) var(--ease-out);
+}
+
+.fm-stage-greeting-firstmate-btn:hover:not(:disabled) {
+  color: var(--fg-1);
+  background: var(--bg-1);
+  border-color: var(--line-1);
+}
+
+@media (max-height: 719px) {
+  .fm-stage-greeting-inner {
+    gap: var(--space-1);
+  }
+  .fm-stage-greeting .fm-gate-display {
+    font-size: var(--text-lg);
+  }
+  .fm-stage-greeting-lead {
+    margin-block-start: 2px;
+  }
+  .fm-stage-greeting-starter {
+    padding: var(--space-1) var(--space-2);
+    font-size: var(--text-xs);
+  }
+  .fm-stage-greeting-firstmate {
+    margin-block-start: var(--space-1);
+    padding-block-start: var(--space-1);
+    font-size: var(--text-xs);
+  }
+  .fm-stage-greeting-firstmate-btn {
+    font-size: var(--text-xs);
   }
 }

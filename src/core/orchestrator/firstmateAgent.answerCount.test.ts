@@ -35,19 +35,16 @@ describe("one answer for every message it answers", () => {
   };
   const retries = (f: Fixture) =>
     f.session.prompts.filter((prompt) => prompt.includes(ANSWER_MISSING_OPENING));
-  const mergeCard = () =>
-    crewCard(
-      "card-google-merge",
-      "google",
-      "Set up Google with the person's own client",
-      "<p>Ready to merge.</p>",
-    );
 
+  // A line on the first mate's own card: a line alone on someone else's
+  // card that ends no thread question is a comment and answers no message
+  // sent from the main input (INF-8644, firstmateAgent.delivery.test.ts).
   it("ends a question and its correction on the one line that names both", async () => {
-    const f = setup({
-      silent: true,
-      seedTasks: [{ id: "google", title: "Set up an own Google client", status: "idle" }],
-      seedCards: [mergeCard()],
+    const f = setup({ silent: true });
+    const cardId = f.supervisor.addFirstmateCard({
+      title: "Google setup keeps coming back",
+      body: "<p>The Google setup card is back on the stack.</p>",
+      actions: [],
     });
     vi.advanceTimersByTime(1_000);
     await f.agent.converse(
@@ -58,8 +55,7 @@ describe("one answer for every message it answers", () => {
     await toolsOf(f.specs)
       .get("emit_card")
       ?.execute("c1", {
-        id: "card-google-merge",
-        title: "Set up Google with the person's own client",
+        id: cardId,
         reply:
           "Putting a card aside hides it without answering it; each new version brings it back.",
         ask_id: [question?.id, correction?.id],
@@ -68,12 +64,10 @@ describe("one answer for every message it answers", () => {
     await tick();
 
     for (const ask of f.tasks.capture.listAsks())
-      expect(ask).toMatchObject({ delivery: "covered", answerCardId: "card-google-merge" });
+      expect(ask).toMatchObject({ delivery: "covered", answerCardId: cardId });
     expect(retries(f)).toEqual([]);
     expect(
-      f.supervisor.cards
-        .thread("card-google-merge")
-        .messages.filter((line) => line.who === "firstmate"),
+      f.supervisor.cards.thread(cardId).messages.filter((line) => line.who === "firstmate"),
     ).toHaveLength(1);
   });
 

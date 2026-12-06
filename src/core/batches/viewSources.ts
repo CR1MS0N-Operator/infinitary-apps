@@ -1,8 +1,29 @@
+import type { BatchesView } from "@shared/batches";
 import { isRepairAssessment } from "@shared/checkRepair";
+import { forgeOf, forgePlace } from "@shared/forge";
 import { candidateHead, standingAuthorization } from "../orchestrator/mergeAuthorization";
 import { TaskService } from "../tasks/taskService";
 import { reviewBuilderOf } from "../tasks/taskView";
-import type { BatchesViewSources } from "./view";
+import type { RepoRegistry } from "../workspace/repoRegistry";
+import type { Batches } from "./batches";
+import { type BatchesViewSources, batchesView } from "./view";
+
+/** What `batches.list` answers now (docs/forge.md, "The Batches panel"). */
+export function batchesViewOf(services: {
+  repos: RepoRegistry;
+  batches: Batches;
+  tasks: TaskService;
+}): BatchesView {
+  return batchesView({
+    repos: services.repos.list(),
+    projectOf: (repoId) => services.repos.projectOf(repoId)?.id,
+    place: (repo) => forgePlace(forgeOf(repo.origin)) ?? undefined,
+    reading: (repoId) => services.batches.checksReading(repoId),
+    practice: (repoId) => services.batches.practiceSnapshot(repoId),
+    ...batchTaskSources(services.tasks),
+    now: Date.now(),
+  });
+}
 
 /** What `batches.list` reads of each task from the task record (docs/forge.md, "The Batches panel"). */
 export function batchTaskSources(

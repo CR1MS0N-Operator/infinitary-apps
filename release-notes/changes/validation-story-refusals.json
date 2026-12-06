@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "validation-story-refusals",
+      "reason": "Internal: live validation and change story tool refusals print the values the app already holds (revisions, scenario and evidence ids, commit hashes, changed fields and recorded gaps), and the plan receipt names the scenario revision; nothing a person sees changes."
+    }
+  ]
+}

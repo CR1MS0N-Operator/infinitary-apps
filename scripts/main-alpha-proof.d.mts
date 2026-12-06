@@ -43,6 +43,8 @@ export function verifyCoveredMain(
   repository: string,
   source: string,
 ): number;
+/** Whether a batch pull request's run, by its latest jobs, ran every job main's full check runs and passed each outright. */
+export function ranMainCheck(jobs: readonly NamedJob[]): boolean;
 /** Checks that a batch run's full check passed on exactly `tree`. */
 export function verifyBatchEvidence(
   run: MainRun,
@@ -50,12 +52,34 @@ export function verifyBatchEvidence(
   repository: string,
   tree: string,
 ): { runId: number; attempt: number; url: string; journeys: boolean };
-/** The alpha's proof for a completed main run: its own full check, or its covering batch's. */
+/** The alpha's proof for a completed main run: its own full check, its covering batch's, or both for a partly covered one. */
 export function proveMain(
   /** An Octokit instance, as actions/github-script passes it. */
   github: unknown,
   repo: { owner: string; repo: string },
   run: MainRun,
   source: string,
-): Promise<MainProof>;
+): Promise<MainProof | PartlyCoveredProof>;
 export function alphaVerification(jobs: readonly NamedJob[]): "all" | "journeys" | "none" | null;
+/** The lanes an alpha's release run passed in its verify call (scripts/check-lanes.mjs). */
+export function alphaLanes(jobs: readonly NamedJob[]): Set<string>;
+/** Whether an alpha's release run ran only some lanes, each passed or skipped; it stands only beside main's proof. */
+export function alphaRanLanes(jobs: readonly NamedJob[]): boolean;
+/** The lanes a batch pull request's run passed on its first try, by its latest jobs. */
+export function batchFirstTry(jobs: readonly NamedJob[]): Set<string>;
+/** The proof for a partly covered main run: where each lane passed, and the journey lanes left to the alpha. */
+export type PartlyCoveredProof = MainProof & {
+  batchUrl: string;
+  missing: string[];
+  lanes: { batch: string[]; main: string[]; alpha: string[] };
+};
+/** Checks a partly covered main run against the batch run it names, which passed on exactly `tree`. */
+export function verifyPartlyCoveredMain(
+  run: MainRun,
+  jobs: readonly MainJob[],
+  batch: MainRun,
+  batchJobs: readonly MainJob[],
+  repository: string,
+  source: string,
+  tree: string,
+): PartlyCoveredProof;

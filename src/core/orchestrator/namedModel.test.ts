@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { namedModelOf, namedModelWords } from "./namedModel";
+import { namedModelFor, namedModelOf, namedModelWords } from "./namedModel";
 
 /**
  * Which model took a task its user named one for (FI3-444): matched the way
@@ -17,15 +17,20 @@ describe("the model that took a task its user named one for", () => {
         took: "anthropic-claude/claude-fable-5-1",
       }),
     ).toBe("on anthropic-claude/claude-fable-5-1");
-    // A model whose own id holds a slash matches by that whole id.
+    // Outside issue #227: a model whose own id holds a slash matches by that
+    // whole id, as the router now serves it.
     expect(
       namedModelWords({
         named: "anthropic/claude-fable-5-1",
         took: "openrouter/anthropic/claude-fable-5-1",
       }),
-    ).toBe(
-      "on openrouter/anthropic/claude-fable-5-1: anthropic/claude-fable-5-1 was not available",
-    );
+    ).toBe("on openrouter/anthropic/claude-fable-5-1");
+    expect(
+      namedModelWords({
+        named: "claude/claude-haiku-5-5",
+        took: "fm-custom-0123456789abcdef/claude/claude-haiku-5-5",
+      }),
+    ).toBe("on fm-custom-0123456789abcdef/claude/claude-haiku-5-5");
   });
 
   it("says the named one was not available when another model took it", () => {
@@ -42,6 +47,20 @@ describe("the model that took a task its user named one for", () => {
     // A bare id is not a suffix match.
     expect(namedModelWords({ named: "fable-5-1", took: "anthropic-claude/claude-fable-5-1" })).toBe(
       "on anthropic-claude/claude-fable-5-1: fable-5-1 was not available",
+    );
+  });
+
+  // Outside issue #227 review: routing resolved the whole key, and the client fell back to
+  // another provider's model whose own id is that key, so the text alone would match it.
+  it("follows routing's own answer over the text when another provider's own id is the named key", () => {
+    const named = "anthropic-claude/claude-fable-5";
+    const took = "fm-custom-0123456789abcdef/anthropic-claude/claude-fable-5";
+    const routed = { model: { provider: "anthropic-claude", id: "claude-fable-5" }, named: true };
+    expect(namedModelWords(namedModelFor(named, took, routed))).toBe(
+      `on ${took}: ${named} was not available`,
+    );
+    expect(namedModelWords(namedModelFor(named, "anthropic-claude/claude-fable-5", routed))).toBe(
+      "on anthropic-claude/claude-fable-5",
     );
   });
 

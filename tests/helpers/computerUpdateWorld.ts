@@ -70,6 +70,7 @@ export const stops: (() => Promise<void> | void)[] = [];
 export async function world(
   options: {
     app?: string | null;
+    linuxAppImage?: string;
     kept?: boolean;
     background?: boolean;
     waitMs?: number;
@@ -156,10 +157,22 @@ export async function world(
       port,
       name: () => "MacBook Pro",
       app: () => homeApp,
-      ...(deb
+      ...(deb || options.linuxAppImage
         ? {
-            build: async (_system, _chip, kind) =>
-              kind === "deb" ? { form: "deb" as const, path: deb.path, sha256: deb.sha256 } : null,
+            build: async (system, chip, kind) => {
+              if (system !== "linux" || chip !== "x64") return null;
+              if (kind === "deb" && deb)
+                return { form: "deb" as const, path: deb.path, sha256: deb.sha256 };
+              if (!kind && options.linuxAppImage)
+                return {
+                  form: "appimage" as const,
+                  path: options.linuxAppImage,
+                  sha256: createHash("sha256")
+                    .update(readFileSync(options.linuxAppImage))
+                    .digest("hex"),
+                };
+              return null;
+            },
           }
         : {}),
       ...(options.speaks ? { speaks: options.speaks } : {}),

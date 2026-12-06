@@ -35,6 +35,13 @@ export function relayRecovery(declared: ReportDeclaration | undefined): string |
   return overflowed ? undefined : JSON.stringify(facts);
 }
 
+/**
+ * The inbox once-name recorded on a task when its answer-up wake (row 1f)
+ * goes out: a later report reads it as `answerHeard`, so a finished answer
+ * wakes the first mate once per task, across restarts (INF-731, INF-8358).
+ */
+export const ANSWER_UP_ONCE = "answer-up";
+
 /** The idle ladder's rule ids: its wakes are the host's own, never a report's. */
 const IDLE_RULES: ReadonlySet<string> = new Set<IdleRule>([
   "idle-nudge",
@@ -173,15 +180,26 @@ export class ReportSorting {
     const builtOn = wakeBuiltOn(builtOnRows(this.core.options.tasks, task.id));
     const programBranches = startedProgramBranches(this.core.options.tasks, task.id);
     const witnesses = this.core.ladder.witnesses(task.id, this.core.now());
+    const rule = this.core.ruleNotes()?.pointer(task.id);
     // A wait it declared with nothing on the captain's screen to answer is
     // the card the Firstmate owes (INF-11): the wake says what he must decide.
     const unseenWait = witnesses.decisionCardOpen ? undefined : record?.delivery?.captainWait;
+    // A finished answer still on the captain's screen is named as such, so
+    // the wake never reads as "nothing is left" while their Done is to come.
+    const answerUp = witnesses.decisionCardOpen
+      ? undefined
+      : witnesses.answerReady
+        ? ("saved" as const)
+        : finished && witnesses.finishedCardUp
+          ? ("card" as const)
+          : undefined;
     const wake: TypedWake = {
       facts: {
         kind: "report",
         task: { id: task.id, title: task.title },
         crewmate: task.crewmate,
         excerpt: capWithOverflow(kept?.text ?? report, "task-report"),
+        ...(rule ? { rule } : {}),
         filed: filed.map(({ key, title, blocks, program }) => ({
           key,
           title,
@@ -195,6 +213,7 @@ export class ReportSorting {
         ...(withdrawn.length > 0 ? { withdrawn } : {}),
         ...(unseenWait ? { captainWait: unseenWait.reason } : {}),
         ...(finished ? { finished: true } : {}),
+        ...(answerUp ? { answerUp } : {}),
         ...(needsFirstmate ? { needsFirstmate } : {}),
         ...(pending ? { midTurn: true as const } : {}),
         ...(declared?.captainWords
@@ -271,10 +290,12 @@ export class ReportSorting {
       filedFollowups: filed.length > 0,
       internalStep: record?.shape?.internal_step === true,
       finished,
+      answerHeard: this.core.options.inbox.woken(task.id, ANSWER_UP_ONCE),
       needsFirstmate: needsFirstmate !== undefined,
       recovery: stall !== undefined || recoveryWays !== undefined,
       waitedOn: waiting.length > 0,
       closingText: turn.closingText === true,
+      checkBack: declared?.checkBack !== undefined,
       // A builder waiting on its reviewer's question card waits on the
       // captain (INF-5004); a plain report is still re-read.
       reviewReread:
@@ -287,6 +308,7 @@ export class ReportSorting {
       workObservable: task.session?.controlProfile.backgroundWork === "host",
     });
     this.recordSort(task.id, task.title, wake, sort.verdict, sort.reason, sort.rule, () => {
+      if (sort.rule === "answer-up") this.core.options.inbox.recordOnce(task.id, ANSWER_UP_ONCE);
       if (sort.wake) this.core.hooks().notifyOp(wake, "crewmate-report", task.id);
     });
     // Follow-ups it filed wake the first mate; the program still reads its answer.

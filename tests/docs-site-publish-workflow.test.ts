@@ -63,10 +63,9 @@ describe("who and what starts a publish", () => {
   });
 
   // INF-4723: the What's new page is built from the release tags, so the
-  // publish checks out every commit and tag, and runs again after a release.
-  it("builds from the whole history and follows the release run", () => {
-    const checkout = job.steps.find((step) => step.uses?.startsWith("actions/checkout@"));
-    expect(checkout?.with?.["fetch-depth"]).toBe(0);
+  // publish runs again after a release ("the docs site's checkouts" below
+  // holds what it fetches).
+  it("follows the release run", () => {
     const release = loadYamlFile(".github/workflows/release.yml") as { name: string };
     expect(publish.on.workflow_run).toEqual({ workflows: [release.name], types: ["completed"] });
   });
@@ -197,6 +196,111 @@ describe("a release run publishes only when it was a stable release", () => {
     ["a stable rehearsal", REHEARSAL_JOBS, "stable=false\n"],
   ])("reads %s", (_, names, output) => {
     expect(stable(names)).toBe(output);
+  });
+});
+
+/**
+ * INF-4723: the What's new page is built from every release tag, so the
+ * publish and the site's check on a pushed branch check out main's whole
+ * history and the release tags. A daily velocity review's fix, the captain's
+ * pick "Fetch only main, batch branches, stable tags and the pushed commit in
+ * branch-check and docs site jobs, instead of all 969 branches": they fetch
+ * those and the commit alone, and leave out every other branch and the
+ * phone's tags. Each step runs as a runner runs it, against a scratch origin
+ * standing in for GitHub.
+ */
+describe("the docs site's checkouts", () => {
+  const checkJob = check.jobs["build-and-check"] as Job;
+  const steps: [string, Step | undefined][] = [
+    [
+      "publish",
+      job.steps.find((step) => step.name === "Check out the commit with main and the release tags"),
+    ],
+    [
+      "site check",
+      checkJob.steps.find(
+        (step) => step.name === "Check out the branch with main and the release tags",
+      ),
+    ],
+  ];
+  const git = (cwd: string, ...args: string[]) => {
+    const result = spawnSync("git", args, { cwd, env: hostEnv(), encoding: "utf8" });
+    expect(result.status, result.stderr).toBe(0);
+    return result.stdout.trim();
+  };
+
+  it("checks out a pull request's merge commit with actions/checkout, and a pushed branch with its own step", () => {
+    const [pulled, pushed] = checkJob.steps;
+    expect(pulled?.uses).toMatch(/^actions\/checkout@/);
+    expect(pulled?.with).toEqual({ "fetch-depth": 0 });
+    expect(pushed).toBe(steps[1]?.[1]);
+    for (const [event, isPull] of [
+      ["pull_request", true],
+      ["push", false],
+    ] as const) {
+      expect(workflowValue(pulled?.if ?? "", { github: { event_name: event } })).toBe(isPull);
+      expect(workflowValue(pushed?.if ?? "", { github: { event_name: event } })).toBe(!isPull);
+    }
+    expect(job.steps.filter((step) => step.uses?.startsWith("actions/checkout@"))).toEqual([]);
+  });
+
+  it.each(steps)("the %s fetches main, the release tags and the commit alone", (_, step) => {
+    const folder = scratchDir("infinitary-docs-checkout-");
+    try {
+      const work = join(folder, "work");
+      const checked = join(folder, "checked");
+      git(folder, "init", "-q", "--bare", "-b", "main", join(folder, "origin.git"));
+      git(folder, "clone", "-q", join(folder, "origin.git"), work);
+      git(work, "config", "user.email", "test@example.com");
+      git(work, "config", "user.name", "Test");
+      git(work, "checkout", "-q", "-b", "main");
+      git(work, "commit", "--allow-empty", "-q", "-m", "first");
+      const first = git(work, "rev-parse", "HEAD");
+      for (const tag of ["v0.8.13", "v0.8.14-alpha.113", "phone-v0.26.0"]) git(work, "tag", tag);
+      git(work, "commit", "--allow-empty", "-q", "-m", "main later");
+      const main = git(work, "rev-parse", "HEAD");
+      git(work, "checkout", "-q", "-b", "inf/other", first);
+      git(work, "commit", "--allow-empty", "-q", "-m", "another task");
+      git(work, "checkout", "-q", "-b", "inf/site", first);
+      writeFileSync(join(work, "page.md"), "page\n");
+      git(work, "add", "page.md");
+      git(work, "commit", "-q", "-m", "a site change");
+      const commit = git(work, "rev-parse", "HEAD");
+      git(work, "push", "-q", "--all", "origin");
+      git(work, "push", "-q", "--tags", "origin");
+      mkdirSync(checked);
+      const result = spawnSync(
+        "bash",
+        ["--noprofile", "--norc", "-e", "-c", step?.run ?? "false"],
+        {
+          cwd: checked,
+          env: {
+            ...hostEnv(),
+            TOKEN: "token-of-this-run",
+            COMMIT: commit,
+            GITHUB_SERVER_URL: folder,
+            GITHUB_REPOSITORY: "origin.git",
+          },
+          encoding: "utf8",
+        },
+      );
+      expect(result.status, result.stderr).toBe(0);
+      expect(git(checked, "for-each-ref", "--format=%(refname) %(objectname)").split("\n")).toEqual(
+        [
+          `refs/remotes/origin/main ${main}`,
+          `refs/tags/v0.8.13 ${first}`,
+          `refs/tags/v0.8.14-alpha.113 ${first}`,
+        ],
+      );
+      expect(git(checked, "rev-parse", "HEAD")).toBe(commit);
+      expect(git(checked, "rev-parse", "--is-shallow-repository")).toBe("false");
+      expect(git(checked, "rev-list", "HEAD").split("\n")).toEqual([commit, first]);
+      expect(readFileSync(join(checked, "page.md"), "utf8")).toBe("page\n");
+      // The token went with the fetch alone, so no later step finds it saved.
+      expect(git(checked, "config", "--list", "--local")).not.toContain("extraheader");
+    } finally {
+      rmSync(folder, { recursive: true, force: true });
+    }
   });
 });
 

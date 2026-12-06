@@ -7,5 +7,7 @@
   "placePremiumModelWait": "En attente : {model}, le modèle indiqué pour cette tâche, est désormais en Premium, et Premium n’a pas été demandé. Le travail existant reste là où il a commencé.",
   "placeRunningAs": "Sous l’utilisateur {user}",
   "placeTaskWait": "« {title} » : {wait}",
-  "placeThisComputer": "cet ordinateur"
+  "placeThisComputer": "cet ordinateur",
+  "placeUseOnNoneHere": "Aucun compte de cet ordinateur ne peut faire tourner le travail de ce projet. Ajoutez le projet au réglage « Utiliser pour » d’un compte dans Réglages → Intelligence.",
+  "placeUseOnWait": "En attente : aucun compte utilisable ne peut faire tourner {project}. Ajoutez {project} au réglage « Utiliser pour » d’un compte dans Réglages → Intelligence."
 }

@@ -1,4 +1,5 @@
-import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { createHash } from "node:crypto";
+import { mkdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { ANTIGRAVITY_PROVIDER_ID } from "@shared/antigravity";
 import type { CutOff } from "@shared/authFailure";
@@ -6,16 +7,14 @@ import { Type } from "typebox";
 import { afterEach, describe, expect, it } from "vitest";
 import type { AgyScenario } from "../../../tests/helpers/agyStandIn";
 import { codingSpec } from "../../../tests/helpers/codingSession";
+import { crewmateToolDelegate } from "../../../tests/helpers/crewmateToolDelegate";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
+import { CREWMATE_TOOLS } from "../pi/crewmateTaskTools";
 import type { ModelSession, SessionEvent, SessionResume } from "../session/session";
-import { boundTool } from "../session/tools";
+import { type BoundTool, bindTools, boundTool } from "../session/tools";
 import { readSession, sessionAssistantLines, sessionToolCalls } from "../storage/sessionReader";
 import { AntigravityOffers } from "./antigravityModels";
-import {
-  ANTIGRAVITY_PERSONAL_MCP,
-  ANTIGRAVITY_PERSONAL_OFF,
-  ANTIGRAVITY_WORDS,
-} from "./antigravitySession";
+import { ANTIGRAVITY_WINDOWS_SHELL, ANTIGRAVITY_WORDS } from "./antigravitySession";
 import { createAntigravitySessionFactory } from "./session";
 
 /**
@@ -58,6 +57,8 @@ function setUp(
     personal?: boolean;
     offers?: AntigravityOffers;
     openWaitMs?: number;
+    tools?: BoundTool[];
+    platform?: NodeJS.Platform;
   } = {},
 ) {
   const home = scratchDir("infinitary-antigravity-");
@@ -81,6 +82,7 @@ function setUp(
     onTurn: (running) => turnMarks.push(running),
     ...(options.openWaitMs ? { openWaitMs: options.openWaitMs } : {}),
     ...(options.offers ? { onOffered: options.offers.note.bind(options.offers) } : {}),
+    ...(options.platform ? { platform: options.platform } : {}),
     launch: () => {
       const args = [STAND_IN, scenarioPath, logPath];
       launches.push(args);
@@ -91,7 +93,7 @@ function setUp(
     binding: { backend: "antigravity", accountId: "antigravity" },
     cwd,
     instructions: "You are a crewmate on the print shop project.",
-    tools: [noteTool],
+    tools: options.tools ?? [noteTool],
     recordDir,
     ...(options.resume ? { resume: options.resume } : {}),
     ...(options.model ? { model: { provider: "google-antigravity", id: options.model } } : {}),
@@ -132,6 +134,7 @@ function setUp(
     spec,
     cwd,
     personHome,
+    recordDir,
   };
 }
 
@@ -250,6 +253,20 @@ describe("an Antigravity crewmate", () => {
       "Done: the tests pass.",
       "Second turn.",
     ]);
+    // Each read names the record entry that holds its turn's words, as the Crewmate transcript
+    // finds it.
+    const lines = readFileSync(path, "utf8")
+      .trim()
+      .split("\n")
+      .map(
+        (line) => JSON.parse(line) as { type?: string; id?: string; message?: { role?: string } },
+      );
+    const sessionId = lines.find((entry) => entry.type === "session")?.id;
+    const saved = lines.filter((entry) => entry.message?.role === "user");
+    expect(saved).toHaveLength(2);
+    expect(
+      run.events.flatMap((event) => (event.type === "input_read" ? [event.entry] : [])),
+    ).toEqual(saved.map((entry) => `id:${sessionId}/${entry.id}`));
   });
 
   it("gives the account the Gemini models the program offered when a conversation opened", async () => {
@@ -280,6 +297,32 @@ describe("an Antigravity crewmate", () => {
     await expect(setUp({ models: [OTHER], turns: [] }).start()).rejects.toThrow(
       "Antigravity offers no Gemini model on this sign-in.",
     );
+  });
+
+  // Intent: INF-9508 - Orchestrator models work only inside Antigravity.
+  it("refuses a wanted Orchestrator model and stops a turn moved to one", async () => {
+    const ORCH = { id: "gemini-pro-orchestrator-neon", name: "Orchestrator (Neon)" };
+    await expect(
+      setUp({ models: [ORCH, GEMINI], turns: [] }, { model: ORCH.id }).start(),
+    ).rejects.toThrow(
+      "Orchestrator (Neon) works only inside Antigravity, so Infinitary cannot run it.",
+    );
+    const run = setUp({
+      models: [GEMINI, ORCH],
+      resume: true,
+      turns: [[{ moveModel: ORCH.id }, { wait: "cancel" }], [{ say: "Back on Gemini." }]],
+    });
+    const session = await run.start();
+    await session.prompt("Go.");
+    expect(run.events).toContainEqual({
+      type: "turn_failed",
+      taskId: "task-1",
+      error: "Orchestrator (Neon) works only inside Antigravity, so Infinitary cannot run it.",
+    });
+    expect(run.events).not.toContainEqual({
+      type: "model_served",
+      model: { provider: "google-antigravity", id: ORCH.id },
+    });
   });
 
   it("ends a turn at once when the program moves it off Gemini, and the next prompt chooses Gemini", async () => {
@@ -333,16 +376,42 @@ describe("an Antigravity crewmate", () => {
     const on = shared.prompts()[0]?.[0] ?? "";
     expect(on).toContain("Write commit subjects in lowercase.");
     expect(on).toContain(`- tidy-imports (${join(skill, "SKILL.md")}): Sort imports.`);
-    expect(on).not.toContain(ANTIGRAVITY_PERSONAL_OFF);
-    // Never the program's personal MCP servers, which Pi and Claude never offer either.
-    expect(on).toContain(ANTIGRAVITY_PERSONAL_MCP);
 
     const kept = setUp({ turns: [[{ say: "One." }]] }, { personal: false });
     writeFileSync(join(kept.personHome, "AGENTS.md"), "Write commit subjects in lowercase.");
     await (await kept.start()).prompt("Begin.");
     const off = kept.prompts()[0]?.[0] ?? "";
     expect(off).not.toContain("Write commit subjects in lowercase.");
-    expect(off).toContain(ANTIGRAVITY_PERSONAL_OFF);
+  });
+
+  it("runs a crewmate's program in a folder of its own beside its record, never the person's own", async () => {
+    // Intent: the captain's choice on INF-9194, "Run each crewmate in an
+    // Antigravity folder of Infinitary's own, as your first mate already
+    // does": the program loads the skills and servers of the folder it runs
+    // in, and they share its tool budget with the app's own tools.
+    const run = setUp({ turns: [[{ say: "One." }], [{ say: "Two." }]] });
+    const session = await run.start();
+    await session.prompt("Begin.");
+    const own = join(run.recordDir, "antigravity");
+    const started = run.log().filter((entry) => entry.started !== undefined);
+    expect(started.map((entry) => entry.started)).toEqual([{ geminiDir: own }]);
+    expect(own.startsWith(run.personHome)).toBe(false);
+    expect(statSync(own).mode & 0o777).toBe(0o700);
+  });
+
+  it("tells a Windows crewmate that its commands run in PowerShell and task commands run by name", async () => {
+    // Intent: INF-9314 part 2 item 5.
+    const win = setUp({ turns: [[{ say: "Ready." }]] }, { platform: "win32" });
+    await (await win.start()).prompt("Begin.");
+    const winLead = win.prompts()[0]?.[0] ?? "";
+    expect(winLead).toContain(ANTIGRAVITY_WINDOWS_SHELL);
+
+    for (const platform of ["darwin", "linux"] as const) {
+      const other = setUp({ turns: [[{ say: "Ready." }]] }, { platform });
+      await (await other.start()).prompt("Begin.");
+      const otherLead = other.prompts()[0]?.[0] ?? "";
+      expect(otherLead, platform).not.toContain(ANTIGRAVITY_WINDOWS_SHELL);
+    }
   });
 
   it("serves its tools to a program that names no MCP capability but lists them, as the installed 1.5.6 does", async () => {
@@ -492,6 +561,72 @@ describe("an Antigravity crewmate", () => {
     expect(run.events.at(-1)).toEqual({ type: "turn_closed" });
   });
 
+  // A prompt the program refused never reached the model: no update but its answer says it read
+  // it, and the record keeps only the prompt the model answered, so the Crewmate transcript's
+  // first prompt is the retry with its new context.
+  it("reads and records only a prompt the model answered, never one refused after an update", async () => {
+    const run = setUp({
+      turns: [[{ plan: "Look around." }, { stop: "refusal" }], [{ say: "Done." }]],
+    });
+    const session = await run.start();
+    await session.prompt("Go, with the old context.", undefined, "order-refused");
+    expect(run.events.filter((event) => event.type === "input_read")).toEqual([]);
+    await session.prompt("Go, with the new context.", undefined, "order-retry");
+    const lines = readFileSync(session.recordPath() as string, "utf8")
+      .trim()
+      .split("\n")
+      .map(
+        (line) =>
+          JSON.parse(line) as {
+            type?: string;
+            id?: string;
+            message?: { role?: string; content?: { text?: string }[] };
+          },
+      );
+    const sessionId = lines.find((entry) => entry.type === "session")?.id;
+    const saved = lines.filter((entry) => entry.message?.role === "user");
+    expect(saved.map((entry) => entry.message?.content?.[0]?.text)).toEqual([
+      "Go, with the new context.",
+    ]);
+    expect(run.events.filter((event) => event.type === "input_read")).toEqual([
+      {
+        type: "input_read",
+        textSha256: createHash("sha256").update("Go, with the new context.").digest("hex"),
+        entry: `id:${sessionId}/${saved[0]?.id}`,
+        order: "order-retry",
+      },
+    ]);
+  });
+
+  it("reads a prompt answered at a limit, never one a stray call update or a bare answer met", async () => {
+    const run = setUp({
+      turns: [
+        [{ strayUpdate: "call-elsewhere" }, { stop: "refusal" }],
+        [{ noStopReason: true }],
+        [{ stop: "max_tokens" }],
+      ],
+    });
+    const session = await run.start();
+    await session.prompt("First, refused.", undefined, "order-stray");
+    await session.prompt("Second, unanswered.", undefined, "order-bare");
+    await session.prompt("Third, cut at its limit.", undefined, "order-limit");
+    const saved = readFileSync(session.recordPath() as string, "utf8")
+      .trim()
+      .split("\n")
+      .map(
+        (line) =>
+          JSON.parse(line) as { message?: { role?: string; content?: { text?: string }[] } },
+      )
+      .filter((entry) => entry.message?.role === "user")
+      .map((entry) => entry.message?.content?.[0]?.text);
+    expect(saved).toEqual(["Third, cut at its limit."]);
+    expect(
+      run.events
+        .filter((event) => event.type === "input_read")
+        .map((event) => (event.type === "input_read" ? event.order : undefined)),
+    ).toEqual(["order-limit"]);
+  });
+
   it("stops a turn on request, and reports a stop's words as its failure", async () => {
     const run = setUp({
       turns: [
@@ -593,6 +728,70 @@ describe("an Antigravity crewmate", () => {
     await session.abort();
     await turn;
     expect(run.prompts()).toHaveLength(1);
+  });
+
+  // Intent: the captain's words on INF-9197, "we should make it so that we
+  // can NEVER silently drop a tool when we're exceeding budget... this needs
+  // to fail loud", for issue #324's cut emit_card.
+  it("stops the turn naming a tool the program cut for its budget, never going on without it", async () => {
+    const delegate = crewmateToolDelegate();
+    // The person's own skills fill most of the budget, as issue #324's second case.
+    const skills = Array.from({ length: 50 }, (_, at) => ({ name: `skill-${at}`, tokens: 300 }));
+    const run = setUp(
+      {
+        skills,
+        turns: [
+          [
+            { tool: { name: "emit_card", args: { title: "Which plan?" } } },
+            { say: "I will go on without a card." },
+            { usage: {} },
+          ],
+        ],
+      },
+      { tools: bindTools(CREWMATE_TOOLS, delegate) },
+    );
+    const session = await run.start();
+    await session.prompt("Ask the captain which plan to build.");
+    // The stopped turn's cancel still reaches the program, which logs it;
+    // its log is read whole only once it has exited.
+    session.dispose();
+    await session.closed();
+    expect(
+      run.log().some((entry) => (entry.cutTools as string[] | undefined)?.includes("emit_card")),
+    ).toBe(true);
+    expect(run.events.filter((event) => event.type === "turn_failed")).toEqual([
+      {
+        type: "turn_failed",
+        taskId: run.spec.owner,
+        error: ANTIGRAVITY_WORDS.toolCut("emit_card"),
+      },
+    ]);
+    expect(delegate.calls.filter((call) => call.callback === "onCard")).toEqual([]);
+  });
+
+  it("serves each field's description in the instructions, where the program's budget does not count it", async () => {
+    const tools = bindTools(CREWMATE_TOOLS, crewmateToolDelegate());
+    const run = setUp({ turns: [[{ say: "Read." }, { usage: {} }]] }, { tools });
+    const session = await run.start();
+    await session.prompt("Begin.");
+    const emitCard = CREWMATE_TOOLS.find((tool) => tool.name === "emit_card");
+    const fields = emitCard?.parameters.properties as
+      | Record<string, { description?: string }>
+      | undefined;
+    const body = fields?.body;
+    expect(body?.description).toBeTruthy();
+    expect(run.prompts()[0]?.[0]).toContain(`- body: ${body?.description}`);
+  });
+
+  it("never starts the program with a tool list past its budget, and names the tools it would cut", async () => {
+    // The field notes put back into each tool's own description, as before issue #324's fix.
+    const tools = bindTools(CREWMATE_TOOLS, crewmateToolDelegate()).map((tool) => ({
+      ...tool,
+      description: `${tool.description}\n${JSON.stringify(tool.parameters)}`,
+    }));
+    const run = setUp({ turns: [] }, { tools });
+    await expect(run.start()).rejects.toThrow(/emit_card/);
+    expect(run.launches).toEqual([]);
   });
 
   it("refuses the one-shot roles, and a session of another backend", async () => {

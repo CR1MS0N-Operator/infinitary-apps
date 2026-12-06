@@ -54,8 +54,8 @@ struct PhoneGlanceTests {
         // Every task here was last written at the same moment, so the board's order holds.
         #expect(record.tasks == [
             .init(id: "t-2", key: "INF-2", title: "Port the row's word"),
-            .init(id: "t-3", key: "INF-3", title: "Rebuild the pier"),
             .init(id: "t-4", key: "INF-4", title: "Sink the piles"),
+            .init(id: "t-7", key: "WEB-7", title: "Compress the hero images"),
         ])
     }
 
@@ -90,9 +90,19 @@ struct PhoneGlanceTests {
 
     // The plan's working tasks are the most recently written first; the board's order breaks only a tie.
     @Test func theNewestWorkingTasksComeFirst() throws {
-        let home = try fixture(changing: ["t-7": ["updatedAt": 1_793_984_400_000], "t-3": ["updatedAt": 1_793_984_390_000]])
+        let home = try fixture(changing: ["t-7": ["updatedAt": 1_793_984_400_000], "t-4": ["updatedAt": 1_793_984_390_000]])
         let record = PhoneGlance.of(computer: mac, board: home.board, stack: home.cards, at: Date(timeIntervalSince1970: 1), colors: nil)
-        #expect(record.tasks.map(\.id) == ["t-7", "t-3", "t-2"])
+        #expect(record.tasks.map(\.id) == ["t-7", "t-4", "t-2"])
+    }
+
+    // INF-9261, the captain's "Split by color: ember counts crew working now, cyan the rest": a crewmate waiting for its
+    // checks (t-13) or with nothing continuing (t-3) is idle, so it never takes a working row or counts as working,
+    // however recently it was written.
+    @Test func anIdleCrewmateTakesNoWorkingRow() throws {
+        let home = try fixture(changing: ["t-13": ["updatedAt": 1_793_984_400_000], "t-3": ["updatedAt": 1_793_984_390_000]])
+        let record = PhoneGlance.of(computer: mac, board: home.board, stack: home.cards, at: Date(timeIntervalSince1970: 1), colors: nil)
+        #expect(record.tasks.map(\.id) == ["t-2", "t-4", "t-7"])
+        #expect(record.working == 6)
     }
 
     // INF-7418's review: a task resting at Working's end, waiting on others or put off by you, is not working in the
@@ -100,16 +110,30 @@ struct PhoneGlanceTests {
     @Test func aRestingTaskTakesNoWorkingRow() throws {
         let home = try fixture(changing: ["t-11": ["updatedAt": 1_793_984_400_000], "t-12": ["updatedAt": 1_793_984_390_000]])
         let record = PhoneGlance.of(computer: mac, board: home.board, stack: home.cards, at: Date(timeIntervalSince1970: 1), colors: nil)
-        #expect(record.tasks.map(\.id) == ["t-2", "t-3", "t-4"])
+        #expect(record.tasks.map(\.id) == ["t-2", "t-4", "t-7"])
         #expect(record.working == home.pills.working)
     }
 
-    // The fixture waits on four tasks and works four, so one task closed tells the waiting total from the working one.
+    // The fixture waits on four tasks and works six now, so one task closed tells the waiting total from the working one.
     @Test func theCountsAreWaitingThenWorking() throws {
         let home = try fixture(changing: ["t-7": ["status": "done", "closedAt": 1_793_984_400_000]])
         let record = PhoneGlance.of(computer: mac, board: home.board, stack: home.cards, at: Date(timeIntervalSince1970: 1), colors: nil)
         #expect(record.waiting == 4)
-        #expect(record.working == 3)
+        #expect(record.working == 5)
+    }
+
+    // INF-8452: the captain's answer "Show it under Working, marked first mate, Start off". A task handed to the first
+    // mate is working though no crewmate holds it, so the widget and the Filter's pills count it as the Mac's glance does.
+    @Test func aTaskHandedToTheFirstMateCountsAsWorking() throws {
+        let home = try fixture(changing: ["t-9": ["status": "open", "closedReason": NSNull(), "closedAt": NSNull(), "startedAt": NSNull(),
+                                                  "startPolicy": "on-request", "assignee": "firstmate", "firstmate": "handed",
+                                                  "updatedAt": 1_793_984_400_000]])
+        let record = PhoneGlance.of(computer: mac, board: home.board, stack: home.cards, at: Date(timeIntervalSince1970: 1), colors: nil)
+        #expect(record.working == 7)
+        #expect(record.tasks.first == .init(id: "t-9", key: "WS-9", title: "Tidy the workspace notes"))
+        let pills = PhoneProjectFocus.pills(home.board)
+        #expect(pills.working == 7)
+        #expect(pills.projects.first { $0.id == "p-ws" }?.working == 1)
     }
 
     // The widget words what a card asks: a merge, a decision among buttons, or a note to read.

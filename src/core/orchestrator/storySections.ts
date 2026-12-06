@@ -1,4 +1,9 @@
-import type { SavedCardSection, StagedCardSection } from "@shared/cardSections";
+import {
+  CARD_SECTION_RECORD_WORDS,
+  isCardSectionRecord,
+  type SavedCardSection,
+  type StagedCardSection,
+} from "@shared/cardSections";
 import {
   presentationHtmlText as html,
   presentationMarkdownText as md,
@@ -46,6 +51,11 @@ export function filledSections(
       };
       return { saved, rank: Number.POSITIVE_INFINITY, id: "", index };
     }
+    if (isCardSectionRecord(section.id))
+      throw new Error(
+        // i18n-exempt: served to the crewmate as a tool answer
+        `Refused: the card section ${section.id} is drawn by the app from ${CARD_SECTION_RECORD_WORDS[section.id]}, never from a story's data. Leave it out of sections. ${NOT_SAVED}`,
+      );
     const definition = lookup(section.id);
     if (!definition)
       throw new Error(
@@ -84,9 +94,11 @@ export function unansweredAsk(
   // An ask none of whose ids an on runbook declares now - the runbook turned
   // off, a copy renaming them, or a typo in a person's runbook - could never
   // be answered, since filledSections refuses an undeclared id.
-  const missing = asks.find(
-    (ask) => ask.some((id) => lookup(id)) && !ask.some((id) => given.has(id)),
-  );
+  // A section the host draws from its record is never in a story's data, so
+  // an ask asks only for its other ids.
+  const missing = asks
+    .map((ask) => ask.filter((id) => !isCardSectionRecord(id)))
+    .find((ask) => ask.some((id) => lookup(id)) && !ask.some((id) => given.has(id)));
   if (!missing) return undefined;
   const named = missing.map((id) => {
     const definition = lookup(id);

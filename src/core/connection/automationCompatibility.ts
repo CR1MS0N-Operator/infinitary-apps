@@ -12,7 +12,14 @@ import { contractChange, listsChange } from "./contractChanges";
  */
 export const AUTOMATION_SEVERAL_TIMES = contractChange("automation-several-times");
 
-type Listed = { rules?: readonly { id?: unknown; spec?: object }[] };
+/**
+ * Rules from a project's own files (`project-file-rules.md`): an older view
+ * reads a rule and the list strictly, so it reads the list without file
+ * rules and without their faults, and is refused a change to a file rule.
+ */
+export const AUTOMATION_PROJECT_FILES = contractChange("project-file-rules");
+
+type Listed = { rules?: readonly { id?: unknown; spec?: object; source?: unknown }[] };
 
 const severalTimes = (rule: { spec?: object }) =>
   rule.spec !== undefined && "alsoAt" in rule.spec && rule.spec.alsoAt !== undefined;
@@ -23,11 +30,19 @@ export function automationFor(
   value: unknown,
   changes: readonly string[] | null | undefined,
 ): unknown {
-  if (channel !== "inf:automation:list" || listsChange(changes, AUTOMATION_SEVERAL_TIMES))
-    return value;
-  const list = value as Listed;
+  if (channel !== "inf:automation:list") return value;
+  const times = listsChange(changes, AUTOMATION_SEVERAL_TIMES);
+  const files = listsChange(changes, AUTOMATION_PROJECT_FILES);
+  if (times && files) return value;
+  const list = value as Listed & { files?: unknown };
   if (!list || !Array.isArray(list.rules)) return value;
-  return { ...list, rules: list.rules.filter((rule) => !severalTimes(rule)) };
+  const { files: _faults, ...rest } = list;
+  return {
+    ...(files ? list : rest),
+    rules: list.rules.filter(
+      (rule) => (times || !severalTimes(rule)) && (files || rule.source === undefined),
+    ),
+  };
 }
 
 /** The changes that name an existing rule by its id, first in their request. */
@@ -48,12 +63,36 @@ export function keepSeveralTimes(
   channel: string,
   args: readonly unknown[],
   actor: ActionActor,
-  saved: (id: string) => { spec: AutomationSpec } | undefined,
+  saved: (id: string) => { spec: AutomationSpec; source?: unknown } | undefined,
 ): void {
   if (!RULE_CHANGES.has(channel) || actor.kind !== "captain" || !actor.view) return;
-  if (listsChange(actor.viewChanges, AUTOMATION_SEVERAL_TIMES)) return;
+  const times = listsChange(actor.viewChanges, AUTOMATION_SEVERAL_TIMES);
+  const files = listsChange(actor.viewChanges, AUTOMATION_PROJECT_FILES);
+  if (times && files) return;
   const first = args[0];
   const id = typeof first === "string" ? first : (first as { id?: string } | undefined)?.id;
   const rule = id === undefined ? undefined : saved(id);
-  if (rule && severalTimes(rule)) throw new Error(m.settingsAutomationUpdateForTimes());
+  if (!rule) return;
+  // A file rule is refused first: an older view could not show it at all.
+  if (!files && rule.source !== undefined) throw new Error(m.projectFilesUpdateApp());
+  if (!times && severalTimes(rule)) throw new Error(m.settingsAutomationUpdateForTimes());
+}
+
+/**
+ * A preview asked about a saved rule (`automation-preview-rule.md`). A home
+ * from before the change reads the request strictly and would refuse the
+ * rule beside the schedule, so a view asks that home with the schedule alone,
+ * and an interval's dates count from now there as they always did.
+ */
+export const AUTOMATION_PREVIEW_RULE = contractChange("automation-preview-rule");
+
+/** A preview's arguments as `homeChanges`' home reads them. */
+export function previewArgsFor(
+  channel: string,
+  args: unknown[],
+  homeChanges: readonly string[] | null | undefined,
+): unknown[] {
+  if (channel !== "inf:automation:preview" || listsChange(homeChanges, AUTOMATION_PREVIEW_RULE))
+    return args;
+  return args.slice(0, 1);
 }

@@ -1,7 +1,21 @@
 ---
-source: 7d5e8f937191909c
+source:
+  start:
+    "c66c3127740a6480"
+  "#on-a-mac":
+    "41e34bebe6aafab9"
+  "#on-linux":
+    "ecca2a66dbe6c87a"
+  "#on-windows":
+    "58efc96df0345ded"
+  "#on-iphone-and-ipad":
+    "37bf114272f9b390"
+  "#what-you-need":
+    "8edaeb9a7c639d07"
+  "#your-first-launch":
+    "fb31037e15ecc404"
 title: التثبيت
-description: نزّل الإصدار المستقر من Infinitary لـ Mac أو Linux أو Windows، أو اطلب دعوة خاصة إلى TestFlight لـ iPhone وiPad.
+description: نزّل الإصدار المستقر من Infinitary لـ Mac أو Linux أو Windows، أو احصل عليه لـ iPhone وiPad من App Store.
 ---
 
 نزّل الإصدار المستقر من Infinitary لـ [Mac](https://getinfinitary.com/downloads/#macos) أو [Linux](https://getinfinitary.com/downloads/#linux) أو [Windows](https://getinfinitary.com/downloads/#windows).
@@ -17,7 +31,7 @@ description: نزّل الإصدار المستقر من Infinitary لـ Mac أ�
 
 اختر حزمة **.deb** لـ Ubuntu أو Debian، أو حزمة **.rpm** لـ Fedora، وافتحها بمثبّت البرامج في نظامك.
 لـ Arch أو Omarchy، استخدم وصفة حزمة Arch؛ ولـ NixOS، استخدم وصفة Nix.
-على أنظمة Linux الأخرى بمعالج x64، نزّل **AppImage**، واسمح بتشغيله كبرنامج من خصائص الملف، ثم افتحه.
+على أنظمة Linux الأخرى بمعالج x64 أو ARM64، نزّل **AppImage**، واسمح بتشغيله كبرنامج من خصائص الملف، ثم افتحه.
 لا يتيح AppImage لحاسوبك التأكد من أنك أنت، لذا لا يمكن السماح باستخدام طاقمك للأسرار هناك إلا من هاتف أو Mac يوافق عليه؛ أما حزم .deb و.rpm وArch فتتأكد منك على الحاسوب نفسه.
 
 ## على Windows {#on-windows}
@@ -38,14 +52,14 @@ Infinitary لـ Windows إصدار تجريبي.
 
 ## على iPhone وiPad {#on-iphone-and-ipad}
 
-Infinitary لـ iPhone وiPad متاح في TestFlight الخاص.
-[راسل help@getinfinitary.com لطلب دعوة](mailto:help@getinfinitary.com?subject=Infinitary%20TestFlight%20request).
+احصل على Infinitary لـ iPhone وiPad من [App Store](https://apps.apple.com/app/infinitary/id6838484382).
+لتجربة الإصدارات الجديدة مبكرًا، [راسل help@getinfinitary.com للانضمام إلى TestFlight](mailto:help@getinfinitary.com?subject=Infinitary%20TestFlight%20request).
 انظر [iPhone وiPad](/ar/iphone-and-ipad/) لتعرف كيف تنضم إلى حاسوبك.
 
 ## ما تحتاج إليه {#what-you-need}
 
 - **حاسوب.**
-  Mac بنظام macOS 12 أو أحدث، أو حاسوب Linux بمعالج x64، أو حاسوب Windows 11 بمعالج x64 (تجريبي).
+  Mac بنظام macOS 12 أو أحدث، أو حاسوب Linux بمعالج x64 أو ARM64، أو حاسوب Windows 11 بمعالج x64 (تجريبي).
 - **اشتراك في الذكاء الاصطناعي.**
   يحتاج نائب القبطان إلى اشتراك واحد على الأقل يمكنه الإجابة: Codex أو Grok أو Claude أو Kimi Code أو Copilot أو OpenCode Go، أو OpenRouter بمفتاح API، أو Amazon Bedrock بتسجيل دخولك إلى AWS.
 - **Claude Code، من أجل Claude.**

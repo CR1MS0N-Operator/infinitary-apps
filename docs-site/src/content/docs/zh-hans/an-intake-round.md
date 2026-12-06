@@ -1,5 +1,23 @@
 ---
-source: 74c66c62beef5b3a
+source:
+  start:
+    "0dc910d2444e7f37"
+  "#start-a-round-on-a-schedule":
+    "007c29018e1e6e12"
+  "#the-crewmate-that-reads":
+    "9e770d9d9cdd5198"
+  "#let-plain-replies-go-without-your-click":
+    "9e666e907a14bfe9"
+  "#answer-offers-to-start-work-once":
+    "6d6e59e7a39a33ac"
+  "#what-still-waits-for-you":
+    "4bb662c9b91303be"
+  "#see-what-went-out":
+    "8c6b4bffce165db3"
+  "#stop-it":
+    "07deda20b6680a49"
+  "#next":
+    "889af31b9411279d"
 title: 受理轮次
 description: 让你的船员按计划阅读项目的新议题和拉取请求，起草回复，并在一条用你自己的话写成的指引下发布简单的回复。
 ---
@@ -46,6 +64,7 @@ Infinitary 只检查你的指引是否仍然有效：它当前的措辞是从你
 
 当只读的船员针对某个议题提议工作，比如复现缺陷或规划想法时，它的卡片会问你是否开始。
 要为每一轮一次性回答，请在那一行选择“**立即开始**”或“**留待以后**”，并勾选写有自动化名称的“**今后**”。
+想法那一行还提供“**欢迎拉取请求**”：不放入任何东西，船员会在单独的卡片上请求回复感谢其作者，并说明项目如何接受拉取请求。
 当自动化卡片上读取者的那一行只有开始工作的提议时，让它的回答保持为 **按所选放入**，然后选择 **发送我的选择**。
 自动化开启期间，Infinitary 会直接登记这些工作，不出卡片，每轮最多 8 项。
 要更改或清除这个答案，请告诉你的大副。

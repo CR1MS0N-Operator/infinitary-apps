@@ -276,13 +276,13 @@ describe("the credit on a batch's commit", () => {
     const fix = approved(at, "task-fix", {
       title: "fix(report): name the zone column",
       at: 4_000,
-      fix: true,
     });
 
     const result = await combine({
       repoDir: at.home,
       defaultBranch: "main",
       changes: [column, page, rebuilt, fix],
+      fixTasks: new Set(["task-fix"]),
       at: AT + 60_000,
       held: [first.head],
     });

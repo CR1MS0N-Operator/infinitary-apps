@@ -1,5 +1,6 @@
 import type { TaskLifecycleOp } from "@shared/cards";
 import type { ChangeRecord } from "@shared/change";
+import { type DecisionCards, decisionCardsFor, taskDecisionCards } from "@shared/decisionCards";
 import type { OverridableHold } from "@shared/holds";
 import type { ReasoningChoice } from "@shared/modelSlots";
 import type { PlacementRequirements } from "@shared/placement";
@@ -83,7 +84,7 @@ import { TaskCapture } from "./taskCapture";
 import { CLOSE_EVENT_KIND } from "./taskCloses";
 import { TaskDeliveries } from "./taskDeliveries";
 import { recordReference, updateTaskFields } from "./taskFieldEdits";
-import { TaskGraph, TaskGraphRefusal } from "./taskGraph";
+import { START_AGAIN_KEY, TaskGraph, TaskGraphRefusal } from "./taskGraph";
 import { RUN_NOTE_KEY } from "./taskOrigin";
 import { TaskPlacement } from "./taskPlacement";
 import { TaskStarts } from "./taskStarts";
@@ -255,7 +256,7 @@ function taskCardOp(event: TaskEvent): TaskCardClick["op"] | undefined {
   const data = event.data ?? {};
   switch (event.kind) {
     case "note":
-      if (typeof data.startAgain === "string") return "start-again";
+      if (typeof data[START_AGAIN_KEY] === "string") return "start-again";
       // A started task's move into the backlog and out of it (INF-2062).
       if (data.backlog === "entered") return "unqueue-task";
       if (data.backlog === "left") return "start-task";
@@ -306,7 +307,7 @@ export type FileFollowupInput = {
   testFailure?: boolean;
   /** The failing test's path. The host refuses a second open row for it. */
   testPath?: string;
-  /** The shape it is filed with, such as a reader's Build row's (docs/agents-reach.md, "A reader's Build rows"); absent, it is sorted when it starts. */
+  /** The shape it is filed with, such as a reader's Build row's (docs/agents-reach.md, "A reader's offer rows"); absent, it is sorted when it starts. */
   shape?: WorkShape;
 };
 
@@ -553,7 +554,7 @@ export class TaskService {
     }
   }
 
-  /** First first-mate action after a request, including closed successor work. */
+  /** First first-mate action after a request, including closed successor work and a waited-on start. */
   firstmateActedSince(record: TaskRecord, since: number): number | undefined {
     let first = this.writer.events.firstFirstmateActAfter(record.id, since);
     const take = (at: number | null | undefined) => {
@@ -563,6 +564,13 @@ export class TaskService {
     for (const other of this.graph.builtOn(record.id)) {
       take(other.createdAt);
       take(other.startedAt);
+    }
+    // A report's waits_on is recorded as a `blocks` link from the named task
+    // (INF-1428), and the first mate's start lands on that task's row, not
+    // the asker's (INF-8303's finding 2). Only its start counts: the named
+    // task already existed when the report named it.
+    for (const link of this.graph.linksTo(record.id)) {
+      if (link.type === "blocks") take(this.get(link.fromId)?.startedAt);
     }
     return first;
   }
@@ -691,11 +699,6 @@ export class TaskService {
     return this.writer.store.shapes.movingOffComputer(computerId);
   }
 
-  /** A project's tasks linked to an outside issue, oldest first, read without the rest. */
-  listIssueLinked(repoId: string): TaskRecord[] {
-    return this.writer.store.listIssueLinked(repoId);
-  }
-
   /** Closed plans whose declared chain was never filed nor reminded of. */
   listUnfiledPlans(): TaskRecord[] {
     return this.writer.store.listUnfiledPlans();
@@ -706,9 +709,9 @@ export class TaskService {
     return this.writer.store.listWithRequirementFrom(source, sharedIds);
   }
 
-  /** The live set and every row closed at or after `since`, oldest first. */
-  listLiveOrClosedSince(since: number): TaskRecord[] {
-    return this.writer.store.listLiveOrClosedSince(since);
+  /** The ids of the live set and of every row closed at or after `since`, oldest first. */
+  liveOrClosedSinceIds(since: number): string[] {
+    return this.writer.store.liveOrClosedSinceIds(since);
   }
 
   /** Every pinned row, whatever its state or age, oldest first (INF-3127). */
@@ -914,8 +917,14 @@ export class TaskService {
    * reference to its event where that is smaller (`./briefReceipt.ts`);
    * `servedBrief` reads it back whole.
    */
-  recordBrief(id: string, brief: readonly BriefPart[]): void {
+  recordBrief(id: string, brief: readonly BriefPart[], row?: number): void {
     const { text, refs } = compactBrief(brief);
+    // The lane row that carries the brief - the first turn's leading row, as `Starts` mints it - so
+    // a turn knows it serves the brief by its rows alone.
+    const data = {
+      ...(refs.length > 0 ? { reports: refs } : {}),
+      ...(row !== undefined ? { row } : {}),
+    };
     const run = this.writer.write(() => {
       this.writer.mustGet(id);
       this.writer.addEvent({
@@ -924,7 +933,7 @@ export class TaskService {
         actor: "host",
         kind: "briefed",
         text,
-        ...(refs.length > 0 ? { data: { reports: refs } } : {}),
+        ...(Object.keys(data).length > 0 ? { data } : {}),
         feed: false,
       });
     });
@@ -1121,6 +1130,22 @@ export class TaskService {
       return record;
     });
     return run();
+  }
+
+  /** A repository by id, as the project settings hold it now. */
+  repoOf(repoId: string): (PolicyRepo & Partial<Pick<RepoView, "name" | "origin">>) | undefined {
+    return this.options.repos?.get(repoId);
+  }
+
+  /**
+   * Who answers a task's crewmate decision cards now (docs/fleet.md,
+   * "Decision cards"): the task's own setting, else its repository's.
+   */
+  decisionCardsOf(record: TaskRecord): { value: DecisionCards; source: "task" | "project" } {
+    return decisionCardsFor({
+      task: taskDecisionCards(record),
+      repo: record.repoId ? this.options.repos?.get(record.repoId) : undefined,
+    });
   }
 
   /** A task's policies now, read with its project's settings; none for a missing record. */
@@ -1718,6 +1743,7 @@ export class TaskService {
       if (input.reason === "merged" || input.reason === "landed") {
         this.delivery.activateRequiredActions(id);
         this.delivery.activateAfterMergeSteps(id, input.actor);
+        this.delivery.activateFirstmateSteps(id);
       }
       this.writer.addEvent({
         taskId: id,

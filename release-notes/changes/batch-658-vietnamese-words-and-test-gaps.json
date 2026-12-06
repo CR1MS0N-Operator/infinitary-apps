@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "batch-658-vietnamese-words-and-test-gaps",
+      "reason": "Adds the Vietnamese words for two batched changes' new text, which the Vietnamese language's own note covers, and closes three test gaps: the release storage stand-in holds uploads made at once, the card drafts test runs isolated so its mock applies, and the seat's every-sequence check gets a measured time budget."
+    }
+  ]
+}

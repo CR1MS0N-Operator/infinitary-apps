@@ -1,4 +1,5 @@
-import type { Card } from "@shared/cards";
+import { DECLINE_ACTION_ID } from "@shared/cardLeave";
+import { type Card, withAnythingElse } from "@shared/cards";
 import { describe, expect, it } from "vitest";
 import { setup } from "../../../tests/helpers/cardServiceHarness";
 import type { EmittedCardInput } from "../session/tools";
@@ -138,7 +139,7 @@ describe("a question the captain already answered", () => {
     expect(cards.get(other)).toBeDefined();
   });
 
-  it("lets a question through when the captain declined or put off the earlier card", () => {
+  it("lets a question through when the captain chose the author's own declining choice or a put-off", () => {
     for (const close of ["not-now", "later"] as const) {
       const { cards } = world();
       const putOff = { id: "later", label: "Not until I ask", until: { kind: "word" as const } };
@@ -237,5 +238,140 @@ describe("a question the captain already answered", () => {
     expect(() =>
       cards.emitCrewmateCard("reader", { ...findingCard("Keep?"), id: "b" }, "m"),
     ).toThrow(marked);
+  });
+
+  // INF-9684 part 3 (#597): captain Decline settles the question and quotes any typed words.
+  it("refuses the same name and options after captain Decline, quoting typed words, and lets asks_again through", () => {
+    const { cards } = world();
+    const first = cards.emitCrewmateCard(
+      "builder",
+      {
+        ...findingCard("Keep the words?"),
+        id: "a",
+        actions: [
+          { id: "fix", label: "Fix it", default: true },
+          { id: "leave", label: "Leave it" },
+        ],
+      },
+      "m",
+    );
+    const typed = "INF-9001 already moved the launch to the full checklist";
+    cards.resolve(
+      cards.shown(first) as Card,
+      DECLINE_ACTION_ID,
+      DECLINE_ACTION_ID,
+      withAnythingElse([], typed),
+    );
+    const again = {
+      ...findingCard("Should the placed words stay?"),
+      title: "Second ask after Decline",
+      id: "b",
+      actions: [
+        { id: "fix", label: "Fix it", default: true },
+        { id: "leave", label: "Leave it" },
+      ],
+    };
+    expect(() => cards.emitCrewmateCard("builder", again, "m")).toThrow(
+      new RegExp(
+        `Card refused: the captain declined every choice on card "card-builder-a" \\("Review of INF-6521: one question waits"\\), closed at 1970-01-01T00:00:01\\.000Z\\.\\nIts question "placed-kept-words" asked: "Keep the words\\?", with the options "fix-now", "leave"\\.\\nTheir words: "${typed}"\\n[\\s\\S]*asks_again \\{card: "card-builder-a", why\\}`,
+      ),
+    );
+    expect(cards.get("card-builder-b")).toBeUndefined();
+    const asked = cards.emitCrewmateCard(
+      "builder",
+      { ...again, asksAgain: { card: first, why: "INF-9001 was reverted." } },
+      "m",
+    );
+    expect(cards.get(asked)?.title).toBe(again.title);
+  });
+
+  it("omits Their words in a declined refusal when the captain typed nothing", () => {
+    const { cards } = world();
+    const first = cards.emitCrewmateCard(
+      "builder",
+      {
+        ...findingCard("Keep the words?"),
+        id: "a",
+        actions: [
+          { id: "fix", label: "Fix it", default: true },
+          { id: "leave", label: "Leave it" },
+        ],
+      },
+      "m",
+    );
+    cards.resolve(cards.shown(first) as Card, DECLINE_ACTION_ID, DECLINE_ACTION_ID, []);
+    let caught: string | undefined;
+    try {
+      cards.emitCrewmateCard("builder", { ...findingCard("Keep?"), id: "b" }, "m");
+    } catch (error) {
+      caught = error instanceof Error ? error.message : String(error);
+    }
+    expect(caught).toContain('the captain declined every choice on card "card-builder-a"');
+    expect(caught).not.toContain("Their words:");
+    expect(caught).toContain('asks_again {card: "card-builder-a", why}');
+  });
+
+  it("covers the whole review chain symmetrically after captain Decline, and never another builder", () => {
+    const { cards } = world();
+    const first = cards.emitCrewmateCard(
+      "review-1",
+      {
+        ...findingCard("Keep the words?"),
+        id: "a",
+        actions: [
+          { id: "fix", label: "Fix it", default: true },
+          { id: "leave", label: "Leave it" },
+        ],
+      },
+      "m",
+    );
+    cards.resolve(cards.shown(first) as Card, DECLINE_ACTION_ID, DECLINE_ACTION_ID, []);
+    expect(() =>
+      cards.emitCrewmateCard("review-2", { ...findingCard("Keep?"), id: "a" }, "m"),
+    ).toThrow(/declined every choice on card "card-review-1-a"/);
+    expect(() =>
+      cards.emitCrewmateCard("builder", { ...findingCard("Keep?"), id: "a" }, "m"),
+    ).toThrow(/declined every choice on card "card-review-1-a"/);
+    const other = cards.emitCrewmateCard("other-review", { ...findingCard("Keep?"), id: "a" }, "m");
+    expect(cards.get(other)).toBeDefined();
+  });
+
+  it("marks an unsafe data reader's card words on a declined refusal while leaving the captain's typed words unmarked", () => {
+    const { cards, tasks } = world();
+    seedTask(tasks, {
+      id: "reader",
+      title: "Read the page",
+      status: "idle",
+      shape: { kind: "research", deliverable: "answer", unsafe_data_reader: true },
+    });
+    const first = cards.emitCrewmateCard(
+      "reader",
+      {
+        ...findingCard("Keep?"),
+        id: "a",
+        actions: [
+          { id: "fix", label: "Fix it", default: true },
+          { id: "leave", label: "Leave it" },
+        ],
+      },
+      "m",
+    );
+    const captainWords = "Settled in INF-9001";
+    cards.resolve(
+      cards.shown(first) as Card,
+      DECLINE_ACTION_ID,
+      DECLINE_ACTION_ID,
+      withAnythingElse([], captainWords),
+    );
+    const fence = readerSavedAnswer(`card:${first}`, "Keep?").match(/fence=(\w+)/)?.[1];
+    expect(fence).toBeDefined();
+    let caught: string | undefined;
+    try {
+      cards.emitCrewmateCard("reader", { ...findingCard("Keep?"), id: "b" }, "m");
+    } catch (error) {
+      caught = error instanceof Error ? error.message : String(error);
+    }
+    expect(caught).toContain(`[[reader-data fence=${fence} `);
+    expect(caught).toContain(`Their words: "${captainWords}"`);
   });
 });

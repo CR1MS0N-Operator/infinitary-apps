@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "crew-camera-double-click-bare-stage",
+      "reason": "The crew camera journey double-clicks the bare stage point farthest from every crewmate while the stage stands still, so an orbiting crewmate can no longer take the click meant to reset the camera; a test-only change with nothing a person notices."
+    }
+  ]
+}

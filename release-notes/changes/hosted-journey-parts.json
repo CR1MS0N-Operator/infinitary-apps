@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "hosted-journey-parts",
+      "reason": "CI only: a journey request whose Linux parts run on GitHub's hosted Ubuntu is cut into parts by each journey's measured time there, the serial lane included; nothing in the app changes."
+    }
+  ]
+}

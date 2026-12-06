@@ -7,7 +7,9 @@
  * behaviour no other test reaches. Each plays the crewmate's session and
  * tools and reads the receipt, the report the first mate is served and the
  * record. A turn carries the standing directions only when the conversation
- * does not already hold the current set (`crewDirections.ts`, INF-2599).
+ * does not already hold the current set (`crewDirections.ts`, INF-2599),
+ * and a fold is told on the next turn until one carrying it is read
+ * (`crewFolds.ts`, INF-8378).
  */
 
 import { createHash } from "node:crypto";
@@ -268,6 +270,99 @@ describe("a crewmate's standing directions, as its turns carry them", () => {
     // A renewal can mint a new conversation, which holds nothing yet.
     Object.assign(crewmate, { sessionId: "s2" });
     expect(await steer("Report when the meter passes.")).toContain(current());
+  });
+});
+
+describe("a crewmate's turn after its conversation folded into a summary", () => {
+  // INF-8378 pick 3: after a fold, the next input says so and sends the
+  // crewmate back to its brief, the captain's replies and its open cards on
+  // its task record, naming where the whole conversation is saved.
+  const FOLDED = "Your conversation was folded into a summary since your last input";
+
+  async function foldingTask() {
+    const saved = join(scratchDir("crew-fold"), "s1.jsonl");
+    writeFileSync(saved, "");
+    const crewmate = fakeCrewmate({ resume: { backend: "pi", sessionFile: saved } });
+    const h = setup(crewmate);
+    const { taskId } = await h.supervisor.intake.commission({
+      title: "Fix the meter",
+      intent: intentOf("Make the press meter count every press."),
+    });
+    await tick();
+    return {
+      crewmate,
+      saved,
+      progress: (text: string, plan?: unknown) => h.specs[0]?.onProgress?.(text, plan),
+      key: h.tasks.get(taskId)?.key ?? "",
+      read: async () => {
+        crewmate.emit({ type: "request_started" });
+        crewmate.finishPrompt();
+        await tick();
+      },
+      steer: async (text: string) => {
+        await h.supervisor.steer.steerCrewmate(taskId, text);
+        await tick();
+        return crewmate.promptCalls.at(-1) ?? "";
+      },
+    };
+  }
+
+  it("tells a fold once, ahead of the words that came after it, with the record and the saved conversation", async () => {
+    const { crewmate, saved, key, read, steer } = await foldingTask();
+    expect(crewmate.promptCalls[0]).not.toContain(FOLDED);
+    await read();
+    expect(await steer("Count the long presses too.")).not.toContain(FOLDED);
+    await read();
+
+    // Pi's fold after the turn's last request names no turn.
+    crewmate.emit({ type: "context_compacted" });
+    const told = await steer("Report when the meter passes.");
+    expect(told).toContain(FOLDED);
+    expect(told).toContain(`tasks (key ${key})`);
+    expect(told).toContain(
+      "your brief, the captain's replies under your cards, and the cards you still have open",
+    );
+    expect(told).toContain(saved);
+    expect(told.indexOf(FOLDED)).toBeLessThan(told.indexOf("Report when the meter passes."));
+    await read();
+    expect(await steer("Open the pull request.")).not.toContain(FOLDED);
+  });
+
+  it("hands back the task's saved plan with the fold, since the summary may not hold it (INF-9143)", async () => {
+    const { crewmate, progress, read, steer } = await foldingTask();
+    await read();
+    progress("Briefed.", [
+      { label: "Fix the meter", short: "Fix", state: "current" },
+      { label: "Open the pull request", short: "PR", state: "next" },
+    ]);
+    crewmate.emit({ type: "context_compacted" });
+    const told = await steer("Report when the meter passes.");
+    expect(told).toContain(
+      ' Your saved plan, sent just now, reads 0 of 2 · Fix the meter: [{"label":"Fix the meter","short":"Fix","state":"current"},{"label":"Open the pull request","short":"PR","state":"next"}]. The summary may not hold it: if an item has moved, send the whole list with note_progress before you go on.',
+    );
+  });
+
+  it("tells it again when the turn that told it never reached the model, and for each later fold", async () => {
+    const { crewmate, read, steer } = await foldingTask();
+    await read();
+    // Claude's fold cannot say whether the turn goes on.
+    crewmate.emit({ type: "context_compacted", turn: "unknown" });
+    expect(await steer("Count the long presses too.")).toContain(FOLDED);
+    crewmate.finishPrompt();
+    await tick();
+    const again = await steer("Carry on with the meter.");
+    expect(again).toContain(FOLDED);
+    crewmate.emit({ type: "input_read", textSha256: sha256(again) });
+    crewmate.finishPrompt();
+    await tick();
+    expect(await steer("Say what blocks you, or finish.")).not.toContain(FOLDED);
+    await read();
+    // A fold the turn goes on after is followed by its next model request,
+    // which must not count as reading a fold no input has told yet.
+    crewmate.emit({ type: "context_compacted", turn: "goes-on" });
+    crewmate.emit({ type: "request_started" });
+    await tick();
+    expect(await steer("Report when the meter passes.")).toContain(FOLDED);
   });
 });
 

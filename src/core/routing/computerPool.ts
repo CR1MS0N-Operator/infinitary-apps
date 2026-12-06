@@ -1,25 +1,29 @@
-import { type AccountView, standingCutOff } from "@shared/accounts";
+import type { AccountView } from "@shared/accounts";
 import { isCustomApiProvider } from "@shared/customApi";
 import type { ReasoningCapabilities } from "@shared/modelSlots";
 import { servedModelKey } from "@shared/quota";
-import { allowanceSpent } from "@shared/quotaSignals";
 import { type ComputerSignIns, type DeviceSignIns, signInPlace } from "@shared/signIns";
-import { type QuotaCatalogModel, quotaEntryForPiProvider } from "../quota/auth";
-import { buildModelsCatalog, effectiveFromProvider } from "../quota/catalog";
+import type { QuotaCatalogModel } from "../quota/auth";
+import { buildModelsCatalog } from "../quota/catalog";
 import type { RoutingPool } from "./router";
 
 /**
  * What a computer that runs work can serve a task, from what it last said
  * of its own sign-ins (docs/helper.md, "Its own sign-ins"): the routing pool
  * a task that runs there is routed among, and the account there that serves
- * each provider. Nothing of this Mac's sign-ins enters it.
+ * each provider and each model. Nothing of this Mac's sign-ins enters it.
+ * This file only shapes the pool; which account serves is the one rule
+ * every computer's accounts are chosen by (`PoolChoice`, docs/quota.md
+ * "Which account serves").
  */
 export type ComputerPool = RoutingPool & {
-  /** The account there that serves each provider, by provider id: its pin, else the first. */
+  /** The account there a pick takes for each provider, by provider id. */
   accounts: ReadonlyMap<string, string>;
   /**
-   * The account there that serves each model, by provider/id: its pin, else
-   * the first that lists it. Absent for a computer too old to list what it serves.
+   * The account there a pick takes for each model it lists, by
+   * provider/id. A model no account there serves now has none, so its
+   * provider's account ranks it. Absent for a computer too old to list
+   * what it serves.
    */
   modelAccounts?: ReadonlyMap<string, string>;
   /**
@@ -27,98 +31,33 @@ export type ComputerPool = RoutingPool & {
    * that lists it. Absent for a computer too old to list what it serves.
    */
   servedBy?: ReadonlyMap<string, ReadonlySet<string>>;
+  /**
+   * The same pool with each model's account chosen again, passing over the
+   * accounts `passing` names for a model (one that already failed to open
+   * it), so a preview and its binding name the same account.
+   */
+  passingOver?: (passing: (key: string, account: string) => boolean) => ComputerPool;
+  /** Whether an account there serves the model now, as a pick reads it (`AccountSelector.servesNow`). */
+  servesNow?: (account: string | undefined, model: { provider: string; id: string }) => boolean;
 };
 
 /**
- * Whether an account a computer bound serves the model there now: one that
- * lists it, or, from a computer too old to list what it serves, the
- * account there that serves its provider, and whose own allowance there,
- * as that computer measured it, is not spent. No account serves nothing.
+ * A computer's pool as the crew reads it (`CrewMachines.served`): it can
+ * always choose again past a failed open and say whether an account serves
+ * now, so a reroute there is never judged against a pool that cannot.
  */
-export function servesOnComputer(
-  pool: ComputerPool,
-  account: string | undefined,
-  model: { provider: string; id: string },
-  nowMs: number,
-): boolean {
-  if (account === undefined) return false;
-  const listed = pool.servedBy
-    ? pool.servedBy.get(`${model.provider}/${model.id}`)?.has(account) === true
-    : pool.accounts.get(model.provider) === account;
-  if (!listed) return false;
-  const quotaId = quotaEntryForPiProvider(model.provider)?.quotaId;
-  const reading = pool.readings?.find(
-    (row) => row.accountId === account && row.provider === quotaId,
-  );
-  return !allowanceSpent(effectiveFromProvider(reading, nowMs, model.id));
-}
+export type ServedPool = ComputerPool & Required<Pick<ComputerPool, "passingOver" | "servesNow">>;
 
 /**
- * The pool with each model it lists ranked on the account there that would
- * serve it now: its pin, else the first that lists it, passing over one
- * whose own allowance there is spent (`servesOnComputer`) or that `passing`
- * names for that model. A model no account there serves now keeps no
- * account of its own, so its provider's account ranks it. A computer too
- * old to list what it serves is read as it is.
+ * How a computer's pool binds its accounts, from the one account rule
+ * (`choiceThere`): whether an account serves at all, so its provider's
+ * models are offered, and the account a pick takes for a provider or for
+ * one model there.
  */
-export function servingNow(
-  pool: ComputerPool,
-  nowMs: number,
-  passing: (key: string, account: string) => boolean,
-): ComputerPool {
-  const { servedBy, modelAccounts } = pool;
-  if (!servedBy || !modelAccounts) return pool;
-  const ranked = new Map<string, string>();
-  for (const [key, accounts] of servedBy) {
-    const slash = key.indexOf("/");
-    const model = { provider: key.slice(0, slash), id: key.slice(slash + 1) };
-    const pinned = modelAccounts.get(key);
-    const account = [...(pinned !== undefined ? [pinned] : []), ...accounts].find(
-      (each) => !passing(key, each) && servesOnComputer(pool, each, model, nowMs),
-    );
-    if (account !== undefined) ranked.set(key, account);
-  }
-  return { ...pool, modelAccounts: ranked };
-}
-
-/**
- * Whether an account a computer listed can serve a task there: enabled,
- * signed in, needing no new sign-in, and withheld by nothing there (no
- * Claude Code, one too old, or a typed cut-off standing on it - a lost
- * sign-in, a refusal, or a spent allowance until its reset). A cut-off is
- * skipped as this Mac skips its own (docs/quota.md, "The cut-off on the
- * account"), so a task goes to another sign-in there, or waits for this one.
- */
-function servesThere(account: AccountView, nowMs: number): boolean {
-  return !withheldThere(account) && standingCutOff(account, nowMs) === undefined;
-}
-
-/** Whether an account a computer listed serves nothing for a reason other than a cut-off. */
-function withheldThere(account: AccountView): boolean {
-  return !(
-    account.enabled &&
-    account.connected &&
-    account.needsReauth !== true &&
-    account.detail === undefined
-  );
-}
-
-/**
- * The account a cut-off alone keeps from serving a task there, when nothing
- * else there serves: a task for that computer waits for it, as a task on a
- * cut-off account here does, rather than failing to start. Undefined when
- * something there serves, or nothing would serve even without a cut-off.
- */
-export function heldThere(
-  signIns: ComputerSignIns | null | undefined,
-  nowMs: number,
-): AccountView | undefined {
-  const accounts = signIns?.accounts ?? [];
-  if (accounts.some((account) => servesThere(account, nowMs))) return undefined;
-  return accounts.find(
-    (account) => !withheldThere(account) && standingCutOff(account, nowMs) !== undefined,
-  );
-}
+export type PoolChoice = {
+  serves: (account: AccountView) => boolean;
+  account: (provider: string, model?: string) => string | undefined;
+};
 
 /**
  * The pool, built from the computer's word and this Mac's provider-wide
@@ -217,11 +156,17 @@ export function computerPool(
   signIns: ComputerSignIns | null | undefined,
   models: readonly QuotaCatalogModel[],
   nowMs: number,
+  choice: PoolChoice,
 ): ComputerPool {
   const accounts = new Map<string, string>();
-  const serving = signIns?.accounts.filter((account) => servesThere(account, nowMs)) ?? [];
-  for (const account of [...serving].sort((a, b) => Number(b.pinned) - Number(a.pinned)))
-    if (!accounts.has(account.providerId)) accounts.set(account.providerId, account.id);
+  const serving = signIns?.accounts.filter((account) => choice.serves(account)) ?? [];
+  // A provider whose serving accounts a pick passes over (all spent, say)
+  // still ranks by one of them, the pin first, so routing reads its spent
+  // allowance and holds the work rather than losing the provider.
+  const fallback = [...serving].sort((a, b) => Number(b.pinned) - Number(a.pinned));
+  for (const account of fallback)
+    if (!accounts.has(account.providerId))
+      accounts.set(account.providerId, choice.account(account.providerId) ?? account.id);
   const catalogProviders = new Set(models.map((model) => model.provider));
   const extra: QuotaCatalogModel[] = [];
   const seen = new Set(
@@ -238,14 +183,14 @@ export function computerPool(
   // Checked custom models are this computer's own. The home catalog lists none.
   for (const view of signIns?.custom ?? []) {
     const account = signIns?.accounts.find((row) => row.id === view.accountId);
-    if (!account || !servesThere(account, nowMs) || !view.enabled) continue;
+    if (!account || !choice.serves(account) || !view.enabled) continue;
     if (!isCustomApiProvider(account.providerId)) continue;
     for (const model of view.models) if (model.checked) add(account.providerId, model.id);
   }
   // A provider this Mac's catalog lacks (OpenRouter) takes the computer's own list.
   for (const row of signIns?.served ?? []) {
     const account = signIns?.accounts.find((entry) => entry.id === row.accountId);
-    if (!account || !servesThere(account, nowMs)) continue;
+    if (!account || !choice.serves(account)) continue;
     for (const model of row.models) {
       if (catalogProviders.has(model.provider) || isCustomApiProvider(model.provider)) continue;
       add(model.provider, model.id, model.name ?? model.id);
@@ -304,6 +249,7 @@ export function actualComputerPool(
   signIns: ComputerSignIns | null,
   models: readonly QuotaCatalogModel[],
   nowMs: number,
+  choice: PoolChoice,
 ):
   | (ComputerPool & {
       modelAccounts: ReadonlyMap<string, string>;
@@ -312,7 +258,7 @@ export function actualComputerPool(
   | null {
   if (!signIns?.served) return null;
   const serving = new Set(
-    signIns.accounts.filter((account) => servesThere(account, nowMs)).map((account) => account.id),
+    signIns.accounts.filter((account) => choice.serves(account)).map((account) => account.id),
   );
   const actual = new Map(
     signIns.served
@@ -322,18 +268,21 @@ export function actualComputerPool(
       ),
   );
   const described = models.filter((model) => actual.has(`${model.provider}/${model.id}`));
-  const modelAccounts = new Map<string, string>();
   const servedBy = new Map<string, Set<string>>();
-  for (const account of [...signIns.accounts]
-    .filter((row) => serving.has(row.id))
-    .sort((a, b) => Number(b.pinned) - Number(a.pinned)))
-    for (const model of signIns.served.find((row) => row.accountId === account.id)?.models ?? []) {
-      const key = `${model.provider}/${model.id}`;
-      if (!modelAccounts.has(key)) modelAccounts.set(key, account.id);
-      servedBy.set(key, (servedBy.get(key) ?? new Set()).add(account.id));
-    }
+  for (const row of signIns.served)
+    if (serving.has(row.accountId))
+      for (const model of row.models) {
+        const key = `${model.provider}/${model.id}`;
+        servedBy.set(key, (servedBy.get(key) ?? new Set()).add(row.accountId));
+      }
+  const modelAccounts = new Map<string, string>();
+  for (const key of servedBy.keys()) {
+    const slash = key.indexOf("/");
+    const account = choice.account(key.slice(0, slash), key.slice(slash + 1));
+    if (account !== undefined) modelAccounts.set(key, account);
+  }
   // computerPool's catalog expansion is safe with exactly this computer's identities.
-  const pool = computerPool(who, signIns, described, nowMs);
+  const pool = computerPool(who, signIns, described, nowMs, choice);
   return {
     ...pool,
     modelAccounts,

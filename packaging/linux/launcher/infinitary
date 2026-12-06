@@ -1,0 +1,49 @@
+#!/bin/sh
+# The Ubuntu, Fedora and Arch packages' command, /usr/bin/infinitary
+# (docs/linux-packages.md, "The sandbox"). It starts the app with Chromium's
+# sandbox on wherever Chromium can make it, and with --no-sandbox where it
+# cannot, as the AppImage's own launcher does; the app then says its sandbox
+# is off (src/main/linuxStartup.ts). Without this, Chromium aborts before any
+# of the app's own code runs, so every start fails there.
+#
+# Chromium makes its sandbox from user namespaces first, then from its setuid
+# helper. A container with Docker's defaults shows both failing: its seccomp
+# filter refuses user namespaces and its root lacks CAP_SYS_ADMIN, so the
+# setuid helper the install script leaves there cannot make namespaces
+# either. A privileged container keeps CAP_SYS_ADMIN, so its helper works.
+DIR=/opt/infinitary
+APP="$DIR/infinitary"
+# The package's version, filled in as the package is built
+# (packaging/linux/prepare-policy.mjs).
+VERSION='@VERSION@'
+
+# The app has no version command, and Chromium would decide on its sandbox
+# before any of the app's code could answer, so the launcher answers itself.
+if [ "$#" = 1 ] && { [ "$1" = --version ] || [ "$1" = -v ]; }; then
+  echo "Infinitary $VERSION"
+  exit 0
+fi
+
+sandbox_starts() {
+  # User namespaces this user can make.
+  unshare -Ur true >/dev/null 2>&1 && return 0
+  # The system restricts them, and the install script installed the AppArmor
+  # profile that lets the app's own program make them; unshare runs under no
+  # such profile, so it fails on every Ubuntu 24.04 desktop.
+  if [ "$(cat /proc/sys/kernel/apparmor_restrict_unprivileged_userns 2>/dev/null)" = 1 ] &&
+    [ -f /etc/apparmor.d/infinitary ]; then
+    return 0
+  fi
+  # A helper owned by root with the setuid bit, which may gain CAP_SYS_ADMIN
+  # (bit 21 of the bounding set) and is not stopped by no_new_privs.
+  helper="$DIR/chrome-sandbox"
+  [ -u "$helper" ] && [ "$(stat -c %u "$helper" 2>/dev/null)" = 0 ] || return 1
+  bounding="$(sed -n 's/^CapBnd:[[:space:]]*//p' /proc/self/status 2>/dev/null)"
+  noNewPrivs="$(sed -n 's/^NoNewPrivs:[[:space:]]*//p' /proc/self/status 2>/dev/null)"
+  [ -n "$bounding" ] && [ "$(( (0x$bounding >> 21) & 1 ))" = 1 ] && [ "$noNewPrivs" != 1 ]
+}
+
+if sandbox_starts; then
+  exec "$APP" "$@"
+fi
+exec "$APP" --no-sandbox "$@"

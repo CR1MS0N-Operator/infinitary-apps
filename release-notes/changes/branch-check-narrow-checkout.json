@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "branch-check-narrow-checkout",
+      "reason": "The project's own branch check and docs site check fetch only main, the batch branches, the release tags and the pushed commit instead of every branch; it changes how the project is checked, not the app."
+    }
+  ]
+}

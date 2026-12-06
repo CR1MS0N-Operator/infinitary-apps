@@ -747,6 +747,32 @@ describe("the gateway on a GitLab project, through crewmate tools and the key ma
     expect(iids(next.body)).toEqual(iids(MERGE_REQUESTS.slice(served, served * 2)));
   });
 
+  // INF-8950 finding 4: the fields a read names are kept before the cap
+  // measures it, on GitLab as on GitHub, and the host's next link survives.
+  it("serves a merge request listing over 256 KiB at the asked page once its kept fields fit", async () => {
+    const { read, seen } = await fixture();
+    expect(Buffer.byteLength(JSON.stringify(MERGE_REQUESTS.slice(0, 100)))).toBeGreaterThan(
+      API_RESPONSE_MAX_BYTES,
+    );
+    const answer = JSON.parse(
+      (
+        await read.run({
+          path: `${OWN}/merge_requests?state=merged&per_page=100`,
+          fields: ["iid", "state"],
+        })
+      ).text,
+    );
+    expect(answer).toMatchObject({ status: 200, ok: true });
+    expect(answer.note).toBeUndefined();
+    expect(answer.body).toEqual(
+      MERGE_REQUESTS.slice(0, 100).map(({ iid, state }) => ({ iid, state })),
+    );
+    expect(answer.nextPath).toBe(`${OWN}/merge_requests?state=merged&per_page=100&page=2`);
+    expect(seen.map((request) => request.path)).toEqual([
+      `/api/v4${OWN}/merge_requests?state=merged&per_page=100`,
+    ]);
+  });
+
   it("answers a missing sign-in without a request, and stops a task at its call budget", async () => {
     const signedOut = await fixture({ signedOut: true });
     expect((await signedOut.read.run({ path: `${OWN}/merge_requests` })).text).toContain(

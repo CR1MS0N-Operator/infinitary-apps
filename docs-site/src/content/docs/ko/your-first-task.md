@@ -1,5 +1,21 @@
 ---
-source: b6464187ed8488d0
+source:
+  start:
+    "63f61c5cb7a186c3"
+  "#1-say-what-you-want":
+    "b50c11d9c34edf40"
+  "#2-your-first-mate-takes-it":
+    "d40fcd89239331ef"
+  "#3-a-crewmate-does-the-work":
+    "31988a501bd6d2c6"
+  "#4-the-merge-card":
+    "e2cebaa298c2fa5b"
+  "#5-merge-it":
+    "6f767099af980a34"
+  "#6-after-the-merge":
+    "77229c584df7e6f0"
+  "#merging-without-asking":
+    "9370703c65490bd4"
 title: 첫 작업
 description: 원하는 일을 입력하는 것부터 변경을 병합하는 것까지, 작업 하나를 따라가요.
 ---
@@ -80,7 +96,7 @@ description: 원하는 일을 입력하는 것부터 변경을 병합하는 것�
 작업이 닫히고 작업의 완료로 옮겨져요.
 작업 기록에는 무엇을 요청했는지, 무엇이 바뀌었는지, 근거, 그리고 무엇을 결정했는지가 남아요.
 
-병합한 뒤 선장님만 할 수 있는 일이 필요하다면, 병합 카드 맨 위의 "병합한 뒤 해야 할 일…" 아래에 적혀 있어요.
+병합한 뒤 선장님만 할 수 있는 일이 필요하다면, 병합 카드에서 변경 설명 다음에 오는 "병합한 뒤 해야 할 일…" 아래에 적혀 있어요.
 [카드와 결정](/ko/cards-and-decisions/)을 보세요.
 
 ## 묻지 않고 병합하기 {#merging-without-asking}

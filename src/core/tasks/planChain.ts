@@ -10,6 +10,7 @@ import {
 } from "@shared/planParts";
 import type { RepoView } from "@shared/repos";
 import type { RequiredAction } from "@shared/requiredActions";
+import { zodRefusal } from "@shared/zodRefusal";
 import type { SpawnIntent } from "../orchestrator/intentBrief";
 import type { TaskGate, TaskRecord } from "../storage/taskRecords";
 import { TaskGraphRefusal } from "./taskGraph";
@@ -35,23 +36,20 @@ type Deps = {
   events?: (event: PlanEvent) => string | undefined;
 };
 
-/** The zod message for a declared entry, naming it by its place and field. */
-function parseRefusal(error: { issues: { path: PropertyKey[]; message: string }[] }): string {
-  const issue = error.issues[0];
-  const where = issue?.path.map(String).join(".") || "parts";
-  return `${where}: ${issue?.message ?? "invalid"}`;
-}
-
 export function parsePlanParts(raw: unknown): PlanPart[] | { refused: string } {
   const parsed = planPartsSchema.safeParse(raw);
   // i18n-exempt: served only to the model that declared or files the chain
-  return parsed.success ? parsed.data : { refused: `parts ${parseRefusal(parsed.error)}` };
+  return parsed.success
+    ? parsed.data
+    : { refused: zodRefusal(parsed.error, { input: raw, prefix: "parts" }) };
 }
 
 export function parsePlanChanges(raw: unknown): PlanChange[] | { refused: string } {
   const parsed = planChangesSchema.safeParse(raw);
   // i18n-exempt: served only to the model that declared or files the chain
-  return parsed.success ? parsed.data : { refused: `changes ${parseRefusal(parsed.error)}` };
+  return parsed.success
+    ? parsed.data
+    : { refused: zodRefusal(parsed.error, { input: raw, prefix: "changes" }) };
 }
 
 /** A project by its id or its name, as a planner reads it on its record. */
@@ -83,6 +81,24 @@ export function needWaitsForMerge(
   partRepo: string | undefined,
 ): boolean {
   return need.moment === "merged" || neededRepo !== partRepo;
+}
+
+/**
+ * Why a new declaration's merged need cannot stand, or undefined: each one
+ * says in `why` what outside the part's working copy must see the merge. The
+ * host judges no reason, only that one is given, and a chain saved before
+ * it was asked for files as it was, so emit_card and start_plan's changes
+ * check it, never the saved chain.
+ */
+export function mergedNeedRefusal(
+  parts: readonly { id: string; needs?: readonly PlanNeed[] | undefined }[],
+): string | undefined {
+  for (const part of parts)
+    for (const need of part.needs ?? [])
+      if (need.moment === "merged" && !need.why)
+        // i18n-exempt: served only to the model that declared or files the chain
+        return `part ${part.id} needs ${need.on} merged without a why. Approved, the default, covers a need on that work's code, files or generated output: its approved version holds them, and on batched pull requests the part starts on that version and merges behind it. Give merged only when something outside the part's working copy must see that work merged or released, such as a release, a deploy or a workflow that runs only from the default branch, and say what in why; otherwise give approved.`;
+  return undefined;
 }
 
 /**
@@ -188,9 +204,14 @@ export function splitPlanDeclaration(
   return { actions: kept, chain };
 }
 
-/** Whether a plan card's strip draws a careful review tick on each part's row: on two or more parts. */
+/**
+ * Whether a plan card's strip draws a careful review tick on each part's
+ * row: on every card that declares parts, one included, since a plan of one
+ * part is the captain's only place to ask for a careful build of it
+ * (INF-9056, the captain: "one part still needs to offer that option").
+ */
 export function drawsCarefulTicks(parts: readonly PlanPart[]): boolean {
-  return parts.length > 1;
+  return parts.length > 0;
 }
 
 /** The plan's parts a step waits on; the tasks it names stay on the action's prerequisites. */
@@ -221,6 +242,9 @@ export function resolvePlan(
   changes: readonly PlanChange[],
   answers: readonly CardAnswer[],
 ): ResolvedPlan | { refused: string } {
+  // Needs a change gives are new words, so they say why as a new card's do.
+  const unsaid = mergedNeedRefusal(changes);
+  if (unsaid) return { refused: unsaid };
   const parts = new Map(chain.parts.map((part) => [part.id, { ...part }]));
   const steps = new Map(actions.map((action) => [action.id, action]));
   const dropped = new Map<string, string>();
@@ -281,7 +305,13 @@ export function resolvePlan(
         ? seen.has(need.on)
           ? []
           : carried(needsOf(need.on), new Set([...seen, need.on])).map((kept) =>
-              need.moment === "merged" ? { ...kept, moment: "merged" as const } : kept,
+              need.moment === "merged"
+                ? {
+                    ...kept,
+                    moment: "merged" as const,
+                    ...(kept.why || !need.why ? {} : { why: need.why }),
+                  }
+                : kept,
             )
         : [need];
       for (const kept of through) {
@@ -342,9 +372,9 @@ export const CAREFUL_TICKS_NAME = "careful";
  * The careful-review answer: on a chain whose card drew the app's ticks on
  * its part rows (`rowTicks`) it is their answer alone, empty when the
  * captain cleared every tick, so no technical answer is ever read as careful
- * review (INF-7994). A chain without ticks, such as a plan of one part, has
- * none: chains saved before the ticks took the tick reading once
- * (`stampPlanChainTicks`).
+ * review (INF-7994). A chain without ticks, such as one of one part kept
+ * before such a card drew its tick (INF-9056), has none: chains saved before
+ * the ticks took the tick reading once (`stampPlanChainTicks`).
  */
 export function carefulFromAnswers(
   { rowTicks }: Pick<PlanChain, "rowTicks">,
@@ -475,7 +505,7 @@ export function startPlan(
               // i18n-exempt: served only to the model that declared or files the chain
               stepIds.has(need.on)
                 ? `the captain's step ${need.on}`
-                : `${partIds.has(need.on) ? `part ${need.on}` : need.on} ${waitsForMerge(need) ? "merged" : "approved"}`,
+                : `${partIds.has(need.on) ? `part ${need.on}` : need.on} ${waitsForMerge(need) ? "merged" : "approved"}${need.moment === "merged" && need.why ? ` (${need.why})` : ""}`,
             ),
             // i18n-exempt: served only to the model that declared or files the chain
             ...(part.waits_for ? [`the outside event: ${part.waits_for.why}`] : []),

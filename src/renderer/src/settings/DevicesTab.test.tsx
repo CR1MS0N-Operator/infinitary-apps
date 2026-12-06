@@ -140,6 +140,7 @@ function render(overrides: Partial<DevicesTabViewProps> & { selection?: string |
       onLeaveAndAdd={noop}
       onCancelLeave={noop}
       onMake={noop}
+      onPhoneStep={noop}
       onStop={noop}
       onDone={noop}
       onAskRemove={noop}

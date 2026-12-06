@@ -202,12 +202,12 @@ async function birthOf(
   return row && !row.exited ? row.started : undefined;
 }
 
-function signal(pid: number, name: NodeJS.Signals): boolean {
+function signal(pid: number, name: NodeJS.Signals): "sent" | "gone" | "refused" {
   try {
     process.kill(pid, name);
-    return true;
-  } catch {
-    return false;
+    return "sent";
+  } catch (error) {
+    return (error as NodeJS.ErrnoException).code === "ESRCH" ? "gone" : "refused";
   }
 }
 
@@ -242,6 +242,7 @@ export async function endHolder(
     graceMs?: number;
     wait?: (ms: number) => Promise<void>;
     processes?: () => Promise<ProcessReading[] | null>;
+    continueAfterTerm?: boolean;
   } = {},
 ): Promise<ProgramOutcome> {
   const wait = options.wait ?? sleep;
@@ -254,12 +255,16 @@ export async function endHolder(
   });
   const before = await birthOf(holder.pid, read);
   if (before !== holder.started) return result(before === null ? "survived" : "gone");
-  if (!signal(holder.pid, "SIGTERM")) return result("gone");
+  const term = signal(holder.pid, "SIGTERM");
+  if (term !== "sent") return result(term === "gone" ? "gone" : "survived");
+  if (options.continueAfterTerm && (await birthOf(holder.pid, read)) === holder.started)
+    signal(holder.pid, "SIGCONT");
   if (await goneWithin(holder, options.graceMs ?? HOLDER_GRACE_MS, wait, read))
     return result("ended");
   const still = await birthOf(holder.pid, read);
   if (still !== holder.started) return result(still === null ? "survived" : "ended");
-  if (!signal(holder.pid, "SIGKILL")) return result("ended");
+  const kill = signal(holder.pid, "SIGKILL");
+  if (kill !== "sent") return result(kill === "gone" ? "ended" : "survived");
   return (await goneWithin(holder, KILL_WAIT_MS, wait, read))
     ? result("killed")
     : result("survived");

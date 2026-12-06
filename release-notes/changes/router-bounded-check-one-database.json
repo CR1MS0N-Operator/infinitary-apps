@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "router-bounded-check-one-database",
+      "reason": "The router's bounded check of named models now reads one in-memory database for all 157 routers instead of opening two for each, which held about 9 GB in one test worker. It checks the same lists and names. Only a test changes, so nothing a person sees changes."
+    }
+  ]
+}

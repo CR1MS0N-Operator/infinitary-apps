@@ -20,6 +20,7 @@ import type { HostBrowserFrame, HostChildSpawner, HostTaskBrowser } from "../hos
 import type { TaskIntegrations } from "../integrations";
 import type { LoadLine } from "../placed/loadLine";
 import type { SecretsCatalog, SecretsCommand } from "../secrets/requests";
+import type { BoundTool } from "../session/tools";
 import type { LeftBehindHere } from "../tasks/leftBehind";
 import { keepsThere, taskStopsCommand } from "../tasks/taskStops";
 
@@ -219,6 +220,15 @@ export class ComputerBrowsers {
         : {}),
     });
     return { ...(browser ? { browser } : {}), shell };
+  }
+
+  /**
+   * Grants the session's bound forwarded app tools (after `openReads.serve`
+   * and `serveAnswerFiles`) to the task's channel here, keeping any existing
+   * grants on that task (INF-9584 part 1).
+   */
+  grantAppTools(task: string, appTools: readonly BoundTool[]): TaskShell {
+    return this.channel.grantAppTools(task, appTools);
   }
 
   /** The task's conversation closed for good here: its browser goes, and its command answers nothing more. */

@@ -1,5 +1,27 @@
 ---
-source: 9d4a1acd91fab44f
+source:
+  start:
+    "78e6646d23bafc62"
+  "#when-a-new-version-is-out":
+    "d311cf916f598c83"
+  "#a-mac-copy-from-the-downloads-page":
+    "048dfa5f7ca32722"
+  "#a-mac-copy-from-homebrew":
+    "c6ad36d0920072a7"
+  "#linux":
+    "584a86dc05deeb51"
+  "#windows":
+    "87eab9a58ad7fddf"
+  "#stable-or-alpha":
+    "0f0cd436ad84740e"
+  "#your-other-computers-and-your-phone":
+    "f2fb39e7bda5cea6"
+  "#remove-infinitary":
+    "6e29f8f528dc984c"
+  "#what-deletes-your-saved-work":
+    "349e8a9a01aed78c"
+  "#reset-infinitary":
+    "a7ac295a17a2ec48"
 title: Mettre à jour et supprimer Infinitary
 description: Comment chaque type d’installation reçoit une nouvelle version stable, et comment supprimer Infinitary en gardant votre travail enregistré.
 ---
@@ -74,6 +96,13 @@ L’avis affiche alors une commande qui installe la même version à la main.
 3. Infinitary se ferme, le programme d’installation le remplace, et Infinitary se rouvre sur la nouvelle version.
 
 Si l’installation ne peut pas aboutir, rien ne change et le travail de votre équipage continue.
+
+## Stable ou alpha {#stable-or-alpha}
+
+Réglages → **Général** a une ligne **Canal de mise à jour** sous **Version** sur une copie Mac de la page de téléchargement, sous Windows et sous Linux depuis le paquet .deb ou .rpm ou une AppImage.
+**Stable** suit les versions publiées, et **Alpha** inclut les versions précoces.
+Changer de canal n’installe jamais une version plus ancienne : sur une alpha plus récente que la dernière stable, **Stable** attend la prochaine stable.
+Une copie de Homebrew, Arch, Omarchy ou NixOS suit le canal que son paquet a installé.
 
 ## Vos autres ordinateurs et votre téléphone {#your-other-computers-and-your-phone}
 

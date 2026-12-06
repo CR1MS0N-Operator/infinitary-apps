@@ -28,13 +28,20 @@ import {
   migrateInboxContentHash,
   migrateInboxOrigin,
 } from "./inboxMigrations";
+import { addJobEnds, addJobStoppedByQuit } from "./jobEndsMigration";
 import { migrateAlwaysRoute } from "./migrateAlwaysRoute";
 import { migrateChanges } from "./migrateChanges";
 import { migrateGpt6Slots, migrateModelSlots } from "./migrateModelSlots";
 import { migrateOngoingWork } from "./migrateOngoingWork";
+import { addNotesCarried } from "./notesCarriedMigration";
 import { stampPlanChainTicks } from "./planChainTicks";
+import { addProjectFileRuleColumns } from "./projectFileMigration";
+import { addProjectFileSettingsColumn } from "./projectFileSettingsMigration";
+import { guardReaderOffers } from "./readerOffersMigration";
 import { moveReleaseWaitsToTags } from "./releaseWaitMigration";
 import { retireKeepOpen } from "./retireKeepOpen";
+import { addReviewGateColumn } from "./reviewGateMigration";
+import { addTaskPin } from "./taskPinMigration";
 import {
   migrateCapGates,
   migrateClosePark,
@@ -1002,14 +1009,8 @@ export const MIGRATIONS: readonly Migration[] = [
   // attempt it spent. Written only by `InboxStore`. No published view reads
   // the column. Additive and reversible: dropping the column undoes it.
   (db) => addColumn(db, "inbox", "cuts", "INTEGER NOT NULL DEFAULT 0"),
-  // 75: a background job the app's own quit stopped (docs/architecture.md,
-  // "Event-driven bash"). The quit marks each running job's row as it sends
-  // the kill and leaves the row for the next boot, which names the job as
-  // stopped; a row still 0 at boot was running when the app ended without
-  // its quit, and its command may have run on. Every row that exists starts
-  // at 0. Written only by `JobStore`. No published view reads the column.
-  // Additive and reversible: dropping the column undoes it.
-  (db) => addColumn(db, "jobs", "stopped_by_quit", "INTEGER NOT NULL DEFAULT 0"),
+  // 75: a background job the app's own quit stopped; its own comment says what and how to undo it.
+  addJobStoppedByQuit,
   // 76: a confirmed manual start that did not begin (FI3-1478). JSON
   // `{ reason }` on the open row, so reopening the board or the record
   // keeps the reason. Null once the attempt is retried or resolved, and
@@ -1672,6 +1673,16 @@ export const MIGRATIONS: readonly Migration[] = [
   // Plan chains saved before the careful review ticks take the tick reading
   // once (docs/saved-data-compatibility.md); its own comment says what and how to undo it.
   stampPlanChainTicks,
+  // A rule from a project's own files (docs/project-files.md); its own comment says what and how to undo it.
+  addProjectFileRuleColumns,
+  // A repository's settings from its own files (docs/project-files.md); its own comment says what and how to undo it.
+  addProjectFileSettingsColumn,
+  addNotesCarried,
+  addReviewGateColumn,
+  addJobEnds,
+  guardReaderOffers,
+  // Decision cards (docs/fleet.md): null reads Ask me; RepoRegistry writes it; dropping it reverses.
+  (db) => addColumn(db, "repos", "decision_cards", "TEXT"),
   // Round 2 of the composition-truth plan: the completed tool-call rows,
   // the per-launch composition snapshots, and the part texts those rows
   // reference deduplicated by hash. Their migrations live in
@@ -1681,20 +1692,6 @@ export const MIGRATIONS: readonly Migration[] = [
   addCompositionSnapshots,
   addCompositionParts,
 ];
-
-/**
- * INF-3127 piece 1: when the captain pinned a task to the top of Tasks.
- * Null on every existing row, which is not pinned. `TaskService` is the
- * only writer; no published view reads it. The partial index lets the
- * board read the few pinned rows without walking a long record. Dropping
- * the index and the column reverses it.
- */
-export function addTaskPin(db: AppDatabase): void {
-  addColumn(db, "tasks", "pinned_at", "INTEGER");
-  db.exec(
-    "CREATE INDEX IF NOT EXISTS tasks_pinned ON tasks(pinned_at) WHERE pinned_at IS NOT NULL",
-  );
-}
 
 export function addPluginKind(db: AppDatabase): void {
   addColumn(db, "plugins", "kind", "TEXT NOT NULL DEFAULT 'panel'");

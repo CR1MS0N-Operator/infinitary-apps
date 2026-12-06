@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "replay-and-budget-checks-read-task-commands",
+      "reason": "Repo-rule change updating the replay harness, served-sentences script, fixed-context budget tests, and per-command help-rule tests to read bridged crewmate task commands; no user-facing app behavior changes."
+    }
+  ]
+}

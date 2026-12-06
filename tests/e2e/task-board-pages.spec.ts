@@ -12,11 +12,12 @@ import { launchApp } from "./launch";
 import { minimumWindowSize, resizeWindow } from "./layout";
 import { seedHostedOrigins, seedProject } from "./projectSeed";
 import { recordCard } from "./rails";
-import { clickInBody, SHOWN_ENTRY, stagePrepared } from "./stack";
+import { clickInBody, focusFrameAfterStage, SHOWN_ENTRY, stagePrepared } from "./stack";
 import {
   BOARD_PANEL,
   boardConfirm,
   boardEntry,
+  boardFrameElement,
   boardLive,
   boardMenu,
   boardPager,
@@ -28,7 +29,7 @@ import {
   laneKeys,
   pressInBoard,
 } from "./taskBoard";
-import { focusOn, pressWindowKey, runFromSearch, windowComesForward } from "./windowKeys";
+import { focusOn, pressWindowKey, runFromSearch } from "./windowKeys";
 
 /**
  * The task board with hundreds of tasks (docs/task-board.md; FI3-1065, the
@@ -204,18 +205,21 @@ test("with 60 in the backlog and 300 done this week, the board pages every lane 
       await expect(boardEntry(page)).toBeVisible();
       // Three of Waiting on you, the first five of the backlog, five queued, four working.
       await expect(boardEntry(page).locator("[data-board-tile]")).toHaveCount(3 + 5 + 5 + 4);
-      await test.step("the prepared card hands focus back before the board's first key", async () => {
+      await test.step("the prepared card is told where focus is before the board's first key", async () => {
         // INF-1152, as INF-1125 in task-board-moves.spec: a waiting card is
-        // prepared in a new process behind the focused board. The next
-        // injected key focuses the window, and that page hands focus to the
-        // shell: ↓ can reach the board's body before the shell gives the
-        // tile focus back. Complete that handoff without a key first, as
-        // task-board.spec does; never retry the press. The board put focus
-        // on its tiles' stop, the first of Waiting on you.
-        const stop = (await laneKeys(page, "waiting"))[0];
+        // prepared in a new process behind the board. Born after the board
+        // took focus, its page would hand focus to the shell at the next
+        // injected key, and ↓ could reach the board's body before the shell
+        // gave the tile focus back; born before, it is told and hands
+        // nothing. Which comes first rests on how fast the board's page
+        // draws, so focus comes into the board from the window's own page,
+        // which tells every page, and then onto the tiles' stop, the first
+        // of Waiting on you, where the board put it; never retry the press.
+        const [stop] = await laneKeys(page, "waiting");
+        if (!stop) throw new Error("Waiting on you drew no tile");
         await expect.poll(() => focusedTileKey(page)).toBe(stop);
-        await stagePrepared(page);
-        await windowComesForward(app, page);
+        await focusFrameAfterStage(page, boardFrameElement(page));
+        await focusOn(boardTile(page, stop));
         await expect.poll(() => focusedTileKey(page)).toBe(stop);
       });
       expect(await laneCount(page, "waiting")).toBe(4);

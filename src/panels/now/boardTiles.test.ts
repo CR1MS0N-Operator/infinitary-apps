@@ -311,6 +311,19 @@ describe("a tile's one dim word", () => {
     // Done work is never urgent.
     expect(tileWordOf(task({ status: "done", priority: 0 }), null)).toBe("");
   });
+
+  // The captain's answer on INF-8452's review: "Show it under Working, marked
+  // first mate, Start off" - a tile says first mate, handed or not, after
+  // blocked and held.
+  it("names a task assigned to the first mate after blocked and held", () => {
+    const flags = task().flags;
+    expect(tileWordOf(task({ firstmate: "handed", priority: 0 }), "WEB-7")).toBe("first mate");
+    expect(tileWordOf(task({ firstmate: "assigned", foundOn: "FI3-9" }), null)).toBe("first mate");
+    expect(tileWordOf(task({ firstmate: "assigned", flags: { ...flags, held: true } }), null)).toBe(
+      "held",
+    );
+    expect(tileWordOf(task({ firstmate: "handed", status: "done" }), null)).toBe("");
+  });
 });
 
 describe("the project chips", () => {
@@ -330,6 +343,134 @@ describe("the project chips", () => {
       { id: "proj-r1", label: "FI3" },
       { id: "proj-web", label: "WEB" },
     ]);
+  });
+
+  // Issue #617 (INF-9631): archived projects never get a chip on the task board,
+  // while their closed tasks stay listed under All projects with their keys intact.
+  it("skips archived projects while keeping their closed tasks under All projects", () => {
+    const led = project({ id: "proj-led", key: "LED", name: "ledger-app" });
+    const web = project({ id: "proj-web", key: "WEB", name: "website" });
+    const leo = project({ id: "proj-leo", key: "LEO", name: "ledger-old", archived: true });
+    const ledTask = task({ id: "t-led", key: "LED-1", projectId: led.id });
+    const webTask = task({ id: "t-web", key: "WEB-1", projectId: web.id });
+    const leoDone = task({
+      id: "t-leo-done",
+      key: "LEO-4",
+      projectId: leo.id,
+      status: "done",
+      closedAt: 1,
+    });
+    const leoDropped = task({
+      id: "t-leo-drop",
+      key: "LEO-6",
+      projectId: leo.id,
+      status: "dropped",
+      closedAt: 1,
+    });
+
+    const singleActive = board([ledTask, leoDone, leoDropped], [led, leo]);
+    expect(boardChipsOf(singleActive)).toEqual([]);
+    const singleTiles = boardTilesOf(singleActive, noFilter);
+    expect(keys(singleTiles, "landed")).toEqual(["LEO-4"]);
+    expect(keys(singleTiles, "dropped")).toEqual(["LEO-6"]);
+
+    const twoActive = board([ledTask, webTask, leoDone, leoDropped], [led, web, leo]);
+    expect(boardChipsOf(twoActive)).toEqual([
+      { id: null, label: "All projects" },
+      { id: led.id, label: "LED" },
+      { id: web.id, label: "WEB" },
+    ]);
+    const twoTiles = boardTilesOf(twoActive, noFilter);
+    expect(keys(twoTiles, "landed")).toEqual(["LEO-4"]);
+    expect(keys(twoTiles, "dropped")).toEqual(["LEO-6"]);
+  });
+
+  // Bounded formal check (#617): across all 1,000 boards of 3 projects
+  // (active/archived × 5 task states), archived projects never get a chip and
+  // their recent closed tasks stay listed under All projects with keys intact.
+  it("never emits a chip for an archived project across all 3-project board combinations", () => {
+    const at = 4 * WEEK;
+    const specs = [
+      { id: "p0", key: "ALP", name: "alpha" },
+      { id: "p1", key: "BET", name: "beta" },
+      { id: "p2", key: "GAM", name: "gamma" },
+    ] as const;
+    const states = ["none", "working", "done", "dropped", "pinned-old"] as const;
+    for (let mask = 0; mask < 8; mask += 1) {
+      const projects = specs.map((spec, index) =>
+        project({ ...spec, archived: Boolean(mask & (1 << index)) }),
+      );
+      for (const s0 of states) {
+        for (const s1 of states) {
+          for (const s2 of states) {
+            const chosen = [s0, s1, s2];
+            const tasks: PanelTaskRow[] = [];
+            const expectedChipIds: string[] = [];
+            const expectedDoneKeys: string[] = [];
+            const expectedDroppedKeys: string[] = [];
+            chosen.forEach((state, index) => {
+              const proj = projects[index] as PanelProject;
+              if (state === "none") return;
+              const key = `${proj.key}-1`;
+              if (state === "working") {
+                tasks.push(
+                  task({
+                    id: `t-${index}`,
+                    key,
+                    projectId: proj.id,
+                    status: "active",
+                    activity: "running",
+                  }),
+                );
+                if (!proj.archived) expectedChipIds.push(proj.id);
+              } else if (state === "done") {
+                tasks.push(
+                  task({
+                    id: `t-${index}`,
+                    key,
+                    projectId: proj.id,
+                    status: "done",
+                    closedAt: at - DAY + index,
+                  }),
+                );
+                expectedDoneKeys.push(key);
+                if (!proj.archived) expectedChipIds.push(proj.id);
+              } else if (state === "dropped") {
+                tasks.push(
+                  task({
+                    id: `t-${index}`,
+                    key,
+                    projectId: proj.id,
+                    status: "dropped",
+                    closedAt: at - DAY + index,
+                  }),
+                );
+                expectedDroppedKeys.push(key);
+                if (!proj.archived) expectedChipIds.push(proj.id);
+              } else {
+                tasks.push(
+                  task({
+                    id: `t-${index}`,
+                    key,
+                    projectId: proj.id,
+                    status: "done",
+                    closedAt: at - WEEK - DAY,
+                    pinnedAt: at - DAY,
+                  }),
+                );
+              }
+            });
+            const current: PanelTaskBoard = { seq: 1, at, projects, tasks };
+            const chips = boardChipsOf(current);
+            const expectedIds = expectedChipIds.length >= 2 ? [null, ...expectedChipIds] : [];
+            expect(chips.map((chip) => chip.id)).toEqual(expectedIds);
+            const tiles = boardTilesOf(current, noFilter);
+            expect(keys(tiles, "landed").sort()).toEqual(expectedDoneKeys.sort());
+            expect(keys(tiles, "dropped").sort()).toEqual(expectedDroppedKeys.sort());
+          }
+        }
+      }
+    }
   });
 });
 

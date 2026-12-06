@@ -1,5 +1,6 @@
-import { existsSync, readFileSync } from "node:fs";
-import { join } from "node:path";
+import { existsSync, readFileSync, realpathSync } from "node:fs";
+import { hostname } from "node:os";
+import { basename, dirname, join, resolve } from "node:path";
 import {
   type PhonePushAnswer,
   type PhonePushLetter,
@@ -58,6 +59,44 @@ const lettersFileSchema = z.object({
 });
 
 /**
+ * Which data folder and computer each phone handed its push registration to
+ * (docs/phone-push.md, "Where it is kept"), in a file of its own beside
+ * `pushes.json`, which an older app reads strictly. A home running in another
+ * folder or on another computer sends no push or withdrawal and reads no
+ * letters until the phone connects and hands its registration again.
+ */
+const HOME_FILE = "push-home.json";
+const pushHomeSchema = z.strictObject({
+  folder: z.string().min(1),
+  computer: z.string().min(1),
+});
+type PushHome = z.infer<typeof pushHomeSchema>;
+const homesFileSchema = z.strictObject({
+  version: z.literal(1),
+  devices: z.record(z.string(), pushHomeSchema),
+});
+// i18n-exempt: an internal error and log line, never shown to a person
+const HOME_UNREADABLE = "Which home each phone's cards are pushed from cannot be read.";
+
+/** Resolves symlinks on the nearest existing ancestor so paths to one folder match before and after creation. */
+function canonicalPath(target: string): string {
+  const absolute = resolve(target);
+  const missing: string[] = [];
+  let current = absolute;
+  while (!existsSync(current)) {
+    const parent = dirname(current);
+    if (parent === current) return absolute;
+    missing.unshift(basename(current));
+    current = parent;
+  }
+  try {
+    return join(realpathSync.native(current), ...missing);
+  } catch {
+    return absolute;
+  }
+}
+
+/**
  * How long after a refused grant would have expired the computer keeps the
  * phone's key and reads its box: a phone's newer grant lasts at most 30
  * days, so a letter carrying one can wait that long.
@@ -98,13 +137,25 @@ export class PairingPushRecords {
   private letters = new Map<string, LetterState>();
   /** That could not be read this run: it is never written over, and no box is read. */
   private lettersUnreadable = false;
+  /** Which folder and computer each phone handed its registration to (`push-home.json`). */
+  private homes = new Map<string, PushHome>();
+  /** That could not be read this run: it is never written over, and nothing is pushed or read. */
+  private homeUnreadable = false;
+  /** Memory dropped a phone's home binding that the file has not yet. */
+  private homesUnsaved = false;
+  private readonly folder: string;
+  private readonly computer: string | null;
 
   constructor(
     private readonly dir: string,
     private readonly now: () => number,
     private readonly writeFile: (file: string, value: unknown) => void,
     private readonly onProblem: (text: string) => void,
-  ) {}
+    computer: string | null | undefined = hostname() || null,
+  ) {
+    this.folder = canonicalPath(this.dir);
+    this.computer = computer || null;
+  }
 
   load(): void {
     try {
@@ -144,10 +195,24 @@ export class PairingPushRecords {
         "What each phone's letters left cannot be read; no letter is read until it is moved away.",
       );
     }
+    try {
+      const path = join(this.dir, HOME_FILE);
+      if (existsSync(path)) {
+        const { devices } = homesFileSchema.parse(JSON.parse(readFileSync(path, "utf8")));
+        this.homes = new Map(Object.entries(devices));
+      }
+    } catch {
+      this.homeUnreadable = true;
+      this.onProblem(
+        // i18n-exempt: a log line, never shown to a person
+        `${HOME_UNREADABLE} No phone's cards are pushed and no letter is read until it is moved away.`,
+      );
+    }
   }
 
   refuseWhileUnreadable(): void {
     if (this.pushesUnreadable) throw new Error(PUSHES_UNREADABLE);
+    if (this.homeUnreadable) throw new Error(HOME_UNREADABLE);
   }
 
   remove(deviceId: string): void {
@@ -155,6 +220,7 @@ export class PairingPushRecords {
     this.setWithdrawals(deviceId, undefined);
     this.refusedGrants.delete(deviceId);
     this.setLetters(deviceId, undefined);
+    this.setHome(deviceId, undefined);
   }
 
   /**
@@ -168,6 +234,7 @@ export class PairingPushRecords {
     if (registration === null) {
       if (this.pushes.delete(deviceId)) this.savePushes();
       this.setWithdrawals(deviceId, undefined);
+      this.setHome(deviceId, undefined);
       this.dropKeptKey(deviceId, before, undefined);
       return { kept: false };
     }
@@ -178,14 +245,16 @@ export class PairingPushRecords {
     this.pushes.set(deviceId, { ...where, at });
     this.savePushes();
     this.setWithdrawals(deviceId, withdrawals === true ? at : undefined);
+    this.setHome(deviceId, this.here());
     this.dropKeptKey(deviceId, before, where.key);
     return { kept: true };
   }
 
   /** Each phone on the list whose cards are pushed: where, and if its newest registration asked, withdrawals. */
   targets(entries: readonly { id: string }[]): PhonePushTarget[] {
-    if (this.pushesUnreadable) return [];
+    if (this.pushesUnreadable || this.homeUnreadable) return [];
     return entries.flatMap((entry) => {
+      if (!this.matchesHome(entry.id)) return [];
       const kept = this.pushes.get(entry.id);
       const withdrawals =
         !this.withdrawalsUnreadable && kept && this.withdrawals.get(entry.id) === kept.at;
@@ -261,9 +330,10 @@ export class PairingPushRecords {
    * have expired, when the key is forgotten.
    */
   letterBoxes(entries: readonly { id: string }[]): PhoneLetterBox[] {
-    if (this.pushesUnreadable || this.lettersUnreadable) return [];
+    if (this.pushesUnreadable || this.lettersUnreadable || this.homeUnreadable) return [];
     const now = this.now();
     return entries.flatMap((entry) => {
+      if (!this.matchesHome(entry.id)) return [];
       const state = this.letters.get(entry.id);
       const read = state?.read !== undefined ? { read: state.read } : {};
       const kept = this.pushes.get(entry.id);
@@ -271,6 +341,7 @@ export class PairingPushRecords {
       if (!state?.key || !state.grant) return [];
       if (now > grantExpiry(state.grant) + LETTER_KEY_LAPSE_MS) {
         this.dropKeptKey(entry.id, state.key, undefined);
+        this.setHome(entry.id, undefined);
         return [];
       }
       return [{ deviceId: entry.id, key: state.key, ...read }];
@@ -293,7 +364,8 @@ export class PairingPushRecords {
    * relay refused this run.
    */
   takeLetter(deviceId: string, key: string, letter: PhonePushLetter): LetterTaken {
-    if (this.pushesUnreadable || this.lettersUnreadable) return "ignored";
+    if (this.pushesUnreadable || this.lettersUnreadable || !this.matchesHome(deviceId))
+      return "ignored";
     const kept = this.pushes.get(deviceId);
     const state = this.letters.get(deviceId) ?? {};
     if ((kept?.key ?? state.key) !== key) return "ignored";
@@ -301,6 +373,7 @@ export class PairingPushRecords {
     if (letter.kind === "stop") {
       if (kept && this.pushes.delete(deviceId)) this.savePushesOrSay();
       this.setWithdrawals(deviceId, undefined);
+      this.setHome(deviceId, undefined);
       this.setLetters(deviceId, { at: letter.at });
       return "stopped";
     }
@@ -349,6 +422,41 @@ export class PairingPushRecords {
     } catch (error) {
       // i18n-exempt: a log line, never shown to a person
       this.onProblem(`could not keep what a phone's letters left: ${(error as Error).message}`);
+    }
+  }
+
+  private here(): PushHome | undefined {
+    return this.computer ? { folder: this.folder, computer: this.computer } : undefined;
+  }
+
+  private matchesHome(deviceId: string): boolean {
+    if (this.homeUnreadable) return false;
+    const here = this.here();
+    if (!here) return false;
+    const kept = this.homes.get(deviceId);
+    return kept !== undefined && kept.folder === here.folder && kept.computer === here.computer;
+  }
+
+  /** Keeps which folder and computer a phone handed its registration to; a clear holds at once, a set once saved. */
+  private setHome(deviceId: string, home: PushHome | undefined): void {
+    if (this.homeUnreadable) return;
+    const kept = this.homes.get(deviceId);
+    if (kept?.folder === home?.folder && kept?.computer === home?.computer && !this.homesUnsaved)
+      return;
+    const next = new Map(this.homes);
+    if (home === undefined) next.delete(deviceId);
+    else next.set(deviceId, home);
+    if (home === undefined) this.homes = next;
+    try {
+      this.writeFile(HOME_FILE, { version: 1, devices: Object.fromEntries(next) });
+      this.homes = next;
+      this.homesUnsaved = false;
+    } catch (error) {
+      this.homesUnsaved = true;
+      // i18n-exempt: a log line, never shown to a person
+      this.onProblem(
+        `could not keep which home a phone's cards are pushed from: ${(error as Error).message}`,
+      );
     }
   }
 

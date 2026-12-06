@@ -11,10 +11,27 @@
   "uiCardKindDecision": "Entscheidung",
   "uiCardKindNote": "Notiz",
   "uiCardKindTask": "Aufgabe",
+  "uiCardListAside": {
+    "plural": "count",
+    "one": "{count} beiseitegelegt",
+    "other": "{count} beiseitegelegt"
+  },
+  "uiCardListBack": "Zurück zur Liste",
+  "uiCardListCount": {
+    "plural": "count",
+    "one": "{count} Karte",
+    "other": "{count} Karten"
+  },
+  "uiCardListLabel": "Karten, die auf dich warten",
+  "uiCardListShow": "Liste",
+  "uiCardListStack": "Stapel",
+  "uiCardListTitle": "Wartet auf dich",
+  "uiCardListWorking": "Crewmitglied arbeitet",
   "uiCardMaximize": "Karte maximieren",
   "uiCardNextQuestion": "Nächste Frage",
   "uiCardPreviousQuestion": "Vorherige Frage",
   "uiCardPutEveryCardAside": "Alle Karten beiseitelegen",
+  "uiCardPutEveryCardAsideRest": "Alle Karten beiseitelegen · jede wartet in Aufgaben, kommt zurück, sobald sich etwas ändert",
   "uiCardRestore": "Karte wiederherstellen",
   "uiCardStackNew": {
     "plural": "count",

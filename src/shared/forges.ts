@@ -303,7 +303,9 @@ export type ForgeCliSignInResult = z.infer<typeof forgeCliSignInResultSchema>;
 export const FORGE_CLI_WORDS = {
   offer: forgeCliOffer(),
   use: "Use GitHub CLI",
-  through: "through GitHub CLI",
+  get through() {
+    return m.settingsIntegrationsThroughCli();
+  },
   checking: "Asking GitHub CLI...",
   reauth: "Sign in to GitHub CLI again, then Check now.",
   failed: "Could not ask GitHub CLI. Try again.",
@@ -450,16 +452,22 @@ export function notSignedInText(name: string, host: string): string {
   return name === host ? `Not signed in to ${host}` : `Not signed in to ${name} (${host})`;
 }
 
-/** The one host card for a sign-in the host refused: a singleton per host. */
-export function forgeSignInCardId(host: string): string {
-  return `card-forge-${host}`;
+/**
+ * The one host card for a sign-in where projects live: a singleton per host
+ * on each computer, the home's own when `deviceId` is absent.
+ */
+export function forgeSignInCardId(host: string, deviceId?: string): string {
+  return ["card-forge", host, deviceId].filter((part) => part !== undefined).join("-");
 }
 
 /**
  * The sign-in card's title: "Sign in to GitHub again" for a sign-in the host
- * refused, "Sign in to GitHub" for a task waiting on one never made.
+ * refused, "Sign in to GitHub" for a task waiting on one never made, and
+ * "Sign in to GitHub on Mac mini" for one a computer that runs work needs
+ * (`where`, `wordedPlace`).
  */
-export function forgeSignInTitle(name: string, reauth = true): string {
+export function forgeSignInTitle(name: string, reauth = true, where?: string): string {
+  if (where) return `${forgeSignInTitle(name, false)} ${where}`;
   return reauth ? `Sign in to ${name} again` : `Sign in to ${name}`;
 }
 

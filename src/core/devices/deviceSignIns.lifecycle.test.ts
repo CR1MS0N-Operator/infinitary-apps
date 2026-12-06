@@ -1,3 +1,4 @@
+import { PROTOCOL_VERSION } from "@shared/ipc";
 import type { DeviceSignInEvent, SignInStep } from "@shared/signIns";
 import { describe, expect, it, vi } from "vitest";
 import type { WorkDeviceContact } from "../connection/connection";
@@ -14,11 +15,12 @@ const PROMPT = {
 } as const;
 const NOTICE = { providerId: "openrouter", kind: "info", message: "Enter your API key" } as const;
 
-function home() {
+function home(changes: string[] = []) {
   let contact!: (event: WorkDeviceContact) => void;
   let inReach = true;
   const events: DeviceSignInEvent[] = [];
   const feed = vi.fn();
+  const accountSignInsEnded: [string, string][] = [];
   const ask = vi.fn(
     async (_device: string, _channel: string, _args: unknown[]): Promise<unknown> => ({ ok: true }),
   );
@@ -31,18 +33,20 @@ function home() {
         return () => {};
       },
       inReach: () => inReach,
-      version: () => undefined,
+      version: () => ({ contract: PROTOCOL_VERSION, takesWork: true, changes }),
     },
     emit: (channel, payload) => {
       if (channel === "inf:devices:sign-in") events.push(payload as DeviceSignInEvent);
     },
     broadcastEvent: feed,
+    accountSignInEnded: (deviceId, accountId) => accountSignInsEnded.push([deviceId, accountId]),
   });
   return {
     signIns,
     ask,
     events,
     feed,
+    accountSignInsEnded,
     reach: (value: boolean) => {
       inReach = value;
     },
@@ -68,6 +72,54 @@ describe("remote sign-in lifecycle guardrails", () => {
       h.signIns.dispose();
     }
   });
+  it("INF-8793: only a successful new sign-in beside a connected account asks where to use it", async () => {
+    const h = home(["account-use-on"]);
+    const account = {
+      id: "acct_studio",
+      providerId: "anthropic-claude",
+      kind: "subscription_oauth" as const,
+      label: "Studio",
+      enabled: true,
+      connected: true,
+      pinned: false,
+      createdAt: 1,
+    };
+    try {
+      const run = async (ended: SignInStep, accountId?: string, connectedAtHome = false) => {
+        const { signInId } = await h.signIns.start(
+          DEVICE.id,
+          account.providerId,
+          "oauth",
+          accountId,
+          undefined,
+          connectedAtHome,
+        );
+        step(h.signIns, signInId, ended);
+        return h.events.at(-1);
+      };
+      const signedIn = { kind: "ended", outcome: "signed-in", accountId: account.id } as const;
+      h.signIns.changed(DEVICE.id, {
+        providers: [],
+        accounts: [{ ...account, connected: false }],
+        quota: null,
+      });
+      expect(await run(signedIn)).not.toHaveProperty("askUseOn");
+      expect(await run(signedIn, undefined, true)).toHaveProperty("askUseOn", true);
+      h.signIns.changed("other", { providers: [], accounts: [account], quota: null });
+      expect(await run(signedIn)).toHaveProperty("askUseOn", true);
+      h.signIns.changed("other", { providers: [], accounts: [], quota: null });
+      h.signIns.changed(DEVICE.id, { providers: [], accounts: [account], quota: null });
+      expect(await run(signedIn, account.id)).not.toHaveProperty("askUseOn");
+      expect(await run({ kind: "ended", outcome: "cancelled" })).not.toHaveProperty("askUseOn");
+      expect(await run({ ...signedIn, accountId: "acct_personal" })).toMatchObject({
+        askUseOn: true,
+        step: { accountId: "acct_personal" },
+      });
+    } finally {
+      h.signIns.dispose();
+    }
+  });
+
   it("records early prompts and notices, forwards an answer once and broadcasts one successful end", async () => {
     const h = home();
     h.ask.mockImplementation(async (_device, channel, args) => {
@@ -113,6 +165,41 @@ describe("remote sign-in lifecycle guardrails", () => {
       await h.signIns.cancel(signInId);
       expect(h.events.filter((event) => event.step.kind === "ended")).toHaveLength(1);
       expect(JSON.stringify(h.signIns.view())).not.toContain("sk-or-v1-pasted-key");
+    } finally {
+      h.signIns.dispose();
+    }
+  });
+
+  // INF-8661's plan, part 4: a Claude account there that a sign-in left on
+  // its computer's Terminal login is asked again, as the home's own is.
+  // A sign-in that worked is told with the report after it, which says what
+  // it changed: the review of the Claude account cards on every computer.
+  it("tells the home each time a sign-in of one of its accounts ends, done or not, a done one once its next report comes, and never for a new account's", async () => {
+    const h = home();
+    try {
+      const fresh = await h.signIns.start(DEVICE.id, "openrouter", "api_key");
+      step(h.signIns, fresh.signInId, { kind: "ended", outcome: "signed-in", accountId: "new" });
+      const again = await h.signIns.start(DEVICE.id, "anthropic-claude", "oauth", "alex");
+      step(h.signIns, again.signInId, {
+        kind: "ended",
+        outcome: "failed",
+        error: "another account",
+      });
+      const cancelled = await h.signIns.start(DEVICE.id, "anthropic-claude", "oauth", "alex");
+      await h.signIns.cancel(cancelled.signInId);
+      const done = await h.signIns.start(DEVICE.id, "anthropic-claude", "oauth", "alex");
+      step(h.signIns, done.signInId, { kind: "ended", outcome: "signed-in", accountId: "alex" });
+      expect(h.accountSignInsEnded).toEqual([
+        [DEVICE.id, "alex"],
+        [DEVICE.id, "alex"],
+      ]);
+      h.signIns.changed(DEVICE.id, { providers: [], accounts: [], quota: null });
+      h.signIns.changed(DEVICE.id, { providers: [], accounts: [], quota: null });
+      expect(h.accountSignInsEnded).toEqual([
+        [DEVICE.id, "alex"],
+        [DEVICE.id, "alex"],
+        [DEVICE.id, "alex"],
+      ]);
     } finally {
       h.signIns.dispose();
     }

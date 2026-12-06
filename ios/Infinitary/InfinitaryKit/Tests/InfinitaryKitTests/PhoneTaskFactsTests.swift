@@ -64,6 +64,21 @@ struct PhoneTaskFactsTests {
         return try JSONDecoder().decode(Fixture.self, from: Data(contentsOf: url))
     }
 
+    // INF-8452: the captain's answer "Show it under Working, marked first mate, Start off". The row's short state and its
+    // group say Working for a task handed to the first mate; one only assigned waits in the backlog for Start. Either
+    // row's dim word is the Mac's `wordOf`: first mate.
+    @Test func aTaskHandedToTheFirstMateReadsWorking() throws {
+        let cases = try fixture().cases
+        let handed = try #require(cases.first { $0.name == "handed to the first mate" }).row
+        #expect(handed.state == "Working · With your first mate")
+        #expect(handed.group == .working)
+        #expect(PhoneTaskList.word(handed) == "first mate")
+        let assigned = try #require(cases.first { $0.name == "assigned to the first mate" }).row
+        #expect(assigned.state == "Backlog")
+        #expect(assigned.group == .backlog)
+        #expect(PhoneTaskList.word(assigned) == "first mate")
+    }
+
     @Test func saysEachTaskAsTheDesktopSummaryDoes() throws {
         let sample = try fixture()
         #expect(sample.cases.count > 40)

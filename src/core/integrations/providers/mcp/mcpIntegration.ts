@@ -128,12 +128,15 @@ export type McpIntegrationOptions = {
 export const MCP_RESOURCE_EVENT = "resource_changed";
 /** The action that reads a resource, beside the server's own tools. */
 export const MCP_READ_RESOURCE = "read_resource";
+/** What the read of a resource does, the same whatever the server offers. */
+// i18n-exempt: words served to the crew, which stay English
+export const READ_RESOURCE_DESCRIPTION = "Read one of the server's resources by its address.";
 
 /** Five minutes unused stops a program; a rule that listens looks every minute, so it stays. */
 const IDLE_MS = 5 * 60_000;
 /** Changes kept for looks; a look whose cursor is older starts again from now. */
 const CHANGES_KEPT = 500;
-/** Resources the read action's description names; the event's items name every one. */
+/** Resources the read action's offer names; the event's items name every one. */
 const RESOURCES_NAMED = 20;
 /** Lines of a failed program's own words shown when it stops before answering. */
 const STDERR_LINES = 4;
@@ -152,6 +155,9 @@ const RENEW_EARLY_MS = 30_000;
  * own and stay unfenced.
  */
 export const MCP_DATA_FENCE = "mcp-data";
+
+/** One attempt's sign-in, made in the browser and not saved yet, with its access key. */
+type PendingSignIn = { record: McpSavedSignIn; token: string };
 
 /** A server's program or connection while it runs. */
 type Link = {
@@ -585,6 +591,7 @@ export function mcpIntegration(
    * Sign in to a server at `url` in the person's browser, keep its keys -
    * the lasting key and any client key in Secrets, the access key in
    * memory - and hold the sign-in as pending under `id` until it is saved.
+   * It answers this attempt's own sign-in, which `dropPending` undoes.
    */
   const signInFor = async (
     id: string,
@@ -593,7 +600,7 @@ export function mcpIntegration(
     network: NonNullable<McpSavedServer["network"]>,
     challenge: McpChallenge,
     handle: IntegrationSignInHandle,
-  ): Promise<McpSavedSignIn> => {
+  ): Promise<PendingSignIn> => {
     const open = options.open;
     const keys = options.keys;
     if (!open || !keys?.shown())
@@ -650,22 +657,35 @@ export function mcpIntegration(
         "Infinitary keeps a server's sign-in in Secrets, which is locked, not set up or cannot open now. Unlock or set it up in Settings → Secrets.",
       );
     }
+    // An attempt whose wait ended while it kept its keys never takes the
+    // pending sign-in a later attempt for the same server may hold by now.
+    if (handle.signal.aborted) {
+      await forgetSignIn(record, network, issued.accessToken);
+      handle.signal.throwIfAborted();
+    }
     pendingSignIns.set(id, record);
     access.set(id, {
       token: issued.accessToken,
       ...(issued.expiresAt !== undefined ? { expiresAt: issued.expiresAt } : {}),
     });
-    return record;
+    return { record, token: issued.accessToken };
   };
 
-  /** A sign-in just made that did not lead to a working server: the server forgets it too. */
-  const dropPending = async (id: string, network: NonNullable<McpSavedServer["network"]>) => {
-    const record = pendingSignIns.get(id);
-    if (!record) return;
-    pendingSignIns.delete(id);
-    const token = access.get(id)?.token;
-    access.delete(id);
-    await forgetSignIn(record, network, token);
+  /**
+   * An attempt's sign-in that did not lead to a working server: the server
+   * forgets it too. A later attempt for the same server (Sign in again
+   * pressed twice) may hold `id`'s pending sign-in and access key by now,
+   * so only this attempt's own are let go.
+   */
+  const dropPending = async (
+    id: string,
+    network: NonNullable<McpSavedServer["network"]>,
+    mine: PendingSignIn | undefined,
+  ) => {
+    if (!mine || signIns.includes(mine.record)) return;
+    if (pendingSignIns.get(id) === mine.record) pendingSignIns.delete(id);
+    if (access.get(id)?.token === mine.token) access.delete(id);
+    await forgetSignIn(mine.record, network, mine.token);
   };
   let registered = false;
   /**
@@ -1028,6 +1048,7 @@ export function mcpIntegration(
       // Its values go into Secrets first, so the line it saves names them.
       adding.set(id, { name, runs: typed, ...(network ? { network } : {}) });
       let kept: string[] = [];
+      let mine: PendingSignIn | undefined;
       try {
         let runs = typed;
         const keys = options.keys;
@@ -1063,11 +1084,14 @@ export function mcpIntegration(
             throw new McpConnectError(
               `${name} asks for a sign-in, which you make in your browser from Settings → Integrations → ${INTEGRATION_KIND_NAMES.mcp}.`,
             );
-          await signInFor(id, name, address, network ?? "public", challenge, signIn);
+          mine = await signInFor(id, name, address, network ?? "public", challenge, signIn);
           link = await connectSignedIn({ id, name, runs, network });
         }
         try {
           const lists = savedLists(await listed(link.client));
+          // A sign-in its wait ended (cancelled, replaced or past its time
+          // limit) while the server answered is never saved.
+          if (pendingSignIns.has(id)) signIn?.signal.throwIfAborted();
           // The sign-in first: one left without its server is forgotten at the next start.
           const made = pendingSignIns.get(id);
           if (made) saveSignIns([...signIns.filter((entry) => entry.id !== id), made]);
@@ -1091,7 +1115,7 @@ export function mcpIntegration(
         installLink(id, link);
         return id;
       } finally {
-        await dropPending(id, network ?? "public");
+        await dropPending(id, network ?? "public", mine);
         adding.delete(id);
         if (kept.length > 0 && options.keys) await forgetKept(options.keys, kept);
       }
@@ -1179,11 +1203,15 @@ export function mcpIntegration(
         challenge = heard;
       }).catch(() => undefined);
       await probe?.client.close().catch(() => undefined);
+      // A later Sign in again may have signed in while the server answered.
+      handle.signal.throwIfAborted();
       access.delete(id);
+      let mine: PendingSignIn | undefined;
       try {
-        await signInFor(id, server.name, url, network, challenge, handle);
+        mine = await signInFor(id, server.name, url, network, challenge, handle);
         const link = await connectSignedIn(server);
         try {
+          handle.signal.throwIfAborted();
           const made = pendingSignIns.get(id);
           if (made) saveSignIns([...signIns.filter((entry) => entry.id !== id), made]);
           pendingSignIns.delete(id);
@@ -1194,7 +1222,7 @@ export function mcpIntegration(
           throw error;
         }
       } catch (error) {
-        await dropPending(id, network);
+        await dropPending(id, network, mine);
         throw error;
       }
       // The sign-in this one replaced: the server forgets it, and so does Secrets.
@@ -1363,6 +1391,8 @@ function keptWords(state: UseState, name: string, keys: IntegrationKeys): string
 async function listed(client: Client): Promise<{
   tools: Tool[];
   resources: Resource[];
+  /** The server declares resources (`capabilities.resources`), whether or not it lists any now. */
+  declared: boolean;
   subscribe: boolean;
 }> {
   const capabilities = client.getServerCapabilities() ?? {};
@@ -1384,7 +1414,12 @@ async function listed(client: Client): Promise<{
       cursor = page.nextCursor;
     } while (cursor);
   }
-  return { tools, resources, subscribe: capabilities.resources?.subscribe === true };
+  return {
+    tools,
+    resources,
+    declared: capabilities.resources !== undefined,
+    subscribe: capabilities.resources?.subscribe === true,
+  };
 }
 
 /**
@@ -1392,10 +1427,10 @@ async function listed(client: Client): Promise<{
  * before, so an action turned off stays off - and each resource.
  */
 function savedLists(
-  lists: { tools: Tool[]; resources: Resource[]; subscribe: boolean },
+  lists: { tools: Tool[]; resources: Resource[]; declared: boolean; subscribe: boolean },
   before?: McpSavedServer,
-): Pick<McpSavedServer, "tools" | "resources" | "subscribe"> {
-  const taken = new Set<string>(lists.resources.length > 0 ? [MCP_READ_RESOURCE] : []);
+): Pick<McpSavedServer, "tools" | "resources" | "subscribe" | "noResources"> {
+  const taken = new Set<string>(lists.declared ? [MCP_READ_RESOURCE] : []);
   const earlier = new Map((before?.tools ?? []).map((tool) => [tool.tool, tool.action]));
   const names = new Map<string, string>();
   for (const tool of lists.tools) {
@@ -1428,6 +1463,9 @@ function savedLists(
       }),
     ),
     subscribe: lists.subscribe,
+    // Set only while it says more than `resources` does: an empty list alone cannot tell
+    // a server that lists none from one that declares no resources.
+    noResources: lists.declared && lists.resources.length === 0 ? true : undefined,
   };
 }
 
@@ -1460,16 +1498,28 @@ function actionsOf(server: McpSavedServer): IntegrationActionSpec[] {
     input: looseInput,
     schema: tool.schema,
   }));
-  if (server.resources.length > 0) {
+  if (server.resources.length > 0 || server.noResources) {
     const named = server.resources
       .slice(0, RESOURCES_NAMED)
       .map((resource) => `${resource.uri} (${titleOf(resource)})`);
     const more = server.resources.length - named.length;
+    const list = `${named.join(", ")}${more > 0 ? `, and ${more} more` : ""}`;
     actions.push({
       name: MCP_READ_RESOURCE,
       label: "Read a resource",
       effect: "reads",
-      description: `Read one of the server's resources by its address: ${named.join(", ")}${more > 0 ? `, and ${more} more` : ""}.`,
+      // The addresses stay out of the description, which every yes binds, so a
+      // resource the server adds or drops keeps Always allow (INF-8365 part 2).
+      description: READ_RESOURCE_DESCRIPTION,
+      // i18n-exempt: words served to the crew, which stay English
+      offers: `Its resources now: ${named.length > 0 ? list : "none"}.`,
+      // An earlier build offered no read while the server listed none.
+      ...(named.length > 0
+        ? {
+            // i18n-exempt: an earlier build's served words, matched against kept yeses
+            earlier: `Read one of the server's resources by its address: ${list}.`,
+          }
+        : {}),
       input: z.strictObject({ uri: z.string().min(1).max(2048) }),
     });
   }

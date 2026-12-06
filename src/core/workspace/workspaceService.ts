@@ -1,6 +1,6 @@
 import { execFile } from "node:child_process";
-import { createHash, randomUUID } from "node:crypto";
-import { existsSync, readdirSync, realpathSync } from "node:fs";
+import { randomUUID } from "node:crypto";
+import { existsSync, readdirSync } from "node:fs";
 import { mkdir, rename, rm, writeFile } from "node:fs/promises";
 import { basename, dirname, isAbsolute, join, relative, resolve, sep } from "node:path";
 import { promisify } from "node:util";
@@ -9,11 +9,22 @@ import { HERE } from "@shared/deviceNames";
 import type { FolderRefreshCause, FolderRefreshRefusal } from "@shared/folderRefresh";
 import type { KnownForgeHost } from "@shared/forge";
 import { forgeOf } from "@shared/forge";
+import type { ProjectFileChange, ProjectSettingChange } from "@shared/projectFiles";
 import { cutText } from "@shared/textCut";
 import type { NamingRule } from "../../shared/runbooks";
+import { retireCopy } from "../computers/copies";
+import { homeCopies } from "../computers/homeCopies";
 import { hostEnv } from "../hostEnv";
 import type { AppPaths } from "../paths";
+import { projectFolderChanges } from "../projectFiles/readFolder";
 import { atUtilityQos } from "../utilityQos";
+import {
+  defaultBranchName,
+  isAncestor,
+  readChangeReading,
+  resolveCommit,
+  reviewDiffBase,
+} from "./changeReading";
 import { forgeAuthRequired } from "./forgeAuth";
 import {
   APP_GIT_EMAIL,
@@ -40,6 +51,14 @@ import {
   taskBranches,
   taskOfBranch,
 } from "./taskBranches";
+import {
+  assertCheckoutRoot,
+  countCommits,
+  type UnmergedWork,
+  unmergedWork,
+  workTips,
+  worktreeTree,
+} from "./unmergedWork";
 import { WorktreePool, type WorktreePoolOptions } from "./worktreePool";
 
 const execFileAsync = promisify(execFile);
@@ -69,7 +88,15 @@ export type TaskWorkspace = {
  * checked-out commit, as before.
  */
 /** What a change adds and deletes in text lines, against the commit it was read from. */
-export type ChangeLineCount = { base: string; added: number; deleted: number };
+export type ChangeLineCount = {
+  base: string;
+  added: number;
+  deleted: number;
+  /** What the change does under `.infinitary/`, for the merge card's line (docs/project-files.md). */
+  projectFiles?: ProjectFileChange[];
+  /** What it does to each setting `settings.json` sets, when it changes that file. */
+  projectSettings?: ProjectSettingChange[];
+};
 
 export type DispatchBase = {
   sha: string;
@@ -418,18 +445,35 @@ export class WorkspaceService {
   }
 
   /**
-   * The change's own lines at a commit, as a sha256.
-   * Same base as `reviewChangedFiles`. Null when the commit is not here.
-   * A pure update onto newer main keeps the reading; an edited line,
-   * dropped line, added change or spacing change does not (INF-148).
+   * The change's own lines at a commit, as a sha256 (`readChangeReading`).
+   * Null when the commit is not here. A pure update onto newer main or a
+   * rebuild on a batch keeps the reading; an edited line, dropped line,
+   * added change or spacing change does not (INF-148, INF-8988). `origin`'s
+   * default branch is fetched when the reading needs it; a routed one
+   * (`routedReviewBase`) was fetched when it was named.
    */
   async reviewChangeReading(
     repoDir: string,
     headSha: string,
     /** As `reviewChangedFiles`'s. */
     defaultBranch?: string,
+    /** As `ChangeReadingBase.batchBases`. */
+    batchBases: readonly string[] = [],
+    /**
+     * Bring the default branch up to date first when it may be stale, for a
+     * reading compared with another; a read that only shows it skips the fetch.
+     */
+    fresh = true,
   ): Promise<string | null> {
-    return readChangeReading(repoDir, headSha, defaultBranch);
+    return readChangeReading(repoDir, headSha, {
+      ...(defaultBranch ? { defaultBranch } : {}),
+      batchBases,
+      ...(defaultBranch || !fresh
+        ? {}
+        : {
+            refresh: async () => this.fetchDefaultBranch(repoDir, await defaultBranchName(repoDir)),
+          }),
+    });
   }
 
   /** The commit's git tree id (`readFilesTree`); null when the commit is not here. */
@@ -482,7 +526,7 @@ export class WorkspaceService {
         if (plus && /^\d+$/.test(plus)) added += Number(plus);
         if (minus && /^\d+$/.test(minus)) deleted += Number(minus);
       }
-      return { base, added, deleted };
+      return { base, added, deleted, ...(await projectFolderChanges(repoDir, base, headSha)) };
     } catch {
       return null;
     }
@@ -751,7 +795,11 @@ export class WorkspaceService {
    * started from (`landTaskWork`); the checked-out commit only when no
    * default branch exists.
    */
-  async dispatchBase(repo: string, remoteName = "origin"): Promise<DispatchBase> {
+  async dispatchBase(
+    repo: string,
+    remoteName = "origin",
+    { fetch: fetchFirst = true }: { fetch?: boolean } = {},
+  ): Promise<DispatchBase> {
     const remotes = await git(repo, ["remote"]).catch(() => "");
     if (!remotes.split("\n").some((remote) => remote.trim() === remoteName)) {
       const name = await defaultBranchName(repo);
@@ -765,10 +813,10 @@ export class WorkspaceService {
     }
     const origin = await git(repo, ["remote", "get-url", remoteName]).catch(() => "");
     const name = await defaultBranchName(repo);
-    let fetch: DispatchBase["fetch"] = "fetched";
+    let fetch: DispatchBase["fetch"] = fetchFirst ? "fetched" : "none";
     let fetchError: string | undefined;
     try {
-      await this.fetchDefaultBranch(repo, name, remoteName);
+      if (fetchFirst) await this.fetchDefaultBranch(repo, name, remoteName);
     } catch (caught) {
       const authRequired = forgeAuthRequired(origin, caught, this.options.knownHosts?.() ?? []);
       if (authRequired) throw authRequired;
@@ -1109,47 +1157,30 @@ export class WorkspaceService {
   }
 
   /**
-   * What a discard would destroy: uncommitted edits in the worktree plus
-   * branch commits not reachable from the repo's checked-out HEAD or its
-   * tracked integration refs (`trackedIntegrationRefs`). A missing worktree or branch counts as
-   * nothing to lose - there is nothing left to protect, and discard must
-   * still be able to clean up the bookkeeping.
+   * What removing the worktree would lose, by the one reading every
+   * computer uses (`unmergedWork`): edits the kept commit does not hold,
+   * and commits of its checkout and its branch that neither landed (its
+   * repository's checked-out HEAD or a tracked integration ref,
+   * `trackedIntegrationRefs`) nor are in `kept`. Without `strict`, a
+   * missing worktree or branch counts as nothing to lose, so a discard can
+   * still clean up the bookkeeping.
    */
   async taskWorkStatus(
     workspace: TaskWorkspace,
-    options: { strict?: boolean } = {},
-  ): Promise<{
-    dirty: boolean;
-    unlandedCommits: number;
-  }> {
-    let dirty = false;
-    let unlandedCommits = 0;
+    options: { strict?: boolean; kept?: string | null } = {},
+  ): Promise<UnmergedWork> {
+    let mainLine: string[];
     try {
-      // No folder is no working copy here: `git -C ""` would read the
-      // process's own folder instead.
-      if (!workspace.cwd) throw new Error(`The task has no working copy on ${HERE.this}.`);
-      dirty = (await git(workspace.cwd, ["status", "--porcelain"])) !== "";
-    } catch (caught) {
-      // Discard can clean up a missing tree; a verified release cannot infer
-      // that missing means safe to close.
-      if (options.strict) throw caught;
-    }
-    try {
-      const integrationRefs = await trackedIntegrationRefs(workspace);
-      const count = await git(workspace.repoDir, [
-        "rev-list",
-        "--count",
-        workspace.branch,
-        "--not",
-        "HEAD",
-        ...integrationRefs,
-      ]);
-      unlandedCommits = Number.parseInt(count, 10) || 0;
+      mainLine = await trackedIntegrationRefs(workspace);
     } catch (caught) {
       if (options.strict) throw caught;
-      // Branch already gone.
+      // Nobody can say what merged: only the folder's edits are read.
+      return {
+        ...(await unmergedWork({ ...workspace, branch: "" }, [], options)),
+        unlandedCommits: 0,
+      };
     }
-    return { dirty, unlandedCommits };
+    return unmergedWork(workspace, ["HEAD", ...mainLine], options);
   }
 
   /**
@@ -1162,23 +1193,29 @@ export class WorkspaceService {
    * needed; it never decides whether the tree goes, because a squash-merged
    * pull request reads as unlanded to ancestry forever.
    *
-   * The one exception: when the save itself fails, the tree stays exactly
-   * as it was and the outcome says why - never a removal on a guess.
+   * The one exception: when the save itself fails, or the tree holds work
+   * the save does not (`retireCopy`, the rule every computer's copies go
+   * by), the tree stays exactly as it was and the outcome says why - never
+   * a removal on a guess.
    */
   async retireTaskWorktree(
     workspace: TaskWorkspace,
     options: { keepAlways?: boolean } = {},
   ): Promise<WorktreeRetirement> {
-    let kept: KeptWork | null;
-    try {
-      kept = await this.keepUnlandedWork(workspace, options);
-    } catch (caught) {
-      const reason = gitFailure(caught);
-      console.warn(`[workspace] kept ${workspace.cwd}: its work could not be saved: ${reason}`);
-      return { outcome: "kept", reason };
-    }
-    await this.removeTaskWorktree(workspace);
-    return { outcome: "removed", kept };
+    const retired = await retireCopy(
+      homeCopies(this, async () => workspace),
+      workspace.taskId,
+      // Its own kept ref is in its own repository already.
+      { ...options, home: async () => workspace.repoDir || workspace.cwd },
+    );
+    if (retired.outcome === "removed") return retired;
+    const reason =
+      retired.outcome === "kept"
+        ? retired.reason
+        : // i18n-exempt: a reason for the log and the caller's own record, never drawn
+          "nowhere to keep its work";
+    console.warn(`[workspace] kept ${workspace.cwd}: its work could not be saved: ${reason}`);
+    return { outcome: "kept", reason };
   }
 
   /**
@@ -1199,7 +1236,7 @@ export class WorkspaceService {
     options: { keepAlways?: boolean } = {},
   ): Promise<KeptWork | null> {
     const { cwd, repoDir, branch, taskId } = workspace;
-    const tips = await this.workTips(workspace);
+    const tips = await workTips(workspace);
     const tip = tips[0];
     const dirty =
       cwd && existsSync(cwd) ? (await git(cwd, ["status", "--porcelain"])) !== "" : false;
@@ -1208,21 +1245,9 @@ export class WorkspaceService {
     const unlandedCommits = await countCommits(repoDir, tips, ["HEAD", ...integrationRefs]);
     if (!dirty && unlandedCommits === 0 && !options.keepAlways) return null;
 
-    let tree = await git(repoDir, ["rev-parse", `${tip}^{tree}`]);
-    if (dirty) {
-      const index = resolve(
-        cwd,
-        await git(cwd, ["rev-parse", "--git-path", "infinitary-kept-index"]),
-      );
-      const env = { GIT_INDEX_FILE: index };
-      try {
-        await git(cwd, ["read-tree", tip], { env });
-        await git(cwd, ["add", "-A"], { env });
-        tree = await git(cwd, ["write-tree"], { env });
-      } finally {
-        await rm(index, { force: true });
-      }
-    }
+    const tree = dirty
+      ? await worktreeTree(cwd, tip)
+      : await git(repoDir, ["rev-parse", `${tip}^{tree}`]);
     const ref = keptRefFor(taskId);
     let earlier = "";
     // An earlier save, under Firstmate 3000's name too, stays an ancestor.
@@ -1263,37 +1288,6 @@ export class WorkspaceService {
     ]);
     await git(repoDir, ["update-ref", "-m", `keep task ${taskId}`, ref, sha]);
     return { ref, sha, dirty, unlandedCommits };
-  }
-
-  /**
-   * The commits a worktree's checkout and branch hold that neither landed
-   * nor are in `kept`: what removing it would lose once `kept` holds its
-   * work. Throws when a tree still on disk cannot be read as a checkout.
-   */
-  async unkeptCommits(workspace: TaskWorkspace, kept: string | null): Promise<number> {
-    const tips = await this.workTips(workspace);
-    if (tips.length === 0) return 0;
-    const integrationRefs = await trackedIntegrationRefs(workspace);
-    return countCommits(workspace.repoDir, tips, [
-      ...(kept ? [kept] : []),
-      "HEAD",
-      ...integrationRefs,
-    ]);
-  }
-
-  /**
-   * The commits a worktree's work stands on: its checkout's while the tree
-   * is on disk, first, and its branch's head when that differs.
-   */
-  private async workTips(workspace: TaskWorkspace): Promise<string[]> {
-    const { cwd, repoDir, branch } = workspace;
-    const branchTip = branch ? await this.branchHead(repoDir, branch) : null;
-    let tip = branchTip;
-    if (cwd && existsSync(cwd)) {
-      await assertCheckoutRoot(cwd);
-      tip = await git(cwd, ["rev-parse", "--verify", "HEAD^{commit}"]);
-    }
-    return [...new Set([tip, branchTip].filter((sha): sha is string => Boolean(sha)))];
   }
 
   /**
@@ -1535,82 +1529,6 @@ async function deleteTree(dir: string): Promise<void> {
 }
 
 /**
- * Refuses a directory that is not the root of its own checkout: `git -C`
- * walks up to any enclosing repository, and reading THAT repository's
- * status would say nothing about this tree.
- */
-async function assertCheckoutRoot(cwd: string): Promise<void> {
-  const top = await git(cwd, ["rev-parse", "--show-toplevel"]);
-  if (realpathSync(top) !== realpathSync(cwd)) {
-    throw new Error(`${cwd} is not a checkout of its own`);
-  }
-}
-
-/**
- * The ref a review diff is measured from: the default branch read in place
- * of `origin`'s when one is named (`routedReviewBase`), else `origin`'s
- * fetched default branch, else the local one.
- */
-async function reviewDiffBase(repoDir: string, defaultBranch?: string): Promise<string> {
-  if (defaultBranch) return defaultBranch;
-  const name = await defaultBranchName(repoDir);
-  const remote = `refs/remotes/origin/${name}`;
-  return (await resolveCommit(repoDir, remote)) ? remote : `refs/heads/${name}`;
-}
-
-/**
- * The change reading (INF-148, the captain's words: a passed review should
- * not start over only because main moved). The three-dot diff of the
- * commit against the review base, with one line of context, hunk positions
- * and blob ids removed, and spaces kept exact. A line moved beside the
- * same neighbors still counts as the same change. A main edit right next
- * to the change asks for a fresh review. Spawned through `git()`, which
- * uses hostEnv.
- */
-export async function readChangeReading(
-  repoDir: string,
-  headSha: string,
-  /** The default branch read in place of `origin`'s (`routedReviewBase`). */
-  defaultBranch?: string,
-): Promise<string | null> {
-  if (!(await resolveCommit(repoDir, headSha))) return null;
-  const base = await reviewDiffBase(repoDir, defaultBranch);
-  let diff: string;
-  try {
-    diff = await git(
-      repoDir,
-      [
-        "diff",
-        "-U1",
-        "--ignore-submodules=none",
-        "--no-color",
-        "--no-ext-diff",
-        "--no-textconv",
-        "--no-renames",
-        "--binary",
-        "--diff-algorithm=myers",
-        "--src-prefix=a/",
-        "--dst-prefix=b/",
-        `${base}...${headSha}`,
-      ],
-      { trim: false },
-    );
-  } catch {
-    return null;
-  }
-  return createHash("sha256").update(normalizeChangeDiff(diff)).digest("hex");
-}
-
-/** Drop blob-id lines and reduce each hunk header to `@@`, leaving every other byte. */
-export function normalizeChangeDiff(diff: string): string {
-  return diff
-    .split("\n")
-    .filter((line) => !/^index [0-9a-f]+\.\.[0-9a-f]+/.test(line))
-    .map((line) => (line.startsWith("@@ ") ? "@@" : line))
-    .join("\n");
-}
-
-/**
  * The branch a local merge lands in (`landTaskWork`): the default branch
  * (`defaultBranchName`) when it is a local branch here, else the checked-out
  * branch, as for a clone whose remote default was never checked out; empty
@@ -1620,55 +1538,6 @@ export async function landingBranch(repoDir: string): Promise<string> {
   const named = await defaultBranchName(repoDir);
   if (await resolveCommit(repoDir, `refs/heads/${named}`)) return named;
   return git(repoDir, ["symbolic-ref", "--quiet", "--short", "HEAD"]).catch(() => "");
-}
-
-/**
- * The branch a new task starts from: `origin`'s declared default when git
- * knows it, else `main` or `master` where either exists, else whatever the
- * repository has checked out.
- */
-async function defaultBranchName(repo: string): Promise<string> {
-  try {
-    const head = await git(repo, [
-      "symbolic-ref",
-      "--quiet",
-      "--short",
-      "refs/remotes/origin/HEAD",
-    ]);
-    if (head.startsWith("origin/")) return head.slice("origin/".length);
-  } catch {
-    // origin/HEAD is only set by a clone; many repositories never have it.
-  }
-  for (const name of ["main", "master"]) {
-    if (
-      (await resolveCommit(repo, `refs/remotes/origin/${name}`)) ||
-      (await resolveCommit(repo, `refs/heads/${name}`))
-    ) {
-      return name;
-    }
-  }
-  try {
-    return await git(repo, ["symbolic-ref", "--quiet", "--short", "HEAD"]);
-  } catch {
-    return "main";
-  }
-}
-
-async function resolveCommit(repo: string, ref: string): Promise<string | null> {
-  try {
-    return (await git(repo, ["rev-parse", "--verify", "--quiet", `${ref}^{commit}`])) || null;
-  } catch {
-    return null;
-  }
-}
-
-async function isAncestor(repo: string, ancestor: string, descendant: string): Promise<boolean> {
-  try {
-    await git(repo, ["merge-base", "--is-ancestor", ancestor, descendant]);
-    return true;
-  } catch {
-    return false;
-  }
 }
 
 async function isMatchingWorktree(cwd: string, branch: string): Promise<boolean> {
@@ -1687,11 +1556,6 @@ async function branchExists(repo: string, branch: string): Promise<boolean> {
   } catch {
     return false;
   }
-}
-
-async function countCommits(repoDir: string, from: string[], not: string[]): Promise<number> {
-  const count = await git(repoDir, ["rev-list", "--count", ...from, "--not", ...not]);
-  return Number.parseInt(count, 10) || 0;
 }
 
 /**

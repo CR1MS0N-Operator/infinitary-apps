@@ -1,4 +1,4 @@
-import { countsAsWorking, type NowGroupInput, nowGroupOf } from "./nowPanel";
+import { countedAs, type NowGroupInput, nowGroupOf } from "./nowPanel";
 import { closedLeftOutDone, type ProjectView, type TaskBoard, type TaskView } from "./tasks";
 
 /**
@@ -6,24 +6,27 @@ import { closedLeftOutDone, type ProjectView, type TaskBoard, type TaskView } fr
  * the top bar, what each pill counts, and which saved focus still holds.
  * Pure, so the top bar, the stage and the tests read one rule.
  *
- * Waiting and working mean what the collapsed Tasks panel says: each task
- * counts once, by its own state (`nowGroupOf`), so a pill and the panel's
- * summary narrowed to its project always agree. A parent the Working group
- * lists only beside a working part is not working itself (FI3-1049), nor is
- * a task resting at Working's end (`countsAsWorking`).
+ * Waiting, working and idle mean what the collapsed Tasks panel says: each
+ * task counts once, by its own state (`nowGroupOf`), so a pill and the
+ * panel's summary narrowed to its project always agree. A parent the Working
+ * group lists only beside a working part counts as itself (FI3-1049), and a
+ * task resting at Working's end counts in none. Working and idle split the
+ * rest of Working by each row's own mark (`countedAs`, INF-9261), as
+ * the stage paints its crew ember or cyan.
  */
 
 export type FocusProjectInput = Pick<ProjectView, "id" | "key" | "name" | "repo" | "archived">;
 
 export type FocusTaskInput = NowGroupInput & Pick<TaskView, "projectId">;
 
-/** One pill: a project, and how many of its tasks wait on the captain and work. */
+/** One pill: a project, and how many of its tasks wait on the captain, work now and stand idle. */
 export type ProjectPill = {
   id: string;
   key: string;
   name: string;
   waiting: number;
   working: number;
+  idle: number;
 };
 
 /** The pills and the totals the All projects pill shows. */
@@ -31,6 +34,7 @@ export type ProjectPills = {
   projects: ProjectPill[];
   waiting: number;
   working: number;
+  idle: number;
 };
 
 /**
@@ -47,20 +51,20 @@ export function projectPillsOf(board: {
   tasks: readonly FocusTaskInput[];
   closedLeftOut?: TaskBoard["closedLeftOut"];
 }): ProjectPills {
-  const counts = new Map<string, { waiting: number; working: number; listed: number }>();
-  let waiting = 0;
-  let working = 0;
+  const counts = new Map<
+    string,
+    { waiting: number; working: number; idle: number; listed: number }
+  >();
+  const totals = { waiting: 0, working: 0, idle: 0 };
   for (const task of board.tasks) {
     const group = nowGroupOf(task);
     if (group === null) continue;
-    const entry = counts.get(task.projectId) ?? { waiting: 0, working: 0, listed: 0 };
+    const entry = counts.get(task.projectId) ?? { waiting: 0, working: 0, idle: 0, listed: 0 };
     entry.listed += 1;
-    if (group === "waiting") {
-      entry.waiting += 1;
-      waiting += 1;
-    } else if (countsAsWorking(task)) {
-      entry.working += 1;
-      working += 1;
+    const counted = countedAs(task);
+    if (counted) {
+      entry[counted] += 1;
+      totals[counted] += 1;
     }
     counts.set(task.projectId, entry);
   }
@@ -77,8 +81,9 @@ export function projectPillsOf(board: {
       name: project.name,
       waiting: counts.get(project.id)?.waiting ?? 0,
       working: counts.get(project.id)?.working ?? 0,
+      idle: counts.get(project.id)?.idle ?? 0,
     }));
-  return { projects, waiting, working };
+  return { projects, ...totals };
 }
 
 /** The pill shows only while there is a choice: two projects or more. */

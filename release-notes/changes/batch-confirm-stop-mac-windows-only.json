@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "batch-confirm-stop-mac-windows-only",
+      "reason": "Repository CI workflow rule: after a batch confirm fails again, batch-checks.yml now stops only the Mac and Windows jobs so the Linux test and journey lanes finish. No change to the app."
+    }
+  ]
+}

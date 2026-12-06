@@ -1,0 +1,19 @@
+{
+  "entries": [
+    {
+      "id": "list-row-working-dot",
+      "kind": "improvement",
+      "area": "cards",
+      "title": "Card list rows show an orange dot while a crewmate is working",
+      "body": "In the card list, any row whose crewmate is working now shows an orange dot at its left edge, including put-aside rows and a task's own views. When a card is both unread and working, the orange dot takes the left spot while the title stays bright and bold.",
+      "picture": {
+        "dark": "list-row-working-dot-dark.webp",
+        "light": "list-row-working-dot-light.webp",
+        "alt": "The card list showing an orange dot beside rows whose crewmate is working, a blue dot beside an unread idle row, an orange dot with a bright bold title when a row is both working and unread, and an orange dot on an expanded put-aside row"
+      },
+      "docsSite": ["cards-and-decisions"],
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

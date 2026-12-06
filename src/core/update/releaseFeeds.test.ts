@@ -188,4 +188,43 @@ describe("public release feeds without cask publication", () => {
       expect(() => releaseFeedFiles(misnamed), version).toThrow("does not describe");
     }
   });
+
+  // INF-9050 part arm64-publish: public feeds carry linux.arm64 beside linux.x64.
+  it("carries linux.arm64 builds beside linux.x64 in the public builds file", () => {
+    const version = "0.8.15-alpha.1";
+    const pub = publication(version, { windows: true });
+    const arm64 = {
+      deb: { asset: `infinitary-${version}-linux-arm64.deb`, sha256 },
+      rpm: { asset: `infinitary-${version}-linux-aarch64.rpm`, sha256 },
+      appimage: { asset: `infinitary-${version}-linux-arm64.AppImage`, sha256 },
+      arch: { asset: `infinitary-alpha-bin-${version}-arm64.PKGBUILD`, sha256 },
+      nix: { asset: `infinitary-alpha-${version}-arm64.nix`, sha256 },
+    };
+    pub.publication.linux = {
+      alpha: {
+        x64: { deb: { asset: `infinitary-${version}-linux-amd64.deb`, sha256 } },
+        arm64,
+      },
+    };
+    const { files } = releaseFeedFiles(pub);
+    const parsed = parseBuilds(
+      JSON.parse(files[PUBLIC_RELEASE_NAMES.buildsFile] ?? "null"),
+      PUBLIC_RELEASE_NAMES,
+    );
+    expect(parsed?.channels.alpha?.systems.linux?.arm64?.deb?.url).toBe(
+      `${releaseSource.downloadBase}releases/v${version}/${arm64.deb.asset}`,
+    );
+    expect(parsed?.channels.alpha?.systems.linux?.arm64?.rpm?.url).toBe(
+      `${releaseSource.downloadBase}releases/v${version}/${arm64.rpm.asset}`,
+    );
+    expect(parsed?.channels.alpha?.systems.linux?.arm64?.appimage?.url).toBe(
+      `${releaseSource.downloadBase}releases/v${version}/${arm64.appimage.asset}`,
+    );
+    expect(parsed?.channels.alpha?.systems.linux?.arm64?.arch?.url).toBe(
+      `${releaseSource.downloadBase}releases/v${version}/${arm64.arch.asset}`,
+    );
+    expect(parsed?.channels.alpha?.systems.linux?.arm64?.nix?.url).toBe(
+      `${releaseSource.downloadBase}releases/v${version}/${arm64.nix.asset}`,
+    );
+  });
 });

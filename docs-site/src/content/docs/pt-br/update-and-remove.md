@@ -1,5 +1,27 @@
 ---
-source: 9d4a1acd91fab44f
+source:
+  start:
+    "78e6646d23bafc62"
+  "#when-a-new-version-is-out":
+    "d311cf916f598c83"
+  "#a-mac-copy-from-the-downloads-page":
+    "048dfa5f7ca32722"
+  "#a-mac-copy-from-homebrew":
+    "c6ad36d0920072a7"
+  "#linux":
+    "584a86dc05deeb51"
+  "#windows":
+    "87eab9a58ad7fddf"
+  "#stable-or-alpha":
+    "0f0cd436ad84740e"
+  "#your-other-computers-and-your-phone":
+    "f2fb39e7bda5cea6"
+  "#remove-infinitary":
+    "6e29f8f528dc984c"
+  "#what-deletes-your-saved-work":
+    "349e8a9a01aed78c"
+  "#reset-infinitary":
+    "a7ac295a17a2ec48"
 title: Atualizar e remover o Infinitary
 description: Como cada tipo de instalação recebe uma nova versão estável e como remover o Infinitary mantendo seu trabalho salvo.
 ---
@@ -74,6 +96,13 @@ O aviso então mostra um comando que instala a mesma versão manualmente.
 3. O Infinitary fecha, o instalador o substitui e o Infinitary abre de novo na nova versão.
 
 Se a instalação não puder terminar, nada muda e o trabalho da sua tripulação continua.
+
+## Estável ou alfa {#stable-or-alpha}
+
+Ajustes → **Geral** tem uma linha **Canal de atualização** em **Versão** em uma cópia de Mac da página de downloads, no Windows e no Linux a partir do pacote .deb ou .rpm ou de um AppImage.
+**Estável** segue as versões publicadas, e **Alfa** inclui versões antecipadas.
+Trocar de canal nunca instala uma versão mais antiga: em uma alfa mais nova que a última estável, **Estável** espera a próxima estável.
+Uma cópia do Homebrew, Arch, Omarchy ou NixOS segue o canal que o pacote dela instalou.
 
 ## Seus outros computadores e seu celular {#your-other-computers-and-your-phone}
 

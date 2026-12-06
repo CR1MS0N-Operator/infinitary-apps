@@ -4,11 +4,11 @@ import * as m from "./i18n/messages.generated";
 import { wordedCardText } from "./i18n/said";
 
 /**
- * The welcome note (FI3-1164, the captain's Approve and build;
- * docs/first-launch.md "The welcome"): a picture of the window that shows
- * one part per press, each with its words inside the picture beside the
- * thing it names, then three starters that put the start of an ask in the
- * message box. App copy, never a model's.
+ * The legacy welcome note kept for existing profiles that already saved it
+ * (FI3-1164; docs/first-launch.md "The stage greeting"): a picture of the
+ * window that shows one part per press, each with its words inside the
+ * picture beside the thing it names, then three starters that put the start
+ * of an ask in the message box. App copy, never a model's.
  *
  * Its words are catalog messages, worded in the language of whoever shows
  * them (docs/i18n.md, "Saved facts"): the record keeps the English body,
@@ -41,6 +41,15 @@ function starters() {
   ] as const;
 }
 
+/** The quieter starter under the three, for people moving from kunchenguid/firstmate. */
+function firstmateStarter() {
+  return {
+    lead: m.welcomeStarterFirstmateLead(),
+    label: m.welcomeStarterFirstmate(),
+    words: m.welcomeStarterFirstmateWords(),
+  };
+}
+
 /** The picture's own labels: its columns and the box. */
 function labels() {
   return {
@@ -53,14 +62,15 @@ function labels() {
 export const WELCOME_WORDS = english(chapterWords);
 export const WELCOME_STARTERS_LEAD = english(() => m.welcomeStartersLead());
 export const WELCOME_STARTERS = english(starters);
+export const WELCOME_FIRSTMATE_STARTER = english(firstmateStarter);
 export const WELCOME_LABELS = english(labels);
 
 /**
- * The folder starter (docs/first-launch.md, "The welcome"): on the first
- * mate's own computer its press opens the system's folder picker and adds
- * the chosen folder as a project, as Settings -> Projects adds one; a window
- * on another computer puts its words in the message box as the other
- * starters do.
+ * The folder starter on a saved welcome card (docs/first-launch.md, "The
+ * stage greeting"): on the first mate's own computer its press opens the
+ * system's folder picker and adds the chosen folder as a project, as
+ * Settings -> Projects adds one; a window on another computer puts its words
+ * in the message box as the other starters do.
  */
 export const WELCOME_FOLDER_STARTER = WELCOME_STARTERS[2];
 
@@ -73,6 +83,18 @@ export function isWelcomeFolderStarter(body: string | undefined, words: string):
   return (
     !!body?.includes(WELCOME_BODY_MARK) &&
     (words === m.welcomeStarterFolderWords() || words === WELCOME_FOLDER_STARTER.words)
+  );
+}
+
+/**
+ * Whether a starter's words from a card's body are the welcome's
+ * kunchenguid/firstmate migration starter, in the window's language or
+ * the record's English.
+ */
+export function isWelcomeFirstmateStarter(body: string | undefined, words: string): boolean {
+  return (
+    !!body?.includes(WELCOME_BODY_MARK) &&
+    (words === m.welcomeStarterFirstmateWords() || words === WELCOME_FIRSTMATE_STARTER.words)
   );
 }
 
@@ -320,13 +342,17 @@ const PRESENTATION_SCRIPT = `<script>
 </script>`;
 
 /** Each starter is a button the frame bridge carries to the message box (`data-inf-draft`). */
-const startersHtml = () => `<p>${m.welcomeStartersLead()}</p>
+const startersHtml = () => {
+  const firstmate = firstmateStarter();
+  return `<p>${m.welcomeStartersLead()}</p>
 <div style="display:flex;flex-wrap:wrap;gap:var(--space-2)">${starters()
-  .map(
-    (starter) =>
-      `<button type="button" data-inf-draft="${starter.words}">${starter.label}</button>`,
-  )
-  .join("")}</div>`;
+    .map(
+      (starter) =>
+        `<button type="button" data-inf-draft="${starter.words}">${starter.label}</button>`,
+    )
+    .join("")}</div>
+<div data-welcome-firstmate style="display:flex;align-items:center;flex-wrap:wrap;gap:var(--space-2);margin-top:var(--space-3);padding-top:var(--space-2);border-top:1px solid var(--line-1);color:var(--fg-3);font-size:var(--text-sm)"><span>${firstmate.lead}</span><button type="button" data-inf-draft="${firstmate.words}" style="color:var(--fg-2);border-color:var(--line-1)">${firstmate.label}</button></div>`;
+};
 
 /** The mark a saved welcome body carries, so a window draws it again in its own language. */
 export const WELCOME_BODY_MARK = 'data-inf-app-body="welcome"';
@@ -345,28 +371,8 @@ ${startersHtml()}`;
 /** The body the record keeps: the English one, which a window words again (`appBodyOf`). */
 export const WELCOME_BODY = english(welcomeBody);
 
-/**
- * The welcome in words, as its record keeps it: the answer its task holds
- * and the introduction the Firstmate's context carries, in English as all
- * a model reads is. The body's picture and script would cost every turn and
- * say nothing a model reads.
- */
-export const WELCOME_ANSWER = `<p>A picture of the window, one part per press, each with its words:</p>
-<ul>
-<li>The message box: ${WELCOME_WORDS.box}</li>
-<li>A card: ${WELCOME_WORDS.card}</li>
-<li>${WELCOME_LABELS.activity}, on the left: ${WELCOME_WORDS.activity}</li>
-<li>${WELCOME_LABELS.tasks}, on the right: ${WELCOME_WORDS.tasks}</li>
-</ul>
-<p>${WELCOME_STARTERS_LEAD} ${WELCOME_STARTERS.map((starter) =>
-  starter === WELCOME_FOLDER_STARTER
-    ? // i18n-exempt: the answer the record keeps, served to the first mate
-      `${starter.label} (opens the system's folder picker and adds the chosen folder as a project; a window on another computer puts “${starter.words.trim()}” in the message box)`
-    : `${starter.label} (puts “${starter.words.trim()}” in the message box)`,
-).join(", ")}.</p>`;
-
-/** The note the host presents: its title, its body, and the answer its record keeps. */
-export const WELCOME_NOTE = { title: WELCOME_TITLE, body: WELCOME_BODY, answer: WELCOME_ANSWER };
+/** The legacy welcome note shape (title and body), kept for tests of saved welcome cards. */
+export const WELCOME_NOTE = { title: WELCOME_TITLE, body: WELCOME_BODY };
 
 /**
  * A saved card body the app wrote itself, worded again in the process's

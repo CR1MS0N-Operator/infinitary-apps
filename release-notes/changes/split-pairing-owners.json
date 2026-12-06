@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "split-pairing-owners",
+      "reason": "Moves device pairing's addresses, firewall look and network following, and its SSH host-key and own-key records, into their own files to keep the file under the size warning line, with no behavior change."
+    }
+  ]
+}

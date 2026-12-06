@@ -152,7 +152,7 @@ describe("finding A: the actual background record reader", () => {
     }
   });
 
-  // INF-6716: while Settings → Usage is open its three reads run again after
+  // INF-6716: while Settings → Usage is open its reads run again after
   // every board update and model reply; on the core's thread each held the
   // window for 15 to 200 ms on a long record.
   it("answers Settings → Usage's reads in the record process, with usage the core recorded since the last read", async () => {
@@ -188,6 +188,7 @@ describe("finding A: the actual background record reader", () => {
         vi.spyOn(UsageStore.prototype, "summary"),
         vi.spyOn(UsageStore.prototype, "tasks"),
         vi.spyOn(UsageStore.prototype, "taskCosts"),
+        vi.spyOn(UsageStore.prototype, "wrappedBasis"),
       ];
       let parentTurns = 0;
       let progress: ReturnType<typeof setImmediate> | undefined;
@@ -196,10 +197,11 @@ describe("finding A: the actual background record reader", () => {
         progress = setImmediate(tick);
       };
       progress = setImmediate(tick);
-      const [summary, recent, costs] = await Promise.all([
+      const [summary, recent, costs, wrapped] = await Promise.all([
         background.summary(summaryQuery),
         background.tasks({ period: "30d", scope: "all", limit: 10 }),
         background.taskCosts({ period: "30d" }),
+        background.wrapped({ period: "30d" }),
       ]).finally(() => clearImmediate(progress));
       for (const spy of onParent) expect(spy).not.toHaveBeenCalled();
       expect(parentTurns).toBeGreaterThan(0);
@@ -214,6 +216,51 @@ describe("finding A: the actual background record reader", () => {
       expect(summary).toEqual(await here.summary(summaryQuery));
       expect(recent).toEqual(await here.tasks({ period: "30d", scope: "all", limit: 10 }));
       expect(costs).toEqual(await here.taskCosts({ period: "30d" }));
+      // Wrapped agrees with the summary it stands beside (INF-8916's plan).
+      expect(wrapped.finished).toBe(summary.finished);
+      expect(wrapped.cost).toBe(summary.total.cost);
+      expect(wrapped).toEqual(await here.wrapped({ period: "30d" }));
+    } finally {
+      now.mockRestore();
+      vi.restoreAllMocks();
+      await reader.dispose();
+      db.close();
+    }
+  });
+
+  it("orders Recent tasks by cost before the limit in the record process", async () => {
+    const dir = scratchDir("infinitary-record-usage-sort-");
+    const db = openDatabase(dir);
+    const reader = new RecordReader(forkChildProcess(entry), join(dir, "firstmate.db"));
+    const now = vi.spyOn(Date, "now").mockReturnValue(AT);
+    try {
+      let created = AT - 7_200_000;
+      const tasks = new TaskService({ db, now: () => created });
+      const usage = new UsageStore(db);
+      seedTask(tasks, { id: "expensive", title: "Build the report", status: "queued" });
+      created += 3_600_000;
+      seedTask(tasks, { id: "recent", title: "Review the report", status: "queued" });
+      usage.record({
+        taskId: "expensive",
+        usage: { input: 1000, cost: 4, costSource: "listed-prices" },
+        at: AT,
+      });
+      usage.record({
+        taskId: "recent",
+        usage: { input: 500, cost: 1, costSource: "listed-prices" },
+        at: AT,
+      });
+      const background = usageReads(usage, { view: () => ({ models: [], byName: [] }) }, reader);
+      const onParent = vi.spyOn(UsageStore.prototype, "tasks");
+      const result = await background.tasks({
+        period: "30d",
+        scope: "all",
+        limit: 1,
+        sort: "highest-cost",
+      });
+      expect(result.tasks.map((row) => row.task.title)).toEqual(["Build the report"]);
+      expect(result.matching).toBe(2);
+      expect(onParent).not.toHaveBeenCalled();
     } finally {
       now.mockRestore();
       vi.restoreAllMocks();

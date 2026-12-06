@@ -1,39 +1,12 @@
 import { workRequests } from "@shared/work";
+import { APP_TOOL_REQUESTS } from "./toolCrossing";
 import type { BoundTool, ToolOutput } from "./tools";
-
-/**
- * The work request each of the app's own crewmate tools sends its home
- * from a computer that runs work: the one place a tool's effect is read
- * from (`workRequests`, src/shared/work.ts), on this Mac as there. A tool
- * missing here is never the app's own: a shell command, a web fetch, a
- * helper agent or another tool server's tool.
- */
-export const APP_TOOL_REQUESTS = {
-  emit_card: "inf:work:card",
-  close_card: "inf:work:close-card",
-  file_followup: "inf:work:followup",
-  start_program: "inf:work:start-program",
-  note_progress: "inf:work:progress",
-  report: "inf:work:report",
-  reply: "inf:work:reply",
-  revise_required_action: "inf:work:revise-required-action",
-  tasks: "inf:work:tasks",
-  read_workflow: "inf:work:read-workflow",
-  github_read: "inf:work:github-read",
-  github_write: "inf:work:github-write",
-  prepare_change: "inf:work:prepare-change",
-  open_change: "inf:work:open-change",
-  show_merge_card: "inf:work:show-merge-card",
-  check_change: "inf:work:check-change",
-  download_artifact: "inf:work:download-artifact",
-  knowledge: "inf:work:knowledge",
-  record_knowledge: "inf:work:record-knowledge",
-} as const satisfies Record<string, keyof typeof workRequests>;
 
 /** Whether a tool is the app's own and declared a read: one the app may answer for (INF-2603). */
 export function isAppRead(toolName: string): boolean {
-  const channel = APP_TOOL_REQUESTS[toolName as keyof typeof APP_TOOL_REQUESTS];
-  return channel !== undefined && workRequests[channel].effect === "read";
+  if (!Object.hasOwn(APP_TOOL_REQUESTS, toolName)) return false;
+  const channels = APP_TOOL_REQUESTS[toolName as keyof typeof APP_TOOL_REQUESTS];
+  return channels.every((channel) => workRequests[channel].effect === "read");
 }
 
 /** One read the app answered for, by its tool and when it began. */

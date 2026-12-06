@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "batch-mac-release-split",
+      "reason": "Only repository CI workflows change: the batch routes all four Mac lanes onto the compute Macs' release_split queue while keeping MAC_QUEUES.native and contributor runs on GitHub's macos-15."
+    }
+  ]
+}

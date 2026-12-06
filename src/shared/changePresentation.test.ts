@@ -88,3 +88,26 @@ describe("an After picture's answer to what a person would call wrong", () => {
     expect(retainedPresentationMediaSchema.safeParse({ ...saved, faults: [] }).success).toBe(false);
   });
 });
+
+describe("Before and After captureHead refusals print the values the app holds (INF-9094)", () => {
+  const OTHER = "2".repeat(40);
+
+  it("prints view, picture, captureHead, base and applicability when Before captureHead differs from base", () => {
+    const input = draft({ faults: [] });
+    input.views[0]!.before[0]!.captureHead = OTHER;
+    const parsed = changePresentationDraftSchema.safeParse(input);
+    expect(parsed.success).toBe(false);
+    expect(parsed.error?.issues.map((issue) => issue.message)).toEqual([
+      `Before picture 1-select-before.png in view select was taken at ${OTHER}, and the story's base is ${BASE}. Retake it at ${BASE}, or set applicability explaining why it still applies.`,
+    ]);
+  });
+
+  it("prints view, picture, captureHead, head and applicability when After captureHead differs from head", () => {
+    const input = draft({ faults: [], captureHead: OTHER });
+    const parsed = changePresentationDraftSchema.safeParse(input);
+    expect(parsed.success).toBe(false);
+    expect(parsed.error?.issues.map((issue) => issue.message)).toEqual([
+      `After picture 1-select-after.png in view select was taken at ${OTHER}, and the story's head is ${HEAD}. Retake it at ${HEAD}, or set applicability explaining why it still applies.`,
+    ]);
+  });
+});

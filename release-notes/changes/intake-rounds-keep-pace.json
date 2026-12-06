@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "intake-rounds-keep-pace",
+      "reason": "Repo rule only: the outside intake method runs six rounds a day of up to 20 replies, gives run approvals their own budget, files an edits-checks pull request's review while its runs wait, and pages its listing reads."
+    }
+  ]
+}

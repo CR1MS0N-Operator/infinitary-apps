@@ -27,6 +27,7 @@ import {
   type UsageWorkKind,
   usageTokens,
 } from "@shared/usage";
+import type { UsageWrappedQuery } from "@shared/usageWrapped";
 import type { AppDatabase } from "./db";
 import { taskReadTable } from "./taskRecordFields";
 import { foldUsageDays, PRICED_RECORD, USAGE_DAY_SUMS } from "./usageDays";
@@ -93,6 +94,15 @@ export type UsageNames = {
   provider: (provider: string) => string;
 };
 
+/**
+ * A finished task (docs/usage.md, "Finished work"): done, not an operation,
+ * with a crewmate, started and closed. The summary, its milestones and
+ * Wrapped count by it.
+ */
+const FINISHED_TASK =
+  // i18n-exempt: SQL, never shown to a person
+  "status = 'done' AND kind <> 'operation' AND assignee IS NOT NULL AND started_at IS NOT NULL AND closed_at IS NOT NULL";
+
 /** The largest tasks a summary names, per unit. */
 const LARGEST_TASKS = 3;
 
@@ -101,6 +111,13 @@ const PERIOD_DAYS = { "7d": 7, "30d": 30 } as const;
 
 function periodStart(period: UsageQuery["period"], now: number): number | null {
   return period === "all" ? null : localDayStart(now, 1 - PERIOD_DAYS[period]);
+}
+
+/** Wrapped's periods: this calendar year from January 1, or the summary's own. */
+function wrappedStart(period: UsageWrappedQuery["period"], now: number): number | null {
+  return period === "year"
+    ? new Date(new Date(now).getFullYear(), 0, 1).getTime()
+    : periodStart(period, now);
 }
 
 /** What the summary knows of a task: how it is named, its project and its saved kind. */
@@ -175,14 +192,14 @@ export function localDate(at: number): string {
   return `${day.getFullYear()}-${pad(day.getMonth() + 1)}-${pad(day.getDate())}`;
 }
 
-function localDayStart(at: number, days = 0): number {
+export function localDayStart(at: number, days = 0): number {
   const day = new Date(at);
   day.setHours(0, 0, 0, 0);
   day.setDate(day.getDate() + days);
   return day.getTime();
 }
 
-function localDates(since: number, until: number): string[] {
+export function localDates(since: number, until: number): string[] {
   const dates: string[] = [];
   for (let day = localDayStart(since); day <= until; day = localDayStart(day, 1)) {
     dates.push(localDate(day));
@@ -235,6 +252,11 @@ export class UsageStore {
     private readonly db: AppDatabase,
     private readonly options: { folds: boolean } = { folds: true },
   ) {}
+
+  /** The connection this store reads, for the reads beside it (`usageWrapped.ts`). */
+  get database(): AppDatabase {
+    return this.db;
+  }
 
   /** Brings the daily totals up to the ledger's newest row (`foldUsageDays`). */
   fold(): void {
@@ -395,29 +417,7 @@ export class UsageStore {
     const { now, names } = options;
     const periodSince = periodStart(query.period, now);
     this.fold();
-    const groups = this.db
-      .prepare(
-        `WITH placed AS (
-           SELECT d.*,
-                  CASE WHEN d.task_id = @firstmate THEN 'firstmate'
-                       WHEN t.id IS NOT NULL THEN 'task'
-                       ELSE 'other' END AS kind,
-                  t.id AS known_task
-           FROM usage_days d
-           LEFT JOIN tasks t ON t.id = d.task_id
-           WHERE @since IS NULL OR d.day >= @since
-         )
-         SELECT day, provider, model, model_source, cost_source, kind, known_task AS task_id,
-                ${USAGE_DAY_SUMS}
-         FROM placed
-         WHERE @scope = 'all' OR kind = @scope
-         GROUP BY day, provider, model, model_source, cost_source, kind, known_task`,
-      )
-      .all({
-        firstmate: FIRSTMATE_USAGE_TASK_ID,
-        since: periodSince === null ? null : localDate(periodSince),
-        scope: query.scope,
-      }) as LedgerGroup[];
+    const groups = this.ledgerGroups(periodSince, query.scope);
 
     // All time starts on the first day anything was recorded.
     const firstDay = groups.reduce<string | null>(
@@ -483,18 +483,7 @@ export class UsageStore {
       };
     });
 
-    const finishedSince = (from: number | null) =>
-      (
-        this.db
-          .prepare(
-            `SELECT COUNT(*) AS n FROM tasks
-             WHERE status = 'done' AND kind <> 'operation'
-               AND assignee IS NOT NULL AND started_at IS NOT NULL
-               AND closed_at IS NOT NULL AND (@from IS NULL OR closed_at >= @from)`,
-          )
-          .get({ from }) as { n: number }
-      ).n;
-    const finishedEver = finishedSince(null);
+    const finishedEver = this.finishedSince(null);
     return {
       query,
       since,
@@ -508,10 +497,96 @@ export class UsageStore {
         query.scope === "all" || query.scope === "task"
           ? periodSince === null
             ? finishedEver
-            : finishedSince(periodSince)
+            : this.finishedSince(periodSince)
           : 0,
       finishedEver,
     };
+  }
+
+  /**
+   * The daily totals from `since`'s day on (every day for null), grouped by
+   * day, model and its sources, and place, over one kind of work: what the
+   * summary and Wrapped add up, in the same order, so their totals agree.
+   */
+  private ledgerGroups(since: number | null, scope: UsageQuery["scope"]): LedgerGroup[] {
+    return this.db
+      .prepare(
+        `WITH placed AS (
+           SELECT d.*,
+                  CASE WHEN d.task_id = @firstmate THEN 'firstmate'
+                       WHEN t.id IS NOT NULL THEN 'task'
+                       ELSE 'other' END AS kind,
+                  t.id AS known_task
+           FROM usage_days d
+           LEFT JOIN tasks t ON t.id = d.task_id
+           WHERE @since IS NULL OR d.day >= @since
+         )
+         SELECT day, provider, model, model_source, cost_source, kind, known_task AS task_id,
+                ${USAGE_DAY_SUMS}
+         FROM placed
+         WHERE @scope = 'all' OR kind = @scope
+         GROUP BY day, provider, model, model_source, cost_source, kind, known_task`,
+      )
+      .all({
+        firstmate: FIRSTMATE_USAGE_TASK_ID,
+        since: since === null ? null : localDate(since),
+        scope,
+      }) as LedgerGroup[];
+  }
+
+  /** Tasks finished at or after `from` (ever for null), by the summary's rule (`FINISHED_TASK`). */
+  private finishedSince(from: number | null): number {
+    return (
+      this.db
+        .prepare(
+          `SELECT COUNT(*) AS n FROM tasks
+           WHERE ${FINISHED_TASK} AND (@from IS NULL OR closed_at >= @from)`,
+        )
+        .get({ from }) as { n: number }
+    ).n;
+  }
+
+  /**
+   * What Usage's Wrapped numbers take from the ledger and the tasks
+   * (`usageWrapped.ts`), by the summary's own rules: the period's first day,
+   * the ledger's total over all work added as the summary adds it, the
+   * ledger's first day, and when each task finished in the period closed.
+   */
+  wrappedBasis(
+    query: UsageWrappedQuery,
+    now: number,
+  ): {
+    since: number | null;
+    total: UsageAmount;
+    ledgerDays: { first: string | null; last: string | null };
+    closes: number[];
+  } {
+    this.fold();
+    const since = wrappedStart(query.period, now);
+    const total = addUsageAmounts(this.ledgerGroups(since, "all").map(amountOf));
+    // One subquery per end, so each reads an end of the day index instead of
+    // walking it; all time reads from the empty day, before every date.
+    const ledgerDays = this.db
+      .prepare(
+        // i18n-exempt: SQL, never shown to a person
+        `SELECT (SELECT MIN(day) FROM usage_days WHERE day >= @from) AS first,
+                (SELECT MAX(day) FROM usage_days WHERE day >= @from) AS last`,
+      )
+      .get({ from: since === null ? "" : localDate(since) }) as {
+      first: string | null;
+      last: string | null;
+    };
+    const closes = (
+      this.db
+        .prepare(
+          // i18n-exempt: SQL, never shown to a person
+          `SELECT closed_at FROM tasks
+           WHERE ${FINISHED_TASK} AND (@from IS NULL OR closed_at >= @from)
+           ORDER BY closed_at`,
+        )
+        .all({ from: since }) as { closed_at: number }[]
+    ).map((row) => row.closed_at);
+    return { since, total, ledgerDays, closes };
   }
 
   private taskFactsOf(groups: readonly LedgerGroup[]): Map<string, TaskFacts> {
@@ -564,10 +639,9 @@ export class UsageStore {
 
   /**
    * Settings → Usage's recent tasks (docs/usage.md): every task with
-   * recorded usage in the period and work, newest created first, the first
-   * `limit` of them with their usage in the period and how much of each
-   * category was reported. Ties on the moment break by task id, so a longer
-   * read lists a shorter one's tasks first, in the same order.
+   * recorded usage in the period and work, ordered before the limit by creation
+   * time or known estimated cost. Creation time and task id break cost ties so
+   * a longer read keeps a shorter one's tasks in the same order.
    */
   tasks(query: UsageTasksQuery, options: { now: number }): UsageTasks {
     if (query.scope !== "all" && query.scope !== "task") return { query, tasks: [], matching: 0 };
@@ -589,6 +663,7 @@ export class UsageStore {
       .get(params) as { matching: number };
     const rows = this.db
       .prepare(
+        // i18n-exempt: SQL, never shown to a person
         `WITH ${recorded},
          summed AS (
            SELECT task_id,
@@ -600,7 +675,7 @@ export class UsageStore {
          FROM summed
          JOIN tasks t ON t.id = summed.task_id
          LEFT JOIN projects p ON p.id = t.project_id
-         ORDER BY t.created_at DESC, t.id DESC
+         ORDER BY ${query.sort === "highest-cost" ? "summed.cost DESC, " : ""}t.created_at DESC, t.id DESC
          LIMIT @limit`,
       )
       .all(params) as (AmountRow & {

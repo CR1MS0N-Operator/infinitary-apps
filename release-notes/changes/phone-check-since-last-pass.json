@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "phone-check-since-last-pass",
+      "reason": "CI only: a phone check requested after a pass finds that pass itself and reads only the words and test edits made since it; nothing in the app changes."
+    }
+  ]
+}

@@ -1,5 +1,21 @@
 ---
-source: b6464187ed8488d0
+source:
+  start:
+    "63f61c5cb7a186c3"
+  "#1-say-what-you-want":
+    "b50c11d9c34edf40"
+  "#2-your-first-mate-takes-it":
+    "d40fcd89239331ef"
+  "#3-a-crewmate-does-the-work":
+    "31988a501bd6d2c6"
+  "#4-the-merge-card":
+    "e2cebaa298c2fa5b"
+  "#5-merge-it":
+    "6f767099af980a34"
+  "#6-after-the-merge":
+    "77229c584df7e6f0"
+  "#merging-without-asking":
+    "9370703c65490bd4"
 title: 最初のタスク
 description: 頼みたいことを入力してから変更をマージするまで、1 つのタスクの流れをたどります。
 ---
@@ -80,7 +96,7 @@ description: 頼みたいことを入力してから変更をマージするま�
 タスクは閉じて、タスクの「完了」に移ります。
 タスクの記録には、頼んだこと、変わったこと、根拠、あなたが決めたことが残ります。
 
-マージ後にあなたにしかできない作業が必要な場合は、マージカードの上部の「マージ後、次の作業が必要です…」の下にそのことが書かれています。
+マージ後にあなたにしかできない作業が必要な場合は、マージカードの変更の説明の後にある「マージ後、次の作業が必要です…」の下にそのことが書かれています。
 [カードと判断](/ja/cards-and-decisions/)を参照してください。
 
 ## 確認せずにマージする {#merging-without-asking}

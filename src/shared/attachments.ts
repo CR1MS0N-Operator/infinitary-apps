@@ -15,6 +15,8 @@ import { cutText } from "./textCut.ts";
 
 /** Each attachment's size cap, before base64. */
 export const ATTACHMENT_MAX_BYTES = 5 * 1024 * 1024;
+/** The largest file a message may carry by reference (1 GB, matching `HANDOVER_FILE_BYTES`). */
+export const REFERENCED_FILE_MAX_BYTES = 1024 * 1024 * 1024;
 /** How many leading bytes classify a file. */
 export const ATTACHMENT_HEAD_BYTES = 8192;
 /** The most files one picker answer carries; the rest are not read. */
@@ -111,6 +113,25 @@ export function attachmentWords(refs: readonly { name: string }[]): string {
   return `${refs.length === 1 ? "1 picture" : `${refs.length} pictures`}: ${names}`;
 }
 
+/** Whether a path contains ASCII control characters (0x00-0x1f or 0x7f). */
+export function hasControlChars(value: string): boolean {
+  for (let i = 0; i < value.length; i++) {
+    const code = value.charCodeAt(i);
+    if (code < 0x20 || code === 0x7f) return true;
+  }
+  return false;
+}
+
+/** Strips ASCII control characters from a path for safe single-line model text. */
+export function stripControlChars(value: string): string {
+  return Array.from(value)
+    .filter((ch) => {
+      const code = ch.codePointAt(0) ?? 0;
+      return code >= 0x20 && code !== 0x7f;
+    })
+    .join("");
+}
+
 /** A name safe to show and to put in a file name: its last segment, no controls, bounded. */
 export function safeDisplayName(raw: string, fallback = "file"): string {
   const last = raw.split(/[\\/]/).filter(Boolean).pop() ?? "";
@@ -152,7 +173,7 @@ export function pathInsertion(
   return `${lead}${paths.join("\n")}${tail}`;
 }
 
-/** A picture or text file the message owns a copy of (`src/core/attachments.ts`). */
+/** A picture or file the message owns a copy of (`src/core/attachments.ts`). */
 export const attachmentRefSchema = z.strictObject({
   id: z.string().min(1).max(64),
   kind: z.enum(["image"]),
@@ -165,9 +186,56 @@ export const attachmentRefSchema = z.strictObject({
 });
 export type AttachmentRef = z.infer<typeof attachmentRefSchema>;
 
+/** A non-text or >5 MB text file the message owns a copy of, or a >25 MB file referenced on its computer (`src/core/attachments.ts`). */
+export const keptFileRefSchema = z.discriminatedUnion("kind", [
+  z.strictObject({
+    kind: z.literal("file"),
+    name: z.string().max(120),
+    path: z.string().min(1).max(4096),
+    bytes: z.number().int().nonnegative(),
+    sha256: z.string().length(64),
+  }),
+  z.strictObject({
+    kind: z.literal("reference"),
+    name: z.string().max(120),
+    path: z
+      .string()
+      .min(1)
+      .max(4096)
+      .refine((value) => !hasControlChars(value)),
+    bytes: z.number().int().positive().max(REFERENCED_FILE_MAX_BYTES),
+    sha256: z.string().length(64),
+    /** Display name of the computer where the file stays (e.g. "home" or a paired computer's name). */
+    computer: z.string().min(1).max(128),
+    /** Machine id (`local` or paired device id) of the computer where the file stays. */
+    computerId: z.string().min(1).max(128).optional(),
+  }),
+]);
+export type KeptFileRef = z.infer<typeof keptFileRefSchema>;
+
+/** A non-text or >5 MB text file held as a chip in the composer until send (never persisted). */
+export type AttachedFile = {
+  id: string;
+  name: string;
+  bytes: number;
+  /** Base64 without data: prefix; empty when `reference` is true. */
+  data: string;
+  /** Local path on disk (never sent over IPC for kept files; sent for reference files). */
+  path?: string;
+  /** True when the file stays on its computer (>25 MB up to 1 GB, or over the 25 MB kept budget). */
+  reference?: true;
+  /** Streaming sha256 of the file on disk, recorded at intake for reference files. */
+  sha256?: string;
+};
+
 /** What the host answers about a dropped File's place on disk. */
 export const droppedPathSchema = z.discriminatedUnion("kind", [
-  z.object({ kind: z.literal("regular"), path: z.string().min(1).max(4096) }),
+  z.object({
+    kind: z.literal("regular"),
+    path: z.string().min(1).max(4096),
+    bytes: z.number().int().nonnegative().optional(),
+    sha256: z.string().length(64).optional(),
+  }),
   z.object({ kind: z.literal("no-path") }),
   /** A folder, with its path: the main message box offers it as a project (docs/composer.md, "Files"). */
   z.object({ kind: z.literal("folder"), path: z.string().min(1).max(4096).optional() }),
@@ -189,13 +257,30 @@ export const chosenFileSchema = z.discriminatedUnion("kind", [
     name: z.string().max(120),
     data: z.instanceof(Uint8Array),
   }),
-  /** An unsupported format: only its path comes back, for the composer to type. */
+  /** A non-text file, or text over 5 MB / not strict UTF-8, up to 25 MB: carried as a chip. */
+  z.object({
+    kind: z.literal("file"),
+    name: z.string().max(120),
+    data: z.instanceof(Uint8Array),
+    path: z.string().min(1).max(4096).optional(),
+  }),
+  /** A non-picture file over 25 MB up to 1 GB: stays on its computer and is copied later by reference. */
+  z.object({
+    kind: z.literal("reference"),
+    name: z.string().max(120),
+    path: z.string().min(1).max(4096),
+    bytes: z.number().int().positive().max(REFERENCED_FILE_MAX_BYTES),
+    sha256: z.string().length(64),
+  }),
+  /** A non-picture file over 1 GB: too large for a crewmate to copy. */
+  z.object({ kind: z.literal("over-limit"), name: z.string().max(120) }),
+  /** Legacy unsupported path fallback. */
   z.object({
     kind: z.literal("unsupported"),
     name: z.string().max(120),
     path: z.string().min(1).max(4096),
   }),
-  z.object({ kind: z.literal("too-big"), name: z.string().max(120), image: z.boolean() }),
+  z.object({ kind: z.literal("too-big"), name: z.string().max(120) }),
   z.object({ kind: z.literal("folder"), name: z.string().max(120) }),
   z.object({ kind: z.literal("shortcut"), name: z.string().max(120) }),
   z.object({ kind: z.literal("unreadable"), name: z.string().max(120) }),
@@ -261,9 +346,9 @@ export function sentPicturesOf(
 }
 
 /**
- * One text file the captain sent with a line, pasted or dropped (docs/composer.md,
- * "Files you sent"), as a view reads it: its name and size, never where its copy
- * lives or the preview the first mate read of it.
+ * One file the captain sent with a line, pasted or dropped (docs/composer.md,
+ * "Files you sent"), text or any other format, as a view reads it: its name
+ * and size, never where its copy lives or the preview the first mate read of it.
  */
 export const sentFileSchema = z.object({
   name: z.string().max(120),
@@ -273,7 +358,7 @@ export const sentFileSchema = z.object({
 });
 export type SentFile = z.infer<typeof sentFileSchema>;
 
-/** The text files one line sent, in order. */
+/** The files one line sent, in order. */
 export const sentFilesSchema = z.array(sentFileSchema).min(1);
 
 /**

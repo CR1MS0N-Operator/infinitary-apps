@@ -1,5 +1,5 @@
 import type { DropTaskReview } from "@shared/cards";
-import type { Said } from "@shared/i18n/said";
+import { type Said, said, saidLine } from "@shared/i18n/said";
 import type { TASK_CARD_VIA } from "@shared/provenance";
 import type { Reasoning } from "@shared/reasoning";
 import {
@@ -29,9 +29,26 @@ import {
 import { isUnstartedWork } from "@shared/tasks";
 import type { TaskEventActor } from "../storage/taskEventStore";
 import type { TaskGate, TaskRecord } from "../storage/taskRecords";
-import { TaskGraphRefusal } from "./taskGraph";
+import { START_AGAIN_KEY, TaskGraphRefusal } from "./taskGraph";
 import { TaskService } from "./taskService";
 import { keyOrId, type TaskWriter } from "./taskWriter";
+
+/** Who gave a task's first start a go that outlasts a wait (`TaskStarts.recordGo`). */
+export type StartGo = "captain" | "firstmate" | "as-is";
+/** The folded line of the captain's queue, whose go waits for the task's waits to end. */
+export const QUEUED_GO_LINE = saidLine(said("recordGoQueued"));
+/** The folded line of a requested first start that ended short of its claim, by who asked. */
+export const REQUESTED_GO_LINES = {
+  captain: saidLine(said("recordGoCaptain")),
+  firstmate: saidLine(said("recordGoFirstmate")),
+} as const;
+/**
+ * The ref every go carries, so one indexed read finds it: the captain's
+ * queue's line, a requested start's line when it ended short of its claim,
+ * the start as is, and a claim's starting line, since a claim follows only
+ * a go.
+ */
+const START_GO_REF = "start-go";
 
 /** The record's status line when a start whose outcome is unknown goes back to the queue. */
 export const UNCONFIRMED_START_RETURNED = "returned to the queue - the start was not confirmed";
@@ -151,7 +168,7 @@ export class TaskStarts {
         actor: input.actor,
         news: true,
         data: {
-          startAgain: fresh.key,
+          [START_AGAIN_KEY]: fresh.key,
           ...(input.via ? { via: input.via } : {}),
           ...(input.panel ? { panel: input.panel } : {}),
         },
@@ -491,6 +508,43 @@ export class TaskStarts {
     run();
   }
 
+  /**
+   * The go a task's first start rests on (docs/task-graph.md, "A queued
+   * task's go"): the captain's Start or queue, the first mate's start, or
+   * the start as is that stood in for the first mate. It is one line on the
+   * timeline, kept across a quit, so a start that went on to wait for room,
+   * a computer, a sign-in or a quota reset never asks for another. Only the
+   * first go is written; `news` lines reach Activity, the rest fold.
+   */
+  recordGo(id: string, go: StartGo, line: { text: string; said?: Said }, news: boolean): void {
+    const run = this.writer.write(() => {
+      const record = this.writer.store.get(id);
+      if (record?.kind !== "work" || this.hadGo(id)) return;
+      const at = this.writer.now();
+      this.writer.patch(id, { updatedAt: at });
+      this.writer.addEvent({
+        taskId: id,
+        at,
+        actor: "host",
+        kind: "note",
+        text: line.text,
+        ref: START_GO_REF,
+        data: { startGo: go, news, ...(line.said ? { said: line.said } : {}) },
+        feed: false,
+      });
+    });
+    run();
+  }
+
+  /** Whether a go for the task's first start is on its timeline (`recordGo`). */
+  hadGo(id: string): boolean {
+    const events = this.writer.events;
+    return (
+      events.latestAtForRef(id, "note", START_GO_REF) !== undefined ||
+      events.latestAtForRef(id, "status", START_GO_REF) !== undefined
+    );
+  }
+
   /** The attempt is claimed, refused, or no longer the thing the board should preview. */
   clearStartAttempt(id: string): void {
     if (!this.startAttempts.has(id)) return;
@@ -608,6 +662,67 @@ export class TaskStarts {
     run();
   }
 
+  /**
+   * A start on a task assigned to the first mate (`WorkShape.doer`;
+   * docs/task-graph.md, "A task assigned to the first mate"): it is handed
+   * to the first mate. As a program's run, the task stays open, since no
+   * crewmate holds it, and its hand-off is one event on its timeline -
+   * never startedAt, which draws the Crewmate tab, nor active, which every
+   * surface draws as a crewmate at work. It goes back on request, so the
+   * ready sweep does not hand it again. False when it is no longer open
+   * work or was handed already, so a second start hands nothing.
+   */
+  handToFirstmate(
+    id: string,
+    actor: "captain" | "firstmate" | "host",
+    from?: typeof TASK_CARD_VIA,
+    panel?: string,
+  ): boolean {
+    const run = this.writer.write(() => {
+      const record = this.writer.mustGet(id);
+      this.startAttempts.delete(id);
+      if (record.status !== "open" || record.kind !== "work") return false;
+      if (this.handedToFirstmate(id)) {
+        // A start that set it to start on its own first, such as a drag to
+        // Queued, goes back on request, or every ready sweep would read it
+        // as ready and hand nothing.
+        if (record.startPolicy === "when-ready")
+          this.writer.patch(id, { startPolicy: "on-request", updatedAt: this.writer.now() });
+        return false;
+      }
+      const at = this.writer.now();
+      const line = saidLine(said("feedHandedToFirstmate"));
+      this.writer.patch(id, {
+        startPolicy: "on-request",
+        gate: null,
+        startNotice: null,
+        updatedAt: at,
+      });
+      this.writer.addEvent({
+        taskId: id,
+        at,
+        actor,
+        kind: "status",
+        text: line.text,
+        data: {
+          said: line.said,
+          handedToFirstmate: true,
+          journal: true,
+          ...(from ? { via: from, ...(panel ? { panel } : {}) } : {}),
+        },
+      });
+      return true;
+    });
+    return run();
+  }
+
+  /** Whether this task was handed to the first mate (`handToFirstmate`), by a start or its filing. */
+  handedToFirstmate(id: string): boolean {
+    // Every wait chain and standing-list pass asks this (`TaskGraph.awaitsStart`),
+    // so it seeks the one event in SQLite rather than decoding the timeline.
+    return this.writer.events.hasEventWith(id, "status", "handedToFirstmate", 1);
+  }
+
   claimForDispatch(
     id: string,
     from?: typeof TASK_CARD_VIA,
@@ -635,6 +750,7 @@ export class TaskStarts {
         actor: from ? "captain" : "host",
         kind: "status",
         text: "starting",
+        ref: START_GO_REF,
         ...(from ? { data: { via: from, ...(panel ? { panel } : {}) } } : {}),
       });
       return true;

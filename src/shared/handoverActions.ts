@@ -4,6 +4,8 @@ import { offersAddressChange, offersHomeMove, offersStandby } from "./deviceActs
 import { COMPUTER, HERE, HOME } from "./deviceNames";
 import { GITHUB_HOST } from "./deviceSetup";
 import { type DeviceView, deviceRunsWork, deviceWords } from "./devices";
+import { inLanguage } from "./i18n/current.ts";
+import { SOURCE_LANGUAGE } from "./i18n/languages.ts";
 import * as m from "./i18n/messages.generated.ts";
 import { KEPT_ITEM_PREFIX, type KeptJobsView } from "./keptJobs";
 import { SECRET_COPY_SECONDS, SECRET_ROW_ITEM, SECRETS_AREAS, SECRETS_WORDS } from "./secrets";
@@ -348,7 +350,7 @@ export const handoverLines = {
           ? [m.settingsSecretsRowOfferSays({ seconds: String(SECRET_COPY_SECONDS) })]
           : [
               SECRETS_PAGE_SAYS[page as (typeof SECRETS_PAGES)[number]],
-              `It opens in Settings → Secrets, under ${SECRETS_WORDS.management}. What you do there stays yours.`,
+              `It opens in Settings → Secrets, under ${inLanguage(SOURCE_LANGUAGE, () => SECRETS_WORDS.management)}. What you do there stays yours.`,
             ],
         label: "Open Secrets",
         decline: "Not now",

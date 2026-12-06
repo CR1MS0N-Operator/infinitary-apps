@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "split-integrations-connection-names",
+      "reason": "The integration service delegates connection name reservations and repair to a separate module without changing behavior."
+    }
+  ]
+}

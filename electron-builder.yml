@@ -83,7 +83,7 @@ extraResources:
     to: licenses/claude-agent-sdk-LICENSE.md
   - from: vendor/load-bin
     to: load-bin
-    filter: [infinitary-load-supervisor]
+    filter: [infinitary-load-supervisor, infinitary-fseventsd-restart]
   - from: packaging/app-update.yml
     to: app-update.yml
   - from: packaging/generated/self-source
@@ -131,8 +131,16 @@ mac:
   category: public.app-category.developer-tools
   # onnxruntime-node carries every platform's build; each system's package
   # ships only its own (Apple silicon here: the package ships no Intel
-  # build). electron-builder adds a system's `files` to the list above.
+  # build). electron-builder adds a system's `!` patterns to the list above
+  # for node_modules, but a system's list is also the main rule for the
+  # rest of the project folder, and one of `!` patterns alone copies the
+  # whole checkout into app.asar. So each system's list repeats the list
+  # above's first four lines (tests/packaged-files.test.ts).
   files:
+    - out/**/*
+    - package.json
+    - "!**/*.map"
+    - "!**/*.md"
     - "!node_modules/onnxruntime-node/bin/napi-v6/{linux,win32}/**"
   # Apple's iconutil icns of packaging/build/icon.png, the 1024px transparent
   # png with an inset, rounded body rendered from the design skill's
@@ -154,6 +162,7 @@ mac:
     - ja
     - ko
     - pt_BR
+    - vi
     - zh_CN
     - zh_TW
   target:

@@ -1,5 +1,7 @@
 {
   "composerContinueWriting": "계속 쓰기",
+  "composerFileOver1gb": "이 파일은 1 GB를 초과합니다. 크루메이트가 복사할 수 있는 최대 크기입니다.",
+  "composerFilesBudget": "메시지 하나에는 파일을 합쳐서 {max}MB까지 담을 수 있어요.",
   "composerFolderNotProject": "이 폴더를 프로젝트로 추가할 수 없어요.",
   "composerFolderProject": "이 폴더는 이미 내 프로젝트예요.",
   "composerHintFeedback": "{command}: Infinitary 제작자에게 문제나 아이디어를 알립니다",

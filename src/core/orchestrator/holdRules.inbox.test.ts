@@ -158,7 +158,7 @@ describe("a hold a connected source's event ends (INF-5145 part 2)", () => {
       tasks: () => tasks.list(),
       kept: () => integrations.kept(),
       legacy: () => integrations.legacyCalls(),
-      claudeConfigDir: () => join(root, "claude"),
+      claudeConfigDirs: () => [join(root, "claude")],
       firstmateClaudeSessions: () => [],
       conversations: { busy: () => false, release: async () => true, held: () => false },
       placed: async () => "gone",

@@ -1,5 +1,6 @@
 import { TAG_CHECK_WEEK_DAYS, type TagCheckReach } from "@shared/tagCheck";
 import type { AppDatabase } from "./db";
+import { indexedBy } from "./indexReadiness";
 
 /**
  * What the decision model has left to judge (docs/task-tags.md, "Automatic
@@ -74,7 +75,7 @@ export class TagWork {
       .prepare(
         // i18n-exempt: SQL, never shown to a person
         `SELECT task_id, tag_id FROM (
-           SELECT t.id AS task_id, p.id AS tag_id, t.created_at AS created_at FROM tasks t INDEXED BY tasks_created_at
+           SELECT t.id AS task_id, p.id AS tag_id, t.created_at AS created_at FROM tasks t ${indexedBy(this.db, "tasks_created_at")}
            JOIN project_tags p ON p.project_id = t.project_id
            LEFT JOIN task_tags x ON x.task_id = t.id AND x.tag_id = p.id
            WHERE t.created_at > @since AND t.created_at >= p.created_at AND x.task_id IS NULL

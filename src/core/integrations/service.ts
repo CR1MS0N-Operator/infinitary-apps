@@ -6,13 +6,13 @@ import {
   type IntegrationApprovalChoice,
   type IntegrationKind,
   type IntegrationPlacesView,
+  type IntegrationRule,
   type IntegrationSettingsPatch,
   type IntegrationSignInConsent,
   type IntegrationsView,
   type IntegrationView,
   integrationIdSchema,
   integrationKindSchema,
-  integrationNameSchema,
   integrationNoticeRefusal,
   integrationRenameWords,
   integrationRule,
@@ -22,6 +22,7 @@ import type { PanelIntegrationUse } from "@shared/personal/contracts";
 import { undeclaredIntegrationMessage } from "@shared/personal/manifest";
 import type { KeptOutsideData } from "@shared/savedOutsideData";
 import type { WriteAskOutcome } from "@shared/writeAsk";
+import { zodRefusal } from "@shared/zodRefusal";
 import type { LegacyCalls } from "../storage/outsideDataScrub";
 import { APP_EVENTS, appEventSource } from "./appEvents";
 import { AHEAD_WORDS, type AheadAnswer, askAhead } from "./askAhead";
@@ -29,19 +30,19 @@ import type { IntegrationAskSent, IntegrationAskTaken } from "./askStore";
 import {
   type IntegrationActionSpec,
   type IntegrationAnswer,
-  type IntegrationBinding,
   type IntegrationCaller,
   type IntegrationConfirmed,
-  type IntegrationConnection,
   type IntegrationLook,
   IntegrationOutcomeUnknown,
   type PanelCaller,
 } from "./binding";
+import { IntegrationConnectionNames, type IntegrationRow as Row } from "./connectionNames";
 import { checkGrant, commandRevision, reconcileRows, replaceCommand } from "./connectionRows";
 import { eventShown, eventView } from "./eventViews";
 import { undeletableWords } from "./firstmateWithheld";
-import { type AskedCall, confirmAgain, keepAsk, keepConfirm } from "./keptAsks";
+import { type AskedCall, confirmAgain, keepAsk, keepConfirm, withRan } from "./keptAsks";
 import { FIRSTMATE_READER } from "./outsideReads";
+import { IntegrationPlaceKeeps } from "./placeKeeps";
 import {
   READER_INTEGRATION_ANSWER_MAX,
   READER_INTEGRATION_FENCE,
@@ -66,6 +67,7 @@ import {
   NO_LASTING_YES,
   PLACE_TOO_LONG,
   scopeOf,
+  signatureHolds,
   type YesRow,
 } from "./yeses";
 
@@ -92,29 +94,18 @@ function yesRow(row: Row): YesRow {
   return { id: row.connection.id, ref: row.ref, actions: row.connection.actions };
 }
 
-/**
- * A connection with its kind's binding, its settings and its reference:
- * which connection its id stands for now ("Which connection").
- */
-type Row = {
-  binding: IntegrationBinding;
-  connection: IntegrationConnection;
-  settings: IntegrationSettings;
-  ref: string;
-};
-
 /** A placed call (`IntegrationsService.insideJob`) with its connection and action as checked again. */
 type Placed = PlacedCall & { row: Row; view: IntegrationView; spec: IntegrationActionSpec };
 
 /** A connection's reference as `reconcileRows` gives it. */
 const CONNECTION_REF = /^c-[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 
-/** What holds a name now (`IntegrationsService.holder`). */
-type Holder =
-  | { row: Row }
-  | { claim: IntegrationKind }
-  | { reserved: string; signedOut: boolean }
-  | { app: string };
+/**
+ * How long a sign-in waits for the person's browser to come back before it
+ * ends on its own. `integrationsSignInTimedOut` names the 15 minutes in
+ * every language, so the two change together.
+ */
+export const SIGN_IN_WAIT_MS = 15 * 60_000;
 
 /** A fence's random value: 64 bits, which nobody who wrote the fenced words could guess. */
 const FENCE_VALUE_BYTES = 8;
@@ -126,22 +117,27 @@ export const NOT_NOW_WHY = "The captain chose Not now. Nothing ran.";
 export class IntegrationsService {
   /** The sign-in waiting for the person's browser, at most one at a time. */
   private signingIn: AbortController | undefined;
-  /** The page that sign-in opened, when its kind says (an MCP server's), and how to open it again. */
-  private signInPage: { name: string; page: string; again: () => Promise<void> } | undefined;
   /**
-   * Names and ids an addition or a sign-in holds while it waits for the
-   * place (docs/integrations.md, "Names"), by their compared form: another
-   * addition, sign-in or rename cannot take one before it is published or
-   * let go (INF-948).
+   * That sign-in's attempt, which Cancel and Open the page again may name so
+   * they act on it alone: the window's own for an MCP server it adds, since
+   * another window or a retry may start one for the same name meanwhile.
    */
-  private readonly claims = new Map<string, { kind: IntegrationKind; by: symbol }>();
+  private signingInAttempt: string | undefined;
+  /** The page that sign-in opened, when its kind says (an MCP server's), and how to open it again. */
+  private signInPage:
+    | { name: string; attempt: string; page: string; again: () => Promise<void> }
+    | undefined;
   /** `withholdFromFirstmateWhile`; until named, the first mate's conversation is one deletion reaches. */
   private firstmateUndeletable: () => boolean = () => false;
 
   private readonly yeses: IntegrationYeses;
+  private readonly names: IntegrationConnectionNames;
+  private readonly keeps: IntegrationPlaceKeeps;
 
   constructor(private readonly options: IntegrationsServiceOptions) {
     this.yeses = new IntegrationYeses(options.store, options.asks, options.now ?? Date.now);
+    this.keeps = new IntegrationPlaceKeeps(options.store, options.now ?? Date.now);
+    this.names = new IntegrationConnectionNames(options.bindings, options.store, () => this.rows());
   }
 
   /**
@@ -174,7 +170,13 @@ export class IntegrationsService {
         events: source.events.map(eventView),
       })),
       ...(this.signInPage
-        ? { signingIn: { name: this.signInPage.name, page: this.signInPage.page } }
+        ? {
+            signingIn: {
+              name: this.signInPage.name,
+              attempt: this.signInPage.attempt,
+              page: this.signInPage.page,
+            },
+          }
         : {}),
     };
   }
@@ -260,7 +262,7 @@ export class IntegrationsService {
           name: spec.name,
           effect: spec.effect,
           rule: integrationRule(this.allowed(row, spec), enabled),
-          description: spec.description,
+          description: spec.offers ? `${spec.description} ${spec.offers}` : spec.description,
           input: spec.schema ?? spec.input.toJSONSchema(),
         };
       }),
@@ -307,7 +309,7 @@ export class IntegrationsService {
     return {
       integration: row.connection.id,
       connection: row.ref,
-      name: this.rowName(row),
+      name: this.names.rowName(row),
       event: spec.name,
       label: spec.label,
       every: spec.every,
@@ -316,6 +318,7 @@ export class IntegrationsService {
       ...(spec.checkFilter ? { checkFilter: spec.checkFilter } : {}),
       ...(spec.atOnce ? { atOnce: true } : {}),
       ...(row.settings.paused ? { paused: true } : {}),
+      ...(this.withheldFromFirstmate(row) ? { withheldFromFirstmate: true as const } : {}),
     };
   }
 
@@ -354,7 +357,8 @@ export class IntegrationsService {
           ...this.asked(caller, at.row, at.view.name, at.spec, parsed),
           reason: caller.kind === "panel" ? this.panelUse(caller.panel, row)?.why : reason,
         },
-        answer.confirm,
+        // No card of the app's own came before this call (INF-9048).
+        { ...answer.confirm, unasked: true },
         this.options.asks,
       );
     this.panelRead(caller, row, view.name, action, answer.refused ? answer.text : null);
@@ -459,7 +463,7 @@ export class IntegrationsService {
       await row.binding.prepare?.(row.connection.id);
     } catch (error) {
       const text = this.redact(String(error));
-      this.panelRead(caller, row, this.rowName(row), action, text);
+      this.panelRead(caller, row, this.names.rowName(row), action, text);
       return { text, refused: "refused" };
     }
     row = this.find(name);
@@ -483,12 +487,11 @@ export class IntegrationsService {
         refused: "refused",
       };
     if (spec.unavailable) return { text: spec.unavailable, refused: "refused" };
-    const parsed = spec.input.safeParse(input ?? {});
+    const inputValue = input ?? {};
+    const parsed = spec.input.safeParse(inputValue);
     if (!parsed.success)
       return {
-        text: `That input does not fit ${view.name}'s ${spec.name}: ${parsed.error.issues
-          .map((issue) => `${issue.path.join(".") || "input"}: ${issue.message}`)
-          .join("; ")}.`,
+        text: `That input does not fit ${view.name}'s ${spec.name}: ${zodRefusal(parsed.error, { input: inputValue, root: "input" })}`,
         refused: "invalid",
       };
     const noFile = this.fileRefusal(caller, view.name, spec);
@@ -572,7 +575,8 @@ export class IntegrationsService {
       return { ok: false, call: "", place: "", outcome: { kind: "refused", why } };
     }
     const ask = taken.ask;
-    const done = (outcome: WriteAskOutcome, answer?: string): IntegrationAskSent => {
+    const done = (outcome: WriteAskOutcome, answer?: string, told = false): IntegrationAskSent => {
+      if (!told) outcome = withRan(ask, outcome);
       asks?.record(taskId, ask.id, outcome);
       return {
         ok: outcome.kind === "ran" || outcome.kind === "allowed",
@@ -634,7 +638,7 @@ export class IntegrationsService {
     if (!spec || row.settings.off?.includes(spec.name))
       return done({ kind: "refused", why: `${view.name}'s action ${ask.action} is off` });
     const signature = ask.ahead?.signature ?? ask.signature;
-    if (!signature || signature !== actionSignature(spec))
+    if (!signature || !signatureHolds(spec, signature))
       return done({
         kind: "refused",
         why: "The action changed since it was asked; call again with a reason.",
@@ -672,7 +676,10 @@ export class IntegrationsService {
       if (!this.yeses.keepPlace(row.ref, spec, scope, ask.card ?? `integration-ask-${ask.id}`))
         return done({ kind: "refused", why: PLACE_TOO_LONG });
       this.changed();
-    } else if (choice === "always") this.grant(row, spec, true);
+    } else if (choice === "always") {
+      this.grant(row, spec, true);
+      this.options.ruleChanged?.();
+    }
     // Allow for the rest of this task is kept before the call runs, as Always allow is.
     const allowance =
       choice === "task" && caller.kind === "task"
@@ -683,6 +690,8 @@ export class IntegrationsService {
       ask.confirm && picked !== undefined
         ? { state: ask.confirm.state, choice: picked }
         : undefined;
+    // An Always choice is kept as it leaves for the place, whatever the call then answers (INF-9048).
+    if (picked !== undefined && this.keeps.keep(row.ref, ask, picked)) this.changed();
     const { answer, unknown } = await this.run(
       row,
       view.name,
@@ -693,10 +702,12 @@ export class IntegrationsService {
     );
     if (answer.confirm) {
       const now = (this.options.now ?? Date.now)();
-      const sent = done({
-        kind: "refused",
-        ...confirmAgain(this.options.asks, taskId, ask, answer.confirm, now),
-      });
+      // confirmAgain's words name what ran, for the answered ask and the new one alike.
+      const sent = done(
+        { kind: "refused", ...confirmAgain(this.options.asks, taskId, ask, answer.confirm, now) },
+        undefined,
+        true,
+      );
       return allowance ? { ...sent, allowance } : sent;
     }
     const sent = unknown
@@ -970,7 +981,12 @@ Do not repeat this call; read ${name} to check what happened first.`
         if (unnamed) return unnamed;
         const read = (failure: string | null) =>
           panel.reads?.(
-            { kind: "event", integration: row.connection.id, place: this.rowName(row), event },
+            {
+              kind: "event",
+              integration: row.connection.id,
+              place: this.names.rowName(row),
+              event,
+            },
             failure,
             (row.connection.events?.find((spec) => spec.name === event)?.every ?? 0) * 60_000,
           );
@@ -1022,6 +1038,17 @@ Do not repeat this call; read ${name} to check what happened first.`
     this.changed();
   }
 
+  /**
+   * The captain's rule now for `action` of the connection `id`, while it is
+   * still the connection `ref` names; undefined once it is gone or replaced.
+   */
+  actionRule(id: string, ref: string | undefined, action: string): IntegrationRule | undefined {
+    const row = this.rows().find((entry) => entry.connection.id === id);
+    const spec = row?.connection.actions.find((entry) => entry.name === action);
+    if (!row || !spec || ref === undefined || row.ref !== ref) return undefined;
+    return integrationRule(this.allowed(row, spec), !row.settings.off?.includes(spec.name));
+  }
+
   /** Captain-only action-catalog setting, separate from agents' rename/pause changes. */
   setRule(id: string, action: string, allowed: boolean, expected?: string): IntegrationsView {
     const row = this.byId(id);
@@ -1029,6 +1056,7 @@ Do not repeat this call; read ${name} to check what happened first.`
     const spec = row.connection.actions.find((entry) => entry.name === action);
     if (!spec) throw new IntegrationRefusal(`${this.viewOf(row).name} has no action ${action}.`);
     this.grant(row, spec, allowed);
+    this.options.ruleChanged?.();
     return this.view();
   }
 
@@ -1123,6 +1151,8 @@ Do not repeat this call; read ${name} to check what happened first.`
     kind: IntegrationKind,
     input: { name: string } & Record<string, unknown>,
     signIn = false,
+    /** The window's id for the sign-in this addition may wait on. */
+    attempt?: string,
   ) {
     const binding = this.options.bindings.find((entry) => entry.kind === kind);
     if (!binding?.add)
@@ -1133,28 +1163,28 @@ Do not repeat this call; read ${name} to check what happened first.`
     // or a sign-in that overlaps this one cannot take either (INF-948).
     this.assertNameFree(input.name);
     const by = Symbol(kind);
-    this.claim(input.name, kind, by);
+    this.names.claim(input.name, kind, by);
     // Only Settings' own form signs in, in the person's browser; the first
     // mate's addition of a server that asks for one is refused with words.
-    const waiting = signIn ? this.waitForSignIn(input.name) : undefined;
+    const waiting = signIn ? this.waitForSignIn(input.name, attempt) : undefined;
     let id: string;
     try {
       id = await binding.add(
         input,
         (candidate) => {
-          if (this.holder(candidate) || !integrationIdSchema.safeParse(candidate).success)
+          if (this.names.holder(candidate) || !integrationIdSchema.safeParse(candidate).success)
             return false;
-          this.claim(candidate, kind, by);
+          this.names.claim(candidate, kind, by);
           return true;
         },
         waiting?.handle,
       );
     } catch (error) {
-      if (waiting?.handle.signal.aborted)
-        throw new IntegrationRefusal(m.integrationsSignInCancelled());
+      const ended = waiting?.ended();
+      if (ended) throw new IntegrationRefusal(ended);
       throw new IntegrationRefusal(error instanceof Error ? error.message : String(error));
     } finally {
-      this.release(by);
+      this.names.release(by);
       waiting?.done();
     }
     return { id, view: this.changed() };
@@ -1173,8 +1203,8 @@ Do not repeat this call; read ${name} to check what happened first.`
     try {
       await row.binding.signInAgain(row.connection.id, waiting.handle);
     } catch (error) {
-      if (waiting.handle.signal.aborted)
-        throw new IntegrationRefusal(m.integrationsSignInCancelled());
+      const ended = waiting.ended();
+      if (ended) throw new IntegrationRefusal(ended);
       throw new IntegrationRefusal(error instanceof Error ? error.message : String(error));
     } finally {
       waiting.done();
@@ -1183,13 +1213,19 @@ Do not repeat this call; read ${name} to check what happened first.`
     for (const spec of after.connection.actions)
       if (this.allowed(after, spec)) this.grant(after, spec, false);
     this.yeses.forgetConnection(after.ref);
-    return this.changed();
+    const view = this.changed();
+    this.options.ruleChanged?.();
+    return view;
   }
 
-  /** Open the page the waiting sign-in opened once more, as when the person closed it. */
-  async openSignInPage(): Promise<IntegrationsView> {
+  /**
+   * Open the page the waiting sign-in opened once more, as when the person
+   * closed it; with `attempt`, only that attempt's page.
+   */
+  async openSignInPage(attempt?: string): Promise<IntegrationsView> {
     const page = this.signInPage;
-    if (!page) throw new IntegrationRefusal(m.integrationsSignInNoneWaiting());
+    if (!page || (attempt !== undefined && page.attempt !== attempt))
+      throw new IntegrationRefusal(m.integrationsSignInNoneWaiting());
     await page.again();
     return this.view();
   }
@@ -1198,28 +1234,53 @@ Do not repeat this call; read ${name} to check what happened first.`
    * One sign-in waiting for the person's browser, ending any before it;
    * the page it opens shows in the view until `done`.
    */
-  private waitForSignIn(name: string) {
+  private waitForSignIn(name: string, attempt: string = randomUUID()) {
     this.signingIn?.abort();
     this.signInPage = undefined;
     const controller = new AbortController();
     this.signingIn = controller;
+    this.signingInAttempt = attempt;
+    // A page that shows an error and never comes back would otherwise hold
+    // the wait, and the form's Connect, until the person cancels.
+    let timedOut = false;
+    const limit = setTimeout(() => {
+      if (this.signingIn !== controller) return;
+      timedOut = true;
+      this.cancelSignIn();
+    }, SIGN_IN_WAIT_MS);
+    limit.unref?.();
+    controller.signal.addEventListener("abort", () => clearTimeout(limit), { once: true });
+    // The wait stops being this sign-in's to end: Cancel, the limit or
+    // another sign-in no longer reach it. False when one already had.
+    const settle = () => {
+      clearTimeout(limit);
+      if (this.signingIn !== controller || controller.signal.aborted) return false;
+      this.signingIn = undefined;
+      this.signingInAttempt = undefined;
+      if (this.signInPage) {
+        this.signInPage = undefined;
+        this.changed();
+      }
+      return true;
+    };
     return {
+      /** The words an ended wait refuses with, or undefined while it was not ended. */
+      ended: () =>
+        controller.signal.aborted
+          ? timedOut
+            ? m.integrationsSignInTimedOut({ name })
+            : m.integrationsSignInCancelled()
+          : undefined,
       handle: {
         signal: controller.signal,
         opened: (page: { page: string; again: () => Promise<void> }) => {
           if (this.signingIn !== controller) return;
-          this.signInPage = { name, ...page };
+          this.signInPage = { name, attempt, ...page };
           this.changed();
         },
       },
-      done: () => {
-        if (this.signingIn !== controller) return;
-        this.signingIn = undefined;
-        if (this.signInPage) {
-          this.signInPage = undefined;
-          this.changed();
-        }
-      },
+      settle,
+      done: () => void settle(),
     };
   }
 
@@ -1249,7 +1310,7 @@ Do not repeat this call; read ${name} to check what happened first.`
     const kindName = INTEGRATION_KIND_NAMES[kind];
     const own = this.rows().find((row) => row.binding.kind === kind);
     const name = own ? this.viewOf(own).name : kindName;
-    const holder = this.holder(name, { kind });
+    const holder = this.names.holder(name, { kind });
     if (holder && "row" in holder) {
       const held = INTEGRATION_KIND_NAMES[holder.row.binding.kind];
       throw new IntegrationRefusal(
@@ -1267,16 +1328,16 @@ Do not repeat this call; read ${name} to check what happened first.`
     const waiting = this.waitForSignIn(name);
     // The name is held while the browser is open; a sign-in this one ends lets go of its own.
     const by = Symbol(kind);
-    this.claim(name, kind, by);
+    this.names.claim(name, kind, by);
     try {
-      const id = await binding.signIn(waiting.handle.signal);
+      const id = await binding.signIn(waiting.handle.signal, waiting.settle);
       return { id, view: this.changed() };
     } catch (error) {
-      if (waiting.handle.signal.aborted)
-        throw new IntegrationRefusal(m.integrationsSignInCancelled());
+      const ended = waiting.ended();
+      if (ended) throw new IntegrationRefusal(ended);
       throw new IntegrationRefusal(error instanceof Error ? error.message : String(error));
     } finally {
-      this.release(by);
+      this.names.release(by);
       waiting.done();
     }
   }
@@ -1301,9 +1362,16 @@ Do not repeat this call; read ${name} to check what happened first.`
     return this.changed();
   }
 
-  cancelSignIn(): void {
+  /**
+   * End the waiting sign-in. With `attempt`, only that attempt ends: a form
+   * replacing its own server's attempt never ends one another window or a
+   * retry started since, under any name.
+   */
+  cancelSignIn(attempt?: string): void {
+    if (attempt !== undefined && this.signingInAttempt !== attempt) return;
     this.signingIn?.abort();
     this.signingIn = undefined;
+    this.signingInAttempt = undefined;
     if (this.signInPage) {
       this.signInPage = undefined;
       this.changed();
@@ -1454,7 +1522,7 @@ Do not repeat this call; read ${name} to check what happened first.`
       return {
         integrations: [],
         addable: [],
-        refreshPending: { id, name: this.rowName(saved), revision },
+        refreshPending: { id, name: this.names.rowName(saved), revision },
       };
     }
   }
@@ -1465,9 +1533,9 @@ Do not repeat this call; read ${name} to check what happened first.`
     const next: IntegrationSettings = { ...(all[id] ?? {}) };
     if (patch.name !== undefined) {
       // A reset is a rename to the default name, checked the same way (INF-938).
-      const name = patch.name ?? this.defaultName(row);
+      const name = patch.name ?? this.names.defaultName(row);
       this.assertNameFree(name, id);
-      if (name === this.defaultName(row)) delete next.name;
+      if (name === this.names.defaultName(row)) delete next.name;
       else next.name = name;
       delete next.renamed;
     }
@@ -1495,7 +1563,10 @@ Do not repeat this call; read ${name} to check what happened first.`
     if (Object.keys(next).length > 0) all[id] = next;
     else delete all[id];
     this.options.store.write(all);
-    return this.changed();
+    const view = this.changed();
+    // Only once the switch is saved, since a redrawn question reads it (`actionRule`).
+    if (patch.actions) this.options.ruleChanged?.();
+    return view;
   }
 
   /**
@@ -1564,85 +1635,11 @@ Do not repeat this call; read ${name} to check what happened first.`
           ref: "",
         })),
       );
-    this.repairNames(rows, settings);
+    this.names.repairNames(rows, settings);
     reconcileRows(this.options.store, rows);
     this.yeses.prune(rows.map(yesRow));
+    this.keeps.prune(rows.map((row) => row.ref));
     return rows;
-  }
-
-  /**
-   * Every name a row shows is its own (docs/integrations.md, "Names"). A
-   * sign-in can arrive outside this service, and an older version saved
-   * clashes this one refuses, so old clashes are repaired before any view,
-   * roster or lookup escapes, including the first read after a restart and
-   * while signed out. INF-882 and INF-946: the captain chose automatic
-   * distinct naming with an explanation, never blocking a sign-in. A name
-   * declared by a binding's identity stays with it; otherwise a name stays
-   * with the row whose id comes first, and an id stays with its row. Only
-   * names change; ids and references keep asks, events, keys and settings
-   * attached.
-   */
-  private repairNames(rows: Row[], settings: Record<string, IntegrationSettings>): void {
-    const held = new Map<string, { id: string; owner: string }>();
-    for (const entry of this.reservedNames(settings))
-      if (!held.has(this.nameKey(entry.name)))
-        held.set(this.nameKey(entry.name), { id: entry.id, owner: entry.owner });
-    for (const row of rows)
-      if (!held.has(this.nameKey(row.connection.id)))
-        held.set(this.nameKey(row.connection.id), {
-          id: row.connection.id,
-          owner: this.rowName(row),
-        });
-    const used = new Set([...held.keys(), ...rows.map((row) => this.nameKey(this.rowName(row)))]);
-    let changed = false;
-    // The order a binding lists its rows in never decides who keeps a name.
-    const byId = [...rows].sort((a, b) => (a.connection.id < b.connection.id ? -1 : 1));
-    for (const row of byId) {
-      const from = this.rowName(row);
-      const holder = held.get(this.nameKey(from));
-      if (!holder) {
-        held.set(this.nameKey(from), { id: row.connection.id, owner: from });
-        continue;
-      }
-      if (holder.id === row.connection.id) continue;
-      const holderKind = rows.find((entry) => entry.connection.id === holder.id)?.binding.kind;
-      // The kind tells two kinds apart; the id tells two of one kind apart.
-      const base =
-        holderKind === row.binding.kind
-          ? `${from} (${row.connection.id})`
-          : `${from} ${INTEGRATION_KIND_NAMES[row.binding.kind]}`;
-      let name: string;
-      let number = 1;
-      do {
-        const suffix = number === 1 ? "" : ` ${number}`;
-        name = `${base.slice(0, (integrationNameSchema.maxLength ?? base.length) - suffix.length)}${suffix}`;
-        number++;
-      } while (used.has(this.nameKey(name)));
-      used.add(this.nameKey(name));
-      held.set(this.nameKey(name), { id: row.connection.id, owner: name });
-      row.settings = { ...row.settings, name, renamed: { from, for: holder.owner } };
-      settings[row.connection.id] = row.settings;
-      changed = true;
-    }
-    if (changed) this.options.store.write(settings);
-  }
-
-  /** The permanent identity and saved name of each binding that declares one. */
-  private reservedNames(settings = this.options.store.read()) {
-    return this.options.bindings.flatMap(({ identity, kind }) => {
-      if (!identity) return [];
-      return [identity.id, identity.name, settings[identity.id]?.name ?? identity.name].map(
-        (name) => ({ id: identity.id, kind, name, owner: identity.name }),
-      );
-    });
-  }
-
-  private nameKey(name: string): string {
-    return name.trim().toLowerCase();
-  }
-
-  private rowName(row: Row): string {
-    return row.settings.name ?? this.defaultName(row);
   }
 
   private viewOf(row: Row): IntegrationView {
@@ -1650,7 +1647,7 @@ Do not repeat this call; read ${name} to check what happened first.`
       id: row.connection.id,
       kind: row.binding.kind,
       ...(row.connection.host ? { host: row.connection.host } : {}),
-      name: this.rowName(row),
+      name: this.names.rowName(row),
       ...(row.settings.renamed ? { renamed: row.settings.renamed } : {}),
       account: row.connection.account,
       health: row.connection.health,
@@ -1662,57 +1659,18 @@ Do not repeat this call; read ${name} to check what happened first.`
       ...(row.binding.client ? { client: row.binding.client() } : {}),
       actions: row.connection.actions.map((spec) => {
         const enabled = !row.settings.off?.includes(spec.name);
+        const kept = this.keeps.keptFor(row.ref, spec.name);
         return {
           name: spec.name,
           label: spec.label,
           effect: spec.effect,
           enabled,
           rule: integrationRule(this.allowed(row, spec), enabled),
+          ...(kept ? { placeKept: { asker: kept.asker, label: kept.label, at: kept.at } } : {}),
         };
       }),
       ...(row.connection.events?.length ? { events: row.connection.events.map(eventView) } : {}),
     };
-  }
-
-  /** A row's name until the person renames it. */
-  private defaultName(row: Row): string {
-    return row.connection.name ?? INTEGRATION_KIND_NAMES[row.binding.kind];
-  }
-
-  /**
-   * Who holds a name or an id now, in the one compared form: a row's id or
-   * name, an addition or sign-in waiting for its place, or a binding's
-   * identity while signed out. `except` leaves out a row's own id, or every
-   * holder of one kind (a sign-in replacing its own row or an earlier try).
-   */
-  private holder(
-    name: string,
-    except?: { id?: string; kind?: IntegrationKind },
-  ): Holder | undefined {
-    const wanted = this.nameKey(name);
-    const rows = this.rows().filter(
-      (entry) => entry.connection.id !== except?.id && entry.binding.kind !== except?.kind,
-    );
-    const named = rows.find((entry) => this.nameKey(this.rowName(entry)) === wanted);
-    if (named) return { row: named };
-    const claim = this.claims.get(wanted);
-    if (claim && claim.kind !== except?.kind) return { claim: claim.kind };
-    // The app's own event sources are named like integrations (`APP_EVENTS`).
-    const app = appEventSource(name);
-    if (app) return { app: app.name };
-    const reserved = this.reservedNames().find(
-      (entry) =>
-        entry.id !== except?.id &&
-        entry.kind !== except?.kind &&
-        this.nameKey(entry.name) === wanted,
-    );
-    if (reserved)
-      return {
-        reserved: reserved.owner,
-        signedOut: !rows.some((entry) => entry.connection.id === reserved.id),
-      };
-    const byId = rows.find((entry) => entry.connection.id === wanted);
-    return byId ? { row: byId } : undefined;
   }
 
   /** Two holders never share a name: a name is how the crew and the first mate reach one. */
@@ -1721,7 +1679,7 @@ Do not repeat this call; read ${name} to check what happened first.`
       throw new IntegrationRefusal(
         `${name.trim()} reads as a connection's reference, which the app gives. Choose another name.`,
       );
-    const holder = this.holder(name, { id: except });
+    const holder = this.names.holder(name, { id: except });
     if (!holder) return;
     if ("row" in holder)
       throw new IntegrationRefusal(
@@ -1740,15 +1698,6 @@ Do not repeat this call; read ${name} to check what happened first.`
     );
   }
 
-  /** Hold a name or an id for one addition or sign-in until it lets go. */
-  private claim(name: string, kind: IntegrationKind, by: symbol): void {
-    this.claims.set(this.nameKey(name), { kind, by });
-  }
-
-  private release(by: symbol): void {
-    for (const [key, claim] of this.claims) if (claim.by === by) this.claims.delete(key);
-  }
-
   /**
    * The row a caller means (docs/integrations.md, "Names"). A connection's
    * reference reaches only that connection, and one removed or replaced is
@@ -1765,9 +1714,9 @@ Do not repeat this call; read ${name} to check what happened first.`
         refused: "invalid",
       };
     }
-    const key = this.nameKey(wanted);
+    const key = this.names.nameKey(wanted);
     const matches = rows.filter(
-      (row) => row.connection.id === key || this.nameKey(this.rowName(row)) === key,
+      (row) => row.connection.id === key || this.names.nameKey(this.names.rowName(row)) === key,
     );
     const [only, ...more] = matches;
     if (!only) return this.unknown(name, rows);
@@ -1785,7 +1734,7 @@ Do not repeat this call; read ${name} to check what happened first.`
   }
 
   private unknown(name: string, rows: Row[] = this.rows()): IntegrationAnswer {
-    const names = rows.map((row) => this.rowName(row));
+    const names = rows.map((row) => this.names.rowName(row));
     return {
       text:
         names.length > 0

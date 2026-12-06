@@ -25,7 +25,10 @@ vi.mock("node:os", async (actual) => {
 
 function starterFor(how: { packaged: boolean; isolated: boolean }) {
   const work = {
-    launcher: { executable: "/Applications/Infinitary.app/Contents/MacOS/Infinitary", args: [] },
+    personLauncher: {
+      executable: "/Applications/Infinitary.app/Contents/MacOS/Infinitary",
+      args: [],
+    },
     serviceManager: { launchctl: async () => ({ ok: true, output: "" }) },
     backgroundEnv: {},
   } as unknown as WorkContext;

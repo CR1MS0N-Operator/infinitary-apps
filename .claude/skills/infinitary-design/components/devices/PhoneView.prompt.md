@@ -200,7 +200,7 @@ The sheet closes the standard way, with no close mark; while it is open the scen
 While the sheet is open, or Browse crew selects a crewmate, every crewmate of another project keeps a quarter of its light on every computer, as the desktop's open summary lights it (`components/mate/Crewmate.prompt.md`); nothing moves, and the light eases over `--dur-med`, a cut under Reduce Motion.
 Shift-Command-C, Browse crew, starts browsing, drawing an accent outline around its viewport; arrow keys pan it, Tab selects and reveals a crewmate, and Space opens that crewmate's summary.
 The selected crewmate has an accent outline and a selected accessibility value; Escape, editing, a preview or leaving Home ends browsing.
-The native character moves as the Mac's does: idle drifts slowly with eyes that blink and wander, listening breathes as two counter-rotating hexagons, and working speeds up with the ember, shimmer and halo.
+The native character moves as the Mac's does: idle drifts slowly with eyes that blink and wander, listening holds two hexagons still in the app icon's pose while their light breathes slowly, and working speeds up with the ember, shimmer and halo.
 It greets once when the app opens or joins a computer, plays the Mac's full reaction and fidget repertoire, and holds a reply reaction until the real conversational turn finishes.
 Animation follows permitted display callbacks, requesting up to 120 frames a second, without claiming that a device delivers that rate.
 Every state stops its clock off-screen or in the background and shows a settled still pose under Reduce Motion.
@@ -223,14 +223,20 @@ Tasks uses the desktop's five groups, search, status/key/title/project rows and 
 
 ## On the computer
 
-On the computer, + A phone opens the existing link panel with a locally encoded scan code, a Copy link alternative and Stop it.
-The code has a white quiet margin in both themes because the phone's camera must read it.
-The panel says the phone app comes from TestFlight for now, only to people asked to test it, so it implies neither App Store availability nor that anyone can install it.
+On the computer, + A phone opens the existing link panel in two steps, one code at a time (captain's pick on INF-7401's piece 6: "Two steps, one code at a time").
+Under the panel's label a step row reads "1 Get the app", a 24-pixel `--line-2` rule, then "2 Join": each step is an 18-pixel round mark with its number in `--text-xs` and its name in `--text-sm`.
+The current step reads `--fg-1` with an accent mark on `--accent-dim`, a step behind it reads `--fg-2` with an `--ok` check in place of its number, and a step ahead stays `--fg-3`.
+The row is one tablist and one Tab stop, as a task card's tab strip is; the arrows, Home and End move to the other step and show it.
+Get the app says "Scan this code with your phone's camera to get Infinitary from the App Store.", shows a locally encoded code of the App Store listing, and ends with the primary I have the app and a ghost Cancel.
+Join is the link panel as it was: the phone's words, a locally encoded scan code of the one-use link, a Copy link alternative, the clock and Stop it.
+The panel opens at Get the app, and at Join when the computer's list already holds a phone, whose person has the app; the first mate's Connect your phone card opens it by the same rule.
+Join makes the link, so its clock starts there; going back to Get the app stops that link, and the next Join makes a fresh one.
+Each code has a white quiet margin in both themes because the phone's camera must read it.
 
 ## Talk and tasks
 
 The joined screen keeps the message box at the foot of Home, with the last captain turn and the first mate’s reply immediately above it.
-The last turn is two bare centred lines, one each, with no border, fill or padding: the captain's words in the secondary ink, the reply in the primary ink, each inside quotation marks in the muted ink.
+The last turn is the Mac's Chat layout (`components/voice/VoiceInput.prompt.md`): the captain's words in a bubble on the right and each reply beside the first mate's mark on the left; a card round is one row with the card mark and the card's title beside the answer at the trailing edge, the row's first 24 pt kept for the first mate's mark (`docs/ios.md`, "Talk and tasks").
 The message field, Photos and Send sit inside the one capsule, Send at its right edge and dimmed until there is something to send.
 The native multiline field takes the keyboard’s dictation; there is no second microphone or speech engine.
 Photos opens the system library picker, and selected photos appear as removable thumbnail chips above the field.

@@ -82,12 +82,18 @@ export function startCardDrafts(
         ...(parts.words !== undefined && !typing ? { words: parts.words } : {}),
         ...(parts.notes ? { notes: parts.notes } : {}),
       });
+      // A body on screen skips a value it does not offer, such as a revised
+      // card's new option while the earlier body still shows, so the answers
+      // here take the draft even when a body took it: a body born later
+      // starts from them instead of the stale pick. A preview's setting stays
+      // out, since a preview that refuses it keeps and reads back its own.
+      const kept = parts.answers && (filled ? parts.answers.filter((a) => !a.json) : parts.answers);
       set((s) => ({
-        ...(parts.answers && !filled
+        ...(kept?.length
           ? {
               cardAnswers: {
                 ...s.cardAnswers,
-                [cardId]: withDraftAnswers(s.cardAnswers[cardId], parts.answers),
+                [cardId]: withDraftAnswers(s.cardAnswers[cardId], kept),
               },
             }
           : {}),

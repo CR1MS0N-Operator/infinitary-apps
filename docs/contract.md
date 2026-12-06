@@ -4,6 +4,11 @@ What a client of the home is written against: `docs/contract.json`, every core r
 A paired view, the helper and a native app read the same file.
 How the connection carries it is `docs/connection.md`; how a device pairs is `docs/devices.md`.
 
+## Recent task ordering
+
+`usage-task-sort` adds an optional sort to the Recent tasks read.
+A view offers Highest cost only when its home lists that change, and otherwise sends the original newest-order request without the field.
+
 ## Shared card sightings
 
 `card-current-update-seen` adds optional `currentUpdateId` and `currentUpdateSeen` snapshot fields and a separate `inf:cards:seen-update(cardId, lifecycleId, updateId)` request.
@@ -119,6 +124,17 @@ A feature names its change once with `contractChange`, which refuses a name no f
 A side that listed nothing, such as one built before changes had names, has no change, so it gets no feature that waits for one.
 The published file does not list the names, since no client written against it needs them.
 
+## Two lists of names
+
+Every build from before `later-changes` refuses a hello or welcome whose `changes` holds more than 256 names (`CHANGES_LIMIT`, `src/shared/connection.ts`), so that list never grows past the 256 major 16 held when the folder reached it.
+Those names are fixed in `CHANGES_LISTED_FIRST` (`src/core/connection/changesListedFirst.ts`), and `changeLists` writes them in `changes` and every other name in `laterChanges`, which has no count of its own: the frame's size bounds it, so a build that reads it never refuses a frame for how many names it lists.
+An older build can know no name outside the fixed list, since a minor file is never removed, and it drops `laterChanges` unread, as a hello and a welcome read unknown fields loosely.
+A reader takes both lists as one where it parses the frame (`listedChanges`; the phone's `PhoneChangeNames`), so `listsChange` and every feature that waits for a name read `changes` alone.
+`listedChanges` sorts the joined names by name, the order a build lists its own (`contractChangeFiles`), so a computer's names read back exactly as it listed them.
+A minor change still adds only its file: its name is not in the fixed list, so it goes in `laterChanges` by itself.
+A phone lists its own few names in `changes`, and the link between copies of the record (`copyLinkFrameSchema`, `src/shared/standbyPeers.ts`) carries only its own two names in `changes`; neither comes near 256.
+A major empties `CHANGES_LISTED_FIRST` with the folder, so every name after a major goes in `laterChanges`.
+
 ## Features that wait for a number
 
 A feature written before changes had names waits for the first version that had it, as a typed `*_SINCE` number beside its check, and a version that does not read as `major.minor.patch` has none of them.
@@ -164,7 +180,7 @@ They also carry an optional `answering`, the author's declaration that the card 
 Its optional `kind`, `choice`, `key` and `through` say when the work came from a click, an automation or another task instead (added before major 14 as `card-origin-line`).
 A card in the snapshot may carry an optional `answeredBy`, "firstmate" on every host card the first mate answers (`docs/card-threads.md`, "Who answers a card"), which a view reads as taking a reply that the first mate answers; an older view draws no reply row on it, as before.
 A card action's effect may be `request_write`: a crewmate's ask to send a write it kept where its project lives, which only the captain's click sends (`docs/forge.md`, "A write that asks").
-The setup card's Add project and Not now carry the host ops `add-project` and `decline-project` (`docs/fleet.md`, "Asking the first mate to add a project"), and the project-change card's Apply change and Not now carry `apply-project-change` and `decline-project-change`.
+The setup card's Start / Add project and Not now carry the host ops `add-project` and `decline-project` (`docs/fleet.md`, "Asking the first mate to add a project"), and the project-change card's Apply change and Not now carry `apply-project-change` and `decline-project-change`.
 
 Host operations include confirming and deferring a required action, and task operations include `show-card` (`docs/required-actions.md`).
 Cards, captured offers and placed requests may carry required-action declarations, and task rows may carry durable action state.
@@ -261,9 +277,13 @@ Where devices find this computer (`inf:devices:addresses`) may carry its optiona
 `inf:devices:update` takes an optional password and may answer the same password question Add returns.
 A home listing `joined-ubuntu-update` also accepts an optional Remote Login address and confirmation line for a joined Ubuntu package worker and may answer with the host confirmation question.
 A view that sends `packageFallback` opts into trying the Ubuntu package route when a connection update cannot replace the installed program.
-A home listing `package-install-order` also accepts `connection: true`, which a view sends only to such a home: for a computer that takes the package install order it answers the password question with `connection: true` before anything there is saved, and the password sent back goes to that computer over its connection, not over Remote Login.
+A home listing `package-install-order` also accepts `connection: true`, which a view sends only to such a home: for a computer that takes the package install order and is using the Ubuntu package route it answers the password question with `connection: true` before anything there is saved, and the password sent back goes to that computer over its connection, not over Remote Login.
 The `package-address` question may then carry `line`, the line that updates the package there by hand, with `lineUbuntu` when it guesses the Ubuntu package, and a device on the list `packageOrder`, `packageLine` and `packageLineUbuntu`; a view whose hello lacks the change is answered and pushed both without them.
-The home asks such a computer the package install order, `inf:package:install` (`packageOrders`, `src/shared/workUpdate.ts`), with the password, the deb's size and its SHA-256, as a `secret` ask: the frame is made only at its turn to be written, goes to the socket whole without waiting in the outbox, and its bytes are zeroed once written or dropped.
+From `package-kept-copy`, a Linux package worker can add `canKeepCopy: true` to its hello so the home checks `inf:package:copy-check` before saving work for the AppImage route.
+This read takes no arguments and returns a boolean.
+If eligibility changes after the read, the kept-copy attempt can fail, but it cannot open a password prompt.
+Once it starts a kept AppImage, its hello and the device list say `keepsOwnCopy: true` instead; a view without the change receives the device list without that field.
+The home asks a worker on the Ubuntu package route the package install order, `inf:package:install` (`packageOrders`, `src/shared/workUpdate.ts`), with the password, the deb's size and its SHA-256, as a `secret` ask: the frame is made only at its turn to be written, goes to the socket whole without waiting in the outbox, and its bytes are zeroed once written or dropped.
 It answers `restarts`, `wrong`, `refused: "cannot-install"`, `failed` with `fetch`, `mismatch` or `install`, or `updating`, and a computer runs it only when its own run is from the Ubuntu package.
 It and `inf:devices:change-address` answer a Remote Login refusal as typed data, `{ refused, lines }`.
 A device on the list may carry `connectedAt`, when the connection the row calls connected began, and Settings -> Devices clears a "could not reach" line once that time is newer than the line.
@@ -292,9 +312,10 @@ A crewmate there lists the home's Secrets catalog (`docs/secrets.md`, "Current c
 The home sends `secrets` on the same terms as `integrations`, and its transport is included in the current work major.
 
 A placed card carries the optional `riskDeclaration`, `browserHandoff.signIn`, an action's `declines`, `asking`, `designOnly`, `continues`, `answering` and `request_write` effects, and a placed `check_change` the optional `pull`, `absentChecks` and `skipRules` declarations of a merge review.
-`PlacedToolFieldCoverage` (`src/core/session/tools.ts`) fails the build when a crewmate-declared top-level field of a card, of one of its actions or of its `browserHandoff`, `check_change`, knowledge read or knowledge record has no place in its work request; host-resolved card fields (`attachment`, `risk`) and the first mate's `taskId` and `reviewTaskId` are left out.
+`PlacedToolFieldCoverage` (`src/core/session/toolCrossing.ts`) fails the build when a field of a crewmate tool's host callback has no place in its work request (`WORK_TOOL_REQUESTS`, `src/shared/workTools.ts`), when the callback takes another count of arguments than its request carries plus the tool's cancellation or its last argument is not that cancellation, or when a name its request carries is not one of the request's fields, naming the request and the fault, and checks a card's actions, its `browserHandoff` and the card tool's refusal record one level further; the host-resolved card fields (`attachment`, `risk`, `afterMerge`, `aboutTask`), the first mate's `taskId` and `reviewTaskId`, and `github_write`'s release `file`, which the computer refuses before sending, are left out.
 A placed crewmate's `inf:work:read-workflow` may leave out `jobId` for the run's short read, which saves the home's run watch (`docs/forge.md`, "The run watch").
 A placed crewmate's `inf:work:github-write` may name an `allowance`, the captain's yes the write rests on, which the home checks (`docs/forge.md`, "A write that asks"); an older home drops the field and keeps the write for the captain's click.
+A placed crewmate's `inf:work:followup` may carry `issue` and `startAs` (`followup-build-rows`), its `inf:work:report` `waitsOn` (`report-waits-on`) and its `inf:work:tasks` `tag` (`tasks-tag`); an older home would drop each, so the computer refuses the call in words before sending it.
 
 The read-only `inf:working-copy:revision` order reads a task's committed revision.
 It accepts optional `batchBases` for measuring the merge card's text line count; these do not change the revision's review evidence.

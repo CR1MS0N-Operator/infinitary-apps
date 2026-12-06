@@ -4,9 +4,9 @@ import { loadYamlFile, workflowValue } from "./helpers/releaseWorkflows.ts";
 type Job = { if?: string; strategy?: { matrix?: { shard?: number[] } } };
 const jobs = loadYamlFile(".github/workflows/ci.yml").jobs as Record<string, Job>;
 // A request runs the sweeps only when it sets ci.yml's `sweep` input. The
-// code checks count one part of the tests a change reaches, so the later
-// parts' job starts nothing (release-workflows-pr-checks.test.ts holds a
-// wider change's, INF-5493).
+// code checks count one part of the tests a change reaches, so the job for
+// parts past the ones that start at once starts nothing
+// (release-workflows-pr-checks.test.ts holds a wider change's, INF-5493).
 const needs = { "code-checks": { outputs: { "reach-parts": "" } } };
 const selected = (event: string, sweep = event !== "pull_request") =>
   Object.entries(jobs)
@@ -30,11 +30,14 @@ describe("PR CI leaves edited-unit rounds to local proof", () => {
     // it runs no unit cohort.
     // INF-5577's review split that job into three side by side, and
     // INF-7808's velocity review moved every browser test into a fourth.
+    // INF-8593's velocity review starts the later parts beside them; each
+    // ends at once when the change needs fewer.
     expect(selected("pull_request")).toEqual([
       "browser-tests",
       "build",
       "code-checks",
       "reached-tests",
+      "reached-tests-parts",
     ]);
   });
 
@@ -43,7 +46,7 @@ describe("PR CI leaves edited-unit rounds to local proof", () => {
   });
 
   it.each([
-    ["push", ["browser-tests", "reached-tests"]],
+    ["push", ["browser-tests", "reached-tests", "reached-tests-parts"]],
     ["workflow_dispatch", []],
   ])("preserves full ordinary cohorts on %s, without repeat jobs", (event, reached) => {
     expect(selected(event)).toEqual(

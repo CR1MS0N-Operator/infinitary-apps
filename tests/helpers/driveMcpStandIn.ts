@@ -27,6 +27,7 @@
 import { randomBytes } from "node:crypto";
 import { type CallToolResult, McpServer } from "@modelcontextprotocol/server";
 import { z } from "zod";
+import { type ApprovalWorld, askingFirst } from "./googleMcpStandIn";
 
 /** One file in the stand-in's Drive. */
 export type StandInDriveFile = {
@@ -61,6 +62,8 @@ export type DriveWorld = {
   owner: () => string;
   /** The permissions the request's key was granted. */
   granted: () => string[];
+  /** Google's question before the tools it names, as Gmail's stand-in asks it. */
+  asks?: ApprovalWorld;
 };
 
 /** What Google's own types export as, by Drive's export type: the stand-in's bytes for each. */
@@ -185,7 +188,7 @@ function matches(
 
 /** Drive's MCP server, one per request, over the stand-in's files. */
 export function driveMcpServer(world: DriveWorld): McpServer {
-  const server = new McpServer({ name: "drivemcp", version: "ESF" });
+  const server = askingFirst(new McpServer({ name: "drivemcp", version: "ESF" }), world.asks);
   const scoped = (): CallToolResult | undefined =>
     world
       .granted()

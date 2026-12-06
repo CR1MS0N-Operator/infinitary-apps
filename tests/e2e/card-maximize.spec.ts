@@ -9,6 +9,7 @@ import {
   PUT_ASIDE_LABEL,
   RESTORE_LABEL,
 } from "../../src/renderer/src/design/cards/cardSizeWords";
+import { POINT_AT } from "../../src/shared/cardNotes";
 import type { Card } from "../../src/shared/cards";
 import { scratchDir } from "../helpers/scratchDirs";
 import { ANY_CARD_BODY_SELECTOR, cardBody } from "./frames";
@@ -185,12 +186,17 @@ test("a card maximizes into the window and comes back with its page, answers, re
       // Find in this card's magnifying glass stands just before Maximize.
       await page.keyboard.press("Shift+Tab");
       await expect(sizeControl(page, FIND_LABEL)).toBeFocused();
+      // Point at leads a replyable card's head, before Find (INF-9039).
+      await page.keyboard.press("Shift+Tab");
+      await expect(sizeControl(page, POINT_AT)).toBeFocused();
       await page.keyboard.press("Shift+Tab");
       await expect
         .poll(() =>
           page.evaluate(() => document.activeElement?.closest("[data-card-pager]") !== null),
         )
         .toBe(true);
+      await page.keyboard.press("Tab");
+      await expect(sizeControl(page, POINT_AT)).toBeFocused();
       await page.keyboard.press("Tab");
       await expect(sizeControl(page, FIND_LABEL)).toBeFocused();
       await page.keyboard.press("Tab");
@@ -354,11 +360,18 @@ test("under Vim keys, Escape on a maximized card goes to the card and stops ther
       await maximized();
     });
 
-    await test.step("j scrolls it, and an Escape on the card itself stops there", async () => {
-      const top = await cardScroller(page).evaluate((e) => e.scrollTop);
+    await test.step("j moves the cursor and the view follows, and an Escape hides it while staying maximized", async () => {
+      // INF-9440 (vim-default): j shows and moves the cursor, and the view follows at its edge.
+      const frame = cardBody(page, READ);
       await pressWindowKey(app, "j");
+      await expect(frame.locator("[data-inf-cursor]")).toBeVisible();
+      await expect(page.locator('[data-visual-keys="cursor"]')).toBeVisible();
+      const top = await cardScroller(page).evaluate((e) => e.scrollTop);
+      // G jumps the cursor to the end of the long body so the view follows it down.
+      await pressWindowKey(app, "G", ["shift"]);
       await expect.poll(() => cardScroller(page).evaluate((e) => e.scrollTop)).toBeGreaterThan(top);
       await pressWindowKey(app, "Escape");
+      await expect(frame.locator("[data-inf-cursor]")).toHaveCount(0);
       await expect(shownEntry(page)).toBeFocused();
       await maximized();
     });

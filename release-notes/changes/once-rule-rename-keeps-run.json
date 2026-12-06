@@ -1,0 +1,14 @@
+{
+  "entries": [
+    {
+      "id": "once-rule-rename-keeps-run",
+      "kind": "fix",
+      "area": "settings",
+      "title": "Saving a one-time automation without touching its date keeps its run time",
+      "body": "Renaming a one-time automation in Settings, or changing only its prompt or project, now keeps it running at the exact moment it was set for. Before, saving it could drop the seconds from its run time, or move a run set in the second copy of a repeated hour after a clock change to the first copy.",
+      "noPicture": "Settings looks the same; only the saved run time is kept.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

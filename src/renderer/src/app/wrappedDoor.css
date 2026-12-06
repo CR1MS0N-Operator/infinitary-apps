@@ -1,0 +1,27 @@
+/* The top bar's December Wrapped door while it is labelled (docs/usage.md, "The December door"). */
+.fm-wrapped-door {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 28px;
+  padding: 0 10px 0 8px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--accent);
+  background: var(--accent-dim);
+  color: var(--fg-1);
+  font: 500 var(--text-sm) / 1 var(--font-ui);
+  cursor: pointer;
+  white-space: nowrap;
+  transition:
+    background var(--dur-fast),
+    border-color var(--dur-fast);
+}
+
+.fm-wrapped-door [data-wrapped-mark] {
+  color: var(--accent);
+  flex: none;
+}
+
+.fm-wrapped-door:hover {
+  background: var(--bg-3);
+}

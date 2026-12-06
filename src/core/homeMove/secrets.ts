@@ -23,7 +23,7 @@ export type MoveSealer = {
     seal: (
       files: RecoveryFiles,
       home: string,
-      lock: { device: string; key: string },
+      lock: { device: string; key: string; pq?: string },
       devices: ApprovalDevice[],
     ) => T,
   ) => Promise<T | "unavailable">;
@@ -153,9 +153,11 @@ export function moveSecretsHost(
   secrets: Pick<SecretsSettings, "shown" | "sealedState" | "moveOwner">,
   speaks: (deviceId: string) => boolean,
   approver?: SecretCustody,
+  hybrid?: (deviceId: string) => boolean,
 ): NonNullable<OutgoingHost["moveSecrets"]> {
   return {
     speaks,
+    ...(hybrid ? { hybrid } : {}),
     approvers: approver ? "here" : "devices",
     ready: async () => {
       if (!secrets.shown() || (await secrets.sealedState()) === undefined) return "closed";

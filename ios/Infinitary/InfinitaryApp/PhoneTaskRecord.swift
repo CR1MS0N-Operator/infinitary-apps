@@ -1,4 +1,5 @@
 import InfinitaryKit
+import PhotosUI
 import SwiftUI
 
 /// INF-2935 (INF-2928 piece 2, the captain's direction A): the task record as the Mac's record card draws it
@@ -22,6 +23,10 @@ struct PhoneTaskRecord: View {
     @State private var live: PhoneCrewLive?
     @State private var tab = "info"
     @State private var draft = ""
+    /// The photos waiting in the steer box, sent with its line to a home that takes a Crewmate tab line's pictures.
+    @State private var steerPhotos: [PhonePhoto] = []
+    @State private var steerSelection: [PhotosPickerItem] = []
+    @State private var steerLoading = false
     @FocusState private var steerFocused: Bool
     @Environment(\.phoneRecordInPlace) private var inPlace
     @State private var busy = false
@@ -674,29 +679,62 @@ struct PhoneTaskRecord: View {
         }.buttonStyle(PhoneChoiceStyle(kind)).disabled(busy || !session.canChange).accessibilityIdentifier(id)
     }
 
+    /// The Mac's Crewmate tab box: words, and with a home that lists `crewmate-tab-files` photos from the library, which
+    /// may go with no words, as the message box's do (docs/task-card-tabs.md, "Typing").
     private var steerBox: some View {
         let working = PhoneRecord.crewState(task, live: live) == .working
-        return HStack(alignment: .center, spacing: PhoneTheme.space2) {
-            // INF-2553: the steer shows in the transcript at the tap, so the box stays open for the next one.
-            TextField(working ? PhoneRecordWords.crewPlaceholderWorking : PhoneRecordWords.crewPlaceholderIdle, text: $draft, axis: .vertical)
-                .lineLimit(1...4).accessibilityLabel(PhoneRecordWords.crewField).accessibilityIdentifier("steer-box")
-                // The captain: steering from a record in the panel's place brings the panel above the fold.
-                .focused($steerFocused).phonePanelField(steerFocused)
-            Button {
-                change(.steer(task: task.id, text: draft, before: PhoneIntentLedger.captainSteers(transcript)), .steer,
-                       args: [task.id, draft], clearDraft: true, from: "steer-task")
-            } label: {
-                Label(PhoneMessages.phoneRecordSteer(), systemImage: "arrow.up.circle.fill").labelStyle(.iconOnly)
-                    .frame(minWidth: 44, minHeight: 44).contentShape(Rectangle())
-            }.disabled(draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || busy || !session.canChange)
-                // In the panel's place Home's message box shares the window, so Steer takes the key only while its box
-                // holds focus; a sheet's record keeps it throughout.
-                .keyboardShortcut(steerFocused || !inPlace ? KeyboardShortcut(.return, modifiers: .command) : nil)
-                .accessibilityIdentifier("steer-task")
-        }.font(PhoneFont.callout)
-            .padding(.leading, PhoneTheme.space4).padding(.trailing, PhoneTheme.space2)
-            .background(PhoneTheme.surface, in: Capsule())
-            .overlay { Capsule().strokeBorder(PhoneTheme.line) }
+        let photosOffered = session.homeTakesCrewmateFiles
+        let sizes = steerPhotos.map(\.data.count)
+        let sendable = !draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || (photosOffered && !steerPhotos.isEmpty)
+        return VStack(alignment: .leading, spacing: PhoneTheme.space2) {
+            if photosOffered && !steerPhotos.isEmpty { PhonePhotoChips(photos: $steerPhotos, identifier: "steer-photo-chip") }
+            HStack(alignment: .center, spacing: PhoneTheme.space2) {
+                if photosOffered {
+                    PhotosPicker(selection: $steerSelection,
+                                 maxSelectionCount: PhonePictureBudget.selectionLimit(held: sizes, sets: session.homeTakesPictureSets),
+                                 matching: .images) {
+                        Label(PhoneMessages.phoneComposerPhotos(), systemImage: "photo").labelStyle(.iconOnly)
+                            .frame(minWidth: 44, minHeight: 44).contentShape(Rectangle())
+                    }.disabled(steerLoading || busy || !session.canChange
+                               || !PhonePictureBudget.hasRoom(held: sizes, sets: session.homeTakesPictureSets))
+                        .accessibilityIdentifier("steer-photos")
+                }
+                // INF-2553: the steer shows in the transcript at the tap, so the box stays open for the next one.
+                TextField(working ? PhoneRecordWords.crewPlaceholderWorking : PhoneRecordWords.crewPlaceholderIdle, text: $draft, axis: .vertical)
+                    .lineLimit(1...4).accessibilityLabel(PhoneRecordWords.crewField).accessibilityIdentifier("steer-box")
+                    // The captain: steering from a record in the panel's place brings the panel above the fold.
+                    .focused($steerFocused).phonePanelField(steerFocused)
+                Button { steer(photosOffered: photosOffered) } label: {
+                    Label(PhoneMessages.phoneRecordSteer(), systemImage: "arrow.up.circle.fill").labelStyle(.iconOnly)
+                        .frame(minWidth: 44, minHeight: 44).contentShape(Rectangle())
+                }.disabled(!sendable || steerLoading || busy || !session.canChange)
+                    // In the panel's place Home's message box shares the window, so Steer takes the key only while its box
+                    // holds focus; a sheet's record keeps it throughout.
+                    .keyboardShortcut(steerFocused || !inPlace ? KeyboardShortcut(.return, modifiers: .command) : nil)
+                    .accessibilityIdentifier("steer-task")
+            }.font(PhoneFont.callout)
+                // The photo glyph, about 22 points wide in its 44, sits 16 points in, as in the message box.
+                .padding(.leading, photosOffered ? 5 : PhoneTheme.space4).padding(.trailing, PhoneTheme.space2)
+                .background(PhoneTheme.surface, in: Capsule())
+                .overlay { Capsule().strokeBorder(PhoneTheme.line) }
+        }.task(id: steerSelection) { await loadSteerPhotos() }
+    }
+
+    /// The line goes with the box's photos beside its words, as the Mac's box sends them (`inf:task:steer`'s third value).
+    private func steer(photosOffered: Bool) {
+        let pictures = photosOffered ? steerPhotos : []
+        var args: [Any] = [task.id, draft]
+        if !pictures.isEmpty { args.append(["images": pictures.map(\.wire)]) }
+        change(.steer(task: task.id, text: draft, before: PhoneIntentLedger.captainSteers(transcript)), .steer,
+               args: args, clearDraft: true, photos: pictures, from: "steer-task")
+    }
+
+    private func loadSteerPhotos() async {
+        guard !steerSelection.isEmpty else { return }
+        steerLoading = true; problem = nil
+        defer { steerLoading = false; steerSelection = [] }
+        if let words = await addPickedPhotos(steerSelection, to: $steerPhotos, sets: session.homeTakesPictureSets,
+                                             failed: PhoneMessages.phoneComposerPhotoFailed()) { problem = words }
     }
 
     // MARK: Reading and changing
@@ -767,15 +805,22 @@ struct PhoneTaskRecord: View {
 
     /// INF-2553: the record shows the change at the tap and a steer's draft clears; the session takes a refused change
     /// back, says why in the foot and puts the draft back.
-    private func change(_ kind: PhoneIntent.Kind, _ channel: PhoneRequest, args: [Any], clearDraft: Bool = false, from control: String) {
+    private func change(_ kind: PhoneIntent.Kind, _ channel: PhoneRequest, args: [Any], clearDraft: Bool = false,
+                        photos: [PhonePhoto] = [], from control: String) {
         guard !busy, session.canChange else { return }
         if clearDraft && draft.utf16.count > PhoneLimits.steer { problem = PhoneMessages.phoneRecordSteerTooLong(); return }
         let words = draft
         busy = true; pressed = control; problem = nil
-        if clearDraft { draft = "" }
-        let box = $draft
+        if clearDraft { draft = ""; steerPhotos.removeAll { photo in photos.contains { $0.id == photo.id } } }
+        let box = $draft, shelf = $steerPhotos, sets = session.homeTakesPictureSets
         var restore: (@MainActor () -> Void)?
-        if clearDraft { restore = { @MainActor in if box.wrappedValue.isEmpty { box.wrappedValue = words } } }
+        if clearDraft {
+            restore = { @MainActor in
+                if box.wrappedValue.isEmpty { box.wrappedValue = words }
+                // A refusal puts the photos back in front of any added since, as the message box does.
+                if !photos.isEmpty { shelf.wrappedValue = PhonePictureBudget.kept(photos + shelf.wrappedValue, sets: sets) { $0.data.count } }
+            }
+        }
         Task {
             defer { busy = false }
             do {

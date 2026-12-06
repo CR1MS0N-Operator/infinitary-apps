@@ -10,6 +10,7 @@ import {
   waitingForMaintainers,
 } from "@shared/contributions";
 import type { FmEvent } from "@shared/events";
+import { englishOf } from "@shared/i18n/said";
 import { PULL_REQUEST_COMMENTS_WAKE } from "@shared/pullComments";
 import type { RepoView } from "@shared/repos";
 import { MERGE_WORDS } from "@shared/vocabulary";
@@ -131,6 +132,7 @@ async function fixture(imported = true, host = "github.com") {
   };
   const cards: Omit<Card, "author" | "priority" | "status" | "createdAt">[] = [];
   const notes: string[] = [];
+  const withdrawn: string[] = [];
   const events: FmEvent[] = [];
   const branchReader = vi.fn(async () => "main");
   const make = (hasWorkingCopy?: (repoId: string) => boolean, tasks?: TaskService) =>
@@ -141,7 +143,8 @@ async function fixture(imported = true, host = "github.com") {
       broadcastEvent: (event) => events.push(event),
       forgeFor: (_repo: RepoView) => ({ contributions: operations, defaultBranch: branchReader }),
       raise: (card) => cards.push(card),
-      note: (text) => notes.push(text),
+      withdraw: (id) => withdrawn.push(id),
+      note: (text) => notes.push(typeof text === "string" ? text : englishOf(text)),
     });
   const offer = () => {
     const card = cards.at(-1);
@@ -173,6 +176,7 @@ async function fixture(imported = true, host = "github.com") {
     branchReader,
     cards,
     notes,
+    withdrawn,
     events,
     make,
     choose,
@@ -831,6 +835,81 @@ describe("approved once-per-project contribution consent", () => {
     expect(await world.make().prepareTask(task.id, tasks, false)).toBeUndefined();
     expect(inspect).not.toHaveBeenCalled();
   });
+  // INF-9146: a task that started before its project's fork route was first read must
+  // publish through the fork, not ask for write access to the original.
+  it("routes a task started before its project's fork route was read through the fork", async () => {
+    const world = await fixture(false);
+    vi.spyOn(world.operations, "findFork").mockResolvedValue(world.fork);
+    const workspace = new WorkspaceService(world.paths, { pool: false });
+    const started = await workspace.createTaskWorktree("started-unrouted", world.folder);
+    const tasks = new TaskService({ db: world.db, strict: true });
+    seedTask(tasks, {
+      id: started.taskId,
+      title: "Contribute an example",
+      repoId: world.repo.id,
+      repoDir: world.folder,
+      worktreeDir: started.cwd,
+      branch: started.branch,
+      status: "idle",
+    });
+    expect(await world.make(undefined, tasks).prepareTask(started.taskId, tasks)).toBeUndefined();
+    expect(world.repos.get(world.repo.id)?.contribution).toMatchObject({
+      destination: "upstream",
+      fork: world.fork,
+    });
+    expect(tasks.get(started.taskId)?.delivery).toMatchObject({
+      contribution: { destination: "upstream", upstream: world.upstream, fork: world.fork },
+      publicationOrigin: world.upstream.origin,
+      publicationPushOrigin: world.fork.origin,
+    });
+    const changed = await world.commit(started.cwd, "A contribution from an early task\n");
+    await git(started.cwd, ["push", "--quiet"]);
+    expect(await git(world.forkDir, ["rev-parse", `refs/heads/${started.branch}`])).toBe(changed);
+    await expect(
+      git(world.upstreamDir, ["show-ref", "--verify", `refs/heads/${started.branch}`]),
+    ).rejects.toThrow();
+  });
+
+  // INF-9146: tasks already saved with the original's address and no contribution recover.
+  it("repairs a live task saved with the original's address and no contribution", async () => {
+    const world = await fixture(false);
+    vi.spyOn(world.operations, "findFork").mockResolvedValue(world.fork);
+    const workspace = new WorkspaceService(world.paths, { pool: false });
+    const started = await workspace.createTaskWorktree("saved-unrouted", world.folder, undefined, {
+      origin: world.upstream.origin,
+      pushOrigin: world.upstream.origin,
+    });
+    const tasks = new TaskService({ db: world.db, strict: true });
+    seedTask(tasks, {
+      id: started.taskId,
+      title: "Contribute an example",
+      repoId: world.repo.id,
+      repoDir: world.folder,
+      worktreeDir: started.cwd,
+      branch: started.branch,
+      status: "idle",
+    });
+    tasks.delivery.recordChangeEvidence(started.taskId, {
+      publicationOrigin: world.upstream.origin,
+      publicationPushOrigin: world.upstream.origin,
+    });
+    const service = world.make(undefined, tasks);
+    await service.discover(world.repo.id);
+    expect(tasks.get(started.taskId)?.delivery?.contribution).toBeUndefined();
+    expect(await service.prepareTask(started.taskId, tasks)).toBeUndefined();
+    expect(tasks.get(started.taskId)?.delivery).toMatchObject({
+      contribution: { destination: "upstream", upstream: world.upstream, fork: world.fork },
+      publicationOrigin: world.upstream.origin,
+      publicationPushOrigin: world.fork.origin,
+    });
+    const changed = await world.commit(started.cwd, "A contribution from a saved task\n");
+    await git(started.cwd, ["push", "--quiet"]);
+    expect(await git(world.forkDir, ["rev-parse", `refs/heads/${started.branch}`])).toBe(changed);
+    await expect(
+      git(world.upstreamDir, ["show-ref", "--verify", `refs/heads/${started.branch}`]),
+    ).rejects.toThrow();
+  });
+
   it("does not spend an old fork consent after the project's address changes", async () => {
     const world = await fixture(false);
     const service = world.make();
@@ -1080,5 +1159,72 @@ describe("approved once-per-project contribution consent", () => {
     await service.answer(world.choose(world.cards.at(-1), "make-fork"));
     expect(world.create).toHaveBeenCalledTimes(1);
     expect(world.notes.at(-1)).toContain("No create request was repeated");
+  });
+
+  it("releases a project held by the fork card once the sign-in can push to it", async () => {
+    const world = await fixture(false);
+    const tasks = new TaskService({ db: world.db, strict: true });
+    const service = world.make(undefined, tasks);
+    await service.discover(world.repo.id);
+    const task = seedTask(tasks, {
+      id: "held-start",
+      title: "Update an example",
+      repoId: world.repo.id,
+      status: "queued",
+    });
+    expect(await service.prepareTask(task.id, tasks, false)).toContain(
+      "contribution card needs the captain's choice",
+    );
+    world.operations.inspect = async () => ({
+      project: world.upstream,
+      canPush: true,
+      owned: false,
+    });
+    expect(await service.prepareTask(task.id, tasks, false)).toBeUndefined();
+    expect(world.repos.get(world.repo.id)?.contribution).toBeUndefined();
+    expect(world.withdrawn).toEqual([world.offer().id]);
+    expect(world.create).not.toHaveBeenCalled();
+  });
+
+  // The captain chose Build locally for the fork card's Not now.
+  it("builds the fork card's held tasks locally after Not now, and asks again for a later task", async () => {
+    const world = await fixture(false);
+    const tasks = new TaskService({ db: world.db, strict: true, repos: world.repos });
+    const service = world.make(undefined, tasks);
+    await service.discover(world.repo.id);
+    seedTask(tasks, {
+      id: "a-review",
+      title: "Review an example",
+      repoId: world.repo.id,
+      status: "queued",
+      shape: { kind: "review" },
+    });
+    const held = seedTask(tasks, {
+      id: "held-start",
+      title: "Update an example",
+      repoId: world.repo.id,
+      status: "queued",
+      shape: { kind: "fix" },
+    });
+    expect(await service.prepareTask(held.id, tasks, false)).toContain(
+      "contribution card needs the captain's choice",
+    );
+    const notNow = world.offer().actions.find((action) => action.id === "not-now")?.effect;
+    expect(notNow).toMatchObject({ kind: "host", op: "decline-project-change" });
+    expect(() => service.decline(notNow?.kind === "host" ? notNow.arg : undefined)).not.toThrow();
+    expect(tasks.policiesOf(tasks.get(held.id))?.delivery.value).toBe("local-only");
+    expect(await service.prepareTask(held.id, tasks, false)).toBeUndefined();
+    expect(world.notes.at(-1)).toContain("1 task");
+    expect(world.create).not.toHaveBeenCalled();
+    const later = seedTask(tasks, {
+      id: "later-start",
+      title: "Update another example",
+      repoId: world.repo.id,
+      status: "queued",
+      shape: { kind: "fix" },
+    });
+    expect(await service.prepareTask(later.id, tasks, false)).toContain(
+      "contribution card needs the captain's choice",
+    );
   });
 });

@@ -232,33 +232,44 @@ export async function focusFrameAfterStage(
 }
 
 /**
- * Returns once the stage has come to rest and the window has drawn it at
- * rest: nothing is leaving, and the shown entry, the cards peeking behind it
- * and the card's height have finished their moves (`stageMoves.ts`,
- * `cardPresentation.ts`). Chromium sends a native press to the page it
- * finds under the pointer in what the window last drew, and as a move ends
- * that can be stale: a press on the shown card's page then lands on the
- * window's own page, on the frame's element, so the page inside never hears
- * it and its field never takes focus. Before that, a card that replaces
- * another is untouchable until its body draws: the stage keeps the drawing
- * it replaces in front of it, behind a shield that takes the pointer, so a
- * wheel turn aimed at it scrolls nothing (docs/renderer.md). A journey whose
- * native press or wheel turn goes into the shown card right after the stage
- * changed waits here, as the captain clicks or scrolls a card once it has
- * come to rest. A card command key right after a stage change waits here too:
- * the card refuses commands until its incoming move ends.
+ * Returns once the stage has come to rest and the window has drawn it at rest:
+ * nothing is leaving, and the shown entry, the cards peeking behind it, the
+ * card's height and what carries the card layer have finished their moves
+ * (`stageMoves.ts`, `cardPresentation.ts`, overlay.css). Chromium sends a
+ * native press to the page it finds under the pointer in what the window last
+ * drew, and as a move ends that can be stale: a press on the shown card's page
+ * then lands on the window's own page, on the frame's element, so the page
+ * inside never hears it and its field never takes focus. Before that, a card
+ * that replaces another is untouchable until its body draws: the stage keeps
+ * the drawing it replaces in front of it, behind a shield that takes the
+ * pointer, so a wheel turn aimed at it scrolls nothing (docs/renderer.md). A
+ * journey whose native press or wheel turn goes into the shown card right after
+ * the stage changed waits here, as the captain clicks or scrolls a card once it
+ * has come to rest. A key needs no wait here: every journey key waits for a
+ * card still arriving on its own (`cardArrived`, `cardArrival.ts`).
  */
 export async function stageAtRest(page: Page): Promise<void> {
   await expect(page.locator('[data-card-layer] [data-stage-entry="outgoing"]')).toHaveCount(0);
   await page.waitForFunction(
-    () =>
-      [
+    () => {
+      // An animation on what carries the card layer moves every card with
+      // it, as the overlay panel's entrance does (`card-overlay-in`).
+      const carriers: Element[] = [];
+      for (
+        let part = document.querySelector("[data-card-layer]")?.parentElement;
+        part;
+        part = part.parentElement
+      )
+        carriers.push(part);
+      return [
         ...document.querySelectorAll(
           "[data-card-layer] :is([data-stage-entry], [data-card-peek], [data-card-presentation])",
         ),
+        ...carriers,
       ].every((moving) =>
         moving.getAnimations().every((animation) => animation.playState !== "running"),
-      ),
+      );
+    },
     undefined,
     { polling: "raf" },
   );

@@ -1,0 +1,20 @@
+{
+  "entries": [
+    {
+      "id": "google-question-loop",
+      "kind": "fix",
+      "area": "cards",
+      "title": "Allow once on Google's questions now lets a reply send",
+      "body": "When Gmail asked first to read the email you were answering and then to send your reply, each Allow once used to bring the other question back, so the reply never went. Now each question comes once and the reply sends. A question about such a read now says what Google wants to read, instead of reading as the send. A new Google Sheet whose tabs Google asks about is still made only once.",
+      "picture": {
+        "dark": "google-question-loop-dark.webp",
+        "light": "google-question-loop-light.webp",
+        "alt": "A card titled Gmail asks before get_message, a step of “Send a message”, with Google's question about reading the email and its Allow once button"
+      },
+      "provenance": {
+        "origin": "change"
+      }
+    }
+  ],
+  "exclusions": []
+}

@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { openInMemoryDatabase } from "../storage/db";
+import { KeptTaskRecords } from "../storage/keptTaskRecords";
 import { reportEntryOf } from "./reportEntry";
 import { seedTask } from "./seedTask";
 import { queryTasks } from "./taskQuery";
@@ -17,13 +18,16 @@ function setup() {
   let at = T0;
   const tasks = new TaskService({ db, strict: true, now: () => (at += 1_000) });
   seedTask(tasks, { id: "finder", title: "Find the flaky journeys", status: "idle" });
-  /** What a release before this one wrote beside each result: a copy on the delivery facts. */
-  const asOlderRelease = (value: Record<string, unknown>, when: number, id = "finder") =>
-    db
-      .prepare(
-        "UPDATE task_record_history SET delivery_json = json_set(coalesce(delivery_json, '{}'), '$.result', json(?)) WHERE task_id = ?",
-      )
-      .run(JSON.stringify({ at: when, value }), id);
+  /**
+   * What a release before this one wrote beside each result: a copy on the
+   * delivery facts, read by this release after a start, which keeps no record.
+   */
+  const asOlderRelease = (value: Record<string, unknown>, when: number, id = "finder") => {
+    db.prepare(
+      "UPDATE task_record_history SET delivery_json = json_set(coalesce(delivery_json, '{}'), '$.result', json(?)) WHERE task_id = ?",
+    ).run(JSON.stringify({ at: when, value }), id);
+    KeptTaskRecords.of(db).forgetAll();
+  };
   return { db, tasks, asOlderRelease };
 }
 

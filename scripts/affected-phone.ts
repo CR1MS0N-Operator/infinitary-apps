@@ -1039,15 +1039,46 @@ export function requestBase(
 }
 
 /**
+ * The commits of `commits` that GitHub's record names as earlier batch versions, read for a version whose merge point
+ * with its base was committed on `day` (YYYY-MM-DD); none when the record cannot be read.
+ */
+export type EarlierBatchVersions = (commits: readonly string[], day: string) => readonly string[];
+
+/**
+ * INF-7643: the branch check's own reader of GitHub's record of batch versions (`.github/actions/change-base`), so
+ * the phone check trusts exactly the versions that check trusts. It reads `GITHUB_REPOSITORY`, `GITHUB_API_URL` and
+ * `BATCH_RUNS_TOKEN` from `env`, ends its search within its own 20 seconds, and writes its count or its `Batch
+ * versions unread` warning to this process's log.
+ */
+export function recordedBatchVersions(root: string, env: NodeJS.ProcessEnv = process.env): EarlierBatchVersions {
+  const reader = join(root, ".github/actions/change-base/earlier-versions.py");
+  return (commits, day) => {
+    try {
+      return execFileSync("python3", ["-I", reader, day], {
+        input: commits.join("\n"), encoding: "utf8", env, stdio: ["pipe", "pipe", "inherit"],
+      }).split("\n").filter(Boolean);
+    } catch {
+      return [];
+    }
+  };
+}
+
+/**
  * A branch rebuilt on an open batch's version, as a held batch's repair is, starts at the newest version of a batch
- * branch, `infinitary-batch/<id>`, that it holds and that holds its merge point with its base, as
- * `.github/actions/change-base` finds a batch branch's current version for the branch's own check; unlike that step,
- * it does not look up an earlier version no batch branch points at any more. The batch's other changes then count as
- * none of the branch's edits. Each of them ran its own phone check, and the batch runs none (docs/testing.md, "The phone check
+ * branch, `infinitary-batch/<id>`, or of a practice version, `refs/infinitary/practice/<id>`, the batch line told it
+ * to rebuild on, that it holds and that holds its merge point with its base, as `.github/actions/change-base` finds it
+ * for the branch's own check. Built on no batch branch's current version, it
+ * starts at the newest earlier version `earlier` names on its own first-parent line, as that step also finds one: a
+ * batch combined again, regenerated or merged with new hashes leaves its earlier version on no batch branch, and a
+ * branch's last passing version is usually built on one (INF-7643). The batch's other changes then count as none of
+ * the branch's edits. Each of them ran its own phone check, and the batch runs none (docs/testing.md, "The phone check
  * on request"). A branch no batch version is under, or a clone whose batch branches cannot be read, keeps its base.
+ * `listed` adds versions the place the project lives lists that this clone keeps no ref of, as `pnpm check:changed`
+ * reads the practice versions there, since the fetch the batch line names leaves none behind.
  */
 export function batchBase(
-  base: string, head: string, git: (args: string[]) => string,
+  base: string, head: string, git: (args: string[]) => string, earlier?: EarlierBatchVersions,
+  listed: readonly string[] = [],
 ): { base: string; batch?: string } {
   let refs: string[];
   let left: string;
@@ -1057,12 +1088,27 @@ export function batchBase(
   } catch {
     return { base };
   }
+  try {
+    refs.push(...git(["for-each-ref", "--format=%(objectname)", "refs/infinitary/practice/"]).split("\n").filter(Boolean));
+  } catch { /* A clone that cannot list practice versions reads batch branches alone. */ }
+  refs.push(...listed);
   const holds = (older: string, newer: string) => {
     try { git(["merge-base", "--is-ancestor", older, newer]); return true; } catch { return false; }
   };
   let from = left;
   for (const batch of refs) {
     if (batch !== from && holds(from, batch) && holds(batch, head)) from = batch;
+  }
+  if (from === left && earlier) {
+    try {
+      // Only the first-parent line counts, as in the branch check: a batch version merged in from the side is not
+      // what the branch is built on.
+      const line = git(["rev-list", "--first-parent", `${left}..${head}`]).split("\n").filter(Boolean);
+      const day = git(["show", "-s", "--format=%cs", left]).trim();
+      for (const version of earlier(line, day)) {
+        if (version !== from && line.includes(version) && holds(from, version)) from = version;
+      }
+    } catch { /* Unread, the branch keeps its base, so its whole change counts. */ }
   }
   return from === left ? { base } : { base: from, batch: from };
 }
@@ -1105,6 +1151,64 @@ export function ownEdits(since: string, now: string): string[] {
     .filter((path) => before.get(path) !== after.get(path));
 }
 
+/**
+ * The zero-context diff a words, generated-file or test reader reads after a pass: `changeDiff`, those files' diff over
+ * the whole change, keeping only the hunks that carry a line whose count differs between the change's own edit at its
+ * last pass (`passEdit`) and now (`nowEdit`), each read from its own merge point as ownEdits reads them. An edit the
+ * pass already proved then counts for nothing, and a hunk mixing it with a newer line is kept whole. Kept hunks are a
+ * subset of the whole change's, so a request after a pass never reaches a part the whole change would not. A kept
+ * hunk's old side is renumbered against the file with only the kept hunks undone, since `before` rebuilds the old file
+ * from them and reads removed lines there. A file with no line of its own to match, such as a binary or mode-only edit,
+ * is kept whole.
+ */
+export function sinceDiff(changeDiff: string, passEdit: string, nowEdit: string): string {
+  const pass = fileEdits(passEdit);
+  const now = fileEdits(nowEdit);
+  const count = (edit: string | undefined) => {
+    const counts = new Map<string, number>();
+    for (const line of edit?.split("\n") ?? []) if (/^[+-]/.test(line)) counts.set(line, (counts.get(line) ?? 0) + 1);
+    return counts;
+  };
+  return changeDiff.split(/^(?=diff --git )/m).map((section) => {
+    if (!section.startsWith("diff --git ")) return section;
+    const lines = section.split("\n");
+    const start = lines.findIndex((line) => line.startsWith("@@"));
+    const header = start < 0 ? lines : lines.slice(0, start);
+    const added = header.find((line) => line.startsWith("+++ "))?.slice(4);
+    const removed = header.find((line) => line.startsWith("--- "))?.slice(4);
+    const path = added && added !== "/dev/null" ? added.replace(/^b\//, "") : removed?.replace(/^a\//, "");
+    if (start < 0 || !path) return section;
+    const before = count(pass.get(path));
+    const after = count(now.get(path));
+    // A line matches by its text alone, whichever side of the edit it was on.
+    const own = new Set([...new Set([...before.keys(), ...after.keys()])]
+      .filter((line) => before.get(line) !== after.get(line)).map((line) => line.slice(1)));
+    if (!own.size) return section;
+    const hunks: string[][] = [];
+    for (const line of lines.slice(start)) {
+      if (line.startsWith("@@")) hunks.push([line]);
+      else hunks.at(-1)!.push(line);
+    }
+    let offset = 0;
+    let dropped = false;
+    const kept: string[] = [];
+    for (const [head, ...body] of hunks) {
+      const parts = /^@@ -\d+(?:,(\d+))? \+(\d+)(?:,(\d+))? @@(.*)$/.exec(head!);
+      if (!parts) return section;
+      const oldCount = parts[1] === undefined ? 1 : Number(parts[1]);
+      const newStart = Number(parts[2]);
+      const newCount = parts[3] === undefined ? 1 : Number(parts[3]);
+      if (!body.some((line) => /^[+-]/.test(line) && own.has(line.slice(1)))) { dropped = true; continue; }
+      // git names the line before a removal on the new side, and the line before an insertion on the old side.
+      const oldStart = (newCount === 0 ? newStart + 1 : oldCount === 0 ? newStart - 1 : newStart) + offset;
+      kept.push(dropped ? `@@ -${oldStart},${oldCount} +${newStart},${newCount} @@${parts[4]}` : head!, ...body);
+      offset += oldCount - newCount;
+    }
+    const trailing = lines.at(-1) === "" && kept.at(-1) !== "" ? [""] : [];
+    return [...header, ...kept, ...trailing].join("\n");
+  }).join("");
+}
+
 function main(): void {
   const { values } = parseArgs({ options: {
     base: { type: "string", default: "origin/main" },
@@ -1131,9 +1235,10 @@ function main(): void {
   }
   const merged = requestBase(readable.base, values.head, git);
   if (merged.ignored) console.error(`Phone base ${values.base} is behind this branch's merge point with main; comparing with ${merged.base} instead.`);
-  const onBatch = batchBase(merged.base, values.head, git);
+  const earlier = recordedBatchVersions(root);
+  const onBatch = batchBase(merged.base, values.head, git, earlier);
   const base = { base: onBatch.base, ignored: merged.ignored };
-  if (onBatch.batch) console.error(`This branch is built on the batch version ${onBatch.batch}; comparing with it.`);
+  if (onBatch.batch) console.error(`This branch is built on the batch or practice version ${onBatch.batch}; comparing with it.`);
   const range = `${base.base}...${values.head}`;
   let paths: string[] | undefined;
   try {
@@ -1141,12 +1246,16 @@ function main(): void {
   } catch { /* An unreadable comparison must not silently omit the gate. */ }
   // INF-4071: after a pass, only the files the change's own edits since that version reach count; the others keep
   // the earlier pass as their proof. A last pass that cannot be read leaves the whole change counted.
-  let since: { commit: string; files: string[] } | undefined;
+  let since: { commit: string; files: string[]; batch?: string; passEdit: string; nowEdit: string } | undefined;
   if (values.since && paths) {
     try {
       const edit = (from: string, to: string) => git(["diff", "-U0", "--full-index", "--no-renames", `${from}...${to}`, "--"]);
-      const files = ownEdits(edit(batchBase(requestBase(readable.base, values.since, git).base, values.since, git).base, values.since), edit(base.base, values.head));
-      since = { commit: values.since, files };
+      const last = batchBase(requestBase(readable.base, values.since, git).base, values.since, git, earlier);
+      if (last.batch) console.error(`The last pass ${values.since} was built on the batch version ${last.batch}; reading its edit from it.`);
+      const passEdit = edit(last.base, values.since);
+      const nowEdit = edit(base.base, values.head);
+      const files = ownEdits(passEdit, nowEdit);
+      since = { commit: values.since, files, passEdit, nowEdit, ...(last.batch ? { batch: last.batch } : {}) };
       paths = files;
     } catch {
       console.error(`Phone last pass ${values.since} could not be read; comparing the whole change with ${base.base}.`);
@@ -1155,10 +1264,17 @@ function main(): void {
   // The test files the comparison counts, so a narrowed comparison reads no other test file's edits.
   const macTests = PHONE_PARTS.flatMap((part) => "mac" in part && part.mac ? [suiteFile(part)!] : []);
   const testSpec = since ? since.files.filter((path) => path.startsWith(UI_TESTS) || hostedTest(path)) : [UI_TESTS, APP_TESTS, ...macTests];
+  // Fix 4 of the daily velocity review (the captain's "compare words and test edits only since that pass"): after a
+  // pass, the words, generated-file and test readers read only the change's own edits since it (sinceDiff), so an edit
+  // the pass already proved reaches no part again.
+  const changeDiff = (files: string[]) => {
+    const diff = git(["diff", "-U0", "--no-renames", range, "--", ...files]);
+    return since ? sinceDiff(diff, since.passEdit, since.nowEdit) : diff;
+  };
   let generatedDiff: string | undefined;
   if (paths?.includes(GENERATED_CONTRACT)) {
     try {
-      generatedDiff = git(["diff", "-U0", range, "--", GENERATED_CONTRACT]);
+      generatedDiff = changeDiff([GENERATED_CONTRACT]);
     } catch { /* An unreadable file comparison selects the gate. */ }
   }
   const decision = phoneDecision(paths, generatedDiff, { virtualMac });
@@ -1167,7 +1283,7 @@ function main(): void {
   if (decision.run) {
     let testDiff: string | undefined;
     try {
-      testDiff = testSpec.length ? git(["diff", "-U0", "--no-renames", range, "--", ...testSpec]) : "";
+      testDiff = testSpec.length ? changeDiff(testSpec) : "";
     } catch { /* Counted as every part edited. */ }
     const generated = new Map<string, string[] | undefined>();
     const changedGenerated = decision.reasons.filter((path) =>
@@ -1182,7 +1298,7 @@ function main(): void {
       } catch { /* With no sources read, each generated file keeps every part. */ }
       for (const path of changedGenerated) {
         let diff: string | undefined;
-        try { diff = git(["diff", "-U0", "--no-renames", range, "--", path]); } catch { /* Every part keeps it. */ }
+        try { diff = changeDiff([path]); } catch { /* Every part keeps it. */ }
         const reach = phoneWordsFile(path) ? wordsReach : generatedReach;
         generated.set(path, sources.size ? reach(diff, readFile(join(root, path)), sources, path) : undefined);
       }
@@ -1233,14 +1349,14 @@ function main(): void {
   // A request that stops at its first failed pass stops its other jobs too.
   console.log(`stop_early=${requestStopsEarly(selection)}`);
   console.log(`small=${smallPhoneCheck(jobs)}`);
-  if (values.placement) writeFileSync(values.placement, `${JSON.stringify({ run, base: base.base, ...(base.ignored ? { ignoredBase: base.ignored } : {}), ...(onBatch.batch ? { batch: onBatch.batch } : {}), ...(since ? { since: since.commit, ownEdits: since.files } : {}), inputs: decision.reasons, parts: placement, coverage: kept, iphoneOnly, screens, repeats }, null, 2)}\n`);
+  if (values.placement) writeFileSync(values.placement, `${JSON.stringify({ run, base: base.base, ...(base.ignored ? { ignoredBase: base.ignored } : {}), ...(onBatch.batch ? { batch: onBatch.batch } : {}), ...(since ? { since: since.commit, ...(since.batch ? { sinceBatch: since.batch } : {}), ownEdits: since.files } : {}), inputs: decision.reasons, parts: placement, coverage: kept, iphoneOnly, screens, repeats }, null, 2)}\n`);
   const row = (each: Placement) =>
     `- ${each.kept ? "Runs" : "Left"}: ${each.part}, distance ${each.distance}, ${each.minutes === undefined ? "no time" : `${each.minutes.toFixed(1)} minutes`}: ${each.reason}; ${each.why}`;
   if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY,
     ["### Native phone gate", "",
       ...(base.ignored ? [`The requested base ${base.ignored} is behind this branch's merge point with main, so the change is read from ${merged.base}.`, ""] : []),
       ...(onBatch.batch ? [`This branch is built on the batch version ${onBatch.batch}, so the change is read from it; each of the batch's other changes ran its own phone check.`, ""] : []),
-      ...(since ? [`Only the change's own edits since its last pass at ${since.commit} count; the earlier pass stays the proof for every other part. Edited since: ${since.files.join(", ") || "nothing"}.`, ""] : []),
+      ...(since ? [`Only the change's own edits since its last pass at ${since.commit}${since.batch ? `, read from the batch version ${since.batch} it was built on,` : ""} count; the earlier pass stays the proof for every other part. Edited since: ${since.files.join(", ") || "nothing"}.`, ""] : []),
       ...(decision.run ? decision.reasons.map((reason) => `- ${reason}`) : ["No phone input the gate uses changed beyond the contract version number."]),
       "", `Ordinary coverage: ${kept.join(" ") || "none"}; complete live selection: ${repeats.full}.`,
       `On the iPhone only: ${iphoneOnly.join(" ") || "none"}.`,

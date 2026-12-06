@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "journeys-claude-allowance-read-local",
+      "reason": "Internal: the end-to-end launcher points a seeded Claude login's allowance read at a local port nothing listens on, as it already does for Grok and OpenCode Go keys, so no journey sends a made-up token to Anthropic or depends on its answer; nothing a person sees changes."
+    }
+  ]
+}

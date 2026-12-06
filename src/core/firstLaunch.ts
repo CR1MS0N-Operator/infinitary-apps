@@ -1,12 +1,13 @@
 import { RELEASE_NOTES_PICTURE_OWNER } from "@shared/cardPictures";
+import type { Card } from "@shared/cards";
 import { isCustomApiProvider } from "@shared/customApi";
 import { GITHUB_COM } from "@shared/forge";
-import { WELCOME_NOTE } from "@shared/welcome";
 import type { DeviceSetup } from "./devices/deviceSetup";
 import type { CoreEventSink } from "./events";
 import { crewFacts, FirstRunService, hasPriorActivity, presentFirstCrewmateNote } from "./firstRun";
 import { ForgeSignInStore } from "./forge";
 import type { HostCapabilities } from "./host";
+import type { CardDrafts } from "./orchestrator/cardDrafts";
 import type { CrewSupervisor } from "./orchestrator/crewSupervisor";
 import type { FirstmateAgent } from "./orchestrator/firstmateAgent";
 import { firstmateCanServe } from "./orchestrator/firstmateAvailability";
@@ -43,7 +44,9 @@ export type FirstLaunch = {
   /** The captain's turn was accepted: the first launch has its first exchange. */
   captainTurnAccepted: () => void;
   /** A crewmate started: a new person's first start shows the first crewmate's note. */
-  crewmateStarted: () => void;
+  crewmateStarted: (taskId?: string) => void;
+  /** A card reached the stage: the first crewmate's note steps aside for its crewmate's first card. */
+  cardPlaced: (card: Pick<Card, "id" | "taskId" | "awaiting">) => void;
 };
 
 export function startFirstLaunch(options: {
@@ -69,8 +72,12 @@ export function startFirstLaunch(options: {
   /** A project host's sign-in, another integration or a paired device is saved here, read without any value. */
   hasConnections: () => boolean;
   supervisor: {
-    cards: Pick<CrewSupervisor["cards"], "addRecordedFirstmateNote" | "has" | "takeDown">;
+    cards: Pick<
+      CrewSupervisor["cards"],
+      "addRecordedFirstmateNote" | "has" | "get" | "takeDown" | "values"
+    >;
   };
+  cardDrafts: Pick<CardDrafts, "hasReplyDraft">;
   sharing: Pick<SharingService, "record">;
   deviceSetup: Pick<DeviceSetup, "readsGate" | "firstmateAnswers">;
   now: () => number;
@@ -84,9 +91,9 @@ export function startFirstLaunch(options: {
   // an account the seat can stand on (`Flagship.servesFirstmate`), exactly
   // what `resolveModel` (firstmateModelPick.ts) derives from - unless an account the
   // seat could stand on is only paused by a typed cut-off, when the pause
-  // card speaks instead (`Flagship.standsOnCutOff`). Welcome eligibility is
-  // separate: the selected serving model must not be paused, and the host
-  // commits approved Firstmate copy before publishing a normal ready state.
+  // card speaks instead (`Flagship.standsOnCutOff`). Stage-greeting eligibility
+  // is separate: the selected serving model must not be paused, and the host
+  // records the stage greeting before publishing a normal ready state.
   const firstmateServedModels = () =>
     [
       ...routing.routableModels(),
@@ -131,18 +138,13 @@ export function startFirstLaunch(options: {
       hasPriorActivity({ tasks: options.tasks, cards: options.cards, repos: options.repos }),
     hasConnections: () => vault.mayHoldAccounts() || options.hasConnections(),
     ...crewFacts(options.tasks),
-    createWelcome: (consume) => {
-      // The welcome takes no reply - the message box under it is where to
-      // type - and is the regular card its picture was drawn for.
-      supervisor.cards.addRecordedFirstmateNote(WELCOME_NOTE, consume, {
-        replies: false,
-        width: "regular",
-      });
-    },
     createFirstCrewmateNote: presentFirstCrewmateNote(supervisor.cards),
+    getCard: (cardId) => supervisor.cards.get(cardId),
+    isTypingInCard: (cardId) => options.cardDrafts.hasReplyDraft(cardId),
+    takeDownCard: (cardId, resolution) => supervisor.cards.takeDown(cardId, resolution),
     now,
     onStep: (step) => options.sharing.record({ name: `ftue_${step}`, data: {} }),
-    // A computer that joined while no subscription answered gets its setup card now, behind the welcome.
+    // A computer that joined while no subscription answered gets its setup card now, after the stage greeting is recorded.
     onGateClosed: () => options.deviceSetup.firstmateAnswers(),
   });
   options.deviceSetup.readsGate(() => firstRun.gateUpAsRead());
@@ -153,7 +155,8 @@ export function startFirstLaunch(options: {
   // window's first card snapshot, a forward upgrade commits its note on top
   // of the stack with the new baseline. A failed write never holds startup;
   // the next launch retries. A first installation shows no note: its quiet
-  // record waits on the welcome, so setup and card changes look again.
+  // record waits on the first turn (or an existing welcome card), so setup,
+  // turn, and card changes look again.
   const notesDir = host.app.packaged
     ? host.app.resourcesDir
     : (options.standIns.releaseNotesDir ?? null);
@@ -206,6 +209,7 @@ export function startFirstLaunch(options: {
     firstRun,
     begin: () => {
       firstRun.reconcile();
+      firstRun.reconcileFirstCrewmateArrival([...supervisor.cards.values()]);
       reconcileReleaseNotes();
     },
     reconcile: () => {
@@ -217,9 +221,13 @@ export function startFirstLaunch(options: {
     },
     captainTurnAccepted: () => {
       firstRun.noteCaptainTurn();
+      if (releaseNotes?.awaitingWelcome) releaseNotes.reconcile();
     },
-    crewmateStarted: () => {
-      firstRun.noteCrewmateStarted();
+    crewmateStarted: (taskId) => {
+      firstRun.noteCrewmateStarted(taskId);
+    },
+    cardPlaced: (card) => {
+      firstRun.noteCardArrived(card);
     },
   };
 }

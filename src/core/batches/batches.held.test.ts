@@ -1,4 +1,9 @@
-import { BATCH_STATUS_WORDS, type BatchChange, type MergeWays } from "@shared/batches";
+import {
+  BATCH_STATUS_WORDS,
+  type BatchChange,
+  type MergeWays,
+  repairFixesOf,
+} from "@shared/batches";
 import { describe, expect, it, vi } from "vitest";
 import {
   EVERY_WAY,
@@ -9,6 +14,9 @@ import {
   type StandInPull,
   setup,
 } from "../../../tests/helpers/batchesHarness";
+import { scratchDir } from "../../../tests/helpers/scratchDirs";
+import { openDatabase } from "../storage/db";
+import { RepoRegistry } from "../workspace/repoRegistry";
 import { BATCH_WORDS } from "./batches";
 import { LEFT_OUT_WORDS } from "./combine";
 
@@ -394,7 +402,7 @@ describe("a held batch", () => {
     expect(home.open().head).not.toBe(held.head);
     expect(home.record().line.map((entry) => entry.taskId)).toEqual(["t-legend"]);
     // Joined, the fix stays declared until a batch merges with it.
-    expect(home.record().fixes).toEqual([FIX.taskId]);
+    expect(repairFixesOf(home.record())).toEqual([FIX.taskId]);
     expect([...home.host.pulls.keys()]).toEqual([31]);
     expect((home.host.pulls.get(31) as StandInPull).title).toBe("chore: merge 3 approved changes");
   });
@@ -427,7 +435,7 @@ describe("a held batch", () => {
     // its version stands sent back, so it cannot join with the fix.
     expect(home.approvals.has("t-export")).toBe(true);
     expect(home.place(EXPORT)).toMatchObject({ state: "sent-back" });
-    expect(home.record().fixes).toEqual([FIX.taskId]);
+    expect(repairFixesOf(home.record())).toEqual([FIX.taskId]);
     // Held at the same version, combining nothing, even when its checks pass on a rerun.
     home.host.report([passed("build"), passed("unit-tests"), passed("lint")]);
     home.host.ready("clean");
@@ -446,7 +454,7 @@ describe("a held batch", () => {
     expect(home.record().line.map((entry) => entry.taskId)).toEqual(["t-legend"]);
     expect(home.open().hold).toBeUndefined();
     expect(home.heard.combinedOn.slice(combines)).toEqual([[held.head]]);
-    expect(home.record().held).toEqual([held.head]);
+    expect(home.record().repairSet?.held).toEqual([held.head]);
   });
 
   // Intent: the same piece, the independent review's finding, a bug being fixed: a batch
@@ -500,8 +508,8 @@ describe("a held batch", () => {
     );
     (home.host.pulls.get(31) as StandInPull).state = "closed";
     await home.pass();
-    expect(home.record().held).toEqual([held.head]);
-    expect(home.record().fixes).toEqual([FIX.taskId]);
+    expect(home.record().repairSet?.held).toEqual([held.head]);
+    expect(repairFixesOf(home.record())).toEqual([FIX.taskId]);
 
     // The rest formed a new batch; it merges without the fix, which stays declared.
     expect(home.members()).toEqual(["t-parser"]);
@@ -510,8 +518,8 @@ describe("a held batch", () => {
     home.host.ready("clean");
     await home.pass();
     expect(home.host.main.map((commit) => commit.title)).toEqual([PARSER.title]);
-    expect(home.record().fixes).toEqual([FIX.taskId]);
-    expect(home.record().held).toEqual([held.head]);
+    expect(repairFixesOf(home.record())).toEqual([FIX.taskId]);
+    expect(home.record().repairSet?.held).toEqual([held.head]);
 
     // The next batch is combined with the fix marked and the version that held.
     await home.pass();
@@ -561,22 +569,26 @@ describe("a held batch", () => {
     home.approve(delivered);
     await home.pass();
     expect(home.members()).toEqual(["t-parser", "t-export", "t-takeover"]);
-    expect(home.open().members.at(-1)).toMatchObject({ head: FIX.head, fix: true });
+    expect(home.open().members.at(-1)).toMatchObject({ head: FIX.head });
     expect(home.open().hold).toBeUndefined();
     expect(home.open().head).not.toBe(held.head);
     expect(home.record().line).toEqual([]);
     // Still the repair's one declaration, carried from the version it was verified on.
-    expect(home.record().fixes).toEqual([FIX.taskId]);
-    expect(home.record().fixBases).toEqual({ [FIX.taskId]: held.head });
+    expect(repairFixesOf(home.record())).toEqual([FIX.taskId]);
+    expect(home.record().repairSet?.fixes.find((f) => f.taskId === FIX.taskId)?.base).toBe(
+      held.head,
+    );
     expect(home.heard.combinedOn.at(-1)).toEqual([held.head]);
 
     home.host.report([passed("build"), passed("unit-tests"), passed("lint")]);
     home.host.ready("clean");
     await home.pass();
     expect(home.place(delivered)).toMatchObject({ state: "merged" });
-    expect(home.record().fixes).toBeUndefined();
-    expect(home.record().fixHeads).toBeUndefined();
-    expect(home.record().held).toBeUndefined();
+    expect(repairFixesOf(home.record())).toEqual([]);
+    expect(
+      home.record().repairSet?.fixes.find((f) => f.taskId === FIX.taskId)?.boundCommit,
+    ).toBeUndefined();
+    expect(home.record().repairSet?.held).toBeUndefined();
   });
 
   // Intent: issue #55's control: only the exact commit a repair declared carries its
@@ -596,8 +608,10 @@ describe("a held batch", () => {
     await home.pass();
     expect(home.open()).toEqual({ ...held, repair: FIX.taskId });
     expect(home.record().line).toEqual([LEGEND, older]);
-    expect(home.record().fixes).toEqual([FIX.taskId]);
-    expect(home.record().fixHeads).toEqual({ [FIX.taskId]: FIX.head });
+    expect(repairFixesOf(home.record())).toEqual([FIX.taskId]);
+    expect(home.record().repairSet?.fixes.find((f) => f.taskId === FIX.taskId)?.boundCommit).toBe(
+      FIX.head,
+    );
     expect(home.heard.pushes.at(-1)?.head).toBe(held.head);
     expect(home.host.merges).toEqual([]);
   });
@@ -610,8 +624,10 @@ describe("a held batch", () => {
     const held = home.open();
     await home.batches.declareFix(REPO, FIX.taskId, FIX.head);
     expect(await home.batches.declareFix(REPO, FIX.taskId)).toBeUndefined();
-    expect(home.record().fixes).toEqual([FIX.taskId]);
-    expect(home.record().fixHeads).toBeUndefined();
+    expect(repairFixesOf(home.record())).toEqual([FIX.taskId]);
+    expect(
+      home.record().repairSet?.fixes.find((f) => f.taskId === FIX.taskId)?.boundCommit,
+    ).toBeUndefined();
 
     const delivered = { ...FIX, taskId: "t-takeover", branch: "fm/task-takeover", at: 8_000 };
     home.approve(delivered);
@@ -635,13 +651,15 @@ describe("a held batch", () => {
     expect(now.hold?.head).not.toBe(read);
 
     expect(await home.batches.declareFix(REPO, FIX.taskId, FIX.head, read)).toBe(BATCH_WORDS.ended);
-    expect(home.record().fixes).toBeUndefined();
+    expect(repairFixesOf(home.record())).toEqual([]);
     expect(home.open()).toEqual(now);
 
     expect(
       await home.batches.declareFix(REPO, FIX.taskId, FIX.head, now.hold?.head),
     ).toBeUndefined();
-    expect(home.record().fixHeads).toEqual({ [FIX.taskId]: FIX.head });
+    expect(home.record().repairSet?.fixes.find((f) => f.taskId === FIX.taskId)?.boundCommit).toBe(
+      FIX.head,
+    );
     expect(home.open().repair).toBe(FIX.taskId);
   });
 
@@ -659,8 +677,10 @@ describe("a held batch", () => {
     home.approve({ ...delivered, heldBase: held.head });
     home.closedTasks.add(FIX.taskId);
     await home.pass();
-    expect(home.record().fixes).toBeUndefined();
-    expect(home.record().fixBases).toBeUndefined();
+    expect(repairFixesOf(home.record())).toEqual([]);
+    expect(
+      home.record().repairSet?.fixes.find((f) => f.taskId === FIX.taskId)?.base,
+    ).toBeUndefined();
     expect(home.record().line).toEqual([{ ...delivered, heldBase: held.head }]);
 
     // The checked batch merges, and the next one takes the delivery from that version.
@@ -687,7 +707,7 @@ describe("a held batch", () => {
     await home.pass();
     expect(home.members()).toEqual(["t-parser", "t-export"]);
     expect(home.record().line).toEqual([moved]);
-    expect(home.record().fixes).toEqual([FIX.taskId]);
+    expect(repairFixesOf(home.record())).toEqual([FIX.taskId]);
   });
 
   // Intent: the same issue, its review's finding, a bug being fixed: a batch that waited for
@@ -765,14 +785,16 @@ describe("a held batch", () => {
       expect(home.members()).toEqual(members);
       expect(home.open().hold).toBeUndefined();
       // The pushed batch keeps the base with the fix the change was carried as.
-      expect(home.record().fixBases).toEqual({ [based]: held.head });
+      expect(home.record().repairSet?.fixes.find((f) => f.taskId === based)?.base).toBe(held.head);
 
       home.host.report([passed("build"), passed("unit-tests"), passed("lint")]);
       home.host.ready("clean");
       await home.pass();
       expect(home.place(delivered)).toMatchObject({ state: "merged" });
-      expect(home.record().fixes).toBeUndefined();
-      expect(home.record().fixHeads).toBeUndefined();
+      expect(repairFixesOf(home.record())).toEqual([]);
+      expect(
+        home.record().repairSet?.fixes.find((f) => f.taskId === FIX.taskId)?.boundCommit,
+      ).toBeUndefined();
     },
   );
 
@@ -786,17 +808,17 @@ describe("a held batch", () => {
       await home.batches.answer(REPO, { action: "try-again", head: first.head }),
     ).toBeUndefined();
     expect(home.members()).toEqual(["t-parser", "t-export"]);
-    expect(home.record().fixes).toEqual([FIX.taskId]);
+    expect(repairFixesOf(home.record())).toEqual([FIX.taskId]);
 
-    // Approved while the batch is checked again: it waits, marked as the fix.
+    // Approved while the batch is checked again: it waits, declared in repairSet.
     home.approve(FIX);
     await home.pass();
     expect(home.place(FIX)).toEqual({ state: "waiting", place: "line" });
-    expect(home.record().line).toMatchObject([{ taskId: FIX.taskId, fix: true }]);
+    expect(home.record().line).toMatchObject([{ taskId: FIX.taskId }]);
 
     await home.restart();
-    expect(home.record().fixes).toEqual([FIX.taskId]);
-    expect(home.record().line).toMatchObject([{ taskId: FIX.taskId, fix: true }]);
+    expect(repairFixesOf(home.record())).toEqual([FIX.taskId]);
+    expect(home.record().line).toMatchObject([{ taskId: FIX.taskId }]);
 
     // The batch holds again, and the next look takes the fix into it.
     const second = home.open();
@@ -806,7 +828,7 @@ describe("a held batch", () => {
     expect(home.members()).toEqual(["t-parser", "t-export", "t-fix"]);
     expect(home.open().head).not.toBe(second.head);
     expect(home.open().hold).toBeUndefined();
-    expect(home.record().fixes).toEqual([FIX.taskId]);
+    expect(repairFixesOf(home.record())).toEqual([FIX.taskId]);
   });
 
   // Intent: the same piece, the independent review's second finding, a bug being fixed: a
@@ -819,37 +841,27 @@ describe("a held batch", () => {
     home.approve(FIX);
     await home.pass();
     expect(home.members()).toEqual(["t-parser", "t-export", "t-fix"]);
-    expect(home.record().fixes).toEqual([FIX.taskId]);
-    expect(home.record().held).toEqual([held.head]);
+    expect(repairFixesOf(home.record())).toEqual([FIX.taskId]);
+    expect(home.record().repairSet?.held).toEqual([held.head]);
     const combines = home.heard.combinedOn.length;
 
-    // The repair pushes a new version of its fix and the captain approves it: the batch goes
-    // on without the old version, still carried from the version that held, and the new one
-    // waits in line, still the fix.
+    // The repair pushes a new version of its fix and the captain approves it: every combine
+    // of the held batch carries its approved fixes, so the new version replaces the old one
+    // in the batch at once, carried from the same held version.
     const replaced = { ...FIX, head: "4d3c2b1a0918f7e6d5c4b3a2918070f6e5d4c3b2" };
     await home.approve(replaced);
     await home.pass();
-    expect(home.members()).toEqual(["t-parser", "t-export"]);
-    expect(home.record().line).toMatchObject([
-      { taskId: FIX.taskId, head: replaced.head, fix: true },
-    ]);
+    expect(home.members()).toEqual(["t-parser", "t-export", "t-fix"]);
+    expect(home.open().members.at(-1)).toMatchObject({ head: replaced.head });
+    expect(home.record().line).toEqual([]);
     expect(home.heard.combinedOn.slice(combines)).toEqual([[held.head]]);
-
-    // That batch merges without it; the next carries the new version from the version that held.
-    home.host.report([passed("build"), passed("unit-tests"), passed("lint")]);
-    home.host.ready("clean");
-    await home.pass();
-    await home.pass();
-    expect(home.members()).toEqual(["t-fix"]);
-    expect(home.open().members[0]).toMatchObject({ head: replaced.head, fix: true });
-    expect(home.heard.combinedOn.at(-1)).toEqual([held.head]);
 
     home.host.report([passed("build"), passed("unit-tests"), passed("lint")]);
     home.host.ready("clean");
     await home.pass();
     expect(home.place(replaced)).toMatchObject({ state: "merged" });
-    expect(home.record().fixes).toBeUndefined();
-    expect(home.record().held).toBeUndefined();
+    expect(repairFixesOf(home.record())).toEqual([]);
+    expect(home.record().repairSet?.held).toBeUndefined();
   });
 
   // Intent: the update onto main's project-move guard, its review's findings: a move during
@@ -889,8 +901,8 @@ describe("a held batch", () => {
     // and the declared repair is reset with it.
     await home.pass();
     expect(home.record().open).toBeUndefined();
-    expect(home.record().fixes).toBeUndefined();
-    expect(home.record().held).toBeUndefined();
+    expect(repairFixesOf(home.record())).toEqual([]);
+    expect(home.record().repairSet?.held).toBeUndefined();
 
     // Approved again at the new address, the repair goes as an ordinary change, in a new batch.
     await home.approve(FIX);
@@ -980,27 +992,43 @@ describe("a held batch", () => {
     await home.pass();
     // The combine verified the fix on the version that held; its push never came back.
     expect(home.heard.combinedOn.at(-1)).toEqual([held.head]);
-    expect(home.record().fixBases).toEqual({ [FIX.taskId]: held.head });
+    expect(home.record().repairSet?.fixes.find((f) => f.taskId === FIX.taskId)?.base).toBe(
+      held.head,
+    );
     expect(home.open().hold?.head).toBe(held.head);
     expect(home.open().head).toBe(held.head);
     expect(home.host.branches.get(held.branch)).toBe(held.head);
 
     await home.restart();
-    expect(home.record().fixBases).toEqual({ [FIX.taskId]: held.head });
+    expect(home.record().repairSet?.fixes.find((f) => f.taskId === FIX.taskId)?.base).toBe(
+      held.head,
+    );
     home.stopPushes(false);
-    // The fix rewritten onto the default branch: it carries the change sent back with it.
+    const pushesBefore = home.heard.pushes.length;
+    // INF-5323 stop rule: the fix rewritten onto the default branch no longer builds on its
+    // held base, so nothing is pushed, the batch stays held, and the fix stands refused.
     const rewritten = { ...FIX, head: "4d3c2b1a0918f7e6d5c4b3a2918070f6e5d4c3b2" };
     home.approve(rewritten);
     await home.pass();
-    expect(home.members()).toEqual(["t-parser"]);
-    expect(home.record().leftOut).toEqual([
-      expect.objectContaining({
-        taskId: FIX.taskId,
-        head: rewritten.head,
-        reason: LEFT_OUT_WORDS.fixBaseLost(held.head),
-      }),
-    ]);
-    expect(home.heard.pushes.at(-1)).toMatchObject({ branch: held.branch, expected: held.head });
+    expect(home.heard.pushes).toHaveLength(pushesBefore);
+    expect(home.open().hold?.head).toBe(held.head);
+    expect(
+      home.record().repairSet?.fixes.find((f) => f.taskId === FIX.taskId)?.refusal,
+    ).toMatchObject({
+      head: rewritten.head,
+      reason: LEFT_OUT_WORDS.fixBaseLost(held.head),
+    });
+    expect(home.batches.status(REPO, FIX.taskId, rewritten.head)).toMatchObject({
+      kind: "failed",
+      words: BATCH_STATUS_WORDS.refused(LEFT_OUT_WORDS.fixBaseLost(held.head)),
+    });
+    expect(home.heard.repairRefused).toContainEqual({
+      kind: "fix",
+      taskId: FIX.taskId,
+      head: rewritten.head,
+      reason: LEFT_OUT_WORDS.fixBaseLost(held.head),
+      base: held.head,
+    });
   });
 
   // Intent: the same piece, the independent review's second finding, a bug being fixed: a
@@ -1025,8 +1053,8 @@ describe("a held batch", () => {
     await home.pass();
     await home.pass();
     expect(home.open().hold?.head).toBe(held.head);
-    expect(home.open().awaits).toBe("");
-    expect(home.record().fixes).toBeUndefined();
+    expect(home.record().repairSet?.awaits).toBe("");
+    expect(repairFixesOf(home.record())).toEqual([]);
     expect(home.heard.combinedOn).toHaveLength(combines);
     expect(home.heard.notes.slice(notes)).toEqual([BATCH_WORDS.fixClosed("meter", "#31")]);
 
@@ -1034,7 +1062,7 @@ describe("a held batch", () => {
       await home.batches.answer(REPO, { action: "try-again", head: held.head }),
     ).toBeUndefined();
     expect(home.open().hold).toBeUndefined();
-    expect(home.open().awaits).toBeUndefined();
+    expect(home.record().repairSet?.awaits).toBeUndefined();
     expect(home.members()).toEqual(["t-parser"]);
   });
 
@@ -1051,10 +1079,10 @@ describe("a held batch", () => {
     home.host.ready("clean");
     await home.pass();
     expect(home.place(PARSER)).toMatchObject({ state: "merged" });
-    expect(home.record().held).toEqual([first.head]);
-    // The fix forms the next batch on its own, still marked as the fix, with the version that held.
+    expect(home.record().repairSet?.held).toEqual([first.head]);
+    // The fix forms the next batch on its own, still declared in repairSet, with the version that held.
     expect(home.members()).toEqual(["t-fix"]);
-    expect(home.open().members[0]?.fix).toBe(true);
+    expect(repairFixesOf(home.record())).toEqual([FIX.taskId]);
     expect(home.heard.combinedOn.at(-1)).toEqual([first.head]);
   });
 
@@ -1063,7 +1091,7 @@ describe("a held batch", () => {
     expect(await home.batches.declareFix(REPO, "t-fix")).toBe(
       "No batch of this project is held, so there is nothing to fix.",
     );
-    expect(home.record().fixes).toBeUndefined();
+    expect(repairFixesOf(home.record())).toEqual([]);
   });
 
   it("ends the hold when the failed checks run again, merges when they pass, and holds anew when they fail again", async () => {
@@ -1131,5 +1159,525 @@ describe("a held batch", () => {
     await home.pass();
     expect(home.members()).toEqual(["t-legend"]);
     expect(home.open().number).not.toBe(31);
+  });
+
+  // Intent: INF-9435 approved plan part 2 (held-repair-set): every combine of a held batch
+  // carries approved held members less those sent back plus approved fixes, whatever started it
+  // (reworded member, moved batch branch, behind main), never dropping the fix or taking waiting changes.
+  it("carries approved fixes on every combine of a held batch, including when a member is reworded or the batch branch moved", async () => {
+    const home = await heldBatch();
+    const held = home.open();
+    home.approve(LEGEND);
+    expect(await home.batches.declareFix(REPO, FIX.taskId, FIX.head)).toBeUndefined();
+    home.builtOn.set(FIX.head, held.head);
+    // Reword a member while the batch is held AND the fix is approved in line: the stale
+    // combine carries the held members + approved fix, never dropping the fix or taking LEGEND.
+    home.approvals.set(FIX.taskId, FIX.head);
+    await home.batches.enqueue(REPO, FIX);
+    await home.batches.revise(REPO, {
+      taskId: PARSER.taskId,
+      head: PARSER.head,
+      title: "fix(parser): read dates with explicit time zones",
+      body: PARSER.body,
+    });
+    await home.pass();
+
+    expect(home.members()).toEqual(["t-parser", "t-export", "t-fix"]);
+    expect(home.record().line.map((entry) => entry.taskId)).toEqual(["t-legend"]);
+  });
+
+  // Intent: INF-9435 approved plan part 2 (absorbs INF-5323): a fix that cannot be carried
+  // pushes nothing, keeps the batch held, shows the refusal on its batch check, and wakes once.
+  it("pushes nothing, stays held, and wakes once when an approved fix cannot be carried", async () => {
+    const home = await heldBatch();
+    const held = home.open();
+    expect(await home.batches.declareFix(REPO, FIX.taskId, FIX.head)).toBeUndefined();
+    home.conflicting.add(FIX.taskId);
+    const pushesBefore = home.heard.pushes.length;
+
+    home.approve(FIX);
+    await home.pass();
+    await home.pass();
+
+    expect(home.heard.pushes).toHaveLength(pushesBefore);
+    expect(home.open().head).toBe(held.head);
+    expect(home.open().hold?.head).toBe(held.head);
+    expect(
+      home.record().repairSet?.fixes.find((f) => f.taskId === FIX.taskId)?.refusal,
+    ).toMatchObject({
+      head: FIX.head,
+      reason: LEFT_OUT_WORDS.conflict,
+    });
+    expect(home.batches.status(REPO, FIX.taskId, FIX.head)).toMatchObject({
+      kind: "failed",
+      words: BATCH_STATUS_WORDS.refused(LEFT_OUT_WORDS.conflict),
+    });
+    expect(home.heard.repairRefused).toEqual([
+      {
+        kind: "fix",
+        taskId: FIX.taskId,
+        head: FIX.head,
+        reason: LEFT_OUT_WORDS.conflict,
+      },
+    ]);
+
+    // A new version of the fix that applies cleanly clears the refusal and combines.
+    home.conflicting.delete(FIX.taskId);
+    const fixed = { ...FIX, head: "9a8b7c6d5e4f3a2b1c0d9e8f7a6b5c4d3e2f1a0b" };
+    home.approve(fixed);
+    await home.pass();
+    expect(home.members()).toEqual(["t-parser", "t-export", "t-fix"]);
+    expect(home.open().hold).toBeUndefined();
+  });
+
+  // Intent: INF-9435 approved plan part 2 (absorbs INF-5323): a member whose approval ended
+  // while held pushes nothing, keeps the batch held, records the refusal and wakes once.
+  it("pushes nothing, stays held, and wakes once when a held member's approval ends", async () => {
+    const home = await heldBatch();
+    const held = home.open();
+    const pushesBefore = home.heard.pushes.length;
+
+    home.approvals.delete(EXPORT.taskId);
+    await home.pass();
+    await home.pass();
+
+    expect(home.heard.pushes).toHaveLength(pushesBefore);
+    expect(home.open().head).toBe(held.head);
+    expect(home.open().hold?.head).toBe(held.head);
+    expect(
+      home.record().repairSet?.members.find((m) => m.taskId === EXPORT.taskId)?.refusal,
+    ).toMatchObject({
+      head: EXPORT.head,
+      reason: "its approval ended while the batch was held",
+    });
+    expect(home.batches.status(REPO, EXPORT.taskId, EXPORT.head)).toMatchObject({
+      kind: "failed",
+      words: BATCH_STATUS_WORDS.refused("its approval ended while the batch was held"),
+    });
+    expect(home.heard.repairRefused).toEqual([
+      {
+        kind: "member",
+        taskId: EXPORT.taskId,
+        head: EXPORT.head,
+        reason: "its approval ended while the batch was held",
+      },
+    ]);
+
+    // Sending that member back clears its refusal and combines the remaining member.
+    expect(
+      await home.batches.answer(REPO, {
+        action: "send-back",
+        head: held.head,
+        changes: [{ taskId: EXPORT.taskId, reason: "its approval ended" }],
+      }),
+    ).toBeUndefined();
+    expect(home.members()).toEqual(["t-parser"]);
+    expect(home.open().hold).toBeUndefined();
+  });
+
+  // Intent: INF-9435 approved plan part 2: batch.fix false withdraws a repair's declaration.
+  it("withdraws a declared fix and refuses when no declaration exists for that task", async () => {
+    const home = await heldBatch();
+    expect(await home.batches.declareFix(REPO, FIX.taskId, FIX.head)).toBeUndefined();
+    expect(repairFixesOf(home.record())).toEqual([FIX.taskId]);
+
+    expect(await home.batches.withdrawFix(REPO, FIX.taskId)).toBeUndefined();
+    expect(repairFixesOf(home.record())).toEqual([]);
+    expect(await home.batches.withdrawFix(REPO, FIX.taskId)).toContain("no declared fix");
+  });
+
+  // Re-approving a refused held member at a new version keeps it in the held batch
+  // so send-back can still answer it, and re-approving at the same version clears its refusal.
+  it("keeps a refused held member answerable by send-back when re-approved at a new version, and clears it at the same version", async () => {
+    const home = await heldBatch();
+    const held = home.open();
+
+    // End EXPORT's approval while held -> refusal recorded.
+    home.approvals.delete(EXPORT.taskId);
+    await home.pass();
+    expect(
+      home.record().repairSet?.members.find((m) => m.taskId === EXPORT.taskId)?.refusal,
+    ).toBeDefined();
+
+    // Re-approving EXPORT at a NEW version must not withdraw it from open.members with an orphan refusal.
+    const nextExport: BatchChange = { ...EXPORT, head: "e".repeat(40) };
+    home.approve(nextExport);
+    await home.pass();
+    expect(home.open().members.map((m) => m.taskId)).toContain(EXPORT.taskId);
+    expect(home.open().hold?.head).toBe(held.head);
+
+    // Send-back answers it cleanly and combines the remaining member.
+    expect(
+      await home.batches.answer(REPO, {
+        action: "send-back",
+        head: held.head,
+        changes: [{ taskId: EXPORT.taskId, reason: "old version lost approval" }],
+      }),
+    ).toBeUndefined();
+    expect(home.members()).toEqual(["t-parser"]);
+    expect(home.open().hold).toBeUndefined();
+
+    // Same-version re-approval path: revoke PARSER on a fresh held batch, then re-approve same version.
+    const home2 = await heldBatch();
+    home2.approvals.delete(PARSER.taskId);
+    await home2.pass();
+    expect(
+      home2.record().repairSet?.members.find((m) => m.taskId === PARSER.taskId)?.refusal?.cause,
+    ).toBe("approval");
+    home2.approve(PARSER);
+    await home2.pass();
+    expect(
+      home2.record().repairSet?.members.find((m) => m.taskId === PARSER.taskId)?.refusal,
+    ).toBeUndefined();
+  });
+
+  // A combine refusal on a still-approved held member is not cleared by
+  // withCurrentApprovals and wakes the crewmate and repair only once across repeated passes.
+  it("keeps a combine refusal on a still-approved held member across passes without waking again", async () => {
+    const home = await heldBatch();
+    const held = home.open();
+    expect(await home.batches.declareFix(REPO, FIX.taskId, FIX.head)).toBeUndefined();
+    home.approve(FIX);
+    home.conflicting.add(EXPORT.taskId);
+    const pushesBefore = home.heard.pushes.length;
+
+    await home.pass();
+    await home.pass();
+    await home.pass();
+
+    expect(home.heard.pushes).toHaveLength(pushesBefore);
+    expect(home.open().head).toBe(held.head);
+    expect(
+      home.record().repairSet?.members.find((m) => m.taskId === EXPORT.taskId)?.refusal,
+    ).toMatchObject({ head: EXPORT.head, cause: "combine" });
+    expect(home.heard.repairRefused.filter((ev) => ev.taskId === EXPORT.taskId)).toHaveLength(1);
+  });
+
+  // A declared pass survives a fresh hold of the same version for branch rules.
+  it("preserves repairSet.passed when the same version holds for branch rules", async () => {
+    const home = await heldBatch();
+    const held = home.open();
+    expect(await home.batches.declarePassed(REPO, held.head)).toBeUndefined();
+    expect(home.record().repairSet?.passed).toEqual({
+      head: held.head,
+      checks: ["unit-tests", "lint"],
+    });
+
+    // Branch rules hold the same version after the declared pass; passed must survive.
+    home.host.ready("blocked");
+    await home.pass();
+    expect(home.open().hold?.reason).toBe("rules");
+    expect(home.record().repairSet?.passed).toEqual({
+      head: held.head,
+      checks: ["unit-tests", "lint"],
+    });
+
+    // Once rules clear, the answered checks still read as passed and the batch merges.
+    home.host.ready("clean");
+    await home.pass();
+    expect(home.record().open).toBeUndefined();
+    expect(home.record().receipts.map((r) => r.taskId)).toEqual(["t-parser", "t-export"]);
+  });
+
+  // Loading a legacy repos.batch_json row through RepoRegistry maps scattered
+  // held-batch fields into repairSet at the store boundary and strips legacy keys on save.
+  it("normalizes a legacy batch_json row into repairSet when loaded through RepoRegistry", () => {
+    const dir = scratchDir("infinitary-legacy-batch-");
+    const db = openDatabase(dir);
+    try {
+      const legacy = {
+        line: [{ ...FIX, fix: true }],
+        open: {
+          branch: "infinitary-batch/legacy",
+          base: "0".repeat(40),
+          head: "9".repeat(40),
+          since: 1_000,
+          number: 7,
+          url: "https://example.test/pull/7",
+          members: [{ ...PARSER, commit: "a".repeat(40) }],
+          hold: { reason: "checks", head: "9".repeat(40), checks: ["unit-tests"], at: 2_000 },
+          holds: 1,
+          awaits: FIX.taskId,
+          passed: { head: "9".repeat(40), checks: ["unit-tests"] },
+        },
+        fixes: [FIX.taskId],
+        fixHeads: { [FIX.taskId]: FIX.head },
+        fixBases: { [FIX.taskId]: "9".repeat(40) },
+        held: ["9".repeat(40)],
+        receipts: [],
+        leftOut: [],
+      };
+      db.prepare(
+        `INSERT INTO repos (id, name, path, kind, delivery, rigor, batch_json, added_at)
+         VALUES (?, ?, ?, 'project', 'queue-pr', 'quick', ?, 1000)`,
+      ).run("repo-legacy", "legacy", dir, JSON.stringify(legacy));
+
+      const registry = new RepoRegistry(db, dir);
+      const loaded = registry.get("repo-legacy")?.batch;
+      expect(loaded?.repairSet).toEqual({
+        held: ["9".repeat(40)],
+        members: [{ taskId: PARSER.taskId, head: PARSER.head }],
+        sentBack: [],
+        fixes: [
+          {
+            taskId: FIX.taskId,
+            boundCommit: FIX.head,
+            base: "9".repeat(40),
+            approved: FIX.head,
+          },
+        ],
+        awaits: FIX.taskId,
+        passed: { head: "9".repeat(40), checks: ["unit-tests"] },
+      });
+      expect(loaded?.fixes).toBeUndefined();
+      expect(loaded?.fixHeads).toBeUndefined();
+      expect(loaded?.fixBases).toBeUndefined();
+      expect(loaded?.held).toBeUndefined();
+      expect(loaded?.open?.awaits).toBeUndefined();
+      expect(loaded?.open?.passed).toBeUndefined();
+      expect(loaded?.line[0]?.fix).toBeUndefined();
+
+      // The next write through RepoRegistry persists repairSet and strips legacy fields on disk.
+      if (!loaded) throw new Error("expected normalized batch record");
+      registry.recordBatch("repo-legacy", { ...loaded, paused: { at: 3_000 } });
+      const raw = db.prepare("SELECT batch_json FROM repos WHERE id = ?").get("repo-legacy") as {
+        batch_json: string;
+      };
+      const saved = JSON.parse(raw.batch_json) as Record<string, unknown>;
+      expect(saved.repairSet).toBeDefined();
+      expect(saved.fixes).toBeUndefined();
+      expect(saved.fixHeads).toBeUndefined();
+      expect(saved.fixBases).toBeUndefined();
+      expect(saved.held).toBeUndefined();
+    } finally {
+      db.close();
+    }
+  });
+
+  // A declared pass or green rerun must not release a hold and silently drop
+  // a held member whose approval ended while held.
+  it("keeps the batch held without pushing on a declared pass or green rerun while an approval refusal stands", async () => {
+    const home = await heldBatch();
+    const held = home.open();
+    const pushesBefore = home.heard.pushes.length;
+
+    home.approvals.delete(EXPORT.taskId);
+    await home.pass();
+    expect(
+      home.record().repairSet?.members.find((m) => m.taskId === EXPORT.taskId)?.refusal?.cause,
+    ).toBe("approval");
+
+    // A declared pass must not release the hold or silently push without EXPORT.
+    home.host.ready("clean");
+    expect(await home.batches.declarePassed(REPO, held.head)).toBeUndefined();
+    await home.pass();
+    expect(home.heard.pushes).toHaveLength(pushesBefore);
+    expect(home.open().hold?.head).toBe(held.head);
+    expect(home.open().members.map((m) => m.taskId)).toEqual(["t-parser", "t-export"]);
+
+    // A green rerun on the host must likewise keep the batch held and push nothing.
+    home.host.report([passed("unit-tests"), passed("lint")]);
+    await home.pass();
+    expect(home.heard.pushes).toHaveLength(pushesBefore);
+    expect(home.open().hold?.head).toBe(held.head);
+    expect(home.open().members.map((m) => m.taskId)).toEqual(["t-parser", "t-export"]);
+
+    // Re-approving the held version clears the approval refusal and lets the green batch merge.
+    await home.approve(EXPORT);
+    await home.pass();
+    expect(home.record().open).toBeUndefined();
+    expect(home.record().receipts.map((r) => r.taskId)).toEqual(["t-parser", "t-export"]);
+  });
+
+  // A declared fix outliving its merged held batch is not clash-probed or told
+  // to rebuild against the next open batch by tryLine.
+  it("does not clash-probe a declared fix waiting beside the next open batch", async () => {
+    const home = setup(undefined, { rebuilding: true });
+    home.clashingOpen.add(FIX.head);
+    home.approve(PARSER);
+    home.approve(EXPORT);
+    await home.pass();
+    home.host.report([failed("unit-tests"), failed("lint")]);
+    await home.pass();
+
+    // Declare FIX, then let the held batch merge on a green rerun without FIX.
+    expect(await home.batches.declareFix(REPO, FIX.taskId, FIX.head)).toBeUndefined();
+    home.host.ready("clean");
+    home.host.report([passed("unit-tests"), passed("lint")]);
+    await home.pass();
+    expect(home.record().open).toBeUndefined();
+    expect(repairFixesOf(home.record())).toEqual([FIX.taskId]);
+
+    // Form a new unheld batch with LEGEND, then approve FIX into line beside it.
+    await home.approve(LEGEND);
+    await home.pass();
+    expect(home.open().members.map((m) => m.taskId)).toEqual([LEGEND.taskId]);
+    home.host.report([running("unit-tests")]);
+    await home.approve(FIX);
+    await home.pass();
+
+    // tryLine must skip FIX because declarationsOf identifies it as a declared fix.
+    expect(home.heard.tried.filter((t) => t.head === FIX.head)).toEqual([]);
+    expect(home.heard.rebuilds.filter((r) => r.taskId === FIX.taskId)).toEqual([]);
+  });
+
+  // Once a declared fix has joined a held batch and released the hold, a later
+  // combine (such as behind a moved default branch) that can no longer carry that fix still
+  // obeys the stop rule: pushes nothing, keeps the fix in the batch, records the refusal and
+  // wakes once instead of silently dropping the fix.
+  it("stops and records a fix refusal when a batch whose fix already joined recombines behind a moved default branch", async () => {
+    const home = setup();
+    home.approve(PARSER);
+    home.approve(EXPORT);
+    await home.pass();
+    home.host.report([failed("unit-tests"), failed("lint")]);
+    await home.pass();
+    const held = home.open();
+
+    // Declare and approve FIX so it joins the batch and releases the hold.
+    home.builtOn.set(FIX.head, held.head);
+    expect(await home.batches.declareFix(REPO, FIX.taskId, FIX.head)).toBeUndefined();
+    await home.approve(FIX);
+    await home.pass();
+    expect(home.open().hold).toBeUndefined();
+    expect(home.open().members.map((m) => m.taskId)).toEqual(["t-parser", "t-export", "t-fix"]);
+    const pushesBefore = home.heard.pushes.length;
+    const headBefore = home.open().head;
+
+    // Default branch moves while checks are green; FIX now conflicts on the recombine.
+    home.conflicting.add(FIX.taskId);
+    home.host.report([passed("unit-tests"), passed("lint")]);
+    home.host.ready("behind");
+    await home.pass();
+
+    expect(home.heard.pushes).toHaveLength(pushesBefore);
+    expect(home.open().head).toBe(headBefore);
+    expect(home.open().hold).toMatchObject({
+      reason: "checks",
+      head: headBefore,
+      checks: [],
+      detail: expect.any(String),
+    });
+    expect(home.batches.status(REPO, PARSER.taskId, PARSER.head)).toMatchObject({
+      kind: "paused",
+      words: "Its batch is held because a change could not be carried",
+    });
+    expect(home.open().members.map((m) => m.taskId)).toEqual(["t-parser", "t-export", "t-fix"]);
+    expect(
+      home.record().repairSet?.fixes.find((f) => f.taskId === FIX.taskId)?.refusal,
+    ).toMatchObject({ head: FIX.head, cause: "combine" });
+    expect(home.place(FIX)).toMatchObject({ state: "refused" });
+    expect(home.heard.repairRefused).toHaveLength(1);
+    expect(home.heard.repairRefused[0]).toMatchObject({
+      kind: "fix",
+      taskId: FIX.taskId,
+      base: held.head,
+    });
+
+    // A second pass must keep the hold, not combine again, and not wake again.
+    const combinesBefore = home.heard.combinedOn.length;
+    await home.pass();
+    expect(home.open().hold).toMatchObject({ reason: "checks", head: headBefore });
+    expect(home.heard.combinedOn).toHaveLength(combinesBefore);
+    expect(home.heard.repairRefused).toHaveLength(1);
+  });
+
+  // A fresh batch that never held, carrying a declared fix that outlived its
+  // merged held batch, still leaves the uncarriable fix out and pushes the rest.
+  it("leaves out a conflicting outliving declared fix on a fresh batch that never held", async () => {
+    const home = setup();
+    home.approve(PARSER);
+    home.approve(EXPORT);
+    await home.pass();
+    home.host.report([failed("unit-tests"), failed("lint")]);
+    await home.pass();
+    const held = home.open();
+
+    // Declare FIX, then let the held batch merge on a green rerun without FIX.
+    home.builtOn.set(FIX.head, held.head);
+    expect(await home.batches.declareFix(REPO, FIX.taskId, FIX.head)).toBeUndefined();
+    home.host.ready("clean");
+    home.host.report([passed("unit-tests"), passed("lint")]);
+    await home.pass();
+    expect(home.record().open).toBeUndefined();
+    expect(repairFixesOf(home.record())).toEqual([FIX.taskId]);
+
+    // A fresh batch forms with LEGEND and the outliving FIX, then main moves and FIX conflicts.
+    await Promise.all([home.approve(LEGEND), home.approve(FIX)]);
+    await home.pass();
+    expect(home.open().hold).toBeUndefined();
+    expect(home.open().holds).toBeUndefined();
+    expect(home.open().members.map((m) => m.taskId)).toEqual([LEGEND.taskId, FIX.taskId]);
+
+    home.conflicting.add(FIX.taskId);
+    home.host.report([passed("unit-tests"), passed("lint")]);
+    home.host.ready("behind");
+    await home.pass();
+
+    // Never held: FIX is left out and the fresh batch pushes LEGEND alone.
+    expect(home.open().hold).toBeUndefined();
+    expect(home.open().members.map((m) => m.taskId)).toEqual([LEGEND.taskId]);
+    expect(home.place(FIX)).toMatchObject({ state: "left-out" });
+    expect(home.heard.repairRefused).toEqual([]);
+  });
+
+  // Confirming and then approving a new version of a refused held member under a failed-checks
+  // hold keeps the held version and its refusal in place with no push, and send-back still answers.
+  it("keeps a refused held member in a failed-checks held batch when its story is revised and a new version is approved", async () => {
+    const home = setup();
+    home.approve(PARSER);
+    home.approve(EXPORT);
+    await home.pass();
+    home.host.report([failed("unit-tests"), failed("lint")]);
+    await home.pass();
+    const held = home.open();
+
+    // End EXPORT's approval while held for failed checks so it holds an approval refusal.
+    home.approvals.delete(EXPORT.taskId);
+    await home.pass();
+    expect(
+      home.record().repairSet?.members.find((m) => m.taskId === EXPORT.taskId)?.refusal,
+    ).toMatchObject({ head: EXPORT.head, cause: "approval" });
+    const pushesBefore = home.heard.pushes.length;
+
+    // EXPORT's crewmate confirms a new version's story (open_change -> revise) and then approves it.
+    const nextExport = { ...EXPORT, head: "d".repeat(40), at: 5 };
+    await home.batches.revise(REPO, {
+      taskId: nextExport.taskId,
+      branch: nextExport.branch,
+      head: nextExport.head,
+      title: nextExport.title,
+      body: nextExport.body,
+    });
+    await home.pass();
+    expect(home.heard.pushes).toHaveLength(pushesBefore);
+    expect(home.open().head).toBe(held.head);
+    expect(home.open().hold).toMatchObject({ reason: "checks", head: held.head });
+    expect(home.open().members.map((m) => m.taskId)).toEqual([PARSER.taskId, EXPORT.taskId]);
+    expect(
+      home.record().repairSet?.members.find((m) => m.taskId === EXPORT.taskId)?.refusal,
+    ).toMatchObject({ head: EXPORT.head, cause: "approval" });
+
+    home.approve(nextExport);
+    await home.pass();
+    expect(home.heard.pushes).toHaveLength(pushesBefore);
+    expect(home.open().head).toBe(held.head);
+    expect(home.open().hold).toMatchObject({ reason: "checks", head: held.head });
+    expect(home.open().members.map((m) => m.head)).toEqual([PARSER.head, EXPORT.head]);
+    expect(home.record().line.map((c) => c.head)).toEqual([nextExport.head]);
+    expect(
+      home.record().repairSet?.members.find((m) => m.taskId === EXPORT.taskId)?.refusal,
+    ).toMatchObject({ head: EXPORT.head, cause: "approval" });
+
+    // Send-back still answers the held version and pushes the batch with PARSER alone.
+    expect(
+      await home.batches.answer(REPO, {
+        action: "send-back",
+        head: held.head,
+        changes: [{ taskId: EXPORT.taskId, reason: "export breaks the checks" }],
+      }),
+    ).toBeUndefined();
+    expect(home.heard.pushes).toHaveLength(pushesBefore + 1);
+    expect(home.open().members.map((m) => m.taskId)).toEqual([PARSER.taskId]);
   });
 });

@@ -26,6 +26,7 @@ export type ProcessReading = {
   residentBytes: number;
   /** A zombie retains its identity but cannot witness a living payload launch. */
   exited?: boolean;
+  stopped?: boolean;
 };
 
 /**
@@ -85,6 +86,7 @@ export function processesFromPs(text: string): ProcessReading[] | null {
       started: state ? birth.slice(0, state.index) : birth,
       bornMs: Date.parse(state ? birth.slice(0, state.index) : birth),
       ...(state?.[1]?.includes("Z") || state?.[1]?.includes("X") ? { exited: true } : {}),
+      ...(state?.[1]?.includes("T") || state?.[1]?.includes("t") ? { stopped: true } : {}),
     };
     if (
       !Number.isSafeInteger(row.pid) ||

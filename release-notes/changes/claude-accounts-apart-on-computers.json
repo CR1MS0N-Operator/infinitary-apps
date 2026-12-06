@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "claude-accounts-apart-on-computers",
+      "reason": "Internal, behind the development-only multi-machine gate: on a computer that runs work, a project's work starts on a Claude account on the same plan side as its other work, a card offers to move waiting work to another account there when one runs out, and a card asks to sign in once more an account there that still uses the terminal's login. An installed app shows none of it."
+    }
+  ]
+}

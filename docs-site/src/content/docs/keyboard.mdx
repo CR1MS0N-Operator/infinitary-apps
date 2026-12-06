@@ -15,6 +15,8 @@ Tab moves between controls, and the arrows move inside a list.
 Press <kbd>⌘K</kbd> on a Mac, or <kbd>Ctrl+K</kbd> on Linux and Windows, to open command search.
 Type a few words, choose a command with the arrows and press Enter.
 Every command on this page is there, with its key beside it, including the ones that have no key.
+Typing also finds open cards by title, project, task key or author.
+Choose **Go to a card** to list open cards without a filter.
 
 ## Presets
 
@@ -29,7 +31,7 @@ In **Settings**, under **Keyboard**, every command has **Record**, **Remove** an
 Press **Record**, then the keys you want, then Enter to save them.
 If another command already uses those keys, Infinitary says which one before anything changes.
 
-After your first single-letter shortcut, the message box shows **Continue writing** and the key to return to the message when letters run shortcuts. A maximized card shows the hint in its reply instead. You can turn off **Show key hint when input is out of focus** in Settings → Keyboard.
+After your first single-letter shortcut, the message box shows **Continue writing** and the key to return to the message when letters run shortcuts. A maximized card shows the hint in its reply instead. The hint shows only while the box holds a draft. You can turn off **Show key hint when input is out of focus** in Settings → Keyboard.
 
 ## Cards over a full-screen game
 
@@ -76,6 +78,7 @@ Two keys with a space between them are pressed one after the other.
 | Move up a page | <kbd>⌃U</kbd> when not typing, <kbd>⌃B</kbd> when not typing | — |
 | Move down a page | <kbd>⌃D</kbd> when not typing, <kbd>⌃F</kbd> when not typing | — |
 | Cancel | <kbd>⌃&#91;</kbd> | — |
+| Browse crew | <kbd>⇧⌘C</kbd> | <kbd>Ctrl+Shift+C</kbd> |
 | Previous work computers | — | — |
 | Next work computers | — | — |
 | Focus on a project | <kbd>G P</kbd> when not typing, <kbd>⇧⌘P</kbd> | <kbd>G P</kbd> when not typing, <kbd>Ctrl+Shift+P</kbd> |
@@ -83,19 +86,23 @@ Two keys with a space between them are pressed one after the other.
 | Show the previous card | <kbd>⇧H</kbd> when not typing, <kbd>⇧⌘&#91;</kbd>, <kbd>⇧⌘&#123;</kbd> | <kbd>Shift+H</kbd> when not typing, <kbd>Ctrl+Shift+&#91;</kbd>, <kbd>Ctrl+Shift+&#123;</kbd> |
 | Show the next card | <kbd>⇧L</kbd> when not typing, <kbd>⇧⌘&#93;</kbd>, <kbd>⇧⌘&#125;</kbd> | <kbd>Shift+L</kbd> when not typing, <kbd>Ctrl+Shift+&#93;</kbd>, <kbd>Ctrl+Shift+&#125;</kbd> |
 | Show the next new card | <kbd>⌥⇧⌘&#93;</kbd>, <kbd>⌥⇧⌘&#125;</kbd> | <kbd>Ctrl+Alt+Shift+&#93;</kbd>, <kbd>Ctrl+Alt+Shift+&#125;</kbd> |
+| Switch between the card stack and the card list | <kbd>⇧⌘U</kbd> | <kbd>Ctrl+Shift+U</kbd> |
 | Put card aside | <kbd>Q</kbd> when not typing, <kbd>⌃W C</kbd> when not typing, <kbd>⇧⌘M</kbd> | <kbd>Q</kbd> when not typing, <kbd>Ctrl+Shift+M</kbd> |
 | Put every card aside or bring them back | <kbd>⌥⇧⌘M</kbd> | <kbd>Ctrl+Alt+Shift+M</kbd> |
 | Press the note's Done or Got it | — | — |
-| Decline every choice on the card | — | — |
+| End the card with none of its choices | — | — |
 | Maximize or restore card | <kbd>⌃W O</kbd> when not typing | — |
 | Find in this card | <kbd>⌘F</kbd> | <kbd>Ctrl+F</kbd> |
-| Find next match | <kbd>⌘G</kbd> | <kbd>Ctrl+G</kbd> |
-| Find previous match | <kbd>⇧⌘G</kbd> | <kbd>Ctrl+Shift+G</kbd> |
+| Find next match | <kbd>N</kbd> when not typing, <kbd>⌘G</kbd> | <kbd>N</kbd> when not typing, <kbd>Ctrl+G</kbd> |
+| Find previous match | <kbd>⇧N</kbd> when not typing, <kbd>⇧⌘G</kbd> | <kbd>Shift+N</kbd> when not typing, <kbd>Ctrl+Shift+G</kbd> |
+| Find in this card or a task | <kbd>&#47;</kbd> when not typing | <kbd>&#47;</kbd> when not typing |
+| Move a cursor in the card | — | — |
+| Select words in the card | <kbd>V</kbd> when not typing | <kbd>V</kbd> when not typing |
 | Go to the next revised area | <kbd>&#93; C</kbd> when not typing | <kbd>&#93; C</kbd> when not typing |
 | Go to the next question | <kbd>&#125;</kbd> when not typing, <kbd>⌘J</kbd> | <kbd>&#125;</kbd> when not typing, <kbd>Ctrl+J</kbd> |
 | Go to the previous question | <kbd>&#123;</kbd> when not typing, <kbd>⇧⌘J</kbd> | <kbd>&#123;</kbd> when not typing, <kbd>Ctrl+Shift+J</kbd> |
 | Go to the next unanswered question | — | — |
-| Point at a part of the card | <kbd>⇧⌘A</kbd> | <kbd>Ctrl+Shift+A</kbd> |
+| Point at a part of the card | <kbd>⇧V</kbd> when not typing, <kbd>⇧⌘A</kbd> | <kbd>Shift+V</kbd> when not typing, <kbd>Ctrl+Shift+A</kbd> |
 | Save the picture | <kbd>⌘S</kbd> | <kbd>Ctrl+S</kbd> |
 | Show or hide the card's thread | <kbd>Z A</kbd> when not typing, <kbd>⌘&#92;</kbd> | <kbd>Z A</kbd> when not typing, <kbd>Ctrl+&#92;</kbd> |
 | Go to the thread's new messages | — | — |
@@ -105,6 +112,7 @@ Two keys with a space between them are pressed one after the other.
 | Show Activity | — | — |
 | Show Crewmate | — | — |
 | Take or return browser control | — | — |
+| Go to the browser's address | <kbd>⌥⌘L</kbd> | <kbd>Ctrl+Alt+L</kbd> |
 | Go to the browser page | — | — |
 | Back to the card | — | — |
 | Move the task to another computer | — | — |
@@ -113,7 +121,7 @@ Two keys with a space between them are pressed one after the other.
 | Show Browser | — | — |
 | Next tab | <kbd>G T</kbd> when not typing, <kbd>⌃⇥</kbd> | <kbd>G T</kbd> when not typing |
 | Previous tab | <kbd>G ⇧T</kbd> when not typing, <kbd>⌃⇧⇥</kbd> | <kbd>G Shift+T</kbd> when not typing |
-| Find a task | <kbd>&#47;</kbd> when not typing, <kbd>⇧⌘F</kbd> | <kbd>&#47;</kbd> when not typing, <kbd>Ctrl+Shift+F</kbd> |
+| Find a task | <kbd>⇧⌘F</kbd> | <kbd>Ctrl+Shift+F</kbd> |
 | Open task board | <kbd>G B</kbd> when not typing, <kbd>⌘B</kbd> | <kbd>G B</kbd> when not typing, <kbd>Ctrl+B</kbd> |
 | Find on task board | — | — |
 | Show the backlog | — | — |
@@ -143,15 +151,20 @@ Two keys with a space between them are pressed one after the other.
 | Open Usage | — | — |
 | Open Automation | — | — |
 | Open Integrations | — | — |
+| Migrate a kunchenguid&#47;firstmate setup | — | — |
 | Pause all automations | — | — |
 | Play or stop ambient music | <kbd>⌥⌘P</kbd> | <kbd>Ctrl+Alt+P</kbd> |
 | Choose ambient music | — | — |
 | Group crew animation by project or by computer | — | — |
 | Switch Usage units | — | — |
+| Open Wrapped | — | — |
 | Recheck allowance | — | — |
+| Set an allowance reader | — | — |
+| Check for new models | — | — |
 | Make everything larger | <kbd>⌘+</kbd>, <kbd>⌘=</kbd>, <kbd>⌃+</kbd>, <kbd>⌃=</kbd> | <kbd>Ctrl+Plus</kbd>, <kbd>Ctrl+=</kbd> |
 | Make everything smaller | <kbd>⌘-</kbd>, <kbd>⌃-</kbd> | <kbd>Ctrl+Minus</kbd> |
 | Return to the usual size | <kbd>⌘0</kbd>, <kbd>⌃0</kbd> | <kbd>Ctrl+0</kbd> |
+| Go to a card | — | — |
 
 **In the main message and a card's reply**
 
@@ -201,6 +214,7 @@ Two keys with a space between them are pressed one after the other.
 | Move up a page | <kbd>⌥V</kbd> | <kbd>Alt+V</kbd> |
 | Move down a page | <kbd>⌃V</kbd> | <kbd>Ctrl+V</kbd> when not typing |
 | Cancel | <kbd>⌃G</kbd> | <kbd>Ctrl+G</kbd> |
+| Browse crew | <kbd>⇧⌘C</kbd> | <kbd>Ctrl+Shift+C</kbd> |
 | Previous work computers | — | — |
 | Next work computers | — | — |
 | Focus on a project | <kbd>⌃X P</kbd>, <kbd>⇧⌘P</kbd> | <kbd>Ctrl+X P</kbd> when not typing, <kbd>Ctrl+Shift+P</kbd> |
@@ -208,14 +222,18 @@ Two keys with a space between them are pressed one after the other.
 | Show the previous card | <kbd>⌃X ←</kbd>, <kbd>⇧⌘&#91;</kbd>, <kbd>⇧⌘&#123;</kbd> | <kbd>Ctrl+X ←</kbd> when not typing, <kbd>Ctrl+Shift+&#91;</kbd>, <kbd>Ctrl+Shift+&#123;</kbd> |
 | Show the next card | <kbd>⌃X →</kbd>, <kbd>⇧⌘&#93;</kbd>, <kbd>⇧⌘&#125;</kbd> | <kbd>Ctrl+X →</kbd> when not typing, <kbd>Ctrl+Shift+&#93;</kbd>, <kbd>Ctrl+Shift+&#125;</kbd> |
 | Show the next new card | <kbd>⌥⇧⌘&#93;</kbd>, <kbd>⌥⇧⌘&#125;</kbd> | <kbd>Ctrl+Alt+Shift+&#93;</kbd>, <kbd>Ctrl+Alt+Shift+&#125;</kbd> |
+| Switch between the card stack and the card list | <kbd>⇧⌘U</kbd> | <kbd>Ctrl+Shift+U</kbd> |
 | Put card aside | <kbd>⌃X 0</kbd>, <kbd>⌃X K</kbd>, <kbd>⇧⌘M</kbd> | <kbd>Ctrl+X 0</kbd> when not typing, <kbd>Ctrl+X K</kbd> when not typing, <kbd>Ctrl+Shift+M</kbd> |
 | Put every card aside or bring them back | <kbd>⌥⇧⌘M</kbd> | <kbd>Ctrl+Alt+Shift+M</kbd> |
 | Press the note's Done or Got it | — | — |
-| Decline every choice on the card | — | — |
+| End the card with none of its choices | — | — |
 | Maximize or restore card | <kbd>⌃X 1</kbd> | <kbd>Ctrl+X 1</kbd> when not typing |
 | Find in this card | <kbd>⌘F</kbd> | <kbd>Alt+S</kbd> |
 | Find next match | <kbd>⌘G</kbd> | <kbd>F3</kbd> |
 | Find previous match | <kbd>⇧⌘G</kbd> | <kbd>Shift+F3</kbd>, <kbd>Ctrl+Shift+G</kbd> |
+| Find in this card or a task | — | — |
+| Move a cursor in the card | — | — |
+| Select words in the card | — | — |
 | Go to the next revised area | — | — |
 | Go to the next question | <kbd>⌃X ↓</kbd>, <kbd>⌘J</kbd> | <kbd>Ctrl+X ↓</kbd> when not typing, <kbd>Ctrl+J</kbd> |
 | Go to the previous question | <kbd>⌃X ↑</kbd>, <kbd>⇧⌘J</kbd> | <kbd>Ctrl+X ↑</kbd> when not typing, <kbd>Ctrl+Shift+J</kbd> |
@@ -230,6 +248,7 @@ Two keys with a space between them are pressed one after the other.
 | Show Activity | — | — |
 | Show Crewmate | — | — |
 | Take or return browser control | — | — |
+| Go to the browser's address | <kbd>⌥⌘L</kbd> | <kbd>Ctrl+Alt+L</kbd> |
 | Go to the browser page | — | — |
 | Back to the card | — | — |
 | Move the task to another computer | — | — |
@@ -268,15 +287,20 @@ Two keys with a space between them are pressed one after the other.
 | Open Usage | — | — |
 | Open Automation | — | — |
 | Open Integrations | — | — |
+| Migrate a kunchenguid&#47;firstmate setup | — | — |
 | Pause all automations | — | — |
 | Play or stop ambient music | <kbd>⌥⌘P</kbd> | <kbd>Ctrl+Alt+P</kbd> |
 | Choose ambient music | — | — |
 | Group crew animation by project or by computer | — | — |
 | Switch Usage units | — | — |
+| Open Wrapped | — | — |
 | Recheck allowance | — | — |
+| Set an allowance reader | — | — |
+| Check for new models | — | — |
 | Make everything larger | <kbd>⌃X ⌃+</kbd>, <kbd>⌃X ⌃=</kbd>, <kbd>⌘+</kbd>, <kbd>⌘=</kbd>, <kbd>⌃+</kbd>, <kbd>⌃=</kbd> | <kbd>Ctrl+X Ctrl+Plus</kbd> when not typing, <kbd>Ctrl+X Ctrl+=</kbd> when not typing, <kbd>Ctrl+Plus</kbd>, <kbd>Ctrl+=</kbd> |
 | Make everything smaller | <kbd>⌃X ⌃-</kbd>, <kbd>⌘-</kbd>, <kbd>⌃-</kbd> | <kbd>Ctrl+X Ctrl+Minus</kbd> when not typing, <kbd>Ctrl+Minus</kbd> |
 | Return to the usual size | <kbd>⌃X ⌃0</kbd>, <kbd>⌘0</kbd>, <kbd>⌃0</kbd> | <kbd>Ctrl+X Ctrl+0</kbd> when not typing, <kbd>Ctrl+0</kbd> |
+| Go to a card | — | — |
 
 **In the main message and a card's reply**
 
@@ -326,6 +350,7 @@ Two keys with a space between them are pressed one after the other.
 | Move up a page | — | — |
 | Move down a page | — | — |
 | Cancel | — | — |
+| Browse crew | <kbd>⇧⌘C</kbd> | <kbd>Ctrl+Shift+C</kbd> |
 | Previous work computers | — | — |
 | Next work computers | — | — |
 | Focus on a project | <kbd>⌃R</kbd> | — |
@@ -333,14 +358,18 @@ Two keys with a space between them are pressed one after the other.
 | Show the previous card | <kbd>⇧⌘&#91;</kbd>, <kbd>⇧⌘&#123;</kbd> | <kbd>Ctrl+Shift+&#91;</kbd>, <kbd>Ctrl+Shift+&#123;</kbd> |
 | Show the next card | <kbd>⇧⌘&#93;</kbd>, <kbd>⇧⌘&#125;</kbd> | <kbd>Ctrl+Shift+&#93;</kbd>, <kbd>Ctrl+Shift+&#125;</kbd> |
 | Show the next new card | <kbd>⌥⇧⌘&#93;</kbd>, <kbd>⌥⇧⌘&#125;</kbd> | <kbd>Ctrl+Alt+Shift+&#93;</kbd>, <kbd>Ctrl+Alt+Shift+&#125;</kbd> |
+| Switch between the card stack and the card list | <kbd>⇧⌘U</kbd> | <kbd>Ctrl+Shift+U</kbd> |
 | Put card aside | <kbd>⌘K W</kbd>, <kbd>⇧⌘M</kbd> | <kbd>Ctrl+K W</kbd>, <kbd>Ctrl+Shift+M</kbd> |
 | Put every card aside or bring them back | <kbd>⌥⇧⌘M</kbd> | <kbd>Ctrl+Alt+Shift+M</kbd> |
 | Press the note's Done or Got it | — | — |
-| Decline every choice on the card | — | — |
+| End the card with none of its choices | — | — |
 | Maximize or restore card | <kbd>⌘K Z</kbd> | <kbd>Ctrl+K Z</kbd> |
 | Find in this card | <kbd>⌘F</kbd> | <kbd>Ctrl+F</kbd> |
 | Find next match | <kbd>⌘G</kbd> | <kbd>Ctrl+G</kbd> |
 | Find previous match | <kbd>⇧⌘G</kbd> | <kbd>Ctrl+Shift+G</kbd> |
+| Find in this card or a task | — | — |
+| Move a cursor in the card | — | — |
+| Select words in the card | — | — |
 | Go to the next revised area | <kbd>F7</kbd> | <kbd>F7</kbd> |
 | Go to the next question | <kbd>F8</kbd>, <kbd>⌘J</kbd> | <kbd>F8</kbd>, <kbd>Ctrl+J</kbd> |
 | Go to the previous question | <kbd>⇧F8</kbd>, <kbd>⇧⌘J</kbd> | <kbd>Shift+F8</kbd>, <kbd>Ctrl+Shift+J</kbd> |
@@ -355,6 +384,7 @@ Two keys with a space between them are pressed one after the other.
 | Show Activity | — | — |
 | Show Crewmate | <kbd>⌃&#96;</kbd> | — |
 | Take or return browser control | — | — |
+| Go to the browser's address | <kbd>⌥⌘L</kbd> | <kbd>Ctrl+Alt+L</kbd> |
 | Go to the browser page | — | — |
 | Back to the card | — | — |
 | Move the task to another computer | — | — |
@@ -393,15 +423,20 @@ Two keys with a space between them are pressed one after the other.
 | Open Usage | — | — |
 | Open Automation | — | — |
 | Open Integrations | — | — |
+| Migrate a kunchenguid&#47;firstmate setup | — | — |
 | Pause all automations | — | — |
 | Play or stop ambient music | <kbd>⌥⌘P</kbd> | <kbd>Ctrl+Alt+P</kbd> |
 | Choose ambient music | — | — |
 | Group crew animation by project or by computer | — | — |
 | Switch Usage units | — | — |
+| Open Wrapped | — | — |
 | Recheck allowance | — | — |
+| Set an allowance reader | — | — |
+| Check for new models | — | — |
 | Make everything larger | <kbd>⌘+</kbd>, <kbd>⌘=</kbd>, <kbd>⌃+</kbd>, <kbd>⌃=</kbd> | <kbd>Ctrl+Plus</kbd>, <kbd>Ctrl+=</kbd> |
 | Make everything smaller | <kbd>⌘-</kbd>, <kbd>⌃-</kbd> | <kbd>Ctrl+Minus</kbd> |
 | Return to the usual size | <kbd>⌘0</kbd>, <kbd>⌃0</kbd> | <kbd>Ctrl+0</kbd> |
+| Go to a card | — | — |
 
 **In the main message and a card's reply**
 
@@ -430,7 +465,7 @@ Two keys with a space between them are pressed one after the other.
 | Search commands | <kbd>&#58;</kbd> when not typing, <kbd>⌃B &#58;</kbd>, <kbd>⌘K</kbd> | <kbd>&#58;</kbd> when not typing, <kbd>Ctrl+B &#58;</kbd>, <kbd>Ctrl+K</kbd> |
 | Go to the main message | <kbd>I</kbd> when not typing, <kbd>⌘L</kbd> | <kbd>I</kbd> when not typing, <kbd>Ctrl+L</kbd> |
 | Go to the card's reply | <kbd>R</kbd> when not typing, <kbd>⇧⌘L</kbd> | <kbd>R</kbd> when not typing, <kbd>Ctrl+Shift+L</kbd> |
-| Go to the card's body | <kbd>G C</kbd> when not typing, <kbd>⌃B &#91;</kbd> | <kbd>G C</kbd> when not typing, <kbd>Ctrl+B &#91;</kbd> |
+| Go to the card's body | <kbd>G C</kbd> when not typing | <kbd>G C</kbd> when not typing |
 | Go to the card's buttons | <kbd>G A</kbd> when not typing | <kbd>G A</kbd> when not typing |
 | Press the recommended choice | <kbd>⌘1</kbd> | <kbd>Ctrl+1</kbd> |
 | Press the second choice | <kbd>⌘2</kbd> | <kbd>Ctrl+2</kbd> |
@@ -451,6 +486,7 @@ Two keys with a space between them are pressed one after the other.
 | Move up a page | <kbd>⌃U</kbd> when not typing | — |
 | Move down a page | <kbd>⌃D</kbd> when not typing, <kbd>⌃F</kbd> when not typing | — |
 | Cancel | <kbd>⌃&#91;</kbd> | — |
+| Browse crew | <kbd>⇧⌘C</kbd> | <kbd>Ctrl+Shift+C</kbd> |
 | Previous work computers | — | — |
 | Next work computers | — | — |
 | Focus on a project | <kbd>G P</kbd> when not typing, <kbd>⌃B S</kbd>, <kbd>⇧⌘P</kbd> | <kbd>G P</kbd> when not typing, <kbd>Ctrl+B S</kbd>, <kbd>Ctrl+Shift+P</kbd> |
@@ -458,19 +494,23 @@ Two keys with a space between them are pressed one after the other.
 | Show the previous card | <kbd>⇧H</kbd> when not typing, <kbd>⌃B P</kbd>, <kbd>⇧⌘&#91;</kbd>, <kbd>⇧⌘&#123;</kbd> | <kbd>Shift+H</kbd> when not typing, <kbd>Ctrl+B P</kbd>, <kbd>Ctrl+Shift+&#91;</kbd>, <kbd>Ctrl+Shift+&#123;</kbd> |
 | Show the next card | <kbd>⇧L</kbd> when not typing, <kbd>⌃B N</kbd>, <kbd>⇧⌘&#93;</kbd>, <kbd>⇧⌘&#125;</kbd> | <kbd>Shift+L</kbd> when not typing, <kbd>Ctrl+B N</kbd>, <kbd>Ctrl+Shift+&#93;</kbd>, <kbd>Ctrl+Shift+&#125;</kbd> |
 | Show the next new card | <kbd>⌥⇧⌘&#93;</kbd>, <kbd>⌥⇧⌘&#125;</kbd> | <kbd>Ctrl+Alt+Shift+&#93;</kbd>, <kbd>Ctrl+Alt+Shift+&#125;</kbd> |
+| Switch between the card stack and the card list | <kbd>⇧⌘U</kbd> | <kbd>Ctrl+Shift+U</kbd> |
 | Put card aside | <kbd>Q</kbd> when not typing, <kbd>⌃W C</kbd> when not typing, <kbd>⌃B D</kbd>, <kbd>⇧⌘M</kbd> | <kbd>Q</kbd> when not typing, <kbd>Ctrl+B D</kbd>, <kbd>Ctrl+Shift+M</kbd> |
 | Put every card aside or bring them back | <kbd>⌥⇧⌘M</kbd> | <kbd>Ctrl+Alt+Shift+M</kbd> |
 | Press the note's Done or Got it | — | — |
-| Decline every choice on the card | — | — |
+| End the card with none of its choices | — | — |
 | Maximize or restore card | <kbd>⌃W O</kbd> when not typing, <kbd>⌃B Z</kbd> | <kbd>Ctrl+B Z</kbd> |
 | Find in this card | <kbd>⌘F</kbd> | <kbd>Ctrl+F</kbd> |
-| Find next match | <kbd>⌘G</kbd> | <kbd>Ctrl+G</kbd> |
-| Find previous match | <kbd>⇧⌘G</kbd> | <kbd>Ctrl+Shift+G</kbd> |
+| Find next match | <kbd>N</kbd> when not typing, <kbd>⌘G</kbd> | <kbd>N</kbd> when not typing, <kbd>Ctrl+G</kbd> |
+| Find previous match | <kbd>⇧N</kbd> when not typing, <kbd>⇧⌘G</kbd> | <kbd>Shift+N</kbd> when not typing, <kbd>Ctrl+Shift+G</kbd> |
+| Find in this card or a task | <kbd>&#47;</kbd> when not typing | <kbd>&#47;</kbd> when not typing |
+| Move a cursor in the card | <kbd>⌃B &#91;</kbd> | <kbd>Ctrl+B &#91;</kbd> |
+| Select words in the card | <kbd>V</kbd> when not typing | <kbd>V</kbd> when not typing |
 | Go to the next revised area | <kbd>&#93; C</kbd> when not typing | <kbd>&#93; C</kbd> when not typing |
 | Go to the next question | <kbd>&#125;</kbd> when not typing, <kbd>⌘J</kbd> | <kbd>&#125;</kbd> when not typing, <kbd>Ctrl+J</kbd> |
 | Go to the previous question | <kbd>&#123;</kbd> when not typing, <kbd>⇧⌘J</kbd> | <kbd>&#123;</kbd> when not typing, <kbd>Ctrl+Shift+J</kbd> |
 | Go to the next unanswered question | — | — |
-| Point at a part of the card | <kbd>⇧⌘A</kbd> | <kbd>Ctrl+Shift+A</kbd> |
+| Point at a part of the card | <kbd>⇧V</kbd> when not typing, <kbd>⇧⌘A</kbd> | <kbd>Shift+V</kbd> when not typing, <kbd>Ctrl+Shift+A</kbd> |
 | Save the picture | <kbd>⌘S</kbd> | <kbd>Ctrl+S</kbd> |
 | Show or hide the card's thread | <kbd>Z A</kbd> when not typing, <kbd>⌘&#92;</kbd> | <kbd>Z A</kbd> when not typing, <kbd>Ctrl+&#92;</kbd> |
 | Go to the thread's new messages | — | — |
@@ -480,6 +520,7 @@ Two keys with a space between them are pressed one after the other.
 | Show Activity | — | — |
 | Show Crewmate | — | — |
 | Take or return browser control | — | — |
+| Go to the browser's address | <kbd>⌥⌘L</kbd> | <kbd>Ctrl+Alt+L</kbd> |
 | Go to the browser page | — | — |
 | Back to the card | — | — |
 | Move the task to another computer | — | — |
@@ -488,7 +529,7 @@ Two keys with a space between them are pressed one after the other.
 | Show Browser | — | — |
 | Next tab | <kbd>G T</kbd> when not typing, <kbd>⌃⇥</kbd> | <kbd>G T</kbd> when not typing |
 | Previous tab | <kbd>G ⇧T</kbd> when not typing, <kbd>⌃⇧⇥</kbd> | <kbd>G Shift+T</kbd> when not typing |
-| Find a task | <kbd>&#47;</kbd> when not typing, <kbd>⇧⌘F</kbd>, <kbd>⌃B W</kbd>, <kbd>⌃B F</kbd> | <kbd>&#47;</kbd> when not typing, <kbd>Ctrl+Shift+F</kbd>, <kbd>Ctrl+B W</kbd>, <kbd>Ctrl+B F</kbd> |
+| Find a task | <kbd>⌃B W</kbd>, <kbd>⌃B F</kbd>, <kbd>⇧⌘F</kbd> | <kbd>Ctrl+B W</kbd>, <kbd>Ctrl+B F</kbd>, <kbd>Ctrl+Shift+F</kbd> |
 | Open task board | <kbd>G B</kbd> when not typing, <kbd>⌘B</kbd> | <kbd>G B</kbd> when not typing |
 | Find on task board | — | — |
 | Show the backlog | — | — |
@@ -518,15 +559,20 @@ Two keys with a space between them are pressed one after the other.
 | Open Usage | — | — |
 | Open Automation | — | — |
 | Open Integrations | — | — |
+| Migrate a kunchenguid&#47;firstmate setup | — | — |
 | Pause all automations | — | — |
 | Play or stop ambient music | <kbd>⌥⌘P</kbd> | <kbd>Ctrl+Alt+P</kbd> |
 | Choose ambient music | — | — |
 | Group crew animation by project or by computer | — | — |
 | Switch Usage units | — | — |
+| Open Wrapped | — | — |
 | Recheck allowance | — | — |
+| Set an allowance reader | — | — |
+| Check for new models | — | — |
 | Make everything larger | <kbd>⌘+</kbd>, <kbd>⌘=</kbd>, <kbd>⌃+</kbd>, <kbd>⌃=</kbd> | <kbd>Ctrl+Plus</kbd>, <kbd>Ctrl+=</kbd> |
 | Make everything smaller | <kbd>⌘-</kbd>, <kbd>⌃-</kbd> | <kbd>Ctrl+Minus</kbd> |
 | Return to the usual size | <kbd>⌘0</kbd>, <kbd>⌃0</kbd> | <kbd>Ctrl+0</kbd> |
+| Go to a card | — | — |
 
 **In the main message and a card's reply**
 
@@ -576,6 +622,7 @@ Two keys with a space between them are pressed one after the other.
 | Move up a page | — | — |
 | Move down a page | — | — |
 | Cancel | — | — |
+| Browse crew | <kbd>⇧⌘C</kbd> | <kbd>Ctrl+Shift+C</kbd> |
 | Previous work computers | — | — |
 | Next work computers | — | — |
 | Focus on a project | <kbd>⇧⌘P</kbd> | <kbd>Ctrl+Shift+P</kbd> |
@@ -583,14 +630,18 @@ Two keys with a space between them are pressed one after the other.
 | Show the previous card | <kbd>⇧⌘&#91;</kbd>, <kbd>⇧⌘&#123;</kbd> | <kbd>Ctrl+Shift+&#91;</kbd>, <kbd>Ctrl+Shift+&#123;</kbd> |
 | Show the next card | <kbd>⇧⌘&#93;</kbd>, <kbd>⇧⌘&#125;</kbd> | <kbd>Ctrl+Shift+&#93;</kbd>, <kbd>Ctrl+Shift+&#125;</kbd> |
 | Show the next new card | <kbd>⌥⇧⌘&#93;</kbd>, <kbd>⌥⇧⌘&#125;</kbd> | <kbd>Ctrl+Alt+Shift+&#93;</kbd>, <kbd>Ctrl+Alt+Shift+&#125;</kbd> |
+| Switch between the card stack and the card list | <kbd>⇧⌘U</kbd> | <kbd>Ctrl+Shift+U</kbd> |
 | Put card aside | <kbd>⇧⌘M</kbd> | <kbd>Ctrl+Shift+M</kbd> |
 | Put every card aside or bring them back | <kbd>⌥⇧⌘M</kbd> | <kbd>Ctrl+Alt+Shift+M</kbd> |
 | Press the note's Done or Got it | — | — |
-| Decline every choice on the card | — | — |
+| End the card with none of its choices | — | — |
 | Maximize or restore card | — | — |
 | Find in this card | <kbd>⌘F</kbd> | <kbd>Ctrl+F</kbd> |
 | Find next match | <kbd>⌘G</kbd> | <kbd>Ctrl+G</kbd> |
 | Find previous match | <kbd>⇧⌘G</kbd> | <kbd>Ctrl+Shift+G</kbd> |
+| Find in this card or a task | — | — |
+| Move a cursor in the card | — | — |
+| Select words in the card | — | — |
 | Go to the next revised area | — | — |
 | Go to the next question | <kbd>⌘J</kbd> | <kbd>Ctrl+J</kbd> |
 | Go to the previous question | <kbd>⇧⌘J</kbd> | <kbd>Ctrl+Shift+J</kbd> |
@@ -605,6 +656,7 @@ Two keys with a space between them are pressed one after the other.
 | Show Activity | — | — |
 | Show Crewmate | — | — |
 | Take or return browser control | — | — |
+| Go to the browser's address | <kbd>⌥⌘L</kbd> | <kbd>Ctrl+Alt+L</kbd> |
 | Go to the browser page | — | — |
 | Back to the card | — | — |
 | Move the task to another computer | — | — |
@@ -643,15 +695,20 @@ Two keys with a space between them are pressed one after the other.
 | Open Usage | — | — |
 | Open Automation | — | — |
 | Open Integrations | — | — |
+| Migrate a kunchenguid&#47;firstmate setup | — | — |
 | Pause all automations | — | — |
 | Play or stop ambient music | <kbd>⌥⌘P</kbd> | <kbd>Ctrl+Alt+P</kbd> |
 | Choose ambient music | — | — |
 | Group crew animation by project or by computer | — | — |
 | Switch Usage units | — | — |
+| Open Wrapped | — | — |
 | Recheck allowance | — | — |
+| Set an allowance reader | — | — |
+| Check for new models | — | — |
 | Make everything larger | <kbd>⌘+</kbd>, <kbd>⌘=</kbd>, <kbd>⌃+</kbd>, <kbd>⌃=</kbd> | <kbd>Ctrl+Plus</kbd>, <kbd>Ctrl+=</kbd> |
 | Make everything smaller | <kbd>⌘-</kbd>, <kbd>⌃-</kbd> | <kbd>Ctrl+Minus</kbd> |
 | Return to the usual size | <kbd>⌘0</kbd>, <kbd>⌃0</kbd> | <kbd>Ctrl+0</kbd> |
+| Go to a card | — | — |
 
 **In the main message and a card's reply**
 

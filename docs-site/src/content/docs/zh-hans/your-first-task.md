@@ -1,5 +1,21 @@
 ---
-source: b6464187ed8488d0
+source:
+  start:
+    "63f61c5cb7a186c3"
+  "#1-say-what-you-want":
+    "b50c11d9c34edf40"
+  "#2-your-first-mate-takes-it":
+    "d40fcd89239331ef"
+  "#3-a-crewmate-does-the-work":
+    "31988a501bd6d2c6"
+  "#4-the-merge-card":
+    "e2cebaa298c2fa5b"
+  "#5-merge-it":
+    "6f767099af980a34"
+  "#6-after-the-merge":
+    "77229c584df7e6f0"
+  "#merging-without-asking":
+    "9370703c65490bd4"
 title: 你的第一个任务
 description: 完整走一遍一个任务，从输入你想要的内容，到合并改动。
 ---
@@ -80,7 +96,7 @@ description: 完整走一遍一个任务，从输入你想要的内容，到合�
 任务关闭，并在任务中移到“完成”。
 它的记录保留了你提出的要求、改了什么、证据，以及你做出的决定。
 
-如果这次改动在合并后需要只有你才能做的事，合并卡片会在顶部“合并之后，你需要……”下说明。
+如果这次改动在合并后需要只有你才能做的事，合并卡片会在改动说明之后的“合并之后，你需要……”下说明。
 请参阅[卡片和决定](/zh-hans/cards-and-decisions/)。
 
 ## 不询问直接合并 {#merging-without-asking}

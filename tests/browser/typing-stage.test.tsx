@@ -78,7 +78,7 @@ test("typing a sentence in the message box does not render the stage again for e
   expect(draft.HomeMate).toBeGreaterThan(0);
   expect(draft.Firstmate).toBeGreaterThan(0);
 
-  // The rest of the sentence only spins the character, read on its own frames.
+  // The rest of the sentence only reaches the character's own frames, as each key's count.
   const rest = "lease inspect the current desktop while I type this sentence";
   const typed = await stageRuns(async () => {
     await userEvent.keyboard(rest);

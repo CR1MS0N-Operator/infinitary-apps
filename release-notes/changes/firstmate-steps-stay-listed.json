@@ -1,0 +1,23 @@
+{
+  "entries": [
+    {
+      "id": "firstmate-steps-stay-listed",
+      "kind": "improvement",
+      "area": "firstmate",
+      "title": "Tasks can be assigned to your first mate",
+      "body": "A task can now be assigned to your first mate, for work only it can do, such as removing an automation rule. Pressing Start on such a task hands it to your first mate instead of a crewmate, and Tasks then shows it under Working, with your first mate, until your first mate does it or says why it is no longer needed. When a merge card lists a step for your first mate, the merge adds that step to Tasks this way. Before, your first mate heard about such a step once when the change merged, and a step it did not do then could be forgotten.",
+      "picture": {
+        "dark": "firstmate-steps-stay-listed-dark.webp",
+        "light": "firstmate-steps-stay-listed-light.webp",
+        "alt": "The Tasks board shows a task marked first mate under Working, reading With your first mate, and two tasks in Backlog waiting for Start, one of them assigned to the first mate"
+      },
+      "docsSite": [
+        "tasks-and-crewmates"
+      ],
+      "provenance": {
+        "origin": "change"
+      }
+    }
+  ],
+  "exclusions": []
+}

@@ -9,7 +9,6 @@ import { seedTask } from "@core/tasks/seedTask";
 import { TaskService } from "@core/tasks/taskService";
 import type { AutomationSave } from "@shared/automation";
 import { checkOwnTheme, type OwnThemeAsk } from "@shared/ownColorThemes";
-import type { Appearance } from "@shared/preferences";
 import type { WorkKind } from "@shared/routingPolicy";
 import {
   seedAccountAuth,
@@ -304,15 +303,14 @@ export async function phoneAppearanceCommand(
 ): Promise<unknown> {
   const checked = checkOwnTheme(OLD_TERMINAL);
   if ("refusal" in checked) throw new Error(checked.refusal);
-  const changes: Record<string, Partial<Appearance>> = {
-    "POST panel-music-on": { ambientMusic: true },
-    "POST own-theme-save": { ownColorThemes: [checked.theme] },
-    "POST own-theme-remove": { ownColorThemes: [] },
-  };
-  const change = changes[command];
-  if (!change) return next.command(command);
+  // Own themes are the one list the first mate's computer keeps, saved and removed as the first mate and Settings do.
+  if (command === "POST own-theme-save")
+    return core.dispatch("inf:settings:own-list:set", [{ themes: [checked.theme] }]);
+  if (command === "POST own-theme-remove")
+    return core.dispatch("inf:settings:own-list:remove", [{ kind: "theme", id: checked.theme.id }]);
+  if (command !== "POST panel-music-on") return next.command(command);
   const look = await core.dispatch("inf:settings:appearance:get", []);
-  return core.dispatch("inf:settings:appearance:set", [{ ...look, ...change }]);
+  return core.dispatch("inf:settings:appearance:set", [{ ...look, ambientMusic: true }]);
 }
 
 /** What is left of the first account's session window once the computer reads its allowance again. */
@@ -390,6 +388,7 @@ export async function phoneSettingsState(core: Core, rules: Record<string, strin
         {
           delivery: repo.delivery,
           autonomy: repo.autonomy,
+          decisionCards: repo.decisionCards ?? null,
           rigor: repo.rigor ?? null,
           costLimit: repo.costLimit ?? null,
         },

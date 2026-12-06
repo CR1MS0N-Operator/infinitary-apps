@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "checked-section",
+      "kind": "improvement",
+      "title": "Runbooks can redraw the checks on merge cards",
+      "body": "The list of checks under Checked and the How it was checked fold on merge cards and pull requests are now drawn from section files the app ships, the same way a runbook draws its own sections. A runbook that declares a section with the same id redraws them from your own templates, still filled from the checks the crewmate wrote. If a runbook's version cannot show them, the merge card shows the app's own.",
+      "area": "cards",
+      "noPicture": "The checks look the same unless a runbook redraws them, and redrawn checks look however their author writes them.",
+      "docsSite": ["runbooks"],
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

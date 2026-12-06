@@ -84,6 +84,8 @@ export const FRAME_KEYBOARD_SCRIPT = `  // The keyboard rests on a key as the po
   var MOVES = { ArrowLeft: -1, ArrowUp: -1, ArrowRight: 1, ArrowDown: 1, Home: 0, End: 0, PageUp: 0, PageDown: 0, Escape: 0 };
   function pressMove(key) {
     if (typeof key !== "string" || !Object.prototype.hasOwnProperty.call(MOVES, key) || !document.hasFocus()) return;
+    // Visual mode moves the selection's moving end instead (FRAME_VISUAL_SCRIPT).
+    if (visual.on) { visualMove(key); return; }
     var target = document.activeElement || document.body;
     if (!target) return;
     var init = { key: key, code: key, bubbles: true, cancelable: true, composed: true };

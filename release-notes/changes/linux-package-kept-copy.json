@@ -1,0 +1,18 @@
+{
+  "entries": [
+    {
+      "id": "linux-package-kept-copy",
+      "kind": "improvement",
+      "area": "devices",
+      "title": "A Linux package computer can update by keeping its own copy",
+      "body": "When a joined Linux computer can start an AppImage with the sandbox on, it can update from its home computer without a password. Devices says it runs a copy of Infinitary of its own. If the first copy cannot reconnect, the computer goes back to the unchanged package.",
+      "picture": {
+        "dark": "linux-package-kept-copy-dark.webp",
+        "light": "linux-package-kept-copy-light.webp",
+        "alt": "A connected Linux computer's Devices row says it runs a copy of Infinitary of its own"
+      },
+      "docsSite": ["your-other-computers"],
+      "provenance": { "origin": "change" }
+    }
+  ]
+}

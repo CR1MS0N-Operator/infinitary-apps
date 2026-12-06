@@ -59,7 +59,7 @@ export function PanelCardView({
       {...(fill
         ? {
             style: { height: CARD_MAX_HEIGHT },
-            bodyStyle: { padding: 0, overflow: "hidden", scrollbarGutter: "auto" },
+            bodyStyle: { marginTop: 0, padding: 0, overflow: "hidden", scrollbarGutter: "auto" },
           }
         : {})}
       chrome={<PanelCardChrome title={card.title} attribution={panel?.attribution ?? null} />}

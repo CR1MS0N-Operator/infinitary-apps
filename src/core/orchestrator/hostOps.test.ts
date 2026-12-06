@@ -73,6 +73,7 @@ describe("the host's own operations, as HostOps runs them", () => {
       notifyOp: vi.fn(),
       retryConverse: vi.fn(),
       moveFlagship: vi.fn(),
+      declineMoveBack: vi.fn(),
       tryAgain: vi.fn(),
       askAgain: vi.fn(),
     };
@@ -99,12 +100,24 @@ describe("the host's own operations, as HostOps runs them", () => {
     expect(project.add).toHaveBeenCalledWith("meter", answers);
     expect(project.decline).toHaveBeenCalledWith("meter");
 
+    const declineOffer = vi.fn();
+    h.supervisor.hostOps.setDeclineOffer(declineOffer);
     click("c-flagship", { kind: "host", op: "move-flagship", arg: "xai" });
+    click("c-stay", { kind: "host", op: "decline-move-back" });
+    click("c-decline-offer", {
+      kind: "host",
+      op: "decline-offer",
+      arg: '{"kind":"credits","subject":"acct-1","choices":["keep-going"]}',
+    });
     click("c-try", { kind: "host", op: "try-again", arg: "acct-claude" });
     click("c-ask", { kind: "host", op: "ask-again", arg: "abc12345" });
     click("c-retry", { kind: "host", op: "retry-firstmate" });
     click("c-defer", { kind: "host", op: "defer-required-action", arg: "t-later" });
     expect(hooks.moveFlagship).toHaveBeenCalledWith("xai");
+    expect(hooks.declineMoveBack).toHaveBeenCalledTimes(1);
+    expect(declineOffer).toHaveBeenCalledWith(
+      '{"kind":"credits","subject":"acct-1","choices":["keep-going"]}',
+    );
     expect(hooks.tryAgain).toHaveBeenCalledWith("acct-claude");
     expect(hooks.askAgain).toHaveBeenCalledWith("abc12345");
     expect(hooks.retryConverse).toHaveBeenCalledTimes(1);
@@ -124,6 +137,7 @@ describe("the host's own operations, as HostOps runs them", () => {
       notifyOp: vi.fn(),
       retryConverse: vi.fn(),
       moveFlagship: vi.fn(),
+      declineMoveBack: vi.fn(),
       tryAgain: vi.fn(),
       askAgain: vi.fn(),
     };

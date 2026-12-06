@@ -1,0 +1,19 @@
+{
+  "entries": [
+    {
+      "id": "move-back-stay",
+      "kind": "improvement",
+      "area": "firstmate",
+      "title": "Stay on your current provider when a move-back card asks to switch back",
+      "body": "After you move your first mate to another provider from a pause card, the move-back card now includes a Stay button for your current provider beside Move back. Pressing it keeps your current provider so later recoveries stop asking, and you can still switch any time in Settings → Intelligence.",
+      "docsSite": ["subscriptions-and-quota"],
+      "picture": {
+        "dark": "move-back-stay-dark.webp",
+        "light": "move-back-stay-light.webp",
+        "alt": "A first mate card titled Move your first mate back to Codex? with Stay on Claude beside Move back to Codex."
+      },
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

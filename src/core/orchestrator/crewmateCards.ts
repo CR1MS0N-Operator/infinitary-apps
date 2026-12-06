@@ -30,6 +30,7 @@ import { VALIDATION_GAPS_FIELD } from "@shared/liveValidation";
 import { mergeActionsOf } from "@shared/mergeHeld";
 import type { MergeReview } from "@shared/mergeReview";
 import { hostedPresentation } from "@shared/presentationDestination";
+import { offersReviewDraft } from "@shared/pullReview";
 import { opensPullRequest, type RepoDelivery } from "@shared/repos";
 import type { RiskAssessment } from "@shared/risk";
 import {
@@ -1603,6 +1604,10 @@ export class CrewmateCards {
         noCheckRan(reading.items) &&
         !reading.absenceDeclared &&
         !reading.problem;
+      // The crew's review draft whose checks skip drafts (docs/forge.md, "A
+      // project whose merges need a review"): the click marks it ready, its
+      // checks start then, and the kept merge waits on them as on the review.
+      if (empty && offersReviewDraft(delivery)) return "checked" as const;
       throw new CardRefusedError(
         `Card refused: the checks read ${state}, not passed; a merge decision must wait. Read them again with check_change, fix or wait, and emit the merge card again once they pass.${read.overall === "red" ? " If they still fail after you tried, it goes up once every failed check at this version carries your diagnosis (check_change diagnosis), and the app offers Merge anyway on it; when main's newest run of every failed check failed too, the reading says so and the card goes up at once stating that fact, so spend no rerun on it." : ""}${batch ? " The failed batch check is the batch's: no checks override passes a batch, so it gets no Merge anyway; fix the cause in a new version, which joins the project's next batch once approved." : ""}${empty ? " No check has run at this version: if this pull request has no checks that run, declare that with check_change absentChecks (its version, the evidence and the local gate run at it), and the reading then says no checks; an empty or all-skipped reading alone stays pending." : ""}${waiting.length > 0 ? ` ${manualHoldWords(waiting)}` : ""}${this.waitingReplyNote(taskId)} ${softHoldWords("checks", "crewmate")}`,
         "checks",
@@ -1679,7 +1684,9 @@ export class CrewmateCards {
       // INF-1824: one checklist for a version's gaps. Rows start unticked;
       // the click accepts exactly the ticked rows and keeps the rest held.
       // Its rows are one required question (INF-4497 finding 3), so the
-      // card holds its main button until a row is ticked.
+      // card holds its main button until a row is ticked. The frame bridge
+      // runs Check all: a script here would make the card a playable
+      // preview, whose questions no key steps through.
       return [
         '<section class="inf-call inf-call-gap" data-inf-call="gap">',
         `<fieldset data-inf-options-only><legend>${escapeCardText(approvalLabel)} lets the ticked checks go ahead without live proof and keeps the rest held</legend>`,
@@ -1690,7 +1697,6 @@ export class CrewmateCards {
         ),
         "</fieldset>",
         `<p class="inf-muted">${lasting}</p>`,
-        `<script>(function(){var all=document.querySelector("[data-inf-check-all]");var rows=Array.prototype.slice.call(document.querySelectorAll('input[name="${VALIDATION_GAPS_FIELD}"]'));all.addEventListener("change",function(){var on=all.checked;rows.forEach(function(row){row.checked=on;});rows.forEach(function(row){row.dispatchEvent(new Event("change",{bubbles:true}));});});rows.forEach(function(row){row.addEventListener("change",function(){all.checked=rows.every(function(r){return r.checked;});});});})();</script>`,
         "</section>",
       ].join("");
     }

@@ -60,7 +60,9 @@ import {
   DOWNLOAD_ORDER_CHANNELS,
   downloadOrders,
   PACKAGE_INSTALL_CHANGE,
+  PACKAGE_KEPT_COPY_CHANGE,
   PACKAGE_ORDER_CHANNELS,
+  packageCopyCheck,
   packageOrders,
   RESTART_ORDER_CHANNELS,
   restartOrders,
@@ -69,6 +71,7 @@ import {
   sourceOrders,
   UPDATE_ORDER_CHANNELS,
   updateOrders,
+  WORK_PACKAGE_COPY_CHECK,
   WORK_RESTART_CHANGE,
 } from "./workUpdate";
 
@@ -474,6 +477,18 @@ export function publishedContract() {
           ];
         }),
       ),
+    },
+    packageCopyOrders: {
+      change: PACKAGE_KEPT_COPY_CHANGE,
+      requests: {
+        [WORK_PACKAGE_COPY_CHECK]: {
+          effect: packageCopyCheck.effect,
+          // i18n-exempt: descriptions in the published contract, never shown
+          request: received(`The ${WORK_PACKAGE_COPY_CHECK} order`, packageCopyCheck.request),
+          // i18n-exempt: descriptions in the published contract, never shown
+          response: sent(`The ${WORK_PACKAGE_COPY_CHECK} answer`, packageCopyCheck.response),
+        },
+      },
     },
     // The order a home asks a Linux computer that runs work from its system
     // package to install the home's version there (`src/shared/workUpdate.ts`),

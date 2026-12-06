@@ -5,6 +5,7 @@ import type { FmEvent } from "@shared/events";
 import { CLAUDE_PROVIDER_ID } from "@shared/providers";
 import { type ComputerSignIns, devicePlace } from "@shared/signIns";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { computerSelectors, homeAttachment } from "../../../tests/helpers/accountSelectors";
 import {
   beginAnthropicStream,
   finishAnthropicStream,
@@ -31,6 +32,7 @@ import {
   parseInvokeRequest,
 } from "../../shared/ipc";
 import { type AccountBackend, statusFromHealth } from "../accounts/accountBackend";
+import { ownAllowance } from "../accounts/ownAccounts";
 import { claudeAvailableModels } from "../claude/claudeModels";
 import { CLAUDE_CONTROL_PROFILE } from "../claude/claudeQueryCore";
 import { resetStoreLeasesForTest } from "../claude/claudeStoreLease";
@@ -45,6 +47,7 @@ import { PlacedTasks } from "../helper/placedTasks";
 import { type HelperRun, startHelper } from "../helper/run";
 import { SessionHost } from "../helper/sessionHost";
 import { WorkingCopies } from "../helper/workingCopies";
+import { absentKeychain } from "../host";
 import { jobExitWake } from "../jobs/jobManager";
 import { CrewSupervisor } from "../orchestrator/crewSupervisor";
 import type { AccountAttachment } from "../orchestrator/crewSupervisorOptions";
@@ -67,7 +70,6 @@ import { seedTask } from "../tasks/seedTask";
 import { TaskService } from "../tasks/taskService";
 import { RepoRegistry } from "../workspace/repoRegistry";
 import { WorkspaceService } from "../workspace/workspaceService";
-import { PlacedAccounts } from "./placedAccounts";
 import { PlacedSessions } from "./placedSessions";
 import { WorkDevices } from "./workDevices";
 
@@ -171,9 +173,9 @@ function scriptedClaude() {
       const playing = play;
       void Promise.resolve().then(() => {
         if (playing.kind === "signed_out") {
-          // The client's own typed refusal of a lapsed login.
+          // The client's typed refusal of a lapsed login, with the API's 401.
           emit({ type: "assistant", message: { content: [] }, error: "authentication_failed" });
-          emit(result("Invalid API key - Please run /login", true));
+          emit({ ...result("Invalid API key - Please run /login", true), api_error_status: 401 });
         } else if (playing.kind === "no_headroom") {
           started(emit);
           emit({
@@ -244,7 +246,15 @@ function startHome(options: {
     vault.noteCutOff(accountId, cutOff),
   );
   const recordUsage = vi.fn();
+  // What the computer said last, kept as `DeviceSignIns.lastSaid` keeps it.
+  let lastSaid: ComputerSignIns | null = null;
+  const signIns = async (deviceId: string) => {
+    lastSaid = await options.signIns(deviceId);
+    return lastSaid;
+  };
+  const accountSelectors = computerSelectors(() => lastSaid, { home: selector });
   const placed = new PlacedSessions({
+    selectors: () => accountSelectors,
     tasks,
     paths,
     devices,
@@ -257,7 +267,7 @@ function startHome(options: {
         ? repos.get(repoId)?.path
         : await new WorkspaceService(paths, { pool: false }).ensureDefaultRepo(),
     projects: () => repos.list().map((repo) => repo.id),
-    signIns: options.signIns,
+    signIns,
     broadcastEvent: (event) => events.push(event),
     now,
     log: () => {},
@@ -293,7 +303,7 @@ function startHome(options: {
     cardStore: new CardStore(db),
     inbox,
     router,
-    accounts: options.accounts ?? selector,
+    accounts: options.accounts ?? homeAttachment(accountSelectors),
     noteCutOff,
     serveability: {
       cutOff: (accountId) => vault.cutOff(accountId),
@@ -421,6 +431,23 @@ async function world(options: {
   const deviceId = joined.grant.deviceId;
   computer = await options.computerVault(dataDir);
   const own = computer;
+  // Its cut-off record, as `startComputerAccounts` builds it: never asking,
+  // and with no allowance read here yet.
+  const allowance = ownAllowance(
+    {
+      vault: own.vault,
+      served: { retryDeferred: async () => {} } as never,
+      readAccount: async () => {},
+    },
+    {
+      access: async () => undefined,
+      configDir: () => join(dataDir, "claude-config"),
+      keychain: absentKeychain,
+      mayAsk: false,
+    },
+  );
+  const noteCutOff = (accountId: string, cutOff: CutOff) =>
+    allowance.noteCutOff(accountId, cutOff, null);
   const bound: { described?: string | undefined; resolved?: string | undefined }[] = [];
   let run: HelperRun | undefined;
   const started = startHelper({
@@ -440,7 +467,7 @@ async function world(options: {
           return resolved;
         },
         accounts: ownAccounts(
-          async () => own,
+          async () => ({ vault: own.vault, noteCutOff }),
           () => {},
         ),
         log: () => {},
@@ -624,7 +651,8 @@ describe("a task on another computer, on that computer's own sign-in", () => {
       routedTo: { provider: "fm-placed", id: "stub-1" },
       piRuntime: runtime,
       accounts: {
-        selectForSpawn: () => THIS_MAC,
+        // This Mac's pick; a start on Mac mini is chosen there, from what it said.
+        selectForSpawn: (_task, _provider, _crew, deviceId) => (deviceId ? undefined : THIS_MAC),
         reselectForResume: (_task, accountId) => ({
           ...(accountId ? { accountId } : {}),
           changed: false,
@@ -638,6 +666,8 @@ describe("a task on another computer, on that computer's own sign-in", () => {
             get: (id: string) =>
               id === MAC_MINI ? { id, providerId: "fm-placed", enabled: true } : undefined,
             backendIdOf: (id: string) => (id === MAC_MINI ? "pi" : undefined),
+            // Used on all projects.
+            limitedToSync: () => undefined,
             connectedSync: (id: string) => id === MAC_MINI,
             pinnedAccount: () => MAC_MINI,
             list: () => [{ id: MAC_MINI, providerId: "fm-placed", enabled: true }],
@@ -671,33 +701,5 @@ describe("a task on another computer, on that computer's own sign-in", () => {
     expect(at.home.recordUsage).not.toHaveBeenCalledWith(
       expect.objectContaining({ accountId: THIS_MAC }),
     );
-  });
-});
-
-// INF-5438 round 6 finding 9: a wait for a model on a computer that runs work
-// compares what that computer's sign-ins serve now; a cut-off for spent
-// allowance stops holding once its reset passes, with no new report.
-describe("what a computer's sign-ins serve now", () => {
-  it("changes once a sign-in's cut-off for spent allowance resets, with no new report", () => {
-    const clock = { now: 1_000_000 };
-    const said = {
-      providers: [],
-      accounts: [
-        { id: "there-codex", cutOff: { class: "no_headroom", resetsAt: clock.now + 60_000 } },
-      ],
-      quota: null,
-    } as unknown as ComputerSignIns;
-    const accounts = new PlacedAccounts({
-      saidSignIns: () => said,
-      placeOf: () => {
-        throw new Error("a place is not read here");
-      },
-      now: () => clock.now,
-    });
-    const cut = accounts.servedState("mini");
-    clock.now += 30_000;
-    expect(accounts.servedState("mini")).toBe(cut);
-    clock.now += 60_000;
-    expect(accounts.servedState("mini")).not.toBe(cut);
   });
 });

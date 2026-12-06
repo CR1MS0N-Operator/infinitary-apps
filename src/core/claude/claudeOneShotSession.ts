@@ -13,6 +13,7 @@ import {
   CLAUDE_MODEL_PROVIDER,
   ClaudeQueryCore,
   type ClaudeSessionDeps,
+  configDirFor,
   MessageQueue,
   userMessage,
 } from "./claudeQueryCore";
@@ -103,6 +104,7 @@ export class ClaudeOneShotSession extends ClaudeQueryCore<SessionEvent> implemen
       const options = claudeSessionOptions({
         spec: this.spec,
         env: this.env,
+        configDir: configDirFor(this.deps, this.accountId),
         executable: resolveClaudeExecutable(this.env),
         stderr: (data) => this.deps.log?.(data.trimEnd()),
         exit,
@@ -192,6 +194,8 @@ export class ClaudeOneShotSession extends ClaudeQueryCore<SessionEvent> implemen
 
   protected observe(message: unknown, result: ClaudeNormalizeResult): void {
     if (result.rateLimit) this.deps.onRateLimit?.(this.accountId, result.rateLimit);
+    if (result.failure?.limitRefused) this.deps.onLimitRefused?.(this.accountId);
+    if (result.failure?.loginMissing) this.deps.onLoginMissing?.(this.accountId);
     readRequest(message, this.request);
     const cut = this.request.cutShort;
     if (!cut || this.answered) return;

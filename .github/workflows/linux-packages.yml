@@ -1,8 +1,8 @@
 name: linux-packages
 
 # The Linux packages, built and checked (docs/linux-packages.md): an Ubuntu
-# package, a Fedora package and an AppImage for x64, the Arch recipe for
-# Arch and Omarchy, and the Nix package for NixOS. Each is installed on a
+# package, a Fedora package and an AppImage for x64 and arm64, the Arch recipe
+# for Arch and Omarchy, and the Nix package for NixOS. Each is installed on a
 # clean copy of its system, opened with Chromium's sandbox on, and runs a
 # crew turn with the system's git (scripts/check-linux-package.sh). The
 # packages stay on the run; nothing here uploads them anywhere else.
@@ -55,6 +55,12 @@ on:
           check their own download of the linux-packages artifact against
           (.github/actions/linux-packages)
         value: ${{ jobs.build.outputs.sums }}
+      sums_arm64:
+        description: >-
+          The arm64 build's SHA256SUMS, which a release's upload job and rehearsal
+          check their own download of the linux-packages-arm64 artifact against
+          (.github/actions/linux-packages)
+        value: ${{ jobs.build-arm64.outputs.sums }}
 
 # Inside a release the packages belong to that run and are never cancelled
 # from outside it; otherwise a newer run of the same ref replaces an older.
@@ -92,7 +98,8 @@ jobs:
       # every check job needs the build. The same step opens each by-hand path
       # that checks out a named version; tests/requested-version.test.ts holds
       # them equal and runs it.
-      - name: Check a branch of this project holds the requested version
+      - &requested-version-guard
+        name: Check a branch of this project holds the requested version
         if: github.event_name == 'workflow_dispatch' && github.workflow == 'linux-packages'
         env:
           VERSION: ${{ inputs.ref }}
@@ -233,7 +240,7 @@ jobs:
       # `pnpm build` leaves (docs/release-notes.md).
       - name: Fetch the verified release notes catalog
         if: ${{ inputs.version }}
-        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
         with:
           name: release-notes-catalog
           path: ${{ runner.temp }}/release-notes
@@ -271,7 +278,7 @@ jobs:
           VERSION: ${{ steps.version.outputs.version }}
         run: |
           node .release-tooling/.github/actions/electron-download/zips.mjs linux x64
-          pnpm exec electron-builder --linux --config electron-builder.linux.yml --publish never \
+          pnpm exec electron-builder --linux --x64 --config electron-builder.linux.yml --publish never \
             -c.extraMetadata.version="$VERSION" \
             -c.electronDownload.cache="$electron_config_cache" -c.electronDownload.isVerifyChecksum=false
       # Whatever the build did, so a build that failed partway keeps the tools it fetched.
@@ -382,11 +389,23 @@ jobs:
           NPM_PACKAGE_CONFIG_NODE_GYP_NODEDIR: ${{ env.INFINITARY_NODE_HEADERS }}
       # The packages, checked against the build's own SHA256SUMS before
       # anything installs them; a damaged copy is fetched once more
-      # (.github/actions/linux-packages, the workflow's own copy).
-      - uses: ./.release-tooling/.github/actions/linux-packages
-        with:
+      # (.github/actions/linux-packages, the workflow's own copy). A fetch
+      # usually takes one or two minutes, but alpha.100's Ubuntu 24.04 host
+      # check took 66 for its 1.19 GB, so a fetch gets ten minutes and a
+      # slow or failed one is tried once more from the start.
+      - id: packages
+        name: Fetch the Linux packages
+        timeout-minutes: 10
+        continue-on-error: true
+        uses: ./.release-tooling/.github/actions/linux-packages
+        with: &check-packages
           sums: ${{ needs.build.outputs.sums }}
           path: ${{ runner.temp }}/linux-packages
+      - name: Fetch the Linux packages again
+        if: steps.packages.outcome == 'failure'
+        timeout-minutes: 10
+        uses: ./.release-tooling/.github/actions/linux-packages
+        with: *check-packages
       # The runner itself needs only Xvfb, which GitHub's hosted Ubuntu images
       # hold, so the helper downloads nothing there and a stalled mirror
       # cannot fail the check; the AppImage check takes its screen tools from
@@ -426,6 +445,226 @@ jobs:
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: linux-package-check-${{ matrix.system }}-${{ strategy.job-index }}
+          path: |
+            ${{ runner.temp }}/evidence/
+            test-results/
+          if-no-files-found: ignore
+          retention-days: 14
+
+  build-arm64:
+    name: ${{ format('{0} · Build Linux packages (ARM64)', (inputs.trigger || 'Manual request')) }}
+    # Always on GitHub's free ARM64 Ubuntu 24.04 runner; x64 self-hosted queues never run ARM64 builds.
+    runs-on: ubuntu-24.04-arm
+    concurrency:
+      group: ${{ format('batch-stop-{0}-{1}-linux-packages-build-arm64', github.run_id, github.run_attempt) }}
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+      sums: ${{ steps.files.outputs.sums }}
+    steps:
+      - *requested-version-guard
+      - id: checkout
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        continue-on-error: true
+        with: *build-checkout
+      - name: Wait until GitHub takes the job's token
+        if: ${{ !cancelled() && steps.checkout.outcome == 'failure' }}
+        env:
+          TOKEN: ${{ github.token }}
+        run: *wait-for-token
+      - name: Check out again
+        if: ${{ !cancelled() && steps.checkout.outcome == 'failure' }}
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with: *build-checkout
+      - id: tooling
+        name: Check out the workflow's own actions
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        continue-on-error: true
+        with: *build-tooling
+      - name: Wait until GitHub takes the job's token
+        if: ${{ !cancelled() && steps.tooling.outcome == 'failure' }}
+        env:
+          TOKEN: ${{ github.token }}
+        run: *wait-for-token
+      - name: Check out the workflow's own actions again
+        if: ${{ !cancelled() && steps.tooling.outcome == 'failure' }}
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with: *build-tooling
+      - uses: ./.release-tooling/.github/actions/pnpm
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 24
+          cache: ${{ runner.environment == 'github-hosted' && 'pnpm' || '' }}
+      - run: scripts/apt-install.sh rpm
+        timeout-minutes: 10
+      - uses: ./.release-tooling/.github/actions/node-headers
+      - uses: ./.release-tooling/.github/actions/electron-download
+      - run: pnpm install --frozen-lockfile
+        env:
+          NPM_PACKAGE_CONFIG_NODE_GYP_NODEDIR: ${{ env.INFINITARY_NODE_HEADERS }}
+      - run: pnpm build
+        env:
+          INFINITARY_UMAMI_HOST: ${{ inputs.version && (vars.INFINITARY_UMAMI_HOST || vars.FM3000_UMAMI_HOST) || '' }}
+          INFINITARY_UMAMI_WEBSITE_ID: ${{ inputs.version && (vars.INFINITARY_UMAMI_WEBSITE_ID || vars.FM3000_UMAMI_WEBSITE_ID) || '' }}
+          INFINITARY_RELEASE_VERSION: ${{ inputs.version }}
+      - name: Fetch the verified release notes catalog
+        if: ${{ inputs.version }}
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          name: release-notes-catalog
+          path: ${{ runner.temp }}/release-notes
+      - name: Place the release notes catalog
+        if: ${{ inputs.version }}
+        run: |
+          set -euo pipefail
+          cp "$RUNNER_TEMP/release-notes/release-notes.json" packaging/generated/release-notes.json
+          rm -rf packaging/generated/release-notes
+          mkdir -p packaging/generated/release-notes/pictures
+          if [[ -d "$RUNNER_TEMP/release-notes/release-notes/pictures" ]]; then
+            cp -R "$RUNNER_TEMP/release-notes/release-notes/pictures/." packaging/generated/release-notes/pictures/
+          fi
+      - id: version
+        env:
+          RELEASE_VERSION: ${{ inputs.version }}
+        run: echo "version=${RELEASE_VERSION:-$(node -p 'require("./package.json").version')}" >> "$GITHUB_OUTPUT"
+      - uses: ./.release-tooling/.github/actions/electron-builder-tools
+      - name: Build the Ubuntu package, the Fedora package and the AppImage
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          node .release-tooling/.github/actions/electron-download/zips.mjs linux arm64
+          # electron-builder's legacy FUSE 2 arm64 AppImage runtime links
+          # against unversioned libz.so, which runtime Linux systems lack;
+          # toolset 1.0.3 uses the static-pie arm64 runtime instead.
+          pnpm exec electron-builder --linux --arm64 --config electron-builder.linux.yml --publish never \
+            -c.toolsets.appimage=1.0.3 \
+            -c.extraMetadata.version="$VERSION" \
+            -c.electronDownload.cache="$electron_config_cache" -c.electronDownload.isVerifyChecksum=false
+      - name: Keep electron-builder's tools
+        if: ${{ !cancelled() }}
+        uses: ./.release-tooling/.github/actions/electron-builder-tools
+        with:
+          save: 'true'
+      - name: Verify the packaged release notes
+        if: ${{ inputs.version }}
+        env:
+          VERSION: ${{ inputs.version }}
+          SOURCE_COMMIT: ${{ inputs.ref }}
+        run: node scripts/release-notes.ts verify-package --catalog dist/linux-arm64-unpacked/resources/release-notes.json --version "$VERSION" --source "$SOURCE_COMMIT"
+      - name: Render the Arch recipe and the Nix package from the Ubuntu package
+        id: files
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          mkdir -p linux-packages
+          cp dist/*.deb dist/*.rpm dist/*.AppImage linux-packages/
+          node scripts/linux-recipes.ts render --version "$VERSION" \
+            --deb "$(ls linux-packages/*.deb)" --out linux-packages
+          (cd linux-packages && sha256sum *.deb *.rpm *.AppImage aur/PKGBUILD nix/package.nix > SHA256SUMS && cat SHA256SUMS)
+          { echo 'sums<<SUMS'; cat linux-packages/SHA256SUMS; echo SUMS; } >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: linux-packages-arm64
+          path: linux-packages/
+          if-no-files-found: error
+          retention-days: ${{ inputs.version && 3 || 1 }}
+
+  check-arm64:
+    name: ${{ format('{0} · Install and run {1}', (inputs.trigger || 'Manual request'), matrix.label) }}
+    needs: build-arm64
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { system: ubuntu-host, runner: ubuntu-24.04-arm, label: "package (ARM64; Ubuntu 24.04 host)" }
+          - { system: ubuntu, runner: ubuntu-24.04-arm, image: "ubuntu:24.04", label: "package (ARM64; Ubuntu 24.04 container)" }
+          - { system: ubuntu, runner: ubuntu-24.04-arm, image: "ubuntu:26.04", label: "package (ARM64; Ubuntu 26.04 container)" }
+          - { system: fedora, runner: ubuntu-24.04-arm, image: "fedora:latest", label: "package (ARM64; Fedora; latest image)" }
+          - { system: arch, runner: ubuntu-24.04-arm, image: "menci/archlinuxarm:latest", label: "package (ARM64; Arch; latest image)" }
+          - { system: appimage, runner: ubuntu-24.04-arm, image: "fedora:latest", label: "AppImage (ARM64; Fedora; latest image)" }
+          - { system: nix, runner: ubuntu-24.04-arm, label: "package (ARM64; Nix on Ubuntu 24.04)" }
+    runs-on: ubuntu-24.04-arm
+    concurrency:
+      group: ${{ format('batch-stop-{0}-{1}-linux-packages-check-arm64-{2}-{3}', github.run_id, github.run_attempt, matrix.system, matrix.image || matrix.runner) }}
+    steps:
+      - id: checkout
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        continue-on-error: true
+        with: *check-checkout
+      - name: Wait until GitHub takes the job's token
+        if: ${{ !cancelled() && steps.checkout.outcome == 'failure' }}
+        env:
+          TOKEN: ${{ github.token }}
+        run: *wait-for-token
+      - name: Check out again
+        if: ${{ !cancelled() && steps.checkout.outcome == 'failure' }}
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with: *check-checkout
+      - id: tooling
+        name: Check out the workflow's own actions
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        continue-on-error: true
+        with: *check-tooling
+      - name: Wait until GitHub takes the job's token
+        if: ${{ !cancelled() && steps.tooling.outcome == 'failure' }}
+        env:
+          TOKEN: ${{ github.token }}
+        run: *wait-for-token
+      - name: Check out the workflow's own actions again
+        if: ${{ !cancelled() && steps.tooling.outcome == 'failure' }}
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with: *check-tooling
+      - uses: ./.release-tooling/.github/actions/pnpm
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 24
+          cache: ${{ runner.environment == 'github-hosted' && 'pnpm' || '' }}
+      - uses: ./.release-tooling/.github/actions/node-headers
+      - uses: ./.release-tooling/.github/actions/electron-download
+      - run: pnpm install --frozen-lockfile
+        env:
+          NPM_PACKAGE_CONFIG_NODE_GYP_NODEDIR: ${{ env.INFINITARY_NODE_HEADERS }}
+      - id: packages
+        name: Fetch the Linux packages
+        timeout-minutes: 10
+        continue-on-error: true
+        uses: ./.release-tooling/.github/actions/linux-packages
+        with: &check-arm64-packages
+          artifact-name: linux-packages-arm64
+          sums: ${{ needs.build-arm64.outputs.sums }}
+          path: ${{ runner.temp }}/linux-packages
+      - name: Fetch the Linux packages again
+        if: steps.packages.outcome == 'failure'
+        timeout-minutes: 10
+        uses: ./.release-tooling/.github/actions/linux-packages
+        with: *check-arm64-packages
+      - name: Install the virtual screen
+        timeout-minutes: 10
+        env:
+          OLDER_APPIMAGE_CHECK: ${{ matrix.system == 'appimage' && inputs.ref != '' && inputs.ref != github.sha }}
+        run: |
+          if [ "$OLDER_APPIMAGE_CHECK" = true ]; then
+            scripts/apt-install.sh --no-install-recommends xvfb xdotool imagemagick
+          else
+            scripts/apt-install.sh xvfb
+          fi
+      - if: matrix.system == 'nix'
+        uses: cachix/install-nix-action@3dc140bfc76c49fbd4dd958429132e3746bcb086
+      - name: Install, open and run a crew turn
+        run: |
+          Xvfb :99 -screen 0 1920x1200x24 -ac -displayfd 1 > "$RUNNER_TEMP/xvfb-display" &
+          export DISPLAY=:99
+          for _ in $(seq 1 20); do [ -s "$RUNNER_TEMP/xvfb-display" ] && break; sleep 0.5; done
+          scripts/check-linux-package.sh "$SYSTEM" "$RUNNER_TEMP/linux-packages" "$RUNNER_TEMP/evidence"
+        env:
+          SYSTEM: ${{ matrix.system }}
+          IMAGE: ${{ matrix.image }}
+          NIXPKGS: https://channels.nixos.org/nixos-26.05/nixexprs.tar.xz
+          VERSION: ${{ needs.build-arm64.outputs.version }}
+      - name: Keep the pictures and results
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: linux-package-check-arm64-${{ matrix.system }}-${{ strategy.job-index }}
           path: |
             ${{ runner.temp }}/evidence/
             test-results/

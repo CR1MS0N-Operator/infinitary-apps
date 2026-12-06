@@ -46,6 +46,7 @@
     "resources/runbooks/*/panel/**/*.tsx",
     "src/shared/**/*.ts",
     "tests/fixtures/cardAnnotations.ts",
+    "tests/fixtures/crewmateTabFiles.ts",
     "tests/fixtures/oversized-card/**/*.ts",
     "tests/fixtures/personal/**/*.ts",
     "tests/fixtures/personal/**/*.tsx",
@@ -59,6 +60,8 @@
     "tests/browser/**/*.ts",
     "tests/browser/**/*.tsx",
     "tests/helpers/browserProvided.ts",
+    // The home's drafts for one window, shared by the browser layer and the window's unit test.
+    "tests/helpers/cardDraftStandIn.ts",
     "tests/helpers/loadClock.ts",
     "tests/helpers/architectureMap.ts",
     // The window API and the shell's installed keys, which the browser layer

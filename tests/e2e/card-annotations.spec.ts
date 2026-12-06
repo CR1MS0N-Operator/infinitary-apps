@@ -17,6 +17,7 @@ import {
   sendNotesLabel,
 } from "../../src/shared/cardNotes";
 import { carriedWithChoiceWords } from "../../src/shared/choiceCarried";
+import * as m from "../../src/shared/i18n/messages.generated";
 import {
   ANNOTATION_COMMENT,
   ANNOTATION_RANGE,
@@ -46,9 +47,18 @@ import {
   PICTURE_CARD_TITLES,
 } from "./scenarios/cardPictures";
 import { newestPictures } from "./scenarios/pictureRetry";
-import { cardReply, cardThread, clickInBody, pager, showCard, shownCard } from "./stack";
+import {
+  cardReply,
+  cardThread,
+  clickInBody,
+  pager,
+  showCard,
+  shownCard,
+  shownEntry,
+} from "./stack";
 import {
   focusOn,
+  frameHoldsWindowFocus,
   pressKey,
   pressWindowKey,
   runFromSearch,
@@ -86,6 +96,17 @@ for (const author of ["crewmate", "firstmate"] as const) {
       const annotate = a.page.getByRole("button", { name: new RegExp(`^${ANNOTATE}`) });
       const pointAt = a.page.getByRole("button", { name: new RegExp(`^${POINT_AT}`) });
       const title = shownCard(a.page, ANNOTATION_TITLE).getByText(ANNOTATION_TITLE).first();
+      // Point at leads the card head's corner, before find (the captain's ask, INF-9039:
+      // "the annotation button should move to the top bar to the left of the search button").
+      const corner = shownCard(a.page, ANNOTATION_TITLE).locator(
+        "[data-card-head] [data-card-corner]",
+      );
+      await expect(corner.getByRole("button").first()).toHaveAccessibleName(
+        new RegExp(`^${POINT_AT}`),
+      );
+      await expect(corner.getByRole("button").nth(1)).toHaveAccessibleName(
+        new RegExp(`^${m.uiCardFind()}`),
+      );
       await runFromSearch(a.app, a.page, "cards.point-at");
       await pressKey(body, "ArrowDown");
       await pressKey(body, "Enter");
@@ -633,6 +654,113 @@ test("a button pressed by key carries the queued notes, the marked picture and a
     expect(sent[0]?.text).toContain("settings-now.png");
     // The marked copy of the wide picture and the pasted picture, in the same turn.
     expect(newestPictures(request)).toHaveLength(2);
+  } finally {
+    await a.close();
+  }
+});
+
+/**
+ * Intent: INF-9001's approved plan, words picked in a card by keys as Vim's
+ * visual mode picks them, which "should integrate well with annotations":
+ * with the Vim keys, / finds the words, v selects the match, e grows it by a
+ * word, y copies it, Enter opens the note popover, and the queued note reaches the
+ * crewmate as the exact range. Real native presses through the window, the
+ * real bridge, reply and author turn.
+ */
+test("words picked by keys in visual mode reach the crewmate as an exact range", async () => {
+  const readings: string[] = [];
+  const a = await launchApp({
+    withMockProvider: true,
+    keys: "vim",
+    scenarios: [cardAnnotations(readings)],
+  });
+  try {
+    const prompt = promptInput(a.page);
+    await prompt.fill(`${SPAWN_PROMPT_MARKER} ${ANNOTATION_CREW_PROMPT}`);
+    await pressKey(prompt, "Enter");
+    const card = shownCard(a.page, ANNOTATION_TITLE);
+    await expect(card).toBeVisible();
+    const frame = cardBody(a.page, ANNOTATION_TITLE);
+    const pop = a.page.getByRole("dialog", { name: new RegExp(`^${ANNOTATE} `) });
+    const comment = pop.getByRole("textbox", { name: NOTE_COMMENT_LABEL });
+    const strip = a.page.locator("[data-visual-keys]");
+    const selected = () => frame.locator("body").evaluate(() => window.getSelection()?.toString());
+
+    // Vim's search, then v on the match, selected whole, and e by one word.
+    await focusOn(shownEntry(a.page));
+    await pressWindowKey(a.app, "/");
+    const field = shownEntry(a.page).locator("[data-card-find-field]");
+    await typeInto(field, "plain failed");
+    // Enter leaves the field for the card, as Vim's / does; the field gives up focus as it goes.
+    await a.page.keyboard.press("Enter");
+    await expect(shownEntry(a.page)).toBeFocused();
+    await pressWindowKey(a.app, "v");
+    await expect(strip).toBeVisible();
+    await expect.poll(selected).toBe("plain failed");
+    // While the mode is on, its keys are the body's own: they go to the focused frame, not the window.
+    await frameHoldsWindowFocus(frame.locator("body"));
+    await a.page.keyboard.press("e");
+    await expect.poll(selected).toBe(ANNOTATION_RANGE);
+    // y copies the words and leaves the mode; the native clipboard is read only on the
+    // disposable Linux CI desktop, as the Copy step above does.
+    if (process.platform === "linux" && process.env.CI === "true") {
+      // A different example value prevents an earlier copy from satisfying this one.
+      await readInMain(() =>
+        a.app.evaluate(
+          ({ clipboard }, previous) => clipboard.writeText(previous),
+          ANNOTATION_COMMENT,
+        ),
+      );
+      await a.page.keyboard.press("y");
+      // INF-9440 (leave-visual=cursor): y copies and lands back on the cursor; Esc hides the cursor.
+      await expect(strip).toHaveAttribute("data-visual-keys", "cursor");
+      await expect
+        .poll(() => readInMain(() => a.app.evaluate(({ clipboard }) => clipboard.readText())))
+        .toBe(ANNOTATION_RANGE);
+      await pressWindowKey(a.app, "Escape");
+      await expect(strip).toHaveCount(0);
+      // v again starts on the find match.
+      await focusOn(shownEntry(a.page));
+      await pressWindowKey(a.app, "v");
+      await expect.poll(selected).toBe("plain failed");
+      await frameHoldsWindowFocus(frame.locator("body"));
+      await a.page.keyboard.press("e");
+      await expect.poll(selected).toBe(ANNOTATION_RANGE);
+    }
+
+    await a.page.keyboard.press("Enter");
+    await untilFocused(comment);
+    await expect(strip).toHaveCount(0);
+    await expect(pop.getByText(ANNOTATION_RANGE, { exact: true })).toBeVisible();
+    await typeInto(comment, ANNOTATION_COMMENT);
+    await pressKey(comment, "Enter");
+    await expect(a.page.getByText(queuedNotesWords(1), { exact: true })).toBeVisible();
+    // The captain's after-queue answer (INF-9440): cursor lands at the end of those words with focus on the card.
+    await untilFocused(shownEntry(a.page));
+    await expect(frame.locator("[data-inf-cursor]")).toBeVisible();
+
+    await cardReply(a.page).field.fill(ANNOTATION_WORDS);
+    const send = a.page.getByRole("button", { name: new RegExp(`^${sendNotesLabel(1)}`) });
+    await pressKey(send, "Enter");
+    await expect.poll(() => readings.length).toBe(1);
+    expect(readings[0]).toContain(`${POINTED_AT}:`);
+    expect(readings[0]).toContain(ANNOTATION_RANGE);
+    expect(readings[0]).toContain(ANNOTATION_COMMENT);
+    const sent = readSavedData(
+      a.userDataDir,
+      (db) =>
+        db
+          .prepare(
+            "SELECT m.notes_json FROM card_messages m JOIN cards c ON c.id=m.card_id WHERE c.title=? AND m.who='captain' ORDER BY m.id",
+          )
+          .all(ANNOTATION_TITLE) as { notes_json: string }[],
+    );
+    const notes = JSON.parse(sent[0]?.notes_json ?? "[]") as CardNote[];
+    expect(notes).toHaveLength(1);
+    expect(notes[0]?.excerpt).toBe(ANNOTATION_RANGE);
+    // An exact range of the picked words, not the whole part.
+    const span = notes[0]?.span;
+    expect(span && span.end - span.start).toBe(ANNOTATION_RANGE.length);
   } finally {
     await a.close();
   }

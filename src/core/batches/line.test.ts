@@ -5,6 +5,7 @@ import {
   type BatchRecord,
   EMPTY_BATCH_RECORD,
   FINISHED_BATCH_KEPT_MS,
+  normalizeBatchRecord,
 } from "@shared/batches";
 import { describe, expect, it } from "vitest";
 import { BATCH_WAITING_WORDS } from "../forge";
@@ -33,6 +34,7 @@ import {
   toldPractice,
   toldRebuild,
   withdraw,
+  withdrawnFix,
 } from "./line";
 
 // Intent: the captain's approved plan for batches of their own, piece 1: a project's line
@@ -167,7 +169,7 @@ describe("the batch gap", () => {
       reason: "checks",
       checks: ["typecheck-lint-build"],
     }).record;
-    const fixed = enqueue(held, { ...LEGEND, fix: true, at: 7_000 });
+    const fixed = enqueue(declared(held, LEGEND.taskId), { ...LEGEND, at: 7_000 });
     // The repair answers the open batch, which the gap never holds: its fix joins at once.
     expect(fixWaits(fixed)).toBe(true);
     const again = combined(
@@ -288,11 +290,11 @@ describe("a held batch", () => {
       combineOf([member(PARSER, PARSER_COMMIT), member(EXPORT, LEGEND_COMMIT)]),
       { branch: "infinitary-batch/7c41", at: 7_000 },
     );
-    expect(again.held).toEqual([EXPORT_COMMIT]);
+    expect(again.repairSet?.held).toEqual([EXPORT_COMMIT]);
     const second = hold(again, { ...failed, head: LEGEND_COMMIT }).record;
-    expect(second.held).toEqual([LEGEND_COMMIT, EXPORT_COMMIT]);
+    expect(second.repairSet?.held).toEqual([LEGEND_COMMIT, EXPORT_COMMIT]);
     // A batch closed where the project lives keeps them for the line.
-    expect(reopened(second).held).toEqual([LEGEND_COMMIT, EXPORT_COMMIT]);
+    expect(reopened(second).repairSet?.held).toEqual([LEGEND_COMMIT, EXPORT_COMMIT]);
   });
 
   it("reads as held for each change of several, and as failed for its only change", () => {
@@ -331,8 +333,20 @@ describe("a held batch", () => {
     expect(record.open?.members).toEqual([]);
     expect(record.open?.stale).toBe(true);
     expect(carried(record, "fixes")).toEqual([]);
-    // A batch whose every member left by other means still takes the line on its pull request.
-    expect(carried(record, "line").map((change) => change.taskId)).toEqual(["t-legend", "t-axis"]);
+    // Once a batch has held, `join` stops applying: waiting non-fix changes never join it.
+    expect(carried(record, "line")).toEqual([]);
+    // An ordinary open batch that never held still takes the line when every member leaves.
+    const ordinary = withdraw(
+      withdraw(
+        enqueue(enqueue(openBatch(), LEGEND), { ...LEGEND, taskId: "t-axis", at: 4_000 }),
+        PARSER.taskId,
+      ),
+      EXPORT.taskId,
+    );
+    expect(carried(ordinary, "line").map((change) => change.taskId)).toEqual([
+      "t-legend",
+      "t-axis",
+    ]);
     expect(standing(record, PARSER.taskId, PARSER.head)).toBeUndefined();
   });
 
@@ -344,9 +358,8 @@ describe("a held batch", () => {
       taskId: "t-fix",
       title: "fix(parser): keep the renamed column for the export",
       at: 4_000,
-      fix: true as const,
     };
-    const withLine = enqueue(enqueue(held, LEGEND), fix);
+    const withLine = enqueue(enqueue(declared(held, fix.taskId), LEGEND), fix);
     expect(fixWaits(withLine)).toBe(true);
     expect(fixWaits(enqueue(held, LEGEND))).toBe(false);
     expect(carried(withLine, "fixes").map((change) => change.taskId)).toEqual([
@@ -380,13 +393,19 @@ describe("a held batch", () => {
       // Approved as an ordinary change before the repair declared its commit, then again.
       enqueue(declaredAt(enqueue(held, delivered)), approved),
     ]) {
-      expect(record.line).toEqual([approved]);
-      expect(record.fixBases).toEqual({ "t-repair": failed.head });
+      expect(record.line).toEqual([{ ...delivered, heldBase: failed.head }]);
+      expect(record.repairSet?.fixes).toEqual([
+        {
+          taskId: "t-repair",
+          boundCommit: delivered.head,
+          base: failed.head,
+          approved: delivered.head,
+        },
+      ]);
       const closed = pruned(record, (taskId) => taskId !== "t-repair");
-      expect(closed.fixes).toBeUndefined();
-      expect(closed.fixBases).toBeUndefined();
+      expect(closed.repairSet?.fixes).toEqual([]);
       expect(closed.line).toEqual([{ ...delivered, heldBase: failed.head }]);
-      expect(carried(closed, "line").at(-1)).toEqual({ ...delivered, heldBase: failed.head });
+      expect(carried(closed, "line").at(-1)).toEqual(EXPORT);
     }
   });
 
@@ -396,32 +415,53 @@ describe("a held batch", () => {
   it("keeps the held version verified for an approved version and the one its repair was verified on apart", () => {
     const held = hold(openBatch(), failed).record;
     const approved = { ...LEGEND, taskId: "t-takeover", at: 4_000, heldBase: failed.head };
-    const record = {
-      ...declared({ ...held, line: [approved] }, "t-repair", approved.head),
-      fixBases: { "t-repair": PARSER_COMMIT },
+    const withRepair = declared({ ...held, line: [approved] }, "t-repair", approved.head);
+    const record: BatchRecord = {
+      ...withRepair,
+      repairSet: withRepair.repairSet
+        ? {
+            ...withRepair.repairSet,
+            fixes: withRepair.repairSet.fixes.map((f) =>
+              f.taskId === "t-repair" ? { ...f, base: PARSER_COMMIT } : f,
+            ),
+          }
+        : undefined,
     };
     const fix = carried(record, "fixes").at(-1);
-    expect(fix).toEqual({ ...approved, fix: true });
+    expect(fix).toEqual(approved);
     const pushed = combined(record, combineOf([member(fix ?? approved, LEGEND_COMMIT)]), {
       branch: "infinitary-batch/7c41",
       at: 7_000,
     });
-    expect(pushed.fixBases).toEqual(record.fixBases);
+    expect(pushed.repairSet?.fixes.find((f) => f.taskId === "t-repair")?.base).toBe(PARSER_COMMIT);
   });
 
   // Intent: the same review's finding, a bug being fixed: a takeover that declared the fix
   // itself too was measured as its own declaration, not as the fix its batch waits for.
   it("measures a takeover that declared the fix too from the version the awaited repair was verified on", () => {
-    const { open, ...held } = hold(openBatch(), failed).record;
-    if (!open) throw new Error("expected a held batch");
+    const held = hold(openBatch(), failed).record;
     const delivered = { ...LEGEND, taskId: "t-takeover", at: 4_000 };
-    const waiting: BatchRecord = { ...held, open: { ...open, awaits: "t-repair" } };
+    const waiting: BatchRecord = {
+      ...held,
+      repairSet: held.repairSet ? { ...held.repairSet, awaits: "t-repair" } : undefined,
+    };
     const both = declared(
       declared(waiting, "t-repair", delivered.head),
       "t-takeover",
       delivered.head,
     );
-    const record = enqueue({ ...both, fixBases: { "t-repair": failed.head } }, delivered);
+    const withBase: BatchRecord = {
+      ...both,
+      repairSet: both.repairSet
+        ? {
+            ...both.repairSet,
+            fixes: both.repairSet.fixes.map((f) =>
+              f.taskId === "t-repair" ? { ...f, base: failed.head } : f,
+            ),
+          }
+        : undefined,
+    };
+    const record = enqueue(withBase, delivered);
     expect(carried(record, "fixes").at(-1)).toEqual({ ...delivered, heldBase: failed.head });
   });
 
@@ -518,6 +558,146 @@ describe("a change built on another change's approved version", () => {
       "t-export",
       "t-panel",
     ]);
+  });
+
+  // Intent: INF-9217's captain decision folded into INF-9199: place a stacked change right
+  // behind its parent in a batch, not last, proven with more than three changes where those differ.
+  it("places a stacked child right behind its parent when later unrelated changes wait too", () => {
+    const fourth: BatchChange = {
+      ...LEGEND,
+      taskId: "t-fourth",
+      branch: "fm/task-fourth",
+      head: "8f7e6d5c4b3a29180f7e6d5c4b3a29180f7e6d5c",
+      at: 4_000,
+    };
+    const line = [PARSER, PANEL, EXPORT, LEGEND, fourth].reduce(enqueue, EMPTY_BATCH_RECORD);
+    expect(carried(line).map((change) => change.taskId)).toEqual([
+      "t-parser",
+      "t-export",
+      "t-panel",
+      "t-legend",
+      "t-fourth",
+    ]);
+  });
+
+  // Formal verification (bounded check): every 5-item approval permutation across four
+  // dependency topologies places every stacked child right behind its parent (before unrelated
+  // later changes), never before its parent, and carries every ready change exactly once.
+  it("satisfies right-behind-parent ordering across all 5-item permutations and topologies", () => {
+    const ids = ["a", "b", "c", "d", "e"] as const;
+    const permute = <T>(items: readonly T[]): T[][] => {
+      if (items.length <= 1) return [[...items]];
+      const out: T[][] = [];
+      for (let i = 0; i < items.length; i++) {
+        const rest = [...items.slice(0, i), ...items.slice(i + 1)];
+        for (const tail of permute(rest)) out.push([items[i] as T, ...tail]);
+      }
+      return out;
+    };
+    const topologies: readonly { name: string; after: Partial<Record<string, string>> }[] = [
+      { name: "single-child", after: { b: "a" } },
+      { name: "chain-3", after: { b: "a", c: "b" } },
+      { name: "two-siblings", after: { b: "a", c: "a" } },
+      { name: "two-pairs", after: { b: "a", d: "c" } },
+    ];
+    let checked = 0;
+    for (const topology of topologies) {
+      for (const order of permute(ids)) {
+        const changes: BatchChange[] = order.map((id, index) => ({
+          ...PARSER,
+          taskId: id,
+          branch: `fm/${id}`,
+          head: `${index + 1}`.repeat(40),
+          at: (index + 1) * 1_000,
+          ...(topology.after[id]
+            ? { after: topology.after[id], base: `fm/${topology.after[id]}` }
+            : {}),
+        }));
+        const record = changes.reduce(enqueue, EMPTY_BATCH_RECORD);
+        const result = carried(record).map((entry) => entry.taskId);
+        expect(result).toHaveLength(ids.length);
+        expect(new Set(result).size).toBe(ids.length);
+        const atById = new Map(changes.map((c) => [c.taskId, c.at]));
+        for (const [child, parent] of Object.entries(topology.after)) {
+          const parentAt = result.indexOf(parent as string);
+          const childAt = result.indexOf(child);
+          expect(childAt).toBeGreaterThan(parentAt);
+          // Every item strictly between parent and child must have been approved earlier than
+          // child (never a later-approved unrelated change jumping ahead of an unblocked child).
+          const childTime = atById.get(child) ?? 0;
+          for (let between = parentAt + 1; between < childAt; between++) {
+            const other = result[between] as string;
+            expect(atById.get(other) ?? 0).toBeLessThan(childTime);
+          }
+          // No unblocked earlier-approved unrelated change is ever jumped over by child.
+          for (const other of ids) {
+            if (other === child || (atById.get(other) ?? 0) >= childTime) continue;
+            const otherParent = topology.after[other];
+            const otherReadyBeforeChild =
+              otherParent === undefined || result.indexOf(otherParent) < childAt;
+            if (otherReadyBeforeChild) expect(result.indexOf(other)).toBeLessThan(childAt);
+          }
+        }
+        checked++;
+      }
+    }
+    expect(checked).toBe(topologies.length * 120);
+  });
+
+  // Formal verification (bounded check): a waiting change (including one practiced/rebuilt on a
+  // held snapshot) is never admitted to a held batch or its repair across all join/hold modes.
+  it("never admits waiting non-fix changes to a held batch or its repair", () => {
+    const heldOpen = openBatch().open;
+    if (!heldOpen) throw new Error("expected open batch");
+    const heldBase = heldOpen.head;
+    const waitingOrdinary: BatchChange = { ...LEGEND, taskId: "t-wait-ordinary", at: 4_000 };
+    const waitingRebuilt: BatchChange = {
+      ...LEGEND,
+      taskId: "t-wait-rebuilt",
+      at: 4_500,
+      onBatch: {
+        head: heldBase,
+        members: heldOpen.members.map(({ taskId, head }) => ({ taskId, head })),
+      },
+    };
+    const declaredFix: BatchChange = {
+      ...LEGEND,
+      taskId: "t-fix",
+      at: 5_000,
+      fix: true,
+      heldBase,
+    };
+    let checked = 0;
+    for (const hasHold of [true, false]) {
+      for (const holds of [1, 2]) {
+        for (const join of ["none", "fixes"] as const) {
+          const record: BatchRecord = {
+            ...EMPTY_BATCH_RECORD,
+            open: {
+              ...heldOpen,
+              holds,
+              ...(hasHold
+                ? { hold: { at: 5_000, head: heldBase, reason: "checks", checks: ["unit"] } }
+                : {}),
+            },
+            line: [waitingOrdinary, waitingRebuilt, declaredFix],
+            repairSet: {
+              held: [heldBase],
+              members: heldOpen.members.map(({ taskId, head }) => ({ taskId, head })),
+              sentBack: [],
+              fixes: [{ taskId: declaredFix.taskId }],
+            },
+          };
+          const out = carried(record, join).map((entry) => entry.taskId);
+          expect(out).not.toContain(waitingOrdinary.taskId);
+          expect(out).not.toContain(waitingRebuilt.taskId);
+          // Once a batch has held, `join` stops applying: every combine carries its approved fix.
+          expect(out).toContain(declaredFix.taskId);
+          checked++;
+        }
+      }
+    }
+    expect(checked).toBe(8);
   });
 
   it("joins a later batch behind its base's open batch, and as its own change once the base merged", () => {
@@ -697,12 +877,10 @@ describe("a change rebuilt on an open batch", () => {
     expect(carried(held).map((entry) => entry.taskId)).toEqual(["t-parser", "t-export"]);
     // Its hold ended by a rerun or Try again, it has still held.
     expect(carried(release(held)).map((entry) => entry.taskId)).toEqual(["t-parser", "t-export"]);
-    const fix = { ...LEGEND, taskId: "t-fix", fix: true as const, at: 9_000 };
-    expect(carried(enqueue(held, fix), "fixes").map((entry) => entry.taskId)).toEqual([
-      "t-parser",
-      "t-export",
-      "t-fix",
-    ]);
+    const fix = { ...LEGEND, taskId: "t-fix", at: 9_000 };
+    expect(
+      carried(enqueue(declared(held, fix.taskId), fix), "fixes").map((entry) => entry.taskId),
+    ).toEqual(["t-parser", "t-export", "t-fix"]);
     // Once the held batch merged, it goes first in the next batch.
     expect(carried(merged(held, new Map(), 9_500)).map((entry) => entry.taskId)).toEqual([
       "t-axis",
@@ -1125,5 +1303,93 @@ describe("a batch that ended", () => {
       open: { ...(second.open as NonNullable<BatchRecord["open"]>), number: 32 },
     };
     expect(merged(numbered, new Map(), later).finished?.map((batch) => batch.number)).toEqual([32]);
+  });
+});
+
+// Intent: INF-9435 approved plan part 2 (held-repair-set): one repairSet replaces the scattered
+// held-batch fields and maps legacy records in on read; batch.fix false withdraws a declaration.
+describe("a held batch's repair set", () => {
+  it("maps legacy scattered fields into one repairSet on read and strips the old fields", () => {
+    const base = openBatch();
+    const open = base.open as NonNullable<BatchRecord["open"]>;
+    const fixHead = "8888888888888888888888888888888888888888";
+    const trialHead = "9999999999999999999999999999999999999999";
+    const legacy: BatchRecord = {
+      ...base,
+      line: [{ ...LEGEND, taskId: "t-fix", head: fixHead, fix: true, heldBase: open.head }],
+      open: {
+        ...open,
+        hold: { at: 6_000, head: open.head, reason: "checks", checks: ["unit-tests"] },
+        holds: 1,
+        awaits: "t-fix",
+        passed: { head: open.head, checks: ["unit-tests"] },
+        trial: {
+          task: "t-fix",
+          version: fixHead,
+          head: trialHead,
+          base: BASE,
+          members: [
+            ...open.members,
+            member({ ...LEGEND, taskId: "t-fix", head: fixHead }, trialHead),
+          ],
+          at: 6_500,
+        },
+      },
+      fixes: ["t-fix"],
+      fixHeads: { "t-fix": fixHead },
+      fixBases: { "t-fix": open.head },
+      held: [open.head],
+    };
+
+    const mapped = normalizeBatchRecord(legacy);
+    expect(mapped.fixes).toBeUndefined();
+    expect(mapped.fixHeads).toBeUndefined();
+    expect(mapped.fixBases).toBeUndefined();
+    expect(mapped.held).toBeUndefined();
+    expect(mapped.open?.awaits).toBeUndefined();
+    expect(mapped.open?.trial).toBeUndefined();
+    expect(mapped.open?.passed).toBeUndefined();
+    expect(mapped.line[0]?.fix).toBeUndefined();
+    expect(mapped.repairSet).toEqual({
+      held: [open.head],
+      members: [
+        { taskId: PARSER.taskId, head: PARSER.head },
+        { taskId: EXPORT.taskId, head: EXPORT.head },
+      ],
+      sentBack: [],
+      fixes: [
+        {
+          taskId: "t-fix",
+          boundCommit: fixHead,
+          base: open.head,
+          approved: fixHead,
+          trial: legacy.open?.trial,
+        },
+      ],
+      awaits: "t-fix",
+      passed: { head: open.head, checks: ["unit-tests"] },
+    });
+    // Already-normalized record returns unchanged by identity.
+    expect(normalizeBatchRecord(mapped)).toBe(mapped);
+  });
+
+  it("withdraws a repair's own declaration and clears awaits when it waited on that repair", () => {
+    const held = hold(openBatch(), {
+      at: 6_000,
+      head: EXPORT_COMMIT,
+      reason: "checks",
+      checks: ["unit-tests"],
+    }).record;
+    const withFix = declared(held, "t-fix", LEGEND.head);
+    const waiting: BatchRecord = {
+      ...withFix,
+      repairSet: withFix.repairSet ? { ...withFix.repairSet, awaits: "t-fix" } : undefined,
+    };
+
+    expect(withdrawnFix(waiting, "t-other").removed).toBe(false);
+    const done = withdrawnFix(waiting, "t-fix");
+    expect(done.removed).toBe(true);
+    expect(done.record.repairSet?.fixes).toEqual([]);
+    expect(done.record.repairSet?.awaits).toBeUndefined();
   });
 });

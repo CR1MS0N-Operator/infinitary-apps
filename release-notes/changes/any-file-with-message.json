@@ -1,0 +1,19 @@
+{
+  "entries": [
+    {
+      "id": "any-file-with-message",
+      "kind": "improvement",
+      "area": "message-box",
+      "title": "Attach PDFs and other files as chips with kept copies",
+      "body": "Drop or pick any file up to 25 MB together per message—including PDFs, office documents, archives, and text files over 5 MB—in the message box, a card's reply, or a task's Crewmate tab. Infinitary keeps a private copy with the message and hands it to any crewmate started or steered from it, on whichever computer it runs.",
+      "picture": {
+        "dark": "any-file-with-message-dark.webp",
+        "light": "any-file-with-message-light.webp",
+        "alt": "The message box showing a quarterly-report.pdf file chip with its size and Ready label beside typed words"
+      },
+      "docsSite": ["the-first-mate"],
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

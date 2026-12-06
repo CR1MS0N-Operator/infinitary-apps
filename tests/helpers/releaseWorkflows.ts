@@ -6,8 +6,9 @@ import { fileURLToPath } from "node:url";
 import { compileFunction, constants } from "node:vm";
 import { data, Evaluator, Lexer, Parser } from "@actions/expressions";
 import { expect } from "vitest";
+import type { HookedClient } from "../../scripts/github-patience.mjs";
 import { SIGNING_TEAMS } from "../../scripts/release-signing-team.ts";
-import { laterParts } from "../../scripts/unit-repeats.ts";
+import { laterParts, needsPart } from "../../scripts/unit-repeats.ts";
 import { hostEnv } from "../../src/core/hostEnv";
 import { scratchDir } from "./scratchDirs";
 
@@ -46,6 +47,10 @@ export function workflowValue(
     cancelled: false,
   },
 ): unknown {
+  // A job's `needs` holds only the jobs a scenario gives: an expression that
+  // reads another job's outputs, such as verify.yml's lanes from its request
+  // job, reads them unset rather than failing to parse.
+  contexts = { needs: {}, ...contexts };
   const expression = value.trim().replace(/^\$\{\{\s*([\s\S]*?)\s*\}\}$/, "$1");
   const functions = Object.entries(status).map(([name, result]) => ({
     name,
@@ -61,6 +66,23 @@ export function workflowValue(
   const context = JSON.parse(JSON.stringify(contexts), data.reviver) as data.Dictionary;
   const result = new Evaluator(ast, context, new Map(functions.map((f) => [f.name, f]))).evaluate();
   return JSON.parse(JSON.stringify(result, data.replacer));
+}
+
+/**
+ * Whether a job's `if:` lets it start, as GitHub reads it: a condition that
+ * calls no status function is read as `success() && (condition)`, so it
+ * fails whenever a job before it, even one it does not name, did not pass.
+ */
+export function jobStarts(
+  condition: string,
+  contexts: Record<string, unknown>,
+  status: Record<"success" | "failure" | "always" | "cancelled", boolean>,
+): boolean {
+  const expression = condition.trim().replace(/^\$\{\{\s*([\s\S]*?)\s*\}\}$/, "$1");
+  const checked = /\b(success|failure|always|cancelled)\s*\(/.test(expression)
+    ? expression
+    : `success() && (${expression})`;
+  return Boolean(workflowValue(checked, contexts, status));
 }
 
 /** A string carrying `${{ }}` expressions, interpolated as GitHub Actions does. */
@@ -105,6 +127,58 @@ export function githubScript(
   return compileFunction(`return (async () => {\n${script}\n})()`, parameters, {
     importModuleDynamically: constants.USE_MAIN_CONTEXT_DEFAULT_LOADER,
   }) as (...args: unknown[]) => Promise<unknown>;
+}
+
+/**
+ * A github-script step's client with Octokit's request hooks: `hook.wrap` takes
+ * the wrapper a step installs (scripts/github-patience.mjs), and each read the
+ * stand-in answers, `paginate` and every `rest` method, is sent through the
+ * wrappers as Octokit sends a request, the one installed last outermost. A read
+ * sent before any wrapper is installed throws, so a step that reads GitHub
+ * before it waits out GitHub not answering fails its test.
+ */
+export function hookedClient<T extends { rest?: object; paginate?: unknown }>(
+  client: T,
+): T & HookedClient {
+  type Wrapper = Parameters<HookedClient["hook"]["wrap"]>[1];
+  type Send = (options: Record<string, unknown>) => Promise<unknown>;
+  const wrappers: Wrapper[] = [];
+  const through =
+    (url: string, answer: (...args: never[]) => unknown) =>
+    (...args: never[]) => {
+      if (wrappers.length === 0) throw new Error(`The step read ${url} before waiting out GitHub.`);
+      const send = wrappers.reduce<Send>(
+        (inner, wrapper) => (options) => wrapper(inner, options as { method: string; url: string }),
+        async () => answer(...args),
+      );
+      return send({ method: "GET", url });
+    };
+  const rest = Object.fromEntries(
+    Object.entries((client.rest ?? {}) as Record<string, Record<string, unknown>>).map(
+      ([scope, methods]) => [
+        scope,
+        Object.fromEntries(
+          Object.entries(methods).map(([name, method]) => [
+            name,
+            typeof method === "function" ? through(`${scope}.${name}`, method as never) : method,
+          ]),
+        ),
+      ],
+    ),
+  );
+  return {
+    ...client,
+    rest,
+    ...(typeof client.paginate === "function"
+      ? { paginate: through("paginate", client.paginate as never) }
+      : {}),
+    hook: {
+      wrap: (name: string, wrapper: Wrapper) => {
+        if (name !== "request") throw new Error(`Octokit wraps no hook named ${name}.`);
+        wrappers.push(wrapper);
+      },
+    },
+  };
 }
 
 /** INF-2259: execute the real dispatch shell, recording only its expensive command. */
@@ -159,10 +233,6 @@ export const VERIFY_E2E_RUN = [
   'if [ "${LANE#desktop-}" != "$LANE" ]; then',
   '  node scripts/journey-groups.ts --platform "$platform" --lane desktop --group "${LANE#desktop-}/2" -- --no-deps --project=desktop "$workers"',
   "else",
-  "  # The parallel jobs' groups come first, in their order, and the",
-  "  # mac job's last. On GitHub's Macs the parallel jobs are four",
-  "  # (parallel-1 to parallel-4) and the mac job is there too, since",
-  "  # one runs-on label sends both; elsewhere one, parallel.",
   "  parallel=1",
   '  [ "$LANE" = parallel ] || [ "$platform" = mac ] || parallel=4',
   '  case "$LANE" in',
@@ -248,7 +318,8 @@ export function ciJobs(
   // as a held batch's repair is; empty for every other branch.
   batch = "",
   // How many parts the tests a change reaches take (scripts/unit-repeats.ts,
-  // reachParts), which the code checks count for reached-tests-parts.
+  // reachParts), which each later part's machine counts for itself and the
+  // code checks count for reached-tests-wide-parts.
   parts = 1,
   // A request's `branch_check` input, which runs the branch check as a push
   // of its branch does (docs/testing.md, "A diagnostic branch").
@@ -317,6 +388,26 @@ export function ciJobs(
         matrix: entry,
         strategy: { "job-index": index, "job-total": entries.length },
       };
+      // A later part's machine counts the parts itself, when its count step
+      // runs, in the output its own script writes.
+      const own = job.steps.find((step) => step.id === "count");
+      const counts =
+        own &&
+        typeof entry.part === "number" &&
+        (own.if === undefined || workflowValue(own.if, { github, inputs, steps }) === true)
+          ? {
+              count: {
+                outputs: {
+                  run: String(
+                    needsPart(
+                      Array.from({ length: parts }, () => []),
+                      entry.part,
+                    ),
+                  ),
+                },
+              },
+            }
+          : {};
       return {
         id,
         name: workflowString(job.name ?? id, { github, inputs, ...contexts }),
@@ -325,7 +416,12 @@ export function ciJobs(
         runs: job.steps.flatMap((step) =>
           step.run &&
           (step.if === undefined ||
-            workflowValue(step.if, { github, inputs, steps, ...contexts }) === true)
+            workflowValue(step.if, {
+              github,
+              inputs,
+              steps: { ...steps, ...counts },
+              ...contexts,
+            }) === true)
             ? [interpolated(step, { github, ...contexts })]
             : [],
         ),
@@ -393,11 +489,23 @@ export function verifyLinuxTests(given: Record<string, unknown>): {
   const job = verify.jobs["linux-tests"];
   if (!job) throw new Error("verify.yml has no linux-tests job");
   if (job.if !== undefined && workflowValue(job.if, { inputs }) !== true) return [];
-  const entries = (job.strategy?.matrix.include ?? []) as Record<string, unknown>[];
+  // The groups a call runs when it names no lanes, from the matrix's own list.
+  const listed = job.strategy?.matrix.include ?? [];
+  const entries = (
+    typeof listed === "string" ? workflowValue(listed, { inputs }) : listed
+  ) as Record<string, unknown>[];
   return entries.map((matrix) => {
     const contexts = { inputs, matrix };
+    // On a passing run every earlier step succeeded.
+    const outcomes = Object.fromEntries(
+      job.steps.flatMap(({ id }) => (id ? [[id, { outcome: "success" }]] : [])),
+    );
     const steps = firstTry(job.steps)
-      .filter((step) => step.if === undefined || workflowValue(step.if, contexts) === true)
+      .filter(
+        (step) =>
+          step.if === undefined ||
+          workflowValue(step.if, { ...contexts, steps: outcomes }) === true,
+      )
       .map((step) => (step.run ? { run: interpolated(step, contexts) } : { uses: step.uses }));
     return {
       name: workflowString(job.name ?? "linux-tests", contexts),
@@ -515,7 +623,15 @@ export function signingOutputs(team: string): Record<string, string> {
  * a stand-in pnpm that only records them. */
 export function journeysRun(
   lane: string,
-  { cores, hosted = false, part = "" }: { cores?: string; hosted?: boolean; part?: string },
+  {
+    cores,
+    hosted = false,
+    part = "",
+  }: {
+    cores?: string;
+    hosted?: boolean;
+    part?: string;
+  },
 ): string {
   const verify = loadYamlFile(".github/workflows/verify.yml") as {
     jobs: Record<string, { steps?: { id?: string; run?: string }[] }>;

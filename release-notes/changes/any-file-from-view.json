@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "any-file-from-view",
+      "kind": "improvement",
+      "area": "message-box",
+      "title": "Attach PDFs and other files from another computer controlling your first mate",
+      "body": "When you control your first mate from another computer, you can now drop or pick any file up to 25 MB together per message—including PDFs, office documents, archives, and text files over 5 MB—in the message box, a card's reply, or a task's Crewmate tab. Files over 25 MB or past the 25 MB limit show a 25 MB notice; an older first mate keeps its existing notice until updated.",
+      "noPicture": "Uses the same file chip already shown in the message box on the first mate's computer.",
+      "docsSite": ["the-first-mate"],
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

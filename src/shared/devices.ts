@@ -633,7 +633,17 @@ export function reachAfterStart(
 export const deviceViewSchema = z.strictObject({
   id: z.string().min(1).max(64),
   kind: deviceKindSchema,
+  /**
+   * The name every place shows: the one the person chose for it
+   * (docs/devices.md, "A name the person chooses"), or its own.
+   */
   name: deviceNameSchema,
+  /**
+   * The device's own name, only while the person chose another (`name`):
+   * either word still selects it (`deviceNamed`). A view that does not list
+   * `device-saved-names` is sent the list without it.
+   */
+  ownName: deviceNameSchema.optional(),
   /** When it joined, in milliseconds since the epoch. */
   pairedAt: z.number().int().nonnegative(),
   /**
@@ -737,6 +747,8 @@ export const deviceViewSchema = z.strictObject({
    * `system-package-hello` is sent the list without it.
    */
   systemPackage: z.union([z.literal(true), z.literal("maybe")]).optional(),
+  /** The joined Linux worker runs the AppImage kept for its home. */
+  keepsOwnCopy: z.literal(true).optional(),
   /**
    * Its system package takes the package install order over its connection
    * (`package-install-order`; docs/devices.md, "Updating a package over the
@@ -1249,6 +1261,27 @@ export const thisMacSchema = z.discriminatedUnion("role", [
      * carry more than four (docs/composer.md, "Paste and limits").
      */
     pictureSets: z.literal(true).optional(),
+    /**
+     * The first mate takes any attached file up to 25 MB together in one
+     * message (the `message-any-files` contract change), so a view turns
+     * non-text or >5 MB files into chips instead of refusing them
+     * (docs/composer.md, "Files").
+     */
+    anyFiles: z.literal(true).optional(),
+    /**
+     * The first mate takes >25 MB file references in one message (the
+     * `message-file-references` contract change), so a computer that runs work
+     * may attach files up to 1 GB by reference without copying them at send
+     * (docs/composer.md, "Files").
+     */
+    fileReferences: z.literal(true).optional(),
+    /**
+     * The first mate's computer names each browser sign-in's attempt (the
+     * `integration-sign-in-attempts` contract change), so Settings →
+     * Integrations may cancel or reopen one attempt alone (docs/integrations.md).
+     */
+    signInAttempts: z.literal(true).optional(),
+    homeUsageTaskSort: z.literal(true).optional(),
     heardAt: z.number().int().nonnegative().nullable(),
     caughtUp: z.number().int().nonnegative(),
     /**
@@ -1424,17 +1457,67 @@ export function namesInWords(names: readonly string[]): string {
 
 /**
  * How the home names a device (design skill `components/devices/DevicesTab`):
- * another Mac by its own name, another macOS user on this Mac as "Running
- * as Builder".
+ * by the name the person chose for it, else another Mac by its own name and
+ * another macOS user on this Mac as "Running as Builder".
  */
 export function deviceLabel(device: {
   name: string;
+  ownName?: string | undefined;
   user?: string | undefined;
   onThisMac?: boolean | undefined;
 }): string {
+  if (device.ownName !== undefined) return device.name;
   return device.onThisMac && device.user
     ? `Running as ${userDisplayName(device.user)}`
     : device.name;
+}
+
+/**
+ * The first mate's own computer by its own name, as its system gives it, and
+ * the name the person chose for it, absent while none is (docs/devices.md,
+ * "A name the person chooses"). Its row in Settings -> Devices reads it for
+ * Rename, since the device list holds only the other devices.
+ */
+export const ownComputerNamesSchema = z.strictObject({
+  name: z.string().min(1).max(256),
+  chosen: deviceNameSchema.optional(),
+});
+export type OwnComputerNames = z.infer<typeof ownComputerNamesSchema>;
+
+/**
+ * The crew's and the files command's word besides its chosen name for a
+ * renamed computer, as its place named it before (`signInPlace`): its own
+ * name or, for another user on this Mac, that user, never this Mac's name,
+ * which selects the home there. Runs on takes the own name (`ownName`).
+ * Undefined while the person chose no name.
+ */
+export function ownPlaceWord(
+  device:
+    | { ownName?: string | undefined; user?: string | undefined; onThisMac?: boolean | undefined }
+    | undefined,
+): string | undefined {
+  if (device?.ownName === undefined) return undefined;
+  return device.onThisMac && device.user ? userDisplayName(device.user) : device.ownName;
+}
+
+/** The device's own name, whatever the person chose to call it. */
+export function ownNameOf(device: { name: string; ownName?: string | undefined }): string {
+  return device.ownName ?? device.name;
+}
+
+/**
+ * Whether `asked` names this device: the name it shows or its own, in any
+ * case, so a person's word and the computer's own both select it.
+ */
+export function deviceNamed(
+  device: { name: string; ownName?: string | undefined },
+  asked: string,
+): boolean {
+  const wanted = asked.trim().toLowerCase();
+  return (
+    device.name.toLowerCase() === wanted ||
+    (device.ownName !== undefined && device.ownName.toLowerCase() === wanted)
+  );
 }
 
 function appVersionLine(device: { system?: DeviceSystem | undefined }, version: DeviceAppVersion) {
@@ -1561,7 +1644,6 @@ export const LINK_SAY = {
   phone: [
     `Your first mate stays on ${HERE.this}. Your phone shows its cards and Activity.`,
     "Scan the code inside Infinitary on your phone, or paste this link there.",
-    "For now the phone app comes from TestFlight, only to people asked to test it; it is not in the App Store yet.",
   ],
 } as const;
 

@@ -1,0 +1,18 @@
+{
+  "entries": [
+    {
+      "id": "merge-card-footer-own-pr",
+      "kind": "fix",
+      "area": "cards",
+      "title": "Each merge card footer shows its own pull request's status",
+      "body": "When one task has more than one open merge card for different pull requests, each card's footer now shows its own pull request's link, check results and review verdict instead of the task's newest pull request, and omits another pull request's line counts.",
+      "picture": {
+        "dark": "merge-card-footer-own-pr-dark.webp",
+        "light": "merge-card-footer-own-pr-light.webp",
+        "alt": "A merge card for pull request #7 whose footer shows Checks passed, Review passed and the #7 link while pull request #8 is active on the same task"
+      },
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

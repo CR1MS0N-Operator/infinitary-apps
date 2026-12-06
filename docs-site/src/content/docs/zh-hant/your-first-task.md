@@ -1,5 +1,21 @@
 ---
-source: b6464187ed8488d0
+source:
+  start:
+    "63f61c5cb7a186c3"
+  "#1-say-what-you-want":
+    "b50c11d9c34edf40"
+  "#2-your-first-mate-takes-it":
+    "d40fcd89239331ef"
+  "#3-a-crewmate-does-the-work":
+    "31988a501bd6d2c6"
+  "#4-the-merge-card":
+    "e2cebaa298c2fa5b"
+  "#5-merge-it":
+    "6f767099af980a34"
+  "#6-after-the-merge":
+    "77229c584df7e6f0"
+  "#merging-without-asking":
+    "9370703c65490bd4"
 title: 你的第一項任務
 description: 從輸入你想要的東西到合併變更，一步步走完一項任務。
 ---
@@ -80,7 +96,7 @@ description: 從輸入你想要的東西到合併變更，一步步走完一項�
 任務會結束，並移到「任務」裡的「已完成」。
 它的紀錄會保留你要求了什麼、變更了什麼、證據，以及你的決定。
 
-如果這項變更合併後還需要只有你能做的事，合併卡片會在頂端的「合併之後，你需要…」底下說明。
+如果這項變更合併後還需要只有你能做的事，合併卡片會在變更說明之後的「合併之後，你需要…」底下說明。
 請看 [卡片與決定](/zh-hant/cards-and-decisions/)。
 
 ## 不經詢問就合併 {#merging-without-asking}

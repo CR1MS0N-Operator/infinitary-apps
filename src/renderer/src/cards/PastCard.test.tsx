@@ -181,4 +181,35 @@ describe("a past card on the stage", () => {
       find(root, (n) => n.name === "textarea" || n.name === "input" || n.name === "button"),
     ).toEqual([]);
   });
+
+  // INF-9315 part 1: a past card draws its latest version's files with Save,
+  // folding at five files with Show all and Save all, as an open card does.
+  it("draws CardFiles rows for a past card's files and folds at five", () => {
+    const makeFile = (n: number) => ({
+      id: `t1-${String(n).padStart(32, "0")}`,
+      name: `paper-${n}.txt`,
+      bytes: 100 * n,
+      sha256: String(n).padStart(64, "0"),
+      path: `/cards/t1-${String(n).padStart(32, "0")}.file`,
+    });
+    expect(find(column(past), (n) => n.attribs?.["data-card-file"] !== undefined)).toEqual([]);
+
+    const one = column({ ...past, files: [makeFile(1)] });
+    const oneRows = find(one, (n) => n.attribs?.["data-card-file"] !== undefined);
+    expect(oneRows).toHaveLength(1);
+    expect(textOf(oneRows[0] as Node)).toContain("paper-1.txt");
+    expect(textOf(oneRows[0] as Node)).toContain("Save");
+    expect(find(one, (n) => n.attribs?.["data-card-files-count"] !== undefined)).toEqual([]);
+
+    const five = column({
+      ...past,
+      files: [1, 2, 3, 4, 5].map(makeFile),
+    });
+    expect(find(five, (n) => n.attribs?.["data-card-file"] !== undefined)).toHaveLength(3);
+    const count = find(five, (n) => n.attribs?.["data-card-files-count"] !== undefined);
+    expect(count).toHaveLength(1);
+    expect(textOf(count[0] as Node)).toContain("2 more files");
+    expect(textOf(count[0] as Node)).toContain("Show all");
+    expect(textOf(count[0] as Node)).toContain("Save all");
+  });
 });

@@ -65,6 +65,15 @@ export type ControlProfile = {
    * (`isAuthFailureMessage`) reads.
    */
   failureSignals: "typed" | "text";
+  /**
+   * The longest first mate tool answer this client hands its model whole,
+   * in characters and in UTF-8 bytes; absent when it hands over any answer
+   * whole. The first mate's tools page a longer answer inside it
+   * (`pageToolAnswers`, src/core/session/answerPages.ts), since a client
+   * that cuts or files one on its own leaves the first mate, which has no
+   * file tool, reading part of it.
+   */
+  toolAnswerWhole?: number;
 };
 
 /**
@@ -328,8 +337,14 @@ export type SessionEvent =
   | { type: "turn_closed"; text?: string }
   /** A model request began: the watched request clock starts over. */
   | { type: "request_started" }
-  /** A prompt or steer entered the model context, not merely the send queue. Owner-only. */
-  | { type: "input_read"; textSha256: string }
+  /**
+   * A prompt or steer entered the model context, not merely the send queue. Owner-only. `entry`
+   * names the session record's entry that holds it, where the backend knows it: `id:<uuid>` for
+   * an id unique to every record, `id:<session id>/<entry id>` for one unique within its session's
+   * record. `order` is the order the owner gave that very prompt or steer, where it gave one, so
+   * of two inputs with the same words the read names the one it took.
+   */
+  | { type: "input_read"; textSha256: string; entry?: string; order?: string }
   /**
    * The backend resumed work on its own (a Claude background continuation),
    * or a conversation on another computer runs a turn this owner did not
@@ -348,6 +363,8 @@ export type SessionEvent =
       cutOff?: CutOff;
       unheard?: true;
       promptUnread?: true;
+      /** Its account there leaves the task's project out of its Use on (`UseOnRefusal`). */
+      leftOut?: true;
     }
   /**
    * The model answering for the conversation, as the backend reports it:
@@ -381,6 +398,17 @@ export type ModelSession = {
    * however often it is asked (src/core/placed/); a session here ignores it.
    */
   prompt(text: string, images?: SessionImage[], order?: string): Promise<void>;
+  /**
+   * A session on another computer: a prompt is taken only once its read (`input_read`) names the
+   * prompt's order, since that computer answers a prompt an update stopped before its model too. A
+   * session here takes a prompt as it is called.
+   */
+  readonly answersPrompts?: true;
+  /**
+   * How many bytes past what one order to its computer carries this `prompt` would be, zero or
+   * less when it fits; absent on a session here, where nothing bounds a prompt's size.
+   */
+  promptOverflow?(text: string, images?: SessionImage[], order?: string): number;
   /** Cancellation can finish before the prompt promise settles. */
   hasUnreadPrompt?(): boolean;
   /** A crewmate prompt that may join a client-started turn; returns unread when it did not read the prompt. */

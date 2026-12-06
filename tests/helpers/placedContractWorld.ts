@@ -1,6 +1,7 @@
 import { join } from "node:path";
 import { Type } from "typebox";
 import { vi } from "vitest";
+import { ANTIGRAVITY_CREW_PROFILE } from "../../src/core/antigravity/antigravitySession";
 import { type HomeConnection, startConnection } from "../../src/core/connection/connection";
 import { DevicePairing } from "../../src/core/devices/pairing";
 import type { CoreDispatch } from "../../src/core/dispatcher";
@@ -22,6 +23,7 @@ import {
   PROTOCOL_VERSION,
   parseInvokeRequest,
 } from "../../src/shared/ipc";
+import { computerSelectors } from "./accountSelectors";
 import { claimedPort } from "./claimedPort";
 import { freshDatabase } from "./database";
 import { scratchDir } from "./scratchDirs";
@@ -128,11 +130,17 @@ export async function placedContractWorld<T extends Pick<ContractWorld, "factory
   });
   started.pairings.push(pairing);
   const devices = new WorkDevices();
+  const accountSelectors = computerSelectors(() => null);
   const placed = new PlacedSessions({
+    selectors: () => accountSelectors,
     tasks,
     paths: appPathsFor(homeRoot),
     devices,
-    profiles: { pi: inner.factory.controlProfile, claude: inner.factory.controlProfile },
+    profiles: {
+      pi: inner.factory.controlProfile,
+      claude: inner.factory.controlProfile,
+      ...(inner.factory.backend === "antigravity" ? { antigravity: ANTIGRAVITY_CREW_PROFILE } : {}),
+    },
     deviceName: () => "Mac mini",
     projectName: () => undefined,
     broadcastEvent: () => {},

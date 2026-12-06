@@ -1,0 +1,19 @@
+{
+  "entries": [
+    {
+      "id": "project-setup-batch",
+      "kind": "feature",
+      "area": "projects",
+      "title": "Add several proposed projects from one setup card",
+      "body": "When your first mate proposes between 2 and 24 projects at once, they appear together on a single setup card instead of separate cards. Every project starts ticked with any note beside it and opens to its own five settings, so you can skip any row or adjust its settings before clicking Add projects. Each ticked project is added independently, so one failure never stops the others, and a single project still uses today's setup card.",
+      "picture": {
+        "dark": "project-setup-batch-dark.webp",
+        "light": "project-setup-batch-light.webp",
+        "alt": "The Add 2 projects? setup card listing alpha-service and beta-cli whole without scrolling, each with a ticked checkbox, GitHub source, one-line note and collapsed Suggested settings row above the Not now and Add projects buttons"
+      },
+      "noDocsSite": "The Projects docs page already explains that asking your first mate brings a setup card where nothing is added until you press Add project, and multi-project migration will be documented in the Moving from firstmate page.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "custom-connection-reader-offer",
+      "kind": "improvement",
+      "area": "subscriptions",
+      "title": "Your first mate also offers an allowance reader for custom connections",
+      "body": "When a custom connection that uses a token command has no allowance reader, your first mate now offers once to have a crewmate write one after a limit refusal or when you ask about limits. The crewmate's card opens the connection's Edit window with the Allowance reader field filled in for you to review and save.",
+      "noPicture": "The custom connection Edit window looks as it did; a crewmate's card now opens it with the Allowance reader field filled in.",
+      "noDocsSite": "The subscriptions page already explains the allowance reader and its JSON, and the first mate's offer is a conversation rather than a new setting.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

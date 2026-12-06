@@ -334,7 +334,7 @@ test("the captain can set project policy from a project's page in settings", asy
   await line.screenshot({ path: testInfo.outputPath("collapsed-asks-first.png") });
   await header.click();
   await expect(row).toBeVisible();
-  await expect(page.getByRole("radio", { name: RIGOR_WORDS.standard })).toBeChecked();
+  await expect(page.getByRole("radio", { name: RIGOR_WORDS.standard, exact: true })).toBeChecked();
   const approvalSwitch = page.getByRole("switch", { name: AUTONOMY_SWITCH_NAME });
   const stateLabel = row.locator("[data-switch-state-label]");
   const storedAutonomy = () =>

@@ -10,9 +10,14 @@ import type {
   FileWriteInput,
 } from "@anthropic-ai/claude-agent-sdk/sdk-tools";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
-import { ErrorCode, ListToolsRequestSchema, McpError } from "@modelcontextprotocol/sdk/types.js";
-import { z } from "zod";
+import {
+  CallToolRequestSchema,
+  ErrorCode,
+  ListToolsRequestSchema,
+  McpError,
+} from "@modelcontextprotocol/sdk/types.js";
 import { CREWMATE_TOOLS } from "../pi/crewmateTaskTools";
+import { type JsonSchema, validateToolArgs, zodShapeOf } from "../session/toolArgs";
 import {
   type BoundTool,
   bindTools,
@@ -41,134 +46,7 @@ export type ClaudeCodingBuiltinCall =
   | { name: "Edit"; args: FileEditInput }
   | { name: "Write"; args: FileWriteInput };
 
-/** The JSON Schema subset the crewmate tools use, as typebox writes it. */
-type JsonSchema = {
-  type?: string | string[];
-  description?: string;
-  const?: string | number | boolean;
-  enum?: string[];
-  anyOf?: JsonSchema[];
-  oneOf?: JsonSchema[];
-  items?: JsonSchema;
-  properties?: Record<string, JsonSchema>;
-  required?: string[];
-  minimum?: number;
-  maximum?: number;
-  minLength?: number;
-  maxLength?: number;
-  pattern?: string;
-  minItems?: number;
-  maxItems?: number;
-  additionalProperties?: boolean;
-  patternProperties?: Record<string, JsonSchema>;
-};
-
-/**
- * One parameter schema as zod, for the client's tool server. Anything
- * outside the subset throws rather than serving a looser schema than Pi
- * does, so a new kind of parameter fails its first test here.
- */
-function zodOf(schema: JsonSchema, at: string): z.ZodType {
-  // zod writes a plain type that may be null, such as a string or null, as one type list.
-  if (Array.isArray(schema.type)) {
-    const [value, ...more] = schema.type.filter((type) => type !== "null");
-    if (value === undefined || more.length > 0 || schema.type.length !== 2)
-      throw new Error(`${at}: a union Claude's tool server cannot carry`);
-    return zodOf({ ...schema, type: value }, at).nullable();
-  }
-  // One of a fixed set of words (`stringEnum`).
-  if (schema.enum) {
-    if (schema.type !== "string" || schema.enum.length === 0) {
-      throw new Error(`${at}: an enum Claude's tool server cannot carry`);
-    }
-    return z.enum(schema.enum as [string, ...string[]]);
-  }
-  const members = schema.anyOf ?? schema.oneOf;
-  if (members) {
-    if (members.length === 2 && members.some((member) => member.type === "null")) {
-      const value = members.find((member) => member.type !== "null");
-      if (value) return zodOf(value, at).nullable();
-    }
-    if (members.every((member) => member.type === "object" && member.properties?.kind?.const)) {
-      return z.discriminatedUnion(
-        "kind",
-        members.map((member) => zodObjectOf(member, at)) as unknown as [
-          z.ZodObject,
-          ...z.ZodObject[],
-        ],
-      );
-    }
-    // A value given as one of several plain shapes, such as one id or a list of them
-    // (`emit_card`'s `ask_id`): each member keeps its own validation.
-    const shapes = members.map((member) => member.type);
-    if (
-      members.length > 1 &&
-      shapes.every((type) => typeof type === "string" && type !== "object" && type !== "null") &&
-      new Set(shapes).size === shapes.length
-    ) {
-      const [first, second, ...rest] = members.map((member, index) =>
-        zodOf(member, `${at}|${index}`),
-      );
-      if (first && second) return z.union([first, second, ...rest]);
-    }
-    throw new Error(`${at}: a union Claude's tool server cannot carry`);
-  }
-  if (schema.const !== undefined) return z.literal(schema.const);
-  switch (schema.type) {
-    case "string": {
-      let string = z.string();
-      if (schema.minLength !== undefined) string = string.min(schema.minLength);
-      if (schema.maxLength !== undefined) string = string.max(schema.maxLength);
-      if (schema.pattern !== undefined) string = string.regex(new RegExp(schema.pattern));
-      return string;
-    }
-    case "boolean":
-      return z.boolean();
-    case "number":
-    case "integer": {
-      let number = schema.type === "integer" ? z.number().int() : z.number();
-      if (schema.minimum !== undefined) number = number.min(schema.minimum);
-      if (schema.maximum !== undefined) number = number.max(schema.maximum);
-      return number;
-    }
-    case "array": {
-      if (!schema.items) throw new Error(`${at}: an array without items`);
-      let array = z.array(zodOf(schema.items, `${at}[]`));
-      if (schema.minItems !== undefined) array = array.min(schema.minItems);
-      if (schema.maxItems !== undefined) array = array.max(schema.maxItems);
-      return array;
-    }
-    case "object":
-      return zodObjectOf(schema, at);
-    default:
-      throw new Error(`${at}: a parameter type Claude's tool server cannot carry`);
-  }
-}
-
-export function zodShapeOf(schema: JsonSchema, at = "parameters"): Record<string, z.ZodType> {
-  const required = new Set(schema.required ?? []);
-  return Object.fromEntries(
-    Object.entries(schema.properties ?? {}).map(([name, property]) => {
-      const base = zodOf(property, `${at}.${name}`);
-      const optional = required.has(name) ? base : base.optional();
-      return [
-        name,
-        property.description !== undefined ? optional.describe(property.description) : optional,
-      ];
-    }),
-  );
-}
-
-function zodObjectOf(schema: JsonSchema, at: string): z.ZodObject {
-  // A bare `{"type":"object"}` is any JSON object, carried whole (INF-799's
-  // result_schema, served bare for the fixed-context budget).
-  if (!schema.properties && !schema.patternProperties && schema.additionalProperties !== false)
-    return z.object({}).passthrough();
-  // A map (a record's pattern properties) has no fields to declare.
-  if (!schema.properties) throw new Error(`${at}: an object without declared fields`);
-  const object = z.object(zodShapeOf(schema, at));
-  return schema.additionalProperties === true ? object.passthrough() : object;
-}
+export { zodShapeOf };
 
 export function claudeToolOf(bound: BoundTool) {
   return tool(
@@ -256,15 +134,34 @@ export function claudeToolServer(
     { name: CLAUDE_SEAT_TOOL_SERVER, version: "1.0.0" },
     { capabilities: { tools: {} } },
   );
-  for (const served of claudeToolsOf(tools)) {
+  const handlers = new Map<
+    string,
+    {
+      bound: BoundTool;
+      handler: (
+        args: Record<string, unknown>,
+        extra: unknown,
+      ) => Promise<{ content: ReturnType<typeof toolContent> }>;
+    }
+  >();
+  for (const bound of tools) {
+    const served = claudeToolOf(bound);
     server.registerTool(
       served.name,
       { description: served.description, inputSchema: served.inputSchema, _meta: meta },
       served.handler,
     );
+    handlers.set(bound.name, {
+      bound,
+      handler: served.handler as (
+        args: Record<string, unknown>,
+        extra: unknown,
+      ) => Promise<{ content: ReturnType<typeof toolContent> }>,
+    });
   }
   // Replaces the list registerTool installed, which writes each schema back
-  // from its zod; the call path stays the server's own.
+  // from its zod, and replaces its call handler so schema refusals use
+  // `validateToolArgs` rather than the SDK's "Input validation error" text.
   server.server.setRequestHandler(ListToolsRequestSchema, () => ({
     tools: tools.map((bound) => ({
       name: bound.name,
@@ -273,6 +170,36 @@ export function claudeToolServer(
       _meta: meta,
     })),
   }));
+  server.server.setRequestHandler(CallToolRequestSchema, async (request, extra) => {
+    const toolName = request.params.name;
+    const entry = handlers.get(toolName);
+    if (!entry) {
+      return {
+        content: [{ type: "text" as const, text: `Tool ${toolName} not found.` }],
+        isError: true,
+      };
+    }
+    const checked = validateToolArgs(entry.bound, request.params.arguments ?? {});
+    if (!checked.ok) {
+      return {
+        content: [{ type: "text" as const, text: checked.message }],
+        isError: true,
+      };
+    }
+    try {
+      return await entry.handler(checked.data, extra);
+    } catch (error) {
+      return {
+        content: [
+          {
+            type: "text" as const,
+            text: error instanceof Error ? error.message : String(error),
+          },
+        ],
+        isError: true,
+      };
+    }
+  });
   return { type: "sdk", name: CLAUDE_SEAT_TOOL_SERVER, instance: server };
 }
 

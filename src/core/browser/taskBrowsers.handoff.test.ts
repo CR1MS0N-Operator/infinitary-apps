@@ -190,6 +190,169 @@ describe('taking control and handing it back (docs/task-browser.md, "Taking cont
     expect(page.opened.allow(hidden)).toBe(false);
   });
 
+  // The captain's approved address bar (docs/task-browser.md, "Typing an
+  // address"): while holding the page they type or paste an address and Enter
+  // opens it, kept nowhere, with the crewmate's own rules.
+  it("opens the address the captain types while holding the page and keeps none of it", async () => {
+    const { browsers, page, notes, handle } = await opened();
+    const callback = "localhost:1455/auth/callback?code=secret-sign-in-code";
+    expect(await browsers.captainInput("t1", { kind: "open", url: callback })).toEqual({
+      ok: false,
+      text: "You do not have control of this browser.",
+    });
+    expect(page.effects.filter((effect) => effect.startsWith("load"))).toEqual([
+      "load http://localhost:5173/",
+    ]);
+    expect(await browsers.takeControl("t1", handle)).toEqual({ ok: true });
+    const noted = notes.length;
+    expect(await browsers.captainInput("t1", { kind: "open", url: callback })).toEqual({
+      ok: true,
+    });
+    expect(page.effects.at(-1)).toBe(
+      "load http://localhost:1455/auth/callback?code=secret-sign-in-code",
+    );
+    // The program it opened is reached as a page's own move: its page loads its parts,
+    // and a website's hidden request to it stays refused.
+    page.current = `http://${callback}`;
+    const part = { url: "http://localhost:1455/app.js", topLevel: false, page: page.current };
+    expect(page.opened.allow(part)).toBe(true);
+    const hidden = {
+      url: "http://localhost:1455/token",
+      topLevel: false,
+      page: "https://auth.example.com/authorize",
+    };
+    expect(page.opened.allow(hidden)).toBe(false);
+    // A public website's plain http is tried over https.
+    expect(
+      await browsers.captainInput("t1", { kind: "open", url: "http://example.com/verify" }),
+    ).toEqual({
+      ok: true,
+    });
+    expect(page.effects.at(-1)).toBe("load https://example.com/verify");
+    const loads = page.effects.length;
+    expect(await browsers.captainInput("t1", { kind: "open", url: "sign in link" })).toEqual({
+      ok: false,
+      text: "Type a web address, such as example.com or localhost:5173.",
+    });
+    expect(await browsers.captainInput("t1", { kind: "open", url: "10.0.0.2/admin" })).toEqual({
+      ok: false,
+      text: "Infinitary did not open 10.0.0.2, an address on a private network. A task browser reaches a private site only by its name, once you allow that name in Settings.",
+    });
+    expect(page.effects).toHaveLength(loads);
+    // Nothing of what the captain typed reaches the task's record.
+    expect(notes).toHaveLength(noted);
+  });
+
+  // The captain's approved plan for Open over http (INF-8676, part 2,
+  // docs/task-browser.md, "Open over http"): https first, then their click
+  // opens a plain-http site until Return control, recorded nowhere.
+  it("offers a typed public address over http when https does not answer, and allows it until Return control", async () => {
+    const { browsers, browser, page, notes, handle, guards } = await opened();
+    expect(await browsers.captainInput("t1", { kind: "http", url: "neverssl.com" })).toEqual({
+      ok: false,
+      text: "You do not have control of this browser.",
+    });
+    expect(await browsers.takeControl("t1", handle)).toEqual({ ok: true });
+    const noted = notes.length;
+    // https does not answer there: the answer offers http for what was typed.
+    page.loadOutcome = { ok: false, code: "ERR_TUNNEL_CONNECTION_FAILED" };
+    expect(
+      await browsers.captainInput("t1", { kind: "open", url: "http://neverssl.com/online" }),
+    ).toEqual({
+      ok: false,
+      text: "neverssl.com did not answer over https. Over plain http, anyone on the network between can read or change the page.",
+      http: true,
+    });
+    expect(page.effects.at(-1)).toBe("load https://neverssl.com/online");
+    // An https address written out, or a load another move cut short, offers nothing.
+    expect(
+      await browsers.captainInput("t1", { kind: "open", url: "https://neverssl.com/" }),
+    ).toEqual({ ok: true });
+    page.loadOutcome = { ok: false, code: "ERR_ABORTED" };
+    expect(await browsers.captainInput("t1", { kind: "open", url: "neverssl.com" })).toEqual({
+      ok: true,
+    });
+    page.loadOutcome = { ok: true };
+    // Before the click its page and the guard refuse plain http there.
+    const guard = guards[0];
+    expect(page.opened.allow({ url: "http://neverssl.com/online", topLevel: true })).toBe(false);
+    expect(guard?.insecure?.("neverssl.com", 80)).toBe(false);
+    expect(
+      await browsers.captainInput("t1", { kind: "http", url: "http://neverssl.com/online" }),
+    ).toEqual({ ok: true });
+    expect(page.effects.at(-1)).toBe("load http://neverssl.com/online");
+    expect(page.current).toBe("http://neverssl.com/online");
+    expect(guard?.insecure?.("neverssl.com", 80)).toBe(true);
+    expect(guard?.insecure?.("neverssl.com", 8080)).toBe(false);
+    // Its own parts load; a crewmate's open of it keeps today's refusal.
+    expect(
+      page.opened.allow({
+        url: "http://neverssl.com/style.css",
+        topLevel: false,
+        page: "http://neverssl.com/online",
+      }),
+    ).toBe(true);
+    // A private network address is never allowed.
+    expect(await browsers.captainInput("t1", { kind: "http", url: "192.168.1.1" })).toEqual({
+      ok: false,
+      text: "Infinitary did not open 192.168.1.1, an address on a private network. A task browser reaches a private site only by its name, once you allow that name in Settings.",
+    });
+    expect(notes).toHaveLength(noted);
+    const rechecks = guard?.rechecks ?? 0;
+    expect(await browsers.returnControl("t1", handle)).toEqual({ ok: true });
+    // Return control takes it back: the page is blocked again, and its guard ends what it carried.
+    expect(guard?.insecure?.("neverssl.com", 80)).toBe(false);
+    expect(guard?.rechecks).toBe(rechecks + 1);
+    expect(page.opened.allow({ url: "http://neverssl.com/online", topLevel: true })).toBe(false);
+    expect(browsers.fact("t1")).toMatchObject({ blocked: "insecure" });
+    expect(await browser.navigate({ url: "http://neverssl.com/online" })).toMatchObject({
+      refused: "refused",
+    });
+    // Its first look says the captain opened the site over http, not that nothing loaded from it.
+    const look = (await browser.inspect({})).text;
+    expect(look).toContain(
+      "The captain opened neverssl.com over plain http while holding this page",
+    );
+    expect(look).not.toContain("so nothing from it loaded");
+  });
+
+  // Review of Open over http: a name whose only answers are on a private network says so, with
+  // the private-address words that point to Settings, instead of a blank page or an http offer.
+  it("answers the captain's load of a name the guard refused as private with the private-address words", async () => {
+    const { browsers, page, handle, guards } = await opened();
+    expect(await browsers.takeControl("t1", handle)).toEqual({ ok: true });
+    const PRIVATE_WORDS =
+      "Infinitary did not open intranet.example, an address on a private network. A task browser reaches a private site only by its name, once you allow that name in Settings.";
+    const refusedWhileLoading = async (input: { kind: "open" | "http"; url: string }) => {
+      const load = deferred<{ ok: false; code: string }>();
+      page.pendingLoad = load.promise;
+      const answer = browsers.captainInput("t1", input);
+      await Promise.resolve();
+      guards[0]?.onRefused({
+        host: "intranet.example",
+        kind: "private",
+        answers: [{ address: "10.1.2.3", kind: "private" }],
+      });
+      load.resolve({ ok: false, code: "ERR_TUNNEL_CONNECTION_FAILED" });
+      const answered = await answer;
+      page.pendingLoad = undefined;
+      return answered;
+    };
+    expect(await refusedWhileLoading({ kind: "open", url: "intranet.example" })).toEqual({
+      ok: false,
+      text: PRIVATE_WORDS,
+    });
+    expect(await refusedWhileLoading({ kind: "http", url: "http://intranet.example/" })).toEqual({
+      ok: false,
+      text: PRIVATE_WORDS,
+    });
+    // A refusal from an earlier load is not this one's: a load the guard let through opens.
+    page.loadOutcome = { ok: true };
+    expect(await browsers.captainInput("t1", { kind: "open", url: "intranet.example" })).toEqual({
+      ok: true,
+    });
+  });
+
   it("returns once a load he started finishes, forgets every ref and wakes the crewmate once", async () => {
     const { browsers, browser, page, notes, returned, handle } = await opened();
     expect(await browsers.takeControl("t1", handle)).toEqual({ ok: true });

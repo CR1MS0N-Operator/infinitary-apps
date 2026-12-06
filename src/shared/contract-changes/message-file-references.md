@@ -1,0 +1,5 @@
+# A message carries a file over 25 MB up to 1 GB by reference
+
+`inf:converse`, `inf:cards:reply`, a card button's value on `inf:cards:act` and `inf:cards:note-done`, and `inf:task:steer` accept reference entries (`{ kind: "reference", name, path, bytes, sha256 }`) inside `attachedFiles` (`messageFilesSchema`, `src/shared/pictureSets.ts`) for non-picture files over 25 MB up to 1 GB (`REFERENCED_FILE_MAX_BYTES`), or files that do not fit the 25 MB kept-file budget.
+Nothing is copied at send; the core stamps the sending computer from the authenticated connection, records the reference on the ask row as `kind: "reference"`, includes the computer name and path in the message words, and tells the crewmate in its brief or steer to copy the file with `infinitary-files-axi get <computer>:<path>` (or read it locally on the same computer) and report plainly if the computer is out of reach or the file changed.
+An older home does not accept reference entries in `attachedFiles`, so a view that runs work sends them only while its home's welcome lists this change (`thisMac.fileReferences`), and keeps today's notice otherwise.

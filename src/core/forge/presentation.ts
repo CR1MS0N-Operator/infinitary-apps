@@ -18,6 +18,7 @@ import {
 import { tieredPresentationCardBody, tieredPresentationMarkdown } from "./presentationTiers";
 import { githubAttachmentUrl } from "./providers/github/attachments";
 import { gitlabAttachmentName, gitlabAttachmentUrl } from "./providers/gitlab/attachments";
+import type { RecordSectionLookup } from "./recordSections";
 import { storyLineBounds } from "./storyLines";
 
 export {
@@ -236,21 +237,30 @@ function legacyPresentationMarkdown(
     .join("\n\n");
 }
 
-/** Saved version-one stories keep their drawing; new stories share the two-tier reading. */
+/**
+ * Saved version-one stories keep their drawing; new stories share the
+ * two-tier reading. `records` names a runbook's replacement for a section
+ * the host draws from its records (`RecordSectionLookup`).
+ */
 export function presentationMarkdown(
   story: ChangePresentation,
   urls: ReadonlyMap<string, string>,
   checks: "pending" | "passed",
+  records?: RecordSectionLookup,
 ): string {
   return story.version === 1
     ? legacyPresentationMarkdown(story, urls, checks)
-    : tieredPresentationMarkdown(story, urls);
+    : tieredPresentationMarkdown(story, urls, records);
 }
 /** `mapPart` is the map part a story's map view draws in (`tieredPresentationCardBody`). */
-export function presentationCardBody(story: ChangePresentation, mapPart?: string): string {
+export function presentationCardBody(
+  story: ChangePresentation,
+  mapPart?: string,
+  records?: RecordSectionLookup,
+): string {
   return story.version === 1
     ? legacyPresentationCardBody(story)
-    : tieredPresentationCardBody(story, mapPart);
+    : tieredPresentationCardBody(story, mapPart, records);
 }
 
 /**

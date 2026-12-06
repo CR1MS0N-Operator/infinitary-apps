@@ -70,7 +70,6 @@ export const PHONE_PARTS = [
   { name: "join-read", test: "testJoinAndRead", photos: false, devices: ["ipad"], why: "its Settings and approvals name This iPad, and turned it shows the wide layout's sidebar beside the stage" },
   { name: "join-activity", test: "testActivityAndCatchUp", photos: false },
   { name: "join-away", test: "testAwayLeaveAndRemoved", photos: false },
-  { name: "talk-tasks", test: "testTasksAndSteer", photos: false, devices: ["ipad"], why: "turned, Home's stage and Tasks sit beside the wide layout's sidebar, and the strip comes back from nowhere upright" },
   { name: "task-updates-bottom", test: "testTaskListStartAtBottom", photos: false },
   { name: "task-updates-middle", test: "testTaskListStartInMiddle", photos: false },
   { name: "task-updates-finish", test: "testTaskListFamilyFinishes", photos: false },
@@ -172,6 +171,9 @@ export const PHONE_PARTS = [
   // INF-7521's plan, parts 2 and 3: what the captain sent, small in each place the phone draws it and large in its
   // viewer, as reads of each picture are held back, fail or find its saved copy gone.
   { name: "sent-rows", test: "testSentPicturesAndFiles", photos: false },
+  // The Crewmate tab's steer box takes a library photo (the plan to hand a whole set of pictures to a running task,
+  // part 4), so the part that steers a task runs with the parts that choose one.
+  { name: "talk-tasks", test: "testTasksAndSteer", photos: true, devices: ["ipad"], why: "turned, Home's stage and Tasks sit beside the wide layout's sidebar, and the strip comes back from nowhere upright" },
   { name: "cards-carried", test: "testCardChoiceCarries", photos: true },
   { name: "talk-compose", test: "testComposeAndSend", photos: true, devices: ["ipad"], why: "the composer turned beside the wide layout's sidebar, and the iPad's own photo picker" },
   // The last part runs every test no other part names: the app-hosted tests and any new one that

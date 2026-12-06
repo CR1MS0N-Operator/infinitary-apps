@@ -1,5 +1,27 @@
 ---
-source: d48d479419254865
+source:
+  start:
+    "0c94c7b0c508c877"
+  "#a-tasks-own-browser":
+    "4ae29374ba9b3d6c"
+  "#watch-it-work":
+    "5c437ad4a0b07294"
+  "#take-control":
+    "a748e98542207ac8"
+  "#point-at-a-place-on-the-page":
+    "510b7d8da72dba9b"
+  "#when-a-page-needs-you":
+    "00899ce5117f2c30"
+  "#signed-in-sites":
+    "9238972fb5a402e0"
+  "#private-sites":
+    "06be0830f254c7a1"
+  "#purchases-and-bookings-are-yours":
+    "9ddf67213f52de9a"
+  "#files-and-downloads":
+    "e5a532ba7dfc59d5"
+  "#on-your-other-computers":
+    "74cb53fc5e7c75ef"
 title: El navegador de la tripulación
 description: Un tripulante puede abrir sitios web en un navegador propio para su tarea. Míralo trabajar, toma el control cuando una página te necesite y decide cuáles de tus inicios de sesión pueden usar las tareas posteriores.
 ---
@@ -9,8 +31,8 @@ Abre sitios web y páginas que sirve tu proyecto, los lee, hace clic y escribe e
 Puedes mirarlo trabajar, tomar el control cuando una página necesita a una persona y devolvérselo.
 Una compra, una reserva o cualquier otra cosa que te comprometa siempre la haces tú.
 
-<img class="picture-dark" src="/pictures/browser-dark.webp" alt="La tarjeta de una tarea en su pestaña Navegador mientras tienes el control: la fila sobre una página inventada de un club de jardinería dice que tienes el control y que el tripulante no puede ver la página, con Señalar y Devolver el control, y la tarjeta de decisión del tripulante, al lado, te pide iniciar sesión en la página del club." width="1272" height="636" />
-<img class="picture-light" src="/pictures/browser-light.webp" alt="La tarjeta de una tarea en su pestaña Navegador mientras tienes el control: la fila sobre una página inventada de un club de jardinería dice que tienes el control y que el tripulante no puede ver la página, con Señalar y Devolver el control, y la tarjeta de decisión del tripulante, al lado, te pide iniciar sesión en la página del club." width="1272" height="636" />
+<img class="picture-dark" src="/pictures/browser-dark.webp" alt="La tarjeta de una tarea en su pestaña Navegador mientras tienes el control: Devolver el control está al inicio de la barra de direcciones sobre la página inventada de un club, la línea de abajo dice que el tripulante no puede ver la página, y la tarjeta de decisión del tripulante, al lado, te pide iniciar sesión en la página del club." width="1272" height="636" />
+<img class="picture-light" src="/pictures/browser-light.webp" alt="La tarjeta de una tarea en su pestaña Navegador mientras tienes el control: Devolver el control está al inicio de la barra de direcciones sobre la página inventada de un club, la línea de abajo dice que el tripulante no puede ver la página, y la tarjeta de decisión del tripulante, al lado, te pide iniciar sesión en la página del club." width="1272" height="636" />
 
 ## El navegador propio de una tarea {#a-tasks-own-browser}
 
@@ -38,7 +60,8 @@ Abre la tarjeta de la tarea y elige su pestaña **Navegador**, que muestra **Nav
 Desde una tarjeta sobre la tarea, **Mostrar navegador** en la búsqueda de comandos también la abre.
 La tarjeta de un tripulante también puede llevar un botón, como «Pruébalo» o «Ver reserva», que abre el navegador al lado de esa tarjeta.
 
-La fila sobre la página tiene **Atrás**, **Adelante** y **Recargar**, quién lo maneja, **Señalar**, **Tomar el control** y **Más**.
+La fila sobre la página tiene **Atrás**, **Adelante** y **Recargar**, el campo de dirección, **Señalar** y **Más**.
+El campo de dirección empieza con **Tomar el control**, cuyo punto dice quién lo maneja, y luego muestra la dirección de la página y lo último que hizo el tripulante.
 Mientras miras, la página es una imagen de lo que ve el tripulante, y tus clics no la alcanzan.
 **Más** contiene **Ajustar** o **Tamaño real**, **Detener el navegador**, **Copiar la dirección de la página** e **Informar de un problema**, que empieza un mensaje para tu primer oficial que terminas tú.
 
@@ -53,7 +76,7 @@ Un navegador detenido dice por qué se detuvo.
 
 1. Presiona **Tomar el control** en la fila sobre la página.
    El tripulante termina primero su acción actual, y la fila dice «terminando la acción actual del tripulante…».
-2. La fila dice «tienes el control · el tripulante no puede ver esta página».
+2. La fila se vuelve violeta, su botón dice **Devolver el control**, y la línea debajo dice que el tripulante no puede ver esta página.
    Tus clics, tu desplazamiento, lo que escribes y lo que pegas ahora llegan a la página.
 3. Presiona **Devolver el control** para devolvérselo.
    Antes de que lo presiones, la vista te recuerda: «Devolver el control permite que el tripulante lea y use este navegador, incluidas las páginas con sesión iniciada».
@@ -64,6 +87,8 @@ Nada más mueve el control: ni un clic en la página, ni un inicio de sesión, n
 Mientras tienes el control:
 
 - nada de lo que haces en la página se registra, y el tripulante nunca se entera de lo que dijo la página durante tu tiempo;
+- puedes escribir o pegar una dirección web en el campo de dirección, al que llegas con un clic o con ⌥⌘L (Ctrl+Alt+L en Linux y Windows), y presionar Enter para abrirla; nada registra lo que escribes ahí, así que un enlace de inicio de sesión de tu correo nunca tiene que pasar por una tarjeta;
+- un sitio web que no responde por https, o un enlace que lleva a http sin cifrar, ofrece **Abrir por http** en la línea bajo el campo de dirección; tu clic abre ese sitio por http hasta que devuelvas el control, el campo dice **No seguro** mientras estás ahí, y el tripulante sigue abriendo sitios web solo por https;
 - una página que pide tu cámara, tu micrófono, tu portapapeles o tus notificaciones te pregunta en una línea sobre la página, con **Permitir una vez** y **Ahora no**, y Devolver el control retira lo que permitiste;
 - una página que pide un archivo abre para ti el selector de archivos de Infinitary.
 

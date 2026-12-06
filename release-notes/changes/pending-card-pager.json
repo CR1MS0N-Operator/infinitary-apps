@@ -1,0 +1,19 @@
+{
+  "entries": [
+    {
+      "id": "pending-card-pager",
+      "kind": "fix",
+      "area": "cards",
+      "title": "The pager dims the next card’s number until it appears",
+      "body": "When you page to a card that takes a moment to appear, its number is dim until the card arrives. The unread dots and New badge still describe the card you can see.",
+      "picture": {
+        "dark": "pending-card-pager-dark.webp",
+        "light": "pending-card-pager-light.webp",
+        "alt": "The tide table stays on screen as a dim 2 previews the next card, with an unread dot on the next arrow and a 1 New badge"
+      },
+      "noDocsSite": "The public cards guide does not describe the pager’s loading state.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

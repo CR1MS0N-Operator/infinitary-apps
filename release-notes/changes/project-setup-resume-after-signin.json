@@ -1,0 +1,13 @@
+{
+  "entries": [
+    {
+      "id": "project-setup-resume-after-signin",
+      "kind": "fix",
+      "title": "Project setup resumes after signing in to GitHub",
+      "body": "When adding a project from GitHub, GitLab, or Bitbucket asks you to sign in first, Infinitary now retries the setup with the settings you chose once sign-in finishes, wakes the first mate to continue, and records the completed sign-in in Activity.",
+      "area": "projects",
+      "noPicture": "This resumes the clone and adds a completion line to Activity without changing the setup or sign-in screens.",
+      "provenance": { "origin": "change" }
+    }
+  ]
+}

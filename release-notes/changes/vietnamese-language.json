@@ -1,0 +1,19 @@
+{
+  "entries": [
+    {
+      "id": "vietnamese-language",
+      "kind": "feature",
+      "area": "settings",
+      "title": "Infinitary now speaks Vietnamese",
+      "body": "You can now choose Tiếng Việt in Settings under Appearance, and on the phone through iOS Settings. Menus, panels, cards, settings, and the language your first mate and crew write to you in all follow your choice.",
+      "picture": {
+        "dark": "vietnamese-language-dark.webp",
+        "light": "vietnamese-language-light.webp",
+        "alt": "Settings under Appearance in Vietnamese, with Tiếng Việt selected in the Language picker."
+      },
+      "docsSite": ["settings"],
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

@@ -265,3 +265,71 @@ describe("the notes that carry a batch's stories on GitLab", () => {
     await expect(forge.deleteComment(12, 502)).resolves.toBeUndefined();
   });
 });
+
+// Intent: the approved plan for batch controls, part 2: Stop cancels the queued or running
+// pipelines at the stopped batch's version, its own branch's and its merge request's, as its
+// checks count them; a finished pipeline, or another branch's, is left alone.
+describe("cancelling a stopped batch's GitLab pipelines", () => {
+  const BRANCH = "infinitary-batch/c71d5e90";
+  const HEAD = "5f0c2a9e41b7d3c8a6e2f9b0d4c1a7e3b8f6d2c0";
+  const MERGED_RESULT = "0f9e8d7c6b5a49382716f5e4d3c2b1a009182736";
+  const BASE = "a1b2c3d4e5f60718293a4b5c6d7e8f9012345678";
+  const stopped = {
+    number: 31,
+    branch: BRANCH,
+    headSha: HEAD,
+    url: `https://${HOST}/acme/meter/-/merge_requests/31`,
+  };
+  const pipeline = (id: number, ref: string, sha: string, status: string) => ({
+    id,
+    project_id: 7,
+    sha,
+    ref,
+    status,
+    source: ref.startsWith("refs/merge-requests/") ? "merge_request_event" : "push",
+  });
+  const OF_REQUEST = [pipeline(502, "refs/merge-requests/31/merge", MERGED_RESULT, "pending")];
+  const ON_HEAD = [
+    pipeline(501, BRANCH, HEAD, "running"),
+    pipeline(503, BRANCH, HEAD, "success"),
+    // The same commit on another branch runs that branch's pipeline, not the batch's.
+    pipeline(504, "main", HEAD, "running"),
+  ];
+
+  function hostAnswering(cancel: (id: number) => Response) {
+    return forgeAnswering(({ method, path }) => {
+      if (method === "GET" && path === `${API}/merge_requests/31/pipelines`)
+        return Response.json(OF_REQUEST);
+      if (method === "GET" && path === `${API}/pipelines`) return Response.json(ON_HEAD);
+      if (method === "GET" && path === `/api/v4/projects/7/repository/commits/${MERGED_RESULT}`)
+        return Response.json({ id: MERGED_RESULT, parent_ids: [BASE, HEAD] });
+      const cancelled = /^\/api\/v4\/projects\/7\/pipelines\/(\d+)\/cancel$/.exec(path);
+      if (method === "POST" && cancelled) return cancel(Number(cancelled[1]));
+      return notFound();
+    });
+  }
+  const cancelsOf = (calls: Call[]) =>
+    calls.filter((call) => call.method === "POST").map((call) => call.path);
+
+  it("cancels the batch's own pipelines not finished, its merged result's included, and none other", async () => {
+    const { forge, calls } = hostAnswering((id) => Response.json({ id, status: "canceling" }));
+    await expect(forge.cancelChecks(stopped)).resolves.toBeUndefined();
+    expect(cancelsOf(calls)).toEqual([
+      "/api/v4/projects/7/pipelines/501/cancel",
+      "/api/v4/projects/7/pipelines/502/cancel",
+    ]);
+  });
+
+  it("tries every pipeline before a refusal throws, naming how many GitLab refused", async () => {
+    const { forge, calls } = hostAnswering((id) =>
+      id === 501
+        ? Response.json({ message: "403 Forbidden" }, { status: 403 })
+        : Response.json({ id, status: "canceling" }),
+    );
+    await expect(forge.cancelChecks(stopped)).rejects.toMatchObject({
+      failure: "refused",
+      message: expect.stringContaining("did not cancel 1 of the pipelines"),
+    });
+    expect(cancelsOf(calls)).toHaveLength(2);
+  });
+});

@@ -249,14 +249,16 @@ describe.runIf(process.platform === "darwin")(
         console.info(
           "Scratch item: Apple-first returned the credential with no direct value read; the extra team partition was refused without running the tool.",
         );
-        const configDir = join(dir, "claude");
-        mkdirSync(configDir);
+        // The Terminal's own folder, whose item carries the bare service name.
+        const home = join(dir, "home");
+        const configDir = join(home, ".claude");
+        mkdirSync(configDir, { recursive: true });
         clearClaudeCredentialCache(configDir);
         expect(
           await readClaudeStore(configDir, {
             keychain,
             allowPrompt: false,
-            env: { USER: ACCOUNT },
+            env: { USER: ACCOUNT, HOME: home },
           }),
         ).toMatchObject({
           state: "present",
@@ -504,9 +506,10 @@ describe.runIf(process.platform === "darwin")(
         console.info(
           "Native child: missing account stayed absent; service lookup returned the actual account; multiline credential decoded through Apple’s reader.",
         );
-        const configDir = join(dir, "claude");
-        mkdirSync(configDir);
+        // The Terminal's own folder, whose item carries the bare service name.
         const env = { HOME: join(dir, "home"), USER: "kunchen" };
+        const configDir = join(env.HOME, ".claude");
+        mkdirSync(configDir, { recursive: true });
         expect(await readClaudeStore(configDir, { keychain, env })).toMatchObject({
           state: "present",
         });

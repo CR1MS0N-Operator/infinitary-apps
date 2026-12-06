@@ -1224,7 +1224,7 @@ describe("the idle ladder (idle crew recovery, docs/report-sort.md)", () => {
     // its time brings one steer.
     it("the hold the stall wake offers, taken through update_task, ends the stall until its time", async () => {
       const harness = await stopped();
-      const { supervisor, crewmate, ops, cards, taskId, tasks, idleSince, at } = harness;
+      const { supervisor, crewmate, ops, cards, taskId, idleSince, at } = harness;
       await at(minutes(10));
       await endTurn(crewmate, taskId);
       await at(minutes(20));
@@ -1516,20 +1516,24 @@ describe("the idle ladder (idle crew recovery, docs/report-sort.md)", () => {
     // once per task, not once per reply" (INF-721 friction 5): INF-694's
     // crewmate declared its answer finished after each of eleven replies
     // under its note, and each report woke the first mate for a close the
-    // note still held.
-    it("a finished report with its own card still up wakes nobody, however often the captain replies; his close wakes the first mate once and restarts no turn (INF-731, INF-2718)", async () => {
+    // note still held. INF-8358's chosen fix wakes the first mate once, on
+    // the first finish, to read what it found.
+    it("a finished report with its own card still up wakes the first mate once to read it, however often the captain replies; his close wakes the first mate once and restarts no turn (INF-731, INF-2718, INF-8358)", async () => {
       const { supervisor, crewmate, ops, sorts, specs, tasks, taskId, note } =
         await withOutcomeNote();
-      const finishedWakes = () => ops.filter((line) => line.includes(FINISHED_REPORT_WORDS));
       const receipt = specs[0]?.onReport?.(
         "Version 1.2 is released and the note says so.",
         undefined,
         { finished: true },
       );
-      expect(receipt).toContain("finished does not wake the first mate while it is up");
+      expect(receipt).toContain("finished does not close your task while it is up");
       expect(receipt).toContain(ORDINARY_NOTE_READ_ACK);
       await endTurn(crewmate, taskId);
-      expect(sorts.at(-1)).toEqual({ taskId, verdict: "routine", rule: "captain-card" });
+      expect(sorts.at(-1)).toEqual({ taskId, verdict: "captain", rule: "answer-up" });
+      const readWakes = () =>
+        ops.filter((line) => line.includes("note is still on the captain's screen"));
+      expect(readWakes()).toHaveLength(1);
+      expect(readWakes()[0]).not.toContain("nothing is left for it");
 
       for (const [question, answer] of [
         ["which page lists it?", "The release page lists it under 1.2."],
@@ -1549,7 +1553,7 @@ describe("the idle ladder (idle crew recovery, docs/report-sort.md)", () => {
         await endTurn(crewmate, taskId);
         expect(sorts.at(-1)).toEqual({ taskId, verdict: "routine", rule: "captain-card" });
       }
-      expect(finishedWakes()).toEqual([]);
+      expect(readWakes()).toHaveLength(1);
 
       // Reading this ordinary note is the next move: while it stays up,
       // nothing nudges the crewmate or wakes the first mate.

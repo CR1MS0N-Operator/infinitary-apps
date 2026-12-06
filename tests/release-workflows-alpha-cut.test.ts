@@ -5,6 +5,7 @@ import { describe, expect, it, vi } from "vitest";
 import { BUILD_SCRIPTS_THAT_SHIP_NOTHING, isDesktopPath } from "../scripts/desktop-build.ts";
 import {
   githubScript,
+  hookedClient,
   loadYamlFile,
   read,
   root,
@@ -264,7 +265,7 @@ describe("an alpha with nothing new to build", () => {
         return JSON.stringify(desktop);
       },
     };
-    const github = {
+    const github = hookedClient({
       paginate: async (
         method: (p: Record<string, unknown>) => Promise<unknown>,
         parameters: Record<string, unknown>,
@@ -294,7 +295,7 @@ describe("an alpha with nothing new to build", () => {
           listJobsForWorkflowRun: async ({ run_id }: { run_id: number }) => jobs[run_id] ?? [],
         },
       },
-    };
+    });
     const context = { repo: { owner: "example", repo: "project" }, runNumber: 90 };
     const variable = workflowString(gate?.env?.PAUSED ?? "", {
       vars: { ROLLING_ALPHA_PAUSED: paused },

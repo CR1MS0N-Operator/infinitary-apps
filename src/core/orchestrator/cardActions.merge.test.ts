@@ -8,12 +8,12 @@
  * (tests/helpers/crewHarness.ts) and reads what it answers, the cards and the record.
  */
 import { DECLINE_ACTION_ID, DECLINE_LABEL } from "@shared/cardLeave";
+import { opensSettings } from "@shared/cardShellClicks";
 import {
   CARD_ANSWERS_BOUND_REFUSAL,
   type Card,
   type CardEffect,
   cardPresentation,
-  opensSettings,
 } from "@shared/cards";
 import { describe, expect, it, vi } from "vitest";
 import {

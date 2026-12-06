@@ -11,10 +11,25 @@
   "uiCardKindDecision": "결정",
   "uiCardKindNote": "알림",
   "uiCardKindTask": "작업",
+  "uiCardListAside": {
+    "plural": "count",
+    "other": "치워 둔 카드 {count}개"
+  },
+  "uiCardListBack": "목록으로 돌아가기",
+  "uiCardListCount": {
+    "plural": "count",
+    "other": "카드 {count}개"
+  },
+  "uiCardListLabel": "기다리는 카드",
+  "uiCardListShow": "목록",
+  "uiCardListStack": "스택",
+  "uiCardListTitle": "선장님을 기다림",
+  "uiCardListWorking": "선원이 작업 중",
   "uiCardMaximize": "카드 최대화",
   "uiCardNextQuestion": "다음 질문",
   "uiCardPreviousQuestion": "이전 질문",
   "uiCardPutEveryCardAside": "모든 카드 치워 두기",
+  "uiCardPutEveryCardAsideRest": "모든 카드 치워 두기 · 각 카드는 작업에서 기다리다가 바뀌면 다시 나와요",
   "uiCardRestore": "카드 복원",
   "uiCardStackNew": {
     "plural": "count",

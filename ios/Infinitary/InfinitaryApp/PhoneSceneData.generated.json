@@ -58,12 +58,12 @@
       "jitter": 0
     },
     "listening": {
-      "sa": 0.015,
-      "sb": 0.01,
-      "pulse": 0.5,
+      "sa": 0,
+      "sb": 0,
+      "pulse": 0,
       "glow": 1,
       "shimmer": 0,
-      "breath": 0.09,
+      "breath": 0,
       "flat": 1,
       "scale": 1,
       "lidBase": 0,
@@ -1834,6 +1834,14 @@
     "pulses": 4,
     "depth": 1,
     "glowSpill": 0.12
+  },
+  "calm": {
+    "riseS": 1.2,
+    "fallS": 2.4,
+    "breathS": 6,
+    "breathMax": 0.35,
+    "restOuter": 0,
+    "restInner": 0.5235987755982988
   },
   "cinch": {
     "tightness": 0.45,

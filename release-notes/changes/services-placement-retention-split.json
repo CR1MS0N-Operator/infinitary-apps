@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "services-placement-retention-split",
+      "reason": "The composition root delegates wiring for placed sessions, file-event recovery and outside-data retention without changing startup order or anything people see or do."
+    }
+  ]
+}

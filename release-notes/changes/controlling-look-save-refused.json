@@ -1,0 +1,14 @@
+{
+  "entries": [
+    {
+      "id": "controlling-look-save-refused",
+      "kind": "fix",
+      "area": "settings",
+      "title": "Appearance on a Mac that controls another says when it could not save",
+      "body": "When this Mac controls Firstmate on another Mac and cannot save a change to its own appearance or panels, Settings now says why beside your choice and shows the look that is saved. Before, it showed the new choice as saved, and reopening the app brought back the old one.",
+      "noPicture": "The refusal beside the choice is the one Settings already shows; this change makes the controlling Mac's own save reach it.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

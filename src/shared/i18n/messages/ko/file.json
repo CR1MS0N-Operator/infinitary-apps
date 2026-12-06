@@ -8,5 +8,6 @@
   },
   "filePreparing": "준비 중",
   "fileReady": "준비됨",
-  "fileReadyAnnounce": "{name} 준비됨"
+  "fileReadyAnnounce": "{name} 준비됨",
+  "fileStaysOnComputer": "이 컴퓨터에 유지됨"
 }

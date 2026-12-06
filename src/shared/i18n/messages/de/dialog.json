@@ -8,5 +8,6 @@
   "dialogOnceClosedDetail": "Nutze sein Fenster. Wenn kein Fenster nach vorn kam, beendet es vielleicht noch seine Arbeit, und du kannst Infinitary hier öffnen, sobald es geschlossen ist.",
   "dialogOpenInDock": "Infinitary ist bereits geöffnet.",
   "dialogOpenInDockDetail": "Klick im Dock auf Infinitary, um sein Fenster zu zeigen.",
-  "dialogOpenOnceClosed": "Hier öffnen, sobald es geschlossen ist"
+  "dialogOpenOnceClosed": "Hier öffnen, sobald es geschlossen ist",
+  "dialogSandboxOffPackageDetail": "Die Sandbox hält Webseiten und Karten vom Rest deines Computers getrennt. Dieses System lässt Infinitary sie nicht einrichten, etwa in einem Container, deshalb läuft Infinitary ohne sie."
 }

@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "scope": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 4000
+    },
+    "rigor": {
+      "type": "string",
+      "enum": [
+        "quick",
+        "standard",
+        "reviewed"
+      ]
+    },
+    "requireChecks": {
+      "type": "boolean"
+    }
+  },
+  "additionalProperties": false
+}

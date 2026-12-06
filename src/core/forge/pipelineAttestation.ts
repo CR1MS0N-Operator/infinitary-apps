@@ -15,7 +15,12 @@ const ATTESTATION_CLOSING = " -->";
 /** no-mistakes' own escape: readable, but no longer the prefix its check scans for first. */
 const ESCAPED_PREFIX = "<!-- no-mistakes-pipeline-attestation\\:v1 ";
 
-/** The three steps the check requires, each completed from the review and live-proof records at `head`, whatever the care's name (INF-1876). */
+/**
+ * The three steps the check requires, each completed from the review and live-proof records at `head`, whatever the care's name (INF-1876).
+ * Every line is an HTML comment, so a pull request shows none of it (INF-9545, the captain: "just the hidden
+ * attestation ... is sufficient"). The checks find the signature's text anywhere in the description, so a
+ * comment still passes them; it stays outside the attestation comment, whose body they parse as JSON.
+ */
 export function pipelineAttestationSection(
   head: string,
   validation?: LiveValidationSummary,
@@ -35,10 +40,8 @@ export function pipelineAttestationSection(
       : {}),
   };
   return [
-    "## Pipeline",
-    NO_MISTAKES_SIGNATURE,
+    `<!-- ${NO_MISTAKES_SIGNATURE} -->`,
     `${NO_MISTAKES_ATTESTATION_PREFIX}${JSON.stringify(attestation)}${ATTESTATION_CLOSING}`,
-    "Infinitary checked this version: an independent review that also judged the documents, and live validation the review accepted.",
   ].join("\n\n");
 }
 

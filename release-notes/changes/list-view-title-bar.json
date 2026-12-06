@@ -1,0 +1,19 @@
+{
+  "entries": [
+    {
+      "id": "list-view-title-bar",
+      "kind": "improvement",
+      "area": "cards",
+      "title": "The card list has a title bar with a Put every card aside button",
+      "body": "The card list now shows a Waiting on you title bar at its top with a minus button in the top-right corner. Pressing it puts every card aside at once, matching ⌥⇧⌘M, so the center of the window clears to show your first mate.",
+      "picture": {
+        "dark": "list-view-title-bar-dark.webp",
+        "light": "list-view-title-bar-light.webp",
+        "alt": "The card list view showing four waiting cards beneath a Waiting on you title bar with a minus button at its top right."
+      },
+      "docsSite": ["cards-and-decisions"],
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

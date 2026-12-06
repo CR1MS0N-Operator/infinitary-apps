@@ -10,6 +10,7 @@ import {
   type PlacementSystem,
   placementFloorHold,
   publishedSystems,
+  ROOM_REJECTIONS,
   type WorkSystem,
 } from "@shared/placement";
 import {
@@ -97,6 +98,8 @@ export type PlacementCandidate = {
   tools: Readonly<Record<string, PlacementFact>>;
   /** Access to the particular project being evaluated, not merely a forge login. */
   projectAccess: PlacementFact;
+  /** The host whose sign-in this computer lacks for that project (`PlacementFacts.projectSignIn`). */
+  projectSignIn?: string;
   /** Known physical sharing group. No name/address/OS heuristic may supply this. */
   physicalComputerId: string | null;
   resources: ComputerResourceReading;
@@ -259,6 +262,13 @@ export function evaluatePlacement(input: {
       score: null,
     };
   });
+  // A name that is the whole key on one computer and only another model's
+  // own id on another names the key: the own-id computer is not serving
+  // the named model, so neither ranking nor a pick ever starts it there.
+  if (evaluations.some((candidate) => candidate.model?.named?.exact))
+    for (const candidate of evaluations)
+      if (candidate.model?.named?.served && !candidate.model.named.exact)
+        candidate.rejections.push("model-unavailable");
   // Preserve the best model preference among compatible, fresh computers BEFORE
   // looking at admission space. A busy requested model waits, never silently
   // downgrades to an idle computer. Stale/unknown/incompatible computers cannot win.
@@ -503,6 +513,35 @@ export function floorHold(candidates: readonly PlacementEvaluation[]): RouteResu
         a.preferenceRank - b.preferenceRank,
     );
   return held[0]?.result;
+}
+
+/**
+ * The computer a task no computer took waits on for its own sign-in where
+ * the project lives (INF-9012): one refused for that sign-in, and otherwise
+ * only for room, this computer first, then the first other in order.
+ * Undefined while a computer that needs no sign-in waits only for room,
+ * since that one takes the task with nothing from the captain.
+ */
+export function signInHold(
+  candidates: readonly PlacementCandidate[],
+  evaluations: readonly PlacementEvaluation[],
+): { computerId: string | null; host: string } | undefined {
+  const room = (reasons: readonly PlacementRejection[]) =>
+    reasons.every((reason) => ROOM_REJECTIONS.includes(reason));
+  const rows = evaluations.flatMap((row) => {
+    const host = candidates.find((each) => each.computerId === row.computerId)?.projectSignIn;
+    return row.rejections.length > 0 ? [{ row, host }] : [];
+  });
+  if (rows.some(({ row, host }) => !host && room(row.rejections))) return undefined;
+  const held = rows
+    .filter(
+      ({ row, host }) =>
+        host &&
+        row.rejections.includes("project-unavailable") &&
+        room(row.rejections.filter((reason) => reason !== "project-unavailable")),
+    )
+    .sort((a, b) => Number(a.row.computerId !== null) - Number(b.row.computerId !== null))[0];
+  return held?.host ? { computerId: held.row.computerId, host: held.host } : undefined;
 }
 
 function resourceRejection(reading: ComputerResourceReading): PlacementRejection | null {

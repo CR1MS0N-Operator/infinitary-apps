@@ -14,13 +14,13 @@ import {
   startRunAgent,
   stopRunAgent,
 } from "@core/helper/runAgent";
+import { userUnitsDir } from "@core/helper/serviceLifecycle";
 import { type RunInstance, windowsAccount } from "@core/helper/windowsTask";
 import { hostPlatform } from "@core/platform";
 import { runLabelOf } from "@shared/codeNames";
 import { settingFrom } from "@shared/envSettings";
 import type { BuildFlavor } from "@shared/userDataFolders";
 import { type MacStartReason, readMacStartReason } from "./macStartReason";
-import { userUnitsDir } from "./startAtBoot";
 import { carriedRunEnv, windowsSchtasks } from "./startAtBootContext";
 import type { WorkContext } from "./workContext";
 
@@ -135,7 +135,7 @@ export function commandStarter(options: {
     homeDir: homedir(),
     uid: process.getuid?.() ?? userInfo().uid,
     unitsDir: userUnitsDir(process.env, homedir()),
-    launcher: options.work.launcher,
+    launcher: options.work.personLauncher,
     env: options.packaged ? {} : { ...carriedRunEnv(process.env), ...options.work.backgroundEnv },
     ...manager,
   };

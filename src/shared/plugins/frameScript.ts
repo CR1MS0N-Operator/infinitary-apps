@@ -21,6 +21,7 @@ import { FRAME_LINK_SCRIPT } from "./frameLinkScript";
 import { FRAME_PICTURE_SCRIPT } from "./framePictureScript";
 import { FRAME_PRESS_SCRIPT } from "./framePressScript";
 import { FRAME_SOUND_SCRIPT } from "./frameSoundScript";
+import { FRAME_VISUAL_SCRIPT } from "./frameVisualScript";
 import { READ_VALUE_DECODER } from "./readTransfer";
 
 /**
@@ -203,6 +204,7 @@ export const FRAME_BRIDGE_SCRIPT = `(function () {
   var WRITTEN_MAX = ${CARD_WRITTEN_MAX};
   ${FRAME_ANNOTATION_SCRIPT}
   ${FRAME_FIND_SCRIPT}
+  ${FRAME_VISUAL_SCRIPT}
   var nextId = 1;
   var pending = {};
   var subscriptions = {};
@@ -218,7 +220,7 @@ export const FRAME_BRIDGE_SCRIPT = `(function () {
   var documentId = Date.now().toString(36) + Math.random().toString(36).slice(2);
   var capped = new WeakSet();
   var theme = document.documentElement.getAttribute("data-theme") || "dark";
-  var form = { on: false, locked: false, preview: false, fill: null, filling: false, applying: false, staged: {}, appliers: {}, waiting: {}, touched: {}, first: new WeakMap(), last: "", fields: new WeakMap(), current: null };
+  var form = { on: false, locked: false, fill: null, filling: false, applying: false, staged: {}, appliers: {}, waiting: {}, unshown: {}, touched: {}, first: new WeakMap(), last: "", steps: undefined, fields: new WeakMap(), current: null };
   var KEY_IN_TEXT = new RegExp(${JSON.stringify(`${TASK_KEY_IN_TEXT}|${KNOWLEDGE_ID_IN_TEXT}`)}, "g");
   var UNLINKED = "a, button, summary, input, select, option, textarea, script, style, svg, [role=button], [data-inf-action], [data-inf-draft], [contenteditable]";
   var ADDRESS_IN_TEXT = new RegExp(${JSON.stringify(URL_IN_TEXT)}, "gi");
@@ -466,7 +468,6 @@ ${FRAME_EXPAND_SCRIPT}${FRAME_SOUND_SCRIPT}
     } else if (data.type === "form") {
       form.fill = Array.isArray(data.fill) ? data.fill : null;
       form.locked = data.readOnly === true;
-      form.preview = data.preview === true;
       if (hold) hold.form = true;
       else if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", startForm);
       else startForm();
@@ -524,11 +525,28 @@ ${FRAME_EXPAND_SCRIPT}${FRAME_SOUND_SCRIPT}
       pressMove(data.key);
     } else if (data.type === "annotation") {
       if (data.document !== documentId) return;
+      // Point at turned on in visual mode (V) lights the part holding the moving end, after the rest below.
+      var pointFromVisual = visual.on && data.mode === true && !annotation.mode;
       annotation.enabled = true; annotation.mode = data.mode === true;
       annotation.queued = data.queued || []; annotation.current = data.current || null;
       paintAnnotations();
       if (data.focus) { window.getSelection()?.removeAllRanges(); document.body.tabIndex = -1; document.body.focus(); }
       else if (data.clear) window.getSelection()?.removeAllRanges();
+      if (pointFromVisual) visualToPart();
+    } else if (data.type === "visual") {
+      if (data.document !== documentId) return;
+      if (data.on === true) visualStart(data);
+      else if (data.leaveToCursor === true && visual.mode === "visual") visualLeaveToCursor();
+      else visualEnd(false, true);
+    } else if (data.type === "cursor-key") {
+      if (data.document !== documentId) return;
+      cursorKey(data);
+    } else if (data.type === "cursor-scroll") {
+      if (data.document !== documentId) return;
+      cursorScroll(data);
+    } else if (data.type === "cursor-question") {
+      if (data.document !== documentId) return;
+      cursorStepQuestion(data.step === -1 ? -1 : 1, data.fromButtons === true, data.top);
     } else if (data.type === "annotate-selection") {
       // The phone's own Annotate in the selection's menu: the words selected now open the popover with its comment ready.
       if (data.document === documentId) selectedAnnotation(true);
@@ -596,6 +614,8 @@ ${FRAME_EXPAND_SCRIPT}${FRAME_SOUND_SCRIPT}
     } else if (data.type === "activate") {
       activate();
     } else if (data.type === "markup") {
+      // A new revision ends visual mode, since the words it moved through are gone.
+      visualEnd(false, true);
       if (typeof data.html === "string") refreshMarkup(data.html);
     } else if (data.type === "theme") {
       theme = data.theme;
@@ -695,7 +715,60 @@ ${FRAME_EXPAND_SCRIPT}${FRAME_SOUND_SCRIPT}
   ).join(" ")}
 ${FRAME_PICTURE_SCRIPT}
 ${FRAME_PRESS_SCRIPT}
+  var pressed = { ends: [], x: 0, y: 0, mouse: false, drag: null };
+  function selectionEnds(selection) {
+    return [selection.anchorNode, selection.anchorOffset, selection.focusNode, selection.focusOffset];
+  }
+  function movedFromPress(event) {
+    return Math.hypot(event.clientX - pressed.x, event.clientY - pressed.y) > 4;
+  }
+  function selectionMoved(ends) {
+    return ends.some(function (end, at) { return end !== pressed.ends[at]; });
+  }
+  document.addEventListener("pointerdown", function (event) {
+    var mouse = event.pointerType === "mouse";
+    var drawing = mouse && event.isTrusted && event.button === 0 && caps.pictures && !event.target.closest?.(DRAWING_CONTROL)
+      ? outermostDrawing(event.target) : null;
+    pressed = {
+      ends: selectionEnds(getSelection()), x: event.clientX, y: event.clientY, mouse: mouse,
+      drag: isDiagram(drawing) ? { drawing: drawing, pointer: event.pointerId, range: null, backward: false } : null
+    };
+  }, true);
+  // Chromium can clear an SVG text selection when the mouse reaches a shape past the label.
+  // Keep the range while it is visible, and restore it before annotation reads the release.
+  document.addEventListener("pointermove", function (event) {
+    var drag = pressed.drag;
+    if (!drag || !event.isTrusted || event.pointerId !== drag.pointer || event.buttons !== 1) return;
+    var selection = getSelection();
+    if (selection.isCollapsed || !selectionMoved(selectionEnds(selection))) return;
+    var range = selection.getRangeAt(0);
+    if (!drag.drawing.contains(range.startContainer) || !drag.drawing.contains(range.endContainer)) {
+      drag.range = null;
+      return;
+    }
+    drag.range = range.cloneRange();
+    drag.backward = selection.anchorNode === range.endContainer && selection.anchorOffset === range.endOffset;
+  }, true);
+  document.addEventListener("pointercancel", function (event) {
+    if (event.isTrusted && pressed.drag?.pointer === event.pointerId) pressed.drag = null;
+  }, true);
+  document.addEventListener("pointerup", function (event) {
+    var drag = pressed.drag;
+    if (!drag || !event.isTrusted || event.pointerId !== drag.pointer) return;
+    pressed.drag = null;
+    var range = drag.range;
+    if (!range || range.collapsed || !movedFromPress(event) || !event.target.closest
+      || event.target.closest("text, foreignObject, " + DRAWING_CONTROL)
+      || outermostDrawing(event.target) !== drag.drawing) return;
+    var selection = getSelection();
+    if (!selection.isCollapsed || !drag.drawing.contains(range.startContainer) || !drag.drawing.contains(range.endContainer)) return;
+    var start = [range.startContainer, range.startOffset], end = [range.endContainer, range.endOffset];
+    selection.setBaseAndExtent(...(drag.backward ? end.concat(start) : start.concat(end)));
+  }, true);
   document.addEventListener("click", function (event) {
+    // Selection change notices are queued apart from a gesture; the click must read the ends in place.
+    // Only mouse travel counts: a held touch can move farther than this and still be a press.
+    var selecting = (pressed.mouse && movedFromPress(event)) || selectionMoved(selectionEnds(getSelection()));
     var target = event.target;
     var action = target && target.closest ? target.closest("[data-inf-action]") : null;
     if (action) {
@@ -754,6 +827,9 @@ ${FRAME_PRESS_SCRIPT}
     if (caps.pictures && !target.closest(DRAWING_CONTROL)) {
       var drawing = outermostDrawing(target);
       if (drawing && isDiagram(drawing)) {
+        // The browser sends a drag's release to the drawing both ends sit in as a click: words that press selected stay, and nothing opens.
+        // Words selected before it do not count.
+        if (selecting && String(getSelection())) return;
         openDrawing(drawing);
         return;
       }
@@ -777,6 +853,7 @@ ${FRAME_FORM_SCRIPT}
       resizeQueued = false;
       capFigures();
       if (!document.body) return;
+      refreshSteps();
       var height = document.body.getBoundingClientRect().height;
       var width = document.documentElement.clientWidth;
       var read = reading(height, width);
@@ -842,6 +919,7 @@ ${FRAME_KEYBOARD_SCRIPT}
   }, true);
   document.addEventListener("scroll", leaveKey, true);
   new ResizeObserver(resize).observe(document.documentElement);
+  window.addEventListener("resize", resize);
   window.addEventListener("load", resize);
   ["click", "focusin", "input", "keydown"].forEach(function (type) {
     document.addEventListener(type, function () { post({ type: "interaction" }); }, true);
@@ -866,10 +944,12 @@ ${FRAME_KEYBOARD_SCRIPT}
   window.addEventListener("pointerdown", function () {
     host.postMessage({ fm: VERSION, type: "pressed", document: documentId }, "*");
   }, true);
-  window.addEventListener("keydown", function (event) {
+  // Visual mode's key listener, ahead of this one, says the press itself (FRAME_VISUAL_SCRIPT).
+  function framePressed(event) {
     if (apply(repeatOf, event, [])) return;
     host.postMessage({ fm: VERSION, type: "pressed", document: documentId }, "*");
-  }, true);
+  }
+  window.addEventListener("keydown", framePressed, true);
   post({ type: "ready", reuseReads: true });
 })();`;
 
@@ -878,4 +958,4 @@ ${FRAME_KEYBOARD_SCRIPT}
  * to the script moves it: re-pin it in the same change, or
  * frameBridgeHash.test.ts fails and every frame's CSP blocks the script.
  */
-export const FRAME_BRIDGE_SHA256 = "sha256-sQueN3A9RrN3fh+p8Ldn9v2FusrHCKSJtpTgDtY8CdY=";
+export const FRAME_BRIDGE_SHA256 = "sha256-hnpsu823Gnaom6oi7E72r5VVyngMWa7TbNS7Uug+NnM=";

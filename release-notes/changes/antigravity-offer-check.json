@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "antigravity-offer-check",
+      "kind": "improvement",
+      "area": "subscriptions",
+      "title": "New Gemini models in your Google AI plan show up on their own",
+      "body": "Infinitary now asks Antigravity which Gemini models your plan offers when it starts, every few hours and when you open Intelligence in Settings, without sending a message. A model Google adds to your plan appears in Not in use with the new mark, and your levels stay as they are.",
+      "noPicture": "No view changes: a newly offered model appears in the Models list as any new model does.",
+      "docsSite": ["subscriptions-and-quota"],
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

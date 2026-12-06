@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "model-lists-one-schedule",
+      "kind": "improvement",
+      "area": "subscriptions",
+      "title": "New models show up without a restart",
+      "body": "When a provider starts offering one of your accounts a new model, it now shows in Models within about four hours, soon after your plan changes, or when you open Intelligence. Claude accounts are checked as often as the others. A check sends no prompt, so it uses none of your allowance.",
+      "noPicture": "Nothing on screen changes: the new model appears in the Models list that already exists, only sooner.",
+      "docsSite": ["subscriptions-and-quota"],
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

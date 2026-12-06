@@ -1,0 +1,18 @@
+{
+  "entries": [
+    {
+      "id": "card-refused-link-notice",
+      "kind": "fix",
+      "area": "cards",
+      "title": "Refused card links now show the address with a Copy button",
+      "body": "When you click a link in a card that Infinitary will not open, such as a plain HTTP address on a private network, the card now shows a short notice naming the address with Copy and Dismiss buttons instead of doing nothing.",
+      "picture": {
+        "dark": "card-refused-link-notice-dark.png",
+        "light": "card-refused-link-notice-light.png",
+        "alt": "A note card showing the refused-link notice with a private-network HTTP address, a Copy button, and a Dismiss button"
+      },
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

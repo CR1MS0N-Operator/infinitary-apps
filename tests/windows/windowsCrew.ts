@@ -22,6 +22,11 @@ export const WINDOWS_CREW_STEPS = [
   { id: "test-file", command: "pnpm exec node --test test/sum.test.mjs" },
   { id: "build", command: "pnpm build" },
   { id: "task-command", command: "infinitary-stops-axi" },
+  {
+    id: "powershell-task-command",
+    command:
+      "powershell.exe -NoProfile -NonInteractive -Command 'infinitary-stops-axi; if (-not $?) { exit 1 }'",
+  },
 ] as const;
 
 export const stepMark = (id: string) => `WINDOWS-STEP-${id}`;

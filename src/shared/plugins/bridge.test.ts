@@ -194,4 +194,38 @@ describe("the demo message", () => {
       expect(frameMessageSchema.safeParse(broken).success).toBe(false);
     }
   });
+
+  // INF-9440: visual-moved carries only the box and closed cursor/option/focus facts, never words.
+  it("accepts visual-moved with closed cursor mode, option count, field and focus facts, and rejects malformed ones", () => {
+    const moved = {
+      fm: 2,
+      type: "visual-moved",
+      document: "doc-1",
+      top: 42,
+      height: 18,
+      mode: "cursor",
+      options: 3,
+      field: false,
+      focus: "card",
+    };
+    expect(frameMessageSchema.safeParse(moved).success).toBe(true);
+    expect(
+      frameMessageSchema.safeParse({
+        fm: 2,
+        type: "visual-moved",
+        document: "doc-1",
+        top: 0,
+        height: 16,
+      }).success,
+    ).toBe(true);
+    for (const broken of [
+      { ...moved, mode: "other" },
+      { ...moved, options: 10 },
+      { ...moved, options: -1 },
+      { ...moved, focus: "anywhere" },
+      { ...moved, top: -1 },
+    ]) {
+      expect(frameMessageSchema.safeParse(broken).success).toBe(false);
+    }
+  });
 });

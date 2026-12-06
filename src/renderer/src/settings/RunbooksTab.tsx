@@ -1,7 +1,13 @@
 import { formatList } from "@shared/i18n/format";
 import * as m from "@shared/i18n/messages.generated";
 import type { RunbookView } from "@shared/runbooks";
-import { RUNBOOK_EXAMPLES, RUNBOOK_VIEW_NOTE } from "@shared/runbookWords";
+import {
+  RUNBOOK_VIEW_NOTE,
+  runbookDescription,
+  runbookExamples,
+  runbookName,
+  runbookPanelTitles,
+} from "@shared/runbookWords";
 import { useEffect, useState } from "react";
 import { useCommandKeys } from "../app/keyHints";
 import { useShellStore } from "../app/store";
@@ -33,51 +39,54 @@ export function RunbooksTab() {
       setOpening(null);
     }
   };
-  const row = (book: RunbookView) => (
-    <SettingRow
-      key={book.id}
-      id={`runbook-${book.id}`}
-      title={book.name}
-      description={book.description}
-      detail={
-        book.panels?.length ? (
-          <span data-runbook-panels="">
-            {m.settingsRunbooksPanels({
-              panels: formatList(book.panels.map((panel) => panel.title)),
-            })}
-          </span>
-        ) : undefined
-      }
-      error={book.error}
-      control={
-        book.error ? null : (
-          <div style={{ display: "flex", alignItems: "center", gap: ROW_GAP }}>
-            {book.source === "builtin" && !remote && (
-              <Button
-                size="sm"
-                variant="secondary"
-                note={RUNBOOK_VIEW_NOTE}
-                aria-label={m.settingsRunbooksViewLabel({ name: book.name })}
-                pending={opening === book.id}
-                disabled={opening !== null}
-                onClick={() => void open(book.id)}
-              >
-                {m.settingsRunbooksView()}
-              </Button>
-            )}
-            <Switch
-              aria-label={book.name}
-              checked={book.enabled}
-              disabled={saved.saving}
-              onChange={(enabled) =>
-                void saved.save(() => window.infinitary.settings.setRunbook(book.id, enabled))
-              }
-            />
-          </div>
-        )
-      }
-    />
-  );
+  const row = (book: RunbookView) => {
+    const name = runbookName(book);
+    return (
+      <SettingRow
+        key={book.id}
+        id={`runbook-${book.id}`}
+        title={name}
+        description={runbookDescription(book)}
+        detail={
+          book.panels?.length ? (
+            <span data-runbook-panels="">
+              {m.settingsRunbooksPanels({
+                panels: formatList(runbookPanelTitles(book)),
+              })}
+            </span>
+          ) : undefined
+        }
+        error={book.error}
+        control={
+          book.error ? null : (
+            <div style={{ display: "flex", alignItems: "center", gap: ROW_GAP }}>
+              {book.source === "builtin" && !remote && (
+                <Button
+                  size="sm"
+                  variant="secondary"
+                  note={RUNBOOK_VIEW_NOTE}
+                  aria-label={m.settingsRunbooksViewLabel({ name })}
+                  pending={opening === book.id}
+                  disabled={opening !== null}
+                  onClick={() => void open(book.id)}
+                >
+                  {m.settingsRunbooksView()}
+                </Button>
+              )}
+              <Switch
+                aria-label={name}
+                checked={book.enabled}
+                disabled={saved.saving}
+                onChange={(enabled) =>
+                  void saved.save(() => window.infinitary.settings.setRunbook(book.id, enabled))
+                }
+              />
+            </div>
+          )
+        }
+      />
+    );
+  };
   const builtins = (saved.value ?? []).filter((book) => book.source === "builtin");
   const yours = (saved.value ?? []).filter((book) => book.source !== "builtin");
   return (
@@ -144,7 +153,7 @@ export function RunbooksTab() {
               gap: ROW_GAP,
             }}
           >
-            {RUNBOOK_EXAMPLES.map((example) => (
+            {runbookExamples().map((example) => (
               <li key={example}>“{example}”</li>
             ))}
           </ul>

@@ -5,7 +5,7 @@ import type {
   CardObservationSource,
   CardThread,
 } from "@shared/cards";
-import { cardWord, mergeEffectOf } from "@shared/cards";
+import { cardWord, mergeEffectOf, onStage } from "@shared/cards";
 import * as m from "@shared/i18n/messages.generated";
 import type { CardEvidence } from "./cardEvidence";
 import type { CardAuthorRef, CardServiceHost, CloseOut } from "./cardStackTypes";
@@ -140,9 +140,20 @@ export class CardRelease {
           answer,
         }),
       );
-    } else return moved;
+    } else {
+      if (wrote) this.recommendAgain(card);
+      return moved;
+    }
     this.stage.release(card, "shown");
+    // Only now does `shown` read this version, so its picks follow it here,
+    // a returned card's included.
+    this.recommendAgain(card);
     return true;
+  }
+
+  /** A crewmate's card revised on the stage: Recommend defaults' untouched picks follow it. */
+  private recommendAgain(card: Card): void {
+    if (card.author === "crewmate") this.host.recommendAgain?.(card);
   }
 
   private broadcastReleased(released: readonly string[]): void {
@@ -203,7 +214,37 @@ export class CardRelease {
       ...(returned ? { returned } : {}),
       ...(before ? { heldFor: before } : {}),
     });
+    // Only a first arrival in a running app is chosen: a card back after the
+    // captain's reply is theirs to answer, whatever the setting, and a card
+    // released at boot reaches the stage before the supervisor
+    // that would resolve it exists and its crewmate's process is gone
+    // (docs/fleet.md, "Decision cards").
+    if (!returned && reason !== "restart") this.host.chooseAutomatically?.(shown);
     return true;
+  }
+
+  /**
+   * A card was shown (`show-card`): a crewmate's write that waits for its
+   * close-out reaches the stage now, run as the per-card idle close-out so
+   * its revision lines reach the thread too. That is a new card held off the
+   * stage (INF-8284: a crewmate that raises a card mid-turn may not close out
+   * for a long time), or a crewmate's edit of a card already on the stage
+   * that the stage still draws at its earlier version (the captain's choice
+   * on INF-8285's review, so a mid-turn step revised in place shows). A
+   * story note still waits for its merge. A card on the stage in a wait of
+   * its own - one the captain replied under, a reworked merge card among
+   * them - keeps waiting for its crewmate's turn end (INF-926, INF-797).
+   */
+  shown(cardId: string): void {
+    const card = this.cards.get(cardId);
+    if (card?.author !== "crewmate") return;
+    const held = onStage(card)
+      ? card.awaiting === undefined && this.stage.of(card).shown !== undefined
+      : card.awaiting === "close-out";
+    if (!held) return;
+    const released: string[] = [];
+    this.releaseWrites(card, "idle", released);
+    this.broadcastReleased(released);
   }
 
   /** Keep a reworked merge card off the stage for what holds it. */

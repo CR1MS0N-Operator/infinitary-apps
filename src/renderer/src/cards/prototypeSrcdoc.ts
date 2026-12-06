@@ -152,13 +152,15 @@ export const CARD_INSET_STYLE = `
 `;
 
 /**
- * A merge card's after-merge strip (`afterMergeStrip.ts`; design skill
- * ResponseCard, "After merging"): a panel leading the body, the captain's
- * lead alone in the warning color, each step's title in the body's
- * strongest color and its lines beneath in the body's own.
+ * A card's after-merge strip (`afterMergeStrip.ts`; design skill
+ * ResponseCard, "After merging"): a panel ending a merge card's body, or
+ * leading the body of a card that merges nothing, the captain's lead alone
+ * in the warning color, each step's title in the body's strongest color and
+ * its lines beneath in the body's own.
  */
 export const AFTER_MERGE_STYLE = `
   [data-inf-after-merge] { margin: 0 0 var(--space-3); padding: var(--space-2) var(--space-3); color: var(--fg-2); }
+  [data-inf-after-merge="end"] { margin: var(--space-3) 0 0; }
   [data-inf-after-merge] p { margin: 0; }
   [data-inf-after-merge] section + section { margin-top: var(--space-2); }
   [data-inf-after-merge-lead] { color: var(--fg-1); }

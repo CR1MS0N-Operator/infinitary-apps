@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "check-changed-batch-base",
+      "reason": "Developer-only pre-push check: pnpm check:changed measures a branch rebuilt on a batch or practice version from that version, as the branch check does; nothing in the app changes."
+    }
+  ]
+}

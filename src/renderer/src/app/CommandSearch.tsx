@@ -1,23 +1,33 @@
 import * as m from "@shared/i18n/messages.generated";
 import type React from "react";
-import { Fragment, useEffect, useId, useLayoutEffect, useRef, useState } from "react";
+import {
+  Fragment,
+  useEffect,
+  useId,
+  useLayoutEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from "react";
+import { cardTaskOf } from "../cards/cardTask";
+import { taskKeyIndex } from "../cards/taskLinks";
 import { crewOrbit } from "../character/crew/crewSignal";
 import { Input, KeyCap } from "../design";
 import { thisDesktop } from "../design/core/desktop";
 import { useInstalledKeymap } from "../design/core/installedKeys";
 import { usePopoverPresence } from "../design/motion";
-import { commandRows, stepSelection } from "./commandRows";
+import {
+  type CardSearchRow,
+  cardSearchRefusal,
+  cardSearchRows,
+  searchableCard,
+} from "./cardSearchRows";
+import { cardStageUnreadSnapshot, subscribeCardStage } from "./cardStage";
+import { type CommandRow, commandRows, selectedSearchIndex, stepSelection } from "./commandRows";
+import { useProjectFocus } from "./projectFocus";
 import { closeCommandSearch, runWindowCommand, windowCommandRefusal } from "./shellCommands";
 import { useShellStore } from "./store";
 
-/**
- * Command search (docs/keyboard.md; design skill
- * `components/core/CommandSearch.prompt.md`): the window's commands by name
- * over the whole window, opened by its key from wherever focus is. Arrows
- * choose, Enter runs the chosen command when it can run, Escape closes it
- * alone and gives focus back. A command that cannot run now stays on the
- * list and says why; choosing it does nothing.
- */
 export function CommandSearch() {
   const open = useShellStore((s) => s.commandSearchOpen);
   const panel = useRef<HTMLDivElement>(null);
@@ -49,6 +59,10 @@ export function CommandSearch() {
 
 const NO_TRIGGER = { current: null };
 
+function rowIdentity(row: CommandRow | CardSearchRow): string {
+  return "cardId" in row ? `card:${row.cardId}` : `command:${row.id}`;
+}
+
 function SearchPanel({
   panel,
   open,
@@ -57,41 +71,68 @@ function SearchPanel({
   open: boolean;
 }) {
   const [query, setQuery] = useState("");
-  const [selected, setSelected] = useState(0);
+  const [selected, setSelected] = useState<string | null>(null);
   // The window as it would stand once search closes: every row is read
   // again whenever the shell changes, so a reason never goes stale.
   const shell = useShellStore();
+  // Reveal can change New's availability without changing the shell selection.
+  useSyncExternalStore(subscribeCardStage, cardStageUnreadSnapshot);
   const { bindings, panels } = useInstalledKeymap();
-  const rows = commandRows(
-    query,
-    (id) => windowCommandRefusal(id, { ...shell, commandSearchOpen: false }),
-    bindings,
-    { devices: shell.devicesShown, secrets: shell.secretsShown },
-    panels,
-    thisDesktop().keys,
-    // The crew's pages are project groups while the crew animation is grouped by project.
-    crewOrbit().byProject
-      ? { "computers.previous": m.crewPreviousProjects(), "computers.next": m.crewNextProjects() }
-      : {},
-  );
-  const at = rows.length === 0 ? -1 : Math.min(selected, rows.length - 1);
+  const cardsOnly = shell.commandSearchCardsOnly;
+  const opening = open ? (cardsOnly ? "cards" : "mixed") : null;
+  const [previousOpening, setPreviousOpening] = useState(opening);
+  if (opening !== previousOpening) {
+    setPreviousOpening(opening);
+    if (opening !== null) {
+      setQuery("");
+      setSelected(null);
+    }
+  }
+  const includeCards = cardsOnly || query.trim() !== "";
+  const { projectNames } = useProjectFocus();
+  useEffect(() => (open && includeCards ? taskKeyIndex.hold() : undefined), [open, includeCards]);
+  useSyncExternalStore(taskKeyIndex.subscribe, taskKeyIndex.version, taskKeyIndex.version);
+
+  const commands = cardsOnly
+    ? []
+    : commandRows(
+        query,
+        (id) => windowCommandRefusal(id, { ...shell, commandSearchOpen: false }),
+        bindings,
+        { devices: shell.devicesShown, secrets: shell.secretsShown },
+        panels,
+        thisDesktop().keys,
+        // The crew's pages are project groups while the crew animation is grouped by project.
+        crewOrbit().byProject
+          ? {
+              "computers.previous": m.crewPreviousProjects(),
+              "computers.next": m.crewNextProjects(),
+            }
+          : {},
+      );
+  const cards = includeCards
+    ? cardSearchRows(shell, query, (card) => {
+        const task = cardTaskOf(card);
+        return task ? { project: projectNames.get(task.projectId), key: task.key } : {};
+      })
+    : [];
+  const rows = [...commands, ...cards];
+  const label = cardsOnly ? m.shellCardSearchLabel() : m.shellCommandSearchLabel();
+  const first = rows[0] ? rowIdentity(rows[0]) : null;
+  const at = selectedSearchIndex(rows.map(rowIdentity), selected);
   const chosen = at >= 0 ? rows[at] : undefined;
   const listId = useId();
   const optionId = (index: number) => `${listId}-${index}`;
   const field = useRef<HTMLDivElement>(null);
 
-  // Each opening starts afresh with the caret in the field, also when it
-  // opens again while its last closing is still fading out: the panel takes
-  // focus again once its presence has let it (`usePopoverPresence`, whose
-  // layout effect runs after this one's).
-  useLayoutEffect(() => {
-    if (!open) return;
-    setQuery("");
-    setSelected(0);
-  }, [open]);
   useEffect(() => {
-    if (open) field.current?.querySelector("input")?.focus({ preventScroll: true });
-  }, [open]);
+    if (opening !== null) field.current?.querySelector("input")?.focus({ preventScroll: true });
+  }, [opening]);
+
+  // Pin the first result once it is drawn so later board updates cannot retarget Enter.
+  useLayoutEffect(() => {
+    if (opening !== null && selected === null && first !== null) setSelected(first);
+  }, [opening, first, selected]);
 
   // Search is modal: while it is open the caret stays in its field. Focus a
   // page takes after it opened - a frame answering an earlier way back, say
@@ -111,12 +152,20 @@ function SearchPanel({
     return () => own?.removeEventListener("focusout", keep);
   }, [open, panel]);
 
-  // Runs a row when it can run: search closes and gives focus back first.
   const choose = (index: number) => {
     const row = rows[index];
-    if (!row || row.refusal !== null) return;
-    closeCommandSearch();
-    runWindowCommand(row.id, "command-search");
+    if (!row) return;
+    if ("cardId" in row) {
+      const now = useShellStore.getState();
+      const card = now.cards.find((candidate) => candidate.id === row.cardId);
+      if (!card || !searchableCard(card) || cardSearchRefusal(card, now.thisMac) !== null) return;
+      closeCommandSearch();
+      if (now.focusCard(card.id) && now.view !== "home") now.setView("home");
+    } else {
+      if (row.refusal !== null) return;
+      closeCommandSearch();
+      runWindowCommand(row.id, "command-search");
+    }
   };
   const latest = useRef({ rows, at, choose });
   latest.current = { rows, at, choose };
@@ -139,13 +188,11 @@ function SearchPanel({
           // From the selection as it stands, never as it was last drawn, so
           // two presses that arrive between draws move it twice.
           const step = event.key === "ArrowDown" ? 1 : -1;
-          setSelected((current) =>
-            stepSelection(
-              list.length,
-              list.length === 0 ? -1 : Math.min(current, list.length - 1),
-              step,
-            ),
-          );
+          setSelected((current) => {
+            const from = list.findIndex((row) => rowIdentity(row) === current);
+            const next = list[stepSelection(list.length, from, step)];
+            return next ? rowIdentity(next) : null;
+          });
           break;
         }
         case "Enter":
@@ -173,7 +220,7 @@ function SearchPanel({
       ref={panel}
       role="dialog"
       aria-modal="true"
-      aria-label={m.shellCommandSearchLabel()}
+      aria-label={label}
       data-command-search=""
       style={{
         position: "absolute",
@@ -199,25 +246,25 @@ function SearchPanel({
         <Input
           size="lg"
           role="combobox"
-          aria-label={m.shellCommandSearchLabel()}
+          aria-label={label}
           aria-expanded="true"
           aria-controls={listId}
           aria-autocomplete="list"
           aria-activedescendant={at >= 0 ? optionId(at) : undefined}
-          placeholder={m.shellCommandSearchLabel()}
+          placeholder={label}
           autoComplete="off"
           spellCheck={false}
           value={query}
           onChange={(event) => {
             setQuery(event.currentTarget.value);
-            setSelected(0);
+            setSelected(null);
           }}
         />
       </div>
       <div
         id={listId}
         role="listbox"
-        aria-label={m.shellCommandSearchList()}
+        aria-label={cardsOnly ? m.shellCardSearchGroup() : m.shellCommandSearchList()}
         style={{
           display: "flex",
           flexDirection: "column",
@@ -226,79 +273,107 @@ function SearchPanel({
           overflowY: "auto",
         }}
       >
-        {rows.map((row, index) => (
-          <Fragment key={row.id}>
-            {row.panel !== undefined && row.panel !== rows[index - 1]?.panel && (
-              // A panel's commands sit under its title, which is never a row.
-              <div
-                role="presentation"
-                data-command-panel={row.panel}
-                style={{
-                  padding: "var(--space-2) var(--space-3) 0",
-                  fontSize: "var(--text-xs)",
-                  fontWeight: 500,
-                  letterSpacing: "var(--tracking-label)",
-                  textTransform: "uppercase",
-                  color: "var(--fg-3)",
-                }}
-              >
-                {row.panel}
-              </div>
-            )}
-            {/* The field keeps focus and names the chosen row (aria-activedescendant). */}
-            {/* biome-ignore lint/a11y/useKeyWithClickEvents: the field's own keys choose and run rows */}
-            <div
-              id={optionId(index)}
-              role="option"
-              tabIndex={-1}
-              aria-selected={index === at}
-              aria-disabled={row.refusal !== null || undefined}
-              aria-label={row.panel === undefined ? undefined : `${row.panel}: ${row.label}`}
-              data-command={row.id}
-              onPointerMove={() => {
-                if (index !== at) setSelected(index);
-              }}
-              onPointerDown={(event) => event.preventDefault()}
-              onClick={() => choose(index)}
-              style={{
-                display: "flex",
-                alignItems: "center",
-                gap: "var(--space-3)",
-                padding: "var(--space-1) var(--space-3)",
-                minHeight: "calc(var(--space-6) + var(--space-1))",
-                boxSizing: "border-box",
-                borderRadius: "var(--radius-m)",
-                background: index === at ? "var(--accent-dim)" : "transparent",
-                cursor: row.refusal === null ? "pointer" : "default",
-              }}
-            >
-              <span style={{ flex: 1, minWidth: 0, display: "flex", flexDirection: "column" }}>
-                <span
+        {rows.map((row, index) => {
+          const card = "cardId" in row ? row : undefined;
+          const command = "id" in row ? row : undefined;
+          const previous = rows[index - 1];
+          const previousPanel = previous && "panel" in previous ? previous.panel : undefined;
+          const heading = card
+            ? index === commands.length
+              ? m.shellCardSearchGroup()
+              : undefined
+            : command?.panel !== previousPanel
+              ? command?.panel
+              : undefined;
+          return (
+            <Fragment key={rowIdentity(row)}>
+              {heading !== undefined && (
+                <div
+                  role="presentation"
+                  data-command-panel={command?.panel}
+                  data-command-cards={card ? "" : undefined}
                   style={{
-                    fontSize: "var(--text-base)",
-                    color:
-                      row.refusal !== null
-                        ? "var(--fg-3)"
-                        : index === at
-                          ? "var(--fg-1)"
-                          : "var(--fg-2)",
+                    padding: "var(--space-2) var(--space-3) 0",
+                    fontSize: "var(--text-xs)",
+                    fontWeight: 500,
+                    letterSpacing: "var(--tracking-label)",
+                    textTransform: "uppercase",
+                    color: "var(--fg-3)",
                   }}
                 >
-                  {row.label}
-                </span>
-                {row.refusal !== null && (
+                  {heading}
+                </div>
+              )}
+              {/* The field keeps focus and names the chosen row (aria-activedescendant). */}
+              {/* biome-ignore lint/a11y/useKeyWithClickEvents: the field's own keys choose and run rows */}
+              <div
+                id={optionId(index)}
+                role="option"
+                tabIndex={-1}
+                aria-selected={index === at}
+                aria-disabled={row.refusal !== null || undefined}
+                aria-label={
+                  command?.panel === undefined ? undefined : `${command.panel}: ${row.label}`
+                }
+                data-command={command?.id}
+                data-command-card={card?.cardId}
+                onPointerMove={() => {
+                  if (index !== at) setSelected(rowIdentity(row));
+                }}
+                onPointerDown={(event) => event.preventDefault()}
+                onClick={() => choose(index)}
+                style={{
+                  display: "flex",
+                  alignItems: "center",
+                  gap: "var(--space-3)",
+                  padding: "var(--space-1) var(--space-3)",
+                  minHeight: "calc(var(--space-6) + var(--space-1))",
+                  boxSizing: "border-box",
+                  borderRadius: "var(--radius-m)",
+                  background: index === at ? "var(--accent-dim)" : "transparent",
+                  cursor: row.refusal === null ? "pointer" : "default",
+                }}
+              >
+                <span style={{ flex: 1, minWidth: 0, display: "flex", flexDirection: "column" }}>
                   <span
-                    data-command-refusal=""
-                    style={{ fontSize: "var(--text-sm)", color: "var(--fg-3)" }}
+                    style={{
+                      fontSize: "var(--text-base)",
+                      overflowWrap: "anywhere",
+                      color:
+                        row.refusal !== null
+                          ? "var(--fg-3)"
+                          : index === at
+                            ? "var(--fg-1)"
+                            : "var(--fg-2)",
+                    }}
                   >
-                    {row.refusal}
+                    {row.label}
                   </span>
-                )}
-              </span>
-              {row.keys && <KeyCap>{row.keys}</KeyCap>}
-            </div>
-          </Fragment>
-        ))}
+                  {card && (
+                    <span
+                      style={{
+                        fontSize: "var(--text-sm)",
+                        color: "var(--fg-3)",
+                        overflowWrap: "anywhere",
+                      }}
+                    >
+                      {card.context}
+                    </span>
+                  )}
+                  {row.refusal !== null && (
+                    <span
+                      data-command-refusal=""
+                      style={{ fontSize: "var(--text-sm)", color: "var(--fg-3)" }}
+                    >
+                      {row.refusal}
+                    </span>
+                  )}
+                </span>
+                {command?.keys && <KeyCap>{command.keys}</KeyCap>}
+              </div>
+            </Fragment>
+          );
+        })}
         {rows.length === 0 && (
           <p
             role="status"

@@ -126,23 +126,25 @@ extension PhoneCardPane {
             }
     }
 
-    /// The Mac's count of the picks, as a stepper through a decision's questions (docs/keyboard.md, "Moving between a
+    /// The Mac's count of the picks, as a stepper through the frame's reachable questions (docs/keyboard.md, "Moving between a
     /// card's questions"; design skill ResponseCard footer rule): a tap on the count goes to the next question with no
     /// answer, and from two questions on an arrow before it goes to the previous question and one after it to the next.
     /// A step brings the question into view and marks it; ⌘J and ⇧⌘J from a keyboard also give it focus, so the body's own
-    /// keys answer it. A playable preview's count reads as its settings and steps nowhere.
+    /// keys answer it. The count reads in a decision's words on every card, a preview's staged setting counting as picked.
     @ViewBuilder func answersCount(_ count: Int) -> some View {
         // As the Mac counts: picks a person made, the required questions still waiting, and those left to their Default (INF-4425).
         let answered = Int(host.reading["answered"].numeric ?? 0)
         let picked = host.reading["answers"].list.filter { !$0["skipped"].flag && (!$0["values"].list.isEmpty || $0["written"].text != nil) }.count
-        let words = PhoneCardWords.answersLine(answered: host.preview ? answered : picked, of: count,
+        let words = PhoneCardWords.answersLine(answered: picked, of: count,
                                                changed: Int(host.reading["changed"].numeric ?? 0), toAnswer: max(0, count - answered),
-                                               defaults: Int(host.reading["defaults"].numeric ?? 0), preview: host.preview)
-        if host.preview {
+                                               defaults: Int(host.reading["defaults"].numeric ?? 0))
+        let steps = Int(host.reading["steps"].numeric ?? 0)
+        if steps == 0 {
             Text(words).font(PhoneFont.mono).foregroundStyle(PhoneTheme.secondary)
+                .accessibilityIdentifier("card-answers")
         } else {
             HStack(spacing: 0) {
-                if count > 1 {
+                if steps > 1 {
                     questionArrow(PhoneMessages.uiCardPreviousQuestion(), symbol: "chevron.backward", id: "card-question-previous") {
                         stepQuestion(-1, unpicked: false, keyboard: false)
                     }
@@ -154,7 +156,7 @@ extension PhoneCardPane {
                 .buttonStyle(.plain)
                 .accessibilityHint(PhoneMessages.commandCardsUnansweredQuestion())
                 .accessibilityIdentifier("card-answers")
-                if count > 1 {
+                if steps > 1 {
                     questionArrow(PhoneMessages.uiCardNextQuestion(), symbol: "chevron.forward", id: "card-question-next") {
                         stepQuestion(1, unpicked: false, keyboard: false)
                     }
@@ -199,19 +201,7 @@ extension PhoneCardPane {
                 PhoneQueuedNotes(notes: notes, disabled: host.changing, onEdit: editNote,
                                  onRemove: { note in notes.removeAll { PhoneCardNotes.same($0, note) } }, failures: noteFailures)
             }
-            if !photos.isEmpty {
-                ScrollView(.horizontal) {
-                    HStack {
-                        ForEach(photos) { photo in
-                            Button { photos.removeAll { $0.id == photo.id } } label: {
-                                Image(uiImage: photo.image).resizable().scaledToFill()
-                                    .frame(width: 44, height: 44).clipped()
-                                    .overlay(alignment: .topTrailing) { Image(systemName: "xmark.circle.fill").foregroundStyle(PhoneTheme.text, PhoneTheme.surface) }
-                            }.accessibilityLabel(PhoneMessages.phoneCommonRemovePhoto()).accessibilityIdentifier("reply-photo-chip")
-                        }
-                    }
-                }
-            }
+            if !photos.isEmpty { PhonePhotoChips(photos: $photos, identifier: "reply-photo-chip") }
             HStack(alignment: .bottom, spacing: 0) {
                 // INF-3296's phone piece: Point at, at the field's leading edge as on the Mac; while it is on, a tap on a
                 // part of the body opens its note. Words selected in the body offer Annotate in their menu either way.
@@ -244,7 +234,8 @@ extension PhoneCardPane {
                 } label: {
                     Label(PhoneMessages.phoneCardsAddPhotos(), systemImage: "photo").labelStyle(.iconOnly).frame(minWidth: 44, minHeight: 44).contentShape(Rectangle())
                 }
-                .disabled(photos.count >= PhoneLimits.images || host.changing).accessibilityIdentifier("reply-photos")
+                .disabled(!PhonePictureBudget.hasRoom(held: photos.map(\.data.count), sets: session.homeTakesPictureSets) || host.changing)
+                .accessibilityIdentifier("reply-photos")
                 TextField(PhoneCardWords.replyHint, text: $reply, axis: .vertical).lineLimit(messageContext.pencilRoom ? 4...5 : 1...5)
                     .padding(.vertical, PhoneTheme.space2).frame(minHeight: 44)
                     .focused($replyFocus, equals: side).accessibilityIdentifier("card-reply")

@@ -5,10 +5,8 @@ import {
   sentFilesOf,
   sentPicturesOf,
 } from "@shared/attachments";
-import { type CardFile, cardFileSchema } from "@shared/cardFiles";
 import { type CardNote, cardNotesSchema } from "@shared/cardNotes";
 import { withPictureSizes } from "@shared/cardPictureSizes";
-import { cardReadsSchema, cardViewsSchema } from "@shared/cardReads";
 import {
   CARD_CAPTURE_VERSION,
   type Card,
@@ -31,8 +29,6 @@ import {
   cardSchema,
   cardWord,
   isMergeDecision,
-  type LiveAttachment,
-  liveAttachmentSchema,
   mergeEffectOf,
   oneMergeEffect,
   type PastCard,
@@ -47,12 +43,12 @@ import { SOURCE_LANGUAGE } from "@shared/i18n/languages";
 import { heldMerges } from "@shared/mergeHeld";
 import { pastCardEndingWords } from "@shared/pastCard";
 import { type KeptPutOff, keptPutOffSchema } from "@shared/putOff";
-import { type RiskAssessment, riskAssessmentSchema } from "@shared/risk";
 import type { TaskCardRow } from "@shared/tasks";
 import { THROUGH_THE_COMMAND, type Through } from "@shared/through";
 import { z } from "zod";
 import { throughNow } from "../askedFromTheCommand";
 import type { MessageFile } from "../overflow";
+import { attachmentOf, filesOf, liveReadsOf, riskOf } from "./cardRowReaders";
 import { MESSAGE_COLUMNS, type MessageRow, messageOf, withWords } from "./cardThreadRows";
 import type { AppDatabase } from "./db";
 import { prepared } from "./statements";
@@ -156,6 +152,7 @@ export type CardResolution = {
   offer?: CardObservationPayload<"offer">;
   /** The choice came from the captain's own command, `infinitary-axi`, not the window. */
   through?: Through;
+  by?: "host"; // The app's Decision cards choice: `host:<id>` on the row, `action` its id.
 };
 
 const ACTION_OBSERVATIONS =
@@ -188,8 +185,8 @@ function closingAction(
 
 /**
  * A resolution without the card's words: its effective actions are the
- * closing offer's when one was captured, else the card's own
- * (`CardStore.resolutionHeadsSince`).
+ * closing offer's when one was captured, named by `offerId` for a reader
+ * that needs its shown words, else the card's own (`resolutionHeadsSince`).
  */
 export type ResolutionHead = {
   cardId: string;
@@ -197,6 +194,7 @@ export type ResolutionHead = {
   action: string;
   resolvedAt: number;
   actions: Card["actions"];
+  offerId?: string;
 };
 
 type ResolvedRow = Row & {
@@ -205,67 +203,6 @@ type ResolvedRow = Row & {
   answers_json: string | null;
   resolved_through: string | null;
 };
-
-/**
- * A row's live attachment, read on its own: one that no longer reads as an
- * attachment is left off its card rather than taking the card with it.
- */
-function attachmentOf(row: Row): LiveAttachment | undefined {
-  if (!row.attachment_json) return undefined;
-  try {
-    const parsed = liveAttachmentSchema.safeParse(JSON.parse(row.attachment_json));
-    return parsed.success ? parsed.data : undefined;
-  } catch {
-    return undefined;
-  }
-}
-
-/**
- * A row's files for the captain, read on their own like its attachment:
- * ones that no longer read are left off the card rather than taking it along.
- */
-function filesOf(row: Row): CardFile[] | undefined {
-  if (!row.files_json) return undefined;
-  try {
-    const parsed = z.array(cardFileSchema).min(1).safeParse(JSON.parse(row.files_json));
-    return parsed.success ? parsed.data : undefined;
-  } catch {
-    return undefined;
-  }
-}
-
-/**
- * A row's risk assessment, read on its own like its attachment: one that no
- * longer reads is left off its card rather than taking the card with it.
- */
-function riskOf(row: Row): RiskAssessment | undefined {
-  if (!row.risk_json) return undefined;
-  try {
-    const parsed = riskAssessmentSchema.safeParse(JSON.parse(row.risk_json));
-    return parsed.success ? parsed.data : undefined;
-  } catch {
-    return undefined;
-  }
-}
-
-/**
- * A row's live reads and views, read on their own like its attachment: a
- * value that no longer reads is left off its card rather than taking the
- * card with it, and the card draws without live data.
- */
-function liveReadsOf(row: Row): Pick<Card, "reads" | "sql"> {
-  if (!row.live_reads_json) return {};
-  try {
-    const parsed = z
-      .object({ reads: cardReadsSchema.optional(), sql: cardViewsSchema.optional() })
-      .safeParse(JSON.parse(row.live_reads_json));
-    if (!parsed.success) return {};
-    const { reads, sql } = parsed.data;
-    return { ...(reads?.length ? { reads } : {}), ...(sql?.length ? { sql } : {}) };
-  } catch {
-    return {};
-  }
-}
 
 function fromRow(row: Row): Card | undefined {
   const attachment = attachmentOf(row);
@@ -714,8 +651,9 @@ export class CardStore {
     );
     return rows.flatMap((row) => {
       let actions: Card["actions"];
+      let offerId: string | null | undefined;
       try {
-        const offerId = closingAction(
+        offerId = closingAction(
           actionsOf.all(row.id) as ObservationRow[],
           row.chosen_action,
           row.resolved_at,
@@ -737,6 +675,7 @@ export class CardStore {
           action: row.chosen_action,
           resolvedAt: row.resolved_at,
           actions,
+          ...(offerId ? { offerId } : {}),
         },
       ];
     });
@@ -757,9 +696,10 @@ export class CardStore {
     const answers = row.answers_json
       ? cardAnswersSchema.safeParse(JSON.parse(row.answers_json))
       : undefined;
+    const action = row.chosen_action.replace(/^host:/, "");
     const closing = closingAction(
       prepared(this.db, ACTION_OBSERVATIONS).all(card.id) as ObservationRow[],
-      row.chosen_action,
+      action,
       row.resolved_at,
     );
     const offerId = closing?.offerId;
@@ -770,8 +710,9 @@ export class CardStore {
     const offer = offerRow ? observationOf(offerRow) : undefined;
     return {
       card,
-      action: row.chosen_action,
+      action,
       resolvedAt: row.resolved_at,
+      ...(action !== row.chosen_action ? { by: "host" as const } : {}),
       ...(carried ? { carried } : {}),
       ...(offer?.kind === "offer" ? { offer: offer.payload } : {}),
       ...(answers?.success && answers.data.length > 0 ? { answers: answers.data } : {}),
@@ -1029,12 +970,11 @@ export class CardStore {
       actionId = row.chosen_action;
       label = actions.find((action) => action.id === actionId)?.label;
     }
+    const reviewTaskId = offer ? offer.reviewTaskId : card.reviewTaskId;
     return {
       id: card.id,
       ...(card.taskId ? { taskId: card.taskId } : {}),
-      ...((offer ? offer.reviewTaskId : card.reviewTaskId)
-        ? { reviewTaskId: offer ? offer.reviewTaskId : card.reviewTaskId }
-        : {}),
+      ...(reviewTaskId ? { reviewTaskId } : {}),
       author: offer?.author ?? card.author,
       title: offer?.title ?? card.title,
       meta: offer?.meta ?? card.meta,
@@ -1045,6 +985,7 @@ export class CardStore {
       ...(risk ? { risk } : {}),
       ...(requiredActions !== undefined ? { requiredActions } : {}),
       ...(afterMerge?.length ? { afterMerge } : {}),
+      ...(card.files?.length ? { files: card.files } : {}),
       ending: {
         how,
         at: closing?.recordedAt ?? row.resolved_at,
@@ -1506,6 +1447,20 @@ export class CardStore {
     }
   }
 
+  /**
+   * What the captain typed in one thread line, before the files, settings and picture line its
+   * row adds; undefined for a row saved before the caption was.
+   */
+  captainCaption(cardId: string, messageId: number): string | undefined {
+    const row = this.db
+      .prepare(
+        // i18n-exempt: SQL, never shown
+        "SELECT captain_text FROM card_messages WHERE card_id = ? AND id = ? AND who = 'captain'",
+      )
+      .get(cardId, messageId) as { captain_text: string | null } | undefined;
+    return row?.captain_text ?? undefined;
+  }
+
   /** Read only the original captain input named by a newly recorded interaction. */
   captainInput(observationId: string): CaptainCardInput | undefined {
     const observation = this.observationById(observationId);
@@ -1513,16 +1468,10 @@ export class CardStore {
     let caption = "";
     let precedingMessageId: number;
     if (observation.kind === "message_ref") {
-      const row = this.db
-        .prepare(
-          "SELECT captain_text FROM card_messages WHERE card_id = ? AND id = ? AND who = 'captain'",
-        )
-        .get(observation.cardId, observation.payload.messageId) as
-        | { captain_text: string | null }
-        | undefined;
+      const typed = this.captainCaption(observation.cardId, observation.payload.messageId);
       // No reconstruction from old decorated text, which may contain attachment contents.
-      if (row?.captain_text == null) return undefined;
-      caption = row.captain_text;
+      if (typed === undefined) return undefined;
+      caption = typed;
       precedingMessageId = observation.payload.messageId - 1;
     } else if (observation.kind === "action") {
       if (!observation.payload.recognized) return undefined;

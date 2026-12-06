@@ -77,7 +77,7 @@ describe("classifyClaudeSignal", () => {
   it.each([
     [
       "a sign-in the provider no longer accepts",
-      { ...failedResult, assistantError: "authentication_failed" },
+      { ...failedResult, assistantError: "authentication_failed", apiErrorStatus: 401 },
       { kind: "cut-off", cutOff: { class: "signed_out" } },
     ],
     [
@@ -91,9 +91,12 @@ describe("classifyClaudeSignal", () => {
       { kind: "cut-off", cutOff: { class: "refused" } },
     ],
     [
-      "a billing refusal",
+      // The client types Anthropic's "Credit balance is too low" as
+      // `billing_error` and nothing else (INF-8330): a credits refusal,
+      // not a refused sign-in.
+      "a credits refusal",
       { ...failedResult, assistantError: "billing_error" },
-      { kind: "cut-off", cutOff: { class: "refused" } },
+      { kind: "cut-off", cutOff: { class: "refused", credits: true } },
     ],
     [
       "a spent allowance with its reset",
@@ -122,6 +125,35 @@ describe("classifyClaudeSignal", () => {
     ],
   ] as const)("reads %s as a cut-off", (_name, signal, outcome) => {
     expect(classifyClaudeSignal(signal)).toEqual(outcome);
+  });
+
+  it("reads the client finding no login before any request as a failed turn that says so, never a sign-out", () => {
+    // "Not logged in": the client's own store lookup came back empty, which a
+    // Keychain macOS refuses to serve answers the same way. No status means
+    // the client asked the API nothing.
+    expect(
+      classifyClaudeSignal({ ...failedResult, assistantError: "authentication_failed" }),
+    ).toEqual({ kind: "turn-failed", loginMissing: true });
+    // The SDK's null status is no status either.
+    expect(
+      classifyClaudeSignal({
+        ...failedResult,
+        assistantError: "authentication_failed",
+        apiErrorStatus: null,
+      }),
+    ).toEqual({ kind: "turn-failed", loginMissing: true });
+    // A 401 is the API's own refusal, whatever words the client put beside it.
+    expect(
+      classifyClaudeSignal({
+        ...failedResult,
+        assistantError: "authentication_failed",
+        apiErrorStatus: 401,
+      }),
+    ).toEqual({ kind: "cut-off", cutOff: { class: "signed_out" } });
+    // Another typed error with no status is not this.
+    expect(classifyClaudeSignal({ ...failedResult, assistantError: "server_error" })).toEqual({
+      kind: "turn-failed",
+    });
   });
 
   it("reads a 403 as no proof of a lost sign-in or a refusal", () => {
@@ -195,9 +227,18 @@ describe("classifyClaudeSignal", () => {
         resultSubtype: "success",
         isError: true,
         assistantError: "authentication_failed",
+        apiErrorStatus: 401,
         terminalReason: "aborted_streaming",
       }),
     ).toEqual({ kind: "cut-off", cutOff: { class: "signed_out" } });
+    expect(
+      classifyClaudeSignal({
+        resultSubtype: "success",
+        isError: true,
+        assistantError: "authentication_failed",
+        terminalReason: "aborted_streaming",
+      }),
+    ).toEqual({ kind: "turn-failed", loginMissing: true });
     // Any other stop reason on an error result is a failed turn.
     expect(
       classifyClaudeSignal({

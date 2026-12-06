@@ -36,7 +36,15 @@ Pas encore d’ordinateur ? Touchez Découvrir un exemple pour essayer l’app a
 
 ## What's New
 
-La première version d’Infinitary pour iPhone et iPad.
+- Ouvrez les fichiers qu’un équipier vous remet sur une carte, y compris sur les cartes auxquelles vous avez déjà répondu.
+- Envoyez toute une série de photos d’un coup, et donnez des photos à un équipier depuis l’onglet « Équipier » d’une tâche.
+- Les images que vous envoyez s’affichent en petit sous vos mots. Touchez-en une pour l’agrandir.
+- Pincez l’écran pour voir une plus grande partie de votre équipage.
+- Une carte de plan montre sous forme de graphique quand chaque partie démarre, après le texte du plan.
+- « Filtre » et le widget de l’écran d’accueil comptent les tâches sur lesquelles votre équipage travaille en ce moment, séparément de celles au repos.
+- Le défilement et le déplacement restent fluides pendant que votre équipage travaille, et la liste des tâches garde ses lignes quand les tâches changent.
+
+Certaines de ces nouveautés demandent la dernière version d’Infinitary sur votre ordinateur.
 
 ## URLs
 

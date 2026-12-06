@@ -8,5 +8,6 @@
   "dialogOnceClosedDetail": "そのウインドウを使ってください。ウインドウが前面に出てこない場合は、まだ作業を終えている途中かもしれません。閉じたあとに、ここで Infinitary を開けます。",
   "dialogOpenInDock": "Infinitary はすでに開いています。",
   "dialogOpenInDockDetail": "Dock の Infinitary をクリックすると、ウインドウが表示されます。",
-  "dialogOpenOnceClosed": "閉じたらここで開く"
+  "dialogOpenOnceClosed": "閉じたらここで開く",
+  "dialogSandboxOffPackageDetail": "サンドボックスは、Web ページとカードをコンピューターのほかの部分から切り離します。このシステムでは、コンテナーの中のように Infinitary がサンドボックスを作れないため、Infinitary はサンドボックスなしで動きます。"
 }

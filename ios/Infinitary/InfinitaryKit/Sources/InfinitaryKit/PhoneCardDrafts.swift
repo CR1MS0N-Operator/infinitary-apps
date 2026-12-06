@@ -124,10 +124,14 @@ import Observation
     private func apply(_ cardID: String, _ parts: PhoneDraftParts) {
         if let taken = parts.answers {
             // A body on screen takes them at once, even its own kept answers, which replace another screen's answer
-            // waiting on a question being typed in, and reads them back; a body born later starts with them.
+            // waiting on a question being typed in, and reads them back; a body born later starts with them. A body
+            // skips a value it does not offer, such as a revised card's new option while the earlier body still shows,
+            // so the answers here take them even when a body did; a preview's setting stays out, since a preview that
+            // refuses it keeps and reads back its own.
             var filled = false
             for fill in (bodies[cardID] ?? [:]).values where fill(.array(taken)) { filled = true }
-            if !filled { set(\.answers, cardID, .array(PhoneDraftSync.withDraftAnswers(answers[cardID]?.list ?? [], taken))) }
+            let kept = filled ? taken.filter { !$0["json"].flag } : taken
+            if !kept.isEmpty { set(\.answers, cardID, .array(PhoneDraftSync.withDraftAnswers(answers[cardID]?.list ?? [], kept))) }
         }
         if let given = parts.words {
             if typing.contains(cardID) { waitingWords[cardID] = (given, words[cardID]) }

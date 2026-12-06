@@ -23,9 +23,11 @@ import { readApproverKey } from "../secrets/approverKey";
 import { httpSecretBroker } from "../secrets/httpBroker";
 import { ProtectedSecrets } from "../secrets/protected";
 import { SecretsSettings } from "../secrets/settings";
-import { readStandbyLock } from "../standby/lock";
+import { readStandbyHalf, readStandbyLock } from "../standby/lock";
 import {
+  makeHalf,
   makeLock,
+  openKeyWith,
   readSealedSecrets,
   readStandbyLocks,
   SEALED_HERE_FILE,
@@ -152,6 +154,7 @@ function secretsAt(dir: string, custody: DisposableCustody) {
 async function secretsMove(
   overrides: Partial<OutgoingHost> = {},
   startHome?: () => Promise<boolean>,
+  hybrid = false,
 ) {
   const old = oldHome();
   const oldSecrets = secretsAt(join(old.userData, "secrets"), disposableCustody());
@@ -173,7 +176,13 @@ async function secretsMove(
   const moving = move(old, to, {
     secretsKept: () => true,
     secretsGoTo: () => false,
-    moveSecrets: moveSecretsHost(old.userData, oldSecrets.settings, () => true),
+    moveSecrets: moveSecretsHost(
+      old.userData,
+      oldSecrets.settings,
+      () => true,
+      undefined,
+      () => hybrid,
+    ),
     ...overrides,
   });
   return { old, oldSecrets, lock, to, ...moving };
@@ -200,6 +209,63 @@ function takingOver(
     ...overrides,
   });
 }
+
+// Intent: INF-8542's approved plan, "A move to another computer: the same
+// Move now confirmation as today; the moved values protected once the
+// destination runs the new version": a destination that lists the change
+// answers its lock's ML-KEM half, and its entry is hybrid.
+describe("the post-quantum half in a move", () => {
+  it("asks the same one confirmation, seals the destination's entry hybrid, and the new home opens it", async () => {
+    const { oldSecrets, old, lock, to, outgoing, progress } = await secretsMove(
+      {},
+      undefined,
+      true,
+    );
+    const studio = makeLock();
+    const studioHalf = makeHalf();
+    writeStandbyLocks(old.userData, {
+      locks: [{ device: "studio", key: studio.publicKey, pq: studioHalf?.publicKey, at: 1 }],
+    });
+    const asked = oldSecrets.confirmation.reasons.length;
+    expect((await outgoing.start("mini")).ok).toBe(true);
+    expect(await finished(progress)).toMatchObject({ stage: "moved" });
+    expect(oldSecrets.confirmation.reasons.slice(asked)).toEqual([
+      HOME_MOVE_WORDS.secretsReason("Mac mini"),
+    ]);
+    expect(lock.writes).toEqual(["root", "post-quantum"]);
+    const sealed = readSealedSecrets(to.homeData);
+    expect(sealed?.keys.map((each) => [each.device, each.kem !== undefined])).toEqual([
+      ["studio", true],
+      ["mini", true],
+    ]);
+    const held = await readStandbyLock(lock);
+    if (!held || held === "unavailable" || !sealed) throw new Error("The mini kept no lock.");
+    expect(openKeyWith(held, sealed)).toBeUndefined();
+
+    const newSecrets = secretsAt(join(to.homeData, "secrets"), disposableCustody());
+    const taken = takingOver(to.homeData, newSecrets, lock, { pollMs: 5 });
+    await taken.adopt();
+    await newSecrets.use("after-hybrid-move");
+    expect(newSecrets.sent).toEqual([`Bearer ${MOVED_TOKEN}`]);
+    taken.dispose();
+  });
+
+  it("drops both items the destination made for a move that does not happen", async () => {
+    const { oldSecrets, lock, outgoing } = await secretsMove({}, undefined, true);
+    oldSecrets.confirmation.answer = false;
+    expect((await outgoing.start("mini")).ok).toBe(false);
+    expect(await readStandbyLock(lock)).toBeUndefined();
+    expect(await readStandbyHalf(lock)).toBeUndefined();
+  });
+
+  it("seals X25519 to a destination that does not list the change, asking it for no half", async () => {
+    const { lock, to, outgoing, progress } = await secretsMove();
+    expect((await outgoing.start("mini")).ok).toBe(true);
+    expect(await finished(progress)).toMatchObject({ stage: "moved" });
+    expect(lock.writes).toEqual(["root"]);
+    expect(readSealedSecrets(to.homeData)?.keys[0]?.kem).toBeUndefined();
+  });
+});
 
 describe("Secrets crossing in a move", () => {
   it("asks one confirmation here at Move now, seals the Secrets to the destination's lock, and the new home runs an approved use with no restore by hand", async () => {

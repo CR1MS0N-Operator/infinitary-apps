@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "arm64-linux-packages",
+      "kind": "feature",
+      "area": "updates",
+      "title": "ARM64 Linux packages publish on every release and update in the app",
+      "body": "Every release now publishes the ARM64 Ubuntu (.deb), Fedora (.rpm) and AppImage builds beside the x64 ones. Installed ARM64 Linux copies check for new versions and update inside the app the same way x64 copies do.",
+      "noPicture": "This publishes ARM64 Linux packages and enables in-app updates for them; no app screen or control changed.",
+      "docsSite": ["install", "a-computer-with-no-screen"],
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

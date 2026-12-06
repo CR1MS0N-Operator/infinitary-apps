@@ -152,6 +152,7 @@
     "one": "{count} could not start",
     "other": "{count} could not start"
   },
+  "nowPanelRowFirstmate": "first mate",
   "nowPanelRowFoundOn": "found on {key}",
   "nowPanelRowHeld": "held",
   "nowPanelRowMaintainers": "maintainers",
@@ -172,6 +173,11 @@
     "plural": "count",
     "one": "{count} could not start",
     "other": "{count} could not start"
+  },
+  "nowPanelSummaryIdle": {
+    "plural": "count",
+    "one": "{count} idle",
+    "other": "{count} idle"
   },
   "nowPanelSummaryWaiting": {
     "plural": "count",

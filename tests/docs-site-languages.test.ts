@@ -7,7 +7,6 @@ import {
   siteWords,
 } from "../docs-site/languages.ts";
 import {
-  fingerprint,
   GENERATED_PAGES,
   languageProblems,
   readSiteLanguages,
@@ -74,21 +73,24 @@ describe("the docs site's languages check", () => {
     }
   });
 
-  it("refuses a page whose English page changed after it was translated", () => {
-    const name = pageWith(/./);
+  it("refuses a page whose English page changed after it was translated, naming the part that changed", () => {
+    const name = pageWith(/^#{1,6} .*\{#[^}]+\}$/m);
     const english = site.english.get(name) ?? "";
+    const ids = [...(language?.pages.get(name) ?? "").matchAll(/^#{1,6} .*\{#([^}]+)\}$/gm)];
+    const last = ids.at(-1)?.[1];
     const changed = {
       ...site,
       english: new Map(site.english).set(name, `${english}\nA new sentence.\n`),
     };
-    expect(fingerprint(english)).not.toBe(fingerprint(`${english}\nA new sentence.\n`));
-    expect(problemsOf(changed, name).join("\n")).toContain(`written from an earlier ${name}`);
+    expect(problemsOf(changed, name).join("\n")).toContain(
+      `written from an earlier ${name} (#${last})`,
+    );
   });
 
   it("refuses a page with no recorded source", () => {
     const name = pageWith(/^source:/m);
     const problems = problemsOf(
-      withPage(name, (text) => text.replace(/^source:.*\n/m, "")),
+      withPage(name, (text) => text.replace(/^source:\n(?: .*\n)*/m, "")),
       name,
     );
     expect(problems.join("\n")).toContain("names no source");

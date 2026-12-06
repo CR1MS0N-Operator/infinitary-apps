@@ -2,8 +2,6 @@ import {
   CUSTOM_API_MAX_HEADERS,
   type CustomApiAddress,
   type CustomApiConnectInput,
-  type CustomApiConnectResult,
-  type CustomApiFailureCategory,
   type CustomApiReview,
   type CustomApiView,
   type CustomCapabilityProfile,
@@ -30,22 +28,40 @@ import {
   placeCustomApiFailure,
 } from "./customApiFailures";
 import "./customApi.css";
-import type { CustomFileDefinition } from "@shared/customApiFile";
+import type { CustomFileDefinition, CustomHomeConnection } from "@shared/customApiFile";
 import { HERE } from "@shared/deviceNames";
-import { formatList } from "@shared/i18n/format";
+import { formatList, formatNumber } from "@shared/i18n/format";
 import * as m from "@shared/i18n/messages.generated";
 import { FirstmateChoice } from "./CustomApiFirstmate";
+import { CustomCheckedOnHome } from "./CustomCheckedOnHome";
+import { CustomListedModels } from "./CustomModelPicker";
 import { CustomModelPrice, type PriceText, priceText, typedCost } from "./CustomModelPrice";
 import {
+  CustomReaderApproval,
+  CustomReaderField,
+  useFocusReaderOnArrival,
+} from "./CustomReaderField";
+import {
+  CustomListedLevels,
   CustomReasoningDetail,
   CustomReasoningPicker,
   canFindCustomReasoning,
 } from "./CustomReasoningStatus";
+import { type CustomApiClient, hereClient } from "./customApiClient";
+import {
+  checkedFromSource,
+  fileModelFacts,
+  homeAnchorId,
+  homeCheckedFirst,
+  homeChecks,
+} from "./customDefinedLines";
+import { checkForSave } from "./customSaveChecks";
+import { asPrepared, RemoveFailing, useSavePlan } from "./customSavePlan";
 import { FormInput } from "./FormInput";
 
 type RowState = "run" | "ok" | "bad";
 const emptyModel = (): FormModel => ({ id: "", context: 0, output: 0, uiId: crypto.randomUUID() });
-type FormModel = {
+export type FormModel = {
   id: string;
   context: number;
   output: number;
@@ -56,6 +72,8 @@ type FormModel = {
    * Dropped once the line or the connection's checked settings change.
    */
   reasonsOnItsOwn?: boolean;
+  /** Its check that counts is the first mate's computer's; shown only while the line is Checked. */
+  checkedOnHome?: boolean;
   reasoningProfile?: string;
   reasoningChoice?: "find" | "own";
   statedReasoning?: CustomStatedReasoning;
@@ -85,7 +103,16 @@ const emptyHeader = () => ({
   uiId: crypto.randomUUID(),
 });
 type FormHeader = ReturnType<typeof emptyHeader>;
-type Field = "name" | "address" | "http" | "key" | "headers" | "certificates" | "models" | "save";
+type Field =
+  | "name"
+  | "address"
+  | "http"
+  | "key"
+  | "reader"
+  | "headers"
+  | "certificates"
+  | "models"
+  | "save";
 type Errors = Partial<Record<Field, string>>;
 type RowError = { text: string; at: "id" | "sizes" | "model" | "price" };
 /** An approval holds for the address it was given for, and returns with that address. */
@@ -137,48 +164,14 @@ const aroundPart = (text: string): [string, string] => {
 };
 
 /**
- * Add and Edit, in one dialog at every entry point. Save checks everything:
- * it reads the address's network, reaches the server, fills blank sizes from
- * its model list and tests each model, then saves checked. A failure stays on
- * the form beside the field at fault. No key or header enters the shell store.
+ * Add and Edit, in one dialog at every entry point. Save reads the address's
+ * network, reaches the server, fills blank sizes from its model list, tests
+ * each model whose check no longer counts and saves. A failure stays on the
+ * form beside the field at fault. No key or header enters the shell store.
  */
-/** The calls the form makes. This Mac's client is the default; a computer's forwards there. */
-export type CustomApiClient = {
-  profiles: () => Promise<CustomCapabilityProfile[]>;
-  address: (baseUrl: string) => Promise<CustomApiAddress>;
-  connect: (input: CustomApiConnectInput) => Promise<CustomApiConnectResult>;
-  check: (draftId: string, modelId: string) => Promise<CustomApiView>;
-  save: (draftId: string, paused: boolean) => Promise<CustomApiView>;
-  cancel: (draftId: string) => Promise<unknown>;
-  review: (baseUrl: string, mode: CustomNetworkMode, pem?: string) => Promise<CustomApiReview>;
-};
-
-const hereClient: CustomApiClient = {
-  profiles: () => window.infinitary.accounts.custom.profiles(),
-  address: (baseUrl) => window.infinitary.accounts.custom.address(baseUrl),
-  connect: (input) => window.infinitary.accounts.custom.connect(input),
-  check: (draftId, modelId) => window.infinitary.accounts.custom.check(draftId, modelId),
-  save: (draftId, paused) => window.infinitary.accounts.custom.save(draftId, paused),
-  cancel: (draftId) => window.infinitary.accounts.custom.cancel(draftId),
-  review: (baseUrl, mode, pem) => window.infinitary.accounts.custom.review(baseUrl, mode, pem),
-};
-
-/** The calls the form makes on a computer that runs work: they ask it there, through the home. */
-export function deviceCustomClient(deviceId: string): CustomApiClient {
-  const custom = window.infinitary.devices.custom;
-  return {
-    profiles: () => custom.profiles(deviceId),
-    address: (baseUrl) => custom.address(deviceId, baseUrl),
-    connect: (input) => custom.connect(deviceId, input),
-    check: (draftId, modelId) => custom.check(deviceId, draftId, modelId),
-    save: (draftId, paused) => custom.save(deviceId, draftId, paused),
-    cancel: (draftId) => custom.cancel(deviceId, draftId),
-    review: (baseUrl, mode, pem) => custom.review(deviceId, baseUrl, mode, pem),
-  };
-}
-
 export function CustomApiForm({
   original,
+  readerDraft,
   fromFile,
   fromHome,
   firstSetup = false,
@@ -188,6 +181,8 @@ export function CustomApiForm({
   place,
 }: {
   original?: CustomApiView;
+  /** A command to review in place of the saved allowance reader; nothing saves it until Save and approval. */
+  readerDraft?: string;
   /**
    * A connection the connection file defines, approved here: the file sets its
    * name, address, protocol, visible headers and models, so those stay locked,
@@ -200,7 +195,7 @@ export function CustomApiForm({
    * `place` names: its account id there and what it says now, locked as a
    * file's are, while that computer types its own key and secret values.
    */
-  fromHome?: { name: string; definition: CustomFileDefinition };
+  fromHome?: { name: string; definition: CustomHomeConnection };
   /** First setup asks which model Firstmate answers with once the connection is saved. */
   firstSetup?: boolean;
   onClose: () => void;
@@ -253,6 +248,12 @@ export function CustomApiForm({
   const [refreshSeconds, setRefreshSeconds] = useState(
     original?.tokenCommand?.refreshSeconds ?? 300,
   );
+  const [reader, setReader] = useState(
+    original?.tokenCommand && readerDraft !== undefined
+      ? readerDraft
+      : (original?.allowanceReader ?? ""),
+  );
+  useFocusReaderOnArrival(id, Boolean(original?.tokenCommand && readerDraft !== undefined));
   const [headers, setHeaders] = useState<FormHeader[]>(
     (defined?.headers ?? original?.headers)?.map((header) => ({
       ...emptyHeader(),
@@ -284,25 +285,6 @@ export function CustomApiForm({
       headersSummary.current;
     if (target) focusWithRing(target);
   }, [headers, id]);
-  const sourceCurrent = (original?.file ?? original?.home)?.state === "current";
-  const checkedFromSource = (
-    line: CustomFileDefinition["models"][number],
-  ): Pick<FormModel, "state" | "reasonsOnItsOwn"> => {
-    const saved = sourceCurrent
-      ? original?.models.find((model) => model.id === line.id && model.checked)
-      : undefined;
-    // The home keeps its checked model when it refuses a line's new profile or
-    // cache setting, and fills a size the line leaves out; only a line it took
-    // as it stands is the model that check was for.
-    const taken =
-      saved &&
-      saved.reasoningProfile === line.reasoningProfile &&
-      saved.cacheRetention === line.cacheRetention &&
-      JSON.stringify(saved.statedReasoning) === JSON.stringify(line.statedReasoning) &&
-      (!line.context || line.context === saved.context) &&
-      (!line.output || line.output === saved.output);
-    return taken ? { state: "ok", reasonsOnItsOwn: saved.reasonsOnItsOwn } : {};
-  };
   const [models, setModels] = useState<FormModel[]>(
     defined?.models.map((line) => ({
       reasoningProfile: line.reasoningProfile,
@@ -316,7 +298,7 @@ export function CustomApiForm({
       output: line.output,
       uiId: crypto.randomUUID(),
       // Status and tag together, from the check the home still holds for this line.
-      ...checkedFromSource(line),
+      ...checkedFromSource(original, line),
     })) ??
       original?.models.map(
         ({
@@ -325,6 +307,7 @@ export function CustomApiForm({
           output,
           checked,
           reasonsOnItsOwn,
+          checkedOnHome,
           reasoningProfile,
           reasoningChoice,
           statedReasoning,
@@ -343,7 +326,7 @@ export function CustomApiForm({
           context,
           output,
           uiId: crypto.randomUUID(),
-          ...(checked ? { state: "ok" as const, reasonsOnItsOwn } : {}),
+          ...(checked ? { state: "ok" as const, reasonsOnItsOwn, checkedOnHome } : {}),
         }),
       ) ??
       [],
@@ -369,6 +352,7 @@ export function CustomApiForm({
   }, [models.length, id]);
   const [listed, setListed] = useState<CustomListedModel[]>();
   const [noList, setNoList] = useState(false);
+  const addedIds = new Set(models.map((model) => model.id.trim()));
   const [line, setLine] = useState<CustomApiAddress>(
     original ? { destination: original.baseUrl, network: original.mode } : {},
   );
@@ -395,6 +379,8 @@ export function CustomApiForm({
   const draftId = useRef<string | undefined>(undefined);
   // Cancelled or gone: a draft that answers after that is let go, never saved.
   const closed = useRef(false);
+  const saveButton = useRef<HTMLButtonElement>(null);
+  const savePlan = useSavePlan(label, models, busy);
 
   useEffect(() => {
     closed.current = false;
@@ -444,10 +430,13 @@ export function CustomApiForm({
   const edited = (...fields: Field[]) => {
     setPausedDraft(undefined);
     setSummary("");
-    // The name is no part of a check. A line's own edit drops that line's tag and
-    // Checked status (changeModel); any other field was sent with every check, so
-    // every line's go.
-    if (!fields.length || fields.some((field) => field !== "name" && field !== "models"))
+    // The name and the allowance reader are no part of a check. A line's own edit
+    // drops that line's tag and Checked status (changeModel); any other field was
+    // sent with every check, so every line's go.
+    if (
+      !fields.length ||
+      fields.some((field) => field !== "name" && field !== "models" && field !== "reader")
+    )
       setModels((rows) =>
         rows.some((row) => row.reasonsOnItsOwn || row.state === "ok")
           ? rows.map((row) =>
@@ -514,6 +503,33 @@ export function CustomApiForm({
       current.map((model) => (model.uiId === uiId ? { ...model, ...change } : model)),
     );
   };
+  /** Each listed model as a new line, with the sizes the server states. */
+  const addListed = (entries: CustomListedModel[]) => {
+    edited("models");
+    setModels((current) => [
+      ...current,
+      ...entries.map((entry) =>
+        withExactProfile(
+          {
+            ...emptyModel(),
+            id: entry.id,
+            context: entry.context ?? 0,
+            output: entry.output ?? 0,
+          },
+          protocol,
+          profiles,
+        ),
+      ),
+    ]);
+  };
+  const removeListed = (modelId: string) => {
+    edited("models");
+    const gone = models.filter((model) => model.id.trim() === modelId).map((row) => row.uiId);
+    setRowErrors((current) =>
+      Object.fromEntries(Object.entries(current).filter(([uiId]) => !gone.includes(uiId))),
+    );
+    setModels((current) => current.filter((model) => !gone.includes(model.uiId)));
+  };
   const cancel = () => {
     closed.current = true;
     setKey("");
@@ -532,6 +548,7 @@ export function CustomApiForm({
       key: auth === "command" ? "" : key,
       noKey: auth !== "command" && !key && !keySaved,
       ...(auth === "command" ? { tokenCommand: { command, refreshSeconds } } : {}),
+      ...(auth === "command" && reader.trim() ? { allowanceReader: reader.trim() } : {}),
       headers: headers
         .filter((header) => header.name.trim() || header.value)
         .map(({ name, value, secret }) => ({ name: name.trim(), value, secret })),
@@ -590,7 +607,15 @@ export function CustomApiForm({
         ),
       ...(defined?.compaction ? { compaction: defined.compaction } : {}),
       ...(fromFile ? { file: fromFile.name } : {}),
-      ...(fromHome ? { home: fromHome.name } : {}),
+      ...(fromHome
+        ? {
+            home: fromHome.name,
+            // Use, or Approve again of one the home's change holds; an Edit there checks every model.
+            ...(!original || (original.home && original.home.state !== "current")
+              ? { homeChecks: homeChecks(fromHome.definition) }
+              : {}),
+          }
+        : {}),
       ...(draftId.current ? { sourceDraftId: draftId.current } : {}),
       ...(original?.accountId ? { replaceAccountId: original.accountId } : {}),
     };
@@ -681,6 +706,7 @@ export function CustomApiForm({
         }
         const result = await api.connect(connectInput(models, read.destination));
         if (!keep(result.view)) return;
+        if (result.view) savePlan.prepared();
         if (result.failure) {
           const placed = placeCustomApiFailure(result.failure.category, {
             address: read.destination,
@@ -773,6 +799,7 @@ export function CustomApiForm({
         }
         const result = await api.connect(connectInput(models, read.destination));
         if (!keep(result.view)) return;
+        if (result.view) savePlan.prepared();
         failedDraft = result.view?.draftId;
         if (result.listed) setListed(result.listed);
         const context: Omit<FailureContext, "stage"> = {
@@ -804,7 +831,7 @@ export function CustomApiForm({
           found.save = m.accountsCustomApiPrepareFailed();
           return stop();
         }
-        let current = filled(models, view);
+        let current = asPrepared(filled(models, view), view);
         const mark = (uiId: string, state: RowState, checked?: CustomApiView["models"][number]) => {
           current = current.map((row) =>
             row.uiId === uiId
@@ -812,6 +839,7 @@ export function CustomApiForm({
                   ...row,
                   state,
                   reasonsOnItsOwn: checked?.reasonsOnItsOwn,
+                  checkedOnHome: checked?.checkedOnHome,
                   ...(checked
                     ? {
                         statedReasoning: checked.statedReasoning,
@@ -824,53 +852,58 @@ export function CustomApiForm({
           setModels(current);
         };
         setModels(current);
-        const testable = current.filter((row) => row.id.trim());
+        const testable = homeCheckedFirst(current, fromHome?.definition);
         let tested = false;
-        for (const [index, row] of testable.entries()) {
+        const toCheck: typeof testable = [];
+        for (const row of testable) {
           if (!row.context || !row.output) {
             rows[row.uiId] = { text: sizesUnknown(), at: "sizes" };
             mark(row.uiId, "bad");
             continue;
           }
           tested = true;
-          const modelId = row.id.trim();
-          // A saved check that still counts, such as after a name or price edit, is not sent again.
-          const saved = view.models.find((model) => model.id === modelId);
-          if (saved?.checked) {
-            mark(row.uiId, "ok", saved);
-            continue;
-          }
-          mark(row.uiId, "run");
+          // A check that still counts, such as one on a line this edit left alone, is not sent again.
+          const saved = view.models.find((model) => model.id === row.id.trim());
+          if (saved?.checked) mark(row.uiId, "ok", saved);
+          else toCheck.push(row);
+        }
+        const counted = (done: number) =>
           setProgress(
-            m.accountsCustomApiCheckingModel({
-              model: modelId,
-              index: String(index + 1),
-              total: String(testable.length),
+            m.accountsCustomApiCheckingCount({
+              done: formatNumber(done),
+              total: formatNumber(toCheck.length),
             }),
           );
-          const checked = await api.check(view.draftId, modelId);
-          const after = checked.models.find((model) => model.id === modelId);
-          if (after?.checked) {
-            mark(row.uiId, "ok", after);
-            continue;
-          }
-          mark(row.uiId, "bad");
-          const category: CustomApiFailureCategory = after?.category ?? "malformed";
-          const placed = placeCustomApiFailure(category, {
-            ...context,
-            stage: "check",
-            model: modelId,
-            ...(after?.status !== undefined ? { status: after.status } : {}),
-            ...(after?.reason ? { reason: after.reason } : {}),
-          });
-          if (placed.at === "row")
-            rows[row.uiId] = { text: placed.text, at: category === "limits" ? "sizes" : "model" };
-          else {
-            // The address or the key is at fault, so the other models would fail the same way.
-            show(placed, found);
-            break;
-          }
-        }
+        if (toCheck.length) counted(0);
+        let stopped = false;
+        await checkForSave(
+          toCheck,
+          view,
+          api.check,
+          context,
+          {
+            running: (row) => mark(row.uiId, "run"),
+            passed: (row, after) => mark(row.uiId, "ok", after),
+            failed: (row, category, placed) => {
+              mark(row.uiId, "bad");
+              if (placed.at === "row")
+                rows[row.uiId] = {
+                  text: placed.text,
+                  at: category === "limits" ? "sizes" : "model",
+                };
+              // Checks still in flight when one stops may fail the same way; the first says why.
+              else if (!stopped) {
+                stopped = true;
+                show(placed, found);
+              }
+            },
+            counted,
+          },
+          toCheck[0] !== undefined && toCheck[0].id.trim() === homeAnchorId(fromHome?.definition),
+        );
+        // A check stopped before its last try leaves its line as it was before Save.
+        current = current.map(({ state, ...row }) => (state === "run" ? row : { ...row, state }));
+        setModels(current);
         // Nothing could be tested, and the list did not answer at this path either.
         if (!tested && noListHint) show(noListHint, found);
         if (Object.keys(found).length || Object.keys(rows).length) return stop();
@@ -923,6 +956,19 @@ export function CustomApiForm({
       : []),
     m.accountsCustomApiSentTest(),
   ];
+  const failing = models.filter((model) => model.state === "bad");
+  // Offered whenever no field is marked: a failure a field owns, such as the key, is not fixed
+  // by removing a line.
+  const lineFailure = Object.keys(errors).every((field) => field === "save");
+  const removeFailing = () => {
+    const kept = (uiId: string) => !failing.some((model) => model.uiId === uiId);
+    edited("models");
+    setRowErrors((current) =>
+      Object.fromEntries(Object.entries(current).filter(([at]) => kept(at))),
+    );
+    setModels((current) => current.filter((model) => kept(model.uiId)));
+    if (saveButton.current) focusWithRing(saveButton.current);
+  };
   const footHint = progress || m.accountsCustomApiFootHint({ sent: formatList(sent) });
   const [sendsBefore, sendsAfter] = aroundPart(
     m.accountsCustomApiSendsTo({ destination: PART_MARK }),
@@ -1131,6 +1177,14 @@ export function CustomApiForm({
                   }}
                 />
                 <span className="fm-custom-hint">{m.accountsCustomApiCommandHint({ who })}</span>
+                <CustomReaderField
+                  id={id}
+                  value={reader}
+                  onChange={(value) => {
+                    edited("reader");
+                    setReader(value);
+                  }}
+                />
               </>
             ) : (
               <>
@@ -1432,51 +1486,13 @@ export function CustomApiForm({
               </p>
             )}
             {listed && (
-              <div className="fm-custom-avail" data-custom-listed-models>
-                <p className="fm-custom-hint">
-                  {listed.length
-                    ? m.accountsCustomApiListed({ count: listed.length })
-                    : m.accountsCustomApiListedNone()}
-                </p>
-                {listed.map((entry) => {
-                  const added = models.some((model) => model.id.trim() === entry.id);
-                  return (
-                    <button
-                      type="button"
-                      key={entry.id}
-                      className="fm-custom-pick"
-                      data-custom-listed={entry.id}
-                      aria-pressed={added}
-                      disabled={added || entry.notChat || busy !== "" || locked}
-                      onClick={() => {
-                        edited("models");
-                        setModels((current) => [
-                          ...current,
-                          withExactProfile(
-                            {
-                              ...emptyModel(),
-                              id: entry.id,
-                              context: entry.context ?? 0,
-                              output: entry.output ?? 0,
-                            },
-                            protocol,
-                            profiles,
-                          ),
-                        ]);
-                      }}
-                    >
-                      {entry.notChat ? "" : added ? "✓ " : "+ "}
-                      {entry.id}
-                      {entry.notChat && (
-                        <span className="fm-custom-pick-note">
-                          {" · "}
-                          {m.accountsCustomApiNotChat()}
-                        </span>
-                      )}
-                    </button>
-                  );
-                })}
-              </div>
+              <CustomListedModels
+                listed={listed}
+                added={addedIds}
+                disabled={busy !== "" || locked}
+                onAdd={addListed}
+                onRemove={removeListed}
+              />
             )}
             {models.length ? (
               <div className="fm-custom-rows">
@@ -1631,8 +1647,19 @@ export function CustomApiForm({
                             ? m.accountsCustomApiFindReasoningHint()
                             : m.accountsCustomApiCapabilityHint()}
                         </p>
+                        {!defined && (
+                          <CustomListedLevels
+                            model={model}
+                            listed={listed}
+                            profiles={profiles}
+                            protocol={protocol}
+                          />
+                        )}
                         {model.state === "ok" && (
                           <CustomReasoningDetail way={model.statedReasoning?.discovered} />
+                        )}
+                        {model.state === "ok" && model.checkedOnHome && (
+                          <CustomCheckedOnHome home={home.this} />
                         )}
                         {profileFailure && (
                           <p role="alert" className="fm-custom-hint">
@@ -1690,6 +1717,9 @@ export function CustomApiForm({
             </p>
           )}
           {summary && <span>{summary}</span>}
+          {summary && failing.length > 0 && lineFailure && !busy && !locked && (
+            <RemoveFailing count={failing.length} onPress={removeFailing} />
+          )}
           {pausedDraft && !sameAddressEdit && (
             <button
               type="button"
@@ -1708,6 +1738,7 @@ export function CustomApiForm({
           <pre>{command}</pre>
         </div>
       )}
+      {auth === "command" && reader.trim() && <CustomReaderApproval command={reader.trim()} />}
       <div className="fm-custom-foot">
         <span className="fm-custom-hint" aria-live="polite">
           {footHint}
@@ -1716,6 +1747,7 @@ export function CustomApiForm({
           {m.accountsCustomApiCancel()}
         </Button>
         <Button
+          ref={saveButton}
           variant="primary"
           size="sm"
           pending={busy === "save"}
@@ -1726,18 +1758,13 @@ export function CustomApiForm({
           {m.accountsCustomApiSave()}
         </Button>
       </div>
+      {savePlan.text && busy !== "save" && (
+        <p className="fm-custom-hint fm-custom-save-plan" data-custom-save-plan>
+          {savePlan.text}
+        </p>
+      )}
     </section>
   );
-}
-
-/** What the file states for a model beyond the form's own fields. */
-function fileModelFacts(defined: CustomFileDefinition | undefined, modelId: string) {
-  const stated = defined?.models.find((model) => model.id === modelId);
-  return {
-    ...(stated?.input ? { input: stated.input } : {}),
-    ...(stated?.statedReasoning ? { statedReasoning: stated.statedReasoning } : {}),
-    ...(stated?.compaction ? { compaction: stated.compaction } : {}),
-  };
 }
 
 /** The same bounded, focus-contained aside at every entry point: first setup, Add and Edit. */

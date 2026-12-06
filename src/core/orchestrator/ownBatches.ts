@@ -4,7 +4,7 @@ import type { Said } from "@shared/i18n/said";
 import type { RepoView } from "@shared/repos";
 import type { NamingRule } from "@shared/runbooks";
 import { Batches, type BatchesOptions } from "../batches/batches";
-import { forgeLocationOf, type WorkflowRun } from "../forge";
+import type { WorkflowRun } from "../forge";
 import type { InboxStore } from "../storage/inboxStore";
 import type { MergeAuthorization, TaskRecord } from "../storage/taskRecords";
 import { TaskGraph } from "../tasks/taskGraph";
@@ -18,29 +18,13 @@ import {
   candidateHead,
   coveredNextStep,
   standInFront,
+  standingApprovals,
   standingAuthorization,
   taskPull,
 } from "./mergeAuthorization";
 import type { PullComments } from "./pullComments";
+import { approvedWhere, stackReplayFor } from "./stackApproval";
 import { TICK_PERIOD_MS, type Ticker } from "./ticker";
-
-/**
- * Whether a kept approval was given at the project's current address, or at a
- * former one the project has since moved from.
- */
-export function approvedWhere(
-  kept: Pick<MergeAuthorization, "target">,
-  repo: RepoView,
-): true | "former-address" {
-  const location = forgeLocationOf(repo);
-  const { target } = kept;
-  return target.repoId === repo.id &&
-    target.host === location.host &&
-    target.owner === location.owner &&
-    target.name === location.name
-    ? true
-    : "former-address";
-}
 
 /** Keep one batch's closes from running back to back in the same event-loop turn. */
 export async function settleBatchMembers(
@@ -139,6 +123,37 @@ export function createOwnBatches(owners: {
       const kept = approval(taskId, head);
       return kept ? approvedWhere(kept, repo) : false;
     },
+    stackReplay: (repo, child, parent) => {
+      const current = owners.repos.get(repo.id);
+      if (!current) return undefined;
+      return stackReplayFor(tasks, current, child, parent);
+    },
+    rebuildApproval: (change, repo) => {
+      const record = tasks.get(change.taskId);
+      if (
+        !record ||
+        TaskService.isClosed(record) ||
+        record.branch !== change.branch ||
+        change.fork !== undefined
+      )
+        return undefined;
+      const exact = standingApprovals(record.delivery).find(
+        (entry) =>
+          entry.target.branch === change.branch &&
+          entry.target.prNumber === change.number &&
+          approvedWhere(entry, repo) === true &&
+          candidateHead(entry) === change.head &&
+          reviewOf(record, entry)?.batch !== true &&
+          (!change.approval || entry.id === change.approval),
+      );
+      if (
+        !exact ||
+        exact.undecided ||
+        (exact.guidance && exact.guidance.latest > exact.guidance.declared)
+      )
+        return undefined;
+      return { id: exact.id, generation: exact.generation };
+    },
     runsNoChecks: (taskId, head) => owners.late().checks.declaredAbsent(taskId, head),
     comments: async (input) => owners.late().comments?.readBatch(input),
     live: (taskId) => {
@@ -208,8 +223,8 @@ export function createOwnBatches(owners: {
       });
     },
     practice: true,
-    rebuild: ({ change, reason, told, open, carries, merged }) => {
-      // The approval stays kept: the rebuilt version is declared as its repair.
+    rebuild: ({ change, reason, told, open, carries, merged, cancelled }) => {
+      // The approval stays kept when the instruction is issued, replaced or cancelled.
       const kept = approval(change.taskId, change.head);
       const front = kept ? standingAuthorization(tasks.get(change.taskId)?.delivery) : undefined;
       // No approval covers the version any more: its line and merge card say what follows,
@@ -231,6 +246,7 @@ export function createOwnBatches(owners: {
       owners.inbox.enqueue(change.taskId, {
         facts: {
           kind: "batch-rebuild",
+          ...(cancelled ? { cancelled: true as const } : {}),
           head: change.head,
           reason,
           ...(label ? { change: label } : {}),
@@ -345,6 +361,36 @@ export function createOwnBatches(owners: {
       if (repair && repair.id !== trial.task && !TaskService.isClosed(repair))
         owners.inbox.enqueue(repair.id, {
           facts: { ...facts, fix: tasks.get(trial.task)?.key || trial.task },
+        });
+    },
+    repairRefused: ({ repo, open, kind, taskId, head, reason, cause, base, trial }) => {
+      const label =
+        open.number === undefined
+          ? undefined
+          : forgeFor(repo).label({
+              number: open.number,
+              branch: open.branch,
+              headSha: open.head,
+              url: null,
+            });
+      const facts = {
+        kind: "batch-repair-refused" as const,
+        role: kind,
+        head,
+        held: open.head,
+        ...(base ? { base } : {}),
+        reason,
+        ...(cause ? { cause } : {}),
+        ...(label ? { change: label } : {}),
+        ...(open.url ? { url: open.url } : {}),
+        ...(trial ? { trial } : {}),
+      };
+      const target = tasks.get(taskId);
+      if (target && !TaskService.isClosed(target)) owners.inbox.enqueue(taskId, { facts });
+      const repair = open.repair ? tasks.get(open.repair) : undefined;
+      if (repair && repair.id !== taskId && !TaskService.isClosed(repair))
+        owners.inbox.enqueue(repair.id, {
+          facts: { ...facts, other: target?.key || taskId },
         });
     },
     held: ({ repo, batch, sentBack }) =>

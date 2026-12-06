@@ -1,0 +1,14 @@
+{
+  "entries": [
+    {
+      "id": "deferred-query-indexes",
+      "kind": "fix",
+      "area": "updates",
+      "title": "Faster first start after updates that change database indexes",
+      "body": "Infinitary now finishes starting before building new or changed database indexes in the background, so the first start after an update opens right away instead of waiting for a full history scan. Startup step timings are also written to run.log.",
+      "noPicture": "Faster startup and run.log timing lines change no visible screen.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

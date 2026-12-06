@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "rule-pointer-on-wakes",
+      "kind": "fix",
+      "area": "firstmate",
+      "title": "Work an automation starts keeps following that automation's prompt",
+      "body": "When a task an automation started reports back, or you file work from one of its cards, your first mate now hears which automation it came from and reads that automation's whole prompt again when it is no longer in view. Before, in a long conversation your first mate could lose the prompt's details and file the follow-up work its own way instead of the way the prompt asked.",
+      "noPicture": "The fix changes what your first mate reads before it acts, not how any view looks.",
+      "noDocsSite": "The Automation page already says your first mate acts on an automation's prompt for its tasks; this keeps it doing so in a long conversation, which no page describes.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

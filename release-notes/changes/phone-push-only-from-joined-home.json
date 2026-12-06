@@ -1,0 +1,14 @@
+{
+  "entries": [
+    {
+      "id": "phone-push-only-from-joined-home",
+      "kind": "fix",
+      "area": "devices",
+      "title": "Copied data folders no longer send notifications to your phone",
+      "body": "Phone notifications now go only from the computer and data folder your iPhone or iPad connected to. A backup or copy opened elsewhere stays quiet until your phone connects to it; after you move your first mate to another computer, notifications resume the next time you open Infinitary on your phone.",
+      "noPicture": "Phone push delivery runs in the background with no change on screen.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

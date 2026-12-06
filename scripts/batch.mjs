@@ -12,6 +12,18 @@
  * test"), unless the batch changed a file its own run reads. Main's
  * own full check runs only for files no batch built.
  *
+ * A batch that changed a file its own run reads still covers its push when
+ * that run ran every job main's full check runs and passed each outright
+ * (INF-8458's fix, the captain's pick "Both: rerun less often, and confirm
+ * what still reruns"): main's full check reads verify.yml and every action
+ * at the same version, so rerunning it would only roll the same tests again.
+ * Otherwise such a batch partly covers its push: main's check reruns only the
+ * lanes main's full check runs that the run did not pass on its first try,
+ * and the alpha reruns only the journey lanes it did not pass on its first
+ * try (scripts/check-lanes.mjs); every lane the run passed on its first try
+ * passed on exactly these files with no confirm or retry standing in.
+ * Each sort says why in one sentence, which main's run writes to its summary.
+ *
  * A push that merged an outside contributor's pull request is left to the
  * next batch (INF-6982, the captain: "make outside PRs not trigger this at
  * all, and simply ride my next alpha cut from my batches"): main's check
@@ -22,8 +34,18 @@
  */
 import { readdir, readFile } from "node:fs/promises";
 import { posix } from "node:path";
-import { BATCH_PULL_RUN, isBatchPull, isBatchPullRun, sortBatchPull } from "./batch-pull.mjs";
+import {
+  BATCH_PULL_RUN,
+  batchPullTree,
+  batchRunCheckFiles,
+  changedCheckFiles,
+  isBatchPull,
+  isBatchPullRun,
+  windowsOnlyCheckFiles,
+} from "./batch-pull.mjs";
 import { splitLevel } from "./ci-job-names.mjs";
+import { JOURNEY_LANES, MAIN_LANES } from "./check-lanes.mjs";
+import { batchFirstTry, ranMainCheck } from "./main-alpha-proof.mjs";
 
 /**
  * Every file under .github/ in the checkout at `root`, path to text, as
@@ -107,6 +129,55 @@ async function parentAccounted(github, repo, sha) {
   return leftToNextBatch(jobs);
 }
 
+/**
+ * How main's check treats a push that merged batch pull request `pull`, from
+ * the pushed files' `tree`, the pull request's runs newest first, each with
+ * its latest jobs, its changed `files` with their `total`, and every file
+ * under .github/ in the pushed version (`checkFiles`, path to text):
+ * - covered: a run passed on exactly these files, and either the batch
+ *   changed no check file that run reads, or that run ran every job main's
+ *   full check runs and passed each outright (ranMainCheck);
+ * - partial: a run passed on exactly these files, the batch changed a check
+ *   file that run reads, and it did not pass every job main's full check
+ *   runs outright: `lanes` names the lanes of main's full check that are no
+ *   journey lanes and that run did not pass on its first try, which main
+ *   reruns, and `journeys` the journey lanes it did not pass on its first
+ *   try, which the alpha reruns;
+ * - full otherwise: main moved under the batch, or no run passed.
+ * The pushed version is the batch's whenever a run passed on its tree, so
+ * its check files are the ones that run read.
+ */
+export function sortBatchPull({ tree, pull, runs, files, total, checkFiles }) {
+  const named = pull === undefined ? "the batch pull request" : `batch pull request #${pull}`;
+  const run = runs.find((candidate) => batchPullTree(candidate.jobs) === tree);
+  if (!run)
+    return { kind: "full", reason: `No run of ${named} passed on exactly these files, so main's full check runs.` };
+  const changed = changedCheckFiles(files, total, batchRunCheckFiles(checkFiles), windowsOnlyCheckFiles(checkFiles));
+  if (changed?.length === 0)
+    return { kind: "covered", run: run.id, reason: `Batch run ${run.id} passed on exactly these files.` };
+  const which =
+    changed === null
+      ? "GitHub listed only part of its files, so it may have changed a check file its own run reads"
+      : `it changed ${changed.join(", ")}, which its own run reads`;
+  if (ranMainCheck(run.jobs))
+    return {
+      kind: "covered",
+      run: run.id,
+      reason: `Batch run ${run.id} passed on exactly these files and passed every job main's full check runs outright; ${which}.`,
+    };
+  const firstTry = batchFirstTry(run.jobs);
+  const lanes = MAIN_LANES.filter((lane) => !firstTry.has(lane));
+  const journeys = JOURNEY_LANES.filter((lane) => !firstTry.has(lane));
+  const listed = (each) => (each.length === 0 ? "none" : each.join(", "));
+  return {
+    kind: "partial",
+    run: run.id,
+    lanes,
+    journeys,
+    reason: `Batch run ${run.id} passed on exactly these files, but ${which}, and that run did not pass every job main's full check runs outright, so main reruns only the lanes it did not pass on its first try: ${listed(lanes)}; the alpha reruns the journey lanes it did not pass on its first try: ${listed(journeys)}.`,
+  };
+}
+
 /** A merged batch pull request's sort: its own runs on its version, their latest jobs, and the files it changed. */
 async function readBatchPull(github, repo, pull, tree, checkFiles) {
   const repository = `${repo.owner}/${repo.repo}`;
@@ -134,7 +205,7 @@ async function readBatchPull(github, repo, pull, tree, checkFiles) {
     });
     runs.push({ id: run.id, jobs });
   }
-  return sortBatchPull({ tree, runs, files, total: whole.changed_files, checkFiles });
+  return sortBatchPull({ tree, pull: pull.number, runs, files, total: whole.changed_files, checkFiles });
 }
 
 /**
@@ -142,13 +213,28 @@ async function readBatchPull(github, repo, pull, tree, checkFiles) {
  * a batch pull request, its own run and the files it changed, against the
  * pushed version's `checkFiles` (readCheckFiles). A push that merged an
  * outside pull request on an accounted commit is left to the next batch; any
- * other push gets the full check.
+ * other push gets the full check. Each answer carries its `reason`.
  */
 export async function readMainPush(github, repo, { sha, tree, checkFiles }) {
   const repository = `${repo.owner}/${repo.repo}`;
   const pull = await mergedPull(github, repo, sha);
   if (pull && isBatchPull(pull, repository)) return readBatchPull(github, repo, pull, tree, checkFiles);
-  if (pull && isOutsidePull(pull, repository) && (await parentAccounted(github, repo, sha)))
-    return { kind: "outside", pull: pull.number };
-  return { kind: "full" };
+  if (pull && isOutsidePull(pull, repository)) {
+    if (await parentAccounted(github, repo, sha))
+      return {
+        kind: "outside",
+        pull: pull.number,
+        reason: `This push merged outside pull request #${pull.number}, so it is left to the next batch.`,
+      };
+    return {
+      kind: "full",
+      reason: `This push merged outside pull request #${pull.number}, and main's check never accounted for the commit before it, so main's full check runs.`,
+    };
+  }
+  return {
+    kind: "full",
+    reason: pull
+      ? `This push merged pull request #${pull.number}, which is no batch pull request, so main's full check runs.`
+      : "GitHub named no pull request this commit merged, so main's full check runs.",
+  };
 }

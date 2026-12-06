@@ -3,7 +3,7 @@ import XCTest
 /// The talk-tasks part (scripts/phone-test-plan.ts): its test and the steps only it takes.
 extension PhoneJourney {
     /// INF-2125 direction C, the second talk test: Tasks after a relaunch pair, search, start, interrupt, continue, steer
-    /// and the notice that opens its card.
+    /// with a library photo from the steer box's Photos, and the notice that opens its card.
     func testTasksAndSteer() async throws {
         let fixture = try await launchWithLastTurn()
         try await tasksAndSteer(fixture)
@@ -331,7 +331,11 @@ extension PhoneJourney {
         XCTAssertTrue(stop.waitForPresence(timeout: 20))
         let steer = try XCTUnwrap(fixture["steer"] as? String)
         let steerField = app.textFields["steer-box"]
+        // Part 4 of the approved plan to hand a whole set of pictures to a running task: the steer carries a photo.
+        addPhoneSteerPhoto(app: app)
         focusForPhoneTyping(steerField, in: app); steerField.typeText(steer)
+        // Both themes, for the change's hero picture (release-notes/pictures/).
+        try await appearances("task-steer-photo", showing: app.buttons["steer-photo-chip"])
         // INF-2553: a steer the computer still holds already shows in the transcript, marked sending, and the box clears.
         _ = try await home("hold-card-action", body: #"{"channel":"inf:task:steer"}"#)
         tapOnPhone(app.buttons["steer-task"])
@@ -339,6 +343,7 @@ extension PhoneJourney {
         XCTAssertTrue(app.staticTexts["crew-sending"].waitForPresence(timeout: 10), "A steer shows at the tap, before the computer answers")
         XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label == %@", steer)).firstMatch.exists, "The sending line carries the steer's words")
         XCTAssertNotEqual(steerField.value as? String, steer, "The steer box clears at the tap")
+        XCTAssertEqual(app.buttons.matching(identifier: "steer-photo-chip").count, 0, "The steer box lets go of its photo at the tap")
         picture("task-steer-at-tap")
         _ = try await home("release-card-action")
         let steered = try await home("talk-steered")
@@ -347,6 +352,13 @@ extension PhoneJourney {
         let allWrites = try XCTUnwrap(steered["writes"] as? [[String: Any]])
         for write in allWrites { XCTAssertEqual((write["actor"] as? [String: Any])?["kind"] as? String, "captain") }
         XCTAssertTrue(allWrites.contains { $0["channel"] as? String == "inf:task:run" && ($0["args"] as? [String])?.last == "continue-task" })
+        let steerWrite = try XCTUnwrap(allWrites.last { $0["channel"] as? String == "inf:task:steer" })
+        let steerArgs = try XCTUnwrap(steerWrite["args"] as? [Any])
+        XCTAssertEqual(steerArgs[1] as? String, steer)
+        let steerImages = try XCTUnwrap((steerArgs.last as? [String: Any])?["images"] as? [[String: Any]])
+        XCTAssertEqual(steerImages.count, 1, "The steer carries the photo added to its box")
+        XCTAssertEqual(steerImages.first?["mimeType"] as? String, "image/jpeg")
+        XCTAssertGreaterThan(try XCTUnwrap(steerImages.first?["bytes"] as? Int), 0)
         picture("crewmate-steered")
         tapOnPhone(app.buttons["close-record"])
         // INF-589 item 6: the notice is a quiet pill under the title on any tab, and a tap opens its card.

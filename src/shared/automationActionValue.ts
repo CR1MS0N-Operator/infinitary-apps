@@ -25,6 +25,16 @@ export function automationValue(current: unknown, brief = false): Record<string,
             captainRequested: rule.captainRequested,
             ...(rule.stopped ? { stopped: rule.stopped } : {}),
             ...(rule.failing ? { failing: rule.failing } : {}),
+            ...(rule.source
+              ? {
+                  source: {
+                    repository: rule.source.repository,
+                    files: [rule.source.json, rule.source.md],
+                    commit: rule.source.commit,
+                  },
+                }
+              : {}),
+            ...(rule.pending ? { pending: rule.pending } : {}),
           },
     ),
     ...(list.state === "unavailable" ? { unavailable: list.reason } : {}),

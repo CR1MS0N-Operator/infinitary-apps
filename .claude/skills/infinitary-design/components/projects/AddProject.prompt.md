@@ -1,10 +1,16 @@
-Settings → Projects' one list box ends with an Add project row, in the Add account foot shape, with the projects folder's line under it (`ProjectsFolder`): a wrapping row of small secondary pill Buttons with a plus, “Folder on this computer”, one “{host name} repo” per ForgesView.hosts, then “New project”.
+Settings → Projects' one list box ends with an Add project row, in the Add account foot shape, with the projects folder's line under it (`ProjectsFolder`): a wrapping row of small secondary pill Buttons with a plus, “Folder on this computer”, one “{host name} repo” per ForgesView.hosts, “New project”, and “Migrate a kunchenguid/firstmate setup”.
 No host or sign-in is required.
 The personal workspace is never a choice.
+“Migrate a kunchenguid/firstmate setup” opens the system folder picker on the first mate's own computer and goes home with the migration ask and chosen folder path drafted in the message box (Cancel changes nothing); on a view it goes home and drafts the words alone.
+It sends nothing, is refused with its reason on the button while the message box is held, and is omitted from a project's Add a repository row.
 The row ends with a labeled "Task key" field, pushed to the right and wrapping with the pills: a mono Input the height of a small Button, just wide enough for its placeholder "From its name".
 It keeps only letters and digits, in capitals, at most four, and the next project added from this row - folder, repo or new project - takes it.
 While it holds a key, a quiet line under the row says "Tasks in the next project you add are numbered INF-1, INF-2 and so on."
 An added project empties it; a refusal, such as a key another project has, keeps it for correcting, and typing in it again clears the refusal.
+
+When any account is limited to selected projects, a quiet labeled checklist under the pills lists those accounts, each unchecked.
+The checklist stays above the active form so a choice is reachable before any add button in that form, and before opening the system picker if adding a folder.
+A new project can use the checked limited accounts as well as accounts on All projects; duplicate adds and Add a repository leave account settings alone.
 
 Folder opens the system picker immediately, links in place and opens the resulting project's page, with the confirmation in its panel (`ProjectPage.prompt.md`).
 A plain folder is initialized and the quiet status below says so.

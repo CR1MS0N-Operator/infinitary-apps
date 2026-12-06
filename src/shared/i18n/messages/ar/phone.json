@@ -178,7 +178,7 @@
   "phoneComputerShowHint": "يعرض هذا الحاسوب",
   "phoneComputerTitle": "حاسوبك",
   "phoneCrewSummaryOpenTask": "فتح المهمة",
-  "phoneFilterCounts": "{waiting} بانتظارك · {working} قيد العمل",
+  "phoneFilterCounts": "{waiting} بانتظارك · {working} قيد العمل · {idle} خامل",
   "phoneFilterProject": "المشروع",
   "phoneFilterTitle": "تصفية",
   "phoneFilterWaitingElsewhere": {
@@ -656,6 +656,7 @@
   "phoneSessionRequestRefused": "رفض حاسوبك هذا الطلب.",
   "phoneSessionUpdateComputer": "حدّث Infinitary على حاسوبك لإجراء التغييرات.",
   "phoneSessionUpdatePhone": "حدّث Infinitary على هذا الهاتف لإجراء التغييرات.",
+  "phoneSettingsAppStore": "Infinitary على App Store",
   "phoneSettingsAppearance": "المظهر",
   "phoneSettingsApprovalCode": "الرمز {code}",
   "phoneSettingsApprovalCodesDiffer": "إذا اختلف الرمزان، فاختر «ليس الآن» هناك.",

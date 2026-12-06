@@ -158,6 +158,7 @@
     "many": "{count} n’ont pas pu démarrer",
     "other": "{count} n’ont pas pu démarrer"
   },
+  "nowPanelRowFirstmate": "second",
   "nowPanelRowFoundOn": "trouvée sur {key}",
   "nowPanelRowHeld": "retenue",
   "nowPanelRowMaintainers": "mainteneurs",
@@ -180,6 +181,12 @@
     "one": "{count} démarrage échoué",
     "many": "{count} démarrages échoués",
     "other": "{count} démarrages échoués"
+  },
+  "nowPanelSummaryIdle": {
+    "plural": "count",
+    "one": "{count} au repos",
+    "many": "{count} au repos",
+    "other": "{count} au repos"
   },
   "nowPanelSummaryWaiting": {
     "plural": "count",

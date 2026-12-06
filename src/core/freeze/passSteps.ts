@@ -34,7 +34,7 @@ import { sourceIdentitySchema } from "@shared/selfSource";
 import { z } from "zod";
 
 /** What the watchdog tags a stall with: the step running and the steps whose work is unsettled. */
-export type StepMark = { running: string | null; unsettled: string[] };
+export type StepMark = { running: string | null; triggers?: string[]; unsettled: string[] };
 
 /** One run of a step within a pass, in milliseconds. */
 export type StepTiming = {
@@ -44,6 +44,8 @@ export type StepTiming = {
   syncMs: number;
   /** The main thread's own processor time during its synchronous part. */
   cpuMs: number;
+  /** What set off this step run, when recorded (e.g. presentation-refresh, board-push). */
+  triggers?: string[];
   /** When its promise settled, after it started; absent for a step that returned none. */
   workMs?: number;
   /** Its promise had not settled when the next pass started. */
@@ -67,7 +69,7 @@ export type PassTiming = { at: string; steps: StepTiming[]; tallied?: TalliedTim
  * One run that just ended, for the watchdog's account of a stall: its own
  * synchronous time and processor time, less those of the steps run inside it.
  */
-export type RunEnded = { name: string; selfMs: number; cpuSelfMs: number };
+export type RunEnded = { name: string; selfMs: number; cpuSelfMs: number; triggers?: string[] };
 
 /** One line of the pass record (`AppPaths.passRecordPath`), as the watchdog writes it. */
 export const passLineSchema = z.object({
@@ -79,6 +81,7 @@ export const passLineSchema = z.object({
       startMs: z.number(),
       syncMs: z.number(),
       cpuMs: z.number(),
+      triggers: z.array(z.string()).optional(),
       workMs: z.number().optional(),
       unsettled: z.literal(true).optional(),
     }),
@@ -99,7 +102,11 @@ export const passLineSchema = z.object({
 export type PassLine = z.infer<typeof passLineSchema>;
 
 /** `PassSteps.run` as the core hands it to the work it times. */
-export type StepRunner = <T>(name: string, run: () => T, options?: { tally?: boolean }) => T;
+export type StepRunner = <T>(
+  name: string,
+  run: () => T,
+  options?: { tally?: boolean; triggers?: readonly string[] },
+) => T;
 
 /** The runner where no steps are timed: it only runs the work. */
 export const unstepped: StepRunner = (_name, run) => run();
@@ -118,7 +125,17 @@ type OpenPass = {
 };
 
 /** A run in progress, with the time of the steps run inside it so far. */
-type Open = { name: string; childMs: number; childCpuMs: number };
+type Open = { name: string; triggers?: string[]; childMs: number; childCpuMs: number };
+
+function normalizeTriggers(triggers?: readonly string[]): string[] | undefined {
+  if (!triggers?.length) return undefined;
+  const unique: string[] = [];
+  for (const trigger of triggers) {
+    if (!trigger || unique.includes(trigger)) continue;
+    unique.push(trigger);
+  }
+  return unique.length > 0 ? unique : undefined;
+}
 
 /** Thousandths of a millisecond are noise beside a 50 ms stall; one decimal is kept. */
 const tenths = (ms: number) => Math.round(ms * 10) / 10;
@@ -171,18 +188,28 @@ export class PassSteps {
     listener.pass(pass);
   }
 
+  /** The step synchronously running right now, or null when none is timed. */
+  current(): string | null {
+    return this.running.at(-1)?.name ?? null;
+  }
+
   /**
    * Runs one step. `tally` adds its runs up per name in the pass instead of
    * listing each, for work that runs many times a minute; a tallied step's
    * promise is not followed.
    */
-  run<T>(name: string, step: () => T, options?: { tally?: boolean }): T {
+  run<T>(
+    name: string,
+    step: () => T,
+    options?: { tally?: boolean; triggers?: readonly string[] },
+  ): T {
     const listener = this.listener;
     if (!listener) return step();
     const pass = this.pass;
+    const triggers = normalizeTriggers(options?.triggers);
     const startedAt = this.clock.now();
     const cpuBefore = this.clock.cpuMicros();
-    const open: Open = { name, childMs: 0, childCpuMs: 0 };
+    const open: Open = { name, ...(triggers ? { triggers } : {}), childMs: 0, childCpuMs: 0 };
     this.running.push(open);
     this.marked();
     let result: T;
@@ -199,6 +226,7 @@ export class PassSteps {
           startMs: pass ? tenths(startedAt - pass.startedAt) : 0,
           syncMs: tenths(syncMs),
           cpuMs: tenths(cpuMs),
+          ...(triggers ? { triggers } : {}),
         });
       }
       this.running.pop();
@@ -211,6 +239,7 @@ export class PassSteps {
         name,
         selfMs: tenths(Math.max(0, syncMs - open.childMs)),
         cpuSelfMs: tenths(Math.max(0, cpuMs - open.childCpuMs)),
+        ...(triggers ? { triggers } : {}),
       });
       this.marked();
     }
@@ -248,8 +277,10 @@ export class PassSteps {
   }
 
   private marked(): void {
+    const top = this.running.at(-1);
     this.listener?.mark({
-      running: this.running.at(-1)?.name ?? null,
+      running: top?.name ?? null,
+      ...(top?.triggers ? { triggers: top.triggers } : {}),
       unsettled: [...this.unsettled.keys()],
     });
   }

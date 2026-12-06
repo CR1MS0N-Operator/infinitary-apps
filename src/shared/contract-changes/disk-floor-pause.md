@@ -1,0 +1,1 @@
+A disk observation can carry pending disk-floor pauses without process numbers or local paths. A disk receipt can acknowledge their IDs independently of volume warnings. Older peers can still omit these fields.

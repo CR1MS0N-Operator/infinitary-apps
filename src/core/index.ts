@@ -16,6 +16,7 @@ import { followCustomApiFile } from "./pi/customApiFileSource";
 import { createServices } from "./services";
 import { SIGN_IN_RETURN, SIGN_IN_RETURN_WORDS, SignInReturns } from "./signInReturns";
 import { type Standbys, standbyCopies } from "./standby/wiring";
+import { schedulePendingQueryIndexes } from "./storage/queryIndexes";
 import { recordStartAtLogin } from "./storage/startAtLoginRecord";
 
 /**
@@ -214,12 +215,27 @@ export async function startCore(given: HostCapabilities, options: CoreOptions = 
   // Each project's folder is read once against where the project lives, in
   // the background, so the window opens as fast as before (INF-572).
   if (!paused) void services.supervisor.inPlaceWork.checkFoldersAtStart();
+  // Build any new or changed optional query indexes after the core starts
+  // running so first starts after updates never stall database open (INF-9443, INF-9464).
+  const cancelDeferredIndexes = paused
+    ? () => {}
+    : schedulePendingQueryIndexes({
+        db: services.recordDatabase,
+        ...(services.recordReader.available
+          ? {
+              warmTable: (table, afterRowid, limit) =>
+                services.recordReader.warmTable(table, afterRowid, limit),
+            }
+          : {}),
+        log: (line) => console.info(line),
+      });
   return {
     services,
     paths: services.paths,
     events,
     dispatch,
     dispose: () => {
+      cancelDeferredIndexes();
       // The health log dates the quit and the sign-in on file first, so a
       // sign-in that dies while the app is closed is bracketed (docs/forge.md).
       services.forges.recordApp("quit");

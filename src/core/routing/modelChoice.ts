@@ -21,6 +21,7 @@ export function modelChoiceOf(
   if (task.model !== served) return undefined;
   const facts = decisions.routingFacts(decision.id);
   if (facts?.kind !== "routing-candidates" || !facts.selection) return undefined;
+  const reviewer = facts.selection.reviewer;
   const candidates: ModelChoiceCandidate[] = facts.candidates
     .filter((fact) => fact.status.startsWith("picked") || fact.status.startsWith("eligible"))
     .sort(compareBandRank)
@@ -46,6 +47,9 @@ export function modelChoiceOf(
         ...(points ? { placedWorkPoints: points } : {}),
         ...(measuredAt !== undefined ? { measuredAt } : {}),
         ...(fact.resetsAtMs !== undefined ? { resetsAtMs: fact.resetsAtMs } : {}),
+        ...(`${fact.provider}/${fact.model}` === reviewer?.passedOver
+          ? { passedOver: true as const }
+          : {}),
       };
     });
   return {
@@ -53,5 +57,6 @@ export function modelChoiceOf(
     floorPercent: facts.selection.floorPercent,
     candidates,
     ...(facts.selection.turns ? { turns: true as const } : {}),
+    ...(reviewer ? { reviewer: reviewer.outcome } : {}),
   };
 }

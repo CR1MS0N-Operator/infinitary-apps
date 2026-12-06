@@ -1,0 +1,8 @@
+{
+  "exclusions": [
+    {
+      "id": "cloudflare-downloads-at-once",
+      "reason": "This change makes the release workflow upload and check its download files at once; it does not change what a person downloads or how the app behaves."
+    }
+  ]
+}

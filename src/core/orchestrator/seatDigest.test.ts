@@ -72,6 +72,18 @@ describe("the seat digest (the owner's Q4 b)", () => {
     expect(digestFor(entries, PI).map((entry) => entry.asked)).toEqual(["ask 20"]);
   });
 
+  it("leaves out failed turns that used no tool, so six turns that did something ride (INF-8592 finding 4)", () => {
+    let entries: SeatDigestEntry[] = [];
+    for (let index = 0; index < 6; index += 1) entries = appendDigest(entries, turn(PI, index));
+    for (let index = 6; index < 10; index += 1) {
+      entries = appendDigest(entries, turn(PI, index, { tools: [], said: "", failed: true }));
+    }
+    entries = appendDigest(entries, turn(PI, 10, { failed: true }));
+    expect(digestFor(entries, CLAUDE).map((entry) => entry.asked)).toEqual(
+      [1, 2, 3, 4, 5, 10].map((index) => `ask ${index}`),
+    );
+  });
+
   it("rides the seat-moved wake bounded, whatever the turns held", () => {
     const heavy = Array.from({ length: SEAT_DIGEST_KEPT }, (_, index) =>
       digestEntry({

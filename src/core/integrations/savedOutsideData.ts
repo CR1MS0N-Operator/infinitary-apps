@@ -17,10 +17,12 @@ import { HANDOVER_IN_DIR_NAME } from "../tasks/handoverFiles";
 import {
   ClaudeFiles,
   conversationFiles,
+  type DueFile,
   type DueKind,
   dueIn,
   dueRule,
-  rewrite,
+  keptWrites,
+  rewriteDue,
   sessionIdsIn,
   textFilesUnder,
 } from "./outsideDataFiles";
@@ -78,8 +80,8 @@ export type SavedOutsideDataOptions = {
   kept: () => readonly KeptOutsideData[];
   /** The names an unfenced call reached each kind by. */
   legacy: () => readonly LegacyCalls[];
-  /** Where the Claude client keeps its transcripts (`~/.claude`). */
-  claudeConfigDir: () => string;
+  /** Every folder the Claude client keeps transcripts in: `~/.claude` and each Claude account's own. */
+  claudeConfigDirs: () => readonly string[];
   /** The first mate's Claude session ids, the current one before its first copy included. */
   firstmateClaudeSessions: () => readonly string[];
   /** The live conversations' owners: the supervisor's crewmates and the first mate. */
@@ -212,7 +214,7 @@ export class SavedOutsideData {
       })),
       legacy: this.options.legacy(),
     };
-    const claude = new ClaudeFiles(this.options.claudeConfigDir(), mode.full);
+    const claude = new ClaudeFiles(this.options.claudeConfigDirs(), mode.full);
     const visits: Visit[] = [];
     for (const reader of readers) {
       let visit: Visit;
@@ -283,17 +285,18 @@ export class SavedOutsideData {
     }
     if (this.options.conversations.busy(reader)) return "waiting";
     const since = full ? undefined : this.options.reads.earliestDue(reader, cutoff);
-    const dueFiles: string[] = [];
+    const dueFiles: DueFile[] = [];
+    const kept = keptWrites();
     for (const file of files) {
-      const found = await dueIn(file, rule, legacy, since);
-      if (found) dueFiles.push(file);
+      const found = await dueIn(file, rule, legacy, since, kept);
+      if (found) dueFiles.push(found);
     }
     let changed = records;
     if (dueFiles.length > 0) {
       if (!(await this.options.conversations.release(reader))) return "waiting";
       // From here to the last rename nothing yields, so no turn opens these files between them.
       if (this.options.conversations.held(reader)) return "waiting";
-      for (const file of dueFiles) changed += rewrite(file, rule, legacy);
+      for (const found of dueFiles) changed += rewriteDue(found, rule, legacy);
     }
     return changed ? "changed" : "unchanged";
   }

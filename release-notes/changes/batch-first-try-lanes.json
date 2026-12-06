@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "batch-first-try-lanes",
+      "reason": "Only this repository's CI workflows change: main's check and the alpha rerun only the lanes a merge batch did not pass on its first try; the app is unchanged."
+    }
+  ]
+}

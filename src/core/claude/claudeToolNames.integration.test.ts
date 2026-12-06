@@ -31,8 +31,10 @@ import { createClaudeSessionFactory } from "./session";
  * instructions use, on the client the product would run (the installed one,
  * else the SDK's own), boxed (`tests/e2e/mockClaudeClient.ts` turn mode)
  * against a local stub API and opened from the crewmate preset with a
- * project skill staged, as a crewmate in a working copy with skills is:
- * staging sets the client's `disableAllHooks`.
+ * project skill staged, as a crewmate in a working copy with skills is: once
+ * with hooks on beside the app's tools plugin, and once with a skill that
+ * declares hooks, which turns every hook off, since the full name rides the
+ * app's own hook and must come back either way.
  *
  * INF-2835: across one day's sessions, ten calls of `note_progress`,
  * `report`, `tasks` and `read_workflow` came back as the client's bare "No
@@ -106,70 +108,76 @@ function notesProgressByItsOwnName(callId: string): void {
   });
 }
 
-it("answers a call of an app tool by its own name with the full name, and the next call reaches the tool", async () => {
-  const home = scratchDir("infinitary-claude-tool-names-home-");
-  const stub = writeMockClaudeClient(home, {
-    turns: {
-      baseUrl: api.url,
-      credential: "subscription",
-      maxRetries: 0,
-      client: resolveClaudeExecutable() ?? sdkBundledClaudeClient(),
-    },
-  });
-  const cwd = join(home, "worktrees", "repo");
-  mkdirSync(join(cwd, ".claude", "skills", "release-notes"), { recursive: true });
-  writeFileSync(
-    join(cwd, ".claude", "skills", "release-notes", "SKILL.md"),
-    "---\nname: release-notes\ndescription: How a change adds its release note.\n---\nAdd one note per change.\n",
-  );
-  execFileSync("git", ["init", "-q", cwd]);
-  const paths = appPathsFor(scratchDir("infinitary-claude-tool-names-app-"));
-  const store = new SessionRecordStore(crewmateSessionsDir(paths, "task-1"));
-  stores.push(store);
-  const factory = createClaudeSessionFactory({
-    configDir: join(home, ".claude"),
-    env: () => ({ PATH: process.env.PATH ?? "", HOME: home, INFINITARY_CLAUDE_CLI: stub }),
-    clock: { now: () => Date.now(), register: () => () => {} },
-    log: () => {},
-    records: () => store,
-  });
-  const delegate = crewmateToolDelegate();
-  const spec = crewmateSessionSpec(
-    paths,
-    {
-      ...delegate,
-      machineId: LOCAL_MACHINE_ID,
-      taskId: "task-1",
-      cwd,
-      model: { provider: CLAUDE_MODEL_PROVIDER, id: MODEL },
-    },
-    { backend: "claude", accountId: "acct_claude" },
-  );
-  const first = api.requests.length;
-  notesProgressByItsOwnName("toolu_progress");
-  const session = await factory.open(spec);
-  try {
-    await session.prompt("Record where the work stands.");
-  } finally {
-    session.dispose();
-    await session.closed();
-  }
-  const requests = api.requests.slice(first);
-  // The skill is staged, so the client runs with `disableAllHooks`.
-  expect(requests[0]?.raw).toContain("project:release-notes");
-  // The client serves the app's tools under the full name only, and none of
-  // its own under an app tool's bare name, so a bare call is always refused.
-  const served = (requests[0]?.body.tools ?? []).map((tool) => tool.name);
-  expect(served).toContain(`${CLAUDE_SEAT_TOOL_PREFIX}note_progress`);
-  expect(served.filter((name) => spec.tools.some((tool) => tool.name === name))).toEqual([]);
-  // The client's refusal comes back with the full name in the same result.
-  const refused = resultFor(requests[1], "toolu_progress");
-  expect(refused).toContain("No such tool available: note_progress");
-  expect(refused).toContain(claudeFullToolNameLine("note_progress"));
-  // The next call, by that name, reaches the app's tool: the note is taken.
-  expect(delegate.calls).toEqual([{ callback: "onProgress", input: PROGRESS }]);
-  // A call that reached its tool carries no such line.
-  expect(resultFor(requests[2], "toolu_progress_again")).not.toContain(
-    claudeFullToolNameLine("note_progress"),
-  );
-});
+it.each([
+  ["with hooks on", ""],
+  ["with every hook off", "hooks:\n  Stop: []\n"],
+])(
+  "answers a call of an app tool by its own name with the full name, and the next call reaches the tool, %s",
+  async (_, hooks) => {
+    const home = scratchDir("infinitary-claude-tool-names-home-");
+    const stub = writeMockClaudeClient(home, {
+      turns: {
+        baseUrl: api.url,
+        credential: "subscription",
+        maxRetries: 0,
+        client: resolveClaudeExecutable() ?? sdkBundledClaudeClient(),
+      },
+    });
+    const cwd = join(home, "worktrees", "repo");
+    mkdirSync(join(cwd, ".claude", "skills", "release-notes"), { recursive: true });
+    writeFileSync(
+      join(cwd, ".claude", "skills", "release-notes", "SKILL.md"),
+      `---\nname: release-notes\ndescription: How a change adds its release note.\n${hooks}---\nAdd one note per change.\n`,
+    );
+    execFileSync("git", ["init", "-q", cwd]);
+    const paths = appPathsFor(scratchDir("infinitary-claude-tool-names-app-"));
+    const store = new SessionRecordStore(crewmateSessionsDir(paths, "task-1"));
+    stores.push(store);
+    const factory = createClaudeSessionFactory({
+      configDir: join(home, ".claude"),
+      env: () => ({ PATH: process.env.PATH ?? "", HOME: home, INFINITARY_CLAUDE_CLI: stub }),
+      clock: { now: () => Date.now(), register: () => () => {} },
+      log: () => {},
+      records: () => store,
+    });
+    const delegate = crewmateToolDelegate();
+    const spec = crewmateSessionSpec(
+      paths,
+      {
+        ...delegate,
+        machineId: LOCAL_MACHINE_ID,
+        taskId: "task-1",
+        cwd,
+        model: { provider: CLAUDE_MODEL_PROVIDER, id: MODEL },
+      },
+      { backend: "claude", accountId: "acct_claude" },
+    );
+    const first = api.requests.length;
+    notesProgressByItsOwnName("toolu_progress");
+    const session = await factory.open(spec);
+    try {
+      await session.prompt("Record where the work stands.");
+    } finally {
+      session.dispose();
+      await session.closed();
+    }
+    const requests = api.requests.slice(first);
+    // The skill is staged, so the client lists it.
+    expect(requests[0]?.raw).toContain("project:release-notes");
+    // The client serves the app's tools under the full name only, and none of
+    // its own under an app tool's bare name, so a bare call is always refused.
+    const served = (requests[0]?.body.tools ?? []).map((tool) => tool.name);
+    expect(served).toContain(`${CLAUDE_SEAT_TOOL_PREFIX}note_progress`);
+    expect(served.filter((name) => spec.tools.some((tool) => tool.name === name))).toEqual([]);
+    // The client's refusal comes back with the full name in the same result.
+    const refused = resultFor(requests[1], "toolu_progress");
+    expect(refused).toContain("No such tool available: note_progress");
+    expect(refused).toContain(claudeFullToolNameLine("note_progress"));
+    // The next call, by that name, reaches the app's tool: the note is taken.
+    expect(delegate.calls).toEqual([{ callback: "onProgress", input: PROGRESS }]);
+    // A call that reached its tool carries no such line.
+    expect(resultFor(requests[2], "toolu_progress_again")).not.toContain(
+      claudeFullToolNameLine("note_progress"),
+    );
+  },
+);

@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "package-kept-copy-join-wait",
+      "reason": "Test only: the kept-copy test's setup reads the old computer's version from every list the home pushed, so an update that starts by itself as the version is heard can no longer finish between two of the poll's looks; nothing in the app changes."
+    }
+  ]
+}

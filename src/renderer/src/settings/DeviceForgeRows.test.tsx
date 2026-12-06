@@ -1,6 +1,6 @@
 import type { DeviceSignIns } from "@shared/signIns";
 import { describe, expect, it } from "vitest";
-import { deviceForgeRows, deviceForgeRowView } from "./DeviceForgeRows";
+import { computerForgeRowView, deviceForgeRows } from "./DeviceForgeRows";
 
 /**
  * Settings -> Integrations, for each computer that
@@ -42,7 +42,7 @@ describe("a computer's own GitHub row", () => {
         }),
       ])[0];
     const ok = signedIn("ok");
-    expect(ok && deviceForgeRowView(ok)).toEqual({
+    expect(ok && computerForgeRowView(ok)).toEqual({
       tone: "ok",
       label: "signed in",
       title: "GitHub · octo",
@@ -50,9 +50,12 @@ describe("a computer's own GitHub row", () => {
       reauth: false,
     });
     const refused = signedIn("needs_reauth");
-    expect(refused && deviceForgeRowView(refused)).toMatchObject({ tone: "danger", reauth: true });
+    expect(refused && computerForgeRowView(refused)).toMatchObject({
+      tone: "danger",
+      reauth: true,
+    });
     const away = signedIn("unavailable");
-    expect(away && deviceForgeRowView(away)).toMatchObject({
+    expect(away && computerForgeRowView(away)).toMatchObject({
       tone: "ring",
       label: "signed in · could not reach GitHub",
     });
@@ -65,14 +68,14 @@ describe("a computer's own GitHub row", () => {
       computer({ deviceId: "silent", signIns: null }),
     ]);
     expect(rows.map((row) => row.deviceId)).toEqual(["mini"]);
-    expect(rows[0] && deviceForgeRowView(rows[0]).line).toBe(
+    expect(rows[0] && computerForgeRowView(rows[0]).line).toBe(
       "not signed in to GitHub · out of reach",
     );
   });
 
   it("says a computer whose connection is being made is connecting", () => {
     const [row] = deviceForgeRows([computer({ deviceId: "mini", reach: "connecting" })]);
-    expect(row && deviceForgeRowView(row).line).toBe("not signed in to GitHub · connecting");
+    expect(row && computerForgeRowView(row).line).toBe("not signed in to GitHub · connecting");
   });
 
   // docs/devices.md, "Restarting": its sign-ins name a restart as one.
@@ -80,6 +83,6 @@ describe("a computer's own GitHub row", () => {
     const [row] = deviceForgeRows([
       computer({ deviceId: "mini", reach: "out-of-reach", updating: true, restarting: true }),
     ]);
-    expect(row && deviceForgeRowView(row).line).toBe("not signed in to GitHub · restarting");
+    expect(row && computerForgeRowView(row).line).toBe("not signed in to GitHub · restarting");
   });
 });

@@ -161,6 +161,10 @@ function main(): void {
     readJourneyTimings(),
   );
   console.log(`Group ${index}/${count} of the ${lane} lane on ${platform}: ${files.length} files`);
+  runFiles(files, playwright);
+}
+
+function runFiles(files: string[], playwright: string[]): void {
   for (const file of files) console.log(`  ${file}`);
   if (files.length === 0) return;
   const result = spawnSync(

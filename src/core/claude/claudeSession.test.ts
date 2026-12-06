@@ -58,7 +58,26 @@ beforeEach(() => {
 afterEach(scriptedRecordsFlushed);
 
 describe("the Claude crewmate's coding session", () => {
-  it("hands the client the machine's default login, its coding set, and nothing ambient", async () => {
+  it("runs each account's session in that account's own folder, not the Terminal's", async () => {
+    const { factory, harness } = scriptedQuery({
+      onInput: answering(() => [result({ cost: 0.01, input: 10, output: 2 })]),
+    });
+    const session = await createClaudeSession(
+      {
+        ...baseSpec,
+        configDir: "/home/person/.claude",
+        configDirOf: (accountId) => `/home/person/.claude-infinitary-${accountId}`,
+      },
+      factory,
+    );
+    await session.prompt("go");
+    // The helper binds the session to account acct_claude.
+    expect(harness().options.env?.CLAUDE_CONFIG_DIR).toBe(
+      "/home/person/.claude-infinitary-acct_claude",
+    );
+  });
+
+  it("hands the client its account's own login folder, its coding set, and nothing ambient", async () => {
     const { factory, harness } = scriptedQuery({
       onInput: answering(() => [result({ cost: 0.01, input: 10, output: 2 })]),
     });
@@ -66,7 +85,7 @@ describe("the Claude crewmate's coding session", () => {
     await session.prompt("go");
     const options = harness().options;
 
-    expect(options.env?.CLAUDE_CONFIG_DIR).toBeUndefined();
+    expect(options.env?.CLAUDE_CONFIG_DIR).toBe(baseSpec.configDir);
     expect(options.env?.CLAUDE_CODE_ENTRYPOINT).toBe("infinitary");
     expect(options.env?.ANTHROPIC_API_KEY).toBeUndefined();
     expect(options.env?.CLAUDE_CODE_OAUTH_TOKEN).toBeUndefined();
@@ -908,6 +927,74 @@ describe("the Claude crewmate's coding session", () => {
     );
     await session.prompt("go");
     expect(readings).toEqual([{ accountId: "acct_work", windowId: "five_hour" }]);
+    session.dispose();
+  });
+
+  // The reader-claude-access part of the approved hub allowance plan: a bare
+  // 429 on a session asks its account's allowance reader at once.
+  it("tells the allowance which account a bare 429 refused", async () => {
+    const refused: string[] = [];
+    const { factory } = scriptedQuery({
+      onInput: answering(() => [
+        {
+          type: "result",
+          subtype: "success",
+          is_error: true,
+          result: "API Error: 429 Too Many Requests",
+          api_error_status: 429,
+          total_cost_usd: 0,
+          modelUsage: {},
+        },
+      ]),
+    });
+    const session = await scriptedClaudeFactory({
+      configDir: baseSpec.configDir,
+      query: factory,
+      onLimitRefused: (accountId) => refused.push(accountId),
+    }).open(
+      codingSpec({ binding: { backend: "claude", accountId: "acct_hub" }, cwd: baseSpec.cwd }),
+    );
+    await session.prompt("go");
+    expect(refused).toEqual(["acct_hub"]);
+    session.dispose();
+  });
+
+  it("asks the account's store about a login the client could not find, and records no sign-out", async () => {
+    const missing: string[] = [];
+    const words = "Not logged in · Please run /login";
+    const { factory } = scriptedQuery({
+      onInput: answering(() => [
+        {
+          type: "assistant",
+          message: { role: "assistant", content: [{ type: "text", text: words }] },
+          parent_tool_use_id: null,
+          error: "authentication_failed",
+        },
+        {
+          type: "result",
+          subtype: "success",
+          is_error: true,
+          result: words,
+          api_error_status: null,
+          total_cost_usd: 0,
+          modelUsage: {},
+        },
+      ]),
+    });
+    const session = await scriptedClaudeFactory({
+      configDir: baseSpec.configDir,
+      query: factory,
+      onLoginMissing: (accountId) => missing.push(accountId),
+    }).open(
+      codingSpec({ binding: { backend: "claude", accountId: "acct_work" }, cwd: baseSpec.cwd }),
+    );
+    const events: SessionEvent[] = [];
+    session.subscribe((event) => events.push(event));
+    await session.prompt("go");
+    expect(missing).toEqual(["acct_work"]);
+    expect(events.filter((event) => event.type === "turn_failed")).toEqual([
+      { type: "turn_failed", taskId: expect.any(String), error: words },
+    ]);
     session.dispose();
   });
 

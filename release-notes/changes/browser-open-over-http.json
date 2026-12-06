@@ -1,0 +1,19 @@
+{
+  "entries": [
+    {
+      "id": "browser-open-over-http",
+      "kind": "feature",
+      "area": "crewmates",
+      "title": "Open a plain-http website in a crewmate's browser with one click",
+      "body": "While you have control of a crewmate's browser, a website that does not answer over https, or a link that leads to plain http, now offers Open over http in the line under the address bar. Your click opens that site over http until you return control, and the address bar says Not secure while you are there. The crewmate still opens websites over https only.",
+      "picture": {
+        "dark": "browser-open-over-http-dark.webp",
+        "light": "browser-open-over-http-light.webp",
+        "alt": "A crewmate's browser under your control with an http address typed in the address bar, and a line under it saying the site did not answer over https, with an Open over http button"
+      },
+      "docsSite": ["the-crews-browser"],
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

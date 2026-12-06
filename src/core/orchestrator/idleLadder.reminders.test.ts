@@ -117,6 +117,58 @@ describe("the idle ladder (idle crew recovery, docs/report-sort.md)", () => {
     });
   });
 
+  // INF-8303's finding 2: INF-8104 asked the first mate to start INF-8107,
+  // naming it in waits_on, and the first mate started it within a minute;
+  // the 30-minute reminder still came, because the start landed on the
+  // waited-on task's row, not the asker's.
+  describe("a request whose waits_on names a task counts that task's start as the first mate's act", () => {
+    const ASK = "Start the builder this plan waits on.";
+    const askedWakes = (ops: string[]) => ops.filter((line) => line.includes("ago to act:"));
+
+    async function asksWaitingOnBuilder(harness: Awaited<ReturnType<typeof stopped>>) {
+      const { supervisor, crewmate, specs, tasks, taskId } = harness;
+      const builder = seedTask(tasks, {
+        id: "waited-builder",
+        title: "Build the approved plan",
+        status: "queued",
+        startPolicy: "on-request",
+      });
+      await supervisor.steer.steerCrewmate(taskId, "the captain approved it");
+      await settle();
+      specs.at(-1)?.onReport?.("The captain approved the plan.", undefined, {
+        needsFirstmate: ASK,
+        waitsOn: [builder.key],
+      });
+      await endTurn(crewmate, taskId);
+      return { builder, askedAt: tasks.get(taskId)?.delivery?.needsFirstmate?.at ?? clock.now };
+    }
+
+    it("sends no reminder once the waited-on task started after the ask", async () => {
+      const harness = await stopped();
+      const { supervisor, ops, tasks } = harness;
+      const { builder, askedAt } = await asksWaitingOnBuilder(harness);
+      clock.now = askedAt + minutes(1);
+      expect(tasks.starts.claimForDispatch(builder.id)).toBe(true);
+      for (const idle of [31, 62]) {
+        clock.now = askedAt + minutes(idle);
+        supervisor.watch.reconcileIdle(clock.now);
+        await settle();
+      }
+      expect(askedWakes(ops)).toEqual([]);
+    });
+
+    it("still reminds while the waited-on task has not started", async () => {
+      const harness = await stopped();
+      const { supervisor, ops } = harness;
+      const { askedAt } = await asksWaitingOnBuilder(harness);
+      clock.now = askedAt + minutes(31);
+      supervisor.watch.reconcileIdle(clock.now);
+      await settle();
+      expect(askedWakes(ops)).toHaveLength(1);
+      expect(askedWakes(ops)[0]).toContain(ASK);
+    });
+  });
+
   // INF-1428, built as INF-1670's piece 2: work declared finished with no
   // card of its own up leaves its crewmate nothing to do, so the ladder
   // never nudges it; the first mate's close is raised as its request.

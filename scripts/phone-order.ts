@@ -16,7 +16,7 @@
  * already there enough; a major that broke views makes the phone build go first.
  *
  * release.yml's phone job runs it from the workflow's own commit, in a clone with
- * every branch and tag, and reads each contract from git. Plain Node type
+ * main and the release's source commit, and reads each contract from git. Plain Node type
  * stripping, no install.
  *
  *   CHANNEL=alpha|stable SOURCE_COMMIT=<sha> GH_TOKEN=... GITHUB_REPOSITORY=owner/name

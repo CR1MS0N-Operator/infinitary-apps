@@ -290,7 +290,7 @@ test("a direction the captain chose on a crewmate's card is saved without him ty
     await expect.poll(() => seen.results.length, { timeout: 45_000 }).toBeGreaterThan(0);
     await waitForFirstmateIdle(app.page);
     // One Activity line, the trail every catalog change writes.
-    const kept = ACTIONS.direction.done({ op: "add", text: RELAYED_DIRECTION });
+    const kept = ACTIONS.direction.done({ op: "add", text: RELAYED_DIRECTION, heard: false });
     expect(
       (await app.page.evaluate(() => window.infinitary.feed.recent())).filter((line) =>
         line.text.endsWith(kept),

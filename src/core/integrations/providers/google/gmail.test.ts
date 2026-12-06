@@ -557,4 +557,26 @@ describe("Gmail through its MCP server", () => {
       ).toMatchObject({ refused: "invalid" });
     expect(google.seen).toHaveLength(asked);
   });
+
+  // INF-9048: reading the mail a reply answers for its subject was a Gmail read Google asked the
+  // captain about, a second Gmail question for one send. A reply names its subject instead, and one
+  // without is refused before any card.
+  it("refuses a reply with no subject before any card or Gmail call, saying where its subject comes from", async () => {
+    const world = await signedIn();
+    const { google, integrations } = world;
+    const id = google.deliver(ARRIVING);
+    const asked = google.seen.length;
+    const input = { to: [ARRIVING.from], body: "Paid today.", reply_to: id };
+    for (const action of ["send_message", "draft_message"]) {
+      const refused = await integrations
+        .forTask("task-1")
+        .call("Google", action, input, undefined, "Tell Lena the invoice is paid.");
+      expect(refused).toMatchObject({ refused: "invalid" });
+      expect(refused.text).toContain(
+        "subject: a reply names its subject: Re: and the subject search_mail or read_message lists for the message it answers.",
+      );
+    }
+    expect(google.seen).toHaveLength(asked);
+    expect(world.tasks.get("task-1")?.delivery?.writeAsks ?? []).toEqual([]);
+  });
 });

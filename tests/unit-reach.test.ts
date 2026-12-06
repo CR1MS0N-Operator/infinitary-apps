@@ -1,14 +1,14 @@
 import { relative, resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 import { CONTRACTS_PATH } from "../scripts/generate-personal-env.ts";
-import { directUnitReach } from "../scripts/unit-reach.ts";
+import { directUnitReach, TWO_HOP_IMPORTER_CAP } from "../scripts/unit-reach.ts";
 import { selectLinuxReach } from "../scripts/unit-repeats.ts";
 
 // INF-2394 measure 3: exercise the actual consumers that motivated local
 // direct reach, without a synthetic graph or a transitive dependency sweep.
 const root = resolve(import.meta.dirname, "..");
 describe("local direct unit reach", () => {
-  it("selects relative and aliased direct imports but not unrelated or transitive readers", () => {
+  it("selects relative, aliased, and capped two-hop imports but not unrelated or hub two-hop readers", () => {
     const readers = [
       "tests/generate-self-source.test.ts",
       "tests/phone-order.test.ts",
@@ -18,9 +18,19 @@ describe("local direct unit reach", () => {
       "tests/generate-self-source.test.ts",
       "tests/phone-order.test.ts",
     ]);
-    // unit-repeats.test imports unit-repeats, which imports unit-reach.
+    // INF-9437: unit-repeats.test imports unit-repeats (<= 40 test importers), which imports unit-reach.
     expect(
       directUnitReach(["scripts/unit-reach.ts"], ["tests/unit-repeats.test.ts"], root),
+    ).toEqual(["tests/unit-repeats.test.ts"]);
+    // A middle module with more than TWO_HOP_IMPORTER_CAP test importers (src/core/storage/db.ts)
+    // does not select arbitrary two-hop importers that have no explicit contract row.
+    expect(TWO_HOP_IMPORTER_CAP).toBe(40);
+    expect(
+      directUnitReach(
+        ["src/core/storage/migrations.ts"],
+        ["src/core/storage/cardStore.test.ts"],
+        root,
+      ),
     ).toEqual([]);
   });
 
@@ -274,8 +284,12 @@ describe("local direct unit reach", () => {
       expect(selectLinuxReach([owner], root).run).toEqual(expect.arrayContaining(contracts));
     }
     // PR 1589 gave the provider catalog an import that plain Node could not
-    // load; the classifier test's scoring process loads the catalog.
-    expect(directUnitReach(["src/shared/providers.ts"], readers, root)).toEqual([classifier]);
+    // load; both integration tests reach providers.ts in two hops through
+    // tests/e2e/mockClaudeClient.ts (<= 40 importers).
+    expect(directUnitReach(["src/shared/providers.ts"], readers, root)).toEqual([
+      classifier,
+      "src/core/claude/claudeSession.contract.integration.test.ts",
+    ]);
     expect(selectLinuxReach(["src/shared/providers.ts"], root).run).toContain(classifier);
     expect(directUnitReach(["src/shared/voice.ts"], readers, root)).toEqual([]);
     expect(directUnitReach(["src/core/orchestrator/seatDigest.ts"], contracts, root)).toEqual([]);
@@ -386,6 +400,44 @@ describe("local direct unit reach", () => {
     const inventory = "src/shared/actions.test.ts";
     expect(directUnitReach(["src/shared/voice.ts"], [inventory], root)).toEqual([]);
     expect(selectLinuxReach(["src/shared/voice.ts"], root).run).not.toContain(inventory);
+  });
+
+  // INF-9437's audit, the captain's pick "1. Four reach rows" (repo rule):
+  // widen *Tools.ts to *Tool.ts (INF-8959), firstmateTools.ts -> firstmateAgent.actions.test.ts
+  // (INF-9222), any edited test file -> tests/mac-unit-gates.test.ts (INF-8098), and any
+  // src/core/ change -> src/core/core.capture.test.ts (INF-7327).
+  it("routes INF-9437's four reach rows to the PR check", () => {
+    expect(
+      directUnitReach(
+        ["src/core/pi/personalizeTool.ts"],
+        ["tests/firstmate-fixed-context.test.ts", "tests/crewmate-fixed-context.test.ts"],
+        root,
+      ),
+    ).toEqual(["tests/crewmate-fixed-context.test.ts", "tests/firstmate-fixed-context.test.ts"]);
+    expect(
+      directUnitReach(
+        ["src/core/orchestrator/firstmateTools.ts"],
+        ["src/core/orchestrator/firstmateAgent.actions.test.ts"],
+        root,
+      ),
+    ).toEqual(["src/core/orchestrator/firstmateAgent.actions.test.ts"]);
+    // Test-only edits still select mac-unit-gates.test.ts; editing mac-unit-gates itself keeps its three rounds.
+    expect(
+      directUnitReach(["tests/phone-order.test.ts"], ["tests/mac-unit-gates.test.ts"], root),
+    ).toEqual(["tests/mac-unit-gates.test.ts"]);
+    expect(
+      directUnitReach(["tests/mac-unit-gates.test.ts"], ["tests/mac-unit-gates.test.ts"], root),
+    ).toEqual([]);
+    // Any non-test src/core/ edit selects core.capture.test.ts; non-core and core test-only edits do not.
+    expect(directUnitReach(["src/core/paths.ts"], ["src/core/core.capture.test.ts"], root)).toEqual(
+      ["src/core/core.capture.test.ts"],
+    );
+    expect(
+      directUnitReach(["src/core/paths.test.ts"], ["src/core/core.capture.test.ts"], root),
+    ).toEqual([]);
+    expect(
+      directUnitReach(["src/shared/voice.ts"], ["src/core/core.capture.test.ts"], root),
+    ).toEqual([]);
   });
 
   it("leaves edited tests to their three rounds rather than adding a fourth", () => {

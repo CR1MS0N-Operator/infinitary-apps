@@ -181,6 +181,7 @@ describe("migration 40 (where each project lives, git integration PR 1.1)", () =
     expect(registry.get("r-host")?.host).toEqual({ kind: "git", name: "git.example.com" });
     expect(registry.get("r-local")?.host).toBeNull();
 
+    // Migration 42's views read these columns: undoing the head undoes it first.
     dropViews(upgraded);
     upgraded.exec(
       `${REVERSE_MIGRATION_64}ALTER TABLE repos DROP COLUMN forge_kind; ALTER TABLE repos DROP COLUMN forge_host; DROP TABLE forge_backfill;`,

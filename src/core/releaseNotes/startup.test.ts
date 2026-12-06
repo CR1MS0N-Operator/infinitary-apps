@@ -435,6 +435,27 @@ describe("a first installation", () => {
     expect(f.tracking().deliveries["0.1.28-alpha.10"]?.boundary.version).toBe("0.1.27");
   });
 
+  it("waits until firstTurnAt for a stage-greeted first installation, then records baseline quietly", () => {
+    const f = setup("fresh");
+    f.settings.setFirstRun({
+      ...f.settings.getFirstRun(),
+      welcomedAt: 1000,
+      firstTurnAt: null,
+      welcomeState: "consumed",
+      greetingState: "stage",
+    });
+    const service = f.service("0.1.27");
+    expect(service.reconcile()).toBe("waiting");
+    expect(service.awaitingWelcome).toBe(true);
+    expect(f.tracking()).toMatchObject({ profile: "fresh", baseline: null });
+
+    f.settings.setFirstRun({ ...f.settings.getFirstRun(), firstTurnAt: 2000 });
+    expect(service.reconcile()).toBe("seeded");
+    expect(service.awaitingWelcome).toBe(false);
+    expect(f.releaseNotes()).toEqual([]);
+    expect(f.tracking()).toMatchObject({ profile: "fresh", baseline: { version: "0.1.27" } });
+  });
+
   it("follows a skipped welcome at once, recording quietly whether or not the build carries notes", () => {
     const skipped = setup("fresh");
     expect(skipped.launch("0.1.27")).toBe("seeded");

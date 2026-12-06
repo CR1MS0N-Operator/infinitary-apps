@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "intake-round-brief-proposer-eval",
+      "reason": "Only this repository's own outside intake evaluation fixture, preparation test, and developer documentation change to evaluate the intake proposer's task-record search after INF-9357, with no app change."
+    }
+  ]
+}

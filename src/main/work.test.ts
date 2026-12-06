@@ -14,7 +14,7 @@ const electronApp = vi.hoisted(() => {
     }),
     setActivationPolicy: vi.fn(),
     disableHardwareAcceleration: vi.fn(),
-    commandLine: { appendSwitch: vi.fn() },
+    commandLine: { appendSwitch: vi.fn(), getSwitchValue: vi.fn(() => "x11") },
     setPath: vi.fn(),
     getAppPath: vi.fn(() => "/Applications/Infinitary.app/Contents/Resources/app.asar"),
     getVersion: vi.fn(() => "0.0.0"),
@@ -53,10 +53,15 @@ vi.mock("./host/setAsideProcess", () => ({ createSetAsideProcessSpawner: vi.fn()
 vi.mock("./host/resourceMemory", () => ({ readResourceMemory: vi.fn() }));
 vi.mock("./host/nativeSecrets", () => ({ nativeStandbyLock: vi.fn() }));
 vi.mock("./userDataDir", () => ({ packagedFlavor: vi.fn(), readPackageJsonAt: vi.fn() }));
-vi.mock("./ownDisplay", () => ({ startOwnDisplay: vi.fn() }));
+vi.mock("./ownDisplay", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("./ownDisplay")>()),
+  startOwnDisplay: vi.fn(),
+}));
 
 import { frameScheme } from "./frames/frameScheme";
-import { runWorkMode } from "./work";
+import { startOwnDisplay } from "./ownDisplay";
+import { STOP_SIGNALS } from "./stopSignals";
+import { prepareWorkMode, runWorkMode } from "./work";
 
 /**
  * A crewmate on another computer attaches a valid H.264 demo (INF-124).
@@ -75,7 +80,6 @@ it("registers the frame scheme's stream privileges when the work mode loads", ()
   });
 });
 
-const STOP_SIGNALS = ["SIGINT", "SIGTERM", "SIGHUP"] as const;
 const process_ = process as NodeJS.Process & { resourcesPath?: string };
 const before = {
   execPath: process.execPath,
@@ -142,5 +146,58 @@ it.each([
     expect(execFile.mock.calls[0]?.slice(0, 2)).toEqual(["/usr/bin/open", ["-n", bundle]]);
     // Back in the background, with no Dock icon or menu bar of its own.
     expect(electronApp.setActivationPolicy.mock.calls).toEqual([["prohibited"], ["prohibited"]]);
+  },
+);
+
+/**
+ * A Ubuntu computer's work service stopped at each start saying "Infinitary
+ * needs Xvfb", though its package had installed Xvfb, which would not start
+ * there (INF-8200, from INF-8182's WSLg computer). Where Xvfb would not
+ * start, the words now say so and give Xvfb's own reason; where there is no
+ * Xvfb, they still say to install it.
+ * Data: the fatal error Ubuntu 24.04's Xvfb wrote with no xkbcomp to compile
+ * its keymap, in INF-8501's journal.
+ */
+it.each([
+  {
+    start: {
+      kind: "xvfb-failed",
+      ended: true,
+      said: "Failed to activate virtual core keyboard: 2",
+    } as const,
+    says: [
+      "Xvfb is installed on this computer, but it would not start, and Infinitary needs it to run with no screen.",
+      "Xvfb said: Failed to activate virtual core keyboard: 2",
+      "Fix what keeps Xvfb from starting, then run this again.",
+    ],
+  },
+  {
+    start: { kind: "no-xvfb" } as const,
+    says: [
+      "Infinitary needs Xvfb to run work on a computer with no screen.",
+      "Install Xvfb with your system's software, then run this again.",
+    ],
+  },
+])(
+  "the work mode on Linux with no screen and $start.kind says why it cannot draw",
+  async ({ start, says }) => {
+    platform.current = "linux";
+    vi.stubEnv("DISPLAY", "");
+    vi.stubEnv("WAYLAND_DISPLAY", "");
+    vi.mocked(startOwnDisplay).mockResolvedValue(start);
+    const written = vi
+      .spyOn(process.stdout, "write")
+      .mockImplementation((_words: unknown, done?: unknown) => {
+        if (typeof done === "function") done();
+        return true;
+      });
+    try {
+      expect(await prepareWorkMode(["run"])).toBe(false);
+      expect(written.mock.calls.map(([words]) => words)).toEqual([`${says.join("\n")}\n`]);
+      expect(electronApp.exit).toHaveBeenCalledWith(1);
+    } finally {
+      written.mockRestore();
+      vi.unstubAllEnvs();
+    }
   },
 );

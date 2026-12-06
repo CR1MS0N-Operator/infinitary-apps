@@ -716,7 +716,7 @@ describe("new work", () => {
         repoId: personal.id,
         shape: { program: { script: "return 1;", bound: 1 } },
       }),
-    ).toThrow("not the personal workspace");
+    ).toThrow("which the personal workspace does not have");
     expect(
       plan(h, { program: { script: "return 1;", bound: 1 }, branch_from: "source01" }),
     ).toThrow(

@@ -1,0 +1,13 @@
+{
+  "entries": [
+    {
+      "id": "tasks-start-pause-long-history",
+      "kind": "fix",
+      "area": "tasks",
+      "title": "Starting the app no longer pauses the window on a long task history",
+      "body": "When the app started with a long task history, putting the Tasks list together held the window still for a moment on a slower computer. It now puts the list together a little at a time, so the window keeps responding while it does.",
+      "noPicture": "The window looks the same; the change removes a pause while the app starts.",
+      "provenance": { "origin": "change" }
+    }
+  ]
+}

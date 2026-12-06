@@ -1,4 +1,7 @@
 {
+  "knowledgeDirectionActivityNoLongerHeard": "n’est plus entendue de vous",
+  "knowledgeDirectionActivityNotHeard": "pas entendue de vous",
+  "knowledgeDirectionActivityNowHeard": "maintenant entendue de vous",
   "knowledgePanelAbout": "Concerne",
   "knowledgePanelAdvice": "Conseil",
   "knowledgePanelAliases": "Aussi trouvé sous : {aliases}",

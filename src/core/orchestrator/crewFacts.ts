@@ -1,5 +1,7 @@
 import type { TurnImage } from "@shared/cards";
 import { isRepairAssessment } from "@shared/checkRepair";
+import { CONNECTION_MAX_FRAME_BYTES } from "@shared/connection";
+import type { ResponseRequest } from "@shared/crewResponses";
 import { HERE } from "@shared/deviceNames";
 import type { CrewCounts } from "@shared/events";
 import { forgePlace } from "@shared/forge";
@@ -13,12 +15,13 @@ import {
   opensPullRequest,
   type RepoDelivery,
 } from "@shared/repos";
+import { SESSION_ORDER_ROOM } from "@shared/sessionOrders";
 import { cutText } from "@shared/textCut";
 import { AttachmentUnavailableError, loadImages } from "../attachments";
 import { capWithOverflow } from "../overflow";
 import type { CrewStatusEntry } from "../pi/crewTools";
 import { LOCAL_MACHINE_ID } from "../session/session";
-import { INBOX_ATTEMPT_MAX, type InboxRow } from "../storage/inboxStore";
+import { INBOX_ATTEMPT_MAX, INBOX_PENDING_LIMIT, type InboxRow } from "../storage/inboxStore";
 import type { TaskRecord } from "../storage/taskRecords";
 import { alreadyAllowed } from "../tasks/alreadyAllowed";
 import { hasStartQueueWait, queueWaitOf } from "../tasks/queueWait";
@@ -34,12 +37,20 @@ import { premiumRetryPossible } from "./holds";
 import type { AccountServeability } from "./idleLadder";
 import { blockedText, gateText } from "./intake";
 import type { PersonalBriefFacts } from "./intentBrief";
+import { candidateFrameBytes, overFrame, type Remark } from "./promptContext";
 import { reviewCoversHead, reviewPassesUnpushed } from "./reviewCarry";
-import { oneRequestOfRows, rowAttachments } from "./wakes";
+import {
+  type GuidanceUnfit,
+  guidanceMarkOf,
+  guidanceOf,
+  laneTurnText,
+  oneRequestOfRows,
+  rowAttachments,
+} from "./wakes";
 import { deliverableOf } from "./workShape";
 
 /**
- * A policy, override, allowance or kept-copy notice: guidance a turn
+ * A policy, override, allowance, kept-copy or Review carefully notice: guidance a turn
  * carries, never a reason to start or resume one, nor the task moving.
  */
 export function isStandingNotice(row: InboxRow): boolean {
@@ -47,8 +58,73 @@ export function isStandingNotice(row: InboxRow): boolean {
     row.facts?.kind === "task-policies-changed" ||
     row.facts?.kind === "away-copy-kept" ||
     row.facts?.kind === "task-override-changed" ||
-    row.facts?.kind === "task-allowed-changed"
+    row.facts?.kind === "task-allowed-changed" ||
+    row.facts?.kind === "review-from-card"
   );
+}
+
+/** Whether a lane row is due as `InboxStore.pending` selects one, its limit aside. */
+function dueNow(row: InboxRow, now: number): boolean {
+  return (
+    row.deliveredAt === null &&
+    row.escalatedAt === null &&
+    row.stuckAt === null &&
+    (row.nextAttemptAt === null || row.nextAttemptAt <= now) &&
+    row.attempts < INBOX_ATTEMPT_MAX
+  );
+}
+
+function markOf(row: InboxRow): number {
+  return guidanceMarkOf(row.facts) ?? 0;
+}
+
+/** The first mate's message rows that wait behind `rows`, the ones they put back (`resendStranded`). */
+function ledBy(rows: readonly InboxRow[]): Set<number> {
+  return new Set(rows.flatMap((row) => guidanceOf(row.facts)?.leads ?? []));
+}
+
+/**
+ * `rows` with each one a row there `leads` moved to just after its last such leader, the rest in
+ * their order: the first mate's message never goes ahead of a row it put back, in a delivery or in
+ * any prefix one takes.
+ */
+function afterLeaders(rows: readonly InboxRow[]): InboxRow[] {
+  const leaders = new Map<number, Set<number>>();
+  for (const row of rows) {
+    for (const id of guidanceOf(row.facts)?.leads ?? []) {
+      leaders.set(id, (leaders.get(id) ?? new Set()).add(row.id));
+    }
+  }
+  const out: InboxRow[] = [];
+  const sent = new Set<number>();
+  let waiting: InboxRow[] = [];
+  const ready = (row: InboxRow) => [...(leaders.get(row.id) ?? [])].every((id) => sent.has(id));
+  const send = (row: InboxRow) => {
+    out.push(row);
+    sent.add(row.id);
+    const now = waiting.filter(ready);
+    waiting = waiting.filter((other) => !now.includes(other));
+    for (const next of now) send(next);
+  };
+  for (const row of rows) {
+    if (ready(row)) send(row);
+    else waiting.push(row);
+  }
+  return [...out, ...waiting];
+}
+
+/** Room each picture's fields take around its base64 data in a work order. */
+const PICTURE_FIELDS_BYTES = 64;
+
+/**
+ * What a lane row adds to the work order of the prompt or steer that carries it: its words as the
+ * order's JSON text writes them, with the blank line that joins them to the row before, and each
+ * picture's base64 data and fields.
+ */
+function orderBytes(row: InboxRow, refs: readonly { bytes: number }[]): number {
+  let bytes = Buffer.byteLength(JSON.stringify(laneTurnText([row])), "utf8") + 4;
+  for (const ref of refs) bytes += Math.ceil(ref.bytes / 3) * 4 + PICTURE_FIELDS_BYTES;
+  return bytes;
 }
 
 /**
@@ -80,9 +156,145 @@ export class CrewFacts {
 
   constructor(private readonly core: CrewCore) {}
 
-  /** The lane's due rows one turn or steer serves: as many, in order, as one model request's pictures allow. */
   deliverableRows(taskId: string, now: number, through = Number.POSITIVE_INFINITY): InboxRow[] {
-    return oneRequestOfRows(this.dueRows(taskId, now).filter((row) => row.id <= through));
+    // A row past the newest a send let through (`admit`) is not due to this delivery.
+    const pending = this.core.options.inbox
+      .pending(taskId, now, { maxAttempts: INBOX_ATTEMPT_MAX })
+      .filter((row) => row.id <= through);
+    // A captain's guidance mark is read in the order of its marks, which a declaration clears
+    // through: marked rows wait behind a lower mark the conversation has not taken, so the
+    // crewmate never declares a newer mark first and leaves an older one unread. A row the first
+    // mate's message put back leads that message, which waits while the row does not go - set
+    // aside again included - and arrives behind it; other rows go their own way. The marked rows
+    // go out in mark order in the places marked rows hold, and each message the first mate sent
+    // after the rows it put back (`afterLeaders`), since a newer mark can sort one of those rows
+    // behind it. A due marked row past the pending selection's limit joins it, or higher marks
+    // filling the selection would hold it forever.
+    // One delivery takes what one prompt or steer carries - the selection's limit of rows, the
+    // pictures one model request takes, and for a computer that runs work the bytes one frame of
+    // its link takes - as a prefix of that order, so what is left stays due behind what it follows.
+    const marked = this.unreadMarks(taskId);
+    const listed = new Set(pending.map((row) => row.id));
+    const rows = [
+      ...pending,
+      ...marked.filter((row) => !listed.has(row.id) && row.id <= through && dueNow(row, now)),
+    ];
+    const due = new Set(rows.map((row) => row.id));
+    const setAside = this.strandedRows(taskId);
+    const stillLed = ledBy(setAside);
+    const holding = marked.find((row) => !due.has(row.id) || stillLed.has(row.id));
+    const held = holding ? markOf(holding) : Number.POSITIVE_INFINITY;
+    const goes = new Set(
+      rows.filter((row) => (guidanceMarkOf(row.facts) ?? held) < held).map((row) => row.id),
+    );
+    const led = ledBy([...setAside, ...marked.filter((row) => !goes.has(row.id))]);
+    const chosen = rows.filter(
+      (row) => !led.has(row.id) && (guidanceMarkOf(row.facts) === undefined || goes.has(row.id)),
+    );
+    const inOrder = chosen
+      .filter((row) => guidanceMarkOf(row.facts) !== undefined)
+      .sort((a, b) => markOf(a) - markOf(b));
+    const served = this.served(
+      taskId,
+      afterLeaders(
+        chosen.map((row) =>
+          guidanceMarkOf(row.facts) === undefined ? row : (inOrder.shift() as InboxRow),
+        ),
+      ),
+    );
+    const placed = this.machineOf(taskId) !== LOCAL_MACHINE_ID;
+    let bytes = 0;
+    const fits = served.findIndex((row, at) => {
+      if (at >= INBOX_PENDING_LIMIT) return true;
+      if (!placed) return false;
+      bytes += orderBytes(row, rowAttachments([row]));
+      return at > 0 && bytes > CONNECTION_MAX_FRAME_BYTES - SESSION_ORDER_ROOM;
+    });
+    // As many of those as one model request's pictures allow (`oneRequestOfRows`).
+    return oneRequestOfRows(fits < 0 ? served : served.slice(0, fits));
+  }
+
+  /**
+   * The task's pending answer requests a prompt carrying rows `ids` lists beside them: none of
+   * those rows' own, served in the prompt itself, and none whose own row the conversation has not
+   * taken - one still on the lane or set aside, whatever approval it held, or one waiting behind
+   * guidance the conversation has not taken (`markedBehind`): its row carries it once it goes.
+   */
+  pendingRequestsBeside(taskId: string, ids: readonly number[]): ResponseRequest[] {
+    const unread = (id: number) => this.core.options.inbox.get(id)?.deliveredAt === null;
+    return this.core.options.inbox
+      .pendingResponses(taskId)
+      .filter(
+        (request) =>
+          !ids.includes(request.inboxId) &&
+          !unread(request.inboxId) &&
+          !this.markedBehind(taskId, request.inboxId),
+      );
+  }
+
+  /**
+   * Why lane row `id` cannot go to its task's session now, or undefined when it can: a framed
+   * link refused it (`refused`), a session on this Mac has no frame, and the order that would
+   * carry it now - a native steer into a running turn, or else the next prompt - under `remark`
+   * when it goes back under a new mark, still cannot pass it (`candidateFrameBytes`, `overFrame`).
+   * `bare` when its line alone could not even in the shortest envelope any link gives, and
+   * `context` when only what its order carries beside it does.
+   */
+  guidanceUnfit(taskId: string, id: number, remark?: Remark): GuidanceUnfit | undefined {
+    const refused = guidanceOf(this.core.options.inbox.get(id)?.facts)?.refused;
+    if (!refused || this.machineOf(taskId) === LOCAL_MACHINE_ID) return undefined;
+    if (!overFrame(candidateFrameBytes(this.core, taskId, id, { remark }))) return undefined;
+    return overFrame(candidateFrameBytes(this.core, taskId, id, { remark, bare: true }))
+      ? "bare"
+      : "context";
+  }
+
+  /**
+   * Whether lane row `id` waits behind guidance the conversation has not taken: a marked row
+   * behind a lower mark, or the first mate's message behind a row it put back that is still unread
+   * (`deliverableRows`).
+   */
+  markedBehind(taskId: string, id: number): boolean {
+    const marked = this.unreadMarks(taskId);
+    if (ledBy([...this.strandedRows(taskId), ...marked]).has(id)) return true;
+    const own = marked.find((row) => row.id === id);
+    return own !== undefined && marked.some((other) => markOf(other) < markOf(own));
+  }
+
+  /**
+   * The lane rows set aside whose marks still hold the kept merge, waiting for the first mate's
+   * next message to put them back (`KeptApproval.strandGuidance`).
+   */
+  private strandedRows(taskId: string): InboxRow[] {
+    const stranded =
+      this.core.options.tasks.get(taskId)?.delivery?.mergeAuthorization?.guidance?.stranded ?? [];
+    if (stranded.length === 0) return [];
+    return this.core.options.inbox
+      .allFor(taskId)
+      .filter((row) => row.escalatedAt !== null && stranded.some((entry) => entry.row === row.id));
+  }
+
+  /**
+   * The lane's marked rows the conversation has not taken, lowest mark first: due, waiting out a
+   * retry, spent or stuck at its provider, or carried by a steer the session has not read yet -
+   * still being sent, or one a computer that runs work answered undelivered, whose rows go back
+   * only at the turn's end (`CrewTurn.carriesUnread`). A row set aside holds its kept approval until the first mate's next message puts it
+   * back on the lane instead (`KeptApproval.strandGuidance`).
+   */
+  private unreadMarks(taskId: string): InboxRow[] {
+    const inbox = this.core.options.inbox;
+    return [
+      ...inbox.allFor(taskId).filter((row) => row.escalatedAt === null),
+      ...inbox
+        .inFlight(taskId)
+        .filter(
+          (row) =>
+            this.core.steer.steering(row.id) ||
+            this.core.tasks.get(taskId)?.turn.carriesUnread(row.id) === true,
+        ),
+    ]
+      .filter((row) => guidanceMarkOf(row.facts) !== undefined)
+      .sort((a, b) => markOf(a) - markOf(b));
   }
 
   /**
@@ -273,6 +485,14 @@ export class CrewFacts {
 
   machineOf(taskId: string): string {
     return this.core.options.tasks.get(taskId)?.deviceId ?? LOCAL_MACHINE_ID;
+  }
+
+  /** Whether the computer holding the task's conversation tells the app each time it folds (`CrewMachines.reportsFolds`). */
+  foldsHeard(taskId: string): boolean {
+    const machine = this.machineOf(taskId);
+    return (
+      machine === LOCAL_MACHINE_ID || this.core.options.machines?.reportsFolds?.(machine) === true
+    );
   }
 
   /**
@@ -727,7 +947,8 @@ export function serveabilityOf(options: CrewSupervisorOptions): AccountServeabil
   if (!here && !machines) return undefined;
   return {
     cutOff: (account) => machines?.cutOffOf(account) ?? here?.cutOff(account),
-    modelHeld: (account, model) => here?.modelHeld?.(account, model),
+    modelHeld: (account, model) =>
+      machines?.modelHeldOf?.(account, model) ?? here?.modelHeld?.(account, model),
     providerName: (account) => {
       const place = machines?.accountPlace(account);
       return place
@@ -735,5 +956,6 @@ export function serveabilityOf(options: CrewSupervisorOptions): AccountServeabil
         : (here?.providerName(account) ?? "the provider");
     },
     known: (account) => machines?.knows(account) ?? true,
+    movesByItself: (taskId, account) => here?.movesByItself?.(taskId, account) ?? false,
   };
 }

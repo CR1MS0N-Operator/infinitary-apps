@@ -2,9 +2,11 @@ import { randomUUID } from "node:crypto";
 import { lstatSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileSizeWords } from "@shared/attachments";
+import type { KeptFilesKeep } from "@shared/keptFiles";
 import type { AppPaths } from "../paths";
 import { lstat, mkdir, readdir, readFile, rename, rm } from "../plainFs";
 import type { TaskRetentionFields } from "../storage/taskRecords";
+import { type KeptWorkingFiles, keptTempNote } from "./keptWorkingFiles";
 import { TaskService } from "./taskService";
 
 /**
@@ -37,6 +39,7 @@ const MARKERS = [
 
 export type TempRemoval =
   | { status: "removed"; bytes: number }
+  | { status: "kept"; bytes: number }
   | { status: "absent"; bytes: 0 }
   | { status: "pending"; bytes: 0; reason: string };
 
@@ -165,6 +168,12 @@ export async function removeOwnedTempFolder(
   trashDir: string,
   taskId: string,
   deleteInBackground: (dir: string) => void,
+  /**
+   * Moves the verified folder apart instead of into the trash, while the
+   * person keeps working files longer (`KeptWorkingFiles.keepTemp`);
+   * answers whether it moved.
+   */
+  keepApart?: (temp: string) => Promise<boolean>,
 ): Promise<TempRemoval> {
   const root = await lstat(taskFolder).catch(() => undefined);
   // A missing folder, or one that is itself a link, is left alone. The app
@@ -185,14 +194,19 @@ export async function removeOwnedTempFolder(
     return pending("a volume is still mounted");
   }
   const bytes = await sizeOf(temp);
-  await mkdir(trashDir, { recursive: true }).catch(() => undefined);
   const aside = join(trashDir, `${taskId}-temp-${randomUUID().slice(0, 8)}`);
-  const moved = await rename(temp, aside).then(
-    () => true,
-    () => false,
-  );
+  const moved = keepApart
+    ? await keepApart(temp)
+    : await mkdir(trashDir, { recursive: true })
+        .catch(() => undefined)
+        .then(() => rename(temp, aside))
+        .then(
+          () => true,
+          () => false,
+        );
   if (!moved) return pending("safe removal is uncertain");
   await rm(marker, { force: true }).catch(() => undefined);
+  if (keepApart) return { status: "kept", bytes };
   deleteInBackground(aside);
   return { status: "removed", bytes };
 }
@@ -207,13 +221,29 @@ export type TaskTempFilesOptions = {
   tasks: TasksReader;
   deleteInBackground: (dir: string) => void;
   now: () => number;
-  /** Only an acknowledged answer clears a task on another computer. */
-  removePlaced?: (record: TaskRetentionFields) => Promise<TempRemoval>;
+  /**
+   * Only an acknowledged answer clears a task on another computer. With a
+   * `keep`, a computer that lists `kept-files-there` moves the folder into
+   * its own Kept working files folder and answers `kept`.
+   */
+  removePlaced?: (record: TaskRetentionFields, keep?: KeptFilesKeep) => Promise<TempRemoval>;
+  /** The computer lists `kept-files-there`, so it keeps the folder there on a `keep`. */
+  keepsThere?: (deviceId: string) => boolean;
   /**
    * The close's sweep of what the task left running, which ends programs
    * holding the folder before it goes (docs/leftover-programs.md); resolved when none began.
    */
   leftoversSettled?: (taskId: string) => Promise<void>;
+  /**
+   * The person's Keep a closed task's working files (docs/task-retention.md,
+   * "Keeping working files longer"): longer than a week, a task's folder
+   * moves apart at the close instead of going, here or on the computer that
+   * runs it. A computer without `kept-files-there` still gets its plain
+   * cleanup order at the close: its folder may hold long tool answers and
+   * files from outside, which go at the close whatever the setting, and
+   * only clean-temp reaches them there.
+   */
+  keep?: Pick<KeptWorkingFiles, "keptUntil" | "keepTemp" | "keepThere" | "keptThere">;
 };
 
 /**
@@ -305,6 +335,7 @@ export class TaskTempFiles {
         }
         if (result.status === "removed" && result.bytes > 0)
           this.noteRemoved(record.id, record.closedAt, result.bytes);
+        if (result.status === "kept") this.noteKept(record.id, record.closedAt, result.bytes);
         this.cleared.add(key);
         this.retry.delete(record.id);
       } catch (caught) {
@@ -321,13 +352,24 @@ export class TaskTempFiles {
     if (record.deviceId) {
       if (!this.options.removePlaced)
         return Promise.resolve(pending("its computer is out of reach"));
-      return this.options.removePlaced(record);
+      const keep =
+        record.closedAt !== null && this.options.keepsThere?.(record.deviceId)
+          ? (this.options.keep?.keepThere(record.id, record.closedAt) ?? undefined)
+          : undefined;
+      const result = await this.options.removePlaced(record, keep);
+      if (keep && result.status === "kept")
+        this.options.keep?.keptThere(record.id, keep, [TEMP_DIR_NAME]);
+      return result;
     }
+    const keep = this.options.keep;
+    const closedAt = record.closedAt;
+    const keeping = keep && closedAt !== null && keep.keptUntil(closedAt) !== null;
     return removeOwnedTempFolder(
       join(this.options.paths.crewmatesDir, record.id),
       this.options.paths.worktreeTrashDir,
       record.id,
       this.options.deleteInBackground,
+      keeping ? (temp) => keep.keepTemp(record.id, closedAt, temp) : undefined,
     );
   }
 
@@ -338,6 +380,21 @@ export class TaskTempFiles {
     this.options.tasks.note(taskId, `temporary files removed, ${fileSizeWords(bytes)}`, {
       news: false,
       data: { tempRemoved: closedAt, bytes },
+    });
+  }
+
+  private noteKept(taskId: string, closedAt: number, bytes: number): void {
+    if (this.options.tasks.hasNoteWith(taskId, "tempKept", closedAt)) return;
+    const until = this.options.keep?.keptUntil(closedAt) ?? Number.POSITIVE_INFINITY;
+    const line = keptTempNote(until, bytes);
+    this.options.tasks.note(taskId, line.text, {
+      news: false,
+      data: {
+        said: line.said,
+        tempKept: closedAt,
+        bytes,
+        keptUntil: Number.isFinite(until) ? until : null,
+      },
     });
   }
 

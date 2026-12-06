@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "heavy-run-vitest-case-budget",
+      "reason": "Gives the heavy-run test's local vitest case its own time limit, sized to a vitest started from cold on the Linux check, so the case stops timing out beside the integration group's other workers. Its assertions are unchanged. Only a test and its budget table change, so nothing a person sees changes."
+    }
+  ]
+}

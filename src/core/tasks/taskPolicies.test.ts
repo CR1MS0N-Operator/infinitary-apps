@@ -244,6 +244,42 @@ describe("live task policies", () => {
     }
   });
 
+  // The captain's written-in answer on the approved plan: "make sure this can
+  // be overriden at task level" (docs/fleet.md, "Decision cards").
+  it("keeps a task's own Decision cards over its project's, on an answer too, and resets it to the project's", () => {
+    const { tasks, project } = setup();
+    const answer = seedTask(tasks, {
+      id: "answer",
+      title: "Which store",
+      repoId: "project",
+      status: "running",
+      shape: { kind: "fix", deliverable: "answer" },
+    });
+    expect(tasks.decisionCardsOf(answer)).toEqual({ value: "ask", source: "project" });
+    tasks.updateFields(answer.id, { policies: { decisionCards: "choose" } }, "firstmate");
+    expect(tasks.decisionCardsOf(current(tasks, answer.id))).toEqual({
+      value: "choose",
+      source: "task",
+    });
+    // A merge policy's revision moves only on a merge policy edit.
+    expect(current(tasks, answer.id).shape?.policies?.revision).toBe(0);
+    expect(tasks.timeline(answer.id).at(-1)?.text).toContain(
+      "Decision cards: Decide automatically (This task)",
+    );
+    (project as PolicyRepo & { decisionCards?: string }).decisionCards = "recommend";
+    expect(tasks.decisionCardsOf(current(tasks, answer.id)).value).toBe("choose");
+    tasks.updateFields(answer.id, { policies: { decisionCards: null } }, "firstmate");
+    expect(tasks.decisionCardsOf(current(tasks, answer.id))).toEqual({
+      value: "recommend",
+      source: "project",
+    });
+    project.kind = "personal";
+    expect(tasks.decisionCardsOf(current(tasks, answer.id)).value).toBe("ask");
+    expect(() =>
+      tasks.updateFields(answer.id, { policies: { decisionCards: "choose" } }, "firstmate"),
+    ).toThrow("Decision cards can only change on an open task in a project");
+  });
+
   it("freezes a shapeless task's policies without inventing dispatch provenance", () => {
     const { tasks, project } = setup();
     const task = seedTask(tasks, {

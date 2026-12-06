@@ -24,6 +24,9 @@ name: phone
 # device's job alone at the branch's current version with the same part selection.
 # INF-4071 (the captain's "Only the change's own edits"): a re-run after a pass names that version as
 # last_pass, and only the files the change's own edits since then reach choose its parts.
+# Fix 4 of the daily velocity review (the captain's "After a pass, let a phone request find its last pass itself and
+# compare words and test edits only since that pass"): an affected request of the whole change that names no last_pass
+# finds the branch's newest passing one by the title run-name gives it (scripts/phone-last-pass.ts).
 # INF-4241 piece 6 (the captain's direction B): PHONE_PARTS in scripts/phone-test-plan.ts names the devices
 # beyond the iPhone each part runs on. The device list below, the device input and each device's artifacts
 # follow it (tests/phone-ci.test.ts holds them to it), and the gate runs a part only on the devices its
@@ -43,6 +46,9 @@ name: phone
 # keep a job of their device, or of every device.
 # INF-7175: a dealt job holds only some parts, so the `part-times` job joins the times each dealt job kept into the one
 # part-times.json a check of every part kept before it was dealt, the phone release's among them.
+# Only an affected request of the whole change on every device takes this title, so a later request finds it as a pass;
+# every other run keeps the workflow's name, and a call keeps its caller's.
+run-name: ${{ github.event_name == 'workflow_dispatch' && inputs.affected && inputs.parts == '' && inputs.device == '' && !inputs.waits && !inputs.tools && inputs.evidence_run == '' && 'phone · affected request' || 'phone' }}
 on:
   workflow_call:
     inputs:
@@ -73,7 +79,7 @@ on:
         type: string
         default: origin/main
       last_pass:
-        description: The full commit id whose affected request last passed on this branch; only the change's own edits since then choose the parts
+        description: The full commit id whose affected request last passed on this branch; only the change's own edits since then choose the parts. Empty finds the branch's newest passing affected request
         type: string
         default: ''
       parts:
@@ -149,6 +155,11 @@ jobs:
     # The phone release's call, which passes its resolved source, runs it on GitHub's hosted Ubuntu. INF-5387's plan,
     # piece 1: a request's chooser takes the fast gate line the journeys' chooser takes, since a phone Mac waits on it.
     runs-on: ${{ inputs.source_commit != '' && 'ubuntu-24.04' || fromJSON(vars.LINUX_QUEUES || '{}').gate || vars.LINUX_RUNNER && format('{0}-gate', vars.LINUX_RUNNER) || 'ubuntu-24.04' }}
+    # INF-7643: the chooser reads GitHub's record of the batch workflow's runs to find an earlier batch version a
+    # branch or its last pass is built on, as the branch check's change-base step does.
+    permissions:
+      actions: read
+      contents: read
     # INF-5387's plan, piece 2: the dealt jobs, each with its key, its name and its passes, and whether the first
     # failed job cancels the others. The chooser's parts, devices and passes stay in its summary and placement.
     # INF-7079's fix 1: `small`, a request dealt into one or two jobs, which waits in the small phone queue.
@@ -184,21 +195,70 @@ jobs:
             }
           fi
           printf 'Phone request: every_part=%s affected=%s parts=%s device=%s%s task=%s reason=%s\n' "$EVERY_PART" "$AFFECTED" "$PARTS" "${DEVICE:-every}" "${LAST_PASS:+ last_pass=$LAST_PASS}" "$TASK" "$REASON" >> "$GITHUB_STEP_SUMMARY"
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      # Fix 7 of a daily velocity review: the chooser reads main's whole history, the batch branches, the practice
+      # versions the batch line tells a change to rebuild on (refs/infinitary/practice/<id>, which no branch holds) and
+      # the requested commit, and a named base besides main. The other task branches, about a thousand, no step reads,
+      # and actions/checkout fetches every branch or a shallow history and takes no list of refs, so this step fetches
+      # once with plain git, as the branch check's checkout does (ci.yml).
+      - name: Check out the request with main, the batches and the practice versions
         if: github.event_name == 'workflow_dispatch' && !inputs.source_commit && !inputs.waits && !inputs.tools && inputs.evidence_run == ''
-        with:
-          fetch-depth: 0
-          persist-credentials: false
+        env:
+          TOKEN: ${{ github.token }}
+          BASE_REF: ${{ inputs.base }}
+        run: |
+          # A self-hosted machine may keep an earlier job's files here.
+          shopt -s dotglob
+          rm -rf -- ./*
+          git init -q .
+          git remote add origin "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY"
+          # The token rides these fetches alone, never the saved config, so no later step reads it from the checkout.
+          auth=$(printf 'x-access-token:%s' "$TOKEN" | base64 | tr -d '\n')
+          echo "::add-mask::$auth"
+          export GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0="http.$GITHUB_SERVER_URL/.extraheader" GIT_CONFIG_VALUE_0="AUTHORIZATION: basic $auth"
+          # Three tries, as actions/checkout makes, for a fetch the network drops.
+          for try in 1 2 3; do
+            if git -c protocol.version=2 fetch --no-tags --no-recurse-submodules origin "$GITHUB_SHA" \
+              '+refs/heads/main:refs/remotes/origin/main' \
+              '+refs/heads/infinitary-batch/*:refs/remotes/origin/infinitary-batch/*' \
+              '+refs/infinitary/practice/*:refs/infinitary/practice/*'; then
+              break
+            fi
+            [ "$try" = 3 ] && exit 1
+            sleep $((try * 10))
+          done
+          # A base other than main, such as a stacked branch's, by its branch name or its commit id. One that cannot
+          # be fetched is left to the chooser, which refuses it with the reason (readableBase).
+          name=${BASE_REF#refs/heads/}
+          name=${name#origin/}
+          if [[ "$name" =~ ^[0-9a-f]{40}$ ]]; then
+            git fetch --no-tags --quiet origin "$name" || true
+          elif [ -n "$name" ] && [ "$name" != main ]; then
+            git fetch --no-tags --quiet origin "+refs/heads/$name:refs/remotes/origin/$name" || true
+          fi
+          unset GIT_CONFIG_COUNT GIT_CONFIG_KEY_0 GIT_CONFIG_VALUE_0
+          git checkout -q --force -B "$GITHUB_REF_NAME" "$GITHUB_SHA"
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         if: github.event_name == 'workflow_dispatch' && !inputs.source_commit && !inputs.waits && !inputs.tools && inputs.evidence_run == ''
         with:
           node-version: 24
+      # Fix 4 of the daily velocity review: an affected request of the whole change on a branch that names no last pass
+      # takes the branch's newest passing one; an unread record finds none, so the whole change is compared.
+      - id: last-pass
+        name: Find the last passing version
+        if: github.event_name == 'workflow_dispatch' && !inputs.source_commit && !inputs.waits && !inputs.tools && inputs.evidence_run == '' && github.ref != 'refs/heads/main'
+        env:
+          LAST_PASS: ${{ inputs.last_pass }}
+          AFFECTED: ${{ inputs.affected }}
+          REQUESTED_PARTS: ${{ inputs.parts }}
+          BRANCH: ${{ github.ref_name }}
+          RUNS_TOKEN: ${{ github.token }}
+        run: node scripts/phone-last-pass.ts >> "$GITHUB_OUTPUT"
       # INF-4071: a last pass that bringing the branch up to date left on no branch is fetched by its id. The sign-in
       # stays in this step's environment; the checkout above keeps none.
       - name: Fetch the last passing version
-        if: github.event_name == 'workflow_dispatch' && !inputs.source_commit && !inputs.waits && !inputs.tools && inputs.evidence_run == '' && inputs.last_pass != ''
+        if: github.event_name == 'workflow_dispatch' && !inputs.source_commit && !inputs.waits && !inputs.tools && inputs.evidence_run == '' && steps.last-pass.outputs.commit != ''
         env:
-          LAST_PASS: ${{ inputs.last_pass }}
+          LAST_PASS: ${{ steps.last-pass.outputs.commit }}
           TOKEN: ${{ github.token }}
         run: |
           git cat-file -e "$LAST_PASS^{commit}" 2>/dev/null && exit 0
@@ -213,7 +273,8 @@ jobs:
           node scripts/affected-phone.ts --request --base "$BASE_REF" --head HEAD --device "$DEVICE" "${coverage[@]}" "${since[@]}" --placement "$RUNNER_TEMP/phone-placement.json" >> "$GITHUB_OUTPUT"
         env:
           BASE_REF: ${{ inputs.base || 'origin/main' }}
-          LAST_PASS: ${{ inputs.last_pass }}
+          LAST_PASS: ${{ steps.last-pass.outputs.commit }}
+          BATCH_RUNS_TOKEN: ${{ github.token }}
           DEVICE: ${{ inputs.device }}
           AFFECTED: ${{ inputs.affected }}
           REQUESTED_PARTS: ${{ inputs.parts }}
@@ -402,7 +463,7 @@ jobs:
       - name: Fetch the build this check's first job shared
         if: ${{ steps.scope.outputs.gate == 'true' && matrix.passes && matrix.key != 'job-1' }}
         continue-on-error: true
-        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
         with:
           pattern: phone-build-${{ github.run_attempt }}
           merge-multiple: true
@@ -553,10 +614,11 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: 24
-      # One folder per dealt job's artifact; a pattern that matches none downloads nothing and passes.
+      # A folder per dealt job's artifact, or a lone job's straight in the folder; a pattern that matches none downloads
+      # nothing and passes.
       - name: Fetch the times each dealt job kept
         continue-on-error: true
-        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
         with:
           pattern: phone-pass-times-*
           path: ${{ runner.temp }}/phone-pass-times
@@ -584,7 +646,7 @@ jobs:
       contents: read
     steps:
       # Each device job keeps its own phone-results (INF-2582, INF-2970's fix 1).
-      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
         with:
           pattern: phone-results*
           merge-multiple: true

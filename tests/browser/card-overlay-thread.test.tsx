@@ -1,3 +1,4 @@
+import { POINT_AT } from "@shared/cardNotes";
 import { CARD_OVERLAY_ATTRIBUTE } from "@shared/cardOverlay";
 import type { CardMessage } from "@shared/cards";
 import { expect, test } from "vitest";
@@ -56,6 +57,18 @@ test("a reply in the overlay shows in the card's thread, and so does its answer"
   await expect.poll(() => bridge.requests("inf:cards:reply").length).toBe(1);
   await expect.poll(shownMessages).toEqual([expect.stringContaining(REPLY)]);
   await expect.element(page.getByRole("button", { name: "thread · 1", exact: true })).toBeVisible();
+
+  // Section: Point at in the card's head shows the card first, whose body it points at (the
+  // captain's ask, INF-9039, Point at in the head in every state), and turns on.
+  const pointAt = page.getByRole("button", { name: POINT_AT, exact: true });
+  await userEvent.click(pointAt);
+  await expect.element(pointAt).toHaveAttribute("aria-pressed", "true");
+  await expect.poll(shownMessages).toEqual([]);
+  expect(inShown("[data-thread-segments]").getAttribute("data-thread-segments")).toBe("card");
+  await userEvent.click(pointAt);
+  await expect.element(pointAt).toHaveAttribute("aria-pressed", "false");
+  await userEvent.click(page.getByRole("button", { name: "thread · 1", exact: true }));
+  await expect.poll(shownMessages).toEqual([expect.stringContaining(REPLY)]);
 
   // Section: back on the card, the author's answer brings the thread into view again.
   await userEvent.click(page.getByRole("button", { name: "card", exact: true }));

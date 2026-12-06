@@ -10,5 +10,6 @@
   },
   "filePreparing": "Preparando",
   "fileReady": "Pronto",
-  "fileReadyAnnounce": "{name} pronto"
+  "fileReadyAnnounce": "{name} pronto",
+  "fileStaysOnComputer": "Fica neste computador"
 }

@@ -1,0 +1,14 @@
+{
+  "entries": [
+    {
+      "id": "card-find-runs-of-spaces",
+      "kind": "fix",
+      "area": "cards",
+      "title": "Find in a card matches words written with extra spaces",
+      "body": "Finding a phrase in a card now matches it where the card's text holds several spaces between its words, which the card shows as one space. Before, a phrase such as \"Save changes\" found nothing there.",
+      "noPicture": "The fix shows only as the match and count card Find already draws, so a picture would look the same as any other find.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

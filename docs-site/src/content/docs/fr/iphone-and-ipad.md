@@ -1,7 +1,37 @@
 ---
-source: 4912d179a1caf0db
+source:
+  start:
+    "af6a28a5aeffad70"
+  "#getting-it":
+    "bdcf9aaa5370aeb3"
+  "#join-your-computer":
+    "980a5ef60c911993"
+  "#look-around-a-sample":
+    "713dc2a4a62d330a"
+  "#more-than-one-computer":
+    "9d8c6a349f2d62d9"
+  "#what-it-shows":
+    "d188846b2dd4392d"
+  "#open-a-cards-files":
+    "4587eb2ada3869a4"
+  "#your-phones-own-theme":
+    "30937530742d2a87"
+  "#read-a-card-on-an-open-foldable-iphone":
+    "9259d8f54a0ee6a1"
+  "#talk-to-your-first-mate":
+    "06967864c42e18e7"
+  "#infinitary-on-your-home-screen":
+    "b204efba7410bbd9"
+  "#shortcuts-and-siri":
+    "87b7285fd69ba52f"
+  "#settings-on-the-phone":
+    "7ff5290fa5aced0a"
+  "#when-your-computer-is-out-of-reach":
+    "a7f9c33d0dd52724"
+  "#leave-or-remove":
+    "059e1311ef9c76b1"
 title: iPhone et iPad
-description: Demandez une invitation TestFlight privée pour Infinitary sur iPhone et iPad, puis rejoignez votre ordinateur pour lire les cartes et envoyer des messages.
+description: Téléchargez Infinitary pour iPhone et iPad dans l’App Store, puis rejoignez votre ordinateur pour lire les cartes et envoyer des messages.
 ---
 
 Infinitary sur iPhone et iPad affiche le second de votre ordinateur.
@@ -12,19 +42,20 @@ Il nécessite iOS 18 ou une version ultérieure.
 
 ## L’obtenir {#getting-it}
 
-Infinitary pour iPhone et iPad est disponible en TestFlight privé.
-[Écrivez à help@getinfinitary.com pour demander une invitation](mailto:help@getinfinitary.com?subject=Infinitary%20TestFlight%20request).
+Téléchargez Infinitary pour iPhone et iPad dans l’[App Store](https://apps.apple.com/app/infinitary/id6838484382).
+Pour essayer les nouvelles versions en avance, [écrivez à help@getinfinitary.com pour rejoindre TestFlight](mailto:help@getinfinitary.com?subject=Infinitary%20TestFlight%20request).
 
 ## Rejoindre votre ordinateur {#join-your-computer}
 
 1. Sur votre ordinateur, ouvrez Réglages → **Appareils** et appuyez sur **+ Un téléphone**.
-   Un code à scanner apparaît, avec son lien à côté.
+   Si aucun téléphone ne l’a encore rejoint, il affiche d’abord un code qui ouvre l’App Store : scannez-le avec l’appareil photo de votre téléphone pour obtenir Infinitary.
+   Appuyez ensuite sur **J’ai l’app**, et un code à scanner apparaît, avec son lien à côté.
 2. Ouvrez Infinitary sur votre téléphone.
    Il vous accueille avec trois façons d’entrer : **Scanner le code**, **Coller son lien** et **Rejoindre par son adresse**.
 3. Choisissez **Scanner le code** et pointez votre appareil photo vers le code sur votre ordinateur.
 4. Vérifiez le nom de l’ordinateur, puis appuyez sur **Rejoindre** suivi de ce nom.
 
-<video src="/videos/join-your-computer.mp4" poster="/videos/join-your-computer.webp" width="1920" height="1080" controls preload="none" playsinline aria-label="Une démo : l’ordinateur affiche un code dans Réglages, Appareils ; le téléphone colle son lien et rejoint l’ordinateur ; une carte répondue sur le téléphone quitte ensuite aussi l’ordinateur."></video>
+<video src="/videos/join-your-computer.mp4" poster="/videos/join-your-computer.webp" width="1920" height="1080" controls preload="none" playsinline aria-label="Une démo : dans Réglages, Appareils, l’ordinateur affiche d’abord le code de l’App Store, puis le code pour le rejoindre. Le téléphone colle le lien pour rejoindre l’ordinateur et répond à une carte, qui disparaît aussi de l’ordinateur."></video>
 
 La démo montre un téléphone qui rejoint l’ordinateur avec **Coller son lien**, puis répond à une carte venue de l’ordinateur.
 
@@ -73,6 +104,7 @@ Quand un équipier vous remet des fichiers sur une carte, chacun s’affiche sou
 **Ouvrir** fait venir le fichier depuis votre ordinateur et indique ce qui est déjà arrivé, avec **Annuler** pour arrêter.
 Le fichier s’ouvre ensuite dans le lecteur de votre téléphone, où **Partager** l’envoie vers une autre app, vers Fichiers ou, pour une image ou une vidéo, vers Photos.
 Votre téléphone ne garde le fichier que tant que le lecteur l’affiche.
+Une carte passée à laquelle vous avez déjà répondu garde les mêmes lignes de sa dernière version, pour que vous puissiez rouvrir ses fichiers plus tard.
 
 ## Le thème propre à votre téléphone {#your-phones-own-theme}
 
@@ -101,6 +133,8 @@ Elle revient aussi quand la fenêtre s’élargit suffisamment.
 
 La zone de message se trouve au bas de **Accueil**.
 Tapez, ou utilisez la dictée de votre clavier, et joignez des photos de votre photothèque.
+Un message prend des photos jusqu’à 25 Mo au total ; depuis un ordinateur doté d’une version plus ancienne d’Infinitary, il en prend quatre.
+Dans la fiche d’une tâche, la zone au pied de son onglet **Équipier** prend aussi des photos, et les envoie même sans rien taper.
 Vos derniers messages et les réponses de votre second s’affichent au-dessus de la zone.
 
 ## Infinitary sur votre écran d’accueil {#infinitary-on-your-home-screen}

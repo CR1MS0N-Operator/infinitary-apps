@@ -302,6 +302,7 @@ export class MergeCardSteps {
         prepared.revision === before
           ? `Story revision ${prepared.revision} already says these words at this version, so no revision was added.`
           : `Prepared story revision ${prepared.revision} at the committed version.`,
+        ...(prepared.fallback ? [prepared.fallback] : []),
       );
     }
     const record = ledger();
@@ -368,8 +369,10 @@ export class MergeCardSteps {
         const refreshed = await presentations.refreshValidation(taskId, branch);
         if (refreshed !== undefined) {
           shown = refreshed;
+          const fallback = await presentations.recordFallbackWords(taskId, refreshed);
           did.push(
             `Prepared story revision ${refreshed} with the same words and the live validation accepted since.`,
+            ...(fallback ? [fallback] : []),
           );
         }
       } catch (caught) {

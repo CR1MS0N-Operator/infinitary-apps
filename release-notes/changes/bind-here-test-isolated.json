@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "bind-here-test-isolated",
+      "reason": "The test of how a computer that runs work binds Claude work loads the Claude SDK, whose import writes a process environment variable, so it now runs with the other such files in its own isolated unit cohort; only how the project checks itself changes."
+    }
+  ]
+}

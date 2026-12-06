@@ -5,8 +5,8 @@ import { preparedPublicationRemote } from "@shared/contributions";
 import { isCustomApiProvider } from "@shared/customApi";
 import { HERE } from "@shared/deviceNames";
 import { englishOf, type SaidPart, said } from "@shared/i18n/said";
-import { offeringKey, parseOfferingKey, type Slot } from "@shared/modelSlots";
-import { AUTOMATIC_COMPUTER, type ComputerMove } from "@shared/placement";
+import { namesOffering, offeringKey, parseOfferingKey, type Slot } from "@shared/modelSlots";
+import { AUTOMATIC_COMPUTER, type ComputerMove, type PlacementWait } from "@shared/placement";
 import { PROVIDER_CATALOG } from "@shared/providers";
 import { agoWords, leftBehindLine, moveOutOfReach } from "@shared/recordBar";
 import { RUNS_ON_THIS_MAC } from "@shared/repos";
@@ -20,36 +20,27 @@ import {
   crewmateTempDir,
 } from "../paths";
 import { errorText } from "../personal/errorText";
-import { type ComputerPool, servesOnComputer, servingNow } from "../routing/computerPool";
+import type { ComputerPool, ServedPool } from "../routing/computerPool";
 import type { RoutePreview } from "../routing/router";
 import { LOCAL_MACHINE_ID } from "../session/session";
 import type { TaskRecord } from "../storage/taskRecords";
 import { HANDOVER_IN_DIR_NAME } from "../tasks/handoverFiles";
 import { TaskService } from "../tasks/taskService";
+import { installText } from "../workspace/installText";
 import { defaultTaskBranch } from "../workspace/taskBranches";
 import { type MovedFolders, packHomeCopy, packWork, unpackWork } from "../workspace/workMove";
 import type { DependencyInstall } from "../workspace/workspaceService";
+import { runQueuedTaskAccountSwitch, type SwitchMove, switchTaskAccount } from "./accountSwitch";
 import { ANSWER_BOUND, ComputerMoveEligibility } from "./computerMoveEligibility";
 import { briefCarriesPictures } from "./crewBrief";
 import type { MoveAsk, MoveTarget, TaskRuntime } from "./crewRuntime";
 import type { CrewmateSpec } from "./crewSession";
 import type { CrewSupervisorOptions } from "./crewSupervisorOptions";
+import { moveAccount } from "./moveAccount";
 import { describeStatus } from "./settleService";
 import { SourceConfirmations } from "./sourceConfirmations";
 import type { TaskPlacement } from "./taskPlacement";
-
-/** The timeline line for a dependency install: a commission's (WI-7), or a moved task's where it runs now. */
-export function installText(install: Exclude<DependencyInstall, { outcome: "skipped" }>): string {
-  const seconds = `${Math.max(1, Math.round(install.ms / 1000))}s`;
-  switch (install.outcome) {
-    case "offline":
-      return `the project's dependencies are installed (${seconds})`;
-    case "online":
-      return `dependencies installed; the shared pnpm store was missing packages, so they were fetched (${seconds})`;
-    case "failed":
-      return `could not install the project's dependencies - ${install.error}; the crewmate can do it itself`;
-  }
-}
+import { limitWaitFor } from "./useOnHold";
 
 /** A move step that threw past its own handling; the next tick tries it again. */
 function warnMove(caught: unknown): void {
@@ -150,8 +141,8 @@ function bindingThere(
   failed: ReadonlySet<string> | undefined,
 ): string | undefined {
   const key = offeringKey(model);
-  // A computer that lists what it serves names it in the ranked pool
-  // (`servingNow`); an older one, the account there for its provider.
+  // A computer that lists what it serves names it in the pool chosen again
+  // past failed opens (`passingOver`); an older one, its provider's account.
   const account = pool.servedBy ? pool.modelAccounts?.get(key) : pool.accounts.get(model.provider);
   return account !== undefined && failed?.has(`${key}@${account}`) !== true ? account : undefined;
 }
@@ -178,6 +169,8 @@ export type TaskMovesHost = {
   queuedShape(record: TaskRecord): WorkShape;
   /** When work the crewmate's client started on its own began running, if it still runs. */
   clientJobStart(taskId: string): number | undefined;
+  /** The background tasks the task's Claude client runs on this Mac now. */
+  clientTaskCount(taskId: string): number;
   /** A model by its Settings name. */
   modelName(model: { provider: string; id: string }): string;
   beingUpdated(deviceId: string): boolean;
@@ -212,6 +205,8 @@ export class TaskMoves {
    * reattaching to it (`refusedThere`), until an open there is accepted.
    */
   private readonly refused = new Set<string>();
+  /** Tasks whose Use on wait was said since they last opened or moved (`firstUseOnWait`). */
+  private readonly useOnSaid = new Set<string>();
   /** What each task's newest wait for a model said (`modelWaitWords`). */
   private readonly waitWords = new Map<string, ReturnType<typeof said>>();
   /**
@@ -245,6 +240,7 @@ export class TaskMoves {
       runtime: (id) => host.runtime(id),
       isPersonalTask: (id) => host.isPersonalTask(id),
       clientJobStart: (id) => host.clientJobStart(id),
+      clientTaskCount: (id) => host.clientTaskCount(id),
       modelName: (model) => host.modelName(model),
       beingUpdated: (id) => host.beingUpdated(id),
       waitsOnAwaySource: (record) => this.waitsOnAwaySource(record),
@@ -253,6 +249,10 @@ export class TaskMoves {
     });
     const look = (id: string) => void this.runComputerMove(id).catch(warnMove);
     this.confirmations = new SourceConfirmations(options, host, look, this.eligibility);
+  }
+
+  private servedThere(machine: string, taskId: string, fresh = false) {
+    return this.options.machines?.served(machine, fresh, taskId);
   }
 
   isMoving(taskId: string): boolean {
@@ -326,15 +326,14 @@ export class TaskMoves {
     // sign-ins, never this Mac's (docs/helper.md, "Its own sign-ins").
     const machine = this.host.machineOf(taskId);
     // A computer that has said nothing of its sign-ins serves an empty pool.
-    const pool =
-      machine === LOCAL_MACHINE_ID ? undefined : await this.options.machines?.served(machine);
+    const pool = machine === LOCAL_MACHINE_ID ? undefined : await this.servedThere(machine, taskId);
     const images = briefCarriesPictures(
       this.options.tasks,
       taskId,
       source.record.shape ?? undefined,
     );
     const prepared = await this.options.router?.prepare({ ...(pool ? { pool } : {}), images });
-    return this.preparedMove(taskId, model, prepared);
+    return this.preparedMove(taskId, model, prepared && { ...prepared, taskId });
   }
 
   async requestMove(taskId: string, ask: MoveAsk) {
@@ -388,12 +387,7 @@ export class TaskMoves {
     if (!preview)
       return { refused: "Automatic model choice is off, so the app cannot pick another model." };
     const choice = preview.result.choice;
-    const named =
-      choice && model
-        ? model.includes("/")
-          ? offeringKey(choice) === model
-          : choice.id === model
-        : true;
+    const named = choice && model ? (preview.named?.served ?? namesOffering(model, choice)) : true;
     if (!choice || !named)
       return {
         refused: model
@@ -472,13 +466,11 @@ export class TaskMoves {
             ? `moved by ${who} to the model named`
             : `moved by ${who} off ${from ?? "its provider"}`,
         );
-        // A task on a computer that runs work binds that computer's own
-        // account there when it reopens; no account of this Mac's is chosen.
-        const pick =
-          this.host.machineOf(taskId) === LOCAL_MACHINE_ID
-            ? await this.pickAccount(taskId, choice)
-            : undefined;
-        const accountId = pick?.accountId;
+        // On another computer its own account binds when it reopens; the comparison is recorded.
+        const machine = this.host.machineOf(taskId);
+        const there = machine === LOCAL_MACHINE_ID ? null : machine;
+        const pick = await moveAccount(this.options.accounts, taskId, choice, undefined, there);
+        const accountId = there ? undefined : pick?.accountId;
         if (runtime && runtime.turn.busy) {
           runtime.turn.queueMove(ask);
           return;
@@ -542,6 +534,20 @@ export class TaskMoves {
     }
   }
 
+  switchAccount(...move: SwitchMove): ReturnType<typeof switchTaskAccount> {
+    const { options, host, moving } = this;
+    const effortFor = this.effortFor.bind(this);
+    const providerName = this.providerName.bind(this);
+    const servedThere = this.servedThere.bind(this);
+    const moveToProvider = this.runMove.bind(this);
+    const deps = { options, host, moving, effortFor, providerName, servedThere, moveToProvider };
+    return switchTaskAccount(deps, ...move);
+  }
+  runQueuedAccountSwitch(task: TaskRuntime, onFallback: () => void): boolean {
+    const sw = this.switchAccount.bind(this);
+    return runQueuedTaskAccountSwitch(this.options, sw, task, onFallback);
+  }
+
   /**
    * A task's next conversation when the model it routed to left every level
    * (docs/routing.md, "A model that left every level"): before a reopen or a
@@ -601,7 +607,7 @@ export class TaskMoves {
     if (!router || !this.mayRouteAgain(taskId)) return true;
     const local = machine === LOCAL_MACHINE_ID;
     // What serves there now, asked after the open, never an earlier report.
-    const pool = local ? undefined : await this.options.machines?.served(machine, true);
+    const pool = local ? undefined : await this.servedThere(machine, taskId, true);
     if (!local && !pool) return true;
     const routed = router.servedChoice(taskId);
     if (!routed || routed.named) return true;
@@ -655,11 +661,11 @@ export class TaskMoves {
     if (!router || !this.mayRouteAgain(taskId)) return undefined;
     const machine = asking.machine ?? this.host.machineOf(taskId);
     const local = machine === LOCAL_MACHINE_ID;
+    const there = local ? null : machine;
     // A computer that runs work routes among its own sign-ins.
-    const pool = local ? undefined : await this.options.machines?.served(machine);
+    const pool = local ? undefined : await this.servedThere(machine, taskId);
     if (!local && !pool) return undefined;
-    // Read against what serves where it opens: the pool read first, or one
-    // read again since.
+    // Read against what serves where it opens: the pool read first, or one read again since.
     const left = (record: TaskRecord | undefined, on = pool) => {
       const routed = router.servedChoice(taskId);
       if (!record || record.status !== "active" || !routed) return undefined;
@@ -709,8 +715,7 @@ export class TaskMoves {
       const record = this.options.tasks.get(taskId);
       const from = left(record);
       if (!record || !from) return undefined;
-      // Routing again is no move to a model named: a name the start gave was
-      // not the newest choice.
+      // Routing again is no move to a model named: a name the start gave was not the newest choice.
       const { override_model_id: _named, ...shape } = this.host.queuedShape(record);
       const builder = shape.kind === "review" ? shape.basis : undefined;
       const avoidProvider = builder ? router.servedProvider(builder) : undefined;
@@ -719,13 +724,11 @@ export class TaskMoves {
       // Each model there is ranked on the account that would serve it now,
       // passing over one whose allowance there is spent or that failed to
       // open it, so a preview and its binding name the same account.
-      const ranked = (serving: ComputerPool) =>
-        servingNow(
-          serving,
-          this.host.now(),
+      const ranked = (serving: ServedPool) =>
+        serving.passingOver(
           (key, account) => this.failedOpens.get(taskId)?.has(`${key}@${account}`) === true,
         );
-      const prepare = (serving: ComputerPool | undefined) =>
+      const prepare = (serving: ServedPool | undefined) =>
         router.prepare({
           ...(serving ? { pool: ranked(serving) } : {}),
           ...(avoidProvider ? { avoidProvider } : {}),
@@ -741,9 +744,11 @@ export class TaskMoves {
         (!custom || model.provider === from.provider) &&
         !passed.has(offeringKey(model)) &&
         failed?.has(offeringKey(model)) !== true;
+      let useOnOnly = false; // The newest look found none as Use on alone keeps them out.
       const look = (on = prepared) => {
-        const preview = router.preview(record.prompt, shape, { ...on, only });
+        const preview = router.preview(record.prompt, shape, { ...on, only, taskId });
         const choice = preview.result.choice;
+        useOnOnly = !choice && preview.result.useOnOnly === true;
         if (!choice || preview.requiresReasoningWait) return undefined;
         if (offeringKey(choice) === offeringKey(from)) return undefined;
         return { preview, to: { provider: choice.provider, id: choice.id } };
@@ -751,7 +756,10 @@ export class TaskMoves {
       let found = look();
       while (found) {
         const { to } = found;
-        const pick = local && !custom ? await this.pickAccount(taskId, to, failed) : undefined;
+        // There too the comparison is recorded; the binding is the account its pool names.
+        const pick = custom
+          ? undefined
+          : await moveAccount(this.options.accounts, taskId, to, failed, there);
         if (stale()) return "stale";
         // What Settings holds now, after the account was chosen: a level that
         // took the old model back keeps it, and a replacement that left its
@@ -762,7 +770,11 @@ export class TaskMoves {
           found = now;
           continue;
         }
-        const accountId = custom ? (record.accountId ?? undefined) : pick?.accountId;
+        const accountId = custom
+          ? (record.accountId ?? undefined)
+          : local
+            ? pick?.accountId
+            : undefined;
         // There, the account that serves it, passing over one that already
         // failed to open it: its pin, else another that lists it.
         const binding = pool ? bindingThere(ranked(pool), to, failed) : undefined;
@@ -777,7 +789,7 @@ export class TaskMoves {
         // Here, the account picked must serve the model now, or it would open on another.
         const servesHere = () =>
           accountId !== undefined
-            ? this.options.accounts?.serves?.(accountId, to) !== false
+            ? this.options.accounts?.serves?.(accountId, to, taskId) !== false
             : custom || !this.options.accounts || this.options.accountlessServes?.(to) === true;
         const serves = pool
           ? binding !== undefined
@@ -794,7 +806,7 @@ export class TaskMoves {
         const commit = (opened: OpenedOn): Promise<RerouteOutcome> =>
           router.inOrder(async () => {
             // What serves there now, asked again after the open.
-            const serving = pool ? await this.options.machines?.served(machine, true) : undefined;
+            const serving = pool ? await this.servedThere(machine, taskId, true) : undefined;
             const preparedNow = await prepare(serving);
             if (stale()) {
               this.failedOpens.delete(taskId);
@@ -817,10 +829,7 @@ export class TaskMoves {
             const served = pool ? opened.account : accountId;
             const onModel =
               opened.model !== undefined && offeringKey(opened.model) === offeringKey(to);
-            const eligible = pool
-              ? serving !== undefined &&
-                servesOnComputer(serving, opened.account, to, this.host.now())
-              : servesHere();
+            const eligible = pool ? serving?.servesNow(opened.account, to) === true : servesHere();
             if (!onModel || !eligible) {
               // The pair is passed over - the whole model only when no
               // account was asked for it - and the rest routing would pick,
@@ -851,6 +860,7 @@ export class TaskMoves {
             this.modelWaits.delete(taskId);
             this.failedOpens.delete(taskId);
             this.refused.delete(taskId);
+            this.useOnSaid.delete(taskId);
             return "committed";
           });
         const level = now.preview.result.servedBucket ?? now.preview.result.bucket;
@@ -869,7 +879,8 @@ export class TaskMoves {
       }
       if (stale()) return "stale";
       if (!left(this.options.tasks.get(taskId))) return undefined;
-      this.waitForModel(taskId, from, machine);
+      const useOn = useOnOnly && limitWaitFor({ options: this.options }, record, { useOnOnly });
+      this.waitForModel(taskId, from, machine, false, useOn);
       return "wait";
     });
   }
@@ -910,6 +921,20 @@ export class TaskMoves {
   }
 
   /**
+   * Whether the Use on wait is said now: once, from routing or a computer's refusal, whichever
+   * comes first, until the task opens a conversation or moves (`forgetUseOnWait`).
+   */
+  firstUseOnWait(taskId: string): boolean {
+    if (this.useOnSaid.has(taskId)) return false;
+    this.useOnSaid.add(taskId);
+    return true;
+  }
+
+  forgetUseOnWait(taskId: string): void {
+    this.useOnSaid.delete(taskId);
+  }
+
+  /**
    * Holds the task's lane for a model, and says why once, until it routes
    * again: no model can take it, or (`update`) an older computer holds its
    * conversation open, which only that computer's update lets move.
@@ -919,24 +944,28 @@ export class TaskMoves {
     from: { provider: string; id: string },
     machine: string,
     update = false,
+    useOn?: PlacementWait | false,
   ) {
     this.modelWaits.set(taskId, this.modelsNow(taskId, machine));
     this.waitCauses.set(taskId, update ? "update" : "none");
     this.failedOpens.delete(taskId);
-    const key = update ? `${offeringKey(from)}#update` : offeringKey(from);
+    const key = `${offeringKey(from)}${update ? "#update" : useOn ? "#useOn" : ""}`;
     const fact = update
       ? said("crewmateWaitsForUpdate", {
           left: this.host.modelName(from),
           computer: this.computerName(machine),
         })
-      : said("crewmateWaitsForModel", { left: this.host.modelName(from) });
+      : (useOn && useOn.said) || said("crewmateWaitsForModel", { left: this.host.modelName(from) });
     this.waitWords.set(taskId, fact);
-    const last = this.options.tasks
-      .timeline(taskId)
-      .findLast(
-        (event) => event.data?.rerouted !== undefined || event.data?.modelWait !== undefined,
-      );
-    if (last?.data?.modelWait === key) return;
+    // Use on waits share one guard with a computer's refusal; a same-model reopen writes no reroute.
+    const last = useOn
+      ? undefined
+      : this.options.tasks
+          .timeline(taskId)
+          .findLast(
+            (event) => event.data?.rerouted !== undefined || event.data?.modelWait !== undefined,
+          );
+    if (useOn ? !this.firstUseOnWait(taskId) : last?.data?.modelWait === key) return;
     this.options.tasks.note(taskId, englishOf(fact), {
       news: true,
       feed: true,
@@ -947,10 +976,9 @@ export class TaskMoves {
   /**
    * What a wait for a model compares: where it opens, the task's newest
    * routing choice (a move writes a newer one), the routing settings, slot
-   * record, levels, models and spent allowance here, and the accounts of
-   * where it opens - this Mac's, or what that computer last said it serves,
-   * whether it opens only what it holds, and whether it holds the task's
-   * conversation open.
+   * record, levels, models and spent allowance here, and what a pick reads
+   * of the accounts where it opens - and there, whether that computer opens
+   * only what it holds, and whether it holds the task's conversation open.
    */
   private modelsNow(taskId: string, machine: string): string {
     const routed = this.options.router?.servedChoice(taskId);
@@ -958,42 +986,15 @@ export class TaskMoves {
       machine,
       routed ? offeringKey(routed.model) : "",
       this.options.router?.routingState() ?? "",
-      machine === LOCAL_MACHINE_ID
-        ? (this.options.accounts?.servingState?.() ?? "")
+      ...(machine === LOCAL_MACHINE_ID
+        ? [this.options.accounts?.servingState?.() ?? ""]
         : [
-            this.options.machines?.servedState?.(machine) ?? "",
+            this.options.accounts?.servingState?.(machine) ?? "",
             this.options.machines?.reattachOnly?.(machine) === true,
             this.options.machines?.conversationOpen?.(machine, taskId) === true,
             this.refusedThere(taskId),
-          ].join("\n"),
+          ]),
     ].join("\n");
-  }
-
-  /**
-   * The account a move to `model` on this Mac binds, the write that records
-   * the pick, which the move makes in its own transaction, and the mark that
-   * the account was selected, made once that transaction committed.
-   */
-  private async pickAccount(
-    taskId: string,
-    model: { provider: string; id: string },
-    failed?: ReadonlySet<string>,
-  ): Promise<{ accountId?: string; record(): void; selected(): void }> {
-    const accounts = this.options.accounts;
-    const none = () => {};
-    if (!accounts) return { record: none, selected: none };
-    // An account that already failed to open this model is passed over (provider/id@account).
-    const prefix = `${offeringKey(model)}@`;
-    const passing = [...(failed ?? [])]
-      .filter((pair) => pair.startsWith(prefix))
-      .map((pair) => pair.slice(prefix.length));
-    if (accounts.pickForSpawn)
-      return accounts.pickForSpawn(taskId, model.provider, {
-        model: model.id,
-        ...(passing.length > 0 ? { passing } : {}),
-      });
-    const accountId = await accounts.selectForSpawn(taskId, model.provider, { model: model.id });
-    return { ...(accountId ? { accountId } : {}), record: none, selected: none };
   }
 
   /**

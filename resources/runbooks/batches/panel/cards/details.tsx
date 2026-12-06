@@ -108,45 +108,63 @@ export default function BatchesDetails({ reads, point, view }: PanelProps) {
       {shown.map((repo) => (
         <section key={repo.repoId} className="fm-batches-details-repo" aria-label={repo.name}>
           {shown.length > 1 && <h2 className="fm-batches-details-repo-name">{repo.name}</h2>}
-          {repo.open && (
+          {repo.open && (() => {
+            const open = repo.open;
+            const hold = holdOf(open, rows);
+            const repairRow = open.repair
+              ? rows?.find((task) => task.id === open.repair?.taskId)
+              : undefined;
+            const repairCardId =
+              hold === "approve" || hold === "card" ? (repairRow?.waitingCardId ?? null) : null;
+            return (
             <div className="fm-batches-details-group" data-batches-details-open="">
               <h3>
-                <StatusDot tone={toneOf(repo.open, holdOf(repo.open, rows))} label={stateFull(repo.open)} />{" "}
-                {batchTitle(repo.open.number, repo.open.members.length)}
+                <StatusDot tone={toneOf(open, hold)} label={stateFull(open)} />{" "}
+                {batchTitle(open.number, open.members.length)}
               </h3>
-              <p>{stateFull(repo.open)}</p>
-              {(() => {
-                const hold = holdOf(repo.open, rows);
-                return hold ? <p data-batches-details-who={hold}>{holdSentence(repo.open, hold)}</p> : null;
-              })()}
-              {repo.open.checks && (
+              <p>{stateFull(open)}</p>
+              {hold && <p data-batches-details-who={hold}>{holdSentence(open, hold)}</p>}
+              {open.checks && (
                 <p className="fm-batches-details-mono">
                   {m.batchesPanelChecksFull({
-                    passed: String(repo.open.checks.passed),
-                    failed: String(repo.open.checks.failed),
-                    running: String(repo.open.checks.running),
-                    time: clock(repo.open.checks.at),
+                    passed: String(open.checks.passed),
+                    failed: String(open.checks.failed),
+                    running: String(open.checks.running),
+                    time: clock(open.checks.at),
                   })}
                 </p>
               )}
-              {repo.open.hold && repo.open.hold.checks.length > 0 && (
-                <p>{m.batchesPanelFailedNames({ names: repo.open.hold.checks.join(", ") })}</p>
+              {open.hold && open.hold.checks.length > 0 && (
+                <p>{m.batchesPanelFailedNames({ names: open.hold.checks.join(", ") })}</p>
               )}
-              {repo.open.fixKeys.length > 0 && (
-                <p>{m.batchesPanelFix({ keys: repo.open.fixKeys.join(", ") })}</p>
+              {open.fixKeys.length > 0 && (
+                <p>{m.batchesPanelFix({ keys: open.fixKeys.join(", ") })}</p>
               )}
-              {repo.open.hold && (
-                <Button
-                  size="sm"
-                  onClick={() =>
-                    void point.openSettings("projects", `batch:${repo.repoId}`).catch(() => false)
-                  }
-                >
-                  {m.batchesPanelOpenSettings()}
-                </Button>
+              {(repairCardId || open.hold) && (
+                <div style={{ display: "flex", gap: "8px", flexWrap: "wrap" }}>
+                  {repairCardId && (
+                    <Button
+                      size="sm"
+                      variant="primary"
+                      onClick={() => void point.showCard(repairCardId).catch(() => false)}
+                    >
+                      {hold === "approve" ? m.batchesPanelReviewFix() : m.batchesPanelOpenCard()}
+                    </Button>
+                  )}
+                  {open.hold && (
+                    <Button
+                      size="sm"
+                      onClick={() =>
+                        void point.openSettings("projects", `batch:${repo.repoId}`).catch(() => false)
+                      }
+                    >
+                      {m.batchesPanelOpenSettings()}
+                    </Button>
+                  )}
+                </div>
               )}
               <ul className="fm-batches-details-tasks" aria-label={m.batchesPanelMembersLabel()}>
-                {repo.open.members.map((member) => (
+                {open.members.map((member) => (
                   <li key={member.taskId}>
                     {taskButton(`member:${member.taskId}`, member)}
                     <span>{member.title}</span>
@@ -154,10 +172,25 @@ export default function BatchesDetails({ reads, point, view }: PanelProps) {
                 ))}
               </ul>
             </div>
+            );
+          })()}
+          {repo.paused != null && (
+            <div className="fm-batches-details-group" data-batches-details-paused="">
+              <h3>
+                <StatusDot tone="captain" label={m.batchesPanelPausedHeading()} />{" "}
+                {m.batchesPanelPausedHeading()}
+              </h3>
+              <p>{m.batchesPanelPausedLine({ time: clock(repo.paused) })}</p>
+            </div>
           )}
           {repo.line.length > 0 && (
             <div className="fm-batches-details-group" data-batches-details-line="">
               <h3>{m.batchesPanelWaiting({ count: repo.line.length })}</h3>
+              {repo.practiceOnHeld && repo.open?.number != null && (
+                <p className="fm-batches-details-said" data-batches-details-held-practice="">
+                  {m.batchesPanelPracticeHeldNote({ number: String(repo.open.number) })}
+                </p>
+              )}
               <ul className="fm-batches-details-tasks">
                 {repo.line.map((change) => (
                   <li key={change.taskId}>
@@ -208,7 +241,9 @@ export default function BatchesDetails({ reads, point, view }: PanelProps) {
                       <td>
                         {batch.outcome === "merged"
                           ? m.batchesPanelMergedNumber({ number: String(batch.number) })
-                          : m.batchesPanelClosedNumber({ number: String(batch.number) })}
+                          : batch.stopped
+                            ? m.batchesPanelStoppedNumber({ number: String(batch.number) })
+                            : m.batchesPanelClosedNumber({ number: String(batch.number) })}
                       </td>
                       <td>{batch.members.map(taskName).join(", ")}</td>
                       <td>{clock(batch.formed)}</td>

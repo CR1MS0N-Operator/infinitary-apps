@@ -47,7 +47,7 @@ import { accountKeychainPath } from "../runEnvironment";
  * reaches any of it; an isolated or chosen folder has none of these.
  */
 
-const SLOTS: readonly CustodySlot[] = ["root", "authority-head"];
+const SLOTS: readonly CustodySlot[] = ["root", "authority-head", "post-quantum"];
 
 /** macOS's own folder names under a home folder, the same in every language. */
 const MAC_FOLDERS = {

@@ -1,0 +1,19 @@
+{
+  "entries": [
+    {
+      "id": "kept-working-files",
+      "kind": "feature",
+      "title": "Keep a closed task's working files longer",
+      "body": "Settings, General, has a new row for how long a crewmate's evidence, temporary folder and scratch stay after a task closes: a week as before, 30 days, 90 days, a year, or until you remove them. A longer time moves them into a folder of kept working files, apart from the task's record, and the task's timeline says until when. The row shows how much is kept, opens the folder and removes everything after one question, and a shorter time says how many tasks' files it deletes before it does. Purge task data deletes kept files too.",
+      "area": "settings",
+      "picture": {
+        "dark": "kept-working-files-dark.webp",
+        "light": "kept-working-files-light.webp",
+        "alt": "The Keep a closed task's working files row set to 90 days, holding 1.2 GB from 3 tasks, with Open folder and Remove, above Purge task data"
+      },
+      "docsSite": ["settings", "tasks-and-crewmates"],
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

@@ -7,5 +7,7 @@
   "placePremiumModelWait": "Wartet: {model}, das für diese Aufgabe genannte Modell, liegt jetzt auf Premium, und Premium wurde nicht angefragt. Bestehende Arbeit bleibt, wo sie begonnen hat.",
   "placeRunningAs": "Läuft als {user}",
   "placeTaskWait": "„{title}“: {wait}",
-  "placeThisComputer": "diesem Computer"
+  "placeThisComputer": "diesem Computer",
+  "placeUseOnNoneHere": "Kein Konto auf diesem Computer darf die Arbeit dieses Projekts ausführen. Füge das Projekt unter Einstellungen → Intelligenz zu „Verwenden für“ eines Kontos hinzu.",
+  "placeUseOnWait": "Wartet: Kein Konto, das sie nutzen könnte, darf {project} ausführen. Füge {project} unter Einstellungen → Intelligenz zu „Verwenden für“ eines Kontos hinzu."
 }

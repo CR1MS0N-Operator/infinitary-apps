@@ -1,4 +1,4 @@
-import { type ChildProcess, spawn } from "node:child_process";
+import { type ChildProcess, spawn, spawnSync } from "node:child_process";
 import { once } from "node:events";
 import { existsSync, readFileSync, realpathSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
@@ -10,6 +10,7 @@ import { build } from "vite";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { bundleAxiProcess } from "../../../tests/helpers/axiProcessBundle";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
+import { verifyPowerShellTaskCommands } from "../../../tests/windows/powershellAxiCheck";
 import { AxiChannel } from "../axi/channel";
 import { withCrewShell } from "../claude/claudeCrewShell";
 import { hostEnv } from "../hostEnv";
@@ -665,5 +666,30 @@ describe.skipIf(!windows)("a heavy run on Windows through its command", () => {
       channel.close();
       line.dispose();
     }
+  });
+});
+
+describe.skipIf(!windows)("Windows PowerShell task command launchers (INF-9314 part 2)", () => {
+  it("runs every crew command by name, preserves quotes and JSON, refuses infinitary-axi at the door, and claims the shell job for heavy runs", async () => {
+    const bash = windowsBash();
+    expect(bash).toBeDefined();
+    const shells = [{ name: "Windows PowerShell 5.1", exe: "powershell.exe" }];
+    const pwsh = process.env.INFINITARY_WINDOWS_PWSH7 || "pwsh.exe";
+    const probe = spawnSync(
+      pwsh,
+      ["-NoProfile", "-NonInteractive", "-Command", "$PSVersionTable.PSVersion.Major"],
+      { encoding: "utf8", windowsHide: true },
+    );
+    if (probe.status === 0 && Number(probe.stdout.trim()) >= 7) {
+      shells.push({ name: `PowerShell ${probe.stdout.trim()}`, exe: pwsh });
+    } else if (process.env.INFINITARY_WINDOWS_PWSH7) {
+      throw new Error(`INFINITARY_WINDOWS_PWSH7 (${pwsh}) failed to run`);
+    }
+    const report = await verifyPowerShellTaskCommands({
+      axiBinDir: AXI_BIN,
+      bashPath: bash ?? "",
+      shells,
+    });
+    expect(report.shells.length).toBe(shells.length);
   });
 });

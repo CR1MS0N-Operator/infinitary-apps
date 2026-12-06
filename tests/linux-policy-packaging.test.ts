@@ -37,8 +37,15 @@ it("stages both package inputs without inheriting group-write permission", async
   // Replay the failed installed policy's group-write bit on real policy bytes.
   chmodSync(source, 0o664);
   const before = readFileSync(source);
+  // The same hook stages the command launcher from its template; the package check owns what it answers.
+  const launcherTemplate = "packaging/linux/launcher/infinitary";
+  mkdirSync(dirname(join(projectDir, launcherTemplate)), { recursive: true });
+  copyFileSync(join(root, launcherTemplate), join(projectDir, launcherTemplate));
   const { default: prepare } = await import(pathToFileURL(join(root, config.beforePack)).href);
-  const context = { electronPlatformName: "linux", packager: { projectDir } };
+  const context = {
+    electronPlatformName: "linux",
+    packager: { projectDir, appInfo: { version: "0.1.30" } },
+  };
   const staged = join(projectDir, mapping.input);
 
   await prepare(context);
