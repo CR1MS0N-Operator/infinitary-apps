@@ -1,4 +1,9 @@
-import { TOOL_GROUP_MEMBERS, TOOL_GROUPS } from "@shared/capabilities";
+import {
+  CORE_TOOL_NAMES,
+  FORGE_API_TOOLS,
+  TOOL_GROUP_MEMBERS,
+  TOOL_GROUPS,
+} from "@shared/capabilities";
 import { describe, expect, it } from "vitest";
 import { CREWMATE_TOOLS } from "../pi/crewmateTaskTools";
 import {
@@ -99,5 +104,43 @@ describe("a task's capabilities decide the tool surface", () => {
     record.shape.capabilities.integrations = ["Notes", "GitHub"];
     expect(declaredIntegrations(record)).toEqual(["Notes", "GitHub"]);
     expect(capabilitiesFor(record, false)?.integrations).toEqual(["Notes", "GitHub"]);
+  });
+});
+
+describe("the declared set is the whole tool surface, at every declaration", () => {
+  /**
+   * The rule, in one sentence from the captain's words ("essentially have zero
+   * tools or skills ... they don't need it"): a crewmate holds exactly the
+   * always-on tools plus the members of the groups its task declared, and no
+   * other app tool, whatever set was declared. Every one of the 2^5 = 32
+   * subsets of the closed group list is run here, which is the whole input
+   * space a declaration has, so the rule is checked in every case rather
+   * than on a sample.
+   */
+  it("binds exactly the always-on tools and the declared groups' members, for all 32 subsets", () => {
+    const alwaysOn = new Set<string>([
+      ...CORE_TOOL_NAMES,
+      ...FORGE_API_TOOLS,
+      // A tool in no group and no core list binds always: the catalog's own gap.
+      ...CREWMATE_TOOLS.map((tool) => tool.name).filter(
+        (name) =>
+          !TOOL_GROUPS.some((group) => TOOL_GROUP_MEMBERS[group].includes(name)) &&
+          !CORE_TOOL_NAMES.includes(name as (typeof CORE_TOOL_NAMES)[number]) &&
+          !FORGE_API_TOOLS.includes(name as (typeof FORGE_API_TOOLS)[number]),
+      ),
+    ]);
+    let cases = 0;
+    for (let bits = 0; bits < 1 << TOOL_GROUPS.length; bits += 1) {
+      const declared = TOOL_GROUPS.filter((_, index) => (bits & (1 << index)) !== 0);
+      const expected = new Set<string>(alwaysOn);
+      for (const group of declared)
+        for (const member of TOOL_GROUP_MEMBERS[group]) expected.add(member);
+      const bound = filterToolsByCapabilities(CREWMATE_TOOLS, declared).map((tool) => tool.name);
+      expect(new Set(bound), `declare ${declared.join("+") || "nothing"}`).toEqual(expected);
+      // And never a duplicate, which would mean one tool answered to two groups.
+      expect(bound.length).toBe(new Set(bound).size);
+      cases += 1;
+    }
+    expect(cases).toBe(32);
   });
 });
