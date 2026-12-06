@@ -19937,6 +19937,87 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Every event`;
   }
+  function automationWakeDigest() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `في الملخص`;
+      case "de":
+        return `In der Zusammenfassung`;
+      case "es":
+        return `En el resumen`;
+      case "fr":
+        return `Dans le résumé`;
+      case "ja":
+        return `ダイジェストに収録`;
+      case "ko":
+        return `다이제스트에 수록`;
+      case "pt-BR":
+        return `No resumo`;
+      case "zh-Hans":
+        return `已收入摘要`;
+      case "zh-Hant":
+        return `已收入摘要`;
+      case "en-XA":
+        return `[Îñ ţĥé ðîĝéšţ ~~~~~]`;
+      case "ar-XB":
+        return `‮In the digest‬`;
+    }
+    return `In the digest`;
+  }
+  function automationWakeInterrupt() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `قاطعك`;
+      case "de":
+        return `Hat Sie unterbrochen`;
+      case "es":
+        return `Te interrumpió`;
+      case "fr":
+        return `Vous a interrompu`;
+      case "ja":
+        return `割り込みました`;
+      case "ko":
+        return `알림을 보냈습니다`;
+      case "pt-BR":
+        return `Interrompeu você`;
+      case "zh-Hans":
+        return `已打断你`;
+      case "zh-Hant":
+        return `已打斷你`;
+      case "en-XA":
+        return `[Îñţéŕŕûþţéð ýöû ~~~~~]`;
+      case "ar-XB":
+        return `‮Interrupted you‬`;
+    }
+    return `Interrupted you`;
+  }
+  function automationWakeSilent() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تصرف بصمت`;
+      case "de":
+        return `Hat lautlos gehandelt`;
+      case "es":
+        return `Actuó en silencio`;
+      case "fr":
+        return `A agi en silence`;
+      case "ja":
+        return `静かに処理しました`;
+      case "ko":
+        return `조용히 처리했습니다`;
+      case "pt-BR":
+        return `Agiu em silêncio`;
+      case "zh-Hans":
+        return `已静默处理`;
+      case "zh-Hant":
+        return `已靜默處理`;
+      case "en-XA":
+        return `[Åçţéð šîļéñţļý ~~~~~]`;
+      case "ar-XB":
+        return `‮Acted silently‬`;
+    }
+    return `Acted silently`;
+  }
   function batchesControlNotBatched(input2) {
     const project = input2.project;
     switch (currentLanguage()) {
@@ -106699,6 +106780,141 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Each new task in a project with tags is checked against those tags, and gets the tags it fits. It reads the task's title, goal and your words, its project and the task it is part of.`;
   }
+  function settingsDecisionUseWakeTierChoice() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `ما لم يتغير يبقى صامتًا، والأخبار الصغيرة تنتظر الملخص اليومي، ولا يقاطعك إلا الخبر المهم حقًا. يمكنك إيقاف هذا في أي وقت وتعود النتائج إلى انتظار الملخص.`;
+      case "de":
+        return `Was sich nicht geändert hat, bleibt lautlos, kleine Neuigkeiten warten auf die tägliche Zusammenfassung, und nur wirkliche Neuigkeiten unterbrechen Sie. Sie können dies jederzeit ausschalten; Ergebnisse warten dann wieder auf die Zusammenfassung.`;
+      case "es":
+        return `Lo que no cambió se queda en silencio, las noticias pequeñas esperan al resumen diario y solo las noticias importantes te interrumpen. Puedes desactivarlo en cualquier momento y los resultados volverán a esperar al resumen.`;
+      case "fr":
+        return `Ce qui n'a pas changé reste silencieux, les petites nouvelles attendent le résumé quotidien et seules les vraies nouvelles vous interrompent. Désactivez à tout moment et les résultats attendront à nouveau le résumé.`;
+      case "ja":
+        return `変化のないものは静かなまま、小さな知らせは毎日のダイジェストにまとめ、本当に大事な知らせだけが割り込みます。いつでもオフにでき、結果は再びダイジェストにまとめられます。`;
+      case "ko":
+        return `변화가 없는 것은 조용히 유지하고, 작은 소식은 매일 다이제스트에서 기다리며, 정말 중요한 소식만 알립니다. 언제든 끌 수 있으며, 결과는 다시 다이제스트를 기다립니다.`;
+      case "pt-BR":
+        return `O que não mudou fica em silêncio, notícias pequenas esperam o resumo diário e só notícias importantes interrompem você. Desative a qualquer momento e os resultados voltam a esperar o resumo.`;
+      case "zh-Hans":
+        return `没有变化的内容保持静默，小消息等待每日摘要，只有真正重要的消息才会打断你。你可以随时关闭此功能，结果将重新等待每日摘要。`;
+      case "zh-Hant":
+        return `沒有變化的內容保持靜默，小消息等待每日摘要，只有真正重要的消息才會打斷你。你可以隨時關閉此功能，結果將重新等待每日摘要。`;
+      case "en-XA":
+        return `[Ñöţĥîñĝ çĥáñĝéð šţáýš šîļéñţ, šɱáļļ ñéŵš ŵáîţš ƒöŕ ţĥé ðáîļý ðîĝéšţ, áñð öñļý ŕéáļ ñéŵš îñţéŕŕûþţš ýöû. Ţûŕñ ţĥîš öƒƒ áţ áñý ţîɱé áñð öûţçöɱéš ŵáîţ ƒöŕ ţĥé ðîĝéšţ áĝáîñ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Nothing changed stays silent, small news waits for the daily digest, and only real news interrupts you. Turn this off at any time and outcomes wait for the digest again.‬`;
+    }
+    return `Nothing changed stays silent, small news waits for the daily digest, and only real news interrupts you. Turn this off at any time and outcomes wait for the digest again.`;
+  }
+  function settingsDecisionUseWakeTierCost() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `سؤال قصير واحد لكل تشغيل أتمتة ينتهي بنتائج، خلال 15 ثانية. إذا كانت الإجابة غير واضحة أو لم تأتِ إجابة، تنتظر النتيجة الملخص.`;
+      case "de":
+        return `Eine kurze Frage pro Automatisierungslauf mit Ergebnissen, innerhalb von 15 Sekunden. Ist die Antwort unklar oder bleibt sie aus, wartet das Ergebnis auf die Zusammenfassung.`;
+      case "es":
+        return `Una pregunta corta por ejecución de automatización que termina con hallazgos, en menos de 15 segundos. Si la respuesta no es clara o no hay respuesta, el resultado espera al resumen.`;
+      case "fr":
+        return `Une courte question par exécution d'automatisation qui se termine avec des résultats, en moins de 15 secondes. Si la réponse est incertaine ou absente, le résultat attend le résumé.`;
+      case "ja":
+        return `結果が出た自動化の実行ごとに短い質問を1回、15秒以内に行います。答えが不明確な場合や答えがない場合、結果はダイジェストにまとめられます。`;
+      case "ko":
+        return `결과가 있는 자동화 실행당 15초 이내의 짧은 질문 하나. 답이 불분명하거나 답이 없으면 결과는 다이제스트를 기다립니다.`;
+      case "pt-BR":
+        return `Uma pergunta curta por execução de automação que termina com resultados, em até 15 segundos. Se a resposta for incerta ou não houver resposta, o resultado espera o resumo.`;
+      case "zh-Hans":
+        return `每个以发现结束的自动化运行提出一个简短问题，15 秒内完成。当答案不明确或没有答案时，结果将等待每日摘要。`;
+      case "zh-Hant":
+        return `每個以發現結束的自動化執行提出一個簡短問題，15 秒內完成。當答案不明確或沒有答案時，結果將等待每日摘要。`;
+      case "en-XA":
+        return `[Öñé šĥöŕţ ǫûéšţîöñ þéŕ áûţöɱáţîöñ ŕûñ ţĥáţ éñðš ŵîţĥ ƒîñðîñĝš, ŵîţĥîñ 15 šéçöñðš. Ŵĥéñ ţĥé áñšŵéŕ îš ûñçļéáŕ, öŕ ñö áñšŵéŕ çöɱéš, ţĥé öûţçöɱé ŵáîţš ƒöŕ ţĥé ðîĝéšţ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮One short question per automation run that ends with findings, within 15 seconds. When the answer is unclear, or no answer comes, the outcome waits for the digest.‬`;
+    }
+    return `One short question per automation run that ends with findings, within 15 seconds. When the answer is unclear, or no answer comes, the outcome waits for the digest.`;
+  }
+  function settingsDecisionUseWakeTierName() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `فرز نتائج الأتمتة`;
+      case "de":
+        return `Automatisierungsergebnisse sortieren`;
+      case "es":
+        return `Clasificar resultados de automatización`;
+      case "fr":
+        return `Trier les résultats d'automatisation`;
+      case "ja":
+        return `自動化の結果を仕分け`;
+      case "ko":
+        return `자동화 결과 분류`;
+      case "pt-BR":
+        return `Classificar resultados de automação`;
+      case "zh-Hans":
+        return `分类自动化结果`;
+      case "zh-Hant":
+        return `分類自動化結果`;
+      case "en-XA":
+        return `[Šöŕţ áûţöɱáţîöñ öûţçöɱéš ~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Sort automation outcomes‬`;
+    }
+    return `Sort automation outcomes`;
+  }
+  function settingsDecisionUseWakeTierReads() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `عند انتهاء تشغيل الأتمتة، يفرز النتيجة إلى التصرف بصمت، أو الملخص اليومي، أو مقاطعتك الآن، ويتعلم من كل تصحيح تجريه. يقرأ موجه الأتمتة وكلمات ختام النتيجة وتصحيحاتك السابقة.`;
+      case "de":
+        return `Wenn ein Automatisierungslauf endet, sortiert er das Ergebnis in lautlos handeln, die tägliche Zusammenfassung oder sofortiges Unterbrechen – und lernt aus jeder Ihrer Korrekturen. Er liest den Prompt der Automatisierung, die Abschlussworte des Ergebnisses und Ihre früheren Korrekturen.`;
+      case "es":
+        return `Cuando termina una ejecución de automatización, clasifica el resultado en actuar en silencio, el resumen diario o interrumpirte ahora, aprendiendo de cada corrección que haces. Lee el prompt de la automatización, las palabras finales del resultado y tus correcciones anteriores.`;
+      case "fr":
+        return `À la fin d'une exécution d'automatisation, le résultat est trié entre agir en silence, rejoindre le résumé quotidien ou vous interrompre, en apprenant de chacune de vos corrections. Lit le prompt de l'automatisation, les mots de conclusion du résultat et vos corrections passées.`;
+      case "ja":
+        return `自動化の実行が終わると、結果を「静かに処理」「毎日のダイジェスト」「今すぐ割り込み」に仕分けし、あなたの修正から学びます。自動化のプロンプト、結果の結びの言葉、過去の修正を読みます。`;
+      case "ko":
+        return `자동화 실행이 끝나면 결과를 조용히 처리, 매일 다이제스트, 즉시 알림으로 분류하고, 사용자의 수정 사항에서 배웁니다. 자동화의 프롬프트, 결과의 마무리 말, 이전 수정 사항을 읽습니다.`;
+      case "pt-BR":
+        return `Quando uma execução de automação termina, classifica o resultado em agir em silêncio, no resumo diário ou interromper você agora, aprendendo com cada correção sua. Lê o prompt da automação, as palavras finais do resultado e suas correções anteriores.`;
+      case "zh-Hans":
+        return `当自动化的运行结束时，它会将结果分类为静默处理、收入每日摘要或立即打断你，并从你的每次纠正中学习。它会读取自动化的提示词、结果的结束语以及你之前的纠正。`;
+      case "zh-Hant":
+        return `當自動化的執行結束時，它會將結果分類為靜默處理、收入每日摘要或立即打斷你，並從你的每次糾正中學習。它會讀取自動化的提示詞、結果的結束語以及你之前的糾正。`;
+      case "en-XA":
+        return `[Ŵĥéñ áñ áûţöɱáţîöñ'š ŕûñ éñðš, îţ šöŕţš ţĥé öûţçöɱé îñţö áçţîñĝ šîļéñţļý, ţĥé ðáîļý ðîĝéšţ, öŕ îñţéŕŕûþţîñĝ ýöû ñöŵ, ļéáŕñîñĝ ƒŕöɱ éáçĥ çöŕŕéçţîöñ ýöû ɱáķé. Îţ ŕéáðš ţĥé áûţöɱáţîöñ'š þŕöɱþţ, ţĥé öûţçöɱé'š çļöšîñĝ ŵöŕðš áñð ýöûŕ éáŕļîéŕ çöŕŕéçţîöñš. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮When an automation's run ends, it sorts the outcome into acting silently, the daily digest, or interrupting you now, learning from each correction you make. It reads the automation's prompt, the outcome's closing words and your earlier corrections.‬`;
+    }
+    return `When an automation's run ends, it sorts the outcome into acting silently, the daily digest, or interrupting you now, learning from each correction you make. It reads the automation's prompt, the outcome's closing words and your earlier corrections.`;
+  }
+  function settingsDecisionUseWakeTierShared() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `اسم الأتمتة وموجهها وكلمات ختام النتيجة (التي قد تقتبس بريدًا إلكترونيًا أو محتوى ويب) وتصحيحاتك السابقة تُرسل إلى النموذج الذي يجيب عن القرارات.`;
+      case "de":
+        return `Name und Prompt der Automatisierung, die Abschlussworte des Ergebnisses (die E-Mails oder Webinhalte zitieren können) und Ihre früheren Korrekturen gehen an das Modell, das Entscheidungen beantwortet.`;
+      case "es":
+        return `El nombre y el prompt de la automatización, las palabras finales del resultado (que pueden citar correos o contenido web) y tus correcciones anteriores se envían al modelo que responde las decisiones.`;
+      case "fr":
+        return `Le nom et le prompt de l'automatisation, les mots de conclusion du résultat (qui peuvent citer des courriels ou du contenu web) et vos corrections passées sont envoyés au modèle qui répond aux décisions.`;
+      case "ja":
+        return `自動化の名前とプロンプト、結果の結びの言葉（メールやウェブの内容を引用している場合があります）、過去の修正が、決定を担当するモデルに送られます。`;
+      case "ko":
+        return `자동화의 이름과 프롬프트, 결과의 마무리 말(이메일이나 웹 콘텐츠를 인용할 수 있음), 이전 수정 사항이 결정을 담당하는 모델로 전송됩니다.`;
+      case "pt-BR":
+        return `O nome e o prompt da automação, as palavras finais do resultado (que podem citar e-mails ou conteúdo da web) e suas correções anteriores são enviados ao modelo que responde às decisões.`;
+      case "zh-Hans":
+        return `自动化的名称和提示词、结果的结束语（其中可能引用邮件或网页内容）以及你之前的纠正会发送给负责决策的模型。`;
+      case "zh-Hant":
+        return `自動化的名稱和提示詞、結果的結束語（其中可能引用郵件或網頁內容）以及你之前的糾正會傳送給負責決策的模型。`;
+      case "en-XA":
+        return `[Ţĥé áûţöɱáţîöñ'š ñáɱé áñð þŕöɱþţ, ţĥé öûţçöɱé'š çļöšîñĝ ŵöŕðš - ŵĥîçĥ ɱáý ǫûöţé éɱáîļ öŕ ŵéƀ çöñţéñţ - áñð ýöûŕ éáŕļîéŕ çöŕŕéçţîöñš ĝö ţö ţĥé ɱöðéļ áñšŵéŕîñĝ ðéçîšîöñš. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮The automation's name and prompt, the outcome's closing words - which may quote email or web content - and your earlier corrections go to the model answering decisions.‬`;
+    }
+    return `The automation's name and prompt, the outcome's closing words - which may quote email or web content - and your earlier corrections go to the model answering decisions.`;
+  }
   function settingsDecisionsActions() {
     switch (currentLanguage()) {
       case "ar":
@@ -180085,6 +180301,576 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Trying again`;
   }
+  function wakeDigestAnythingElse() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `أي شيء آخر حول هذه النتائج`;
+      case "de":
+        return `Sonstiges zu diesen Ergebnissen`;
+      case "es":
+        return `Cualquier otra cosa sobre estos resultados`;
+      case "fr":
+        return `Autre chose à propos de ces résultats`;
+      case "ja":
+        return `これらの結果についてその他`;
+      case "ko":
+        return `이 결과들에 대한 기타 의견`;
+      case "pt-BR":
+        return `Qualquer outra coisa sobre estes resultados`;
+      case "zh-Hans":
+        return `关于这些结果的其他补充`;
+      case "zh-Hant":
+        return `關於這些結果的其他補充`;
+      case "en-XA":
+        return `[Åñýţĥîñĝ éļšé áƀöûţ ţĥéšé öûţçöɱéš ~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Anything else about these outcomes‬`;
+    }
+    return `Anything else about these outcomes`;
+  }
+  function wakeDigestGotIt() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `فهمت`;
+      case "de":
+        return `Verstanden`;
+      case "es":
+        return `Entendido`;
+      case "fr":
+        return `Compris`;
+      case "ja":
+        return `了解`;
+      case "ko":
+        return `확인했어요`;
+      case "pt-BR":
+        return `Entendi`;
+      case "zh-Hans":
+        return `知道了`;
+      case "zh-Hant":
+        return `知道了`;
+      case "en-XA":
+        return `[Ĝöţ îţ ~~]`;
+      case "ar-XB":
+        return `‮Got it‬`;
+    }
+    return `Got it`;
+  }
+  function wakeDigestIntro(input2) {
+    const count = formatNumber(input2.count);
+    switch (currentLanguage()) {
+      case "ar":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `نتيجة أتمتة واحدة منذ الملخص الأخير. لم يكن هناك ما يحتاجك فورًا.`;
+          case "zero":
+            return `لا نتائج أتمتة منذ الملخص الأخير. لم يكن هناك ما يحتاجك فورًا.`;
+          case "two":
+            return `نتيجتا أتمتة منذ الملخص الأخير. لم يكن هناك ما يحتاجك فورًا.`;
+          case "few":
+            return `${count} نتائج أتمتة منذ الملخص الأخير. لم يكن هناك ما يحتاجك فورًا.`;
+          case "many":
+            return `${count} نتيجة أتمتة منذ الملخص الأخير. لم يكن هناك ما يحتاجك فورًا.`;
+          default:
+            return `${count} من نتائج الأتمتة منذ الملخص الأخير. لم يكن هناك ما يحتاجك فورًا.`;
+        }
+      case "de":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `Ein Automatisierungsergebnis seit der letzten Zusammenfassung. Nichts brauchte Sie sofort.`;
+          default:
+            return `${count} Automatisierungsergebnisse seit der letzten Zusammenfassung. Nichts brauchte Sie sofort.`;
+        }
+      case "es":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `Un resultado de automatización desde el último resumen. Nada te necesitaba de inmediato.`;
+          case "many":
+            return `${count} resultados de automatización desde el último resumen. Nada te necesitaba de inmediato.`;
+          default:
+            return `${count} resultados de automatización desde el último resumen. Nada te necesitaba de inmediato.`;
+        }
+      case "fr":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `Un résultat d'automatisation depuis le dernier résumé. Rien n'exigeait votre attention immédiate.`;
+          case "many":
+            return `${count} résultats d'automatisation depuis le dernier résumé. Rien n'exigeait votre attention immédiate.`;
+          default:
+            return `${count} résultats d'automatisation depuis le dernier résumé. Rien n'exigeait votre attention immédiate.`;
+        }
+      case "ja":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `前回のダイジェスト以降、自動化の結果が ${count} 件あります。すぐに必要なものはありませんでした。`;
+        }
+      case "ko":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `지난 다이제스트 이후 자동화 결과가 ${count}개 있습니다. 바로 필요한 것은 없었습니다.`;
+        }
+      case "pt-BR":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `Um resultado de automação desde o último resumo. Nada precisava de você imediatamente.`;
+          case "many":
+            return `${count} resultados de automação desde o último resumo. Nada precisava de você imediatamente.`;
+          default:
+            return `${count} resultados de automação desde o último resumo. Nada precisava de você imediatamente.`;
+        }
+      case "zh-Hans":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `自上次摘要以来有 ${count} 条自动化结果。没有什么需要你立即处理。`;
+        }
+      case "zh-Hant":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `自上次摘要以來有 ${count} 則自動化結果。沒有什麼需要你立即處理。`;
+        }
+      case "en-XA":
+        switch (pluralCategory(input2.count, "en")) {
+          case "one":
+            return `[Öñé áûţöɱáţîöñ öûţçöɱé šîñçé ţĥé ļášţ ðîĝéšţ. Ñöţĥîñĝ ñééðéð ýöû ŕîĝĥţ áŵáý. ~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+          default:
+            return `[${count} áûţöɱáţîöñ öûţçöɱéš šîñçé ţĥé ļášţ ðîĝéšţ. Ñöţĥîñĝ ñééðéð ýöû ŕîĝĥţ áŵáý. ~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+        }
+      case "ar-XB":
+        switch (pluralCategory(input2.count, "en")) {
+          case "one":
+            return `‮One automation outcome since the last digest. Nothing needed you right away.‬`;
+          default:
+            return `${count}‮ automation outcomes since the last digest. Nothing needed you right away.‬`;
+        }
+    }
+    switch (pluralCategory(input2.count)) {
+      case "one":
+        return `One automation outcome since the last digest. Nothing needed you right away.`;
+      default:
+        return `${count} automation outcomes since the last digest. Nothing needed you right away.`;
+    }
+  }
+  function wakeDigestLouderLegend() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `هل كان يجب أن يقاطعك أي منها؟ حددها؛ الفرز يتعلم.`;
+      case "de":
+        return `Hätte eines davon Sie unterbrechen sollen? Haken Sie es an; die Sortierung lernt.`;
+      case "es":
+        return `¿Alguno de estos debería haberte interrumpido? Márcalos; la clasificación aprende.`;
+      case "fr":
+        return `L'un de ces résultats aurait-il dû vous interrompre ? Cochez-les ; le tri apprend.`;
+      case "ja":
+        return `この中にすぐ割り込むべきだったものはありますか？チェックすると仕分けが学習します。`;
+      case "ko":
+        return `이 중 즉시 알렸어야 할 것이 있나요? 선택하면 분류가 배웁니다.`;
+      case "pt-BR":
+        return `Algum destes deveria ter interrompido você? Marque-os; a classificação aprende.`;
+      case "zh-Hans":
+        return `这些结果中有应该立即打断你的吗？勾选它们，排序会学习。`;
+      case "zh-Hant":
+        return `這些結果中有應該立即打斷你的嗎？勾選它們，排序會學習。`;
+      case "en-XA":
+        return `[Šĥöûļð áñý öƒ ţĥéšé ĥáṽé îñţéŕŕûþţéð ýöû? Ţîçķ ţĥéɱ; ţĥé šöŕţîñĝ ļéáŕñš. ~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Should any of these have interrupted you? Tick them; the sorting learns.‬`;
+    }
+    return `Should any of these have interrupted you? Tick them; the sorting learns.`;
+  }
+  function wakeDigestLouderOther() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `شيء آخر`;
+      case "de":
+        return `Etwas anderes`;
+      case "es":
+        return `Otra cosa`;
+      case "fr":
+        return `Autre chose`;
+      case "ja":
+        return `その他`;
+      case "ko":
+        return `기타`;
+      case "pt-BR":
+        return `Outra coisa`;
+      case "zh-Hans":
+        return `其他`;
+      case "zh-Hant":
+        return `其他`;
+      case "en-XA":
+        return `[Šöɱéţĥîñĝ éļšé ~~~~~]`;
+      case "ar-XB":
+        return `‮Something else‬`;
+    }
+    return `Something else`;
+  }
+  function wakeDigestMoreRows(input2) {
+    const count = formatNumber(input2.count);
+    switch (currentLanguage()) {
+      case "ar":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `وواحدة أخرى، في سجل كل أتمتة.`;
+          case "zero":
+            return `ولا شيء أكثر، في سجل كل أتمتة.`;
+          case "two":
+            return `واثنتان أخريان، في سجل كل أتمتة.`;
+          case "few":
+            return `و${count} أخرى، في سجل كل أتمتة.`;
+          case "many":
+            return `و${count} أخرى، في سجل كل أتمتة.`;
+          default:
+            return `و${count} أخرى، في سجل كل أتمتة.`;
+        }
+      case "de":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `Und eines mehr, im Verlauf jeder Automatisierung.`;
+          default:
+            return `Und ${count} mehr, im Verlauf jeder Automatisierung.`;
+        }
+      case "es":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `Y uno más, en el historial de cada automatización.`;
+          case "many":
+            return `Y ${count} más, en el historial de cada automatización.`;
+          default:
+            return `Y ${count} más, en el historial de cada automatización.`;
+        }
+      case "fr":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `Et un de plus, dans l'historique de chaque automatisation.`;
+          case "many":
+            return `Et ${count} de plus, dans l'historique de chaque automatisation.`;
+          default:
+            return `Et ${count} de plus, dans l'historique de chaque automatisation.`;
+        }
+      case "ja":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `ほかに ${count} 件、各自動化の履歴にあります。`;
+        }
+      case "ko":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `각 자동화 기록에 ${count}개가 더 있습니다.`;
+        }
+      case "pt-BR":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `E mais um, no histórico de cada automação.`;
+          case "many":
+            return `E mais ${count}, no histórico de cada automação.`;
+          default:
+            return `E mais ${count}, no histórico de cada automação.`;
+        }
+      case "zh-Hans":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `还有 ${count} 条，在各自动化的历史记录中。`;
+        }
+      case "zh-Hant":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `還有 ${count} 則，在各自動化的歷史記錄中。`;
+        }
+      case "en-XA":
+        switch (pluralCategory(input2.count, "en")) {
+          case "one":
+            return `[Åñð öñé ɱöŕé, îñ éáçĥ áûţöɱáţîöñ'š ĥîšţöŕý. ~~~~~~~~~~~~~~~]`;
+          default:
+            return `[Åñð ${count} ɱöŕé, îñ éáçĥ áûţöɱáţîöñ'š ĥîšţöŕý. ~~~~~~~~~~~~~~]`;
+        }
+      case "ar-XB":
+        switch (pluralCategory(input2.count, "en")) {
+          case "one":
+            return `‮And one more, in each automation's history.‬`;
+          default:
+            return `‮And ‬${count}‮ more, in each automation's history.‬`;
+        }
+    }
+    switch (pluralCategory(input2.count)) {
+      case "one":
+        return `And one more, in each automation's history.`;
+      default:
+        return `And ${count} more, in each automation's history.`;
+    }
+  }
+  function wakeDigestRow(input2) {
+    const row = input2.row;
+    const rule = input2.rule;
+    switch (currentLanguage()) {
+      case "ar":
+        return `الصف ${row}، ${rule}`;
+      case "de":
+        return `Zeile ${row}, ${rule}`;
+      case "es":
+        return `Fila ${row}, ${rule}`;
+      case "fr":
+        return `Ligne ${row}, ${rule}`;
+      case "ja":
+        return `${row} 行目、${rule}`;
+      case "ko":
+        return `${row}행, ${rule}`;
+      case "pt-BR":
+        return `Linha ${row}, ${rule}`;
+      case "zh-Hans":
+        return `第 ${row} 行，${rule}`;
+      case "zh-Hant":
+        return `第 ${row} 行，${rule}`;
+      case "en-XA":
+        return `[Ŕöŵ ${row}, ${rule} ~~]`;
+      case "ar-XB":
+        return `‮Row ‬${row}‮, ‬${rule}`;
+    }
+    return `Row ${row}, ${rule}`;
+  }
+  function wakeDigestTitle() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `ملخص الأتمتة`;
+      case "de":
+        return `Automatisierungs-Zusammenfassung`;
+      case "es":
+        return `Resumen de automatización`;
+      case "fr":
+        return `Résumé d'automatisation`;
+      case "ja":
+        return `自動化ダイジェスト`;
+      case "ko":
+        return `자동화 다이제스트`;
+      case "pt-BR":
+        return `Resumo de automação`;
+      case "zh-Hans":
+        return `自动化摘要`;
+      case "zh-Hant":
+        return `自動化摘要`;
+      case "en-XA":
+        return `[Åûţöɱáţîöñ ðîĝéšţ ~~~~~~]`;
+      case "ar-XB":
+        return `‮Automation digest‬`;
+    }
+    return `Automation digest`;
+  }
+  function wakeFallbackRuleName() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `إحدى الأتمتات`;
+      case "de":
+        return `Eine Automatisierung`;
+      case "es":
+        return `Una automatización`;
+      case "fr":
+        return `Une automatisation`;
+      case "ja":
+        return `ある自動化`;
+      case "ko":
+        return `어떤 자동화`;
+      case "pt-BR":
+        return `Uma automação`;
+      case "zh-Hans":
+        return `某个自动化`;
+      case "zh-Hant":
+        return `某個自動化`;
+      case "en-XA":
+        return `[Åñ áûţöɱáţîöñ ~~~~~]`;
+      case "ar-XB":
+        return `‮An automation‬`;
+    }
+    return `An automation`;
+  }
+  function wakeInterruptDetails() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `كيف يصلك هذا`;
+      case "de":
+        return `Wie Sie das erreicht`;
+      case "es":
+        return `Cómo te llega esto`;
+      case "fr":
+        return `Comment cela vous parvient`;
+      case "ja":
+        return `これがどう届くか`;
+      case "ko":
+        return `이것이 어떻게 전달되는지`;
+      case "pt-BR":
+        return `Como isso chega até você`;
+      case "zh-Hans":
+        return `这如何送达你`;
+      case "zh-Hant":
+        return `這如何送達你`;
+      case "en-XA":
+        return `[Ĥöŵ ţĥîš ŕéáçĥéš ýöû ~~~~~~~]`;
+      case "ar-XB":
+        return `‮How this reaches you‬`;
+    }
+    return `How this reaches you`;
+  }
+  function wakeInterruptDetailsBody() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `نموذج صغير فرز هذه النتيجة على أنها خبر حقيقي. النتائج التي تحتمل الانتظار تذهب إلى الملخص اليومي، والتشغيلات التي لا تغير شيئًا تبقى صامتة. كل تصحيح تجريه هنا يعاير الفرز.`;
+      case "de":
+        return `Ein kleines Modell hat dieses Ergebnis als wirkliche Neuigkeit sortiert. Ergebnisse, die warten können, wandern in die tägliche Zusammenfassung, und Läufe ohne Änderung bleiben lautlos. Jede Korrektur hier kalibriert die Sortierung.`;
+      case "es":
+        return `Un modelo pequeño clasificó este resultado como una noticia importante. Los resultados que pueden esperar van al resumen diario y las ejecuciones sin cambios quedan en silencio. Cada corrección que hagas aquí calibra la clasificación.`;
+      case "fr":
+        return `Un petit modèle a classé ce résultat comme une vraie nouvelle. Les résultats qui peuvent attendre rejoignent le résumé quotidien, et les exécutions sans changement restent silencieuses. Chaque correction que vous faites ici calibre le tri.`;
+      case "ja":
+        return `小さなモデルがこの結果を重要な知らせと判定しました。待てる結果は毎日のダイジェストにまとめられ、変化のない実行は静かなままです。ここでの修正が仕分けを調整します。`;
+      case "ko":
+        return `작은 모델이 이 결과를 중요한 소식으로 분류했습니다. 기다릴 수 있는 결과는 매일 다이제스트에 모이고, 변화가 없는 실행은 조용히 유지됩니다. 여기서 수정할 때마다 분류가 조정됩니다.`;
+      case "pt-BR":
+        return `Um modelo pequeno classificou este resultado como uma notícia real. Resultados que podem esperar vão para o resumo diário, e execuções sem mudanças ficam em silêncio. Cada correção que você faz aqui calibra a classificação.`;
+      case "zh-Hans":
+        return `一个小型模型将此结果判定为真正重要的消息。可以等待的结果进入每日摘要，没有变化的运行保持静默。你在此做出的每次纠正都会校准排序。`;
+      case "zh-Hant":
+        return `一個小型模型將此結果判定為真正重要的消息。可以等待的結果進入每日摘要，沒有變化的執行保持靜默。你在此做出的每次糾正都會校準排序。`;
+      case "en-XA":
+        return `[Å šɱáļļ ɱöðéļ šöŕţéð ţĥîš öûţçöɱé áš ŕéáļ ñéŵš. Öûţçöɱéš ţĥáţ ķééþ ŵáîţ ƒöŕ ţĥé ðáîļý ðîĝéšţ, áñð ŕûñš ţĥáţ çĥáñĝé ñöţĥîñĝ šţáý šîļéñţ. Éṽéŕý çöŕŕéçţîöñ ýöû ɱáķé ĥéŕé çáļîƀŕáţéš ţĥé šöŕţîñĝ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮A small model sorted this outcome as real news. Outcomes that keep wait for the daily digest, and runs that change nothing stay silent. Every correction you make here calibrates the sorting.‬`;
+    }
+    return `A small model sorted this outcome as real news. Outcomes that keep wait for the daily digest, and runs that change nothing stay silent. Every correction you make here calibrates the sorting.`;
+  }
+  function wakeInterruptFound(input2) {
+    const rule = input2.rule;
+    switch (currentLanguage()) {
+      case "ar":
+        return `أتمتتك "${rule}" قاطعتك لأن تشغيلها وجد:`;
+      case "de":
+        return `Ihre Automatisierung "${rule}" hat Sie unterbrochen, weil ihr Lauf Folgendes fand:`;
+      case "es":
+        return `Tu automatización "${rule}" te interrumpió porque su ejecución encontró:`;
+      case "fr":
+        return `Votre automatisation "${rule}" vous a interrompu parce que son exécution a trouvé :`;
+      case "ja":
+        return `自動化「${rule}」の実行が次を見つけたため、割り込みました：`;
+      case "ko":
+        return `자동화 "${rule}"의 실행이 다음을 발견하여 알립니다:`;
+      case "pt-BR":
+        return `Sua automação "${rule}" interrompeu você porque sua execução encontrou:`;
+      case "zh-Hans":
+        return `你的自动化"${rule}"打断了你，因为它的运行发现：`;
+      case "zh-Hant":
+        return `你的自動化「${rule}」打斷了你，因為它的執行發現：`;
+      case "en-XA":
+        return `[Ýöûŕ áûţöɱáţîöñ "${rule}" îñţéŕŕûþţéð ýöû ƀéçáûšé îţš ŕûñ ƒöûñð: ~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Your automation "‬${rule}‮" interrupted you because its run found:‬`;
+    }
+    return `Your automation "${rule}" interrupted you because its run found:`;
+  }
+  function wakeInterruptGotIt() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `فهمت`;
+      case "de":
+        return `Verstanden`;
+      case "es":
+        return `Entendido`;
+      case "fr":
+        return `Compris`;
+      case "ja":
+        return `了解`;
+      case "ko":
+        return `확인했어요`;
+      case "pt-BR":
+        return `Entendi`;
+      case "zh-Hans":
+        return `知道了`;
+      case "zh-Hant":
+        return `知道了`;
+      case "en-XA":
+        return `[Ĝöţ îţ ~~]`;
+      case "ar-XB":
+        return `‮Got it‬`;
+    }
+    return `Got it`;
+  }
+  function wakeInterruptQuieter() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `نتائج مثل هذه يمكن أن تنتظر`;
+      case "de":
+        return `Ergebnisse wie dieses können warten`;
+      case "es":
+        return `Resultados como este pueden esperar`;
+      case "fr":
+        return `Des résultats comme celui-ci peuvent attendre`;
+      case "ja":
+        return `このような結果は待てます`;
+      case "ko":
+        return `이런 결과는 기다릴 수 있어요`;
+      case "pt-BR":
+        return `Resultados como este podem esperar`;
+      case "zh-Hans":
+        return `这样的结果可以等待`;
+      case "zh-Hant":
+        return `這樣的結果可以等待`;
+      case "en-XA":
+        return `[Öûţçöɱéš ļîķé ţĥîš çáñ ŵáîţ ~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Outcomes like this can wait‬`;
+    }
+    return `Outcomes like this can wait`;
+  }
+  function wakeInterruptSilence() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لا تقاطعني من هذه الأتمتة أبدًا`;
+      case "de":
+        return `Von dieser Automatisierung nicht mehr unterbrechen`;
+      case "es":
+        return `No interrumpir desde esta automatización`;
+      case "fr":
+        return `Ne plus interrompre depuis cette automatisation`;
+      case "ja":
+        return `この自動化では割り込まない`;
+      case "ko":
+        return `이 자동화로는 알리지 않기`;
+      case "pt-BR":
+        return `Nunca interromper por esta automação`;
+      case "zh-Hans":
+        return `不再因这个自动化打断我`;
+      case "zh-Hant":
+        return `不再因這個自動化打斷我`;
+      case "en-XA":
+        return `[Ñéṽéŕ îñţéŕŕûþţ ƒŕöɱ ţĥîš áûţöɱáţîöñ ~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Never interrupt from this automation‬`;
+    }
+    return `Never interrupt from this automation`;
+  }
+  function wakeInterruptTitle(input2) {
+    const rule = input2.rule;
+    switch (currentLanguage()) {
+      case "ar":
+        return `${rule}: خبر`;
+      case "de":
+        return `${rule}: Neuigkeit`;
+      case "es":
+        return `${rule}: noticia`;
+      case "fr":
+        return `${rule} : nouvelle`;
+      case "ja":
+        return `${rule}：新着`;
+      case "ko":
+        return `${rule}: 새 소식`;
+      case "pt-BR":
+        return `${rule}: notícia`;
+      case "zh-Hans":
+        return `${rule}：新消息`;
+      case "zh-Hant":
+        return `${rule}：新消息`;
+      case "en-XA":
+        return `[${rule}: ñéŵš ~~]`;
+      case "ar-XB":
+        return `${rule}‮: news‬`;
+    }
+    return `${rule}: news`;
+  }
   function welcomeActivity() {
     switch (currentLanguage()) {
       case "ar":
@@ -182844,6 +183630,9 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     automationWaitsFor,
     automationWaitsForNote,
     automationWaitsForPlaceholder,
+    automationWakeDigest,
+    automationWakeInterrupt,
+    automationWakeSilent,
     batchesControlNotBatched,
     batchesControlStartEmpty,
     batchesControlStartOpen,
@@ -185373,6 +186162,11 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsDecisionUseSavedResetReads,
     settingsDecisionUseTagsName,
     settingsDecisionUseTagsReads,
+    settingsDecisionUseWakeTierChoice,
+    settingsDecisionUseWakeTierCost,
+    settingsDecisionUseWakeTierName,
+    settingsDecisionUseWakeTierReads,
+    settingsDecisionUseWakeTierShared,
     settingsDecisionsActions,
     settingsDecisionsAnswerWith,
     settingsDecisionsAuto,
@@ -187572,6 +188366,22 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     viewWorkRemovalUnfinished,
     viewWorkTryAgain,
     viewWorkTrying,
+    wakeDigestAnythingElse,
+    wakeDigestGotIt,
+    wakeDigestIntro,
+    wakeDigestLouderLegend,
+    wakeDigestLouderOther,
+    wakeDigestMoreRows,
+    wakeDigestRow,
+    wakeDigestTitle,
+    wakeFallbackRuleName,
+    wakeInterruptDetails,
+    wakeInterruptDetailsBody,
+    wakeInterruptFound,
+    wakeInterruptGotIt,
+    wakeInterruptQuieter,
+    wakeInterruptSilence,
+    wakeInterruptTitle,
     welcomeActivity,
     welcomeBack,
     welcomeBox,
@@ -188045,6 +188855,9 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "automationWaitsFor": [],
     "automationWaitsForNote": [],
     "automationWaitsForPlaceholder": [],
+    "automationWakeDigest": [],
+    "automationWakeInterrupt": [],
+    "automationWakeSilent": [],
     "batchesControlNotBatched": ["project"],
     "batchesControlStartEmpty": ["project"],
     "batchesControlStartOpen": ["label", "project"],
@@ -190574,6 +191387,11 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsDecisionUseSavedResetReads": [],
     "settingsDecisionUseTagsName": [],
     "settingsDecisionUseTagsReads": [],
+    "settingsDecisionUseWakeTierChoice": [],
+    "settingsDecisionUseWakeTierCost": [],
+    "settingsDecisionUseWakeTierName": [],
+    "settingsDecisionUseWakeTierReads": [],
+    "settingsDecisionUseWakeTierShared": [],
     "settingsDecisionsActions": [],
     "settingsDecisionsAnswerWith": ["model"],
     "settingsDecisionsAuto": [],
@@ -192773,6 +193591,22 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "viewWorkRemovalUnfinished": ["home"],
     "viewWorkTryAgain": [],
     "viewWorkTrying": [],
+    "wakeDigestAnythingElse": [],
+    "wakeDigestGotIt": [],
+    "wakeDigestIntro": ["count"],
+    "wakeDigestLouderLegend": [],
+    "wakeDigestLouderOther": [],
+    "wakeDigestMoreRows": ["count"],
+    "wakeDigestRow": ["row", "rule"],
+    "wakeDigestTitle": [],
+    "wakeFallbackRuleName": [],
+    "wakeInterruptDetails": [],
+    "wakeInterruptDetailsBody": [],
+    "wakeInterruptFound": ["rule"],
+    "wakeInterruptGotIt": [],
+    "wakeInterruptQuieter": [],
+    "wakeInterruptSilence": [],
+    "wakeInterruptTitle": ["rule"],
     "welcomeActivity": [],
     "welcomeBack": [],
     "welcomeBox": [],
@@ -195247,7 +196081,10 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "secrets-keep",
     "turn-on-event-screen",
     "secrets-bring",
-    "answer-run-card"
+    "answer-run-card",
+    "wake-quieter",
+    "wake-silence-rule",
+    "wake-digest-answer"
   ];
   const settleEffectSchema = object({
     kind: literal("settle"),

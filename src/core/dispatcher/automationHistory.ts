@@ -34,6 +34,7 @@ export function automationHistoryOf(
       return past ? [{ id: cardId, title: past.title, open: false }] : [];
     }),
     ...(run.found ? { found: run.found } : {}),
+    ...(run.wakeTier ? { wakeTier: run.wakeTier } : {}),
     ...(run.sourceCommit ? { sourceCommit: run.sourceCommit } : {}),
   }));
 }

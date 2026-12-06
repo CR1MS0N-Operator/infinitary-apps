@@ -411,6 +411,9 @@ public enum PhoneMessages {
     public static func `automationWaitsFor`() -> String { PhoneWords.format("automationWaitsFor", []) }
     public static func `automationWaitsForNote`() -> String { PhoneWords.format("automationWaitsForNote", []) }
     public static func `automationWaitsForPlaceholder`() -> String { PhoneWords.format("automationWaitsForPlaceholder", []) }
+    public static func `automationWakeDigest`() -> String { PhoneWords.format("automationWakeDigest", []) }
+    public static func `automationWakeInterrupt`() -> String { PhoneWords.format("automationWakeInterrupt", []) }
+    public static func `automationWakeSilent`() -> String { PhoneWords.format("automationWakeSilent", []) }
     public static func `batchesControlNotBatched`(`project`: String) -> String { PhoneWords.format("batchesControlNotBatched", [`project`]) }
     public static func `batchesControlStartEmpty`(`project`: String) -> String { PhoneWords.format("batchesControlStartEmpty", [`project`]) }
     public static func `batchesControlStartOpen`(`label`: String, `project`: String) -> String { PhoneWords.format("batchesControlStartOpen", [`label`, `project`]) }
@@ -4190,6 +4193,11 @@ public enum PhoneMessages {
     public static func `settingsDecisionUseSavedResetReads`() -> String { PhoneWords.format("settingsDecisionUseSavedResetReads", []) }
     public static func `settingsDecisionUseTagsName`() -> String { PhoneWords.format("settingsDecisionUseTagsName", []) }
     public static func `settingsDecisionUseTagsReads`() -> String { PhoneWords.format("settingsDecisionUseTagsReads", []) }
+    public static func `settingsDecisionUseWakeTierChoice`() -> String { PhoneWords.format("settingsDecisionUseWakeTierChoice", []) }
+    public static func `settingsDecisionUseWakeTierCost`() -> String { PhoneWords.format("settingsDecisionUseWakeTierCost", []) }
+    public static func `settingsDecisionUseWakeTierName`() -> String { PhoneWords.format("settingsDecisionUseWakeTierName", []) }
+    public static func `settingsDecisionUseWakeTierReads`() -> String { PhoneWords.format("settingsDecisionUseWakeTierReads", []) }
+    public static func `settingsDecisionUseWakeTierShared`() -> String { PhoneWords.format("settingsDecisionUseWakeTierShared", []) }
     public static func `settingsDecisionsActions`() -> String { PhoneWords.format("settingsDecisionsActions", []) }
     public static func `settingsDecisionsAnswerWith`(`model`: String) -> String { PhoneWords.format("settingsDecisionsAnswerWith", [`model`]) }
     public static func `settingsDecisionsAuto`() -> String { PhoneWords.format("settingsDecisionsAuto", []) }
@@ -6389,6 +6397,22 @@ public enum PhoneMessages {
     public static func `viewWorkRemovalUnfinished`(`home`: String) -> String { PhoneWords.format("viewWorkRemovalUnfinished", [`home`]) }
     public static func `viewWorkTryAgain`() -> String { PhoneWords.format("viewWorkTryAgain", []) }
     public static func `viewWorkTrying`() -> String { PhoneWords.format("viewWorkTrying", []) }
+    public static func `wakeDigestAnythingElse`() -> String { PhoneWords.format("wakeDigestAnythingElse", []) }
+    public static func `wakeDigestGotIt`() -> String { PhoneWords.format("wakeDigestGotIt", []) }
+    public static func `wakeDigestIntro`(`count`: Int) -> String { PhoneWords.format("wakeDigestIntro", [`count`]) }
+    public static func `wakeDigestLouderLegend`() -> String { PhoneWords.format("wakeDigestLouderLegend", []) }
+    public static func `wakeDigestLouderOther`() -> String { PhoneWords.format("wakeDigestLouderOther", []) }
+    public static func `wakeDigestMoreRows`(`count`: Int) -> String { PhoneWords.format("wakeDigestMoreRows", [`count`]) }
+    public static func `wakeDigestRow`(`row`: String, `rule`: String) -> String { PhoneWords.format("wakeDigestRow", [`row`, `rule`]) }
+    public static func `wakeDigestTitle`() -> String { PhoneWords.format("wakeDigestTitle", []) }
+    public static func `wakeFallbackRuleName`() -> String { PhoneWords.format("wakeFallbackRuleName", []) }
+    public static func `wakeInterruptDetails`() -> String { PhoneWords.format("wakeInterruptDetails", []) }
+    public static func `wakeInterruptDetailsBody`() -> String { PhoneWords.format("wakeInterruptDetailsBody", []) }
+    public static func `wakeInterruptFound`(`rule`: String) -> String { PhoneWords.format("wakeInterruptFound", [`rule`]) }
+    public static func `wakeInterruptGotIt`() -> String { PhoneWords.format("wakeInterruptGotIt", []) }
+    public static func `wakeInterruptQuieter`() -> String { PhoneWords.format("wakeInterruptQuieter", []) }
+    public static func `wakeInterruptSilence`() -> String { PhoneWords.format("wakeInterruptSilence", []) }
+    public static func `wakeInterruptTitle`(`rule`: String) -> String { PhoneWords.format("wakeInterruptTitle", [`rule`]) }
     public static func `welcomeActivity`() -> String { PhoneWords.format("welcomeActivity", []) }
     public static func `welcomeBack`() -> String { PhoneWords.format("welcomeBack", []) }
     public static func `welcomeBox`() -> String { PhoneWords.format("welcomeBox", []) }
@@ -6874,6 +6898,9 @@ extension PhoneWords {
         "automationWaitsFor": [],
         "automationWaitsForNote": [],
         "automationWaitsForPlaceholder": [],
+        "automationWakeDigest": [],
+        "automationWakeInterrupt": [],
+        "automationWakeSilent": [],
         "batchesControlNotBatched": ["project"],
         "batchesControlStartEmpty": ["project"],
         "batchesControlStartOpen": ["label", "project"],
@@ -10653,6 +10680,11 @@ extension PhoneWords {
         "settingsDecisionUseSavedResetReads": [],
         "settingsDecisionUseTagsName": [],
         "settingsDecisionUseTagsReads": [],
+        "settingsDecisionUseWakeTierChoice": [],
+        "settingsDecisionUseWakeTierCost": [],
+        "settingsDecisionUseWakeTierName": [],
+        "settingsDecisionUseWakeTierReads": [],
+        "settingsDecisionUseWakeTierShared": [],
         "settingsDecisionsActions": [],
         "settingsDecisionsAnswerWith": ["model"],
         "settingsDecisionsAuto": [],
@@ -12852,6 +12884,22 @@ extension PhoneWords {
         "viewWorkRemovalUnfinished": ["home"],
         "viewWorkTryAgain": [],
         "viewWorkTrying": [],
+        "wakeDigestAnythingElse": [],
+        "wakeDigestGotIt": [],
+        "wakeDigestIntro": ["count"],
+        "wakeDigestLouderLegend": [],
+        "wakeDigestLouderOther": [],
+        "wakeDigestMoreRows": ["count"],
+        "wakeDigestRow": ["row", "rule"],
+        "wakeDigestTitle": [],
+        "wakeFallbackRuleName": [],
+        "wakeInterruptDetails": [],
+        "wakeInterruptDetailsBody": [],
+        "wakeInterruptFound": ["rule"],
+        "wakeInterruptGotIt": [],
+        "wakeInterruptQuieter": [],
+        "wakeInterruptSilence": [],
+        "wakeInterruptTitle": ["rule"],
         "welcomeActivity": [],
         "welcomeBack": [],
         "welcomeBox": [],
@@ -13151,6 +13199,8 @@ extension PhoneWords {
         "uiTaskResourceRunWaited": "minutes",
         "updateSourceAvailable": "count",
         "updateSourceStillAvailable": "count",
+        "wakeDigestIntro": "count",
+        "wakeDigestMoreRows": "count",
         "wrappedRunUnit": "count",
     ]
 }

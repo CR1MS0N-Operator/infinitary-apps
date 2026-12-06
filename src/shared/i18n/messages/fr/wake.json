@@ -1,0 +1,28 @@
+{
+  "wakeDigestAnythingElse": "Autre chose à propos de ces résultats",
+  "wakeDigestGotIt": "Compris",
+  "wakeDigestIntro": {
+    "plural": "count",
+    "one": "Un résultat d'automatisation depuis le dernier résumé. Rien n'exigeait votre attention immédiate.",
+    "other": "{count} résultats d'automatisation depuis le dernier résumé. Rien n'exigeait votre attention immédiate.",
+    "many": "{count} résultats d'automatisation depuis le dernier résumé. Rien n'exigeait votre attention immédiate."
+  },
+  "wakeDigestLouderLegend": "L'un de ces résultats aurait-il dû vous interrompre ? Cochez-les ; le tri apprend.",
+  "wakeDigestLouderOther": "Autre chose",
+  "wakeDigestMoreRows": {
+    "plural": "count",
+    "one": "Et un de plus, dans l'historique de chaque automatisation.",
+    "other": "Et {count} de plus, dans l'historique de chaque automatisation.",
+    "many": "Et {count} de plus, dans l'historique de chaque automatisation."
+  },
+  "wakeDigestRow": "Ligne {row}, {rule}",
+  "wakeDigestTitle": "Résumé d'automatisation",
+  "wakeFallbackRuleName": "Une automatisation",
+  "wakeInterruptDetails": "Comment cela vous parvient",
+  "wakeInterruptDetailsBody": "Un petit modèle a classé ce résultat comme une vraie nouvelle. Les résultats qui peuvent attendre rejoignent le résumé quotidien, et les exécutions sans changement restent silencieuses. Chaque correction que vous faites ici calibre le tri.",
+  "wakeInterruptFound": "Votre automatisation \"{rule}\" vous a interrompu parce que son exécution a trouvé :",
+  "wakeInterruptGotIt": "Compris",
+  "wakeInterruptQuieter": "Des résultats comme celui-ci peuvent attendre",
+  "wakeInterruptSilence": "Ne plus interrompre depuis cette automatisation",
+  "wakeInterruptTitle": "{rule} : nouvelle"
+}

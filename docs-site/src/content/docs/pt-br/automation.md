@@ -20,6 +20,8 @@ source:
     "2bf386bd4c89b88d"
   "#what-its-tasks-bring-you":
     "d3bb156750640d67"
+  "#how-outcomes-reach-you":
+    "08ad7f4d2e78b01b"
   "#notes":
     "5f18c1eb44373f41"
   "#kept-running":
@@ -156,6 +158,22 @@ O cartão aceita até oito respostas por vez, menos quando as perguntas são lon
 
 Se quiser o resultado de uma tarefa como cartão, como um resumo da manhã, diga isso no prompt da automação.
 Se você mesmo iniciar uma dessas tarefas, o resultado volta para você.
+
+## Como os resultados chegam até você {#how-outcomes-reach-you}
+
+Quando a execução de uma automação termina, o Infinitary classifica o que ela encontrou em três níveis:
+
+- **Age em silêncio**: nada mudou ou o resultado é rotina.
+  Fica no histórico da automação e nunca aparece.
+- **No resumo**: notícias pequenas que podem esperar.
+  Esperam o **Resumo de automação**, um cartão por dia que lista todos os resultados acumulados.
+- **Interrompe você**: notícias importantes, como uma falha, uma decisão que só você pode tomar ou algo público.
+  Aparece imediatamente em seu próprio cartão.
+
+A classificação é um pequeno modelo de decisão que você pode ativar em **Configurações → Inteligência → Decisões**, em **Classificar resultados de automação**.
+Enquanto estiver desligado ou não puder responder, os resultados esperam o resumo em vez de interromper.
+Cada correção que você faz o calibra: em um cartão de interrupção, **Resultados como este podem esperar** e **Nunca interromper por esta automação** silenciam resultados futuros e, no resumo, marcar uma linha ensina que resultados como aquele deveriam ter interrompido.
+A aba **Histórico** mostra como o resultado de cada execução foi classificado.
 
 ## Notas {#notes}
 

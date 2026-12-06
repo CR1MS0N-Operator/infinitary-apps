@@ -20,6 +20,8 @@ source:
     "2bf386bd4c89b88d"
   "#what-its-tasks-bring-you":
     "d3bb156750640d67"
+  "#how-outcomes-reach-you":
+    "08ad7f4d2e78b01b"
   "#notes":
     "5f18c1eb44373f41"
   "#kept-running":
@@ -156,6 +158,22 @@ Die Karte nimmt bis zu acht Antworten auf einmal, weniger bei langen Fragen; der
 
 Wenn du das Ergebnis einer Aufgabe als Karte willst, etwa eine Morgenübersicht, sag es im Prompt der Automatisierung.
 Wenn du eine dieser Aufgaben selbst startest, kommt ihr Ergebnis zu dir zurück.
+
+## Wie Ergebnisse dich erreichen {#how-outcomes-reach-you}
+
+Wenn der Lauf einer Automatisierung endet, sortiert Infinitary das Ergebnis in drei Stufen:
+
+- **Handelt lautlos**: Nichts hat sich geändert oder das Ergebnis ist Routine.
+  Es bleibt im Verlauf der Automatisierung und taucht nie auf.
+- **In der Zusammenfassung**: Kleine Neuigkeiten, die warten können.
+  Sie warten auf die **Automatisierungs-Zusammenfassung**, eine Karte pro Tag, die alle gesammelten Ergebnisse zusammen auflistet.
+- **Unterbricht dich**: Wirkliche Neuigkeiten, etwa ein Fehlschlag, eine Entscheidung, die nur du treffen kannst, oder etwas Öffentliches.
+  Es taucht sofort auf einer eigenen Karte auf.
+
+Die Sortierung ist ein kleines Entscheidungsmodell, das du in **Einstellungen → Intelligenz → Entscheidungen** unter **Automatisierungsergebnisse sortieren** einschalten kannst.
+Solange es aus ist oder nicht antworten kann, warten Ergebnisse auf die Zusammenfassung, statt zu unterbrechen.
+Jede Korrektur, die du machst, kalibriert es: Auf einer Unterbrechungskarte beruhigen **Ergebnisse wie dieses können warten** und **Von dieser Automatisierung nicht mehr unterbrechen** künftige Ergebnisse, und in der Zusammenfassung lehrt ein angehaktes Ergebnis, dass solche Ergebnisse hätten unterbrechen sollen.
+Der Tab **Verlauf** zeigt, wie das Ergebnis jedes Laufs sortiert wurde.
 
 ## Notizen {#notes}
 

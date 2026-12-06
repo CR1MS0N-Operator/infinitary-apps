@@ -32,5 +32,8 @@
   "automationStateFailing": "失敗中",
   "automationWaitsFor": "条件",
   "automationWaitsForNote": "一等航海士はこの条件に当てはまるイベントにだけ対応します。設定でイベントの選別がオンのあいだ、この条件に明らかに当てはまらないイベントは一等航海士に届かず、この自動化の履歴には残ります。",
-  "automationWaitsForPlaceholder": "すべてのイベント"
+  "automationWaitsForPlaceholder": "すべてのイベント",
+  "automationWakeDigest": "ダイジェストに収録",
+  "automationWakeInterrupt": "割り込みました",
+  "automationWakeSilent": "静かに処理しました"
 }

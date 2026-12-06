@@ -3083,6 +3083,34 @@
       <string>%1$@에 아직 새 커밋이 %3$ld개 있어요(%2$@까지).</string>
     </dict>
   </dict>
+  <key>wakeDigestIntro</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>other</key>
+      <string>지난 다이제스트 이후 자동화 결과가 %1$ld개 있습니다. 바로 필요한 것은 없었습니다.</string>
+    </dict>
+  </dict>
+  <key>wakeDigestMoreRows</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>other</key>
+      <string>각 자동화 기록에 %1$ld개가 더 있습니다.</string>
+    </dict>
+  </dict>
   <key>wrappedRunUnit</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>

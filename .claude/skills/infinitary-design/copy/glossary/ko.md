@@ -62,6 +62,7 @@ Particles after a filled value are avoided by word order, or written in the pair
 | demo / recording | 데모 / 녹화본 | Replaces video and clip |
 | devices | 기기 | |
 | Diagnostics / Contribution (Sharing) | 진단 / 기여 | The two Sharing switches |
+| digest | 다이제스트 | |
 | direction (a standing knowledge entry) | 지침 | Its kinds: instruction 지시, advice 조언 |
 | discard | 폐기, 폐기하다 | |
 | Done / Got it | 완료 / 확인 | |

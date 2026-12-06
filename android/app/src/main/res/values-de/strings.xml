@@ -444,6 +444,9 @@
     <string name="automationWaitsFor">Nur wenn</string>
     <string name="automationWaitsForNote">Dein erster Offizier handelt nur bei Ereignissen, die dies erfüllen. Solange die Ereignisprüfung in den Einstellungen an ist, überspringt ein Ereignis, das dies eindeutig nicht erfüllt, deinen ersten Offizier und steht weiter im Verlauf dieser Automatisierung.</string>
     <string name="automationWaitsForPlaceholder">Jedes Ereignis</string>
+    <string name="automationWakeDigest">In der Zusammenfassung</string>
+    <string name="automationWakeInterrupt">Hat Sie unterbrochen</string>
+    <string name="automationWakeSilent">Hat lautlos gehandelt</string>
     <string name="batchesControlNotBatched">%1$s schickt seine Änderungen nicht in Bündeln, also wurde nichts getan.</string>
     <string name="batchesControlStartEmpty">%1$s hat keine wartende Änderung, die jetzt in ein Bündel kann, also wurde kein Bündel gestartet.</string>
     <string name="batchesControlStartOpen">%2$s hat %1$s schon offen, also wurde kein neues Bündel gestartet. Das nächste startet, sobald es endet.</string>
@@ -4685,6 +4688,11 @@
     <string name="settingsDecisionUseSavedResetReads">Wenn Arbeit auf ein Codex-Konto wartet, bei dem „Gespeicherte Resets selbst einlösen“ an ist, wägt es ab, ob ein gespeicherter Reset eingelöst oder auf das Auffüllen des Kontingents gewartet wird. Es liest den Plan des Kontos, wie viel von jedem Kontingent übrig ist und wann es sich auffüllt, wie viele gespeicherte Resets es hat und welche Arbeit wartet.</string>
     <string name="settingsDecisionUseTagsName">Aufgaben automatisch taggen</string>
     <string name="settingsDecisionUseTagsReads">Jede neue Aufgabe in einem Projekt mit Tags wird mit diesen Tags abgeglichen und bekommt die passenden. Gelesen werden Titel, Ziel und deine Worte zur Aufgabe, ihr Projekt und die Aufgabe, zu der sie gehört.</string>
+    <string name="settingsDecisionUseWakeTierChoice">Was sich nicht geändert hat, bleibt lautlos, kleine Neuigkeiten warten auf die tägliche Zusammenfassung, und nur wirkliche Neuigkeiten unterbrechen Sie. Sie können dies jederzeit ausschalten; Ergebnisse warten dann wieder auf die Zusammenfassung.</string>
+    <string name="settingsDecisionUseWakeTierCost">Eine kurze Frage pro Automatisierungslauf mit Ergebnissen, innerhalb von 15 Sekunden. Ist die Antwort unklar oder bleibt sie aus, wartet das Ergebnis auf die Zusammenfassung.</string>
+    <string name="settingsDecisionUseWakeTierName">Automatisierungsergebnisse sortieren</string>
+    <string name="settingsDecisionUseWakeTierReads">Wenn ein Automatisierungslauf endet, sortiert er das Ergebnis in lautlos handeln, die tägliche Zusammenfassung oder sofortiges Unterbrechen – und lernt aus jeder Ihrer Korrekturen. Er liest den Prompt der Automatisierung, die Abschlussworte des Ergebnisses und Ihre früheren Korrekturen.</string>
+    <string name="settingsDecisionUseWakeTierShared">Name und Prompt der Automatisierung, die Abschlussworte des Ergebnisses (die E-Mails oder Webinhalte zitieren können) und Ihre früheren Korrekturen gehen an das Modell, das Entscheidungen beantwortet.</string>
     <string name="settingsDecisionsActions">Aktionen für das Entscheidungsmodell</string>
     <string name="settingsDecisionsAnswerWith">Entscheidungen mit %1$s beantworten</string>
     <string name="settingsDecisionsAuto">automatisch · dein günstigstes eingeordnetes Modell</string>
@@ -7052,6 +7060,28 @@
     <string name="viewWorkRemovalUnfinished">Dieser Computer kann noch keine Arbeit für %1$s ausführen: Eine frühere Entfernung hier ist nicht abgeschlossen.</string>
     <string name="viewWorkTryAgain">Erneut versuchen</string>
     <string name="viewWorkTrying">Wird erneut versucht</string>
+    <string name="wakeDigestAnythingElse">Sonstiges zu diesen Ergebnissen</string>
+    <string name="wakeDigestGotIt">Verstanden</string>
+    <plurals name="wakeDigestIntro">
+        <item quantity="one">Ein Automatisierungsergebnis seit der letzten Zusammenfassung. Nichts brauchte Sie sofort.</item>
+        <item quantity="other">%1$s Automatisierungsergebnisse seit der letzten Zusammenfassung. Nichts brauchte Sie sofort.</item>
+    </plurals>
+    <string name="wakeDigestLouderLegend">Hätte eines davon Sie unterbrechen sollen? Haken Sie es an; die Sortierung lernt.</string>
+    <string name="wakeDigestLouderOther">Etwas anderes</string>
+    <plurals name="wakeDigestMoreRows">
+        <item quantity="one">Und eines mehr, im Verlauf jeder Automatisierung.</item>
+        <item quantity="other">Und %1$s mehr, im Verlauf jeder Automatisierung.</item>
+    </plurals>
+    <string name="wakeDigestRow">Zeile %1$s, %2$s</string>
+    <string name="wakeDigestTitle">Automatisierungs-Zusammenfassung</string>
+    <string name="wakeFallbackRuleName">Eine Automatisierung</string>
+    <string name="wakeInterruptDetails">Wie Sie das erreicht</string>
+    <string name="wakeInterruptDetailsBody">Ein kleines Modell hat dieses Ergebnis als wirkliche Neuigkeit sortiert. Ergebnisse, die warten können, wandern in die tägliche Zusammenfassung, und Läufe ohne Änderung bleiben lautlos. Jede Korrektur hier kalibriert die Sortierung.</string>
+    <string name="wakeInterruptFound">Ihre Automatisierung \"%1$s\" hat Sie unterbrochen, weil ihr Lauf Folgendes fand:</string>
+    <string name="wakeInterruptGotIt">Verstanden</string>
+    <string name="wakeInterruptQuieter">Ergebnisse wie dieses können warten</string>
+    <string name="wakeInterruptSilence">Von dieser Automatisierung nicht mehr unterbrechen</string>
+    <string name="wakeInterruptTitle">%1$s: Neuigkeit</string>
     <string name="welcomeActivity">Crewmitglieder erledigen die Arbeit im Hintergrund und berichten hier.</string>
     <string name="welcomeBack">Zurück</string>
     <string name="welcomeBox">Schreib in das Nachrichtenfeld unter dieser Karte, was erledigt werden soll.</string>

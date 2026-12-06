@@ -47,6 +47,7 @@ export const DECISION_USE_IDS = [
   "saved-reset",
   "tags",
   "inside-job",
+  "wake-tier",
 ] as const;
 export type DecisionUseId = (typeof DECISION_USE_IDS)[number];
 
@@ -169,6 +170,23 @@ export const DECISION_USES: readonly DecisionUse[] = [
         englishOf(said("settingsDecisionUseInsideJobShared")),
         englishOf(said("settingsDecisionUseInsideJobChoice")),
         englishOf(said("settingsDecisionUseInsideJobCost")),
+      ],
+    },
+  },
+  {
+    id: "wake-tier",
+    name: englishOf(said("settingsDecisionUseWakeTierName")),
+    reads: englishOf(said("settingsDecisionUseWakeTierReads")),
+    // An outcome's closing words can quote mail or web content anyone
+    // wrote, so like the event screen it waits for the person's OK.
+    kind: "needs-ok",
+    approval: DECISION_APPROVAL_VERSION,
+    disclosure: {
+      version: 1,
+      text: [
+        englishOf(said("settingsDecisionUseWakeTierShared")),
+        englishOf(said("settingsDecisionUseWakeTierChoice")),
+        englishOf(said("settingsDecisionUseWakeTierCost")),
       ],
     },
   },

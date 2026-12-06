@@ -765,6 +765,15 @@ const USE_WORDS: Record<
       m.settingsDecisionUseInsideJobCost(),
     ],
   },
+  "wake-tier": {
+    name: m.settingsDecisionUseWakeTierName,
+    reads: m.settingsDecisionUseWakeTierReads,
+    disclosure: () => [
+      m.settingsDecisionUseWakeTierShared(),
+      m.settingsDecisionUseWakeTierChoice(),
+      m.settingsDecisionUseWakeTierCost(),
+    ],
+  },
 };
 
 function wordsOf(id: string) {

@@ -456,6 +456,9 @@
     <string name="automationWaitsFor">Somente se</string>
     <string name="automationWaitsForNote">Seu imediato só age nos eventos que atendem a isto. Enquanto o filtro de eventos estiver ativado nos Ajustes, um evento que claramente não atende a isto não chega ao seu imediato e continua no histórico desta automação.</string>
     <string name="automationWaitsForPlaceholder">Todo evento</string>
+    <string name="automationWakeDigest">No resumo</string>
+    <string name="automationWakeInterrupt">Interrompeu você</string>
+    <string name="automationWakeSilent">Agiu em silêncio</string>
     <string name="batchesControlNotBatched">%1$s não envia suas alterações em lotes, então nada foi feito.</string>
     <string name="batchesControlStartEmpty">%1$s não tem nenhuma alteração esperando que possa entrar em um lote agora, então nenhum lote começou.</string>
     <string name="batchesControlStartOpen">%2$s já tem %1$s aberto, então nenhum lote novo começou. O próximo começa quando ele terminar.</string>
@@ -4851,6 +4854,11 @@
     <string name="settingsDecisionUseSavedResetReads">Quando há trabalho esperando uma conta do Codex com “Usar redefinições salvas por conta própria” ligado, ele pesa usar uma das redefinições salvas contra esperar a franquia se renovar. Ele lê o plano da conta, quanto resta de cada franquia e quando ela se renova, quantas redefinições salvas a conta tem e qual trabalho espera.</string>
     <string name="settingsDecisionUseTagsName">Etiquetar tarefas automaticamente</string>
     <string name="settingsDecisionUseTagsReads">Cada nova tarefa de um projeto com etiquetas é comparada a essas etiquetas e recebe as que se encaixam. Lê o título, o objetivo e as suas palavras da tarefa, o projeto e a tarefa da qual ela faz parte.</string>
+    <string name="settingsDecisionUseWakeTierChoice">O que não mudou fica em silêncio, notícias pequenas esperam o resumo diário e só notícias importantes interrompem você. Desative a qualquer momento e os resultados voltam a esperar o resumo.</string>
+    <string name="settingsDecisionUseWakeTierCost">Uma pergunta curta por execução de automação que termina com resultados, em até 15 segundos. Se a resposta for incerta ou não houver resposta, o resultado espera o resumo.</string>
+    <string name="settingsDecisionUseWakeTierName">Classificar resultados de automação</string>
+    <string name="settingsDecisionUseWakeTierReads">Quando uma execução de automação termina, classifica o resultado em agir em silêncio, no resumo diário ou interromper você agora, aprendendo com cada correção sua. Lê o prompt da automação, as palavras finais do resultado e suas correções anteriores.</string>
+    <string name="settingsDecisionUseWakeTierShared">O nome e o prompt da automação, as palavras finais do resultado (que podem citar e-mails ou conteúdo da web) e suas correções anteriores são enviados ao modelo que responde às decisões.</string>
     <string name="settingsDecisionsActions">Ações do modelo de decisão</string>
     <string name="settingsDecisionsAnswerWith">Responder decisões com %1$s</string>
     <string name="settingsDecisionsAuto">automático · seu modelo mais barato com nível</string>
@@ -7274,6 +7282,30 @@
     <string name="viewWorkRemovalUnfinished">Este computador ainda não pode fazer trabalho para %1$s: uma remoção anterior aqui não terminou.</string>
     <string name="viewWorkTryAgain">Tentar de novo</string>
     <string name="viewWorkTrying">Tentando de novo</string>
+    <string name="wakeDigestAnythingElse">Qualquer outra coisa sobre estes resultados</string>
+    <string name="wakeDigestGotIt">Entendi</string>
+    <plurals name="wakeDigestIntro">
+        <item quantity="one">Um resultado de automação desde o último resumo. Nada precisava de você imediatamente.</item>
+        <item quantity="other">%1$s resultados de automação desde o último resumo. Nada precisava de você imediatamente.</item>
+        <item quantity="many">%1$s resultados de automação desde o último resumo. Nada precisava de você imediatamente.</item>
+    </plurals>
+    <string name="wakeDigestLouderLegend">Algum destes deveria ter interrompido você? Marque-os; a classificação aprende.</string>
+    <string name="wakeDigestLouderOther">Outra coisa</string>
+    <plurals name="wakeDigestMoreRows">
+        <item quantity="one">E mais um, no histórico de cada automação.</item>
+        <item quantity="other">E mais %1$s, no histórico de cada automação.</item>
+        <item quantity="many">E mais %1$s, no histórico de cada automação.</item>
+    </plurals>
+    <string name="wakeDigestRow">Linha %1$s, %2$s</string>
+    <string name="wakeDigestTitle">Resumo de automação</string>
+    <string name="wakeFallbackRuleName">Uma automação</string>
+    <string name="wakeInterruptDetails">Como isso chega até você</string>
+    <string name="wakeInterruptDetailsBody">Um modelo pequeno classificou este resultado como uma notícia real. Resultados que podem esperar vão para o resumo diário, e execuções sem mudanças ficam em silêncio. Cada correção que você faz aqui calibra a classificação.</string>
+    <string name="wakeInterruptFound">Sua automação \"%1$s\" interrompeu você porque sua execução encontrou:</string>
+    <string name="wakeInterruptGotIt">Entendi</string>
+    <string name="wakeInterruptQuieter">Resultados como este podem esperar</string>
+    <string name="wakeInterruptSilence">Nunca interromper por esta automação</string>
+    <string name="wakeInterruptTitle">%1$s: notícia</string>
     <string name="welcomeActivity">Os tripulantes fazem o trabalho em segundo plano e relatam aqui.</string>
     <string name="welcomeBack">Voltar</string>
     <string name="welcomeBox">Digite o que você quer que seja feito na caixa de mensagem abaixo deste cartão.</string>

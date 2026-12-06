@@ -128,6 +128,18 @@ export class HostOps {
   private secretsDecision: ((offer: string) => Promise<void>) | undefined;
   private eventScreen: ((arg: string | undefined) => void) | undefined;
   private declineOffer: ((arg: string | undefined) => void) | undefined;
+  private wakeRouting:
+    | {
+        quieter(arg: string | undefined): void;
+        silenceRule(arg: string | undefined): void;
+        digestAnswer(answers: readonly CardAnswer[] | undefined): void;
+      }
+    | undefined;
+
+  /** The wake-tier cards' corrections reach the routing that records them (docs/automation.md, "Wake tiers"). */
+  setWakeRouting(routing: NonNullable<HostOps["wakeRouting"]>): void {
+    this.wakeRouting = routing;
+  }
 
   /** The event screen's offer card turns the screen on (docs/automation.md, "Offering the screen"). */
   setEventScreen(turnOn: (arg: string | undefined) => void): void {
@@ -224,6 +236,15 @@ export class HostOps {
         return {};
       case "turn-on-event-screen":
         this.eventScreen?.(effect.arg);
+        return {};
+      case "wake-quieter":
+        this.wakeRouting?.quieter(effect.arg);
+        return {};
+      case "wake-silence-rule":
+        this.wakeRouting?.silenceRule(effect.arg);
+        return {};
+      case "wake-digest-answer":
+        this.wakeRouting?.digestAnswer(answers);
         return {};
       case "answer-run-card":
         // Answered in `CardActions`, which holds the clicked card's offer.

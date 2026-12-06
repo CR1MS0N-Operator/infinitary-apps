@@ -58,6 +58,7 @@ A count in a message without a plural form sits after a colon ("nuevos: 3", "eli
 | demo, recording | demo, grabación | Never "video" or "clip". |
 | Devices | Dispositivos | |
 | Diagnostics (Sharing) | Diagnósticos | The Sharing switch's name, also inside sentences: "cuando Diagnósticos está desactivado". |
+| digest | el resumen | |
 | direction (a standing instruction in Knowledge) | directriz | Feminine; "directrices" in the plural. |
 | discard | descartar | "Descartada". |
 | Done / Got it | Hecho / Entendido | |

@@ -93,4 +93,7 @@ export const HOST_OPS = [
   "turn-on-event-screen",
   "secrets-bring",
   "answer-run-card",
+  "wake-quieter",
+  "wake-silence-rule",
+  "wake-digest-answer",
 ] as const;

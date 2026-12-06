@@ -1,0 +1,28 @@
+{
+  "wakeDigestAnythingElse": "Qualquer outra coisa sobre estes resultados",
+  "wakeDigestGotIt": "Entendi",
+  "wakeDigestIntro": {
+    "plural": "count",
+    "one": "Um resultado de automação desde o último resumo. Nada precisava de você imediatamente.",
+    "other": "{count} resultados de automação desde o último resumo. Nada precisava de você imediatamente.",
+    "many": "{count} resultados de automação desde o último resumo. Nada precisava de você imediatamente."
+  },
+  "wakeDigestLouderLegend": "Algum destes deveria ter interrompido você? Marque-os; a classificação aprende.",
+  "wakeDigestLouderOther": "Outra coisa",
+  "wakeDigestMoreRows": {
+    "plural": "count",
+    "one": "E mais um, no histórico de cada automação.",
+    "other": "E mais {count}, no histórico de cada automação.",
+    "many": "E mais {count}, no histórico de cada automação."
+  },
+  "wakeDigestRow": "Linha {row}, {rule}",
+  "wakeDigestTitle": "Resumo de automação",
+  "wakeFallbackRuleName": "Uma automação",
+  "wakeInterruptDetails": "Como isso chega até você",
+  "wakeInterruptDetailsBody": "Um modelo pequeno classificou este resultado como uma notícia real. Resultados que podem esperar vão para o resumo diário, e execuções sem mudanças ficam em silêncio. Cada correção que você faz aqui calibra a classificação.",
+  "wakeInterruptFound": "Sua automação \"{rule}\" interrompeu você porque sua execução encontrou:",
+  "wakeInterruptGotIt": "Entendi",
+  "wakeInterruptQuieter": "Resultados como este podem esperar",
+  "wakeInterruptSilence": "Nunca interromper por esta automação",
+  "wakeInterruptTitle": "{rule}: notícia"
+}

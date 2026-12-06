@@ -868,6 +868,8 @@ export const RAW_WORDS_LEDGER: Readonly<Record<string, number>> = {
   "src/core/storage/usageDays.ts": 9,
   "src/core/storage/usageStore.ts": 12,
   "src/core/storage/views.ts": 34,
+  "src/core/storage/wakeTierMigration.ts": 1,
+  "src/core/storage/wakeTierStore.ts": 8,
   "src/core/tasks/briefReceipt.ts": 1,
   "src/core/tasks/containerParents.ts": 4,
   "src/core/tasks/crewActions.ts": 20,

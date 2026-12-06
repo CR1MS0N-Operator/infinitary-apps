@@ -1,0 +1,26 @@
+{
+  "wakeDigestAnythingElse": "Anything else about these outcomes",
+  "wakeDigestGotIt": "Got it",
+  "wakeDigestIntro": {
+    "plural": "count",
+    "one": "One automation outcome since the last digest. Nothing needed you right away.",
+    "other": "{count} automation outcomes since the last digest. Nothing needed you right away."
+  },
+  "wakeDigestLouderLegend": "Should any of these have interrupted you? Tick them; the sorting learns.",
+  "wakeDigestLouderOther": "Something else",
+  "wakeDigestMoreRows": {
+    "plural": "count",
+    "one": "And one more, in each automation's history.",
+    "other": "And {count} more, in each automation's history."
+  },
+  "wakeDigestRow": "Row {row}, {rule}",
+  "wakeDigestTitle": "Automation digest",
+  "wakeFallbackRuleName": "An automation",
+  "wakeInterruptDetails": "How this reaches you",
+  "wakeInterruptDetailsBody": "A small model sorted this outcome as real news. Outcomes that keep wait for the daily digest, and runs that change nothing stay silent. Every correction you make here calibrates the sorting.",
+  "wakeInterruptFound": "Your automation \"{rule}\" interrupted you because its run found:",
+  "wakeInterruptGotIt": "Got it",
+  "wakeInterruptQuieter": "Outcomes like this can wait",
+  "wakeInterruptSilence": "Never interrupt from this automation",
+  "wakeInterruptTitle": "{rule}: news"
+}

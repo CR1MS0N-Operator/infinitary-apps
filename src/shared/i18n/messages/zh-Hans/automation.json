@@ -32,5 +32,8 @@
   "automationStateFailing": "失败中",
   "automationWaitsFor": "仅当",
   "automationWaitsForNote": "你的大副只会处理符合此条件的事件。在设置中开启事件筛选时，明显不符合此条件的事件不会交给你的大副，但仍列在此自动化的记录中。",
-  "automationWaitsForPlaceholder": "每个事件"
+  "automationWaitsForPlaceholder": "每个事件",
+  "automationWakeDigest": "已收入摘要",
+  "automationWakeInterrupt": "已打断你",
+  "automationWakeSilent": "已静默处理"
 }

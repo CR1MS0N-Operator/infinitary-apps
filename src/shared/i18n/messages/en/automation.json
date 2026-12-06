@@ -36,5 +36,8 @@
   "automationStateFailing": "Failing",
   "automationWaitsFor": "Only if",
   "automationWaitsForNote": "Your first mate acts only on events that meet this. While the event screen is on in Settings, an event that plainly does not meet this skips your first mate and is still listed in this automation's history.",
-  "automationWaitsForPlaceholder": "Every event"
+  "automationWaitsForPlaceholder": "Every event",
+  "automationWakeDigest": "In the digest",
+  "automationWakeInterrupt": "Interrupted you",
+  "automationWakeSilent": "Acted silently"
 }

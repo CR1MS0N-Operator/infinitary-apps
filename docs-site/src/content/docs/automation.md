@@ -130,6 +130,22 @@ The card takes up to eight answers at a time, fewer when the questions are long;
 If you want one task's result as a card, such as a morning briefing, say so in the automation's prompt.
 If you start one of these tasks yourself, its result comes back to you.
 
+## How outcomes reach you
+
+When an automation's run ends, Infinitary sorts what it found into three tiers:
+
+- **Acts silently**: nothing changed or the outcome is routine.
+  It stays in the automation's history and never surfaces.
+- **In the digest**: small news that keeps.
+  It waits for the **Automation digest**, one card a day that lists every batched outcome together.
+- **Interrupts you**: real news, such as a failure, a decision only you can make, or anything public.
+  It surfaces at once on its own card.
+
+The sorting is a small decision model you can turn on in **Settings → Intelligence → Decisions**, under **Sort automation outcomes**.
+While it is off or cannot answer, outcomes wait for the digest instead of interrupting.
+Every correction you make calibrates it: on an interrupt card, **Outcomes like this can wait** and **Never interrupt from this automation** quieten future outcomes, and on the digest, ticking a row teaches that outcomes like it should have interrupted.
+The **History** tab shows how each run's outcome was sorted.
+
 ## Notes
 
 An automation can keep **Notes** that its runs write for later runs, so the next run starts faster.

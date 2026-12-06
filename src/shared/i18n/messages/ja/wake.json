@@ -1,0 +1,24 @@
+{
+  "wakeDigestAnythingElse": "これらの結果についてその他",
+  "wakeDigestGotIt": "了解",
+  "wakeDigestIntro": {
+    "plural": "count",
+    "other": "前回のダイジェスト以降、自動化の結果が {count} 件あります。すぐに必要なものはありませんでした。"
+  },
+  "wakeDigestLouderLegend": "この中にすぐ割り込むべきだったものはありますか？チェックすると仕分けが学習します。",
+  "wakeDigestLouderOther": "その他",
+  "wakeDigestMoreRows": {
+    "plural": "count",
+    "other": "ほかに {count} 件、各自動化の履歴にあります。"
+  },
+  "wakeDigestRow": "{row} 行目、{rule}",
+  "wakeDigestTitle": "自動化ダイジェスト",
+  "wakeFallbackRuleName": "ある自動化",
+  "wakeInterruptDetails": "これがどう届くか",
+  "wakeInterruptDetailsBody": "小さなモデルがこの結果を重要な知らせと判定しました。待てる結果は毎日のダイジェストにまとめられ、変化のない実行は静かなままです。ここでの修正が仕分けを調整します。",
+  "wakeInterruptFound": "自動化「{rule}」の実行が次を見つけたため、割り込みました：",
+  "wakeInterruptGotIt": "了解",
+  "wakeInterruptQuieter": "このような結果は待てます",
+  "wakeInterruptSilence": "この自動化では割り込まない",
+  "wakeInterruptTitle": "{rule}：新着"
+}

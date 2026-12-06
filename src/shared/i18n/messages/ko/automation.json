@@ -32,5 +32,8 @@
   "automationStateFailing": "실패 중",
   "automationWaitsFor": "조건",
   "automationWaitsForNote": "일등항해사는 이 조건에 맞는 이벤트에만 대응해요. 설정에서 이벤트 선별이 켜져 있는 동안, 이 조건에 분명히 맞지 않는 이벤트는 일등항해사에게 가지 않고 이 자동화의 기록에는 남아요.",
-  "automationWaitsForPlaceholder": "모든 이벤트"
+  "automationWaitsForPlaceholder": "모든 이벤트",
+  "automationWakeDigest": "다이제스트에 수록",
+  "automationWakeInterrupt": "알림을 보냈습니다",
+  "automationWakeSilent": "조용히 처리했습니다"
 }

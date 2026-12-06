@@ -444,6 +444,9 @@
     <string name="automationWaitsFor">Only if</string>
     <string name="automationWaitsForNote">Your first mate acts only on events that meet this. While the event screen is on in Settings, an event that plainly does not meet this skips your first mate and is still listed in this automation\'s history.</string>
     <string name="automationWaitsForPlaceholder">Every event</string>
+    <string name="automationWakeDigest">In the digest</string>
+    <string name="automationWakeInterrupt">Interrupted you</string>
+    <string name="automationWakeSilent">Acted silently</string>
     <string name="batchesControlNotBatched">%1$s does not send its changes in batches, so nothing was done.</string>
     <string name="batchesControlStartEmpty">%1$s has no change in line that can go in a batch now, so no batch started.</string>
     <string name="batchesControlStartOpen">%2$s already has %1$s open, so no new batch started. The next one starts once it ends.</string>
@@ -4685,6 +4688,11 @@
     <string name="settingsDecisionUseSavedResetReads">When work waits on a Codex account whose Use saved resets on their own is on, it weighs using one of its saved resets against waiting for the allowance to refill. It reads the account\'s plan, how much of each allowance is left and when it refills, how many saved resets it holds, and which work waits.</string>
     <string name="settingsDecisionUseTagsName">Tag tasks automatically</string>
     <string name="settingsDecisionUseTagsReads">Each new task in a project with tags is checked against those tags, and gets the tags it fits. It reads the task\'s title, goal and your words, its project and the task it is part of.</string>
+    <string name="settingsDecisionUseWakeTierChoice">Nothing changed stays silent, small news waits for the daily digest, and only real news interrupts you. Turn this off at any time and outcomes wait for the digest again.</string>
+    <string name="settingsDecisionUseWakeTierCost">One short question per automation run that ends with findings, within 15 seconds. When the answer is unclear, or no answer comes, the outcome waits for the digest.</string>
+    <string name="settingsDecisionUseWakeTierName">Sort automation outcomes</string>
+    <string name="settingsDecisionUseWakeTierReads">When an automation\'s run ends, it sorts the outcome into acting silently, the daily digest, or interrupting you now, learning from each correction you make. It reads the automation\'s prompt, the outcome\'s closing words and your earlier corrections.</string>
+    <string name="settingsDecisionUseWakeTierShared">The automation\'s name and prompt, the outcome\'s closing words - which may quote email or web content - and your earlier corrections go to the model answering decisions.</string>
     <string name="settingsDecisionsActions">Decision model actions</string>
     <string name="settingsDecisionsAnswerWith">Answer decisions with %1$s</string>
     <string name="settingsDecisionsAuto">auto · your cheapest slotted model</string>
@@ -7052,6 +7060,28 @@
     <string name="viewWorkRemovalUnfinished">This computer cannot run work for %1$s yet: an earlier removal here has not finished.</string>
     <string name="viewWorkTryAgain">Try again</string>
     <string name="viewWorkTrying">Trying again</string>
+    <string name="wakeDigestAnythingElse">Anything else about these outcomes</string>
+    <string name="wakeDigestGotIt">Got it</string>
+    <plurals name="wakeDigestIntro">
+        <item quantity="one">One automation outcome since the last digest. Nothing needed you right away.</item>
+        <item quantity="other">%1$s automation outcomes since the last digest. Nothing needed you right away.</item>
+    </plurals>
+    <string name="wakeDigestLouderLegend">Should any of these have interrupted you? Tick them; the sorting learns.</string>
+    <string name="wakeDigestLouderOther">Something else</string>
+    <plurals name="wakeDigestMoreRows">
+        <item quantity="one">And one more, in each automation\'s history.</item>
+        <item quantity="other">And %1$s more, in each automation\'s history.</item>
+    </plurals>
+    <string name="wakeDigestRow">Row %1$s, %2$s</string>
+    <string name="wakeDigestTitle">Automation digest</string>
+    <string name="wakeFallbackRuleName">An automation</string>
+    <string name="wakeInterruptDetails">How this reaches you</string>
+    <string name="wakeInterruptDetailsBody">A small model sorted this outcome as real news. Outcomes that keep wait for the daily digest, and runs that change nothing stay silent. Every correction you make here calibrates the sorting.</string>
+    <string name="wakeInterruptFound">Your automation \"%1$s\" interrupted you because its run found:</string>
+    <string name="wakeInterruptGotIt">Got it</string>
+    <string name="wakeInterruptQuieter">Outcomes like this can wait</string>
+    <string name="wakeInterruptSilence">Never interrupt from this automation</string>
+    <string name="wakeInterruptTitle">%1$s: news</string>
     <string name="welcomeActivity">Crewmates do the work in the background and report here.</string>
     <string name="welcomeBack">Back</string>
     <string name="welcomeBox">Type what you want done in the message box under this card.</string>

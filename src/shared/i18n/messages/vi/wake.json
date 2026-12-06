@@ -1,0 +1,24 @@
+{
+  "wakeDigestAnythingElse": "Điều gì khác về các kết quả này",
+  "wakeDigestGotIt": "Đã hiểu",
+  "wakeDigestIntro": {
+    "plural": "count",
+    "other": "{count} kết quả tự động hóa kể từ bản tổng hợp trước. Không có gì cần bạn ngay lúc này."
+  },
+  "wakeDigestLouderLegend": "Có kết quả nào trong số này lẽ ra phải ngắt bạn? Hãy đánh dấu; cách sắp xếp sẽ học.",
+  "wakeDigestLouderOther": "Điều gì khác",
+  "wakeDigestMoreRows": {
+    "plural": "count",
+    "other": "Và {count} cái nữa, trong lịch sử của mỗi tự động hóa."
+  },
+  "wakeDigestRow": "Dòng {row}, {rule}",
+  "wakeDigestTitle": "Tổng hợp tự động hóa",
+  "wakeFallbackRuleName": "Một tự động hóa",
+  "wakeInterruptDetails": "Cách điều này đến với bạn",
+  "wakeInterruptDetailsBody": "Một mô hình nhỏ đã xếp kết quả này là tin thật sự. Những kết quả chờ được sẽ đợi bản tổng hợp hằng ngày, và những lần chạy không thay đổi gì sẽ im lặng. Mỗi chỉnh sửa bạn làm ở đây sẽ hiệu chỉnh cách sắp xếp.",
+  "wakeInterruptFound": "Tự động hóa \"{rule}\" của bạn đã ngắt bạn vì lần chạy của nó tìm thấy:",
+  "wakeInterruptGotIt": "Đã hiểu",
+  "wakeInterruptQuieter": "Những kết quả như thế này có thể chờ",
+  "wakeInterruptSilence": "Không bao giờ ngắt từ tự động hóa này",
+  "wakeInterruptTitle": "{rule}: tin mới"
+}

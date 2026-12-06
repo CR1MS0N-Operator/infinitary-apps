@@ -3555,6 +3555,38 @@
       <string>%1$@ still has %3$ld newer commits, up to %2$@.</string>
     </dict>
   </dict>
+  <key>wakeDigestIntro</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>One automation outcome since the last digest. Nothing needed you right away.</string>
+      <key>other</key>
+      <string>%1$ld automation outcomes since the last digest. Nothing needed you right away.</string>
+    </dict>
+  </dict>
+  <key>wakeDigestMoreRows</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>And one more, in each automation's history.</string>
+      <key>other</key>
+      <string>And %1$ld more, in each automation's history.</string>
+    </dict>
+  </dict>
   <key>wrappedRunUnit</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>

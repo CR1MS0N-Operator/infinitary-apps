@@ -68,6 +68,7 @@ The plural forms are "one" and "other"; menu items that open a dialog end in a s
 | demo / its recording | Demo / Aufnahme | |
 | Devices | Geräte | |
 | Diagnostics / Contribution (Sharing) | Diagnose / Beitrag | The two Sharing switches; what Diagnostics sends is "Diagnosedaten". |
+| digest | die Zusammenfassung | |
 | direction (a standing knowledge entry) | Vorgabe | Kept apart from its kinds: instruction "Anweisung", advice "Rat" |
 | discard | verwerfen | |
 | Done / Got it | Fertig / Verstanden | |

@@ -56,6 +56,7 @@ import {
 import { migrateTaskRecordRetirement } from "./taskRecordProjection";
 import { REPETITION_TABLES } from "./taskRepetitionStore";
 import { migratePublishedViews } from "./views";
+import { migrateWakeTiers } from "./wakeTierMigration";
 
 /**
  * The embedded migration ledger of userData/firstmate.db (docs/architecture.md
@@ -1686,6 +1687,8 @@ export const MIGRATIONS: readonly Migration[] = [
   (db) => addColumn(db, "repos", "working_branch", "TEXT"),
   // A task lane held after the app stopped under its turn twice; its own comment says what and how to undo it.
   addCrashCounts,
+  // The wake tiers of ambient automation (docs/automation.md, "Wake tiers"); its own comment says what and how to undo it.
+  migrateWakeTiers,
 ];
 
 export function addPluginKind(db: AppDatabase): void {

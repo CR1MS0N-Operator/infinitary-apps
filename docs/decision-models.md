@@ -182,7 +182,7 @@ Each entry has a kind:
 
 The person's switches are their own settings row, `decision-uses`, holding only the uses they switched.
 `DecisionModels.decide` refuses a use that is off, or that the answering Jev or provider approval predates, with the question's abstention and the reason `use-off`; the person's own models never answer in that model's place.
-Nine uses are listed:
+Ten uses are listed:
 
 - `kind`, task classification ("The first consumer").
 - `reply-checks`, "Optional reply checks" below.
@@ -200,6 +200,8 @@ Nine uses are listed:
   It is on by default like task classification, whose facts it reads, and asks nothing while no project has a tag.
 - `inside-job`, Screen approval requests: when a crewmate's ordinary add or change in a project would raise a card and its task already holds the person's Allow for this task on adds and changes in another project, the question reads one such yes at a time, its lines and the reason on the card it was given on, and the new request's method, project and path, never its own reason, and answers `inside`, `outside` or `unsure` within one 15-second screening; only `inside` runs the call, once, after the captain's checks are read again (`docs/integrations.md`, "Inside a job you allowed").
   It needs the person's OK because a yes they gave then reaches a request they never saw.
+- `wake-tier`, Sort automation outcomes: each handled automation run that ended with closing words is asked `interrupt`, `digest`, `silent` or `unclear`, reading the rule's name and prompt, the outcome, how much work the run already filed and the captain's earlier corrections on the rule, and only an answered `interrupt` surfaces at once (`docs/automation.md`, "Wake tiers").
+  It needs the person's OK because the outcome words can quote mail or web content anyone wrote, like the event screen's.
 
 A program's `ask()` is not a use: it asks for JSON in a shape it chooses, which a decision model cannot be relied on to give, so `ProgramQuestions` asks the person's own models apart from this list (`docs/programs.md`).
 

@@ -432,6 +432,9 @@
     <string name="automationWaitsFor">条件</string>
     <string name="automationWaitsForNote">一等航海士はこの条件に当てはまるイベントにだけ対応します。設定でイベントの選別がオンのあいだ、この条件に明らかに当てはまらないイベントは一等航海士に届かず、この自動化の履歴には残ります。</string>
     <string name="automationWaitsForPlaceholder">すべてのイベント</string>
+    <string name="automationWakeDigest">ダイジェストに収録</string>
+    <string name="automationWakeInterrupt">割り込みました</string>
+    <string name="automationWakeSilent">静かに処理しました</string>
     <string name="batchesControlNotBatched">%1$s は変更を一括プルリクエストで送っていないため、何もしていません。</string>
     <string name="batchesControlStartEmpty">%1$s には今一括プルリクエストに入れられる待機中の変更がないため、何も始めていません。</string>
     <string name="batchesControlStartOpen">%2$s ではすでに %1$s が開いているため、新しい一括プルリクエストは始めていません。次はそれが終わってから始まります。</string>
@@ -4519,6 +4522,11 @@
     <string name="settingsDecisionUseSavedResetReads">「保存済みのリセットを自動で使う」がオンの Codex アカウントで作業が待っているとき、保存済みのリセットを使うか、利用枠の回復を待つかを判断します。アカウントのプラン、各利用枠の残りと回復までの時間、保存済みのリセットの数、待っている作業を読み取ります。</string>
     <string name="settingsDecisionUseTagsName">タスクに自動でタグを付ける</string>
     <string name="settingsDecisionUseTagsReads">タグのあるプロジェクトの新しいタスクをそれぞれのタグと照らし合わせ、当てはまるタグを付けます。タスクのタイトル、目標、あなたの言葉、プロジェクト、親タスクを読みます。</string>
+    <string name="settingsDecisionUseWakeTierChoice">変化のないものは静かなまま、小さな知らせは毎日のダイジェストにまとめ、本当に大事な知らせだけが割り込みます。いつでもオフにでき、結果は再びダイジェストにまとめられます。</string>
+    <string name="settingsDecisionUseWakeTierCost">結果が出た自動化の実行ごとに短い質問を1回、15秒以内に行います。答えが不明確な場合や答えがない場合、結果はダイジェストにまとめられます。</string>
+    <string name="settingsDecisionUseWakeTierName">自動化の結果を仕分け</string>
+    <string name="settingsDecisionUseWakeTierReads">自動化の実行が終わると、結果を「静かに処理」「毎日のダイジェスト」「今すぐ割り込み」に仕分けし、あなたの修正から学びます。自動化のプロンプト、結果の結びの言葉、過去の修正を読みます。</string>
+    <string name="settingsDecisionUseWakeTierShared">自動化の名前とプロンプト、結果の結びの言葉（メールやウェブの内容を引用している場合があります）、過去の修正が、決定を担当するモデルに送られます。</string>
     <string name="settingsDecisionsActions">判断用モデルの操作</string>
     <string name="settingsDecisionsAnswerWith">%1$s で判断に応答</string>
     <string name="settingsDecisionsAuto">自動 · レベル内で最も安いモデル</string>
@@ -6830,6 +6838,26 @@
     <string name="viewWorkRemovalUnfinished">このコンピューターはまだ %1$s の作業を実行できません。以前の削除がここで完了していません。</string>
     <string name="viewWorkTryAgain">再試行</string>
     <string name="viewWorkTrying">再試行中</string>
+    <string name="wakeDigestAnythingElse">これらの結果についてその他</string>
+    <string name="wakeDigestGotIt">了解</string>
+    <plurals name="wakeDigestIntro">
+        <item quantity="other">前回のダイジェスト以降、自動化の結果が %1$s 件あります。すぐに必要なものはありませんでした。</item>
+    </plurals>
+    <string name="wakeDigestLouderLegend">この中にすぐ割り込むべきだったものはありますか？チェックすると仕分けが学習します。</string>
+    <string name="wakeDigestLouderOther">その他</string>
+    <plurals name="wakeDigestMoreRows">
+        <item quantity="other">ほかに %1$s 件、各自動化の履歴にあります。</item>
+    </plurals>
+    <string name="wakeDigestRow">%1$s 行目、%2$s</string>
+    <string name="wakeDigestTitle">自動化ダイジェスト</string>
+    <string name="wakeFallbackRuleName">ある自動化</string>
+    <string name="wakeInterruptDetails">これがどう届くか</string>
+    <string name="wakeInterruptDetailsBody">小さなモデルがこの結果を重要な知らせと判定しました。待てる結果は毎日のダイジェストにまとめられ、変化のない実行は静かなままです。ここでの修正が仕分けを調整します。</string>
+    <string name="wakeInterruptFound">自動化「%1$s」の実行が次を見つけたため、割り込みました：</string>
+    <string name="wakeInterruptGotIt">了解</string>
+    <string name="wakeInterruptQuieter">このような結果は待てます</string>
+    <string name="wakeInterruptSilence">この自動化では割り込まない</string>
+    <string name="wakeInterruptTitle">%1$s：新着</string>
     <string name="welcomeActivity">乗組員はバックグラウンドで作業し、ここに報告します。</string>
     <string name="welcomeBack">戻る</string>
     <string name="welcomeBox">このカードの下のメッセージ欄に、してほしいことを入力してください。</string>

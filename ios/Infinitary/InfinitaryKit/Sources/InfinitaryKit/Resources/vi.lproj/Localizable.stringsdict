@@ -3111,6 +3111,34 @@
       <string>%1$@ vẫn còn %3$ld commit mới hơn, tới %2$@.</string>
     </dict>
   </dict>
+  <key>wakeDigestIntro</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>other</key>
+      <string>%1$ld kết quả tự động hóa kể từ bản tổng hợp trước. Không có gì cần bạn ngay lúc này.</string>
+    </dict>
+  </dict>
+  <key>wakeDigestMoreRows</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>other</key>
+      <string>Và %1$ld cái nữa, trong lịch sử của mỗi tự động hóa.</string>
+    </dict>
+  </dict>
   <key>wrappedRunUnit</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>

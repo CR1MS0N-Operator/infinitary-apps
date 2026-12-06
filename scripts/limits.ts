@@ -287,6 +287,12 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
       way: "the card excerpt says content was left out; the reply itself is always sent whole",
     },
   },
+  "src/core/decisions/wakeTier.ts": {
+    CORRECTIONS_MAX: record("the newest corrections reach the tier question; older ones stay in saved data and stop shaping the sort"),
+  },
+  "src/core/orchestrator/wakeRouting.ts": {
+    DIGEST_ROWS_MAX: record("the digest's rows past the first ones fold into one count line; each is still in the automation's history"),
+  },
   "src/core/decisions/jev/jevClient.ts": {
     JEV_MAX_OPTIONS: outside("the question answers its abstention, reason too-many-options recorded"),
   },

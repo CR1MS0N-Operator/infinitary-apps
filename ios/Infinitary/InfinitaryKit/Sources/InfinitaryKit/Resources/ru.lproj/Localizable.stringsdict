@@ -4443,6 +4443,46 @@
       <string>В ветке %1$@ всё ещё есть %3$ld новых коммита, вплоть до %2$@.</string>
     </dict>
   </dict>
+  <key>wakeDigestIntro</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>Один результат автоматизации с прошней сводки. Ничего не требовало вас сразу.</string>
+      <key>few</key>
+      <string>%1$ld результата автоматизации с прошлой сводки. Ничего не требовало вас сразу.</string>
+      <key>many</key>
+      <string>%1$ld результатов автоматизации с прошлой сводки. Ничего не требовало вас сразу.</string>
+      <key>other</key>
+      <string>%1$ld результата автоматизации с прошлой сводки. Ничего не требовало вас сразу.</string>
+    </dict>
+  </dict>
+  <key>wakeDigestMoreRows</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>И ещё один, в истории каждой автоматизации.</string>
+      <key>few</key>
+      <string>И ещё %1$ld, в истории каждой автоматизации.</string>
+      <key>many</key>
+      <string>И ещё %1$ld, в истории каждой автоматизации.</string>
+      <key>other</key>
+      <string>И ещё %1$ld, в истории каждой автоматизации.</string>
+    </dict>
+  </dict>
   <key>wrappedRunUnit</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>

@@ -20,6 +20,8 @@ source:
     "2bf386bd4c89b88d"
   "#what-its-tasks-bring-you":
     "d3bb156750640d67"
+  "#how-outcomes-reach-you":
+    "08ad7f4d2e78b01b"
   "#notes":
     "5f18c1eb44373f41"
   "#kept-running":
@@ -156,6 +158,22 @@ La carte prend jusqu'à huit réponses à la fois, moins quand les questions son
 
 Si vous voulez le résultat d’une tâche sous forme de carte, comme un point du matin, dites-le dans le prompt de l’automatisation.
 Si vous lancez vous-même l’une de ces tâches, son résultat vous revient.
+
+## Comment les résultats vous parviennent {#how-outcomes-reach-you}
+
+À la fin de l'exécution d'une automatisation, Infinitary trie ce qu'elle a trouvé en trois niveaux :
+
+- **Agit en silence** : rien n'a changé ou le résultat est une routine.
+  Il reste dans l'historique de l'automatisation et n'apparaît jamais.
+- **Dans le résumé** : petites nouvelles qui peuvent attendre.
+  Elles attendent le **Résumé d'automatisation**, une carte par jour qui liste ensemble tous les résultats accumulés.
+- **Vous interrompt** : vraies nouvelles, comme un échec, une décision que vous seul pouvez prendre ou quelque chose de public.
+  Il apparaît aussitôt sur sa propre carte.
+
+Le tri est un petit modèle de décision que vous pouvez activer dans **Réglages → Intelligence → Décisions**, sous **Trier les résultats d'automatisation**.
+Tant qu'il est désactivé ou ne peut pas répondre, les résultats attendent le résumé au lieu d'interrompre.
+Chaque correction que vous faites le calibre : sur une carte d'interruption, **Des résultats comme celui-ci peuvent attendre** et **Ne plus interrompre depuis cette automatisation** rendent les résultats futurs plus discrets, et dans le résumé, cocher une ligne enseigne que des résultats comme celui-là auraient dû interrompre.
+L'onglet **Historique** montre comment le résultat de chaque exécution a été trié.
 
 ## Notes {#notes}
 

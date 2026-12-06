@@ -15,6 +15,7 @@ import type { AppDatabase } from "../storage/db";
 import type { InboxStore } from "../storage/inboxStore";
 import { ScheduleStore } from "../storage/scheduleStore";
 import { UsageStore } from "../storage/usageStore";
+import { WakeTierStore } from "../storage/wakeTierStore";
 import type { TaskService } from "../tasks/taskService";
 import type { RepoRegistry } from "../workspace/repoRegistry";
 import { localTimeZone } from "./calendar";
@@ -24,6 +25,7 @@ import type { OfferAnswers } from "./offerAnswers";
 import { waitThroughAutomation } from "./putOffs";
 import { Scheduler, type SchedulerOptions } from "./scheduler";
 import { integrationEvents, withTaskEvents } from "./taskEvents";
+import { WakeRouting } from "./wakeRouting";
 
 /**
  * Home wiring for Automation (docs/automation.md): the one scheduler over
@@ -73,6 +75,19 @@ export function startHomeAutomation({
   offerAnswers?: Pick<OfferAnswers, "isDeclined">;
 }) {
   const scheduleStore = new ScheduleStore(db);
+  // Ambient automation's wake routing (docs/automation.md, "Wake tiers"):
+  // the sort of every handled run's outcome and the digest's flush.
+  const wakeRouting = new WakeRouting({
+    models: decisions,
+    store: new WakeTierStore(db),
+    cards: supervisor.cards.hostCards,
+    now,
+    ruleName: (scheduleId) => {
+      const record = scheduleStore.get(scheduleId);
+      return record ? record.name?.trim() || record.prompt.slice(0, 80) : undefined;
+    },
+  });
+  supervisor.hostOps.setWakeRouting(wakeRouting);
   // A reader over the usage ledger, whose one writer is `homeUsage`'s store.
   const usage = new UsageStore(db);
   // A rule with an Only if condition saved while the screen is off offers it (docs/automation.md, "Offering the screen").
@@ -99,6 +114,12 @@ export function startHomeAutomation({
     screen: eventScreen(decisions),
     heartbeat: (at) =>
       heartbeatBeat({ schedules: scheduleStore, usage, tasks, inbox, waits: supervisor.waits }, at),
+    wakeRouting: {
+      settled: (run, record, found) => wakeRouting.settled(run, record, found),
+      tick: (at) => wakeRouting.tick(at),
+      dropRule: (scheduleId) => wakeRouting.dropRule(scheduleId),
+      tierOf: (runId) => wakeRouting.tierOf(runId),
+    },
     enabled: (record) => void eventScreenOffer.offer(record),
     // A turn that handled several runs links each to its own rule's tasks (docs/automation.md, "Deliveries").
     startedBy: (taskId) => tasks.capture.automationStart(taskId),

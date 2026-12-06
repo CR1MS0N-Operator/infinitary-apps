@@ -432,6 +432,9 @@
     <string name="automationWaitsFor">仅当</string>
     <string name="automationWaitsForNote">你的大副只会处理符合此条件的事件。在设置中开启事件筛选时，明显不符合此条件的事件不会交给你的大副，但仍列在此自动化的记录中。</string>
     <string name="automationWaitsForPlaceholder">每个事件</string>
+    <string name="automationWakeDigest">已收入摘要</string>
+    <string name="automationWakeInterrupt">已打断你</string>
+    <string name="automationWakeSilent">已静默处理</string>
     <string name="batchesControlNotBatched">%1$s 不按批发送改动，所以什么也没做。</string>
     <string name="batchesControlStartEmpty">%1$s 现在没有可以放进一批的等待中的改动，所以没有开始新的一批。</string>
     <string name="batchesControlStartOpen">%2$s 已经有 %1$s 开着，所以没有开始新的一批。它结束后下一批才会开始。</string>
@@ -4519,6 +4522,11 @@
     <string name="settingsDecisionUseSavedResetReads">当工作在等待一个开启了“自动使用已保存的重置”的 Codex 账户时，它权衡是使用一次已保存的重置，还是等待额度恢复。它读取该账户的套餐、每项额度的剩余量和恢复时间、持有的已保存的重置次数，以及等待中的工作。</string>
     <string name="settingsDecisionUseTagsName">自动为任务添加标签</string>
     <string name="settingsDecisionUseTagsReads">有标签的项目中的每个新任务都会与这些标签对照，并获得符合的标签。它读取任务的标题、目标和你的原话、所属项目以及它所属的任务。</string>
+    <string name="settingsDecisionUseWakeTierChoice">没有变化的内容保持静默，小消息等待每日摘要，只有真正重要的消息才会打断你。你可以随时关闭此功能，结果将重新等待每日摘要。</string>
+    <string name="settingsDecisionUseWakeTierCost">每个以发现结束的自动化运行提出一个简短问题，15 秒内完成。当答案不明确或没有答案时，结果将等待每日摘要。</string>
+    <string name="settingsDecisionUseWakeTierName">分类自动化结果</string>
+    <string name="settingsDecisionUseWakeTierReads">当自动化的运行结束时，它会将结果分类为静默处理、收入每日摘要或立即打断你，并从你的每次纠正中学习。它会读取自动化的提示词、结果的结束语以及你之前的纠正。</string>
+    <string name="settingsDecisionUseWakeTierShared">自动化的名称和提示词、结果的结束语（其中可能引用邮件或网页内容）以及你之前的纠正会发送给负责决策的模型。</string>
     <string name="settingsDecisionsActions">决定模型操作</string>
     <string name="settingsDecisionsAnswerWith">用 %1$s 回答决定</string>
     <string name="settingsDecisionsAuto">自动 · 级别中最便宜的模型</string>
@@ -6830,6 +6838,26 @@
     <string name="viewWorkRemovalUnfinished">这台电脑暂时无法为 %1$s 运行工作：这里之前的一次移除还没有完成。</string>
     <string name="viewWorkTryAgain">重试</string>
     <string name="viewWorkTrying">正在重试</string>
+    <string name="wakeDigestAnythingElse">关于这些结果的其他补充</string>
+    <string name="wakeDigestGotIt">知道了</string>
+    <plurals name="wakeDigestIntro">
+        <item quantity="other">自上次摘要以来有 %1$s 条自动化结果。没有什么需要你立即处理。</item>
+    </plurals>
+    <string name="wakeDigestLouderLegend">这些结果中有应该立即打断你的吗？勾选它们，排序会学习。</string>
+    <string name="wakeDigestLouderOther">其他</string>
+    <plurals name="wakeDigestMoreRows">
+        <item quantity="other">还有 %1$s 条，在各自动化的历史记录中。</item>
+    </plurals>
+    <string name="wakeDigestRow">第 %1$s 行，%2$s</string>
+    <string name="wakeDigestTitle">自动化摘要</string>
+    <string name="wakeFallbackRuleName">某个自动化</string>
+    <string name="wakeInterruptDetails">这如何送达你</string>
+    <string name="wakeInterruptDetailsBody">一个小型模型将此结果判定为真正重要的消息。可以等待的结果进入每日摘要，没有变化的运行保持静默。你在此做出的每次纠正都会校准排序。</string>
+    <string name="wakeInterruptFound">你的自动化\"%1$s\"打断了你，因为它的运行发现：</string>
+    <string name="wakeInterruptGotIt">知道了</string>
+    <string name="wakeInterruptQuieter">这样的结果可以等待</string>
+    <string name="wakeInterruptSilence">不再因这个自动化打断我</string>
+    <string name="wakeInterruptTitle">%1$s：新消息</string>
     <string name="welcomeActivity">船员们在后台工作，并在这里汇报。</string>
     <string name="welcomeBack">上一步</string>
     <string name="welcomeBox">在这张卡片下方的消息框里，输入你想完成的事。</string>

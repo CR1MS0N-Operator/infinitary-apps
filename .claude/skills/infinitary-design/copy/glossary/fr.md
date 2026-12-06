@@ -62,6 +62,7 @@ A no-break space sits between a number and its unit or the percent sign ("1,6 Go
 | demo / recording | démo / enregistrement | Never "vidéo" or "clip". |
 | Devices | Appareils | |
 | Diagnostics (Sharing) | Diagnostics | The Sharing switch's name, kept as one word inside sentences. |
+| digest | le résumé | |
 | direction (a standing instruction in Knowledge) | consigne | Feminine; a standing instruction, never "direction". |
 | discard | abandonner | "Abandonnée", "Abandon impossible". |
 | Done / Got it (a note's button) | Terminé / Compris | |

@@ -44,5 +44,8 @@
   "automationStateFailing": "Сбои",
   "automationWaitsFor": "Только если",
   "automationWaitsForNote": "Ваш старпом реагирует только на события, которые этому соответствуют. Пока в Настройках включён отбор событий, событие, которое явно этому не соответствует, минует вашего старпома, но всё равно попадает в историю этой автоматизации.",
-  "automationWaitsForPlaceholder": "Любое событие"
+  "automationWaitsForPlaceholder": "Любое событие",
+  "automationWakeDigest": "В сводке",
+  "automationWakeInterrupt": "Прервало вас",
+  "automationWakeSilent": "Действовало молча"
 }

@@ -40,5 +40,8 @@
   "automationStateFailing": "En échec",
   "automationWaitsFor": "Seulement si",
   "automationWaitsForNote": "Votre second n’agit que sur les événements qui remplissent cette condition. Tant que le tri des événements est activé dans les Réglages, un événement qui ne remplit clairement pas cette condition ne passe pas par votre second et reste listé dans l’historique de cette automatisation.",
-  "automationWaitsForPlaceholder": "Chaque événement"
+  "automationWaitsForPlaceholder": "Chaque événement",
+  "automationWakeDigest": "Dans le résumé",
+  "automationWakeInterrupt": "Vous a interrompu",
+  "automationWakeSilent": "A agi en silence"
 }

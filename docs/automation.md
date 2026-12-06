@@ -383,6 +383,29 @@ A round files at most 8 rows this way (`WRITE_ASK_CAP`), a full card's worth, co
 A run's readers are the tasks the turn answering its wake filed or started, by the run their saved origin names (`SavedOrigin.run`), so a delivery handled after a newer run still counts as its own round, and trimming the rule's history never starts a new one.
 Only offers to start work have standing answers: the reader's writes and integration calls still wait for the captain's tick on its card.
 
+## Wake tiers
+
+Every handled run's outcome is sorted into one of three tiers (ambient automation, the moonshot plan's piece 3): act silently, batch into the digest, or interrupt now.
+`WakeRouting` (`src/core/orchestrator/wakeRouting.ts`) owns the sort, the surfacing and the corrections; `WakeTierStore` (`src/core/storage/wakeTierStore.ts`) is the one writer of `wake_outcomes` and `wake_corrections`.
+
+- When `Scheduler.noteDecision` settles a run as handled, the routing is told the run and the turn's closing words (`settled`).
+  A run that ended without closing words acts silently by construction: there is nothing to tell, its tier row reads `silent` with the `no-finding` reason, and no model is asked.
+- Every other outcome is one question to the wake-tier decision use (`wake-tier` in `src/shared/decisionUses.ts`, a `needs-ok` use since closing words can quote mail or web content anyone wrote; `WAKE_TIER_QUESTION` and `wakeTier` in `src/core/decisions/wakeTier.ts`).
+  Its facts are the rule's name and prompt, the outcome words, how much work the run already filed, and the captain's earlier corrections on the rule, oldest first.
+  Only the model's own answered tier can interrupt: a failure, an abstention, `unclear` and a switched-off use all take the quiet default, the digest, with the failure's machine word kept on the row.
+- The tier is recorded once per run in `wake_outcomes`; a restarted or duplicate sort never surfaces the same outcome twice.
+  A run row in History shows its tier once it is sorted.
+- **Silent** never surfaces.
+  **Interrupt** raises one host card per run (`wake-interrupt-<run id>`) naming the rule and what it found, with Got it beside two correction actions.
+  **Digest** waits: the minute tick flushes the waiting items once a day, at 7:00 in this computer's zone, into the one digest card `wake-digest`, revised in place on each flush; an item joins the first flush after it arrived, and flushed items never surface again.
+  A rule deleted with its history loses its corrections and its settled outcomes, but an outcome still waiting for the digest keeps its row so the batch it joined still surfaces it.
+
+The corrections are the calibration.
+The interrupt card's "Outcomes like this can wait" (`wake-quieter`, the run's id) and "Never interrupt from this automation" (`wake-silence-rule`, the rule's id), and the digest card's ticked rows (`wake-digest-answer` carrying the `louder` field's run numbers), each write one row to `wake_corrections`: which way outcomes like it should go, quieter or louder, with the outcome's words.
+They are facts the tier question reads back, never instructions the host follows; the decision model weighs them.
+Skipping the digest's ticks is the ordinary read, not a verdict that the rows were right, so an unticked row teaches nothing.
+The cards' words are the catalog's (`wake*.json`); the corrections themselves stay English, since they are served to the model.
+
 ## History and retention
 
 `schedule_runs` keeps each rule's settled runs - handled, cancelled or sent - for 30 days and at most 1,000 per rule; a delivery still waiting stays until it settles.

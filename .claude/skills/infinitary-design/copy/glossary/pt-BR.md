@@ -62,6 +62,7 @@ The plural forms are "one", "many" and "other"; "many" repeats the "other" wordi
 | demo / recording | demonstração / gravação | Never "vídeo" or "clipe". |
 | Devices | Dispositivos | |
 | Diagnostics (Sharing) | Diagnóstico | The Sharing switch's name, also inside sentences: "enquanto Diagnóstico estiver desligado". |
+| digest | o resumo | |
 | direction (a standing instruction in Knowledge) | diretriz | Feminine; "diretrizes" in the plural. |
 | discard | descartar | |
 | draft | rascunho | As in GitHub's Portuguese docs. |

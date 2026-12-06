@@ -62,6 +62,7 @@ Counts take a measure word after the number (3 个部分, 2 条消息, 1 张卡�
 | demo / its recording | 演示 / 录制内容 | Used instead of video, clip or GIF. |
 | Devices | 设备 | |
 | Diagnostics (Settings → Sharing) | 诊断 | |
+| digest | 摘要 | |
 | direction (a standing direction) | 指引 | Kept apart from 指示, which is the Instruction kind. |
 | discard | 丢弃 | |
 | Done / Got it | 完成 / 知道了 | |

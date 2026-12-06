@@ -5331,6 +5331,54 @@
       <string>لا يزال في %1$@ %3$ld إيداع أحدث، حتى %2$@.</string>
     </dict>
   </dict>
+  <key>wakeDigestIntro</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>نتيجة أتمتة واحدة منذ الملخص الأخير. لم يكن هناك ما يحتاجك فورًا.</string>
+      <key>other</key>
+      <string>%1$ld من نتائج الأتمتة منذ الملخص الأخير. لم يكن هناك ما يحتاجك فورًا.</string>
+      <key>zero</key>
+      <string>لا نتائج أتمتة منذ الملخص الأخير. لم يكن هناك ما يحتاجك فورًا.</string>
+      <key>two</key>
+      <string>نتيجتا أتمتة منذ الملخص الأخير. لم يكن هناك ما يحتاجك فورًا.</string>
+      <key>few</key>
+      <string>%1$ld نتائج أتمتة منذ الملخص الأخير. لم يكن هناك ما يحتاجك فورًا.</string>
+      <key>many</key>
+      <string>%1$ld نتيجة أتمتة منذ الملخص الأخير. لم يكن هناك ما يحتاجك فورًا.</string>
+    </dict>
+  </dict>
+  <key>wakeDigestMoreRows</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>وواحدة أخرى، في سجل كل أتمتة.</string>
+      <key>other</key>
+      <string>و%1$ld أخرى، في سجل كل أتمتة.</string>
+      <key>zero</key>
+      <string>ولا شيء أكثر، في سجل كل أتمتة.</string>
+      <key>two</key>
+      <string>واثنتان أخريان، في سجل كل أتمتة.</string>
+      <key>few</key>
+      <string>و%1$ld أخرى، في سجل كل أتمتة.</string>
+      <key>many</key>
+      <string>و%1$ld أخرى، في سجل كل أتمتة.</string>
+    </dict>
+  </dict>
   <key>wrappedRunUnit</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>

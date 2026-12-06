@@ -468,6 +468,9 @@
     <string name="automationWaitsFor">Только если</string>
     <string name="automationWaitsForNote">Ваш старпом реагирует только на события, которые этому соответствуют. Пока в Настройках включён отбор событий, событие, которое явно этому не соответствует, минует вашего старпома, но всё равно попадает в историю этой автоматизации.</string>
     <string name="automationWaitsForPlaceholder">Любое событие</string>
+    <string name="automationWakeDigest">В сводке</string>
+    <string name="automationWakeInterrupt">Прервало вас</string>
+    <string name="automationWakeSilent">Действовало молча</string>
     <string name="batchesControlNotBatched">%1$s: изменения не отправляются пакетами, поэтому ничего не сделано.</string>
     <string name="batchesControlStartEmpty">%1$s: в очереди нет изменений, которые сейчас могут войти в пакет, поэтому пакет не запущен.</string>
     <string name="batchesControlStartOpen">%2$s: пакет %1$s уже открыт, поэтому новый пакет не запущен. Следующий запустится, когда этот завершится.</string>
@@ -5017,6 +5020,11 @@
     <string name="settingsDecisionUseSavedResetReads">Когда работа ждёт аккаунт Codex, у которого включено «Использовать сохранённые сбросы самостоятельно», взвешивается, потратить ли один из его сохранённых сбросов или подождать, пока лимит восстановится. Читает тариф аккаунта, сколько осталось от каждого лимита и когда он восстановится, сколько у него сохранённых сбросов и какая работа ждёт.</string>
     <string name="settingsDecisionUseTagsName">Помечать задачи метками автоматически</string>
     <string name="settingsDecisionUseTagsReads">Каждая новая задача в проекте с метками сверяется с ними и получает подходящие. Читает название и цель задачи, ваши слова, её проект и задачу, частью которой она является.</string>
+    <string name="settingsDecisionUseWakeTierChoice">Ничего нового молчит, мелкие новости ждут ежедневной сводки, и только настоящие новости прерывают вас. Вы можете отключить это в любой момент, и результаты снова будут ждать сводки.</string>
+    <string name="settingsDecisionUseWakeTierCost">Один короткий вопрос на каждый запуск автоматизации, завершившийся находками, в пределах 15 секунд. Если ответ неясен или ответа нет, результат ждёт сводки.</string>
+    <string name="settingsDecisionUseWakeTierName">Сортировать результаты автоматизаций</string>
+    <string name="settingsDecisionUseWakeTierReads">Когда запуск автоматизации завершается, это сортирует результат на молчание, ежедневную сводку или немедленное прерывание, учась на каждой вашей поправке. Оно читает запрос автоматизации, заключительные слова результата и ваши прежние поправки.</string>
+    <string name="settingsDecisionUseWakeTierShared">Имя и запрос автоматизации, заключительные слова результата - в которых могут цитироваться письма или веб-содержимое - и ваши прежние поправки отправляются модели, отвечающей на решения.</string>
     <string name="settingsDecisionsActions">Действия модели решений</string>
     <string name="settingsDecisionsAnswerWith">Отвечать на решения моделью %1$s</string>
     <string name="settingsDecisionsAuto">авто · самая дешёвая из ваших моделей на уровнях</string>
@@ -7496,6 +7504,32 @@
     <string name="viewWorkRemovalUnfinished">Этот компьютер пока не может выполнять работу для компьютера %1$s: прежнее удаление здесь ещё не завершилось.</string>
     <string name="viewWorkTryAgain">Попробовать снова</string>
     <string name="viewWorkTrying">Повторная попытка</string>
+    <string name="wakeDigestAnythingElse">Что-то ещё об этих результатах</string>
+    <string name="wakeDigestGotIt">Понятно</string>
+    <plurals name="wakeDigestIntro">
+        <item quantity="one">Один результат автоматизации с прошней сводки. Ничего не требовало вас сразу.</item>
+        <item quantity="few">%1$s результата автоматизации с прошлой сводки. Ничего не требовало вас сразу.</item>
+        <item quantity="many">%1$s результатов автоматизации с прошлой сводки. Ничего не требовало вас сразу.</item>
+        <item quantity="other">%1$s результата автоматизации с прошлой сводки. Ничего не требовало вас сразу.</item>
+    </plurals>
+    <string name="wakeDigestLouderLegend">Что-то из этого должно было прервать вас? Отметьте; сортировка учится.</string>
+    <string name="wakeDigestLouderOther">Что-то ещё</string>
+    <plurals name="wakeDigestMoreRows">
+        <item quantity="one">И ещё один, в истории каждой автоматизации.</item>
+        <item quantity="few">И ещё %1$s, в истории каждой автоматизации.</item>
+        <item quantity="many">И ещё %1$s, в истории каждой автоматизации.</item>
+        <item quantity="other">И ещё %1$s, в истории каждой автоматизации.</item>
+    </plurals>
+    <string name="wakeDigestRow">Строка %1$s, %2$s</string>
+    <string name="wakeDigestTitle">Сводка автоматизаций</string>
+    <string name="wakeFallbackRuleName">Автоматизация</string>
+    <string name="wakeInterruptDetails">Как это дошло до вас</string>
+    <string name="wakeInterruptDetailsBody">Небольшая модель признала этот результат настоящей новостью. Результаты, которые могут подождать, ждут ежедневной сводки, а запуски без изменений молчат. Каждая ваша поправка здесь настраивает сортировку.</string>
+    <string name="wakeInterruptFound">Ваша автоматизация «%1$s» прервала вас, потому что её запуск нашёл:</string>
+    <string name="wakeInterruptGotIt">Понятно</string>
+    <string name="wakeInterruptQuieter">Такие результаты могут подождать</string>
+    <string name="wakeInterruptSilence">Никогда не прерывать из этой автоматизации</string>
+    <string name="wakeInterruptTitle">%1$s: новости</string>
     <string name="welcomeActivity">Члены экипажа работают в фоне и отчитываются здесь.</string>
     <string name="welcomeBack">Назад</string>
     <string name="welcomeBox">Напишите, что нужно сделать, в поле сообщения под этой карточкой.</string>

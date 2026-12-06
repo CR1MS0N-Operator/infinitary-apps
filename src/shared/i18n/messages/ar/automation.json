@@ -52,5 +52,8 @@
   "automationStateFailing": "تفشل",
   "automationWaitsFor": "فقط إذا",
   "automationWaitsForNote": "لا يتصرف نائب القبطان إلا في الأحداث التي تحقق هذا الشرط. ما دام فرز الأحداث مفعّلًا في الإعدادات، فإن الحدث الذي لا يحقق هذا الشرط بوضوح لا يصل إلى نائب القبطان ويبقى مدرجًا في سجل هذه الأتمتة.",
-  "automationWaitsForPlaceholder": "كل حدث"
+  "automationWaitsForPlaceholder": "كل حدث",
+  "automationWakeDigest": "في الملخص",
+  "automationWakeInterrupt": "قاطعك",
+  "automationWakeSilent": "تصرف بصمت"
 }

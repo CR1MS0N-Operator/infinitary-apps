@@ -1,0 +1,24 @@
+{
+  "wakeDigestAnythingElse": "关于这些结果的其他补充",
+  "wakeDigestGotIt": "知道了",
+  "wakeDigestIntro": {
+    "plural": "count",
+    "other": "自上次摘要以来有 {count} 条自动化结果。没有什么需要你立即处理。"
+  },
+  "wakeDigestLouderLegend": "这些结果中有应该立即打断你的吗？勾选它们，排序会学习。",
+  "wakeDigestLouderOther": "其他",
+  "wakeDigestMoreRows": {
+    "plural": "count",
+    "other": "还有 {count} 条，在各自动化的历史记录中。"
+  },
+  "wakeDigestRow": "第 {row} 行，{rule}",
+  "wakeDigestTitle": "自动化摘要",
+  "wakeFallbackRuleName": "某个自动化",
+  "wakeInterruptDetails": "这如何送达你",
+  "wakeInterruptDetailsBody": "一个小型模型将此结果判定为真正重要的消息。可以等待的结果进入每日摘要，没有变化的运行保持静默。你在此做出的每次纠正都会校准排序。",
+  "wakeInterruptFound": "你的自动化\"{rule}\"打断了你，因为它的运行发现：",
+  "wakeInterruptGotIt": "知道了",
+  "wakeInterruptQuieter": "这样的结果可以等待",
+  "wakeInterruptSilence": "不再因这个自动化打断我",
+  "wakeInterruptTitle": "{rule}：新消息"
+}

@@ -28718,7 +28718,10 @@
                               "secrets-keep",
                               "turn-on-event-screen",
                               "secrets-bring",
-                              "answer-run-card"
+                              "answer-run-card",
+                              "wake-quieter",
+                              "wake-silence-rule",
+                              "wake-digest-answer"
                             ]
                           },
                           "arg": {
@@ -30311,7 +30314,10 @@
                                 "secrets-keep",
                                 "turn-on-event-screen",
                                 "secrets-bring",
-                                "answer-run-card"
+                                "answer-run-card",
+                                "wake-quieter",
+                                "wake-silence-rule",
+                                "wake-digest-answer"
                               ]
                             },
                             "arg": {
@@ -112048,6 +112054,14 @@
             "found": {
               "type": "string"
             },
+            "wakeTier": {
+              "type": "string",
+              "enum": [
+                "silent",
+                "digest",
+                "interrupt"
+              ]
+            },
             "sourceCommit": {
               "type": "string"
             }
@@ -122360,7 +122374,10 @@
                                     "secrets-keep",
                                     "turn-on-event-screen",
                                     "secrets-bring",
-                                    "answer-run-card"
+                                    "answer-run-card",
+                                    "wake-quieter",
+                                    "wake-silence-rule",
+                                    "wake-digest-answer"
                                   ]
                                 },
                                 "arg": {
@@ -141098,7 +141115,10 @@
                               "secrets-keep",
                               "turn-on-event-screen",
                               "secrets-bring",
-                              "answer-run-card"
+                              "answer-run-card",
+                              "wake-quieter",
+                              "wake-silence-rule",
+                              "wake-digest-answer"
                             ]
                           },
                           "arg": {

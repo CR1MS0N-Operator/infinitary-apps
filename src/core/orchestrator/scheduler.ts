@@ -215,6 +215,18 @@ export type SchedulerOptions = {
    * Absent, that rule never runs.
    */
   heartbeat?: (now: number) => HeartbeatBeat | undefined;
+  /**
+   * Ambient automation's wake routing (docs/automation.md, "Wake tiers"):
+   * told each handled run with what the turn found, so the outcome sorts
+   * into act-silently, the digest or interrupt-now. Absent, outcomes are
+   * not tiered. `tick` carries the minute clock for the digest's flush.
+   */
+  wakeRouting?: {
+    settled(run: RecordedRun, record: ScheduleRecord | undefined, found: string | undefined): void;
+    tick(now: number): void;
+    dropRule(scheduleId: string): void;
+    tierOf?(runId: number): { tier: "silent" | "digest" | "interrupt" } | undefined;
+  };
   /** A repository by id, for the wake of a rule its project file declares. */
   repositoryOf?: (repoId: string) => { name: string } | undefined;
   /**
@@ -380,6 +392,7 @@ export class Scheduler {
     this.reconcile(now);
     this.retire();
     this.ticks += 1;
+    this.options.wakeRouting?.tick(now);
     for (const id of this.failedLooks.keys())
       if (!this.options.store.get(id)) this.failedLooks.delete(id);
     // One reading of what is connected for every rule's find and look:
@@ -1001,6 +1014,12 @@ export class Scheduler {
         cards: record.disposition.cards,
         ...(found ? { found } : {}),
       });
+      // The wake tiers sort what the run found once it settled (docs/automation.md, "Wake tiers").
+      this.options.wakeRouting?.settled(
+        { ...run, tasks: tasksOf(run), cards: record.disposition.cards },
+        this.options.store.get(run.scheduleId),
+        found,
+      );
       const spec = this.options.store.get(run.scheduleId)?.spec;
       const carried = (run.events ?? []).filter((event) => !event.screened);
       if (spec?.kind === "event" && carried.length)
@@ -1025,6 +1044,7 @@ export class Scheduler {
         continue;
       }
       this.options.store.delete(record.id);
+      this.options.wakeRouting?.dropRule(record.id);
       this.options.broadcastEvent({
         type: "firstmate_note",
         text: `Automation finished and removed - ${label(record)}`,
@@ -1356,7 +1376,11 @@ export class Scheduler {
    */
   history(id: string): RunView[] {
     const inbox = this.options.inbox;
-    return this.options.store.runs(id).map((run) => runView(run, inbox));
+    return this.options.store.runs(id).map((run) => {
+      const view = runView(run, inbox);
+      const tier = this.options.wakeRouting?.tierOf?.(run.id)?.tier;
+      return tier ? { ...view, wakeTier: tier } : view;
+    });
   }
 
   /**
@@ -1383,6 +1407,7 @@ export class Scheduler {
       );
     }
     this.options.store.delete(id);
+    this.options.wakeRouting?.dropRule(id);
     this.announce(automationWords.cancelled(record.prompt), options);
     this.options.removed?.(record);
     return true;

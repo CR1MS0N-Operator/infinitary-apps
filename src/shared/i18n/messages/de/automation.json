@@ -36,5 +36,8 @@
   "automationStateFailing": "Schlägt fehl",
   "automationWaitsFor": "Nur wenn",
   "automationWaitsForNote": "Dein erster Offizier handelt nur bei Ereignissen, die dies erfüllen. Solange die Ereignisprüfung in den Einstellungen an ist, überspringt ein Ereignis, das dies eindeutig nicht erfüllt, deinen ersten Offizier und steht weiter im Verlauf dieser Automatisierung.",
-  "automationWaitsForPlaceholder": "Jedes Ereignis"
+  "automationWaitsForPlaceholder": "Jedes Ereignis",
+  "automationWakeDigest": "In der Zusammenfassung",
+  "automationWakeInterrupt": "Hat Sie unterbrochen",
+  "automationWakeSilent": "Hat lautlos gehandelt"
 }

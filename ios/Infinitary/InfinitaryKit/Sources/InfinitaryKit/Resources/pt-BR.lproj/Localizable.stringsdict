@@ -3999,6 +3999,42 @@
       <string>O %1$@ ainda tem %3$ld commits mais recentes, até %2$@.</string>
     </dict>
   </dict>
+  <key>wakeDigestIntro</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>Um resultado de automação desde o último resumo. Nada precisava de você imediatamente.</string>
+      <key>other</key>
+      <string>%1$ld resultados de automação desde o último resumo. Nada precisava de você imediatamente.</string>
+      <key>many</key>
+      <string>%1$ld resultados de automação desde o último resumo. Nada precisava de você imediatamente.</string>
+    </dict>
+  </dict>
+  <key>wakeDigestMoreRows</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>E mais um, no histórico de cada automação.</string>
+      <key>other</key>
+      <string>E mais %1$ld, no histórico de cada automação.</string>
+      <key>many</key>
+      <string>E mais %1$ld, no histórico de cada automação.</string>
+    </dict>
+  </dict>
   <key>wrappedRunUnit</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>

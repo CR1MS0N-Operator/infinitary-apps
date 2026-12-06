@@ -32,5 +32,8 @@
   "automationStateFailing": "Đang thất bại",
   "automationWaitsFor": "Chỉ khi",
   "automationWaitsForNote": "Thuyền phó của bạn chỉ xử lý các sự kiện đáp ứng điều kiện này. Khi bộ lọc sự kiện đang bật trong Cài đặt, sự kiện rõ ràng không đáp ứng sẽ bỏ qua thuyền phó của bạn nhưng vẫn được liệt kê trong lịch sử của tự động hóa này.",
-  "automationWaitsForPlaceholder": "Mọi sự kiện"
+  "automationWaitsForPlaceholder": "Mọi sự kiện",
+  "automationWakeDigest": "Trong bản tổng hợp",
+  "automationWakeInterrupt": "Đã ngắt bạn",
+  "automationWakeSilent": "Đã hành động im lặng"
 }

@@ -1,0 +1,26 @@
+{
+  "wakeDigestAnythingElse": "Sonstiges zu diesen Ergebnissen",
+  "wakeDigestGotIt": "Verstanden",
+  "wakeDigestIntro": {
+    "plural": "count",
+    "one": "Ein Automatisierungsergebnis seit der letzten Zusammenfassung. Nichts brauchte Sie sofort.",
+    "other": "{count} Automatisierungsergebnisse seit der letzten Zusammenfassung. Nichts brauchte Sie sofort."
+  },
+  "wakeDigestLouderLegend": "Hätte eines davon Sie unterbrechen sollen? Haken Sie es an; die Sortierung lernt.",
+  "wakeDigestLouderOther": "Etwas anderes",
+  "wakeDigestMoreRows": {
+    "plural": "count",
+    "one": "Und eines mehr, im Verlauf jeder Automatisierung.",
+    "other": "Und {count} mehr, im Verlauf jeder Automatisierung."
+  },
+  "wakeDigestRow": "Zeile {row}, {rule}",
+  "wakeDigestTitle": "Automatisierungs-Zusammenfassung",
+  "wakeFallbackRuleName": "Eine Automatisierung",
+  "wakeInterruptDetails": "Wie Sie das erreicht",
+  "wakeInterruptDetailsBody": "Ein kleines Modell hat dieses Ergebnis als wirkliche Neuigkeit sortiert. Ergebnisse, die warten können, wandern in die tägliche Zusammenfassung, und Läufe ohne Änderung bleiben lautlos. Jede Korrektur hier kalibriert die Sortierung.",
+  "wakeInterruptFound": "Ihre Automatisierung \"{rule}\" hat Sie unterbrochen, weil ihr Lauf Folgendes fand:",
+  "wakeInterruptGotIt": "Verstanden",
+  "wakeInterruptQuieter": "Ergebnisse wie dieses können warten",
+  "wakeInterruptSilence": "Von dieser Automatisierung nicht mehr unterbrechen",
+  "wakeInterruptTitle": "{rule}: Neuigkeit"
+}

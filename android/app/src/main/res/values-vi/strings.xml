@@ -432,6 +432,9 @@
     <string name="automationWaitsFor">Chỉ khi</string>
     <string name="automationWaitsForNote">Thuyền phó của bạn chỉ xử lý các sự kiện đáp ứng điều kiện này. Khi bộ lọc sự kiện đang bật trong Cài đặt, sự kiện rõ ràng không đáp ứng sẽ bỏ qua thuyền phó của bạn nhưng vẫn được liệt kê trong lịch sử của tự động hóa này.</string>
     <string name="automationWaitsForPlaceholder">Mọi sự kiện</string>
+    <string name="automationWakeDigest">Trong bản tổng hợp</string>
+    <string name="automationWakeInterrupt">Đã ngắt bạn</string>
+    <string name="automationWakeSilent">Đã hành động im lặng</string>
     <string name="batchesControlNotBatched">%1$s không gửi thay đổi theo lô nên không có gì được thực hiện.</string>
     <string name="batchesControlStartEmpty">%1$s không có thay đổi nào trong hàng chờ có thể vào lô lúc này nên không có lô nào khởi chạy.</string>
     <string name="batchesControlStartOpen">%2$s đã có %1$s đang mở nên không có lô mới nào khởi chạy. Lô tiếp theo sẽ bắt đầu sau khi lô này kết thúc.</string>
@@ -4519,6 +4522,11 @@
     <string name="settingsDecisionUseSavedResetReads">Khi công việc đang chờ trên một tài khoản Codex có bật Tự dùng lượt đặt lại đã lưu, tính năng này cân nhắc giữa việc dùng một lượt đặt lại đã lưu với việc chờ hạn mức được làm mới. Nó đọc gói của tài khoản, lượng hạn mức còn lại và thời điểm làm mới, số lượt đặt lại đã lưu hiện có và công việc nào đang chờ.</string>
     <string name="settingsDecisionUseTagsName">Tự động gắn nhãn tác vụ</string>
     <string name="settingsDecisionUseTagsReads">Mỗi tác vụ mới trong dự án có nhãn sẽ được đối chiếu với các nhãn đó và gắn những nhãn phù hợp. Nó đọc tiêu đề, mục tiêu và lời của bạn, dự án của tác vụ và tác vụ cha của nó.</string>
+    <string name="settingsDecisionUseWakeTierChoice">Kết quả không có gì mới sẽ im lặng, tin nhỏ chờ bản tổng hợp hằng ngày, và chỉ tin thật sự mới ngắt bạn. Bạn có thể tắt bất cứ lúc nào và các kết quả sẽ lại chờ bản tổng hợp.</string>
+    <string name="settingsDecisionUseWakeTierCost">Một câu hỏi ngắn cho mỗi lần tự động hóa chạy mà kết thúc có phát hiện, trong vòng 15 giây. Khi câu trả lời không rõ hoặc không có câu trả lời, kết quả sẽ chờ bản tổng hợp.</string>
+    <string name="settingsDecisionUseWakeTierName">Sắp xếp kết quả tự động hóa</string>
+    <string name="settingsDecisionUseWakeTierReads">Khi một lần chạy tự động hóa kết thúc, tính năng này xếp kết quả vào nhóm im lặng, bản tổng hợp hằng ngày hoặc ngắt bạn ngay, học từ mỗi chỉnh sửa bạn làm. Nó đọc câu lệnh của tự động hóa, lời kết thúc của kết quả và các chỉnh sửa trước đó của bạn.</string>
+    <string name="settingsDecisionUseWakeTierShared">Tên và câu lệnh của tự động hóa, lời kết thúc của kết quả - có thể trích từ email hoặc nội dung web - và các chỉnh sửa trước đó của bạn sẽ được gửi tới mô hình trả lời quyết định.</string>
     <string name="settingsDecisionsActions">Thao tác với mô hình quyết định</string>
     <string name="settingsDecisionsAnswerWith">Trả lời quyết định bằng %1$s</string>
     <string name="settingsDecisionsAuto">tự động · mô hình rẻ nhất trong các mức của bạn</string>
@@ -6830,6 +6838,26 @@
     <string name="viewWorkRemovalUnfinished">Máy tính này chưa thể chạy công việc cho %1$s: một lần gỡ bỏ trước đó ở đây vẫn chưa hoàn tất.</string>
     <string name="viewWorkTryAgain">Thử lại</string>
     <string name="viewWorkTrying">Đang thử lại</string>
+    <string name="wakeDigestAnythingElse">Điều gì khác về các kết quả này</string>
+    <string name="wakeDigestGotIt">Đã hiểu</string>
+    <plurals name="wakeDigestIntro">
+        <item quantity="other">%1$s kết quả tự động hóa kể từ bản tổng hợp trước. Không có gì cần bạn ngay lúc này.</item>
+    </plurals>
+    <string name="wakeDigestLouderLegend">Có kết quả nào trong số này lẽ ra phải ngắt bạn? Hãy đánh dấu; cách sắp xếp sẽ học.</string>
+    <string name="wakeDigestLouderOther">Điều gì khác</string>
+    <plurals name="wakeDigestMoreRows">
+        <item quantity="other">Và %1$s cái nữa, trong lịch sử của mỗi tự động hóa.</item>
+    </plurals>
+    <string name="wakeDigestRow">Dòng %1$s, %2$s</string>
+    <string name="wakeDigestTitle">Tổng hợp tự động hóa</string>
+    <string name="wakeFallbackRuleName">Một tự động hóa</string>
+    <string name="wakeInterruptDetails">Cách điều này đến với bạn</string>
+    <string name="wakeInterruptDetailsBody">Một mô hình nhỏ đã xếp kết quả này là tin thật sự. Những kết quả chờ được sẽ đợi bản tổng hợp hằng ngày, và những lần chạy không thay đổi gì sẽ im lặng. Mỗi chỉnh sửa bạn làm ở đây sẽ hiệu chỉnh cách sắp xếp.</string>
+    <string name="wakeInterruptFound">Tự động hóa \"%1$s\" của bạn đã ngắt bạn vì lần chạy của nó tìm thấy:</string>
+    <string name="wakeInterruptGotIt">Đã hiểu</string>
+    <string name="wakeInterruptQuieter">Những kết quả như thế này có thể chờ</string>
+    <string name="wakeInterruptSilence">Không bao giờ ngắt từ tự động hóa này</string>
+    <string name="wakeInterruptTitle">%1$s: tin mới</string>
     <string name="welcomeActivity">Các thủy thủ làm việc ở chế độ nền và báo cáo tại đây.</string>
     <string name="welcomeBack">Quay lại</string>
     <string name="welcomeBox">Nhập việc bạn muốn làm vào ô tin nhắn bên dưới thẻ này.</string>

@@ -456,6 +456,9 @@
     <string name="automationWaitsFor">Seulement si</string>
     <string name="automationWaitsForNote">Votre second n’agit que sur les événements qui remplissent cette condition. Tant que le tri des événements est activé dans les Réglages, un événement qui ne remplit clairement pas cette condition ne passe pas par votre second et reste listé dans l’historique de cette automatisation.</string>
     <string name="automationWaitsForPlaceholder">Chaque événement</string>
+    <string name="automationWakeDigest">Dans le résumé</string>
+    <string name="automationWakeInterrupt">Vous a interrompu</string>
+    <string name="automationWakeSilent">A agi en silence</string>
     <string name="batchesControlNotBatched">%1$s n’envoie pas ses modifications par lots, donc rien n’a été fait.</string>
     <string name="batchesControlStartEmpty">%1$s n’a aucune modification en attente qui puisse entrer dans un lot maintenant, donc aucun lot n’a démarré.</string>
     <string name="batchesControlStartOpen">%2$s a déjà %1$s ouvert, donc aucun nouveau lot n’a démarré. Le suivant démarre une fois celui-ci terminé.</string>
@@ -4851,6 +4854,11 @@
     <string name="settingsDecisionUseSavedResetReads">Quand du travail attend un compte Codex dont « Utiliser les réinitialisations enregistrées d’office » est activé, il compare l’utilisation d’une de ses réinitialisations enregistrées avec l’attente du renouvellement de l’allocation. Il lit le forfait du compte, ce qui reste de chaque allocation et quand elle se renouvelle, combien de réinitialisations enregistrées il détient et quel travail attend.</string>
     <string name="settingsDecisionUseTagsName">Étiqueter les tâches automatiquement</string>
     <string name="settingsDecisionUseTagsReads">Chaque nouvelle tâche d\'un projet doté d\'étiquettes est comparée à ces étiquettes et reçoit celles qui lui correspondent. Elle lit le titre, l\'objectif et vos mots de la tâche, son projet et la tâche dont elle fait partie.</string>
+    <string name="settingsDecisionUseWakeTierChoice">Ce qui n\'a pas changé reste silencieux, les petites nouvelles attendent le résumé quotidien et seules les vraies nouvelles vous interrompent. Désactivez à tout moment et les résultats attendront à nouveau le résumé.</string>
+    <string name="settingsDecisionUseWakeTierCost">Une courte question par exécution d\'automatisation qui se termine avec des résultats, en moins de 15 secondes. Si la réponse est incertaine ou absente, le résultat attend le résumé.</string>
+    <string name="settingsDecisionUseWakeTierName">Trier les résultats d\'automatisation</string>
+    <string name="settingsDecisionUseWakeTierReads">À la fin d\'une exécution d\'automatisation, le résultat est trié entre agir en silence, rejoindre le résumé quotidien ou vous interrompre, en apprenant de chacune de vos corrections. Lit le prompt de l\'automatisation, les mots de conclusion du résultat et vos corrections passées.</string>
+    <string name="settingsDecisionUseWakeTierShared">Le nom et le prompt de l\'automatisation, les mots de conclusion du résultat (qui peuvent citer des courriels ou du contenu web) et vos corrections passées sont envoyés au modèle qui répond aux décisions.</string>
     <string name="settingsDecisionsActions">Actions du modèle de décision</string>
     <string name="settingsDecisionsAnswerWith">Répondre aux décisions avec %1$s</string>
     <string name="settingsDecisionsAuto">automatique · votre modèle le moins cher placé dans un niveau</string>
@@ -7274,6 +7282,30 @@
     <string name="viewWorkRemovalUnfinished">Cet ordinateur ne peut pas encore faire de travail pour %1$s : un retrait précédent ici n’est pas terminé.</string>
     <string name="viewWorkTryAgain">Réessayer</string>
     <string name="viewWorkTrying">Nouvel essai</string>
+    <string name="wakeDigestAnythingElse">Autre chose à propos de ces résultats</string>
+    <string name="wakeDigestGotIt">Compris</string>
+    <plurals name="wakeDigestIntro">
+        <item quantity="one">Un résultat d\'automatisation depuis le dernier résumé. Rien n\'exigeait votre attention immédiate.</item>
+        <item quantity="other">%1$s résultats d\'automatisation depuis le dernier résumé. Rien n\'exigeait votre attention immédiate.</item>
+        <item quantity="many">%1$s résultats d\'automatisation depuis le dernier résumé. Rien n\'exigeait votre attention immédiate.</item>
+    </plurals>
+    <string name="wakeDigestLouderLegend">L\'un de ces résultats aurait-il dû vous interrompre ? Cochez-les ; le tri apprend.</string>
+    <string name="wakeDigestLouderOther">Autre chose</string>
+    <plurals name="wakeDigestMoreRows">
+        <item quantity="one">Et un de plus, dans l\'historique de chaque automatisation.</item>
+        <item quantity="other">Et %1$s de plus, dans l\'historique de chaque automatisation.</item>
+        <item quantity="many">Et %1$s de plus, dans l\'historique de chaque automatisation.</item>
+    </plurals>
+    <string name="wakeDigestRow">Ligne %1$s, %2$s</string>
+    <string name="wakeDigestTitle">Résumé d\'automatisation</string>
+    <string name="wakeFallbackRuleName">Une automatisation</string>
+    <string name="wakeInterruptDetails">Comment cela vous parvient</string>
+    <string name="wakeInterruptDetailsBody">Un petit modèle a classé ce résultat comme une vraie nouvelle. Les résultats qui peuvent attendre rejoignent le résumé quotidien, et les exécutions sans changement restent silencieuses. Chaque correction que vous faites ici calibre le tri.</string>
+    <string name="wakeInterruptFound">Votre automatisation \"%1$s\" vous a interrompu parce que son exécution a trouvé :</string>
+    <string name="wakeInterruptGotIt">Compris</string>
+    <string name="wakeInterruptQuieter">Des résultats comme celui-ci peuvent attendre</string>
+    <string name="wakeInterruptSilence">Ne plus interrompre depuis cette automatisation</string>
+    <string name="wakeInterruptTitle">%1$s : nouvelle</string>
     <string name="welcomeActivity">Les équipiers travaillent en arrière-plan et font leur rapport ici.</string>
     <string name="welcomeBack">Retour</string>
     <string name="welcomeBox">Tapez ce que vous voulez faire faire dans la zone de message sous cette carte.</string>

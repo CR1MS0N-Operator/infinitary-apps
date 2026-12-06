@@ -68,6 +68,7 @@ A number placeholder sits directly against its counter with no space (「{count}
 | Devices | デバイス | Settings section name. |
 | Diagnostics (Settings → Sharing) | 診断 | |
 | Dictation | 音声入力 | macOS Japanese names the feature 音声入力. |
+| digest | ダイジェスト | |
 | direction (a standing direction) | 方針 | Kept apart from 指示, which is the Instruction kind. |
 | discard | 破棄 | Standard for dropping unsaved work. |
 | Done / Got it | 完了 / 了解 | Note card buttons, quoted as 「完了」 and 「了解」 in sentences. |

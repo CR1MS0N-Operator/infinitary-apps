@@ -60,6 +60,7 @@ Words the person meets on GitHub follow what Taiwan's developers and Microsoft's
 | default (a card question's option a skip sends) | 預設 | The option a skipped card question sends. |
 | Devices | 裝置 | Taiwan writes 裝置, not 設備. |
 | Diagnostics (Settings → Sharing) | 診斷 | |
+| digest | 摘要 | |
 | direction (a standing direction) | 指引 | Kept apart from 指示, which is the Instruction kind. |
 | discard | 捨棄 | Standard in Taiwan software. |
 | Done / Got it | 完成 / 知道了 | The note's two buttons. |

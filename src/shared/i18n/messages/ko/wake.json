@@ -1,0 +1,24 @@
+{
+  "wakeDigestAnythingElse": "이 결과들에 대한 기타 의견",
+  "wakeDigestGotIt": "확인했어요",
+  "wakeDigestIntro": {
+    "plural": "count",
+    "other": "지난 다이제스트 이후 자동화 결과가 {count}개 있습니다. 바로 필요한 것은 없었습니다."
+  },
+  "wakeDigestLouderLegend": "이 중 즉시 알렸어야 할 것이 있나요? 선택하면 분류가 배웁니다.",
+  "wakeDigestLouderOther": "기타",
+  "wakeDigestMoreRows": {
+    "plural": "count",
+    "other": "각 자동화 기록에 {count}개가 더 있습니다."
+  },
+  "wakeDigestRow": "{row}행, {rule}",
+  "wakeDigestTitle": "자동화 다이제스트",
+  "wakeFallbackRuleName": "어떤 자동화",
+  "wakeInterruptDetails": "이것이 어떻게 전달되는지",
+  "wakeInterruptDetailsBody": "작은 모델이 이 결과를 중요한 소식으로 분류했습니다. 기다릴 수 있는 결과는 매일 다이제스트에 모이고, 변화가 없는 실행은 조용히 유지됩니다. 여기서 수정할 때마다 분류가 조정됩니다.",
+  "wakeInterruptFound": "자동화 \"{rule}\"의 실행이 다음을 발견하여 알립니다:",
+  "wakeInterruptGotIt": "확인했어요",
+  "wakeInterruptQuieter": "이런 결과는 기다릴 수 있어요",
+  "wakeInterruptSilence": "이 자동화로는 알리지 않기",
+  "wakeInterruptTitle": "{rule}: 새 소식"
+}

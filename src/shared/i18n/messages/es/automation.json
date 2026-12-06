@@ -40,5 +40,8 @@
   "automationStateFailing": "Con fallos",
   "automationWaitsFor": "Solo si",
   "automationWaitsForNote": "Tu primer oficial solo actúa ante los eventos que cumplen esto. Mientras el filtro de eventos esté activado en Configuración, un evento que claramente no cumple esto no llega a tu primer oficial y sigue en el historial de esta automatización.",
-  "automationWaitsForPlaceholder": "Cada evento"
+  "automationWaitsForPlaceholder": "Cada evento",
+  "automationWakeDigest": "En el resumen",
+  "automationWakeInterrupt": "Te interrumpió",
+  "automationWakeSilent": "Actuó en silencio"
 }

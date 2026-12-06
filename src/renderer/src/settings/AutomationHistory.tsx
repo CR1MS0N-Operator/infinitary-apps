@@ -98,6 +98,15 @@ function HistoryRow({
         ) : (
           note && <div style={{ color: "var(--fg-2)" }}>{note}</div>
         )}
+        {run.wakeTier && (
+          <div data-automation-run-tier>
+            {run.wakeTier === "interrupt"
+              ? m.automationWakeInterrupt()
+              : run.wakeTier === "digest"
+                ? m.automationWakeDigest()
+                : m.automationWakeSilent()}
+          </div>
+        )}
         {(run.tasks.length > 0 || run.cards.length > 0) && (
           <div
             data-automation-run-work
