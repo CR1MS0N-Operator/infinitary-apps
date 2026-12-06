@@ -22,6 +22,17 @@
   "recordAgeShortHours": "{hours} h",
   "recordAgeShortMinutes": "{minutes} min",
   "recordAgeShortNow": "maintenant",
+  "recordCapabilitiesChanged": {
+    "plural": "count",
+    "one": "modifié {count} fois depuis",
+    "many": "modifié {count} fois depuis",
+    "other": "modifié {count} fois depuis"
+  },
+  "recordCapabilitiesGroups": "groupes d’outils : {names}",
+  "recordCapabilitiesIntegrations": "connexions : {names}",
+  "recordCapabilitiesNone": "Rien d’autre que les outils toujours actifs",
+  "recordCapabilitiesSkills": "compétences : {names}",
+  "recordCapabilitiesWhy": "raison : {why}",
   "recordCardClosed": "Fermée",
   "recordCardDecision": "Décision",
   "recordCardNote": "Note",
@@ -40,6 +51,7 @@
   "recordDropReviewStale": "Cette tâche a changé. Regardez-la de nouveau avant de l’écarter.",
   "recordDropTask": "Écarter la tâche",
   "recordFactBranch": "Branche",
+  "recordFactCapabilities": "Capacités",
   "recordFactCare": "Soin",
   "recordFactComputerChoice": "Choix de l’ordinateur",
   "recordFactCrewmate": "Équipier",
@@ -73,6 +85,7 @@
   "recordModeLocalOnly": "Fusion locale, sans demande de tirage",
   "recordModeQueuePr": "En demande de tirage groupée, avec vos autres modifications approuvées",
   "recordMoreBranch": "branche",
+  "recordMoreCapabilities": "capacités",
   "recordMoreComputerChoice": "le choix de l’ordinateur",
   "recordMoreDelivery": "livraison",
   "recordMoreKnowledge": {

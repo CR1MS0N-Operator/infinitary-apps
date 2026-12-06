@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { capabilitiesSchema } from "./capabilities";
 import { crewSpeedSchema } from "./crewSpeed";
 import { folderNoticedSchema, folderRefreshCauseSchema } from "./folderRefresh";
 import {
@@ -338,6 +339,28 @@ export const workShapeSchema = z.object({
    */
   side_effect_tag: z.string().optional(),
   /**
+   * The capability set the first mate declared for this task's crewmate
+   * (INA2-12's plan, approved): which skills, tool groups and integration
+   * connections its session opens with, zero by default. Absent on every
+   * row shaped before it, which sessions read as unfiltered - the shape
+   * those tasks were commissioned under. `served` keeps each set as it was
+   * resolved and stamped when a session opened, for the Info tab.
+   */
+  capabilities: capabilitiesSchema
+    .extend({
+      served: z
+        .array(
+          capabilitiesSchema.extend({
+            at: z.number(),
+            /** Legacy: the task predates capabilities and opens unfiltered. */
+            legacy: z.literal(true).optional(),
+          }),
+        )
+        .max(64)
+        .optional(),
+    })
+    .optional(),
+  /**
    * The approved version of an earlier part this task's working copy
    * started on (`start_at_approval`): that task, its pushed branch and the
    * approved commit, written by the host at the start. The brief, the
@@ -629,6 +652,7 @@ export const workShapeAskSchema = workShapeSchema
     side_effect_tag: true,
     branch: true,
     program: true,
+    capabilities: true,
   })
   .extend({
     kind: workKindSchema.exclude(["review"]).optional(),

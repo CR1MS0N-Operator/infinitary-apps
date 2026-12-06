@@ -182,6 +182,7 @@ export function firstmateTaskTools(host: FirstmateTaskToolsHost): TaskToolsDeleg
             tookEffect(record.id);
             return answer.text;
           }
+          const beforeCapabilities = record.shape?.capabilities;
           const beforePolicies = input.policies
             ? effectiveTaskPolicies(
                 record,
@@ -282,6 +283,7 @@ export function firstmateTaskTools(host: FirstmateTaskToolsHost): TaskToolsDeleg
             ...(input.moment !== undefined ? { moment: input.moment } : {}),
             ...(input.momentTag !== undefined ? { momentTag: input.momentTag } : {}),
             ...(input.internalStep !== undefined ? { internalStep: input.internalStep } : {}),
+            ...(input.capabilities !== undefined ? { capabilities: input.capabilities } : {}),
             ...(input.speed !== undefined ? { speed: input.speed } : {}),
             ...(input.model !== undefined && !moveTo ? { model: input.model } : {}),
             ...(input.reasoning !== undefined ? { reasoning: input.reasoning } : {}),
@@ -412,6 +414,10 @@ export function firstmateTaskTools(host: FirstmateTaskToolsHost): TaskToolsDeleg
           const policyNote = input.policies
             ? supervisor.policiesChanged(record.id, input.policies, beforePolicies)
             : "";
+          // A replaced set reaches a crewmate already at work: live on Pi,
+          // renewed on Claude and Antigravity (INA2-12's plan).
+          if (input.capabilities !== undefined)
+            supervisor.capabilityCorrections.changed(record.id, beforeCapabilities);
           // A task under another parent or in another project, or told
           // where it runs, goes there.
           if (runsOn !== undefined || input.parent !== undefined || input.project !== undefined)

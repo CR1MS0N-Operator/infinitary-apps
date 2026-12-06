@@ -388,6 +388,32 @@ export function updateTaskFields(
       (update.shape ?? record.shape)?.side_effect_tag
     )
       update.shape = withShapeKey(update.shape ?? record.shape, "side_effect_tag", undefined);
+    if (patch.capabilities !== undefined) {
+      // Replace semantics (INA2-12's plan): the declared set becomes exactly
+      // this, on open work before or after start. The `served` history is
+      // the host's own and is never replaced by the declaration.
+      const current = update.shape ?? record.shape;
+      const declared = patch.capabilities;
+      const before = current?.capabilities;
+      const same =
+        JSON.stringify({ ...declared, served: undefined }) ===
+        JSON.stringify({ ...(before ?? {}), served: undefined });
+      if (!same) {
+        update.shape = withShapeKey(update.shape ?? record.shape, "capabilities", {
+          ...declared,
+          ...(before?.served ? { served: before.served } : {}),
+        } as typeof before);
+        const groups = declared.tool_groups?.length ? declared.tool_groups.join(", ") : "none";
+        const skills = declared.skills?.length ? declared.skills.join(", ") : "none";
+        const connections = declared.integrations?.length
+          ? declared.integrations.join(", ")
+          : "none";
+        // i18n-exempt: served to the first mate's tool, never shown to a person
+        changes.push(
+          `capabilities replaced (skills: ${skills}; tool groups: ${groups}; integrations: ${connections})`,
+        );
+      }
+    }
     if (patch.needsMerge !== undefined || patch.startAtApproval !== undefined) {
       const current = update.shape ?? record.shape;
       const waits = new Set(writer.links.listTo(id, "blocks").map((link) => link.fromId));

@@ -59,13 +59,20 @@ function read(path: string): string | undefined {
 /**
  * Read only this running user's home. Of settings, only which Claude Code
  * plugins are on; never hooks, MCP configuration or any other plugin part.
+ *
+ * `wanted` is the skill names a scoped task declared (INA2-12's plan): when
+ * it is present, a skill of another name is never read and never reaches
+ * the session, not even as metadata. Absent keeps the whole set, as every
+ * task recorded before capabilities had it.
  */
 export function personalResources(
   home: string = homedir(),
   excluded: ReadonlySet<string> = new Set(),
   // Unknown is never on: a caller that read no setting serves no plugin.
   source: PersonalPluginSource = { enabled: undefined },
+  wanted?: readonly string[],
 ): PersonalResources {
+  const allowed = wanted === undefined ? undefined : new Set(wanted);
   let instructions: ProjectInstructions | undefined;
   for (const name of PERSONAL_INSTRUCTION_FILES) {
     const path = join(home, name);
@@ -80,6 +87,7 @@ export function personalResources(
     // their agents at a command that reads Infinitary as them, so it stays in
     // their folder and is never handed to a crewmate.
     .filter((skill) => skill.name !== INFINITARY_COMMAND && !excluded.has(skill.name))
+    .filter((skill) => allowed === undefined || allowed.has(skill.name))
     .slice(0, 256)
     .flatMap((skill) => {
       const content = read(join(skill.dir, "SKILL.md"));
@@ -93,6 +101,7 @@ export function personalResources(
   ).flatMap((plugin) => {
     const own = plugin.skills.flatMap((skill) => {
       if (taken.has(skill.name)) return [];
+      if (allowed !== undefined && !allowed.has(skill.name)) return [];
       const content = read(join(skill.dir, "SKILL.md"));
       if (content === undefined) return [];
       taken.add(skill.name);

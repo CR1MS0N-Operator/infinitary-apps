@@ -10,6 +10,8 @@ source:
     "dcf26d19e2edd05a"
   "#a-tasks-card":
     "f3501052d94b114e"
+  "#what-a-crewmate-loads":
+    "8486f9b5be5f4e10"
   "#a-task-split-into-parts":
     "426aecd18febc4fa"
   "#tags":
@@ -124,6 +126,18 @@ Sous son titre se trouve une rangée d’onglets :
   Voir [Le navigateur de l’équipage](/fr/the-crews-browser/).
 
 Un onglet n’apparaît qu’une fois que la tâche a quelque chose à y montrer.
+
+## Ce qu’un équipier charge {#what-a-crewmate-loads}
+
+Avant qu’un équipier commence, votre second déclare ce dont la tâche a besoin : les compétences qu’il nomme, les groupes d’outils de l’app avec lesquels elle travaille et les intégrations qu’elle atteint.
+Quand vous démarrez une tâche, son équipier ne charge que cet ensemble.
+Une compétence, un groupe d’outils ou une intégration qu’il n’a pas nommé n’est pas là du tout : ni proposé, ni listé, donc il ne coûte rien et ne détourne pas du travail.
+
+Les tâches commencées avant gardent l’ensemble entier, donc rien de ce que vous avez déjà ne change sous vos pieds.
+Quand une tâche a besoin de quelque chose de plus, son équipier le demande à votre second, qui l’ajoute.
+
+L’onglet **Infos** d’une tâche dont l’ensemble est déclaré porte une ligne **Capacités** : ses compétences, ses groupes d’outils, les intégrations qu’elle atteint par leur nom et la ligne que votre second a donnée comme raison.
+Cette ligne garde ce avec quoi la conversation s’est ouverte, donc vous voyez l’ensemble sur lequel son travail a réellement tourné.
 
 ## Une tâche découpée en parties {#a-task-split-into-parts}
 

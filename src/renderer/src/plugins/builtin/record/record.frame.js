@@ -1019,6 +1019,40 @@
         ),
       );
     }
+    // What the crewmate was given, and why (INA2-12's plan): the set its
+    // newest conversation opened with, the first mate's one-line reason, and
+    // how many corrections came before it. A task recorded before
+    // capabilities carries none, since every session served it whole.
+    const given = current.capabilities;
+    if (given) {
+      const parts = [
+        ...(given.skills?.length
+          ? [word("recordCapabilitiesSkills", { names: given.skills.join(", ") })]
+          : []),
+        ...(given.toolGroups?.length
+          ? [word("recordCapabilitiesGroups", { names: given.toolGroups.join(", ") })]
+          : []),
+        ...(given.integrations?.length
+          ? [word("recordCapabilitiesIntegrations", { names: given.integrations.join(", ") })]
+          : []),
+      ];
+      const nodes = fact(
+        "capabilities",
+        word("recordFactCapabilities"),
+        parts.length > 0 ? parts.join(" · ") : word("recordCapabilitiesNone"),
+      );
+      const reasons = [
+        ...(given.why ? [word("recordCapabilitiesWhy", { why: given.why })] : []),
+        ...(given.changes > 0 ? [word("recordCapabilitiesChanged", { count: given.changes })] : []),
+      ];
+      if (reasons.length > 0) {
+        const detail = document.createElement("span");
+        detail.className = "policy-source";
+        detail.textContent = reasons.join(" · ");
+        nodes[1]?.appendChild(detail);
+      }
+      facts.push(...nodes);
+    }
     const closed = current.status === "done" || current.status === "dropped";
     const helper = must(document.querySelector("[data-policy-helper]"));
     helper.textContent = [
@@ -1038,6 +1072,7 @@
       ...(current.repo?.branch ? [word("recordMoreBranch")] : []),
       ...(current.runsOn?.reason ? [word("recordMoreComputerChoice")] : []),
       ...(policies || lands.length > 0 ? [word("recordMoreDelivery")] : []),
+      ...(current.capabilities ? [word("recordMoreCapabilities")] : []),
     ].join(" · ");
     section("details", facts.length > 0 || used > 0 || validation);
   }

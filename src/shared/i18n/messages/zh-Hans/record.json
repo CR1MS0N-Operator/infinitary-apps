@@ -16,6 +16,15 @@
   "recordAgeShortHours": "{hours} 小时",
   "recordAgeShortMinutes": "{minutes} 分钟",
   "recordAgeShortNow": "现在",
+  "recordCapabilitiesChanged": {
+    "plural": "count",
+    "other": "自此后改动 {count} 次"
+  },
+  "recordCapabilitiesGroups": "工具组：{names}",
+  "recordCapabilitiesIntegrations": "连接：{names}",
+  "recordCapabilitiesNone": "除始终启用的工具外没有其他内容",
+  "recordCapabilitiesSkills": "技能：{names}",
+  "recordCapabilitiesWhy": "原因：{why}",
   "recordCardClosed": "已关闭",
   "recordCardDecision": "决定",
   "recordCardNote": "便笺",
@@ -34,6 +43,7 @@
   "recordDropReviewStale": "此任务已有变化。放弃前请再审查一次。",
   "recordDropTask": "放弃任务",
   "recordFactBranch": "分支",
+  "recordFactCapabilities": "能力",
   "recordFactCare": "把关",
   "recordFactComputerChoice": "电脑的选择",
   "recordFactCrewmate": "船员",
@@ -65,6 +75,7 @@
   "recordModeLocalOnly": "本地合并，没有拉取请求",
   "recordModeQueuePr": "以批量拉取请求交付，和你其他已批准的改动一起合并",
   "recordMoreBranch": "分支",
+  "recordMoreCapabilities": "能力",
   "recordMoreComputerChoice": "电脑的选择",
   "recordMoreDelivery": "交付方式",
   "recordMoreKnowledge": {

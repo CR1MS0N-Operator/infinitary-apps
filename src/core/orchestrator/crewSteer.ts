@@ -28,7 +28,7 @@ import type {
   TaskRuntime,
   UnreadSteer,
 } from "./crewRuntime";
-import { retiredResumeText } from "./crewSessions";
+import { retiredResumeText } from "./crewSession";
 import { laneOrder } from "./crewTurns";
 import { briefedPicturesLine, pendingPicturesLine } from "./handedPictures";
 import { isCaptainGuidance } from "./mergeAuthorization";

@@ -40,6 +40,15 @@ export function createCrewmateResourceLoader(
     cwd: string;
     personal?: PersonalResources;
     runbookSkills?: { name: string; dir: string }[];
+    /**
+     * The skill names this session's task declared (INA2-12's plan), read at
+     * each reload so a correction patches live. When it answers a list, a
+     * project, personal or plugin skill whose name is not in it loads in no
+     * form - not even its metadata. The working copy's instructions files
+     * always load, and the runbooks' skills are already typed per task, so
+     * neither is filtered.
+     */
+    skillFilter?: () => readonly string[] | undefined;
   },
 ): ResourceLoader {
   const extensionsResult: LoadExtensionsResult = {
@@ -82,18 +91,29 @@ export function createCrewmateResourceLoader(
       if (!project) return;
       const instructions = projectInstructions(project.cwd);
       agentsFiles = instructions ? [instructions] : [];
-      skills = projectSkills(project.cwd);
+      const named = project.skillFilter?.();
+      const filter = named === undefined ? undefined : new Set(named);
+      skills = projectSkills(project.cwd, filter);
       const names = new Set(skills.skills.map((skill) => skill.name));
       // The project's, then the person's skill folders, then their plugins', then the runbooks'.
-      for (const folder of [
-        ...(project.personal?.skills ?? []),
-        ...(project.personal?.plugins ?? []).flatMap((plugin) => plugin.skills),
-        ...(project.runbookSkills ?? []),
+      // The runbooks' skills are typed per task already, so the filter
+      // names only the project's, the person's and their plugins'.
+      for (const [folder, filtered] of [
+        ...(project.personal?.skills ?? []).map(
+          (folder) => [folder, true] as [{ name: string; dir: string }, boolean],
+        ),
+        ...(project.personal?.plugins ?? [])
+          .flatMap((plugin) => plugin.skills)
+          .map((folder) => [folder, true] as [{ name: string; dir: string }, boolean]),
+        ...(project.runbookSkills ?? []).map(
+          (folder) => [folder, false] as [{ name: string; dir: string }, boolean],
+        ),
       ]) {
         const loaded = loadSkillsFromDir({ dir: folder.dir, source: "user" });
         skills.diagnostics.push(...loaded.diagnostics);
         for (const skill of loaded.skills) {
           if (names.has(skill.name)) continue;
+          if (filtered && filter?.has(skill.name) === false) continue;
           skills.skills.push(skill);
           names.add(skill.name);
         }
@@ -103,13 +123,17 @@ export function createCrewmateResourceLoader(
 }
 
 /** The working copy's skills, Pi's way, the first folder holding a name winning. */
-function projectSkills(cwd: string): { skills: Skill[]; diagnostics: ResourceDiagnostic[] } {
+function projectSkills(
+  cwd: string,
+  filter?: ReadonlySet<string>,
+): { skills: Skill[]; diagnostics: ResourceDiagnostic[] } {
   const byName = new Map<string, Skill>();
   const diagnostics: ResourceDiagnostic[] = [];
   for (const dir of projectSkillRoots(cwd)) {
     const loaded = loadSkillsFromDir({ dir, source: "project" });
     diagnostics.push(...loaded.diagnostics);
     for (const skill of loaded.skills) {
+      if (filter?.has(skill.name) === false) continue;
       const winner = byName.get(skill.name);
       if (!winner) {
         byName.set(skill.name, skill);

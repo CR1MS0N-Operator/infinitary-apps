@@ -80,6 +80,7 @@ import {
   restartInRepository,
 } from "./repositoryMove";
 import { TaskArchive } from "./taskArchive";
+import { TaskCapabilitiesLog } from "./taskCapabilities";
 import { TaskCapture } from "./taskCapture";
 import { CLOSE_EVENT_KIND } from "./taskCloses";
 import { TaskDeliveries } from "./taskDeliveries";
@@ -144,6 +145,8 @@ import { liveWaitCycle, waitCycleWords } from "./waitCycles";
 
 export type UpdateTaskPatch = {
   placementRequirements?: PlacementRequirements | null;
+  /** The capability set replace-written (INA2-12's plan); the host keeps its own `served` history. */
+  capabilities?: import("@shared/capabilities").TaskCapabilities;
   correctRequiredAction?: boolean;
   policies?: TaskPolicyEdits;
   /**
@@ -455,6 +458,8 @@ export class TaskService {
   readonly capture: TaskCapture;
   /** The queue and the start of work (taskStarts.ts). */
   readonly starts: TaskStarts;
+  /** The capability set each session was served and its history (taskCapabilities.ts). */
+  readonly capabilities: TaskCapabilitiesLog;
   /** Where work runs: moves between computers, placement and the workspace (taskPlacement.ts). */
   readonly placement: TaskPlacement;
   /** The change, its validation, write asks and required actions (taskDeliveries.ts). */
@@ -482,6 +487,7 @@ export class TaskService {
     // dispatch claimed before its worktree existed to the ready query.
     this.writer.store.interruptLeftRunning(this.writer.now());
     this.starts = new TaskStarts(this.writer, this);
+    this.capabilities = new TaskCapabilitiesLog(this.writer);
     const missing = this.writer.store.countMissingInvariants();
     if (missing > 0) {
       const message = `${missing} task row(s) lack key/project_id/updated_at after migration.`;

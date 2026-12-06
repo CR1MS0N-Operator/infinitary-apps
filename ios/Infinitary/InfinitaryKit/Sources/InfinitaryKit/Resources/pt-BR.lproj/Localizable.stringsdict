@@ -2523,6 +2523,24 @@
       <string>há %1$ld min</string>
     </dict>
   </dict>
+  <key>recordCapabilitiesChanged</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>mudou %1$ld vez desde então</string>
+      <key>many</key>
+      <string>mudou %1$ld vezes desde então</string>
+      <key>other</key>
+      <string>mudou %1$ld vezes desde então</string>
+    </dict>
+  </dict>
   <key>recordFoldedMore</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>

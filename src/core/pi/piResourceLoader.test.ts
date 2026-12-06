@@ -53,3 +53,27 @@ it("serves a working copy's instruction file and skills as they stand at each re
     agentsFiles: [{ path: join(cwd, "AGENTS.md"), content: "Count rivets in pairs.\n" }],
   });
 });
+
+it("reads the declared skill names at each reload, so a corrected set reaches the same loader", async () => {
+  const cwd = scratchDir("infinitary-loader-filter-");
+  for (const name of ["design", "release"]) {
+    mkdirSync(join(cwd, ".claude", "skills", name), { recursive: true });
+    writeFileSync(
+      join(cwd, ".claude", "skills", name, "SKILL.md"),
+      `---\nname: ${name}\ndescription: ${name}.\n---\nFollow ${name}.\n`,
+    );
+  }
+  const named: { current: readonly string[] | undefined } = { current: ["design"] };
+  const loader = createCrewmateResourceLoader("base prompt", undefined, {
+    cwd,
+    skillFilter: () => named.current,
+  });
+  await loader.reload();
+  expect(loader.getSkills().skills.map((skill) => skill.name)).toEqual(["design"]);
+  named.current = ["design", "release"];
+  await loader.reload();
+  expect(loader.getSkills().skills.map((skill) => skill.name)).toEqual(["design", "release"]);
+  named.current = [];
+  await loader.reload();
+  expect(loader.getSkills().skills).toEqual([]);
+});

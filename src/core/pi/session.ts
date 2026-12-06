@@ -482,6 +482,12 @@ class PiRollingSession implements ModelSession {
       instructions: { current: ServedInstructions | undefined };
       /** What a coding session opened at on its spec's model. */
       reasoning?: Reasoning;
+      /** The built-in names this conversation declares. */
+      builtins?: readonly string[];
+      /** Every tool name this conversation registered: the declared set and its reserve. */
+      registered?: ReadonlySet<string>;
+      /** The skill filter the loader reads at each reload; absent on an unscoped task. */
+      skills?: { current: readonly string[] | undefined };
     },
   ) {
     if (options.stripFailed) stripFailedThinking(session.messages);
@@ -579,6 +585,43 @@ class PiRollingSession implements ModelSession {
       this.readListeners.delete(listener);
       unsubscribe();
     };
+  }
+
+  /**
+   * The task's capability set changed (INA2-12's plan): Pi re-lists the
+   * active tools in this same conversation, so the correction costs no
+   * context and the crewmate's work goes on. `names` is the declared set as
+   * the host binds it now; a name this conversation never registered cannot
+   * be declared live, and the owner renews in that case. The reserve stays
+   * registered and undeclared, ready for the next correction.
+   */
+  async serveCapabilities(
+    names: readonly string[],
+    skills: readonly string[],
+  ): Promise<"live" | "renew"> {
+    const registered = this.options.registered;
+    const builtins = this.options.builtins;
+    if (!registered || !builtins) return "renew";
+    const mine = names.filter((name) => registered.has(name));
+    if (mine.length !== names.length) return "renew";
+    // Pi's own coding tools stay: a loadout without `read` or `bash` would
+    // also drop the skills section from the prompt, since Pi names the tool
+    // that loads a skill there.
+    const active = [...builtins, ...mine];
+    const holder = this.options.skills;
+    const skillsChanged =
+      holder !== undefined && JSON.stringify(holder.current) !== JSON.stringify(skills);
+    if (holder) holder.current = skills;
+    this.session.setActiveToolsByName(active);
+    if (skillsChanged) {
+      // The skills list is a prompt section Pi builds from the loader at a
+      // reload, and only a reload reads the corrected thunk, so the same
+      // conversation rebuilds it here; the loadout is re-listed after, since
+      // a reload activates what its settings name.
+      await this.session.reload();
+      this.session.setActiveToolsByName(active);
+    }
+    return "live";
   }
 
   serveInstructions(instructions: ServedInstructions): void {
@@ -1368,6 +1411,14 @@ async function openRolling(
   });
 }
 
+/** The tool names a coding session declares to the model: its built-ins, then the task's own. */
+export function declaredToolNames(
+  builtins: readonly string[],
+  tools: readonly { name: string }[],
+): string[] {
+  return [...builtins, ...tools.map((tool) => tool.name)];
+}
+
 /** A line about the person's plugins for a developer, as the Claude sessions' log keeps it. */
 const notePlugins = (line: string) => console.warn(`[pi-session] ${line}`);
 
@@ -1406,11 +1457,14 @@ async function openCoding(
 
   // The working copy's own AGENTS.md (or CLAUDE.md) and skills, from its
   // root alone (FI3-789).
+  // A scoped session loads only the skills its task declared (INA2-12's
+  // plan), the person's own and their plugins' included.
   const read = spec.personalResources
     ? personalResources(
         spec.personalRoot,
         new Set(projectSkillFolders(spec.cwd).map((skill) => skill.name)),
         await personalPluginSource(spec.personalRoot),
+        spec.skillFilter,
       )
     : undefined;
   // A plugin is served from its own files alone, staged beside the record;
@@ -1431,18 +1485,27 @@ async function openCoding(
     spec.runbookSkills && staged
       ? await stageRunbookSkills(spec.runbookSkills, join(staged, "runbook-skills"))
       : [];
+  // Read at each reload, so a corrected skill set reaches this conversation
+  // in place (`serveCapabilities`).
+  const skills = { current: spec.skillFilter };
   const resourceLoader = createCrewmateResourceLoader(spec.instructions.base, undefined, {
     runbookSkills,
     cwd: spec.cwd,
     ...(personal ? { personal } : {}),
+    ...(skills.current !== undefined ? { skillFilter: () => skills.current } : {}),
   });
   await resourceLoader.reload();
 
   const runBash = deps.runBash;
   // A fenced session has only reads confined to its working copy: none of
   // Pi's own set, and no shell.
+  // The tools the task declared bind alone; the rest of its bound set is
+  // registered without being declared, so a correction can re-list the active
+  // set in this same conversation (INA2-12's plan).
+  const reserve = spec.toolReserve ?? [];
   const customTools: ToolDefinition[] = [
     ...piToolsOf(spec.tools),
+    ...(reserve.length > 0 ? piToolsOf(reserve) : []),
     ...(spec.fenced ? fencedPiReadTools(spec.cwd) : []),
     ...(runBash && !spec.fenced
       ? [
@@ -1487,11 +1550,14 @@ async function openCoding(
     sessionManager,
     settingsManager,
     // The allowlist gates custom tools too: every custom tool must be named
-    // here or it is silently disabled.
+    // here or it is silently disabled, so the reserve is named and then
+    // deactivated, which leaves it registered for `serveCapabilities`.
     tools: [...builtins, ...customTools.map((tool) => tool.name)],
     customTools,
   });
   sentRequests.set(session, observed.requests);
+  // Registered but silent: only the declared tools are declared to the model.
+  if (reserve.length > 0) session.setActiveToolsByName(declaredToolNames(builtins, spec.tools));
 
   if (personal) sessionManager.appendCustomEntry("personal-resources", personal.digests);
   return new PiRollingSession(session, {
@@ -1504,6 +1570,9 @@ async function openCoding(
     stamp: record.stamp,
     instructions: { current: undefined },
     ...(reasoning ? { reasoning } : {}),
+    builtins,
+    registered: new Set(customTools.map((tool) => tool.name)),
+    skills,
   });
 }
 

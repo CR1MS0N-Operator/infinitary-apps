@@ -50,6 +50,7 @@ import { withCommitName } from "../workspace/commitName";
 import type { CrewCore } from "./crewCore";
 import { foldRecoveryText, foldTold, heardFold } from "./crewFolds";
 import type { InterruptSource, MoveTarget, TaskRuntime } from "./crewRuntime";
+import { resolveCapabilities, stampCapabilities } from "./crewServes";
 import {
   type CrewmateRestart,
   type CrewmateSpec,
@@ -57,6 +58,7 @@ import {
   crewmateRenewedNote,
   crewmateResumeToken,
   crewmateSessionSpec,
+  retiredResumeText,
 } from "./crewSession";
 import type { ResumeAccount } from "./crewSupervisorOptions";
 import { CrewTurn } from "./crewTurn";
@@ -203,8 +205,10 @@ export class CrewSessions {
     if (crewmate.machineId === LOCAL_MACHINE_ID) {
       provisionTaskTemp(join(this.core.options.paths.crewmatesDir, task.id));
     }
+    const capabilities = resolveCapabilities(this.core.options.tasks, this.core.facts, task.id);
     const briefed = {
       ...crewmate,
+      ...(capabilities ? { capabilities } : {}),
       ...(this.core.options.source ? { source: await this.core.options.source() } : {}),
       procedure: crewmateProcedureFor(
         this.core.options.tasks.policiesOf(this.core.options.tasks.get(task.id)),
@@ -276,6 +280,7 @@ export class CrewSessions {
     if (this.core.disposed()) throw new Error("This computer is stopping.");
     beforeOpen?.(spec.model);
     const session = await factory.open(spec);
+    stampCapabilities(this.core.options.tasks, task.id, capabilities);
     if (spec.personalResources) await this.notePersonal(task.id, crewmate.machineId);
     // Unopenable: the backend could not take the recorded conversation, or
     // it was asked to and opened another one instead - a Claude client with
@@ -1792,8 +1797,4 @@ export class CrewSessions {
       timer.unref?.();
     });
   }
-}
-
-export function retiredResumeText(taskId: string): string {
-  return `Task ${taskId} ran on a subscription Infinitary no longer offers, so its session cannot be resumed. Spawn a follow-up crewmate instead.`;
 }

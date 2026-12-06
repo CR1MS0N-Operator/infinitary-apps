@@ -827,6 +827,22 @@ export const taskCardRowSchema = z.strictObject({
 });
 export type TaskCardRow = z.infer<typeof taskCardRowSchema>;
 
+/**
+ * A task's served capability set as its Info tab reads it (INA2-12's plan):
+ * the newest set a conversation opened with, the first mate's why, and the
+ * time it changed.
+ */
+export const taskCapabilitiesViewSchema = z.object({
+  skills: z.array(z.string()).optional(),
+  toolGroups: z.array(z.string()).optional(),
+  integrations: z.array(z.string()).optional(),
+  why: z.string().optional(),
+  /** When this set was served. */
+  at: z.number(),
+  /** How many times the set changed before this one. */
+  changes: z.number().int().nonnegative(),
+});
+
 /** One record in full: the view plus what the board leaves out. */
 export const taskDetailSchema = taskViewSchema.extend({
   cost: taskCostViewSchema.optional(),
@@ -860,6 +876,13 @@ export const taskDetailSchema = taskViewSchema.extend({
    * (docs/personal-resources.md). Absent while none read them.
    */
   personal: personalReadSchema.optional(),
+  /**
+   * What the task's crewmate was given (INA2-12's plan): the skills, tool
+   * groups and integration connections its newest conversation opened with,
+   * its why, and when it changed. Absent for a task recorded before
+   * capabilities, which every session served whole.
+   */
+  capabilities: taskCapabilitiesViewSchema.optional(),
   intent: taskIntentViewSchema.nullable(),
   /** Dispatch-time care; current care lives in policies. */
   rigor: rigorSchema.nullable(),

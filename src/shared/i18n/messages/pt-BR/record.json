@@ -22,6 +22,17 @@
   "recordAgeShortHours": "{hours} h",
   "recordAgeShortMinutes": "{minutes} min",
   "recordAgeShortNow": "agora",
+  "recordCapabilitiesChanged": {
+    "plural": "count",
+    "one": "mudou {count} vez desde então",
+    "many": "mudou {count} vezes desde então",
+    "other": "mudou {count} vezes desde então"
+  },
+  "recordCapabilitiesGroups": "grupos de ferramentas: {names}",
+  "recordCapabilitiesIntegrations": "conexões: {names}",
+  "recordCapabilitiesNone": "Nada além das ferramentas sempre ativas",
+  "recordCapabilitiesSkills": "habilidades: {names}",
+  "recordCapabilitiesWhy": "motivo: {why}",
   "recordCardClosed": "Fechado",
   "recordCardDecision": "Decisão",
   "recordCardNote": "Nota",
@@ -40,6 +51,7 @@
   "recordDropReviewStale": "Esta tarefa mudou. Revise-a de novo antes de abandoná-la.",
   "recordDropTask": "Abandonar tarefa",
   "recordFactBranch": "Branch",
+  "recordFactCapabilities": "Capacidades",
   "recordFactCare": "Cuidado",
   "recordFactComputerChoice": "Escolha do computador",
   "recordFactCrewmate": "Tripulante",
@@ -73,6 +85,7 @@
   "recordModeLocalOnly": "Mesclagem local, sem solicitação de pull",
   "recordModeQueuePr": "Como solicitação de pull em lote, com suas outras alterações aprovadas",
   "recordMoreBranch": "branch",
+  "recordMoreCapabilities": "capacidades",
   "recordMoreComputerChoice": "a escolha do computador",
   "recordMoreDelivery": "entrega",
   "recordMoreKnowledge": {

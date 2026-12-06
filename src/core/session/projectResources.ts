@@ -71,3 +71,18 @@ export function skillFolders(roots: string[]): { name: string; dir: string }[] {
   }
   return [...found].map(([name, dir]) => ({ name, dir }));
 }
+
+/**
+ * The skill folders a session may load: only the names its task declared
+ * (INA2-12's plan), or every one when it declared nothing - a task recorded
+ * before capabilities. An unnamed skill reaches no backend, so it never
+ * appears even as metadata.
+ */
+export function filterSkills<T extends { name: string }>(
+  skills: readonly T[],
+  filter: readonly string[] | undefined,
+): T[] {
+  if (filter === undefined) return [...skills];
+  const named = new Set(filter);
+  return skills.filter((skill) => named.has(skill.name));
+}

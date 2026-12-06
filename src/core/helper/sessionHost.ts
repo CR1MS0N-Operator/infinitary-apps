@@ -933,6 +933,9 @@ export class SessionHost {
         ...(spec.personalResources !== undefined
           ? { personalResources: spec.personalResources }
           : {}),
+        // The skills the task declared, filtered here where this computer
+        // reads its own folders (`declared-capabilities.md`).
+        ...(spec.skills !== undefined ? { skillFilter: spec.skills } : {}),
         ...(personal ? { personalRoot: personal.root } : {}),
         builtins: "coding",
         tools,

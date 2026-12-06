@@ -31,6 +31,7 @@ import { carryOnWords } from "../tasks/recordActivity";
 import { TaskService } from "../tasks/taskService";
 import { type AskEnding, askEndingOf } from "./askEnding";
 import { BuildRows } from "./buildRows";
+import { CapabilityCorrections } from "./capabilityCorrections";
 import { CaptainOverrides } from "./captainOverrides";
 import { CardActions } from "./cardActions";
 import { FIRSTMATE_CARD_PREFIX, type OwnCardWrite } from "./cardEmit";
@@ -133,6 +134,8 @@ export class CrewSupervisor {
   readonly overrides: CaptainOverrides;
   /** The crew's pause and save while a computer is updated. */
   readonly updates: CrewUpdates;
+  /** A started task's capabilities changed: patched live where the backend can, renewed where it cannot. */
+  readonly capabilityCorrections: CapabilityCorrections;
   /** Each task's cost limit: the hold a task past it meets, and the captain's answer. */
   readonly costLimits: CostLimits;
   /** The crew a restart or an update cut, watched until each carries on or stops. */
@@ -307,6 +310,9 @@ export class CrewSupervisor {
       get updates() {
         return supervisor.updates;
       },
+      get capabilityCorrections() {
+        return this.capabilityCorrections;
+      },
       get costLimits() {
         return supervisor.costLimits;
       },
@@ -347,6 +353,24 @@ export class CrewSupervisor {
       sweepTaskLane: (taskId, at) => this.watch.sweepTaskLane(taskId, at),
       sweepGates: (at) => this.watch.sweepGates(at),
       moveToBacklog: (taskId, source) => this.hostOps.moveToBacklog(taskId, source),
+    });
+    this.capabilityCorrections = new CapabilityCorrections({
+      tasks: options.tasks,
+      live: (taskId) => this.tasks.get(taskId),
+      isPersonal: (taskId) => this.facts.isPersonalTask(taskId),
+      atTurnOver: (taskId, then) => {
+        const task = this.tasks.get(taskId);
+        if (task) this.turns.atTurnOver(task, then);
+        else then();
+      },
+      letGo: (taskId) => {
+        const task = this.tasks.get(taskId);
+        if (task) this.sessions.releaseSession(task);
+        this.tasks.delete(taskId);
+      },
+      renew: (taskId, from) =>
+        this.sessions.resumeTask(taskId, undefined, { from, changed: ["prompt"] }),
+      note: (taskId, text) => options.tasks.note(taskId, text, { news: false }),
     });
     this.updates = new CrewUpdates(options, {
       now: this.now,

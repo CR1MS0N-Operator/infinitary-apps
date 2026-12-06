@@ -3211,6 +3211,11 @@
 "recordAgeShortHours" = "%1$@時間";
 "recordAgeShortMinutes" = "%1$@分";
 "recordAgeShortNow" = "今";
+"recordCapabilitiesGroups" = "ツールグループ: %1$@";
+"recordCapabilitiesIntegrations" = "接続: %1$@";
+"recordCapabilitiesNone" = "常時有効なツール以外はありません";
+"recordCapabilitiesSkills" = "スキル: %1$@";
+"recordCapabilitiesWhy" = "理由: %1$@";
 "recordCardClosed" = "終了";
 "recordCardDecision" = "判断";
 "recordCardNote" = "お知らせ";
@@ -3229,6 +3234,7 @@
 "recordDropReviewStale" = "このタスクは変更されました。取りやめる前にもう一度確認してください。";
 "recordDropTask" = "タスクを取りやめ";
 "recordFactBranch" = "ブランチ";
+"recordFactCapabilities" = "ケイパビリティ";
 "recordFactCare" = "慎重さ";
 "recordFactComputerChoice" = "コンピューターの選択";
 "recordFactCrewmate" = "乗組員";
@@ -3256,6 +3262,7 @@
 "recordModeLocalOnly" = "ローカルでマージ、プルリクエストなし";
 "recordModeQueuePr" = "承認済みの他の変更と一緒に、一括プルリクエストとして";
 "recordMoreBranch" = "ブランチ";
+"recordMoreCapabilities" = "ケイパビリティ";
 "recordMoreComputerChoice" = "コンピューターの選択";
 "recordMoreDelivery" = "届け方";
 "recordMoreValidation" = "実地検証";
