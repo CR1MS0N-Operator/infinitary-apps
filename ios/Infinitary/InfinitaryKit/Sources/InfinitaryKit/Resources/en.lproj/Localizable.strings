@@ -2388,7 +2388,7 @@
 "panelMoveNotAsked" = "Only your own click or key in this panel moves a task. Nothing was written.";
 "panelRailFolded" = "Panels folded for room";
 "panelRailMore" = "%1$@ more";
-"panelReadsSessions" = "each task's conversations, and the part it belongs to";
+"panelReadsSessions" = "each task's conversations, and which task a part belongs to";
 "panelReadsSettings" = "your look, music and a few other settings";
 "panelRemoveBuilding" = "%2$@ is being built by %1$@. Remove it once that task's turn ends.";
 "panelRemoveBuildingCrew" = "%1$@ is being built by a crewmate. Remove it once that turn ends.";

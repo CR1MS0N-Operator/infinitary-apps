@@ -119,7 +119,7 @@
   "panelMoveNotAsked": "Only your own click or key in this panel moves a task. Nothing was written.",
   "panelRailFolded": "Panels folded for room",
   "panelRailMore": "{count} more",
-  "panelReadsSessions": "each task's conversations, and the part it belongs to",
+  "panelReadsSessions": "each task's conversations, and which task a part belongs to",
   "panelReadsSettings": "your look, music and a few other settings",
   "panelRemoveBuilding": "{title} is being built by {task}. Remove it once that task's turn ends.",
   "panelRemoveBuildingCrew": "{title} is being built by a crewmate. Remove it once that turn ends.",

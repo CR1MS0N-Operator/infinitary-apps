@@ -2153,7 +2153,7 @@
   {"said":{"m":"panelMoveNotAsked"},"words":"Only your own click or key in this panel moves a task. Nothing was written."},
   {"said":{"m":"panelRailFolded"},"words":"Panels folded for room"},
   {"said":{"m":"panelRailMore","a":{"count":"‹count›"}},"words":"‹count› more"},
-  {"said":{"m":"panelReadsSessions"},"words":"each task's conversations, and the part it belongs to"},
+  {"said":{"m":"panelReadsSessions"},"words":"each task's conversations, and which task a part belongs to"},
   {"said":{"m":"panelReadsSettings"},"words":"your look, music and a few other settings"},
   {"said":{"m":"panelRemoveBuilding","a":{"task":"‹task›","title":"‹title›"}},"words":"‹title› is being built by ‹task›. Remove it once that task's turn ends."},
   {"said":{"m":"panelRemoveBuildingCrew","a":{"title":"‹title›"}},"words":"‹title› is being built by a crewmate. Remove it once that turn ends."},
