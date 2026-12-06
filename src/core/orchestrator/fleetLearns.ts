@@ -138,13 +138,14 @@ export class FleetLearns {
       else this.noteMined(id);
     }
     const dayStart = now - 24 * 60 * 60 * 1000;
+    // The day's filings are read from the mining tasks the host filed, not the
+    // ledger's filed_at: a requeued close clears its filed_at, and counting
+    // that would free the day's slot each failed mining task used.
     // i18n-exempt: SQL, never shown
     const filedToday = (
       this.options.db
-        .prepare(
-          "SELECT COUNT(DISTINCT mining_task_id) AS n FROM fleet_learns_mined WHERE filed_at >= ?",
-        )
-        .get(dayStart) as { n: number }
+        .prepare("SELECT COUNT(*) AS n FROM tasks WHERE created_at >= ? AND title LIKE ?")
+        .get(dayStart, `${FLEET_MINING_TITLE_PREFIX}%`) as { n: number }
     ).n;
     if (filedToday >= FLEET_MINING_DAILY_CAP) return;
     // i18n-exempt: SQL, never shown

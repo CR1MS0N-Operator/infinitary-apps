@@ -161,6 +161,28 @@ describe("the fleet-learns mining ledger", () => {
     expect(second?.goal).toContain("fix the login timeout");
   });
 
+  it("keeps the day's slot when a mining task fails and its closes refile", () => {
+    // Intent: the retry scenario's cost leg - a requeue does not free the slot
+    // a failed mining task used, so fast failures cannot file more than the
+    // daily cap in one day.
+    const { service, tasks, closed, pass } = setup();
+    for (let index = 0; index < (FLEET_MINING_DAILY_CAP + 2) * 8; index += 1)
+      closed(`task${String(index).padStart(4, "0")}`);
+    pass(FLEET_MINING_DELAY_MS + 1);
+    service.discover();
+    for (let sweep = 0; sweep < 60; sweep += 1) {
+      service.sweep();
+      // Every mining task filed so far fails at once, so its closes refile.
+      for (const task of tasks.list()) {
+        if (task.title.startsWith(FLEET_MINING_TITLE_PREFIX) && task.closedAt === null)
+          tasks.close(task.id, { status: "dropped", reason: "failed", actor: "host" });
+      }
+      pass(5 * 60 * 1000);
+    }
+    const filed = tasks.list().filter((row) => row.title.startsWith(FLEET_MINING_TITLE_PREFIX));
+    expect(filed).toHaveLength(FLEET_MINING_DAILY_CAP);
+  });
+
   it("stops filing a close past its third filing, leaving it visible in the ledger", () => {
     // Intent: the failed-mining retry is bounded - a failure that lasts does
     // not file mining tasks for one close forever.
@@ -202,10 +224,6 @@ describe("the fleet-learns mining ledger", () => {
   });
 
   it("files at most the daily cap in one day", () => {
-    // Intent: the cost-bounded scenario - a burst of closes is held cheap by
-    // the daily cap. Enough closes seed more than the cap's worth of batches
-    // (one batch is at most eight rows), so filing without cap enforcement
-    // would run past the cap and fail this test.
     // Intent: the cost-bounded scenario - a burst of closes is held cheap by
     // the daily cap. Enough closes seed more than the cap's worth of batches
     // (one batch is at most eight rows), so filing without cap enforcement

@@ -36,5 +36,5 @@ The runbook starts off (`startsOff`), so a fresh install mines nothing until the
 
 ## Tests
 
-`src/core/orchestrator/fleetLearns.test.ts`: a close past the delay queues once, nothing queues while the wake is unasked, one batch files one mining task naming each close, a mining task never mines itself, a discarded close never queues, the daily cap holds a burst cheap, a mining task that closes finished stamps its closes mined, a mining task that closes failed files a new one for the same closes, and the mining id is deterministic.
+`src/core/orchestrator/fleetLearns.test.ts`: a close past the delay queues once, nothing queues while the wake is unasked, one batch files one mining task naming each close, a crash between filing and binding files nothing twice, a mining task never mines itself, a discarded close never queues, the daily cap holds a burst cheap, a mining task that closes finished stamps its closes mined, a mining task that closes failed files a new one for the same closes, a requeue keeps the day's slot, a lasting failure stops at the filing cap with the close visible, and the mining id is deterministic.
 `src/core/runbooks/runbooks.test.ts` and `src/shared/runbookWords.test.ts` hold the runbook's manifest, reach and words as every built-in's.
