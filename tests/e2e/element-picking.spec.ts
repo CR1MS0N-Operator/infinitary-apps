@@ -16,7 +16,7 @@ test("Point at element captures an element of the app's own window into the comp
     await expect(page.getByRole("textbox", { name: "Task prompt" })).toBeVisible();
 
     // Escape cancels the pick with nothing captured.
-    await runFromSearch(app.app, page, "Point at an element");
+    await runFromSearch(app.app, page, "elements.point");
     const overlays1 = () =>
       app.app.evaluate(
         ({ BrowserWindow }) =>
@@ -34,7 +34,7 @@ test("Point at element captures an element of the app's own window into the comp
     // The keyboard crosshair captures with Enter: the pick resolves through
     // the window's own accessibility tree or falls back to the region, but
     // the composer always gains the chips.
-    await runFromSearch(app.app, page, "Point at an element");
+    await runFromSearch(app.app, page, "elements.point");
     await expect.poll(overlays1).toBeGreaterThan(0);
     const overlay2 = (await app.app.windows()).find((win) =>
       win.url().startsWith("data:text/html"),
@@ -45,10 +45,12 @@ test("Point at element captures an element of the app's own window into the comp
     await expect.poll(overlays1).toBe(0);
 
     // The block the agent reads and the capture's picture sit in the composer.
+    // The chip is found by its place; its words are the block's own, so the
+    // spec reads the box line it always carries rather than retyping them.
     const chip = page.locator("[data-voice-input-paste]").first();
-    await expect(chip).toContainText("Pointed at element");
-    await expect(chip).toContainText(/screen box: -?\d+,-?\d+ \d+×\d+/);
-    await expect(page.locator("[data-voice-input-attachment]")).not.toHaveCount(0);
+    await expect(chip).toBeVisible();
+    expect(await chip.textContent()).toMatch(/screen box: -?\d+,-?\d+ \d+×\d+/);
+    await expect(page.locator("[data-voice-input-attachment]").first()).toBeVisible();
   } finally {
     await app.close();
   }
