@@ -20105,6 +20105,10 @@
                                 },
                                 "resetsAt": {
                                   "type": "number"
+                                },
+                                "slowDown": {
+                                  "type": "boolean",
+                                  "const": true
                                 }
                               },
                               "required": [
@@ -40607,6 +40611,10 @@
                   },
                   "resetsAt": {
                     "type": "number"
+                  },
+                  "slowDown": {
+                    "type": "boolean",
+                    "const": true
                   }
                 },
                 "required": [
@@ -40808,6 +40816,10 @@
                     },
                     "resetsAt": {
                       "type": "number"
+                    },
+                    "slowDown": {
+                      "type": "boolean",
+                      "const": true
                     }
                   },
                   "required": [
@@ -41014,6 +41026,10 @@
                     },
                     "resetsAt": {
                       "type": "number"
+                    },
+                    "slowDown": {
+                      "type": "boolean",
+                      "const": true
                     }
                   },
                   "required": [
@@ -120492,6 +120508,10 @@
                           },
                           "resetsAt": {
                             "type": "number"
+                          },
+                          "slowDown": {
+                            "type": "boolean",
+                            "const": true
                           }
                         },
                         "required": [
@@ -138065,6 +138085,10 @@
                                 },
                                 "resetsAt": {
                                   "type": "number"
+                                },
+                                "slowDown": {
+                                  "type": "boolean",
+                                  "const": true
                                 }
                               },
                               "required": [
@@ -140013,6 +140037,10 @@
                                 },
                                 "resetsAt": {
                                   "type": "number"
+                                },
+                                "slowDown": {
+                                  "type": "boolean",
+                                  "const": true
                                 }
                               },
                               "required": [
@@ -144722,6 +144750,10 @@
                         },
                         "resetsAt": {
                           "type": "number"
+                        },
+                        "slowDown": {
+                          "type": "boolean",
+                          "const": true
                         }
                       },
                       "required": [
