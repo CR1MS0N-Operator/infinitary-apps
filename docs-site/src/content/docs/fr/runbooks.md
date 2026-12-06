@@ -1,7 +1,7 @@
 ---
 source:
   start:
-    "363a59988a0fbe60"
+    "56faaae9aef4535c"
   "#where-runbooks-live":
     "aa84e75e33b67321"
   "#turn-a-runbook-on-or-off":
@@ -28,8 +28,8 @@ Une procédure est une consigne écrite que suivent votre second et votre équip
 Elle contient des mots, des exemples et des images, et n’exécute rien sur votre ordinateur.
 Infinitary est fourni avec ses propres procédures, et vous pouvez en créer ou en ajouter d’autres.
 
-<img class="picture-dark" src="/pictures/runbooks-dark.webp" alt="Réglages, section Procédures : la liste Intégrées avec Flux de travail courants, Jugement de livraison, Règles de test, Niveaux de soin, Nommage des commits et des demandes de tirage, Programmes et Projets de loisir, chacune avec une courte description, un bouton Voir et un interrupteur activé." width="1168" height="618" />
-<img class="picture-light" src="/pictures/runbooks-light.webp" alt="Réglages, section Procédures : la liste Intégrées avec Flux de travail courants, Jugement de livraison, Règles de test, Niveaux de soin, Nommage des commits et des demandes de tirage, Programmes et Projets de loisir, chacune avec une courte description, un bouton Voir et un interrupteur activé." width="1168" height="618" />
+<img class="picture-dark" src="/pictures/runbooks-dark.webp" alt="Réglages, section Procédures : la liste Intégrées avec Flux de travail courants, Jugement de livraison, Règles de test, Niveaux de soin, Nommage des commits et des demandes de tirage, Contrat d'environnement, Programmes et Projets de loisir, chacune avec une courte description, un bouton Voir et un interrupteur activé." width="1168" height="760" />
+<img class="picture-light" src="/pictures/runbooks-light.webp" alt="Réglages, section Procédures : la liste Intégrées avec Flux de travail courants, Jugement de livraison, Règles de test, Niveaux de soin, Nommage des commits et des demandes de tirage, Contrat d'environnement, Programmes et Projets de loisir, chacune avec une courte description, un bouton Voir et un interrupteur activé." width="1168" height="760" />
 
 ## Où se trouvent les procédures {#where-runbooks-live}
 

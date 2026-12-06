@@ -1,7 +1,7 @@
 ---
 source:
   start:
-    "363a59988a0fbe60"
+    "56faaae9aef4535c"
   "#where-runbooks-live":
     "aa84e75e33b67321"
   "#turn-a-runbook-on-or-off":
@@ -28,8 +28,8 @@ description: 大副和船員針對各種工作遵循的書面指引，以及如�
 它裡面是文字、範例和圖片，不會在你的電腦上執行任何東西。
 Infinitary 內建一些作業手冊，你也可以製作或加入更多。
 
-<img class="picture-dark" src="/pictures/runbooks-dark.webp" alt="設定的作業手冊部分：內建清單裡有常用工作流程、交付判斷、測試規則、謹慎度等級、提交與 PR 命名、程序和休閒專案，每一項都有簡短說明、一個檢視按鈕和一個開啟中的開關。" width="1168" height="618" />
-<img class="picture-light" src="/pictures/runbooks-light.webp" alt="設定的作業手冊部分：內建清單裡有常用工作流程、交付判斷、測試規則、謹慎度等級、提交與 PR 命名、程序和休閒專案，每一項都有簡短說明、一個檢視按鈕和一個開啟中的開關。" width="1168" height="618" />
+<img class="picture-dark" src="/pictures/runbooks-dark.webp" alt="設定的作業手冊部分：內建清單裡有常用工作流程、交付判斷、測試規則、謹慎度等級、提交與 PR 命名、環境契約、程序和休閒專案，每一項都有簡短說明、一個檢視按鈕和一個開啟中的開關。" width="1168" height="760" />
+<img class="picture-light" src="/pictures/runbooks-light.webp" alt="設定的作業手冊部分：內建清單裡有常用工作流程、交付判斷、測試規則、謹慎度等級、提交與 PR 命名、環境契約、程序和休閒專案，每一項都有簡短說明、一個檢視按鈕和一個開啟中的開關。" width="1168" height="760" />
 
 ## 作業手冊在哪裡 {#where-runbooks-live}
 

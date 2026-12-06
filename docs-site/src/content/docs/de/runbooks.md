@@ -1,7 +1,7 @@
 ---
 source:
   start:
-    "363a59988a0fbe60"
+    "56faaae9aef4535c"
   "#where-runbooks-live":
     "aa84e75e33b67321"
   "#turn-a-runbook-on-or-off":
@@ -28,8 +28,8 @@ Ein Leitfaden ist eine geschriebene Anleitung, der dein erster Offizier und dein
 Er besteht aus Worten, Beispielen und Bildern und führt auf deinem Computer nichts aus.
 Infinitary bringt eigene Leitfäden mit, und du kannst weitere erstellen oder hinzufügen.
 
-<img class="picture-dark" src="/pictures/runbooks-dark.webp" alt="Einstellungen, Bereich „Leitfäden“: die Liste „Mitgeliefert“ mit Gängige Abläufe, Lieferurteil, Testregeln, Sorgfaltsstufen, Commit- und PR-Namen, Programme und Kleine Projekte, jeweils mit einer kurzen Beschreibung, einer Schaltfläche „Ansehen“ und einem eingeschalteten Schalter." width="1168" height="618" />
-<img class="picture-light" src="/pictures/runbooks-light.webp" alt="Einstellungen, Bereich „Leitfäden“: die Liste „Mitgeliefert“ mit Gängige Abläufe, Lieferurteil, Testregeln, Sorgfaltsstufen, Commit- und PR-Namen, Programme und Kleine Projekte, jeweils mit einer kurzen Beschreibung, einer Schaltfläche „Ansehen“ und einem eingeschalteten Schalter." width="1168" height="618" />
+<img class="picture-dark" src="/pictures/runbooks-dark.webp" alt="Einstellungen, Bereich „Leitfäden“: die Liste „Mitgeliefert“ mit Gängige Abläufe, Lieferurteil, Testregeln, Sorgfaltsstufen, Commit- und PR-Namen, Umgebungsvertrag, Programme und Kleine Projekte, jeweils mit einer kurzen Beschreibung, einer Schaltfläche „Ansehen“ und einem eingeschalteten Schalter." width="1168" height="760" />
+<img class="picture-light" src="/pictures/runbooks-light.webp" alt="Einstellungen, Bereich „Leitfäden“: die Liste „Mitgeliefert“ mit Gängige Abläufe, Lieferurteil, Testregeln, Sorgfaltsstufen, Commit- und PR-Namen, Umgebungsvertrag, Programme und Kleine Projekte, jeweils mit einer kurzen Beschreibung, einer Schaltfläche „Ansehen“ und einem eingeschalteten Schalter." width="1168" height="760" />
 
 ## Wo die Leitfäden liegen {#where-runbooks-live}
 

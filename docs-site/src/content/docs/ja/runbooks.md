@@ -1,7 +1,7 @@
 ---
 source:
   start:
-    "363a59988a0fbe60"
+    "56faaae9aef4535c"
   "#where-runbooks-live":
     "aa84e75e33b67321"
   "#turn-a-runbook-on-or-off":
@@ -28,8 +28,8 @@ description: 一等航海士と乗組員が作業の種類ごとに従う手引�
 言葉、例、画像でできていて、コンピューター上で何かを実行することはありません。
 Infinitary には最初からいくつかのランブックが入っていて、自分で作ったり追加したりすることもできます。
 
-<img class="picture-dark" src="/pictures/runbooks-dark.webp" alt="設定のランブックのセクション：「組み込み」の一覧に、一般的なワークフロー、届け方の判断、テストのルール、慎重さのレベル、コミットと PR の命名、プログラム、気軽なプロジェクトが並び、それぞれに短い説明、「表示」ボタン、オンになったスイッチがある。" width="1168" height="618" />
-<img class="picture-light" src="/pictures/runbooks-light.webp" alt="設定のランブックのセクション：「組み込み」の一覧に、一般的なワークフロー、届け方の判断、テストのルール、慎重さのレベル、コミットと PR の命名、プログラム、気軽なプロジェクトが並び、それぞれに短い説明、「表示」ボタン、オンになったスイッチがある。" width="1168" height="618" />
+<img class="picture-dark" src="/pictures/runbooks-dark.webp" alt="設定のランブックのセクション：「組み込み」の一覧に、一般的なワークフロー、届け方の判断、テストのルール、慎重さのレベル、コミットと PR の命名、環境コントラクト、プログラム、気軽なプロジェクトが並び、それぞれに短い説明、「表示」ボタン、オンになったスイッチがある。" width="1168" height="760" />
+<img class="picture-light" src="/pictures/runbooks-light.webp" alt="設定のランブックのセクション：「組み込み」の一覧に、一般的なワークフロー、届け方の判断、テストのルール、慎重さのレベル、コミットと PR の命名、環境コントラクト、プログラム、気軽なプロジェクトが並び、それぞれに短い説明、「表示」ボタン、オンになったスイッチがある。" width="1168" height="760" />
 
 ## ランブックの場所 {#where-runbooks-live}
 

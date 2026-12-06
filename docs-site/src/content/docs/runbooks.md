@@ -7,8 +7,8 @@ A runbook is written guidance your first mate and crew follow for a kind of work
 It holds words, examples and pictures, and runs nothing on your computer.
 Infinitary comes with runbooks of its own, and you can make or add more.
 
-<img class="picture-dark" src="/pictures/runbooks-dark.webp" alt="Settings, Runbooks section: the Built in list with Common workflows, Delivery judgment, Testing rules, Rigor levels, Commit and PR naming, Programs and Casual projects, each with a short description, a View button and a switch that is on." width="1168" height="618" />
-<img class="picture-light" src="/pictures/runbooks-light.webp" alt="Settings, Runbooks section: the Built in list with Common workflows, Delivery judgment, Testing rules, Rigor levels, Commit and PR naming, Programs and Casual projects, each with a short description, a View button and a switch that is on." width="1168" height="618" />
+<img class="picture-dark" src="/pictures/runbooks-dark.webp" alt="Settings, Runbooks section: the Built in list with Common workflows, Delivery judgment, Testing rules, Rigor levels, Commit and PR naming, Environment contract, Programs and Casual projects, each with a short description, a View button and a switch that is on." width="1168" height="760" />
+<img class="picture-light" src="/pictures/runbooks-light.webp" alt="Settings, Runbooks section: the Built in list with Common workflows, Delivery judgment, Testing rules, Rigor levels, Commit and PR naming, Environment contract, Programs and Casual projects, each with a short description, a View button and a switch that is on." width="1168" height="760" />
 
 ## Where runbooks live
 

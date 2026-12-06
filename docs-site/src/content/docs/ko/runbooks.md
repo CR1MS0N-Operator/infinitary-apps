@@ -1,7 +1,7 @@
 ---
 source:
   start:
-    "363a59988a0fbe60"
+    "56faaae9aef4535c"
   "#where-runbooks-live":
     "aa84e75e33b67321"
   "#turn-a-runbook-on-or-off":
@@ -28,8 +28,8 @@ description: 일등항해사와 선원들이 일의 종류마다 따르는 글�
 글, 예시, 그림을 담고 있으며, 컴퓨터에서 아무것도 실행하지 않아요.
 Infinitary에는 기본 런북이 있고, 더 만들거나 추가할 수 있어요.
 
-<img class="picture-dark" src="/pictures/runbooks-dark.webp" alt="설정의 런북 항목: 기본 제공 목록에 Common workflows, Delivery judgment, Testing rules, Rigor levels, Commit and PR naming, Programs, Casual projects가 있고, 각각 짧은 설명, 보기 버튼, 켜진 스위치가 있어요." width="1168" height="618" />
-<img class="picture-light" src="/pictures/runbooks-light.webp" alt="설정의 런북 항목: 기본 제공 목록에 Common workflows, Delivery judgment, Testing rules, Rigor levels, Commit and PR naming, Programs, Casual projects가 있고, 각각 짧은 설명, 보기 버튼, 켜진 스위치가 있어요." width="1168" height="618" />
+<img class="picture-dark" src="/pictures/runbooks-dark.webp" alt="설정의 런북 항목: 기본 제공 목록에 Common workflows, Delivery judgment, Testing rules, Rigor levels, Commit and PR naming, Environment contract, Programs, Casual projects가 있고, 각각 짧은 설명, 보기 버튼, 켜진 스위치가 있어요." width="1168" height="760" />
+<img class="picture-light" src="/pictures/runbooks-light.webp" alt="설정의 런북 항목: 기본 제공 목록에 Common workflows, Delivery judgment, Testing rules, Rigor levels, Commit and PR naming, Environment contract, Programs, Casual projects가 있고, 각각 짧은 설명, 보기 버튼, 켜진 스위치가 있어요." width="1168" height="760" />
 
 ## 런북이 있는 곳 {#where-runbooks-live}
 

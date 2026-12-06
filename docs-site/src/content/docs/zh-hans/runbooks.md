@@ -1,7 +1,7 @@
 ---
 source:
   start:
-    "363a59988a0fbe60"
+    "56faaae9aef4535c"
   "#where-runbooks-live":
     "aa84e75e33b67321"
   "#turn-a-runbook-on-or-off":
@@ -28,8 +28,8 @@ description: 你的大副和船员在各类工作中遵循的书面指导，以�
 它包含文字、示例和图片，不会在你的电脑上运行任何东西。
 Infinitary 自带一些操作手册，你也可以制作或添加更多。
 
-<img class="picture-dark" src="/pictures/runbooks-dark.webp" alt="设置的“操作手册”部分：“内置”列表中有常用工作流程、交付判断、测试规则、把关级别、提交与 PR 命名、程序和休闲项目，每一项都有简短说明、一个“查看”按钮和一个已开启的开关。" width="1168" height="618" />
-<img class="picture-light" src="/pictures/runbooks-light.webp" alt="设置的“操作手册”部分：“内置”列表中有常用工作流程、交付判断、测试规则、把关级别、提交与 PR 命名、程序和休闲项目，每一项都有简短说明、一个“查看”按钮和一个已开启的开关。" width="1168" height="618" />
+<img class="picture-dark" src="/pictures/runbooks-dark.webp" alt="设置的“操作手册”部分：“内置”列表中有常用工作流程、交付判断、测试规则、把关级别、提交与 PR 命名、环境契约、程序和休闲项目，每一项都有简短说明、一个“查看”按钮和一个已开启的开关。" width="1168" height="760" />
+<img class="picture-light" src="/pictures/runbooks-light.webp" alt="设置的“操作手册”部分：“内置”列表中有常用工作流程、交付判断、测试规则、把关级别、提交与 PR 命名、环境契约、程序和休闲项目，每一项都有简短说明、一个“查看”按钮和一个已开启的开关。" width="1168" height="760" />
 
 ## 操作手册在哪里 {#where-runbooks-live}
 
