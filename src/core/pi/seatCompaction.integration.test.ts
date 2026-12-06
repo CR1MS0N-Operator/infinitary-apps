@@ -157,7 +157,7 @@ it("a first mate's real Pi seat summarizes below its model's 272,000-token price
   const summaries = events.filter(
     (event) => event.type === "tool_end" && event.callId === "firstmate:compaction",
   );
-  expect(summaries.length).toBeGreaterThan(0);
+  expect(summaries).toHaveLength(5);
   expect(events.filter((event) => event.type === "turn_failed")).toEqual([]);
   expect(Math.max(...readings.map((reading) => reading.tokens))).toBeLessThan(
     sol.cost.tiers?.[0]?.inputTokensAbove ?? 0,
@@ -224,7 +224,7 @@ it("summarizes a first mate under automatic at 100,000 tokens while leaving a cr
 
   const firstmate = await run("firstmate");
   expect(firstmate.failed).toEqual([]);
-  expect(firstmate.summaries.length).toBeGreaterThan(0);
+  expect(firstmate.summaries).toHaveLength(2);
   const firstmateMax = Math.max(...firstmate.readings.map((reading) => reading.tokens));
   expect(firstmateMax).toBeLessThan(150_000);
   // After compacting with keepRecentTokens=12,000, the post-summary request drops well below 100,000.
