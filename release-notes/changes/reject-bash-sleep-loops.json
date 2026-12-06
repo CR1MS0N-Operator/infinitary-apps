@@ -1,0 +1,16 @@
+{
+  "entries": [
+    {
+      "id": "reject-bash-sleep-loops",
+      "kind": "fix",
+      "area": "crewmates",
+      "title": "Stops crewmates from burning tokens in shell sleep loops",
+      "body": "Crewmates that ran shell sleep commands to wait on long builds or tests could trigger tight auto-backgrounded polling loops that replayed context dozens of times. The crewmate shell tool now refuses leading sleep commands with guidance to end the turn for background job wakeups or use check_back, and caps repeated background-job spawns within a single turn.",
+      "noPicture": "This is a guardrail inside the crewmate shell tool with no change to any screen.",
+      "provenance": {
+        "origin": "change"
+      }
+    }
+  ],
+  "exclusions": []
+}

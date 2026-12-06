@@ -490,4 +490,50 @@ describe("the Pi coding session's production contract", () => {
     ]);
     expect(customToolNames(options)).toEqual(["emit_card", "bash"]);
   });
+
+  it("resets the event-driven bash background-job cap on each new prompt turn (SCR-533)", async () => {
+    let seq = 0;
+    const runBash = vi.fn(async (): Promise<BashOutcome> => {
+      seq += 1;
+      return { kind: "job", jobId: `job-${seq}`, tail: "" };
+    });
+    const session = await openCodingSession({ ...spec, toolNames: ["emit_card"], runBash });
+    const options = (piMocks.createAgentSession.mock.calls.at(-1) as unknown[])[0] as Record<
+      string,
+      unknown
+    >;
+    const bash = (options.customTools as ToolDefinition[]).find((tool) => tool.name === "bash");
+    expect(bash).toBeDefined();
+
+    await session.prompt("turn 1");
+    for (let i = 0; i < 5; i += 1) {
+      await bash?.execute(
+        `c-${i}`,
+        { command: `long-${i}`, background: true },
+        undefined,
+        undefined,
+        undefined as never,
+      );
+    }
+    await expect(
+      bash?.execute(
+        "c-over",
+        { command: "long-over", background: true },
+        undefined,
+        undefined,
+        undefined as never,
+      ),
+    ).rejects.toThrow("Background job cap reached for this turn");
+
+    await session.prompt("turn 2");
+    const afterReset = await bash?.execute(
+      "c-next",
+      { command: "long-next", background: true },
+      undefined,
+      undefined,
+      undefined as never,
+    );
+    expect(JSON.stringify(afterReset?.content)).toContain("job-6");
+    expect(runBash).toHaveBeenCalledTimes(6);
+  });
 });

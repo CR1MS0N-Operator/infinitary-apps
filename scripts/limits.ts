@@ -455,6 +455,11 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
   "src/core/personal/sequencesSkill.ts": {
     SEQUENCES_MAX_BYTES: physical("the built-in text serves; a feed line says the file is over 16 KB"),
   },
+  "src/core/pi/bashTool.ts": {
+    MAX_BACKGROUND_JOBS_PER_TURN: record(
+      "refused once a turn reaches the cap, telling the model to end its turn for background job exit wakes or use report(check_back); resets on the next turn",
+    ),
+  },
   "src/core/pi/cardBodyFile.ts": {
     MAX_CARD_BODY_LENGTH: physical("refused in words naming 64KB; emit a smaller card"),
     MAX_FILE_BYTES: physical("refused in words naming 64KB; emit a smaller card"),
