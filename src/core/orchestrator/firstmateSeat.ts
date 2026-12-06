@@ -283,6 +283,7 @@ export class FirstmateSeat {
     this.runawayRefused = false;
     this.lastContextTokens = 0;
     this.lastTurnAt = undefined;
+    this.pendingMove = undefined;
     // Every backend keeps its own rolling session; the purge forgets them all.
     this.options.settings.setFirstmateSessionFile(null);
     this.options.settings.setFirstmateClaudeSession(null);
@@ -720,12 +721,7 @@ export class FirstmateSeat {
       };
     }
     this.detach();
-    const fresh = await this.ensureSession();
-    if (!fresh) {
-      if (this.pendingMove?.reason === "rotated") this.pendingMove = undefined;
-      return undefined;
-    }
-    return fresh;
+    return this.ensureSession();
   }
 
   private async admitSeat(initial: ModelSession): Promise<ModelSession | undefined> {
