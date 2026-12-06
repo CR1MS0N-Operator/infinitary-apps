@@ -546,7 +546,7 @@ describe("the published views", () => {
       expect(
         rows.map((row) => row.parent_conversation),
         said,
-      ).toEqual(order.map((name, place) => (place === 0 ? null : `${id}-${order[place - 1]}`)));
+      ).toEqual(order.map((_, place) => (place === 0 ? null : `${id}-${order[place - 1]}`)));
       // Following it back from the newest reaches the first and stops.
       const chain: string[] = [];
       let step: string | null = rows.at(-1)?.conversation ?? null;
