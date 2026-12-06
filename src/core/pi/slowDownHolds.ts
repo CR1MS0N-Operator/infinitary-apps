@@ -48,16 +48,22 @@ export function rowHolds(
  * (docs/custom-api.md, "An allowance reader"). The account's own allowance
  * listener reads the reading; this one holds the lanes, which never went
  * anyway when the hub had no reader.
+ *
+ * Another login on the account ends every hold: the wait belonged to the
+ * sign-in the hub refused, and `modelHolds.end` ends a credits hold on the
+ * same change for the same reason.
  */
 export function holdRefusedTurns(vault: {
   slowDownHolds: SlowDownHoldBook;
   onCustomLimitRefused(
     listener: (accountId: string, model: string, retryAfterMs: number | undefined) => void,
   ): () => void;
+  onLoginChange(listener: (accountId: string) => void): () => void;
 }): void {
   vault.onCustomLimitRefused((accountId, model, retryAfterMs) =>
     vault.slowDownHolds.hold(accountId, model, retryAfterMs),
   );
+  vault.onLoginChange((accountId) => vault.slowDownHolds.end(accountId));
 }
 
 function clamp(ms: number): number {

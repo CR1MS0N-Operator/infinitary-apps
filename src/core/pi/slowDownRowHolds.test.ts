@@ -9,7 +9,12 @@
  * keeps a lane there off a rate-limited model instead of retrying it.
  */
 import { describe, expect, it } from "vitest";
-import { rowHolds, SlowDownHoldBook, type SlowDownHoldRows } from "./slowDownHolds";
+import {
+  holdRefusedTurns,
+  rowHolds,
+  SlowDownHoldBook,
+  type SlowDownHoldRows,
+} from "./slowDownHolds";
 
 /** The vault's rows as the book reads them: one row, a clock the test moves. */
 function book(start = 1_000_000) {
@@ -41,6 +46,29 @@ describe("a model hold on the account row", () => {
     const held = book();
     held.book.hold("acct", "slowed-model", 30_000);
     held.clock.now += 30_000;
+    expect(rowHolds(held.book, "acct")).toEqual([]);
+  });
+
+  it("ends the hold when the account names another login", () => {
+    const held = book();
+    const logins: ((accountId: string) => void)[] = [];
+    const refusals: ((accountId: string, model: string, wait?: number) => void)[] = [];
+    holdRefusedTurns({
+      slowDownHolds: held.book,
+      onCustomLimitRefused: (listener) => {
+        refusals.push(listener);
+        return () => undefined;
+      },
+      onLoginChange: (listener) => {
+        logins.push(listener);
+        return () => undefined;
+      },
+    });
+    refusals[0]?.("acct", "slowed-model", 30_000);
+    expect(rowHolds(held.book, "acct")).toHaveLength(1);
+    // The wait belonged to the sign-in the provider refused, so another
+    // login ends it, as a credits hold ends on the same change.
+    logins[0]?.("acct");
     expect(rowHolds(held.book, "acct")).toEqual([]);
   });
 });
