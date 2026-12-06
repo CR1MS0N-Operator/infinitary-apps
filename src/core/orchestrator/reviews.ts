@@ -121,6 +121,10 @@ export class Reviews {
     let changedFiles: string[] | null;
     let changeReading: string | undefined;
     let filesTree: string | undefined;
+    // The compact diff-stat the brief carries (INA2-48 piece 4): the change's
+    // added and deleted text lines, so the reviewer reads its size before
+    // running any git of its own.
+    let changeLines: { base: string; added: number; deleted: number } | undefined;
     let evidenceDir: string;
     // The approved version the builder started on, named only where the read used it.
     let builtOn = this.options.tasks.graph.startedOn(builder);
@@ -144,7 +148,7 @@ export class Reviews {
         readingBases,
         true,
       );
-      ({ headSha, changedFiles, changeReading, filesTree } = read);
+      ({ headSha, changedFiles, changeReading, filesTree, changeLines } = read);
       // Named only where that computer read from it: an older one reads from the default branch.
       builtOnHead = read.builtOn;
       base = read.base;
@@ -181,6 +185,15 @@ export class Reviews {
         : undefined;
       filesTree = headSha
         ? ((await this.options.workspace.filesTree(builder.repoDir, headSha)) ?? undefined)
+        : undefined;
+      changeLines = headSha
+        ? ((await this.options.workspace.changeLines(
+            builder.repoDir,
+            headSha,
+            builtOnHead,
+            undefined,
+            readingBases,
+          )) ?? undefined)
         : undefined;
       evidenceDir = crewmateEvidenceDir(this.options.paths, builder.id);
     }
@@ -235,6 +248,7 @@ export class Reviews {
       builderReport: builder.outcome ?? "The builder has not reported yet.",
       evidenceDir,
       changedFiles,
+      ...(changeLines ? { changeLines } : {}),
       ...(changeReading ? { changeReading } : {}),
       ...(filesTree ? { filesTree } : {}),
       ...(captainCard ? { captainCard } : {}),

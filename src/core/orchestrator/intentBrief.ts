@@ -1214,6 +1214,12 @@ export type ReviewBriefFacts = {
   evidenceDir?: string;
   /** Committed paths at the assigned head, or null when that commit is not local. */
   changedFiles: string[] | null;
+  /**
+   * The compact diff-stat summary in the brief (INA2-48 piece 4): the
+   * change's added and deleted text lines against the commit it was read
+   * from, so the reviewer reads the change's size before running git.
+   */
+  changeLines?: { base: string; added: number; deleted: number };
   /** The change reading at the assigned commit, when it could be read. */
   changeReading?: string;
   /**
@@ -1670,6 +1676,13 @@ export function renderReviewBrief(
     "",
     `${coverage} If you cannot inspect a path, name the gap and do not call that path reviewed. Check sibling sites of each broken invariant and name all affected sites in a finding; trace the normal callers to distinguish an isolated symptom from the whole defect class. Only comment on things that genuinely matter. Be concise and actionable; no generic advice like "add more tests". Do not report styling, formatting, linting, compilation, or type-checking issues. ${fullPass}: do not stop after the first valid finding - continue until you have enumerated all material issues you can substantiate.`,
     "",
+    // i18n-exempt: served to the reviewer crewmate in its brief, stays English
+    ...(facts.changeLines
+      ? [
+          `Changed lines at ${facts.headSha}: ${facts.changeLines.added} added, ${facts.changeLines.deleted} deleted text lines, read against ${facts.changeLines.base}.`,
+          "",
+        ]
+      : []),
     facts.changedFiles === null
       ? `The assigned commit ${facts.headSha} is not in this working copy. Report the gap and do not claim a clean review.`
       : `Changed-file checklist at ${facts.headSha} (committed paths against ${against}${passed ? `; compare each with ${passed}` : ""}):`,

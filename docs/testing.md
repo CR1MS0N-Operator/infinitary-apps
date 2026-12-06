@@ -78,6 +78,13 @@ A push to main repeats no changed-test proof: its pull request already supplied 
 A requested branch run compares edited files with `origin/main`, or its explicit `base`.
 Full local journey suites remain prohibited.
 
+## Probe batching
+
+Each shell call a crewmate makes wakes the model once, so read-only probing is batched at the repository level, and the served default rule on tests carries the same sentence to every project (`resources/runbooks/testing/crew.md`, INA2-48 part 4).
+A change's consecutive proof rounds run as one read-only shell loop that counts its own passes and stops on the first failure, never one model turn per run; the default's three rounds ride the same loop, and `pnpm test:repeats`'s stop-at-first-failure is the pattern to copy.
+Read-only lookups group the same way: `git status`, `git diff --stat` and the day's file listings go in one command line, never as separate calls that each wake the model again.
+A write that changes what the shell sees still gets its own call, so its result is read once, after it took effect.
+
 ## Actions artifact retention
 
 Large, short-lived uploads use explicit three-day retention: `phone-results`, `phone-pictures`, `phone-logs`, `phone-simulator-logs`, `linux-packages` and the `source-desktop-*` family, including overflow-parallel journeys.

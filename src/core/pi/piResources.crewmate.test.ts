@@ -274,7 +274,10 @@ describe("the default rule on tests (FI3-1756, the captain's approved plan)", ()
       // INF-840, the captain's direction 2: a change's own test is never a
       // suspected flake, and its crewmate repeats it locally before the card.
       "A test whose own code your change adds or edits is never a suspected flake",
-      "ten times in a row for unit tests and end-to-end tests and three times on each device for device tests, with no retries, and report the passes.",
+      "three times in a row for unit tests and end-to-end tests and three times on each device for device tests, with no retries, and report the passes.",
+      // The shell-batching sentence (INA2-48 piece 4): rounds and read-only lookups
+      // cost one model turn, never one per probe.
+      "Batch those consecutive rounds into one read-only shell loop that counts its own passes and stops on the first failure",
     ]) {
       expect(CREWMATE_TEST_DEFAULT, rule).toContain(rule);
     }

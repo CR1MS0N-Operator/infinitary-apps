@@ -355,6 +355,25 @@ describe("renderReviewBrief (delivery rigor phase 2, review-before-PR)", () => {
     expect(brief).toContain(
       'Changed-file checklist at 0123456789abcdef0123456789abcdef01234567 (committed paths against the default branch):\n- "src/meter.ts"\n- "tests/meter.test.ts"',
     );
+    // No changeLines were read, so the brief carries no diff-stat line.
+    expect(brief).not.toContain("Changed lines at ");
+    // INA2-48 part 4: a compact diff-stat line, so the reviewer reads the
+    // change's size before running any git of its own.
+    const withLines = renderReviewBrief(
+      { goal: "ignored", userWords: "make the meter test stop flaking" },
+      "direct-pr",
+      {
+        ...facts,
+        changeLines: {
+          base: "fedcba9876543210fedcba9876543210fedcba9876",
+          added: 42,
+          deleted: 7,
+        },
+      },
+    );
+    expect(withLines).toContain(
+      "Changed lines at 0123456789abcdef0123456789abcdef01234567: 42 added, 7 deleted text lines, read against fedcba9876543210fedcba9876543210fedcba9876.",
+    );
     expect(brief).toContain("an omitted path is not clean");
     expect(brief).toContain("Check sibling sites of each broken invariant");
     expect(brief).toContain("Honor the captain's latest decision");
