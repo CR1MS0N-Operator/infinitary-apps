@@ -188,8 +188,7 @@ export class AccountVault {
     for (const backend of [this.pi, ...(options.backends ?? [])]) {
       this.backends.set(backend.id, backend);
     }
-    // A refused turn holds its model for the provider's own wait
-    // (docs/custom-api.md, "An allowance reader"; `./slowDownHolds`).
+    // A refused turn holds its model for the provider's own wait (`./slowDownHolds`).
     holdRefusedTurns(this);
   }
 
@@ -962,10 +961,10 @@ export class AccountVault {
   }
 
   /**
-   * The captain's Try again on a spent allowance a recheck saw unchanged:
-   * the hold ends on their word, the account goes by its provider's
-   * answers rather than its reading (`goesByAnswers`), and the next turn is
-   * the attempt. A refusal of it is held again, as any other.
+   * The captain's Try again on a spent allowance a recheck saw unchanged: the
+   * hold ends on their word - a rate limit on a model too - the account goes by
+   * its provider's answers rather than its reading (`goesByAnswers`), and the
+   * next turn is the attempt. A refusal of it is held again, as any other.
    */
   tryPastSpent(accountId: string): void {
     const account = this.registry.accounts.find((entry) => entry.id === accountId);
@@ -975,6 +974,7 @@ export class AccountVault {
       this.saveRegistry();
     }
     this.modelHolds.end(accountId);
+    this.slowDownHolds.end(accountId);
     if (this.cutOff(accountId)?.class === "no_headroom") this.clearCutOff(accountId);
   }
 

@@ -117,8 +117,10 @@ describe("a provider's slow-down on one model", () => {
       endsAt: 1_065_000,
       refusals: 2,
     });
-    // A new hold began once: the second refusal extended it, it did not tell again.
-    expect(held.changes).toEqual(["acct"]);
+    // The second refusal moved the wait's end, which the row's own readers
+    // name (docs/helper.md, "Its own sign-ins"), so it is announced again;
+    // the ladder's wake dedupes on `since`, which did not move.
+    expect(held.changes).toEqual(["acct", "acct"]);
   });
 
   it("starts a fresh hold when the last one had ended", () => {

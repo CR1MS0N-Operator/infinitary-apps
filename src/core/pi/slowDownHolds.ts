@@ -86,15 +86,9 @@ export function slowDownWaitMs(retryAfterMs: number | undefined, refusals: numbe
 /**
  * Hold `model` from now. A refusal while a hold still stands doubles what
  * is left of that hold and counts one more refusal; otherwise a new hold
- * begins at the provider's own wait. Answers whether a new hold began, and
- * whether the row changed at all.
+ * begins at the provider's own wait.
  */
-function holdModel(
-  row: Row,
-  model: string,
-  retryAfterMs: number | undefined,
-  now: number,
-): { began: boolean; changed: boolean } {
+function holdModel(row: Row, model: string, retryAfterMs: number | undefined, now: number): void {
   const standing = row.slowDownHolds?.[model];
   const live = standing && standing.endsAt > now ? standing : undefined;
   const refusals = (live?.refusals ?? 0) + 1;
@@ -106,7 +100,6 @@ function holdModel(
       ? { ...live, endsAt: Math.max(endsAt, live.endsAt), refusals }
       : { since: now, endsAt, refusals },
   };
-  return { began: live === undefined, changed: true };
 }
 
 /** The hold standing on `model`, or undefined once its end has passed. */
@@ -139,7 +132,7 @@ function endHolds(row: Row, models?: readonly string[]): boolean {
 export type SlowDownHoldRows = {
   row(accountId: string): Row | undefined;
   save(): void;
-  /** A hold began or ended: serveability listeners hear it (`AccountVault.onCutOffChange`). */
+  /** A hold began, moved its end, or ended: serveability listeners hear it (`AccountVault.onCutOffChange`). */
   changed(accountId: string): void;
   now(): number;
 };
@@ -148,13 +141,19 @@ export type SlowDownHoldRows = {
 export class SlowDownHoldBook {
   constructor(private readonly rows: SlowDownHoldRows) {}
 
-  /** Hold `model` on the account from now, doubling a wait that still stands (`holdModel`). */
+  /**
+   * Hold `model` from now, doubling a wait that still stands (`holdModel`).
+   * A repeat refusal announces too, even though `since` stays where it was:
+   * the row's readers (a helper's sign-in row, the work presentation) name
+   * the wait's end, which moved, while the ladder's wake dedupes on `since`,
+   * so no lane is told twice.
+   */
   hold(accountId: string, model: string, retryAfterMs?: number): void {
     const row = this.rows.row(accountId);
     if (!row) return;
-    const held = holdModel(row, model, retryAfterMs, this.rows.now());
-    if (held.changed) this.rows.save();
-    if (held.began) this.rows.changed(accountId);
+    holdModel(row, model, retryAfterMs, this.rows.now());
+    this.rows.save();
+    this.rows.changed(accountId);
   }
 
   /** The hold standing on one model of the account, until its end. */

@@ -16,10 +16,8 @@ import { describe, expect, it } from "vitest";
 import { fakeCrewmate, fakeCrewTimersEachTest } from "../../../tests/helpers/crewHarness";
 import { failTurn, idleLadderHarness, settle } from "../../../tests/helpers/idleLadderHarness";
 import { SLOW_DOWN_MAX_MS, SlowDownHoldBook, type SlowDownHoldRows } from "../pi/slowDownHolds";
-import { ActivityStore } from "../storage/activityStore";
 import { STUCK_REFUSAL_LIMIT } from "../storage/inboxStore";
 import type { TaskRecord } from "../storage/taskRecords";
-import { recentFeed } from "../tasks/taskFeed";
 import type { AccountAttachment } from "./crewSupervisorOptions";
 import type { AccountServeability } from "./idleLadder";
 
@@ -61,14 +59,6 @@ describe("a lane on a model its provider asked to slow down", () => {
       labelOf: () => "The connection",
     };
     return { book, serveability, accounts, row: () => row, changed };
-  }
-
-  /** The task's own feed lines, newest last, as Activity reads them back. */
-  function _feedOf(harness: Awaited<ReturnType<typeof stopped>>) {
-    const key = harness.tasks.get(harness.taskId)?.key;
-    return recentFeed(harness.tasks, new ActivityStore(harness.db), 200)
-      .filter((line) => line.taskKey === key)
-      .map((line) => line.text);
   }
 
   function statusOf(harness: Awaited<ReturnType<typeof stopped>>) {
@@ -131,8 +121,8 @@ describe("a lane on a model its provider asked to slow down", () => {
   it("makes the lane due at the wait's end, never at its own retry ladder", async () => {
     // The wait the provider asked for is what the kept row is due at, not
     // the honest retry's 90 seconds (docs/inbox.md, "A lane on a
-    // rate-limited model"): with a 10-minute hold the lane is not attempted
-    // long after the ladder would have tried again.
+    // rate-limited model"): a 30-second Retry-After is due 30 seconds from
+    // the refusal, long before the ladder's first step.
     const { harness, hold, account } = await withHeldModel(false);
     const { supervisor, crewmate, taskId, inbox } = harness;
     await supervisor.steer.steerCrewmate(taskId, "carry on with the handoff");
@@ -140,16 +130,24 @@ describe("a lane on a model its provider asked to slow down", () => {
     const prompts = crewmate.promptCalls.length;
     // The turn is refused with a rate limit, and the vault holds the model
     // as the refusal arrives, which is what its release reads.
-    hold.book.hold(account, MODEL, SLOW_DOWN_MAX_MS);
+    hold.book.hold(account, MODEL, 30_000);
     await failTurn(crewmate, taskId, REFUSED);
-    const wait = hold.book.held(account, MODEL)?.endsAt ?? 0;
-    expect(inbox.allFor(taskId).map((row) => row.nextAttemptAt)).toEqual([wait]);
-    // Held at the ladder's own 90 seconds, and still held a minute before its end.
-    clock.now = wait - 60_000;
+    const endsAt = hold.book.held(account, MODEL)?.endsAt ?? 0;
+    expect(inbox.allFor(taskId).map((row) => row.nextAttemptAt)).toEqual([endsAt]);
+    expect(endsAt - clock.now).toBe(30_000);
+    // The ladder's own 90 seconds is later than the wait's end, and the lane
+    // is due before it rather than after: due at 29 seconds, held at the
+    // ladder's first step, and out at the wait's end.
+    clock.now += 29_000;
     supervisor.watch.reconcileIdle(clock.now);
     await supervisor.watch.sweepInbox(clock.now);
     await settle();
     expect(crewmate.promptCalls).toHaveLength(prompts);
+    clock.now += 1_000;
+    supervisor.watch.reconcileIdle(clock.now);
+    await supervisor.watch.sweepInbox(clock.now);
+    await settle();
+    expect(crewmate.promptCalls).toHaveLength(prompts + 1);
   });
 
   it("still makes the lane stuck on the same 400 refusal three times", async () => {

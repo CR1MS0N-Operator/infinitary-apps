@@ -843,7 +843,9 @@ export class CrewTurns {
       } else if (providerError && !signInFailure && !tooLong) {
         // A spent allowance is not asked again before its reset, and a
         // slow-down not before its wait ends; either is the model's own fact,
-        // so a refusal there is not a refusal in the lane's words.
+        // so a refusal there is not a refusal in the lane's words. A
+        // slow-down is the provider's own wait rather than the retry ladder's
+        // backoff, so it is due then (`dueAt`), however short that wait is.
         released = this.core.options.inbox.releaseAfterProviderFailure(
           inFlight,
           cutOff?.class === "no_headroom" && cutOff.resetsAt !== undefined
@@ -851,7 +853,7 @@ export class CrewTurns {
             : cutOff
               ? {}
               : slowDown && refusal === undefined
-                ? { notBefore: slowDown.endsAt }
+                ? { dueAt: slowDown.endsAt }
                 : refusal !== undefined
                   ? { refusal }
                   : {},
@@ -1063,8 +1065,9 @@ export class CrewTurns {
       // Firstmate hears it once for all the crewmates it pauses, never once
       // per failed turn (the cut-off contract). A slow-down is the same for
       // one model: the ladder tells it once, so this turn's own wake would
-      // only repeat it.
-      if (cutOff) this.core.ladder.checkCutOffs();
+      // only repeat it. Both wake here, since a placed computer's lanes may
+      // have had no earlier change to hear.
+      if (cutOff || slowDown) this.core.ladder.checkCutOffs();
       const accountTells =
         (cutOff !== undefined || slowDown !== undefined) &&
         this.core.ladder.cutOffHolds({
