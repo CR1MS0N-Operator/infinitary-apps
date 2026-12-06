@@ -81,6 +81,7 @@
   "feedFirstMateProblem": "일등항해사 · 문제: {problem}",
   "feedFirstMateSaid": "일등항해사: {text}",
   "feedFirstMateSet": "일등항해사 · {text}",
+  "feedFirstmateFreshConversation": "일등항해사가 최근 맥락을 이어받아 새 대화를 시작했어요.",
   "feedFirstmateStepFiled": "{change} 병합 때 병합 카드에 적힌 대로 일등항해사의 일로 등록함",
   "feedFirstmateStepFiledWhy": "{change} 병합 때 병합 카드에 적힌 대로 일등항해사의 일로 등록함: {why}",
   "feedHandedToFirstmate": "일등항해사에게 넘김. 일등항해사가 자기 도구로 해요",
