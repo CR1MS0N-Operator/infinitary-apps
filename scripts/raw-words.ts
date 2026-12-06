@@ -656,6 +656,7 @@ export const RAW_WORDS_LEDGER: Readonly<Record<string, number>> = {
   "src/core/orchestrator/workflowEvidence.ts": 22,
   "src/core/orchestrator/workPosture.ts": 1,
   "src/core/orchestrator/workShape.ts": 8,
+  "src/core/orchestrator/worktreeNote.ts": 7,
   "src/core/overflow.ts": 1,
   "src/core/panels/panelProcess.ts": 6,
   "src/core/panels/panelRuntimes.ts": 4,

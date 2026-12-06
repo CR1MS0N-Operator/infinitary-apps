@@ -129,18 +129,46 @@ describe("installTaskTrailerHook", () => {
     const inside = join(dir, ".husky", "_");
     execFileSync("git", ["-C", dir, "config", "core.hooksPath", inside]);
     execFileSync("git", ["-C", dir, "config", "branch.main.infinitarytaskkey", "SCR-102"]);
-    await installTaskTrailerHook(dir);
+    const refused = await installTaskTrailerHook(dir);
     expect(existsSync(join(dir, ".git", "hooks", "prepare-commit-msg"))).toBe(false);
     // A folder inside the working copy is reported, never written: a hook
     // file there would join the crewmate's own commits.
     expect(existsSync(join(inside, "prepare-commit-msg"))).toBe(false);
     const outside = scratchDir("infinitary-trailer-hooks-");
     execFileSync("git", ["-C", dir, "config", "core.hooksPath", outside]);
-    await installTaskTrailerHook(dir);
+    expect(await installTaskTrailerHook(dir)).toEqual({ installed: true });
     expect(readFileSync(join(outside, "prepare-commit-msg"), "utf8")).toContain(
       "Infinitary commit provenance",
     );
     expect(commitIn(dir, "feat: moved hooks")).toContain("Infinitary-Task: SCR-102");
+    // A relative path is read against each working copy, so the same repository
+    // runs hooks from another folder in a linked tree; the answer names the one
+    // it refused rather than calling the folder shared.
+    const linked = scratchDir("infinitary-trailer-linked-");
+    execFileSync("git", ["-C", dir, "config", "core.hooksPath", ".husky/_"]);
+    execFileSync("git", ["-C", dir, "worktree", "add", "-q", linked, "-b", "linked"]);
+    expect(await installTaskTrailerHook(linked)).toEqual({
+      installed: false,
+      gap: "inside-working-copy",
+      hooksDir: join(linked, ".husky", "_"),
+    });
+    expect(refused).toEqual({
+      installed: false,
+      gap: "inside-working-copy",
+      hooksDir: inside,
+    });
+  });
+
+  // /dev/null is how a repository switches hooks off, and provisioning awaits
+  // this install: a throw here would stop a task from starting at all.
+  it("reports a hooks path that is not a folder, and never throws from provisioning", async () => {
+    const dir = repo();
+    execFileSync("git", ["-C", dir, "config", "core.hooksPath", "/dev/null"]);
+    expect(await installTaskTrailerHook(dir)).toEqual({
+      installed: false,
+      gap: "not-a-folder",
+      hooksDir: "/dev/null",
+    });
   });
 });
 

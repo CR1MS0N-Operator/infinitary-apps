@@ -1,4 +1,4 @@
-import { chmodSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { chmodSync, existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { isAbsolute, join, relative as relativeTo } from "node:path";
 import { git } from "./git";
 
@@ -12,15 +12,18 @@ import { git } from "./git";
  * trailer must land on whatever commits the branch takes - the crewmate's
  * own `git commit`, an amend, a merge resolution - without relying on any
  * committer remembering it. A `prepare-commit-msg` hook the host installs
- * in the repository's shared hooks folder reads the existing per-branch
- * mark (`branch.<name>.infinitaryTask` or `.infinitaryTaskKey`,
+ * in the hooks folder the repository runs them from reads the existing
+ * per-branch mark (`branch.<name>.infinitaryTask` or `.infinitaryTaskKey`,
  * `taskBranches.ts`) and appends the trailer with `git interpret-trailers`,
  * which appends nothing twice. The host's own git never runs hooks
  * (`git.ts`), so nothing it writes is affected.
  *
- * The hooks folder is shared across every working copy of the repository
- * (the main folder included), but the hook writes nothing on a branch with
- * no task mark, so the captain's own branches never gain a trailer.
+ * A repository's common `hooks` folder is shared by every one of its working
+ * copies, the main folder included, but the hook writes nothing on a branch
+ * with no task mark, so the captain's own branches never gain a trailer. A
+ * repository that sets `core.hooksPath` decides that itself: an absolute
+ * path is the same for every working copy, a relative one is read against
+ * each, so the folder may belong to one working copy alone.
  * A repository that already runs its own `prepare-commit-msg` keeps it: the
  * installer chains, never overwrites, and renames nobody else's file - the
  * chain calls the original in place. A chained hook that fails still decides
@@ -30,7 +33,10 @@ import { git } from "./git";
  * A repository that moves its hooks with `core.hooksPath` (husky and its
  * peers) has them installed where that setting points; a folder inside the
  * working copy is left untouched and reported, since writing there would put
- * our own file into the crewmate's next commit.
+ * our own file into the crewmate's next commit. Any folder the hook cannot
+ * be written into is reported the same way and never thrown from, because
+ * the install runs inside the task's provisioning and provenance must not be
+ * what stops a task from starting.
  */
 
 /** The trailer every task commit carries. */
@@ -74,6 +80,18 @@ function isInside(path: string, folder: string): boolean {
   return relative === "" || (!relative.startsWith("..") && !isAbsolute(relative));
 }
 
+/**
+ * Why a repository's commits will not name their task: no repository to hook
+ * at all, a hooks folder inside the working copy, or one the hook cannot be
+ * written into - `/dev/null`, the usual way to switch hooks off, is a file.
+ */
+export type TrailerGap = "no-repository" | "inside-working-copy" | "not-a-folder" | "unwritable";
+
+/** What an install did: hooks in place, or the gap a person has to hear. */
+export type TrailerInstall =
+  | { installed: true }
+  | { installed: false; gap: TrailerGap; hooksDir: string };
+
 /** The script is written exactly once per content; anything else on disk is left alone. */
 function chainedHookPath(hooksDir: string): string {
   return join(hooksDir, CHAINED_NAME);
@@ -88,15 +106,16 @@ function chainedHookPath(hooksDir: string): string {
  * Idempotent: an up-to-date installation is left alone, a chained user hook
  * is never copied twice, and a hook of the captain's own that sits under
  * our name untouched since before chaining existed is not overwritten.
- * Answers nothing when the folder is no repository.
+ * Never throws: it answers the gap instead, which the caller records where
+ * a person reads it.
  */
-export async function installTaskTrailerHook(worktreeOrRepoDir: string): Promise<void> {
+export async function installTaskTrailerHook(worktreeOrRepoDir: string): Promise<TrailerInstall> {
   const hooksDir = await git(
     worktreeOrRepoDir,
     ["rev-parse", "--path-format=absolute", "--git-path", "hooks"],
     { withOwnHooks: true },
   ).catch(() => "");
-  if (!hooksDir) return;
+  if (!hooksDir) return { installed: false, gap: "no-repository", hooksDir: "" };
   const top = await git(worktreeOrRepoDir, [
     "rev-parse",
     "--path-format=absolute",
@@ -109,14 +128,24 @@ export async function installTaskTrailerHook(worktreeOrRepoDir: string): Promise
     ["rev-parse", "--path-format=absolute", "--git-common-dir"],
     { withOwnHooks: true },
   ).catch(() => "");
-  if (top && isInside(hooksDir, top) && !(gitDir && isInside(hooksDir, gitDir))) {
-    // i18n-exempt: a warning to the app's own log, never shown to a person
-    console.warn(
-      `[workspace] ${hooksDir} runs this repository's hooks from inside the working copy; the task trailer is not installed there.`,
-    );
-    return;
+  if (top && isInside(hooksDir, top) && !(gitDir && isInside(hooksDir, gitDir)))
+    return { installed: false, gap: "inside-working-copy", hooksDir };
+  // A `core.hooksPath` may name anything, `/dev/null` included, so the folder
+  // is probed rather than assumed: `mkdirSync` on a file throws EEXIST, and
+  // this call sits inside the task's provisioning.
+  const present = statSync(hooksDir, { throwIfNoEntry: false });
+  if (present && !present.isDirectory()) return { installed: false, gap: "not-a-folder", hooksDir };
+  try {
+    mkdirSync(hooksDir, { recursive: true });
+    installIn(hooksDir);
+  } catch {
+    return { installed: false, gap: "unwritable", hooksDir };
   }
-  mkdirSync(hooksDir, { recursive: true });
+  return { installed: true };
+}
+
+/** Writes the hook, chaining whatever the repository already runs there. */
+function installIn(hooksDir: string): void {
   const hookPath = join(hooksDir, OUR_HOOK_NAME);
   const chainedPath = chainedHookPath(hooksDir);
   const existing = existsSync(hookPath) ? readFileSync(hookPath, "utf8") : null;

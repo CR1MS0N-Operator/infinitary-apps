@@ -55,6 +55,7 @@
   "taskMoveWithFirstmate": "Está con tu primer oficial.",
   "taskNoteReworkHeld": "Retuve la tarjeta de fusión «{title}» hasta que terminen las comprobaciones de su nueva versión.",
   "taskNoteSameFiles": "{head} tiene los mismos archivos que {reviewed}, así que la revisión y la prueba de esa versión lo cubren.",
+  "taskNoteTrailerGap": "La aplicación no pudo añadir su hook de confirmación aquí, así que las confirmaciones de esta copia de trabajo no nombrarán su tarea.",
   "taskOverrideDirectionGone": "Tu directriz d:{direction} ya no está vigente, así que deja de superar {holds} en esta tarea.",
   "taskOverrideDirectionRevised": "Tu directriz d:{direction} tiene una nueva versión, así que deja de superar {holds} en esta tarea.",
   "taskOverrideDirectionTask": "Tu directriz d:{direction} supera {holds} durante el resto de esta tarea, hasta que tenga una nueva versión o se retire: «{words}»",

@@ -51,6 +51,7 @@
   "taskMoveWithFirstmate": "일등항해사가 맡고 있어요.",
   "taskNoteReworkHeld": "새 버전의 검사가 끝날 때까지 병합 카드 “{title}”을(를) 보내지 않고 두었어요.",
   "taskNoteSameFiles": "{head}은(는) {reviewed}와(과) 파일이 같아서, 그곳의 검토와 증명이 이 버전에도 적용돼요.",
+  "taskNoteTrailerGap": "여기에 커밋 훅을 추가하지 못해서 이 작업 사본의 커밋에는 작업 이름이 들어가지 않아요.",
   "taskOverrideDirectionGone": "지침 d:{direction}의 효력이 끝나, 이 작업에서 다음 보류가 다시 적용돼요: {holds}.",
   "taskOverrideDirectionRevised": "지침 d:{direction}에 새 수정본이 생겨, 이 작업에서 다음 보류가 다시 적용돼요: {holds}.",
   "taskOverrideDirectionTask": "지침 d:{direction} 덕분에 이 작업은 남은 기간 동안 다음 보류를 넘어가요: {holds}. 지침이 수정되거나 폐기될 때까지 유효해요: “{words}”",

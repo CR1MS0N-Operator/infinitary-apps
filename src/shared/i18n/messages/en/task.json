@@ -53,6 +53,7 @@
   "taskMoveWithFirstmate": "It is with your first mate.",
   "taskNoteReworkHeld": "Kept the merge card “{title}” from you until its new version's checks end.",
   "taskNoteSameFiles": "{head} has the same files as {reviewed}, so the review and proof there cover it.",
+  "taskNoteTrailerGap": "The app could not add its commit hook here, so this working copy's commits will not name their task.",
   "taskOverrideDirectionGone": "Your direction d:{direction} no longer stands, so it stops passing {holds} on this task.",
   "taskOverrideDirectionRevised": "Your direction d:{direction} has a new revision, so it stops passing {holds} on this task.",
   "taskOverrideDirectionTask": "Your direction d:{direction} passes {holds} for the rest of this task, until it is revised or retired: “{words}”",

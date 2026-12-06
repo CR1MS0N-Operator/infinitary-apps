@@ -53,6 +53,7 @@
   "taskMoveWithFirstmate": "Sie liegt bei deinem ersten Offizier.",
   "taskNoteReworkHeld": "Die Karte zum Zusammenführen „{title}“ zurückgehalten, bis die Überprüfungen ihrer neuen Version fertig sind.",
   "taskNoteSameFiles": "{head} hat dieselben Dateien wie {reviewed}, daher gelten das Review und der Nachweis dort auch hierfür.",
+  "taskNoteTrailerGap": "Die App konnte ihren Commit-Hook hier nicht einrichten, daher nennen die Commits dieser Arbeitskopie ihre Aufgabe nicht.",
   "taskOverrideDirectionGone": "Deine Vorgabe d:{direction} gilt nicht mehr, daher halten diese Punkte die Aufgabe wieder zurück: {holds}.",
   "taskOverrideDirectionRevised": "Deine Vorgabe d:{direction} hat eine neue Revision, daher halten diese Punkte die Aufgabe wieder zurück: {holds}.",
   "taskOverrideDirectionTask": "Wegen deiner Vorgabe d:{direction} halten diese Punkte die Aufgabe für den Rest ihrer Laufzeit nicht mehr zurück: {holds}. Das gilt, bis die Vorgabe eine neue Revision bekommt oder zurückgezogen wird: „{words}“",

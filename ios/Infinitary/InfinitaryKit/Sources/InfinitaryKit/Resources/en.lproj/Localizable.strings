@@ -5465,6 +5465,7 @@
 "taskMoveWithFirstmate" = "It is with your first mate.";
 "taskNoteReworkHeld" = "Kept the merge card “%1$@” from you until its new version's checks end.";
 "taskNoteSameFiles" = "%1$@ has the same files as %2$@, so the review and proof there cover it.";
+"taskNoteTrailerGap" = "The app could not add its commit hook here, so this working copy's commits will not name their task.";
 "taskOverrideDirectionGone" = "Your direction d:%1$@ no longer stands, so it stops passing %2$@ on this task.";
 "taskOverrideDirectionRevised" = "Your direction d:%1$@ has a new revision, so it stops passing %2$@ on this task.";
 "taskOverrideDirectionTask" = "Your direction d:%1$@ passes %2$@ for the rest of this task, until it is revised or retired: “%3$@”";

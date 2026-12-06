@@ -15,7 +15,9 @@ Every commit on a task branch carries the trailer `Infinitary-Task: <key>`, so `
 The mechanism is `src/core/workspace/taskTrailer.ts`:
 
 - When the workspace service makes a task's working copy (`createTaskWorktree`), it installs a `prepare-commit-msg` hook in the hooks folder that repository runs hooks from - `core.hooksPath` when it sets one, its common `hooks` folder otherwise - and marks the task's key on the branch (`branch.<name>.infinitaryTaskKey`, beside the existing `infinitaryTask` id mark).
-  A hooks folder that sits inside the working copy, as a generated husky folder does, is never written: the app reports the gap instead, since a hook file there would join the crewmate's own commits.
+  The common folder serves every working copy of the repository; a relative `core.hooksPath` is read against each, so the folder may belong to one alone.
+  A folder the app may not write a hook into is never written and never stops the task from starting: one inside the working copy, as a generated husky folder is, since a hook file there would join the crewmate's own commits, and one that is no folder at all, `/dev/null` being how a repository switches hooks off.
+  The task's timeline says so, in the person's language, whenever the hook lands nowhere.
 - The hook reads the mark for the branch being committed and appends the trailer through `git interpret-trailers --if-exists doNothing`, which never writes one twice; a branch with no mark - the captain's own branches, in the same hooks folder - gains nothing.
 - A repository that already runs its own `prepare-commit-msg` keeps it: the installer copies its exact bytes to `prepare-commit-msg.infinitary-chained` once, and the chain runs it first; a chained hook that fails still decides the commit, as git's own hook does, so the trailer never turns a refused commit into an accepted one.
 - The host's own git never runs hooks (`GIT_CONFIG_PARAMETERS` in `src/core/workspace/git.ts`), so app-made commits are unaffected: the personal workspace's turn commit adds the same trailer in text instead (`withTaskTrailer` in `commitWorkspace`, keyed from the live task).

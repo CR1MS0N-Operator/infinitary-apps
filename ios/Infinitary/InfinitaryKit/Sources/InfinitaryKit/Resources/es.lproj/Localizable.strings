@@ -5465,6 +5465,7 @@
 "taskMoveWithFirstmate" = "Está con tu primer oficial.";
 "taskNoteReworkHeld" = "Retuve la tarjeta de fusión «%1$@» hasta que terminen las comprobaciones de su nueva versión.";
 "taskNoteSameFiles" = "%1$@ tiene los mismos archivos que %2$@, así que la revisión y la prueba de esa versión lo cubren.";
+"taskNoteTrailerGap" = "La aplicación no pudo añadir su hook de confirmación aquí, así que las confirmaciones de esta copia de trabajo no nombrarán su tarea.";
 "taskOverrideDirectionGone" = "Tu directriz d:%1$@ ya no está vigente, así que deja de superar %2$@ en esta tarea.";
 "taskOverrideDirectionRevised" = "Tu directriz d:%1$@ tiene una nueva versión, así que deja de superar %2$@ en esta tarea.";
 "taskOverrideDirectionTask" = "Tu directriz d:%1$@ supera %2$@ durante el resto de esta tarea, hasta que tenga una nueva versión o se retire: «%3$@»";

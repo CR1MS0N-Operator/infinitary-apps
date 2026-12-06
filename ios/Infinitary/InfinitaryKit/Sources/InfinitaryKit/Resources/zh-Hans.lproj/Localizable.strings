@@ -5465,6 +5465,7 @@
 "taskMoveWithFirstmate" = "它在你的大副手上。";
 "taskNoteReworkHeld" = "在新版本的检查结束前，暂不把合并卡片“%1$@”交给你。";
 "taskNoteSameFiles" = "%1$@ 与 %2$@ 文件相同，因此那里的审查和证明也涵盖它。";
+"taskNoteTrailerGap" = "应用无法在这里添加提交钩子，因此此工作副本的提交不会写明所属任务。";
 "taskOverrideDirectionGone" = "你的指引 d:%1$@ 已不再有效，它在这个任务上不再越过%2$@的暂缓。";
 "taskOverrideDirectionRevised" = "你的指引 d:%1$@ 有了新的修订，它在这个任务上不再越过%2$@的暂缓。";
 "taskOverrideDirectionTask" = "你的指引 d:%1$@ 让这个任务在余下的时间里越过%2$@的暂缓，直到它被修订或停用：“%3$@”";

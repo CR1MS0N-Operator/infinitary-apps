@@ -55,6 +55,7 @@
   "taskMoveWithFirstmate": "Está com seu imediato.",
   "taskNoteReworkHeld": "Segurei o cartão de mesclagem “{title}” até as verificações da nova versão terminarem.",
   "taskNoteSameFiles": "{head} tem os mesmos arquivos que {reviewed}, então a revisão e a prova daquela versão o cobrem.",
+  "taskNoteTrailerGap": "O app não conseguiu adicionar o hook de commit aqui, então os commits desta cópia de trabalho não nomeiam a tarefa.",
   "taskOverrideDirectionGone": "Sua diretriz d:{direction} não vale mais, então deixa de liberar {holds} nesta tarefa.",
   "taskOverrideDirectionRevised": "Sua diretriz d:{direction} tem uma nova versão, então deixa de liberar {holds} nesta tarefa.",
   "taskOverrideDirectionTask": "Sua diretriz d:{direction} libera {holds} pelo resto desta tarefa, até ganhar uma nova versão ou ser desativada: “{words}”",

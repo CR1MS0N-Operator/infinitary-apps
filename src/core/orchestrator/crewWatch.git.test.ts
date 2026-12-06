@@ -914,3 +914,47 @@ describe('the host\'s check watch (docs/forge.md, "The check watch")', () => {
     third.supervisor.disposeAll();
   });
 });
+
+/**
+ * Review INA2-22 (hooks-gap-report-invisible): a repository the app may never
+ * write its hook into still starts its task, and the person reads why the
+ * task's commits will not name it on the task's own timeline, not only in a
+ * console a packaged app never writes to a file.
+ */
+describe("a repository the commit hook cannot be installed into (real git)", {
+  timeout: 60_000,
+}, () => {
+  beforeEach(() => {
+    vi.useRealTimers();
+  });
+
+  it("starts the task and says on its timeline why its commits name no task", async () => {
+    const crewmate = fakeCrewmate();
+    const harness = setup(crewmate, { realWorkspace: true });
+    const { repo } = await harness.repos.setup({ kind: "init", name: "garage" });
+    // /dev/null is how a repository switches hooks off, and is the case that
+    // threw from the provisioning before the fix.
+    execFileSync("git", ["-C", repo.path, "config", "core.hooksPath", "/dev/null"]);
+    const { taskId } = await harness.supervisor.intake.commission({
+      title: "Tidy the garage",
+      intent: intentOf("go"),
+      repoId: repo.id,
+    });
+    const said = await vi.waitFor(
+      () => {
+        const line = harness.tasks
+          .timeline(taskId)
+          .find((event) => event.data?.trailerGap !== undefined);
+        if (!line) throw new Error("no line yet");
+        return line;
+      },
+      { timeout: 20_000, interval: 25 },
+    );
+    expect(said.text).toBe(
+      "The app could not add its commit hook here, so this working copy's commits will not name their task.",
+    );
+    expect(said.data).toMatchObject({ trailerGap: "not-a-folder" });
+    // Provisioning finished: the task has its working copy, so nothing threw.
+    expect(existsSync(harness.tasks.get(taskId)?.worktreeDir ?? "")).toBe(true);
+  });
+});

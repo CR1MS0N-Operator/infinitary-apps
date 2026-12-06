@@ -51,7 +51,12 @@ import {
   taskBranches,
   taskOfBranch,
 } from "./taskBranches";
-import { installTaskTrailerHook, markTaskBranchKey } from "./taskTrailer";
+import {
+  installTaskTrailerHook,
+  markTaskBranchKey,
+  type TrailerGap,
+  type TrailerInstall,
+} from "./taskTrailer";
 import {
   assertCheckoutRoot,
   countCommits,
@@ -78,6 +83,11 @@ export type TaskWorkspace = {
   repoDir: string;
   /** How a dispatch got this tree; absent on a tree that was already there. */
   acquired?: WorktreeAcquisition;
+  /**
+   * Why this tree's commits will not name their task, when they won't
+   * (`taskTrailer.ts`): a repository the app may never write a hook into.
+   */
+  trailerGap?: TrailerGap;
 };
 
 /**
@@ -113,6 +123,11 @@ export type WorktreeAcquisition = {
   base: DispatchBase;
   ms: number;
 };
+
+/** The workspace's own field for a tree whose commits will not name their task. */
+function trailerGapOf(trailer: TrailerInstall): { trailerGap?: TrailerGap } {
+  return trailer.installed ? {} : { trailerGap: trailer.gap };
+}
 
 /**
  * How a commissioned worktree got its dependencies (interaction P0, WI-7):
@@ -704,8 +719,8 @@ export class WorkspaceService {
       if (remote) await inheritWorktreeRemotes(repo, cwd, remote);
       await markTaskBranch(repo, branch, taskId);
       if (taskKey) await markTaskBranchKey(repo, branch, taskKey);
-      await installTaskTrailerHook(repo);
-      return { taskId, cwd, branch, repoDir: repo };
+      const trailer = await installTaskTrailerHook(repo);
+      return { taskId, cwd, branch, repoDir: repo, ...trailerGapOf(trailer) };
     }
     if (existsSync(cwd)) {
       if (at || (await isGitRepo(cwd))) {
@@ -743,13 +758,14 @@ export class WorkspaceService {
       if (remote) await inheritWorktreeRemotes(repo, cwd, remote);
       await markTaskBranch(repo, branch, taskId);
       if (taskKey) await markTaskBranchKey(repo, branch, taskKey);
-      await installTaskTrailerHook(repo);
+      const trailer = await installTaskTrailerHook(repo);
       return {
         taskId,
         cwd,
         branch,
         repoDir: repo,
         acquired: { source, base, ms: Date.now() - started },
+        ...trailerGapOf(trailer),
       };
     } catch (error) {
       if (remote && !existing) await releaseTaskRemote(repo, branch);

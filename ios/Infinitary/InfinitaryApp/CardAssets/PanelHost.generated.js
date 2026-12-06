@@ -137357,6 +137357,33 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `${head2} has the same files as ${reviewed}, so the review and proof there cover it.`;
   }
+  function taskNoteTrailerGap() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تعذّر على التطبيق إضافة خطّاف الإيداع هنا، لذا لن تحمل إيداعات نسخة العمل هذه اسم مهمتها.`;
+      case "de":
+        return `Die App konnte ihren Commit-Hook hier nicht einrichten, daher nennen die Commits dieser Arbeitskopie ihre Aufgabe nicht.`;
+      case "es":
+        return `La aplicación no pudo añadir su hook de confirmación aquí, así que las confirmaciones de esta copia de trabajo no nombrarán su tarea.`;
+      case "fr":
+        return `L'application n'a pas pu ajouter son hook de commit ici, donc les commits de cette copie de travail ne nomment pas leur tâche.`;
+      case "ja":
+        return `ここにコミットのフックを追加できなかったため、この作業コピーのコミットにはタスク名が入りません。`;
+      case "ko":
+        return `여기에 커밋 훅을 추가하지 못해서 이 작업 사본의 커밋에는 작업 이름이 들어가지 않아요.`;
+      case "pt-BR":
+        return `O app não conseguiu adicionar o hook de commit aqui, então os commits desta cópia de trabalho não nomeiam a tarefa.`;
+      case "zh-Hans":
+        return `应用无法在这里添加提交钩子，因此此工作副本的提交不会写明所属任务。`;
+      case "zh-Hant":
+        return `應用程式無法在這裡加入提交鉤子，因此此工作副本的提交不會寫明所屬任務。`;
+      case "en-XA":
+        return `[Ţĥé áþþ çöûļð ñöţ áðð îţš çöɱɱîţ ĥööķ ĥéŕé, šö ţĥîš ŵöŕķîñĝ çöþý'š çöɱɱîţš ŵîļļ ñöţ ñáɱé ţĥéîŕ ţášķ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮The app could not add its commit hook here, so this working copy's commits will not name their task.‬`;
+    }
+    return `The app could not add its commit hook here, so this working copy's commits will not name their task.`;
+  }
   function taskOverrideDirectionGone(input2) {
     const direction = input2.direction;
     const holds = input2.holds;
@@ -149909,6 +149936,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     taskMoveWithFirstmate,
     taskNoteReworkHeld,
     taskNoteSameFiles,
+    taskNoteTrailerGap,
     taskOverrideDirectionGone,
     taskOverrideDirectionRevised,
     taskOverrideDirectionTask,
@@ -154627,6 +154655,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "taskMoveWithFirstmate": [],
     "taskNoteReworkHeld": ["title"],
     "taskNoteSameFiles": ["head", "reviewed"],
+    "taskNoteTrailerGap": [],
     "taskOverrideDirectionGone": ["direction", "holds"],
     "taskOverrideDirectionRevised": ["direction", "holds"],
     "taskOverrideDirectionTask": ["direction", "holds", "words"],

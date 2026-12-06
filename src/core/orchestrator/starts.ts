@@ -32,9 +32,8 @@ import type { TaskGate, TaskRecord } from "../storage/taskRecords";
 import { TaskService } from "../tasks/taskService";
 import { UNCONFIRMED_START_RETURNED } from "../tasks/taskStarts";
 import { ForgeAuthRequiredError } from "../workspace/forgeAuth";
-import { taskRemoteName } from "../workspace/git";
 import { type TaskBranchStem, taskBranchStem } from "../workspace/taskBranches";
-import type { DispatchBase, WorktreeAcquisition } from "../workspace/workspaceService";
+import type { DispatchBase } from "../workspace/workspaceService";
 import { isBuildRowShape } from "./buildRows";
 import { briefCarriesPictures, type CrewBrief } from "./crewBrief";
 import type { CrewCore } from "./crewCore";
@@ -67,6 +66,7 @@ import {
   withDeliverable,
   workShape,
 } from "./workShape";
+import { trailerGapNote, worktreeText } from "./worktreeNote";
 
 export { StartFailure, startFailureReason };
 
@@ -81,31 +81,6 @@ function gateClearedText(gate: TaskGate): string {
       return "its time arrived";
     case "captain":
       return "you said to";
-  }
-}
-
-/**
- * The timeline line a dispatch leaves about its working copy: reused warm
- * from the pool or made new, and the commit it starts from. A failed
- * refresh of the default branch is said, never hidden - the task still
- * starts, from what this machine last saw.
- */
-function worktreeText(acquired: WorktreeAcquisition, where?: string, branch?: string): string {
-  const on = where ? ` on ${where}` : "";
-  const copy =
-    acquired.source === "pool"
-      ? `a warm working copy was reused${on}`
-      : `a new working copy was made${on}`;
-  const { base } = acquired;
-  const prefix = branch ? `${taskRemoteName(branch)}/` : "";
-  const ref = prefix && base.ref.startsWith(prefix) ? base.ref.slice(prefix.length) : base.ref;
-  switch (base.fetch) {
-    case "fetched":
-      return `${copy}, starting from the latest ${ref}`;
-    case "failed":
-      return `${copy}; ${ref} could not be refreshed (${base.fetchError ?? "unknown error"}), so it starts from the last one this machine saw`;
-    case "none":
-      return `${copy}, starting from ${ref === "HEAD" ? "the project's current commit" : ref}`;
   }
 }
 
@@ -708,6 +683,11 @@ export class CrewStarts {
           },
         );
       }
+      if (task.workspace?.trailerGap)
+        this.core.options.tasks.note(taskId, trailerGapNote(), {
+          news: false,
+          data: { trailerGap: task.workspace.trailerGap },
+        });
       task.unsubscribe = await this.core.toolHooks.follow(task, session);
       // From here every save in the workspace carries the task (the
       // running dot), until the task closes.

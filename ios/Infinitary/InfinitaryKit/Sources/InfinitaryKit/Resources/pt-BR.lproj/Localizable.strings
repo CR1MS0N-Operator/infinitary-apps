@@ -5465,6 +5465,7 @@
 "taskMoveWithFirstmate" = "Está com seu imediato.";
 "taskNoteReworkHeld" = "Segurei o cartão de mesclagem “%1$@” até as verificações da nova versão terminarem.";
 "taskNoteSameFiles" = "%1$@ tem os mesmos arquivos que %2$@, então a revisão e a prova daquela versão o cobrem.";
+"taskNoteTrailerGap" = "O app não conseguiu adicionar o hook de commit aqui, então os commits desta cópia de trabalho não nomeiam a tarefa.";
 "taskOverrideDirectionGone" = "Sua diretriz d:%1$@ não vale mais, então deixa de liberar %2$@ nesta tarefa.";
 "taskOverrideDirectionRevised" = "Sua diretriz d:%1$@ tem uma nova versão, então deixa de liberar %2$@ nesta tarefa.";
 "taskOverrideDirectionTask" = "Sua diretriz d:%1$@ libera %2$@ pelo resto desta tarefa, até ganhar uma nova versão ou ser desativada: “%3$@”";

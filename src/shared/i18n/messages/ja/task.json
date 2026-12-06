@@ -51,6 +51,7 @@
   "taskMoveWithFirstmate": "一等航海士が担当しています。",
   "taskNoteReworkHeld": "新しいバージョンのチェックが終わるまで、マージカード「{title}」をあなたに戻さずにおきました。",
   "taskNoteSameFiles": "{head} は {reviewed} と同じファイルなので、そこでのレビューと証明がこのバージョンにも適用されます。",
+  "taskNoteTrailerGap": "ここにコミットのフックを追加できなかったため、この作業コピーのコミットにはタスク名が入りません。",
   "taskOverrideDirectionGone": "あなたの方針 d:{direction} は有効でなくなったため、このタスクで{holds}の保留を越えられなくなりました。",
   "taskOverrideDirectionRevised": "あなたの方針 d:{direction} が改訂されたため、このタスクで{holds}の保留を越えられなくなりました。",
   "taskOverrideDirectionTask": "あなたの方針 d:{direction} により、このタスクは残りの期間、{holds}の保留を越えて進めます。改訂または廃止されるまで有効です：「{words}」",

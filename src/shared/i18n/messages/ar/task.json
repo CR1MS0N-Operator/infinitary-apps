@@ -61,6 +61,7 @@
   "taskMoveWithFirstmate": "إنها مع نائب القبطان.",
   "taskNoteReworkHeld": "أبقيتُ بطاقة الدمج «{title}» عندي حتى تنتهي فحوصات نسختها الجديدة.",
   "taskNoteSameFiles": "{head} فيها الملفات نفسها التي في {reviewed}، لذا تشملها المراجعة والإثبات هناك.",
+  "taskNoteTrailerGap": "تعذّر على التطبيق إضافة خطّاف الإيداع هنا، لذا لن تحمل إيداعات نسخة العمل هذه اسم مهمتها.",
   "taskOverrideDirectionGone": "لم يعد توجيهك d:{direction} قائمًا، فتوقّف عن تجاوز {holds} في هذه المهمة.",
   "taskOverrideDirectionRevised": "صار لتوجيهك d:{direction} تعديل جديد، فتوقّف عن تجاوز {holds} في هذه المهمة.",
   "taskOverrideDirectionTask": "يتجاوز توجيهك d:{direction} {holds} طوال ما تبقّى من هذه المهمة، إلى أن يُعدَّل أو يُستبعَد: «{words}»",
