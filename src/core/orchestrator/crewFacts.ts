@@ -947,9 +947,20 @@ export function serveabilityOf(options: CrewSupervisorOptions): AccountServeabil
   if (!here && !machines) return undefined;
   return {
     cutOff: (account) => machines?.cutOffOf(account) ?? here?.cutOff(account),
-    modelHeld: (account, model) =>
-      machines?.modelHeldOf?.(account, model) ?? here?.modelHeld?.(account, model),
-    slowDownHeld: (account, model) => here?.slowDownHeld?.(account, model),
+    modelHeld: (account, model) => {
+      // A slow-down is not a spent allowance: it must not be worded as one.
+      const away = machines?.modelHeldOf?.(account, model);
+      if (away && !away.slowDown) return away;
+      return here?.modelHeld?.(account, model);
+    },
+    slowDownHeld: (account, model) => {
+      // A hold either book names: a computer that runs work sends its own
+      // slow-down on the model's row, so a task there waits it out rather
+      // than retrying a rate-limited model (docs/helper.md, "Its own sign-ins").
+      const held = machines?.modelHeldOf?.(account, model);
+      if (held?.slowDown) return { since: held.since, endsAt: held.resetsAt };
+      return here?.slowDownHeld?.(account, model);
+    },
     providerName: (account) => {
       const place = machines?.accountPlace(account);
       return place

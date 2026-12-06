@@ -24,6 +24,42 @@ export type SlowDownHold = {
 
 type Row = { slowDownHolds?: Record<string, SlowDownHold> };
 
+/**
+ * The account row's holds this book stands for, shaped as an account view
+ * carries them (`AccountView.modelHolds`): a computer that runs work sends
+ * them its home with its sign-ins. `resetsAt` is `endsAt`, and `slowDown`
+ * says the end is the provider's wait, never a plan's reset.
+ */
+export function rowHolds(
+  book: SlowDownHoldBook,
+  accountId: string,
+): { model: string; since: number; resetsAt: number; slowDown?: true }[] {
+  return book.standing(accountId).map((held) => ({
+    model: held.model,
+    since: held.since,
+    resetsAt: held.endsAt,
+    slowDown: true as const,
+  }));
+}
+
+/**
+ * Wire the vault's books to the custom connections: a turn one refused with
+ * a 429 holds that model for the wait its `Retry-After` set
+ * (docs/custom-api.md, "An allowance reader"). The account's own allowance
+ * listener reads the reading; this one holds the lanes, which never went
+ * anyway when the hub had no reader.
+ */
+export function holdRefusedTurns(vault: {
+  slowDownHolds: SlowDownHoldBook;
+  onCustomLimitRefused(
+    listener: (accountId: string, model: string, retryAfterMs: number | undefined) => void,
+  ): () => void;
+}): void {
+  vault.onCustomLimitRefused((accountId, model, retryAfterMs) =>
+    vault.slowDownHolds.hold(accountId, model, retryAfterMs),
+  );
+}
+
 function clamp(ms: number): number {
   return Math.min(Math.max(ms, SLOW_DOWN_MIN_MS), SLOW_DOWN_MAX_MS);
 }

@@ -72,7 +72,7 @@ import { modelLookup } from "./modelRuntime";
 import { authPathIn, enforceAuthFileMode, PiAccountBackend } from "./piAccountBackend";
 import type { AuthInteractionBridge, ResolvedProviderAuth } from "./piAuth";
 import { piReasoningCapabilities } from "./reasoning";
-import { SlowDownHoldBook } from "./slowDownHolds";
+import { holdRefusedTurns, rowHolds, SlowDownHoldBook } from "./slowDownHolds";
 
 /**
  * The AccountVault: the one owner of the multi-account store matrix
@@ -188,13 +188,9 @@ export class AccountVault {
     for (const backend of [this.pi, ...(options.backends ?? [])]) {
       this.backends.set(backend.id, backend);
     }
-    // A turn a custom connection's hub refused with a 429 holds that one
-    // model for the wait its Retry-After set (docs/custom-api.md): the
-    // account's limitRefused listener reads the allowance; this one holds
-    // the lanes, which never went anyway when the hub had no reader.
-    this.onCustomLimitRefused((accountId, model, retryAfterMs) =>
-      this.slowDownHolds.hold(accountId, model, retryAfterMs),
-    );
+    // A refused turn holds its model for the provider's own wait
+    // (docs/custom-api.md, "An allowance reader"; `./slowDownHolds`).
+    holdRefusedTurns(this);
   }
 
   static create(
@@ -257,7 +253,11 @@ export class AccountVault {
         const status = await this.status(account.id);
         // Read after the status, so the row says what stands as it is sent.
         const cutOff = this.cutOff(account.id);
-        const modelHolds = this.modelHolds.standing(account.id);
+        // Both books stand on the row a computer sends its home.
+        const modelHolds = [
+          ...this.modelHolds.standing(account.id),
+          ...rowHolds(this.slowDownHolds, account.id),
+        ];
         return {
           id: account.id,
           providerId: account.providerId,
