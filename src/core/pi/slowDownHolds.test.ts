@@ -101,9 +101,7 @@ describe("a provider's slow-down on one model", () => {
         expect(wait, `asked ${String(asked)} at ${refusals}`).toBeGreaterThanOrEqual(
           SLOW_DOWN_MIN_MS,
         );
-        expect(wait, `asked ${String(asked)} at ${refusals}`).toBeLessThanOrEqual(
-          SLOW_DOWN_MAX_MS,
-        );
+        expect(wait, `asked ${String(asked)} at ${refusals}`).toBeLessThanOrEqual(SLOW_DOWN_MAX_MS);
       }
     }
   });
