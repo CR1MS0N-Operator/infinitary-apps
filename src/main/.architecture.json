@@ -224,11 +224,7 @@
       "name": "a pick session",
       "in": "elements",
       "about": "One run of Point at element, from the command to the capture it hands the composer",
-      "states": [
-        "idle",
-        "picking",
-        "resolving"
-      ],
+      "states": ["idle", "picking", "resolving"],
       "moves": [
         {
           "from": "idle",
