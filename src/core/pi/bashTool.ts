@@ -235,6 +235,14 @@ export function createEventBashTool(
   const maxBackgroundJobs = options.maxBackgroundJobsPerTurn ?? MAX_BACKGROUND_JOBS_PER_TURN;
   let lastTurn = options.turn?.() ?? 0;
   let backgroundJobsInTurn = 0;
+  // A reserved slot is released when the call turns out not to become a
+  // background job (done outcome or runner error), unless the prompt turn
+  // advanced meanwhile, in which case the counter has already been reset.
+  const releaseReservedSlot = (reservedAtTurn: number) => {
+    if ((options.turn?.() ?? 0) === reservedAtTurn && lastTurn === reservedAtTurn) {
+      backgroundJobsInTurn = Math.max(0, backgroundJobsInTurn - 1);
+    }
+  };
 
   return defineTool({
     name: "bash",
@@ -260,10 +268,10 @@ export function createEventBashTool(
       if (backgroundJobsInTurn >= maxBackgroundJobs) {
         throw new Error(backgroundJobCapRefusal(maxBackgroundJobs));
       }
-      // Reserve a slot synchronously for explicit background calls so a parallel
-      // batch in one assistant turn cannot overshoot the per-turn cap.
-      const reservedBackground = params.background === true;
-      if (reservedBackground) backgroundJobsInTurn += 1;
+      // Reserve a slot synchronously for every call so a parallel batch of
+      // ordinary commands in one assistant turn cannot overshoot the per-turn
+      // cap before any of them auto-backgrounds; released on a done outcome.
+      backgroundJobsInTurn += 1;
       let outcome: BashOutcome;
       try {
         outcome = await runner({
@@ -271,23 +279,11 @@ export function createEventBashTool(
           ...(params.background !== undefined ? { background: params.background } : {}),
         });
       } catch (error) {
-        if (
-          reservedBackground &&
-          (options.turn?.() ?? 0) === currentTurn &&
-          lastTurn === currentTurn
-        ) {
-          backgroundJobsInTurn = Math.max(0, backgroundJobsInTurn - 1);
-        }
+        releaseReservedSlot(currentTurn);
         throw error;
       }
       if (outcome.kind === "done") {
-        if (
-          reservedBackground &&
-          (options.turn?.() ?? 0) === currentTurn &&
-          lastTurn === currentTurn
-        ) {
-          backgroundJobsInTurn = Math.max(0, backgroundJobsInTurn - 1);
-        }
+        releaseReservedSlot(currentTurn);
         return {
           content: [
             {
@@ -297,13 +293,6 @@ export function createEventBashTool(
           ],
           details: {},
         };
-      }
-      if (
-        !reservedBackground &&
-        (options.turn?.() ?? 0) === currentTurn &&
-        lastTurn === currentTurn
-      ) {
-        backgroundJobsInTurn += 1;
       }
       return {
         content: [

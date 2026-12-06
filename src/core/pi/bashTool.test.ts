@@ -209,6 +209,32 @@ describe("the crewmate's event-driven bash", () => {
     expect(spawned).toBe(3);
   });
 
+  it("prevents a parallel batch of ordinary calls that auto-background from exceeding the per-turn cap", async () => {
+    let spawned = 0;
+    const tool = createEventBashTool(
+      async () => {
+        spawned += 1;
+        await Promise.resolve();
+        return { kind: "job", jobId: `auto-${spawned}`, tail: "" };
+      },
+      { maxBackgroundJobsPerTurn: 3 },
+    );
+
+    const settled = await Promise.allSettled(
+      Array.from({ length: 6 }, (_, idx) =>
+        tool.execute(`p-${idx}`, { command: `slow-build-${idx}` }, undefined, undefined, CTX),
+      ),
+    );
+    const fulfilled = settled.filter((r) => r.status === "fulfilled");
+    const rejected = settled.filter((r) => r.status === "rejected");
+    expect(fulfilled).toHaveLength(3);
+    expect(rejected).toHaveLength(3);
+    expect(spawned).toBe(3);
+    for (const r of rejected) {
+      expect((r as PromiseRejectedResult).reason.message).toBe(backgroundJobCapRefusal(3));
+    }
+  });
+
   it("property: leading sleep commands are always rejected and non-leading commands pass (seed 20261206)", async () => {
     const rng = mulberry32(20261206);
     const prefixes = ["", "  ", "\t\n", "# waiting\n", "( ", "{ ", "! ", "(# note\n  "];
