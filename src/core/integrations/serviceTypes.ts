@@ -94,6 +94,14 @@ export type IntegrationsServiceOptions = {
 };
 
 /**
+ * The connection names a task's capabilities declared (INA2-12's plan), read
+ * when a call is made, so a correction reaches a task without reopening its
+ * conversation; `undefined` is a task recorded before capabilities, which
+ * reaches every connection as it did.
+ */
+export type WantedConnections = readonly string[] | (() => readonly string[] | undefined);
+
+/**
  * One task's reach, as its crewmate's command asks it
  * (`infinitary-integrations-axi`): this service's `forTask` on this Mac, and
  * on a computer that runs work the home asked each time (`SessionHost`,

@@ -3224,6 +3224,11 @@
 "recordAgeShortHours" = "%1$@ 小時";
 "recordAgeShortMinutes" = "%1$@ 分鐘";
 "recordAgeShortNow" = "現在";
+"recordCapabilitiesGroups" = "工具群組：%1$@";
+"recordCapabilitiesIntegrations" = "連線：%1$@";
+"recordCapabilitiesNone" = "除一律啟用的工具外沒有其他內容";
+"recordCapabilitiesSkills" = "技能：%1$@";
+"recordCapabilitiesWhy" = "原因：%1$@";
 "recordCardClosed" = "已關閉";
 "recordCardDecision" = "決定";
 "recordCardNote" = "筆記";
@@ -3242,6 +3247,7 @@
 "recordDropReviewStale" = "這項任務已變更。放棄前請再審查一次。";
 "recordDropTask" = "放棄任務";
 "recordFactBranch" = "分支";
+"recordFactCapabilities" = "能力";
 "recordFactCare" = "謹慎度";
 "recordFactComputerChoice" = "電腦的選擇";
 "recordFactCrewmate" = "船員";
@@ -3272,6 +3278,7 @@
 "recordModeLocalOnly" = "本機合併，沒有 pull request";
 "recordModeQueuePr" = "以批次 pull request 交付，和你其他已核准的變更一起合併";
 "recordMoreBranch" = "分支";
+"recordMoreCapabilities" = "能力";
 "recordMoreComputerChoice" = "電腦的選擇";
 "recordMoreDelivery" = "交付方式";
 "recordMoreValidation" = "實際驗證";

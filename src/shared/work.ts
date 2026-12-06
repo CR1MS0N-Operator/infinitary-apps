@@ -240,6 +240,13 @@ export const placedSpecSchema = z.object({
   instructions: z.string(),
   /** Only the opt-in travels; each computer reads its own user files. */
   personalResources: z.boolean().optional(),
+  /**
+   * The skill names this task declared (`declared-capabilities.md`): that
+   * computer loads no project, personal or plugin skill of another name, not
+   * even as metadata. Absent - a task recorded before capabilities, or an
+   * older home - loads the whole set.
+   */
+  skills: z.array(z.string().min(1).max(256)).max(256).optional(),
   runbookSkills: z.array(runbookSkillFilesSchema).optional(),
   tools: z.array(z.string().min(1).max(64)).max(64),
   /** The conversation to reopen, as the computer named it in an earlier state. */

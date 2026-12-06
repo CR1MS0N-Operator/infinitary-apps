@@ -96,6 +96,18 @@ Under its title is a row of tabs:
 
 A tab appears only once the task has something to show there.
 
+## What a crewmate loads
+
+Before a crewmate starts, your first mate declares what the task needs: the skills it names, the groups of app tools it works with, and the connections it reaches.
+Start a task and its crewmate loads only that set.
+A skill, tool group or connection it did not name is not there at all - not offered, and not listed - so it costs nothing and cannot distract from the work.
+
+Tasks that ran before this keep the whole set, so nothing you already have changes under you.
+When a task turns out to need something more, its crewmate asks your first mate, which adds it.
+
+The **Info** tab of a task with a declared set carries a **Capabilities** row: its skills, its tool groups, the connections it reaches by name, and the line your first mate gave as the reason.
+That row keeps what the conversation opened with, so you can see the set its work actually ran on.
+
 ## A task split into parts
 
 On the **Info** tab of a task split into parts, the **Parts** row counts the closed parts and lists every part with its status, in the order they were filed.

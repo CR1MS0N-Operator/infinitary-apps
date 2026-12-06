@@ -69314,6 +69314,44 @@
               }
             ]
           },
+          "capabilities": {
+            "type": "object",
+            "properties": {
+              "skills": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "toolGroups": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "integrations": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "why": {
+                "type": "string"
+              },
+              "at": {
+                "type": "number"
+              },
+              "changes": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              }
+            },
+            "required": [
+              "at",
+              "changes"
+            ]
+          },
           "intent": {
             "anyOf": [
               {
@@ -152567,6 +152605,15 @@
                     },
                     "personalResources": {
                       "type": "boolean"
+                    },
+                    "skills": {
+                      "maxItems": 256,
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 256
+                      }
                     },
                     "runbookSkills": {
                       "type": "array",

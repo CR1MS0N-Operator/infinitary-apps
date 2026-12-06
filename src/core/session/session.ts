@@ -261,6 +261,21 @@ export type SessionSpec = {
    */
   personalRoot?: string;
   runbookSkills?: RunbookSkillFiles[];
+  /**
+   * The skill names this session's task declared (INA2-12's plan), or
+   * absent for a session with no filter - every task recorded before
+   * capabilities. When present, a project, personal or plugin skill of
+   * another name loads in no form on any backend, not even its metadata.
+   */
+  skillFilter?: readonly string[];
+  /**
+   * Tools this session has bound but does not declare (INA2-12's plan): the
+   * crewmate tools outside the task's declared groups, registered so a
+   * correction can re-list the active set in the same conversation. Pi reads
+   * it; a backend that cannot re-list takes the correction as a renewal and
+   * ignores it. Absent, the session declares all of `tools`.
+   */
+  toolReserve?: readonly BoundTool[];
   tools: readonly BoundTool[];
   shape: SessionShape;
   bounds?: SessionBounds;
@@ -437,6 +452,18 @@ export type ModelSession = {
   reasoning(): Reasoning | undefined;
   /** Served at the next idle boundary and stamped in the record, never mid-turn. */
   serveInstructions(instructions: ServedInstructions): void;
+  /**
+   * The task's capability set changed after its conversation opened
+   * (INA2-12's plan): the crewmate tools it now declares, by name. A backend
+   * that can re-list active tools in the same conversation does so and
+   * answers `live`, keeping the context whole; one that cannot leaves this
+   * out, and its owner renews the conversation instead. Absent, a correction
+   * is a renewal.
+   */
+  serveCapabilities?(
+    names: readonly string[],
+    skills: readonly string[],
+  ): Promise<"live" | "renew">;
   /**
    * The session this one started over from, taken once: set when an open
    * or `serveInstructions` found the prompt array changed on a backend that

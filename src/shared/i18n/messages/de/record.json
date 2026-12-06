@@ -19,6 +19,16 @@
   "recordAgeShortHours": "{hours} Std.",
   "recordAgeShortMinutes": "{minutes} Min.",
   "recordAgeShortNow": "jetzt",
+  "recordCapabilitiesChanged": {
+    "plural": "count",
+    "one": "seitdem {count} Mal geändert",
+    "other": "seitdem {count} Mal geändert"
+  },
+  "recordCapabilitiesGroups": "Werkzeuggruppen: {names}",
+  "recordCapabilitiesIntegrations": "Verbindungen: {names}",
+  "recordCapabilitiesNone": "Nichts außer den immer aktiven Werkzeugen",
+  "recordCapabilitiesSkills": "Skills: {names}",
+  "recordCapabilitiesWhy": "Grund: {why}",
   "recordCardClosed": "Geschlossen",
   "recordCardDecision": "Entscheidung",
   "recordCardNote": "Notiz",
@@ -37,6 +47,7 @@
   "recordDropReviewStale": "Diese Aufgabe hat sich geändert. Sieh sie dir noch einmal an, bevor du sie aufgibst.",
   "recordDropTask": "Aufgabe aufgeben",
   "recordFactBranch": "Branch",
+  "recordFactCapabilities": "Fähigkeiten",
   "recordFactCare": "Sorgfalt",
   "recordFactComputerChoice": "Wahl des Computers",
   "recordFactCrewmate": "Crewmitglied",
@@ -72,6 +83,7 @@
   "recordModeLocalOnly": "Lokal zusammengeführt, ohne Pull Request",
   "recordModeQueuePr": "Als gebündelter Pull Request mit deinen anderen bestätigten Änderungen",
   "recordMoreBranch": "Branch",
+  "recordMoreCapabilities": "Fähigkeiten",
   "recordMoreComputerChoice": "Wahl des Computers",
   "recordMoreDelivery": "Lieferung",
   "recordMoreKnowledge": {

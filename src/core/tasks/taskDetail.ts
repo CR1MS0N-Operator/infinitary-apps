@@ -122,6 +122,7 @@ export function taskDetailOf(
     repo: record.repoId ? options.repos.get(record.repoId) : undefined,
   });
   const personal = personalReadOf(timeline);
+  const capabilities = capabilitiesViewOf(record);
   const reasoning = reasoningOf(record, timeline);
   const browser = options.browser?.(id);
   const cost = options.cost?.(record);
@@ -213,6 +214,7 @@ export function taskDetailOf(
     ...(decisionCards.value !== "ask" ? { decisionCards } : {}),
     ...(record.placement ? { placement: record.placement.snapshot } : {}),
     ...(personal ? { personal } : {}),
+    ...(capabilities ? { capabilities } : {}),
     rigor: record.shape?.rigor ?? null,
     // What the host derived the task DELIVERS (Task B); null on a row
     // shaped before the axis existed, which shipped as a change.
@@ -444,3 +446,29 @@ function viewData(data: Record<string, unknown> | null): Record<string, unknown>
   const { pictures: _carriedKept, ...kept } = carried as Record<string, unknown>;
   return { ...rest, carried: kept };
 }
+
+/**
+ * A task's served capability set as its Info tab reads it (INA2-12's plan):
+ * the newest set a conversation opened with, its why, and how many writes
+ * came before it. Undefined for a task recorded before capabilities, which
+ * served every skill, tool and connection.
+ */
+export function capabilitiesViewOf(
+  record: Pick<TaskRecord, "shape">,
+): TaskCapabilitiesView | undefined {
+  const capabilities = record.shape?.capabilities;
+  if (!capabilities) return undefined;
+  const served = capabilities.served ?? [];
+  const newest = served[served.length - 1];
+  if (!newest) return undefined;
+  return {
+    ...(newest.skills !== undefined ? { skills: [...newest.skills] } : {}),
+    ...(newest.tool_groups !== undefined ? { toolGroups: [...newest.tool_groups] } : {}),
+    ...(newest.integrations !== undefined ? { integrations: [...newest.integrations] } : {}),
+    ...(capabilities.why ? { why: capabilities.why } : {}),
+    at: newest.at,
+    changes: Math.max(0, served.length - 1),
+  };
+}
+
+type TaskCapabilitiesView = NonNullable<TaskDetail["capabilities"]>;

@@ -866,6 +866,34 @@ describe("compact task record frame", () => {
     expect(frame.fact("personal")).toBeUndefined();
   });
 
+  it("names what a task's crewmate was given, its reason, and how often the set changed", () => {
+    const frame = mount();
+    frame.push(
+      task({
+        capabilities: {
+          skills: ["design"],
+          toolGroups: ["forge"],
+          integrations: ["Notes"],
+          why: "one page, one change",
+          at: now,
+          changes: 2,
+        },
+      }),
+    );
+    const words = frame.fact("capabilities")?.text() ?? "";
+    expect(words).toContain("skills: design");
+    expect(words).toContain("tool groups: forge");
+    expect(words).toContain("connections: Notes");
+    expect(words).toContain("why: one page, one change");
+    expect(words).toContain("changed 2 times since");
+    // A set with nothing declared reads as nothing beyond the always-on tools.
+    frame.push(task({ capabilities: { at: now, changes: 0 } }));
+    expect(frame.fact("capabilities")?.text()).toBe("Nothing beyond the always-on tools");
+    // A task recorded before capabilities carries none, as its sessions served everything.
+    frame.push(task());
+    expect(frame.fact("capabilities")).toBeUndefined();
+  });
+
   it("words the computer where the first mate lives in the window's language, and by its name from a view", () => {
     const version = "c0ffee".repeat(10).concat("abcd");
     const here = mount();

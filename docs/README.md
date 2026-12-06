@@ -38,6 +38,7 @@ Markdown in `docs/`, `primitives/` and the design skill is one sentence per line
 - `lessons.md`: the teach kind, the lessons guide, learner and progress files and the lesson card.
 - `knowledge.md`: what the captain keeps for later work: personal context and saved references.
 - `personal-resources.md`: the personal instructions and skills switch.
+- `crew-capabilities.md`: what a crewmate loads - its task's declared skills, tool groups and connections, the host's typed givens, corrections and the record's row.
 - `automation.md`: Automation rules the first mate runs: schedules and events.
 - `project-files.md`: Automation rules a repository declares in its own `.infinitary` folder, read from its default branch and run only as text the captain approved.
 - `integrations.md`: integrations, how every surface reaches a service outside the person's projects, and GitHub's events.

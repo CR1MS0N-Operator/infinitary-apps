@@ -10,6 +10,8 @@ source:
     "dcf26d19e2edd05a"
   "#a-tasks-card":
     "f3501052d94b114e"
+  "#what-a-crewmate-loads":
+    "8486f9b5be5f4e10"
   "#a-task-split-into-parts":
     "426aecd18febc4fa"
   "#tags":
@@ -124,6 +126,18 @@ Unter ihrem Titel steht eine Reihe von Tabs:
   Siehe [Der Browser der Crew](/de/the-crews-browser/).
 
 Ein Tab erscheint erst, wenn die Aufgabe dort etwas zu zeigen hat.
+
+## Was ein Crewmitglied lädt {#what-a-crewmate-loads}
+
+Bevor ein Crewmitglied beginnt, sagt dein erster Offizier, was die Aufgabe braucht: die Skills, die er nennt, die Werkzeuggruppen der App, mit denen sie arbeitet, und die Integrationen, die sie erreicht.
+Wenn du eine Aufgabe startest, lädt ihr Crewmitglied nur diesen Satz.
+Ein Skill, eine Werkzeuggruppe oder eine Integration, die er nicht genannt hat, ist gar nicht da: weder angeboten noch aufgelistet, also kostet sie nichts und lenkt nicht von der Arbeit ab.
+
+Aufgaben, die vorher begonnen haben, behalten den ganzen Satz, also ändert sich nichts von dem, was du schon hast, unter dir.
+Wenn eine Aufgabe später mehr braucht, bittet ihr Crewmitglied deinen ersten Offizier, der es hinzufügt.
+
+Der Tab **Info** einer Aufgabe mit einem erklärten Satz trägt eine Zeile **Fähigkeiten**: ihre Skills, ihre Werkzeuggruppen, die Integrationen, die sie unter ihrem Namen erreicht, und die Zeile, die dein erster Offizier als Grund genannt hat.
+Diese Zeile hält fest, womit die Unterhaltung geöffnet wurde, also siehst du den Satz, auf dem ihre Arbeit wirklich lief.
 
 ## Eine Aufgabe in Teilen {#a-task-split-into-parts}
 

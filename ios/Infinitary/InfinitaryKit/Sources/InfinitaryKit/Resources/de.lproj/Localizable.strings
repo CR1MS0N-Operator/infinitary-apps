@@ -3224,6 +3224,11 @@
 "recordAgeShortHours" = "%1$@ Std.";
 "recordAgeShortMinutes" = "%1$@ Min.";
 "recordAgeShortNow" = "jetzt";
+"recordCapabilitiesGroups" = "Werkzeuggruppen: %1$@";
+"recordCapabilitiesIntegrations" = "Verbindungen: %1$@";
+"recordCapabilitiesNone" = "Nichts außer den immer aktiven Werkzeugen";
+"recordCapabilitiesSkills" = "Skills: %1$@";
+"recordCapabilitiesWhy" = "Grund: %1$@";
 "recordCardClosed" = "Geschlossen";
 "recordCardDecision" = "Entscheidung";
 "recordCardNote" = "Notiz";
@@ -3242,6 +3247,7 @@
 "recordDropReviewStale" = "Diese Aufgabe hat sich geändert. Sieh sie dir noch einmal an, bevor du sie aufgibst.";
 "recordDropTask" = "Aufgabe aufgeben";
 "recordFactBranch" = "Branch";
+"recordFactCapabilities" = "Fähigkeiten";
 "recordFactCare" = "Sorgfalt";
 "recordFactComputerChoice" = "Wahl des Computers";
 "recordFactCrewmate" = "Crewmitglied";
@@ -3272,6 +3278,7 @@
 "recordModeLocalOnly" = "Lokal zusammengeführt, ohne Pull Request";
 "recordModeQueuePr" = "Als gebündelter Pull Request mit deinen anderen bestätigten Änderungen";
 "recordMoreBranch" = "Branch";
+"recordMoreCapabilities" = "Fähigkeiten";
 "recordMoreComputerChoice" = "Wahl des Computers";
 "recordMoreDelivery" = "Lieferung";
 "recordMoreValidation" = "Live-Prüfung";

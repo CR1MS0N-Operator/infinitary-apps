@@ -14,6 +14,7 @@ export type RecordFact =
   | "decision-cards"
   | "computer-choice"
   | "personal"
+  | "capabilities"
   | "parent"
   | "blocked-by"
   | "blocks"

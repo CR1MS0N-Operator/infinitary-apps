@@ -16,6 +16,15 @@
   "recordAgeShortHours": "{hours}시간",
   "recordAgeShortMinutes": "{minutes}분",
   "recordAgeShortNow": "지금",
+  "recordCapabilitiesChanged": {
+    "plural": "count",
+    "other": "이후 {count}회 변경"
+  },
+  "recordCapabilitiesGroups": "도구 그룹: {names}",
+  "recordCapabilitiesIntegrations": "연결: {names}",
+  "recordCapabilitiesNone": "항상 켜진 도구 외에는 없습니다",
+  "recordCapabilitiesSkills": "스킬: {names}",
+  "recordCapabilitiesWhy": "이유: {why}",
   "recordCardClosed": "닫힘",
   "recordCardDecision": "결정",
   "recordCardNote": "알림",
@@ -34,6 +43,7 @@
   "recordDropReviewStale": "이 작업이 바뀌었어요. 중단하기 전에 다시 검토하세요.",
   "recordDropTask": "작업 중단",
   "recordFactBranch": "분기",
+  "recordFactCapabilities": "기능",
   "recordFactCare": "주의 수준",
   "recordFactComputerChoice": "컴퓨터 선택",
   "recordFactCrewmate": "선원",
@@ -68,6 +78,7 @@
   "recordModeLocalOnly": "로컬에서 병합, 끌어오기 요청 없음",
   "recordModeQueuePr": "승인된 다른 변경과 함께 일괄 끌어오기 요청으로",
   "recordMoreBranch": "분기",
+  "recordMoreCapabilities": "기능",
   "recordMoreComputerChoice": "컴퓨터 선택",
   "recordMoreDelivery": "전달 방식",
   "recordMoreKnowledge": {

@@ -10,6 +10,8 @@ source:
     "dcf26d19e2edd05a"
   "#a-tasks-card":
     "f3501052d94b114e"
+  "#what-a-crewmate-loads":
+    "8486f9b5be5f4e10"
   "#a-task-split-into-parts":
     "426aecd18febc4fa"
   "#tags":
@@ -124,6 +126,18 @@ Debajo de su título hay una fila de pestañas:
   Consulta [El navegador de la tripulación](/es/the-crews-browser/).
 
 Una pestaña solo aparece cuando la tarea tiene algo que mostrar en ella.
+
+## Qué carga un tripulante {#what-a-crewmate-loads}
+
+Antes de que un tripulante empiece, tu primer oficial declara qué necesita la tarea: las habilidades que nombra, los grupos de herramientas de la app con los que trabaja y las integraciones a las que llega.
+Al iniciar una tarea, su tripulante carga solo ese conjunto.
+Una habilidad, un grupo de herramientas o una integración que no nombró no está ahí en absoluto: ni se ofrece ni se lista, así que no cuesta nada y no distrae del trabajo.
+
+Las tareas que empezaron antes conservan el conjunto entero, así que nada de lo que ya tienes cambia bajo tus pies.
+Cuando una tarea resulta necesitar algo más, su tripulante se lo pide a tu primer oficial, que lo añade.
+
+La pestaña **Info** de una tarea con un conjunto declarado lleva una fila **Capacidades**: sus habilidades, sus grupos de herramientas, las integraciones a las que llega por nombre y la línea que tu primer oficial dio como motivo.
+Esa fila conserva lo que la conversación abrió, así que ves el conjunto con el que su trabajo corrió de verdad.
 
 ## Una tarea dividida en partes {#a-task-split-into-parts}
 

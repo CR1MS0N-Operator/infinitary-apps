@@ -3224,6 +3224,11 @@
 "recordAgeShortHours" = "%1$@ h";
 "recordAgeShortMinutes" = "%1$@ min";
 "recordAgeShortNow" = "agora";
+"recordCapabilitiesGroups" = "grupos de ferramentas: %1$@";
+"recordCapabilitiesIntegrations" = "conexões: %1$@";
+"recordCapabilitiesNone" = "Nada além das ferramentas sempre ativas";
+"recordCapabilitiesSkills" = "habilidades: %1$@";
+"recordCapabilitiesWhy" = "motivo: %1$@";
 "recordCardClosed" = "Fechado";
 "recordCardDecision" = "Decisão";
 "recordCardNote" = "Nota";
@@ -3242,6 +3247,7 @@
 "recordDropReviewStale" = "Esta tarefa mudou. Revise-a de novo antes de abandoná-la.";
 "recordDropTask" = "Abandonar tarefa";
 "recordFactBranch" = "Branch";
+"recordFactCapabilities" = "Capacidades";
 "recordFactCare" = "Cuidado";
 "recordFactComputerChoice" = "Escolha do computador";
 "recordFactCrewmate" = "Tripulante";
@@ -3272,6 +3278,7 @@
 "recordModeLocalOnly" = "Mesclagem local, sem solicitação de pull";
 "recordModeQueuePr" = "Como solicitação de pull em lote, com suas outras alterações aprovadas";
 "recordMoreBranch" = "branch";
+"recordMoreCapabilities" = "capacidades";
 "recordMoreComputerChoice" = "a escolha do computador";
 "recordMoreDelivery" = "entrega";
 "recordMoreValidation" = "validação ao vivo";

@@ -29,7 +29,13 @@ import {
   type TaskQueryRow,
   taskListRow,
 } from "../tasks/taskQuery";
-import { CONSTRAINTS_PARAM, PLACEMENT_REQUIREMENTS_PARAM, RESULT_SCHEMA_PARAM } from "./crewTools";
+import { CAPABILITIES_PARAM, type CapabilitiesParam, capabilitiesParam } from "./capabilityParams";
+import {
+  CONSTRAINTS_PARAM,
+  capabilitiesAsk,
+  PLACEMENT_REQUIREMENTS_PARAM,
+  RESULT_SCHEMA_PARAM,
+} from "./crewTools";
 
 /**
  * The Firstmate agent's graph tools (task-system P2, design section 7):
@@ -100,6 +106,8 @@ export type TaskToolsDelegate = {
     momentTag?: string;
     /** Whether the work is the first mate's own, not the captain's ask (INF-1467). */
     internalStep?: boolean;
+    /** The capability set replace-written on open work (INA2-12's plan); omission keeps it. */
+    capabilities?: import("@shared/capabilities").TaskCapabilities;
     /** A program's new bound on its task() calls (INF-799), on the captain's words. */
     programBound?: number;
     /** The model the user named (override_model_id); empty clears it. */
@@ -302,6 +310,7 @@ export function createTaskTools(delegate: TaskToolsDelegate) {
       ),
       branch: Type.Optional(Type.String({ description: "As spawn_crewmate's branch." })),
       tags: Type.Optional(TAGS_PARAM),
+      capabilities: CAPABILITIES_PARAM,
     }),
     run: async (params) => {
       // Automatic creation must not turn an undeclared graph into independent work (INF-143).
@@ -332,6 +341,7 @@ export function createTaskTools(delegate: TaskToolsDelegate) {
         ...(params.moment_tag?.trim() ? { side_effect_tag: params.moment_tag.trim() } : {}),
         ...(params.unsafe_data_reader ? { unsafe_data_reader: true } : {}),
         ...(params.branch?.trim() ? { branch: params.branch.trim() } : {}),
+        ...(params.capabilities ? { capabilities: capabilitiesAsk(params.capabilities) } : {}),
       };
       const intent = parseSpawnIntent({
         goal: params.goal,
@@ -626,6 +636,9 @@ export function createTaskTools(delegate: TaskToolsDelegate) {
             "One line for a filing left planned: what waiting costs, who pays it and what would start it. The captain reads it on the record. Empty clears.",
         }),
       ),
+      capabilities: capabilitiesParam(
+        "Replaces the task's set whole. On a started task the host stamps the contract: Pi patches its tool surface live in the same conversation; Claude and Antigravity renew it. A crewmate asks you for a missing capability; never pad the set ahead of need.",
+      ),
     }),
     run: async (params) => {
       // INF-188: an update must not bypass automatic creation's declaration gate.
@@ -848,6 +861,9 @@ export function createTaskTools(delegate: TaskToolsDelegate) {
         ...(params.captain_stop ? { captainStop: true } : {}),
         ...(params.blocked_by !== undefined ? { declaredBlockers: params.blocked_by } : {}),
         ...(params.verdict !== undefined ? { verdict: params.verdict } : {}),
+        ...(params.capabilities !== undefined
+          ? { capabilities: capabilitiesAsk(params.capabilities as CapabilitiesParam) }
+          : {}),
       };
       const hasEdits = Object.keys(edits).some((key) => key !== "task" && key !== "direction");
       const tagsAlone = params.tags !== undefined && !hasEdits && !params.start_now;

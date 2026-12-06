@@ -70096,6 +70096,239 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `now`;
   }
+  function recordCapabilitiesChanged(input2) {
+    const count = formatNumber(input2.count);
+    switch (currentLanguage()) {
+      case "ar":
+        switch (pluralCategory(input2.count)) {
+          case "zero":
+            return `تغيّرت ${count} مرة منذ ذلك`;
+          case "one":
+            return `تغيّرت ${count} مرة منذ ذلك`;
+          case "two":
+            return `تغيّرت ${count} مرة منذ ذلك`;
+          case "few":
+            return `تغيّرت ${count} مرة منذ ذلك`;
+          case "many":
+            return `تغيّرت ${count} مرة منذ ذلك`;
+          default:
+            return `تغيّرت ${count} مرة منذ ذلك`;
+        }
+      case "de":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `seitdem ${count} Mal geändert`;
+          default:
+            return `seitdem ${count} Mal geändert`;
+        }
+      case "es":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `cambió ${count} vez desde entonces`;
+          case "many":
+            return `cambió ${count} veces desde entonces`;
+          default:
+            return `cambió ${count} veces desde entonces`;
+        }
+      case "fr":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `modifié ${count} fois depuis`;
+          case "many":
+            return `modifié ${count} fois depuis`;
+          default:
+            return `modifié ${count} fois depuis`;
+        }
+      case "ja":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `その後 ${count} 回変更`;
+        }
+      case "ko":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `이후 ${count}회 변경`;
+        }
+      case "pt-BR":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `mudou ${count} vez desde então`;
+          case "many":
+            return `mudou ${count} vezes desde então`;
+          default:
+            return `mudou ${count} vezes desde então`;
+        }
+      case "zh-Hans":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `自此后改动 ${count} 次`;
+        }
+      case "zh-Hant":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `自此後變更 ${count} 次`;
+        }
+      case "en-XA":
+        switch (pluralCategory(input2.count, "en")) {
+          case "one":
+            return `[çĥáñĝéð ${count} ţîɱé šîñçé ~~~~~~~]`;
+          default:
+            return `[çĥáñĝéð ${count} ţîɱéš šîñçé ~~~~~~~]`;
+        }
+      case "ar-XB":
+        switch (pluralCategory(input2.count, "en")) {
+          case "one":
+            return `‮changed ‬${count}‮ time since‬`;
+          default:
+            return `‮changed ‬${count}‮ times since‬`;
+        }
+    }
+    switch (pluralCategory(input2.count)) {
+      case "one":
+        return `changed ${count} time since`;
+      default:
+        return `changed ${count} times since`;
+    }
+  }
+  function recordCapabilitiesGroups(input2) {
+    const names = input2.names;
+    switch (currentLanguage()) {
+      case "ar":
+        return `مجموعات الأدوات: ${names}`;
+      case "de":
+        return `Werkzeuggruppen: ${names}`;
+      case "es":
+        return `grupos de herramientas: ${names}`;
+      case "fr":
+        return `groupes d’outils : ${names}`;
+      case "ja":
+        return `ツールグループ: ${names}`;
+      case "ko":
+        return `도구 그룹: ${names}`;
+      case "pt-BR":
+        return `grupos de ferramentas: ${names}`;
+      case "zh-Hans":
+        return `工具组：${names}`;
+      case "zh-Hant":
+        return `工具群組：${names}`;
+      case "en-XA":
+        return `[ţööļ ĝŕöûþš: ${names} ~~~~~]`;
+      case "ar-XB":
+        return `‮tool groups: ‬${names}`;
+    }
+    return `tool groups: ${names}`;
+  }
+  function recordCapabilitiesIntegrations(input2) {
+    const names = input2.names;
+    switch (currentLanguage()) {
+      case "ar":
+        return `الاتصالات: ${names}`;
+      case "de":
+        return `Verbindungen: ${names}`;
+      case "es":
+        return `conexiones: ${names}`;
+      case "fr":
+        return `connexions : ${names}`;
+      case "ja":
+        return `接続: ${names}`;
+      case "ko":
+        return `연결: ${names}`;
+      case "pt-BR":
+        return `conexões: ${names}`;
+      case "zh-Hans":
+        return `连接：${names}`;
+      case "zh-Hant":
+        return `連線：${names}`;
+      case "en-XA":
+        return `[çöññéçţîöñš: ${names} ~~~~~]`;
+      case "ar-XB":
+        return `‮connections: ‬${names}`;
+    }
+    return `connections: ${names}`;
+  }
+  function recordCapabilitiesNone() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لا شيء غير الأدوات المفعّلة دائمًا`;
+      case "de":
+        return `Nichts außer den immer aktiven Werkzeugen`;
+      case "es":
+        return `Nada aparte de las herramientas siempre activas`;
+      case "fr":
+        return `Rien d’autre que les outils toujours actifs`;
+      case "ja":
+        return `常時有効なツール以外はありません`;
+      case "ko":
+        return `항상 켜진 도구 외에는 없습니다`;
+      case "pt-BR":
+        return `Nada além das ferramentas sempre ativas`;
+      case "zh-Hans":
+        return `除始终启用的工具外没有其他内容`;
+      case "zh-Hant":
+        return `除一律啟用的工具外沒有其他內容`;
+      case "en-XA":
+        return `[Ñöţĥîñĝ ƀéýöñð ţĥé áļŵáýš-öñ ţööļš ~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Nothing beyond the always-on tools‬`;
+    }
+    return `Nothing beyond the always-on tools`;
+  }
+  function recordCapabilitiesSkills(input2) {
+    const names = input2.names;
+    switch (currentLanguage()) {
+      case "ar":
+        return `المهارات: ${names}`;
+      case "de":
+        return `Skills: ${names}`;
+      case "es":
+        return `habilidades: ${names}`;
+      case "fr":
+        return `compétences : ${names}`;
+      case "ja":
+        return `スキル: ${names}`;
+      case "ko":
+        return `스킬: ${names}`;
+      case "pt-BR":
+        return `habilidades: ${names}`;
+      case "zh-Hans":
+        return `技能：${names}`;
+      case "zh-Hant":
+        return `技能：${names}`;
+      case "en-XA":
+        return `[šķîļļš: ${names} ~~~]`;
+      case "ar-XB":
+        return `‮skills: ‬${names}`;
+    }
+    return `skills: ${names}`;
+  }
+  function recordCapabilitiesWhy(input2) {
+    const why = input2.why;
+    switch (currentLanguage()) {
+      case "ar":
+        return `السبب: ${why}`;
+      case "de":
+        return `Grund: ${why}`;
+      case "es":
+        return `motivo: ${why}`;
+      case "fr":
+        return `raison : ${why}`;
+      case "ja":
+        return `理由: ${why}`;
+      case "ko":
+        return `이유: ${why}`;
+      case "pt-BR":
+        return `motivo: ${why}`;
+      case "zh-Hans":
+        return `原因：${why}`;
+      case "zh-Hant":
+        return `原因：${why}`;
+      case "en-XA":
+        return `[ŵĥý: ${why} ~~]`;
+      case "ar-XB":
+        return `‮why: ‬${why}`;
+    }
+    return `why: ${why}`;
+  }
   function recordCardClosed() {
     switch (currentLanguage()) {
       case "ar":
@@ -70583,6 +70816,33 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Branch‬`;
     }
     return `Branch`;
+  }
+  function recordFactCapabilities() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `القدرات`;
+      case "de":
+        return `Fähigkeiten`;
+      case "es":
+        return `Capacidades`;
+      case "fr":
+        return `Capacités`;
+      case "ja":
+        return `ケイパビリティ`;
+      case "ko":
+        return `기능`;
+      case "pt-BR":
+        return `Capacidades`;
+      case "zh-Hans":
+        return `能力`;
+      case "zh-Hant":
+        return `能力`;
+      case "en-XA":
+        return `[Çáþáƀîļîţîéš ~~~~]`;
+      case "ar-XB":
+        return `‮Capabilities‬`;
+    }
+    return `Capabilities`;
   }
   function recordFactCare() {
     switch (currentLanguage()) {
@@ -71489,6 +71749,33 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮branch‬`;
     }
     return `branch`;
+  }
+  function recordMoreCapabilities() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `القدرات`;
+      case "de":
+        return `Fähigkeiten`;
+      case "es":
+        return `capacidades`;
+      case "fr":
+        return `capacités`;
+      case "ja":
+        return `ケイパビリティ`;
+      case "ko":
+        return `기능`;
+      case "pt-BR":
+        return `capacidades`;
+      case "zh-Hans":
+        return `能力`;
+      case "zh-Hant":
+        return `能力`;
+      case "en-XA":
+        return `[çáþáƀîļîţîéš ~~~~]`;
+      case "ar-XB":
+        return `‮capabilities‬`;
+    }
+    return `capabilities`;
   }
   function recordMoreComputerChoice() {
     switch (currentLanguage()) {
@@ -153440,6 +153727,12 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     recordAgeShortHours,
     recordAgeShortMinutes,
     recordAgeShortNow,
+    recordCapabilitiesChanged,
+    recordCapabilitiesGroups,
+    recordCapabilitiesIntegrations,
+    recordCapabilitiesNone,
+    recordCapabilitiesSkills,
+    recordCapabilitiesWhy,
     recordCardClosed,
     recordCardDecision,
     recordCardNote,
@@ -153458,6 +153751,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     recordDropReviewStale,
     recordDropTask,
     recordFactBranch,
+    recordFactCapabilities,
     recordFactCare,
     recordFactComputerChoice,
     recordFactCrewmate,
@@ -153489,6 +153783,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     recordModeLocalOnly,
     recordModeQueuePr,
     recordMoreBranch,
+    recordMoreCapabilities,
     recordMoreComputerChoice,
     recordMoreDelivery,
     recordMoreKnowledge,
@@ -158359,6 +158654,12 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "recordAgeShortHours": ["hours"],
     "recordAgeShortMinutes": ["minutes"],
     "recordAgeShortNow": [],
+    "recordCapabilitiesChanged": ["count"],
+    "recordCapabilitiesGroups": ["names"],
+    "recordCapabilitiesIntegrations": ["names"],
+    "recordCapabilitiesNone": [],
+    "recordCapabilitiesSkills": ["names"],
+    "recordCapabilitiesWhy": ["why"],
     "recordCardClosed": [],
     "recordCardDecision": [],
     "recordCardNote": [],
@@ -158377,6 +158678,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "recordDropReviewStale": [],
     "recordDropTask": [],
     "recordFactBranch": [],
+    "recordFactCapabilities": [],
     "recordFactCare": [],
     "recordFactComputerChoice": [],
     "recordFactCrewmate": [],
@@ -158408,6 +158710,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "recordModeLocalOnly": [],
     "recordModeQueuePr": [],
     "recordMoreBranch": [],
+    "recordMoreCapabilities": [],
     "recordMoreComputerChoice": [],
     "recordMoreDelivery": [],
     "recordMoreKnowledge": ["count"],
@@ -162906,7 +163209,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   });
   const readNameSchema = string().min(1).max(64).regex(/^[a-z][a-z0-9-]*(?:\.[a-z][a-z0-9-]*)*$/, "dotted read-catalog name");
   const actionNameSchema = string().min(1).max(64).regex(/^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/);
-  const capabilitiesSchema = strictObject({
+  const capabilitiesSchema$1 = strictObject({
     /** Retired: refused with `retiredGrantWords`. */
     net: never({ message: retiredGrantWords("net") }).optional(),
     /** Retired: refused with `retiredGrantWords`. */
@@ -162946,7 +163249,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     name: string().min(1).max(40),
     version: string().regex(SEMVER, "semver"),
     contributes: contributionsSchema,
-    capabilities: capabilitiesSchema
+    capabilities: capabilitiesSchema$1
   });
   const PERSONAL_ID_PATTERN = /^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/;
   const PERSONAL_ID_MAX_LENGTH = 48;
@@ -175455,6 +175758,17 @@ ${FRAME_KEYBOARD_SCRIPT}
      */
     reviewer: reviewerOutcomeSchema.optional()
   });
+  const TOOL_GROUPS = ["forge", "workflow", "panel", "web", "record"];
+  const capabilitiesSchema = object({
+    /** Skill names, matched case-sensitively against the skill folders' names. */
+    skills: array(string().min(1).max(256)).max(256).optional(),
+    /** App-tool groups from the closed list. */
+    tool_groups: array(_enum(TOOL_GROUPS)).max(TOOL_GROUPS.length).optional(),
+    /** Integration connection names the task may reach; absent or empty hides every connection. */
+    integrations: array(string().min(1).max(256)).max(256).optional(),
+    /** The first mate's one-line reason for the set, recorded on the task. */
+    why: string().max(1024).optional()
+  });
   const folderRefreshCauseSchema = _enum([
     "missing",
     "no-origin",
@@ -175704,6 +176018,23 @@ ${FRAME_KEYBOARD_SCRIPT}
      */
     side_effect_tag: string().optional(),
     /**
+     * The capability set the first mate declared for this task's crewmate
+     * (INA2-12's plan, approved): which skills, tool groups and integration
+     * connections its session opens with, zero by default. Absent on every
+     * row shaped before it, which sessions read as unfiltered - the shape
+     * those tasks were commissioned under. `served` keeps each set as it was
+     * resolved and stamped when a session opened, for the Info tab.
+     */
+    capabilities: capabilitiesSchema.extend({
+      served: array(
+        capabilitiesSchema.extend({
+          at: number(),
+          /** Legacy: the task predates capabilities and opens unfiltered. */
+          legacy: literal(true).optional()
+        })
+      ).max(64).optional()
+    }).optional(),
+    /**
      * The approved version of an earlier part this task's working copy
      * started on (`start_at_approval`): that task, its pushed branch and the
      * approved commit, written by the host at the start. The brief, the
@@ -175869,7 +176200,8 @@ ${FRAME_KEYBOARD_SCRIPT}
     side_effect_moment: true,
     side_effect_tag: true,
     branch: true,
-    program: true
+    program: true,
+    capabilities: true
   }).extend({
     kind: workKindSchema.exclude(["review"]).optional(),
     /**
@@ -177551,6 +177883,16 @@ ${FRAME_KEYBOARD_SCRIPT}
     /** When it ended, or when an open card was raised. */
     at: number()
   });
+  const taskCapabilitiesViewSchema = object({
+    skills: array(string()).optional(),
+    toolGroups: array(string()).optional(),
+    integrations: array(string()).optional(),
+    why: string().optional(),
+    /** When this set was served. */
+    at: number(),
+    /** How many times the set changed before this one. */
+    changes: number().int().nonnegative()
+  });
   taskViewSchema.extend({
     cost: taskCostViewSchema.optional(),
     /**
@@ -177581,6 +177923,13 @@ ${FRAME_KEYBOARD_SCRIPT}
      * (docs/personal-resources.md). Absent while none read them.
      */
     personal: personalReadSchema.optional(),
+    /**
+     * What the task's crewmate was given (INA2-12's plan): the skills, tool
+     * groups and integration connections its newest conversation opened with,
+     * its why, and when it changed. Absent for a task recorded before
+     * capabilities, which every session served whole.
+     */
+    capabilities: taskCapabilitiesViewSchema.optional(),
     intent: taskIntentViewSchema.nullable(),
     /** Dispatch-time care; current care lives in policies. */
     rigor: rigorSchema.nullable(),

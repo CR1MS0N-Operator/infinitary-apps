@@ -750,9 +750,16 @@ export type CrewSupervisorOptions = {
    * through `infinitary-integrations-axi` on its task channel. Absent, it has none.
    */
   integrations?: {
-    forTask: (taskId: string) => TaskIntegrations;
-    /** An unsafe data reader's reach, which its typed tools call (`IntegrationsService.forReader`). */
-    forReader?: (taskId: string) => TaskIntegrations;
+    /**
+     * A task's reach. `wanted` reads the connection names its capabilities
+     * declared (INA2-12's plan) at each call, so a correction reaches the
+     * task without reopening its conversation; a connection they do not name
+     * is hidden outright, and `undefined` - a task recorded before
+     * capabilities - reaches every one.
+     */
+    forTask: (taskId: string, wanted?: () => readonly string[] | undefined) => TaskIntegrations;
+    /** An unsafe data reader's reach, which its typed tools call (`IntegrationsService.forReader`), scoped the same way. */
+    forReader?: (taskId: string, wanted?: () => readonly string[] | undefined) => TaskIntegrations;
     /**
      * The captain's rule now for an action of the connection an ask names,
      * by its id and reference; undefined once that connection is gone or

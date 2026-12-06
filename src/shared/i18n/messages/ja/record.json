@@ -16,6 +16,15 @@
   "recordAgeShortHours": "{hours}時間",
   "recordAgeShortMinutes": "{minutes}分",
   "recordAgeShortNow": "今",
+  "recordCapabilitiesChanged": {
+    "plural": "count",
+    "other": "その後 {count} 回変更"
+  },
+  "recordCapabilitiesGroups": "ツールグループ: {names}",
+  "recordCapabilitiesIntegrations": "接続: {names}",
+  "recordCapabilitiesNone": "常時有効なツール以外はありません",
+  "recordCapabilitiesSkills": "スキル: {names}",
+  "recordCapabilitiesWhy": "理由: {why}",
   "recordCardClosed": "終了",
   "recordCardDecision": "判断",
   "recordCardNote": "お知らせ",
@@ -34,6 +43,7 @@
   "recordDropReviewStale": "このタスクは変更されました。取りやめる前にもう一度確認してください。",
   "recordDropTask": "タスクを取りやめ",
   "recordFactBranch": "ブランチ",
+  "recordFactCapabilities": "ケイパビリティ",
   "recordFactCare": "慎重さ",
   "recordFactComputerChoice": "コンピューターの選択",
   "recordFactCrewmate": "乗組員",
@@ -68,6 +78,7 @@
   "recordModeLocalOnly": "ローカルでマージ、プルリクエストなし",
   "recordModeQueuePr": "承認済みの他の変更と一緒に、一括プルリクエストとして",
   "recordMoreBranch": "ブランチ",
+  "recordMoreCapabilities": "ケイパビリティ",
   "recordMoreComputerChoice": "コンピューターの選択",
   "recordMoreDelivery": "届け方",
   "recordMoreKnowledge": {

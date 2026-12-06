@@ -3224,6 +3224,11 @@
 "recordAgeShortHours" = "%1$@ س";
 "recordAgeShortMinutes" = "%1$@ د";
 "recordAgeShortNow" = "الآن";
+"recordCapabilitiesGroups" = "مجموعات الأدوات: %1$@";
+"recordCapabilitiesIntegrations" = "الاتصالات: %1$@";
+"recordCapabilitiesNone" = "لا شيء غير الأدوات المفعّلة دائمًا";
+"recordCapabilitiesSkills" = "المهارات: %1$@";
+"recordCapabilitiesWhy" = "السبب: %1$@";
 "recordCardClosed" = "مغلقة";
 "recordCardDecision" = "قرار";
 "recordCardNote" = "ملاحظة";
@@ -3242,6 +3247,7 @@
 "recordDropReviewStale" = "تغيّرت هذه المهمة. راجعها مرة أخرى قبل إسقاطها.";
 "recordDropTask" = "إسقاط المهمة";
 "recordFactBranch" = "الفرع";
+"recordFactCapabilities" = "القدرات";
 "recordFactCare" = "العناية";
 "recordFactComputerChoice" = "اختيار الحاسوب";
 "recordFactCrewmate" = "فرد الطاقم";
@@ -3272,6 +3278,7 @@
 "recordModeLocalOnly" = "دُمج محليًا، دون طلب سحب";
 "recordModeQueuePr" = "كطلب سحب مجمّع مع تغييراتك الأخرى الموافق عليها";
 "recordMoreBranch" = "الفرع";
+"recordMoreCapabilities" = "القدرات";
 "recordMoreComputerChoice" = "اختيار الحاسوب";
 "recordMoreDelivery" = "التسليم";
 "recordMoreValidation" = "التحقق المباشر";
