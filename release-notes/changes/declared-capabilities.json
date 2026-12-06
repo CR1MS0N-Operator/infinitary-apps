@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "declared-capabilities",
+      "kind": "feature",
+      "area": "crewmates",
+      "title": "Each task's crewmate loads only the skills, tools and connections it needs",
+      "body": "Your first mate now names what a task actually needs before it starts: the skills, the tool groups and the integrations, with one line saying why. A crewmate no longer loads every skill, every app tool and every connection it might have used. A task that meets a need nobody foresaw says so in its report, and your first mate adds it, without starting its work again where it runs on the default harness. Its Info tab shows what it was given, why, and each time that set changed.",
+      "noPicture": "This changes what each crewmate is given rather than how any view looks, and its one visible result is the new Capabilities row on the task's Info tab, which the docs site page describes.",
+      "docsSite": ["tasks-and-crewmates"],
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

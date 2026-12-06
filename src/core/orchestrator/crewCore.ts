@@ -4,6 +4,7 @@ import type { CrewPrograms, ProgramRunner } from "../program/programRunner";
 import type { JobEnds } from "../session/conversationRules";
 import type { TaskRecord } from "../storage/taskRecords";
 import type { BuildRows } from "./buildRows";
+import type { CapabilityCorrections } from "./capabilityCorrections";
 import type { CaptainOverrides } from "./captainOverrides";
 import type { CardActions } from "./cardActions";
 import type { CardService } from "./cardService";
@@ -89,6 +90,8 @@ export type CrewCore = {
   readonly reviews: Reviews;
   readonly settling: SettleOwners;
   readonly updates: CrewUpdates;
+  /** A started task's capabilities changed: patch live where the backend can, renew where it cannot. */
+  readonly capabilityCorrections: CapabilityCorrections;
 
   /** A rule's notes as a file, once the Scheduler is bound (docs/automation.md, "A rule's notes"). */
   ruleNotes(): RuleNotes | undefined;

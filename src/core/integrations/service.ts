@@ -38,6 +38,7 @@ import {
 } from "./binding";
 import { IntegrationConnectionNames, type IntegrationRow as Row } from "./connectionNames";
 import { checkGrant, commandRevision, reconcileRows, replaceCommand } from "./connectionRows";
+import { type DeclaredScope, declaredScope, undeclaredRefusal } from "./declaredScope";
 import { eventShown, eventView } from "./eventViews";
 import { undeletableWords } from "./firstmateWithheld";
 import { type AskedCall, confirmAgain, keepAsk, keepConfirm, withRan } from "./keptAsks";
@@ -58,6 +59,7 @@ import {
   isIntegrationAnswer,
   type PanelIntegrationsReach,
   type TaskIntegrations,
+  type WantedConnections,
 } from "./serviceTypes";
 import type { IntegrationSettings } from "./store";
 import {
@@ -88,6 +90,7 @@ export {
   isIntegrationAnswer,
   type PanelIntegrationsReach,
   type TaskIntegrations,
+  type WantedConnections,
 } from "./serviceTypes";
 
 function yesRow(row: Row): YesRow {
@@ -203,10 +206,16 @@ export class IntegrationsService {
       .join("; ");
   }
 
-  /** Every integration a caller may reach, without their actions' shapes. */
-  roster(): Record<string, unknown>[] {
+  /**
+   * Every integration a caller may reach, without their actions' shapes, and
+   * the app's own event sources; `only` keeps one task's declared set
+   * (INA2-12's plan).
+   */
+  roster(only?: (row: Row) => boolean): Record<string, unknown>[] {
     return [
-      ...this.rows().map((row) => this.rosterEntry(row)),
+      ...this.rows()
+        .filter((row) => !only || only(row))
+        .map((row) => this.rosterEntry(row)),
       ...APP_EVENTS.map((source) => ({
         name: source.name,
         id: source.id,
@@ -1071,15 +1080,38 @@ Do not repeat this call; read ${name} to check what happened first.`
     return this.places();
   }
 
-  /** What one task's crewmate reaches: every integration, under that task's rules. */
-  forTask(taskId: string): TaskIntegrations {
+  /**
+   * What one task's crewmate reaches: the connections its declaration named
+   * (INA2-12's plan), each under that task's rules. A connection it did not
+   * name is hidden outright - not listed, and every call of it refused - so
+   * nothing unneeded loads in fact or in metadata. A task recorded before
+   * capabilities named none and reaches every one, as it did.
+   */
+  forTask(taskId: string, wanted?: WantedConnections): TaskIntegrations {
+    // Read at each call, so a correction reaches the task without reopening
+    // its conversation.
+    const serves = () => declaredScope(wanted, this.names);
     return {
-      list: async () => this.roster(),
-      show: async (name) => this.show(name),
-      call: (name, action, input, _signal, reason) =>
-        this.call({ kind: "task", taskId }, name, action, input, reason),
+      list: async () => this.roster(serves()),
+      show: async (name) => this.unnamed(serves(), name) ?? this.show(name),
+      call: (name, action, input, _signal, reason) => {
+        const outside = this.unnamed(serves(), name);
+        return outside
+          ? Promise.resolve(outside)
+          : this.call({ kind: "task", taskId }, name, action, input, reason);
+      },
       ahead: (rows) => this.ahead(taskId, rows),
     };
+  }
+
+  /** A connection the task's declaration did not name, refused in the module's one sentence. */
+  private unnamed(scope: DeclaredScope, name: string): IntegrationAnswer | undefined {
+    return undeclaredRefusal(
+      scope,
+      name,
+      (asked) => this.find(asked),
+      (asked) => appEventSource(asked) !== undefined,
+    );
   }
 
   /**
@@ -1089,17 +1121,23 @@ Do not repeat this call; read ${name} to check what happened first.`
    * reader: allow only where the call would run without the captain's click.
    * Neither its list nor a show names the account a connection signed in as.
    */
-  forReader(taskId: string): TaskIntegrations {
+  forReader(taskId: string, wanted?: WantedConnections): TaskIntegrations {
+    const serves = () => declaredScope(wanted, this.names);
     const reach = (name: string): Row | IntegrationAnswer => {
+      const outside = this.unnamed(serves(), name);
+      if (outside) return outside;
       const row = this.find(name);
-      if ("connection" in row && READER_REFUSED_KINDS.has(row.binding.kind))
+      if (!("connection" in row)) return row;
+      if (READER_REFUSED_KINDS.has(row.binding.kind))
         return { text: READER_WORDS.forge, refused: "refused" };
       return row;
     };
     return {
-      list: async () =>
-        this.rows()
+      list: async () => {
+        const only = serves();
+        return this.rows()
           .filter((row) => !READER_REFUSED_KINDS.has(row.binding.kind))
+          .filter((row) => !only || only(row))
           .map((row) => {
             // The signed-in account is the captain's own, which a reader could carry off.
             const { account: _account, ...entry } = this.rosterEntry(row);
@@ -1110,7 +1148,8 @@ Do not repeat this call; read ${name} to check what happened first.`
                 rule: this.readerRule(row, spec),
               })),
             };
-          }),
+          });
+      },
       show: async (name) => {
         const row = reach(name);
         if (!("connection" in row)) return row;
@@ -1128,8 +1167,12 @@ Do not repeat this call; read ${name} to check what happened first.`
           })),
         };
       },
-      call: (name, action, input, _signal, reason) =>
-        this.call({ kind: "task", taskId }, name, action, input, reason),
+      call: (name, action, input, _signal, reason) => {
+        const reached = reach(name);
+        if (!("connection" in reached) && reached.refused === "refused")
+          return Promise.resolve(reached);
+        return this.call({ kind: "task", taskId }, name, action, input, reason);
+      },
       // A reader's task is refused there: its calls wait one at a time.
       ahead: (rows) => this.ahead(taskId, rows),
     };

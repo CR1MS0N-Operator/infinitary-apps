@@ -8,6 +8,9 @@ import type { SessionBackend, SessionShape, SessionSpec } from "../session/sessi
 import { sameNames } from "../session/workRecovery";
 import { FRESH_OPEN, OPEN_NOT_OPENED, REATTACH_ONLY_OPEN } from "./crewMachines";
 
+/** A task's declared skill names travel in its open (`declared-capabilities.md`). */
+const DECLARED_CAPABILITIES = contractChange("declared-capabilities");
+
 /** A computer that opens a session at the Max reasoning level (`reasoning-max.md`). */
 const REASONING_ABOVE_XHIGH = contractChange("reasoning-max");
 
@@ -79,6 +82,9 @@ export function askedSpec(backend: SessionBackend, spec: HeldSpec, there: OpenTh
     ...(spec.homeSource ? { homeSource: spec.homeSource } : {}),
     ...(spec.runbookSkills ? { runbookSkills: spec.runbookSkills } : {}),
     ...(spec.personalResources !== undefined ? { personalResources: spec.personalResources } : {}),
+    ...(spec.skillFilter !== undefined && takes.listsChange(deviceId, DECLARED_CAPABILITIES)
+      ? { skills: [...spec.skillFilter] }
+      : {}),
     tools: spec.tools.map((tool) => tool.name),
     ...(spec.load ? { load: true } : {}),
     ...(spec.stops && takes.takesStops(deviceId) ? { stops: true } : {}),

@@ -3268,6 +3268,11 @@
 "recordAgeShortHours" = "%1$@h";
 "recordAgeShortMinutes" = "%1$@m";
 "recordAgeShortNow" = "now";
+"recordCapabilitiesGroups" = "tool groups: %1$@";
+"recordCapabilitiesIntegrations" = "connections: %1$@";
+"recordCapabilitiesNone" = "Nothing beyond the always-on tools";
+"recordCapabilitiesSkills" = "skills: %1$@";
+"recordCapabilitiesWhy" = "why: %1$@";
 "recordCardClosed" = "Closed";
 "recordCardDecision" = "Decision";
 "recordCardNote" = "Note";
@@ -3286,6 +3291,7 @@
 "recordDropReviewStale" = "This task changed. Review it again before dropping it.";
 "recordDropTask" = "Drop task";
 "recordFactBranch" = "Branch";
+"recordFactCapabilities" = "Capabilities";
 "recordFactCare" = "Rigor";
 "recordFactComputerChoice" = "Computer choice";
 "recordFactCrewmate" = "Crewmate";
@@ -3316,6 +3322,7 @@
 "recordModeLocalOnly" = "Merged locally, no pull request";
 "recordModeQueuePr" = "As a batched pull request with your other approved changes";
 "recordMoreBranch" = "branch";
+"recordMoreCapabilities" = "capabilities";
 "recordMoreComputerChoice" = "the computer's choice";
 "recordMoreDelivery" = "delivery";
 "recordMoreValidation" = "live validation";

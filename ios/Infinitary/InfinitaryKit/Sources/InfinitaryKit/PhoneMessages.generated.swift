@@ -3413,6 +3413,12 @@ public enum PhoneMessages {
     public static func `recordAgeShortHours`(`hours`: String) -> String { PhoneWords.format("recordAgeShortHours", [`hours`]) }
     public static func `recordAgeShortMinutes`(`minutes`: String) -> String { PhoneWords.format("recordAgeShortMinutes", [`minutes`]) }
     public static func `recordAgeShortNow`() -> String { PhoneWords.format("recordAgeShortNow", []) }
+    public static func `recordCapabilitiesChanged`(`count`: Int) -> String { PhoneWords.format("recordCapabilitiesChanged", [`count`]) }
+    public static func `recordCapabilitiesGroups`(`names`: String) -> String { PhoneWords.format("recordCapabilitiesGroups", [`names`]) }
+    public static func `recordCapabilitiesIntegrations`(`names`: String) -> String { PhoneWords.format("recordCapabilitiesIntegrations", [`names`]) }
+    public static func `recordCapabilitiesNone`() -> String { PhoneWords.format("recordCapabilitiesNone", []) }
+    public static func `recordCapabilitiesSkills`(`names`: String) -> String { PhoneWords.format("recordCapabilitiesSkills", [`names`]) }
+    public static func `recordCapabilitiesWhy`(`why`: String) -> String { PhoneWords.format("recordCapabilitiesWhy", [`why`]) }
     public static func `recordCardClosed`() -> String { PhoneWords.format("recordCardClosed", []) }
     public static func `recordCardDecision`() -> String { PhoneWords.format("recordCardDecision", []) }
     public static func `recordCardNote`() -> String { PhoneWords.format("recordCardNote", []) }
@@ -3431,6 +3437,7 @@ public enum PhoneMessages {
     public static func `recordDropReviewStale`() -> String { PhoneWords.format("recordDropReviewStale", []) }
     public static func `recordDropTask`() -> String { PhoneWords.format("recordDropTask", []) }
     public static func `recordFactBranch`() -> String { PhoneWords.format("recordFactBranch", []) }
+    public static func `recordFactCapabilities`() -> String { PhoneWords.format("recordFactCapabilities", []) }
     public static func `recordFactCare`() -> String { PhoneWords.format("recordFactCare", []) }
     public static func `recordFactComputerChoice`() -> String { PhoneWords.format("recordFactComputerChoice", []) }
     public static func `recordFactCrewmate`() -> String { PhoneWords.format("recordFactCrewmate", []) }
@@ -3462,6 +3469,7 @@ public enum PhoneMessages {
     public static func `recordModeLocalOnly`() -> String { PhoneWords.format("recordModeLocalOnly", []) }
     public static func `recordModeQueuePr`() -> String { PhoneWords.format("recordModeQueuePr", []) }
     public static func `recordMoreBranch`() -> String { PhoneWords.format("recordMoreBranch", []) }
+    public static func `recordMoreCapabilities`() -> String { PhoneWords.format("recordMoreCapabilities", []) }
     public static func `recordMoreComputerChoice`() -> String { PhoneWords.format("recordMoreComputerChoice", []) }
     public static func `recordMoreDelivery`() -> String { PhoneWords.format("recordMoreDelivery", []) }
     public static func `recordMoreKnowledge`(`count`: Int) -> String { PhoneWords.format("recordMoreKnowledge", [`count`]) }
@@ -9630,6 +9638,12 @@ extension PhoneWords {
         "recordAgeShortHours": ["hours"],
         "recordAgeShortMinutes": ["minutes"],
         "recordAgeShortNow": [],
+        "recordCapabilitiesChanged": ["count"],
+        "recordCapabilitiesGroups": ["names"],
+        "recordCapabilitiesIntegrations": ["names"],
+        "recordCapabilitiesNone": [],
+        "recordCapabilitiesSkills": ["names"],
+        "recordCapabilitiesWhy": ["why"],
         "recordCardClosed": [],
         "recordCardDecision": [],
         "recordCardNote": [],
@@ -9648,6 +9662,7 @@ extension PhoneWords {
         "recordDropReviewStale": [],
         "recordDropTask": [],
         "recordFactBranch": [],
+        "recordFactCapabilities": [],
         "recordFactCare": [],
         "recordFactComputerChoice": [],
         "recordFactCrewmate": [],
@@ -9679,6 +9694,7 @@ extension PhoneWords {
         "recordModeLocalOnly": [],
         "recordModeQueuePr": [],
         "recordMoreBranch": [],
+        "recordMoreCapabilities": [],
         "recordMoreComputerChoice": [],
         "recordMoreDelivery": [],
         "recordMoreKnowledge": ["count"],
@@ -12577,6 +12593,7 @@ extension PhoneWords {
         "recordAgeDays": "count",
         "recordAgeHours": "count",
         "recordAgeMinutes": "count",
+        "recordCapabilitiesChanged": "count",
         "recordFoldedMore": "count",
         "recordMoreKnowledge": "count",
         "recordPartsClosedFold": "count",

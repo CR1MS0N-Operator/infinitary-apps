@@ -52,6 +52,7 @@ import {
 } from "../tasks/taskQuery";
 import type { WebReadInput } from "../web/publicPage";
 import { withCommitName } from "../workspace/commitName";
+import { declaredIntegrations } from "./capabilities";
 import { cardMutationText } from "./cardMutationText";
 import { declareRunCheck } from "./checkRepair";
 import type { CrewCore } from "./crewCore";
@@ -266,7 +267,9 @@ export class CrewToolHooks {
   private readerIntegrationHooks(
     task: TaskRuntime,
   ): Pick<CrewmateSpec, "onIntegrations" | "onUseIntegration"> {
-    const reach = this.core.options.integrations?.forReader?.(task.id);
+    const reach = this.core.options.integrations?.forReader?.(task.id, () =>
+      declaredIntegrations(this.core.options.tasks.get(task.id)),
+    );
     if (!reach) return {};
     return {
       onIntegrations: async ({ name }) => {
@@ -345,9 +348,12 @@ export class CrewToolHooks {
     }
     if (!taskCommands) return {};
     const browser = browsers?.forTask(task.id);
-    // Every crewmate here reaches the integrations (docs/integrations.md)
-    // and the files on the captain's other computers (docs/files.md).
-    const reach = integrations?.forTask(task.id);
+    // Every crewmate here reaches the connections its task declared, and no
+    // other (INA2-12's plan, docs/integrations.md), and the files on the
+    // captain's other computers (docs/files.md).
+    const reach = integrations?.forTask(task.id, () =>
+      declaredIntegrations(this.core.options.tasks.get(task.id)),
+    );
     const otherFiles = files?.forTask(task.id);
     const secretRequests = secrets?.forTask(task.id);
     // Every crewmate here registers how to stop what it leaves running.

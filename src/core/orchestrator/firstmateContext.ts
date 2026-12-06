@@ -48,6 +48,7 @@ import { standingDependencyWaits } from "../tasks/dependencyWaits";
 import { FIRSTMATE_TASK_CLOSE_WORDS, liveFirstmateTasks } from "../tasks/firstmateTasks";
 import { type TaskCardClick, TaskService } from "../tasks/taskService";
 import { waitedTaskWords } from "../tasks/taskWaits";
+import { capabilityCatalog, personalCatalogSkills } from "./capabilityCatalog";
 import { cardEmitter } from "./cardEmit";
 import { firstmateSignOffRefusal } from "./cardSignOff";
 import type { ThreadOwed } from "./cardThreads";
@@ -499,6 +500,7 @@ export class FirstmateContext {
   }
 
   /**
+  /**
    * The off offerings' count line. While nothing placed is available routing
    * stands on a fallback rung that does route them, so the line says which
    * (`ModelSlots.routable`).
@@ -525,6 +527,34 @@ export class FirstmateContext {
         : `every ${rung === "listed" ? "listed" : "signed-in"} model at ${levelForFirstmate("medium")}`;
     // i18n-exempt: the model list's line, served only to the first mate's model
     return `nothing placed, so automatic routing uses ${fallback}; all offered also run when named: ${counts} - ${read}`;
+  }
+
+  /**
+   * The capability catalog (INA2-12's plan): the closed tool groups with
+   * their tools, every connection the task could reach, and the skill names
+   * a declaration may name, each project's own and the person's under their
+   * opt-in. Absent when a build has no integration service and no skills, so
+   * a bare setup pays nothing for it.
+   */
+  private renderCapabilityCatalog(): Record<string, unknown> | undefined {
+    const projects = this.options.repos
+      .list()
+      .filter((repo) => repo.kind !== "personal")
+      .map((repo) => ({ name: repo.name, cwd: repo.path }));
+    const integrations = this.options.integrations
+      ? this.options.integrations
+          .view()
+          .integrations.map((row) => row.name)
+          .filter((name): name is string => typeof name === "string")
+      : [];
+    const personal = this.options.settings.getPersonalResourcesEnabled()
+      ? personalCatalogSkills()
+      : undefined;
+    return capabilityCatalog({
+      projects,
+      integrations,
+      ...(personal ? { personal } : {}),
+    });
   }
 
   /** The snapshot whose lifetime is the current model context, not an app setting. */
@@ -731,6 +761,7 @@ export class FirstmateContext {
       : undefined;
     const surfaces = this.renderSurfaces();
     const integrations = this.options.integrations?.rosterLine();
+    const capabilities = this.renderCapabilityCatalog();
     const captainResolutions = this.renderCaptainResolutions(Date.now());
     const threadActivity = this.renderThreadActivity(Date.now());
     const firstRun = this.options.settings.getFirstRun();
@@ -851,6 +882,10 @@ export class FirstmateContext {
       surfaces: whole(surfaces),
       // One name per connected integration; its actions are read on request.
       integrations: whole(integrations),
+      // What a task's capabilities may name (INA2-12's plan): the groups,
+      // the connections and the skills, so the first mate recommends from
+      // what exists instead of guessing a name the host would drop.
+      capabilities: whole(capabilities),
       models_by_intelligence_bucket: whole(this.modelBucketLines()),
       quota: whole(this.options.quotaLine()),
       // The zone CARD_AUTHORING's time rule says times in (FI3-1006).

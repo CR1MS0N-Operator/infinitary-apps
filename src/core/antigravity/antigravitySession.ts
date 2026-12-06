@@ -18,7 +18,11 @@ import {
   personalInstructionsText,
   personalResources,
 } from "../session/personalResources";
-import { projectInstructions, projectSkillFolders } from "../session/projectResources";
+import {
+  filterSkills,
+  projectInstructions,
+  projectSkillFolders,
+} from "../session/projectResources";
 import type {
   ControlProfile,
   ModelSession,
@@ -1530,11 +1534,17 @@ export class AntigravitySession implements ModelSession {
         `The working copy's own instructions, from ${project.path}:\n<project_instructions>\n${project.content}\n</project_instructions>`,
       );
     }
-    const projectSkills = projectSkillFolders(this.spec.cwd);
+    // Zero by default (INA2-12's plan): a scoped session lists only the
+    // skills its task declared, the person's own included. A task recorded
+    // before capabilities declared nothing and keeps the whole set.
+    const filter = this.spec.skillFilter;
+    const projectSkills = filterSkills(projectSkillFolders(this.spec.cwd), filter);
     const personal = this.spec.personalResources
       ? personalResources(
           this.spec.personalRoot ?? this.deps.home,
           new Set(projectSkills.map((skill) => skill.name)),
+          { enabled: undefined },
+          filter,
         )
       : undefined;
     if (personal) {

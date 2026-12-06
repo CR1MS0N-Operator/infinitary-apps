@@ -1,3 +1,4 @@
+import { TOOL_GROUPS } from "@shared/capabilities";
 import { formatUsd } from "@shared/costLimit";
 import { DONE_WHYS, type DoneWhy } from "@shared/deliveryFacts";
 import { softHoldWords } from "@shared/holds";
@@ -14,6 +15,7 @@ import { parseSpawnIntent, type SpawnIntent } from "../orchestrator/intentBrief"
 import { boundTool, stringEnum } from "../session/tools";
 import type { CardRefusalReason } from "../storage/taskRecords";
 import type { SettleRefusal } from "../tasks/taskGraph";
+import { CAPABILITIES_PARAM } from "./capabilityParams";
 
 export const PLACEMENT_REQUIREMENTS_PARAM = Type.Object(
   {
@@ -698,6 +700,7 @@ export function createCrewTools(delegate: CrewDelegate) {
         ),
       ),
       from_card: Type.Optional(Type.String({ description: FROM_CARD_DESCRIPTION })),
+      capabilities: CAPABILITIES_PARAM,
     }),
     run: async (raw) => {
       // Grouped since v4.12; a flat call from before it reads the same.
@@ -740,6 +743,7 @@ export function createCrewTools(delegate: CrewDelegate) {
           : {}),
         ...(params.branch_from ? { branch_from: params.branch_from } : {}),
         ...(params.branch ? { branch: params.branch } : {}),
+        ...(params.capabilities ? { capabilities: capabilitiesAsk(params.capabilities) } : {}),
       });
       const intent = parseSpawnIntent({
         goal: params.goal,
@@ -1040,6 +1044,35 @@ export function createCrewStatusTool(crewStatus: (taskId?: string) => CrewStatus
 }
 
 /**
+ * The declaration as the shape records it (INA2-12's plan): blank members
+ * dropped, and a group name outside the closed list refused loudly rather
+ * than silently narrowed, so the first mate learns its error.
+ */
+export function capabilitiesAsk(
+  params: import("./capabilityParams").CapabilitiesParam,
+): NonNullable<WorkShapeAsk["capabilities"]> {
+  const groups = (params.tool_groups ?? []).filter((name) => name.trim());
+  for (const group of groups)
+    if (!TOOL_GROUPS.includes(group as (typeof TOOL_GROUPS)[number]))
+      throw new Error(
+        `capabilities.tool_groups names "${group}", which is no group of the closed list: ${TOOL_GROUPS.join(", ")}.`,
+      );
+  const ask: NonNullable<WorkShapeAsk["capabilities"]> = {
+    ...(params.skills?.length
+      ? { skills: params.skills.map((name) => name.trim()).filter(Boolean) }
+      : {}),
+    ...(groups.length
+      ? { tool_groups: groups as NonNullable<WorkShapeAsk["capabilities"]>["tool_groups"] }
+      : {}),
+    ...(params.integrations?.length
+      ? { integrations: params.integrations.map((name) => name.trim()).filter(Boolean) }
+      : {}),
+    ...(params.why?.trim() ? { why: params.why.trim() } : {}),
+  };
+  return ask;
+}
+
+/**
  * The work-shape facts off the spawn's shape group (contract v2.8). Absent
  * fields are absent, not defaults: the host reads "no basis" and "no
  * premium ask" as exactly that, and undefined shape means the Firstmate
@@ -1068,6 +1101,7 @@ function shapeAskFrom(params: {
   result_schema?: Record<string, unknown>;
   branch_from?: string;
   branch?: string;
+  capabilities?: WorkShapeAsk["capabilities"];
 }): WorkShapeAsk | undefined {
   const basis = params.basis?.trim();
   const override = params.override_model_id?.trim();
@@ -1106,6 +1140,7 @@ function shapeAskFrom(params: {
     ...(params.result_schema ? { result_schema: params.result_schema } : {}),
     ...(params.branch_from?.trim() ? { branch_from: params.branch_from.trim() } : {}),
     ...(params.branch?.trim() ? { branch: params.branch.trim() } : {}),
+    ...(params.capabilities ? { capabilities: params.capabilities } : {}),
   };
   return Object.keys(ask).length > 0 ? ask : undefined;
 }

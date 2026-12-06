@@ -10,6 +10,8 @@ source:
     "dcf26d19e2edd05a"
   "#a-tasks-card":
     "f3501052d94b114e"
+  "#what-a-crewmate-loads":
+    "8486f9b5be5f4e10"
   "#a-task-split-into-parts":
     "426aecd18febc4fa"
   "#tags":
@@ -124,6 +126,18 @@ Embaixo do título fica uma fileira de abas:
   Veja [O navegador da tripulação](/pt-br/the-crews-browser/).
 
 Uma aba só aparece quando a tarefa tem algo para mostrar nela.
+
+## O que um tripulante carrega {#what-a-crewmate-loads}
+
+Antes de um tripulante começar, seu imediato declara do que a tarefa precisa: as habilidades que ele nomeia, os grupos de ferramentas do app com que ela trabalha e as integrações que ela alcança.
+Ao iniciar uma tarefa, o tripulante dela carrega só esse conjunto.
+Uma habilidade, um grupo de ferramentas ou uma integração que ele não nomeou não está lá de jeito nenhum: nem é oferecida, nem é listada, então não custa nada e não desvia do trabalho.
+
+As tarefas que começaram antes mantêm o conjunto inteiro, então nada do que você já tem muda sob seus pés.
+Quando uma tarefa passa a precisar de algo mais, o tripulante dela pede ao seu imediato, que acrescenta.
+
+A aba **Info** de uma tarefa com um conjunto declarado traz uma linha **Capacidades**: as habilidades, os grupos de ferramentas, as integrações que ela alcança pelo nome e a linha que seu imediato deu como motivo.
+Essa linha guarda aquilo com que a conversa abriu, então você vê o conjunto em que o trabalho dela rodou de verdade.
 
 ## Uma tarefa dividida em partes {#a-task-split-into-parts}
 

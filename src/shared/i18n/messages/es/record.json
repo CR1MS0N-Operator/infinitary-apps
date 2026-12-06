@@ -22,6 +22,17 @@
   "recordAgeShortHours": "{hours} h",
   "recordAgeShortMinutes": "{minutes} min",
   "recordAgeShortNow": "ahora",
+  "recordCapabilitiesChanged": {
+    "plural": "count",
+    "one": "cambió {count} vez desde entonces",
+    "many": "cambió {count} veces desde entonces",
+    "other": "cambió {count} veces desde entonces"
+  },
+  "recordCapabilitiesGroups": "grupos de herramientas: {names}",
+  "recordCapabilitiesIntegrations": "conexiones: {names}",
+  "recordCapabilitiesNone": "Nada aparte de las herramientas siempre activas",
+  "recordCapabilitiesSkills": "habilidades: {names}",
+  "recordCapabilitiesWhy": "motivo: {why}",
   "recordCardClosed": "Cerrada",
   "recordCardDecision": "Decisión",
   "recordCardNote": "Nota",
@@ -40,6 +51,7 @@
   "recordDropReviewStale": "Esta tarea cambió. Revísala de nuevo antes de abandonarla.",
   "recordDropTask": "Abandonar tarea",
   "recordFactBranch": "Rama",
+  "recordFactCapabilities": "Capacidades",
   "recordFactCare": "Cuidado",
   "recordFactComputerChoice": "Elección de computadora",
   "recordFactCrewmate": "Tripulante",
@@ -76,6 +88,7 @@
   "recordModeLocalOnly": "Fusión local, sin solicitud de incorporación de cambios",
   "recordModeQueuePr": "Como solicitud de incorporación de cambios por lotes con tus otros cambios aprobados",
   "recordMoreBranch": "rama",
+  "recordMoreCapabilities": "capacidades",
   "recordMoreComputerChoice": "la elección de computadora",
   "recordMoreDelivery": "entrega",
   "recordMoreKnowledge": {

@@ -2243,6 +2243,22 @@
       <string>vor %1$ld Min.</string>
     </dict>
   </dict>
+  <key>recordCapabilitiesChanged</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>seitdem %1$ld Mal geändert</string>
+      <key>other</key>
+      <string>seitdem %1$ld Mal geändert</string>
+    </dict>
+  </dict>
   <key>recordFoldedMore</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>

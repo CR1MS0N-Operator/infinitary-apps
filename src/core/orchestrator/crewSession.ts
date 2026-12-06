@@ -1,5 +1,6 @@
 import { createHash } from "node:crypto";
 import { isAbsolute } from "node:path";
+import type { ServedCapabilities } from "@shared/capabilities";
 import { HERE } from "@shared/deviceNames";
 import { type AppPaths, crewmateSessionsDir } from "../paths";
 import { CREWMATE_TOOLS } from "../pi/crewmateTaskTools";
@@ -33,6 +34,7 @@ import {
   type ThinkingLevel,
 } from "../session/session";
 import { type BoundTool, bindTools, type CrewmateToolDelegate } from "../session/tools";
+import { filterToolsByCapabilities } from "./capabilities";
 
 export { type CrewmateComputers, type CrewmateProcedureFacts, crewmateProcedureFor };
 
@@ -110,6 +112,15 @@ export type CrewmateSpec = CrewmateToolDelegate & {
    * prompt, which is the unknown-case fallback.
    */
   procedure?: CrewmateProcedureFacts;
+  /**
+   * The capability set this session opens with (INA2-12's plan), resolved
+   * by the host from the task's declaration: its tool groups filter the
+   * crewmate tools, its skills the skills every backend loads, and its
+   * integrations the connections the task reaches. Absent - every task
+   * recorded before capabilities - serves everything, as those tasks were
+   * commissioned.
+   */
+  capabilities?: ServedCapabilities;
 };
 
 /** The effort a crewmate asks for when routing named none. */
@@ -320,7 +331,22 @@ export function crewmateSessionSpec(
     (spec.machineId === LOCAL_MACHINE_ID
       ? `\n${sourceContext(spec.source, spec.source && sourceIdentity(spec.source))}`
       : "\nThe executing computer supplies its own Infinitary source facts separately. If absent, its source is unknown; never reuse a path from another computer.");
-  const bound = bindTools(CREWMATE_TOOLS, spec);
+  // Zero by default (INA2-12's plan): only the declared tool groups are
+  // declared. A scoped session also binds the rest as a reserve Pi registers
+  // without declaring, so a correction can add one in the same conversation
+  // (`serveCapabilities`); every other backend binds and declares the same
+  // declared set alone.
+  const declared = spec.capabilities
+    ? filterToolsByCapabilities(CREWMATE_TOOLS, spec.capabilities.toolGroups)
+    : CREWMATE_TOOLS;
+  const bound = bindTools(declared, spec);
+  const reserve =
+    spec.capabilities && spec.capabilities.toolGroups !== undefined
+      ? bindTools(
+          CREWMATE_TOOLS.filter((tool) => !declared.includes(tool)),
+          spec,
+        )
+      : [];
   const served = spec.openReads ? spec.openReads.serve(bound) : bound;
   // An answer too long to read whole goes to a file beside the crewmate's
   // shell; a computer that runs work saves its own (`SessionHost`).
@@ -349,8 +375,14 @@ export function crewmateSessionSpec(
     },
     instructions: { base: instructions },
     builtins: "coding",
+    // The skills this task declared, read at every reload; a fenced session
+    // stages no skills at all, so its filter would name nothing real.
+    ...(!spec.fenced && spec.capabilities
+      ? { skillFilter: [...(spec.capabilities.skills ?? [])] }
+      : {}),
     ...(spec.fenced ? { fenced: true as const } : {}),
     tools,
+    ...(reserve.length > 0 ? { toolReserve: reserve } : {}),
     ...(spec.shell ? { shell: spec.shell } : {}),
     ...(spec.load ? { load: true } : {}),
     ...(spec.stops ? { stops: true } : {}),
@@ -369,4 +401,10 @@ export function crewmateSessionSpec(
     bounds: { request: { retries: CREWMATE_RETRIES } },
     compaction: SESSION_COMPACTION,
   };
+}
+
+/** Why a task whose subscription Infinitary no longer offers cannot reopen its conversation. */
+export function retiredResumeText(taskId: string): string {
+  // i18n-exempt: served to the crewmate that asked to resume, never shown to a person.
+  return `Task ${taskId} ran on a subscription Infinitary no longer offers, so its session cannot be resumed. Spawn a follow-up crewmate instead.`;
 }

@@ -251,6 +251,13 @@ export function workShape(
       ...(unsafeDataReader ? { unsafe_data_reader: true } : {}),
       ...(inFolder ? { in_place: { folder: true as const } } : {}),
       ...(ask?.skipped_plan_because ? { skipped_plan_because: ask.skipped_plan_because } : {}),
+      // The capability set is the work's commission, so the retry keeps what the attempt declared.
+      ...((ask?.capabilities ?? inherited?.capabilities)
+        ? {
+            capabilities: (ask?.capabilities ??
+              inherited?.capabilities) as WorkShape["capabilities"],
+          }
+        : {}),
       escalate_from: escalation.stamp.from,
       escalation: escalation.stamp,
     };
@@ -275,6 +282,7 @@ export function workShape(
     ...(ask?.unsafe_data_reader ? { unsafe_data_reader: true } : {}),
     ...(ask?.in_folder ? { in_place: { folder: true as const } } : {}),
     ...(ask?.skipped_plan_because ? { skipped_plan_because: ask.skipped_plan_because } : {}),
+    ...(ask?.capabilities ? { capabilities: ask.capabilities as WorkShape["capabilities"] } : {}),
   };
 }
 
