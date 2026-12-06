@@ -29,7 +29,7 @@ test("Point at element captures an element of the app's own window into the comp
     expect(overlay).toBeTruthy();
     await overlay?.keyboard.press("Escape");
     await expect.poll(overlays1).toBe(0);
-    await expect(page.locator("[data-paste-chip]")).toHaveCount(0);
+    await expect(page.locator("[data-voice-input-paste]")).toHaveCount(0);
 
     // The keyboard crosshair captures with Enter: the pick resolves through
     // the window's own accessibility tree or falls back to the region, but
