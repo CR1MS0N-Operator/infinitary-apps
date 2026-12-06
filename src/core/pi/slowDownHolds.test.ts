@@ -71,6 +71,43 @@ describe("a provider's slow-down on one model", () => {
     expect(waits).toEqual([30_000, 60_000, 120_000, 240_000, 480_000, 600_000, 600_000]);
   });
 
+  it("never waits outside the clamp, for every ask and every refusal count", () => {
+    // The rule in every case the hold can be built from: whatever the provider
+    // asks and however many refusals the hold already covers, the wait stays
+    // between the floor and the ceiling. Refusals run past the doubling cap
+    // (16) so a saturated count cannot overflow the arithmetic either.
+    const asks = [
+      undefined,
+      Number.NaN,
+      Number.POSITIVE_INFINITY,
+      Number.NEGATIVE_INFINITY,
+      -5_000,
+      0,
+      1,
+      5_000,
+      10_000,
+      30_000,
+      60_000,
+      300_000,
+      600_000,
+      600_001,
+      3_600_000,
+      Number.MAX_SAFE_INTEGER,
+    ];
+    for (const asked of asks) {
+      for (let refusals = 1; refusals <= 64; refusals += 1) {
+        const wait = slowDownWaitMs(asked, refusals);
+        expect(Number.isFinite(wait), `asked ${String(asked)} at ${refusals}`).toBe(true);
+        expect(wait, `asked ${String(asked)} at ${refusals}`).toBeGreaterThanOrEqual(
+          SLOW_DOWN_MIN_MS,
+        );
+        expect(wait, `asked ${String(asked)} at ${refusals}`).toBeLessThanOrEqual(
+          SLOW_DOWN_MAX_MS,
+        );
+      }
+    }
+  });
+
   it("counts a second refusal while the hold stands against the same hold", () => {
     const held = book();
     held.book.hold("acct", "model", 30_000);

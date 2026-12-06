@@ -231,7 +231,7 @@ export class WorkPostures {
       const reviewWait = reviewWaitOf(record, placeOf(this.options.repos, record));
       return {
         ...this.host.witnesses(record.id, this.host.now()),
-        turnRunning: runtime?.turn.busy,
+        turnRunning: runtime !== undefined && runtime.turn.busy,
         liveJobs: this.options.hasRunningJobs?.(record.id) === true,
         clientJobs: runtime?.session ? runtime.clientJobs : undefined,
         observable: runtime?.session?.controlProfile.backgroundWork === "host",
