@@ -3,10 +3,10 @@ import type { FmEvent } from "@shared/events";
 import * as m from "@shared/i18n/messages.generated";
 import { said, saidLine } from "@shared/i18n/said";
 import {
-  rexMirrorLineAction,
   type RexMirrorState,
   type RexMirrorStatus,
   type RexMirrorWhy,
+  rexMirrorLineAction,
 } from "@shared/rexMirror";
 import { readSessionDelta } from "../storage/sessionReader";
 import type { SettingsStore } from "../storage/settingsStore";
@@ -56,7 +56,9 @@ export type RexMirrorDeps = {
   /** Where a crewmate's transcript lives, by the record its task keeps. */
   transcriptOf: (task: TaskRecord) => { path: string | null } | null;
   /** What a card waiting on the person says, for a blocked mirror; null when none waits. */
-  waitingCard: (taskId: string) => { title: string; kind: "question" | "permission" | "auth" } | null;
+  waitingCard: (
+    taskId: string,
+  ) => { title: string; kind: "question" | "permission" | "auth" } | null;
   log?: (line: string) => void;
 };
 
@@ -64,9 +66,7 @@ export type RexMirrorDeps = {
 export const MIRROR_TASKS_MAX = 24;
 
 function saidOf(why: RexMirrorWhy) {
-  return saidLine(
-    said(why === "missing" ? "feedRexMirrorOffMissing" : "feedRexMirrorOffSilent"),
-  );
+  return saidLine(said(why === "missing" ? "feedRexMirrorOffMissing" : "feedRexMirrorOffSilent"));
 }
 
 export class RexMirror {
@@ -126,7 +126,9 @@ export class RexMirror {
       }
       this.state = "running";
       this.why = undefined;
-      const open = this.deps.tasks().filter((task) => task.status === "open" || task.status === "active");
+      const open = this.deps
+        .tasks()
+        .filter((task) => task.status === "open" || task.status === "active");
       const following = open.slice(0, MIRROR_TASKS_MAX);
       for (const task of following) await this.follow(task, sessions);
       const keeping = new Set(following.map((task) => task.id));
@@ -180,7 +182,9 @@ export class RexMirror {
       const existing = sessions.find((session) => session.label === label);
       // A session the server already holds is adopted rather than duplicated,
       // so a restart of the app picks up the pane it left.
-      const started = existing ? this.adopt(task, label, existing.id) : await this.start(task, label);
+      const started = existing
+        ? this.adopt(task, label, existing.id)
+        : await this.start(task, label);
       if (!started) return;
       mirror = started;
       this.mirrors.set(task.id, mirror);
@@ -217,7 +221,8 @@ export class RexMirror {
       label,
       command: pane.command,
       env: pane.env,
-      cwd: task.worktreeDir ?? process.cwd(),
+      // A task without a folder of its own has an empty one here, and rex needs a path.
+      cwd: task.worktreeDir || process.cwd(),
     });
     if (!answer.ok) {
       this.deps.log?.(`[rex-mirror] rex refused a session for ${task.key}`);
