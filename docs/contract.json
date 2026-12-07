@@ -72551,6 +72551,30 @@
               },
               "pinned": {
                 "type": "boolean"
+              },
+              "pinPassed": {
+                "type": "object",
+                "properties": {
+                  "role": {
+                    "type": "string",
+                    "enum": [
+                      "review",
+                      "plan"
+                    ]
+                  },
+                  "miss": {
+                    "type": "string",
+                    "enum": [
+                      "unserved",
+                      "project",
+                      "moved"
+                    ]
+                  }
+                },
+                "required": [
+                  "role",
+                  "miss"
+                ]
               }
             },
             "required": [

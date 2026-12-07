@@ -165,6 +165,9 @@ export type SelectionFacts = {
  * reasons. They live in the record only: no screen reads them
  * (docs/decision-models.md, "Candidate facts").
  */
+/** Why a role's pinned model could not take a task (`docs/routing.md`). */
+export type RolePinMiss = "unserved" | "project" | "moved";
+
 export type CandidateFacts =
   | {
       kind: "routing-candidates";
@@ -173,6 +176,11 @@ export type CandidateFacts =
       selection?: SelectionFacts;
       /** The task named a model (rule R0): whether this choice serves it. */
       named?: boolean;
+      /**
+       * A model pinned in Settings for this task's role that routing passed
+       * over (INA2-89), with the reason the model explanation names.
+       */
+      rolePin?: { role: "review" | "plan"; miss: RolePinMiss };
     }
   | {
       kind: "account-candidates";

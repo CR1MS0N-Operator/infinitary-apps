@@ -66815,6 +66815,123 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `${model}, the other provider's model at this level, had used up its allowance and would have spent credits, so the review stayed on the builder's provider.`;
   }
+  function modelReasonPinMoved() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `انتقلت المهمة بعيدًا عن مزوّده`;
+      case "de":
+        return `die Aufgabe ist von seinem Anbieter weggezogen`;
+      case "es":
+        return `la tarea se movió fuera de su proveedor`;
+      case "fr":
+        return `la tâche a été déplacée hors de son fournisseur`;
+      case "ja":
+        return `タスクがその提供元から移されました`;
+      case "ko":
+        return `작업이 제공자에서 옮겨졌어요`;
+      case "pt-BR":
+        return `a tarefa saiu do provedor dele`;
+      case "vi":
+        return `tác vụ đã rời khỏi nhà cung cấp của nó`;
+      case "zh-Hans":
+        return `任务已离开它的提供方`;
+      case "zh-Hant":
+        return `任務已離開它的提供方`;
+      case "en-XA":
+        return `[ţĥé ţášķ ɱöṽéð öƒƒ îţš þŕöṽîðéŕ ~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮the task moved off its provider‬`;
+    }
+    return `the task moved off its provider`;
+  }
+  function modelReasonPinProject() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `مشروع هذه المهمة قد لا يسمح باستخدامه`;
+      case "de":
+        return `das Projekt dieser Aufgabe erlaubt es womöglich nicht`;
+      case "es":
+        return `puede que el proyecto de esta tarea no lo permita`;
+      case "fr":
+        return `le projet de cette tâche ne l’autorise peut-être pas`;
+      case "ja":
+        return `このタスクのプロジェクトでは使えない可能性があります`;
+      case "ko":
+        return `이 작업의 프로젝트가 허용하지 않을 수 있어요`;
+      case "pt-BR":
+        return `o projeto desta tarefa pode não permiti-lo`;
+      case "vi":
+        return `dự án của tác vụ này có thể không cho phép dùng nó`;
+      case "zh-Hans":
+        return `这个任务的项目可能不允许使用它`;
+      case "zh-Hant":
+        return `這個任務的專案可能不允許使用它`;
+      case "en-XA":
+        return `[ţĥîš ţášķ'š þŕöĵéçţ ɱáý ñöţ ûšé îţ ~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮this task's project may not use it‬`;
+    }
+    return `this task's project may not use it`;
+  }
+  function modelReasonPinUnserved() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لا تسجيل دخول يوفّره`;
+      case "de":
+        return `keine Anmeldung bietet es an`;
+      case "es":
+        return `ninguna sesión iniciada lo ofrece`;
+      case "fr":
+        return `aucune connexion ne le fournit`;
+      case "ja":
+        return `どのサインインも提供していません`;
+      case "ko":
+        return `어떤 로그인도 제공하지 않아요`;
+      case "pt-BR":
+        return `nenhuma sessão iniciada o oferece`;
+      case "vi":
+        return `không có phiên đăng nhập nào cung cấp nó`;
+      case "zh-Hans":
+        return `没有登录能提供它`;
+      case "zh-Hant":
+        return `沒有登入能提供它`;
+      case "en-XA":
+        return `[ñö šîĝñ-îñ šéŕṽéš îţ ~~~~~~~]`;
+      case "ar-XB":
+        return `‮no sign-in serves it‬`;
+    }
+    return `no sign-in serves it`;
+  }
+  function modelReasonPlanPinPassed(input2) {
+    const why = input2.why;
+    switch (currentLanguage()) {
+      case "ar":
+        return `نموذج التخطيط الذي ثبّتته لم يستطع أخذها: ${why}`;
+      case "de":
+        return `Das Plan-Modell, das du festgelegt hast, konnte sie nicht übernehmen: ${why}`;
+      case "es":
+        return `El modelo de planificación que fijaste no pudo tomarla: ${why}`;
+      case "fr":
+        return `Le modèle de plan que vous avez épinglé n’a pas pu la prendre : ${why}`;
+      case "ja":
+        return `固定した計画のモデルはこのタスクを引き受けられませんでした: ${why}`;
+      case "ko":
+        return `고정한 계획 모델이 이 작업을 맡을 수 없었어요: ${why}`;
+      case "pt-BR":
+        return `O modelo de plano que você fixou não pôde assumi-la: ${why}`;
+      case "vi":
+        return `Mô hình lập kế hoạch bạn đã ghim không nhận được tác vụ này: ${why}`;
+      case "zh-Hans":
+        return `你固定的计划模型没能接手这个任务：${why}`;
+      case "zh-Hant":
+        return `你固定的計畫模型沒能接手這個任務：${why}`;
+      case "en-XA":
+        return `[Ţĥé þļáñ ɱöðéļ ýöû þîññéð çöûļð ñöţ ţáķé îţ: ${why} ~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮The plan model you pinned could not take it: ‬${why}`;
+    }
+    return `The plan model you pinned could not take it: ${why}`;
+  }
   function modelReasonReviewKept(input2) {
     const task = input2.task;
     switch (currentLanguage()) {
@@ -66873,6 +66990,36 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Reviewing on the builder's provider‬`;
     }
     return `Reviewing on the builder's provider`;
+  }
+  function modelReasonReviewPinPassed(input2) {
+    const why = input2.why;
+    switch (currentLanguage()) {
+      case "ar":
+        return `نموذج المراجعة الذي ثبّتته لم يستطع أخذها: ${why}`;
+      case "de":
+        return `Das Review-Modell, das du festgelegt hast, konnte sie nicht übernehmen: ${why}`;
+      case "es":
+        return `El modelo de revisión que fijaste no pudo tomarla: ${why}`;
+      case "fr":
+        return `Le modèle de revue que vous avez épinglé n’a pas pu la prendre : ${why}`;
+      case "ja":
+        return `固定したレビューのモデルはこのタスクを引き受けられませんでした: ${why}`;
+      case "ko":
+        return `고정한 검토 모델이 이 작업을 맡을 수 없었어요: ${why}`;
+      case "pt-BR":
+        return `O modelo de revisão que você fixou não pôde assumi-la: ${why}`;
+      case "vi":
+        return `Mô hình rà soát bạn đã ghim không nhận được tác vụ này: ${why}`;
+      case "zh-Hans":
+        return `你固定的审查模型没能接手这个任务：${why}`;
+      case "zh-Hant":
+        return `你固定的審查模型沒能接手這個任務：${why}`;
+      case "en-XA":
+        return `[Ţĥé ŕéṽîéŵ ɱöðéļ ýöû þîññéð çöûļð ñöţ ţáķé îţ: ${why} ~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮The review model you pinned could not take it: ‬${why}`;
+    }
+    return `The review model you pinned could not take it: ${why}`;
   }
   function noticeAskInProject(input2) {
     const ask2 = input2.ask;
@@ -167487,8 +167634,13 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     modelChoiceReviewAway,
     modelChoiceReviewKept,
     modelChoiceReviewKeptCredits,
+    modelReasonPinMoved,
+    modelReasonPinProject,
+    modelReasonPinUnserved,
+    modelReasonPlanPinPassed,
     modelReasonReviewKept,
     modelReasonReviewKeptUnnamed,
+    modelReasonReviewPinPassed,
     noticeAskInProject,
     noticeReadyToMerge,
     noticeReply,
@@ -172533,8 +172685,13 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "modelChoiceReviewAway": ["model"],
     "modelChoiceReviewKept": ["floor", "model"],
     "modelChoiceReviewKeptCredits": ["model"],
+    "modelReasonPinMoved": [],
+    "modelReasonPinProject": [],
+    "modelReasonPinUnserved": [],
+    "modelReasonPlanPinPassed": ["why"],
     "modelReasonReviewKept": ["task"],
     "modelReasonReviewKeptUnnamed": [],
+    "modelReasonReviewPinPassed": ["why"],
     "noticeAskInProject": ["ask", "project"],
     "noticeReadyToMerge": [],
     "noticeReply": [],
@@ -190627,7 +190784,15 @@ ${FRAME_KEYBOARD_SCRIPT}
     /** R0: the served model is the one the captain named. */
     named: boolean().optional(),
     /** The served model is pinned in Settings, which outranks every slot. */
-    pinned: boolean().optional()
+    pinned: boolean().optional(),
+    /**
+     * A role's model pinned in Settings that could not take this task, so the
+     * ladder chose instead (INA2-89): the role and why routing passed it over.
+     */
+    pinPassed: object({
+      role: _enum(["review", "plan"]),
+      miss: _enum(["unserved", "project", "moved"])
+    }).optional()
   });
   const personalVersionSchema = object({
     version: string().regex(/^[0-9a-f]{64}$/),

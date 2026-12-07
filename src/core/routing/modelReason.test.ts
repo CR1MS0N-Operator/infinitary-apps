@@ -10,6 +10,7 @@ import { modelReasonOf } from "./modelReason";
 import { Router } from "./router";
 
 const MODEL = { provider: "openai-codex", id: "gpt-5.5" };
+const STRAY = { provider: "xai", id: "grok-5" };
 const KEYS: Record<string, string> = { "basis-task": "FI3-419", "builder-task": "FI3-423" };
 
 /** One signed-in model, which with no slot record routes at medium. */
@@ -178,6 +179,28 @@ describe("modelReasonOf", () => {
         sources,
       ),
     ).toMatchObject({ rule: "R2", pinned: true });
+  });
+
+  it("says when a role's pinned model could not take the task", () => {
+    const { settings, router, decisions } = setup();
+    settings.setRoleModel("plan", STRAY);
+    const plan: WorkShape = { kind: "plan" };
+    router.decide("plan-1", "plan the work", plan, {
+      placed: { work: [], samples: [], charges: {} },
+    });
+    const reason = modelReasonOf(
+      { id: "plan-1", model: `${MODEL.provider}/${MODEL.id}`, shape: plan, parentId: null },
+      {
+        decisions,
+        pins: () => settings.getRoutingSettings().pins,
+        rolePin: (role: ModelRole) => settings.getRoleModel(role),
+        keyOf: (ref: string) => KEYS[ref],
+      },
+    );
+    expect(reason).toMatchObject({ rule: "R2", pinPassed: { role: "plan", miss: "unserved" } });
+    expect(reason && modelReasonLine(reason)).toBe(
+      "The plan model you pinned could not take it: no sign-in serves it",
+    );
   });
 
   it("names an escalation's rejected attempt and a review's builder", () => {

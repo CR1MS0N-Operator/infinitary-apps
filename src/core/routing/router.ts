@@ -12,7 +12,12 @@ import {
 import { CREW_NEAR_FLOOR_PERCENT } from "@shared/quotaSignals";
 import type { RuleId, WorkShape } from "@shared/routingPolicy";
 import type { QuotaService } from "../quota/quotaService";
-import type { DecisionStore, RoutingCandidateFact, SelectionFacts } from "../storage/decisionStore";
+import type {
+  DecisionStore,
+  RolePinMiss,
+  RoutingCandidateFact,
+  SelectionFacts,
+} from "../storage/decisionStore";
 import type { SettingsStore } from "../storage/settingsStore";
 import {
   estimateTokens,
@@ -145,6 +150,8 @@ export type RoutePreview = {
   creditsAt?: string[];
   /** The computer that runs work whose sign-ins `spentAt` names; absent, this Mac's own. */
   spentOn?: string;
+  /** A role's model pinned in Settings that could not take this task (INA2-89). */
+  rolePinMissed?: { role: ModelRole; miss: RolePinMiss };
 };
 
 export type RouteOptions = {
@@ -308,6 +315,7 @@ export class Router {
       creditsAt,
       spentOn,
       named,
+      rolePinMissed,
     } = evaluation;
     if (spentAt && spentAt.length > 0) this.options.onSpentAt?.(spentAt, spentOn);
     if (creditsAt && creditsAt.length > 0) this.options.onCreditsAt?.(creditsAt, spentOn);
@@ -319,7 +327,7 @@ export class Router {
       rule: result.rule,
       served: result.choice ? (result.servedBucket ?? result.bucket) : null,
       reasons,
-      ...((candidates && candidates.length > 0) || accountId || selection || named
+      ...((candidates && candidates.length > 0) || accountId || selection || named || rolePinMissed
         ? {
             facts: {
               kind: "routing-candidates" as const,
@@ -327,6 +335,7 @@ export class Router {
               ...(accountId ? { accountId } : {}),
               ...(selection ? { selection } : {}),
               ...(named ? { named: named.served } : {}),
+              ...(rolePinMissed ? { rolePin: rolePinMissed } : {}),
             },
           }
         : {}),
@@ -473,16 +482,10 @@ export class Router {
       : undefined;
     const rolePinMiss = rolePin && !roleOffering ? whyRolePinMissed(rolePin) : undefined;
     /** Why the captain's pinned model cannot take this turn here. */
-    function whyRolePinMissed(pin: PiModelRefView): string {
+    function whyRolePinMissed(pin: PiModelRefView): RolePinMiss {
       const key = servedModelKey(pin);
-      const leftOutHere = leftOut.some((model) => servedModelKey(model) === key);
-      const movedOff = Boolean(without) && servedProviderOf(pin.provider) === without;
-      // i18n-exempt: record prose, which no screen reads (decisionStore.ts, "the reasons").
-      return leftOutHere
-        ? "this task's project may not use it"
-        : movedOff
-          ? "the task moved off its provider"
-          : "no sign-in here serves it";
+      if (leftOut.some((model) => servedModelKey(model) === key)) return "project";
+      return Boolean(without) && servedProviderOf(pin.provider) === without ? "moved" : "unserved";
     }
     // R0's tier is whichever slot the named model sits in; a model in no
     // slot (off, but still pinnable) leaves the engine's medium default. A
@@ -596,7 +599,13 @@ export class Router {
       const key = servedModelKey(rolePin);
       const took = decision.choice ? servedModelKey(decision.choice) === key : false;
       // i18n-exempt: record prose, which no screen reads (decisionStore.ts, "the reasons").
-      const miss = rolePinMiss ?? decision.preferPassed ?? "routing took another model first";
+      const miss = !rolePinMiss
+        ? (decision.preferPassed ?? "routing took another model first")
+        : rolePinMiss === "project"
+          ? "this task's project may not use it"
+          : rolePinMiss === "moved"
+            ? "the task moved off its provider"
+            : "no sign-in here serves it";
       // i18n-exempt: record prose, which no screen reads (decisionStore.ts, "the reasons").
       decision.reasons.push(
         took
@@ -668,6 +677,7 @@ export class Router {
       preferenceRank,
       ...(modelId ? { named: { model: modelId, served: servesNamed, exact } } : {}),
       requiresReasoningWait: requiresReasoningWait(shape, result),
+      ...(pinnedRole && rolePinMiss ? { rolePinMissed: { role: pinnedRole, miss: rolePinMiss } } : {}),
       ...spentAt,
       ...creditsAtLevel(decision, catalog as RankedModel[], options.pool),
       candidates: decision.candidates.map((candidate) => {

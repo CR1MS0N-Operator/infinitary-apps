@@ -50,10 +50,14 @@ export function modelReasonOf(
     decision.rule === "R9" && builder
       ? chosen(sources.decisions, builder, decision.at)?.provider
       : undefined;
-  // The reviewer placement's own typed outcome, saved with the decision (INF-9161).
-  const facts = decision.rule === "R9" ? sources.decisions.routingFacts?.(decision.id) : undefined;
+  // The decision's own typed facts: the reviewer placement's outcome (INF-9161)
+  // and a role's pin it passed over (INA2-89).
+  const facts = sources.decisions.routingFacts?.(decision.id);
   const kept =
-    facts?.kind === "routing-candidates" && facts.selection?.reviewer?.outcome === "kept";
+    decision.rule === "R9" &&
+    facts?.kind === "routing-candidates" &&
+    facts.selection?.reviewer?.outcome === "kept";
+  const pinPassed = facts?.kind === "routing-candidates" ? facts.rolePin : undefined;
   const reason = modelReasonSchema.safeParse({
     rule: decision.rule,
     asked: decision.bucket,
@@ -66,6 +70,7 @@ export function modelReasonOf(
     ...(reviewOf ? { reviewOf } : {}),
     ...(builderProvider && builderProvider !== decision.provider ? { elsewhere: true } : {}),
     ...(kept ? { kept: true } : {}),
+    ...(pinPassed ? { pinPassed } : {}),
     ...(decision.rule === "R0" &&
     override &&
     (decision.named ?? namesOffering(override, { provider: decision.provider, id: decision.model }))

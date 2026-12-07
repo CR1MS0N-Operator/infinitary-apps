@@ -36,6 +36,16 @@ export const modelReasonSchema = z.object({
   named: z.boolean().optional(),
   /** The served model is pinned in Settings, which outranks every slot. */
   pinned: z.boolean().optional(),
+  /**
+   * A role's model pinned in Settings that could not take this task, so the
+   * ladder chose instead (INA2-89): the role and why routing passed it over.
+   */
+  pinPassed: z
+    .object({
+      role: z.enum(["review", "plan"]),
+      miss: z.enum(["unserved", "project", "moved"]),
+    })
+    .optional(),
 });
 export type ModelReason = z.infer<typeof modelReasonSchema>;
 
@@ -90,6 +100,12 @@ function workOf(reason: ModelReason): string | null {
 export function modelReasonLine(reason: ModelReason): string | null {
   if (reason.rule === "R0" && reason.named) return "You asked for this model";
   if (reason.pinned) return "You pinned this model in Settings";
+  if (reason.pinPassed) {
+    const why = pinMissWords(reason.pinPassed.miss);
+    return reason.pinPassed.role === "review"
+      ? m.modelReasonReviewPinPassed({ why })
+      : m.modelReasonPlanPinPassed({ why });
+  }
   if (reason.rule === "R0") return "The model you named was not available";
   if (reason.served !== reason.asked)
     return `None of your ${levelModels(reason.asked)} could take it`;
@@ -100,6 +116,13 @@ export function modelReasonLine(reason: ModelReason): string | null {
       : m.modelReasonReviewKeptUnnamed();
   const work = workOf(reason);
   return work ? `${work.charAt(0).toUpperCase()}${work.slice(1)}` : null;
+}
+
+/** Why a role's pinned model could not take the task, in the captain's words. */
+function pinMissWords(miss: "unserved" | "project" | "moved"): string {
+  if (miss === "project") return m.modelReasonPinProject();
+  if (miss === "moved") return m.modelReasonPinMoved();
+  return m.modelReasonPinUnserved();
 }
 
 /**
