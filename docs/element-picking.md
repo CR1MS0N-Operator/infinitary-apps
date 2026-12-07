@@ -51,11 +51,11 @@ The picture is cropped from the same frozen frame the captain pointed at, never 
 The paste chip's text is the structured block (`elementCaptureBlock` in `src/shared/elementPicking.ts`), after the captain's words in the same message:
 
 ```
-Pointed at element (attachment 1 is the screenshot with its box drawn in):
+Pointed at element 1 (attachment 1 is the element's region of the frozen frame around it):
 - application: Text Editor
 - window: "release-notes.md"
 - element: button "Save"
-- screen box: 812,421 96×34 in a 800×600 picture
+- screen box: 812,421 96×34 in screen points
 - states: focused
 - ancestry: application "Text Editor" > frame "release-notes.md" > panel
 - resolved through: the operating system's accessibility tree
