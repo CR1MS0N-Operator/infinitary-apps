@@ -75633,6 +75633,11 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
           default:
             return `mudou ${count} vezes desde então`;
         }
+      case "vi":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `đã thay đổi ${count} lần kể từ đó`;
+        }
       case "zh-Hans":
         switch (pluralCategory(input2.count)) {
           default:
@@ -75682,6 +75687,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `도구 그룹: ${names}`;
       case "pt-BR":
         return `grupos de ferramentas: ${names}`;
+      case "vi":
+        return `nhóm công cụ: ${names}`;
       case "zh-Hans":
         return `工具组：${names}`;
       case "zh-Hant":
@@ -75710,6 +75717,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `연결: ${names}`;
       case "pt-BR":
         return `conexões: ${names}`;
+      case "vi":
+        return `kết nối: ${names}`;
       case "zh-Hans":
         return `连接：${names}`;
       case "zh-Hant":
@@ -75737,6 +75746,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `항상 켜진 도구 외에는 없습니다`;
       case "pt-BR":
         return `Nada além das ferramentas sempre ativas`;
+      case "vi":
+        return `Không có gì ngoài các công cụ luôn bật`;
       case "zh-Hans":
         return `除始终启用的工具外没有其他内容`;
       case "zh-Hant":
@@ -75765,6 +75776,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `스킬: ${names}`;
       case "pt-BR":
         return `habilidades: ${names}`;
+      case "vi":
+        return `kỹ năng: ${names}`;
       case "zh-Hans":
         return `技能：${names}`;
       case "zh-Hant":
@@ -75793,6 +75806,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `이유: ${why}`;
       case "pt-BR":
         return `motivo: ${why}`;
+      case "vi":
+        return `lý do: ${why}`;
       case "zh-Hans":
         return `原因：${why}`;
       case "zh-Hant":
@@ -76344,6 +76359,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `기능`;
       case "pt-BR":
         return `Capacidades`;
+      case "vi":
+        return `Năng lực`;
       case "zh-Hans":
         return `能力`;
       case "zh-Hant":
@@ -77342,6 +77359,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `기능`;
       case "pt-BR":
         return `capacidades`;
+      case "vi":
+        return `năng lực`;
       case "zh-Hans":
         return `能力`;
       case "zh-Hant":

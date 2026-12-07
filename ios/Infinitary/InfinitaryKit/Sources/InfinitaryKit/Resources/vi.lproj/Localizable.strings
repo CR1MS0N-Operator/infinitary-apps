@@ -3268,6 +3268,11 @@
 "recordAgeShortHours" = "%1$@ g";
 "recordAgeShortMinutes" = "%1$@ ph";
 "recordAgeShortNow" = "vừa xong";
+"recordCapabilitiesGroups" = "nhóm công cụ: %1$@";
+"recordCapabilitiesIntegrations" = "kết nối: %1$@";
+"recordCapabilitiesNone" = "Không có gì ngoài các công cụ luôn bật";
+"recordCapabilitiesSkills" = "kỹ năng: %1$@";
+"recordCapabilitiesWhy" = "lý do: %1$@";
 "recordCardClosed" = "Đã đóng";
 "recordCardDecision" = "Quyết định";
 "recordCardNote" = "Ghi chú";
@@ -3286,6 +3291,7 @@
 "recordDropReviewStale" = "Tác vụ này đã thay đổi. Hãy xem lại trước khi bỏ qua.";
 "recordDropTask" = "Bỏ qua tác vụ";
 "recordFactBranch" = "Nhánh";
+"recordFactCapabilities" = "Năng lực";
 "recordFactCare" = "Độ kỹ lưỡng";
 "recordFactComputerChoice" = "Lựa chọn máy tính";
 "recordFactCrewmate" = "Thủy thủ";
@@ -3316,6 +3322,7 @@
 "recordModeLocalOnly" = "Gộp cục bộ, không tạo pull request";
 "recordModeQueuePr" = "Dưới dạng pull request theo lô cùng các thay đổi đã duyệt khác của bạn";
 "recordMoreBranch" = "nhánh";
+"recordMoreCapabilities" = "năng lực";
 "recordMoreComputerChoice" = "lựa chọn máy tính";
 "recordMoreDelivery" = "bàn giao";
 "recordMoreValidation" = "kiểm chứng trực tiếp";

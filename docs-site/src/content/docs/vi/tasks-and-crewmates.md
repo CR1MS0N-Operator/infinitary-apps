@@ -10,6 +10,8 @@ source:
     "dcf26d19e2edd05a"
   "#a-tasks-card":
     "f3501052d94b114e"
+  "#what-a-crewmate-loads":
+    "8486f9b5be5f4e10"
   "#a-task-split-into-parts":
     "426aecd18febc4fa"
   "#tags":
@@ -124,6 +126,18 @@ Dưới tiêu đề là một hàng thẻ mục:
   Xem [Trình duyệt của thủy thủ đoàn](/vi/the-crews-browser/).
 
 Một thẻ mục chỉ xuất hiện khi tác vụ có gì đó để hiển thị ở đó.
+
+## Thủy thủ tải những gì {#what-a-crewmate-loads}
+
+Trước khi một thủy thủ bắt đầu, thuyền phó của bạn khai báo tác vụ cần gì: những kỹ năng được nêu tên, những nhóm công cụ của ứng dụng mà nó dùng, và những kết nối mà nó chạm tới.
+Khi bạn bắt đầu tác vụ, thủy thủ của nó chỉ tải đúng bộ đó.
+Kỹ năng, nhóm công cụ hay kết nối không được nêu tên thì hoàn toàn không có ở đó - không được cung cấp và cũng không được liệt kê - nên nó không tốn gì và không thể làm phân tâm công việc.
+
+Những tác vụ chạy trước đây vẫn giữ toàn bộ bộ cũ, nên những gì bạn đã có không thay đổi dưới chân bạn.
+Khi hóa ra một tác vụ cần thêm thứ gì đó, thủy thủ của nó nhờ thuyền phó của bạn, và thuyền phó thêm vào.
+
+Thẻ mục **Thông tin** của một tác vụ đã khai báo bộ này có một hàng **Năng lực**: các kỹ năng, các nhóm công cụ, những kết nối mà nó chạm tới theo tên, và dòng mà thuyền phó của bạn đưa làm lý do.
+Hàng đó giữ bộ mà cuộc trò chuyện đã mở đầu, nên bạn thấy được công việc thực sự đã chạy trên bộ nào.
 
 ## Một tác vụ được chia thành nhiều phần {#a-task-split-into-parts}
 

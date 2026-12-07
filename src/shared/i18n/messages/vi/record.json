@@ -16,6 +16,15 @@
   "recordAgeShortHours": "{hours} g",
   "recordAgeShortMinutes": "{minutes} ph",
   "recordAgeShortNow": "vừa xong",
+  "recordCapabilitiesChanged": {
+    "plural": "count",
+    "other": "đã thay đổi {count} lần kể từ đó"
+  },
+  "recordCapabilitiesGroups": "nhóm công cụ: {names}",
+  "recordCapabilitiesIntegrations": "kết nối: {names}",
+  "recordCapabilitiesNone": "Không có gì ngoài các công cụ luôn bật",
+  "recordCapabilitiesSkills": "kỹ năng: {names}",
+  "recordCapabilitiesWhy": "lý do: {why}",
   "recordCardClosed": "Đã đóng",
   "recordCardDecision": "Quyết định",
   "recordCardNote": "Ghi chú",
@@ -34,6 +43,7 @@
   "recordDropReviewStale": "Tác vụ này đã thay đổi. Hãy xem lại trước khi bỏ qua.",
   "recordDropTask": "Bỏ qua tác vụ",
   "recordFactBranch": "Nhánh",
+  "recordFactCapabilities": "Năng lực",
   "recordFactCare": "Độ kỹ lưỡng",
   "recordFactComputerChoice": "Lựa chọn máy tính",
   "recordFactCrewmate": "Thủy thủ",
@@ -68,6 +78,7 @@
   "recordModeLocalOnly": "Gộp cục bộ, không tạo pull request",
   "recordModeQueuePr": "Dưới dạng pull request theo lô cùng các thay đổi đã duyệt khác của bạn",
   "recordMoreBranch": "nhánh",
+  "recordMoreCapabilities": "năng lực",
   "recordMoreComputerChoice": "lựa chọn máy tính",
   "recordMoreDelivery": "bàn giao",
   "recordMoreKnowledge": {
