@@ -227,7 +227,7 @@ The cut-off contract on crew lanes (W1 S8; `docs/quota.md`, "Typed cut-offs"): a
   While a hold on one model stands on the account (`docs/quota.md`, "A hold on one model"), the same predicate holds each task lane whose routed model is that one (`AccountServeability.modelHeld`, over `AccountVault.modelHolds`, or the row a computer that runs work said of its own account, `docs/helper.md` "Its own sign-ins"), as a spent allowance until its reset, on every path above; lanes on the account's other models go on.
 - **A lane on a rate-limited model waits the provider's wait, and is never stuck.**
   A turn the provider answered with a rate limit asks for room rather than refusing the lane's words, so the model is held for the wait its `Retry-After` set (`AccountVault.slowDownHolds`, `docs/quota.md` "A hold on a rate-limited model").
-  The same predicate holds each lane whose routed model is that one, and its rows are released due at the wait's end (`releaseAfterProviderFailure(ids, {notBefore: endsAt})`) rather than each advancing its own backoff.
+  The same predicate holds each lane whose routed model is that one, and its rows are released due at the wait's end (`releaseAfterProviderFailure(ids, {dueAt: endsAt})`) rather than each advancing its own backoff.
   The wait is no refusal, so it never counts toward `STUCK_REFUSAL_LIMIT`: a lane that met three rate limits in a row is retrying, never stuck at its provider, and the same test in words a refuser would keep is unaffected.
   One subtlety for a reader of the record: only the row's words decide a refusal, and a rate limit's words read as a request to slow down, never as a provider refusal (`isProviderRefusal`), so the count stays at zero.
 - **A computer out of reach holds its lanes the same way.**
