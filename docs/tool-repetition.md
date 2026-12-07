@@ -71,3 +71,4 @@ Observation retains no completed image buffers and imposes no approximate evicti
 Period retirement deletes the previous period's derived operation rows; session records and inbox semantics stay unchanged.
 
 The behavior and deterministic work checks live in `src/core/pi/repetition.contract.test.ts`, including actual read-tool picture results, both source dialects, interleaving, changed errors, guidance, compaction, ordering, duplicate delivery and crash/restart.
+The delta reader's line rules — passing over and naming a corrupt line once, holding a torn tail, refusing a checkpoint past the file's end — are checked in `src/core/storage/sessionReader.test.ts` and `src/core/storage/sessionReader.delta.property.test.ts`.

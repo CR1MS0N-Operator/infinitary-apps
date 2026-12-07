@@ -2,6 +2,7 @@ import { appendFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
+import { seededRandom } from "../../../tests/helpers/seededRandom";
 import { readSessionDelta, type SessionDeltaTail } from "./sessionReader";
 
 /**
@@ -14,15 +15,11 @@ import { readSessionDelta, type SessionDeltaTail } from "./sessionReader";
  * reader.
  */
 const SEED = 4476;
-const CASES = 30;
+const CASES = 2000;
 
 function random(seed: number) {
-  let state = seed;
-  return (n: number) => {
-    state = (state * 1103515245 + 12345) & 0x7fffffff;
-    // The high bits: the low bits of this generator repeat with a short period.
-    return (state >>> 16) % n;
-  };
+  const next = seededRandom(seed);
+  return (n: number) => Math.floor(next() * n);
 }
 
 type Line = { kind: "object" | "blank" | "not-json" | "not-an-object"; text: string; id?: string };
