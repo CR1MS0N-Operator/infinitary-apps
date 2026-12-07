@@ -849,6 +849,11 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
       rests: "consent",
       way: "the task asks on its card; the captain allows more, lifts it, or changes it in Settings",
     },
+    // 25M reported tokens, the captain's number on SCR-533's answer.
+    COST_LIMIT_DEFAULT_TOKENS: {
+      rests: "consent",
+      way: "the task asks on its card; the captain allows more, lifts it, or changes it in Settings",
+    },
   },
   "src/shared/feedback.ts": {
     FEEDBACK_LINK_MAX: outside(

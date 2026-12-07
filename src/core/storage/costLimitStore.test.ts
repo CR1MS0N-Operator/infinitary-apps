@@ -198,7 +198,11 @@ describe("CostLimitStore", () => {
         });
         ownTokens.set(
           id,
-          (ownTokens.get(id) ?? 0) + (input ?? 0) + (output ?? 0) + (cacheRead ?? 0) + (cacheWrite ?? 0),
+          (ownTokens.get(id) ?? 0) +
+            (input ?? 0) +
+            (output ?? 0) +
+            (cacheRead ?? 0) +
+            (cacheWrite ?? 0),
         );
       }
       const isDescendant = (node: string, root: string): boolean => {
