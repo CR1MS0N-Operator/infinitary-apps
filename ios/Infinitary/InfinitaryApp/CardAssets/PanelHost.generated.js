@@ -61183,6 +61183,33 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `When a task asks before it spends more`;
   }
+  function panelChangeCrewCap() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `كم رفيقًا يعمل عبر نموذج واحد`;
+      case "de":
+        return `Wie viele Crewmate durch ein Modell arbeiten`;
+      case "es":
+        return `Cuántos compañeros trabajan con un modelo`;
+      case "fr":
+        return `Combien de coéquipiers travaillent avec un modèle`;
+      case "ja":
+        return `1つのモデルで同時に動くクルーメイトの数`;
+      case "ko":
+        return `한 모델로 동시에 작업하는 크루메이트 수`;
+      case "pt-BR":
+        return `Quantos crewmates trabalham com um modelo`;
+      case "zh-Hans":
+        return `同时通过一个模型工作的队友数`;
+      case "zh-Hant":
+        return `同時透過一個模型工作的隊友數`;
+      case "en-XA":
+        return `[Ĥöŵ ɱáñý çŕéŵɱáţéš ŵöŕķ ţĥŕöûĝĥ öñé ɱöðéļ ~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮How many crewmates work through one model‬`;
+    }
+    return `How many crewmates work through one model`;
+  }
   function panelChangeCrewGrouping() {
     switch (currentLanguage()) {
       case "ar":
@@ -151948,6 +151975,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     panelChangeCardSize,
     panelChangeCopyStop,
     panelChangeCostLimit,
+    panelChangeCrewCap,
     panelChangeCrewGrouping,
     panelChangeCrewModelNames,
     panelChangeCrewReasoning,
@@ -156823,6 +156851,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "panelChangeCardSize": [],
     "panelChangeCopyStop": [],
     "panelChangeCostLimit": [],
+    "panelChangeCrewCap": [],
     "panelChangeCrewGrouping": [],
     "panelChangeCrewModelNames": [],
     "panelChangeCrewReasoning": [],
