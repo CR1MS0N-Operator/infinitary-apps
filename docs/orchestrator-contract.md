@@ -248,10 +248,15 @@ Each input the first mate is served opens with one context, and a context carrie
   A fold of the conversation, a restart and a new session each reset the view, so the next context is complete again.
   An input sent before the reset and read after that complete context still counts, in read order, so a stale fact it puts back goes again in the next input.
 - **The saved sections.**
-  `project_scopes`, `repos` (by repo id), `crew` (by task id), `computers`, `computer_versions`, `backlog`, `firstmate_tasks` (by task id), `open_cards` (by card id), `open_asks_note`, `open_asks` (by ask id), `introduction`, `schedules` (by id), `recent_fleet_outcomes`, `directions`, `saved_knowledge`, `surfaces`, `integrations`, `models_by_intelligence_bucket`, `quota`, `captain_time_zone`, `captain_language` and `self_source`.
+  `project_scopes`, `repos` (by repo id), `crew` (by task id), `fleet`, `computers`, `computer_versions`, `backlog`, `firstmate_tasks` (by task id), `open_cards` (by card id), `open_asks_note`, `open_asks` (by ask id), `introduction`, `schedules` (by id), `recent_fleet_outcomes`, `directions`, `saved_knowledge`, `surfaces`, `integrations`, `models_by_intelligence_bucket`, `quota`, `captain_time_zone`, `captain_language` and `self_source`.
   A row carries the time a fact runs from, never an elapsed time, so it changes when its fact does and never with the clock; `as_of` says when the input was read.
   `directions` is one section: when any direction changes, every current direction goes again whole under its authority line, so the model never holds part of the set.
   `saved_knowledge` says only how much the captain's collection holds, never a saved entry; the first mate searches it when a message needs it (`docs/knowledge.md`, "Knowledge as needed").
+- **The fleet's typed bounds and ownership.**
+  `fleet` carries the captain's numbers - the 10-to-25 live crew a branch is weighed in, the four-first-mate ceiling and the 100-crew cap - with the live crew each first mate manages, the projects it owns and the seat reading it (`src/shared/fleet.ts`, `orchestrator/fleetFacts.ts`).
+  The app opens one first mate, which owns every project, so `opens_first_mates` and the one `first_mates` row both say one.
+  The judgment between the bounds is served text, never a code path: `FIRSTMATE_PROMPT_CORE` says that the first mate weighs the work's complexity and project split inside the band, opens a branch itself where that work has started, proposes one on a decision card where it has not, never opens a fifth, and at the crew cap brings waiting work to the captain before queuing more, with holding as its default and overriding the cap to spawn more agents as the other action.
+  The note served with the section names what each key means, so the prompt says none of it twice.
 - **The computers it reaches.**
   `computers` is served only while another computer runs work, and `computer_versions` names each computer's running version.
   A computer added by its address carries `ssh` there, its address and this computer's connection to it, and while any does, `computers` adds the rule for using that reach (`docs/devices.md`, "What the first mate knows of SSH").
