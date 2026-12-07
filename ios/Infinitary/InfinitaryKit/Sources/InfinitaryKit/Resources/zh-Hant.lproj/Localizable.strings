@@ -2176,8 +2176,13 @@
 "modelChoiceReviewAway" = "審查交給了建置者以外的供應商，沒有選 %1$@，儘管它剩餘的額度更多。";
 "modelChoiceReviewKept" = "%2$@ 是這個等級上另一家供應商的模型，剩餘額度只有 %1$@%% 或更少，所以審查留在建置者的供應商。";
 "modelChoiceReviewKeptCredits" = "%1$@ 是這個等級上另一家供應商的模型，額度已用完，會使用點數，所以審查留在建置者的供應商。";
+"modelReasonPinMoved" = "任務已離開它的提供方";
+"modelReasonPinProject" = "這個任務的專案可能不允許使用它";
+"modelReasonPinUnserved" = "沒有登入能提供它";
+"modelReasonPlanPinPassed" = "你固定的計畫模型沒能接手這個任務：%1$@";
 "modelReasonReviewKept" = "在建置者的供應商上審查 %1$@";
 "modelReasonReviewKeptUnnamed" = "在建置者的供應商上審查";
+"modelReasonReviewPinPassed" = "你固定的審查模型沒能接手這個任務：%1$@";
 "noticeAskInProject" = "%1$@ · %2$@";
 "noticeReadyToMerge" = "可以合併";
 "noticeReply" = "回覆";

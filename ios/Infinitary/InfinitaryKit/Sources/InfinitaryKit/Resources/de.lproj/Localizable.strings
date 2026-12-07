@@ -2176,8 +2176,13 @@
 "modelChoiceReviewAway" = "Das Review ging an einen anderen Anbieter als den des Erstellers; %1$@ wurde übergangen, obwohl es mehr Kontingent übrig hatte.";
 "modelChoiceReviewKept" = "%2$@, das Modell des anderen Anbieters auf dieser Stufe, hatte noch %1$@ %% oder weniger, deshalb blieb das Review beim Anbieter des Erstellers.";
 "modelChoiceReviewKeptCredits" = "%1$@, das Modell des anderen Anbieters auf dieser Stufe, hatte sein Kontingent aufgebraucht und hätte Guthaben verbraucht, deshalb blieb das Review beim Anbieter des Erstellers.";
+"modelReasonPinMoved" = "die Aufgabe ist von seinem Anbieter weggezogen";
+"modelReasonPinProject" = "das Projekt dieser Aufgabe erlaubt es womöglich nicht";
+"modelReasonPinUnserved" = "keine Anmeldung bietet es an";
+"modelReasonPlanPinPassed" = "Das Plan-Modell, das du festgelegt hast, konnte sie nicht übernehmen: %1$@";
 "modelReasonReviewKept" = "Review von %1$@ beim Anbieter des Erstellers";
 "modelReasonReviewKeptUnnamed" = "Review beim Anbieter des Erstellers";
+"modelReasonReviewPinPassed" = "Das Review-Modell, das du festgelegt hast, konnte sie nicht übernehmen: %1$@";
 "noticeAskInProject" = "%1$@ · %2$@";
 "noticeReadyToMerge" = "Bereit zum Zusammenführen";
 "noticeReply" = "Antwort";

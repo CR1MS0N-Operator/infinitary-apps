@@ -2271,8 +2271,13 @@ public enum PhoneMessages {
     public static func `modelChoiceReviewAway`(`model`: String) -> String { PhoneWords.format("modelChoiceReviewAway", [`model`]) }
     public static func `modelChoiceReviewKept`(`floor`: String, `model`: String) -> String { PhoneWords.format("modelChoiceReviewKept", [`floor`, `model`]) }
     public static func `modelChoiceReviewKeptCredits`(`model`: String) -> String { PhoneWords.format("modelChoiceReviewKeptCredits", [`model`]) }
+    public static func `modelReasonPinMoved`() -> String { PhoneWords.format("modelReasonPinMoved", []) }
+    public static func `modelReasonPinProject`() -> String { PhoneWords.format("modelReasonPinProject", []) }
+    public static func `modelReasonPinUnserved`() -> String { PhoneWords.format("modelReasonPinUnserved", []) }
+    public static func `modelReasonPlanPinPassed`(`why`: String) -> String { PhoneWords.format("modelReasonPlanPinPassed", [`why`]) }
     public static func `modelReasonReviewKept`(`task`: String) -> String { PhoneWords.format("modelReasonReviewKept", [`task`]) }
     public static func `modelReasonReviewKeptUnnamed`() -> String { PhoneWords.format("modelReasonReviewKeptUnnamed", []) }
+    public static func `modelReasonReviewPinPassed`(`why`: String) -> String { PhoneWords.format("modelReasonReviewPinPassed", [`why`]) }
     public static func `noticeAskInProject`(`ask`: String, `project`: String) -> String { PhoneWords.format("noticeAskInProject", [`ask`, `project`]) }
     public static func `noticeReadyToMerge`() -> String { PhoneWords.format("noticeReadyToMerge", []) }
     public static func `noticeReply`() -> String { PhoneWords.format("noticeReply", []) }
@@ -8556,8 +8561,13 @@ extension PhoneWords {
         "modelChoiceReviewAway": ["model"],
         "modelChoiceReviewKept": ["floor", "model"],
         "modelChoiceReviewKeptCredits": ["model"],
+        "modelReasonPinMoved": [],
+        "modelReasonPinProject": [],
+        "modelReasonPinUnserved": [],
+        "modelReasonPlanPinPassed": ["why"],
         "modelReasonReviewKept": ["task"],
         "modelReasonReviewKeptUnnamed": [],
+        "modelReasonReviewPinPassed": ["why"],
         "noticeAskInProject": ["ask", "project"],
         "noticeReadyToMerge": [],
         "noticeReply": [],

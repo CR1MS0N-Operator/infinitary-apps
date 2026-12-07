@@ -2176,8 +2176,13 @@
 "modelChoiceReviewAway" = "검토는 빌더와 다른 제공자에게 맡겼어요. 사용 한도가 더 남은 %1$@은(는) 고르지 않았어요.";
 "modelChoiceReviewKept" = "이 수준에 있는 다른 제공자의 모델 %2$@은(는) 남은 한도가 %1$@%% 이하라서, 검토는 빌더의 제공자에 남았어요.";
 "modelChoiceReviewKeptCredits" = "이 수준에 있는 다른 제공자의 모델 %1$@은(는) 한도를 다 써서 크레딧을 쓰게 되므로, 검토는 빌더의 제공자에 남았어요.";
+"modelReasonPinMoved" = "작업이 제공자에서 옮겨졌어요";
+"modelReasonPinProject" = "이 작업의 프로젝트가 허용하지 않을 수 있어요";
+"modelReasonPinUnserved" = "어떤 로그인도 제공하지 않아요";
+"modelReasonPlanPinPassed" = "고정한 계획 모델이 이 작업을 맡을 수 없었어요: %1$@";
 "modelReasonReviewKept" = "빌더의 제공자에서 %1$@ 검토";
 "modelReasonReviewKeptUnnamed" = "빌더의 제공자에서 검토";
+"modelReasonReviewPinPassed" = "고정한 검토 모델이 이 작업을 맡을 수 없었어요: %1$@";
 "noticeAskInProject" = "%1$@ · %2$@";
 "noticeReadyToMerge" = "병합 준비 완료";
 "noticeReply" = "답장";

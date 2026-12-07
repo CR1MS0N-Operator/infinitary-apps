@@ -2176,8 +2176,13 @@
 "modelChoiceReviewAway" = "レビューはビルダーとは別のプロバイダーに回しました。利用枠に余裕のある %1$@ は選んでいません。";
 "modelChoiceReviewKept" = "このレベルにあるもう一方のプロバイダーのモデル %2$@ は残りが %1$@%% 以下だったため、レビューはビルダーのプロバイダーのままにしました。";
 "modelChoiceReviewKeptCredits" = "このレベルにあるもう一方のプロバイダーのモデル %1$@ は利用枠を使い切っていてクレジットを消費するため、レビューはビルダーのプロバイダーのままにしました。";
+"modelReasonPinMoved" = "タスクがその提供元から移されました";
+"modelReasonPinProject" = "このタスクのプロジェクトでは使えない可能性があります";
+"modelReasonPinUnserved" = "どのサインインも提供していません";
+"modelReasonPlanPinPassed" = "固定した計画のモデルはこのタスクを引き受けられませんでした: %1$@";
 "modelReasonReviewKept" = "ビルダーのプロバイダーで %1$@ をレビュー";
 "modelReasonReviewKeptUnnamed" = "ビルダーのプロバイダーでレビュー";
+"modelReasonReviewPinPassed" = "固定したレビューのモデルはこのタスクを引き受けられませんでした: %1$@";
 "noticeAskInProject" = "%1$@ · %2$@";
 "noticeReadyToMerge" = "マージの準備完了";
 "noticeReply" = "返信";
