@@ -21,7 +21,7 @@ source:
   "#what-its-tasks-bring-you":
     "d3bb156750640d67"
   "#how-outcomes-reach-you":
-    "08ad7f4d2e78b01b"
+    "59cbae508013eed7"
   "#notes":
     "5f18c1eb44373f41"
   "#kept-running":
@@ -172,7 +172,9 @@ Si vous lancez vous-même l’une de ces tâches, son résultat vous revient.
 
 Le tri est un petit modèle de décision que vous pouvez activer dans **Réglages → Intelligence → Décisions**, sous **Trier les résultats d'automatisation**.
 Tant qu'il est désactivé ou ne peut pas répondre, les résultats attendent le résumé au lieu d'interrompre.
-Chaque correction que vous faites le calibre : sur une carte d'interruption, **Des résultats comme celui-ci peuvent attendre** et **Ne plus interrompre depuis cette automatisation** rendent les résultats futurs plus discrets, et dans le résumé, cocher une ligne enseigne que des résultats comme celui-là auraient dû interrompre.
+Chaque correction que vous faites le calibre : sur une carte d'interruption, **Des résultats comme celui-ci peuvent attendre** et **Demander le résumé pour cette automatisation** rendent les résultats futurs plus discrets, et dans le résumé, cocher une ligne enseigne que des résultats comme celui-là auraient dû interrompre.
+Ces corrections sont des mots que le tri lit, pas des interrupteurs que l'application impose : un résultat que le tri juge urgent peut donc encore interrompre.
+Quitter pendant que le tri répond garde le résultat dans le résumé, et un résultat récupéré au démarrage suivant prend le résumé au lieu d'interrompre tard.
 L'onglet **Historique** montre comment le résultat de chaque exécution a été trié.
 
 ## Notes {#notes}

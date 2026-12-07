@@ -6170,7 +6170,6 @@
 "viewWorkRemovalUnfinished" = "لا يستطيع هذا الحاسوب تشغيل العمل لـ%1$@ بعد: لم تنتهِ إزالة سابقة هنا.";
 "viewWorkTryAgain" = "المحاولة مجددًا";
 "viewWorkTrying" = "جارٍ المحاولة مجددًا";
-"wakeDigestAnythingElse" = "أي شيء آخر حول هذه النتائج";
 "wakeDigestGotIt" = "فهمت";
 "wakeDigestLouderLegend" = "هل كان يجب أن يقاطعك أي منها؟ حددها؛ الفرز يتعلم.";
 "wakeDigestLouderOther" = "شيء آخر";
@@ -6182,7 +6181,7 @@
 "wakeInterruptFound" = "أتمتتك \"%1$@\" قاطعتك لأن تشغيلها وجد:";
 "wakeInterruptGotIt" = "فهمت";
 "wakeInterruptQuieter" = "نتائج مثل هذه يمكن أن تنتظر";
-"wakeInterruptSilence" = "لا تقاطعني من هذه الأتمتة أبدًا";
+"wakeInterruptSilence" = "اطلب الملخص من هذه الأتمتة";
 "wakeInterruptTitle" = "%1$@: خبر";
 "welcomeActivity" = "يؤدي أفراد الطاقم العمل في الخلفية ويرسلون تقاريرهم هنا.";
 "welcomeBack" = "رجوع";

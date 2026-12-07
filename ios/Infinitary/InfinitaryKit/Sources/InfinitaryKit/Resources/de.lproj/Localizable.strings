@@ -6170,7 +6170,6 @@
 "viewWorkRemovalUnfinished" = "Dieser Computer kann noch keine Arbeit für %1$@ ausführen: Eine frühere Entfernung hier ist nicht abgeschlossen.";
 "viewWorkTryAgain" = "Erneut versuchen";
 "viewWorkTrying" = "Wird erneut versucht";
-"wakeDigestAnythingElse" = "Sonstiges zu diesen Ergebnissen";
 "wakeDigestGotIt" = "Verstanden";
 "wakeDigestLouderLegend" = "Hätte eines davon Sie unterbrechen sollen? Haken Sie es an; die Sortierung lernt.";
 "wakeDigestLouderOther" = "Etwas anderes";
@@ -6182,7 +6181,7 @@
 "wakeInterruptFound" = "Ihre Automatisierung \"%1$@\" hat Sie unterbrochen, weil ihr Lauf Folgendes fand:";
 "wakeInterruptGotIt" = "Verstanden";
 "wakeInterruptQuieter" = "Ergebnisse wie dieses können warten";
-"wakeInterruptSilence" = "Von dieser Automatisierung nicht mehr unterbrechen";
+"wakeInterruptSilence" = "Für diese Automatisierung um die Zusammenfassung bitten";
 "wakeInterruptTitle" = "%1$@: Neuigkeit";
 "welcomeActivity" = "Crewmitglieder erledigen die Arbeit im Hintergrund und berichten hier.";
 "welcomeBack" = "Zurück";

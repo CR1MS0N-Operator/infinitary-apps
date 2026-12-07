@@ -21,7 +21,7 @@ source:
   "#what-its-tasks-bring-you":
     "d3bb156750640d67"
   "#how-outcomes-reach-you":
-    "08ad7f4d2e78b01b"
+    "59cbae508013eed7"
   "#notes":
     "5f18c1eb44373f41"
   "#kept-running":
@@ -172,7 +172,9 @@ Wenn der Lauf einer Automatisierung endet, sortiert Infinitary das Ergebnis in d
 
 Die Sortierung ist ein kleines Entscheidungsmodell, das du in **Einstellungen → Intelligenz → Entscheidungen** unter **Automatisierungsergebnisse sortieren** einschalten kannst.
 Solange es aus ist oder nicht antworten kann, warten Ergebnisse auf die Zusammenfassung, statt zu unterbrechen.
-Jede Korrektur, die du machst, kalibriert es: Auf einer Unterbrechungskarte beruhigen **Ergebnisse wie dieses können warten** und **Von dieser Automatisierung nicht mehr unterbrechen** künftige Ergebnisse, und in der Zusammenfassung lehrt ein angehaktes Ergebnis, dass solche Ergebnisse hätten unterbrechen sollen.
+Jede Korrektur, die du machst, kalibriert es: Auf einer Unterbrechungskarte beruhigen **Ergebnisse wie dieses können warten** und **Für diese Automatisierung um die Zusammenfassung bitten** künftige Ergebnisse, und in der Zusammenfassung lehrt ein angehaktes Ergebnis, dass solche Ergebnisse hätten unterbrechen sollen.
+Diese Korrekturen sind Worte, die die Sortierung liest, keine Schalter, die die App erzwingt; ein Ergebnis, das die Sortierung als dringend einschätzt, kann also weiterhin unterbrechen.
+Ein Beenden, während die Sortierung antwortet, behält das Ergebnis in der Zusammenfassung, und ein beim nächsten Start wiederhergestellter Lauf nimmt die Zusammenfassung, statt spät zu unterbrechen.
 Der Tab **Verlauf** zeigt, wie das Ergebnis jedes Laufs sortiert wurde.
 
 ## Notizen {#notes}

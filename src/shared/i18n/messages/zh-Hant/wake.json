@@ -1,5 +1,4 @@
 {
-  "wakeDigestAnythingElse": "關於這些結果的其他補充",
   "wakeDigestGotIt": "知道了",
   "wakeDigestIntro": {
     "plural": "count",
@@ -19,6 +18,6 @@
   "wakeInterruptFound": "你的自動化「{rule}」打斷了你，因為它的執行發現：",
   "wakeInterruptGotIt": "知道了",
   "wakeInterruptQuieter": "這樣的結果可以等待",
-  "wakeInterruptSilence": "不再因這個自動化打斷我",
+  "wakeInterruptSilence": "這個自動化請用摘要告訴我",
   "wakeInterruptTitle": "{rule}：新消息"
 }

@@ -180301,33 +180301,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Trying again`;
   }
-  function wakeDigestAnythingElse() {
-    switch (currentLanguage()) {
-      case "ar":
-        return `أي شيء آخر حول هذه النتائج`;
-      case "de":
-        return `Sonstiges zu diesen Ergebnissen`;
-      case "es":
-        return `Cualquier otra cosa sobre estos resultados`;
-      case "fr":
-        return `Autre chose à propos de ces résultats`;
-      case "ja":
-        return `これらの結果についてその他`;
-      case "ko":
-        return `이 결과들에 대한 기타 의견`;
-      case "pt-BR":
-        return `Qualquer outra coisa sobre estes resultados`;
-      case "zh-Hans":
-        return `关于这些结果的其他补充`;
-      case "zh-Hant":
-        return `關於這些結果的其他補充`;
-      case "en-XA":
-        return `[Åñýţĥîñĝ éļšé áƀöûţ ţĥéšé öûţçöɱéš ~~~~~~~~~~~~]`;
-      case "ar-XB":
-        return `‮Anything else about these outcomes‬`;
-    }
-    return `Anything else about these outcomes`;
-  }
   function wakeDigestGotIt() {
     switch (currentLanguage()) {
       case "ar":
@@ -180819,29 +180792,29 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   function wakeInterruptSilence() {
     switch (currentLanguage()) {
       case "ar":
-        return `لا تقاطعني من هذه الأتمتة أبدًا`;
+        return `اطلب الملخص من هذه الأتمتة`;
       case "de":
-        return `Von dieser Automatisierung nicht mehr unterbrechen`;
+        return `Für diese Automatisierung um die Zusammenfassung bitten`;
       case "es":
-        return `No interrumpir desde esta automatización`;
+        return `Pedir el resumen para esta automatización`;
       case "fr":
-        return `Ne plus interrompre depuis cette automatisation`;
+        return `Demander le résumé pour cette automatisation`;
       case "ja":
-        return `この自動化では割り込まない`;
+        return `この自動化はダイジェストで受け取るよう伝える`;
       case "ko":
-        return `이 자동화로는 알리지 않기`;
+        return `이 자동화는 다이제스트로 받겠다고 알리기`;
       case "pt-BR":
-        return `Nunca interromper por esta automação`;
+        return `Pedir o resumo para esta automação`;
       case "zh-Hans":
-        return `不再因这个自动化打断我`;
+        return `这个自动化请用摘要告诉我`;
       case "zh-Hant":
-        return `不再因這個自動化打斷我`;
+        return `這個自動化請用摘要告訴我`;
       case "en-XA":
-        return `[Ñéṽéŕ îñţéŕŕûþţ ƒŕöɱ ţĥîš áûţöɱáţîöñ ~~~~~~~~~~~~]`;
+        return `[Åšķ ƒöŕ ţĥé ðîĝéšţ ƒŕöɱ ţĥîš áûţöɱáţîöñ ~~~~~~~~~~~~~]`;
       case "ar-XB":
-        return `‮Never interrupt from this automation‬`;
+        return `‮Ask for the digest from this automation‬`;
     }
-    return `Never interrupt from this automation`;
+    return `Ask for the digest from this automation`;
   }
   function wakeInterruptTitle(input2) {
     const rule = input2.rule;
@@ -188366,7 +188339,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     viewWorkRemovalUnfinished,
     viewWorkTryAgain,
     viewWorkTrying,
-    wakeDigestAnythingElse,
     wakeDigestGotIt,
     wakeDigestIntro,
     wakeDigestLouderLegend,
@@ -193591,7 +193563,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "viewWorkRemovalUnfinished": ["home"],
     "viewWorkTryAgain": [],
     "viewWorkTrying": [],
-    "wakeDigestAnythingElse": [],
     "wakeDigestGotIt": [],
     "wakeDigestIntro": ["count"],
     "wakeDigestLouderLegend": [],

@@ -968,3 +968,11 @@ Each joined first mate's folder also keeps `own-list.json`, that first mate's li
 A project's `repos.batch_json` now keeps a held batch's state in one `repairSet` object (`BatchRepairSet`, `docs/forge.md`, "A held batch"): `held`, `members`, `sentBack`, `fixes` (each with `taskId`, `boundCommit`, `base`, `approved`, `trial` and `refusal`), `awaits` and `passed`.
 Records saved by earlier builds with the scattered fields (`fixes`, `fixHeads`, `fixBases`, `held`, `open.awaits`, `open.trial`, `open.passed` and `line[].fix`) map into `repairSet` on read (`normalizeBatchRecord` in `src/shared/batches.ts`, called by `RepoRegistry` on read and write) and strip those legacy fields on the next save.
 An older build's schema strips `repairSet`, and this build no longer writes the legacy fields, so an older build that opens a held batch still reads its `hold` and `members` but drops its declared fixes, bound commits, verified bases, early run, awaited fix and declared pass on its next save; no database migration or format revision change is needed, so the format revision stays at 1.
+## Automation outcomes and their wake tiers
+
+A migration (`wakeTierMigration.ts`) adds two tables, empty on every install, which keep what ambient automation's sorting learned (`docs/automation.md`, "Wake tiers").
+`wake_outcomes` holds each handled run's tier - `interrupt`, `digest` or `silent` - with when it sorted, whether the sorting or the quiet default decided, the failure's machine word when it failed, what the run found, and when a digest carried it.
+`wake_corrections` holds the person's corrections on a rule's tiers: which way an outcome like that one should go, and the words it taught.
+A run's outcome row is written once, so a restart or a second settle never surfaces the same outcome twice.
+An older build refuses the profile, because its migration history names a migration it does not know ("Before services start"); no published view reads either table.
+Dropping both tables and removing the migration's history row reverses it; the outcomes and corrections they held are lost, and the rules, their runs, their notes and their tasks stay.

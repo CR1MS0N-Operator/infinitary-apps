@@ -1,5 +1,4 @@
 {
-  "wakeDigestAnythingElse": "Autre chose à propos de ces résultats",
   "wakeDigestGotIt": "Compris",
   "wakeDigestIntro": {
     "plural": "count",
@@ -23,6 +22,6 @@
   "wakeInterruptFound": "Votre automatisation \"{rule}\" vous a interrompu parce que son exécution a trouvé :",
   "wakeInterruptGotIt": "Compris",
   "wakeInterruptQuieter": "Des résultats comme celui-ci peuvent attendre",
-  "wakeInterruptSilence": "Ne plus interrompre depuis cette automatisation",
+  "wakeInterruptSilence": "Demander le résumé pour cette automatisation",
   "wakeInterruptTitle": "{rule} : nouvelle"
 }

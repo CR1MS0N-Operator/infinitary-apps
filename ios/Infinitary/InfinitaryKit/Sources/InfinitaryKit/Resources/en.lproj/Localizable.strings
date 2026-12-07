@@ -6170,7 +6170,6 @@
 "viewWorkRemovalUnfinished" = "This computer cannot run work for %1$@ yet: an earlier removal here has not finished.";
 "viewWorkTryAgain" = "Try again";
 "viewWorkTrying" = "Trying again";
-"wakeDigestAnythingElse" = "Anything else about these outcomes";
 "wakeDigestGotIt" = "Got it";
 "wakeDigestLouderLegend" = "Should any of these have interrupted you? Tick them; the sorting learns.";
 "wakeDigestLouderOther" = "Something else";
@@ -6182,7 +6181,7 @@
 "wakeInterruptFound" = "Your automation \"%1$@\" interrupted you because its run found:";
 "wakeInterruptGotIt" = "Got it";
 "wakeInterruptQuieter" = "Outcomes like this can wait";
-"wakeInterruptSilence" = "Never interrupt from this automation";
+"wakeInterruptSilence" = "Ask for the digest from this automation";
 "wakeInterruptTitle" = "%1$@: news";
 "welcomeActivity" = "Crewmates do the work in the background and report here.";
 "welcomeBack" = "Back";

@@ -394,15 +394,19 @@ Every handled run's outcome is sorted into one of three tiers (ambient automatio
   Its facts are the rule's name and prompt, the outcome words, how much work the run already filed, and the captain's earlier corrections on the rule, oldest first.
   Only the model's own answered tier can interrupt: a failure, an abstention, `unclear` and a switched-off use all take the quiet default, the digest, with the failure's machine word kept on the row.
 - The tier is recorded once per run in `wake_outcomes`; a restarted or duplicate sort never surfaces the same outcome twice.
+  A word-bearing run takes its quiet digest row before the question is asked, so a quit while the model answers keeps the outcome in the digest instead of losing it.
+  A run that settled in the moments before a quit, with no row yet, is recovered on the next start: it takes the quiet default too - the digest when it had closing words, silent when it had none - so a restart never interrupts hours after the news broke.
   A run row in History shows its tier once it is sorted.
 - **Silent** never surfaces.
   **Interrupt** raises one host card per run (`wake-interrupt-<run id>`) naming the rule and what it found, with Got it beside two correction actions.
   **Digest** waits: the minute tick flushes the waiting items once a day, at 7:00 in this computer's zone, into the one digest card `wake-digest`, revised in place on each flush; an item joins the first flush after it arrived, and flushed items never surface again.
   A rule deleted with its history loses its corrections and its settled outcomes, but an outcome still waiting for the digest keeps its row so the batch it joined still surfaces it.
+  Outcome rows go with the run rows the 30-day rule trims.
 
 The corrections are the calibration.
-The interrupt card's "Outcomes like this can wait" (`wake-quieter`, the run's id) and "Never interrupt from this automation" (`wake-silence-rule`, the rule's id), and the digest card's ticked rows (`wake-digest-answer` carrying the `louder` field's run numbers), each write one row to `wake_corrections`: which way outcomes like it should go, quieter or louder, with the outcome's words.
-They are facts the tier question reads back, never instructions the host follows; the decision model weighs them.
+The interrupt card's "Outcomes like this can wait" (`wake-quieter`, the run's id) and "Ask for the digest from this automation" (`wake-silence-rule`, the rule's id), and the digest card's ticked rows (`wake-digest-answer` carrying the `louder` field's run numbers), each write one row to `wake_corrections`: which way outcomes like it should go, quieter or louder, with the outcome's words.
+Words written under the digest card's Something else row are the captain's own correction about that batch, recorded louder for each rule the flush carried.
+They are facts the tier question reads back, never instructions the host follows; the decision model weighs them, so a control that asks for the digest makes interrupting unlikely, not impossible.
 Skipping the digest's ticks is the ordinary read, not a verdict that the rows were right, so an unticked row teaches nothing.
 The cards' words are the catalog's (`wake*.json`); the corrections themselves stay English, since they are served to the model.
 

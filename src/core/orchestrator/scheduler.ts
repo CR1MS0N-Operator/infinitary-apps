@@ -223,6 +223,8 @@ export type SchedulerOptions = {
    */
   wakeRouting?: {
     settled(run: RecordedRun, record: ScheduleRecord | undefined, found: string | undefined): void;
+    /** Boot: the runs a quit cut short before their tier row landed. */
+    recover(scheduleIds: readonly string[]): void;
     tick(now: number): void;
     dropRule(scheduleId: string): void;
     tierOf?(runId: number): { tier: "silent" | "digest" | "interrupt" } | undefined;
@@ -371,6 +373,7 @@ export class Scheduler {
   /** Boot: one catch-up pass for fires missed while closed, then the tick. */
   start(ticker: Ticker): void {
     if (this.unregister) return;
+    this.options.wakeRouting?.recover(this.options.store.list().map((rule) => rule.id));
     this.tick(this.now(), { catchUp: true });
     this.unregister = ticker.register("schedules", TICK_MS, (now) => this.tick(now));
   }

@@ -6172,7 +6172,6 @@
 "viewWorkRemovalUnfinished" = "이 컴퓨터는 아직 %1$@의 작업을 실행할 수 없어요. 여기서 이전 제거가 끝나지 않았어요.";
 "viewWorkTryAgain" = "다시 시도";
 "viewWorkTrying" = "다시 시도하는 중";
-"wakeDigestAnythingElse" = "이 결과들에 대한 기타 의견";
 "wakeDigestGotIt" = "확인했어요";
 "wakeDigestLouderLegend" = "이 중 즉시 알렸어야 할 것이 있나요? 선택하면 분류가 배웁니다.";
 "wakeDigestLouderOther" = "기타";
@@ -6184,7 +6183,7 @@
 "wakeInterruptFound" = "자동화 \"%1$@\"의 실행이 다음을 발견하여 알립니다:";
 "wakeInterruptGotIt" = "확인했어요";
 "wakeInterruptQuieter" = "이런 결과는 기다릴 수 있어요";
-"wakeInterruptSilence" = "이 자동화로는 알리지 않기";
+"wakeInterruptSilence" = "이 자동화는 다이제스트로 받겠다고 알리기";
 "wakeInterruptTitle" = "%1$@: 새 소식";
 "welcomeActivity" = "선원들이 뒤에서 일하고 여기에 보고해요.";
 "welcomeBack" = "이전";

@@ -6170,7 +6170,6 @@
 "viewWorkRemovalUnfinished" = "このコンピューターはまだ %1$@ の作業を実行できません。以前の削除がここで完了していません。";
 "viewWorkTryAgain" = "再試行";
 "viewWorkTrying" = "再試行中";
-"wakeDigestAnythingElse" = "これらの結果についてその他";
 "wakeDigestGotIt" = "了解";
 "wakeDigestLouderLegend" = "この中にすぐ割り込むべきだったものはありますか？チェックすると仕分けが学習します。";
 "wakeDigestLouderOther" = "その他";
@@ -6182,7 +6181,7 @@
 "wakeInterruptFound" = "自動化「%1$@」の実行が次を見つけたため、割り込みました：";
 "wakeInterruptGotIt" = "了解";
 "wakeInterruptQuieter" = "このような結果は待てます";
-"wakeInterruptSilence" = "この自動化では割り込まない";
+"wakeInterruptSilence" = "この自動化はダイジェストで受け取るよう伝える";
 "wakeInterruptTitle" = "%1$@：新着";
 "welcomeActivity" = "乗組員はバックグラウンドで作業し、ここに報告します。";
 "welcomeBack" = "戻る";

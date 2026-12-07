@@ -6170,7 +6170,6 @@
 "viewWorkRemovalUnfinished" = "Esta computadora todavía no puede hacer trabajo para %1$@: una eliminación anterior aquí no ha terminado.";
 "viewWorkTryAgain" = "Volver a intentar";
 "viewWorkTrying" = "Volviendo a intentar";
-"wakeDigestAnythingElse" = "Cualquier otra cosa sobre estos resultados";
 "wakeDigestGotIt" = "Entendido";
 "wakeDigestLouderLegend" = "¿Alguno de estos debería haberte interrumpido? Márcalos; la clasificación aprende.";
 "wakeDigestLouderOther" = "Otra cosa";
@@ -6182,7 +6181,7 @@
 "wakeInterruptFound" = "Tu automatización \"%1$@\" te interrumpió porque su ejecución encontró:";
 "wakeInterruptGotIt" = "Entendido";
 "wakeInterruptQuieter" = "Resultados como este pueden esperar";
-"wakeInterruptSilence" = "No interrumpir desde esta automatización";
+"wakeInterruptSilence" = "Pedir el resumen para esta automatización";
 "wakeInterruptTitle" = "%1$@: noticia";
 "welcomeActivity" = "Los tripulantes hacen el trabajo en segundo plano e informan aquí.";
 "welcomeBack" = "Atrás";

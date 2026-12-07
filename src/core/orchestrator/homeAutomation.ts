@@ -116,6 +116,7 @@ export function startHomeAutomation({
       heartbeatBeat({ schedules: scheduleStore, usage, tasks, inbox, waits: supervisor.waits }, at),
     wakeRouting: {
       settled: (run, record, found) => wakeRouting.settled(run, record, found),
+      recover: (scheduleIds) => wakeRouting.recover(scheduleIds),
       tick: (at) => wakeRouting.tick(at),
       dropRule: (scheduleId) => wakeRouting.dropRule(scheduleId),
       tierOf: (runId) => wakeRouting.tierOf(runId),

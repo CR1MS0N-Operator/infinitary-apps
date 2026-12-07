@@ -6397,7 +6397,6 @@ public enum PhoneMessages {
     public static func `viewWorkRemovalUnfinished`(`home`: String) -> String { PhoneWords.format("viewWorkRemovalUnfinished", [`home`]) }
     public static func `viewWorkTryAgain`() -> String { PhoneWords.format("viewWorkTryAgain", []) }
     public static func `viewWorkTrying`() -> String { PhoneWords.format("viewWorkTrying", []) }
-    public static func `wakeDigestAnythingElse`() -> String { PhoneWords.format("wakeDigestAnythingElse", []) }
     public static func `wakeDigestGotIt`() -> String { PhoneWords.format("wakeDigestGotIt", []) }
     public static func `wakeDigestIntro`(`count`: Int) -> String { PhoneWords.format("wakeDigestIntro", [`count`]) }
     public static func `wakeDigestLouderLegend`() -> String { PhoneWords.format("wakeDigestLouderLegend", []) }
@@ -12884,7 +12883,6 @@ extension PhoneWords {
         "viewWorkRemovalUnfinished": ["home"],
         "viewWorkTryAgain": [],
         "viewWorkTrying": [],
-        "wakeDigestAnythingElse": [],
         "wakeDigestGotIt": [],
         "wakeDigestIntro": ["count"],
         "wakeDigestLouderLegend": [],

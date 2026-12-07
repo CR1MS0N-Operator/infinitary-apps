@@ -143,7 +143,9 @@ When an automation's run ends, Infinitary sorts what it found into three tiers:
 
 The sorting is a small decision model you can turn on in **Settings → Intelligence → Decisions**, under **Sort automation outcomes**.
 While it is off or cannot answer, outcomes wait for the digest instead of interrupting.
-Every correction you make calibrates it: on an interrupt card, **Outcomes like this can wait** and **Never interrupt from this automation** quieten future outcomes, and on the digest, ticking a row teaches that outcomes like it should have interrupted.
+Every correction you make calibrates it: on an interrupt card, **Outcomes like this can wait** and **Ask for the digest from this automation** quieten future outcomes, and on the digest, ticking a row teaches that outcomes like it should have interrupted.
+Those corrections are words the sorting reads, not switches the app enforces, so an outcome the sorting judges urgent can still interrupt.
+A quit while the sorting answers keeps the outcome in the digest, and a run recovered at the next start takes the digest instead of interrupting late.
 The **History** tab shows how each run's outcome was sorted.
 
 ## Notes

@@ -1,5 +1,4 @@
 {
-  "wakeDigestAnythingElse": "이 결과들에 대한 기타 의견",
   "wakeDigestGotIt": "확인했어요",
   "wakeDigestIntro": {
     "plural": "count",
@@ -19,6 +18,6 @@
   "wakeInterruptFound": "자동화 \"{rule}\"의 실행이 다음을 발견하여 알립니다:",
   "wakeInterruptGotIt": "확인했어요",
   "wakeInterruptQuieter": "이런 결과는 기다릴 수 있어요",
-  "wakeInterruptSilence": "이 자동화로는 알리지 않기",
+  "wakeInterruptSilence": "이 자동화는 다이제스트로 받겠다고 알리기",
   "wakeInterruptTitle": "{rule}: 새 소식"
 }

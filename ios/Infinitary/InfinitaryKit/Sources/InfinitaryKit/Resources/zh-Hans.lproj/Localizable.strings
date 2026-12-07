@@ -6170,7 +6170,6 @@
 "viewWorkRemovalUnfinished" = "这台电脑暂时无法为 %1$@ 运行工作：这里之前的一次移除还没有完成。";
 "viewWorkTryAgain" = "重试";
 "viewWorkTrying" = "正在重试";
-"wakeDigestAnythingElse" = "关于这些结果的其他补充";
 "wakeDigestGotIt" = "知道了";
 "wakeDigestLouderLegend" = "这些结果中有应该立即打断你的吗？勾选它们，排序会学习。";
 "wakeDigestLouderOther" = "其他";
@@ -6182,7 +6181,7 @@
 "wakeInterruptFound" = "你的自动化\"%1$@\"打断了你，因为它的运行发现：";
 "wakeInterruptGotIt" = "知道了";
 "wakeInterruptQuieter" = "这样的结果可以等待";
-"wakeInterruptSilence" = "不再因这个自动化打断我";
+"wakeInterruptSilence" = "这个自动化请用摘要告诉我";
 "wakeInterruptTitle" = "%1$@：新消息";
 "welcomeActivity" = "船员们在后台工作，并在这里汇报。";
 "welcomeBack" = "上一步";

@@ -21,7 +21,7 @@ source:
   "#what-its-tasks-bring-you":
     "d3bb156750640d67"
   "#how-outcomes-reach-you":
-    "08ad7f4d2e78b01b"
+    "59cbae508013eed7"
   "#notes":
     "5f18c1eb44373f41"
   "#kept-running":
@@ -172,7 +172,9 @@ Quando a execução de uma automação termina, o Infinitary classifica o que el
 
 A classificação é um pequeno modelo de decisão que você pode ativar em **Configurações → Inteligência → Decisões**, em **Classificar resultados de automação**.
 Enquanto estiver desligado ou não puder responder, os resultados esperam o resumo em vez de interromper.
-Cada correção que você faz o calibra: em um cartão de interrupção, **Resultados como este podem esperar** e **Nunca interromper por esta automação** silenciam resultados futuros e, no resumo, marcar uma linha ensina que resultados como aquele deveriam ter interrompido.
+Cada correção que você faz o calibra: em um cartão de interrupção, **Resultados como este podem esperar** e **Pedir o resumo para esta automação** silenciam resultados futuros e, no resumo, marcar uma linha ensina que resultados como aquele deveriam ter interrompido.
+Essas correções são palavras que a classificação lê, não interruptores que o aplicativo impõe, então um resultado que a classificação julgar urgente ainda pode interromper.
+Fechar o aplicativo enquanto a classificação responde mantém o resultado no resumo, e uma execução recuperada no próximo início entra no resumo em vez de interromper tarde.
 A aba **Histórico** mostra como o resultado de cada execução foi classificado.
 
 ## Notas {#notes}

@@ -1,5 +1,4 @@
 {
-  "wakeDigestAnythingElse": "Anything else about these outcomes",
   "wakeDigestGotIt": "Got it",
   "wakeDigestIntro": {
     "plural": "count",
@@ -21,6 +20,6 @@
   "wakeInterruptFound": "Your automation \"{rule}\" interrupted you because its run found:",
   "wakeInterruptGotIt": "Got it",
   "wakeInterruptQuieter": "Outcomes like this can wait",
-  "wakeInterruptSilence": "Never interrupt from this automation",
+  "wakeInterruptSilence": "Ask for the digest from this automation",
   "wakeInterruptTitle": "{rule}: news"
 }

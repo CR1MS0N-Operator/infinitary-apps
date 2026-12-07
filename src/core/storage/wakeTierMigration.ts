@@ -19,6 +19,7 @@ export function migrateWakeTiers(db: AppDatabase): void {
       digested_at INTEGER
     );
     CREATE INDEX wake_outcomes_digest ON wake_outcomes (tier, digested_at);
+    CREATE INDEX wake_outcomes_flush ON wake_outcomes (digested_at);
     CREATE INDEX wake_outcomes_rule ON wake_outcomes (schedule_id);
     CREATE TABLE wake_corrections (
       id INTEGER PRIMARY KEY AUTOINCREMENT,

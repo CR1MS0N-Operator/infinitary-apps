@@ -1,5 +1,4 @@
 {
-  "wakeDigestAnythingElse": "أي شيء آخر حول هذه النتائج",
   "wakeDigestGotIt": "فهمت",
   "wakeDigestIntro": {
     "plural": "count",
@@ -29,6 +28,6 @@
   "wakeInterruptFound": "أتمتتك \"{rule}\" قاطعتك لأن تشغيلها وجد:",
   "wakeInterruptGotIt": "فهمت",
   "wakeInterruptQuieter": "نتائج مثل هذه يمكن أن تنتظر",
-  "wakeInterruptSilence": "لا تقاطعني من هذه الأتمتة أبدًا",
+  "wakeInterruptSilence": "اطلب الملخص من هذه الأتمتة",
   "wakeInterruptTitle": "{rule}: خبر"
 }

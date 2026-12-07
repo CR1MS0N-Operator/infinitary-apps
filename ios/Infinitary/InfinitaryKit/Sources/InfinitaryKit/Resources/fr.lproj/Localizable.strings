@@ -6170,7 +6170,6 @@
 "viewWorkRemovalUnfinished" = "Cet ordinateur ne peut pas encore faire de travail pour %1$@ : un retrait précédent ici n’est pas terminé.";
 "viewWorkTryAgain" = "Réessayer";
 "viewWorkTrying" = "Nouvel essai";
-"wakeDigestAnythingElse" = "Autre chose à propos de ces résultats";
 "wakeDigestGotIt" = "Compris";
 "wakeDigestLouderLegend" = "L'un de ces résultats aurait-il dû vous interrompre ? Cochez-les ; le tri apprend.";
 "wakeDigestLouderOther" = "Autre chose";
@@ -6182,7 +6181,7 @@
 "wakeInterruptFound" = "Votre automatisation \"%1$@\" vous a interrompu parce que son exécution a trouvé :";
 "wakeInterruptGotIt" = "Compris";
 "wakeInterruptQuieter" = "Des résultats comme celui-ci peuvent attendre";
-"wakeInterruptSilence" = "Ne plus interrompre depuis cette automatisation";
+"wakeInterruptSilence" = "Demander le résumé pour cette automatisation";
 "wakeInterruptTitle" = "%1$@ : nouvelle";
 "welcomeActivity" = "Les équipiers travaillent en arrière-plan et font leur rapport ici.";
 "welcomeBack" = "Retour";

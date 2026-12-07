@@ -1,5 +1,4 @@
 {
-  "wakeDigestAnythingElse": "これらの結果についてその他",
   "wakeDigestGotIt": "了解",
   "wakeDigestIntro": {
     "plural": "count",
@@ -19,6 +18,6 @@
   "wakeInterruptFound": "自動化「{rule}」の実行が次を見つけたため、割り込みました：",
   "wakeInterruptGotIt": "了解",
   "wakeInterruptQuieter": "このような結果は待てます",
-  "wakeInterruptSilence": "この自動化では割り込まない",
+  "wakeInterruptSilence": "この自動化はダイジェストで受け取るよう伝える",
   "wakeInterruptTitle": "{rule}：新着"
 }
