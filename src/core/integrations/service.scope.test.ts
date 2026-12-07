@@ -2,6 +2,12 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { z } from "zod";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
+import type { CrewCore } from "../orchestrator/crewCore";
+import type { TaskRuntime } from "../orchestrator/crewRuntime";
+import { CrewToolHooks } from "../orchestrator/crewToolHooks";
+import { openInMemoryDatabase } from "../storage/db";
+import { seedTask } from "../tasks/seedTask";
+import { TaskService } from "../tasks/taskService";
 import type { IntegrationActionSpec, IntegrationBinding } from "./binding";
 import { IntegrationsService } from "./service";
 import type { TaskIntegrations } from "./serviceTypes";
@@ -105,6 +111,43 @@ describe("a task's declared connections", () => {
     const none = service.forTask("task-1", () => []);
     expect(await connections(none)).toEqual([]);
     expect((await none.call("Notes", "read", {})).refused).toBe("refused");
+  });
+
+  it("gives a task on a computer that runs work the commands of its declared connections only", async () => {
+    const { service, connections } = twoServers();
+    const tasks = new TaskService({
+      db: openInMemoryDatabase(),
+      strict: true,
+      now: () => 1_000,
+    });
+    seedTask(tasks, { id: "placed", title: "Read the ledger", status: "running" });
+    tasks.updateFields(
+      "placed",
+      { capabilities: { integrations: ["Notes"], why: "it reads the notes" } },
+      "firstmate",
+    );
+    // The commands that computer runs are built here; the integrations stay
+    // this Mac's and are answered through these hooks (docs/integrations.md).
+    const hooks = new CrewToolHooks({
+      options: {
+        tasks,
+        integrations: service,
+        machines: { takesIntegrations: () => true },
+      },
+      now: () => 1_000,
+    } as unknown as CrewCore);
+    const built = (
+      hooks as unknown as {
+        taskCommandHooks(task: TaskRuntime, machine: string): { integrations?: TaskIntegrations };
+      }
+    ).taskCommandHooks({ id: "placed" } as TaskRuntime, "a-computer-that-runs-work");
+    const reach = built.integrations;
+    expect(reach).toBeDefined();
+    if (!reach) return;
+    expect(await connections(reach)).toEqual(["Notes"]);
+    const refused = await reach.call("Ledger", "read", {});
+    expect(refused.refused).toBe("refused");
+    expect(refused.text).toContain("Ledger is no connection this task declared");
   });
 
   it("scopes an unsafe data reader's reach the same way, its own typed tools included", async () => {
