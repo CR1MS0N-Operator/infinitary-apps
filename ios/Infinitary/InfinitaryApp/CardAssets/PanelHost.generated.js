@@ -210387,7 +210387,11 @@ ${FRAME_KEYBOARD_SCRIPT}
   });
   const contributorDisclosureSchema = string().trim().max(300);
   const costLimitSchema = union([
-    strictObject({ usd: number().positive().finite() }),
+    strictObject({
+      usd: number().positive().finite(),
+      tokens: number().int().positive().finite().optional()
+    }),
+    strictObject({ tokens: number().int().positive().finite() }),
     strictObject({ none: literal(true) })
   ]);
   object({

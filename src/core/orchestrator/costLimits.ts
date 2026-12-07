@@ -5,11 +5,15 @@ import {
   costHoldTitle,
   effectiveCostLimit,
   formatUsd,
+  limitTokens,
   limitUsd,
+  limitWords,
   raisedLimit,
+  tokenNoun,
+  tokenWords,
 } from "@shared/costLimit";
 import { overridePasses } from "@shared/holds";
-import type { CostHold, CostLimitStore } from "../storage/costLimitStore";
+import type { CostHold, CostLimitStore, FamilySpend } from "../storage/costLimitStore";
 import type { TaskRecord } from "../storage/taskRecords";
 import { TaskService } from "../tasks/taskService";
 import type { InterruptSource, TaskRuntime } from "./crewRuntime";
@@ -54,6 +58,9 @@ export type CostLimitsHost = {
  * asks the captain: Allow more, No limit for this task, or Stop here. The
  * captain's words, declared as an override, pass it too.
  */
+/** Which ceiling stopped a task: the estimated dollars or the reported tokens. */
+type Ceiling = "usd" | "tokens";
+
 export class CostLimits {
   constructor(
     private readonly options: Pick<CrewSupervisorOptions, "tasks" | "inbox" | "repos"> & {
@@ -105,28 +112,50 @@ export class CostLimits {
     for (const record of [...chain].reverse()) {
       if (TaskService.isClosed(record)) continue;
       const limit = this.limitFor(record);
-      const usd = limit ? limitUsd(limit.limit) : null;
-      if (usd === null) continue;
+      if (!limit) continue;
+      const usd = limitUsd(limit.limit);
+      const tokens = limitTokens(limit.limit);
+      if (usd === null && tokens === null) continue;
       if (overridePasses(record.delivery, "cost-limit", record.delivery?.headSha)) continue;
       const spent = facts.store.familySpend(record.id);
-      if (spent.usd < usd) continue;
-      this.hold(record, usd, spent.usd, spent.unpriced);
-      return;
+      if (usd !== null && spent.usd >= usd) {
+        this.hold(record, "usd", usd, spent);
+        return;
+      }
+      if (tokens !== null && spent.tokens >= tokens) {
+        this.hold(record, "tokens", tokens, spent);
+        return;
+      }
     }
   }
 
-  private hold(record: TaskRecord, limit: number, spent: number, unpriced: number): void {
+  private hold(record: TaskRecord, ceiling: Ceiling, limit: number, spent: FamilySpend): void {
     const store = this.options.costLimits?.store;
     if (!store) return;
     const now = this.host.now();
-    store.placeHold({ taskId: record.id, limitUsd: limit, spentUsd: spent, at: now });
+    const words = ceiling === "tokens" ? tokenWords : formatUsd;
+    const reached = ceiling === "tokens" ? spent.tokens : spent.usd;
+    // A token hold keeps the dollars beside it for the record and the rail.
+    const usdLimit =
+      ceiling === "usd" ? limit : (limitUsd(this.limitFor(record)?.limit ?? { none: true }) ?? 0);
+    store.placeHold({
+      taskId: record.id,
+      limitUsd: usdLimit,
+      spentUsd: spent.usd,
+      ...(ceiling === "tokens" ? { limitTokens: limit, spentTokens: spent.tokens } : {}),
+      at: now,
+    });
     this.options.tasks.note(
       record.id,
-      `passed its ${formatUsd(limit)} cost limit at about ${formatUsd(spent)}: its crew stopped at a safe point and waits for your answer`,
-      { news: true, feed: true, data: { costHold: { limitUsd: limit, spentUsd: spent } } },
+      `passed its ${words(limit)} limit at about ${words(reached)}: its crew stopped at a safe point and waits for your answer`,
+      {
+        news: true,
+        feed: true,
+        data: { costHold: this.holdFacts(record.id) },
+      },
     );
     this.stopFamily(record.id);
-    const card = this.card(record, limit, spent, unpriced, now);
+    const card = this.card(record, ceiling, limit, reached, spent.unpriced, now);
     this.host.raiseCard(card);
     this.options.tasks.capture.recordCardRaised(record.id, {
       cardId: card.id,
@@ -136,8 +165,22 @@ export class CostLimits {
     });
   }
 
-  /** The step Allow more raises a limit by: the limit the task would follow without its own. */
-  private step(record: TaskRecord, limit: number): number {
+  /** What the task's note and steer carry about the hold standing on it. */
+  private holdFacts(taskId: string): Record<string, number | undefined> {
+    const hold = this.options.costLimits?.store.hold(taskId);
+    return {
+      limitUsd: hold?.limitUsd,
+      spentUsd: hold?.spentUsd,
+      limitTokens: hold?.limitTokens,
+      spentTokens: hold?.spentTokens,
+    };
+  }
+
+  /**
+   * The step Allow more raises a limit by: the ceiling the task would follow
+   * without its own, in the dimension that stopped it.
+   */
+  private step(record: TaskRecord, limit: number, ceiling: Ceiling = "usd"): number {
     const facts = this.options.costLimits;
     if (!facts) return limit;
     const inherited = effectiveCostLimit({
@@ -145,17 +188,23 @@ export class CostLimits {
       project: record.repoId ? facts.store.limitOf("project", record.repoId) : null,
       app: facts.appLimit(),
     }).limit;
-    return limitUsd(inherited) ?? limit;
+    return (ceiling === "tokens" ? limitTokens(inherited) : limitUsd(inherited)) ?? limit;
   }
 
+  /**
+   * The card a hold raises. It names the ceiling that stopped the task, in
+   * dollars or in tokens, and offers the same three answers either way.
+   */
   private card(
     record: TaskRecord,
+    ceiling: Ceiling,
     limit: number,
     spent: number,
     unpriced: number,
     now: number,
   ): Card {
-    const step = this.step(record, limit);
+    const words = ceiling === "tokens" ? tokenWords : formatUsd;
+    const step = this.step(record, limit, ceiling);
     const next = raisedLimit(limit, step, spent);
     const source = this.limitFor(record)?.source ?? "app";
     const setAt =
@@ -171,17 +220,25 @@ export class CostLimits {
     const stopped = record.assignee
       ? "Its crewmate stopped at a safe point: the step it was running finished, and nothing new starts until you answer."
       : "Work under this task stops at a safe point, and nothing new starts until you answer.";
+    const priced =
+      unpriced > 0
+        ? ` ${unpriced === 1 ? "One response" : `${unpriced} responses`} could not be priced and ${unpriced === 1 ? "adds" : "add"} nothing here.`
+        : "";
+    const muted =
+      ceiling === "tokens"
+        ? `<p class="inf-muted">The ceiling counts reported input, output, cache read and cache write tokens, including unpriced models, and a turn reports them only when it ends, so a task can pass its limit by up to one turn.${priced}</p>`
+        : `<p class="inf-muted">The amount is the estimate Settings → Usage shows, at the models' listed prices, not your bill. Some models report their cost only when a turn ends, so a task can pass its limit by up to one turn.${priced}</p>`;
     return {
       id: costCardId(record.id),
       taskId: record.id,
       author: "host",
       priority: HOST_CARD_PRIORITY,
-      title: costHoldTitle(record.title, limit),
+      title: costHoldTitle(record.title, ceiling === "tokens" ? tokenNoun(limit) : limit),
       meta: "",
       body: [
-        `<p>${counted} spent about ${formatUsd(spent)}, past ${setAt}, ${formatUsd(limit)}. ${stopped}</p>`,
-        `<p>Allow ${formatUsd(step)} more lets it go on until ${formatUsd(next)}. No limit for this task lets it finish without asking again. Stop here moves it to the backlog with its work kept. To set another amount, reply here.</p>`,
-        `<p class="inf-muted">The amount is the estimate Settings → Usage shows, at the models' listed prices, not your bill. Some models report their cost only when a turn ends, so a task can pass its limit by up to one turn.${unpriced > 0 ? ` ${unpriced === 1 ? "One response" : `${unpriced} responses`} could not be priced and ${unpriced === 1 ? "adds" : "add"} nothing here.` : ""}</p>`,
+        `<p>${counted} spent about ${words(spent)}, past ${setAt}, ${words(limit)}. ${stopped}</p>`,
+        `<p>Allow ${words(step)} more lets it go on until ${words(next)}. No limit for this task lets it finish without asking again. Stop here moves it to the backlog with its work kept. To set another amount, reply here.</p>`,
+        muted,
       ].join(""),
       // A reply goes to the first mate, which can set another amount or
       // record the captain's words as the override (as on the stall card).
@@ -189,7 +246,7 @@ export class CostLimits {
       actions: [
         {
           id: "allow-more",
-          label: `Allow ${formatUsd(step)} more`,
+          label: `Allow ${words(step)} more`,
           variant: "primary",
           default: true,
           effect: { kind: "host", op: "allow-cost", arg: record.id },
@@ -225,6 +282,20 @@ export class CostLimits {
     const hold = facts.store.hold(taskId);
     const now = this.host.now();
     if (answer === "allow") {
+      if (hold?.limitTokens !== undefined) {
+        const spent = facts.store.familySpend(taskId).tokens;
+        const nextTokens = raisedLimit(
+          hold.limitTokens,
+          this.step(record, hold.limitTokens, "tokens"),
+          spent,
+        );
+        const currentUsd = limitUsd(this.limitFor(record)?.limit ?? { none: true });
+        this.setTaskLimit(
+          taskId,
+          currentUsd !== null ? { usd: currentUsd, tokens: nextTokens } : { tokens: nextTokens },
+        );
+        return;
+      }
       const limit = hold?.limitUsd ?? limitUsd(this.limitFor(record)?.limit ?? { none: true });
       if (limit === null) {
         this.release(record.id);
@@ -232,7 +303,12 @@ export class CostLimits {
       }
       const spent = facts.store.familySpend(taskId).usd;
       const next = raisedLimit(limit, this.step(record, limit), spent);
-      this.setTaskLimit(taskId, { usd: next });
+      const own = facts.store.limitOf("task", taskId);
+      const explicitTokens = own && !("none" in own) ? own.tokens : undefined;
+      this.setTaskLimit(
+        taskId,
+        explicitTokens !== undefined ? { usd: next, tokens: explicitTokens } : { usd: next },
+      );
       return;
     }
     if (answer === "lift") {
@@ -268,21 +344,27 @@ export class CostLimits {
     const record = this.options.tasks.get(taskId);
     if (!facts || !record) return;
     facts.store.setLimit("task", taskId, limit, this.host.now());
-    const usd = limitUsd(this.limitFor(record)?.limit ?? { none: true });
+    const effectiveLimit = this.limitFor(record)?.limit ?? { none: true };
+    const usd = limitUsd(effectiveLimit);
+    const tokens = limitTokens(effectiveLimit);
     const words =
       limit === null
         ? "its cost limit follows the work above it, its project or the app again"
-        : usd === null
+        : usd === null && tokens === null
           ? "no cost limit for this task"
-          : `its cost limit is now ${formatUsd(usd)}`;
+          : `its limit is now ${limitWords(effectiveLimit)}`;
     this.options.tasks.note(taskId, words, { news: true });
     // An answer above a part also changes the limit beneath an already raised card.
     for (const member of this.family(taskId)) {
       const hold = facts.store.hold(member.id);
       if (!hold) continue;
-      const effective = limitUsd(this.limitFor(member)?.limit ?? { none: true });
-      if (effective === null || facts.store.familySpend(member.id).usd < effective)
-        this.release(member.id);
+      const memberLimit = this.limitFor(member)?.limit ?? { none: true };
+      const effectiveUsd = limitUsd(memberLimit);
+      const effectiveTokens = limitTokens(memberLimit);
+      const spent = facts.store.familySpend(member.id);
+      const usdClear = effectiveUsd === null || spent.usd < effectiveUsd;
+      const tokensClear = effectiveTokens === null || spent.tokens < effectiveTokens;
+      if (usdClear && tokensClear) this.release(member.id);
     }
   }
 

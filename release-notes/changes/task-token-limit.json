@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "task-token-limit",
+      "kind": "improvement",
+      "area": "tasks",
+      "title": "Per-task token ceiling stops runaway unpriced sessions",
+      "body": "Active per-task cost limits now enforce a default 25M token ceiling alongside estimated dollar spend, so unpriced custom, subscription or local models stop at a safe point and ask before continuing using the same Allow more, No limit for this task and Stop here card.",
+      "noPicture": "Enforces the token ceiling inside the existing cost-limit hold card without adding a new screen or settings control.",
+      "noDocsSite": "Per-task cost limit settings and controls are unchanged; the token ceiling reuses the existing cost-limit hold flow.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

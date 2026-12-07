@@ -345,8 +345,8 @@ INF-6217's plan added Cost per task under the daily bars.
 
 ## The cost limit
 
-A task, and everything under it, that passes its cost limit stops at a safe point and asks the captain before it spends more (INF-3112's plan, built by INF-3131).
-The limit is an amount in the same estimated dollars the ledger keeps, or no limit, and it is a ceiling, never a forecast.
+A task, and everything under it, that passes its cost limit or token ceiling stops at a safe point and asks the captain before it spends more (INF-3112's plan, built by INF-3131).
+The limit is an amount in the same estimated dollars the ledger keeps, an optional explicit token ceiling (defaulting to 25M reported tokens on any active limit so unpriced custom, subscription or local models cannot bypass the ceiling), or no limit, and it is a ceiling, never a forecast.
 The first explicit answer wins, read live: the task itself, the nearest task above it, its project, then the app (`CostLimitStore.taskLimit` and `effectiveCostLimit`).
 A raised amount or No limit on a task covers its parts unless a part has its own answer.
 The app's own limit starts at $50, the captain's choice drawn from their own ledger, and lives in Settings → Intelligence (`CostLimitRow.tsx`), whose row also says how many of the task families that spent anything in the last 30 days would have asked under it.

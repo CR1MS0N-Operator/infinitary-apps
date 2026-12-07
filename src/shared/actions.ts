@@ -9,7 +9,7 @@ import { automationLines } from "./automationActions";
 import { batchLines } from "./batchActions";
 import { budgetLines } from "./budgetActions";
 import { shortCommit } from "./buildIdentity";
-import { type AppCostLimitView, costLimitSchema, formatUsd } from "./costLimit";
+import { type AppCostLimitView, costLimitSchema, limitWords } from "./costLimit";
 import { crewSpeedSchema, SPEED_NAMES } from "./crewSpeed";
 import { type DecisionsView, decisionAnswererSchema, decisionModelDone } from "./decisions";
 import type { DeviceMake } from "./deviceArrival";
@@ -1582,7 +1582,8 @@ const actionLines = {
     readValue: costLimitValue,
     done: (v) => {
       const limit = v.limit as AppCostLimitView["limit"];
-      return "usd" in limit ? `task cost limit ${formatUsd(limit.usd)}` : "no task cost limit";
+      const words = limitWords(limit);
+      return words ? `task cost limit ${words}` : "no task cost limit";
     },
   },
   notifications: {

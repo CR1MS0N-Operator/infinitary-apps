@@ -7,18 +7,28 @@ import { PRICED_RECORD } from "./usageDays";
 export type CostLimitScope = "task" | "project";
 
 /**
- * A task held at its cost limit (docs/usage.md, "The cost limit"): the
- * limit it passed and what it and everything under it had spent then. It
- * stands until the captain answers its card or their words pass it.
+ * A task held at its cost or token limit (docs/usage.md, "The cost limit"):
+ * the limit it passed and what it and everything under it had spent then.
+ * `limitTokens` and `spentTokens` are set when the token ceiling triggered the
+ * hold. It stands until the captain answers its card or their words pass it.
  */
-export type CostHold = { taskId: string; limitUsd: number; spentUsd: number; at: number };
+export type CostHold = {
+  taskId: string;
+  limitUsd: number;
+  spentUsd: number;
+  limitTokens?: number;
+  spentTokens?: number;
+  at: number;
+};
 
 /** What a task and everything under it spent, as the usage ledger estimates it. */
 export type FamilySpend = {
   /** Estimated dollars, summed over every priced record. */
   usd: number;
-  /** Records the ledger could not price: they add nothing, and the card says so. */
+  /** Records the ledger could not price: they add nothing to `usd`, and the card says so. */
   unpriced: number;
+  /** Total reported tokens (input + output + cache_read + cache_write) across the family. */
+  tokens: number;
 };
 
 /**
@@ -80,7 +90,7 @@ export class CostLimitStore {
   hold(taskId: string): CostHold | undefined {
     const row = prepared(
       this.db,
-      "SELECT task_id, limit_usd, spent_usd, at FROM cost_holds WHERE task_id = ?",
+      "SELECT task_id, limit_usd, spent_usd, limit_tokens, spent_tokens, at FROM cost_holds WHERE task_id = ?",
     ).get(taskId) as HoldRow | undefined;
     return row ? holdOf(row) : undefined;
   }
@@ -88,10 +98,18 @@ export class CostLimitStore {
   placeHold(hold: CostHold): void {
     prepared(
       this.db,
-      `INSERT INTO cost_holds (task_id, limit_usd, spent_usd, at) VALUES (?, ?, ?, ?)
+      `INSERT INTO cost_holds (task_id, limit_usd, spent_usd, limit_tokens, spent_tokens, at) VALUES (?, ?, ?, ?, ?, ?)
        ON CONFLICT (task_id) DO UPDATE SET limit_usd = excluded.limit_usd,
-         spent_usd = excluded.spent_usd, at = excluded.at`,
-    ).run(hold.taskId, hold.limitUsd, hold.spentUsd, hold.at);
+         spent_usd = excluded.spent_usd, limit_tokens = excluded.limit_tokens,
+         spent_tokens = excluded.spent_tokens, at = excluded.at`,
+    ).run(
+      hold.taskId,
+      hold.limitUsd,
+      hold.spentUsd,
+      hold.limitTokens ?? null,
+      hold.spentTokens ?? null,
+      hold.at,
+    );
   }
 
   /** Lifts a task's hold; whether one stood. */
@@ -112,10 +130,11 @@ export class CostLimitStore {
          UNION SELECT tasks.id FROM tasks JOIN family ON tasks.parent_id = family.id
        )
        SELECT COALESCE(SUM(CASE WHEN cost > 0 THEN cost END), 0) AS usd,
-              COALESCE(SUM(CASE WHEN ${PRICED_RECORD} THEN 0 ELSE 1 END), 0) AS unpriced
+              COALESCE(SUM(CASE WHEN ${PRICED_RECORD} THEN 0 ELSE 1 END), 0) AS unpriced,
+              COALESCE(SUM(COALESCE(input, 0) + COALESCE(output, 0) + COALESCE(cache_read, 0) + COALESCE(cache_write, 0)), 0) AS tokens
        FROM usage_events WHERE task_id IN (SELECT id FROM family)`,
-    ).get(taskId) as { usd: number; unpriced: number };
-    return { usd: row.usd, unpriced: row.unpriced };
+    ).get(taskId) as { usd: number; unpriced: number; tokens: number };
+    return { usd: row.usd, unpriced: row.unpriced, tokens: row.tokens };
   }
 
   /**
@@ -169,8 +188,25 @@ export class CostLimitStore {
   }
 }
 
-type HoldRow = { task_id: string; limit_usd: number; spent_usd: number; at: number };
+type HoldRow = {
+  task_id: string;
+  limit_usd: number;
+  spent_usd: number;
+  limit_tokens: number | null;
+  spent_tokens: number | null;
+  at: number;
+};
 
 function holdOf(row: HoldRow): CostHold {
-  return { taskId: row.task_id, limitUsd: row.limit_usd, spentUsd: row.spent_usd, at: row.at };
+  const hold: CostHold = {
+    taskId: row.task_id,
+    limitUsd: row.limit_usd,
+    spentUsd: row.spent_usd,
+    at: row.at,
+  };
+  if (row.limit_tokens !== null && row.spent_tokens !== null) {
+    hold.limitTokens = row.limit_tokens;
+    hold.spentTokens = row.spent_tokens;
+  }
+  return hold;
 }

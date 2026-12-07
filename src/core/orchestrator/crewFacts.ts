@@ -442,6 +442,7 @@ export class CrewFacts {
         holder: cost.taskId,
         holderKey: this.core.options.tasks.get(cost.taskId)?.key || cost.taskId,
         limitUsd: cost.limitUsd,
+        ...(cost.limitTokens !== undefined ? { limitTokens: cost.limitTokens } : {}),
         cardId: costCardId(cost.taskId),
       };
     if (moveHoldsLane(record?.shape?.computer_move, this.core.moves.isCrossing(taskId)))

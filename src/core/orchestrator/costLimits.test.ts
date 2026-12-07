@@ -6,7 +6,12 @@
  * captain's words. Each case drives a real CrewSupervisor through the crew
  * harness (tests/helpers/crewHarness.ts) over a real usage ledger.
  */
-import { DEFAULT_COST_LIMIT } from "@shared/costLimit";
+import {
+  COST_LIMIT_DEFAULT_TOKENS,
+  type CostLimit,
+  DEFAULT_COST_LIMIT,
+  raisedLimit,
+} from "@shared/costLimit";
 import { describe, expect, it } from "vitest";
 import {
   fakeCrewmate,
@@ -427,6 +432,270 @@ describe("CostLimits", () => {
     await tick();
     expect(h.supervisor.costLimits.heldBy(part.id)).toBeUndefined();
     expect(h.supervisor.costLimits.limitFor(part)?.limit).toEqual({ usd: 100 });
+    await h.supervisor.disposeAll();
+  });
+
+  // SCR-533: unpriced ($0) custom/subscription/local models cannot bypass task-cost-limit.
+  it("stops an unpriced task that passes the default 25M token ceiling and reuses the hold card", async () => {
+    const h = costSetup();
+    const { taskId } = await h.supervisor.intake.commission({
+      title: "Audit unpriced session",
+      intent: intentOf("audit unpriced session"),
+    });
+    await tick();
+    const emitUnpriced = (cacheRead: number, input = 10_000, output = 1_000) =>
+      h.crewmate.emit({
+        type: "tool_end",
+        taskId: "",
+        callId: `unpriced-${cacheRead}`,
+        toolName: "bash",
+        usage: { input, output, cacheRead },
+      } as Parameters<typeof h.crewmate.emit>[0]);
+
+    emitUnpriced(12_000_000);
+    await tick();
+    expect(h.store().hold(taskId)).toBeUndefined();
+    expect(h.cards().find((card) => card.id === costCardId(taskId))).toBeUndefined();
+
+    emitUnpriced(13_500_000);
+    await tick();
+    const card = h.cards().find((each) => each.id === costCardId(taskId));
+    expect(card?.title).toBe("Audit unpriced session passed its 25M-token limit");
+    expect(card?.body).toContain("spent about 25.5M tokens");
+    expect(card?.body).toContain("2 responses could not be priced and add nothing here");
+    expect(card?.actions?.map((action) => [action.label, action.default ?? false])).toEqual([
+      ["Allow 25M tokens more", true],
+      ["No limit for this task", false],
+      ["Stop here", false],
+    ]);
+    expect(h.crewmate.stops).toHaveLength(1);
+    expect(h.resumeRows(taskId)).toEqual([{ kind: "turn-resumed", stopped: "cost-limit" }]);
+    expect(h.store().hold(taskId)).toMatchObject({
+      limitUsd: 50,
+      spentUsd: 0,
+      limitTokens: COST_LIMIT_DEFAULT_TOKENS,
+      spentTokens: 25_522_000,
+    });
+    h.crewmate.stops[0]?.();
+    await tick();
+
+    // Steering while held reports the token limit and card id, never $0 or account-not-answering.
+    expect(await h.supervisor.steer.steerCrewmate(taskId, "keep going")).toBe("recorded-held");
+    const hold = h.supervisor.facts.laneHold(taskId);
+    expect(hold).toMatchObject({
+      kind: "cost-limit",
+      holder: taskId,
+      limitTokens: COST_LIMIT_DEFAULT_TOKENS,
+      cardId: costCardId(taskId),
+    });
+    const answer = heldSteerText(taskId, hold);
+    expect(answer).toContain("passed its 25M-token limit");
+    expect(answer).toContain(costCardId(taskId));
+    expect(answer).not.toContain("$0");
+
+    // Additional unpriced responses while held do not duplicate the card.
+    emitUnpriced(1_000_000);
+    await tick();
+    expect(h.cards().filter((each) => each.id === costCardId(taskId))).toHaveLength(1);
+    await h.supervisor.disposeAll();
+  });
+
+  it("handles Allow more, No limit, Stop here, and setTaskLimit on token-held tasks", async () => {
+    // 1. Allow more raises the token limit by one step while preserving the USD limit.
+    {
+      const h = costSetup();
+      const { taskId } = await h.supervisor.intake.commission({
+        title: "Allow more tokens",
+        intent: intentOf("allow more tokens"),
+      });
+      await tick();
+      h.usage().record({
+        taskId,
+        usage: { input: 100_000, output: 10_000, cacheRead: 26_000_000 },
+        at: Date.now(),
+      });
+      h.supervisor.costLimits.recorded(taskId);
+      await tick();
+      h.crewmate.stops[0]?.();
+      await tick();
+      const prompts = h.crewmate.promptCalls.length;
+      h.supervisor.cardActions.act(costCardId(taskId), "allow-more");
+      await tick();
+      expect(h.store().limitOf("task", taskId)).toEqual({ usd: 50, tokens: 50_000_000 });
+      expect(h.store().hold(taskId)).toBeUndefined();
+      expect(h.cards().find((card) => card.id === costCardId(taskId))).toBeUndefined();
+      expect(h.crewmate.promptCalls.length).toBeGreaterThan(prompts);
+
+      // Crossing the new 50M ceiling holds again at 50M.
+      h.usage().record({
+        taskId,
+        usage: { input: 100_000, output: 10_000, cacheRead: 25_000_000 },
+        at: Date.now(),
+      });
+      h.supervisor.costLimits.recorded(taskId);
+      await tick();
+      expect(h.store().hold(taskId)).toMatchObject({ limitTokens: 50_000_000 });
+      await h.supervisor.disposeAll();
+    }
+
+    // 2. No limit sets { none: true } and lifts both USD and token limits.
+    {
+      const h = costSetup();
+      const { taskId } = await h.supervisor.intake.commission({
+        title: "Lift token limit",
+        intent: intentOf("lift token limit"),
+      });
+      await tick();
+      h.usage().record({
+        taskId,
+        usage: { cacheRead: 26_000_000 },
+        at: Date.now(),
+      });
+      h.supervisor.costLimits.recorded(taskId);
+      await tick();
+      h.crewmate.stops[0]?.();
+      await tick();
+      h.supervisor.cardActions.act(costCardId(taskId), "no-limit");
+      await tick();
+      expect(h.store().limitOf("task", taskId)).toEqual({ none: true });
+      expect(h.store().hold(taskId)).toBeUndefined();
+      h.usage().record({
+        taskId,
+        usage: { cacheRead: 100_000_000 },
+        at: Date.now(),
+      });
+      h.supervisor.costLimits.recorded(taskId);
+      expect(h.store().hold(taskId)).toBeUndefined();
+      await h.supervisor.disposeAll();
+    }
+
+    // 3. Stop here clears the hold and moves active work to backlog with worktree kept.
+    {
+      const h = costSetup();
+      const { taskId } = await h.supervisor.intake.commission({
+        title: "Stop at token limit",
+        intent: intentOf("stop at token limit"),
+      });
+      await tick();
+      h.usage().record({
+        taskId,
+        usage: { cacheRead: 26_000_000 },
+        at: Date.now(),
+      });
+      h.supervisor.costLimits.recorded(taskId);
+      await tick();
+      h.crewmate.stops[0]?.();
+      await tick();
+      h.supervisor.cardActions.act(costCardId(taskId), "stop-here");
+      await tick();
+      expect(h.tasks.get(taskId)?.backlogSince).not.toBeNull();
+      expect(h.store().hold(taskId)).toBeUndefined();
+      expect(h.workspace.removeTaskWorktree).not.toHaveBeenCalled();
+      await h.supervisor.disposeAll();
+    }
+
+    // 4. setTaskLimit keeps hold if new token limit is still <= spend, lifts when above.
+    {
+      const h = costSetup();
+      const { taskId } = await h.supervisor.intake.commission({
+        title: "Adjust token limit",
+        intent: intentOf("adjust token limit"),
+      });
+      await tick();
+      h.usage().record({
+        taskId,
+        usage: { cacheRead: 26_000_000 },
+        at: Date.now(),
+      });
+      h.supervisor.costLimits.recorded(taskId);
+      await tick();
+      h.crewmate.stops[0]?.();
+      await tick();
+      h.supervisor.costLimits.setTaskLimit(taskId, { usd: 50, tokens: 26_000_000 });
+      expect(h.store().hold(taskId)).toBeDefined();
+      h.supervisor.costLimits.setTaskLimit(taskId, { usd: 50, tokens: 30_000_000 });
+      await tick();
+      expect(h.store().hold(taskId)).toBeUndefined();
+      await h.supervisor.disposeAll();
+    }
+  });
+
+  // Formal verification (SCR-533):
+  // Rule 1: For any open task with an active limit (no override), recorded() holds iff
+  //         spent.usd >= limitUsd or spent.tokens >= limitTokens, and never holds for { none: true }.
+  // Rule 2: For any positive limit, positive step, and non-negative spent, raisedLimit(limit, step, spent)
+  //         is strictly greater than limit and spent and equals limit + k * step (k >= 1).
+  it("enforces USD and token ceilings and raisedLimit progress across generated cases (property, seed 0x533002)", async () => {
+    let state = 0x533002;
+    const nextInt = (max: number) => {
+      state = (Math.imul(state, 1664525) + 1013904223) >>> 0;
+      return state % max;
+    };
+
+    // Rule 2 across 500 cases (including exact step multiples so <= vs < is always exercised).
+    for (let i = 0; i < 500; i++) {
+      const limit = 1 + nextInt(100_000_000);
+      const step = 1 + nextInt(50_000_000);
+      const spent = i % 5 === 0 ? limit + step * (1 + nextInt(4)) : nextInt(300_000_000);
+      const next = raisedLimit(limit, step, spent);
+      expect(next).toBeGreaterThan(limit);
+      expect(next).toBeGreaterThan(spent);
+      expect((next - limit) % step).toBe(0);
+      expect((next - limit) / step).toBeGreaterThanOrEqual(1);
+    }
+
+    // Rule 1 across 80 tasks with varied limits and priced/unpriced spend.
+    const h = costSetup();
+    for (let i = 0; i < 80; i++) {
+      const id = `fv-${i}`;
+      h.tasks.create({
+        id,
+        kind: "work",
+        title: `Task ${i}`,
+        prompt: "",
+        repoId: null,
+        status: "open",
+        actor: "host",
+      });
+      const mode = nextInt(4);
+      const limUsd = 10 + nextInt(90);
+      const limTok = 1_000_000 + nextInt(40_000_000);
+      const limit: CostLimit =
+        mode === 0
+          ? { none: true }
+          : mode === 1
+            ? { usd: limUsd }
+            : mode === 2
+              ? { tokens: limTok }
+              : { usd: limUsd, tokens: limTok };
+      h.store().setLimit("task", id, limit, Date.now());
+
+      const spentUsd = nextInt(120);
+      const spentTokens = nextInt(50_000_000);
+      h.usage().record({
+        taskId: id,
+        usage: {
+          cacheRead: spentTokens,
+          ...(spentUsd > 0 ? { cost: spentUsd } : {}),
+        },
+        at: Date.now(),
+      });
+      h.supervisor.costLimits.recorded(id);
+
+      const expectedUsd = "usd" in limit ? limit.usd : null;
+      const expectedTok = "none" in limit ? null : (limit.tokens ?? COST_LIMIT_DEFAULT_TOKENS);
+      const shouldHold =
+        (expectedUsd !== null && spentUsd >= expectedUsd) ||
+        (expectedTok !== null && spentTokens >= expectedTok);
+      const hold = h.store().hold(id);
+      expect(Boolean(hold)).toBe(shouldHold);
+      if (hold && expectedUsd !== null && spentUsd >= expectedUsd) {
+        expect(hold.limitTokens).toBeUndefined();
+      } else if (hold) {
+        expect(hold.limitTokens).toBe(expectedTok);
+        expect(hold.spentTokens).toBe(spentTokens);
+      }
+    }
     await h.supervisor.disposeAll();
   });
 });

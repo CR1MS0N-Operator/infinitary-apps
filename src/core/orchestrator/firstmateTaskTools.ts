@@ -1,4 +1,4 @@
-import { formatUsd } from "@shared/costLimit";
+import { limitWords } from "@shared/costLimit";
 import { standingOverride } from "@shared/holds";
 import { effectiveTaskPolicies } from "@shared/taskPolicies";
 import { cutText } from "@shared/textCut";
@@ -645,7 +645,7 @@ export function firstmateTaskTools(host: FirstmateTaskToolsHost): TaskToolsDeleg
             ? "follows its project's or the app's cost limit again"
             : "none" in limit
               ? "has no cost limit"
-              : `has a cost limit of ${formatUsd(limit.usd)}`;
+              : `has a cost limit of ${limitWords(limit)}`;
         tookEffect(record.id, `${record.key} ${words}`);
         return `${record.key} "${record.title}" now ${words}. A cost-limit hold it no longer passes is lifted and its work carries on.`;
       }),

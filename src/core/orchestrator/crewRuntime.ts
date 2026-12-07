@@ -60,7 +60,14 @@ export type SteerDelivery =
  * with the task it stands on and the card whose answer releases it.
  */
 export type LaneHold =
-  | { kind: "cost-limit"; holder: string; holderKey: string; limitUsd: number; cardId: string }
+  | {
+      kind: "cost-limit";
+      holder: string;
+      holderKey: string;
+      limitUsd: number;
+      limitTokens?: number;
+      cardId: string;
+    }
   | { kind: "move" }
   | { kind: "move-cancel" }
   | { kind: "hand-over" }

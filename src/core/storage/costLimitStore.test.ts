@@ -40,9 +40,9 @@ describe("CostLimitStore", () => {
     spend("review", 8);
     spend("review", undefined);
     spend("other", 400);
-    expect(store.familySpend("plan")).toEqual({ usd: 50.75, unpriced: 1 });
-    expect(store.familySpend("piece")).toEqual({ usd: 38.25, unpriced: 1 });
-    expect(store.familySpend("other")).toEqual({ usd: 400, unpriced: 0 });
+    expect(store.familySpend("plan")).toEqual({ usd: 50.75, unpriced: 1, tokens: 496_000 });
+    expect(store.familySpend("piece")).toEqual({ usd: 38.25, unpriced: 1, tokens: 372_000 });
+    expect(store.familySpend("other")).toEqual({ usd: 400, unpriced: 0, tokens: 124_000 });
     db.close();
   });
 
@@ -59,9 +59,9 @@ describe("CostLimitStore", () => {
         at: NOW,
       });
     turn("listed-prices");
-    expect(store.familySpend("free")).toEqual({ usd: 0, unpriced: 0 });
+    expect(store.familySpend("free")).toEqual({ usd: 0, unpriced: 0, tokens: 9_300 });
     turn();
-    expect(store.familySpend("free")).toEqual({ usd: 0, unpriced: 1 });
+    expect(store.familySpend("free")).toEqual({ usd: 0, unpriced: 1, tokens: 18_600 });
     db.close();
   });
 
@@ -121,6 +121,102 @@ describe("CostLimitStore", () => {
     expect(store.taskLimit("review")).toEqual({ limit: { usd: 100 }, taskId: "plan" });
     expect(store.taskLimit("other")).toBeUndefined();
     expect(store.taskLimit("missing")).toBeUndefined();
+    db.close();
+  });
+
+  // SCR-533: token ceiling holds and limits round-trip alongside USD limits.
+  it("persists token holds and token limits without disturbing USD-only holds", () => {
+    const { db, store } = ledger();
+    store.setLimit("task", "t-both", { usd: 50, tokens: 40_000_000 }, NOW);
+    store.setLimit("task", "t-tok", { tokens: 15_000_000 }, NOW);
+    expect(store.limitOf("task", "t-both")).toEqual({ usd: 50, tokens: 40_000_000 });
+    expect(store.limitOf("task", "t-tok")).toEqual({ tokens: 15_000_000 });
+
+    store.placeHold({
+      taskId: "t-tok",
+      limitUsd: 50,
+      spentUsd: 0,
+      limitTokens: 25_000_000,
+      spentTokens: 26_100_000,
+      at: NOW,
+    });
+    expect(store.hold("t-tok")).toEqual({
+      taskId: "t-tok",
+      limitUsd: 50,
+      spentUsd: 0,
+      limitTokens: 25_000_000,
+      spentTokens: 26_100_000,
+      at: NOW,
+    });
+    db.close();
+  });
+
+  // Formal verification (SCR-533): familySpend(taskId).tokens equals the sum of
+  // reported input + output + cache_read + cache_write across taskId and its
+  // descendants, including null categories and unpriced records, and excludes
+  // unrelated tasks.
+  it("sums reported tokens across arbitrary task families and excludes outside tasks (property, seed 0x533001)", () => {
+    let state = 0x533001;
+    const nextInt = (max: number) => {
+      state = (Math.imul(state, 1664525) + 1013904223) >>> 0;
+      return state % max;
+    };
+    const { db, store, task } = ledger();
+    const usage = new UsageStore(db);
+    for (let trial = 0; trial < 60; trial++) {
+      const prefix = `t${trial}`;
+      const count = 2 + nextInt(5);
+      const parents = new Map<string, string | undefined>();
+      const ids: string[] = [];
+      for (let i = 0; i < count; i++) {
+        const id = `${prefix}-${i}`;
+        const parentId = i > 0 && nextInt(3) > 0 ? ids[nextInt(i)] : undefined;
+        parents.set(id, parentId);
+        ids.push(id);
+        task(id, parentId);
+      }
+      const ownTokens = new Map<string, number>();
+      const events = 1 + nextInt(8);
+      for (let e = 0; e < events; e++) {
+        const id = ids[nextInt(count)] as string;
+        const input = nextInt(4) === 0 ? undefined : nextInt(500_000);
+        const output = nextInt(4) === 0 ? undefined : nextInt(50_000);
+        const cacheRead = nextInt(3) === 0 ? undefined : nextInt(2_000_000);
+        const cacheWrite = nextInt(4) === 0 ? undefined : nextInt(300_000);
+        const cost = nextInt(2) === 0 ? undefined : nextInt(100) / 10;
+        usage.record({
+          taskId: id,
+          model: { provider: "custom", id: "unpriced-model" },
+          usage: {
+            ...(input !== undefined ? { input } : {}),
+            ...(output !== undefined ? { output } : {}),
+            ...(cacheRead !== undefined ? { cacheRead } : {}),
+            ...(cacheWrite !== undefined ? { cacheWrite } : {}),
+            ...(cost !== undefined ? { cost } : {}),
+          },
+          at: NOW + e,
+        });
+        ownTokens.set(
+          id,
+          (ownTokens.get(id) ?? 0) + (input ?? 0) + (output ?? 0) + (cacheRead ?? 0) + (cacheWrite ?? 0),
+        );
+      }
+      const isDescendant = (node: string, root: string): boolean => {
+        let cur: string | undefined = node;
+        while (cur) {
+          if (cur === root) return true;
+          cur = parents.get(cur);
+        }
+        return false;
+      };
+      for (const root of ids) {
+        let expected = 0;
+        for (const id of ids) {
+          if (isDescendant(id, root)) expected += ownTokens.get(id) ?? 0;
+        }
+        expect(store.familySpend(root).tokens).toBe(expected);
+      }
+    }
     db.close();
   });
 });

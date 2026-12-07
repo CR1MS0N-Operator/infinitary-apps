@@ -17728,7 +17728,11 @@ ${events}` : prompt;
   }
   const COST_LIMIT_DEFAULT_USD = 50;
   const costLimitSchema = union([
-    strictObject({ usd: number().positive().finite() }),
+    strictObject({
+      usd: number().positive().finite(),
+      tokens: number().int().positive().finite().optional()
+    }),
+    strictObject({ tokens: number().int().positive().finite() }),
     strictObject({ none: literal(true) })
   ]);
   object({

@@ -1,4 +1,4 @@
-import { formatUsd } from "@shared/costLimit";
+import { formatUsd, tokenNoun } from "@shared/costLimit";
 import { DONE_WHYS, type DoneWhy } from "@shared/deliveryFacts";
 import { softHoldWords } from "@shared/holds";
 import { type ReasoningChoice, reasoningChoiceSchema } from "@shared/modelSlots";
@@ -605,10 +605,14 @@ export function heldSteerText(taskId: string, hold?: LaneHold): string {
   const tail = "Do not resend.";
   switch (hold?.kind) {
     case "cost-limit": {
+      const limitLabel =
+        hold.limitTokens !== undefined
+          ? `${tokenNoun(hold.limitTokens)} limit`
+          : `${formatUsd(hold.limitUsd)} cost limit`;
       const where =
         hold.holder === taskId || hold.holderKey === taskId
-          ? `Task ${taskId} passed its ${formatUsd(hold.limitUsd)} cost limit`
-          : `Task ${taskId} is under ${hold.holderKey}, which passed its ${formatUsd(hold.limitUsd)} cost limit`;
+          ? `Task ${taskId} passed its ${limitLabel}`
+          : `Task ${taskId} is under ${hold.holderKey}, which passed its ${limitLabel}`;
       return `${where}, ${kept} once the captain allows more spending on its cost limit card ${hold.cardId}. ${tail}`;
     }
     case "move":

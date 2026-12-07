@@ -3614,10 +3614,28 @@
                         "usd": {
                           "type": "number",
                           "exclusiveMinimum": 0
+                        },
+                        "tokens": {
+                          "type": "integer",
+                          "exclusiveMinimum": 0,
+                          "maximum": 9007199254740991
                         }
                       },
                       "required": [
                         "usd"
+                      ]
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "tokens": {
+                          "type": "integer",
+                          "exclusiveMinimum": 0,
+                          "maximum": 9007199254740991
+                        }
+                      },
+                      "required": [
+                        "tokens"
                       ]
                     },
                     {
@@ -5870,10 +5888,28 @@
                           "usd": {
                             "type": "number",
                             "exclusiveMinimum": 0
+                          },
+                          "tokens": {
+                            "type": "integer",
+                            "exclusiveMinimum": 0,
+                            "maximum": 9007199254740991
                           }
                         },
                         "required": [
                           "usd"
+                        ]
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "tokens": {
+                            "type": "integer",
+                            "exclusiveMinimum": 0,
+                            "maximum": 9007199254740991
+                          }
+                        },
+                        "required": [
+                          "tokens"
                         ]
                       },
                       {
@@ -8179,10 +8215,29 @@
                           "usd": {
                             "type": "number",
                             "exclusiveMinimum": 0
+                          },
+                          "tokens": {
+                            "type": "integer",
+                            "exclusiveMinimum": 0,
+                            "maximum": 9007199254740991
                           }
                         },
                         "required": [
                           "usd"
+                        ],
+                        "additionalProperties": false
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "tokens": {
+                            "type": "integer",
+                            "exclusiveMinimum": 0,
+                            "maximum": 9007199254740991
+                          }
+                        },
+                        "required": [
+                          "tokens"
                         ],
                         "additionalProperties": false
                       },
@@ -8496,10 +8551,28 @@
                       "usd": {
                         "type": "number",
                         "exclusiveMinimum": 0
+                      },
+                      "tokens": {
+                        "type": "integer",
+                        "exclusiveMinimum": 0,
+                        "maximum": 9007199254740991
                       }
                     },
                     "required": [
                       "usd"
+                    ]
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "tokens": {
+                        "type": "integer",
+                        "exclusiveMinimum": 0,
+                        "maximum": 9007199254740991
+                      }
+                    },
+                    "required": [
+                      "tokens"
                     ]
                   },
                   {
@@ -10640,10 +10713,28 @@
                       "usd": {
                         "type": "number",
                         "exclusiveMinimum": 0
+                      },
+                      "tokens": {
+                        "type": "integer",
+                        "exclusiveMinimum": 0,
+                        "maximum": 9007199254740991
                       }
                     },
                     "required": [
                       "usd"
+                    ]
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "tokens": {
+                        "type": "integer",
+                        "exclusiveMinimum": 0,
+                        "maximum": 9007199254740991
+                      }
+                    },
+                    "required": [
+                      "tokens"
                     ]
                   },
                   {
@@ -22152,10 +22243,28 @@
                       "usd": {
                         "type": "number",
                         "exclusiveMinimum": 0
+                      },
+                      "tokens": {
+                        "type": "integer",
+                        "exclusiveMinimum": 0,
+                        "maximum": 9007199254740991
                       }
                     },
                     "required": [
                       "usd"
+                    ]
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "tokens": {
+                        "type": "integer",
+                        "exclusiveMinimum": 0,
+                        "maximum": 9007199254740991
+                      }
+                    },
+                    "required": [
+                      "tokens"
                     ]
                   },
                   {
@@ -72090,10 +72199,28 @@
                       "usd": {
                         "type": "number",
                         "exclusiveMinimum": 0
+                      },
+                      "tokens": {
+                        "type": "integer",
+                        "exclusiveMinimum": 0,
+                        "maximum": 9007199254740991
                       }
                     },
                     "required": [
                       "usd"
+                    ]
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "tokens": {
+                        "type": "integer",
+                        "exclusiveMinimum": 0,
+                        "maximum": 9007199254740991
+                      }
+                    },
+                    "required": [
+                      "tokens"
                     ]
                   },
                   {
@@ -106128,10 +106255,28 @@
                   "usd": {
                     "type": "number",
                     "exclusiveMinimum": 0
+                  },
+                  "tokens": {
+                    "type": "integer",
+                    "exclusiveMinimum": 0,
+                    "maximum": 9007199254740991
                   }
                 },
                 "required": [
                   "usd"
+                ]
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "tokens": {
+                    "type": "integer",
+                    "exclusiveMinimum": 0,
+                    "maximum": 9007199254740991
+                  }
+                },
+                "required": [
+                  "tokens"
                 ]
               },
               {
@@ -106194,10 +106339,29 @@
                   "usd": {
                     "type": "number",
                     "exclusiveMinimum": 0
+                  },
+                  "tokens": {
+                    "type": "integer",
+                    "exclusiveMinimum": 0,
+                    "maximum": 9007199254740991
                   }
                 },
                 "required": [
                   "usd"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "tokens": {
+                    "type": "integer",
+                    "exclusiveMinimum": 0,
+                    "maximum": 9007199254740991
+                  }
+                },
+                "required": [
+                  "tokens"
                 ],
                 "additionalProperties": false
               },
@@ -106232,10 +106396,28 @@
                   "usd": {
                     "type": "number",
                     "exclusiveMinimum": 0
+                  },
+                  "tokens": {
+                    "type": "integer",
+                    "exclusiveMinimum": 0,
+                    "maximum": 9007199254740991
                   }
                 },
                 "required": [
                   "usd"
+                ]
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "tokens": {
+                    "type": "integer",
+                    "exclusiveMinimum": 0,
+                    "maximum": 9007199254740991
+                  }
+                },
+                "required": [
+                  "tokens"
                 ]
               },
               {
