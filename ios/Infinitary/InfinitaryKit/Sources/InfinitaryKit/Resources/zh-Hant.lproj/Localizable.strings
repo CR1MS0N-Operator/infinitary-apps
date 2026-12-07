@@ -5774,6 +5774,7 @@
 "taskWaitOn" = "正在等待 %1$@";
 "taskWaitOnUntil" = "正在等待 %1$@ · 它等到 %2$@";
 "taskWaitOnUpdate" = "正在等待 %1$@ · 它在等待應用程式更新";
+"taskWorkNotStopped" = "任務啟動的內容無法停止";
 "trayOpen" = "開啟 Infinitary";
 "trayQuit" = "結束 Infinitary";
 "uiButtonPending" = "處理中…";

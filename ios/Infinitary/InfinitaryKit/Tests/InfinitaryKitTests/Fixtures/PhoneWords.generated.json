@@ -5167,6 +5167,7 @@
   {"said":{"m":"taskWaitOn","a":{"on":"‹on›"}},"words":"Waiting on ‹on›"},
   {"said":{"m":"taskWaitOnUntil","a":{"on":"‹on›","time":"‹time›"}},"words":"Waiting on ‹on› · it waits until ‹time›"},
   {"said":{"m":"taskWaitOnUpdate","a":{"on":"‹on›"}},"words":"Waiting on ‹on› · it waits for an app update"},
+  {"said":{"m":"taskWorkNotStopped"},"words":"what the task started could not be stopped"},
   {"said":{"m":"trayOpen"},"words":"Open Infinitary"},
   {"said":{"m":"trayQuit"},"words":"Quit Infinitary"},
   {"said":{"m":"uiButtonPending"},"words":"Working..."},

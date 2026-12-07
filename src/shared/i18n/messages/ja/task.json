@@ -100,5 +100,6 @@
   "taskWaitNotStarted": "{task}(未開始)",
   "taskWaitOn": "{on} 待ち",
   "taskWaitOnUntil": "{on} 待ち · {time} まで待機",
-  "taskWaitOnUpdate": "{on} 待ち · アプリのアップデート待ち"
+  "taskWaitOnUpdate": "{on} 待ち · アプリのアップデート待ち",
+  "taskWorkNotStopped": "タスクが開始したものを停止できませんでした"
 }

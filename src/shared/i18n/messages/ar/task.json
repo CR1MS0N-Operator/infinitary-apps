@@ -110,5 +110,6 @@
   "taskWaitNotStarted": "{task} (لم تبدأ)",
   "taskWaitOn": "بانتظار {on}",
   "taskWaitOnUntil": "بانتظار {on} · الذي ينتظر حتى {time}",
-  "taskWaitOnUpdate": "بانتظار {on} · الذي ينتظر تحديث التطبيق"
+  "taskWaitOnUpdate": "بانتظار {on} · الذي ينتظر تحديث التطبيق",
+  "taskWorkNotStopped": "تعذر إيقاف ما بدأته المهمة"
 }

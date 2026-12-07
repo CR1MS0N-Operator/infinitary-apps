@@ -5774,6 +5774,7 @@
 "taskWaitOn" = "بانتظار %1$@";
 "taskWaitOnUntil" = "بانتظار %1$@ · الذي ينتظر حتى %2$@";
 "taskWaitOnUpdate" = "بانتظار %1$@ · الذي ينتظر تحديث التطبيق";
+"taskWorkNotStopped" = "تعذر إيقاف ما بدأته المهمة";
 "trayOpen" = "فتح Infinitary";
 "trayQuit" = "إنهاء Infinitary";
 "uiButtonPending" = "جارٍ العمل...";

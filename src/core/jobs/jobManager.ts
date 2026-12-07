@@ -8,6 +8,7 @@ import { appendOverflow, capWithOverflow, overflowFilePath } from "../overflow";
 import { windowsBash } from "../pi/windowsBash";
 import { processRoots } from "../placed/processRoots";
 import type { ShellGroups } from "../placed/shellGroups";
+import type { TaskScopeSeam } from "../placed/taskScopes";
 import { windowsJobs } from "../placed/windowsProcesses";
 import { hostPlatform } from "../platform";
 import type { JobRowStore } from "../session/conversationRules";
@@ -114,6 +115,13 @@ export type JobManagerOptions = {
    * the Infinitary command's door reads them; absent keeps none.
    */
   shellGroups?: Pick<ShellGroups, "add">;
+  /**
+   * The task's own memory-capped Linux scope (`docs/linux-task-scopes.md`),
+   * which its shells start in, before their first command, and which its close
+   * ends. Absent, a command runs in the app's own scope, as on macOS and
+   * Windows.
+   */
+  scopes?: TaskScopeSeam;
 };
 
 /**
@@ -158,7 +166,7 @@ export class JobManager {
    * command in it reached the app (`answering`), with a job handle
    * otherwise - and then the exit arrives through onExit when it comes.
    */
-  run(input: {
+  async run(input: {
     ownerId: string;
     command: string;
     cwd: string;
@@ -184,8 +192,14 @@ export class JobManager {
     const windows = (this.options.platform ?? hostPlatform()) === "win32";
     const gitBash = windows ? (this.options.windowsBash ?? windowsBash)() : undefined;
     if (windows && !gitBash) {
-      return Promise.resolve({ kind: "done", exitCode: 127, output: NO_GIT_BASH });
+      return { kind: "done", exitCode: 127, output: NO_GIT_BASH };
     }
+    // The task's own scope is up before the first program of its work starts,
+    // so no part of a command is ever counted against the app's own memory
+    // (docs/linux-task-scopes.md). One it could not start runs as it did
+    // before there were scopes. Without a scope to ask, the command is spawned
+    // in this same turn, which a command the app is too busy to read relies on.
+    const scoped = this.options.scopes ? await this.options.scopes.start(input.ownerId) : false;
     const sh = gitBash ?? "/bin/sh";
     const bash = gitBash ? "/usr/bin/bash" : "/bin/bash";
     const shell = ["-c", 'exec "$@" 2>&1', "sh", bash, "-c", input.command];
@@ -217,6 +231,10 @@ export class JobManager {
       stdio: ["ignore", "pipe", "pipe"],
     });
     if (child.pid) {
+      // Waited for, so the command's own shell is in its task's scope before the
+      // caller hears from it: a command that climbs at once is already counted
+      // against its own task, not the app.
+      if (scoped) await this.options.scopes?.place(input.ownerId, child.pid);
       const releaseRoot = processRoots.add(child.pid, input.ownerId);
       // Detached, the shell leads a group numbered after it, which a program
       // it starts in the background stays in after the shell ends. On

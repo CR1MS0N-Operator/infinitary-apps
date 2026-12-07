@@ -592,3 +592,53 @@ describe("a crewmate's shell from a Dock launch (the person's search path)", () 
     expect(outcome).toEqual({ kind: "done", exitCode: 0, output: "v99.0.0-planted" });
   });
 });
+
+// The approved plan for Linux task scopes, part 2: a task's shells start in the
+// task's own memory-capped scope, so a runaway command is the kernel's victim
+// instead of the whole app (docs/linux-task-scopes.md).
+describe("a task's own memory scope", () => {
+  function scopesOf(answer: boolean) {
+    const calls: string[] = [];
+    const pids: number[] = [];
+    return {
+      calls,
+      pids,
+      scopes: {
+        start: async (owner: string) => {
+          calls.push(`start ${owner}`);
+          return answer;
+        },
+        place: async (owner: string, pid: number) => {
+          calls.push(`place ${owner}`);
+          pids.push(pid);
+          return answer;
+        },
+      },
+    };
+  }
+
+  it("is up before the task's command starts, and the command joins it", async () => {
+    const { calls, pids, scopes } = scopesOf(true);
+    const db = openInMemoryDatabase();
+    const jobs = new JobManager({ db, onExit: () => undefined, scopes });
+
+    const outcome = await jobs.run({ ownerId: "INA2-93", command: "echo hello", cwd: "/tmp" });
+
+    expect(outcome).toEqual({ kind: "done", exitCode: 0, output: "hello" });
+    expect(calls).toEqual(["start INA2-93", "place INA2-93"]);
+    // The number written to the scope is the command's own, not a guess.
+    expect(pids).toHaveLength(1);
+    expect(pids[0]).toBeGreaterThan(0);
+  });
+
+  it("runs the command in the app's scope, answering as before, when none could start", async () => {
+    const { calls, scopes } = scopesOf(false);
+    const db = openInMemoryDatabase();
+    const jobs = new JobManager({ db, onExit: () => undefined, scopes });
+
+    const outcome = await jobs.run({ ownerId: "INA2-93", command: "echo hello", cwd: "/tmp" });
+
+    expect(outcome).toEqual({ kind: "done", exitCode: 0, output: "hello" });
+    expect(calls).toEqual(["start INA2-93"]);
+  });
+});

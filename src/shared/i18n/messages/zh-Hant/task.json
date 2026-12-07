@@ -100,5 +100,6 @@
   "taskWaitNotStarted": "{task}（尚未開始）",
   "taskWaitOn": "正在等待 {on}",
   "taskWaitOnUntil": "正在等待 {on} · 它等到 {time}",
-  "taskWaitOnUpdate": "正在等待 {on} · 它在等待應用程式更新"
+  "taskWaitOnUpdate": "正在等待 {on} · 它在等待應用程式更新",
+  "taskWorkNotStopped": "任務啟動的內容無法停止"
 }

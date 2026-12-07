@@ -1,4 +1,5 @@
 import { z } from "zod";
+import * as m from "./i18n/messages.generated";
 import { loadDemandSchema } from "./load";
 
 /**
@@ -124,6 +125,14 @@ export const leftoversReportSchema = z.object({
   removed: z.array(stopOutcomeSchema).optional(),
   /** How many keeps went to `handedTo` with the stops. */
   handedKeeps: z.number().int().nonnegative().optional(),
+  /**
+   * The task's own Linux memory scope at the close: it was stopped, or it
+   * could not be stopped (`docs/linux-task-scopes.md`). Absent, the task had
+   * no scope there, or the close was not on Linux. A scope that stopped is
+   * the close's ordinary work and writes no line of its own; one that could
+   * not is news.
+   */
+  scope: z.enum(["stopped", "failed"]).optional(),
 });
 export type LeftoversReport = z.infer<typeof leftoversReportSchema>;
 
@@ -138,6 +147,7 @@ export function reportsAnything(report: LeftoversReport): boolean {
     (report.handedKeeps ?? 0) > 0 ||
     (report.kept?.length ?? 0) > 0 ||
     (report.removed?.length ?? 0) > 0 ||
+    report.scope === "failed" ||
     report.holders === "unreadable"
   );
 }
@@ -206,6 +216,7 @@ export function leftoversLine(report: LeftoversReport): string {
   for (const program of report.programs) {
     parts.push(`${program.name || "a program"} (${program.pid}) ${PROGRAM_WORDS[program.outcome]}`);
   }
+  if (report.scope === "failed") parts.push(m.taskWorkNotStopped());
   if (report.holders === "unreadable") parts.push("its folders could not be checked for programs");
   // A close that only kept jobs left nothing over: its line says what keeps running.
   const onlyKept = kept.length > 0 && parts.length === kept.length;

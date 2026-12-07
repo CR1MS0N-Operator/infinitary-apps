@@ -741,6 +741,12 @@ export class ClaudeRollingSession extends ClaudeQueryCore<SessionEvent> implemen
         }
         this.stillServing(mine);
       }
+      // A coding task's own memory scope is up before its client starts, so no
+      // part of the client's memory counts against the app (docs/linux-task-scopes.md).
+      if (this.spec.builtins === "coding") {
+        await this.deps.scopes?.start(this.spec.owner);
+        this.stillServing(mine);
+      }
       const options = claudeSessionOptions({
         spec: this.spec,
         env,
@@ -749,6 +755,7 @@ export class ClaudeRollingSession extends ClaudeQueryCore<SessionEvent> implemen
         stderr: (data) => this.note((costReports?.redact(data) ?? data).trimEnd()),
         exit,
         ...(access ? { access } : {}),
+        ...(this.deps.scopes ? { scopes: this.deps.scopes } : {}),
         attachment: {
           ...(this.asked ? { model: this.asked } : {}),
           ...(this.instructions?.text ? { served: this.instructions.text } : {}),

@@ -5776,6 +5776,7 @@
 "taskWaitOn" = "%1$@ 기다리는 중";
 "taskWaitOnUntil" = "%1$@ 기다리는 중 · %2$@까지 대기";
 "taskWaitOnUpdate" = "%1$@ 기다리는 중 · 앱 업데이트 대기";
+"taskWorkNotStopped" = "작업이 시작한 것을 중지할 수 없어요";
 "trayOpen" = "Infinitary 열기";
 "trayQuit" = "Infinitary 종료";
 "uiButtonPending" = "처리 중...";

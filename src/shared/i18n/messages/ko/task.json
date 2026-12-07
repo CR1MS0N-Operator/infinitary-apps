@@ -100,5 +100,6 @@
   "taskWaitNotStarted": "{task} (시작 안 함)",
   "taskWaitOn": "{on} 기다리는 중",
   "taskWaitOnUntil": "{on} 기다리는 중 · {time}까지 대기",
-  "taskWaitOnUpdate": "{on} 기다리는 중 · 앱 업데이트 대기"
+  "taskWaitOnUpdate": "{on} 기다리는 중 · 앱 업데이트 대기",
+  "taskWorkNotStopped": "작업이 시작한 것을 중지할 수 없어요"
 }

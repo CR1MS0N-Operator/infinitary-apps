@@ -1,0 +1,17 @@
+{
+  "entries": [
+    {
+      "id": "linux-task-memory-scope",
+      "kind": "improvement",
+      "area": "tasks",
+      "title": "On Linux, a task that uses too much memory is capped on its own instead of taking the app down",
+      "body": "On Linux, each task's commands and its assistant now run in a memory group of their own, with a soft ceiling that slows them and a hard one they cannot pass. Before, every task shared the app's group, so one runaway task could push the machine into swapping and the system ended the app itself, taking every other task with it. Now the system ends that task's group instead, and a task's group ends when the task closes. Nothing changes on a Mac or a Windows PC, or on a Linux machine without the service this uses.",
+      "noPicture": "No screen changes: the app caps each task's memory on Linux without anything to see.",
+      "noDocsSite": "No docs site page tells a person to set or do anything here: the app caps each task's memory on Linux by itself.",
+      "provenance": {
+        "origin": "change"
+      }
+    }
+  ],
+  "exclusions": []
+}

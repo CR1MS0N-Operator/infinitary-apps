@@ -529,6 +529,13 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
   "src/core/placed/computerChoice.ts": {
     DIRECTIONS_BUDGET_CHARS: outside("whole directions past it are left out and counted on the question"),
   },
+  // The approved plan for Linux task scopes, part 2: one runaway task ends rather
+  // than taking the machine and every other task with it (docs/linux-task-scopes.md).
+  "src/core/placed/taskScopes.ts": {
+    MAX_SHARE: physical(
+      "on a machine of a gibibyte or less, the room the app keeps back would leave a task under half of it, so half is the ceiling there; a bigger machine's ceiling is the memory the load line admits",
+    ),
+  },
   "src/core/placed/loadLine.ts": {
     JOURNAL_MAX_BYTES: physical(
       "the oldest lines drop so the file on disk stays small; the newest half is kept",

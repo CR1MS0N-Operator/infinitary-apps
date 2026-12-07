@@ -3,6 +3,7 @@ import {
   type Options,
   SYSTEM_PROMPT_DYNAMIC_BOUNDARY,
 } from "@anthropic-ai/claude-agent-sdk";
+import type { TaskScopeSeam } from "../placed/taskScopes";
 import { hostPlatform } from "../platform";
 import { compactionNow, SESSION_COMPACTION } from "../session/compaction";
 import type { SessionCompaction, SessionSpec } from "../session/session";
@@ -176,6 +177,12 @@ type ClaudeSessionOptionsInput = {
    */
   access?: ClaudeAccessSettings;
   /**
+   * The task's own memory-capped Linux scope (`docs/linux-task-scopes.md`),
+   * which a coding session's client joins. Absent, it runs in the app's own
+   * scope, as on macOS and Windows.
+   */
+  scopes?: TaskScopeSeam;
+  /**
    * A rolling session's client attachment: the model it asks for (never
    * one the client swapped in), the captain's text served right now, and
    * whether it resumes the recorded session or starts one under the
@@ -288,7 +295,9 @@ export function claudeSessionOptions(input: ClaudeSessionOptionsInput): Options 
       // Linux.
       spawnClaudeCodeProcess: claudeClientSpawn({
         stderr: input.stderr,
-        ...(coding && hostPlatform() !== "win32" ? { owner: spec.owner } : {}),
+        ...(coding && hostPlatform() !== "win32"
+          ? { owner: spec.owner, ...(input.scopes ? { scopes: input.scopes } : {}) }
+          : {}),
         ...(input.exit ? { exit: input.exit } : {}),
       }),
       // The account's own login and nothing ambient, none of the

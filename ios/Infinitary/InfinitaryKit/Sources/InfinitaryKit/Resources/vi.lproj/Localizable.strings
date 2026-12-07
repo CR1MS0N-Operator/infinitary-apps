@@ -5774,6 +5774,7 @@
 "taskWaitOn" = "Đang chờ %1$@";
 "taskWaitOnUntil" = "Đang chờ %1$@ · chờ đến %2$@";
 "taskWaitOnUpdate" = "Đang chờ %1$@ · chờ cập nhật ứng dụng";
+"taskWorkNotStopped" = "không thể dừng những gì tác vụ đã khởi chạy";
 "trayOpen" = "Mở Infinitary";
 "trayQuit" = "Thoát Infinitary";
 "uiButtonPending" = "Đang xử lý…";

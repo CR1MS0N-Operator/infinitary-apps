@@ -19029,7 +19029,15 @@ ${events}` : prompt;
     /** How each keep's remove went at a discard, cancel or failure close, after the stops. */
     removed: array(stopOutcomeSchema).optional(),
     /** How many keeps went to `handedTo` with the stops. */
-    handedKeeps: number().int().nonnegative().optional()
+    handedKeeps: number().int().nonnegative().optional(),
+    /**
+     * The task's own Linux memory scope at the close: it was stopped, or it
+     * could not be stopped (`docs/linux-task-scopes.md`). Absent, the task had
+     * no scope there, or the close was not on Linux. A scope that stopped is
+     * the close's ordinary work and writes no line of its own; one that could
+     * not is news.
+     */
+    scope: _enum(["stopped", "failed"]).optional()
   });
   ({
     request: {

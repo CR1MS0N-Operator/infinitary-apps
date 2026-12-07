@@ -17,6 +17,7 @@ import { windowsBash } from "../pi/windowsBash";
 import { type DiskPauses, diskPausesAt } from "../placed/diskPauses";
 import { endHolder, findFolderHolders, type HolderOptions } from "../placed/folderHolders";
 import { processRoots } from "../placed/processRoots";
+import type { ScopeEnd, TaskScopes } from "../placed/taskScopes";
 import { hostPlatform } from "../platform";
 import { removeAll } from "../removeWhole";
 import type { TaskRecord } from "../storage/taskRecords";
@@ -55,6 +56,12 @@ export type LeftoverSweep = {
   stopTimeMs?: number;
   graceMs?: number;
   endDiskPauses?: () => Promise<ProgramOutcome[]>;
+  /**
+   * Ends the task's own Linux memory scope (`docs/linux-task-scopes.md`),
+   * after its stops and keeps and before its folders are read for holders, so
+   * what the scope still held ends with it. Absent, the task had none.
+   */
+  endScope?: () => Promise<ScopeEnd>;
 };
 
 /** Ends a program and every program under it on Windows, by force; `fallback` where taskkill cannot start. */
@@ -179,6 +186,10 @@ export async function sweepLeftovers(input: LeftoverSweep): Promise<LeftoversRep
     ...(removes.length > 0 ? { removed: removes.map((entry) => entry.outcome) } : {}),
   };
   const unfinished = [...ran, ...removes];
+  // The task's own scope ends here: what it still held ends with it, before the
+  // folders are read for the programs that hold them.
+  const scope = await input.endScope?.();
+  const scopeReport = scope && scope !== "none" ? { scope } : {};
   // Its folders go either way, so what still holds them ends (the captain's
   // answer on the review of INF-3447's piece 1).
   const reading = await findFolderHolders(
@@ -193,6 +204,7 @@ export async function sweepLeftovers(input: LeftoverSweep): Promise<LeftoversRep
       holders: reading.status,
       ...handedTo,
       ...keepsReport,
+      ...scopeReport,
       ...(keptInFile ? { keptInFile } : {}),
     };
   }
@@ -215,6 +227,7 @@ export async function sweepLeftovers(input: LeftoverSweep): Promise<LeftoversRep
     holders: "checked",
     ...handedTo,
     ...keepsReport,
+    ...scopeReport,
     ...(keptInFile ? { keptInFile } : {}),
   };
 }
@@ -248,7 +261,12 @@ export type PlacedTasksPart = {
  */
 export function placedLeftovers(
   tasks: PlacedTasksPart,
-  timing: { stopTimeMs?: number; graceMs?: number; pauses?: DiskPauses } = {},
+  timing: {
+    stopTimeMs?: number;
+    graceMs?: number;
+    pauses?: DiskPauses;
+    scopes?: Pick<TaskScopes, "end">;
+  } = {},
 ): (
   task: string,
   close: {
@@ -266,6 +284,9 @@ export function placedLeftovers(
         : {}),
       folders: [folders.work, folders.temp],
       ...(keeps ? { keeps } : {}),
+      ...(timing.scopes
+        ? { endScope: () => timing.scopes?.end(task) ?? Promise.resolve("none") }
+        : {}),
       ...(carriedTo
         ? { handTo: { folder: tasks.folders(carriedTo.task).root, key: carriedTo.key } }
         : {}),
@@ -319,6 +340,8 @@ export type LeftoverProgramsOptions = {
   /** The home's record of the jobs closes kept running; at `<userData>/kept` when absent. */
   keptJobs?: KeptJobs;
   pauses?: DiskPauses;
+  /** The task scopes this run made, which its closes end (`docs/linux-task-scopes.md`). */
+  scopes?: Pick<TaskScopes, "end">;
   tasks: TasksPart;
   stopTimeMs?: number;
   graceMs?: number;
@@ -443,6 +466,9 @@ export class LeftoverPrograms {
       folders,
       ...(handTo ? { handTo } : {}),
       keeps: keepsAtClose(record.closedReason),
+      ...(this.options.scopes
+        ? { endScope: () => this.options.scopes?.end(taskId) ?? Promise.resolve("none") }
+        : {}),
       holders: {
         ...(record.startedAt !== null ? { startedAt: record.startedAt } : {}),
         ownedElsewhere: ownedByOtherTask(taskId, (owner) => {
@@ -470,10 +496,12 @@ export function leftoverProgramsAt(
   crewmatesDir: string,
   keptJobs: KeptJobs,
   tasks: LeftoverProgramsOptions["tasks"],
+  scopes?: Pick<TaskScopes, "end">,
 ): LeftoverPrograms {
   return new LeftoverPrograms({
     crewmatesDir,
     keptJobs,
+    ...(scopes ? { scopes } : {}),
     pauses: diskPausesAt(dirname(crewmatesDir)),
     tasks,
     log: (line) => console.warn(`[leftovers] ${line}`),

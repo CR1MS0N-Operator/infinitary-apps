@@ -104,5 +104,6 @@
   "taskWaitNotStarted": "{task} (non démarrée)",
   "taskWaitOn": "Attend {on}",
   "taskWaitOnUntil": "Attend {on} · qui attend jusqu’à {time}",
-  "taskWaitOnUpdate": "Attend {on} · qui attend une mise à jour de l’app"
+  "taskWaitOnUpdate": "Attend {on} · qui attend une mise à jour de l’app",
+  "taskWorkNotStopped": "ce que la tâche a lancé n’a pas pu être arrêté"
 }

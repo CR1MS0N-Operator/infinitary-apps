@@ -5774,6 +5774,7 @@
 "taskWaitOn" = "Waiting on %1$@";
 "taskWaitOnUntil" = "Waiting on %1$@ · it waits until %2$@";
 "taskWaitOnUpdate" = "Waiting on %1$@ · it waits for an app update";
+"taskWorkNotStopped" = "what the task started could not be stopped";
 "trayOpen" = "Open Infinitary";
 "trayQuit" = "Quit Infinitary";
 "uiButtonPending" = "Working...";

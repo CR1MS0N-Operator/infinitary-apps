@@ -28,6 +28,7 @@ import type { AccountVault } from "../pi/accountVault";
 import type { MediaProbe, TypefaceProbe } from "../pi/cardImages";
 import { createPiSessionFactory } from "../pi/sessionFactory";
 import { diskPausesAt } from "../placed/diskPauses";
+import { taskScopesAt } from "../placed/taskScopes";
 import { type AccountPool, AccountSelector } from "../routing/accountRouter";
 import type { SessionBinding } from "../session/session";
 import { placedLeftovers } from "../tasks/leftoverPrograms";
@@ -312,6 +313,9 @@ export async function startConversations(options: {
   });
   copies.sweep();
   const tasks = new PlacedTasks(options.dataDir, copies.worktreesDir);
+  // On Linux, each task's shells and client start in that task's own
+  // memory-capped scope, which its close ends (docs/linux-task-scopes.md).
+  const taskScopes = taskScopesAt();
   let host: SessionHost | undefined;
   const jobs = new JobManager({
     // Each job's row in its task's folder, so the next start can tell the
@@ -323,6 +327,7 @@ export async function startConversations(options: {
     // Below the UI on the home's own Mac, where its window draws the
     // character; on a separate Mac, at the run's own priority.
     belowUi: options.belowUi,
+    scopes: taskScopes,
   });
   // Each task's own browser, here beside its shell (docs/task-browser.md,
   // "On another computer"); with no channel, no crewmate here has one.
@@ -389,6 +394,7 @@ export async function startConversations(options: {
       }),
       claude: createClaudeSessionFactory({
         configDir: defaultClaudeConfigDir(),
+        scopes: taskScopes,
         configDirOf: claudeFolders.folderOf,
         loginFolders: claudeFolders.all,
         clock: ticker,
@@ -464,7 +470,10 @@ export async function startConversations(options: {
     claudeConfigDirs: claudeFolders.all,
     // What a closed task left running here stops before its folders go
     // (docs/leftover-programs.md, "On a computer that runs work").
-    leftovers: placedLeftovers(tasks, { pauses: diskPausesAt(options.dataDir) }),
+    leftovers: placedLeftovers(tasks, {
+      pauses: diskPausesAt(options.dataDir),
+      scopes: taskScopes,
+    }),
     ...(options.leftBehind ? { closing: options.leftBehind.sweep.bind(options.leftBehind) } : {}),
     log,
   });

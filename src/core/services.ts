@@ -77,6 +77,7 @@ import { startHomePlacedSessions } from "./placed/homePlacedSessions";
 import { accountKey } from "./placed/placedAccounts";
 import type { PlacedBrowsers } from "./placed/placedBrowsers";
 import { shellGroupsOf } from "./placed/shellGroups";
+import { taskScopesAt } from "./placed/taskScopes";
 import { startHomePlugins } from "./plugins/homePlugins";
 import { createMediatedFetch } from "./plugins/mediatedFetch";
 import { PluginRecords } from "./plugins/pluginRecords";
@@ -448,12 +449,16 @@ export async function createServices(
     log: (line) => console.warn(`[jobs] ${line}`),
   });
   const shellGroups = shellGroupsOf(tasks);
+  // On Linux, each task's shells and client run in that task's own memory-capped
+  // scope, which its close ends (docs/linux-task-scopes.md).
+  const taskScopes = taskScopesAt();
   const jobs = new JobManager({
     rows: jobRows,
     onExit: (exit) => jobEnds.exited(exit),
     now: ticker.now,
     onChange: () => scheduleWorkPresentation("jobs"),
     shellGroups,
+    scopes: taskScopes,
   });
   // A refresh can un-bench a quota-benched Firstmate; wired after creation.
   let onQuotaRefreshed: () => void = () => {};
@@ -539,6 +544,7 @@ export async function createServices(
     onLimitRefused: (accountId) => homeQuota.limitRefused(accountId),
     noteCutOff,
     addBypassCard: () => supervisor.cards.hostCards.addClaudeBypassCard(),
+    scopes: taskScopes,
   });
   // A clean copy `pnpm dev`'s starter started names its commit (docs/alpha.md, "Updates from source").
   const starterDir = host.app.packaged ? undefined : settingFrom(process.env, DEV_STARTER_SETTING);
@@ -846,7 +852,12 @@ export async function createServices(
   });
   // What a closed task left running on this Mac stops at its close, before
   // its working copy and temporary folder go (docs/leftover-programs.md).
-  const leftoverPrograms = leftoverProgramsAt(paths.crewmatesDir, placed.keptJobs, tasks);
+  const leftoverPrograms = leftoverProgramsAt(
+    paths.crewmatesDir,
+    placed.keptJobs,
+    tasks,
+    taskScopes,
+  );
   const leftBehind = leftoverPrograms.leftBehind(() => loadLine.snapshot().runs);
   // Where the captain's input comes from, for a crewmate's card that needs
   // them at a named computer (docs/devices.md, "Where the captain is").

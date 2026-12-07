@@ -104,5 +104,6 @@
   "taskWaitNotStarted": "{task} (sin iniciar)",
   "taskWaitOn": "Esperando a {on}",
   "taskWaitOnUntil": "Esperando a {on} · espera hasta {time}",
-  "taskWaitOnUpdate": "Esperando a {on} · espera una actualización de la app"
+  "taskWaitOnUpdate": "Esperando a {on} · espera una actualización de la app",
+  "taskWorkNotStopped": "no se pudo detener lo que inició la tarea"
 }

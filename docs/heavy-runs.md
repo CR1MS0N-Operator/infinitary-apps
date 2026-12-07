@@ -78,6 +78,7 @@ The observation's age starts before sampling and must remain within the existing
 Missing or stale readings admit nothing.
 The shared `resourceCapacity` owner retains the existing placement margins: 80 percent of observed idle processor capacity, and available memory minus the greater of 512 MiB or 10 percent of installed memory.
 With no admitted run, the first waiting request starts when its memory declaration is at most installed memory less that same memory margin, regardless of processor load or today's available memory (INF-1685 and INF-2165, direction A).
+On Linux, the run stays inside its task's own memory scope, whose hard ceiling is installed memory less that same margin, so a run the line admits fits inside it (`docs/linux-task-scopes.md`).
 It still needs a fresh reading with a memory figure and normal pressure.
 A claim that declares more memory than that, read from a fresh reading, can never start, so the line refuses it at once with words naming the most it may declare in MiB, unless a recorded override passes its task (INF-6381).
 A waiting run that can never fit, such as one saved before this rule or claimed without a fresh reading, leaves the line at the next fresh reading, and its next claim is refused.

@@ -102,5 +102,6 @@
   "taskWaitNotStarted": "{task} (nicht gestartet)",
   "taskWaitOn": "Wartet auf {on}",
   "taskWaitOnUntil": "Wartet auf {on} · das wartet bis {time}",
-  "taskWaitOnUpdate": "Wartet auf {on} · das wartet auf ein App-Update"
+  "taskWaitOnUpdate": "Wartet auf {on} · das wartet auf ein App-Update",
+  "taskWorkNotStopped": "was die Aufgabe gestartet hat, konnte nicht gestoppt werden"
 }

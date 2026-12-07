@@ -1,6 +1,7 @@
 import { type ChildProcess, spawn } from "node:child_process";
 import type { Options } from "@anthropic-ai/claude-agent-sdk";
 import { processRoots } from "../placed/processRoots";
+import type { TaskScopeSeam } from "../placed/taskScopes";
 
 /**
  * The Claude client a session's query runs, spawned by the app through the
@@ -44,12 +45,14 @@ export class ClaudeClientExit {
  * abort signal the SDK names, unchanged, on piped streams without a terminal.
  * The client's stderr goes to the host log. With an owner, the client's PID
  * is that task's process root until it exits (docs/helper.md, "Running
- * tasks' resource use").
+ * tasks' resource use"), and on Linux it joins the task's own memory-capped
+ * scope (docs/linux-task-scopes.md).
  */
 export function claudeClientSpawn(input: {
   stderr?: (data: string) => void;
   owner?: string;
   exit?: ClaudeClientExit;
+  scopes?: TaskScopeSeam;
 }): NonNullable<Options["spawnClaudeCodeProcess"]> {
   return (options) => {
     const child = spawn(options.command, options.args, {
@@ -64,6 +67,8 @@ export function claudeClientSpawn(input: {
     if (input.owner !== undefined && child.pid) {
       const release = processRoots.add(child.pid, input.owner, true);
       child.once("exit", release);
+      // The client is a task's work: it runs capped beside the task's shells.
+      if (input.scopes) void input.scopes.place(input.owner, child.pid);
     }
     child.stderr.setEncoding("utf8");
     child.stderr.on("data", (data: string) => input.stderr?.(data));

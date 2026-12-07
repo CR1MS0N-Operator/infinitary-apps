@@ -102,5 +102,6 @@
   "taskWaitNotStarted": "{task} (not started)",
   "taskWaitOn": "Waiting on {on}",
   "taskWaitOnUntil": "Waiting on {on} · it waits until {time}",
-  "taskWaitOnUpdate": "Waiting on {on} · it waits for an app update"
+  "taskWaitOnUpdate": "Waiting on {on} · it waits for an app update",
+  "taskWorkNotStopped": "what the task started could not be stopped"
 }

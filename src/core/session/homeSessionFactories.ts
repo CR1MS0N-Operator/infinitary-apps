@@ -9,6 +9,7 @@ import type { JobManager } from "../jobs/jobManager";
 import type { AccountStore } from "../models/accountStore";
 import type { AppPaths } from "../paths";
 import { createPiSessionFactory } from "../pi/sessionFactory";
+import type { TaskScopeSeam } from "../placed/taskScopes";
 import { claudeStoreDirOf } from "../quota/homeQuota";
 import { BoundsWatcher, type SessionClock } from "./bounds";
 import type { SessionFactories } from "./session";
@@ -38,6 +39,7 @@ export function startHomeSessionFactories({
   onLimitRefused,
   noteCutOff,
   addBypassCard,
+  scopes,
 }: {
   paths: Pick<AppPaths, "piAgentDir" | "firstmateAntigravityDir">;
   version: string;
@@ -55,6 +57,8 @@ export function startHomeSessionFactories({
   noteCutOff: (accountId: string, cutOff: CutOff) => void;
   /** Late-bound: the crew whose stack holds the card is built after the factories. */
   addBypassCard: () => void;
+  /** Each task's own memory-capped Linux scope, which a coding session's client joins. */
+  scopes?: TaskScopeSeam;
 }): SessionFactories {
   const bounds = new BoundsWatcher(clock);
   return {
@@ -83,6 +87,7 @@ export function startHomeSessionFactories({
         onBypassWithheld: addBypassCard,
         log: (line) => console.warn(`[claude-session] ${line}`),
         accessSettings: async () => accessFlagSettings(await readClaudeAccess()),
+        ...(scopes ? { scopes } : {}),
         ...claudeReportingDeps(),
       }),
     ),

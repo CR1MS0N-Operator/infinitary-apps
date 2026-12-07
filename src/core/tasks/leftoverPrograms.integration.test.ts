@@ -9,7 +9,12 @@ import {
 } from "node:fs";
 import { join } from "node:path";
 import { promisify } from "node:util";
-import { LEFTOVERS_DATA_KEY, leftoversOf } from "@shared/leftoverPrograms";
+import {
+  LEFTOVERS_DATA_KEY,
+  leftoversLine,
+  leftoversOf,
+  reportsAnything,
+} from "@shared/leftoverPrograms";
 import { describe, expect, it, vi } from "vitest";
 import { fakeCrewmate, intentOf, setup } from "../../../tests/helpers/crewHarness";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
@@ -18,7 +23,12 @@ import { readProcesses } from "../placed/processResources";
 import { processRoots } from "../placed/processRoots";
 import type { TaskRecord } from "../storage/taskRecords";
 import { KEPT_INDEX_DIR, KEPT_LEFTOVERS_FILE, keepLeftovers } from "./leftBehind";
-import { LeftoverPrograms, leftBehindHere, placedLeftovers } from "./leftoverPrograms";
+import {
+  LeftoverPrograms,
+  leftBehindHere,
+  placedLeftovers,
+  sweepLeftovers,
+} from "./leftoverPrograms";
 import { legacyStateOf } from "./seedTask";
 import { readStops, taskStopsCommand } from "./taskStops";
 import { TEMP_DIR_NAME } from "./taskTemp";
@@ -770,5 +780,35 @@ describe("a job the captain asked to keep", () => {
     } finally {
       killAll(pids);
     }
+  });
+});
+
+// The approved plan for Linux task scopes, part 2: the close gains a Linux step
+// that ends the task's own memory-capped scope (docs/linux-task-scopes.md).
+describe("a task's own memory scope at its close", () => {
+  it("ends the scope, and tells a scope it could not end but not one that stopped", async () => {
+    const folder = scratchDir("infinitary-leftovers-scope-");
+
+    const stopped = await sweepLeftovers({
+      taskFolder: folder,
+      folders: [],
+      endScope: async () => "stopped",
+    });
+    // A scope that stopped is the close's ordinary work.
+    expect(stopped.scope).toBe("stopped");
+    expect(reportsAnything(stopped)).toBe(false);
+
+    const failed = await sweepLeftovers({
+      taskFolder: folder,
+      folders: [],
+      endScope: async () => "failed",
+    });
+    expect(reportsAnything(failed)).toBe(true);
+    expect(leftoversLine(failed)).toContain("what the task started could not be stopped");
+
+    // A task that never had one writes nothing about a scope.
+    const none = await sweepLeftovers({ taskFolder: folder, folders: [] });
+    expect(none.scope).toBeUndefined();
+    expect(reportsAnything(none)).toBe(false);
   });
 });

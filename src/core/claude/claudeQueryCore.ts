@@ -1,5 +1,6 @@
 import type { Options, Query, SDKUserMessage } from "@anthropic-ai/claude-agent-sdk";
 import type { FmEvent } from "@shared/events";
+import type { TaskScopeSeam } from "../placed/taskScopes";
 import type { SessionClock } from "../session/bounds";
 import type { ControlProfile, SessionImage } from "../session/session";
 import { bareToolName } from "../storage/sessionReader";
@@ -133,6 +134,12 @@ export type ClaudeSessionDeps = {
    */
   accessSettings?: () => Promise<ClaudeAccessSettings>;
   resolveWorkSettings?: ResolveClaudeSettings;
+  /**
+   * The task's own memory-capped Linux scope (`docs/linux-task-scopes.md`),
+   * which a coding session's client joins. Absent, it runs in the app's own
+   * scope, as on macOS and Windows.
+   */
+  scopes?: TaskScopeSeam;
 };
 
 export function configDirFor(deps: ClaudeSessionDeps, accountId: string): string {

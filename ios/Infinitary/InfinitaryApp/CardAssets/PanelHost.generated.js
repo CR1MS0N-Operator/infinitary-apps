@@ -156056,6 +156056,35 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Waiting on ${on} · it waits for an app update`;
   }
+  function taskWorkNotStopped() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تعذر إيقاف ما بدأته المهمة`;
+      case "de":
+        return `was die Aufgabe gestartet hat, konnte nicht gestoppt werden`;
+      case "es":
+        return `no se pudo detener lo que inició la tarea`;
+      case "fr":
+        return `ce que la tâche a lancé n’a pas pu être arrêté`;
+      case "ja":
+        return `タスクが開始したものを停止できませんでした`;
+      case "ko":
+        return `작업이 시작한 것을 중지할 수 없어요`;
+      case "pt-BR":
+        return `o que a tarefa iniciou não pôde ser parado`;
+      case "vi":
+        return `không thể dừng những gì tác vụ đã khởi chạy`;
+      case "zh-Hans":
+        return `任务启动的内容无法停止`;
+      case "zh-Hant":
+        return `任務啟動的內容無法停止`;
+      case "en-XA":
+        return `[ŵĥáţ ţĥé ţášķ šţáŕţéð çöûļð ñöţ ƀé šţöþþéð ~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮what the task started could not be stopped‬`;
+    }
+    return `what the task started could not be stopped`;
+  }
   function trayOpen() {
     switch (currentLanguage()) {
       case "ar":
@@ -169813,6 +169842,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     taskWaitOn,
     taskWaitOnUntil,
     taskWaitOnUpdate,
+    taskWorkNotStopped,
     trayOpen,
     trayQuit,
     uiButtonPending,
@@ -174843,6 +174873,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "taskWaitOn": ["on"],
     "taskWaitOnUntil": ["on", "time"],
     "taskWaitOnUpdate": ["on"],
+    "taskWorkNotStopped": [],
     "trayOpen": [],
     "trayQuit": [],
     "uiButtonPending": [],
@@ -186001,7 +186032,15 @@ ${FRAME_KEYBOARD_SCRIPT}
     /** How each keep's remove went at a discard, cancel or failure close, after the stops. */
     removed: array(stopOutcomeSchema).optional(),
     /** How many keeps went to `handedTo` with the stops. */
-    handedKeeps: number().int().nonnegative().optional()
+    handedKeeps: number().int().nonnegative().optional(),
+    /**
+     * The task's own Linux memory scope at the close: it was stopped, or it
+     * could not be stopped (`docs/linux-task-scopes.md`). Absent, the task had
+     * no scope there, or the close was not on Linux. A scope that stopped is
+     * the close's ordinary work and writes no line of its own; one that could
+     * not is news.
+     */
+    scope: _enum(["stopped", "failed"]).optional()
   });
   ({
     request: {

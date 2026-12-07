@@ -100,5 +100,6 @@
   "taskWaitNotStarted": "{task} (chưa khởi chạy)",
   "taskWaitOn": "Đang chờ {on}",
   "taskWaitOnUntil": "Đang chờ {on} · chờ đến {time}",
-  "taskWaitOnUpdate": "Đang chờ {on} · chờ cập nhật ứng dụng"
+  "taskWaitOnUpdate": "Đang chờ {on} · chờ cập nhật ứng dụng",
+  "taskWorkNotStopped": "không thể dừng những gì tác vụ đã khởi chạy"
 }
