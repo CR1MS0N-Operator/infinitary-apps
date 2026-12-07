@@ -23,7 +23,7 @@ const codex: AccountModels = {
   accountLabel: "personal",
   providerId: "openai-codex",
   models: [
-    { provider: "openai-codex", id: "gpt-6-astra" },
+    { provider: "openai-codex", id: "gpt-6.2-astra" },
     { provider: "openai-codex", id: "gpt-6.1-sol" },
     { provider: "openai-codex", id: "gpt-6.1-terra" },
     { provider: "openai-codex", id: "gpt-6-sol" },
@@ -139,7 +139,7 @@ describe("ModelSlots.reconcile - first activation only", () => {
   it("seeds a new account from its provider's starter rows, and only those rows", () => {
     const { slots } = build([codex, grok]);
     expect(slots.reconcile()).toEqual([]);
-    expect(slots.slotsOf({ provider: "openai-codex", id: "gpt-6-astra" })).toEqual(["premium"]);
+    expect(slots.slotsOf({ provider: "openai-codex", id: "gpt-6.2-astra" })).toEqual(["premium"]);
     // GPT-6.1 Terra replaces Sol in medium (captain, 2026-11-02: "it should
     // replace 6.1 sol in the default medium bucket").
     expect(slots.slotsOf({ provider: "openai-codex", id: "gpt-6.1-sol" })).toEqual(["high"]);
@@ -148,6 +148,38 @@ describe("ModelSlots.reconcile - first activation only", () => {
     expect(slots.slotsOf({ provider: "openai-codex", id: "gpt-6-luna" })).toEqual(["low"]);
     expect(slots.slotsOf({ provider: "openai-codex", id: "gemini-3.6-flash" })).toEqual([]);
     expect(slots.slotsOf({ provider: "xai", id: "grok-4.7" })).toEqual(["medium"]);
+  });
+
+  // INA2-113: Codex's premium row moved to GPT-6.2 Astra and Kimi Code gained
+  // K3.1 Pro in premium. Seeding starts a model this install has not seen, so a
+  // saved premium on the older row stays where it was and the new row joins it.
+  it("moves no saved level when a premium starter names a newer generation", () => {
+    const kimi: AccountModels = {
+      accountId: "acct-kimi",
+      accountLabel: "personal",
+      providerId: "kimi-coding",
+      models: [
+        { provider: "kimi-coding", id: "k3" },
+        { provider: "kimi-coding", id: "k3.1-pro" },
+        { provider: "kimi-coding", id: "kimi-for-coding" },
+      ],
+    };
+    const { slots, settings } = build([codex, kimi]);
+    settings.setModelSlots({
+      version: 1,
+      assignments: {
+        "openai-codex/gpt-6-astra": ["premium"],
+        "openai-codex/gpt-6.1-sol": ["high", "low"],
+        "kimi-coding/k3": ["high"],
+      },
+      seen: ["openai-codex/gpt-6-astra", "openai-codex/gpt-6.1-sol", "kimi-coding/k3"],
+    });
+    slots.reconcile();
+    expect(slots.slotsOf({ provider: "openai-codex", id: "gpt-6-astra" })).toEqual(["premium"]);
+    expect(slots.slotsOf({ provider: "openai-codex", id: "gpt-6.1-sol" })).toEqual(["high", "low"]);
+    expect(slots.slotsOf({ provider: "kimi-coding", id: "k3" })).toEqual(["high"]);
+    expect(slots.slotsOf({ provider: "openai-codex", id: "gpt-6.2-astra" })).toEqual(["premium"]);
+    expect(slots.slotsOf({ provider: "kimi-coding", id: "k3.1-pro" })).toEqual(["premium"]);
   });
 
   // The captain's words on INF-9032: "hydrogen on simple, neon on normal,
@@ -272,15 +304,15 @@ describe("ModelSlots.reconcile - first activation only", () => {
   it("places a mapped newcomer and names the slot in the notice", () => {
     const partial: AccountModels = {
       ...codex,
-      models: codex.models.filter((model) => model.id !== "gpt-6-astra"),
+      models: codex.models.filter((model) => model.id !== "gpt-6.2-astra"),
     };
     const { slots, setAccounts } = build([partial]);
     slots.reconcile();
     setAccounts([codex]);
     expect(slots.reconcile()).toEqual([
-      { providerId: "openai-codex", id: "gpt-6-astra", slots: ["premium"] },
+      { providerId: "openai-codex", id: "gpt-6.2-astra", slots: ["premium"] },
     ]);
-    expect(slots.slotsOf({ provider: "openai-codex", id: "gpt-6-astra" })).toEqual(["premium"]);
+    expect(slots.slotsOf({ provider: "openai-codex", id: "gpt-6.2-astra" })).toEqual(["premium"]);
   });
 
   it("never overwrites a user's existing choice, including off", () => {
@@ -517,7 +549,7 @@ describe("ModelSlots.reset - both grains", () => {
     expect(slots.slotsOf({ provider: "openai-codex", id: "gpt-6.1-terra" })).toEqual(["medium"]);
     expect(slots.slotsOf({ provider: "xai", id: "grok-4.7" })).toEqual(["medium"]);
     expect(slots.slotsOf({ provider: "openai-codex", id: "gemini-3.6-flash" })).toEqual([]);
-    expect(slots.slotsOf({ provider: "openai-codex", id: "gpt-6-astra" })).toEqual(["premium"]);
+    expect(slots.slotsOf({ provider: "openai-codex", id: "gpt-6.2-astra" })).toEqual(["premium"]);
     expect(settings.getModelSlots().seen).toEqual(seenBefore);
   });
 });
@@ -545,7 +577,7 @@ describe("ModelSlots.routable - the fallback ladder", () => {
     slots.reconcile();
     slots.setSlotMembership("openai-codex/gpt-6.1-sol", "high", false);
     slots.setSlotMembership("openai-codex/gpt-6.1-terra", "medium", false);
-    slots.setSlotMembership("openai-codex/gpt-6-astra", "premium", false);
+    slots.setSlotMembership("openai-codex/gpt-6.2-astra", "premium", false);
     slots.setSlotMembership("openai-codex/gpt-6-luna", "low", false);
     const routable = slots.routable(available);
     expect(routable.models).toEqual([
@@ -611,7 +643,7 @@ describe("ModelSlots.view", () => {
     generatedAt: "now",
     models: [
       { provider: "codex", id: "gpt-6.1-sol", label: "GPT-6.1 Sol" },
-      { provider: "codex", id: "gpt-6-astra", label: "GPT-6 Astra" },
+      { provider: "codex", id: "gpt-6.2-astra", label: "GPT-6.2 Astra" },
     ],
   };
 
@@ -626,7 +658,7 @@ describe("ModelSlots.view", () => {
     expect(sol[0]?.slots).toEqual(["high"]);
     const terra = view.models.find((model) => model.id === "gpt-6.1-terra");
     expect(terra?.slots).toEqual(["medium"]);
-    const astra = view.models.find((model) => model.id === "gpt-6-astra");
+    const astra = view.models.find((model) => model.id === "gpt-6.2-astra");
     expect(astra?.slots).toEqual(["premium"]);
     const flash = view.models.find((model) => model.id === "gemini-3.6-flash");
     expect(flash?.slots).toEqual([]);
@@ -642,12 +674,11 @@ describe("ModelSlots.view", () => {
     const { slots } = build([codex, grokLine], catalog);
     slots.reconcile();
     expect(slots.view().models.map((model) => `${model.provider}/${model.id}`)).toEqual([
-      // Codex: the 6.1 generation leads in tier order (high, medium); the
-      // older 6 variants follow in tier order (premium, low), then the
-      // gemini family.
+      // Codex: the 6.2 generation leads, then 6.1 in tier order (high,
+      // medium), the older 6 variant (low), then the gemini family.
+      "openai-codex/gpt-6.2-astra",
       "openai-codex/gpt-6.1-sol",
       "openai-codex/gpt-6.1-terra",
-      "openai-codex/gpt-6-astra",
       "openai-codex/gpt-6-luna",
       "openai-codex/gemini-3.6-flash",
       // Grok: provider labels sort A-Z. Grok 4.7 is the grok family's row

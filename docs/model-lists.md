@@ -32,7 +32,7 @@ Families are data, beside `STARTER_SLOTS` in `src/shared/modelSlots.ts`:
 - **`TRACKED_FAMILIES`**
   - Claude, Codex, Grok, Copilot and OpenCode Go track `"every"` family.
     They serve a handful of families, and a new one there is news.
-  - Kimi Code lists `k3` and `kimi-for-coding` only, its two starters (captain, 2026-10-19: "k3 high, kimi-for-coding medium only"); `k3-256k` and the highspeed row stay reachable by name.
+  - Kimi Code lists `k3.1-pro`, `k3` and `kimi-for-coding` only, its three starters (captain, 2026-10-19: "k3 high, kimi-for-coding medium only", and Kimi K3.1 Pro premium, the expensive row the captain named); `k3-256k` and the highspeed rows stay reachable by name.
   - OpenRouter's rows are its own `~vendor/family-latest` aliases for Infinitary's families.
   - A provider outside the table - the person's own `models.json` providers - lists everything.
 - **"Newest"** is the version rule `newerId` routes by (the line is the id's prefix and suffix around the version).
@@ -68,10 +68,13 @@ Changing the starting levels is a commit to that file in the tap; a development 
 | OpenRouter | Pi's catalog | - |
 
 Claude ships Haiku 5.5 (`claude-haiku-5-5`) as its low starter; Sonnet 5.5 remains medium, Opus 5.5 high and Fable 5.2 premium.
-Copilot's starters are the same Claude rows as Copilot serves them - Fable 5.1 premium, Opus 5.5 high, Sonnet 5.5 medium - with no low row: the captain left out Haiku 4.5 (INF-560).
-Copilot's Fable 5.1 is in `HELD_BACK`: Pi 1.8.0 bundles Fable 5.2 there, which lists in no level, and moving the premium starter to it is a captain call.
+Copilot's starters are the same Claude rows as Copilot serves them - Fable 5.2 premium, Opus 5.5 high, Sonnet 5.5 medium - with no low row: the captain left out Haiku 4.5 (INF-560).
+Kimi Code's starters are Kimi K3.1 Pro premium, Kimi K3 high and Kimi for Coding medium.
+OpenRouter's one starter is Amazon Ergo 1.0 (`amazon/ergo-1.0`) at premium: the Bedrock adapter lists Claude ids only, so the Amazon provider never serves Ergo, and premium keeps crew work from picking a model the captain is still testing.
 OpenCode Go's starters (INF-6873) are Kimi K3 high, Grok 4.7 medium, and GPT-6 Luna and Claude Haiku 5.5 low, with nothing in premium; its other families get a row in no level, by the listing rule above.
-Codex's GPT-6.1 Sol (high) and GPT-6 Astra (premium) are in `HELD_BACK` for the same reason: Pi 1.8.0 bundles GPT-6.2 Sol and Astra for Codex, which list in no level.
+Codex's GPT-6.1 Sol (high) is in `HELD_BACK`: Pi 1.8.0 bundles GPT-6.2 Sol for Codex, which lists in no level.
+GPT-6.2 Astra takes Codex's premium row, the generation Pi 1.8.0 bundles for it.
+An install that placed GPT-6 Astra or Copilot's Fable 5.1 in premium keeps that placement: seeding only ever starts an unseen model at its starter level.
 Moving any of these starters is a captain call, through the served starter list or a release.
 Antigravity's starters (captain, INF-9032: "hydrogen on simple, neon on normal, carbon on hard") are Gemini 4 Hydrogen low, Gemini 4 Neon medium and Gemini 4 Carbon high; Orchestrator models are left out everywhere because they work only inside Antigravity, and a plan that offers only Hydrogen seeds only that row.
 The shipped Antigravity list names Hydrogen alone, so Neon and Carbon are seeded when the program first offers them, as models the install has not seen.
@@ -348,3 +351,4 @@ A profile is resolved by the AWS SDK; a pasted key belongs to its own Bedrock ac
 An account sent through an organization's address checks and serves its models there (`docs/subscriptions-tab.md`, "Amazon Bedrock"); the models listed are still the Claude offerings the account can use in its region.
 Inherited AWS variables never offer Bedrock models on another account or the account-less agent.
 AWS Bedrock settings do not turn the Claude subscription into a Bedrock account.
+The adapter lists Claude ids only (`src/core/pi/bedrock.ts`, `CLAUDE` and `bedrockModelInRegion`), so Amazon's own `global.amazon.ergo-1.0` and `us.amazon.ergo-1.0` offerings never become rows; Amazon Ergo reaches Infinitary through OpenRouter instead, where it has a `STARTER_SLOTS` row.

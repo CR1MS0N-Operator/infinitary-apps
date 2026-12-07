@@ -5,7 +5,7 @@ import {
   staleDefaults,
   vanishedFamilies,
 } from "@shared/modelListing";
-import { HELD_BACK } from "@shared/modelSlots";
+import { HELD_BACK, STARTER_SLOTS } from "@shared/modelSlots";
 import { describe, expect, it } from "vitest";
 import { checkCatalog } from "./catalogChecks";
 
@@ -98,7 +98,14 @@ describe("what a live check fails on", () => {
   });
 
   it("fails a Codex Sol or Terra starter no longer served, held back or not", () => {
-    const served = ["gpt-6-astra", "gpt-6-luna", "gpt-6-sol", "gpt-6.1-sol", "gpt-6.1-terra"];
+    const served = [
+      "gpt-6-astra",
+      "gpt-6-luna",
+      "gpt-6-sol",
+      "gpt-6.1-sol",
+      "gpt-6.1-terra",
+      "gpt-6.2-astra",
+    ];
     expect(staleDefaults("openai-codex", served)).toEqual([]);
     expect(checkCatalog({ providerId: "openai-codex", served }).failures).toEqual([]);
     for (const starter of ["gpt-6.1-sol", "gpt-6.1-terra"]) {
@@ -110,11 +117,12 @@ describe("what a live check fails on", () => {
   });
 
   // GPT-6.2 Sol and Astra (OpenAI, 2026-11-17): the captain chose to let
-  // pi.dev's overlay bring them and keep the starting levels. The served ids
-  // are pi.dev's Codex list read that day plus the two GPT-6.2 ids a Pro
-  // account's own Codex list named, which is what the overlay serves once
-  // it describes them.
-  it("lists GPT-6.2 Sol and Astra from the overlay and holds their 6.1 and 6 starters back", () => {
+  // pi.dev's overlay bring them and keep the starting levels; INA2-113 then
+  // moved the premium row to GPT-6.2 Astra and left GPT-6.1 Sol on high.
+  // The served ids are pi.dev's Codex list read that day plus the two GPT-6.2
+  // ids a Pro account's own Codex list named, which is what the overlay
+  // serves once it describes them.
+  it("lists GPT-6.2 Sol and Astra from the overlay and holds Sol 6.1 back on high", () => {
     const served = [
       "gpt-5.6-luna",
       "gpt-5.6-sol",
@@ -129,24 +137,28 @@ describe("what a live check fails on", () => {
     ];
     const held = HELD_BACK["openai-codex"] ?? {};
     expect(staleDefaults("openai-codex", served)).toEqual([
-      { id: "gpt-6-astra", newer: "gpt-6.2-astra", heldBack: held["gpt-6-astra"] },
       { id: "gpt-6.1-sol", newer: "gpt-6.2-sol", heldBack: held["gpt-6.1-sol"] },
     ]);
     expect(Object.values(held).every(Boolean)).toBe(true);
     expect(checkCatalog({ providerId: "openai-codex", served }).failures).toEqual([]);
-    // Each newer generation gets its own row beside the starter it has not replaced.
+    // The premium starter names the generation the overlay serves.
+    expect(STARTER_SLOTS["openai-codex"]?.["gpt-6.2-astra"]).toEqual(["premium"]);
+    expect(STARTER_SLOTS["openai-codex"]?.["gpt-6-astra"]).toBeUndefined();
+    // Each newer generation keeps its own row; GPT-6 Astra is reachable by name only.
     const listed = listedIds("openai-codex", served);
-    for (const id of ["gpt-6.2-sol", "gpt-6.2-astra", "gpt-6.1-sol", "gpt-6-astra"]) {
+    for (const id of ["gpt-6.2-sol", "gpt-6.2-astra", "gpt-6.1-sol"]) {
       expect(listed).toContain(id);
     }
-    // The hold names only those two starters: Terra and Luna are already current.
-    expect(Object.keys(held).sort()).toEqual(["gpt-6-astra", "gpt-6.1-sol"]);
+    expect(listed).not.toContain("gpt-6-astra");
+    // The hold names only the high starter: Terra and Luna are already current.
+    expect(Object.keys(held)).toEqual(["gpt-6.1-sol"]);
   });
 
   // INF-3678: pi.dev's overlay began serving claude-fable-5.2 for Copilot
-  // and the live probe failed a merge batch on the 5.1 starter. These are
-  // Copilot's ids as that overlay served them.
-  it("holds Copilot's Fable 5.1 starter back from the overlay's Fable 5.2 with its reason", () => {
+  // and the live probe failed a merge batch on the 5.1 starter. INA2-113
+  // moved the premium row to 5.2, so no Copilot row is held back any more.
+  // These are Copilot's ids as that overlay served them.
+  it("takes Copilot's premium row to the overlay's Fable 5.2", () => {
     const served = [
       "claude-fable-5",
       "claude-fable-5.1",
@@ -178,14 +190,55 @@ describe("what a live check fails on", () => {
       "kimi-k3",
       "mai-code-1.1-flash",
     ];
-    const reason = HELD_BACK["github-copilot"]?.["claude-fable-5.1"];
-    expect(reason).toBeTruthy();
-    expect(staleDefaults("github-copilot", served)).toEqual([
-      { id: "claude-fable-5.1", newer: "claude-fable-5.2", heldBack: reason },
-    ]);
+    expect(staleDefaults("github-copilot", served)).toEqual([]);
     expect(checkCatalog({ providerId: "github-copilot", served }).failures).toEqual([]);
-    // The hold names only that starter: Opus and Sonnet are already current.
-    expect(Object.keys(HELD_BACK["github-copilot"] ?? {})).toEqual(["claude-fable-5.1"]);
+    expect(STARTER_SLOTS["github-copilot"]?.["claude-fable-5.2"]).toEqual(["premium"]);
+    expect(STARTER_SLOTS["github-copilot"]?.["claude-fable-5.1"]).toBeUndefined();
+    // Fable 5.2 is the row; 5.1 is reachable by name only.
+    const listed = listedIds("github-copilot", served);
+    expect(listed).toContain("claude-fable-5.2");
+    expect(listed).not.toContain("claude-fable-5.1");
+    expect(HELD_BACK["github-copilot"]).toBeUndefined();
+  });
+
+  // INA2-113: the captain named Kimi K3.1 Pro among the expensive models.
+  it("gives Kimi Code's K3.1 Pro the premium row over its own three starters", () => {
+    const served = [
+      "k3",
+      "k3-256k",
+      "k3.1-pro",
+      "k3.1-pro-highspeed",
+      "kimi-for-coding",
+      "kimi-for-coding-highspeed",
+    ];
+    expect(checkCatalog({ providerId: "kimi-coding", served }).failures).toEqual([]);
+    expect(STARTER_SLOTS["kimi-coding"]?.["k3.1-pro"]).toEqual(["premium"]);
+    expect(STARTER_SLOTS["kimi-coding"]?.["k3"]).toEqual(["high"]);
+    // Its three starters are rows; the size and speed variants stay by name.
+    const listed = listedIds("kimi-coding", served);
+    expect([...listed].sort()).toEqual(["k3", "k3.1-pro", "kimi-for-coding"]);
+  });
+
+  // INA2-113: Amazon Ergo reaches Infinitary only through OpenRouter, since
+  // the Bedrock adapter lists Claude ids only.
+  it("gives Amazon Ergo the premium row on OpenRouter, the provider that serves it", () => {
+    const served = [
+      "~anthropic/claude-fable-latest",
+      "~anthropic/claude-haiku-latest",
+      "~anthropic/claude-opus-latest",
+      "~anthropic/claude-sonnet-latest",
+      "~openai/gpt-astra-latest",
+      "~openai/gpt-luna-latest",
+      "~openai/gpt-sol-latest",
+      "~x-ai/grok-latest",
+      "amazon/ergo-1.0",
+    ];
+    expect(checkCatalog({ providerId: "openrouter", served }).failures).toEqual([]);
+    expect(STARTER_SLOTS.openrouter?.["amazon/ergo-1.0"]).toEqual(["premium"]);
+    // A starter is a row besides the aliases; nothing else from Ergo's family is.
+    const listed = listedIds("openrouter", served);
+    expect(listed).toContain("amazon/ergo-1.0");
+    expect([...listed].filter((id) => id.startsWith("amazon/"))).toEqual(["amazon/ergo-1.0"]);
   });
 
   // The Gemini models Infinitary serves from a Google AI plan's Antigravity

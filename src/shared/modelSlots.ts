@@ -134,13 +134,14 @@ export type ServedBaselines = z.infer<typeof servedBaselinesSchema>;
 export const STARTER_SLOTS: StarterMap = {
   // GPT-6.1 Sol takes high (2026-09-29), and GPT-6.1 Terra, which Pi
   // bundles from 1.5.0, replaces it in medium (captain, 2026-11-02: "it
-  // should replace 6.1 sol in the default medium bucket"). GPT-6 Astra stays
-  // premium and GPT-6 Luna stays low. Existing saved picks remain the
-  // person's choices; migration 39 only moved earlier GPT-5.6 picks.
-  // GPT-6.2 Sol and Astra start in no level: Sol 6.1 and Astra 6 are in
-  // HELD_BACK below until the captain moves them.
+  // should replace 6.1 sol in the default medium bucket"). GPT-6.2 Astra
+  // takes premium, the generation Pi 1.8.0 bundles for that row (INA2-113).
+  // GPT-6 Luna stays low, and GPT-6.2 Sol starts in no level: GPT-6.1 Sol
+  // is in HELD_BACK below, so high keeps the older generation. Existing
+  // saved picks remain the person's choices; migration 39 only moved
+  // earlier GPT-5.6 picks.
   "openai-codex": {
-    "gpt-6-astra": ["premium"],
+    "gpt-6.2-astra": ["premium"],
     "gpt-6.1-sol": ["high"],
     "gpt-6.1-terra": ["medium"],
     "gpt-6-luna": ["low"],
@@ -168,16 +169,19 @@ export const STARTER_SLOTS: StarterMap = {
     "us.anthropic.claude-haiku-5-5": ["low"],
   },
   // Kimi Code starts with these two only (captain, 2026-10-19): "k3 high,
-  // kimi-for-coding medium only".
+  // kimi-for-coding medium only", and Kimi K3.1 Pro, the expensive row the
+  // captain named (INA2-113), takes premium.
   "kimi-coding": {
+    "k3.1-pro": ["premium"],
     k3: ["high"],
     "kimi-for-coding": ["medium"],
   },
   // Claude's rows as Copilot serves them, without a low row: the captain
   // took the plan's mirror of Claude but left out Haiku 4.5 (INF-560,
-  // 2026-10-19). Pi lists only what the account may use.
+  // 2026-10-19). Pi lists only what the account may use. Fable 5.2 takes
+  // premium, the generation Pi 1.8.0 bundles (INA2-113).
   "github-copilot": {
-    "claude-fable-5.1": ["premium"],
+    "claude-fable-5.2": ["premium"],
     "claude-opus-5.5": ["high"],
     "claude-sonnet-5.5": ["medium"],
   },
@@ -199,6 +203,14 @@ export const STARTER_SLOTS: StarterMap = {
     "gpt-6-luna": ["low"],
     "claude-haiku-5-5": ["low"],
   },
+  // Amazon Ergo is reachable only through OpenRouter: the Bedrock adapter
+  // (`src/core/pi/bedrock.ts`) lists Claude ids only, so Amazon's own
+  // `global.amazon.ergo-1.0` never becomes a row. It starts at premium, which
+  // crew work never picks on its own, until the captain's trial says where it
+  // sits (INA2-113).
+  openrouter: {
+    "amazon/ergo-1.0": ["premium"],
+  },
 };
 
 /**
@@ -218,8 +230,8 @@ export const TRACKED_FAMILIES: Readonly<
   "amazon-bedrock": "every",
   "openai-codex": "every",
   xai: "every",
-  // Kimi Code lists only its two starter rows; k3-256k and the highspeed
-  // row stay reachable by name.
+  // Kimi Code lists only its starter rows; k3-256k and the highspeed rows
+  // stay reachable by name.
   "kimi-coding": { ids: ["k3", "kimi-for-coding"] },
   // Antigravity serves the Gemini models the person's plan offers, and
   // Infinitary runs only those (INF-3776): each family's newest generation
@@ -257,12 +269,6 @@ export const HELD_BACK: Readonly<Record<string, Readonly<Record<string, string>>
   "openai-codex": {
     "gpt-6.1-sol":
       "Pi 1.8.0 bundles gpt-6.2-sol, but moving the high starter to it is a captain call, not part of a Pi update",
-    "gpt-6-astra":
-      "Pi 1.8.0 bundles gpt-6.2-astra, but moving the premium starter to it is a captain call, not part of a Pi update",
-  },
-  "github-copilot": {
-    "claude-fable-5.1":
-      "Pi 1.8.0 bundles claude-fable-5.2 for Copilot, but moving the premium starter to it is a captain call, not part of a Pi update",
   },
 };
 

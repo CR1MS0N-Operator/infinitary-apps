@@ -1,0 +1,20 @@
+{
+  "entries": [
+    {
+      "id": "newest-expensive-models-at-premium",
+      "kind": "improvement",
+      "title": "Premium starts on the newest Kimi, GPT and Claude models",
+      "body": "Under Settings, Intelligence, a new account's most expensive level now starts on Kimi K3.1 Pro for Kimi Code, GPT-6.2 Astra for Codex and Claude Fable 5.2 for Copilot, each the newest generation that account is offered. A model you placed at a level keeps it, including an older row, and Reset to starting levels moves that provider's rows to these.",
+      "area": "subscriptions",
+      "picture": {
+        "dark": "newest-expensive-models-at-premium-dark.webp",
+        "light": "newest-expensive-models-at-premium-light.webp",
+        "alt": "The Models rows of Settings, Intelligence: the Premium level holding Kimi K3.1 Pro, GPT-6.2 Astra and Claude Fable 5.2, above the High level holding Kimi K3, GPT-6.1 Sol and Claude Opus 5.5"
+      },
+      "noDocsSite": "The docs site covers accounts and allowances, not which model starts at which level; the Models rows in Settings are where those levels are chosen.",
+      "provenance": {
+        "origin": "change"
+      }
+    }
+  ]
+}
