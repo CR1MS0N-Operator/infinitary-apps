@@ -93,7 +93,9 @@ describe("a crewmate's record drawn into a mirror pane", () => {
         message: {
           role: "toolResult",
           toolName: "bash",
-          content: [{ type: "text", text: "GITHUB_TOKEN=ghp_abcdefghijklmnopqrstuvwxyz0123456789" }],
+          content: [
+            { type: "text", text: "GITHUB_TOKEN=ghp_abcdefghijklmnopqrstuvwxyz0123456789" },
+          ],
         },
       },
     ]).join("\n");

@@ -1,7 +1,7 @@
 import { type ChildProcess, execFileSync, spawn } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { hostEnv } from "../hostEnv";
 import type { TaskRecord } from "../storage/taskRecords";
@@ -99,6 +99,11 @@ beforeAll(async () => {
 afterAll(() => {
   server?.kill("SIGTERM");
 });
+
+// A real rex server on a throwaway socket, a shell wrapper for it and the
+// pane's shell program over two files: slowest case 7.8 s, so a 40 s budget
+// (docs/test-cohorts.md).
+vi.setConfig({ testTimeout: 40_000 });
 
 describe.skipIf(!rex)("the mirror's pane on this computer's rex", () => {
   it("reads the version and the status method the mirror builds against", async () => {

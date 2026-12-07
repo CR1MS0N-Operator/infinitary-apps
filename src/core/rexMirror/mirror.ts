@@ -1,8 +1,8 @@
-import { existsSync, mkdirSync, openSync, closeSync, readFileSync, writeFileSync } from "node:fs";
+import { closeSync, existsSync, mkdirSync, openSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
-import { REX_MIRROR_BLOCKED_KINDS, type RexMirrorState } from "@shared/rexMirror";
+import type { REX_MIRROR_BLOCKED_KINDS, RexMirrorState } from "@shared/rexMirror";
+import { readSession, sessionDialectAt, sessionFilesIn } from "../storage/sessionReader";
 import type { TaskRecord } from "../storage/taskRecords";
-import { sessionDialectAt, sessionFilesIn, readSession } from "../storage/sessionReader";
 import { renderEntries, renderEntry, statusSequence } from "./render";
 
 /**

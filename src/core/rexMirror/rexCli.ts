@@ -65,7 +65,10 @@ function run(rex: string, args: string[], timeoutMs = REX_CALL_TIMEOUT_MS): Prom
       { timeout: timeoutMs, windowsHide: true, maxBuffer: 8 * 1024 * 1024 },
       (error, stdout, stderr) => {
         if (error) {
-          const reason = String(stderr || error.message).trim().split("\n")[0] ?? "";
+          const reason =
+            String(stderr || error.message)
+              .trim()
+              .split("\n")[0] ?? "";
           resolve({ ok: false, why: reason || String(error.message) });
           return;
         }
@@ -90,7 +93,6 @@ export type RexCliOptions = {
  */
 export function createRexCli(options: RexCliOptions): RexCli {
   const rex = options.findRex();
-  const pane = paneProgramFor(options.resources);
   return {
     async describe() {
       if (!rex) return null;
@@ -112,7 +114,9 @@ export function createRexCli(options: RexCliOptions): RexCli {
       try {
         const parsed: unknown = JSON.parse(answer.stdout);
         const rows =
-          parsed && typeof parsed === "object" && Array.isArray((parsed as { sessions?: unknown }).sessions)
+          parsed &&
+          typeof parsed === "object" &&
+          Array.isArray((parsed as { sessions?: unknown }).sessions)
             ? ((parsed as { sessions: unknown[] }).sessions ?? [])
             : [];
         return rows.flatMap((row) => {

@@ -19,7 +19,7 @@ import { redactObserveText } from "../observe/redact";
  * C1 control but the newline and the tab goes, and a tab becomes spaces so a
  * line's shape survives.
  */
-// eslint-disable-next-line no-control-regex
+// biome-ignore lint/suspicious/noControlCharactersInRegex: control characters are what this removes.
 const CONTROL_CHARACTERS = /[\u0000-\u0008\u000B-\u001F\u007F-\u009F]/g;
 
 export function paneText(text: string): string {
@@ -32,7 +32,11 @@ function argumentsLine(args: Record<string, unknown>): string {
   if (typeof command === "string" && command.trim()) return command;
   const parts = Object.entries(args).map(([name, value]) => {
     const shown =
-      typeof value === "string" ? value : JSON.stringify(value) === undefined ? "" : JSON.stringify(value);
+      typeof value === "string"
+        ? value
+        : JSON.stringify(value) === undefined
+          ? ""
+          : JSON.stringify(value);
     return `${name}=${shown}`;
   });
   return parts.join(" ");
@@ -106,7 +110,9 @@ function toolResultLines(message: Record<string, unknown>): string[] {
   const mark = isError ? "!" : " ";
   const body = text.replace(/\n+$/, "");
   // i18n-exempt: the pane's own marks, drawn in a terminal the person watches in Rex
-  const lines = body ? body.split("\n").map((line) => `  ${mark}${line}`) : [`  ${mark}(${name}: no output)`];
+  const lines = body
+    ? body.split("\n").map((line) => `  ${mark}${line}`)
+    : [`  ${mark}(${name}: no output)`];
   // i18n-exempt: the pane's own marks, drawn in a terminal the person watches in Rex
   return isError ? [`✖ ${name} failed`, ...lines] : lines;
 }
