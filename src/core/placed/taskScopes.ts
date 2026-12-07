@@ -244,22 +244,72 @@ export class TaskScopes {
       this.forget(owner);
       return "none";
     }
+    const unit = taskScopeUnit(owner);
     try {
       // The kernel's own end for a whole cgroup: every program inside at once,
       // without reading the task's process numbers and signalling them one by
       // one, which a program that forked again would outrun.
       this.system.write(join(path, "cgroup.kill"), "1");
     } catch (caught) {
-      // i18n-exempt: a log line for developers, never drawn
-      this.note(
-        owner,
-        `the memory scope ${taskScopeUnit(owner)} did not take the kernel's end: ${messageOf(caught)}`,
-      );
-      return "failed";
+      // No kernel before 5.14 has a whole-cgroup end to write, and the user
+      // manager's own stop ends the same scope there, so the file being absent
+      // is not a scope left behind. Any other refusal is.
+      if (!missesTheFile(caught)) {
+        // i18n-exempt: a log line for developers, never drawn
+        this.note(
+          owner,
+          `the memory scope ${unit} did not take the kernel's end: ${messageOf(caught)}`,
+        );
+        return "failed";
+      }
+      if (!(await this.stopUnit(unit, owner))) return "failed";
     }
     const gone = await this.waitGone(path);
     if (gone) this.forget(owner);
     return gone ? "stopped" : "failed";
+  }
+
+  /**
+   * The user manager's own end for the scope, where the kernel has no end for
+   * a whole cgroup: it runs on every systemd version, and `--collect` leaves
+   * no unit behind.
+   */
+  private async stopUnit(unit: string, owner: string): Promise<boolean> {
+    try {
+      const child = (this.options.spawn ?? spawn)("systemctl", ["--user", "stop", unit], {
+        env: hostEnv(),
+        stdio: "ignore",
+        windowsHide: true,
+      });
+      const code = await new Promise<number | null>((resolve) => {
+        // A user manager that never answers must not hold the close's sweep:
+        // the scope's own folder says whether it went once the wait is over.
+        const timer = setTimeout(
+          () => resolve(null),
+          this.options.stopTimeoutMs ?? STOP_TIMEOUT_MS,
+        );
+        timer.unref?.();
+        child.once("exit", (exit) => {
+          clearTimeout(timer);
+          resolve(exit);
+        });
+        child.once("error", () => {
+          clearTimeout(timer);
+          resolve(null);
+        });
+      });
+      if (code === 0) return true;
+      // i18n-exempt: a log line for developers, never drawn
+      this.note(
+        owner,
+        `the memory scope ${unit} did not stop: systemctl answered ${code ?? "nothing"}`,
+      );
+      return false;
+    } catch (caught) {
+      // i18n-exempt: a log line for developers, never drawn
+      this.note(owner, `the memory scope ${unit} did not stop: ${messageOf(caught)}`);
+      return false;
+    }
   }
 
   private async make(owner: string): Promise<boolean> {
@@ -418,6 +468,15 @@ export class TaskScopes {
 
 function messageOf(caught: unknown): string {
   return caught instanceof Error ? caught.message : String(caught);
+}
+
+/** Whether a write failed because the file is not there, which an older kernel's cgroup says. */
+function missesTheFile(caught: unknown): boolean {
+  return (
+    typeof caught === "object" &&
+    caught !== null &&
+    (caught as { code?: unknown }).code === "ENOENT"
+  );
 }
 
 /** Keeps one of the anchor's pipes from holding the app's loop open, while staying open itself. */

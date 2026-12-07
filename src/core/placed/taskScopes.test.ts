@@ -199,6 +199,91 @@ describe("a task's own memory scope", () => {
     ]);
   });
 
+  // No kernel before 5.14 has a whole-cgroup end, and the machines that host a
+  // long-lived app are the ones an old kernel runs on, so the close must still
+  // end the scope there rather than report it left.
+  it("ends the task's scope through the user manager where the kernel has no whole-cgroup end", async () => {
+    const system = systemOf({ exists: true });
+    const writes = system.write.bind(system);
+    system.write = (path, text) => {
+      if (basename(path) === "cgroup.kill")
+        throw Object.assign(new Error(`ENOENT: no such file or directory, open '${path}'`), {
+          code: "ENOENT",
+        });
+      writes(path, text);
+    };
+    const unit = `${APP_SLICE}/${taskScopeUnit("INA2-93")}`;
+    const calls: string[][] = [];
+    const spawn = ((file: string, args: string[]) => {
+      calls.push([file, ...args]);
+      const child = new EventEmitter() as unknown as ChildProcess;
+      // The user manager's stop ends the unit and takes its folder with it.
+      setImmediate(() => {
+        system.paths.delete(unit);
+        child.emit("exit", 0, null);
+      });
+      return child;
+    }) as unknown as typeof spawnNode;
+    const lines: string[] = [];
+    const scopes = new TaskScopes({
+      platform: "linux",
+      system,
+      spawn,
+      log: (line) => lines.push(line),
+    });
+
+    expect(await scopes.end("INA2-93")).toBe("stopped");
+    expect(calls).toEqual([["systemctl", "--user", "stop", "infinitary-task-INA2-93.scope"]]);
+    // Ending it that way is the normal path on such a kernel, not something to say.
+    expect(lines).toEqual([]);
+  });
+
+  it("says a scope the user manager could not stop", async () => {
+    const system = systemOf({ exists: true });
+    system.write = () => {
+      throw Object.assign(new Error("ENOENT: no such file or directory"), { code: "ENOENT" });
+    };
+    const spawn = (() => {
+      const child = new EventEmitter() as unknown as ChildProcess;
+      setImmediate(() => child.emit("exit", 5, null));
+      return child;
+    }) as unknown as typeof spawnNode;
+    const lines: string[] = [];
+    const scopes = new TaskScopes({
+      platform: "linux",
+      system,
+      spawn,
+      log: (line) => lines.push(line),
+    });
+
+    expect(await scopes.end("INA2-93")).toBe("failed");
+    expect(lines).toEqual([
+      "the memory scope infinitary-task-INA2-93.scope did not stop: systemctl answered 5",
+    ]);
+  });
+
+  it("does not hold the close on a user manager that never answers", async () => {
+    const system = systemOf({ exists: true });
+    system.write = () => {
+      throw Object.assign(new Error("ENOENT: no such file or directory"), { code: "ENOENT" });
+    };
+    const spawn = (() =>
+      new EventEmitter() as unknown as ChildProcess) as unknown as typeof spawnNode;
+    const lines: string[] = [];
+    const scopes = new TaskScopes({
+      platform: "linux",
+      system,
+      spawn,
+      stopTimeoutMs: 100,
+      log: (line) => lines.push(line),
+    });
+
+    expect(await scopes.end("INA2-93")).toBe("failed");
+    expect(lines).toEqual([
+      "the memory scope infinitary-task-INA2-93.scope did not stop: systemctl answered nothing",
+    ]);
+  });
+
   it("answers no scope for a task that never made one", async () => {
     const system = systemOf();
     const scopes = new TaskScopes({ platform: "linux", system, spawn: runnerOf(system).spawn });

@@ -30,7 +30,8 @@ A command that ends in the moment it takes to join has nothing left to count, so
 
 A task's close ends its scope in the leftover sweep, after its registered stops and keeps and before its folders are read for the programs that hold them (`docs/leftover-programs.md`, "At the close").
 The end is the kernel's own for a whole cgroup, `cgroup.kill`, so a program that forked again is ended with the rest instead of being signalled one by one.
-The typed report says `stopped` when the unit is gone, and `failed` when the cgroup did not take the end, which also writes the one timeline line that names it; a scope that stopped is the close's ordinary work and writes no line.
+A kernel before 5.14 has no such file, so the close there runs `systemctl --user stop` for the same unit, which ends it on every systemd version.
+The typed report says `stopped` when the unit is gone, and `failed` when the cgroup did not take the end or the user manager did not stop it, which also writes the one timeline line that names it; a scope that stopped is the close's ordinary work and writes no line.
 A scope outlives the app run that made it, so a close ends the unit named for its task even when this run never started one.
 
 ## When there is no scope
