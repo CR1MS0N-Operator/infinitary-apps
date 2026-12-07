@@ -897,6 +897,15 @@ export class SettingsStore {
     this.set("notifications", enabled);
   }
 
+  /** The Rex mirror's switch (docs/rex-mirror.md): default off, since it starts a program of the person's own. */
+  getRexMirrorEnabled(): boolean {
+    return this.get("rex-mirror") === true;
+  }
+
+  setRexMirrorEnabled(enabled: boolean): void {
+    this.set("rex-mirror", enabled);
+  }
+
   /**
    * The folder the person chose for new projects (Settings -> Projects);
    * null = the app's own fleet root. `RepoRegistry` validates every write.

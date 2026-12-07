@@ -1,0 +1,11 @@
+{
+  "rexMirrorClosed": "已结束。",
+  "rexMirrorDrawing": {
+    "plural": "count",
+    "other": "正在显示 {count} 个任务"
+  },
+  "rexMirrorStarting": "正在启动",
+  "rexMirrorTurnFailed": "最后一轮失败了。",
+  "rexMirrorWhyMissing": "此计算机上没有 Rex 命令",
+  "rexMirrorWhySilent": "Rex 没有响应"
+}

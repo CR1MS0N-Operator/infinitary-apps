@@ -15,7 +15,14 @@ import { modelLookup } from "./pi/modelRuntime";
 export function plainSettingsChannels(
   services: Pick<
     CoreServices,
-    "runbooks" | "costLimit" | "settings" | "usage" | "auth" | "availableModels" | "slots"
+    | "runbooks"
+    | "costLimit"
+    | "settings"
+    | "usage"
+    | "auth"
+    | "availableModels"
+    | "slots"
+    | "rexMirror"
   > &
     Partial<Pick<CoreServices, "placed">>,
 ) {
@@ -25,6 +32,15 @@ export function plainSettingsChannels(
       services.runbooks.copy(id, copyId, name),
     "inf:settings:runbooks:set": (id: string, enabled: boolean) =>
       services.runbooks.set(id, enabled),
+    // The Rex mirror (docs/rex-mirror.md): its switch, and what it is doing
+    // now. Turning it on or off acts at once rather than waiting for the
+    // next tick, so Settings shows the truth on the row it was pressed on.
+    "inf:settings:rex-mirror:get": () => services.rexMirror.status(),
+    "inf:settings:rex-mirror:set": async (enabled: boolean) => {
+      services.settings.setRexMirrorEnabled(enabled);
+      await services.rexMirror.switched();
+      return services.rexMirror.status();
+    },
     "inf:settings:personal-resources:get": () => services.settings.getPersonalResourcesEnabled(),
     "inf:settings:personal-resources:set": (enabled: boolean) => {
       services.settings.setPersonalResourcesEnabled(enabled);

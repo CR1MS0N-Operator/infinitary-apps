@@ -3675,6 +3675,30 @@
       <string>و%1$ld أخرى.</string>
     </dict>
   </dict>
+  <key>rexMirrorDrawing</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>zero</key>
+      <string>يرسم %1$ld مهمة</string>
+      <key>one</key>
+      <string>يرسم مهمة واحدة</string>
+      <key>two</key>
+      <string>يرسم %1$ld مهمة</string>
+      <key>few</key>
+      <string>يرسم %1$ld مهام</string>
+      <key>many</key>
+      <string>يرسم %1$ld مهمة</string>
+      <key>other</key>
+      <string>يرسم %1$ld مهمة</string>
+    </dict>
+  </dict>
   <key>secretsAllowShort</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>

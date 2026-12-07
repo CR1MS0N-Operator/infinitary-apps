@@ -1611,6 +1611,9 @@
 "feedReviewPassedRisk" = "Passed its review, %1$@ risk";
 "feedReviewSettlesRepair" = "The review of %1$@ also decides whether its repair kept the change you approved, so no separate check starts";
 "feedReviewUpdated" = "Review updated";
+"feedRexMirrorOffMissing" = "The Rex mirror is off because Rex is not installed on this computer.";
+"feedRexMirrorOffSilent" = "The Rex mirror is off because Rex is not answering. It comes back when Rex does.";
+"feedRexMirrorOn" = "The Rex mirror is on: each open task's crewmate is drawn into a Rex session you can watch from the Rex app.";
 "feedRunProjectHereInstead" = "To run it %2$@ instead, set %3$@ to run on %1$@.";
 "feedRunTaskHereInstead" = "To run it %2$@ instead, ask your first mate to run %3$@ on %1$@.";
 "feedRunsOnAutomatic" = "Infinitary chooses a computer for each new task in %1$@. Started tasks stay where they started.";
@@ -3451,6 +3454,11 @@
 "resetScreenKeeps" = "Projects in your own folders keep every file and commit.";
 "resetScreenKept" = "Nothing was reset.";
 "restartNotCarriedOn" = "Has not carried on after the app reopened. %1$@";
+"rexMirrorClosed" = "Closed.";
+"rexMirrorStarting" = "Starting";
+"rexMirrorTurnFailed" = "The last turn failed.";
+"rexMirrorWhyMissing" = "No Rex command on this computer";
+"rexMirrorWhySilent" = "Rex is not answering";
 "riskBehavior" = "Behavior";
 "riskBehaviorHigh" = "changes what happens by default";
 "riskBehaviorLow" = "nothing, or a defect corrected";
@@ -4307,6 +4315,9 @@
 "settingsGeneralResetQuestionBoth" = "Reset Infinitary on %1$@ and this computer?";
 "settingsGeneralResetUnreached" = "%1$@ did not answer, so nothing was reset. Try again once it is in reach.";
 "settingsGeneralResetting" = "Resetting…";
+"settingsGeneralRexMirror" = "Rex mirror";
+"settingsGeneralRexMirrorDescription" = "Show each open task's crewmate live in a Rex session on this computer, so you can watch its commands and output in the Rex app over your tailnet. A line you type there reaches the crewmate as a steer. Off by default.";
+"settingsGeneralRexMirrorState" = "Rex mirror: %1$@";
 "settingsGeneralShowInDock" = "Show in dock";
 "settingsGeneralShowInDockDescription" = "Off hides the dock icon while the window stays.";
 "settingsGeneralStartAtLogin" = "Start at login";

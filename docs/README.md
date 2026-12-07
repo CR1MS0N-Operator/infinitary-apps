@@ -106,6 +106,7 @@ Markdown in `docs/`, `primitives/` and the design skill is one sentence per line
 - `run.md`: Infinitary started by a command with no window.
 - `phone-push.md`: card pushes to a phone, and what Infinitary's relay receives.
 - `ios.md`: the native iPhone and iPad reader, its checks and TestFlight.
+- `rex-mirror.md`: the optional Rex mirror of a crewmate's session, its pane, its status line and where a typed line goes.
 
 ## Projects, where they live and delivery
 

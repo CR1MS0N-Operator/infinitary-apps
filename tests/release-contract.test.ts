@@ -539,6 +539,16 @@ describe("electron-builder configuration", () => {
     expect(existsSync(join(root, "resources/axi-bin/infinitary-inbox-axi.cmd"))).toBe(false);
   });
 
+  it("ships the Rex mirror's pane program outside the archive", () => {
+    // A mirror's Rex session runs the pane script by path (paneProgramFor,
+    // src/core/rexMirror/rexCli.ts); a file inside app.asar cannot be run.
+    const entries = (parsed.extraResources as Array<{ from?: unknown; to?: unknown }>).map(
+      (entry) => ({ from: entry.from, to: entry.to }),
+    );
+    expect(entries).toContainEqual({ from: "resources/rex-pane", to: "rex-pane" });
+    expect(lstatSync(join(root, "resources/rex-pane/pane.sh")).isFile()).toBe(true);
+  });
+
   it("ships the app's own git helper outside the archive, executable", () => {
     // Git runs GIT_ASKPASS by path; a file inside app.asar cannot be spawned.
     const entries = (parsed.extraResources as Array<{ from?: unknown; to?: unknown }>).map(

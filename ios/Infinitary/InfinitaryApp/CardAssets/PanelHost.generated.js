@@ -6504,6 +6504,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     runbook: true,
     "runbook-copy": true,
     "personal-resources": true,
+    "rex-mirror": true,
     "window-wash": true,
     "window-size": true,
     "crew-model-names": true,
@@ -55689,6 +55690,87 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Review updated`;
   }
+  function feedRexMirrorOffMissing() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `مرآة Rex معطّلة لأن Rex غير مثبّت على هذا الحاسوب.`;
+      case "de":
+        return `Der Rex-Spiegel ist aus, weil Rex auf diesem Computer nicht installiert ist.`;
+      case "es":
+        return `El espejo de Rex está desactivado porque Rex no está instalado en este ordenador.`;
+      case "fr":
+        return `Le miroir Rex est désactivé parce que Rex n’est pas installé sur cet ordinateur.`;
+      case "ja":
+        return `このコンピューターに Rex が入っていないため、Rex ミラーはオフです。`;
+      case "ko":
+        return `이 컴퓨터에 Rex가 설치되어 있지 않아 Rex 미러가 꺼져 있습니다.`;
+      case "pt-BR":
+        return `O espelho do Rex está desligado porque o Rex não está instalado neste computador.`;
+      case "zh-Hans":
+        return `这台电脑上没有安装 Rex，所以 Rex 镜像已关闭。`;
+      case "zh-Hant":
+        return `這台電腦沒有安裝 Rex，所以 Rex 鏡像已關閉。`;
+      case "en-XA":
+        return `[Ţĥé Ŕéẋ ɱîŕŕöŕ îš öƒƒ ƀéçáûšé Ŕéẋ îš ñöţ îñšţáļļéð öñ ţĥîš çöɱþûţéŕ. ~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮The Rex mirror is off because Rex is not installed on this computer.‬`;
+    }
+    return `The Rex mirror is off because Rex is not installed on this computer.`;
+  }
+  function feedRexMirrorOffSilent() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `مرآة Rex معطّلة لأن Rex لا يستجيب. ستعود عندما يستجيب Rex.`;
+      case "de":
+        return `Der Rex-Spiegel ist aus, weil Rex nicht antwortet. Er kommt zurück, sobald Rex es tut.`;
+      case "es":
+        return `El espejo de Rex está desactivado porque Rex no responde. Vuelve cuando Rex lo haga.`;
+      case "fr":
+        return `Le miroir Rex est désactivé parce que Rex ne répond pas. Il revient dès que Rex répond.`;
+      case "ja":
+        return `Rex が応答しないため、Rex ミラーはオフです。Rex が戻れば再開します。`;
+      case "ko":
+        return `Rex가 응답하지 않아 Rex 미러가 꺼져 있습니다. Rex가 돌아오면 다시 켜집니다.`;
+      case "pt-BR":
+        return `O espelho do Rex está desligado porque o Rex não responde. Ele volta quando o Rex voltar.`;
+      case "zh-Hans":
+        return `Rex 没有响应，所以 Rex 镜像已关闭。Rex 恢复后它会重新开启。`;
+      case "zh-Hant":
+        return `Rex 沒有回應，所以 Rex 鏡像已關閉。Rex 恢復後它會重新開啟。`;
+      case "en-XA":
+        return `[Ţĥé Ŕéẋ ɱîŕŕöŕ îš öƒƒ ƀéçáûšé Ŕéẋ îš ñöţ áñšŵéŕîñĝ. Îţ çöɱéš ƀáçķ ŵĥéñ Ŕéẋ ðöéš. ~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮The Rex mirror is off because Rex is not answering. It comes back when Rex does.‬`;
+    }
+    return `The Rex mirror is off because Rex is not answering. It comes back when Rex does.`;
+  }
+  function feedRexMirrorOn() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `مرآة Rex مفعّلة: كل مهمة مفتوحة تُرسم كجلسة Rex يمكنك متابعتها في تطبيق Rex.`;
+      case "de":
+        return `Der Rex-Spiegel ist an: Jede offene Aufgabe wird als Rex-Sitzung gezeichnet, die du in der Rex-App mitlesen kannst.`;
+      case "es":
+        return `El espejo de Rex está activado: cada tarea abierta se dibuja como una sesión de Rex que puedes seguir en la app de Rex.`;
+      case "fr":
+        return `Le miroir Rex est activé : chaque tâche ouverte est dessinée comme une session Rex que tu peux suivre dans l’app Rex.`;
+      case "ja":
+        return `Rex ミラーはオンです。開いている各タスクが Rex セッションとして描かれ、Rex アプリで確認できます。`;
+      case "ko":
+        return `Rex 미러가 켜져 있습니다. 열려 있는 각 작업이 Rex 세션으로 그려지고 Rex 앱에서 볼 수 있습니다.`;
+      case "pt-BR":
+        return `O espelho do Rex está ligado: cada tarefa aberta é desenhada como uma sessão do Rex que você pode acompanhar no app Rex.`;
+      case "zh-Hans":
+        return `Rex 镜像已开启：每个未关闭的任务都会画成一个 Rex 会话，你可以在 Rex 应用里查看。`;
+      case "zh-Hant":
+        return `Rex 鏡像已開啟：每個未關閉的任務都會畫成一個 Rex 工作階段，你可以在 Rex 應用程式裡查看。`;
+      case "en-XA":
+        return `[Ţĥé Ŕéẋ ɱîŕŕöŕ îš öñ: éáçĥ öþéñ ţášķ'š çŕéŵɱáţé îš ðŕáŵñ îñţö á Ŕéẋ šéššîöñ ýöû çáñ ŵáţçĥ ƒŕöɱ ţĥé Ŕéẋ áþþ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮The Rex mirror is on: each open task's crewmate is drawn into a Rex session you can watch from the Rex app.‬`;
+    }
+    return `The Rex mirror is on: each open task's crewmate is drawn into a Rex session you can watch from the Rex app.`;
+  }
   function feedRunProjectHereInstead(input2) {
     const computer = input2.computer;
     const here = input2.here;
@@ -82425,6 +82507,235 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Has not carried on after the app reopened. ‬${reason}`;
     }
     return `Has not carried on after the app reopened. ${reason}`;
+  }
+  function rexMirrorClosed() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `مغلق.`;
+      case "de":
+        return `Beendet.`;
+      case "es":
+        return `Cerrado.`;
+      case "fr":
+        return `Fermé.`;
+      case "ja":
+        return `終了しました。`;
+      case "ko":
+        return `종료됨.`;
+      case "pt-BR":
+        return `Encerrado.`;
+      case "zh-Hans":
+        return `已结束。`;
+      case "zh-Hant":
+        return `已結束。`;
+      case "en-XA":
+        return `[Çļöšéð. ~~~]`;
+      case "ar-XB":
+        return `‮Closed.‬`;
+    }
+    return `Closed.`;
+  }
+  function rexMirrorDrawing(input2) {
+    const count = formatNumber(input2.count);
+    switch (currentLanguage()) {
+      case "ar":
+        switch (pluralCategory(input2.count)) {
+          case "zero":
+            return `يرسم ${count} مهمة`;
+          case "one":
+            return `يرسم مهمة واحدة`;
+          case "two":
+            return `يرسم ${count} مهمة`;
+          case "few":
+            return `يرسم ${count} مهام`;
+          case "many":
+            return `يرسم ${count} مهمة`;
+          default:
+            return `يرسم ${count} مهمة`;
+        }
+      case "de":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `Zeichnet eine Aufgabe`;
+          default:
+            return `Zeichnet ${count} Aufgaben`;
+        }
+      case "es":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `Dibujando una tarea`;
+          case "many":
+            return `Dibujando ${count} tareas`;
+          default:
+            return `Dibujando ${count} tareas`;
+        }
+      case "fr":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `Dessine une tâche`;
+          case "many":
+            return `Dessine ${count} tâches`;
+          default:
+            return `Dessine ${count} tâches`;
+        }
+      case "ja":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `タスクを${count}件表示中`;
+        }
+      case "ko":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `작업 ${count}개 표시 중`;
+        }
+      case "pt-BR":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `Desenhando uma tarefa`;
+          case "many":
+            return `Desenhando ${count} tarefas`;
+          default:
+            return `Desenhando ${count} tarefas`;
+        }
+      case "zh-Hans":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `正在显示 ${count} 个任务`;
+        }
+      case "zh-Hant":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `正在顯示 ${count} 個任務`;
+        }
+      case "en-XA":
+        switch (pluralCategory(input2.count, "en")) {
+          case "one":
+            return `[Ðŕáŵîñĝ öñé ţášķ ~~~~~~]`;
+          default:
+            return `[Ðŕáŵîñĝ ${count} ţášķš ~~~~~]`;
+        }
+      case "ar-XB":
+        switch (pluralCategory(input2.count, "en")) {
+          case "one":
+            return `‮Drawing one task‬`;
+          default:
+            return `‮Drawing ‬${count}‮ tasks‬`;
+        }
+    }
+    switch (pluralCategory(input2.count)) {
+      case "one":
+        return `Drawing one task`;
+      default:
+        return `Drawing ${count} tasks`;
+    }
+  }
+  function rexMirrorStarting() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `جارٍ البدء`;
+      case "de":
+        return `Startet`;
+      case "es":
+        return `Iniciando`;
+      case "fr":
+        return `Démarrage`;
+      case "ja":
+        return `開始中`;
+      case "ko":
+        return `시작 중`;
+      case "pt-BR":
+        return `Iniciando`;
+      case "zh-Hans":
+        return `正在启动`;
+      case "zh-Hant":
+        return `正在啟動`;
+      case "en-XA":
+        return `[Šţáŕţîñĝ ~~~]`;
+      case "ar-XB":
+        return `‮Starting‬`;
+    }
+    return `Starting`;
+  }
+  function rexMirrorTurnFailed() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `فشل الدور الأخير.`;
+      case "de":
+        return `Der letzte Durchlauf ist fehlgeschlagen.`;
+      case "es":
+        return `La última ronda falló.`;
+      case "fr":
+        return `Le dernier tour a échoué.`;
+      case "ja":
+        return `最後のターンが失敗しました。`;
+      case "ko":
+        return `마지막 턴이 실패했습니다.`;
+      case "pt-BR":
+        return `O último turno falhou.`;
+      case "zh-Hans":
+        return `最后一轮失败了。`;
+      case "zh-Hant":
+        return `最後一輪失敗了。`;
+      case "en-XA":
+        return `[Ţĥé ļášţ ţûŕñ ƒáîļéð. ~~~~~~~]`;
+      case "ar-XB":
+        return `‮The last turn failed.‬`;
+    }
+    return `The last turn failed.`;
+  }
+  function rexMirrorWhyMissing() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لا يوجد أمر Rex على هذا الحاسوب`;
+      case "de":
+        return `Kein Rex-Befehl auf diesem Computer`;
+      case "es":
+        return `No hay ningún comando Rex en este equipo`;
+      case "fr":
+        return `Aucune commande Rex sur cet ordinateur`;
+      case "ja":
+        return `このコンピューターにRexコマンドがありません`;
+      case "ko":
+        return `이 컴퓨터에 Rex 명령이 없습니다`;
+      case "pt-BR":
+        return `Nenhum comando Rex neste computador`;
+      case "zh-Hans":
+        return `此计算机上没有 Rex 命令`;
+      case "zh-Hant":
+        return `此電腦上沒有 Rex 指令`;
+      case "en-XA":
+        return `[Ñö Ŕéẋ çöɱɱáñð öñ ţĥîš çöɱþûţéŕ ~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮No Rex command on this computer‬`;
+    }
+    return `No Rex command on this computer`;
+  }
+  function rexMirrorWhySilent() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `Rex لا يستجيب`;
+      case "de":
+        return `Rex antwortet nicht`;
+      case "es":
+        return `Rex no responde`;
+      case "fr":
+        return `Rex ne répond pas`;
+      case "ja":
+        return `Rexが応答していません`;
+      case "ko":
+        return `Rex가 응답하지 않습니다`;
+      case "pt-BR":
+        return `O Rex não está respondendo`;
+      case "zh-Hans":
+        return `Rex 没有响应`;
+      case "zh-Hant":
+        return `Rex 沒有回應`;
+      case "en-XA":
+        return `[Ŕéẋ îš ñöţ áñšŵéŕîñĝ ~~~~~~~]`;
+      case "ar-XB":
+        return `‮Rex is not answering‬`;
+    }
+    return `Rex is not answering`;
   }
   function riskBehavior() {
     switch (currentLanguage()) {
@@ -109947,6 +110258,88 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Resetting…‬`;
     }
     return `Resetting…`;
+  }
+  function settingsGeneralRexMirror() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `مرآة Rex`;
+      case "de":
+        return `Rex-Spiegel`;
+      case "es":
+        return `Espejo de Rex`;
+      case "fr":
+        return `Miroir Rex`;
+      case "ja":
+        return `Rex ミラー`;
+      case "ko":
+        return `Rex 미러`;
+      case "pt-BR":
+        return `Espelho do Rex`;
+      case "zh-Hans":
+        return `Rex 镜像`;
+      case "zh-Hant":
+        return `Rex 鏡像`;
+      case "en-XA":
+        return `[Ŕéẋ ɱîŕŕöŕ ~~~~]`;
+      case "ar-XB":
+        return `‮Rex mirror‬`;
+    }
+    return `Rex mirror`;
+  }
+  function settingsGeneralRexMirrorDescription() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `اعرض كل مهمة مفتوحة مباشرةً كجلسة Rex على هذا الحاسوب، لتتابع أوامرها ومخرجاتها في تطبيق Rex عبر شبكتك الخاصة. السطر الذي تكتبه هناك يصل إلى العامل كتوجيه. معطّل افتراضيًا.`;
+      case "de":
+        return `Jede offene Aufgabe live als Rex-Sitzung auf diesem Computer zeigen, damit du ihre Befehle und Ausgaben in der Rex-App über dein Tailnet mitlesen kannst. Eine Zeile, die du dort tippst, erreicht den Crewmate als Steuerung. Standardmäßig aus.`;
+      case "es":
+        return `Muestra cada tarea abierta en vivo como una sesión de Rex en este ordenador, para que veas sus comandos y su salida en la app de Rex por tu tailnet. La línea que escribas allí llega al crewmate como una indicación. Desactivado de forma predeterminada.`;
+      case "fr":
+        return `Montre chaque tâche ouverte en direct comme une session Rex sur cet ordinateur, pour que tu suives ses commandes et sa sortie dans l’app Rex via ton tailnet. Une ligne que tu y écris parvient au crewmate comme une consigne. Désactivé par défaut.`;
+      case "ja":
+        return `開いている各タスクのクルーメイトを、このコンピューター上の Rex セッションとしてライブで表示します。Rex アプリからテイルネット経由でコマンドと出力を確認できます。そこで入力した行は、指示としてクルーメイトに届きます。初期設定ではオフです。`;
+      case "ko":
+        return `열려 있는 각 작업의 크루메이트를 이 컴퓨터의 Rex 세션으로 실시간 표시합니다. Rex 앱에서 테일넷을 통해 명령과 출력을 볼 수 있습니다. 거기에 입력한 줄은 지시로 크루메이트에게 전달됩니다. 기본값은 꺼짐입니다.`;
+      case "pt-BR":
+        return `Mostra cada tarefa aberta ao vivo como uma sessão do Rex neste computador, para você acompanhar os comandos e a saída dela no app Rex pelo seu tailnet. A linha que você digitar ali chega ao crewmate como uma orientação. Desativado por padrão.`;
+      case "zh-Hans":
+        return `把每个未关闭任务的队员实时显示为本机上的 Rex 会话，这样你可以通过自己的 tailnet 在 Rex 应用里查看它的命令和输出。你在那里输入的一行会作为指示发给队员。默认关闭。`;
+      case "zh-Hant":
+        return `把每個未關閉任務的隊員即時顯示為這台電腦上的 Rex 工作階段，讓你可以透過自己的 tailnet 在 Rex 應用程式裡查看它的指令與輸出。你在那裡輸入的一行會作為指示送給隊員。預設關閉。`;
+      case "en-XA":
+        return `[Šĥöŵ éáçĥ öþéñ ţášķ'š çŕéŵɱáţé ļîṽé îñ á Ŕéẋ šéššîöñ öñ ţĥîš çöɱþûţéŕ, šö ýöû çáñ ŵáţçĥ îţš çöɱɱáñðš áñð öûţþûţ îñ ţĥé Ŕéẋ áþþ öṽéŕ ýöûŕ ţáîļñéţ. Å ļîñé ýöû ţýþé ţĥéŕé ŕéáçĥéš ţĥé çŕéŵɱáţé áš á šţééŕ. Öƒƒ ƀý ðéƒáûļţ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Show each open task's crewmate live in a Rex session on this computer, so you can watch its commands and output in the Rex app over your tailnet. A line you type there reaches the crewmate as a steer. Off by default.‬`;
+    }
+    return `Show each open task's crewmate live in a Rex session on this computer, so you can watch its commands and output in the Rex app over your tailnet. A line you type there reaches the crewmate as a steer. Off by default.`;
+  }
+  function settingsGeneralRexMirrorState(input2) {
+    const state2 = input2.state;
+    switch (currentLanguage()) {
+      case "ar":
+        return `مرآة Rex: ${state2}`;
+      case "de":
+        return `Rex-Spiegel: ${state2}`;
+      case "es":
+        return `Espejo de Rex: ${state2}`;
+      case "fr":
+        return `Miroir Rex : ${state2}`;
+      case "ja":
+        return `Rex ミラー: ${state2}`;
+      case "ko":
+        return `Rex 미러: ${state2}`;
+      case "pt-BR":
+        return `Espelho do Rex: ${state2}`;
+      case "zh-Hans":
+        return `Rex 镜像：${state2}`;
+      case "zh-Hant":
+        return `Rex 鏡像：${state2}`;
+      case "en-XA":
+        return `[Ŕéẋ ɱîŕŕöŕ: ${state2} ~~~~]`;
+      case "ar-XB":
+        return `‮Rex mirror: ‬${state2}`;
+    }
+    return `Rex mirror: ${state2}`;
   }
   function settingsGeneralShowInDock() {
     switch (currentLanguage()) {
@@ -165003,6 +165396,9 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     feedReviewPassedRisk,
     feedReviewSettlesRepair,
     feedReviewUpdated,
+    feedRexMirrorOffMissing,
+    feedRexMirrorOffSilent,
+    feedRexMirrorOn,
     feedRunProjectHereInstead,
     feedRunTaskHereInstead,
     feedRunsOnAutomatic,
@@ -165830,6 +166226,12 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     resetScreenKeeps,
     resetScreenKept,
     restartNotCarriedOn,
+    rexMirrorClosed,
+    rexMirrorDrawing,
+    rexMirrorStarting,
+    rexMirrorTurnFailed,
+    rexMirrorWhyMissing,
+    rexMirrorWhySilent,
     riskBehavior,
     riskBehaviorHigh,
     riskBehaviorLow,
@@ -166710,6 +167112,9 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsGeneralResetQuestionBoth,
     settingsGeneralResetUnreached,
     settingsGeneralResetting,
+    settingsGeneralRexMirror,
+    settingsGeneralRexMirrorDescription,
+    settingsGeneralRexMirrorState,
     settingsGeneralShowInDock,
     settingsGeneralShowInDockDescription,
     settingsGeneralStartAtLogin,
@@ -169983,6 +170388,9 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "feedReviewPassedRisk": ["risk"],
     "feedReviewSettlesRepair": ["head"],
     "feedReviewUpdated": [],
+    "feedRexMirrorOffMissing": [],
+    "feedRexMirrorOffSilent": [],
+    "feedRexMirrorOn": [],
     "feedRunProjectHereInstead": ["computer", "here", "project"],
     "feedRunTaskHereInstead": ["computer", "here", "task"],
     "feedRunsOnAutomatic": ["name"],
@@ -170810,6 +171218,12 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "resetScreenKeeps": [],
     "resetScreenKept": [],
     "restartNotCarriedOn": ["reason"],
+    "rexMirrorClosed": [],
+    "rexMirrorDrawing": ["count"],
+    "rexMirrorStarting": [],
+    "rexMirrorTurnFailed": [],
+    "rexMirrorWhyMissing": [],
+    "rexMirrorWhySilent": [],
     "riskBehavior": [],
     "riskBehaviorHigh": [],
     "riskBehaviorLow": [],
@@ -171690,6 +172104,9 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsGeneralResetQuestionBoth": ["home"],
     "settingsGeneralResetUnreached": ["home"],
     "settingsGeneralResetting": [],
+    "settingsGeneralRexMirror": [],
+    "settingsGeneralRexMirrorDescription": [],
+    "settingsGeneralRexMirrorState": ["state"],
     "settingsGeneralShowInDock": [],
     "settingsGeneralShowInDockDescription": [],
     "settingsGeneralStartAtLogin": [],
@@ -190513,6 +190930,7 @@ ${FRAME_KEYBOARD_SCRIPT}
     "cost-limit",
     "summary-point",
     "personal-resources",
+    "rex-mirror",
     "panels-switch"
   ];
   const panelSettingNameSchema = _enum(PANEL_SETTING_NAMES);

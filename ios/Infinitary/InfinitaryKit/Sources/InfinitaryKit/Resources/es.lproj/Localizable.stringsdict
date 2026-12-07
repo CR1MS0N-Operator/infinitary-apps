@@ -2757,6 +2757,24 @@
       <string>Y %1$ld más.</string>
     </dict>
   </dict>
+  <key>rexMirrorDrawing</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>Dibujando una tarea</string>
+      <key>many</key>
+      <string>Dibujando %1$ld tareas</string>
+      <key>other</key>
+      <string>Dibujando %1$ld tareas</string>
+    </dict>
+  </dict>
   <key>secretsAllowShort</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>

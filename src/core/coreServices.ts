@@ -80,6 +80,7 @@ import type { ShellPreferencesService } from "./preferences/shellPreferences";
 import type { AppDataWatch } from "./privacy/appDataWatch";
 import type { ProjectFileRules } from "./projectFiles/projectFileRules";
 import type { QuotaService } from "./quota/quotaService";
+import type { RexMirror } from "./rexMirror/rexMirror";
 import type { ModelSlots } from "./routing/modelSlots";
 import type { Runbooks } from "./runbooks/runbooks";
 import type { SecretBrings } from "./secrets/bring";
@@ -186,6 +187,8 @@ export type CoreServices = {
   /** The dev-only local seat (roadmap 1.7): boot, Settings reads and writes; refused packaged. */
   localOrchestrator: LocalOrchestratorService;
   observe: ObserveService;
+  /** The Rex mirror: one Rex session per open task, watch-only, and the typed lines that reach the steer lane (docs/rex-mirror.md). */
+  rexMirror: RexMirror;
   /** What each crewmate is writing in its running turn, for its Crewmate tab. */
   crewLive: CrewLiveText;
   /** Settings → Usage (docs/usage.md): the ledger summed by period, work, day, model and place, and its recent tasks. */

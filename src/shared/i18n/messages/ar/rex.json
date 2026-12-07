@@ -1,0 +1,16 @@
+{
+  "rexMirrorClosed": "مغلق.",
+  "rexMirrorDrawing": {
+    "plural": "count",
+    "zero": "يرسم {count} مهمة",
+    "one": "يرسم مهمة واحدة",
+    "two": "يرسم {count} مهمة",
+    "few": "يرسم {count} مهام",
+    "many": "يرسم {count} مهمة",
+    "other": "يرسم {count} مهمة"
+  },
+  "rexMirrorStarting": "جارٍ البدء",
+  "rexMirrorTurnFailed": "فشل الدور الأخير.",
+  "rexMirrorWhyMissing": "لا يوجد أمر Rex على هذا الحاسوب",
+  "rexMirrorWhySilent": "Rex لا يستجيب"
+}

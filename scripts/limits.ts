@@ -99,6 +99,14 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
       "a part past twice its recorded time fails naming itself; a part that grew records its new time in scripts/phone-part-times.json",
     ),
   },
+  // The Rex mirror's own ceiling (docs/rex-mirror.md, "The mirror"): a Rex
+  // server holds 64 sessions by default, and the mirror keeps headroom for the
+  // person's own.
+  "src/core/rexMirror/rexMirror.ts": {
+    MIRROR_TASKS_MAX: physical(
+      "tasks past the newest 24 are not mirrored and their panes are killed; the rest of the board is untouched and the person closes tasks to make room",
+    ),
+  },
   "src/core/placed/diskBrakeWindow.ts": {
     DISK_BRAKE_FLOOR_BYTES: physical("the approved free disk space floor for pausing a sustained writer"),
   },

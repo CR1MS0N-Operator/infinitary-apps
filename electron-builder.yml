@@ -125,6 +125,11 @@ extraResources:
   # it ships here, outside the archive, with its links and executable mode.
   - from: resources/axi-bin
     to: axi-bin
+  # The Rex mirror's pane program (docs/rex-mirror.md): the shell script a
+  # mirror's Rex session runs. A session runs it by path, outside the archive,
+  # so it ships here (paneProgramFor, src/core/rexMirror/rexCli.ts).
+  - from: resources/rex-pane
+    to: rex-pane
 
 mac:
   minimumSystemVersion: "12.0"

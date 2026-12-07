@@ -1,0 +1,11 @@
+{
+  "rexMirrorClosed": "終了しました。",
+  "rexMirrorDrawing": {
+    "plural": "count",
+    "other": "タスクを{count}件表示中"
+  },
+  "rexMirrorStarting": "開始中",
+  "rexMirrorTurnFailed": "最後のターンが失敗しました。",
+  "rexMirrorWhyMissing": "このコンピューターにRexコマンドがありません",
+  "rexMirrorWhySilent": "Rexが応答していません"
+}

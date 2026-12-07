@@ -1611,6 +1611,9 @@
 "feedReviewPassedRisk" = "Revue réussie, risque %1$@";
 "feedReviewSettlesRepair" = "La relecture de %1$@ décide aussi si sa réparation a gardé la modification que vous avez approuvée, donc aucune vérification séparée ne démarre";
 "feedReviewUpdated" = "Revue mise à jour";
+"feedRexMirrorOffMissing" = "Le miroir Rex est désactivé parce que Rex n’est pas installé sur cet ordinateur.";
+"feedRexMirrorOffSilent" = "Le miroir Rex est désactivé parce que Rex ne répond pas. Il revient dès que Rex répond.";
+"feedRexMirrorOn" = "Le miroir Rex est activé : chaque tâche ouverte est dessinée comme une session Rex que tu peux suivre dans l’app Rex.";
 "feedRunProjectHereInstead" = "Pour l’exécuter %2$@ à la place, réglez %3$@ pour qu’il s’exécute sur %1$@.";
 "feedRunTaskHereInstead" = "Pour l’exécuter %2$@ à la place, demandez à votre second d’exécuter %3$@ sur %1$@.";
 "feedRunsOnAutomatic" = "Infinitary choisit un ordinateur pour chaque nouvelle tâche de %1$@. Les tâches commencées restent là où elles ont commencé.";
@@ -3451,6 +3454,11 @@
 "resetScreenKeeps" = "Les projets dans vos propres dossiers gardent tous leurs fichiers et commits.";
 "resetScreenKept" = "Rien n’a été réinitialisé.";
 "restartNotCarriedOn" = "N’a pas repris après la réouverture de l’app. %1$@";
+"rexMirrorClosed" = "Fermé.";
+"rexMirrorStarting" = "Démarrage";
+"rexMirrorTurnFailed" = "Le dernier tour a échoué.";
+"rexMirrorWhyMissing" = "Aucune commande Rex sur cet ordinateur";
+"rexMirrorWhySilent" = "Rex ne répond pas";
 "riskBehavior" = "Comportement";
 "riskBehaviorHigh" = "change ce qui se passe par défaut";
 "riskBehaviorLow" = "aucun, ou un défaut corrigé";
@@ -4307,6 +4315,9 @@
 "settingsGeneralResetQuestionBoth" = "Réinitialiser Infinitary sur %1$@ et sur cet ordinateur ?";
 "settingsGeneralResetUnreached" = "%1$@ n’a pas répondu, rien n’a donc été réinitialisé. Réessayez quand il sera joignable.";
 "settingsGeneralResetting" = "Réinitialisation…";
+"settingsGeneralRexMirror" = "Miroir Rex";
+"settingsGeneralRexMirrorDescription" = "Montre chaque tâche ouverte en direct comme une session Rex sur cet ordinateur, pour que tu suives ses commandes et sa sortie dans l’app Rex via ton tailnet. Une ligne que tu y écris parvient au crewmate comme une consigne. Désactivé par défaut.";
+"settingsGeneralRexMirrorState" = "Miroir Rex : %1$@";
 "settingsGeneralShowInDock" = "Afficher dans le Dock";
 "settingsGeneralShowInDockDescription" = "Désactivé, l’icône du Dock est masquée et la fenêtre reste.";
 "settingsGeneralStartAtLogin" = "Ouvrir à la connexion";

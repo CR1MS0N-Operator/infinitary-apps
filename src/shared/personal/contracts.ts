@@ -652,6 +652,8 @@ export type PanelSettingValues = {
   "cost-limit": { limit: { usd: number } | { none: true } };
   "summary-point": { point: "automatic" | "model" | 150000 | 200000 | 300000 | 500000 };
   "personal-resources": { enabled: boolean };
+  /** Whether the Rex mirror is on, drawing each open task into a Rex session (docs/rex-mirror.md). */
+  "rex-mirror": { enabled: boolean };
   /** Whether the captain's own panels are on. */
   "panels-switch": { enabled: boolean };
 };
@@ -1177,6 +1179,7 @@ export type PanelChangeSetting =
   | "projects-folder"
   | "refresh-usage"
   | "release-page"
+  | "rex-mirror"
   | "runbook"
   | "runbook-copy"
   | "show-in-dock"

@@ -96634,7 +96634,7 @@
         "prefixItems": [
           {
             "minItems": 1,
-            "maxItems": 11,
+            "maxItems": 12,
             "type": "array",
             "items": {
               "type": "string",
@@ -96649,6 +96649,7 @@
                 "cost-limit",
                 "summary-point",
                 "personal-resources",
+                "rex-mirror",
                 "panels-switch"
               ]
             }
@@ -101396,6 +101397,156 @@
       },
       "response": {
         "type": "boolean"
+      }
+    },
+    "inf:settings:rex-mirror:get": {
+      "effect": "read",
+      "reach": "views",
+      "request": {
+        "type": "array",
+        "items": false,
+        "maxItems": 0
+      },
+      "response": {
+        "type": "object",
+        "properties": {
+          "on": {
+            "type": "boolean"
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "starting",
+              "running",
+              "off"
+            ]
+          },
+          "rexVersion": {
+            "type": "string"
+          },
+          "rexRevision": {
+            "type": "number"
+          },
+          "mirrors": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "taskId": {
+                  "type": "string"
+                },
+                "state": {
+                  "type": "string",
+                  "enum": [
+                    "idle",
+                    "working",
+                    "blocked",
+                    "done",
+                    "error"
+                  ]
+                },
+                "label": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "taskId",
+                "state",
+                "label"
+              ]
+            }
+          },
+          "why": {
+            "type": "string",
+            "enum": [
+              "missing",
+              "silent"
+            ]
+          }
+        },
+        "required": [
+          "on",
+          "state",
+          "mirrors"
+        ]
+      }
+    },
+    "inf:settings:rex-mirror:set": {
+      "effect": "change",
+      "reach": "views",
+      "request": {
+        "type": "array",
+        "prefixItems": [
+          {
+            "type": "boolean"
+          }
+        ],
+        "items": false,
+        "minItems": 1,
+        "maxItems": 1
+      },
+      "response": {
+        "type": "object",
+        "properties": {
+          "on": {
+            "type": "boolean"
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "starting",
+              "running",
+              "off"
+            ]
+          },
+          "rexVersion": {
+            "type": "string"
+          },
+          "rexRevision": {
+            "type": "number"
+          },
+          "mirrors": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "taskId": {
+                  "type": "string"
+                },
+                "state": {
+                  "type": "string",
+                  "enum": [
+                    "idle",
+                    "working",
+                    "blocked",
+                    "done",
+                    "error"
+                  ]
+                },
+                "label": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "taskId",
+                "state",
+                "label"
+              ]
+            }
+          },
+          "why": {
+            "type": "string",
+            "enum": [
+              "missing",
+              "silent"
+            ]
+          }
+        },
+        "required": [
+          "on",
+          "state",
+          "mirrors"
+        ]
       }
     },
     "inf:secrets:approvals": {
@@ -115560,6 +115711,7 @@
                       "runbook",
                       "runbook-copy",
                       "personal-resources",
+                      "rex-mirror",
                       "window-wash",
                       "window-size",
                       "crew-model-names",
@@ -116246,6 +116398,7 @@
                       "runbook",
                       "runbook-copy",
                       "personal-resources",
+                      "rex-mirror",
                       "window-wash",
                       "window-size",
                       "crew-model-names",
@@ -144197,6 +144350,7 @@
                       "runbook",
                       "runbook-copy",
                       "personal-resources",
+                      "rex-mirror",
                       "window-wash",
                       "window-size",
                       "crew-model-names",
@@ -144883,6 +145037,7 @@
                       "runbook",
                       "runbook-copy",
                       "personal-resources",
+                      "rex-mirror",
                       "window-wash",
                       "window-size",
                       "crew-model-names",

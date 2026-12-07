@@ -55,6 +55,7 @@ const readable = {
   "cost-limit": { value: costLimitValue },
   "summary-point": { value: (c) => ({ point: (c as SummaryPointView).point }) },
   "personal-resources": { value: enabledValue },
+  "rex-mirror": { value: enabledValue },
   "panels-switch": { value: panelsSwitchValue },
 } satisfies Record<PanelSettingName, PanelSetting>;
 

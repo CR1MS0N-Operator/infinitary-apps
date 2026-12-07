@@ -39,7 +39,7 @@ import { PassSteps, type StepRunner } from "./freeze/passSteps";
 import { startHomeNotifier } from "./homeNotifier";
 import { startHomeProjects } from "./homeProjects";
 import type { HostCapabilities } from "./host";
-import { captureLoginPath } from "./hostEnv";
+import { captureLoginPath, hostEnv } from "./hostEnv";
 import type { IntegrationKeys } from "./integrations";
 import { startHomeIntegrations } from "./integrations/homeIntegrations";
 import { startHomeSavedOutsideData } from "./integrations/homeSavedOutsideData";
@@ -86,6 +86,8 @@ import { startHomeCredits } from "./quota/homeCredits";
 import { claudeLoginFoldersOf, startHomeQuota } from "./quota/homeQuota";
 import { syncSignInAgainCards } from "./quota/needsReauth";
 import { RecordReader } from "./recordReads/recordReader";
+import { createRexCli, paneCommandFor } from "./rexMirror/rexCli";
+import { RexMirror } from "./rexMirror/rexMirror";
 import { DecisionKindClassifier } from "./routing/decisionKindClassifier";
 import { startHomeRouting } from "./routing/homeRouting";
 import { reconcileModelNews } from "./routing/modelNews";
@@ -127,6 +129,7 @@ import { DEV_STARTER_SETTING, readStarterSession } from "./update/devStarter";
 import { createInstalledUpdateChecker } from "./update/updateChecker";
 import { crewWorkFor } from "./update/updateWork";
 import { usageReportRoutes } from "./usageReport/usageConnection";
+import { findOnPath } from "./userBin";
 import { adoptBundledGit } from "./workspace/bundledGit";
 import { RepoRegistry } from "./workspace/repoRegistry";
 import { readProjectSshHosts, readSshHostNames, sshHostName } from "./workspace/sshHostName";
@@ -1511,6 +1514,51 @@ export async function createServices(
     cardThreads: (sessionId) => supervisor.cards.observeThreads(sessionId),
   });
   eventSeam.attachObserve((event) => observe.onEvent(event));
+  // The Rex mirror (docs/rex-mirror.md): one Rex session per open task, so
+  // the person watches a crewmate's real commands and output from the Rex app
+  // on their own tailnet, and a line typed there reaches the crewmate through
+  // the app's own steer lane. Off unless the person turned it on; a missing
+  // Rex costs the mirror and never the work.
+  const rexMirror = new RexMirror({
+    settings,
+    paths,
+    rex: createRexCli({
+      resources: {
+        packaged: host.app.packaged,
+        resourcesDir: host.app.resourcesDir,
+        appDir: host.app.appDir,
+      },
+      findRex: () => findOnPath("rex", hostEnv()) ?? null,
+    }),
+    paneCommand: (files) =>
+      paneCommandFor(
+        {
+          packaged: host.app.packaged,
+          resourcesDir: host.app.resourcesDir,
+          appDir: host.app.appDir,
+        },
+        files,
+      ),
+    tasks: () => tasks.list(),
+    steer: async (taskId, text) => {
+      await supervisor.steer.steerFromCrewmateTab(taskId, text);
+    },
+    interrupt: async (taskId) => {
+      await supervisor.steer.interruptFromCrewmateTab(taskId);
+    },
+    note: (event) => eventSeam.broadcastEvent(event),
+    transcriptOf: (task) => crewmateTranscript(task),
+    // A card with buttons is the captain's to answer, so the mirrored pane
+    // says it waits on them; a note has none and waits for nothing.
+    waitingCard: (taskId) => {
+      const card = cardStore
+        .listOpen()
+        .filter((each) => each.taskId === taskId && each.actions.length > 0)
+        .sort((a, b) => b.createdAt - a.createdAt)[0];
+      return card ? { title: card.title, kind: "question" } : null;
+    },
+  });
+  ticker.register("rex-mirror", TICK_PERIOD_MS, () => rexMirror.tick());
   if (!options.paused) {
     quota.start();
     // The daily read of each phone's box of letters (docs/phone-push.md, "Letters").
@@ -1582,6 +1630,7 @@ export async function createServices(
     firstRun: firstLaunch.firstRun,
     localOrchestrator,
     observe,
+    rexMirror,
     crewLive,
     usage: { ...usageReads(usageStore, slots, recordReader), ...usageRoutes.reads },
     costLimit: {

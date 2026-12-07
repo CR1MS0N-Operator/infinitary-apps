@@ -1,0 +1,11 @@
+{
+  "rexMirrorClosed": "종료됨.",
+  "rexMirrorDrawing": {
+    "plural": "count",
+    "other": "작업 {count}개 표시 중"
+  },
+  "rexMirrorStarting": "시작 중",
+  "rexMirrorTurnFailed": "마지막 턴이 실패했습니다.",
+  "rexMirrorWhyMissing": "이 컴퓨터에 Rex 명령이 없습니다",
+  "rexMirrorWhySilent": "Rex가 응답하지 않습니다"
+}

@@ -578,6 +578,11 @@ export function createApi(ipc: BridgeIpc, files: BridgeFiles): FirstmateApi {
         readableRequest("inf:settings:notifications:set", () =>
           invoke("inf:settings:notifications:set", enabled),
         ),
+      getRexMirror: () => invoke("inf:settings:rex-mirror:get"),
+      setRexMirror: (enabled) =>
+        readableRequest("inf:settings:rex-mirror:set", () =>
+          invoke("inf:settings:rex-mirror:set", enabled),
+        ),
       getAppearance: () => invoke("inf:settings:appearance:get"),
       setAppearance: (appearance) =>
         readableRequest("inf:settings:appearance:set", () =>

@@ -23,6 +23,7 @@ import { KeptFilesRow } from "./KeptFilesRow";
 import { LocalSeatSection } from "./LocalSeatSection";
 import { OffPanelList } from "./OffPanelList";
 import { ResetRow } from "./ResetRow";
+import { RexMirrorRow } from "./RexMirrorRow";
 import { SharingSection } from "./SharingSection";
 import { ROW_GAP, SECTION_GAP, SectionLabel, SettingRow } from "./settingRows";
 import { UpdateChannelRow } from "./UpdateChannelRow";
@@ -656,6 +657,7 @@ export function GeneralTab() {
             />
           }
         />
+        <RexMirrorRow remote={remote} />
         {!remote && <DictationRow />}
         {!remote && <YourPanelsRow />}
         <KeptFilesRow remote={remote} purges={purges} />

@@ -1611,6 +1611,9 @@
 "feedReviewPassedRisk" = "已通過審查，%1$@風險";
 "feedReviewSettlesRepair" = "%1$@ 的審查也會判斷這次修復是否保留了你核准的變更，因此不會另行開始檢查";
 "feedReviewUpdated" = "審查已更新";
+"feedRexMirrorOffMissing" = "這台電腦沒有安裝 Rex，所以 Rex 鏡像已關閉。";
+"feedRexMirrorOffSilent" = "Rex 沒有回應，所以 Rex 鏡像已關閉。Rex 恢復後它會重新開啟。";
+"feedRexMirrorOn" = "Rex 鏡像已開啟：每個未關閉的任務都會畫成一個 Rex 工作階段，你可以在 Rex 應用程式裡查看。";
 "feedRunProjectHereInstead" = "若要改為%2$@執行，請將 %3$@ 設為在 %1$@ 上執行。";
 "feedRunTaskHereInstead" = "若要改為%2$@執行，請讓你的大副在 %1$@ 上執行 %3$@。";
 "feedRunsOnAutomatic" = "Infinitary 會為 %1$@ 的每項新任務選擇一台電腦。已開始的任務會留在開始的地方。";
@@ -3451,6 +3454,11 @@
 "resetScreenKeeps" = "你自己資料夾中的專案會保留所有檔案和提交。";
 "resetScreenKept" = "沒有重設任何內容。";
 "restartNotCarriedOn" = "應用程式重新開啟後未繼續。%1$@";
+"rexMirrorClosed" = "已結束。";
+"rexMirrorStarting" = "正在啟動";
+"rexMirrorTurnFailed" = "最後一輪失敗了。";
+"rexMirrorWhyMissing" = "此電腦上沒有 Rex 指令";
+"rexMirrorWhySilent" = "Rex 沒有回應";
 "riskBehavior" = "行為";
 "riskBehaviorHigh" = "改變預設會發生的事";
 "riskBehaviorLow" = "沒有變化，或修正了瑕疵";
@@ -4307,6 +4315,9 @@
 "settingsGeneralResetQuestionBoth" = "要重設 %1$@ 和這台電腦上的 Infinitary 嗎？";
 "settingsGeneralResetUnreached" = "%1$@ 沒有回應，所以沒有重設任何內容。等它能連上後再試一次。";
 "settingsGeneralResetting" = "正在重設…";
+"settingsGeneralRexMirror" = "Rex 鏡像";
+"settingsGeneralRexMirrorDescription" = "把每個未關閉任務的隊員即時顯示為這台電腦上的 Rex 工作階段，讓你可以透過自己的 tailnet 在 Rex 應用程式裡查看它的指令與輸出。你在那裡輸入的一行會作為指示送給隊員。預設關閉。";
+"settingsGeneralRexMirrorState" = "Rex 鏡像：%1$@";
 "settingsGeneralShowInDock" = "在 Dock 中顯示";
 "settingsGeneralShowInDockDescription" = "關閉後會隱藏 Dock 圖像，視窗仍會保留。";
 "settingsGeneralStartAtLogin" = "登入時啟動";

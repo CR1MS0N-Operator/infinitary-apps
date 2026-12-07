@@ -1611,6 +1611,9 @@
 "feedReviewPassedRisk" = "اجتازت المراجعة، والمخاطرة %1$@";
 "feedReviewSettlesRepair" = "تحسم مراجعة %1$@ أيضًا ما إذا كان إصلاحها قد أبقى التغيير الذي وافقت عليه، لذلك لا يبدأ فحص منفصل";
 "feedReviewUpdated" = "تحديث المراجعة";
+"feedRexMirrorOffMissing" = "مرآة Rex معطّلة لأن Rex غير مثبّت على هذا الحاسوب.";
+"feedRexMirrorOffSilent" = "مرآة Rex معطّلة لأن Rex لا يستجيب. ستعود عندما يستجيب Rex.";
+"feedRexMirrorOn" = "مرآة Rex مفعّلة: كل مهمة مفتوحة تُرسم كجلسة Rex يمكنك متابعتها في تطبيق Rex.";
 "feedRunProjectHereInstead" = "لتشغيلها %2$@ بدلًا من ذلك، اضبط %3$@ ليعمل على %1$@.";
 "feedRunTaskHereInstead" = "لتشغيلها %2$@ بدلًا من ذلك، اطلب من نائب القبطان تشغيل %3$@ على %1$@.";
 "feedRunsOnAutomatic" = "يختار Infinitary حاسوبًا لكل مهمة جديدة في %1$@. تبقى المهام التي بدأت حيث بدأت.";
@@ -3451,6 +3454,11 @@
 "resetScreenKeeps" = "تحتفظ المشاريع الموجودة في مجلداتك بكل ملفاتها وإيداعاتها.";
 "resetScreenKept" = "لم يُعَد تعيين أي شيء.";
 "restartNotCarriedOn" = "لم يتابع بعد إعادة فتح التطبيق. %1$@";
+"rexMirrorClosed" = "مغلق.";
+"rexMirrorStarting" = "جارٍ البدء";
+"rexMirrorTurnFailed" = "فشل الدور الأخير.";
+"rexMirrorWhyMissing" = "لا يوجد أمر Rex على هذا الحاسوب";
+"rexMirrorWhySilent" = "Rex لا يستجيب";
 "riskBehavior" = "السلوك";
 "riskBehaviorHigh" = "يغيّر ما يحدث افتراضيًا";
 "riskBehaviorLow" = "لا شيء، أو إصلاح خلل";
@@ -4307,6 +4315,9 @@
 "settingsGeneralResetQuestionBoth" = "هل تريد إعادة تعيين Infinitary على %1$@ وعلى هذا الحاسوب؟";
 "settingsGeneralResetUnreached" = "لم يستجب %1$@، لذا لم يُعَد تعيين أي شيء. أعد المحاولة عندما يصبح في المتناول.";
 "settingsGeneralResetting" = "جارٍ إعادة التعيين…";
+"settingsGeneralRexMirror" = "مرآة Rex";
+"settingsGeneralRexMirrorDescription" = "اعرض كل مهمة مفتوحة مباشرةً كجلسة Rex على هذا الحاسوب، لتتابع أوامرها ومخرجاتها في تطبيق Rex عبر شبكتك الخاصة. السطر الذي تكتبه هناك يصل إلى العامل كتوجيه. معطّل افتراضيًا.";
+"settingsGeneralRexMirrorState" = "مرآة Rex: %1$@";
 "settingsGeneralShowInDock" = "الإظهار في Dock";
 "settingsGeneralShowInDockDescription" = "الإيقاف يخفي أيقونة Dock مع بقاء النافذة.";
 "settingsGeneralStartAtLogin" = "البدء عند تسجيل الدخول";

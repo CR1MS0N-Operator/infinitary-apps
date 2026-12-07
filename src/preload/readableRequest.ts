@@ -219,6 +219,11 @@ export const REQUEST_COPY = {
     fallback: "Could not save the cost limit. Please try again.",
     prefix: "",
   },
+  // i18n-exempt: a request's English copy, as every entry of this table holds
+  "inf:settings:rex-mirror:set": {
+    fallback: "Could not save the Rex mirror setting. Please try again.",
+    prefix: "Could not save the Rex mirror setting: ",
+  },
   "inf:settings:notifications:set": {
     fallback: "Could not save notifications. Please try again.",
     prefix: "Could not save notifications: ",

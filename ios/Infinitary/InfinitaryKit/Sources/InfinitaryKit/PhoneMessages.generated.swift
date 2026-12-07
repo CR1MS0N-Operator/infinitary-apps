@@ -1681,6 +1681,9 @@ public enum PhoneMessages {
     public static func `feedReviewPassedRisk`(`risk`: String) -> String { PhoneWords.format("feedReviewPassedRisk", [`risk`]) }
     public static func `feedReviewSettlesRepair`(`head`: String) -> String { PhoneWords.format("feedReviewSettlesRepair", [`head`]) }
     public static func `feedReviewUpdated`() -> String { PhoneWords.format("feedReviewUpdated", []) }
+    public static func `feedRexMirrorOffMissing`() -> String { PhoneWords.format("feedRexMirrorOffMissing", []) }
+    public static func `feedRexMirrorOffSilent`() -> String { PhoneWords.format("feedRexMirrorOffSilent", []) }
+    public static func `feedRexMirrorOn`() -> String { PhoneWords.format("feedRexMirrorOn", []) }
     public static func `feedRunProjectHereInstead`(`computer`: String, `here`: String, `project`: String) -> String { PhoneWords.format("feedRunProjectHereInstead", [`computer`, `here`, `project`]) }
     public static func `feedRunTaskHereInstead`(`computer`: String, `here`: String, `task`: String) -> String { PhoneWords.format("feedRunTaskHereInstead", [`computer`, `here`, `task`]) }
     public static func `feedRunsOnAutomatic`(`name`: String) -> String { PhoneWords.format("feedRunsOnAutomatic", [`name`]) }
@@ -3609,6 +3612,12 @@ public enum PhoneMessages {
     public static func `resetScreenKeeps`() -> String { PhoneWords.format("resetScreenKeeps", []) }
     public static func `resetScreenKept`() -> String { PhoneWords.format("resetScreenKept", []) }
     public static func `restartNotCarriedOn`(`reason`: String) -> String { PhoneWords.format("restartNotCarriedOn", [`reason`]) }
+    public static func `rexMirrorClosed`() -> String { PhoneWords.format("rexMirrorClosed", []) }
+    public static func `rexMirrorDrawing`(`count`: Int) -> String { PhoneWords.format("rexMirrorDrawing", [`count`]) }
+    public static func `rexMirrorStarting`() -> String { PhoneWords.format("rexMirrorStarting", []) }
+    public static func `rexMirrorTurnFailed`() -> String { PhoneWords.format("rexMirrorTurnFailed", []) }
+    public static func `rexMirrorWhyMissing`() -> String { PhoneWords.format("rexMirrorWhyMissing", []) }
+    public static func `rexMirrorWhySilent`() -> String { PhoneWords.format("rexMirrorWhySilent", []) }
     public static func `riskBehavior`() -> String { PhoneWords.format("riskBehavior", []) }
     public static func `riskBehaviorHigh`() -> String { PhoneWords.format("riskBehaviorHigh", []) }
     public static func `riskBehaviorLow`() -> String { PhoneWords.format("riskBehaviorLow", []) }
@@ -4489,6 +4498,9 @@ public enum PhoneMessages {
     public static func `settingsGeneralResetQuestionBoth`(`home`: String) -> String { PhoneWords.format("settingsGeneralResetQuestionBoth", [`home`]) }
     public static func `settingsGeneralResetUnreached`(`home`: String) -> String { PhoneWords.format("settingsGeneralResetUnreached", [`home`]) }
     public static func `settingsGeneralResetting`() -> String { PhoneWords.format("settingsGeneralResetting", []) }
+    public static func `settingsGeneralRexMirror`() -> String { PhoneWords.format("settingsGeneralRexMirror", []) }
+    public static func `settingsGeneralRexMirrorDescription`() -> String { PhoneWords.format("settingsGeneralRexMirrorDescription", []) }
+    public static func `settingsGeneralRexMirrorState`(`state`: String) -> String { PhoneWords.format("settingsGeneralRexMirrorState", [`state`]) }
     public static func `settingsGeneralShowInDock`() -> String { PhoneWords.format("settingsGeneralShowInDock", []) }
     public static func `settingsGeneralShowInDockDescription`() -> String { PhoneWords.format("settingsGeneralShowInDockDescription", []) }
     public static func `settingsGeneralStartAtLogin`() -> String { PhoneWords.format("settingsGeneralStartAtLogin", []) }
@@ -7898,6 +7910,9 @@ extension PhoneWords {
         "feedReviewPassedRisk": ["risk"],
         "feedReviewSettlesRepair": ["head"],
         "feedReviewUpdated": [],
+        "feedRexMirrorOffMissing": [],
+        "feedRexMirrorOffSilent": [],
+        "feedRexMirrorOn": [],
         "feedRunProjectHereInstead": ["computer", "here", "project"],
         "feedRunTaskHereInstead": ["computer", "here", "task"],
         "feedRunsOnAutomatic": ["name"],
@@ -9826,6 +9841,12 @@ extension PhoneWords {
         "resetScreenKeeps": [],
         "resetScreenKept": [],
         "restartNotCarriedOn": ["reason"],
+        "rexMirrorClosed": [],
+        "rexMirrorDrawing": ["count"],
+        "rexMirrorStarting": [],
+        "rexMirrorTurnFailed": [],
+        "rexMirrorWhyMissing": [],
+        "rexMirrorWhySilent": [],
         "riskBehavior": [],
         "riskBehaviorHigh": [],
         "riskBehaviorLow": [],
@@ -10706,6 +10727,9 @@ extension PhoneWords {
         "settingsGeneralResetQuestionBoth": ["home"],
         "settingsGeneralResetUnreached": ["home"],
         "settingsGeneralResetting": [],
+        "settingsGeneralRexMirror": [],
+        "settingsGeneralRexMirrorDescription": [],
+        "settingsGeneralRexMirrorState": ["state"],
         "settingsGeneralShowInDock": [],
         "settingsGeneralShowInDockDescription": [],
         "settingsGeneralStartAtLogin": [],
@@ -12590,6 +12614,7 @@ extension PhoneWords {
         "recordPartsOpen": "total",
         "recordShowEarlier": "count",
         "recordUsesMore": "count",
+        "rexMirrorDrawing": "count",
         "secretsAllowShort": "minutes",
         "secretsApprovalConfirmRead": "uses",
         "secretsApprovalNamedMany": "count",

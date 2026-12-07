@@ -1580,6 +1580,18 @@ const actionLines = {
     readValue: enabledValue,
     done: (v) => `notifications ${v.enabled ? "on" : "off"}`,
   },
+  // i18n-exempt: served to the first mate, a model, never shown
+  "rex-mirror": {
+    area: "general",
+    tier: "asked",
+    change: "inf:settings:rex-mirror:set",
+    current: "inf:settings:rex-mirror:get",
+    value: z.strictObject({ enabled: z.boolean() }),
+    line: "Turn the Rex mirror on or off when asked: with it on, each open task's crewmate is drawn live into a Rex session the person watches from the Rex app on their tailnet, and a line typed there reaches the crewmate through the app's own steer.",
+    toRequest: (v) => [v.enabled],
+    readValue: enabledValue,
+    done: (v) => `Rex mirror ${v.enabled ? "on" : "off"}`,
+  },
   runbook: {
     area: "intelligence",
     tier: "asked",

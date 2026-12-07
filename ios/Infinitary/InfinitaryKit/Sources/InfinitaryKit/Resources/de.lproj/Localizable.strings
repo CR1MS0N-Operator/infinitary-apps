@@ -1611,6 +1611,9 @@
 "feedReviewPassedRisk" = "Review bestanden, Risiko %1$@";
 "feedReviewSettlesRepair" = "Die Prüfung von %1$@ entscheidet auch, ob ihre Reparatur die von dir freigegebene Änderung beibehalten hat, daher startet keine eigene Prüfung";
 "feedReviewUpdated" = "Review aktualisiert";
+"feedRexMirrorOffMissing" = "Der Rex-Spiegel ist aus, weil Rex auf diesem Computer nicht installiert ist.";
+"feedRexMirrorOffSilent" = "Der Rex-Spiegel ist aus, weil Rex nicht antwortet. Er kommt zurück, sobald Rex es tut.";
+"feedRexMirrorOn" = "Der Rex-Spiegel ist an: Jede offene Aufgabe wird als Rex-Sitzung gezeichnet, die du in der Rex-App mitlesen kannst.";
 "feedRunProjectHereInstead" = "Um sie stattdessen %2$@ auszuführen, stell %3$@ so ein, dass es auf %1$@ läuft.";
 "feedRunTaskHereInstead" = "Um sie stattdessen %2$@ auszuführen, bitte deinen ersten Offizier, %3$@ auf %1$@ auszuführen.";
 "feedRunsOnAutomatic" = "Infinitary wählt für jede neue Aufgabe in %1$@ einen Computer. Begonnene Aufgaben bleiben, wo sie begonnen haben.";
@@ -3451,6 +3454,11 @@
 "resetScreenKeeps" = "Projekte in deinen eigenen Ordnern behalten jede Datei und jeden Commit.";
 "resetScreenKept" = "Es wurde nichts zurückgesetzt.";
 "restartNotCarriedOn" = "Hat nach dem erneuten Öffnen der App nicht weitergemacht. %1$@";
+"rexMirrorClosed" = "Beendet.";
+"rexMirrorStarting" = "Startet";
+"rexMirrorTurnFailed" = "Der letzte Durchlauf ist fehlgeschlagen.";
+"rexMirrorWhyMissing" = "Kein Rex-Befehl auf diesem Computer";
+"rexMirrorWhySilent" = "Rex antwortet nicht";
 "riskBehavior" = "Verhalten";
 "riskBehaviorHigh" = "ändert, was standardmäßig geschieht";
 "riskBehaviorLow" = "nichts, oder ein Fehler behoben";
@@ -4307,6 +4315,9 @@
 "settingsGeneralResetQuestionBoth" = "Infinitary auf %1$@ und diesem Computer zurücksetzen?";
 "settingsGeneralResetUnreached" = "%1$@ hat nicht geantwortet, also wurde nichts zurückgesetzt. Versuche es erneut, sobald er erreichbar ist.";
 "settingsGeneralResetting" = "Wird zurückgesetzt …";
+"settingsGeneralRexMirror" = "Rex-Spiegel";
+"settingsGeneralRexMirrorDescription" = "Jede offene Aufgabe live als Rex-Sitzung auf diesem Computer zeigen, damit du ihre Befehle und Ausgaben in der Rex-App über dein Tailnet mitlesen kannst. Eine Zeile, die du dort tippst, erreicht den Crewmate als Steuerung. Standardmäßig aus.";
+"settingsGeneralRexMirrorState" = "Rex-Spiegel: %1$@";
 "settingsGeneralShowInDock" = "Im Dock anzeigen";
 "settingsGeneralShowInDockDescription" = "Aus blendet das Dock-Symbol aus, das Fenster bleibt.";
 "settingsGeneralStartAtLogin" = "Bei Anmeldung starten";

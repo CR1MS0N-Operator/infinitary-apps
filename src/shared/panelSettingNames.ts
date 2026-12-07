@@ -19,6 +19,7 @@ export const PANEL_SETTING_NAMES = [
   "cost-limit",
   "summary-point",
   "personal-resources",
+  "rex-mirror",
   "panels-switch",
 ] as const;
 export type PanelSettingName = (typeof PANEL_SETTING_NAMES)[number];

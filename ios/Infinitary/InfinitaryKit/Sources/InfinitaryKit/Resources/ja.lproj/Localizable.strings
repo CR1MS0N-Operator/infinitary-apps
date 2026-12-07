@@ -1611,6 +1611,9 @@
 "feedReviewPassedRisk" = "レビューに合格、リスク%1$@";
 "feedReviewSettlesRepair" = "%1$@ のレビューが、その修復で承認済みの変更が保たれたかも判断するため、別のチェックは始まりません";
 "feedReviewUpdated" = "レビューを更新";
+"feedRexMirrorOffMissing" = "このコンピューターに Rex が入っていないため、Rex ミラーはオフです。";
+"feedRexMirrorOffSilent" = "Rex が応答しないため、Rex ミラーはオフです。Rex が戻れば再開します。";
+"feedRexMirrorOn" = "Rex ミラーはオンです。開いている各タスクが Rex セッションとして描かれ、Rex アプリで確認できます。";
 "feedRunProjectHereInstead" = "代わりに%2$@実行するには、%3$@ の実行先を %1$@ に設定してください。";
 "feedRunTaskHereInstead" = "代わりに%2$@実行するには、一等航海士に %3$@ を %1$@ で実行するよう頼んでください。";
 "feedRunsOnAutomatic" = "Infinitary が %1$@ の新しいタスクごとにコンピューターを選びます。開始済みのタスクは開始した場所に残ります。";
@@ -3451,6 +3454,11 @@
 "resetScreenKeeps" = "ご自身のフォルダにあるプロジェクトは、すべてのファイルとコミットがそのまま残ります。";
 "resetScreenKept" = "何もリセットしていません。";
 "restartNotCarriedOn" = "アプリを再び開いた後、続行していません。%1$@";
+"rexMirrorClosed" = "終了しました。";
+"rexMirrorStarting" = "開始中";
+"rexMirrorTurnFailed" = "最後のターンが失敗しました。";
+"rexMirrorWhyMissing" = "このコンピューターにRexコマンドがありません";
+"rexMirrorWhySilent" = "Rexが応答していません";
 "riskBehavior" = "動作";
 "riskBehaviorHigh" = "既定の動作が変わる";
 "riskBehaviorLow" = "変化なし、または不具合の修正";
@@ -4307,6 +4315,9 @@
 "settingsGeneralResetQuestionBoth" = "%1$@ とこのコンピューターの Infinitary をリセットしますか？";
 "settingsGeneralResetUnreached" = "%1$@ から応答がなかったため、何もリセットしていません。接続できるようになってからもう一度試してください。";
 "settingsGeneralResetting" = "リセット中…";
+"settingsGeneralRexMirror" = "Rex ミラー";
+"settingsGeneralRexMirrorDescription" = "開いている各タスクのクルーメイトを、このコンピューター上の Rex セッションとしてライブで表示します。Rex アプリからテイルネット経由でコマンドと出力を確認できます。そこで入力した行は、指示としてクルーメイトに届きます。初期設定ではオフです。";
+"settingsGeneralRexMirrorState" = "Rex ミラー: %1$@";
 "settingsGeneralShowInDock" = "Dock に表示";
 "settingsGeneralShowInDockDescription" = "オフにすると、ウインドウはそのままで Dock のアイコンが非表示になります。";
 "settingsGeneralStartAtLogin" = "サインイン時に起動";

@@ -1,0 +1,12 @@
+{
+  "rexMirrorClosed": "Beendet.",
+  "rexMirrorDrawing": {
+    "plural": "count",
+    "one": "Zeichnet eine Aufgabe",
+    "other": "Zeichnet {count} Aufgaben"
+  },
+  "rexMirrorStarting": "Startet",
+  "rexMirrorTurnFailed": "Der letzte Durchlauf ist fehlgeschlagen.",
+  "rexMirrorWhyMissing": "Kein Rex-Befehl auf diesem Computer",
+  "rexMirrorWhySilent": "Rex antwortet nicht"
+}

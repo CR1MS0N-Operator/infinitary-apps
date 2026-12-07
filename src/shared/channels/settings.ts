@@ -17,6 +17,7 @@ import {
   personalPanelsSchema,
   shellPreferencesSchema,
 } from "../preferences";
+import { rexMirrorStatusSchema } from "../rexMirror";
 import { runbookViewSchema } from "../runbooks";
 import {
   phoneDiagnosticSchema,
@@ -388,5 +389,22 @@ export const settingsChannels = {
     reach: "views",
     request: z.tuple([z.boolean()]),
     response: z.boolean(),
+  },
+  // The Rex mirror's switch and what it is doing now (docs/rex-mirror.md).
+  // Its status is the computer's own report, so Settings and a paired view
+  // read the same facts; the mirror itself runs only on the home.
+  "inf:settings:rex-mirror:get": {
+    effect: "read",
+    surface: "core",
+    reach: "views",
+    request: z.tuple([]),
+    response: rexMirrorStatusSchema,
+  },
+  "inf:settings:rex-mirror:set": {
+    effect: "change",
+    surface: "core",
+    reach: "views",
+    request: z.tuple([z.boolean()]),
+    response: rexMirrorStatusSchema,
   },
 } as const satisfies Record<string, ChannelDeclaration>;

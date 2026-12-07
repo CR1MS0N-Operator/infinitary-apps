@@ -1,0 +1,20 @@
+{
+  "entries": [
+    {
+      "id": "rex-mirror",
+      "kind": "feature",
+      "title": "Watch a crewmate work from your phone",
+      "body": "Settings → General has a new Mirror crewmate sessions switch, off until you turn it on. With it on, each open task's crewmate session is copied into a terminal session on this computer, and a terminal app on your phone reaches it over your own network: every command and its whole output, with the run's status shown beside it and what a waiting card asks for. A line you type there reaches the crewmate as a message, and the single word stop interrupts it. The mirror only watches a crewmate's work; the app's own transcript, messages and results are unchanged, and turning the switch off ends the copies.",
+      "area": "crewmates",
+      "picture": {
+        "dark": "rex-mirror-dark.webp",
+        "light": "rex-mirror-light.webp",
+        "alt": "Settings, General, with the new Rex mirror row between the notification settings and Dictation: its switch off, and the line under the name explaining what it does"
+      },
+      "noDocsSite": "The switch mirrors a run into a separate terminal program the person installs and serves themselves, so the help site would have to teach that program's setup, which the app neither ships nor configures.",
+      "provenance": {
+        "origin": "change"
+      }
+    }
+  ]
+}

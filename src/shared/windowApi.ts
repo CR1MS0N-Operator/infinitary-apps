@@ -161,6 +161,7 @@ import type {
 } from "./repos";
 import type { ResetAnswer, ResetScope } from "./reset";
 import type { ComputerResourcesView } from "./resources";
+import type { RexMirrorStatus } from "./rexMirror";
 import type { RunbookView } from "./runbooks";
 import type { KeptOutsideData, OutsideDataDeleted } from "./savedOutsideData";
 import type { SavedResetResult, UseSavedResetOptions } from "./savedResets";
@@ -970,6 +971,9 @@ export type FirstmateApi = {
     setSummaryPoint: (point: SummaryPoint) => Promise<SummaryPointView>;
     getNotifications: () => Promise<boolean>;
     setNotifications: (enabled: boolean) => Promise<boolean>;
+    /** The Rex mirror's switch and what it is doing now (docs/rex-mirror.md). */
+    getRexMirror: () => Promise<RexMirrorStatus>;
+    setRexMirror: (enabled: boolean) => Promise<RexMirrorStatus>;
     getAppearance: () => Promise<Appearance>;
     setAppearance: (appearance: Appearance) => Promise<Appearance>;
     /** Removes one own style or theme from the one list, so from every computer. */

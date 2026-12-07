@@ -1611,6 +1611,9 @@
 "feedReviewPassedRisk" = "Passou na revisão, risco %1$@";
 "feedReviewSettlesRepair" = "A revisão de %1$@ também decide se o reparo manteve a mudança que você aprovou, então nenhuma verificação separada começa";
 "feedReviewUpdated" = "Revisão atualizada";
+"feedRexMirrorOffMissing" = "O espelho do Rex está desligado porque o Rex não está instalado neste computador.";
+"feedRexMirrorOffSilent" = "O espelho do Rex está desligado porque o Rex não responde. Ele volta quando o Rex voltar.";
+"feedRexMirrorOn" = "O espelho do Rex está ligado: cada tarefa aberta é desenhada como uma sessão do Rex que você pode acompanhar no app Rex.";
 "feedRunProjectHereInstead" = "Para rodá-la %2$@, defina %1$@ como o computador de %3$@.";
 "feedRunTaskHereInstead" = "Para rodá-la %2$@, peça ao seu imediato para rodar %3$@ usando %1$@.";
 "feedRunsOnAutomatic" = "O Infinitary escolhe um computador para cada nova tarefa em %1$@. Tarefas iniciadas ficam onde começaram.";
@@ -3451,6 +3454,11 @@
 "resetScreenKeeps" = "Os projetos nas suas próprias pastas mantêm todos os arquivos e commits.";
 "resetScreenKept" = "Nada foi redefinido.";
 "restartNotCarriedOn" = "Não continuou depois que o app foi reaberto. %1$@";
+"rexMirrorClosed" = "Encerrado.";
+"rexMirrorStarting" = "Iniciando";
+"rexMirrorTurnFailed" = "O último turno falhou.";
+"rexMirrorWhyMissing" = "Nenhum comando Rex neste computador";
+"rexMirrorWhySilent" = "O Rex não está respondendo";
 "riskBehavior" = "Comportamento";
 "riskBehaviorHigh" = "muda o que acontece por padrão";
 "riskBehaviorLow" = "nenhum, ou um defeito corrigido";
@@ -4307,6 +4315,9 @@
 "settingsGeneralResetQuestionBoth" = "Redefinir o Infinitary em %1$@ e neste computador?";
 "settingsGeneralResetUnreached" = "%1$@ não respondeu, então nada foi redefinido. Tente de novo quando ele estiver ao alcance.";
 "settingsGeneralResetting" = "Redefinindo…";
+"settingsGeneralRexMirror" = "Espelho do Rex";
+"settingsGeneralRexMirrorDescription" = "Mostra cada tarefa aberta ao vivo como uma sessão do Rex neste computador, para você acompanhar os comandos e a saída dela no app Rex pelo seu tailnet. A linha que você digitar ali chega ao crewmate como uma orientação. Desativado por padrão.";
+"settingsGeneralRexMirrorState" = "Espelho do Rex: %1$@";
 "settingsGeneralShowInDock" = "Mostrar no Dock";
 "settingsGeneralShowInDockDescription" = "Desligado oculta o ícone do Dock, e a janela continua.";
 "settingsGeneralStartAtLogin" = "Abrir ao fazer login";
