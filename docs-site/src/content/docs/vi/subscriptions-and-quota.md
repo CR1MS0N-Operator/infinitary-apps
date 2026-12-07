@@ -20,6 +20,8 @@ source:
     "8049cabb52c45143"
   "#new-models":
     "b1f2cf4c64080fe7"
+  "#pin-a-model-for-reviews-or-plans":
+    "03210e61523c5242"
   "#when-an-allowance-runs-out":
     "16dffff33b0481de"
   "#saved-codex-resets":
@@ -203,6 +205,14 @@ Một lần kiểm tra không gửi yêu cầu nào, nên không dùng chút h�
 Amazon Bedrock và các kết nối API tùy chỉnh không được kiểm tra theo cách này.
 Để kiểm tra một tài khoản ngay lập tức, mở menu **⋯** của tài khoản và chọn **Kiểm tra mô hình mới**.
 Việc này không dùng hạn mức, và sau đó hàng sẽ ghi **Vừa kiểm tra xong** hoặc lý do lần kiểm tra không chạy được.
+
+## Ghim một mô hình cho lần rà soát hoặc kế hoạch {#pin-a-model-for-reviews-or-plans}
+
+Dưới **Mô hình của thuyền phó**, hai dòng **Mô hình rà soát** và **Mô hình lập kế hoạch** ghim mô hình mà thủy thủ đoàn dùng cho một lần rà soát độc lập và cho một tác vụ mà thuyền phó lập kế hoạch, chẳng hạn một trình lập kế hoạch chỉ đọc.
+Mô hình được ghim được thử trước thứ tự thông thường của các mô hình, và mô hình rà soát được ghim vẫn được dùng kể cả khi một mô hình của hãng khác đã đọc thay đổi.
+Mô hình được ghim vẫn được dùng kể cả khi chỉ còn ít hạn mức, nên một mô hình được ghim có thể chạm tới các mô hình cao cấp mà không lựa chọn tự động nào bắt đầu trên đó; **Tự động** để lựa chọn như cũ.
+Khi không gói đăng ký nào ở đây cung cấp mô hình được ghim, Infinitary bỏ qua nó, nói rõ dưới mô hình của tác vụ và chọn như thường lệ.
+Thuyền phó chỉ hỏi mô hình nào nên rà soát khi chưa ghim mô hình rà soát.
 
 ## Khi một hạn mức hết {#when-an-allowance-runs-out}
 

@@ -31,6 +31,8 @@ export function modelReasonOf(
     decisions: Pick<DecisionStore, "routing"> & Partial<Pick<DecisionStore, "routingFacts">>;
     /** The models pinned in Settings now. */
     pins: () => readonly ModelPin[];
+    /** The models pinned for a role - the review's and the plan's. */
+    rolePins?: () => readonly ModelPin[];
     /** A task's key by key or id; undefined when the record does not hold it. */
     keyOf: (ref: string) => string | undefined;
   },
@@ -69,7 +71,11 @@ export function modelReasonOf(
     (decision.named ?? namesOffering(override, { provider: decision.provider, id: decision.model }))
       ? { named: true }
       : {}),
-    ...(sources.pins().some((pin) => servedModelKey(pin) === served) ? { pinned: true } : {}),
+    ...([...sources.pins(), ...(sources.rolePins?.() ?? [])].some(
+      (pin) => servedModelKey(pin) === served,
+    )
+      ? { pinned: true }
+      : {}),
   });
   return reason.success ? reason.data : undefined;
 }

@@ -1,0 +1,23 @@
+{
+  "entries": [
+    {
+      "id": "role-model-pins",
+      "kind": "feature",
+      "area": "subscriptions",
+      "title": "Pin the model that reviews your work and the model that plans",
+      "body": "Settings ▸ Intelligence now has a Review model row and a Plan model row beside your first mate's model. A pinned review model reads every review, even when another company's model would have; a pinned plan model plans the tasks your first mate sorts as plans. A pin is tried before your models' usual order and can reach a premium model no automatic choice starts on; when nothing here serves it, Infinitary says so under the task's model and chooses as usual.",
+      "picture": {
+        "dark": "role-model-pins-dark.webp",
+        "light": "role-model-pins-light.webp",
+        "alt": "Settings' Intelligence board with three model rows: First mate model set to Claude claude-sonnet-5-5, a new Review model row set to Claude claude-fable-5-2, and a new Plan model row set to Codex gpt-6-astra."
+      },
+      "docsSite": [
+        "subscriptions-and-quota"
+      ],
+      "provenance": {
+        "origin": "change"
+      }
+    }
+  ],
+  "exclusions": []
+}

@@ -129,6 +129,26 @@ describe("modelReasonOf", () => {
     expect(reason && modelReasonLine(reason)).toBe("You pinned this model in Settings");
   });
 
+  it("marks the review model pinned in Settings as a pin", () => {
+    const { settings, router, decisions } = setup();
+    settings.setRoleModel("review", MODEL);
+    const shape: WorkShape = { kind: "review" };
+    router.decide("task-1", "read the change", shape, {
+      placed: { work: [], samples: [], charges: {} },
+    });
+    const reason = modelReasonOf(
+      { id: "task-1", model: `${MODEL.provider}/${MODEL.id}`, shape, parentId: null },
+      {
+        decisions,
+        pins: () => settings.getRoutingSettings().pins,
+        rolePins: () => settings.getRoleModels(),
+        keyOf: (ref) => KEYS[ref],
+      },
+    );
+    expect(reason).toMatchObject({ pinned: true });
+    expect(reason && modelReasonLine(reason)).toBe("You pinned this model in Settings");
+  });
+
   it("names an escalation's rejected attempt and a review's builder", () => {
     const { decisions, router, reasonOf } = setup();
     const escalated: WorkShape = {

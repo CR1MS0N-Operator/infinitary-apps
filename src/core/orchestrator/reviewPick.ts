@@ -40,6 +40,10 @@ export function reviewPick(
 ): Promise<ReviewPick | undefined> {
   const { builder } = args;
   const { router } = options;
+  // The review model pinned in Settings outranks any pick the question could
+  // make, so with one pinned the question is never asked (docs/routing.md,
+  // "A pinned review or plan model").
+  if (router?.rolePin("review")) return Promise.resolve(undefined);
   const name = (ref: { provider: string; id: string }) => router?.modelLabel(ref) ?? ref.id;
   const built = router?.servedChoice(builder.id)?.model;
   const rigor = options.tasks.policiesOf(builder)?.rigor.value;

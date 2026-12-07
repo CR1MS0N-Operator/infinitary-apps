@@ -1482,3 +1482,104 @@ describe("Use on alone keeping a task's models", () => {
     expect(there([])?.useOnOnly).toBeUndefined();
   });
 });
+
+// INA2-89: the captain pins a review model and a plan model in Settings, and
+// routing tries each before the ladder.
+describe("Router, a model pinned for a role", () => {
+  const OPUS = { provider: "anthropic-claude", id: "claude-opus-5-5" };
+  const TERRA = { provider: "openai-codex", id: "gpt-5.6-terra" };
+
+  function pinned(
+    write: (settings: SettingsStore) => void,
+    allowance: { opus: number; terra: number } = { opus: 80, terra: 90 },
+  ) {
+    const db = openInMemoryDatabase();
+    const settings = new SettingsStore(db);
+    write(settings);
+    const router = new Router({
+      decisions: new DecisionStore(db),
+      settings,
+      // Terra leads the catalog, so the ladder picks it whenever no pin does.
+      quota: fakeQuota({
+        generatedAt: "now",
+        models: [
+          {
+            provider: "codex",
+            id: TERRA.id,
+            label: "terra",
+            effectivePercentRemaining: allowance.terra,
+          },
+          {
+            provider: "claude",
+            id: OPUS.id,
+            label: "opus",
+            effectivePercentRemaining: allowance.opus,
+          },
+        ],
+      }),
+      availableModels: () => [TERRA, OPUS],
+    });
+    const decide = (id: string, shape: WorkShape) =>
+      router.decide(id, "the task's own words", shape, {
+        placed: { work: [], samples: [], charges: {} },
+      });
+    const reasons = (id: string) =>
+      (
+        JSON.parse(
+          (
+            db.prepare("SELECT reasons_json FROM routing_decisions WHERE task_id = ?").get(id) as {
+              reasons_json: string;
+            }
+          ).reasons_json,
+        ) as string[]
+      ).join(" ");
+    return { db, router, decide, reasons };
+  }
+
+  const REVIEW: WorkShape = { kind: "review", kind_source: "classifier:test" };
+
+  it("sends a review to the review model pinned in Settings, above a saved pin", () => {
+    const { decide, reasons } = pinned((settings) => {
+      settings.setRoutingSettings({
+        ...settings.getRoutingSettings(),
+        pins: [{ provider: "codex", id: TERRA.id }],
+      });
+      settings.setRoleModel("review", OPUS);
+    });
+    expect(decide("review", REVIEW)?.choice).toEqual(OPUS);
+    expect(reasons("review")).toContain(
+      `the review model pinned in Settings, ${OPUS.provider}/${OPUS.id}, took it`,
+    );
+  });
+
+  it("keeps a pinned review model a spent allowance would pass over", () => {
+    const { decide } = pinned((settings) => settings.setRoleModel("review", OPUS), {
+      opus: 0,
+      terra: 90,
+    });
+    expect(decide("spent", REVIEW)?.choice).toEqual(OPUS);
+  });
+
+  it("sends a task sorted as a plan to the plan model pinned in Settings, and no other kind there", () => {
+    const { decide } = pinned((settings) => settings.setRoleModel("plan", OPUS), {
+      opus: 20,
+      terra: 90,
+    });
+    expect(decide("plan", { kind: "plan", kind_source: "classifier:test" })?.choice).toEqual(OPUS);
+    expect(decide("chore", { kind: "chore", kind_source: "classifier:test" })?.choice).toEqual(
+      TERRA,
+    );
+  });
+
+  it("passes a pinned role model over when no sign-in here serves it, and says so", () => {
+    const unserved = { provider: "xai", id: "grok-5" };
+    const { decide, reasons } = pinned((settings) => settings.setRoleModel("review", unserved));
+    // The ladder decides exactly as it would with no pin at all.
+    expect(decide("unserved", REVIEW)?.choice).toEqual(
+      pinned(() => {}).decide("ladder", REVIEW)?.choice,
+    );
+    expect(reasons("unserved")).toContain(
+      `the review model pinned in Settings, ${unserved.provider}/${unserved.id}, could not take it: no sign-in here serves it`,
+    );
+  });
+});

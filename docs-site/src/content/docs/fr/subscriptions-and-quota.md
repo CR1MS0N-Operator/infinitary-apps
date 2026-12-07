@@ -22,6 +22,8 @@ source:
     "c34c0cdf04cae483"
   "#new-models":
     "b1f2cf4c64080fe7"
+  "#pin-a-model-for-reviews-or-plans":
+    "03210e61523c5242"
   "#when-an-allowance-runs-out":
     "16dffff33b0481de"
   "#saved-codex-resets":
@@ -220,6 +222,14 @@ Une vérification n’envoie aucun prompt, elle ne consomme donc rien de votre a
 Les connexions Amazon Bedrock et d’API personnalisée ne sont pas vérifiées ainsi.
 Pour vérifier un compte tout de suite, ouvrez son menu **⋯** et choisissez **Rechercher de nouveaux modèles**.
 Cela n’utilise pas l’allocation, et la ligne indique ensuite **Vérifié à l’instant** ou pourquoi la vérification n’a pas pu se faire.
+
+## Épingler un modèle pour les revues ou les plans {#pin-a-model-for-reviews-or-plans}
+
+Sous **Modèle du second**, les lignes **Modèle de revue** et **Modèle de plan** épinglent le modèle que votre équipage utilise pour une revue indépendante et pour une tâche que votre second planifie, comme un planificateur en lecture seule.
+Un modèle épinglé est essayé avant l’ordre habituel de vos modèles, et un modèle de revue épinglé est utilisé même lorsqu’un modèle d’une autre entreprise aurait relu la modification.
+Un modèle épinglé est utilisé même quand il lui reste peu de son quota, un modèle épinglé peut donc atteindre les modèles premium sur lesquels aucun choix automatique ne démarre ; **Auto** laisse le choix comme il était.
+Quand aucun abonnement ici ne fournit le modèle épinglé, Infinitary l’écarte, le dit sous le modèle de la tâche et choisit comme d’habitude.
+Votre second ne demande quel modèle doit relire que tant qu’aucun modèle de revue n’est épinglé.
 
 ## Quand une allocation est épuisée {#when-an-allowance-runs-out}
 

@@ -5,9 +5,9 @@ Model lists are `docs/model-lists.md`; decision models are `docs/decision-models
 
 ## Choosing a model
 
-A model named for the task is tried first, then the eligible pins in the saved order, then a review's preferred model, then models ranked by the task’s level and available allowance.
+A model named for the task is tried first, then the model pinned for the review or the plan when the task is one (`docs/routing.md`, "A pinned review or plan model"), then the eligible pins in the saved order, then a review's preferred model, then models ranked by the task’s level and available allowance.
 A review's preferred model (`review_model`, the reviewer question's pick from the standing directions, `docs/decision-models.md`) is taken only while it passes the ladder's own per-model checks (`preferenceMiss`), and otherwise the ladder chooses as if it were not set.
-The first mate’s own model is chosen separately in Settings → Intelligence.
+The first mate’s own model, the review model and the plan model are chosen separately in Settings → Intelligence.
 `TaskPlacement.routeTask` uses the same capability, allowance and premium rules on every start and records the result in the task’s model explanation.
 There is no global switch for model choice or requested recovery moves.
 
@@ -21,6 +21,15 @@ A model with no reading counts as unknown, never as nearly spent; a review never
 The same rule serves this Mac's pool, a computer's own pool, a reopen's route and the repair assessment.
 When the placement changed which model the review got, the routing row saves it as `selection.reviewer` (`kept` on the builder's provider, or `away` from it while a builder-provider model ranked ahead), with the model it passed over, and Why this model names that model.
 A person steers it through the first mate: "review my changes with <model>" becomes a standing direction the reviewer question reads (`docs/decision-models.md`), and "move <task> to <model>" moves one running review (`update_task` `override_model_id`).
+
+### A pinned review or plan model
+
+The captain pins a review model and a plan model in Settings → Intelligence, beside the first mate's own model; each is a setting of its own (`review-model` and `plan-model` beside `firstmate-model`), and Auto is no pin at all.
+A pinned review model is tried before every saved pin and before the reviewer question's preferred model, and a pinned plan model is tried the same way, but only for a task the kind classifier sorts as a plan (`docs/kind-classifier.md`); every other kind routes as if the plan model were not set, and a model named for one task still comes first.
+A review pin holds through rule R9: the review goes to it even on the builder's own provider, because the captain chose it, as a standing direction naming a review model does.
+Neither pin is passed over for the level its model sits in or for a spent allowance, so a pin may reach premium, which no automatic pick does.
+A model no sign-in here serves, one this task's project may not use, or one the task moved off is kept and passed over, and the task's model explanation says which before naming the model the ladder chose instead (`docs/routing.md`, "Why this model on the task record").
+With a review model pinned the reviewer question is not asked at all: a pick it could make would only be outranked.
 
 On upgrade from Dynamic routing Off, saved pins remain inactive until restored in Settings → Intelligence → Models.
 Projects previously set to Automatic stay at home until you choose Automatic again under Projects → Runs on.

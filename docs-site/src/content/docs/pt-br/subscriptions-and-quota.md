@@ -22,6 +22,8 @@ source:
     "c34c0cdf04cae483"
   "#new-models":
     "b1f2cf4c64080fe7"
+  "#pin-a-model-for-reviews-or-plans":
+    "03210e61523c5242"
   "#when-an-allowance-runs-out":
     "16dffff33b0481de"
   "#saved-codex-resets":
@@ -220,6 +222,14 @@ Uma verificação não envia nenhum prompt, então não gasta nada da sua franqu
 Conexões do Amazon Bedrock e de API personalizada não são verificadas assim.
 Para verificar uma conta na hora, abra o menu **⋯** dela e escolha **Verificar novos modelos**.
 Isso não usa a franquia, e a linha mostra **Verificado agora mesmo** ou por que a verificação não pôde ser feita.
+
+## Fixe um modelo para as revisões ou os planos {#pin-a-model-for-reviews-or-plans}
+
+Em **Modelo do imediato**, as linhas **Modelo de revisão** e **Modelo de plano** fixam o modelo que sua tripulação usa para uma revisão independente e para uma tarefa que seu imediato planeja, como um planejador somente leitura.
+Um modelo fixado é tentado antes da ordem usual dos seus modelos, e um modelo de revisão fixado é usado mesmo quando um modelo de outra empresa teria revisado a mudança.
+Um modelo fixado é usado mesmo quando resta pouco da cota dele, então um modelo fixado pode chegar aos modelos premium em que nenhuma escolha automática começa; **Automático** deixa a escolha como estava.
+Quando nenhuma assinatura aqui fornece o modelo fixado, o Infinitary o ignora, diz isso sob o modelo da tarefa e escolhe como sempre.
+Seu imediato só pergunta qual modelo deve revisar enquanto nenhum modelo de revisão está fixado.
 
 ## Quando uma franquia acaba {#when-an-allowance-runs-out}
 

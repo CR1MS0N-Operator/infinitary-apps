@@ -433,6 +433,14 @@ export type ModelPin = z.infer<typeof modelPinSchema>;
 export const piModelRefViewSchema = z.object({ provider: z.string(), id: z.string() });
 export type PiModelRefView = z.infer<typeof piModelRefViewSchema>;
 
+/**
+ * The roles whose model the captain pins in Settings, beside the first
+ * mate's own: the model that reviews, and the one that plans (docs/routing.md,
+ * "A pinned review or plan model").
+ */
+export const modelRoleSchema = z.enum(["review", "plan"]);
+export type ModelRole = z.infer<typeof modelRoleSchema>;
+
 export const routingSettingsSchema = z.object({
   // Kept on the wire for older paired views; the home always reports true.
   dynamicRouting: z.boolean(),
