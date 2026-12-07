@@ -99,10 +99,6 @@ export function raisedLimit(limit: number, step: number, spent: number): number 
   return next;
 }
 
-/**
- * What a limit is called where a person reads it: the dollars, the tokens, or
- * both when the limit carries both, so one wording serves either ceiling.
- */
 /** A token count as a card says it: "25M tokens". */
 export function tokenWords(tokens: number): string {
   return `${formatTokens(tokens)}` + " tokens";
@@ -113,6 +109,10 @@ export function tokenNoun(tokens: number): string {
   return `${formatTokens(tokens)}-token`;
 }
 
+/**
+ * What a limit is called where a person reads it: the dollars, the tokens, or
+ * both when the limit carries both, so one wording serves either ceiling.
+ */
 export function limitWords(limit: CostLimit): string {
   if ("none" in limit) return "";
   const ceiling = limitTokens(limit);
