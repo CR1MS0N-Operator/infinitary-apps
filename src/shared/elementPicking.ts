@@ -78,7 +78,7 @@ export const elementCaptureSchema = z.object({
   /** The size of the screenshot the capture drew, in pixels. */
   picture: z.object({ width: z.number().int().positive(), height: z.number().int().positive() }),
   /** Why a pick fell back to a region, for the preview and the agent's words. */
-  fallback: z.enum(["no-tree", "tree-empty", "outside-apps"]).optional(),
+  fallback: z.enum(["no-tree", "tree-empty"]).optional(),
   /** When the pick was made, milliseconds since the epoch, for ordering chips. */
   at: z.number().int().nonnegative(),
 });
@@ -102,22 +102,27 @@ export function captureWords(
 /**
  * The structured block the agent reads, after the captain's words. English:
  * it is served to a model. The picture rides the message beside it; the block
- * says which attachment number shows this element.
+ * says which attachment number shows this element, or that the picture was
+ * refused or never taken, so the agent goes by the box alone.
  */
-export function elementCaptureBlock(capture: ElementCapture, pictureNumber: number): string {
+export function elementCaptureBlock(capture: ElementCapture, pictureNumber: number | null): string {
   const tree =
     capture.tree && capture.tree.length > 0
       ? (capture.tree as [ElementNode, ...ElementNode[]])
       : null;
   const node = tree?.[0];
   const rest = tree?.slice(1) ?? [];
+  const pictureLine =
+    pictureNumber === null
+      ? "(the picture is missing: it was refused or never taken, so go by the screen box alone)"
+      : `(attachment ${pictureNumber} is the element's region of the frozen frame around it)`;
   // i18n-exempt: the whole block is served to a model, never shown (docs/i18n.md, "What stays English")
   return [
-    `Pointed at element ${pictureNumber === 1 ? "" : `${pictureNumber} `}(attachment ${pictureNumber} is the screenshot with its box drawn in):`,
+    `Pointed at element${pictureNumber === null ? "" : ` ${pictureNumber}`} ${pictureLine}:`,
     ...(capture.application ? [`- application: ${capture.application}`] : []),
     ...(capture.windowTitle ? [`- window: "${capture.windowTitle}"`] : []),
     ...(capture.pageUrl ? [`- page: ${capture.pageUrl}`] : []),
-    `- screen box: ${Math.round(capture.box.x)},${Math.round(capture.box.y)} ${Math.round(capture.box.width)}×${Math.round(capture.box.height)} in a ${capture.picture.width}×${capture.picture.height} picture`,
+    `- screen box: ${Math.round(capture.box.x)},${Math.round(capture.box.y)} ${Math.round(capture.box.width)}×${Math.round(capture.box.height)} in screen points`,
     ...(node
       ? [
           `- element: ${node.role}${node.name ? ` "${node.name}"` : ""}${node.description ? ` — ${node.description}` : ""}`,
@@ -135,7 +140,7 @@ export function elementCaptureBlock(capture: ElementCapture, pictureNumber: numb
           `- resolved through: ${capture.resolution === "chromium" ? "the surface's own accessibility tree" : "the operating system's accessibility tree"}`,
         ]
       : [
-          `- element: unnamed region — ${capture.fallback === "no-tree" ? "no accessibility tree is available on this system" : capture.fallback === "tree-empty" ? "the accessibility tree names nothing here" : "the point lies outside every window the tree knows"}; go by the screenshot and the box`,
+          `- element: unnamed region — ${capture.fallback === "no-tree" ? "no accessibility tree is available on this system" : "the accessibility tree names nothing here"}; go by the screenshot and the box`,
         ]),
   ].join("\n");
 }

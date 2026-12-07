@@ -1,6 +1,6 @@
 import { execFile } from "node:child_process";
 import { hostEnv } from "@core/hostEnv";
-import type { ElementNode, ScreenBox } from "@shared/elementPicking";
+import type { ElementNode } from "@shared/elementPicking";
 
 /**
  * The Linux half of the picker's OS-tree resolution (docs/element-picking.md):
@@ -28,11 +28,6 @@ export type OsTreeAnswer =
   | { kind: "hit"; hit: OsTreeHit }
   | { kind: "empty" }
   | { kind: "unavailable"; why: string };
-
-/** The deepest box first when two nested elements both hold the point: the smaller one is innermost. */
-function area(box: ScreenBox): number {
-  return box.width * box.height;
-}
 
 /** The helper script, fed to `python3 -c` so no file ships inside the packaged app. */
 const QUERY_SCRIPT = `
@@ -208,5 +203,3 @@ export function hitTestOsTree(point: { x: number; y: number }): Promise<OsTreeAn
     );
   });
 }
-
-export const __testables = { area };

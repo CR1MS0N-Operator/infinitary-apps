@@ -23,10 +23,9 @@ export function followElementCaptures(get: ShellGet, set: ShellSet): void {
   window.infinitary.elements.onCaptured(({ capture, pngBase64 }) => {
     const state = get();
     // The block names the picture by its place among the message's pictures:
-    // the one this capture adds comes after the attachments already there.
-    const pictureNumber = state.attachments.length + 1;
-    const text = elementCaptureBlock(capture, pictureNumber);
-    state.attachPastedText(text, captureName(capture, pictureNumber));
+    // the one this capture adds comes after the attachments already there,
+    // read back after the cap or the size limit either took it or refused it.
+    const before = state.attachments.length;
     if (pngBase64) {
       state.attachImages([
         {
@@ -38,6 +37,10 @@ export function followElementCaptures(get: ShellGet, set: ShellSet): void {
         },
       ]);
     }
+    const landed = pngBase64 ? get().attachments.length > before : false;
+    const pictureNumber = landed ? before + 1 : null;
+    const text = elementCaptureBlock(capture, pictureNumber);
+    state.attachPastedText(text, captureName(capture, pictureNumber ?? before + 1));
     // The box takes focus with the caret at its end, so the captain writes
     // what should happen to the thing they pointed at right away.
     set((s) => ({

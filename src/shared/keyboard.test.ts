@@ -253,6 +253,7 @@ describe("the command catalog", () => {
       "cards.go-to",
     ]);
     expect(MAIN_COMMAND_IDS).toEqual([
+      "elements.point",
       "move.left",
       "move.down",
       "move.up",

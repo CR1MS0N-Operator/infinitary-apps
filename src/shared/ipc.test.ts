@@ -428,6 +428,7 @@ describe("ipc contract", () => {
       // The window told to open the card a click on its notification asked for (docs/view.md, "Notifications").
       "inf:cards:notified",
       "inf:devices:this-mac",
+      "inf:elements:captured",
       "inf:keyboard:command",
       // INF-3547's accepted plan, piece 2: a movement key handed to the frame holding focus.
       "inf:keyboard:move",

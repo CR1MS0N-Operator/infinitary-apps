@@ -114,8 +114,12 @@ export async function hitTestWebContents(
 ): Promise<WebHit | undefined> {
   if (contents.isDestroyed()) return undefined;
   const dbg = contents.debugger;
+  // A pick attaches only for its own reading and lets go when done, so the
+  // window is never left debugging because someone pointed at it; one that
+  // was already attached by its own owner is left as it was.
+  const attachedHere = !dbg.isAttached();
   try {
-    if (!dbg.isAttached()) dbg.attach("1.3");
+    if (attachedHere) dbg.attach("1.3");
     const send = (method: string, params?: object) =>
       dbg.sendCommand(method, params) as Promise<never>;
     await send("DOM.enable");
@@ -187,5 +191,11 @@ export async function hitTestWebContents(
     };
   } catch {
     return undefined;
+  } finally {
+    try {
+      if (attachedHere && dbg.isAttached()) dbg.detach();
+    } catch {
+      // A window gone mid-pick has no debugger left to detach.
+    }
   }
 }

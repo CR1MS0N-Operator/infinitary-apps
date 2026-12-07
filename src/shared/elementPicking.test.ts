@@ -61,14 +61,16 @@ describe("elementCaptureBlock", () => {
     expect(block).toContain("- application: Infinitary");
     expect(block).toContain('- element: button "Send it"');
     expect(block).toContain("- css selector: div > button:nth-of-type(2)");
-    expect(block).toContain("- screen box: 100,200 80×32 in a 800×600 picture");
+    expect(block).toContain("- screen box: 100,200 80×32 in screen points");
     expect(block).toContain("- ancestry:");
     expect(block).toContain("the surface's own accessibility tree");
   });
 
   it("never computes the expected from the input: the exact block is typed", () => {
     const block = elementCaptureBlock(capture(), 2);
-    expect(block.startsWith("Pointed at element 2 (attachment 2")).toBe(true);
+    expect(block.startsWith("Pointed at element 2 (attachment 2 is the element's region")).toBe(
+      true,
+    );
   });
 
   it("a region capture says why no tree named it", () => {
