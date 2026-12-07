@@ -292,7 +292,8 @@ export const placementWaitSchema = z.object({
   words: z.string(),
   /**
    * The words as a fact, worded where they are shown; `words` is its English
-   * (docs/i18n.md, "Saved facts"). Only the premium-model and Use on waits carry one yet.
+   * (docs/i18n.md, "Saved facts"). The premium-model, model-full and Use on waits
+   * carry one so far.
    */
   said: saidPartSchema.optional(),
   /** When this kind of placement wait began; unchanged by fresh resource readings. */
