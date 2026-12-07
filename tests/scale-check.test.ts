@@ -14,12 +14,7 @@ import type { ModelRuntime } from "@core/pi/types";
 import { PlacedSessions } from "@core/placed/placedSessions";
 import { WorkDevices } from "@core/placed/workDevices";
 import { CardStore } from "@core/storage/cardStore";
-import {
-  FIRSTMATE_RECIPIENT,
-  INBOX_PENDING_LIMIT,
-  InboxStore,
-  WAKE_COALESCE_MS,
-} from "@core/storage/inboxStore";
+import { FIRSTMATE_RECIPIENT, InboxStore, WAKE_COALESCE_MS } from "@core/storage/inboxStore";
 import { ScheduleStore } from "@core/storage/scheduleStore";
 import { SettingsStore } from "@core/storage/settingsStore";
 import { TaskEventStore } from "@core/storage/taskEventStore";
@@ -161,18 +156,29 @@ it("measures the first mate's turn work at 10, 25 and 50 live crew", async () =>
     // coalescing window so a drain would take them: the backlog's clearing
     // cost is the count of batch-sized turns it drains in and each turn's
     // statements and rows.
-    for (let index = 0; index < size; index += 1) record.reportWake(index);
-    vi.setSystemTime(Date.now() + 3 * WAKE_COALESCE_MS);
-    const batches: { batch: number; remaining: number; runs: number; rows: number }[] = [];
-    for (;;) {
-      let outcome = { batch: 0, remaining: 0 };
-      const counts = await record.counted("wake backlog drain", () => {
-        outcome = record.drainBatch();
-      });
-      if (outcome.batch === 0) break;
-      batches.push({ ...outcome, ...sumCounts(counts) });
+    const measureDrain = async () => {
+      for (let index = 0; index < size; index += 1) record.reportWake(index);
+      vi.setSystemTime(Date.now() + 3 * WAKE_COALESCE_MS);
+      const batches: { batch: number; runs: number; rows: number }[] = [];
+      for (;;) {
+        let outcome = { batch: 0 };
+        const counts = await record.counted("wake backlog drain", () => {
+          outcome = record.drainBatch();
+        });
+        if (outcome.batch === 0) break;
+        batches.push({ ...outcome, ...sumCounts(counts) });
+      }
+      vi.setSystemTime(record.now);
+      return batches;
+    };
+    const batches = await measureDrain();
+    // At the band's floor the drain is measured twice, as the context build
+    // is: a per-turn count that moved between two identical bursts reads
+    // noise, not the backlog.
+    if (size === BAND_CREW_SIZES[0]) {
+      const repeated = await measureDrain();
+      expect(repeated, "wake backlog drain repeats").toEqual(batches);
     }
-    vi.setSystemTime(record.now);
     expect(batches.length, `a wake per crew member at ${size} drains`).toBeGreaterThan(0);
     lines.push(
       `band-measure crew=${size}: context runs=${second.counts.runs} rows=${second.counts.rows} bytes=${second.bytes}; backlog depth=${size} drained in ${batches.length} turn(s) of ${batches.map((batch) => batch.batch).join("+")} wake(s), runs=${batches.map((batch) => batch.runs).join("+")}, rows=${batches.map((batch) => batch.rows).join("+")}`,
@@ -677,8 +683,8 @@ async function buildRecord(options: { crew?: number } = {}) {
   };
   /**
    * Queue one report wake from `taskId`'s crewmate on the first mate's
-   * lane, as `reportSorting` enqueues it through `notifyOp` - the row a
-   * finished or progressing crew member wakes it with. The facts are the
+   * lane, shaped as `reportSorting` enqueues it through `notifyOp` - the row
+   * a finished or progressing crew member wakes it with. The facts are the
    * smallest the envelope carries: the wake's task, its crewmate and the
    * report's excerpt.
    */
@@ -703,17 +709,15 @@ async function buildRecord(options: { crew?: number } = {}) {
    * The lane's per-turn reads about its wake backlog as `drainInbox` runs
    * them, without the seat or the model turn a measurement cannot fake:
    * the batch read, the served frame over it, the mark as delivered and
-   * the acknowledging turn's end. Returns the batch's size and how deep
-   * the backlog still ran after it, the two numbers the backlog's clearing
-   * cost comes from.
+   * the acknowledging turn's end. Returns the batch's size, the number the
+   * backlog's clearing cost comes from.
    */
   const drainBatch = () => {
     const rows = inbox.pending(FIRSTMATE_RECIPIENT, Date.now(), { limit: 20 });
     servedTurn(agent.buildContextBlock(), rows);
     inbox.markDelivered(rows.map((row) => row.id));
     inbox.ack(rows.map((row) => row.id));
-    const rest = inbox.pending(FIRSTMATE_RECIPIENT, Date.now(), { limit: INBOX_PENDING_LIMIT });
-    return { batch: rows.length, remaining: rest.length };
+    return { batch: rows.length };
   };
 
   return {
