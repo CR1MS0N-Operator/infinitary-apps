@@ -2257,6 +2257,7 @@
 "panelChangeCardSize" = "カードのサイズ";
 "panelChangeCopyStop" = "別のコンピュータでのコピー保持をやめる";
 "panelChangeCostLimit" = "タスクが追加の支出前に確認するタイミング";
+"panelChangeCrewCap" = "1つのモデルで同時に動くクルーメイトの数";
 "panelChangeCrewGrouping" = "クルーのアニメーションをプロジェクトごとにまとめる";
 "panelChangeCrewModelNames" = "クルーのモデル名を表示";
 "panelChangeCrewReasoning" = "クルーの思考の深さ";

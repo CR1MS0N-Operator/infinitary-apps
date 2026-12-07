@@ -2257,6 +2257,7 @@
 "panelChangeCardSize" = "Card size";
 "panelChangeCopyStop" = "Stop keeping a copy on another computer";
 "panelChangeCostLimit" = "When a task asks before it spends more";
+"panelChangeCrewCap" = "How many crewmates work through one model";
 "panelChangeCrewGrouping" = "Group the crew animation by project";
 "panelChangeCrewModelNames" = "Show the crew's model names";
 "panelChangeCrewReasoning" = "How hard the crew thinks";
