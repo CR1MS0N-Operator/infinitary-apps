@@ -212,11 +212,16 @@ test("a held critical stretch opens the memory warning notice", async () => {
           ),
         { timeout: 150_000, intervals: [5_000] },
       )
-      .toBeGreaterThan(0);
+      .toBe(1);
+    // The wake is told once for the stretch: past one more sampling tick the
+    // count still reads one, never a second identical wake. The inbox row is
+    // consumed by the first mate as it works, so the told-once fact is read
+    // where it is durable: each queued wake writes exactly one activity line.
+    await new Promise((resolve) => setTimeout(resolve, 2_500));
     const lines = (await page.evaluate(() => window.infinitary.feed.recent())).map(
       (line) => line.text,
     );
-    expect(lines.some((line) => line.includes("Memory pressure critical"))).toBe(true);
+    expect(lines.filter((line) => line.includes("Memory pressure critical")).length).toBe(1);
   } finally {
     await app.close();
   }
