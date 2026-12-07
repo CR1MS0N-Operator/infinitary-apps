@@ -137,7 +137,7 @@ As tarefas que começaram antes mantêm o conjunto inteiro, então nada do que v
 Quando uma tarefa passa a precisar de algo mais, o tripulante dela pede ao seu imediato, que acrescenta.
 
 A aba **Info** de uma tarefa com um conjunto declarado traz uma linha **Capacidades**: as habilidades, os grupos de ferramentas, as integrações que ela alcança pelo nome e a linha que seu imediato deu como motivo.
-Essa linha guarda aquilo com que a conversa abriu, então você vê o conjunto em que o trabalho dela rodou de verdade.
+Essa linha mostra o conjunto mais recente que a conversa serve, então você vê em que o trabalho dela roda e quando o conjunto mudou.
 
 ## Uma tarefa dividida em partes {#a-task-split-into-parts}
 

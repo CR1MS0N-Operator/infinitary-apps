@@ -106,7 +106,7 @@ Tasks that ran before this keep the whole set, so nothing you already have chang
 When a task turns out to need something more, its crewmate asks your first mate, which adds it.
 
 The **Info** tab of a task with a declared set carries a **Capabilities** row: its skills, its tool groups, the connections it reaches by name, and the line your first mate gave as the reason.
-That row keeps what the conversation opened with, so you can see the set its work actually ran on.
+That row shows the newest set the conversation serves, so you can see what its work runs on and when the set changed.
 
 ## A task split into parts
 

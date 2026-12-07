@@ -1,8 +1,9 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { CORE_TOOL_NAMES, FORGE_API_TOOLS, toolGroupCatalog } from "@shared/capabilities";
+import { toolGroupCatalog } from "@shared/capabilities";
 import { personalResources } from "../session/personalResources";
 import { projectSkillFolders } from "../session/projectResources";
+import { CAPABILITY_ALWAYS_ON } from "./capabilities";
 
 /**
  * What the first mate may name in a task's `capabilities` (INA2-12's plan):
@@ -74,7 +75,7 @@ export function capabilityCatalog(input: {
       group: group.name,
       tools: [...group.tools],
     })),
-    always_on: [...CORE_TOOL_NAMES, ...FORGE_API_TOOLS],
+    always_on: [...CAPABILITY_ALWAYS_ON],
     ...(input.integrations.length > 0 ? { integrations: [...input.integrations] } : {}),
     ...(projects.length > 0 ? { project_skills: projects } : {}),
     ...(input.personal && input.personal.length > 0

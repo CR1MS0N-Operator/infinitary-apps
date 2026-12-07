@@ -1,9 +1,9 @@
 # Integrations
 
-An integration is a connection to something outside the person's projects, signed in as the person, that the first mate, every crewmate, Automation and every panel can reach.
+An integration is a connection to something outside the person's projects, signed in as the person, that the first mate, every crewmate, Automation and every panel can reach, a crewmate only for the connections its task declared (`docs/crew-capabilities.md`).
 GitHub is the first kind, an MCP server the second, and Google, for Gmail, Calendar, Drive, Docs and Sheets, the third.
 The captain's design is INF-775: one core primitive, a Settings tab, the same reach for the person and the first mate, and every agent reaching what is added.
-The captain's principle of 2026-11-02 extends it to every surface: the first mate, a crewmate, Automation and every panel reach a service outside your projects through an integration, with the same connections, actions, rules and answers, and no surface brings its own sign-in, key or approval (`docs/principles.md`).
+The captain's principle of 2026-11-02 extends it to every surface: the first mate, a crewmate, Automation and every panel reach a service outside your projects through an integration, with the same actions, rules and answers, and no surface brings its own sign-in, key or approval (`docs/principles.md`). A crewmate reaches the connections its task declared and no other.
 
 ## The record
 
@@ -551,6 +551,8 @@ On the captain’s explicit request, `integration-settings` accepts `changes.run
 ## How a crewmate reaches them
 
 A crewmate runs `infinitary-integrations-axi` on its task channel (`docs/axi-commands.md`, "The integrations command"): discover, then call.
+The command is scoped to the connections its task declared (`declaredIntegrations`, `src/core/orchestrator/capabilities.ts`): an undeclared connection is not listed and its show and call are refused, so the first mate names what a task needs or the crewmate asks it (`docs/crew-capabilities.md`).
+Its scope is read at each call, so a correction reaches a task already at work.
 An unsafe data reader has no shell, so it reaches them through its two typed tools instead ("A reader's integrations").
 Its instructions carry one line for it (`CREWMATE_INTEGRATIONS_LINE`, `src/core/integrations/commandWords.ts`).
 A task on this Mac is granted the command whenever the host has a command process.

@@ -137,7 +137,7 @@ Las tareas que empezaron antes conservan el conjunto entero, así que nada de lo
 Cuando una tarea resulta necesitar algo más, su tripulante se lo pide a tu primer oficial, que lo añade.
 
 La pestaña **Info** de una tarea con un conjunto declarado lleva una fila **Capacidades**: sus habilidades, sus grupos de herramientas, las integraciones a las que llega por nombre y la línea que tu primer oficial dio como motivo.
-Esa fila conserva lo que la conversación abrió, así que ves el conjunto con el que su trabajo corrió de verdad.
+Esa fila muestra el conjunto más reciente que sirve la conversación, así que ves con qué corre su trabajo y cuándo cambió el conjunto.
 
 ## Una tarea dividida en partes {#a-task-split-into-parts}
 

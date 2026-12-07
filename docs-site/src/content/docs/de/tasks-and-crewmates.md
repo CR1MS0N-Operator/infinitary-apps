@@ -137,7 +137,7 @@ Aufgaben, die vorher begonnen haben, behalten den ganzen Satz, also ändert sich
 Wenn eine Aufgabe später mehr braucht, bittet ihr Crewmitglied deinen ersten Offizier, der es hinzufügt.
 
 Der Tab **Info** einer Aufgabe mit einem erklärten Satz trägt eine Zeile **Fähigkeiten**: ihre Skills, ihre Werkzeuggruppen, die Integrationen, die sie unter ihrem Namen erreicht, und die Zeile, die dein erster Offizier als Grund genannt hat.
-Diese Zeile hält fest, womit die Unterhaltung geöffnet wurde, also siehst du den Satz, auf dem ihre Arbeit wirklich lief.
+Diese Zeile zeigt den neuesten Satz, den die Unterhaltung bedient, also siehst du, worauf ihre Arbeit läuft und wann sich der Satz geändert hat.
 
 ## Eine Aufgabe in Teilen {#a-task-split-into-parts}
 

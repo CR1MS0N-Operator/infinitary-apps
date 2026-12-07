@@ -5,6 +5,7 @@ import type { TaskRecord } from "../storage/taskRecords";
 import type { TaskService } from "../tasks/taskService";
 import { capabilitiesFor, filterToolsByCapabilities } from "./capabilities";
 import type { TaskRuntime } from "./crewRuntime";
+import { stampCapabilities } from "./crewServes";
 
 /** What a correction reads and asks of the crew, as the supervisor holds them. */
 export type CapabilityCorrectionHost = {
@@ -71,7 +72,10 @@ export class CapabilityCorrections {
       return;
     }
     const outcome = await session.serveCapabilities(names, capabilities.skills ?? []);
-    if (outcome === "renew") this.renew(record.id);
+    // The conversation now serves the corrected set, so the record says so:
+    // the Info tab reads the newest stamp (INA2-12's plan, its part 8).
+    if (outcome === "live") stampCapabilities(this.host.tasks, record.id, capabilities);
+    else this.renew(record.id);
   }
 
   /** A conversation that cannot take the set live starts a new one, told why. */

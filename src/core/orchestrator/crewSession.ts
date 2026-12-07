@@ -34,7 +34,7 @@ import {
   type ThinkingLevel,
 } from "../session/session";
 import { type BoundTool, bindTools, type CrewmateToolDelegate } from "../session/tools";
-import { filterToolsByCapabilities } from "./capabilities";
+import { CAPABILITY_CORRECTION_NOTE, filterToolsByCapabilities } from "./capabilities";
 
 export { type CrewmateComputers, type CrewmateProcedureFacts, crewmateProcedureFor };
 
@@ -330,7 +330,11 @@ export function crewmateSessionSpec(
     ) +
     (spec.machineId === LOCAL_MACHINE_ID
       ? `\n${sourceContext(spec.source, spec.source && sourceIdentity(spec.source))}`
-      : "\nThe executing computer supplies its own Infinitary source facts separately. If absent, its source is unknown; never reuse a path from another computer.");
+      : "\nThe executing computer supplies its own Infinitary source facts separately. If absent, its source is unknown; never reuse a path from another computer.") +
+    // A scoped crewmate is told the set is narrow, and that a missing skill,
+    // tool group or connection is asked for rather than worked around: the
+    // strict floor leaves it no other way to get one (INA2-12's plan).
+    (spec.capabilities && !spec.fenced ? `\n${CAPABILITY_CORRECTION_NOTE}` : "");
   // Zero by default (INA2-12's plan): only the declared tool groups are
   // declared. A scoped session also binds the rest as a reserve Pi registers
   // without declaring, so a correction can add one in the same conversation

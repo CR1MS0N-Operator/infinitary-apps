@@ -137,7 +137,7 @@ Les tâches commencées avant gardent l’ensemble entier, donc rien de ce que v
 Quand une tâche a besoin de quelque chose de plus, son équipier le demande à votre second, qui l’ajoute.
 
 L’onglet **Infos** d’une tâche dont l’ensemble est déclaré porte une ligne **Capacités** : ses compétences, ses groupes d’outils, les intégrations qu’elle atteint par leur nom et la ligne que votre second a donnée comme raison.
-Cette ligne garde ce avec quoi la conversation s’est ouverte, donc vous voyez l’ensemble sur lequel son travail a réellement tourné.
+Cette ligne montre l’ensemble le plus récent que sert la conversation, donc vous voyez sur quoi tourne son travail et quand l’ensemble a changé.
 
 ## Une tâche découpée en parties {#a-task-split-into-parts}
 

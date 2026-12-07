@@ -137,7 +137,7 @@ Những tác vụ chạy trước đây vẫn giữ toàn bộ bộ cũ, nên nh
 Khi hóa ra một tác vụ cần thêm thứ gì đó, thủy thủ của nó nhờ thuyền phó của bạn, và thuyền phó thêm vào.
 
 Thẻ mục **Thông tin** của một tác vụ đã khai báo bộ này có một hàng **Năng lực**: các kỹ năng, các nhóm công cụ, những kết nối mà nó chạm tới theo tên, và dòng mà thuyền phó của bạn đưa làm lý do.
-Hàng đó giữ bộ mà cuộc trò chuyện đã mở đầu, nên bạn thấy được công việc thực sự đã chạy trên bộ nào.
+Hàng đó cho thấy bộ mới nhất mà cuộc trò chuyện đang phục vụ, nên bạn thấy công việc chạy trên bộ nào và bộ đã đổi khi nào.
 
 ## Một tác vụ được chia thành nhiều phần {#a-task-split-into-parts}
 
