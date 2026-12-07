@@ -37,6 +37,7 @@ import type { AppPaths } from "../paths";
 import { ComputerLoads } from "../placed/computerLoads";
 import { ComputerResourceFeed } from "../placed/computerResourceFeed";
 import { ComputerResources } from "../placed/computerResources";
+import { ComputerSystemStatsFeed } from "../placed/computerSystemStats";
 import { diskPausesAt } from "../placed/diskPauses";
 import type { DiskComputerSample } from "../placed/diskWarning";
 import {
@@ -113,6 +114,7 @@ export type HomeDevices = {
   /** Pairing: the one writer over userData/devices, and the connection's pairing seam. */
   pairing: DevicePairing;
   computerResourceFeed: ComputerResourceFeed;
+  computerSystemStatsFeed: ComputerSystemStatsFeed;
   /** The app a command on another Mac gets from this one, or null when this copy cannot send itself. */
   appBundle: string | null;
   /**
@@ -672,6 +674,20 @@ export async function startHomeDevices(options: {
     updatingOf: (deviceId) => computers?.updatingOf(deviceId) === true,
     restartingOf: (deviceId) => computers?.restartingOf(deviceId) === true,
   });
+  const computerSystemStatsFeed = new ComputerSystemStatsFeed({
+    computers: () => [
+      { computerId: null, label: HERE.This },
+      ...devices
+        .list()
+        .filter((device) => deviceRunsWork(device.kind))
+        .map((device) => ({
+          computerId: device.id,
+          label: deviceLabel(device),
+        })),
+    ],
+    work: workDevices,
+    emit: (view) => emit("inf:computers:system-stats", view),
+  });
   return {
     work: workDevices,
     loadLine,
@@ -679,6 +695,7 @@ export async function startHomeDevices(options: {
     computerLoads,
     pairing: devices,
     computerResourceFeed,
+    computerSystemStatsFeed,
     appBundle,
     farBuild,
     inviteDevice,

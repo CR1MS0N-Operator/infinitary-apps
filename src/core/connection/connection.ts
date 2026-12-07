@@ -83,6 +83,7 @@ import {
   pastCardFor,
   SENT_FILES,
   SENT_PICTURES,
+  SYSTEM_STATS_LIVE,
   threadAnswerFor,
 } from "./cardCompatibility";
 import { describeCatchUp, watchCatchUp } from "./catchUpLog";
@@ -160,6 +161,13 @@ export type { HomeSource } from "./homeSource";
 
 /** The push the computers' readings ride (`COMPUTER_READINGS_LIVE`). */
 const READINGS_CHANNEL = "inf:computers:resources";
+
+/**
+ * The push the System stats readings ride (`computer-system-stats`): a view
+ * whose hello does not list the change is sent none, because a numbered copy
+ * of every five-second round would push its cursor through the journal.
+ */
+const SYSTEM_STATS_CHANNEL = "inf:computers:system-stats";
 
 /**
  * The push a card's draft rides (`CARD_DRAFTS_CHANGE`): a window reads every
@@ -558,9 +566,11 @@ export function startConnection(options: ConnectionOptions): HomeConnection {
           ? (client: Client) => client.streamed
           : channel === READINGS_CHANNEL
             ? (client: Client) => client.readings
-            : channel === DRAFTS_CHANNEL
-              ? (client: Client) => client.drafts
-              : null;
+            : channel === SYSTEM_STATS_CHANNEL
+              ? (client: Client) => client.systemStats
+              : channel === DRAFTS_CHANNEL
+                ? (client: Client) => client.drafts
+                : null;
       if (unnumbered) {
         try {
           sendUnnumbered(channel, payload, unnumbered);
@@ -725,6 +735,7 @@ export function startConnection(options: ConnectionOptions): HomeConnection {
       client.streamed = unnumberedFor(hello, STREAMED_EVENTS_LIVE);
       client.readings = unnumberedFor(hello, COMPUTER_READINGS_LIVE);
       client.drafts = listsChange(hello.changes, CARD_DRAFTS_CHANGE) ? "live" : "none";
+      client.systemStats = listsChange(hello.changes, SYSTEM_STATS_LIVE) ? "live" : "none";
       // From the welcome on, a long frame goes as parts to a device that reads them.
       client.out.parts = readsFrameParts(hello.protocolVersion, hello.changes);
       // A view changes things across majors its floor allows; work only on this home's own.
@@ -1004,6 +1015,7 @@ export function startConnection(options: ConnectionOptions): HomeConnection {
         streamed: "none",
         readings: "none",
         drafts: "none",
+        systemStats: "none",
         access: "read",
         closing: false,
         out: new Outbox(ws, pacing),

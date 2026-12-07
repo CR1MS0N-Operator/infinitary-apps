@@ -73,6 +73,8 @@ export const SIGN_IN_ATTEMPTS = contractChange("integration-sign-in-attempts");
 export const WORK_UPDATE_SAVING = contractChange("work-update-saving");
 /** A Linux computer on its system package says so, and the device list carries it (`system-package-hello.md`). */
 export const SYSTEM_PACKAGE_HELLO = contractChange("system-package-hello");
+/** The computers' System stats order, pushed readings and panels' read (`computer-system-stats.md`). */
+export const SYSTEM_STATS_LIVE = contractChange("computer-system-stats");
 /** A computer's package install order, and its line by hand, on the device list (`package-install-order.md`). */
 export const PACKAGE_INSTALL_ORDER = contractChange("package-install-order");
 /** A computer's update its save's limit let go, with Update now (`update-save-limit.md`). */

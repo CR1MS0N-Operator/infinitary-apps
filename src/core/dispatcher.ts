@@ -550,6 +550,7 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
     "inf:repos:folder:set": (path) => services.repos.setProjectsFolder(path),
 
     "inf:computers:resources": () => services.computerResourceFeed.read(),
+    "inf:computers:system-stats": () => services.computerSystemStatsFeed.read(),
     "inf:computers:presence": () => computerPresenceOf(services.computers.list()),
 
     // Devices and pairing (docs/devices.md): the link goes back to this

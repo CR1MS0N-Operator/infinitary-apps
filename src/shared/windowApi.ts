@@ -160,7 +160,7 @@ import type {
   RepoView,
 } from "./repos";
 import type { ResetAnswer, ResetScope } from "./reset";
-import type { ComputerResourcesView } from "./resources";
+import type { ComputerResourcesView, ComputerSystemStatsView } from "./resources";
 import type { RunbookView } from "./runbooks";
 import type { KeptOutsideData, OutsideDataDeleted } from "./savedOutsideData";
 import type { SavedResetResult, UseSavedResetOptions } from "./savedResets";
@@ -644,6 +644,8 @@ export type FirstmateApi = {
     /** Your devices, whole, after any change. */
     onDevices: (listener: (devices: DeviceView[]) => void) => () => void;
     onResources: (listener: (resources: ComputerResourcesView) => void) => () => void;
+    /** The System stats readings, pushed on the feed's cadence while a panel subscribes. */
+    onSystemStats: (listener: (stats: ComputerSystemStatsView) => void) => () => void;
     /** Macs nearby with Remote Login on: `true` looks for another minute, `false` stops. */
     nearby: (watching: boolean) => Promise<NearbyMacsView>;
     /** Macs nearby, whole, whenever the list reads differently. */

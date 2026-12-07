@@ -553,6 +553,7 @@ describe("ipc contract", () => {
       "inf:cards:typeface",
       "inf:computers:presence",
       "inf:computers:resources",
+      "inf:computers:system-stats",
       "inf:conversation:last-turn",
       "inf:conversation:state",
       "inf:conversation:take-back",

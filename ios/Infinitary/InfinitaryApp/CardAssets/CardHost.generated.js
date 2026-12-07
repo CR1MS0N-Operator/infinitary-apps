@@ -181523,6 +181523,7 @@ ${FRAME_KEYBOARD_SCRIPT}
   const PERSONAL_STORE_KEY_MAX_LENGTH = 128;
   const PANEL_READ_NAMES = [
     "computers.resources",
+    "computers.systemStats",
     "quota.snapshot",
     "tasks.board",
     "tasks.detail",
@@ -188651,6 +188652,8 @@ ${startersHtml()}`;
   const RESOURCE_MAX_AGE_MS = 1e4;
   const DISK_ORDER = "inf:computer:disk";
   const RESOURCE_ORDER = "inf:computer:resources";
+  const SYSTEM_STATS_ORDER = "inf:computer:system-stats";
+  const SYSTEM_STATS_TOP_PROCESSES = 50;
   const bytes = number().int().nonnegative().max(Number.MAX_SAFE_INTEGER);
   const macMemoryPressureSchema = _enum(["normal", "warning", "critical"]);
   const resourceMemorySchema = object({
@@ -188773,6 +188776,43 @@ ${startersHtml()}`;
       })
     )
   });
+  const systemStatsProcessSchema = object({
+    /** The process's short name only, as the system reports it - never its command line or path. */
+    name: string().min(1).max(128),
+    threadCount: number().int().nonnegative().max(65536),
+    /** Processor equivalents from cumulative process-time deltas; omitted for new/unreadable processes. */
+    cpuCores: number().nonnegative().optional(),
+    residentBytes: bytes
+  }).strict();
+  const systemStatsReadingSchema = discriminatedUnion("status", [
+    object({
+      status: literal("sampled"),
+      /** The one-minute load average; mean runnable or uninterruptible work, not a CPU fraction. */
+      loadAverage: number().nonnegative().max(65536),
+      processCount: number().int().nonnegative().max(4194304),
+      /** The hottest processes by processor use, at most SYSTEM_STATS_TOP_PROCESSES. */
+      topProcesses: array(systemStatsProcessSchema).max(SYSTEM_STATS_TOP_PROCESSES),
+      /** Degrees Celsius; absent or `unavailable` state means unknown, never zero. */
+      temperature: union([
+        object({ status: literal("celsius"), celsius: number().min(-273.15).max(500) }),
+        object({ status: literal("unavailable") })
+      ])
+    }),
+    object({
+      status: literal("unknown"),
+      reason: _enum(["out-of-reach", "unsupported", "unavailable"])
+    })
+  ]);
+  object({
+    computers: array(
+      object({
+        computerId: string().min(1).max(128).nullable(),
+        label: string().min(1).max(256),
+        reading: systemStatsReadingSchema
+      })
+    )
+  });
+  const SYSTEM_STATS_REFRESH_MS = 5e3;
   const RESOURCE_DEMAND_RENEW_MS = 5e3;
   ({
     [DISK_ORDER]: {
@@ -188799,6 +188839,9 @@ ${startersHtml()}`;
         tuple([diskReceiptSchema]),
         tuple([diskReceiptSchema.nullable(), object({ fseventsd: literal(false) })])
       ])
+    },
+    [SYSTEM_STATS_ORDER]: {
+      request: tuple([])
     }
   });
   function panelComputerResources(view) {
@@ -195065,6 +195108,19 @@ ${startersHtml()}`;
         pollMs: RESOURCE_DEMAND_RENEW_MS
       },
       description: "Current CPU and memory readings for the computers that run work, with age or why unavailable."
+    }),
+    // The System stats panel's readings (SCR-474): one demand-leased source
+    // the core owns; a subscription renews the lease and never samples.
+    "computers.systemStats": entry({
+      channel: "inf:computers:system-stats",
+      args: noArgs,
+      toRequest: () => [],
+      invalidate: {
+        valueFromPush: "inf:computers:system-stats",
+        pollMs: SYSTEM_STATS_REFRESH_MS
+      },
+      // i18n-exempt: read descriptions are served to models, which read English.
+      description: "Load average, process count, hottest processes and temperature of the computers that run work, with age or why unavailable."
     }),
     "observe.sessions": entry({
       channel: "inf:observe:sessions",

@@ -4,7 +4,11 @@ import { keptFilesOrders } from "./keptFiles";
 import { keptJobOrders } from "./keptJobs";
 import { leftBehindOrders } from "./leftoverPrograms";
 import { computerLoadReadingSchema, loadOrders } from "./load";
-import type { PanelComputerResourceReading, PanelComputerResources } from "./personal/contracts";
+import type {
+  PanelComputerResourceReading,
+  PanelComputerResources,
+  PanelComputerSystemStats,
+} from "./personal/contracts";
 
 /** Resource facts are observations, never a promise or an enforced process limit. */
 export const RESOURCE_SAMPLE_MS = 250;
@@ -14,6 +18,10 @@ export const RESOURCE_READ_TIMEOUT_MS = 5_000;
 export const RESOURCE_OBSERVATIONS_SINCE = "6.3.0";
 export const DISK_ORDER = "inf:computer:disk";
 export const RESOURCE_ORDER = "inf:computer:resources";
+export const SYSTEM_STATS_ORDER = "inf:computer:system-stats";
+
+/** At most this many top processes cross in one system-stats observation: the panel's client-side sort and filter read the same bounded rows. */
+export const SYSTEM_STATS_TOP_PROCESSES = 50;
 
 const bytes = z.number().int().nonnegative().max(Number.MAX_SAFE_INTEGER);
 /** macOS `kern.memorystatus_vm_pressure_level`. The one memory figure counts inactive memory only while this is normal. */
@@ -171,6 +179,68 @@ export const computerResourcesSchema = z.object({
 }) satisfies z.ZodType<PanelComputerResources>;
 export type ComputerResourcesView = z.infer<typeof computerResourcesSchema>;
 
+/**
+ * One process a computer's system-stats reading lists, by its short name
+ * alone. Arguments, environment, file paths and usernames never cross the
+ * connection: there is no field that could carry one.
+ */
+export const systemStatsProcessSchema = z
+  .object({
+    /** The process's short name only, as the system reports it - never its command line or path. */
+    name: z.string().min(1).max(128),
+    threadCount: z.number().int().nonnegative().max(65_536),
+    /** Processor equivalents from cumulative process-time deltas; omitted for new/unreadable processes. */
+    cpuCores: z.number().nonnegative().optional(),
+    residentBytes: bytes,
+  })
+  .strict();
+export type SystemStatsProcess = z.infer<typeof systemStatsProcessSchema>;
+
+/**
+ * One computer's system reading as a panel shows it: the load average, how
+ * many processes run, its hottest few, and the temperature when the system
+ * reads one unprivileged. Best effort everywhere: an unlisted figure is
+ * unknown, never zero.
+ */
+export const systemStatsReadingSchema = z.discriminatedUnion("status", [
+  z.object({
+    status: z.literal("sampled"),
+    /** The one-minute load average; mean runnable or uninterruptible work, not a CPU fraction. */
+    loadAverage: z.number().nonnegative().max(65_536),
+    processCount: z.number().int().nonnegative().max(4_194_304),
+    /** The hottest processes by processor use, at most SYSTEM_STATS_TOP_PROCESSES. */
+    topProcesses: z.array(systemStatsProcessSchema).max(SYSTEM_STATS_TOP_PROCESSES),
+    /** Degrees Celsius; absent or `unavailable` state means unknown, never zero. */
+    temperature: z.union([
+      z.object({ status: z.literal("celsius"), celsius: z.number().min(-273.15).max(500) }),
+      z.object({ status: z.literal("unavailable") }),
+    ]),
+  }),
+  z.object({
+    status: z.literal("unknown"),
+    reason: z.enum(["out-of-reach", "unsupported", "unavailable"]),
+  }),
+]);
+export type SystemStatsReading = z.infer<typeof systemStatsReadingSchema>;
+
+/** A system-stats reading for each computer that runs work, the home first as null. */
+export const computerSystemStatsSchema = z.object({
+  computers: z.array(
+    z.object({
+      computerId: z.string().min(1).max(128).nullable(),
+      label: z.string().min(1).max(256),
+      reading: systemStatsReadingSchema,
+    }),
+  ),
+}) satisfies z.ZodType<PanelComputerSystemStats>;
+export type ComputerSystemStatsView = z.infer<typeof computerSystemStatsSchema>;
+
+/** Subscribers renew demand, not sampling: only the core owns the shared loop. */
+export const SYSTEM_STATS_REFRESH_MS = 5_000;
+/** A reading older than this is unknown, never presented as current: two cadence rounds. */
+export const SYSTEM_STATS_MAX_AGE_MS = 2 * SYSTEM_STATS_REFRESH_MS;
+export const SYSTEM_STATS_DEMAND_LEASE_MS = 15_000;
+
 // Subscribers renew demand, not sampling: only the core owns the shared loop.
 export const RESOURCE_REFRESH_MS = 2_000;
 export const RESOURCE_DEMAND_RENEW_MS = 5_000;
@@ -213,6 +283,11 @@ export const resourceOrders = {
       z.tuple([diskReceiptSchema.nullable(), z.object({ fseventsd: z.literal(false) })]),
     ]),
     response: resourceObservationSchema,
+  },
+  [SYSTEM_STATS_ORDER]: {
+    effect: "read",
+    request: z.tuple([]),
+    response: systemStatsReadingSchema,
   },
 } as const;
 

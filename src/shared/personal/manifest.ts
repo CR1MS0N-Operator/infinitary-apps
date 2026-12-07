@@ -101,6 +101,7 @@ export type HostModuleKey = (typeof PERSONAL_HOST_MODULES)[HostModuleSpecifier];
  */
 export const PANEL_READ_NAMES = [
   "computers.resources",
+  "computers.systemStats",
   "quota.snapshot",
   "tasks.board",
   "tasks.detail",

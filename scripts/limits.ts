@@ -1102,6 +1102,7 @@ export const BASELINE: Record<string, Record<string, string>> = {
     PANEL_COMMAND_WORD_MAX: "manifest refused with the issue at words; panel does not load",
   },
   "src/shared/resources.ts": {
+    SYSTEM_STATS_MAX_AGE_MS: "a stale reading counts as unknown; the next cadence reads fresh",
     RESOURCE_MAX_SAMPLE_MS: "reads as unknown (interrupted); a later read samples again",
     RESOURCE_MAX_AGE_MS: "a stale reading counts as unknown; the computer waits for a fresh one",
   },

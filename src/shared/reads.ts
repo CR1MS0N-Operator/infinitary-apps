@@ -15,7 +15,7 @@ import {
   knowledgeUsesArgsSchema,
 } from "./knowledge";
 import { panelSettingNamesSchema } from "./panelSettingNames";
-import { RESOURCE_DEMAND_RENEW_MS } from "./resources";
+import { RESOURCE_DEMAND_RENEW_MS, SYSTEM_STATS_REFRESH_MS } from "./resources";
 import { sameSqlAnswer, sqlQuerySchema } from "./sql";
 import { applyTaskBoardDelta, type TaskBoard, type TaskBoardDelta } from "./tasks";
 import { usageQuerySchema, usageTaskCostsQuerySchema, usageTasksQuerySchema } from "./usage";
@@ -200,6 +200,20 @@ export const readCatalog = {
     },
     description:
       "Current CPU and memory readings for the computers that run work, with age or why unavailable.",
+  }),
+  // The System stats panel's readings (SCR-474): one demand-leased source
+  // the core owns; a subscription renews the lease and never samples.
+  "computers.systemStats": entry({
+    channel: "inf:computers:system-stats",
+    args: noArgs,
+    toRequest: () => [],
+    invalidate: {
+      valueFromPush: "inf:computers:system-stats",
+      pollMs: SYSTEM_STATS_REFRESH_MS,
+    },
+    // i18n-exempt: read descriptions are served to models, which read English.
+    description:
+      "Load average, process count, hottest processes and temperature of the computers that run work, with age or why unavailable.",
   }),
   "observe.sessions": entry({
     channel: "inf:observe:sessions",
