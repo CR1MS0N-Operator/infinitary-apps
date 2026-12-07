@@ -134,8 +134,10 @@ export class WakeTierStore {
   }
 
   /**
-   * Runs a rule settled with no tier row: the moments between a run's own
-   * settling and its quiet row, which a quit can cut short.
+   * Runs a rule settled after this version arrived with no tier row: the
+   * moments between a run's own settling and its quiet row, which a quit can
+   * cut short. Outcomes from before the cutover belong to the history the
+   * sorting never saw, so they get no tier.
    */
   unsortedRuns(scheduleId: string): { runId: number; found: string }[] {
     // i18n-exempt: SQL, never shown to a person
@@ -143,7 +145,8 @@ export class WakeTierStore {
       .prepare(
         `SELECT r.id AS run_id, r.found AS found FROM schedule_runs r
          LEFT JOIN wake_outcomes w ON w.run_id = r.id
-         WHERE r.schedule_id = ? AND r.delivery = 'handled' AND w.run_id IS NULL`,
+         WHERE r.schedule_id = ? AND r.delivery = 'handled' AND w.run_id IS NULL
+           AND r.settled_at >= (SELECT value FROM wake_state WHERE key = 'cutover')`,
       )
       .all(scheduleId) as { run_id: number; found: string | null }[];
     return rows.map((row) => ({ runId: row.run_id, found: row.found ?? "" }));

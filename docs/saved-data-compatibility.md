@@ -970,9 +970,10 @@ Records saved by earlier builds with the scattered fields (`fixes`, `fixHeads`, 
 An older build's schema strips `repairSet`, and this build no longer writes the legacy fields, so an older build that opens a held batch still reads its `hold` and `members` but drops its declared fixes, bound commits, verified bases, early run, awaited fix and declared pass on its next save; no database migration or format revision change is needed, so the format revision stays at 1.
 ## Automation outcomes and their wake tiers
 
-A migration (`wakeTierMigration.ts`) adds two tables, empty on every install, which keep what ambient automation's sorting learned (`docs/automation.md`, "Wake tiers").
-`wake_outcomes` holds each handled run's tier - `interrupt`, `digest` or `silent` - with when it sorted, whether the sorting or the quiet default decided, the failure's machine word when it failed, what the run found, and when a digest carried it.
+A migration (`wakeTierMigration.ts`) adds three tables, which keep what ambient automation's sorting learned (`docs/automation.md`, "Wake tiers").
+`wake_outcomes` and `wake_corrections` start empty on every install; `wake_outcomes` holds each handled run's tier - `interrupt`, `digest` or `silent` - with when it sorted, whether the sorting or the quiet default decided, the failure's machine word when it failed, what the run found, and when a digest carried it.
 `wake_corrections` holds the person's corrections on a rule's tiers: which way an outcome like that one should go, and the words it taught.
+`wake_state` holds one row, the moment the version arrived: the startup recovery sorts only runs that settled since, so the history an older version kept gets no tier it never had.
 A run's outcome row is written once, so a restart or a second settle never surfaces the same outcome twice.
-An older build refuses the profile, because its migration history names a migration it does not know ("Before services start"); no published view reads either table.
-Dropping both tables and removing the migration's history row reverses it; the outcomes and corrections they held are lost, and the rules, their runs, their notes and their tasks stay.
+An older build refuses the profile, because its migration history names a migration it does not know ("Before services start"); no published view reads the three tables.
+Dropping the three tables and removing the migration's history row reverses it; the outcomes and corrections they held are lost, and the rules, their runs, their notes and their tasks stay.

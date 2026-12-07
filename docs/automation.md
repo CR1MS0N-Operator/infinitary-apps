@@ -396,6 +396,7 @@ Every handled run's outcome is sorted into one of three tiers (ambient automatio
 - The tier is recorded once per run in `wake_outcomes`; a restarted or duplicate sort never surfaces the same outcome twice.
   A word-bearing run takes its quiet digest row before the question is asked, so a quit while the model answers keeps the outcome in the digest instead of losing it.
   A run that settled in the moments before a quit, with no row yet, is recovered on the next start: it takes the quiet default too - the digest when it had closing words, silent when it had none - so a restart never interrupts hours after the news broke.
+  The recovery reads only runs that settled after this version arrived (`wake_state`'s cutover row), so the outcomes an older version kept are never given a tier the sorting never decided.
   A run row in History shows its tier once it is sorted.
 - **Silent** never surfaces.
   **Interrupt** raises one host card per run (`wake-interrupt-<run id>`) naming the rule and what it found, with Got it beside two correction actions.

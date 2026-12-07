@@ -52,12 +52,18 @@ function record(input: { id?: string; name?: string } = {}): ScheduleRecord {
 function setup(input: { tier?: string; on?: boolean; now?: number } = {}) {
   const db = openInMemoryDatabase();
   // A handled run's own row, which production always has before its outcome
-  // sorts; `found` is what the turn's closing words left.
-  const handledRun = (id: number, found: string | null, scheduleId = "rule-1"): number => {
+  // sorts; `found` is what the turn's closing words left, and `settledAt`
+  // the moment it settled.
+  const handledRun = (
+    id: number,
+    found: string | null,
+    scheduleId = "rule-1",
+    settledAt = Date.now(),
+  ): number => {
     db.prepare(
-      `INSERT OR IGNORE INTO schedule_runs (id, schedule_id, revision, planned_at, fired_at, catch_up, missed, prompt, delivery, found)
-       VALUES (?, ?, ?, 0, 0, 0, 0, 'prompt', 'handled', ?)`,
-    ).run(id, scheduleId, id, found);
+      `INSERT OR IGNORE INTO schedule_runs (id, schedule_id, revision, planned_at, fired_at, catch_up, missed, prompt, delivery, found, settled_at)
+       VALUES (?, ?, ?, 0, 0, 0, 0, 'prompt', 'handled', ?, ?)`,
+    ).run(id, scheduleId, id, found, settledAt);
     return id;
   };
   const store = new WakeTierStore(db);
@@ -90,7 +96,12 @@ function setup(input: { tier?: string; on?: boolean; now?: number } = {}) {
 async function settled(
   world: {
     routing: WakeRouting;
-    handledRun: (id: number, found: string | null, scheduleId?: string) => number;
+    handledRun: (
+      id: number,
+      found: string | null,
+      scheduleId?: string,
+      settledAt?: number,
+    ) => number;
   },
   input: { runId?: number; found?: string; scheduleId?: string } = {},
 ) {
@@ -393,6 +404,18 @@ describe("WakeRouting", () => {
     // A second start reads the same rows as sorted and changes nothing.
     routing.recover(["rule-1"]);
     expect(store.ofRun(withWords)?.source).toBe("default");
+  });
+
+  it("a start gives no tier to outcomes that settled before this version arrived", () => {
+    const world = setup({ tier: "interrupt" });
+    const { store, routing, handledRun } = world;
+    // The history an older version settled had no sorting; only a run
+    // settled after the cutover can have been cut short by a quit.
+    const before = handledRun(1, "Found: an old outcome.", "rule-1", 0);
+    const after = handledRun(2, "Found: news from the last moments.");
+    routing.recover(["rule-1"]);
+    expect(store.ofRun(before)).toBeUndefined();
+    expect(store.ofRun(after)?.tier).toBe("digest");
   });
 
   it("the digest's Something else row opens a field, and its words become a louder correction", async () => {
