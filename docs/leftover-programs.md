@@ -24,7 +24,7 @@ The working copy's retirement and the temporary folder's removal (`TaskTempFiles
 
 1. Each registered stop runs once, newest first, in its own process group with the host's environment, for at most a minute; the file is emptied first, so a close asked again runs none, and a stop that failed or did not finish is kept (see "What a close leaves").
    The task's keeps follow the stops: a merged or answered close leaves each job running, and any other close runs each keep's remove once, as a stop runs (see "A job the captain asked to keep").
-   On Linux, the task's own memory scope ends next, with the kernel's own end for its whole cgroup, and what the scope still held ends with it (`docs/linux-task-scopes.md`).
+   On Linux, the task's own memory scope ends next, through the kernel's own end for its whole cgroup or through the user manager's own stop where the kernel has no such end, and what the scope still held ends with it (`docs/linux-task-scopes.md`).
 2. The app lists the programs that hold a file open under the working copy or the temporary folder, or work in one of them: through `lsof` on a Mac, `/proc` on Linux, and on Windows each program's working folder and program file as the system lists them (`src/core/placed/folderHolders.ts`).
    Only the names under those folders are kept from what the system lists.
    A reading cut short at its time limit counts as unreadable, never as a list with no holders.
