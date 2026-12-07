@@ -340,15 +340,17 @@ export class TaskPlacement {
     const before = this.options.tasks.get(record.id)?.shape?.placement_wait;
     this.options.tasks.placement.setPlacementWait(record.id, wait);
     if (before?.kind === wait.kind) return;
+    // A wait about the model names it - the captain's choice, or the turns it
+    // already runs - even on the computer it chose; only room is the computer's.
+    const aboutModel = wait.kind === "model" || wait.kind === "cap";
     this.options.broadcastEvent({
       type: "firstmate_note",
       taskId: record.id,
-      // A wait for the captain's model names it, even on the computer it chose.
       text:
-        record.placement && wait.kind !== "model"
+        record.placement && !aboutModel
           ? `"${record.title}" waits for its chosen computer to confirm preparation. It will not start elsewhere.`
           : `"${record.title}": ${wait.words}`,
-      ...(wait.said && wait.kind === "model"
+      ...(wait.said && aboutModel
         ? { said: said("placeTaskWait", { title: record.title, wait: wait.said }) }
         : {}),
     });

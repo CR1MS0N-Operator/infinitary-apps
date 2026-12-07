@@ -262,7 +262,7 @@ export function placementPremiumModelWait(model: string): PlacementWait {
  */
 export function placementModelFullWait(model: string, count: number): PlacementWait {
   const fact = saidPart("placeModelFullWait", { model, count });
-  return { kind: "room", words: englishOf(fact), said: fact };
+  return { kind: "cap", words: englishOf(fact), said: fact };
 }
 /**
  * A task whose project no account serving it may run (docs/subscriptions-tab.md,
@@ -276,14 +276,15 @@ export function placementUseOnWait(project: string): PlacementWait {
 export const PLACEMENT_HELD_WAIT = `Waiting for room set aside for other tasks that are starting. ${STAYS}`;
 
 /**
- * What a wait waits for, as Activity tells waits apart: a model, room on a
- * computer, or each computer's other reasons. Room covers spare processing
- * capacity, spare memory and room set aside for other starts, which one
- * quarter-second reading to the next can trade, and a wait not yet compared.
- * The words name the check from the latest readings; Activity says a wait
- * again only when this changes.
+ * What a wait waits for, as Activity tells waits apart: a model, the most
+ * turns that model may run at once, room on a computer, or each computer's
+ * other reasons. Room covers spare processing capacity, spare memory and room
+ * set aside for other starts, which one quarter-second reading to the next can
+ * trade, and a wait not yet compared; a model at its cap is not room, since no
+ * reading of a computer frees it. The words name the check from the latest
+ * readings; Activity says a wait again only when this changes.
  */
-export const placementWaitKindSchema = z.enum(["model", "room", "other"]);
+export const placementWaitKindSchema = z.enum(["model", "cap", "room", "other"]);
 export type PlacementWaitKind = z.infer<typeof placementWaitKindSchema>;
 /** The latest Automatic wait: what it waits for, and the words that say why. */
 export const placementWaitSchema = z.object({

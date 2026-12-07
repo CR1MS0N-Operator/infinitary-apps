@@ -12,6 +12,8 @@
  * turn's end runs starts that task once the seat frees, and a model with no
  * cap is placed exactly as before.
  */
+
+import { placementSnapshotSchema } from "@shared/placement";
 import { describe, expect, it } from "vitest";
 import {
   endTurn,
@@ -50,7 +52,7 @@ describe("a model at its cap", () => {
     // Nothing was claimed, so it waits, with the cap as its reason.
     expect(tasks.get(second.taskId)?.status).toBe("open");
     expect(tasks.get(second.taskId)?.shape?.placement_wait).toMatchObject({
-      kind: "room",
+      kind: "cap",
       words:
         "Waiting: Devin is already running 1 crewmate turn, the most it may run at once, and a running turn is never paused to make room. Existing work stays where it started.",
     });
@@ -109,7 +111,7 @@ describe("a model at its cap", () => {
     const second = await supervisor.intake.commission({ title: "Second", intent: WORK });
     await tick();
     expect(tasks.get(second.taskId)?.status).toBe("open");
-    expect(tasks.get(second.taskId)?.shape?.placement_wait?.kind).toBe("room");
+    expect(tasks.get(second.taskId)?.shape?.placement_wait?.kind).toBe("cap");
   });
 
   it("keeps counting a claimed start whose crewmate exists before its session opens", () => {
@@ -150,5 +152,47 @@ describe("a model at its cap", () => {
     const next = await supervisor.intake.commission({ title: "Next", intent: WORK });
     await tick();
     expect(tasks.get(next.taskId)?.status).toBe("active");
+  });
+
+  it("says the cap, not the computer it chose, when a placed task meets the cap", async () => {
+    // Automatic committed this computer for the task on an earlier attempt, so
+    // the record has a placement; a later attempt meets the cap. Nothing about
+    // the computer is pending then, and the note said so wrongly.
+    const { supervisor, tasks, events, repos } = onModel(1);
+    const { repo } = await repos.setup({ kind: "init", name: "notes" });
+    const first = await supervisor.intake.commission({ title: "First", intent: WORK });
+    await tick();
+    expect(tasks.get(first.taskId)?.status).toBe("active");
+    const placed = supervisor.intake.plan({ title: "Placed", intent: WORK, repoId: repo.id });
+    tasks.placement.commitPlacement(placed.id, () =>
+      placementSnapshotSchema.parse({
+        version: 1,
+        at: Date.parse("2026-10-25T20:40:00Z"),
+        computerId: null,
+        computerName: "This computer",
+        physicalComputerId: "a".repeat(64),
+        orderId: "order-1",
+        demand: { cpu: 0.5, memoryBytes: 2 * 1024 ** 3 },
+        model: MODEL,
+        acceptedFallback: false,
+        requirements: { tools: [] },
+        candidateCount: 1,
+        candidates: [],
+      }),
+    );
+
+    await supervisor.starts.dispatchQueuedTask(placed.id, { ignoreAsk: true });
+    await tick();
+    const words = tasks.get(placed.id)?.shape?.placement_wait?.words ?? "";
+    expect(words).toContain("is already running 1 crewmate turn");
+    const notes = events.filter(
+      (event) => event.type === "firstmate_note" && event.taskId === placed.id,
+    );
+    expect(notes).toContainEqual(expect.objectContaining({ text: `"Placed": ${words}` }));
+    expect(
+      notes.some((event) =>
+        String((event as { text?: string }).text).includes("to confirm preparation"),
+      ),
+    ).toBe(false);
   });
 });

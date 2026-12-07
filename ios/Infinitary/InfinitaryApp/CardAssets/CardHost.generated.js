@@ -175969,7 +175969,7 @@ ${startersHtml()}`;
     /** Written before asynchronous preparation, so closing an unsent start is provably safe. */
     preparationStarted: boolean().optional()
   });
-  const placementWaitKindSchema = _enum(["model", "room", "other"]);
+  const placementWaitKindSchema = _enum(["model", "cap", "room", "other"]);
   const placementWaitSchema = object({
     kind: placementWaitKindSchema,
     words: string(),

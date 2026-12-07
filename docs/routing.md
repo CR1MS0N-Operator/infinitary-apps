@@ -141,6 +141,7 @@ A person sets it on the model's row in Settings → Intelligence → Models, or 
 
 The cap is read in the one place a start claims its task (`CrewStarts.dispatchOnce`, after routing names the model, so a Settings pin or a named model waits exactly as a level's own pick does), and after a model is found for the task: a model already running that many turns starts nothing, and the task waits in words naming the model and how many turns it runs, saying that a running turn is never paused to make room (`placementModelFullWait`, `heldForModelCap` in `src/core/orchestrator/modelCapHold.ts`).
 The wait ends when a turn on that model ends: its end runs the ready sweep again, so the next waiting task starts by itself, with no click and no retry.
+The wait has its own kind (`"cap"`, `placementWaitKindSchema`), so a task whose computer was already chosen says the model is full rather than that the computer is preparing, and Activity says it again when a room wait becomes a cap wait.
 Nothing running is ever preempted or paused for a task past the cap, and a task the cap holds keeps its place in the sweep's order.
 
 A turn counts as a seat by the model its session opened on, read as busy or streaming, so a turn that moved counts where it really runs.
