@@ -32,6 +32,8 @@
   "crewmateFailed": "تعذّر إكمال دوره:",
   "crewmateField": "رسالة إلى فرد الطاقم",
   "crewmateFirstmate": "نائب القبطان",
+  "crewmateFirstmateBranched": "نائب أول الآن يدير {projects}.",
+  "crewmateFirstmateRetired": "تقاعد أحد نواب القبطان: أُغلقت كل مشاريعه، لذا يعمل نائب القبطان الأول على كل شيء من جديد.",
   "crewmateFold": "طي",
   "crewmateIdle": "خامل",
   "crewmateInterruptHint": "للمقاطعة",

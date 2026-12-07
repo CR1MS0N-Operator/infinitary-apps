@@ -367,7 +367,9 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
       // Acceptance (including thread replies) stamps first-run state inside Firstmate.
       const projectFilter = projectFilterOf(turn, services.captainPlaces.fromPhone());
       const captainPlace = services.captainPlaces.place();
-      await services.firstmate.converse({
+      // The captain's words reach the first mate that owns the project they
+      // filter on, and the lead for everything else (docs/first-mate-fleet.md).
+      await services.fleet.converseFor(projectFilter ?? undefined).converse({
         ...prepareComposerTurn(turn, services.captainPlaces.sourceComputer()),
         projectFilter,
         ...(captainPlace ? { captainPlace } : {}),
@@ -378,7 +380,7 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
     "inf:conversation:last-turn": () => services.tasks.capture.lastTurn(),
     "inf:conversation:thread": (request) => services.tasks.capture.conversation(request),
     "inf:pictures:sent": (owner, number) => services.tasks.capture.sentPicture(owner, number),
-    "inf:conversation:state": () => ({ busy: services.firstmate.isBusy() }),
+    "inf:conversation:state": () => ({ busy: services.fleet.busy() }),
     "inf:task:abort": async (taskId) => {
       await services.supervisor.sessions.abort(taskId);
       return { ok: true as const };

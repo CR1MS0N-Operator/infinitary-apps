@@ -257,8 +257,9 @@ Each input the first mate is served opens with one context, and a context carrie
   `saved_knowledge` says only how much the captain's collection holds, never a saved entry; the first mate searches it when a message needs it (`docs/knowledge.md`, "Knowledge as needed").
 - **The fleet's typed bounds and ownership.**
   `fleet` carries the captain's numbers - the 10-to-25 live crew a branch is weighed in, the four-first-mate ceiling and the 100-crew cap - with the live crew each first mate manages, the projects it owns and the seat reading it (`src/shared/fleet.ts`, `orchestrator/fleetFacts.ts`).
-  The app opens one first mate, which owns every project, so `opens_first_mates` and the one `first_mates` row both say one.
-  The judgment between the bounds is served text, never a code path: `FIRSTMATE_PROMPT_CORE` says that the first mate weighs the work's complexity and project split inside the band, opens a branch itself where that work has started, proposes one on a decision card where it has not, never opens a fifth, and at the crew cap brings waiting work to the captain before queuing more, with holding as its default and overriding the cap to spawn more agents as the other action.
+  The fleet opens one to four first mates, and `first_mates` lists each one open now with the projects it owns; the lead owns every project no branch does, so every report and every message has a seat to reach (`docs/first-mate-fleet.md`).
+  The judgment between the bounds is served text, never a code path: `FIRSTMATE_PROMPT_CORE` says that the first mate weighs the work's complexity and project split inside the band, opens a branch with `branch_first_mate` where that work has started, proposes one on a decision card where it has not, never opens a fifth, and at the crew cap brings waiting work to the captain before queuing more, with holding as its default and overriding the cap to spawn more agents as the other action.
+  The host holds the ceiling and refuses a branch past it, in words that name the ceiling and change nothing.
   The note served with the section names what each key means, so the prompt says none of it twice.
 - **The computers it reaches.**
   `computers` is served only while another computer runs work, and `computer_versions` names each computer's running version.

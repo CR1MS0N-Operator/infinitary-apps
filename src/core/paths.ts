@@ -158,6 +158,12 @@ export type AppPaths = {
   installedCacheDir: string;
   /** The app-managed default local-only repo for repo-less tasks. */
   defaultWorkspaceDir: string;
+  /**
+   * The first mates' root: one seat's record at `firstmates/<seat>/`, never a
+   * project or worktree (`docs/first-mate-fleet.md`). The lead keeps `userData/firstmate/`
+   * below, so a fleet with one seat reads exactly as it always has.
+   */
+  firstmatesDir: string;
   /** The Firstmate agent's neutral cwd - never a project or worktree. */
   firstmateHomeDir: string;
   /** The Firstmate agent's rolling session dir (captain decision Q4). */
@@ -220,6 +226,7 @@ export function appPathsFor(userData: string): AppPaths {
     pluginsStagingDir: join(userData, "plugins-staging"),
     installedCacheDir: join(userData, "cache", "installed"),
     defaultWorkspaceDir: join(userData, "default-workspace"),
+    firstmatesDir: join(userData, "firstmates"),
     firstmateHomeDir: join(userData, "firstmate", "home"),
     firstmateSessionsDir: join(userData, "firstmate", "sessions"),
     firstmateClaudeDir: join(userData, "firstmate", "claude"),

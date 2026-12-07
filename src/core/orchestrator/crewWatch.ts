@@ -13,12 +13,7 @@ import { NotOpenThere } from "../placed/crewMachines";
 import type { Told } from "../session/conversationRules";
 import type { AnsweredRead } from "../session/openReads";
 import { LOCAL_MACHINE_ID } from "../session/session";
-import {
-  FIRSTMATE_RECIPIENT,
-  INBOX_ATTEMPT_MAX,
-  type InboxRow,
-  SUPERVISION_RECIPIENT,
-} from "../storage/inboxStore";
+import { INBOX_ATTEMPT_MAX, type InboxRow, SUPERVISION_RECIPIENT } from "../storage/inboxStore";
 import type { TaskRecord } from "../storage/taskRecords";
 import { carryOnWords } from "../tasks/recordActivity";
 import { TaskService } from "../tasks/taskService";
@@ -429,7 +424,11 @@ export class CrewWatch {
         .map((record) => record.id),
     ]);
     for (const recipient of recipients) {
-      if (recipient === FIRSTMATE_RECIPIENT || recipient === SUPERVISION_RECIPIENT) continue;
+      if (
+        this.core.options.inbox.isServiceRecipient(recipient) ||
+        recipient === SUPERVISION_RECIPIENT
+      )
+        continue;
       const record = this.core.options.tasks.get(recipient);
       if (!record || TaskService.isClosed(record)) continue;
       // A started task in the backlog does not carry on (INF-2062).

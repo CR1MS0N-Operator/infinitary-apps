@@ -103,13 +103,14 @@ export function appendDigest(
  */
 export function keepDigest(
   store: {
-    getFirstmateSeatDigest(): readonly SeatDigestEntry[];
-    setFirstmateSeatDigest(entries: readonly SeatDigestEntry[]): void;
+    getFirstmateSeatDigest(seat?: string): readonly SeatDigestEntry[];
+    setFirstmateSeatDigest(entries: readonly SeatDigestEntry[], seat?: string): void;
   },
+  seat: string | undefined,
   entry: SeatDigestEntry,
 ): void {
   try {
-    store.setFirstmateSeatDigest(appendDigest(store.getFirstmateSeatDigest(), entry));
+    store.setFirstmateSeatDigest(appendDigest(store.getFirstmateSeatDigest(seat), entry), seat);
   } catch (caught) {
     console.warn("[firstmate] seat digest failed at turn end:", caught);
   }

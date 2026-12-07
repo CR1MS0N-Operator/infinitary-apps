@@ -1,4 +1,5 @@
 import { readFileSync } from "node:fs";
+import { firstmateLane } from "@shared/fleet";
 import { describe, expect, it } from "vitest";
 import { freshDatabase } from "../../../tests/helpers/database";
 import { type FreezeIncident, freezeWake } from "../freeze/freezeRecorder";
@@ -302,6 +303,30 @@ describe("InboxStore", () => {
     inbox.markDelivered([id]);
     inbox.ack([id]);
     expect(inbox.holdsUndelivered(FIRSTMATE_RECIPIENT, "t1")).toBe(false);
+  });
+
+  it("finds a first mate card's answer on whichever seat's lane holds it", () => {
+    const { inbox } = setup();
+    const card = { id: "firstmate-open-a-project", title: "Open a second first mate?" };
+    const row = inbox.enqueue(
+      firstmateLane("2"),
+      {
+        facts: {
+          kind: "card-choice",
+          to: "firstmate",
+          card,
+          choice: { id: "yes", label: "Open it", answers: [] },
+        },
+      },
+      undefined,
+      "captain",
+    );
+
+    expect(inbox.holdsUndeliveredFirstmateChoice(card.id)).toBe(true);
+    expect(inbox.holdsUndeliveredChoice(FIRSTMATE_RECIPIENT, card.id)).toBe(false);
+
+    inbox.markDelivered([row]);
+    expect(inbox.holdsUndeliveredFirstmateChoice(card.id)).toBe(false);
   });
 
   it("a refusal still spends the ladder, due one grace after its attempt began", () => {

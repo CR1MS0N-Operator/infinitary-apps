@@ -16,28 +16,83 @@ export const FLEET_BOUNDS = {
 } as const;
 
 /**
- * How many first mates this app opens. One until a second seat can run beside
- * the first; `FLEET_BOUNDS.maxFirstmates` is the captain's ceiling for it.
+ * The seat every fleet opens first, which owns what no branch has taken yet.
+ * Seat numbers are `1` to `FLEET_BOUNDS.maxFirstmates`, and `1` never retires,
+ * so a report or a message always has a seat to reach (`docs/first-mate-fleet.md`).
  */
-export const OPENS_FIRSTMATE_SEATS = 1;
-
-/** The seat this app opens, and the owner of every project while it opens one. */
 export const LEAD_FIRSTMATE = "1";
+
+/** Every seat number a fleet can open, in the order it opens them. */
+export const FIRSTMATE_SEATS = ["1", "2", "3", "4"] as const;
+
+/** The recipient shared by the first mate's lanes: `firstmate`, then `firstmate:2`. */
+export const FIRSTMATE_LANE = "firstmate";
+
+/**
+ * The lead's durable lane. It keeps its old name, so the rows a fleet saved
+ * before it could branch belong to the seat that still owns them.
+ */
+export const LEAD_FIRSTMATE_LANE = FIRSTMATE_LANE;
+
+/** The durable inbox lane of one seat: the lead keeps `firstmate`, a branch adds its number. */
+export function firstmateLane(seat: string): string {
+  return seat === LEAD_FIRSTMATE ? LEAD_FIRSTMATE_LANE : `${FIRSTMATE_LANE}:${seat}`;
+}
+
+/** The seat a lane belongs to, or undefined for a lane no seat drains. */
+export function firstmateSeatOfLane(lane: string): string | undefined {
+  if (lane === LEAD_FIRSTMATE_LANE) return LEAD_FIRSTMATE;
+  const branch = lane.startsWith(`${FIRSTMATE_LANE}:`) ? lane.slice(FIRSTMATE_LANE.length + 1) : "";
+  return (FIRSTMATE_SEATS as readonly string[]).includes(branch) ? branch : undefined;
+}
+
+/** Whether a lane belongs to a first mate, the lead's or a branch's. */
+export function isFirstmateLane(lane: string): boolean {
+  return firstmateSeatOfLane(lane) !== undefined;
+}
+
+/** Whether a seat number is one a fleet can open. */
+export function isFleetSeat(seat: string): boolean {
+  return (FIRSTMATE_SEATS as readonly string[]).includes(seat);
+}
 
 /**
  * One first mate and the projects whose work it owns. Ownership is whole
  * projects, so a crewmate's report or a card about a project routes to the
- * one first mate that owns it.
+ * one first mate that owns it, and its lane never reads another's work.
  */
 export type FleetSeat = { id: string; projectIds: string[] };
 
 /**
- * The fleet's seats. The app opens one, and it owns every project; a project
- * the fleet does not list belongs to the lead too, since no message may be
+ * Who owns what, as the host records it: the seats open now, lead first, and
+ * the seat a project belongs to. A project the record names nothing for, or
+ * names a seat that has retired, belongs to the lead, since no message may be
  * left with no owner to reach.
  */
-export function fleetSeats(projects: readonly { id: string }[]): FleetSeat[] {
-  return [{ id: LEAD_FIRSTMATE, projectIds: projects.map((project) => project.id) }];
+export type FleetOwnership = {
+  seats: readonly string[];
+  ownerOf: (projectId: string) => string | undefined;
+};
+
+/**
+ * The fleet's seats, each with the projects it owns. Every live project is
+ * listed once: by the seat the record names for it when that seat is open, and
+ * by the lead otherwise.
+ */
+export function fleetSeats(
+  projects: readonly { id: string }[],
+  ownership: FleetOwnership,
+): FleetSeat[] {
+  const live = ownership.seats.filter(isFleetSeat);
+  const order = [LEAD_FIRSTMATE, ...live.filter((seat) => seat !== LEAD_FIRSTMATE)];
+  const seats = order.map((id) => ({ id, projectIds: [] as string[] }));
+  const byId = new Map(seats.map((seat) => [seat.id, seat] as const));
+  for (const project of projects) {
+    const named = ownership.ownerOf(project.id);
+    const owner = (named !== undefined && byId.get(named)) || byId.get(LEAD_FIRSTMATE);
+    owner?.projectIds.push(project.id);
+  }
+  return seats;
 }
 
 /** The fleet a first mate reads: the host's bounds, and who owns what. */
@@ -46,7 +101,6 @@ export type FleetFactView = {
   branch_band: [number, number];
   crew_cap: number;
   max_first_mates: number;
-  opens_first_mates: number;
   you: string;
   first_mates: Array<{ id: string; live_crew: number; owns: string[] }>;
 };

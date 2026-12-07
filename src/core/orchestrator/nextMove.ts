@@ -437,7 +437,7 @@ export class NextMove {
     const { record, since } = found;
     const inbox = this.host.inbox;
     if (now - since < this.settleMs) return;
-    if (inbox.holdsUnhandled(FIRSTMATE_RECIPIENT, record.id)) return;
+    if (inbox.holdsUnhandledFirstmate(record.id)) return;
     const once = nextMoveOnce(since);
     if (!inbox.woken(record.id, once)) {
       const wake: TypedWake = {
