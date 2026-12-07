@@ -5,7 +5,7 @@
       "kind": "feature",
       "area": "subscriptions",
       "title": "Pin the model that reviews your work and the model that plans",
-      "body": "Settings ▸ Intelligence now has a Review model row and a Plan model row beside your first mate's model. A pinned review model reads every review, even when another company's model would have; a pinned plan model plans the tasks your first mate sorts as plans. A pin is tried before your models' usual order and can reach a premium model no automatic choice starts on; when nothing here serves it, Infinitary says so under the task's model and chooses as usual.",
+      "body": "Settings ▸ Intelligence now has a Review model row and a Plan model row beside your first mate's model. A pinned review model reads every review, even when another company's model would have; a pinned plan model plans the tasks your first mate sorts as plans, except a plan that asks for premium, escalates after a failed attempt, declares an intelligence level or delivers an operation. A pin is tried before your models' usual order and can reach a premium model no automatic choice starts on; when the task's own models cannot offer it, Infinitary says so under the task's model and chooses as usual.",
       "picture": {
         "dark": "role-model-pins-dark.webp",
         "light": "role-model-pins-light.webp",

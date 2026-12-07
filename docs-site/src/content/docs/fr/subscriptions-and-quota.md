@@ -23,7 +23,7 @@ source:
   "#new-models":
     "b1f2cf4c64080fe7"
   "#pin-a-model-for-reviews-or-plans":
-    "4300a36638d811b0"
+    "a75483a4911e854c"
   "#when-an-allowance-runs-out":
     "16dffff33b0481de"
   "#saved-codex-resets":
@@ -227,9 +227,10 @@ Cela n’utilise pas l’allocation, et la ligne indique ensuite **Vérifié à 
 
 Sous **Modèle du second**, les lignes **Modèle de revue** et **Modèle de plan** épinglent le modèle que votre équipage utilise pour une revue indépendante et pour une tâche que votre second planifie, comme un planificateur en lecture seule.
 Un modèle épinglé est essayé avant l’ordre habituel de vos modèles, et un modèle de revue épinglé est utilisé même lorsqu’un modèle d’une autre entreprise aurait relu la modification.
+Un modèle de plan épinglé planifie les tâches que votre second classe comme des plans, sauf un plan qui demande le premium, qui escalade après une tentative échouée, qui déclare un niveau d’intelligence ou qui livre une opération.
 Un modèle épinglé est utilisé même quand il lui reste peu de son quota, un modèle épinglé peut donc atteindre les modèles premium sur lesquels aucun choix automatique ne démarre ; **Auto** laisse le choix comme il était.
-Quand aucun abonnement ici ne fournit le modèle épinglé, Infinitary l’écarte, le dit sous le modèle de la tâche et choisit comme d’habitude.
-Votre second ne demande quel modèle doit relire que tant qu’aucun modèle de revue n’est épinglé, ou que le modèle épinglé n’est fourni par aucun abonnement ici.
+Quand les modèles de la tâche elle-même ne peuvent pas fournir le modèle épinglé, Infinitary l’écarte, le dit sous le modèle de la tâche et choisit comme d’habitude.
+Votre second ne demande quel modèle doit relire que tant qu’aucun modèle de revue n’est épinglé, ou que le modèle épinglé n’est pas un modèle que cette revue peut utiliser.
 
 ## Quand une allocation est épuisée {#when-an-allowance-runs-out}
 

@@ -23,7 +23,7 @@ source:
   "#new-models":
     "b1f2cf4c64080fe7"
   "#pin-a-model-for-reviews-or-plans":
-    "4300a36638d811b0"
+    "a75483a4911e854c"
   "#when-an-allowance-runs-out":
     "16dffff33b0481de"
   "#saved-codex-resets":

@@ -182,9 +182,10 @@ It uses no allowance, and the row then says **Checked just now** or why the chec
 
 Under **First mate model**, the **Review model** and **Plan model** rows pin the model your crew uses for an independent review and for a task your first mate plans, such as a read-only planner.
 A pin is tried before your models' usual order, and a pinned review model is used even when a model from another company would have read the change.
+A pinned plan model plans the tasks your first mate sorts as plans, except a plan that asks for premium, one that escalates after a failed attempt, one that declares an intelligence level and one that delivers an operation.
 A pinned model is used even when little of its allowance is left, so a pin can reach the premium models no automatic choice starts on; **Auto** leaves the choice as it was.
-When no subscription here serves the pinned model, Infinitary passes it over, says so under the task's model, and chooses as usual.
-Your first mate asks which model should review only while no review model is pinned, or while the pinned one is a model no subscription here serves.
+When the task's own models cannot offer the pinned model, Infinitary passes it over, says so under the task's model, and chooses as usual.
+Your first mate asks which model should review only while no review model is pinned, or while the pinned one is not a model that review can use.
 
 ## When an allowance runs out
 

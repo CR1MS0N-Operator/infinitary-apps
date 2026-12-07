@@ -25,7 +25,8 @@ A person steers it through the first mate: "review my changes with <model>" beco
 ### A pinned review or plan model
 
 The captain pins a review model and a plan model in Settings → Intelligence, beside the first mate's own model; each is a setting of its own (`review-model` and `plan-model` beside `firstmate-model`), and Auto is no pin at all.
-A pinned review model is tried before every saved pin and before the reviewer question's preferred model, and a pinned plan model is tried the same way, but only for a task the kind classifier sorts as a plan (`docs/kind-classifier.md`); every other kind routes as if the plan model were not set, and a model named for one task still comes first.
+A pinned review model is tried before every saved pin and before the reviewer question's preferred model, and a pinned plan model is tried the same way, but only for a task the kind classifier sorts as a plan (`docs/kind-classifier.md`) whose tier is the ordinary bucket (R2): a plan with a premium ask (R1a), a program part's declared intelligence (R11) or an operation (R12), or one escalating after a failed attempt (R1b), keeps its own rule and never reads the plan pin.
+Every other kind routes as if the plan model were not set, and a model named for one task still comes first.
 A review pin holds through rule R9: the review goes to it even on the builder's own provider, because the captain chose it, as a standing direction naming a review model does.
 Neither pin is passed over for the level its model sits in or for a spent allowance, so a pin may reach premium, which no automatic pick does.
 A model no sign-in here serves, one this task's project may not use, or one the task moved off is kept and passed over, and the task's model explanation says which before naming the model the ladder chose instead (`docs/routing.md`, "Why this model on the task record").

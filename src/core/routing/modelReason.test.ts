@@ -1,4 +1,5 @@
 import { modelReasonLine } from "@shared/modelReason";
+import type { ModelRole } from "@shared/quota";
 import type { WorkShape } from "@shared/routingPolicy";
 import { describe, expect, it } from "vitest";
 import type { QuotaService } from "../quota/quotaService";
@@ -141,12 +142,42 @@ describe("modelReasonOf", () => {
       {
         decisions,
         pins: () => settings.getRoutingSettings().pins,
-        rolePins: () => settings.getRoleModels(),
+        rolePin: (role) => settings.getRoleModel(role),
         keyOf: (ref) => KEYS[ref],
       },
     );
     expect(reason).toMatchObject({ pinned: true });
     expect(reason && modelReasonLine(reason)).toBe("You pinned this model in Settings");
+  });
+
+  it("counts a role's pin only on the tasks routing reads it for", () => {
+    const { settings, router, decisions } = setup();
+    settings.setRoleModel("review", MODEL);
+    settings.setRoleModel("plan", MODEL);
+    const sources = {
+      decisions,
+      pins: () => settings.getRoutingSettings().pins,
+      rolePin: (role: ModelRole) => settings.getRoleModel(role),
+      keyOf: (ref: string) => KEYS[ref],
+    };
+    const chore: WorkShape = { kind: "chore" };
+    router.decide("chore-1", "tidy", chore, { placed: { work: [], samples: [], charges: {} } });
+    // The chore's model is both role pins' model and neither pin chose it.
+    const choreReason = modelReasonOf(
+      { id: "chore-1", model: `${MODEL.provider}/${MODEL.id}`, shape: chore, parentId: null },
+      sources,
+    );
+    expect(choreReason?.pinned).toBeUndefined();
+    const plan: WorkShape = { kind: "plan" };
+    router.decide("plan-1", "plan the work", plan, {
+      placed: { work: [], samples: [], charges: {} },
+    });
+    expect(
+      modelReasonOf(
+        { id: "plan-1", model: `${MODEL.provider}/${MODEL.id}`, shape: plan, parentId: null },
+        sources,
+      ),
+    ).toMatchObject({ rule: "R2", pinned: true });
   });
 
   it("names an escalation's rejected attempt and a review's builder", () => {

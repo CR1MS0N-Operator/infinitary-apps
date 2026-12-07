@@ -1,6 +1,6 @@
 import { type ModelReason, modelReasonSchema } from "@shared/modelReason";
 import { namesOffering } from "@shared/modelSlots";
-import { type ModelPin, servedModelKey } from "@shared/quota";
+import { type ModelPin, type ModelRole, servedModelKey } from "@shared/quota";
 import type { DecisionStore, RoutingDecision } from "../storage/decisionStore";
 import type { TaskRecord } from "../storage/taskRecords";
 
@@ -31,8 +31,8 @@ export function modelReasonOf(
     decisions: Pick<DecisionStore, "routing"> & Partial<Pick<DecisionStore, "routingFacts">>;
     /** The models pinned in Settings now. */
     pins: () => readonly ModelPin[];
-    /** The models pinned for a role - the review's and the plan's. */
-    rolePins?: () => readonly ModelPin[];
+    /** The model pinned for one role - the review's or the plan's. */
+    rolePin?: (role: ModelRole) => ModelPin | null;
     /** A task's key by key or id; undefined when the record does not hold it. */
     keyOf: (ref: string) => string | undefined;
   },
@@ -71,11 +71,29 @@ export function modelReasonOf(
     (decision.named ?? namesOffering(override, { provider: decision.provider, id: decision.model }))
       ? { named: true }
       : {}),
-    ...([...sources.pins(), ...(sources.rolePins?.() ?? [])].some(
+    ...(consideredPins(sources, decision.rule, shape).some(
       (pin) => servedModelKey(pin) === served,
     )
       ? { pinned: true }
       : {}),
   });
   return reason.success ? reason.data : undefined;
+}
+
+/**
+ * The pins that could have chosen this task's model: the Settings pins every
+ * task reads, and a role's pin only where routing reads it - the review's for
+ * a review, the plan's on the ordinary bucket alone (docs/routing.md, "A
+ * pinned review or plan model"), so a pin of the other role never explains a
+ * model it did not choose.
+ */
+function consideredPins(
+  sources: { pins: () => readonly ModelPin[]; rolePin?: (role: ModelRole) => ModelPin | null },
+  rule: string,
+  shape: { kind?: string } | null | undefined,
+): readonly ModelPin[] {
+  const role: ModelRole | null =
+    shape?.kind === "review" ? "review" : rule === "R2" && shape?.kind === "plan" ? "plan" : null;
+  const pin = role ? sources.rolePin?.(role) : null;
+  return pin ? [...sources.pins(), pin] : sources.pins();
 }

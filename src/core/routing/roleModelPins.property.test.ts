@@ -10,8 +10,10 @@ import { Router } from "./router";
 // Intent: the captain's ask to pin the model that reviews their work and the model that plans,
 // as the answer to that ask states its two rules over the real router:
 // 1. A pin a sign-in here serves takes every task of its role - the review's pin every review,
-//    the plan's pin every task the first mate sorts as a plan - above a saved pin and even when
-//    little of its allowance is left.
+//    the plan's pin every task the first mate sorts as a plan on the ordinary bucket (R2) - above
+//    a saved pin and even when little of its allowance is left. A plan that asks for premium
+//    (R1a), escalates (R1b), declares an intelligence (R11) or delivers an operation (R12) keeps
+//    its own rule and never reads the plan pin.
 // 2. A pin a sign-in here does not serve, and a pin of the other role, change nothing: the task
 //    routes exactly as it would with no role pin at all, and the record says why the pin was
 //    passed over.
