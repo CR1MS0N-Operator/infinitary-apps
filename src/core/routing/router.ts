@@ -677,7 +677,9 @@ export class Router {
       preferenceRank,
       ...(modelId ? { named: { model: modelId, served: servesNamed, exact } } : {}),
       requiresReasoningWait: requiresReasoningWait(shape, result),
-      ...(pinnedRole && rolePinMiss ? { rolePinMissed: { role: pinnedRole, miss: rolePinMiss } } : {}),
+      ...(pinnedRole && rolePinMiss
+        ? { rolePinMissed: { role: pinnedRole, miss: rolePinMiss } }
+        : {}),
       ...spentAt,
       ...creditsAtLevel(decision, catalog as RankedModel[], options.pool),
       candidates: decision.candidates.map((candidate) => {

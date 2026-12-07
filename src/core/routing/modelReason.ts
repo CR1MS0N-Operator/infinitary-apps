@@ -76,9 +76,7 @@ export function modelReasonOf(
     (decision.named ?? namesOffering(override, { provider: decision.provider, id: decision.model }))
       ? { named: true }
       : {}),
-    ...(consideredPins(sources, decision.rule, shape).some(
-      (pin) => servedModelKey(pin) === served,
-    )
+    ...(consideredPins(sources, decision.rule, shape).some((pin) => servedModelKey(pin) === served)
       ? { pinned: true }
       : {}),
   });
