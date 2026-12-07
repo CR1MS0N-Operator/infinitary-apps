@@ -4835,6 +4835,13 @@
 "settingsReasoningSaveFailed" = "无法保存推理设置。仍显示你之前的选择。请重试。";
 "settingsReasoningSavedUnavailable" = "%1$@ · 已保存，不可用";
 "settingsReasoningUnavailable" = "推理选项不可用";
+"settingsRoleModelPinFailed" = "无法固定该模型。请再试一次。";
+"settingsRoleModelPinFailedPrefix" = "无法固定该模型：";
+"settingsRoleModelStranded" = "%1$@——这里没有登录提供它";
+"settingsRolePlanModel" = "计划模型";
+"settingsRolePlanModelDescription" = "为你大副归为计划的任务做计划的模型。自动会替你选择。";
+"settingsRoleReviewModel" = "审查模型";
+"settingsRoleReviewModelDescription" = "运行审查时审查你工作的模型。自动会替你选择；这里没有登录提供的已固定模型会被跳过。";
 "settingsRunbookArchitectureDescription" = "绘制项目的部件、连接和状态机，并查看一次改动在这张图上移动了什么。实验性。";
 "settingsRunbookArchitectureName" = "高级架构";
 "settingsRunbookBatchesDescription" = "把你批准的改动合在一个批量拉取请求里一起合并，这样它们的检查只运行一次。开启后可以为项目选择它。";

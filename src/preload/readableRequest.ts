@@ -166,8 +166,8 @@ export const REQUEST_COPY = {
     prefix: "Could not change Firstmate's model: ",
   },
   "inf:settings:role-model:set": {
-    fallback: "Could not pin that model. Please try again.",
-    prefix: "Could not pin that model: ",
+    fallback: m.settingsRoleModelPinFailed(),
+    prefix: m.settingsRoleModelPinFailedPrefix(),
   },
   "inf:settings:appearance:set": APPEARANCE_SAVE,
   // Remove in Settings saves the look the same way.

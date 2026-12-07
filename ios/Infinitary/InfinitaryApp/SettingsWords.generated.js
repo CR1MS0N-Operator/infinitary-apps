@@ -16928,6 +16928,7 @@ ${events}` : prompt;
   });
   const modelPinSchema = object({ provider: string(), id: string() });
   object({ provider: string(), id: string() });
+  _enum(["review", "plan"]);
   object({
     // Kept on the wire for older paired views; the home always reports true.
     dynamicRouting: boolean(),

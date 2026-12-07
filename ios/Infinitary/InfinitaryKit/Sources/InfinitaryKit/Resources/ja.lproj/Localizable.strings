@@ -4835,6 +4835,13 @@
 "settingsReasoningSaveFailed" = "推論を保存できませんでした。以前の選択が表示されたままです。もう一度お試しください。";
 "settingsReasoningSavedUnavailable" = "%1$@ · 保存済み、利用不可";
 "settingsReasoningUnavailable" = "推論の選択肢を利用できません";
+"settingsRoleModelPinFailed" = "そのモデルを固定できませんでした。もう一度お試しください。";
+"settingsRoleModelPinFailedPrefix" = "そのモデルを固定できませんでした：";
+"settingsRoleModelStranded" = "%1$@ — ここでサインインが提供していません";
+"settingsRolePlanModel" = "計画のモデル";
+"settingsRolePlanModelDescription" = "一等航海士が計画として分類したタスクを計画するモデルです。自動が選びます。";
+"settingsRoleReviewModel" = "レビューのモデル";
+"settingsRoleReviewModelDescription" = "レビューが実行されるときに作業を確認するモデルです。自動が選びます。ここでサインインが提供しない固定したモデルは見送られます。";
 "settingsRunbookArchitectureDescription" = "プロジェクトの部品、つながり、状態機械を図にし、変更がその図の上で何を動かすかを見ます。試験的な機能です。";
 "settingsRunbookArchitectureName" = "高度なアーキテクチャ";
 "settingsRunbookBatchesDescription" = "承認した変更を1つの一括プルリクエストにまとめてマージし、チェックを1回で済ませます。オンにすると、プロジェクトでこれを選べます。";

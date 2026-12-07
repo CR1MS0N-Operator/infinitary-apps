@@ -4835,6 +4835,13 @@
 "settingsReasoningSaveFailed" = "Impossible d’enregistrer le raisonnement. Votre choix précédent reste affiché. Réessayez.";
 "settingsReasoningSavedUnavailable" = "%1$@ · enregistré, indisponible";
 "settingsReasoningUnavailable" = "Choix de raisonnement indisponibles";
+"settingsRoleModelPinFailed" = "Impossible d’épingler ce modèle. Veuillez réessayer.";
+"settingsRoleModelPinFailedPrefix" = "Impossible d’épingler ce modèle : ";
+"settingsRoleModelStranded" = "%1$@ – aucune connexion ici ne le fournit";
+"settingsRolePlanModel" = "Modèle de plan";
+"settingsRolePlanModelDescription" = "Le modèle qui planifie une tâche que votre second classe comme un plan. Auto choisit pour vous.";
+"settingsRoleReviewModel" = "Modèle de revue";
+"settingsRoleReviewModelDescription" = "Le modèle qui relit votre travail pendant une revue. Auto choisit pour vous ; un modèle épinglé qu’aucune connexion ici ne fournit est écarté.";
 "settingsRunbookArchitectureDescription" = "Cartographiez les parties, les liens et les machines à états d’un projet, et voyez ce qu’un changement déplace sur cette carte. Expérimental.";
 "settingsRunbookArchitectureName" = "Architecture avancée";
 "settingsRunbookBatchesDescription" = "Fusionnez vos changements approuvés ensemble dans une seule demande de tirage groupée, pour que leurs vérifications ne s’exécutent qu’une fois. Activez-le pour le choisir pour un projet.";

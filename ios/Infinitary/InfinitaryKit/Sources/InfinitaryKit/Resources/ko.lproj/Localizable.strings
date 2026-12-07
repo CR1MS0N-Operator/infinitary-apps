@@ -4837,6 +4837,13 @@
 "settingsReasoningSaveFailed" = "추론을 저장할 수 없었어요. 이전 선택이 그대로 보여요. 다시 시도하세요.";
 "settingsReasoningSavedUnavailable" = "%1$@ · 저장됨, 사용 불가";
 "settingsReasoningUnavailable" = "추론 선택지를 쓸 수 없음";
+"settingsRoleModelPinFailed" = "그 모델을 고정할 수 없었어요. 다시 시도해 주세요.";
+"settingsRoleModelPinFailedPrefix" = "그 모델을 고정할 수 없었어요: ";
+"settingsRoleModelStranded" = "%1$@ — 여기서 어떤 로그인도 제공하지 않아요";
+"settingsRolePlanModel" = "계획 모델";
+"settingsRolePlanModelDescription" = "일등항해사가 계획으로 분류한 작업을 계획하는 모델이에요. 자동이 대신 골라요.";
+"settingsRoleReviewModel" = "검토 모델";
+"settingsRoleReviewModelDescription" = "검토가 실행될 때 작업을 검토하는 모델이에요. 자동이 대신 골라요. 여기서 어떤 로그인도 제공하지 않는 고정한 모델은 건너뛰어요.";
 "settingsRunbookArchitectureDescription" = "프로젝트의 부품, 연결, 상태 기계를 지도로 그리고, 변경이 그 지도에서 무엇을 움직이는지 봐요. 실험적 기능이에요.";
 "settingsRunbookArchitectureName" = "고급 아키텍처";
 "settingsRunbookBatchesDescription" = "승인한 변경을 하나의 일괄 끌어오기 요청으로 함께 병합해서 검사를 한 번만 실행해요. 켜면 프로젝트에서 이 방식을 고를 수 있어요.";

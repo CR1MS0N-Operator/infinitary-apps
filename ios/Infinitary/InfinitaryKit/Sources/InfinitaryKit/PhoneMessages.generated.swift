@@ -5036,6 +5036,13 @@ public enum PhoneMessages {
     public static func `settingsReasoningSaveFailed`() -> String { PhoneWords.format("settingsReasoningSaveFailed", []) }
     public static func `settingsReasoningSavedUnavailable`(`reasoning`: String) -> String { PhoneWords.format("settingsReasoningSavedUnavailable", [`reasoning`]) }
     public static func `settingsReasoningUnavailable`() -> String { PhoneWords.format("settingsReasoningUnavailable", []) }
+    public static func `settingsRoleModelPinFailed`() -> String { PhoneWords.format("settingsRoleModelPinFailed", []) }
+    public static func `settingsRoleModelPinFailedPrefix`() -> String { PhoneWords.format("settingsRoleModelPinFailedPrefix", []) }
+    public static func `settingsRoleModelStranded`(`model`: String) -> String { PhoneWords.format("settingsRoleModelStranded", [`model`]) }
+    public static func `settingsRolePlanModel`() -> String { PhoneWords.format("settingsRolePlanModel", []) }
+    public static func `settingsRolePlanModelDescription`() -> String { PhoneWords.format("settingsRolePlanModelDescription", []) }
+    public static func `settingsRoleReviewModel`() -> String { PhoneWords.format("settingsRoleReviewModel", []) }
+    public static func `settingsRoleReviewModelDescription`() -> String { PhoneWords.format("settingsRoleReviewModelDescription", []) }
     public static func `settingsRunbookArchitectureDescription`() -> String { PhoneWords.format("settingsRunbookArchitectureDescription", []) }
     public static func `settingsRunbookArchitectureName`() -> String { PhoneWords.format("settingsRunbookArchitectureName", []) }
     public static func `settingsRunbookBatchesDescription`() -> String { PhoneWords.format("settingsRunbookBatchesDescription", []) }
@@ -11314,6 +11321,13 @@ extension PhoneWords {
         "settingsReasoningSaveFailed": [],
         "settingsReasoningSavedUnavailable": ["reasoning"],
         "settingsReasoningUnavailable": [],
+        "settingsRoleModelPinFailed": [],
+        "settingsRoleModelPinFailedPrefix": [],
+        "settingsRoleModelStranded": ["model"],
+        "settingsRolePlanModel": [],
+        "settingsRolePlanModelDescription": [],
+        "settingsRoleReviewModel": [],
+        "settingsRoleReviewModelDescription": [],
         "settingsRunbookArchitectureDescription": [],
         "settingsRunbookArchitectureName": [],
         "settingsRunbookBatchesDescription": [],

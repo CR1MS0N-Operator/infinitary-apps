@@ -4835,6 +4835,13 @@
 "settingsReasoningSaveFailed" = "تعذّر حفظ الاستدلال. لا يزال اختيارك السابق معروضًا. أعِد المحاولة.";
 "settingsReasoningSavedUnavailable" = "%1$@ · محفوظ، غير متاح";
 "settingsReasoningUnavailable" = "خيارات الاستدلال غير متاحة";
+"settingsRoleModelPinFailed" = "تعذّر تثبيت هذا النموذج. حاول مرة أخرى.";
+"settingsRoleModelPinFailedPrefix" = "تعذّر تثبيت هذا النموذج: ";
+"settingsRoleModelStranded" = "%1$@ — لا يوفّره أي تسجيل دخول هنا";
+"settingsRolePlanModel" = "نموذج التخطيط";
+"settingsRolePlanModelDescription" = "النموذج الذي يخطّط مهمة يصنّفها نائب القبطان كخطة. يختار الوضع التلقائي عنك.";
+"settingsRoleReviewModel" = "نموذج المراجعة";
+"settingsRoleReviewModelDescription" = "النموذج الذي يراجع عملك عند إجراء مراجعة. يختار الوضع التلقائي عنك؛ ويُتجاوز النموذج المثبّت الذي لا يوفّره أي تسجيل دخول هنا.";
 "settingsRunbookArchitectureDescription" = "ارسم خريطة لأجزاء المشروع وروابطه وآلات حالاته، وانظر ما يحرّكه التغيير على تلك الخريطة. تجريبي.";
 "settingsRunbookArchitectureName" = "البنية المتقدمة";
 "settingsRunbookBatchesDescription" = "ادمج تغييراتك الموافق عليها معًا في طلب سحب مجمّع واحد، فتعمل فحوصها مرة واحدة. فعّله لتختاره لمشروع.";

@@ -4829,6 +4829,13 @@
 "settingsReasoningSaveFailed" = "Không thể lưu mức suy luận. Lựa chọn trước đó của bạn vẫn được giữ. Hãy thử lại.";
 "settingsReasoningSavedUnavailable" = "%1$@ · đã lưu, không khả dụng";
 "settingsReasoningUnavailable" = "Các lựa chọn suy luận không khả dụng";
+"settingsRoleModelPinFailed" = "Không thể ghim mô hình đó. Vui lòng thử lại.";
+"settingsRoleModelPinFailedPrefix" = "Không thể ghim mô hình đó: ";
+"settingsRoleModelStranded" = "%1$@ — không có đăng nhập nào ở đây cung cấp";
+"settingsRolePlanModel" = "Mô hình lập kế hoạch";
+"settingsRolePlanModelDescription" = "Mô hình lập kế hoạch cho tác vụ mà thuyền phó xếp vào loại kế hoạch. Tự động chọn giúp bạn.";
+"settingsRoleReviewModel" = "Mô hình rà soát";
+"settingsRoleReviewModelDescription" = "Mô hình rà soát công việc của bạn khi có một lần rà soát. Tự động chọn giúp bạn; một mô hình đã ghim mà không có đăng nhập nào ở đây cung cấp sẽ bị bỏ qua.";
 "settingsRunbookArchitectureDescription" = "Lập bản đồ các thành phần, liên kết và máy trạng thái của dự án, rồi xem một thay đổi tác động tới đâu trên bản đồ đó. Thử nghiệm.";
 "settingsRunbookArchitectureName" = "Kiến trúc nâng cao";
 "settingsRunbookBatchesDescription" = "Gộp chung các thay đổi đã duyệt của bạn thành một pull request theo lô để các kiểm tra chỉ chạy một lần. Bật mục này để chọn dùng cho một dự án.";

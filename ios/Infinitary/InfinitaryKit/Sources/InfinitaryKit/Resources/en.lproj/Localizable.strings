@@ -4835,6 +4835,13 @@
 "settingsReasoningSaveFailed" = "Could not save reasoning. Your previous choice is still shown. Try again.";
 "settingsReasoningSavedUnavailable" = "%1$@ · saved, unavailable";
 "settingsReasoningUnavailable" = "Reasoning choices unavailable";
+"settingsRoleModelPinFailed" = "Could not pin that model. Please try again.";
+"settingsRoleModelPinFailedPrefix" = "Could not pin that model: ";
+"settingsRoleModelStranded" = "%1$@ — no sign-in here serves it";
+"settingsRolePlanModel" = "Plan model";
+"settingsRolePlanModelDescription" = "The model that plans a task the first mate sorts as a plan. Auto chooses for you.";
+"settingsRoleReviewModel" = "Review model";
+"settingsRoleReviewModelDescription" = "The model that reviews your work when a review runs. Auto chooses for you; a pinned model no sign-in here serves is passed over.";
 "settingsRunbookArchitectureDescription" = "Map a project's parts, links and state machines, and see what a change moves on that map. Experimental.";
 "settingsRunbookArchitectureName" = "Advanced architecture";
 "settingsRunbookBatchesDescription" = "Merge your approved changes together as one batch pull request, so their checks run once. Turn it on to choose it for a project.";

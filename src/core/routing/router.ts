@@ -464,11 +464,14 @@ export class Router {
     /** Why the captain's pinned model cannot take this turn here. */
     function whyRolePinMissed(pin: PiModelRefView): string {
       const key = servedModelKey(pin);
-      if (leftOut.some((model) => servedModelKey(model) === key))
-        return "this task's project may not use it";
-      if (without && servedProviderOf(pin.provider) === without)
-        return "the task moved off its provider";
-      return "no sign-in here serves it";
+      const leftOutHere = leftOut.some((model) => servedModelKey(model) === key);
+      const movedOff = Boolean(without) && servedProviderOf(pin.provider) === without;
+      // i18n-exempt: record prose, which no screen reads (decisionStore.ts, "the reasons").
+      return leftOutHere
+        ? "this task's project may not use it"
+        : movedOff
+          ? "the task moved off its provider"
+          : "no sign-in here serves it";
     }
     // R0's tier is whichever slot the named model sits in; a model in no
     // slot (off, but still pinnable) leaves the engine's medium default. A
@@ -580,7 +583,9 @@ export class Router {
     if (pinnedRole && rolePin) {
       const key = servedModelKey(rolePin);
       const took = decision.choice ? servedModelKey(decision.choice) === key : false;
+      // i18n-exempt: record prose, which no screen reads (decisionStore.ts, "the reasons").
       const miss = rolePinMiss ?? decision.preferPassed ?? "routing took another model first";
+      // i18n-exempt: record prose, which no screen reads (decisionStore.ts, "the reasons").
       decision.reasons.push(
         took
           ? `the ${pinnedRole} model pinned in Settings, ${key}, took it`
