@@ -112,6 +112,7 @@ export function elementCaptureBlock(capture: ElementCapture, pictureNumber: numb
       : null;
   const node = tree?.[0];
   const rest = tree?.slice(1) ?? [];
+  // i18n-exempt: the whole block is served to a model, never shown (docs/i18n.md, "What stays English")
   const pictureLine =
     pictureNumber === null
       ? "(the picture is missing: it was refused or never taken, so go by the screen box alone)"
