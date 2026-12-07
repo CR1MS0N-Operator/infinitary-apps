@@ -7,6 +7,7 @@ import {
   isPreviewBody,
 } from "@shared/cards";
 import { HOME } from "@shared/deviceNames";
+import { LEAD_FIRSTMATE } from "@shared/fleet";
 import { forgePlace } from "@shared/forge";
 import { inLanguage } from "@shared/i18n/current";
 import { SOURCE_LANGUAGE } from "@shared/i18n/languages";
@@ -58,7 +59,7 @@ import {
   DELIVERY_COMPLETE,
 } from "./contextDelivery";
 import type { FirstmateAgentOptions, FirstmateTurn } from "./firstmateAgent";
-import { FLEET_FACT_NOTE, fleetFact } from "./fleetFacts";
+import { FLEET_FACT_NOTE, fleetFact, LEAD_ONLY_FLEET } from "./fleetFacts";
 import { asksInTurn, IN_TURN } from "./openWork";
 import type { ProjectFilter } from "./projectFilter";
 import {
@@ -787,7 +788,15 @@ export class FirstmateContext {
       // The fleet's typed bounds and who owns what, which the branch judgment
       // in the served instructions reads (docs/orchestrator-contract.md,
       // "The fleet's typed bounds and ownership").
-      fleet: whole({ note: FLEET_FACT_NOTE, ...fleetFact(this.options.tasks, started) }),
+      fleet: whole({
+        note: FLEET_FACT_NOTE,
+        ...fleetFact(
+          this.options.tasks,
+          started,
+          this.options.fleet ?? LEAD_ONLY_FLEET,
+          this.options.seat?.id ?? LEAD_FIRSTMATE,
+        ),
+      }),
       // Served only while another computer runs work, so one computer pays nothing (INF-992).
       computers: whole(
         this.options.supervisor.placement.computersListed()

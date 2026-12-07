@@ -1,5 +1,12 @@
 import { createHash, randomUUID } from "node:crypto";
 import type { CrewResponse, ResponseRequest, SavedCrewResponse } from "@shared/crewResponses";
+import {
+  FIRSTMATE_LANE,
+  firstmateLane,
+  isFirstmateLane,
+  LEAD_FIRSTMATE,
+  LEAD_FIRSTMATE_LANE,
+} from "@shared/fleet";
 import { SERVED_ORIGINS, type ServedOrigin, type ServedWakeOrigin } from "@shared/servedFrame";
 import type { TypedWake, WakeBody, WakeEnvelope } from "../orchestrator/wakes";
 import { capWithOverflow } from "../overflow";
@@ -109,7 +116,12 @@ export function inboxBackoffMs(failures: number): number {
  * the first mate is told once (docs/inbox.md, "Stuck at its provider").
  */
 export const STUCK_REFUSAL_LIMIT = 3;
-export const FIRSTMATE_RECIPIENT = "firstmate";
+/**
+ * The lead first mate's lane. A fleet that branches gives each further seat a
+ * lane of its own (`firstmateLane`), and every one of them is a service lane:
+ * a report wakes the seat that owns its project, never a crewmate lane.
+ */
+export const FIRSTMATE_RECIPIENT = LEAD_FIRSTMATE_LANE;
 /** The supervision session's lane (design B); its owner drains it. */
 export const SUPERVISION_RECIPIENT = "supervision";
 /**
@@ -118,6 +130,23 @@ export const SUPERVISION_RECIPIENT = "supervision";
  * minutes), short enough that a real recurrence later is heard again.
  */
 export const INBOX_DEDUPE_WINDOW_MS = 5 * 60_000;
+
+/**
+ * Every first mate's lane in one SQL predicate: the lead's own name and each
+ * branch's `firstmate:<seat>` (`docs/first-mate-fleet.md`).
+ */
+// i18n-exempt: SQL, never shown to a person
+const FIRSTMATE_LANE_SQL = `(recipient = '${LEAD_FIRSTMATE_LANE}' OR recipient LIKE '${FIRSTMATE_LANE}:%')`;
+
+/** Whether a queued row carries the captain's choice on this card. */
+function answersCard(row: InboxRow, cardId: string): boolean {
+  type Facts = { kind?: unknown; card?: { id?: unknown }; guidance?: unknown };
+  let facts = row.facts as Facts | undefined;
+  // A crewmate's choice with pictures waits wrapped with their copies (`withAttachmentsKept`).
+  if (facts?.kind === "attachments-kept" && typeof facts.guidance === "object")
+    facts = facts.guidance as Facts;
+  return facts?.kind === "card-choice" && facts.card?.id === cardId;
+}
 
 /** The content identity of prose (the `content_hash` column of a `{v, text}` row). */
 export function inboxContentHash(payload: string): string {
@@ -325,6 +354,22 @@ const CUT = "delivered_at = NULL, attempts = MAX(attempts - 1, 0), cuts = cuts +
 
 export class InboxStore {
   private readonly serviceRecipients = new Set([FIRSTMATE_RECIPIENT, SUPERVISION_RECIPIENT]);
+  /**
+   * Which seat owns a task's reports (a fleet's ownership, wired by the
+   * composition root). Absent, one lead owns every project, as before
+   * (`docs/first-mate-fleet.md`, "One lane for each seat").
+   */
+  private laneForTask: (taskId: string) => string = () => firstmateLane(LEAD_FIRSTMATE);
+
+  /** Wire the fleet's ownership once, at boot: reports and answers follow their project's seat. */
+  routeFirstmateLane(lane: (taskId: string) => string): void {
+    this.laneForTask = lane;
+  }
+
+  /** The lane this task's first mate reads: its project's seat, else the lead's. */
+  laneOf(taskId: string | undefined): string {
+    return taskId ? this.laneForTask(taskId) : firstmateLane(LEAD_FIRSTMATE);
+  }
 
   /** A composition-root ownership fact: task recovery must not consume another service's lane. */
   reserveServiceRecipient(recipient: string): void {
@@ -332,7 +377,7 @@ export class InboxStore {
   }
 
   isServiceRecipient(recipient: string): boolean {
-    return this.serviceRecipients.has(recipient);
+    return isFirstmateLane(recipient) || this.serviceRecipients.has(recipient);
   }
 
   private readonly enqueueListeners = new Set<(row: InboxRow) => void>();
@@ -930,19 +975,72 @@ export class InboxStore {
   }
 
   /**
+   * The same two holds over every first mate's lane, since a fleet that
+   * branched keeps a task's rows on the seat that owns its project, and the
+   * seat that asks is not always the one holding them (`docs/first-mate-fleet.md`).
+   */
+  holdsUndeliveredFirstmate(ref: string): boolean {
+    return (
+      // i18n-exempt: SQL, never shown to a person
+      this.db
+        .prepare(
+          `SELECT 1 FROM inbox
+           WHERE ${FIRSTMATE_LANE_SQL} AND ref = ? AND delivered_at IS NULL AND escalated_at IS NULL
+           LIMIT 1`,
+        )
+        .get(ref) !== undefined
+    );
+  }
+
+  holdsUnhandledFirstmate(ref: string): boolean {
+    return (
+      // i18n-exempt: SQL, never shown to a person
+      this.db
+        .prepare(
+          `SELECT 1 FROM inbox WHERE ${FIRSTMATE_LANE_SQL} AND ref = ? AND escalated_at IS NULL LIMIT 1`,
+        )
+        .get(ref) !== undefined
+    );
+  }
+
+  /** Every row waiting on any first mate's lane, oldest first: a take back looks here. */
+  allFirstmate(): InboxRow[] {
+    // i18n-exempt: SQL, never shown to a person
+    const rows = this.db
+      .prepare(
+        `SELECT * FROM inbox WHERE ${FIRSTMATE_LANE_SQL} AND delivered_at IS NULL ORDER BY id ASC`,
+      )
+      .all() as Row[];
+    return rows.map(fromRow);
+  }
+
+  /** The rows any seat's live session holds, awaiting their ack, oldest first. */
+  inFlightFirstmate(): InboxRow[] {
+    // i18n-exempt: SQL, never shown to a person
+    const rows = this.db
+      .prepare(
+        `SELECT * FROM inbox WHERE ${FIRSTMATE_LANE_SQL} AND delivered_at IS NOT NULL ORDER BY id ASC`,
+      )
+      .all() as Row[];
+    return rows.map(fromRow);
+  }
+
+  /**
    * Whether the captain's choice on a card still waits on the recipient's
    * lane, not yet handed to a turn: its author has not heard the answer
    * (INF-1389 friction 1, `CardService` refuses a revision written blind).
    */
   holdsUndeliveredChoice(recipient: string, cardId: string): boolean {
-    return this.allFor(recipient).some((row) => {
-      type Facts = { kind?: unknown; card?: { id?: unknown }; guidance?: unknown };
-      let facts = row.facts as Facts | undefined;
-      // A crewmate's choice with pictures waits wrapped with their copies (`withAttachmentsKept`).
-      if (facts?.kind === "attachments-kept" && typeof facts.guidance === "object")
-        facts = facts.guidance as Facts;
-      return facts?.kind === "card-choice" && facts.card?.id === cardId;
-    });
+    return this.allFor(recipient).some((row) => answersCard(row, cardId));
+  }
+
+  /**
+   * Whether any seat's lane still holds the captain's answer to a card a first
+   * mate raised: which seat raised it is the card's to say, and its answer
+   * sits on that seat's lane (`docs/first-mate-fleet.md`, "One lane for each seat").
+   */
+  holdsUndeliveredFirstmateChoice(cardId: string): boolean {
+    return this.allFirstmate().some((row) => answersCard(row, cardId));
   }
 
   /**
@@ -1140,6 +1238,30 @@ export class InboxStore {
     return rows.map((row) => row.recipient);
   }
 
+  /**
+   * A first mate seat retired (`docs/first-mate-fleet.md`): its waiting rows move to a
+   * live seat's lane, pending again, since the seat that would have read them
+   * is gone and nothing a crewmate sent may be left unread. Its dedupe and
+   * coalesce marks go instead: they name a lane no seat drains any more, and
+   * a row the same words already line up behind is not a loss.
+   */
+  moveLane(from: string, to: string): number {
+    if (from === to) return 0;
+    this.changed();
+    return this.transaction(() => {
+      // i18n-exempt: SQL, never shown to a person
+      this.db.prepare("DELETE FROM inbox_acks WHERE recipient = ?").run(from);
+      // i18n-exempt: SQL, never shown to a person
+      this.db.prepare("DELETE FROM inbox_once WHERE ref = ?").run(from);
+      // i18n-exempt: SQL, never shown to a person
+      return this.db
+        .prepare(
+          "UPDATE inbox SET recipient = ?, delivered_at = NULL, stuck_at = NULL, refusals = 0 WHERE recipient = ?",
+        )
+        .run(to, from).changes;
+    });
+  }
+
   /** Teardown or reset: the lane's rows go with their owner. */
   deleteFor(recipient: string): void {
     this.changed();
@@ -1162,9 +1284,12 @@ export class InboxStore {
     this.changed();
     this.db.prepare("DELETE FROM inbox_acks WHERE recipient = ? OR ref = ?").run(taskId, taskId);
     this.db.prepare("DELETE FROM inbox_once WHERE ref = ?").run(taskId);
+    // i18n-exempt: SQL, never shown to a person
     return this.db
-      .prepare("DELETE FROM inbox WHERE recipient = ? OR (ref = ? AND recipient IN (?, ?))")
-      .run(taskId, taskId, SUPERVISION_RECIPIENT, FIRSTMATE_RECIPIENT).changes;
+      .prepare(
+        `DELETE FROM inbox WHERE recipient = ? OR (ref = ? AND (recipient = ? OR ${FIRSTMATE_LANE_SQL}))`,
+      )
+      .run(taskId, taskId, SUPERVISION_RECIPIENT).changes;
   }
 
   /**
@@ -1325,7 +1450,7 @@ export class InboxStore {
         throw new Error("That response request was cancelled. Nothing changed.");
       const at = this.now();
       const wakeId = this.enqueue(
-        FIRSTMATE_RECIPIENT,
+        this.laneForTask(request.targetTask),
         {
           facts: {
             kind: "requested-response",
@@ -1401,7 +1526,7 @@ export class InboxStore {
           .get(row.id, taskId, turn.since);
         if (answeredThisTurn) return [];
         const id = this.enqueueWake(
-          FIRSTMATE_RECIPIENT,
+          this.laneForTask(taskId),
           {
             facts: {
               kind: "response-missing",

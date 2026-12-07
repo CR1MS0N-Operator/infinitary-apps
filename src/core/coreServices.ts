@@ -55,6 +55,7 @@ import type { ObserveService } from "./observe/observeService";
 import type { CardDrafts } from "./orchestrator/cardDrafts";
 import type { CrewSupervisor } from "./orchestrator/crewSupervisor";
 import type { FirstmateAgent } from "./orchestrator/firstmateAgent";
+import type { FirstmateFleet } from "./orchestrator/firstmateFleet";
 import type { Flagship } from "./orchestrator/flagship";
 import type { LocalOrchestratorService } from "./orchestrator/localOrchestrator";
 import type { Scheduler } from "./orchestrator/scheduler";
@@ -180,7 +181,10 @@ export type CoreServices = {
   timeline: TaskTimeline;
   /** The task protocol's reads and emitter (P3): board, detail, projects, feed. */
   taskProtocol: TaskProtocol;
+  /** The lead first mate: the seat every message with no owner of its own reaches. */
   firstmate: FirstmateAgent;
+  /** The fleet's seats and who owns what (INA2-86): the lead, and a branch per project set. */
+  fleet: FirstmateFleet;
   /** The first launch: the gate on the stage and the once-only welcome (docs/first-launch.md). */
   firstRun: FirstRunService;
   /** The dev-only local seat (roadmap 1.7): boot, Settings reads and writes; refused packaged. */

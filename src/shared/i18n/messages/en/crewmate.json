@@ -24,6 +24,8 @@
   "crewmateFailed": "Its turn failed:",
   "crewmateField": "Message to the crewmate",
   "crewmateFirstmate": "First mate",
+  "crewmateFirstmateBranched": "A second first mate now owns {projects}.",
+  "crewmateFirstmateRetired": "A first mate retired: its own projects have all closed, so the lead first mate works on everything again.",
   "crewmateFold": "fold",
   "crewmateIdle": "Idle",
   "crewmateInterruptHint": "to interrupt",

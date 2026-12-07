@@ -7,7 +7,7 @@ import { formatDurationShort } from "@shared/quotaSignals";
 import type { WorkWait } from "@shared/recovery";
 import type { ServedWakeOrigin } from "@shared/servedFrame";
 import { capWithOverflow } from "../overflow";
-import { FIRSTMATE_RECIPIENT, type InboxStore } from "../storage/inboxStore";
+import type { InboxStore } from "../storage/inboxStore";
 import type { FirstmateAsk, TaskGate, TaskRecord } from "../storage/taskRecords";
 import { standingDependencyWaits } from "../tasks/dependencyWaits";
 import { builtOnRows } from "../tasks/taskQuery";
@@ -1277,7 +1277,7 @@ export class IdleLadder {
     // its lane is backing off - is not ignored: the clock runs from the
     // delivery, kept at the last tick the wake still waited. So a paused
     // seat's one card speaks for the pause, never a stall card per crewmate.
-    if (this.host.inbox.holdsUndelivered(FIRSTMATE_RECIPIENT, record.id)) {
+    if (this.host.inbox.holdsUndeliveredFirstmate(record.id)) {
       this.host.tasks.turns.recordRecovery(record.id, { rung, count, at: now });
       return;
     }
@@ -1316,7 +1316,7 @@ export class IdleLadder {
     const count = ours ? (record.recoveryCount ?? 1) : 1;
     if (count >= ASKED_WAKES) return;
     const since = ours ? (record.recoveryAt ?? ask.at) : ask.at;
-    if (this.host.inbox.holdsUndelivered(FIRSTMATE_RECIPIENT, record.id)) {
+    if (this.host.inbox.holdsUndeliveredFirstmate(record.id)) {
       this.host.tasks.turns.recordRecovery(record.id, { rung: 2, count, at: now });
       return;
     }

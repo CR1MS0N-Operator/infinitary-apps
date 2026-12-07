@@ -1,6 +1,5 @@
 import { type Card, cardWord } from "@shared/cards";
 import { formatDurationShort } from "@shared/quotaSignals";
-import { FIRSTMATE_RECIPIENT } from "../storage/inboxStore";
 import type { TaskRecord } from "../storage/taskRecords";
 import { TaskService } from "../tasks/taskService";
 import { keyOrId } from "../tasks/taskWriter";
@@ -390,7 +389,7 @@ export class NextMove {
     const { record, since } = found;
     const inbox = this.host.inbox;
     if (now - since < this.settleMs) return;
-    if (inbox.holdsUnhandled(FIRSTMATE_RECIPIENT, record.id)) return;
+    if (inbox.holdsUnhandledFirstmate(record.id)) return;
     const once = nextMoveOnce(since);
     if (!inbox.woken(record.id, once)) {
       const wake: TypedWake = {

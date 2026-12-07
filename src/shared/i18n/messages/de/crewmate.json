@@ -24,6 +24,8 @@
   "crewmateFailed": "Sein Durchgang ist fehlgeschlagen:",
   "crewmateField": "Nachricht an das Crewmitglied",
   "crewmateFirstmate": "Erster Offizier",
+  "crewmateFirstmateBranched": "Ein zweiter Erster Offizier betreut jetzt {projects}.",
+  "crewmateFirstmateRetired": "Ein Erster Offizier ist ausgeschieden: alle seine Projekte sind geschlossen, also betreut der leitende Erste Offizier wieder alles.",
   "crewmateFold": "einklappen",
   "crewmateIdle": "Frei",
   "crewmateInterruptHint": "zum Unterbrechen",

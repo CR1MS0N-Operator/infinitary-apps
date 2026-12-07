@@ -1,4 +1,4 @@
-import { FLEET_BOUNDS, type FleetFactView } from "@shared/fleet";
+import { FLEET_BOUNDS, type FleetFactView, LEAD_FIRSTMATE } from "@shared/fleet";
 import { describe, expect, it } from "vitest";
 import { decodeContext, fakeClockEachTest, setup } from "../../../tests/helpers/firstmateHarness";
 import { buildFirstmateSystemPrompt } from "../pi/piResources";
@@ -6,7 +6,7 @@ import type { ProjectRecord } from "../storage/projectStore";
 import type { TaskRecord } from "../storage/taskRecords";
 import { seedTask } from "../tasks/seedTask";
 import type { TaskService } from "../tasks/taskService";
-import { fleetFact } from "./fleetFacts";
+import { fleetFact, LEAD_ONLY_FLEET } from "./fleetFacts";
 
 fakeClockEachTest();
 
@@ -64,7 +64,6 @@ describe("the fleet fact a first mate reads", () => {
     expect(fleet.crew_cap).toBe(FLEET_BOUNDS.crewCap);
     expect(fleet.max_first_mates).toBe(FLEET_BOUNDS.maxFirstmates);
     // This app opens one first mate, so no branch can open yet.
-    expect(fleet.opens_first_mates).toBe(1);
   });
 
   // The captain's rule, one sentence: every started crewmate counts once, so
@@ -121,6 +120,8 @@ describe("the fleet fact a first mate reads", () => {
           const fleet = fleetFact(
             { projects: { list: () => projects } } as unknown as Pick<TaskService, "projects">,
             records,
+            LEAD_ONLY_FLEET,
+            LEAD_FIRSTMATE,
           );
           const started = records.filter(
             (entry) => entry.kind === "work" && entry.status === "active",
@@ -181,12 +182,13 @@ describe("the branch judgment the first mate is served", () => {
     expect(prompt).toContain("Inside the band the judgment is yours");
     expect(prompt).toContain("how complex that work is and how cleanly its projects split");
     // Mode 1: work already started, the first mate opens the branch itself.
-    expect(prompt).toContain(
-      "When you judge a branch is due and this app opens another first mate",
-    );
-    expect(prompt).toContain("open it yourself if that work has already started");
+    expect(prompt).toContain("When a branch is due, open it yourself with branch_first_mate");
+    expect(prompt).toContain("if that work has already started");
     // Mode 2: work not started, one card whose Start opens it.
     expect(prompt).toContain("if it has not, propose it on one decision card whose Start opens it");
+    // A branch is the same first mate over its projects, and it leaves when they close.
+    expect(prompt).toContain("their reports, cards and the captain's words about them reach it");
+    expect(prompt).toContain("An owner whose projects have all closed retires by itself");
     // The hard maximum, and the crew cap's card with its two ways.
     expect(prompt).toContain("A fleet never opens a fifth first mate");
     expect(prompt).toContain("At the crew cap");

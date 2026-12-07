@@ -1,6 +1,26 @@
-import { FLEET_BOUNDS, type FleetFactView, fleetSeats, OPENS_FIRSTMATE_SEATS } from "@shared/fleet";
+import {
+  FLEET_BOUNDS,
+  type FleetFactView,
+  type FleetSeat,
+  fleetSeats,
+  LEAD_FIRSTMATE,
+} from "@shared/fleet";
 import type { TaskRecord } from "../storage/taskRecords";
 import type { TaskService } from "../tasks/taskService";
+
+/**
+ * Who owns which projects, as the fleet reads it: the record itself in the
+ * app, and the lead alone where no fleet is wired (tests).
+ */
+export type FleetOwner = { fleet(projects: readonly { id: string }[]): FleetSeat[] };
+
+/**
+ * A fleet with no branches: what a core built without the fleet reads (the
+ * replay harness, a test), where the lead owns every project.
+ */
+export const LEAD_ONLY_FLEET: FleetOwner = {
+  fleet: (projects) => fleetSeats(projects, { seats: [LEAD_FIRSTMATE], ownerOf: () => undefined }),
+};
 
 /**
  * The fleet fact's note, served once with the fact and then only when it
@@ -8,7 +28,7 @@ import type { TaskService } from "../tasks/taskService";
  */
 // i18n-exempt: read by the first mate's model, never shown to a person
 export const FLEET_FACT_NOTE =
-  "The fleet's typed bounds and who owns what. live_crew counts the fleet's started crewmates; branch_band is the live crew one first mate weighs a branch in; crew_cap is the most crew the fleet runs; max_first_mates is the most first mates it opens; opens_first_mates is how many this app opens. Each first mate owns the projects it lists, and you names the seat reading this.";
+  "The fleet's typed bounds and who owns what. live_crew counts the fleet's started crewmates; branch_band is the live crew one first mate weighs a branch in; crew_cap is the most crew the fleet runs; max_first_mates is the most first mates it opens; first_mates are the seats open now, each with the projects it owns, and you names the seat reading this.";
 
 /**
  * What the first mate reads about its fleet: the captain's typed bounds, the
@@ -21,9 +41,11 @@ export const FLEET_FACT_NOTE =
 export function fleetFact(
   tasks: Pick<TaskService, "projects">,
   started: readonly TaskRecord[],
+  fleet: FleetOwner,
+  you: string,
 ): FleetFactView {
   const projects = tasks.projects.list().filter((project) => !project.archivedAt);
-  const seats = fleetSeats(projects);
+  const seats = fleet.fleet(projects);
   const seatOfProject = new Map<string, string>();
   for (const seat of seats) {
     for (const projectId of seat.projectIds) seatOfProject.set(projectId, seat.id);
@@ -51,8 +73,7 @@ export function fleetFact(
     branch_band: [FLEET_BOUNDS.branchCrewMin, FLEET_BOUNDS.branchCrewMax],
     crew_cap: FLEET_BOUNDS.crewCap,
     max_first_mates: FLEET_BOUNDS.maxFirstmates,
-    opens_first_mates: OPENS_FIRSTMATE_SEATS,
-    you: lead,
+    you,
     first_mates: firstMates,
   };
 }

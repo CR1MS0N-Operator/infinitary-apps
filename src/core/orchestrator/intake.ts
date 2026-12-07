@@ -19,7 +19,6 @@ import { programShape } from "../program/programRunner";
 import { tierFor } from "../routing/policy";
 import type { RouteResult } from "../routing/router";
 import { expectTaskProject, forgetTaskProject } from "../routing/taskProjects";
-import { FIRSTMATE_RECIPIENT } from "../storage/inboxStore";
 import type { TaskLinkType } from "../storage/taskLinkStore";
 import type { TaskGate, TaskRecord, TaskStartPolicy } from "../storage/taskRecords";
 import { eventStartWait } from "../tasks/queueWait";
@@ -1264,7 +1263,7 @@ export class TaskIntake {
   closeUnhandled(taskId: string): boolean {
     return (
       this.turnClosed?.ids.has(taskId) === true ||
-      this.options.inbox.holdsUnhandled(FIRSTMATE_RECIPIENT, taskId)
+      this.options.inbox.holdsUnhandledFirstmate(taskId)
     );
   }
 
@@ -1350,10 +1349,7 @@ export class TaskIntake {
       const children = this.options.tasks.graph.children(record.id);
       const turnClosed = this.turnClosed?.ids;
       if (turnClosed && children.some((child) => turnClosed.has(child.id))) continue;
-      if (
-        children.some((child) => this.options.inbox.holdsUnhandled(FIRSTMATE_RECIPIENT, child.id))
-      )
-        continue;
+      if (children.some((child) => this.options.inbox.holdsUnhandledFirstmate(child.id))) continue;
       const done = children.some((child) => child.status === "done");
       this.host.settling.closing.closeAndPurge([record.id], () =>
         this.options.tasks.close(record.id, {
