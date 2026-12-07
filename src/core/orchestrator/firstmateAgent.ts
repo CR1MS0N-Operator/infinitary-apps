@@ -555,7 +555,7 @@ export class FirstmateAgent {
     }
     // The pre-turn admission check: the flagship binding is re-decided only
     // here, at the idle boundary - never mid-turn.
-    const admitted = await this.seat.admitTurn(session);
+    let admitted = await this.seat.admitTurn(session);
     if (this.takeBacks.dropped(ask.id)) return;
     if (!admitted) {
       this.park(accepted);
@@ -573,10 +573,15 @@ export class FirstmateAgent {
       await this.steerRecorded(admitted, captainOnly(contextNow()), accepted, riding);
       return;
     }
-    if (images && this.pictures.holds(admitted, () => this.park(accepted))) {
-      // The operational rows waiting with it are served without it.
-      void this.drainInbox();
-      return;
+    if (images) {
+      const routed = await this.routePictures();
+      if (routed) {
+        admitted = routed;
+      } else if (this.pictures.holds(admitted, () => this.park(accepted))) {
+        // The operational rows waiting with it are served without it.
+        void this.drainInbox();
+        return;
+      }
     }
     this.seat.serveInstructionsAt(admitted);
     this.announceLimitCut();
@@ -658,6 +663,20 @@ export class FirstmateAgent {
     raiseCard: (model) => this.seat.raisePicturesCard(model),
     withdrawCard: () => this.seat.withdrawPicturesCard("served"),
   });
+
+  /**
+   * Put the seat on the reader a captain message's pictures need, before its
+   * turn is admitted (`pictureRoute`): this computer's own vision model
+   * first, then the cheapest cloud reader. Undefined when no model that can
+   * answer the first mate reads pictures, or the seat could not move; the
+   * message then waits on the lane for the captain's move, as it always has.
+   */
+  private async routePictures(): Promise<ModelSession | undefined> {
+    const routed = await this.seat.routePictures();
+    const ref = routed?.modelRef();
+    if (!routed || !ref || this.options.readsPictures?.(ref) === false) return undefined;
+    return routed;
+  }
 
   /**
    * The task a turn points at without saying so: an explicit record-card
@@ -1288,6 +1307,9 @@ export class FirstmateAgent {
         : { trigger, failed: false },
     );
     this.running = false;
+    // A reader on this computer that could not answer a picture turn sends
+    // the next picture to the cloud one.
+    this.seat.notePictureTurnEnded(session, !end.failure);
     const tookIn = this.redeliverUndeliveredSteers(session);
     if (recoverContext) this.seat.detach();
     this.quiet.clear();
@@ -1345,6 +1367,10 @@ export class FirstmateAgent {
     this.takeBacks.ended(readAsks);
     this.turn.pendingReads = [];
     this.turn.read.clear();
+    // A picture turn's reader moves only for that turn: the captain's own
+    // model answers the next one, and the session this turn used has nothing
+    // left riding on it.
+    void this.seat.releasePictures();
     // A cut-off pauses the seat now, not when the next row falls due.
     if (pausing) void this.admitAfterCutOff();
     else void this.drainInbox();

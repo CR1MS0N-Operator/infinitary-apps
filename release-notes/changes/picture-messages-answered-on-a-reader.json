@@ -1,0 +1,14 @@
+{
+  "entries": [
+    {
+      "id": "picture-messages-answered-on-a-reader",
+      "kind": "improvement",
+      "area": "firstmate",
+      "title": "Your first mate answers a message with a picture instead of waiting to move",
+      "body": "When you send your first mate a picture and its own model reads words only, the message is now answered on a model that reads pictures: the cheapest of your models that can, and a model on your own computer first when you have one there, so the picture stays on it. If that computer's model fails, the next picture goes to one of your other models that reads pictures. Messages without pictures, and the model you chose in Settings, stay as they were.",
+      "noPicture": "This changes which model answers a message with a picture, not how anything looks on screen.",
+      "noDocsSite": "The page on your first mate says pictures go with your message, and the page on what leaves your computer says messages go to the subscriptions you signed in to; both still hold.",
+      "provenance": { "origin": "change" }
+    }
+  ]
+}

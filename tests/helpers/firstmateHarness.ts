@@ -325,6 +325,7 @@ export function setup(
     offeredModels?: ConstructorParameters<typeof FirstmateAgent>[0]["offeredModels"];
     routingRung?: ConstructorParameters<typeof FirstmateAgent>[0]["routingRung"];
     readsPictures?: ConstructorParameters<typeof FirstmateAgent>[0]["readsPictures"];
+    onThisComputer?: ConstructorParameters<typeof FirstmateAgent>[0]["onThisComputer"];
     modelName?: ConstructorParameters<typeof FirstmateAgent>[0]["modelName"];
     /** Task records that exist before the agent boots (a crew already at work). */
     seedTasks?: TaskSeed[];
@@ -482,6 +483,7 @@ export function setup(
       ...(options.offeredModels ? { offeredModels: options.offeredModels } : {}),
       ...(options.routingRung ? { routingRung: options.routingRung } : {}),
       ...(options.readsPictures ? { readsPictures: options.readsPictures } : {}),
+      ...(options.onThisComputer ? { onThisComputer: options.onThisComputer } : {}),
       ...(options.modelName ? { modelName: options.modelName } : {}),
       quotaLine: () => "codex 62% weekly on_pace",
       repos,

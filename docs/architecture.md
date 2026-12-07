@@ -644,6 +644,10 @@ A Claude subscription is reachable only through Claude's own client - its OAuth 
   `Flagship.isEligible` checks three things no single edit can widen - the catalog role lists `firstmate`, the provider's backend has a seat (`SEAT_BINDINGS`), and the vault binding is one that seat stands on (`pi-runtime` for Pi, `own-folder` or `default-login` for Claude, `antigravity-folder` or `antigravity-login` for Antigravity) - plus the one serveability predicate (a cut-off or a missing client withholds the account).
   `deriveForProvider`, a persisted pin, both exhaustion-ladder rungs, and both IPC setters (`firstmate-account`, and `firstmate-model` through `Flagship.servesFirstmate`) go through it, refusing with a user-facing reason.
   `resolveModel` (`firstmateModelPick.ts`) derives only a model that can answer the first mate (its role, and an account the seat can stand on), and ranks high → medium → premium → low across Pi, Claude and Antigravity without provider preference; within a level a model whose description says it reads pictures goes first, so a pasted picture reaches a first mate that can read it, while the level still outranks pictures.
+  A captain message that carries pictures does not wait on a model that reads words only: the seat moves to a reader for that turn and back afterwards (`pictureRoute.ts`).
+  The reader is the cheapest model that can answer the first mate and reads pictures, preferring one a program on this computer serves, so the picture stays here.
+  A reader on this computer that failed a picture turn is not tried again until one of its turns succeeds: the next picture goes to the cheapest cloud reader.
+  When no model that can answer the first mate reads pictures, the message still waits with the card that offers the move.
   An Auto derivation may choose Claude or Antigravity, while a later cross-provider move still asks the captain.
   The first-run gate counts the same models, and stays down while an account the seat could stand on is only paused by a typed cut-off (`Flagship.standsOnCutOff`): the pause card speaks for it.
   Before rev-9 the same gate made Claude crewmate-only.

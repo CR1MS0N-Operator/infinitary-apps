@@ -11,7 +11,6 @@ import { pngImage } from "../../../tests/helpers/images";
 import type { SessionSpec } from "../session/session";
 import { FIRSTMATE_RECIPIENT, InboxStore } from "../storage/inboxStore";
 import { FIRSTMATE_FAILURE_CARD_ID, FIRSTMATE_PICTURES_CARD_ID } from "./hostCards";
-import { rowAttachments } from "./wakes";
 
 vi.mock("../utilityQos", async (importOriginal) =>
   (await import("../../../tests/helpers/unclampedQos")).unclampedQos(importOriginal),
@@ -22,11 +21,14 @@ fakeClockEachTest();
 const TEXT_ONLY = { provider: "openrouter", id: "deepseek/deepseek-v4-pro" };
 const OTHER_TEXT_ONLY = { provider: "openrouter", id: "moonshotai/kimi-k3" };
 const READER = { provider: "openrouter", id: "google/gemini-3.5-flash" };
+/** A vision model the captain's own computer answers, so a picture it reads stays here. */
+const LOCAL_READER = { provider: "fm-local-fleet", id: "lfm3-vl-2b" };
 const WORDS_ONLY = new Set([TEXT_ONLY.id, OTHER_TEXT_ONLY.id]);
 const NAMES: Record<string, string> = {
   [TEXT_ONLY.id]: "DeepSeek V4 Pro",
   [OTHER_TEXT_ONLY.id]: "Kimi K3",
   [READER.id]: "Gemini 3.5 Flash",
+  [LOCAL_READER.id]: "LFM3 Vision",
 };
 const EVERY_SLOT: Slot[] = ["low", "medium", "high"];
 
@@ -39,6 +41,8 @@ function install(
     available?: { provider: string; id: string }[];
     slots?: Record<string, Slot[]>;
     firstmate?: { provider: string; id: string };
+    /** Which model a program on this computer answers; omitted means none. */
+    onThisComputer?: (ref: { provider: string; id: string }) => boolean;
   } = {},
 ) {
   const sessions: FakeSession[] = [];
@@ -46,6 +50,7 @@ function install(
     availableModels: () => options.available ?? [TEXT_ONLY, READER],
     slotsOf: (ref) => options.slots?.[ref.id] ?? EVERY_SLOT,
     readsPictures: (ref) => !WORDS_ONLY.has(ref.id),
+    ...(options.onThisComputer ? { onThisComputer: options.onThisComputer } : {}),
     modelName: (ref) => NAMES[ref.id] ?? ref.id,
     piSeat: async (spec: SessionSpec) => {
       const opened = fakeSession(spec.model);
@@ -79,71 +84,60 @@ describe("the first mate's automatic pick", () => {
 });
 
 describe("a message with pictures for a first mate whose model reads words only", () => {
-  it("waits with its words and pictures, and one card offers the move to a model that reads them", async () => {
+  it("is answered on a model that reads them, without the wait and its move card", async () => {
     const t = install({ firstmate: TEXT_ONLY });
     await t.agent.converse({ text: "what does this dialog say?", images: [pngImage] });
     await tick();
 
-    const seat = t.sessions[0] as FakeSession;
-    expect(seat.modelRef()).toEqual(TEXT_ONLY);
-    expect(seat.prompts).toEqual([]);
-    expect(t.waitingWords()).toEqual(["what does this dialog say?"]);
-    expect(rowAttachments(t.pending())).toHaveLength(1);
-
+    const reader = t.sessions.at(-1) as FakeSession;
+    expect(reader.modelRef()).toEqual(READER);
+    expect(reader.promptImages[0]).toEqual([pngImage]);
+    expect(t.waitingWords()).toEqual([]);
+    expect(t.pending()).toEqual([]);
+    expect(t.card(FIRSTMATE_PICTURES_CARD_ID)).toBeUndefined();
     expect(t.card(FIRSTMATE_FAILURE_CARD_ID)).toBeUndefined();
-    const card = t.card(FIRSTMATE_PICTURES_CARD_ID);
-    expect(card?.title).toBe("Your first mate's model cannot read pictures");
-    expect(card?.body).toContain(
-      "your first mate answers on DeepSeek V4 Pro, which reads words only",
-    );
-    expect(card?.body).toContain("Move to Gemini 3.5 Flash puts your first mate on a model");
-    expect(card?.actions.map((action) => [action.label, action.default, action.effect])).toEqual([
-      [
-        "Move to Gemini 3.5 Flash",
-        true,
-        { kind: "host", op: "move-flagship", arg: "openrouter/google/gemini-3.5-flash" },
-      ],
-      ["Open settings", undefined, { kind: "open", target: "settings" }],
-    ]);
     expect(t.settings.getFirstmateModel()).toEqual(TEXT_ONLY);
   });
 
-  it("is answered with its pictures once the captain moves to the model on the card", async () => {
-    const t = install({ firstmate: TEXT_ONLY });
+  it("answers on the cloud reader once the reader on this computer failed a picture turn", async () => {
+    const t = install({
+      available: [TEXT_ONLY, READER, LOCAL_READER],
+      firstmate: TEXT_ONLY,
+      onThisComputer: (ref) => ref.id === LOCAL_READER.id,
+    });
     await t.agent.converse({ text: "what does this dialog say?", images: [pngImage] });
     await tick();
+    const local = t.sessions.at(-1) as FakeSession;
+    expect(local.modelRef()).toEqual(LOCAL_READER);
 
-    t.supervisor.cardActions.act(FIRSTMATE_PICTURES_CARD_ID, "move-flagship");
+    local.emitTurnFailed("The model server on this computer did not answer.");
+    local.rejectNextPrompt("The model server on this computer did not answer.");
+    for (let settle = 0; settle < 4; settle += 1) await tick();
+
+    await t.agent.converse({ text: "and this dialog?", images: [pngImage] });
     await tick();
-
-    expect(t.settings.getFirstmateModel()).toEqual(READER);
-    const reader = t.sessions.at(-1) as FakeSession;
-    expect(reader.modelRef()).toEqual(READER);
-    expect(reader.prompts).toHaveLength(1);
-    expect(reader.prompts[0]).toContain("what does this dialog say?");
-    expect(reader.promptImages[0]).toEqual([pngImage]);
-    expect(t.sessions[0]?.promptImages).toEqual([]);
-    expect(t.card(FIRSTMATE_PICTURES_CARD_ID)).toBeUndefined();
+    const cloud = t.sessions.at(-1) as FakeSession;
+    expect(cloud.modelRef()).toEqual(READER);
+    expect(cloud.promptImages[0]).toEqual([pngImage]);
+    expect(t.settings.getFirstmateModel()).toEqual(TEXT_ONLY);
   });
 
-  it("leaves messages without pictures answered on the same model while it waits", async () => {
+  it("serves a words-only message on the captain's own model, never on the reader", async () => {
     const t = install({ firstmate: TEXT_ONLY });
     await t.agent.converse({ text: "what does this dialog say?", images: [pngImage] });
+    await tick();
+    const reader = t.sessions.at(-1) as FakeSession;
+    reader.emitTurnEnd("It says Work Efficiently.");
+    reader.resolveNextPrompt();
+    await tick();
+
     await t.agent.converse("what is the crew doing?");
     await tick();
 
-    const seat = t.sessions[0] as FakeSession;
-    expect(seat.prompts).toHaveLength(1);
-    expect(seat.prompts[0]).toContain("what is the crew doing?");
-    expect(seat.prompts[0]).not.toContain("what does this dialog say?");
-    expect(seat.promptImages[0]).toBeUndefined();
-    seat.emitTurnEnd("The crew is idle.");
-    seat.resolveNextPrompt();
-    await tick();
-
-    expect(seat.prompts).toHaveLength(1);
-    expect(t.waitingWords()).toEqual(["what does this dialog say?"]);
-    expect(t.card(FIRSTMATE_PICTURES_CARD_ID)).toBeDefined();
+    const own = t.sessions.at(-1) as FakeSession;
+    expect(own.modelRef()).toEqual(TEXT_ONLY);
+    expect(own.prompts.at(-1)).toContain("what is the crew doing?");
+    expect(own.promptImages.at(-1)).toBeUndefined();
     expect(t.card(FIRSTMATE_FAILURE_CARD_ID)).toBeUndefined();
   });
 
@@ -166,20 +160,19 @@ describe("a message with pictures for a first mate whose model reads words only"
     expect(t.waitingWords()).toEqual(["and this dialog?"]);
   });
 
-  it("names the new model when the captain picks another that reads words only in Settings", async () => {
+  it("routes pictures to a reader after the captain picks another words-only model in Settings", async () => {
     const t = install({ available: [TEXT_ONLY, OTHER_TEXT_ONLY, READER], firstmate: TEXT_ONLY });
-    await t.agent.converse({ text: "what does this dialog say?", images: [pngImage] });
-    await tick();
-
     await t.agent.applyModelSetting(OTHER_TEXT_ONLY);
     await tick();
 
-    expect(t.sessions.at(-1)?.modelRef()).toEqual(OTHER_TEXT_ONLY);
-    expect(t.sessions.at(-1)?.prompts).toEqual([]);
-    expect(t.waitingWords()).toEqual(["what does this dialog say?"]);
-    const card = t.card(FIRSTMATE_PICTURES_CARD_ID);
-    expect(card?.body).toContain("your first mate answers on Kimi K3, which reads words only");
-    expect(card?.actions[0]?.label).toBe("Move to Gemini 3.5 Flash");
+    await t.agent.converse({ text: "what does this dialog say?", images: [pngImage] });
+    await tick();
+
+    expect(t.settings.getFirstmateModel()).toEqual(OTHER_TEXT_ONLY);
+    const reader = t.sessions.at(-1) as FakeSession;
+    expect(reader.modelRef()).toEqual(READER);
+    expect(reader.promptImages[0]).toEqual([pngImage]);
+    expect(t.card(FIRSTMATE_PICTURES_CARD_ID)).toBeUndefined();
   });
 
   it("is answered with its pictures once the captain picks a model that reads them in Settings", async () => {
@@ -220,5 +213,39 @@ describe("a message with pictures for a first mate whose model reads words only"
     const seat = t.sessions[0] as FakeSession;
     expect(seat.promptImages[0]).toEqual([pngImage]);
     expect(t.card(FIRSTMATE_PICTURES_CARD_ID)).toBeUndefined();
+  });
+});
+
+describe("a message with pictures picks a model that reads them", () => {
+  it("answers on this computer's reader and leaves the captain's model alone", async () => {
+    const t = install({
+      available: [TEXT_ONLY, READER, LOCAL_READER],
+      firstmate: TEXT_ONLY,
+      onThisComputer: (ref) => ref.id === LOCAL_READER.id,
+    });
+    await t.agent.converse({ text: "what does this dialog say?", images: [pngImage] });
+    await tick();
+
+    const reader = t.sessions.at(-1) as FakeSession;
+    expect(reader.modelRef()).toEqual(LOCAL_READER);
+    expect(reader.promptImages[0]).toEqual([pngImage]);
+    expect(t.settings.getFirstmateModel()).toEqual(TEXT_ONLY);
+    expect(t.card(FIRSTMATE_PICTURES_CARD_ID)).toBeUndefined();
+    expect(t.card(FIRSTMATE_FAILURE_CARD_ID)).toBeUndefined();
+  });
+
+  it("answers on the cheap cloud reader when no program on this computer serves one", async () => {
+    const t = install({
+      available: [TEXT_ONLY, READER],
+      firstmate: TEXT_ONLY,
+      onThisComputer: () => false,
+    });
+    await t.agent.converse({ text: "what does this dialog say?", images: [pngImage] });
+    await tick();
+
+    const reader = t.sessions.at(-1) as FakeSession;
+    expect(reader.modelRef()).toEqual(READER);
+    expect(reader.promptImages[0]).toEqual([pngImage]);
+    expect(t.settings.getFirstmateModel()).toEqual(TEXT_ONLY);
   });
 });

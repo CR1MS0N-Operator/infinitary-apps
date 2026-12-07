@@ -125,6 +125,11 @@ export type FirstmateAgentOptions = {
    * routing uses. Omitted means every model reads them (tests).
    */
   readsPictures?: (ref: { provider: string; id: string }) => boolean | undefined;
+  /**
+   * Whether a model is served by a program on this computer, so a picture it
+   * reads never leaves it. Omitted means none is (`pictureRoute`).
+   */
+  onThisComputer?: (ref: { provider: string; id: string }) => boolean;
   /** The name a person reads for a model; omitted means its id. */
   modelName?: (ref: { provider: string; id: string }) => string;
   quotaModels: () => ModelsCatalogView | undefined;

@@ -42,6 +42,7 @@ import {
 } from "./hostCards";
 import type { LocalOrchestratorSeat } from "./localOrchestrator";
 import type { SeatMoveReason, WakeSeat } from "./noticeWakes";
+import { type PictureRouteInput, type PictureRouteRef, pictureRoute } from "./pictureRoute";
 import {
   ALLOWANCE_CHECKING_WORDS,
   allowanceCheckedWords,
@@ -88,6 +89,11 @@ export function formatFlagshipError(
  */
 export function seatSiblingLine(to: string, why: string): string {
   return `Your first mate moved to ${to} - ${why}`;
+}
+
+/** The two names a model is known by are one model. */
+function sameModel(a: PictureRouteRef, b: PictureRouteRef): boolean {
+  return a.provider === b.provider && a.id === b.id;
 }
 
 /**
@@ -139,6 +145,15 @@ export class FirstmateSeat {
   private seatChanged = false;
   /** A Settings model change waiting for the current turn's idle boundary. */
   private modelChanged = false;
+  /**
+   * The reader this seat serves picture turns with while the captain's own
+   * model reads words only (`pictureRoute`): a picture message is answered
+   * on it, and the turn after it with no pictures puts the captain's model
+   * back. Never the dev local seat's, which the captain changes in Settings.
+   */
+  private pictureReader: PictureRouteRef | undefined;
+  /** A reader on this computer already failed a picture turn: the next one takes the cloud reader. */
+  private pictureReaderFailed = false;
 
   /**
    * The pause the seat is in (W1 S9, docs/architecture.md §16 "A paused
@@ -333,8 +348,63 @@ export class FirstmateSeat {
   /** Why the last session create failed, for the ask that turn had opened. */
   sessionFailure: string | undefined;
 
+  /**
+   * Put the seat on the model a picture-bearing turn needs: the reader this
+   * computer serves, else the cheapest cloud reader that can answer the first
+   * mate (`pictureRoute`). Undefined when no model that can answer the first
+   * mate reads pictures, and the message waits as it always has. Only an idle
+   * seat moves; a running turn is never replaced.
+   */
+  async routePictures(): Promise<ModelSession | undefined> {
+    if (this.localSeat || this.host.running() || this.session?.isStreaming()) return undefined;
+    const route = pictureRoute(this.pictureRouteInput());
+    if (!route) return undefined;
+    const current = this.modelRef();
+    if (current && sameModel(route.reader, current)) return this.session;
+    this.pictureReader = route.reader;
+    this.detach();
+    return this.ensureSession();
+  }
+
+  /**
+   * Back on the captain's own model once a picture turn has had its reader:
+   * the reader moves only that turn, and the captain's saved model is what
+   * answers the next one.
+   */
+  async releasePictures(): Promise<void> {
+    if (!this.pictureReader) return;
+    if (this.host.running() || this.session?.isStreaming()) return;
+    this.pictureReader = undefined;
+    if (!this.session) return;
+    this.detach();
+    await this.ensureSession();
+  }
+
+  /**
+   * A turn served by a reader on this computer ended: a failed picture turn
+   * sends the next one to the cloud reader, a clean one lets this computer's
+   * reader try again. A turn on any other model leaves the record alone.
+   */
+  notePictureTurnEnded(session: ModelSession, clean: boolean): void {
+    const ref = session.modelRef();
+    if (!ref || this.options.onThisComputer?.(ref) !== true) return;
+    this.pictureReaderFailed = !clean;
+  }
+
+  private pictureRouteInput(): PictureRouteInput {
+    const current = this.modelRef() ?? undefined;
+    return {
+      candidates: this.options.availableModels(),
+      ...(current ? { current } : {}),
+      ...(this.options.readsPictures ? { readsPictures: this.options.readsPictures } : {}),
+      ...(this.options.onThisComputer ? { onThisComputer: this.options.onThisComputer } : {}),
+      slotsOf: (ref) => this.options.slotsOf?.(ref) ?? ["medium"],
+      ...(this.pictureReaderFailed ? { localFailed: true } : {}),
+    };
+  }
+
   private async doCreateSession(): Promise<ModelSession> {
-    const model = resolveModel(this.options, this.localSeat);
+    const model = this.pictureReader ?? resolveModel(this.options, this.localSeat);
     if (!model) {
       throw new Error("No signed-in model is available for your first mate.");
     }
