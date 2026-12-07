@@ -40,13 +40,6 @@ export function reviewPick(
 ): Promise<ReviewPick | undefined> {
   const { builder } = args;
   const { router } = options;
-  // The review model pinned in Settings outranks any pick the question could
-  // make, so the question is not asked while that model is one this Mac
-  // serves. A pin nothing here serves is passed over by routing
-  // (`Router.rolePinServed`), so the question still asks and a standing
-  // "review with <model>" direction still steers (docs/routing.md, "A pinned
-  // review or plan model").
-  if (router?.rolePinServed("review")) return Promise.resolve(undefined);
   const name = (ref: { provider: string; id: string }) => router?.modelLabel(ref) ?? ref.id;
   const built = router?.servedChoice(builder.id)?.model;
   const rigor = options.tasks.policiesOf(builder)?.rigor.value;

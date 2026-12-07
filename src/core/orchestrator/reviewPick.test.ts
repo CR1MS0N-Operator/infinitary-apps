@@ -43,13 +43,18 @@ function options(router: Router, asked: () => void) {
   } as unknown as Parameters<typeof reviewPick>[0];
 }
 
-/** What the review start reads before it asks: one offering at every level. */
-const MODELS = {
-  reviewerModels: async () => ({
-    usual: { result: { choice: OPUS } },
-    models: [{ ref: OPUS, slots: ["low", "medium", "high", "premium"] }],
-  }),
-} as unknown as Parameters<typeof reviewPick>[1];
+/** What the review start reads before it asks, read as a start reads it: through
+ * the router, with this Mac's pool, so a pin's offering is the real one. */
+function reading(router: Router) {
+  return {
+    reviewerModels: async (
+      prompt: string,
+      shape: Parameters<Router["reviewerModels"]>[1],
+      _machine: string | null,
+      route: Parameters<Router["prepare"]>[0],
+    ) => router.reviewerModels(prompt, shape, await router.prepare(route)),
+  } as unknown as Parameters<typeof reviewPick>[1];
+}
 
 const BUILDING = {
   id: "builder-1",
@@ -71,11 +76,12 @@ const ARGS = {
 describe("The reviewer question", () => {
   it("is not asked while the review model pinned in Settings is one this Mac serves", async () => {
     let asked = 0;
+    const router = routerWith(OPUS);
     const pick = await reviewPick(
-      options(routerWith(OPUS), () => {
+      options(router, () => {
         asked += 1;
       }),
-      MODELS,
+      reading(router),
       ARGS,
     );
     expect(pick).toBeUndefined();
@@ -84,11 +90,12 @@ describe("The reviewer question", () => {
 
   it("is asked when the pinned review model is one nothing here serves", async () => {
     let asked = 0;
+    const router = routerWith(STRAY);
     await reviewPick(
-      options(routerWith(STRAY), () => {
+      options(router, () => {
         asked += 1;
       }),
-      MODELS,
+      reading(router),
       ARGS,
     );
     // Routing passes a stranded pin over, so a direction the question reads
@@ -98,11 +105,12 @@ describe("The reviewer question", () => {
 
   it("is asked as it was while no review model is pinned", async () => {
     let asked = 0;
+    const router = routerWith(null);
     await reviewPick(
-      options(routerWith(null), () => {
+      options(router, () => {
         asked += 1;
       }),
-      MODELS,
+      reading(router),
       ARGS,
     );
     // The same fixture reaches the question, so the pin above is what silences it.

@@ -83,7 +83,8 @@ function routerOver(
     // One decision per task id here, so a second row would mean this read had
     // silently kept the first and the per-kind checks proved nothing.
     expect(rows, `one routing row for ${id}`).toHaveLength(1);
-    return (JSON.parse(rows[0].reasons_json) as string[]).join(" ");
+    const [row] = rows as [{ reasons_json: string }];
+    return (JSON.parse(row.reasons_json) as string[]).join(" ");
   };
   return { decide, reasons };
 }

@@ -354,8 +354,12 @@ export class Router {
     prompt: string,
     shape: WorkShape,
     options: PreparedRouteOptions,
-  ): { usual: RoutePreview; models: { ref: PiModelRef; slots: Slot[]; miss?: string }[] } {
-    const { input } = this.inputFor(prompt, shape, options);
+  ): {
+    usual: RoutePreview;
+    models: { ref: PiModelRef; slots: Slot[]; miss?: string }[];
+    pinnedServed: boolean;
+  } {
+    const { input, roleOffering } = this.inputFor(prompt, shape, options);
     const models = new Map<string, { ref: PiModelRef; slots: Slot[]; miss?: string }>();
     for (const placed of input.slotted ?? []) {
       const key = `${placed.provider}/${placed.id}`;
@@ -368,7 +372,14 @@ export class Router {
       const miss = preferenceMiss(input, ref);
       models.set(key, { ref, slots: [placed.slot], ...(miss ? { miss } : {}) });
     }
-    return { usual: this.evaluate(prompt, shape, options), models: [...models.values()] };
+    // Whether the model pinned for this task's role is one the same pool and
+    // project filter serve, so routing hands the task to it and the reviewer
+    // question has nothing to choose (`chooseReviewModel`).
+    return {
+      usual: this.evaluate(prompt, shape, options),
+      models: [...models.values()],
+      pinnedServed: Boolean(roleOffering),
+    };
   }
 
   /** The engine's input for one evaluation, and the facts the record reads beside it. */
@@ -519,6 +530,7 @@ export class Router {
       pins: [...(askPin ? [askPin] : []), ...(roleOffering ? [roleOffering] : []), ...pins],
       pinnedRole,
       rolePin,
+      roleOffering,
       rolePinMiss,
       catalog,
       readings,
@@ -729,26 +741,6 @@ export class Router {
       // before that was recorded reads its rule.
       named: row.named ?? row.rule === "R0",
     };
-  }
-
-  /**
-   * The model the captain pinned for a role in Settings, if any: a review
-   * pinned model leaves the reviewer question nothing to choose.
-   */
-  rolePin(role: ModelRole): PiModelRefView | null {
-    return this.options.settings.getRoleModel(role);
-  }
-
-  /**
-   * Whether routing would actually hand `role`'s tasks to the model pinned
-   * for it: a pin nothing here serves is passed over with its reason
-   * (docs/routing.md, "A pinned review or plan model"), so the role falls to
-   * the ladder as if no pin were saved and the reviewer question still has a
-   * choice to make.
-   */
-  rolePinServed(role: ModelRole): boolean {
-    const pin = this.options.settings.getRoleModel(role);
-    return Boolean(pin && findNamedOffering(servedModelKey(pin), this.options.availableModels()));
   }
 
   /**

@@ -308,6 +308,8 @@ export function reviewerChooser(
 export type ReviewerModelsReading = {
   usual: { result: { choice?: { provider: string; id: string } } };
   models: { ref: { provider: string; id: string }; slots: Slot[]; miss?: string }[];
+  /** The model pinned in Settings for reviews is one this review's pool serves. */
+  pinnedServed?: boolean;
 };
 
 /**
@@ -327,6 +329,12 @@ export async function chooseReviewModel(args: {
   if (!args.chooser || !args.repoId) return undefined;
   const reading = await args.models();
   if (!reading) return undefined;
+  // A review model pinned in Settings that this review's pool serves takes
+  // every review, so a pick the question could make would only be outranked.
+  // A pin nothing here serves is passed over by routing, so the question
+  // still asks and a standing "review with <model>" direction still steers
+  // (docs/routing.md, "A pinned review or plan model").
+  if (reading.pinnedServed) return undefined;
   const listed: ReviewerChoiceModel[] = reading.models.map((model) => ({
     key: `${model.ref.provider}/${model.ref.id}`,
     name: args.name(model.ref),
