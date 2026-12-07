@@ -4,6 +4,7 @@ import { crewFacts, FirstRunService } from "@core/firstRun";
 import { AnswerDeliveryCheck } from "@core/orchestrator/answerDeliveryCheck";
 import { CrewSupervisor } from "@core/orchestrator/crewSupervisor";
 import { FirstmateAgent } from "@core/orchestrator/firstmateAgent";
+import { servedTurn } from "@core/orchestrator/firstmateLane";
 import { RuleNotes } from "@core/orchestrator/ruleNotes";
 import { Scheduler } from "@core/orchestrator/scheduler";
 import { TICK_PERIOD_MS, Ticker } from "@core/orchestrator/ticker";
@@ -13,7 +14,12 @@ import type { ModelRuntime } from "@core/pi/types";
 import { PlacedSessions } from "@core/placed/placedSessions";
 import { WorkDevices } from "@core/placed/workDevices";
 import { CardStore } from "@core/storage/cardStore";
-import { InboxStore } from "@core/storage/inboxStore";
+import {
+  FIRSTMATE_RECIPIENT,
+  INBOX_PENDING_LIMIT,
+  InboxStore,
+  WAKE_COALESCE_MS,
+} from "@core/storage/inboxStore";
 import { ScheduleStore } from "@core/storage/scheduleStore";
 import { SettingsStore } from "@core/storage/settingsStore";
 import { TaskEventStore } from "@core/storage/taskEventStore";
@@ -115,6 +121,93 @@ it("keeps each repeated read's statements and rows when closed history quadruple
   await record.dispose();
   expect(movedCounts(base, quadrupled), "a repeated read grew with closed history").toEqual({});
 });
+
+/**
+ * INA2-83 part 4: the measured numbers the 10-25 branch band is pinned to.
+ * The captain asked for a second first mate once the first manages between
+ * 10 and 25 crew, up to four first mates at 50-100 crew; before that rule
+ * ships, this measures what one first mate's turn actually costs the host
+ * as the live crew grows through the band's edges and past its ceiling:
+ * the turn's context build (statements and rows, as the scale check counts
+ * them, plus the block's bytes) and the wake backlog's per-turn clearing
+ * work, with one report wake queued per live crew member - a burst of
+ * reports, the worst honest case, drained in batches of the lane's cap of
+ * 20. The record beside the crew is the captain's size, as the invariant
+ * test seeds it, and the crew grows in place so the differences belong to
+ * the crew alone. It counts work, never time (captain's B1); its lines
+ * print the table the band decision cites.
+ */
+it("measures the first mate's turn work at 10, 25 and 50 live crew", async () => {
+  const record = await buildRecord({ crew: BAND_CREW_SIZES[0] });
+  const lines: string[] = [];
+  const measured: Record<number, { runs: number; rows: number; bytes: number }> = {};
+  for (const size of BAND_CREW_SIZES) {
+    record.growCrew(size);
+    // The turn's context build at this fleet size, measured twice: a count
+    // that moved between the two reads reads noise, not the crew.
+    const measureContext = async () => {
+      let bytes = 0;
+      const counts = await record.counted("first mate context", () => {
+        bytes = Buffer.byteLength(record.contextBlock());
+      });
+      return { counts: sumCounts(counts), bytes };
+    };
+    const first = await measureContext();
+    const second = await measureContext();
+    expect(second, `context build repeats at ${size} crew`).toEqual(first);
+    measured[size] = { ...second.counts, bytes: second.bytes };
+
+    // A burst of one report wake per live crew member, aged past the
+    // coalescing window so a drain would take them: the backlog's clearing
+    // cost is the count of batch-sized turns it drains in and each turn's
+    // statements and rows.
+    for (let index = 0; index < size; index += 1) record.reportWake(index);
+    vi.setSystemTime(Date.now() + 3 * WAKE_COALESCE_MS);
+    const batches: { batch: number; remaining: number; runs: number; rows: number }[] = [];
+    for (;;) {
+      let outcome = { batch: 0, remaining: 0 };
+      const counts = await record.counted("wake backlog drain", () => {
+        outcome = record.drainBatch();
+      });
+      if (outcome.batch === 0) break;
+      batches.push({ ...outcome, ...sumCounts(counts) });
+    }
+    vi.setSystemTime(record.now);
+    expect(batches.length, `a wake per crew member at ${size} drains`).toBeGreaterThan(0);
+    lines.push(
+      `band-measure crew=${size}: context runs=${second.counts.runs} rows=${second.counts.rows} bytes=${second.bytes}; backlog depth=${size} drained in ${batches.length} turn(s) of ${batches.map((batch) => batch.batch).join("+")} wake(s), runs=${batches.map((batch) => batch.runs).join("+")}, rows=${batches.map((batch) => batch.rows).join("+")}`,
+    );
+  }
+  await record.dispose();
+  for (const line of lines) console.log(`[scale-check] ${line}`);
+  // The roster serves every live crew member, so the context rows grow
+  // with the crew - the number the band decision reads as the cost of one
+  // first mate's attention widening. A row count that did not grow would
+  // mean the measure missed the crew.
+  const atTen = measured[BAND_CREW_SIZES[0]];
+  const atTwentyFive = measured[BAND_CREW_SIZES[1]];
+  const atFifty = measured[BAND_CREW_SIZES[2]];
+  expect(atTen, "context measured at 10 crew").toBeDefined();
+  expect(atTwentyFive, "context measured at 25 crew").toBeDefined();
+  expect(atFifty, "context measured at 50 crew").toBeDefined();
+  if (!atTen || !atTwentyFive || !atFifty) return;
+  expect(atFifty.rows).toBeGreaterThan(atTwentyFive.rows);
+  expect(atTwentyFive.rows).toBeGreaterThan(atTen.rows);
+});
+
+/** The fleet sizes INA2-83's band decision cites: its floor, its ceiling and past it. */
+const BAND_CREW_SIZES = [10, 25, 50] as const;
+
+/** The statements and rows a count ran, summed over its statements. */
+function sumCounts(counts: Counts): { runs: number; rows: number } {
+  let runs = 0;
+  let rows = 0;
+  for (const count of Object.values(counts)) {
+    runs += count.runs;
+    rows += count.rows;
+  }
+  return { runs, rows };
+}
 
 type Moved = { caller: string; before: Count | null; after: Count | null };
 
@@ -223,7 +316,7 @@ async function counted(read: string, work: () => void | Promise<void>): Promise<
   return counts;
 }
 
-async function buildRecord() {
+async function buildRecord(options: { crew?: number } = {}) {
   const paths = appPathsFor(scratchDir("infinitary-scale-check-"));
   const db = freshDatabase();
   const now = () => Date.now();
@@ -360,24 +453,33 @@ async function buildRecord() {
       status: "queued",
       startPolicy: "on-request",
     });
-  // The open messages: each chain's work is a running task, and the
-  // messages after a chain's first join it.
-  let message = 0;
-  for (let chain = 0; chain < RUNNING; chain += 1) {
-    const id = `running-${chain}`;
-    seedTask(tasks, { id, title: `Running work ${chain}`, status: "idle" });
-    const members =
-      Math.floor(OPEN_MESSAGES / OPEN_CHAINS) + (chain < OPEN_MESSAGES % OPEN_CHAINS ? 1 : 0);
-    for (let member = 0; member < members; member += 1) {
-      vi.setSystemTime(Date.now() + 60_000);
-      const askId = `open-ask-${message++}`;
-      tasks.capture.openAsk({ id: askId, text: `About running work ${chain}, part ${member}.` });
-      tasks.capture.attachAsk(askId, id, "tool:spawn_task");
-      tasks.capture.closeAsk(askId, "closed");
-      tasks.capture.setAskDelivery(askId, "covered");
+  // The live crew: each member a running task seeded through the app's
+  // writer, with the open messages spread over the first OPEN_CHAINS of
+  // them. INA2-83's band measurement grows this crew past the captain's 13
+  // to the band's edges (growCrew below), which is why the count is an
+  // option rather than RUNNING everywhere.
+  const crewSeed = { count: 0 };
+  const seedCrew = (total: number) => {
+    for (; crewSeed.count < total; crewSeed.count += 1) {
+      const chain = crewSeed.count;
+      const id = `running-${chain}`;
+      seedTask(tasks, { id, title: `Running work ${chain}`, status: "idle" });
+      const members =
+        chain < OPEN_CHAINS
+          ? Math.floor(OPEN_MESSAGES / OPEN_CHAINS) + (chain < OPEN_MESSAGES % OPEN_CHAINS ? 1 : 0)
+          : 0;
+      for (let member = 0; member < members; member += 1) {
+        vi.setSystemTime(Date.now() + 60_000);
+        const askId = `open-ask-${crewSeed.count * 100 + member}`;
+        tasks.capture.openAsk({ id: askId, text: `About running work ${chain}, part ${member}.` });
+        tasks.capture.attachAsk(askId, id, "tool:spawn_task");
+        tasks.capture.closeAsk(askId, "closed");
+        tasks.capture.setAskDelivery(askId, "covered");
+      }
+      cardStore.upsert(card(`card-${id}`, id, `Running work ${chain} has a question`));
     }
-    cardStore.upsert(card(`card-${id}`, id, `Running work ${chain} has a question`));
-  }
+  };
+  seedCrew(options.crew ?? RUNNING);
   vi.setSystemTime(NOW);
 
   const events: unknown[] = [];
@@ -564,12 +666,68 @@ async function buildRecord() {
     );
   };
 
+  /**
+   * Grow the live crew to `total` members (INA2-83's band measurement),
+   * each new one a running task as seedCrew seeds them.
+   */
+  const growCrew = (total: number) => {
+    const at = Date.now();
+    seedCrew(total);
+    vi.setSystemTime(at);
+  };
+  /**
+   * Queue one report wake from `taskId`'s crewmate on the first mate's
+   * lane, as `reportSorting` enqueues it through `notifyOp` - the row a
+   * finished or progressing crew member wakes it with. The facts are the
+   * smallest the envelope carries: the wake's task, its crewmate and the
+   * report's excerpt.
+   */
+  const reportWake = (index: number) => {
+    inbox.enqueue(
+      FIRSTMATE_RECIPIENT,
+      {
+        facts: {
+          kind: "report",
+          task: { id: `running-${index}`, title: `Running work ${index}` },
+          crewmate: `crew-${index}`,
+          excerpt: `Running work ${index} reported progress.`,
+          filed: [],
+          cards: [],
+        },
+      },
+      `running-${index}`,
+      "crewmate-report",
+    );
+  };
+  /**
+   * The lane's per-turn reads about its wake backlog as `drainInbox` runs
+   * them, without the seat or the model turn a measurement cannot fake:
+   * the batch read, the served frame over it, the mark as delivered and
+   * the acknowledging turn's end. Returns the batch's size and how deep
+   * the backlog still ran after it, the two numbers the backlog's clearing
+   * cost comes from.
+   */
+  const drainBatch = () => {
+    const rows = inbox.pending(FIRSTMATE_RECIPIENT, Date.now(), { limit: 20 });
+    servedTurn(agent.buildContextBlock(), rows);
+    inbox.markDelivered(rows.map((row) => row.id));
+    inbox.ack(rows.map((row) => row.id));
+    const rest = inbox.pending(FIRSTMATE_RECIPIENT, Date.now(), { limit: INBOX_PENDING_LIMIT });
+    return { batch: rows.length, remaining: rest.length };
+  };
+
   return {
     addClosedHistory: async (count: number) => {
       const at = Date.now();
       await addClosedHistory(count);
       vi.setSystemTime(at);
     },
+    growCrew,
+    reportWake,
+    drainBatch,
+    counted,
+    contextBlock: () => agent.buildContextBlock(),
+    now: NOW,
     measure: async (): Promise<Record<string, Counts>> => {
       vi.setSystemTime(Date.now() + TICK_PERIOD_MS);
       // What the seeding or the last measure set off finishes outside every count.

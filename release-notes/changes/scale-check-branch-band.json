@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "scale-check-branch-band",
+      "reason": "Internal test work a person does not notice: the scale-check cohort now also measures the first mate's turn work and wake backlog cost at 10, 25 and 50 live crew, the numbers the first-mate branch band is pinned to before that rule ships."
+    }
+  ]
+}

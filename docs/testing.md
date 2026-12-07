@@ -228,6 +228,14 @@ It counts work, never time (captain's B1), and a walk that returns no rows is th
 It sees only the reads it drives; a new read the app repeats on its main thread joins it.
 The fixture seeds through `outsideCensus` (`tests/helpers/statementCheck.ts`), so the statement check does not read a stack for each of the seeding's prepares; the reads it measures are still recorded and planned.
 
+### The branch band measurement
+
+The same harness backs the first mate branch band's measurement (INA2-83 part 4): before the rule that branches to a second first mate between 10 and 25 live crew ships, the band test measures what one first mate's turn costs the host as the live crew grows through the band's edges and past its ceiling.
+It seeds the captain-sized record with a crew of 10, then grows the crew in place to 25 and 50 through the app's writer, so the differences belong to the crew alone.
+At each size it counts the turn's context build (statements, rows and the block's bytes) twice - a count that moved between the two reads reads noise, not the crew - and queues one report wake per live crew member, the worst honest burst, aged past the wake-diet window: the lane's drain reads them in batches of its cap of 20, so the wake backlog's clearing cost is the count of turns a burst drains in and each turn's statements and rows.
+Each size prints its measured table as a `[scale-check] band-measure` line, which the band decision in the served instructions cites; the test itself asserts only what the measure must show: the build repeats on an unchanged record, a burst drains in batches of the cap, and the context rows grow with the crew.
+It counts work, never time, as the scale check does: turn latency is the statement and row work the turn's reads cost, and the model itself is the harness's stand-in, since what the band decision weighs is the host's work per turn.
+
 ## A failed check says why
 
 A check's reason reaches GitHub's summary of the check, not only its log (INF-4305): a step that prints its reason as plain text and exits 1 leaves the summary at "Process completed with exit code 1."
