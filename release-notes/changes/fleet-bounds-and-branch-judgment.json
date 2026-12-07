@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "fleet-bounds-and-branch-judgment",
+      "reason": "Serve the first mate the fleet's typed bounds, the live crew it manages and the projects it owns, and tell it when to weigh a branch and when to ask before passing the crew cap; this app still opens one first mate, so nothing a person sees changes yet."
+    }
+  ]
+}
