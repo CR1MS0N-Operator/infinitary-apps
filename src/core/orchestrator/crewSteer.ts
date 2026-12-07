@@ -232,6 +232,7 @@ export class CrewSteer {
     } = {},
   ): Promise<SteerDelivery> {
     const checked = this.checkSteer(taskId, actor, source);
+    this.core.spinBreakers.noteForwardProgress(taskId);
     // A message after one still waiting on its files is recorded now and read after it, in the
     // order sent: a captain's later line steered into the turn first would carry a newer guidance
     // mark the crewmate could declare before reading the earlier reply's.

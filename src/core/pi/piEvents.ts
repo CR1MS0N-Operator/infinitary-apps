@@ -10,6 +10,11 @@ import {
 } from "@shared/events";
 import { BEDROCK_PROVIDER_ID } from "@shared/providers";
 import type { SessionEvent } from "../session/session";
+import {
+  classifyShellCommand,
+  extractShellCommand,
+  isShellToolName,
+} from "../session/shellCommandHint";
 import { bedrockCode } from "./bedrock";
 import { reportedCountsOf } from "./usagePresence";
 
@@ -163,6 +168,22 @@ export function seatEventsFromPiEvent(
     return [{ type: "request_started" }, ...fmEventsFromPiEvent(event, taskId)];
   }
   const events: SessionEvent[] = fmEventsFromPiEvent(event, taskId, provider);
+  if (type === "tool_execution_start") {
+    const typed = event as Record<string, unknown>;
+    const toolName = String(typed.toolName);
+    if (isShellToolName(toolName)) {
+      const command = extractShellCommand(typed.args);
+      const hint = command ? classifyShellCommand(command) : undefined;
+      if (hint) {
+        events.unshift({
+          type: "tool_command_hint",
+          callId: String(typed.toolCallId),
+          toolName,
+          ...hint,
+        });
+      }
+    }
+  }
   const compact = event as { aborted?: boolean; errorMessage?: string; willRetry?: boolean };
   if (type === "compaction_end" && !compact.aborted && !compact.errorMessage) {
     events.push({

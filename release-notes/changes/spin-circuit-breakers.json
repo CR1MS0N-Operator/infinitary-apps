@@ -1,0 +1,17 @@
+{
+  "entries": [
+    {
+      "id": "spin-circuit-breakers",
+      "kind": "improvement",
+      "area": "crewmates",
+      "title": "Pause crewmates caught in zero-progress loops",
+      "body": "When a crewmate runs 35 tool calls or spends 10 million tokens without editing a file, committing, noting progress, or reporting—or repeats 10 low-output replies or polling commands in a row—Infinitary pauses its turn at a safe point and wakes your first mate to steer it, move it to a stronger model, or park the task.",
+      "noPicture": "Spin circuit breakers run inside the host supervisor with no new screen or setting; they post a timeline note and wake the first mate.",
+      "noDocsSite": "No user setting or interface changed; this is an automatic safeguard in the supervisor.",
+      "provenance": {
+        "origin": "change"
+      }
+    }
+  ],
+  "exclusions": []
+}

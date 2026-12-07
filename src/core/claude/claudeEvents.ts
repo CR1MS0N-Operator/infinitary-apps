@@ -1,7 +1,12 @@
 import { type ClaudeSignal, type CutOff, classifyClaudeSignal } from "@shared/authFailure";
 import type { FmEvent, FmModelUsage, FmUsage } from "@shared/events";
 import { boundsNothing } from "@shared/quotaSignals";
-import type { ClientBackgroundTask } from "../session/session";
+import type { ClientBackgroundTask, SessionEvent } from "../session/session";
+import {
+  classifyShellCommand,
+  extractShellCommand,
+  isShellToolName,
+} from "../session/shellCommandHint";
 
 /**
  * Normalizes Claude's session messages into the FmEvent union, the same job
@@ -130,6 +135,8 @@ export type ClaudeModelFallback = {
 
 export type ClaudeNormalizeResult = {
   events: FmEvent[];
+  /** Owner-only shell-command hints extracted beside tool_start, never broadcast over IPC. */
+  commandHints?: Extract<SessionEvent, { type: "tool_command_hint" }>[];
   backgroundJobs?: number;
   /**
    * With `backgroundJobs`, the client's background tasks that end with it
@@ -222,7 +229,11 @@ export function fmEventsFromClaudeMessage(
       }
       const refusal = mainThread ? modelRefusalOf(message.message) : undefined;
       if (refusal) state.turnRefusal = refusal;
-      return { events: toolStartEvents(message.message, taskId, state) };
+      const started = toolStartEvents(message.message, taskId, state);
+      return {
+        events: started.events,
+        ...(started.commandHints.length > 0 ? { commandHints: started.commandHints } : {}),
+      };
     }
     case "user":
       return { events: toolEndEvents(message.message, taskId, state) };
@@ -334,17 +345,26 @@ function toolStartEvents(
   message: unknown,
   taskId: string,
   state: ClaudeNormalizerState,
-): FmEvent[] {
+): {
+  events: FmEvent[];
+  commandHints: Extract<SessionEvent, { type: "tool_command_hint" }>[];
+} {
   const events: FmEvent[] = [];
+  const commandHints: Extract<SessionEvent, { type: "tool_command_hint" }>[] = [];
   for (const block of contentBlocks(message)) {
     if (block.type !== "tool_use") continue;
     const callId = typeof block.id === "string" ? block.id : undefined;
     const toolName = typeof block.name === "string" ? block.name : undefined;
     if (!callId || !toolName) continue;
     state.toolNames.set(callId, toolName);
+    if (isShellToolName(toolName)) {
+      const command = extractShellCommand(block.input);
+      const hint = command ? classifyShellCommand(command) : undefined;
+      if (hint) commandHints.push({ type: "tool_command_hint", callId, toolName, ...hint });
+    }
     events.push({ type: "tool_start", taskId, callId, toolName });
   }
-  return events;
+  return { events, commandHints };
 }
 
 /** Tool results come back as user-role blocks answering each tool_use. */

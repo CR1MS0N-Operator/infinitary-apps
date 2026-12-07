@@ -428,6 +428,41 @@ const CASES: WordsCases<FirstmateTurnWakeKind> = {
         '[fm-op] the files from INF-1109 for your message to task 479823ee "Restructure the wakes file" were not handed over: Its receipt could not be recorded. All 2 files reached its hand-over folder, verified, but its crewmate was not told about them. Your message is kept, and its crewmate reads it with a line saying the files did not arrive; hand them again with steer_crewmate files_from if they are still needed.',
     },
   ],
+
+  "spin-paused": [
+    {
+      name: "35 calls without a forward mutation",
+      wake: {
+        facts: {
+          kind: "spin-paused",
+          task: TASK,
+          crewmate: "crewmate 61",
+          reason: "no-mutation-calls",
+          calls: 35,
+          tokens: 10_000_000,
+        },
+      },
+      words:
+        '[fm-op] crewmate 61 on task 479823ee "Restructure the wakes file" was soft-paused at a safe point by the spin circuit breaker: it made 35 consecutive tool calls (10.0M tokens) without an edit, write, git commit, note_progress, or report. Inspect the task and steer it with a narrower direction, move it to a stronger model, or park it.',
+    },
+    {
+      name: "ten repeated sleep commands",
+      wake: {
+        facts: {
+          kind: "spin-paused",
+          task: TASK,
+          crewmate: "crewmate 61",
+          reason: "repeated-shell-prefix",
+          calls: 10,
+          tokens: 850_000,
+          streak: 10,
+          prefix: "sleep",
+        },
+      },
+      words:
+        '[fm-op] crewmate 61 on task 479823ee "Restructure the wakes file" was soft-paused at a safe point by the spin circuit breaker: it repeated 10 consecutive sleep commands (850k tokens since last forward artifact). Inspect the task and steer it with a narrower direction, move it to a stronger model, or park it.',
+    },
+  ],
 };
 
 pinWakeWords("the first mate's turn wakes, byte for byte", CASES);

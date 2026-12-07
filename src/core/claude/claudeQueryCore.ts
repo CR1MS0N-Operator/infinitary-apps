@@ -306,6 +306,9 @@ export abstract class ClaudeQueryCore<E extends { type: string }> {
     const type = (message as { type?: unknown } | null)?.type;
     this.observe(message, result);
     if (type !== "result") {
+      if (result.commandHints) {
+        for (const hint of result.commandHints) this.emit(hint as unknown as E);
+      }
       this.emitAll(result.events);
       return;
     }

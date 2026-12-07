@@ -8,6 +8,7 @@ import type { RunbookSkillFiles } from "../../shared/runbooks";
 import type { ServedInstructions, ServedState } from "../orchestrator/seat";
 import type { ModelRuntime } from "../pi/types";
 import { admissionRefusal, type ControlNeeds } from "./roles";
+import type { PollingShellPrefix } from "./shellCommandHint";
 import type { BoundTool, CrewmateToolDelegate } from "./tools";
 
 /**
@@ -393,7 +394,19 @@ export type SessionEvent =
    * The backend reported the conversation's current context size in tokens
    * (Antigravity's `usage_update`). Owner-only, never broadcast.
    */
-  | { type: "context_usage"; tokens: number };
+  | { type: "context_usage"; tokens: number }
+  /**
+   * Closed typed shell-command hint emitted beside `tool_start` so the host
+   * supervisor's spin circuit breakers can detect `git commit` and repeated
+   * polling prefixes (`sleep`, `tail`, `ps`) without broadcasting command text.
+   */
+  | {
+      type: "tool_command_hint";
+      callId: string;
+      toolName: string;
+      gitCommit?: true;
+      shellPrefix?: PollingShellPrefix;
+    };
 
 /** A live session. Every member is required, so an owner never asks what a session can do. */
 export type ModelSession = {
