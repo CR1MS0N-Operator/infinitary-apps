@@ -38,8 +38,9 @@ export function dictationKeyTakenByPointer(): void {
 }
 
 /**
- * The saved dictation key works as a tap toggle or a hold, only while the
- * window's page has focus (D-10; docs/composer.md, "Voice"). A release
+ * The saved dictation key works as a tap toggle or a hold, in whichever
+ * page has focus, the window's or the card overlay's, both of which call
+ * this (D-10; docs/composer.md, "Voice"). A release
  * after a long hold accepts; a release after a tap leaves capture on; a new
  * press during a tapped recording stops it, and its release opens nothing.
  *

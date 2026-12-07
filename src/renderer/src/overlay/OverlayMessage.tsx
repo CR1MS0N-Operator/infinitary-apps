@@ -25,7 +25,7 @@ function roundAfter(sentAt: number | null, seq: number, turn: LastTurn | null): 
 /**
  * The first mate's message box in the card overlay (docs/card-overlay.md,
  * "The message box"): the window's own main message - its words, chips,
- * recall and send - typed only, under the pager, or alone when no card
+ * recall and send - under the pager, or alone when no card
  * waits. After a send from it, the newest round shows above the field; it
  * opens nothing, since the conversation stays in the window.
  */

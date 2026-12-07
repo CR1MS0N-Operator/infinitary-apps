@@ -9,7 +9,7 @@
       "provenance": {
         "origin": "change"
       },
-      "noDocsSite": "No docs site page covers the card overlay, so no page can go stale about how voice works in it.",
+      "noDocsSite": "The only page that mentions the card overlay is the generated Keyboard page, which covers how to turn it on; no docs site page documents how dictation works in it, so none can go stale about voice.",
       "noPicture": "The message box this changes lives in the card overlay's panel, which only a Mac and a Windows PC draw; a release that ranks this change takes the pair there."
     }
   ]

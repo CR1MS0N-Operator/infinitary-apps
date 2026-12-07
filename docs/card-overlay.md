@@ -107,7 +107,7 @@ The message box comes after the card in the page and the hide button after the b
 Each way out sends the panel away without answering, keeping what was typed:
 
 - the key again;
-- Escape, which first closes card search, then shrinks a card made large, then leaves a control inside the card for the card, and only then leaves; in the message box it first drops a replacing mark, then leaves with the words kept;
+- Escape, which first drops a recording, the overlay staying up and the typed words kept, then closes card search, then shrinks a card made large, then leaves a control inside the card for the card, and only then leaves; in the message box it first drops a replacing mark, then leaves with the words kept;
 - the hide button just above the card, or above the message box alone;
 - a stack left with no cards, such as after the choice on the last card, while the message box holds nothing unsent; with words in it the panel stays as the box alone;
 - a click on the game, another app, another Space (the panel loses the keys);
