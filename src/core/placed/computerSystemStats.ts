@@ -39,7 +39,7 @@ export class ComputerSystemStatsFeed {
       computers: () => { computerId: string | null; label: string }[];
       /** The home's own sampler; absent until one is wired, when the home reads unavailable. */
       local?: () => Promise<SystemStatsReading>;
-      work: Pick<WorkDevices, "ask" | "version" | "onWorkDevice">;
+      work: Pick<WorkDevices, "ask" | "inReach" | "version" | "onWorkDevice">;
       emit: (view: ComputerSystemStatsView) => void;
       now?: () => number;
     },
@@ -84,11 +84,22 @@ export class ComputerSystemStatsFeed {
     return held.reading;
   }
 
-  /** What a computer reads before its first answer: unsupported unless the order can be sent. */
+  /** What a computer reads before its first answer. */
   private seed(computerId: string | null): SystemStatsReading {
+    return this.unavailable(computerId) ?? { status: "unknown", reason: "unavailable" };
+  }
+
+  /**
+   * The reasons a computer cannot answer, in the order `ComputerResources`
+   * reads them: a connection that is down is out of reach, and only a heard
+   * computer whose version lacks the change is unsupported (its build is old).
+   */
+  private unavailable(computerId: string | null): SystemStatsReading | null {
+    if (computerId !== null && !this.options.work.inReach(computerId))
+      return { status: "unknown", reason: "out-of-reach" };
     if (computerId !== null && !this.supports(computerId))
       return { status: "unknown", reason: "unsupported" };
-    return { status: "unknown", reason: "unavailable" };
+    return null;
   }
 
   /** The gate of `computer-system-stats.md`: an older computer is never sent the order. */
@@ -152,7 +163,8 @@ export class ComputerSystemStatsFeed {
       if (!this.options.local) return Promise.resolve({ status: "unknown", reason: "unavailable" });
       return this.options.local();
     }
-    if (!this.supports(computerId)) return Promise.resolve(this.seed(computerId));
+    const unavailable = this.unavailable(computerId);
+    if (unavailable) return Promise.resolve(unavailable);
     return this.options.work.ask(computerId, SYSTEM_STATS_ORDER, []);
   }
 

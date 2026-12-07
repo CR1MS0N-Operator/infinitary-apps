@@ -101,7 +101,7 @@ describe("the system-stats contract", () => {
     const entry = readCatalog["computers.systemStats"];
     expect(entry.channel).toBe("inf:computers:system-stats");
     expect(entry.invalidate.valueFromPush).toBe("inf:computers:system-stats");
-    expect(entry.invalidate.pollMs).toBe(SYSTEM_STATS_REFRESH_MS);
+    expect(entry.invalidate.pollMs).toBe(5_000);
     expect(entry.toRequest({}, {} as never)).toEqual([]);
   });
 });
@@ -110,6 +110,7 @@ describe("the system-stats feed", () => {
   function rig(overrides: {
     workAnswers?: Record<string, unknown>;
     workVersion?: string[];
+    outOfReach?: string[];
     local?: () => Promise<never>;
   }) {
     const sent: unknown[] = [];
@@ -128,6 +129,7 @@ describe("the system-stats feed", () => {
           return answer;
         },
         version: () => ({ changes: overrides.workVersion ?? ["computer-system-stats"] }),
+        inReach: (deviceId: string) => !(overrides.outOfReach ?? []).includes(deviceId),
         onWorkDevice: () => () => {},
       } as never,
       emit: (view) => sent.push(view),
@@ -179,6 +181,25 @@ describe("the system-stats feed", () => {
       vi.useRealTimers();
     }
     expect(sent.length).toBeGreaterThan(0);
+  });
+
+  // The sibling rule `ComputerResources.unavailable()` reads: a connection that
+  // is down says out-of-reach, never unsupported, which means an old build.
+  it("reads an unreachable computer out-of-reach rather than unsupported", async () => {
+    vi.useFakeTimers();
+    const { feed, asked } = rig({ workAnswers: { "mac-mini": sampled }, outOfReach: ["mac-mini"] });
+    try {
+      feed.read();
+      await vi.advanceTimersByTimeAsync(SYSTEM_STATS_REFRESH_MS);
+      expect(asked).toHaveLength(0);
+      expect(feed.snapshot().computers[1]?.reading).toEqual({
+        status: "unknown",
+        reason: "out-of-reach",
+      });
+    } finally {
+      feed.dispose();
+      vi.useRealTimers();
+    }
   });
 
   it("answers a local sampler when one is wired", async () => {
