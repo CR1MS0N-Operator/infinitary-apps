@@ -23,7 +23,7 @@ source:
   "#new-models":
     "b1f2cf4c64080fe7"
   "#pin-a-model-for-reviews-or-plans":
-    "03210e61523c5242"
+    "4300a36638d811b0"
   "#when-an-allowance-runs-out":
     "16dffff33b0481de"
   "#saved-codex-resets":
@@ -229,7 +229,7 @@ Em **Modelo do imediato**, as linhas **Modelo de revisão** e **Modelo de plano*
 Um modelo fixado é tentado antes da ordem usual dos seus modelos, e um modelo de revisão fixado é usado mesmo quando um modelo de outra empresa teria revisado a mudança.
 Um modelo fixado é usado mesmo quando resta pouco da cota dele, então um modelo fixado pode chegar aos modelos premium em que nenhuma escolha automática começa; **Automático** deixa a escolha como estava.
 Quando nenhuma assinatura aqui fornece o modelo fixado, o Infinitary o ignora, diz isso sob o modelo da tarefa e escolhe como sempre.
-Seu imediato só pergunta qual modelo deve revisar enquanto nenhum modelo de revisão está fixado.
+Seu imediato só pergunta qual modelo deve revisar enquanto nenhum modelo de revisão está fixado ou enquanto o fixado for um modelo que nenhuma assinatura aqui fornece.
 
 ## Quando uma franquia acaba {#when-an-allowance-runs-out}
 

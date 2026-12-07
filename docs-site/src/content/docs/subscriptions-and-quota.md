@@ -184,7 +184,7 @@ Under **First mate model**, the **Review model** and **Plan model** rows pin the
 A pin is tried before your models' usual order, and a pinned review model is used even when a model from another company would have read the change.
 A pinned model is used even when little of its allowance is left, so a pin can reach the premium models no automatic choice starts on; **Auto** leaves the choice as it was.
 When no subscription here serves the pinned model, Infinitary passes it over, says so under the task's model, and chooses as usual.
-Your first mate asks which model should review only while no review model is pinned.
+Your first mate asks which model should review only while no review model is pinned, or while the pinned one is a model no subscription here serves.
 
 ## When an allowance runs out
 

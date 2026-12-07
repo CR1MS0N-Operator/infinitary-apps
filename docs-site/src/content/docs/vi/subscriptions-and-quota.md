@@ -21,7 +21,7 @@ source:
   "#new-models":
     "b1f2cf4c64080fe7"
   "#pin-a-model-for-reviews-or-plans":
-    "03210e61523c5242"
+    "4300a36638d811b0"
   "#when-an-allowance-runs-out":
     "16dffff33b0481de"
   "#saved-codex-resets":
@@ -212,7 +212,7 @@ Dưới **Mô hình của thuyền phó**, hai dòng **Mô hình rà soát** và
 Mô hình được ghim được thử trước thứ tự thông thường của các mô hình, và mô hình rà soát được ghim vẫn được dùng kể cả khi một mô hình của hãng khác đã đọc thay đổi.
 Mô hình được ghim vẫn được dùng kể cả khi chỉ còn ít hạn mức, nên một mô hình được ghim có thể chạm tới các mô hình cao cấp mà không lựa chọn tự động nào bắt đầu trên đó; **Tự động** để lựa chọn như cũ.
 Khi không gói đăng ký nào ở đây cung cấp mô hình được ghim, Infinitary bỏ qua nó, nói rõ dưới mô hình của tác vụ và chọn như thường lệ.
-Thuyền phó chỉ hỏi mô hình nào nên rà soát khi chưa ghim mô hình rà soát.
+Thuyền phó chỉ hỏi mô hình nào nên rà soát khi chưa ghim mô hình rà soát, hoặc khi mô hình đã ghim là mô hình không gói đăng ký nào ở đây cung cấp.
 
 ## Khi một hạn mức hết {#when-an-allowance-runs-out}
 

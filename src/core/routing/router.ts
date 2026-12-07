@@ -740,6 +740,18 @@ export class Router {
   }
 
   /**
+   * Whether routing would actually hand `role`'s tasks to the model pinned
+   * for it: a pin nothing here serves is passed over with its reason
+   * (docs/routing.md, "A pinned review or plan model"), so the role falls to
+   * the ladder as if no pin were saved and the reviewer question still has a
+   * choice to make.
+   */
+  rolePinServed(role: ModelRole): boolean {
+    const pin = this.options.settings.getRoleModel(role);
+    return Boolean(pin && findNamedOffering(servedModelKey(pin), this.options.availableModels()));
+  }
+
+  /**
    * Whether routing would still place `ref` at all (docs/routing.md, "A
    * model that left every level"): a Settings pin names it, a level in
    * Settings → Intelligence → Models holds it, or, while the starter map or

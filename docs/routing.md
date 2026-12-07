@@ -29,7 +29,8 @@ A pinned review model is tried before every saved pin and before the reviewer qu
 A review pin holds through rule R9: the review goes to it even on the builder's own provider, because the captain chose it, as a standing direction naming a review model does.
 Neither pin is passed over for the level its model sits in or for a spent allowance, so a pin may reach premium, which no automatic pick does.
 A model no sign-in here serves, one this task's project may not use, or one the task moved off is kept and passed over, and the task's model explanation says which before naming the model the ladder chose instead (`docs/routing.md`, "Why this model on the task record").
-With a review model pinned the reviewer question is not asked at all: a pick it could make would only be outranked.
+While a pinned review model is one this Mac's sign-ins serve, the reviewer question is not asked at all: a pick it could make would only be outranked.
+A pin nothing here serves is passed over as any other stranded pin is, so the question is still asked and a standing "review with <model>" direction still steers.
 
 On upgrade from Dynamic routing Off, saved pins remain inactive until restored in Settings → Intelligence → Models.
 Projects previously set to Automatic stay at home until you choose Automatic again under Projects → Runs on.

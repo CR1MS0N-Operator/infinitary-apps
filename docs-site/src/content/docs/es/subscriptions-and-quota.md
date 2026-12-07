@@ -23,7 +23,7 @@ source:
   "#new-models":
     "b1f2cf4c64080fe7"
   "#pin-a-model-for-reviews-or-plans":
-    "03210e61523c5242"
+    "4300a36638d811b0"
   "#when-an-allowance-runs-out":
     "16dffff33b0481de"
   "#saved-codex-resets":
@@ -229,7 +229,7 @@ En **Modelo del primer oficial**, las filas **Modelo de revisión** y **Modelo d
 El modelo fijado se prueba antes del orden habitual de tus modelos, y un modelo de revisión fijado se usa aunque un modelo de otra compañía hubiera leído el cambio.
 Un modelo fijado se usa aunque quede poco de su cuota, así que un modelo fijado puede llegar a los modelos premium en los que ninguna elección automática empieza; **Automático** deja la elección como estaba.
 Cuando ninguna suscripción de aquí ofrece el modelo fijado, Infinitary lo descarta, lo dice bajo el modelo de la tarea y elige como siempre.
-Tu primer oficial solo pregunta qué modelo debe revisar mientras no haya un modelo de revisión fijado.
+Tu primer oficial solo pregunta qué modelo debe revisar mientras no haya un modelo de revisión fijado o mientras el fijado sea un modelo que ninguna suscripción de aquí ofrece.
 
 ## Cuando se agota una asignación {#when-an-allowance-runs-out}
 

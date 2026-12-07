@@ -23,7 +23,7 @@ source:
   "#new-models":
     "b1f2cf4c64080fe7"
   "#pin-a-model-for-reviews-or-plans":
-    "03210e61523c5242"
+    "4300a36638d811b0"
   "#when-an-allowance-runs-out":
     "16dffff33b0481de"
   "#saved-codex-resets":
@@ -229,7 +229,7 @@ Unter **Modell des ersten Offiziers** legen **Modell für Reviews** und **Modell
 Ein festgelegtes Modell wird vor der üblichen Reihenfolge deiner Modelle versucht, und ein festgelegtes Review-Modell wird auch dann genutzt, wenn ein Modell eines anderen Anbieters die Änderung gelesen hätte.
 Ein festgelegtes Modell wird auch dann genutzt, wenn nur noch wenig Kontingent übrig ist, ein festgelegtes Modell kann also die Premium-Modelle erreichen, auf denen keine automatische Wahl startet; **Automatisch** lässt die Wahl, wie sie war.
 Wenn kein Abo hier das festgelegte Modell anbietet, übergeht Infinitary es, sagt das unter dem Modell der Aufgabe und wählt wie üblich.
-Dein erster Offizier fragt nur dann, welches Modell prüfen soll, solange kein Review-Modell festgelegt ist.
+Dein erster Offizier fragt nur dann, welches Modell prüfen soll, solange kein Review-Modell festgelegt ist oder das festgelegte Modell von keinem Abo hier angeboten wird.
 
 ## Wenn ein Kontingent aufgebraucht ist {#when-an-allowance-runs-out}
 

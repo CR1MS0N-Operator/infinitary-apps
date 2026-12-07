@@ -76,16 +76,15 @@ function routerOver(
     router.decide(id, "the task's own words", shape(kind), {
       placed: { work: [], samples: [], charges: {} },
     });
-  const reasons = (id: string) =>
-    (
-      JSON.parse(
-        (
-          db.prepare("SELECT reasons_json FROM routing_decisions WHERE task_id = ?").get(id) as {
-            reasons_json: string;
-          }
-        ).reasons_json,
-      ) as string[]
-    ).join(" ");
+  const reasons = (id: string) => {
+    const rows = db
+      .prepare("SELECT reasons_json FROM routing_decisions WHERE task_id = ?")
+      .all(id) as { reasons_json: string }[];
+    // One decision per task id here, so a second row would mean this read had
+    // silently kept the first and the per-kind checks proved nothing.
+    expect(rows, `one routing row for ${id}`).toHaveLength(1);
+    return (JSON.parse(rows[0].reasons_json) as string[]).join(" ");
+  };
   return { decide, reasons };
 }
 
@@ -105,10 +104,11 @@ describe("Router, a pinned role model over every kind", () => {
               const id = `${kind}`;
               const chose = pinned.decide(id, kind);
               const without = plain.decide(id, kind);
+              const record = pinned.reasons(id);
               const takesIt = served && kind === role;
               if (takesIt) {
                 expect(chose?.choice, `${name}, a ${kind}`).toEqual(pin);
-                expect(pinned.reasons(id), `${name}, a ${kind}`).toContain(
+                expect(record, `${name}, a ${kind}`).toContain(
                   `the ${role} model pinned in Settings, ${pin.provider}/${pin.id}, took it`,
                 );
               } else {
@@ -118,7 +118,7 @@ describe("Router, a pinned role model over every kind", () => {
               // A pin is read only for its own role's tasks, so only those
               // name it in the record.
               if (!served && kind === role)
-                expect(pinned.reasons(id), `${name}, a ${kind}`).toContain(
+                expect(record, `${name}, a ${kind}`).toContain(
                   `could not take it: no sign-in here serves it`,
                 );
             }
