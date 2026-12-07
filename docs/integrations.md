@@ -3,7 +3,8 @@
 An integration is a connection to something outside the person's projects, signed in as the person, that the first mate, every crewmate, Automation and every panel can reach, a crewmate only for the connections its task declared (`docs/crew-capabilities.md`).
 GitHub is the first kind, an MCP server the second, and Google, for Gmail, Calendar, Drive, Docs and Sheets, the third.
 The captain's design is INF-775: one core primitive, a Settings tab, the same reach for the person and the first mate, and every agent reaching what is added.
-The captain's principle of 2026-11-02 extends it to every surface: the first mate, a crewmate, Automation and every panel reach a service outside your projects through an integration, with the same actions, rules and answers, and no surface brings its own sign-in, key or approval (`docs/principles.md`). A crewmate reaches the connections its task declared and no other.
+The captain's principle of 2026-11-02 extends it to every surface: the first mate, a crewmate, Automation and every panel reach a service outside your projects through an integration, with the same actions, rules and answers, and no surface brings its own sign-in, key or approval (`docs/principles.md`).
+A crewmate reaches the connections its task declared and no other.
 
 ## The record
 

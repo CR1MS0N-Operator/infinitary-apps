@@ -39,7 +39,8 @@ A task on a computer that runs work gets the same scope, since that path builds 
 The host corrects the open conversation and stamps the set it serves on the record again: Pi re-lists its active tools and reloads its resources where the skills changed (`serveCapabilities`), keeping the conversation; Claude and Antigravity renew it, since their clients replay the tools they opened with.
 A conversation that reopened on a changed set records the change on the record's timeline, with its stamp (`src/core/orchestrator/capabilityCorrections.ts`).
 
-A scoped session's instructions add one line (`CAPABILITY_CORRECTION_NOTE`, `src/core/orchestrator/capabilities.ts`): a missing skill, tool group or connection is asked for with `needs_firstmate`, never worked around. That line is the asking the strict floor rests on.
+A scoped session's instructions add one line (`CAPABILITY_CORRECTION_NOTE`, `src/core/orchestrator/capabilities.ts`): a missing skill, tool group or connection is asked for with `needs_firstmate`, never worked around.
+That line is the asking the strict floor rests on.
 
 ## Where it shows
 
