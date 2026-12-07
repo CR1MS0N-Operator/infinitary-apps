@@ -809,22 +809,27 @@ export async function startHomeDevices(options: {
         list.refresh();
       };
       // The connecting limit is read when reach is read. The host clock asks
-      // whether that read moved, and pushes only then.
-      if (!standIns.isolatedResources) {
-        ticker.register("mac-file-events", TICK_PERIOD_MS, () => {
-          const macs = list
-            .list()
-            .filter(
-              (device) =>
-                device.inReach && device.system === "macos" && deviceRunsWork(device.kind),
-            );
-          const ids: (string | null)[] = macs.map((mac) => mac.id);
-          if (hostPlatform() === "darwin") ids.push(null);
-          void Promise.all(ids.map((id) => computerResources.refresh(id))).then(() =>
-            observePressure(computerResourceFeed.snapshot()),
+      // whether that read moved, and pushes only then. This pass also keeps
+      // home and each Mac sampled while nothing watches the feed: without it
+      // an idle machine never reads fresh pressure, so no memory warning
+      // opens and no stretch ends. The stand-in pressure level isolates the
+      // reading itself, so the pass registers in an isolated-resources run
+      // too (INF-2108's seam replaces the level, not the sampling).
+      ticker.register("mac-file-events", TICK_PERIOD_MS, () => {
+        const macs = list
+          .list()
+          .filter(
+            (device) => device.inReach && device.system === "macos" && deviceRunsWork(device.kind),
           );
-        });
-      }
+        const ids: (string | null)[] = macs.map((mac) => mac.id);
+        // Home joins in where its reading carries pressure, macOS and
+        // Linux alike; otherwise an idle machine is never sampled and no
+        // memory warning opens.
+        if (hostPlatform() === "darwin" || hostPlatform() === "linux") ids.push(null);
+        void Promise.all(ids.map((id) => computerResources.refresh(id))).then(() =>
+          observePressure(computerResourceFeed.snapshot()),
+        );
+      });
       ticker.register("device-reach", TICK_PERIOD_MS, () => {
         // The first minute's connecting ends once, and every reader reads it again.
         const started = startingUp && Date.now() - startedAt >= STARTUP_CONNECTING_MS;

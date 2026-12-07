@@ -299,14 +299,14 @@ A reading with no figure is refused, as a missing Linux estimate is.
 Linux is a reading that carries its available-memory estimate: the figure counts installed memory minus that estimate as used.
 A Mac is a reading that carries purgeable or file-backed bytes.
 At normal pressure the figure counts free, speculative and inactive memory as free, and also free, purgeable and file-backed bytes, and keeps the larger free part, capped at installed memory.
-At warning or critical pressure nothing counts as free, so the figure reads all installed memory as used and the Mac has no memory room.
+At warning or critical pressure nothing counts as free, so the figure reads all installed memory as used and the computer has no memory room.
 A waiting task still says it is short of spare memory.
 A Mac reading without pressure, or without inactive and speculative bytes, counts free, purgeable and file-backed bytes as free, as a reading from an older computer or a failed read does.
 Anything else has no figure.
 A Mac in ordinary use keeps almost no page free, so free bytes alone would read a Mac with room as full.
 The observation still carries every raw count, and the figure is the only number a reader uses.
 `tests/e2e/automatic-placement.spec.ts` starts an Automatic project task on the computer that runs the suite, once on a model routing names and once on that computer's own default when routing names none: the Mac mini on a pull request, the Mac that runs the full suite's desktop journeys job, and the hosted Linux virtual machines in the full suite.
-Memory, macOS page and pressure reads, computer identity, program and project access remain that computer's own.
+Memory, macOS page and kernel pressure reads, computer identity, program and project access remain that computer's own.
 The journey replays captured CPU counters only inside its isolated Electron process (`tests/e2e/placementCpu.ts`); production sampling and admission are unchanged.
 It first observes a fresh busy sample, asks for a task, checks that the task waits unstarted for CPU room, then releases available counters and checks that the next placement sweep starts it on its own branch.
 The sampler still measures counter deltas over its real window, and the journey checks its resulting CPU observation.
