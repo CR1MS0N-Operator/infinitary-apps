@@ -110,7 +110,7 @@ declare module "@infinitary/contracts" {
           cpu: { logicalCpus: number; idleFraction: number };
           memory: {
             totalBytes: number;
-            /** Absent when this reading did not carry a Mac pressure level. */
+            /** Absent when this reading carried no pressure level. */
             memoryPressure?: "normal" | "warning" | "critical";
           };
         };

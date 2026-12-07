@@ -1,5 +1,8 @@
 import { describe, expect, it } from "vitest";
 import {
+  LINUX_PSI_CRITICAL_FULL_AVG10,
+  LINUX_PSI_WARNING_FULL_AVG10,
+  linuxPressureFromPsi,
   macPagesFromVmStat,
   macPressureFromSysctl,
   memoryPressureStandIn,
@@ -60,5 +63,53 @@ describe("a stood-in memory pressure level", () => {
     expect(memoryPressureStandIn(env, true)).toBeUndefined();
     expect(memoryPressureStandIn({}, false)).toBeUndefined();
     expect(memoryPressureStandIn({ INFINITARY_MEMORY_PRESSURE: "2" }, false)).toBeUndefined();
+  });
+});
+
+/**
+ * The kernel's pressure stall text as `/proc/pressure/memory` printed it on
+ * the Linux machine that reported the missed pressure (INA2-90's evidence:
+ * some avg300 near 12.9 percent sustained while the app read nothing). The
+ * quiet sample is this computer at rest; the loaded one is that reading.
+ */
+const LINUX_PSI_QUIET = `some avg10=0.00 avg60=0.03 avg300=0.18 total=1042489491
+full avg10=0.00 avg60=0.02 avg300=0.11 total=838560325
+`;
+const LINUX_PSI_LOADED = `some avg10=14.20 avg60=13.02 avg300=12.90 total=982211445
+full avg10=9.87 avg60=8.44 avg300=7.91 total=650133762
+`;
+
+// Intent: INA2-90's approved plan, part linux-memory-pressure. Linux's kernel
+// pressure level feeds the same normal, warning and critical contract macOS's
+// level does, so the load line pauses and memory warnings open on Linux.
+describe("Linux memory pressure from the kernel's pressure stall text", () => {
+  const psi = (fullAvg10: number) =>
+    `some avg10=0.00 avg60=0.00 avg300=0.00 total=1\nfull avg10=${fullAvg10.toFixed(2)} avg60=0.00 avg300=0.00 total=1\n`;
+
+  it("reads a quiet machine as normal and a stalled one by its full ten-second average", () => {
+    expect(linuxPressureFromPsi(LINUX_PSI_QUIET)).toBe("normal");
+    // The loaded sample's full avg10 of 9.87 sits in the warning band.
+    expect(linuxPressureFromPsi(LINUX_PSI_LOADED)).toBe("warning");
+    expect(linuxPressureFromPsi(psi(LINUX_PSI_WARNING_FULL_AVG10))).toBe("warning");
+    expect(linuxPressureFromPsi(psi(LINUX_PSI_WARNING_FULL_AVG10 - 0.01))).toBe("normal");
+    expect(linuxPressureFromPsi(psi(LINUX_PSI_CRITICAL_FULL_AVG10))).toBe("critical");
+    expect(linuxPressureFromPsi(psi(LINUX_PSI_CRITICAL_FULL_AVG10 + 5))).toBe("critical");
+  });
+
+  it("ignores the some average, which one large allocation raises on a healthy machine", () => {
+    // some avg10 at 40 with full at zero: tasks are waiting, but never all at once.
+    expect(
+      linuxPressureFromPsi(
+        "some avg10=40.00 avg60=0.00 avg300=0.00 total=1\nfull avg10=0.00 avg60=0.00 avg300=0.00 total=1\n",
+      ),
+    ).toBe("normal");
+  });
+
+  it("says nothing for a text with no full average, never a guessed normal", () => {
+    expect(linuxPressureFromPsi("")).toBeNull();
+    expect(linuxPressureFromPsi("some avg10=1.00 avg60=0.00 avg300=0.00 total=1\n")).toBeNull();
+    expect(
+      linuxPressureFromPsi("full avg10=not-a-number avg60=0.00 avg300=0.00 total=1\n"),
+    ).toBeNull();
   });
 });

@@ -16,7 +16,7 @@ export const DISK_ORDER = "inf:computer:disk";
 export const RESOURCE_ORDER = "inf:computer:resources";
 
 const bytes = z.number().int().nonnegative().max(Number.MAX_SAFE_INTEGER);
-/** macOS `kern.memorystatus_vm_pressure_level`. The one memory figure counts inactive memory only while this is normal. */
+/** macOS `kern.memorystatus_vm_pressure_level`, or Linux's kernel pressure stall level mapped onto the same three. The one memory figure counts inactive memory only while this is normal. */
 export const macMemoryPressureSchema = z.enum(["normal", "warning", "critical"]);
 export type MacMemoryPressure = z.infer<typeof macMemoryPressureSchema>;
 export const resourceMemorySchema = z.object({
@@ -32,7 +32,7 @@ export const resourceMemorySchema = z.object({
   /** macOS inactive and speculative pages. Absent on Linux, an older computer, or a failed read. */
   inactiveBytes: bytes.optional(),
   speculativeBytes: bytes.optional(),
-  /** Absent when macOS did not report a pressure level with this sample. */
+  /** Absent when the system reported no pressure level with this sample, or reads none (Windows). */
   memoryPressure: macMemoryPressureSchema.optional(),
 });
 export type ResourceMemory = z.infer<typeof resourceMemorySchema>;

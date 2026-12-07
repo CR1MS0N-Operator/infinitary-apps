@@ -106,7 +106,9 @@ While the run first in line does not fit, a later run that fits the measured roo
 After the window nothing passes until the first in line starts, so it waits at most the window plus the passing runs' lengths.
 A passing run never starts through the no-admitted-run exception, which belongs to the first in line.
 The window lives in memory: a run first in line restored after a restart counts as past its window, so a restart never lengthens its wait.
-A macOS warning or critical pressure reading suspends new admissions, passing ones included; normal pressure and fresh capacity allow the same line to advance.
+A warning or critical pressure reading suspends new admissions, passing ones included, on macOS and Linux alike; normal pressure and fresh capacity allow the same line to advance.
+On macOS the level is the kernel's `kern.memorystatus_vm_pressure_level`; on Linux it is mapped from the kernel's pressure stall information (`/proc/pressure/memory`): the `full` ten-second average below 5 percent is normal, below 20 percent warning, and at or above 20 percent critical, so a machine where every task stalls together for a fifth of the time reads critical.
+Windows reports no pressure level, so no reading there suspends admission.
 The resource-pressure Activity and first-mate wake carry the [file change service footprint](fseventsd.md) separately from resident memory when the Mac reports it.
 Each memory warning is one thing with an ID: memory, the computer, and when the warning began on the home's clock (`memory-warning:<computer or home>:<began, ms>`).
 A warning opens only on sustained pressure, the captain's numbers (INF-8213): a computer with no open warning opens one at a fresh warning or critical reading that comes at least 2 minutes after the first high reading of its stretch, or at a fresh critical reading at least 1 minute after the stretch's first critical one.

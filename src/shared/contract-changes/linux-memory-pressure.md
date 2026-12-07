@@ -1,0 +1,2 @@
+Adds the `memoryPressure` field to a Linux computer's resource memory reading, the kernel's pressure stall level (`/proc/pressure/memory`) mapped onto the same `normal`, `warning` and `critical` macOS reports; the field was already optional in the schema, so older sides read it without error.
+A home or computer built before this change never sees the level on Linux: its load line admits heavy runs there regardless of memory pressure, and no memory warning opens for a Linux computer, as both did on every system before this change.

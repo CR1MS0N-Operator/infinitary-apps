@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "linux-memory-pressure",
+      "kind": "improvement",
+      "area": "devices",
+      "title": "Linux computers now feel memory pressure",
+      "body": "On Linux, Firstmate now reads the system's own memory pressure, the way it always has on a Mac. When memory runs tight there, heavy runs you declare wait instead of piling on, and Firstmate warns you once pressure holds, with the same words and the same quieting as on a Mac. Another Linux computer that runs your work reads this way once it is updated too.",
+      "noPicture": "Nothing new on screen: a heavy run waits with the same words, and the memory warning is the one a Mac already shows.",
+      "noDocsSite": "No docs site page mentions memory pressure or heavy-run waits on any system, so no page needs to change.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

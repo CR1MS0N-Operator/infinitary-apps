@@ -188666,7 +188666,7 @@ ${startersHtml()}`;
     /** macOS inactive and speculative pages. Absent on Linux, an older computer, or a failed read. */
     inactiveBytes: bytes.optional(),
     speculativeBytes: bytes.optional(),
-    /** Absent when macOS did not report a pressure level with this sample. */
+    /** Absent when the system reported no pressure level with this sample, or reads none (Windows). */
     memoryPressure: macMemoryPressureSchema.optional()
   });
   const pidSchema = number().int().min(2).max(2 ** 31 - 1);

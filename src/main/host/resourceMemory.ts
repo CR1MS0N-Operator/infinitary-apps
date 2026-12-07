@@ -49,11 +49,12 @@ export function macPressureFromSysctl(text: string): MacMemoryPressure | null {
 }
 
 /**
- * The pressure level a development or end-to-end run stands in for macOS's
- * with INFINITARY_MEMORY_PRESSURE (`normal`, `warning` or `critical`), as it
- * does the microphone's answer: the computer running a test is not the one
- * the test describes, and its own load would otherwise wake the app's first
- * mate partway through. A packaged build always reads macOS.
+ * The pressure level a development or end-to-end run stands in for the
+ * computer's own with INFINITARY_MEMORY_PRESSURE (`normal`, `warning` or
+ * `critical`), as it does the microphone's answer: the computer running a
+ * test is not the one the test describes, and its own load would otherwise
+ * wake the app's first mate partway through. A packaged build always reads
+ * the system's own level.
  */
 export function memoryPressureStandIn(
   env: Readonly<Record<string, string | undefined>>,
@@ -82,9 +83,47 @@ export function linuxSwapFromMeminfo(text: string): number | undefined {
   return Number.isSafeInteger(used) && used >= 0 ? used : undefined;
 }
 
+/**
+ * The share of the last ten seconds in which all tasks stalled on memory
+ * that counts as warning or critical pressure (`/proc/pressure/memory`,
+ * `full avg10`, percent). Below warning the kernel reports a machine
+ * holding up; at critical every task in the system spent a fifth of the
+ * last ten seconds waiting on memory, systemd-oomd's own territory.
+ */
+export const LINUX_PSI_WARNING_FULL_AVG10 = 5;
+export const LINUX_PSI_CRITICAL_FULL_AVG10 = 20;
+
+/**
+ * Linux's memory pressure level from the kernel's pressure stall text
+ * (`/proc/pressure/memory`), or nothing the text does not say. The `full`
+ * ten-second average measures time every task stalled together, the machine
+ * state macOS's warning and critical levels describe; `some` counts any one
+ * task, which a single large allocation causes on a healthy machine.
+ * A text that says no `full` average, such as a kernel without pressure
+ * stall information, gives no level, never a guessed normal.
+ */
+export function linuxPressureFromPsi(text: string): MacMemoryPressure | null {
+  const match = /^full avg10=([\d.]+) avg60=([\d.]+) avg300=([\d.]+) total=(\d+)$/m.exec(text);
+  if (!match) return null;
+  const fullAvg10 = Number(match[1]);
+  if (!Number.isFinite(fullAvg10) || fullAvg10 < 0) return null;
+  if (fullAvg10 >= LINUX_PSI_CRITICAL_FULL_AVG10) return "critical";
+  if (fullAvg10 >= LINUX_PSI_WARNING_FULL_AVG10) return "warning";
+  return "normal";
+}
+
 async function readLinuxSwap(): Promise<number | undefined> {
   try {
     return linuxSwapFromMeminfo(await readFile("/proc/meminfo", "utf8"));
+  } catch {
+    return undefined;
+  }
+}
+
+/** A failed or malformed pressure read omits only the level, never the sample. */
+async function readLinuxPressure(): Promise<MacMemoryPressure | undefined> {
+  try {
+    return linuxPressureFromPsi(await readFile("/proc/pressure/memory", "utf8")) ?? undefined;
   } catch {
     return undefined;
   }
@@ -182,8 +221,8 @@ export function electronMemoryReading(
 
 /**
  * This computer's memory facts in bytes (`electronMemoryReading`), with
- * Linux's swap and the Mac's own reads. A stood-in `pressure` replaces
- * macOS's level (`memoryPressureStandIn`).
+ * Linux's swap and kernel pressure level and the Mac's own reads. A stood-in
+ * `pressure` replaces the system's level (`memoryPressureStandIn`).
  */
 export async function readResourceMemory(
   pressure?: MacMemoryPressure,
@@ -193,8 +232,16 @@ export async function readResourceMemory(
     const reading = electronMemoryReading(process.getSystemMemoryInfo(), platform);
     if (!reading) return null;
     if (platform === "linux") {
-      const swapUsedBytes = await readLinuxSwap();
-      return { ...reading, ...(swapUsedBytes === undefined ? {} : { swapUsedBytes }) };
+      const [swapUsedBytes, kernelPressure] = await Promise.all([
+        readLinuxSwap(),
+        pressure ? Promise.resolve(undefined) : readLinuxPressure(),
+      ]);
+      const memoryPressure = pressure ?? kernelPressure;
+      return {
+        ...reading,
+        ...(swapUsedBytes === undefined ? {} : { swapUsedBytes }),
+        ...(memoryPressure === undefined ? {} : { memoryPressure }),
+      };
     }
     if (platform === "darwin")
       return withMacMemoryFacts(reading, await readMacMemoryFacts(pressure));
