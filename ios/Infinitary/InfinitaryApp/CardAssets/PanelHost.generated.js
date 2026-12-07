@@ -55706,6 +55706,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `이 컴퓨터에 Rex가 설치되어 있지 않아 Rex 미러가 꺼져 있습니다.`;
       case "pt-BR":
         return `O espelho do Rex está desligado porque o Rex não está instalado neste computador.`;
+      case "vi":
+        return `Gương Rex đang tắt vì Rex chưa được cài trên máy này.`;
       case "zh-Hans":
         return `这台电脑上没有安装 Rex，所以 Rex 镜像已关闭。`;
       case "zh-Hant":
@@ -55733,6 +55735,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `Rex가 응답하지 않아 Rex 미러가 꺼져 있습니다. Rex가 돌아오면 다시 켜집니다.`;
       case "pt-BR":
         return `O espelho do Rex está desligado porque o Rex não responde. Ele volta quando o Rex voltar.`;
+      case "vi":
+        return `Gương Rex đang tắt vì Rex không phản hồi. Nó trở lại khi Rex trở lại.`;
       case "zh-Hans":
         return `Rex 没有响应，所以 Rex 镜像已关闭。Rex 恢复后它会重新开启。`;
       case "zh-Hant":
@@ -55760,6 +55764,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `Rex 미러가 켜져 있습니다. 열려 있는 각 작업이 Rex 세션으로 그려지고 Rex 앱에서 볼 수 있습니다.`;
       case "pt-BR":
         return `O espelho do Rex está ligado: cada tarefa aberta é desenhada como uma sessão do Rex que você pode acompanhar no app Rex.`;
+      case "vi":
+        return `Gương Rex đang bật: crewmate của mỗi tác vụ đang mở được vẽ vào một phiên Rex mà bạn có thể xem từ ứng dụng Rex.`;
       case "zh-Hans":
         return `Rex 镜像已开启：每个未关闭的任务都会画成一个 Rex 会话，你可以在 Rex 应用里查看。`;
       case "zh-Hant":
@@ -82524,6 +82530,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `종료됨.`;
       case "pt-BR":
         return `Encerrado.`;
+      case "vi":
+        return `Đã đóng.`;
       case "zh-Hans":
         return `已结束。`;
       case "zh-Hant":
@@ -82597,6 +82605,11 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
           default:
             return `Desenhando ${count} tarefas`;
         }
+      case "vi":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `Đang vẽ ${count} tác vụ`;
+        }
       case "zh-Hans":
         switch (pluralCategory(input2.count)) {
           default:
@@ -82645,6 +82658,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `시작 중`;
       case "pt-BR":
         return `Iniciando`;
+      case "vi":
+        return `Đang bắt đầu`;
       case "zh-Hans":
         return `正在启动`;
       case "zh-Hant":
@@ -82672,6 +82687,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `마지막 턴이 실패했습니다.`;
       case "pt-BR":
         return `O último turno falhou.`;
+      case "vi":
+        return `Lượt vừa rồi thất bại.`;
       case "zh-Hans":
         return `最后一轮失败了。`;
       case "zh-Hant":
@@ -82699,6 +82716,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `이 컴퓨터에 Rex 명령이 없습니다`;
       case "pt-BR":
         return `Nenhum comando Rex neste computador`;
+      case "vi":
+        return `Không có lệnh Rex trên máy này`;
       case "zh-Hans":
         return `此计算机上没有 Rex 命令`;
       case "zh-Hant":
@@ -82726,6 +82745,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `Rex가 응답하지 않습니다`;
       case "pt-BR":
         return `O Rex não está respondendo`;
+      case "vi":
+        return `Rex không phản hồi`;
       case "zh-Hans":
         return `Rex 没有响应`;
       case "zh-Hant":
@@ -110275,6 +110296,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `Rex 미러`;
       case "pt-BR":
         return `Espelho do Rex`;
+      case "vi":
+        return `Gương Rex`;
       case "zh-Hans":
         return `Rex 镜像`;
       case "zh-Hant":
@@ -110302,6 +110325,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `열려 있는 각 작업의 크루메이트를 이 컴퓨터의 Rex 세션으로 실시간 표시합니다. Rex 앱에서 테일넷을 통해 명령과 출력을 볼 수 있습니다. 거기에 입력한 줄은 지시로 크루메이트에게 전달됩니다. 기본값은 꺼짐입니다.`;
       case "pt-BR":
         return `Mostra cada tarefa aberta ao vivo como uma sessão do Rex neste computador, para você acompanhar os comandos e a saída dela no app Rex pelo seu tailnet. A linha que você digitar ali chega ao crewmate como uma orientação. Desativado por padrão.`;
+      case "vi":
+        return `Hiển thị trực tiếp crewmate của mỗi tác vụ đang mở trong một phiên Rex trên máy này, để bạn xem lệnh và kết quả của nó trong ứng dụng Rex qua tailnet của bạn. Dòng bạn gõ ở đó đến crewmate dưới dạng chỉ dẫn. Mặc định tắt.`;
       case "zh-Hans":
         return `把每个未关闭任务的队员实时显示为本机上的 Rex 会话，这样你可以通过自己的 tailnet 在 Rex 应用里查看它的命令和输出。你在那里输入的一行会作为指示发给队员。默认关闭。`;
       case "zh-Hant":
@@ -110330,6 +110355,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `Rex 미러: ${state2}`;
       case "pt-BR":
         return `Espelho do Rex: ${state2}`;
+      case "vi":
+        return `Gương Rex: ${state2}`;
       case "zh-Hans":
         return `Rex 镜像：${state2}`;
       case "zh-Hant":
