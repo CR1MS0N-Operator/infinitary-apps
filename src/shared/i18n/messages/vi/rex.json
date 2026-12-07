@@ -1,0 +1,11 @@
+{
+  "rexMirrorClosed": "Đã đóng.",
+  "rexMirrorDrawing": {
+    "plural": "count",
+    "other": "Đang vẽ {count} tác vụ"
+  },
+  "rexMirrorStarting": "Đang bắt đầu",
+  "rexMirrorTurnFailed": "Lượt vừa rồi thất bại.",
+  "rexMirrorWhyMissing": "Không có lệnh Rex trên máy này",
+  "rexMirrorWhySilent": "Rex không phản hồi"
+}
