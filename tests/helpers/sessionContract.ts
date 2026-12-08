@@ -975,9 +975,7 @@ export function describeSessionContract(harness: SessionContractHarness): void {
           expect(failures(events)).toEqual([]);
         });
 
-        // A crewmate's wake that never answers, on every backend: the placed harness plays the
-        // rolling contract's loop as one turn of tool calls, since its scenario has no reply
-        // for a model that never answers.
+        // 60 s: the placed Antigravity harness plays the cap as 100 tool calls in one turn.
         it("stops a wake that keeps calling its tool at the crewmate's own model-turn cap, and stays steerable", async () => {
           let runs = 0;
           world.answer("loop");
@@ -1005,7 +1003,7 @@ export function describeSessionContract(harness: SessionContractHarness): void {
           world.answer({ text: "right" });
           await session.prompt("And now?");
           expect(closingWords(events)).toBe("right");
-        });
+        }, 60_000);
 
         (harness.backend === "antigravity" ? it.skip : it)(
           "folds a steer sent while a tool runs into the running turn",
