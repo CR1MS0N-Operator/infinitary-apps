@@ -35,10 +35,11 @@ A record that has drifted, such as one naming five seats or a seat that is not o
 ## How a message reaches its seat
 
 A crewmate's report, a card's answer and the app's own notice about a task leave through the first mate's op door with that task's id, and `FirstmateFleet.route` hands each to the seat that owns the task's project, and to the lead for a task with no project.
-The app's hooks belong to whichever seat started last, so this is the one hop that makes a card's answer reach the seat that raised it; a message already leaving from its owning seat stays local (`FirstmateAgent.notifyOp`, `notifyCaptainChoice`).
+The supervisor keeps one hooks object per seat and hands callers a dispatcher over the live ones (`CrewSupervisor.setFirstmateHooks`): a lane poke, the watchdog pass, a retry and a try-again run on every live seat, an app-wide effect such as the flagship move runs on the lead, and a seat's hooks are dropped when its agent is disposed.
+Wakes and card answers go through the lead's hooks, which route them to the owning seat by project; a message already leaving from its owning seat stays local (`FirstmateAgent.notifyOp`, `notifyCaptainChoice`).
 A close and a take-back ask `InboxStore.laneOf`, which `FirstmateFleet` wires to `laneForTask` once, at boot (`routeFirstmateLane`), so every existing caller keeps its shape and gets the right lane.
 
-A captain's reply typed under a card takes the same hop through `FirstmateFleet.answerOnCardReply`: the project the reply's filter names, or the card's task's project when the filter names none, so the lead's own cards are never served by a branch that started last.
+A captain's reply typed under a card takes the same hop through `FirstmateFleet.answerOnCardReply`: the project the reply's filter names, or the card's task's project when the filter names none, so the lead's own cards are never served by a branch.
 
 The captain's words go to `FirstmateFleet.converseFor(projectFilter)`: the owner of the project the message filters on, and the lead for everything else - the words about all work, a project no branch owns, and a message with no filter at all.
 The composer's busy state reads `FirstmateFleet.busy`, which is any seat in a turn, and the lead's own surfaces - the model, the session file, the app's notices - stay the lead's.

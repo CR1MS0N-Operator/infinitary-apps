@@ -166,8 +166,7 @@ export class FirstmateFleet {
 
   /**
    * The seat a message about this task belongs to, so the app's own op wakes
-   * follow their project: the supervisor's hooks belong to whichever seat
-   * started last, and a card's answer must reach the seat that raised it.
+   * follow their project and a card's answer reaches the seat that raised it.
    * Answers `undefined` when the message already left from the owning seat.
    */
   route(message: FirstmateMessage): number | null | undefined {

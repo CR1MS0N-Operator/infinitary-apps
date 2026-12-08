@@ -5,6 +5,7 @@ import { readyPresentation } from "@shared/changePresentation";
 import { waitingForMaintainers } from "@shared/contributions";
 import type { CrewSpeed } from "@shared/crewSpeed";
 import { computerForgeName } from "@shared/deviceSetup";
+import { LEAD_FIRSTMATE } from "@shared/fleet";
 import { hasChangeRequests } from "@shared/forge";
 import type { PlanChange } from "@shared/planParts";
 import { compareSemver } from "@shared/semver";
@@ -172,6 +173,8 @@ export class CrewSupervisor {
   /** The app is quitting: a turn that settles now is not the crew's to act on. */
   private disposed = false;
   private readonly now: () => number;
+  /** Every seat's own hooks, by seat id: the fleet registers one per agent it builds. */
+  private readonly seatHooks = new Map<string, FirstmateHooks>();
   private hooks: FirstmateHooks = { notifyOp: () => {}, retryConverse: () => {} };
   /** The account a started task is bound to on its computer. */
   boundAccount(taskId: string): string | undefined {
@@ -853,8 +856,9 @@ export class CrewSupervisor {
     );
   }
 
-  setFirstmateHooks(hooks: FirstmateHooks): void {
-    this.hooks = hooks;
+  setFirstmateHooks(hooks: FirstmateHooks, seat: string = LEAD_FIRSTMATE): void {
+    this.seatHooks.set(seat, hooks);
+    this.hooks = this.liveHooks();
     if (this.recoveredPendingSettles) return;
     this.recoveredPendingSettles = true;
     // TaskService has already marked a turn left running by a dead process
@@ -886,7 +890,61 @@ export class CrewSupervisor {
     });
   }
 
-  /** `CaptainOverrides.directionsChanged`, run from a hook or at start where a throw would be lost. */
+  /** A seat's agent is gone: its hooks go with it, so no caller reaches a disposed agent. */
+  dropFirstmateHooks(seat: string): void {
+    if (!this.seatHooks.delete(seat)) return;
+    this.hooks = this.liveHooks();
+  }
+
+  /**
+   * One hooks object over the seats open now. Slots the app fires without a
+   * seat (a lane poke, a retry, the watchdog) run on every live seat, so no
+   * seat's lane waits behind another's; a slot that changes one app-wide thing
+   * (the flagship move, the account cards) runs on the lead, which never
+   * retires. Wakes and card replies go through the lead's hooks, which route
+   * them to the owning seat by project (`FirstmateFleet.route`).
+   */
+  private liveHooks(): FirstmateHooks {
+    const seats = () => [...this.seatHooks.values()];
+    const lead = () => this.seatHooks.get(LEAD_FIRSTMATE) ?? seats()[0];
+    const each = (call: (hooks: FirstmateHooks) => void) => {
+      for (const hooks of seats()) call(hooks);
+    };
+    return {
+      notifyOp: (wake, origin, ref) => lead()?.notifyOp(wake, origin, ref),
+      notifyCaptainChoice: (wake, ref) => lead()?.notifyCaptainChoice?.(wake, ref),
+      converseAboutCard: (...args) => lead()?.converseAboutCard?.(...args),
+      firstmateCannotAnswer: () => {
+        const asks = seats().flatMap((hooks) => (hooks.firstmateCannotAnswer ? [hooks] : []));
+        if (asks.length === 0) return undefined;
+        const answers = asks.map((hooks) => hooks.firstmateCannotAnswer?.());
+        // One seat that can answer serves the Start; the reason stands only when every seat has one.
+        return answers.every((answer) => answer !== undefined)
+          ? answers.find((answer) => answer !== undefined)
+          : undefined;
+      },
+      premiumCanServe: () => {
+        const readings = seats()
+          .map((hooks) => hooks.premiumCanServe?.())
+          .filter((reading) => reading !== undefined);
+        // An absent reading is not exhausted; one seat able to serve is enough.
+        return readings.length === 0 || readings.some((reading) => reading === true);
+      },
+      retryConverse: () => each((hooks) => hooks.retryConverse()),
+      tryAgain: (arg) => each((hooks) => hooks.tryAgain?.(arg)),
+      keepGoingOnCredits: (accountId) => lead()?.keepGoingOnCredits?.(accountId),
+      moveFlagship: (target) => lead()?.moveFlagship?.(target),
+      declineMoveBack: () => lead()?.declineMoveBack?.(),
+      redeemSavedReset: (accountKey) => lead()?.redeemSavedReset?.(accountKey) ?? "sign-in",
+      turnOnSavedResets: (accountKey) => lead()?.turnOnSavedResets?.(accountKey) ?? "sign-in",
+      askAgain: (askId) => each((hooks) => hooks.askAgain?.(askId)),
+      checkQuiet: (now) => each((hooks) => hooks.checkQuiet?.(now)),
+      pokeInbox: () => each((hooks) => hooks.pokeInbox?.()),
+      asksMoved: () => each((hooks) => hooks.asksMoved?.()),
+      cardPlaced: () => each((hooks) => hooks.cardPlaced?.()),
+    };
+  }
+
   private directionsChanged(): void {
     try {
       this.overrides.directionsChanged();
