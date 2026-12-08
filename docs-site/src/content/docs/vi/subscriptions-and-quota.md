@@ -43,7 +43,7 @@ source:
   "#usage":
     "b5ee4ecde9b11381"
   "#long-conversations":
-    "929a6d93f00adcc5"
+    "dd733a1e0546d14e"
 title: Gói đăng ký và hạn mức
 description: Cách thêm các gói đăng ký AI của bạn, xem hạn mức gói của bạn còn lại bao nhiêu, và thủy thủ đoàn làm gì khi hết hạn mức.
 ---
@@ -375,7 +375,7 @@ Khi một cuộc trò chuyện trở nên dài, thuyền phó và thủy thủ �
 Dưới **Trí tuệ**, **Tóm tắt cuộc trò chuyện dài ở mốc** đặt nơi việc này diễn ra.
 
 - **Tự động** tóm tắt ở mốc 300.000 token, hoặc sớm hơn khi một mô hình tính phí cao hơn sau một ngưỡng thấp hơn.
-- **150.000 token**, **200.000 token**, **300.000 token** hoặc **500.000 token** tóm tắt ở con số đó, hoặc ở giới hạn riêng của mô hình khi giới hạn đó nhỏ hơn.
+- **100.000 token**, **120.000 token**, **150.000 token**, **200.000 token**, **300.000 token** hoặc **500.000 token** tóm tắt ở con số đó, hoặc ở giới hạn riêng của mô hình khi giới hạn đó nhỏ hơn.
 - **Giới hạn của từng mô hình** chỉ tóm tắt khi gần chạm giới hạn riêng của từng mô hình, có thể lên tới một triệu token.
 
 Con số thấp hơn tốn ít chi phí hơn; con số cao hơn giữ được nhiều phần của cuộc trò chuyện ở dạng đầy đủ hơn.
