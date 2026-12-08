@@ -12,6 +12,7 @@ import {
 } from "../pi/piResources";
 import { requestTimeoutErrorMessage, turnTimeoutErrorMessage } from "../session/bounds";
 import { SESSION_COMPACTION } from "../session/compaction";
+import { templateNeeds } from "../session/roles";
 import {
   type ContractStamp,
   LOCAL_MACHINE_ID,
@@ -318,8 +319,9 @@ export type SeatSessionInput = {
  * transcript under `firstmate/claude`, or the app's Pi-dialect record of an
  * Antigravity conversation, whose program keeps its own beside it under
  * `firstmate/antigravity` (the one reader tells them apart by a file's
- * first line, never its path). Its turns are steered, never
- * queued, so it needs a backend that steers natively.
+ * first line, never its path). Its turns are steered, never queued, so its
+ * `needs` comes from the seat's role (`SESSION_ROLES` in `../session/roles`),
+ * which names the native steer and why.
  */
 export function seatSessionSpec(input: SeatSessionInput): SessionSpec {
   const { paths, binding, tools } = input;
@@ -356,7 +358,7 @@ export function seatSessionSpec(input: SeatSessionInput): SessionSpec {
       },
     },
     compaction: input.compaction ?? SESSION_COMPACTION,
-    needs: { steer: "native" },
+    needs: templateNeeds("seat"),
   };
 }
 

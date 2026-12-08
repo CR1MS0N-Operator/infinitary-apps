@@ -7,6 +7,7 @@ import type { ToolObservation } from "@shared/toolCompletion";
 import type { RunbookSkillFiles } from "../../shared/runbooks";
 import type { ServedInstructions, ServedState } from "../orchestrator/seat";
 import type { ModelRuntime } from "../pi/types";
+import { admissionRefusal, type ControlNeeds } from "./roles";
 import type { BoundTool, CrewmateToolDelegate } from "./tools";
 
 /**
@@ -269,7 +270,12 @@ export type SessionSpec = {
    * (`compactionNow`); smaller model budgets still win.
    */
   compaction?: SessionCompaction | (() => SessionCompaction);
-  needs?: Partial<Pick<ControlProfile, "steer">>;
+  /**
+   * What the role this spec serves requires of its harness, from the role list
+   * (`templateNeeds` in `./roles`). A factory refuses a spec its profile does
+   * not meet, so a harness never half-serves a role.
+   */
+  needs?: ControlNeeds;
   /**
    * What the session's shell carries beyond the host's environment: a
    * task's commands (docs/axi-commands.md) and a crewmate's commit name
@@ -515,5 +521,5 @@ export type SessionFactories = {
 
 /** Generic admission: a role's needs against a backend's profile, with no role names. */
 export function admits(profile: ControlProfile, needs: SessionSpec["needs"]): boolean {
-  return !needs?.steer || needs.steer === profile.steer;
+  return admissionRefusal(profile, needs) === undefined;
 }

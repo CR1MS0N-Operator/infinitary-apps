@@ -36,8 +36,8 @@ import { modelTurnsErrorMessage } from "../session/bounds";
 import { compactionNow } from "../session/compaction";
 import { personalPluginSource, personalResources } from "../session/personalResources";
 import { projectSkillFolders } from "../session/projectResources";
+import { admissionRefusal } from "../session/roles";
 import {
-  admits,
   type ContractStamp,
   LOCAL_MACHINE_ID,
   type ModelSession,
@@ -1538,9 +1538,8 @@ export function createPiSessionFactory(deps: PiSessionDeps): SessionFactory {
       if (binding.backend !== "pi") {
         throw new Error(`A Pi session cannot serve a ${binding.backend} binding.`);
       }
-      if (!admits(PI_CONTROL_PROFILE, spec.needs)) {
-        throw new Error("A Pi session cannot steer the way this session needs.");
-      }
+      const refusal = admissionRefusal(PI_CONTROL_PROFILE, spec.needs);
+      if (refusal) throw new Error(`A Pi session ${refusal}.`);
       if (spec.builtins === "coding") {
         if (spec.shape.turns !== "rolling") {
           throw new Error("A Pi session serves the coding built-ins on a rolling session only.");
