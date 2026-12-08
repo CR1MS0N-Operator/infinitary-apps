@@ -18,9 +18,9 @@ import {
   buildFirstmateSystemPrompt,
   CAPTAIN_PLACE_RULE,
   CREWMATE_TEST_DEFAULT,
-  crewmateCardsFor,
   type CrewmateProcedureFacts,
   crewmateBackendNote,
+  crewmateCardsFor,
   RIGOR_SAFETY,
 } from "./piResources";
 
@@ -465,9 +465,7 @@ describe("buildCrewmateSystemPrompt (contract v2.0: policy only, one note per ba
     // summary is under a third of it: 2,267 of 8,142 characters, 72% smaller.
     expect(compact).not.toContain(CREWMATE_CARD_AUTHORING);
     expect(compact).toContain(CREWMATE_CARD_AUTHORING_COMPACT);
-    expect(CREWMATE_CARD_AUTHORING_COMPACT.length).toBeLessThan(
-      CREWMATE_CARD_AUTHORING.length / 3,
-    );
+    expect(CREWMATE_CARD_AUTHORING_COMPACT.length).toBeLessThan(CREWMATE_CARD_AUTHORING.length / 3);
     // The pointer names the skill the session stages, by its frontmatter name.
     expect(compact).toContain("the card-authoring skill in your session's skill list");
     // Every sentence it keeps is the full contract's own, verbatim, so the two

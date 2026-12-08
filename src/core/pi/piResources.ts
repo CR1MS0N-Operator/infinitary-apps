@@ -284,7 +284,7 @@ export function crewmateProcedureFor(
 export const CARD_AUTHORING_SKILL = "card-authoring";
 export function crewmateCardsFor(
   record: TaskRecord | null | undefined,
-  fenced?: true,
+  fenced?: boolean,
   skills?: readonly { name: string }[],
 ): "compact" | undefined {
   if (fenced || record?.kind !== "work") return undefined;
