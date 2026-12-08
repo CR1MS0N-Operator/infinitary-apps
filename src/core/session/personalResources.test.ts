@@ -54,7 +54,6 @@ it("reads only the chosen local file and skill folders, honoring order, links, c
   put(join(otherHome, "AGENTS.md"), "other Mac's rules");
   put(join(otherHome, ".agents", "AGENTS.md"), "other Mac's omarchy rules");
   expect(personalResources(otherHome).instructions?.content).toBe("other Mac's rules");
-  expect(personalResources(otherHome).instructions?.content).toBe("other Mac's rules");
   expect(personalResources(otherHome).skills).toEqual([]);
 });
 
