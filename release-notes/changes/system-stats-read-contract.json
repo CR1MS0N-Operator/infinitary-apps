@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "system-stats-read-contract",
+      "reason": "Nothing you can see yet: this adds the internal read contract and its plumbing for the coming System stats panel; no panel or data appears until the sampler lands."
+    }
+  ]
+}

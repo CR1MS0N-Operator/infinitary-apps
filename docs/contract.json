@@ -14196,6 +14196,171 @@
         ]
       }
     },
+    "inf:computers:system-stats": {
+      "effect": "read",
+      "reach": "views",
+      "request": {
+        "type": "array",
+        "items": false,
+        "maxItems": 0
+      },
+      "response": {
+        "type": "object",
+        "properties": {
+          "computers": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "computerId": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "label": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 256
+                },
+                "reading": {
+                  "oneOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "status": {
+                          "type": "string",
+                          "const": "sampled"
+                        },
+                        "loadAverage": {
+                          "type": "number",
+                          "minimum": 0,
+                          "maximum": 65536
+                        },
+                        "processCount": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 4194304
+                        },
+                        "topProcesses": {
+                          "maxItems": 50,
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "name": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 128
+                              },
+                              "threadCount": {
+                                "type": "integer",
+                                "minimum": 0,
+                                "maximum": 65536
+                              },
+                              "cpuCores": {
+                                "type": "number",
+                                "minimum": 0
+                              },
+                              "residentBytes": {
+                                "type": "integer",
+                                "minimum": 0,
+                                "maximum": 9007199254740991
+                              }
+                            },
+                            "required": [
+                              "name",
+                              "threadCount",
+                              "residentBytes"
+                            ]
+                          }
+                        },
+                        "temperature": {
+                          "anyOf": [
+                            {
+                              "type": "object",
+                              "properties": {
+                                "status": {
+                                  "type": "string",
+                                  "const": "celsius"
+                                },
+                                "celsius": {
+                                  "type": "number",
+                                  "minimum": -273.15,
+                                  "maximum": 500
+                                }
+                              },
+                              "required": [
+                                "status",
+                                "celsius"
+                              ]
+                            },
+                            {
+                              "type": "object",
+                              "properties": {
+                                "status": {
+                                  "type": "string",
+                                  "const": "unavailable"
+                                }
+                              },
+                              "required": [
+                                "status"
+                              ]
+                            }
+                          ]
+                        }
+                      },
+                      "required": [
+                        "status",
+                        "loadAverage",
+                        "processCount",
+                        "topProcesses",
+                        "temperature"
+                      ]
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "status": {
+                          "type": "string",
+                          "const": "unknown"
+                        },
+                        "reason": {
+                          "type": "string",
+                          "enum": [
+                            "out-of-reach",
+                            "unsupported",
+                            "unavailable"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "status",
+                        "reason"
+                      ]
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "computerId",
+                "label",
+                "reading"
+              ]
+            }
+          }
+        },
+        "required": [
+          "computers"
+        ]
+      }
+    },
     "inf:devices:list": {
       "effect": "read",
       "reach": "views",
@@ -120493,6 +120658,7 @@
                     "type": "string",
                     "enum": [
                       "computers.resources",
+                      "computers.systemStats",
                       "quota.snapshot",
                       "tasks.board",
                       "tasks.detail",
@@ -121179,6 +121345,7 @@
                     "type": "string",
                     "enum": [
                       "computers.resources",
+                      "computers.systemStats",
                       "quota.snapshot",
                       "tasks.board",
                       "tasks.detail",
@@ -121996,6 +122163,7 @@
                     "type": "string",
                     "enum": [
                       "computers.resources",
+                      "computers.systemStats",
                       "quota.snapshot",
                       "tasks.board",
                       "tasks.detail",
@@ -149951,6 +150119,7 @@
                     "type": "string",
                     "enum": [
                       "computers.resources",
+                      "computers.systemStats",
                       "quota.snapshot",
                       "tasks.board",
                       "tasks.detail",
@@ -150637,6 +150806,7 @@
                     "type": "string",
                     "enum": [
                       "computers.resources",
+                      "computers.systemStats",
                       "quota.snapshot",
                       "tasks.board",
                       "tasks.detail",
@@ -151314,6 +151484,7 @@
                     "type": "string",
                     "enum": [
                       "computers.resources",
+                      "computers.systemStats",
                       "quota.snapshot",
                       "tasks.board",
                       "tasks.detail",
@@ -156175,6 +156346,164 @@
                   "required": [
                     "runs",
                     "status"
+                  ]
+                }
+              },
+              "required": [
+                "computerId",
+                "label",
+                "reading"
+              ]
+            }
+          }
+        },
+        "required": [
+          "computers"
+        ]
+      }
+    },
+    "inf:computers:system-stats": {
+      "payload": {
+        "type": "object",
+        "properties": {
+          "computers": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "computerId": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "label": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 256
+                },
+                "reading": {
+                  "oneOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "status": {
+                          "type": "string",
+                          "const": "sampled"
+                        },
+                        "loadAverage": {
+                          "type": "number",
+                          "minimum": 0,
+                          "maximum": 65536
+                        },
+                        "processCount": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 4194304
+                        },
+                        "topProcesses": {
+                          "maxItems": 50,
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "name": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 128
+                              },
+                              "threadCount": {
+                                "type": "integer",
+                                "minimum": 0,
+                                "maximum": 65536
+                              },
+                              "cpuCores": {
+                                "type": "number",
+                                "minimum": 0
+                              },
+                              "residentBytes": {
+                                "type": "integer",
+                                "minimum": 0,
+                                "maximum": 9007199254740991
+                              }
+                            },
+                            "required": [
+                              "name",
+                              "threadCount",
+                              "residentBytes"
+                            ]
+                          }
+                        },
+                        "temperature": {
+                          "anyOf": [
+                            {
+                              "type": "object",
+                              "properties": {
+                                "status": {
+                                  "type": "string",
+                                  "const": "celsius"
+                                },
+                                "celsius": {
+                                  "type": "number",
+                                  "minimum": -273.15,
+                                  "maximum": 500
+                                }
+                              },
+                              "required": [
+                                "status",
+                                "celsius"
+                              ]
+                            },
+                            {
+                              "type": "object",
+                              "properties": {
+                                "status": {
+                                  "type": "string",
+                                  "const": "unavailable"
+                                }
+                              },
+                              "required": [
+                                "status"
+                              ]
+                            }
+                          ]
+                        }
+                      },
+                      "required": [
+                        "status",
+                        "loadAverage",
+                        "processCount",
+                        "topProcesses",
+                        "temperature"
+                      ]
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "status": {
+                          "type": "string",
+                          "const": "unknown"
+                        },
+                        "reason": {
+                          "type": "string",
+                          "enum": [
+                            "out-of-reach",
+                            "unsupported",
+                            "unavailable"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "status",
+                        "reason"
+                      ]
+                    }
                   ]
                 }
               },
@@ -176038,6 +176367,133 @@
               "required": [
                 "epoch",
                 "sequence",
+                "status",
+                "reason"
+              ]
+            }
+          ]
+        }
+      },
+      "inf:computer:system-stats": {
+        "effect": "read",
+        "request": {
+          "type": "array",
+          "items": false,
+          "maxItems": 0
+        },
+        "response": {
+          "oneOf": [
+            {
+              "type": "object",
+              "properties": {
+                "status": {
+                  "type": "string",
+                  "const": "sampled"
+                },
+                "loadAverage": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 65536
+                },
+                "processCount": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 4194304
+                },
+                "topProcesses": {
+                  "maxItems": 50,
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "name": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 128
+                      },
+                      "threadCount": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 65536
+                      },
+                      "cpuCores": {
+                        "type": "number",
+                        "minimum": 0
+                      },
+                      "residentBytes": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 9007199254740991
+                      }
+                    },
+                    "required": [
+                      "name",
+                      "threadCount",
+                      "residentBytes"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "temperature": {
+                  "anyOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "status": {
+                          "type": "string",
+                          "const": "celsius"
+                        },
+                        "celsius": {
+                          "type": "number",
+                          "minimum": -273.15,
+                          "maximum": 500
+                        }
+                      },
+                      "required": [
+                        "status",
+                        "celsius"
+                      ]
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "status": {
+                          "type": "string",
+                          "const": "unavailable"
+                        }
+                      },
+                      "required": [
+                        "status"
+                      ]
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "status",
+                "loadAverage",
+                "processCount",
+                "topProcesses",
+                "temperature"
+              ]
+            },
+            {
+              "type": "object",
+              "properties": {
+                "status": {
+                  "type": "string",
+                  "const": "unknown"
+                },
+                "reason": {
+                  "type": "string",
+                  "enum": [
+                    "out-of-reach",
+                    "unsupported",
+                    "unavailable"
+                  ]
+                }
+              },
+              "required": [
                 "status",
                 "reason"
               ]

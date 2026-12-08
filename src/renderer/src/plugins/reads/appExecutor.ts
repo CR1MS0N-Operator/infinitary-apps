@@ -5,7 +5,11 @@ import { wordedActivity } from "@shared/i18n/wordedActivity";
 import type { CorePushChannel } from "@shared/ipc";
 import type { PanelFeedLine } from "@shared/personal/contracts";
 import { panelQuotaSnapshot, type QuotaSnapshotView } from "@shared/quota";
-import { type ComputerResourcesView, panelComputerResources } from "@shared/resources";
+import {
+  type ComputerResourcesView,
+  type ComputerSystemStatsView,
+  panelComputerResources,
+} from "@shared/resources";
 import {
   applyTaskBoardDelta,
   type ProjectView,
@@ -32,6 +36,12 @@ const boardDeltaPushes = sharedSubscription(
 export const resourcePushes = sharedSubscription(
   (listener: (view: ComputerResourcesView) => void) =>
     window.infinitary.devices.onResources(listener),
+  (view) => view,
+);
+
+const systemStatsPushes = sharedSubscription(
+  (listener: (view: ComputerSystemStatsView) => void) =>
+    window.infinitary.devices.onSystemStats(listener),
   (view) => view,
 );
 
@@ -123,6 +133,7 @@ const PUSHES: Record<Exclude<CorePushChannel, "inf:event">, ReadApi["onPush"]> =
   // Your devices (docs/devices.md): no read names it; Settings -> Devices subscribes directly.
   "inf:devices": (_channel, listener) => window.infinitary.devices.onDevices(listener),
   "inf:computers:resources": (_channel, listener) => resourcePushes(listener),
+  "inf:computers:system-stats": (_channel, listener) => systemStatsPushes(listener),
   "inf:computers:presence": (_channel, listener) =>
     window.infinitary.devices.onDevices((list) => listener(computerPresenceOf(list))),
   "inf:devices:addresses": (_channel, listener) => window.infinitary.devices.onAddresses(listener),

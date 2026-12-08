@@ -660,6 +660,16 @@ Ordinary samples write no database row, task event, activity line or panel-store
 A memory warning on a computer writes one Activity notice and one durable first-mate wake when it begins, told once until it ends ("Running tasks’ resource use").
 These readings are observations only, never a scheduling commitment, a physical-sharing identity, or a stored placement snapshot.
 
+### System stats readings
+
+`computers.systemStats` is the read-only catalog interface for the System stats panel, served by `inf:computers:system-stats` and the same-named push, demand-leased the way `computers.resources` is: a read renews the lease, `ComputerSystemStatsFeed` (`src/core/placed/computerSystemStats.ts`) owns the one shared loop, and every finished round is pushed whole on a five-second cadence.
+Its `computers` array contains the home (`computerId: null`) and each paired work computer, as `computers.resources` lists them.
+A reading is the one-minute load average, how many processes run, the hottest few by processor use (at most 50 rows, each its short name, thread count, processor use and resident bytes), and the temperature when the system reads one unprivileged, or an explicit unknown with its reason: out of reach, unsupported or unavailable.
+Arguments, environment, file paths and usernames never cross: the schema has no field that could carry one, and an out-of-shape answer is refused rather than published.
+The home asks a work computer over the `inf:computer:system-stats` order only when its hello lists `computer-system-stats`; an older computer reads unsupported and is never sent the order.
+Until the system sampler lands, every answer is unavailable, which the schema carries as data rather than an error.
+The readings are observations only: no history, row, event or panel-store value is written.
+
 ### Running tasks’ resource use
 
 The optional `processes` observation carries the process count and each task’s processor equivalents, resident bytes and process count, plus everything else as `other`.

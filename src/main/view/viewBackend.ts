@@ -190,6 +190,7 @@ export const VIEW_PUSHES: ReadonlySet<PushChannel> = new Set<PushChannel>([
   "inf:devices:sign-in",
   "inf:computers:presence",
   "inf:computers:resources",
+  "inf:computers:system-stats",
   // Settings -> Secrets follows the first mate's Secrets (`secrets-from-a-view`); the push carries no secret.
   "inf:secrets:changed",
   // The captain's panels, drawn here from the first mate's own files.
@@ -652,6 +653,8 @@ export class ViewBackend {
         // The computers' live readings, outside the numbering.
         if (channel === "inf:computers:resources")
           options.broadcast("inf:computers:resources", payload);
+        if (channel === "inf:computers:system-stats")
+          options.broadcast("inf:computers:system-stats", payload);
         // An open card's draft another window changed, outside the numbering.
         if (channel === "inf:cards:draft") options.broadcast("inf:cards:draft", payload);
       },

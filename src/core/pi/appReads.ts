@@ -212,6 +212,7 @@ export const APP_READS = {
   },
   "update.status": fromCatalog("update.status"),
   "computers.resources": fromCatalog("computers.resources"),
+  "computers.systemStats": fromCatalog("computers.systemStats"),
   "automation.preview": overChannel(
     "The next dates a schedule would run, for a spec shaped as automation-edit's.",
     "inf:automation:preview",
