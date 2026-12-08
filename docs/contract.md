@@ -354,6 +354,11 @@ The request is read-only and open to paired views but not work connections, and 
 The push goes to a view as a `live` frame, outside the numbering, and to a phone not at all (`computer-readings-live`, `docs/connection.md`, "Live pushes").
 The published reading keeps every raw count, and a panel is handed installed memory, the memory-used figure and Mac pressure, never the raw counts.
 
+The read-only `inf:computer:system-stats` order answers one computer's load average, process count, bounded hottest-process rows and best-effort temperature, or an explicit unknown (`docs/helper.md`, "System stats readings").
+A process row carries its short name, thread count, processor use and resident bytes alone: arguments, environment, file paths and usernames never cross.
+The home asks it only of a computer whose hello lists `computer-system-stats`; until a computer's system sampler answers, the order answers unavailable.
+The `computers.systemStats` panel read, the `inf:computers:system-stats` request and its push share these observations, and the push goes to a view listing the change as a `live` frame, outside the numbering, and to every other device not at all (`docs/connection.md`, "Live pushes").
+
 ### Files
 
 The `fileOrders` list a folder on a computer that runs work, set one file aside there, read it in pieces of at most 4 MB, and let it go, for the files command (`docs/files.md`).

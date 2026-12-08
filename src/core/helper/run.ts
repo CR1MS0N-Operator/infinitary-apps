@@ -23,6 +23,8 @@ import {
   RESOURCE_ORDER,
   type ResourceMemory,
   resourceOrders,
+  SYSTEM_STATS_ORDER,
+  type SystemStatsReading,
 } from "@shared/resources";
 import { isSignInOrderChannel } from "@shared/signIns";
 import {
@@ -1256,6 +1258,12 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
       if (channel === RESOURCE_ORDER) {
         const [receipt, skip] = resourceOrders[RESOURCE_ORDER].request.parse(args);
         return resources.read(receipt ?? undefined, skip);
+      }
+      if (channel === SYSTEM_STATS_ORDER) {
+        resourceOrders[SYSTEM_STATS_ORDER].request.parse(args);
+        // The sampler lands in the next piece: until then the honest answer
+        // is unavailable, which the schema carries explicitly.
+        return { status: "unknown", reason: "unavailable" } satisfies SystemStatsReading;
       }
       if (isSignInOrderChannel(channel)) return (await signingIn()).host.answer(channel, args);
       if (isTailscaleOrderChannel(channel)) {

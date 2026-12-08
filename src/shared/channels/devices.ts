@@ -54,7 +54,7 @@ import {
   remoteLoginUpdateOptionsSchema,
 } from "../remoteLogin";
 import { repoViewSchema } from "../repos";
-import { computerResourcesSchema } from "../resources";
+import { computerResourcesSchema, computerSystemStatsSchema } from "../resources";
 import {
   deviceSignInsSchema,
   forgeHostSchema,
@@ -88,6 +88,14 @@ export const deviceChannels = {
     reach: "views",
     request: z.tuple([]),
     response: computerResourcesSchema,
+  },
+  // The load, process list and temperature a System stats panel shows (`computer-system-stats.md`).
+  "inf:computers:system-stats": {
+    effect: "read",
+    surface: "core",
+    reach: "views",
+    request: z.tuple([]),
+    response: computerSystemStatsSchema,
   },
   // Devices and pairing (docs/devices.md). A paired view asks them too, as
   // the captain at another computer (`DEVICES_FROM_A_VIEW`): the invite's
