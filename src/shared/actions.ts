@@ -33,6 +33,7 @@ import { signInHost } from "./forgeKinds";
 import type { ForgesView } from "./forges";
 import { handoverLines } from "./handoverActions";
 import * as m from "./i18n/messages.generated.ts";
+import { roleModelActions } from "./roleModelActions";
 import { englishOf, type Said, type SaidPart, said } from "./i18n/said";
 import { integrationLines, integrationsBrief, projectSignInFacts } from "./integrationActions";
 import {
@@ -1294,8 +1295,7 @@ const actionLines = {
     done: (v) =>
       `First mate model ${v.model ? `${(v.model as { provider: string; id: string }).provider}/${(v.model as { id: string }).id}` : "Auto"}`,
   },
-  "review-model": roleModelAction("review", m.settingsRoleReviewModel, "Pin the model that runs a careful review; null restores Auto. Tried before the review's own choice, and passed over, saying why, when no account here serves it."), // i18n-exempt: served only to a model, which stays English
-  "plan-model": roleModelAction("plan", m.settingsRolePlanModel, "Pin the model that plans a task the first mate sorts as an ordinary plan; null restores Auto. Tried before that task's own choice, and passed over, saying why, when no account here serves it. A plan asking for premium, escalating, naming a model, declaring an intelligence or delivering an operation keeps its own rule."), // i18n-exempt: served only to a model, which stays English
+  ...roleModelActions,
   "firstmate-account": {
     area: "intelligence",
     tier: "asked",
@@ -1695,23 +1695,6 @@ export type ActionName = keyof typeof actionLines;
 export type ActionValue<A extends ActionName> = z.input<(typeof actionLines)[A]["value"]>;
 export const ACTIONS: Record<ActionName, ActionLine> = actionLines;
 
-// One role-model line per role: both read and set the same pair of requests.
-function roleModelAction(role: "review" | "plan", row: () => string, line: string): ActionLine {
-  return {
-    area: "intelligence",
-    tier: "asked",
-    change: "inf:settings:role-model:set",
-    current: "inf:settings:role-model:get",
-    value: z.strictObject({ model: piModelRefViewSchema.nullable() }),
-    line,
-    toRequest: (v) => [role, v.model],
-    readValue: (c) => ({ model: (c as RoleModels)[role] }),
-    done: (v) => {
-      const pin = piModelRefViewSchema.nullable().parse(v.model);
-      return `${row()} ${pin ? `${pin.provider}/${pin.id}` : m.settingsReasoningAuto()}`;
-    },
-  };
-}
 export const ACTION_NAMES = Object.keys(ACTIONS) as ActionName[];
 export type ActionActor =
   | {
