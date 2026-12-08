@@ -975,39 +975,37 @@ export function describeSessionContract(harness: SessionContractHarness): void {
           expect(failures(events)).toEqual([]);
         });
 
-        // The placed harness's rolling contract has no reply where the model never answers,
-        // so, like the seat's own cap test here, the cap is proved on the seat's Antigravity test.
-        (harness.backend === "antigravity" ? it.skip : it)(
-          "stops a wake that keeps calling its tool at the crewmate's own model-turn cap, and stays steerable",
-          async () => {
-            let runs = 0;
-            world.answer("loop");
-            const session = await open(
-              crewmateOn(world, {
-                tools: [
-                  contractTool(() => {
-                    runs += 1;
-                  }),
-                ],
-              }),
-            );
-            const events = recorder(session);
-            await settled(session.prompt(QUESTION));
-            expect(runs).toBe(CREWMATE_MAX_MODEL_TURNS);
-            // One failed wake naming the cap, in each backend's words; never a cut-off.
-            expect(failures(events)).toEqual([
-              {
-                type: "turn_failed",
-                taskId: CREWMATE_TASK,
-                error: expect.stringContaining(`${CREWMATE_MAX_MODEL_TURNS}`),
-              },
-            ]);
-            expect(session.isStreaming()).toBe(false);
-            world.answer({ text: "right" });
-            await session.prompt("And now?");
-            expect(closingWords(events)).toBe("right");
-          },
-        );
+        // A crewmate's wake that never answers, on every backend: the placed harness plays the
+        // rolling contract's loop as one turn of tool calls, since its scenario has no reply
+        // for a model that never answers.
+        it("stops a wake that keeps calling its tool at the crewmate's own model-turn cap, and stays steerable", async () => {
+          let runs = 0;
+          world.answer("loop");
+          const session = await open(
+            crewmateOn(world, {
+              tools: [
+                contractTool(() => {
+                  runs += 1;
+                }),
+              ],
+            }),
+          );
+          const events = recorder(session);
+          await settled(session.prompt(QUESTION));
+          expect(runs).toBe(CREWMATE_MAX_MODEL_TURNS);
+          // One failed wake naming the cap, in each backend's words; never a cut-off.
+          expect(failures(events)).toEqual([
+            {
+              type: "turn_failed",
+              taskId: CREWMATE_TASK,
+              error: expect.stringContaining(`${CREWMATE_MAX_MODEL_TURNS}`),
+            },
+          ]);
+          expect(session.isStreaming()).toBe(false);
+          world.answer({ text: "right" });
+          await session.prompt("And now?");
+          expect(closingWords(events)).toBe("right");
+        });
 
         (harness.backend === "antigravity" ? it.skip : it)(
           "folds a steer sent while a tool runs into the running turn",

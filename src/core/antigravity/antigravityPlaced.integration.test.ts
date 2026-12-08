@@ -8,9 +8,11 @@ import {
 } from "../../../tests/helpers/placedContractWorld";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import {
+  CONTRACT_TOOL,
   type ContractWorld,
   describeSessionContract,
 } from "../../../tests/helpers/sessionContract";
+import { CREWMATE_MAX_MODEL_TURNS } from "../orchestrator/crewSession";
 import { appPathsFor } from "../paths";
 import { antigravityAvailableModels } from "./antigravityModels";
 import { createAntigravitySessionFactory } from "./session";
@@ -82,15 +84,27 @@ describeSessionContract({
         turns[asked] =
           reply === "hang"
             ? [{ wait: "cancel" }]
-            : typeof reply === "object" && "text" in reply
-              ? [{ say: reply.text }]
-              : typeof reply === "object" && "tool" in reply
-                ? [{ tool: { name: reply.tool, args: reply.args ?? {} } }, { say: reply.answer }]
-                : typeof reply === "object" && "refuse" in reply && reply.refuse === 401
-                  ? [{ signedOut: true }]
-                  : (() => {
-                      throw new Error("This reply is not part of Antigravity’s rolling contract.");
-                    })();
+            : reply === "loop"
+              ? [
+                  ...Array.from({ length: CREWMATE_MAX_MODEL_TURNS }, () => ({
+                    tool: { name: CONTRACT_TOOL, args: {} },
+                  })),
+                  // The request after the cap's last tool answer opens, and is cut; the wait keeps
+                  // the turn until the app cancels it, as the seat's own cap test does.
+                  { say: "And again." },
+                  { wait: "cancel" },
+                ]
+              : typeof reply === "object" && "text" in reply
+                ? [{ say: reply.text }]
+                : typeof reply === "object" && "tool" in reply
+                  ? [{ tool: { name: reply.tool, args: reply.args ?? {} } }, { say: reply.answer }]
+                  : typeof reply === "object" && "refuse" in reply && reply.refuse === 401
+                    ? [{ signedOut: true }]
+                    : (() => {
+                        throw new Error(
+                          "This reply is not part of Antigravity’s rolling contract.",
+                        );
+                      })();
         configure();
       },
       async reached() {
