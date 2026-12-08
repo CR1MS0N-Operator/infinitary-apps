@@ -1,3 +1,5 @@
+import { mkdirSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
 import { SQL_VIEWS, SQL_VIEWS_MAJOR, SQL_VIEWS_MINOR } from "@shared/sql";
 import { describe, expect, it } from "vitest";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
@@ -11,7 +13,9 @@ import {
   openDatabase,
   openInMemoryDatabase,
   TASK_RECORD_RETIREMENT_VERSION,
+  TASK_SESSIONS_VERSION,
 } from "./db";
+import { SettingsStore } from "./settingsStore";
 import { LEDGER_VIEWS } from "./views";
 
 /**
@@ -58,6 +62,20 @@ const PINNED: Record<(typeof SQL_VIEWS)[number], string[]> = {
     "basis",
   ],
   v_task_events_v1: ["task_id", "key", "at", "kind", "text", "feed"],
+  v_task_sessions_v1: [
+    "task_id",
+    "key",
+    "title",
+    "conversation",
+    "computer",
+    "device_id",
+    "provider",
+    "model",
+    "account_label",
+    "opened_at",
+    "last_at",
+    "began",
+  ],
   v_usage_v1: [
     "id",
     "at",
@@ -74,6 +92,17 @@ const PINNED: Record<(typeof SQL_VIEWS)[number], string[]> = {
     "cache_read",
     "cache_write",
     "cost",
+    "reasoning",
+  ],
+  v_models_v1: [
+    "provider",
+    "model",
+    "name",
+    "context_window",
+    "input_cost",
+    "output_cost",
+    "cache_read_cost",
+    "cache_write_cost",
   ],
   v_feed_v1: ["at", "kind", "text", "task_key"],
   v_quota_windows_v1: [
@@ -246,7 +275,7 @@ function migratedFixture(): AppDatabase {
 }
 
 describe("the published views", () => {
-  it("publishes exactly the nine names, each with its pinned columns", () => {
+  it("publishes exactly the twelve names, each with its pinned columns", () => {
     const db = openInMemoryDatabase();
     const views = all<{ name: string }>(
       db,
@@ -269,6 +298,123 @@ describe("the published views", () => {
         minor: SQL_VIEWS_MINOR,
       },
     ]);
+  });
+
+  it("publishes the catalog's model prices and context windows, and nothing else it holds", () => {
+    const dir = tempDir();
+    mkdirSync(join(dir, "auth"), { recursive: true });
+    writeFileSync(
+      join(dir, "auth", "custom-catalog-store.json"),
+      JSON.stringify({
+        anthropic: {
+          models: [
+            {
+              id: "m-one",
+              name: "Model One",
+              provider: "anthropic",
+              contextWindow: 200_000,
+              baseUrl: "https://private.invalid",
+              cost: { input: 3, output: 15, cacheRead: 0.3, cacheWrite: 3.75 },
+            },
+            { id: "m-two", provider: "anthropic", contextWindow: 1_000 },
+          ],
+        },
+        openai: { models: [{ id: "g-one", provider: "openai", cost: { input: 1 } }] },
+      }),
+    );
+    const db = openDatabase(dir);
+    expect(all(db, "SELECT * FROM v_models_v1 ORDER BY provider, model")).toEqual([
+      {
+        provider: "anthropic",
+        model: "m-one",
+        name: "Model One",
+        context_window: 200_000,
+        input_cost: 3,
+        output_cost: 15,
+        cache_read_cost: 0.3,
+        cache_write_cost: 3.75,
+      },
+      {
+        provider: "anthropic",
+        model: "m-two",
+        name: "m-two",
+        context_window: 1_000,
+        input_cost: null,
+        output_cost: null,
+        cache_read_cost: null,
+        cache_write_cost: null,
+      },
+      {
+        provider: "openai",
+        model: "g-one",
+        name: "g-one",
+        context_window: null,
+        input_cost: 1,
+        output_cost: null,
+        cache_read_cost: null,
+        cache_write_cost: null,
+      },
+    ]);
+    db.close();
+  });
+
+  it("publishes the crew's sessions and the first mate's current one, with no path or account id", () => {
+    const db = migratedFixture();
+    const tasks = new TaskService({
+      db,
+      repos: { get: () => undefined },
+      now: () => T0,
+      strict: true,
+    });
+    tasks.turns.setSessionFile("t-build", "/fleet/sessions/conv-build.jsonl", {
+      file: "/fleet/sessions/conv-build.jsonl",
+      computer: "this one",
+      device_id: null,
+      provider: "anthropic",
+      model: "claude-fable-5-1",
+      account_id: "acct_7f3",
+      began: "start",
+    });
+    const settings = new SettingsStore(db);
+    settings.setFirstmateModel({ provider: "opencode-go", id: "subq-savant-1.4-free" });
+    settings.setFirstmateAccount("acct_7f3");
+    settings.setFirstmateSessionFile("/fleet/sessions/firstmate.jsonl");
+    // Another backend's older pointer is not this seat's session.
+    settings.setFirstmateAntigravitySession("stale-antigravity-session");
+    const rows = all(db, "SELECT * FROM v_task_sessions_v1 ORDER BY task_id");
+    expect(rows).toEqual([
+      expect.objectContaining({
+        task_id: "firstmate",
+        key: "FIRSTMATE",
+        title: "First mate",
+        conversation: "firstmate",
+        provider: "opencode-go",
+        model: "subq-savant-1.4-free",
+        account_label: "Personal",
+        began: "firstmate",
+      }),
+      expect.objectContaining({
+        task_id: "t-build",
+        key: expect.stringMatching(/-1$/),
+        title: "Build the export",
+        conversation: "conv-build",
+        computer: "this one",
+        provider: "anthropic",
+        model: "claude-fable-5-1",
+        account_label: "Personal",
+        began: "start",
+      }),
+    ]);
+    expect(JSON.stringify(rows)).not.toContain("stale-antigravity-session");
+    expect(JSON.stringify(rows)).not.toContain("/fleet/sessions");
+    expect(JSON.stringify(rows)).not.toContain("acct_");
+    db.close();
+  });
+
+  it("still publishes the session view on a database from before task_sessions", () => {
+    const db = openDatabase(tempDir(), TASK_SESSIONS_VERSION - 1);
+    expect(() => all(db, "SELECT * FROM v_task_sessions_v1")).not.toThrow();
+    db.close();
   });
 
   it("runs every view over a database migrated from before the views existed", () => {
@@ -311,6 +457,7 @@ describe("the published views", () => {
         account_label: "Personal",
         input: 1200,
         output: 300,
+        reasoning: null,
         cost: 0.12,
       }),
       expect.objectContaining({
@@ -321,10 +468,16 @@ describe("the published views", () => {
         // An account the latest reading does not name has no label - never its id.
         account_label: null,
         cache_read: null,
+        reasoning: null,
         cost: null,
       }),
     ]);
     expect(JSON.stringify(usage)).not.toContain("acct_");
+    // The column carries the ledger's value, not only its name.
+    db.prepare("UPDATE usage_events SET reasoning = 42 WHERE task_id = 't-build'").run();
+    expect(all(db, "SELECT reasoning FROM v_usage_v1 WHERE task_id = 't-build'")).toEqual([
+      { reasoning: 42 },
+    ]);
 
     const windows = all(db, "SELECT * FROM v_quota_windows_v1");
     expect(windows).toEqual([

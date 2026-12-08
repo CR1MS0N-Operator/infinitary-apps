@@ -1,8 +1,11 @@
+import { readFileSync } from "node:fs";
 import { taskFeedKind } from "@shared/feed";
+import { backendForProvider } from "@shared/providers";
 import { type SQL_VIEWS, SQL_VIEWS_MAJOR, SQL_VIEWS_MINOR } from "@shared/sql";
 import { taskFeedLine } from "../tasks/taskFeed";
 import type { TaskEvent } from "./taskEventStore";
 import type { TaskRecord } from "./taskRecords";
+import { conversationOf } from "./taskSessionStore";
 
 /**
  * The published views of the app's record (plugin data surface, Phase B;
@@ -81,6 +84,20 @@ const MODE_FROM_EVIDENCE =
   "(SELECT COALESCE(x.mode, json_extract(x.evidence_json, '$.mode')) FROM task_delivery_evidence x WHERE x.task_id = t.id)";
 const MODE_FROM_COLUMN = "json_extract(t.delivery_json, '$.mode')";
 const PLACEMENT_TASK = "/* placement task */";
+
+/**
+ * `v_task_sessions_v1`'s recorded conversations, written in place of this
+ * marker when the views are made: the session table, or, on a database
+ * migrating through the versions before it, an empty shape so the view still
+ * publishes its columns.
+ */
+const SESSION_SOURCE = "/* session source */";
+// i18n-exempt: SQL table reference and column shape, never shown to a person.
+const SESSION_ROWS = "task_sessions s";
+// i18n-exempt: SQL column shape, never shown to a person.
+const SESSION_ROWS_BEFORE_TABLE = `(SELECT NULL AS task_id, NULL AS conversation,
+  NULL AS computer, NULL AS device_id, NULL AS provider, NULL AS model,
+  NULL AS account_id, NULL AS opened_at, NULL AS last_at, NULL AS began WHERE 0) s`;
 
 /**
  * A repository's rigor as new tasks take it, written in place of this marker
@@ -205,6 +222,72 @@ JOIN tasks t ON t.id = e.task_id
 WHERE e.kind <> 'decided'`,
   },
   {
+    // The sessions recorded for the crew, one row per conversation, and the
+    // first mate's current session beside them from the pointers its seat
+    // keeps in settings (one backend is bound at a time). An account is named
+    // by its label, never its id, and no transcript path is published.
+    name: "v_task_sessions_v1",
+    columns: [
+      "task_id",
+      "key",
+      "title",
+      "conversation",
+      "computer",
+      "device_id",
+      "provider",
+      "model",
+      "account_label",
+      "opened_at",
+      "last_at",
+      "began",
+    ],
+    // i18n-exempt: SQL read by a machine, never shown to a person.
+    select: `WITH labels AS MATERIALIZED (
+  SELECT json_extract(p.value, '$.accountId') AS account_id,
+         MAX(json_extract(p.value, '$.accountLabel')) AS label
+  FROM quota_snapshots q, json_each(q.json, '$.providers') p
+  WHERE q.id = ${LATEST_SNAPSHOT} AND json_extract(p.value, '$.accountId') IS NOT NULL
+  GROUP BY json_extract(p.value, '$.accountId')
+)
+SELECT
+  s.task_id AS task_id,
+  t.key AS key,
+  t.title AS title,
+  s.conversation AS conversation,
+  s.computer AS computer,
+  s.device_id AS device_id,
+  s.provider AS provider,
+  s.model AS model,
+  l.label AS account_label,
+  s.opened_at AS opened_at,
+  s.last_at AS last_at,
+  s.began AS began
+FROM ${SESSION_SOURCE}
+LEFT JOIN tasks t ON t.id = s.task_id
+LEFT JOIN labels l ON l.account_id = s.account_id
+UNION ALL
+SELECT
+  '${FIRSTMATE_TASK_ID}' AS task_id,
+  'FIRSTMATE' AS key,
+  'First mate' AS title,
+  json_extract(f.value, '$.conversation') AS conversation,
+  NULL AS computer,
+  NULL AS device_id,
+  json_extract(f.value, '$.provider') AS provider,
+  json_extract(f.value, '$.model') AS model,
+  l.label AS account_label,
+  NULL AS opened_at,
+  NULL AS last_at,
+  'firstmate' AS began
+FROM json_each(fm_firstmate_sessions(
+  (SELECT value FROM settings WHERE key = 'firstmate-session-file'),
+  (SELECT value FROM settings WHERE key = 'firstmate-claude-session'),
+  (SELECT value FROM settings WHERE key = 'firstmate-antigravity-session'),
+  (SELECT value FROM settings WHERE key = 'firstmate-model')
+)) f
+LEFT JOIN labels l ON l.account_id = json_extract((SELECT value FROM settings WHERE key = 'firstmate-account'), '$')`,
+  },
+  {
     // One row per model request on Pi, per turn and served model on Claude
     // (per turn alone before migration 66), as the ledger recorded it. A
     // cost the session could not price is null, where an older row may
@@ -229,6 +312,7 @@ WHERE e.kind <> 'decided'`,
       "cache_read",
       "cache_write",
       "cost",
+      "reasoning",
     ],
     select: `WITH labels AS MATERIALIZED (
   SELECT json_extract(p.value, '$.accountId') AS account_id,
@@ -252,10 +336,38 @@ SELECT
   u.output AS output,
   u.cache_read AS cache_read,
   u.cache_write AS cache_write,
-  u.cost AS cost
+  u.cost AS cost,
+  u.reasoning AS reasoning
 FROM usage_events u
 LEFT JOIN tasks t ON t.id = u.task_id
 LEFT JOIN labels l ON l.account_id = u.account_id`,
+  },
+  {
+    // Every model the catalog on this computer knows, with the per-million-token
+    // prices and the context window the captain's catalog file states. A field
+    // the file leaves out is null, never zero.
+    name: "v_models_v1",
+    columns: [
+      "provider",
+      "model",
+      "name",
+      "context_window",
+      "input_cost",
+      "output_cost",
+      "cache_read_cost",
+      "cache_write_cost",
+    ],
+    // i18n-exempt: SQL read by a machine, never shown to a person.
+    select: `SELECT
+  json_extract(m.value, '$.provider') AS provider,
+  json_extract(m.value, '$.id') AS model,
+  json_extract(m.value, '$.name') AS name,
+  json_extract(m.value, '$.context_window') AS context_window,
+  json_extract(m.value, '$.input_cost') AS input_cost,
+  json_extract(m.value, '$.output_cost') AS output_cost,
+  json_extract(m.value, '$.cache_read_cost') AS cache_read_cost,
+  json_extract(m.value, '$.cache_write_cost') AS cache_write_cost
+FROM json_each(fm_model_catalog()) m`,
   },
   {
     // What `feed.recent` renders: the feed-worthy timeline rows, authored
@@ -399,13 +511,24 @@ function asText(value: unknown): string {
   return typeof value === "string" ? value : "";
 }
 
+export type ViewFunctionsOptions = {
+  /** Where this computer's fetched model catalog is kept; absent publishes no models. */
+  modelCatalogPath?: string;
+};
+
 /**
  * `fm_feed_text` and `fm_feed_kind`: the feed line and its tone for one
  * feed-worthy timeline row, authored by `taskFeedLine` exactly as the feed
- * read authors it. Registered on the core's connection and on the query
- * process's, because a view is only as readable as its functions.
+ * read authors it. `fm_model_catalog` is the captain's fetched catalog file as
+ * the few public fields a view may carry, and `fm_firstmate_sessions` is the
+ * first mate's current session from its seat's saved pointers. Registered on
+ * the core's connection and on the query process's, because a view is only as
+ * readable as its functions.
  */
-export function registerViewFunctions(db: ViewConnection): void {
+export function registerViewFunctions(
+  db: ViewConnection,
+  options: ViewFunctionsOptions = {},
+): void {
   db.function(
     "fm_feed_text",
     { deterministic: true },
@@ -432,6 +555,112 @@ export function registerViewFunctions(db: ViewConnection): void {
       typeof status === "string" && status.trim() ? status : undefined,
     );
   });
+  db.function("fm_model_catalog", { deterministic: false }, () =>
+    modelCatalogJson(options.modelCatalogPath),
+  );
+  db.function(
+    "fm_firstmate_sessions",
+    { deterministic: true },
+    (file: unknown, claude: unknown, antigravity: unknown, model: unknown) =>
+      firstmateSessionsJson(file, claude, antigravity, model),
+  );
+}
+
+function asNumber(value: unknown): number | null {
+  return typeof value === "number" && Number.isFinite(value) ? value : null;
+}
+
+/**
+ * The catalog file's models as JSON for `json_each`, holding only what a view
+ * publishes: identity, context window and per-million prices. Anything else
+ * the file carries - addresses, compatibility flags - never leaves this
+ * function, and an unreadable file is no models, never an error in a query.
+ */
+function modelCatalogJson(path: string | undefined): string | null {
+  if (!path) return null;
+  let catalog: unknown;
+  try {
+    catalog = JSON.parse(readFileSync(path, "utf8"));
+  } catch {
+    return null;
+  }
+  if (!catalog || typeof catalog !== "object" || Array.isArray(catalog)) return null;
+  const models: Record<string, unknown>[] = [];
+  for (const entry of Object.values(catalog)) {
+    const list = (entry as { models?: unknown } | null)?.models;
+    if (!Array.isArray(list)) continue;
+    for (const raw of list) {
+      if (!raw || typeof raw !== "object") continue;
+      const model = raw as Record<string, unknown>;
+      const provider = asText(model.provider);
+      const id = asText(model.id);
+      if (!provider || !id) continue;
+      const cost = (model.cost ?? {}) as Record<string, unknown>;
+      models.push({
+        provider,
+        id,
+        name: asText(model.name) || id,
+        context_window: asNumber(model.contextWindow),
+        input_cost: asNumber(cost.input),
+        output_cost: asNumber(cost.output),
+        cache_read_cost: asNumber(cost.cacheRead),
+        cache_write_cost: asNumber(cost.cacheWrite),
+      });
+    }
+  }
+  return JSON.stringify(models);
+}
+
+/** A settings value is JSON text; a string setting is its quoted string. */
+function settingString(value: unknown): string | null {
+  if (typeof value !== "string" || !value) return null;
+  try {
+    const parsed: unknown = JSON.parse(value);
+    return typeof parsed === "string" && parsed ? parsed : null;
+  } catch {
+    return null;
+  }
+}
+
+function settingModel(value: unknown): { provider: string; id: string } | null {
+  if (typeof value !== "string" || !value) return null;
+  try {
+    const parsed: unknown = JSON.parse(value);
+    if (!parsed || typeof parsed !== "object") return null;
+    const { provider, id } = parsed as Record<string, unknown>;
+    return typeof provider === "string" && typeof id === "string" ? { provider, id } : null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * The first mate's current session as one JSON row. Each backend keeps its own
+ * resume pointer, and only the backend the seat's model binds is current, so
+ * the others stay dormant rather than posing as sessions of this model.
+ */
+function firstmateSessionsJson(
+  file: unknown,
+  claude: unknown,
+  antigravity: unknown,
+  model: unknown,
+): string | null {
+  const ref = settingModel(model);
+  const backend = ref ? backendForProvider(ref.provider) : "pi";
+  const pointer =
+    backend === "claude"
+      ? settingString(claude)
+      : backend === "antigravity"
+        ? settingString(antigravity)
+        : settingString(file);
+  if (!pointer) return null;
+  return JSON.stringify([
+    {
+      conversation: conversationOf(pointer),
+      provider: ref?.provider ?? null,
+      model: ref?.id ?? null,
+    },
+  ]);
 }
 
 const VIEW_NAME_GLOB = "v_*_v[0-9]*";
@@ -533,6 +762,10 @@ function publishedViews(db: SchemaReader): PublishedView[] {
       .replace(PLACEMENT_TABLE, executing ? "task_execution" : "tasks")
       .replace(PLACEMENT_TASK, executing ? "task_id" : "id")
       .replace(REPO_RIGOR, hasColumn(db, "repos", "file_settings_json") ? RIGOR_WITH_FILE : "rigor")
+      .replace(
+        SESSION_SOURCE,
+        hasTable(db, "task_sessions") ? SESSION_ROWS : SESSION_ROWS_BEFORE_TABLE,
+      )
       .replaceAll(DELIVERY_MODE, mode),
   }));
 }

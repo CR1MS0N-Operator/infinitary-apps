@@ -1,3 +1,4 @@
+import { dirname, join } from "node:path";
 import { constants, DatabaseSync, type StatementSync } from "node:sqlite";
 import type { SqlAnswer, SqlParam, SqlRefusal, SqlValue } from "@shared/personal/contracts";
 import { isPublishedView, SQL_LIMITS, type SqlRequest, sqlRefusal } from "@shared/sql";
@@ -75,7 +76,9 @@ export class SqlEngine {
       defensive: true,
     });
     this.db.exec("PRAGMA query_only = ON");
-    registerViewFunctions(this.db);
+    registerViewFunctions(this.db, {
+      modelCatalogPath: join(dirname(path), "auth", "custom-catalog-store.json"),
+    });
     this.db.setAuthorizer((action, table) => {
       if (this.internal) return constants.SQLITE_OK;
       if (!READ_ACTIONS.has(action)) {

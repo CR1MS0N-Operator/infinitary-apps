@@ -42,9 +42,11 @@ Name the columns you use - never `SELECT *` into a fixed shape.
 
 | View | One row per | Columns |
 |---|---|---|
-| `v_usage_v1` | model request (Pi) or turn (Claude) | id, at, task_id, key, title, status, activity, provider, model, account_label, input, output, cache_read, cache_write, cost |
+| `v_usage_v1` | model request (Pi) or turn (Claude) | id, at, task_id, key, title, status, activity, provider, model, account_label, input, output, cache_read, cache_write, cost, reasoning |
 | `v_tasks_v1` | task | task_id, key, project_key, parent_id, kind, status, activity, closed_reason, title, goal, priority, repo_name, branch, assignee, model, provider, tier, deliverable, rigor, delivery, created_at, updated_at, started_at, closed_at |
 | `v_task_events_v1` | line on a task's timeline | task_id, key, at, kind, text, feed |
+| `v_task_sessions_v1` | recorded conversation, and the first mate's current one | task_id, key, title, conversation, computer, device_id, provider, model, account_label, opened_at, last_at, began |
+| `v_models_v1` | model the catalog knows | provider, model, name, context_window, input_cost, output_cost, cache_read_cost, cache_write_cost |
 | `v_feed_v1` | line of the activity feed | at, kind, text, task_key |
 | `v_quota_windows_v1` | window of an account's plan | provider, account_label, plan, status, stale, measured_at, window_id, label, percent_remaining, pace, resets_at |
 | `v_routing_v1` | model the app chose for a task | at, task_id, key, provider, model, bucket, served, rule |
@@ -52,7 +54,7 @@ Name the columns you use - never `SELECT *` into a fixed shape.
 | `v_repos_v1` | managed project on disk | id, name, kind, delivery, autonomy, rigor |
 | `v_version_v1` | (one row) | version, major, minor |
 
-Times are milliseconds since the epoch. A query sees nothing else: no table,
+Times are milliseconds since the epoch. A model's `context_window` is tokens and its costs are dollars per million tokens, as the catalog states them. A query sees nothing else: no table,
 no other view, no write. One statement runs; at most 2,000 rows and 256 KB
 come back, and `truncated` says when the host cut it; a statement still
 running after 250 ms is stopped.

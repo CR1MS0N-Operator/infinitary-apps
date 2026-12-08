@@ -113,6 +113,14 @@ export const TASK_RECORD_RETIREMENT_VERSION = MIGRATIONS.indexOf(migrateTaskReco
 /** The migration that added when a task was pinned (INF-3127 piece 1). */
 export const TASK_PIN_VERSION = MIGRATIONS.indexOf(addTaskPin) + 1;
 
+/** The migration that added the conversation associations (`task_sessions`). */
+// i18n-exempt: SQL text matched in a migration, not words a person reads.
+export const TASK_SESSIONS_VERSION =
+  MIGRATIONS.findIndex(
+    (migration) =>
+      typeof migration === "string" && migration.includes("CREATE TABLE task_sessions"),
+  ) + 1;
+
 /** The migration that moved saved release waits, holds and moments to tags (INF-7716 Part 3). */
 export const RELEASE_WAITS_TO_TAGS_VERSION = MIGRATIONS.indexOf(moveReleaseWaitsToTags) + 1;
 
@@ -214,7 +222,9 @@ export function openCheckedDatabase(
   // them through the small default cache. Negative units are KiB (32 MiB),
   // an advisory cache target, not a preallocation or a bound on the database.
   db.pragma("cache_size = -32768");
-  registerViewFunctions(db);
+  registerViewFunctions(db, {
+    modelCatalogPath: join(userDataDir, "auth", "custom-catalog-store.json"),
+  });
   registerTaskSearch(db);
   migrate(db, throughVersion, options?.deferQueryIndexes === true);
   // A home that already moved still names the older folder on a task held

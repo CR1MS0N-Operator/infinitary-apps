@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "published-model-session-views",
+      "reason": "Additive data-surface work for panels: two published views and one column on an existing one, with no screen of its own. Panel authors read them through the documented SQL surface, and no existing view changes name or meaning."
+    }
+  ]
+}
