@@ -209,6 +209,14 @@ describe("FirstmateFleet", () => {
     expect(record.ownerOf("p-d")).toBe(LEAD_FIRSTMATE);
   });
 
+  it("refuses a branch that names no project, and changes nothing", () => {
+    expect(fleet.open([])).toEqual({
+      refused:
+        "A branch hands over the projects it takes, and none of those named is a project. Nothing changed.",
+    });
+    expect(record.seats()).toEqual(["1"]);
+  });
+
   it("moves a retiring branch's waiting row to the lead, pending again", () => {
     fleet.open(["p-a"]);
     inbox.enqueueWake(
