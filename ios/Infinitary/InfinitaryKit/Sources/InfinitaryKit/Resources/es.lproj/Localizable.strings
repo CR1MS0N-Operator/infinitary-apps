@@ -2430,6 +2430,7 @@
 "panelMoveNotAsked" = "Solo tu propio clic o tecla en este panel mueve una tarea. No se escribió nada.";
 "panelRailFolded" = "Paneles plegados por falta de espacio";
 "panelRailMore" = "%1$@ más";
+"panelReadsSessions" = "las conversaciones de cada tarea y a qué tarea pertenece una parte";
 "panelReadsSettings" = "tu apariencia, tu música y algunos ajustes más";
 "panelRemoveBuilding" = "%1$@ está construyendo %2$@. Quítalo cuando termine el turno de esa tarea.";
 "panelRemoveBuildingCrew" = "Un tripulante está construyendo %1$@. Quítalo cuando termine ese turno.";

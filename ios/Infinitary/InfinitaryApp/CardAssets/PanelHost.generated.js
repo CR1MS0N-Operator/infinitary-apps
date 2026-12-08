@@ -6580,7 +6580,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "v_routing_v1",
     "v_placements_v1",
     "v_projects_v1",
-    "v_repos_v1"
+    "v_repos_v1",
+    "v_sessions_v1"
   ];
   const SQL_VIEW_NAME_PATTERN = /^v_[a-z][a-z0-9_]*_v[1-9][0-9]*$/;
   const sqlViewNameSchema = string().regex(SQL_VIEW_NAME_PATTERN, {
@@ -70366,6 +70367,35 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `${count}‮ more‬`;
     }
     return `${count} more`;
+  }
+  function panelReadsSessions() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `محادثات كل مهمة، والمهمة التي ينتمي إليها كل جزء`;
+      case "de":
+        return `die Unterhaltungen jeder Aufgabe und zu welcher Aufgabe ein Teil gehört`;
+      case "es":
+        return `las conversaciones de cada tarea y a qué tarea pertenece una parte`;
+      case "fr":
+        return `les conversations de chaque tâche et la tâche dont chaque partie dépend`;
+      case "ja":
+        return `各タスクの会話と、パートが属するタスク`;
+      case "ko":
+        return `각 작업의 대화와 파트가 속한 작업`;
+      case "pt-BR":
+        return `as conversas de cada tarefa e a que tarefa uma parte pertence`;
+      case "vi":
+        return `các cuộc trò chuyện của mỗi tác vụ, và tác vụ mà mỗi phần thuộc về`;
+      case "zh-Hans":
+        return `每项任务的对话，以及每个部分属于哪项任务`;
+      case "zh-Hant":
+        return `每項任務的對話，以及每個部分屬於哪項任務`;
+      case "en-XA":
+        return `[éáçĥ ţášķ'š çöñṽéŕšáţîöñš, áñð ŵĥîçĥ ţášķ á þáŕţ ƀéļöñĝš ţö ~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮each task's conversations, and which task a part belongs to‬`;
+    }
+    return `each task's conversations, and which task a part belongs to`;
   }
   function panelReadsSettings() {
     switch (currentLanguage()) {
@@ -167340,6 +167370,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     panelMoveNotAsked,
     panelRailFolded,
     panelRailMore,
+    panelReadsSessions,
     panelReadsSettings,
     panelRemoveBuilding,
     panelRemoveBuildingCrew,
@@ -172377,6 +172408,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "panelMoveNotAsked": [],
     "panelRailFolded": [],
     "panelRailMore": ["count"],
+    "panelReadsSessions": [],
     "panelReadsSettings": [],
     "panelRemoveBuilding": ["task", "title"],
     "panelRemoveBuildingCrew": ["title"],
