@@ -2176,8 +2176,13 @@
 "modelChoiceReviewAway" = "La revisión fue a un proveedor distinto del de quien construyó el cambio, dejando de lado %1$@, que tenía más asignación de sobra.";
 "modelChoiceReviewKept" = "A %2$@, el modelo del otro proveedor en este nivel, le quedaba un %1$@%% o menos, así que la revisión se quedó en el proveedor de quien construyó el cambio.";
 "modelChoiceReviewKeptCredits" = "%1$@, el modelo del otro proveedor en este nivel, había agotado su asignación y habría gastado créditos, así que la revisión se quedó en el proveedor de quien construyó el cambio.";
+"modelReasonPinMoved" = "la tarea se movió fuera de su proveedor";
+"modelReasonPinProject" = "puede que el proyecto de esta tarea no lo permita";
+"modelReasonPinUnserved" = "ninguna sesión iniciada lo ofrece";
+"modelReasonPlanPinPassed" = "El modelo de planificación que fijaste no pudo tomarla: %1$@";
 "modelReasonReviewKept" = "Revisando %1$@ en el proveedor de quien construyó el cambio";
 "modelReasonReviewKeptUnnamed" = "Revisando en el proveedor de quien construyó el cambio";
+"modelReasonReviewPinPassed" = "El modelo de revisión que fijaste no pudo tomarla: %1$@";
 "noticeAskInProject" = "%1$@ · %2$@";
 "noticeReadyToMerge" = "Listo para fusionar";
 "noticeReply" = "Respuesta";
@@ -4835,6 +4840,13 @@
 "settingsReasoningSaveFailed" = "No se pudo guardar el razonamiento. Se sigue mostrando tu elección anterior. Inténtalo de nuevo.";
 "settingsReasoningSavedUnavailable" = "%1$@ · guardado, no disponible";
 "settingsReasoningUnavailable" = "Opciones de razonamiento no disponibles";
+"settingsRoleModelPinFailed" = "No se pudo fijar ese modelo. Inténtalo de nuevo.";
+"settingsRoleModelPinFailedPrefix" = "No se pudo fijar ese modelo: ";
+"settingsRoleModelStranded" = "%1$@: ninguna sesión iniciada lo ofrece aquí";
+"settingsRolePlanModel" = "Modelo de planificación";
+"settingsRolePlanModelDescription" = "El modelo que planifica una tarea que tu primer oficial clasifica como plan. Automático elige por ti.";
+"settingsRoleReviewModel" = "Modelo de revisión";
+"settingsRoleReviewModelDescription" = "El modelo que revisa tu trabajo cuando se hace una revisión. Automático elige por ti; un modelo fijado que ninguna sesión iniciada ofrece aquí se descarta.";
 "settingsRunbookArchitectureDescription" = "Traza un mapa de las partes, los vínculos y las máquinas de estados de un proyecto, y ve qué mueve un cambio en ese mapa. Experimental.";
 "settingsRunbookArchitectureName" = "Arquitectura avanzada";
 "settingsRunbookBatchesDescription" = "Fusiona tus cambios aprobados juntos en una sola solicitud de incorporación de cambios por lotes, para que sus comprobaciones se ejecuten una vez. Actívalo para elegirlo en un proyecto.";

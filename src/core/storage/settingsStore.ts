@@ -66,6 +66,8 @@ import {
   themeSchema,
 } from "@shared/preferences";
 import {
+  type ModelRole,
+  modelRoleSchema,
   type PiModelRefView,
   piModelRefViewSchema,
   type RoutingSettings,
@@ -86,6 +88,15 @@ import { type SeatDigestEntry, seatDigestEntrySchema } from "../orchestrator/sea
 import type { AppDatabase } from "./db";
 
 const personalSeenSchema = z.object({ version: z.string(), since: z.number() });
+
+/**
+ * Where each role's pinned model is saved: one key per role, beside
+ * `firstmate-model`, so a write of one role never touches the other.
+ */
+const ROLE_MODEL_SETTING: Record<ModelRole, string> = {
+  review: "review-model",
+  plan: "plan-model",
+};
 
 const dockSchema = z.object({ showInDock: z.boolean() });
 
@@ -955,6 +966,32 @@ export class SettingsStore {
 
   setFirstmateModel(model: PiModelRefView | null): void {
     this.set("firstmate-model", model);
+  }
+
+  /**
+   * The model the captain pinned for one role - the review's or the plan's
+   * (docs/routing.md, "A pinned review or plan model"). Null means that role
+   * routes the way it always has. A saved model no sign-in serves here is
+   * kept as written and passed over when routing runs, which says so.
+   */
+  getRoleModel(role: ModelRole): PiModelRefView | null {
+    const key = ROLE_MODEL_SETTING[role];
+    return this.projected(key, () => {
+      const parsed = piModelRefViewSchema.safeParse(this.get(key));
+      return parsed.success ? parsed.data : null;
+    });
+  }
+
+  setRoleModel(role: ModelRole, model: PiModelRefView | null): void {
+    this.set(ROLE_MODEL_SETTING[role], model);
+  }
+
+  /** Both role pins, the roles' way round, for a record that reads them together. */
+  getRoleModels(): PiModelRefView[] {
+    return modelRoleSchema.options.flatMap((role) => {
+      const model = this.getRoleModel(role);
+      return model ? [model] : [];
+    });
   }
 
   /** Persist the model and its provider-compatible account as one attachment choice. */

@@ -2176,8 +2176,13 @@
 "modelChoiceReviewAway" = "Das Review ging an einen anderen Anbieter als den des Erstellers; %1$@ wurde übergangen, obwohl es mehr Kontingent übrig hatte.";
 "modelChoiceReviewKept" = "%2$@, das Modell des anderen Anbieters auf dieser Stufe, hatte noch %1$@ %% oder weniger, deshalb blieb das Review beim Anbieter des Erstellers.";
 "modelChoiceReviewKeptCredits" = "%1$@, das Modell des anderen Anbieters auf dieser Stufe, hatte sein Kontingent aufgebraucht und hätte Guthaben verbraucht, deshalb blieb das Review beim Anbieter des Erstellers.";
+"modelReasonPinMoved" = "die Aufgabe ist von seinem Anbieter weggezogen";
+"modelReasonPinProject" = "das Projekt dieser Aufgabe erlaubt es womöglich nicht";
+"modelReasonPinUnserved" = "keine Anmeldung bietet es an";
+"modelReasonPlanPinPassed" = "Das Plan-Modell, das du festgelegt hast, konnte sie nicht übernehmen: %1$@";
 "modelReasonReviewKept" = "Review von %1$@ beim Anbieter des Erstellers";
 "modelReasonReviewKeptUnnamed" = "Review beim Anbieter des Erstellers";
+"modelReasonReviewPinPassed" = "Das Review-Modell, das du festgelegt hast, konnte sie nicht übernehmen: %1$@";
 "noticeAskInProject" = "%1$@ · %2$@";
 "noticeReadyToMerge" = "Bereit zum Zusammenführen";
 "noticeReply" = "Antwort";
@@ -4835,6 +4840,13 @@
 "settingsReasoningSaveFailed" = "Der Denkaufwand konnte nicht gespeichert werden. Deine vorherige Wahl wird weiter angezeigt. Versuch es noch einmal.";
 "settingsReasoningSavedUnavailable" = "%1$@ · gespeichert, nicht verfügbar";
 "settingsReasoningUnavailable" = "Denkaufwand-Optionen nicht verfügbar";
+"settingsRoleModelPinFailed" = "Das Modell konnte nicht angeheftet werden. Bitte versuch es noch einmal.";
+"settingsRoleModelPinFailedPrefix" = "Das Modell konnte nicht angeheftet werden: ";
+"settingsRoleModelStranded" = "%1$@ – kein Abo hier bietet es an";
+"settingsRolePlanModel" = "Modell für Pläne";
+"settingsRolePlanModelDescription" = "Das Modell, das eine Aufgabe plant, die dein erster Offizier als Plan einordnet. Automatisch wählt für dich.";
+"settingsRoleReviewModel" = "Modell für Reviews";
+"settingsRoleReviewModelDescription" = "Das Modell, das deine Arbeit prüft, wenn ein Review läuft. Automatisch wählt für dich; ein angeheftetes Modell, das kein Abo hier anbietet, wird übergangen.";
 "settingsRunbookArchitectureDescription" = "Bilde Teile, Verbindungen und Zustandsautomaten eines Projekts als Karte ab und sieh, was eine Änderung auf dieser Karte bewegt. Experimentell.";
 "settingsRunbookArchitectureName" = "Erweiterte Architektur";
 "settingsRunbookBatchesDescription" = "Merge deine freigegebenen Änderungen zusammen als einen gebündelten Pull Request, damit ihre Prüfungen einmal laufen. Schalte es ein, um es für ein Projekt zu wählen.";

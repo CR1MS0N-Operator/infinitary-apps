@@ -134,9 +134,11 @@ import type {
 import type { PrivateSiteChange, PrivateSitesView } from "./privateSites";
 import type { AuthNotice, AuthPromptView, ProviderView } from "./providers";
 import type {
+  ModelRole,
   ModelsCatalogView,
   PiModelRefView,
   QuotaSnapshotView,
+  RoleModels,
   RoutingSettings,
 } from "./quota";
 import type { ReadArgs, ReadGrant, ReadName, ReadResult } from "./reads";
@@ -958,6 +960,9 @@ export type FirstmateApi = {
     setRouting: (settings: RoutingSettings) => Promise<RoutingSettings>;
     getFirstmateModel: () => Promise<PiModelRefView | null>;
     setFirstmateModel: (model: PiModelRefView | null) => Promise<PiModelRefView | null>;
+    /** The model pinned for each role - the review's and the plan's (docs/routing.md). */
+    getRoleModels: () => Promise<RoleModels>;
+    setRoleModel: (role: ModelRole, model: PiModelRefView | null) => Promise<PiModelRefView | null>;
     getFirstmateAccount: () => Promise<string | null>;
     setFirstmateAccount: (accountId: string | null) => Promise<string | null>;
     /**

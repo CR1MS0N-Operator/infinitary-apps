@@ -2176,8 +2176,13 @@
 "modelChoiceReviewAway" = "審查交給了建置者以外的供應商，沒有選 %1$@，儘管它剩餘的額度更多。";
 "modelChoiceReviewKept" = "%2$@ 是這個等級上另一家供應商的模型，剩餘額度只有 %1$@%% 或更少，所以審查留在建置者的供應商。";
 "modelChoiceReviewKeptCredits" = "%1$@ 是這個等級上另一家供應商的模型，額度已用完，會使用點數，所以審查留在建置者的供應商。";
+"modelReasonPinMoved" = "任務已離開它的提供方";
+"modelReasonPinProject" = "這個任務的專案可能不允許使用它";
+"modelReasonPinUnserved" = "沒有登入能提供它";
+"modelReasonPlanPinPassed" = "你固定的計畫模型沒能接手這個任務：%1$@";
 "modelReasonReviewKept" = "在建置者的供應商上審查 %1$@";
 "modelReasonReviewKeptUnnamed" = "在建置者的供應商上審查";
+"modelReasonReviewPinPassed" = "你固定的審查模型沒能接手這個任務：%1$@";
 "noticeAskInProject" = "%1$@ · %2$@";
 "noticeReadyToMerge" = "可以合併";
 "noticeReply" = "回覆";
@@ -4835,6 +4840,13 @@
 "settingsReasoningSaveFailed" = "無法儲存推理設定。仍顯示你先前的選擇。請再試一次。";
 "settingsReasoningSavedUnavailable" = "%1$@ · 已儲存，無法使用";
 "settingsReasoningUnavailable" = "無法使用推理選項";
+"settingsRoleModelPinFailed" = "無法固定該模型。請再試一次。";
+"settingsRoleModelPinFailedPrefix" = "無法固定該模型：";
+"settingsRoleModelStranded" = "%1$@：這裡沒有登入提供它";
+"settingsRolePlanModel" = "計畫模型";
+"settingsRolePlanModelDescription" = "為你大副歸為計畫的任務做計畫的模型。自動會替你選擇。";
+"settingsRoleReviewModel" = "審查模型";
+"settingsRoleReviewModelDescription" = "執行審查時審查你工作的模型。自動會替你選擇；這裡沒有登入提供的已固定模型會被略過。";
 "settingsRunbookArchitectureDescription" = "繪製專案的元件、連結和狀態機，並查看一次變更在這張圖上移動了什麼。實驗性。";
 "settingsRunbookArchitectureName" = "進階架構";
 "settingsRunbookBatchesDescription" = "把你核准的變更合在一個批次 pull request 裡一起合併，這樣它們的檢查只執行一次。開啟後可以為專案選擇它。";

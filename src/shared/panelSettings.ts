@@ -131,6 +131,8 @@ export const PANEL_SETTINGS: Record<ActionName, PanelSetting> = {
   "ambient-own-style": { unreadable: "own" },
   "own-theme": { unreadable: "own" },
   "firstmate-model": { unreadable: "unchecked" },
+  "review-model": { unreadable: "unchecked" },
+  "plan-model": { unreadable: "unchecked" },
   "firstmate-account": { unreadable: "names" },
   "crew-slots": { unreadable: "unchecked" },
   "crew-cap": { unreadable: "unchecked" },

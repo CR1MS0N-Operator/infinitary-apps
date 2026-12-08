@@ -2176,8 +2176,13 @@
 "modelChoiceReviewAway" = "A revisão foi para um provedor diferente do de quem construiu a mudança, deixando de lado %1$@, que tinha mais franquia sobrando.";
 "modelChoiceReviewKept" = "%2$@, o modelo do outro provedor neste nível, tinha %1$@%% ou menos restante, então a revisão ficou no provedor de quem construiu a mudança.";
 "modelChoiceReviewKeptCredits" = "%1$@, o modelo do outro provedor neste nível, tinha esgotado a franquia e gastaria créditos, então a revisão ficou no provedor de quem construiu a mudança.";
+"modelReasonPinMoved" = "a tarefa saiu do provedor dele";
+"modelReasonPinProject" = "o projeto desta tarefa pode não permiti-lo";
+"modelReasonPinUnserved" = "nenhuma sessão iniciada o oferece";
+"modelReasonPlanPinPassed" = "O modelo de plano que você fixou não pôde assumi-la: %1$@";
 "modelReasonReviewKept" = "Revisando %1$@ no provedor de quem construiu a mudança";
 "modelReasonReviewKeptUnnamed" = "Revisando no provedor de quem construiu a mudança";
+"modelReasonReviewPinPassed" = "O modelo de revisão que você fixou não pôde assumi-la: %1$@";
 "noticeAskInProject" = "%1$@ · %2$@";
 "noticeReadyToMerge" = "Pronto para mesclar";
 "noticeReply" = "Resposta";
@@ -4835,6 +4840,13 @@
 "settingsReasoningSaveFailed" = "Não foi possível salvar o raciocínio. Sua escolha anterior continua aparecendo. Tente de novo.";
 "settingsReasoningSavedUnavailable" = "%1$@ · salvo, indisponível";
 "settingsReasoningUnavailable" = "Opções de raciocínio indisponíveis";
+"settingsRoleModelPinFailed" = "Não foi possível fixar esse modelo. Tente de novo.";
+"settingsRoleModelPinFailedPrefix" = "Não foi possível fixar esse modelo: ";
+"settingsRoleModelStranded" = "%1$@ — nenhum login aqui fornece";
+"settingsRolePlanModel" = "Modelo de plano";
+"settingsRolePlanModelDescription" = "O modelo que planeja uma tarefa que seu imediato classifica como plano. Automático escolhe por você.";
+"settingsRoleReviewModel" = "Modelo de revisão";
+"settingsRoleReviewModelDescription" = "O modelo que revisa seu trabalho quando uma revisão roda. Automático escolhe por você; um modelo fixado que nenhum login aqui fornece é ignorado.";
 "settingsRunbookArchitectureDescription" = "Mapeie as partes, os vínculos e as máquinas de estado de um projeto, e veja o que uma mudança move nesse mapa. Experimental.";
 "settingsRunbookArchitectureName" = "Arquitetura avançada";
 "settingsRunbookBatchesDescription" = "Faça o merge das suas mudanças aprovadas juntas em uma única solicitação de pull em lote, para que as verificações rodem uma vez. Ative para escolher isso em um projeto.";

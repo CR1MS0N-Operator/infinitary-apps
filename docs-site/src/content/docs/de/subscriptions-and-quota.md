@@ -22,6 +22,8 @@ source:
     "c34c0cdf04cae483"
   "#new-models":
     "b1f2cf4c64080fe7"
+  "#pin-a-model-for-reviews-or-plans":
+    "a75483a4911e854c"
   "#when-an-allowance-runs-out":
     "16dffff33b0481de"
   "#saved-codex-resets":
@@ -220,6 +222,14 @@ Eine Prüfung sendet keinen Prompt und verbraucht daher nichts von deinem Kontin
 Amazon Bedrock und Verbindungen über eine eigene API werden so nicht geprüft.
 Um ein Konto sofort zu prüfen, öffne sein Menü **⋯** und wähle **Nach neuen Modellen suchen**.
 Das verbraucht kein Kontingent, und die Zeile sagt danach **Gerade geprüft** oder warum die Prüfung nicht laufen konnte.
+
+## Ein Modell für Reviews oder Pläne festlegen {#pin-a-model-for-reviews-or-plans}
+
+Unter **Modell des ersten Offiziers** legen **Modell für Reviews** und **Modell für Pläne** das Modell fest, das deine Crew für eine unabhängige Review und für eine Aufgabe nutzt, die dein erster Offizier plant, etwa einen Nur-Lese-Planer.
+Ein festgelegtes Modell wird vor der üblichen Reihenfolge deiner Modelle versucht, und ein festgelegtes Review-Modell wird auch dann genutzt, wenn ein Modell eines anderen Anbieters die Änderung gelesen hätte.
+Ein festgelegtes Modell wird auch dann genutzt, wenn nur noch wenig Kontingent übrig ist, ein festgelegtes Modell kann also die Premium-Modelle erreichen, auf denen keine automatische Wahl startet; **Automatisch** lässt die Wahl, wie sie war.
+Wenn kein Abo hier das festgelegte Modell anbietet, übergeht Infinitary es, sagt das unter dem Modell der Aufgabe und wählt wie üblich.
+Dein erster Offizier fragt nur dann, welches Modell prüfen soll, solange kein Review-Modell festgelegt ist oder das festgelegte Modell von keinem Abo hier angeboten wird.
 
 ## Wenn ein Kontingent aufgebraucht ist {#when-an-allowance-runs-out}
 

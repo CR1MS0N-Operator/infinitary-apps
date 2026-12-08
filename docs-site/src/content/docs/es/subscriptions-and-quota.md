@@ -22,6 +22,8 @@ source:
     "c34c0cdf04cae483"
   "#new-models":
     "b1f2cf4c64080fe7"
+  "#pin-a-model-for-reviews-or-plans":
+    "a75483a4911e854c"
   "#when-an-allowance-runs-out":
     "16dffff33b0481de"
   "#saved-codex-resets":
@@ -220,6 +222,15 @@ Una revisión no envía ningún prompt, así que no gasta nada de tu asignación
 Las conexiones de Amazon Bedrock y de API personalizada no se revisan así.
 Para comprobar una cuenta al momento, abre su menú **⋯** y elige **Buscar modelos nuevos**.
 No usa asignación, y la fila dice después **Comprobado ahora mismo** o por qué no se pudo comprobar.
+
+## Fija un modelo para las revisiones o los planes {#pin-a-model-for-reviews-or-plans}
+
+En **Modelo del primer oficial**, las filas **Modelo de revisión** y **Modelo de planificación** fijan el modelo que tu tripulación usa para una revisión independiente y para una tarea que tu primer oficial planifica, como un planificador de solo lectura.
+El modelo fijado se prueba antes del orden habitual de tus modelos, y un modelo de revisión fijado se usa aunque un modelo de otra compañía hubiera leído el cambio.
+Un modelo de planificación fijado planifica las tareas que tu primer oficial ordena como planes, salvo un plan que pida premium, uno que escale tras un intento fallido, uno que declare un nivel de inteligencia y uno que entregue una operación.
+Un modelo fijado se usa aunque quede poco de su cuota, así que un modelo fijado puede llegar a los modelos premium en los que ninguna elección automática empieza; **Automático** deja la elección como estaba.
+Cuando los propios modelos de la tarea no pueden ofrecer el modelo fijado, Infinitary lo descarta, lo dice bajo el modelo de la tarea y elige como siempre.
+Tu primer oficial solo pregunta qué modelo debe revisar mientras no haya un modelo de revisión fijado o mientras el fijado no sea un modelo que esa revisión pueda usar.
 
 ## Cuando se agota una asignación {#when-an-allowance-runs-out}
 

@@ -1,6 +1,6 @@
 import { type ModelReason, modelReasonSchema } from "@shared/modelReason";
 import { namesOffering } from "@shared/modelSlots";
-import { type ModelPin, servedModelKey } from "@shared/quota";
+import { type ModelPin, type ModelRole, servedModelKey } from "@shared/quota";
 import type { DecisionStore, RoutingDecision } from "../storage/decisionStore";
 import type { TaskRecord } from "../storage/taskRecords";
 
@@ -31,6 +31,8 @@ export function modelReasonOf(
     decisions: Pick<DecisionStore, "routing"> & Partial<Pick<DecisionStore, "routingFacts">>;
     /** The models pinned in Settings now. */
     pins: () => readonly ModelPin[];
+    /** The model pinned for one role - the review's or the plan's. */
+    rolePin?: (role: ModelRole) => ModelPin | null;
     /** A task's key by key or id; undefined when the record does not hold it. */
     keyOf: (ref: string) => string | undefined;
   },
@@ -48,10 +50,14 @@ export function modelReasonOf(
     decision.rule === "R9" && builder
       ? chosen(sources.decisions, builder, decision.at)?.provider
       : undefined;
-  // The reviewer placement's own typed outcome, saved with the decision (INF-9161).
-  const facts = decision.rule === "R9" ? sources.decisions.routingFacts?.(decision.id) : undefined;
+  // The decision's own typed facts: the reviewer placement's outcome (INF-9161)
+  // and a role's pin it passed over (INA2-89).
+  const facts = sources.decisions.routingFacts?.(decision.id);
   const kept =
-    facts?.kind === "routing-candidates" && facts.selection?.reviewer?.outcome === "kept";
+    decision.rule === "R9" &&
+    facts?.kind === "routing-candidates" &&
+    facts.selection?.reviewer?.outcome === "kept";
+  const pinPassed = facts?.kind === "routing-candidates" ? facts.rolePin : undefined;
   const reason = modelReasonSchema.safeParse({
     rule: decision.rule,
     asked: decision.bucket,
@@ -64,12 +70,33 @@ export function modelReasonOf(
     ...(reviewOf ? { reviewOf } : {}),
     ...(builderProvider && builderProvider !== decision.provider ? { elsewhere: true } : {}),
     ...(kept ? { kept: true } : {}),
+    ...(pinPassed ? { pinPassed } : {}),
     ...(decision.rule === "R0" &&
     override &&
     (decision.named ?? namesOffering(override, { provider: decision.provider, id: decision.model }))
       ? { named: true }
       : {}),
-    ...(sources.pins().some((pin) => servedModelKey(pin) === served) ? { pinned: true } : {}),
+    ...(consideredPins(sources, decision.rule, shape).some((pin) => servedModelKey(pin) === served)
+      ? { pinned: true }
+      : {}),
   });
   return reason.success ? reason.data : undefined;
+}
+
+/**
+ * The pins that could have chosen this task's model: the Settings pins every
+ * task reads, and a role's pin only where routing reads it - the review's for
+ * a review, the plan's on the ordinary bucket alone (docs/routing.md, "A
+ * pinned review or plan model"), so a pin of the other role never explains a
+ * model it did not choose.
+ */
+function consideredPins(
+  sources: { pins: () => readonly ModelPin[]; rolePin?: (role: ModelRole) => ModelPin | null },
+  rule: string,
+  shape: { kind?: string } | null | undefined,
+): readonly ModelPin[] {
+  const role: ModelRole | null =
+    shape?.kind === "review" ? "review" : rule === "R2" && shape?.kind === "plan" ? "plan" : null;
+  const pin = role ? sources.rolePin?.(role) : null;
+  return pin ? [...sources.pins(), pin] : sources.pins();
 }

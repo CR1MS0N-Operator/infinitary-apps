@@ -9,9 +9,11 @@ import {
   slotSchema,
 } from "../modelSlots";
 import {
+  modelRoleSchema,
   modelsCatalogViewSchema,
   piModelRefViewSchema,
   quotaSnapshotViewSchema,
+  roleModelsSchema,
   routingSettingsSchema,
 } from "../quota";
 import type { ChannelDeclaration } from "./common";
@@ -97,6 +99,22 @@ export const modelChannels = {
     surface: "core",
     reach: "views",
     request: z.tuple([piModelRefViewSchema.nullable()]),
+    response: piModelRefViewSchema.nullable(),
+  },
+  // The review's and the plan's model, pinned in Settings beside the first
+  // mate's (docs/routing.md, "A pinned review or plan model").
+  "inf:settings:role-model:get": {
+    effect: "read",
+    surface: "core",
+    reach: "views",
+    request: z.tuple([]),
+    response: roleModelsSchema,
+  },
+  "inf:settings:role-model:set": {
+    effect: "change",
+    surface: "core",
+    reach: "views",
+    request: z.tuple([modelRoleSchema, piModelRefViewSchema.nullable()]),
     response: piModelRefViewSchema.nullable(),
   },
   // The dev-only local seat (roadmap 1.7): a packaged build answers

@@ -9,10 +9,10 @@ import {
   dictationKeySchema,
 } from "@shared/dictation";
 import * as m from "@shared/i18n/messages.generated";
-import { catalogEntry, providerServesRole } from "@shared/providers";
-import type { PiModelRefView } from "@shared/quota";
+import { catalogEntry, type ProviderRole, providerServesRole } from "@shared/providers";
+import type { ModelRole, PiModelRefView } from "@shared/quota";
 import type { PresenceSettings } from "@shared/update";
-import { type ReactNode, useCallback, useEffect, useRef, useState } from "react";
+import { type ReactNode, useCallback, useEffect, useId, useRef, useState } from "react";
 import { useShellStore } from "../app/store";
 import { Button, Input, KeyCap, Switch } from "../design";
 import { thisDesktop } from "../design/core/desktop";
@@ -111,9 +111,17 @@ export function firstmateModelOptionLabel(model: PiModelRefView): string {
   return `${name} · ${model.id}`;
 }
 
-/** The Firstmate picker uses the shared role gate; custom providers pass it. */
-export function firstmateModelChoices(models: readonly PiModelRefView[]): PiModelRefView[] {
-  return models.filter((model) => providerServesRole(model.provider, "firstmate"));
+/** Why the first mate cannot run a saved model, as its row says it. */
+export function firstmateStrandedWords(model: PiModelRefView): string {
+  return m.settingsGeneralModelStranded({ model: firstmateModelOptionLabel(model) });
+}
+
+/** A model pin's picker uses the shared role gate; custom providers pass it. */
+export function firstmateModelChoices(
+  models: readonly PiModelRefView[],
+  role: ProviderRole = "firstmate",
+): PiModelRefView[] {
+  return models.filter((model) => providerServesRole(model.provider, role));
 }
 
 export function firstmatePinIsOffered(
@@ -169,11 +177,18 @@ export function firstmateModelByName(
   return match ? { provider: match.provider, id: match.id } : null;
 }
 
+/**
+ * One model pin's picker: the first mate's row, and the review and plan rows
+ * beside it, differ only in the role they offer and the words they say.
+ */
 export function FirstmateModelSelect({
   chosen,
   available,
   byName = [],
   disabled = false,
+  serves = "firstmate",
+  label = m.settingsGeneralFirstMateModel(),
+  strandedWords,
   onChange,
 }: {
   chosen: PiModelRefView | null;
@@ -186,12 +201,19 @@ export function FirstmateModelSelect({
   byName?: readonly ByNameModel[];
   /** While the saved choice is unread or a change is still being saved. */
   disabled?: boolean;
+  /** The role the offered models must serve, never the ARIA role. */
+  serves?: ProviderRole;
+  /** The select's accessible name, which is its row's title. */
+  label?: string;
+  /** Why a saved model is not offered, as the option shows it. */
+  strandedWords?: (model: PiModelRefView) => string;
   onChange: (model: PiModelRefView | null) => void;
 }) {
+  const list = useId();
   const [naming, setNaming] = useState(false);
   const [draft, setDraft] = useState("");
-  const choices = firstmateModelChoices(available ?? []);
-  const nameable = byName.filter((model) => providerServesRole(model.provider, "firstmate"));
+  const choices = firstmateModelChoices(available ?? [], serves);
+  const nameable = byName.filter((model) => providerServesRole(model.provider, serves));
   // "Cannot run Firstmate" is a verdict, not a loading state: until the
   // list arrives the pin renders plainly rather than flashing the label.
   const stranded = available !== null && chosen !== null && !firstmatePinIsOffered(chosen, choices);
@@ -218,7 +240,7 @@ export function FirstmateModelSelect({
           aria-label={m.settingsGeneralModelByNameLabel()}
           // i18n-exempt: a code sample of a model key
           placeholder="provider/model-id"
-          list="fm-firstmate-by-name"
+          list={list}
           value={draft}
           onChange={(event) => {
             setDraft(event.target.value);
@@ -240,7 +262,7 @@ export function FirstmateModelSelect({
           }}
           style={{ fontSize: "var(--text-sm)", padding: "var(--space-2) var(--space-3)" }}
         />
-        <datalist id="fm-firstmate-by-name">
+        <datalist id={list}>
           {nameable.map((model) => (
             <option key={firstmateModelKey(model)} value={firstmateModelKey(model)}>
               {model.label}
@@ -252,7 +274,7 @@ export function FirstmateModelSelect({
   }
   return (
     <select
-      aria-label={m.settingsGeneralFirstMateModel()}
+      aria-label={label}
       disabled={disabled}
       value={chosen ? firstmateModelKey(chosen) : ""}
       onChange={(event) => {
@@ -267,7 +289,7 @@ export function FirstmateModelSelect({
       <option value="">{m.settingsGeneralModelAuto()}</option>
       {stranded && chosen && !namedPin ? (
         <option value={firstmateModelKey(chosen)}>
-          {m.settingsGeneralModelStranded({ model: firstmateModelOptionLabel(chosen) })}
+          {(strandedWords ?? firstmateStrandedWords)(chosen)}
         </option>
       ) : null}
       {namedPin && chosen ? (
@@ -306,20 +328,13 @@ export function firstmateSeatDescription(providerName?: string): string {
 }
 
 /**
- * The fixed Firstmate model (captain decision Q2): one explicit pick, with
- * a subscription-derived default the agent persists on first use - never
- * dynamic routing for the orchestrator's own turns. When there is an
- * account to choose, its picker is a second dropdown beside the model.
+ * The model lists a pin row offers: what the subscriptions serve now, and
+ * what they serve beyond the listed models, read again whenever they change
+ * and beside the row's own saved choice.
  */
-export function FirstmateModelRow({ account }: { account?: FirstmateAccountSlot } = {}) {
+function useModelLists(refreshPin: () => void) {
   const [available, setAvailable] = useState<PiModelRefView[] | null>(null);
   const [byName, setByName] = useState<ByNameModel[]>([]);
-  // Auto is a saved choice too, so the saved value is boxed: null is "not read yet".
-  const save = useSettingSave(async () => ({
-    model: await window.infinitary.settings.getFirstmateModel(),
-  }));
-  const chosen = save.value?.model ?? null;
-
   const readLists = useCallback(() => {
     void window.infinitary.models.available().then(setAvailable);
     void window.infinitary.models.slots().then((view) =>
@@ -332,15 +347,30 @@ export function FirstmateModelRow({ account }: { account?: FirstmateAccountSlot 
       ),
     );
   }, []);
-
   useEffect(() => {
     const refresh = () => {
       readLists();
-      void save.refresh();
+      refreshPin();
     };
     refresh();
     return window.infinitary.models.onChanged(refresh);
-  }, [readLists, save.refresh]);
+  }, [readLists, refreshPin]);
+  return { available, byName, readLists };
+}
+
+/**
+ * The fixed Firstmate model (captain decision Q2): one explicit pick, with
+ * a subscription-derived default the agent persists on first use - never
+ * dynamic routing for the orchestrator's own turns. When there is an
+ * account to choose, its picker is a second dropdown beside the model.
+ */
+export function FirstmateModelRow({ account }: { account?: FirstmateAccountSlot } = {}) {
+  // Auto is a saved choice too, so the saved value is boxed: null is "not read yet".
+  const save = useSettingSave(async () => ({
+    model: await window.infinitary.settings.getFirstmateModel(),
+  }));
+  const chosen = save.value?.model ?? null;
+  const { available, byName, readLists } = useModelLists(save.refresh);
 
   const choose = (model: PiModelRefView | null) => {
     void save
@@ -379,6 +409,53 @@ export function FirstmateModelRow({ account }: { account?: FirstmateAccountSlot 
         ) : (
           model
         )
+      }
+    />
+  );
+}
+
+/**
+ * A role's model pin, beside the first mate's own (docs/routing.md, "A pinned
+ * review or plan model"): the model a review runs on, or the one that plans a
+ * task sorted as a plan. Routing tries it before its own choice, and a model
+ * no sign-in here serves is kept and passed over, which the model's record says.
+ */
+export function RoleModelRow({ modelRole }: { modelRole: ModelRole }) {
+  const save = useSettingSave(() => window.infinitary.settings.getRoleModels());
+  const { available, byName } = useModelLists(save.refresh);
+  const chosen = save.value?.[modelRole] ?? null;
+  const words =
+    modelRole === "review"
+      ? {
+          title: m.settingsRoleReviewModel(),
+          description: m.settingsRoleReviewModelDescription(),
+        }
+      : { title: m.settingsRolePlanModel(), description: m.settingsRolePlanModelDescription() };
+  const choose = (model: PiModelRefView | null) => {
+    void save.save(async () => {
+      await window.infinitary.settings.setRoleModel(modelRole, model);
+      return window.infinitary.settings.getRoleModels();
+    });
+  };
+  return (
+    <SettingRow
+      id={`${modelRole}-model`}
+      title={words.title}
+      description={words.description}
+      error={save.error}
+      control={
+        <FirstmateModelSelect
+          chosen={chosen}
+          available={available}
+          byName={byName}
+          serves="crewmate"
+          label={words.title}
+          strandedWords={(model) =>
+            m.settingsRoleModelStranded({ model: firstmateModelOptionLabel(model) })
+          }
+          disabled={!save.value || save.saving}
+          onChange={choose}
+        />
       }
     />
   );
