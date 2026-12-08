@@ -246,6 +246,8 @@ export const placedSpecSchema = z.object({
   resume: z.string().min(1).max(4096).optional(),
   /** The provider's retries before a turn fails. */
   retries: z.number().int().nonnegative().max(16).optional(),
+  /** The model requests one turn there may make, the home's crewmate cap. Absent keeps none. */
+  maxModelTurns: z.number().int().positive().optional(),
   /** Where it summarizes, the home's Settings choice (`summary-point.md`); absent keeps the app's rule. */
   compaction: placedCompactionSchema.optional(),
   /**
