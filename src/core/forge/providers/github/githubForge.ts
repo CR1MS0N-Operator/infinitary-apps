@@ -398,17 +398,18 @@ export class GitHubForge implements Forge {
           "Could not read the base branch; no pull request was sent.",
         );
       }));
+    const source = this.location.source;
+    const [sourceOwner, sourceName] = source?.fullName.split("/") ?? [];
+    // GitHub documents head_repo as required only when the head and base
+    // repositories share an owner; otherwise owner:branch alone names the fork.
+    const sameOwner = sourceOwner?.toLowerCase() === this.owner().toLowerCase();
     const answer = await this.apiCall(
       "POST",
       `${this.repoPath()}/pulls`,
       JSON.stringify({
         title: input.title,
-        head: this.location.source
-          ? `${this.location.source.fullName.split("/")[0]}:${input.branch}`
-          : input.branch,
-        ...(this.location.source
-          ? { head_repo: this.location.source.fullName.split("/").at(-1) }
-          : {}),
+        head: source ? `${sourceOwner}:${input.branch}` : input.branch,
+        ...(source && sameOwner ? { head_repo: sourceName } : {}),
         base,
         body: input.body,
         ...(input.draft ? { draft: true } : {}),
