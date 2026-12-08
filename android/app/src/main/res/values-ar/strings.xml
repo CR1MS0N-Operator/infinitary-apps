@@ -1472,6 +1472,8 @@
     <string name="commandFirstMatesOpen">تبديل نائب القبطان</string>
     <string name="commandFirstMatesOpenWords">نائب القبطان, كمبيوتر, تبديل, آخر</string>
     <string name="commandFirstMatesShow">عرض نائب القبطان على %1$s</string>
+    <string name="commandFirstmateNewConversation">بدء محادثة جديدة</string>
+    <string name="commandFirstmateNewConversationWords">محادثة جديدة, جلسة جديدة, البدء من جديد, إعادة تعيين, تبديل</string>
     <string name="commandFirstmateReply">فتح المحادثة</string>
     <string name="commandFirstmateReplyWords">محادثة, دردشة, سجل, رد, رسالة, بطاقات</string>
     <string name="commandFocusCardActions">الانتقال إلى أزرار البطاقة</string>
@@ -2134,6 +2136,7 @@
     <string name="feedFirstMateProblem">نائب القبطان · مشكلة: %1$s</string>
     <string name="feedFirstMateSaid">نائب القبطان: %1$s</string>
     <string name="feedFirstMateSet">نائب القبطان · %1$s</string>
+    <string name="feedFirstmateFreshConversation">بدأ نائب القبطان محادثة جديدة بالسياق الأخير.</string>
     <string name="feedFirstmateStepFiled">سُجّلت لنائب القبطان عند دمج %1$s، كما ذكرت بطاقة الدمج</string>
     <string name="feedFirstmateStepFiledWhy">سُجّلت لنائب القبطان عند دمج %1$s، كما ذكرت بطاقة الدمج: %2$s</string>
     <string name="feedHandedToFirstmate">سُلّمت إلى نائب القبطان، الذي ينفّذها بأدواته الخاصة</string>

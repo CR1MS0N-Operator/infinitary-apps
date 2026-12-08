@@ -1366,6 +1366,8 @@
     <string name="commandFirstMatesOpen">Сменить старпома</string>
     <string name="commandFirstMatesOpenWords">старпом, компьютер, сменить, другой</string>
     <string name="commandFirstMatesShow">Показать вашего старпома на компьютере %1$s</string>
+    <string name="commandFirstmateNewConversation">Начать новый разговор</string>
+    <string name="commandFirstmateNewConversationWords">новый разговор, новая сессия, начать заново, сброс, переключение</string>
     <string name="commandFirstmateReply">Открыть разговор</string>
     <string name="commandFirstmateReplyWords">разговор, чат, история, ответить, сообщение, карточки</string>
     <string name="commandFocusCardActions">Перейти к кнопкам карточки</string>
@@ -2008,6 +2010,7 @@
     <string name="feedFirstMateProblem">Старпом · проблема: %1$s</string>
     <string name="feedFirstMateSaid">Старпом: %1$s</string>
     <string name="feedFirstMateSet">Старпом · %1$s</string>
+    <string name="feedFirstmateFreshConversation">Ваш старпом начал новый разговор с недавним контекстом.</string>
     <string name="feedFirstmateStepFiled">Записано для вашего старпома после слияния %1$s, как было указано в его карточке слияния</string>
     <string name="feedFirstmateStepFiledWhy">Записано для вашего старпома после слияния %1$s, как было указано в его карточке слияния: %2$s</string>
     <string name="feedHandedToFirstmate">Передано вашему старпому: он сделает это своими инструментами</string>

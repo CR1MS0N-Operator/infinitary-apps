@@ -1046,6 +1046,8 @@
 "commandFirstMatesOpen" = "Сменить старпома";
 "commandFirstMatesOpenWords" = "старпом, компьютер, сменить, другой";
 "commandFirstMatesShow" = "Показать вашего старпома на компьютере %1$@";
+"commandFirstmateNewConversation" = "Начать новый разговор";
+"commandFirstmateNewConversationWords" = "новый разговор, новая сессия, начать заново, сброс, переключение";
 "commandFirstmateReply" = "Открыть разговор";
 "commandFirstmateReplyWords" = "разговор, чат, история, ответить, сообщение, карточки";
 "commandFocusCardActions" = "Перейти к кнопкам карточки";
@@ -1628,6 +1630,7 @@
 "feedFirstMateProblem" = "Старпом · проблема: %1$@";
 "feedFirstMateSaid" = "Старпом: %1$@";
 "feedFirstMateSet" = "Старпом · %1$@";
+"feedFirstmateFreshConversation" = "Ваш старпом начал новый разговор с недавним контекстом.";
 "feedFirstmateStepFiled" = "Записано для вашего старпома после слияния %1$@, как было указано в его карточке слияния";
 "feedFirstmateStepFiledWhy" = "Записано для вашего старпома после слияния %1$@, как было указано в его карточке слияния: %2$@";
 "feedHandedToFirstmate" = "Передано вашему старпому: он сделает это своими инструментами";

@@ -1207,6 +1207,8 @@
     <string name="commandFirstMatesOpen">Chuyển thuyền phó</string>
     <string name="commandFirstMatesOpenWords">thuyền phó, máy tính, chuyển, khác</string>
     <string name="commandFirstMatesShow">Hiện thuyền phó của bạn trên %1$s</string>
+    <string name="commandFirstmateNewConversation">Bắt đầu cuộc trò chuyện mới</string>
+    <string name="commandFirstmateNewConversationWords">cuộc trò chuyện mới, phiên mới, bắt đầu lại, đặt lại, chuyển</string>
     <string name="commandFirstmateReply">Mở cuộc trò chuyện</string>
     <string name="commandFirstmateReplyWords">cuộc trò chuyện, trò chuyện, lịch sử, trả lời, tin nhắn, thẻ</string>
     <string name="commandFocusCardActions">Đi tới các nút của thẻ</string>
@@ -1819,6 +1821,7 @@
     <string name="feedFirstMateProblem">Thuyền phó · sự cố: %1$s</string>
     <string name="feedFirstMateSaid">Thuyền phó: %1$s</string>
     <string name="feedFirstMateSet">Thuyền phó · %1$s</string>
+    <string name="feedFirstmateFreshConversation">Thuyền phó đã bắt đầu cuộc trò chuyện mới với ngữ cảnh gần đây.</string>
     <string name="feedFirstmateStepFiled">Đã chuyển cho thuyền phó của bạn khi %1$s được gộp, đúng như thẻ gộp đã liệt kê</string>
     <string name="feedFirstmateStepFiledWhy">Đã chuyển cho thuyền phó của bạn khi %1$s được gộp, đúng như thẻ gộp đã liệt kê: %2$s</string>
     <string name="feedHandedToFirstmate">Đã giao cho thuyền phó của bạn để tự thực hiện bằng các công cụ của mình</string>

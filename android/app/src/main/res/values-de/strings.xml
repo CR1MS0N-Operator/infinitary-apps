@@ -1260,6 +1260,8 @@
     <string name="commandFirstMatesOpen">Ersten Offizier wechseln</string>
     <string name="commandFirstMatesOpenWords">erster Offizier, Computer, wechseln, anderer</string>
     <string name="commandFirstMatesShow">Deinen ersten Offizier auf %1$s zeigen</string>
+    <string name="commandFirstmateNewConversation">Neue Unterhaltung starten</string>
+    <string name="commandFirstmateNewConversationWords">neue Unterhaltung, neuer Chat, neu anfangen, zurücksetzen, rotieren</string>
     <string name="commandFirstmateReply">Unterhaltung öffnen</string>
     <string name="commandFirstmateReplyWords">Unterhaltung, Chat, Verlauf, Antwort, Nachricht, Karten</string>
     <string name="commandFocusCardActions">Zu den Tasten der Karte gehen</string>
@@ -1882,6 +1884,7 @@
     <string name="feedFirstMateProblem">Erster Offizier · Problem: %1$s</string>
     <string name="feedFirstMateSaid">Erster Offizier: %1$s</string>
     <string name="feedFirstMateSet">Erster Offizier · %1$s</string>
+    <string name="feedFirstmateFreshConversation">Dein erster Offizier hat eine neue Unterhaltung mit dem jüngsten Kontext gestartet.</string>
     <string name="feedFirstmateStepFiled">Für deinen ersten Offizier angelegt, als %1$s zusammengeführt wurde, wie seine Karte zum Zusammenführen es aufführte</string>
     <string name="feedFirstmateStepFiledWhy">Für deinen ersten Offizier angelegt, als %1$s zusammengeführt wurde, wie seine Karte zum Zusammenführen es aufführte: %2$s</string>
     <string name="feedHandedToFirstmate">An deinen ersten Offizier übergeben, der sie mit seinen eigenen Werkzeugen erledigt</string>

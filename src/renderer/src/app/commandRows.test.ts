@@ -35,6 +35,13 @@ describe("command search's list", () => {
     expect(rows.map((row) => [row.id, row.label])).toEqual([["computers.next", "Next projects"]]);
   });
 
+  it("finds Start a new conversation by its label and by the words for a fresh session", () => {
+    for (const query of ["start a new conversation", "fresh session"])
+      expect(commandRows(query, () => null, DEFAULT_BINDINGS).map((row) => row.id)).toContain(
+        "firstmate.new-conversation",
+      );
+  });
+
   it("finds the thread's command by the words a person might use for it", () => {
     expect(commandRows("collapse", () => null, DEFAULT_BINDINGS).map((row) => row.id)).toEqual([
       "cards.thread",

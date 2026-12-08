@@ -549,6 +549,13 @@ const SHELL_COMMANDS: Readonly<Record<ShellCommandId, (via: CommandVia) => void>
     if (s.view !== "home") s.setView("home");
     s.openConversation();
   },
+  // A fresh first-mate conversation at the next idle boundary; an idle seat
+  // starts it now. The command and the app_change action share this request.
+  "firstmate.new-conversation": () => {
+    window.infinitary.firstmate.newConversation().catch((error: unknown) => {
+      console.warn("[infinitary] Start a new conversation did not run:", error);
+    });
+  },
   "message.take-back": () => void useShellStore.getState().takeBackLast(),
   "settings.runbooks": () => openSettingsAt("runbooks", "[data-runbooks] button"),
   "runbooks.open-folder": () =>

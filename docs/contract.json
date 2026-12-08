@@ -13320,6 +13320,26 @@
         ]
       }
     },
+    "inf:firstmate:new-conversation": {
+      "effect": "change",
+      "reach": "views",
+      "request": {
+        "type": "array",
+        "items": false,
+        "maxItems": 0
+      },
+      "response": {
+        "type": "object",
+        "properties": {
+          "started": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "started"
+        ]
+      }
+    },
     "inf:computers:presence": {
       "effect": "read",
       "reach": "views",
@@ -118099,6 +118119,7 @@
                       "automation-edit",
                       "automation-state",
                       "automation-pause-all",
+                      "firstmate-new-conversation",
                       "update-channel",
                       "update-check",
                       "models-check",
@@ -118785,6 +118806,7 @@
                       "automation-edit",
                       "automation-state",
                       "automation-pause-all",
+                      "firstmate-new-conversation",
                       "update-channel",
                       "update-check",
                       "models-check",
@@ -147312,6 +147334,7 @@
                       "automation-edit",
                       "automation-state",
                       "automation-pause-all",
+                      "firstmate-new-conversation",
                       "update-channel",
                       "update-check",
                       "models-check",
@@ -147998,6 +148021,7 @@
                       "automation-edit",
                       "automation-state",
                       "automation-pause-all",
+                      "firstmate-new-conversation",
                       "update-channel",
                       "update-check",
                       "models-check",

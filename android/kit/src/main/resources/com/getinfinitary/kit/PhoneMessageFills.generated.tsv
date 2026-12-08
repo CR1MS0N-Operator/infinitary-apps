@@ -1098,6 +1098,8 @@ commandFirstMatesGroup
 commandFirstMatesOpen		
 commandFirstMatesOpenWords		
 commandFirstMatesShow	name	
+commandFirstmateNewConversation		
+commandFirstmateNewConversationWords		
 commandFirstmateReply		
 commandFirstmateReplyWords		
 commandFocusCardActions		
@@ -1690,6 +1692,7 @@ feedFinished
 feedFirstMateProblem	problem	
 feedFirstMateSaid	text	
 feedFirstMateSet	text	
+feedFirstmateFreshConversation		
 feedFirstmateStepFiled	change	
 feedFirstmateStepFiledWhy	change,why	
 feedHandedToFirstmate		

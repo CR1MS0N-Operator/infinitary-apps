@@ -27,6 +27,7 @@ import {
 } from "./devices";
 import { offerParts, packageRouteSaid } from "./deviceUpdateNudge";
 import { type DictationKey, type DictationSettings, dictationKeySchema } from "./dictation";
+import { firstmateLines } from "./firstmateActions";
 import { FONT_SLOTS, type FontChoices, type FontSlot, fontFamilySchema } from "./fonts";
 import { hostOfAddress, kindByName } from "./forge";
 import { signInHost } from "./forgeKinds";
@@ -1641,6 +1642,7 @@ const actionLines = {
     done: (v) => `${v.surface} ${v.collapsed ? "collapsed" : "expanded"}`,
   },
   ...automationLines,
+  ...firstmateLines,
   // Kept running's Remove (docs/leftover-programs.md, "Kept running"): a job
   // the captain asked to keep past its task's close, removed on the
   // computer it runs on by the command its crewmate recorded.

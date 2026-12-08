@@ -1313,6 +1313,8 @@
     <string name="commandFirstMatesOpen">Changer de second</string>
     <string name="commandFirstMatesOpenWords">second, ordinateur, changer, autre</string>
     <string name="commandFirstMatesShow">Afficher votre second sur %1$s</string>
+    <string name="commandFirstmateNewConversation">Démarrer une nouvelle conversation</string>
+    <string name="commandFirstmateNewConversationWords">nouvelle conversation, nouvelle session, recommencer, réinitialiser, rotation</string>
     <string name="commandFirstmateReply">Ouvrir la conversation</string>
     <string name="commandFirstmateReplyWords">conversation, discussion, historique, réponse, message, cartes</string>
     <string name="commandFocusCardActions">Aller aux boutons de la carte</string>
@@ -1945,6 +1947,7 @@
     <string name="feedFirstMateProblem">Second · problème : %1$s</string>
     <string name="feedFirstMateSaid">Second : %1$s</string>
     <string name="feedFirstMateSet">Second · %1$s</string>
+    <string name="feedFirstmateFreshConversation">Votre second a démarré une nouvelle conversation avec le contexte récent.</string>
     <string name="feedFirstmateStepFiled">Enregistrée pour votre second quand %1$s a été fusionnée, comme sa carte de fusion l’indiquait</string>
     <string name="feedFirstmateStepFiledWhy">Enregistrée pour votre second quand %1$s a été fusionnée, comme sa carte de fusion l’indiquait : %2$s</string>
     <string name="feedHandedToFirstmate">Remise à votre second, qui la fait avec ses propres outils</string>

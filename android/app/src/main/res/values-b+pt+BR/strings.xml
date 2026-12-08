@@ -1313,6 +1313,8 @@
     <string name="commandFirstMatesOpen">Trocar de imediato</string>
     <string name="commandFirstMatesOpenWords">imediato, computador, trocar, outro</string>
     <string name="commandFirstMatesShow">Exibir seu imediato em %1$s</string>
+    <string name="commandFirstmateNewConversation">Iniciar uma nova conversa</string>
+    <string name="commandFirstmateNewConversationWords">nova conversa, nova sessão, começar de novo, redefinir, rotacionar</string>
     <string name="commandFirstmateReply">Abrir a conversa</string>
     <string name="commandFirstmateReplyWords">conversa, chat, histórico, resposta, mensagem, cartões</string>
     <string name="commandFocusCardActions">Ir para os botões do cartão</string>
@@ -1945,6 +1947,7 @@
     <string name="feedFirstMateProblem">Imediato · problema: %1$s</string>
     <string name="feedFirstMateSaid">Imediato: %1$s</string>
     <string name="feedFirstMateSet">Imediato · %1$s</string>
+    <string name="feedFirstmateFreshConversation">Seu imediato iniciou uma nova conversa com o contexto recente.</string>
     <string name="feedFirstmateStepFiled">Registrada para seu imediato quando %1$s foi mesclada, como o cartão de mesclagem listava</string>
     <string name="feedFirstmateStepFiledWhy">Registrada para seu imediato quando %1$s foi mesclada, como o cartão de mesclagem listava: %2$s</string>
     <string name="feedHandedToFirstmate">Entregue ao seu imediato, que a faz com as próprias ferramentas</string>

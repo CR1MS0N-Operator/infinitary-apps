@@ -1207,6 +1207,8 @@
     <string name="commandFirstMatesOpen">일등항해사 전환</string>
     <string name="commandFirstMatesOpenWords">일등항해사, 컴퓨터, 전환, 다른</string>
     <string name="commandFirstMatesShow">%1$s의 일등항해사 표시</string>
+    <string name="commandFirstmateNewConversation">새 대화 시작</string>
+    <string name="commandFirstmateNewConversationWords">새 대화, 새 세션, 다시 시작, 초기화, 전환</string>
     <string name="commandFirstmateReply">대화 열기</string>
     <string name="commandFirstmateReplyWords">대화, 채팅, 기록, 답장, 메시지, 카드</string>
     <string name="commandFocusCardActions">카드 버튼으로 이동</string>
@@ -1819,6 +1821,7 @@
     <string name="feedFirstMateProblem">일등항해사 · 문제: %1$s</string>
     <string name="feedFirstMateSaid">일등항해사: %1$s</string>
     <string name="feedFirstMateSet">일등항해사 · %1$s</string>
+    <string name="feedFirstmateFreshConversation">일등항해사가 최근 맥락을 이어받아 새 대화를 시작했어요.</string>
     <string name="feedFirstmateStepFiled">%1$s 병합 때 병합 카드에 적힌 대로 일등항해사의 일로 등록함</string>
     <string name="feedFirstmateStepFiledWhy">%1$s 병합 때 병합 카드에 적힌 대로 일등항해사의 일로 등록함: %2$s</string>
     <string name="feedHandedToFirstmate">일등항해사에게 넘김. 일등항해사가 자기 도구로 해요</string>

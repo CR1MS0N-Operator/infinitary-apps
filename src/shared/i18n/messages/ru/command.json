@@ -99,6 +99,8 @@
   "commandFirstMatesOpen": "Сменить старпома",
   "commandFirstMatesOpenWords": "старпом, компьютер, сменить, другой",
   "commandFirstMatesShow": "Показать вашего старпома на компьютере {name}",
+  "commandFirstmateNewConversation": "Начать новый разговор",
+  "commandFirstmateNewConversationWords": "новый разговор, новая сессия, начать заново, сброс, переключение",
   "commandFirstmateReply": "Открыть разговор",
   "commandFirstmateReplyWords": "разговор, чат, история, ответить, сообщение, карточки",
   "commandFocusCardActions": "Перейти к кнопкам карточки",

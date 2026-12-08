@@ -1210,6 +1210,22 @@ export const KEYBOARD_COMMANDS = {
       return searchWords(m.commandFirstmateReplyWords());
     },
   },
+  // A fresh first-mate conversation without the purge (docs/keyboard.md):
+  // the same clean rotation the idle check makes, at the next idle boundary,
+  // keeping every old transcript. Chosen by name, with no default key.
+  "firstmate.new-conversation": {
+    get label() {
+      return m.commandFirstmateNewConversation();
+    },
+    scope: "window",
+    runs: "shell",
+    repeat: false,
+    risk: "navigate",
+    keys: [],
+    get searchWords() {
+      return searchWords(m.commandFirstmateNewConversationWords());
+    },
+  },
   // Taking back the newest message within a minute of sending it
   // (docs/composer.md "The last turn"): chosen by name, with no default key.
   "message.take-back": {

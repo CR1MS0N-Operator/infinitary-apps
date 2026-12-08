@@ -91,6 +91,7 @@
   "feedFirstMateProblem": "Старпом · проблема: {problem}",
   "feedFirstMateSaid": "Старпом: {text}",
   "feedFirstMateSet": "Старпом · {text}",
+  "feedFirstmateFreshConversation": "Ваш старпом начал новый разговор с недавним контекстом.",
   "feedFirstmateStepFiled": "Записано для вашего старпома после слияния {change}, как было указано в его карточке слияния",
   "feedFirstmateStepFiledWhy": "Записано для вашего старпома после слияния {change}, как было указано в его карточке слияния: {why}",
   "feedHandedToFirstmate": "Передано вашему старпому: он сделает это своими инструментами",

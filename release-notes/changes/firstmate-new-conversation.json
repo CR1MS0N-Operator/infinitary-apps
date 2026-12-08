@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "firstmate-new-conversation",
+      "kind": "feature",
+      "area": "firstmate",
+      "title": "Start a new conversation with your first mate",
+      "body": "Command search has a Start a new conversation item, and your first mate can do the same when you ask it. It begins a fresh conversation at the next moment the first mate is idle, handing over a short digest of what came before. The earlier transcripts stay on the computer, and a conversation still running finishes first.",
+      "noPicture": "The item is one more row in command search's existing list, with no new view of its own.",
+      "noDocsSite": "The keyboard page lists every command from the catalog, so the new item appears there by itself.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

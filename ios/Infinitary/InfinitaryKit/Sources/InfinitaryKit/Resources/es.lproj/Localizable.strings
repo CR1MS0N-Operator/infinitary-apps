@@ -1046,6 +1046,8 @@
 "commandFirstMatesOpen" = "Cambiar de primer oficial";
 "commandFirstMatesOpenWords" = "primer oficial, ordenador, cambiar, otro";
 "commandFirstMatesShow" = "Mostrar tu primer oficial en %1$@";
+"commandFirstmateNewConversation" = "Iniciar una conversación nueva";
+"commandFirstmateNewConversationWords" = "conversación nueva, sesión nueva, empezar de nuevo, reiniciar, rotar";
 "commandFirstmateReply" = "Abrir la conversación";
 "commandFirstmateReplyWords" = "conversación, chat, historial, respuesta, mensaje, tarjetas";
 "commandFocusCardActions" = "Ir a los botones de la tarjeta";

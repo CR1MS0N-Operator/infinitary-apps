@@ -401,4 +401,16 @@ export const talkChannels = {
     request: z.tuple([z.string().min(1).max(4096).nullable()]),
     response: projectsFolderViewSchema,
   },
+  // Start a new conversation with the first mate (docs/keyboard.md): one
+  // clean rotation at the next idle boundary, the same one the idle check
+  // makes, keeping the old transcripts. The command-search item and the
+  // app_change action both come through here. started is false when there is
+  // no conversation yet, or a busy seat takes it at its turn's end.
+  "inf:firstmate:new-conversation": {
+    effect: "change",
+    surface: "core",
+    reach: "views",
+    request: z.tuple([]),
+    response: z.object({ started: z.boolean() }),
+  },
 } as const satisfies Record<string, ChannelDeclaration>;

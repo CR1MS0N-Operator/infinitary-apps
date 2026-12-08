@@ -146,6 +146,8 @@ export class FirstmateSeat {
   private lastContextTokens = 0;
   /** Timestamp of the last settled turn on the currently bound session. */
   private lastTurnAt: number | undefined;
+  /** A person asked for a fresh conversation; the next idle boundary rotates. */
+  private freshConversationRequested = false;
 
   /**
    * The pause the seat is in (W1 S9, docs/architecture.md §16 "A paused
@@ -666,6 +668,23 @@ export class FirstmateSeat {
   }
 
   /**
+   * The manual fresh-conversation control (command search or app_change):
+   * rotate at the next idle boundary through the same clean rotation as the
+   * automatic one. An idle seat rotates now; a busy one when its turn ends.
+   * Answers whether a rotation started now (a turn's admission does it
+   * otherwise), false when there is no conversation yet to rotate.
+   */
+  async startFreshConversation(): Promise<boolean> {
+    this.freshConversationRequested = true;
+    if (this.host.running() || this.session?.isStreaming() || this.creating) return false;
+    const session = this.session;
+    if (!session) return false;
+    const rotated = (await this.rotateIfDue(session)) !== undefined;
+    if (rotated) void this.host.drain();
+    return rotated;
+  }
+
+  /**
    * The pre-turn admission check, exhaustion ladder, and idle/threshold fresh
    * rotation. Returns the session to run on (possibly rebound to a sibling or
    * rotated to a fresh conversation), or undefined when the orchestrator is
@@ -679,6 +698,8 @@ export class FirstmateSeat {
   }
 
   private shouldRotate(session: ModelSession): boolean {
+    // Asked for by hand (the command or app_change): no threshold waits.
+    if (this.freshConversationRequested) return true;
     const backend = session.resume()?.backend;
     if (
       backend === "antigravity" &&
@@ -703,6 +724,7 @@ export class FirstmateSeat {
    */
   private async rotateIfDue(session: ModelSession): Promise<ModelSession | undefined> {
     if (!this.shouldRotate(session)) return session;
+    this.freshConversationRequested = false;
     const backend = session.resume()?.backend;
     const previousSeat = this.boundSeat;
     this.lastContextTokens = 0;

@@ -99,6 +99,8 @@
   "commandFirstMatesOpen": "일등항해사 전환",
   "commandFirstMatesOpenWords": "일등항해사, 컴퓨터, 전환, 다른",
   "commandFirstMatesShow": "{name}의 일등항해사 표시",
+  "commandFirstmateNewConversation": "새 대화 시작",
+  "commandFirstmateNewConversationWords": "새 대화, 새 세션, 다시 시작, 초기화, 전환",
   "commandFirstmateReply": "대화 열기",
   "commandFirstmateReplyWords": "대화, 채팅, 기록, 답장, 메시지, 카드",
   "commandFocusCardActions": "카드 버튼으로 이동",

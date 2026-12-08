@@ -99,6 +99,8 @@
   "commandFirstMatesOpen": "Trocar de imediato",
   "commandFirstMatesOpenWords": "imediato, computador, trocar, outro",
   "commandFirstMatesShow": "Exibir seu imediato em {name}",
+  "commandFirstmateNewConversation": "Iniciar uma nova conversa",
+  "commandFirstmateNewConversationWords": "nova conversa, nova sessão, começar de novo, redefinir, rotacionar",
   "commandFirstmateReply": "Abrir a conversa",
   "commandFirstmateReplyWords": "conversa, chat, histórico, resposta, mensagem, cartões",
   "commandFocusCardActions": "Ir para os botões do cartão",

@@ -99,6 +99,8 @@
   "commandFirstMatesOpen": "Ersten Offizier wechseln",
   "commandFirstMatesOpenWords": "erster Offizier, Computer, wechseln, anderer",
   "commandFirstMatesShow": "Deinen ersten Offizier auf {name} zeigen",
+  "commandFirstmateNewConversation": "Neue Unterhaltung starten",
+  "commandFirstmateNewConversationWords": "neue Unterhaltung, neuer Chat, neu anfangen, zurücksetzen, rotieren",
   "commandFirstmateReply": "Unterhaltung öffnen",
   "commandFirstmateReplyWords": "Unterhaltung, Chat, Verlauf, Antwort, Nachricht, Karten",
   "commandFocusCardActions": "Zu den Tasten der Karte gehen",

@@ -331,3 +331,50 @@ describe("FirstmateSeat automatic fresh-session rotation", () => {
     expect(notes(t.events)).toContain(m.feedFirstmateFreshConversation());
   });
 });
+
+describe("FirstmateSeat manual fresh-conversation request", () => {
+  it("starts a new conversation at once for an idle seat, keeping the old transcript and handing over the digest", async () => {
+    const { opened, open } = makeOpener("pi", CODEX_MODEL);
+    const t = setup({
+      availableModels: () => [CODEX_MODEL],
+      piSeat: open,
+    });
+    await t.agent.converse("First question");
+    const first = at(opened, 0);
+    await finishTurn(first.session, "First answer.", { input: 20_000, output: 200 });
+    expect(opened).toHaveLength(1);
+
+    await expect(t.agent.startFreshConversation()).resolves.toBe(true);
+    await tick();
+    expect(opened).toHaveLength(2);
+    const second = at(opened, 1);
+    expect(existsSync(first.file)).toBe(true);
+    expect(readFileSync(first.file, "utf8")).toContain("keep-me-1");
+    expect(resumeOf(second.spec)).toBeUndefined();
+    expect(t.settings.getFirstmateSessionFile()).toBe(second.file);
+    expect(second.session.prompts[0]).toContain("Your conversation started fresh");
+    expect(second.session.prompts[0]).toContain("First question");
+    expect(notes(t.events)).toContain(m.feedFirstmateFreshConversation());
+  });
+
+  it("waits for a running turn to end before rotating, then starts the next one fresh", async () => {
+    const { opened, open } = makeOpener("pi", CODEX_MODEL);
+    const t = setup({
+      availableModels: () => [CODEX_MODEL],
+      piSeat: open,
+    });
+    await t.agent.converse("A running question");
+    const first = at(opened, 0);
+
+    // The turn is still running: the request waits for its end.
+    await expect(t.agent.startFreshConversation()).resolves.toBe(false);
+    expect(opened).toHaveLength(1);
+
+    await finishTurn(first.session, "Its answer.", { input: 10_000, output: 200 });
+    await t.agent.converse("The next question");
+    expect(opened).toHaveLength(2);
+    const second = at(opened, 1);
+    expect(resumeOf(second.spec)).toBeUndefined();
+    expect(second.session.prompts[0]).toContain("Your conversation started fresh");
+  });
+});

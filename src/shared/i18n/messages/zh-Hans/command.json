@@ -99,6 +99,8 @@
   "commandFirstMatesOpen": "切换大副",
   "commandFirstMatesOpenWords": "大副, 电脑, 切换, 其他",
   "commandFirstMatesShow": "显示 {name} 上的大副",
+  "commandFirstmateNewConversation": "开始新对话",
+  "commandFirstmateNewConversationWords": "新对话, 新会话, 重新开始, 重置, 切换",
   "commandFirstmateReply": "打开对话",
   "commandFirstmateReplyWords": "对话, 聊天, 历史, 回复, 消息, 卡片",
   "commandFocusCardActions": "前往卡片的按钮",

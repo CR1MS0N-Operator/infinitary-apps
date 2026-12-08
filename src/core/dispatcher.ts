@@ -375,6 +375,11 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
     "inf:conversation:thread": (request) => services.tasks.capture.conversation(request),
     "inf:pictures:sent": (owner, number) => services.tasks.capture.sentPicture(owner, number),
     "inf:conversation:state": () => ({ busy: services.firstmate.isBusy() }),
+    // The manual Start a new conversation control, from command search and
+    // from app_change alike: one clean rotation at the next idle boundary.
+    "inf:firstmate:new-conversation": async () => ({
+      started: await services.firstmate.startFreshConversation(),
+    }),
     "inf:task:abort": async (taskId) => {
       await services.supervisor.sessions.abort(taskId);
       return { ok: true as const };

@@ -99,6 +99,8 @@
   "commandFirstMatesOpen": "Chuyển thuyền phó",
   "commandFirstMatesOpenWords": "thuyền phó, máy tính, chuyển, khác",
   "commandFirstMatesShow": "Hiện thuyền phó của bạn trên {name}",
+  "commandFirstmateNewConversation": "Bắt đầu cuộc trò chuyện mới",
+  "commandFirstmateNewConversationWords": "cuộc trò chuyện mới, phiên mới, bắt đầu lại, đặt lại, chuyển",
   "commandFirstmateReply": "Mở cuộc trò chuyện",
   "commandFirstmateReplyWords": "cuộc trò chuyện, trò chuyện, lịch sử, trả lời, tin nhắn, thẻ",
   "commandFocusCardActions": "Đi tới các nút của thẻ",

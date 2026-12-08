@@ -1207,6 +1207,8 @@
     <string name="commandFirstMatesOpen">切换大副</string>
     <string name="commandFirstMatesOpenWords">大副, 电脑, 切换, 其他</string>
     <string name="commandFirstMatesShow">显示 %1$s 上的大副</string>
+    <string name="commandFirstmateNewConversation">开始新对话</string>
+    <string name="commandFirstmateNewConversationWords">新对话, 新会话, 重新开始, 重置, 切换</string>
     <string name="commandFirstmateReply">打开对话</string>
     <string name="commandFirstmateReplyWords">对话, 聊天, 历史, 回复, 消息, 卡片</string>
     <string name="commandFocusCardActions">前往卡片的按钮</string>
@@ -1819,6 +1821,7 @@
     <string name="feedFirstMateProblem">大副 · 问题：%1$s</string>
     <string name="feedFirstMateSaid">大副：%1$s</string>
     <string name="feedFirstMateSet">大副 · %1$s</string>
+    <string name="feedFirstmateFreshConversation">你的大副带着近期上下文开始了新对话。</string>
     <string name="feedFirstmateStepFiled">%1$s 合并时，按其合并卡片所列，记为大副的任务</string>
     <string name="feedFirstmateStepFiledWhy">%1$s 合并时，按其合并卡片所列，记为大副的任务：%2$s</string>
     <string name="feedHandedToFirstmate">已交给大副，由大副用自己的工具完成</string>

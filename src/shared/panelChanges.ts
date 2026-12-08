@@ -156,6 +156,7 @@ export const PANEL_CHANGES = {
   "automation-edit": true,
   "automation-state": true,
   "automation-pause-all": true,
+  "firstmate-new-conversation": true,
   "automation-notes": ["crew-only", "An automation's notes are written by its run's crewmate"],
   "automation-delete": ["destructive", "Deletes an automation and its run history"],
   "automation-apply": ["consent", "Applies a project file's change the captain looked at"],

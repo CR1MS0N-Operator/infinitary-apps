@@ -1046,6 +1046,8 @@
 "commandFirstMatesOpen" = "تبديل نائب القبطان";
 "commandFirstMatesOpenWords" = "نائب القبطان, كمبيوتر, تبديل, آخر";
 "commandFirstMatesShow" = "عرض نائب القبطان على %1$@";
+"commandFirstmateNewConversation" = "بدء محادثة جديدة";
+"commandFirstmateNewConversationWords" = "محادثة جديدة, جلسة جديدة, البدء من جديد, إعادة تعيين, تبديل";
 "commandFirstmateReply" = "فتح المحادثة";
 "commandFirstmateReplyWords" = "محادثة, دردشة, سجل, رد, رسالة, بطاقات";
 "commandFocusCardActions" = "الانتقال إلى أزرار البطاقة";

@@ -836,6 +836,14 @@ export class FirstmateAgent {
     this.delivery.lanePurged();
   }
 
+  /**
+   * The manual Start a new conversation control: the same clean rotation the
+   * idle check makes, at the next idle boundary. Old transcripts stay.
+   */
+  startFreshConversation(): Promise<boolean> {
+    return this.seat.startFreshConversation();
+  }
+
   /** The quit: settles once an attach in flight has stopped (`FirstmateSeat.dispose`). */
   dispose(): Promise<void> {
     this.disposed = true;

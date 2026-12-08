@@ -1207,6 +1207,8 @@
     <string name="commandFirstMatesOpen">一等航海士を切り替える</string>
     <string name="commandFirstMatesOpenWords">一等航海士, コンピュータ, 切り替え, ほか</string>
     <string name="commandFirstMatesShow">%1$s の一等航海士を表示</string>
+    <string name="commandFirstmateNewConversation">新しい会話を開始</string>
+    <string name="commandFirstmateNewConversationWords">新しい会話, 新規セッション, やり直す, リセット, 切り替え</string>
     <string name="commandFirstmateReply">会話を開く</string>
     <string name="commandFirstmateReplyWords">会話, チャット, 履歴, 返信, メッセージ, カード</string>
     <string name="commandFocusCardActions">カードのボタンへ移動</string>
@@ -1819,6 +1821,7 @@
     <string name="feedFirstMateProblem">一等航海士 · 問題：%1$s</string>
     <string name="feedFirstMateSaid">一等航海士：%1$s</string>
     <string name="feedFirstMateSet">一等航海士 · %1$s</string>
+    <string name="feedFirstmateFreshConversation">一等航海士が最近の文脈を引き継いで新しい会話を開始しました。</string>
     <string name="feedFirstmateStepFiled">%1$s のマージ時に、マージカードの記載どおり一等航海士の作業として登録</string>
     <string name="feedFirstmateStepFiledWhy">%1$s のマージ時に、マージカードの記載どおり一等航海士の作業として登録: %2$s</string>
     <string name="feedHandedToFirstmate">一等航海士に渡しました。一等航海士が自分のツールで行います</string>

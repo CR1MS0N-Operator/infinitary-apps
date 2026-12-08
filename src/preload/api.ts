@@ -189,6 +189,9 @@ export function createApi(ipc: BridgeIpc, files: BridgeFiles): FirstmateApi {
       takeBack: (askId) => invoke("inf:conversation:take-back", { askId }),
       sentPicture: (owner, number) => invoke("inf:pictures:sent", owner, number),
     },
+    firstmate: {
+      newConversation: () => invoke("inf:firstmate:new-conversation"),
+    },
     task: {
       abort: (taskId) => invoke("inf:task:abort", taskId),
       delete: (taskId) => invoke("inf:task:delete", taskId),

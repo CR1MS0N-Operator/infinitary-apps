@@ -1104,6 +1104,8 @@ public enum PhoneMessages {
     public static func `commandFirstMatesOpen`() -> String { PhoneWords.format("commandFirstMatesOpen", []) }
     public static func `commandFirstMatesOpenWords`() -> String { PhoneWords.format("commandFirstMatesOpenWords", []) }
     public static func `commandFirstMatesShow`(`name`: String) -> String { PhoneWords.format("commandFirstMatesShow", [`name`]) }
+    public static func `commandFirstmateNewConversation`() -> String { PhoneWords.format("commandFirstmateNewConversation", []) }
+    public static func `commandFirstmateNewConversationWords`() -> String { PhoneWords.format("commandFirstmateNewConversationWords", []) }
     public static func `commandFirstmateReply`() -> String { PhoneWords.format("commandFirstmateReply", []) }
     public static func `commandFirstmateReplyWords`() -> String { PhoneWords.format("commandFirstmateReplyWords", []) }
     public static func `commandFocusCardActions`() -> String { PhoneWords.format("commandFocusCardActions", []) }
@@ -7543,6 +7545,8 @@ extension PhoneWords {
         "commandFirstMatesOpen": [],
         "commandFirstMatesOpenWords": [],
         "commandFirstMatesShow": ["name"],
+        "commandFirstmateNewConversation": [],
+        "commandFirstmateNewConversationWords": [],
         "commandFirstmateReply": [],
         "commandFirstmateReplyWords": [],
         "commandFocusCardActions": [],

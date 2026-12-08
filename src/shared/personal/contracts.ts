@@ -1172,6 +1172,7 @@ export type PanelChangeSetting =
   | "dictation"
   | "firstmate-account"
   | "firstmate-model"
+  | "firstmate-new-conversation"
   | "font"
   | "home-move-cancel"
   | "inbox-link"

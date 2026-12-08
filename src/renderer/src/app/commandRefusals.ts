@@ -294,6 +294,9 @@ const REFUSALS: Readonly<
 > = {
   // Its own key closes it again, so only what holds every key refuses it.
   "commands.search": () => null,
+  // A fresh conversation is always a person's to ask for; a busy seat takes it
+  // at its turn's end, so nothing refuses it.
+  "firstmate.new-conversation": () => null,
   "focus.main-message": mainMessageRefusal,
   "focus.card-reply": (s, facts) => {
     if (s.recording) return m.refuseARecordingIsRunning();

@@ -99,6 +99,8 @@
   "commandFirstMatesOpen": "Switch first mate",
   "commandFirstMatesOpenWords": "first mate, computer, switch, other",
   "commandFirstMatesShow": "Show your first mate on {name}",
+  "commandFirstmateNewConversation": "Start a new conversation",
+  "commandFirstmateNewConversationWords": "new conversation, fresh session, start over, reset, rotate",
   "commandFirstmateReply": "Open the conversation",
   "commandFirstmateReplyWords": "conversation, chat, history, reply, message, cards",
   "commandFocusCardActions": "Go to the card's buttons",

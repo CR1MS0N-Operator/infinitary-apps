@@ -1096,6 +1096,8 @@
   {"said":{"m":"commandFirstMatesOpen"},"words":"Switch first mate"},
   {"said":{"m":"commandFirstMatesOpenWords"},"words":"first mate, computer, switch, other"},
   {"said":{"m":"commandFirstMatesShow","a":{"name":"‹name›"}},"words":"Show your first mate on ‹name›"},
+  {"said":{"m":"commandFirstmateNewConversation"},"words":"Start a new conversation"},
+  {"said":{"m":"commandFirstmateNewConversationWords"},"words":"new conversation, fresh session, start over, reset, rotate"},
   {"said":{"m":"commandFirstmateReply"},"words":"Open the conversation"},
   {"said":{"m":"commandFirstmateReplyWords"},"words":"conversation, chat, history, reply, message, cards"},
   {"said":{"m":"commandFocusCardActions"},"words":"Go to the card's buttons"},

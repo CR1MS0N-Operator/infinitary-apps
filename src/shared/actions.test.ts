@@ -621,3 +621,14 @@ it("offers a counted download to a Mac a command added that takes it, and the se
     remoteLoginWords.updateConnectionDownloadOffer(),
   );
 });
+
+describe("the first mate's own controls", () => {
+  it("starts a new conversation through the channel the command sends, with nothing to choose", () => {
+    const line = ACTIONS["firstmate-new-conversation"];
+    expect(line.change).toBe("inf:firstmate:new-conversation");
+    expect(line.current).toBeNull();
+    expect(line.toRequest({}, null, (home) => home)).toEqual([]);
+    expect(line.readValue(null)).toEqual({});
+    expect(line.done({})).toContain("new first-mate conversation");
+  });
+});

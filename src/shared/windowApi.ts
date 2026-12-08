@@ -347,6 +347,10 @@ export type FirstmateApi = {
     /** One picture the captain sent, by a view shape's `sent` owner and its number from 1. */
     sentPicture: (owner: SentPictureOwner, number: number) => Promise<SentPictureRead>;
   };
+  firstmate: {
+    /** Start a new conversation: one clean rotation at the next idle boundary (docs/keyboard.md). */
+    newConversation: () => Promise<{ started: boolean }>;
+  };
   task: {
     abort: (taskId: string) => Promise<{ ok: true }>;
     delete: (taskId: string) => Promise<{ ok: true }>;

@@ -1260,6 +1260,8 @@
     <string name="commandFirstMatesOpen">Switch first mate</string>
     <string name="commandFirstMatesOpenWords">first mate, computer, switch, other</string>
     <string name="commandFirstMatesShow">Show your first mate on %1$s</string>
+    <string name="commandFirstmateNewConversation">Start a new conversation</string>
+    <string name="commandFirstmateNewConversationWords">new conversation, fresh session, start over, reset, rotate</string>
     <string name="commandFirstmateReply">Open the conversation</string>
     <string name="commandFirstmateReplyWords">conversation, chat, history, reply, message, cards</string>
     <string name="commandFocusCardActions">Go to the card\'s buttons</string>
@@ -1882,6 +1884,7 @@
     <string name="feedFirstMateProblem">First mate · problem: %1$s</string>
     <string name="feedFirstMateSaid">First mate: %1$s</string>
     <string name="feedFirstMateSet">First mate · %1$s</string>
+    <string name="feedFirstmateFreshConversation">Your first mate started a new conversation with recent context.</string>
     <string name="feedFirstmateStepFiled">Filed for your first mate when %1$s merged, as its merge card listed</string>
     <string name="feedFirstmateStepFiledWhy">Filed for your first mate when %1$s merged, as its merge card listed: %2$s</string>
     <string name="feedHandedToFirstmate">Handed to your first mate, which does it with its own tools</string>
