@@ -1,4 +1,5 @@
 import type { ActionActor, ActionName } from "@shared/actions";
+import type { AttachmentRef } from "@shared/attachments";
 import type { CutOff } from "@shared/authFailure";
 import type { TurnFailureReason, TurnTrigger } from "@shared/diagnostics";
 import type { FmEvent, FmUsage } from "@shared/events";
@@ -28,6 +29,7 @@ import type { TaskService } from "../tasks/taskService";
 import type { RepoRegistry } from "../workspace/repoRegistry";
 import type { RunningComputerVersion } from "./computerFacts";
 import type { CrewSupervisor } from "./crewSupervisor";
+import type { TurnPayload } from "./firstmateAgent";
 import type { Flagship } from "./flagship";
 import type { FleetOwner } from "./fleetFacts";
 import type { LocalOrchestratorSeat } from "./localOrchestrator";
@@ -86,6 +88,17 @@ export type FirstmateAgentOptions = {
    * local (`docs/first-mate-fleet.md`, "Messages follow their project").
    */
   routeFirstmate?: (message: FirstmateMessage) => number | null | undefined;
+  /**
+   * The seat that serves a captain's reply typed under a card: the project the
+   * reply's filter names, or the card's task's project when it names none.
+   * Answers false when that seat is this one, which serves the reply itself.
+   */
+  routeCardReply?: (
+    from: string,
+    turn: Extract<TurnPayload, object>,
+    kept: AttachmentRef[] | undefined,
+    projectId: string | undefined,
+  ) => boolean;
   /**
    * The host's one clock (the ticker's): what the lane's drains read the
    * inbox's due rows and the coalescing window against. Absent reads

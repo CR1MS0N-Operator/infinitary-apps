@@ -42992,31 +42992,31 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     const projects = input2.projects;
     switch (currentLanguage()) {
       case "ar":
-        return `نائب أول الآن يدير ${projects}.`;
+        return `نائب أول آخر يدير ${projects} الآن.`;
       case "de":
-        return `Ein zweiter Erster Offizier betreut jetzt ${projects}.`;
+        return `Ein weiterer Erster Offizier betreut jetzt ${projects}.`;
       case "es":
-        return `Un segundo primer oficial se ocupa ahora de ${projects}.`;
+        return `Otro primer oficial se ocupa ahora de ${projects}.`;
       case "fr":
-        return `Un second second s’occupe désormais de ${projects}.`;
+        return `Un autre second s’occupe désormais de ${projects}.`;
       case "ja":
-        return `2人目の航海士が${projects}を担当します。`;
+        return `別の航海士が${projects}を担当します。`;
       case "ko":
-        return `두 번째 일등항해사가 이제 ${projects}를 맡습니다.`;
+        return `또 다른 일등항해사가 이제 ${projects}를 맡습니다.`;
       case "pt-BR":
-        return `Um segundo imediato agora cuida de ${projects}.`;
+        return `Outro imediato agora cuida de ${projects}.`;
       case "vi":
-        return `Thuyền phó thứ hai giờ phụ trách ${projects}.`;
+        return `Một thuyền phó khác giờ phụ trách ${projects}.`;
       case "zh-Hans":
-        return `第二位大副现在负责${projects}。`;
+        return `另一位大副现在负责${projects}。`;
       case "zh-Hant":
-        return `第二位大副現在負責${projects}。`;
+        return `另一位大副現在負責${projects}。`;
       case "en-XA":
-        return `[Å šéçöñð ƒîŕšţ ɱáţé ñöŵ öŵñš ${projects}. ~~~~~~~~~~]`;
+        return `[Åñöţĥéŕ ƒîŕšţ ɱáţé ñöŵ öŵñš ${projects}. ~~~~~~~~~~]`;
       case "ar-XB":
-        return `‮A second first mate now owns ‬${projects}‮.‬`;
+        return `‮Another first mate now owns ‬${projects}‮.‬`;
     }
-    return `A second first mate now owns ${projects}.`;
+    return `Another first mate now owns ${projects}.`;
   }
   function crewmateFirstmateRetired() {
     switch (currentLanguage()) {

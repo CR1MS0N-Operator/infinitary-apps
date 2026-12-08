@@ -1214,7 +1214,7 @@
 "crewmateFailed" = "Son tour a échoué :";
 "crewmateField" = "Message à l’équipier";
 "crewmateFirstmate" = "Second";
-"crewmateFirstmateBranched" = "Un second second s’occupe désormais de %1$@.";
+"crewmateFirstmateBranched" = "Un autre second s’occupe désormais de %1$@.";
 "crewmateFirstmateRetired" = "Un second a pris sa retraite : tous ses projets sont fermés, le second principal s’occupe donc de nouveau de tout.";
 "crewmateFold" = "replier";
 "crewmateIdle" = "Au repos";

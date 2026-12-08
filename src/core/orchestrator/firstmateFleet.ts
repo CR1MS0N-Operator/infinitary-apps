@@ -1,9 +1,10 @@
+import type { AttachmentRef } from "@shared/attachments";
 import type { FmEvent } from "@shared/events";
-import { firstmateLane, LEAD_FIRSTMATE } from "@shared/fleet";
+import { firstmateLane, firstmateSeatOfLane, LEAD_FIRSTMATE } from "@shared/fleet";
 import * as m from "@shared/i18n/messages.generated";
 import type { InboxStore } from "../storage/inboxStore";
 import type { TaskService } from "../tasks/taskService";
-import type { FirstmateAgent } from "./firstmateAgent";
+import type { FirstmateAgent, TurnPayload } from "./firstmateAgent";
 import type { FirstmateMessage } from "./firstmateAgentOptions";
 import type { FleetSeats } from "./fleetSeats";
 import type { ProjectFilter } from "./projectFilter";
@@ -136,6 +137,7 @@ export class FirstmateFleet {
     }
     const opened = this.record.open(handed);
     if ("refused" in opened) return opened;
+    const took = opened.took;
     this.openAgent(opened.seat);
     const agent = this.agents.get(opened.seat);
     if (!agent) {
@@ -145,11 +147,12 @@ export class FirstmateFleet {
         refused: `The ${opened.seat} first mate could not open: ${this.failed.get(opened.seat) ?? "an unknown error"}. Nothing changed.`,
       };
     }
-    const keys = this.keysOf(handed);
+    const keys = this.keysOf(took);
+    // The welcome is about no task and no card, so its row names neither.
     this.host.inbox.enqueue(
       firstmateLane(opened.seat),
       `[fm-op] You are the fleet's ${opened.seat} first mate. You own the projects ${keys.join(", ")}: their crew's reports, their cards and the captain's words about them come to you. The lead first mate owns every other project.`,
-      "fleet-seat",
+      undefined,
       "agent",
     );
     this.host.broadcastEvent({
@@ -199,9 +202,12 @@ export class FirstmateFleet {
       if (owned.some((project) => open.has(project))) continue;
       const lane = firstmateLane(seat);
       const agent = this.agents.get(seat);
+      // Its projects and its rows both go to the seat that takes them, so no
+      // queued report waits on a lane whose seat does not own its project.
+      const to = LEAD_FIRSTMATE;
       this.agents.delete(seat);
-      this.record.retire(seat, LEAD_FIRSTMATE);
-      this.host.inbox.moveLane(lane, firstmateLane(LEAD_FIRSTMATE));
+      this.record.retire(seat, to);
+      this.host.inbox.moveLane(lane, firstmateLane(to));
       void agent?.dispose();
       this.host.broadcastEvent({ type: "firstmate_note", text: m.crewmateFirstmateRetired() });
     }
@@ -217,6 +223,31 @@ export class FirstmateFleet {
       const key = byId.get(project);
       return key === undefined ? [] : [key];
     });
+  }
+
+  /**
+   * A captain's reply typed under a card, served by the seat that owns it:
+   * the project the reply's filter names, or the card's task's project when it
+   * names none. Answers false when that seat is `from`, the one whose hooks
+   * the app holds, which serves the reply itself.
+   */
+  answerOnCardReply(
+    from: string,
+    turn: Extract<TurnPayload, object>,
+    kept: AttachmentRef[] | undefined,
+    projectId: string | undefined,
+  ): boolean {
+    const filter = turn.projectFilter;
+    const named =
+      filter && filter !== "all" && filter !== "phone"
+        ? this.seatOfProject(filter.project)
+        : projectId
+          ? this.seatOfProject(projectId)
+          : LEAD_FIRSTMATE;
+    const seat = this.agents.has(named) ? named : LEAD_FIRSTMATE;
+    if (seat === firstmateSeatOfLane(from)) return false;
+    void (this.agents.get(seat) ?? this.lead()).converse(turn, kept);
+    return true;
   }
 
   /** The agent the captain's words reach: their project's owner, else the lead. */

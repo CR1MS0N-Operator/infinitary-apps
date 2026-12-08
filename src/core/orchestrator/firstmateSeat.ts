@@ -403,6 +403,7 @@ export class FirstmateSeat {
           firstmateHomeDir: this.dirs.home,
           firstmateSessionsDir: this.dirs.sessions,
           firstmateClaudeDir: this.dirs.claude,
+          firstmateAntigravityDir: this.dirs.antigravity,
         },
         binding,
         model,

@@ -1240,6 +1240,10 @@ export async function createServices(
     // A card's answer or the app's own notice follows the project's seat
     // (docs/first-mate-fleet.md, "Messages follow their project").
     routeFirstmate: (message) => fleet?.route(message),
+    // A reply typed under a card is served by the seat that owns the card's
+    // project: the supervisor's hooks belong to whichever seat started last.
+    routeCardReply: (from, turn, kept, projectId) =>
+      fleet?.answerOnCardReply(from, turn, kept, projectId) ?? false,
     // The lead's own branch tool (docs/first-mate-fleet.md): it hands whole projects to
     // the next seat, and the host holds the captain's maximum.
     branchFirstmate: (keys) => {

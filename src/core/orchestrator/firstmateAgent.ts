@@ -90,7 +90,7 @@ export { CAPTAIN_TURN_REF } from "./wakes";
  * system.
  */
 
-type TurnPayload =
+export type TurnPayload =
   | string
   | {
       text?: string;
@@ -392,21 +392,24 @@ export class FirstmateAgent {
         projectFilter,
         kept,
         captainPlace,
+        cardProjectId,
       ) => {
-        void this.converse(
-          {
-            text,
-            receipt,
-            images,
-            ...(messageFiles?.length ? { messageFiles } : {}),
-            visibleCardId: cardId,
-            aboutCardId: cardId,
-            ...(line !== undefined ? { aboutLine: line } : {}),
-            projectFilter,
-            ...(captainPlace ? { captainPlace } : {}),
-          },
-          kept,
-        );
+        const turn: TurnPayload = {
+          text,
+          receipt,
+          images,
+          ...(messageFiles?.length ? { messageFiles } : {}),
+          visibleCardId: cardId,
+          aboutCardId: cardId,
+          ...(line !== undefined ? { aboutLine: line } : {}),
+          projectFilter,
+          ...(captainPlace ? { captainPlace } : {}),
+        };
+        // The supervisor's hooks are whichever seat started last, so a reply
+        // under a card is handed to the seat that owns it before this one
+        // serves it (`docs/first-mate-fleet.md`, "Messages follow their project").
+        if (this.options.routeCardReply?.(this.recipient, turn, kept, cardProjectId)) return;
+        void this.converse(turn, kept);
       },
       moveFlagship: (target) => {
         void this.seat.moveFlagship(target);

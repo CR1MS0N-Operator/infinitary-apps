@@ -47,8 +47,8 @@ export type FleetSeatsFile = z.infer<typeof recordSchema>;
 /** One seat as the app records and reads it. */
 export type FleetSeatRecord = { id: string; openedAt: number };
 
-/** What a branch asks for, and the seat it opened or why it opened none. */
-export type FleetOpenResult = { seat: string } | { refused: string };
+/** What a branch asks for: the seat it opened with the projects it took, or why it opened none. */
+export type FleetOpenResult = { seat: string; took: string[] } | { refused: string };
 
 const emptyRecord = (since = 0): FleetSeatsFile => ({
   version: 1,
@@ -160,6 +160,10 @@ export class FleetSeats {
    * already opens the captain's maximum, or when there is no project to hand
    * over: a branch with no work would be a second conversation with nothing
    * to do.
+   *
+   * Only the projects no other seat owns are handed over. Taking one that a
+   * branch already owns would leave that branch's queued rows on a lane whose
+   * seat no longer owns their project, where the wrong first mate reads them.
    */
   open(projects: readonly string[]): FleetOpenResult {
     const seats = this.seats();
@@ -169,12 +173,21 @@ export class FleetSeats {
         refused: `This fleet already opens ${FLEET_BOUNDS.maxFirstmates} first mates, the most the captain allows. Nothing changed.`,
       };
     }
-    const taken = new Set(projects);
-    if (taken.size === 0) {
+    if (projects.length === 0) {
       return {
         // i18n-exempt: read by the first mate's model, never shown to a person
         refused:
           "A branch hands over the projects it takes, and no project was named. Nothing changed.",
+      };
+    }
+    const taken = [...new Set(projects)].filter(
+      (project) => this.ownerOf(project) === LEAD_FIRSTMATE,
+    );
+    if (taken.length === 0) {
+      return {
+        // i18n-exempt: read by the first mate's model, never shown to a person
+        refused:
+          "Every project named already belongs to another first mate. Name projects the lead first mate owns. Nothing changed.",
       };
     }
     const seat = FIRSTMATE_SEATS.find((id) => !seats.includes(id));
@@ -191,7 +204,7 @@ export class FleetSeats {
       seats: [...this.state.seats, { id: seat, openedAt: this.now() }],
       owner,
     });
-    return { seat };
+    return { seat, took: taken };
   }
 
   /** Hand projects to a seat that is open. The lead takes any project back. */

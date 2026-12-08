@@ -29,6 +29,7 @@ The record is one file, `userData/firstmates/fleet.json`, written by `FleetSeats
 ```
 
 `ownerOf` answers the lead for a project the record names nothing for, or names a seat that has since retired, so no message is ever left with no seat to reach.
+`open` hands over only the projects no other seat owns: taking one a branch already owns would leave that branch's queued rows on a lane whose seat no longer owns their project, where the wrong first mate reads them.
 A record that has drifted, such as one naming five seats or a seat that is not open, is repaired when it is read rather than refused: the lead stays first, seats past the ceiling are dropped, and an owner of an unopened seat goes back to the lead.
 
 ## How a message reaches its seat
@@ -36,6 +37,8 @@ A record that has drifted, such as one naming five seats or a seat that is not o
 A crewmate's report, a card's answer and the app's own notice about a task leave through the first mate's op door with that task's id, and `FirstmateFleet.route` hands each to the seat that owns the task's project, and to the lead for a task with no project.
 The app's hooks belong to whichever seat started last, so this is the one hop that makes a card's answer reach the seat that raised it; a message already leaving from its owning seat stays local (`FirstmateAgent.notifyOp`, `notifyCaptainChoice`).
 A close and a take-back ask `InboxStore.laneOf`, which `FirstmateFleet` wires to `laneForTask` once, at boot (`routeFirstmateLane`), so every existing caller keeps its shape and gets the right lane.
+
+A captain's reply typed under a card takes the same hop through `FirstmateFleet.answerOnCardReply`: the project the reply's filter names, or the card's task's project when the filter names none, so the lead's own cards are never served by a branch that started last.
 
 The captain's words go to `FirstmateFleet.converseFor(projectFilter)`: the owner of the project the message filters on, and the lead for everything else - the words about all work, a project no branch owns, and a message with no filter at all.
 The composer's busy state reads `FirstmateFleet.busy`, which is any seat in a turn, and the lead's own surfaces - the model, the session file, the app's notices - stay the lead's.
@@ -53,6 +56,7 @@ A seat's rolling record, its saved session pointers and its folders are its own,
 | saved session rows | the key every build reads | the same key with `@<seat>` |
 
 `seatDirs` (`src/core/orchestrator/fleetSeats.ts`) builds those paths, `Paths.firstmatesDir` names the folder a branch lives under, and `SettingsStore`'s `seatKey` adds the suffix (`firstmateSession`, `firstmateClaudeSession`, `firstmateAntigravitySession`, `firstmateSeatDigest`).
+A seat's session carries its own Antigravity folder (`SessionSpec.seatHome`), so a branch's program record is the branch's, and forgetting one seat deletes nothing of another's.
 Seat `1` therefore reads and writes exactly the rows and folders it did before, with no migration.
 
 ## Retiring a seat
