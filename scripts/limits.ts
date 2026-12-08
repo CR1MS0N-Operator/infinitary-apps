@@ -427,8 +427,10 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
     FIRSTMATE_MAX_MODEL_TURNS: physical("the turn ends saying it stopped after 40 model requests"),
     CLASSIFIER_MAX_OUTPUT_TOKENS: physical("a cut-short answer is still read for its option word"),
   },
+  // The captain's crew_max_model_turns selection on INA2-48's approved card, recorded in
+  // docs/firstmate-runaway-hardening.md (docs/agents-reach.md: a product rule the captain chose and a document records).
   "src/core/orchestrator/crewSession.ts": {
-    CREWMATE_MAX_MODEL_TURNS: physical(
+    CREWMATE_MAX_MODEL_TURNS: record(
       "the turn ends saying it stopped after 100 model requests, and the task takes a new turn",
     ),
   },
