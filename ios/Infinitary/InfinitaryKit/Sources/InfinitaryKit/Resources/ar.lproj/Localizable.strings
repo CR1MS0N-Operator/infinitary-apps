@@ -1631,6 +1631,7 @@
 "feedFirstMateSaid" = "نائب القبطان: %1$@";
 "feedFirstMateSet" = "نائب القبطان · %1$@";
 "feedFirstmateFreshConversation" = "بدأ نائب القبطان محادثة جديدة بالسياق الأخير.";
+"feedFirstmateNewConversationQueued" = "سيبدأ نائب القبطان محادثة جديدة عند انتهاء هذه الجولة.";
 "feedFirstmateStepFiled" = "سُجّلت لنائب القبطان عند دمج %1$@، كما ذكرت بطاقة الدمج";
 "feedFirstmateStepFiledWhy" = "سُجّلت لنائب القبطان عند دمج %1$@، كما ذكرت بطاقة الدمج: %2$@";
 "feedHandedToFirstmate" = "سُلّمت إلى نائب القبطان، الذي ينفّذها بأدواته الخاصة";

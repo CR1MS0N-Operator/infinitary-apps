@@ -1885,6 +1885,7 @@
     <string name="feedFirstMateSaid">Erster Offizier: %1$s</string>
     <string name="feedFirstMateSet">Erster Offizier · %1$s</string>
     <string name="feedFirstmateFreshConversation">Dein erster Offizier hat eine neue Unterhaltung mit dem jüngsten Kontext gestartet.</string>
+    <string name="feedFirstmateNewConversationQueued">Dein erster Offizier startet eine neue Unterhaltung, sobald dieser Durchgang endet.</string>
     <string name="feedFirstmateStepFiled">Für deinen ersten Offizier angelegt, als %1$s zusammengeführt wurde, wie seine Karte zum Zusammenführen es aufführte</string>
     <string name="feedFirstmateStepFiledWhy">Für deinen ersten Offizier angelegt, als %1$s zusammengeführt wurde, wie seine Karte zum Zusammenführen es aufführte: %2$s</string>
     <string name="feedHandedToFirstmate">An deinen ersten Offizier übergeben, der sie mit seinen eigenen Werkzeugen erledigt</string>

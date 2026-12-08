@@ -675,10 +675,23 @@ export class FirstmateSeat {
    * otherwise), false when there is no conversation yet to rotate.
    */
   async startFreshConversation(): Promise<boolean> {
-    this.freshConversationRequested = true;
-    if (this.host.running() || this.session?.isStreaming() || this.creating) return false;
     const session = this.session;
-    if (!session) return false;
+    // Before the first conversation exists there is nothing to rotate: a
+    // request now would rotate away the conversation it opened.
+    if (!session) {
+      this.freshConversationRequested = false;
+      return false;
+    }
+    this.freshConversationRequested = true;
+    if (this.host.running() || session.isStreaming() || this.creating) {
+      // A busy seat rotates at its next admission; this line is how the
+      // person learns the request landed, and that it was theirs.
+      this.options.broadcastEvent({
+        type: "firstmate_note",
+        text: m.feedFirstmateNewConversationQueued(),
+      });
+      return false;
+    }
     const rotated = (await this.rotateIfDue(session)) !== undefined;
     if (rotated) void this.host.drain();
     return rotated;

@@ -88,6 +88,7 @@
   "feedFirstMateSaid": "Erster Offizier: {text}",
   "feedFirstMateSet": "Erster Offizier · {text}",
   "feedFirstmateFreshConversation": "Dein erster Offizier hat eine neue Unterhaltung mit dem jüngsten Kontext gestartet.",
+  "feedFirstmateNewConversationQueued": "Dein erster Offizier startet eine neue Unterhaltung, sobald dieser Durchgang endet.",
   "feedFirstmateStepFiled": "Für deinen ersten Offizier angelegt, als {change} zusammengeführt wurde, wie seine Karte zum Zusammenführen es aufführte",
   "feedFirstmateStepFiledWhy": "Für deinen ersten Offizier angelegt, als {change} zusammengeführt wurde, wie seine Karte zum Zusammenführen es aufführte: {why}",
   "feedHandedToFirstmate": "An deinen ersten Offizier übergeben, der sie mit seinen eigenen Werkzeugen erledigt",

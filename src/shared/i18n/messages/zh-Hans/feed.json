@@ -86,6 +86,7 @@
   "feedFirstMateSaid": "大副：{text}",
   "feedFirstMateSet": "大副 · {text}",
   "feedFirstmateFreshConversation": "你的大副带着近期上下文开始了新对话。",
+  "feedFirstmateNewConversationQueued": "这一轮结束后，你的大副将开始新对话。",
   "feedFirstmateStepFiled": "{change} 合并时，按其合并卡片所列，记为大副的任务",
   "feedFirstmateStepFiledWhy": "{change} 合并时，按其合并卡片所列，记为大副的任务：{why}",
   "feedHandedToFirstmate": "已交给大副，由大副用自己的工具完成",

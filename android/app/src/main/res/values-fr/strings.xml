@@ -1948,6 +1948,7 @@
     <string name="feedFirstMateSaid">Second : %1$s</string>
     <string name="feedFirstMateSet">Second · %1$s</string>
     <string name="feedFirstmateFreshConversation">Votre second a démarré une nouvelle conversation avec le contexte récent.</string>
+    <string name="feedFirstmateNewConversationQueued">Votre second démarrera une nouvelle conversation à la fin de ce tour.</string>
     <string name="feedFirstmateStepFiled">Enregistrée pour votre second quand %1$s a été fusionnée, comme sa carte de fusion l’indiquait</string>
     <string name="feedFirstmateStepFiledWhy">Enregistrée pour votre second quand %1$s a été fusionnée, comme sa carte de fusion l’indiquait : %2$s</string>
     <string name="feedHandedToFirstmate">Remise à votre second, qui la fait avec ses propres outils</string>

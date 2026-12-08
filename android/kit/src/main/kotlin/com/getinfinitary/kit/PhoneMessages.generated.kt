@@ -1699,6 +1699,7 @@ object PhoneMessages {
     fun `feedFirstMateSaid`(`text`: String): String = PhoneWords.format("feedFirstMateSaid", listOf(`text`))
     fun `feedFirstMateSet`(`text`: String): String = PhoneWords.format("feedFirstMateSet", listOf(`text`))
     fun `feedFirstmateFreshConversation`(): String = PhoneWords.format("feedFirstmateFreshConversation", listOf())
+    fun `feedFirstmateNewConversationQueued`(): String = PhoneWords.format("feedFirstmateNewConversationQueued", listOf())
     fun `feedFirstmateStepFiled`(`change`: String): String = PhoneWords.format("feedFirstmateStepFiled", listOf(`change`))
     fun `feedFirstmateStepFiledWhy`(`change`: String, `why`: String): String = PhoneWords.format("feedFirstmateStepFiledWhy", listOf(`change`, `why`))
     fun `feedHandedToFirstmate`(): String = PhoneWords.format("feedHandedToFirstmate", listOf())

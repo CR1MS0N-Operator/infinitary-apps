@@ -1948,6 +1948,7 @@
     <string name="feedFirstMateSaid">Imediato: %1$s</string>
     <string name="feedFirstMateSet">Imediato · %1$s</string>
     <string name="feedFirstmateFreshConversation">Seu imediato iniciou uma nova conversa com o contexto recente.</string>
+    <string name="feedFirstmateNewConversationQueued">Seu imediato vai iniciar uma nova conversa quando este turno terminar.</string>
     <string name="feedFirstmateStepFiled">Registrada para seu imediato quando %1$s foi mesclada, como o cartão de mesclagem listava</string>
     <string name="feedFirstmateStepFiledWhy">Registrada para seu imediato quando %1$s foi mesclada, como o cartão de mesclagem listava: %2$s</string>
     <string name="feedHandedToFirstmate">Entregue ao seu imediato, que a faz com as próprias ferramentas</string>

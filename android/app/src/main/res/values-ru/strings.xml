@@ -2011,6 +2011,7 @@
     <string name="feedFirstMateSaid">Старпом: %1$s</string>
     <string name="feedFirstMateSet">Старпом · %1$s</string>
     <string name="feedFirstmateFreshConversation">Ваш старпом начал новый разговор с недавним контекстом.</string>
+    <string name="feedFirstmateNewConversationQueued">Ваш старпом начнёт новый разговор, когда завершится этот ход.</string>
     <string name="feedFirstmateStepFiled">Записано для вашего старпома после слияния %1$s, как было указано в его карточке слияния</string>
     <string name="feedFirstmateStepFiledWhy">Записано для вашего старпома после слияния %1$s, как было указано в его карточке слияния: %2$s</string>
     <string name="feedHandedToFirstmate">Передано вашему старпому: он сделает это своими инструментами</string>

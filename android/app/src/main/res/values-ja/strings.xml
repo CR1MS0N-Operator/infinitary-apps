@@ -1822,6 +1822,7 @@
     <string name="feedFirstMateSaid">一等航海士：%1$s</string>
     <string name="feedFirstMateSet">一等航海士 · %1$s</string>
     <string name="feedFirstmateFreshConversation">一等航海士が最近の文脈を引き継いで新しい会話を開始しました。</string>
+    <string name="feedFirstmateNewConversationQueued">このターンが終わると、一等航海士が新しい会話を始めます。</string>
     <string name="feedFirstmateStepFiled">%1$s のマージ時に、マージカードの記載どおり一等航海士の作業として登録</string>
     <string name="feedFirstmateStepFiledWhy">%1$s のマージ時に、マージカードの記載どおり一等航海士の作業として登録: %2$s</string>
     <string name="feedHandedToFirstmate">一等航海士に渡しました。一等航海士が自分のツールで行います</string>

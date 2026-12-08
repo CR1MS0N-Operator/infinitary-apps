@@ -1631,6 +1631,7 @@
 "feedFirstMateSaid" = "一等航海士：%1$@";
 "feedFirstMateSet" = "一等航海士 · %1$@";
 "feedFirstmateFreshConversation" = "一等航海士が最近の文脈を引き継いで新しい会話を開始しました。";
+"feedFirstmateNewConversationQueued" = "このターンが終わると、一等航海士が新しい会話を始めます。";
 "feedFirstmateStepFiled" = "%1$@ のマージ時に、マージカードの記載どおり一等航海士の作業として登録";
 "feedFirstmateStepFiledWhy" = "%1$@ のマージ時に、マージカードの記載どおり一等航海士の作業として登録: %2$@";
 "feedHandedToFirstmate" = "一等航海士に渡しました。一等航海士が自分のツールで行います";

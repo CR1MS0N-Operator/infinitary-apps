@@ -1631,6 +1631,7 @@
 "feedFirstMateSaid" = "Primer oficial: %1$@";
 "feedFirstMateSet" = "Primer oficial · %1$@";
 "feedFirstmateFreshConversation" = "Tu primer oficial inició una nueva conversación con el contexto reciente.";
+"feedFirstmateNewConversationQueued" = "Tu primer oficial iniciará una nueva conversación cuando termine este turno.";
 "feedFirstmateStepFiled" = "Registrada para tu primer oficial cuando se fusionó %1$@, como indicaba su tarjeta de fusión";
 "feedFirstmateStepFiledWhy" = "Registrada para tu primer oficial cuando se fusionó %1$@, como indicaba su tarjeta de fusión: %2$@";
 "feedHandedToFirstmate" = "Entregada a tu primer oficial, que la hace con sus propias herramientas";

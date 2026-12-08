@@ -2137,6 +2137,7 @@
     <string name="feedFirstMateSaid">نائب القبطان: %1$s</string>
     <string name="feedFirstMateSet">نائب القبطان · %1$s</string>
     <string name="feedFirstmateFreshConversation">بدأ نائب القبطان محادثة جديدة بالسياق الأخير.</string>
+    <string name="feedFirstmateNewConversationQueued">سيبدأ نائب القبطان محادثة جديدة عند انتهاء هذه الجولة.</string>
     <string name="feedFirstmateStepFiled">سُجّلت لنائب القبطان عند دمج %1$s، كما ذكرت بطاقة الدمج</string>
     <string name="feedFirstmateStepFiledWhy">سُجّلت لنائب القبطان عند دمج %1$s، كما ذكرت بطاقة الدمج: %2$s</string>
     <string name="feedHandedToFirstmate">سُلّمت إلى نائب القبطان، الذي ينفّذها بأدواته الخاصة</string>

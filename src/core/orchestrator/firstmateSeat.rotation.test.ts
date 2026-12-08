@@ -366,9 +366,10 @@ describe("FirstmateSeat manual fresh-conversation request", () => {
     await t.agent.converse("A running question");
     const first = at(opened, 0);
 
-    // The turn is still running: the request waits for its end.
+    // The turn is still running: the request waits for its end, and says so.
     await expect(t.agent.startFreshConversation()).resolves.toBe(false);
     expect(opened).toHaveLength(1);
+    expect(notes(t.events)).toContain(m.feedFirstmateNewConversationQueued());
 
     await finishTurn(first.session, "Its answer.", { input: 10_000, output: 200 });
     await t.agent.converse("The next question");
@@ -376,5 +377,24 @@ describe("FirstmateSeat manual fresh-conversation request", () => {
     const second = at(opened, 1);
     expect(resumeOf(second.spec)).toBeUndefined();
     expect(second.session.prompts[0]).toContain("Your conversation started fresh");
+  });
+
+  it("drops a request made before any conversation exists instead of rotating the first one away", async () => {
+    const { opened, open } = makeOpener("pi", CODEX_MODEL);
+    const t = setup({
+      availableModels: () => [CODEX_MODEL],
+      piSeat: open,
+    });
+
+    // Nothing to rotate yet: the request is refused and not remembered.
+    await expect(t.agent.startFreshConversation()).resolves.toBe(false);
+
+    await t.agent.converse("First question");
+    expect(opened).toHaveLength(1);
+    const first = at(opened, 0);
+    expect(first.session.prompts[0]).not.toContain("Your conversation started fresh");
+    await finishTurn(first.session, "First answer.", { input: 20_000, output: 200 });
+    expect(opened).toHaveLength(1);
+    expect(notes(t.events)).not.toContain(m.feedFirstmateFreshConversation());
   });
 });

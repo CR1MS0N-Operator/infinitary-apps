@@ -90,6 +90,7 @@
   "feedFirstMateSaid": "Imediato: {text}",
   "feedFirstMateSet": "Imediato · {text}",
   "feedFirstmateFreshConversation": "Seu imediato iniciou uma nova conversa com o contexto recente.",
+  "feedFirstmateNewConversationQueued": "Seu imediato vai iniciar uma nova conversa quando este turno terminar.",
   "feedFirstmateStepFiled": "Registrada para seu imediato quando {change} foi mesclada, como o cartão de mesclagem listava",
   "feedFirstmateStepFiledWhy": "Registrada para seu imediato quando {change} foi mesclada, como o cartão de mesclagem listava: {why}",
   "feedHandedToFirstmate": "Entregue ao seu imediato, que a faz com as próprias ferramentas",

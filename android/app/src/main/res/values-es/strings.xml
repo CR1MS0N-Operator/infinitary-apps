@@ -1948,6 +1948,7 @@
     <string name="feedFirstMateSaid">Primer oficial: %1$s</string>
     <string name="feedFirstMateSet">Primer oficial · %1$s</string>
     <string name="feedFirstmateFreshConversation">Tu primer oficial inició una nueva conversación con el contexto reciente.</string>
+    <string name="feedFirstmateNewConversationQueued">Tu primer oficial iniciará una nueva conversación cuando termine este turno.</string>
     <string name="feedFirstmateStepFiled">Registrada para tu primer oficial cuando se fusionó %1$s, como indicaba su tarjeta de fusión</string>
     <string name="feedFirstmateStepFiledWhy">Registrada para tu primer oficial cuando se fusionó %1$s, como indicaba su tarjeta de fusión: %2$s</string>
     <string name="feedHandedToFirstmate">Entregada a tu primer oficial, que la hace con sus propias herramientas</string>

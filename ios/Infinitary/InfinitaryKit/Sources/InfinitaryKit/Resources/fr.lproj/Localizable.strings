@@ -1631,6 +1631,7 @@
 "feedFirstMateSaid" = "Second : %1$@";
 "feedFirstMateSet" = "Second · %1$@";
 "feedFirstmateFreshConversation" = "Votre second a démarré une nouvelle conversation avec le contexte récent.";
+"feedFirstmateNewConversationQueued" = "Votre second démarrera une nouvelle conversation à la fin de ce tour.";
 "feedFirstmateStepFiled" = "Enregistrée pour votre second quand %1$@ a été fusionnée, comme sa carte de fusion l’indiquait";
 "feedFirstmateStepFiledWhy" = "Enregistrée pour votre second quand %1$@ a été fusionnée, comme sa carte de fusion l’indiquait : %2$@";
 "feedHandedToFirstmate" = "Remise à votre second, qui la fait avec ses propres outils";

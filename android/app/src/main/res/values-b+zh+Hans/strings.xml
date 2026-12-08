@@ -1822,6 +1822,7 @@
     <string name="feedFirstMateSaid">大副：%1$s</string>
     <string name="feedFirstMateSet">大副 · %1$s</string>
     <string name="feedFirstmateFreshConversation">你的大副带着近期上下文开始了新对话。</string>
+    <string name="feedFirstmateNewConversationQueued">这一轮结束后，你的大副将开始新对话。</string>
     <string name="feedFirstmateStepFiled">%1$s 合并时，按其合并卡片所列，记为大副的任务</string>
     <string name="feedFirstmateStepFiledWhy">%1$s 合并时，按其合并卡片所列，记为大副的任务：%2$s</string>
     <string name="feedHandedToFirstmate">已交给大副，由大副用自己的工具完成</string>
