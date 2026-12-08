@@ -35,6 +35,14 @@ import { escapeCardText } from "./cardText";
 
 const OUTCOME_CARD_CHARS = 600;
 const OUTCOME_DIGEST_CHARS = 240;
+/**
+ * The interrupt card's "never from this automation" correction, which the
+ * rule's next question carries. Exported so the journey that reads it uses
+ * these words rather than a copy.
+ */
+// i18n-exempt: served to the decision model, which reads English
+export const WAKE_SILENCE_CORRECTION =
+  "Never interrupt me from this automation; its outcomes wait for the digest at most.";
 /** The digest goes out once a day, at this local hour. */
 export const DIGEST_FLUSH_HOUR = 7;
 const DIGEST_ROWS_MAX = 12;
@@ -319,8 +327,7 @@ export class WakeRouting {
       at: this.options.now(),
       tier: "interrupt",
       correction: "quieter",
-      // i18n-exempt: served to the decision model, which reads English
-      text: "Never interrupt me from this automation; its outcomes wait for the digest at most.",
+      text: WAKE_SILENCE_CORRECTION,
     });
   }
 
