@@ -667,7 +667,13 @@ Its `computers` array contains the home (`computerId: null`) and each paired wor
 A reading is the one-minute load average, how many processes run, the hottest few by processor use (at most 50 rows, each its short name, thread count, processor use and resident bytes), and the temperature when the system reads one unprivileged, or an explicit unknown with its reason: out of reach, unsupported or unavailable.
 Arguments, environment, file paths and usernames never cross: the schema has no field that could carry one, and an out-of-shape answer is refused rather than published.
 The home asks a work computer over the `inf:computer:system-stats` order only when its hello lists `computer-system-stats`; an older computer reads unsupported and is never sent the order.
-Until the system sampler lands, every answer is unavailable, which the schema carries as data rather than an error.
+Each computer reads this itself: `SystemStatsSampler` (`src/core/placed/systemStatsSampler.ts`) runs in the home's core and in a work computer's helper, reading its own process table once per round.
+The hottest rows come from cumulative process-time deltas between rounds, omitting a row's processor use when there is no recent earlier reading of the same process birth, never a lifetime average.
+Linux and Windows carry each process's short name and thread count in their process tables; a Mac has neither, so its process numbers are asked of `ps -M`, which lists one line per thread.
+Rows without a name or thread count are left out rather than filled with a made-up one, and no row carries an argument, environment, path or username.
+Load average is the one-minute figure.
+Temperature is the hottest plausible sensor Linux lists unprivileged under `/sys/class/thermal` and `/sys/class/hwmon`; macOS and Windows answer unavailable, because their readings need privileges the app does not have.
+A failed process-table read answers unavailable with its reason, which the schema carries as data rather than an error.
 The readings are observations only: no history, row, event or panel-store value is written.
 
 ### Running tasks’ resource use

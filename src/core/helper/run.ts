@@ -24,7 +24,6 @@ import {
   type ResourceMemory,
   resourceOrders,
   SYSTEM_STATS_ORDER,
-  type SystemStatsReading,
 } from "@shared/resources";
 import { isSignInOrderChannel } from "@shared/signIns";
 import {
@@ -98,6 +97,7 @@ import { type LoadLine, workLoadLine } from "../placed/loadLine";
 import { answerPlacementFacts } from "../placed/placementFacts";
 import { readProcessPass } from "../placed/processResources";
 import { ResourceSampler } from "../placed/resourceSampler";
+import { SystemStatsSampler } from "../placed/systemStatsSampler";
 import { createManagedPolicy } from "../policy/managedPolicy";
 import { reportPolicy } from "../policy/reportPolicy";
 import { restClock } from "../restClock";
@@ -545,6 +545,7 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
     closed: (task) => placedTasks.has(task) && placedTasks.state(task).closed,
     runs: () => loadLine.snapshot().runs,
   });
+  const systemStats = new SystemStatsSampler();
   const resources = new ResourceSampler({
     memory: options.resourceMemory,
     fseventsd: fileEventsFixture
@@ -1280,9 +1281,7 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
       }
       if (channel === SYSTEM_STATS_ORDER) {
         resourceOrders[SYSTEM_STATS_ORDER].request.parse(args);
-        // The sampler lands in the next piece: until then the honest answer
-        // is unavailable, which the schema carries explicitly.
-        return { status: "unknown", reason: "unavailable" } satisfies SystemStatsReading;
+        return systemStats.read();
       }
       if (isSignInOrderChannel(channel)) return (await signingIn()).host.answer(channel, args);
       if (isTailscaleOrderChannel(channel)) {

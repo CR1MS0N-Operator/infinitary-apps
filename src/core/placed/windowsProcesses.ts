@@ -26,9 +26,11 @@ const STATUS_INFO_LENGTH_MISMATCH = -1073741820;
 /** `SYSTEM_PROCESS_INFORMATION`'s fields on 64-bit Windows. */
 const SPI = {
   next: 0x00,
+  threads: 0x04,
   createTime: 0x20,
   userTime: 0x28,
   kernelTime: 0x30,
+  imageName: 0x38,
   pid: 0x50,
   parent: 0x58,
   workingSet: 0x90,
@@ -71,14 +73,39 @@ export function windowsBirth(createTime: bigint): string {
 }
 
 /**
+ * A program's short name from its `UNICODE_STRING` in the system table, whose
+ * characters sit later in the same buffer: its length, then its pointer, which
+ * `address`, the buffer's own start, turns into a place inside the buffer. Only
+ * the name is kept, never a path or an argument.
+ */
+function imageName(buffer: Buffer, offset: number, address: bigint): string | undefined {
+  if (offset + 16 > buffer.length) return undefined;
+  const length = buffer.readUInt16LE(offset);
+  const pointer = buffer.readBigUInt64LE(offset + 8);
+  if (length === 0 || length > 65_536 || pointer < address) return undefined;
+  const start = Number(pointer - address);
+  if (start + length > buffer.length) return undefined;
+  const name = buffer
+    .subarray(start, start + length)
+    .toString("utf16le")
+    .slice(0, 128);
+  return name || undefined;
+}
+
+/**
  * The programs in a `SystemProcessInformation` answer, one row each. A
  * program's parent is the number it was started by, which Windows never
  * changes: once that parent ends, the number can name a later program, so a
  * parent born after its child, or no longer listed, is no parent (0), and
  * walking up from a program stops there, as it stops at the first process
- * on a Mac. The system idle process (0) is no program.
+ * on a Mac. The system idle process (0) is no program. `address` is the
+ * buffer's own start, which a test may stand in for; the system table's
+ * strings are pointers into the same buffer.
  */
-export function processesFromSystemInformation(buffer: Buffer): ProcessReading[] | null {
+export function processesFromSystemInformation(
+  buffer: Buffer,
+  address: bigint = koffi.address(buffer),
+): ProcessReading[] | null {
   const rows: (ProcessReading & { created: bigint })[] = [];
   for (let offset = 0; offset + SPI.workingSet + 8 <= buffer.length; ) {
     const pid = Number(buffer.readBigUInt64LE(offset + SPI.pid));
@@ -87,6 +114,7 @@ export function processesFromSystemInformation(buffer: Buffer): ProcessReading[]
       const cpu =
         buffer.readBigInt64LE(offset + SPI.userTime) +
         buffer.readBigInt64LE(offset + SPI.kernelTime);
+      const name = imageName(buffer, offset + SPI.imageName, address);
       const row = {
         pid,
         parent: Number(buffer.readBigUInt64LE(offset + SPI.parent)),
@@ -94,6 +122,8 @@ export function processesFromSystemInformation(buffer: Buffer): ProcessReading[]
         started: windowsBirth(created),
         cpuMs: Number(cpu) / Number(TICKS_PER_MS),
         residentBytes: Number(buffer.readBigUInt64LE(offset + SPI.workingSet)),
+        threads: buffer.readUInt32LE(offset + SPI.threads),
+        ...(name ? { name } : {}),
         created,
         ...(created > 0n ? { bornMs: Number(created / TICKS_PER_MS - FILETIME_EPOCH_MS) } : {}),
       };
