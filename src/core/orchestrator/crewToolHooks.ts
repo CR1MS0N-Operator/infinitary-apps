@@ -987,7 +987,6 @@ function isBroadcastEvent(event: SessionEvent): event is FmEvent {
     event.type !== "tool_observation" &&
     event.type !== "context_usage" &&
     event.type !== "tool_command_hint" &&
-    event.type !== "tool_command_hint" &&
     event.type !== "response_measured"
   );
 }
