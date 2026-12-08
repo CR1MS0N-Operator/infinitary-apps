@@ -23,13 +23,17 @@ export const COST_LIMIT_DEFAULT_USD = 50;
  */
 export const COST_LIMIT_DEFAULT_TOKENS = 25_000_000;
 
-/** A limit at one place: an estimated dollar ceiling, a token ceiling, both, or no limit at all. */
+/**
+ * A limit at one place: an estimated dollar ceiling with an optional token
+ * ceiling beside it, or no limit at all. The token ceiling is optional rather
+ * than a member of its own so every surface that reads a limit still finds a
+ * dollar amount.
+ */
 export const costLimitSchema = z.union([
   z.strictObject({
     usd: z.number().positive().finite(),
     tokens: z.number().int().positive().finite().optional(),
   }),
-  z.strictObject({ tokens: z.number().int().positive().finite() }),
   z.strictObject({ none: z.literal(true) }),
 ]);
 export type CostLimit = z.infer<typeof costLimitSchema>;
@@ -68,14 +72,11 @@ export function limitTokens(limit: CostLimit): number | null {
  */
 export function formatTokens(tokens: number): string {
   const rounded = Math.max(0, Math.round(tokens));
-  if (rounded >= 1_000_000) {
-    const millions = Math.round((rounded / 1_000_000) * 10) / 10;
-    return `${formatNumber(millions)}M`;
-  }
-  if (rounded >= 1_000) {
-    const thousands = Math.round((rounded / 1_000) * 10) / 10;
-    return `${formatNumber(thousands)}K`;
-  }
+  // Round first, then pick the unit, so 999,960 reads "1M", never "1,000K".
+  const millions = Math.round((rounded / 1_000_000) * 10) / 10;
+  if (millions >= 1) return `${formatNumber(millions)}M`;
+  const thousands = Math.round((rounded / 1_000) * 10) / 10;
+  if (thousands >= 1) return `${formatNumber(thousands)}K`;
   return formatNumber(rounded);
 }
 
@@ -117,7 +118,6 @@ export function limitWords(limit: CostLimit): string {
   if ("none" in limit) return "";
   const ceiling = limitTokens(limit);
   const words = ceiling === null ? "" : tokenWords(ceiling);
-  if (!("usd" in limit)) return words;
   return words ? `${formatUsd(limit.usd)} · ${words}` : formatUsd(limit.usd);
 }
 

@@ -2,6 +2,7 @@ import {
   type AppCostLimitView,
   type CostLimit,
   effectiveCostLimit,
+  limitTokens,
   limitUsd,
   RECENT_COST_DAYS,
   type TaskCostView,
@@ -108,7 +109,10 @@ export function homeUsage(db: AppDatabase, facts: HomeUsageFacts): HomeUsage {
       const since = Date.now() - RECENT_COST_DAYS * 24 * 60 * 60 * 1000;
       return {
         limit,
-        recent: { ...costLimitStore.recent(limitUsd(limit), since), days: RECENT_COST_DAYS },
+        recent: {
+          ...costLimitStore.recent({ usd: limitUsd(limit), tokens: limitTokens(limit) }, since),
+          days: RECENT_COST_DAYS,
+        },
       };
     },
     recordUsage: (input) => {

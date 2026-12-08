@@ -77,9 +77,11 @@ describe("CostLimitStore", () => {
     spend("old", 500, NOW - 40 * DAY);
     spend("firstmate", 900, NOW - DAY);
     const since = NOW - 30 * DAY;
-    expect(store.recent(50, since)).toEqual({ asked: 1, tasks: 2 });
-    expect(store.recent(40, since)).toEqual({ asked: 2, tasks: 2 });
-    expect(store.recent(null, since)).toEqual({ asked: 0, tasks: 2 });
+    expect(store.recent({ usd: 50, tokens: null }, since)).toEqual({ asked: 1, tasks: 2 });
+    expect(store.recent({ usd: 40, tokens: null }, since)).toEqual({ asked: 2, tasks: 2 });
+    expect(store.recent({ usd: null, tokens: null }, since)).toEqual({ asked: 0, tasks: 2 });
+    // A token ceiling asks about families whose dollars never reach the amount.
+    expect(store.recent({ usd: null, tokens: 120_000 }, since)).toEqual({ asked: 2, tasks: 2 });
     db.close();
   });
 
@@ -128,9 +130,9 @@ describe("CostLimitStore", () => {
   it("persists token holds and token limits without disturbing USD-only holds", () => {
     const { db, store } = ledger();
     store.setLimit("task", "t-both", { usd: 50, tokens: 40_000_000 }, NOW);
-    store.setLimit("task", "t-tok", { tokens: 15_000_000 }, NOW);
+    store.setLimit("task", "t-tok", { usd: 80, tokens: 15_000_000 }, NOW);
     expect(store.limitOf("task", "t-both")).toEqual({ usd: 50, tokens: 40_000_000 });
-    expect(store.limitOf("task", "t-tok")).toEqual({ tokens: 15_000_000 });
+    expect(store.limitOf("task", "t-tok")).toEqual({ usd: 80, tokens: 15_000_000 });
 
     store.placeHold({
       taskId: "t-tok",
@@ -151,7 +153,7 @@ describe("CostLimitStore", () => {
     db.close();
   });
 
-  // Formal verification (SCR-533): familySpend(taskId).tokens equals the sum of
+  // The family token sum (SCR-533), over generated task trees: familySpend(taskId).tokens equals the sum of
   // reported input + output + cache_read + cache_write across taskId and its
   // descendants, including null categories and unpriced records, and excludes
   // unrelated tasks.

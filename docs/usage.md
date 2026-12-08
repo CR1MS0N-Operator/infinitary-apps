@@ -349,10 +349,10 @@ A task, and everything under it, that passes its cost limit or token ceiling sto
 The limit is an amount in the same estimated dollars the ledger keeps, an optional explicit token ceiling (defaulting to 25M reported tokens on any active limit so unpriced custom, subscription or local models cannot bypass the ceiling), or no limit, and it is a ceiling, never a forecast.
 The first explicit answer wins, read live: the task itself, the nearest task above it, its project, then the app (`CostLimitStore.taskLimit` and `effectiveCostLimit`).
 A raised amount or No limit on a task covers its parts unless a part has its own answer.
-The app's own limit starts at $50, the captain's choice drawn from their own ledger, and lives in Settings → Intelligence (`CostLimitRow.tsx`), whose row also says how many of the task families that spent anything in the last 30 days would have asked under it.
-Settings → Projects adds Cost limit to the Tasks group of each repository's settings on its project's page: Follow app, Own amount or No limit, saved through `project-settings` as `costLimit` (`null`, `{ usd }`, or `{ none: true }`).
+The app's own limit starts at $50, the captain's choice drawn from their own ledger, and lives in Settings → Intelligence (`CostLimitRow.tsx`), whose row also says how many of the task families that spent anything in the last 30 days would have asked under it, in dollars or in tokens (`CostLimitStore.recent`).
+Settings → Projects adds Cost limit to the Tasks group of each repository's settings on its project's page: Follow app, Own amount or No limit, saved through `project-settings` as `costLimit` (`null`, `{ usd }`, `{ usd, tokens }`, or `{ none: true }`).
 The first mate changes the app's value through the asked `cost-limit` action and a project's value through the existing asked `project-settings` action, with the same authority and trail as the controls.
-Task Info shows Spend as "$12 of $50", or "$12 · No limit", in its compact fact strip.
+Task Info shows Spend as "$12 of $50 · 25M tokens" (both effective ceilings, the default token ceiling included) or "$12 · No limit", in its compact fact strip.
 Resting the pointer on the amount or focusing it with Tab shows the limit's source and explains that the estimate includes all parts.
 It counts unpriced responses explicitly rather than calling them free, and reads through `TaskDetail.cost` from `CostLimitStore.familySpend` and `effectiveCostLimit`, never a second ledger.
 An older home without this reading shows no Spend row.

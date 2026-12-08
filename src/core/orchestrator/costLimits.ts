@@ -222,7 +222,7 @@ export class CostLimits {
       : "Work under this task stops at a safe point, and nothing new starts until you answer.";
     const priced =
       unpriced > 0
-        ? ` ${unpriced === 1 ? "One response" : `${unpriced} responses`} could not be priced and ${unpriced === 1 ? "adds" : "add"} nothing here.`
+        ? ` ${unpriced === 1 ? "One response" : `${unpriced} responses`} could not be priced and ${unpriced === 1 ? "adds" : "add"} nothing to the dollars.`
         : "";
     const muted =
       ceiling === "tokens"
@@ -279,35 +279,28 @@ export class CostLimits {
     const facts = this.options.costLimits;
     const record = this.options.tasks.get(taskId);
     if (!facts || !record) return;
-    const hold = facts.store.hold(taskId);
     const now = this.host.now();
     if (answer === "allow") {
-      if (hold?.limitTokens !== undefined) {
-        const spent = facts.store.familySpend(taskId).tokens;
-        const nextTokens = raisedLimit(
-          hold.limitTokens,
-          this.step(record, hold.limitTokens, "tokens"),
-          spent,
-        );
-        const currentUsd = limitUsd(this.limitFor(record)?.limit ?? { none: true });
-        this.setTaskLimit(
-          taskId,
-          currentUsd !== null ? { usd: currentUsd, tokens: nextTokens } : { tokens: nextTokens },
-        );
-        return;
-      }
-      const limit = hold?.limitUsd ?? limitUsd(this.limitFor(record)?.limit ?? { none: true });
-      if (limit === null) {
+      const current = this.limitFor(record)?.limit ?? { none: true };
+      const usd = limitUsd(current);
+      if (usd === null) {
         this.release(record.id);
         return;
       }
-      const spent = facts.store.familySpend(taskId).usd;
-      const next = raisedLimit(limit, this.step(record, limit), spent);
-      const own = facts.store.limitOf("task", taskId);
-      const explicitTokens = own && !("none" in own) ? own.tokens : undefined;
+      // Either ceiling may be the one that stopped the task - a dollar hold can
+      // sit on a family whose tokens also passed the implicit ceiling - so both
+      // sides that have been passed are raised, or the hold would stand.
+      const tokens = limitTokens(current);
+      const spent = facts.store.familySpend(taskId);
+      const nextUsd = spent.usd >= usd ? raisedLimit(usd, this.step(record, usd), spent.usd) : usd;
+      // An implicit default ceiling is written only when the raise passes it, so
+      // an untouched token side leaves the record as the captain set it.
+      let nextTokens = "tokens" in current ? current.tokens : undefined;
+      if (tokens !== null && spent.tokens >= tokens)
+        nextTokens = raisedLimit(tokens, this.step(record, tokens, "tokens"), spent.tokens);
       this.setTaskLimit(
         taskId,
-        explicitTokens !== undefined ? { usd: next, tokens: explicitTokens } : { usd: next },
+        nextTokens === undefined ? { usd: nextUsd } : { usd: nextUsd, tokens: nextTokens },
       );
       return;
     }

@@ -139,20 +139,28 @@ export class CostLimitStore {
 
   /**
    * Of the task families - a task with nothing above it, and everything
-   * under it - that spent anything since `since`, how many spent `limitUsd`
-   * or more then: the tasks the limit would have asked about. Reads each
+   * under it - that spent anything since `since`, how many spent past either
+   * ceiling then: the tasks the limit would have asked about. Reads each
    * record since then once, by time, and walks up the tasks they name.
    */
-  recent(limitUsd: number | null, since: number): { asked: number; tasks: number } {
-    const rows = prepared(this.db, "SELECT task_id, cost FROM usage_events WHERE at >= ?").all(
-      since,
-    ) as { task_id: string; cost: number | null }[];
-    const spent = new Map<string, number>();
-    for (const row of rows)
-      spent.set(
-        row.task_id,
-        (spent.get(row.task_id) ?? 0) + (row.cost && row.cost > 0 ? row.cost : 0),
-      );
+  recent(
+    ceiling: { usd: number | null; tokens: number | null },
+    since: number,
+  ): { asked: number; tasks: number } {
+    const rows = prepared(
+      this.db,
+      `SELECT task_id, cost, COALESCE(input, 0) + COALESCE(output, 0)
+         + COALESCE(cache_read, 0) + COALESCE(cache_write, 0) AS tokens
+       FROM usage_events WHERE at >= ?`,
+    ).all(since) as { task_id: string; cost: number | null; tokens: number }[];
+    const spent = new Map<string, { usd: number; tokens: number }>();
+    for (const row of rows) {
+      const before = spent.get(row.task_id) ?? { usd: 0, tokens: 0 };
+      spent.set(row.task_id, {
+        usd: before.usd + (row.cost && row.cost > 0 ? row.cost : 0),
+        tokens: before.tokens + row.tokens,
+      });
+    }
     const parentOf = new Map<string, string | null>();
     const known = new Set<string>();
     let unknown = [...spent.keys()];
@@ -170,8 +178,8 @@ export class CostLimitStore {
         .map((row) => row.parent_id)
         .filter((id): id is string => id !== null && !parentOf.has(id));
     }
-    const families = new Map<string, number>();
-    for (const [taskId, usd] of spent) {
+    const families = new Map<string, { usd: number; tokens: number }>();
+    for (const [taskId, amount] of spent) {
       // Only recorded tasks: the first mate's own conversation is not one.
       if (!known.has(taskId)) continue;
       let top = taskId;
@@ -180,10 +188,18 @@ export class CostLimitStore {
         seen.add(top);
         top = up;
       }
-      families.set(top, (families.get(top) ?? 0) + usd);
+      const before = families.get(top) ?? { usd: 0, tokens: 0 };
+      families.set(top, { usd: before.usd + amount.usd, tokens: before.tokens + amount.tokens });
     }
+    // A family counts when either ceiling would have asked it, since a token
+    // ceiling stops families whose dollars never reach the amount.
     let asked = 0;
-    if (limitUsd !== null) for (const usd of families.values()) if (usd >= limitUsd) asked++;
+    for (const family of families.values())
+      if (
+        (ceiling.usd !== null && family.usd >= ceiling.usd) ||
+        (ceiling.tokens !== null && family.tokens >= ceiling.tokens)
+      )
+        asked++;
     return { asked, tasks: families.size };
   }
 }

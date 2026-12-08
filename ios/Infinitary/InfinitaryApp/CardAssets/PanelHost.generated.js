@@ -210391,7 +210391,6 @@ ${FRAME_KEYBOARD_SCRIPT}
       usd: number().positive().finite(),
       tokens: number().int().positive().finite().optional()
     }),
-    strictObject({ tokens: number().int().positive().finite() }),
     strictObject({ none: literal(true) })
   ]);
   object({

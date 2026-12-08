@@ -1,4 +1,3 @@
-import type { CostLimit } from "../costLimit";
 import type {
   PanelKnowledgeCollections,
   PanelKnowledgeConcepts,
@@ -670,8 +669,8 @@ export type PanelSettingValues = {
   /** Whether the ambient music is on, paused by the captain, its style and its volume in percent. */
   "ambient-music": { on: boolean; paused: boolean; style: string; volume: number };
   notifications: { enabled: boolean };
-  /** The app's per-task limit: estimated US dollars, reported tokens, both, or none. */
-  "cost-limit": { limit: CostLimit };
+  /** The app's per-task limit: estimated US dollars, an optional token ceiling, or none. */
+  "cost-limit": { limit: { usd: number; tokens?: number } | { none: true } };
   "summary-point": { point: "automatic" | "model" | 150000 | 200000 | 300000 | 500000 };
   "personal-resources": { enabled: boolean };
   /** Whether the captain's own panels are on. */

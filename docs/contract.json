@@ -3628,19 +3628,6 @@
                     {
                       "type": "object",
                       "properties": {
-                        "tokens": {
-                          "type": "integer",
-                          "exclusiveMinimum": 0,
-                          "maximum": 9007199254740991
-                        }
-                      },
-                      "required": [
-                        "tokens"
-                      ]
-                    },
-                    {
-                      "type": "object",
-                      "properties": {
                         "none": {
                           "type": "boolean",
                           "const": true
@@ -5897,19 +5884,6 @@
                         },
                         "required": [
                           "usd"
-                        ]
-                      },
-                      {
-                        "type": "object",
-                        "properties": {
-                          "tokens": {
-                            "type": "integer",
-                            "exclusiveMinimum": 0,
-                            "maximum": 9007199254740991
-                          }
-                        },
-                        "required": [
-                          "tokens"
                         ]
                       },
                       {
@@ -8230,20 +8204,6 @@
                       {
                         "type": "object",
                         "properties": {
-                          "tokens": {
-                            "type": "integer",
-                            "exclusiveMinimum": 0,
-                            "maximum": 9007199254740991
-                          }
-                        },
-                        "required": [
-                          "tokens"
-                        ],
-                        "additionalProperties": false
-                      },
-                      {
-                        "type": "object",
-                        "properties": {
                           "none": {
                             "type": "boolean",
                             "const": true
@@ -8560,19 +8520,6 @@
                     },
                     "required": [
                       "usd"
-                    ]
-                  },
-                  {
-                    "type": "object",
-                    "properties": {
-                      "tokens": {
-                        "type": "integer",
-                        "exclusiveMinimum": 0,
-                        "maximum": 9007199254740991
-                      }
-                    },
-                    "required": [
-                      "tokens"
                     ]
                   },
                   {
@@ -10722,19 +10669,6 @@
                     },
                     "required": [
                       "usd"
-                    ]
-                  },
-                  {
-                    "type": "object",
-                    "properties": {
-                      "tokens": {
-                        "type": "integer",
-                        "exclusiveMinimum": 0,
-                        "maximum": 9007199254740991
-                      }
-                    },
-                    "required": [
-                      "tokens"
                     ]
                   },
                   {
@@ -22252,19 +22186,6 @@
                     },
                     "required": [
                       "usd"
-                    ]
-                  },
-                  {
-                    "type": "object",
-                    "properties": {
-                      "tokens": {
-                        "type": "integer",
-                        "exclusiveMinimum": 0,
-                        "maximum": 9007199254740991
-                      }
-                    },
-                    "required": [
-                      "tokens"
                     ]
                   },
                   {
@@ -72213,19 +72134,6 @@
                   {
                     "type": "object",
                     "properties": {
-                      "tokens": {
-                        "type": "integer",
-                        "exclusiveMinimum": 0,
-                        "maximum": 9007199254740991
-                      }
-                    },
-                    "required": [
-                      "tokens"
-                    ]
-                  },
-                  {
-                    "type": "object",
-                    "properties": {
                       "none": {
                         "type": "boolean",
                         "const": true
@@ -106269,19 +106177,6 @@
               {
                 "type": "object",
                 "properties": {
-                  "tokens": {
-                    "type": "integer",
-                    "exclusiveMinimum": 0,
-                    "maximum": 9007199254740991
-                  }
-                },
-                "required": [
-                  "tokens"
-                ]
-              },
-              {
-                "type": "object",
-                "properties": {
                   "none": {
                     "type": "boolean",
                     "const": true
@@ -106354,20 +106249,6 @@
               {
                 "type": "object",
                 "properties": {
-                  "tokens": {
-                    "type": "integer",
-                    "exclusiveMinimum": 0,
-                    "maximum": 9007199254740991
-                  }
-                },
-                "required": [
-                  "tokens"
-                ],
-                "additionalProperties": false
-              },
-              {
-                "type": "object",
-                "properties": {
                   "none": {
                     "type": "boolean",
                     "const": true
@@ -106405,19 +106286,6 @@
                 },
                 "required": [
                   "usd"
-                ]
-              },
-              {
-                "type": "object",
-                "properties": {
-                  "tokens": {
-                    "type": "integer",
-                    "exclusiveMinimum": 0,
-                    "maximum": 9007199254740991
-                  }
-                },
-                "required": [
-                  "tokens"
                 ]
               },
               {

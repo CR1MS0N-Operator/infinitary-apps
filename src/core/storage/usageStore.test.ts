@@ -1473,7 +1473,11 @@ describe("UsageStore, what each request was", () => {
     ]);
     expect(db.prepare("SELECT COUNT(*) AS rows FROM usage_events").get()).toEqual({ rows: 1 });
     expect(store.byTask("long-task")[0]).toMatchObject({ records: 1, input: 1_000 });
-    expect(new CostLimitStore(db).familySpend("long-task")).toEqual({ usd: 0, unpriced: 1 });
+    expect(new CostLimitStore(db).familySpend("long-task")).toEqual({
+      usd: 0,
+      unpriced: 1,
+      tokens: 1_010,
+    });
     // The task's record count is unchanged, yet Observe's answer includes the new request.
     expect(store.requestsOf("long-task", 1)?.kinds).toMatchObject([
       { kind: "summary", records: 1, input: 90_000, output: 3_000, cost: 0.102 },

@@ -1577,7 +1577,7 @@ const actionLines = {
     change: "inf:settings:cost-limit:set",
     current: "inf:settings:cost-limit:get",
     value: z.strictObject({ limit: costLimitSchema }),
-    line: "Set the app's per-task cost limit when asked: {usd} in estimated US dollars, or {none:true} for no limit. It counts each task and everything under it, parts included. Project and task choices take precedence. The default lives in Settings → Intelligence.",
+    line: "Set the app's per-task cost limit when asked: {usd} in estimated US dollars with an optional {tokens} ceiling, or {none:true} for no limit. A limit without {tokens} uses the default token ceiling. It counts each task and everything under it, parts included. Project and task choices take precedence. The default lives in Settings → Intelligence.",
     toRequest: (v) => [v.limit],
     readValue: costLimitValue,
     done: (v) => {

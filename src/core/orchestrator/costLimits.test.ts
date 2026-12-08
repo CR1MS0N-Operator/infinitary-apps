@@ -462,7 +462,7 @@ describe("CostLimits", () => {
     const card = h.cards().find((each) => each.id === costCardId(taskId));
     expect(card?.title).toBe("Audit unpriced session passed its 25M-token limit");
     expect(card?.body).toContain("spent about 25.5M tokens");
-    expect(card?.body).toContain("2 responses could not be priced and add nothing here");
+    expect(card?.body).toContain("2 responses could not be priced and add nothing to the dollars");
     expect(card?.actions?.map((action) => [action.label, action.default ?? false])).toEqual([
       ["Allow 25M tokens more", true],
       ["No limit for this task", false],
@@ -620,7 +620,7 @@ describe("CostLimits", () => {
     }
   });
 
-  // Formal verification (SCR-533):
+  // The hold rule (SCR-533), over generated inputs:
   // Rule 1: For any open task with an active limit (no override), recorded() holds iff
   //         spent.usd >= limitUsd or spent.tokens >= limitTokens, and never holds for { none: true }.
   // Rule 2: For any positive limit, positive step, and non-negative spent, raisedLimit(limit, step, spent)
@@ -666,8 +666,8 @@ describe("CostLimits", () => {
           : mode === 1
             ? { usd: limUsd }
             : mode === 2
-              ? { tokens: limTok }
-              : { usd: limUsd, tokens: limTok };
+              ? { usd: limUsd, tokens: limTok }
+              : { usd: limUsd };
       h.store().setLimit("task", id, limit, Date.now());
 
       const spentUsd = nextInt(120);
