@@ -138,6 +138,8 @@ function promptFor(
     "use",
     true,
     TASK_LANGUAGE,
+    undefined,
+    undefined,
     cards,
   )}\n${sourceContext(TASK_SOURCE, sourceIdentity(TASK_SOURCE))}`;
 }

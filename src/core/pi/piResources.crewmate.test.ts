@@ -458,6 +458,8 @@ describe("buildCrewmateSystemPrompt (contract v2.0: policy only, one note per ba
         undefined,
         undefined,
         undefined,
+        undefined,
+        undefined,
         cards,
       );
     const compact = served("compact");
