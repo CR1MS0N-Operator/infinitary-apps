@@ -3,7 +3,7 @@
     {
       "id": "agents-md-discovery",
       "kind": "fix",
-      "area": "sessions",
+      "area": "other",
       "title": "Your ~/.agents/AGENTS.md now reaches every session",
       "body": "The personal instruction reader now also reads ~/.agents/AGENTS.md, after ~/AGENTS.md, ~/.claude/CLAUDE.md and ~/.codex/AGENTS.md. If you keep your global agent rules there, sessions pick them up without a copy or link elsewhere. An earlier file in that order still wins.",
       "noPicture": "This changes which file a session reads, not how any view looks.",
