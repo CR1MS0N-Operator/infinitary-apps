@@ -16927,8 +16927,9 @@ ${events}` : prompt;
     models: array(catalogModelViewSchema)
   });
   const modelPinSchema = object({ provider: string(), id: string() });
-  object({ provider: string(), id: string() });
-  _enum(["review", "plan"]);
+  const piModelRefViewSchema = object({ provider: string(), id: string() });
+  const modelRoleSchema = _enum(["review", "plan"]);
+  record(modelRoleSchema, piModelRefViewSchema.nullable());
   object({
     // Kept on the wire for older paired views; the home always reports true.
     dynamicRouting: boolean(),
