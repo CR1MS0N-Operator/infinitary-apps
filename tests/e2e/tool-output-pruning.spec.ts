@@ -61,6 +61,9 @@ test("a long crewmate turn stubs old tool results in the request while the sessi
     scenarios: [longReadings()],
     prepareHome: gitIdentityHome("Big Readings", "big-readings@localhost"),
     env: { INFINITARY_CLAUDE_CLI: writeMockClaudeClient(scratchDir("infinitary-claude-stub-")) },
+    // Electron on Linux prefers Wayland, which the e2e display does not serve: the
+    // suite runs on X11, so the app must use it too.
+    args: process.platform === "linux" ? ["--ozone-platform=x11"] : [],
   });
   try {
     const { page, mockProvider, userDataDir } = launched;
