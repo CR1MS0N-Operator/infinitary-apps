@@ -1599,6 +1599,7 @@
 "feedFirstmateStepFiled" = "Enregistrée pour votre second quand %1$@ a été fusionnée, comme sa carte de fusion l’indiquait";
 "feedFirstmateStepFiledWhy" = "Enregistrée pour votre second quand %1$@ a été fusionnée, comme sa carte de fusion l’indiquait : %2$@";
 "feedHandedToFirstmate" = "Remise à votre second, qui la fait avec ses propres outils";
+"feedIntervalReviewStarted" = "L'app a lancé une révision intermédiaire de la version %1$@";
 "feedMerged" = "Fusionnée";
 "feedMergesOnItsOwn" = "fusionne seul";
 "feedModelCreditsRanOut" = "ce modèle a besoin d’utilisation supplémentaire, et elle est épuisée - le travail reprend dès que l’utilisation supplémentaire a de nouveau de la marge ou que le forfait se réinitialise";

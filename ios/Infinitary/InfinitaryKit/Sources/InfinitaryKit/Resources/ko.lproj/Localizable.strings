@@ -1599,6 +1599,7 @@
 "feedFirstmateStepFiled" = "%1$@ 병합 때 병합 카드에 적힌 대로 일등항해사의 일로 등록함";
 "feedFirstmateStepFiledWhy" = "%1$@ 병합 때 병합 카드에 적힌 대로 일등항해사의 일로 등록함: %2$@";
 "feedHandedToFirstmate" = "일등항해사에게 넘김. 일등항해사가 자기 도구로 해요";
+"feedIntervalReviewStarted" = "앱이 %1$@ 버전의 중간 검토를 시작했습니다";
 "feedMerged" = "병합됨";
 "feedMergesOnItsOwn" = "알아서 병합";
 "feedModelCreditsRanOut" = "이 모델에는 추가 사용량이 필요한데 모두 썼어요 - 추가 사용량에 여유가 다시 생기거나 요금제가 초기화되면 다시 진행돼요";

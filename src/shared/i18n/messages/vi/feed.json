@@ -84,6 +84,7 @@
   "feedFirstmateStepFiled": "Đã chuyển cho thuyền phó của bạn khi {change} được gộp, đúng như thẻ gộp đã liệt kê",
   "feedFirstmateStepFiledWhy": "Đã chuyển cho thuyền phó của bạn khi {change} được gộp, đúng như thẻ gộp đã liệt kê: {why}",
   "feedHandedToFirstmate": "Đã giao cho thuyền phó của bạn để tự thực hiện bằng các công cụ của mình",
+  "feedIntervalReviewStarted": "Ứng dụng đã bắt đầu một đợt rà soát định kỳ của phiên bản {head}",
   "feedMerged": "Đã gộp",
   "feedMergesOnItsOwn": "tự động gộp",
   "feedModelCreditsRanOut": "mô hình này cần mức dùng thêm nhưng đã dùng hết – tác vụ sẽ tiếp tục khi mức dùng thêm còn chỗ hoặc gói đặt lại",
