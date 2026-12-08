@@ -183656,6 +183656,14 @@ ${FRAME_KEYBOARD_SCRIPT}
     dictation: true,
     "firstmate-model": true,
     "firstmate-account": true,
+    "review-model": [
+      "consent",
+      "A role pin steers every review; the captain chooses it in Settings → Intelligence"
+    ],
+    "plan-model": [
+      "consent",
+      "A role pin steers every plan; the captain chooses it in Settings → Intelligence"
+    ],
     "crew-slots": true,
     "crew-cap": true,
     "crew-speed": true,
@@ -191479,8 +191487,9 @@ ${startersHtml()}`;
     models: array(catalogModelViewSchema)
   });
   const modelPinSchema = object({ provider: string(), id: string() });
-  object({ provider: string(), id: string() });
-  _enum(["review", "plan"]);
+  const piModelRefViewSchema = object({ provider: string(), id: string() });
+  const modelRoleSchema = _enum(["review", "plan"]);
+  record(modelRoleSchema, piModelRefViewSchema.nullable());
   object({
     // Kept on the wire for older paired views; the home always reports true.
     dynamicRouting: boolean(),
