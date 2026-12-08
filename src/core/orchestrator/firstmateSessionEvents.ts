@@ -48,7 +48,6 @@ export class FirstmateSessionEvents {
   /** Whether the current request already reported its exact context size via `context_usage`. */
   private sawContextUsage = false;
 
-
   constructor(private readonly host: FirstmateSessionEventsHost) {}
 
   onSessionEvent(event: SessionEvent): void {

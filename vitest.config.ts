@@ -60,6 +60,9 @@ const isolatedUnit = [
   "src/core/axi/cli.test.ts",
   "src/core/axi/browserCommands.test.ts",
   "src/core/accounts/claudeAccounts.test.ts",
+  // The seat's fresh-session rotation resolves Claude access, and importing
+  // the SDK writes a process environment variable.
+  "src/core/orchestrator/firstmateSeat.rotation.test.ts",
   // Each reads settings through the Claude SDK's own reader, and importing
   // the SDK writes a process environment variable.
   "src/core/claude/claudeAccess.test.ts",
