@@ -28,6 +28,7 @@ The main entry (`src/main/index.ts`) reads the words before anything of the app 
   The last of them closing is no reason to quit.
 - **A display of its own on Linux.**
   Before Chromium opens a display, it starts Xvfb with a key of its own in the data folder, as the work mode does (`startOwnDisplay`, `src/main/ownDisplay.ts`; `docs/helper.md`, "No screen needed"), so its hidden pages draw with nobody logged in.
+  Hardware acceleration is off there: a display in memory is not one hardware GL can draw on, and some drivers answer surface creation with a crash inside their EGL rather than an error, as NVIDIA's does, restarting the GPU process under whatever page was being drawn; software GL draws the same pixels with no driver in the way.
   With no Xvfb and no display, it says "Infinitary needs Xvfb to run on a computer with no screen." and "Install Xvfb with your system's software, then run this again." and exits 1.
   With Xvfb that would not start and no display, it says so and why, in the work mode's words, and exits 1 (`docs/helper.md`, "No screen needed", "Xvfb that would not start").
 - **Nobody to ask.**

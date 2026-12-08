@@ -207,6 +207,19 @@ if (word) {
   // app's own start, which on Linux awaits a display of its own first. The
   // person's login shell is asked now, while the app's code loads.
   // Its agent's mark is taken first, so nothing this run starts inherits it.
+  if (hostPlatform() === "linux") {
+    const { app } = await import("electron");
+    // Before the rest of the entry: Chromium can open a GPU process at any
+    // moment once it starts, and the run draws only hidden pages, so
+    // hardware GL buys nothing. Its own start entry forces Chromium's X11
+    // platform (src/core/helper/serviceLifecycle.ts), and a display in
+    // memory, as Xvfb is, is not one hardware GL can draw on: some drivers
+    // answer surface creation with a crash inside their EGL rather than an
+    // error, as NVIDIA's does, restarting the GPU process under whatever
+    // page was being drawn. Software GL draws the same pixels with no
+    // driver in the way.
+    app.disableHardwareAcceleration();
+  }
   const agentMark = takeRunAgentMark(process.env);
   askLoginShellEarly(run);
   if (await finishAskedReset(true)) {

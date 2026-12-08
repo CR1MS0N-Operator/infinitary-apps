@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "linux-run-no-gpu-process-crashes",
+      "kind": "fix",
+      "area": "other",
+      "title": "Infinitary running with no window on Linux no longer loses its graphics process",
+      "body": "On a Linux computer, Infinitary started by a command drew its hidden pages with the graphics card, though nothing they draw is ever on screen. Some graphics drivers end that drawing with a crash instead of an answer, so the graphics process restarted while work was in flight, and the pages a task was using - its browser, the check of a recording before a card goes up - could lose what they were drawing. The run now draws its hidden pages in software, the same pixels with no driver in the way, as it already did for its background work.",
+      "noPicture": "No screen changes: the run opens no window, and its hidden pages draw the same, only in software.",
+      "noDocsSite": "No docs site page describes how the run's hidden pages draw.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}
