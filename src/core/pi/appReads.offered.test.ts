@@ -16,7 +16,7 @@ const codex: AccountModels = {
   accountLabel: "personal",
   providerId: "openai-codex",
   models: [
-    { provider: "openai-codex", id: "gpt-6-astra" },
+    { provider: "openai-codex", id: "gpt-6.2-astra" },
     { provider: "openai-codex", id: "gpt-6.1-sol" },
   ],
 };

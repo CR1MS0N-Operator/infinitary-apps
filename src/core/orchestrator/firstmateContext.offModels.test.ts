@@ -24,14 +24,14 @@ const codex: AccountModels = {
   accountLabel: "personal",
   providerId: "openai-codex",
   models: [
-    { provider: "openai-codex", id: "gpt-6-astra" },
+    { provider: "openai-codex", id: "gpt-6.2-astra" },
     { provider: "openai-codex", id: "gpt-6.1-sol" },
   ],
 };
 const catalog: ModelsCatalogView = {
   generatedAt: "now",
   models: [
-    { provider: "codex", id: "gpt-6-astra", label: "GPT 6 Astra" },
+    { provider: "codex", id: "gpt-6.2-astra", label: "GPT 6.2 Astra" },
     { provider: "codex", id: "gpt-6.1-sol", label: "GPT 6.1 Sol" },
   ],
 };

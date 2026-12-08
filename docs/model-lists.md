@@ -32,7 +32,7 @@ Families are data, beside `STARTER_SLOTS` in `src/shared/modelSlots.ts`:
 - **`TRACKED_FAMILIES`**
   - Claude, Codex, Grok, Copilot and OpenCode Go track `"every"` family.
     They serve a handful of families, and a new one there is news.
-  - Kimi Code lists `k3.1-pro`, `k3` and `kimi-for-coding` only, its three starters (captain, 2026-10-19: "k3 high, kimi-for-coding medium only", and Kimi K3.1 Pro premium, the expensive row the captain named); `k3-256k` and the highspeed rows stay reachable by name.
+  - Kimi Code tracks the `k3` and `kimi-for-coding` families (captain, 2026-10-19: "k3 high, kimi-for-coding medium only"); `k3-256k` and the highspeed rows stay reachable by name, and Kimi K3.1 Pro is listed as a starter even though no family names it.
   - OpenRouter's rows are its own `~vendor/family-latest` aliases for Infinitary's families.
   - A provider outside the table - the person's own `models.json` providers - lists everything.
 - **"Newest"** is the version rule `newerId` routes by (the line is the id's prefix and suffix around the version).
