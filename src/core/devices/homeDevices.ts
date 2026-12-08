@@ -52,6 +52,7 @@ import type { PlacedSessions } from "../placed/placedSessions";
 import { physicalComputerId } from "../placed/placementFacts";
 import { readProcessPass } from "../placed/processResources";
 import { ResourceSampler } from "../placed/resourceSampler";
+import { SystemStatsSampler } from "../placed/systemStatsSampler";
 import { WorkDevices } from "../placed/workDevices";
 import { hostPlatform, thisDeviceSystem } from "../platform";
 import {
@@ -689,6 +690,7 @@ export async function startHomeDevices(options: {
     updatingOf: (deviceId) => computers?.updatingOf(deviceId) === true,
     restartingOf: (deviceId) => computers?.restartingOf(deviceId) === true,
   });
+  const systemStats = new SystemStatsSampler();
   const computerSystemStatsFeed = new ComputerSystemStatsFeed({
     computers: () => [
       { computerId: null, label: HERE.This },
@@ -701,6 +703,7 @@ export async function startHomeDevices(options: {
         })),
     ],
     work: workDevices,
+    local: () => systemStats.read(),
     emit: (view) => emit("inf:computers:system-stats", view),
   });
   return {

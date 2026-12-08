@@ -22,9 +22,9 @@ type Held = { reading: SystemStatsReading; started: number };
  * every finished round is pushed whole. No history or persistence belongs
  * here: the readings are observations. The load average, process list and
  * temperature themselves are read on each computer by the system sampler
- * (src/core/helper/run.ts answers it unavailable until it lands), injected for
- * the home and asked of a work computer over the system-stats order, which
- * only a computer listing `computer-system-stats` is sent.
+ * (src/core/placed/systemStatsSampler.ts), injected for the home and asked of a
+ * work computer over the system-stats order, which only a computer listing
+ * `computer-system-stats` is sent.
  */
 export class ComputerSystemStatsFeed {
   private demandedUntil = 0;
