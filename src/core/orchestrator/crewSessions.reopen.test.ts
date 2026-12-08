@@ -118,6 +118,38 @@ describe("CrewSupervisor", () => {
     },
   );
 
+  // The captain's split (INA2-116): premium and high spawns run the lean
+  // Freehand harness, medium and low stay on Pi, and the record says which.
+  it.each([
+    ["premium", "freehand"],
+    ["high", "freehand"],
+    ["medium", "pi"],
+    ["low", "pi"],
+  ] as const)("records a %s spawn on the %s harness", async (slot, harness) => {
+    const model = { provider: "openai-codex", id: `gpt-5.5-${slot}` };
+    const crewmate = fakeCrewmate({ model });
+    const { supervisor, tasks, sessionSpecs } = setup(crewmate, {
+      realRouter: (db) => catalogLessRouter(db, [model], { slotsFor: () => [slot] }),
+      accounts: {
+        selectForSpawn: () => "acct_signed_in",
+        reselectForResume: () => ({ changed: false }),
+        labelOf: () => "Personal",
+      },
+    });
+    const { taskId } = await supervisor.intake.commission({
+      title: "Read the project",
+      intent: intentOf("read the project without changing it"),
+      shape: { override_model_id: `openai-codex/${model.id}` },
+    });
+    await tick();
+    expect(tasks.archive.sessions(taskId).map((session) => session.harness)).toEqual([harness]);
+    expect(sessionSpecs[0]?.builtinTools).toEqual(harness === "freehand" ? ["bash"] : undefined);
+    if (harness === "freehand") {
+      expect(sessionSpecs[0]?.instructions.base).toContain("lean Freehand harness");
+      expect(sessionSpecs[0]?.tools.map((tool) => tool.name)).not.toContain("tasks");
+    }
+  });
+
   it.each(["empty-pool", "account-disappeared"])(
     "explains startup with %s without opening an account-less session",
     async (scenario) => {
@@ -1353,6 +1385,7 @@ describe("CrewSupervisor", () => {
       device_id: "local",
       provider: CLAUDE_PROVIDER_ID,
       model: "claude-fable-5",
+      harness: "claude",
       account_id: null,
       began: "start",
     });
@@ -1481,6 +1514,7 @@ describe("CrewSupervisor", () => {
       device_id: "local",
       provider: "fm-mock",
       model: "mock-1",
+      harness: "pi",
       account_id: null,
       began: "start",
     });

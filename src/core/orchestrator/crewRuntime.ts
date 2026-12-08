@@ -2,6 +2,7 @@ import type { AttachmentRef, SentFile } from "@shared/attachments";
 import type { CutOff } from "@shared/authFailure";
 import type { KeptValidationInput } from "@shared/liveValidation";
 import type { InterruptEventData, SteerEventData } from "@shared/provenance";
+import type { SpawnHarness } from "@shared/spawnHarness";
 import { type AppToolWordsMode, withAppToolWords } from "../axi/appToolWords";
 import type { OrderTooLongError } from "../connection/orderFrame";
 import type { OpenReads } from "../session/openReads";
@@ -191,6 +192,8 @@ export type TaskRuntime = {
   crewmate: string;
   /** The backend serving the open conversation, a fact the runbook selectors read. */
   backend?: string;
+  /** The harness this spawn runs on, from its routed model's slot (`harnessForSpawn`). */
+  harness?: SpawnHarness;
   /**
    * How the open conversation's served text names the app's tools: as task
    * commands where its runtime's switch served them, otherwise as tools

@@ -12,6 +12,8 @@ export const taskSessionSchema = z.object({
   device_id: z.string().nullable(),
   provider: z.string().nullable(),
   model: z.string().nullable(),
+  /** The harness this conversation ran on: pi, freehand, claude or antigravity; absent reads as not recorded. */
+  harness: z.string().nullish(),
   account_id: z.string().nullable(),
   opened_at: z.number(),
   last_at: z.number(),
@@ -32,14 +34,14 @@ export class TaskSessionStore {
     this.db
       .prepare(`
       INSERT INTO task_sessions
-        (task_id, conversation, resume_token, file, computer, device_id, provider, model, account_id, opened_at, last_at, began)
-      VALUES (@taskId, @conversation, @resume_token, @file, @computer, @device_id, @provider, @model, @account_id, @opened_at, @last_at, @began)
+        (task_id, conversation, resume_token, file, computer, device_id, provider, model, harness, account_id, opened_at, last_at, began)
+      VALUES (@taskId, @conversation, @resume_token, @file, @computer, @device_id, @provider, @model, @harness, @account_id, @opened_at, @last_at, @began)
       ON CONFLICT (task_id, conversation) DO UPDATE SET
         resume_token = excluded.resume_token, file = excluded.file, computer = excluded.computer, device_id = excluded.device_id,
-        provider = excluded.provider, model = excluded.model, account_id = excluded.account_id,
+        provider = excluded.provider, model = excluded.model, harness = excluded.harness, account_id = excluded.account_id,
         last_at = MAX(task_sessions.last_at, excluded.last_at)
     `)
-      .run({ taskId, ...session });
+      .run({ taskId, ...session, harness: session.harness ?? null });
   }
 
   private observationTable: boolean | undefined;
@@ -63,6 +65,7 @@ export class TaskSessionStore {
         "device_id",
         "provider",
         "model",
+        "harness",
         "account_id",
       ] as const;
       const previous = this.db
@@ -75,16 +78,16 @@ export class TaskSessionStore {
     }
     this.db
       .prepare(`INSERT INTO task_session_observations
-      (id, task_id, conversation, file, computer, device_id, provider, model, account_id, began, observed_at)
-      VALUES (@id, @taskId, @conversation, @file, @computer, @device_id, @provider, @model, @account_id, @began, @observed_at)`)
-      .run({ ...facts, id: identity ?? randomUUID(), taskId });
+      (id, task_id, conversation, file, computer, device_id, provider, model, harness, account_id, began, observed_at)
+      VALUES (@id, @taskId, @conversation, @file, @computer, @device_id, @provider, @model, @harness, @account_id, @began, @observed_at)`)
+      .run({ ...facts, harness: facts.harness ?? null, id: identity ?? randomUUID(), taskId });
   }
 
   observations(taskId: string): TaskSessionObservationRecord[] {
     if (!this.hasObservations()) return [];
     return this.db
       .prepare(
-        "SELECT seq, id, task_id AS taskId, conversation, file, computer, device_id, provider, model, account_id, began, observed_at FROM task_session_observations WHERE task_id = ? ORDER BY seq",
+        "SELECT seq, id, task_id AS taskId, conversation, file, computer, device_id, provider, model, harness, account_id, began, observed_at FROM task_session_observations WHERE task_id = ? ORDER BY seq",
       )
       .all(taskId) as TaskSessionObservationRecord[];
   }
@@ -93,7 +96,7 @@ export class TaskSessionStore {
     if (!this.hasObservations()) return undefined;
     return this.db
       .prepare(
-        "SELECT seq, id, task_id AS taskId, conversation, file, computer, device_id, provider, model, account_id, began, observed_at FROM task_session_observations WHERE id = ?",
+        "SELECT seq, id, task_id AS taskId, conversation, file, computer, device_id, provider, model, harness, account_id, began, observed_at FROM task_session_observations WHERE id = ?",
       )
       .get(id) as TaskSessionObservationRecord | undefined;
   }
@@ -101,7 +104,7 @@ export class TaskSessionStore {
   list(taskId: string): TaskSession[] {
     return this.db
       .prepare(`
-      SELECT conversation, resume_token, file, computer, device_id, provider, model, account_id, opened_at, last_at, began
+      SELECT conversation, resume_token, file, computer, device_id, provider, model, harness, account_id, opened_at, last_at, began
       FROM task_sessions WHERE task_id = ? ORDER BY opened_at, rowid
     `)
       .all(taskId) as TaskSession[];

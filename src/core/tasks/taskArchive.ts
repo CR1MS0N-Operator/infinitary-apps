@@ -86,6 +86,7 @@ export class TaskArchive {
         device_id: null,
         provider: null,
         model: null,
+        harness: null,
         account_id: null,
         opened_at: null,
         last_at: null,

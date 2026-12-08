@@ -11,6 +11,7 @@ import { PERSONAL_READ_FIELD, type PersonalRead, personalReadOf } from "@shared/
 import type { InterruptEventData } from "@shared/provenance";
 import { isRetiredProvider } from "@shared/providers";
 import { isFolderRepair } from "@shared/routingPolicy";
+import { spawnHarnessFor } from "@shared/spawnHarness";
 import { planOf, type TaskPlan } from "@shared/taskPlan";
 import { renderKeptAppToolMentions } from "../axi/appToolWords";
 import { contractChange } from "../connection/contractChanges";
@@ -159,6 +160,12 @@ export class CrewSessions {
         ? this.core.options.sessions
         : this.core.options.machines?.factories(crewmate.machineId);
     if (!factories) throw new Error("This task runs on another computer this app cannot reach.");
+    // The harness follows the routed model's slot: premium and high get the
+    // lean Freehand shape, medium and low keep Pi's scaffolding. Only a
+    // crewmate spawn reads this; the first mate's seat never does.
+    const harness = spawnHarnessFor(this.core.options.router, crewmate.model, binding.backend);
+    task.harness = harness;
+    crewmate.harness = harness;
     const factory = factories[binding.backend];
     if (!factory) {
       throw new Error(`No backend is registered to serve account "${accountId ?? ""}".`);
@@ -342,6 +349,7 @@ export class CrewSessions {
       device_id: machine,
       provider: model?.provider ?? null,
       model: model?.id ?? null,
+      harness: task.harness ?? null,
       account_id: task.accountId ?? null,
       began,
     });

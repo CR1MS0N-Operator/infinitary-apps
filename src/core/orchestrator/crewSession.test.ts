@@ -22,11 +22,13 @@ import {
   type StubLimits,
 } from "../../../tests/helpers/piStubRuntime";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
+import { FREEHAND_TOOL_NAMES } from "../freehand/lean";
 import {
   appPathsFor,
   crewmateCardBodiesDir,
   crewmateCardPicturesDir,
   crewmateEvidenceDir,
+  crewmateSessionsDir,
   crewmateTempDir,
 } from "../paths";
 import { catalogRefreshesSettled, createModelRuntime } from "../pi/modelRuntime";
@@ -41,6 +43,7 @@ import {
 import { answersDir, savedAnswerText } from "../session/answerFiles";
 import { LOCAL_MACHINE_ID, type SessionEvent } from "../session/session";
 import {
+  type CrewmateSpec,
   crewmateContractStamp,
   crewmateRestartText,
   crewmateResume,
@@ -85,6 +88,53 @@ it.each(["pi", "claude"] as const)(
     );
   },
 );
+
+it("a lean-harness session keeps one shell, the card tools and a short prompt", async () => {
+  const root = scratchDir("crew-lean-");
+  const paths = appPathsFor(root);
+  const shown: string[] = [];
+  const spec = {
+    machineId: LOCAL_MACHINE_ID,
+    taskId: "task-lean",
+    cwd: root,
+    evidenceDir: crewmateEvidenceDir(paths, "task-lean"),
+    cardBodiesDir: crewmateCardBodiesDir(paths, "task-lean"),
+    onCard: (card) => {
+      shown.push(card.body);
+      return "card-task-lean";
+    },
+    onReport: () => "reported",
+    onReply: () => "replied",
+    stops: true,
+  } satisfies CrewmateSpec;
+  const lean = crewmateSessionSpec(
+    paths,
+    { ...spec, harness: "freehand" },
+    fakeBinding("test-account"),
+  );
+  expect(lean.builtinTools).toEqual(["bash"]);
+  // The one shell is the host's own bash tool, so a stopped spawn's proof is unchanged.
+  expect(lean.stops).toBe(true);
+  const leanNames = FREEHAND_TOOL_NAMES as readonly string[];
+  expect(lean.tools.every((tool) => leanNames.includes(tool.name))).toBe(true);
+  expect(lean.tools.map((tool) => tool.name)).toContain("emit_card");
+  expect(lean.tools.map((tool) => tool.name)).toContain("report");
+  expect(lean.instructions.base).toContain("lean Freehand harness");
+  expect(lean.instructions.base).toContain(
+    join(crewmateSessionsDir(paths, "task-lean"), "notes.md"),
+  );
+  expect(lean.instructions.base).not.toContain("Your card body folder is");
+  const emit = lean.tools.find((tool) => tool.name === "emit_card");
+  await emit?.run({ title: "Lean answer", body: "<p>Intact from the lean spawn.</p>" });
+  expect(shown).toEqual(["<p>Intact from the lean spawn.</p>"]);
+
+  const full = crewmateSessionSpec(paths, spec, fakeBinding("test-account"));
+  expect(full.builtinTools).toBeUndefined();
+  expect(full.tools.map((tool) => tool.name)).toContain("reply");
+  expect(lean.tools.map((tool) => tool.name)).not.toContain("reply");
+  expect(full.tools.some((tool) => !leanNames.includes(tool.name))).toBe(true);
+  expect(full.instructions.base).toContain("Your card body folder is");
+});
 
 it.each(["pi", "claude"] as const)(
   "a %s session advertises Secrets requests only with the local command grant, and the catalog alone on another computer",

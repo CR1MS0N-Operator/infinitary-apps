@@ -1554,7 +1554,12 @@ async function openCoding(
   // A custom tool sharing a builtin's name replaces it (R2: the event-driven
   // bash shadows Pi's blocking bash), so the builtin never competes.
   const customNames = new Set(customTools.map((tool) => tool.name));
-  const builtins = spec.fenced ? [] : PI_CODING_BUILTINS.filter((name) => !customNames.has(name));
+  const builtins = spec.fenced
+    ? []
+    : PI_CODING_BUILTINS.filter(
+        (name) =>
+          !customNames.has(name) && (!spec.builtinTools || spec.builtinTools.includes(name)),
+      );
   const observed = observeRequests(runtime);
   const { session } = await createAgentSession({
     cwd: spec.cwd,

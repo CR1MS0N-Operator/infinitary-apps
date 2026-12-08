@@ -2,8 +2,10 @@ import { createHash } from "node:crypto";
 import { isAbsolute } from "node:path";
 import { HERE } from "@shared/deviceNames";
 import { crewSearchFor } from "@shared/providers";
+import { FREEHAND_HARNESS, type SpawnHarness } from "@shared/spawnHarness";
 import { appCommandsNote, appToolWordsFor, splitAppCommands } from "../axi/appToolSwitch";
 import { appTool, withAppToolWords } from "../axi/appToolWords";
+import { freehandInstructions, freehandNotesFile, freehandTools } from "../freehand/lean";
 import { type AppPaths, crewmateSessionsDir } from "../paths";
 import { crewmateToolsFor } from "../pi/crewmateTaskTools";
 import {
@@ -127,6 +129,11 @@ export type CrewmateSpec = CrewmateToolDelegate & {
    * prompt, which is the unknown-case fallback.
    */
   procedure?: CrewmateProcedureFacts;
+  /**
+   * The harness this spawn runs on, chosen from its routed model's slot
+   * (`harnessForSpawn`). Absent reads as Pi's full scaffolding.
+   */
+  harness?: SpawnHarness;
 };
 
 /** The effort a crewmate asks for when routing named none. */
@@ -323,11 +330,13 @@ function servedCrewmateSpec(
     spec.tempDir !== undefined && spec.machineId === LOCAL_MACHINE_ID
       ? serveAnswerFiles(served, spec.tempDir)
       : served;
-  const split = commands ? splitAppCommands(answered) : undefined;
-  const tools = split ? split.kept : answered;
+  const split =
+    commands && spec.harness !== FREEHAND_HARNESS ? splitAppCommands(answered) : undefined;
+  const lean = spec.harness === FREEHAND_HARNESS && !spec.fenced;
+  const tools = lean ? freehandTools(answered) : split ? split.kept : answered;
   const commandsNote = split ? appCommandsNote(split.commands) : undefined;
   // The captain's zone as this Mac reads it when the session opens.
-  const instructions =
+  const fullPrompt =
     buildCrewmateSystemPrompt(
       binding.backend,
       // An unsafe data reader writes no file, so it is told of no folder to
@@ -373,11 +382,18 @@ function servedCrewmateSpec(
         : spec.noAppSearch && binding.backend === "pi"
           ? null
           : crewSearchFor(spec.model?.provider, binding.backend),
-    ) +
-    (commandsNote ? `\n\n${commandsNote}` : "") +
-    (spec.machineId === LOCAL_MACHINE_ID
+    ) + (commandsNote ? `\n\n${commandsNote}` : "");
+  const sourceLine =
+    spec.machineId === LOCAL_MACHINE_ID
       ? `\n${sourceContext(spec.source, spec.source && sourceIdentity(spec.source))}`
-      : "\nThe executing computer supplies its own Infinitary source facts separately. If absent, its source is unknown; never reuse a path from another computer.");
+      : "\nThe executing computer supplies its own Infinitary source facts separately. If absent, its source is unknown; never reuse a path from another computer.";
+  const instructions = lean
+    ? freehandInstructions({
+        notesFile: freehandNotesFile(crewmateSessionsDir(paths, spec.taskId)),
+        ...(spec.workBranch ? { workBranch: spec.workBranch } : {}),
+        ...(spec.evidenceDir ? { evidenceDir: spec.evidenceDir } : {}),
+      }) + sourceLine
+    : fullPrompt + sourceLine;
   return {
     ...(spec.source ? { homeSource: sourceIdentity(spec.source) } : {}),
     machine: spec.machineId,
@@ -399,6 +415,7 @@ function servedCrewmateSpec(
     },
     instructions: { base: instructions },
     builtins: "coding",
+    ...(lean ? { builtinTools: ["bash"] as const } : {}),
     ...(spec.fenced ? { fenced: true as const } : {}),
     tools,
     ...(split ? { appCommands: split.commands } : {}),

@@ -1686,6 +1686,9 @@ export const MIGRATIONS: readonly Migration[] = [
   (db) => addColumn(db, "repos", "working_branch", "TEXT"),
   // A task lane held after the app stopped under its turn twice; its own comment says what and how to undo it.
   addCrashCounts,
+  // The harness each spawn ran on; null on rows written before it was recorded.
+  (db) => addColumn(db, "task_sessions", "harness", "TEXT"),
+  (db) => addColumn(db, "task_session_observations", "harness", "TEXT"),
 ];
 
 export function addPluginKind(db: AppDatabase): void {

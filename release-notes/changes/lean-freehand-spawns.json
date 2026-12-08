@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "lean-freehand-spawns",
+      "reason": "A crewmate on a premium or high model now gets a shorter prompt and a narrower set of tools inside the same session seam, and its conversation's record notes which harness it ran on; no view changes, and the effect is the model's measured result, not something the app can show."
+    }
+  ]
+}

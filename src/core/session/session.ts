@@ -246,6 +246,11 @@ export type SessionSpec = {
   /** Beyond the app's tools: nothing, or the backend's own coding set. */
   builtins: "none" | "coding";
   /**
+   * With the coding set, only these of the backend's own tools, by the names it
+   * gives them: a lean spawn keeps just its shell. Absent, the whole set.
+   */
+  builtinTools?: readonly string[];
+  /**
    * With the coding set, only its read-only tools, each refusing a path
    * outside `cwd`: no shell, no file change, no web and no subagent (an
    * unsafe data reader, docs/agents-reach.md). Only this computer's factories
