@@ -1313,7 +1313,7 @@ const actionLines = {
     current: "inf:settings:role-model:get",
     value: z.strictObject({ model: piModelRefViewSchema.nullable() }),
     // i18n-exempt: served only to a model, which stays English
-    line: "Pin the model that plans a task the first mate sorts as a plan; null restores Auto. Tried before that task's own choice, and passed over, saying why, when no account here serves it.",
+    line: "Pin the model that plans a task the first mate sorts as an ordinary plan; null restores Auto. Tried before that task's own choice, and passed over, saying why, when no account here serves it. A plan asking for premium, escalating, naming a model, declaring an intelligence or delivering an operation keeps its own rule.",
     toRequest: (v) => ["plan", v.model],
     readValue: (c) => ({ model: (c as RoleModels).plan }),
     done: (v) => roleModelPinDone(m.settingsRolePlanModel(), v.model),

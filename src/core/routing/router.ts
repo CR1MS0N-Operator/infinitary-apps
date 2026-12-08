@@ -467,7 +467,9 @@ export class Router {
     // The captain's pins for a role (docs/routing.md, "A pinned review or plan
     // model"): the review's model stands ahead of a direction's pick and of
     // every saved pin, and the plan's does the same for a task sorted as a
-    // plan. Either is the captain's own choice, so no level and no spent
+    // plan on the ordinary bucket (R2), where a plan's own premium ask,
+    // escalation, named model, intelligence or operation keeps its rule.
+    // Either is the captain's own choice, so no level and no spent
     // allowance passes it over; one nothing here serves is skipped, and the
     // record says why.
     const pinnedRole: ModelRole | null =
