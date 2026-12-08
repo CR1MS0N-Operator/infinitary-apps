@@ -23,6 +23,7 @@ import { appPathsFor } from "../paths";
 import { compilePersonalModule } from "../personal/compiler";
 import { createCrewmateResourceLoader } from "../pi/piResourceLoader";
 import { CREWMATE_LOAD_LINE } from "../pi/piResources";
+import { CREWMATE_CARD_AUTHORING } from "../prompts/cardContract";
 import { ASK_SECRET_TOOL_DESCRIPTION } from "../pi/secretTools";
 import { validSecretBring } from "../secrets/bring";
 import { CREWMATE_SECRETS_CATALOG_LINE, CREWMATE_SECRETS_LINE } from "../secrets/commandWords";
@@ -557,6 +558,21 @@ describe("runbooks over existing prompt and skill doors", () => {
     expect(off.crew({ ...code, care: "reviewed" }).text).not.toContain(section("careful.json"));
     expect(off.crew(code).skills.map((skill) => skill.name)).not.toContain("careful-change");
   });
+
+  // Intent: INA2-48's approved plan, piece 3 - a change task's prompt carries
+  // only the compact authoring summary, so the full contract must reach it as
+  // this staged skill, word for word from the one source.
+  it("stages the full card authoring contract as a skill while Rigor levels is on", async () => {
+    const { books, db } = fixture();
+    const skill = books.crew(code).skills.find((each) => each.name === "card-authoring");
+    expect(skill).toBeDefined();
+    const body = Buffer.from(skill?.files["SKILL.md"] ?? "", "base64").toString("utf8");
+    expect(body).toContain(CREWMATE_CARD_AUTHORING);
+    expect(body).toContain("name: card-authoring");
+    books.set("care", false);
+    const off = new Runbooks(root, new SettingsStore(db));
+    expect(off.crew(code).skills.map((each) => each.name)).not.toContain("card-authoring");
+  });
   // Intent: INF-5614, rules against useless comments reach every independent
   // review through Rigor levels, though a review task carries no care, and
   // never a builder; Rigor levels' switch removes them.
@@ -680,8 +696,9 @@ describe("runbooks over existing prompt and skill doors", () => {
       readFileSync(join(root, "lessons/skills/lessons/parts/quiz.html"), "utf8"),
     );
     books.set("lessons", false);
-    // A skill rides its runbook, not a care: the care runbook's, the programs', the secrets move's, the kunchenguid/firstmate move's and the feedback report's stay.
+    // A skill rides its runbook, not a care: the care runbook's (its card authoring contract among them), the programs', the secrets move's, the kunchenguid/firstmate move's and the feedback report's stay.
     expect(books.crew(code).skills.map((skill) => skill.name)).toEqual([
+      "card-authoring",
       "careful-change",
       "programs",
       "bring-secrets",

@@ -6,6 +6,8 @@ Each kind lives in `src/core/prompts/cardContract.ts`:
 - **`CARD_AUTHORING`** - what a card IS and how it should look.
   Every persona renders its reader’s text exactly once (`buildCrewmateSystemPrompt` on Pi and Claude; `buildFirstmateSystemPrompt`) and no descriptor repeats a sentence of it.
   A crewmate's prompt carries `CREWMATE_CARD_AUTHORING`, the full text but for a playable preview's two passages, which an answer task reads once in its brief's answer-shape section as `ANSWER_CARD_AUTHORING`, since only an answer draws a preview (INF-6570's budget card, the captain's choice); the first mate’s `FIRSTMATE_CARD_AUTHORING` omits playable previews, moving-figure rules, demos, working-copy pictures and preview styles, because its cards are static SVG (FI3-566, the captain’s approved cut).
+  A change task - a work task's build, fix, chore or review, whose only cards are a merge card and an outcome note - reads `CREWMATE_CARD_AUTHORING_COMPACT` instead: a summary quoting the full text's own sentences, ending with a pointer to the card-authoring runbook skill, which holds the full contract and is generated from it (`scripts/generate-card-authoring-skill.ts`).
+  An answer, plan, decision or operation task keeps the full text, and so does a fenced unsafe data reader, which stages no skills and so could not open the pointer (INA2-48's approved plan, piece 3).
   The system prompt is the only channel that arrives whole on every backend, and it is where the deliverable is already defined.
 - **`CARD_MECHANICS`** - how to CALL the tool.
   It stays in the `emit_card` description, under the 2,048-character cap the Claude client silently truncates at; `claudeToolSurface.test.ts` is the guard that what the transport serves equals the source.

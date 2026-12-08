@@ -26,7 +26,11 @@ import {
   type CrewmateProcedureFacts,
 } from "../src/core/pi/piResources";
 import { piToolsOf } from "../src/core/pi/toolSpec";
-import { CLAUDE_TOOL_DESCRIPTION_CAP } from "../src/core/prompts/cardContract";
+import {
+  CLAUDE_TOOL_DESCRIPTION_CAP,
+  CREWMATE_CARD_AUTHORING,
+  CREWMATE_CARD_AUTHORING_COMPACT,
+} from "../src/core/prompts/cardContract";
 import {
   type SelfSourceFacts,
   sourceContext,
@@ -117,6 +121,7 @@ const TASK_SOURCE: SelfSourceFacts = {
 function promptFor(
   runtime: CrewmateBackend | undefined,
   kind: CrewmateProcedureFacts | undefined,
+  cards?: "compact",
 ): string {
   return `${buildCrewmateSystemPrompt(
     runtime,
@@ -133,6 +138,7 @@ function promptFor(
     "use",
     true,
     TASK_LANGUAGE,
+    cards,
   )}\n${sourceContext(TASK_SOURCE, sourceIdentity(TASK_SOURCE))}`;
 }
 
@@ -394,6 +400,28 @@ describe("the crewmate's fixed context (INF-416 piece J)", () => {
       })),
     );
     expect(overLine("Crewmate", CREWMATE_BUDGET, rows)).toEqual([]);
+  });
+
+  it("drops the fixed context of a change task by most of the authoring text when its half is the summary", () => {
+    // Intent: INA2-48's approved plan, piece 3 - the full card authoring
+    // contract reaches a change task only on demand, so its fixed context
+    // loses most of that text. The full and compact prompts differ in
+    // nothing else, so the saved characters are exactly what the summary
+    // replaces.
+    const saved = CREWMATE_CARD_AUTHORING.length - CREWMATE_CARD_AUTHORING_COMPACT.length;
+    expect(CREWMATE_CARD_AUTHORING_COMPACT.length).toBeLessThan(
+      CREWMATE_CARD_AUTHORING.length * 0.3,
+    );
+    for (const runtime of RUNTIMES) {
+      for (const kind of KINDS) {
+        const full = promptFor(runtime, kind);
+        const compact = promptFor(runtime, kind, "compact");
+        expect(full.length - compact.length, label(runtime, kind)).toBe(saved);
+        const share = saved / fixedTokens(full);
+        // 72% of the authoring text saved, as a share of the whole prompt.
+        expect(share, label(runtime, kind)).toBeGreaterThan(0.1);
+      }
+    }
   });
 
   it("counts the bridged command lines and stays under budget in command mode (INF-9584 part 4)", () => {

@@ -3,10 +3,13 @@ import { describe, expect, it } from "vitest";
 import { renderAnswerShapeSection } from "../orchestrator/intentBrief";
 import {
   CLAUDE_TOOL_DESCRIPTION_CAP,
+  CREWMATE_CARD_AUTHORING,
+  CREWMATE_CARD_AUTHORING_COMPACT,
   CREWMATE_EMIT_CARD_DESCRIPTION,
 } from "../prompts/cardContract";
 import { PUBLIC_WRITING } from "../prompts/publicWriting";
 import { CLAUDE_SEAT_TOOL_PREFIX, CLAUDE_SEAT_TOOL_SERVER } from "../storage/sessionReader";
+import type { TaskKind, TaskRecord } from "../storage/taskRecordTypes";
 import { CREWMATE_TOOLS } from "./crewmateTaskTools";
 import { createCrewTools } from "./crewTools";
 import { CHECK_CHANGE_TOOL_DESCRIPTION } from "./forgeTools";
@@ -15,6 +18,7 @@ import {
   buildFirstmateSystemPrompt,
   CAPTAIN_PLACE_RULE,
   CREWMATE_TEST_DEFAULT,
+  crewmateCardsFor,
   type CrewmateProcedureFacts,
   crewmateBackendNote,
   RIGOR_SAFETY,
@@ -418,6 +422,66 @@ describe("buildCrewmateSystemPrompt (contract v2.0: policy only, one note per ba
       "the final report leaves every item done or skipped",
     );
     expect(prompt).not.toContain("Put this self-brief at the top of your first message");
+  });
+
+  it("keeps the full authoring text for a card-heavy task and a fenced reader, and gives a change task the summary only with its skill staged", () => {
+    const record = (kind: TaskKind) => ({ kind }) as TaskRecord;
+    const staged = [{ name: "careful-change" }, { name: "card-authoring" }];
+    // A change task's only cards are a merge card and an outcome note.
+    expect(crewmateCardsFor(record("work"), false, staged)).toBe("compact");
+    // No staged skill, no pointer: the full contract stays.
+    expect(crewmateCardsFor(record("work"), false, [{ name: "careful-change" }])).toBeUndefined();
+    expect(crewmateCardsFor(record("work"), false)).toBeUndefined();
+    // A fenced unsafe data reader stages no skills, so the pointer would name what it cannot open.
+    expect(crewmateCardsFor(record("work"), true, staged)).toBeUndefined();
+    // Answer, plan, decision and operation tasks keep the full text.
+    for (const kind of ["question", "decision", "operation"] as const)
+      expect(crewmateCardsFor(record(kind), false, staged)).toBeUndefined();
+    // An unknown record keeps it too: the fallback is the full contract.
+    expect(crewmateCardsFor(undefined, false, staged)).toBeUndefined();
+  });
+
+  it("serves the compact authoring half to a change task, keeping the full contract on its skill pointer", () => {
+    const served = (cards?: "compact") =>
+      buildCrewmateSystemPrompt(
+        "pi",
+        undefined,
+        undefined,
+        undefined,
+        undefined,
+        undefined,
+        undefined,
+        undefined,
+        undefined,
+        undefined,
+        undefined,
+        undefined,
+        undefined,
+        undefined,
+        cards,
+      );
+    const compact = served("compact");
+    // The change task reads the summary, never the full contract, and the
+    // summary is under a third of it: 2,267 of 8,142 characters, 72% smaller.
+    expect(compact).not.toContain(CREWMATE_CARD_AUTHORING);
+    expect(compact).toContain(CREWMATE_CARD_AUTHORING_COMPACT);
+    expect(CREWMATE_CARD_AUTHORING_COMPACT.length).toBeLessThan(
+      CREWMATE_CARD_AUTHORING.length / 3,
+    );
+    // The pointer names the skill the session stages, by its frontmatter name.
+    expect(compact).toContain("the card-authoring skill in your session's skill list");
+    // Every sentence it keeps is the full contract's own, verbatim, so the two
+    // halves never say one thing two ways.
+    for (const sentence of CREWMATE_CARD_AUTHORING_COMPACT.split(/(?<=\.)\s+/)) {
+      if (
+        sentence.startsWith("CARD AUTHORING") ||
+        sentence.startsWith("The full authoring contract")
+      )
+        continue;
+      expect(CREWMATE_CARD_AUTHORING, sentence).toContain(sentence);
+    }
+    // An unknown task keeps the full text, the fallback.
+    expect(served()).toContain(CREWMATE_CARD_AUTHORING);
   });
 
   it("keeps the card admission rule and points at emit_card for the contract", () => {

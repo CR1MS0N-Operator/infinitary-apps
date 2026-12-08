@@ -53,6 +53,7 @@ import type { InterruptSource, MoveTarget, TaskRuntime } from "./crewRuntime";
 import {
   type CrewmateRestart,
   type CrewmateSpec,
+  crewmateCardsFor,
   crewmateProcedureFor,
   crewmateRenewedNote,
   crewmateResumeToken,
@@ -199,6 +200,16 @@ export class CrewSessions {
         runbookText: crewRunbookText(served),
       });
       runbookSkills = served.skills;
+      // A change task reads the compact card authoring half, but only while
+      // its full contract is staged as a skill; an answer, plan, decision or
+      // operation task, an unknown record and a fenced reader keep the full
+      // text (INA2-48's approved plan, piece 3).
+      const cards = crewmateCardsFor(
+        this.core.options.tasks.get(task.id),
+        crewmate.fenced,
+        runbookSkills,
+      );
+      if (cards) briefed.cards = cards;
       // The host's wakes follow what this conversation was told (docs/forge.md,
       // "Comments on a pull request"); a task never told of one keeps no fact.
       const before = this.core.options.tasks.get(task.id)?.delivery?.servedWakes ?? [];

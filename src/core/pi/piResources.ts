@@ -22,6 +22,7 @@ import { CREWMATE_INTEGRATIONS_LINE, INFINITARY_COMMAND } from "../integrations"
 import {
   CARD_REPLY,
   CREWMATE_CARD_AUTHORING,
+  CREWMATE_CARD_AUTHORING_COMPACT,
   CREWMATE_HANDOFF,
   cardReply,
   FIRSTMATE_CARD_AUTHORING,
@@ -38,6 +39,7 @@ import {
   CREWMATE_SECRETS_THERE_LINE,
 } from "../secrets/commandWords";
 import { CLAUDE_SEAT_TOOL_PREFIX, CLAUDE_SEAT_TOOL_SERVER } from "../storage/sessionReader";
+import type { TaskRecord } from "../storage/taskRecordTypes";
 
 export { RIGOR_SAFETY } from "../prompts/validationResources";
 
@@ -269,6 +271,26 @@ export function crewmateProcedureFor(
   return { delivery: policies.delivery.value, rigor: policies.rigor.value };
 }
 
+/**
+ * Which authoring half a task's crewmate reads (INA2-48's approved plan,
+ * piece 3): a work task - a build, fix, chore or review, whose only cards
+ * are a merge card and an outcome note - takes the compact half and the
+ * card-authoring skill pointer, but only when that skill is among the ones
+ * its session stages. An answer, plan, decision or operation task, an
+ * unknown record, a fenced unsafe data reader and a session with no
+ * card-authoring skill keep the full text, so no session is pointed at a
+ * skill it cannot open.
+ */
+export const CARD_AUTHORING_SKILL = "card-authoring";
+export function crewmateCardsFor(
+  record: TaskRecord | null | undefined,
+  fenced?: true,
+  skills?: readonly { name: string }[],
+): "compact" | undefined {
+  if (fenced || record?.kind !== "work") return undefined;
+  return skills?.some((skill) => skill.name === CARD_AUTHORING_SKILL) ? "compact" : undefined;
+}
+
 const PROCEDURE_POINTER =
   "Follow this task's brief for delivery and care. A passage that does not apply to those facts is not served here. Every rule still written in this prompt applies.";
 
@@ -363,6 +385,13 @@ export function buildCrewmateSystemPrompt(
    * undefined serves no search words, as for an unsafe data reader, which has no web.
    */
   search?: CrewSearch | null,
+  /**
+   * Which authoring half the prompt carries (INA2-48's approved plan, piece
+   * 3): "compact" serves a change task the summary whose full contract is
+   * the card-authoring runbook skill; absent, unknown facts and card-heavy
+   * task kinds keep the full `CREWMATE_CARD_AUTHORING`.
+   */
+  cards?: "compact",
 ): string {
   // i18n-exempt: served to a model
   const rebaseOnto = workBranch
@@ -406,7 +435,7 @@ The user sees cards and their threads, never a chat of your own. Follow ${appToo
             : []),
         ]
       : [runbookText]),
-    CREWMATE_CARD_AUTHORING,
+    cards === "compact" ? CREWMATE_CARD_AUTHORING_COMPACT : CREWMATE_CARD_AUTHORING,
     cardReply(),
     CREWMATE_HANDOFF,
     ...(backend ? [crewmateBackendNote(backend)] : []),

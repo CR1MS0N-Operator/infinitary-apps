@@ -1,0 +1,7 @@
+{
+  "entries": [],
+  "exclusions": [{
+    "id": "compact-card-authoring-for-change-tasks",
+    "reason": "Internal: a change task's crewmate is served a shorter summary of the card-authoring contract and can open the full one as a skill, to save fixed context. Every rule stays reachable and nothing a person sees changes."
+  }]
+}

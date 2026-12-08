@@ -164,6 +164,35 @@ const CARD_AUTHORING_PARTS: readonly InstructionPart[] = [
 export const CARD_AUTHORING = renderInstructions(CARD_AUTHORING_PARTS);
 /** What both crewmate runtimes' prompts carry: everything but an answer's preview rules. */
 export const CREWMATE_CARD_AUTHORING = renderInstructions(CARD_AUTHORING_PARTS, "crewmate");
+
+/**
+ * The compact authoring half a change task reads (INA2-48's approved plan,
+ * piece 3): its cards are a merge card or an outcome note, whose headings,
+ * allowed-when and picture inspection the prompt core already carries and
+ * whose call mechanics the `emit_card` descriptor carries, so the full
+ * contract reaches it on demand instead - as the card-authoring runbook
+ * skill the session lists (`resources/runbooks/care/skills/card-authoring`),
+ * generated from `CREWMATE_CARD_AUTHORING` so the source stays one. Every
+ * sentence kept here is a work task's own card verbatim, and the pointer
+ * names the one skill by the name its frontmatter gives. An answer, plan,
+ * decision or preview task reads the full text instead, and so does any
+ * session whose skills are not staged (a fenced unsafe data reader, a
+ * build without runbooks), because the pointer must never name a skill the
+ * session cannot open.
+ */
+export const CREWMATE_CARD_AUTHORING_COMPACT = [
+  "CARD AUTHORING",
+  "A card leads with its answer: one sentence in the open.",
+  "An answer implying any captain next step, even optional, is a decision; only a pure fact is a note.",
+  "Ask only for the captain's part: what they want, a consent, a sign-in. What the crew decided or already does is a fact with its owner, never a button; a recommended next move on work they did not ask for goes in your report, not on a card.",
+  "Every body is a semantic HTML fragment rendered in a sandboxed frame with the app stylesheet; no network.",
+  'A working-copy picture is an <img> whose src is its working-copy-relative path - a PNG, JPEG or WebP - and whose alt says what it proves, beside the sentence it illustrates; the host shows it fitted and whole.',
+  "Card copy is sentence case, factual and free of exclamation points and emoji; title and body each stand alone and name the work plainly, not only a PR number or SHA. A card sentence holds one fact in at most 25 words. One thing keeps one name, and takes its full name wherever two things share a number: stable 1.4 and alpha 1.4-alpha.2, never 1.4 for both. A sentence names who or what did the work: I updated three tests, never three tests were updated. Speak literally, without figures of speech. Number three or more actions in a row. Say file only for the backlog and start for now or with its moment; a decision proposing new tasks offers both for each. A key or a file path sits in mono.",
+  "A card about a change says near its start whether people will notice it or it changes only how the project is built, checked or documented.",
+  "Write times on cards, replies and reports in the captain's context-named local time zone (9:05 AM), converted from UTC and never UTC alone, and the text in their context-named language unless they ask otherwise; quotes keep theirs. Commits, pull requests, change stories, code, comments and documents keep the project's own language.",
+  "The full authoring contract - a decision's questions, controls and tradeoff chart, figures and the figure vocabulary, demos, previews - is the card-authoring skill in your session's skill list: open it before your first card body, and again whenever a card needs more than a plain merge card or outcome note.",
+].join(" ");
+
 /** An answer task's preview rules, served in its answer-shape section. */
 export const ANSWER_CARD_AUTHORING = renderInstructions(CARD_AUTHORING_PARTS, "answer");
 /** Firstmate authors static SVG, not previews, motion, demos or working-copy pictures. */

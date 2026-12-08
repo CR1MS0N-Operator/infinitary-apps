@@ -11,6 +11,7 @@ import {
   type CrewmateComputers,
   type CrewmateLanguage,
   type CrewmateProcedureFacts,
+  crewmateCardsFor,
   crewmateProcedureFor,
   toolFingerprints,
   toolsFingerprint,
@@ -37,7 +38,12 @@ import {
 } from "../session/session";
 import { type BoundTool, bindTools, type CrewmateToolDelegate } from "../session/tools";
 
-export { type CrewmateComputers, type CrewmateProcedureFacts, crewmateProcedureFor };
+export {
+  type CrewmateComputers,
+  type CrewmateProcedureFacts,
+  crewmateCardsFor,
+  crewmateProcedureFor,
+};
 
 /**
  * The crewmate's preset on the one session contract (`src/core/session/`):
@@ -121,6 +127,14 @@ export type CrewmateSpec = CrewmateToolDelegate & {
    * prompt, which is the unknown-case fallback.
    */
   procedure?: CrewmateProcedureFacts;
+  /**
+   * Serve the compact authoring half (INA2-48's approved plan, piece 3):
+   * a change task's full card contract is the card-authoring runbook skill
+   * its session lists. Absent keeps the full `CREWMATE_CARD_AUTHORING`,
+   * which an unsafe data reader keeps too: a fenced session stages no
+   * skills, so a pointer would name what it cannot open.
+   */
+  cards?: "compact";
 };
 
 /** The effort a crewmate asks for when routing named none. */
@@ -363,6 +377,9 @@ function servedCrewmateSpec(
       crewmateLanguage(),
       spec.workBranch,
       spec.fenced ? undefined : crewSearchFor(spec.model?.provider, binding.backend),
+      // A change task reads the compact authoring half; everything else, and
+      // every fenced session, keeps the full text (INA2-48, piece 3).
+      spec.fenced ? undefined : spec.cards,
     ) +
     (commandsNote ? `\n\n${commandsNote}` : "") +
     (spec.machineId === LOCAL_MACHINE_ID
