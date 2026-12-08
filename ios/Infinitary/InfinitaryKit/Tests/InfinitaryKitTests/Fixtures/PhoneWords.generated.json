@@ -1311,7 +1311,7 @@
   {"said":{"m":"crewmateFailed"},"words":"Its turn failed:"},
   {"said":{"m":"crewmateField"},"words":"Message to the crewmate"},
   {"said":{"m":"crewmateFirstmate"},"words":"First mate"},
-  {"said":{"m":"crewmateFirstmateBranched","a":{"projects":"‹projects›"}},"words":"A second first mate now owns ‹projects›."},
+  {"said":{"m":"crewmateFirstmateBranched","a":{"projects":"‹projects›"}},"words":"Another first mate now owns ‹projects›."},
   {"said":{"m":"crewmateFirstmateRetired"},"words":"A first mate retired: its own projects have all closed, so the lead first mate works on everything again."},
   {"said":{"m":"crewmateFold"},"words":"fold"},
   {"said":{"m":"crewmateIdle"},"words":"Idle"},

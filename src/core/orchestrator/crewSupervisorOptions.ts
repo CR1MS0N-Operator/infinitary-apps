@@ -150,6 +150,8 @@ export type FirstmateHooks = {
     kept?: AttachmentRef[],
     /** Where the captain wrote from (docs/devices.md, "Where the captain is"); absent with one computer. */
     captainPlace?: import("../devices/captainPlaces").CaptainInputPlace,
+    /** The project of the card's own task, which routes the reply where the filter names none. */
+    cardProjectId?: string,
   ) => void;
   /**
    * Rebind Firstmate to another provider (the rung-2 ladder move), or to

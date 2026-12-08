@@ -22,7 +22,7 @@
   "crewmateFailed": "Lượt của nó không thành công:",
   "crewmateField": "Tin nhắn cho thủy thủ",
   "crewmateFirstmate": "Thuyền phó",
-  "crewmateFirstmateBranched": "Thuyền phó thứ hai giờ phụ trách {projects}.",
+  "crewmateFirstmateBranched": "Một thuyền phó khác giờ phụ trách {projects}.",
   "crewmateFirstmateRetired": "Một thuyền phó đã nghỉ: mọi dự án của nó đều đã đóng, nên thuyền phó chính phụ trách lại mọi việc.",
   "crewmateFold": "thu gọn",
   "crewmateIdle": "Đang nghỉ",

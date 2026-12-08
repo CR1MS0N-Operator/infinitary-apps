@@ -159,6 +159,45 @@ describe("FirstmateFleet", () => {
     ).toBeUndefined();
   });
 
+  it("serves a reply typed under a card from the seat that owns the card's project", () => {
+    expect(fleet.open(["p-a"])).toEqual({ seat: "2", owns: ["ALP"] });
+    const records = [
+      { id: "t-a", projectId: "p-a" },
+      { id: "t-b", projectId: "p-b" },
+    ] as unknown as TaskRecord[];
+    fleet = new FirstmateFleet(
+      record,
+      { inbox, tasks: tasksOf(records), broadcastEvent: () => {} },
+      (seat) => {
+        const made = agentOf(seat);
+        branches.set(seat, made);
+        return made.agent;
+      },
+    );
+    fleet.boot(lead.agent);
+    const branch = branches.get("2");
+    if (!branch) throw new Error("the branch did not open");
+    const reply = { text: "thank you" };
+
+    // The supervisor's hooks belong to the branch, which started last: the
+    // lead's own card is still the lead's, judged from the card's task.
+    expect(fleet.answerOnCardReply(firstmateLane("2"), reply, undefined, "p-b")).toBe(true);
+    expect(lead.conversed).toHaveLength(1);
+    expect(branch.conversed).toHaveLength(0);
+    // A filter's project wins, and the branch serves its own card.
+    expect(
+      fleet.answerOnCardReply(
+        firstmateLane(LEAD_FIRSTMATE),
+        { text: "on it", projectFilter: { project: "p-a" } },
+        undefined,
+        "p-b",
+      ),
+    ).toBe(true);
+    expect(branch.conversed).toHaveLength(1);
+    // The owning seat serves its own card where it stands.
+    expect(fleet.answerOnCardReply(firstmateLane("2"), reply, undefined, "p-a")).toBe(false);
+  });
+
   it("refuses a first mate past the captain's ceiling and changes nothing", () => {
     expect(fleet.open(["p-a"])).toEqual({ seat: "2", owns: ["ALP"] });
     projects.push(project("p-c", "GAM"), project("p-d", "DEL"));

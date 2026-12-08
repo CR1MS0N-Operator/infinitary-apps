@@ -292,7 +292,10 @@ export function firstmateContractStamp(
 }
 
 export type SeatSessionInput = {
-  paths: Pick<AppPaths, "firstmateHomeDir" | "firstmateSessionsDir" | "firstmateClaudeDir">;
+  paths: Pick<AppPaths, "firstmateHomeDir" | "firstmateSessionsDir" | "firstmateClaudeDir"> & {
+    /** The seat's own program folder; absent leaves the backend's, which is the lead's. */
+    firstmateAntigravityDir?: string;
+  };
   /** Which backend serves the seat, and on what (`Flagship.resolveBinding`, or the dev local seat). */
   binding: SeatBinding;
   /** The fixed orchestrator model (captain decision Q2). */
@@ -338,6 +341,7 @@ export function seatSessionSpec(input: SeatSessionInput): SessionSpec {
       ...(input.instructions ? { served: input.instructions } : {}),
     },
     builtins: "none",
+    ...(paths.firstmateAntigravityDir ? { seatHome: paths.firstmateAntigravityDir } : {}),
     tools,
     shape: {
       turns: "rolling",

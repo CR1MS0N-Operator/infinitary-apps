@@ -56,7 +56,7 @@ describe("FleetSeats", () => {
 
     const opened = record.open(["p-one", "p-two"]);
 
-    expect(opened).toEqual({ seat: "2" });
+    expect(opened).toEqual({ seat: "2", took: ["p-one", "p-two"] });
     expect(record.projectsOf("2")).toEqual(["p-one", "p-two"]);
     expect(record.ownerOf("p-one")).toBe("2");
     expect(record.openedAt("2")).toBe(100);
@@ -86,7 +86,24 @@ describe("FleetSeats", () => {
     // The lead never retires: every fleet keeps the seat it falls back to.
     expect(record.retire(LEAD_FIRSTMATE)).toBe(false);
 
-    expect(record.open(["p-four"])).toEqual({ seat: "2" });
+    expect(record.open(["p-four"])).toEqual({ seat: "2", took: ["p-four"] });
+  });
+
+  it("hands over only the projects no other seat owns, so no branch's rows lose their owner", () => {
+    const record = new FleetSeats(dir);
+    record.open(["p-one"]);
+
+    // A branch cannot take another branch's project: its queued rows would
+    // stay on a lane whose seat no longer owns their project.
+    expect(record.open(["p-one", "p-two"])).toEqual({ seat: "3", took: ["p-two"] });
+    expect(record.ownerOf("p-one")).toBe("2");
+    expect(record.projectsOf("2")).toEqual(["p-one"]);
+
+    const refused = record.open(["p-one"]);
+
+    expect("refused" in refused).toBe(true);
+    expect(record.seats()).toEqual([LEAD_FIRSTMATE, "2", "3"]);
+    expect(record.ownerOf("p-one")).toBe("2");
   });
 
   it("writes the fleet whole, so a save cut short leaves the fleet as it was", () => {

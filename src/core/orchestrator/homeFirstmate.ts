@@ -125,6 +125,8 @@ export type FirstmateDeps = {
   branchFirstmate: (projectKeys: string[]) => Promise<string> | string;
   /** The fleet's routing: hands a message to the seat that owns its task (`docs/first-mate-fleet.md`). */
   routeFirstmate?: FirstmateAgentOptions["routeFirstmate"];
+  /** The same for a reply typed under a card: the fleet serves it from the seat that owns its project. */
+  routeCardReply?: FirstmateAgentOptions["routeCardReply"];
 };
 
 /**
@@ -190,6 +192,7 @@ export function firstmateOptions(deps: FirstmateDeps): Omit<FirstmateAgentOption
     fleet,
     branchFirstmate,
     routeFirstmate,
+    routeCardReply,
   } = deps;
   return {
     step,
@@ -197,6 +200,7 @@ export function firstmateOptions(deps: FirstmateDeps): Omit<FirstmateAgentOption
     fleet,
     branchFirstmate,
     ...(routeFirstmate ? { routeFirstmate } : {}),
+    ...(routeCardReply ? { routeCardReply } : {}),
     correctionCase: (request) => corrections.cases.handle(request),
     computerVersions: () =>
       runningComputerVersions({

@@ -1249,7 +1249,7 @@
 "crewmateFailed" = "O turno dele falhou:";
 "crewmateField" = "Mensagem ao tripulante";
 "crewmateFirstmate" = "Imediato";
-"crewmateFirstmateBranched" = "Um segundo imediato agora cuida de %1$@.";
+"crewmateFirstmateBranched" = "Outro imediato agora cuida de %1$@.";
 "crewmateFirstmateRetired" = "Um imediato se aposentou: todos os projetos dele foram fechados, então o imediato principal volta a cuidar de tudo.";
 "crewmateFold" = "recolher";
 "crewmateIdle" = "Ocioso";

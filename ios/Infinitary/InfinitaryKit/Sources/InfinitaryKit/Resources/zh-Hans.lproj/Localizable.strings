@@ -1249,7 +1249,7 @@
 "crewmateFailed" = "它的这一轮失败了：";
 "crewmateField" = "发给船员的消息";
 "crewmateFirstmate" = "大副";
-"crewmateFirstmateBranched" = "第二位大副现在负责%1$@。";
+"crewmateFirstmateBranched" = "另一位大副现在负责%1$@。";
 "crewmateFirstmateRetired" = "一位大副已卸任：其负责的项目都已关闭，因此首席大副重新负责所有项目。";
 "crewmateFold" = "收起";
 "crewmateIdle" = "空闲";

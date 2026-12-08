@@ -1249,7 +1249,7 @@
 "crewmateFailed" = "Sein Durchgang ist fehlgeschlagen:";
 "crewmateField" = "Nachricht an das Crewmitglied";
 "crewmateFirstmate" = "Erster Offizier";
-"crewmateFirstmateBranched" = "Ein zweiter Erster Offizier betreut jetzt %1$@.";
+"crewmateFirstmateBranched" = "Ein weiterer Erster Offizier betreut jetzt %1$@.";
 "crewmateFirstmateRetired" = "Ein Erster Offizier ist ausgeschieden: alle seine Projekte sind geschlossen, also betreut der leitende Erste Offizier wieder alles.";
 "crewmateFold" = "einklappen";
 "crewmateIdle" = "Frei";

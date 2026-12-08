@@ -324,6 +324,12 @@ export class CardActions {
           ? [typed, ...noteTexts(notes ?? [])].filter(Boolean).join("\n")
           : undefined;
       const place = this.core.options.captainPlaces?.place();
+      // The card's own task names the project a reply is about when the
+      // window's filter names none, so the fleet routes it to that project's
+      // seat rather than whichever seat's hooks the app holds.
+      const cardProjectId = card.taskId
+        ? this.core.options.tasks.get(card.taskId)?.projectId
+        : undefined;
       this.core
         .hooks()
         .converseAboutCard?.(
@@ -336,6 +342,7 @@ export class CardActions {
           projectFilter,
           kept,
           ...(place ? [place] : []),
+          ...(cardProjectId ? [cardProjectId] : []),
         );
       return this.core.cards.thread(id);
     }

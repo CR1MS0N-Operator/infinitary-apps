@@ -26,7 +26,7 @@
   "crewmateFailed": "Su turno falló:",
   "crewmateField": "Mensaje para el tripulante",
   "crewmateFirstmate": "Primer oficial",
-  "crewmateFirstmateBranched": "Un segundo primer oficial se ocupa ahora de {projects}.",
+  "crewmateFirstmateBranched": "Otro primer oficial se ocupa ahora de {projects}.",
   "crewmateFirstmateRetired": "Un primer oficial se retiró: todos sus proyectos se cerraron, así que el primer oficial principal vuelve a ocuparse de todo.",
   "crewmateFold": "plegar",
   "crewmateIdle": "En reposo",
