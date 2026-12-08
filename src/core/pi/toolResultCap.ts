@@ -84,10 +84,14 @@ function buildReadSingleLineNotice(
   shownBytes: number,
   totalBytes: number,
   maxBytes: number,
+  hasNextLine: boolean,
 ): string {
-  const nextOffset = startLine + 1;
+  if (!hasNextLine) {
+    // i18n-exempt: served to a model, never shown to a person
+    return `\n\n[Line ${startLine} truncated to ${shownBytes} of ${totalBytes} bytes (${maxBytes} byte cap). It is the last line, so read a byte slice with bash.]`;
+  }
   // i18n-exempt: served to a model, never shown to a person
-  return `\n\n[Line ${startLine} truncated to ${shownBytes} of ${totalBytes} bytes (${maxBytes} byte cap). Use offset=${nextOffset} for the next line, or inspect a byte slice with bash.]`;
+  return `\n\n[Line ${startLine} truncated to ${shownBytes} of ${totalBytes} bytes (${maxBytes} byte cap). Use offset=${startLine + 1} for the next line, or inspect a byte slice with bash.]`;
 }
 
 export type CappedReadText = {
@@ -160,29 +164,37 @@ export function capReadToolText(
     accBytes -= removed + (kept.length > 0 ? 1 : 0);
   }
 
+  // Whether more lines follow the first one; an offset past the last line is refused by the reader.
+  const hasNextLine = text.length > firstLine.length;
   // Even line 1 alone exceeded the remaining budget after reserving the notice.
   const maxNoticeBytes = Buffer.byteLength(
-    buildReadSingleLineNotice(startLine, maxBytes, totalBytes, maxBytes),
+    buildReadSingleLineNotice(startLine, maxBytes, totalBytes, maxBytes, hasNextLine),
     "utf8",
   );
   const budget = maxBytes - maxNoticeBytes;
   if (budget <= 0) {
-    const fallback = buildReadSingleLineNotice(startLine, 0, totalBytes, maxBytes).trimStart();
+    const fallback = buildReadSingleLineNotice(
+      startLine,
+      0,
+      totalBytes,
+      maxBytes,
+      hasNextLine,
+    ).trimStart();
     return {
       text: sliceUtf8Head(fallback, maxBytes),
       truncated: true,
       shownLines: 0,
-      nextOffset: startLine + 1,
+      nextOffset: hasNextLine ? startLine + 1 : undefined,
     };
   }
   const head = sliceUtf8Head(firstLine, budget);
   const headBytes = Buffer.byteLength(head, "utf8");
-  const notice = buildReadSingleLineNotice(startLine, headBytes, totalBytes, maxBytes);
+  const notice = buildReadSingleLineNotice(startLine, headBytes, totalBytes, maxBytes, hasNextLine);
   return {
     text: `${head}${notice}`,
     truncated: true,
     shownLines: 1,
-    nextOffset: startLine + 1,
+    nextOffset: hasNextLine ? startLine + 1 : undefined,
   };
 }
 

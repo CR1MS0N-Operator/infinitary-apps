@@ -68,7 +68,7 @@ describe("crewmate capped read tool (SCR-533)", () => {
     const text = textOf(result);
     expect(Buffer.byteLength(text, "utf8")).toBeLessThanOrEqual(MAX_TOOL_RESULT_BYTES);
     expect(text).toContain("Line 1 truncated");
-    expect(text).toContain("Use offset=2 for the next line");
+    expect(text).toContain("It is the last line");
     // Valid UTF-8 round-trip: re-encoding must match identically with no replacement chars.
     expect(Buffer.from(text, "utf8").toString("utf8")).toBe(text);
     expect(text).not.toContain("\uFFFD");

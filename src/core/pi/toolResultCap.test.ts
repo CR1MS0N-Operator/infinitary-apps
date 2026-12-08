@@ -95,9 +95,15 @@ describe("single tool-result byte cap (SCR-533)", () => {
     expect(capped.truncated).toBe(true);
     expect(Buffer.byteLength(capped.text, "utf8")).toBeLessThanOrEqual(MAX_TOOL_RESULT_BYTES);
     expect(hasLoneSurrogate(capped.text)).toBe(false);
-    expect(capped.nextOffset).toBe(8);
+    // A single line has nothing after it: an offset would be past the end of the file.
+    expect(capped.nextOffset).toBeUndefined();
     expect(capped.text).toContain("Line 7 truncated");
-    expect(capped.text).toContain("Use offset=8 for the next line");
+    expect(capped.text).toContain("It is the last line");
+
+    const firstLineThenMore = `${singleLine}\nsecond line`;
+    const withNext = capReadToolText(firstLineThenMore, { startLine: 7 });
+    expect(withNext.nextOffset).toBe(8);
+    expect(withNext.text).toContain("Use offset=8 for the next line");
   });
 
   it("caps oversized bash output while preserving exit header and tail diagnostics", () => {
