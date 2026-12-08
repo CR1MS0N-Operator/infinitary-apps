@@ -988,7 +988,7 @@ export function describeSessionContract(harness: SessionContractHarness): void {
 
         // A crewmate's wake that never answers, on every backend: the placed harness plays the
         // rolling contract's loop as one turn of tool calls, since its scenario has no reply
-        // for a model that never answers. Antigravity's leg caps the session at 3 because each
+        // for a model that never answers. Antigravity's leg caps the session at 2 because each
         // of its tool calls is a real round trip and 100 of them cannot fit a test timeout; the
         // spec's own 100 is asserted in crewSession.test.ts.
         const cap = harness.backend === "antigravity" ? 2 : CREWMATE_MAX_MODEL_TURNS;
@@ -1006,8 +1006,10 @@ export function describeSessionContract(harness: SessionContractHarness): void {
           const session = await open(capSpec);
           const events = recorder(session);
           await settled(session.prompt(QUESTION));
-          // The abort lands asynchronously, so the exact count is racy; reaching the cap is not.
+          // The abort is sent without awaiting, so the request already in flight may run its
+          // tool before the turn ends: the count reaches the cap and overshoots by at most one.
           expect(runs).toBeGreaterThanOrEqual(cap);
+          expect(runs).toBeLessThanOrEqual(cap + 1);
           // One failed wake naming the cap, in each backend's words; never a cut-off.
           expect(failures(events)).toEqual([
             {
