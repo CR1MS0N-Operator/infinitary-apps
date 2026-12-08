@@ -138279,35 +138279,34 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     return `Automatic`;
   }
   function settingsSummaryPointDescriptionAutomatic(input2) {
-    const firstmateTokens = input2.firstmateTokens;
     const tokens = input2.tokens;
     switch (currentLanguage()) {
       case "ar":
-        return `يلخّص نائب القبطان المحادثة عند ${firstmateTokens} من الرموز والطاقم عند ${tokens} من الرموز، أو قبل ذلك حين يرفع النموذج سعره بعد نقطة أدنى.`;
+        return `يلخّص نائب القبطان والطاقم المحادثة عند ${tokens} من الرموز، أو قبل ذلك حين يرفع النموذج سعره بعد نقطة أدنى.`;
       case "de":
-        return `Dein erster Offizier fasst eine Unterhaltung bei ${firstmateTokens} Tokens und deine Crew bei ${tokens} Tokens zusammen, oder früher, wo ein Modell schon ab einem niedrigeren Punkt mehr berechnet.`;
+        return `Dein erster Offizier und die Crew fassen eine Unterhaltung bei ${tokens} Tokens zusammen, oder früher, wo ein Modell schon ab einem niedrigeren Punkt mehr berechnet.`;
       case "es":
-        return `Tu primer oficial resume una conversación a los ${firstmateTokens} tokens y tu tripulación a los ${tokens} tokens, o antes si un modelo cobra más a partir de un punto más bajo.`;
+        return `Tu primer oficial y la tripulación resumen una conversación a los ${tokens} tokens, o antes si un modelo cobra más a partir de un punto más bajo.`;
       case "fr":
-        return `Votre second résume une conversation à ${firstmateTokens} jetons et votre équipage à ${tokens} jetons, ou plus tôt quand un modèle facture davantage au-delà d’un seuil plus bas.`;
+        return `Votre second et l’équipage résument une conversation à ${tokens} jetons, ou plus tôt quand un modèle facture davantage au-delà d’un seuil plus bas.`;
       case "ja":
-        return `一等航海士は会話が ${firstmateTokens} トークン、乗組員は ${tokens} トークンに達すると要約します。それより手前で料金が上がるモデルでは、その前に要約します。`;
+        return `一等航海士と乗組員は会話が ${tokens} トークンに達すると要約します。それより手前で料金が上がるモデルでは、その前に要約します。`;
       case "ko":
-        return `일등항해사는 대화가 ${firstmateTokens}토큰, 선원들은 ${tokens}토큰에 이르면 요약해요. 더 낮은 지점부터 요금이 오르는 모델에서는 그 전에 요약해요.`;
+        return `일등항해사와 선원들은 대화가 ${tokens}토큰에 이르면 요약해요. 더 낮은 지점부터 요금이 오르는 모델에서는 그 전에 요약해요.`;
       case "pt-BR":
-        return `Seu imediato resume uma conversa em ${firstmateTokens} tokens e sua tripulação em ${tokens} tokens, ou antes quando um modelo cobra mais a partir de um ponto mais baixo.`;
+        return `Seu imediato e a tripulação resumem uma conversa em ${tokens} tokens, ou antes quando um modelo cobra mais a partir de um ponto mais baixo.`;
       case "vi":
-        return `Thuyền phó tóm tắt cuộc trò chuyện ở mốc ${firstmateTokens} token và thủy thủ đoàn ở mốc ${tokens} token, hoặc sớm hơn khi mô hình tính phí cao hơn sau một ngưỡng thấp hơn.`;
+        return `Thuyền phó và thủy thủ đoàn tóm tắt cuộc trò chuyện ở mốc ${tokens} token, hoặc sớm hơn khi mô hình tính phí cao hơn sau một ngưỡng thấp hơn.`;
       case "zh-Hans":
-        return `你的大副在对话达到 ${firstmateTokens} 个 token、船员达到 ${tokens} 个 token 时总结；若模型在更低的位置开始加价，则提前总结。`;
+        return `你的大副和船员在对话达到 ${tokens} 个 token 时总结；若模型在更低的位置开始加价，则提前总结。`;
       case "zh-Hant":
-        return `你的大副會在對話達到 ${firstmateTokens} 個 token、船員達到 ${tokens} 個 token 時摘要；若模型在更低的位置開始加價，就提早摘要。`;
+        return `你的大副和船員會在對話達到 ${tokens} 個 token 時摘要；若模型在更低的位置開始加價，就提早摘要。`;
       case "en-XA":
-        return `[Ýöûŕ ƒîŕšţ ɱáţé šûɱɱáŕîžéš á çöñṽéŕšáţîöñ áţ ${firstmateTokens} ţöķéñš áñð ýöûŕ çŕéŵ áţ ${tokens} ţöķéñš, öŕ šööñéŕ ŵĥéŕé á ɱöðéļ çĥáŕĝéš ɱöŕé þášţ á ļöŵéŕ þöîñţ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+        return `[Ýöûŕ ƒîŕšţ ɱáţé áñð çŕéŵ šûɱɱáŕîžé á çöñṽéŕšáţîöñ áţ ${tokens} ţöķéñš, öŕ šööñéŕ ŵĥéŕé á ɱöðéļ çĥáŕĝéš ɱöŕé þášţ á ļöŵéŕ þöîñţ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
       case "ar-XB":
-        return `‮Your first mate summarizes a conversation at ‬${firstmateTokens}‮ tokens and your crew at ‬${tokens}‮ tokens, or sooner where a model charges more past a lower point.‬`;
+        return `‮Your first mate and crew summarize a conversation at ‬${tokens}‮ tokens, or sooner where a model charges more past a lower point.‬`;
     }
-    return `Your first mate summarizes a conversation at ${firstmateTokens} tokens and your crew at ${tokens} tokens, or sooner where a model charges more past a lower point.`;
+    return `Your first mate and crew summarize a conversation at ${tokens} tokens, or sooner where a model charges more past a lower point.`;
   }
   function settingsSummaryPointDescriptionModelLimit() {
     switch (currentLanguage()) {
@@ -174752,7 +174751,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsSubscriptionsUseOnTagTitle": ["projects"],
     "settingsSubscriptionsUseThisAccountOn": [],
     "settingsSummaryPointAutomatic": [],
-    "settingsSummaryPointDescriptionAutomatic": ["firstmateTokens", "tokens"],
+    "settingsSummaryPointDescriptionAutomatic": ["tokens"],
     "settingsSummaryPointDescriptionModelLimit": [],
     "settingsSummaryPointDescriptionTokens": ["tokens"],
     "settingsSummaryPointDescriptionUnread": [],
