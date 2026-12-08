@@ -223,6 +223,13 @@ export class Router {
        */
       withheldModels?: () => WithheldModel[];
       /**
+       * Models whose hold lasts long enough that routing passes over them
+       * for its length (`RoutingInput.held`): their pin does not take the
+       * turn, and the ladder falls to the next level. The held model returns
+       * when the hold clears.
+       */
+      heldModels?: () => PiModelRef[];
+      /**
        * Whether Use on leaves the task's project an account of this Mac that
        * serves the model (`AccountSelector.servesProject`): a model only
        * accounts leaving the project out serve is not offered to the task.
@@ -419,7 +426,11 @@ export class Router {
     const pooled = (options.pool?.available ?? this.options.availableModels()).filter(
       (model) => !without || model.provider !== without,
     );
-    const available = kept(pooled);
+    const held = this.options.heldModels?.() ?? [];
+    const heldKeys = new Set(held.map((model) => servedModelKey(model)));
+    // A held model leaves the pool routing reads, as a spent one does in the
+    // ladder: its pin passes over it, and it comes back when the hold clears.
+    const available = kept(pooled).filter((model) => !heldKeys.has(servedModelKey(model)));
     // What Use on alone keeps from this task: the models it would route among but for that.
     const leftOut = options.pool
       ? kept(options.pool.leftOut ?? [])
@@ -691,6 +702,10 @@ export class Router {
    */
   holdsAtALevel(ref: PiModelRef, available?: readonly PiModelRef[]): boolean | undefined {
     const key = servedModelKey(ref);
+    // A held model is not placed now, pin or level: the pin applies again
+    // only once the hold clears (docs/routing.md, "A held model").
+    if ((this.options.heldModels?.() ?? []).some((held) => servedModelKey(held) === key))
+      return false;
     if (this.options.settings.getRoutingSettings().pins.some((pin) => servedModelKey(pin) === key))
       return true;
     const slots = this.options.slots;
@@ -726,6 +741,7 @@ export class Router {
         (model) => `${servedModelKey(model)}@${model.slot}`,
       ),
       available.map((model) => servedModelKey(model)),
+      (this.options.heldModels?.() ?? []).map((model) => servedModelKey(model)),
     ]);
   }
 

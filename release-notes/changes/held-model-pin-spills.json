@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "held-model-pin-spills",
+      "kind": "improvement",
+      "area": "crewmates",
+      "title": "A model held for a long wait no longer pauses the work pinned to it",
+      "body": "When a model you pinned has been held for more than ten minutes, such as a spent allowance waiting for its reset, a task that would wait on it moves to the next model you placed, and comes back to it when the hold clears. A task already running keeps the model it started on, and a model another account can still serve stays in use.",
+      "noPicture": "This changes which model a task starts on while a hold stands, not how any view looks.",
+      "noDocsSite": "The change moves a task off a held model, and no docs site page says where a pinned model routes; no page's words changed.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

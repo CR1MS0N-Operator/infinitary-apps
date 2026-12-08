@@ -94,6 +94,9 @@ function endHolds(row: Row, models?: readonly string[]): boolean {
   return true;
 }
 
+/** How long a hold must last before routing passes over its model (docs/routing.md, "A held model"). */
+export const HOLD_SPILLS_AFTER_MS = 10 * 60 * 1000;
+
 /** Where the book reads and saves the account rows (the vault, their one writer). */
 export type ModelHoldRows = {
   row(accountId: string): Row | undefined;
@@ -132,6 +135,21 @@ export class ModelHoldBook {
     return Object.entries(row?.modelHolds ?? {})
       .filter(([, hold]) => hold.resetsAt > now)
       .map(([model, hold]) => ({ model, since: hold.since, resetsAt: hold.resetsAt }));
+  }
+
+  /**
+   * The account's models whose hold has stood longer than `ms`: a hold
+   * routing passes over the model for until it clears, so its pin spills to
+   * the next level and applies again when the hold ends
+   * (`HOLD_SPILLS_AFTER_MS`). It reads the hold's age, not what is left of
+   * it: a hold past the threshold keeps the model out to its reset.
+   */
+  heldPast(accountId: string, ms: number): string[] {
+    const row = this.rows.row(accountId);
+    const now = this.rows.now();
+    return Object.entries(row?.modelHolds ?? {})
+      .filter(([, hold]) => hold.resetsAt > now && now - hold.since > ms)
+      .map(([model]) => model);
   }
 
   /** A reading showed this much usage credits left (`creditsRose`); answers whether a hold ended. */

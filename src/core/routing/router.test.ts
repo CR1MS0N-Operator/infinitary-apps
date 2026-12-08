@@ -508,6 +508,65 @@ describe("Router", () => {
     expect(router.holdsAtALevel(sol)).toBe(false);
   });
 
+  // INA2-27: a model held past the threshold leaves the pool for the hold's
+  // length, so its pin passes over and applies again once the hold clears.
+  it("does not hold a model at a level while a long hold stands, and its pin applies again when it clears", () => {
+    const db = openInMemoryDatabase();
+    const settings = new SettingsStore(db);
+    settings.setRoutingSettings({
+      dynamicRouting: true,
+      pins: [{ provider: "openai-codex", id: "gpt-5.6-sol" }],
+    });
+    const sol = { provider: "openai-codex", id: "gpt-5.6-sol" };
+    let held = [sol];
+    const router = new Router({
+      decisions: new DecisionStore(db),
+      settings,
+      quota: fakeQuota(undefined),
+      availableModels: () => [sol],
+      heldModels: () => held,
+    });
+    expect(router.holdsAtALevel(sol)).toBe(false);
+    held = [];
+    expect(router.holdsAtALevel(sol)).toBe(true);
+  });
+
+  it("starts a pinned task on the next level while its model is held, and back on the pin once it clears", () => {
+    const db = openInMemoryDatabase();
+    const settings = new SettingsStore(db);
+    const sol = { provider: "openai-codex", id: "gpt-5.6-sol" };
+    const terra = { provider: "openai-codex", id: "gpt-5.6-terra" };
+    const slots = new ModelSlots({
+      settings,
+      accounts: () => [
+        {
+          accountId: "acct-codex",
+          accountLabel: "personal",
+          providerId: "openai-codex",
+          models: [sol, terra],
+        },
+      ],
+      quotaModels: () => undefined,
+    });
+    slots.reconcile();
+    slots.setSlotMembership("openai-codex/gpt-5.6-sol", "medium", true);
+    slots.setSlotMembership("openai-codex/gpt-5.6-terra", "high", true);
+    settings.setRoutingSettings({ dynamicRouting: true, pins: [sol] });
+    let held = [sol];
+    const router = new Router({
+      decisions: new DecisionStore(db),
+      settings,
+      quota: fakeQuota(undefined),
+      availableModels: () => [sol, terra],
+      slots,
+      heldModels: () => held,
+    });
+    const placed = { placed: { work: [], samples: [], charges: {} } };
+    expect(router.decide("task-spilled", "do the work", UNCLEAR, placed)?.choice).toEqual(terra);
+    held = [];
+    expect(router.decide("task-back", "do the work", UNCLEAR, placed)?.choice).toEqual(sol);
+  });
+
   // INF-5438 round 7 finding 10: with no placements of the person's own, the
   // defaults standing in leave a model out only once every account here said
   // what it serves: one account answering first is no exclusion of the rest.

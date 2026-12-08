@@ -10,6 +10,7 @@ import { createServedStarters } from "../models/servedStarters";
 import type { Ticker } from "../orchestrator/ticker";
 import type { AccountVault } from "../pi/accountVault";
 import { createModelCapabilityLookup } from "../pi/modelCapability";
+import { HOLD_SPILLS_AFTER_MS } from "../pi/modelHolds";
 import type { PiAuthService } from "../pi/piAuth";
 import { piReasoningCapabilities } from "../pi/reasoning";
 import type { QuotaService } from "../quota/quotaService";
@@ -242,6 +243,22 @@ export function startHomeRouting(options: {
     slots,
     capabilityFor,
     withheldModels: () => vault.withheldModels(),
+    // A model held on every account that serves it (a spent allowance with
+    // its reset, a refused model's typed hold) leaves the pool for the hold's
+    // length, so a pin on it passes over to the next level.
+    heldModels: () => {
+      const served = new Map<string, { provider: string; id: string }>();
+      const free = new Set<string>();
+      for (const row of vault.availableModelsByAccount()) {
+        const held = new Set(vault.modelHolds.heldPast(row.accountId, HOLD_SPILLS_AFTER_MS));
+        for (const model of row.models) {
+          const key = `${model.provider}/${model.id}`;
+          served.set(key, { provider: model.provider, id: model.id });
+          if (!held.has(model.id)) free.add(key);
+        }
+      }
+      return [...served.entries()].filter(([key]) => !free.has(key)).map(([, ref]) => ref);
+    },
     servesProject: (provider, taskId, modelId, placed) =>
       accounts.servesProject(provider, taskId, modelId, placed),
     crewAccount: (provider, model, placed, taskId) =>

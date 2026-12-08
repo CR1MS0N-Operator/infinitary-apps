@@ -11,6 +11,15 @@ The first mate’s own model is chosen separately in Settings → Intelligence.
 `TaskPlacement.routeTask` uses the same capability, allowance and premium rules on every start and records the result in the task’s model explanation.
 There is no global switch for model choice or requested recovery moves.
 
+### A held model
+
+A hold that has stood on a model of an account for more than ten minutes (`HOLD_SPILLS_AFTER_MS`) takes that model out of the pool routing reads until the hold clears: a spent allowance with its reset, or a typed hold that outlasts the threshold.
+Its pin passes over it, the ladder falls to the next level (`BUCKET_FALLBACK`), and `Router.holdsAtALevel` says it is not held at a level, so a conversation does not reopen on it either.
+The hold's age is what counts, not what is left of it: once past the threshold the model stays out to its reset.
+The model returns, and the pin applies again, the moment the hold clears: nothing is written down, the hold book is asked each time (`ModelHoldBook.heldPast`).
+A model is held only when every account that serves it holds it; a free sibling account keeps it in the pool.
+A task that spilled keeps the model it started on.
+
 ### Which model reviews
 
 An independent review (rule R9, `avoidProvider` in `route()`) ranks among the models of providers other than its builder's at its level, so a second model family reads the change; with none there, it falls back to the builder's provider and says so.
