@@ -756,14 +756,18 @@ export class InboxStore {
    * WITHOUT spending the attempt, one more failure counted, and due after
    * the backoff for that count - or at `notBefore` when that is later: a
    * spent allowance is not asked again before it resets (the cut-off
-   * contract). `refusal`, the words of a request the provider refused,
-   * counts the refusals in a row that met the same words (`refusals`); a
-   * failure in other words, or no refusal, starts that count again. Returns the highest failure count among the
+   * contract). A provider that named its own wait (`dueAt`) is due then and
+   * only then: the ladder's backoff never overrides it, so a 30-second
+   * `Retry-After` is not stretched to the ladder's 90 seconds
+   * (docs/inbox.md, "A lane on a rate-limited model"). `refusal`, the words
+   * of a request the provider refused, counts the refusals in a row that met
+   * the same words (`refusals`); a failure in other words, or no refusal,
+   * starts that count again. Returns the highest failure count among the
    * rows, after this one, and the highest same-words count.
    */
   releaseAfterProviderFailure(
     ids: number[],
-    options: { notBefore?: number; refusal?: string } = {},
+    options: { notBefore?: number; dueAt?: number; refusal?: string } = {},
   ): { failures: number; refusals: number } {
     this.changed();
     if (ids.length === 0) return { failures: 0, refusals: 0 };
@@ -795,7 +799,7 @@ export class InboxStore {
         update.run(
           failures,
           now,
-          Math.max(now + inboxBackoffMs(failures), notBefore),
+          options.dueAt ?? Math.max(now + inboxBackoffMs(failures), notBefore),
           refusal,
           refusals,
           row.id,

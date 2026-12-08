@@ -79,6 +79,7 @@ import {
 import { authPathIn, enforceAuthFileMode, PiAccountBackend } from "./piAccountBackend";
 import type { AuthInteractionBridge, ResolvedProviderAuth } from "./piAuth";
 import { piReasoningCapabilities } from "./reasoning";
+import { holdRefusedTurns, rowHolds, SlowDownHoldBook } from "./slowDownHolds";
 
 /**
  * The AccountVault: the one owner of the multi-account store matrix
@@ -158,6 +159,13 @@ export class AccountVault {
     changed: (id) => this.cutOffChanged(id),
     now: () => this.now(),
   });
+  /** Rate limits held on one model of an account (`./slowDownHolds`). */
+  readonly slowDownHolds = new SlowDownHoldBook({
+    row: (id) => this.registry.accounts.find((entry) => entry.id === id),
+    save: () => this.saveRegistry(),
+    changed: (id) => this.cutOffChanged(id),
+    now: () => this.now(),
+  });
   /** Who hears a cut-off recorded or cleared (`onCutOffChange`). */
   private readonly cutOffListeners = new Set<(accountId: string) => void>();
   private readonly loginListeners = new Set<(accountId: string) => void>();
@@ -190,6 +198,8 @@ export class AccountVault {
     for (const backend of [this.pi, ...(options.backends ?? [])]) {
       this.backends.set(backend.id, backend);
     }
+    // A refused turn holds its model for the provider's own wait (`./slowDownHolds`).
+    holdRefusedTurns(this);
   }
 
   static create(
@@ -252,7 +262,11 @@ export class AccountVault {
         const status = await this.status(account.id);
         // Read after the status, so the row says what stands as it is sent.
         const cutOff = this.cutOff(account.id);
-        const modelHolds = this.modelHolds.standing(account.id);
+        // Both books stand on the row a computer sends its home.
+        const modelHolds = [
+          ...this.modelHolds.standing(account.id),
+          ...rowHolds(this.slowDownHolds, account.id),
+        ];
         return {
           id: account.id,
           providerId: account.providerId,
@@ -954,10 +968,10 @@ export class AccountVault {
   }
 
   /**
-   * The captain's Try again on a spent allowance a recheck saw unchanged:
-   * the hold ends on their word, the account goes by its provider's
-   * answers rather than its reading (`goesByAnswers`), and the next turn is
-   * the attempt. A refusal of it is held again, as any other.
+   * The captain's Try again on a spent allowance a recheck saw unchanged: the
+   * hold ends on their word - a rate limit on a model too - the account goes by
+   * its provider's answers rather than its reading (`goesByAnswers`), and the
+   * next turn is the attempt. A refusal of it is held again, as any other.
    */
   tryPastSpent(accountId: string): void {
     const account = this.registry.accounts.find((entry) => entry.id === accountId);
@@ -967,6 +981,7 @@ export class AccountVault {
       this.saveRegistry();
     }
     this.modelHolds.end(accountId);
+    this.slowDownHolds.end(accountId);
     if (this.cutOff(accountId)?.class === "no_headroom") this.clearCutOff(accountId);
   }
 
@@ -1387,7 +1402,9 @@ export class AccountVault {
   }
 
   /** A turn on a custom connection was refused with a 429 (`CustomApiAccountOwner.onLimitRefused`). */
-  onCustomLimitRefused(listener: (accountId: string) => void): () => void {
+  onCustomLimitRefused(
+    listener: (accountId: string, model: string, retryAfterMs: number | undefined) => void,
+  ): () => void {
     return this.pi.custom.onLimitRefused(listener);
   }
 

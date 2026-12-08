@@ -134,7 +134,9 @@ type Live = {
 export class CustomApiAccountOwner {
   private readonly drafts = new Map<string, Draft>();
   private readonly live = new Map<string, Live>();
-  private readonly limitListeners = new Set<(accountId: string) => void>();
+  private readonly limitListeners = new Set<
+    (accountId: string, model: string, retryAfterMs: number | undefined) => void
+  >();
 
   /**
    * `resolve` stands in for DNS in tests, for the address and the model list; policy still classifies every answer.
@@ -642,12 +644,16 @@ export class CustomApiAccountOwner {
     return this.live.get(accountId)?.stored.input.allowanceReader;
   }
   /**
-   * A turn on a saved connection was refused with a 429 (`rate-limit`): its
-   * allowance reader may say whether the hub's allowance is spent
-   * (docs/custom-api.md, "An allowance reader"). A model check's refusal is
+   * A turn on a saved connection was refused with a 429 (`rate-limit`):
+   * `model` is the model that was refused, and `retryAfterMs` how long its
+   * `Retry-After` asked to wait (docs/custom-api.md, "An allowance
+   * reader"). Its allowance reader may say whether the hub's allowance is
+   * spent, and the model is held for the wait. A model check's refusal is
    * not a turn and calls nothing.
    */
-  onLimitRefused(listener: (accountId: string) => void): () => void {
+  onLimitRefused(
+    listener: (accountId: string, model: string, retryAfterMs: number | undefined) => void,
+  ): () => void {
     this.limitListeners.add(listener);
     return () => this.limitListeners.delete(listener);
   }
@@ -963,9 +969,10 @@ export class CustomApiAccountOwner {
             throw error;
           }
         },
-        (error) => {
+        (error, modelId) => {
           if (error.category !== "rate-limit") return;
-          for (const listener of this.limitListeners) listener(live.ref.accountId);
+          for (const listener of this.limitListeners)
+            listener(live.ref.accountId, modelId, error.retryAfterMs);
         },
       ),
       models: input.models

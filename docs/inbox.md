@@ -270,6 +270,11 @@ The cut-off contract on crew lanes (W1 S8; `docs/quota.md`, "Typed cut-offs"): a
   No new gate kind: the `quota-reset` gate clears only queued rows, and the lane predicate needs no sweep branch.
 - **A model held for usage credits holds the lanes on that model.**
   While a hold on one model stands on the account (`docs/quota.md`, "A hold on one model"), the same predicate holds each task lane whose routed model is that one (`AccountServeability.modelHeld`, over `AccountVault.modelHolds`, or the row a computer that runs work said of its own account, `docs/helper.md` "Its own sign-ins"), as a spent allowance until its reset, on every path above; lanes on the account's other models go on.
+- **A lane on a rate-limited model waits the provider's wait, and is never stuck.**
+  A turn the provider answered with a rate limit asks for room rather than refusing the lane's words, so the model is held for the wait its `Retry-After` set (`AccountVault.slowDownHolds`, `docs/quota.md` "A hold on a rate-limited model").
+  The same predicate holds each lane whose routed model is that one, and its rows are released due at the wait's end (`releaseAfterProviderFailure(ids, {dueAt: endsAt})`) rather than each advancing its own backoff.
+  The wait is no refusal, so it never counts toward `STUCK_REFUSAL_LIMIT`: a lane that met three rate limits in a row is retrying, never stuck at its provider, and the same test in words a refuser would keep is unaffected.
+  One subtlety for a reader of the record: only the row's words decide a refusal, and a rate limit's words read as a request to slow down, never as a provider refusal (`isProviderRefusal`), so the count stays at zero.
 - **A computer out of reach holds its lanes the same way.**
   A task whose crewmate runs on a computer that runs work is held while that computer is out of reach or back and not yet caught up (`CrewFacts.outOfReach`, read inside the same `laneHeld`), on every path above; a steer to its running turn answers `recorded-held` too, and goes into that turn once it is back (`docs/helper.md`, "The home's side").
   The boot's `resetInFlight` leaves such a task's in-flight rows in flight, because its turn went on there; once that computer is back and caught up, a row no turn there took goes back on the lane.

@@ -927,6 +927,7 @@
 "cardThreadSettingsNote" = "Envoyés à l’auteur comme contexte. Une réponse n’autorise jamais à construire.";
 "cardThreadSettingsSent" = "Réglages envoyés avec votre réponse à %1$@";
 "cardThreadWaitModelCredits" = "Enregistré, pas encore envoyé : le modèle de cette tâche a besoin d’utilisation supplémentaire sur votre forfait %1$@, et elle est épuisée. Le message part tout seul vers %2$@ dès que l’utilisation supplémentaire a de nouveau de la marge ou que le forfait se réinitialise.";
+"cardThreadWaitModelSlowDown" = "Enregistré, pas encore envoyé : %2$@ limite les requêtes vers %1$@, cette tâche attend donc un moment. Le message part tout seul vers %3$@ dès que l’attente est terminée.";
 "cardThreadWaitReworkAuthor" = "Réponse donnée. %1$@ met encore cette carte à jour pour la nouvelle version, et elle vous revient quand c’est fait.";
 "cardThreadWaitReworkChecks" = "Réponse donnée. Les vérifications sont en cours sur la nouvelle version, et cette carte vous revient quand elles se terminent.";
 "cardThreadWhoCaptain" = "vous";

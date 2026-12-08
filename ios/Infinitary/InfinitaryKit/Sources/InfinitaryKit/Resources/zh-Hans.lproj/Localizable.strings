@@ -927,6 +927,7 @@
 "cardThreadSettingsNote" = "已作为背景信息发给作者。回复永远不等于批准开始构建。";
 "cardThreadSettingsSent" = "设置已于 %1$@ 随你的回复发送";
 "cardThreadWaitModelCredits" = "已保存，尚未发送：这个任务的模型需要你 %1$@ 套餐的额外用量，而它已用完。额外用量重新有余量或套餐重置后，它会自动发给 %2$@。";
+"cardThreadWaitModelSlowDown" = "已保存，尚未发送：%2$@ 正在限制发往 %1$@ 的请求，因此这个任务会稍等片刻。等待结束后，它会自动发给 %3$@。";
 "cardThreadWaitReworkAuthor" = "已回答。%1$@ 仍在为新版本更新这张卡片，完成后它会回到你面前。";
 "cardThreadWaitReworkChecks" = "已回答。新版本的检查正在运行，检查结束后这张卡片会回到你面前。";
 "cardThreadWhoCaptain" = "你";

@@ -985,6 +985,7 @@ public enum PhoneMessages {
     public static func `cardThreadSettingsNote`() -> String { PhoneWords.format("cardThreadSettingsNote", []) }
     public static func `cardThreadSettingsSent`(`time`: String) -> String { PhoneWords.format("cardThreadSettingsSent", [`time`]) }
     public static func `cardThreadWaitModelCredits`(`provider`: String, `who`: String) -> String { PhoneWords.format("cardThreadWaitModelCredits", [`provider`, `who`]) }
+    public static func `cardThreadWaitModelSlowDown`(`model`: String, `provider`: String, `who`: String) -> String { PhoneWords.format("cardThreadWaitModelSlowDown", [`model`, `provider`, `who`]) }
     public static func `cardThreadWaitReworkAuthor`(`who`: String) -> String { PhoneWords.format("cardThreadWaitReworkAuthor", [`who`]) }
     public static func `cardThreadWaitReworkChecks`() -> String { PhoneWords.format("cardThreadWaitReworkChecks", []) }
     public static func `cardThreadWhoCaptain`() -> String { PhoneWords.format("cardThreadWhoCaptain", []) }
@@ -7448,6 +7449,7 @@ extension PhoneWords {
         "cardThreadSettingsNote": [],
         "cardThreadSettingsSent": ["time"],
         "cardThreadWaitModelCredits": ["provider", "who"],
+        "cardThreadWaitModelSlowDown": ["model", "provider", "who"],
         "cardThreadWaitReworkAuthor": ["who"],
         "cardThreadWaitReworkChecks": [],
         "cardThreadWhoCaptain": [],

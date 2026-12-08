@@ -517,6 +517,7 @@
   "cardThreadSettingsNote": "작성자에게 참고용으로 보냈어요. 답장은 만들기를 승인하지 않아요.",
   "cardThreadSettingsSent": "{time}에 답장과 함께 보낸 설정",
   "cardThreadWaitModelCredits": "저장했어요. 아직 보내지 않았어요. 이 작업의 모델에는 {provider} 요금제의 추가 사용량이 필요한데 모두 썼어요. 추가 사용량에 여유가 다시 생기거나 요금제가 초기화되면 {who}에게 자동으로 전달돼요.",
+  "cardThreadWaitModelSlowDown": "저장했어요. 아직 보내지 않았어요. {provider}에서 {model}로의 요청을 제한하고 있어서 이 작업은 잠시 기다려요. 대기가 끝나면 {who}에게 자동으로 전달돼요.",
   "cardThreadWaitReworkAuthor": "답변했어요. {who}이(가) 새 버전에 맞춰 이 카드를 업데이트하고 있고, 끝나면 다시 돌아와요.",
   "cardThreadWaitReworkChecks": "답변했어요. 새 버전의 검사가 실행 중이고, 끝나면 이 카드가 다시 돌아와요.",
   "cardThreadWhoCaptain": "나",

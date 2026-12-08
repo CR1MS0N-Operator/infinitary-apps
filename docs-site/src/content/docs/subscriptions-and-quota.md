@@ -206,6 +206,14 @@ Infinitary then uses one only when work waits and no account has room, and only 
 Accounts with allowance left always come first.
 Activity says each time it uses one.
 
+### When a provider asks for room
+
+A provider can answer with a rate limit instead of a spent allowance.
+That is a request to slow down, not an empty plan.
+The model that met it pauses alone for the wait the provider asks for, and everything else keeps working, on that subscription's other models and across the rest of your crew.
+Before, the crewmate went on trying by itself, and after a few refusals its task read as stuck at its provider.
+Now the task says the model is held and goes on by itself when the wait ends, or at once when a turn on that model answers.
+
 ## Sign in again
 
 A sign-in can lapse.

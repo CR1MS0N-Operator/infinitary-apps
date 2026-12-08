@@ -517,6 +517,7 @@
   "cardThreadSettingsNote": "参考として作成者に送られます。返信で作成が承認されることはありません。",
   "cardThreadSettingsSent": "{time} に返信と一緒に設定を送信",
   "cardThreadWaitModelCredits": "保存しました（まだ送信していません）。このタスクのモデルには {provider} プランの追加使用量が必要ですが、使い切っています。追加使用量に余裕が戻るか、プランがリセットされると、自動で {who} に届きます。",
+  "cardThreadWaitModelSlowDown": "保存しました（まだ送信していません）。{provider} が {model} へのリクエストを制限しているため、このタスクはしばらく待機します。待ち時間が終わると、自動で {who} に届きます。",
   "cardThreadWaitReworkAuthor": "回答済みです。{who} が新しいバージョンに合わせてこのカードを更新中で、終わるとあなたのもとに戻ります。",
   "cardThreadWaitReworkChecks": "回答済みです。新しいバージョンのチェックが実行中で、終わるとこのカードがあなたのもとに戻ります。",
   "cardThreadWhoCaptain": "あなた",

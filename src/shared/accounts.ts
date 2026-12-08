@@ -136,15 +136,27 @@ export const accountViewSchema = z.object({
     })
     .optional(),
   /**
-   * The models of this account held on a spent usage-credits allowance
-   * while it serves its others (docs/quota.md, "A hold on one model"):
-   * each model id, when the hold began and when it resets (epoch ms). A
-   * computer that runs work tells its home this with its sign-ins, so a
-   * task there on that model waits as one on the home's own accounts does.
-   * Absent when none stands.
+   * The models of this account held while it serves its others
+   * (docs/quota.md, "A hold on one model" and "A hold on a rate-limited
+   * model"): each model id, when the hold began and when it ends (epoch
+   * ms). A computer that runs work tells its home this with its sign-ins,
+   * so a task there on that model waits as one on the home's own accounts
+   * does. Absent when none stands.
+   *
+   * `slowDown` marks the provider asking its model to slow down: `resetsAt`
+   * is that wait's end, never a plan's reset. A home that does not list the
+   * change reads such an entry as a hold for a spent allowance ending at
+   * the same moment (`model-slow-down-holds.md`).
    */
   modelHolds: z
-    .array(z.object({ model: z.string(), since: z.number(), resetsAt: z.number() }))
+    .array(
+      z.object({
+        model: z.string(),
+        since: z.number(),
+        resetsAt: z.number(),
+        slowDown: z.literal(true).optional(),
+      }),
+    )
     .optional(),
 });
 export type AccountView = z.infer<typeof accountViewSchema>;

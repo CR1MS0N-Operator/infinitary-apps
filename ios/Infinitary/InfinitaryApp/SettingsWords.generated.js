@@ -20869,14 +20869,26 @@ ${events}` : prompt;
       credits: literal(true).optional()
     }).optional(),
     /**
-     * The models of this account held on a spent usage-credits allowance
-     * while it serves its others (docs/quota.md, "A hold on one model"):
-     * each model id, when the hold began and when it resets (epoch ms). A
-     * computer that runs work tells its home this with its sign-ins, so a
-     * task there on that model waits as one on the home's own accounts does.
-     * Absent when none stands.
+     * The models of this account held while it serves its others
+     * (docs/quota.md, "A hold on one model" and "A hold on a rate-limited
+     * model"): each model id, when the hold began and when it ends (epoch
+     * ms). A computer that runs work tells its home this with its sign-ins,
+     * so a task there on that model waits as one on the home's own accounts
+     * does. Absent when none stands.
+     *
+     * `slowDown` marks the provider asking its model to slow down: `resetsAt`
+     * is that wait's end, never a plan's reset. A home that does not list the
+     * change reads such an entry as a hold for a spent allowance ending at
+     * the same moment (`model-slow-down-holds.md`).
      */
-    modelHolds: array(object({ model: string(), since: number(), resetsAt: number() })).optional()
+    modelHolds: array(
+      object({
+        model: string(),
+        since: number(),
+        resetsAt: number(),
+        slowDown: literal(true).optional()
+      })
+    ).optional()
   });
   function asksOwnFolderSignIn(account) {
     return asksOwnFolderSignInOn({
@@ -22488,6 +22500,12 @@ ${events}` : prompt;
     resetsAt: number().optional(),
     /** The model held for usage credits while the plan has room (`docs/quota.md`, "A hold on one model"). */
     model: string().min(1).optional(),
+    /**
+     * The hold on `model` is the provider asking for room
+     * (`docs/quota.md`, "A hold on a rate-limited model"): `resetsAt` is the
+     * wait's end, never a plan's reset.
+     */
+    slowDown: literal(true).optional(),
     /**
      * Where the account is, for a task on a computer that runs work, which
      * runs on that computer's own sign-in ("on Mac mini", "as Builder");
