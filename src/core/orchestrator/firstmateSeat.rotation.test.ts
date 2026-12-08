@@ -397,4 +397,38 @@ describe("FirstmateSeat manual fresh-conversation request", () => {
     expect(opened).toHaveLength(1);
     expect(notes(t.events)).not.toContain(m.feedFirstmateFreshConversation());
   });
+
+  it("queues a request made while the first attach is in flight, without rotating the new conversation", async () => {
+    let release: () => void = () => {};
+    const gate = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    const real = makeOpener("pi", CODEX_MODEL);
+    const open = async (spec: SessionSpec) => {
+      await gate;
+      return real.open(spec);
+    };
+    const t = setup({ availableModels: () => [CODEX_MODEL], piSeat: open });
+
+    const turn = t.agent.converse("First question");
+    // The attach is in flight: the request is queued and says so, rather
+    // than vanishing for the seconds the open takes.
+    await vi.waitFor(async () => {
+      await t.agent.startFreshConversation();
+      expect(notes(t.events)).toContain(m.feedFirstmateNewConversationQueued());
+    });
+
+    release();
+    await turn;
+    const first = at(real.opened, 0);
+    // The first conversation has said nothing yet: it is not rotated away.
+    expect(real.opened).toHaveLength(1);
+    expect(first.session.prompts[0]).not.toContain("Your conversation started fresh");
+    await finishTurn(first.session, "First answer.", { input: 10_000, output: 200 });
+
+    // The queued request is honored at the next admission.
+    await t.agent.converse("The next question");
+    expect(real.opened).toHaveLength(2);
+    expect(at(real.opened, 1).session.prompts[0]).toContain("Your conversation started fresh");
+  });
 });

@@ -678,14 +678,15 @@ export class FirstmateSeat {
     const session = this.session;
     // Before the first conversation exists there is nothing to rotate: a
     // request now would rotate away the conversation it opened.
-    if (!session) {
+    if (!session && !this.creating) {
       this.freshConversationRequested = false;
       return false;
     }
     this.freshConversationRequested = true;
-    if (this.host.running() || session.isStreaming() || this.creating) {
-      // A busy seat rotates at its next admission; this line is how the
-      // person learns the request landed, and that it was theirs.
+    if (!session || this.host.running() || session.isStreaming() || this.creating) {
+      // A busy seat, or one still attaching, rotates at a later admission;
+      // this line is how the person learns the request landed, and that it
+      // was theirs.
       this.options.broadcastEvent({
         type: "firstmate_note",
         text: m.feedFirstmateNewConversationQueued(),
@@ -711,8 +712,10 @@ export class FirstmateSeat {
   }
 
   private shouldRotate(session: ModelSession): boolean {
-    // Asked for by hand (the command or app_change): no threshold waits.
-    if (this.freshConversationRequested) return true;
+    // Asked for by hand (the command or app_change): no threshold waits. A
+    // conversation that has said nothing yet is never rotated away, so a
+    // request made while the first attach is in flight waits for its answer.
+    if (this.freshConversationRequested) return this.lastTurnAt !== undefined;
     const backend = session.resume()?.backend;
     if (
       backend === "antigravity" &&
