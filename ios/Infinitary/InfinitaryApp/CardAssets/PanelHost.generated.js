@@ -72062,8 +72062,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         }
       case "vi":
         switch (pluralCategory(input2.count)) {
-          case "one":
-            return `Đang chờ: ${model} đang chạy ${count} lượt trợ thủ, mức tối đa cùng lúc, và một lượt đang chạy không bao giờ bị tạm dừng để nhường chỗ. Việc đã có vẫn ở nơi nó bắt đầu.`;
           default:
             return `Đang chờ: ${model} đang chạy ${count} lượt trợ thủ, mức tối đa cùng lúc, và một lượt đang chạy không bao giờ bị tạm dừng để nhường chỗ. Việc đã có vẫn ở nơi nó bắt đầu.`;
         }
