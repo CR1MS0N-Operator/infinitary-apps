@@ -12,7 +12,6 @@ import {
   type ContractWorld,
   describeSessionContract,
 } from "../../../tests/helpers/sessionContract";
-import { CREWMATE_MAX_MODEL_TURNS } from "../orchestrator/crewSession";
 import { appPathsFor } from "../paths";
 import { antigravityAvailableModels } from "./antigravityModels";
 import { createAntigravitySessionFactory } from "./session";
@@ -86,13 +85,14 @@ describeSessionContract({
             ? [{ wait: "cancel" }]
             : reply === "loop"
               ? [
-                  ...Array.from({ length: CREWMATE_MAX_MODEL_TURNS }, () => ({
-                    tool: { name: CONTRACT_TOOL, args: {} },
-                  })),
-                  // The request after the cap's last tool answer opens, and is cut; the wait keeps
-                  // the turn until the app cancels it, as the seat's own cap test does.
+                  // The crewmate contract's Antigravity leg caps this session at 2 (sessionContract):
+                  // each tool call is a real round trip, so a longer loop cannot fit a timeout.
+                  // This harness reports context, so a request is counted only when words open it
+                  // after a tool's answer; the second pair crosses the cap.
+                  { tool: { name: CONTRACT_TOOL, args: {} } },
                   { say: "And again." },
-                  { wait: "cancel" },
+                  { tool: { name: CONTRACT_TOOL, args: {} } },
+                  { say: "And again." },
                 ]
               : typeof reply === "object" && "text" in reply
                 ? [{ say: reply.text }]

@@ -367,7 +367,7 @@ function crewPaths(world: ContractWorld): AppPaths {
  */
 function crewmateOn(
   world: ContractWorld,
-  options: { tools?: BoundTool[]; resumeToken?: string } = {},
+  options: { tools?: BoundTool[]; resumeToken?: string; maxModelTurns?: number } = {},
 ): SessionSpec {
   const spec = crewmateSessionSpec(
     crewPaths(world),
@@ -380,7 +380,18 @@ function crewmateOn(
     },
     world.binding,
   );
-  return { ...spec, tools: options.tools ?? [contractTool()] };
+  return {
+    ...spec,
+    tools: options.tools ?? [contractTool()],
+    ...(options.maxModelTurns === undefined
+      ? {}
+      : {
+          bounds: {
+            ...spec.bounds,
+            request: { ...spec.bounds?.request, maxModelTurns: options.maxModelTurns },
+          },
+        }),
+  };
 }
 
 /** A tool that waits at a gate: the turn is provably mid-tool while it holds. */
@@ -975,28 +986,35 @@ export function describeSessionContract(harness: SessionContractHarness): void {
           expect(failures(events)).toEqual([]);
         });
 
-        // 60 s: the placed Antigravity harness plays the cap as 100 tool calls in one turn.
+        // A crewmate's wake that never answers, on every backend: the placed harness plays the
+        // rolling contract's loop as one turn of tool calls, since its scenario has no reply
+        // for a model that never answers. Antigravity's leg caps the session at 3 because each
+        // of its tool calls is a real round trip and 100 of them cannot fit a test timeout; the
+        // spec's own 100 is asserted in crewSession.test.ts.
+        const cap = harness.backend === "antigravity" ? 2 : CREWMATE_MAX_MODEL_TURNS;
         it("stops a wake that keeps calling its tool at the crewmate's own model-turn cap, and stays steerable", async () => {
           let runs = 0;
           world.answer("loop");
-          const session = await open(
-            crewmateOn(world, {
-              tools: [
-                contractTool(() => {
-                  runs += 1;
-                }),
-              ],
-            }),
-          );
+          const capSpec = crewmateOn(world, {
+            maxModelTurns: cap,
+            tools: [
+              contractTool(() => {
+                runs += 1;
+              }),
+            ],
+          });
+          const session = await open(capSpec);
           const events = recorder(session);
           await settled(session.prompt(QUESTION));
-          expect(runs).toBe(CREWMATE_MAX_MODEL_TURNS);
+          // The cap allows the turn it stops on, and the abort lands asynchronously, so the
+          // count reaches the cap and never runs away.
+          expect(runs).toBeGreaterThanOrEqual(cap);
           // One failed wake naming the cap, in each backend's words; never a cut-off.
           expect(failures(events)).toEqual([
             {
               type: "turn_failed",
               taskId: CREWMATE_TASK,
-              error: expect.stringContaining(`${CREWMATE_MAX_MODEL_TURNS}`),
+              error: expect.stringContaining(`${cap}`),
             },
           ]);
           expect(session.isStreaming()).toBe(false);

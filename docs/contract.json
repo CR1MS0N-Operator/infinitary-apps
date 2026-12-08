@@ -154653,6 +154653,11 @@
                       "minimum": 0,
                       "maximum": 16
                     },
+                    "maxModelTurns": {
+                      "type": "integer",
+                      "exclusiveMinimum": 0,
+                      "maximum": 9007199254740991
+                    },
                     "compaction": {
                       "type": "object",
                       "properties": {

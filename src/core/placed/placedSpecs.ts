@@ -116,6 +116,9 @@ export function askedSpec(backend: SessionBackend, spec: HeldSpec, there: OpenTh
     ...(spec.bounds?.request?.retries !== undefined
       ? { retries: spec.bounds.request.retries }
       : {}),
+    ...(spec.bounds?.request?.maxModelTurns !== undefined
+      ? { maxModelTurns: spec.bounds.request.maxModelTurns }
+      : {}),
     // The rule as it stands when the conversation opens there (`summary-point.md`).
     ...(compaction ? { compaction } : {}),
   });
