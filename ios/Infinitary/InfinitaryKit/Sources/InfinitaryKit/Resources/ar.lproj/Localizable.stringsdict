@@ -771,6 +771,54 @@
       <string>%2$@ تُرسل مع اختيارك</string>
     </dict>
   </dict>
+  <key>cardClaudeSwitchIdle</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>zero</key>
+      <string>لا مهام خاملة (%1$ld):</string>
+      <key>one</key>
+      <string>مهمة واحدة خاملة تنتقل مع النقرة أيضًا (%1$ld):</string>
+      <key>two</key>
+      <string>مهمتان خاملتان تنتقلان مع النقرة أيضًا (%1$ld):</string>
+      <key>few</key>
+      <string>%1$ld مهام خاملة تنتقل مع النقرة أيضًا:</string>
+      <key>many</key>
+      <string>%1$ld مهمة خاملة تنتقل مع النقرة أيضًا:</string>
+      <key>other</key>
+      <string>%1$ld مهمة خاملة تنتقل مع النقرة أيضًا:</string>
+    </dict>
+  </dict>
+  <key>cardClaudeSwitchStopped</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>zero</key>
+      <string>لا مهام متوقفة حتى إعادة التعيين (%1$ld):</string>
+      <key>one</key>
+      <string>مهمة واحدة متوقفة حتى إعادة التعيين (%1$ld):</string>
+      <key>two</key>
+      <string>مهمتان متوقفتان حتى إعادة التعيين (%1$ld):</string>
+      <key>few</key>
+      <string>%1$ld مهام متوقفة حتى إعادة التعيين:</string>
+      <key>many</key>
+      <string>%1$ld مهمة متوقفة حتى إعادة التعيين:</string>
+      <key>other</key>
+      <string>%1$ld مهمة متوقفة حتى إعادة التعيين:</string>
+    </dict>
+  </dict>
   <key>cardConsentRunbookPanels</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>

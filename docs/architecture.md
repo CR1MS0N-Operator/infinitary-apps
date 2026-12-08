@@ -699,6 +699,24 @@ Each folder is signed in by the person through the unmodified client's own brows
 The docs say each account must be the person's own subscription, never one shared with or borrowed from someone else (`docs/claude-client.md`), since the Consumer Terms forbid making an account available to anyone else.
 The exposure the 2026-09-26 entry names is unchanged in kind; more than one subscription of one person's widens the always-on usage across accounts, which the "ordinary, individual usage" sentence speaks to.
 
+#### Antigravity's terms, as read on 2026-12-04
+
+Re-read when the captain amended the one-Antigravity-login decision (`MachineLogins`, INF-7957/INF-7963) so a person with more than one Google AI plan of their own can connect each in its own folder (INF-9071); quoted from Google's live Antigravity terms and FAQ as saved on 2026-12-04 (INF-8936).
+
+- The Antigravity Terms of Service (`antigravity.google/terms`): "Do not abuse, harm, interfere with, or disrupt the Service.
+  This includes, but is not limited to: (a) using entitlements or credentials (such as OAuth tokens) provided by the Antigravity service directly within third-party software, tools, or services outside the official Antigravity runtime; (b) modifying or bypassing the Antigravity runtime, or repurposing the Antigravity harness to act as a raw model proxy for an external agent loop or inference backend; or (c) sharing, pooling, or reselling individual entitlements across multiple users.
+  However, running the unmodified Antigravity harness through its supported interfaces—such as wrapping it with a third-party user interface (e.g., via agent client protocol), calling it as a tool or subagent from another harness, using the Antigravity CLI in headless mode, or configuring it through supported customization and extension mechanisms (such as custom agents, MCP servers, skills, rules, hooks, plugins, or supported prompt extensions)—is permitted.
+  Violations may result in suspension of your Antigravity access with an appeal path for re-enablement.
+  This will have no impact on your broader Google account."
+- The Antigravity FAQ (`antigravity.google/docs/faq`), under "Can I use Antigravity CLI headless mode from another harness or share accounts?": "Yes, running the unmodified Antigravity CLI in headless mode (`agy -p`)—including calling it as a tool or subagent from another harness—is permitted under our Terms of Service.
+  However, repurposing the Antigravity harness as a raw model proxy for an external agent loop or sharing, pooling, or reselling individual entitlements across multiple users is not permitted."
+  The earlier 2026-11-30 FAQ sentence that called wrapping `agy` or automating account rotation unsupported is no longer present.
+
+Before this amendment the decision was one Antigravity login at most per computer, because `agy` kept one Keychain sign-in per user and Google's earlier FAQ called automated account rotation unsupported.
+With per-account folders (`accounts/google-antigravity/<id>/home/.gemini` with `--gemini-dir` and `AGY_CLI_FORCE_FILE_TOKEN_STORAGE=1`, `docs/antigravity-client.md`), each account signs in through the unmodified `agy` program into its own folder and Infinitary never reads, copies, or sends a token.
+Because Google has not stated a policy on one person running multiple accounts concurrently, Antigravity runs in one-active mode (`accountMode: "one_active"`): only the active account runs sessions, working allowance reads, and background offer checks; inactive accounts are read only on the person's press and once when the active account runs out so the switch card can name one with room; and nothing rotates between accounts by itself.
+`docs/antigravity-client.md` states that each account must be the person's own, one runs at a time, and nothing rotates by itself.
+
 ### 16.2 The Cursor backend
 
 Cursor is not a supported subscription.

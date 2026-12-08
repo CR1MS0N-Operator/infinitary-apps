@@ -54,7 +54,6 @@
   "accountsCodeStepWaiting": "Đang chờ {site}...",
   "accountsConnectAddAnother": "Thêm một tài khoản {provider} khác",
   "accountsConnectAddressCopied": "Đã sao chép địa chỉ.",
-  "accountsConnectAntigravityLoginOn": "Antigravity dùng tài khoản đăng nhập trên {here}",
   "accountsConnectAntigravityLoginThere": "Antigravity dùng tài khoản đăng nhập ở đó",
   "accountsConnectBrowser": "Đăng nhập bằng trình duyệt của bạn",
   "accountsConnectCancel": "Hủy",

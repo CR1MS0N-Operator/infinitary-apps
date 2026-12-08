@@ -128,6 +128,8 @@
     "one": "{items} goes with your choice",
     "other": "{items} go with your choice"
   },
+  "cardCheckChangedBody": "The crewmate changed what this check does, uses or costs, so I removed this question's buttons. It will ask again about the check as it is now.",
+  "cardCheckChangedTitle": "This check changed before you answered",
   "cardChosenAutomaticallyByProject": "This project's Decision cards setting chose “{label}”.",
   "cardChosenAutomaticallyByTask": "This task's Decision cards setting chose “{label}”.",
   "cardChosenAutomaticallyReply": "Reply here to change course; work goes on with this choice meanwhile.",
@@ -149,12 +151,22 @@
   "cardClaudeOwnFolderTitle": "Sign in to {account} once more",
   "cardClaudeOwnFolderTitleThere": "Sign in to {account} {where} once more",
   "cardClaudeOwnFolderWho": "Sign in as {account} in {organization}, so the account keeps the same login.",
-  "cardClaudeSwitchBody": "{from} ran out of allowance, so this work waits for it to reset:",
+  "cardClaudeSwitchBody": "{from} ran out of allowance. This work runs on it.",
+  "cardClaudeSwitchIdle": {
+    "plural": "count",
+    "one": "{count} idle task, which moves with the click too:",
+    "other": "{count} idle tasks, which move with the click too:"
+  },
   "cardClaudeSwitchKeepWaiting": "Keep waiting",
   "cardClaudeSwitchMove": "Move to {to}",
   "cardClaudeSwitchNothingWaits": "Nothing waits on it now",
   "cardClaudeSwitchOutdated": "This move offer is outdated, so nothing moved. A new card offers the move again.",
   "cardClaudeSwitchRoom": "{to} has allowance now. Each conversation carries on there.",
+  "cardClaudeSwitchStopped": {
+    "plural": "count",
+    "one": "{count} task stopped until the reset:",
+    "other": "{count} tasks stopped until the reset:"
+  },
   "cardClaudeSwitchThere": "This work runs {where}, and {to} is signed in there too, so the work stays on that computer.",
   "cardClaudeSwitchTitle": "Move waiting Claude work to {to}?",
   "cardConsentChanges": "Changes",

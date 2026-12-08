@@ -21,6 +21,7 @@ import { contractChange, listsChange } from "./contractChanges";
 import { type JournalEntry, pushFrameIn } from "./journal";
 import { type ActionReads, frameWithoutUnreadActions } from "./taskAllow";
 
+export const FORGE_COMMIT_IDENTITY = contractChange("forge-commit-identity");
 /** The ambient music's switch and volume in the look (`ambient-music.md`). */
 export const AMBIENT_MUSIC = contractChange("ambient-music");
 export const AMBIENT_PAUSE = contractChange("ambient-pause");
@@ -289,6 +290,18 @@ export function threadLinesFor(
  */
 export function lookFor(channel: string, value: unknown, unread: readonly string[]): unknown {
   if (unread.length === 0 || !value || typeof value !== "object") return value;
+  if (
+    unread.includes("commitIdentity") &&
+    ["inf:forges", "inf:forges:list", "inf:forges:cancel", "inf:forges:sign-out"].includes(
+      channel,
+    ) &&
+    "signIns" in value &&
+    Array.isArray(value.signIns)
+  )
+    return {
+      ...value,
+      signIns: value.signIns.map((row) => without(row, ["commitIdentity", "identityRevision"])),
+    };
   if (channel === "inf:settings:appearance:get" || ADDRESS_CHANNELS.has(channel))
     return without(value, unread);
   if (devicesRead(channel, unread)) {
@@ -535,6 +548,7 @@ export function cardPushFor(
 function lookPushFor(entry: JournalEntry, spelling: Spelling, unread: readonly string[]): string {
   const spelled = pushFrameIn(entry, spelling);
   const looks =
+    entry.channel === "inf:forges" ||
     entry.channel === "inf:shell:preferences" ||
     entry.channel === "inf:plugins:personal" ||
     ADDRESS_CHANNELS.has(entry.channel) ||

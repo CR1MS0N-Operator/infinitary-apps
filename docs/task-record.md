@@ -291,6 +291,7 @@ Each report the brief copies off a task's timeline is stored in the receipt as a
 Report events are never compacted, so `TaskService.servedBrief` reads the receipt back as served, for the `tasks` query's `brief` and the record's timeline; the hash finds the report again when an export reloads it under a new event id.
 The card is already a file the brief names, so the receipt holds its path; a card that could not be saved rides in the brief, and the receipt, whole.
 `TaskDetail.cards` lists every card the task showed, open and past, newest first, for the record's Cards tab (`docs/card-evidence.md` "The past card").
+Each row also carries what its card's latest version holds, read from what the card already keeps: its files, a merge card's from its saved story, its pictures with any demo recording's caption, and its sound clips (`cardHolds`, `src/core/storage/cardHolds.ts`), for the Files tab (`docs/task-card-tabs.md`, "The Files tab").
 Successor lookups can recover that pinned content even after source or builder reports change.
 This proves host delivery, not model compliance or how an agent reads an approval; that judgment is `HANDOFF`'s (`docs/card-authoring.md`, "The handoff").
 
@@ -677,6 +678,7 @@ The window draws its overview from the shared task facts (`TaskFactRows`, `TaskF
 
 The words fold, the parts fold and More are remembered per task while its record stays in the stack, as every record section is (`recordOpenSections`): paging away and back keeps them, and closing the record ends its visit, so reopening starts with the words fold and More closed and the parts fold open.
 Cards and Activity are the record's own tabs (`docs/task-card-tabs.md`): the record's sandboxed body draws them and More, and the window tells it which view to show (`view` in its state, `[data-record-view]` on each part).
+Files is a record view too, drawn by the window itself (`TaskFilesView`) under the record's top; while it shows, the sandboxed body is told `files`, hides every part and stays mounted at no height.
 
 ## Live resource use
 

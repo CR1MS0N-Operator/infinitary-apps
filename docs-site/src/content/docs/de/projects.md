@@ -5,7 +5,7 @@ source:
   "#add-a-project":
     "090669ea089c0625"
   "#your-github-gitlab-or-bitbucket-sign-in":
-    "b100558eb59d9466"
+    "6c6452e7d2e1708f"
   "#several-repositories-in-one-project":
     "32a59e372a5d527f"
   "#move-a-repository-to-another-project":
@@ -15,9 +15,9 @@ source:
   "#working-copies":
     "d41ec02a271c0d74"
   "#focus-on-one-project":
-    "58fa9c4d1d0c5fd9"
+    "f0b5e2f7fc99be54"
   "#how-changes-reach-your-project":
-    "b97e98bc7c182292"
+    "526dbc18389e88ed"
   "#settings-from-a-projects-files":
     "db63456d6390a9f5"
   "#the-accounts-a-project-uses":
@@ -92,6 +92,10 @@ Deine Anmeldung bleibt auf diesem Computer.
 Wenn eine Anmeldung nicht mehr funktioniert, bittet dich eine Karte, dich erneut anzumelden.
 Arbeit, die sie braucht, wartet, bis du das getan hast.
 
+Öffne unter **Einstellungen → Integrationen** die **Commit-Identität** einer GitHub- oder GitLab-Verbindung, um Namen und E-Mail-Adresse für neue Aufgaben-Commits festzulegen.
+Mit **Git-Einstellungen verwenden** behältst du die Voreinstellung.
+Deine Anmeldung und frühere Commits bleiben unverändert.
+
 ## Mehrere Repositorys in einem Projekt {#several-repositories-in-one-project}
 
 Ein Projekt beginnt mit einem Repository und kann weitere aufnehmen.
@@ -162,6 +166,7 @@ Solange ein Projekt im Fokus ist:
 - Aktivität zeigt nur die Zeilen zu diesem Projekt und die Zeilen, die zu keiner Aufgabe gehören.
 - Karten zu anderen Projekten warten, bis der Fokus wechselt.
   Nichts wird geschlossen, und jedes Projekt sendet weiterhin Mitteilungen.
+- Die Zeilen über dem Nachrichtenfeld und [die ganze Unterhaltung](/de/the-first-mate/#the-whole-conversation) zeigen nur die Nachrichten und Karten dieses Projekts und die, die zu keinem Projekt gehören.
 - Eine kurze Zeile neben der Auswahl sagt, wie viele Aufgaben anderswo auf dich warten, etwa „2 warten woanders“.
 - Dein erster Offizier erfährt die Auswahl mit jeder Nachricht, die du sendest.
   Solange du kein anderes Projekt nennst, legt er neue Arbeit in diesem Projekt an, und seine Antworten und Aktionen über viele Aufgaben betreffen nur dieses Projekt und sagen, was sie ausgelassen haben.
@@ -198,7 +203,8 @@ Bei einem Projekt mit gebündelten Pull Requests lässt dich das Panel **Bündel
 **Pausieren** hält neue Bündel zurück, auch über diese Wartezeit hinaus und nach einem Neustart, bis du **Fortsetzen** drückst.
 **Stoppen** schließt nach einer Rückfrage das Bündel, das gerade überprüft wird: Seine Änderungen kommen zurück an den Anfang der Reihe, behalten ihre Genehmigung und warten pausiert, bis du sie startest.
 Seine noch laufenden Überprüfungen werden dort, wo das Projekt liegt, abgebrochen, außer bei Bitbucket Data Center, dessen Überprüfungen ein anderer Dienst ausführt.
-**Erneut versuchen** steht bei einem angehaltenen Bündel an erster Stelle, wenn eine Einstellung das Zusammenführen blockiert oder keine Reparatur daran arbeitet; es setzt das Bündel neu zusammen und führt alle Überprüfungen noch einmal aus.
+**Erneut versuchen** steht bei einem angehaltenen Bündel an erster Stelle, wenn eine Einstellung das Zusammenführen blockiert, keine Reparatur daran arbeitet oder nichts es voranbringt (seine Reparatur hat angehalten, keine Überprüfung läuft und keine Korrektur ist unterwegs); es setzt das Bündel neu zusammen und führt alle Überprüfungen noch einmal aus.
+Wenn nichts ein angehaltenes Bündel voranbringt, erfährt dein erster Offizier es einmal und bringt es wieder in Gang: Er stößt die Reparatur an, versucht das Bündel erneut oder sagt dir, was es aufhält.
 Während eine Reparatur läuft oder eine Korrektur auf deine Bestätigung wartet, zeigt das Panel **Bündel** nur den Status (mit **Korrektur prüfen** oder **Karte öffnen**, wenn eine Karte auf dich wartet), und manuelle Eingriffe bleiben in **Einstellungen → Projekte** unter **Selbst eingreifen**.
 Während Änderungen auf das nächste Bündel warten, zeigt das Panel **Bündel** außerdem, wie viele passen und welche wegen eines Konflikts bereits neu aufgebaut werden, auch wenn gegen den Stand eines angehaltenen Bündels geprüft wird, ohne wartende Arbeit in dessen Reparatur zu mischen.
 

@@ -531,7 +531,7 @@
     {
       "from": "orchestrator",
       "to": "axi",
-      "why": "grants a session's bound app tools to the task channel"
+      "why": "grants a session's bound app tools to the task channel and names bridged app tools through the words helper"
     },
     {
       "from": "storage",
@@ -887,6 +887,11 @@
       "from": "jobs",
       "to": "storage",
       "why": "keeps job rows"
+    },
+    {
+      "from": "knowledge",
+      "to": "axi",
+      "why": "names bridged crewmate tools in brief text"
     },
     {
       "from": "knowledge",
@@ -1386,7 +1391,37 @@
     {
       "from": "tasks",
       "to": "axi",
-      "why": "names task commands in transcripts"
+      "why": "names task commands in transcripts and bridged app tools in validation refusals"
+    },
+    {
+      "from": "forge",
+      "to": "axi",
+      "why": "names bridged app tools in write refusals"
+    },
+    {
+      "from": "personal",
+      "to": "axi",
+      "why": "renders bridged app tool mentions in workspace skills"
+    },
+    {
+      "from": "pi",
+      "to": "axi",
+      "why": "names bridged app tools in crewmate prompts and tool descriptions"
+    },
+    {
+      "from": "prompts",
+      "to": "axi",
+      "why": "names bridged app tools in served card and validation guidance"
+    },
+    {
+      "from": "runbooks",
+      "to": "axi",
+      "why": "renders bridged app tool mentions in crew runbooks and skills"
+    },
+    {
+      "from": "session",
+      "to": "axi",
+      "why": "names bridged app tools in work recovery checks"
     },
     {
       "from": "tasks",
@@ -1676,7 +1711,7 @@
     {
       "from": "main",
       "to": "devices",
-      "why": "joins a home and names the computer"
+      "why": "joins a home, signs in to one by its address, and names the computer"
     },
     {
       "from": "main",

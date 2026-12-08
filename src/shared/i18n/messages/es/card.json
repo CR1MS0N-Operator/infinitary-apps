@@ -136,6 +136,8 @@
     "many": "{items} van con tu elección",
     "other": "{items} van con tu elección"
   },
+  "cardCheckChangedBody": "El tripulante cambió lo que hace, usa o cuesta esta comprobación, así que quité los botones de esta pregunta. Volverá a preguntar por la comprobación tal como es ahora.",
+  "cardCheckChangedTitle": "Esta comprobación cambió antes de que respondieras",
   "cardChosenAutomaticallyByProject": "La opción Tarjetas de decisión de este proyecto eligió «{label}».",
   "cardChosenAutomaticallyByTask": "La opción Tarjetas de decisión de esta tarea eligió «{label}».",
   "cardChosenAutomaticallyReply": "Responde aquí para cambiar el rumbo; mientras tanto, el trabajo sigue con esta elección.",
@@ -157,12 +159,24 @@
   "cardClaudeOwnFolderTitle": "Inicia sesión en {account} una vez más",
   "cardClaudeOwnFolderTitleThere": "Vuelve a iniciar sesión en {account} {where}",
   "cardClaudeOwnFolderWho": "Inicia sesión como {account} en {organization}, para que la cuenta conserve el mismo inicio de sesión.",
-  "cardClaudeSwitchBody": "{from} agotó su asignación, así que este trabajo espera a que se restablezca:",
+  "cardClaudeSwitchBody": "{from} agotó su asignación. Este trabajo se ejecuta en ella.",
+  "cardClaudeSwitchIdle": {
+    "plural": "count",
+    "one": "{count} tarea inactiva, que también se mueve con el clic:",
+    "many": "{count} tareas inactivas, que también se mueven con el clic:",
+    "other": "{count} tareas inactivas, que también se mueven con el clic:"
+  },
   "cardClaudeSwitchKeepWaiting": "Seguir esperando",
   "cardClaudeSwitchMove": "Mover a {to}",
   "cardClaudeSwitchNothingWaits": "Ya no hay nada esperando por ella",
   "cardClaudeSwitchOutdated": "Esta oferta de traslado está desactualizada, así que no se movió nada. Una tarjeta nueva vuelve a ofrecer el traslado.",
   "cardClaudeSwitchRoom": "{to} tiene asignación ahora. Cada conversación continúa allí.",
+  "cardClaudeSwitchStopped": {
+    "plural": "count",
+    "one": "{count} tarea detenida hasta el restablecimiento:",
+    "many": "{count} tareas detenidas hasta el restablecimiento:",
+    "other": "{count} tareas detenidas hasta el restablecimiento:"
+  },
   "cardClaudeSwitchThere": "Este trabajo se ejecuta {where} y {to} también tiene la sesión iniciada allí, así que el trabajo se queda en ese ordenador.",
   "cardClaudeSwitchTitle": "¿Mover el trabajo de Claude en espera a {to}?",
   "cardConsentChanges": "Cambia",

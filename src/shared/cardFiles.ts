@@ -115,5 +115,19 @@ export const savedCardFilesSchema = z.object({
   batch: cardFilesSavedSchema.omit({ path: true }).nullable(),
 });
 export type SavedCardFiles = z.infer<typeof savedCardFilesSchema>;
+/**
+ * One file of a task's Files tab (docs/task-card-tabs.md, "The Files tab"):
+ * the card it is on and its id there, as Save all across the task's cards
+ * names it.
+ */
+export const taskFileRefSchema = z.strictObject({
+  cardId: z.string().min(1).max(256),
+  fileId: z.string().min(1).max(128),
+});
+export type TaskFileRef = z.infer<typeof taskFileRefSchema>;
+
+/** A task file's one key in a Save all record: neither id holds a line break. */
+export const taskFileKey = (ref: TaskFileRef): string => `${ref.cardId}\n${ref.fileId}`;
+
 export const openCardFileResultSchema = z.enum(["opened", "revealed", "missing", "failed"]);
 export type OpenCardFileResult = z.infer<typeof openCardFileResultSchema>;

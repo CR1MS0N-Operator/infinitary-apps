@@ -1,5 +1,6 @@
 import { realpath, stat } from "node:fs/promises";
 import { basename, resolve, sep } from "node:path";
+import { appTool } from "../axi/appToolWords";
 import type { HostBrowserPage, HostFileChooser } from "../host";
 import { type Browser, type BrowsersCore, pageWords, quoted } from "./browserRecord";
 import { browserCommand } from "./commandWords";
@@ -104,7 +105,7 @@ export class PageActions {
     );
     if (checked?.check) {
       return refused(
-        `${labelOf(checked)} is in a human check from ${checked.check}, which only the captain answers: ask the captain on a card with emit_card browser_handoff.`,
+        `${labelOf(checked)} is in a human check from ${checked.check}, which only the captain answers: ask the captain on a card with ${appTool("emit_card")} browser_handoff.`,
       );
     }
     return commands.guarded(taskId, browser, `${input.action} on the page`, async () => {

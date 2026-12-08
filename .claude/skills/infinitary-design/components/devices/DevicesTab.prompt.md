@@ -17,6 +17,18 @@ Every computer on the list can act as the person, the same as this computer, so 
 The iPhone and iPad app joins the same list as a phone, never runs work, and initially reads only (`PhoneView.prompt.md`).
 A computer added before every computer could do both keeps what it could do - only controlling, or only running work - until it is added again; its row reads as a computer that controls or as a computer that runs work.
 
+**Your first mates** (the captain's ask: "let's plan a similar functionality on desktop app", after the phone's).
+On every desktop the tab opens with a micro label `YOUR FIRST MATES`, the line "The window shows one at a time.
+Switch at the top of the window, or here.", and one box in the Projects list's shape with a row per first mate this computer keeps: this computer's own first, where it hosts one, then each kept one in the order it was added.
+A row: a `StatusDot` (`ok`, or `warn` for one not answering from here or out of reach), the computer's name, and a `--text-sm --fg-2` line, "Shown now", "On this computer", "Answers now", "Not answering from here" or "Checking…", joined by " · " with "This computer runs its work" for the one whose work runs here, or "MacBook Pro lists this computer as one that runs work; none runs here" for one an older first mate listed so.
+Every row the window does not show has a small secondary "Show" (named "Show MacBook Pro"); the shown row, when it is another computer's, has a small secondary "Leave", which asks in place as the Controlling row's Leave does.
+Under the box, "Add another first mate" as a micro label beside "+ Paste its link" and "+ Join by its address" (`JoinAnotherMac.prompt.md`), with no "+ Set up from your first mate's computer", which stays at a first launch with no work and no first mate.
+The label and chips sit in one row aligned to the box's left edge, with no hairline above them: the box's edge already separates them, and the first launch's centered group under a hairline belongs to the stage.
+Its question ends "Your other first mates stay.
+Switch between them at the top of the window." and never says it runs work.
+On a computer that keeps only one other computer's first mate, the `CONTROLLING` section stays as it is (`RemoteControl.prompt.md`) and this section holds only Add another first mate, under it.
+With several kept, the shown first mate's own Devices tab follows the first mates section, as `CONTROLLING`'s does, without its row.
+
 **Your devices.**
 A micro label `YOUR DEVICES` (captain's pick), then one `--text-sm --fg-2` line: "Your first mate lives on this computer.
 Its tasks and conversation stay here.
@@ -351,12 +363,12 @@ Its Match asks the password in the inset under its row, with the words of Remote
 A worker that takes no install order and that Remote Login does not reach shows, in its address inset, the line that updates its package by hand in mono, with a small secondary "Copy line" that reads "Copied" for a moment.
 Over the line it reads "This line updates it there by hand:" when its work names its package kind, such as an rpm, whose line it is; an older worker that names no kind gets Infinitary's Ubuntu package's line as a guess, under "If it runs Infinitary's Ubuntu package, this line updates it there by hand:".
 One whose work says it keeps no copy of its own skips the connection update and goes to the package route at once, over the saved address or the current connection’s candidate; its strip adds "It keeps no copy of Infinitary for this connection to replace.
-If it runs Infinitary's Ubuntu package on Ubuntu 24.04 or 26.04 with an Intel or AMD chip, Match updates that package over Remote Login.
+If it runs Infinitary's Ubuntu package on Ubuntu 24.04 or 26.04, Match updates that package over Remote Login.
 Remote Login may ask for the password of its account there.
 Otherwise, update Infinitary on that computer."
 An older one that does not say tries the connection update first, then that package route if no copy of its own changed; its strip adds "Its older Infinitary does not say how it was installed.
 If it keeps a copy of its own, Match replaces that copy over this connection.
-If it runs Infinitary's Ubuntu package on Ubuntu 24.04 or 26.04 with an Intel or AMD chip, Match updates that package over Remote Login instead.
+If it runs Infinitary's Ubuntu package on Ubuntu 24.04 or 26.04, Match updates that package over Remote Login instead.
 Remote Login may ask for the password of its account there.
 Otherwise, update Infinitary on that computer."
 Any other joined Linux worker tries the connection update first, then that package route if it needs a package update.

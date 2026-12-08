@@ -77,6 +77,14 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
       way: "a run on main fails and starts one trim task, holding nothing; raise the number in a change that says why",
     },
   },
+  // The captain's pick on INF-9366's audit card, finding 3: "Reads and changes accept a unique start of an id,
+  // 8 characters or more", as agents shorten a long id; a short direction id is exactly this long.
+  "src/core/knowledge/directions.ts": {
+    DIRECTION_ID_START_MIN: {
+      rests: "consent",
+      way: "a shorter start is answered as no direction, with words to read the directions for the whole d: id; the whole id always names it",
+    },
+  },
   // The captain's bound for a report's asks, "like 4000 chars", on INF-8592's audit card.
   "src/core/tasks/reportEntry.ts": {
     DELIVERED_ASK_LIMIT: {

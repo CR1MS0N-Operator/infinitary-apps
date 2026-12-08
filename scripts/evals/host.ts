@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, realpathSync, writeFileSync } from "node:fs";
 import { dirname, isAbsolute, join, relative, resolve, sep } from "node:path";
+import { renderAppToolMentions } from "../../src/core/axi/appToolWords.ts";
 import { createCoreDispatcher } from "../../src/core/dispatcher.ts";
 import type { HostCapabilities } from "../../src/core/host.ts";
 import { renderDirections } from "../../src/core/knowledge/directions.ts";
@@ -51,10 +52,12 @@ import type { ApprovalCase, EvalRun } from "./approvalHandoff.ts";
  * production crewmate opens before writing a script. Without it a script guesses host functions
  * the dialect does not have, and would stop at its first part.
  */
-const PROGRAMS_SKILL = readFileSync(
-  new URL("../../resources/runbooks/programs/skills/programs/SKILL.md", import.meta.url),
-  "utf8",
-).replace(/^---\n[\s\S]*?\n---\n+/, "");
+const PROGRAMS_SKILL = renderAppToolMentions(
+  readFileSync(
+    new URL("../../resources/runbooks/programs/skills/programs/SKILL.md", import.meta.url),
+    "utf8",
+  ).replace(/^---\n[\s\S]*?\n---\n+/, ""),
+);
 
 export function canonicalPath(dir: string): string {
   const absolute = resolve(dir);

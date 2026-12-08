@@ -54,7 +54,6 @@
   "accountsCodeStepWaiting": "في انتظار {site}...",
   "accountsConnectAddAnother": "إضافة حساب {provider} آخر",
   "accountsConnectAddressCopied": "تم نسخ العنوان.",
-  "accountsConnectAntigravityLoginOn": "يستخدم Antigravity تسجيل الدخول على {here}",
   "accountsConnectAntigravityLoginThere": "يستخدم Antigravity تسجيل الدخول هناك",
   "accountsConnectBrowser": "تسجيل الدخول عبر متصفحك",
   "accountsConnectCancel": "إلغاء",

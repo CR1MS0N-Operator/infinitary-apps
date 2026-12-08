@@ -38,6 +38,7 @@ import { type Injection, SECRETS_COMMAND, SecretRequests } from "../secrets/requ
 import type { BoundTool } from "../session/tools";
 import { forkChildProcess } from "../sql/forkChildProcess";
 import { isBridgedAppTool } from "./appToolRegistry";
+import { withAppToolWords } from "./appToolWords";
 import { BROWSER_COMMANDS } from "./browserCommands";
 import {
   AXI_BASH_ENV,
@@ -1710,5 +1711,14 @@ describe("the Secrets command's disposable operation proof", () => {
     const noPanel = await shell(remoteGrant, ["lint", "--id", "p1"], {}, "infinitary-panel-axi");
     expect(noPanel.exitCode).toBe(1);
     expect(noPanel.stdout).toContain("code: NO_TOOL");
+
+    // A grant recorded under commands mode delivers that mode to command processes outside the ALS scope.
+    const commandsGrant = withAppToolWords("commands", () =>
+      channel.grant("commands-mode-task", { browser: standIn("Commands") }),
+    );
+    const cmdHelp = await shell(commandsGrant, ["click", "--help"], {}, "infinitary-browser-axi");
+    expect(cmdHelp.exitCode).toBe(0);
+    expect(cmdHelp.stdout).toContain("infinitary-card-axi emit");
+    expect(cmdHelp.stdout).not.toContain("emit_card");
   });
 });

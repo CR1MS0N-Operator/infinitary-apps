@@ -20,6 +20,7 @@ import {
 } from "../customApi";
 import { customApiFileViewSchema } from "../customApiFile";
 import {
+  commitIdentitySchema,
   forgeBrowserSignInSchema,
   forgeChangesViewSchema,
   forgeCliSignInResultSchema,
@@ -412,6 +413,18 @@ export const signInChannels = {
     surface: "core",
     reach: "views",
     request: z.tuple([DEVICE]),
+    response: forgesViewSchema,
+  },
+  "inf:forges:commit-identity": {
+    effect: "change",
+    surface: "core",
+    reach: "views",
+    request: z.tuple([
+      z.string().min(1).max(253),
+      commitIdentitySchema.nullable(),
+      z.string().length(64),
+      DEVICE,
+    ]),
     response: forgesViewSchema,
   },
   // A second element signs a computer that runs work out of its own sign-in

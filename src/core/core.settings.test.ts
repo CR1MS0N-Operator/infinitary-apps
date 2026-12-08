@@ -444,6 +444,7 @@ describe("the core, driven with no Electron in the process", () => {
       "panel-remove",
       "integration-remove",
       "delete-outside",
+      "forge-commit-identity",
       "forge-sign-out",
       "dictation",
       "account-keep-going",

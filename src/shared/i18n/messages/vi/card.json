@@ -120,6 +120,8 @@
     "plural": "count",
     "other": "{items} được gửi kèm lựa chọn của bạn"
   },
+  "cardCheckChangedBody": "Thủy thủ đã thay đổi việc bước kiểm tra này làm, dùng gì hoặc tốn bao nhiêu, nên tôi đã gỡ các nút của câu hỏi này. Thủy thủ sẽ hỏi lại về bước kiểm tra như hiện tại.",
+  "cardCheckChangedTitle": "Bước kiểm tra này đã thay đổi trước khi bạn trả lời",
   "cardChosenAutomaticallyByProject": "Cài đặt Thẻ quyết định của dự án này đã chọn “{label}”.",
   "cardChosenAutomaticallyByTask": "Cài đặt Thẻ quyết định của tác vụ này đã chọn “{label}”.",
   "cardChosenAutomaticallyReply": "Trả lời ở đây để đổi hướng; trong lúc đó, công việc vẫn tiếp tục theo lựa chọn này.",
@@ -141,12 +143,20 @@
   "cardClaudeOwnFolderTitle": "Đăng nhập vào {account} một lần nữa",
   "cardClaudeOwnFolderTitleThere": "Đăng nhập vào {account} {where} một lần nữa",
   "cardClaudeOwnFolderWho": "Đăng nhập bằng {account} trong {organization}, để tài khoản giữ nguyên thông tin đăng nhập cũ.",
-  "cardClaudeSwitchBody": "{from} đã hết hạn mức, nên công việc này đang chờ hạn mức đặt lại:",
+  "cardClaudeSwitchBody": "{from} đã hết hạn mức. Công việc này chạy trên tài khoản đó.",
+  "cardClaudeSwitchIdle": {
+    "plural": "count",
+    "other": "{count} tác vụ đang rảnh, cũng chuyển theo cú nhấp:"
+  },
   "cardClaudeSwitchKeepWaiting": "Tiếp tục chờ",
   "cardClaudeSwitchMove": "Chuyển sang {to}",
   "cardClaudeSwitchNothingWaits": "Hiện không còn gì đang chờ",
   "cardClaudeSwitchOutdated": "Đề nghị chuyển này đã cũ nên chưa có gì được chuyển. Một thẻ mới sẽ đề nghị chuyển lại.",
   "cardClaudeSwitchRoom": "{to} hiện còn hạn mức. Mỗi cuộc trò chuyện sẽ tiếp tục tại đó.",
+  "cardClaudeSwitchStopped": {
+    "plural": "count",
+    "other": "{count} tác vụ dừng lại cho đến khi hạn mức đặt lại:"
+  },
   "cardClaudeSwitchThere": "Công việc này chạy {where}, và {to} cũng đã đăng nhập ở đó, nên công việc vẫn ở nguyên trên máy tính đó.",
   "cardClaudeSwitchTitle": "Chuyển công việc Claude đang chờ sang {to}?",
   "cardConsentChanges": "Thay đổi",

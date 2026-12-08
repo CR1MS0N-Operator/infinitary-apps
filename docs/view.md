@@ -15,7 +15,7 @@ How it looks and reads is the design skill's `components/devices/JoinAnotherMac`
 The window's calls, its pushes, its look, its frames' card pictures, its permissions and its focus and wake hooks all go through the shell, so nothing else in the main process reads a core directly.
 The window asks `inf:devices:this-mac`, a host channel, for what this app is, and follows its push of the same name: `home`, with the Mac it last left, or `view`, with that Mac's name, its address, when this Mac joined, whether it is in reach and since when it was last heard, whether the two copies of Infinitary are too far apart to make changes, how many times it had to read everything again, and whether the pushes a welcome replays are still arriving (`replaying`).
 
-What a view keeps is `JoinedHome`'s (`src/core/devices/joinedHome.ts`), the one writer over `userData/joined/` (0700, every file 0600):
+What a view keeps is `JoinedHome`'s (`src/core/devices/joinedHome.ts`) and the list of first mates' (`FirstMates`, `src/core/devices/firstMates.ts`), the two writers over `userData/joined/` (0700, every file 0600):
 
 | File | Holds |
 | --- | --- |
@@ -25,7 +25,9 @@ What a view keeps is `JoinedHome`'s (`src/core/devices/joinedHome.ts`), the one 
 | `color-theme.json` | The color theme of that look and the base it was chosen on, beside it so an older version still reads `appearance.json` (`docs/themes.md`) |
 | `own-color-themes.json` | The person's own color themes that look can wear, beside it for the same reason; since the other Mac keeps them, a copy of its list ("Your own styles and themes" below) |
 | `own-list-joined.json` | That this Mac's own styles and themes joined the other Mac's list once, so no later connect joins them again; it goes with the grant |
-| `left.json` | The Mac it last stopped controlling, and whether it left or was removed |
+| `left.json` | The Mac it last stopped controlling, and whether it left or was removed, with the device it left as; a later note about another first mate, or keeping another first mate, keeps that device and drops only the words, so the window never opens it again (below, "Leave and removal") |
+| `first-mates.json` | The first mates this computer keeps and the one its window shows (below, "Several first mates"), which `FirstMates` (`src/core/devices/firstMates.ts`) writes |
+| `kept/<id>/` | Each kept first mate but the top one: its grant, name and addresses, as `home.json` and `home-addresses.json` hold the top one's, and its own `own-list-joined.json` ("Your own styles and themes" below) |
 
 It keeps no record of the other Mac's work: a view never opens the app's database, and its cards, tasks, feed and threads live only in the window's memory and the shell's.
 Card pictures and project fonts it has shown are kept in memory for the run, up to 64 MB, by their name.
@@ -33,7 +35,7 @@ Card pictures and project fonts it has shown are kept in memory for the run, up 
 ## Joining
 
 The first-launch stage carries a second group under the provider chips, `YOUR FIRST MATE IS ON ANOTHER COMPUTER` with "+ Paste its link" and "+ Join by its address" (`src/renderer/src/devices/JoinAnotherMac.tsx`).
-On a Mac or an x64 Linux computer, which its first mate's computer can add by its address, "+ Set up from your first mate's computer" leads them, and the three chips sit on their own line; a Windows PC and an Arm Linux computer keep the two (below, "Set up from your first mate's computer").
+On a Mac or an x64 or ARM64 Linux computer, which its first mate's computer can add by its address, "+ Set up from your first mate's computer" leads them, and the three chips sit on their own line; a Windows PC keeps the two (below, "Set up from your first mate's computer").
 A link joins only by being pasted there and confirmed: nothing on either Mac answers the link's scheme.
 
 1. The window reads the pasted text as a link (`parsePairingLink`) and refuses text that is not one before anything is sent.
@@ -61,6 +63,7 @@ The Mac where the first mate lives takes a second app on its own Mac for a view,
 1. The person types the address they sign in to that computer with, such as `kun@studio`, and a port when its SSH server listens on another than 22 (`addressAtPort`); or picks a computer nearby, which fills the address from the "Your account" field above the list.
 2. `inf:devices:join-at` signs in there with the person's own SSH (`RemoteLogin.linkAt`): the key-line question the first time, kept by address and port, and the password once when that computer refuses the person's key, letting Infinitary's own key in as Settings -> Devices does.
    This computer's own first mate signs in, which beside a command the window started, as at an installed app's first launch, is the command's: the shell asks it each step with `inf:devices:link-at` (`docs/run.md`, "Joining another computer").
+   A computer with no first mate of its own, which shows a first mate it keeps, signs in from the shell itself with the same steps (`AddressSignIn`, `src/core/devices/addressSignIn.ts`), keeping its key-line yeses and Infinitary's own key in `userData/sign-in/` (0700, every file 0600), the same files a first mate keeps in its devices folder, which the shell alone writes.
 3. That computer's open Infinitary makes a one-use computer link (`docs/devices.md`, "A computer that joins by its address"), which the shell holds; the window gets only whether it runs work and names a private address.
 4. The window asks step 2's question above, naming the computer the typed address names (`kun@studio` asks of `studio`), and `inf:devices:join-held` joins with the held link as step 3 above does, dialing first the host SSH reached; Cancel forgets it.
 
@@ -127,6 +130,59 @@ The status line promises only that: the switch where it follows; where something
 Until the shell first answers, or while it cannot be asked, the status line promises nothing and Paste its link and Join by its address stay unavailable, and the window keeps asking, so they become available once that command stops or the answer changes.
 While a command the window started is still starting, it promises nothing either, with both unavailable and no line naming a first mate started outside it.
 A computer whose own first mate has a sign-in, a connection, a project or a turn stays as it is, even while its gate is up.
+
+## Several first mates
+
+A desktop keeps several first mates and shows one at a time, as the phone does (design skill `components/devices/RemoteControl`, "Several first mates", and `components/devices/DevicesTab`, "Your first mates").
+
+**The list.**
+`FirstMates` keeps it in `first-mates.json`, written whole in one rename, so a save cut short leaves it as it was before or as it is after: whether this computer hosts its own first mate, which one the window shows, each kept one with when it was added and last shown, and the grant of the top entry it last left.
+The first one a computer with no first mate of its own joined is the top entry, which stays in `home.json`, so an older version opened there starts as that one; every other kept one has a folder of its own under `kept/`, which no older version reads.
+A computer that hosts its own first mate keeps no `home.json`, so an older version opened there starts as its own.
+The list follows what an older version did since it was saved: a `home.json` it does not name is a join, shown at once, and a top entry with no `home.json` is a leave, after which its own first mate starts.
+A `home.json` holding the grant the list says was left is a leave cut short, which the next start finishes.
+
+**Joining another.**
+At a first launch whose first mate has done nothing yet, a join is as above ("Joining"): its own first mate stops and the joined one becomes the top entry.
+Anywhere else - its own first mate was used, it shows another first mate, or it is a view - a join by link or by address keeps every other first mate, and this computer's own keeps running.
+The list says which a join will do (`FirstMatesView.keeps`), read again as the join's question opens, so the question says the others stay, or that this computer's own first mate is replaced and its work runs here, as the join then does.
+It joins as a computer that only controls (`docs/devices.md`, "A computer that only controls"), the list keeps it, and the window shows it.
+An older first mate refuses that field before it spends the link, so the join claims it as before: that first mate lists this computer as one that runs work, nothing is set up here for it, and its row in Settings -> Devices says so.
+
+**Switching.**
+`Shell.show` keeps the choice and starts every window over on the chosen one: the shown first mate's link stops, the chosen one's `ViewBackend` starts, and this computer's own core never stops.
+The window never switches by itself, and opens at its next start on the one it showed last.
+Every first mate shows with this computer's own look and keys (`OwnLookOver`), and with the shown first mate's panels.
+`inf:devices:show-first-mate` asks for a switch, and `inf:devices:first-mates` reads the list and pushes it again on each change.
+
+**The switcher.**
+With more than one kept, the top bar's left line names the shown first mate and is the switcher (`FirstMateLine`, `src/renderer/src/devices/FirstMateSwitcher.tsx`).
+A press or ⌘I (`first-mates.open`, `docs/keyboard.md`) opens a menu in place: each first mate with its reach dot and how it answers from here, the shown one checked, then Add another first mate and Manage first mates, which open Settings -> Devices.
+The arrows move, Return or Space picks, and Escape closes it.
+With one kept, the line is the one above ("Live, catching up or out of reach").
+Command search lists each first mate as "Show your first mate on MacBook Pro", and the shown one refuses.
+
+**Whether each answers.**
+Each kept first mate the window does not show reads Answers now or Not answering from here, after one pinned TLS dial each (`probeHome`) that opens no session, at start, after a wake or a network change, and as the list or the menu opens.
+One reached over its work's SSH route is dialed through that route, as its window dials it; one reached only over SSH with no route kept here reads Not answering from here.
+
+**Its own cards.**
+While another first mate is shown, the window shows only that one: what this computer's own first mate pushes about its work - its cards, tasks, streamed turns, drafts, devices, readings, standby copies and home move - stays out of the window, and only its look reaches it.
+It posts its cards as notifications instead, with the window in front too; a click shows its own first mate and opens the card.
+
+**Words in the message box.**
+Words typed in the message box stay with the first mate they were typed for, for the run: the window's session storage keeps each one's unsent words by its id across the start over a switch makes, and puts them back when that first mate is shown again (`src/renderer/src/app/firstMateWords.ts`).
+
+**Leave and removal.**
+Each acts on one first mate, and every other kept one's grant stays as it was.
+The window then shows the most recently shown other, else this computer's own, else its own first launch for a computer that hosts none.
+After a removal there that falls back to this computer's own first mate, the left note says which one removed it (`thisMac().left`), as a computer removed while closed hears once it opens (`docs/reset.md`, "Computers out of reach"); Leave on this computer notes nothing unless it returns to the first launch.
+Leaving the top entry still stops the work this computer runs for it (below, "A Mac that runs work").
+A removal there reaches only the shown first mate, whose link is the one open.
+
+**Work.**
+Move, take over and copy stay with the top entry of a computer that hosts no first mate of its own, the only one whose work can run here (`runsWorkFor`), so an account runs work for at most one first mate.
+Another kept first mate's state offers no work notice and no Take over.
 
 ## A Mac that runs work
 
@@ -506,6 +562,8 @@ Each computer keeps only which one it plays and wears, by id, in its own look.
   It follows each change by the `inf:shell:preferences` push, whose look carries the list; of the rest of that look it still takes only the panels switch.
 - **Joining once.**
   On its first connect after the update, once caught up, a view sends its own list with `inf:settings:own-list:join` and marks `own-list-joined.json` (`ViewBackend.followOwnList`).
+  Each kept first mate marks its own, in its `kept/<id>/` folder.
+  Since every first mate shows with this computer's one look (above, "Switching"), one shown for the first time joins the list that look holds: the copy of the first mate shown before it, or this computer's own.
   The first mate's computer keeps every item it holds as it is and adds each joining one under its own name, or, when that name holds different content, under the name and the lowest number from 2 that gives a free id (`joinOwnList`); nothing is dropped.
   A join the view never heard answered is sent again at the next welcome, and one already kept under a numbered form of its name with the same content is found there rather than added again.
   The view takes the joined list, and a pick of a renamed one follows its new id, so it keeps playing and wearing what it did (`ViewLook.joinedList`).
@@ -593,6 +651,7 @@ This computer stops controlling it and running its work." over "Its unmerged wor
 When the other Mac is in reach the device sends the connection's `leave` frame, so that Mac takes it off its list - once its work is there, for a Mac that runs it - and its feed says "MacBook Air left."
 (`docs/devices.md`, "Leave"); while it is out of reach it keeps listing this Mac until it is removed there, and the question says so.
 Either way this Mac deletes its grant and its key, notes which Mac and which device on its list it left, and returns to its own first launch, which says "This computer left MacBook Pro."
+A computer that keeps other first mates, or its own, shows the next one instead (above, "Several first mates").
 The work there keeps its own grant until the other Mac's removal reaches it, and this window never opens that Mac again with it (`docs/helper.md`, "A Mac that also controls").
 
 **Removed at the other Mac**: the home's `unpaired` frame and the close after it (`removal-notice`, `docs/connection.md` "Closing"), a connection closed as `unpaired` (`4401`), or two `401` answers in a row to the device's upgrade, means that Mac took this one off its list.
@@ -633,6 +692,10 @@ The first-launch gate stays derived (`docs/first-launch.md`); the line only says
 - `tests/e2e/devices-work-setup.spec.ts`: a Mac joins by a link while a stand-in service manager refuses its first start; the window's notice and the home's Devices row name the reason, with Fix it on the row, and Try again on the window, pressed from the keyboard, brings its work into reach.
 - `tests/e2e/view-home-moved.spec.ts`: the other Mac starts again at another address, which no address the window keeps names; the window refuses another computer announcing Infinitary with a key of its own, comes back by the other Mac's announcement, keeps its new address, and that Mac pairs nothing new.
 - `tests/e2e/view.spec.ts`, "a Mac joined at its first launch also runs that Mac's work": the home standing in another Mac for each app, a link pasted at first launch joins a Mac that controls and, its work started, is in reach to run work; a Mac a command added opens Infinitary there and controls with no first launch and no new link, and its Leave says it stops its work too.
+- `src/core/devices/firstMates.test.ts`: the list saved whole, `home.json` kept for an older version and none on a computer with its own first mate, an older version's join and leave followed, and the fallback after losing the shown one; its bounded check runs every sequence of up to four steps, each cut short at every write or delete, and holds that a cut-short save leaves the list as before or after, that leaving one never changes another's grant, that work runs for at most one, and that the shown one is always kept.
+- `src/main/shell.test.ts`, "several first mates on one computer": a join beside a used first mate keeps its core and joins as one that only controls, switching to and from it, its own card's notification showing it, the window opening on the last one shown, Leave of one keeping the other, an older first mate's refusal of `controls` joining as before with no work set up, its own first mate's pushes kept out of the window while another is shown, and whether a join keeps the others; `src/core/devices/pairing.test.ts` the home's side of `controls`; `src/renderer/src/app/firstMateWords.test.ts` the message box's words put back for the first mate they were typed for.
+- `src/main/shell.signIn.test.ts`: a computer with no first mate of its own joins another by its address over a real SSH server, signing in with the shell's own store, which keeps the yes in `sign-in/`; the join keeps the first mate it controlled beside it, never starts its own first mate again, and the next ask goes straight to a link.
+- `tests/e2e/several-first-mates.spec.ts`: two apps in two homes - one whose own first mate was used joins the other's beside it, the other lists it as a computer that only controls, it switches to its own first mate and back by ⌘I and the arrows, and Leave of the shown one shows its own again and takes it off the other's list.
 - `src/core/devices/remoteLoginLink.test.ts`, "asking a computer for a link by its address", and `src/core/devices/phoneDoor.test.ts`, "the computer link command": the key line then a link, a port kept with its key line, not open, this app's own link, the password once, and the command under each login shell with each reason it makes no link.
 - `tests/e2e/join-by-address.spec.ts`: a fresh app, by keys only, joins another app on the same computer by its address over a local SSH server, answers the key line, controls it and is listed as a Mac.
   A second journey does the same from a first launch whose window started its first mate in a command: the command's first mate asks for the link, the window joins with it, and the command stops and is not started again.

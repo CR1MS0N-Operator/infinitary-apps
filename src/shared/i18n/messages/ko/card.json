@@ -120,6 +120,8 @@
     "plural": "count",
     "other": "선택과 함께 보낼 항목: {items}"
   },
+  "cardCheckChangedBody": "선원이 이 검사가 하는 일, 사용하는 것 또는 비용을 바꿔서 이 질문의 버튼을 없앴어요. 선원이 지금의 검사에 대해 다시 물어볼 거예요.",
+  "cardCheckChangedTitle": "답하기 전에 이 검사가 바뀌었어요",
   "cardChosenAutomaticallyByProject": "이 프로젝트의 결정 카드 설정이 “{label}”을(를) 골랐어요.",
   "cardChosenAutomaticallyByTask": "이 작업의 결정 카드 설정이 “{label}”을(를) 골랐어요.",
   "cardChosenAutomaticallyReply": "방향을 바꾸려면 여기에 답장하세요. 그동안 작업은 이 선택대로 계속돼요.",
@@ -141,12 +143,20 @@
   "cardClaudeOwnFolderTitle": "{account}에 한 번 더 로그인하세요",
   "cardClaudeOwnFolderTitleThere": "{where} {account}에 한 번 더 로그인하세요",
   "cardClaudeOwnFolderWho": "계정이 같은 로그인을 유지하도록 {organization}의 {account}(으)로 로그인하세요.",
-  "cardClaudeSwitchBody": "{from}의 사용 한도를 다 써서 이 작업은 재설정을 기다리고 있어요:",
+  "cardClaudeSwitchBody": "{from}의 사용 한도를 다 썼어요. 이 작업은 그 계정에서 실행돼요.",
+  "cardClaudeSwitchIdle": {
+    "plural": "count",
+    "other": "쉬고 있지만 클릭하면 함께 옮겨지는 작업 {count}개:"
+  },
   "cardClaudeSwitchKeepWaiting": "계속 기다리기",
   "cardClaudeSwitchMove": "{to}(으)로 옮기기",
   "cardClaudeSwitchNothingWaits": "이제 기다리는 작업이 없어요",
   "cardClaudeSwitchOutdated": "이 이동 제안은 오래되어 아무것도 옮기지 않았습니다. 새 카드가 이동을 다시 제안합니다.",
   "cardClaudeSwitchRoom": "{to}에는 지금 사용 한도가 남아 있어요. 각 대화는 그곳에서 이어져요.",
+  "cardClaudeSwitchStopped": {
+    "plural": "count",
+    "other": "재설정까지 멈춘 작업 {count}개:"
+  },
   "cardClaudeSwitchThere": "이 작업은 {where} 실행되고 {to}도 그곳에 로그인되어 있으므로 작업은 그 컴퓨터에 남습니다.",
   "cardClaudeSwitchTitle": "기다리는 Claude 작업을 {to}(으)로 옮길까요?",
   "cardConsentChanges": "변경",

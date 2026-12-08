@@ -36,6 +36,19 @@
   margin-top: 6px;
 }
 
+/* Add another first mate sits under the first mates box, at its left edge: the box's own edge
+   separates them, so the first launch's centered group under a hairline would float beside it. */
+[data-first-mates-add] .fm-join-group {
+  width: 100%;
+  align-items: flex-start;
+  padding-top: 0;
+  border-top: 0;
+}
+
+[data-first-mates-add] .fm-join-row {
+  justify-content: flex-start;
+}
+
 .fm-devices-box > .fm-devices-row:first-child {
   border-top: 0;
 }

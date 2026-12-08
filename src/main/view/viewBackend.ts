@@ -208,6 +208,12 @@ type Link = Pick<HomeLink, "start" | "invoke" | "state" | "leave" | "close">;
 
 export type ViewBackendOptions = {
   joined: JoinedHome;
+  /**
+   * Where this computer's own look is kept, when not beside `joined`: one
+   * look for every first mate a computer with several keeps (docs/view.md,
+   * "Several first mates").
+   */
+  lookStore?: JoinedHome;
   record: Joined;
   /** Hands a push to this Mac's windows. */
   broadcast: (channel: PushChannel, payload: unknown) => void;
@@ -404,7 +410,7 @@ export class ViewBackend {
     this.joined = options.joined;
     this.record = options.record;
     this.look = new ViewLook(
-      options.joined,
+      options.lookStore ?? options.joined,
       (value) => options.broadcast("inf:shell:preferences", value),
       () => this.listShared(),
     );

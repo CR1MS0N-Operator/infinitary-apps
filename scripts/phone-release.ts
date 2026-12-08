@@ -265,8 +265,8 @@ const REVIEW_WORDS: Record<string, string> = {
   IN_BETA_TESTING: "in external testing",
 };
 
-/** The review states in which outside testers have the build, as the external job's summary words them. */
-export const EXTERNAL_TESTERS_HAVE_IT = [REVIEW_WORDS.BETA_APPROVED, REVIEW_WORDS.READY_FOR_BETA_TESTING, REVIEW_WORDS.IN_BETA_TESTING];
+/** How the external job's log ends when Beta App Review rejected its build; the App Store step refuses that build. */
+export const BETA_REJECTED = "Beta App Review rejected this build; Apple's notes are on the build's TestFlight page.";
 
 function uploadedAt(value: unknown): number {
   const time = typeof value === "string" ? Date.parse(value) : Number.NaN;
@@ -330,7 +330,7 @@ export async function shareExternally(read: AppleRead, write: AppleWrite, app: s
     state = await external();
   }
   if (state === "PROCESSING") throw new Error(`${lines.join(" ")} Apple is still preparing this build for external testing; a check_build request for it later submits it.`);
-  if (state === "BETA_REJECTED") throw new Error(`${lines.join(" ")} Beta App Review rejected this build; Apple's notes are on the build's TestFlight page.`);
+  if (state === "BETA_REJECTED") throw new Error(`${lines.join(" ")} ${BETA_REJECTED}`);
   const words = REVIEW_WORDS[state] ?? (submitted && state === "READY_FOR_BETA_SUBMISSION" ? "submitted, and Apple has not listed the review yet" : undefined);
   if (!words) throw new Error(`${lines.join(" ")} Apple returned an unexpected external-testing state (${state || "none"}); inspect the build's TestFlight page before another request.`);
   lines.push(`Review state: ${words}.`);

@@ -15,6 +15,8 @@ export type ConversationLoaded = {
   more: boolean;
   /** The core could not be read: the two rounds the strip holds stand in. */
   fallback: boolean;
+  /** The project focus the rounds were read for; null is every project. */
+  focus: string | null;
 };
 
 export type ConversationVisit = { loaded: ConversationLoaded; atFoot: boolean };

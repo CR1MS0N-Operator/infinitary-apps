@@ -381,6 +381,9 @@ export function createApi(ipc: BridgeIpc, files: BridgeFiles): FirstmateApi {
       cancelHomeAt: (address) => invoke("inf:devices:home-at-cancel", address),
       joinHeld: (choice) => invoke("inf:devices:join-held", choice),
       leave: () => invoke("inf:devices:leave"),
+      firstMates: () => invoke("inf:devices:first-mates"),
+      onFirstMates: (listener) => subscribe("inf:devices:first-mates", listener),
+      showFirstMate: (id) => invoke("inf:devices:show-first-mate", id),
       takeOver: () => invoke("inf:devices:take-over"),
       setUpWork: () => invoke("inf:devices:set-up-work"),
       setUpHere: (reads) => invoke("inf:devices:set-up-here", reads),
@@ -422,6 +425,12 @@ export function createApi(ipc: BridgeIpc, files: BridgeFiles): FirstmateApi {
       savePicture: (name, source) => invoke("inf:cards:save-picture", name, source),
       savedFiles: (cardId, fileIds) => invoke("inf:cards:saved-files", cardId, fileIds),
       openSavedFile: (cardId, fileId) => invoke("inf:cards:open-saved-file", cardId, fileId),
+      saveTaskFiles: (taskId, files, name) =>
+        readableRequest("inf:cards:save-task-files", () =>
+          invoke("inf:cards:save-task-files", taskId, files, name),
+        ),
+      savedTaskFiles: (taskId, files) => invoke("inf:cards:saved-task-files", taskId, files),
+      openTaskFolder: (taskId) => invoke("inf:cards:open-task-folder", taskId),
       saveFiles: (cardId, fileIds, name) =>
         readableRequest("inf:cards:save-files", () =>
           invoke("inf:cards:save-files", cardId, fileIds, name),
@@ -888,6 +897,10 @@ export function createApi(ipc: BridgeIpc, files: BridgeFiles): FirstmateApi {
           ? invoke("inf:forges:sign-in-cli", address, deviceId)
           : invoke("inf:forges:sign-in-cli", address),
       cancel: (deviceId) => invoke("inf:forges:cancel", ...optionalTail(deviceId)),
+      setCommitIdentity: (host, identity, revision, deviceId) =>
+        deviceId
+          ? invoke("inf:forges:commit-identity", host, identity, revision, deviceId)
+          : invoke("inf:forges:commit-identity", host, identity, revision),
       signOut: (host, deviceId) =>
         deviceId
           ? invoke("inf:forges:sign-out", host, deviceId)

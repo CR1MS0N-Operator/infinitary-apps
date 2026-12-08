@@ -5,7 +5,7 @@ source:
   "#add-a-project":
     "090669ea089c0625"
   "#your-github-gitlab-or-bitbucket-sign-in":
-    "b100558eb59d9466"
+    "6c6452e7d2e1708f"
   "#several-repositories-in-one-project":
     "32a59e372a5d527f"
   "#move-a-repository-to-another-project":
@@ -15,9 +15,9 @@ source:
   "#working-copies":
     "d41ec02a271c0d74"
   "#focus-on-one-project":
-    "58fa9c4d1d0c5fd9"
+    "f0b5e2f7fc99be54"
   "#how-changes-reach-your-project":
-    "b97e98bc7c182292"
+    "526dbc18389e88ed"
   "#settings-from-a-projects-files":
     "db63456d6390a9f5"
   "#the-accounts-a-project-uses":
@@ -92,6 +92,10 @@ Tu inicio de sesión se queda en esta computadora.
 Si un inicio de sesión deja de funcionar, una tarjeta te pide que vuelvas a iniciar sesión.
 El trabajo que lo necesita espera hasta que lo hagas.
 
+En **Ajustes → Integraciones**, abre **Identidad de los commits** en una conexión de GitHub o GitLab para elegir el nombre y el correo de los nuevos commits de las tareas.
+Elige **Usar la configuración de Git** para mantener los valores predeterminados.
+Esto no cambia tu inicio de sesión ni los commits anteriores.
+
 ## Varios repositorios en un proyecto {#several-repositories-in-one-project}
 
 Un proyecto empieza con un repositorio y puede tener más.
@@ -162,6 +166,7 @@ Mientras un proyecto está en el centro:
 - Actividad solo muestra las líneas sobre ese proyecto, y las líneas que no son de ninguna tarea.
 - Las tarjetas de otros proyectos esperan hasta que cambie el centro.
   No se cierra nada, y todos los proyectos siguen enviando notificaciones.
+- Las líneas encima del cuadro de mensaje y [toda la conversación](/es/the-first-mate/#the-whole-conversation) solo muestran los mensajes y las tarjetas de ese proyecto, y los que no son de ningún proyecto.
 - Una línea corta junto a la píldora dice cuántas tareas te esperan en otros lugares, como «2 esperando en otro lugar».
 - Tu primer oficial conoce el enfoque con cada mensaje que envías.
   A menos que nombres otro proyecto, pone el trabajo nuevo en ese proyecto, y sus respuestas y sus acciones sobre muchas tareas cubren solo ese proyecto y dicen lo que dejaron fuera.
@@ -198,7 +203,8 @@ En un proyecto con solicitudes de incorporación de cambios por lotes, el panel 
 **Pausar** retiene los lotes nuevos, incluso pasada esa espera y tras un reinicio, hasta que pulses **Reanudar**.
 **Detener** cierra el lote que se está comprobando después de preguntarte: sus cambios vuelven al principio de la fila, conservan su aprobación y esperan en pausa hasta que los empieces.
 Sus comprobaciones que siguen en marcha donde vive el proyecto se cancelan, salvo en Bitbucket Data Center, cuyas comprobaciones ejecuta otro servicio.
-**Volver a intentar** aparece al frente en un lote retenido cuando un ajuste bloquea la fusión o no hay ninguna reparación trabajando en él; vuelve a combinar el lote y ejecuta de nuevo todas las comprobaciones.
+**Volver a intentar** aparece al frente en un lote retenido cuando un ajuste bloquea la fusión, no hay ninguna reparación trabajando en él o nada lo está moviendo (su reparación se detuvo, no hay comprobaciones en curso y no viene ninguna corrección); vuelve a combinar el lote y ejecuta de nuevo todas las comprobaciones.
+Cuando nada está moviendo un lote retenido, tu primer oficial se entera una vez y lo pone en marcha: avisa a la reparación, vuelve a intentar el lote o te dice qué lo detiene.
 Mientras una reparación está en marcha o una corrección espera tu aprobación, el panel **Lotes** muestra solo el estado (con **Revisar la corrección** o **Abrir su tarjeta** cuando una tarjeta te espera), y las acciones manuales quedan en **Configuración → Proyectos** bajo **Intervenir tú mismo**.
 Mientras los cambios esperan el siguiente lote, el panel **Lotes** también muestra cuántos encajan y cuáles ya se están reconstruyendo por un conflicto, incluso cuando se comprueban contra la instantánea de un lote retenido sin mezclar el trabajo en espera con su reparación.
 

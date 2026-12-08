@@ -2,6 +2,7 @@ import { HERE } from "@shared/deviceNames";
 import type { TaskBrowserBlock } from "@shared/taskBrowser";
 import { TASK_BROWSER_PAGES_MAX } from "@shared/taskBrowser";
 import { cutText } from "@shared/textCut";
+import { appTool } from "../axi/appToolWords";
 import type { HostBrowserRefusal } from "../host";
 import { type AddressKind, neverReachable } from "./addresses";
 import { quoted, siteOf } from "./browserRecord";
@@ -133,7 +134,7 @@ export function refusalWords(refusal: HostBrowserRefusal): string {
     case "client-certificate":
       return `${site}: it asked for a client certificate, which this browser never offers.`;
     case "passkey":
-      return `${site}: it asked for a passkey, which this browser does not have, so it told the site at once that none is available. Look on the page for another way, such as a password or a code; a sign-in is still the captain's to make (emit_card browser_handoff).`;
+      return `${site}: it asked for a passkey, which this browser does not have, so it told the site at once that none is available. Look on the page for another way, such as a password or a code; a sign-in is still the captain's to make (${appTool("emit_card")} browser_handoff).`;
   }
 }
 

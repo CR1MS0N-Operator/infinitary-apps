@@ -399,6 +399,12 @@ type PairingDevice = {
   window?: true;
   /** The system it runs; a phone (`ios`) joins as a view whichever link it used (docs/devices.md, "Joining"). */
   system?: DeviceSystem;
+  /**
+   * It joins as a computer that only controls, whatever the link was made
+   * for: it already hosts its own first mate or runs work for another
+   * (docs/devices.md, "A computer that only controls").
+   */
+  controls?: true;
 };
 
 /**
@@ -524,6 +530,7 @@ async function pair(
     ...(again ? { again: true } : {}),
     ...(device.window ? { window: true } : {}),
     ...(device.system ? { system: device.system } : {}),
+    ...(device.controls ? { controls: true } : {}),
   });
   const answer = await new Promise<{ status: number; text: string }>((resolve, reject) => {
     const asked = request(

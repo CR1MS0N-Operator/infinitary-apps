@@ -76,7 +76,10 @@ export async function readUsageReport(options: {
       })
     : undefined;
   const env = folderLaunch ? folderLaunch.env : usageEnv(baseEnv);
-  const launch = (options.launch ?? defaultAgyUsageLaunch)(env);
+  // Resolve the installed `agy` binary from the host's own environment rather
+  // than `folderLaunch.env`, whose `HOME` points at `<account>/home` so
+  // `agy -p /usage` finds the account's token file without losing `~/.local/bin/agy`.
+  const launch = options.launch ? options.launch(env) : defaultAgyUsageLaunch(baseEnv);
   if (!launch) return { status: "missing" };
   const now = options.now ?? Date.now;
   const output = await new Promise<{ code: number | null; stdout: string } | Error>((resolve) => {
@@ -132,12 +135,27 @@ export async function readUsageReport(options: {
 /** How often the allowance is read while work runs on the program. */
 export const WORKING_READ_MS = 5 * 60_000;
 
+export type AntigravityAccount = {
+  id: string;
+  enabled: boolean;
+  signedOut: boolean;
+  geminiDir?: string;
+};
+
 export type AntigravityAllowanceDeps = {
   /** The connected Antigravity accounts, each with whether a session found it signed out and its folder when own-folder. */
-  accounts: () => { id: string; enabled: boolean; signedOut: boolean; geminiDir?: string }[];
+  accounts: () => AntigravityAccount[];
+  /**
+   * The active Antigravity account's id (`AccountVault.pin`), or undefined when
+   * none is active. When omitted (single-account unit tests), the first
+   * enabled signed-in account stands in as active.
+   */
+  activeAccountId?: () => string | undefined;
   /** Keeps one window's reading for the account (`PushedQuotaStore.record`). */
   record: (accountId: string, window: PushedWindow) => void;
-  /** A read while work runs kept a new reading, so the shown allowance can move. */
+  /** Called once per successful reading after its windows are recorded, so a hold can end when room returns. */
+  onReading?: (accountId: string, windows: readonly PushedWindow[]) => void;
+  /** A background read (working turn or active run-out) kept a new reading, so the shown allowance can move. */
   onWorkingRead?: () => void;
   /** Called when a folder account's token file is missing before a usage read starts. */
   onSignedOut?: (accountId: string) => void;
@@ -156,31 +174,93 @@ const defaultEvery = (run: () => void, ms: number) => {
 };
 
 /**
- * Reads the allowance while work runs and on the person's press. The
- * program keeps one sign-in for the whole user, so one report answers for
- * the one account (`MACHINE_LOGINS`); a read asked while one runs waits
- * for that read.
+ * Reads the Antigravity allowance:
+ * - While work runs on the active account, reads the active account alone every
+ *   five minutes (and at turn start when five minutes have passed).
+ * - On the person's press (opening Intelligence, Refresh, or finishing a
+ *   sign-in), reads every enabled signed-in Antigravity account, one at a time.
+ * - When the active account runs out (`no_headroom`), reads the other enabled
+ *   signed-in accounts once for that run-out episode so the switch card can
+ *   name one with room.
+ * Only one `agy -p /usage` process runs at a time.
  */
 export class AntigravityAllowance {
-  private inFlight: Promise<boolean> | undefined;
+  private pressInFlight: Promise<boolean> | undefined;
+  private activeInFlight: Promise<boolean> | undefined;
+  private queue: Promise<void> | undefined;
   private lastReadAt: number | undefined;
   private running = 0;
   private stopTimer: (() => void) | undefined;
+  /** Active account ids whose current run-out episode already read other accounts. */
+  private readonly runOutRead = new Set<string>();
 
   constructor(private readonly deps: AntigravityAllowanceDeps) {}
 
   /**
-   * Opening Subscriptions or pressing Recheck allowance: read now, once.
-   * True when the read kept a new reading, so the allowance shown moves.
+   * Opening Subscriptions, pressing Refresh / Recheck allowance, or finishing
+   * a sign-in: read every enabled signed-in Antigravity account once, active
+   * first, sequentially. True when at least one new reading was kept.
    */
   onPress(): Promise<boolean> {
-    return this.read();
+    if (this.pressInFlight) return this.pressInFlight;
+    const targets = this.orderedCandidates();
+    if (targets.length === 0) return Promise.resolve(false);
+    const activeId = this.activeId();
+    const run = this.enqueue(async () => {
+      let keptAny = false;
+      for (const account of targets) {
+        const kept = await this.readOne(account);
+        if (kept) {
+          keptAny = true;
+          if (activeId === undefined || account.id === activeId) {
+            this.lastReadAt = (this.deps.now ?? Date.now)();
+          }
+        }
+      }
+      return keptAny;
+    }).finally(() => {
+      if (this.pressInFlight === run) this.pressInFlight = undefined;
+    });
+    this.pressInFlight = run;
+    return run;
+  }
+
+  /**
+   * The active Antigravity account ran out (`no_headroom`): read the other
+   * enabled signed-in Antigravity accounts once for this run-out episode so
+   * the switch card can name one with room. Returns true when at least one
+   * new reading was kept.
+   */
+  onActiveRunOut(activeAccountId: string): Promise<boolean> {
+    if (this.runOutRead.has(activeAccountId)) return Promise.resolve(false);
+    this.runOutRead.add(activeAccountId);
+    const others = this.deps
+      .accounts()
+      .filter(
+        (candidate) =>
+          candidate.enabled && !candidate.signedOut && candidate.id !== activeAccountId,
+      );
+    if (others.length === 0) return Promise.resolve(false);
+    return this.enqueue(async () => {
+      let keptAny = false;
+      for (const account of others) {
+        if (await this.readOne(account)) keptAny = true;
+      }
+      if (keptAny) this.deps.onWorkingRead?.();
+      return keptAny;
+    });
+  }
+
+  /** Clears the run-out read guard once an account is no longer cut off with `no_headroom`. */
+  clearRunOut(accountId: string): void {
+    this.runOutRead.delete(accountId);
   }
 
   /**
    * A crewmate's turn on the program started (true) or ended (false). While
-   * any turn runs the allowance is read every five minutes, and a turn
-   * that starts more than five minutes after the last reading reads at once.
+   * any turn runs the active account's allowance is read every five minutes,
+   * and a turn that starts more than five minutes after the last reading reads
+   * at once. Inactive accounts are never read here.
    */
   onTurn(running: boolean): void {
     if (!running) {
@@ -201,41 +281,84 @@ export class AntigravityAllowance {
   }
 
   private workingRead(): void {
-    void this.read().then((kept) => {
+    void this.readActive().then((kept) => {
       if (kept) this.deps.onWorkingRead?.();
     });
   }
 
-  private read(): Promise<boolean> {
-    if (this.inFlight) return this.inFlight;
-    const account = this.deps
+  private activeId(): string | undefined {
+    return this.deps.activeAccountId ? this.deps.activeAccountId() : undefined;
+  }
+
+  private activeCandidate(): AntigravityAccount | undefined {
+    const enabled = this.deps
       .accounts()
-      .find((candidate) => candidate.enabled && !candidate.signedOut);
+      .filter((candidate) => candidate.enabled && !candidate.signedOut);
+    if (!this.deps.activeAccountId) return enabled[0];
+    const active = this.deps.activeAccountId();
+    return active ? enabled.find((candidate) => candidate.id === active) : undefined;
+  }
+
+  private orderedCandidates(): AntigravityAccount[] {
+    const enabled = this.deps
+      .accounts()
+      .filter((candidate) => candidate.enabled && !candidate.signedOut);
+    const active = this.activeId();
+    if (!active) return enabled;
+    return [
+      ...enabled.filter((candidate) => candidate.id === active),
+      ...enabled.filter((candidate) => candidate.id !== active),
+    ];
+  }
+
+  private readActive(): Promise<boolean> {
+    if (this.activeInFlight) return this.activeInFlight;
+    const account = this.activeCandidate();
     if (!account) return Promise.resolve(false);
+    const run = this.enqueue(async () => {
+      const kept = await this.readOne(account);
+      if (kept) this.lastReadAt = (this.deps.now ?? Date.now)();
+      return kept;
+    }).finally(() => {
+      if (this.activeInFlight === run) this.activeInFlight = undefined;
+    });
+    this.activeInFlight = run;
+    return run;
+  }
+
+  private enqueue<T>(work: () => Promise<T>): Promise<T> {
+    const run = this.queue ? this.queue.then(work, work) : work();
+    const tail = run.then(
+      () => undefined,
+      () => undefined,
+    );
+    this.queue = tail;
+    void tail.finally(() => {
+      if (this.queue === tail) this.queue = undefined;
+    });
+    return run;
+  }
+
+  private async readOne(account: AntigravityAccount): Promise<boolean> {
     if (account.geminiDir && !hasAntigravityTokenFile(account.geminiDir)) {
       this.deps.onSignedOut?.(account.id);
-      return Promise.resolve(false);
+      return false;
     }
-    this.inFlight = (async () => {
-      const read = await (
-        this.deps.read ??
-        (() =>
-          readUsageReport({
-            geminiDir: account.geminiDir,
-            ...(this.deps.launch ? { launch: this.deps.launch } : {}),
-          }))
-      )(account).catch(
-        // i18n-exempt: a log detail for developers
-        (): UsageRead => ({ status: "unreadable", detail: "the read failed" }),
-      );
-      if (read.status !== "ok") return false;
-      this.lastReadAt = (this.deps.now ?? Date.now)();
-      for (const window of read.windows) this.deps.record(account.id, window);
-      return true;
-    })().finally(() => {
-      this.inFlight = undefined;
-    });
-    return this.inFlight;
+    const read = await (
+      this.deps.read ??
+      (() =>
+        readUsageReport({
+          geminiDir: account.geminiDir,
+          ...(this.deps.launch ? { launch: this.deps.launch } : {}),
+        }))
+    )(account).catch(
+      // i18n-exempt: a log detail for developers
+      (): UsageRead => ({ status: "unreadable", detail: "the read failed" }),
+    );
+    if (read.status !== "ok") return false;
+    for (const window of read.windows) this.deps.record(account.id, window);
+    this.deps.onReading?.(account.id, read.windows);
+    return true;
   }
 }
 

@@ -196,7 +196,7 @@ export function createCatalogDispatch({
     const there = typeof named === "string" ? named : undefined;
     const stateThere = (name: ActionName) => {
       const said = there ? services.deviceSignIns.lastSaid(there) : null;
-      return name === "forge-sign-out"
+      return name === "forge-sign-out" || name === "forge-commit-identity"
         ? (said?.forges ?? { signIns: [], hosts: [] })
         : (said?.accounts ?? []);
     };

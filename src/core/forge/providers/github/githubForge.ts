@@ -414,9 +414,36 @@ export class GitHubForge implements Forge {
         ...(input.draft ? { draft: true } : {}),
       }),
     );
-    if (answer.status !== 201)
-      throw changeWriteError(answer.status, "opening the pull request", answer.body);
+    if (answer.status !== 201) throw await this.openWriteError(answer);
     return changeOf(JSON.parse(answer.body) as PullJson, input.branch);
+  }
+
+  /**
+   * GitHub answers the same 404 to a create naming a ref it cannot resolve and
+   * to a create from a sign-in that may only read the repository, so the answer
+   * alone cannot say which. Reading the repository's own permission for this
+   * sign-in tells them apart: a sign-in without push is refused by the
+   * permission, and pushing the branch again would change nothing.
+   */
+  private async openWriteError(answer: ForgeApiResponse): Promise<ForgeWriteError> {
+    const refusal = changeWriteError(answer.status, "opening the pull request", answer.body);
+    if (answer.status !== 404) return refusal;
+    let push: unknown;
+    try {
+      const repository = (await this.request("GET", this.repoPath())) as {
+        permissions?: { push?: unknown };
+      };
+      push = repository.permissions?.push;
+    } catch {
+      // An unreadable permission is no evidence either way: the 404 stands as GitHub sent it.
+      return refusal;
+    }
+    if (push !== false) return refusal;
+    return new ForgeWriteError(
+      "failed",
+      "permission",
+      `GitHub answered 404 when opening the pull request. Nothing was written: this sign-in may read ${this.owner()}/${this.location.name} but not write to it (permissions.push is false), and GitHub answers a write it does not allow with 404 instead of naming the permission`,
+    );
   }
 
   private checkReads(change: ForgeChange): GitHubChecks {

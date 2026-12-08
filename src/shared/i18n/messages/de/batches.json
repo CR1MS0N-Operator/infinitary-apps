@@ -98,6 +98,7 @@
   "batchesPanelOpenSettings": "In den Einstellungen öffnen",
   "batchesPanelOpenTask": "{key} öffnen",
   "batchesPanelOpening": "wird geöffnet",
+  "batchesPanelPassedOnRerun": "Bei Wiederholung bestanden: {names}",
   "batchesPanelPause": "Pausieren",
   "batchesPanelPausedFor": "pausiert seit {duration}",
   "batchesPanelPausedHeading": "Neue Bündel pausiert",
@@ -182,5 +183,6 @@
   "batchesPanelWhoRepairing": "{key} korrigiert die fehlgeschlagenen Überprüfungen. Du musst nichts tun.",
   "batchesPanelWhoRule": "Eine Regel dort, wo dein Projekt liegt, hält es an, zum Beispiel ein erforderliches Review.",
   "batchesPanelWhoSentBack": "{key} hat die fehlgeschlagenen Änderungen herausgenommen und korrigiert den Rest.",
+  "batchesPanelWhoStalled": "Nichts bringt dieses Bündel voran: {key} hat angehalten, und keine Überprüfungen laufen.",
   "batchesReadWords": "deine Bündel freigegebener Änderungen"
 }

@@ -25,6 +25,7 @@ import { FIRSTMATE_SESSION_ID } from "@shared/observe";
 import type { RequiredActionText } from "@shared/requiredActions";
 import { cutText } from "@shared/textCut";
 import { revisedLineWords } from "@shared/threadLines";
+import { appTool } from "../axi/appToolWords";
 import type { MessageFile } from "../overflow";
 import { decidedCardWidth } from "../pi/cardWidth";
 import type { EmittedCardInput } from "../session/tools";
@@ -1128,7 +1129,7 @@ export class CardThreads {
     }
     const task = card.taskId ? this.host.tasks.get(card.taskId) : undefined;
     if (task?.delivery?.captainAction?.cardId === card.id) {
-      return "a required action's words change only through revise_required_action, which keeps its filing and moves its generation; its thread takes a reply.";
+      return `a required action's words change only through ${appTool("revise_required_action")}, which keeps its filing and moves its generation; its thread takes a reply.`;
     }
     if (card.author !== "crewmate" && card.author !== "firstmate") {
       return "the app wrote this card, so its words and controls are not prose anyone revises; its thread takes a reply when it has one.";
@@ -1247,7 +1248,7 @@ export class CardThreads {
 
 /** What a receipt adds when another card's thread still waits on its author. */
 function stillWaitingWords(cards: readonly { id: string; title: string }[]): string {
-  return `The captain's reply under ${waitingCardWords(cards)} still waits on your answer: answer it there with reply, or in that card's emit_card revision, naming their message in answers_message.`;
+  return `The captain's reply under ${waitingCardWords(cards)} still waits on your answer: answer it there with ${appTool("reply")}, or in that card's ${appTool("emit_card")} revision, naming their message in answers_message.`;
 }
 
 function ownedBy(card: Card, caller: CardCaller): boolean {

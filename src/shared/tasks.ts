@@ -20,6 +20,7 @@ import { riskAssessmentSchema } from "./risk";
 import { deliverableSchema } from "./routingPolicy";
 import { projectTagViewSchema, taskTagViewSchema } from "./tags";
 import { taskBrowserFactSchema } from "./taskBrowser";
+import { taskCardHoldsShape } from "./taskFiles";
 import { taskPlanSchema } from "./taskPlan";
 import { effectiveTaskPoliciesSchema, taskRunsOnSchema } from "./taskPolicies";
 import { taskWaitSchema } from "./taskWaits";
@@ -824,6 +825,11 @@ export const taskCardRowSchema = z.strictObject({
   ending: z.string().optional(),
   /** When it ended, or when an open card was raised. */
   at: z.number(),
+  /**
+   * What its latest version holds for the task's Files tab (`./taskFiles`,
+   * `task-card-files`): absent from an older home, and on a card holding none.
+   */
+  ...taskCardHoldsShape,
 });
 export type TaskCardRow = z.infer<typeof taskCardRowSchema>;
 

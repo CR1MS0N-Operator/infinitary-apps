@@ -5,11 +5,11 @@ source:
   "#add-a-subscription":
     "94df10e72b4de4bf"
   "#name-your-accounts":
-    "56bca856585f99c8"
+    "3efac4dd913976b8"
   "#more-than-one-claude-subscription":
     "4d8701f23ec98b6f"
   "#your-google-ai-plan-through-antigravity":
-    "929b90bc58499424"
+    "749013664cf80dde"
   "#read-your-plans-allowance":
     "768b25fe184bdda6"
   "#claude-code-access-through-a-hub":
@@ -79,6 +79,7 @@ Quand un compte Claude a épuisé son quota, ses tâches passent d’elles-même
 Votre second fait de même, uniquement vers un compte réglé sur **Tous les projets**, et Activité le signale à chaque fois ; rien ne revient en arrière quand le premier compte est réinitialisé.
 Lorsque vous déplacez votre second vers un autre fournisseur depuis une carte de pause, une carte propose de revenir dès que le compte d’origine peut à nouveau servir ; choisissez **Rester sur** pour garder le fournisseur actuel afin que les reprises suivantes ne reposent plus la question.
 Si aucun compte que le projet peut utiliser n’a de quota, le travail attend la réinitialisation.
+Quand votre second propose sur une carte de déplacer le travail Claude en attente vers un autre compte, la carte compte à part les tâches arrêtées jusqu’à la réinitialisation et les tâches inactives, qui partent avec le même clic.
 
 ## Plus d’un abonnement Claude {#more-than-one-claude-subscription}
 
@@ -113,11 +114,13 @@ Votre second peut aussi l’utiliser : choisissez un modèle Gemini sous **Modè
 Tant qu’il fonctionne avec Antigravity, votre second ne lit pas lui-même Gmail, Agenda ni d’autres contenus Google, car Antigravity garde sa propre copie de la conversation, que **Supprimer le contenu Google** n’atteint pas ; vos équipiers continuent de les lire.
 Avant la connexion, Infinitary affiche ce que disent les conditions de Google : elles permettent à une autre app d’exécuter Antigravity sans modification, et si Google estime qu’un usage enfreint ses conditions, il peut suspendre votre accès à Antigravity, ce dont vous pouvez faire appel.
 La propre connexion Google d'Antigravity connecte chaque compte dans son propre dossier dans Infinitary, séparé de la connexion Antigravity de votre terminal, de sorte qu'Infinitary ne voit jamais votre mot de passe ni vos jetons.
+Vous pouvez connecter plusieurs comptes Antigravity — chacun doit être votre propre forfait Google AI — et chaque ligne affiche le niveau du forfait et le nom que vous lui donnez, jamais votre adresse Google.
+Un seul compte Antigravity est **Actif** à la fois sur chaque ordinateur, et Infinitary ne bascule jamais tout seul d’un compte à l’autre : choisissez **Activer** dans le menu d’une autre ligne à tout moment, ou cliquez sur la carte de changement lorsque le compte actif est épuisé.
 Les comptes Antigravity existants continuent d'utiliser la connexion de votre terminal jusqu'à ce que vous vous reconnectiez une fois sur la carte affichée par Infinitary.
-Infinitary demande à Antigravity quels modèles Gemini votre forfait propose au démarrage, toutes les quelques heures et quand vous ouvrez **Intelligence** dans les Réglages, sans envoyer de message, donc un modèle que Google ajoute à votre forfait apparaît tout seul.
+Infinitary demande à Antigravity quels modèles Gemini votre forfait actif propose au démarrage, toutes les quelques heures et quand vous ouvrez **Intelligence** dans les Réglages, sans envoyer de message, donc un modèle que Google ajoute à votre forfait actif apparaît tout seul ; les autres lignes Antigravity ne sont vérifiées que lorsque vous choisissez **Rechercher de nouveaux modèles** dans leur menu.
 Les modèles Orchestrator d’Antigravity sont écartés car ils ne fonctionnent que dans Antigravity.
-Pour utiliser un autre compte Google, choisissez **Se connecter avec un autre compte Google** dans le menu du compte ; cela se connecte dans le dossier propre à cette ligne et laisse l'Antigravity de votre terminal inchangé.
-Son allocation est lue toutes les cinq minutes pendant que votre équipage ou votre second y travaille, et quand vous ouvrez **Intelligence**.
+Pour utiliser un autre compte Google sur une ligne existante, choisissez **Se connecter avec un autre compte Google** dans le menu du compte ; cela se connecte dans le dossier propre à cette ligne et laisse l'Antigravity de votre terminal inchangé.
+L’allocation du compte actif est lue toutes les cinq minutes pendant que votre équipage ou votre second y travaille ; les autres comptes Antigravity ne sont lus que lorsque vous ouvrez **Intelligence** ou appuyez sur **Actualiser**, et une fois lorsque le compte actif est épuisé afin que la carte de changement puisse en proposer un qui a de la marge.
 
 ## Lire l’allocation de votre forfait {#read-your-plans-allowance}
 

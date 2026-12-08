@@ -579,6 +579,42 @@
       <string>%2$@ van con tu elección</string>
     </dict>
   </dict>
+  <key>cardClaudeSwitchIdle</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>%1$ld tarea inactiva, que también se mueve con el clic:</string>
+      <key>many</key>
+      <string>%1$ld tareas inactivas, que también se mueven con el clic:</string>
+      <key>other</key>
+      <string>%1$ld tareas inactivas, que también se mueven con el clic:</string>
+    </dict>
+  </dict>
+  <key>cardClaudeSwitchStopped</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>%1$ld tarea detenida hasta el restablecimiento:</string>
+      <key>many</key>
+      <string>%1$ld tareas detenidas hasta el restablecimiento:</string>
+      <key>other</key>
+      <string>%1$ld tareas detenidas hasta el restablecimiento:</string>
+    </dict>
+  </dict>
   <key>cardConsentRunbookPanels</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>

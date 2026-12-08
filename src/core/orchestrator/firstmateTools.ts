@@ -64,6 +64,7 @@ import { servedTaskTitle } from "./readerData";
 import { startedReply } from "./replyLine";
 import { writeStartedLine } from "./startedFromCard";
 import { creditedAsks, takenBackOf, takenBackRefusalText } from "./takeBack";
+import { unheardDirectionNotice } from "./unheardDirection";
 
 /**
  * The first mate's tools (docs/orchestrator-contract.md): cards, crew,
@@ -797,6 +798,13 @@ export function buildFirstmateTools(host: FirstmateToolHost, answerWhole?: numbe
         return appDispatch(channel, args, actor);
       },
       heard: (change) => heardDirection(host.turn, change, supervisor.overrides),
+      unheard: (change) =>
+        unheardDirectionNotice(
+          host.turn,
+          change,
+          supervisor.overrides,
+          host.options.knowledge?.directions,
+        ),
       // The host builds the card from the line's offer, never the
       // Firstmate, so its button does what its words say (docs/devices.md,
       // "Asking the first mate").

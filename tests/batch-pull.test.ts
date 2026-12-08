@@ -21,6 +21,7 @@ import {
   batchRunCheckFiles,
   windowsOnlyCheckFiles,
 } from "../scripts/batch-pull.mjs";
+import { selectLanes } from "../scripts/check-lanes.mjs";
 import { verifyBatchEvidence } from "../scripts/main-alpha-proof.mjs";
 import { runJobNames, type Scenario } from "./helpers/ciJobNames";
 import {
@@ -369,29 +370,47 @@ describe("batch-checks.yml", () => {
     expect(reads(confirmedRun.needs)).toBe(true);
   });
 
-  // INF-4382, without a job that waits beside the checks: each Linux test
-  // group's confirm starts in the sweep once the test groups ended with a
-  // failure, while the journeys and the Mac lanes run on, and only the
-  // swept batch asks for it.
-  it("confirms each Linux test group beside the checks once the test groups ended, and cancels nothing", () => {
+  // INF-4382, and the captain's pick "Confirm a failed Linux test group as
+  // soon as it fails, instead of after every Linux group ends": each Linux
+  // test group's confirm starts beside its group, needing only what
+  // linux-tests needs, and only the swept batch asks for it.
+  it("confirms each Linux test group beside its group, needing only what the groups need, and cancels nothing", () => {
     expect(Object.keys(checks.jobs)).not.toContain("first-failure");
     expect(checks.jobs.sweep!.with!.confirm).toBe(true);
     const own = verify.jobs["linux-tests-confirm"]! as Job & {
       strategy: { matrix: { group: string[] } };
     };
-    expect(own.needs).toBe("linux-tests");
-    const confirms = (confirm: boolean | null, result: string, cancelled = false) =>
-      workflowValue(
-        String(own.if),
-        { inputs: { confirm }, needs: { "linux-tests": { result } } },
-        { success: true, failure: false, always: true, cancelled },
-      );
-    expect(confirms(true, "failure")).toBe(true);
-    expect(confirms(true, "success")).toBe(false);
-    expect(confirms(true, "failure", true)).toBe(false);
+    const groups = verify.jobs["linux-tests"]!;
+    expect(own.needs).toBe(groups.needs);
+    const runs = (job: Job, inputs: Record<string, unknown>) => {
+      // verify.yml's request job selects a call's named lanes (scripts/check-lanes.mjs).
+      const lanes = typeof inputs.lanes === "string" && inputs.lanes !== "" ? inputs.lanes : "";
+      const request = lanes
+        ? { outputs: { tests: JSON.stringify(selectLanes(JSON.parse(lanes)).tests) } }
+        : {};
+      return Boolean(workflowValue(String(job.if), { inputs, needs: { request } }));
+    };
+    // Wherever the test groups run, the batch's confirms run beside them, and
+    // never where the groups do not run, which would leave a confirm waiting
+    // for a group job that never comes.
+    const sweepInputs = { ...checks.jobs.sweep!.with, part: "all" };
+    for (const change of [
+      {},
+      { part: "journeys" },
+      { mac_only: true },
+      { installer_only: true },
+      { installer_reuse: true },
+      // The hosted Mac lane GitHub never placed, as batch-checks.yml's
+      // mac-retry names it (scripts/batch-mac-retry.mjs).
+      { lanes: '["mac"]' },
+    ]) {
+      const inputs = { ...sweepInputs, ...change };
+      expect(runs(own, inputs), JSON.stringify(change)).toBe(runs(groups, inputs));
+    }
+    expect(runs(own, sweepInputs)).toBe(true);
     // Main's check and a release's call verify.yml without it.
-    expect(confirms(false, "failure")).toBe(false);
-    expect(Boolean(confirms(null, "failure"))).toBe(false);
+    expect(runs(own, { ...sweepInputs, confirm: false })).toBe(false);
+    expect(runs(own, { ...sweepInputs, confirm: null })).toBe(false);
     // One confirm for each test group, by the name linux-tests gives it.
     const groupNames = runJobNames("batch-pull-request.yml", confirmedRun)
       .filter((name) => / \(Linux(; group \d+\/\d+)?\)$/.test(name))
@@ -652,6 +671,125 @@ describe("a Linux test group's own confirm", () => {
       jobs: mac.slice(BATCH_PULL_CHECKS.length),
       files: "now-collapse.spec.ts",
     });
+  });
+
+  // The captain's pick "Confirm a failed Linux test group as soon as it
+  // fails, instead of after every Linux group ends". The rule: a group's
+  // confirm reads its group's log only once that group's job ended, and then
+  // answers it as the job ended. Bounded check: every reading order of up to
+  // two readings before the job is listed and two while it waits (queued or
+  // in progress), then each way it ends.
+  it("waits for its own group's job alone, and reads its log only once it ended", async () => {
+    const waiting = ["queued", "in_progress"] as const;
+    const before: (typeof waiting)[number][][] = [[]];
+    for (const first of waiting) {
+      before.push([first]);
+      for (const second of waiting) before.push([first, second]);
+    }
+    const ends = [
+      { conclusion: "success", log: FAILED_LOG, expected: { found: "none", files: "" } },
+      {
+        conclusion: "failure",
+        log: FAILED_LOG,
+        expected: { found: "confirm", files: FAILED_FILE },
+      },
+      {
+        conclusion: "cancelled",
+        log: "2026-11-08T08:05:48.9690171Z ##[error]The operation was canceled.\n",
+        expected: { found: "unanswerable", files: "" },
+      },
+    ];
+    let cases = 0;
+    for (const unlisted of [0, 1, 2])
+      for (const states of before)
+        for (const end of ends) {
+          const others = jobsOf(confirmedRun).filter((job) => job.name !== failed);
+          const own = { ...others[0]!, id: 9_001, name: failed };
+          const readings = [
+            ...Array.from({ length: unlisted }, () => null),
+            ...states.map((status) => ({ ...own, status, conclusion: null })),
+            { ...own, status: "completed", conclusion: end.conclusion },
+          ];
+          let at = 0;
+          const events: string[] = [];
+          const now = () => readings[Math.min(at, readings.length - 1)];
+          const github = {
+            rest: {
+              actions: {
+                listJobsForWorkflowRun: "jobs",
+                getJobForWorkflowRun: async ({ job_id }: { job_id: number }) => {
+                  events.push("job");
+                  expect(job_id).toBe(own.id);
+                  return { data: now() };
+                },
+                downloadJobLogsForWorkflowRun: async ({ job_id }: { job_id: number }) => {
+                  events.push(`log ${now()?.status}`);
+                  expect(job_id).toBe(own.id);
+                  return { data: end.log };
+                },
+              },
+            },
+            paginate: async () => {
+              events.push("jobs");
+              const job = now();
+              return job ? [...others, job] : others;
+            },
+          };
+          const waits: number[] = [];
+          const outputs = new Map<string, string>();
+          await groupFailure({
+            github,
+            context: { repo, runId: rehearsal.run },
+            core: {
+              info: () => {},
+              notice: () => {},
+              setOutput: (name: string, value: string) => outputs.set(name, value),
+            },
+            group,
+            wait: async (seconds) => {
+              waits.push(seconds);
+              at++;
+            },
+          });
+          const label = `${unlisted} unlisted, ${states.join(" ") || "none waiting"}, ${end.conclusion}`;
+          expect(Object.fromEntries(outputs), label).toEqual(end.expected);
+          expect(waits, label).toEqual(Array.from({ length: readings.length - 1 }, () => 120));
+          // The run's jobs are listed until the group's job is there, then that one job is read.
+          expect(events, label).toEqual([
+            ...Array.from({ length: unlisted + 1 }, () => "jobs"),
+            ...Array.from({ length: states.length }, () => "job"),
+            ...(end.conclusion === "success" ? [] : ["log completed"]),
+          ]);
+          cases++;
+        }
+    expect(cases).toBe(3 * 7 * 3);
+  });
+
+  // GitHub's Re-run failed jobs runs a failed group again, and its dependents,
+  // but not a confirm that passed, since the confirm no longer needs its
+  // group. The rule: a group's confirm takes that group's failed job only
+  // when the confirm ran in the job's own run attempt or a later one.
+  // Bounded check: every pair of attempts from 1 to 3, with each way a
+  // confirm can end.
+  it("takes a failed group only from a confirm of its own attempt or a later one", () => {
+    const confirmName = groupConfirmOf(FAILED_JOB);
+    let cases = 0;
+    for (const groupAttempt of [1, 2, 3])
+      for (const confirmAttempt of [1, 2, 3])
+        for (const conclusion of ["success", "failure", "skipped"]) {
+          const jobs = jobsOf(confirmedRun, [failed]).map((job) =>
+            job.name === confirmName ? { ...job, run_attempt: confirmAttempt, conclusion } : job,
+          );
+          const failedJobs = [{ name: failed, files: [FAILED_FILE], run_attempt: groupAttempt }];
+          const { confirmed } = groupConfirms(failedJobs, jobs);
+          const answered = conclusion !== "skipped" && confirmAttempt >= groupAttempt;
+          expect(confirmed, `${groupAttempt} ${confirmAttempt} ${conclusion}`).toEqual(
+            answered ? [FAILED_JOB] : [],
+          );
+          expect(laterPlan(failedJobs, confirmed).left).toBe(answered ? "nothing" : "confirm");
+          cases++;
+        }
+    expect(cases).toBe(27);
   });
 });
 
@@ -1378,7 +1516,12 @@ describe("the alpha's proof following a covered push to a batch pull request's r
       ),
     ).toThrow("successful batch run");
     expect(() =>
-      verifyBatchEvidence(run("failure"), jobsOf(passedRun, [failed]), REPOSITORY, rehearsal.tree),
+      verifyBatchEvidence(
+        run("failure"),
+        jobs.map((job) => (job === confirm ? { ...job, conclusion: "skipped" } : job)),
+        REPOSITORY,
+        rehearsal.tree,
+      ),
     ).toThrow("successful batch run");
   });
 
@@ -1571,7 +1714,7 @@ describe("the batch's verdict and the alpha's proof, as they stood with the firs
         listed().map((job) => job.name),
         name,
       ).toContain(name);
-    // Each test group's own confirm, once the test groups ended.
+    // Each test group's own confirm, once its group ended (here every check has).
     for (const job of listed().filter((job) =>
       job.name.startsWith(`${BATCH_PULL_CHECKS}${BATCH_PULL_GROUP_CONFIRM}`),
     )) {

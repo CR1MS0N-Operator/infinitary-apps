@@ -7,12 +7,13 @@ import { openCommandDoor } from "@core/axi/commandDoor";
 import { startConnection } from "@core/connection/connection";
 import { changesWithout } from "@core/connection/contractChanges";
 import type { LocalDoorRun } from "@core/connection/localDoor";
+import { shellSignIn } from "@core/devices/addressSignIn";
 import { ownComputerName } from "@core/devices/computerName";
 import { homeFinder } from "@core/devices/findHome";
 import { JoinedHome } from "@core/devices/joinedHome";
 import { dueMove, type FolderMove } from "@core/folderMove/due";
 import { startInBackground } from "@core/helper/background";
-import { windowFromWork } from "@core/helper/fromWindow";
+import { grantFollowed } from "@core/helper/fromWindow";
 import { restartOwnJob } from "@core/helper/runAgent";
 import { type RunPipes, watchRunForce } from "@core/helper/runForce";
 import { watchRunStop } from "@core/helper/windowsTask";
@@ -1203,6 +1204,10 @@ export async function startApp(
       if (!windowless) void voicePlace();
       const voiceHost = {
         ...host,
+        // The shell is made below, before any core starts.
+        get notifications() {
+          return shell.ownNotifications;
+        },
         voice: {
           modelReady: () => voiceModel.modelReady(),
           ensureModel: (progress: Parameters<VoiceModelService["ensureModel"]>[0]) =>
@@ -1272,6 +1277,7 @@ export async function startApp(
         keyReminders: () => keyReminders,
         keySystem: desktop.keys,
         joined: new JoinedHome(join(dataDir, "joined")),
+        signIn: shellSignIn(dataDir, app.isPackaged),
         // Beside a run: its local door, its pictures, and this window's own look.
         ...(besideRun
           ? {
@@ -1784,13 +1790,4 @@ export async function startApp(
       });
     });
   }
-}
-
-/**
- * Whether this computer's work keeps a grant its window would follow: one
- * neither left nor kept beside its own first mate (`JoinedHome.keepOwn`).
- */
-function grantFollowed(workDir: string, joined: JoinedHome): boolean {
-  const found = windowFromWork(workDir, joined.leftDeviceId());
-  return Boolean(found && found.grant.deviceId !== joined.keptOwnDeviceId());
 }

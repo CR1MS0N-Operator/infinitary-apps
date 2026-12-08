@@ -34,6 +34,7 @@ import {
   nextSentence,
   nextShort,
   nextTone,
+  noOneMoves,
   pausedFor,
   practiceSummary,
   shortCheckName,
@@ -838,8 +839,9 @@ function HoldLine({
 /**
  * Under the open batch's row: its checks as last read, a hold's failed checks,
  * and a declared fix. A failed check shows its job name (after the last " / "),
- * with the whole name on rest. Red marks failures only when no one has the hold;
- * while the crew or captain has the step the bar and line stay grey. A fix the
+ * with the whole name on rest. Red marks failures only when no one moves the batch;
+ * while the crew or captain has the step the bar and line stay grey, and checks a
+ * rerun declaration answers read passed on a rerun with the ok mark. A fix the
  * repair declared is said by the hold's sentence, so its line is left out.
  */
 function OpenDetail({ open, hold }: { open: NonNullable<PanelBatchRepo["open"]>; hold: HoldState | null }) {
@@ -848,9 +850,15 @@ function OpenDetail({ open, hold }: { open: NonNullable<PanelBatchRepo["open"]>;
   const state = stateOf(open);
   const fullNames = open.hold?.checks.join(", ") ?? "";
   const shortNames = open.hold?.checks.map(shortCheckName).join(", ") ?? "";
-  const failedDanger = !hold || hold === "none";
-  const failedText = m.batchesPanelFailed({ names: shortNames });
-  const failedFull = m.batchesPanelFailed({ names: fullNames });
+  const failedDanger = !hold || noOneMoves(hold);
+  // A rerun declaration that names every check the hold names answers them all.
+  const rerun = hold === "passed";
+  const failedText = rerun
+    ? m.batchesPanelPassedOnRerun({ names: shortNames })
+    : m.batchesPanelFailed({ names: shortNames });
+  const failedFull = rerun
+    ? m.batchesPanelPassedOnRerun({ names: fullNames })
+    : m.batchesPanelFailed({ names: fullNames });
   const fixKeys = hold ? open.fixKeys.filter((key) => key !== open.repair?.key) : open.fixKeys;
   return (
     <div className="fm-batches-panel-detail" data-batches-checks="">
@@ -880,10 +888,11 @@ function OpenDetail({ open, hold }: { open: NonNullable<PanelBatchRepo["open"]>;
         <span
           className={`fm-batches-panel-failed${!failedDanger ? " fm-batches-panel-failed-quiet" : ""}`}
           data-batches-failed=""
-          data-batches-failed-tone={failedDanger ? "danger" : "quiet"}
+          data-batches-failed-tone={failedDanger ? "danger" : rerun ? "ok" : "quiet"}
           title={failedFull}
         >
           {failedDanger && <StatusDot tone="danger" label={failedFull} />}
+          {rerun && <StatusDot tone="ok" label={failedFull} />}
           <span>{failedText}</span>
         </span>
       )}
@@ -966,11 +975,11 @@ function showsResult(which: Control, now: PanelBatchRepo | undefined): boolean {
 }
 
 /**
- * Whether a held batch's Try again leads, as Settings' held-batch box has it: while no repair
- * works on it or a setting refuses the merge. Elsewhere Try again lives in Settings under Step in yourself.
+ * Whether a held batch's Try again leads, as Settings' held-batch box has it: while nothing moves
+ * it or a setting refuses the merge. Elsewhere Try again lives in Settings under Step in yourself.
  */
 function answerLeads(hold: HoldState | null): boolean {
-  return hold === "setting" || hold === "none";
+  return hold === "setting" || (hold !== null && noOneMoves(hold));
 }
 
 /** One batch control: a stop of the panel's roving set, quiet unless it leads. */

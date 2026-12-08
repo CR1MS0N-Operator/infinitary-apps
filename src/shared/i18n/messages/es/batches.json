@@ -103,6 +103,7 @@
   "batchesPanelOpenSettings": "Abrir en Configuración",
   "batchesPanelOpenTask": "Abrir {key}",
   "batchesPanelOpening": "abriendo",
+  "batchesPanelPassedOnRerun": "Superada al repetir: {names}",
   "batchesPanelPause": "Pausar",
   "batchesPanelPausedFor": "en pausa {duration}",
   "batchesPanelPausedHeading": "Lotes nuevos en pausa",
@@ -194,5 +195,6 @@
   "batchesPanelWhoRepairing": "{key} está corrigiendo las comprobaciones fallidas. No necesitas hacer nada.",
   "batchesPanelWhoRule": "Lo retiene una regla donde se aloja tu proyecto, como una revisión obligatoria.",
   "batchesPanelWhoSentBack": "{key} sacó los cambios que fallaron y está corrigiendo el resto.",
+  "batchesPanelWhoStalled": "Nada está moviendo este lote: {key} se detuvo y no hay comprobaciones en curso.",
   "batchesReadWords": "tus lotes de cambios aprobados"
 }

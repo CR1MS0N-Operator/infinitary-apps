@@ -158,8 +158,6 @@ No validator's raw output reaches an agent: one translator words every schema re
 The iOS app may adapt how things work and where they appear, but anything new needs a deliberate design decision the captain approves first (`docs/ios.md`).
 An approved exception is recorded here with its decision.
 
-- **Keeping several computers on one phone (INF-5264's plan, INF-5265).**
-  The captain chose "The phone only, recorded as an approved exception to that rule": the phone keeps every computer it joined and switches between them, which the desktop app does not do, because a person's computers behind separate VPNs cannot see each other and one phone is the device that travels between them (`docs/ios.md`, "Several computers").
 - **Home Screen widget (INF-7404's approved plan, piece 1).**
   The widget shows what is waiting on the captain and what is working ([Home Screen widget](ios.md#the-home-screen-widget)).
 - **Shortcuts (INF-7404's approved plan, piece 2).**

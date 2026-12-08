@@ -387,7 +387,10 @@ export class CrewToolHooks {
   async homeShell(
     taskId: string,
     spec: Pick<import("../session/session").SessionSpec, "tools" | "shell" | "cwd">,
-    commitName?: (cwd: string) => Promise<import("../workspace/commitName").CommitName>,
+    commitName?: (
+      cwd: string,
+      taskId: string,
+    ) => Promise<import("../workspace/commitName").CommitName>,
   ): Promise<import("../session/session").TaskShell | undefined> {
     let shell = spec.shell;
     const taskCommands = this.core.options.taskCommands;
@@ -398,7 +401,7 @@ export class CrewToolHooks {
           this.appCommandHome(taskId, command),
         );
     }
-    return commitName ? withCommitName(shell, await commitName(spec.cwd)) : shell;
+    return commitName ? withCommitName(shell, await commitName(spec.cwd, taskId)) : shell;
   }
 
   /** Read-only task state shown by a bare bridged app-tool command (INF-9584 part 1). */

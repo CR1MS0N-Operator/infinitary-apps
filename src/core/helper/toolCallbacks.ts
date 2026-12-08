@@ -15,6 +15,7 @@ import { HOME } from "@shared/deviceNames";
 import type { WorkInvokeChannel } from "@shared/ipc";
 import { PLACED_COPY_CHUNK_BYTES, placedCardAnswerSchema, placedSecretsSchema } from "@shared/work";
 import { toolTextSchema, WORK_TOOL_REQUESTS, type WorkToolChannel } from "@shared/workTools";
+import { appTool } from "../axi/appToolWords";
 import { contractChange, listsChange } from "../connection/contractChanges";
 import { filesAskedOfHome, type TaskFiles } from "../files/taskFiles";
 import { PLACED_RELEASE_FILE_REFUSAL } from "../forge";
@@ -287,7 +288,7 @@ export function toolCallbacks(
       declared?.waitsOn?.length && !listsChange(options.homeChanges?.() ?? null, REPORT_WAITS_ON)
         ? Promise.resolve(
             // i18n-exempt: served to the crewmate as a tool answer
-            `Refused: ${HOME.the} runs an older Infinitary that cannot keep a report's waits_on. Nothing was reported; report again without waits_on and name the tasks in your text.`,
+            `Refused: ${HOME.the} runs an older Infinitary that cannot keep a ${appTool("report")}'s waits_on. Nothing was reported; ${appTool("report")} again without waits_on and name the tasks in your text.`,
           )
         : asks.withDeadline(
             "inf:work:report",

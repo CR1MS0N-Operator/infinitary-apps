@@ -182,6 +182,14 @@ export const pairRequestSchema = z.strictObject({
    * a computer that runs work (docs/devices.md, "Joining").
    */
   system: deviceSystemSchema.optional(),
+  /**
+   * A computer that already hosts its own first mate, or runs work for
+   * another, joins as one that only controls, whatever the link was made for
+   * (docs/devices.md, "A computer that only controls"). An older home refuses
+   * the field as malformed before spending the link, and the computer then
+   * joins as before and sets no work up for it.
+   */
+  controls: z.literal(true).optional(),
 });
 export type PairRequest = z.infer<typeof pairRequestSchema>;
 

@@ -1,4 +1,5 @@
 import { type CardNote, pointedAtLines } from "@shared/cardNotes";
+import { type AppToolWordsMode, appTool } from "../axi/appToolWords";
 
 /**
  * The captain's own moves as a lane hears them: a card's choice, close or
@@ -32,7 +33,7 @@ import { browserSlotFreeWords } from "../prompts/browserSlotFree";
 import {
   ABANDON,
   APPROVE_AND_BUILD,
-  ORDINARY_NOTE_READ_GUIDANCE,
+  ordinaryNoteReadGuidance,
   SAVE_AND_DEFER,
   START_THE_NEXT_STEP,
 } from "../prompts/cardContract";
@@ -417,17 +418,21 @@ function standingWordsRelay(where: string): string {
  */
 const THIS_CARD_RELAY = standingWordsRelay("this card's id");
 
-export const THREAD_STEER_PREAMBLE = [
-  "The captain replied in the thread on your card.",
-  "Do the work their words need first, then answer at once, before unrelated work: always give one short answer in the thread, one to three sentences, whether or not the card changes, with reply(card_id, text) - prose only - and, when their words change what the card should say, also revise it with emit_card under the same id (pass the answer as its reply parameter to do both in one call, saying what you changed and under which heading; every revision while you answer needs its own). Your answer names their message in answers_message, by its number below; until a line does, the card keeps showing them the version they replied under. Then report.",
-  "Their reply keeps your card on their screen beside its thread, and the thread shows what you are doing as you work; never acknowledge their words or announce a plan: they read your answer.",
-  "When the work will take more than a few minutes, first post one line with reply and interim true saying what you are doing; it keeps their reply waiting for your answer.",
-  // i18n-exempt: served to the crewmate, never shown to a person
-  "On your merge card, when their words change the work, post that one interim line, then answer with the revised card once the checks on the version you pushed pass: the app keeps the card from them until then, and a question the rework raises goes on a card of its own.",
-  "On your answering card of an answer task, when their words, however put, say they need nothing more from your answer and ask, correct or approve nothing, answer naming answers_message with signs_off true: it closes the card as read and the task as answered, and nothing more is owed.",
-  "Putting the change in, discarding it, a stronger model, or unrelated work is not yours: close your card with close_card and report the captain's words verbatim with needs_firstmate naming this card's id, so the first mate runs it.",
-  THIS_CARD_RELAY,
-].join(" ");
+export function threadSteerPreamble(mode?: AppToolWordsMode): string {
+  return [
+    "The captain replied in the thread on your card.",
+    `Do the work their words need first, then answer at once, before unrelated work: always give one short answer in the thread, one to three sentences, whether or not the card changes, with ${appTool("reply", mode)}(card_id, text) - prose only - and, when their words change what the card should say, also revise it with ${appTool("emit_card", mode)} under the same id (pass the answer as its reply parameter to do both in one call, saying what you changed and under which heading; every revision while you answer needs its own). Your answer names their message in answers_message, by its number below; until a line does, the card keeps showing them the version they replied under. Then report.`,
+    "Their reply keeps your card on their screen beside its thread, and the thread shows what you are doing as you work; never acknowledge their words or announce a plan: they read your answer.",
+    `When the work will take more than a few minutes, first post one line with ${appTool("reply", mode)} and interim true saying what you are doing; it keeps their reply waiting for your answer.`,
+    // i18n-exempt: served to the crewmate, never shown to a person
+    "On your merge card, when their words change the work, post that one interim line, then answer with the revised card once the checks on the version you pushed pass: the app keeps the card from them until then, and a question the rework raises goes on a card of its own.",
+    "On your answering card of an answer task, when their words, however put, say they need nothing more from your answer and ask, correct or approve nothing, answer naming answers_message with signs_off true: it closes the card as read and the task as answered, and nothing more is owed.",
+    `Putting the change in, discarding it, a stronger model, or unrelated work is not yours: close your card with ${appTool("close_card", mode)} and report the captain's words verbatim with needs_firstmate naming this card's id, so the first mate runs it.`,
+    THIS_CARD_RELAY,
+  ].join(" ");
+}
+
+export const THREAD_STEER_PREAMBLE = threadSteerPreamble("tools");
 
 /**
  * The durable wake emitted when a captain's declared choice closes an answer
@@ -733,7 +738,7 @@ export const CAPTAIN_WORDS_HEAD = "The captain's words, verbatim:";
 
 export function threadReplyLead(facts: Extract<WakeFacts, { kind: "thread-reply" }>): string {
   return [
-    facts.appCard ? THREAD_APP_CARD_PREAMBLE : THREAD_STEER_PREAMBLE,
+    facts.appCard ? THREAD_APP_CARD_PREAMBLE : threadSteerPreamble(),
     ...(facts.browserHeld ? [THREAD_BROWSER_HELD] : []),
     `Card "${facts.card.title}" (${facts.card.id}).${facts.card.messageId !== undefined ? ` This is the captain's message ${facts.card.messageId}${facts.card.lifecycle ? ` in lifecycle ${facts.card.lifecycle}` : ""}; a line on this card answers it only when it names it in answers_message.` : ""}${fromText(facts.from, "wrote it")}`,
     CAPTAIN_WORDS_HEAD,
@@ -763,7 +768,7 @@ export const CREWMATE_TAB_STEER_LEAD = [
  */
 export const CAPTAIN_MESSAGE_OPENINGS: readonly string[] = [
   CREWMATE_TAB_STEER_LEAD,
-  THREAD_STEER_PREAMBLE,
+  threadSteerPreamble(),
   THREAD_APP_CARD_PREAMBLE,
 ].map((lead) => lead.split("\n")[0] ?? lead);
 
@@ -885,7 +890,7 @@ export const CAPTAIN_WORDS: KindWords<CaptainFacts> = {
     facts.duplicateOf
       ? `${CARD_CLOSED_STEER_PREFIX}"${facts.card.title}" (${facts.card.id}) as a duplicate of "${facts.duplicateOf.title}" (${facts.duplicateOf.id}), without choosing.`
       : facts.read
-        ? `${NOTE_GOT_IT_STEER_PREFIX}"${facts.card.title}" (${facts.card.id}). ${ORDINARY_NOTE_READ_GUIDANCE}`
+        ? `${NOTE_GOT_IT_STEER_PREFIX}"${facts.card.title}" (${facts.card.id}). ${ordinaryNoteReadGuidance()}`
         : `${CARD_CLOSED_STEER_PREFIX}"${facts.card.title}" (${facts.card.id}) without choosing.`,
   "project-change": (facts) =>
     `The captain answered the app’s project change card “${facts.title}”: ${facts.outcome}.${facts.reason ? ` ${facts.reason}` : ""} Read the current project values before starting work. This is an outcome, not permission for another change.`,

@@ -150,11 +150,26 @@ const leftSchema = z.strictObject({
 });
 export type LeftNote = Omit<z.infer<typeof leftSchema>, "version" | "unfinished" | "deviceId">;
 
+/**
+ * `left.json` once its words no longer hold, such as after joining again
+ * beside this computer's own first mate, while the device it left must still
+ * never open again (`leftSchema`'s `deviceId`).
+ */
+const leftDeviceOnlySchema = z.strictObject({
+  version: z.literal(1),
+  deviceId: z.string().min(1).max(64),
+});
+
 export class JoinedHome {
   constructor(
     private readonly dir: string,
     private readonly onProblem: (text: string) => void = (text) => console.warn(`[joined] ${text}`),
   ) {}
+
+  /** The folder this store keeps, which the list of kept first mates shares (`./firstMates.ts`). */
+  folder(): string {
+    return this.dir;
+  }
 
   /**
    * The Mac this app controls, or null when it controls none. A file that
@@ -348,23 +363,45 @@ export class JoinedHome {
    * Stops controlling it: the grant and its key are deleted, and one note says
    * which Mac and why. With `unfinished`, a computer that runs work notes too
    * that removing what Firstmate set up here has begun and not finished; with
-   * `deviceId`, which device on that Mac's list this was.
+   * `deviceId`, which device on that Mac's list this was; with `keepLook`,
+   * this computer's own look stays for the other first mates it keeps.
    */
-  leave(note: LeftNote, unfinished?: readonly string[], deviceId?: string): void {
-    rmSync(join(this.dir, HOME_FILE), { force: true });
-    rmSync(join(this.dir, HOME_ADDRESSES_FILE), { force: true });
-    rmSync(join(this.dir, LOOK_FILE), { force: true });
-    rmSync(join(this.dir, WASH_MOVED_FILE), { force: true });
-    rmSync(join(this.dir, COLOR_THEME_FILE), { force: true });
-    rmSync(join(this.dir, OWN_LIST_JOINED_FILE), { force: true });
-    rmSync(join(this.dir, HOME_NUMBER_FILE), { force: true });
-    rmSync(join(this.dir, STEPPED_DOWN_FILE), { force: true });
+  leave(note: LeftNote, unfinished?: readonly string[], deviceId?: string, keepLook = false): void {
+    this.dropGrant();
+    // The look stays while this computer keeps other first mates, which share it.
+    if (!keepLook) {
+      rmSync(join(this.dir, LOOK_FILE), { force: true });
+      rmSync(join(this.dir, WASH_MOVED_FILE), { force: true });
+      rmSync(join(this.dir, COLOR_THEME_FILE), { force: true });
+    }
+    this.noteLeft(note, unfinished, deviceId);
+  }
+
+  /**
+   * Writes the note of which first mate this computer left or was removed
+   * by: for `leave` once the top grant is gone, and for `FirstMates.leave`
+   * when another first mate goes while any top grant stays. Without
+   * `deviceId`, the device an earlier note recorded stays: a note about
+   * another first mate must not let the window open the one it left again.
+   */
+  noteLeft(note: LeftNote, unfinished?: readonly string[], deviceId?: string): void {
+    const kept = deviceId ?? this.leftDeviceId();
     this.write(LEFT_FILE, {
       version: 1,
       ...note,
       ...(unfinished ? { unfinished } : {}),
-      ...(deviceId ? { deviceId } : {}),
+      ...(kept ? { deviceId: kept } : {}),
     });
+  }
+
+  /**
+   * Clears the note's words, which no longer hold once this computer keeps
+   * another first mate (`FirstMates.add`); the device it recorded stays.
+   */
+  clearLeftWords(): void {
+    const deviceId = this.leftDeviceId();
+    if (deviceId) this.write(LEFT_FILE, { version: 1, deviceId });
+    else rmSync(join(this.dir, LEFT_FILE), { force: true });
   }
 
   /** Whether this computer's own list joined its home's (`OWN_LIST_JOINED_FILE`). */
@@ -374,6 +411,15 @@ export class JoinedHome {
 
   markOwnListJoined(): void {
     this.write(OWN_LIST_JOINED_FILE, { version: 1 });
+  }
+
+  /** Deletes the grant and what belongs to it alone, as Leave does, without a note. */
+  dropGrant(): void {
+    rmSync(join(this.dir, HOME_FILE), { force: true });
+    rmSync(join(this.dir, HOME_ADDRESSES_FILE), { force: true });
+    rmSync(join(this.dir, OWN_LIST_JOINED_FILE), { force: true });
+    rmSync(join(this.dir, HOME_NUMBER_FILE), { force: true });
+    rmSync(join(this.dir, STEPPED_DOWN_FILE), { force: true });
   }
 
   /** Notes that this app kept its own first mate when the grant for `deviceId` came. */
@@ -400,7 +446,12 @@ export class JoinedHome {
 
   /** The device this app last left or was removed as, when the note says. */
   leftDeviceId(): string | null {
-    return this.readLeft()?.deviceId ?? null;
+    const raw = this.readLeftFile();
+    return (
+      leftSchema.safeParse(raw).data?.deviceId ??
+      leftDeviceOnlySchema.safeParse(raw).data?.deviceId ??
+      null
+    );
   }
 
   /** A removal here that has not finished: what it could not remove yet, or null when none waits. */
@@ -533,10 +584,14 @@ export class JoinedHome {
   }
 
   private readLeft(): z.infer<typeof leftSchema> | null {
+    return leftSchema.safeParse(this.readLeftFile()).data ?? null;
+  }
+
+  private readLeftFile(): unknown {
     const path = join(this.dir, LEFT_FILE);
     if (!existsSync(path)) return null;
     try {
-      return leftSchema.parse(JSON.parse(readFileSync(path, "utf8")));
+      return JSON.parse(readFileSync(path, "utf8"));
     } catch {
       return null;
     }

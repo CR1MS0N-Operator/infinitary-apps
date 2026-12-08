@@ -18,6 +18,7 @@ import { changePageUrl } from "@shared/forgeKinds";
 import { isForkReview } from "@shared/mergeReview";
 import { reviewHolds } from "@shared/pullReview";
 import type { RepoView } from "@shared/repos";
+import { appTool } from "../axi/appToolWords";
 import {
   allowanceResetOf,
   BATCH_CHECK,
@@ -1066,7 +1067,7 @@ function noneStarted(checks: { items: { state: ForgeCheckState }[]; complete?: b
 function emptyWords(audience: Audience): string[] {
   if (audience === "crewmate") {
     return [
-      "No check has started at this version, and nothing declares that it has none. If checks are still to start, end your turn: the app is watching and wakes you when they finish, or when its watch ends with none started. If this pull request runs no checks, declare that now with check_change absentChecks (its version, the evidence and the local gate run at it), and the reading then says no checks; add project true when the evidence shows the project's default branch runs none, so its later changes need no declaration. If you have no such evidence, report that this pull request has no checks and nothing to declare instead of waiting; an empty reading alone stays pending.",
+      `No check has started at this version, and nothing declares that it has none. If checks are still to start, end your turn: the app is watching and wakes you when they finish, or when its watch ends with none started. If this pull request runs no checks, declare that now with ${appTool("check_change")} absentChecks (its version, the evidence and the local gate run at it), and the reading then says no checks; add project true when the evidence shows the project's default branch runs none, so its later changes need no declaration. If you have no such evidence, report that this pull request has no checks and nothing to declare instead of waiting; an empty reading alone stays pending.`,
     ];
   }
   return [
@@ -1146,10 +1147,10 @@ function watchWords(
   }
   return earlyOwed
     ? [
-        "The app is watching these checks and will wake you once when the first check fails, and once when they finish. End your turn now and wait for that message; do not call check_change again until it comes.",
+        `The app is watching these checks and will wake you once when the first check fails, and once when they finish. End your turn now and wait for that message; do not call ${appTool("check_change")} again until it comes.`,
       ]
     : [
-        "The app is watching these checks and will wake you once when they finish. You already read a failed check, so that early wake will not come. End your turn now and wait; do not call check_change again until it comes.",
+        `The app is watching these checks and will wake you once when they finish. You already read a failed check, so that early wake will not come. End your turn now and wait; do not call ${appTool("check_change")} again until it comes.`,
       ];
 }
 

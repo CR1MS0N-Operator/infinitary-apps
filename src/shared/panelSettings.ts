@@ -120,6 +120,7 @@ export const PANEL_SETTINGS: Record<ActionName, PanelSetting> = {
   "integration-action-rule": { unreadable: "names" },
   "integration-key": { unreadable: "act" },
   "integration-check": { unreadable: "names" },
+  "forge-commit-identity": { unreadable: "names" },
   "forge-sign-out": { unreadable: "names" },
   diagnostics: { unreadable: "names" },
   contribution: { unreadable: "names" },

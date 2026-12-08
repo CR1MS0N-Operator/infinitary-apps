@@ -120,6 +120,8 @@
     "plural": "count",
     "other": "將隨你的選擇一起送出：{items}"
   },
+  "cardCheckChangedBody": "船員變更了這項檢查要做的事、使用的資源或費用，所以我移除了這個問題的按鈕。船員會依檢查現在的樣子重新詢問。",
+  "cardCheckChangedTitle": "這項檢查在你回答前已變更",
   "cardChosenAutomaticallyByProject": "此專案的決定卡片設定選擇了「{label}」。",
   "cardChosenAutomaticallyByTask": "此任務的決定卡片設定選擇了「{label}」。",
   "cardChosenAutomaticallyReply": "在這裡回覆即可改變方向；在那之前，工作會照這個選擇繼續。",
@@ -141,12 +143,20 @@
   "cardClaudeOwnFolderTitle": "再登入一次 {account}",
   "cardClaudeOwnFolderTitleThere": "再次登入{where}的 {account}",
   "cardClaudeOwnFolderWho": "請以 {organization} 中的 {account} 登入，讓該帳號保持同一登入。",
-  "cardClaudeSwitchBody": "{from} 的額度已用完，所以這些工作在等待額度重設：",
+  "cardClaudeSwitchBody": "{from} 的額度已用完。這些工作在它上面執行。",
+  "cardClaudeSwitchIdle": {
+    "plural": "count",
+    "other": "{count} 個閒置任務，也會隨這次點擊一起移動："
+  },
   "cardClaudeSwitchKeepWaiting": "繼續等待",
   "cardClaudeSwitchMove": "移到 {to}",
   "cardClaudeSwitchNothingWaits": "現在沒有工作在等待它",
   "cardClaudeSwitchOutdated": "這個移動提議已過時，因此沒有移動任何內容。新的卡片會再次提出移動。",
   "cardClaudeSwitchRoom": "{to} 現在有額度。每個對話都會在那裡繼續。",
+  "cardClaudeSwitchStopped": {
+    "plural": "count",
+    "other": "{count} 個任務停止，等待額度重設："
+  },
   "cardClaudeSwitchThere": "這項工作{where}執行，{to} 也已在那裡登入，因此工作留在那台電腦上。",
   "cardClaudeSwitchTitle": "把等待中的 Claude 工作移到 {to}？",
   "cardConsentChanges": "更改",

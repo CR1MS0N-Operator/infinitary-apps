@@ -8,7 +8,7 @@ description: Look into a computer short on memory after the captain agrees; meas
 The captain chose ask first: the first mate offers a read-only look before starting you, naming this computer and the use of the captain’s plan’s allowance.
 Confirm that permission in the task’s brief or card choice; if missing, ask before looking and start no investigation until yes.
 Permission to look is not permission to stop anything.
-Use the computer named in the brief; a shell on another computer cannot inspect it, so report needs_firstmate to coordinate a crewmate there rather than guessing from local readings.
+Use the computer named in the brief; a shell on another computer cannot inspect it, so {{tool:report}} needs_firstmate to coordinate a crewmate there rather than guessing from local readings.
 Keep one look per computer, no project, and reuse its card and task while open.
 After an answer, another offer waits for a new memory warning ID, which the app gives only after the computer read normal for 30 minutes, or a new line-blocked notice for a different run; missing readings prove neither.
 No pressure notice authorizes killing, pausing, slowing or moving running work.
@@ -42,9 +42,9 @@ Match a candidate’s working folder, parent tree, recorded stop, identifier or 
 A program whose working folder or files are in the app’s `kept/` folder, or that `kept/jobs.json` lists, is a job the captain asked to keep running after its task closed: its folder name names the task that set it up, but it is never that task’s leftover, and it is never offered to stop.
 Include the app’s named `work/worktree-trash/` folder when a candidate’s working folder points there; do not sweep other folders to find it.
 A retired folder keeps its original basename with a random suffix; task temporary folders can include `<task-id>-temp-<suffix>`, and older folders can include a timestamp before the original basename.
-Treat the original task id as a lookup lead, not the random suffix; confirm it with tasks and the task’s recorded paths or timeline.
+Treat the original task id as a lookup lead, not the random suffix; confirm it with {{tool:tasks}} and the task’s recorded paths or timeline.
 A folder name that resolves to no task has no established owner, uncertain: do not infer finished ownership or offer it just because it is in the trash.
-Read the actual task’s status with tasks; age and idleness alone never mean finished.
+Read the actual task’s status with {{tool:tasks}}; age and idleness alone never mean finished.
 Check for a shared service’s dependents before proposing to stop it.
 
 Classify each owner as a finished task, an open task, CI, or no established task owner, keeping evidence and uncertainty explicit.

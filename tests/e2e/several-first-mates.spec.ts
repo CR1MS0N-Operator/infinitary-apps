@@ -1,0 +1,131 @@
+import { type ElectronApplication, expect, type Page, test } from "@playwright/test";
+import { CardStore } from "../../src/core/storage/cardStore";
+import { openDatabase } from "../../src/core/storage/db";
+import * as m from "../../src/shared/i18n/messages.generated";
+import { scratchDir } from "../helpers/scratchDirs";
+import { openDevices } from "./deviceFixtures";
+import { launchApp } from "./launch";
+import { startMockProvider } from "./mockProvider";
+import { shownCard } from "./stack";
+import { pressWindowKey, untilWindowCommands } from "./windowKeys";
+
+/**
+ * The several first mates plan (docs/view.md, "Several first mates"): a
+ * desktop whose own first mate was used joins another computer's first mate
+ * beside it, switches between the two from the top line by its key, and
+ * Leave acts on the shown one alone.
+ */
+
+/** A card on a first mate's stage, so its window is told apart and its first mate counts as used. */
+function seedCard(dir: string, title: string) {
+  const db = openDatabase(dir);
+  new CardStore(db).upsert({
+    id: `card-${title.replace(/\W+/g, "-").toLowerCase()}`,
+    author: "firstmate",
+    priority: 50,
+    meta: "harbour",
+    status: "ready",
+    createdAt: Date.now(),
+    title,
+    body: "<p>Ready when you are.</p>",
+    actions: [],
+  });
+  db.close();
+}
+
+/** Opens the top line's menu by its key and shows the first mate named, from the keyboard alone. */
+async function pick(app: ElectronApplication, page: Page, name: string) {
+  // A switch starts the window over, so its keys reach the shell again only once it follows them.
+  await untilWindowCommands(page, 30_000);
+  await pressWindowKey(app, "i", ["meta"]);
+  const menu = page.getByRole("menu", { name: m.devicesFirstMatesMenu() });
+  await expect(menu).toBeVisible();
+  const item = menu.getByRole("menuitemradio", { name: new RegExp(`^${name}`) });
+  // Focus starts on the shown first mate; the arrows walk to the one asked for.
+  for (
+    let step = 0;
+    step < 4 && !(await item.evaluate((node) => node === document.activeElement));
+    step++
+  )
+    await page.keyboard.press("ArrowDown");
+  await expect(item).toBeFocused();
+  await page.keyboard.press("Enter");
+}
+
+test("keeps its own first mate beside another computer's, switches by the top line's key, and leaves one", async () => {
+  test.setTimeout(240_000);
+  const homePro = scratchDir("several-first-mates-pro-");
+  seedCard(homePro, "Chart the harbour");
+  const homeMini = scratchDir("several-first-mates-mini-");
+  seedCard(homeMini, "Paint the boathouse");
+  const provider = await startMockProvider();
+  const pro = await launchApp({
+    userDataDir: homePro,
+    reuseMockProvider: provider,
+    env: { INFINITARY_DEVICE_NAME: "MacBook Pro" },
+  });
+  const mini = await launchApp({
+    userDataDir: homeMini,
+    reuseMockProvider: provider,
+    env: { INFINITARY_DEVICE_NAME: "Mac mini" },
+  });
+  try {
+    const { page } = mini;
+    await expect(shownCard(page, "Paint the boathouse")).toBeVisible({ timeout: 30_000 });
+    // With one first mate kept there is no switcher.
+    await expect(page.locator("[data-first-mate-switcher]")).toHaveCount(0);
+
+    await test.step("joins another first mate and keeps its own running", async () => {
+      const invite = await pro.page.evaluate(() =>
+        window.infinitary.devices.invite({ kind: "mac" }),
+      );
+      await page.evaluate((link) => {
+        void window.infinitary.devices.join(link);
+      }, invite.link);
+      await expect(page.locator("[data-first-mate-switcher]")).toBeVisible({ timeout: 60_000 });
+      await expect(page.locator("[data-remote-control]")).toHaveAttribute(
+        "data-remote-control",
+        "in-reach",
+        { timeout: 60_000 },
+      );
+      await expect(shownCard(page, "Chart the harbour")).toBeVisible();
+      // MacBook Pro lists it as a computer that only controls.
+      expect(
+        (await pro.page.evaluate(() => window.infinitary.devices.list())).map(({ name, kind }) => ({
+          name,
+          kind,
+        })),
+      ).toEqual([{ name: "Mac mini", kind: "view" }]);
+    });
+
+    await test.step("switches to its own first mate and back from the keyboard", async () => {
+      await pick(mini.app, page, "Mac mini");
+      await expect(shownCard(page, "Paint the boathouse")).toBeVisible({ timeout: 30_000 });
+      await expect(page.locator("[data-first-mate-own]")).toBeVisible();
+      await pick(mini.app, page, "MacBook Pro");
+      await expect(shownCard(page, "Chart the harbour")).toBeVisible({ timeout: 30_000 });
+    });
+
+    await test.step("Leave acts on the shown first mate and shows its own again", async () => {
+      await openDevices(page);
+      const rows = page.locator("[data-first-mate-row]");
+      await expect(rows).toHaveCount(2);
+      await page
+        .getByRole("button", { name: m.settingsControllingLeaveNamed({ name: "MacBook Pro" }) })
+        .click();
+      await page
+        .getByRole("button", { name: m.settingsControllingLeaveButton(), exact: true })
+        .click();
+      await expect(page.locator("[data-first-mate-switcher]")).toHaveCount(0, { timeout: 30_000 });
+      await page.keyboard.press("Escape");
+      await expect(shownCard(page, "Paint the boathouse")).toBeVisible({ timeout: 30_000 });
+      await expect
+        .poll(() => pro.page.evaluate(() => window.infinitary.devices.list()))
+        .toEqual([]);
+    });
+  } finally {
+    await mini.close();
+    await pro.close();
+    await provider.close();
+  }
+});

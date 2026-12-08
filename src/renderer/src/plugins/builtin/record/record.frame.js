@@ -1334,10 +1334,15 @@
       if (open.includes(node.getAttribute("data-record-section"))) node.open = true;
     }
   };
-  /** The shown tab, as the host's state names it (INF-2261). @param {unknown} state */
+  /**
+   * The shown tab, as the host's state names it (INF-2261). Files is the
+   * window's own (docs/task-card-tabs.md, "The Files tab"): this body then
+   * shows none of its parts.
+   * @param {unknown} state
+   */
   const showView = (state) => {
     const view = /** @type {{ view?: unknown } | null} */ (state)?.view;
-    root.dataset.view = view === "cards" || view === "activity" ? view : "info";
+    root.dataset.view = view === "cards" || view === "files" || view === "activity" ? view : "info";
   };
   showView(bridge.state);
   restoreSections(bridge.state);

@@ -93,6 +93,7 @@
   "batchesPanelOpenSettings": "Mở trong Cài đặt",
   "batchesPanelOpenTask": "Mở {key}",
   "batchesPanelOpening": "đang mở",
+  "batchesPanelPassedOnRerun": "Đạt khi chạy lại: {names}",
   "batchesPanelPause": "Tạm dừng",
   "batchesPanelPausedFor": "tạm dừng {duration}",
   "batchesPanelPausedHeading": "Các lô mới đang tạm dừng",
@@ -170,5 +171,6 @@
   "batchesPanelWhoRepairing": "{key} đang sửa các kiểm tra thất bại. Bạn không cần làm gì.",
   "batchesPanelWhoRule": "Một quy tắc tại nơi lưu trữ dự án đang giữ lô này, chẳng hạn yêu cầu rà soát.",
   "batchesPanelWhoSentBack": "{key} đã rút các thay đổi thất bại ra và đang sửa phần còn lại.",
+  "batchesPanelWhoStalled": "Không có gì đang xử lý lô này: {key} đã dừng và không có kiểm tra nào đang chạy.",
   "batchesReadWords": "các lô thay đổi đã duyệt của bạn"
 }

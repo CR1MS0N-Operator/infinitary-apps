@@ -399,19 +399,19 @@ Two places, and the skill for the data source you need (`github-prs`, `quota`,
 
 ## Before you report
 
-- `lint_panel` reads your files and answers with findings. A **refusal** is
+- `{{tool:lint_panel}}` reads your files and answers with findings. A **refusal** is
   not mountable - fix it. A **warning** names the nearest token - take it. A
   **note** is a shape worth a second thought. When the extension does not
   compile, the compiler's verdict follows the findings.
-- `capture_panel` screenshots the panel at rail width, dark and light. While
+- `{{tool:capture_panel}}` screenshots the panel at rail width, dark and light. While
   you work it photographs your draft, drawn out of sight; the captain's rail
   keeps the version he had. Look at both. A panel that reads well in dark and
   turns to mud in light is not done; that is almost always a raw color.
-- `place_panel` puts your version on the captain's own rail and answers with
+- `{{tool:place_panel}}` puts your version on the captain's own rail and answers with
   what his window did with it: drawn, or why not - another panel already holds
   its id, its module would not import, its body threw, its presence rule finds
   nothing to show, his layout hides it, or his rail is too short and folded it
-  to its header or gathered it into the rail's More row. Then `capture_panel`
+  to its header or gathered it into the rail's More row. Then `{{tool:capture_panel}}`
   again photographs it docked, as he sees it. Place it and look at it before
   every report, the first build and every change. Until you place it or
   report, the captain's rail keeps the panel's last commit and your version runs out of
@@ -465,7 +465,7 @@ The refusal names this section. Update the code, never the saved data:
   helper that touches `context.db` `async`, `await` every call, including those in helper
   files, and set `"api": 2` in `manifest.json`.
 
-Keep what the panel does as it was. Run `lint_panel` and place the panel: once the app
+Keep what the panel does as it was. Run `{{tool:lint_panel}}` and place the panel: once the app
 accepts the file, the line on the panel goes and its background work starts on its own,
 with no Retry.
 

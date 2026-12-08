@@ -5,9 +5,11 @@ source:
   "#the-computer-where-your-first-mate-lives":
     "4b2f3b5445024d6a"
   "#add-a-computer":
-    "8957e4e89d89c750"
+    "672695e1ba6e8f81"
   "#control-your-first-mate-from-another-computer":
     "6611076f89277d62"
+  "#keep-several-first-mates":
+    "806b71a65ad40229"
   "#rename-a-computer":
     "b1feef273d5da84f"
   "#a-computer-that-runs-work":
@@ -63,12 +65,12 @@ Dort muss die „Entfernte Anmeldung“ aktiviert sein; unter Linux sein SSH-Ser
 Computer im selben Netzwerk stehen unter **In diesem Netzwerk**, du kannst also einen auswählen.
 Du kannst auch deinen ersten Offizier bitten, einen Computer hinzuzufügen, und er empfiehlt die Adresse.
 
-Auf einem neuen Mac oder x64-Linux-Computer zeigt der erste Start von Infinitary die Adresse, die du eintippst: Wähl **Vom Computer deines ersten Offiziers einrichten**.
+Auf einem neuen Mac oder einem neuen x64- oder ARM64-Linux-Computer zeigt der erste Start von Infinitary die Adresse, die du eintippst: Wähl **Vom Computer deines ersten Offiziers einrichten**.
 Es zeigt zuerst die Adresse dieses Computers im privaten Netzwerk, etwa die von Tailscale, dann seine Adresse im lokalen Netzwerk, jeweils mit **Kopieren**.
 Sobald der Computer, auf dem dein erster Offizier lebt, ihn hinzufügt, öffnet jenes Fenster deinen ersten Offizier von selbst, solange darin noch nichts eingerichtet wurde.
 Ein Fenster, in dem du dich schon angemeldet, ein Projekt hinzugefügt oder mit seinem ersten Offizier gesprochen hast, behält seinen eigenen ersten Offizier, und ebenso ein Fenster neben einem Infinitary, das du selbst im Terminal gestartet hast.
 War Infinitary auf jenem Computer geschlossen, als er hinzugefügt wurde, öffnet es beim nächsten Start deinen ersten Offizier, egal was darin eingerichtet wurde.
-Ein Windows-PC und ein Arm-Linux-Computer treten stattdessen mit **Link einfügen** bei.
+Ein Windows-PC tritt stattdessen mit **Link einfügen** bei.
 
 Unter der Adresse bietet **Kannst du dort „Entfernte Anmeldung“ nicht aktivieren?** zwei andere Wege.
 Jeder fügt dieselbe Art von Computer hinzu.
@@ -101,6 +103,20 @@ Die anderen Bereiche der Einstellungen werden auf dem Computer gelesen und geän
 Um aufzuhören, öffne auf diesem Computer die Einstellungen → **Geräte** und drück **Verlassen**.
 Um einen Computer vom Computer deines ersten Offiziers abzutrennen, öffne sein Menü, die drei Punkte in seiner Zeile, und wähl **Entfernen**.
 Ein Computer, der deinen ersten Offizier nur steuert, braucht einen neuen Link, um zurückzukommen.
+
+## Mehrere erste Offiziere behalten {#keep-several-first-mates}
+
+Ein Computer kann mehrere erste Offiziere behalten, etwa seinen eigenen und einen auf einem anderen Computer, und sein Fenster zeigt jeweils einen.
+Um einen hinzuzufügen, öffne die Einstellungen → **Geräte** und wähl unter **Weiteren ersten Offizier hinzufügen** **Link einfügen** oder **Über die Adresse beitreten**.
+Deine anderen ersten Offiziere bleiben, und ein erster Offizier auf diesem Computer läuft weiter.
+Beim ersten Start, bevor etwas eingerichtet wurde, ersetzt der Beitritt stattdessen den eigenen ersten Offizier dieses Computers, und die Frage vor dem Beitritt sagt, was passiert.
+Ein Computer, der einen eigenen ersten Offizier hat oder Arbeit für einen ausführt, steuert die ersten Offiziere, die er hinzufügt, nur, und ihre Arbeit läuft dort nicht.
+
+Bei mehr als einem nennt die obere linke Ecke des Fensters den gezeigten ersten Offizier.
+Drück darauf oder auf ⌘I (Strg+I unter Linux und Windows), um zu wechseln: Das Menü listet jeden ersten Offizier und ob er von hier antwortet, dann **Weiteren ersten Offizier hinzufügen** und **Erste Offiziere verwalten**.
+Während ein anderer erster Offizier gezeigt wird, schickt der auf diesem Computer seine Karten als Mitteilungen; klick auf eine, um diesen ersten Offizier zu zeigen.
+
+**Verlassen** gilt für den gezeigten ersten Offizier, und das Fenster zeigt danach den, den du davor gezeigt hast.
 
 ## Einen Computer umbenennen {#rename-a-computer}
 

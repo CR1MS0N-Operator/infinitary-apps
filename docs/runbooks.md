@@ -62,6 +62,7 @@ Removal does not turn the replaced built-in back on or remove a separately insta
 An installed manifest uses the bundle's schema and additionally names `author` and `version`.
 The admission reader, `checkRunbookFiles`, accepts Markdown, text, JSON, HTML, CSS and pictures as plain files, not symlinks or executable source.
 Section paths stay inside the folder and name plain text; skills and parts name folders.
+Crew sections and Markdown files under `skills` may use `{{tool:<name>}}` placeholders to refer to any bridged crewmate app tool (`src/core/axi/appToolWords.ts`); the host expands them for the session's active mode when serving or staging, and `checkRunbookFiles` refuses an unknown tool name so a typo surfaces as an unreadable runbook instead of failing at crewmate start.
 The same check runs when the global runbook root reads an installed folder, so an added script or escaping path on disk withdraws that runbook from reach.
 The shared source fetcher's tree and byte bounds apply before admission; npm lifecycle scripts, git hooks and submodules never run.
 

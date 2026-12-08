@@ -474,6 +474,12 @@ The list itself keeps its shape, so an older build reads it as before and never 
 A `systems.json` this build cannot read is left as it is, and every device reads as a computer until it can.
 The format revision therefore stays at 1.
 
+## A left note with only its device
+
+A desktop's `joined/left.json` may hold only its `version` and `deviceId`, once its words no longer hold because the computer keeps another first mate (`docs/view.md`, "Leave and removal").
+An older build reads that file as unreadable, because its schema is strict: it shows no note, as it would after the file went, and nothing is rewritten.
+A computer that runs work may then open the first mate it left again in that older build, as one would with the file gone.
+
 ## Where a phone's cards are pushed
 
 The home keeps each paired phone's push registration in `devices/pushes.json`, a file of its own beside the device list (`docs/phone-push.md`).

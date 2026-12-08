@@ -1,4 +1,5 @@
 import { cardTakesReplies } from "@shared/cards";
+import { switches } from "@shared/firstMates";
 import * as m from "@shared/i18n/messages.generated";
 import {
   CARD_CHOICE_COMMANDS,
@@ -81,6 +82,7 @@ export type RefusalState = Pick<
       | "goingAsideCardIds"
       | "cardAnswers"
       | "newPass"
+      | "firstMates"
     >
   >;
 
@@ -273,6 +275,7 @@ const WAITS_FOR_CARD = new Set<ShellCommandId>([
   "cards.thread-new",
   "cards.show-info",
   "cards.show-cards",
+  "cards.show-files",
   "cards.show-activity",
   "cards.show-crewmate",
   "cards.show-browser",
@@ -355,6 +358,12 @@ const REFUSALS: Readonly<
             ? m.refuseTheseAreTheLastProjects()
             : m.refuseTheseAreTheLastComputers()
           : null,
+  "first-mates.open": (s) =>
+    s.view !== "home"
+      ? m.refuseSettingsIsOpen()
+      : !switches(s.firstMates ?? null)
+        ? m.refuseOnlyOneFirstMate()
+        : null,
   "project-focus.open": (s, facts) =>
     s.view !== "home"
       ? m.refuseSettingsIsOpen()
@@ -428,6 +437,7 @@ const REFUSALS: Readonly<
   "cards.unanswered-question": questionRefusal,
   "cards.show-info": (s) => tabRefusal(s, "cards.show-info"),
   "cards.show-cards": (s) => tabRefusal(s, "cards.show-cards"),
+  "cards.show-files": (s) => tabRefusal(s, "cards.show-files"),
   "cards.show-activity": (s) => tabRefusal(s, "cards.show-activity"),
   "cards.show-crewmate": (s) => tabRefusal(s, "cards.show-crewmate"),
   // Taking or returning control is a change on the first mate's computer:

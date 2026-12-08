@@ -1,6 +1,6 @@
 /**
  * The words of the wakes batches of your own queue, byte for byte
- * (`tests/helpers/wakeWords.ts` says why): the hold the first mate hears and
+ * (`tests/helpers/wakeWords.ts` says why): the hold and the stuck batch the first mate hears and
  * the send-back a change's own crewmate hears (docs/forge.md, "Batches of your own"),
  * the one steer telling a crewmate its approved change waits in a line, and the
  * one telling it to rebuild on the open batch's version (docs/forge.md, "A change
@@ -95,6 +95,42 @@ const CASES: WordsCases<OwnBatchWakeKind> = {
       },
       words:
         '[fm-op] a batch of the captain\'s approved changes is held in project "meter" (repo_id p-7a21): #34 (https://github.com/acme/meter/pull/34) at 3b8f6d2c05f0c2a9e41b7d3c8a6e2f9b0d4c1a7e failed unit-tests. It carries, in order: MTR-12 "fix(meter): read the reset date", MTR-14 "feat(meter): show the weekly window". Changes approved meanwhile wait in line behind it. MTR-19 is recorded as this batch\'s repair and is still open: steer it with this pull request and version, and start no other task. Put up no card about the hold: the Batches panel and Settings show who is repairing it, and Settings keeps Try again and Send back with a reason.',
+    },
+  ],
+  "batch-stalled": [
+    {
+      // INF-9564's plan, part stuck-batch-wakes-first-mate, with the captain's stuck_wake answer
+      // "Show it in red and tell your first mate once": a held batch nothing moves is told once
+      // per version, naming its checks and its repair's key and state.
+      name: "a held batch whose repair went idle with a check still failed",
+      wake: {
+        facts: {
+          kind: "batch-stalled",
+          project: { id: "p-7a21", name: "meter" },
+          change: "#31",
+          url: "https://github.com/acme/meter/pull/31",
+          head: "5f0c2a9e41b7d3c8a6e2f9b0d4c1a7e3b8f6d2c0",
+          checks: ["unit-tests", "journeys (Mac; group 2/2)"],
+          repair: { task: "MTR-20", status: "active", activity: "idle" },
+        },
+      },
+      words:
+        "[fm-op] nothing moves a held batch of the captain's approved changes in project \"meter\" (repo_id p-7a21): #31 (https://github.com/acme/meter/pull/31) at 5f0c2a9e41b7d3c8a6e2f9b0d4c1a7e3b8f6d2c0 is held for unit-tests, journeys (Mac; group 2/2), its repair MTR-20 is idle, no check of it runs and no fix joins it. The Batches panel and Settings show it as stuck, with Try again first. Read MTR-20's latest report. If it has work left on this hold, steer it with this pull request and version. If you judge that running every check again answers the hold, such as a flake or a rerun that passed only some of those checks, try the batch again with app_change's project-batch-answer, giving your reason. Otherwise tell the captain on one card what stops it. You hear this once for this version.",
+    },
+    {
+      name: "a held batch whose repair never started",
+      wake: {
+        facts: {
+          kind: "batch-stalled",
+          project: { id: "p-7a21", name: "meter" },
+          change: "its pull request",
+          head: "9a1e4c7b2d8f0a3e6c5b1d9f7a2e4c8b0d6f3a1e",
+          checks: [],
+          repair: { task: "MTR-21", status: "open", activity: null },
+        },
+      },
+      words:
+        "[fm-op] nothing moves a held batch of the captain's approved changes in project \"meter\" (repo_id p-7a21): its pull request at 9a1e4c7b2d8f0a3e6c5b1d9f7a2e4c8b0d6f3a1e is held for its checks, its repair MTR-21 is open and not started, no check of it runs and no fix joins it. The Batches panel and Settings show it as stuck, with Try again first. Read MTR-21's latest report. If it has work left on this hold, steer it with this pull request and version. If you judge that running every check again answers the hold, such as a flake or a rerun that passed only some of those checks, try the batch again with app_change's project-batch-answer, giving your reason. Otherwise tell the captain on one card what stops it. You hear this once for this version.",
     },
   ],
   "batch-sent-back": [

@@ -38,6 +38,7 @@ When a Claude account runs out of allowance, the tasks on it move by themselves,
 Your first mate moves the same way, only to an account set to **All projects**, and Activity says so each time; nothing moves back when the first account resets.
 When you move your first mate to another provider from a pause card, a card offers to move back once the original account can serve again; press **Stay on** to keep your current provider so later recoveries stop asking.
 If no account the project may use has allowance, the work waits for the reset.
+When your first mate offers on a card to move waiting Claude work to another account, the card counts the tasks stopped until the reset apart from idle tasks, which move with the same click.
 
 ## More than one Claude subscription
 
@@ -72,11 +73,13 @@ Your first mate can run on it too: pick a Gemini model under **First mate model*
 While it runs on Antigravity, your first mate does not read Gmail, Calendar or other Google content itself, because Antigravity keeps its own copy of the conversation, which **Delete Google content** cannot reach; your crewmates still read it.
 Before you sign in, Infinitary shows what Google's terms say: they let another app run Antigravity unchanged, and if Google decides a use breaks its terms, it can suspend your Antigravity access, which you can appeal.
 Antigravity's own Google sign-in signs each account into its own folder inside Infinitary, separate from the Antigravity sign-in your terminal uses, so Infinitary never sees your password or tokens.
+You can connect more than one Antigravity account—each must be your own Google AI plan—and each row shows your plan tier and the name you give it, never your Google address.
+Only one Antigravity account is **Active** at a time on each computer, and Infinitary never rotates between accounts by itself: choose **Make active** in another row's menu at any time, or click the switch card when the active account runs out.
 Existing Antigravity accounts keep using your terminal's sign-in until you sign in once more on the card Infinitary raises.
-Infinitary asks Antigravity which Gemini models your plan offers when it starts, every few hours and when you open **Intelligence** in Settings, without sending a message, so a model Google adds to your plan shows up on its own.
+Infinitary asks Antigravity which Gemini models your active plan offers when it starts, every few hours and when you open **Intelligence** in Settings, without sending a message, so a model Google adds to your active plan shows up on its own; other Antigravity rows check when you choose **Check for new models** in their menu.
 Antigravity's Orchestrator models are left out because they work only inside Antigravity.
-To use another Google account, choose **Sign in with another Google account** in the account's menu; it signs into that row's own folder and leaves your terminal's Antigravity untouched.
-Its allowance is read every five minutes while your crew or first mate works on it, and when you open **Intelligence**.
+To use another Google account on an existing row, choose **Sign in with another Google account** in the account's menu; it signs into that row's own folder and leaves your terminal's Antigravity untouched.
+The active account's allowance is read every five minutes while your crew or first mate works on it; other Antigravity accounts are read only when you open **Intelligence** or press **Refresh**, and once when the active account runs out so the switch card can name one with room.
 
 ## Read your plan's allowance
 

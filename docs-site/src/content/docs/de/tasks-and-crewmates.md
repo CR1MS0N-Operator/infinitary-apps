@@ -9,7 +9,7 @@ source:
   "#the-task-board":
     "dcf26d19e2edd05a"
   "#a-tasks-card":
-    "f3501052d94b114e"
+    "ac9c598709816259"
   "#a-task-split-into-parts":
     "426aecd18febc4fa"
   "#tags":
@@ -118,6 +118,7 @@ Unter ihrem Titel steht eine Reihe von Tabs:
 
 - **Info**: worum du gebeten hast, wo sie steht, ihre Tags und wie sie geliefert wird.
 - **Karten**: die Karten, die dir die Aufgabe gezeigt hat, mit ihrer Anzahl.
+- **Dateien**: jede Datei, jedes Bild, jede Aufnahme und jeder Soundclip auf den Karten der Aufgabe, jedes einmal, mit ihrer Anzahl. Speichere oder öffne die Dateien, speichere alle auf einmal und öffne Bilder und Aufnahmen im Bildbetrachter.
 - **Aktivität**: jede Zeile, die die Aufgabe geschrieben hat, der Reihe nach.
 - **Crewmitglied**: die eigene Unterhaltung des Crewmitglieds, Zeile für Zeile, während es arbeitet.
 - **Browser**: eine Seite, die das Crewmitglied in seinem eigenen Browser geöffnet hat, wenn es einen hat.

@@ -15,6 +15,7 @@ import type {
   WriteAskOutcome,
 } from "@shared/writeAsk";
 import { replaceableAsk, replacesRefusal } from "@shared/writeAsk";
+import { appTool } from "../axi/appToolWords";
 import {
   API_CALLS_PER_TASK,
   API_RESPONSE_MAX_BYTES,
@@ -59,10 +60,12 @@ import { projectReadHeld, publicProjectRead } from "./readerPublicReads";
 const FILE_CHANGED_BEFORE_SEND = "The file changed before it was sent.";
 
 /** An accepted start or rerun whose run the watch could not take up. */
-const WATCH_NOT_STARTED =
-  "The write was accepted, but its run watch could not start. Find the run with github_read, then call read_workflow with runId alone. Do not repeat the write.";
-const NO_RUN_NUMBER =
-  "The write was accepted, but it supplied no run number to watch. Find the run with github_read, then call read_workflow with runId alone. Do not repeat the write.";
+function watchNotStarted(): string {
+  return `The write was accepted, but its run watch could not start. Find the run with ${appTool("github_read")}, then call ${appTool("read_workflow")} with runId alone. Do not repeat the write.`;
+}
+function noRunNumber(): string {
+  return `The write was accepted, but it supplied no run number to watch. Find the run with ${appTool("github_read")}, then call ${appTool("read_workflow")} with runId alone. Do not repeat the write.`;
+}
 
 /** The reading after a rerun may race GitHub queuing the job, so it tries a few times. */
 const REREAD_ATTEMPTS = 3;
@@ -451,7 +454,8 @@ export class GithubGatewayService {
     most?: number,
   ): Promise<string> {
     const route = api.route(input.method ?? "GET", input.path);
-    if (route.write) throw new ForgeError("refused", "github_read sends GET or HEAD only.");
+    if (route.write)
+      throw new ForgeError("refused", `${appTool("github_read")} sends GET or HEAD only.`);
     const fields = input.fields;
     const unreadable = fields && fieldsRefusal(fields);
     if (unreadable) throw new ForgeError("refused", unreadable);
@@ -560,7 +564,10 @@ export class GithubGatewayService {
           body === undefined ? 0 : Buffer.byteLength(body),
         );
         if (!route.write)
-          throw new ForgeError("refused", "github_write sends POST, PATCH, PUT or DELETE only.");
+          throw new ForgeError(
+            "refused",
+            `${appTool("github_write")} sends POST, PATCH, PUT or DELETE only.`,
+          );
         if (reader && !route.own) throw new ForgeError("refused", READER_WRITE_REFUSAL);
         // Merges and default-branch moves keep the merge card, asked or not (piece 1).
         const kind = apiDialectAt(forge.kind, forge.host);
@@ -862,7 +869,7 @@ export class GithubGatewayService {
     if (route.method === "POST" && rest === KIND_REST[kind].opensChange)
       throw new ForgeError(
         "refused",
-        `Use prepare_change and open_change to publish this task's saved story with its ${CHANGE_REQUEST_HOSTS[rawApiKind(forge.kind) ?? "github"].changeWord}. Native media hosts confirm every selected attachment first.`,
+        `Use ${appTool("prepare_change")} and ${appTool("open_change")} to publish this task's saved story with its ${CHANGE_REQUEST_HOSTS[rawApiKind(forge.kind) ?? "github"].changeWord}. Native media hosts confirm every selected attachment first.`,
       );
     // Every change keeps its own story (INF-2490), so each one's description is guarded.
     const delivery = record?.delivery;
@@ -891,7 +898,7 @@ export class GithubGatewayService {
     )
       throw new ForgeError(
         "refused",
-        "Update this task's description through its saved story with open_change; raw writes cannot replace its evidence region. To change only the words around the story, pass around to open_change.",
+        `Update this task's description through its saved story with ${appTool("open_change")}; raw writes cannot replace its evidence region. To change only the words around the story, pass around to ${appTool("open_change")}.`,
       );
   }
 
@@ -1111,7 +1118,7 @@ export class GithubGatewayService {
         : "";
     return [
       `Not sent: ${why}. Kept as ask ${ask.id}: ${ask.method} ${ask.path} on ${ask.place}.${byNumber}`,
-      `To ask, emit_card with one action whose effect is {"kind":"request_write","ask":"${ask.id}"} and no label - the app adds the exact call and names the button - beside your own Not now, and say in the body why it is needed.`,
+      `To ask, ${appTool("emit_card")} with one action whose effect is {"kind":"request_write","ask":"${ask.id}"} and no label - the app adds the exact call and names the button - beside your own Not now, and say in the body why it is needed.`,
       // i18n-exempt: served to the crewmate as a tool answer
       keep.soft
         ? `The captain's click sends it once, and you then hear ${ask.place}'s answer; never send it around the app. ${softHoldWords("kept-write", "crewmate")}`
@@ -1460,12 +1467,12 @@ export class GithubGatewayService {
     }
     const known = isRunNumber(runId);
     if (this.options.watchRun && started) {
-      let note = unread ? WATCH_NOT_STARTED : NO_RUN_NUMBER;
+      let note = unread ? watchNotStarted() : noRunNumber();
       if (known) {
         try {
           note = `${found ? `The dispatch returned no run number; run ${runId} is the one new dispatched run of that workflow on that ref since it was sent. ` : ""}${this.options.watchRun(taskId, runId as number)}`;
         } catch {
-          note = WATCH_NOT_STARTED;
+          note = watchNotStarted();
         }
       }
       notes.push(note);
@@ -1516,7 +1523,7 @@ export class GithubGatewayService {
       if (this.options.tasks.get(taskId)?.delivery?.ciWatch) return reading;
       if (attempt < REREAD_ATTEMPTS) await sleep(REREAD_DELAY_MS);
     }
-    return `${reading}\nThe rerun was accepted, but the checks did not read as running yet; read them again with check_change once.`;
+    return `${reading}\nThe rerun was accepted, but the checks did not read as running yet; read them again with ${appTool("check_change")} once.`;
   }
 
   /** Run a call against the task's host; a failure is its answer, naming that host. */

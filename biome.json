@@ -521,6 +521,7 @@
         "!src/core/devices/remoteLoginPassword.test.ts",
         "!src/core/devices/remoteLoginUbuntu.test.ts",
         "!src/core/devices/remoteLoginUpdate.test.ts",
+        "!src/main/shell.signIn.test.ts",
         "!src/core/devices/ubuntuPackage.test.ts",
         "!src/core/devices/sshConnections.test.ts",
         "!src/core/devices/resetFarewellsRemoteLogin.test.ts",

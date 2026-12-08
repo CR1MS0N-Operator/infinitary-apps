@@ -239,7 +239,11 @@ export function ownCore(): OwnCore {
   const unfollow = vi.fn();
   const follow = vi.fn(() => unfollow);
   const goodbye = vi.fn(async () => {});
-  const dispatch = vi.fn((async (channel) => ({ ownCore: channel })) as CoreDispatch);
+  // A first mate just started, with nothing done yet (`FirstRunView.untouched`), as at a first launch.
+  const dispatch = vi.fn((async (channel) =>
+    channel === "inf:app:first-run"
+      ? { gateOpen: true, firstTurnAt: null, untouched: true }
+      : { ownCore: channel }) as CoreDispatch);
   const core = {
     services: {
       preferences,

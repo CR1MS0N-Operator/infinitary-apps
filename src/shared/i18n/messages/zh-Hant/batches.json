@@ -93,6 +93,7 @@
   "batchesPanelOpenSettings": "在設定中開啟",
   "batchesPanelOpenTask": "開啟 {key}",
   "batchesPanelOpening": "開啟中",
+  "batchesPanelPassedOnRerun": "重新執行已通過：{names}",
   "batchesPanelPause": "暫停",
   "batchesPanelPausedFor": "已暫停 {duration}",
   "batchesPanelPausedHeading": "新批次已暫停",
@@ -170,5 +171,6 @@
   "batchesPanelWhoRepairing": "{key} 正在修正未通過的檢查。不需要你做什麼。",
   "batchesPanelWhoRule": "專案所在處有一條規則擋下它，例如必要的審查。",
   "batchesPanelWhoSentBack": "{key} 移除了未通過的變更，正在修正其餘部分。",
+  "batchesPanelWhoStalled": "沒有任何進展在推動這個批次：{key} 已停下，也沒有檢查在執行。",
   "batchesReadWords": "你已核准變更的批次"
 }

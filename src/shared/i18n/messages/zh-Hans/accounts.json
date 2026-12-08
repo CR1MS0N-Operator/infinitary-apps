@@ -54,7 +54,6 @@
   "accountsCodeStepWaiting": "正在等待 {site}...",
   "accountsConnectAddAnother": "再添加一个 {provider} 账户",
   "accountsConnectAddressCopied": "地址已复制。",
-  "accountsConnectAntigravityLoginOn": "Antigravity 使用 {here} 上的登录",
   "accountsConnectAntigravityLoginThere": "Antigravity 使用那里的登录",
   "accountsConnectBrowser": "用浏览器登录",
   "accountsConnectCancel": "取消",

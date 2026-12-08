@@ -290,26 +290,35 @@ export async function followTrial(
     (entry) => entry !== approved && declarationsOf(record, entry).length > 0,
   );
   if (otherFix) return owner.recombine(repo, owner.save(repo.id, withoutTrial(record)), "fixes");
-  if (!options.live(trial.task)) return record;
+  const readChecks = async () => {
+    const change: ForgeChange = {
+      number: pull.number,
+      url: open.url ?? null,
+      branch: open.branch,
+      headSha: trial.head,
+      title: pull.title ?? "",
+    };
+    const checks = await forge.checks(change);
+    const answered =
+      record.repairSet?.passed?.head === trial.head ? record.repairSet.passed.checks : [];
+    const items = checks.items.map((item) =>
+      isRedCheckState(item.state) && answered.includes(item.name)
+        ? { ...item, state: "success" as const }
+        : item,
+    );
+    owner.read(repo.id, trial.head, items);
+    return { checks, items };
+  };
+  // A run whose fix's task closed still has its checks read, so the panel's "a check still
+  // runs" ends with them and a restart's unread checks end at this pass.
+  if (!options.live(trial.task)) {
+    await readChecks();
+    return record;
+  }
   if (!declarationsOf(record, { taskId: trial.task, head: trial.version }).length) return drop();
   const fix = trial.members.at(-1);
   await owner.describe(repo, { ...open, head: trial.head, members: trial.members }, forge);
-  const change: ForgeChange = {
-    number: pull.number,
-    url: open.url ?? null,
-    branch: open.branch,
-    headSha: trial.head,
-    title: pull.title ?? "",
-  };
-  const checks = await forge.checks(change);
-  const answered =
-    record.repairSet?.passed?.head === trial.head ? record.repairSet.passed.checks : [];
-  const items = checks.items.map((item) =>
-    isRedCheckState(item.state) && answered.includes(item.name)
-      ? { ...item, state: "success" as const }
-      : item,
-  );
-  owner.read(repo.id, trial.head, items);
+  const { checks, items } = await readChecks();
   const summary = checkSnapshotSummary({
     headSha: trial.head,
     items,

@@ -103,6 +103,7 @@
   "batchesPanelOpenSettings": "Ouvrir dans Réglages",
   "batchesPanelOpenTask": "Ouvrir {key}",
   "batchesPanelOpening": "ouverture",
+  "batchesPanelPassedOnRerun": "Réussie à la relance : {names}",
   "batchesPanelPause": "Mettre en pause",
   "batchesPanelPausedFor": "en pause depuis {duration}",
   "batchesPanelPausedHeading": "Nouveaux lots en pause",
@@ -194,5 +195,6 @@
   "batchesPanelWhoRepairing": "{key} corrige les vérifications en échec. Rien n’est attendu de vous.",
   "batchesPanelWhoRule": "Une règle le retient là où votre projet est hébergé, par exemple une revue requise.",
   "batchesPanelWhoSentBack": "{key} a retiré les changements en échec et corrige le reste.",
+  "batchesPanelWhoStalled": "Rien ne fait avancer ce lot : {key} s’est arrêté et aucune vérification ne tourne.",
   "batchesReadWords": "vos lots de modifications approuvées"
 }

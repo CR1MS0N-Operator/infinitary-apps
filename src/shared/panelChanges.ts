@@ -82,6 +82,10 @@ export const PANEL_CHANGES = {
   "integration-action-rule": ["consent", "An action's allowance is the captain's consent"],
   "integration-key": ["credential", "An integration's key"],
   "integration-check": true,
+  "forge-commit-identity": [
+    "consent",
+    "Commit attribution requires an explicit identity from the person",
+  ],
   "forge-sign-out": ["credential", "Ends a project host's sign-in"],
   diagnostics: ["consent", "Diagnostics is the captain's consent to share"],
   contribution: ["consent", "Contribution is the captain's consent to share"],

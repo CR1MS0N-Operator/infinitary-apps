@@ -7,6 +7,7 @@ import { modelChoiceOf } from "../routing/modelChoice";
 import { modelReasonOf } from "../routing/modelReason";
 import { servedSlots } from "../routing/router";
 import type { StandIns } from "../standIns";
+import { taskCardRowsWithHolds } from "../storage/cardHolds";
 import type { CardStore } from "../storage/cardStore";
 import type { DecisionStore } from "../storage/decisionStore";
 import type { SettingsStore } from "../storage/settingsStore";
@@ -82,7 +83,7 @@ export function startHomeTaskProtocol({
       answerNoteForTask: (taskId) => late.cardStack?.cards.answerNoteForTask(taskId),
       shownAs: (cardId) => late.cardStack?.cards.shownAs(cardId) ?? cardId,
       snapshot: () => late.cardStack?.cards.taskSnapshot() ?? [],
-      forTask: (taskId, extraIds) => cardStore.forTask(taskId, extraIds),
+      forTask: (taskId, extraIds) => taskCardRowsWithHolds(cardStore, taskId, extraIds),
     },
     beforePush: () => late.cardStack?.cards.flushBroadcast(),
     step,

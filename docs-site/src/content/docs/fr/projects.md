@@ -5,7 +5,7 @@ source:
   "#add-a-project":
     "090669ea089c0625"
   "#your-github-gitlab-or-bitbucket-sign-in":
-    "b100558eb59d9466"
+    "6c6452e7d2e1708f"
   "#several-repositories-in-one-project":
     "32a59e372a5d527f"
   "#move-a-repository-to-another-project":
@@ -15,9 +15,9 @@ source:
   "#working-copies":
     "d41ec02a271c0d74"
   "#focus-on-one-project":
-    "58fa9c4d1d0c5fd9"
+    "f0b5e2f7fc99be54"
   "#how-changes-reach-your-project":
-    "b97e98bc7c182292"
+    "526dbc18389e88ed"
   "#settings-from-a-projects-files":
     "db63456d6390a9f5"
   "#the-accounts-a-project-uses":
@@ -92,6 +92,10 @@ Votre connexion reste sur cet ordinateur.
 Si une connexion cesse de fonctionner, une carte vous demande de vous reconnecter.
 Le travail qui en a besoin attend que vous le fassiez.
 
+Dans **Réglages → Intégrations**, ouvrez **Identité des commits** sur une connexion GitHub ou GitLab pour choisir le nom et l’adresse e-mail des nouveaux commits des tâches.
+Choisissez **Utiliser les réglages de Git** pour conserver le comportement par défaut.
+Votre connexion et les commits précédents ne changent pas.
+
 ## Plusieurs dépôts dans un même projet {#several-repositories-in-one-project}
 
 Un projet commence avec un seul dépôt et peut en contenir d’autres.
@@ -162,6 +166,7 @@ Tant qu’un projet a le focus :
 - Activité n’affiche que les lignes sur ce projet, et les lignes qui ne concernent aucune tâche.
 - Les cartes sur d’autres projets attendent que le focus change.
   Rien n’est fermé, et chaque projet envoie toujours des notifications.
+- Les lignes au-dessus de la zone de message et [toute la conversation](/fr/the-first-mate/#the-whole-conversation) n’affichent que les messages et les cartes de ce projet, et ceux qui ne concernent aucun projet.
 - Une courte ligne à côté de la pastille indique combien de tâches vous attendent ailleurs, comme « 2 en attente ailleurs ».
 - Votre second connaît le focus à chaque message que vous envoyez.
   Sauf si vous nommez un autre projet, il place le nouveau travail dans ce projet, et ses réponses et ses actions sur de nombreuses tâches ne couvrent que ce projet et disent ce qu'elles ont laissé de côté.
@@ -198,7 +203,8 @@ Sur un projet en demandes de tirage groupées, le panneau **Lots** vous laisse g
 **Mettre en pause** retient les nouveaux lots, même au-delà de cette attente et après un redémarrage, jusqu’à ce que vous appuyiez sur **Reprendre**.
 **Arrêter** ferme le lot en cours de vérification après vous l’avoir demandé : ses modifications reviennent en tête de file, gardent leur approbation et attendent en pause jusqu’à ce que vous les lanciez.
 Ses vérifications encore en cours là où se trouve le projet sont annulées, sauf sur Bitbucket Data Center, dont les vérifications sont lancées par un autre service.
-**Réessayer** apparaît en premier sur un lot retenu lorsqu’un réglage bloque la fusion ou qu’aucune réparation n’y travaille ; il recombine le lot et relance toutes les vérifications.
+**Réessayer** apparaît en premier sur un lot retenu lorsqu’un réglage bloque la fusion, qu’aucune réparation n’y travaille ou que rien ne le fait avancer (sa réparation s’est arrêtée, aucune vérification ne tourne et aucune correction n’est en route) ; il recombine le lot et relance toutes les vérifications.
+Quand rien ne fait avancer un lot retenu, votre second l’apprend une fois et le relance : il relance la réparation, réessaie le lot ou vous dit ce qui le bloque.
 Pendant qu’une réparation travaille ou qu’un correctif attend votre approbation, le panneau **Lots** affiche seulement l’état (avec **Examiner le correctif** ou **Ouvrir sa carte** quand une carte vous attend), et les actions manuelles restent dans **Réglages → Projets** sous **Intervenir vous-même**.
 Pendant que des modifications attendent le prochain lot, le panneau **Lots** indique aussi combien s’accordent et lesquelles sont déjà en cours de reconstruction après un conflit, y compris lorsqu’elles sont vérifiées sur l’instantané d’un lot retenu sans mêler le travail en attente à sa réparation.
 

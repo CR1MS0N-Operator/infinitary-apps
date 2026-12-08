@@ -353,6 +353,9 @@ export function signedInTo(
     // No GitHub CLI there.
     signInWithCli: async (host) => ({ ok: false, problem: "missing", host }),
     cancel: () => {},
+    setCommitIdentity: () => {
+      throw new Error("No hosted connection here.");
+    },
     signOut: () => {},
     checkHealth: async () => {},
     close: () => {},

@@ -136,6 +136,8 @@
     "many": "{items} vão com sua escolha",
     "other": "{items} vão com sua escolha"
   },
+  "cardCheckChangedBody": "O tripulante mudou o que esta verificação faz, usa ou custa, então removi os botões desta pergunta. Ele vai perguntar de novo sobre a verificação como ela está agora.",
+  "cardCheckChangedTitle": "Esta verificação mudou antes da sua resposta",
   "cardChosenAutomaticallyByProject": "A configuração Cartões de decisão deste projeto escolheu “{label}”.",
   "cardChosenAutomaticallyByTask": "A configuração Cartões de decisão desta tarefa escolheu “{label}”.",
   "cardChosenAutomaticallyReply": "Responda aqui para mudar o rumo; enquanto isso, o trabalho segue com esta escolha.",
@@ -157,12 +159,24 @@
   "cardClaudeOwnFolderTitle": "Entre em {account} mais uma vez",
   "cardClaudeOwnFolderTitleThere": "Entre em {account} {where} mais uma vez",
   "cardClaudeOwnFolderWho": "Entre como {account} em {organization}, para que a conta mantenha o mesmo login.",
-  "cardClaudeSwitchBody": "{from} esgotou a franquia, então este trabalho espera ela ser redefinida:",
+  "cardClaudeSwitchBody": "{from} esgotou a franquia. Este trabalho roda nela.",
+  "cardClaudeSwitchIdle": {
+    "plural": "count",
+    "one": "{count} tarefa ociosa, que também muda com o clique:",
+    "many": "{count} tarefas ociosas, que também mudam com o clique:",
+    "other": "{count} tarefas ociosas, que também mudam com o clique:"
+  },
   "cardClaudeSwitchKeepWaiting": "Continuar esperando",
   "cardClaudeSwitchMove": "Mover para {to}",
   "cardClaudeSwitchNothingWaits": "Nada mais espera por ela",
   "cardClaudeSwitchOutdated": "Esta oferta de mudança está desatualizada, então nada foi movido. Um novo cartão oferece a mudança outra vez.",
   "cardClaudeSwitchRoom": "{to} tem franquia agora. Cada conversa continua lá.",
+  "cardClaudeSwitchStopped": {
+    "plural": "count",
+    "one": "{count} tarefa parada até a redefinição:",
+    "many": "{count} tarefas paradas até a redefinição:",
+    "other": "{count} tarefas paradas até a redefinição:"
+  },
   "cardClaudeSwitchThere": "Este trabalho roda {where}, e {to} também está conectada lá, então o trabalho fica nesse computador.",
   "cardClaudeSwitchTitle": "Mover o trabalho do Claude em espera para {to}?",
   "cardConsentChanges": "Altera",

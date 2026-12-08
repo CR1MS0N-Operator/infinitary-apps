@@ -13,23 +13,32 @@ import { SteppedDownNote, TakeOverSection, TwoHomesNote } from "./TakeOverSectio
  * this one joined it and at what address, and Leave, which asks once in
  * place with Stay focused so Enter never leaves.
  */
-export function ControllingTab({ mac }: { mac: ViewMac }) {
+export function ControllingTab({
+  mac,
+  rowHidden = false,
+}: {
+  mac: ViewMac;
+  /** Your first mates lists this one with its Leave above, so only its notes show here. */
+  rowHidden?: boolean;
+}) {
   const [asking, setAsking] = useState(false);
   const [leaving, setLeaving] = useState(false);
   return (
     <>
-      <ControllingTabView
-        mac={mac}
-        now={Date.now()}
-        asking={asking}
-        leaving={leaving}
-        onAsk={setAsking}
-        onLeave={() => {
-          setLeaving(true);
-          // The window starts over as this Mac's own first launch.
-          void window.infinitary.devices.leave().catch(() => setLeaving(false));
-        }}
-      />
+      {!rowHidden && (
+        <ControllingTabView
+          mac={mac}
+          now={Date.now()}
+          asking={asking}
+          leaving={leaving}
+          onAsk={setAsking}
+          onLeave={() => {
+            setLeaving(true);
+            // The window starts over as this Mac's own first launch.
+            void window.infinitary.devices.leave().catch(() => setLeaving(false));
+          }}
+        />
+      )}
       {mac.carriedOn && <CarriedOnNote name={mac.name} />}
       {mac.twoHomes && <TwoHomesNote name={mac.name} other={mac.twoHomes.name} />}
       {mac.steppedDown && <SteppedDownNote steppedDown={mac.steppedDown} now={Date.now()} />}

@@ -1,9 +1,15 @@
 import { setImmediate as nextTurn } from "node:timers/promises";
-import { BATCH_BRANCH_PREFIX, type BatchSendBack } from "@shared/batches";
+import {
+  BATCH_BRANCH_PREFIX,
+  type BatchesView,
+  type BatchHoldRow,
+  type BatchSendBack,
+} from "@shared/batches";
 import type { Said } from "@shared/i18n/said";
 import type { RepoView } from "@shared/repos";
 import type { NamingRule } from "@shared/runbooks";
 import { Batches, type BatchesOptions } from "../batches/batches";
+import { StalledBatches } from "../batches/stalled";
 import type { WorkflowRun } from "../forge";
 import type { InboxStore } from "../storage/inboxStore";
 import type { MergeAuthorization, TaskRecord } from "../storage/taskRecords";
@@ -78,6 +84,15 @@ export function createOwnBatches(owners: {
   namingRule?: () => NamingRule | null;
   /** The combine, the push and the read of merged commits; git's own where left out. */
   git?: Pick<BatchesOptions, "combine" | "push" | "landed" | "branchName">;
+  /**
+   * What the stuck rule reads (`batchHoldState`): `batches.list`'s answer
+   * and the board's rows, or null before the board is read. Absent, no
+   * stuck batch is told.
+   */
+  stalled?: {
+    view: (batches: Batches) => BatchesView;
+    rows: () => readonly BatchHoldRow[] | null;
+  };
 }): Batches {
   const { tasks, forgeFor } = owners;
   // The standing approval, or one queued behind it, that covers this version of the task's own branch.
@@ -430,7 +445,60 @@ export function createOwnBatches(owners: {
     ...owners.git,
   });
   owners.ticker.register("batches", TICK_PERIOD_MS, () => batches.sweep());
+  if (owners.stalled) tellStalled(owners, owners.stalled, batches);
   return batches;
+}
+
+/**
+ * A held batch the stuck rule reads stalled reaches the first mate once for
+ * that version (docs/forge.md, "A held batch"), as the `batch-stalled` wake.
+ * Each look tells every such batch again and the inbox's once rule drops a
+ * repeat, so a look that ran before the first mate was built tells it later.
+ */
+function tellStalled(
+  owners: Pick<
+    Parameters<typeof createOwnBatches>[0],
+    "ticker" | "repos" | "forgeFor" | "firstmate"
+  >,
+  sources: NonNullable<Parameters<typeof createOwnBatches>[0]["stalled"]>,
+  batches: Batches,
+): void {
+  const stalled = new StalledBatches();
+  owners.ticker.register("batches-stalled", TICK_PERIOD_MS, () => {
+    for (const found of stalled.look(sources.view(batches), sources.rows)) {
+      const repo = owners.repos.get(found.repoId);
+      const open = batches.record(found.repoId).open;
+      if (!repo || open?.head !== found.head) continue;
+      owners.firstmate()?.notifyOp(
+        {
+          facts: {
+            kind: "batch-stalled",
+            project: { id: repo.id, name: repo.name },
+            change:
+              open.number === undefined
+                ? // i18n-exempt: a wake's words served to the first mate, never shown to a person
+                  "its pull request"
+                : owners.forgeFor(repo).label({
+                    number: open.number,
+                    branch: open.branch,
+                    headSha: open.head,
+                    url: null,
+                  }),
+            ...(open.url ? { url: open.url } : {}),
+            head: open.head,
+            checks: found.checks,
+            repair: {
+              task: found.repair.key ?? found.repair.taskId,
+              status: found.repair.status,
+              activity: found.repair.activity,
+            },
+          },
+          once: `batch-stalled:${repo.id}:${open.head}`,
+        },
+        "agent",
+      );
+    }
+  });
 }
 
 /**

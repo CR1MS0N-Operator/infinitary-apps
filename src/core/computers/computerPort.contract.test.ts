@@ -65,6 +65,7 @@ async function homeWorld(prefix: string) {
       cancel: () => {
         told.forgeCancels += 1;
       },
+      setCommitIdentity: () => {},
       signOut: () => {},
     },
     vault,

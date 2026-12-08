@@ -5,11 +5,11 @@ source:
   "#add-a-subscription":
     "94df10e72b4de4bf"
   "#name-your-accounts":
-    "56bca856585f99c8"
+    "3efac4dd913976b8"
   "#more-than-one-claude-subscription":
     "4d8701f23ec98b6f"
   "#your-google-ai-plan-through-antigravity":
-    "929b90bc58499424"
+    "749013664cf80dde"
   "#read-your-plans-allowance":
     "768b25fe184bdda6"
   "#claude-code-access-through-a-hub":
@@ -79,6 +79,7 @@ Khi một tài khoản Claude hết hạn mức, các tác vụ trên tài kho�
 Thuyền phó của bạn cũng chuyển như vậy, nhưng chỉ sang tài khoản được đặt **Tất cả dự án**, và Hoạt động ghi lại mỗi lần chuyển; không có gì chuyển ngược lại khi tài khoản đầu tiên được đặt lại.
 Khi bạn chuyển thuyền phó sang nhà cung cấp khác từ một thẻ tạm dừng, một thẻ sẽ đề nghị chuyển về khi tài khoản ban đầu có thể phục vụ trở lại; nhấn **Ở lại trên nhà cung cấp hiện tại** để giữ nhà cung cấp hiện tại, và những lần khôi phục sau sẽ không hỏi nữa.
 Nếu không tài khoản nào mà dự án được phép dùng còn hạn mức, công việc sẽ chờ đến lúc đặt lại.
+Khi thuyền phó của bạn đề nghị trên một thẻ chuyển công việc Claude đang chờ sang tài khoản khác, thẻ đếm riêng các tác vụ dừng lại cho đến khi hạn mức đặt lại và các tác vụ đang rảnh, vốn cũng chuyển theo cùng một cú nhấp.
 
 ## Nhiều hơn một gói đăng ký Claude {#more-than-one-claude-subscription}
 
@@ -113,11 +114,13 @@ Thuyền phó của bạn cũng có thể chạy trên đó: chọn một mô h�
 Trong lúc chạy trên Antigravity, thuyền phó không tự đọc Gmail, Lịch hay nội dung Google khác, vì Antigravity giữ bản sao cuộc trò chuyện của riêng nó, mà **Xóa nội dung Google** không thể chạm tới; các thủy thủ vẫn đọc nội dung đó.
 Trước khi bạn đăng nhập, Infinitary cho thấy điều khoản của Google nói gì: điều khoản cho phép một ứng dụng khác chạy Antigravity mà không sửa đổi, và nếu Google cho rằng một cách sử dụng vi phạm điều khoản, Google có thể tạm ngưng quyền truy cập Antigravity của bạn, và bạn có thể khiếu nại.
 Đăng nhập Google của chính Antigravity đăng nhập mỗi tài khoản vào thư mục riêng bên trong Infinitary, tách biệt với đăng nhập Antigravity mà terminal của bạn sử dụng, nên Infinitary không bao giờ thấy mật khẩu hay token của bạn.
+Bạn có thể kết nối nhiều tài khoản Antigravity (mỗi tài khoản phải là gói Google AI của chính bạn), và mỗi hàng hiển thị hạng gói của bạn cùng tên bạn đặt cho tài khoản đó, không bao giờ hiển thị địa chỉ Google của bạn.
+Trên mỗi máy tính, mỗi lúc chỉ có một tài khoản Antigravity ở trạng thái **Đang dùng**, và Infinitary không bao giờ tự xoay vòng giữa các tài khoản: chọn **Đặt làm đang dùng** trong menu của một hàng khác bất cứ lúc nào, hoặc nhấn vào thẻ chuyển tài khoản khi tài khoản đang dùng hết hạn mức.
 Các tài khoản Antigravity hiện có vẫn dùng đăng nhập của terminal cho đến khi bạn đăng nhập lại một lần trên thẻ Infinitary đưa ra.
-Infinitary hỏi Antigravity xem gói của bạn có những mô hình Gemini nào khi khởi động, vài giờ một lần và khi bạn mở **Trí tuệ** trong Cài đặt, mà không gửi tin nhắn nào, nên một mô hình Google thêm vào gói của bạn sẽ tự xuất hiện.
+Infinitary hỏi Antigravity xem gói đang dùng của bạn có những mô hình Gemini nào khi khởi động, vài giờ một lần và khi bạn mở **Trí tuệ** trong Cài đặt, mà không gửi tin nhắn nào, nên một mô hình Google thêm vào gói đang dùng của bạn sẽ tự xuất hiện; các hàng Antigravity khác kiểm tra khi bạn chọn **Kiểm tra mô hình mới** trong menu của chúng.
 Các mô hình Orchestrator của Antigravity không được đưa vào vì chúng chỉ hoạt động bên trong Antigravity.
-Để dùng một tài khoản Google khác, chọn **Đăng nhập bằng tài khoản Google khác** trong menu của tài khoản; tài khoản đó đăng nhập vào thư mục riêng của hàng đó và không động đến Antigravity trong terminal của bạn.
-Hạn mức của tài khoản được đọc mỗi năm phút trong lúc thủy thủ đoàn hoặc thuyền phó làm việc trên đó, và khi bạn mở **Trí tuệ**.
+Để dùng một tài khoản Google khác trên một hàng hiện có, chọn **Đăng nhập bằng tài khoản Google khác** trong menu của tài khoản; tài khoản đó đăng nhập vào thư mục riêng của hàng đó và không động đến Antigravity trong terminal của bạn.
+Hạn mức của tài khoản đang dùng được đọc mỗi năm phút trong lúc thủy thủ đoàn hoặc thuyền phó làm việc trên đó; các tài khoản Antigravity khác chỉ được đọc khi bạn mở **Trí tuệ** hoặc nhấn **Làm mới**, và một lần khi tài khoản đang dùng hết hạn mức để thẻ chuyển tài khoản có thể nêu tên một tài khoản còn hạn mức.
 
 ## Xem hạn mức gói của bạn {#read-your-plans-allowance}
 

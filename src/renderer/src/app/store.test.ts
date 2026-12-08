@@ -324,7 +324,10 @@ describe("the last turn above the input (./LastTurn, docs/composer.md)", () => {
   // INF-6364's review, the captain's choice: "Come back where you were reading, until you close it".
   it("keeps the conversation's visit through a card opened from it, until it closes or opens afresh", () => {
     useShellStore.setState({ cards: [], records: [], cardIndex: 0 });
-    const visit = { loaded: { rounds: [], more: true, fallback: false }, atFoot: false };
+    const visit = {
+      loaded: { rounds: [], more: true, fallback: false, focus: null },
+      atFoot: false,
+    };
     state().openConversation();
     keepConversationVisit(visit);
     state().openPastCard("answered", { cardId: CONVERSATION_ENTRY_ID });

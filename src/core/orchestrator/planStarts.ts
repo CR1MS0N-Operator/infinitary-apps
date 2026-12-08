@@ -1,6 +1,7 @@
 import { ANYTHING_ELSE_ANSWER } from "@shared/cards";
 import type { PlanChange, PlanEvent, PlanPart } from "@shared/planParts";
 import type { RequiredAction } from "@shared/requiredActions";
+import { appTool } from "../axi/appToolWords";
 import { CardRefusedError } from "../session/tools";
 import type { TaskRecord } from "../storage/taskRecords";
 import {
@@ -70,7 +71,7 @@ export function checkPlanDeclaration(
   }
   if (!isAnswer)
     throw new CardRefusedError(
-      "Card refused: parts are for an answer task's plan card, whose approval files them. File work you found with file_followup instead.",
+      `Card refused: parts are for an answer task's plan card, whose approval files them. File work you found with ${appTool("file_followup")} instead.`,
       "shape",
       "parts on a task that is not an answer",
     );

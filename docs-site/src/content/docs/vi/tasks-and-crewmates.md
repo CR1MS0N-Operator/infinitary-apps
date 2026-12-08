@@ -9,7 +9,7 @@ source:
   "#the-task-board":
     "dcf26d19e2edd05a"
   "#a-tasks-card":
-    "f3501052d94b114e"
+    "ac9c598709816259"
   "#a-task-split-into-parts":
     "426aecd18febc4fa"
   "#tags":
@@ -118,6 +118,7 @@ Dưới tiêu đề là một hàng thẻ mục:
 
 - **Thông tin**: những gì bạn đã yêu cầu, tác vụ đang ở đâu, các nhãn của nó, và cách nó được bàn giao.
 - **Thẻ**: các thẻ mà tác vụ đã cho bạn xem, kèm số lượng.
+- **Tệp**: mọi tệp, ảnh, bản ghi và đoạn âm thanh trên các thẻ của tác vụ, mỗi thứ một lần, kèm số lượng. Lưu hoặc mở các tệp, lưu tất cả cùng lúc, và mở ảnh cùng bản ghi trong trình xem ảnh.
 - **Hoạt động**: mọi dòng mà tác vụ đã viết, theo thứ tự.
 - **Thủy thủ**: cuộc trò chuyện riêng của thủy thủ, từng dòng một, trong khi nó làm việc.
 - **Trình duyệt**: một trang mà thủy thủ đã mở trong trình duyệt riêng của nó, khi có.

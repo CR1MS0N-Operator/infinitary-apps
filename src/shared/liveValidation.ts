@@ -422,6 +422,20 @@ export function sameCheckReach(a: ValidationScenario, b: ValidationScenario): bo
   return a.resources === b.resources && a.cost === b.cost;
 }
 /**
+ * INF-9366 finding 2: the fields a check's own approval card shows (the
+ * Check approval panel in `crewmateCards`), in the order it shows them.
+ * The captain's click on that card counts while these are unchanged; the
+ * check's other fields were never in front of them.
+ */
+export const SHOWN_CHECK_FIELDS = ["action", "resources", "cost"] as const;
+/** The shown fields that differ between the check as asked and as planned now. */
+export function changedShownCheck(
+  asked: ValidationScenario,
+  now: ValidationScenario,
+): (typeof SHOWN_CHECK_FIELDS)[number][] {
+  return SHOWN_CHECK_FIELDS.filter((key) => asked[key] !== now[key]);
+}
+/**
  * INF-1824: the approval kept on a check, current while it declares the same
  * reach and cost. INF-4446: and while the yes it rests on is still on the
  * task's Already allowed list (`kept`, the captain's yeses by card and when

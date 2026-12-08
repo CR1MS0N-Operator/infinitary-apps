@@ -106,7 +106,8 @@ function batchesPanel(page: Page) {
  * A batched project whose saved record holds batch #31 of two changes held on
  * a failed check, a change in line, a change left out and a batch that merged
  * two hours ago, each change's task seeded, and with `repair` a task recorded
- * as the hold's repair; launched against a disposable GitHub serving the
+ * as the hold's repair: `working` waits on a rerun it asked for, which the app
+ * watches, and `stopped` is idle with nothing watched; launched against a disposable GitHub serving the
  * batch's pull request and its failed check. With `trial`, that repair
  * declared its change the hold's fix and the batch's checks run with it
  * before approval (`OpenBatch.trial`): the pull request sits at that run's
@@ -116,10 +117,13 @@ async function launchHeld({
   repair,
   trial = false,
   refusal,
+  passed,
 }: {
-  repair: boolean;
+  repair: false | "working" | "stopped";
   trial?: boolean;
   refusal?: { kind: "fix" | "member"; reason: string; notCarried?: boolean };
+  /** The checks a rerun declaration at the held version names. */
+  passed?: string[];
 }) {
   const userDataDir = scratchDir("infinitary-batch-panel-");
   const { repoDir } = seedRepo(userDataDir);
@@ -185,7 +189,9 @@ async function launchHeld({
         },
       });
   }
+  const repairCopy = join(userDataDir, "worktrees", "t-repair");
   if (repair) {
+    mkdirSync(repairCopy, { recursive: true });
     keys.repair = seedTask(tasks, {
       id: "t-repair",
       title: "Repair the held batch",
@@ -195,6 +201,8 @@ async function launchHeld({
       status: "idle",
       startPolicy: "on-request",
       outcome: REPAIR_REPORT,
+      // A crewmate without its working copy is put back to open at launch.
+      worktreeDir: repairCopy,
     }).key;
     if (refusal?.notCarried)
       seedDelivery(tasks, "t-repair", {
@@ -221,6 +229,20 @@ async function launchHeld({
         },
       });
   }
+  // The rerun it asked for, which the app watches; the next read is past the journey's end.
+  if (repair === "working")
+    seedDelivery(tasks, "t-repair", {
+      headSha: HEAD,
+      runWatches: [
+        {
+          runId: 51,
+          name: "unit-tests",
+          attempt: 2,
+          since: now - 2 * 60_000,
+          nextAt: now + 60 * 60_000,
+        },
+      ],
+    });
   const change = (id: Change) => ({
     taskId: `t-${id}`,
     branch: `inf/${id}`,
@@ -325,6 +347,7 @@ async function launchHeld({
               },
             ]
           : [],
+      ...(passed ? { passed: { head: HEAD, checks: passed } } : {}),
     },
     receipts: [],
     leftOut: [
@@ -466,7 +489,7 @@ test("the Batches panel shows a held batch, its line and its last day, and point
 // the panel names that repair and offers no answer, and Settings folds the answers away.
 test("a held batch whose repair is working names it and asks nothing of the captain", async () => {
   test.setTimeout(3 * 60_000);
-  const { launched, github, keys } = await launchHeld({ repair: true });
+  const { launched, github, keys } = await launchHeld({ repair: "working" });
   const { page } = launched;
   try {
     const panel = batchesPanel(page);
@@ -542,13 +565,92 @@ test("a held batch whose repair is working names it and asks nothing of the capt
   }
 });
 
+// INF-9564's approved part 2, from batch #611: a held batch whose repair stopped, with no check
+// running, no fix joining and a rerun declaration that names another check than the one the hold
+// names now, reads stuck in red, names the repair and leads with Try again, in the panel and
+// Settings, instead of saying it merges once the other checks pass.
+test("a held batch that nothing moves reads stuck and leads with Try again", async () => {
+  test.setTimeout(3 * 60_000);
+  const evidence =
+    test.info().repeatEachIndex === 0 ? process.env.INFINITARY_TASK_EVIDENCE_DIR : undefined;
+  const { launched, github, keys } = await launchHeld({ repair: "stopped", passed: ["build"] });
+  const { page } = launched;
+  try {
+    const panel = batchesPanel(page);
+    await expect(panel).toBeAttached({ timeout: 30_000 });
+    const body = panelBody(page, PANEL);
+    if ((await panel.getAttribute("data-side-panel-collapsed")) !== null)
+      await panel.getByRole("button", { name: `Expand ${batchesManifest.title}` }).click();
+    const repairKey = keys.repair as string;
+
+    await test.step("the panel says nothing moves it, marks the failure red and leads with Try again", async () => {
+      // Once the app's pass read the checks, every one finished: none still runs.
+      await expect(body.locator("[data-batches-checks]")).toContainText(
+        words.batchesPanelChecksPassed({ passed: "1", total: "2" }),
+      );
+      await expect(body.locator('[data-batches-who="stalled"]')).toHaveText(
+        words.batchesPanelWhoStalled({ key: repairKey }),
+      );
+      await expect(body.locator("[data-batches-failed]")).toHaveAttribute(
+        "data-batches-failed-tone",
+        "danger",
+      );
+      await expect(body.locator("[data-batches-failed]")).toContainText("unit-tests");
+      await expect(body.locator("[data-batches-try-again-effect]")).toHaveText(
+        words.batchesPanelTryAgainEffect(),
+      );
+      await expect(
+        body.getByRole("button", {
+          name: `${words.batchesPanelBatchTitle({ number: "31", count: 2 })} · ${words.batchesPanelHeld({ duration: "" }).trim()}`,
+        }),
+      ).toBeVisible();
+      if (evidence) {
+        await regionShot(panel, join(evidence, "batches-panel-stalled-after.png"));
+        await heroShot(launched.app, page, { region: panel, name: "batches-stuck-reads-stuck" });
+      }
+    });
+
+    await test.step("the arrows reach Try again first, then Open in Settings", async () => {
+      const first = body.locator('[data-batches-stop="open:repo-meterlab"] button');
+      await focusOn(first);
+      await pressKey(first, "ArrowDown");
+      const repair = body.locator('[data-batches-repair="t-repair"]');
+      await expect(repair).toBeFocused();
+      await pressKey(repair, "ArrowDown");
+      const tryAgain = body.locator('[data-batches-stop="try-again:repo-meterlab"]');
+      await expect(tryAgain).toBeFocused();
+      await pressKey(tryAgain, "ArrowDown");
+      await expect(body.locator('[data-batches-stop="answer:repo-meterlab"]')).toBeFocused();
+    });
+
+    await test.step("Settings shows it stuck, in danger, with Try again and Send back unfolded", async () => {
+      const answer = body.locator('[data-batches-stop="answer:repo-meterlab"]');
+      await pressKeyTakingFrame(answer, "Enter");
+      const held = settingsSection(page, "projects").locator(`[data-batch-hold="${REPO}"]`);
+      await expect(held).toBeVisible();
+      await expect(held).toHaveAttribute("data-batch-hold-state", "stalled");
+      await expect(held).toContainText(BATCH_HOLD_WORDS.heldTitle("stalled"));
+      await expect(held.locator("[data-batch-hold-who]")).toHaveText(
+        BATCH_HOLD_WORDS.who("stalled", repairKey) as string,
+      );
+      await expect(held.locator("[data-batch-hold-answers]")).toHaveCount(0);
+      await expect(held.getByRole("button", { name: BATCH_HOLD_WORDS.tryAgain })).toBeVisible();
+      if (evidence) await regionShot(held, join(evidence, "settings-batch-stalled-after.png"));
+      await leaveSettings(page);
+    });
+  } finally {
+    await launched.close();
+    await github.close();
+  }
+});
+
 // The captain's approved plan for a held batch's fix (docs/forge.md, "A held batch"): the
 // Batches panel and Settings say the fix is being checked before approval.
 test("a held batch whose checks run with its fix before approval says so in the panel and Settings", async () => {
   test.setTimeout(3 * 60_000);
   const evidence =
     test.info().repeatEachIndex === 0 ? process.env.INFINITARY_TASK_EVIDENCE_DIR : undefined;
-  const { launched, github, keys } = await launchHeld({ repair: true, trial: true });
+  const { launched, github, keys } = await launchHeld({ repair: "working", trial: true });
   const { page } = launched;
   try {
     const panel = batchesPanel(page);
@@ -1258,7 +1360,7 @@ test("Settings hold box shows a repair-set refusal line when a fix could not be 
   const evidence = process.env.INFINITARY_E2E_EVIDENCE;
   const reason = "it conflicts with the held batch";
   const { launched, github, keys } = await launchHeld({
-    repair: true,
+    repair: "stopped",
     refusal: { kind: "fix", reason, notCarried: true },
   });
   const { page } = launched;

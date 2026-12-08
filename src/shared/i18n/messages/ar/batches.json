@@ -118,6 +118,7 @@
   "batchesPanelOpenSettings": "فتح في الإعدادات",
   "batchesPanelOpenTask": "فتح {key}",
   "batchesPanelOpening": "قيد الفتح",
+  "batchesPanelPassedOnRerun": "نجحت عند إعادة التشغيل: {names}",
   "batchesPanelPause": "إيقاف مؤقت",
   "batchesPanelPausedFor": "متوقفة مؤقتًا منذ {duration}",
   "batchesPanelPausedHeading": "الدفعات الجديدة متوقفة مؤقتًا",
@@ -230,5 +231,6 @@
   "batchesPanelWhoRepairing": "يصلح {key} الفحوصات الفاشلة. لا يلزمك فعل شيء.",
   "batchesPanelWhoRule": "تُبقيها قاعدة حيث يُستضاف مشروعك معلّقة، مثل مراجعة مطلوبة.",
   "batchesPanelWhoSentBack": "أخرج {key} التغييرات التي فشلت ويصلح الباقي.",
+  "batchesPanelWhoStalled": "لا شيء يحرّك هذه الدفعة: توقّف {key} ولا تعمل أي فحوصات.",
   "batchesReadWords": "دفعاتك من التغييرات المعتمدة"
 }

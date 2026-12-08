@@ -64,8 +64,11 @@ export type ConversationEntry = {
  * whichever of its tabs it shows, one per saved card, one conversation, and
  * any number of each panel's cards, one per card id.
  */
-/** The views of a task's record entry: Info, Cards and Activity share its one frame (INF-2261). */
-export type RecordView = "info" | "cards" | "activity";
+/**
+ * The views of a task's record entry: Info, Cards, Files and Activity share
+ * its one frame (INF-2261; the Files tab, docs/task-card-tabs.md).
+ */
+export type RecordView = "info" | "cards" | "files" | "activity";
 export type OpenRecord =
   | { taskId: string; from?: EntryFrom; view?: RecordView }
   | { pastCardId: string; from?: EntryFrom }
@@ -90,7 +93,7 @@ export type BrowserViewFrom = EntryFrom & { session: string; generation: number 
 /** A local presentation entry reuses card sizing, paging and reconciliation. */
 export type StackEntry = Card & {
   recordTaskId?: string;
-  /** Which of the record's views it shows: Info, Cards or Activity (INF-2261); absent is Info. */
+  /** Which of the record's views it shows: Info, Cards, Files or Activity (INF-2261); absent is Info. */
   recordView?: RecordView;
   pastCardId?: string;
   conversation?: ConversationEntry;

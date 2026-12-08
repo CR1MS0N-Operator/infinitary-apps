@@ -167,7 +167,7 @@ type BodyProps = {
       /** The note whose mark the viewer opens at. */
       mark?: PictureMark | undefined;
     },
-    opener: HTMLIFrameElement | null,
+    opener: HTMLElement | null,
     title?: string,
   ) => void;
   /**

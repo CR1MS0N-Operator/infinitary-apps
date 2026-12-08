@@ -9,7 +9,7 @@ source:
   "#the-task-board":
     "dcf26d19e2edd05a"
   "#a-tasks-card":
-    "f3501052d94b114e"
+    "ac9c598709816259"
   "#a-task-split-into-parts":
     "426aecd18febc4fa"
   "#tags":
@@ -118,6 +118,7 @@ Debajo de su título hay una fila de pestañas:
 
 - **Info**: lo que pediste, en qué punto está, sus etiquetas y cómo se entrega.
 - **Tarjetas**: las tarjetas que la tarea te ha mostrado, con cuántas son.
+- **Archivos**: cada archivo, imagen, grabación y clip de sonido de las tarjetas de la tarea, cada uno una vez, con cuántos son. Guarda o abre los archivos, guárdalos todos a la vez y abre las imágenes y grabaciones en el visor de imágenes.
 - **Actividad**: cada línea que la tarea ha escrito, en orden.
 - **Tripulante**: la propia conversación del tripulante, línea por línea, mientras trabaja.
 - **Navegador**: una página que el tripulante abrió en su propio navegador, cuando tiene una.

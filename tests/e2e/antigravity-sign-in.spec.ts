@@ -171,8 +171,12 @@ test("an Antigravity chip shows Google's terms first, and Sign in with Google ad
       const row = list.locator(`[data-account-row="${account?.id}"]`);
       await expect(row).toBeVisible();
       await expect(list.locator('[data-settings-error="sign-in"]')).toHaveCount(0);
-      // The program keeps one login for the computer: a second account cannot be added.
-      await expect(chip).toHaveAttribute("aria-disabled", "true");
+      // Each Antigravity account keeps its own folder: Add account offers Antigravity again.
+      await expect(chip).not.toHaveAttribute("aria-disabled", "true");
+      await expect(chip).toHaveAttribute(
+        "aria-label",
+        m.accountsConnectAddAnother({ provider: "Antigravity" }),
+      );
       // A new folder account starts in an empty private folder, so Sign in with
       // Google runs `agy acp --login`, reads the pasted code, then reads the
       // account's allowance (docs/antigravity-client.md, "Signing in" and "The allowance").

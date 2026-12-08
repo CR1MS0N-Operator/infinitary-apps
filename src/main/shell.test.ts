@@ -3,25 +3,25 @@ import { createServer } from "node:http";
 import { userInfo } from "node:os";
 import { join } from "node:path";
 import type { BrowserViewer } from "@core/browser/browserViews";
-import type { HomeConnection } from "@core/connection/connection";
 import { CONTRACT_CHANGES } from "@core/connection/contractChanges";
-import { claimLink, dialHome } from "@core/devices/dial";
-import { HomeLink } from "@core/devices/homeLink";
+import { claimLink } from "@core/devices/dial";
 import { JoinedHome } from "@core/devices/joinedHome";
 import { lockFolder } from "@core/helper/lock";
 import type { HomeHandOver } from "@core/homeMove/outgoing";
 import { CardNotifier } from "@core/notifications";
 import { upgradeCommandFor } from "@core/update/updateChannels";
+import type { CardDraft } from "@shared/cardDrafts";
 import type { Card } from "@shared/cards";
 import { HERE } from "@shared/deviceNames";
 import type { ThisMac } from "@shared/devices";
+import { OWN_FIRST_MATE } from "@shared/firstMates";
 import * as m from "@shared/i18n/messages.generated";
 import { PROTOCOL_MAJORS_BEHIND, PROTOCOL_VERSION } from "@shared/ipc";
 import { DEFAULT_SAVED_KEYMAP, presetKeymap } from "@shared/keymap";
 import type { PersonalExtensionView } from "@shared/personal/manifest";
 import { DEFAULT_SHELL_PREFERENCES, type ShellPreferences } from "@shared/preferences";
+import type { StandbyViews } from "@shared/standby";
 import { describe, expect, it, vi } from "vitest";
-import type { WebSocket } from "ws";
 import { claimedPort } from "../../tests/helpers/claimedPort";
 import {
   answerInOwnWords,
@@ -31,16 +31,9 @@ import {
   ownWords,
 } from "../../tests/helpers/firstMatesOwnWords";
 import { scratchDir } from "../../tests/helpers/scratchDirs";
-import {
-  OFFERED,
-  otherMac,
-  ownCore,
-  ownUpdates,
-  shown,
-  stopEachTest,
-  stops,
-} from "../../tests/helpers/shellStandIns";
-import { Shell, type ShellOptions } from "./shell";
+import { OFFERED, otherMac, shown, stopEachTest, stops } from "../../tests/helpers/shellStandIns";
+import { viewShell as shell } from "../../tests/helpers/viewShell";
+import type { ShellOptions } from "./shell";
 import { namedHere } from "./view/namedHere";
 
 /**
@@ -53,105 +46,6 @@ import { namedHere } from "./view/namedHere";
  */
 
 stopEachTest();
-
-function shell(
-  joinedDir = join(scratchDir("infinitary-shell-"), "joined"),
-  work?: ShellOptions["work"],
-  /** The rest of the shell's options, such as a run's `headless`. */
-  more: Partial<ShellOptions> = {},
-) {
-  const own = ownCore();
-  // This Mac's Notification Center, and whether its window is in front.
-  const notified: { title: string; body: string }[] = [];
-  const window = { focused: false };
-  // The view's own sockets to the other Mac, so a test can drop one.
-  const sockets: WebSocket[] = [];
-  const ownApp = ownUpdates();
-  const startCore = vi.fn(async () => own.core);
-  const closeConnection = vi.fn(async () => {});
-  const restartWindows = vi.fn();
-  const relaunch = vi.fn();
-  const pushes: { channel: string; payload: unknown }[] = [];
-  // The pages this Mac opened in its browser for the other Mac.
-  const opened: string[] = [];
-  const joined = new JoinedHome(joinedDir, () => {});
-  const startConnectionSpy = vi.fn(
-    (): HomeConnection => ({
-      close: closeConnection,
-      runningVersions: () => [],
-      listening: () => [],
-      localDoor: () => null,
-      settled: async () => {},
-      ask: () => Promise.reject(new Error("Nothing is connected.")),
-      onWorkDevice: () => () => {},
-      onViewDevice: () => () => {},
-      onWorkVersion: () => () => {},
-      welcomedNow: () => ({ versions: [], work: [], views: [] }),
-      onListening: () => () => {},
-      onAppSent: () => () => {},
-      hold: () => {},
-      moved: async () => {},
-      goodbye: async () => {},
-      routes: async () => {},
-      liveToView: () => false,
-    }),
-  );
-  const made = new Shell({
-    ...more,
-    joined,
-    ...(work ? { work } : {}),
-    startCore,
-    startConnection: startConnectionSpy,
-    broadcast: (channel, payload) => pushes.push({ channel, payload }),
-    notifications: {
-      supported: () => true,
-      focused: () => window.focused,
-      show: (notification) => notified.push(notification),
-    },
-    deviceName: async () => "MacBook Air",
-    openPage: async (url) => {
-      opened.push(url);
-    },
-    restartWindows,
-    relaunch,
-    view: {
-      link: (options) =>
-        new HomeLink({
-          ...options,
-          dial: async (grant) => {
-            const socket = await dialHome(grant);
-            sockets.push(socket);
-            return socket;
-          },
-          retryMs: [20],
-        }),
-    },
-    updates: ownApp.updates,
-  });
-  stops.push(() => made.dispose());
-  const until = async (check: () => boolean) => {
-    await expect.poll(check, { timeout: 4_000, interval: 10 }).toBe(true);
-  };
-  const view = () => made.thisMac() as Extract<ThisMac, { role: "view" }>;
-  return {
-    shell: made,
-    joined,
-    own,
-    startCore,
-    closeConnection,
-    startConnectionSpy,
-    restartWindows,
-    relaunch,
-    pushes,
-    opened,
-    notified,
-    window,
-    sockets,
-    until,
-    view,
-    ownApp,
-  };
-}
 
 /**
  * What a view asked of the other Mac's settings, leaving out the one ask it
@@ -1380,5 +1274,177 @@ describe("notifications on a view of another Mac", () => {
       "Born while away",
       "After the restart",
     ]);
+  });
+});
+
+// The several first mates plan (docs/view.md, "Several first mates"): a
+// desktop keeps several first mates and shows one at a time, its own core
+// never stops, and Leave acts on one.
+describe("several first mates on one computer", () => {
+  /** A first mate here that was used, so a join keeps it instead of starting over as a view. */
+  function used(work?: ShellOptions["work"]) {
+    const air = shell(undefined, work);
+    // The stand-in core's own answers, but for a first mate that already did something.
+    air.own.dispatch.mockImplementation(async (channel) =>
+      channel === "inf:app:first-run"
+        ? { gateOpen: true, firstTurnAt: Date.UTC(2026, 10, 2), untouched: false }
+        : { ownCore: channel },
+    );
+    return air;
+  }
+
+  it("joins another first mate beside its own, which keeps running, and switches between them", async () => {
+    const pro = await otherMac({}, { joinsFromAnotherMac: true });
+    const air = used();
+    await air.shell.start();
+    await expect(air.shell.join(await pro.link("mac"))).resolves.toEqual({ ok: true });
+    await air.until(() => air.view().contact === "in-reach");
+    // Its own core keeps running, and the other first mate lists it as a computer that only controls.
+    expect(air.own.dispose).not.toHaveBeenCalled();
+    expect(air.shell.core()).toBe(air.own.core);
+    expect(pro.pairing.list().map(({ name, kind }) => ({ name, kind }))).toEqual([
+      { name: "MacBook Air", kind: "view" },
+    ]);
+    const kept = air.shell.firstMatesView();
+    const id = kept.shown;
+    expect(kept.rows).toEqual([
+      expect.objectContaining({ id: OWN_FIRST_MATE, name: "MacBook Air", own: true }),
+      expect.objectContaining({
+        id,
+        name: "MacBook Pro",
+        reach: "shown",
+        runsWork: false,
+        listedAsWork: false,
+      }),
+    ]);
+    expect(await air.shell.dispatch("inf:app:healthcheck", [])).toMatchObject({
+      platform: "other-os",
+    });
+    // The window shows that one alone: its own first mate's pushes about its work stay out of it.
+    const ownDeck = ownCards();
+    const ownDraft: CardDraft = {
+      cardId: ownDeck[0]?.id ?? "",
+      revision: 1,
+      answers: [],
+      words: "Update it tonight",
+      notes: [],
+    };
+    // This computer keeps no standby copy of its own first mate yet.
+    const ownStandbys: StandbyViews = { standbys: [] };
+    air.own.core.events.emit("inf:cards", ownDeck);
+    air.own.core.events.emit("inf:cards:draft", ownDraft);
+    air.own.core.events.emit("inf:standby:views", ownStandbys);
+    expect(
+      air.pushes.filter(
+        ({ payload }) => payload === ownDeck || payload === ownDraft || payload === ownStandbys,
+      ),
+    ).toEqual([]);
+
+    // Its own first mate's cards are notifications while another is shown; a click shows it.
+    air.window.focused = true;
+    expect(air.shell.ownNotifications.focused()).toBe(false);
+    air.shell.ownNotifications.show({ title: "Own card", body: "Ready", cardId: "c1" });
+    const posted = air.notified.at(-1) as { opening?: () => Promise<boolean> };
+    await expect(posted.opening?.()).resolves.toBe(true);
+    expect(air.shell.thisMac()).toMatchObject({ role: "home" });
+    expect(await air.shell.dispatch("inf:app:healthcheck", [])).toEqual({
+      ownCore: "inf:app:healthcheck",
+    });
+    expect(air.shell.ownNotifications.focused()).toBe(true);
+    // Shown again, its own pushes reach the window.
+    air.own.core.events.emit("inf:cards", ownDeck);
+    expect(air.pushes.at(-1)).toEqual({ channel: "inf:cards", payload: ownDeck });
+
+    await expect(air.shell.show(id)).resolves.toBe(true);
+    await air.until(() => air.view().contact === "in-reach");
+    expect(air.own.dispose).not.toHaveBeenCalled();
+    // The window opens on the first mate it showed last.
+    const again = shell(air.joined.folder());
+    await again.shell.start();
+    expect(again.shell.firstMatesView().shown).toBe(id);
+  });
+
+  it("says whether a join keeps the others, as the join then does: not at an untouched first launch, and once its own first mate was used", async () => {
+    const fresh = shell();
+    await fresh.shell.start();
+    await expect(fresh.shell.readFirstMates()).resolves.toMatchObject({ keeps: false });
+    const air = used();
+    await air.shell.start();
+    await expect(air.shell.readFirstMates()).resolves.toMatchObject({ keeps: true });
+  });
+
+  it("leaves one first mate and keeps every other's grant, showing the one shown before", async () => {
+    const pro = await otherMac();
+    const studio = await otherMac();
+    const air = used();
+    await air.shell.start();
+    await air.shell.join(await pro.link("mac"));
+    await air.until(() => air.view().contact === "in-reach");
+    const proId = air.shell.firstMatesView().shown;
+    await air.shell.join(await studio.link("mac"));
+    await air.until(() => air.shell.firstMatesView().shown !== proId);
+    await air.until(() => air.view().contact === "in-reach");
+    const proGrant = air.shell.firstMatesView().rows.find((row) => row.id === proId);
+    expect(proGrant).toBeDefined();
+
+    await air.shell.leave();
+    expect(studio.pairing.list()).toEqual([]);
+    expect(pro.pairing.list().map((device) => device.name)).toEqual(["MacBook Air"]);
+    expect(air.shell.firstMatesView()).toMatchObject({
+      shown: proId,
+      rows: [{ id: OWN_FIRST_MATE }, { id: proId }],
+    });
+    await air.until(() => air.view().contact === "in-reach");
+    expect(air.own.dispose).not.toHaveBeenCalled();
+
+    // Leaving the last one shows its own again, with no first launch.
+    await air.shell.leave();
+    expect(pro.pairing.list()).toEqual([]);
+    expect(air.shell.thisMac()).toMatchObject({ role: "home", left: null });
+    expect(air.shell.firstMatesView().rows).toEqual([
+      expect.objectContaining({ id: OWN_FIRST_MATE }),
+    ]);
+    expect(air.own.dispose).not.toHaveBeenCalled();
+  });
+
+  it("joins a first mate from before that refuses to hear it only controls as before, and sets no work up here", async () => {
+    // From another Mac, where a link for a Mac joins as one that runs work too.
+    const pro = await otherMac({}, { joinsFromAnotherMac: true });
+    const claim = pro.pairing.claim.bind(pro.pairing);
+    const heard: unknown[] = [];
+    // An older first mate's strict request knows no `controls`.
+    pro.pairing.claim = (body, on) => {
+      heard.push(body);
+      return typeof body === "object" && body !== null && "controls" in body
+        ? {
+            ok: false,
+            refused: "malformed",
+            reason: "That request is not one this first mate reads.",
+          }
+        : claim(body, on);
+    };
+    // This computer could run work: the background that would start it, and the work folder.
+    const dataDir = join(scratchDir("infinitary-shell-work-"), "work");
+    // The run the background starts takes the work folder, as a real one does.
+    const background = vi.fn(async () => {
+      lockFolder(dataDir);
+      return "running" as const;
+    });
+    const air = used({ dataDir, background });
+    await air.shell.start();
+    await expect(air.shell.join(await pro.link("mac"))).resolves.toEqual({ ok: true });
+    await air.until(() => air.view().contact === "in-reach");
+    expect(heard).toEqual([
+      expect.objectContaining({ controls: true }),
+      expect.not.objectContaining({ controls: true }),
+    ]);
+    expect(pro.pairing.list().map(({ kind }) => kind)).toEqual(["mac"]);
+    const row = air.shell.firstMatesView().rows.find((each) => !each.own);
+    expect(row).toMatchObject({ runsWork: false, listedAsWork: true });
+    expect(air.own.dispose).not.toHaveBeenCalled();
+    // Its work is never set up here: nothing starts it, and the work folder keeps no grant.
+    await air.shell.checkWork();
+    expect(background).not.toHaveBeenCalled();
+    expect(new JoinedHome(dataDir).read()).toBeNull();
   });
 });

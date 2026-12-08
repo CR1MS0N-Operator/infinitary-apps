@@ -98,6 +98,7 @@
   "batchesPanelOpenSettings": "Open in Settings",
   "batchesPanelOpenTask": "Open {key}",
   "batchesPanelOpening": "opening",
+  "batchesPanelPassedOnRerun": "Passed on a rerun: {names}",
   "batchesPanelPause": "Pause",
   "batchesPanelPausedFor": "paused {duration}",
   "batchesPanelPausedHeading": "New batches paused",
@@ -182,5 +183,6 @@
   "batchesPanelWhoRepairing": "{key} is fixing the failed checks. Nothing is needed from you.",
   "batchesPanelWhoRule": "A rule where your project lives holds it, such as a required review.",
   "batchesPanelWhoSentBack": "{key} took out the changes that failed and is fixing the rest.",
+  "batchesPanelWhoStalled": "Nothing is moving this batch: {key} stopped and no checks are running.",
   "batchesReadWords": "your batches of approved changes"
 }

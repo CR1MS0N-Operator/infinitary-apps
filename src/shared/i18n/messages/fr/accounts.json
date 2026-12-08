@@ -54,7 +54,6 @@
   "accountsCodeStepWaiting": "En attente de {site}...",
   "accountsConnectAddAnother": "Ajouter un autre compte {provider}",
   "accountsConnectAddressCopied": "Adresse copiée.",
-  "accountsConnectAntigravityLoginOn": "Antigravity utilise la connexion de {here}",
   "accountsConnectAntigravityLoginThere": "Antigravity utilise la connexion de là-bas",
   "accountsConnectBrowser": "Se connecter avec votre navigateur",
   "accountsConnectCancel": "Annuler",

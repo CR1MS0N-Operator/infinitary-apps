@@ -5,9 +5,11 @@ source:
   "#the-computer-where-your-first-mate-lives":
     "4b2f3b5445024d6a"
   "#add-a-computer":
-    "8957e4e89d89c750"
+    "672695e1ba6e8f81"
   "#control-your-first-mate-from-another-computer":
     "6611076f89277d62"
+  "#keep-several-first-mates":
+    "806b71a65ad40229"
   "#rename-a-computer":
     "b1feef273d5da84f"
   "#a-computer-that-runs-work":
@@ -63,12 +65,12 @@ Hãy gõ địa chỉ bạn dùng với SSH cho máy tính kia, chẳng hạn `y
 Các máy tính trên cùng mạng được liệt kê dưới **Trên mạng này**, để bạn có thể chọn một máy.
 Bạn cũng có thể nhờ thuyền phó thêm một máy tính, và thuyền phó sẽ đề xuất địa chỉ.
 
-Trên một máy Mac hoặc máy tính Linux x64 mới, lần mở Infinitary đầu tiên hiển thị địa chỉ cần gõ: hãy chọn **Thiết lập từ máy tính của thuyền phó**.
+Trên một máy Mac hoặc máy tính Linux x64 hoặc ARM64 mới, lần mở Infinitary đầu tiên hiển thị địa chỉ cần gõ: hãy chọn **Thiết lập từ máy tính của thuyền phó**.
 Nó hiển thị trước tiên địa chỉ mạng riêng của máy tính này, chẳng hạn của Tailscale, rồi đến địa chỉ trên mạng cục bộ, mỗi địa chỉ kèm **Sao chép**.
 Khi máy tính nơi thuyền phó của bạn sống thêm máy này, cửa sổ đó tự mở thuyền phó của bạn, miễn là trong đó chưa có gì được thiết lập.
 Một cửa sổ mà bạn đã đăng nhập, đã thêm một dự án hoặc đã trò chuyện với thuyền phó của nó thì giữ thuyền phó riêng của nó, và một cửa sổ cạnh một Infinitary mà bạn tự khởi động từ Terminal cũng vậy.
 Nếu Infinitary đang đóng trên máy tính đó khi nó được thêm, Infinitary sẽ mở thuyền phó của bạn vào lần khởi động tiếp theo, bất kể trong đó đã thiết lập gì.
-Một PC Windows và một máy tính Linux Arm thì tham gia bằng **Dán liên kết**.
+Một PC Windows thì tham gia bằng **Dán liên kết**.
 
 Dưới ô địa chỉ, **Không thể bật Đăng nhập từ xa ở máy đó?** đưa ra hai cách khác.
 Mỗi cách đều thêm cùng một loại máy tính.
@@ -101,6 +103,20 @@ Các mục Cài đặt khác được đọc và thay đổi trên máy tính n�
 Để dừng, mở Cài đặt → **Thiết bị** trên máy tính đó và nhấn **Rời khỏi**.
 Để cắt một máy tính khỏi máy tính nơi thuyền phó của bạn sống, mở menu của nó, ba dấu chấm trên hàng của nó, và chọn **Gỡ bỏ**.
 Một máy tính chỉ dùng để điều khiển thuyền phó cần một liên kết mới để quay lại.
+
+## Giữ nhiều thuyền phó {#keep-several-first-mates}
+
+Một máy tính có thể giữ nhiều thuyền phó, chẳng hạn thuyền phó của chính nó và một thuyền phó trên máy tính khác, và cửa sổ của nó hiển thị từng thuyền phó một.
+Để thêm một thuyền phó, mở Cài đặt → **Thiết bị** và, dưới **Thêm một thuyền phó khác**, chọn **Dán liên kết** hoặc **Tham gia bằng địa chỉ**.
+Các thuyền phó khác của bạn vẫn ở lại, và thuyền phó trên máy tính này vẫn tiếp tục chạy.
+Ở lần mở đầu tiên khi chưa có gì được thiết lập, việc tham gia sẽ thay thế thuyền phó riêng của máy tính này, và câu hỏi trước khi tham gia cho biết điều nào sẽ xảy ra.
+Một máy tính có thuyền phó riêng, hoặc chạy công việc cho một thuyền phó, chỉ điều khiển các thuyền phó mà nó thêm, và công việc của các thuyền phó đó không chạy ở đó.
+
+Khi có nhiều hơn một thuyền phó, góc trên bên trái của cửa sổ ghi tên thuyền phó đang hiển thị.
+Nhấn vào đó, hoặc ⌘I (Ctrl+I trên Linux và Windows), để chuyển: menu liệt kê từng thuyền phó và liệu thuyền phó đó có trả lời từ đây hay không, rồi đến **Thêm một thuyền phó khác** và **Quản lý thuyền phó**.
+Trong khi một thuyền phó khác đang hiển thị, thuyền phó trên máy tính này gửi các thẻ của nó dưới dạng thông báo; nhấp vào một thông báo để hiển thị thuyền phó đó.
+
+**Rời khỏi** tác động lên thuyền phó đang hiển thị, và sau đó cửa sổ hiển thị thuyền phó bạn đã hiển thị trước nó.
 
 ## Đổi tên một máy tính {#rename-a-computer}
 

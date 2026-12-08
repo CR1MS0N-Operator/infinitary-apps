@@ -6462,6 +6462,10 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "integration-action-rule": ["consent", "An action's allowance is the captain's consent"],
     "integration-key": ["credential", "An integration's key"],
     "integration-check": true,
+    "forge-commit-identity": [
+      "consent",
+      "Commit attribution requires an explicit identity from the person"
+    ],
     "forge-sign-out": ["credential", "Ends a project host's sign-in"],
     diagnostics: ["consent", "Diagnostics is the captain's consent to share"],
     contribution: ["consent", "Contribution is the captain's consent to share"],
@@ -8341,36 +8345,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Address copied.‬`;
     }
     return `Address copied.`;
-  }
-  function accountsConnectAntigravityLoginOn(input2) {
-    const here = input2.here;
-    switch (currentLanguage()) {
-      case "ar":
-        return `يستخدم Antigravity تسجيل الدخول على ${here}`;
-      case "de":
-        return `Antigravity nutzt die Anmeldung auf ${here}`;
-      case "es":
-        return `Antigravity usa el inicio de sesión de ${here}`;
-      case "fr":
-        return `Antigravity utilise la connexion de ${here}`;
-      case "ja":
-        return `Antigravity は ${here} のログインを使います`;
-      case "ko":
-        return `Antigravity는 ${here}의 로그인을 사용해요`;
-      case "pt-BR":
-        return `O Antigravity usa o login de ${here}`;
-      case "vi":
-        return `Antigravity dùng tài khoản đăng nhập trên ${here}`;
-      case "zh-Hans":
-        return `Antigravity 使用 ${here} 上的登录`;
-      case "zh-Hant":
-        return `Antigravity 使用 ${here} 上的登入`;
-      case "en-XA":
-        return `[Åñţîĝŕáṽîţý ûšéš ţĥé ļöĝîñ öñ ${here} ~~~~~~~~~~]`;
-      case "ar-XB":
-        return `‮Antigravity uses the login on ‬${here}`;
-    }
-    return `Antigravity uses the login on ${here}`;
   }
   function accountsConnectAntigravityLoginThere() {
     switch (currentLanguage()) {
@@ -22889,6 +22863,64 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `${items} go with your choice`;
     }
   }
+  function cardCheckChangedBody() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `غيّر فرد الطاقم ما يفعله هذا الفحص أو ما يستخدمه أو تكلفته، لذا أزلت أزرار هذا السؤال. سيسأل مجددًا عن الفحص كما هو الآن.`;
+      case "de":
+        return `Das Crewmitglied hat geändert, was diese Prüfung tut, nutzt oder kostet, deshalb habe ich die Schaltflächen dieser Frage entfernt. Es fragt erneut nach der Prüfung, wie sie jetzt ist.`;
+      case "es":
+        return `El tripulante cambió lo que hace, usa o cuesta esta comprobación, así que quité los botones de esta pregunta. Volverá a preguntar por la comprobación tal como es ahora.`;
+      case "fr":
+        return `L’équipier a changé ce que fait, utilise ou coûte cette vérification, j’ai donc retiré les boutons de cette question. Il redemandera pour la vérification telle qu’elle est maintenant.`;
+      case "ja":
+        return `乗組員がこのチェックの内容、使うもの、またはコストを変えたため、この質問のボタンを外しました。乗組員が今のチェックについて改めて尋ねます。`;
+      case "ko":
+        return `선원이 이 검사가 하는 일, 사용하는 것 또는 비용을 바꿔서 이 질문의 버튼을 없앴어요. 선원이 지금의 검사에 대해 다시 물어볼 거예요.`;
+      case "pt-BR":
+        return `O tripulante mudou o que esta verificação faz, usa ou custa, então removi os botões desta pergunta. Ele vai perguntar de novo sobre a verificação como ela está agora.`;
+      case "vi":
+        return `Thủy thủ đã thay đổi việc bước kiểm tra này làm, dùng gì hoặc tốn bao nhiêu, nên tôi đã gỡ các nút của câu hỏi này. Thủy thủ sẽ hỏi lại về bước kiểm tra như hiện tại.`;
+      case "zh-Hans":
+        return `船员更改了这项检查要做的事、使用的资源或费用，所以我移除了这个问题的按钮。船员会按检查现在的样子重新询问。`;
+      case "zh-Hant":
+        return `船員變更了這項檢查要做的事、使用的資源或費用，所以我移除了這個問題的按鈕。船員會依檢查現在的樣子重新詢問。`;
+      case "en-XA":
+        return `[Ţĥé çŕéŵɱáţé çĥáñĝéð ŵĥáţ ţĥîš çĥéçķ ðöéš, ûšéš öŕ çöšţš, šö Î ŕéɱöṽéð ţĥîš ǫûéšţîöñ'š ƀûţţöñš. Îţ ŵîļļ ášķ áĝáîñ áƀöûţ ţĥé çĥéçķ áš îţ îš ñöŵ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮The crewmate changed what this check does, uses or costs, so I removed this question's buttons. It will ask again about the check as it is now.‬`;
+    }
+    return `The crewmate changed what this check does, uses or costs, so I removed this question's buttons. It will ask again about the check as it is now.`;
+  }
+  function cardCheckChangedTitle() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تغيّر هذا الفحص قبل أن تجيب`;
+      case "de":
+        return `Diese Prüfung hat sich vor deiner Antwort geändert`;
+      case "es":
+        return `Esta comprobación cambió antes de que respondieras`;
+      case "fr":
+        return `Cette vérification a changé avant votre réponse`;
+      case "ja":
+        return `回答の前にこのチェックが変わりました`;
+      case "ko":
+        return `답하기 전에 이 검사가 바뀌었어요`;
+      case "pt-BR":
+        return `Esta verificação mudou antes da sua resposta`;
+      case "vi":
+        return `Bước kiểm tra này đã thay đổi trước khi bạn trả lời`;
+      case "zh-Hans":
+        return `这项检查在你回答前已更改`;
+      case "zh-Hant":
+        return `這項檢查在你回答前已變更`;
+      case "en-XA":
+        return `[Ţĥîš çĥéçķ çĥáñĝéð ƀéƒöŕé ýöû áñšŵéŕéð ~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮This check changed before you answered‬`;
+    }
+    return `This check changed before you answered`;
+  }
   function cardChosenAutomaticallyByProject(input2) {
     const label = input2.label;
     switch (currentLanguage()) {
@@ -23518,31 +23550,130 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     const from = input2.from;
     switch (currentLanguage()) {
       case "ar":
-        return `نفدت حصة ${from}، لذا ينتظر هذا العمل إعادة تعيينها:`;
+        return `نفدت حصة ${from}. هذا العمل يعمل عليها.`;
       case "de":
-        return `Das Kontingent von ${from} ist aufgebraucht, daher wartet diese Arbeit, bis es zurückgesetzt wird:`;
+        return `Das Kontingent von ${from} ist aufgebraucht. Diese Arbeit läuft darauf.`;
       case "es":
-        return `${from} agotó su asignación, así que este trabajo espera a que se restablezca:`;
+        return `${from} agotó su asignación. Este trabajo se ejecuta en ella.`;
       case "fr":
-        return `${from} a épuisé son allocation, ce travail attend donc sa réinitialisation :`;
+        return `${from} a épuisé son allocation. Ce travail tourne dessus.`;
       case "ja":
-        return `${from} の利用枠を使い切ったため、この作業はリセットを待っています：`;
+        return `${from} の利用枠を使い切りました。この作業はそこで動いています。`;
       case "ko":
-        return `${from}의 사용 한도를 다 써서 이 작업은 재설정을 기다리고 있어요:`;
+        return `${from}의 사용 한도를 다 썼어요. 이 작업은 그 계정에서 실행돼요.`;
       case "pt-BR":
-        return `${from} esgotou a franquia, então este trabalho espera ela ser redefinida:`;
+        return `${from} esgotou a franquia. Este trabalho roda nela.`;
       case "vi":
-        return `${from} đã hết hạn mức, nên công việc này đang chờ hạn mức đặt lại:`;
+        return `${from} đã hết hạn mức. Công việc này chạy trên tài khoản đó.`;
       case "zh-Hans":
-        return `${from} 的额度已用完，所以这些工作在等待额度重置：`;
+        return `${from} 的额度已用完。这些工作在它上面运行。`;
       case "zh-Hant":
-        return `${from} 的額度已用完，所以這些工作在等待額度重設：`;
+        return `${from} 的額度已用完。這些工作在它上面執行。`;
       case "en-XA":
-        return `[${from} ŕáñ öûţ öƒ áļļöŵáñçé, šö ţĥîš ŵöŕķ ŵáîţš ƒöŕ îţ ţö ŕéšéţ: ~~~~~~~~~~~~~~~~~~~~]`;
+        return `[${from} ŕáñ öûţ öƒ áļļöŵáñçé. Ţĥîš ŵöŕķ ŕûñš öñ îţ. ~~~~~~~~~~~~~~~]`;
       case "ar-XB":
-        return `${from}‮ ran out of allowance, so this work waits for it to reset:‬`;
+        return `${from}‮ ran out of allowance. This work runs on it.‬`;
     }
-    return `${from} ran out of allowance, so this work waits for it to reset:`;
+    return `${from} ran out of allowance. This work runs on it.`;
+  }
+  function cardClaudeSwitchIdle(input2) {
+    const count = formatNumber(input2.count);
+    switch (currentLanguage()) {
+      case "ar":
+        switch (pluralCategory(input2.count)) {
+          case "zero":
+            return `لا مهام خاملة (${count}):`;
+          case "one":
+            return `مهمة واحدة خاملة تنتقل مع النقرة أيضًا (${count}):`;
+          case "two":
+            return `مهمتان خاملتان تنتقلان مع النقرة أيضًا (${count}):`;
+          case "few":
+            return `${count} مهام خاملة تنتقل مع النقرة أيضًا:`;
+          case "many":
+            return `${count} مهمة خاملة تنتقل مع النقرة أيضًا:`;
+          default:
+            return `${count} مهمة خاملة تنتقل مع النقرة أيضًا:`;
+        }
+      case "de":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `${count} ruhende Aufgabe, die mit dem Klick ebenfalls umzieht:`;
+          default:
+            return `${count} ruhende Aufgaben, die mit dem Klick ebenfalls umziehen:`;
+        }
+      case "es":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `${count} tarea inactiva, que también se mueve con el clic:`;
+          case "many":
+            return `${count} tareas inactivas, que también se mueven con el clic:`;
+          default:
+            return `${count} tareas inactivas, que también se mueven con el clic:`;
+        }
+      case "fr":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `${count} tâche inactive, qui part aussi avec le clic :`;
+          case "many":
+            return `${count} tâches inactives, qui partent aussi avec le clic :`;
+          default:
+            return `${count} tâches inactives, qui partent aussi avec le clic :`;
+        }
+      case "ja":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `待機中で、クリックで一緒に移るタスク ${count} 件：`;
+        }
+      case "ko":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `쉬고 있지만 클릭하면 함께 옮겨지는 작업 ${count}개:`;
+        }
+      case "pt-BR":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `${count} tarefa ociosa, que também muda com o clique:`;
+          case "many":
+            return `${count} tarefas ociosas, que também mudam com o clique:`;
+          default:
+            return `${count} tarefas ociosas, que também mudam com o clique:`;
+        }
+      case "vi":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `${count} tác vụ đang rảnh, cũng chuyển theo cú nhấp:`;
+        }
+      case "zh-Hans":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `${count} 个空闲任务，也会随这次点击一起移动：`;
+        }
+      case "zh-Hant":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `${count} 個閒置任務，也會隨這次點擊一起移動：`;
+        }
+      case "en-XA":
+        switch (pluralCategory(input2.count, "en")) {
+          case "one":
+            return `[${count} îðļé ţášķ, ŵĥîçĥ ɱöṽéš ŵîţĥ ţĥé çļîçķ ţöö: ~~~~~~~~~~~~~~~]`;
+          default:
+            return `[${count} îðļé ţášķš, ŵĥîçĥ ɱöṽé ŵîţĥ ţĥé çļîçķ ţöö: ~~~~~~~~~~~~~~~]`;
+        }
+      case "ar-XB":
+        switch (pluralCategory(input2.count, "en")) {
+          case "one":
+            return `${count}‮ idle task, which moves with the click too:‬`;
+          default:
+            return `${count}‮ idle tasks, which move with the click too:‬`;
+        }
+    }
+    switch (pluralCategory(input2.count)) {
+      case "one":
+        return `${count} idle task, which moves with the click too:`;
+      default:
+        return `${count} idle tasks, which move with the click too:`;
+    }
   }
   function cardClaudeSwitchKeepWaiting() {
     switch (currentLanguage()) {
@@ -23690,6 +23821,105 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `${to}‮ has allowance now. Each conversation carries on there.‬`;
     }
     return `${to} has allowance now. Each conversation carries on there.`;
+  }
+  function cardClaudeSwitchStopped(input2) {
+    const count = formatNumber(input2.count);
+    switch (currentLanguage()) {
+      case "ar":
+        switch (pluralCategory(input2.count)) {
+          case "zero":
+            return `لا مهام متوقفة حتى إعادة التعيين (${count}):`;
+          case "one":
+            return `مهمة واحدة متوقفة حتى إعادة التعيين (${count}):`;
+          case "two":
+            return `مهمتان متوقفتان حتى إعادة التعيين (${count}):`;
+          case "few":
+            return `${count} مهام متوقفة حتى إعادة التعيين:`;
+          case "many":
+            return `${count} مهمة متوقفة حتى إعادة التعيين:`;
+          default:
+            return `${count} مهمة متوقفة حتى إعادة التعيين:`;
+        }
+      case "de":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `${count} Aufgabe bis zum Zurücksetzen angehalten:`;
+          default:
+            return `${count} Aufgaben bis zum Zurücksetzen angehalten:`;
+        }
+      case "es":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `${count} tarea detenida hasta el restablecimiento:`;
+          case "many":
+            return `${count} tareas detenidas hasta el restablecimiento:`;
+          default:
+            return `${count} tareas detenidas hasta el restablecimiento:`;
+        }
+      case "fr":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `${count} tâche arrêtée jusqu'à la réinitialisation :`;
+          case "many":
+            return `${count} tâches arrêtées jusqu'à la réinitialisation :`;
+          default:
+            return `${count} tâches arrêtées jusqu'à la réinitialisation :`;
+        }
+      case "ja":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `リセットまで止まっているタスク ${count} 件：`;
+        }
+      case "ko":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `재설정까지 멈춘 작업 ${count}개:`;
+        }
+      case "pt-BR":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `${count} tarefa parada até a redefinição:`;
+          case "many":
+            return `${count} tarefas paradas até a redefinição:`;
+          default:
+            return `${count} tarefas paradas até a redefinição:`;
+        }
+      case "vi":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `${count} tác vụ dừng lại cho đến khi hạn mức đặt lại:`;
+        }
+      case "zh-Hans":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `${count} 个任务停止，等待额度重置：`;
+        }
+      case "zh-Hant":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `${count} 個任務停止，等待額度重設：`;
+        }
+      case "en-XA":
+        switch (pluralCategory(input2.count, "en")) {
+          case "one":
+            return `[${count} ţášķ šţöþþéð ûñţîļ ţĥé ŕéšéţ: ~~~~~~~~~~]`;
+          default:
+            return `[${count} ţášķš šţöþþéð ûñţîļ ţĥé ŕéšéţ: ~~~~~~~~~~~]`;
+        }
+      case "ar-XB":
+        switch (pluralCategory(input2.count, "en")) {
+          case "one":
+            return `${count}‮ task stopped until the reset:‬`;
+          default:
+            return `${count}‮ tasks stopped until the reset:‬`;
+        }
+    }
+    switch (pluralCategory(input2.count)) {
+      case "one":
+        return `${count} task stopped until the reset:`;
+      default:
+        return `${count} tasks stopped until the reset:`;
+    }
   }
   function cardClaudeSwitchThere(input2) {
     const to = input2.to;
@@ -36201,6 +36431,64 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `task, session, transcript, tab`;
   }
+  function commandCardsShowFiles() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `عرض الملفات`;
+      case "de":
+        return `Dateien anzeigen`;
+      case "es":
+        return `Mostrar archivos`;
+      case "fr":
+        return `Afficher Fichiers`;
+      case "ja":
+        return `ファイルを表示`;
+      case "ko":
+        return `파일 보기`;
+      case "pt-BR":
+        return `Mostrar Arquivos`;
+      case "vi":
+        return `Hiện Tệp`;
+      case "zh-Hans":
+        return `显示文件`;
+      case "zh-Hant":
+        return `顯示檔案`;
+      case "en-XA":
+        return `[Šĥöŵ Ƒîļéš ~~~~]`;
+      case "ar-XB":
+        return `‮Show Files‬`;
+    }
+    return `Show Files`;
+  }
+  function commandCardsShowFilesWords() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `مهمة, سجل, علامة تبويب, ملفات, صور, تسجيلات, تنزيلات`;
+      case "de":
+        return `Aufgabe, Protokoll, Tab, Dateien, Bilder, Aufnahmen, Downloads`;
+      case "es":
+        return `tarea, registro, pestaña, archivos, imágenes, grabaciones, descargas`;
+      case "fr":
+        return `tâche, fiche, onglet, fichiers, images, enregistrements, téléchargements`;
+      case "ja":
+        return `タスク, 記録, タブ, ファイル, 画像, 録画, ダウンロード`;
+      case "ko":
+        return `작업, 기록, 탭, 파일, 사진, 녹화, 다운로드`;
+      case "pt-BR":
+        return `tarefa, registro, aba, arquivos, imagens, gravações, downloads`;
+      case "vi":
+        return `tác vụ, hồ sơ, tab, tệp, ảnh, bản ghi, tải xuống`;
+      case "zh-Hans":
+        return `任务, 记录, 标签页, 文件, 图片, 录屏, 下载`;
+      case "zh-Hant":
+        return `任務, 紀錄, 分頁, 檔案, 圖片, 錄影, 下載`;
+      case "en-XA":
+        return `[ţášķ, ŕéçöŕð, ţáƀ, ƒîļéš, þîçţûŕéš, ŕéçöŕðîñĝš, ðöŵñļöáðš ~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮task, record, tab, files, pictures, recordings, downloads‬`;
+    }
+    return `task, record, tab, files, pictures, recordings, downloads`;
+  }
   function commandCardsShowInfo() {
     switch (currentLanguage()) {
       case "ar":
@@ -36867,6 +37155,123 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮feedback, report, problem, bug, idea, suggestion, issue‬`;
     }
     return `feedback, report, problem, bug, idea, suggestion, issue`;
+  }
+  function commandFirstMatesGroup() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `نواب القبطان`;
+      case "de":
+        return `Erste Offiziere`;
+      case "es":
+        return `Primeros oficiales`;
+      case "fr":
+        return `Seconds`;
+      case "ja":
+        return `一等航海士`;
+      case "ko":
+        return `일등항해사`;
+      case "pt-BR":
+        return `Imediatos`;
+      case "vi":
+        return `Thuyền phó`;
+      case "zh-Hans":
+        return `大副`;
+      case "zh-Hant":
+        return `大副`;
+      case "en-XA":
+        return `[Ƒîŕšţ ɱáţéš ~~~~]`;
+      case "ar-XB":
+        return `‮First mates‬`;
+    }
+    return `First mates`;
+  }
+  function commandFirstMatesOpen() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تبديل نائب القبطان`;
+      case "de":
+        return `Ersten Offizier wechseln`;
+      case "es":
+        return `Cambiar de primer oficial`;
+      case "fr":
+        return `Changer de second`;
+      case "ja":
+        return `一等航海士を切り替える`;
+      case "ko":
+        return `일등항해사 전환`;
+      case "pt-BR":
+        return `Trocar de imediato`;
+      case "vi":
+        return `Chuyển thuyền phó`;
+      case "zh-Hans":
+        return `切换大副`;
+      case "zh-Hant":
+        return `切換大副`;
+      case "en-XA":
+        return `[Šŵîţçĥ ƒîŕšţ ɱáţé ~~~~~~]`;
+      case "ar-XB":
+        return `‮Switch first mate‬`;
+    }
+    return `Switch first mate`;
+  }
+  function commandFirstMatesOpenWords() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `نائب القبطان, كمبيوتر, تبديل, آخر`;
+      case "de":
+        return `erster Offizier, Computer, wechseln, anderer`;
+      case "es":
+        return `primer oficial, ordenador, cambiar, otro`;
+      case "fr":
+        return `second, ordinateur, changer, autre`;
+      case "ja":
+        return `一等航海士, コンピュータ, 切り替え, ほか`;
+      case "ko":
+        return `일등항해사, 컴퓨터, 전환, 다른`;
+      case "pt-BR":
+        return `imediato, computador, trocar, outro`;
+      case "vi":
+        return `thuyền phó, máy tính, chuyển, khác`;
+      case "zh-Hans":
+        return `大副, 电脑, 切换, 其他`;
+      case "zh-Hant":
+        return `大副, 電腦, 切換, 其他`;
+      case "en-XA":
+        return `[ƒîŕšţ ɱáţé, çöɱþûţéŕ, šŵîţçĥ, öţĥéŕ ~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮first mate, computer, switch, other‬`;
+    }
+    return `first mate, computer, switch, other`;
+  }
+  function commandFirstMatesShow(input2) {
+    const name = input2.name;
+    switch (currentLanguage()) {
+      case "ar":
+        return `عرض نائب القبطان على ${name}`;
+      case "de":
+        return `Deinen ersten Offizier auf ${name} zeigen`;
+      case "es":
+        return `Mostrar tu primer oficial en ${name}`;
+      case "fr":
+        return `Afficher votre second sur ${name}`;
+      case "ja":
+        return `${name} の一等航海士を表示`;
+      case "ko":
+        return `${name}의 일등항해사 표시`;
+      case "pt-BR":
+        return `Exibir seu imediato em ${name}`;
+      case "vi":
+        return `Hiện thuyền phó của bạn trên ${name}`;
+      case "zh-Hans":
+        return `显示 ${name} 上的大副`;
+      case "zh-Hant":
+        return `顯示 ${name} 上的大副`;
+      case "en-XA":
+        return `[Šĥöŵ ýöûŕ ƒîŕšţ ɱáţé öñ ${name} ~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Show your first mate on ‬${name}`;
+    }
+    return `Show your first mate on ${name}`;
   }
   function commandFirstmateReply() {
     switch (currentLanguage()) {
@@ -45503,6 +45908,356 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `${count} tasks stayed on ${from}, out of reach, so it stays on your list.`;
     }
   }
+  function devicesFirstMatesAdd() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `إضافة نائب قبطان آخر`;
+      case "de":
+        return `Weiteren ersten Offizier hinzufügen`;
+      case "es":
+        return `Añadir otro primer oficial`;
+      case "fr":
+        return `Ajouter un autre second`;
+      case "ja":
+        return `別の一等航海士を追加`;
+      case "ko":
+        return `다른 일등항해사 추가`;
+      case "pt-BR":
+        return `Adicionar outro imediato`;
+      case "vi":
+        return `Thêm một thuyền phó khác`;
+      case "zh-Hans":
+        return `添加另一位大副`;
+      case "zh-Hant":
+        return `新增另一位大副`;
+      case "en-XA":
+        return `[Åðð áñöţĥéŕ ƒîŕšţ ɱáţé ~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Add another first mate‬`;
+    }
+    return `Add another first mate`;
+  }
+  function devicesFirstMatesAnswers() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `يستجيب الآن`;
+      case "de":
+        return `Antwortet gerade`;
+      case "es":
+        return `Responde ahora`;
+      case "fr":
+        return `Répond maintenant`;
+      case "ja":
+        return `応答しています`;
+      case "ko":
+        return `지금 응답해요`;
+      case "pt-BR":
+        return `Responde agora`;
+      case "vi":
+        return `Đang phản hồi`;
+      case "zh-Hans":
+        return `现在有响应`;
+      case "zh-Hant":
+        return `現在有回應`;
+      case "en-XA":
+        return `[Åñšŵéŕš ñöŵ ~~~~]`;
+      case "ar-XB":
+        return `‮Answers now‬`;
+    }
+    return `Answers now`;
+  }
+  function devicesFirstMatesChecking() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `جارٍ التحقق…`;
+      case "de":
+        return `Wird geprüft…`;
+      case "es":
+        return `Comprobando…`;
+      case "fr":
+        return `Vérification…`;
+      case "ja":
+        return `確認中…`;
+      case "ko":
+        return `확인 중…`;
+      case "pt-BR":
+        return `Verificando…`;
+      case "vi":
+        return `Đang kiểm tra…`;
+      case "zh-Hans":
+        return `正在检查…`;
+      case "zh-Hant":
+        return `正在檢查…`;
+      case "en-XA":
+        return `[Çĥéçķîñĝ… ~~~]`;
+      case "ar-XB":
+        return `‮Checking…‬`;
+    }
+    return `Checking…`;
+  }
+  function devicesFirstMatesLineOwn() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `نائب القبطان على`;
+      case "de":
+        return `Dein erster Offizier auf`;
+      case "es":
+        return `Tu primer oficial en`;
+      case "fr":
+        return `Votre second sur`;
+      case "ja":
+        return `一等航海士：`;
+      case "ko":
+        return `일등항해사:`;
+      case "pt-BR":
+        return `Seu imediato em`;
+      case "vi":
+        return `Thuyền phó của bạn trên`;
+      case "zh-Hans":
+        return `大副：`;
+      case "zh-Hant":
+        return `大副：`;
+      case "en-XA":
+        return `[Ýöûŕ ƒîŕšţ ɱáţé öñ ~~~~~~]`;
+      case "ar-XB":
+        return `‮Your first mate on‬`;
+    }
+    return `Your first mate on`;
+  }
+  function devicesFirstMatesLineOwnNamed(input2) {
+    const name = input2.name;
+    switch (currentLanguage()) {
+      case "ar":
+        return `نائب القبطان على ${name}`;
+      case "de":
+        return `Dein erster Offizier auf ${name}`;
+      case "es":
+        return `Tu primer oficial en ${name}`;
+      case "fr":
+        return `Votre second sur ${name}`;
+      case "ja":
+        return `${name} の一等航海士`;
+      case "ko":
+        return `${name}의 일등항해사`;
+      case "pt-BR":
+        return `Seu imediato em ${name}`;
+      case "vi":
+        return `Thuyền phó của bạn trên ${name}`;
+      case "zh-Hans":
+        return `${name} 上的大副`;
+      case "zh-Hant":
+        return `${name} 上的大副`;
+      case "en-XA":
+        return `[Ýöûŕ ƒîŕšţ ɱáţé öñ ${name} ~~~~~~~]`;
+      case "ar-XB":
+        return `‮Your first mate on ‬${name}`;
+    }
+    return `Your first mate on ${name}`;
+  }
+  function devicesFirstMatesManage() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `إدارة نواب القبطان`;
+      case "de":
+        return `Erste Offiziere verwalten`;
+      case "es":
+        return `Gestionar primeros oficiales`;
+      case "fr":
+        return `Gérer les seconds`;
+      case "ja":
+        return `一等航海士を管理`;
+      case "ko":
+        return `일등항해사 관리`;
+      case "pt-BR":
+        return `Gerenciar imediatos`;
+      case "vi":
+        return `Quản lý thuyền phó`;
+      case "zh-Hans":
+        return `管理大副`;
+      case "zh-Hant":
+        return `管理大副`;
+      case "en-XA":
+        return `[Ṁáñáĝé ƒîŕšţ ɱáţéš ~~~~~~]`;
+      case "ar-XB":
+        return `‮Manage first mates‬`;
+    }
+    return `Manage first mates`;
+  }
+  function devicesFirstMatesMenu() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `نواب القبطان لديك`;
+      case "de":
+        return `Deine ersten Offiziere`;
+      case "es":
+        return `Tus primeros oficiales`;
+      case "fr":
+        return `Vos seconds`;
+      case "ja":
+        return `一等航海士の一覧`;
+      case "ko":
+        return `일등항해사 목록`;
+      case "pt-BR":
+        return `Seus imediatos`;
+      case "vi":
+        return `Các thuyền phó của bạn`;
+      case "zh-Hans":
+        return `你的大副`;
+      case "zh-Hant":
+        return `你的大副`;
+      case "en-XA":
+        return `[Ýöûŕ ƒîŕšţ ɱáţéš ~~~~~~]`;
+      case "ar-XB":
+        return `‮Your first mates‬`;
+    }
+    return `Your first mates`;
+  }
+  function devicesFirstMatesNotAnswering() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لا يستجيب من هنا`;
+      case "de":
+        return `Antwortet von hier aus nicht`;
+      case "es":
+        return `No responde desde aquí`;
+      case "fr":
+        return `Ne répond pas d’ici`;
+      case "ja":
+        return `ここからは応答がありません`;
+      case "ko":
+        return `여기서는 응답하지 않아요`;
+      case "pt-BR":
+        return `Não responde daqui`;
+      case "vi":
+        return `Không phản hồi từ đây`;
+      case "zh-Hans":
+        return `从这里没有响应`;
+      case "zh-Hant":
+        return `從這裡沒有回應`;
+      case "en-XA":
+        return `[Ñöţ áñšŵéŕîñĝ ƒŕöɱ ĥéŕé ~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Not answering from here‬`;
+    }
+    return `Not answering from here`;
+  }
+  function devicesFirstMatesShownNow() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `معروض الآن`;
+      case "de":
+        return `Wird gerade gezeigt`;
+      case "es":
+        return `Se muestra ahora`;
+      case "fr":
+        return `Affiché maintenant`;
+      case "ja":
+        return `表示中`;
+      case "ko":
+        return `지금 표시 중`;
+      case "pt-BR":
+        return `Exibido agora`;
+      case "vi":
+        return `Đang hiện`;
+      case "zh-Hans":
+        return `正在显示`;
+      case "zh-Hant":
+        return `正在顯示`;
+      case "en-XA":
+        return `[Šĥöŵñ ñöŵ ~~~]`;
+      case "ar-XB":
+        return `‮Shown now‬`;
+    }
+    return `Shown now`;
+  }
+  function devicesFirstMatesSwitch() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تبديل نائب القبطان`;
+      case "de":
+        return `Ersten Offizier wechseln`;
+      case "es":
+        return `Cambiar de primer oficial`;
+      case "fr":
+        return `Changer de second`;
+      case "ja":
+        return `一等航海士を切り替える`;
+      case "ko":
+        return `일등항해사 전환`;
+      case "pt-BR":
+        return `Trocar de imediato`;
+      case "vi":
+        return `Chuyển thuyền phó`;
+      case "zh-Hans":
+        return `切换大副`;
+      case "zh-Hant":
+        return `切換大副`;
+      case "en-XA":
+        return `[Šŵîţçĥ ƒîŕšţ ɱáţé ~~~~~~]`;
+      case "ar-XB":
+        return `‮Switch first mate‬`;
+    }
+    return `Switch first mate`;
+  }
+  function devicesFirstMatesSwitchNamed(input2) {
+    const name = input2.name;
+    switch (currentLanguage()) {
+      case "ar":
+        return `تبديل نائب القبطان، المعروض الآن ${name}`;
+      case "de":
+        return `Ersten Offizier wechseln, gezeigt wird ${name}`;
+      case "es":
+        return `Cambiar de primer oficial; se muestra ${name}`;
+      case "fr":
+        return `Changer de second, ${name} affiché`;
+      case "ja":
+        return `一等航海士を切り替える（表示中：${name}）`;
+      case "ko":
+        return `일등항해사 전환, 지금 ${name} 표시 중`;
+      case "pt-BR":
+        return `Trocar de imediato; exibindo ${name}`;
+      case "vi":
+        return `Chuyển thuyền phó, đang hiện ${name}`;
+      case "zh-Hans":
+        return `切换大副，正在显示 ${name}`;
+      case "zh-Hant":
+        return `切換大副，正在顯示 ${name}`;
+      case "en-XA":
+        return `[Šŵîţçĥ ƒîŕšţ ɱáţé, šĥöŵîñĝ ${name} ~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Switch first mate, showing ‬${name}`;
+    }
+    return `Switch first mate, showing ${name}`;
+  }
+  function devicesFirstMatesThisComputer() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `على هذا الكمبيوتر`;
+      case "de":
+        return `Auf diesem Computer`;
+      case "es":
+        return `En este ordenador`;
+      case "fr":
+        return `Sur cet ordinateur`;
+      case "ja":
+        return `このコンピュータ上`;
+      case "ko":
+        return `이 컴퓨터에 있어요`;
+      case "pt-BR":
+        return `Neste computador`;
+      case "vi":
+        return `Trên máy tính này`;
+      case "zh-Hans":
+        return `在这台电脑上`;
+      case "zh-Hant":
+        return `在這台電腦上`;
+      case "en-XA":
+        return `[Öñ ţĥîš çöɱþûţéŕ ~~~~~~]`;
+      case "ar-XB":
+        return `‮On this computer‬`;
+    }
+    return `On this computer`;
+  }
   function devicesHomeAccountAsk() {
     switch (currentLanguage()) {
       case "ar":
@@ -47146,6 +47901,35 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `To keep your first mate on ${here} instead, cancel and set it up here.`;
   }
+  function devicesJoinKeepsOthers() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `يبقى نواب القبطان الآخرون. بدّل بينهم من أعلى النافذة.`;
+      case "de":
+        return `Deine anderen ersten Offiziere bleiben. Wechsle oben im Fenster zwischen ihnen.`;
+      case "es":
+        return `Tus otros primeros oficiales se quedan. Cambia entre ellos en la parte superior de la ventana.`;
+      case "fr":
+        return `Vos autres seconds restent. Passez de l’un à l’autre en haut de la fenêtre.`;
+      case "ja":
+        return `ほかの一等航海士はそのまま残ります。ウインドウ上部で切り替えられます。`;
+      case "ko":
+        return `다른 일등항해사는 그대로 남아요. 창 위쪽에서 전환하세요.`;
+      case "pt-BR":
+        return `Seus outros imediatos continuam. Troque entre eles no topo da janela.`;
+      case "vi":
+        return `Các thuyền phó khác của bạn vẫn được giữ. Chuyển giữa họ ở đầu cửa sổ.`;
+      case "zh-Hans":
+        return `你的其他大副会保留。在窗口顶部切换。`;
+      case "zh-Hant":
+        return `你的其他大副會保留。在視窗頂部切換。`;
+      case "en-XA":
+        return `[Ýöûŕ öţĥéŕ ƒîŕšţ ɱáţéš šţáý. Šŵîţçĥ ƀéţŵééñ ţĥéɱ áţ ţĥé ţöþ öƒ ţĥé ŵîñðöŵ. ~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Your other first mates stay. Switch between them at the top of the window.‬`;
+    }
+    return `Your other first mates stay. Switch between them at the top of the window.`;
+  }
   function devicesJoinKeyYes(input2) {
     const computer = input2.computer;
     switch (currentLanguage()) {
@@ -48592,60 +49376,60 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   function devicesPackageMaybeCard() {
     switch (currentLanguage()) {
       case "ar":
-        return `لا يذكر إصداره الأقدم من Infinitary كيف ثُبّت. إذا كان يحتفظ بنسخة خاصة به، فتستبدل الأجهزة تلك النسخة عبر هذا الاتصال. إذا كان يشغّل حزمة Ubuntu من Infinitary على Ubuntu 24.04 أو 26.04 بشريحة Intel أو AMD، فتحدّث الأجهزة تلك الحزمة عبر «تسجيل الدخول عن بُعد» بدلًا من ذلك. قد يطلب «تسجيل الدخول عن بُعد» كلمة مرور حسابه هناك. وإلا، فحدّث Infinitary على ذلك الحاسوب.`;
+        return `لا يذكر إصداره الأقدم من Infinitary كيف ثُبّت. إذا كان يحتفظ بنسخة خاصة به، فتستبدل الأجهزة تلك النسخة عبر هذا الاتصال. إذا كان يشغّل حزمة Ubuntu من Infinitary على Ubuntu 24.04 أو 26.04، فتحدّث الأجهزة تلك الحزمة عبر «تسجيل الدخول عن بُعد» بدلًا من ذلك. قد يطلب «تسجيل الدخول عن بُعد» كلمة مرور حسابه هناك. وإلا، فحدّث Infinitary على ذلك الحاسوب.`;
       case "de":
-        return `Sein älteres Infinitary sagt nicht, wie es installiert wurde. Wenn er eine eigene Kopie hat, ersetzt Geräte diese Kopie über diese Verbindung. Wenn er das Ubuntu-Paket von Infinitary unter Ubuntu 24.04 oder 26.04 mit einem Intel- oder AMD-Chip nutzt, aktualisiert Geräte stattdessen dieses Paket über „Entfernte Anmeldung“. Dabei kann nach dem Passwort seines Kontos dort gefragt werden. Sonst aktualisiere Infinitary auf diesem Computer.`;
+        return `Sein älteres Infinitary sagt nicht, wie es installiert wurde. Wenn er eine eigene Kopie hat, ersetzt Geräte diese Kopie über diese Verbindung. Wenn er das Ubuntu-Paket von Infinitary unter Ubuntu 24.04 oder 26.04 nutzt, aktualisiert Geräte stattdessen dieses Paket über „Entfernte Anmeldung“. Dabei kann nach dem Passwort seines Kontos dort gefragt werden. Sonst aktualisiere Infinitary auf diesem Computer.`;
       case "es":
-        return `Su Infinitary anterior no dice cómo se instaló. Si guarda una copia propia, Dispositivos reemplaza esa copia por esta conexión. Si usa el paquete de Ubuntu de Infinitary en Ubuntu 24.04 o 26.04 con un chip Intel o AMD, Dispositivos actualiza ese paquete por Sesión remota en su lugar. Sesión remota puede pedir la contraseña de su cuenta allí. Si no, actualiza Infinitary en esa computadora.`;
+        return `Su Infinitary anterior no dice cómo se instaló. Si guarda una copia propia, Dispositivos reemplaza esa copia por esta conexión. Si usa el paquete de Ubuntu de Infinitary en Ubuntu 24.04 o 26.04, Dispositivos actualiza ese paquete por Sesión remota en su lugar. Sesión remota puede pedir la contraseña de su cuenta allí. Si no, actualiza Infinitary en esa computadora.`;
       case "fr":
-        return `Son ancien Infinitary ne dit pas comment il a été installé. S’il garde une copie à lui, Appareils remplace cette copie par cette connexion. S’il utilise le paquet Ubuntu d’Infinitary sous Ubuntu 24.04 ou 26.04 avec une puce Intel ou AMD, Appareils met plutôt à jour ce paquet par Session à distance. Session à distance peut demander le mot de passe de son compte là-bas. Sinon, mettez à jour Infinitary sur cet ordinateur.`;
+        return `Son ancien Infinitary ne dit pas comment il a été installé. S’il garde une copie à lui, Appareils remplace cette copie par cette connexion. S’il utilise le paquet Ubuntu d’Infinitary sous Ubuntu 24.04 ou 26.04, Appareils met plutôt à jour ce paquet par Session à distance. Session à distance peut demander le mot de passe de son compte là-bas. Sinon, mettez à jour Infinitary sur cet ordinateur.`;
       case "ja":
-        return `古い Infinitary のため、インストール方法がわかりません。独自のコピーがある場合は、「デバイス」がこの接続でそのコピーを置き換えます。Intel または AMD チップの Ubuntu 24.04 または 26.04 で Infinitary の Ubuntu パッケージを使っている場合は、代わりに「リモートログイン」経由でそのパッケージをアップデートします。「リモートログイン」では、そのコンピューターのアカウントのパスワードを求められることがあります。それ以外の場合は、そのコンピューターで Infinitary をアップデートしてください。`;
+        return `古い Infinitary のため、インストール方法がわかりません。独自のコピーがある場合は、「デバイス」がこの接続でそのコピーを置き換えます。Ubuntu 24.04 または 26.04 で Infinitary の Ubuntu パッケージを使っている場合は、代わりに「リモートログイン」経由でそのパッケージをアップデートします。「リモートログイン」では、そのコンピューターのアカウントのパスワードを求められることがあります。それ以外の場合は、そのコンピューターで Infinitary をアップデートしてください。`;
       case "ko":
-        return `이전 Infinitary라서 어떻게 설치됐는지 알 수 없어요. 자체 사본이 있다면 기기에서 이 연결로 그 사본을 바꿔요. Intel 또는 AMD 칩의 Ubuntu 24.04 또는 26.04에서 Infinitary의 Ubuntu 패키지를 쓰고 있다면, 기기에서 대신 원격 로그인으로 그 패키지를 업데이트해요. 원격 로그인은 그 컴퓨터 계정의 암호를 물어볼 수 있어요. 그렇지 않다면 그 컴퓨터에서 Infinitary를 업데이트하세요.`;
+        return `이전 Infinitary라서 어떻게 설치됐는지 알 수 없어요. 자체 사본이 있다면 기기에서 이 연결로 그 사본을 바꿔요. Ubuntu 24.04 또는 26.04에서 Infinitary의 Ubuntu 패키지를 쓰고 있다면, 기기에서 대신 원격 로그인으로 그 패키지를 업데이트해요. 원격 로그인은 그 컴퓨터 계정의 암호를 물어볼 수 있어요. 그렇지 않다면 그 컴퓨터에서 Infinitary를 업데이트하세요.`;
       case "pt-BR":
-        return `O Infinitary antigo dele não diz como foi instalado. Se ele guarda uma cópia própria, Dispositivos substitui essa cópia por esta conexão. Se ele usa o pacote do Ubuntu do Infinitary no Ubuntu 24.04 ou 26.04 com um chip Intel ou AMD, Dispositivos atualiza esse pacote por Login Remoto em vez disso. O Login Remoto pode pedir a senha da conta dele lá. Se não, atualize o Infinitary nesse computador.`;
+        return `O Infinitary antigo dele não diz como foi instalado. Se ele guarda uma cópia própria, Dispositivos substitui essa cópia por esta conexão. Se ele usa o pacote do Ubuntu do Infinitary no Ubuntu 24.04 ou 26.04, Dispositivos atualiza esse pacote por Login Remoto em vez disso. O Login Remoto pode pedir a senha da conta dele lá. Se não, atualize o Infinitary nesse computador.`;
       case "vi":
-        return `Phiên bản Infinitary cũ hơn trên máy đó không cho biết cách cài đặt. Nếu máy giữ bản sao riêng, Thiết bị sẽ thay thế bản sao đó qua kết nối này. Nếu máy chạy gói Ubuntu của Infinitary trên Ubuntu 24.04 hoặc 26.04 với chip Intel hoặc AMD, Thiết bị sẽ cập nhật gói đó qua Đăng nhập từ xa. Đăng nhập từ xa có thể yêu cầu mật khẩu của tài khoản ở đó. Nếu không, hãy cập nhật Infinitary trên chính máy tính đó.`;
+        return `Phiên bản Infinitary cũ hơn trên máy đó không cho biết cách cài đặt. Nếu máy giữ bản sao riêng, Thiết bị sẽ thay thế bản sao đó qua kết nối này. Nếu máy chạy gói Ubuntu của Infinitary trên Ubuntu 24.04 hoặc 26.04, Thiết bị sẽ cập nhật gói đó qua Đăng nhập từ xa. Đăng nhập từ xa có thể yêu cầu mật khẩu của tài khoản ở đó. Nếu không, hãy cập nhật Infinitary trên chính máy tính đó.`;
       case "zh-Hans":
-        return `它的旧版 Infinitary 不会说明自己是如何安装的。如果它保留着自己的副本，“设备”会通过这个连接替换这个副本。如果它在使用 Intel 或 AMD 芯片的 Ubuntu 24.04 或 26.04 上运行 Infinitary 的 Ubuntu 软件包，“设备”会改为通过“远程登录”更新这个软件包。“远程登录”可能会要求输入它那边账户的密码。否则，请在那台电脑上更新 Infinitary。`;
+        return `它的旧版 Infinitary 不会说明自己是如何安装的。如果它保留着自己的副本，“设备”会通过这个连接替换这个副本。如果它在 Ubuntu 24.04 或 26.04 上运行 Infinitary 的 Ubuntu 软件包，“设备”会改为通过“远程登录”更新这个软件包。“远程登录”可能会要求输入它那边账户的密码。否则，请在那台电脑上更新 Infinitary。`;
       case "zh-Hant":
-        return `它的舊版 Infinitary 不會說明自己是如何安裝的。如果它保留著自己的副本，「裝置」會透過這個連線取代這個副本。如果它在使用 Intel 或 AMD 晶片的 Ubuntu 24.04 或 26.04 上執行 Infinitary 的 Ubuntu 套件，「裝置」會改為透過「遠端登入」更新這個套件。「遠端登入」可能會要求輸入它那邊帳號的密碼。否則，請在那台電腦上更新 Infinitary。`;
+        return `它的舊版 Infinitary 不會說明自己是如何安裝的。如果它保留著自己的副本，「裝置」會透過這個連線取代這個副本。如果它在 Ubuntu 24.04 或 26.04 上執行 Infinitary 的 Ubuntu 套件，「裝置」會改為透過「遠端登入」更新這個套件。「遠端登入」可能會要求輸入它那邊帳號的密碼。否則，請在那台電腦上更新 Infinitary。`;
       case "en-XA":
-        return `[Îţš öļðéŕ Îñƒîñîţáŕý ðöéš ñöţ šáý ĥöŵ îţ ŵáš îñšţáļļéð. Îƒ îţ ķééþš á çöþý öƒ îţš öŵñ, Ðéṽîçéš ŕéþļáçéš ţĥáţ çöþý öṽéŕ ţĥîš çöññéçţîöñ. Îƒ îţ ŕûñš Îñƒîñîţáŕý'š Ûƀûñţû þáçķáĝé öñ Ûƀûñţû 24.04 öŕ 26.04 ŵîţĥ áñ Îñţéļ öŕ ÅṀÐ çĥîþ, Ðéṽîçéš ûþðáţéš ţĥáţ þáçķáĝé öṽéŕ Ŕéɱöţé Ļöĝîñ îñšţéáð. Ŕéɱöţé Ļöĝîñ ɱáý ášķ ƒöŕ ţĥé þáššŵöŕð öƒ îţš áççöûñţ ţĥéŕé. Öţĥéŕŵîšé, ûþðáţé Îñƒîñîţáŕý öñ ţĥáţ çöɱþûţéŕ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+        return `[Îţš öļðéŕ Îñƒîñîţáŕý ðöéš ñöţ šáý ĥöŵ îţ ŵáš îñšţáļļéð. Îƒ îţ ķééþš á çöþý öƒ îţš öŵñ, Ðéṽîçéš ŕéþļáçéš ţĥáţ çöþý öṽéŕ ţĥîš çöññéçţîöñ. Îƒ îţ ŕûñš Îñƒîñîţáŕý'š Ûƀûñţû þáçķáĝé öñ Ûƀûñţû 24.04 öŕ 26.04, Ðéṽîçéš ûþðáţéš ţĥáţ þáçķáĝé öṽéŕ Ŕéɱöţé Ļöĝîñ îñšţéáð. Ŕéɱöţé Ļöĝîñ ɱáý ášķ ƒöŕ ţĥé þáššŵöŕð öƒ îţš áççöûñţ ţĥéŕé. Öţĥéŕŵîšé, ûþðáţé Îñƒîñîţáŕý öñ ţĥáţ çöɱþûţéŕ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
       case "ar-XB":
-        return `‮Its older Infinitary does not say how it was installed. If it keeps a copy of its own, Devices replaces that copy over this connection. If it runs Infinitary's Ubuntu package on Ubuntu 24.04 or 26.04 with an Intel or AMD chip, Devices updates that package over Remote Login instead. Remote Login may ask for the password of its account there. Otherwise, update Infinitary on that computer.‬`;
+        return `‮Its older Infinitary does not say how it was installed. If it keeps a copy of its own, Devices replaces that copy over this connection. If it runs Infinitary's Ubuntu package on Ubuntu 24.04 or 26.04, Devices updates that package over Remote Login instead. Remote Login may ask for the password of its account there. Otherwise, update Infinitary on that computer.‬`;
     }
-    return `Its older Infinitary does not say how it was installed. If it keeps a copy of its own, Devices replaces that copy over this connection. If it runs Infinitary's Ubuntu package on Ubuntu 24.04 or 26.04 with an Intel or AMD chip, Devices updates that package over Remote Login instead. Remote Login may ask for the password of its account there. Otherwise, update Infinitary on that computer.`;
+    return `Its older Infinitary does not say how it was installed. If it keeps a copy of its own, Devices replaces that copy over this connection. If it runs Infinitary's Ubuntu package on Ubuntu 24.04 or 26.04, Devices updates that package over Remote Login instead. Remote Login may ask for the password of its account there. Otherwise, update Infinitary on that computer.`;
   }
   function devicesPackageMaybeMatch() {
     switch (currentLanguage()) {
       case "ar":
-        return `لا يذكر إصداره الأقدم من Infinitary كيف ثُبّت. إذا كان يحتفظ بنسخة خاصة به، فتستبدل «مطابقة» تلك النسخة عبر هذا الاتصال. إذا كان يشغّل حزمة Ubuntu من Infinitary على Ubuntu 24.04 أو 26.04 بشريحة Intel أو AMD، فتحدّث «مطابقة» تلك الحزمة عبر «تسجيل الدخول عن بُعد» بدلًا من ذلك. قد يطلب «تسجيل الدخول عن بُعد» كلمة مرور حسابه هناك. وإلا، فحدّث Infinitary على ذلك الحاسوب.`;
+        return `لا يذكر إصداره الأقدم من Infinitary كيف ثُبّت. إذا كان يحتفظ بنسخة خاصة به، فتستبدل «مطابقة» تلك النسخة عبر هذا الاتصال. إذا كان يشغّل حزمة Ubuntu من Infinitary على Ubuntu 24.04 أو 26.04، فتحدّث «مطابقة» تلك الحزمة عبر «تسجيل الدخول عن بُعد» بدلًا من ذلك. قد يطلب «تسجيل الدخول عن بُعد» كلمة مرور حسابه هناك. وإلا، فحدّث Infinitary على ذلك الحاسوب.`;
       case "de":
-        return `Sein älteres Infinitary sagt nicht, wie es installiert wurde. Wenn er eine eigene Kopie hat, ersetzt Angleichen diese Kopie über diese Verbindung. Wenn er das Ubuntu-Paket von Infinitary unter Ubuntu 24.04 oder 26.04 mit einem Intel- oder AMD-Chip nutzt, aktualisiert Angleichen stattdessen dieses Paket über „Entfernte Anmeldung“. Dabei kann nach dem Passwort seines Kontos dort gefragt werden. Sonst aktualisiere Infinitary auf diesem Computer.`;
+        return `Sein älteres Infinitary sagt nicht, wie es installiert wurde. Wenn er eine eigene Kopie hat, ersetzt Angleichen diese Kopie über diese Verbindung. Wenn er das Ubuntu-Paket von Infinitary unter Ubuntu 24.04 oder 26.04 nutzt, aktualisiert Angleichen stattdessen dieses Paket über „Entfernte Anmeldung“. Dabei kann nach dem Passwort seines Kontos dort gefragt werden. Sonst aktualisiere Infinitary auf diesem Computer.`;
       case "es":
-        return `Su Infinitary anterior no dice cómo se instaló. Si guarda una copia propia, Igualar reemplaza esa copia por esta conexión. Si usa el paquete de Ubuntu de Infinitary en Ubuntu 24.04 o 26.04 con un chip Intel o AMD, Igualar actualiza ese paquete por Sesión remota en su lugar. Sesión remota puede pedir la contraseña de su cuenta allí. Si no, actualiza Infinitary en esa computadora.`;
+        return `Su Infinitary anterior no dice cómo se instaló. Si guarda una copia propia, Igualar reemplaza esa copia por esta conexión. Si usa el paquete de Ubuntu de Infinitary en Ubuntu 24.04 o 26.04, Igualar actualiza ese paquete por Sesión remota en su lugar. Sesión remota puede pedir la contraseña de su cuenta allí. Si no, actualiza Infinitary en esa computadora.`;
       case "fr":
-        return `Son ancien Infinitary ne dit pas comment il a été installé. S’il garde une copie à lui, Aligner remplace cette copie par cette connexion. S’il utilise le paquet Ubuntu d’Infinitary sous Ubuntu 24.04 ou 26.04 avec une puce Intel ou AMD, Aligner met plutôt à jour ce paquet par Session à distance. Session à distance peut demander le mot de passe de son compte là-bas. Sinon, mettez à jour Infinitary sur cet ordinateur.`;
+        return `Son ancien Infinitary ne dit pas comment il a été installé. S’il garde une copie à lui, Aligner remplace cette copie par cette connexion. S’il utilise le paquet Ubuntu d’Infinitary sous Ubuntu 24.04 ou 26.04, Aligner met plutôt à jour ce paquet par Session à distance. Session à distance peut demander le mot de passe de son compte là-bas. Sinon, mettez à jour Infinitary sur cet ordinateur.`;
       case "ja":
-        return `古い Infinitary のため、インストール方法がわかりません。独自のコピーがある場合は、「合わせる」がこの接続でそのコピーを置き換えます。Intel または AMD チップの Ubuntu 24.04 または 26.04 で Infinitary の Ubuntu パッケージを使っている場合は、代わりに「リモートログイン」経由でそのパッケージをアップデートします。「リモートログイン」では、そのコンピューターのアカウントのパスワードを求められることがあります。それ以外の場合は、そのコンピューターで Infinitary をアップデートしてください。`;
+        return `古い Infinitary のため、インストール方法がわかりません。独自のコピーがある場合は、「合わせる」がこの接続でそのコピーを置き換えます。Ubuntu 24.04 または 26.04 で Infinitary の Ubuntu パッケージを使っている場合は、代わりに「リモートログイン」経由でそのパッケージをアップデートします。「リモートログイン」では、そのコンピューターのアカウントのパスワードを求められることがあります。それ以外の場合は、そのコンピューターで Infinitary をアップデートしてください。`;
       case "ko":
-        return `이전 Infinitary라서 어떻게 설치됐는지 알 수 없어요. 자체 사본이 있다면 맞추기가 이 연결로 그 사본을 바꿔요. Intel 또는 AMD 칩의 Ubuntu 24.04 또는 26.04에서 Infinitary의 Ubuntu 패키지를 쓰고 있다면, 맞추기가 대신 원격 로그인으로 그 패키지를 업데이트해요. 원격 로그인은 그 컴퓨터 계정의 암호를 물어볼 수 있어요. 그렇지 않다면 그 컴퓨터에서 Infinitary를 업데이트하세요.`;
+        return `이전 Infinitary라서 어떻게 설치됐는지 알 수 없어요. 자체 사본이 있다면 맞추기가 이 연결로 그 사본을 바꿔요. Ubuntu 24.04 또는 26.04에서 Infinitary의 Ubuntu 패키지를 쓰고 있다면, 맞추기가 대신 원격 로그인으로 그 패키지를 업데이트해요. 원격 로그인은 그 컴퓨터 계정의 암호를 물어볼 수 있어요. 그렇지 않다면 그 컴퓨터에서 Infinitary를 업데이트하세요.`;
       case "pt-BR":
-        return `O Infinitary antigo dele não diz como foi instalado. Se ele guarda uma cópia própria, Igualar substitui essa cópia por esta conexão. Se ele usa o pacote do Ubuntu do Infinitary no Ubuntu 24.04 ou 26.04 com um chip Intel ou AMD, Igualar atualiza esse pacote por Login Remoto em vez disso. O Login Remoto pode pedir a senha da conta dele lá. Se não, atualize o Infinitary nesse computador.`;
+        return `O Infinitary antigo dele não diz como foi instalado. Se ele guarda uma cópia própria, Igualar substitui essa cópia por esta conexão. Se ele usa o pacote do Ubuntu do Infinitary no Ubuntu 24.04 ou 26.04, Igualar atualiza esse pacote por Login Remoto em vez disso. O Login Remoto pode pedir a senha da conta dele lá. Se não, atualize o Infinitary nesse computador.`;
       case "vi":
-        return `Phiên bản Infinitary cũ hơn trên máy đó không cho biết cách cài đặt. Nếu máy giữ bản sao riêng, Khớp sẽ thay thế bản sao đó qua kết nối này. Nếu máy chạy gói Ubuntu của Infinitary trên Ubuntu 24.04 hoặc 26.04 với chip Intel hoặc AMD, Khớp sẽ cập nhật gói đó qua Đăng nhập từ xa. Đăng nhập từ xa có thể yêu cầu mật khẩu của tài khoản ở đó. Nếu không, hãy cập nhật Infinitary trên chính máy tính đó.`;
+        return `Phiên bản Infinitary cũ hơn trên máy đó không cho biết cách cài đặt. Nếu máy giữ bản sao riêng, Khớp sẽ thay thế bản sao đó qua kết nối này. Nếu máy chạy gói Ubuntu của Infinitary trên Ubuntu 24.04 hoặc 26.04, Khớp sẽ cập nhật gói đó qua Đăng nhập từ xa. Đăng nhập từ xa có thể yêu cầu mật khẩu của tài khoản ở đó. Nếu không, hãy cập nhật Infinitary trên chính máy tính đó.`;
       case "zh-Hans":
-        return `它的旧版 Infinitary 不会说明自己是如何安装的。如果它保留着自己的副本，“对齐”会通过这个连接替换这个副本。如果它在使用 Intel 或 AMD 芯片的 Ubuntu 24.04 或 26.04 上运行 Infinitary 的 Ubuntu 软件包，“对齐”会改为通过“远程登录”更新这个软件包。“远程登录”可能会要求输入它那边账户的密码。否则，请在那台电脑上更新 Infinitary。`;
+        return `它的旧版 Infinitary 不会说明自己是如何安装的。如果它保留着自己的副本，“对齐”会通过这个连接替换这个副本。如果它在 Ubuntu 24.04 或 26.04 上运行 Infinitary 的 Ubuntu 软件包，“对齐”会改为通过“远程登录”更新这个软件包。“远程登录”可能会要求输入它那边账户的密码。否则，请在那台电脑上更新 Infinitary。`;
       case "zh-Hant":
-        return `它的舊版 Infinitary 不會說明自己是如何安裝的。如果它保留著自己的副本，「對齊」會透過這個連線取代這個副本。如果它在使用 Intel 或 AMD 晶片的 Ubuntu 24.04 或 26.04 上執行 Infinitary 的 Ubuntu 套件，「對齊」會改為透過「遠端登入」更新這個套件。「遠端登入」可能會要求輸入它那邊帳號的密碼。否則，請在那台電腦上更新 Infinitary。`;
+        return `它的舊版 Infinitary 不會說明自己是如何安裝的。如果它保留著自己的副本，「對齊」會透過這個連線取代這個副本。如果它在 Ubuntu 24.04 或 26.04 上執行 Infinitary 的 Ubuntu 套件，「對齊」會改為透過「遠端登入」更新這個套件。「遠端登入」可能會要求輸入它那邊帳號的密碼。否則，請在那台電腦上更新 Infinitary。`;
       case "en-XA":
-        return `[Îţš öļðéŕ Îñƒîñîţáŕý ðöéš ñöţ šáý ĥöŵ îţ ŵáš îñšţáļļéð. Îƒ îţ ķééþš á çöþý öƒ îţš öŵñ, Ṁáţçĥ ŕéþļáçéš ţĥáţ çöþý öṽéŕ ţĥîš çöññéçţîöñ. Îƒ îţ ŕûñš Îñƒîñîţáŕý'š Ûƀûñţû þáçķáĝé öñ Ûƀûñţû 24.04 öŕ 26.04 ŵîţĥ áñ Îñţéļ öŕ ÅṀÐ çĥîþ, Ṁáţçĥ ûþðáţéš ţĥáţ þáçķáĝé öṽéŕ Ŕéɱöţé Ļöĝîñ îñšţéáð. Ŕéɱöţé Ļöĝîñ ɱáý ášķ ƒöŕ ţĥé þáššŵöŕð öƒ îţš áççöûñţ ţĥéŕé. Öţĥéŕŵîšé, ûþðáţé Îñƒîñîţáŕý öñ ţĥáţ çöɱþûţéŕ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+        return `[Îţš öļðéŕ Îñƒîñîţáŕý ðöéš ñöţ šáý ĥöŵ îţ ŵáš îñšţáļļéð. Îƒ îţ ķééþš á çöþý öƒ îţš öŵñ, Ṁáţçĥ ŕéþļáçéš ţĥáţ çöþý öṽéŕ ţĥîš çöññéçţîöñ. Îƒ îţ ŕûñš Îñƒîñîţáŕý'š Ûƀûñţû þáçķáĝé öñ Ûƀûñţû 24.04 öŕ 26.04, Ṁáţçĥ ûþðáţéš ţĥáţ þáçķáĝé öṽéŕ Ŕéɱöţé Ļöĝîñ îñšţéáð. Ŕéɱöţé Ļöĝîñ ɱáý ášķ ƒöŕ ţĥé þáššŵöŕð öƒ îţš áççöûñţ ţĥéŕé. Öţĥéŕŵîšé, ûþðáţé Îñƒîñîţáŕý öñ ţĥáţ çöɱþûţéŕ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
       case "ar-XB":
-        return `‮Its older Infinitary does not say how it was installed. If it keeps a copy of its own, Match replaces that copy over this connection. If it runs Infinitary's Ubuntu package on Ubuntu 24.04 or 26.04 with an Intel or AMD chip, Match updates that package over Remote Login instead. Remote Login may ask for the password of its account there. Otherwise, update Infinitary on that computer.‬`;
+        return `‮Its older Infinitary does not say how it was installed. If it keeps a copy of its own, Match replaces that copy over this connection. If it runs Infinitary's Ubuntu package on Ubuntu 24.04 or 26.04, Match updates that package over Remote Login instead. Remote Login may ask for the password of its account there. Otherwise, update Infinitary on that computer.‬`;
     }
-    return `Its older Infinitary does not say how it was installed. If it keeps a copy of its own, Match replaces that copy over this connection. If it runs Infinitary's Ubuntu package on Ubuntu 24.04 or 26.04 with an Intel or AMD chip, Match updates that package over Remote Login instead. Remote Login may ask for the password of its account there. Otherwise, update Infinitary on that computer.`;
+    return `Its older Infinitary does not say how it was installed. If it keeps a copy of its own, Match replaces that copy over this connection. If it runs Infinitary's Ubuntu package on Ubuntu 24.04 or 26.04, Match updates that package over Remote Login instead. Remote Login may ask for the password of its account there. Otherwise, update Infinitary on that computer.`;
   }
   function devicesPackageOnly(input2) {
     const device = input2.device;
@@ -48680,60 +49464,60 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   function devicesPackageOnlyCard() {
     switch (currentLanguage()) {
       case "ar":
-        return `لا يحتفظ بأي نسخة من Infinitary يمكن لهذا الاتصال أن يستبدلها. إذا كان يشغّل حزمة Ubuntu من Infinitary على Ubuntu 24.04 أو 26.04 بشريحة Intel أو AMD، فتحدّث الأجهزة تلك الحزمة عبر «تسجيل الدخول عن بُعد». قد يطلب «تسجيل الدخول عن بُعد» كلمة مرور حسابه هناك. وإلا، فحدّث Infinitary على ذلك الحاسوب.`;
+        return `لا يحتفظ بأي نسخة من Infinitary يمكن لهذا الاتصال أن يستبدلها. إذا كان يشغّل حزمة Ubuntu من Infinitary على Ubuntu 24.04 أو 26.04، فتحدّث الأجهزة تلك الحزمة عبر «تسجيل الدخول عن بُعد». قد يطلب «تسجيل الدخول عن بُعد» كلمة مرور حسابه هناك. وإلا، فحدّث Infinitary على ذلك الحاسوب.`;
       case "de":
-        return `Er hat keine eigene Kopie von Infinitary, die diese Verbindung ersetzen kann. Wenn er das Ubuntu-Paket von Infinitary unter Ubuntu 24.04 oder 26.04 mit einem Intel- oder AMD-Chip nutzt, aktualisiert Geräte dieses Paket über „Entfernte Anmeldung“. Dabei kann nach dem Passwort seines Kontos dort gefragt werden. Sonst aktualisiere Infinitary auf diesem Computer.`;
+        return `Er hat keine eigene Kopie von Infinitary, die diese Verbindung ersetzen kann. Wenn er das Ubuntu-Paket von Infinitary unter Ubuntu 24.04 oder 26.04 nutzt, aktualisiert Geräte dieses Paket über „Entfernte Anmeldung“. Dabei kann nach dem Passwort seines Kontos dort gefragt werden. Sonst aktualisiere Infinitary auf diesem Computer.`;
       case "es":
-        return `No guarda ninguna copia de Infinitary que esta conexión pueda reemplazar. Si usa el paquete de Ubuntu de Infinitary en Ubuntu 24.04 o 26.04 con un chip Intel o AMD, Dispositivos actualiza ese paquete por Sesión remota. Sesión remota puede pedir la contraseña de su cuenta allí. Si no, actualiza Infinitary en esa computadora.`;
+        return `No guarda ninguna copia de Infinitary que esta conexión pueda reemplazar. Si usa el paquete de Ubuntu de Infinitary en Ubuntu 24.04 o 26.04, Dispositivos actualiza ese paquete por Sesión remota. Sesión remota puede pedir la contraseña de su cuenta allí. Si no, actualiza Infinitary en esa computadora.`;
       case "fr":
-        return `Il ne garde aucune copie d’Infinitary que cette connexion puisse remplacer. S’il utilise le paquet Ubuntu d’Infinitary sous Ubuntu 24.04 ou 26.04 avec une puce Intel ou AMD, Appareils met à jour ce paquet par Session à distance. Session à distance peut demander le mot de passe de son compte là-bas. Sinon, mettez à jour Infinitary sur cet ordinateur.`;
+        return `Il ne garde aucune copie d’Infinitary que cette connexion puisse remplacer. S’il utilise le paquet Ubuntu d’Infinitary sous Ubuntu 24.04 ou 26.04, Appareils met à jour ce paquet par Session à distance. Session à distance peut demander le mot de passe de son compte là-bas. Sinon, mettez à jour Infinitary sur cet ordinateur.`;
       case "ja":
-        return `この接続で置き換えられる Infinitary のコピーがありません。Intel または AMD チップの Ubuntu 24.04 または 26.04 で Infinitary の Ubuntu パッケージを使っている場合は、「デバイス」が「リモートログイン」経由でそのパッケージをアップデートします。「リモートログイン」では、そのコンピューターのアカウントのパスワードを求められることがあります。それ以外の場合は、そのコンピューターで Infinitary をアップデートしてください。`;
+        return `この接続で置き換えられる Infinitary のコピーがありません。Ubuntu 24.04 または 26.04 で Infinitary の Ubuntu パッケージを使っている場合は、「デバイス」が「リモートログイン」経由でそのパッケージをアップデートします。「リモートログイン」では、そのコンピューターのアカウントのパスワードを求められることがあります。それ以外の場合は、そのコンピューターで Infinitary をアップデートしてください。`;
       case "ko":
-        return `이 연결로 바꿀 수 있는 Infinitary 사본이 없어요. Intel 또는 AMD 칩의 Ubuntu 24.04 또는 26.04에서 Infinitary의 Ubuntu 패키지를 쓰고 있다면, 기기에서 원격 로그인으로 그 패키지를 업데이트해요. 원격 로그인은 그 컴퓨터 계정의 암호를 물어볼 수 있어요. 그렇지 않다면 그 컴퓨터에서 Infinitary를 업데이트하세요.`;
+        return `이 연결로 바꿀 수 있는 Infinitary 사본이 없어요. Ubuntu 24.04 또는 26.04에서 Infinitary의 Ubuntu 패키지를 쓰고 있다면, 기기에서 원격 로그인으로 그 패키지를 업데이트해요. 원격 로그인은 그 컴퓨터 계정의 암호를 물어볼 수 있어요. 그렇지 않다면 그 컴퓨터에서 Infinitary를 업데이트하세요.`;
       case "pt-BR":
-        return `Ele não guarda nenhuma cópia do Infinitary que esta conexão possa substituir. Se ele usa o pacote do Ubuntu do Infinitary no Ubuntu 24.04 ou 26.04 com um chip Intel ou AMD, Dispositivos atualiza esse pacote por Login Remoto. O Login Remoto pode pedir a senha da conta dele lá. Se não, atualize o Infinitary nesse computador.`;
+        return `Ele não guarda nenhuma cópia do Infinitary que esta conexão possa substituir. Se ele usa o pacote do Ubuntu do Infinitary no Ubuntu 24.04 ou 26.04, Dispositivos atualiza esse pacote por Login Remoto. O Login Remoto pode pedir a senha da conta dele lá. Se não, atualize o Infinitary nesse computador.`;
       case "vi":
-        return `Máy không giữ bản sao Infinitary nào để kết nối này thay thế. Nếu máy chạy gói Ubuntu của Infinitary trên Ubuntu 24.04 hoặc 26.04 với chip Intel hoặc AMD, Thiết bị sẽ cập nhật gói đó qua Đăng nhập từ xa. Đăng nhập từ xa có thể yêu cầu mật khẩu của tài khoản ở đó. Nếu không, hãy cập nhật Infinitary trên chính máy tính đó.`;
+        return `Máy không giữ bản sao Infinitary nào để kết nối này thay thế. Nếu máy chạy gói Ubuntu của Infinitary trên Ubuntu 24.04 hoặc 26.04, Thiết bị sẽ cập nhật gói đó qua Đăng nhập từ xa. Đăng nhập từ xa có thể yêu cầu mật khẩu của tài khoản ở đó. Nếu không, hãy cập nhật Infinitary trên chính máy tính đó.`;
       case "zh-Hans":
-        return `它上面没有可供这个连接替换的 Infinitary 副本。如果它在使用 Intel 或 AMD 芯片的 Ubuntu 24.04 或 26.04 上运行 Infinitary 的 Ubuntu 软件包，“设备”会通过“远程登录”更新这个软件包。“远程登录”可能会要求输入它那边账户的密码。否则，请在那台电脑上更新 Infinitary。`;
+        return `它上面没有可供这个连接替换的 Infinitary 副本。如果它在 Ubuntu 24.04 或 26.04 上运行 Infinitary 的 Ubuntu 软件包，“设备”会通过“远程登录”更新这个软件包。“远程登录”可能会要求输入它那边账户的密码。否则，请在那台电脑上更新 Infinitary。`;
       case "zh-Hant":
-        return `它上面沒有可供這個連線取代的 Infinitary 副本。如果它在使用 Intel 或 AMD 晶片的 Ubuntu 24.04 或 26.04 上執行 Infinitary 的 Ubuntu 套件，「裝置」會透過「遠端登入」更新這個套件。「遠端登入」可能會要求輸入它那邊帳號的密碼。否則，請在那台電腦上更新 Infinitary。`;
+        return `它上面沒有可供這個連線取代的 Infinitary 副本。如果它在 Ubuntu 24.04 或 26.04 上執行 Infinitary 的 Ubuntu 套件，「裝置」會透過「遠端登入」更新這個套件。「遠端登入」可能會要求輸入它那邊帳號的密碼。否則，請在那台電腦上更新 Infinitary。`;
       case "en-XA":
-        return `[Îţ ķééþš ñö çöþý öƒ Îñƒîñîţáŕý ƒöŕ ţĥîš çöññéçţîöñ ţö ŕéþļáçé. Îƒ îţ ŕûñš Îñƒîñîţáŕý'š Ûƀûñţû þáçķáĝé öñ Ûƀûñţû 24.04 öŕ 26.04 ŵîţĥ áñ Îñţéļ öŕ ÅṀÐ çĥîþ, Ðéṽîçéš ûþðáţéš ţĥáţ þáçķáĝé öṽéŕ Ŕéɱöţé Ļöĝîñ. Ŕéɱöţé Ļöĝîñ ɱáý ášķ ƒöŕ ţĥé þáššŵöŕð öƒ îţš áççöûñţ ţĥéŕé. Öţĥéŕŵîšé, ûþðáţé Îñƒîñîţáŕý öñ ţĥáţ çöɱþûţéŕ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+        return `[Îţ ķééþš ñö çöþý öƒ Îñƒîñîţáŕý ƒöŕ ţĥîš çöññéçţîöñ ţö ŕéþļáçé. Îƒ îţ ŕûñš Îñƒîñîţáŕý'š Ûƀûñţû þáçķáĝé öñ Ûƀûñţû 24.04 öŕ 26.04, Ðéṽîçéš ûþðáţéš ţĥáţ þáçķáĝé öṽéŕ Ŕéɱöţé Ļöĝîñ. Ŕéɱöţé Ļöĝîñ ɱáý ášķ ƒöŕ ţĥé þáššŵöŕð öƒ îţš áççöûñţ ţĥéŕé. Öţĥéŕŵîšé, ûþðáţé Îñƒîñîţáŕý öñ ţĥáţ çöɱþûţéŕ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
       case "ar-XB":
-        return `‮It keeps no copy of Infinitary for this connection to replace. If it runs Infinitary's Ubuntu package on Ubuntu 24.04 or 26.04 with an Intel or AMD chip, Devices updates that package over Remote Login. Remote Login may ask for the password of its account there. Otherwise, update Infinitary on that computer.‬`;
+        return `‮It keeps no copy of Infinitary for this connection to replace. If it runs Infinitary's Ubuntu package on Ubuntu 24.04 or 26.04, Devices updates that package over Remote Login. Remote Login may ask for the password of its account there. Otherwise, update Infinitary on that computer.‬`;
     }
-    return `It keeps no copy of Infinitary for this connection to replace. If it runs Infinitary's Ubuntu package on Ubuntu 24.04 or 26.04 with an Intel or AMD chip, Devices updates that package over Remote Login. Remote Login may ask for the password of its account there. Otherwise, update Infinitary on that computer.`;
+    return `It keeps no copy of Infinitary for this connection to replace. If it runs Infinitary's Ubuntu package on Ubuntu 24.04 or 26.04, Devices updates that package over Remote Login. Remote Login may ask for the password of its account there. Otherwise, update Infinitary on that computer.`;
   }
   function devicesPackageOnlyMatch() {
     switch (currentLanguage()) {
       case "ar":
-        return `لا يحتفظ بأي نسخة من Infinitary يمكن لهذا الاتصال أن يستبدلها. إذا كان يشغّل حزمة Ubuntu من Infinitary على Ubuntu 24.04 أو 26.04 بشريحة Intel أو AMD، فتحدّث «مطابقة» تلك الحزمة عبر «تسجيل الدخول عن بُعد». قد يطلب «تسجيل الدخول عن بُعد» كلمة مرور حسابه هناك. وإلا، فحدّث Infinitary على ذلك الحاسوب.`;
+        return `لا يحتفظ بأي نسخة من Infinitary يمكن لهذا الاتصال أن يستبدلها. إذا كان يشغّل حزمة Ubuntu من Infinitary على Ubuntu 24.04 أو 26.04، فتحدّث «مطابقة» تلك الحزمة عبر «تسجيل الدخول عن بُعد». قد يطلب «تسجيل الدخول عن بُعد» كلمة مرور حسابه هناك. وإلا، فحدّث Infinitary على ذلك الحاسوب.`;
       case "de":
-        return `Er hat keine eigene Kopie von Infinitary, die diese Verbindung ersetzen kann. Wenn er das Ubuntu-Paket von Infinitary unter Ubuntu 24.04 oder 26.04 mit einem Intel- oder AMD-Chip nutzt, aktualisiert Angleichen dieses Paket über „Entfernte Anmeldung“. Dabei kann nach dem Passwort seines Kontos dort gefragt werden. Sonst aktualisiere Infinitary auf diesem Computer.`;
+        return `Er hat keine eigene Kopie von Infinitary, die diese Verbindung ersetzen kann. Wenn er das Ubuntu-Paket von Infinitary unter Ubuntu 24.04 oder 26.04 nutzt, aktualisiert Angleichen dieses Paket über „Entfernte Anmeldung“. Dabei kann nach dem Passwort seines Kontos dort gefragt werden. Sonst aktualisiere Infinitary auf diesem Computer.`;
       case "es":
-        return `No guarda ninguna copia de Infinitary que esta conexión pueda reemplazar. Si usa el paquete de Ubuntu de Infinitary en Ubuntu 24.04 o 26.04 con un chip Intel o AMD, Igualar actualiza ese paquete por Sesión remota. Sesión remota puede pedir la contraseña de su cuenta allí. Si no, actualiza Infinitary en esa computadora.`;
+        return `No guarda ninguna copia de Infinitary que esta conexión pueda reemplazar. Si usa el paquete de Ubuntu de Infinitary en Ubuntu 24.04 o 26.04, Igualar actualiza ese paquete por Sesión remota. Sesión remota puede pedir la contraseña de su cuenta allí. Si no, actualiza Infinitary en esa computadora.`;
       case "fr":
-        return `Il ne garde aucune copie d’Infinitary que cette connexion puisse remplacer. S’il utilise le paquet Ubuntu d’Infinitary sous Ubuntu 24.04 ou 26.04 avec une puce Intel ou AMD, Aligner met à jour ce paquet par Session à distance. Session à distance peut demander le mot de passe de son compte là-bas. Sinon, mettez à jour Infinitary sur cet ordinateur.`;
+        return `Il ne garde aucune copie d’Infinitary que cette connexion puisse remplacer. S’il utilise le paquet Ubuntu d’Infinitary sous Ubuntu 24.04 ou 26.04, Aligner met à jour ce paquet par Session à distance. Session à distance peut demander le mot de passe de son compte là-bas. Sinon, mettez à jour Infinitary sur cet ordinateur.`;
       case "ja":
-        return `この接続で置き換えられる Infinitary のコピーがありません。Intel または AMD チップの Ubuntu 24.04 または 26.04 で Infinitary の Ubuntu パッケージを使っている場合は、「合わせる」が「リモートログイン」経由でそのパッケージをアップデートします。「リモートログイン」では、そのコンピューターのアカウントのパスワードを求められることがあります。それ以外の場合は、そのコンピューターで Infinitary をアップデートしてください。`;
+        return `この接続で置き換えられる Infinitary のコピーがありません。Ubuntu 24.04 または 26.04 で Infinitary の Ubuntu パッケージを使っている場合は、「合わせる」が「リモートログイン」経由でそのパッケージをアップデートします。「リモートログイン」では、そのコンピューターのアカウントのパスワードを求められることがあります。それ以外の場合は、そのコンピューターで Infinitary をアップデートしてください。`;
       case "ko":
-        return `이 연결로 바꿀 수 있는 Infinitary 사본이 없어요. Intel 또는 AMD 칩의 Ubuntu 24.04 또는 26.04에서 Infinitary의 Ubuntu 패키지를 쓰고 있다면, 맞추기가 원격 로그인으로 그 패키지를 업데이트해요. 원격 로그인은 그 컴퓨터 계정의 암호를 물어볼 수 있어요. 그렇지 않다면 그 컴퓨터에서 Infinitary를 업데이트하세요.`;
+        return `이 연결로 바꿀 수 있는 Infinitary 사본이 없어요. Ubuntu 24.04 또는 26.04에서 Infinitary의 Ubuntu 패키지를 쓰고 있다면, 맞추기가 원격 로그인으로 그 패키지를 업데이트해요. 원격 로그인은 그 컴퓨터 계정의 암호를 물어볼 수 있어요. 그렇지 않다면 그 컴퓨터에서 Infinitary를 업데이트하세요.`;
       case "pt-BR":
-        return `Ele não guarda nenhuma cópia do Infinitary que esta conexão possa substituir. Se ele usa o pacote do Ubuntu do Infinitary no Ubuntu 24.04 ou 26.04 com um chip Intel ou AMD, Igualar atualiza esse pacote por Login Remoto. O Login Remoto pode pedir a senha da conta dele lá. Se não, atualize o Infinitary nesse computador.`;
+        return `Ele não guarda nenhuma cópia do Infinitary que esta conexão possa substituir. Se ele usa o pacote do Ubuntu do Infinitary no Ubuntu 24.04 ou 26.04, Igualar atualiza esse pacote por Login Remoto. O Login Remoto pode pedir a senha da conta dele lá. Se não, atualize o Infinitary nesse computador.`;
       case "vi":
-        return `Máy không giữ bản sao Infinitary nào để kết nối này thay thế. Nếu máy chạy gói Ubuntu của Infinitary trên Ubuntu 24.04 hoặc 26.04 với chip Intel hoặc AMD, Khớp sẽ cập nhật gói đó qua Đăng nhập từ xa. Đăng nhập từ xa có thể yêu cầu mật khẩu của tài khoản ở đó. Nếu không, hãy cập nhật Infinitary trên chính máy tính đó.`;
+        return `Máy không giữ bản sao Infinitary nào để kết nối này thay thế. Nếu máy chạy gói Ubuntu của Infinitary trên Ubuntu 24.04 hoặc 26.04, Khớp sẽ cập nhật gói đó qua Đăng nhập từ xa. Đăng nhập từ xa có thể yêu cầu mật khẩu của tài khoản ở đó. Nếu không, hãy cập nhật Infinitary trên chính máy tính đó.`;
       case "zh-Hans":
-        return `它上面没有可供这个连接替换的 Infinitary 副本。如果它在使用 Intel 或 AMD 芯片的 Ubuntu 24.04 或 26.04 上运行 Infinitary 的 Ubuntu 软件包，“对齐”会通过“远程登录”更新这个软件包。“远程登录”可能会要求输入它那边账户的密码。否则，请在那台电脑上更新 Infinitary。`;
+        return `它上面没有可供这个连接替换的 Infinitary 副本。如果它在 Ubuntu 24.04 或 26.04 上运行 Infinitary 的 Ubuntu 软件包，“对齐”会通过“远程登录”更新这个软件包。“远程登录”可能会要求输入它那边账户的密码。否则，请在那台电脑上更新 Infinitary。`;
       case "zh-Hant":
-        return `它上面沒有可供這個連線取代的 Infinitary 副本。如果它在使用 Intel 或 AMD 晶片的 Ubuntu 24.04 或 26.04 上執行 Infinitary 的 Ubuntu 套件，「對齊」會透過「遠端登入」更新這個套件。「遠端登入」可能會要求輸入它那邊帳號的密碼。否則，請在那台電腦上更新 Infinitary。`;
+        return `它上面沒有可供這個連線取代的 Infinitary 副本。如果它在 Ubuntu 24.04 或 26.04 上執行 Infinitary 的 Ubuntu 套件，「對齊」會透過「遠端登入」更新這個套件。「遠端登入」可能會要求輸入它那邊帳號的密碼。否則，請在那台電腦上更新 Infinitary。`;
       case "en-XA":
-        return `[Îţ ķééþš ñö çöþý öƒ Îñƒîñîţáŕý ƒöŕ ţĥîš çöññéçţîöñ ţö ŕéþļáçé. Îƒ îţ ŕûñš Îñƒîñîţáŕý'š Ûƀûñţû þáçķáĝé öñ Ûƀûñţû 24.04 öŕ 26.04 ŵîţĥ áñ Îñţéļ öŕ ÅṀÐ çĥîþ, Ṁáţçĥ ûþðáţéš ţĥáţ þáçķáĝé öṽéŕ Ŕéɱöţé Ļöĝîñ. Ŕéɱöţé Ļöĝîñ ɱáý ášķ ƒöŕ ţĥé þáššŵöŕð öƒ îţš áççöûñţ ţĥéŕé. Öţĥéŕŵîšé, ûþðáţé Îñƒîñîţáŕý öñ ţĥáţ çöɱþûţéŕ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+        return `[Îţ ķééþš ñö çöþý öƒ Îñƒîñîţáŕý ƒöŕ ţĥîš çöññéçţîöñ ţö ŕéþļáçé. Îƒ îţ ŕûñš Îñƒîñîţáŕý'š Ûƀûñţû þáçķáĝé öñ Ûƀûñţû 24.04 öŕ 26.04, Ṁáţçĥ ûþðáţéš ţĥáţ þáçķáĝé öṽéŕ Ŕéɱöţé Ļöĝîñ. Ŕéɱöţé Ļöĝîñ ɱáý ášķ ƒöŕ ţĥé þáššŵöŕð öƒ îţš áççöûñţ ţĥéŕé. Öţĥéŕŵîšé, ûþðáţé Îñƒîñîţáŕý öñ ţĥáţ çöɱþûţéŕ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
       case "ar-XB":
-        return `‮It keeps no copy of Infinitary for this connection to replace. If it runs Infinitary's Ubuntu package on Ubuntu 24.04 or 26.04 with an Intel or AMD chip, Match updates that package over Remote Login. Remote Login may ask for the password of its account there. Otherwise, update Infinitary on that computer.‬`;
+        return `‮It keeps no copy of Infinitary for this connection to replace. If it runs Infinitary's Ubuntu package on Ubuntu 24.04 or 26.04, Match updates that package over Remote Login. Remote Login may ask for the password of its account there. Otherwise, update Infinitary on that computer.‬`;
     }
-    return `It keeps no copy of Infinitary for this connection to replace. If it runs Infinitary's Ubuntu package on Ubuntu 24.04 or 26.04 with an Intel or AMD chip, Match updates that package over Remote Login. Remote Login may ask for the password of its account there. Otherwise, update Infinitary on that computer.`;
+    return `It keeps no copy of Infinitary for this connection to replace. If it runs Infinitary's Ubuntu package on Ubuntu 24.04 or 26.04, Match updates that package over Remote Login. Remote Login may ask for the password of its account there. Otherwise, update Infinitary on that computer.`;
   }
   function devicesPackageOnlyRetry() {
     switch (currentLanguage()) {
@@ -48767,31 +49551,31 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   function devicesPackageOnlyUpdate() {
     switch (currentLanguage()) {
       case "ar":
-        return `إذا كان يشغّل حزمة Ubuntu من Infinitary على Ubuntu 24.04 أو 26.04 بشريحة Intel أو AMD، فحدّثه عبر «تسجيل الدخول عن بُعد» من الأجهزة على الحاسوب الذي يقيم عليه نائب القبطان. قد يطلب «تسجيل الدخول عن بُعد» كلمة مرور حسابه هناك. وإلا، فحدّث Infinitary على ذلك الحاسوب.`;
+        return `إذا كان يشغّل حزمة Ubuntu من Infinitary على Ubuntu 24.04 أو 26.04، فحدّثه عبر «تسجيل الدخول عن بُعد» من الأجهزة على الحاسوب الذي يقيم عليه نائب القبطان. قد يطلب «تسجيل الدخول عن بُعد» كلمة مرور حسابه هناك. وإلا، فحدّث Infinitary على ذلك الحاسوب.`;
       case "de":
-        return `Wenn er das Ubuntu-Paket von Infinitary unter Ubuntu 24.04 oder 26.04 mit einem Intel- oder AMD-Chip nutzt, aktualisiere ihn über „Entfernte Anmeldung“ unter Geräte auf dem Computer, auf dem dein erster Offizier lebt. Dabei kann nach dem Passwort seines Kontos dort gefragt werden. Sonst aktualisiere Infinitary auf diesem Computer.`;
+        return `Wenn er das Ubuntu-Paket von Infinitary unter Ubuntu 24.04 oder 26.04 nutzt, aktualisiere ihn über „Entfernte Anmeldung“ unter Geräte auf dem Computer, auf dem dein erster Offizier lebt. Dabei kann nach dem Passwort seines Kontos dort gefragt werden. Sonst aktualisiere Infinitary auf diesem Computer.`;
       case "es":
-        return `Si usa el paquete de Ubuntu de Infinitary en Ubuntu 24.04 o 26.04 con un chip Intel o AMD, actualízala por Sesión remota en Dispositivos, en la computadora donde vive tu primer oficial. Sesión remota puede pedir la contraseña de su cuenta allí. Si no, actualiza Infinitary en esa computadora.`;
+        return `Si usa el paquete de Ubuntu de Infinitary en Ubuntu 24.04 o 26.04, actualízala por Sesión remota en Dispositivos, en la computadora donde vive tu primer oficial. Sesión remota puede pedir la contraseña de su cuenta allí. Si no, actualiza Infinitary en esa computadora.`;
       case "fr":
-        return `S’il utilise le paquet Ubuntu d’Infinitary sous Ubuntu 24.04 ou 26.04 avec une puce Intel ou AMD, mettez-le à jour par Session à distance dans Appareils, sur l’ordinateur où vit votre second. Session à distance peut demander le mot de passe de son compte là-bas. Sinon, mettez à jour Infinitary sur cet ordinateur.`;
+        return `S’il utilise le paquet Ubuntu d’Infinitary sous Ubuntu 24.04 ou 26.04, mettez-le à jour par Session à distance dans Appareils, sur l’ordinateur où vit votre second. Session à distance peut demander le mot de passe de son compte là-bas. Sinon, mettez à jour Infinitary sur cet ordinateur.`;
       case "ja":
-        return `Intel または AMD チップの Ubuntu 24.04 または 26.04 で Infinitary の Ubuntu パッケージを使っている場合は、一等航海士がいるコンピューターの「デバイス」から「リモートログイン」経由でアップデートしてください。「リモートログイン」では、そのコンピューターのアカウントのパスワードを求められることがあります。それ以外の場合は、そのコンピューターで Infinitary をアップデートしてください。`;
+        return `Ubuntu 24.04 または 26.04 で Infinitary の Ubuntu パッケージを使っている場合は、一等航海士がいるコンピューターの「デバイス」から「リモートログイン」経由でアップデートしてください。「リモートログイン」では、そのコンピューターのアカウントのパスワードを求められることがあります。それ以外の場合は、そのコンピューターで Infinitary をアップデートしてください。`;
       case "ko":
-        return `Intel 또는 AMD 칩의 Ubuntu 24.04 또는 26.04에서 Infinitary의 Ubuntu 패키지를 쓰고 있다면, 일등항해사가 있는 컴퓨터의 기기에서 원격 로그인으로 업데이트하세요. 원격 로그인은 그 컴퓨터 계정의 암호를 물어볼 수 있어요. 그렇지 않다면 그 컴퓨터에서 Infinitary를 업데이트하세요.`;
+        return `Ubuntu 24.04 또는 26.04에서 Infinitary의 Ubuntu 패키지를 쓰고 있다면, 일등항해사가 있는 컴퓨터의 기기에서 원격 로그인으로 업데이트하세요. 원격 로그인은 그 컴퓨터 계정의 암호를 물어볼 수 있어요. 그렇지 않다면 그 컴퓨터에서 Infinitary를 업데이트하세요.`;
       case "pt-BR":
-        return `Se ele usa o pacote do Ubuntu do Infinitary no Ubuntu 24.04 ou 26.04 com um chip Intel ou AMD, atualize-o por Login Remoto em Dispositivos, no computador onde seu imediato mora. O Login Remoto pode pedir a senha da conta dele lá. Se não, atualize o Infinitary nesse computador.`;
+        return `Se ele usa o pacote do Ubuntu do Infinitary no Ubuntu 24.04 ou 26.04, atualize-o por Login Remoto em Dispositivos, no computador onde seu imediato mora. O Login Remoto pode pedir a senha da conta dele lá. Se não, atualize o Infinitary nesse computador.`;
       case "vi":
-        return `Nếu máy chạy gói Ubuntu của Infinitary trên Ubuntu 24.04 hoặc 26.04 với chip Intel hoặc AMD, hãy cập nhật qua Đăng nhập từ xa trong Thiết bị trên máy tính nơi thuyền phó của bạn chạy. Đăng nhập từ xa có thể yêu cầu mật khẩu của tài khoản ở đó. Nếu không, hãy cập nhật Infinitary trên chính máy tính đó.`;
+        return `Nếu máy chạy gói Ubuntu của Infinitary trên Ubuntu 24.04 hoặc 26.04, hãy cập nhật qua Đăng nhập từ xa trong Thiết bị trên máy tính nơi thuyền phó của bạn chạy. Đăng nhập từ xa có thể yêu cầu mật khẩu của tài khoản ở đó. Nếu không, hãy cập nhật Infinitary trên chính máy tính đó.`;
       case "zh-Hans":
-        return `如果它在使用 Intel 或 AMD 芯片的 Ubuntu 24.04 或 26.04 上运行 Infinitary 的 Ubuntu 软件包，请在你的大副所在电脑的“设备”中通过“远程登录”更新它。“远程登录”可能会要求输入它那边账户的密码。否则，请在那台电脑上更新 Infinitary。`;
+        return `如果它在 Ubuntu 24.04 或 26.04 上运行 Infinitary 的 Ubuntu 软件包，请在你的大副所在电脑的“设备”中通过“远程登录”更新它。“远程登录”可能会要求输入它那边账户的密码。否则，请在那台电脑上更新 Infinitary。`;
       case "zh-Hant":
-        return `如果它在使用 Intel 或 AMD 晶片的 Ubuntu 24.04 或 26.04 上執行 Infinitary 的 Ubuntu 套件，請在你的大副所在電腦的「裝置」中透過「遠端登入」更新它。「遠端登入」可能會要求輸入它那邊帳號的密碼。否則，請在那台電腦上更新 Infinitary。`;
+        return `如果它在 Ubuntu 24.04 或 26.04 上執行 Infinitary 的 Ubuntu 套件，請在你的大副所在電腦的「裝置」中透過「遠端登入」更新它。「遠端登入」可能會要求輸入它那邊帳號的密碼。否則，請在那台電腦上更新 Infinitary。`;
       case "en-XA":
-        return `[Îƒ îţ ŕûñš Îñƒîñîţáŕý'š Ûƀûñţû þáçķáĝé öñ Ûƀûñţû 24.04 öŕ 26.04 ŵîţĥ áñ Îñţéļ öŕ ÅṀÐ çĥîþ, ûþðáţé îţ öṽéŕ Ŕéɱöţé Ļöĝîñ îñ Ðéṽîçéš öñ ţĥé çöɱþûţéŕ ŵĥéŕé ýöûŕ ƒîŕšţ ɱáţé ļîṽéš. Ŕéɱöţé Ļöĝîñ ɱáý ášķ ƒöŕ ţĥé þáššŵöŕð öƒ îţš áççöûñţ ţĥéŕé. Öţĥéŕŵîšé, ûþðáţé Îñƒîñîţáŕý öñ ţĥáţ çöɱþûţéŕ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+        return `[Îƒ îţ ŕûñš Îñƒîñîţáŕý'š Ûƀûñţû þáçķáĝé öñ Ûƀûñţû 24.04 öŕ 26.04, ûþðáţé îţ öṽéŕ Ŕéɱöţé Ļöĝîñ îñ Ðéṽîçéš öñ ţĥé çöɱþûţéŕ ŵĥéŕé ýöûŕ ƒîŕšţ ɱáţé ļîṽéš. Ŕéɱöţé Ļöĝîñ ɱáý ášķ ƒöŕ ţĥé þáššŵöŕð öƒ îţš áççöûñţ ţĥéŕé. Öţĥéŕŵîšé, ûþðáţé Îñƒîñîţáŕý öñ ţĥáţ çöɱþûţéŕ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
       case "ar-XB":
-        return `‮If it runs Infinitary's Ubuntu package on Ubuntu 24.04 or 26.04 with an Intel or AMD chip, update it over Remote Login in Devices on the computer where your first mate lives. Remote Login may ask for the password of its account there. Otherwise, update Infinitary on that computer.‬`;
+        return `‮If it runs Infinitary's Ubuntu package on Ubuntu 24.04 or 26.04, update it over Remote Login in Devices on the computer where your first mate lives. Remote Login may ask for the password of its account there. Otherwise, update Infinitary on that computer.‬`;
     }
-    return `If it runs Infinitary's Ubuntu package on Ubuntu 24.04 or 26.04 with an Intel or AMD chip, update it over Remote Login in Devices on the computer where your first mate lives. Remote Login may ask for the password of its account there. Otherwise, update Infinitary on that computer.`;
+    return `If it runs Infinitary's Ubuntu package on Ubuntu 24.04 or 26.04, update it over Remote Login in Devices on the computer where your first mate lives. Remote Login may ask for the password of its account there. Otherwise, update Infinitary on that computer.`;
   }
   function devicesPackageOrderCard() {
     switch (currentLanguage()) {
@@ -63580,60 +64364,60 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   function keptChecks() {
     switch (currentLanguage()) {
       case "ar":
-        return `قرار الدمج ينتظر: لم تنجح كل الفحوصات بعد. موافقتك محفوظة. إذا غيّر إصلاحٌ العمل، يسألك فرد الطاقم مجددًا؛ وإلا يُنفَّذ الدمج عند نجاح فحوصاته.`;
+        return `قرار الدمج ينتظر: لم تنجح كل الفحوصات بعد. موافقتك محفوظة. إذا غيّر إصلاحٌ العمل، يسألك فرد الطاقم مجددًا، إلا إذا كانت المهمة تدمج تلقائيًا؛ وإلا يُنفَّذ الدمج عند نجاح فحوصاته.`;
       case "de":
-        return `Dein Zusammenführen wartet: Noch sind nicht alle Überprüfungen erfolgreich. Deine Bestätigung bleibt bestehen. Verändert eine Korrektur die Arbeit, fragt dich sein Crewmitglied erneut; sonst läuft das Zusammenführen, sobald die Überprüfungen erfolgreich sind.`;
+        return `Dein Zusammenführen wartet: Noch sind nicht alle Überprüfungen erfolgreich. Deine Bestätigung bleibt bestehen. Verändert eine Korrektur die Arbeit, fragt dich sein Crewmitglied erneut, außer die Aufgabe führt selbst zusammen; sonst läuft das Zusammenführen, sobald die Überprüfungen erfolgreich sind.`;
       case "es":
-        return `Tu fusión espera: no se superaron todas las comprobaciones. Tu aprobación se mantiene. Si una corrección cambia el trabajo, su tripulante te vuelve a preguntar; si no, la fusión se hace cuando se superen sus comprobaciones.`;
+        return `Tu fusión espera: no se superaron todas las comprobaciones. Tu aprobación se mantiene. Si una corrección cambia el trabajo, su tripulante te vuelve a preguntar, salvo que la tarea fusione por su cuenta; si no, la fusión se hace cuando se superen sus comprobaciones.`;
       case "fr":
-        return `Votre fusion attend : les vérifications n’ont pas toutes réussi. Votre approbation est conservée. Si une correction change le travail, son équipier vous redemande ; sinon la fusion s’exécute quand ses vérifications réussissent.`;
+        return `Votre fusion attend : les vérifications n’ont pas toutes réussi. Votre approbation est conservée. Si une correction change le travail, son équipier vous redemande, sauf si la tâche fusionne seule ; sinon la fusion s’exécute quand ses vérifications réussissent.`;
       case "ja":
-        return `マージは待機中です：チェックがまだすべて合格していません。承認はそのまま残ります。修正で作業が変わる場合は担当の乗組員が改めて確認し、そうでなければチェックに合格した時点でマージが実行されます。`;
+        return `マージは待機中です：チェックがまだすべて合格していません。承認はそのまま残ります。修正で作業が変わる場合は、タスクが自動でマージするのでなければ担当の乗組員が改めて確認し、そうでなければチェックに合格した時点でマージが実行されます。`;
       case "ko":
-        return `병합이 기다려요: 검사가 아직 모두 통과하지 않았어요. 승인은 유지돼요. 수정으로 작업이 바뀌면 선원이 다시 물어보고, 그렇지 않으면 검사를 통과할 때 병합해요.`;
+        return `병합이 기다려요: 검사가 아직 모두 통과하지 않았어요. 승인은 유지돼요. 수정으로 작업 내용이 바뀌면, 알아서 병합하는 작업이 아닌 한 선원이 다시 물어보고, 그렇지 않으면 검사를 통과할 때 병합해요.`;
       case "pt-BR":
-        return `Sua mesclagem aguarda: nem todas as verificações passaram. Sua aprovação está guardada. Se uma correção mudar o trabalho, o tripulante pergunta de novo; caso contrário, a mesclagem acontece quando as verificações passarem.`;
+        return `Sua mesclagem aguarda: nem todas as verificações passaram. Sua aprovação está guardada. Se uma correção mudar o trabalho, o tripulante pergunta de novo, a menos que a tarefa mescle por conta própria; caso contrário, a mesclagem acontece quando as verificações passarem.`;
       case "vi":
-        return `Lệnh gộp của bạn đang chờ: các kiểm tra chưa đạt hết. Phê duyệt của bạn được giữ lại. Nếu một bản sửa làm thay đổi công việc, thủy thủ sẽ hỏi lại bạn; nếu không, lệnh gộp sẽ chạy khi các kiểm tra đạt.`;
+        return `Lệnh gộp của bạn đang chờ: các kiểm tra chưa đạt hết. Phê duyệt của bạn được giữ lại. Nếu một bản sửa làm thay đổi công việc, thủy thủ sẽ hỏi lại bạn, trừ khi tác vụ tự động gộp; nếu không, lệnh gộp sẽ chạy khi các kiểm tra đạt.`;
       case "zh-Hans":
-        return `你的合并在等待：检查尚未全部通过。你的批准已保留。如果修复改变了工作，它的船员会再问你一次；否则检查通过后就会合并。`;
+        return `你的合并在等待：检查尚未全部通过。你的批准已保留。如果修复改变了工作，除非任务会自动合并，否则它的船员会再问你一次；如果没有改变，检查通过后就会合并。`;
       case "zh-Hant":
-        return `你的合併正在等待：檢查還沒有全部通過。你的核准會保留。如果修正改變了內容，船員會再問你一次；否則檢查通過後就會合併。`;
+        return `你的合併正在等待：檢查還沒有全部通過。你的核准會保留。如果修正改變了內容，除非任務會自行合併，否則船員會再問你一次；如果沒有改變，檢查通過後就會合併。`;
       case "en-XA":
-        return `[Ýöûŕ ɱéŕĝé ŵáîţš: ţĥé çĥéçķš ĥáṽé ñöţ áļļ þáššéð. Ýöûŕ áþþŕöṽáļ îš ķéþţ. Îƒ á ƒîẋ çĥáñĝéš ţĥé ŵöŕķ, îţš çŕéŵɱáţé ášķš ýöû áĝáîñ; öţĥéŕŵîšé ţĥé ɱéŕĝé ŕûñš ŵĥéñ îţš çĥéçķš þášš. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+        return `[Ýöûŕ ɱéŕĝé ŵáîţš: ţĥé çĥéçķš ĥáṽé ñöţ áļļ þáššéð. Ýöûŕ áþþŕöṽáļ îš ķéþţ. Îƒ á ƒîẋ çĥáñĝéš ţĥé ŵöŕķ, îţš çŕéŵɱáţé ášķš ýöû áĝáîñ, ûñļéšš ţĥé ţášķ ɱéŕĝéš öñ îţš öŵñ; öţĥéŕŵîšé ţĥé ɱéŕĝé ŕûñš ŵĥéñ îţš çĥéçķš þášš. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
       case "ar-XB":
-        return `‮Your merge waits: the checks have not all passed. Your approval is kept. If a fix changes the work, its crewmate asks you again; otherwise the merge runs when its checks pass.‬`;
+        return `‮Your merge waits: the checks have not all passed. Your approval is kept. If a fix changes the work, its crewmate asks you again, unless the task merges on its own; otherwise the merge runs when its checks pass.‬`;
     }
-    return `Your merge waits: the checks have not all passed. Your approval is kept. If a fix changes the work, its crewmate asks you again; otherwise the merge runs when its checks pass.`;
+    return `Your merge waits: the checks have not all passed. Your approval is kept. If a fix changes the work, its crewmate asks you again, unless the task merges on its own; otherwise the merge runs when its checks pass.`;
   }
   function keptChecksFailed() {
     switch (currentLanguage()) {
       case "ar":
-        return `قرار الدمج ينتظر إصلاحًا: فشلت فحوصاته. يأتي الإصلاح بنسخة جديدة وفحوصات جديدة: إذا غيّر العمل، يسألك فرد الطاقم مجددًا في بطاقة جديدة؛ وإلا يُنفَّذ الدمج بعد نجاحها.`;
+        return `قرار الدمج ينتظر إصلاحًا: فشلت فحوصاته. يأتي الإصلاح بنسخة جديدة وفحوصات جديدة: إذا غيّر العمل، يسألك فرد الطاقم مجددًا في بطاقة جديدة، إلا إذا كانت المهمة تدمج تلقائيًا؛ وإلا يُنفَّذ الدمج بعد نجاحها.`;
       case "de":
-        return `Dein Zusammenführen wartet auf eine Korrektur: Die Überprüfungen sind fehlgeschlagen. Eine Korrektur bringt eine neue Version mit neuen Überprüfungen: Hat sie die Arbeit verändert, fragt dich sein Crewmitglied auf einer neuen Karte erneut; sonst läuft dein Zusammenführen, sobald sie erfolgreich sind.`;
+        return `Dein Zusammenführen wartet auf eine Korrektur: Die Überprüfungen sind fehlgeschlagen. Eine Korrektur bringt eine neue Version mit neuen Überprüfungen: Hat sie die Arbeit verändert, fragt dich sein Crewmitglied auf einer neuen Karte erneut, außer die Aufgabe führt selbst zusammen; sonst läuft dein Zusammenführen, sobald sie erfolgreich sind.`;
       case "es":
-        return `Tu fusión espera una corrección: sus comprobaciones fallaron. Una corrección trae una versión nueva con comprobaciones nuevas: si cambió el trabajo, su tripulante te vuelve a preguntar en una tarjeta nueva; si no, tu fusión se hace cuando se superen.`;
+        return `Tu fusión espera una corrección: sus comprobaciones fallaron. Una corrección trae una versión nueva con comprobaciones nuevas: si cambió el trabajo, su tripulante te vuelve a preguntar en una tarjeta nueva, salvo que la tarea fusione por su cuenta; si no, tu fusión se hace cuando se superen.`;
       case "fr":
-        return `Votre fusion attend une correction : ses vérifications ont échoué. Une correction apporte une nouvelle version avec de nouvelles vérifications : si elle a changé le travail, son équipier vous redemande sur une nouvelle carte ; sinon votre fusion s’exécute dès qu’elles réussissent.`;
+        return `Votre fusion attend une correction : ses vérifications ont échoué. Une correction apporte une nouvelle version avec de nouvelles vérifications : si elle a changé le travail, son équipier vous redemande sur une nouvelle carte, sauf si la tâche fusionne seule ; sinon votre fusion s’exécute dès qu’elles réussissent.`;
       case "ja":
-        return `マージは修正待ちです：チェックに失敗しました。修正で新しいバージョンができ、チェックもやり直します：作業が変わった場合は担当の乗組員が新しいカードで改めて確認し、変わらなければチェックに合格した時点でマージが実行されます。`;
+        return `マージは修正待ちです：チェックに失敗しました。修正で新しいバージョンができ、チェックもやり直します：作業が変わった場合は、タスクが自動でマージするのでなければ担当の乗組員が新しいカードで改めて確認し、変わらなければチェックに合格した時点でマージが実行されます。`;
       case "ko":
-        return `병합이 수정을 기다려요: 검사가 실패했어요. 수정하면 새 버전에서 검사를 다시 해요. 작업이 바뀌었다면 선원이 새 카드로 다시 물어보고, 그렇지 않으면 검사를 통과할 때 병합해요.`;
+        return `병합이 수정을 기다려요: 검사가 실패했어요. 수정하면 새 버전에서 검사를 다시 해요. 작업 내용이 바뀌었다면, 알아서 병합하는 작업이 아닌 한 선원이 새 카드로 다시 물어보고, 그렇지 않으면 검사를 통과할 때 병합해요.`;
       case "pt-BR":
-        return `Sua mesclagem aguarda uma correção: as verificações falharam. Uma correção traz uma nova versão com novas verificações: se ela mudar o trabalho, o tripulante pergunta de novo em um novo cartão; caso contrário, sua mesclagem acontece assim que elas passarem.`;
+        return `Sua mesclagem aguarda uma correção: as verificações falharam. Uma correção traz uma nova versão com novas verificações: se ela mudar o trabalho, o tripulante pergunta de novo em um novo cartão, a menos que a tarefa mescle por conta própria; caso contrário, sua mesclagem acontece assim que elas passarem.`;
       case "vi":
-        return `Lệnh gộp của bạn đang chờ bản sửa: các kiểm tra đã thất bại. Bản sửa sẽ tạo ra phiên bản mới với các kiểm tra mới: nếu công việc thay đổi, thủy thủ sẽ hỏi lại bạn trên một thẻ mới; nếu không, lệnh gộp của bạn sẽ chạy ngay khi các kiểm tra đạt.`;
+        return `Lệnh gộp của bạn đang chờ bản sửa: các kiểm tra đã thất bại. Bản sửa sẽ tạo ra phiên bản mới với các kiểm tra mới: nếu công việc thay đổi, thủy thủ sẽ hỏi lại bạn trên một thẻ mới, trừ khi tác vụ tự động gộp; nếu không, lệnh gộp của bạn sẽ chạy ngay khi các kiểm tra đạt.`;
       case "zh-Hans":
-        return `你的合并在等待修复：检查未通过。修复会带来一个新版本和新的检查：如果修复改变了工作，它的船员会用一张新卡片再问你一次；否则检查通过后你的合并就会执行。`;
+        return `你的合并在等待修复：检查未通过。修复会带来一个新版本和新的检查：如果修复改变了工作，除非任务会自动合并，否则它的船员会用一张新卡片再问你一次；如果没有改变，检查通过后你的合并就会执行。`;
       case "zh-Hant":
-        return `你的合併正在等待修正：檢查未通過。修正會產生新版本並重新檢查：如果修正改變了內容，船員會用新卡片再問你一次；否則檢查通過後就會合併。`;
+        return `你的合併正在等待修正：檢查未通過。修正會產生新版本並重新檢查：如果修正改變了內容，除非任務會自行合併，否則船員會用新卡片再問你一次；如果沒有改變，檢查通過後就會合併。`;
       case "en-XA":
-        return `[Ýöûŕ ɱéŕĝé ŵáîţš ƒöŕ á ƒîẋ: îţš çĥéçķš ƒáîļéð. Å ƒîẋ ƀŕîñĝš á ñéŵ ṽéŕšîöñ ŵîţĥ ƒŕéšĥ çĥéçķš: ŵĥéñ îţ çĥáñĝéð ţĥé ŵöŕķ, îţš çŕéŵɱáţé ášķš ýöû áĝáîñ öñ á ñéŵ çáŕð; öţĥéŕŵîšé ýöûŕ ɱéŕĝé ŕûñš öñçé ţĥéý þášš. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+        return `[Ýöûŕ ɱéŕĝé ŵáîţš ƒöŕ á ƒîẋ: îţš çĥéçķš ƒáîļéð. Å ƒîẋ ƀŕîñĝš á ñéŵ ṽéŕšîöñ ŵîţĥ ƒŕéšĥ çĥéçķš: ŵĥéñ îţ çĥáñĝéð ţĥé ŵöŕķ, îţš çŕéŵɱáţé ášķš ýöû áĝáîñ öñ á ñéŵ çáŕð, ûñļéšš ţĥé ţášķ ɱéŕĝéš öñ îţš öŵñ; öţĥéŕŵîšé ýöûŕ ɱéŕĝé ŕûñš öñçé ţĥéý þášš. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
       case "ar-XB":
-        return `‮Your merge waits for a fix: its checks failed. A fix brings a new version with fresh checks: when it changed the work, its crewmate asks you again on a new card; otherwise your merge runs once they pass.‬`;
+        return `‮Your merge waits for a fix: its checks failed. A fix brings a new version with fresh checks: when it changed the work, its crewmate asks you again on a new card, unless the task merges on its own; otherwise your merge runs once they pass.‬`;
     }
-    return `Your merge waits for a fix: its checks failed. A fix brings a new version with fresh checks: when it changed the work, its crewmate asks you again on a new card; otherwise your merge runs once they pass.`;
+    return `Your merge waits for a fix: its checks failed. A fix brings a new version with fresh checks: when it changed the work, its crewmate asks you again on a new card, unless the task merges on its own; otherwise your merge runs once they pass.`;
   }
   function keptConflict() {
     switch (currentLanguage()) {
@@ -63692,6 +64476,242 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Cannot merge yet: its pull request is a draft. Your merge is kept and runs once it is ready for review.‬`;
     }
     return `Cannot merge yet: its pull request is a draft. Your merge is kept and runs once it is ready for review.`;
+  }
+  function keptEndedApprovalApp() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `موافقة التطبيق المحفوظة على الدمج`;
+      case "de":
+        return `Die vorgemerkte Bestätigung der App zum Zusammenführen`;
+      case "es":
+        return `La aprobación de fusión pendiente de la app`;
+      case "fr":
+        return `L’approbation de fusion conservée de l’app`;
+      case "ja":
+        return `保留中のアプリのマージ承認`;
+      case "ko":
+        return `보관된 앱의 병합 승인`;
+      case "pt-BR":
+        return `A aprovação de mesclagem guardada do app`;
+      case "vi":
+        return `Phê duyệt gộp được giữ lại của ứng dụng`;
+      case "zh-Hans":
+        return `应用保留的合并批准`;
+      case "zh-Hant":
+        return `Infinitary 保留的合併核准`;
+      case "en-XA":
+        return `[Ţĥé áþþ'š ķéþţ ɱéŕĝé áþþŕöṽáļ ~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮The app's kept merge approval‬`;
+    }
+    return `The app's kept merge approval`;
+  }
+  function keptEndedApprovalYours() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `موافقتك المحفوظة على الدمج`;
+      case "de":
+        return `Deine vorgemerkte Bestätigung zum Zusammenführen`;
+      case "es":
+        return `Tu aprobación de fusión pendiente`;
+      case "fr":
+        return `Votre approbation de fusion conservée`;
+      case "ja":
+        return `保留中のあなたのマージ承認`;
+      case "ko":
+        return `보관된 내 병합 승인`;
+      case "pt-BR":
+        return `Sua aprovação de mesclagem guardada`;
+      case "vi":
+        return `Phê duyệt gộp được giữ lại của bạn`;
+      case "zh-Hans":
+        return `你保留的合并批准`;
+      case "zh-Hant":
+        return `你保留的合併核准`;
+      case "en-XA":
+        return `[Ýöûŕ ķéþţ ɱéŕĝé áþþŕöṽáļ ~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Your kept merge approval‬`;
+    }
+    return `Your kept merge approval`;
+  }
+  function keptEndedChanged(input2) {
+    const approval = input2.approval;
+    const reason = input2.reason;
+    switch (currentLanguage()) {
+      case "ar":
+        return `انتهت ${approval}: ${reason}. أنت من يقرر في بطاقة الدمج الجديدة.`;
+      case "de":
+        return `${approval} ist beendet: ${reason}. Du entscheidest auf ihrer neuen Karte zum Zusammenführen.`;
+      case "es":
+        return `${approval} terminó: ${reason}. Tú decides en su nueva tarjeta de fusión.`;
+      case "fr":
+        return `${approval} a pris fin : ${reason}. C’est vous qui décidez sur sa nouvelle carte de fusion.`;
+      case "ja":
+        return `${approval}は終了しました：${reason}。新しいマージカードで判断するのはあなたです。`;
+      case "ko":
+        return `${approval}이 끝났어요: ${reason}. 새 병합 카드는 직접 결정해요.`;
+      case "pt-BR":
+        return `${approval} terminou: ${reason}. Você decide no novo cartão de mesclagem.`;
+      case "vi":
+        return `${approval} đã kết thúc: ${reason}. Bạn quyết định trên thẻ gộp mới.`;
+      case "zh-Hans":
+        return `${approval}已结束：${reason}。新的合并卡片由你决定。`;
+      case "zh-Hant":
+        return `${approval}已結束：${reason}。新的合併卡片由你決定。`;
+      case "en-XA":
+        return `[${approval} éñðéð: ${reason}. Ýöû ðéçîðé öñ îţš ñéŵ ɱéŕĝé çáŕð. ~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `${approval}‮ ended: ‬${reason}‮. You decide on its new merge card.‬`;
+    }
+    return `${approval} ended: ${reason}. You decide on its new merge card.`;
+  }
+  function keptEndedChangedSelf(input2) {
+    const approval = input2.approval;
+    const reason = input2.reason;
+    switch (currentLanguage()) {
+      case "ar":
+        return `انتهت ${approval}: ${reason}. المهمة تدمج تلقائيًا، لذا يوافق التطبيق على بطاقة الدمج الجديدة بعد نجاح فحوصاتها.`;
+      case "de":
+        return `${approval} ist beendet: ${reason}. Die Aufgabe führt selbst zusammen, deshalb bestätigt die App ihre neue Karte zum Zusammenführen, sobald ihre Überprüfungen erfolgreich sind.`;
+      case "es":
+        return `${approval} terminó: ${reason}. La tarea fusiona por su cuenta, así que la app aprueba su nueva tarjeta de fusión cuando se superen sus comprobaciones.`;
+      case "fr":
+        return `${approval} a pris fin : ${reason}. La tâche fusionne seule, donc l’app approuve sa nouvelle carte de fusion une fois ses vérifications réussies.`;
+      case "ja":
+        return `${approval}は終了しました：${reason}。このタスクは自動でマージするので、新しいマージカードはチェックに合格した時点でアプリが承認します。`;
+      case "ko":
+        return `${approval}이 끝났어요: ${reason}. 알아서 병합하는 작업이므로, 검사를 통과하면 앱이 새 병합 카드를 승인해요.`;
+      case "pt-BR":
+        return `${approval} terminou: ${reason}. A tarefa mescla por conta própria, então o app aprova o novo cartão de mesclagem assim que as verificações passarem.`;
+      case "vi":
+        return `${approval} đã kết thúc: ${reason}. Tác vụ này tự động gộp, nên ứng dụng phê duyệt thẻ gộp mới khi các kiểm tra đạt.`;
+      case "zh-Hans":
+        return `${approval}已结束：${reason}。这个任务会自动合并，所以新的合并卡片在检查通过后由应用批准。`;
+      case "zh-Hant":
+        return `${approval}已結束：${reason}。這個任務會自行合併，所以新的合併卡片在檢查通過後由 Infinitary 核准。`;
+      case "en-XA":
+        return `[${approval} éñðéð: ${reason}. Ţĥé ţášķ ɱéŕĝéš öñ îţš öŵñ, šö ţĥé áþþ áþþŕöṽéš îţš ñéŵ ɱéŕĝé çáŕð öñçé îţš çĥéçķš þášš. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `${approval}‮ ended: ‬${reason}‮. The task merges on its own, so the app approves its new merge card once its checks pass.‬`;
+    }
+    return `${approval} ended: ${reason}. The task merges on its own, so the app approves its new merge card once its checks pass.`;
+  }
+  function keptEndedReasonAssessedChanged() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `وجد فرد آخر من الطاقم أن الإصلاح غيّر العمل الموافَق عليه`;
+      case "de":
+        return `Ein anderes Crewmitglied hat festgestellt, dass die Korrektur die bestätigte Arbeit verändert hat`;
+      case "es":
+        return `otro tripulante concluyó que la corrección cambió el trabajo aprobado`;
+      case "fr":
+        return `un autre équipier a constaté que la correction avait changé le travail approuvé`;
+      case "ja":
+        return `別の乗組員が、修正で承認済みの作業が変わったと判断しました`;
+      case "ko":
+        return `다른 선원이 수정으로 승인한 작업 내용이 바뀐 것을 확인했어요`;
+      case "pt-BR":
+        return `outro tripulante concluiu que a correção mudou o trabalho aprovado`;
+      case "vi":
+        return `một thủy thủ khác nhận thấy bản sửa đã thay đổi công việc đã phê duyệt`;
+      case "zh-Hans":
+        return `另一名船员发现修复改变了已批准的工作`;
+      case "zh-Hant":
+        return `另一位船員發現修正改變了已核准的內容`;
+      case "en-XA":
+        return `[áñöţĥéŕ çŕéŵɱáţé ƒöûñð ţĥáţ îţš ƒîẋ çĥáñĝéð ţĥé áþþŕöṽéð ŵöŕķ ~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮another crewmate found that its fix changed the approved work‬`;
+    }
+    return `another crewmate found that its fix changed the approved work`;
+  }
+  function keptEndedReasonAssessedFailed() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لم يكتمل تحقق فرد آخر من الطاقم من الإصلاح`;
+      case "de":
+        return `Die Prüfung der Korrektur durch ein anderes Crewmitglied wurde nicht fertig`;
+      case "es":
+        return `la comprobación de la corrección por otro tripulante no terminó`;
+      case "fr":
+        return `la vérification de la correction par un autre équipier n’a pas abouti`;
+      case "ja":
+        return `別の乗組員による修正の確認が完了しませんでした`;
+      case "ko":
+        return `다른 선원의 수정 확인이 끝나지 않았어요`;
+      case "pt-BR":
+        return `a conferência da correção por outro tripulante não terminou`;
+      case "vi":
+        return `việc kiểm tra bản sửa của một thủy thủ khác chưa hoàn tất`;
+      case "zh-Hans":
+        return `另一名船员对修复的核查没有完成`;
+      case "zh-Hant":
+        return `另一位船員對修正的檢查沒有完成`;
+      case "en-XA":
+        return `[áñöţĥéŕ çŕéŵɱáţé'š çĥéçķ öƒ îţš ƒîẋ ðîð ñöţ ƒîñîšĥ ~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮another crewmate's check of its fix did not finish‬`;
+    }
+    return `another crewmate's check of its fix did not finish`;
+  }
+  function keptEndedReasonAssessedUnknown() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لم يستطع فرد آخر من الطاقم أن يُثبت أن الإصلاح أبقى العمل الموافَق عليه`;
+      case "de":
+        return `Ein anderes Crewmitglied konnte nicht zeigen, dass die Korrektur die bestätigte Arbeit beibehalten hat`;
+      case "es":
+        return `otro tripulante no pudo mostrar que la corrección conservara el trabajo aprobado`;
+      case "fr":
+        return `un autre équipier n’a pas pu montrer que la correction préservait le travail approuvé`;
+      case "ja":
+        return `別の乗組員が、修正で承認済みの作業が保たれたことを確認できませんでした`;
+      case "ko":
+        return `다른 선원이 수정 후에도 승인한 작업 내용이 그대로인지 보여 주지 못했어요`;
+      case "pt-BR":
+        return `outro tripulante não conseguiu mostrar que a correção manteve o trabalho aprovado`;
+      case "vi":
+        return `một thủy thủ khác không thể cho thấy bản sửa giữ nguyên công việc đã phê duyệt`;
+      case "zh-Hans":
+        return `另一名船员无法证明修复保持了已批准的工作`;
+      case "zh-Hant":
+        return `另一位船員無法證明修正保留了已核准的內容`;
+      case "en-XA":
+        return `[áñöţĥéŕ çŕéŵɱáţé çöûļð ñöţ šĥöŵ ţĥáţ îţš ƒîẋ ķéþţ ţĥé áþþŕöṽéð ŵöŕķ ~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮another crewmate could not show that its fix kept the approved work‬`;
+    }
+    return `another crewmate could not show that its fix kept the approved work`;
+  }
+  function keptEndedReasonDeclared() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `قال فرد الطاقم إن إصلاحه غيّر العمل الموافَق عليه`;
+      case "de":
+        return `Ihr Crewmitglied hat gesagt, dass seine Korrektur die bestätigte Arbeit verändert hat`;
+      case "es":
+        return `su tripulante dijo que su corrección cambió el trabajo aprobado`;
+      case "fr":
+        return `son équipier a dit que sa correction avait changé le travail approuvé`;
+      case "ja":
+        return `担当の乗組員が、修正で承認済みの作業が変わったと伝えました`;
+      case "ko":
+        return `선원이 수정으로 승인한 작업 내용이 바뀌었다고 했어요`;
+      case "pt-BR":
+        return `o tripulante disse que a correção mudou o trabalho aprovado`;
+      case "vi":
+        return `thủy thủ cho biết bản sửa đã thay đổi công việc đã phê duyệt`;
+      case "zh-Hans":
+        return `它的船员说修复改变了已批准的工作`;
+      case "zh-Hant":
+        return `船員說修正改變了已核准的內容`;
+      case "en-XA":
+        return `[îţš çŕéŵɱáţé šáîð îţš ƒîẋ çĥáñĝéð ţĥé áþþŕöṽéð ŵöŕķ ~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮its crewmate said its fix changed the approved work‬`;
+    }
+    return `its crewmate said its fix changed the approved work`;
   }
   function keptEvidence() {
     switch (currentLanguage()) {
@@ -80272,6 +81292,35 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Every project is shown`;
   }
+  function refuseFirstMateShownNow() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `إنه معروض الآن`;
+      case "de":
+        return `Er wird gerade gezeigt`;
+      case "es":
+        return `Ya se muestra`;
+      case "fr":
+        return `Il est déjà affiché`;
+      case "ja":
+        return `すでに表示中です`;
+      case "ko":
+        return `지금 표시 중이에요`;
+      case "pt-BR":
+        return `Ele já está sendo exibido`;
+      case "vi":
+        return `Thuyền phó này đang được hiện`;
+      case "zh-Hans":
+        return `已在显示`;
+      case "zh-Hant":
+        return `已在顯示`;
+      case "en-XA":
+        return `[Îţ îš šĥöŵñ ñöŵ ~~~~~]`;
+      case "ar-XB":
+        return `‮It is shown now‬`;
+    }
+    return `It is shown now`;
+  }
   function refuseInfinitaryCouldNotConfirmHowThisCopy() {
     switch (currentLanguage()) {
       case "ar":
@@ -80677,6 +81726,35 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Nothing is being found in this card‬`;
     }
     return `Nothing is being found in this card`;
+  }
+  function refuseOnlyOneFirstMate() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لا يوجد هنا سوى نائب قبطان واحد`;
+      case "de":
+        return `Hier gibt es nur einen ersten Offizier`;
+      case "es":
+        return `Aquí solo hay un primer oficial`;
+      case "fr":
+        return `Un seul second est gardé ici`;
+      case "ja":
+        return `ここにある一等航海士は1人だけです`;
+      case "ko":
+        return `여기에는 일등항해사가 한 명뿐이에요`;
+      case "pt-BR":
+        return `Só há um imediato aqui`;
+      case "vi":
+        return `Ở đây chỉ giữ một thuyền phó`;
+      case "zh-Hans":
+        return `这里只有一位大副`;
+      case "zh-Hant":
+        return `這裡只有一位大副`;
+      case "en-XA":
+        return `[Öñļý öñé ƒîŕšţ ɱáţé îš ķéþţ ĥéŕé ~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Only one first mate is kept here‬`;
+    }
+    return `Only one first mate is kept here`;
   }
   function refuseRunbooksFolderOn(input2) {
     const computer = input2.computer;
@@ -106584,6 +107662,182 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `works once · ${left} left`;
   }
+  function settingsFirstMatesLabel() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `نواب القبطان لديك`;
+      case "de":
+        return `Deine ersten Offiziere`;
+      case "es":
+        return `Tus primeros oficiales`;
+      case "fr":
+        return `Vos seconds`;
+      case "ja":
+        return `一等航海士`;
+      case "ko":
+        return `내 일등항해사`;
+      case "pt-BR":
+        return `Seus imediatos`;
+      case "vi":
+        return `Các thuyền phó của bạn`;
+      case "zh-Hans":
+        return `你的大副`;
+      case "zh-Hant":
+        return `你的大副`;
+      case "en-XA":
+        return `[Ýöûŕ ƒîŕšţ ɱáţéš ~~~~~~]`;
+      case "ar-XB":
+        return `‮Your first mates‬`;
+    }
+    return `Your first mates`;
+  }
+  function settingsFirstMatesListedAsWork(input2) {
+    const name = input2.name;
+    switch (currentLanguage()) {
+      case "ar":
+        return `يُدرج ${name} هذا الكمبيوتر كجهاز يشغّل العمل، لكن لا عمل يعمل هنا`;
+      case "de":
+        return `${name} führt diesen Computer als einen, der Arbeit ausführt; hier läuft keine`;
+      case "es":
+        return `${name} indica que este ordenador ejecuta trabajo, pero aquí no se ejecuta ninguno`;
+      case "fr":
+        return `${name} indique que cet ordinateur exécute du travail ; aucun ne tourne ici`;
+      case "ja":
+        return `${name} はこのコンピュータを作業を実行するものとして記載していますが、ここでは何も実行されません`;
+      case "ko":
+        return `${name}은(는) 이 컴퓨터를 작업을 실행하는 컴퓨터로 표시하지만, 여기서는 아무 작업도 실행되지 않아요`;
+      case "pt-BR":
+        return `${name} lista este computador como um que executa trabalho; nenhum é executado aqui`;
+      case "vi":
+        return `${name} ghi máy tính này là máy chạy công việc; nhưng không có công việc nào chạy ở đây`;
+      case "zh-Hans":
+        return `${name} 将这台电脑列为运行工作的电脑，但这里没有运行任何工作`;
+      case "zh-Hant":
+        return `${name} 將這台電腦列為執行工作的電腦，但這裡沒有執行任何工作`;
+      case "en-XA":
+        return `[${name} ļîšţš ţĥîš çöɱþûţéŕ áš öñé ţĥáţ ŕûñš ŵöŕķ; ñöñé ŕûñš ĥéŕé ~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `${name}‮ lists this computer as one that runs work; none runs here‬`;
+    }
+    return `${name} lists this computer as one that runs work; none runs here`;
+  }
+  function settingsFirstMatesRunsWork() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `يشغّل هذا الكمبيوتر عمله`;
+      case "de":
+        return `Dieser Computer führt seine Arbeit aus`;
+      case "es":
+        return `Este ordenador ejecuta su trabajo`;
+      case "fr":
+        return `Cet ordinateur exécute son travail`;
+      case "ja":
+        return `このコンピュータでその作業を実行しています`;
+      case "ko":
+        return `이 컴퓨터가 작업을 실행해요`;
+      case "pt-BR":
+        return `Este computador executa o trabalho dele`;
+      case "vi":
+        return `Máy tính này chạy công việc của thuyền phó đó`;
+      case "zh-Hans":
+        return `这台电脑运行它的工作`;
+      case "zh-Hant":
+        return `這台電腦執行它的工作`;
+      case "en-XA":
+        return `[Ţĥîš çöɱþûţéŕ ŕûñš îţš ŵöŕķ ~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮This computer runs its work‬`;
+    }
+    return `This computer runs its work`;
+  }
+  function settingsFirstMatesSay() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تعرض النافذة واحدًا في كل مرة. بدّل من أعلى النافذة أو من هنا.`;
+      case "de":
+        return `Das Fenster zeigt jeweils einen. Wechsle oben im Fenster oder hier.`;
+      case "es":
+        return `La ventana muestra uno a la vez. Cambia en la parte superior de la ventana o aquí.`;
+      case "fr":
+        return `La fenêtre en affiche un à la fois. Changez en haut de la fenêtre, ou ici.`;
+      case "ja":
+        return `ウインドウには一度に1人を表示します。ウインドウ上部かここで切り替えます。`;
+      case "ko":
+        return `창에는 한 번에 한 명씩 표시돼요. 창 위쪽이나 여기서 전환하세요.`;
+      case "pt-BR":
+        return `A janela exibe um de cada vez. Troque no topo da janela ou aqui.`;
+      case "vi":
+        return `Cửa sổ hiện từng thuyền phó một. Chuyển ở đầu cửa sổ, hoặc tại đây.`;
+      case "zh-Hans":
+        return `窗口一次显示一位。在窗口顶部或这里切换。`;
+      case "zh-Hant":
+        return `視窗一次顯示一位。在視窗頂部或這裡切換。`;
+      case "en-XA":
+        return `[Ţĥé ŵîñðöŵ šĥöŵš öñé áţ á ţîɱé. Šŵîţçĥ áţ ţĥé ţöþ öƒ ţĥé ŵîñðöŵ, öŕ ĥéŕé. ~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮The window shows one at a time. Switch at the top of the window, or here.‬`;
+    }
+    return `The window shows one at a time. Switch at the top of the window, or here.`;
+  }
+  function settingsFirstMatesShow() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `عرض`;
+      case "de":
+        return `Zeigen`;
+      case "es":
+        return `Mostrar`;
+      case "fr":
+        return `Afficher`;
+      case "ja":
+        return `表示`;
+      case "ko":
+        return `표시`;
+      case "pt-BR":
+        return `Exibir`;
+      case "vi":
+        return `Hiện`;
+      case "zh-Hans":
+        return `显示`;
+      case "zh-Hant":
+        return `顯示`;
+      case "en-XA":
+        return `[Šĥöŵ ~~]`;
+      case "ar-XB":
+        return `‮Show‬`;
+    }
+    return `Show`;
+  }
+  function settingsFirstMatesShowNamed(input2) {
+    const name = input2.name;
+    switch (currentLanguage()) {
+      case "ar":
+        return `عرض ${name}`;
+      case "de":
+        return `${name} zeigen`;
+      case "es":
+        return `Mostrar ${name}`;
+      case "fr":
+        return `Afficher ${name}`;
+      case "ja":
+        return `${name} を表示`;
+      case "ko":
+        return `${name} 표시`;
+      case "pt-BR":
+        return `Exibir ${name}`;
+      case "vi":
+        return `Hiện ${name}`;
+      case "zh-Hans":
+        return `显示 ${name}`;
+      case "zh-Hant":
+        return `顯示 ${name}`;
+      case "en-XA":
+        return `[Šĥöŵ ${name} ~~]`;
+      case "ar-XB":
+        return `‮Show ‬${name}`;
+    }
+    return `Show ${name}`;
+  }
   function settingsFontApp() {
     switch (currentLanguage()) {
       case "ar":
@@ -107440,6 +108694,152 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮The code expired.‬`;
     }
     return `The code expired.`;
+  }
+  function settingsForgeCommitDefault() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `استخدام إعدادات Git`;
+      case "de":
+        return `Git-Einstellungen verwenden`;
+      case "es":
+        return `Usar la configuración de Git`;
+      case "fr":
+        return `Utiliser les réglages de Git`;
+      case "ja":
+        return `Git の設定を使用`;
+      case "ko":
+        return `Git 설정 사용`;
+      case "pt-BR":
+        return `Usar as configurações do Git`;
+      case "vi":
+        return `Dùng cài đặt của Git`;
+      case "zh-Hans":
+        return `使用 Git 设置`;
+      case "zh-Hant":
+        return `使用 Git 設定`;
+      case "en-XA":
+        return `[Ûšé Ĝîţ’š šéţţîñĝš ~~~~~~]`;
+      case "ar-XB":
+        return `‮Use Git’s settings‬`;
+    }
+    return `Use Git’s settings`;
+  }
+  function settingsForgeCommitEmail() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `البريد الإلكتروني`;
+      case "de":
+        return `E-Mail`;
+      case "es":
+        return `Correo electrónico`;
+      case "fr":
+        return `Adresse e-mail`;
+      case "ja":
+        return `メールアドレス`;
+      case "ko":
+        return `이메일`;
+      case "pt-BR":
+        return `E-mail`;
+      case "vi":
+        return `Email`;
+      case "zh-Hans":
+        return `电子邮箱`;
+      case "zh-Hant":
+        return `電子郵件`;
+      case "en-XA":
+        return `[Éɱáîļ ~~]`;
+      case "ar-XB":
+        return `‮Email‬`;
+    }
+    return `Email`;
+  }
+  function settingsForgeCommitIdentitySummary(input2) {
+    const identity = input2.identity;
+    switch (currentLanguage()) {
+      case "ar":
+        return `هوية الالتزام: ${identity}`;
+      case "de":
+        return `Commit-Identität: ${identity}`;
+      case "es":
+        return `Identidad de los commits: ${identity}`;
+      case "fr":
+        return `Identité des commits : ${identity}`;
+      case "ja":
+        return `コミットの作成者情報：${identity}`;
+      case "ko":
+        return `커밋 작성자 정보: ${identity}`;
+      case "pt-BR":
+        return `Identidade dos commits: ${identity}`;
+      case "vi":
+        return `Danh tính commit: ${identity}`;
+      case "zh-Hans":
+        return `提交身份：${identity}`;
+      case "zh-Hant":
+        return `提交身分：${identity}`;
+      case "en-XA":
+        return `[Çöɱɱîţ îðéñţîţý: ${identity} ~~~~~~]`;
+      case "ar-XB":
+        return `‮Commit identity: ‬${identity}`;
+    }
+    return `Commit identity: ${identity}`;
+  }
+  function settingsForgeCommitSaveFailed() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تعذر حفظ هوية الالتزام.`;
+      case "de":
+        return `Die Commit-Identität konnte nicht gespeichert werden.`;
+      case "es":
+        return `No se pudo guardar la identidad de los commits.`;
+      case "fr":
+        return `Impossible d’enregistrer l’identité des commits.`;
+      case "ja":
+        return `コミットの作成者情報を保存できませんでした。`;
+      case "ko":
+        return `커밋 작성자 정보를 저장하지 못했습니다.`;
+      case "pt-BR":
+        return `Não foi possível salvar a identidade dos commits.`;
+      case "vi":
+        return `Không thể lưu danh tính commit.`;
+      case "zh-Hans":
+        return `无法保存提交身份。`;
+      case "zh-Hant":
+        return `無法儲存提交身分。`;
+      case "en-XA":
+        return `[Çöûļð ñöţ šáṽé ţĥé çöɱɱîţ îðéñţîţý. ~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Could not save the commit identity.‬`;
+    }
+    return `Could not save the commit identity.`;
+  }
+  function settingsForgeCommitUnreadable() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تعذرت قراءة الهوية المحفوظة`;
+      case "de":
+        return `Gespeicherte Identität nicht lesbar`;
+      case "es":
+        return `No se puede leer la identidad guardada`;
+      case "fr":
+        return `Identité enregistrée illisible`;
+      case "ja":
+        return `保存済みの作成者情報を読み取れません`;
+      case "ko":
+        return `저장된 작성자 정보를 읽을 수 없음`;
+      case "pt-BR":
+        return `Não foi possível ler a identidade salva`;
+      case "vi":
+        return `Không thể đọc danh tính đã lưu`;
+      case "zh-Hans":
+        return `无法读取已保存的身份`;
+      case "zh-Hant":
+        return `無法讀取已儲存的身分`;
+      case "en-XA":
+        return `[Çáññöţ ŕéáð šáṽéð îðéñţîţý ~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Cannot read saved identity‬`;
+    }
+    return `Cannot read saved identity`;
   }
   function settingsForgeConnecting() {
     switch (currentLanguage()) {
@@ -119175,6 +120575,35 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Batch held: a project setting blocks the merge`;
   }
+  function settingsProjectsBatchHeldTitleStalled() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `الدفعة معلّقة: لا شيء يحرّكها`;
+      case "de":
+        return `Bündel angehalten: Nichts bringt es voran`;
+      case "es":
+        return `Lote retenido: nada lo está moviendo`;
+      case "fr":
+        return `Lot retenu : rien ne le fait avancer`;
+      case "ja":
+        return `一括プルリクエストを保留中：進めているものはありません`;
+      case "ko":
+        return `일괄 끌어오기 요청 보류됨: 진행 중인 것이 없어요`;
+      case "pt-BR":
+        return `Lote retido: nada está movendo ele`;
+      case "vi":
+        return `Lô đang tạm giữ: không có gì đang xử lý`;
+      case "zh-Hans":
+        return `这批改动已暂缓：没有任何进展`;
+      case "zh-Hant":
+        return `批次已暫緩：沒有任何進展`;
+      case "en-XA":
+        return `[Ɓáţçĥ ĥéļð: ñöţĥîñĝ îš ɱöṽîñĝ îţ ~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Batch held: nothing is moving it‬`;
+    }
+    return `Batch held: nothing is moving it`;
+  }
   function settingsProjectsBatchHeldWhoApprove(input2) {
     const key = input2.key;
     switch (currentLanguage()) {
@@ -119442,6 +120871,36 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `${key}‮ took out the changes that failed and is fixing the rest. Nothing is needed from you.‬`;
     }
     return `${key} took out the changes that failed and is fixing the rest. Nothing is needed from you.`;
+  }
+  function settingsProjectsBatchHeldWhoStalled(input2) {
+    const key = input2.key;
+    switch (currentLanguage()) {
+      case "ar":
+        return `لا شيء يحرّك هذه الدفعة: توقّف ${key} ولا تعمل أي فحوصات.`;
+      case "de":
+        return `Nichts bringt dieses Bündel voran: ${key} hat angehalten, und keine Überprüfungen laufen.`;
+      case "es":
+        return `Nada está moviendo este lote: ${key} se detuvo y no hay comprobaciones en curso.`;
+      case "fr":
+        return `Rien ne fait avancer ce lot : ${key} s’est arrêté et aucune vérification ne tourne.`;
+      case "ja":
+        return `このバッチを進めているものはありません。${key} は止まっていて、実行中のチェックもありません。`;
+      case "ko":
+        return `이 배치를 진행하는 것이 없습니다. ${key}이(가) 멈췄고 실행 중인 검사도 없습니다.`;
+      case "pt-BR":
+        return `Nada está movendo este lote: ${key} parou e nenhuma verificação está rodando.`;
+      case "vi":
+        return `Không có gì đang xử lý lô này: ${key} đã dừng và không có kiểm tra nào đang chạy.`;
+      case "zh-Hans":
+        return `没有任何进展在推动这批改动：${key} 已停下，也没有检查在运行。`;
+      case "zh-Hant":
+        return `沒有任何進展在推動這個批次：${key} 已停下，也沒有檢查在執行。`;
+      case "en-XA":
+        return `[Ñöţĥîñĝ îš ɱöṽîñĝ ţĥîš ƀáţçĥ: ${key} šţöþþéð áñð ñö çĥéçķš áŕé ŕûññîñĝ. ~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Nothing is moving this batch: ‬${key}‮ stopped and no checks are running.‬`;
+    }
+    return `Nothing is moving this batch: ${key} stopped and no checks are running.`;
   }
   function settingsProjectsBatchLatestReport(input2) {
     const report = input2.report;
@@ -151960,6 +153419,124 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `stopped when the task closed`;
   }
+  function taskFilesListen() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `استمع`;
+      case "de":
+        return `Anhören`;
+      case "es":
+        return `Escuchar`;
+      case "fr":
+        return `Écouter`;
+      case "ja":
+        return `聴く`;
+      case "ko":
+        return `듣기`;
+      case "pt-BR":
+        return `Ouvir`;
+      case "vi":
+        return `Nghe`;
+      case "zh-Hans":
+        return `收听`;
+      case "zh-Hant":
+        return `收聽`;
+      case "en-XA":
+        return `[Ļîšţéñ ~~]`;
+      case "ar-XB":
+        return `‮Listen‬`;
+    }
+    return `Listen`;
+  }
+  function taskFilesNone() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لا تحمل أي بطاقة لهذه المهمة ملفًا أو صورة أو تسجيلًا أو مقطعًا صوتيًا بعد.`;
+      case "de":
+        return `Noch keine Karte dieser Aufgabe enthält eine Datei, ein Bild, eine Aufnahme oder einen Tonclip.`;
+      case "es":
+        return `Ninguna tarjeta de esta tarea tiene todavía un archivo, una imagen, una grabación o un clip de sonido.`;
+      case "fr":
+        return `Aucune carte de cette tâche ne contient encore de fichier, d'image, d'enregistrement ou d'extrait sonore.`;
+      case "ja":
+        return `このタスクのカードには、まだファイル、画像、録画、サウンドクリップがありません。`;
+      case "ko":
+        return `이 작업의 카드에는 아직 파일, 사진, 녹화 또는 소리 클립이 없습니다.`;
+      case "pt-BR":
+        return `Nenhum cartão desta tarefa tem ainda um arquivo, imagem, gravação ou clipe de som.`;
+      case "vi":
+        return `Chưa có thẻ nào của tác vụ này chứa tệp, ảnh, bản ghi hay đoạn âm thanh.`;
+      case "zh-Hans":
+        return `这个任务的卡片还没有文件、图片、录屏或声音片段。`;
+      case "zh-Hant":
+        return `這個任務的卡片還沒有檔案、圖片、錄影或聲音片段。`;
+      case "en-XA":
+        return `[Ñö çáŕð öƒ ţĥîš ţášķ ĥöļðš á ƒîļé, þîçţûŕé, ŕéçöŕðîñĝ öŕ šöûñð çļîþ ýéţ. ~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮No card of this task holds a file, picture, recording or sound clip yet.‬`;
+    }
+    return `No card of this task holds a file, picture, recording or sound clip yet.`;
+  }
+  function taskFilesOpenPicture(input2) {
+    const alt = input2.alt;
+    switch (currentLanguage()) {
+      case "ar":
+        return `فتح الصورة: ${alt}`;
+      case "de":
+        return `Bild öffnen: ${alt}`;
+      case "es":
+        return `Abrir imagen: ${alt}`;
+      case "fr":
+        return `Ouvrir l'image : ${alt}`;
+      case "ja":
+        return `画像を開く: ${alt}`;
+      case "ko":
+        return `사진 열기: ${alt}`;
+      case "pt-BR":
+        return `Abrir imagem: ${alt}`;
+      case "vi":
+        return `Mở ảnh: ${alt}`;
+      case "zh-Hans":
+        return `打开图片：${alt}`;
+      case "zh-Hant":
+        return `開啟圖片：${alt}`;
+      case "en-XA":
+        return `[Öþéñ þîçţûŕé: ${alt} ~~~~~]`;
+      case "ar-XB":
+        return `‮Open picture: ‬${alt}`;
+    }
+    return `Open picture: ${alt}`;
+  }
+  function taskFilesPlayRecording(input2) {
+    const caption = input2.caption;
+    switch (currentLanguage()) {
+      case "ar":
+        return `تشغيل التسجيل: ${caption}`;
+      case "de":
+        return `Aufnahme abspielen: ${caption}`;
+      case "es":
+        return `Reproducir grabación: ${caption}`;
+      case "fr":
+        return `Lire l'enregistrement : ${caption}`;
+      case "ja":
+        return `録画を再生: ${caption}`;
+      case "ko":
+        return `녹화 재생: ${caption}`;
+      case "pt-BR":
+        return `Reproduzir gravação: ${caption}`;
+      case "vi":
+        return `Phát bản ghi: ${caption}`;
+      case "zh-Hans":
+        return `播放录屏：${caption}`;
+      case "zh-Hant":
+        return `播放錄影：${caption}`;
+      case "en-XA":
+        return `[Þļáý ŕéçöŕðîñĝ: ${caption} ~~~~~~]`;
+      case "ar-XB":
+        return `‮Play recording: ‬${caption}`;
+    }
+    return `Play recording: ${caption}`;
+  }
   function taskGroupBacklog() {
     switch (currentLanguage()) {
       case "ar":
@@ -153965,6 +155542,35 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Crewmate‬`;
     }
     return `Crewmate`;
+  }
+  function taskTabFiles() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `الملفات`;
+      case "de":
+        return `Dateien`;
+      case "es":
+        return `Archivos`;
+      case "fr":
+        return `Fichiers`;
+      case "ja":
+        return `ファイル`;
+      case "ko":
+        return `파일`;
+      case "pt-BR":
+        return `Arquivos`;
+      case "vi":
+        return `Tệp`;
+      case "zh-Hans":
+        return `文件`;
+      case "zh-Hant":
+        return `檔案`;
+      case "en-XA":
+        return `[Ƒîļéš ~~]`;
+      case "ar-XB":
+        return `‮Files‬`;
+    }
+    return `Files`;
   }
   function taskTabInfo() {
     switch (currentLanguage()) {
@@ -163514,7 +165120,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     accountsCodeStepWaiting,
     accountsConnectAddAnother,
     accountsConnectAddressCopied,
-    accountsConnectAntigravityLoginOn,
     accountsConnectAntigravityLoginThere,
     accountsConnectBrowser,
     accountsConnectCancel,
@@ -163968,6 +165573,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     cardCarriedNotes,
     cardCarriedPictures,
     cardCarriedWithChoice,
+    cardCheckChangedBody,
+    cardCheckChangedTitle,
     cardChosenAutomaticallyByProject,
     cardChosenAutomaticallyByTask,
     cardChosenAutomaticallyReply,
@@ -163990,11 +165597,13 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     cardClaudeOwnFolderTitleThere,
     cardClaudeOwnFolderWho,
     cardClaudeSwitchBody,
+    cardClaudeSwitchIdle,
     cardClaudeSwitchKeepWaiting,
     cardClaudeSwitchMove,
     cardClaudeSwitchNothingWaits,
     cardClaudeSwitchOutdated,
     cardClaudeSwitchRoom,
+    cardClaudeSwitchStopped,
     cardClaudeSwitchThere,
     cardClaudeSwitchTitle,
     cardConsentChanges,
@@ -164369,6 +165978,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     commandCardsShowCardsWords,
     commandCardsShowCrewmate,
     commandCardsShowCrewmateWords,
+    commandCardsShowFiles,
+    commandCardsShowFilesWords,
     commandCardsShowInfo,
     commandCardsShowInfoWords,
     commandCardsSound,
@@ -164392,6 +166003,10 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     commandDevicesUpdateNowWords,
     commandFeedbackStart,
     commandFeedbackStartWords,
+    commandFirstMatesGroup,
+    commandFirstMatesOpen,
+    commandFirstMatesOpenWords,
+    commandFirstMatesShow,
     commandFirstmateReply,
     commandFirstmateReplyWords,
     commandFocusCardActions,
@@ -164673,6 +166288,18 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     devicesCarryNotRemoved,
     devicesCarryRunsOn,
     devicesCarryStayed,
+    devicesFirstMatesAdd,
+    devicesFirstMatesAnswers,
+    devicesFirstMatesChecking,
+    devicesFirstMatesLineOwn,
+    devicesFirstMatesLineOwnNamed,
+    devicesFirstMatesManage,
+    devicesFirstMatesMenu,
+    devicesFirstMatesNotAnswering,
+    devicesFirstMatesShownNow,
+    devicesFirstMatesSwitch,
+    devicesFirstMatesSwitchNamed,
+    devicesFirstMatesThisComputer,
     devicesHomeAccountAsk,
     devicesHomeAccountMake,
     devicesHomeAddressHead,
@@ -164724,6 +166351,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     devicesJoinDidNotJoin,
     devicesJoinElsewhere,
     devicesJoinKeepHere,
+    devicesJoinKeepsOthers,
     devicesJoinKeyYes,
     devicesJoinLinkLabel,
     devicesJoinMoment,
@@ -165257,6 +166885,14 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     keptChecksFailed,
     keptConflict,
     keptDraft,
+    keptEndedApprovalApp,
+    keptEndedApprovalYours,
+    keptEndedChanged,
+    keptEndedChangedSelf,
+    keptEndedReasonAssessedChanged,
+    keptEndedReasonAssessedFailed,
+    keptEndedReasonAssessedUnknown,
+    keptEndedReasonDeclared,
     keptEvidence,
     keptGuidance,
     keptHostQueue,
@@ -165756,6 +167392,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     refuseDevicesOn,
     refuseEachNewCardWasAlreadyShown,
     refuseEveryProjectIsShown,
+    refuseFirstMateShownNow,
     refuseInfinitaryCouldNotConfirmHowThisCopy,
     refuseNoCardIsShown,
     refuseNoCardIsShownOrPutAside,
@@ -165770,6 +167407,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     refuseNoUpdateIsSavingWorkNow,
     refuseNoUpdateWasLetGo,
     refuseNothingIsBeingFound,
+    refuseOnlyOneFirstMate,
     refuseRunbooksFolderOn,
     refuseSecretsIsNotInThisBuild,
     refuseSecretsTab,
@@ -166605,6 +168243,12 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsDevicesWorkRemovalUnfinished,
     settingsDevicesWorkStarting,
     settingsDevicesWorksOnce,
+    settingsFirstMatesLabel,
+    settingsFirstMatesListedAsWork,
+    settingsFirstMatesRunsWork,
+    settingsFirstMatesSay,
+    settingsFirstMatesShow,
+    settingsFirstMatesShowNamed,
     settingsFontApp,
     settingsFontAppDescription,
     settingsFontCode,
@@ -166634,6 +168278,11 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsForgeCancel,
     settingsForgeChecking,
     settingsForgeCodeExpired,
+    settingsForgeCommitDefault,
+    settingsForgeCommitEmail,
+    settingsForgeCommitIdentitySummary,
+    settingsForgeCommitSaveFailed,
+    settingsForgeCommitUnreadable,
     settingsForgeConnecting,
     settingsForgeDeviceRole,
     settingsForgeKeyDataCenterScopes,
@@ -167005,6 +168654,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsProjectsBatchHeldTitleRepairing,
     settingsProjectsBatchHeldTitleRule,
     settingsProjectsBatchHeldTitleSetting,
+    settingsProjectsBatchHeldTitleStalled,
     settingsProjectsBatchHeldWhoApprove,
     settingsProjectsBatchHeldWhoCard,
     settingsProjectsBatchHeldWhoFixing,
@@ -167014,6 +168664,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsProjectsBatchHeldWhoPassedUnnamed,
     settingsProjectsBatchHeldWhoRepairing,
     settingsProjectsBatchHeldWhoSentBack,
+    settingsProjectsBatchHeldWhoStalled,
     settingsProjectsBatchLatestReport,
     settingsProjectsBatchMemberRefused,
     settingsProjectsBatchNeedsChange,
@@ -168078,6 +169729,10 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     taskBrowserStoppedIdle,
     taskBrowserStoppedQuit,
     taskBrowserStoppedTaskClosed,
+    taskFilesListen,
+    taskFilesNone,
+    taskFilesOpenPicture,
+    taskFilesPlayRecording,
     taskGroupBacklog,
     taskGroupLanded,
     taskGroupPutOffByYou,
@@ -168141,6 +169796,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     taskTabActivity,
     taskTabCards,
     taskTabCrewmate,
+    taskTabFiles,
     taskTabInfo,
     taskTagsAddedByDecision,
     taskTagsAddedByFirstMate,
@@ -168494,7 +170150,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "accountsCodeStepWaiting": ["site"],
     "accountsConnectAddAnother": ["provider"],
     "accountsConnectAddressCopied": [],
-    "accountsConnectAntigravityLoginOn": ["here"],
     "accountsConnectAntigravityLoginThere": [],
     "accountsConnectBrowser": [],
     "accountsConnectCancel": [],
@@ -168948,6 +170603,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "cardCarriedNotes": ["count"],
     "cardCarriedPictures": ["count"],
     "cardCarriedWithChoice": ["count", "items"],
+    "cardCheckChangedBody": [],
+    "cardCheckChangedTitle": [],
     "cardChosenAutomaticallyByProject": ["label"],
     "cardChosenAutomaticallyByTask": ["label"],
     "cardChosenAutomaticallyReply": [],
@@ -168970,11 +170627,13 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "cardClaudeOwnFolderTitleThere": ["account", "where"],
     "cardClaudeOwnFolderWho": ["account", "organization"],
     "cardClaudeSwitchBody": ["from"],
+    "cardClaudeSwitchIdle": ["count"],
     "cardClaudeSwitchKeepWaiting": [],
     "cardClaudeSwitchMove": ["to"],
     "cardClaudeSwitchNothingWaits": [],
     "cardClaudeSwitchOutdated": [],
     "cardClaudeSwitchRoom": ["to"],
+    "cardClaudeSwitchStopped": ["count"],
     "cardClaudeSwitchThere": ["to", "where"],
     "cardClaudeSwitchTitle": ["to"],
     "cardConsentChanges": [],
@@ -169349,6 +171008,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "commandCardsShowCardsWords": [],
     "commandCardsShowCrewmate": [],
     "commandCardsShowCrewmateWords": [],
+    "commandCardsShowFiles": [],
+    "commandCardsShowFilesWords": [],
     "commandCardsShowInfo": [],
     "commandCardsShowInfoWords": [],
     "commandCardsSound": [],
@@ -169372,6 +171033,10 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "commandDevicesUpdateNowWords": [],
     "commandFeedbackStart": [],
     "commandFeedbackStartWords": [],
+    "commandFirstMatesGroup": [],
+    "commandFirstMatesOpen": [],
+    "commandFirstMatesOpenWords": [],
+    "commandFirstMatesShow": ["name"],
     "commandFirstmateReply": [],
     "commandFirstmateReplyWords": [],
     "commandFocusCardActions": [],
@@ -169653,6 +171318,18 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "devicesCarryNotRemoved": ["from", "why"],
     "devicesCarryRunsOn": ["from", "to"],
     "devicesCarryStayed": ["count", "from"],
+    "devicesFirstMatesAdd": [],
+    "devicesFirstMatesAnswers": [],
+    "devicesFirstMatesChecking": [],
+    "devicesFirstMatesLineOwn": [],
+    "devicesFirstMatesLineOwnNamed": ["name"],
+    "devicesFirstMatesManage": [],
+    "devicesFirstMatesMenu": [],
+    "devicesFirstMatesNotAnswering": [],
+    "devicesFirstMatesShownNow": [],
+    "devicesFirstMatesSwitch": [],
+    "devicesFirstMatesSwitchNamed": ["name"],
+    "devicesFirstMatesThisComputer": [],
     "devicesHomeAccountAsk": [],
     "devicesHomeAccountMake": [],
     "devicesHomeAddressHead": [],
@@ -169704,6 +171381,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "devicesJoinDidNotJoin": ["here"],
     "devicesJoinElsewhere": ["computer"],
     "devicesJoinKeepHere": ["here"],
+    "devicesJoinKeepsOthers": [],
     "devicesJoinKeyYes": ["computer"],
     "devicesJoinLinkLabel": ["computer"],
     "devicesJoinMoment": [],
@@ -170237,6 +171915,14 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "keptChecksFailed": [],
     "keptConflict": [],
     "keptDraft": [],
+    "keptEndedApprovalApp": [],
+    "keptEndedApprovalYours": [],
+    "keptEndedChanged": ["approval", "reason"],
+    "keptEndedChangedSelf": ["approval", "reason"],
+    "keptEndedReasonAssessedChanged": [],
+    "keptEndedReasonAssessedFailed": [],
+    "keptEndedReasonAssessedUnknown": [],
+    "keptEndedReasonDeclared": [],
     "keptEvidence": [],
     "keptGuidance": [],
     "keptHostQueue": ["place"],
@@ -170736,6 +172422,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "refuseDevicesOn": ["home"],
     "refuseEachNewCardWasAlreadyShown": [],
     "refuseEveryProjectIsShown": [],
+    "refuseFirstMateShownNow": [],
     "refuseInfinitaryCouldNotConfirmHowThisCopy": [],
     "refuseNoCardIsShown": [],
     "refuseNoCardIsShownOrPutAside": [],
@@ -170750,6 +172437,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "refuseNoUpdateIsSavingWorkNow": [],
     "refuseNoUpdateWasLetGo": [],
     "refuseNothingIsBeingFound": [],
+    "refuseOnlyOneFirstMate": [],
     "refuseRunbooksFolderOn": ["computer"],
     "refuseSecretsIsNotInThisBuild": [],
     "refuseSecretsTab": [],
@@ -171585,6 +173273,12 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsDevicesWorkRemovalUnfinished": ["device"],
     "settingsDevicesWorkStarting": ["device"],
     "settingsDevicesWorksOnce": ["left"],
+    "settingsFirstMatesLabel": [],
+    "settingsFirstMatesListedAsWork": ["name"],
+    "settingsFirstMatesRunsWork": [],
+    "settingsFirstMatesSay": [],
+    "settingsFirstMatesShow": [],
+    "settingsFirstMatesShowNamed": ["name"],
     "settingsFontApp": [],
     "settingsFontAppDescription": [],
     "settingsFontCode": [],
@@ -171614,6 +173308,11 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsForgeCancel": [],
     "settingsForgeChecking": [],
     "settingsForgeCodeExpired": [],
+    "settingsForgeCommitDefault": [],
+    "settingsForgeCommitEmail": [],
+    "settingsForgeCommitIdentitySummary": ["identity"],
+    "settingsForgeCommitSaveFailed": [],
+    "settingsForgeCommitUnreadable": [],
     "settingsForgeConnecting": [],
     "settingsForgeDeviceRole": [],
     "settingsForgeKeyDataCenterScopes": [],
@@ -171985,6 +173684,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsProjectsBatchHeldTitleRepairing": [],
     "settingsProjectsBatchHeldTitleRule": [],
     "settingsProjectsBatchHeldTitleSetting": [],
+    "settingsProjectsBatchHeldTitleStalled": [],
     "settingsProjectsBatchHeldWhoApprove": ["key"],
     "settingsProjectsBatchHeldWhoCard": ["key"],
     "settingsProjectsBatchHeldWhoFixing": ["key"],
@@ -171994,6 +173694,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsProjectsBatchHeldWhoPassedUnnamed": [],
     "settingsProjectsBatchHeldWhoRepairing": ["key"],
     "settingsProjectsBatchHeldWhoSentBack": ["key"],
+    "settingsProjectsBatchHeldWhoStalled": ["key"],
     "settingsProjectsBatchLatestReport": ["report"],
     "settingsProjectsBatchMemberRefused": ["key", "reason"],
     "settingsProjectsBatchNeedsChange": [],
@@ -173058,6 +174759,10 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "taskBrowserStoppedIdle": [],
     "taskBrowserStoppedQuit": [],
     "taskBrowserStoppedTaskClosed": [],
+    "taskFilesListen": [],
+    "taskFilesNone": [],
+    "taskFilesOpenPicture": ["alt"],
+    "taskFilesPlayRecording": ["caption"],
     "taskGroupBacklog": [],
     "taskGroupLanded": [],
     "taskGroupPutOffByYou": [],
@@ -173121,6 +174826,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "taskTabActivity": [],
     "taskTabCards": [],
     "taskTabCrewmate": [],
+    "taskTabFiles": [],
     "taskTabInfo": [],
     "taskTagsAddedByDecision": ["tags"],
     "taskTagsAddedByFirstMate": ["tags"],
@@ -173798,6 +175504,20 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return searchWords(commandProjectFocusClearWords());
       }
     },
+    // The top line's switcher between kept first mates (docs/view.md, "Several first mates").
+    "first-mates.open": {
+      get label() {
+        return commandFirstMatesOpen();
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "navigate",
+      keys: [{ key: "i", meta: true }],
+      get searchWords() {
+        return searchWords(commandFirstMatesOpenWords());
+      }
+    },
     // ⇧⌘[ as a Mac reports it while ⌘ is down (`[` with Shift), and as the
     // shifted character other input reports (`{` with Shift).
     "cards.previous": {
@@ -174167,6 +175887,19 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       keys: [],
       get searchWords() {
         return searchWords(commandCardsShowCardsWords());
+      }
+    },
+    "cards.show-files": {
+      get label() {
+        return commandCardsShowFiles();
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "navigate",
+      keys: [],
+      get searchWords() {
+        return searchWords(commandCardsShowFilesWords());
       }
     },
     "cards.show-activity": {
@@ -175960,6 +177693,10 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   object({
     files: array(object({ id: string(), savedAs: string(), folder: string().optional() })),
     batch: cardFilesSavedSchema.omit({ path: true }).nullable()
+  });
+  strictObject({
+    cardId: string().min(1).max(256),
+    fileId: string().min(1).max(128)
   });
   _enum(["opened", "revealed", "missing", "failed"]);
   function formatDurationShort(ms) {
@@ -183960,11 +185697,26 @@ ${FRAME_KEYBOARD_SCRIPT}
            * `own` marks that change's own crewmate, `fixing` a repair that
            * declared its change the hold's fix.
            */
-          repair: batchTaskSchema.extend({ own: boolean(), fixing: boolean() }).nullable(),
+          repair: batchTaskSchema.extend({
+            own: boolean(),
+            fixing: boolean(),
+            /**
+             * The open review, or repair assessment, of its task, read on the board for
+             * whether it moves the batch; absent from an older home.
+             */
+            review: batchTaskSchema.nullable().optional()
+          }).nullable(),
           /** It waits for its repair's fix after changes were sent back (`OpenBatch.awaits`). */
           awaitsFix: boolean(),
           /** Its repair declared that a rerun passed the failed checks at its version. */
           passed: boolean(),
+          /**
+           * The failed checks that declaration names (`OpenBatch.passed`);
+           * absent with none, and from an older home, which names none.
+           */
+          passedChecks: array(string()).optional(),
+          /** A declared fix joins it at the next pass (`awaitedJoins`); absent from an older home. */
+          fixJoins: boolean().optional(),
           /** The declared fix its checks run with before approval (`OpenBatch.trial`), until they fail. */
           checkingFix: batchTaskSchema.nullable()
         }).nullable(),
@@ -185131,6 +186883,15 @@ ${FRAME_KEYBOARD_SCRIPT}
     /** This kind also offers browser sign-in with a registered application. */
     browser: boolean().optional()
   }).strict();
+  const commitIdentitySchema = object({
+    name: string().trim().min(1).max(200).regex(/^[^<>\p{Cc}]+$/u).refine((name) => !/^[.,:;"']|[.,:;"']$/.test(name)),
+    email: string().trim().max(254).email()
+  }).strict();
+  const connectionIdentityViewSchema = union([
+    commitIdentitySchema,
+    literal("unreadable"),
+    _null()
+  ]);
   const forgeSignInViewSchema = object({
     /** The host name the sign-in is for, lower case ("github.com"). */
     host: string().min(1).max(253),
@@ -185139,6 +186900,8 @@ ${FRAME_KEYBOARD_SCRIPT}
     /** Who the host says the person is; null until it has answered once. */
     login: string().max(100).nullable(),
     state: forgeSignInStateSchema,
+    commitIdentity: connectionIdentityViewSchema.optional(),
+    identityRevision: string().length(64).optional(),
     /** How many of the person's projects live on this host. */
     projects: number().int().nonnegative(),
     /** When the sign-in was made. */
@@ -185279,6 +187042,8 @@ ${FRAME_KEYBOARD_SCRIPT}
         /** Who the host says it is signed in as; null until it has answered once. */
         login: string().max(100).nullable(),
         state: forgeSignInStateSchema,
+        commitIdentity: connectionIdentityViewSchema.optional(),
+        identityRevision: string().length(64).optional(),
         /** When the sign-in was made there. */
         since: number().int().nonnegative(),
         /** Made through that computer's own GitHub CLI, which it asks for each sign-in. */
@@ -185467,6 +187232,9 @@ ${FRAME_KEYBOARD_SCRIPT}
      */
     "inf:sign-ins:forge-browser": {
       request: tuple([forgeBrowserSignInSchema.extend({ signInId: signInIdSchema })])
+    },
+    "inf:sign-ins:commit-identity": {
+      request: tuple([forgeHostSchema, commitIdentitySchema.nullable(), string().length(64)])
     },
     /** Signs that computer out where a project lives: its sign-in there is deleted. */
     "inf:sign-ins:forge-out": {
@@ -188473,7 +190241,15 @@ ${FRAME_KEYBOARD_SCRIPT}
      * A phone (`ios`) joins as a `view` whichever link it used, so it is never
      * a computer that runs work (docs/devices.md, "Joining").
      */
-    system: deviceSystemSchema.optional()
+    system: deviceSystemSchema.optional(),
+    /**
+     * A computer that already hosts its own first mate, or runs work for
+     * another, joins as one that only controls, whatever the link was made for
+     * (docs/devices.md, "A computer that only controls"). An older home refuses
+     * the field as malformed before spending the link, and the computer then
+     * joins as before and sets no work up for it.
+     */
+    controls: literal(true).optional()
   });
   strictObject({
     deviceId: string().min(1).max(64),
@@ -189044,6 +190820,41 @@ ${FRAME_KEYBOARD_SCRIPT}
     storage: array(originStorageSchema),
     session: array(originStorageSchema).optional()
   });
+  const served = string().min(1).max(1024);
+  const sha256 = string().regex(/^[0-9a-f]{64}$/);
+  const taskCardDemoSchema = strictObject({
+    src: served,
+    kind: _enum(["mp4", "gif"]),
+    durationMs: number().int().positive(),
+    sha256,
+    /** The demo's figcaption; empty for none. */
+    caption: string().max(2e3),
+    /** The host marked the recording as keeping a sound track. */
+    sound: literal(true).optional()
+  });
+  const taskCardPictureSchema = strictObject({
+    src: served,
+    alt: string().max(2e3),
+    width: number().int().positive(),
+    height: number().int().positive(),
+    /** Verified content identity; absent on a picture kept before pictures carried one. */
+    sha256: sha256.optional(),
+    /** The recording this picture is the poster of. */
+    demo: taskCardDemoSchema.optional()
+  });
+  const taskCardSoundSchema = strictObject({
+    src: served,
+    caption: string().max(2e3),
+    durationMs: number().int().positive()
+  });
+  const taskCardHoldsShape = {
+    /** Its latest version's files for the captain, a merge card's from its saved story included. */
+    files: array(cardFileSchema).min(1).optional(),
+    /** Its latest version's pictures in body order, demo posters with their recording. */
+    pictures: array(taskCardPictureSchema).min(1).optional(),
+    /** Its latest version's sound clips in body order. */
+    sounds: array(taskCardSoundSchema).min(1).optional()
+  };
   const STARTED_BACKLOG_REASON = "Started · its work waits for your Start";
   const words = {
     backlog: "Backlog",
@@ -189881,7 +191692,12 @@ ${FRAME_KEYBOARD_SCRIPT}
     /** How a closed card ended (`pastCardEndingWords`); absent while it is open. */
     ending: string().optional(),
     /** When it ended, or when an open card was raised. */
-    at: number()
+    at: number(),
+    /**
+     * What its latest version holds for the task's Files tab (`./taskFiles`,
+     * `task-card-files`): absent from an older home, and on a card holding none.
+     */
+    ...taskCardHoldsShape
   });
   taskViewSchema.extend({
     cost: taskCostViewSchema.optional(),

@@ -55,6 +55,7 @@ import type { BoundTool } from "../session/tools";
 import type { TaskStopsAnswer, TaskStopsCommand } from "../tasks/taskStops";
 import type { AppToolAnswer, AppToolOpInput, BridgeToolSpec } from "./appToolCommands";
 import { appCommandForTool, appToolCommandSpec, isAppToolCommand } from "./appToolRegistry";
+import { type AppToolWordsMode, appToolWordsMode } from "./appToolWords";
 import { answerTaskAxiCommand } from "./cli";
 import type { FeedbackOpInput } from "./feedbackCommands";
 import type { FilesOpInput } from "./fileCommands";
@@ -252,6 +253,8 @@ type Grant = {
   keyFile: string;
   digest: string;
   tools: TaskTools;
+  /** How served app-tool mentions render for this task's command processes, captured when granted. */
+  appToolWords: AppToolWordsMode;
   /**
    * An operation that ran past its shell's limit, kept for the task's next
    * command of the same tool: a browser's answer never reaches an
@@ -407,11 +410,19 @@ export class AxiChannel {
       const key = randomBytes(32).toString("hex");
       const keyFile = join(this.dir, `${randomBytes(9).toString("hex")}.key`);
       writeFileSync(keyFile, `${KEY_HEADER}: ${key}\n`, { mode: 0o600, flag: "wx" });
-      grant = { taskId, keyFile, digest: digestOf(key), tools, parked: new Map() };
+      grant = {
+        taskId,
+        keyFile,
+        digest: digestOf(key),
+        tools,
+        appToolWords: appToolWordsMode(),
+        parked: new Map(),
+      };
       this.grants.set(taskId, grant);
       this.byDigest.set(grant.digest, grant);
     } else {
       grant.tools = tools;
+      grant.appToolWords = appToolWordsMode();
     }
     const bash =
       (this.options.platform ?? hostPlatform()) === "win32"
@@ -501,7 +512,14 @@ export class AxiChannel {
     }
     answer(
       await this.run(
-        { taskId: "person:captain", keyFile: "", digest: "", tools, parked: new Map() },
+        {
+          taskId: "person:captain",
+          keyFile: "",
+          digest: "",
+          tools,
+          appToolWords: "tools",
+          parked: new Map(),
+        },
         {
           tool,
           argv: form.getAll("arg"),
@@ -712,6 +730,7 @@ export class AxiChannel {
         cwd: command.cwd,
         version: this.options.version,
         ...(command.toolSpecs ? { toolSpecs: command.toolSpecs } : {}),
+        appToolWords: grant.appToolWords,
       });
     });
   }

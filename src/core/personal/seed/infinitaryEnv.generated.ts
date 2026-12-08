@@ -580,11 +580,22 @@ declare module "@infinitary/contracts" {
        * The task repairing its hold: the one recorded as its repair, or a held batch of one's own
        * change (\`own\`); \`fixing\` when it declared it the hold's fix. Null with neither, or unheld.
        */
-      repair: (PanelBatchTask & { own: boolean; fixing: boolean }) | null;
+      repair:
+        | (PanelBatchTask & {
+            own: boolean;
+            fixing: boolean;
+            /** The open review, or repair assessment, of its task; absent from an older home. */
+            review?: PanelBatchTask | null;
+          })
+        | null;
       /** It waits for its repair's fix after changes were sent back. */
       awaitsFix: boolean;
       /** Its repair declared that a rerun passed the failed checks at its version. */
       passed: boolean;
+      /** The failed checks that declaration names; absent with none, or from an older home. */
+      passedChecks?: string[];
+      /** A declared fix joins it at the next pass; absent from an older home. */
+      fixJoins?: boolean;
       checkingFix: PanelBatchTask | null; // the declared fix its checks run with before approval
     } | null;
     /** The changes left out: why, the change ahead each clashes with, and what says its next step. */

@@ -7,6 +7,7 @@ import { changePageUrl } from "@shared/forgeKinds";
 import { fixedHoldWords, overridePasses } from "@shared/holds";
 import type { AbsentChecksDeclaration, MergeReview } from "@shared/mergeReview";
 import { NEVER_SENT_AGAIN } from "@shared/writeAsk";
+import { appTool } from "../axi/appToolWords";
 import {
   type Forge,
   ForgeBaseMoved,
@@ -59,8 +60,9 @@ import { mergesInOwnBatch, taskContributesUpstream } from "./workShape";
  * it becomes the task's current change, and the card that merges it says
  * whether the task closes.
  */
-const SELECTED_CHANGE_WORDS =
-  "It is now this task's current change: check_change reads it until you name another or open_change opens one. Your merge card merges it, with after saying whether the task continues or closes. A saved-story card gives presentation and omits review, because this is the current change; otherwise name this review in the merge effect.";
+function selectedChangeWords(): string {
+  return `It is now this task's current change: ${appTool("check_change")} reads it until you name another or ${appTool("open_change")} opens one. Your merge card merges it, with after saying whether the task continues or closes. A saved-story card gives presentation and omits review, because this is the current change; otherwise name this review in the merge effect.`;
+}
 
 type Reread =
   | { ok: true; forge: Forge; pull: ForgePull }
@@ -143,10 +145,10 @@ export class MergeReviews {
     return [
       checks.text,
       `Merge review ${review.id} for ${changeNumberLabel(forge.kind, number)} at ${pull.headSha} into ${pull.base} on ${where}.`,
-      SELECTED_CHANGE_WORDS,
+      selectedChangeWords(),
       ...(isForkReview(review)
         ? [
-            "This change comes from a contributor's fork. Read its code before running it. Check out the reviewed commit unchanged, then prepare_change and open_change with presentation to publish the crew's story in a comment and the merged commit, keeping the contributor's description.",
+            `This change comes from a contributor's fork. Read its code before running it. Check out the reviewed commit unchanged, then ${appTool("prepare_change")} and ${appTool("open_change")} with presentation to publish the crew's story in a comment and the merged commit, keeping the contributor's description.`,
             "Offer this contributor change with asks_first on its merge effect: the captain's click authorizes merging this version. A later push needs a new review and a new click.",
             batch
               ? // i18n-exempt: served to the reviewing crewmate, never shown to a person
@@ -156,7 +158,7 @@ export class MergeReviews {
             ...(pull.maintainerCanModify
               ? [
                   // i18n-exempt: served to the reviewing crewmate, never shown to a person
-                  `The contributor allows maintainer edits, so the crew may push to their branch, ${branch} in ${pull.headRepo}. Bring it up to date there only with an update that leaves the reviewed behavior unchanged, follow the project's own method for outside pull requests, and review the update's difference again with check_change pull before its merge card. After the captain's click, declare such an update with conflictRepair. Anything else goes back to the contributor.`,
+                  `The contributor allows maintainer edits, so the crew may push to their branch, ${branch} in ${pull.headRepo}. Bring it up to date there only with an update that leaves the reviewed behavior unchanged, follow the project's own method for outside pull requests, and review the update's difference again with ${appTool("check_change")} pull before its merge card. After the captain's click, declare such an update with conflictRepair. Anything else goes back to the contributor.`,
                 ]
               : []),
           ]
@@ -895,8 +897,8 @@ export class MergeReviews {
           guard && fresh.stop === "moved"
             ? isForkReview(review)
               ? // i18n-exempt: served to the crewmate as check_change's answer
-                `Cannot merge: the pull request moved past the approved version. If the crew brought it up to date on the contributor's branch, declare that update with check_change conflictRepair; the captain's approval is kept. A contributor's own later version needs a new review and a new click.`
-              : `Cannot merge: the pull request moved past the approved version. Declare its repair with check_change conflictRepair; the captain's approval is kept.`
+                `Cannot merge: the pull request moved past the approved version. If the crew brought it up to date on the contributor's branch, declare that update with ${appTool("check_change")} conflictRepair; the captain's approval is kept. A contributor's own later version needs a new review and a new click.`
+              : `Cannot merge: the pull request moved past the approved version. Declare its repair with ${appTool("check_change")} conflictRepair; the captain's approval is kept.`
             : `Cannot merge: ${fresh.text}`,
         ...(fresh.stop ? { stop: fresh.stop } : {}),
         ...(fresh.stop === "checks" ? { notGreen: true } : {}),

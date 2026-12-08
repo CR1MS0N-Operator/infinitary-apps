@@ -265,6 +265,8 @@ describe("a held batch's early run with its declared fix", () => {
   it("leaves the batch held, merging nothing, once the fix's task closed", async () => {
     const { home, held } = await heldWithFix();
     await confirm(home, FIX);
+    home.host.report([passed("build"), running("unit-tests")]);
+    await home.pass();
     home.host.report([passed("build"), passed("unit-tests")]);
     home.host.ready("clean");
     home.closedTasks.add(FIX.taskId);
@@ -272,6 +274,12 @@ describe("a held batch's early run with its declared fix", () => {
     await home.pass();
 
     expect(home.host.merges).toEqual([]);
+    // Its checks are still read (INF-9564 part 2: "a check still runs" holds only while one
+    // does): the run's last check finished after the fix's task closed.
+    expect(home.batches.checksReading(REPO)).toMatchObject({
+      head: repairTrialOf(home.record())?.head,
+      running: 0,
+    });
     expect(home.open()).toMatchObject({ head: held.head, hold: { head: held.head } });
     expect(home.members()).toEqual(["t-parser", "t-export"]);
   });

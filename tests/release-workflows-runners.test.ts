@@ -818,9 +818,8 @@ it("sends every Linux job to LINUX_RUNNER, and hosted Ubuntu when it is unset, u
 });
 
 /**
- * INF-5159: a journey whose far computer is this one needs an SSH server and
- * an x64 chip there, and a compute Mac's arm64 Linux guest has neither, so
- * its tests skipped there and the untagged-skip step failed the request. A
+ * INF-5159: a journey whose far computer is this one needs an SSH server
+ * there, which a compute Mac's arm64 Linux guest lacks, so its tests skipped there and the untagged-skip step failed the request. A
  * journey request's Linux part that holds one keeps LINUX_RUNNER's places
  * while LINUX_QUEUES sends the journeys kind to the queue that overflows to
  * those guests; every other part still takes that queue (docs/testing.md,

@@ -13,6 +13,7 @@ import type {
 import type { ComputerReach } from "@shared/devices";
 import type { KnownForgeHost } from "@shared/forge";
 import type {
+  CommitIdentity,
   ForgeBrowserSignIn,
   ForgeCliSignInResult,
   ForgeKeySignIn,
@@ -133,6 +134,11 @@ export type ComputerForgesSide = {
   signInKey: (input: ForgeKeySignIn) => Promise<ForgeKeySignInResult>;
   signInCli: (address: string) => Promise<ForgeCliSignInResult>;
   cancel: () => Promise<void> | void;
+  setCommitIdentity: (
+    host: string,
+    identity: CommitIdentity | null,
+    revision: string,
+  ) => Promise<void> | void;
   signOut: (host: string) => Promise<void> | void;
 };
 

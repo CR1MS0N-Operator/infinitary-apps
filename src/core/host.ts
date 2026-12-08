@@ -67,8 +67,18 @@ export type HostNotifications = {
   supported: () => boolean;
   /** True while a host window has focus - focused means stay quiet. */
   focused: () => boolean;
-  /** Shows one; a click opens the window with `cardId`'s card in front. */
-  show: (notification: { title: string; body: string; cardId?: string }) => void;
+  /**
+   * Shows one; a click opens the window with `cardId`'s card in front. A
+   * click runs `opening` first, which answers true when the windows start
+   * over, as they do for a switch to another first mate: each takes the card
+   * as it starts (docs/view.md, "Several first mates").
+   */
+  show: (notification: {
+    title: string;
+    body: string;
+    cardId?: string;
+    opening?: () => Promise<boolean>;
+  }) => void;
 };
 
 /** Login item and dock: presence the shell owns and the core only toggles. */

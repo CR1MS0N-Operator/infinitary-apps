@@ -1008,6 +1008,7 @@ var PhoneSettingsWords = (function(exports) {
   const integer = /^-?\d+$/;
   const number$1 = /^-?\d+(?:\.\d+)?$/;
   const boolean$1 = /^(?:true|false)$/i;
+  const _null$2 = /^null$/i;
   const lowercase = /^[^A-Z]*$/;
   const uppercase = /^[^a-z]*$/;
   const $ZodCheck = /* @__PURE__ */ $constructor("$ZodCheck", (inst, def) => {
@@ -1935,6 +1936,23 @@ ${content.join("\n")}
         return payload;
       payload.issues.push({
         expected: "boolean",
+        code: "invalid_type",
+        input,
+        inst
+      });
+      return payload;
+    };
+  });
+  const $ZodNull = /* @__PURE__ */ $constructor("$ZodNull", (inst, def) => {
+    $ZodType.init(inst, def);
+    inst._zod.pattern = _null$2;
+    inst._zod.values = /* @__PURE__ */ new Set([null]);
+    inst._zod.parse = (payload, _ctx) => {
+      const input = payload.value;
+      if (input === null)
+        return payload;
+      payload.issues.push({
+        expected: "null",
         code: "invalid_type",
         input,
         inst
@@ -3907,6 +3925,13 @@ ${content.join("\n")}
     });
   }
   // @__NO_SIDE_EFFECTS__
+  function _null$1(Class, params) {
+    return new Class({
+      type: "null",
+      ...normalizeParams(params)
+    });
+  }
+  // @__NO_SIDE_EFFECTS__
   function _unknown(Class) {
     return new Class({
       type: "unknown"
@@ -4831,6 +4856,15 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   };
   const booleanProcessor = (_schema, _ctx, json, _params) => {
     json.type = "boolean";
+  };
+  const nullProcessor = (_schema, ctx, json, _params) => {
+    if (ctx.target === "openapi-3.0") {
+      json.type = "string";
+      json.nullable = true;
+      json.enum = [null];
+    } else {
+      json.type = "null";
+    }
   };
   const neverProcessor = (_schema, _ctx, json, _params) => {
     json.not = {};
@@ -5814,6 +5848,14 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   });
   function boolean(params) {
     return /* @__PURE__ */ _boolean(ZodBoolean, params);
+  }
+  const ZodNull = /* @__PURE__ */ $constructor("ZodNull", (inst, def) => {
+    $ZodNull.init(inst, def);
+    ZodType.init(inst, def);
+    inst._zod.processJSONSchema = (ctx, json, params) => nullProcessor(inst, ctx, json);
+  });
+  function _null(params) {
+    return /* @__PURE__ */ _null$1(ZodNull, params);
   }
   const ZodUnknown = /* @__PURE__ */ $constructor("ZodUnknown", (inst, def) => {
     $ZodUnknown.init(inst, def);
@@ -17755,11 +17797,26 @@ ${events}` : prompt;
            * `own` marks that change's own crewmate, `fixing` a repair that
            * declared its change the hold's fix.
            */
-          repair: batchTaskSchema.extend({ own: boolean(), fixing: boolean() }).nullable(),
+          repair: batchTaskSchema.extend({
+            own: boolean(),
+            fixing: boolean(),
+            /**
+             * The open review, or repair assessment, of its task, read on the board for
+             * whether it moves the batch; absent from an older home.
+             */
+            review: batchTaskSchema.nullable().optional()
+          }).nullable(),
           /** It waits for its repair's fix after changes were sent back (`OpenBatch.awaits`). */
           awaitsFix: boolean(),
           /** Its repair declared that a rerun passed the failed checks at its version. */
           passed: boolean(),
+          /**
+           * The failed checks that declaration names (`OpenBatch.passed`);
+           * absent with none, and from an older home, which names none.
+           */
+          passedChecks: array(string()).optional(),
+          /** A declared fix joins it at the next pass (`awaitedJoins`); absent from an older home. */
+          fixJoins: boolean().optional(),
           /** The declared fix its checks run with before approval (`OpenBatch.trial`), until they fail. */
           checkingFix: batchTaskSchema.nullable()
         }).nullable(),
@@ -19486,6 +19543,15 @@ ${events}` : prompt;
     /** This kind also offers browser sign-in with a registered application. */
     browser: boolean().optional()
   }).strict();
+  const commitIdentitySchema = object({
+    name: string().trim().min(1).max(200).regex(/^[^<>\p{Cc}]+$/u).refine((name) => !/^[.,:;"']|[.,:;"']$/.test(name)),
+    email: string().trim().max(254).email()
+  }).strict();
+  const connectionIdentityViewSchema = union([
+    commitIdentitySchema,
+    literal("unreadable"),
+    _null()
+  ]);
   const forgeSignInViewSchema = object({
     /** The host name the sign-in is for, lower case ("github.com"). */
     host: string().min(1).max(253),
@@ -19494,6 +19560,8 @@ ${events}` : prompt;
     /** Who the host says the person is; null until it has answered once. */
     login: string().max(100).nullable(),
     state: forgeSignInStateSchema,
+    commitIdentity: connectionIdentityViewSchema.optional(),
+    identityRevision: string().length(64).optional(),
     /** How many of the person's projects live on this host. */
     projects: number().int().nonnegative(),
     /** When the sign-in was made. */
@@ -19634,6 +19702,8 @@ ${events}` : prompt;
         /** Who the host says it is signed in as; null until it has answered once. */
         login: string().max(100).nullable(),
         state: forgeSignInStateSchema,
+        commitIdentity: connectionIdentityViewSchema.optional(),
+        identityRevision: string().length(64).optional(),
         /** When the sign-in was made there. */
         since: number().int().nonnegative(),
         /** Made through that computer's own GitHub CLI, which it asks for each sign-in. */
@@ -19822,6 +19892,9 @@ ${events}` : prompt;
      */
     "inf:sign-ins:forge-browser": {
       request: tuple([forgeBrowserSignInSchema.extend({ signInId: signInIdSchema })])
+    },
+    "inf:sign-ins:commit-identity": {
+      request: tuple([forgeHostSchema, commitIdentitySchema.nullable(), string().length(64)])
     },
     /** Signs that computer out where a project lives: its sign-in there is deleted. */
     "inf:sign-ins:forge-out": {

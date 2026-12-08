@@ -1,5 +1,5 @@
 The app while it controls the first mate on another computer (captain's picks on FI3-681 and FI3-682, 2026-10-03): the same stage, cards, feed, Tasks and conversation, served by that computer.
-This computer runs no first mate of its own and keeps no record.
+This computer runs no first mate of its own and keeps no record, unless it keeps several first mates (below, "Several first mates").
 It signs in only to run work it is given, and those sign-ins are managed on the computer where the first mate lives (`SignInOnAMac.prompt.md`).
 The examples name the computer that holds the first mate "MacBook Pro"; the app always uses that computer's own name.
 ```jsx
@@ -52,6 +52,22 @@ The card's door, `Open browser`, and the record's `Open` show the task browser's
 This computer stops controlling it and running its work." over "Its unmerged work goes to MacBook Pro first." when it runs work, and "To control it again, make a new link there.", with a ghost "Stay" (focused) beside a danger "Leave".
 While MacBook Pro is out of reach the second line reads "MacBook Pro is out of reach, so it lists this computer until you remove it there."
 Leaving returns this app to its own first launch (`JoinAnotherMac.prompt.md`), and MacBook Pro's feed says "MacBook Air left." when it can.
+
+**Several first mates** (the captain's ask: "let's plan a similar functionality on desktop app", after the phone's).
+A desktop keeps several first mates and shows one at a time; every first mate shows with this computer's own look.
+With one kept, the top line is the one above.
+With more than one, the line is a button, the switcher: the line it would show, then a 12 px chevron at `--fg-2`, with no frame, a `--radius-s` hover wash and the focus ring.
+For this computer's own first mate the line reads an `ok` dot, "Your first mate on" at `--text-sm --fg-2` and this computer's name at `--text-base --fg-1` weight 500; for another, the Controlling line with its contact.
+Its name for a screen reader is "Switch first mate, showing MacBook Pro", and its tooltip "Switch first mate ⌘I".
+A press or ⌘I opens a `MenuPanel` in place, 4 px under the line and at least 240 px wide, named "Your first mates":
+- each first mate by its computer's name, the shown one checked, with a `--text-sm --fg-2` line under it: "Shown now", "On this computer" for this computer's own, "Answers now", "Not answering from here", or "Checking…" while the check runs;
+- a separator, then "Add another first mate" and "Manage first mates", which open Settings → Devices at its first mates, Add another first mate's chips focused for the first.
+
+Focus lands on the shown one; the arrows walk the items, Return or Space picks, and Escape closes the menu and returns focus to the line.
+Picking another starts the window over on it, as joining does; picking the shown one only closes the menu.
+Command search lists each as "Show your first mate on MacBook Pro" under the group "First mates", the shown one marked off with "It is shown now".
+While another first mate is shown, this computer's own first mate's new cards are notifications, with the window in front too, and a click shows it and opens the card.
+The window never switches by itself.
 
 **Live, catching up or out of reach.**
 The top line says how fresh what this window shows is.

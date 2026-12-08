@@ -54,6 +54,7 @@ const isolatedUnit = [
   // Stands in for a failing disk by mocking node:fs and ./identity, which a
   // shared worker may already hold through another file's import.
   "src/core/devices/joinedHome.test.ts",
+  "src/core/devices/firstMates.test.ts",
   "tests/classifier-clock.test.ts",
   "src/core/secrets/journalDeletion.test.ts",
   "src/core/axi/cli.test.ts",
@@ -198,6 +199,8 @@ const isolatedUnit = [
   "src/core/session/answerFiles.test.ts",
   // It loads the Claude SDK through the eval runner's Claude session factory.
   "tests/before-after-pictures-eval.test.ts",
+  // It loads the Claude SDK through claudeCrewmateTools, whose import sets an environment variable.
+  "tests/served-app-tool-words.test.ts",
   // It wraps node:fs's listing to remove an entry the way a running app does.
   "tests/e2e/savedText.test.ts",
   // Its node:fs/promises mock must reach FileReach, which fileRouter.test.ts loads unmocked.

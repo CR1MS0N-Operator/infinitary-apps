@@ -8,11 +8,11 @@ name: Batch checks
 # The batch's branch holds its changes, one commit each, so every job checks
 # out that version.
 #
-# When a Linux test group fails, its own confirm in the sweep reads that
-# failed job's log for the test files it names (scripts/batch-failures.mjs)
-# and runs those files three rounds on the same version once the test groups
-# ended, while the other checks run on (verify.yml's linux-tests-confirm;
-# INF-4382). Once the sweep, the critical path and the startup fixtures
+# When a Linux test group fails, its own confirm in the sweep, which waits
+# for that group alone, reads the failed job's log for the test files it
+# names (scripts/batch-failures.mjs) and runs those files three rounds on the
+# same version at once, while the other groups and checks run on
+# (verify.yml's linux-tests-confirm; INF-4382). Once the sweep, the critical path and the startup fixtures
 # ended, the failures job reads their other failed jobs, and the later
 # confirm runs their files on the platform whose job failed (the captain's
 # pick on INF-3012, "A only: the confirm step").
@@ -385,7 +385,8 @@ jobs:
             await watch({github, context, core});
 
   # After failed code checks: every sweep job's own concurrency group
-  # (verify.yml's lanes and test groups, source-journeys.yml's journey groups)
+  # (verify.yml's lanes, test groups and their confirms, source-journeys.yml's
+  # journey groups)
   # and both Windows jobs' (windows.yml's build and check), entered with
   # cancel-in-progress, which cancels each job still queued or running. After a
   # confirm that failed again: only the Mac lanes and Windows jobs, so the
@@ -404,7 +405,7 @@ jobs:
         job: >-
           ${{ fromJSON(format('[{0}{1}]',
             '"verify-lane-mac","verify-lane-parallel","verify-lane-parallel-1","verify-lane-parallel-2","verify-lane-parallel-3","verify-lane-parallel-4","verify-lane-desktop-1","verify-lane-desktop-2","windows-build","windows-check"',
-            needs.watch.outputs.stop != 'confirm' && ',"verify-tests-Unit tests-1","verify-tests-Unit tests-2","verify-tests-Unit tests-3","verify-tests-Integration tests-1","verify-tests-Integration tests-2","verify-tests-Environment checks-1","verify-tests-Environment checks-2","verify-tests-Browser tests-1","journeys-full-source-parallel-1","journeys-full-source-parallel-2","journeys-full-source-parallel-3","journeys-full-source-parallel-4","journeys-full-source-parallel-5","journeys-full-source-parallel-6","journeys-full-source-desktop-1","journeys-full-source-desktop-2","journeys-full-source-desktop-3","journeys-full-source-desktop-4","journeys-full-source-desktop-5","journeys-full-source-desktop-6"' || ''
+            needs.watch.outputs.stop != 'confirm' && ',"verify-tests-Unit tests-1","verify-tests-Unit tests-2","verify-tests-Unit tests-3","verify-tests-Integration tests-1","verify-tests-Integration tests-2","verify-tests-Environment checks-1","verify-tests-Environment checks-2","verify-tests-Browser tests-1","verify-confirm-0","verify-confirm-1","verify-confirm-2","verify-confirm-3","verify-confirm-4","verify-confirm-5","verify-confirm-6","verify-confirm-7","journeys-full-source-parallel-1","journeys-full-source-parallel-2","journeys-full-source-parallel-3","journeys-full-source-parallel-4","journeys-full-source-parallel-5","journeys-full-source-parallel-6","journeys-full-source-desktop-1","journeys-full-source-desktop-2","journeys-full-source-desktop-3","journeys-full-source-desktop-4","journeys-full-source-desktop-5","journeys-full-source-desktop-6"' || ''
           )) }}
     concurrency:
       group: ${{ format('batch-stop-{0}-{1}-{2}', github.run_id, github.run_attempt, matrix.job) }}

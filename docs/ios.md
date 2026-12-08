@@ -737,7 +737,7 @@ Task moves (`moves`) are not offered to a panel on the phone yet, so its page re
 ## Talk and tasks
 
 The message box keeps the conversation's last two rounds above its native multiline field, by the Mac's rules and in its Chat layout (`docs/composer.md`, "The last turn" and "The conversation"; INF-1517, INF-1771, INF-6337): the captain's words in a grey bubble on the right, each reply beside the first mate's mark on the left, the older round at half strength and only the newest while a card is up or the box stands at the top for Apple Pencil.
-A round is a message to the first mate, the captain's press of a card's own button, or a line typed under a card; the strip reads the newest two from the computer's paged conversation (`inf:conversation:thread`, limit 2) on reach, after each message or reply, and when the cards or a card's thread change, and takes each message's reply line from the last turn, which a live reply reaches first (`PhoneConversation.strip` in the kit, its test `PhoneConversationTests`).
+A round is a message to the first mate, the captain's press of a card's own button, or a line typed under a card; the strip reads the newest two from the computer's paged conversation (`inf:conversation:thread`, limit 2) on reach, after each message or reply, when the cards or a card's thread change, and when the phone's project focus moves, and takes each message's reply line from the last turn, which a live reply reaches first (`PhoneConversation.strip` in the kit, its test `PhoneConversationTests`).
 A computer from before the conversation refuses that read, and the strip then shows the last turn's two messages as before.
 A card round is one row drawn as the Mac's (INF-8555's plan): at the row's trailing edge the Mac's card mark with two lines, 14 points at the default text size and growing with the text, in the title's secondary colour and silent to VoiceOver, 6 points, the card's title, 8 points, then Chose “…” for a pressed button or the typed words, both in the filled bubble (INF-9586's plan) (`CardRoundRow`, `CardMark`).
 The row's first 24 points are the first mate's logo column and hold only its mark, so the card mark never stands where the logo does; the bubble keeps its words up to 55% of the row, the name takes the room left after the logo column and the gap, and each cuts on a whole word.
@@ -865,6 +865,7 @@ While a project is focused, a row under the top bar shows on every tab, under th
 The focus is saved on the phone for each kept computer, by its pin, and nothing is written to the computer; it holds before the board is read, so a relaunch opens on it, and lets go once its project gets no pill.
 Focused, Tasks lists only the project's tasks in every group, Pinned and Earlier included, the tag row reads that project's tags, Activity keeps only the lines about its tasks and the lines about no task, the crew scene lights it, and a panel that reads the board hears it as `view.focusedProjectId`.
 Home holds back the cards about other projects' tasks until the captain picks their project or All projects (piece 3, the captain's answer "cards: hold"; `docs/project-focus.md`, "On the phone"): they leave the row, the pager's count and the NEW count, nothing is written, and a card pointed at, from a notification's or the notice's tap, a Tasks row, a record's Cards row or a Conversation tile, comes forward with the focus kept until the focus changes.
+Once the board is read, the strip and the Conversation sheet read only the rounds about the focused project and those about no project, and the sheet's Waiting on you leaves out the cards Home holds back, as a Mac window does (`docs/project-focus.md`, "The conversation").
 The message box and a card's reply carry `focusedProjectId` while a project is focused and nothing at All projects; a reading-only phone sends its words alone.
 Notifications, the badge, the Mac's own focus and the computer groups are unchanged.
 
@@ -1218,7 +1219,8 @@ Nothing waits on the job, and no desktop release reads the tag: `scripts/resolve
 
 ## App Store releases
 
-The App Store step submits a version of the phone app that testers already had on TestFlight for Apple's review, and the version goes live as soon as Apple approves it, the first one too (the captain's pick on INF-7401).
+The App Store step submits a version of the phone app that Apple already confirmed on TestFlight for Apple's review, and the version goes live as soon as Apple approves it, the first one too (the captain's pick on INF-7401).
+It does not wait for TestFlight's Beta App Review, which Apple runs apart from App Review, but refuses a build that review rejected (the captain's pick on INF-9858).
 The app is free, in the Productivity category with Developer Tools second, on iPhone and iPad only.
 `.github/workflows/app-store.yml` runs the shared review-submission tool, `kunchenguid/app-review-submit`, pinned by commit, for release operations; the project holds its settings, words and pictures in `packaging/app-store/`:
 
@@ -1244,13 +1246,15 @@ It turns each picture through ImageIO (`scripts/app-store-opaque.swift`) into th
 
 ### A version's listing record
 
-A version reaches Apple only through its listing record, which merges first: the change that adds `manifests/<version>.json` is how the captain approves the version's words, pictures and build.
-The crewmate preparing it writes each language's What's New, commits, and runs the tool's `compute-manifest` on that clean commit with the version, the TestFlight build testers have had (`ios-release.yml`, "TestFlight releases"), `--release-type AFTER_APPROVAL`, `--first-release` for the first version or `--baseline-version` with the live one after, and the captain's approval words; it commits the record beside them.
+A version reaches Apple only through its listing record, which merges first: the change that adds `manifests/<version>.json` fixes the version's words, pictures and build.
+The captain's ask to submit a phone version is the only yes it needs (the captain's answer on INF-9858): no card asks for the What's New words or the record's merge, which merges on its own once its checks pass under the first mate's standing direction.
+The crewmate preparing it writes each language's What's New itself, commits, and runs the tool's `compute-manifest` on that clean commit with the version, the TestFlight build testers have had (`ios-release.yml`, "TestFlight releases"), `--release-type AFTER_APPROVAL`, `--first-release` for the first version or `--baseline-version` with the live one after, and the captain's ask as the approval words; it commits the record beside them.
 Every job of the step checks out the commit that last changed that record, so a later push to main changes nothing that goes to Apple, and refuses a record whose release type is not `AFTER_APPROVAL` (`node scripts/app-store.ts release`) before it opens the journal or reaches Apple.
 
 ### The step
 
-The step is dispatched from main with the version twice and one mode, and each dispatch asks the captain first:
+The step is dispatched from main with the version twice and one mode; once the record merges, the crewmate that prepared it dispatches verify, create-version, assemble and submit in that order, each after the last passed, with no further card, and stops only on a failure (a first version skips create-version).
+Its outcome note shows the What's New that went to Apple.
 
 1. **verify** checks the record against the listing and pictures, and the evidence, with no App Store Connect key.
 2. **create-version** creates the version in App Store Connect and writes its build, listing in every language, pictures and review notes; it never submits.
@@ -1272,7 +1276,7 @@ The Apple key reaches neither the evidence nor verify, which `tests/app-store.te
 
 Every mode but create-version needs fresh evidence, which `node scripts/app-store.ts evidence` gathers in the same job and the tool refuses after six hours:
 
-- **phone-check**: Apple confirmed the record's build on TestFlight, read as the desktop's phone order reads it (`testFlightBuilds` in `scripts/phone-order.ts`: the release run's availability job or a later status check passed, whatever the run's end); outside testers had it, which the external testing job of that run or a later status check says in its log: the line that starts with the build ends with the review state approved, ready for external testing or in external testing ("External testing" above), never a group name's words; and the first attempt of the `ios-release.yml` run that built it uploaded it and passed every dealt phone check job, whose logs show the sample part's pass on the iPhone and the iPad ended with 0.
+- **phone-check**: Apple confirmed the record's build on TestFlight, read as the desktop's phone order reads it (`testFlightBuilds` in `scripts/phone-order.ts`: the release run's availability job or a later status check passed, whatever the run's end); Beta App Review did not reject it, which the external testing job of that run or a later status check would end a log line with ("External testing" above), so a build still waiting for that review passes; and the first attempt of the `ios-release.yml` run that built it uploaded it and passed every dealt phone check job, whose logs show the sample part's pass on the iPhone and the iPad ended with 0.
   GitHub keeps job logs for the project's log retention, so an older build needs a new TestFlight build.
 - **listing-pages**: every page each listing names answers.
 - **pairing-video**: the help site's iPhone and iPad page embeds the video the review notes send reviewers to, `docs-site/public/videos/join-your-computer.mp4` (`docs/docs-site.md`, "Videos").

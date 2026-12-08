@@ -17,6 +17,7 @@ import type {
   OpenCardFileResult,
   PictureSaveSource,
   SavedCardFiles,
+  TaskFileRef,
 } from "./cardFiles";
 import type { CardNote } from "./cardNotes";
 import type {
@@ -70,8 +71,10 @@ import type {
 import type { DictationSettings } from "./dictation";
 import type { CrewCounts, FmEvent } from "./events";
 import type { FeedLine } from "./feed";
+import type { FirstMatesView } from "./firstMates";
 import type { CrewWord, FirstRunView } from "./firstRun";
 import type {
+  CommitIdentity,
   ForgeBrowserSignIn,
   ForgeChangesView,
   ForgeCliSignInResult,
@@ -669,8 +672,17 @@ export type FirstmateApi = {
     homeAt: (address: string, options?: HomeAtOptions) => Promise<HomeAtAnswer>;
     /** Cancel: the setup under way at that address stops at its next step. */
     cancelHomeAt: (address: string) => Promise<{ ok: true }>;
-    /** Stops controlling the other Mac and returns this app to its own first launch. */
+    /**
+     * Leaves the first mate the window shows and keeps every other
+     * (docs/view.md, "Several first mates"): the window shows the most
+     * recently shown other, else this computer's own, else its first launch.
+     */
     leave: () => Promise<{ ok: true }>;
+    /** The first mates this computer keeps; asking checks again whether each answers from here. */
+    firstMates: () => Promise<FirstMatesView>;
+    onFirstMates: (listener: (view: FirstMatesView) => void) => () => void;
+    /** Shows another kept first mate, or this computer's own (`own`); false while it cannot switch. */
+    showFirstMate: (id: string) => Promise<{ shown: boolean }>;
     /**
      * Takes over as the first mate's computer from the copy this Mac keeps,
      * once confirmed with Touch ID or the password (docs/devices.md, "Taking over").
@@ -785,6 +797,12 @@ export type FirstmateApi = {
     savedFiles: (cardId: string, fileIds: string[]) => Promise<SavedCardFiles>;
     /** Open a locally saved card file, or its Save all folder when fileId is null. */
     openSavedFile: (cardId: string, fileId: string | null) => Promise<OpenCardFileResult>;
+    /** Save all on a task's Files tab: every named file of its cards into one new Downloads folder named `name`. */
+    saveTaskFiles: (taskId: string, files: TaskFileRef[], name: string) => Promise<CardFilesSaved>;
+    /** The folder Save all made for exactly these files of the task, if this computer's window made one. */
+    savedTaskFiles: (taskId: string, files: TaskFileRef[]) => Promise<SavedCardFiles>;
+    /** Open the folder Save all made for the task's files. */
+    openTaskFolder: (taskId: string) => Promise<OpenCardFileResult>;
     /**
      * A proof log a merge card names, by its kept file name, for the log
      * reader: its kind and its text as base64 (docs/card-authoring.md "Proof
@@ -1255,6 +1273,12 @@ export type FirstmateApi = {
     signInWithKey: (input: ForgeKeySignIn, deviceId?: string) => Promise<ForgeKeySignInResult>;
     signInWithCli: (address: string, deviceId?: string) => Promise<ForgeCliSignInResult>;
     cancel: (deviceId?: string) => Promise<ForgesView>;
+    setCommitIdentity: (
+      host: string,
+      identity: CommitIdentity | null,
+      revision: string,
+      deviceId?: string,
+    ) => Promise<ForgesView>;
     signOut: (host: string, deviceId?: string) => Promise<ForgesView>;
     /** The person's open proposed changes there, newest first (the `forge.changes` read). */
     changes: () => Promise<ForgeChangesView>;

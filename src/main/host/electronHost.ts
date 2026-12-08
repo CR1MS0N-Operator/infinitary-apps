@@ -262,7 +262,7 @@ export function createElectronHost(options: ElectronHostOptions = {}): HostCapab
     notifications: {
       supported: () => !isolatedUserDataDir && Notification.isSupported(),
       focused: () => appWindows().some((win) => win.isFocused()),
-      show: ({ title, body, cardId }) => {
+      show: ({ title, body, cardId, opening }) => {
         const notification = new Notification({ title, body, silent: true });
         if (cardId) noteNoticedCard(cardId);
         // Held until it goes, the newest for each card: a notification the
@@ -273,16 +273,18 @@ export function createElectronHost(options: ElectronHostOptions = {}): HostCapab
           if (shownNotifications.get(held) === notification) shownNotifications.delete(held);
         };
         notification.on("close", letGo);
-        notification.on("click", () => {
+        notification.on("click", async () => {
           letGo();
           // The window takes the card when told, or when the click opened it.
           if (cardId) noteNotifiedCard(cardId);
+          // Windows that start over take the card as they start; a push would reach the old page.
+          const restarted = opening ? await opening().catch(() => false) : false;
           const win = frontWindows()[0];
           if (win) {
             if (win.isMinimized()) win.restore();
             win.show();
             win.focus();
-            if (cardId) win.webContents.send("inf:cards:notified", {});
+            if (cardId && !restarted) win.webContents.send("inf:cards:notified", {});
           } else {
             openWindow?.();
           }

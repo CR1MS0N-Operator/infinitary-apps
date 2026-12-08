@@ -79,7 +79,7 @@ export function laneFiles(lane: JourneyLane): string[] {
  * computer is this one on Linux (`FAR_LINUX_JOURNEYS`, tests/e2e/lanes.ts).
  * A full suite picks its groups inside the job, after its machine is chosen,
  * so only a fixed group lets source-journeys.yml mark that group's job to stay
- * off the arm64 guests, which have no SSH server and no x64 chip.
+ * off the arm64 guests, which have no SSH server.
  */
 export const FAR_LINUX_GROUP = 1;
 

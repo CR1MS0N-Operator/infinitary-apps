@@ -5,6 +5,7 @@ import { createServer } from "node:http";
 import { dirname, isAbsolute, join, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { z } from "zod";
+import { renderAppToolMentions } from "../../src/core/axi/appToolWords";
 import { hostEnv } from "../../src/core/hostEnv";
 import { RIGOR_SAFETY } from "../../src/core/prompts/validationResources";
 import { keepValidationEvidence } from "../../src/core/pi/validationEvidence";
@@ -109,12 +110,14 @@ export async function prepareCarefulRun(
     throw new Error("Use an absolute new output folder outside the working copy.");
   await mkdir(out, { recursive: false });
   // The Careful contract the care runbook's skill serves to a Careful builder (INF-1868, piece 5).
-  const careful = await readFile(
-    resolve(
-      dirname(fileURLToPath(import.meta.url)),
-      "../../resources/runbooks/care/skills/careful-change/SKILL.md",
+  const careful = renderAppToolMentions(
+    await readFile(
+      resolve(
+        dirname(fileURLToPath(import.meta.url)),
+        "../../resources/runbooks/care/skills/careful-change/SKILL.md",
+      ),
+      "utf8",
     ),
-    "utf8",
   );
   const instructions = `${RIGOR_SAFETY}\n\n${careful}`;
   const sheet = {

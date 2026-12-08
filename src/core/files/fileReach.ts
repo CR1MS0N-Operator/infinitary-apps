@@ -64,6 +64,7 @@ const APP_SECRET_PLACES = [
   "forges",
   "integrations",
   "devices",
+  "sign-in",
   "web-sign-ins",
   "task-channel",
   PHONE_DOOR_FOLDER,

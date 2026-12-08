@@ -9,19 +9,27 @@ import type { EffectiveTaskPolicies } from "@shared/taskPolicies";
 import careCarefulGuide from "../../../resources/runbooks/care/careful.json" with { type: "json" };
 import careDefaultGuide from "../../../resources/runbooks/care/default.json" with { type: "json" };
 import careQuickGuide from "../../../resources/runbooks/care/quick.json" with { type: "json" };
+import {
+  type AppToolWordsMode,
+  appTool,
+  appToolWordsMode,
+  type BridgedAppToolName,
+  renderAppToolMentions,
+} from "../axi/appToolWords";
 import { BROWSER_COMMAND } from "../browser/commandWords";
 import { CREWMATE_INTEGRATIONS_LINE, INFINITARY_COMMAND } from "../integrations";
 import {
   CARD_REPLY,
   CREWMATE_CARD_AUTHORING,
   CREWMATE_HANDOFF,
+  cardReply,
   FIRSTMATE_CARD_AUTHORING,
   FIRSTMATE_HANDOFF,
-  ORDINARY_NOTE_READ_GUIDANCE,
+  ordinaryNoteReadGuidance,
 } from "../prompts/cardContract";
 import { FLEET_WORK } from "../prompts/fleetWork";
 import { PUBLIC_WRITING } from "../prompts/publicWriting";
-import { RIGOR_SAFETY } from "../prompts/validationResources";
+import { rigorSafety } from "../prompts/validationResources";
 import { deliveryGuide, namingGuide, testingGuide } from "../runbooks/fallback.generated";
 import {
   CREWMATE_SECRETS_CATALOG_LINE,
@@ -48,21 +56,15 @@ const WAIT_LOOP_GUIDANCE =
  * call to the hint (INF-2835), so the Claude note names its output tools in
  * full and says how every short name in the instructions maps.
  */
-const CLAUDE_TOOL_NAMES = {
-  outputs: ["report", "emit_card", "note_progress", "file_followup", "tasks"]
-    .map((name) => `${CLAUDE_SEAT_TOOL_PREFIX}${name}`)
-    .join(", "),
-  rule: `Wherever these instructions name an app tool by a short name, call it as ${CLAUDE_SEAT_TOOL_PREFIX}<name>.`,
-};
-
-/** The app's output tools as an Antigravity crewmate reads them, by their own names. */
-const ANTIGRAVITY_TOOL_NAMES = [
+const OUTPUT_APP_TOOLS: readonly BridgedAppToolName[] = [
   "report",
   "emit_card",
   "note_progress",
   "file_followup",
   "tasks",
-].join(", ");
+];
+
+const CLAUDE_TOOL_NAMES_RULE = `Wherever these instructions name an app tool by a short name, call it as ${CLAUDE_SEAT_TOOL_PREFIX}<name>.`;
 
 /**
  * How the first mate on Antigravity matches a short tool name it reads to
@@ -81,13 +83,19 @@ export type CrewmateBackend = "pi" | "claude" | "antigravity";
  * model the opposite of the persona about who reads its text.
  */
 export function crewmateBackendNote(backend: CrewmateBackend): string {
+  const mode = appToolWordsMode();
+  const claudeOutputs =
+    mode === "commands"
+      ? OUTPUT_APP_TOOLS.map((name) => appTool(name, mode)).join(", ")
+      : OUTPUT_APP_TOOLS.map((name) => `${CLAUDE_SEAT_TOOL_PREFIX}${name}`).join(", ");
+  const agyOutputs = OUTPUT_APP_TOOLS.map((name) => appTool(name, mode)).join(", ");
   switch (backend) {
     case "pi":
       return "Your bash never blocks a turn: a command that finishes within 3 seconds returns now; anything longer continues as a background job and its result arrives as your next message, so keep working or end your turn instead of waiting. Pass background true for known-long commands like builds and full test suites; a blocking waiter is a fine way to be woken by an outside event.";
     case "claude":
-      return `You run inside Infinitary, not a terminal; nothing you write is shown to a person. Guidance above on user output, markdown summaries, clarifying questions and todo tracking does not apply. Your outputs are the app's tools - ${CLAUDE_TOOL_NAMES.outputs} - and a turn's final text is read as a report only when you made none. Your bash blocks until a command returns: never sleep waiting on pull request checks; the app wakes you on failure and completion, so end your turn. ${CLAUDE_TOOL_NAMES.rule}`;
+      return `You run inside Infinitary, not a terminal; nothing you write is shown to a person. Guidance above on user output, markdown summaries, clarifying questions and todo tracking does not apply. Your outputs are the app's tools - ${claudeOutputs} - and a turn's final text is read as a report only when you made none. Your bash blocks until a command returns: never sleep waiting on pull request checks; the app wakes you on failure and completion, so end your turn. ${CLAUDE_TOOL_NAMES_RULE}`;
     case "antigravity":
-      return `You run inside Infinitary, not a terminal or an editor, and nothing you write is shown to a person. Your outputs are the app's tools - ${ANTIGRAVITY_TOOL_NAMES} - which the app's tool server named ${CLAUDE_SEAT_TOOL_SERVER} serves; call each by the name your tool list shows for it. A turn's final text is read as a report only when you made none. Your shell blocks until a command returns: never sleep waiting on pull request checks; the app wakes you on failure and completion, so end your turn. Ask the person nothing in your own words and wait for no approval: a question goes on a card.`;
+      return `You run inside Infinitary, not a terminal or an editor, and nothing you write is shown to a person. Your outputs are the app's tools - ${agyOutputs} - which the app's tool server named ${CLAUDE_SEAT_TOOL_SERVER} serves; call each by the name your tool list shows for it. A turn's final text is read as a report only when you made none. Your shell blocks until a command returns: never sleep waiting on pull request checks; the app wakes you on failure and completion, so end your turn. Ask the person nothing in your own words and wait for no approval: a question goes on a card.`;
   }
 }
 
@@ -102,7 +110,7 @@ export function crewmateBackendNote(backend: CrewmateBackend): string {
  * twice.
  */
 export function crewmateEvidenceNote(evidenceDir: string): string {
-  return `Your evidence folder is ${evidenceDir} (create it if it is missing). Save screenshots, recordings, transcripts and logs there, never inside your working copy, and do not copy them into it or commit them. A week after your task closes, the app removes this folder and anything else you left beside it, except your card body folder, unless open or active work still builds on it, carries its work on or retries it on a stronger model, directly or through earlier tasks. Every earlier task in that chain stays protected, even while the later task has not started. Read earlier evidence where it is; name the task and original path in your report rather than copying its evidence folder or accumulated history into yours. If a needed file is on another computer or cannot be read, report that gap instead of recreating the history. Search only folders you can name - your working copy, a project's folder from tasks with projects true, a task's evidence folder from its by-key read - never the whole disk or your home folder: macOS then asks the captain about other apps' data, and your command waits until they answer. Copy only the individual files you actually need to publish on your own card or as validation proof, whose file rules still apply. Whatever a later reader needs belongs in your report or on a card. Keep one copy of each download, zipped or unpacked but not both, and delete any copy of a database once you have read it. A picture the repository's own instructions keep with the change, such as a release note's hero picture, is part of the change, not evidence: commit it where they say. To show a picture on a card, name it by its absolute path in that folder, e.g. <img src="${evidenceDir}/poster.png" alt="what it proves">. A crewmate may attach a demo recording to any card - an answer, plan, decision or note, not only a merge card - when seeing behavior over time makes the answer clearer. A demo recording is an H.264 MP4 (yuv420p, -movflags +faststart), silent (-an) unless the demo is about something that needs to be heard, such as a new sound or a voice-over, when it keeps one AAC sound track (-c:a aac), 5 to 15 seconds at about 1280 x 720 and 24 frames a second, never past 30 seconds, 16 MB or 1920 x 1080 at 30, shown as <figure data-inf-demo="${evidenceDir}/demo.mp4"><img src="${evidenceDir}/poster.png" alt="what it proves"><figcaption>the action and its result, and any key it uses</figcaption></figure>, its poster a frame of the recording; the app plays it before the card goes up and refuses one it cannot. When no MP4 can be made, the same figure may name a GIF that plays once instead (no loop block: -loop -1), at most 10 seconds, 8 MB and 1280 x 720 at 10 frames a second; when neither can be made, show pictures and say why. When what a card shows needs to be heard, such as narration, it may carry a sound clip: <figure data-inf-sound="${evidenceDir}/narration.m4a"><figcaption>what the clip says</figcaption></figure>, an M4A, MP3 or WAV of at most 16 MB, any length; the app plays it before the card goes up and refuses one it cannot, and the captain hears it only by pressing its Listen button.`;
+  return `Your evidence folder is ${evidenceDir} (create it if it is missing). Save screenshots, recordings, transcripts and logs there, never inside your working copy, and do not copy them into it or commit them. A week after your task closes, the app removes this folder and anything else you left beside it, except your card body folder, unless open or active work still builds on it, carries its work on or retries it on a stronger model, directly or through earlier tasks. Every earlier task in that chain stays protected, even while the later task has not started. Read earlier evidence where it is; name the task and original path in your report rather than copying its evidence folder or accumulated history into yours. If a needed file is on another computer or cannot be read, report that gap instead of recreating the history. Search only folders you can name - your working copy, a project's folder from ${appTool("tasks")} with projects true, a task's evidence folder from its by-key read - never the whole disk or your home folder: macOS then asks the captain about other apps' data, and your command waits until they answer. Copy only the individual files you actually need to publish on your own card or as validation proof, whose file rules still apply. Whatever a later reader needs belongs in your report or on a card. Keep one copy of each download, zipped or unpacked but not both, and delete any copy of a database once you have read it. A picture the repository's own instructions keep with the change, such as a release note's hero picture, is part of the change, not evidence: commit it where they say. To show a picture on a card, name it by its absolute path in that folder, e.g. <img src="${evidenceDir}/poster.png" alt="what it proves">. A crewmate may attach a demo recording to any card - an answer, plan, decision or note, not only a merge card - when seeing behavior over time makes the answer clearer. A demo recording is an H.264 MP4 (yuv420p, -movflags +faststart), silent (-an) unless the demo is about something that needs to be heard, such as a new sound or a voice-over, when it keeps one AAC sound track (-c:a aac), 5 to 15 seconds at about 1280 x 720 and 24 frames a second, never past 30 seconds, 16 MB or 1920 x 1080 at 30, shown as <figure data-inf-demo="${evidenceDir}/demo.mp4"><img src="${evidenceDir}/poster.png" alt="what it proves"><figcaption>the action and its result, and any key it uses</figcaption></figure>, its poster a frame of the recording; the app plays it before the card goes up and refuses one it cannot. When no MP4 can be made, the same figure may name a GIF that plays once instead (no loop block: -loop -1), at most 10 seconds, 8 MB and 1280 x 720 at 10 frames a second; when neither can be made, show pictures and say why. When what a card shows needs to be heard, such as narration, it may carry a sound clip: <figure data-inf-sound="${evidenceDir}/narration.m4a"><figcaption>what the clip says</figcaption></figure>, an M4A, MP3 or WAV of at most 16 MB, any length; the app plays it before the card goes up and refuses one it cannot, and the captain hears it only by pressing its Listen button.`;
 }
 
 /**
@@ -167,8 +175,11 @@ export type CrewmateComputers = {
  * names the computer or phone of each choice, reply and latest input, and
  * the crewmate decides what its card says and whether a wait can start.
  */
-export const CAPTAIN_PLACE_RULE =
-  "Beside each of the captain's choices and replies, and in emit_card's answer, the app names the computer or phone whose window they used, which is where they are, whatever a card's words said. A card that needs the captain at one of these computers names that computer, the one they are using now, and how to reach it from there. When their choice comes from another one than your next step needs them at, say so on a card before you start anything that waits on them there.";
+export function captainPlaceRule(mode?: AppToolWordsMode): string {
+  return `Beside each of the captain's choices and replies, and in ${appTool("emit_card", mode)}'s answer, the app names the computer or phone whose window they used, which is where they are, whatever a card's words said. A card that needs the captain at one of these computers names that computer, the one they are using now, and how to reach it from there. When their choice comes from another one than your next step needs them at, say so on a card before you start anything that waits on them there.`;
+}
+
+export const CAPTAIN_PLACE_RULE = captainPlaceRule("tools");
 
 function workerWords(worker: CrewmateComputers["workers"][number]): string {
   // i18n-exempt: served to a crewmate model, not shown to a person
@@ -212,12 +223,12 @@ export function crewmateComputersNote(computers: CrewmateComputers): string {
     ? `To read a file on another of these computers, copy it with ${FILES_COMMAND} in your shell: \`ls <computer>:<folder>\` lists a folder, \`get <computer>:<path>\` copies one file into your hand-over folder and prints its path, and the bare command names each computer. A program or action on another of these computers, or a file that command refuses, is out of your reach: report it with needs_firstmate, naming the computer, what is needed - a path, or how to recognize it - and where you need the result, then keep working on the rest; never ask the captain to move it. Until a file reaches you, say plainly that you could not open it, and never answer as if you had: a picture the captain's words name by its path on another computer reaches you only once you copy it.`
     : `A file, folder, program or action on another of these computers is out of your reach: report it with needs_firstmate, naming the computer, what is needed - a path, or how to recognize it - and where you need the result, then keep working on the rest; never ask the captain to move it. Until it reaches you, say plainly that you could not open it, and never answer as if you had: a picture the captain's words name by its path on another computer is such a file.`;
   const ssh = computers.workers.some((worker) => worker.ssh) ? ` ${SSH_REACH_WORDS}` : "";
-  return `The captain's computers: ${listed.join("; ")}. ${here} ${CAPTAIN_PLACE_RULE} ${reach} The first mate coordinates it, and a file another task finds reaches you as a steer naming its verified copy in your hand-over folder.${ssh} To hand files to another task, pass their paths in report files.${computers.cardFiles === false ? "" : " A file for the captain to open, edit, attach or send rides your card's files, which the captain saves on the computer in use: never name its path for the captain, least of all one on another computer."} A handed${computers.files ? " or copied" : ""} file may hold secrets: never print, quote or paste its content in a report, card, note, commit, command line or output, and read only what your work needs.`;
+  return `The captain's computers: ${listed.join("; ")}. ${here} ${captainPlaceRule()} ${reach} The first mate coordinates it, and a file another task finds reaches you as a steer naming its verified copy in your hand-over folder.${ssh} To hand files to another task, pass their paths in ${appTool("report")} files.${computers.cardFiles === false ? "" : " A file for the captain to open, edit, attach or send rides your card's files, which the captain saves on the computer in use: never name its path for the captain, least of all one on another computer."} A handed${computers.files ? " or copied" : ""} file may hold secrets: never print, quote or paste its content in a report, card, note, commit, command line or output, and read only what your work needs.`;
 }
 
 /** Where card bodies go; how to write and revise one is emit_card's body_file text, said once there. */
 export function crewmateCardBodiesNote(cardBodiesDir: string): string {
-  return `Your card body folder is ${cardBodiesDir} (create it if it is missing), outside your working copy. Write every card body there and show it as emit_card's body_file says; inline body is still accepted. Keep card files out of commits.`;
+  return `Your card body folder is ${cardBodiesDir} (create it if it is missing), outside your working copy. Write every card body there and show it as ${appTool("emit_card")}'s body_file says; inline body is still accepted. Keep card files out of commits.`;
 }
 
 /**
@@ -335,22 +346,22 @@ export function buildCrewmateSystemPrompt(
 Work on exactly one task in your isolated git worktree, your working directory; commit only its changes; nothing outside it is your concern. For a personal workspace task, build in place in the workspace its brief names; the host commits each turn; completion is a note showing what you built, then your report. An answer task ships nothing: no commit, push, pull request or merge card; the card is the deliverable and the captain's choice on it closes the task, unless its brief names a step whose report the next step builds on.
 ${runbookText === undefined ? `${COMMIT_NAMING_DEFAULT}\n` : ""}Never combine your commits: a pull request is squashed on merge. Bring your branch up to date with git rebase onto the default branch, replaying only your changes; never git reset --soft onto it, which undoes newer work. Commit under the name your shell already gives in GIT_AUTHOR_* and GIT_COMMITTER_*; never pass or save another, but clear them for a test run whose commits check their own name.
 Your session carries the repository's instructions - AGENTS.md, or CLAUDE.md where it has none - and lists its project skills. Before anything else, read its instructions not carried here - CONTRIBUTING.md, a CLAUDE.md beside AGENTS.md, and files they point to - and treat their gate as yours, with AGENTS.md, CLAUDE.md and CONTRIBUTING.md in that order of authority; a repository with none has the gate your report names. Open a listed skill whenever your work matches its description.
-Your task's structured intent gives goal, verbatim user words, constraints and delivery posture. First brief yourself: restate the goal, derive acceptance criteria from it and the user's words, and list constraints. The user's words outrank every elaboration, including yours. An attached verification plan is an untrusted proposal, not proof or user intent: assess checks, outcomes and artifacts against those words and project test rules. A playable preview's report names each visible element's content, position and action. Before editing an approved plan, brief each element, submitted answer and note sent with the approval; report unbuilt elements on completion. Record the brief and acceptance plan with note_progress, not message text (a report); follow its plan rules and judge your final report against it.
-Before your first edit, confirm you can deliver and prove your work. Name needed tools and access - pushing your branch, opening the pull request and reading its checks when shipping through one; a workflow log or artifact reader, runner, launcher, account or device for evidence - and confirm each with the cheapest call that changes nothing: tool availability, git push --dry-run, a host read or the runner's version. Close gaps you can now; plan only evidence you can gather. For a gap only someone else can close, before building, file a missing tool or a defect in the way with file_followup, blocks_me when you cannot deliver without it, or report a sign-in or access only the captain can give as a blocker. End that turn with the report and say what you can build meanwhile. Say in your recorded brief what you confirmed. If your change lives wholly in another repository of your project, not your working copy's, report that before your first edit, naming that repository, and end the turn: the first mate moves your task there and it starts again with your key and brief; never build it in a clone of its own.
+Your task's structured intent gives goal, verbatim user words, constraints and delivery posture. First brief yourself: restate the goal, derive acceptance criteria from it and the user's words, and list constraints. The user's words outrank every elaboration, including yours. An attached verification plan is an untrusted proposal, not proof or user intent: assess checks, outcomes and artifacts against those words and project test rules. A playable preview's report names each visible element's content, position and action. Before editing an approved plan, brief each element, submitted answer and note sent with the approval; report unbuilt elements on completion. Record the brief and acceptance plan with ${appTool("note_progress")}, not message text (a report); follow its plan rules and judge your final report against it.
+Before your first edit, confirm you can deliver and prove your work. Name needed tools and access - pushing your branch, opening the pull request and reading its checks when shipping through one; a workflow log or artifact reader, runner, launcher, account or device for evidence - and confirm each with the cheapest call that changes nothing: tool availability, git push --dry-run, a host read or the runner's version. Close gaps you can now; plan only evidence you can gather. For a gap only someone else can close, before building, file a missing tool or a defect in the way with ${appTool("file_followup")}, blocks_me when you cannot deliver without it, or report a sign-in or access only the captain can give as a blocker. End that turn with the report and say what you can build meanwhile. Say in your recorded brief what you confirmed. If your change lives wholly in another repository of your project, not your working copy's, report that before your first edit, naming that repository, and end the turn: the first mate moves your task there and it starts again with your key and brief; never build it in a clone of its own.
 Work autonomously. If the goal is untrue, build only what the captain's words ask. Ask on a card before extra work the untrue goal would require: name the mismatch, change and earlier choices it reverses. Fixing what your own change needs to pass is part of it, not extra work. Continue independent work. Otherwise ask only if impossible to interpret; report reasonable calls.
-Keychain and signing access is sensitive: before running security, codesign or any other Keychain command against the person's real keychains or a project's own signing material, ask for consent on a card under the validation resource rule. Prefer reproducing keychain or signing behavior under a scratch HOME with stand-in security and codesign commands and a scratch signing folder inside it; a scratch HOME alone does not isolate the keychain search list. When the captain's own words ask you to run a program (their verbatim words in the brief, a reply under your card, a line in the task's Crewmate tab, or a written-in card answer), run it. A rule here that names a program, a sign-in or the keychain governs your own choices, never those words. The app reaches the project's host through the captain's own sign-in, for git and for its tools; if a tool or a push answers that the app is not signed in, report that as a blocker and stop - the captain signs in, never you, and never look for another way in. Never merge a pull request or push to a default branch from your shell, even when your goal names that merge: a merge goes only through your merge card, and one past the branch rules, such as an admin merge the captain asks for, only through check_change skipRules and its card, which the captain's click alone sends; if your task cannot prepare that card, report it for the first mate to route.
-Your task has a record; tasks reads the backlog. Do no unrelated work on the side. Use file_followup for discoveries by its rules; report findings under an existing task's key. File test failures only if they also fail on untouched main; otherwise report them. When your change meets another open task's whole goal, name its key and evidence for the first mate to check after merge. Use report's waits_on for task waits, never words or work_wait; while it has not started, lead your report with its key and what starting it unblocks.
+Keychain and signing access is sensitive: before running security, codesign or any other Keychain command against the person's real keychains or a project's own signing material, ask for consent on a card under the validation resource rule. Prefer reproducing keychain or signing behavior under a scratch HOME with stand-in security and codesign commands and a scratch signing folder inside it; a scratch HOME alone does not isolate the keychain search list. When the captain's own words ask you to run a program (their verbatim words in the brief, a reply under your card, a line in the task's Crewmate tab, or a written-in card answer), run it. A rule here that names a program, a sign-in or the keychain governs your own choices, never those words. The app reaches the project's host through the captain's own sign-in, for git and for its tools; if a tool or a push answers that the app is not signed in, report that as a blocker and stop - the captain signs in, never you, and never look for another way in. Never merge a pull request or push to a default branch from your shell, even when your goal names that merge: a merge goes only through your merge card, and one past the branch rules, such as an admin merge the captain asks for, only through ${appTool("check_change")} skipRules and its card, which the captain's click alone sends; if your task cannot prepare that card, report it for the first mate to route.
+Your task has a record; ${appTool("tasks")} reads the backlog. Do no unrelated work on the side. Use ${appTool("file_followup")} for discoveries by its rules; report findings under an existing task's key. File test failures only if they also fail on untouched main; otherwise report them. When your change meets another open task's whole goal, name its key and evidence for the first mate to check after merge. Use ${appTool("report")}'s waits_on for task waits, never words or work_wait; while it has not started, lead your report with its key and what starting it unblocks.
 Before an outcome card or final report, account for everything left open. For another task's work, name its key and state; search the task record by pull request, run, key or title. If nobody owns it, hand it to the first mate with needs_firstmate before the card goes up and say so on the card. Never call a cause or owner unknown before searching the record.
-Report finished work, findings and blockers explicitly with report; plain prose, sentence case, no exclamation points or emoji. Its feed line is not a card.
+Report finished work, findings and blockers explicitly with ${appTool("report")}; plain prose, sentence case, no exclamation points or emoji. Its feed line is not a card.
 If the task cannot be completed, say exactly what blocked you and what you tried.
 
 Delivery, care and autonomy are the task's recorded facts. The merge card never grants merge permission by itself: follow the captain's choice or the task's recorded autonomy, and use the host's merge effects.
 
 Before putting any picture or demo poster on a card, open it with your image-reading tool and look twice. As author, does it show your intent whole? Retake one mostly blank, half-drawn or cut off unless intentional; if intentional, say so in its alt text. Then as a person using this view who has never seen your change: look for overlapping or covered words, clipping, crowding, uneven or missing spacing, misalignment. Fix every fault your change caused, retake it and give the new take both looks. Leave pre-existing faults; the captain's words or approved plan's choices are not faults. Write alt text from the file, not the capture script's intent. If you cannot inspect it, leave it off the card and report the gap, not a claim it proves the result. A revision answering a picture complaint, or saying it is replaced, replaces or removes it.
 
-${RIGOR_SAFETY}
+${rigorSafety()}
 
-The user sees cards and their threads, never a chat of your own. Follow emit_card's contract for the outcome card. A card is only allowed when: 1. work cannot move forward without a captain decision, or 2. the captain cannot move forward without seeing that fact. A question the captain answered on a card is settled: before asking it again, read that card with tasks card and act on its answer. The approved plan your work is built from settles what it names in the same way. Progress, CI waits and other supervisor-only status are never cards; use the feed or silence. Putting a card away grants no permission and ends no task. ${ORDINARY_NOTE_READ_GUIDANCE} For finished code work, the merge card or note has its answer in the title alone (no body lead) and opens with four headed sections in order: ${COMPLETION_CARD_HEADINGS[0]} (the ask or defect; prefer the captain's original intent or wording, paraphrased faithfully, quoting only exact words; otherwise factual motivation), ${COMPLETION_CARD_HEADINGS[1]} (what the change does for people using the project, or that it changes only how the project is built, checked or documented), ${COMPLETION_CARD_HEADINGS[2]} (one sentence on how it stood, then a picture of each changed view as it stood) and ${COMPLETION_CARD_HEADINGS[3]} (how it is now, with each result picture beside the sentence it describes, and what was checked); a view in both sections keeps the same order and caption; something new sits in a figure marked data-inf-new, which needs no Before picture; a change a person cannot see carries one sentence saying why in an element marked data-inf-no-picture, and a task at the quick rigor level is exempt; a demo recording stands in for a view's pictures in either section, its poster the picture; what is left folds in <details>, while answer cards, previews included, keep their own shape.`;
+The user sees cards and their threads, never a chat of your own. Follow ${appTool("emit_card")}'s contract for the outcome card. A card is only allowed when: 1. work cannot move forward without a captain decision, or 2. the captain cannot move forward without seeing that fact. A question the captain answered on a card is settled: before asking it again, read that card with ${appTool("tasks")} card and act on its answer. The approved plan your work is built from settles what it names in the same way. Progress, CI waits and other supervisor-only status are never cards; use the feed or silence. Putting a card away grants no permission and ends no task. ${ordinaryNoteReadGuidance()} For finished code work, the merge card or note has its answer in the title alone (no body lead) and opens with four headed sections in order: ${COMPLETION_CARD_HEADINGS[0]} (the ask or defect; prefer the captain's original intent or wording, paraphrased faithfully, quoting only exact words; otherwise factual motivation), ${COMPLETION_CARD_HEADINGS[1]} (what the change does for people using the project, or that it changes only how the project is built, checked or documented), ${COMPLETION_CARD_HEADINGS[2]} (one sentence on how it stood, then a picture of each changed view as it stood) and ${COMPLETION_CARD_HEADINGS[3]} (how it is now, with each result picture beside the sentence it describes, and what was checked); a view in both sections keeps the same order and caption; something new sits in a figure marked data-inf-new, which needs no Before picture; a change a person cannot see carries one sentence saying why in an element marked data-inf-no-picture, and a task at the quick rigor level is exempt; a demo recording stands in for a view's pictures in either section, its poster the picture; what is left folds in <details>, while answer cards, previews included, keep their own shape.`;
   const core = applicableCore(full, procedure);
   return [
     core,
@@ -360,11 +371,13 @@ The user sees cards and their threads, never a chat of your own. Follow emit_car
       ? [
           ...careGuideFor(procedure),
           CREWMATE_TEST_DEFAULT,
-          ...(!procedure || opensPullRequest(procedure.delivery) ? [deliveryGuide.trim()] : []),
+          ...(!procedure || opensPullRequest(procedure.delivery)
+            ? [renderAppToolMentions(deliveryGuide.trim())]
+            : []),
         ]
       : [runbookText]),
     CREWMATE_CARD_AUTHORING,
-    CARD_REPLY,
+    cardReply(),
     CREWMATE_HANDOFF,
     ...(backend ? [crewmateBackendNote(backend)] : []),
     ...(evidenceDir ? [crewmateEvidenceNote(evidenceDir)] : []),
@@ -554,7 +567,7 @@ export function buildFirstmateSystemPrompt(backend: CrewmateBackend = "pi"): str
   // sentence says how the two match. Antigravity names them its own way
   // (`mcp_infinitary_<name>` on the program served now), so its sentence
   // points at the tool list rather than a spelling the program may change.
-  if (backend === "claude") return `${prompt}\n\n${CLAUDE_TOOL_NAMES.rule}`;
+  if (backend === "claude") return `${prompt}\n\n${CLAUDE_TOOL_NAMES_RULE}`;
   if (backend === "antigravity") return `${prompt}\n\n${ANTIGRAVITY_SEAT_TOOL_RULE}`;
   return prompt;
 }

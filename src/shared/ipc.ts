@@ -31,6 +31,7 @@ import {
 } from "./devices";
 import { dictationSettingsSchema } from "./dictation";
 import { fmEventSchema } from "./events";
+import { firstMatesViewSchema } from "./firstMates";
 import { forgesViewSchema } from "./forges";
 import { homeMoveProgressSchema } from "./homeMove";
 import { integrationsViewSchema } from "./integrations";
@@ -412,6 +413,8 @@ export const pushContract = {
   "inf:devices:sign-in": { payload: deviceSignInEventSchema, surface: "core" },
   // What this app is on its Mac, whole, after every change (docs/view.md).
   "inf:devices:this-mac": { payload: thisMacSchema, surface: "host" },
+  // The first mates this computer keeps, whole, after every change and check.
+  "inf:devices:first-mates": { payload: firstMatesViewSchema, surface: "host" },
   // A key this window heard for one of the shell's commands, by the command's id.
   "inf:keyboard:command": { payload: shellCommandSchema, surface: "host" },
   // A movement command's key for the frame holding focus, named by the

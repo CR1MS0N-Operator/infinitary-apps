@@ -347,7 +347,7 @@ export function PastCardColumn({
             onPicture as
               | ((
                   set: { index: number; pictures: FramePicture[] },
-                  opener: HTMLIFrameElement | null,
+                  opener: HTMLElement | null,
                 ) => void)
               | undefined
           }

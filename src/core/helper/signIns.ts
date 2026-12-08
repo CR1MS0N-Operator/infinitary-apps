@@ -241,6 +241,12 @@ export class SignInHost {
           this.forge(signInId, (step) => this.options.forges.startBrowser(input, step));
         return { ok: true };
       }
+      case "inf:sign-ins:commit-identity": {
+        const [host, identity, revision] =
+          request as SignInOrderRequest<"inf:sign-ins:commit-identity">;
+        this.options.forges.setCommitIdentity(host, identity, revision);
+        return { ok: true };
+      }
       case "inf:sign-ins:forge-out": {
         const [out] = request as SignInOrderRequest<"inf:sign-ins:forge-out">;
         // The rows it changed reach the home as its sign-ins, whole.

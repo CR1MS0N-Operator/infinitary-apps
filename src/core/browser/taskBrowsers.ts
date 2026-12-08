@@ -21,6 +21,7 @@ import {
   type TaskBrowserSize,
   type TaskBrowserStop,
 } from "@shared/taskBrowser";
+import { appTool } from "../axi/appToolWords";
 import type {
   HostBrowserPage,
   HostBrowserViewport,
@@ -639,7 +640,7 @@ export class TaskBrowsers {
     this.options.note?.(taskId, `withdrew its request for you to take over its browser at ${site}`);
     this.options.onChange?.(taskId);
     return {
-      text: `Withdrew your request: the browser is yours again at ${site}, with its pages, history and sign-ins as they were. Close your request card with close_card if it is still up, and run ${browserCommand("snapshot")} to read the page.`,
+      text: `Withdrew your request: the browser is yours again at ${site}, with its pages, history and sign-ins as they were. Close your request card with ${appTool("close_card")} if it is still up, and run ${browserCommand("snapshot")} to read the page.`,
     };
   }
 

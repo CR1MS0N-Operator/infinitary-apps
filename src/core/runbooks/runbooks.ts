@@ -12,7 +12,7 @@ import {
   writeFileSync,
 } from "node:fs";
 import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
-import { basename, dirname, join, relative, resolve, sep } from "node:path";
+import { basename, dirname, extname, join, relative, resolve, sep } from "node:path";
 import {
   crewSectionsOf,
   type NamingRule,
@@ -27,6 +27,7 @@ import {
   runbookPanelId,
   runbookPanelSlice,
 } from "../../shared/runbooks";
+import { renderAppToolMentions } from "../axi/appToolWords";
 import { skillFolders } from "../session/projectResources";
 import type { SettingsStore } from "../storage/settingsStore";
 import { type CardSectionDefinition, readCardSections } from "./cardSections";
@@ -393,7 +394,7 @@ export class Runbooks {
     return this.active(facts.project).flatMap((entry) =>
       crewSectionsOf(entry.manifest)
         .filter((section) => runbookMatches(section.when, facts))
-        .map((section) => this.read(entry, section.file)),
+        .map((section) => renderAppToolMentions(this.read(entry, section.file))),
     );
   }
   crew(facts: RunbookFacts): {
@@ -457,7 +458,7 @@ export class Runbooks {
       ...(manifest.projects ? { projects: manifest.projects } : {}),
       sections: crewSectionsOf(manifest).map((section) => ({
         ...(section.when ? { when: section.when } : {}),
-        text: this.read(entry, section.file),
+        text: renderAppToolMentions(this.read(entry, section.file)),
       })),
       skills: manifest.skills
         ? skillFolders([this.path(entry, manifest.skills)]).map(({ name }) => name)
@@ -615,7 +616,15 @@ function textFiles(root: string, prefix = ""): Record<string, string> {
     const stat = lstatSync(join(root, file));
     if (stat.isSymbolicLink()) throw new Error("A runbook cannot link outside its folder.");
     if (stat.isDirectory()) Object.assign(files, textFiles(root, file));
-    else if (stat.isFile()) files[file] = readFileSync(join(root, file)).toString("base64");
+    else if (stat.isFile()) {
+      const full = join(root, file);
+      if (extname(name).toLowerCase() === ".md") {
+        const rendered = renderAppToolMentions(readFileSync(full, "utf8"));
+        files[file] = Buffer.from(rendered, "utf8").toString("base64");
+      } else {
+        files[file] = readFileSync(full).toString("base64");
+      }
+    }
   }
   return files;
 }

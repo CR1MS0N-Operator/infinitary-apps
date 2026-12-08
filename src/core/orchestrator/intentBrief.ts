@@ -15,6 +15,7 @@ import {
   type WorkKind,
 } from "@shared/routingPolicy";
 import { RIGOR_WORDS } from "@shared/vocabulary";
+import { type AppToolWordsMode, appTool, appToolWordsMode } from "../axi/appToolWords";
 import { ANSWER_CARD_AUTHORING, ANSWER_HANDOFF, BASIS_HANDOFF } from "../prompts/cardContract";
 import { BRIEF_CARRIED_LEAD } from "../prompts/choiceCarried";
 import { RESULT_WORDS, resultText } from "../tasks/taskResult";
@@ -145,11 +146,16 @@ export const AFTER_MERGE_DELIVERY_RULE =
  * requests (docs/forge.md, "Batches of your own") the pushed branch is the
  * change, with no pull request of its own.
  */
-const DELIVERY_TEXT: Record<RepoDelivery, string> = {
-  "direct-pr": `direct-pr - finished work is pushed and opened as a pull request where the project lives (git push, then show_merge_card, or open_change where show_merge_card is not served). ${AFTER_MERGE_DELIVERY_RULE}`,
-  "queue-pr": `queue-pr - finished work is pushed to its branch where the project lives and its story confirmed (git push, then open_change), with no pull request of its own. The captain's merge click puts the approved version in line: the app combines the captain's approved changes into one batch pull request, one commit for each change, and merges it once its checks pass. ${AFTER_MERGE_DELIVERY_RULE}`,
-  "local-only": "local-only - work merges on a local branch and never leaves the machine",
-};
+function deliveryText(delivery: RepoDelivery): string {
+  switch (delivery) {
+    case "direct-pr":
+      return `direct-pr - finished work is pushed and opened as a pull request where the project lives (git push, then ${appTool("show_merge_card")}, or ${appTool("open_change")} where ${appTool("show_merge_card")} is not served). ${AFTER_MERGE_DELIVERY_RULE}`;
+    case "queue-pr":
+      return `queue-pr - finished work is pushed to its branch where the project lives and its story confirmed (git push, then ${appTool("open_change")}), with no pull request of its own. The captain's merge click puts the approved version in line: the app combines the captain's approved changes into one batch pull request, one commit for each change, and merges it once its checks pass. ${AFTER_MERGE_DELIVERY_RULE}`;
+    case "local-only":
+      return "local-only - work merges on a local branch and never leaves the machine";
+  }
+}
 
 /**
  * The personal workspace's additions (talk-to-personalize Step 4, report
@@ -259,7 +265,7 @@ export function renderIntentBrief(
     lines.push("");
   }
   if (delivery) {
-    lines.push(`Delivery: ${DELIVERY_TEXT[delivery]}.`);
+    lines.push(`Delivery: ${deliveryText(delivery)}.`);
     if (intent.deliveryNote) {
       lines.push(`Delivery note: ${intent.deliveryNote}`);
     }
@@ -302,11 +308,12 @@ function renderPersonalFacts(personal: PersonalBriefFacts): string[] {
       : "none yet";
   return [
     `${BUILD_IN_PLACE_OPENING}: this task carries no delivery posture and no rigor tier, because nothing here ships through a gate. What that means concretely:`,
-    `Workspace: ${personal.workspaceDir} - your working directory. There is no worktree, no branch, and no pull request: you edit these files in place. The app compiles what you save as you save it, apart from the captain's rails: they keep each panel as it was until place_panel puts your version there, and the host commits it with your report. Do not commit; the host commits at the end of each of your turns with your report as the message. Your completion is a factual note showing what you built, with no actions, then your report; there is nothing to merge, land, or discard.`,
-    "Your session carries the workspace's AGENTS.md and lists its skills under .claude/skills/. Read the skill your brief names. Open personal-panel before you write or change a panel. Before reporting a panel change, lint_panel checks it, place_panel puts it on the captain's rail, and capture_panel photographs it there.",
+    `Workspace: ${personal.workspaceDir} - your working directory. There is no worktree, no branch, and no pull request: you edit these files in place. The app compiles what you save as you save it, apart from the captain's rails: they keep each panel as it was until ${appTool("place_panel")} puts your version there, and the host commits it with your report. Do not commit; the host commits at the end of each of your turns with your report as the message. Your completion is a factual note showing what you built, with no actions, then your report; there is nothing to merge, land, or discard.`,
+    `Your session carries the workspace's AGENTS.md and lists its skills under .claude/skills/. Read the skill your brief names. Open personal-panel before you write or change a panel. Before reporting a panel change, ${appTool("lint_panel")} checks it, ${appTool("place_panel")} puts it on the captain's rail, and ${appTool("capture_panel")} photographs it there.`,
     ...(personal.ongoing
       ? [
-          "This task is ongoing: each turn is committed without closing the task or reporting routine progress to the first mate. Report needs_firstmate when coordination is needed, or finished true when the work ends.",
+          // i18n-exempt: served to the crewmate, never shown to a person
+          `This task is ongoing: each turn is committed without closing the task or reporting routine progress to the first mate. ${appToolWordsMode() === "tools" ? "Report" : appTool("report")} needs_firstmate when coordination is needed, or finished true when the work ends.`,
         ]
       : []),
     `Surfaces now: ${surfaces}. A change to one of these is an edit of that directory, not a new one.`,
@@ -413,7 +420,7 @@ export function renderFollowupBrief(
     "",
     // The provenance block already ended with a blank line, so the facts
     // need their own separator only when a Delivery line sits between.
-    ...(delivery ? [`Delivery: ${DELIVERY_TEXT[delivery]}.`] : []),
+    ...(delivery ? [`Delivery: ${deliveryText(delivery)}.`] : []),
     ...(personal ? [...(delivery ? [""] : []), ...renderPersonalFacts(personal)] : []),
   ].join("\n");
 }
@@ -444,7 +451,7 @@ export function withoutDeliveryLine(brief: string): string {
  */
 export function withDeliveryLine(brief: string, delivery: RepoDelivery | undefined): string {
   const rest = withoutDeliveryLine(brief);
-  return delivery ? `${rest.trimEnd()}\n\nDelivery: ${DELIVERY_TEXT[delivery]}.` : rest;
+  return delivery ? `${rest.trimEnd()}\n\nDelivery: ${deliveryText(delivery)}.` : rest;
 }
 
 /** What the app knows about the merge that filed an after-merge step, by the step's own and its siblings' names. */
@@ -557,7 +564,7 @@ export function renderOperationShapeSection(): string {
   return [
     "Operation shape: the effect is the deliverable. Make the effect named in the goal and check that it took. Commit nothing, push nothing, open no pull request, and stop and report if code must change.",
     "The captain's words authorize only the effects the goal names. Keychain and signing access, writes outside this task's own project, payments and browser handoffs still ask under their existing consent rules; anything beyond the named effects asks too.",
-    "Your own project's writes go at once. You have no pull request tools and no merge card; check_change records the diagnosis of a workflow run you read and reserves its rerun. Show what took effect on a factual note with no settle action, then report the result and its evidence; the first mate closes it done and finished from that evidence. A note stays until the captain presses its Got it, but that press is not proof of success.",
+    `Your own project's writes go at once. You have no pull request tools and no merge card; ${appTool("check_change")} records the diagnosis of a workflow run you read and reserves its rerun. Show what took effect on a factual note with no settle action, then report the result and its evidence; the first mate closes it done and finished from that evidence. A note stays until the captain presses its Got it, but that press is not proof of success.`,
     "Rigor: none - this task delivers an effect, not code through a gate.",
   ].join("\n");
 }
@@ -625,8 +632,11 @@ const ANSWER_CONTINUES_CARD =
  * never ends work. Other acknowledged work reaches settlement through a
  * typed `finished` report. The host reads the mark and flag, not prose.
  */
-export const ANSWER_MARK_WORDS =
-  "Mark the card that is your answer answering on each revision: when it is a note, the host draws Done, which closes this task as answered. The minimize corner only puts it away and ends nothing. When nothing is left for you otherwise, report with finished true - saying so in words does not close the task.";
+export function answerMarkWords(mode?: AppToolWordsMode): string {
+  return `Mark the card that is your answer answering on each revision: when it is a note, the host draws Done, which closes this task as answered. The minimize corner only puts it away and ends nothing. When nothing is left for you otherwise, ${appTool("report", mode)} with finished true - saying so in words does not close the task.`;
+}
+
+export const ANSWER_MARK_WORDS = answerMarkWords("tools");
 
 /**
  * The one section the brief carries about what an answer task's answer
@@ -646,7 +656,7 @@ export function renderAnswerShapeSection(internalStep = false, kind?: WorkKind):
   const shape = answerShape(internalStep);
   // An internal step's answer goes to the next step, not to a card.
   return isQuickAnswer({ kind, internal_step: internalStep })
-    ? `${shape} ${RETRIEVAL_BOUNDARY_WORDS}`
+    ? `${shape} ${retrievalBoundaryWords()}`
     : `${shape} ${PLAN_AND_PREVIEW_WORDS}`;
 }
 
@@ -708,32 +718,43 @@ export const QUICK_ANSWER_LINE_WORDS =
  * part B): INF-6947 and INF-6948, intake reviews sorted as lookups, each showed
  * a status card the captain had to click on to get the review the goal named.
  */
-export const QUICK_ANSWER_ACT_WORDS =
+function quickAnswerActWords(mode?: AppToolWordsMode): string {
   // i18n-exempt: served to the crewmate's model in its brief, stays English
-  "When the goal asks for something done rather than known - a comment or story published, something sent, merged, built or changed, or a merge card shown - that work is past this reach, even when the goal names it as the state it wants: show no card, and report with needs_firstmate what the goal asks done and what you read, and the first mate starts that work at once, as asked.";
-export const QUICK_ANSWER_STRAIGHT_DEEPER_WORDS =
-  "When these sources cannot give a meaningful answer to the question at all, show no card: report with needs_firstmate what you read, why it cannot answer, and the source the answer needs, and the first mate starts that research step at once, as if the captain had chosen " +
-  `${LOOK_DEEPER_LABEL}.`;
+  return `When the goal asks for something done rather than known - a comment or story published, something sent, merged, built or changed, or a merge card shown - that work is past this reach, even when the goal names it as the state it wants: show no card, and ${appTool("report", mode)} with needs_firstmate what the goal asks done and what you read, and the first mate starts that work at once, as asked.`;
+}
+export const QUICK_ANSWER_ACT_WORDS = quickAnswerActWords("tools");
+function quickAnswerStraightDeeperWords(mode?: AppToolWordsMode): string {
+  return (
+    `When these sources cannot give a meaningful answer to the question at all, show no card: ${appTool("report", mode)} with needs_firstmate what you read, why it cannot answer, and the source the answer needs, and the first mate starts that research step at once, as if the captain had chosen ` +
+    `${LOOK_DEEPER_LABEL}.`
+  );
+}
+export const QUICK_ANSWER_STRAIGHT_DEEPER_WORDS = quickAnswerStraightDeeperWords("tools");
 /**
  * A reply past the reach goes on to deeper work (INF-4573's direction A,
  * built by INF-4583): the audited quick crewmate answered eight replies with
  * one more line from the records each, and only the captain's own words
  * ever handed a thread on.
  */
-export const QUICK_ANSWER_REPLY_WORDS =
-  "When these sources hold a reply's answer, answer it in the card's thread, revising the card with any file it asks for in the card's files. When a reply asks for more than they hold - how to do something, what is usual, a source this reach does not cover, or an action - say in one sentence what the sources establish, close the card, and report with needs_firstmate the captain's words, what you read and what the answer needs; the first mate starts that work at once, as if the captain had asked. Never answer such a reply by restating the records.";
+function quickAnswerReplyWords(mode?: AppToolWordsMode): string {
+  return `When these sources hold a reply's answer, answer it in the card's thread, revising the card with any file it asks for in the card's files. When a reply asks for more than they hold - how to do something, what is usual, a source this reach does not cover, or an action - say in one sentence what the sources establish, close the card, and ${appTool("report", mode)} with needs_firstmate the captain's words, what you read and what the answer needs; the first mate starts that work at once, as if the captain had asked. Never answer such a reply by restating the records.`;
+}
+export const QUICK_ANSWER_REPLY_WORDS = quickAnswerReplyWords("tools");
 /** The captain's yes to one marked sentence from general knowledge, which the checked answer follows. */
 export const QUICK_ANSWER_GENERAL_KNOWLEDGE_WORDS =
   'That reply may add one sentence from general knowledge that begins "Not checked here:"; it never replaces the hand-off.';
-export const RETRIEVAL_BOUNDARY_WORDS = [
-  QUICK_ANSWER_REACH_WORDS,
-  QUICK_ANSWER_ACT_WORDS,
-  QUICK_ANSWER_FIRST_WORDS,
-  QUICK_ANSWER_LINE_WORDS,
-  QUICK_ANSWER_STRAIGHT_DEEPER_WORDS,
-  QUICK_ANSWER_REPLY_WORDS,
-  QUICK_ANSWER_GENERAL_KNOWLEDGE_WORDS,
-].join(" ");
+export function retrievalBoundaryWords(mode?: AppToolWordsMode): string {
+  return [
+    QUICK_ANSWER_REACH_WORDS,
+    quickAnswerActWords(mode),
+    QUICK_ANSWER_FIRST_WORDS,
+    QUICK_ANSWER_LINE_WORDS,
+    quickAnswerStraightDeeperWords(mode),
+    quickAnswerReplyWords(mode),
+    QUICK_ANSWER_GENERAL_KNOWLEDGE_WORDS,
+  ].join(" ");
+}
+export const RETRIEVAL_BOUNDARY_WORDS = retrievalBoundaryWords("tools");
 
 /** A reply under an answer card is the captain still working on their problem (INF-4573 direction A, part 3). */
 export const ANSWER_REPLY_WORDS =
@@ -766,7 +787,7 @@ function answerShape(internalStep: boolean): string {
     "When your findings warrant a concrete next move, identify it and put it in the card's actions with one recommended default; do not invent an action when the answer is a pure fact, which stays a note.",
     ANSWER_REPLY_WORDS,
     ANSWER_CONTINUES_CARD,
-    ANSWER_MARK_WORDS,
+    answerMarkWords(),
     "Your report stays the short factual account; the card is where the answer is shown.",
     "Your report is also the answer this task keeps, and work built on it starts from it: when the captain's replies change the answer, report it again in full - the final agreed version, with their tweaks and anything decided on the card - before they choose.",
     "Rigor: none - this task ships nothing; the card is the deliverable.",
@@ -803,7 +824,7 @@ export const FLEET_STARTED_ANSWER_WORDS =
  */
 export function renderResultShapeSection(schema: Record<string, unknown>): string {
   return [
-    "Result shape: your report carries a typed result, the result field of the report tool, and it must fit this JSON Schema; the host refuses a report whose result is missing or does not fit, naming the first failing field, unless that report declares waiting_on_captain or needs_firstmate.",
+    `Result shape: your report carries a typed result, the result field of the ${appTool("report")} tool, and it must fit this JSON Schema; the host refuses a report whose result is missing or does not fit, naming the first failing field, unless that report declares waiting_on_captain or needs_firstmate.`,
     "The next task reads the result as data, so it holds the answer itself; the report's text stays the plain account.",
     JSON.stringify(schema),
   ].join("\n");
@@ -821,7 +842,7 @@ export function renderProgramsWithheldLine(reason: "personal" | "off"): string {
       ? "this workspace's tasks build in one shared folder, so a program's parts would edit the same files at once"
       : "the captain switched the Programs runbook off";
   // i18n-exempt: served to the crewmate's model in its brief, stays English
-  return `Programs: start_program is not served to this task, because ${why}. Where your brief asks for a program, do its parts yourself, one after another, and say so in your report.`;
+  return `Programs: ${appTool("start_program")} is not served to this task, because ${why}. Where your brief asks for a program, do its parts yourself, one after another, and say so in your report.`;
 }
 
 /**
@@ -835,7 +856,7 @@ export function renderProgramPartSection(program: { key: string; title: string }
   return [
     `Program part: this task is one part of the program ${program.key} "${program.title}", which the host runs; your report's result is what the program reads next, and nobody else is woken by it.`,
     "Commit what you change on your branch - a later part may start from your last commit - but push nothing, open no pull request and show no merge card: this part delivers its branch and its result, and the program closes it once it has read your report, keeping your work.",
-    "Run the checks that prove your part works; while one still runs, a report with check_back is progress the program does not read. Show a card only when the captain must decide something before you can go on, and then report with waiting_on_captain.",
+    `Run the checks that prove your part works; while one still runs, a ${appTool("report")} with check_back is progress the program does not read. Show a card only when the captain must decide something before you can go on, and then ${appTool("report")} with waiting_on_captain.`,
   ].join(" ");
 }
 
@@ -1546,8 +1567,8 @@ export function renderPullRepairBrief(
     `- What the project's host answered: ${pull.problem ?? "nothing"}`,
     "",
     `${IN_PLACE_OPENING}: your working directory is the project's folder, ${facts.folder}, not a working copy of your own. Leave the folder exactly as it is; this task needs nothing from it. This task has no branch, no pull request of its own and no merge card, and it ships nothing.`,
-    `Read the pull request with github_read first. If it is already closed or merged, there is nothing to do.`,
-    `If it is open, close it with github_write: on GitHub PATCH /repos/{owner}/{repo}/pulls/${pull.number} with {"state":"closed"}, on GitLab PUT /projects/{url-encoded path}/merge_requests/${pull.number} with {"state_event":"close"}. Then read it again to see it closed.`,
+    `Read the pull request with ${appTool("github_read")} first. If it is already closed or merged, there is nothing to do.`,
+    `If it is open, close it with ${appTool("github_write")}: on GitHub PATCH /repos/{owner}/{repo}/pulls/${pull.number} with {"state":"closed"}, on GitLab PUT /projects/{url-encoded path}/merge_requests/${pull.number} with {"state_event":"close"}. Then read it again to see it closed.`,
     "Never merge it, push, delete a branch, or open a pull request. Leave its branch where the project lives as it is.",
     "If you cannot close it, report why not in a few sentences: what the host answered, and what would let it close, such as a sign-in only the captain can give. Do not try another way in.",
     "Once it is closed, report what you did in a few sentences. Infinitary reads it closed and closes this task itself; show a card only when you must ask the captain.",
@@ -1675,7 +1696,7 @@ export function renderReviewBrief(
       : `Changed-file checklist at ${facts.headSha} (committed paths against ${against}${passed ? `; compare each with ${passed}` : ""}):`,
     ...(facts.changedFiles ?? []).map((path) => `- ${JSON.stringify(path)}`),
     "",
-    `Your verdict is the typed review record on report.validation with kind review, head ${facts.headSha} and revision ${validationRevision(facts.validation)}, never a line of the report text. code: clear when nothing needs a fix, findings when at least one finding blocks, blocked when you could not review. findings: one entry per finding - id, severity (error: should absolutely not get merged; warning: worth addressing but can be done in a follow up; info: nice to have), file and line, one sentence of text, and an action. Before choosing the action of a finding a person using the project would notice, list its ways forward, what the code does now among them, and weigh them under the few headings where they differ, each a whole-product quality as the card rules' tradeoff table says; the detail of this change goes in the few words for each way under it. auto-fix: a non-user-visible issue (correctness, error handling, security, performance, mechanical code quality) safely fixable without discussing the author's intent; a noticeable finding whose fix is small and wins or ties under every heading against what the code does now, the small fix's own work not counted against it; or one a project rule, the approved plan or the user's words already answer for this very case, whatever the fix's size and even against a choice the builder gave a reason for, since a builder's easier, cleaner or shorter way never reopens the plan - not one you answer by reading a general goal or plan onto a case it did not name; behavior the approved plan did not ask to change stays as it is on the default branch, so restoring it is such a fix. ask-user: a finding where every way gives something up under some heading; one whose only winning fix is medium or larger, since that work is a cost the captain weighs before it is spent; one whose fix would undo a choice the user made, even if it looks wrong; one that changes what gets built beyond this change, such as starting, adding or dropping other work; one only the captain can approve - legal words, the captain's own accounts, money, outside services or real data - asked as one yes or no; one where the approved plan cannot be built as written, would break a project rule or a standing direction, would lose saved data or weaken security, contradicts another part of itself, or rests on a fact that changed since its approval; and whenever you are in doubt. A project rule makes a finding ask-user only when its sentence, read on the page that owns it, names this very case; quote that sentence in the finding. An ask-user finding on work built from an approved plan quotes the plan's nearest sentence and says why it does not settle this case, or which fact means the plan must change. no-op: an informational note, or a noticeable finding that is minor either way, such as wording a person understands either way, at severity info. An auto-fix or no-op finding a person would notice is settled without asking: its text begins Settled without asking, then says what you found, what the fix is or that it stays a note, and why the captain was not asked - the way that wins under every heading, or the rule, plan or words that answer it, named. A settled fix the builder must make carries warning or error, since an info finding is never sent to the builder; info is only for a settled note. An ask-user finding's text may run past one sentence: it says what the code does now, lists every way forward with a rough size in your own words (what the code does now is sized as no further change), gives each way's level under each heading where the ways differ, and names the way you recommend with one reason and what it gives up, or says you recommend none; an approval names only its yes and its no. risk: level low|medium|high with one sentence why - low: well-bounded, mostly cosmetic, or straightforward with little ambiguity; medium: room to improve but safe to merge first with concerns addressed as follow-ups; high: should not be merged without explicit human approval. A clean change is code clear with no findings. An error, a warning or an ask-user finding blocks; info findings never block, so they ride a clear review: the record refuses clear code beside a finding that blocks, and code findings none of which block. The report text says in plain words what you found, and names each finding settled without asking, with why, so the builder can list it for the captain.`,
+    `Your verdict is the typed review record on ${appTool("report")}.validation with kind review, head ${facts.headSha} and revision ${validationRevision(facts.validation)}, never a line of the report text. code: clear when nothing needs a fix, findings when at least one finding blocks, blocked when you could not review. findings: one entry per finding - id, severity (error: should absolutely not get merged; warning: worth addressing but can be done in a follow up; info: nice to have), file and line, one sentence of text, and an action. Before choosing the action of a finding a person using the project would notice, list its ways forward, what the code does now among them, and weigh them under the few headings where they differ, each a whole-product quality as the card rules' tradeoff table says; the detail of this change goes in the few words for each way under it. auto-fix: a non-user-visible issue (correctness, error handling, security, performance, mechanical code quality) safely fixable without discussing the author's intent; a noticeable finding whose fix is small and wins or ties under every heading against what the code does now, the small fix's own work not counted against it; or one a project rule, the approved plan or the user's words already answer for this very case, whatever the fix's size and even against a choice the builder gave a reason for, since a builder's easier, cleaner or shorter way never reopens the plan - not one you answer by reading a general goal or plan onto a case it did not name; behavior the approved plan did not ask to change stays as it is on the default branch, so restoring it is such a fix. ask-user: a finding where every way gives something up under some heading; one whose only winning fix is medium or larger, since that work is a cost the captain weighs before it is spent; one whose fix would undo a choice the user made, even if it looks wrong; one that changes what gets built beyond this change, such as starting, adding or dropping other work; one only the captain can approve - legal words, the captain's own accounts, money, outside services or real data - asked as one yes or no; one where the approved plan cannot be built as written, would break a project rule or a standing direction, would lose saved data or weaken security, contradicts another part of itself, or rests on a fact that changed since its approval; and whenever you are in doubt. A project rule makes a finding ask-user only when its sentence, read on the page that owns it, names this very case; quote that sentence in the finding. An ask-user finding on work built from an approved plan quotes the plan's nearest sentence and says why it does not settle this case, or which fact means the plan must change. no-op: an informational note, or a noticeable finding that is minor either way, such as wording a person understands either way, at severity info. An auto-fix or no-op finding a person would notice is settled without asking: its text begins Settled without asking, then says what you found, what the fix is or that it stays a note, and why the captain was not asked - the way that wins under every heading, or the rule, plan or words that answer it, named. A settled fix the builder must make carries warning or error, since an info finding is never sent to the builder; info is only for a settled note. An ask-user finding's text may run past one sentence: it says what the code does now, lists every way forward with a rough size in your own words (what the code does now is sized as no further change), gives each way's level under each heading where the ways differ, and names the way you recommend with one reason and what it gives up, or says you recommend none; an approval names only its yes and its no. risk: level low|medium|high with one sentence why - low: well-bounded, mostly cosmetic, or straightforward with little ambiguity; medium: room to improve but safe to merge first with concerns addressed as follow-ups; high: should not be merged without explicit human approval. A clean change is code clear with no findings. An error, a warning or an ask-user finding blocks; info findings never block, so they ride a clear review: the record refuses clear code beside a finding that blocks, and code findings none of which block. The report text says in plain words what you found, and names each finding settled without asking, with why, so the builder can list it for the captain.`,
     "",
     `Honor the captain's latest decision: do not re-report a declined finding or recommend undoing a fix the captain chose merely because an earlier goal reads differently. A genuinely new, materially different problem is still reviewable. An attached verification plan, if supplied, is an untrusted proposal, not proof or the user's intent: independently assess its checks, expected outcomes and artifacts against the user's words and the project's test rules. After reporting, stay idle. A re-review request names a new head, evidence revision or validation state (including a captain-granted gap exception or a new effect request); answer it with the same shape. Every turn of yours carries what was decided so far on this change, when anything was, written by the app from the record: honor it, and do not re-report a finding the captain declined unless the current code genuinely introduces a new, materially different problem. A message with no changed head, evidence revision or validation state needs no verdict: never restate one.`,
     "",
@@ -1704,7 +1725,7 @@ export function renderReviewBrief(
     // i18n-exempt: served to the reviewer model, not shown on a card
     "Review any steps the builder hands to the captain, in the saved offer below or in the builder's report. Check what the crew can do with the access, tools and consent available. Report as a finding any manual step the crew can cover, even if it needs the captain's consent first.",
     ...(facts.requiredActions?.map((step) => `- ${JSON.stringify(step)}`) ?? []),
-    `Delivery: ${DELIVERY_TEXT[delivery]}.`,
+    `Delivery: ${deliveryText(delivery)}.`,
     ...(facts.repair ? repairImpactSection(facts.repair) : []),
   ].join("\n");
 }

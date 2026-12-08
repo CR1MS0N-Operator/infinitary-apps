@@ -59,7 +59,7 @@ import {
   crewmateResumeToken,
 } from "../orchestrator/crewSession";
 import type { MediaProbe, TypefaceProbe } from "../pi/cardImages";
-import { CREWMATE_TOOLS } from "../pi/crewmateTaskTools";
+import { crewmateToolsFor } from "../pi/crewmateTaskTools";
 import type { SecretsCatalog, SecretsCommand } from "../secrets/requests";
 import { type SelfSourceReader, sourceContext } from "../selfSource/resolve";
 import { serveAnswerFiles } from "../session/answerFiles";
@@ -218,7 +218,7 @@ export type SessionHostOptions = {
    * copy here as it opens (`workspace/commitName.ts`). Absent, as in tests
    * with no real git, the shell carries none.
    */
-  commitName?: (cwd: string) => Promise<CommitName>;
+  commitName?: (cwd: string, taskId: string) => Promise<CommitName>;
   /**
    * This computer's task channel and its task browsers (docs/task-browser.md,
    * "On another computer"): a conversation whose task the home says has a
@@ -858,6 +858,10 @@ export class SessionHost {
       if (this.options.copies && !this.options.copies.has(held.task))
         throw new Error("This task has no working copy here yet.");
       const folders = this.options.tasks.ensure(held.task);
+      // Read before the personal copy and the granted commands: it fails
+      // closed, and only a failed factory.open below releases the personal
+      // copy's reader.
+      const commitName = await this.options.commitName?.(folders.work, held.task);
       const instructions = `${spec.instructions}\n${sourceFacts}`;
       const personal = spec.personalResources
         ? this.options.personal?.forHome(this.options.homeChanges?.() ?? null)
@@ -894,7 +898,8 @@ export class SessionHost {
         held.openReads.serve(
           bindTools(
             (
-              this.options.tools ?? CREWMATE_TOOLS.filter((tool) => FORWARDED_TOOLS.has(tool.name))
+              this.options.tools ??
+              crewmateToolsFor().filter((tool) => FORWARDED_TOOLS.has(tool.name))
             ).filter((tool) => spec.tools.includes(tool.name)),
             {
               ...toolCallbacks(this.asks(held), folders, this.options),
@@ -949,8 +954,8 @@ export class SessionHost {
         ...(personal ? { personalRoot: personal.root } : {}),
         builtins: "coding",
         tools,
-        ...(this.options.commitName
-          ? { shell: withCommitName(baseShell, await this.options.commitName(folders.work)) }
+        ...(commitName
+          ? { shell: withCommitName(baseShell, commitName) }
           : baseShell
             ? { shell: baseShell }
             : {}),

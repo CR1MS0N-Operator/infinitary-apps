@@ -1039,8 +1039,20 @@ export class Batches {
     // A held batch whose repair sent changes back beside its own fix waits for that fix,
     // so it is combined once, with the fix, and never merges what was sent back meanwhile.
     if (open.hold && record.repairSet?.awaits !== undefined) {
-      if (!awaitedJoins(record)) return record;
-      return this.recombine(repo, record, "fixes");
+      if (awaitedJoins(record)) return this.recombine(repo, record, "fixes");
+      // Its checks are still read while it waits, so the panel's "a check still runs" stays
+      // true only while one does, and a restart's unread checks end at this pass.
+      if (pull.headSha === open.head) {
+        const checks = await forge.checks({
+          number: pull.number,
+          url: open.url ?? null,
+          branch: open.branch,
+          headSha: open.head,
+          title: pull.title ?? this.stories.title(open.members),
+        });
+        this.read(repo.id, open.head, checks.items);
+      }
+      return record;
     }
     if (sent) return this.merges.settleUnconfirmed(repo, record, forge, open);
     if (open.stale) return this.recombine(repo, record, "none");

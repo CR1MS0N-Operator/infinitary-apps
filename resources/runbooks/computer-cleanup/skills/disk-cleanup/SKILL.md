@@ -10,7 +10,7 @@ Confirm the press or accepted choice in the brief along with the reporting compu
 For a move, use the free, needed and short figures in the brief; the short figure is the target.
 For a warning, use its warning ID, the reported free space and the affected volume’s typed location and volume identity, not a move target.
 Permission to look is not permission to delete anything.
-Use the computer named in the brief; a shell on another computer cannot measure it, so report needs_firstmate to coordinate a crewmate there rather than guessing from local readings.
+Use the computer named in the brief; a shell on another computer cannot measure it, so {{tool:report}} needs_firstmate to coordinate a crewmate there rather than guessing from local readings.
 Keep one move look per computer and one warning look per computer and volume identity, with no project; reuse only a scope that matches.
 
 ## Read without changing anything
@@ -35,8 +35,8 @@ Your own evidence folder’s path names the app’s data folder on this computer
 - the jobs the captain asked to keep running (`kept`).
 
 `infinitary-stops-axi left` lists what finished tasks left on this computer; it is a lead, not a measurement, and it never holds everything.
-A retired folder keeps its original name with a random suffix, and a task’s temporary folder can read `<task-id>-temp-<suffix>`: treat the task id as a lookup lead and confirm it with tasks.
-Read each owner’s actual status with tasks; age and idleness never mean finished.
+A retired folder keeps its original name with a random suffix, and a task’s temporary folder can read `<task-id>-temp-<suffix>`: treat the task id as a lookup lead and confirm it with {{tool:tasks}}.
+Read each owner’s actual status with {{tool:tasks}}; age and idleness never mean finished.
 
 Then walk down from the largest folders of the home folder, names and sizes only, as far as the look needs, on the selected volume only.
 Skip the places macOS guards, and report them as not measured: Desktop, Documents, Downloads, Pictures, Movies, Music, iCloud Drive (`Library/Mobile Documents`), Mail, Messages, Safari, and other apps’ containers (`Library/Containers`, `Library/Group Containers`), and synced cloud folders such as Dropbox, OneDrive and Google Drive (`Library/CloudStorage`).

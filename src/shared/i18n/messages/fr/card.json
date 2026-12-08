@@ -136,6 +136,8 @@
     "many": "{items} partent avec votre choix",
     "other": "{items} partent avec votre choix"
   },
+  "cardCheckChangedBody": "L’équipier a changé ce que fait, utilise ou coûte cette vérification, j’ai donc retiré les boutons de cette question. Il redemandera pour la vérification telle qu’elle est maintenant.",
+  "cardCheckChangedTitle": "Cette vérification a changé avant votre réponse",
   "cardChosenAutomaticallyByProject": "Le réglage Cartes de décision de ce projet a choisi « {label} ».",
   "cardChosenAutomaticallyByTask": "Le réglage Cartes de décision de cette tâche a choisi « {label} ».",
   "cardChosenAutomaticallyReply": "Répondez ici pour changer de cap ; d’ici là, le travail continue avec ce choix.",
@@ -157,12 +159,24 @@
   "cardClaudeOwnFolderTitle": "Connectez-vous encore une fois à {account}",
   "cardClaudeOwnFolderTitleThere": "Reconnectez-vous une fois à {account} {where}",
   "cardClaudeOwnFolderWho": "Connectez-vous en tant que {account} dans {organization}, pour que le compte garde la même connexion.",
-  "cardClaudeSwitchBody": "{from} a épuisé son allocation, ce travail attend donc sa réinitialisation :",
+  "cardClaudeSwitchBody": "{from} a épuisé son allocation. Ce travail tourne dessus.",
+  "cardClaudeSwitchIdle": {
+    "plural": "count",
+    "one": "{count} tâche inactive, qui part aussi avec le clic :",
+    "many": "{count} tâches inactives, qui partent aussi avec le clic :",
+    "other": "{count} tâches inactives, qui partent aussi avec le clic :"
+  },
   "cardClaudeSwitchKeepWaiting": "Continuer d'attendre",
   "cardClaudeSwitchMove": "Déplacer vers {to}",
   "cardClaudeSwitchNothingWaits": "Plus rien ne l’attend",
   "cardClaudeSwitchOutdated": "Cette offre de déplacement est périmée, donc rien n’a été déplacé. Une nouvelle carte propose à nouveau le déplacement.",
   "cardClaudeSwitchRoom": "{to} a de l'allocation maintenant. Chaque conversation continue là-bas.",
+  "cardClaudeSwitchStopped": {
+    "plural": "count",
+    "one": "{count} tâche arrêtée jusqu'à la réinitialisation :",
+    "many": "{count} tâches arrêtées jusqu'à la réinitialisation :",
+    "other": "{count} tâches arrêtées jusqu'à la réinitialisation :"
+  },
   "cardClaudeSwitchThere": "Ce travail tourne {where}, et {to} y est aussi connecté, donc le travail reste sur cet ordinateur.",
   "cardClaudeSwitchTitle": "Déplacer le travail Claude en attente vers {to} ?",
   "cardConsentChanges": "Modifie",

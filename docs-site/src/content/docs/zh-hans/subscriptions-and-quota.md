@@ -5,11 +5,11 @@ source:
   "#add-a-subscription":
     "94df10e72b4de4bf"
   "#name-your-accounts":
-    "56bca856585f99c8"
+    "3efac4dd913976b8"
   "#more-than-one-claude-subscription":
     "4d8701f23ec98b6f"
   "#your-google-ai-plan-through-antigravity":
-    "929b90bc58499424"
+    "749013664cf80dde"
   "#read-your-plans-allowance":
     "768b25fe184bdda6"
   "#claude-code-access-through-a-hub":
@@ -79,6 +79,7 @@ Claude 账户有所不同。
 大副也会这样移动，但只会移到设为 **所有项目** 的账户，每次动态里都会说明；第一个账户重置后不会移回去。
 当你从暂停卡片把大副移到另一个提供方后，原账户恢复可用时会出现一张询问是否移回的卡片；点 **留在** 即可保持当前提供方，之后的恢复不会再询问。
 如果项目可以使用的账户都没有额度，工作会等待重置。
+当大副在卡片上提议把等待中的 Claude 工作移到另一个账户时，卡片会把停止等待重置的任务和空闲任务分开计数，空闲任务也会随同一次点击移动。
 
 ## 多个 Claude 订阅 {#more-than-one-claude-subscription}
 
@@ -113,11 +114,13 @@ Anthropic 的条款不允许共享登录，其套餐限额也以普通的个人�
 大副在 Antigravity 上运行时，不会自己读取 Gmail、日历或其他 Google 内容，因为 Antigravity 会保留自己的一份对话副本，**删除 Google 内容** 无法触及；你的船员仍然可以读取。
 登录之前，Infinitary 会显示 Google 条款的内容：条款允许其他应用不加修改地运行 Antigravity；如果 Google 认定某种用法违反条款，可以暂停你的 Antigravity 访问权限，你可以提出申诉。
 Antigravity 自己的 Google 登录会将每个账户登录到 Infinitary 内各自的专用文件夹，与终端中的 Antigravity 登录分开，因此 Infinitary 永远看不到你的密码或令牌。
+你可以连接多个 Antigravity 账户——每个都必须是你自己的 Google AI 套餐——每行只显示套餐等级和你起的名字，从不显示你的 Google 地址。
+每台电脑同一时间只有一个 Antigravity 账户处于 **活跃** 状态，Infinitary 从不自动在账户之间轮换：随时可以在其他行的菜单中选择 **设为活跃**，或在活跃账户额度用尽时点击切换卡片。
 已有的 Antigravity 账户会继续使用终端的登录，直到你在 Infinitary 显示的卡片上再登录一次。
-Infinitary 会在启动时、每隔几小时以及你在设置中打开 **智能** 时询问 Antigravity 你的套餐提供哪些 Gemini 模型，不发送任何消息，所以 Google 为你的套餐新增的模型会自动出现。
+Infinitary 会在启动时、每隔几小时以及你在设置中打开 **智能** 时询问 Antigravity 你的活跃套餐提供哪些 Gemini 模型，不发送任何消息，所以 Google 为活跃套餐新增的模型会自动出现；其他 Antigravity 行只在你从其菜单选择 **检查新模型** 时检查。
 Antigravity 的 Orchestrator 模型只能在 Antigravity 内使用，因此不包含在内。
-要使用其他 Google 账户，请在账户菜单中选择 **使用其他 Google 账户登录**；它会登录到该行自己的文件夹，不影响终端中的 Antigravity。
-船员或大副用它工作时，它的额度每五分钟读取一次；你打开 **智能** 时也会读取。
+要在已有行上使用其他 Google 账户，请在账户菜单中选择 **使用其他 Google 账户登录**；它会登录到该行自己的文件夹，不影响终端中的 Antigravity。
+船员或大副使用活跃账户工作时，它的额度每五分钟读取一次；其他 Antigravity 账户只在你打开 **智能** 或点击 **刷新** 时读取，以及在活跃账户用尽时读取一次，以便切换卡片列出仍有余量的账户。
 
 ## 查看你的套餐额度 {#read-your-plans-allowance}
 

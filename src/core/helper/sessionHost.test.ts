@@ -73,7 +73,7 @@ describe("a conversation held on a computer that runs work", () => {
     await at.open();
 
     const opened = at.opened[0];
-    expect(commitName.mock.calls).toEqual([[opened?.cwd]]);
+    expect(commitName.mock.calls).toEqual([[opened?.cwd, TASK]]);
     expect(opened?.shell?.env).toMatchObject({
       GIT_AUTHOR_NAME: "Ada Lovelace",
       GIT_AUTHOR_EMAIL: "ada@example.com",

@@ -120,6 +120,8 @@
     "plural": "count",
     "other": "選択と一緒に送るもの：{items}"
   },
+  "cardCheckChangedBody": "乗組員がこのチェックの内容、使うもの、またはコストを変えたため、この質問のボタンを外しました。乗組員が今のチェックについて改めて尋ねます。",
+  "cardCheckChangedTitle": "回答の前にこのチェックが変わりました",
   "cardChosenAutomaticallyByProject": "このプロジェクトの判断カードの設定で「{label}」を選びました。",
   "cardChosenAutomaticallyByTask": "このタスクの判断カードの設定で「{label}」を選びました。",
   "cardChosenAutomaticallyReply": "方針を変えるにはここに返信してください。それまでは、この選択のまま作業が進みます。",
@@ -141,12 +143,20 @@
   "cardClaudeOwnFolderTitle": "{account} にもう一度サインインしてください",
   "cardClaudeOwnFolderTitleThere": "{where} の {account} にもう一度サインインしてください",
   "cardClaudeOwnFolderWho": "同じログインのままにするため、{organization} の {account} としてサインインしてください。",
-  "cardClaudeSwitchBody": "{from} の利用枠を使い切ったため、この作業はリセットを待っています：",
+  "cardClaudeSwitchBody": "{from} の利用枠を使い切りました。この作業はそこで動いています。",
+  "cardClaudeSwitchIdle": {
+    "plural": "count",
+    "other": "待機中で、クリックで一緒に移るタスク {count} 件："
+  },
   "cardClaudeSwitchKeepWaiting": "このまま待つ",
   "cardClaudeSwitchMove": "{to} に移す",
   "cardClaudeSwitchNothingWaits": "待っている作業はもうありません",
   "cardClaudeSwitchOutdated": "この移動の提案は古くなっているため、何も移動していません。新しいカードで移動をもう一度提案します。",
   "cardClaudeSwitchRoom": "{to} には利用枠があります。それぞれの会話はそこで続きます。",
+  "cardClaudeSwitchStopped": {
+    "plural": "count",
+    "other": "リセットまで止まっているタスク {count} 件："
+  },
   "cardClaudeSwitchThere": "この作業は{where}実行されていて、{to} もそこでサインインしているため、作業はそのコンピュータに残ります。",
   "cardClaudeSwitchTitle": "待機中の Claude の作業を {to} に移しますか？",
   "cardConsentChanges": "変更",

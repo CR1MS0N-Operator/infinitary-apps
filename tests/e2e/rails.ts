@@ -558,8 +558,8 @@ export function recordAttention(page: Page): Locator {
   return recordCard(page).locator("[data-record-attention]");
 }
 
-/** One of the record's own tabs (INF-2261): Info, Cards or Activity. */
-export type RecordView = "info" | "cards" | "activity";
+/** One of the record's own tabs (INF-2261): Info, Cards, Files or Activity. */
+export type RecordView = "info" | "cards" | "files" | "activity";
 
 export function recordTab(page: Page, view: RecordView | "crewmate"): Locator {
   return recordCard(page).locator(`[data-task-tab="${view}"]`);

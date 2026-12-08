@@ -89,6 +89,7 @@ Under its title is a row of tabs:
 
 - **Info**: what you asked, where it stands, its tags, and how it is delivered.
 - **Cards**: the cards the task has shown you, with how many.
+- **Files**: every file, picture, recording and sound clip on the task's cards, each once, with how many. Save or open the files, save them all at once, and open the pictures and recordings in the picture viewer.
 - **Activity**: every line the task has written, in order.
 - **Crewmate**: the crewmate's own session, line by line, as it works.
 - **Browser**: a page the crewmate opened in its own browser, when it has one.

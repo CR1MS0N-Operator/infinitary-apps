@@ -22,6 +22,8 @@ import { customHomeDefinitionSchema } from "./customApiFile";
 import { COMPUTER } from "./deviceNames";
 import { computerReachSchema, deviceLabel, userDisplayName } from "./devices";
 import {
+  commitIdentitySchema,
+  connectionIdentityViewSchema,
   FORGE_HOST_NAME,
   forgeBrowserSignInSchema,
   forgeCliSignInResultSchema,
@@ -90,6 +92,8 @@ export const computerForgesSchema = z.object({
       /** Who the host says it is signed in as; null until it has answered once. */
       login: z.string().max(100).nullable(),
       state: forgeSignInStateSchema,
+      commitIdentity: connectionIdentityViewSchema.optional(),
+      identityRevision: z.string().length(64).optional(),
       /** When the sign-in was made there. */
       since: z.number().int().nonnegative(),
       /** Made through that computer's own GitHub CLI, which it asks for each sign-in. */
@@ -339,6 +343,11 @@ export const signInOrders = {
   "inf:sign-ins:forge-browser": {
     effect: "change",
     request: z.tuple([forgeBrowserSignInSchema.extend({ signInId: signInIdSchema })]),
+    response: okSchema,
+  },
+  "inf:sign-ins:commit-identity": {
+    effect: "change",
+    request: z.tuple([forgeHostSchema, commitIdentitySchema.nullable(), z.string().length(64)]),
     response: okSchema,
   },
   /** Signs that computer out where a project lives: its sign-in there is deleted. */

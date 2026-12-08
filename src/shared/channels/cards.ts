@@ -7,6 +7,7 @@ import {
   openCardFileResultSchema,
   pictureSaveSourceSchema,
   savedCardFilesSchema,
+  taskFileRefSchema,
 } from "../cardFiles";
 import { cardNotesSchema } from "../cardNotes";
 import {
@@ -278,6 +279,33 @@ export const cardChannels = {
       z.string().min(1).max(1024),
     ]),
     response: cardFilesSavedSchema,
+  },
+  // Save all on a task's Files tab: every listed file of the task's cards
+  // into one new folder in Downloads on the computer whose window asked,
+  // named for the task (docs/task-card-tabs.md, "The Files tab"), each read
+  // through `inf:cards:file` from its own card and checked as a single Save is.
+  "inf:cards:save-task-files": {
+    effect: "change",
+    surface: "host",
+    request: z.tuple([
+      z.string().min(1).max(64),
+      z.array(taskFileRefSchema).min(1),
+      z.string().min(1).max(1024),
+    ]),
+    response: cardFilesSavedSchema,
+  },
+  // Whether this computer's window saved a task's listed files with Save all, and where.
+  "inf:cards:saved-task-files": {
+    effect: "read",
+    surface: "host",
+    request: z.tuple([z.string().min(1).max(64), z.array(taskFileRefSchema)]),
+    response: savedCardFilesSchema,
+  },
+  "inf:cards:open-task-folder": {
+    effect: "change",
+    surface: "host",
+    request: z.tuple([z.string().min(1).max(64)]),
+    response: openCardFileResultSchema,
   },
   "inf:cards:saved-files": {
     effect: "read",

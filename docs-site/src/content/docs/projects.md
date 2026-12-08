@@ -65,6 +65,10 @@ Your sign-in stays on this computer.
 If a sign-in stops working, a card asks you to sign in again.
 Work that needs it waits until you do.
 
+In **Settings → Integrations**, open **Commit identity** on a GitHub or GitLab connection to set the name and email for new task commits.
+Choose **Use Git’s settings** to keep the default.
+This changes neither your sign-in nor past commits.
+
 ## Several repositories in one project
 
 A project starts with one repository and can hold more.
@@ -135,6 +139,7 @@ While a project is in focus:
 - Activity shows only the lines about that project, and the lines about no task.
 - Cards about other projects wait until the focus changes.
   Nothing is closed, and every project still sends notifications.
+- The lines above the message box and [the whole conversation](/the-first-mate/#the-whole-conversation) show only that project's messages and cards, and the ones about no project.
 - A short line beside the pill says how many tasks wait on you elsewhere, such as "2 waiting elsewhere".
 - Your first mate hears the focus with each message you send.
   Unless you name another project, it puts new work in that project, and its answers and its actions on many tasks cover only that project and say what they left out.
@@ -171,7 +176,8 @@ On a project with batched pull requests, the **Batches** panel lets you run its 
 **Pause** holds new batches, even past that wait and after a restart, until you press **Resume**.
 **Stop** closes the batch being checked after asking: its changes go back to the front of the line, keep their approval, and wait paused until you start them.
 Its checks still running where the project lives are cancelled, except on Bitbucket Data Center, whose checks another service runs.
-**Try again** appears first on a held batch when a setting blocks the merge or no repair is working on it, combining the batch again and running every check over.
+**Try again** appears first on a held batch when a setting blocks the merge, no repair is working on it, or nothing is moving it (its repair stopped, no check runs and no fix is on its way), combining the batch again and running every check over.
+When nothing is moving a held batch, your first mate hears about it once and gets it moving: it nudges the repair, tries the batch again, or tells you what stops it.
 While a repair is working or a fix waits for your approval, the **Batches** panel shows status only (with **Review the fix** or **Open its card** when a card waits on you), and by-hand overrides stay in **Settings → Projects** under **Step in yourself**.
 While changes wait for the next batch, the **Batches** panel also shows how many fit and which ones are already rebuilding for a conflict, including when checked against a held batch's snapshot without mixing waiting work into its repair.
 

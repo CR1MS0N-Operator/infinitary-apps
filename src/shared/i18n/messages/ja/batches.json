@@ -93,6 +93,7 @@
   "batchesPanelOpenSettings": "設定で開く",
   "batchesPanelOpenTask": "{key} を開く",
   "batchesPanelOpening": "作成中",
+  "batchesPanelPassedOnRerun": "再実行で合格: {names}",
   "batchesPanelPause": "一時停止",
   "batchesPanelPausedFor": "一時停止中 {duration}",
   "batchesPanelPausedHeading": "新しい一括プルリクエストは一時停止中",
@@ -170,5 +171,6 @@
   "batchesPanelWhoRepairing": "{key} が失敗したチェックを修正しています。あなたの操作は不要です。",
   "batchesPanelWhoRule": "プロジェクトの保管先のルール（必須のレビューなど）により保留されています。",
   "batchesPanelWhoSentBack": "{key} が失敗した変更を外し、残りを修正しています。",
+  "batchesPanelWhoStalled": "このバッチを進めているものはありません。{key} は止まっていて、実行中のチェックもありません。",
   "batchesReadWords": "承認済みの変更をまとめた一括プルリクエスト"
 }

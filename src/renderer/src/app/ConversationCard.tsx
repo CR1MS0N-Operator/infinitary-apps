@@ -24,6 +24,7 @@ import {
 } from "./conversationVisit";
 import { MateMark } from "./LastTurn";
 import { conversationHeading } from "./lastTurnWords";
+import { conversationFocus, focusHoldsBack, useProjectFocus } from "./projectFocus";
 import type { ConversationEntry, ConversationView } from "./stack";
 import { useShellStore } from "./store";
 import { replyText } from "./takeBack";
@@ -37,7 +38,9 @@ import "./conversation.css";
  * newest at the foot, read a page at a time from the core
  * (`inf:conversation:thread`). Its Cards view lists the cards waiting on
  * them, then the cards they answered. Reading it tells the first mate
- * nothing.
+ * nothing. Under a project focus the core reads only that project's rounds
+ * and those about no project, and Waiting on you holds back the cards the
+ * stack holds back (docs/project-focus.md).
  */
 
 /** How close to the oldest end a scroll comes before the next page is read. */
@@ -417,6 +420,7 @@ export function ConversationCard({
 }) {
   // Coming back from a card opened from it, the visit so far stands: the
   // rounds read, and the place by `useCardReadingPlace`.
+  const focus = conversationFocus(useProjectFocus());
   const [visit] = useState(keptConversationVisit);
   const turn = useShellStore((s) => s.lastTurn);
   const seq = useShellStore((s) => s.lastTurnSeq);
@@ -424,7 +428,10 @@ export function ConversationCard({
   const busy = useShellStore((s) => s.firstmateBusy);
   const cards = useShellStore((s) => s.cards);
   const [view, setView] = useState<ConversationView>(entry.view ?? "everything");
-  const [loaded, setLoaded] = useState<Loaded | null>(visit?.loaded ?? null);
+  // A visit read under another focus holds other rounds: read afresh.
+  const [loaded, setLoaded] = useState<Loaded | null>(() =>
+    visit && visit.loaded.focus === focus ? visit.loaded : null,
+  );
   const [reading, setReading] = useState(false);
   const body = useRef<HTMLDivElement | null>(null);
   const place = useCardReadingPlace(conversationReadingPlaceId, shown);
@@ -464,21 +471,22 @@ export function ConversationCard({
   }, [entry]);
 
   // The newest page, read again whenever something the captain did or the
-  // first mate said may have added a round; rounds read earlier stay.
+  // first mate said may have added a round; rounds read earlier stay. A new
+  // focus starts the reading over, since the rounds read hold other projects.
   // biome-ignore lint/correctness/useExhaustiveDependencies: each is a sign of a new round, read by id
   useEffect(() => {
     let live = true;
-    window.infinitary.conversation.thread().then(
+    if (loadedRef.current && loadedRef.current.focus !== focus) setLoaded(null);
+    window.infinitary.conversation.thread(focus ? { projectId: focus } : undefined).then(
       (page: ConversationPage) => {
         if (!live) return;
         const kept = loadedRef.current;
+        const keep = kept && !kept.fallback && kept.focus === focus;
         setLoaded({
-          rounds: kept && !kept.fallback ? merged(kept.rounds, page.rounds) : page.rounds,
-          more:
-            kept && !kept.fallback && kept.rounds.length > page.rounds.length
-              ? kept.more
-              : page.more,
+          rounds: keep ? merged(kept.rounds, page.rounds) : page.rounds,
+          more: keep && kept.rounds.length > page.rounds.length ? kept.more : page.more,
           fallback: false,
+          focus,
         });
       },
       () => {
@@ -487,13 +495,14 @@ export function ConversationCard({
           rounds: fallbackRounds(useShellStore.getState().lastTurn),
           more: false,
           fallback: true,
+          focus,
         });
       },
     );
     return () => {
       live = false;
     };
-  }, [seq, replySeq, busy, cards]);
+  }, [seq, replySeq, busy, cards, focus]);
 
   // A home that cannot answer the read keeps the strip's rounds current.
   useEffect(() => {
@@ -506,16 +515,29 @@ export function ConversationCard({
     if (!now?.more || now.fallback || !oldest || reading) return;
     setReading(true);
     const element = body.current;
-    window.infinitary.conversation.thread({ before: { at: oldest.at, id: oldest.id } }).then(
-      (page) => {
-        if (element) fromFoot.current = element.scrollHeight - element.scrollTop;
-        setLoaded((was) =>
-          was ? { rounds: merged(was.rounds, page.rounds), more: page.more, fallback: false } : was,
-        );
-        setReading(false);
-      },
-      () => setReading(false),
-    );
+    const { focus: readFor } = now;
+    window.infinitary.conversation
+      .thread({
+        before: { at: oldest.at, id: oldest.id },
+        ...(readFor ? { projectId: readFor } : {}),
+      })
+      .then(
+        (page) => {
+          if (element) fromFoot.current = element.scrollHeight - element.scrollTop;
+          setLoaded((was) =>
+            was && was.focus === readFor
+              ? {
+                  rounds: merged(was.rounds, page.rounds),
+                  more: page.more,
+                  fallback: false,
+                  focus: readFor,
+                }
+              : was,
+          );
+          setReading(false);
+        },
+        () => setReading(false),
+      );
   }, [reading]);
 
   // After an older page is read in above, the reader stays where they were.
@@ -588,7 +610,7 @@ export function ConversationCard({
   // aside included, newest first. A card its author ended, or one still
   // waiting on its author's first close-out, waits on nothing of theirs.
   const waiting = cards
-    .filter((card) => card.ended === undefined && onStage(card))
+    .filter((card) => card.ended === undefined && onStage(card) && !focusHoldsBack(card))
     .sort((a, b) => b.createdAt - a.createdAt);
 
   const rounds = loaded?.rounds ?? [];

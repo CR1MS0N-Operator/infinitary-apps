@@ -5,9 +5,11 @@ source:
   "#the-computer-where-your-first-mate-lives":
     "4b2f3b5445024d6a"
   "#add-a-computer":
-    "8957e4e89d89c750"
+    "672695e1ba6e8f81"
   "#control-your-first-mate-from-another-computer":
     "6611076f89277d62"
+  "#keep-several-first-mates":
+    "806b71a65ad40229"
   "#rename-a-computer":
     "b1feef273d5da84f"
   "#a-computer-that-runs-work":
@@ -63,12 +65,12 @@ O Login Remoto precisa estar ativado lá; no Linux, o servidor SSH dele.
 Os computadores da mesma rede aparecem em **Nesta rede**, para você escolher um.
 Você também pode pedir ao seu imediato para adicionar um computador, e ele recomenda o endereço.
 
-Em um Mac novo ou em um computador Linux x64 novo, a primeira abertura do Infinitary mostra o endereço a digitar: escolha **Configurar pelo computador do seu imediato**.
+Em um Mac novo ou em um computador Linux x64 ou ARM64 novo, a primeira abertura do Infinitary mostra o endereço a digitar: escolha **Configurar pelo computador do seu imediato**.
 Ela mostra primeiro o endereço deste computador na rede privada, como o do Tailscale, e depois o endereço dele na rede local, cada um com **Copiar**.
 Assim que o computador onde seu imediato mora adicioná-lo, essa janela abre seu imediato sozinha, desde que nada tenha sido configurado nela ainda.
 Uma janela em que você já fez login, adicionou um projeto ou conversou com o imediato dela mantém o próprio imediato, e o mesmo vale para uma janela ao lado de um Infinitary que você mesmo iniciou pelo Terminal.
 Se o Infinitary estava fechado naquele computador quando ele foi adicionado, ele abre seu imediato na próxima vez que iniciar, seja o que for que tenha sido configurado nele.
-Um PC com Windows e um computador Linux Arm entram com **Colar o link dele**.
+Um PC com Windows entra com **Colar o link dele**.
 
 Abaixo do endereço, **Não dá para ativar o Login Remoto lá?** oferece outros dois jeitos.
 Cada um adiciona o mesmo tipo de computador.
@@ -101,6 +103,20 @@ As outras seções dos Ajustes são lidas e alteradas no computador onde seu ime
 Para parar, abra Ajustes → **Dispositivos** nesse computador e pressione **Sair**.
 Para desligar um computador do computador onde seu imediato mora, abra o menu dele, os três pontos na linha dele, e escolha **Remover**.
 Um computador que só controla seu imediato precisa de um novo link para voltar.
+
+## Manter vários imediatos {#keep-several-first-mates}
+
+Um computador pode manter vários imediatos, como o seu e um em outro computador, e a janela mostra um de cada vez.
+Para adicionar um, abra os Ajustes → **Dispositivos** e, em **Adicionar outro imediato**, escolha **Colar o link dele** ou **Entrar pelo endereço**.
+Seus outros imediatos continuam, e um imediato neste computador segue rodando.
+Na primeira abertura, quando nada foi configurado ainda, entrar substitui o imediato próprio deste computador, e a pergunta antes de entrar diz o que acontece.
+Um computador que tem seu próprio imediato, ou executa trabalho para um, só controla os imediatos que adiciona, e o trabalho deles não roda ali.
+
+Com mais de um, o canto superior esquerdo da janela mostra o nome do imediato exibido.
+Clique nele, ou use ⌘I (Ctrl+I no Linux e no Windows), para trocar: o menu lista cada imediato e se ele responde daqui, depois **Adicionar outro imediato** e **Gerenciar imediatos**.
+Enquanto outro imediato é exibido, o deste computador envia seus cartões como notificações; clique em um para exibir esse imediato.
+
+**Sair** age sobre o imediato exibido, e a janela então mostra o que você exibia antes.
 
 ## Renomear um computador {#rename-a-computer}
 

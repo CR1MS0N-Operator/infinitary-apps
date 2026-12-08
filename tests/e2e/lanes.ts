@@ -257,10 +257,8 @@ export const APPLICATION_SUITES = [
 /**
  * Journeys whose far computer is this one: they reach it over its own SSH
  * server, or run the command for another computer on it. On Linux that far
- * computer needs an SSH server and an x64 chip, the one chip Infinitary for
- * Linux runs on (`LINUX` in src/core/devices/farSystems.ts), and a compute
- * Mac's arm64 Linux guest has neither. So a journey request's Linux part that
- * holds one (scripts/journey-budget.ts), and the full sweep's Linux group of
+ * computer needs an SSH server, which a compute Mac's arm64 Linux guest
+ * lacks. So a journey request's Linux part that holds one (scripts/journey-budget.ts), and the full sweep's Linux group of
  * each lane that holds them all (FAR_LINUX_GROUP, scripts/journey-groups.ts),
  * run where LINUX_RUNNER sends them, never on the journeys kind's queue
  * (docs/testing.md, "Each Linux job's kind").

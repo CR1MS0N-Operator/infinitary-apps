@@ -54,7 +54,6 @@
   "accountsCodeStepWaiting": "{site}을(를) 기다리는 중...",
   "accountsConnectAddAnother": "다른 {provider} 계정 추가",
   "accountsConnectAddressCopied": "주소가 복사되었습니다.",
-  "accountsConnectAntigravityLoginOn": "Antigravity는 {here}의 로그인을 사용해요",
   "accountsConnectAntigravityLoginThere": "Antigravity는 그곳의 로그인을 사용해요",
   "accountsConnectBrowser": "브라우저로 로그인",
   "accountsConnectCancel": "취소",

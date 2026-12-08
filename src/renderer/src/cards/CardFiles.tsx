@@ -1,7 +1,7 @@
 import { fileSizeWords } from "@shared/attachments";
 import type { CardFile, SavedCardFiles } from "@shared/cardFiles";
 import { languageLocale } from "@shared/i18n/current";
-import { type RefObject, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { type RefObject, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Button, MicroLabel } from "../design";
 import {
   CARD_FILE_WORDS,
@@ -77,30 +77,7 @@ function CardFileList({
   folderName: string;
 }) {
   const [open, setOpen] = useState(false);
-  const [saved, setSaved] = useState<SavedCardFiles | null>(null);
-  const [pending, setPending] = useState<{ id: string | null; saving: boolean } | null>(null);
-  const [notices, setNotices] = useState<Record<string, string>>({});
-  const ids = files.map((file) => file.id);
-  // The keyed list remounts when the card or its file IDs change.
-  useEffect(() => {
-    let live = true;
-    window.infinitary.cards
-      .savedFiles(
-        cardId,
-        files.map((file) => file.id),
-      )
-      .then(
-        (snapshot) => {
-          if (live) setSaved(snapshot);
-        },
-        () => {
-          if (live) setSaved({ files: [], batch: null });
-        },
-      );
-    return () => {
-      live = false;
-    };
-  }, [cardId, files]);
+  const { saved, pending, notices, busy, act } = useCardFileSaves(cardId, files, folderName);
   const list = useRef<HTMLDivElement>(null);
   const root = useRef<HTMLDivElement>(null);
   const short = useBodyWouldScroll(root, files.length > 1, open);
@@ -121,44 +98,6 @@ function CardFileList({
     const padding = Number.parseFloat(getComputedStyle(box).paddingBlockEnd) || 0;
     box.style.maxHeight = `${last.offsetTop + last.offsetHeight - first + 2 * padding}px`;
   }, [open]);
-  const act = async (id: string | null, opening: boolean, name: string) => {
-    const key = id ?? "";
-    const api = window.infinitary.cards;
-    const tell = (line: string) => setNotices((was) => ({ ...was, [key]: line }));
-    setPending({ id, saving: !opening });
-    tell("");
-    try {
-      if (opening) {
-        const result = await api.openSavedFile(cardId, id);
-        if (result === "missing") {
-          setSaved(await api.savedFiles(cardId, ids));
-          tell(cardFileMissingWords(name));
-        } else if (result === "revealed") {
-          tell(cardFileRevealedWords(name));
-        } else if (result === "failed") {
-          tell(CARD_FILE_WORDS.openFailed);
-        }
-      } else if (id === null) {
-        await api.saveFiles(cardId, ids, folderName);
-        setSaved(await api.savedFiles(cardId, ids));
-        setNotices({});
-      } else {
-        await api.saveFile(cardId, id);
-        setSaved(await api.savedFiles(cardId, ids));
-      }
-    } catch (error) {
-      tell(
-        opening
-          ? CARD_FILE_WORDS.openFailed
-          : error instanceof Error && error.message
-            ? error.message
-            : cardFileNotSavedWords(name),
-      );
-    } finally {
-      setPending(null);
-    }
-  };
-  const busy = saved === null || pending !== null;
   return (
     <div
       ref={root}
@@ -216,8 +155,79 @@ function CardFileList({
   );
 }
 
-/** The counting row under a folded or opened file list. */
-function CardFilesCount({
+/**
+ * What this computer saved of a card's files, with Save, Open and Save all
+ * on them: a card's own list and the task record's Files tab
+ * (`TaskFilesView`) share it. It reads the saved record again only when the
+ * card or its file ids change, never on a re-render or a pushed copy of the
+ * same list. `act(null, ...)` is Save all, into a folder named `folderName`.
+ */
+export function useCardFileSaves(cardId: string, files: readonly CardFile[], folderName: string) {
+  const [saved, setSaved] = useState<SavedCardFiles | null>(null);
+  const [pending, setPending] = useState<{ id: string | null; saving: boolean } | null>(null);
+  const [notices, setNotices] = useState<Record<string, string>>({});
+  // A file id never holds a line break, so the joined ids name the list.
+  const idsKey = files.map((file) => file.id).join("\n");
+  const ids = useMemo(() => (idsKey ? idsKey.split("\n") : []), [idsKey]);
+  useEffect(() => {
+    let live = true;
+    window.infinitary.cards.savedFiles(cardId, ids).then(
+      (snapshot) => {
+        if (live) setSaved(snapshot);
+      },
+      () => {
+        if (live) setSaved({ files: [], batch: null });
+      },
+    );
+    return () => {
+      live = false;
+    };
+  }, [cardId, ids]);
+  const act = async (id: string | null, opening: boolean, name: string) => {
+    const key = id ?? "";
+    const api = window.infinitary.cards;
+    const tell = (line: string) => setNotices((was) => ({ ...was, [key]: line }));
+    setPending({ id, saving: !opening });
+    tell("");
+    try {
+      if (opening) {
+        const result = await api.openSavedFile(cardId, id);
+        if (result === "missing") {
+          setSaved(await api.savedFiles(cardId, ids));
+          tell(cardFileMissingWords(name));
+        } else if (result === "revealed") {
+          tell(cardFileRevealedWords(name));
+        } else if (result === "failed") {
+          tell(CARD_FILE_WORDS.openFailed);
+        }
+      } else if (id === null) {
+        await api.saveFiles(cardId, ids, folderName);
+        setSaved(await api.savedFiles(cardId, ids));
+        setNotices({});
+      } else {
+        await api.saveFile(cardId, id);
+        setSaved(await api.savedFiles(cardId, ids));
+      }
+    } catch (error) {
+      tell(
+        opening
+          ? CARD_FILE_WORDS.openFailed
+          : error instanceof Error && error.message
+            ? error.message
+            : cardFileNotSavedWords(name),
+      );
+    } finally {
+      setPending(null);
+    }
+  };
+  return { saved, pending, notices, busy: saved === null || pending !== null, act };
+}
+
+/**
+ * The counting row under a folded or opened file list, and the Files tab's
+ * Save all row, which has no list to fold and so no `onToggle`.
+ */
+export function CardFilesCount({
   files,
   hidden,
   named,
@@ -238,7 +248,7 @@ function CardFilesCount({
   saving: boolean;
   busy: boolean;
   notice?: string;
-  onToggle: () => void;
+  onToggle?: () => void;
   onPress: () => void;
 }) {
   const counted = open ? files : files.slice(files.length - hidden);
@@ -300,15 +310,17 @@ function CardFilesCount({
           </>
         )}
       </span>
-      <Button
-        variant="ghost"
-        size="sm"
-        style={{ flexShrink: 0 }}
-        aria-expanded={open}
-        onClick={onToggle}
-      >
-        {open ? CARD_FILE_WORDS.showFewer : CARD_FILE_WORDS.showAll}
-      </Button>
+      {onToggle && (
+        <Button
+          variant="ghost"
+          size="sm"
+          style={{ flexShrink: 0 }}
+          aria-expanded={open}
+          onClick={onToggle}
+        >
+          {open ? CARD_FILE_WORDS.showFewer : CARD_FILE_WORDS.showAll}
+        </Button>
+      )}
       <Button
         variant="secondary"
         size="sm"
@@ -424,8 +436,11 @@ function middleNeeds(middle: HTMLElement, body: HTMLElement): number {
   return above + air + content;
 }
 
-/** The same host button stays focused when Save becomes Open. */
-function CardFileStrip({
+/**
+ * One file's row: a card's own list, and the task record's Files tab
+ * (`TaskFilesView`). The same host button stays focused when Save becomes Open.
+ */
+export function CardFileStrip({
   file,
   saved,
   saving,

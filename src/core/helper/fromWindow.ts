@@ -63,6 +63,15 @@ export async function workFromWindow(options: WorkFromWindowOptions): Promise<Wo
 }
 
 /**
+ * Whether this computer's work keeps a grant its window would follow: one
+ * neither left nor kept beside its own first mate (`JoinedHome.keepOwn`).
+ */
+export function grantFollowed(workDir: string, joined: JoinedHome): boolean {
+  const found = windowFromWork(workDir, joined.leftDeviceId());
+  return Boolean(found && found.grant.deviceId !== joined.keptOwnDeviceId());
+}
+
+/**
  * The grant a Mac's work keeps, for its window to control the same home
  * with (`Shell`): only a grant of kind `mac`, never one that only runs work,
  * never the device this app last left or was removed as, and never the

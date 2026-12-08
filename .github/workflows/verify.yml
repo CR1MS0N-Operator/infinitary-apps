@@ -92,7 +92,7 @@ on:
         default: true
       # Only the swept batch's call takes it (batch-checks.yml).
       confirm:
-        description: Confirm each failed Linux test group's failed test files, three rounds, once the test groups end
+        description: Confirm each failed Linux test group's failed test files, three rounds, as soon as that group ends
         required: false
         type: boolean
         default: false
@@ -1052,17 +1052,28 @@ jobs:
           retention-days: 14
 
   # A merge batch's confirm of each Linux test group (docs/testing.md, "The
-  # swept batch"; INF-4382): once the test groups ended and one failed, each
-  # group's own confirm reads that group's failed job's log for the test files
-  # it names as failed (scripts/batch-failures.mjs) and runs them three rounds
-  # on the same version on hosted Linux (.github/actions/batch-confirm), while
-  # the journeys and the Mac lanes run on. A group that did not fail passes
-  # it; a failed group whose log names no test file fails it. Only the swept
-  # batch's call asks for it, and its failures job leaves the jobs these took
-  # out of the later confirm. Each group is named as linux-tests names it.
+  # swept batch"; INF-4382): each group's own confirm starts beside its group
+  # and waits for that group's job alone, not the whole matrix, since a needs
+  # on linux-tests held a group that failed in ten minutes behind one that
+  # ran fifty (batch run 47394474350). Once its group failed, it reads that
+  # job's log for the test files it names as failed
+  # (scripts/batch-failures.mjs) and runs them three rounds on the same
+  # version on hosted Linux (.github/actions/batch-confirm), while the other
+  # groups, the journeys and the Mac lanes run on. A group that did not fail
+  # passes it; a failed group whose log names no test file fails it. Only the
+  # swept batch's call asks for it, and its failures job leaves the jobs
+  # these took out of the later confirm. Each group is named as linux-tests
+  # names it. It runs whenever linux-tests does, needing what that needs.
+  # A call naming `lanes` asks for none: its matrix lists every group, and a
+  # confirm whose group never runs would wait out its limit.
   linux-tests-confirm:
-    needs: linux-tests
-    if: ${{ !cancelled() && inputs.confirm && needs.linux-tests.result == 'failure' }}
+    needs: request
+    if: ${{ inputs.confirm && inputs.lanes == '' && !inputs.installer_only && !inputs.installer_reuse && !inputs.mac_only && inputs.part != 'journeys' }}
+    # Each confirm's own, which a merge batch's stop after failed code checks
+    # enters to cancel it with its group (batch-checks.yml's stop), so a
+    # cancelled group leaves no red confirm of its own beside the real failure.
+    concurrency:
+      group: ${{ format('batch-stop-{0}-{1}-verify-confirm-{2}', github.run_id, github.run_attempt, strategy.job-index) }}
     name: ${{ format('{0} · Confirm failed {1}', inputs.trigger || 'Manual request', matrix.group) }}
     strategy:
       fail-fast: false
@@ -1077,7 +1088,9 @@ jobs:
           - Environment checks (Linux; group 2/2)
           - Browser tests (Linux)
     runs-on: ubuntu-24.04
-    timeout-minutes: 60
+    # Its group's wait for a Linux place and its tests' own 60-minute limit,
+    # then the three rounds' 60.
+    timeout-minutes: 150
     steps:
       # A refused checkout waits until GitHub takes the job's token again,
       # then runs once more (docs/testing.md, "GitHub refusing a job's token").

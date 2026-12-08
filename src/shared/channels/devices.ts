@@ -25,6 +25,7 @@ import {
   PAIRING_LINK_ALSO_MAX,
   thisMacSchema,
 } from "../devices";
+import { firstMatesViewSchema } from "../firstMates";
 import {
   forgeBrowserSignInSchema,
   forgeCliSignInResultSchema,
@@ -665,9 +666,28 @@ export const deviceChannels = {
     request: z.tuple([]),
     response: thisMacSchema,
   },
-  // Joins Firstmate on another Mac with a link its person pasted at this
-  // app's first launch, after they confirmed it. On success the shell stops
-  // this Mac's own Firstmate and the window starts over as the other Mac's.
+  // The first mates this computer keeps and which one its window shows
+  // (docs/view.md, "Several first mates"); a read also checks again
+  // whether each kept one answers from here, as the list opens.
+  "inf:devices:first-mates": {
+    effect: "read",
+    surface: "host",
+    request: z.tuple([]),
+    response: firstMatesViewSchema,
+  },
+  // Shows another kept first mate, or this computer's own: the window starts
+  // over on it, and this computer's own first mate keeps running.
+  "inf:devices:show-first-mate": {
+    effect: "change",
+    surface: "host",
+    request: z.tuple([z.string().min(1).max(64)]),
+    response: z.object({ shown: z.boolean() }),
+  },
+  // Joins Firstmate on another Mac with a link its person pasted, after they
+  // confirmed it. On success the window starts over as the other Mac's; this
+  // Mac's own Firstmate and every kept first mate stay, except at a first
+  // launch where nothing was done yet, where its own Firstmate stops
+  // (docs/view.md, "Several first mates").
   "inf:devices:join": {
     effect: "change",
     surface: "host",
@@ -737,8 +757,9 @@ export const deviceChannels = {
     request: z.tuple([remoteLoginAddressSchema, joinAtOptionsSchema.optional()]),
     response: linkAtAnswerSchema,
   },
-  // Leave: this Mac stops controlling the other one and returns to its own
-  // first launch, telling that Mac first when it is in reach.
+  // Leave: this Mac stops controlling the shown first mate, telling its
+  // computer first when it is in reach, and shows the one shown before it,
+  // else its own, else its own first launch.
   "inf:devices:leave": {
     effect: "change",
     surface: "host",

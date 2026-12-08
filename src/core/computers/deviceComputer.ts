@@ -111,6 +111,8 @@ export function deviceComputer(options: DeviceComputerOptions, deviceId: string)
         cancel: async () => {
           await signIns.cancelForge(deviceId);
         },
+        setCommitIdentity: (host, identity, revision) =>
+          signIns.setCommitIdentity(deviceId, host, identity, revision),
         signOut: async (host) => {
           await signIns.signOutForge(deviceId, host);
         },

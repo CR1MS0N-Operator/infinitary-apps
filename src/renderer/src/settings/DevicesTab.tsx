@@ -9,6 +9,7 @@ import {
   type OwnComputerNames,
   ownNameOf,
 } from "@shared/devices";
+import { switches } from "@shared/firstMates";
 import { formatNumber } from "@shared/i18n/format";
 import * as m from "@shared/i18n/messages.generated";
 import { NEARBY_OFF, NEARBY_RENEW_MS, type NearbyMacsView } from "@shared/nearbyMacs";
@@ -48,6 +49,7 @@ import {
   WaysSection,
 } from "./DevicesLinks";
 import { DeviceTopology } from "./DeviceTopology";
+import { FirstMatesSection } from "./FirstMatesSection";
 import { HomeMoveQuestion, useHomeMove } from "./HomeMove";
 import { StandbyQuestion, useStandbyViews } from "./Standby";
 import { KeepHomeQuestion } from "./TakeOverSection";
@@ -142,10 +144,20 @@ const SCROLL_KEYS = new Set(["ArrowUp", "ArrowDown", "PageUp", "PageDown", "Home
  */
 export function DevicesTab() {
   const thisMac = useShellStore((s) => s.thisMac);
-  if (!isView(thisMac)) return <HomeDevicesTab />;
+  // Several first mates kept: Your first mates leads, with Leave on the shown row.
+  const several = useShellStore((s) => switches(s.firstMates));
+  if (!isView(thisMac))
+    return (
+      <>
+        <FirstMatesSection />
+        <HomeDevicesTab />
+      </>
+    );
   return (
     <>
-      <ControllingTab mac={thisMac} />
+      {several && <FirstMatesSection />}
+      <ControllingTab mac={thisMac} rowHidden={several} />
+      {!several && <FirstMatesSection addOnly />}
       <div style={{ marginTop: SECTION_GAP }}>
         {thisMac.devicesNeedUpdateThere ? (
           <div className="fm-devices-say" data-devices-wait="">

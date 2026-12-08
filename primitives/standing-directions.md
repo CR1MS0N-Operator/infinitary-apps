@@ -37,6 +37,8 @@ Directions are instructions to weigh with the work, not data to search: they nev
 ## Operations and lifecycle
 
 - Add creates a direction with `text` and `scope`; revise replaces its wording by `d:` identifier; retire removes its active influence.
+- A new direction's identifier is short, `d-` and six characters, whether the first mate adds it or a correction's "keep for this project" offer does (`StandingDirections.newId`).
+- A revise, a retire and the `knowledge` tool's read name a direction by its whole identifier or by a start of it at least 8 characters long that only one direction the reader may see has (`StandingDirections.resolveId`, INF-9366): a start two share is refused naming both whole identifiers, and a miss says to read the directions first, never to add one again.
 - Every change is a new revision with the reason the first mate gave; the history stays readable, and retirement is not secure erasure.
 - A write naming an older revision than the current one is refused, so a stale edit never overwrites a newer one.
 - Delivery is whole, once per conversation and again on change (INF-1712 for the first mate, INF-2599 for a crewmate):

@@ -154,13 +154,14 @@ export type CorrectionWakeKind =
   | "kept-project-direction";
 
 /**
- * Batches of your own have their own byte-exact cases: the hold the first
+ * Batches of your own have their own byte-exact cases: the hold and the stuck batch the first
  * mate hears, a crewmate's send-back, the steer that its approved change
  * waits in a line (the batch line or the host's merge queue), and the notices
  * that an ended approval took a change out of that line.
  */
 export type OwnBatchWakeKind =
   | "batch-held"
+  | "batch-stalled"
   | "batch-sent-back"
   | "batch-rebuild"
   | "batch-trial-failed"

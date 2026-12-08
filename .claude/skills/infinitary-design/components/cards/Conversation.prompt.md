@@ -34,6 +34,11 @@ Oldest at the top, the newest at the foot, the body scrolled to the foot on open
 - "Answered" over the cards the captain acted on, newest first, each once: its tile, then "You chose “…”" or "You replied “…”" and when, in `--fg-3` at `--text-xs`.
 - A tile opens its card: a live card comes forward and its Hide returns to the conversation in this view; a closed one opens as a past card, whose minus does the same.
 
+## Under a project focus
+
+While the window is focused on a project (`components/core/ProjectFocus`), Everything, Cards and the strip show only the rounds about that project and those about no project, and Waiting on you leaves out the cards the stack holds back.
+Nothing marks what was left out: the pill is the one notice, and All projects brings every round back.
+
 ## Reading on
 
 The core sends 30 rounds at a time; scrolling to the oldest end reads the next 30 and keeps the reader where they were, with "Reading earlier rounds…" in `--fg-3` while it reads.

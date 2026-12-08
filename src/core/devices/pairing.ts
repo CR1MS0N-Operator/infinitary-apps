@@ -940,7 +940,13 @@ export class DevicePairing implements PairedDevices {
       : link.locality
         ? link.locality === "this-mac"
         : this.dialsFromThisMac(on.socket.remoteAddress);
-    const kind = joinedKind(link.kind, onThisMac, request.data.window === true, system);
+    const kind = joinedKind(
+      link.kind,
+      onThisMac,
+      request.data.window === true,
+      system,
+      request.data.controls === true,
+    );
     // Work run as the home's own user on this Mac could read and change
     // everything the captain can: it must run as another user here.
     // On Windows the user says its identifier, and the home compares its own.

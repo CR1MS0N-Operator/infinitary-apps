@@ -9,7 +9,7 @@ source:
   "#the-task-board":
     "dcf26d19e2edd05a"
   "#a-tasks-card":
-    "f3501052d94b114e"
+    "ac9c598709816259"
   "#a-task-split-into-parts":
     "426aecd18febc4fa"
   "#tags":
@@ -118,6 +118,7 @@ Sous son titre se trouve une rangée d’onglets :
 
 - **Infos** : ce que vous avez demandé, où elle en est, ses étiquettes et comment elle est livrée.
 - **Cartes** : les cartes que la tâche vous a montrées, avec leur nombre.
+- **Fichiers** : chaque fichier, image, enregistrement et extrait sonore des cartes de la tâche, chacun une seule fois, avec leur nombre. Enregistrez ou ouvrez les fichiers, enregistrez-les tous d’un coup, et ouvrez les images et les enregistrements dans la visionneuse d’images.
 - **Activité** : chaque ligne qu’a écrite la tâche, dans l’ordre.
 - **Équipier** : la conversation de l’équipier lui-même, ligne par ligne, pendant qu’il travaille.
 - **Navigateur** : une page que l’équipier a ouverte dans son propre navigateur, quand il en a une.

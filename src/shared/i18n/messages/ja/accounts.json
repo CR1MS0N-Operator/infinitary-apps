@@ -54,7 +54,6 @@
   "accountsCodeStepWaiting": "{site} を待っています...",
   "accountsConnectAddAnother": "{provider} アカウントをもう1つ追加",
   "accountsConnectAddressCopied": "アドレスをコピーしました。",
-  "accountsConnectAntigravityLoginOn": "Antigravity は {here} のログインを使います",
   "accountsConnectAntigravityLoginThere": "Antigravity はそちらのログインを使います",
   "accountsConnectBrowser": "ブラウザでサインイン",
   "accountsConnectCancel": "キャンセル",

@@ -31,6 +31,16 @@ The composition root binds an implementation per kind (`ForgeBindings`); a kind 
 GitHub, GitLab and Bitbucket are bound; they are the kinds with change requests (`hasChangeRequests`, `src/shared/forge.ts`), which the merge path, the kept merge approval and the settle words read instead of naming GitHub.
 Bitbucket is Bitbucket Cloud at bitbucket.org ("Bitbucket sign-in and projects" and "Bitbucket pull requests" below), and Bitbucket Data Center 8.19 or newer at any other address ("Bitbucket Data Center" below).
 
+## Commit identity on a connection
+
+Under Settings → Integrations, each GitHub or GitLab connection on a work computer offers **Commit identity**.
+**Use Git’s settings** preserves the working copy’s current identity behavior; a project without a remote also keeps that behavior.
+Saving a name and email there sets both author and committer for new commits in fresh crewmate sessions on that connection, without writing repository or global Git settings.
+The session uses the host on its branch’s saved remote, even when the project folder’s origin changes.
+An unreadable explicit identity stops session startup instead of substituting another name; replace it or explicitly choose Git’s settings in the connection.
+Signing out or switching accounts on the same host removes the saved identity; renewing or signing in again to the same verified account keeps it, but a new sign-in invalidates outstanding editor saves.
+The choice changes neither authentication nor existing commits, running shells, batch credit or merge commits made by the host.
+
 ## Contributing through an owned fork
 
 On GitHub, GitLab, Bitbucket Cloud and Bitbucket Data Center, `ProjectContributions` reads the sign-in's project access and the host's fork relationship through `Forge.contributions` for pull-request delivery, never to prepare a local-only change.
@@ -123,6 +133,8 @@ GitHub, each GitLab host and each GitHub Enterprise host are shown in Settings -
   Copying never changes the sign-in flow, and "Open GitHub" still hands the page to the system browser.
   `INFINITARY_GITHUB_OAUTH_URL` points the flow at a stub in dev and e2e only.
 - **The store** (`signIns.ts`, `ForgeSignInStore`): `userData/forges/<host>/sign-in.json`, a 0700 directory and a 0600 one-line file `{ token, scopes, login, createdAt }` - plus `refreshToken`, `expiresAt` and `refreshExpiresAt` for a short-lived sign-in (below) - one per host.
+  The file also keeps `generation`, new with each sign-in saved, and `attributionGeneration`, which a sign-in again to the same verified account carries over from the one before; a file without them reads as `legacy:<createdAt>`.
+  An optional private `commit-identity.json` beside it binds the explicit name and email to the connection’s attribution generation.
   It is a sibling of the account vault, never a `PROVIDER_CATALOG` row and never visible to routing.
   Signing out deletes the directory; an OAuth App with no secret cannot revoke from the app, so the person revokes on GitHub's own page (github.com/settings/applications).
   Observe's redaction covers every GitHub sign-in shape (`gho_`, `ghu_`, `ghs_`, `ghr_`, `ghp_`, `github_pat_`), and the sign-in never rides an environment variable, an argument, a log line, a timeline event, a card, or anything the window reads.
@@ -1092,7 +1104,7 @@ What comes next is the crewmate's judgment, never a close the host schedules: th
 A changed head, a failed or unreadable check, or a draft or protected branch sends no merge.
 Every merge card click keeps the same head-bound approval, including for another branch's pull request (INF-1246), and an approval the app issued under autonomy is kept the same way.
 Its immutable review snapshot lives on `delivery.mergeAuthorization`, independently of the capped review list, and the existing repair declarations, guidance hold, revocation and restart reconciliation apply.
-A behavior-preserving repair merges only at the accepted head after checks pass; changed work needs a new offer and click.
+A behavior-preserving repair merges only at the accepted head after checks pass; changed work needs a new offer, which the captain clicks unless the task merges on its own and the offer does not ask the captain first ([delivery rigor](delivery-rigor.md), "A kept merge approval").
 Both merges read the change's saved story through one owner (`withPublishedStory`), so a kept approval on a story whose repair the host accepted refreshes the story to the repaired version before either merge goes.
 A confirmed continuing merge consumes the approval and wakes the crewmate once without closing its task or removing its working copy.
 A host merge result is not new captain guidance about that approval.
@@ -1254,7 +1266,7 @@ A change reaches the line only once its merge run has read its branch where the 
 So with no batch open, a change approved a few seconds after another can reach the line first, form a batch alone and merge ahead of it, and where the two clash the earlier-approved one is then the one left out.
 The combine fetches the default branch and each change's pushed branch into the project's folder and writes one commit per change on top with git's plumbing alone (`merge-tree --write-tree`, `commit-tree`), so no file and no branch of the folder moves.
 Each commit carries the change's checked title as its subject and, as its body, its story's What changed with the footers the active naming runbook has a commit carry (`presentationCommitMessage`), under the change's first author with a `Co-authored-by` line for everyone else who wrote its commits ("Credit on a batch's commit").
-A crew commit carries the person's own name wherever the computer that ran the task has one saved, and Infinitary otherwise, since each crewmate session's shell carries that name in `GIT_AUTHOR_*` and `GIT_COMMITTER_*`, which outrank a name a command passes with `-c` or saves; only a command's own `--author` or its own variables outrank it (`src/core/workspace/commitName.ts`).
+A crew commit uses the executing computer’s explicit identity for the task branch’s connection, or Git’s settings and then Infinitary when none is configured (see the connection settings above).
 The scratch commits the combine writes only to compute a change's own difference, which never reach the batch branch, carry the app's own identity (`APP_GIT_IDENTITY`, docs/infinitary-rename.md).
 A change built on another task's approved version that has not merged (docs/task-graph.md, "A part that starts at approval") names that task as `after` and its branch as `base` when its approval puts it in line (`ChangeMerge.mergeInBatch`).
 It waits in line, with no left-out note, until that task's change is carried ahead of it, then goes right behind it in the same batch or in a later one, whatever order the approvals came in (`carried`, `inTurn`).
@@ -1613,14 +1625,25 @@ The declaration is refused for any other version (naming both the held version a
 A combine at a new version drops it.
 Each held batch says who has its next step, in one rule the Batches panel and Settings share (`batchHoldState`, `src/shared/batches.ts`; the panel keeps a copy, `holdState` in its `words.ts`, since a panel imports only its own files, and `src/shared/batches.test.ts` holds the two equal):
 
-- the crew, while its repair works on it, fixes it, waits for its fix after a send-back, or declared that a rerun passed;
+- the crew, while its repair works on it, fixes it or waits for its fix after a send-back and something moves the batch, or while the repair's rerun declaration at its version names every check the hold names now;
 - the captain, while the repair's task waits on a card of theirs (a fix waiting for approval when that card merges), or while a setting where the project lives refuses the merge;
 - a rule where the project lives, such as a required review;
-- no one, while no repair is recorded or the recorded one closed.
+- no one, while no repair is recorded or the recorded one closed;
+- stalled, drawn as no one, while a repair is recorded and open but nothing moves the batch.
 
-Only the captain's and no one's ask anything of the captain.
+Something moves a held batch while its repair's crewmate is working or starting, or its task waits on something that ends by itself (a watched run or checks, background work, another task, a scheduled continuation or an allowance reset; never the captain's decision or Start), while a review or repair assessment of the repair's task is at work (running or starting), waits on something that ends by itself as above, or has a card up (an idle review kept for proof moves nothing), while a check still runs at the version the app reads (its own, or its declared fix's early run's commit), or while a declared fix joins it at the next pass (`awaitedJoins`).
+Checks the app has not read yet, as after a restart, are unknown and count as running, so nothing reads stalled before the app knows.
+Each pass reads a held batch's checks even while it waits for a fix after a send-back or holds an early run whose fix's task closed, so that unknown ends at the first pass and a check counts as running only while it does.
+A rerun declaration that misses a check the hold names now is no pass: the batch reads as the rest of its facts say, so a stopped repair reads stalled.
+Before the board is read the repair's state is unknown and reads as the crew's; once read, a repair the board no longer lists is closed.
+`batches.list` carries the checks the declaration names (`passedChecks`; a declaration from an older home without it answers the hold's checks), whether a fix joins next (`fixJoins`) and the repair's open review (`repair.review`), read on the board, and both surfaces read them, the board rows and the checks reading through one mapping (`batchHoldFactsOf`, with the panel's copy `holdFactsOf`, held equal by the same test).
+`src/shared/batches.test.ts` checks both rules over every combination of these facts, in both copies of the rule.
+
+Only the captain's, no one's and stalled ask anything of the captain.
+A held version that reads stalled on two looks in a row, a minute apart, reaches the first mate once, as the `batch-stalled` wake (`BATCH_STALLED_OPENING`, `src/core/orchestrator/noticeWakes.ts`), read from the same `batches.list` answer and board rows (`StalledBatches`, `src/core/batches/stalled.ts`); one look is not enough, since a crewmate between its turn's end and the wait it declares reads stalled for a moment.
+The wake names the checks the hold names and the repair's key and state, and the first mate steers the repair, tries the batch again on its own judgment, or tells the captain on one card what stops it.
 Settings → Projects shows a held batch in the Changes group of the repository's settings on its project's page (`BatchHoldPanel`, `src/renderer/src/settings/`): a title and a sentence saying who has it, naming the repair by key, the repair's latest report line while it works (`outcomeSummary`), a line naming the declared fix its checks run with before approval while that early run has not failed, why it holds and since when, a button that brings the repair's card forward while it waits on one (Review the fix or Open its card), a button that opens the repair's task, one that opens the pull request, Try again, and Send back with a reason for the chosen changes, every control reached by keys.
-Try again and Send back lead only while a setting refuses the merge or no repair is working on it, with a line under Try again explaining that it combines the batch again and runs every check over; otherwise they fold under Step in yourself, and the box takes the plain background of the other boxes while the crew has the hold, a warning tint for the captain's step, and a danger tint when no one is fixing it.
+Try again and Send back lead only while a setting refuses the merge, no repair is working on it or nothing moves it, with a line under Try again explaining that it combines the batch again and runs every check over; otherwise they fold under Step in yourself, and the box takes the plain background of the other boxes while the crew has the hold, a warning tint for the captain's step, and a danger tint when no one is fixing it or nothing moves it.
 Try again combines the held changes and any approved fix again at a new version, so its checks run again; the changes waiting in line stay there for the next batch.
 If the same work combines to the branch's current or a held version, the combine advances the last commit's committer date until the version is new, without changing the work or adding a commit.
 A batch waiting on a merge its host still reads as running shows in the same place (`BatchWaitPanel`): since when, a button that opens its pull request, and Try again, which closes that pull request and combines its changes on a new one, with nothing to send back since nothing failed.
@@ -1634,7 +1657,7 @@ A batch GitHub removed from its own merge queue holds the same way, with GitHub'
 
 A send-back, from a repair, Settings or the first mate, keeps the captain's approval, as a failed batch of one does (INF-5097, the captain's answer Keep).
 The version sent back stands as `sent-back` (`standing`, `src/core/batches/line.ts`): its merge waits on the checks, its batch check reads failed with the reason, and no Merge anyway is offered.
-Its crewmate repairs it in a new version and declares that with `conflictRepair`: impact none goes in line once the branch's own checks pass, with no new card; changed-work ends the approval and comes back to the captain on a new merge card.
+Its crewmate repairs it in a new version and declares that with `conflictRepair`: impact none goes in line once the branch's own checks pass, with no new card; changed-work ends the approval and goes up on a new merge card, which the app approves once its checks pass when the task merges on its own and the captain decides otherwise ("A kept merge approval" in [delivery rigor](delivery-rigor.md)).
 Either way, the checks its project's rules name for a sent-back change finish at the repaired version before the declaration, or before the new card.
 Where no approval covers that version, the crewmate shows a new merge card.
 The app keeps every send-back of an open task's change on the project's batch record (`BatchSendBack`, `sentBack`): the version, the reason, the batch's pull request, the batch's failed checks, and the checks that never ran to an end there - cancelled, skipped or unfinished, as the hold last read them (`BatchHold.notRun`).
@@ -1684,7 +1707,7 @@ Collapsed, the panel's header says the open batch's state and how long it has he
 Its first words are bright unless the crew has the hold, and its left-out count is bright while a left-out change needs the captain or no one, as every panel marks what needs the captain.
 Open, it shows:
 
-- the open batch: a dot for its state, its number and size, its state and how long beside them (for a hold, `held` and how long, since the line below says who has it), for a hold a sentence saying who has it ("A held batch") with the repair's key as a button and its latest report line, its checks as a bar with how many passed (the bar's failed part and the failed-checks line stay grey with no red dot while the crew or captain has the step, and turn red only when no one is fixing it), each failed check by its job name after the last ` / ` with the whole name on rest and in the details card, a line naming the declared fix the checks run with before approval while that early run has not failed (`checkingFix`), the declared fix's key unless the sentence names it, its members as task chips (six, then "+N more"), Review the fix or Open its card while the repair waits on a card of the captain's (bringing that card forward through `point.showCard`), and Open in Settings while Settings holds the captain's next step: a setting, a rule or no repair;
+- the open batch: a dot for its state, its number and size, its state and how long beside them (for a hold, `held` and how long, since the line below says who has it), for a hold a sentence saying who has it ("A held batch") with the repair's key as a button and its latest report line, its checks as a bar with how many passed (the bar's failed part and the failed-checks line stay grey with no red dot while the crew or captain has the step, turn red only when no one is fixing it or nothing moves it, and read "Passed on a rerun" with an ok mark once a rerun declaration names every check the hold names), each failed check by its job name after the last ` / ` with the whole name on rest and in the details card, a line naming the declared fix the checks run with before approval while that early run has not failed (`checkingFix`), the declared fix's key unless the sentence names it, its members as task chips (six, then "+N more"), Review the fix or Open its card while the repair waits on a card of the captain's (bringing that card forward through `point.showCard`), and Open in Settings while Settings holds the captain's next step: a setting, a rule, no repair or nothing moving it;
 - one row for the changes waiting, and why, with a mono practice summary line (how many fit, are rebuilding, or wait on an earlier repair, plus `on held snapshot` when practiced against a verified held batch) and clickable rebuilding chips for waiting changes already being rebuilt;
 - a row for each change left out, ending with its next step and who has it, in one rule the panel and its details card share (`leftOutNext`, `src/shared/batches.ts`; the panel keeps a copy in its `words.ts`, and `src/shared/batches.test.ts` holds the two equal), the first that holds winning: "needs your merge" while its task waits on its merge card, "needs your answer" while it waits on another card of the captain's, "rejoins after checks" while its kept approval carries to a newer version whose checks run, "rebuilding" while its crewmate's turn runs or starts, "in review" while a review of it is open, "waiting for checks" while the app watches its checks or a run for its crewmate (a `checks` or `run` wait on its board row, `waits`), "after" and the key of the change ahead it clashes with, "merges alone" for an outside pull request its kept approval merges alone, "crewmate idle" while its task is still open with none of these, and "no one on it" only once its task closed or the board does not list it; a carried approval comes before the crew, since an open review never holds its merge.
   A batch pass drops the left-out note of a task that closed (`pruned`, `src/core/batches/line.ts`), so "no one on it" shows only until then.
@@ -1973,6 +1996,8 @@ GitHub's 405 "Base branch was modified" to a merge request is a `ForgeBaseMoved`
 A merge that meets it is sent again with the same short backoff, each try reading the pull request until GitHub decides (`UNDECIDED_REREAD_MS`) and sending only when it reads clean at the approved head, the captain's own click included; a conflict or another stop it reads then stops the merge as it would any other time.
 Still refused after the last try, a kept approval waits on `computing`, which the host reads again on its own and which wakes no one.
 The raw words stay on the error for the record and `plainProblem`; the kind is what code decides on.
+GitHub answers a pull-request create from a sign-in that may only read the repository with the same 404 as one naming a ref it cannot resolve, so `GitHubForge.openChange` reads the repository's own `permissions.push` after a 404 and, when the sign-in cannot write, refuses it as `permission` with that cause (`githubForge.ts`, `openWriteError`).
+A sign-in that may write keeps GitHub's 404, whose meaning is then the branch.
 
 ## Who reads it
 
