@@ -1,6 +1,10 @@
 {
   "placeAs": "dưới tên người dùng {user}",
   "placeHere": "tại đây",
+  "placeModelFullWait": {
+    "plural": "count",
+    "other": "Đang chờ: {model} đã chạy {count} lượt crewmate, tối đa cho phép cùng lúc, và một lượt đang chạy không bao giờ bị tạm dừng để nhường chỗ. Việc hiện có vẫn ở nơi nó bắt đầu."
+  },
   "placeOn": "trên {computer}",
   "placeOnOther": "trên máy tính kia",
   "placeOther": "Máy tính kia",
