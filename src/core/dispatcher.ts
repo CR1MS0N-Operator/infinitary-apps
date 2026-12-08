@@ -1221,7 +1221,10 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
       return services.settings.getFirstmateModel();
     },
 
-    "inf:settings:role-model:get": (role) => services.settings.getRoleModel(role),
+    "inf:settings:role-model:get": () => ({
+      review: services.settings.getRoleModel("review"),
+      plan: services.settings.getRoleModel("plan"),
+    }),
 
     // A role pin is tried first and passed over, saying so, when no account
     // here serves it, so any model its row lists may be saved

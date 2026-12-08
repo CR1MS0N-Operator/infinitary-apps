@@ -64,17 +64,11 @@ test("the Review model and Plan model rows keep their pins and clear them with A
       await expect(plan.locator(`option[value="${USUAL}"]`)).toHaveCount(1);
       await review.selectOption(USUAL);
       await plan.selectOption(USUAL);
-      const saved = () =>
-        page.evaluate(() =>
-          Promise.all([
-            window.infinitary.settings.getRoleModel("review"),
-            window.infinitary.settings.getRoleModel("plan"),
-          ]),
-        );
-      await expect.poll(saved).toEqual([
-        { provider: MOCK_PROVIDER_ID, id: MOCK_MODEL_ID },
-        { provider: MOCK_PROVIDER_ID, id: MOCK_MODEL_ID },
-      ]);
+      const saved = () => page.evaluate(() => window.infinitary.settings.getRoleModels());
+      await expect.poll(saved).toEqual({
+        review: { provider: MOCK_PROVIDER_ID, id: MOCK_MODEL_ID },
+        plan: { provider: MOCK_PROVIDER_ID, id: MOCK_MODEL_ID },
+      });
     });
 
     await test.step("a reopened window shows the same pins", async () => {
@@ -102,14 +96,8 @@ test("the Review model and Plan model rows keep their pins and clear them with A
     await test.step("Automatic clears a pin", async () => {
       await row("review").getByRole("combobox").selectOption("");
       await row("plan").getByRole("combobox").selectOption("");
-      const cleared = () =>
-        page.evaluate(() =>
-          Promise.all([
-            window.infinitary.settings.getRoleModel("review"),
-            window.infinitary.settings.getRoleModel("plan"),
-          ]),
-        );
-      await expect.poll(cleared).toEqual([null, null]);
+      const cleared = () => page.evaluate(() => window.infinitary.settings.getRoleModels());
+      await expect.poll(cleared).toEqual({ review: null, plan: null });
       await expect(row("review").getByRole("combobox")).toHaveValue("");
       await expect(row("plan").getByRole("combobox")).toHaveValue("");
     });

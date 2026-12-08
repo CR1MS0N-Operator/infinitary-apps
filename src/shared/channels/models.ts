@@ -13,6 +13,7 @@ import {
   modelsCatalogViewSchema,
   piModelRefViewSchema,
   quotaSnapshotViewSchema,
+  roleModelsSchema,
   routingSettingsSchema,
 } from "../quota";
 import type { ChannelDeclaration } from "./common";
@@ -106,8 +107,8 @@ export const modelChannels = {
     effect: "read",
     surface: "core",
     reach: "views",
-    request: z.tuple([modelRoleSchema]),
-    response: piModelRefViewSchema.nullable(),
+    request: z.tuple([]),
+    response: roleModelsSchema,
   },
   "inf:settings:role-model:set": {
     effect: "change",

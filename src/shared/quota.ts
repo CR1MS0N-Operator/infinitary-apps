@@ -441,6 +441,13 @@ export type PiModelRefView = z.infer<typeof piModelRefViewSchema>;
 export const modelRoleSchema = z.enum(["review", "plan"]);
 export type ModelRole = z.infer<typeof modelRoleSchema>;
 
+/**
+ * The model pinned for each role, read together because Settings' Intelligence
+ * board shows both rows (docs/routing.md, "A pinned review or plan model").
+ */
+export const roleModelsSchema = z.record(modelRoleSchema, piModelRefViewSchema.nullable());
+export type RoleModels = z.infer<typeof roleModelsSchema>;
+
 export const routingSettingsSchema = z.object({
   // Kept on the wire for older paired views; the home always reports true.
   dynamicRouting: z.boolean(),

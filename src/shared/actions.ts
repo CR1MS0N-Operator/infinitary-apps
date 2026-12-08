@@ -57,7 +57,7 @@ import type { Appearance, Layout } from "./preferences";
 import { normalizePrivateSite, type PrivateSitesView } from "./privateSites";
 import { projectSetupProposalSchema } from "./projectSetup";
 import { catalogEntry } from "./providers";
-import { type RoutingSettings, restoredPins } from "./quota";
+import { piModelRefViewSchema, type RoleModels, type RoutingSettings, restoredPins } from "./quota";
 import { reasoningWordInEnglish } from "./reasoning";
 import type { ReleaseNotesView } from "./releaseTracking";
 import { remoteLoginAddressSchema, remoteLoginWords } from "./remoteLogin";
@@ -1294,6 +1294,30 @@ const actionLines = {
     done: (v) =>
       `First mate model ${v.model ? `${(v.model as { provider: string; id: string }).provider}/${(v.model as { id: string }).id}` : "Auto"}`,
   },
+  "review-model": {
+    area: "intelligence",
+    tier: "asked",
+    change: "inf:settings:role-model:set",
+    current: "inf:settings:role-model:get",
+    value: z.strictObject({ model: piModelRefViewSchema.nullable() }),
+    // i18n-exempt: served only to a model, which stays English
+    line: "Pin the model that runs a careful review; null restores Auto. Tried before the review's own choice, and passed over, saying why, when no account here serves it.",
+    toRequest: (v) => ["review", v.model],
+    readValue: (c) => ({ model: (c as RoleModels).review }),
+    done: (v) => roleModelPinDone(m.settingsRoleReviewModel(), v.model),
+  },
+  "plan-model": {
+    area: "intelligence",
+    tier: "asked",
+    change: "inf:settings:role-model:set",
+    current: "inf:settings:role-model:get",
+    value: z.strictObject({ model: piModelRefViewSchema.nullable() }),
+    // i18n-exempt: served only to a model, which stays English
+    line: "Pin the model that plans a task the first mate sorts as a plan; null restores Auto. Tried before that task's own choice, and passed over, saying why, when no account here serves it.",
+    toRequest: (v) => ["plan", v.model],
+    readValue: (c) => ({ model: (c as RoleModels).plan }),
+    done: (v) => roleModelPinDone(m.settingsRolePlanModel(), v.model),
+  },
   "firstmate-account": {
     area: "intelligence",
     tier: "asked",
@@ -1692,6 +1716,16 @@ export type ActionName = keyof typeof actionLines;
 /** The value an action accepts, as its line's schema reads it (unknown where a line is built generically). */
 export type ActionValue<A extends ActionName> = z.input<(typeof actionLines)[A]["value"]>;
 export const ACTIONS: Record<ActionName, ActionLine> = actionLines;
+
+/**
+ * A role pin's feed line: the row's own name from the catalog, so it speaks
+ * the captain's language, and where it settled. `settingsReasoningAuto` is
+ * the app's one bare word for the automatic choice.
+ */
+function roleModelPinDone(row: string, model: unknown): string {
+  const pin = piModelRefViewSchema.nullable().parse(model);
+  return `${row} ${pin ? `${pin.provider}/${pin.id}` : m.settingsReasoningAuto()}`;
+}
 export const ACTION_NAMES = Object.keys(ACTIONS) as ActionName[];
 export type ActionActor =
   | {

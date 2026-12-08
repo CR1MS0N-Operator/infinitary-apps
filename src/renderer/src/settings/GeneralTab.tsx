@@ -421,11 +421,9 @@ export function FirstmateModelRow({ account }: { account?: FirstmateAccountSlot 
  * no sign-in here serves is kept and passed over, which the model's record says.
  */
 export function RoleModelRow({ modelRole }: { modelRole: ModelRole }) {
-  const save = useSettingSave(async () => ({
-    model: await window.infinitary.settings.getRoleModel(modelRole),
-  }));
+  const save = useSettingSave(() => window.infinitary.settings.getRoleModels());
   const { available, byName } = useModelLists(save.refresh);
-  const chosen = save.value?.model ?? null;
+  const chosen = save.value?.[modelRole] ?? null;
   const words =
     modelRole === "review"
       ? {
@@ -434,9 +432,10 @@ export function RoleModelRow({ modelRole }: { modelRole: ModelRole }) {
         }
       : { title: m.settingsRolePlanModel(), description: m.settingsRolePlanModelDescription() };
   const choose = (model: PiModelRefView | null) => {
-    void save.save(async () => ({
-      model: await window.infinitary.settings.setRoleModel(modelRole, model),
-    }));
+    void save.save(async () => {
+      await window.infinitary.settings.setRoleModel(modelRole, model);
+      return window.infinitary.settings.getRoleModels();
+    });
   };
   return (
     <SettingRow

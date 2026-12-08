@@ -547,7 +547,7 @@ export function createApi(ipc: BridgeIpc, files: BridgeFiles): FirstmateApi {
         readableRequest("inf:settings:firstmate-model:set", () =>
           invoke("inf:settings:firstmate-model:set", model),
         ),
-      getRoleModel: (role) => invoke("inf:settings:role-model:get", role),
+      getRoleModels: () => invoke("inf:settings:role-model:get"),
       setRoleModel: (role, model) =>
         readableRequest("inf:settings:role-model:set", () =>
           invoke("inf:settings:role-model:set", role, model),

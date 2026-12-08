@@ -55249,39 +55249,43 @@
       "reach": "views",
       "request": {
         "type": "array",
-        "prefixItems": [
-          {
-            "type": "string",
-            "enum": [
-              "review",
-              "plan"
-            ]
-          }
-        ],
         "items": false,
-        "minItems": 1,
-        "maxItems": 1
+        "maxItems": 0
       },
       "response": {
-        "anyOf": [
-          {
-            "type": "object",
-            "properties": {
-              "provider": {
-                "type": "string"
+        "type": "object",
+        "propertyNames": {
+          "type": "string",
+          "enum": [
+            "review",
+            "plan"
+          ]
+        },
+        "additionalProperties": {
+          "anyOf": [
+            {
+              "type": "object",
+              "properties": {
+                "provider": {
+                  "type": "string"
+                },
+                "id": {
+                  "type": "string"
+                }
               },
-              "id": {
-                "type": "string"
-              }
+              "required": [
+                "provider",
+                "id"
+              ]
             },
-            "required": [
-              "provider",
-              "id"
-            ]
-          },
-          {
-            "type": "null"
-          }
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "required": [
+          "review",
+          "plan"
         ]
       }
     },
