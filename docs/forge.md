@@ -1996,6 +1996,8 @@ GitHub's 405 "Base branch was modified" to a merge request is a `ForgeBaseMoved`
 A merge that meets it is sent again with the same short backoff, each try reading the pull request until GitHub decides (`UNDECIDED_REREAD_MS`) and sending only when it reads clean at the approved head, the captain's own click included; a conflict or another stop it reads then stops the merge as it would any other time.
 Still refused after the last try, a kept approval waits on `computing`, which the host reads again on its own and which wakes no one.
 The raw words stay on the error for the record and `plainProblem`; the kind is what code decides on.
+GitHub answers a pull-request create from a sign-in that may only read the repository with the same 404 as one naming a ref it cannot resolve, so `GitHubForge.openChange` reads the repository's own `permissions.push` after a 404 and, when the sign-in cannot write, refuses it as `permission` with that cause (`githubForge.ts`, `openWriteError`).
+A sign-in that may write keeps GitHub's 404, whose meaning is then the branch.
 
 ## Who reads it
 
