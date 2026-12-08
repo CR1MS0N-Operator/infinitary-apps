@@ -187,7 +187,7 @@ Once that computer lists the change, the next pass sends the orders it held with
 
 Session JSONL is the one unbounded store, by choice.
 The captain's words (D2): "the sessions are very valuable. i think later we would explore some scrubbing / pruning process that reduces the storage need, but we shouldn't remove the entire session JSONL altogether."
-A request may carry less than the saved conversation: old bulky tool results are masked in memory, never on disk, and only when the prompt cache is cold or the prefix ends a cache block (`src/core/pi/toolOutputPruning.ts`).
+A request may carry less than the saved conversation: old bulky tool results are masked in memory, never on disk, and only when the prompt cache is cold or the prune frees at least a fifth of the prompt, at most once every eight requests (`src/core/pi/toolOutputPruning.ts`).
 The measurement below deletes and rewrites nothing.
 
 ### The measurement

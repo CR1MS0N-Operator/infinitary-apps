@@ -14,7 +14,7 @@
   "exclusions": [
     {
       "id": "observation-masking",
-      "reason": "Old bulky tool results are masked only in the request sent to the model, and only when the prompt cache is cold or the prefix ends a cache block; nothing on screen changes, and the saved conversation keeps every result."
+      "reason": "Old bulky tool results are masked only in the request sent to the model, and only when the prompt cache is cold or the prune frees at least a fifth of the prompt; nothing on screen changes, and the saved conversation keeps every result."
     }
   ]
 }

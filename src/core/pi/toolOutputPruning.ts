@@ -34,6 +34,20 @@ export const PRUNE_COOLDOWN_REQUESTS = 8;
 export const PRUNE_ENTRY = "tool-output-prune";
 
 /**
+ * Whether the prompt cache a pause left is gone: a lifetime of "off" or one
+ * already passed. Unknown facts are not cold, since a needless miss costs.
+ */
+export function cacheIsCold(facts: {
+  lifetimeMs: number | "off" | undefined;
+  lastRequestEndedAt: number | undefined;
+  now: number;
+}): boolean {
+  if (facts.lifetimeMs === "off") return true;
+  if (facts.lifetimeMs === undefined || facts.lastRequestEndedAt === undefined) return false;
+  return facts.now - facts.lastRequestEndedAt > facts.lifetimeMs;
+}
+
+/**
  * Results the agent needs as state, never as output it can ask for again:
  * the app's task, knowledge, card, forge and secret tools.
  */

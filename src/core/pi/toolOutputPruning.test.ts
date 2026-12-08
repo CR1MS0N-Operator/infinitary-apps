@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  cacheIsCold,
   PRUNE_COOLDOWN_REQUESTS,
   PRUNE_ENTRY,
   PRUNE_KEPT_RESULTS,
@@ -186,6 +187,15 @@ describe("pruning old bulky tool results in the request", () => {
     const before = JSON.stringify(messages);
     new ToolOutputPruning().prune(messages, input);
     expect(JSON.stringify(messages)).toBe(before);
+  });
+
+  it("calls the cache cold only when a pause outlived its lifetime", () => {
+    const now = 1_000_000;
+    expect(cacheIsCold({ lifetimeMs: "off", lastRequestEndedAt: now - 1, now })).toBe(true);
+    expect(cacheIsCold({ lifetimeMs: 300_000, lastRequestEndedAt: now - 300_001, now })).toBe(true);
+    expect(cacheIsCold({ lifetimeMs: 300_000, lastRequestEndedAt: now - 300_000, now })).toBe(false);
+    expect(cacheIsCold({ lifetimeMs: 300_000, lastRequestEndedAt: undefined, now })).toBe(false);
+    expect(cacheIsCold({ lifetimeMs: undefined, lastRequestEndedAt: now - 1, now })).toBe(false);
   });
 
   it("names its entry and its break-even", () => {
