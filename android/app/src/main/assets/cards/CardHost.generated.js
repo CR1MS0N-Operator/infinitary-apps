@@ -59829,6 +59829,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Your first mate started a new conversation with recent context.`;
   }
+  function feedFirstmateNewConversationQueued() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `سيبدأ نائب القبطان محادثة جديدة عند انتهاء هذه الجولة.`;
+      case "de":
+        return `Dein erster Offizier startet eine neue Unterhaltung, sobald dieser Durchgang endet.`;
+      case "es":
+        return `Tu primer oficial iniciará una nueva conversación cuando termine este turno.`;
+      case "fr":
+        return `Votre second démarrera une nouvelle conversation à la fin de ce tour.`;
+      case "ja":
+        return `このターンが終わると、一等航海士が新しい会話を始めます。`;
+      case "ko":
+        return `이 턴이 끝나면 일등항해사가 새 대화를 시작할게요.`;
+      case "pt-BR":
+        return `Seu imediato vai iniciar uma nova conversa quando este turno terminar.`;
+      case "ru":
+        return `Ваш старпом начнёт новый разговор, когда завершится этот ход.`;
+      case "vi":
+        return `Thuyền phó sẽ bắt đầu cuộc trò chuyện mới khi lượt này kết thúc.`;
+      case "zh-Hans":
+        return `这一轮结束后，你的大副将开始新对话。`;
+      case "zh-Hant":
+        return `這一輪結束後，你的大副將開始新對話。`;
+      case "en-XA":
+        return `[Ýöûŕ ƒîŕšţ ɱáţé ŵîļļ šţáŕţ á ñéŵ çöñṽéŕšáţîöñ ŵĥéñ ţĥîš ţûŕñ éñðš. ~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Your first mate will start a new conversation when this turn ends.‬`;
+    }
+    return `Your first mate will start a new conversation when this turn ends.`;
+  }
   function feedFirstmateStepFiled(input2) {
     const change = input2.change;
     switch (currentLanguage()) {
@@ -183048,6 +183079,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     feedFirstMateSaid,
     feedFirstMateSet,
     feedFirstmateFreshConversation,
+    feedFirstmateNewConversationQueued,
     feedFirstmateStepFiled,
     feedFirstmateStepFiledWhy,
     feedHandedToFirstmate,
@@ -188226,6 +188258,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "feedFirstMateSaid": ["text"],
     "feedFirstMateSet": ["text"],
     "feedFirstmateFreshConversation": [],
+    "feedFirstmateNewConversationQueued": [],
     "feedFirstmateStepFiled": ["change"],
     "feedFirstmateStepFiledWhy": ["change", "why"],
     "feedHandedToFirstmate": [],
