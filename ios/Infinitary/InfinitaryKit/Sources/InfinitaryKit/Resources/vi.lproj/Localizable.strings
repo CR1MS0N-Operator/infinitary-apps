@@ -2343,6 +2343,7 @@
 "panelChangeCardSize" = "Kích thước thẻ";
 "panelChangeCopyStop" = "Ngừng giữ bản sao trên máy tính khác";
 "panelChangeCostLimit" = "Khi nào tác vụ hỏi trước khi chi thêm";
+"panelChangeCrewCap" = "Số crewmate làm việc qua một mô hình";
 "panelChangeCrewGrouping" = "Nhóm hoạt ảnh thủy thủ đoàn theo dự án";
 "panelChangeCrewModelNames" = "Hiện tên mô hình của thủy thủ đoàn";
 "panelChangeCrewReasoning" = "Mức suy luận của thủy thủ đoàn";
@@ -4544,6 +4545,11 @@
 "settingsLocalSeatSaveFailed" = "Không thể lưu cài đặt mô hình cục bộ. Hãy thử lại.";
 "settingsMenuPaused" = "Đang tạm dừng";
 "settingsModelsAutomaticChoice" = "Infinitary tự chọn mô hình cho từng tác vụ. Bạn có thể chỉ định một mô hình cho tác vụ, hoặc ghim các mô hình để thử trước.";
+"settingsModelsCapField" = "Số crewmate cùng lúc cho %1$@";
+"settingsModelsCapLabel" = "Số crewmate cùng lúc";
+"settingsModelsCapNote" = "Số crewmate được làm việc qua mô hình này cùng một lúc. Việc nó không nhận được sẽ chờ, có ghi chú, và bắt đầu khi một crewmate xong việc. Không việc nào đang chạy bị dừng.";
+"settingsModelsCapSaveFailed" = "Không lưu được số crewmate làm việc qua mô hình này. Vui lòng thử lại.";
+"settingsModelsCapUncapped" = "Không giới hạn";
 "settingsModelsDormantPins" = "Các mục ghim này đã tắt trước khi nâng cấp. Infinitary sẽ không thử chúng trừ khi bạn khôi phục. Để Infinitary tự chọn lại nơi chạy dự án, hãy chọn Tự động trong Dự án → Chạy trên.";
 "settingsModelsHeading" = "Mô hình";
 "settingsModelsNotInUse" = "không dùng";
