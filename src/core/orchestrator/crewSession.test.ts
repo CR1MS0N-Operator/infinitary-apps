@@ -47,6 +47,7 @@ import {
   crewmateResumeToken,
   crewmateSessionSpec,
 } from "./crewSession";
+import { seatSessionSpec } from "./seat";
 
 it.each(["pi", "claude"] as const)(
   "a %s session carries the editable body folder to its instructions and tools",
@@ -413,6 +414,123 @@ it.each(priceSteps)(
   },
 );
 
+// INA2-69 (INA2-59's adopted step): a crewmate reads a live turn bill -
+// turn, context, cache, cost and duration - on each new tool result and
+// user input, written in memory at the convert-to-LLM boundary so nothing
+// already sent changes bytes and the prompt-cache prefix survives.
+it("a crewmate's real Pi session carries the live turn bill on new dynamic input only", async () => {
+  const root = scratchDir("crew-turn-bill-");
+  writeFileSync(join(root, "note.txt"), "a small file the read tool answers\n");
+  const api = await startStubApi(() => true);
+  api.answer((request, res) => {
+    const tokens = Math.ceil(JSON.stringify(request.body).length / 4);
+    beginAnthropicStream(res, tokens, request.n);
+    if (request.n === 1) {
+      writeAnthropicToolUse(res, 0, { id: "read-1", name: "read", args: { path: "note.txt" } });
+      finishAnthropicStream(res, "tool_use", 16);
+      return;
+    }
+    writeAnthropicText(res, 0, "The note says a small file.");
+    finishAnthropicStream(res, "end_turn", 16);
+  });
+  const runtime = await piStubRuntime(api.url, { provider: "fm-crew", id: "sol", limits: sol });
+  const paths = appPathsFor(root);
+  const session = await createPiSessionFactory({ agentDir: join(root, "pi") }).open(
+    crewmateSessionSpec(
+      paths,
+      {
+        ...crewmateToolDelegate(),
+        machineId: LOCAL_MACHINE_ID,
+        taskId: "task-1",
+        cwd: root,
+        evidenceDir: crewmateEvidenceDir(paths, "task-1"),
+        model: { provider: "fm-crew", id: "sol" },
+      },
+      { backend: "pi", runtime },
+    ),
+  );
+  // The wire is JSON text: newlines escape there, the middle dot does not.
+  const turnBill = /\\n\[turn \d+(?: · ctx \S+)?(?: · cache \d+%)? · cost \S+(?: · last \S+)?\]/;
+  try {
+    await session.prompt("Read note.txt.");
+    await session.prompt("What did it say?");
+    expect(api.requests).toHaveLength(3);
+    const [first, second, third] = api.requests;
+    // The opening input enters before the first turn, when the bill has no
+    // measurement yet: it stays bare, as does everything already sent.
+    const opening = first?.body.messages?.[0];
+    expect(JSON.stringify(opening)).toContain("Read note.txt.");
+    expect(JSON.stringify(opening)).not.toContain("[turn ");
+    // The tool result of the first turn carries turn one's measurement.
+    expect(second?.raw).toMatch(turnBill);
+    expect(second?.raw).toContain("[turn 1");
+    // Its opening message's text is unchanged from what the first request
+    // sent: the footer never rewrites history, so the cached prefix still
+    // matches. (The provider moves its cache_control breakpoint as the
+    // conversation grows, which is its own caching, not the bill's.)
+    const textIn = (message: unknown) => {
+      const content = (message as { content?: unknown })?.content;
+      if (!Array.isArray(content)) return String(content ?? "");
+      return content
+        .map((part) =>
+          typeof part === "object" && part !== null
+            ? String(
+                (part as { text?: string; content?: string }).text ??
+                  (part as { content?: string }).content ??
+                  "",
+              )
+            : String(part),
+        )
+        .join("|");
+    };
+    expect(textIn(second?.body.messages?.[0])).toBe(textIn(first?.body.messages?.[0]));
+    expect(textIn(second?.body.messages?.[0])).not.toContain("[turn ");
+    // The follow-up input carries the refreshed bill, and assistant turns
+    // never carry one at all.
+    expect(third?.raw).toMatch(turnBill);
+    expect(third?.raw).toContain("[turn 2");
+    for (const request of api.requests) {
+      for (const message of request.body.messages ?? []) {
+        if (message.role === "assistant") expect(JSON.stringify(message)).not.toMatch(turnBill);
+      }
+    }
+  } finally {
+    session.dispose();
+    await session.closed();
+    await catalogRefreshesSettled();
+    await api.close();
+  }
+});
+
+// INA2-69: the bill is the crewmate's alone. Neither the first mate's seat
+// nor a one-shot classifier opts its spec in, so no counter ever reaches the
+// conversation the captain's own window reads.
+it("only the crewmate preset opts in to the live turn bill", () => {
+  const root = scratchDir("crew-turn-bill-optin-");
+  const crewmate = crewmateSessionSpec(
+    appPathsFor(root),
+    {
+      ...crewmateToolDelegate(),
+      machineId: LOCAL_MACHINE_ID,
+      taskId: "task-1",
+      cwd: root,
+    },
+    { backend: "claude", accountId: "acct_claude" },
+  );
+  expect(crewmate.liveTurnBill).toBe(true);
+  const seat = seatSessionSpec({
+    paths: {
+      firstmateHomeDir: root,
+      firstmateSessionsDir: join(root, "sessions"),
+      firstmateClaudeDir: join(root, "claude"),
+    },
+    binding: { backend: "claude", accountId: "acct_claude" },
+    model: { provider: "fm-mock", id: "mock-1" },
+    tools: [],
+  });
+  expect(seat.liveTurnBill).toBeUndefined();
+});
+
 // A user's report: GPT-6.2 never reuses a request's `instructions` from its
 // prompt cache, so every request of a crewmate's conversation paid for its
 // whole instructions again, while the input's leading items are reused.
@@ -505,9 +623,13 @@ it("a crewmate's real Pi session on Codex sends its instructions first in the co
     // The second request continues the first on the same socket: it sends
     // only the new message, so the instructions stay in the reused prefix.
     expect(second?.previous_response_id).toBe("resp_1");
-    expect(second?.input).toEqual([
-      { role: "user", content: [{ type: "input_text", text: "Now the tests." }] },
-    ]);
+    const followUp = second?.input as { role: string; content: { type: string; text: string }[] }[];
+    // The live turn bill (INA2-69) rides the follow-up input: new dynamic
+    // input only, never a rewrite of what the first response already sent.
+    expect(followUp).toHaveLength(1);
+    expect(followUp[0]?.role).toBe("user");
+    expect(followUp[0]?.content[0]?.type).toBe("input_text");
+    expect(followUp[0]?.content[0]?.text).toMatch(/^Now the tests\.\n\[turn 1 · /);
   } finally {
     session.dispose();
     await session.closed();

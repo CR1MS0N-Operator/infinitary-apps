@@ -368,5 +368,8 @@ export function crewmateSessionSpec(
     // Crew turns are long by design: no time bound, the provider's retries.
     bounds: { request: { retries: CREWMATE_RETRIES } },
     compaction: SESSION_COMPACTION,
+    // The live turn bill (turn, context, cache, cost) rides each new tool
+    // result and steer in memory only, so the cache prefix survives.
+    liveTurnBill: true,
   };
 }

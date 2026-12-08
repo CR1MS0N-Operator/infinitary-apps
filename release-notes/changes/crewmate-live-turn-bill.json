@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "crewmate-live-turn-bill",
+      "reason": "A change to what a crewmate reads inside its own session input - a one-line turn, context, cache and cost footer appended in memory to new tool results and steers - with no surface a person reads changing."
+    }
+  ]
+}

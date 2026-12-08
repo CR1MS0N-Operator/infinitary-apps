@@ -79,6 +79,7 @@ import {
 import { createCrewmateResourceLoader } from "./piResourceLoader";
 import { observeRequests, retentionLifetimeMs, sentRetention } from "./requestObserver";
 import { piToolsOf } from "./toolSpec";
+import { TurnBill } from "./turnBill";
 import type { ModelRuntime } from "./types";
 import { answerUnansweredCalls } from "./unansweredCalls";
 import { rememberReportedCounts, reportedCountsOf } from "./usagePresence";
@@ -426,6 +427,8 @@ class PiOneShotSession implements ModelSession {
  */
 class PiRollingSession implements ModelSession {
   readonly controlProfile = PI_CONTROL_PROFILE;
+  /** The live turn bill, when the spec opted in (`SessionSpec.liveTurnBill`). */
+  private turnBill: TurnBill | undefined;
   /** The failure an `abort(failure)` asked the cut turn to report. */
   private failure: string | undefined;
   private promptOpen = false;
@@ -482,9 +485,17 @@ class PiRollingSession implements ModelSession {
       instructions: { current: ServedInstructions | undefined };
       /** What a coding session opened at on its spec's model. */
       reasoning?: Reasoning;
+      /** The spec's live turn bill opt-in (`SessionSpec.liveTurnBill`). */
+      liveTurnBill?: boolean;
     },
   ) {
     if (options.stripFailed) stripFailedThinking(session.messages);
+    if (options.liveTurnBill) {
+      // The transcript restored at open was already sent bare: annotating it
+      // now would only cost cache. Everything new gets the bill once.
+      this.turnBill = new TurnBill();
+      this.turnBill.seed(session.messages);
+    }
     this.unsubscribeTracking = session.subscribe((event) => this.onPiEvent(event));
     // Pi polls for steers after preparing its next request (where it folds
     // before the next response) only when it holds none already, so an input
@@ -495,11 +506,13 @@ class PiRollingSession implements ModelSession {
     if (agent?.convertToLlm) {
       const convert = agent.convertToLlm;
       const pictures = customPictureContext(session.sessionManager);
-      agent.convertToLlm = (messages) =>
-        convert.call(
-          agent,
-          isCustomApiProvider(session.model?.provider ?? "") ? pictures(messages) : messages,
-        );
+      const bill = this.turnBill;
+      agent.convertToLlm = (messages) => {
+        const seen = isCustomApiProvider(session.model?.provider ?? "")
+          ? pictures(messages)
+          : messages;
+        return convert.call(agent, bill ? bill.annotate(seen) : seen);
+      };
     }
     // The safe stop's gate (`stopSafely`), after Pi's own check: a call
     // asked once the stop stands never runs and says why, and a call it
@@ -889,6 +902,11 @@ class PiRollingSession implements ModelSession {
     }
     if (this.promptOpen && this.failure === undefined && type === "turn_end") {
       this.countModelTurn(event);
+    }
+    // The bill reads the turn as Pi measured it; a cut or failed turn's
+    // partial counts are dropped inside the bill itself.
+    if (type === "turn_end") {
+      this.turnBill?.noteTurnEnd((event as { message?: unknown }).message);
     }
   }
 
@@ -1365,6 +1383,7 @@ async function openRolling(
     stripFailed: spec.bounds?.watched !== undefined,
     stamp: record.stamp,
     instructions,
+    liveTurnBill: spec.liveTurnBill === true,
   });
 }
 
@@ -1503,6 +1522,7 @@ async function openCoding(
     stripFailed: spec.bounds?.watched !== undefined,
     stamp: record.stamp,
     instructions: { current: undefined },
+    liveTurnBill: spec.liveTurnBill === true,
     ...(reasoning ? { reasoning } : {}),
   });
 }

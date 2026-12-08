@@ -235,6 +235,14 @@ export type SessionSpec = {
   binding: SessionBinding;
   /** Absent defers to the backend's default. */
   model?: { provider: string; id: string };
+  /**
+   * The crewmate's live turn bill: append a one-line turn, context, cache
+   * and cost footer to each new dynamic message (tool results, steers) in
+   * memory at the convert-to-LLM boundary, so the model can self-regulate
+   * before it meets a cap while the cache prefix stays intact. Crewmates
+   * only; a backend without an in-memory conversion boundary may ignore it.
+   */
+  liveTurnBill?: boolean;
   /** Opt-in request policy. Missing means Standard, including supporting calls. */
   speed?: {
     requested: (model: { provider: string; id: string }) => CrewSpeed | Promise<CrewSpeed>;
