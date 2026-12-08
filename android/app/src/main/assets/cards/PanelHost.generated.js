@@ -47175,6 +47175,69 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `First mate`;
   }
+  function crewmateFirstmateBranched(input2) {
+    const projects = input2.projects;
+    switch (currentLanguage()) {
+      case "ar":
+        return `نائب أول آخر يدير ${projects} الآن.`;
+      case "de":
+        return `Ein weiterer Erster Offizier betreut jetzt ${projects}.`;
+      case "es":
+        return `Otro primer oficial se ocupa ahora de ${projects}.`;
+      case "fr":
+        return `Un autre second s’occupe désormais de ${projects}.`;
+      case "ja":
+        return `別の航海士が${projects}を担当します。`;
+      case "ko":
+        return `또 다른 일등항해사가 이제 ${projects}를 맡습니다.`;
+      case "pt-BR":
+        return `Outro imediato agora cuida de ${projects}.`;
+      case "ru":
+        return `Ещё один старпом теперь отвечает за ${projects}.`;
+      case "vi":
+        return `Một thuyền phó khác giờ phụ trách ${projects}.`;
+      case "zh-Hans":
+        return `另一位大副现在负责${projects}。`;
+      case "zh-Hant":
+        return `另一位大副現在負責${projects}。`;
+      case "en-XA":
+        return `[Åñöţĥéŕ ƒîŕšţ ɱáţé ñöŵ öŵñš ${projects}. ~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Another first mate now owns ‬${projects}‮.‬`;
+    }
+    return `Another first mate now owns ${projects}.`;
+  }
+  function crewmateFirstmateRetired() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تقاعد أحد نواب القبطان: أُغلقت كل مشاريعه، لذا يعمل نائب القبطان الأول على كل شيء من جديد.`;
+      case "de":
+        return `Ein Erster Offizier ist ausgeschieden: alle seine Projekte sind geschlossen, also betreut der leitende Erste Offizier wieder alles.`;
+      case "es":
+        return `Un primer oficial se retiró: todos sus proyectos se cerraron, así que el primer oficial principal vuelve a ocuparse de todo.`;
+      case "fr":
+        return `Un second a pris sa retraite : tous ses projets sont fermés, le second principal s’occupe donc de nouveau de tout.`;
+      case "ja":
+        return `航海士が1人引退しました。担当していたプロジェクトがすべて閉じたため、主任の航海士が再びすべてを担当します。`;
+      case "ko":
+        return `일등항해사 한 명이 물러났어요. 맡고 있던 프로젝트가 모두 닫혀서 수석 일등항해사가 다시 모든 일을 맡습니다.`;
+      case "pt-BR":
+        return `Um imediato se aposentou: todos os projetos dele foram fechados, então o imediato principal volta a cuidar de tudo.`;
+      case "ru":
+        return `Один старпом завершил работу: все его проекты закрыты, поэтому главный старпом снова занимается всем.`;
+      case "vi":
+        return `Một thuyền phó đã nghỉ: mọi dự án của nó đều đã đóng, nên thuyền phó chính phụ trách lại mọi việc.`;
+      case "zh-Hans":
+        return `一位大副已卸任：其负责的项目都已关闭，因此首席大副重新负责所有项目。`;
+      case "zh-Hant":
+        return `一位大副已卸任：其負責的專案都已關閉，因此首席大副重新負責所有專案。`;
+      case "en-XA":
+        return `[Å ƒîŕšţ ɱáţé ŕéţîŕéð: îţš öŵñ þŕöĵéçţš ĥáṽé áļļ çļöšéð, šö ţĥé ļéáð ƒîŕšţ ɱáţé ŵöŕķš öñ éṽéŕýţĥîñĝ áĝáîñ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮A first mate retired: its own projects have all closed, so the lead first mate works on everything again.‬`;
+    }
+    return `A first mate retired: its own projects have all closed, so the lead first mate works on everything again.`;
+  }
   function crewmateFold() {
     switch (currentLanguage()) {
       case "ar":
@@ -187026,6 +187089,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     crewmateFailed,
     crewmateField,
     crewmateFirstmate,
+    crewmateFirstmateBranched,
+    crewmateFirstmateRetired,
     crewmateFold,
     crewmateIdle,
     crewmateInterruptHint,
@@ -192335,6 +192400,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "crewmateFailed": [],
     "crewmateField": [],
     "crewmateFirstmate": [],
+    "crewmateFirstmateBranched": ["projects"],
+    "crewmateFirstmateRetired": [],
     "crewmateFold": [],
     "crewmateIdle": [],
     "crewmateInterruptHint": [],

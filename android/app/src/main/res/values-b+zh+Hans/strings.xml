@@ -1419,6 +1419,8 @@
     <string name="crewmateFailed">它的这一轮失败了：</string>
     <string name="crewmateField">发给船员的消息</string>
     <string name="crewmateFirstmate">大副</string>
+    <string name="crewmateFirstmateBranched">另一位大副现在负责%1$s。</string>
+    <string name="crewmateFirstmateRetired">一位大副已卸任：其负责的项目都已关闭，因此首席大副重新负责所有项目。</string>
     <string name="crewmateFold">收起</string>
     <string name="crewmateIdle">空闲</string>
     <string name="crewmateInterruptHint">以打断</string>

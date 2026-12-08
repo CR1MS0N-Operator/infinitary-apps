@@ -1419,6 +1419,8 @@
     <string name="crewmateFailed">이번 차례가 실패했어요:</string>
     <string name="crewmateField">선원에게 보낼 메시지</string>
     <string name="crewmateFirstmate">일등항해사</string>
+    <string name="crewmateFirstmateBranched">또 다른 일등항해사가 이제 %1$s를 맡습니다.</string>
+    <string name="crewmateFirstmateRetired">일등항해사 한 명이 물러났어요. 맡고 있던 프로젝트가 모두 닫혀서 수석 일등항해사가 다시 모든 일을 맡습니다.</string>
     <string name="crewmateFold">접기</string>
     <string name="crewmateIdle">쉬는 중</string>
     <string name="crewmateInterruptHint">눌러서 중단</string>

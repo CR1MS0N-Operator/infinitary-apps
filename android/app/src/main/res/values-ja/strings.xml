@@ -1419,6 +1419,8 @@
     <string name="crewmateFailed">ターンが失敗しました：</string>
     <string name="crewmateField">乗組員へのメッセージ</string>
     <string name="crewmateFirstmate">航海士</string>
+    <string name="crewmateFirstmateBranched">別の航海士が%1$sを担当します。</string>
+    <string name="crewmateFirstmateRetired">航海士が1人引退しました。担当していたプロジェクトがすべて閉じたため、主任の航海士が再びすべてを担当します。</string>
     <string name="crewmateFold">たたむ</string>
     <string name="crewmateIdle">待機中</string>
     <string name="crewmateInterruptHint">で中断</string>

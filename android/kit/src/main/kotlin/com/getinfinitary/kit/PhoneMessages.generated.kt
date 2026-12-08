@@ -1310,6 +1310,8 @@ object PhoneMessages {
     fun `crewmateFailed`(): String = PhoneWords.format("crewmateFailed", listOf())
     fun `crewmateField`(): String = PhoneWords.format("crewmateField", listOf())
     fun `crewmateFirstmate`(): String = PhoneWords.format("crewmateFirstmate", listOf())
+    fun `crewmateFirstmateBranched`(`projects`: String): String = PhoneWords.format("crewmateFirstmateBranched", listOf(`projects`))
+    fun `crewmateFirstmateRetired`(): String = PhoneWords.format("crewmateFirstmateRetired", listOf())
     fun `crewmateFold`(): String = PhoneWords.format("crewmateFold", listOf())
     fun `crewmateIdle`(): String = PhoneWords.format("crewmateIdle", listOf())
     fun `crewmateInterruptHint`(): String = PhoneWords.format("crewmateInterruptHint", listOf())

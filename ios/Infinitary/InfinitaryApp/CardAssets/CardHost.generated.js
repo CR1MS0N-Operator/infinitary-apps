@@ -46956,6 +46956,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `또 다른 일등항해사가 이제 ${projects}를 맡습니다.`;
       case "pt-BR":
         return `Outro imediato agora cuida de ${projects}.`;
+      case "ru":
+        return `Ещё один старпом теперь отвечает за ${projects}.`;
       case "vi":
         return `Một thuyền phó khác giờ phụ trách ${projects}.`;
       case "zh-Hans":
@@ -46985,6 +46987,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `일등항해사 한 명이 물러났어요. 맡고 있던 프로젝트가 모두 닫혀서 수석 일등항해사가 다시 모든 일을 맡습니다.`;
       case "pt-BR":
         return `Um imediato se aposentou: todos os projetos dele foram fechados, então o imediato principal volta a cuidar de tudo.`;
+      case "ru":
+        return `Один старпом завершил работу: все его проекты закрыты, поэтому главный старпом снова занимается всем.`;
       case "vi":
         return `Một thuyền phó đã nghỉ: mọi dự án của nó đều đã đóng, nên thuyền phó chính phụ trách lại mọi việc.`;
       case "zh-Hans":

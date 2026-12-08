@@ -1475,6 +1475,8 @@
     <string name="crewmateFailed">Sein Durchgang ist fehlgeschlagen:</string>
     <string name="crewmateField">Nachricht an das Crewmitglied</string>
     <string name="crewmateFirstmate">Erster Offizier</string>
+    <string name="crewmateFirstmateBranched">Ein weiterer Erster Offizier betreut jetzt %1$s.</string>
+    <string name="crewmateFirstmateRetired">Ein Erster Offizier ist ausgeschieden: alle seine Projekte sind geschlossen, also betreut der leitende Erste Offizier wieder alles.</string>
     <string name="crewmateFold">einklappen</string>
     <string name="crewmateIdle">Frei</string>
     <string name="crewmateInterruptHint">zum Unterbrechen</string>

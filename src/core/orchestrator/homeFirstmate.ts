@@ -137,8 +137,6 @@ export type FirstmateDeps = {
 export function firstmateOptions(deps: FirstmateDeps): Omit<FirstmateAgentOptions, "seat"> {
   const {
     step,
-    step,
-    captainThinking: readFirstmateEffort(paths.userData),
     corrections,
     workDevices,
     computers,

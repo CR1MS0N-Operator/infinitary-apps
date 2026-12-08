@@ -1531,6 +1531,8 @@
     <string name="crewmateFailed">O turno dele falhou:</string>
     <string name="crewmateField">Mensagem ao tripulante</string>
     <string name="crewmateFirstmate">Imediato</string>
+    <string name="crewmateFirstmateBranched">Outro imediato agora cuida de %1$s.</string>
+    <string name="crewmateFirstmateRetired">Um imediato se aposentou: todos os projetos dele foram fechados, então o imediato principal volta a cuidar de tudo.</string>
     <string name="crewmateFold">recolher</string>
     <string name="crewmateIdle">Ocioso</string>
     <string name="crewmateInterruptHint">para interromper</string>

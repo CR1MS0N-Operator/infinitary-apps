@@ -1587,6 +1587,8 @@
     <string name="crewmateFailed">Его ход завершился ошибкой:</string>
     <string name="crewmateField">Сообщение члену экипажа</string>
     <string name="crewmateFirstmate">Старпом</string>
+    <string name="crewmateFirstmateBranched">Ещё один старпом теперь отвечает за %1$s.</string>
+    <string name="crewmateFirstmateRetired">Один старпом завершил работу: все его проекты закрыты, поэтому главный старпом снова занимается всем.</string>
     <string name="crewmateFold">свернуть</string>
     <string name="crewmateIdle">Свободен</string>
     <string name="crewmateInterruptHint">— прервать</string>

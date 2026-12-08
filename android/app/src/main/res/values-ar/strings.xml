@@ -1699,6 +1699,8 @@
     <string name="crewmateFailed">تعذّر إكمال دوره:</string>
     <string name="crewmateField">رسالة إلى فرد الطاقم</string>
     <string name="crewmateFirstmate">نائب القبطان</string>
+    <string name="crewmateFirstmateBranched">نائب أول آخر يدير %1$s الآن.</string>
+    <string name="crewmateFirstmateRetired">تقاعد أحد نواب القبطان: أُغلقت كل مشاريعه، لذا يعمل نائب القبطان الأول على كل شيء من جديد.</string>
     <string name="crewmateFold">طي</string>
     <string name="crewmateIdle">خامل</string>
     <string name="crewmateInterruptHint">للمقاطعة</string>

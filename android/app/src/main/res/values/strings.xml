@@ -1475,6 +1475,8 @@
     <string name="crewmateFailed">Its turn failed:</string>
     <string name="crewmateField">Message to the crewmate</string>
     <string name="crewmateFirstmate">First mate</string>
+    <string name="crewmateFirstmateBranched">Another first mate now owns %1$s.</string>
+    <string name="crewmateFirstmateRetired">A first mate retired: its own projects have all closed, so the lead first mate works on everything again.</string>
     <string name="crewmateFold">fold</string>
     <string name="crewmateIdle">Idle</string>
     <string name="crewmateInterruptHint">to interrupt</string>

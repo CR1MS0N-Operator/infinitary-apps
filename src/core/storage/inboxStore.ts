@@ -117,7 +117,6 @@ export function inboxBackoffMs(failures: number): number {
  */
 export const STUCK_REFUSAL_LIMIT = 3;
 /**
-/**
  * How many unexpected ends of the app in a row, with no turn answering
  * between, hold a task lane whose turn ran through them (INF-9988 part 6,
  * docs/inbox.md "A turn the app stops under twice"): the turn itself may be

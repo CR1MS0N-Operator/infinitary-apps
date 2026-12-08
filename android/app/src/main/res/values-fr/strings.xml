@@ -1531,6 +1531,8 @@
     <string name="crewmateFailed">Son tour a échoué :</string>
     <string name="crewmateField">Message à l’équipier</string>
     <string name="crewmateFirstmate">Second</string>
+    <string name="crewmateFirstmateBranched">Un autre second s’occupe désormais de %1$s.</string>
+    <string name="crewmateFirstmateRetired">Un second a pris sa retraite : tous ses projets sont fermés, le second principal s’occupe donc de nouveau de tout.</string>
     <string name="crewmateFold">replier</string>
     <string name="crewmateIdle">Au repos</string>
     <string name="crewmateInterruptHint">pour interrompre</string>

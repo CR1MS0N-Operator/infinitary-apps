@@ -1419,6 +1419,8 @@
     <string name="crewmateFailed">Lượt của nó không thành công:</string>
     <string name="crewmateField">Tin nhắn cho thủy thủ</string>
     <string name="crewmateFirstmate">Thuyền phó</string>
+    <string name="crewmateFirstmateBranched">Một thuyền phó khác giờ phụ trách %1$s.</string>
+    <string name="crewmateFirstmateRetired">Một thuyền phó đã nghỉ: mọi dự án của nó đều đã đóng, nên thuyền phó chính phụ trách lại mọi việc.</string>
     <string name="crewmateFold">thu gọn</string>
     <string name="crewmateIdle">Đang nghỉ</string>
     <string name="crewmateInterruptHint">để ngắt</string>

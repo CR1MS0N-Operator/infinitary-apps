@@ -1531,6 +1531,8 @@
     <string name="crewmateFailed">Su turno falló:</string>
     <string name="crewmateField">Mensaje para el tripulante</string>
     <string name="crewmateFirstmate">Primer oficial</string>
+    <string name="crewmateFirstmateBranched">Otro primer oficial se ocupa ahora de %1$s.</string>
+    <string name="crewmateFirstmateRetired">Un primer oficial se retiró: todos sus proyectos se cerraron, así que el primer oficial principal vuelve a ocuparse de todo.</string>
     <string name="crewmateFold">plegar</string>
     <string name="crewmateIdle">En reposo</string>
     <string name="crewmateInterruptHint">para interrumpir</string>

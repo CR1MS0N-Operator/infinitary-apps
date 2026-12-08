@@ -1304,6 +1304,8 @@ crewmateEmpty
 crewmateFailed		
 crewmateField		
 crewmateFirstmate		
+crewmateFirstmateBranched	projects	
+crewmateFirstmateRetired		
 crewmateFold		
 crewmateIdle		
 crewmateInterruptHint		
