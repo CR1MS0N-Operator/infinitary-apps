@@ -1294,8 +1294,8 @@ const actionLines = {
     done: (v) =>
       `First mate model ${v.model ? `${(v.model as { provider: string; id: string }).provider}/${(v.model as { id: string }).id}` : "Auto"}`,
   },
-  "review-model": roleModelAction("review", m.settingsRoleReviewModel, "Pin the model that runs a careful review; null restores Auto. Tried before the review's own choice, and passed over, saying why, when no account here serves it."),
-  "plan-model": roleModelAction("plan", m.settingsRolePlanModel, "Pin the model that plans a task the first mate sorts as an ordinary plan; null restores Auto. Tried before that task's own choice, and passed over, saying why, when no account here serves it. A plan asking for premium, escalating, naming a model, declaring an intelligence or delivering an operation keeps its own rule."),
+  "review-model": roleModelAction("review", m.settingsRoleReviewModel, "Pin the model that runs a careful review; null restores Auto. Tried before the review's own choice, and passed over, saying why, when no account here serves it."), // i18n-exempt: served only to a model, which stays English
+  "plan-model": roleModelAction("plan", m.settingsRolePlanModel, "Pin the model that plans a task the first mate sorts as an ordinary plan; null restores Auto. Tried before that task's own choice, and passed over, saying why, when no account here serves it. A plan asking for premium, escalating, naming a model, declaring an intelligence or delivering an operation keeps its own rule."), // i18n-exempt: served only to a model, which stays English
   "firstmate-account": {
     area: "intelligence",
     tier: "asked",
@@ -1703,7 +1703,7 @@ function roleModelAction(role: "review" | "plan", row: () => string, line: strin
     change: "inf:settings:role-model:set",
     current: "inf:settings:role-model:get",
     value: z.strictObject({ model: piModelRefViewSchema.nullable() }),
-    line, // i18n-exempt: served only to a model, which stays English
+    line,
     toRequest: (v) => [role, v.model],
     readValue: (c) => ({ model: (c as RoleModels)[role] }),
     done: (v) => {
