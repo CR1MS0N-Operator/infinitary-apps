@@ -55254,34 +55254,51 @@
       },
       "response": {
         "type": "object",
-        "propertyNames": {
-          "type": "string",
-          "enum": [
-            "review",
-            "plan"
-          ]
-        },
-        "additionalProperties": {
-          "anyOf": [
-            {
-              "type": "object",
-              "properties": {
-                "provider": {
-                  "type": "string"
+        "properties": {
+          "review": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "provider": {
+                    "type": "string"
+                  },
+                  "id": {
+                    "type": "string"
+                  }
                 },
-                "id": {
-                  "type": "string"
-                }
+                "required": [
+                  "provider",
+                  "id"
+                ]
               },
-              "required": [
-                "provider",
-                "id"
-              ]
-            },
-            {
-              "type": "null"
-            }
-          ]
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "plan": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "provider": {
+                    "type": "string"
+                  },
+                  "id": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "provider",
+                  "id"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
         },
         "required": [
           "review",

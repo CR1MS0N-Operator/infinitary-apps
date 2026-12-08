@@ -445,7 +445,10 @@ export type ModelRole = z.infer<typeof modelRoleSchema>;
  * The model pinned for each role, read together because Settings' Intelligence
  * board shows both rows (docs/routing.md, "A pinned review or plan model").
  */
-export const roleModelsSchema = z.record(modelRoleSchema, piModelRefViewSchema.nullable());
+export const roleModelsSchema = z.object({
+  review: piModelRefViewSchema.nullable(),
+  plan: piModelRefViewSchema.nullable(),
+});
 export type RoleModels = z.infer<typeof roleModelsSchema>;
 
 export const routingSettingsSchema = z.object({
