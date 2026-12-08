@@ -187234,8 +187234,11 @@ ${FRAME_KEYBOARD_SCRIPT}
   });
   const modelPinSchema = object({ provider: string(), id: string() });
   const piModelRefViewSchema = object({ provider: string(), id: string() });
-  const modelRoleSchema = _enum(["review", "plan"]);
-  record(modelRoleSchema, piModelRefViewSchema.nullable());
+  _enum(["review", "plan"]);
+  object({
+    review: piModelRefViewSchema.nullable(),
+    plan: piModelRefViewSchema.nullable()
+  });
   object({
     // Kept on the wire for older paired views; the home always reports true.
     dynamicRouting: boolean(),
