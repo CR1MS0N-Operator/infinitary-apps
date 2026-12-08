@@ -39,14 +39,36 @@ import {
   CREWMATE_SECRETS_THERE_LINE,
 } from "../secrets/commandWords";
 import { answersDir, savedAnswerText } from "../session/answerFiles";
+import { CREWMATE_RETRIES } from "../session/conversationRules";
 import { LOCAL_MACHINE_ID, type SessionEvent } from "../session/session";
 import {
+  CREWMATE_MAX_MODEL_TURNS,
   crewmateContractStamp,
   crewmateRestartText,
   crewmateResume,
   crewmateResumeToken,
   crewmateSessionSpec,
 } from "./crewSession";
+
+it.each(["pi", "claude", "antigravity"] as const)(
+  "a %s crewmate's wake is capped at the per-wake model-request bound, retries unchanged",
+  (backend) => {
+    const root = scratchDir("crew-cap-");
+    const session = crewmateSessionSpec(
+      appPathsFor(root),
+      { machineId: LOCAL_MACHINE_ID, taskId: "cap-task", cwd: root },
+      backend === "pi"
+        ? fakeBinding("test-account")
+        : { backend, accountId: "test-account" },
+    );
+    // The bound each backend reads as its own cap: Pi its counting, Claude maxTurns,
+    // Antigravity its own countRequest.
+    expect(session.bounds?.request).toMatchObject({
+      maxModelTurns: CREWMATE_MAX_MODEL_TURNS,
+      retries: CREWMATE_RETRIES,
+    });
+  },
+);
 
 it.each(["pi", "claude"] as const)(
   "a %s session carries the editable body folder to its instructions and tools",

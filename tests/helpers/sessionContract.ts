@@ -4,6 +4,7 @@ import { isAuthFailureMessage } from "@shared/authFailure";
 import { Type } from "typebox";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
+  CREWMATE_MAX_MODEL_TURNS,
   crewmateResume,
   crewmateResumeToken,
   crewmateSessionSpec,
@@ -972,6 +973,35 @@ export function describeSessionContract(harness: SessionContractHarness): void {
           expect(world.served()).toHaveLength(2);
           expect(world.served()[1]?.said).toContain(CONTRACT_TOOL_RESULT);
           expect(failures(events)).toEqual([]);
+        });
+
+        it("stops a wake that keeps calling its tool at the crewmate's own model-turn cap, and stays steerable", async () => {
+          let runs = 0;
+          world.answer("loop");
+          const session = await open(
+            crewmateOn(world, {
+              tools: [
+                contractTool(() => {
+                  runs += 1;
+                }),
+              ],
+            }),
+          );
+          const events = recorder(session);
+          await settled(session.prompt(QUESTION));
+          expect(runs).toBe(CREWMATE_MAX_MODEL_TURNS);
+          // One failed wake naming the cap, in each backend's words; never a cut-off.
+          expect(failures(events)).toEqual([
+            {
+              type: "turn_failed",
+              taskId: CREWMATE_TASK,
+              error: expect.stringContaining(`${CREWMATE_MAX_MODEL_TURNS}`),
+            },
+          ]);
+          expect(session.isStreaming()).toBe(false);
+          world.answer({ text: "right" });
+          await session.prompt("And now?");
+          expect(closingWords(events)).toBe("right");
         });
 
         (harness.backend === "antigravity" ? it.skip : it)(
