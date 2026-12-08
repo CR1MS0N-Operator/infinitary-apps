@@ -7504,7 +7504,6 @@
     <string name="viewWorkRemovalUnfinished">Этот компьютер пока не может выполнять работу для компьютера %1$s: прежнее удаление здесь ещё не завершилось.</string>
     <string name="viewWorkTryAgain">Попробовать снова</string>
     <string name="viewWorkTrying">Повторная попытка</string>
-    <string name="wakeDigestAnythingElse">Что-то ещё об этих результатах</string>
     <string name="wakeDigestGotIt">Понятно</string>
     <plurals name="wakeDigestIntro">
         <item quantity="one">Один результат автоматизации с прошней сводки. Ничего не требовало вас сразу.</item>
@@ -7528,7 +7527,7 @@
     <string name="wakeInterruptFound">Ваша автоматизация «%1$s» прервала вас, потому что её запуск нашёл:</string>
     <string name="wakeInterruptGotIt">Понятно</string>
     <string name="wakeInterruptQuieter">Такие результаты могут подождать</string>
-    <string name="wakeInterruptSilence">Никогда не прерывать из этой автоматизации</string>
+    <string name="wakeInterruptSilence">Запросить сводку из этой автоматизации</string>
     <string name="wakeInterruptTitle">%1$s: новости</string>
     <string name="welcomeActivity">Члены экипажа работают в фоне и отчитываются здесь.</string>
     <string name="welcomeBack">Назад</string>

@@ -6838,7 +6838,6 @@
     <string name="viewWorkRemovalUnfinished">这台电脑暂时无法为 %1$s 运行工作：这里之前的一次移除还没有完成。</string>
     <string name="viewWorkTryAgain">重试</string>
     <string name="viewWorkTrying">正在重试</string>
-    <string name="wakeDigestAnythingElse">关于这些结果的其他补充</string>
     <string name="wakeDigestGotIt">知道了</string>
     <plurals name="wakeDigestIntro">
         <item quantity="other">自上次摘要以来有 %1$s 条自动化结果。没有什么需要你立即处理。</item>
@@ -6856,7 +6855,7 @@
     <string name="wakeInterruptFound">你的自动化\"%1$s\"打断了你，因为它的运行发现：</string>
     <string name="wakeInterruptGotIt">知道了</string>
     <string name="wakeInterruptQuieter">这样的结果可以等待</string>
-    <string name="wakeInterruptSilence">不再因这个自动化打断我</string>
+    <string name="wakeInterruptSilence">这个自动化请用摘要告诉我</string>
     <string name="wakeInterruptTitle">%1$s：新消息</string>
     <string name="welcomeActivity">船员们在后台工作，并在这里汇报。</string>
     <string name="welcomeBack">上一步</string>

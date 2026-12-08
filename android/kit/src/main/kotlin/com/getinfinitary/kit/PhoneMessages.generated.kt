@@ -6397,7 +6397,6 @@ object PhoneMessages {
     fun `viewWorkRemovalUnfinished`(`home`: String): String = PhoneWords.format("viewWorkRemovalUnfinished", listOf(`home`))
     fun `viewWorkTryAgain`(): String = PhoneWords.format("viewWorkTryAgain", listOf())
     fun `viewWorkTrying`(): String = PhoneWords.format("viewWorkTrying", listOf())
-    fun `wakeDigestAnythingElse`(): String = PhoneWords.format("wakeDigestAnythingElse", listOf())
     fun `wakeDigestGotIt`(): String = PhoneWords.format("wakeDigestGotIt", listOf())
     fun `wakeDigestIntro`(`count`: Int): String = PhoneWords.format("wakeDigestIntro", listOf(`count`), count = `count`)
     fun `wakeDigestLouderLegend`(): String = PhoneWords.format("wakeDigestLouderLegend", listOf())

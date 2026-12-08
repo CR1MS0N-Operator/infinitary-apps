@@ -19722,6 +19722,10 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `다이제스트에 수록`;
       case "pt-BR":
         return `No resumo`;
+      case "ru":
+        return `В сводке`;
+      case "vi":
+        return `Trong bản tổng hợp`;
       case "zh-Hans":
         return `已收入摘要`;
       case "zh-Hant":
@@ -19749,6 +19753,10 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `알림을 보냈습니다`;
       case "pt-BR":
         return `Interrompeu você`;
+      case "ru":
+        return `Прервало вас`;
+      case "vi":
+        return `Đã ngắt bạn`;
       case "zh-Hans":
         return `已打断你`;
       case "zh-Hant":
@@ -19776,6 +19784,10 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `조용히 처리했습니다`;
       case "pt-BR":
         return `Agiu em silêncio`;
+      case "ru":
+        return `Действовало молча`;
+      case "vi":
+        return `Đã hành động im lặng`;
       case "zh-Hans":
         return `已静默处理`;
       case "zh-Hant":
@@ -106565,6 +106577,10 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `변화가 없는 것은 조용히 유지하고, 작은 소식은 매일 다이제스트에서 기다리며, 정말 중요한 소식만 알립니다. 언제든 끌 수 있으며, 결과는 다시 다이제스트를 기다립니다.`;
       case "pt-BR":
         return `O que não mudou fica em silêncio, notícias pequenas esperam o resumo diário e só notícias importantes interrompem você. Desative a qualquer momento e os resultados voltam a esperar o resumo.`;
+      case "ru":
+        return `Ничего нового молчит, мелкие новости ждут ежедневной сводки, и только настоящие новости прерывают вас. Вы можете отключить это в любой момент, и результаты снова будут ждать сводки.`;
+      case "vi":
+        return `Kết quả không có gì mới sẽ im lặng, tin nhỏ chờ bản tổng hợp hằng ngày, và chỉ tin thật sự mới ngắt bạn. Bạn có thể tắt bất cứ lúc nào và các kết quả sẽ lại chờ bản tổng hợp.`;
       case "zh-Hans":
         return `没有变化的内容保持静默，小消息等待每日摘要，只有真正重要的消息才会打断你。你可以随时关闭此功能，结果将重新等待每日摘要。`;
       case "zh-Hant":
@@ -106592,6 +106608,10 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `결과가 있는 자동화 실행당 15초 이내의 짧은 질문 하나. 답이 불분명하거나 답이 없으면 결과는 다이제스트를 기다립니다.`;
       case "pt-BR":
         return `Uma pergunta curta por execução de automação que termina com resultados, em até 15 segundos. Se a resposta for incerta ou não houver resposta, o resultado espera o resumo.`;
+      case "ru":
+        return `Один короткий вопрос на каждый запуск автоматизации, завершившийся находками, в пределах 15 секунд. Если ответ неясен или ответа нет, результат ждёт сводки.`;
+      case "vi":
+        return `Một câu hỏi ngắn cho mỗi lần tự động hóa chạy mà kết thúc có phát hiện, trong vòng 15 giây. Khi câu trả lời không rõ hoặc không có câu trả lời, kết quả sẽ chờ bản tổng hợp.`;
       case "zh-Hans":
         return `每个以发现结束的自动化运行提出一个简短问题，15 秒内完成。当答案不明确或没有答案时，结果将等待每日摘要。`;
       case "zh-Hant":
@@ -106619,6 +106639,10 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `자동화 결과 분류`;
       case "pt-BR":
         return `Classificar resultados de automação`;
+      case "ru":
+        return `Сортировать результаты автоматизаций`;
+      case "vi":
+        return `Sắp xếp kết quả tự động hóa`;
       case "zh-Hans":
         return `分类自动化结果`;
       case "zh-Hant":
@@ -106646,6 +106670,10 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `자동화 실행이 끝나면 결과를 조용히 처리, 매일 다이제스트, 즉시 알림으로 분류하고, 사용자의 수정 사항에서 배웁니다. 자동화의 프롬프트, 결과의 마무리 말, 이전 수정 사항을 읽습니다.`;
       case "pt-BR":
         return `Quando uma execução de automação termina, classifica o resultado em agir em silêncio, no resumo diário ou interromper você agora, aprendendo com cada correção sua. Lê o prompt da automação, as palavras finais do resultado e suas correções anteriores.`;
+      case "ru":
+        return `Когда запуск автоматизации завершается, это сортирует результат на молчание, ежедневную сводку или немедленное прерывание, учась на каждой вашей поправке. Оно читает запрос автоматизации, заключительные слова результата и ваши прежние поправки.`;
+      case "vi":
+        return `Khi một lần chạy tự động hóa kết thúc, tính năng này xếp kết quả vào nhóm im lặng, bản tổng hợp hằng ngày hoặc ngắt bạn ngay, học từ mỗi chỉnh sửa bạn làm. Nó đọc câu lệnh của tự động hóa, lời kết thúc của kết quả và các chỉnh sửa trước đó của bạn.`;
       case "zh-Hans":
         return `当自动化的运行结束时，它会将结果分类为静默处理、收入每日摘要或立即打断你，并从你的每次纠正中学习。它会读取自动化的提示词、结果的结束语以及你之前的纠正。`;
       case "zh-Hant":
@@ -106673,6 +106701,10 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `자동화의 이름과 프롬프트, 결과의 마무리 말(이메일이나 웹 콘텐츠를 인용할 수 있음), 이전 수정 사항이 결정을 담당하는 모델로 전송됩니다.`;
       case "pt-BR":
         return `O nome e o prompt da automação, as palavras finais do resultado (que podem citar e-mails ou conteúdo da web) e suas correções anteriores são enviados ao modelo que responde às decisões.`;
+      case "ru":
+        return `Имя и запрос автоматизации, заключительные слова результата - в которых могут цитироваться письма или веб-содержимое - и ваши прежние поправки отправляются модели, отвечающей на решения.`;
+      case "vi":
+        return `Tên và câu lệnh của tự động hóa, lời kết thúc của kết quả - có thể trích từ email hoặc nội dung web - và các chỉnh sửa trước đó của bạn sẽ được gửi tới mô hình trả lời quyết định.`;
       case "zh-Hans":
         return `自动化的名称和提示词、结果的结束语（其中可能引用邮件或网页内容）以及你之前的纠正会发送给负责决策的模型。`;
       case "zh-Hant":
@@ -180086,6 +180118,10 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `확인했어요`;
       case "pt-BR":
         return `Entendi`;
+      case "ru":
+        return `Понятно`;
+      case "vi":
+        return `Đã hiểu`;
       case "zh-Hans":
         return `知道了`;
       case "zh-Hant":
@@ -180159,6 +180195,22 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
           default:
             return `${count} resultados de automação desde o último resumo. Nada precisava de você imediatamente.`;
         }
+      case "ru":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `Один результат автоматизации с прошней сводки. Ничего не требовало вас сразу.`;
+          case "few":
+            return `${count} результата автоматизации с прошлой сводки. Ничего не требовало вас сразу.`;
+          case "many":
+            return `${count} результатов автоматизации с прошлой сводки. Ничего не требовало вас сразу.`;
+          default:
+            return `${count} результата автоматизации с прошлой сводки. Ничего не требовало вас сразу.`;
+        }
+      case "vi":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `${count} kết quả tự động hóa kể từ bản tổng hợp trước. Không có gì cần bạn ngay lúc này.`;
+        }
       case "zh-Hans":
         switch (pluralCategory(input2.count)) {
           default:
@@ -180207,6 +180259,10 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `이 중 즉시 알렸어야 할 것이 있나요? 선택하면 분류가 배웁니다.`;
       case "pt-BR":
         return `Algum destes deveria ter interrompido você? Marque-os; a classificação aprende.`;
+      case "ru":
+        return `Что-то из этого должно было прервать вас? Отметьте; сортировка учится.`;
+      case "vi":
+        return `Có kết quả nào trong số này lẽ ra phải ngắt bạn? Hãy đánh dấu; cách sắp xếp sẽ học.`;
       case "zh-Hans":
         return `这些结果中有应该立即打断你的吗？勾选它们，排序会学习。`;
       case "zh-Hant":
@@ -180234,6 +180290,10 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `기타`;
       case "pt-BR":
         return `Outra coisa`;
+      case "ru":
+        return `Что-то ещё`;
+      case "vi":
+        return `Điều gì khác`;
       case "zh-Hans":
         return `其他`;
       case "zh-Hant":
@@ -180307,6 +180367,22 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
           default:
             return `E mais ${count}, no histórico de cada automação.`;
         }
+      case "ru":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `И ещё один, в истории каждой автоматизации.`;
+          case "few":
+            return `И ещё ${count}, в истории каждой автоматизации.`;
+          case "many":
+            return `И ещё ${count}, в истории каждой автоматизации.`;
+          default:
+            return `И ещё ${count}, в истории каждой автоматизации.`;
+        }
+      case "vi":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `Và ${count} cái nữa, trong lịch sử của mỗi tự động hóa.`;
+        }
       case "zh-Hans":
         switch (pluralCategory(input2.count)) {
           default:
@@ -180357,6 +180433,10 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `${row}행, ${rule}`;
       case "pt-BR":
         return `Linha ${row}, ${rule}`;
+      case "ru":
+        return `Строка ${row}, ${rule}`;
+      case "vi":
+        return `Dòng ${row}, ${rule}`;
       case "zh-Hans":
         return `第 ${row} 行，${rule}`;
       case "zh-Hant":
@@ -180384,6 +180464,10 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `자동화 다이제스트`;
       case "pt-BR":
         return `Resumo de automação`;
+      case "ru":
+        return `Сводка автоматизаций`;
+      case "vi":
+        return `Tổng hợp tự động hóa`;
       case "zh-Hans":
         return `自动化摘要`;
       case "zh-Hant":
@@ -180411,6 +180495,10 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `어떤 자동화`;
       case "pt-BR":
         return `Uma automação`;
+      case "ru":
+        return `Автоматизация`;
+      case "vi":
+        return `Một tự động hóa`;
       case "zh-Hans":
         return `某个自动化`;
       case "zh-Hant":
@@ -180438,6 +180526,10 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `이것이 어떻게 전달되는지`;
       case "pt-BR":
         return `Como isso chega até você`;
+      case "ru":
+        return `Как это дошло до вас`;
+      case "vi":
+        return `Cách điều này đến với bạn`;
       case "zh-Hans":
         return `这如何送达你`;
       case "zh-Hant":
@@ -180465,6 +180557,10 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `작은 모델이 이 결과를 중요한 소식으로 분류했습니다. 기다릴 수 있는 결과는 매일 다이제스트에 모이고, 변화가 없는 실행은 조용히 유지됩니다. 여기서 수정할 때마다 분류가 조정됩니다.`;
       case "pt-BR":
         return `Um modelo pequeno classificou este resultado como uma notícia real. Resultados que podem esperar vão para o resumo diário, e execuções sem mudanças ficam em silêncio. Cada correção que você faz aqui calibra a classificação.`;
+      case "ru":
+        return `Небольшая модель признала этот результат настоящей новостью. Результаты, которые могут подождать, ждут ежедневной сводки, а запуски без изменений молчат. Каждая ваша поправка здесь настраивает сортировку.`;
+      case "vi":
+        return `Một mô hình nhỏ đã xếp kết quả này là tin thật sự. Những kết quả chờ được sẽ đợi bản tổng hợp hằng ngày, và những lần chạy không thay đổi gì sẽ im lặng. Mỗi chỉnh sửa bạn làm ở đây sẽ hiệu chỉnh cách sắp xếp.`;
       case "zh-Hans":
         return `一个小型模型将此结果判定为真正重要的消息。可以等待的结果进入每日摘要，没有变化的运行保持静默。你在此做出的每次纠正都会校准排序。`;
       case "zh-Hant":
@@ -180493,6 +180589,10 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `자동화 "${rule}"의 실행이 다음을 발견하여 알립니다:`;
       case "pt-BR":
         return `Sua automação "${rule}" interrompeu você porque sua execução encontrou:`;
+      case "ru":
+        return `Ваша автоматизация «${rule}» прервала вас, потому что её запуск нашёл:`;
+      case "vi":
+        return `Tự động hóa "${rule}" của bạn đã ngắt bạn vì lần chạy của nó tìm thấy:`;
       case "zh-Hans":
         return `你的自动化"${rule}"打断了你，因为它的运行发现：`;
       case "zh-Hant":
@@ -180520,6 +180620,10 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `확인했어요`;
       case "pt-BR":
         return `Entendi`;
+      case "ru":
+        return `Понятно`;
+      case "vi":
+        return `Đã hiểu`;
       case "zh-Hans":
         return `知道了`;
       case "zh-Hant":
@@ -180547,6 +180651,10 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `이런 결과는 기다릴 수 있어요`;
       case "pt-BR":
         return `Resultados como este podem esperar`;
+      case "ru":
+        return `Такие результаты могут подождать`;
+      case "vi":
+        return `Những kết quả như thế này có thể chờ`;
       case "zh-Hans":
         return `这样的结果可以等待`;
       case "zh-Hant":
@@ -180574,6 +180682,10 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `이 자동화는 다이제스트로 받겠다고 알리기`;
       case "pt-BR":
         return `Pedir o resumo para esta automação`;
+      case "ru":
+        return `Запросить сводку из этой автоматизации`;
+      case "vi":
+        return `Yêu cầu bản tổng hợp từ tự động hóa này`;
       case "zh-Hans":
         return `这个自动化请用摘要告诉我`;
       case "zh-Hant":
@@ -180602,6 +180714,10 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `${rule}: 새 소식`;
       case "pt-BR":
         return `${rule}: notícia`;
+      case "ru":
+        return `${rule}: новости`;
+      case "vi":
+        return `${rule}: tin mới`;
       case "zh-Hans":
         return `${rule}：新消息`;
       case "zh-Hant":

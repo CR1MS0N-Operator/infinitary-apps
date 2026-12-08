@@ -1,5 +1,4 @@
 {
-  "wakeDigestAnythingElse": "Điều gì khác về các kết quả này",
   "wakeDigestGotIt": "Đã hiểu",
   "wakeDigestIntro": {
     "plural": "count",
@@ -19,6 +18,6 @@
   "wakeInterruptFound": "Tự động hóa \"{rule}\" của bạn đã ngắt bạn vì lần chạy của nó tìm thấy:",
   "wakeInterruptGotIt": "Đã hiểu",
   "wakeInterruptQuieter": "Những kết quả như thế này có thể chờ",
-  "wakeInterruptSilence": "Không bao giờ ngắt từ tự động hóa này",
+  "wakeInterruptSilence": "Yêu cầu bản tổng hợp từ tự động hóa này",
   "wakeInterruptTitle": "{rule}: tin mới"
 }

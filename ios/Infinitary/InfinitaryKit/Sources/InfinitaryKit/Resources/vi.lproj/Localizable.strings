@@ -6170,7 +6170,6 @@
 "viewWorkRemovalUnfinished" = "Máy tính này chưa thể chạy công việc cho %1$@: một lần gỡ bỏ trước đó ở đây vẫn chưa hoàn tất.";
 "viewWorkTryAgain" = "Thử lại";
 "viewWorkTrying" = "Đang thử lại";
-"wakeDigestAnythingElse" = "Điều gì khác về các kết quả này";
 "wakeDigestGotIt" = "Đã hiểu";
 "wakeDigestLouderLegend" = "Có kết quả nào trong số này lẽ ra phải ngắt bạn? Hãy đánh dấu; cách sắp xếp sẽ học.";
 "wakeDigestLouderOther" = "Điều gì khác";
@@ -6182,7 +6181,7 @@
 "wakeInterruptFound" = "Tự động hóa \"%1$@\" của bạn đã ngắt bạn vì lần chạy của nó tìm thấy:";
 "wakeInterruptGotIt" = "Đã hiểu";
 "wakeInterruptQuieter" = "Những kết quả như thế này có thể chờ";
-"wakeInterruptSilence" = "Không bao giờ ngắt từ tự động hóa này";
+"wakeInterruptSilence" = "Yêu cầu bản tổng hợp từ tự động hóa này";
 "wakeInterruptTitle" = "%1$@: tin mới";
 "welcomeActivity" = "Các thủy thủ làm việc ở chế độ nền và báo cáo tại đây.";
 "welcomeBack" = "Quay lại";

@@ -20,6 +20,8 @@ source:
     "2bf386bd4c89b88d"
   "#what-its-tasks-bring-you":
     "d3bb156750640d67"
+  "#how-outcomes-reach-you":
+    "59cbae508013eed7"
   "#notes":
     "5f18c1eb44373f41"
   "#kept-running":
@@ -156,6 +158,24 @@ Thẻ nhận tối đa tám câu trả lời mỗi lần, ít hơn khi câu hỏ
 
 Nếu bạn muốn kết quả của một tác vụ hiện thành thẻ, chẳng hạn một bản tóm tắt buổi sáng, hãy nói điều đó trong yêu cầu của tự động hóa.
 Nếu bạn tự khởi chạy một trong các tác vụ này, kết quả của nó sẽ quay về với bạn.
+
+## Kết quả đến với bạn như thế nào {#how-outcomes-reach-you}
+
+Khi một lần chạy tự động hóa kết thúc, Infinitary sắp xếp những gì nó tìm thấy vào ba mức:
+
+- **Hành động im lặng**: không có gì thay đổi hoặc kết quả là chuyện thường ngày.
+  Nó ở lại trong lịch sử của tự động hóa và không bao giờ hiện ra.
+- **Trong bản tổng hợp**: tin nhỏ có thể chờ.
+  Nó chờ **Tổng hợp tự động hóa**, một thẻ mỗi ngày liệt kê mọi kết quả đã gom lại cùng nhau.
+- **Ngắt bạn**: tin thật sự, như lỗi, một quyết định chỉ bạn mới đưa ra được, hoặc bất cứ điều gì công khai.
+  Nó hiện ra ngay trên thẻ riêng của nó.
+
+Việc sắp xếp do một mô hình quyết định nhỏ làm; bạn có thể bật nó trong **Cài đặt → Trí tuệ → Quyết định**, mục **Sắp xếp kết quả tự động hóa**.
+Khi nó tắt hoặc không thể trả lời, các kết quả chờ bản tổng hợp thay vì ngắt bạn.
+Mỗi chỉnh sửa của bạn hiệu chỉnh nó: trên thẻ ngắt, **Những kết quả như thế này có thể chờ** và **Không bao giờ ngắt từ tự động hóa này** làm dịu các kết quả sau, còn trong bản tổng hợp, đánh dấu một dòng dạy rằng những kết quả như thế lẽ ra phải ngắt.
+Những chỉnh sửa đó là lời mà việc sắp xếp đọc, không phải công tắc mà ứng dụng áp đặt, nên một kết quả mà việc sắp xếp cho là khẩn cấp vẫn có thể ngắt.
+Thoát trong khi việc sắp xếp đang trả lời sẽ giữ kết quả trong bản tổng hợp, và một lần chạy được khôi phục ở lần khởi động sau sẽ vào bản tổng hợp thay vì ngắt muộn.
+Tab **Lịch sử** cho thấy mỗi kết quả của lần chạy đã được sắp xếp ra sao.
 
 ## Ghi chú {#notes}
 

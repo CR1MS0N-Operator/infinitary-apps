@@ -6838,7 +6838,6 @@
     <string name="viewWorkRemovalUnfinished">이 컴퓨터는 아직 %1$s의 작업을 실행할 수 없어요. 여기서 이전 제거가 끝나지 않았어요.</string>
     <string name="viewWorkTryAgain">다시 시도</string>
     <string name="viewWorkTrying">다시 시도하는 중</string>
-    <string name="wakeDigestAnythingElse">이 결과들에 대한 기타 의견</string>
     <string name="wakeDigestGotIt">확인했어요</string>
     <plurals name="wakeDigestIntro">
         <item quantity="other">지난 다이제스트 이후 자동화 결과가 %1$s개 있습니다. 바로 필요한 것은 없었습니다.</item>
@@ -6856,7 +6855,7 @@
     <string name="wakeInterruptFound">자동화 \"%1$s\"의 실행이 다음을 발견하여 알립니다:</string>
     <string name="wakeInterruptGotIt">확인했어요</string>
     <string name="wakeInterruptQuieter">이런 결과는 기다릴 수 있어요</string>
-    <string name="wakeInterruptSilence">이 자동화로는 알리지 않기</string>
+    <string name="wakeInterruptSilence">이 자동화는 다이제스트로 받겠다고 알리기</string>
     <string name="wakeInterruptTitle">%1$s: 새 소식</string>
     <string name="welcomeActivity">선원들이 뒤에서 일하고 여기에 보고해요.</string>
     <string name="welcomeBack">이전</string>

@@ -17531,6 +17531,13 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
      * ended without words, and on a run handled before runs kept them.
      */
     found: string().optional(),
+    /**
+     * How the outcome was sorted (docs/automation.md, "Wake tiers"):
+     * silent acts alone, digest batched into the daily digest, interrupt
+     * surfaced at once. Absent on a run recorded before the tiers, one not
+     * yet sorted, or one that settled another way.
+     */
+    wakeTier: _enum(["silent", "digest", "interrupt"]).optional(),
     /** The commit a project file rule's run took its text from; absent on an app rule's run. */
     sourceCommit: string().optional()
   });

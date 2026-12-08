@@ -7060,7 +7060,6 @@
     <string name="viewWorkRemovalUnfinished">Dieser Computer kann noch keine Arbeit für %1$s ausführen: Eine frühere Entfernung hier ist nicht abgeschlossen.</string>
     <string name="viewWorkTryAgain">Erneut versuchen</string>
     <string name="viewWorkTrying">Wird erneut versucht</string>
-    <string name="wakeDigestAnythingElse">Sonstiges zu diesen Ergebnissen</string>
     <string name="wakeDigestGotIt">Verstanden</string>
     <plurals name="wakeDigestIntro">
         <item quantity="one">Ein Automatisierungsergebnis seit der letzten Zusammenfassung. Nichts brauchte Sie sofort.</item>
@@ -7080,7 +7079,7 @@
     <string name="wakeInterruptFound">Ihre Automatisierung \"%1$s\" hat Sie unterbrochen, weil ihr Lauf Folgendes fand:</string>
     <string name="wakeInterruptGotIt">Verstanden</string>
     <string name="wakeInterruptQuieter">Ergebnisse wie dieses können warten</string>
-    <string name="wakeInterruptSilence">Von dieser Automatisierung nicht mehr unterbrechen</string>
+    <string name="wakeInterruptSilence">Für diese Automatisierung um die Zusammenfassung bitten</string>
     <string name="wakeInterruptTitle">%1$s: Neuigkeit</string>
     <string name="welcomeActivity">Crewmitglieder erledigen die Arbeit im Hintergrund und berichten hier.</string>
     <string name="welcomeBack">Zurück</string>

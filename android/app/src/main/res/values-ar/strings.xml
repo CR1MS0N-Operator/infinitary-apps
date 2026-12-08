@@ -7948,7 +7948,6 @@
     <string name="viewWorkRemovalUnfinished">لا يستطيع هذا الحاسوب تشغيل العمل لـ%1$s بعد: لم تنتهِ إزالة سابقة هنا.</string>
     <string name="viewWorkTryAgain">المحاولة مجددًا</string>
     <string name="viewWorkTrying">جارٍ المحاولة مجددًا</string>
-    <string name="wakeDigestAnythingElse">أي شيء آخر حول هذه النتائج</string>
     <string name="wakeDigestGotIt">فهمت</string>
     <plurals name="wakeDigestIntro">
         <item quantity="one">نتيجة أتمتة واحدة منذ الملخص الأخير. لم يكن هناك ما يحتاجك فورًا.</item>
@@ -7976,7 +7975,7 @@
     <string name="wakeInterruptFound">أتمتتك \"%1$s\" قاطعتك لأن تشغيلها وجد:</string>
     <string name="wakeInterruptGotIt">فهمت</string>
     <string name="wakeInterruptQuieter">نتائج مثل هذه يمكن أن تنتظر</string>
-    <string name="wakeInterruptSilence">لا تقاطعني من هذه الأتمتة أبدًا</string>
+    <string name="wakeInterruptSilence">اطلب الملخص من هذه الأتمتة</string>
     <string name="wakeInterruptTitle">%1$s: خبر</string>
     <string name="welcomeActivity">يؤدي أفراد الطاقم العمل في الخلفية ويرسلون تقاريرهم هنا.</string>
     <string name="welcomeBack">رجوع</string>

@@ -1,5 +1,4 @@
 {
-  "wakeDigestAnythingElse": "Что-то ещё об этих результатах",
   "wakeDigestGotIt": "Понятно",
   "wakeDigestIntro": {
     "plural": "count",
@@ -25,6 +24,6 @@
   "wakeInterruptFound": "Ваша автоматизация «{rule}» прервала вас, потому что её запуск нашёл:",
   "wakeInterruptGotIt": "Понятно",
   "wakeInterruptQuieter": "Такие результаты могут подождать",
-  "wakeInterruptSilence": "Никогда не прерывать из этой автоматизации",
+  "wakeInterruptSilence": "Запросить сводку из этой автоматизации",
   "wakeInterruptTitle": "{rule}: новости"
 }

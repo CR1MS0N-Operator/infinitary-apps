@@ -7060,7 +7060,6 @@
     <string name="viewWorkRemovalUnfinished">This computer cannot run work for %1$s yet: an earlier removal here has not finished.</string>
     <string name="viewWorkTryAgain">Try again</string>
     <string name="viewWorkTrying">Trying again</string>
-    <string name="wakeDigestAnythingElse">Anything else about these outcomes</string>
     <string name="wakeDigestGotIt">Got it</string>
     <plurals name="wakeDigestIntro">
         <item quantity="one">One automation outcome since the last digest. Nothing needed you right away.</item>
@@ -7080,7 +7079,7 @@
     <string name="wakeInterruptFound">Your automation \"%1$s\" interrupted you because its run found:</string>
     <string name="wakeInterruptGotIt">Got it</string>
     <string name="wakeInterruptQuieter">Outcomes like this can wait</string>
-    <string name="wakeInterruptSilence">Never interrupt from this automation</string>
+    <string name="wakeInterruptSilence">Ask for the digest from this automation</string>
     <string name="wakeInterruptTitle">%1$s: news</string>
     <string name="welcomeActivity">Crewmates do the work in the background and report here.</string>
     <string name="welcomeBack">Back</string>

@@ -7282,7 +7282,6 @@
     <string name="viewWorkRemovalUnfinished">Esta computadora todavía no puede hacer trabajo para %1$s: una eliminación anterior aquí no ha terminado.</string>
     <string name="viewWorkTryAgain">Volver a intentar</string>
     <string name="viewWorkTrying">Volviendo a intentar</string>
-    <string name="wakeDigestAnythingElse">Cualquier otra cosa sobre estos resultados</string>
     <string name="wakeDigestGotIt">Entendido</string>
     <plurals name="wakeDigestIntro">
         <item quantity="one">Un resultado de automatización desde el último resumen. Nada te necesitaba de inmediato.</item>
@@ -7304,7 +7303,7 @@
     <string name="wakeInterruptFound">Tu automatización \"%1$s\" te interrumpió porque su ejecución encontró:</string>
     <string name="wakeInterruptGotIt">Entendido</string>
     <string name="wakeInterruptQuieter">Resultados como este pueden esperar</string>
-    <string name="wakeInterruptSilence">No interrumpir desde esta automatización</string>
+    <string name="wakeInterruptSilence">Pedir el resumen para esta automatización</string>
     <string name="wakeInterruptTitle">%1$s: noticia</string>
     <string name="welcomeActivity">Los tripulantes hacen el trabajo en segundo plano e informan aquí.</string>
     <string name="welcomeBack">Atrás</string>

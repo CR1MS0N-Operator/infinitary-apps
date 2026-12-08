@@ -6170,7 +6170,6 @@
 "viewWorkRemovalUnfinished" = "Этот компьютер пока не может выполнять работу для компьютера %1$@: прежнее удаление здесь ещё не завершилось.";
 "viewWorkTryAgain" = "Попробовать снова";
 "viewWorkTrying" = "Повторная попытка";
-"wakeDigestAnythingElse" = "Что-то ещё об этих результатах";
 "wakeDigestGotIt" = "Понятно";
 "wakeDigestLouderLegend" = "Что-то из этого должно было прервать вас? Отметьте; сортировка учится.";
 "wakeDigestLouderOther" = "Что-то ещё";
@@ -6182,7 +6181,7 @@
 "wakeInterruptFound" = "Ваша автоматизация «%1$@» прервала вас, потому что её запуск нашёл:";
 "wakeInterruptGotIt" = "Понятно";
 "wakeInterruptQuieter" = "Такие результаты могут подождать";
-"wakeInterruptSilence" = "Никогда не прерывать из этой автоматизации";
+"wakeInterruptSilence" = "Запросить сводку из этой автоматизации";
 "wakeInterruptTitle" = "%1$@: новости";
 "welcomeActivity" = "Члены экипажа работают в фоне и отчитываются здесь.";
 "welcomeBack" = "Назад";
