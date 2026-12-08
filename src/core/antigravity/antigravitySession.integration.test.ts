@@ -306,6 +306,60 @@ describe("an Antigravity crewmate", () => {
     expect(JSON.stringify(run.events)).not.toContain("sleep 30");
   });
 
+  it("records a finished turn's measured token usage and context reading in its transcript", async () => {
+    // Intent: PERS-34's specification, "Antigravity transcripts record no token
+    // usage" - a finished turn's usage and the program's context reading reach
+    // the record, so a reader of the transcript sees them.
+    const run = setUp({
+      turns: [
+        [
+          { say: "Working." },
+          { contextUsed: 5_000 },
+          {
+            usage: {
+              inputTokens: 1200,
+              outputTokens: 80,
+              cachedReadTokens: 300,
+              thoughtTokens: 40,
+            },
+          },
+        ],
+      ],
+    });
+    const session = await run.start();
+    await session.prompt("Begin.");
+    expect(run.events).toContainEqual({
+      type: "turn_end",
+      taskId: "task-1",
+      usage: { input: 1200, output: 80, cacheRead: 300, reasoning: 40 },
+    });
+
+    const path = session.recordPath();
+    if (!path) throw new Error("no record");
+    const entries = readSession(path).entries as {
+      type?: string;
+      customType?: string;
+      data?: unknown;
+      message?: { role?: string; usage?: unknown };
+    }[];
+    // The end message keeps the turn's counts in the Pi dialect's shape, its
+    // total the context they read.
+    const assistant = entries.filter((entry) => entry.message?.role === "assistant");
+    expect(assistant.at(-1)?.message?.usage).toEqual({
+      input: 1200,
+      output: 80,
+      cacheRead: 300,
+      reasoning: 40,
+      totalTokens: 1580,
+    });
+    // The program's context report is kept as its own entry, not only a flag.
+    expect(
+      entries
+        .filter((entry) => entry.type === "custom" && entry.customType === "fm-context")
+        .map((entry) => entry.data),
+    ).toEqual([{ used: 5_000, size: 1_048_576 }]);
+  });
+
   it("gives the account the Gemini models the program offered when a conversation opened", async () => {
     // Intent: INF-3776's approved plan - Gemini models only, listed from the
     // program's own answer on that sign-in, with nothing started just to ask.

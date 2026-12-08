@@ -1,6 +1,7 @@
 import { randomBytes } from "node:crypto";
 import { appendFileSync, existsSync, mkdirSync, readFileSync, statSync } from "node:fs";
 import { dirname, join } from "node:path";
+import type { FmUsage } from "../../shared/events";
 import type { ContractStamp, SessionImage } from "../session/session";
 
 /**
@@ -29,6 +30,43 @@ const PI_SESSION_VERSION = 3;
 
 /** The Pi session's contract stamp entry (`FIRSTMATE_CONTRACT_ENTRY`, src/core/pi/session.ts). */
 const CONTRACT_ENTRY = "fm-contract";
+
+/** The program's context reading for a request: tokens used of its window. */
+const CONTEXT_ENTRY = "fm-context";
+
+/**
+ * A turn's token counts in the shape the Pi dialect records on an assistant
+ * message (Pi's `Usage`), so the one session reader gives them back as it
+ * gives a Pi-served turn's.
+ */
+export type RecordedUsage = {
+  input?: number;
+  output?: number;
+  cacheRead?: number;
+  cacheWrite?: number;
+  reasoning?: number;
+  totalTokens: number;
+};
+
+/**
+ * A turn's usage in the Pi dialect's shape, for the record's end message.
+ * Its total is the context Pi sums: input, output and both cache counts,
+ * with reasoning recorded beside them.
+ */
+export function recordedUsage(usage: FmUsage | undefined): RecordedUsage | undefined {
+  if (!usage) return undefined;
+  const recorded: RecordedUsage = { totalTokens: 0 };
+  for (const key of ["input", "output", "cacheRead", "cacheWrite", "reasoning"] as const) {
+    if (usage[key] !== undefined) recorded[key] = usage[key];
+  }
+  if (Object.keys(recorded).length === 1) return undefined;
+  recorded.totalTokens =
+    (recorded.input ?? 0) +
+    (recorded.output ?? 0) +
+    (recorded.cacheRead ?? 0) +
+    (recorded.cacheWrite ?? 0);
+  return recorded;
+}
 
 export type RecordModel = { provider: string; id: string };
 
@@ -128,12 +166,32 @@ export class AntigravityRecord {
     this.calls.delete(id);
   }
 
-  /** The turn's end: the open assistant message, with why it stopped. */
-  end(stopReason: "stop" | "error" | "aborted" | "length", model?: RecordModel, error?: string) {
+  /**
+   * The program's own context reading for a request, kept as a custom entry
+   * rather than a flag: a prompt's usage is the sum over the program's inner
+   * model loop, so only this reading says how full the window is.
+   */
+  context(used?: number, size?: number): void {
+    if (used === undefined && size === undefined) return;
+    this.entry({
+      type: "custom",
+      customType: CONTEXT_ENTRY,
+      data: { ...(used !== undefined ? { used } : {}), ...(size !== undefined ? { size } : {}) },
+    });
+  }
+
+  /** The turn's end: the open assistant message, with why it stopped and what it used. */
+  end(
+    stopReason: "stop" | "error" | "aborted" | "length",
+    model?: RecordModel,
+    error?: string,
+    usage?: RecordedUsage,
+  ) {
     this.flush({
       stopReason,
       ...(model ? { provider: model.provider, model: model.id } : {}),
       ...(error ? { errorMessage: error } : {}),
+      ...(usage ? { usage } : {}),
     });
   }
 

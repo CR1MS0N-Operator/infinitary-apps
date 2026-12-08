@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "antigravity-transcripts-record-usage",
+      "kind": "fix",
+      "area": "crewmates",
+      "title": "Antigravity tasks record the tokens a finished turn used",
+      "body": "A turn served by Antigravity now writes its measured token counts, and the program's context reading, into the task's transcript. Before, the transcript of a finished Antigravity turn carried no token usage, so a usage total left it out.",
+      "noPicture": "No screen changes: the counts are written into a task's saved transcript.",
+      "noDocsSite": "The docs site has no page for Antigravity; the project's own Antigravity client page describes the record.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

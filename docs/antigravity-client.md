@@ -99,6 +99,8 @@ The app keeps its own record of each conversation in the Pi session dialect (`an
 It never reads the program's own conversation store.
 The task keeps the conversation's id as its resume token, `antigravity:<id>`, so a Claude conversation's id never reopens as an Antigravity one.
 The record file is named by the id without its prefix, `<id>.jsonl` in the task's sessions folder, and the task names that file (`recordNameOf`, `src/core/session/session.ts`).
+The assistant message that ends a turn carries the turn's measured token counts in Pi's usage shape (`input`, `output`, `cacheRead`, `cacheWrite`, `reasoning`, `totalTokens`), so a reader sums an Antigravity turn's usage as it sums a Pi-served one's.
+Each context report the program sends (`usage_update` with `used` and `size`) is kept as an `fm-context` custom entry, not only as a flag: a prompt's usage is the sum over the program's inner model loop, so it cannot stand as a context window, and the program's own reading is the one that says how full the window is.
 
 ## What it can deliver
 

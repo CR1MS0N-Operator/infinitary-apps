@@ -63,7 +63,7 @@ import {
   hasAntigravityTokenFile,
   unlinkAntigravityToken,
 } from "./antigravityFolder";
-import { AntigravityRecord } from "./antigravityRecord";
+import { AntigravityRecord, recordedUsage } from "./antigravityRecord";
 import { withoutKeptAnswers, withoutKeptWords } from "./seatOutsideWords";
 import { agyCut, agyFieldGuide, agyNotEnabled } from "./toolBudget";
 
@@ -1194,6 +1194,9 @@ export class AntigravitySession implements ModelSession {
     }
     // Only the model's own answer - words, thinking or a call - shows it took the prompt.
     switch (update.sessionUpdate) {
+      case "usage_update":
+        this.record.context(countOf(update.used), countOf(update.size));
+        return;
       case "agent_message_chunk": {
         const text = contentText(update.content);
         if (!text) return;
@@ -1514,6 +1517,7 @@ export class AntigravitySession implements ModelSession {
       end.cancelled ? "aborted" : end.length ? "length" : failure ? "error" : "stop",
       this.modelRef(),
       failure,
+      recordedUsage(end.usage),
     );
     if (failure !== undefined) {
       this.emit({
@@ -1740,6 +1744,11 @@ function addedUsage(sum: FmUsage | undefined, more: FmUsage | undefined): FmUsag
     if (more[key] !== undefined) added[key] = (sum[key] ?? 0) + more[key];
   }
   return added;
+}
+
+/** A finite count an update names, or none. */
+function countOf(value: unknown): number | undefined {
+  return typeof value === "number" && Number.isFinite(value) ? value : undefined;
 }
 
 /** A turn's cut, read fresh: an abort can arrive while the turn awaits its answer. */
