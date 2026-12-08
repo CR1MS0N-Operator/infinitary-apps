@@ -67420,6 +67420,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `한 모델로 동시에 작업하는 크루메이트 수`;
       case "pt-BR":
         return `Quantos crewmates trabalham com um modelo`;
+      case "vi":
+        return `Số crewmate làm việc qua một mô hình`;
       case "zh-Hans":
         return `同时通过一个模型工作的队友数`;
       case "zh-Hant":
@@ -71821,6 +71823,11 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
             return `Aguardando: ${model} já está rodando ${count} turnos de crewmates, o máximo deste modelo, e um turno em andamento nunca é pausado para abrir espaço. O trabalho existente fica onde começou.`;
           default:
             return `Aguardando: ${model} já está rodando ${count} turnos de crewmates, o máximo deste modelo, e um turno em andamento nunca é pausado para abrir espaço. O trabalho existente fica onde começou.`;
+        }
+      case "vi":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `Đang chờ: ${model} đã chạy ${count} lượt crewmate, tối đa cho phép cùng lúc, và một lượt đang chạy không bao giờ bị tạm dừng để nhường chỗ. Việc hiện có vẫn ở nơi nó bắt đầu.`;
         }
       case "zh-Hans":
         switch (pluralCategory(input2.count)) {
@@ -117170,6 +117177,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `${model} 동시 크루메이트`;
       case "pt-BR":
         return `Crewmates por vez com ${model}`;
+      case "vi":
+        return `Số crewmate cùng lúc cho ${model}`;
       case "zh-Hans":
         return `${model} 同时工作的队友`;
       case "zh-Hant":
@@ -117197,6 +117206,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `동시 크루메이트`;
       case "pt-BR":
         return `Crewmates por vez`;
+      case "vi":
+        return `Số crewmate cùng lúc`;
       case "zh-Hans":
         return `同时工作的队友`;
       case "zh-Hant":
@@ -117224,6 +117235,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `이 모델로 동시에 작업할 수 있는 크루메이트 수이며, 받을 수 없는 작업은 그렇게 표시하며 기다리고, 크루메이트가 끝나면 시작해요. 실행 중인 작업은 멈추지 않아요.`;
       case "pt-BR":
         return `Quantos crewmates podem trabalhar com este modelo por vez. O trabalho que ele não pode pegar espera, dizendo isso, e começa assim que um crewmate termina. Nada que já está rodando é parado.`;
+      case "vi":
+        return `Số crewmate được làm việc qua mô hình này cùng một lúc. Việc nó không nhận được sẽ chờ, có ghi chú, và bắt đầu khi một crewmate xong việc. Không việc nào đang chạy bị dừng.`;
       case "zh-Hans":
         return `有多少队友可以同时通过这个模型工作，它无法接手的工作会等待并说明原因，队友一完成就会开始。已经在运行的工作不会被停止。`;
       case "zh-Hant":
@@ -117251,6 +117264,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `이 모델로 작업하는 크루메이트 수를 저장할 수 없었어요. 다시 시도하세요.`;
       case "pt-BR":
         return `Não foi possível salvar quantos crewmates trabalham com este modelo. Tente de novo.`;
+      case "vi":
+        return `Không lưu được số crewmate làm việc qua mô hình này. Vui lòng thử lại.`;
       case "zh-Hans":
         return `无法保存有多少队友通过这个模型工作。请重试。`;
       case "zh-Hant":
@@ -117278,6 +117293,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `제한 없음`;
       case "pt-BR":
         return `Sem limite`;
+      case "vi":
+        return `Không giới hạn`;
       case "zh-Hans":
         return `不限`;
       case "zh-Hant":
@@ -138262,34 +138279,35 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     return `Automatic`;
   }
   function settingsSummaryPointDescriptionAutomatic(input2) {
+    const firstmateTokens = input2.firstmateTokens;
     const tokens = input2.tokens;
     switch (currentLanguage()) {
       case "ar":
-        return `يلخّص نائب القبطان والطاقم المحادثة عند ${tokens} من الرموز، أو قبل ذلك حين يرفع النموذج سعره بعد نقطة أدنى.`;
+        return `يلخّص نائب القبطان المحادثة عند ${firstmateTokens} من الرموز والطاقم عند ${tokens} من الرموز، أو قبل ذلك حين يرفع النموذج سعره بعد نقطة أدنى.`;
       case "de":
-        return `Dein erster Offizier und die Crew fassen eine Unterhaltung bei ${tokens} Tokens zusammen, oder früher, wo ein Modell schon ab einem niedrigeren Punkt mehr berechnet.`;
+        return `Dein erster Offizier fasst eine Unterhaltung bei ${firstmateTokens} Tokens und deine Crew bei ${tokens} Tokens zusammen, oder früher, wo ein Modell schon ab einem niedrigeren Punkt mehr berechnet.`;
       case "es":
-        return `Tu primer oficial y la tripulación resumen una conversación a los ${tokens} tokens, o antes si un modelo cobra más a partir de un punto más bajo.`;
+        return `Tu primer oficial resume una conversación a los ${firstmateTokens} tokens y tu tripulación a los ${tokens} tokens, o antes si un modelo cobra más a partir de un punto más bajo.`;
       case "fr":
-        return `Votre second et l’équipage résument une conversation à ${tokens} jetons, ou plus tôt quand un modèle facture davantage au-delà d’un seuil plus bas.`;
+        return `Votre second résume une conversation à ${firstmateTokens} jetons et votre équipage à ${tokens} jetons, ou plus tôt quand un modèle facture davantage au-delà d’un seuil plus bas.`;
       case "ja":
-        return `一等航海士と乗組員は会話が ${tokens} トークンに達すると要約します。それより手前で料金が上がるモデルでは、その前に要約します。`;
+        return `一等航海士は会話が ${firstmateTokens} トークン、乗組員は ${tokens} トークンに達すると要約します。それより手前で料金が上がるモデルでは、その前に要約します。`;
       case "ko":
-        return `일등항해사와 선원들은 대화가 ${tokens}토큰에 이르면 요약해요. 더 낮은 지점부터 요금이 오르는 모델에서는 그 전에 요약해요.`;
+        return `일등항해사는 대화가 ${firstmateTokens}토큰, 선원들은 ${tokens}토큰에 이르면 요약해요. 더 낮은 지점부터 요금이 오르는 모델에서는 그 전에 요약해요.`;
       case "pt-BR":
-        return `Seu imediato e a tripulação resumem uma conversa em ${tokens} tokens, ou antes quando um modelo cobra mais a partir de um ponto mais baixo.`;
+        return `Seu imediato resume uma conversa em ${firstmateTokens} tokens e sua tripulação em ${tokens} tokens, ou antes quando um modelo cobra mais a partir de um ponto mais baixo.`;
       case "vi":
-        return `Thuyền phó và thủy thủ đoàn tóm tắt cuộc trò chuyện ở mốc ${tokens} token, hoặc sớm hơn khi mô hình tính phí cao hơn sau một ngưỡng thấp hơn.`;
+        return `Thuyền phó tóm tắt cuộc trò chuyện ở mốc ${firstmateTokens} token và thủy thủ đoàn ở mốc ${tokens} token, hoặc sớm hơn khi mô hình tính phí cao hơn sau một ngưỡng thấp hơn.`;
       case "zh-Hans":
-        return `你的大副和船员在对话达到 ${tokens} 个 token 时总结；若模型在更低的位置开始加价，则提前总结。`;
+        return `你的大副在对话达到 ${firstmateTokens} 个 token、船员达到 ${tokens} 个 token 时总结；若模型在更低的位置开始加价，则提前总结。`;
       case "zh-Hant":
-        return `你的大副和船員會在對話達到 ${tokens} 個 token 時摘要；若模型在更低的位置開始加價，就提早摘要。`;
+        return `你的大副會在對話達到 ${firstmateTokens} 個 token、船員達到 ${tokens} 個 token 時摘要；若模型在更低的位置開始加價，就提早摘要。`;
       case "en-XA":
-        return `[Ýöûŕ ƒîŕšţ ɱáţé áñð çŕéŵ šûɱɱáŕîžé á çöñṽéŕšáţîöñ áţ ${tokens} ţöķéñš, öŕ šööñéŕ ŵĥéŕé á ɱöðéļ çĥáŕĝéš ɱöŕé þášţ á ļöŵéŕ þöîñţ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+        return `[Ýöûŕ ƒîŕšţ ɱáţé šûɱɱáŕîžéš á çöñṽéŕšáţîöñ áţ ${firstmateTokens} ţöķéñš áñð ýöûŕ çŕéŵ áţ ${tokens} ţöķéñš, öŕ šööñéŕ ŵĥéŕé á ɱöðéļ çĥáŕĝéš ɱöŕé þášţ á ļöŵéŕ þöîñţ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
       case "ar-XB":
-        return `‮Your first mate and crew summarize a conversation at ‬${tokens}‮ tokens, or sooner where a model charges more past a lower point.‬`;
+        return `‮Your first mate summarizes a conversation at ‬${firstmateTokens}‮ tokens and your crew at ‬${tokens}‮ tokens, or sooner where a model charges more past a lower point.‬`;
     }
-    return `Your first mate and crew summarize a conversation at ${tokens} tokens, or sooner where a model charges more past a lower point.`;
+    return `Your first mate summarizes a conversation at ${firstmateTokens} tokens and your crew at ${tokens} tokens, or sooner where a model charges more past a lower point.`;
   }
   function settingsSummaryPointDescriptionModelLimit() {
     switch (currentLanguage()) {
@@ -174734,7 +174752,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsSubscriptionsUseOnTagTitle": ["projects"],
     "settingsSubscriptionsUseThisAccountOn": [],
     "settingsSummaryPointAutomatic": [],
-    "settingsSummaryPointDescriptionAutomatic": ["tokens"],
+    "settingsSummaryPointDescriptionAutomatic": ["firstmateTokens", "tokens"],
     "settingsSummaryPointDescriptionModelLimit": [],
     "settingsSummaryPointDescriptionTokens": ["tokens"],
     "settingsSummaryPointDescriptionUnread": [],

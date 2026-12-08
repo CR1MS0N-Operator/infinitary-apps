@@ -18,6 +18,8 @@ source:
     "7018e53e6dc805ec"
   "#choose-which-account-does-what":
     "8049cabb52c45143"
+  "#a-model-at-its-cap":
+    "c34c0cdf04cae483"
   "#new-models":
     "b1f2cf4c64080fe7"
   "#pin-a-model-for-reviews-or-plans":
@@ -41,7 +43,7 @@ source:
   "#usage":
     "b5ee4ecde9b11381"
   "#long-conversations":
-    "929a6d93f00adcc5"
+    "f2665c4c63b7caaa"
 title: Gói đăng ký và hạn mức
 description: Cách thêm các gói đăng ký AI của bạn, xem hạn mức gói của bạn còn lại bao nhiêu, và thủy thủ đoàn làm gì khi hết hạn mức.
 ---
@@ -196,6 +198,21 @@ Khi không tài khoản nào được phép chạy một dự án, công việc 
 
 Khi bạn có từ hai tài khoản trở lên của nhà cung cấp mà thuyền phó đang dùng, Cài đặt cho phép bạn chọn tài khoản mà thuyền phó trả lời trên đó.
 Một nhãn **thuyền phó** đánh dấu tài khoản đó.
+
+## Một mô hình đạt giới hạn {#a-model-at-its-cap}
+
+Bạn có thể bảo Infinitary chỉ chạy một vài crewmate qua một mô hình tại một thời điểm, bất kể có bao nhiêu tài khoản hay cấp trí tuệ cung cấp mô hình đó.
+Điều này ngăn một mô hình được dùng nhiều chiếm hết mọi công việc khi nhà cung cấp làm chậm nó hoặc hạn mức sắp hết, trong khi phần còn lại của thủy thủ đoàn vẫn tiếp tục làm việc.
+Con số này thuộc về chính mô hình: nó được chia sẻ bởi mọi tài khoản cung cấp mô hình đó.
+
+Đặt nó trong **Mô hình**, trên bảng của riêng mô hình, dưới **Số crewmate cùng lúc**, hoặc trên dòng của mô hình trong một kết nối tùy chỉnh.
+Để trống trường này nghĩa là không giới hạn, như mặc định ban đầu của mọi mô hình; một hoặc nhiều hơn, không có mức tối đa.
+Nhấn Enter hoặc rời khỏi trường để lưu, và cùng con số đó sẽ hiện ở cả hai nơi.
+
+Khi mô hình đã chạy đủ số crewmate đó, công việc mới trên nó sẽ chờ thay vì bắt đầu.
+Công việc ghi rõ lý do: rằng mô hình đã chạy đủ số lượt crewmate, tối đa được phép cùng lúc.
+Không việc nào đang chạy bị tạm dừng hay dừng lại để nhường chỗ.
+Ngay khi một trong những lượt đó kết thúc, công việc đang chờ tự bắt đầu, nên một mô hình bận không bao giờ cản trở công việc khác của bạn.
 
 ## Mô hình mới {#new-models}
 
