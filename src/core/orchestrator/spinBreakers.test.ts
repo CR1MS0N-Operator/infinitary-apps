@@ -74,6 +74,7 @@ describe("SpinTracker unit behavior (SCR-533)", () => {
     const bump = () => {
       tracker.onToolStart("a", "read");
       tracker.onUsage({ input: 500_000, output: 100 });
+      tracker.onResponse(100);
       expect(tracker.snapshot().noMutationCalls).toBe(1);
       expect(tracker.snapshot().noMutationTokens).toBe(500_100);
       expect(tracker.snapshot().lowOutputStreak).toBe(1);
@@ -131,18 +132,29 @@ describe("SpinTracker unit behavior (SCR-533)", () => {
   it("triggers low-output-loop after 10 consecutive responses under 300 output tokens", () => {
     const tracker = new SpinTracker();
     for (let i = 1; i < SPIN_LOOP_STREAK_LIMIT; i += 1) {
-      expect(tracker.onUsage({ input: 50_000, output: 299 })).toBeUndefined();
+      expect(tracker.onResponse(299)).toBeUndefined();
     }
     // Exactly 300 output tokens breaks the low-output streak.
-    expect(tracker.onUsage({ input: 50_000, output: SPIN_LOW_OUTPUT_TOKEN_LIMIT })).toBeUndefined();
+    expect(tracker.onResponse(SPIN_LOW_OUTPUT_TOKEN_LIMIT)).toBeUndefined();
     expect(tracker.snapshot().lowOutputStreak).toBe(0);
 
     for (let i = 1; i < SPIN_LOOP_STREAK_LIMIT; i += 1) {
-      expect(tracker.onUsage({ input: 10_000, output: 120 })).toBeUndefined();
+      expect(tracker.onResponse(120)).toBeUndefined();
     }
-    const trigger = tracker.onUsage({ input: 10_000, output: 80 });
+    const trigger = tracker.onResponse(80);
     expect(trigger?.reason).toBe("low-output-loop");
     expect(trigger?.streak).toBe(10);
+  });
+
+  it("counts a turn's whole usage as tokens only, never as one response", () => {
+    const tracker = new SpinTracker();
+    // Ten short turns' totals are no run of short replies: each turn's usage
+    // arrives once, whatever the backend summed into it.
+    for (let i = 0; i < 10; i += 1) {
+      expect(tracker.onUsage({ input: 50_000, output: 90 })).toBeUndefined();
+    }
+    expect(tracker.snapshot().lowOutputStreak).toBe(0);
+    expect(tracker.snapshot().noMutationTokens).toBe(500_900);
   });
 
   it("triggers repeated-shell-prefix after 10 consecutive identical polling prefixes and resets on change", () => {
@@ -270,18 +282,26 @@ describe("SpinTracker formal verification property test", () => {
           const cacheRead = Math.floor(rand() * 2_000_000);
           const output = rand() < 0.65 ? Math.floor(rand() * 300) : 300 + Math.floor(rand() * 800);
           const usage: FmUsage = { input, output, cacheRead, reasoning: Math.floor(rand() * 5000) };
-          const actual = tracker.onUsage(usage);
+          const tokenTrigger = tracker.onUsage(usage);
 
           refTokens += input + output + cacheRead;
+          expect(tokenTrigger?.reason).toBe(
+            refTokens >= 10_000_000 ? "no-mutation-tokens" : undefined,
+          );
+          if (tokenTrigger) {
+            tracker.reset();
+            refCalls = 0;
+            refTokens = 0;
+            refLowOut = 0;
+            refPrefix = undefined;
+            refPrefixStreak = 0;
+          }
+
+          // One response follows the reading, counted on its own output.
+          const responseTrigger = tracker.onResponse(output);
           refLowOut = output < 300 ? refLowOut + 1 : 0;
-          const expectedReason =
-            refLowOut >= 10
-              ? "low-output-loop"
-              : refTokens >= 10_000_000
-                ? "no-mutation-tokens"
-                : undefined;
-          expect(actual?.reason).toBe(expectedReason);
-          if (actual) {
+          expect(responseTrigger?.reason).toBe(refLowOut >= 10 ? "low-output-loop" : undefined);
+          if (responseTrigger) {
             tracker.reset();
             refCalls = 0;
             refTokens = 0;
@@ -326,6 +346,11 @@ describe("CrewSupervisor spin circuit breakers integration (SCR-533)", () => {
     expect(spinWake).toContain("35 consecutive tool calls");
     expect(spinWake).toContain("soft-paused at a safe point");
 
+    // The pause is also on the task's own timeline, not only in the wake.
+    const note = h.tasks.timeline(taskId).find((event) => event.data?.spinBreaker !== undefined);
+    expect(note?.text).toContain("35 tool calls");
+    expect(note?.data?.spinBreaker).toMatchObject({ reason: "no-mutation-calls", calls: 35 });
+
     // Finish the safe stop and verify it does NOT emit an update pause or turn failure.
     crewmate.stops[0]?.();
     await tick();
@@ -364,18 +389,18 @@ describe("CrewSupervisor spin circuit breakers integration (SCR-533)", () => {
   it("soft-pauses after 10 consecutive responses under 300 output tokens", async () => {
     const crewmate = safelyStoppingCrewmate();
     const h = setup(crewmate);
-    const { taskId } = await h.supervisor.intake.commission({
+    await h.supervisor.intake.commission({
       title: "Poll status",
       intent: intentOf("poll status"),
     });
     await tick();
 
     for (let i = 1; i <= 9; i += 1) {
-      crewmate.emit({ type: "turn_end", taskId, usage: { input: 50_000, output: 110 } });
+      crewmate.emit({ type: "response_measured", output: 110 });
     }
     expect(crewmate.stops).toHaveLength(0);
 
-    crewmate.emit({ type: "turn_end", taskId, usage: { input: 50_000, output: 95 } });
+    crewmate.emit({ type: "response_measured", output: 95 });
     await tick();
 
     expect(crewmate.stops).toHaveLength(1);

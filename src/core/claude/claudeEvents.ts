@@ -137,6 +137,8 @@ export type ClaudeNormalizeResult = {
   events: FmEvent[];
   /** Owner-only shell-command hints extracted beside tool_start, never broadcast over IPC. */
   commandHints?: Extract<SessionEvent, { type: "tool_command_hint" }>[];
+  /** The assistant reply's own output tokens, the low-output guard's one reading. */
+  response?: Extract<SessionEvent, { type: "response_measured" }>;
   backgroundJobs?: number;
   /**
    * With `backgroundJobs`, the client's background tasks that end with it
@@ -230,8 +232,14 @@ export function fmEventsFromClaudeMessage(
       const refusal = mainThread ? modelRefusalOf(message.message) : undefined;
       if (refusal) state.turnRefusal = refusal;
       const started = toolStartEvents(message.message, taskId, state);
+      const response = responseMeasured(
+        isRecord(message.message) ? message.message : {},
+        mainThread,
+        typeof message.error === "string" ? message.error : undefined,
+      );
       return {
         events: started.events,
+        ...(response ? { response } : {}),
         ...(started.commandHints.length > 0 ? { commandHints: started.commandHints } : {}),
       };
     }
@@ -263,6 +271,24 @@ export function fmEventsFromClaudeMessage(
     default:
       return EMPTY;
   }
+}
+
+/**
+ * One assistant message is one response, for the low-output guard. Only the
+ * turn's own message counts: a subagent's belongs to its work, and an API
+ * error message measured no reply.
+ */
+function responseMeasured(
+  payload: Record<string, unknown>,
+  mainThread: boolean,
+  error: string | undefined,
+): Extract<SessionEvent, { type: "response_measured" }> | undefined {
+  if (!mainThread || error !== undefined) return undefined;
+  const usage = payload.usage;
+  if (!usage || typeof usage !== "object") return undefined;
+  const output = (usage as Record<string, unknown>).output_tokens;
+  if (typeof output !== "number" || !Number.isFinite(output) || output < 0) return undefined;
+  return { type: "response_measured", output };
 }
 
 /** The host's words for a failed turn the session gave no words of its own. */

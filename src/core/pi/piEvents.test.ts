@@ -304,6 +304,7 @@ describe("seatEventsFromPiEvent (the Pi side of the seat seam)", () => {
       ),
     ).toEqual([
       { type: "turn_end", taskId: "firstmate", usage: { input: 10, output: 2 } },
+      { type: "response_measured", output: 2 },
       { type: "turn_closed", text: "Done.\nTwo tasks queued." },
     ]);
   });
@@ -810,6 +811,46 @@ describe("what each Pi request was", () => {
       dropped: true,
       measured: ["input", "output"],
     });
+  });
+
+  it("states one response per successful reply, never a failed or dropped attempt", () => {
+    const responses = (events: { type: string }[]) =>
+      events.flatMap((event) => (event.type === "response_measured" ? [event] : []));
+    const { translate } = conversation();
+    // A reply that went through is one response, whatever the turn's total.
+    expect(
+      responses(
+        translate({
+          type: "turn_end",
+          message: { role: "assistant", stopReason: "stop", usage: pi({ input: 10, output: 250 }) },
+        }),
+      ),
+    ).toEqual([{ type: "response_measured", output: 250 }]);
+    // A provider failure measured no reply: its words and its retry are what the
+    // person hears, so it never counts toward a low-output pause.
+    expect(
+      responses(
+        translate({
+          type: "turn_end",
+          message: {
+            role: "assistant",
+            stopReason: "error",
+            errorMessage: "Provider overloaded",
+            usage: pi({ input: 10, output: 20 }),
+          },
+        }),
+      ),
+    ).toEqual([]);
+    // Pi's own retry of a failed attempt arrives as usage only.
+    expect(
+      responses(
+        translate({
+          type: "turn_end",
+          usageOnly: true,
+          usage: { input: 150_000, output: 3, provider: "openai-codex" },
+        }),
+      ),
+    ).toEqual([]);
   });
 
   it("marks a finished summary as a summary", () => {

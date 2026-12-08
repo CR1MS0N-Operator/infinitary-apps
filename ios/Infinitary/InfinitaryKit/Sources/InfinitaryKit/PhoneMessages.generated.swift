@@ -1252,6 +1252,10 @@ public enum PhoneMessages {
     public static func `crewPreviousProjects`() -> String { PhoneWords.format("crewPreviousProjects", []) }
     public static func `crewProgramsAndParts`() -> String { PhoneWords.format("crewProgramsAndParts", []) }
     public static func `crewProjectGroups`() -> String { PhoneWords.format("crewProjectGroups", []) }
+    public static func `crewSpinNoteLowOutput`(`limit`: String, `streak`: Int, `tokens`: String) -> String { PhoneWords.format("crewSpinNoteLowOutput", [`limit`, `streak`, `tokens`]) }
+    public static func `crewSpinNoteNoMutationCalls`(`calls`: Int, `tokens`: String) -> String { PhoneWords.format("crewSpinNoteNoMutationCalls", [`calls`, `tokens`]) }
+    public static func `crewSpinNoteNoMutationTokens`(`calls`: Int, `tokens`: String) -> String { PhoneWords.format("crewSpinNoteNoMutationTokens", [`calls`, `tokens`]) }
+    public static func `crewSpinNoteRepeatedCommand`(`prefix`: String, `streak`: Int, `tokens`: String) -> String { PhoneWords.format("crewSpinNoteRepeatedCommand", [`prefix`, `streak`, `tokens`]) }
     public static func `crewStateIdle`() -> String { PhoneWords.format("crewStateIdle", []) }
     public static func `crewStateWorking`() -> String { PhoneWords.format("crewStateWorking", []) }
     public static func `crewSummaryAnotherTask`() -> String { PhoneWords.format("crewSummaryAnotherTask", []) }
@@ -7544,6 +7548,10 @@ extension PhoneWords {
         "crewPreviousProjects": [],
         "crewProgramsAndParts": [],
         "crewProjectGroups": [],
+        "crewSpinNoteLowOutput": ["limit", "streak", "tokens"],
+        "crewSpinNoteNoMutationCalls": ["calls", "tokens"],
+        "crewSpinNoteNoMutationTokens": ["calls", "tokens"],
+        "crewSpinNoteRepeatedCommand": ["prefix", "streak", "tokens"],
         "crewStateIdle": [],
         "crewStateWorking": [],
         "crewSummaryAnotherTask": [],
@@ -12644,6 +12652,10 @@ extension PhoneWords {
         "cardThreadMessageCount": "count",
         "cardThreadSettingsCount": "count",
         "composerLines": "count",
+        "crewSpinNoteLowOutput": "streak",
+        "crewSpinNoteNoMutationCalls": "calls",
+        "crewSpinNoteNoMutationTokens": "calls",
+        "crewSpinNoteRepeatedCommand": "streak",
         "crewmateCut": "count",
         "crewmateEarlier": "count",
         "crewmateMoreLines": "count",

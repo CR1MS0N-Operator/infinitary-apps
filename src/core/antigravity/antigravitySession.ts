@@ -1376,7 +1376,13 @@ export class AntigravitySession implements ModelSession {
     sent.taken = true;
     sent.answer = answer;
     if (this.turn !== turn) return true;
-    turn.usage = addedUsage(turn.usage, usageOf(answer));
+    const answered = usageOf(answer);
+    turn.usage = addedUsage(turn.usage, answered);
+    // Each answered prompt is one response the low-output guard counts; a
+    // refused or failed prompt measures nothing and is no response.
+    if (typeof answered?.output === "number" && answered.output >= 0) {
+      this.emit({ type: "response_measured", output: answered.output });
+    }
     // A later prompt still out carries the turn's end.
     if (turn.sent.slice(turn.sent.indexOf(sent) + 1).some((other) => !other.answered)) return true;
     this.settle(turn, answer);

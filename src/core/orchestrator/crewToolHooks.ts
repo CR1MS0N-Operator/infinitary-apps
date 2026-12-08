@@ -579,6 +579,10 @@ export class CrewToolHooks {
           this.core.turns.recordServedModel(task, event);
           return;
         }
+        if (event.type === "response_measured") {
+          this.core.spinBreakers.onResponse(task, event.output);
+          return;
+        }
         if (event.type === "tool_command_hint") {
           this.core.spinBreakers.noteCommandHint(task.id, event.callId, {
             ...(event.gitCommit ? { gitCommit: event.gitCommit } : {}),
@@ -982,7 +986,9 @@ function isBroadcastEvent(event: SessionEvent): event is FmEvent {
     event.type !== "model_served" &&
     event.type !== "tool_observation" &&
     event.type !== "context_usage" &&
-    event.type !== "tool_command_hint"
+    event.type !== "tool_command_hint" &&
+    event.type !== "tool_command_hint" &&
+    event.type !== "response_measured"
   );
 }
 

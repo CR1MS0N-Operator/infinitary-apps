@@ -1,4 +1,6 @@
 import { type FmUsage, isProgressTool } from "@shared/events";
+import { formatNumber } from "@shared/i18n/format";
+import * as m from "@shared/i18n/messages.generated";
 import {
   normalizeToolName,
   type PollingShellPrefix,
@@ -167,26 +169,30 @@ export class SpinTracker {
     return undefined;
   }
 
+  /**
+   * One response's output, as its backend measured it: the low-output guard
+   * counts replies, so ten short ones are ten replies on every backend,
+   * whatever a turn's own usage adds up to.
+   */
+  onResponse(output: number): SpinTrigger | undefined {
+    if (!Number.isFinite(output) || output < 0) return undefined;
+    if (output < SPIN_LOW_OUTPUT_TOKEN_LIMIT) {
+      this.lowOutputStreak += 1;
+    } else {
+      this.lowOutputStreak = 0;
+    }
+    if (this.lowOutputStreak < SPIN_LOOP_STREAK_LIMIT) return undefined;
+    return {
+      reason: "low-output-loop",
+      calls: this.noMutationCalls,
+      tokens: this.noMutationTokens,
+      streak: this.lowOutputStreak,
+    };
+  }
+
   onUsage(usage: FmUsage): SpinTrigger | undefined {
     const total = usageTotalTokens(usage);
     this.noMutationTokens += total;
-
-    if (typeof usage.output === "number" && Number.isFinite(usage.output) && usage.output >= 0) {
-      if (usage.output < SPIN_LOW_OUTPUT_TOKEN_LIMIT) {
-        this.lowOutputStreak += 1;
-      } else {
-        this.lowOutputStreak = 0;
-      }
-    }
-
-    if (this.lowOutputStreak >= SPIN_LOOP_STREAK_LIMIT) {
-      return {
-        reason: "low-output-loop",
-        calls: this.noMutationCalls,
-        tokens: this.noMutationTokens,
-        streak: this.lowOutputStreak,
-      };
-    }
 
     if (this.noMutationTokens >= SPIN_NO_MUTATION_TOKEN_LIMIT) {
       return {
@@ -214,15 +220,24 @@ export function formatSpinTokens(tokens: number): string {
 }
 
 export function spinTimelineNote(trigger: SpinTrigger): string {
+  const tokens = formatNumber(trigger.tokens);
   switch (trigger.reason) {
     case "no-mutation-calls":
-      return `soft-paused by no-mutation circuit breaker after ${trigger.calls} consecutive tool calls (${formatSpinTokens(trigger.tokens)} tokens) without an edit, write, git commit, note_progress, or report`;
+      return m.crewSpinNoteNoMutationCalls({ calls: trigger.calls, tokens });
     case "no-mutation-tokens":
-      return `soft-paused by no-mutation circuit breaker after ${formatSpinTokens(trigger.tokens)} tokens (${trigger.calls} tool calls) without an edit, write, git commit, note_progress, or report`;
+      return m.crewSpinNoteNoMutationTokens({ calls: trigger.calls, tokens });
     case "low-output-loop":
-      return `soft-paused by low-output loop guard after ${trigger.streak ?? SPIN_LOOP_STREAK_LIMIT} consecutive responses under ${SPIN_LOW_OUTPUT_TOKEN_LIMIT} output tokens (${formatSpinTokens(trigger.tokens)} tokens since last forward artifact)`;
+      return m.crewSpinNoteLowOutput({
+        streak: trigger.streak ?? SPIN_LOOP_STREAK_LIMIT,
+        limit: formatNumber(SPIN_LOW_OUTPUT_TOKEN_LIMIT),
+        tokens,
+      });
     case "repeated-shell-prefix":
-      return `soft-paused by repeated-tool loop guard after ${trigger.streak ?? SPIN_LOOP_STREAK_LIMIT} consecutive ${trigger.prefix ?? "shell"} commands (${formatSpinTokens(trigger.tokens)} tokens since last forward artifact)`;
+      return m.crewSpinNoteRepeatedCommand({
+        streak: trigger.streak ?? SPIN_LOOP_STREAK_LIMIT,
+        prefix: trigger.prefix ?? "shell",
+        tokens,
+      });
   }
 }
 
@@ -276,8 +291,17 @@ export class SpinBreakers {
     if (trigger) this.pauseForSpin(task, trigger);
   }
 
+  onResponse(task: TaskRuntime, output: number): void {
+    if (this.host.bypassesSupervision(task.id)) return;
+    const trigger = this.trackerFor(task.id).onResponse(output);
+    if (trigger) this.pauseForSpin(task, trigger);
+  }
+
   private pauseForSpin(task: TaskRuntime, trigger: SpinTrigger): void {
     if (!task.turn.running || task.turn.closing || task.turn.pause) return;
+    // A turn that just failed is read for its provider error and retry, never
+    // paused: the failure is what the person hears, and Pi retries it itself.
+    if (task.failedAt !== undefined && task.failedAt >= task.turnStartedAt) return;
     const session = task.session;
     if (!session) return;
     // Reset before pausing so a subsequent first-mate steer starts a clean window.

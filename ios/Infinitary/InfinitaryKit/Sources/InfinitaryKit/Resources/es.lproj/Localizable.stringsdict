@@ -1029,6 +1029,78 @@
       <string>%1$ld líneas</string>
     </dict>
   </dict>
+  <key>crewSpinNoteLowOutput</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%2$#@streak@</string>
+    <key>streak</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>pausado en un punto seguro por el protector de bucles de poca salida: %2$ld respuesta con menos de %1$@ tokens de salida (%3$@ tokens desde su último avance)</string>
+      <key>other</key>
+      <string>pausado en un punto seguro por el protector de bucles de poca salida: %2$ld respuestas con menos de %1$@ tokens de salida (%3$@ tokens desde su último avance)</string>
+      <key>many</key>
+      <string>pausado en un punto seguro por el protector de bucles de poca salida: %2$ld respuestas con menos de %1$@ tokens de salida (%3$@ tokens desde su último avance)</string>
+    </dict>
+  </dict>
+  <key>crewSpinNoteNoMutationCalls</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@calls@</string>
+    <key>calls</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>pausado en un punto seguro por el interruptor de falta de avance: %1$ld llamada a herramientas y %2$@ tokens sin editar, escribir, hacer commit, anotar el progreso ni informar</string>
+      <key>other</key>
+      <string>pausado en un punto seguro por el interruptor de falta de avance: %1$ld llamadas a herramientas y %2$@ tokens sin editar, escribir, hacer commit, anotar el progreso ni informar</string>
+      <key>many</key>
+      <string>pausado en un punto seguro por el interruptor de falta de avance: %1$ld llamadas a herramientas y %2$@ tokens sin editar, escribir, hacer commit, anotar el progreso ni informar</string>
+    </dict>
+  </dict>
+  <key>crewSpinNoteNoMutationTokens</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@calls@</string>
+    <key>calls</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>pausado en un punto seguro por el interruptor de falta de avance: %2$@ tokens y %1$ld llamada a herramientas sin editar, escribir, hacer commit, anotar el progreso ni informar</string>
+      <key>other</key>
+      <string>pausado en un punto seguro por el interruptor de falta de avance: %2$@ tokens y %1$ld llamadas a herramientas sin editar, escribir, hacer commit, anotar el progreso ni informar</string>
+      <key>many</key>
+      <string>pausado en un punto seguro por el interruptor de falta de avance: %2$@ tokens y %1$ld llamadas a herramientas sin editar, escribir, hacer commit, anotar el progreso ni informar</string>
+    </dict>
+  </dict>
+  <key>crewSpinNoteRepeatedCommand</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%2$#@streak@</string>
+    <key>streak</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>pausado en un punto seguro por el protector de comandos repetidos: %2$ld comando %1$@ seguido (%3$@ tokens desde su último avance)</string>
+      <key>other</key>
+      <string>pausado en un punto seguro por el protector de comandos repetidos: %2$ld comandos %1$@ seguidos (%3$@ tokens desde su último avance)</string>
+      <key>many</key>
+      <string>pausado en un punto seguro por el protector de comandos repetidos: %2$ld comandos %1$@ seguidos (%3$@ tokens desde su último avance)</string>
+    </dict>
+  </dict>
   <key>crewmateCut</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>

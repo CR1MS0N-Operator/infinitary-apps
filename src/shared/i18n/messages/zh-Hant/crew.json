@@ -11,6 +11,22 @@
   "crewPreviousProjects": "上一組專案",
   "crewProgramsAndParts": "程序及其部分",
   "crewProjectGroups": "專案分組",
+  "crewSpinNoteLowOutput": {
+    "plural": "streak",
+    "other": "因輸出過少而由迴圈防護在安全位置暫停：連續 {streak} 次回覆低於 {limit} 個輸出 token（自上次推進以來 {tokens} token）"
+  },
+  "crewSpinNoteNoMutationCalls": {
+    "plural": "calls",
+    "other": "因沒有推進而由斷路器在安全位置暫停：{calls} 次工具呼叫和 {tokens} token，期間沒有編輯、寫入、Git 提交、進度記錄或回報"
+  },
+  "crewSpinNoteNoMutationTokens": {
+    "plural": "calls",
+    "other": "因沒有推進而由斷路器在安全位置暫停：{tokens} token 和 {calls} 次工具呼叫，期間沒有編輯、寫入、Git 提交、進度記錄或回報"
+  },
+  "crewSpinNoteRepeatedCommand": {
+    "plural": "streak",
+    "other": "因重複指令而由迴圈防護在安全位置暫停：連續 {streak} 次 {prefix} 指令（自上次推進以來 {tokens} token）"
+  },
   "crewStateIdle": "閒置",
   "crewStateWorking": "工作中",
   "crewSummaryAnotherTask": "另一項任務",

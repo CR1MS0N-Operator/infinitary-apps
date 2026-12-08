@@ -214,6 +214,7 @@ describe("an Antigravity crewmate", () => {
       "tool_end",
       "request_started",
       "assistant_delta",
+      "response_measured",
       "turn_end",
       "turn_closed",
     ]);
@@ -228,6 +229,8 @@ describe("an Antigravity crewmate", () => {
       taskId: "task-1",
       usage: { input: 1200, output: 80, reasoning: 40 },
     });
+    // One answered prompt is one response for the low-output guard.
+    expect(run.events).toContainEqual({ type: "response_measured", output: 80 });
     expect(run.events.at(-1)).toEqual({ type: "turn_closed", text: "Done: the tests pass." });
     // Each turn's start and end pace the allowance's working reads (docs/quota.md).
     expect(run.turnMarks).toEqual([true, false]);
@@ -267,6 +270,40 @@ describe("an Antigravity crewmate", () => {
     expect(
       run.events.flatMap((event) => (event.type === "input_read" ? [event.entry] : [])),
     ).toEqual(saved.map((entry) => `id:${sessionId}/${entry.id}`));
+  });
+
+  it("hints a polling shell command owner-only, as Pi and Claude do", async () => {
+    // Intent: the spin breakers' repeated-command guard reads a closed hint,
+    // never the command text, and every backend that runs a shell emits one.
+    const run = setUp({
+      version: "1.5.4",
+      models: [GEMINI],
+      currentModel: GEMINI.id,
+      turns: [
+        [
+          { shell: { command: "sleep 30", output: "waited" } },
+          { usage: { inputTokens: 900, outputTokens: 40 } },
+          { say: "Waited." },
+        ],
+      ],
+    });
+    const session = await run.start();
+    await session.prompt("Wait for the build.");
+
+    const hint = run.events.find((event) => event.type === "tool_command_hint");
+    expect(hint).toEqual(
+      expect.objectContaining({
+        type: "tool_command_hint",
+        toolName: "bash",
+        shellPrefix: "sleep",
+      }),
+    );
+    const at = run.events.indexOf(hint as SessionEvent);
+    expect(run.events[at + 1]).toEqual(
+      expect.objectContaining({ type: "tool_start", toolName: "bash" }),
+    );
+    // The command text itself never rides a session event.
+    expect(JSON.stringify(run.events)).not.toContain("sleep 30");
   });
 
   it("gives the account the Gemini models the program offered when a conversation opened", async () => {

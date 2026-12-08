@@ -93,7 +93,8 @@ export class FirstmateSessionEvents {
       event.type === "continuation_ended" ||
       event.type === "model_served" ||
       event.type === "tool_observation" ||
-      event.type === "tool_command_hint"
+      event.type === "tool_command_hint" ||
+      event.type === "response_measured"
     ) {
       return;
     }

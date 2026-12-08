@@ -103,4 +103,38 @@ describe("shellCommandHint", () => {
       { type: "tool_command_hint", callId: "tu_1", toolName: "Bash", gitCommit: true },
     ]);
   });
+
+  it("counts one Claude response per assistant message, only the turn's own and never an error", () => {
+    const state = createNormalizerState();
+    const responses = (res: { response?: { type: string } }) =>
+      res.response ? [res.response] : [];
+    const assistant = (fields: Record<string, unknown>) =>
+      fmEventsFromClaudeMessage({ type: "assistant", ...fields }, "t1", state);
+
+    expect(
+      responses(
+        assistant({
+          message: { content: [], usage: { input_tokens: 900, output_tokens: 40 } },
+        }),
+      ),
+    ).toEqual([{ type: "response_measured", output: 40 }]);
+    // A subagent's reply belongs to its own work, not this turn's run.
+    expect(
+      responses(
+        assistant({
+          parent_tool_use_id: "toolu_1",
+          message: { content: [], usage: { input_tokens: 900, output_tokens: 12 } },
+        }),
+      ),
+    ).toEqual([]);
+    // An API error message measured no reply.
+    expect(
+      responses(
+        assistant({
+          error: "overloaded",
+          message: { content: [], usage: { input_tokens: 900, output_tokens: 0 } },
+        }),
+      ),
+    ).toEqual([]);
+  });
 });

@@ -11,6 +11,26 @@
   "crewPreviousProjects": "Previous projects",
   "crewProgramsAndParts": "Programs and their parts",
   "crewProjectGroups": "Project groups",
+  "crewSpinNoteLowOutput": {
+    "plural": "streak",
+    "one": "soft-paused at a safe point by the low-output loop guard: {streak} response under {limit} output tokens ({tokens} tokens since its last forward step)",
+    "other": "soft-paused at a safe point by the low-output loop guard: {streak} responses under {limit} output tokens ({tokens} tokens since its last forward step)"
+  },
+  "crewSpinNoteNoMutationCalls": {
+    "plural": "calls",
+    "one": "soft-paused at a safe point by the no-progress circuit breaker: {calls} tool call and {tokens} tokens without an edit, write, git commit, progress note, or report",
+    "other": "soft-paused at a safe point by the no-progress circuit breaker: {calls} tool calls and {tokens} tokens without an edit, write, git commit, progress note, or report"
+  },
+  "crewSpinNoteNoMutationTokens": {
+    "plural": "calls",
+    "one": "soft-paused at a safe point by the no-progress circuit breaker: {tokens} tokens and {calls} tool call without an edit, write, git commit, progress note, or report",
+    "other": "soft-paused at a safe point by the no-progress circuit breaker: {tokens} tokens and {calls} tool calls without an edit, write, git commit, progress note, or report"
+  },
+  "crewSpinNoteRepeatedCommand": {
+    "plural": "streak",
+    "one": "soft-paused at a safe point by the repeated-command loop guard: {streak} {prefix} command in a row ({tokens} tokens since its last forward step)",
+    "other": "soft-paused at a safe point by the repeated-command loop guard: {streak} {prefix} commands in a row ({tokens} tokens since its last forward step)"
+  },
   "crewStateIdle": "Idle",
   "crewStateWorking": "Working",
   "crewSummaryAnotherTask": "another task",

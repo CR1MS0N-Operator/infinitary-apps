@@ -184,6 +184,20 @@ export function seatEventsFromPiEvent(
       }
     }
   }
+  // One reply's own output, for the low-output guard's per-response count. A
+  // failed message measures nothing of its own, and an auto-retried attempt's
+  // usage arrives as `usageOnly` above, so neither is a response.
+  if (
+    type === "turn_end" &&
+    errorFromMessage((event as { message?: unknown }).message) === undefined
+  ) {
+    const output = (event as { message?: unknown }).message
+      ? usageFromMessage((event as { message?: unknown }).message)?.output
+      : undefined;
+    if (typeof output === "number" && Number.isFinite(output) && output >= 0) {
+      events.push({ type: "response_measured", output });
+    }
+  }
   const compact = event as { aborted?: boolean; errorMessage?: string; willRetry?: boolean };
   if (type === "compaction_end" && !compact.aborted && !compact.errorMessage) {
     events.push({

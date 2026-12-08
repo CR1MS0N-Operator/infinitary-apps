@@ -1029,6 +1029,78 @@
       <string>%1$ld lignes</string>
     </dict>
   </dict>
+  <key>crewSpinNoteLowOutput</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%2$#@streak@</string>
+    <key>streak</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>mis en pause en douceur par le garde-fou des réponses trop courtes : %2$ld réponse de moins de %1$@ jetons de sortie (%3$@ jetons depuis sa dernière avancée)</string>
+      <key>other</key>
+      <string>mis en pause en douceur par le garde-fou des réponses trop courtes : %2$ld réponses de moins de %1$@ jetons de sortie (%3$@ jetons depuis sa dernière avancée)</string>
+      <key>many</key>
+      <string>mis en pause en douceur par le garde-fou des réponses trop courtes : %2$ld réponses de moins de %1$@ jetons de sortie (%3$@ jetons depuis sa dernière avancée)</string>
+    </dict>
+  </dict>
+  <key>crewSpinNoteNoMutationCalls</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@calls@</string>
+    <key>calls</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>mis en pause en douceur par le disjoncteur d’absence d’avancée : %1$ld appel d’outil et %2$@ jetons sans édition, écriture, commit git, note d’avancée ni rapport</string>
+      <key>other</key>
+      <string>mis en pause en douceur par le disjoncteur d’absence d’avancée : %1$ld appels d’outil et %2$@ jetons sans édition, écriture, commit git, note d’avancée ni rapport</string>
+      <key>many</key>
+      <string>mis en pause en douceur par le disjoncteur d’absence d’avancée : %1$ld appels d’outil et %2$@ jetons sans édition, écriture, commit git, note d’avancée ni rapport</string>
+    </dict>
+  </dict>
+  <key>crewSpinNoteNoMutationTokens</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@calls@</string>
+    <key>calls</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>mis en pause en douceur par le disjoncteur d’absence d’avancée : %2$@ jetons et %1$ld appel d’outil sans édition, écriture, commit git, note d’avancée ni rapport</string>
+      <key>other</key>
+      <string>mis en pause en douceur par le disjoncteur d’absence d’avancée : %2$@ jetons et %1$ld appels d’outil sans édition, écriture, commit git, note d’avancée ni rapport</string>
+      <key>many</key>
+      <string>mis en pause en douceur par le disjoncteur d’absence d’avancée : %2$@ jetons et %1$ld appels d’outil sans édition, écriture, commit git, note d’avancée ni rapport</string>
+    </dict>
+  </dict>
+  <key>crewSpinNoteRepeatedCommand</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%2$#@streak@</string>
+    <key>streak</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>mis en pause en douceur par le garde-fou des commandes répétées : %2$ld commande %1$@ d’affilée (%3$@ jetons depuis sa dernière avancée)</string>
+      <key>other</key>
+      <string>mis en pause en douceur par le garde-fou des commandes répétées : %2$ld commandes %1$@ d’affilée (%3$@ jetons depuis sa dernière avancée)</string>
+      <key>many</key>
+      <string>mis en pause en douceur par le garde-fou des commandes répétées : %2$ld commandes %1$@ d’affilée (%3$@ jetons depuis sa dernière avancée)</string>
+    </dict>
+  </dict>
   <key>crewmateCut</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>

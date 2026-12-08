@@ -915,6 +915,70 @@
       <string>%1$ld Zeilen</string>
     </dict>
   </dict>
+  <key>crewSpinNoteLowOutput</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%2$#@streak@</string>
+    <key>streak</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>vom Schleifenwächter für wenig Ausgabe sanft pausiert: %2$ld Antwort mit unter %1$@ Ausgabe-Tokens (%3$@ Tokens seit dem letzten Fortschritt)</string>
+      <key>other</key>
+      <string>vom Schleifenwächter für wenig Ausgabe sanft pausiert: %2$ld Antworten mit unter %1$@ Ausgabe-Tokens (%3$@ Tokens seit dem letzten Fortschritt)</string>
+    </dict>
+  </dict>
+  <key>crewSpinNoteNoMutationCalls</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@calls@</string>
+    <key>calls</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>von der Schutzsperre gegen Stillstand sanft pausiert: %1$ld Tool-Aufruf und %2$@ Tokens ohne Bearbeitung, Schreiben, Git-Commit, Fortschrittsnotiz oder Bericht</string>
+      <key>other</key>
+      <string>von der Schutzsperre gegen Stillstand sanft pausiert: %1$ld Tool-Aufrufe und %2$@ Tokens ohne Bearbeitung, Schreiben, Git-Commit, Fortschrittsnotiz oder Bericht</string>
+    </dict>
+  </dict>
+  <key>crewSpinNoteNoMutationTokens</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@calls@</string>
+    <key>calls</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>von der Schutzsperre gegen Stillstand sanft pausiert: %2$@ Tokens und %1$ld Tool-Aufruf ohne Bearbeitung, Schreiben, Git-Commit, Fortschrittsnotiz oder Bericht</string>
+      <key>other</key>
+      <string>von der Schutzsperre gegen Stillstand sanft pausiert: %2$@ Tokens und %1$ld Tool-Aufrufe ohne Bearbeitung, Schreiben, Git-Commit, Fortschrittsnotiz oder Bericht</string>
+    </dict>
+  </dict>
+  <key>crewSpinNoteRepeatedCommand</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%2$#@streak@</string>
+    <key>streak</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>vom Schleifenwächter gegen Wiederholungen sanft pausiert: %2$ld %1$@-Befehl in Folge (%3$@ Tokens seit dem letzten Fortschritt)</string>
+      <key>other</key>
+      <string>vom Schleifenwächter gegen Wiederholungen sanft pausiert: %2$ld %1$@-Befehle in Folge (%3$@ Tokens seit dem letzten Fortschritt)</string>
+    </dict>
+  </dict>
   <key>crewmateCut</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>

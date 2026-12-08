@@ -556,7 +556,6 @@ export const RAW_WORDS_LEDGER: Readonly<Record<string, number>> = {
   "src/core/orchestrator/checkVerdicts.ts": 7,
   "src/core/orchestrator/ciFact.ts": 1,
   "src/core/orchestrator/costLimits.ts": 19,
-  "src/core/orchestrator/spinBreakers.ts": 4,
   "src/core/orchestrator/crewBrief.ts": 4,
   "src/core/orchestrator/crewFacts.ts": 16,
   "src/core/orchestrator/crewmateCards.ts": 40,

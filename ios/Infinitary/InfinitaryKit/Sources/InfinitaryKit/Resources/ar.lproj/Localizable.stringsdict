@@ -1371,6 +1371,102 @@
       <string>%1$ld سطر</string>
     </dict>
   </dict>
+  <key>crewSpinNoteLowOutput</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%2$#@streak@</string>
+    <key>streak</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>zero</key>
+      <string>أُوقفت مؤقتًا في نقطة آمنة بواسطة حارس الحلقات قليلة المخرجات: %2$ld ردود دون %1$@ من رموز المخرجات (%3$@ من الرموز منذ آخر تقدّم)</string>
+      <key>one</key>
+      <string>أُوقفت مؤقتًا في نقطة آمنة بواسطة حارس الحلقات قليلة المخرجات: %2$ld ردّ دون %1$@ من رموز المخرجات (%3$@ من الرموز منذ آخر تقدّم)</string>
+      <key>two</key>
+      <string>أُوقفت مؤقتًا في نقطة آمنة بواسطة حارس الحلقات قليلة المخرجات: %2$ld ردّان دون %1$@ من رموز المخرجات (%3$@ من الرموز منذ آخر تقدّم)</string>
+      <key>few</key>
+      <string>أُوقفت مؤقتًا في نقطة آمنة بواسطة حارس الحلقات قليلة المخرجات: %2$ld ردود دون %1$@ من رموز المخرجات (%3$@ من الرموز منذ آخر تقدّم)</string>
+      <key>many</key>
+      <string>أُوقفت مؤقتًا في نقطة آمنة بواسطة حارس الحلقات قليلة المخرجات: %2$ld ردًّا دون %1$@ من رموز المخرجات (%3$@ من الرموز منذ آخر تقدّم)</string>
+      <key>other</key>
+      <string>أُوقفت مؤقتًا في نقطة آمنة بواسطة حارس الحلقات قليلة المخرجات: %2$ld ردّ دون %1$@ من رموز المخرجات (%3$@ من الرموز منذ آخر تقدّم)</string>
+    </dict>
+  </dict>
+  <key>crewSpinNoteNoMutationCalls</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@calls@</string>
+    <key>calls</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>zero</key>
+      <string>أُوقفت مؤقتًا في نقطة آمنة بواسطة قاطع انعدام التقدّم: %1$ld نداء أداة و%2$@ من الرموز دون تحرير أو كتابة أو التزام Git أو ملاحظة تقدّم أو تقرير</string>
+      <key>one</key>
+      <string>أُوقفت مؤقتًا في نقطة آمنة بواسطة قاطع انعدام التقدّم: %1$ld نداء أداة و%2$@ من الرموز دون تحرير أو كتابة أو التزام Git أو ملاحظة تقدّم أو تقرير</string>
+      <key>two</key>
+      <string>أُوقفت مؤقتًا في نقطة آمنة بواسطة قاطع انعدام التقدّم: %1$ld نداء أداة و%2$@ من الرموز دون تحرير أو كتابة أو التزام Git أو ملاحظة تقدّم أو تقرير</string>
+      <key>few</key>
+      <string>أُوقفت مؤقتًا في نقطة آمنة بواسطة قاطع انعدام التقدّم: %1$ld نداءات أدوات و%2$@ من الرموز دون تحرير أو كتابة أو التزام Git أو ملاحظة تقدّم أو تقرير</string>
+      <key>many</key>
+      <string>أُوقفت مؤقتًا في نقطة آمنة بواسطة قاطع انعدام التقدّم: %1$ld نداء أداة و%2$@ من الرموز دون تحرير أو كتابة أو التزام Git أو ملاحظة تقدّم أو تقرير</string>
+      <key>other</key>
+      <string>أُوقفت مؤقتًا في نقطة آمنة بواسطة قاطع انعدام التقدّم: %1$ld نداء أداة و%2$@ من الرموز دون تحرير أو كتابة أو التزام Git أو ملاحظة تقدّم أو تقرير</string>
+    </dict>
+  </dict>
+  <key>crewSpinNoteNoMutationTokens</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@calls@</string>
+    <key>calls</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>zero</key>
+      <string>أُوقفت مؤقتًا في نقطة آمنة بواسطة قاطع انعدام التقدّم: %2$@ من الرموز و%1$ld نداء أداة دون تحرير أو كتابة أو التزام Git أو ملاحظة تقدّم أو تقرير</string>
+      <key>one</key>
+      <string>أُوقفت مؤقتًا في نقطة آمنة بواسطة قاطع انعدام التقدّم: %2$@ من الرموز و%1$ld نداء أداة دون تحرير أو كتابة أو التزام Git أو ملاحظة تقدّم أو تقرير</string>
+      <key>two</key>
+      <string>أُوقفت مؤقتًا في نقطة آمنة بواسطة قاطع انعدام التقدّم: %2$@ من الرموز و%1$ld نداء أداة دون تحرير أو كتابة أو التزام Git أو ملاحظة تقدّم أو تقرير</string>
+      <key>few</key>
+      <string>أُوقفت مؤقتًا في نقطة آمنة بواسطة قاطع انعدام التقدّم: %2$@ من الرموز و%1$ld نداءات أدوات دون تحرير أو كتابة أو التزام Git أو ملاحظة تقدّم أو تقرير</string>
+      <key>many</key>
+      <string>أُوقفت مؤقتًا في نقطة آمنة بواسطة قاطع انعدام التقدّم: %2$@ من الرموز و%1$ld نداء أداة دون تحرير أو كتابة أو التزام Git أو ملاحظة تقدّم أو تقرير</string>
+      <key>other</key>
+      <string>أُوقفت مؤقتًا في نقطة آمنة بواسطة قاطع انعدام التقدّم: %2$@ من الرموز و%1$ld نداء أداة دون تحرير أو كتابة أو التزام Git أو ملاحظة تقدّم أو تقرير</string>
+    </dict>
+  </dict>
+  <key>crewSpinNoteRepeatedCommand</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%2$#@streak@</string>
+    <key>streak</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>zero</key>
+      <string>أُوقفت مؤقتًا في نقطة آمنة بواسطة حارس الأوامر المتكررة: %2$ld أوامر %1$@ متتالية (%3$@ من الرموز منذ آخر تقدّم)</string>
+      <key>one</key>
+      <string>أُوقفت مؤقتًا في نقطة آمنة بواسطة حارس الأوامر المتكررة: %2$ld أمر %1$@ واحد (%3$@ من الرموز منذ آخر تقدّم)</string>
+      <key>two</key>
+      <string>أُوقفت مؤقتًا في نقطة آمنة بواسطة حارس الأوامر المتكررة: %2$ld أمرا %1$@ (%3$@ من الرموز منذ آخر تقدّم)</string>
+      <key>few</key>
+      <string>أُوقفت مؤقتًا في نقطة آمنة بواسطة حارس الأوامر المتكررة: %2$ld أوامر %1$@ متتالية (%3$@ من الرموز منذ آخر تقدّم)</string>
+      <key>many</key>
+      <string>أُوقفت مؤقتًا في نقطة آمنة بواسطة حارس الأوامر المتكررة: %2$ld أمرًا %1$@ متتاليًا (%3$@ من الرموز منذ آخر تقدّم)</string>
+      <key>other</key>
+      <string>أُوقفت مؤقتًا في نقطة آمنة بواسطة حارس الأوامر المتكررة: %2$ld أمر %1$@ متتالٍ (%3$@ من الرموز منذ آخر تقدّم)</string>
+    </dict>
+  </dict>
   <key>crewmateCut</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>

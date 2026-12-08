@@ -11,6 +11,30 @@
   "crewPreviousProjects": "Projets précédents",
   "crewProgramsAndParts": "Programmes et leurs parties",
   "crewProjectGroups": "Groupes de projets",
+  "crewSpinNoteLowOutput": {
+    "plural": "streak",
+    "one": "mis en pause en douceur par le garde-fou des réponses trop courtes : {streak} réponse de moins de {limit} jetons de sortie ({tokens} jetons depuis sa dernière avancée)",
+    "other": "mis en pause en douceur par le garde-fou des réponses trop courtes : {streak} réponses de moins de {limit} jetons de sortie ({tokens} jetons depuis sa dernière avancée)",
+    "many": "mis en pause en douceur par le garde-fou des réponses trop courtes : {streak} réponses de moins de {limit} jetons de sortie ({tokens} jetons depuis sa dernière avancée)"
+  },
+  "crewSpinNoteNoMutationCalls": {
+    "plural": "calls",
+    "one": "mis en pause en douceur par le disjoncteur d’absence d’avancée : {calls} appel d’outil et {tokens} jetons sans édition, écriture, commit git, note d’avancée ni rapport",
+    "other": "mis en pause en douceur par le disjoncteur d’absence d’avancée : {calls} appels d’outil et {tokens} jetons sans édition, écriture, commit git, note d’avancée ni rapport",
+    "many": "mis en pause en douceur par le disjoncteur d’absence d’avancée : {calls} appels d’outil et {tokens} jetons sans édition, écriture, commit git, note d’avancée ni rapport"
+  },
+  "crewSpinNoteNoMutationTokens": {
+    "plural": "calls",
+    "one": "mis en pause en douceur par le disjoncteur d’absence d’avancée : {tokens} jetons et {calls} appel d’outil sans édition, écriture, commit git, note d’avancée ni rapport",
+    "other": "mis en pause en douceur par le disjoncteur d’absence d’avancée : {tokens} jetons et {calls} appels d’outil sans édition, écriture, commit git, note d’avancée ni rapport",
+    "many": "mis en pause en douceur par le disjoncteur d’absence d’avancée : {tokens} jetons et {calls} appels d’outil sans édition, écriture, commit git, note d’avancée ni rapport"
+  },
+  "crewSpinNoteRepeatedCommand": {
+    "plural": "streak",
+    "one": "mis en pause en douceur par le garde-fou des commandes répétées : {streak} commande {prefix} d’affilée ({tokens} jetons depuis sa dernière avancée)",
+    "other": "mis en pause en douceur par le garde-fou des commandes répétées : {streak} commandes {prefix} d’affilée ({tokens} jetons depuis sa dernière avancée)",
+    "many": "mis en pause en douceur par le garde-fou des commandes répétées : {streak} commandes {prefix} d’affilée ({tokens} jetons depuis sa dernière avancée)"
+  },
   "crewStateIdle": "Au repos",
   "crewStateWorking": "Au travail",
   "crewSummaryAnotherTask": "une autre tâche",

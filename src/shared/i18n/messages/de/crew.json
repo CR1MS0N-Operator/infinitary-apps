@@ -11,6 +11,26 @@
   "crewPreviousProjects": "Vorherige Projekte",
   "crewProgramsAndParts": "Programme und ihre Teile",
   "crewProjectGroups": "Projektgruppen",
+  "crewSpinNoteLowOutput": {
+    "plural": "streak",
+    "one": "vom Schleifenwächter für wenig Ausgabe sanft pausiert: {streak} Antwort mit unter {limit} Ausgabe-Tokens ({tokens} Tokens seit dem letzten Fortschritt)",
+    "other": "vom Schleifenwächter für wenig Ausgabe sanft pausiert: {streak} Antworten mit unter {limit} Ausgabe-Tokens ({tokens} Tokens seit dem letzten Fortschritt)"
+  },
+  "crewSpinNoteNoMutationCalls": {
+    "plural": "calls",
+    "one": "von der Schutzsperre gegen Stillstand sanft pausiert: {calls} Tool-Aufruf und {tokens} Tokens ohne Bearbeitung, Schreiben, Git-Commit, Fortschrittsnotiz oder Bericht",
+    "other": "von der Schutzsperre gegen Stillstand sanft pausiert: {calls} Tool-Aufrufe und {tokens} Tokens ohne Bearbeitung, Schreiben, Git-Commit, Fortschrittsnotiz oder Bericht"
+  },
+  "crewSpinNoteNoMutationTokens": {
+    "plural": "calls",
+    "one": "von der Schutzsperre gegen Stillstand sanft pausiert: {tokens} Tokens und {calls} Tool-Aufruf ohne Bearbeitung, Schreiben, Git-Commit, Fortschrittsnotiz oder Bericht",
+    "other": "von der Schutzsperre gegen Stillstand sanft pausiert: {tokens} Tokens und {calls} Tool-Aufrufe ohne Bearbeitung, Schreiben, Git-Commit, Fortschrittsnotiz oder Bericht"
+  },
+  "crewSpinNoteRepeatedCommand": {
+    "plural": "streak",
+    "one": "vom Schleifenwächter gegen Wiederholungen sanft pausiert: {streak} {prefix}-Befehl in Folge ({tokens} Tokens seit dem letzten Fortschritt)",
+    "other": "vom Schleifenwächter gegen Wiederholungen sanft pausiert: {streak} {prefix}-Befehle in Folge ({tokens} Tokens seit dem letzten Fortschritt)"
+  },
   "crewStateIdle": "Frei",
   "crewStateWorking": "Arbeitet",
   "crewSummaryAnotherTask": "eine andere Aufgabe",

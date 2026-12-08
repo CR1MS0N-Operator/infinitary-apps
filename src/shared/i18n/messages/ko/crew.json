@@ -11,6 +11,22 @@
   "crewPreviousProjects": "이전 프로젝트",
   "crewProgramsAndParts": "프로그램과 그 부분",
   "crewProjectGroups": "프로젝트 그룹",
+  "crewSpinNoteLowOutput": {
+    "plural": "streak",
+    "other": "출력이 적은 반복 감시로 안전한 지점에서 일시 중지했습니다: 응답 {streak}회가 출력 토큰 {limit}개 미만이었습니다(마지막 진전 이후 토큰 {tokens})"
+  },
+  "crewSpinNoteNoMutationCalls": {
+    "plural": "calls",
+    "other": "진행 없는 작업 차단기로 안전한 지점에서 일시 중지했습니다: 도구 호출 {calls}회, 토큰 {tokens}(편집, 쓰기, Git 커밋, 진행 메모, 보고 없음)"
+  },
+  "crewSpinNoteNoMutationTokens": {
+    "plural": "calls",
+    "other": "진행 없는 작업 차단기로 안전한 지점에서 일시 중지했습니다: 토큰 {tokens}, 도구 호출 {calls}회(편집, 쓰기, Git 커밋, 진행 메모, 보고 없음)"
+  },
+  "crewSpinNoteRepeatedCommand": {
+    "plural": "streak",
+    "other": "같은 명령 반복 감시로 안전한 지점에서 일시 중지했습니다: {prefix} 명령이 {streak}회 연속했습니다(마지막 진전 이후 토큰 {tokens})"
+  },
   "crewStateIdle": "대기",
   "crewStateWorking": "작업 중",
   "crewSummaryAnotherTask": "다른 작업",

@@ -11,6 +11,30 @@
   "crewPreviousProjects": "Proyectos anteriores",
   "crewProgramsAndParts": "Programas y sus partes",
   "crewProjectGroups": "Grupos de proyectos",
+  "crewSpinNoteLowOutput": {
+    "plural": "streak",
+    "one": "pausado en un punto seguro por el protector de bucles de poca salida: {streak} respuesta con menos de {limit} tokens de salida ({tokens} tokens desde su último avance)",
+    "other": "pausado en un punto seguro por el protector de bucles de poca salida: {streak} respuestas con menos de {limit} tokens de salida ({tokens} tokens desde su último avance)",
+    "many": "pausado en un punto seguro por el protector de bucles de poca salida: {streak} respuestas con menos de {limit} tokens de salida ({tokens} tokens desde su último avance)"
+  },
+  "crewSpinNoteNoMutationCalls": {
+    "plural": "calls",
+    "one": "pausado en un punto seguro por el interruptor de falta de avance: {calls} llamada a herramientas y {tokens} tokens sin editar, escribir, hacer commit, anotar el progreso ni informar",
+    "other": "pausado en un punto seguro por el interruptor de falta de avance: {calls} llamadas a herramientas y {tokens} tokens sin editar, escribir, hacer commit, anotar el progreso ni informar",
+    "many": "pausado en un punto seguro por el interruptor de falta de avance: {calls} llamadas a herramientas y {tokens} tokens sin editar, escribir, hacer commit, anotar el progreso ni informar"
+  },
+  "crewSpinNoteNoMutationTokens": {
+    "plural": "calls",
+    "one": "pausado en un punto seguro por el interruptor de falta de avance: {tokens} tokens y {calls} llamada a herramientas sin editar, escribir, hacer commit, anotar el progreso ni informar",
+    "other": "pausado en un punto seguro por el interruptor de falta de avance: {tokens} tokens y {calls} llamadas a herramientas sin editar, escribir, hacer commit, anotar el progreso ni informar",
+    "many": "pausado en un punto seguro por el interruptor de falta de avance: {tokens} tokens y {calls} llamadas a herramientas sin editar, escribir, hacer commit, anotar el progreso ni informar"
+  },
+  "crewSpinNoteRepeatedCommand": {
+    "plural": "streak",
+    "one": "pausado en un punto seguro por el protector de comandos repetidos: {streak} comando {prefix} seguido ({tokens} tokens desde su último avance)",
+    "other": "pausado en un punto seguro por el protector de comandos repetidos: {streak} comandos {prefix} seguidos ({tokens} tokens desde su último avance)",
+    "many": "pausado en un punto seguro por el protector de comandos repetidos: {streak} comandos {prefix} seguidos ({tokens} tokens desde su último avance)"
+  },
   "crewStateIdle": "En reposo",
   "crewStateWorking": "Trabajando",
   "crewSummaryAnotherTask": "otra tarea",

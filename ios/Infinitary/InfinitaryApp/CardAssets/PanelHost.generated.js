@@ -42325,6 +42325,408 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Project groups`;
   }
+  function crewSpinNoteLowOutput(input2) {
+    const limit = input2.limit;
+    const streak = formatNumber(input2.streak);
+    const tokens = input2.tokens;
+    switch (currentLanguage()) {
+      case "ar":
+        switch (pluralCategory(input2.streak)) {
+          case "zero":
+            return `أُوقفت مؤقتًا في نقطة آمنة بواسطة حارس الحلقات قليلة المخرجات: ${streak} ردود دون ${limit} من رموز المخرجات (${tokens} من الرموز منذ آخر تقدّم)`;
+          case "one":
+            return `أُوقفت مؤقتًا في نقطة آمنة بواسطة حارس الحلقات قليلة المخرجات: ${streak} ردّ دون ${limit} من رموز المخرجات (${tokens} من الرموز منذ آخر تقدّم)`;
+          case "two":
+            return `أُوقفت مؤقتًا في نقطة آمنة بواسطة حارس الحلقات قليلة المخرجات: ${streak} ردّان دون ${limit} من رموز المخرجات (${tokens} من الرموز منذ آخر تقدّم)`;
+          case "few":
+            return `أُوقفت مؤقتًا في نقطة آمنة بواسطة حارس الحلقات قليلة المخرجات: ${streak} ردود دون ${limit} من رموز المخرجات (${tokens} من الرموز منذ آخر تقدّم)`;
+          case "many":
+            return `أُوقفت مؤقتًا في نقطة آمنة بواسطة حارس الحلقات قليلة المخرجات: ${streak} ردًّا دون ${limit} من رموز المخرجات (${tokens} من الرموز منذ آخر تقدّم)`;
+          default:
+            return `أُوقفت مؤقتًا في نقطة آمنة بواسطة حارس الحلقات قليلة المخرجات: ${streak} ردّ دون ${limit} من رموز المخرجات (${tokens} من الرموز منذ آخر تقدّم)`;
+        }
+      case "de":
+        switch (pluralCategory(input2.streak)) {
+          case "one":
+            return `vom Schleifenwächter für wenig Ausgabe sanft pausiert: ${streak} Antwort mit unter ${limit} Ausgabe-Tokens (${tokens} Tokens seit dem letzten Fortschritt)`;
+          default:
+            return `vom Schleifenwächter für wenig Ausgabe sanft pausiert: ${streak} Antworten mit unter ${limit} Ausgabe-Tokens (${tokens} Tokens seit dem letzten Fortschritt)`;
+        }
+      case "es":
+        switch (pluralCategory(input2.streak)) {
+          case "one":
+            return `pausado en un punto seguro por el protector de bucles de poca salida: ${streak} respuesta con menos de ${limit} tokens de salida (${tokens} tokens desde su último avance)`;
+          case "many":
+            return `pausado en un punto seguro por el protector de bucles de poca salida: ${streak} respuestas con menos de ${limit} tokens de salida (${tokens} tokens desde su último avance)`;
+          default:
+            return `pausado en un punto seguro por el protector de bucles de poca salida: ${streak} respuestas con menos de ${limit} tokens de salida (${tokens} tokens desde su último avance)`;
+        }
+      case "fr":
+        switch (pluralCategory(input2.streak)) {
+          case "one":
+            return `mis en pause en douceur par le garde-fou des réponses trop courtes : ${streak} réponse de moins de ${limit} jetons de sortie (${tokens} jetons depuis sa dernière avancée)`;
+          case "many":
+            return `mis en pause en douceur par le garde-fou des réponses trop courtes : ${streak} réponses de moins de ${limit} jetons de sortie (${tokens} jetons depuis sa dernière avancée)`;
+          default:
+            return `mis en pause en douceur par le garde-fou des réponses trop courtes : ${streak} réponses de moins de ${limit} jetons de sortie (${tokens} jetons depuis sa dernière avancée)`;
+        }
+      case "ja":
+        switch (pluralCategory(input2.streak)) {
+          default:
+            return `出力の少ない繰り返しを検出する監視により安全な地点で一時停止しました：応答 ${streak} 回が出力 ${limit} トークン未満でした（最後の前進から ${tokens} トークン）`;
+        }
+      case "ko":
+        switch (pluralCategory(input2.streak)) {
+          default:
+            return `출력이 적은 반복 감시로 안전한 지점에서 일시 중지했습니다: 응답 ${streak}회가 출력 토큰 ${limit}개 미만이었습니다(마지막 진전 이후 토큰 ${tokens})`;
+        }
+      case "pt-BR":
+        switch (pluralCategory(input2.streak)) {
+          case "one":
+            return `pausado em um ponto seguro pelo protetor de laços de poca saída: ${streak} resposta com menos de ${limit} tokens de saída (${tokens} tokens desde o último avanço)`;
+          case "many":
+            return `pausado em um ponto seguro pelo protetor de laços de poca saída: ${streak} respostas com menos de ${limit} tokens de saída (${tokens} tokens desde o último avanço)`;
+          default:
+            return `pausado em um ponto seguro pelo protetor de laços de poca saída: ${streak} respostas com menos de ${limit} tokens de saída (${tokens} tokens desde o último avanço)`;
+        }
+      case "vi":
+        switch (pluralCategory(input2.streak)) {
+          default:
+            return `tạm dừng an toàn bởi bộ chặn vòng lặp ít đầu ra: ${streak} phản hồi dưới ${limit} token đầu ra (${tokens} token kể từ bước tiến gần nhất)`;
+        }
+      case "zh-Hans":
+        switch (pluralCategory(input2.streak)) {
+          default:
+            return `因输出过少而由循环保护在安全位置暂停：连续 ${streak} 次回复低于 ${limit} 个输出 token（自上次推进以来 ${tokens} token）`;
+        }
+      case "zh-Hant":
+        switch (pluralCategory(input2.streak)) {
+          default:
+            return `因輸出過少而由迴圈防護在安全位置暫停：連續 ${streak} 次回覆低於 ${limit} 個輸出 token（自上次推進以來 ${tokens} token）`;
+        }
+      case "en-XA":
+        switch (pluralCategory(input2.streak, "en")) {
+          case "one":
+            return `[šöƒţ-þáûšéð áţ á šáƒé þöîñţ ƀý ţĥé ļöŵ-öûţþûţ ļööþ ĝûáŕð: ${streak} ŕéšþöñšé ûñðéŕ ${limit} öûţþûţ ţöķéñš (${tokens} ţöķéñš šîñçé îţš ļášţ ƒöŕŵáŕð šţéþ) ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+          default:
+            return `[šöƒţ-þáûšéð áţ á šáƒé þöîñţ ƀý ţĥé ļöŵ-öûţþûţ ļööþ ĝûáŕð: ${streak} ŕéšþöñšéš ûñðéŕ ${limit} öûţþûţ ţöķéñš (${tokens} ţöķéñš šîñçé îţš ļášţ ƒöŕŵáŕð šţéþ) ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+        }
+      case "ar-XB":
+        switch (pluralCategory(input2.streak, "en")) {
+          case "one":
+            return `‮soft-paused at a safe point by the low-output loop guard: ‬${streak}‮ response under ‬${limit}‮ output tokens (‬${tokens}‮ tokens since its last forward step)‬`;
+          default:
+            return `‮soft-paused at a safe point by the low-output loop guard: ‬${streak}‮ responses under ‬${limit}‮ output tokens (‬${tokens}‮ tokens since its last forward step)‬`;
+        }
+    }
+    switch (pluralCategory(input2.streak)) {
+      case "one":
+        return `soft-paused at a safe point by the low-output loop guard: ${streak} response under ${limit} output tokens (${tokens} tokens since its last forward step)`;
+      default:
+        return `soft-paused at a safe point by the low-output loop guard: ${streak} responses under ${limit} output tokens (${tokens} tokens since its last forward step)`;
+    }
+  }
+  function crewSpinNoteNoMutationCalls(input2) {
+    const calls = formatNumber(input2.calls);
+    const tokens = input2.tokens;
+    switch (currentLanguage()) {
+      case "ar":
+        switch (pluralCategory(input2.calls)) {
+          case "zero":
+            return `أُوقفت مؤقتًا في نقطة آمنة بواسطة قاطع انعدام التقدّم: ${calls} نداء أداة و${tokens} من الرموز دون تحرير أو كتابة أو التزام Git أو ملاحظة تقدّم أو تقرير`;
+          case "one":
+            return `أُوقفت مؤقتًا في نقطة آمنة بواسطة قاطع انعدام التقدّم: ${calls} نداء أداة و${tokens} من الرموز دون تحرير أو كتابة أو التزام Git أو ملاحظة تقدّم أو تقرير`;
+          case "two":
+            return `أُوقفت مؤقتًا في نقطة آمنة بواسطة قاطع انعدام التقدّم: ${calls} نداء أداة و${tokens} من الرموز دون تحرير أو كتابة أو التزام Git أو ملاحظة تقدّم أو تقرير`;
+          case "few":
+            return `أُوقفت مؤقتًا في نقطة آمنة بواسطة قاطع انعدام التقدّم: ${calls} نداءات أدوات و${tokens} من الرموز دون تحرير أو كتابة أو التزام Git أو ملاحظة تقدّم أو تقرير`;
+          case "many":
+            return `أُوقفت مؤقتًا في نقطة آمنة بواسطة قاطع انعدام التقدّم: ${calls} نداء أداة و${tokens} من الرموز دون تحرير أو كتابة أو التزام Git أو ملاحظة تقدّم أو تقرير`;
+          default:
+            return `أُوقفت مؤقتًا في نقطة آمنة بواسطة قاطع انعدام التقدّم: ${calls} نداء أداة و${tokens} من الرموز دون تحرير أو كتابة أو التزام Git أو ملاحظة تقدّم أو تقرير`;
+        }
+      case "de":
+        switch (pluralCategory(input2.calls)) {
+          case "one":
+            return `von der Schutzsperre gegen Stillstand sanft pausiert: ${calls} Tool-Aufruf und ${tokens} Tokens ohne Bearbeitung, Schreiben, Git-Commit, Fortschrittsnotiz oder Bericht`;
+          default:
+            return `von der Schutzsperre gegen Stillstand sanft pausiert: ${calls} Tool-Aufrufe und ${tokens} Tokens ohne Bearbeitung, Schreiben, Git-Commit, Fortschrittsnotiz oder Bericht`;
+        }
+      case "es":
+        switch (pluralCategory(input2.calls)) {
+          case "one":
+            return `pausado en un punto seguro por el interruptor de falta de avance: ${calls} llamada a herramientas y ${tokens} tokens sin editar, escribir, hacer commit, anotar el progreso ni informar`;
+          case "many":
+            return `pausado en un punto seguro por el interruptor de falta de avance: ${calls} llamadas a herramientas y ${tokens} tokens sin editar, escribir, hacer commit, anotar el progreso ni informar`;
+          default:
+            return `pausado en un punto seguro por el interruptor de falta de avance: ${calls} llamadas a herramientas y ${tokens} tokens sin editar, escribir, hacer commit, anotar el progreso ni informar`;
+        }
+      case "fr":
+        switch (pluralCategory(input2.calls)) {
+          case "one":
+            return `mis en pause en douceur par le disjoncteur d’absence d’avancée : ${calls} appel d’outil et ${tokens} jetons sans édition, écriture, commit git, note d’avancée ni rapport`;
+          case "many":
+            return `mis en pause en douceur par le disjoncteur d’absence d’avancée : ${calls} appels d’outil et ${tokens} jetons sans édition, écriture, commit git, note d’avancée ni rapport`;
+          default:
+            return `mis en pause en douceur par le disjoncteur d’absence d’avancée : ${calls} appels d’outil et ${tokens} jetons sans édition, écriture, commit git, note d’avancée ni rapport`;
+        }
+      case "ja":
+        switch (pluralCategory(input2.calls)) {
+          default:
+            return `進まないままの作業を検出する遮断器により安全な地点で一時停止しました：${calls} 回のツール呼び出しと ${tokens} トークン（編集・書き込み・Gitコミット・進捗メモ・報告なし）`;
+        }
+      case "ko":
+        switch (pluralCategory(input2.calls)) {
+          default:
+            return `진행 없는 작업 차단기로 안전한 지점에서 일시 중지했습니다: 도구 호출 ${calls}회, 토큰 ${tokens}(편집, 쓰기, Git 커밋, 진행 메모, 보고 없음)`;
+        }
+      case "pt-BR":
+        switch (pluralCategory(input2.calls)) {
+          case "one":
+            return `pausado em um ponto seguro pelo disjuntor de falta de avanço: ${calls} chamada de ferramenta e ${tokens} tokens sem editar, escrever, fazer commit, anotar o progresso ou relatar`;
+          case "many":
+            return `pausado em um ponto seguro pelo disjuntor de falta de avanço: ${calls} chamadas de ferramenta e ${tokens} tokens sem editar, escrever, fazer commit, anotar o progresso ou relatar`;
+          default:
+            return `pausado em um ponto seguro pelo disjuntor de falta de avanço: ${calls} chamadas de ferramenta e ${tokens} tokens sem editar, escrever, fazer commit, anotar o progresso ou relatar`;
+        }
+      case "vi":
+        switch (pluralCategory(input2.calls)) {
+          default:
+            return `tạm dừng an toàn bởi cầu dao chống đứng yên: ${calls} lần gọi công cụ và ${tokens} token mà không sửa, ghi, commit git, ghi chú tiến độ hay báo cáo`;
+        }
+      case "zh-Hans":
+        switch (pluralCategory(input2.calls)) {
+          default:
+            return `因没有推进而由熔断器在安全位置暂停：${calls} 次工具调用和 ${tokens} token，期间没有编辑、写入、Git 提交、进度记录或汇报`;
+        }
+      case "zh-Hant":
+        switch (pluralCategory(input2.calls)) {
+          default:
+            return `因沒有推進而由斷路器在安全位置暫停：${calls} 次工具呼叫和 ${tokens} token，期間沒有編輯、寫入、Git 提交、進度記錄或回報`;
+        }
+      case "en-XA":
+        switch (pluralCategory(input2.calls, "en")) {
+          case "one":
+            return `[šöƒţ-þáûšéð áţ á šáƒé þöîñţ ƀý ţĥé ñö-þŕöĝŕéšš çîŕçûîţ ƀŕéáķéŕ: ${calls} ţööļ çáļļ áñð ${tokens} ţöķéñš ŵîţĥöûţ áñ éðîţ, ŵŕîţé, ĝîţ çöɱɱîţ, þŕöĝŕéšš ñöţé, öŕ ŕéþöŕţ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+          default:
+            return `[šöƒţ-þáûšéð áţ á šáƒé þöîñţ ƀý ţĥé ñö-þŕöĝŕéšš çîŕçûîţ ƀŕéáķéŕ: ${calls} ţööļ çáļļš áñð ${tokens} ţöķéñš ŵîţĥöûţ áñ éðîţ, ŵŕîţé, ĝîţ çöɱɱîţ, þŕöĝŕéšš ñöţé, öŕ ŕéþöŕţ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+        }
+      case "ar-XB":
+        switch (pluralCategory(input2.calls, "en")) {
+          case "one":
+            return `‮soft-paused at a safe point by the no-progress circuit breaker: ‬${calls}‮ tool call and ‬${tokens}‮ tokens without an edit, write, git commit, progress note, or report‬`;
+          default:
+            return `‮soft-paused at a safe point by the no-progress circuit breaker: ‬${calls}‮ tool calls and ‬${tokens}‮ tokens without an edit, write, git commit, progress note, or report‬`;
+        }
+    }
+    switch (pluralCategory(input2.calls)) {
+      case "one":
+        return `soft-paused at a safe point by the no-progress circuit breaker: ${calls} tool call and ${tokens} tokens without an edit, write, git commit, progress note, or report`;
+      default:
+        return `soft-paused at a safe point by the no-progress circuit breaker: ${calls} tool calls and ${tokens} tokens without an edit, write, git commit, progress note, or report`;
+    }
+  }
+  function crewSpinNoteNoMutationTokens(input2) {
+    const calls = formatNumber(input2.calls);
+    const tokens = input2.tokens;
+    switch (currentLanguage()) {
+      case "ar":
+        switch (pluralCategory(input2.calls)) {
+          case "zero":
+            return `أُوقفت مؤقتًا في نقطة آمنة بواسطة قاطع انعدام التقدّم: ${tokens} من الرموز و${calls} نداء أداة دون تحرير أو كتابة أو التزام Git أو ملاحظة تقدّم أو تقرير`;
+          case "one":
+            return `أُوقفت مؤقتًا في نقطة آمنة بواسطة قاطع انعدام التقدّم: ${tokens} من الرموز و${calls} نداء أداة دون تحرير أو كتابة أو التزام Git أو ملاحظة تقدّم أو تقرير`;
+          case "two":
+            return `أُوقفت مؤقتًا في نقطة آمنة بواسطة قاطع انعدام التقدّم: ${tokens} من الرموز و${calls} نداء أداة دون تحرير أو كتابة أو التزام Git أو ملاحظة تقدّم أو تقرير`;
+          case "few":
+            return `أُوقفت مؤقتًا في نقطة آمنة بواسطة قاطع انعدام التقدّم: ${tokens} من الرموز و${calls} نداءات أدوات دون تحرير أو كتابة أو التزام Git أو ملاحظة تقدّم أو تقرير`;
+          case "many":
+            return `أُوقفت مؤقتًا في نقطة آمنة بواسطة قاطع انعدام التقدّم: ${tokens} من الرموز و${calls} نداء أداة دون تحرير أو كتابة أو التزام Git أو ملاحظة تقدّم أو تقرير`;
+          default:
+            return `أُوقفت مؤقتًا في نقطة آمنة بواسطة قاطع انعدام التقدّم: ${tokens} من الرموز و${calls} نداء أداة دون تحرير أو كتابة أو التزام Git أو ملاحظة تقدّم أو تقرير`;
+        }
+      case "de":
+        switch (pluralCategory(input2.calls)) {
+          case "one":
+            return `von der Schutzsperre gegen Stillstand sanft pausiert: ${tokens} Tokens und ${calls} Tool-Aufruf ohne Bearbeitung, Schreiben, Git-Commit, Fortschrittsnotiz oder Bericht`;
+          default:
+            return `von der Schutzsperre gegen Stillstand sanft pausiert: ${tokens} Tokens und ${calls} Tool-Aufrufe ohne Bearbeitung, Schreiben, Git-Commit, Fortschrittsnotiz oder Bericht`;
+        }
+      case "es":
+        switch (pluralCategory(input2.calls)) {
+          case "one":
+            return `pausado en un punto seguro por el interruptor de falta de avance: ${tokens} tokens y ${calls} llamada a herramientas sin editar, escribir, hacer commit, anotar el progreso ni informar`;
+          case "many":
+            return `pausado en un punto seguro por el interruptor de falta de avance: ${tokens} tokens y ${calls} llamadas a herramientas sin editar, escribir, hacer commit, anotar el progreso ni informar`;
+          default:
+            return `pausado en un punto seguro por el interruptor de falta de avance: ${tokens} tokens y ${calls} llamadas a herramientas sin editar, escribir, hacer commit, anotar el progreso ni informar`;
+        }
+      case "fr":
+        switch (pluralCategory(input2.calls)) {
+          case "one":
+            return `mis en pause en douceur par le disjoncteur d’absence d’avancée : ${tokens} jetons et ${calls} appel d’outil sans édition, écriture, commit git, note d’avancée ni rapport`;
+          case "many":
+            return `mis en pause en douceur par le disjoncteur d’absence d’avancée : ${tokens} jetons et ${calls} appels d’outil sans édition, écriture, commit git, note d’avancée ni rapport`;
+          default:
+            return `mis en pause en douceur par le disjoncteur d’absence d’avancée : ${tokens} jetons et ${calls} appels d’outil sans édition, écriture, commit git, note d’avancée ni rapport`;
+        }
+      case "ja":
+        switch (pluralCategory(input2.calls)) {
+          default:
+            return `進まないままの作業を検出する遮断器により安全な地点で一時停止しました：${tokens} トークンと ${calls} 回のツール呼び出し（編集・書き込み・Gitコミット・進捗メモ・報告なし）`;
+        }
+      case "ko":
+        switch (pluralCategory(input2.calls)) {
+          default:
+            return `진행 없는 작업 차단기로 안전한 지점에서 일시 중지했습니다: 토큰 ${tokens}, 도구 호출 ${calls}회(편집, 쓰기, Git 커밋, 진행 메모, 보고 없음)`;
+        }
+      case "pt-BR":
+        switch (pluralCategory(input2.calls)) {
+          case "one":
+            return `pausado em um ponto seguro pelo disjuntor de falta de avanço: ${tokens} tokens e ${calls} chamada de ferramenta sem editar, escrever, fazer commit, anotar o progresso ou relatar`;
+          case "many":
+            return `pausado em um ponto seguro pelo disjuntor de falta de avanço: ${tokens} tokens e ${calls} chamadas de ferramenta sem editar, escrever, fazer commit, anotar o progresso ou relatar`;
+          default:
+            return `pausado em um ponto seguro pelo disjuntor de falta de avanço: ${tokens} tokens e ${calls} chamadas de ferramenta sem editar, escrever, fazer commit, anotar o progresso ou relatar`;
+        }
+      case "vi":
+        switch (pluralCategory(input2.calls)) {
+          default:
+            return `tạm dừng an toàn bởi cầu dao chống đứng yên: ${tokens} token và ${calls} lần gọi công cụ mà không sửa, ghi, commit git, ghi chú tiến độ hay báo cáo`;
+        }
+      case "zh-Hans":
+        switch (pluralCategory(input2.calls)) {
+          default:
+            return `因没有推进而由熔断器在安全位置暂停：${tokens} token 和 ${calls} 次工具调用，期间没有编辑、写入、Git 提交、进度记录或汇报`;
+        }
+      case "zh-Hant":
+        switch (pluralCategory(input2.calls)) {
+          default:
+            return `因沒有推進而由斷路器在安全位置暫停：${tokens} token 和 ${calls} 次工具呼叫，期間沒有編輯、寫入、Git 提交、進度記錄或回報`;
+        }
+      case "en-XA":
+        switch (pluralCategory(input2.calls, "en")) {
+          case "one":
+            return `[šöƒţ-þáûšéð áţ á šáƒé þöîñţ ƀý ţĥé ñö-þŕöĝŕéšš çîŕçûîţ ƀŕéáķéŕ: ${tokens} ţöķéñš áñð ${calls} ţööļ çáļļ ŵîţĥöûţ áñ éðîţ, ŵŕîţé, ĝîţ çöɱɱîţ, þŕöĝŕéšš ñöţé, öŕ ŕéþöŕţ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+          default:
+            return `[šöƒţ-þáûšéð áţ á šáƒé þöîñţ ƀý ţĥé ñö-þŕöĝŕéšš çîŕçûîţ ƀŕéáķéŕ: ${tokens} ţöķéñš áñð ${calls} ţööļ çáļļš ŵîţĥöûţ áñ éðîţ, ŵŕîţé, ĝîţ çöɱɱîţ, þŕöĝŕéšš ñöţé, öŕ ŕéþöŕţ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+        }
+      case "ar-XB":
+        switch (pluralCategory(input2.calls, "en")) {
+          case "one":
+            return `‮soft-paused at a safe point by the no-progress circuit breaker: ‬${tokens}‮ tokens and ‬${calls}‮ tool call without an edit, write, git commit, progress note, or report‬`;
+          default:
+            return `‮soft-paused at a safe point by the no-progress circuit breaker: ‬${tokens}‮ tokens and ‬${calls}‮ tool calls without an edit, write, git commit, progress note, or report‬`;
+        }
+    }
+    switch (pluralCategory(input2.calls)) {
+      case "one":
+        return `soft-paused at a safe point by the no-progress circuit breaker: ${tokens} tokens and ${calls} tool call without an edit, write, git commit, progress note, or report`;
+      default:
+        return `soft-paused at a safe point by the no-progress circuit breaker: ${tokens} tokens and ${calls} tool calls without an edit, write, git commit, progress note, or report`;
+    }
+  }
+  function crewSpinNoteRepeatedCommand(input2) {
+    const prefix = input2.prefix;
+    const streak = formatNumber(input2.streak);
+    const tokens = input2.tokens;
+    switch (currentLanguage()) {
+      case "ar":
+        switch (pluralCategory(input2.streak)) {
+          case "zero":
+            return `أُوقفت مؤقتًا في نقطة آمنة بواسطة حارس الأوامر المتكررة: ${streak} أوامر ${prefix} متتالية (${tokens} من الرموز منذ آخر تقدّم)`;
+          case "one":
+            return `أُوقفت مؤقتًا في نقطة آمنة بواسطة حارس الأوامر المتكررة: ${streak} أمر ${prefix} واحد (${tokens} من الرموز منذ آخر تقدّم)`;
+          case "two":
+            return `أُوقفت مؤقتًا في نقطة آمنة بواسطة حارس الأوامر المتكررة: ${streak} أمرا ${prefix} (${tokens} من الرموز منذ آخر تقدّم)`;
+          case "few":
+            return `أُوقفت مؤقتًا في نقطة آمنة بواسطة حارس الأوامر المتكررة: ${streak} أوامر ${prefix} متتالية (${tokens} من الرموز منذ آخر تقدّم)`;
+          case "many":
+            return `أُوقفت مؤقتًا في نقطة آمنة بواسطة حارس الأوامر المتكررة: ${streak} أمرًا ${prefix} متتاليًا (${tokens} من الرموز منذ آخر تقدّم)`;
+          default:
+            return `أُوقفت مؤقتًا في نقطة آمنة بواسطة حارس الأوامر المتكررة: ${streak} أمر ${prefix} متتالٍ (${tokens} من الرموز منذ آخر تقدّم)`;
+        }
+      case "de":
+        switch (pluralCategory(input2.streak)) {
+          case "one":
+            return `vom Schleifenwächter gegen Wiederholungen sanft pausiert: ${streak} ${prefix}-Befehl in Folge (${tokens} Tokens seit dem letzten Fortschritt)`;
+          default:
+            return `vom Schleifenwächter gegen Wiederholungen sanft pausiert: ${streak} ${prefix}-Befehle in Folge (${tokens} Tokens seit dem letzten Fortschritt)`;
+        }
+      case "es":
+        switch (pluralCategory(input2.streak)) {
+          case "one":
+            return `pausado en un punto seguro por el protector de comandos repetidos: ${streak} comando ${prefix} seguido (${tokens} tokens desde su último avance)`;
+          case "many":
+            return `pausado en un punto seguro por el protector de comandos repetidos: ${streak} comandos ${prefix} seguidos (${tokens} tokens desde su último avance)`;
+          default:
+            return `pausado en un punto seguro por el protector de comandos repetidos: ${streak} comandos ${prefix} seguidos (${tokens} tokens desde su último avance)`;
+        }
+      case "fr":
+        switch (pluralCategory(input2.streak)) {
+          case "one":
+            return `mis en pause en douceur par le garde-fou des commandes répétées : ${streak} commande ${prefix} d’affilée (${tokens} jetons depuis sa dernière avancée)`;
+          case "many":
+            return `mis en pause en douceur par le garde-fou des commandes répétées : ${streak} commandes ${prefix} d’affilée (${tokens} jetons depuis sa dernière avancée)`;
+          default:
+            return `mis en pause en douceur par le garde-fou des commandes répétées : ${streak} commandes ${prefix} d’affilée (${tokens} jetons depuis sa dernière avancée)`;
+        }
+      case "ja":
+        switch (pluralCategory(input2.streak)) {
+          default:
+            return `同じコマンドの繰り返しを検出する監視により安全な地点で一時停止しました：${prefix} コマンドが ${streak} 回連続しました（最後の前進から ${tokens} トークン）`;
+        }
+      case "ko":
+        switch (pluralCategory(input2.streak)) {
+          default:
+            return `같은 명령 반복 감시로 안전한 지점에서 일시 중지했습니다: ${prefix} 명령이 ${streak}회 연속했습니다(마지막 진전 이후 토큰 ${tokens})`;
+        }
+      case "pt-BR":
+        switch (pluralCategory(input2.streak)) {
+          case "one":
+            return `pausado em um ponto seguro pelo protetor de comandos repetidos: ${streak} comando ${prefix} seguido (${tokens} tokens desde o último avanço)`;
+          case "many":
+            return `pausado em um ponto seguro pelo protetor de comandos repetidos: ${streak} comandos ${prefix} seguidos (${tokens} tokens desde o último avanço)`;
+          default:
+            return `pausado em um ponto seguro pelo protetor de comandos repetidos: ${streak} comandos ${prefix} seguidos (${tokens} tokens desde o último avanço)`;
+        }
+      case "vi":
+        switch (pluralCategory(input2.streak)) {
+          default:
+            return `tạm dừng an toàn bởi bộ chặn lệnh lặp lại: ${streak} lệnh ${prefix} liên tiếp (${tokens} token kể từ bước tiến gần nhất)`;
+        }
+      case "zh-Hans":
+        switch (pluralCategory(input2.streak)) {
+          default:
+            return `因重复命令而由循环保护在安全位置暂停：连续 ${streak} 次 ${prefix} 命令（自上次推进以来 ${tokens} token）`;
+        }
+      case "zh-Hant":
+        switch (pluralCategory(input2.streak)) {
+          default:
+            return `因重複指令而由迴圈防護在安全位置暫停：連續 ${streak} 次 ${prefix} 指令（自上次推進以來 ${tokens} token）`;
+        }
+      case "en-XA":
+        switch (pluralCategory(input2.streak, "en")) {
+          case "one":
+            return `[šöƒţ-þáûšéð áţ á šáƒé þöîñţ ƀý ţĥé ŕéþéáţéð-çöɱɱáñð ļööþ ĝûáŕð: ${streak} ${prefix} çöɱɱáñð îñ á ŕöŵ (${tokens} ţöķéñš šîñçé îţš ļášţ ƒöŕŵáŕð šţéþ) ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+          default:
+            return `[šöƒţ-þáûšéð áţ á šáƒé þöîñţ ƀý ţĥé ŕéþéáţéð-çöɱɱáñð ļööþ ĝûáŕð: ${streak} ${prefix} çöɱɱáñðš îñ á ŕöŵ (${tokens} ţöķéñš šîñçé îţš ļášţ ƒöŕŵáŕð šţéþ) ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+        }
+      case "ar-XB":
+        switch (pluralCategory(input2.streak, "en")) {
+          case "one":
+            return `‮soft-paused at a safe point by the repeated-command loop guard: ‬${streak}‮ ‬${prefix}‮ command in a row (‬${tokens}‮ tokens since its last forward step)‬`;
+          default:
+            return `‮soft-paused at a safe point by the repeated-command loop guard: ‬${streak}‮ ‬${prefix}‮ commands in a row (‬${tokens}‮ tokens since its last forward step)‬`;
+        }
+    }
+    switch (pluralCategory(input2.streak)) {
+      case "one":
+        return `soft-paused at a safe point by the repeated-command loop guard: ${streak} ${prefix} command in a row (${tokens} tokens since its last forward step)`;
+      default:
+        return `soft-paused at a safe point by the repeated-command loop guard: ${streak} ${prefix} commands in a row (${tokens} tokens since its last forward step)`;
+    }
+  }
   function crewStateIdle() {
     switch (currentLanguage()) {
       case "ar":
@@ -166934,6 +167336,10 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     crewPreviousProjects,
     crewProgramsAndParts,
     crewProjectGroups,
+    crewSpinNoteLowOutput,
+    crewSpinNoteNoMutationCalls,
+    crewSpinNoteNoMutationTokens,
+    crewSpinNoteRepeatedCommand,
     crewStateIdle,
     crewStateWorking,
     crewSummaryAnotherTask,
@@ -171987,6 +172393,10 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "crewPreviousProjects": [],
     "crewProgramsAndParts": [],
     "crewProjectGroups": [],
+    "crewSpinNoteLowOutput": ["limit", "streak", "tokens"],
+    "crewSpinNoteNoMutationCalls": ["calls", "tokens"],
+    "crewSpinNoteNoMutationTokens": ["calls", "tokens"],
+    "crewSpinNoteRepeatedCommand": ["prefix", "streak", "tokens"],
     "crewStateIdle": [],
     "crewStateWorking": [],
     "crewSummaryAnotherTask": [],

@@ -406,7 +406,15 @@ export type SessionEvent =
       toolName: string;
       gitCommit?: true;
       shellPrefix?: PollingShellPrefix;
-    };
+    }
+  /**
+   * One model response's own output tokens, owner-only: the host
+   * supervisor's low-output guard counts responses, so a backend that
+   * measures each reply states it here (Pi each message, Antigravity each
+   * answered prompt, Claude each assistant message that states its usage).
+   * A failed attempt's usage is not a response and is never sent.
+   */
+  | { type: "response_measured"; output: number };
 
 /** A live session. Every member is required, so an owner never asks what a session can do. */
 export type ModelSession = {
