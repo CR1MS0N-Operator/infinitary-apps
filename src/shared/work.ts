@@ -244,6 +244,12 @@ export const placedSpecSchema = z.object({
   runbookSkills: z.array(runbookSkillFilesSchema).optional(),
   tools: z.array(z.string().min(1).max(64)).max(64),
   /**
+   * Only these of the backend's own coding tools, by name: a lean crewmate
+   * keeps just its shell (`lean-spawn-builtins.md`). The home sends it only
+   * to a computer that lists the change, and refuses the spawn otherwise.
+   */
+  builtinTools: z.array(z.string().min(1).max(64)).max(64).optional(),
+  /**
    * The bridged app tools among `tools` reach the crewmate as task commands
    * in its shell there, and the model is served only the rest
    * (docs/axi-commands.md, "The switch"). The home sends it only to a

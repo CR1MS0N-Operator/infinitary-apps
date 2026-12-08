@@ -2,7 +2,11 @@
 import { offeringKey } from "@shared/modelSlots";
 import { backendForProvider } from "@shared/providers";
 import { type PlacedSpec, placedSpecSchema } from "@shared/work";
-import { type ContractChangeName, contractChange } from "../connection/contractChanges";
+import {
+  ComputerBehindError,
+  type ContractChangeName,
+  contractChange,
+} from "../connection/contractChanges";
 import { compactionNow } from "../session/compaction";
 import type { SessionBackend, SessionShape, SessionSpec } from "../session/session";
 import { sameNames } from "../session/workRecovery";
@@ -10,6 +14,9 @@ import { FRESH_OPEN, OPEN_NOT_OPENED, REATTACH_ONLY_OPEN } from "./crewMachines"
 
 /** A computer that opens a session at the Max reasoning level (`reasoning-max.md`). */
 const REASONING_ABOVE_XHIGH = contractChange("reasoning-max");
+
+/** A computer that serves a lean spawn's restricted builtins (`lean-spawn-builtins.md`). */
+const LEAN_SPAWN_BUILTINS = contractChange("lean-spawn-builtins");
 
 /** A session spec for a rolling session, the only shape a conversation held on another computer serves. */
 export type HeldSpec = SessionSpec & { shape: Extract<SessionShape, { turns: "rolling" }> };
@@ -57,6 +64,14 @@ export type OpenThere = {
  */
 export function askedSpec(backend: SessionBackend, spec: HeldSpec, there: OpenThere): PlacedSpec {
   const { deviceId, resume, speed: supportsSpeed, roster, takes, project } = there;
+  // The lean prompt and tool set go with a filtered coding set: a computer that
+  // would open them with the whole set must be updated first, not run a hybrid.
+  if (spec.builtinTools && !takes.listsChange(deviceId, LEAN_SPAWN_BUILTINS))
+    throw new ComputerBehindError(
+      "This computer must be updated before it can run a crewmate on the lean harness.",
+      deviceId,
+      LEAN_SPAWN_BUILTINS,
+    );
   const compaction = compactionNow(spec.compaction);
   return placedSpecSchema.parse({
     binding: {
@@ -81,6 +96,7 @@ export function askedSpec(backend: SessionBackend, spec: HeldSpec, there: OpenTh
     ...(spec.personalResources !== undefined ? { personalResources: spec.personalResources } : {}),
     // Served commands, it binds the bridged tools there too, for its shell alone.
     tools: [...spec.tools, ...(spec.appCommands ?? [])].map((tool) => tool.name),
+    ...(spec.builtinTools ? { builtinTools: [...spec.builtinTools] } : {}),
     ...(spec.appCommands ? { appCommands: true } : {}),
     ...(spec.load ? { load: true } : {}),
     ...(spec.stops && takes.takesStops(deviceId) ? { stops: true } : {}),

@@ -228,3 +228,42 @@ it("asks a computer to bind a crewmate's commands for its shell alone when it is
   const { appCommands: _, ...asTools } = held;
   expect(askedSpec("pi", asTools as HeldSpec, there).appCommands).toBeUndefined();
 });
+
+// The lean harness: its filtered builtin set travels in the placed spec, and a
+// computer that predates the change is refused rather than opened as a hybrid.
+it("carries a lean spawn's builtin set to a computer that lists it, and refuses one that does not", () => {
+  const held = {
+    binding: { backend: "pi", runtime: {} },
+    model: STARTER,
+    thinking: { level: "medium" },
+    instructions: { base: "You run the lean Freehand harness." },
+    tools: [{ name: "emit_card" }],
+    builtinTools: ["bash"],
+    shape: { turns: "rolling", record: {} },
+  } as unknown as HeldSpec;
+  const takes = (changes: readonly string[]): OpenTakes => ({
+    takesStops: () => false,
+    takesKeeps: () => undefined,
+    takesIntegrations: () => false,
+    takesFiles: () => false,
+    takesSecrets: () => false,
+    takesSecretUses: () => false,
+    takesSecretAsks: () => false,
+    takesSecretBrings: () => false,
+    listsChange: (_machine, change) => changes.includes(change),
+  });
+  const there = (changes: readonly string[]) => ({
+    deviceId: "mac",
+    resume: undefined,
+    speed: false,
+    roster: { browsers: false },
+    takes: takes(changes),
+    project: null,
+  });
+  expect(askedSpec("pi", held, there(["lean-spawn-builtins"])).builtinTools).toEqual(["bash"]);
+  expect(() => askedSpec("pi", held, there([]))).toThrow(/lean harness/);
+  const { builtinTools: _, ...full } = held;
+  expect(
+    askedSpec("pi", full as HeldSpec, there(["lean-spawn-builtins"])).builtinTools,
+  ).toBeUndefined();
+});

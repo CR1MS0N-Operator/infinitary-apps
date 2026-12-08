@@ -158269,6 +158269,15 @@
                         "maxLength": 64
                       }
                     },
+                    "builtinTools": {
+                      "maxItems": 64,
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 64
+                      }
+                    },
                     "appCommands": {
                       "type": "boolean"
                     },

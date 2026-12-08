@@ -37,6 +37,20 @@ import { PLACED_REQUEST_WAIT_MS } from "./toolWait";
 sessionHostHooks();
 
 describe("a conversation held on a computer that runs work", () => {
+  // The lean harness: the home's filtered builtin set reaches this computer's session.
+  it("serves only the builtin tools the home's spec names", async () => {
+    const at = await placed({ homeChanges: ["lean-spawn-builtins"] });
+    at.spec.builtinTools = ["bash"];
+    await at.open();
+    expect(at.opened[0]?.builtinTools).toEqual(["bash"]);
+  });
+
+  it("serves the whole coding set when the home's spec names none", async () => {
+    const at = await placed({ homeChanges: ["lean-spawn-builtins"] });
+    await at.open();
+    expect(at.opened[0]?.builtinTools).toBeUndefined();
+  });
+
   // INF-1109's required main update absorbs completed-operation observations into
   // the work major. A real placed session must send them without a retired minor name.
   it("sends completed-operation facts to the current work major without a minor name", async () => {

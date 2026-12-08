@@ -978,6 +978,7 @@ export class SessionHost {
           : {}),
         ...(personal ? { personalRoot: personal.root } : {}),
         builtins: "coding",
+        ...(spec.builtinTools ? { builtinTools: spec.builtinTools } : {}),
         tools,
         ...(commitName
           ? { shell: withCommitName(baseShell, commitName) }
