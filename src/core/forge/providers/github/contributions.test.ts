@@ -28,6 +28,7 @@ const head = "5a0874c2a566e422e3373b42c7e2c994cd3a5ab1";
 function fixture(
   source = false,
   token: () => Promise<string | undefined> = async () => "disposable-test-sign-in",
+  options: { sourceName?: string; owner?: string } = {},
 ) {
   const calls: { path: string; method: string; body?: Record<string, unknown> }[] = [];
   const response = new Map<string, unknown>([
@@ -41,10 +42,12 @@ function fixture(
     {
       kind: "github",
       host: "github.com",
-      owner: "octocat",
+      owner: options.owner ?? "octocat",
       name: "Hello-World",
       dir: "",
-      ...(source ? { source: { id: fork.id, fullName: fork.full_name } } : {}),
+      ...(source
+        ? { source: { id: fork.id, fullName: options.sourceName ?? fork.full_name } }
+        : {}),
     },
     {
       token,
@@ -138,7 +141,7 @@ describe("approved fork contribution route on GitHub", () => {
     expect(calls.every((call) => call.method === "GET")).toBe(true);
   });
 
-  it("opens upstream using the fork's owner and repository, reads its branch, and keeps pictures local", async () => {
+  it("opens upstream using the fork's owner as head, reads its branch, and keeps pictures local", async () => {
     const { forge, response, calls } = fixture(true);
     const branch = "contribute/fix";
     response.set(`/repos/contributor/renamed-fork/git/ref/heads/${encodeURIComponent(branch)}`, {
@@ -163,13 +166,62 @@ describe("approved fork contribution route on GitHub", () => {
       path: "/repos/octocat/Hello-World/pulls",
       body: {
         head: `contributor:${branch}`,
-        head_repo: "renamed-fork",
         base: upstream.default_branch,
       },
     });
+    expect(calls.find((call) => call.method === "POST")?.body).not.toHaveProperty("head_repo");
     expect(await forge.storyDestination()).toMatchObject({
       projectId: upstream.id,
       media: "card-only",
+    });
+  });
+
+  it("opens a same-named fork with its owner as head and no head_repo across owners", async () => {
+    const { forge, response, calls } = fixture(true, undefined, {
+      sourceName: "contributor/Hello-World",
+    });
+    response.set("POST /repos/octocat/Hello-World/pulls", {
+      number: 13,
+      html_url: "https://github.com/octocat/Hello-World/pull/13",
+      title: "fix: correct the example",
+      body: "Contribution story",
+      head: { sha: head, ref: "fix", repo: { full_name: "contributor/Hello-World" } },
+      base: { ref: upstream.default_branch },
+    });
+    await forge.openChange({
+      branch: "fix",
+      title: "fix: correct the example",
+      body: "Contribution story",
+    });
+    expect(calls.find((call) => call.method === "POST")?.body).toMatchObject({
+      head: "contributor:fix",
+      base: upstream.default_branch,
+    });
+    expect(calls.find((call) => call.method === "POST")?.body).not.toHaveProperty("head_repo");
+  });
+
+  it("names head_repo when the fork and the project share an owner", async () => {
+    const { forge, response, calls } = fixture(true, undefined, {
+      owner: "contributor",
+      sourceName: "contributor/Hello-World",
+    });
+    response.set("POST /repos/contributor/Hello-World/pulls", {
+      number: 14,
+      html_url: "https://github.com/contributor/Hello-World/pull/14",
+      title: "fix: correct the example",
+      body: "Contribution story",
+      head: { sha: head, ref: "fix", repo: { full_name: "contributor/Hello-World" } },
+      base: { ref: upstream.default_branch },
+    });
+    await forge.openChange({
+      branch: "fix",
+      title: "fix: correct the example",
+      body: "Contribution story",
+      base: upstream.default_branch,
+    });
+    expect(calls.find((call) => call.method === "POST")?.body).toMatchObject({
+      head: "contributor:fix",
+      head_repo: "Hello-World",
     });
   });
 
