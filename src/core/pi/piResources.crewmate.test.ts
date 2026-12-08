@@ -3,8 +3,12 @@ import { describe, expect, it } from "vitest";
 import { renderAnswerShapeSection } from "../orchestrator/intentBrief";
 import {
   CLAUDE_TOOL_DESCRIPTION_CAP,
+  CREWMATE_CARD_AUTHORING,
   CREWMATE_EMIT_CARD_DESCRIPTION,
+  CREWMATE_HANDOFF,
+  cardReply,
 } from "../prompts/cardContract";
+import { FLEET_WORK } from "../prompts/fleetWork";
 import { PUBLIC_WRITING } from "../prompts/publicWriting";
 import { CLAUDE_SEAT_TOOL_PREFIX, CLAUDE_SEAT_TOOL_SERVER } from "../storage/sessionReader";
 import { CREWMATE_TOOLS } from "./crewmateTaskTools";
@@ -755,5 +759,69 @@ describe("validation resource consent on every tier", () => {
         }
       }
     }
+  });
+});
+
+describe("the prompt's blocks in cache order", () => {
+  const STATIC_BLOCKS = [
+    FLEET_WORK,
+    PUBLIC_WRITING,
+    CREWMATE_CARD_AUTHORING,
+    cardReply(),
+    CREWMATE_HANDOFF,
+  ];
+  const promptFor = (procedure?: CrewmateProcedureFacts, runbookText?: string) =>
+    buildCrewmateSystemPrompt(
+      "pi",
+      "/app/crewmates/abc12345/evidence",
+      undefined,
+      "America/Phoenix",
+      undefined,
+      procedure,
+      undefined,
+      undefined,
+      undefined,
+      undefined,
+      runbookText,
+    );
+  /** How many leading characters two prompts share. */
+  const shared = (a: string, b: string) => {
+    let at = 0;
+    while (at < a.length && a[at] === b[at]) at += 1;
+    return at;
+  };
+
+  it("serves every task-independent block before a task's own facts, so tasks share one prefix", () => {
+    const shapes: (CrewmateProcedureFacts | undefined)[] = [
+      undefined,
+      { delivery: "direct-pr", rigor: "reviewed" },
+      { delivery: "none", rigor: "none" },
+      { delivery: "queue-pr", rigor: "quick" },
+    ];
+    const prompts = shapes.map((procedure) => promptFor(procedure));
+    const lastStatic = Math.max(
+      ...STATIC_BLOCKS.map((block) => Math.max(...prompts.map((prompt) => prompt.indexOf(block)))),
+    );
+    for (const prompt of prompts) {
+      for (const block of STATIC_BLOCKS) expect(prompt.indexOf(block)).toBeGreaterThanOrEqual(0);
+      // The notes a task's own facts add come after every static block.
+      expect(prompt.indexOf("Your evidence folder is")).toBeGreaterThan(lastStatic);
+      expect(prompt.indexOf("America/Phoenix")).toBeGreaterThan(lastStatic);
+    }
+    // Two tasks with different delivery and care still share the whole static part.
+    const first = prompts[0] ?? "";
+    const staticEnd = first.indexOf(CREWMATE_HANDOFF) + CREWMATE_HANDOFF.length;
+    for (const other of prompts.slice(1))
+      expect(shared(first, other)).toBeGreaterThanOrEqual(staticEnd);
+  });
+
+  it("keeps a task's runbook behind the static blocks too", () => {
+    const plain = promptFor({ delivery: "direct-pr", rigor: "reviewed" });
+    const prompt = promptFor({ delivery: "direct-pr", rigor: "reviewed" }, "RUNBOOK-SENTENCE");
+    const lastStatic = Math.max(...STATIC_BLOCKS.map((block) => prompt.indexOf(block)));
+    expect(prompt.indexOf("RUNBOOK-SENTENCE")).toBeGreaterThan(lastStatic);
+    // A runbook prompt and a plain one still share the whole static prefix.
+    const staticEnd = plain.indexOf(CREWMATE_HANDOFF) + CREWMATE_HANDOFF.length;
+    expect(shared(plain, prompt)).toBeGreaterThanOrEqual(staticEnd);
   });
 });

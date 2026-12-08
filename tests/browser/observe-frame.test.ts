@@ -411,6 +411,8 @@ test("shows a session's requests by kind and its re-reads after a pause by what 
           ...record(150_000, 0),
         },
       ],
+      // Cache read over the prompt (input, cache read and cache write).
+      cacheHit: 762_000 / (330_200 + 762_000),
     },
   });
   const requests = () => words(one("[data-observe-requests]"));
@@ -423,6 +425,7 @@ test("shows a session's requests by kind and its re-reads after a pause by what 
     "summary · 96.0k in · 4.0k out · Not available cache read · Not available cache write · Estimated $0.2500 (1/1 requests priced) · 1 request",
   );
   expect(requests()).toContain("Requests by kind (unmarked: request kind not recorded):");
+  expect(requests()).toContain("Cache-hit ratio: 69.8%");
   expect(requests()).toContain(
     "unmarked · 1.2k in · 600 out · 0 cache read · Not available cache write · Estimated $0.0000 (1/1 records priced)",
   );
@@ -468,6 +471,7 @@ test("keeps the transcript in view beside a session's twenty newest re-reads, wh
         pauseMs: 14 * 60_000,
         ...reread(i),
       })),
+      cacheHit: null,
     },
   });
   const header = one("[data-observe-header-scroll]") as HTMLElement;

@@ -91,6 +91,9 @@ A custom connection's own usage, price and context size come from its earlier pr
   Pi saves no compaction for a summary whose later call failed, so the session saves that call's end as an `fm-request-end` custom entry (`REQUEST_END_ENTRY`), once per end, and a reopened conversation measures from the newest end among its saved requests, whatever order they were saved in.
   A save that fails is logged and leaves the summary's outcome delivered.
   A retried attempt, whose usage arrives without its message, is a `dropped` turn with no pause.
+- **Cache hit.**
+  A request's cache-hit ratio is its cache-read tokens over its prompt total (input, cache read and cache write together, or the provider's own prompt total where it reported one), in [0, 1], and null when no prompt total is known: a count the provider left out is unknown, never a miss.
+  Observe shows one for the whole session over the sums its records reported; a record whose provider left its cache read out keeps those tokens in input, so that ratio reads low rather than as a false hit.
 - **What woke it.**
   The first turn request of a run that went through records the kind of inbox message that started the run in `woken_by` (`wakeKindOf`, `src/core/orchestrator/wakes.ts`): the oldest row's typed wake kind under any carrier that only brings pictures, a kept merge or a response request along, else the origin its emitter stamped, else the sender of the steer that rode the row (`firstmate`, `captain` or `supervisor`, from its `steered` event), else `guidance`; the captain's live words are `captain-turn`.
   A dropped attempt leaves the wake to the retry, and later requests in the run keep null, so a null wake is a pause inside a run or a record that names none.

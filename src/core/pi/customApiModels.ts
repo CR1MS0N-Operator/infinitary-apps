@@ -256,8 +256,8 @@ function isOpenRouterAddress(address: string): boolean {
  * The reasoning a connection file states for a model with no profile, in a
  * profile's own snapshot shape, so the check, the model menu and the actual
  * request read it the same way. Only the reasoning and history settings the
- * file names change the app's own request policy; the server's short cache
- * is offered on the formats whose adapter honors it, never the long one.
+ * file names change the app's own request policy; the cache tiers follow the
+ * file's protocol and compatibility as a catalog profile's do.
  */
 export function customStatedCapabilities(
   protocol: CustomApiProtocol,
@@ -270,16 +270,40 @@ export function customStatedCapabilities(
         ? // A model the file says reasons is sent its level, unless the file says the server refuses one.
           { ...chatPolicy, supportsReasoningEffort: true }
         : responsesPolicy;
+  const compat = { ...base, ...stated.compat } as CustomCapabilities["compat"];
   const capabilities: CustomCapabilities = {
     profile: stated.discovered ? `discovered:${stated.discovered}` : STATED_PROFILE,
     reasoning: true,
     ...(stated.thinkingLevelMap ? { thinkingLevelMap: { ...stated.thinkingLevelMap } } : {}),
-    compat: { ...base, ...stated.compat } as CustomCapabilities["compat"],
-    cacheRetentions: protocol === "openai-completions" ? ["none"] : ["none", "short"],
+    compat,
+    cacheRetentions: cacheRetentionsFor(protocol, compat),
   };
   if (!withHonestReasoning(capabilities).reasoning) throw new CustomApiError("incompatible");
   return capabilities;
 }
+
+/**
+ * The cache tiers a connection may ask for, from its protocol and the
+ * compatibility it states: Pi's short cache wherever its adapter honors one
+ * (Responses, Messages, or a completions endpoint that takes Anthropic's
+ * cache_control blocks), and the long one unless the compatibility says the
+ * server drops it, since Pi's own default is true.
+ */
+function cacheRetentionsFor(
+  protocol: CustomApiProtocol,
+  compat: CustomCapabilities["compat"],
+): CacheRetention[] {
+  const retentions: CacheRetention[] = ["none"];
+  if (
+    protocol === "openai-responses" ||
+    protocol === "anthropic-messages" ||
+    ("cacheControlFormat" in compat && compat.cacheControlFormat === "anthropic")
+  )
+    retentions.push("short");
+  if (compat.supportsLongCacheRetention !== false) retentions.push("long");
+  return retentions;
+}
+
 /**
  * A custom connection's model with neither a catalog profile nor stated
  * reasoning: the app sends it no reasoning level, and it reasons, or not, at
@@ -315,21 +339,12 @@ function snapshotOf(source: Model<CustomApiProtocol>, profile: string): CustomCa
     delete messages.supportsMidConvoSystemMessages;
     delete messages.supportsMidConvoToolChanges;
   }
-  const cacheRetentions: CacheRetention[] = ["none"];
-  if (
-    protocol === "openai-responses" ||
-    protocol === "anthropic-messages" ||
-    ("cacheControlFormat" in compat && compat.cacheControlFormat === "anthropic")
-  )
-    cacheRetentions.push("short");
-  // Pi defaults this compatibility flag to true; an explicit false restricts the profile.
-  if (compat.supportsLongCacheRetention !== false) cacheRetentions.push("long");
   return {
     profile,
     reasoning: true,
     ...(source.thinkingLevelMap ? { thinkingLevelMap: { ...source.thinkingLevelMap } } : {}),
     compat,
-    cacheRetentions,
+    cacheRetentions: cacheRetentionsFor(protocol, compat),
   };
 }
 

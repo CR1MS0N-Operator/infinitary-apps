@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "prefix-stability-cache-telemetry",
+      "reason": "Reorders the crewmate prompt so its unchanged prefix comes first, offers the short cache to an OpenAI-compatible connection that declares cache control, and shows a session's cache-hit ratio in Observe; no ordinary view changes, and the saving shows up as fewer billed tokens."
+    }
+  ]
+}

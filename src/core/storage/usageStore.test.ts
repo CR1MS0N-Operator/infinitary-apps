@@ -1142,6 +1142,8 @@ describe("UsageStore, what each request was", () => {
         { wokenBy: "checks-finished", possible: false, ...checksFinished },
         { wokenBy: "card-choice", possible: true, ...cardChoice },
       ],
+      // Cache read over the prompt (input, cache read and cache write).
+      cacheHit: 30_000 / (291_250 + 30_000),
       rereads: [
         {
           at: at + 60 * MINUTE,

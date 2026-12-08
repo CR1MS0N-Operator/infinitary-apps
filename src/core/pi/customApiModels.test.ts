@@ -8,6 +8,7 @@ import {
   type CustomCatalog,
   customCapabilities,
   customCapabilityProfiles,
+  customStatedCapabilities,
 } from "./customApiModels";
 import { catalogRefreshesSettled } from "./modelRuntime";
 
@@ -165,4 +166,18 @@ it("offers a profile's catalog sizes only when its entry states a usable context
   expect(sizes(64000, 64000)).toBeUndefined();
   expect(sizes(0, 4096)).toBeUndefined();
   expect(sizes(200000, 0)).toBeUndefined();
+});
+
+it("offers the short cache to an OpenAI-compatible endpoint that declares Anthropic-style cache control", () => {
+  const retentions = (compat?: Record<string, boolean | string>) =>
+    customStatedCapabilities("openai-completions", compat ? { compat } : {}).cacheRetentions;
+  // Nothing declared: no cache tier, since the app's own policy asks for neither.
+  expect(retentions()).toEqual(["none"]);
+  // The file says its endpoint takes Anthropic's cache_control blocks, so it caches short.
+  expect(retentions({ cacheControlFormat: "anthropic" })).toEqual(["none", "short"]);
+  // A file that states the long cache gets it, alone or beside the short one.
+  expect(retentions({ supportsLongCacheRetention: true })).toEqual(["none", "long"]);
+  expect(retentions({ cacheControlFormat: "anthropic", supportsLongCacheRetention: true })).toEqual(
+    ["none", "short", "long"],
+  );
 });

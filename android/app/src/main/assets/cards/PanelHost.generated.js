@@ -205515,7 +205515,13 @@ ${FRAME_KEYBOARD_SCRIPT}
         wokenBy: string().nullable(),
         possible: boolean()
       })
-    )
+    ),
+    /**
+     * The session's cache-hit ratio, in [0, 1]: cache-read tokens over the
+     * prompt tokens (input, cache read and cache write) its records reported;
+     * absent or null when none reported a prompt.
+     */
+    cacheHit: number().min(0).max(1).nullable().optional()
   });
   observeSessionSummarySchema.extend({
     turns: array(observeTurnSchema),

@@ -597,6 +597,12 @@
           `${slice.kind} · ${usageLine(slice, slice.kind === "unmarked" ? "record" : "request")}`,
         ]),
       ),
+      // Cache read over the prompt; absent when no record reported one.
+      requests.cacheHit == null
+        ? null
+        : el("div", { "data-observe-cache-hit": String(requests.cacheHit) }, [
+            `Cache-hit ratio: ${(requests.cacheHit * 100).toFixed(1)}%`,
+          ]),
       el("div", { "data-observe-rereads": String(rereads) }, [
         rereads === 0
           ? "No re-reads after a pause recorded."
