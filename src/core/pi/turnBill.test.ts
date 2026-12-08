@@ -27,6 +27,7 @@ function turnMessage(usage: {
   input: number;
   output: number;
   cacheRead: number;
+  cacheWrite?: number;
   costTotal?: number;
   durationMs?: number;
   stopReason?: string;
@@ -39,7 +40,7 @@ function turnMessage(usage: {
       input: usage.input,
       output: usage.output,
       cacheRead: usage.cacheRead,
-      cacheWrite: 0,
+      cacheWrite: usage.cacheWrite ?? 0,
       totalTokens: usage.input + usage.output,
       cost: { input: 0, output: 0, cacheRead: 0, cacheWrite: 0, total: usage.costTotal ?? 0 },
     },
@@ -77,6 +78,7 @@ describe("turnBillSampleOf", () => {
       inputTokens: 40_000,
       outputTokens: 800,
       cacheReadTokens: 34_000,
+      cacheWriteTokens: 0,
       cost: 0.12,
       durationMs: 9000,
     });
@@ -113,6 +115,7 @@ describe("turnBillLine", () => {
       inputTokens: 7_200,
       outputTokens: 300,
       cacheReadTokens: 6_200,
+      cacheWriteTokens: 0,
       cost: 0.031,
       durationMs: 9_000,
     });
@@ -120,11 +123,28 @@ describe("turnBillLine", () => {
       inputTokens: 5_400,
       outputTokens: 900,
       cacheReadTokens: 35_800,
+      cacheWriteTokens: 0,
       cost: 0.2,
       durationMs: 65_000,
     });
     const line = turnBillLine(state);
     expect(line).toBe("[turn 2 · ctx 41.2k · cache 87% · cost $0.231 · last 1m5s]");
+  });
+
+  it("counts cache writes in the prompt size, as Pi's own accounting does", () => {
+    // A cold cache after compaction is all write and no read: leaving
+    // writes out would report a prompt far below its real size.
+    const state = emptyTurnBill();
+    noteTurnBillTurn(state, {
+      inputTokens: 2_000,
+      outputTokens: 100,
+      cacheReadTokens: 1_000,
+      cacheWriteTokens: 5_000,
+      cost: 0.01,
+      durationMs: 2_000,
+    });
+    expect(turnBillLine(state)).toContain("ctx 8k");
+    expect(turnBillLine(state)).toContain("cache 13%");
   });
 
   it("leaves the cache share out when the prompt was empty", () => {
@@ -133,6 +153,7 @@ describe("turnBillLine", () => {
       inputTokens: 0,
       outputTokens: 10,
       cacheReadTokens: 0,
+      cacheWriteTokens: 0,
       cost: 0,
       durationMs: 500,
     });
@@ -145,6 +166,7 @@ describe("turnBillLine", () => {
       inputTokens: 100,
       outputTokens: 10,
       cacheReadTokens: 50,
+      cacheWriteTokens: 0,
       cost: 0.0004,
       durationMs: 100,
     });
@@ -244,6 +266,22 @@ describe("TurnBill.annotate", () => {
     bill.seed([old]);
     bill.noteTurnEnd(turnMessage({ input: 100, output: 10, cacheRead: 0, costTotal: 0.01 }));
     expect(bill.annotate([old])[0]).toBe(old);
+  });
+
+  it("counts on from a resumed transcript's turns and cost", () => {
+    const bill = new TurnBill();
+    bill.seed([
+      userMessage("The brief."),
+      turnMessage({ input: 2_000, output: 100, cacheRead: 1_000, costTotal: 0.9 }),
+      toolResult("done"),
+      turnMessage({ input: 3_000, output: 50, cacheRead: 2_500, costTotal: 0.1 }),
+    ]);
+    // The conversation already took two turns and a dollar before the resume:
+    // the footer reads as the conversation's bill, not this segment's.
+    const next = bill.annotate([toolResult("after resume")])[0];
+    expect(lastText(next)).toContain("turn 2");
+    expect(lastText(next)).toContain("ctx 5.5k");
+    expect(lastText(next)).toContain("cost $1.00");
   });
 
   it("marks a plain dynamic message seen once, so later passes never add the bill", () => {

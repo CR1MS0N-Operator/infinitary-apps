@@ -1,3 +1,5 @@
+import { createHash } from "node:crypto";
+
 /**
  * The crewmate's live turn bill (the footer a crewmate reads on each new
  * dynamic message): turn count, context size, cache-hit share, cumulative
@@ -23,6 +25,7 @@ export type TurnBillSample = {
   inputTokens: number;
   outputTokens: number;
   cacheReadTokens: number;
+  cacheWriteTokens: number;
   cost: number | undefined;
   durationMs: number | undefined;
 };
@@ -32,7 +35,7 @@ export type TurnBillState = {
   turns: number;
   /** Every cost the conversation's turns reported, summed; never reset. */
   totalCost: number;
-  /** The last completed turn's prompt size (input plus cache reads). */
+  /** The last completed turn's prompt size (input plus cache reads and writes). */
   contextTokens: number | undefined;
   /** The last completed turn's cache-hit share of its prompt, 0..1. */
   cacheHitShare: number | undefined;
@@ -67,6 +70,7 @@ export function turnBillSampleOf(message: unknown): TurnBillSample | undefined {
     input?: unknown;
     output?: unknown;
     cacheRead?: unknown;
+    cacheWrite?: unknown;
     cost?: { total?: unknown } | unknown;
   };
   const tokens = (value: unknown) =>
@@ -80,6 +84,7 @@ export function turnBillSampleOf(message: unknown): TurnBillSample | undefined {
     inputTokens: tokens(counts.input),
     outputTokens: tokens(counts.output),
     cacheReadTokens: tokens(counts.cacheRead),
+    cacheWriteTokens: tokens(counts.cacheWrite),
     cost:
       typeof costTotal === "number" && Number.isFinite(costTotal) && costTotal >= 0
         ? costTotal
@@ -95,7 +100,11 @@ export function turnBillSampleOf(message: unknown): TurnBillSample | undefined {
 export function noteTurnBillTurn(state: TurnBillState, sample: TurnBillSample): void {
   state.turns += 1;
   if (sample.cost !== undefined) state.totalCost += sample.cost;
-  state.contextTokens = sample.inputTokens + sample.cacheReadTokens;
+  // Pi's own accounting counts a prompt as input plus cache reads and
+  // writes (`dist/models.js`): a cold cache after compaction is all write
+  // and no read, and leaving writes out would understate the prompt exactly
+  // when a crewmate most needs its size.
+  state.contextTokens = sample.inputTokens + sample.cacheReadTokens + sample.cacheWriteTokens;
   state.cacheHitShare =
     state.contextTokens > 0 ? sample.cacheReadTokens / state.contextTokens : undefined;
   state.lastCost = sample.cost;
@@ -202,7 +211,12 @@ function stableKeyOf(message: { role?: unknown; content?: unknown }): string {
     }
     return value;
   };
-  return JSON.stringify([message.role, canonical(message.content)]);
+  // Hashed, so a map key costs one digest however large the tool output:
+  // keying on the canonical text itself would duplicate every annotated
+  // message in memory for as long as the session lives.
+  return createHash("sha256")
+    .update(JSON.stringify([message.role, canonical(message.content)]))
+    .digest("hex");
 }
 
 /**
@@ -238,6 +252,14 @@ export class TurnBill {
       if (message && typeof message === "object") {
         const typed = message as { role?: unknown; content?: unknown };
         this.plain.add(stableKeyOf(typed));
+        // A resumed conversation counts on from its restored turns: the
+        // footer reads as the conversation's cumulative bill, not a
+        // segment's, so a crewmate that already spent $2 does not read
+        // "cost $0.03" after a resume.
+        if (typed.role === "assistant") {
+          const sample = turnBillSampleOf(message);
+          if (sample) noteTurnBillTurn(this.state, sample);
+        }
       }
     }
   }
