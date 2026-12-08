@@ -89,6 +89,7 @@
   "feedFirstMateProblem": "Primer oficial · problema: {problem}",
   "feedFirstMateSaid": "Primer oficial: {text}",
   "feedFirstMateSet": "Primer oficial · {text}",
+  "feedFirstmateFreshConversation": "Tu primer oficial inició una nueva conversación con el contexto reciente.",
   "feedFirstmateStepFiled": "Registrada para tu primer oficial cuando se fusionó {change}, como indicaba su tarjeta de fusión",
   "feedFirstmateStepFiledWhy": "Registrada para tu primer oficial cuando se fusionó {change}, como indicaba su tarjeta de fusión: {why}",
   "feedHandedToFirstmate": "Entregada a tu primer oficial, que la hace con sus propias herramientas",

@@ -95,6 +95,7 @@
   "feedFirstMateProblem": "نائب القبطان · مشكلة: {problem}",
   "feedFirstMateSaid": "نائب القبطان: {text}",
   "feedFirstMateSet": "نائب القبطان · {text}",
+  "feedFirstmateFreshConversation": "بدأ نائب القبطان محادثة جديدة بالسياق الأخير.",
   "feedFirstmateStepFiled": "سُجّلت لنائب القبطان عند دمج {change}، كما ذكرت بطاقة الدمج",
   "feedFirstmateStepFiledWhy": "سُجّلت لنائب القبطان عند دمج {change}، كما ذكرت بطاقة الدمج: {why}",
   "feedHandedToFirstmate": "سُلّمت إلى نائب القبطان، الذي ينفّذها بأدواته الخاصة",

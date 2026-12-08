@@ -1628,6 +1628,7 @@
 "feedFirstMateProblem" = "Erster Offizier · Problem: %1$@";
 "feedFirstMateSaid" = "Erster Offizier: %1$@";
 "feedFirstMateSet" = "Erster Offizier · %1$@";
+"feedFirstmateFreshConversation" = "Dein erster Offizier hat eine neue Unterhaltung mit dem jüngsten Kontext gestartet.";
 "feedFirstmateStepFiled" = "Für deinen ersten Offizier angelegt, als %1$@ zusammengeführt wurde, wie seine Karte zum Zusammenführen es aufführte";
 "feedFirstmateStepFiledWhy" = "Für deinen ersten Offizier angelegt, als %1$@ zusammengeführt wurde, wie seine Karte zum Zusammenführen es aufführte: %2$@";
 "feedHandedToFirstmate" = "An deinen ersten Offizier übergeben, der sie mit seinen eigenen Werkzeugen erledigt";

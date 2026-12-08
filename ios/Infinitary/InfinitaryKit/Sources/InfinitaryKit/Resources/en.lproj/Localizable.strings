@@ -1628,6 +1628,7 @@
 "feedFirstMateProblem" = "First mate · problem: %1$@";
 "feedFirstMateSaid" = "First mate: %1$@";
 "feedFirstMateSet" = "First mate · %1$@";
+"feedFirstmateFreshConversation" = "Your first mate started a new conversation with recent context.";
 "feedFirstmateStepFiled" = "Filed for your first mate when %1$@ merged, as its merge card listed";
 "feedFirstmateStepFiledWhy" = "Filed for your first mate when %1$@ merged, as its merge card listed: %2$@";
 "feedHandedToFirstmate" = "Handed to your first mate, which does it with its own tools";

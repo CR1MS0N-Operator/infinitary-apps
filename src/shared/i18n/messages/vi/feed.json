@@ -85,6 +85,7 @@
   "feedFirstMateProblem": "Thuyền phó · sự cố: {problem}",
   "feedFirstMateSaid": "Thuyền phó: {text}",
   "feedFirstMateSet": "Thuyền phó · {text}",
+  "feedFirstmateFreshConversation": "Thuyền phó đã bắt đầu cuộc trò chuyện mới với ngữ cảnh gần đây.",
   "feedFirstmateStepFiled": "Đã chuyển cho thuyền phó của bạn khi {change} được gộp, đúng như thẻ gộp đã liệt kê",
   "feedFirstmateStepFiledWhy": "Đã chuyển cho thuyền phó của bạn khi {change} được gộp, đúng như thẻ gộp đã liệt kê: {why}",
   "feedHandedToFirstmate": "Đã giao cho thuyền phó của bạn để tự thực hiện bằng các công cụ của mình",

@@ -85,6 +85,7 @@
   "feedFirstMateProblem": "大副 · 問題：{problem}",
   "feedFirstMateSaid": "大副：{text}",
   "feedFirstMateSet": "大副 · {text}",
+  "feedFirstmateFreshConversation": "你的大副帶著近期上下文開始了新對話。",
   "feedFirstmateStepFiled": "{change} 合併時，依其合併卡片所列，記為大副的任務",
   "feedFirstmateStepFiledWhy": "{change} 合併時，依其合併卡片所列，記為大副的任務：{why}",
   "feedHandedToFirstmate": "已交給大副，由大副用自己的工具完成",

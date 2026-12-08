@@ -87,6 +87,7 @@
   "feedFirstMateProblem": "First mate · problem: {problem}",
   "feedFirstMateSaid": "First mate: {text}",
   "feedFirstMateSet": "First mate · {text}",
+  "feedFirstmateFreshConversation": "Your first mate started a new conversation with recent context.",
   "feedFirstmateStepFiled": "Filed for your first mate when {change} merged, as its merge card listed",
   "feedFirstmateStepFiledWhy": "Filed for your first mate when {change} merged, as its merge card listed: {why}",
   "feedHandedToFirstmate": "Handed to your first mate, which does it with its own tools",

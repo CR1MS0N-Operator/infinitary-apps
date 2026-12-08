@@ -1278,6 +1278,7 @@ export class FirstmateAgent {
     }
     const trigger: TurnTrigger = this.turn.origin === "captain-turn" ? "captain" : "operation";
     this.recordDigest(trigger, failed);
+    this.seat.noteTurnEnded(this.now());
     const recoverContext = end.failure?.recoverContext ?? false;
     if (!failed) this.contextRecoveryAttempted = false;
     if (recoverContext) {
