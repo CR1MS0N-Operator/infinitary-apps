@@ -60118,6 +60118,38 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Handed to your first mate, which does it with its own tools`;
   }
+  function feedIntervalReviewStarted(input2) {
+    const head2 = input2.head;
+    switch (currentLanguage()) {
+      case "ar":
+        return `بدأ التطبيق مراجعة دورية للنسخة ${head2}`;
+      case "de":
+        return `Die App hat eine Zwischenprüfung der Version ${head2} gestartet`;
+      case "es":
+        return `La app inició una revisión de intervalo de la versión ${head2}`;
+      case "fr":
+        return `L'app a lancé une révision intermédiaire de la version ${head2}`;
+      case "ja":
+        return `アプリはバージョン ${head2} の中間レビューを開始しました`;
+      case "ko":
+        return `앱이 ${head2} 버전의 중간 검토를 시작했습니다`;
+      case "pt-BR":
+        return `O app iniciou uma revisão de intervalo da versão ${head2}`;
+      case "ru":
+        return `Приложение начало периодическую проверку версии ${head2}`;
+      case "vi":
+        return `Ứng dụng đã bắt đầu một đợt rà soát định kỳ của phiên bản ${head2}`;
+      case "zh-Hans":
+        return `应用已启动对版本 ${head2} 的间隔审查`;
+      case "zh-Hant":
+        return `應用程式已啟動對版本 ${head2} 的間隔審查`;
+      case "en-XA":
+        return `[Ţĥé áþþ šţáŕţéð áñ îñţéŕṽáļ ŕéṽîéŵ öƒ ṽéŕšîöñ ${head2} ~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮The app started an interval review of version ‬${head2}`;
+    }
+    return `The app started an interval review of version ${head2}`;
+  }
   function feedMerged() {
     switch (currentLanguage()) {
       case "ar":
@@ -73649,6 +73681,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `When a task asks before it spends more`;
   }
+  function panelChangeCrewCap() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `كم رفيقًا يعمل عبر نموذج واحد`;
+      case "de":
+        return `Wie viele Crewmate durch ein Modell arbeiten`;
+      case "es":
+        return `Cuántos compañeros trabajan con un modelo`;
+      case "fr":
+        return `Combien de coéquipiers travaillent avec un modèle`;
+      case "ja":
+        return `1つのモデルで同時に動くクルーメイトの数`;
+      case "ko":
+        return `한 모델로 동시에 작업하는 크루메이트 수`;
+      case "pt-BR":
+        return `Quantos crewmates trabalham com um modelo`;
+      case "ru":
+        return `Сколько участников экипажа может работать через одну модель`;
+      case "vi":
+        return `Số thủy thủ cùng làm qua một mô hình`;
+      case "zh-Hans":
+        return `同时通过一个模型工作的队友数`;
+      case "zh-Hant":
+        return `同時透過一個模型工作的隊友數`;
+      case "en-XA":
+        return `[Ĥöŵ ɱáñý çŕéŵɱáţéš ŵöŕķ ţĥŕöûĝĥ öñé ɱöðéļ ~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮How many crewmates work through one model‬`;
+    }
+    return `How many crewmates work through one model`;
+  }
   function panelChangeCrewGrouping() {
     switch (currentLanguage()) {
       case "ar":
@@ -76741,6 +76804,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `${count} more`;
   }
+  function panelReadsSessions() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `محادثات كل مهمة، والمهمة التي ينتمي إليها كل جزء`;
+      case "de":
+        return `die Unterhaltungen jeder Aufgabe und zu welcher Aufgabe ein Teil gehört`;
+      case "es":
+        return `las conversaciones de cada tarea y a qué tarea pertenece una parte`;
+      case "fr":
+        return `les conversations de chaque tâche et la tâche dont chaque partie dépend`;
+      case "ja":
+        return `各タスクの会話と、パートが属するタスク`;
+      case "ko":
+        return `각 작업의 대화와 파트가 속한 작업`;
+      case "pt-BR":
+        return `as conversas de cada tarefa e a que tarefa uma parte pertence`;
+      case "ru":
+        return `разговоры каждой задачи и задача, к которой относится часть`;
+      case "vi":
+        return `các cuộc trò chuyện của mỗi tác vụ, và tác vụ mà mỗi phần thuộc về`;
+      case "zh-Hans":
+        return `每项任务的对话，以及每个部分属于哪项任务`;
+      case "zh-Hant":
+        return `每項任務的對話，以及每個部分屬於哪項任務`;
+      case "en-XA":
+        return `[éáçĥ ţášķ'š çöñṽéŕšáţîöñš, áñð ŵĥîçĥ ţášķ á þáŕţ ƀéļöñĝš ţö ~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮each task's conversations, and which task a part belongs to‬`;
+    }
+    return `each task's conversations, and which task a part belongs to`;
+  }
   function panelReadsSettings() {
     switch (currentLanguage()) {
       case "ar":
@@ -78249,6 +78343,117 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮here‬`;
     }
     return `here`;
+  }
+  function placeModelFullWait(input2) {
+    const count = formatNumber(input2.count);
+    const model = input2.model;
+    switch (currentLanguage()) {
+      case "ar":
+        switch (pluralCategory(input2.count)) {
+          case "zero":
+            return `في الانتظار: ${model} لا يشغّل أي دور للرفاق الآن، وهو الحد الأقصى لهذا النموذج، ولا يُوقف دور جارٍ أبدًا لإخلاء مكان. يبقى العمل الحالي حيث بدأ.`;
+          case "one":
+            return `في الانتظار: ${model} يشغّل بالفعل دورًا واحدًا للرفاق، وهو الحد الأقصى لهذا النموذج، ولا يُوقف دور جارٍ أبدًا لإخلاء مكان. يبقى العمل الحالي حيث بدأ.`;
+          case "two":
+            return `في الانتظار: ${model} يشغّل بالفعل دورين للرفاق، وهو الحد الأقصى لهذا النموذج، ولا يُوقف دور جارٍ أبدًا لإخلاء مكان. يبقى العمل الحالي حيث بدأ.`;
+          case "few":
+            return `في الانتظار: ${model} يشغّل بالفعل ${count} أدوار للرفاق، وهو الحد الأقصى لهذا النموذج، ولا يُوقف دور جارٍ أبدًا لإخلاء مكان. يبقى العمل الحالي حيث بدأ.`;
+          case "many":
+            return `في الانتظار: ${model} يشغّل بالفعل ${count} دورًا للرفاق، وهو الحد الأقصى لهذا النموذج، ولا يُوقف دور جارٍ أبدًا لإخلاء مكان. يبقى العمل الحالي حيث بدأ.`;
+          default:
+            return `في الانتظار: ${model} يشغّل بالفعل ${count} دور للرفاق، وهو الحد الأقصى لهذا النموذج، ولا يُوقف دور جارٍ أبدًا لإخلاء مكان. يبقى العمل الحالي حيث بدأ.`;
+        }
+      case "de":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `Wartet: ${model} führt bereits ${count} Crewmate-Runde aus, das Maximum für dieses Modell, und eine laufende Runde wird nie angehalten, um Platz zu machen. Bestehende Arbeit bleibt, wo sie begonnen hat.`;
+          default:
+            return `Wartet: ${model} führt bereits ${count} Crewmate-Runden aus, das Maximum für dieses Modell, und eine laufende Runde wird nie angehalten, um Platz zu machen. Bestehende Arbeit bleibt, wo sie begonnen hat.`;
+        }
+      case "es":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `Esperando: ${model} ya está ejecutando ${count} turno de compañeros, el máximo de este modelo, y un turno en marcha nunca se pausa para hacer sitio. El trabajo existente se queda donde empezó.`;
+          case "many":
+            return `Esperando: ${model} ya está ejecutando ${count} turnos de compañeros, el máximo de este modelo, y un turno en marcha nunca se pausa para hacer sitio. El trabajo existente se queda donde empezó.`;
+          default:
+            return `Esperando: ${model} ya está ejecutando ${count} turnos de compañeros, el máximo de este modelo, y un turno en marcha nunca se pausa para hacer sitio. El trabajo existente se queda donde empezó.`;
+        }
+      case "fr":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `En attente : ${model} fait déjà tourner ${count} tour de coéquipiers, le maximum de ce modèle, et un tour en cours n’est jamais mis en pause pour faire de la place. Le travail existant reste là où il a commencé.`;
+          case "many":
+            return `En attente : ${model} fait déjà tourner ${count} tours de coéquipiers, le maximum de ce modèle, et un tour en cours n’est jamais mis en pause pour faire de la place. Le travail existant reste là où il a commencé.`;
+          default:
+            return `En attente : ${model} fait déjà tourner ${count} tours de coéquipiers, le maximum de ce modèle, et un tour en cours n’est jamais mis en pause pour faire de la place. Le travail existant reste là où il a commencé.`;
+        }
+      case "ja":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `待機中: ${model} はすでに ${count} 件のクルーメイトのターンを実行中で、これがこのモデルの上限です。実行中のターンは場所を空けるために止められることはありません。既存の作業は始まった場所に残ります。`;
+        }
+      case "ko":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `대기 중: ${model}이(가) 이미 크루메이트 턴 ${count}개를 실행하고 있고, 이것이 이 모델의 최대치예요. 실행 중인 턴은 자리를 만들기 위해 멈추지 않아요. 기존 작업은 시작한 곳에 그대로 있어요.`;
+        }
+      case "pt-BR":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `Aguardando: ${model} já está rodando ${count} turno de crewmates, o máximo deste modelo, e um turno em andamento nunca é pausado para abrir espaço. O trabalho existente fica onde começou.`;
+          case "many":
+            return `Aguardando: ${model} já está rodando ${count} turnos de crewmates, o máximo deste modelo, e um turno em andamento nunca é pausado para abrir espaço. O trabalho existente fica onde começou.`;
+          default:
+            return `Aguardando: ${model} já está rodando ${count} turnos de crewmates, o máximo deste modelo, e um turno em andamento nunca é pausado para abrir espaço. O trabalho existente fica onde começou.`;
+        }
+      case "ru":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `Ожидание: ${model} уже запускает ${count} рабочий цикл экипажа — это максимум, и работающий цикл не прерывается, чтобы освободить место. Начатая работа остаётся на месте.`;
+          case "few":
+            return `Ожидание: ${model} уже запускает ${count} рабочих цикла экипажа — это максимум, и работающий цикл не прерывается, чтобы освободить место. Начатая работа остаётся на месте.`;
+          case "many":
+            return `Ожидание: ${model} уже запускает ${count} рабочих циклов экипажа — это максимум, и работающий цикл не прерывается, чтобы освободить место. Начатая работа остаётся на месте.`;
+          default:
+            return `Ожидание: ${model} уже запускает ${count} рабочих цикла экипажа — это максимум, и работающий цикл не прерывается, чтобы освободить место. Начатая работа остаётся на месте.`;
+        }
+      case "vi":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `Đang chờ: ${model} đã chạy ${count} lượt làm việc của thủy thủ, mức tối đa cùng lúc, và một lượt đang chạy không bị dừng để nhường chỗ. Công việc đã bắt đầu vẫn giữ nguyên.`;
+        }
+      case "zh-Hans":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `等待中：${model} 已经在运行 ${count} 个队友回合，这是该模型的上限，而正在进行的回合绝不会为了腾出位置而暂停。已有的工作留在开始的地方。`;
+        }
+      case "zh-Hant":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `等待中：${model} 已經在執行 ${count} 個隊友回合，這是該模型的上限，而進行中的回合絕不會為了騰出位置而暫停。現有的工作留在開始的地方。`;
+        }
+      case "en-XA":
+        switch (pluralCategory(input2.count, "en")) {
+          case "one":
+            return `[Ŵáîţîñĝ: ${model} îš áļŕéáðý ŕûññîñĝ ${count} çŕéŵɱáţé ţûŕñ, ţĥé ɱöšţ îţ ɱáý ŕûñ áţ öñçé, áñð á ŕûññîñĝ ţûŕñ îš ñéṽéŕ þáûšéð ţö ɱáķé ŕööɱ. Éẋîšţîñĝ ŵöŕķ šţáýš ŵĥéŕé îţ šţáŕţéð. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+          default:
+            return `[Ŵáîţîñĝ: ${model} îš áļŕéáðý ŕûññîñĝ ${count} çŕéŵɱáţé ţûŕñš, ţĥé ɱöšţ îţ ɱáý ŕûñ áţ öñçé, áñð á ŕûññîñĝ ţûŕñ îš ñéṽéŕ þáûšéð ţö ɱáķé ŕööɱ. Éẋîšţîñĝ ŵöŕķ šţáýš ŵĥéŕé îţ šţáŕţéð. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+        }
+      case "ar-XB":
+        switch (pluralCategory(input2.count, "en")) {
+          case "one":
+            return `‮Waiting: ‬${model}‮ is already running ‬${count}‮ crewmate turn, the most it may run at once, and a running turn is never paused to make room. Existing work stays where it started.‬`;
+          default:
+            return `‮Waiting: ‬${model}‮ is already running ‬${count}‮ crewmate turns, the most it may run at once, and a running turn is never paused to make room. Existing work stays where it started.‬`;
+        }
+    }
+    switch (pluralCategory(input2.count)) {
+      case "one":
+        return `Waiting: ${model} is already running ${count} crewmate turn, the most it may run at once, and a running turn is never paused to make room. Existing work stays where it started.`;
+      default:
+        return `Waiting: ${model} is already running ${count} crewmate turns, the most it may run at once, and a running turn is never paused to make room. Existing work stays where it started.`;
+    }
   }
   function placeOn(input2) {
     const computer = input2.computer;
@@ -128726,6 +128931,162 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Infinitary chooses a model for each task. Name one for a task, or pin models to try first.‬`;
     }
     return `Infinitary chooses a model for each task. Name one for a task, or pin models to try first.`;
+  }
+  function settingsModelsCapField(input2) {
+    const model = input2.model;
+    switch (currentLanguage()) {
+      case "ar":
+        return `الرفاق في وقت واحد مع ${model}`;
+      case "de":
+        return `Crewmate gleichzeitig für ${model}`;
+      case "es":
+        return `Compañeros a la vez con ${model}`;
+      case "fr":
+        return `Coéquipiers à la fois pour ${model}`;
+      case "ja":
+        return `${model} で同時に動くクルーメイト`;
+      case "ko":
+        return `${model} 동시 크루메이트`;
+      case "pt-BR":
+        return `Crewmates por vez com ${model}`;
+      case "ru":
+        return `Участников экипажа одновременно для ${model}`;
+      case "vi":
+        return `Số thủy thủ cùng lúc cho ${model}`;
+      case "zh-Hans":
+        return `${model} 同时工作的队友`;
+      case "zh-Hant":
+        return `${model} 同時工作的隊友`;
+      case "en-XA":
+        return `[Çŕéŵɱáţéš áţ öñçé ƒöŕ ${model} ~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Crewmates at once for ‬${model}`;
+    }
+    return `Crewmates at once for ${model}`;
+  }
+  function settingsModelsCapLabel() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `الرفاق في وقت واحد`;
+      case "de":
+        return `Crewmate gleichzeitig`;
+      case "es":
+        return `Compañeros a la vez`;
+      case "fr":
+        return `Coéquipiers à la fois`;
+      case "ja":
+        return `同時に動くクルーメイト`;
+      case "ko":
+        return `동시 크루메이트`;
+      case "pt-BR":
+        return `Crewmates por vez`;
+      case "ru":
+        return `Участников экипажа одновременно`;
+      case "vi":
+        return `Số thủy thủ cùng lúc`;
+      case "zh-Hans":
+        return `同时工作的队友`;
+      case "zh-Hant":
+        return `同時工作的隊友`;
+      case "en-XA":
+        return `[Çŕéŵɱáţéš áţ öñçé ~~~~~~]`;
+      case "ar-XB":
+        return `‮Crewmates at once‬`;
+    }
+    return `Crewmates at once`;
+  }
+  function settingsModelsCapNote() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `كم رفيقًا يمكنه العمل عبر هذا النموذج في وقت واحد. العمل الذي لا يستطيع أخذه ينتظر ويقول ذلك، ويبدأ فور انتهاء رفيق. لا يُوقف أي عمل جارٍ.`;
+      case "de":
+        return `Wie viele Crewmate gleichzeitig durch dieses Modell arbeiten dürfen. Arbeit, die es nicht aufnehmen kann, wartet und sagt das, und beginnt, sobald ein Crewmate fertig ist. Nichts Laufendes wird angehalten.`;
+      case "es":
+        return `Cuántos compañeros pueden trabajar a la vez con este modelo. El trabajo que no puede asumir espera, diciéndolo, y empieza en cuanto un compañero termina. No se detiene nada de lo que ya está en marcha.`;
+      case "fr":
+        return `Combien de coéquipiers peuvent travailler en même temps avec ce modèle. Le travail qu’il ne peut pas prendre attend, en le disant, et démarre dès qu’un coéquipier a fini. Rien de ce qui tourne n’est arrêté.`;
+      case "ja":
+        return `このモデルで同時に働けるクルーメイトの数です。引き受けられない作業はその旨を表示して待ち、クルーメイトが終わると始まります。実行中のものは停止しません。`;
+      case "ko":
+        return `이 모델로 동시에 작업할 수 있는 크루메이트 수이며, 받을 수 없는 작업은 그렇게 표시하며 기다리고, 크루메이트가 끝나면 시작해요. 실행 중인 작업은 멈추지 않아요.`;
+      case "pt-BR":
+        return `Quantos crewmates podem trabalhar com este modelo por vez. O trabalho que ele não pode pegar espera, dizendo isso, e começa assim que um crewmate termina. Nada que já está rodando é parado.`;
+      case "ru":
+        return `Сколько участников экипажа может работать через эту модель одновременно. Работа, которую она не может взять, ждёт с пояснением и начинается, когда один из участников заканчивает. Уже запущенная работа не останавливается.`;
+      case "vi":
+        return `Số thủy thủ có thể làm việc qua mô hình này cùng một lúc. Công việc không nhận được sẽ chờ kèm giải thích và bắt đầu khi một thủy thủ xong việc. Công việc đang chạy không bị dừng.`;
+      case "zh-Hans":
+        return `有多少队友可以同时通过这个模型工作，它无法接手的工作会等待并说明原因，队友一完成就会开始。已经在运行的工作不会被停止。`;
+      case "zh-Hant":
+        return `有多少隊友可以同時透過這個模型工作，它無法接手的工作會等待並說明原因，隊友一完成就會開始。已經在執行的工作不會被停止。`;
+      case "en-XA":
+        return `[Ĥöŵ ɱáñý çŕéŵɱáţéš ɱáý ŵöŕķ ţĥŕöûĝĥ ţĥîš ɱöðéļ áţ öñçé. Ŵöŕķ îţ çáññöţ ţáķé ŵáîţš, šáýîñĝ šö, áñð šţáŕţš ŵĥéñ á çŕéŵɱáţé ƒîñîšĥéš. Ñöţĥîñĝ áļŕéáðý ŕûññîñĝ îš šţöþþéð. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮How many crewmates may work through this model at once. Work it cannot take waits, saying so, and starts when a crewmate finishes. Nothing already running is stopped.‬`;
+    }
+    return `How many crewmates may work through this model at once. Work it cannot take waits, saying so, and starts when a crewmate finishes. Nothing already running is stopped.`;
+  }
+  function settingsModelsCapSaveFailed() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تعذّر حفظ عدد الرفاق الذين يعملون عبر هذا النموذج. أعِد المحاولة.`;
+      case "de":
+        return `Die Anzahl der Crewmate, die durch dieses Modell arbeiten, konnte nicht gespeichert werden. Versuch es noch einmal.`;
+      case "es":
+        return `No se pudo guardar cuántos compañeros trabajan con este modelo. Inténtalo de nuevo.`;
+      case "fr":
+        return `Impossible d’enregistrer combien de coéquipiers travaillent avec ce modèle. Réessayez.`;
+      case "ja":
+        return `このモデルで働くクルーメイトの数を保存できませんでした。もう一度お試しください。`;
+      case "ko":
+        return `이 모델로 작업하는 크루메이트 수를 저장할 수 없었어요. 다시 시도하세요.`;
+      case "pt-BR":
+        return `Não foi possível salvar quantos crewmates trabalham com este modelo. Tente de novo.`;
+      case "ru":
+        return `Не удалось сохранить число участников экипажа, работающих через эту модель. Повторите попытку.`;
+      case "vi":
+        return `Không lưu được số thủy thủ làm việc qua mô hình này. Vui lòng thử lại.`;
+      case "zh-Hans":
+        return `无法保存有多少队友通过这个模型工作。请重试。`;
+      case "zh-Hant":
+        return `無法儲存有多少隊友透過這個模型工作。請再試一次。`;
+      case "en-XA":
+        return `[Çöûļð ñöţ šáṽé ĥöŵ ɱáñý çŕéŵɱáţéš ŵöŕķ ţĥŕöûĝĥ ţĥîš ɱöðéļ. Þļéášé ţŕý áĝáîñ. ~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Could not save how many crewmates work through this model. Please try again.‬`;
+    }
+    return `Could not save how many crewmates work through this model. Please try again.`;
+  }
+  function settingsModelsCapUncapped() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `بلا حد`;
+      case "de":
+        return `Kein Limit`;
+      case "es":
+        return `Sin límite`;
+      case "fr":
+        return `Sans limite`;
+      case "ja":
+        return `上限なし`;
+      case "ko":
+        return `제한 없음`;
+      case "pt-BR":
+        return `Sem limite`;
+      case "ru":
+        return `Без ограничения`;
+      case "vi":
+        return `Không giới hạn`;
+      case "zh-Hans":
+        return `不限`;
+      case "zh-Hant":
+        return `不限`;
+      case "en-XA":
+        return `[Ñö ļîɱîţ ~~~]`;
+      case "ar-XB":
+        return `‮No limit‬`;
+    }
+    return `No limit`;
   }
   function settingsModelsDormantPins() {
     switch (currentLanguage()) {
@@ -183790,6 +184151,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     feedFirstmateStepFiled,
     feedFirstmateStepFiledWhy,
     feedHandedToFirstmate,
+    feedIntervalReviewStarted,
     feedMerged,
     feedMergesOnItsOwn,
     feedModelCreditsRanOut,
@@ -184198,6 +184560,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     panelChangeCardSize,
     panelChangeCopyStop,
     panelChangeCostLimit,
+    panelChangeCrewCap,
     panelChangeCrewGrouping,
     panelChangeCrewModelNames,
     panelChangeCrewReasoning,
@@ -184292,6 +184655,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     panelMoveNotAsked,
     panelRailFolded,
     panelRailMore,
+    panelReadsSessions,
     panelReadsSettings,
     panelRemoveBuilding,
     panelRemoveBuildingCrew,
@@ -184340,6 +184704,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     pastedFileRemoveNamed,
     placeAs,
     placeHere,
+    placeModelFullWait,
     placeOn,
     placeOnOther,
     placeOther,
@@ -185812,6 +186177,11 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsLocalSeatSaveFailed,
     settingsMenuPaused,
     settingsModelsAutomaticChoice,
+    settingsModelsCapField,
+    settingsModelsCapLabel,
+    settingsModelsCapNote,
+    settingsModelsCapSaveFailed,
+    settingsModelsCapUncapped,
     settingsModelsDormantPins,
     settingsModelsHeading,
     settingsModelsNotInUse,
@@ -188991,6 +189361,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "feedFirstmateStepFiled": ["change"],
     "feedFirstmateStepFiledWhy": ["change", "why"],
     "feedHandedToFirstmate": [],
+    "feedIntervalReviewStarted": ["head"],
     "feedMerged": [],
     "feedMergesOnItsOwn": [],
     "feedModelCreditsRanOut": [],
@@ -189399,6 +189770,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "panelChangeCardSize": [],
     "panelChangeCopyStop": [],
     "panelChangeCostLimit": [],
+    "panelChangeCrewCap": [],
     "panelChangeCrewGrouping": [],
     "panelChangeCrewModelNames": [],
     "panelChangeCrewReasoning": [],
@@ -189493,6 +189865,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "panelMoveNotAsked": [],
     "panelRailFolded": [],
     "panelRailMore": ["count"],
+    "panelReadsSessions": [],
     "panelReadsSettings": [],
     "panelRemoveBuilding": ["task", "title"],
     "panelRemoveBuildingCrew": ["title"],
@@ -189541,6 +189914,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "pastedFileRemoveNamed": ["name"],
     "placeAs": ["user"],
     "placeHere": [],
+    "placeModelFullWait": ["count", "model"],
     "placeOn": ["computer"],
     "placeOnOther": [],
     "placeOther": [],
@@ -191013,6 +191387,11 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsLocalSeatSaveFailed": [],
     "settingsMenuPaused": [],
     "settingsModelsAutomaticChoice": [],
+    "settingsModelsCapField": ["model"],
+    "settingsModelsCapLabel": [],
+    "settingsModelsCapNote": [],
+    "settingsModelsCapSaveFailed": [],
+    "settingsModelsCapUncapped": [],
     "settingsModelsDormantPins": [],
     "settingsModelsHeading": [],
     "settingsModelsNotInUse": [],
@@ -200827,6 +201206,7 @@ ${FRAME_KEYBOARD_SCRIPT}
     "firstmate-model": true,
     "firstmate-account": true,
     "crew-slots": true,
+    "crew-cap": true,
     "crew-speed": true,
     "crew-reasoning": true,
     "crew-slots-reset": true,
@@ -200929,7 +201309,8 @@ ${FRAME_KEYBOARD_SCRIPT}
     "v_routing_v1",
     "v_placements_v1",
     "v_projects_v1",
-    "v_repos_v1"
+    "v_repos_v1",
+    "v_sessions_v1"
   ];
   const SQL_VIEW_NAME_PATTERN = /^v_[a-z][a-z0-9_]*_v[1-9][0-9]*$/;
   const sqlViewNameSchema = string().regex(SQL_VIEW_NAME_PATTERN, {
@@ -207182,6 +207563,8 @@ ${startersHtml()}`;
     string(),
     partialRecord(slotSchema, reasoningChoiceSchema)
   );
+  const MODEL_CAP_MIN = 1;
+  const modelCapSchema = number().int().min(MODEL_CAP_MIN);
   object({
     version: literal(1),
     /** offering → slots. An absent key or an empty array is OFF: never auto-picked, still pinnable. */
@@ -207192,6 +207575,8 @@ ${startersHtml()}`;
     reasoning: reasoningOverridesSchema.optional(),
     /** Per offering, shared by every account; absent means Standard. */
     speed: record(string(), crewSpeedSchema).optional(),
+    /** Per offering: how many crewmate turns it runs at once (`modelCapSchema`); absent means uncapped. */
+    caps: record(string(), modelCapSchema).optional(),
     /**
      * offering → when it arrived as announced news (epoch ms), for the board's
      * "new" mark. Saved, so a later catalog read or a restart keeps the mark
@@ -207216,6 +207601,8 @@ ${startersHtml()}`;
     label: string(),
     /** empty = off (in no slot); may carry more than one. */
     slots: array(slotSchema),
+    /** How many crewmate turns this model runs at once; absent means uncapped. */
+    cap: modelCapSchema.optional(),
     reasoningCapabilities: reasoningCapabilitiesSchema.optional(),
     speed: crewSpeedSchema.optional(),
     /** Union of fresh account capabilities, not a promise about a routed account. */
@@ -209985,13 +210372,14 @@ ${startersHtml()}`;
     /** Written before asynchronous preparation, so closing an unsent start is provably safe. */
     preparationStarted: boolean().optional()
   });
-  const placementWaitKindSchema = _enum(["model", "room", "other"]);
+  const placementWaitKindSchema = _enum(["model", "cap", "room", "other"]);
   const placementWaitSchema = object({
     kind: placementWaitKindSchema,
     words: string(),
     /**
      * The words as a fact, worded where they are shown; `words` is its English
-     * (docs/i18n.md, "Saved facts"). Only the premium-model and Use on waits carry one yet.
+     * (docs/i18n.md, "Saved facts"). The premium-model, model-full and Use on waits
+     * carry one so far.
      */
     said: saidPartSchema.optional(),
     /** When this kind of placement wait began; unchanged by fresh resource readings. */

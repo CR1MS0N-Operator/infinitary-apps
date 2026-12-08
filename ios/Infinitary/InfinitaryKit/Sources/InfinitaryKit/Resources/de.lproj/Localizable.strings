@@ -1640,6 +1640,7 @@
 "feedFirstmateStepFiled" = "Für deinen ersten Offizier angelegt, als %1$@ zusammengeführt wurde, wie seine Karte zum Zusammenführen es aufführte";
 "feedFirstmateStepFiledWhy" = "Für deinen ersten Offizier angelegt, als %1$@ zusammengeführt wurde, wie seine Karte zum Zusammenführen es aufführte: %2$@";
 "feedHandedToFirstmate" = "An deinen ersten Offizier übergeben, der sie mit seinen eigenen Werkzeugen erledigt";
+"feedIntervalReviewStarted" = "Die App hat eine Zwischenprüfung der Version %1$@ gestartet";
 "feedMerged" = "Zusammengeführt";
 "feedMergesOnItsOwn" = "führt selbst zusammen";
 "feedModelCreditsRanOut" = "dieses Modell braucht zusätzliche Nutzung, und die ist aufgebraucht - es geht weiter, sobald die zusätzliche Nutzung wieder Raum hat oder der Tarif zurückgesetzt wird";
@@ -2396,6 +2397,7 @@
 "panelChangeCardSize" = "Kartengröße";
 "panelChangeCopyStop" = "Kopie auf einem anderen Computer nicht mehr führen";
 "panelChangeCostLimit" = "Wann eine Aufgabe fragt, bevor sie mehr ausgibt";
+"panelChangeCrewCap" = "Wie viele Crewmate durch ein Modell arbeiten";
 "panelChangeCrewGrouping" = "Crew-Animation nach Projekt gruppieren";
 "panelChangeCrewModelNames" = "Modellnamen der Crew anzeigen";
 "panelChangeCrewReasoning" = "Wie gründlich die Crew nachdenkt";
@@ -2488,6 +2490,7 @@
 "panelMoveNotAsked" = "Nur dein eigener Klick oder Tastendruck in diesem Panel verschiebt eine Aufgabe. Es wurde nichts geschrieben.";
 "panelRailFolded" = "Panels aus Platzgründen eingeklappt";
 "panelRailMore" = "%1$@ weitere";
+"panelReadsSessions" = "die Unterhaltungen jeder Aufgabe und zu welcher Aufgabe ein Teil gehört";
 "panelReadsSettings" = "dein Erscheinungsbild, deine Musik und einige weitere Einstellungen";
 "panelRemoveBuilding" = "%2$@ wird gerade von %1$@ gebaut. Entferne es, sobald der Durchgang dieser Aufgabe endet.";
 "panelRemoveBuildingCrew" = "%1$@ wird gerade von einem Crewmitglied gebaut. Entferne es, sobald dieser Durchgang endet.";
@@ -4674,6 +4677,11 @@
 "settingsLocalSeatSaveFailed" = "Die Einstellung für das lokale Modell konnte nicht gespeichert werden. Versuch es noch einmal.";
 "settingsMenuPaused" = "Pausiert";
 "settingsModelsAutomaticChoice" = "Infinitary wählt für jede Aufgabe ein Modell. Nenne eines für die Aufgabe oder hefte Modelle an, die zuerst versucht werden.";
+"settingsModelsCapField" = "Crewmate gleichzeitig für %1$@";
+"settingsModelsCapLabel" = "Crewmate gleichzeitig";
+"settingsModelsCapNote" = "Wie viele Crewmate gleichzeitig durch dieses Modell arbeiten dürfen. Arbeit, die es nicht aufnehmen kann, wartet und sagt das, und beginnt, sobald ein Crewmate fertig ist. Nichts Laufendes wird angehalten.";
+"settingsModelsCapSaveFailed" = "Die Anzahl der Crewmate, die durch dieses Modell arbeiten, konnte nicht gespeichert werden. Versuch es noch einmal.";
+"settingsModelsCapUncapped" = "Kein Limit";
 "settingsModelsDormantPins" = "Diese angehefteten Modelle waren vor dem Update inaktiv. Infinitary versucht sie erst, wenn du sie wiederherstellst. Wähle unter Projekte → Läuft auf wieder „Automatisch“, damit Infinitary den Computer auswählt.";
 "settingsModelsHeading" = "Modelle";
 "settingsModelsNotInUse" = "nicht in Gebrauch";

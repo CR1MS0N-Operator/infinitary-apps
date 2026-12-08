@@ -1640,6 +1640,7 @@
 "feedFirstmateStepFiled" = "Enregistrée pour votre second quand %1$@ a été fusionnée, comme sa carte de fusion l’indiquait";
 "feedFirstmateStepFiledWhy" = "Enregistrée pour votre second quand %1$@ a été fusionnée, comme sa carte de fusion l’indiquait : %2$@";
 "feedHandedToFirstmate" = "Remise à votre second, qui la fait avec ses propres outils";
+"feedIntervalReviewStarted" = "L'app a lancé une révision intermédiaire de la version %1$@";
 "feedMerged" = "Fusionnée";
 "feedMergesOnItsOwn" = "fusionne seul";
 "feedModelCreditsRanOut" = "ce modèle a besoin d’utilisation supplémentaire, et elle est épuisée - le travail reprend dès que l’utilisation supplémentaire a de nouveau de la marge ou que le forfait se réinitialise";
@@ -2396,6 +2397,7 @@
 "panelChangeCardSize" = "Taille des cartes";
 "panelChangeCopyStop" = "Arrêter de garder une copie sur un autre ordinateur";
 "panelChangeCostLimit" = "Quand une tâche demande avant de dépenser plus";
+"panelChangeCrewCap" = "Combien de coéquipiers travaillent avec un modèle";
 "panelChangeCrewGrouping" = "Grouper l’animation de l’équipage par projet";
 "panelChangeCrewModelNames" = "Afficher les noms de modèle de l’équipage";
 "panelChangeCrewReasoning" = "La réflexion de l’équipage";
@@ -2488,6 +2490,7 @@
 "panelMoveNotAsked" = "Seul votre propre clic ou votre propre touche dans ce panneau déplace une tâche. Rien n’a été écrit.";
 "panelRailFolded" = "Panneaux repliés faute de place";
 "panelRailMore" = "%1$@ de plus";
+"panelReadsSessions" = "les conversations de chaque tâche et la tâche dont chaque partie dépend";
 "panelReadsSettings" = "votre apparence, votre musique et quelques autres réglages";
 "panelRemoveBuilding" = "%1$@ est en train de construire %2$@. Retirez-le une fois le tour de cette tâche terminé.";
 "panelRemoveBuildingCrew" = "Un équipier est en train de construire %1$@. Retirez-le une fois ce tour terminé.";
@@ -4674,6 +4677,11 @@
 "settingsLocalSeatSaveFailed" = "Le réglage du modèle local n’a pas pu être enregistré. Réessayez.";
 "settingsMenuPaused" = "En pause";
 "settingsModelsAutomaticChoice" = "Infinitary choisit un modèle pour chaque tâche. Indiquez-en un pour la tâche ou épinglez des modèles à essayer en priorité.";
+"settingsModelsCapField" = "Coéquipiers à la fois pour %1$@";
+"settingsModelsCapLabel" = "Coéquipiers à la fois";
+"settingsModelsCapNote" = "Combien de coéquipiers peuvent travailler en même temps avec ce modèle. Le travail qu’il ne peut pas prendre attend, en le disant, et démarre dès qu’un coéquipier a fini. Rien de ce qui tourne n’est arrêté.";
+"settingsModelsCapSaveFailed" = "Impossible d’enregistrer combien de coéquipiers travaillent avec ce modèle. Réessayez.";
+"settingsModelsCapUncapped" = "Sans limite";
 "settingsModelsDormantPins" = "Ces modèles épinglés étaient inactifs avant la mise à jour. Infinitary ne les essaie que si vous les rétablissez. Pour lui laisser de nouveau le choix de l’ordinateur, choisissez Automatique dans Projets → S’exécute sur.";
 "settingsModelsHeading" = "Modèles";
 "settingsModelsNotInUse" = "inutilisé";

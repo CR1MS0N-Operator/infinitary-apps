@@ -1894,6 +1894,7 @@
     <string name="feedFirstmateStepFiled">Filed for your first mate when %1$s merged, as its merge card listed</string>
     <string name="feedFirstmateStepFiledWhy">Filed for your first mate when %1$s merged, as its merge card listed: %2$s</string>
     <string name="feedHandedToFirstmate">Handed to your first mate, which does it with its own tools</string>
+    <string name="feedIntervalReviewStarted">The app started an interval review of version %1$s</string>
     <string name="feedMerged">Merged</string>
     <string name="feedMergesOnItsOwn">merges on its own</string>
     <string name="feedModelCreditsRanOut">this model needs extra usage, and it is used up - it goes on once extra usage has room again or the plan resets</string>
@@ -2790,6 +2791,7 @@
     <string name="panelChangeCardSize">Card size</string>
     <string name="panelChangeCopyStop">Stop keeping a copy on another computer</string>
     <string name="panelChangeCostLimit">When a task asks before it spends more</string>
+    <string name="panelChangeCrewCap">How many crewmates work through one model</string>
     <string name="panelChangeCrewGrouping">Group the crew animation by project</string>
     <string name="panelChangeCrewModelNames">Show the crew\'s model names</string>
     <string name="panelChangeCrewReasoning">How hard the crew thinks</string>
@@ -2890,6 +2892,7 @@
     <string name="panelMoveNotAsked">Only your own click or key in this panel moves a task. Nothing was written.</string>
     <string name="panelRailFolded">Panels folded for room</string>
     <string name="panelRailMore">%1$s more</string>
+    <string name="panelReadsSessions">each task\'s conversations, and which task a part belongs to</string>
     <string name="panelReadsSettings">your look, music and a few other settings</string>
     <string name="panelRemoveBuilding">%2$s is being built by %1$s. Remove it once that task\'s turn ends.</string>
     <string name="panelRemoveBuildingCrew">%1$s is being built by a crewmate. Remove it once that turn ends.</string>
@@ -3766,6 +3769,10 @@
     <string name="phoneWorkspaceTabs">Tabs</string>
     <string name="placeAs">as %1$s</string>
     <string name="placeHere">here</string>
+    <plurals name="placeModelFullWait">
+        <item quantity="one">Waiting: %2$s is already running %1$s crewmate turn, the most it may run at once, and a running turn is never paused to make room. Existing work stays where it started.</item>
+        <item quantity="other">Waiting: %2$s is already running %1$s crewmate turns, the most it may run at once, and a running turn is never paused to make room. Existing work stays where it started.</item>
+    </plurals>
     <string name="placeOn">on %1$s</string>
     <string name="placeOnOther">on the other computer</string>
     <string name="placeOther">The other computer</string>
@@ -5400,6 +5407,11 @@
     <string name="settingsLocalSeatSaveFailed">The local model setting could not be saved. Try again.</string>
     <string name="settingsMenuPaused">Paused</string>
     <string name="settingsModelsAutomaticChoice">Infinitary chooses a model for each task. Name one for a task, or pin models to try first.</string>
+    <string name="settingsModelsCapField">Crewmates at once for %1$s</string>
+    <string name="settingsModelsCapLabel">Crewmates at once</string>
+    <string name="settingsModelsCapNote">How many crewmates may work through this model at once. Work it cannot take waits, saying so, and starts when a crewmate finishes. Nothing already running is stopped.</string>
+    <string name="settingsModelsCapSaveFailed">Could not save how many crewmates work through this model. Please try again.</string>
+    <string name="settingsModelsCapUncapped">No limit</string>
     <string name="settingsModelsDormantPins">These pins were off before the upgrade. Infinitary won’t try them unless you restore them. To let Infinitary choose where a project runs again, choose Automatic in Projects → Runs on.</string>
     <string name="settingsModelsHeading">Models</string>
     <string name="settingsModelsNotInUse">not in use</string>

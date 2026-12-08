@@ -1640,6 +1640,7 @@
 "feedFirstmateStepFiled" = "Registrada para tu primer oficial cuando se fusionó %1$@, como indicaba su tarjeta de fusión";
 "feedFirstmateStepFiledWhy" = "Registrada para tu primer oficial cuando se fusionó %1$@, como indicaba su tarjeta de fusión: %2$@";
 "feedHandedToFirstmate" = "Entregada a tu primer oficial, que la hace con sus propias herramientas";
+"feedIntervalReviewStarted" = "La app inició una revisión de intervalo de la versión %1$@";
 "feedMerged" = "Fusionada";
 "feedMergesOnItsOwn" = "fusiona por su cuenta";
 "feedModelCreditsRanOut" = "este modelo necesita uso adicional, y está agotado - sigue en cuanto el uso adicional vuelva a tener margen o el plan se restablezca";
@@ -2396,6 +2397,7 @@
 "panelChangeCardSize" = "Tamaño de las tarjetas";
 "panelChangeCopyStop" = "Dejar de guardar una copia en otra computadora";
 "panelChangeCostLimit" = "Cuándo una tarea pregunta antes de gastar más";
+"panelChangeCrewCap" = "Cuántos compañeros trabajan con un modelo";
 "panelChangeCrewGrouping" = "Agrupar la animación de la tripulación por proyecto";
 "panelChangeCrewModelNames" = "Mostrar los nombres de modelo de la tripulación";
 "panelChangeCrewReasoning" = "Cuánto piensa la tripulación";
@@ -2488,6 +2490,7 @@
 "panelMoveNotAsked" = "Solo tu propio clic o tecla en este panel mueve una tarea. No se escribió nada.";
 "panelRailFolded" = "Paneles plegados por falta de espacio";
 "panelRailMore" = "%1$@ más";
+"panelReadsSessions" = "las conversaciones de cada tarea y a qué tarea pertenece una parte";
 "panelReadsSettings" = "tu apariencia, tu música y algunos ajustes más";
 "panelRemoveBuilding" = "%1$@ está construyendo %2$@. Quítalo cuando termine el turno de esa tarea.";
 "panelRemoveBuildingCrew" = "Un tripulante está construyendo %1$@. Quítalo cuando termine ese turno.";
@@ -4674,6 +4677,11 @@
 "settingsLocalSeatSaveFailed" = "No se pudo guardar el ajuste del modelo local. Inténtalo de nuevo.";
 "settingsMenuPaused" = "En pausa";
 "settingsModelsAutomaticChoice" = "Infinitary elige un modelo para cada tarea. Indica uno para la tarea o fija los modelos que quieras probar primero.";
+"settingsModelsCapField" = "Compañeros a la vez con %1$@";
+"settingsModelsCapLabel" = "Compañeros a la vez";
+"settingsModelsCapNote" = "Cuántos compañeros pueden trabajar a la vez con este modelo. El trabajo que no puede asumir espera, diciéndolo, y empieza en cuanto un compañero termina. No se detiene nada de lo que ya está en marcha.";
+"settingsModelsCapSaveFailed" = "No se pudo guardar cuántos compañeros trabajan con este modelo. Inténtalo de nuevo.";
+"settingsModelsCapUncapped" = "Sin límite";
 "settingsModelsDormantPins" = "Estos modelos fijados estaban inactivos antes de actualizar. Infinitary no los probará hasta que los restaures. Para que Infinitary vuelva a elegir dónde se ejecuta un proyecto, selecciona Automático en Proyectos → Se ejecuta en.";
 "settingsModelsHeading" = "Modelos";
 "settingsModelsNotInUse" = "sin usar";

@@ -1640,6 +1640,7 @@
 "feedFirstmateStepFiled" = "Filed for your first mate when %1$@ merged, as its merge card listed";
 "feedFirstmateStepFiledWhy" = "Filed for your first mate when %1$@ merged, as its merge card listed: %2$@";
 "feedHandedToFirstmate" = "Handed to your first mate, which does it with its own tools";
+"feedIntervalReviewStarted" = "The app started an interval review of version %1$@";
 "feedMerged" = "Merged";
 "feedMergesOnItsOwn" = "merges on its own";
 "feedModelCreditsRanOut" = "this model needs extra usage, and it is used up - it goes on once extra usage has room again or the plan resets";
@@ -2396,6 +2397,7 @@
 "panelChangeCardSize" = "Card size";
 "panelChangeCopyStop" = "Stop keeping a copy on another computer";
 "panelChangeCostLimit" = "When a task asks before it spends more";
+"panelChangeCrewCap" = "How many crewmates work through one model";
 "panelChangeCrewGrouping" = "Group the crew animation by project";
 "panelChangeCrewModelNames" = "Show the crew's model names";
 "panelChangeCrewReasoning" = "How hard the crew thinks";
@@ -2488,6 +2490,7 @@
 "panelMoveNotAsked" = "Only your own click or key in this panel moves a task. Nothing was written.";
 "panelRailFolded" = "Panels folded for room";
 "panelRailMore" = "%1$@ more";
+"panelReadsSessions" = "each task's conversations, and which task a part belongs to";
 "panelReadsSettings" = "your look, music and a few other settings";
 "panelRemoveBuilding" = "%2$@ is being built by %1$@. Remove it once that task's turn ends.";
 "panelRemoveBuildingCrew" = "%1$@ is being built by a crewmate. Remove it once that turn ends.";
@@ -4674,6 +4677,11 @@
 "settingsLocalSeatSaveFailed" = "The local model setting could not be saved. Try again.";
 "settingsMenuPaused" = "Paused";
 "settingsModelsAutomaticChoice" = "Infinitary chooses a model for each task. Name one for a task, or pin models to try first.";
+"settingsModelsCapField" = "Crewmates at once for %1$@";
+"settingsModelsCapLabel" = "Crewmates at once";
+"settingsModelsCapNote" = "How many crewmates may work through this model at once. Work it cannot take waits, saying so, and starts when a crewmate finishes. Nothing already running is stopped.";
+"settingsModelsCapSaveFailed" = "Could not save how many crewmates work through this model. Please try again.";
+"settingsModelsCapUncapped" = "No limit";
 "settingsModelsDormantPins" = "These pins were off before the upgrade. Infinitary won’t try them unless you restore them. To let Infinitary choose where a project runs again, choose Automatic in Projects → Runs on.";
 "settingsModelsHeading" = "Models";
 "settingsModelsNotInUse" = "not in use";

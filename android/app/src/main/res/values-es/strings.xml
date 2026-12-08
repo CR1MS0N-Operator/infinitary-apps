@@ -1957,6 +1957,7 @@
     <string name="feedFirstmateStepFiled">Registrada para tu primer oficial cuando se fusionó %1$s, como indicaba su tarjeta de fusión</string>
     <string name="feedFirstmateStepFiledWhy">Registrada para tu primer oficial cuando se fusionó %1$s, como indicaba su tarjeta de fusión: %2$s</string>
     <string name="feedHandedToFirstmate">Entregada a tu primer oficial, que la hace con sus propias herramientas</string>
+    <string name="feedIntervalReviewStarted">La app inició una revisión de intervalo de la versión %1$s</string>
     <string name="feedMerged">Fusionada</string>
     <string name="feedMergesOnItsOwn">fusiona por su cuenta</string>
     <string name="feedModelCreditsRanOut">este modelo necesita uso adicional, y está agotado - sigue en cuanto el uso adicional vuelva a tener margen o el plan se restablezca</string>
@@ -2888,6 +2889,7 @@
     <string name="panelChangeCardSize">Tamaño de las tarjetas</string>
     <string name="panelChangeCopyStop">Dejar de guardar una copia en otra computadora</string>
     <string name="panelChangeCostLimit">Cuándo una tarea pregunta antes de gastar más</string>
+    <string name="panelChangeCrewCap">Cuántos compañeros trabajan con un modelo</string>
     <string name="panelChangeCrewGrouping">Agrupar la animación de la tripulación por proyecto</string>
     <string name="panelChangeCrewModelNames">Mostrar los nombres de modelo de la tripulación</string>
     <string name="panelChangeCrewReasoning">Cuánto piensa la tripulación</string>
@@ -2990,6 +2992,7 @@
     <string name="panelMoveNotAsked">Solo tu propio clic o tecla en este panel mueve una tarea. No se escribió nada.</string>
     <string name="panelRailFolded">Paneles plegados por falta de espacio</string>
     <string name="panelRailMore">%1$s más</string>
+    <string name="panelReadsSessions">las conversaciones de cada tarea y a qué tarea pertenece una parte</string>
     <string name="panelReadsSettings">tu apariencia, tu música y algunos ajustes más</string>
     <string name="panelRemoveBuilding">%1$s está construyendo %2$s. Quítalo cuando termine el turno de esa tarea.</string>
     <string name="panelRemoveBuildingCrew">Un tripulante está construyendo %1$s. Quítalo cuando termine ese turno.</string>
@@ -3893,6 +3896,11 @@
     <string name="phoneWorkspaceTabs">Pestañas</string>
     <string name="placeAs">como %1$s</string>
     <string name="placeHere">aquí</string>
+    <plurals name="placeModelFullWait">
+        <item quantity="one">Esperando: %2$s ya está ejecutando %1$s turno de compañeros, el máximo de este modelo, y un turno en marcha nunca se pausa para hacer sitio. El trabajo existente se queda donde empezó.</item>
+        <item quantity="many">Esperando: %2$s ya está ejecutando %1$s turnos de compañeros, el máximo de este modelo, y un turno en marcha nunca se pausa para hacer sitio. El trabajo existente se queda donde empezó.</item>
+        <item quantity="other">Esperando: %2$s ya está ejecutando %1$s turnos de compañeros, el máximo de este modelo, y un turno en marcha nunca se pausa para hacer sitio. El trabajo existente se queda donde empezó.</item>
+    </plurals>
     <string name="placeOn">en %1$s</string>
     <string name="placeOnOther">en la otra computadora</string>
     <string name="placeOther">La otra computadora</string>
@@ -5581,6 +5589,11 @@
     <string name="settingsLocalSeatSaveFailed">No se pudo guardar el ajuste del modelo local. Inténtalo de nuevo.</string>
     <string name="settingsMenuPaused">En pausa</string>
     <string name="settingsModelsAutomaticChoice">Infinitary elige un modelo para cada tarea. Indica uno para la tarea o fija los modelos que quieras probar primero.</string>
+    <string name="settingsModelsCapField">Compañeros a la vez con %1$s</string>
+    <string name="settingsModelsCapLabel">Compañeros a la vez</string>
+    <string name="settingsModelsCapNote">Cuántos compañeros pueden trabajar a la vez con este modelo. El trabajo que no puede asumir espera, diciéndolo, y empieza en cuanto un compañero termina. No se detiene nada de lo que ya está en marcha.</string>
+    <string name="settingsModelsCapSaveFailed">No se pudo guardar cuántos compañeros trabajan con este modelo. Inténtalo de nuevo.</string>
+    <string name="settingsModelsCapUncapped">Sin límite</string>
     <string name="settingsModelsDormantPins">Estos modelos fijados estaban inactivos antes de actualizar. Infinitary no los probará hasta que los restaures. Para que Infinitary vuelva a elegir dónde se ejecuta un proyecto, selecciona Automático en Proyectos → Se ejecuta en.</string>
     <string name="settingsModelsHeading">Modelos</string>
     <string name="settingsModelsNotInUse">sin usar</string>

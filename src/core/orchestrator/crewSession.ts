@@ -23,6 +23,7 @@ import { serveAnswerFiles } from "../session/answerFiles";
 import { SESSION_COMPACTION } from "../session/compaction";
 import { CREWMATE_RETRIES } from "../session/conversationRules";
 import type { OpenReads } from "../session/openReads";
+import { templateNeeds } from "../session/roles";
 import {
   ANTIGRAVITY_TOKEN,
   type ContractStamp,
@@ -422,5 +423,8 @@ function servedCrewmateSpec(
     // Crew turns are long by design: no time bound, the provider's retries.
     bounds: { request: { retries: CREWMATE_RETRIES } },
     compaction: SESSION_COMPACTION,
+    // A crewmate and a review share this preset, so both roles' needs come
+    // from the role list (`roles.ts`), never from a value written here.
+    needs: templateNeeds("crewmate"),
   };
 }

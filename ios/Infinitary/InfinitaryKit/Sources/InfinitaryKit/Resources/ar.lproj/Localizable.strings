@@ -1640,6 +1640,7 @@
 "feedFirstmateStepFiled" = "سُجّلت لنائب القبطان عند دمج %1$@، كما ذكرت بطاقة الدمج";
 "feedFirstmateStepFiledWhy" = "سُجّلت لنائب القبطان عند دمج %1$@، كما ذكرت بطاقة الدمج: %2$@";
 "feedHandedToFirstmate" = "سُلّمت إلى نائب القبطان، الذي ينفّذها بأدواته الخاصة";
+"feedIntervalReviewStarted" = "بدأ التطبيق مراجعة دورية للنسخة %1$@";
 "feedMerged" = "دُمجت";
 "feedMergesOnItsOwn" = "يدمج تلقائيًا";
 "feedModelCreditsRanOut" = "يحتاج هذا النموذج إلى استخدام إضافي، وقد نفد - يستمر العمل عندما يتوفر الاستخدام الإضافي من جديد أو تتجدد الباقة";
@@ -2396,6 +2397,7 @@
 "panelChangeCardSize" = "حجم البطاقات";
 "panelChangeCopyStop" = "إيقاف الاحتفاظ بنسخة على حاسوب آخر";
 "panelChangeCostLimit" = "متى تسأل المهمة قبل أن تنفق أكثر";
+"panelChangeCrewCap" = "كم رفيقًا يعمل عبر نموذج واحد";
 "panelChangeCrewGrouping" = "تجميع رسوم الطاقم المتحركة حسب المشروع";
 "panelChangeCrewModelNames" = "إظهار أسماء نماذج الطاقم";
 "panelChangeCrewReasoning" = "مدى تفكير الطاقم";
@@ -2488,6 +2490,7 @@
 "panelMoveNotAsked" = "لا ينقل مهمةً إلا نقرك أو مفتاحك أنت في هذه اللوحة. لم يُكتب شيء.";
 "panelRailFolded" = "طُويت اللوحات لتوفير المساحة";
 "panelRailMore" = "%1$@ أخرى";
+"panelReadsSessions" = "محادثات كل مهمة، والمهمة التي ينتمي إليها كل جزء";
 "panelReadsSettings" = "مظهرك وموسيقاك وبعض الإعدادات الأخرى";
 "panelRemoveBuilding" = "تبني %1$@ اللوحة %2$@ الآن. أزِلها بعد انتهاء دور هذه المهمة.";
 "panelRemoveBuildingCrew" = "يبني فرد من الطاقم %1$@ الآن. أزِلها بعد انتهاء هذا الدور.";
@@ -4674,6 +4677,11 @@
 "settingsLocalSeatSaveFailed" = "تعذّر حفظ إعداد النموذج المحلي. أعِد المحاولة.";
 "settingsMenuPaused" = "متوقف مؤقتًا";
 "settingsModelsAutomaticChoice" = "يختار Infinitary نموذجًا لكل مهمة. حدّد نموذجًا للمهمة أو ثبّت نماذج لتجربتها أولاً.";
+"settingsModelsCapField" = "الرفاق في وقت واحد مع %1$@";
+"settingsModelsCapLabel" = "الرفاق في وقت واحد";
+"settingsModelsCapNote" = "كم رفيقًا يمكنه العمل عبر هذا النموذج في وقت واحد. العمل الذي لا يستطيع أخذه ينتظر ويقول ذلك، ويبدأ فور انتهاء رفيق. لا يُوقف أي عمل جارٍ.";
+"settingsModelsCapSaveFailed" = "تعذّر حفظ عدد الرفاق الذين يعملون عبر هذا النموذج. أعِد المحاولة.";
+"settingsModelsCapUncapped" = "بلا حد";
 "settingsModelsDormantPins" = "لم تكن هذه النماذج المثبّتة مفعّلة قبل التحديث. لن يجرّبها Infinitary حتى تستعيدها. ليختار Infinitary حاسوب المشروع مجددًا، اختر «تلقائي» في المشاريع ← التشغيل على.";
 "settingsModelsHeading" = "النماذج";
 "settingsModelsNotInUse" = "غير مستخدم";

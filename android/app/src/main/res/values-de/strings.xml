@@ -1894,6 +1894,7 @@
     <string name="feedFirstmateStepFiled">Für deinen ersten Offizier angelegt, als %1$s zusammengeführt wurde, wie seine Karte zum Zusammenführen es aufführte</string>
     <string name="feedFirstmateStepFiledWhy">Für deinen ersten Offizier angelegt, als %1$s zusammengeführt wurde, wie seine Karte zum Zusammenführen es aufführte: %2$s</string>
     <string name="feedHandedToFirstmate">An deinen ersten Offizier übergeben, der sie mit seinen eigenen Werkzeugen erledigt</string>
+    <string name="feedIntervalReviewStarted">Die App hat eine Zwischenprüfung der Version %1$s gestartet</string>
     <string name="feedMerged">Zusammengeführt</string>
     <string name="feedMergesOnItsOwn">führt selbst zusammen</string>
     <string name="feedModelCreditsRanOut">dieses Modell braucht zusätzliche Nutzung, und die ist aufgebraucht - es geht weiter, sobald die zusätzliche Nutzung wieder Raum hat oder der Tarif zurückgesetzt wird</string>
@@ -2790,6 +2791,7 @@
     <string name="panelChangeCardSize">Kartengröße</string>
     <string name="panelChangeCopyStop">Kopie auf einem anderen Computer nicht mehr führen</string>
     <string name="panelChangeCostLimit">Wann eine Aufgabe fragt, bevor sie mehr ausgibt</string>
+    <string name="panelChangeCrewCap">Wie viele Crewmate durch ein Modell arbeiten</string>
     <string name="panelChangeCrewGrouping">Crew-Animation nach Projekt gruppieren</string>
     <string name="panelChangeCrewModelNames">Modellnamen der Crew anzeigen</string>
     <string name="panelChangeCrewReasoning">Wie gründlich die Crew nachdenkt</string>
@@ -2890,6 +2892,7 @@
     <string name="panelMoveNotAsked">Nur dein eigener Klick oder Tastendruck in diesem Panel verschiebt eine Aufgabe. Es wurde nichts geschrieben.</string>
     <string name="panelRailFolded">Panels aus Platzgründen eingeklappt</string>
     <string name="panelRailMore">%1$s weitere</string>
+    <string name="panelReadsSessions">die Unterhaltungen jeder Aufgabe und zu welcher Aufgabe ein Teil gehört</string>
     <string name="panelReadsSettings">dein Erscheinungsbild, deine Musik und einige weitere Einstellungen</string>
     <string name="panelRemoveBuilding">%2$s wird gerade von %1$s gebaut. Entferne es, sobald der Durchgang dieser Aufgabe endet.</string>
     <string name="panelRemoveBuildingCrew">%1$s wird gerade von einem Crewmitglied gebaut. Entferne es, sobald dieser Durchgang endet.</string>
@@ -3766,6 +3769,10 @@
     <string name="phoneWorkspaceTabs">Tabs</string>
     <string name="placeAs">als %1$s</string>
     <string name="placeHere">hier</string>
+    <plurals name="placeModelFullWait">
+        <item quantity="one">Wartet: %2$s führt bereits %1$s Crewmate-Runde aus, das Maximum für dieses Modell, und eine laufende Runde wird nie angehalten, um Platz zu machen. Bestehende Arbeit bleibt, wo sie begonnen hat.</item>
+        <item quantity="other">Wartet: %2$s führt bereits %1$s Crewmate-Runden aus, das Maximum für dieses Modell, und eine laufende Runde wird nie angehalten, um Platz zu machen. Bestehende Arbeit bleibt, wo sie begonnen hat.</item>
+    </plurals>
     <string name="placeOn">auf %1$s</string>
     <string name="placeOnOther">auf dem anderen Computer</string>
     <string name="placeOther">Der andere Computer</string>
@@ -5400,6 +5407,11 @@
     <string name="settingsLocalSeatSaveFailed">Die Einstellung für das lokale Modell konnte nicht gespeichert werden. Versuch es noch einmal.</string>
     <string name="settingsMenuPaused">Pausiert</string>
     <string name="settingsModelsAutomaticChoice">Infinitary wählt für jede Aufgabe ein Modell. Nenne eines für die Aufgabe oder hefte Modelle an, die zuerst versucht werden.</string>
+    <string name="settingsModelsCapField">Crewmate gleichzeitig für %1$s</string>
+    <string name="settingsModelsCapLabel">Crewmate gleichzeitig</string>
+    <string name="settingsModelsCapNote">Wie viele Crewmate gleichzeitig durch dieses Modell arbeiten dürfen. Arbeit, die es nicht aufnehmen kann, wartet und sagt das, und beginnt, sobald ein Crewmate fertig ist. Nichts Laufendes wird angehalten.</string>
+    <string name="settingsModelsCapSaveFailed">Die Anzahl der Crewmate, die durch dieses Modell arbeiten, konnte nicht gespeichert werden. Versuch es noch einmal.</string>
+    <string name="settingsModelsCapUncapped">Kein Limit</string>
     <string name="settingsModelsDormantPins">Diese angehefteten Modelle waren vor dem Update inaktiv. Infinitary versucht sie erst, wenn du sie wiederherstellst. Wähle unter Projekte → Läuft auf wieder „Automatisch“, damit Infinitary den Computer auswählt.</string>
     <string name="settingsModelsHeading">Modelle</string>
     <string name="settingsModelsNotInUse">nicht in Gebrauch</string>

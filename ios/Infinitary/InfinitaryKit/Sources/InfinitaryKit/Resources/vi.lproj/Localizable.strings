@@ -1640,6 +1640,7 @@
 "feedFirstmateStepFiled" = "Đã chuyển cho thuyền phó của bạn khi %1$@ được gộp, đúng như thẻ gộp đã liệt kê";
 "feedFirstmateStepFiledWhy" = "Đã chuyển cho thuyền phó của bạn khi %1$@ được gộp, đúng như thẻ gộp đã liệt kê: %2$@";
 "feedHandedToFirstmate" = "Đã giao cho thuyền phó của bạn để tự thực hiện bằng các công cụ của mình";
+"feedIntervalReviewStarted" = "Ứng dụng đã bắt đầu một đợt rà soát định kỳ của phiên bản %1$@";
 "feedMerged" = "Đã gộp";
 "feedMergesOnItsOwn" = "tự động gộp";
 "feedModelCreditsRanOut" = "mô hình này cần mức dùng thêm nhưng đã dùng hết – tác vụ sẽ tiếp tục khi mức dùng thêm còn chỗ hoặc gói đặt lại";
@@ -2396,6 +2397,7 @@
 "panelChangeCardSize" = "Kích thước thẻ";
 "panelChangeCopyStop" = "Ngừng giữ bản sao trên máy tính khác";
 "panelChangeCostLimit" = "Khi nào tác vụ hỏi trước khi chi thêm";
+"panelChangeCrewCap" = "Số thủy thủ cùng làm qua một mô hình";
 "panelChangeCrewGrouping" = "Nhóm hoạt ảnh thủy thủ đoàn theo dự án";
 "panelChangeCrewModelNames" = "Hiện tên mô hình của thủy thủ đoàn";
 "panelChangeCrewReasoning" = "Mức suy luận của thủy thủ đoàn";
@@ -2488,6 +2490,7 @@
 "panelMoveNotAsked" = "Chỉ thao tác nhấp hoặc nhấn phím của chính bạn trong bảng này mới di chuyển được tác vụ. Không có gì được ghi.";
 "panelRailFolded" = "Các bảng thu gọn để chừa chỗ";
 "panelRailMore" = "Thêm %1$@";
+"panelReadsSessions" = "các cuộc trò chuyện của mỗi tác vụ, và tác vụ mà mỗi phần thuộc về";
 "panelReadsSettings" = "giao diện, nhạc nền và một vài cài đặt khác của bạn";
 "panelRemoveBuilding" = "%2$@ đang được %1$@ xây dựng. Hãy gỡ bỏ sau khi lượt của tác vụ đó kết thúc.";
 "panelRemoveBuildingCrew" = "%1$@ đang được một thủy thủ xây dựng. Hãy gỡ bỏ sau khi lượt đó kết thúc.";
@@ -4674,6 +4677,11 @@
 "settingsLocalSeatSaveFailed" = "Không thể lưu cài đặt mô hình cục bộ. Hãy thử lại.";
 "settingsMenuPaused" = "Đang tạm dừng";
 "settingsModelsAutomaticChoice" = "Infinitary tự chọn mô hình cho từng tác vụ. Bạn có thể chỉ định một mô hình cho tác vụ, hoặc ghim các mô hình để thử trước.";
+"settingsModelsCapField" = "Số thủy thủ cùng lúc cho %1$@";
+"settingsModelsCapLabel" = "Số thủy thủ cùng lúc";
+"settingsModelsCapNote" = "Số thủy thủ có thể làm việc qua mô hình này cùng một lúc. Công việc không nhận được sẽ chờ kèm giải thích và bắt đầu khi một thủy thủ xong việc. Công việc đang chạy không bị dừng.";
+"settingsModelsCapSaveFailed" = "Không lưu được số thủy thủ làm việc qua mô hình này. Vui lòng thử lại.";
+"settingsModelsCapUncapped" = "Không giới hạn";
 "settingsModelsDormantPins" = "Các mục ghim này đã tắt trước khi nâng cấp. Infinitary sẽ không thử chúng trừ khi bạn khôi phục. Để Infinitary tự chọn lại nơi chạy dự án, hãy chọn Tự động trong Dự án → Chạy trên.";
 "settingsModelsHeading" = "Mô hình";
 "settingsModelsNotInUse" = "không dùng";

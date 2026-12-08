@@ -1957,6 +1957,7 @@
     <string name="feedFirstmateStepFiled">Registrada para seu imediato quando %1$s foi mesclada, como o cartão de mesclagem listava</string>
     <string name="feedFirstmateStepFiledWhy">Registrada para seu imediato quando %1$s foi mesclada, como o cartão de mesclagem listava: %2$s</string>
     <string name="feedHandedToFirstmate">Entregue ao seu imediato, que a faz com as próprias ferramentas</string>
+    <string name="feedIntervalReviewStarted">O app iniciou uma revisão de intervalo da versão %1$s</string>
     <string name="feedMerged">Mesclada</string>
     <string name="feedMergesOnItsOwn">mescla por conta própria</string>
     <string name="feedModelCreditsRanOut">este modelo precisa de uso extra, e ele acabou - continua assim que o uso extra tiver espaço de novo ou o plano for renovado</string>
@@ -2888,6 +2889,7 @@
     <string name="panelChangeCardSize">Tamanho dos cartões</string>
     <string name="panelChangeCopyStop">Parar de manter uma cópia em outro computador</string>
     <string name="panelChangeCostLimit">Quando uma tarefa pergunta antes de gastar mais</string>
+    <string name="panelChangeCrewCap">Quantos crewmates trabalham com um modelo</string>
     <string name="panelChangeCrewGrouping">Agrupar a animação da tripulação por projeto</string>
     <string name="panelChangeCrewModelNames">Mostrar os nomes de modelo da tripulação</string>
     <string name="panelChangeCrewReasoning">Quanto a tripulação pensa</string>
@@ -2990,6 +2992,7 @@
     <string name="panelMoveNotAsked">Só o seu próprio clique ou tecla neste painel move uma tarefa. Nada foi gravado.</string>
     <string name="panelRailFolded">Painéis recolhidos por falta de espaço</string>
     <string name="panelRailMore">mais %1$s</string>
+    <string name="panelReadsSessions">as conversas de cada tarefa e a que tarefa uma parte pertence</string>
     <string name="panelReadsSettings">sua aparência, sua música e algumas outras configurações</string>
     <string name="panelRemoveBuilding">%1$s está construindo %2$s. Remova-o quando o turno dessa tarefa terminar.</string>
     <string name="panelRemoveBuildingCrew">Um tripulante está construindo %1$s. Remova-o quando esse turno terminar.</string>
@@ -3893,6 +3896,11 @@
     <string name="phoneWorkspaceTabs">Abas</string>
     <string name="placeAs">como %1$s</string>
     <string name="placeHere">aqui</string>
+    <plurals name="placeModelFullWait">
+        <item quantity="one">Aguardando: %2$s já está rodando %1$s turno de crewmates, o máximo deste modelo, e um turno em andamento nunca é pausado para abrir espaço. O trabalho existente fica onde começou.</item>
+        <item quantity="many">Aguardando: %2$s já está rodando %1$s turnos de crewmates, o máximo deste modelo, e um turno em andamento nunca é pausado para abrir espaço. O trabalho existente fica onde começou.</item>
+        <item quantity="other">Aguardando: %2$s já está rodando %1$s turnos de crewmates, o máximo deste modelo, e um turno em andamento nunca é pausado para abrir espaço. O trabalho existente fica onde começou.</item>
+    </plurals>
     <string name="placeOn">em %1$s</string>
     <string name="placeOnOther">no outro computador</string>
     <string name="placeOther">O outro computador</string>
@@ -5581,6 +5589,11 @@
     <string name="settingsLocalSeatSaveFailed">Não foi possível salvar o ajuste do modelo local. Tente de novo.</string>
     <string name="settingsMenuPaused">Pausada</string>
     <string name="settingsModelsAutomaticChoice">O Infinitary escolhe um modelo para cada tarefa. Indique um modelo ou fixe os modelos que quer tentar primeiro.</string>
+    <string name="settingsModelsCapField">Crewmates por vez com %1$s</string>
+    <string name="settingsModelsCapLabel">Crewmates por vez</string>
+    <string name="settingsModelsCapNote">Quantos crewmates podem trabalhar com este modelo por vez. O trabalho que ele não pode pegar espera, dizendo isso, e começa assim que um crewmate termina. Nada que já está rodando é parado.</string>
+    <string name="settingsModelsCapSaveFailed">Não foi possível salvar quantos crewmates trabalham com este modelo. Tente de novo.</string>
+    <string name="settingsModelsCapUncapped">Sem limite</string>
     <string name="settingsModelsDormantPins">Estes modelos fixados estavam inativos antes da atualização. O Infinitary só os tenta se você os restaurar. Para voltar a deixar o Infinitary escolher o computador do projeto, selecione Automático em Projetos → Roda em.</string>
     <string name="settingsModelsHeading">Modelos</string>
     <string name="settingsModelsNotInUse">sem uso</string>

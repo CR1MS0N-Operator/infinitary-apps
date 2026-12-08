@@ -144,6 +144,8 @@ const isolatedUnit = [
   "src/core/placed/placedModelLabel.test.ts",
   // It loads the Claude client's tools, whose import sets an environment variable.
   "src/core/session/answerFiles.test.ts",
+  // It loads the shipped harnesses' factories, and the Claude SDK's import sets an environment variable.
+  "src/core/session/roles.test.ts",
   "src/main/commandStarter.test.ts",
   // It puts its Electron stand-in in Node's module cache for the updater library.
   "src/main/host/macUpdateFeed.test.ts",

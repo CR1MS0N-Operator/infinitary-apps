@@ -1781,6 +1781,20 @@
       <string>%1$ld đang làm</string>
     </dict>
   </dict>
+  <key>placeModelFullWait</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>other</key>
+      <string>Đang chờ: %2$@ đã chạy %1$ld lượt làm việc của thủy thủ, mức tối đa cùng lúc, và một lượt đang chạy không bị dừng để nhường chỗ. Công việc đã bắt đầu vẫn giữ nguyên.</string>
+    </dict>
+  </dict>
   <key>projectSummaryIdle</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>

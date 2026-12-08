@@ -417,6 +417,13 @@ Since FI3-566 (cut C) those instructions sit where each step arises: the first m
    The merge card carries the review beside CI in the host's facts strip (a Review state: `passed`, with `Passed <sha> · risk <level>` and the note on rest; `open` while one is live).
    A pass that does not cover the version on offer (`reviewCoversHead`: the exact version, the same files, or a stored change reading that matches) reads `passed at an earlier version <sha>` with a warning dot in Details (the task view's `reviewCovers`), and `passed at an earlier version` on the merge card, which keeps both versions for rest; a pass of one of the unpushed commits past the offered version reads `passed at a newer version` on the merge card instead, with a warning dot (INF-7438); `crew_status` says `review passed at <sha> only, an earlier version than <sha> on offer`, or `a newer version than <sha> on offer that is not pushed` for a pass of an unpushed commit (`reviewPassesUnpushed`), and the builder's report wake names both versions (`earlierPass`), so an earlier review never reads as covering later work (INF-3141).
 
+**An interval review on a long plan.**
+When a part task of a filed plan chain of three or more parts is Careful, the report that reads its completed work committed with no review open and no pass covering it fires the review itself: the host commissions one review beside the builder's next turn (`intervalReviewPart`, `ReportSorting.startIntervalReview`), instead of waking the first mate to start it as any other Careful task's report does.
+It is the same review in every other way: commissioned through `commissionReview` with the existing reviewer pick and the builder's served provider avoided, its verdict and findings delivered through the same routine lanes, a child of the part retired with it as any review is, and burn on the part's own task.
+A commission that cannot start falls back to the ordinary first-mate wake, so the review is never lost; quota and account failures inside the review fail soft exactly as a merge-time review's do.
+The trigger is the typed fact alone - the part's care, the chain's part count and the report's committed read - never a model's verdict, and a part of a chain of one or two parts, or any task at Default or Quick care, fires nothing.
+The interval is per part: INA2-76's card offered per-part, per-ten-turns or both, and the captain chose per-part, so no turn counter exists.
+
 **Risk never holds (Q4).**
 The reviewer's risk is recorded on the builder and rendered beside CI; autonomy on is consent to merge at any risk, so a green reviewed PR on an autonomy-on repository merges like any other, and the first mate settles after a pass without reading it.
 

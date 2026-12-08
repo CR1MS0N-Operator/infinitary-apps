@@ -2146,6 +2146,7 @@
     <string name="feedFirstmateStepFiled">سُجّلت لنائب القبطان عند دمج %1$s، كما ذكرت بطاقة الدمج</string>
     <string name="feedFirstmateStepFiledWhy">سُجّلت لنائب القبطان عند دمج %1$s، كما ذكرت بطاقة الدمج: %2$s</string>
     <string name="feedHandedToFirstmate">سُلّمت إلى نائب القبطان، الذي ينفّذها بأدواته الخاصة</string>
+    <string name="feedIntervalReviewStarted">بدأ التطبيق مراجعة دورية للنسخة %1$s</string>
     <string name="feedMerged">دُمجت</string>
     <string name="feedMergesOnItsOwn">يدمج تلقائيًا</string>
     <string name="feedModelCreditsRanOut">يحتاج هذا النموذج إلى استخدام إضافي، وقد نفد - يستمر العمل عندما يتوفر الاستخدام الإضافي من جديد أو تتجدد الباقة</string>
@@ -3182,6 +3183,7 @@
     <string name="panelChangeCardSize">حجم البطاقات</string>
     <string name="panelChangeCopyStop">إيقاف الاحتفاظ بنسخة على حاسوب آخر</string>
     <string name="panelChangeCostLimit">متى تسأل المهمة قبل أن تنفق أكثر</string>
+    <string name="panelChangeCrewCap">كم رفيقًا يعمل عبر نموذج واحد</string>
     <string name="panelChangeCrewGrouping">تجميع رسوم الطاقم المتحركة حسب المشروع</string>
     <string name="panelChangeCrewModelNames">إظهار أسماء نماذج الطاقم</string>
     <string name="panelChangeCrewReasoning">مدى تفكير الطاقم</string>
@@ -3290,6 +3292,7 @@
     <string name="panelMoveNotAsked">لا ينقل مهمةً إلا نقرك أو مفتاحك أنت في هذه اللوحة. لم يُكتب شيء.</string>
     <string name="panelRailFolded">طُويت اللوحات لتوفير المساحة</string>
     <string name="panelRailMore">%1$s أخرى</string>
+    <string name="panelReadsSessions">محادثات كل مهمة، والمهمة التي ينتمي إليها كل جزء</string>
     <string name="panelReadsSettings">مظهرك وموسيقاك وبعض الإعدادات الأخرى</string>
     <string name="panelRemoveBuilding">تبني %1$s اللوحة %2$s الآن. أزِلها بعد انتهاء دور هذه المهمة.</string>
     <string name="panelRemoveBuildingCrew">يبني فرد من الطاقم %1$s الآن. أزِلها بعد انتهاء هذا الدور.</string>
@@ -4274,6 +4277,14 @@
     <string name="phoneWorkspaceTabs">علامات التبويب</string>
     <string name="placeAs">باسم %1$s</string>
     <string name="placeHere">هنا</string>
+    <plurals name="placeModelFullWait">
+        <item quantity="zero">في الانتظار: %2$s لا يشغّل أي دور للرفاق الآن، وهو الحد الأقصى لهذا النموذج، ولا يُوقف دور جارٍ أبدًا لإخلاء مكان. يبقى العمل الحالي حيث بدأ.</item>
+        <item quantity="one">في الانتظار: %2$s يشغّل بالفعل دورًا واحدًا للرفاق، وهو الحد الأقصى لهذا النموذج، ولا يُوقف دور جارٍ أبدًا لإخلاء مكان. يبقى العمل الحالي حيث بدأ.</item>
+        <item quantity="two">في الانتظار: %2$s يشغّل بالفعل دورين للرفاق، وهو الحد الأقصى لهذا النموذج، ولا يُوقف دور جارٍ أبدًا لإخلاء مكان. يبقى العمل الحالي حيث بدأ.</item>
+        <item quantity="few">في الانتظار: %2$s يشغّل بالفعل %1$s أدوار للرفاق، وهو الحد الأقصى لهذا النموذج، ولا يُوقف دور جارٍ أبدًا لإخلاء مكان. يبقى العمل الحالي حيث بدأ.</item>
+        <item quantity="many">في الانتظار: %2$s يشغّل بالفعل %1$s دورًا للرفاق، وهو الحد الأقصى لهذا النموذج، ولا يُوقف دور جارٍ أبدًا لإخلاء مكان. يبقى العمل الحالي حيث بدأ.</item>
+        <item quantity="other">في الانتظار: %2$s يشغّل بالفعل %1$s دور للرفاق، وهو الحد الأقصى لهذا النموذج، ولا يُوقف دور جارٍ أبدًا لإخلاء مكان. يبقى العمل الحالي حيث بدأ.</item>
+    </plurals>
     <string name="placeOn">على %1$s</string>
     <string name="placeOnOther">على الحاسوب الآخر</string>
     <string name="placeOther">الحاسوب الآخر</string>
@@ -6124,6 +6135,11 @@
     <string name="settingsLocalSeatSaveFailed">تعذّر حفظ إعداد النموذج المحلي. أعِد المحاولة.</string>
     <string name="settingsMenuPaused">متوقف مؤقتًا</string>
     <string name="settingsModelsAutomaticChoice">يختار Infinitary نموذجًا لكل مهمة. حدّد نموذجًا للمهمة أو ثبّت نماذج لتجربتها أولاً.</string>
+    <string name="settingsModelsCapField">الرفاق في وقت واحد مع %1$s</string>
+    <string name="settingsModelsCapLabel">الرفاق في وقت واحد</string>
+    <string name="settingsModelsCapNote">كم رفيقًا يمكنه العمل عبر هذا النموذج في وقت واحد. العمل الذي لا يستطيع أخذه ينتظر ويقول ذلك، ويبدأ فور انتهاء رفيق. لا يُوقف أي عمل جارٍ.</string>
+    <string name="settingsModelsCapSaveFailed">تعذّر حفظ عدد الرفاق الذين يعملون عبر هذا النموذج. أعِد المحاولة.</string>
+    <string name="settingsModelsCapUncapped">بلا حد</string>
     <string name="settingsModelsDormantPins">لم تكن هذه النماذج المثبّتة مفعّلة قبل التحديث. لن يجرّبها Infinitary حتى تستعيدها. ليختار Infinitary حاسوب المشروع مجددًا، اختر «تلقائي» في المشاريع ← التشغيل على.</string>
     <string name="settingsModelsHeading">النماذج</string>
     <string name="settingsModelsNotInUse">غير مستخدم</string>

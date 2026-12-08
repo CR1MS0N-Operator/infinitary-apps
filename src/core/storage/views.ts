@@ -337,6 +337,42 @@ LEFT JOIN tasks t ON t.id = d.task_id`,
     columns: ["id", "name", "kind", "delivery", "autonomy", "rigor"],
     select: `SELECT id AS id, name AS name, kind AS kind, delivery AS delivery, autonomy AS autonomy, ${REPO_RIGOR} AS rigor FROM repos`,
   },
+  {
+    // One row per recorded conversation, and the two records it belongs to:
+    // the task it runs on (`task_id`, `key`) and, when that task is a part,
+    // the task it is a child of (`parent_task_id`, `parent_key`).
+    // `parent_conversation` names the earlier conversation of the same task
+    // this one opened after - the one a renewal, a move or a restart came in
+    // place of - so a session row can be walked back to where it began;
+    // `began` says why it opened (`recordCrewSession`). A resume reopens its
+    // conversation, so it adds no row and moves no parent.
+    name: "v_sessions_v1",
+    columns: [
+      "task_id",
+      "key",
+      "parent_task_id",
+      "parent_key",
+      "conversation",
+      "parent_conversation",
+      "began",
+      "opened_at",
+    ],
+    // i18n-exempt: SQL, never shown
+    select: `SELECT
+  s.task_id AS task_id,
+  t.key AS key,
+  t.parent_id AS parent_task_id,
+  p.key AS parent_key,
+  s.conversation AS conversation,
+  LAG(s.conversation) OVER (
+    PARTITION BY s.task_id ORDER BY s.opened_at, s.rowid
+  ) AS parent_conversation,
+  s.began AS began,
+  s.opened_at AS opened_at
+FROM task_sessions s
+JOIN tasks t ON t.id = s.task_id
+LEFT JOIN tasks p ON p.id = t.parent_id`,
+  },
 ];
 
 /**

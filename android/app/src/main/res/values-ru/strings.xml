@@ -2020,6 +2020,7 @@
     <string name="feedFirstmateStepFiled">Записано для вашего старпома после слияния %1$s, как было указано в его карточке слияния</string>
     <string name="feedFirstmateStepFiledWhy">Записано для вашего старпома после слияния %1$s, как было указано в его карточке слияния: %2$s</string>
     <string name="feedHandedToFirstmate">Передано вашему старпому: он сделает это своими инструментами</string>
+    <string name="feedIntervalReviewStarted">Приложение начало периодическую проверку версии %1$s</string>
     <string name="feedMerged">Слита</string>
     <string name="feedMergesOnItsOwn">сливает сам</string>
     <string name="feedModelCreditsRanOut">этой модели нужно дополнительное использование, а оно исчерпано — работа продолжится, когда дополнительное использование снова станет доступно или лимит тарифа обновится</string>
@@ -2986,6 +2987,7 @@
     <string name="panelChangeCardSize">Размер карточек</string>
     <string name="panelChangeCopyStop">Перестать хранить копию на другом компьютере</string>
     <string name="panelChangeCostLimit">Когда задача спрашивает, прежде чем потратить больше</string>
+    <string name="panelChangeCrewCap">Сколько участников экипажа может работать через одну модель</string>
     <string name="panelChangeCrewGrouping">Группировать анимацию экипажа по проектам</string>
     <string name="panelChangeCrewModelNames">Показывать названия моделей экипажа</string>
     <string name="panelChangeCrewReasoning">Глубина рассуждений экипажа</string>
@@ -3090,6 +3092,7 @@
     <string name="panelMoveNotAsked">Задачу перемещает только ваш собственный клик или нажатие клавиши в этой панели. Ничего не записано.</string>
     <string name="panelRailFolded">Панели свёрнуты, чтобы освободить место</string>
     <string name="panelRailMore">Ещё %1$s</string>
+    <string name="panelReadsSessions">разговоры каждой задачи и задача, к которой относится часть</string>
     <string name="panelReadsSettings">ваши настройки оформления, музыки и некоторые другие</string>
     <string name="panelRemoveBuilding">Панель %2$s сейчас собирает задача %1$s. Удалите её, когда ход этой задачи закончится.</string>
     <string name="panelRemoveBuildingCrew">Панель %1$s сейчас собирает член экипажа. Удалите её, когда этот ход закончится.</string>
@@ -4020,6 +4023,12 @@
     <string name="phoneWorkspaceTabs">Вкладки</string>
     <string name="placeAs">как %1$s</string>
     <string name="placeHere">здесь</string>
+    <plurals name="placeModelFullWait">
+        <item quantity="one">Ожидание: %2$s уже запускает %1$s рабочий цикл экипажа — это максимум, и работающий цикл не прерывается, чтобы освободить место. Начатая работа остаётся на месте.</item>
+        <item quantity="few">Ожидание: %2$s уже запускает %1$s рабочих цикла экипажа — это максимум, и работающий цикл не прерывается, чтобы освободить место. Начатая работа остаётся на месте.</item>
+        <item quantity="many">Ожидание: %2$s уже запускает %1$s рабочих циклов экипажа — это максимум, и работающий цикл не прерывается, чтобы освободить место. Начатая работа остаётся на месте.</item>
+        <item quantity="other">Ожидание: %2$s уже запускает %1$s рабочих цикла экипажа — это максимум, и работающий цикл не прерывается, чтобы освободить место. Начатая работа остаётся на месте.</item>
+    </plurals>
     <string name="placeOn">на компьютере %1$s</string>
     <string name="placeOnOther">на другом компьютере</string>
     <string name="placeOther">Другой компьютер</string>
@@ -5762,6 +5771,11 @@
     <string name="settingsLocalSeatSaveFailed">Не удалось сохранить настройку локальной модели. Попробуйте снова.</string>
     <string name="settingsMenuPaused">На паузе</string>
     <string name="settingsModelsAutomaticChoice">Infinitary выбирает модель для каждой задачи. Укажите модель для задачи или закрепите модели, которые нужно пробовать первыми.</string>
+    <string name="settingsModelsCapField">Участников экипажа одновременно для %1$s</string>
+    <string name="settingsModelsCapLabel">Участников экипажа одновременно</string>
+    <string name="settingsModelsCapNote">Сколько участников экипажа может работать через эту модель одновременно. Работа, которую она не может взять, ждёт с пояснением и начинается, когда один из участников заканчивает. Уже запущенная работа не останавливается.</string>
+    <string name="settingsModelsCapSaveFailed">Не удалось сохранить число участников экипажа, работающих через эту модель. Повторите попытку.</string>
+    <string name="settingsModelsCapUncapped">Без ограничения</string>
     <string name="settingsModelsDormantPins">Эти закрепления были выключены до обновления. Infinitary не будет их пробовать, пока вы их не восстановите. Чтобы Infinitary снова сам выбирал, где работает проект, выберите «Автоматически» в разделе «Проекты → Работает на».</string>
     <string name="settingsModelsHeading">Модели</string>
     <string name="settingsModelsNotInUse">не используется</string>

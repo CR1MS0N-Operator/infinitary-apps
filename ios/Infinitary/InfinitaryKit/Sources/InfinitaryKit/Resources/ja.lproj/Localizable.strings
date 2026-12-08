@@ -1640,6 +1640,7 @@
 "feedFirstmateStepFiled" = "%1$@ のマージ時に、マージカードの記載どおり一等航海士の作業として登録";
 "feedFirstmateStepFiledWhy" = "%1$@ のマージ時に、マージカードの記載どおり一等航海士の作業として登録: %2$@";
 "feedHandedToFirstmate" = "一等航海士に渡しました。一等航海士が自分のツールで行います";
+"feedIntervalReviewStarted" = "アプリはバージョン %1$@ の中間レビューを開始しました";
 "feedMerged" = "マージ済み";
 "feedMergesOnItsOwn" = "自動でマージ";
 "feedModelCreditsRanOut" = "このモデルには追加使用量が必要ですが、使い切っています - 追加使用量に余裕が戻るか、プランがリセットされると再開します";
@@ -2396,6 +2397,7 @@
 "panelChangeCardSize" = "カードのサイズ";
 "panelChangeCopyStop" = "別のコンピュータでのコピー保持をやめる";
 "panelChangeCostLimit" = "タスクが追加の支出前に確認するタイミング";
+"panelChangeCrewCap" = "1つのモデルで同時に動くクルーメイトの数";
 "panelChangeCrewGrouping" = "クルーのアニメーションをプロジェクトごとにまとめる";
 "panelChangeCrewModelNames" = "クルーのモデル名を表示";
 "panelChangeCrewReasoning" = "クルーの思考の深さ";
@@ -2488,6 +2490,7 @@
 "panelMoveNotAsked" = "タスクを動かせるのは、このパネルでのあなた自身のクリックかキー操作だけです。何も書き込まれていません。";
 "panelRailFolded" = "スペースが足りないためパネルを折りたたみました";
 "panelRailMore" = "ほか%1$@件";
+"panelReadsSessions" = "各タスクの会話と、パートが属するタスク";
 "panelReadsSettings" = "外観、音楽、その他いくつかの設定";
 "panelRemoveBuilding" = "%2$@ は %1$@ で作成中です。そのタスクのターンが終わってから削除してください。";
 "panelRemoveBuildingCrew" = "%1$@ は乗組員が作成中です。そのターンが終わってから削除してください。";
@@ -4674,6 +4677,11 @@
 "settingsLocalSeatSaveFailed" = "ローカルモデルの設定を保存できませんでした。もう一度お試しください。";
 "settingsMenuPaused" = "一時停止中";
 "settingsModelsAutomaticChoice" = "Infinitary はタスクごとにモデルを選びます。タスクにモデルを指定するか、先に試すモデルを固定できます。";
+"settingsModelsCapField" = "%1$@ で同時に動くクルーメイト";
+"settingsModelsCapLabel" = "同時に動くクルーメイト";
+"settingsModelsCapNote" = "このモデルで同時に働けるクルーメイトの数です。引き受けられない作業はその旨を表示して待ち、クルーメイトが終わると始まります。実行中のものは停止しません。";
+"settingsModelsCapSaveFailed" = "このモデルで働くクルーメイトの数を保存できませんでした。もう一度お試しください。";
+"settingsModelsCapUncapped" = "上限なし";
 "settingsModelsDormantPins" = "これらの固定はアップデート前に無効でした。復元するまで Infinitary はこれらを試しません。プロジェクトの実行先を再び Infinitary に任せるには、「プロジェクト」→「実行先」で「自動」を選択します。";
 "settingsModelsHeading" = "モデル";
 "settingsModelsNotInUse" = "未使用";

@@ -18,6 +18,8 @@ source:
     "7018e53e6dc805ec"
   "#choose-which-account-does-what":
     "8049cabb52c45143"
+  "#a-model-at-its-cap":
+    "c34c0cdf04cae483"
   "#new-models":
     "b1f2cf4c64080fe7"
   "#when-an-allowance-runs-out":
@@ -203,6 +205,21 @@ Khi không tài khoản nào được phép chạy một dự án, công việc 
 
 Khi bạn có từ hai tài khoản trở lên của nhà cung cấp mà thuyền phó đang dùng, Cài đặt cho phép bạn chọn tài khoản mà thuyền phó trả lời trên đó.
 Một nhãn **thuyền phó** đánh dấu tài khoản đó.
+
+## Mô hình đã đạt giới hạn {#a-model-at-its-cap}
+
+Bạn có thể bảo Infinitary chỉ cho một vài thủy thủ làm việc qua một mô hình cùng lúc, dù nhiều tài khoản hoặc cấp độ thông minh cùng đề nghị nó.
+Nhờ vậy một mô hình được dùng nhiều không chiếm hết công việc khi nhà cung cấp chậm lại hoặc hạn mức sắp hết, trong khi phần còn lại của đoàn vẫn làm việc.
+Con số thuộc về chính mô hình: dùng chung cho mọi tài khoản đề nghị mô hình đó.
+
+Đặt số này trong **Mô hình**, trên bảng của chính mô hình, dưới **Số thủy thủ cùng lúc**, hoặc trên dòng mô hình trong một kết nối tùy chỉnh.
+Để trống để không giới hạn — mọi mô hình ban đầu đều như vậy; bạn có thể nhập một hoặc nhiều, không có trần.
+Nhấn Enter hoặc rời khỏi ô để lưu; số đó sau đây hiện ở cả hai nơi.
+
+Khi mô hình đã chạy đủ số thủy thủ đó, công việc mới trên mô hình sẽ chờ thay vì bắt đầu.
+Nhiệm vụ nêu rõ lý do: mô hình đang chạy đủ số lượt của thủy thủ, mức tối đa cùng lúc.
+Không công việc nào đang chạy bị tạm dừng hay dừng hẳn để nhường chỗ.
+Ngay khi một lượt kết thúc, công việc đang chờ tự khởi động, nên một mô hình bận không làm chậm công việc khác.
 
 ## Mô hình mới {#new-models}
 

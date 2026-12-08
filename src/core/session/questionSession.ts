@@ -1,5 +1,6 @@
 import { FIRSTMATE_SESSION_ID } from "@shared/observe";
 import { CLASSIFIER_MAX_OUTPUT_TOKENS } from "../orchestrator/seat";
+import { templateNeeds } from "./roles";
 import { LOCAL_MACHINE_ID, type SessionBinding, type SessionSpec } from "./session";
 
 /**
@@ -44,6 +45,7 @@ export function questionSessionSpec(input: {
     builtins: "none",
     tools: [],
     shape: { turns: "one" },
+    needs: templateNeeds("question"),
     bounds: {
       request: {
         // INF-1451: Sonnet can spend the entire word-only cap on hidden

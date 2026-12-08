@@ -1831,6 +1831,7 @@
     <string name="feedFirstmateStepFiled">Đã chuyển cho thuyền phó của bạn khi %1$s được gộp, đúng như thẻ gộp đã liệt kê</string>
     <string name="feedFirstmateStepFiledWhy">Đã chuyển cho thuyền phó của bạn khi %1$s được gộp, đúng như thẻ gộp đã liệt kê: %2$s</string>
     <string name="feedHandedToFirstmate">Đã giao cho thuyền phó của bạn để tự thực hiện bằng các công cụ của mình</string>
+    <string name="feedIntervalReviewStarted">Ứng dụng đã bắt đầu một đợt rà soát định kỳ của phiên bản %1$s</string>
     <string name="feedMerged">Đã gộp</string>
     <string name="feedMergesOnItsOwn">tự động gộp</string>
     <string name="feedModelCreditsRanOut">mô hình này cần mức dùng thêm nhưng đã dùng hết – tác vụ sẽ tiếp tục khi mức dùng thêm còn chỗ hoặc gói đặt lại</string>
@@ -2692,6 +2693,7 @@
     <string name="panelChangeCardSize">Kích thước thẻ</string>
     <string name="panelChangeCopyStop">Ngừng giữ bản sao trên máy tính khác</string>
     <string name="panelChangeCostLimit">Khi nào tác vụ hỏi trước khi chi thêm</string>
+    <string name="panelChangeCrewCap">Số thủy thủ cùng làm qua một mô hình</string>
     <string name="panelChangeCrewGrouping">Nhóm hoạt ảnh thủy thủ đoàn theo dự án</string>
     <string name="panelChangeCrewModelNames">Hiện tên mô hình của thủy thủ đoàn</string>
     <string name="panelChangeCrewReasoning">Mức suy luận của thủy thủ đoàn</string>
@@ -2790,6 +2792,7 @@
     <string name="panelMoveNotAsked">Chỉ thao tác nhấp hoặc nhấn phím của chính bạn trong bảng này mới di chuyển được tác vụ. Không có gì được ghi.</string>
     <string name="panelRailFolded">Các bảng thu gọn để chừa chỗ</string>
     <string name="panelRailMore">Thêm %1$s</string>
+    <string name="panelReadsSessions">các cuộc trò chuyện của mỗi tác vụ, và tác vụ mà mỗi phần thuộc về</string>
     <string name="panelReadsSettings">giao diện, nhạc nền và một vài cài đặt khác của bạn</string>
     <string name="panelRemoveBuilding">%2$s đang được %1$s xây dựng. Hãy gỡ bỏ sau khi lượt của tác vụ đó kết thúc.</string>
     <string name="panelRemoveBuildingCrew">%1$s đang được một thủy thủ xây dựng. Hãy gỡ bỏ sau khi lượt đó kết thúc.</string>
@@ -3639,6 +3642,9 @@
     <string name="phoneWorkspaceTabs">Thẻ mục</string>
     <string name="placeAs">dưới tên người dùng %1$s</string>
     <string name="placeHere">tại đây</string>
+    <plurals name="placeModelFullWait">
+        <item quantity="other">Đang chờ: %2$s đã chạy %1$s lượt làm việc của thủy thủ, mức tối đa cùng lúc, và một lượt đang chạy không bị dừng để nhường chỗ. Công việc đã bắt đầu vẫn giữ nguyên.</item>
+    </plurals>
     <string name="placeOn">trên %1$s</string>
     <string name="placeOnOther">trên máy tính kia</string>
     <string name="placeOther">Máy tính kia</string>
@@ -5219,6 +5225,11 @@
     <string name="settingsLocalSeatSaveFailed">Không thể lưu cài đặt mô hình cục bộ. Hãy thử lại.</string>
     <string name="settingsMenuPaused">Đang tạm dừng</string>
     <string name="settingsModelsAutomaticChoice">Infinitary tự chọn mô hình cho từng tác vụ. Bạn có thể chỉ định một mô hình cho tác vụ, hoặc ghim các mô hình để thử trước.</string>
+    <string name="settingsModelsCapField">Số thủy thủ cùng lúc cho %1$s</string>
+    <string name="settingsModelsCapLabel">Số thủy thủ cùng lúc</string>
+    <string name="settingsModelsCapNote">Số thủy thủ có thể làm việc qua mô hình này cùng một lúc. Công việc không nhận được sẽ chờ kèm giải thích và bắt đầu khi một thủy thủ xong việc. Công việc đang chạy không bị dừng.</string>
+    <string name="settingsModelsCapSaveFailed">Không lưu được số thủy thủ làm việc qua mô hình này. Vui lòng thử lại.</string>
+    <string name="settingsModelsCapUncapped">Không giới hạn</string>
     <string name="settingsModelsDormantPins">Các mục ghim này đã tắt trước khi nâng cấp. Infinitary sẽ không thử chúng trừ khi bạn khôi phục. Để Infinitary tự chọn lại nơi chạy dự án, hãy chọn Tự động trong Dự án → Chạy trên.</string>
     <string name="settingsModelsHeading">Mô hình</string>
     <string name="settingsModelsNotInUse">không dùng</string>

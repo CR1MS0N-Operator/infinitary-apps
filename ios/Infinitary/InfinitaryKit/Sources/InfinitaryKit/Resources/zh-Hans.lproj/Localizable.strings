@@ -1640,6 +1640,7 @@
 "feedFirstmateStepFiled" = "%1$@ 合并时，按其合并卡片所列，记为大副的任务";
 "feedFirstmateStepFiledWhy" = "%1$@ 合并时，按其合并卡片所列，记为大副的任务：%2$@";
 "feedHandedToFirstmate" = "已交给大副，由大副用自己的工具完成";
+"feedIntervalReviewStarted" = "应用已启动对版本 %1$@ 的间隔审查";
 "feedMerged" = "已合并";
 "feedMergesOnItsOwn" = "自动合并";
 "feedModelCreditsRanOut" = "这个模型需要额外用量，而它已用完 - 额外用量重新有余量或套餐重置后会继续";
@@ -2396,6 +2397,7 @@
 "panelChangeCardSize" = "卡片大小";
 "panelChangeCopyStop" = "停止在另一台电脑上保留副本";
 "panelChangeCostLimit" = "任务何时在多花之前询问";
+"panelChangeCrewCap" = "同时通过一个模型工作的队友数";
 "panelChangeCrewGrouping" = "按项目分组船员动画";
 "panelChangeCrewModelNames" = "显示船员的模型名称";
 "panelChangeCrewReasoning" = "船员的思考深度";
@@ -2488,6 +2490,7 @@
 "panelMoveNotAsked" = "只有你在这个面板里亲自点击或按键才会移动任务。没有写入任何内容。";
 "panelRailFolded" = "面板已折叠以腾出空间";
 "panelRailMore" = "还有 %1$@ 个";
+"panelReadsSessions" = "每项任务的对话，以及每个部分属于哪项任务";
 "panelReadsSettings" = "你的外观、音乐和其他几项设置";
 "panelRemoveBuilding" = "%1$@ 正在构建 %2$@。等这项任务的这一轮结束后再移除。";
 "panelRemoveBuildingCrew" = "一位船员正在构建 %1$@。等这一轮结束后再移除。";
@@ -4674,6 +4677,11 @@
 "settingsLocalSeatSaveFailed" = "无法保存本地模型设置。请重试。";
 "settingsMenuPaused" = "已暂停";
 "settingsModelsAutomaticChoice" = "Infinitary 会为每项任务选择模型。你也可以指定模型，或固定想优先尝试的模型。";
+"settingsModelsCapField" = "%1$@ 同时工作的队友";
+"settingsModelsCapLabel" = "同时工作的队友";
+"settingsModelsCapNote" = "有多少队友可以同时通过这个模型工作，它无法接手的工作会等待并说明原因，队友一完成就会开始。已经在运行的工作不会被停止。";
+"settingsModelsCapSaveFailed" = "无法保存有多少队友通过这个模型工作。请重试。";
+"settingsModelsCapUncapped" = "不限";
 "settingsModelsDormantPins" = "这些固定的模型在更新前未启用。恢复之前，Infinitary 不会尝试它们。要让 Infinitary 再次选择项目在哪台电脑上运行，请在“项目” → “运行于”中选择“自动”。";
 "settingsModelsHeading" = "模型";
 "settingsModelsNotInUse" = "未使用";

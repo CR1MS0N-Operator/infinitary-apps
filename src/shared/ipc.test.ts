@@ -683,6 +683,7 @@ describe("ipc contract", () => {
       "inf:knowledge:refs",
       "inf:knowledge:uses",
       "inf:models:available",
+      "inf:models:cap:set",
       "inf:models:check",
       "inf:models:reasoning:set",
       "inf:models:slots",

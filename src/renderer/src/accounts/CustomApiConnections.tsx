@@ -24,9 +24,11 @@ import {
 } from "@shared/customApiFile";
 import { HERE } from "@shared/deviceNames";
 import * as m from "@shared/i18n/messages.generated";
+import { offeringKey } from "@shared/modelSlots";
 import { type DeviceSignIns, signInPlace, wordedPlace } from "@shared/signIns";
 import { useFirstMatePlace } from "../devices/useFirstMatePlace";
 import { closeReaderSheet, useReaderSheet } from "../settings/AllowanceReaderSheet";
+import { CapControl } from "../settings/CapControl";
 import { useDeviceSignIns } from "../settings/useDeviceSignIns";
 import { CustomApiFileRow, FileApproval, FileConnectionRow, FileWarnings } from "./CustomApiFile";
 import { type FirstmateModel, FirstmateRadio } from "./CustomApiFirstmate";
@@ -98,6 +100,8 @@ export function CustomConnection({
   useOn,
   disconnect,
   firstmate,
+  caps,
+  onSetCap,
   crewUse,
   children,
 }: {
@@ -130,6 +134,13 @@ export function CustomConnection({
   disconnect: { warning: string; label: string; run: () => void };
   /** The first mate's own computer's Firstmate choice for one model. */
   firstmate?: (model: CustomApiView["models"][number], running: boolean) => React.ReactNode;
+  /**
+   * How many crewmate turns each model runs at once, by `provider/model`,
+   * and the write. The cap is the model's, not this connection's: the same
+   * model reached another way runs the same number.
+   */
+  caps?: Record<string, number>;
+  onSetCap?: (key: string, cap: number | null) => Promise<boolean>;
   crewUse: string;
   /** Lines of its own after its models, such as the file's warnings and the home's Use on <computer> buttons that copy it to another computer. */
   children?: React.ReactNode;
@@ -141,6 +152,8 @@ export function CustomConnection({
   const [useOnOpen, setUseOnOpen] = useState(false);
   const home = useFirstMatePlace();
   const accountId = view.accountId ?? "";
+  // The routed provider its models are offered under, which a cap is keyed by.
+  const provider = account?.providerId ?? "";
   const checked = view.models.length > 0 && view.models.every((model) => model.checked);
   const running = view.enabled && !held;
   const ready = running && checked;
@@ -277,6 +290,14 @@ export function CustomConnection({
               checkedFind={model.checked && model.reasoningChoice === "find"}
             />
             {model.checkedOnHome && <CustomCheckedOnHome home={home.this} />}
+            {onSetCap && (
+              <CapControl
+                modelLabel={model.id}
+                cap={caps?.[offeringKey({ provider, id: model.id })]}
+                onSave={(cap) => onSetCap(offeringKey({ provider, id: model.id }), cap)}
+                size="sm"
+              />
+            )}
           </span>
           <span className="fm-custom-status">
             <StatusDot
@@ -457,6 +478,8 @@ export function CustomApiAccountsSection() {
   const [snapshot, setSnapshot] = useState<QuotaSnapshotView | null>(null);
   const useOnProjects = useUseOnProjects();
   const [chosen, setChosen] = useState<FirstmateModel>(null);
+  // One number per listed offering this Mac's Settings holds, by `provider/model`.
+  const [caps, setCaps] = useState<Record<string, number>>({});
   // A choice in flight is shown at once; the poll does not put the old one back meanwhile.
   const choosing = useRef(false);
   const [editing, setEditing] = useState<CustomApiView>();
@@ -489,6 +512,18 @@ export function CustomApiAccountsSection() {
       })
       .catch(() => setError(m.accountsCustomApiListFailed()));
     window.infinitary.quota.snapshot().then(setSnapshot, () => {});
+    void window.infinitary.models.slots().then(
+      (slots) => {
+        setCaps(
+          Object.fromEntries(
+            [...slots.models, ...slots.byName]
+              .filter((row) => row.cap !== undefined)
+              .map((row) => [offeringKey(row), row.cap as number]),
+          ),
+        );
+      },
+      () => {},
+    );
     // On its own: a home too old to read a connection file still lists every connection.
     window.infinitary.accounts.custom.file().then(setFile, () => setFile(undefined));
   }, []);
@@ -639,6 +674,22 @@ export function CustomApiAccountsSection() {
                 />
               );
             }}
+            caps={caps}
+            onSetCap={(key, cap) =>
+              window.infinitary.models.setCap(key, cap).then(
+                (slots) => {
+                  setCaps(
+                    Object.fromEntries(
+                      [...slots.models, ...slots.byName]
+                        .filter((row) => row.cap !== undefined)
+                        .map((row) => [offeringKey(row), row.cap as number]),
+                    ),
+                  );
+                  return true;
+                },
+                () => false,
+              )
+            }
             crewUse={m.accountsCustomApiCrewUse()}
             useOn={{
               current: account?.useOn,

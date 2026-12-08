@@ -1702,6 +1702,7 @@ feedFirstMateSet	text
 feedFirstmateStepFiled	change	
 feedFirstmateStepFiledWhy	change,why	
 feedHandedToFirstmate		
+feedIntervalReviewStarted	head	
 feedMerged		
 feedMergesOnItsOwn		
 feedModelCreditsRanOut		
@@ -2493,6 +2494,7 @@ panelChangeAutomationState
 panelChangeCardSize		
 panelChangeCopyStop		
 panelChangeCostLimit		
+panelChangeCrewCap		
 panelChangeCrewGrouping		
 panelChangeCrewModelNames		
 panelChangeCrewReasoning		
@@ -2587,6 +2589,7 @@ panelMountTooMany
 panelMoveNotAsked		
 panelRailFolded		
 panelRailMore	count	
+panelReadsSessions		
 panelReadsSettings		
 panelRemoveBuilding	task,title	
 panelRemoveBuildingCrew	title	
@@ -3382,6 +3385,7 @@ phoneWorkspaceShow
 phoneWorkspaceTabs		
 placeAs	user	
 placeHere		
+placeModelFullWait	count,model	count
 placeOn	computer	
 placeOnOther		
 placeOther		
@@ -4854,6 +4858,11 @@ settingsLocalSeatRun
 settingsLocalSeatSaveFailed		
 settingsMenuPaused		
 settingsModelsAutomaticChoice		
+settingsModelsCapField	model	
+settingsModelsCapLabel		
+settingsModelsCapNote		
+settingsModelsCapSaveFailed		
+settingsModelsCapUncapped		
 settingsModelsDormantPins		
 settingsModelsHeading		
 settingsModelsNotInUse		

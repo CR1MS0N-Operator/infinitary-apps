@@ -1831,6 +1831,7 @@
     <string name="feedFirstmateStepFiled">%1$s 合併時，依其合併卡片所列，記為大副的任務</string>
     <string name="feedFirstmateStepFiledWhy">%1$s 合併時，依其合併卡片所列，記為大副的任務：%2$s</string>
     <string name="feedHandedToFirstmate">已交給大副，由大副用自己的工具完成</string>
+    <string name="feedIntervalReviewStarted">應用程式已啟動對版本 %1$s 的間隔審查</string>
     <string name="feedMerged">已合併</string>
     <string name="feedMergesOnItsOwn">自行合併</string>
     <string name="feedModelCreditsRanOut">這個模型需要額外用量，而它已用完 - 額外用量重新有餘裕或方案重置後會繼續</string>
@@ -2692,6 +2693,7 @@
     <string name="panelChangeCardSize">卡片大小</string>
     <string name="panelChangeCopyStop">停止在另一台電腦上保留副本</string>
     <string name="panelChangeCostLimit">任務何時在多花之前詢問</string>
+    <string name="panelChangeCrewCap">同時透過一個模型工作的隊友數</string>
     <string name="panelChangeCrewGrouping">按專案分組船員動畫</string>
     <string name="panelChangeCrewModelNames">顯示船員的模型名稱</string>
     <string name="panelChangeCrewReasoning">船員的思考深度</string>
@@ -2790,6 +2792,7 @@
     <string name="panelMoveNotAsked">只有你自己在這個面板裡的點按或按鍵才會移動任務。沒有寫入任何內容。</string>
     <string name="panelRailFolded">面板已收合以騰出空間</string>
     <string name="panelRailMore">還有 %1$s 個</string>
+    <string name="panelReadsSessions">每項任務的對話，以及每個部分屬於哪項任務</string>
     <string name="panelReadsSettings">你的外觀、音樂和其他幾項設定</string>
     <string name="panelRemoveBuilding">%1$s 正在建置 %2$s。等這項任務的這一輪結束後再移除。</string>
     <string name="panelRemoveBuildingCrew">一位船員正在建置 %1$s。等這一輪結束後再移除。</string>
@@ -3639,6 +3642,9 @@
     <string name="phoneWorkspaceTabs">分頁</string>
     <string name="placeAs">以 %1$s 身分</string>
     <string name="placeHere">在這裡</string>
+    <plurals name="placeModelFullWait">
+        <item quantity="other">等待中：%2$s 已經在執行 %1$s 個隊友回合，這是該模型的上限，而進行中的回合絕不會為了騰出位置而暫停。現有的工作留在開始的地方。</item>
+    </plurals>
     <string name="placeOn">在 %1$s 上</string>
     <string name="placeOnOther">在另一台電腦上</string>
     <string name="placeOther">另一台電腦</string>
@@ -5219,6 +5225,11 @@
     <string name="settingsLocalSeatSaveFailed">無法儲存本機模型設定。請再試一次。</string>
     <string name="settingsMenuPaused">已暫停</string>
     <string name="settingsModelsAutomaticChoice">Infinitary 會為每項任務選擇模型。你也可以為任務指定模型，或釘選想優先嘗試的模型。</string>
+    <string name="settingsModelsCapField">%1$s 同時工作的隊友</string>
+    <string name="settingsModelsCapLabel">同時工作的隊友</string>
+    <string name="settingsModelsCapNote">有多少隊友可以同時透過這個模型工作，它無法接手的工作會等待並說明原因，隊友一完成就會開始。已經在執行的工作不會被停止。</string>
+    <string name="settingsModelsCapSaveFailed">無法儲存有多少隊友透過這個模型工作。請再試一次。</string>
+    <string name="settingsModelsCapUncapped">不限</string>
     <string name="settingsModelsDormantPins">這些釘選的模型在更新前未啟用。除非你還原，Infinitary 不會嘗試它們。若要讓 Infinitary 再次選擇專案在哪台電腦執行，請在「專案 → 執行於」中選擇「自動」。</string>
     <string name="settingsModelsHeading">模型</string>
     <string name="settingsModelsNotInUse">未使用</string>

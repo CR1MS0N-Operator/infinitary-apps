@@ -1640,6 +1640,7 @@
 "feedFirstmateStepFiled" = "Registrada para seu imediato quando %1$@ foi mesclada, como o cartão de mesclagem listava";
 "feedFirstmateStepFiledWhy" = "Registrada para seu imediato quando %1$@ foi mesclada, como o cartão de mesclagem listava: %2$@";
 "feedHandedToFirstmate" = "Entregue ao seu imediato, que a faz com as próprias ferramentas";
+"feedIntervalReviewStarted" = "O app iniciou uma revisão de intervalo da versão %1$@";
 "feedMerged" = "Mesclada";
 "feedMergesOnItsOwn" = "mescla por conta própria";
 "feedModelCreditsRanOut" = "este modelo precisa de uso extra, e ele acabou - continua assim que o uso extra tiver espaço de novo ou o plano for renovado";
@@ -2396,6 +2397,7 @@
 "panelChangeCardSize" = "Tamanho dos cartões";
 "panelChangeCopyStop" = "Parar de manter uma cópia em outro computador";
 "panelChangeCostLimit" = "Quando uma tarefa pergunta antes de gastar mais";
+"panelChangeCrewCap" = "Quantos crewmates trabalham com um modelo";
 "panelChangeCrewGrouping" = "Agrupar a animação da tripulação por projeto";
 "panelChangeCrewModelNames" = "Mostrar os nomes de modelo da tripulação";
 "panelChangeCrewReasoning" = "Quanto a tripulação pensa";
@@ -2488,6 +2490,7 @@
 "panelMoveNotAsked" = "Só o seu próprio clique ou tecla neste painel move uma tarefa. Nada foi gravado.";
 "panelRailFolded" = "Painéis recolhidos por falta de espaço";
 "panelRailMore" = "mais %1$@";
+"panelReadsSessions" = "as conversas de cada tarefa e a que tarefa uma parte pertence";
 "panelReadsSettings" = "sua aparência, sua música e algumas outras configurações";
 "panelRemoveBuilding" = "%1$@ está construindo %2$@. Remova-o quando o turno dessa tarefa terminar.";
 "panelRemoveBuildingCrew" = "Um tripulante está construindo %1$@. Remova-o quando esse turno terminar.";
@@ -4674,6 +4677,11 @@
 "settingsLocalSeatSaveFailed" = "Não foi possível salvar o ajuste do modelo local. Tente de novo.";
 "settingsMenuPaused" = "Pausada";
 "settingsModelsAutomaticChoice" = "O Infinitary escolhe um modelo para cada tarefa. Indique um modelo ou fixe os modelos que quer tentar primeiro.";
+"settingsModelsCapField" = "Crewmates por vez com %1$@";
+"settingsModelsCapLabel" = "Crewmates por vez";
+"settingsModelsCapNote" = "Quantos crewmates podem trabalhar com este modelo por vez. O trabalho que ele não pode pegar espera, dizendo isso, e começa assim que um crewmate termina. Nada que já está rodando é parado.";
+"settingsModelsCapSaveFailed" = "Não foi possível salvar quantos crewmates trabalham com este modelo. Tente de novo.";
+"settingsModelsCapUncapped" = "Sem limite";
 "settingsModelsDormantPins" = "Estes modelos fixados estavam inativos antes da atualização. O Infinitary só os tenta se você os restaurar. Para voltar a deixar o Infinitary escolher o computador do projeto, selecione Automático em Projetos → Roda em.";
 "settingsModelsHeading" = "Modelos";
 "settingsModelsNotInUse" = "sem uso";

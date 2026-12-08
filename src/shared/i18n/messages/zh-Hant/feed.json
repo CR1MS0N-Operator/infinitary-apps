@@ -88,6 +88,7 @@
   "feedFirstmateStepFiled": "{change} 合併時，依其合併卡片所列，記為大副的任務",
   "feedFirstmateStepFiledWhy": "{change} 合併時，依其合併卡片所列，記為大副的任務：{why}",
   "feedHandedToFirstmate": "已交給大副，由大副用自己的工具完成",
+  "feedIntervalReviewStarted": "應用程式已啟動對版本 {head} 的間隔審查",
   "feedMerged": "已合併",
   "feedMergesOnItsOwn": "自行合併",
   "feedModelCreditsRanOut": "這個模型需要額外用量，而它已用完 - 額外用量重新有餘裕或方案重置後會繼續",

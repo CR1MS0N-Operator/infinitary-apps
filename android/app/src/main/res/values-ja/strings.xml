@@ -1831,6 +1831,7 @@
     <string name="feedFirstmateStepFiled">%1$s のマージ時に、マージカードの記載どおり一等航海士の作業として登録</string>
     <string name="feedFirstmateStepFiledWhy">%1$s のマージ時に、マージカードの記載どおり一等航海士の作業として登録: %2$s</string>
     <string name="feedHandedToFirstmate">一等航海士に渡しました。一等航海士が自分のツールで行います</string>
+    <string name="feedIntervalReviewStarted">アプリはバージョン %1$s の中間レビューを開始しました</string>
     <string name="feedMerged">マージ済み</string>
     <string name="feedMergesOnItsOwn">自動でマージ</string>
     <string name="feedModelCreditsRanOut">このモデルには追加使用量が必要ですが、使い切っています - 追加使用量に余裕が戻るか、プランがリセットされると再開します</string>
@@ -2692,6 +2693,7 @@
     <string name="panelChangeCardSize">カードのサイズ</string>
     <string name="panelChangeCopyStop">別のコンピュータでのコピー保持をやめる</string>
     <string name="panelChangeCostLimit">タスクが追加の支出前に確認するタイミング</string>
+    <string name="panelChangeCrewCap">1つのモデルで同時に動くクルーメイトの数</string>
     <string name="panelChangeCrewGrouping">クルーのアニメーションをプロジェクトごとにまとめる</string>
     <string name="panelChangeCrewModelNames">クルーのモデル名を表示</string>
     <string name="panelChangeCrewReasoning">クルーの思考の深さ</string>
@@ -2790,6 +2792,7 @@
     <string name="panelMoveNotAsked">タスクを動かせるのは、このパネルでのあなた自身のクリックかキー操作だけです。何も書き込まれていません。</string>
     <string name="panelRailFolded">スペースが足りないためパネルを折りたたみました</string>
     <string name="panelRailMore">ほか%1$s件</string>
+    <string name="panelReadsSessions">各タスクの会話と、パートが属するタスク</string>
     <string name="panelReadsSettings">外観、音楽、その他いくつかの設定</string>
     <string name="panelRemoveBuilding">%2$s は %1$s で作成中です。そのタスクのターンが終わってから削除してください。</string>
     <string name="panelRemoveBuildingCrew">%1$s は乗組員が作成中です。そのターンが終わってから削除してください。</string>
@@ -3639,6 +3642,9 @@
     <string name="phoneWorkspaceTabs">タブ</string>
     <string name="placeAs">\u0020%1$s として</string>
     <string name="placeHere">ここで</string>
+    <plurals name="placeModelFullWait">
+        <item quantity="other">待機中: %2$s はすでに %1$s 件のクルーメイトのターンを実行中で、これがこのモデルの上限です。実行中のターンは場所を空けるために止められることはありません。既存の作業は始まった場所に残ります。</item>
+    </plurals>
     <string name="placeOn">\u0020%1$s で</string>
     <string name="placeOnOther">別のコンピューターで</string>
     <string name="placeOther">別のコンピューター</string>
@@ -5219,6 +5225,11 @@
     <string name="settingsLocalSeatSaveFailed">ローカルモデルの設定を保存できませんでした。もう一度お試しください。</string>
     <string name="settingsMenuPaused">一時停止中</string>
     <string name="settingsModelsAutomaticChoice">Infinitary はタスクごとにモデルを選びます。タスクにモデルを指定するか、先に試すモデルを固定できます。</string>
+    <string name="settingsModelsCapField">%1$s で同時に動くクルーメイト</string>
+    <string name="settingsModelsCapLabel">同時に動くクルーメイト</string>
+    <string name="settingsModelsCapNote">このモデルで同時に働けるクルーメイトの数です。引き受けられない作業はその旨を表示して待ち、クルーメイトが終わると始まります。実行中のものは停止しません。</string>
+    <string name="settingsModelsCapSaveFailed">このモデルで働くクルーメイトの数を保存できませんでした。もう一度お試しください。</string>
+    <string name="settingsModelsCapUncapped">上限なし</string>
     <string name="settingsModelsDormantPins">これらの固定はアップデート前に無効でした。復元するまで Infinitary はこれらを試しません。プロジェクトの実行先を再び Infinitary に任せるには、「プロジェクト」→「実行先」で「自動」を選択します。</string>
     <string name="settingsModelsHeading">モデル</string>
     <string name="settingsModelsNotInUse">未使用</string>

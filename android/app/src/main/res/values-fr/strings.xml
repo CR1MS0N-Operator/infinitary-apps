@@ -1957,6 +1957,7 @@
     <string name="feedFirstmateStepFiled">Enregistrée pour votre second quand %1$s a été fusionnée, comme sa carte de fusion l’indiquait</string>
     <string name="feedFirstmateStepFiledWhy">Enregistrée pour votre second quand %1$s a été fusionnée, comme sa carte de fusion l’indiquait : %2$s</string>
     <string name="feedHandedToFirstmate">Remise à votre second, qui la fait avec ses propres outils</string>
+    <string name="feedIntervalReviewStarted">L\'app a lancé une révision intermédiaire de la version %1$s</string>
     <string name="feedMerged">Fusionnée</string>
     <string name="feedMergesOnItsOwn">fusionne seul</string>
     <string name="feedModelCreditsRanOut">ce modèle a besoin d’utilisation supplémentaire, et elle est épuisée - le travail reprend dès que l’utilisation supplémentaire a de nouveau de la marge ou que le forfait se réinitialise</string>
@@ -2888,6 +2889,7 @@
     <string name="panelChangeCardSize">Taille des cartes</string>
     <string name="panelChangeCopyStop">Arrêter de garder une copie sur un autre ordinateur</string>
     <string name="panelChangeCostLimit">Quand une tâche demande avant de dépenser plus</string>
+    <string name="panelChangeCrewCap">Combien de coéquipiers travaillent avec un modèle</string>
     <string name="panelChangeCrewGrouping">Grouper l’animation de l’équipage par projet</string>
     <string name="panelChangeCrewModelNames">Afficher les noms de modèle de l’équipage</string>
     <string name="panelChangeCrewReasoning">La réflexion de l’équipage</string>
@@ -2990,6 +2992,7 @@
     <string name="panelMoveNotAsked">Seul votre propre clic ou votre propre touche dans ce panneau déplace une tâche. Rien n’a été écrit.</string>
     <string name="panelRailFolded">Panneaux repliés faute de place</string>
     <string name="panelRailMore">%1$s de plus</string>
+    <string name="panelReadsSessions">les conversations de chaque tâche et la tâche dont chaque partie dépend</string>
     <string name="panelReadsSettings">votre apparence, votre musique et quelques autres réglages</string>
     <string name="panelRemoveBuilding">%1$s est en train de construire %2$s. Retirez-le une fois le tour de cette tâche terminé.</string>
     <string name="panelRemoveBuildingCrew">Un équipier est en train de construire %1$s. Retirez-le une fois ce tour terminé.</string>
@@ -3893,6 +3896,11 @@
     <string name="phoneWorkspaceTabs">Onglets</string>
     <string name="placeAs">sous l’utilisateur %1$s</string>
     <string name="placeHere">ici</string>
+    <plurals name="placeModelFullWait">
+        <item quantity="one">En attente : %2$s fait déjà tourner %1$s tour de coéquipiers, le maximum de ce modèle, et un tour en cours n’est jamais mis en pause pour faire de la place. Le travail existant reste là où il a commencé.</item>
+        <item quantity="many">En attente : %2$s fait déjà tourner %1$s tours de coéquipiers, le maximum de ce modèle, et un tour en cours n’est jamais mis en pause pour faire de la place. Le travail existant reste là où il a commencé.</item>
+        <item quantity="other">En attente : %2$s fait déjà tourner %1$s tours de coéquipiers, le maximum de ce modèle, et un tour en cours n’est jamais mis en pause pour faire de la place. Le travail existant reste là où il a commencé.</item>
+    </plurals>
     <string name="placeOn">sur %1$s</string>
     <string name="placeOnOther">sur l’autre ordinateur</string>
     <string name="placeOther">L’autre ordinateur</string>
@@ -5581,6 +5589,11 @@
     <string name="settingsLocalSeatSaveFailed">Le réglage du modèle local n’a pas pu être enregistré. Réessayez.</string>
     <string name="settingsMenuPaused">En pause</string>
     <string name="settingsModelsAutomaticChoice">Infinitary choisit un modèle pour chaque tâche. Indiquez-en un pour la tâche ou épinglez des modèles à essayer en priorité.</string>
+    <string name="settingsModelsCapField">Coéquipiers à la fois pour %1$s</string>
+    <string name="settingsModelsCapLabel">Coéquipiers à la fois</string>
+    <string name="settingsModelsCapNote">Combien de coéquipiers peuvent travailler en même temps avec ce modèle. Le travail qu’il ne peut pas prendre attend, en le disant, et démarre dès qu’un coéquipier a fini. Rien de ce qui tourne n’est arrêté.</string>
+    <string name="settingsModelsCapSaveFailed">Impossible d’enregistrer combien de coéquipiers travaillent avec ce modèle. Réessayez.</string>
+    <string name="settingsModelsCapUncapped">Sans limite</string>
     <string name="settingsModelsDormantPins">Ces modèles épinglés étaient inactifs avant la mise à jour. Infinitary ne les essaie que si vous les rétablissez. Pour lui laisser de nouveau le choix de l’ordinateur, choisissez Automatique dans Projets → S’exécute sur.</string>
     <string name="settingsModelsHeading">Modèles</string>
     <string name="settingsModelsNotInUse">inutilisé</string>

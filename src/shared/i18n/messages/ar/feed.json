@@ -98,6 +98,7 @@
   "feedFirstmateStepFiled": "سُجّلت لنائب القبطان عند دمج {change}، كما ذكرت بطاقة الدمج",
   "feedFirstmateStepFiledWhy": "سُجّلت لنائب القبطان عند دمج {change}، كما ذكرت بطاقة الدمج: {why}",
   "feedHandedToFirstmate": "سُلّمت إلى نائب القبطان، الذي ينفّذها بأدواته الخاصة",
+  "feedIntervalReviewStarted": "بدأ التطبيق مراجعة دورية للنسخة {head}",
   "feedMerged": "دُمجت",
   "feedMergesOnItsOwn": "يدمج تلقائيًا",
   "feedModelCreditsRanOut": "يحتاج هذا النموذج إلى استخدام إضافي، وقد نفد - يستمر العمل عندما يتوفر الاستخدام الإضافي من جديد أو تتجدد الباقة",

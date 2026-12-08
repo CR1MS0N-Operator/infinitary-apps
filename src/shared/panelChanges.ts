@@ -102,6 +102,7 @@ export const PANEL_CHANGES = {
   "firstmate-model": true,
   "firstmate-account": true,
   "crew-slots": true,
+  "crew-cap": true,
   "crew-speed": true,
   "crew-reasoning": true,
   "crew-slots-reset": true,

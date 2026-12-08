@@ -2543,6 +2543,26 @@
       <string>%1$ld в работе</string>
     </dict>
   </dict>
+  <key>placeModelFullWait</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>Ожидание: %2$@ уже запускает %1$ld рабочий цикл экипажа — это максимум, и работающий цикл не прерывается, чтобы освободить место. Начатая работа остаётся на месте.</string>
+      <key>few</key>
+      <string>Ожидание: %2$@ уже запускает %1$ld рабочих цикла экипажа — это максимум, и работающий цикл не прерывается, чтобы освободить место. Начатая работа остаётся на месте.</string>
+      <key>many</key>
+      <string>Ожидание: %2$@ уже запускает %1$ld рабочих циклов экипажа — это максимум, и работающий цикл не прерывается, чтобы освободить место. Начатая работа остаётся на месте.</string>
+      <key>other</key>
+      <string>Ожидание: %2$@ уже запускает %1$ld рабочих цикла экипажа — это максимум, и работающий цикл не прерывается, чтобы освободить место. Начатая работа остаётся на месте.</string>
+    </dict>
+  </dict>
   <key>projectSummaryIdle</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>
