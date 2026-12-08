@@ -354,9 +354,13 @@ test("every outcome is sorted by its tier, corrected by the captain's words, and
     const interruptTitle = m.wakeInterruptTitle({ rule: "Urgent watch" });
     await showCard(app.page, interruptTitle);
     const shown = shownCard(app.page, interruptTitle);
-    // Its three controls: got it, quieter, and never from this automation. The
-    // footer also offers a reply, which is no choice of the card's.
-    const choices = shown.locator("[data-card-actions] [data-card-choice]");
+    // Its three controls: got it, quieter, and silence for this automation. The
+    // footer also offers a reply, which is no choice of the card's. The quiet
+    // control moves beside the field when the footer is lifted, so both
+    // places the card's buttons stand are read.
+    const choices = shown.locator(
+      ":is([data-card-actions], [data-card-lifted]) [data-card-choice]",
+    );
     await expect(choices).toHaveCount(3);
     // The footer draws the quiet group first, so the controls are never from
     // this automation, quieter, then got it: the press finds its own by name.

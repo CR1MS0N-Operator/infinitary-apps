@@ -172,7 +172,7 @@ Khi một lần chạy tự động hóa kết thúc, Infinitary sắp xếp nh�
 
 Việc sắp xếp do một mô hình quyết định nhỏ làm; bạn có thể bật nó trong **Cài đặt → Trí tuệ → Quyết định**, mục **Sắp xếp kết quả tự động hóa**.
 Khi nó tắt hoặc không thể trả lời, các kết quả chờ bản tổng hợp thay vì ngắt bạn.
-Mỗi chỉnh sửa của bạn hiệu chỉnh nó: trên thẻ ngắt, **Những kết quả như thế này có thể chờ** và **Không bao giờ ngắt từ tự động hóa này** làm dịu các kết quả sau, còn trong bản tổng hợp, đánh dấu một dòng dạy rằng những kết quả như thế lẽ ra phải ngắt.
+Mỗi chỉnh sửa của bạn hiệu chỉnh nó: trên thẻ ngắt, **Những kết quả như thế này có thể chờ** và **Yêu cầu bản tổng hợp từ tự động hóa này** làm dịu các kết quả sau, còn trong bản tổng hợp, đánh dấu một dòng dạy rằng những kết quả như thế lẽ ra phải ngắt.
 Những chỉnh sửa đó là lời mà việc sắp xếp đọc, không phải công tắc mà ứng dụng áp đặt, nên một kết quả mà việc sắp xếp cho là khẩn cấp vẫn có thể ngắt.
 Thoát trong khi việc sắp xếp đang trả lời sẽ giữ kết quả trong bản tổng hợp, và một lần chạy được khôi phục ở lần khởi động sau sẽ vào bản tổng hợp thay vì ngắt muộn.
 Tab **Lịch sử** cho thấy mỗi kết quả của lần chạy đã được sắp xếp ra sao.
