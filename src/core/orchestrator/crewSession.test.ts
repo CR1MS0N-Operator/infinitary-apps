@@ -57,9 +57,7 @@ it.each(["pi", "claude", "antigravity"] as const)(
     const session = crewmateSessionSpec(
       appPathsFor(root),
       { machineId: LOCAL_MACHINE_ID, taskId: "cap-task", cwd: root },
-      backend === "pi"
-        ? fakeBinding("test-account")
-        : { backend, accountId: "test-account" },
+      backend === "pi" ? fakeBinding("test-account") : { backend, accountId: "test-account" },
     );
     // The bound each backend reads as its own cap: Pi its counting, Claude maxTurns,
     // Antigravity its own countRequest.
