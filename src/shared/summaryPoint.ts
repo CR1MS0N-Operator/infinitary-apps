@@ -11,11 +11,13 @@ export const AUTOMATIC_SUMMARY_TOKENS = 300_000;
  * (the captain's answer on that plan); `model` leaves each model's own
  * limit.
  */
-export const SUMMARY_POINT_TOKENS = [150_000, 200_000, 300_000, 500_000] as const;
+export const SUMMARY_POINT_TOKENS = [100_000, 120_000, 150_000, 200_000, 300_000, 500_000] as const;
 
 export const summaryPointSchema = z.union([
   z.literal("automatic"),
   z.literal("model"),
+  z.literal(100_000),
+  z.literal(120_000),
   z.literal(150_000),
   z.literal(200_000),
   z.literal(300_000),

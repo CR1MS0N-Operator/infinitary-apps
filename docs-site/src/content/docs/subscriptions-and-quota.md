@@ -330,7 +330,7 @@ When a conversation grows long, your first mate and crew summarize it and carry 
 Under **Intelligence**, **Summarize long conversations at** sets where that happens.
 
 - **Automatic** summarizes at 300,000 tokens, or sooner where a model charges more past a lower point.
-- **150,000 tokens**, **200,000 tokens**, **300,000 tokens** or **500,000 tokens** summarizes at that number, or at a model's own limit when it is smaller.
+- **100,000 tokens**, **120,000 tokens**, **150,000 tokens**, **200,000 tokens**, **300,000 tokens** or **500,000 tokens** summarizes at that number, or at a model's own limit when it is smaller.
 - **Each model's limit** summarizes only near each model's own limit, which can be a million tokens.
 
 A lower number costs less; a higher one keeps more of the conversation in full.

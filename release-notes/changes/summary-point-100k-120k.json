@@ -1,0 +1,20 @@
+{
+  "entries": [
+    {
+      "id": "summary-point-100k-120k",
+      "kind": "improvement",
+      "area": "settings",
+      "title": "Summarize long conversations at 100,000 or 120,000 tokens",
+      "body": "Settings → Intelligence's summary point now offers 100,000 and 120,000 tokens beside the larger numbers, so you can have a long conversation summarized earlier and keep each message cheaper.",
+      "noPicture": "Only a select's list of numbers grows; no layout or drawing changes to photograph.",
+      "docsSite": ["subscriptions-and-quota"],
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": [
+    {
+      "id": "observation-masking",
+      "reason": "Old bulky tool results are masked only in the request sent to the model, and only when the prompt cache is cold or the prefix ends a cache block; nothing on screen changes, and the saved conversation keeps every result."
+    }
+  ]
+}

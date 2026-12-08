@@ -80,6 +80,11 @@ import {
   REQUEST_END_ENTRY,
   usageFromMessage,
 } from "./piEvents";
+import {
+  cacheIsCold,
+  PRUNE_ENTRY,
+  ToolOutputPruning,
+} from "./toolOutputPruning";
 import { createCrewmateResourceLoader } from "./piResourceLoader";
 import { observeRequests, retentionLifetimeMs, sentRetention } from "./requestObserver";
 import { piToolsOf } from "./toolSpec";
@@ -518,6 +523,11 @@ class PiRollingSession implements ModelSession {
         typedWordsBlocks(
           await convert.call(
             agent,
+            this.maskRequest(
+              isCustomApiProvider(session.model?.provider ?? "") ? pictures(messages) : messages,
+            ),
+          ),
+        );
             isCustomApiProvider(session.model?.provider ?? "") ? pictures(messages) : messages,
           ),
         );
@@ -833,6 +843,46 @@ class PiRollingSession implements ModelSession {
     queue.messages = [...ahead, message, ...rest.filter((queued) => !this.firstSteers.has(queued))];
   }
 
+  /**
+   * The request's messages with old bulky tool results stubbed, when the
+   * prompt cache makes it cheap (`toolOutputPruning`, INA2-71's plan): a
+   * cold cache, or enough freed to be worth the one re-read. Only the
+   * request changes; the saved conversation keeps every result.
+   */
+  private maskRequest(messages: AgentSession["messages"]): AgentSession["messages"] {
+    const model = this.session.model;
+    const lifetimeMs = model
+      ? retentionLifetimeMs(model, sentRetention(model, undefined))
+      : undefined;
+    const requests = sentRequests.get(this.session) ?? [];
+    const lastRequestEndedAt = requests.findLast(
+      (request) => request.endedAt !== undefined,
+    )?.endedAt;
+    const promptTokens =
+      piPrefixTokens(this.session) +
+      messages.reduce((total, message) => total + estimateTokens(message), 0);
+    this.pruner.modelUsed(model ? `${model.provider}/${model.id}` : undefined);
+    const { messages: pruned, outcome } = this.pruner.prune(messages, {
+      promptTokens,
+      // With no request yet there is no cache to lose.
+      cacheCold:
+        requests.length === 0 ||
+        cacheIsCold({ lifetimeMs, lastRequestEndedAt, now: Date.now() }),
+      running: new Set(this.executing.keys()),
+    });
+    if (outcome) {
+      try {
+        this.session.sessionManager.appendCustomEntry(PRUNE_ENTRY, outcome);
+      } catch (error) {
+        // Telemetry only: the request is still sent with its pruned results.
+        console.error("[session] could not save a tool-output prune", error);
+      }
+    }
+    return pruned as AgentSession["messages"];
+  }
+
+  private readonly pruner = new ToolOutputPruning();
+
   private takeFirstSteers(): QueuedMessage[] {
     const queue = steeringQueue(this.session.agent);
     if (!queue) return [];
@@ -972,6 +1022,7 @@ class PiRollingSession implements ModelSession {
       this.inToolBatch = false;
       this.checkStop();
     }
+    if (type === "compaction_end") this.pruner.compactedNow();
     if (this.promptOpen && type === "message_end") {
       this.noteServed(event);
       const message = (event as { message?: AssistantMessage }).message;
