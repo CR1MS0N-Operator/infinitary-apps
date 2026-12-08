@@ -487,7 +487,7 @@ export class Router {
     function whyRolePinMissed(pin: PiModelRefView): RolePinMiss {
       const key = servedModelKey(pin);
       if (leftOut.some((model) => servedModelKey(model) === key)) return "project";
-      return Boolean(without) && servedProviderOf(pin.provider) === without ? "moved" : "unserved";
+      return without && servedProviderOf(pin.provider) === without ? "moved" : "unserved";
     }
     // R0's tier is whichever slot the named model sits in; a model in no
     // slot (off, but still pinnable) leaves the engine's medium default. A
