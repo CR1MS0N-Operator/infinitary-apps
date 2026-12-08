@@ -482,6 +482,8 @@ class PiRollingSession implements ModelSession {
       instructions: { current: ServedInstructions | undefined };
       /** What a coding session opened at on its spec's model. */
       reasoning?: Reasoning;
+      /** Incremented on each prompt so the event-driven bash tool resets its per-turn background-job cap. */
+      bashTurn?: { current: number };
     },
   ) {
     if (options.stripFailed) stripFailedThinking(session.messages);
@@ -608,6 +610,7 @@ class PiRollingSession implements ModelSession {
     this.keptSteers = [];
     this.failure = undefined;
     this.modelTurns = 0;
+    if (this.options.bashTurn) this.options.bashTurn.current += 1;
     this.lastAssistant = undefined;
     this.served = [];
     this.servedPromptPending = true;
@@ -1439,6 +1442,7 @@ async function openCoding(
   await resourceLoader.reload();
 
   const runBash = deps.runBash;
+  const bashTurn = { current: 0 };
   // A fenced session has only reads confined to its working copy: none of
   // Pi's own set, and no shell.
   const customTools: ToolDefinition[] = [
@@ -1446,14 +1450,16 @@ async function openCoding(
     ...(spec.fenced ? fencedPiReadTools(spec.cwd) : []),
     ...(runBash && !spec.fenced
       ? [
-          createEventBashTool((input) =>
-            runBash({
-              ownerId: spec.owner,
-              command: input.command,
-              cwd: spec.cwd,
-              ...(input.background !== undefined ? { background: input.background } : {}),
-              ...(spec.shell ? { shell: spec.shell } : {}),
-            }),
+          createEventBashTool(
+            (input) =>
+              runBash({
+                ownerId: spec.owner,
+                command: input.command,
+                cwd: spec.cwd,
+                ...(input.background !== undefined ? { background: input.background } : {}),
+                ...(spec.shell ? { shell: spec.shell } : {}),
+              }),
+            { turn: () => bashTurn.current },
           ),
         ]
       : []),
@@ -1503,6 +1509,7 @@ async function openCoding(
     stripFailed: spec.bounds?.watched !== undefined,
     stamp: record.stamp,
     instructions: { current: undefined },
+    bashTurn,
     ...(reasoning ? { reasoning } : {}),
   });
 }
