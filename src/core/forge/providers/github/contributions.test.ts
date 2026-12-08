@@ -225,6 +225,75 @@ describe("approved fork contribution route on GitHub", () => {
     });
   });
 
+  it.each([
+    {
+      label: "same owner, exact spelling",
+      owner: "contributor",
+      source: true,
+      sourceName: "contributor/Hello-World",
+      head: "contributor:fix",
+      headRepo: "Hello-World",
+    },
+    {
+      label: "same owner, differing case in both spellings",
+      owner: "Contributor",
+      source: true,
+      sourceName: "CONTRIBUTOR/Hello-World",
+      head: "CONTRIBUTOR:fix",
+      headRepo: "Hello-World",
+    },
+    {
+      label: "same owner, base upper case and source exact",
+      owner: "CONTRIBUTOR",
+      source: true,
+      sourceName: "contributor/Hello-World",
+      head: "contributor:fix",
+      headRepo: "Hello-World",
+    },
+    {
+      label: "different owners",
+      owner: "octocat",
+      source: true,
+      sourceName: "contributor/Hello-World",
+      head: "contributor:fix",
+    },
+    {
+      label: "different owners, source upper case",
+      owner: "Octocat",
+      source: true,
+      sourceName: "CONTRIBUTOR/Hello-World",
+      head: "CONTRIBUTOR:fix",
+    },
+    { label: "no fork source", owner: "octocat", source: false, head: "fix" },
+  ])("sends head_repo only when the owners match: $label", async (row) => {
+    const { forge, response, calls } = fixture(row.source, undefined, {
+      owner: row.owner,
+      sourceName: row.sourceName,
+    });
+    response.set(`POST /repos/${row.owner}/Hello-World/pulls`, {
+      number: 15,
+      html_url: "https://example.invalid/pull/15",
+      title: "fix: correct the example",
+      body: "Contribution story",
+      head: {
+        sha: head,
+        ref: "fix",
+        repo: { full_name: row.sourceName ?? "octocat/Hello-World" },
+      },
+      base: { ref: "main" },
+    });
+    await forge.openChange({
+      branch: "fix",
+      title: "fix: correct the example",
+      body: "Contribution story",
+      base: "main",
+    });
+    const body = calls.find((call) => call.method === "POST")?.body;
+    expect(body).toMatchObject({ head: row.head, base: "main" });
+    if (row.headRepo) expect(body).toMatchObject({ head_repo: row.headRepo });
+    else expect(body).not.toHaveProperty("head_repo");
+  });
+
   it("does not confuse another fork's identically named branch with this contribution", async () => {
     const { forge, response } = fixture(true);
     const path = "/repos/octocat/Hello-World/pulls?head=contributor%3Afix&state=open&per_page=1";
