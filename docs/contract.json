@@ -55498,6 +55498,11 @@
                     ]
                   }
                 },
+                "cap": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 9007199254740991
+                },
                 "reasoningCapabilities": {
                   "type": "object",
                   "properties": {
@@ -55647,6 +55652,11 @@
                       "low"
                     ]
                   }
+                },
+                "cap": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 9007199254740991
                 },
                 "reasoningCapabilities": {
                   "type": "object",
@@ -55837,6 +55847,11 @@
                     ]
                   }
                 },
+                "cap": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 9007199254740991
+                },
                 "reasoningCapabilities": {
                   "type": "object",
                   "properties": {
@@ -55986,6 +56001,11 @@
                       "low"
                     ]
                   }
+                },
+                "cap": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 9007199254740991
                 },
                 "reasoningCapabilities": {
                   "type": "object",
@@ -56172,6 +56192,11 @@
                     ]
                   }
                 },
+                "cap": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 9007199254740991
+                },
                 "reasoningCapabilities": {
                   "type": "object",
                   "properties": {
@@ -56321,6 +56346,360 @@
                       "low"
                     ]
                   }
+                },
+                "cap": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 9007199254740991
+                },
+                "reasoningCapabilities": {
+                  "type": "object",
+                  "properties": {
+                    "levels": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "enum": [
+                          "low",
+                          "medium",
+                          "high",
+                          "xhigh",
+                          "max"
+                        ]
+                      }
+                    },
+                    "fixed": {
+                      "type": "string",
+                      "enum": [
+                        "off",
+                        "default"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "levels"
+                  ]
+                },
+                "speed": {
+                  "type": "string",
+                  "enum": [
+                    "standard",
+                    "fast",
+                    "ultrafast"
+                  ]
+                },
+                "speeds": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "enum": [
+                      "standard",
+                      "fast",
+                      "ultrafast"
+                    ]
+                  }
+                },
+                "reasoning": {
+                  "type": "object",
+                  "propertyNames": {
+                    "type": "string",
+                    "enum": [
+                      "premium",
+                      "high",
+                      "medium",
+                      "low"
+                    ]
+                  },
+                  "additionalProperties": {
+                    "type": "object",
+                    "properties": {
+                      "chosen": {
+                        "type": "string",
+                        "enum": [
+                          "low",
+                          "medium",
+                          "high",
+                          "xhigh",
+                          "max"
+                        ]
+                      },
+                      "effective": {
+                        "type": "object",
+                        "properties": {
+                          "level": {
+                            "type": "string",
+                            "enum": [
+                              "off",
+                              "minimal",
+                              "low",
+                              "medium",
+                              "high",
+                              "xhigh",
+                              "max",
+                              "default"
+                            ]
+                          },
+                          "lower": {
+                            "type": "string",
+                            "enum": [
+                              "quick",
+                              "capped"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "level"
+                        ]
+                      }
+                    }
+                  }
+                },
+                "isNew": {
+                  "type": "boolean"
+                },
+                "place": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 64
+                }
+              },
+              "required": [
+                "provider",
+                "providerLabel",
+                "id",
+                "label",
+                "slots"
+              ]
+            }
+          },
+          "usingDefaults": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "models",
+          "byName",
+          "usingDefaults"
+        ]
+      }
+    },
+    "inf:models:cap:set": {
+      "effect": "change",
+      "reach": "views",
+      "request": {
+        "type": "array",
+        "prefixItems": [
+          {
+            "type": "string"
+          },
+          {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 9007199254740991
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        ],
+        "items": false,
+        "minItems": 2,
+        "maxItems": 2
+      },
+      "response": {
+        "type": "object",
+        "properties": {
+          "models": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "provider": {
+                  "type": "string"
+                },
+                "providerLabel": {
+                  "type": "string"
+                },
+                "id": {
+                  "type": "string"
+                },
+                "label": {
+                  "type": "string"
+                },
+                "slots": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "enum": [
+                      "premium",
+                      "high",
+                      "medium",
+                      "low"
+                    ]
+                  }
+                },
+                "cap": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 9007199254740991
+                },
+                "reasoningCapabilities": {
+                  "type": "object",
+                  "properties": {
+                    "levels": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "enum": [
+                          "low",
+                          "medium",
+                          "high",
+                          "xhigh",
+                          "max"
+                        ]
+                      }
+                    },
+                    "fixed": {
+                      "type": "string",
+                      "enum": [
+                        "off",
+                        "default"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "levels"
+                  ]
+                },
+                "speed": {
+                  "type": "string",
+                  "enum": [
+                    "standard",
+                    "fast",
+                    "ultrafast"
+                  ]
+                },
+                "speeds": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "enum": [
+                      "standard",
+                      "fast",
+                      "ultrafast"
+                    ]
+                  }
+                },
+                "reasoning": {
+                  "type": "object",
+                  "propertyNames": {
+                    "type": "string",
+                    "enum": [
+                      "premium",
+                      "high",
+                      "medium",
+                      "low"
+                    ]
+                  },
+                  "additionalProperties": {
+                    "type": "object",
+                    "properties": {
+                      "chosen": {
+                        "type": "string",
+                        "enum": [
+                          "low",
+                          "medium",
+                          "high",
+                          "xhigh",
+                          "max"
+                        ]
+                      },
+                      "effective": {
+                        "type": "object",
+                        "properties": {
+                          "level": {
+                            "type": "string",
+                            "enum": [
+                              "off",
+                              "minimal",
+                              "low",
+                              "medium",
+                              "high",
+                              "xhigh",
+                              "max",
+                              "default"
+                            ]
+                          },
+                          "lower": {
+                            "type": "string",
+                            "enum": [
+                              "quick",
+                              "capped"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "level"
+                        ]
+                      }
+                    }
+                  }
+                },
+                "isNew": {
+                  "type": "boolean"
+                },
+                "place": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 64
+                }
+              },
+              "required": [
+                "provider",
+                "providerLabel",
+                "id",
+                "label",
+                "slots"
+              ]
+            }
+          },
+          "byName": {
+            "default": [],
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "provider": {
+                  "type": "string"
+                },
+                "providerLabel": {
+                  "type": "string"
+                },
+                "id": {
+                  "type": "string"
+                },
+                "label": {
+                  "type": "string"
+                },
+                "slots": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "enum": [
+                      "premium",
+                      "high",
+                      "medium",
+                      "low"
+                    ]
+                  }
+                },
+                "cap": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 9007199254740991
                 },
                 "reasoningCapabilities": {
                   "type": "object",
@@ -56525,6 +56904,11 @@
                     ]
                   }
                 },
+                "cap": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 9007199254740991
+                },
                 "reasoningCapabilities": {
                   "type": "object",
                   "properties": {
@@ -56674,6 +57058,11 @@
                       "low"
                     ]
                   }
+                },
+                "cap": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 9007199254740991
                 },
                 "reasoningCapabilities": {
                   "type": "object",
@@ -56861,6 +57250,11 @@
                     ]
                   }
                 },
+                "cap": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 9007199254740991
+                },
                 "reasoningCapabilities": {
                   "type": "object",
                   "properties": {
@@ -57010,6 +57404,11 @@
                       "low"
                     ]
                   }
+                },
+                "cap": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 9007199254740991
                 },
                 "reasoningCapabilities": {
                   "type": "object",
@@ -116237,6 +116636,7 @@
                       "firstmate-model",
                       "firstmate-account",
                       "crew-slots",
+                      "crew-cap",
                       "crew-speed",
                       "crew-reasoning",
                       "crew-slots-reset",
@@ -116923,6 +117323,7 @@
                       "firstmate-model",
                       "firstmate-account",
                       "crew-slots",
+                      "crew-cap",
                       "crew-speed",
                       "crew-reasoning",
                       "crew-slots-reset",
@@ -144912,6 +145313,7 @@
                       "firstmate-model",
                       "firstmate-account",
                       "crew-slots",
+                      "crew-cap",
                       "crew-speed",
                       "crew-reasoning",
                       "crew-slots-reset",
@@ -145598,6 +146000,7 @@
                       "firstmate-model",
                       "firstmate-account",
                       "crew-slots",
+                      "crew-cap",
                       "crew-speed",
                       "crew-reasoning",
                       "crew-slots-reset",

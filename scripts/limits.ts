@@ -732,6 +732,11 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
     NOTE_LINE_POINTS_MAX: physical("a longer line is thinned evenly as it is drawn; its start and end are kept"),
     NOTE_PLACE_LINES_MAX: physical("refused as an invalid note; the window writes one line to a note"),
   },
+  "src/shared/modelSlots.ts": {
+    MODEL_CAP_MIN: record(
+      "a cap below one would start nothing, which taking the model out of every level already does; refused in words, and the model stays uncapped until a cap of one or more is saved",
+    ),
+  },
   "src/shared/cards.ts": {
     CARD_CHANGE_MARKS_MAX: physical("past it new parts are counted in the line, not drawn as bars"),
     CARD_MAX_ANSWERS: physical("none yet: the reading is dropped; a click sends an older one or none"),

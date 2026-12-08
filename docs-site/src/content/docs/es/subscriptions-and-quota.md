@@ -18,6 +18,8 @@ source:
     "7018e53e6dc805ec"
   "#choose-which-account-does-what":
     "8049cabb52c45143"
+  "#a-model-at-its-cap":
+    "c34c0cdf04cae483"
   "#new-models":
     "b1f2cf4c64080fe7"
   "#when-an-allowance-runs-out":
@@ -194,6 +196,21 @@ Cuando ninguna cuenta puede ejecutar un proyecto, su trabajo espera, y una líne
 
 Cuando tienes dos o más cuentas del proveedor que usa tu primer oficial, Configuración te deja elegir en cuál responde tu primer oficial.
 Una etiqueta **primer oficial** marca esa cuenta.
+
+## Un modelo en su tope {#a-model-at-its-cap}
+
+Puedes pedirle a Infinitary que solo unos cuantos compañeros trabajen a la vez con un modelo, por muchas cuentas o niveles de inteligencia que lo ofrezcan.
+Así un modelo muy usado no se lleva todo el trabajo en cuanto su proveedor se ralentiza o su asignación se agota, y el resto de tu tripulación sigue trabajando.
+El número pertenece al modelo: lo comparten todas las cuentas que lo ofrecen.
+
+Ajusta el número en **Modelos**, en el panel del modelo, bajo **Compañeros a la vez**, o en la fila del modelo dentro de una API personalizada.
+Deja el campo vacío para no poner límite, que es con lo que empieza cada modelo; uno o más, sin máximo.
+Pulsa Intro o sal del campo para guardarlo, y el mismo número aparece entonces en los dos sitios.
+
+Cuando el modelo ya hace trabajar a tantos compañeros, el trabajo nuevo espera en vez de empezar.
+La tarea dice por qué con palabras: que el modelo ya está ejecutando tantos turnos de compañeros, el máximo de este modelo.
+Nada de lo que ya está en marcha se pausa ni se detiene para hacer sitio.
+En cuanto termina uno de esos turnos, la tarea en espera empieza sola, así que un modelo ocupado nunca frena tu otro trabajo.
 
 ## Modelos nuevos {#new-models}
 

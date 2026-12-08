@@ -2,7 +2,12 @@ import { z } from "zod";
 import { crewSpeedSchema } from "../crewSpeed";
 import { localOrchestratorSettingSchema, localOrchestratorViewSchema } from "../localOrchestrator";
 import { modelCheckSchema } from "../modelCheck";
-import { modelSlotsViewSchema, reasoningChoiceSchema, slotSchema } from "../modelSlots";
+import {
+  modelCapSchema,
+  modelSlotsViewSchema,
+  reasoningChoiceSchema,
+  slotSchema,
+} from "../modelSlots";
 import {
   modelsCatalogViewSchema,
   piModelRefViewSchema,
@@ -137,6 +142,14 @@ export const modelChannels = {
     surface: "core",
     reach: "views",
     request: z.tuple([z.string(), crewSpeedSchema]),
+    response: modelSlotsViewSchema,
+  },
+  // How many crewmate turns one offering runs at once; null clears its cap.
+  "inf:models:cap:set": {
+    effect: "change",
+    surface: "core",
+    reach: "views",
+    request: z.tuple([z.string(), modelCapSchema.nullable()]),
     response: modelSlotsViewSchema,
   },
   "inf:models:reasoning:set": {

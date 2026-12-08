@@ -76,6 +76,7 @@ export function ModelsSection({
   onSetSlotMembership,
   onSetReasoning,
   onSetSpeed,
+  onSetCap,
   onResetSlots,
   onSetDecisions,
   onSetDecisionKey,
@@ -100,6 +101,8 @@ export function ModelsSection({
    */
   onSetSlotMembership: (key: string, slot: Slot, on: boolean) => Promise<boolean>;
   onSetSpeed?: (key: string, speed: CrewSpeed) => Promise<boolean>;
+  /** How many crewmate turns this model runs at once; null clears its cap. */
+  onSetCap?: (key: string, cap: number | null) => Promise<boolean>;
   onSetReasoning?: (key: string, slot: Slot, value: ReasoningChoice | null) => Promise<boolean>;
   onResetSlots: () => void;
   /** The row, never a key. */
@@ -241,6 +244,7 @@ export function ModelsSection({
             onSetSlotMembership={onSetSlotMembership}
             onSetReasoning={onSetReasoning}
             onSetSpeed={onSetSpeed}
+            onSetCap={onSetCap}
           />
           {decisions && slots && (
             <DecisionsGroup

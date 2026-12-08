@@ -3123,6 +3123,30 @@
       <string>%1$ld قيد العمل</string>
     </dict>
   </dict>
+  <key>placeModelFullWait</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>zero</key>
+      <string>في الانتظار: %2$@ لا يشغّل أي دور للرفاق الآن، وهو الحد الأقصى لهذا النموذج، ولا يُوقف دور جارٍ أبدًا لإخلاء مكان. يبقى العمل الحالي حيث بدأ.</string>
+      <key>one</key>
+      <string>في الانتظار: %2$@ يشغّل بالفعل دورًا واحدًا للرفاق، وهو الحد الأقصى لهذا النموذج، ولا يُوقف دور جارٍ أبدًا لإخلاء مكان. يبقى العمل الحالي حيث بدأ.</string>
+      <key>two</key>
+      <string>في الانتظار: %2$@ يشغّل بالفعل دورين للرفاق، وهو الحد الأقصى لهذا النموذج، ولا يُوقف دور جارٍ أبدًا لإخلاء مكان. يبقى العمل الحالي حيث بدأ.</string>
+      <key>few</key>
+      <string>في الانتظار: %2$@ يشغّل بالفعل %1$ld أدوار للرفاق، وهو الحد الأقصى لهذا النموذج، ولا يُوقف دور جارٍ أبدًا لإخلاء مكان. يبقى العمل الحالي حيث بدأ.</string>
+      <key>many</key>
+      <string>في الانتظار: %2$@ يشغّل بالفعل %1$ld دورًا للرفاق، وهو الحد الأقصى لهذا النموذج، ولا يُوقف دور جارٍ أبدًا لإخلاء مكان. يبقى العمل الحالي حيث بدأ.</string>
+      <key>other</key>
+      <string>في الانتظار: %2$@ يشغّل بالفعل %1$ld دور للرفاق، وهو الحد الأقصى لهذا النموذج، ولا يُوقف دور جارٍ أبدًا لإخلاء مكان. يبقى العمل الحالي حيث بدأ.</string>
+    </dict>
+  </dict>
   <key>projectsContributionBuildLocally</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>

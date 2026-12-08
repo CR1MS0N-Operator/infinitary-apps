@@ -17,6 +17,7 @@
   "panelChangeCardSize": "Tamaño de las tarjetas",
   "panelChangeCopyStop": "Dejar de guardar una copia en otra computadora",
   "panelChangeCostLimit": "Cuándo una tarea pregunta antes de gastar más",
+  "panelChangeCrewCap": "Cuántos compañeros trabajan con un modelo",
   "panelChangeCrewGrouping": "Agrupar la animación de la tripulación por proyecto",
   "panelChangeCrewModelNames": "Mostrar los nombres de modelo de la tripulación",
   "panelChangeCrewReasoning": "Cuánto piensa la tripulación",

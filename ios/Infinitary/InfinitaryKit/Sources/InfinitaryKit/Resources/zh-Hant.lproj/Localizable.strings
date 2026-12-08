@@ -2337,6 +2337,7 @@
 "panelChangeCardSize" = "卡片大小";
 "panelChangeCopyStop" = "停止在另一台電腦上保留副本";
 "panelChangeCostLimit" = "任務何時在多花之前詢問";
+"panelChangeCrewCap" = "同時透過一個模型工作的隊友數";
 "panelChangeCrewGrouping" = "按專案分組船員動畫";
 "panelChangeCrewModelNames" = "顯示船員的模型名稱";
 "panelChangeCrewReasoning" = "船員的思考深度";
@@ -4537,6 +4538,11 @@
 "settingsLocalSeatSaveFailed" = "無法儲存本機模型設定。請再試一次。";
 "settingsMenuPaused" = "已暫停";
 "settingsModelsAutomaticChoice" = "Infinitary 會為每項任務選擇模型。你也可以為任務指定模型，或釘選想優先嘗試的模型。";
+"settingsModelsCapField" = "%1$@ 同時工作的隊友";
+"settingsModelsCapLabel" = "同時工作的隊友";
+"settingsModelsCapNote" = "有多少隊友可以同時透過這個模型工作，它無法接手的工作會等待並說明原因，隊友一完成就會開始。已經在執行的工作不會被停止。";
+"settingsModelsCapSaveFailed" = "無法儲存有多少隊友透過這個模型工作。請再試一次。";
+"settingsModelsCapUncapped" = "不限";
 "settingsModelsDormantPins" = "這些釘選的模型在更新前未啟用。除非你還原，Infinitary 不會嘗試它們。若要讓 Infinitary 再次選擇專案在哪台電腦執行，請在「專案 → 執行於」中選擇「自動」。";
 "settingsModelsHeading" = "模型";
 "settingsModelsNotInUse" = "未使用";

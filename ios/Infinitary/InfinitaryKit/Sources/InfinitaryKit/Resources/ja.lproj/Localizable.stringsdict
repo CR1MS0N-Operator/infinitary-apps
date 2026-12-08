@@ -1823,6 +1823,20 @@
       <string>%1$ld件作業中</string>
     </dict>
   </dict>
+  <key>placeModelFullWait</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>other</key>
+      <string>待機中: %2$@ はすでに %1$ld 件のクルーメイトのターンを実行中で、これがこのモデルの上限です。実行中のターンは場所を空けるために止められることはありません。既存の作業は始まった場所に残ります。</string>
+    </dict>
+  </dict>
   <key>projectsContributionBuildLocally</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>

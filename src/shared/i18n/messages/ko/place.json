@@ -1,6 +1,10 @@
 {
   "placeAs": "{user}(으)로",
   "placeHere": "여기에서",
+  "placeModelFullWait": {
+    "plural": "count",
+    "other": "대기 중: {model}이(가) 이미 크루메이트 턴 {count}개를 실행하고 있고, 이것이 이 모델의 최대치예요. 실행 중인 턴은 자리를 만들기 위해 멈추지 않아요. 기존 작업은 시작한 곳에 그대로 있어요."
+  },
   "placeOn": "{computer}에서",
   "placeOnOther": "다른 컴퓨터에서",
   "placeOther": "다른 컴퓨터",

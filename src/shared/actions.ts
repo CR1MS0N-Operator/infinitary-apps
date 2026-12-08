@@ -50,7 +50,7 @@ import {
   type KnowledgeDirections,
   knowledgeDirectionChangeSchema,
 } from "./knowledge";
-import { reasoningChoiceSchema, slotSchema } from "./modelSlots";
+import { modelCapSchema, reasoningChoiceSchema, slotSchema } from "./modelSlots";
 import { panelLines } from "./panelActions";
 import { AUTOMATIC_COMPUTER } from "./placement";
 import type { Appearance, Layout } from "./preferences";
@@ -1330,6 +1330,24 @@ const actionLines = {
     toRequest: (v) => [v.key, v.speed],
     readValue: (c) => ({ slots: c }),
     done: (v) => `${v.key}: ${SPEED_NAMES[crewSpeedSchema.parse(v.speed)]}`,
+  },
+  "crew-cap": {
+    area: "intelligence",
+    tier: "asked",
+    change: "inf:models:cap:set",
+    current: "inf:models:slots",
+    value: z.strictObject({
+      key: z.string().regex(/^[^/]+\/.+$/),
+      cap: modelCapSchema.nullable(),
+    }),
+    // i18n-exempt: served to the first mate, a model, never shown
+    line: "Cap how many crewmate turns one provider/model offering runs at once, so work that model cannot take waits in words instead of starting; null clears the cap.",
+    // i18n-exempt: served to the first mate, a model, never shown
+    toRequest: (v) => [v.key, v.cap],
+    // i18n-exempt: served to the first mate, a model, never shown
+    readValue: (c) => ({ slots: c }),
+    // i18n-exempt: served to the first mate, a model, never shown
+    done: (v) => `${v.key}: ${v.cap === null ? "no cap" : `${String(v.cap)} at once`}`,
   },
   "crew-reasoning": {
     area: "intelligence",

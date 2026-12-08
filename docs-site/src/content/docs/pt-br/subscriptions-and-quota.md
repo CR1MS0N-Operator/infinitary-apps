@@ -18,6 +18,8 @@ source:
     "7018e53e6dc805ec"
   "#choose-which-account-does-what":
     "8049cabb52c45143"
+  "#a-model-at-its-cap":
+    "c34c0cdf04cae483"
   "#new-models":
     "b1f2cf4c64080fe7"
   "#when-an-allowance-runs-out":
@@ -194,6 +196,21 @@ Quando nenhuma conta pode rodar um projeto, o trabalho dele espera, e uma linha 
 
 Quando você tem duas ou mais contas do provedor que seu imediato usa, os Ajustes deixam você escolher em qual delas seu imediato responde.
 Uma etiqueta **imediato** marca essa conta.
+
+## Um modelo no seu limite {#a-model-at-its-cap}
+
+Você pode pedir ao Infinitary que só alguns crewmates trabalhem por vez com um modelo, por mais contas ou níveis de inteligência que o ofereçam.
+Assim um modelo muito usado não pega todo o trabalho quando o provedor fica lento ou a sua cota acaba, e o resto da sua tripulação continua trabalhando.
+O número é do próprio modelo: é compartilhado por todas as contas que o oferecem.
+
+Defina em **Modelos**, no painel do modelo, em **Crewmates por vez**, ou na linha do modelo dentro de uma API personalizada.
+Deixe o campo vazio para nenhum limite, que é como todo modelo começa; um ou mais, sem máximo.
+Pressione Enter ou saia do campo para salvar, e o mesmo número aparece então nos dois lugares.
+
+Quando o modelo já roda essa quantidade de crewmates, o trabalho novo espera em vez de começar.
+A tarefa diz por quê em palavras: que o modelo já está rodando essa quantidade de turnos de crewmates, o máximo deste modelo.
+Nada do que já está rodando é pausado ou parado para abrir espaço.
+Assim que um desses turnos termina, a tarefa que esperava começa sozinha, então um modelo ocupado nunca segura o seu outro trabalho.
 
 ## Modelos novos {#new-models}
 

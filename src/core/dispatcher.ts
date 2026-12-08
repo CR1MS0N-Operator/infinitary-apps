@@ -1273,6 +1273,12 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
       return services.slots.view();
     },
 
+    "inf:models:cap:set": (key, cap) => {
+      services.slots.setCap(key, cap);
+      emit("inf:models:changed", { ok: true });
+      return services.slots.view();
+    },
+
     "inf:models:reasoning:set": (key, slot, level) => {
       services.slots.setReasoning(key, slot, level);
       emit("inf:models:changed", { ok: true });

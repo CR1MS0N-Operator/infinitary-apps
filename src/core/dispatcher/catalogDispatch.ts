@@ -561,6 +561,17 @@ export function createCatalogDispatch({
           actor,
         );
         services.corrections?.cases.saved(direction.id);
+      } else if (name === "crew-cap") {
+        const old = before.get(name) as InvokeResponse<"inf:models:slots">;
+        const prior = [...old.models, ...old.byName].find(
+          (model) => `${model.provider}/${model.id}` === args[0],
+        );
+        // i18n-exempt: the line reads a number or an absence, drawn by Activity's own words
+        trail(name, { key: args[0], cap: args[1] }, actor, {
+          target: String(args[0]),
+          from: prior?.cap,
+          to: args[1],
+        });
       } else if (name === "crew-reasoning") {
         trail(name, { key: args[0], slot: args[1], level: args[2] }, actor);
       } else if (name === "crew-slots-reset") {

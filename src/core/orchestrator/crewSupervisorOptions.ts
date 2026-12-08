@@ -856,6 +856,11 @@ export type CrewSupervisorOptions = {
   prefillCard?: (cardId: string, lifecycle: string | undefined, answers: CardAnswer[]) => void;
   presentationChanged?: () => void;
   crewSpeed?: (model: { provider: string; id: string }) => import("@shared/crewSpeed").CrewSpeed;
+  /**
+   * How many crewmate turns one offering may run at once (`ModelSlots.cap`);
+   * absent means uncapped, as an install with no cap reads it.
+   */
+  modelCap?: (model: { provider: string; id: string }) => number | undefined;
   /** A model by the name Settings → Models gives it (`ModelSlots.nameOf`); its id when absent. */
   modelName?: (model: { provider: string; id: string }) => string;
   /** One card's thread, whole, after any message lands on it (phase 1). */
