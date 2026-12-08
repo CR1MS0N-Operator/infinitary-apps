@@ -66603,6 +66603,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `작업이 제공자에서 옮겨졌어요`;
       case "pt-BR":
         return `a tarefa saiu do provedor dele`;
+      case "ru":
+        return `задача перешла к другому провайдеру`;
       case "vi":
         return `tác vụ đã rời khỏi nhà cung cấp của nó`;
       case "zh-Hans":
@@ -66632,6 +66634,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `이 작업의 프로젝트가 허용하지 않을 수 있어요`;
       case "pt-BR":
         return `o projeto desta tarefa pode não permiti-lo`;
+      case "ru":
+        return `проект этой задачи не может его использовать`;
       case "vi":
         return `dự án của tác vụ này có thể không cho phép dùng nó`;
       case "zh-Hans":
@@ -66661,6 +66665,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `어떤 로그인도 제공하지 않아요`;
       case "pt-BR":
         return `nenhuma sessão iniciada o oferece`;
+      case "ru":
+        return `ни один вход не его обслуживает`;
       case "vi":
         return `không có phiên đăng nhập nào cung cấp nó`;
       case "zh-Hans":
@@ -66691,6 +66697,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `고정한 계획 모델이 이 작업을 맡을 수 없었어요: ${why}`;
       case "pt-BR":
         return `O modelo de plano que você fixou não pôde assumi-la: ${why}`;
+      case "ru":
+        return `Закреплённая вами модель для планов не смогла взять эту работу: ${why}`;
       case "vi":
         return `Mô hình lập kế hoạch bạn đã ghim không nhận được tác vụ này: ${why}`;
       case "zh-Hans":
@@ -66780,6 +66788,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `고정한 검토 모델이 이 작업을 맡을 수 없었어요: ${why}`;
       case "pt-BR":
         return `O modelo de revisão que você fixou não pôde assumi-la: ${why}`;
+      case "ru":
+        return `Закреплённая вами модель для проверок не смогла взять эту работу: ${why}`;
       case "vi":
         return `Mô hình rà soát bạn đã ghim không nhận được tác vụ này: ${why}`;
       case "zh-Hans":
@@ -127187,6 +127197,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `그 모델을 고정할 수 없었어요. 다시 시도해 주세요.`;
       case "pt-BR":
         return `Não foi possível fixar esse modelo. Tente de novo.`;
+      case "ru":
+        return `Не удалось закрепить эту модель. Попробуйте ещё раз.`;
       case "vi":
         return `Không thể ghim mô hình đó. Vui lòng thử lại.`;
       case "zh-Hans":
@@ -127216,6 +127228,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `그 모델을 고정할 수 없었어요: `;
       case "pt-BR":
         return `Não foi possível fixar esse modelo: `;
+      case "ru":
+        return `Не удалось закрепить эту модель: `;
       case "vi":
         return `Không thể ghim mô hình đó: `;
       case "zh-Hans":
@@ -127246,6 +127260,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `${model} — 여기서 어떤 로그인도 제공하지 않아요`;
       case "pt-BR":
         return `${model} — nenhum login aqui fornece`;
+      case "ru":
+        return `${model} — ни один вход здесь не его обслуживает`;
       case "vi":
         return `${model} — không có đăng nhập nào ở đây cung cấp`;
       case "zh-Hans":
@@ -127275,6 +127291,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `계획 모델`;
       case "pt-BR":
         return `Modelo de plano`;
+      case "ru":
+        return `Модель для планов`;
       case "vi":
         return `Mô hình lập kế hoạch`;
       case "zh-Hans":
@@ -127304,6 +127322,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `일등항해사가 계획으로 분류한 작업을 계획하는 모델이에요. 자동이 대신 골라요.`;
       case "pt-BR":
         return `O modelo que planeja uma tarefa que seu imediato classifica como plano. Automático escolhe por você.`;
+      case "ru":
+        return `Модель, которая планирует задачу, когда первый помощник считает её планом. «Авто» выбирает за вас.`;
       case "vi":
         return `Mô hình lập kế hoạch cho tác vụ mà thuyền phó xếp vào loại kế hoạch. Tự động chọn giúp bạn.`;
       case "zh-Hans":
@@ -127333,6 +127353,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `검토 모델`;
       case "pt-BR":
         return `Modelo de revisão`;
+      case "ru":
+        return `Модель для проверок`;
       case "vi":
         return `Mô hình rà soát`;
       case "zh-Hans":
@@ -127362,6 +127384,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `검토가 실행될 때 작업을 검토하는 모델이에요. 자동이 대신 골라요. 여기서 어떤 로그인도 제공하지 않는 고정한 모델은 건너뛰어요.`;
       case "pt-BR":
         return `O modelo que revisa seu trabalho quando uma revisão roda. Automático escolhe por você; um modelo fixado que nenhum login aqui fornece é ignorado.`;
+      case "ru":
+        return `Модель, которая проверяет вашу работу, когда запускается проверка. «Авто» выбирает за вас; закреплённую модель, которую не обслуживает ни один вход, пропускают.`;
       case "vi":
         return `Mô hình rà soát công việc của bạn khi có một lần rà soát. Tự động chọn giúp bạn; một mô hình đã ghim mà không có đăng nhập nào ở đây cung cấp sẽ bị bỏ qua.`;
       case "zh-Hans":
