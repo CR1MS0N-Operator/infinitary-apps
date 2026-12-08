@@ -17,6 +17,7 @@
   "panelChangeCardSize": "Kích thước thẻ",
   "panelChangeCopyStop": "Ngừng giữ bản sao trên máy tính khác",
   "panelChangeCostLimit": "Khi nào tác vụ hỏi trước khi chi thêm",
+  "panelChangeCrewCap": "Bao nhiêu trợ thủ làm việc qua một mô hình",
   "panelChangeCrewGrouping": "Nhóm hoạt ảnh thủy thủ đoàn theo dự án",
   "panelChangeCrewModelNames": "Hiện tên mô hình của thủy thủ đoàn",
   "panelChangeCrewReasoning": "Mức suy luận của thủy thủ đoàn",

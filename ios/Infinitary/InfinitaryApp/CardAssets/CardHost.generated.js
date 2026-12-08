@@ -66603,8 +66603,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `작업이 제공자에서 옮겨졌어요`;
       case "pt-BR":
         return `a tarefa saiu do provedor dele`;
-      case "ru":
-        return `задача перешла к другому провайдеру`;
       case "vi":
         return `tác vụ đã rời khỏi nhà cung cấp của nó`;
       case "zh-Hans":
@@ -66634,8 +66632,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `이 작업의 프로젝트가 허용하지 않을 수 있어요`;
       case "pt-BR":
         return `o projeto desta tarefa pode não permiti-lo`;
-      case "ru":
-        return `проект этой задачи не может его использовать`;
       case "vi":
         return `dự án của tác vụ này có thể không cho phép dùng nó`;
       case "zh-Hans":
@@ -66665,8 +66661,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `어떤 로그인도 제공하지 않아요`;
       case "pt-BR":
         return `nenhuma sessão iniciada o oferece`;
-      case "ru":
-        return `ни один вход не его обслуживает`;
       case "vi":
         return `không có phiên đăng nhập nào cung cấp nó`;
       case "zh-Hans":
@@ -66697,8 +66691,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `고정한 계획 모델이 이 작업을 맡을 수 없었어요: ${why}`;
       case "pt-BR":
         return `O modelo de plano que você fixou não pôde assumi-la: ${why}`;
-      case "ru":
-        return `Закреплённая вами модель для планов не смогла взять эту работу: ${why}`;
       case "vi":
         return `Mô hình lập kế hoạch bạn đã ghim không nhận được tác vụ này: ${why}`;
       case "zh-Hans":
@@ -66788,8 +66780,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `고정한 검토 모델이 이 작업을 맡을 수 없었어요: ${why}`;
       case "pt-BR":
         return `O modelo de revisão que você fixou não pôde assumi-la: ${why}`;
-      case "ru":
-        return `Закреплённая вами модель для проверок не смогла взять эту работу: ${why}`;
       case "vi":
         return `Mô hình rà soát bạn đã ghim không nhận được tác vụ này: ${why}`;
       case "zh-Hans":
@@ -67430,6 +67420,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `한 모델로 동시에 작업하는 크루메이트 수`;
       case "pt-BR":
         return `Quantos crewmates trabalham com um modelo`;
+      case "vi":
+        return `Bao nhiêu trợ thủ làm việc qua một mô hình`;
       case "zh-Hans":
         return `同时通过一个模型工作的队友数`;
       case "zh-Hant":
@@ -71831,6 +71823,13 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
             return `Aguardando: ${model} já está rodando ${count} turnos de crewmates, o máximo deste modelo, e um turno em andamento nunca é pausado para abrir espaço. O trabalho existente fica onde começou.`;
           default:
             return `Aguardando: ${model} já está rodando ${count} turnos de crewmates, o máximo deste modelo, e um turno em andamento nunca é pausado para abrir espaço. O trabalho existente fica onde começou.`;
+        }
+      case "vi":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `Đang chờ: ${model} đang chạy ${count} lượt trợ thủ, mức tối đa cùng lúc, và một lượt đang chạy không bao giờ bị tạm dừng để nhường chỗ. Việc đã có vẫn ở nơi nó bắt đầu.`;
+          default:
+            return `Đang chờ: ${model} đang chạy ${count} lượt trợ thủ, mức tối đa cùng lúc, và một lượt đang chạy không bao giờ bị tạm dừng để nhường chỗ. Việc đã có vẫn ở nơi nó bắt đầu.`;
         }
       case "zh-Hans":
         switch (pluralCategory(input2.count)) {
@@ -117180,6 +117179,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `${model} 동시 크루메이트`;
       case "pt-BR":
         return `Crewmates por vez com ${model}`;
+      case "vi":
+        return `Số trợ thủ cùng lúc cho ${model}`;
       case "zh-Hans":
         return `${model} 同时工作的队友`;
       case "zh-Hant":
@@ -117207,6 +117208,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `동시 크루메이트`;
       case "pt-BR":
         return `Crewmates por vez`;
+      case "vi":
+        return `Số trợ thủ cùng lúc`;
       case "zh-Hans":
         return `同时工作的队友`;
       case "zh-Hant":
@@ -117234,6 +117237,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `이 모델로 동시에 작업할 수 있는 크루메이트 수이며, 받을 수 없는 작업은 그렇게 표시하며 기다리고, 크루메이트가 끝나면 시작해요. 실행 중인 작업은 멈추지 않아요.`;
       case "pt-BR":
         return `Quantos crewmates podem trabalhar com este modelo por vez. O trabalho que ele não pode pegar espera, dizendo isso, e começa assim que um crewmate termina. Nada que já está rodando é parado.`;
+      case "vi":
+        return `Bao nhiêu trợ thủ có thể làm việc qua mô hình này cùng lúc. Việc nó không nhận được sẽ chờ, có báo như vậy, và bắt đầu khi một trợ thủ xong. Không có gì đang chạy bị dừng.`;
       case "zh-Hans":
         return `有多少队友可以同时通过这个模型工作，它无法接手的工作会等待并说明原因，队友一完成就会开始。已经在运行的工作不会被停止。`;
       case "zh-Hant":
@@ -117261,6 +117266,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `이 모델로 작업하는 크루메이트 수를 저장할 수 없었어요. 다시 시도하세요.`;
       case "pt-BR":
         return `Não foi possível salvar quantos crewmates trabalham com este modelo. Tente de novo.`;
+      case "vi":
+        return `Không lưu được số trợ thủ làm việc qua mô hình này. Vui lòng thử lại.`;
       case "zh-Hans":
         return `无法保存有多少队友通过这个模型工作。请重试。`;
       case "zh-Hant":
@@ -117288,6 +117295,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `제한 없음`;
       case "pt-BR":
         return `Sem limite`;
+      case "vi":
+        return `Không giới hạn`;
       case "zh-Hans":
         return `不限`;
       case "zh-Hant":
@@ -127197,8 +127206,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `그 모델을 고정할 수 없었어요. 다시 시도해 주세요.`;
       case "pt-BR":
         return `Não foi possível fixar esse modelo. Tente de novo.`;
-      case "ru":
-        return `Не удалось закрепить эту модель. Попробуйте ещё раз.`;
       case "vi":
         return `Không thể ghim mô hình đó. Vui lòng thử lại.`;
       case "zh-Hans":
@@ -127228,8 +127235,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `그 모델을 고정할 수 없었어요: `;
       case "pt-BR":
         return `Não foi possível fixar esse modelo: `;
-      case "ru":
-        return `Не удалось закрепить эту модель: `;
       case "vi":
         return `Không thể ghim mô hình đó: `;
       case "zh-Hans":
@@ -127260,8 +127265,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `${model} — 여기서 어떤 로그인도 제공하지 않아요`;
       case "pt-BR":
         return `${model} — nenhum login aqui fornece`;
-      case "ru":
-        return `${model} — ни один вход здесь не его обслуживает`;
       case "vi":
         return `${model} — không có đăng nhập nào ở đây cung cấp`;
       case "zh-Hans":
@@ -127291,8 +127294,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `계획 모델`;
       case "pt-BR":
         return `Modelo de plano`;
-      case "ru":
-        return `Модель для планов`;
       case "vi":
         return `Mô hình lập kế hoạch`;
       case "zh-Hans":
@@ -127322,8 +127323,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `일등항해사가 계획으로 분류한 작업을 계획하는 모델이에요. 자동이 대신 골라요.`;
       case "pt-BR":
         return `O modelo que planeja uma tarefa que seu imediato classifica como plano. Automático escolhe por você.`;
-      case "ru":
-        return `Модель, которая планирует задачу, когда первый помощник считает её планом. «Авто» выбирает за вас.`;
       case "vi":
         return `Mô hình lập kế hoạch cho tác vụ mà thuyền phó xếp vào loại kế hoạch. Tự động chọn giúp bạn.`;
       case "zh-Hans":
@@ -127353,8 +127352,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `검토 모델`;
       case "pt-BR":
         return `Modelo de revisão`;
-      case "ru":
-        return `Модель для проверок`;
       case "vi":
         return `Mô hình rà soát`;
       case "zh-Hans":
@@ -127384,8 +127381,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `검토가 실행될 때 작업을 검토하는 모델이에요. 자동이 대신 골라요. 여기서 어떤 로그인도 제공하지 않는 고정한 모델은 건너뛰어요.`;
       case "pt-BR":
         return `O modelo que revisa seu trabalho quando uma revisão roda. Automático escolhe por você; um modelo fixado que nenhum login aqui fornece é ignorado.`;
-      case "ru":
-        return `Модель, которая проверяет вашу работу, когда запускается проверка. «Авто» выбирает за вас; закреплённую модель, которую не обслуживает ни один вход, пропускают.`;
       case "vi":
         return `Mô hình rà soát công việc của bạn khi có một lần rà soát. Tự động chọn giúp bạn; một mô hình đã ghim mà không có đăng nhập nào ở đây cung cấp sẽ bị bỏ qua.`;
       case "zh-Hans":
