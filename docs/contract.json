@@ -105159,6 +105159,14 @@
               },
               {
                 "type": "number",
+                "const": 100000
+              },
+              {
+                "type": "number",
+                "const": 120000
+              },
+              {
+                "type": "number",
                 "const": 150000
               },
               {
@@ -105223,6 +105231,14 @@
               },
               {
                 "type": "number",
+                "const": 100000
+              },
+              {
+                "type": "number",
+                "const": 120000
+              },
+              {
+                "type": "number",
                 "const": 150000
               },
               {
@@ -105256,6 +105272,14 @@
               {
                 "type": "string",
                 "const": "model"
+              },
+              {
+                "type": "number",
+                "const": 100000
+              },
+              {
+                "type": "number",
+                "const": 120000
               },
               {
                 "type": "number",

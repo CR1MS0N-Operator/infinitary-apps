@@ -1,3 +1,4 @@
+import type { SummaryPoint } from "../summaryPoint";
 import type {
   PanelKnowledgeCollections,
   PanelKnowledgeConcepts,
@@ -666,7 +667,7 @@ export type PanelSettingValues = {
   notifications: { enabled: boolean };
   /** The app's per-task cost limit, in estimated US dollars, or none. */
   "cost-limit": { limit: { usd: number } | { none: true } };
-  "summary-point": { point: "automatic" | "model" | 150000 | 200000 | 300000 | 500000 };
+  "summary-point": { point: SummaryPoint };
   "personal-resources": { enabled: boolean };
   /** Whether the captain's own panels are on. */
   "panels-switch": { enabled: boolean };

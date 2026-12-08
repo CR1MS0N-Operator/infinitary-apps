@@ -80,13 +80,9 @@ import {
   REQUEST_END_ENTRY,
   usageFromMessage,
 } from "./piEvents";
-import {
-  cacheIsCold,
-  PRUNE_ENTRY,
-  ToolOutputPruning,
-} from "./toolOutputPruning";
 import { createCrewmateResourceLoader } from "./piResourceLoader";
 import { observeRequests, retentionLifetimeMs, sentRetention } from "./requestObserver";
+import { cacheIsCold, PRUNE_ENTRY, ToolOutputPruning } from "./toolOutputPruning";
 import { piToolsOf } from "./toolSpec";
 import type { ModelRuntime } from "./types";
 import { answerUnansweredCalls } from "./unansweredCalls";
@@ -866,8 +862,7 @@ class PiRollingSession implements ModelSession {
       promptTokens,
       // With no request yet there is no cache to lose.
       cacheCold:
-        requests.length === 0 ||
-        cacheIsCold({ lifetimeMs, lastRequestEndedAt, now: Date.now() }),
+        requests.length === 0 || cacheIsCold({ lifetimeMs, lastRequestEndedAt, now: Date.now() }),
       running: new Set(this.executing.keys()),
     });
     if (outcome) {

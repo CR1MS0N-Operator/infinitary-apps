@@ -164,6 +164,18 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
       way: "captain chose a short bounded history; current and running-request tokens stay guarded independently",
     },
   },
+  // The approved plan's pruning policy (INA2-71): each number is the captain's recorded choice.
+  "src/core/pi/toolOutputPruning.ts": {
+    PRUNE_MIN_CHARS: record(
+      "a smaller result is kept whole; a later plan or the captain's words change the number",
+    ),
+    PRUNE_MIN_PROMPT_TOKENS: record(
+      "a smaller request is sent as it is; a later plan or the captain's words change the number",
+    ),
+    PRUNE_MIN_FREED_SHARE: record(
+      "a warm cache is kept unless the prune frees this share; a later plan or the captain's words change the number",
+    ),
+  },
   "src/shared/accountUseOn.ts": {
     USE_ON_MAX: physical(
       "bounds one saved account row and its request; a longer list is refused whole, and All projects covers every project",

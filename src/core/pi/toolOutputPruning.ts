@@ -103,6 +103,7 @@ function textChars(content: unknown): number {
 
 /** The stub a pruned result carries: short, and the same on every later request. */
 export function prunedResultText(toolName: string, chars: number): string {
+  // i18n-exempt: served to the model, never shown
   const text = `[Pruned to save tokens: ${toolName} output, ${chars} characters. Run it again if you need it.]`;
   return text.length <= PRUNE_STUB_CHARS ? text : `${text.slice(0, PRUNE_STUB_CHARS - 1)}…`;
 }
@@ -207,7 +208,9 @@ export class ToolOutputPruning {
       const chars = textChars(message.content);
       const id = String(message.toolCallId);
       const already = this.pruned.has(id);
-      retained += already ? prunedResultText(String(message.toolName ?? "tool"), chars).length : chars;
+      retained += already
+        ? prunedResultText(String(message.toolName ?? "tool"), chars).length
+        : chars;
       if (already || index >= keptFrom) continue;
       if (message.isError === true) continue;
       if (isExemptTool(String(message.toolName ?? ""))) continue;
@@ -239,6 +242,7 @@ export class ToolOutputPruning {
       ids: freed.map((index) => String((messages[index] as M).toolCallId)),
       chars: freedChars,
       freedTokens,
+      // i18n-exempt: session telemetry read by the model and the logs, never shown
       reason: cold
         ? "the prompt cache was cold"
         : `it freed ${Math.round(share * 100)}% of the prompt`,

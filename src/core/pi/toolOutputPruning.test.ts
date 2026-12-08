@@ -131,7 +131,9 @@ describe("pruning old bulky tool results in the request", () => {
     ).toHaveLength(0);
     const session = new ToolOutputPruning();
     const cold = { ...input, cacheCold: true };
-    expect(session.prune(conversation(12, { old: 100_000, recent: 100 }), cold).outcome).toBeDefined();
+    expect(
+      session.prune(conversation(12, { old: 100_000, recent: 100 }), cold).outcome,
+    ).toBeDefined();
     for (let request = 1; request < PRUNE_COOLDOWN_REQUESTS; request++) {
       // Each conversation is longer, so it has results the last one did not.
       const grown = conversation(12 + request, { old: 100_000, recent: 100 });
@@ -176,9 +178,9 @@ describe("pruning old bulky tool results in the request", () => {
       "call-3",
     ]);
     // The saved messages are untouched, so the stub is the same words every time.
-    expect((results(later)[0]?.content as { text: string }[])[0]?.text).toBe(
-      prunedResultText("bash", 100_000),
-    );
+    const [first] = results(later);
+    const content = (first?.content ?? []) as { text?: string }[];
+    expect(content[0]?.text).toBe(prunedResultText("bash", 100_000));
     expect(session.prunedIds()).toEqual(["call-0", "call-1", "call-2", "call-3"]);
   });
 
@@ -193,7 +195,9 @@ describe("pruning old bulky tool results in the request", () => {
     const now = 1_000_000;
     expect(cacheIsCold({ lifetimeMs: "off", lastRequestEndedAt: now - 1, now })).toBe(true);
     expect(cacheIsCold({ lifetimeMs: 300_000, lastRequestEndedAt: now - 300_001, now })).toBe(true);
-    expect(cacheIsCold({ lifetimeMs: 300_000, lastRequestEndedAt: now - 300_000, now })).toBe(false);
+    expect(cacheIsCold({ lifetimeMs: 300_000, lastRequestEndedAt: now - 300_000, now })).toBe(
+      false,
+    );
     expect(cacheIsCold({ lifetimeMs: 300_000, lastRequestEndedAt: undefined, now })).toBe(false);
     expect(cacheIsCold({ lifetimeMs: undefined, lastRequestEndedAt: now - 1, now })).toBe(false);
   });
@@ -205,8 +209,6 @@ describe("pruning old bulky tool results in the request", () => {
       input,
     ).outcome;
     expect(outcome?.freedTokens).toBeGreaterThan(0);
-    expect(outcome?.breakEven).toBe(
-      Math.ceil(200_000 / (outcome?.freedTokens ?? 1)),
-    );
+    expect(outcome?.breakEven).toBe(Math.ceil(200_000 / (outcome?.freedTokens ?? 1)));
   });
 });
