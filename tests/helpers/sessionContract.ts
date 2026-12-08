@@ -1006,8 +1006,7 @@ export function describeSessionContract(harness: SessionContractHarness): void {
           const session = await open(capSpec);
           const events = recorder(session);
           await settled(session.prompt(QUESTION));
-          // The cap allows the turn it stops on, and the abort lands asynchronously, so the
-          // count reaches the cap and never runs away.
+          // The abort lands asynchronously, so the exact count is racy; reaching the cap is not.
           expect(runs).toBeGreaterThanOrEqual(cap);
           // One failed wake naming the cap, in each backend's words; never a cut-off.
           expect(failures(events)).toEqual([
