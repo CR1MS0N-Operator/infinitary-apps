@@ -524,9 +524,6 @@ class PiRollingSession implements ModelSession {
             ),
           ),
         );
-            isCustomApiProvider(session.model?.provider ?? "") ? pictures(messages) : messages,
-          ),
-        );
     }
     // The safe stop's gate (`stopSafely`), after Pi's own check: a call
     // asked once the stop stands never runs and says why, and a call it
