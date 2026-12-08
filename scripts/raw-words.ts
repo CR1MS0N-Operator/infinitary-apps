@@ -1026,6 +1026,7 @@ export const RAW_WORDS_LEDGER: Readonly<Record<string, number>> = {
   "src/shared/events.ts": 2,
   "src/shared/factDot.ts": 2,
   "src/shared/firstRun.ts": 10,
+  "src/shared/firstmateActions.ts": 1,
   "src/shared/folderRefresh.ts": 12,
   "src/shared/fonts.ts": 31,
   "src/shared/forge.ts": 1,
