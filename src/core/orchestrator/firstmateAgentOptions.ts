@@ -83,9 +83,8 @@ export type FirstmateAgentOptions = {
   /**
    * The fleet hands a message to the seat that owns its task, so a card's
    * answer or the app's own notice about a branch's project reaches that
-   * branch - the supervisor's hooks belong to whichever seat started last.
-   * Answers `undefined` when this seat is the owner, which keeps the message
-   * local (`docs/first-mate-fleet.md`, "Messages follow their project").
+   * branch. Answers `undefined` when this seat is the owner, which keeps the
+   * message local (`docs/first-mate-fleet.md`, "Messages follow their project").
    */
   routeFirstmate?: (message: FirstmateMessage) => number | null | undefined;
   /**

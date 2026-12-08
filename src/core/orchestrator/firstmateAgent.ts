@@ -373,65 +373,68 @@ export class FirstmateAgent {
       },
     });
     this.takeBacks.ended(stranded);
-    options.supervisor.setFirstmateHooks({
-      notifyOp: (wake, origin, ref) => this.notifyOp(wake, origin, ref),
-      // Mid-turn, the turn's own end reads every message (`endTurn`).
-      asksMoved: () => {
-        if (!this.running) this.delivery.sweep();
-      },
-      cardPlaced: () => this.delivery.withdrawNotices(),
-      firstmateCannotAnswer: () => this.cannotAnswerNow(),
-      notifyCaptainChoice: (wake, ref) => this.notifyCaptainChoice(wake, ref),
-      premiumCanServe: () => premiumCanServe(this.options),
-      askAgain: (askId) => this.askAgain(askId),
-      retryConverse: () => {
-        this.seat.runawayRefused = false;
-        this.seat.runawayStreak = 0;
-        this.seat.reopenForRetry();
-        // The failed turn's words wait on the lane: Retry makes them due now.
-        this.options.inbox.endOutage(this.recipient);
-        void this.drainInbox();
-      },
-      converseAboutCard: (
-        cardId,
-        text,
-        images,
-        messageFiles,
-        receipt,
-        line,
-        projectFilter,
-        kept,
-        captainPlace,
-        cardProjectId,
-      ) => {
-        const turn: TurnPayload = {
+    options.supervisor.setFirstmateHooks(
+      {
+        notifyOp: (wake, origin, ref) => this.notifyOp(wake, origin, ref),
+        // Mid-turn, the turn's own end reads every message (`endTurn`).
+        asksMoved: () => {
+          if (!this.running) this.delivery.sweep();
+        },
+        cardPlaced: () => this.delivery.withdrawNotices(),
+        firstmateCannotAnswer: () => this.cannotAnswerNow(),
+        notifyCaptainChoice: (wake, ref) => this.notifyCaptainChoice(wake, ref),
+        premiumCanServe: () => premiumCanServe(this.options),
+        askAgain: (askId) => this.askAgain(askId),
+        retryConverse: () => {
+          this.seat.runawayRefused = false;
+          this.seat.runawayStreak = 0;
+          this.seat.reopenForRetry();
+          // The failed turn's words wait on the lane: Retry makes them due now.
+          this.options.inbox.endOutage(this.recipient);
+          void this.drainInbox();
+        },
+        converseAboutCard: (
+          cardId,
           text,
-          receipt,
           images,
-          ...(messageFiles?.length ? { messageFiles } : {}),
-          visibleCardId: cardId,
-          aboutCardId: cardId,
-          ...(line !== undefined ? { aboutLine: line } : {}),
+          messageFiles,
+          receipt,
+          line,
           projectFilter,
-          ...(captainPlace ? { captainPlace } : {}),
-        };
-        // The supervisor's hooks are whichever seat started last, so a reply
-        // under a card is handed to the seat that owns it before this one
-        // serves it (`docs/first-mate-fleet.md`, "Messages follow their project").
-        if (this.options.routeCardReply?.(this.recipient, turn, kept, cardProjectId)) return;
-        void this.converse(turn, kept);
+          kept,
+          captainPlace,
+          cardProjectId,
+        ) => {
+          const turn: TurnPayload = {
+            text,
+            receipt,
+            images,
+            ...(messageFiles?.length ? { messageFiles } : {}),
+            visibleCardId: cardId,
+            aboutCardId: cardId,
+            ...(line !== undefined ? { aboutLine: line } : {}),
+            projectFilter,
+            ...(captainPlace ? { captainPlace } : {}),
+          };
+          // A reply under a card is handed to the seat that owns it before this
+          // one serves it (`docs/first-mate-fleet.md`, "Messages follow their project").
+          if (this.options.routeCardReply?.(this.recipient, turn, kept, cardProjectId)) return;
+          void this.converse(turn, kept);
+        },
+        moveFlagship: (target) => {
+          void this.seat.moveFlagship(target);
+        },
+        declineMoveBack: () => this.seat.declineMoveBack(),
+        tryAgain: (arg) => this.seat.tryAgain(arg),
+        keepGoingOnCredits: (accountId) => this.seat.keepGoingOnCredits(accountId),
+        redeemSavedReset: (accountKey) => this.options.redeemSavedReset?.(accountKey) ?? "sign-in",
+        turnOnSavedResets: (accountKey) =>
+          this.options.turnOnSavedResets?.(accountKey) ?? "sign-in",
+        checkQuiet: (now) => this.checkQuiet(now),
+        pokeInbox: () => this.pokeInbox(),
       },
-      moveFlagship: (target) => {
-        void this.seat.moveFlagship(target);
-      },
-      declineMoveBack: () => this.seat.declineMoveBack(),
-      tryAgain: (arg) => this.seat.tryAgain(arg),
-      keepGoingOnCredits: (accountId) => this.seat.keepGoingOnCredits(accountId),
-      redeemSavedReset: (accountKey) => this.options.redeemSavedReset?.(accountKey) ?? "sign-in",
-      turnOnSavedResets: (accountKey) => this.options.turnOnSavedResets?.(accountKey) ?? "sign-in",
-      checkQuiet: (now) => this.checkQuiet(now),
-      pokeInbox: () => this.pokeInbox(),
-    });
+      this.seatId,
+    );
   }
 
   takeBack(askId: string): TakeBackResult {
@@ -876,6 +879,7 @@ export class FirstmateAgent {
   dispose(): Promise<void> {
     this.disposed = true;
     this.lane.clearCoalesceTimer();
+    this.options.supervisor.dropFirstmateHooks(this.seatId);
     return this.seat.dispose();
   }
 

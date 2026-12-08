@@ -179,7 +179,7 @@ describe("FirstmateFleet", () => {
     if (!branch) throw new Error("the branch did not open");
     const reply = { text: "thank you" };
 
-    // The supervisor's hooks belong to the branch, which started last: the
+    // The branch's hooks are the ones this test registered for seat 2: the
     // lead's own card is still the lead's, judged from the card's task.
     expect(fleet.answerOnCardReply(firstmateLane("2"), reply, undefined, "p-b")).toBe(true);
     expect(lead.conversed).toHaveLength(1);
