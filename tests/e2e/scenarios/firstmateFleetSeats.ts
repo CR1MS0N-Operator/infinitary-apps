@@ -25,10 +25,6 @@ export const FLEET_LEAD_REPORT_MARKER = "fleet proof: crewmate for the lead";
 export const CREWMATE_GOAL = "Do nothing and report: crewmate for the fleet proof.";
 export const crewmateReport = (repo: string) =>
   `The fleet proof crewmate for ${repo} reports back.`;
-/** Keep the lead's turn open while the other seat is woken. */
-export const FLEET_HOLD_MARKER = "fleet proof: hold this turn";
-export const FLEET_HELD_ANSWER = "Seat 1 carried on after holding its turn.";
-export const FLEET_CARRY_ON_MARKER = "fleet proof: carry on";
 /** Two seats are woken at once; each must answer in its own lane. */
 export const FLEET_LANE_MARKER = "fleet proof: keep your lane";
 export const FLEET_UNOWNED_MARKER = "fleet proof: words about a project with no seat";
@@ -84,7 +80,6 @@ export const firstmateFleetSeats: Scenario = Object.assign(
         pendingStarts.delete(repo);
         return { calls: [{ name: "update_task", args: { task: key, start_now: true } }] };
       }
-      if (latestUserTail.includes(FLEET_HOLD_MARKER)) return { held: true };
       const reportRepo = latestUserTail.includes(FLEET_BRANCH_REPORT_MARKER)
         ? BRANCH_REPO_ID
         : latestUserTail.includes(FLEET_LEAD_REPORT_MARKER)
@@ -120,7 +115,6 @@ export const firstmateFleetSeats: Scenario = Object.assign(
         ceilingAsked = true;
         return { calls: CEILING_CALLS };
       }
-      if (latestUserTail.includes(FLEET_CARRY_ON_MARKER)) return { text: FLEET_HELD_ANSWER };
       if (latestUserTail.includes(FLEET_LANE_MARKER))
         return { text: `${SEAT_ANSWER} ${seatReading(body)} kept its lane.` };
       if (latestUserTail.includes(FLEET_UNOWNED_MARKER))
