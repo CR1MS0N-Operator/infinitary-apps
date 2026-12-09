@@ -671,7 +671,7 @@ Each computer reads this itself: `SystemStatsSampler` (`src/core/placed/systemSt
 The hottest rows come from cumulative process-time deltas between rounds, omitting a row's processor use when there is no recent earlier reading of the same process birth, never a lifetime average.
 Linux and Windows carry each process's short name and thread count in their process tables; a Mac has neither, so its process numbers are asked of `ps -M`, which lists one line per thread.
 Rows without a name or thread count are left out rather than filled with a made-up one, and no row carries an argument, environment, path or username.
-Load average is the one-minute figure.
+Load average is the one-minute figure; Windows reports none, so its reading omits the field rather than showing a 0 that looks sampled.
 Temperature is the hottest plausible sensor Linux lists unprivileged under `/sys/class/thermal` and `/sys/class/hwmon`; macOS and Windows answer unavailable, because their readings need privileges the app does not have.
 A failed process-table read answers unavailable with its reason, which the schema carries as data rather than an error.
 The readings are observations only: no history, row, event or panel-store value is written.

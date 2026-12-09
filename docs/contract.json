@@ -14318,7 +14318,6 @@
                       },
                       "required": [
                         "status",
-                        "loadAverage",
                         "processCount",
                         "topProcesses",
                         "temperature"
@@ -156477,7 +156476,6 @@
                       },
                       "required": [
                         "status",
-                        "loadAverage",
                         "processCount",
                         "topProcesses",
                         "temperature"
@@ -176471,7 +176469,6 @@
               },
               "required": [
                 "status",
-                "loadAverage",
                 "processCount",
                 "topProcesses",
                 "temperature"

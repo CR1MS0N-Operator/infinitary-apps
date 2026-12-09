@@ -26,8 +26,13 @@ export type SystemStatsSamplerOptions = {
   processes?: () => Promise<ProcessReading[] | null>;
   /** Where a process table carries no name or thread count, such as a Mac's (`readProcessMetadata`). */
   metadata?: (pids: readonly number[]) => Promise<Map<number, ProcessMetadata>>;
-  /** The one-minute load average (`os.loadavg`). */
-  loadAverage?: () => number;
+  /**
+   * The one-minute load average. Returning undefined means this computer
+   * reports none: omitted from the reading rather than shown as a real 0.
+   */
+  loadAverage?: () => number | undefined;
+  /** The platform the live load reader checks; injected so tests can stand on Windows. */
+  platform?: NodeJS.Platform;
   /** Best-effort temperature (`readTemperature`). */
   temperature?: () => Promise<TemperatureReading>;
   /** Monotonic, so a clock correction cannot make an old baseline look recent. */
@@ -141,15 +146,33 @@ export class SystemStatsSampler {
     } catch {
       temperature = { status: "unavailable" };
     }
-    const load = (this.options.loadAverage ?? (() => loadavg()[0] ?? 0))();
+    const load = systemLoadAverage(
+      this.options.loadAverage,
+      this.options.platform ?? hostPlatform(),
+    );
     return {
       status: "sampled",
-      loadAverage: Number.isFinite(load) ? Math.min(Math.max(load, 0), 65_536) : 0,
+      ...(load === undefined ? {} : { loadAverage: load }),
       processCount: rows.length,
       topProcesses,
       temperature,
     };
   }
+}
+
+/**
+ * The one-minute load average, clamped. Windows reports no load average, so
+ * there is no figure to read and the field stays absent.
+ */
+export function systemLoadAverage(
+  read: (() => number | undefined) | undefined,
+  platform: NodeJS.Platform,
+): number | undefined {
+  if (platform === "win32") return undefined;
+  const load = (read ?? (() => loadavg()[0]))();
+  return load !== undefined && Number.isFinite(load)
+    ? Math.min(Math.max(load, 0), 65_536)
+    : undefined;
 }
 
 /**

@@ -100,8 +100,10 @@ describe("the system stats sampler", () => {
       loadAverage: () => Number.NaN,
       temperature: async () => ({ status: "celsius", celsius: 51.5 }),
     });
-    expect(await warm.read()).toMatchObject({
-      loadAverage: 0,
+    expect(await warm.read()).toEqual({
+      status: "sampled",
+      processCount: 1,
+      topProcesses: [expect.objectContaining({ name: "program-1" })],
       temperature: { status: "celsius", celsius: 51.5 },
     });
 
@@ -113,6 +115,22 @@ describe("the system stats sampler", () => {
       },
     });
     expect(await broken.read()).toMatchObject({ temperature: { status: "unavailable" } });
+  });
+
+  it("leaves the load average out on Windows instead of showing a real-looking 0", async () => {
+    const sampler = new SystemStatsSampler({
+      processes: async () => [row(1, 0)],
+      loadAverage: () => 1.5,
+      platform: "win32",
+      temperature: async () => ({ status: "unavailable" }),
+    });
+    const reading = await sampler.read();
+    expect(reading).toEqual({
+      status: "sampled",
+      processCount: 1,
+      topProcesses: [expect.objectContaining({ name: "program-1" })],
+      temperature: { status: "unavailable" },
+    });
   });
 
   it("shares one read between simultaneous readers", async () => {

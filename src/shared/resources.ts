@@ -205,8 +205,12 @@ export type SystemStatsProcess = z.infer<typeof systemStatsProcessSchema>;
 export const systemStatsReadingSchema = z.discriminatedUnion("status", [
   z.object({
     status: z.literal("sampled"),
-    /** The one-minute load average; mean runnable or uninterruptible work, not a CPU fraction. */
-    loadAverage: z.number().nonnegative().max(65_536),
+    /**
+     * The one-minute load average; mean runnable or uninterruptible work,
+     * not a CPU fraction. Absent where the computer reports none, such as
+     * Windows: unknown, never a real-looking 0.
+     */
+    loadAverage: z.number().nonnegative().max(65_536).optional(),
     processCount: z.number().int().nonnegative().max(4_194_304),
     /** The hottest processes by processor use, at most SYSTEM_STATS_TOP_PROCESSES. */
     topProcesses: z.array(systemStatsProcessSchema).max(SYSTEM_STATS_TOP_PROCESSES),

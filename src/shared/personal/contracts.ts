@@ -154,8 +154,8 @@ export type PanelSystemStatsProcess = {
 export type PanelSystemStatsReading =
   | {
       status: "sampled";
-      /** The one-minute load average: mean runnable or uninterruptible work, not a CPU fraction. */
-      loadAverage: number;
+      /** The one-minute load average. Absent on Windows, which reports none: unknown, never 0. */
+      loadAverage?: number;
       processCount: number;
       /** The hottest processes by processor use, at most 50. */
       topProcesses: PanelSystemStatsProcess[];

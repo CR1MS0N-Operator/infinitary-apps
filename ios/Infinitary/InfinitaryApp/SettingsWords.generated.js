@@ -20819,8 +20819,12 @@ ${events}` : prompt;
   const systemStatsReadingSchema = discriminatedUnion("status", [
     object({
       status: literal("sampled"),
-      /** The one-minute load average; mean runnable or uninterruptible work, not a CPU fraction. */
-      loadAverage: number().nonnegative().max(65536),
+      /**
+       * The one-minute load average; mean runnable or uninterruptible work,
+       * not a CPU fraction. Absent where the computer reports none, such as
+       * Windows: unknown, never a real-looking 0.
+       */
+      loadAverage: number().nonnegative().max(65536).optional(),
       processCount: number().int().nonnegative().max(4194304),
       /** The hottest processes by processor use, at most SYSTEM_STATS_TOP_PROCESSES. */
       topProcesses: array(systemStatsProcessSchema).max(SYSTEM_STATS_TOP_PROCESSES),

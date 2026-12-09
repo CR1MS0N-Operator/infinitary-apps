@@ -24,6 +24,9 @@ const sampled = {
 describe("the system-stats contract", () => {
   it("accepts a sampled reading and an explicit unavailable temperature", () => {
     expect(systemStatsReadingSchema.safeParse(sampled).success).toBe(true);
+    // A computer that reports no load average, such as Windows, omits it: unknown, never 0.
+    const { loadAverage: _loadAverage, ...withoutLoad } = sampled;
+    expect(systemStatsReadingSchema.safeParse(withoutLoad).success).toBe(true);
     expect(
       systemStatsReadingSchema.safeParse({
         ...sampled,
