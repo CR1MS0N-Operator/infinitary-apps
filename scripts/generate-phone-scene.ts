@@ -294,6 +294,48 @@ try {
         crew: crew.map((cm) => ({ ...cm, project: projectOf(cm.id) })),
         plan, groups: plan ? Object.fromEntries(crew.map((cm) => [cm.id, groupOf(plan, input, cm)])) : null,
       };
+    }),
+    // While a branched fleet is open, the desktop seats each mate's crew by owning seat instead
+    // (ComputerOrbits.setFleet), whatever the grouping switch says - replayed here through that model
+    // for the phone's fleet twin to replay (docs/crew-orbits.md, "Grouping by owning first mate").
+    fleet: fleetReadings() };
+  }
+  function fleetReadings() {
+    const projects = [
+      { id: "scratch", name: "Scratch", builtIn: true, seat: null },
+      { id: "workspace", name: "Workspace", builtIn: true, seat: null },
+      { id: "website", name: "website", builtIn: false, seat: "2" },
+      { id: "shop", name: "shop", builtIn: false, seat: null },
+      { id: "harbour", name: "harbour", builtIn: false, seat: "3" },
+    ];
+    const seatByProject: Record<string, string> = { website: "2", harbour: "3" };
+    const ofTask: Record<string, string> = {
+      "web-home": "website", "web-studio": "website", "web-away": "website",
+      "shop-home": "shop", "shop-studio": "shop", "shop-away": "shop",
+    };
+    type Crew = { id: string; computer: string; away: boolean };
+    const at = (id: string): Crew => ({ id, computer: id.endsWith("-home") ? "home" : id.endsWith("-studio") ? "studio" : "away-mac", away: id.endsWith("-away") });
+    const rosters: Array<{ name: string; seats: string[]; crew: string[]; unknown?: string }> = [
+      { name: "branched, by computer", seats: ["1", "2"], crew: ["web-home", "shop-home", "web-away"] },
+      { name: "branched, by project", seats: ["1", "2"], crew: ["web-home", "web-studio", "shop-home"] },
+      { name: "a branch seat with no crew", seats: ["1", "2", "3"], crew: ["web-home", "shop-studio"] },
+      { name: "a project the board does not name yet", seats: ["1", "2"], crew: ["web-home", "shop-studio"], unknown: "shop-studio" },
+    ];
+    const nameOf = (seat: string) => (seat === "1" ? "First mate" : `First mate ${seat}`);
+    return { projects, rosters: rosters.map((roster) => {
+      const crew = roster.crew.map(at);
+      const projectOf = (id: string) => (id === roster.unknown ? "gone" : ofTask[id]);
+      const model = new ComputerOrbits(0, () => 0.5);
+      const computers = [...new Set(crew.map((c) => c.computer).filter((c) => c !== "home"))];
+      model.configure(computers.map((id) => ({ id, kind: "work" as const, name: id, pairedAt: 1, inReach: !crew.some((c) => c.computer === id && c.away) })));
+      for (const c of crew) { model.setPlacement(c.id, c.computer === "home" ? null : c.computer); model.spawn(c.id, "working", 0, true); }
+      model.setFleet({ seats: roster.seats, projectOf, seatOfProject: (pid) => seatByProject[pid], nameOf });
+      return {
+        name: roster.name, seats: roster.seats,
+        crew: crew.map((c) => ({ ...c, project: projectOf(c.id) })),
+        plan: model.byFleet ? { middle: null, groups: model.labeled().filter((cl) => cl.id.startsWith("seat:")).map((cl) => ({ id: cl.id, name: cl.name })), fleet: true } : null,
+        groups: model.byFleet ? Object.fromEntries(crew.map((c) => [c.id, model.groupOf(c.id)])) : null,
+      };
     }) };
   }
   /** INF-3011: the desktop cinch's frames and motes through a shortening that runs and one only heard ending, for the phone's to replay. */

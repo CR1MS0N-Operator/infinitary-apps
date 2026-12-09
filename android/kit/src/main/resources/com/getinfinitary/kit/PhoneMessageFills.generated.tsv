@@ -1271,14 +1271,17 @@ composerTooLargeForHome
 composerTooLongShorten		
 composerWordsOnly		
 crewAPart		
+crewFirstmateGroups		
 crewFirstmateLabel	state	
 crewModelNames		
 crewNextComputers		
+crewNextFirstmates		
 crewNextProjects		
 crewOrbitLabel	idle,working	
 crewOutOfReach		
 crewPartsCount	finished,running,waiting	
 crewPreviousComputers		
+crewPreviousFirstmates		
 crewPreviousProjects		
 crewProgramsAndParts		
 crewProjectGroups		
@@ -3706,6 +3709,7 @@ recordValidationScenario
 recordValidationSupplementary	action	
 recordWaitingDelivery	words	
 refuseACardCoversTheComputers		
+refuseACardCoversTheFirstmates		
 refuseACardCoversTheProjects		
 refuseARecordingIsRunning		
 refuseBrowserTabCannotBeFound		
@@ -3750,8 +3754,10 @@ refuseThatTabIsAlreadyShown
 refuseThereIsNoOtherTabToGo		
 refuseThereIsOnlyOneProject		
 refuseTheseAreTheFirstComputers		
+refuseTheseAreTheFirstFirstmates		
 refuseTheseAreTheFirstProjects		
 refuseTheseAreTheLastComputers		
+refuseTheseAreTheLastFirstmates		
 refuseTheseAreTheLastProjects		
 refuseThisCardAsksNoQuestions		
 refuseThisCardCannotBeFound		

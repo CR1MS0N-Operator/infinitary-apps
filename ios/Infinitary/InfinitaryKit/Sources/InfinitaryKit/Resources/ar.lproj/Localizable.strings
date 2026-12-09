@@ -1218,14 +1218,17 @@
 "composerTooLongShorten" = "النص أطول من أن يُرسل. اختصره أولًا.";
 "composerWordsOnly" = "يمكن إرسال الكلمات فقط حتى يتم تحديث Infinitary. أزل الصور والملفات لإرسال هذه الرسالة.";
 "crewAPart" = "جزء";
+"crewFirstmateGroups" = "مجموعات نائب القبطان";
 "crewFirstmateLabel" = "نائب القبطان - %1$@";
 "crewModelNames" = "أسماء نماذج الطاقم";
 "crewNextComputers" = "الحواسيب التالية";
+"crewNextFirstmates" = "نواب القبطان التاليون";
 "crewNextProjects" = "المشاريع التالية";
 "crewOrbitLabel" = "الطاقم - %2$@ قيد العمل، %1$@ خامل";
 "crewOutOfReach" = "خارج المتناول";
 "crewPartsCount" = "%1$@ منتهٍ، %2$@ قيد التشغيل، %3$@ بالانتظار";
 "crewPreviousComputers" = "الحواسيب السابقة";
+"crewPreviousFirstmates" = "نواب القبطان السابقون";
 "crewPreviousProjects" = "المشاريع السابقة";
 "crewProgramsAndParts" = "البرامج وأجزاؤها";
 "crewProjectGroups" = "مجموعات المشاريع";
@@ -3545,6 +3548,7 @@
 "recordValidationSupplementary" = "%1$@ (تكميلي)";
 "recordWaitingDelivery" = "بانتظار التسليم: %1$@";
 "refuseACardCoversTheComputers" = "بطاقة تغطي الحواسيب";
+"refuseACardCoversTheFirstmates" = "بطاقة تغطي نواب القبطان";
 "refuseACardCoversTheProjects" = "بطاقة تغطي المشاريع";
 "refuseARecordingIsRunning" = "يجري تسجيل الآن";
 "refuseBrowserTabCannotBeFound" = "تعرض علامة تبويب المتصفح صورة لصفحة، لذا لا يمكن البحث في كلماتها";
@@ -3589,8 +3593,10 @@
 "refuseThereIsNoOtherTabToGo" = "لا توجد علامة تبويب أخرى للانتقال إليها";
 "refuseThereIsOnlyOneProject" = "يوجد مشروع واحد فقط";
 "refuseTheseAreTheFirstComputers" = "هذه الحواسيب الأولى";
+"refuseTheseAreTheFirstFirstmates" = "هذه مجموعات نائب القبطان الأولى";
 "refuseTheseAreTheFirstProjects" = "هذه المشاريع الأولى";
 "refuseTheseAreTheLastComputers" = "هذه الحواسيب الأخيرة";
+"refuseTheseAreTheLastFirstmates" = "هذه مجموعات نائب القبطان الأخيرة";
 "refuseTheseAreTheLastProjects" = "هذه المشاريع الأخيرة";
 "refuseThisCardAsksNoQuestions" = "لا تطرح هذه البطاقة أسئلة";
 "refuseThisCardCannotBeFound" = "يُبحث عن الكلمات في بطاقة أو بطاقة سابقة أو سجل مهمة";

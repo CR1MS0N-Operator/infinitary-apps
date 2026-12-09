@@ -1436,14 +1436,17 @@
     <string name="composerTooLongShorten">Too long to send. Shorten it first.</string>
     <string name="composerWordsOnly">Only words can go until Infinitary is updated. Remove the pictures and files to send this.</string>
     <string name="crewAPart">A part</string>
+    <string name="crewFirstmateGroups">First mate groups</string>
     <string name="crewFirstmateLabel">First mate - %1$s</string>
     <string name="crewModelNames">Crew model names</string>
     <string name="crewNextComputers">Next computers</string>
+    <string name="crewNextFirstmates">Next first mates</string>
     <string name="crewNextProjects">Next projects</string>
     <string name="crewOrbitLabel">Crew - %2$s working, %1$s idle</string>
     <string name="crewOutOfReach">Out of reach</string>
     <string name="crewPartsCount">%1$s finished, %2$s running, %3$s waiting</string>
     <string name="crewPreviousComputers">Previous computers</string>
+    <string name="crewPreviousFirstmates">Previous first mates</string>
     <string name="crewPreviousProjects">Previous projects</string>
     <string name="crewProgramsAndParts">Programs and their parts</string>
     <string name="crewProjectGroups">Project groups</string>
@@ -4195,6 +4198,7 @@
     <string name="recordValidationSupplementary">%1$s (supplementary)</string>
     <string name="recordWaitingDelivery">Waiting to be delivered: %1$s</string>
     <string name="refuseACardCoversTheComputers">A card covers the computers</string>
+    <string name="refuseACardCoversTheFirstmates">A card covers the first mates</string>
     <string name="refuseACardCoversTheProjects">A card covers the projects</string>
     <string name="refuseARecordingIsRunning">A recording is running</string>
     <string name="refuseBrowserTabCannotBeFound">The Browser tab shows a picture of a page, so its words cannot be found</string>
@@ -4239,8 +4243,10 @@
     <string name="refuseThereIsNoOtherTabToGo">There is no other tab to go to</string>
     <string name="refuseThereIsOnlyOneProject">There is only one project</string>
     <string name="refuseTheseAreTheFirstComputers">These are the first computers</string>
+    <string name="refuseTheseAreTheFirstFirstmates">These are the first first-mate groups</string>
     <string name="refuseTheseAreTheFirstProjects">These are the first projects</string>
     <string name="refuseTheseAreTheLastComputers">These are the last computers</string>
+    <string name="refuseTheseAreTheLastFirstmates">These are the last first-mate groups</string>
     <string name="refuseTheseAreTheLastProjects">These are the last projects</string>
     <string name="refuseThisCardAsksNoQuestions">This card asks no questions</string>
     <string name="refuseThisCardCannotBeFound">Words are found in a card, a past card or a task\'s record</string>

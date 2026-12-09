@@ -1382,14 +1382,17 @@
     <string name="composerTooLongShorten">太长了，无法发送。请先缩短。</string>
     <string name="composerWordsOnly">在 Infinitary 更新之前只能发送文字。请移除图片和文件后再发送。</string>
     <string name="crewAPart">一个部分</string>
+    <string name="crewFirstmateGroups">大副分组</string>
     <string name="crewFirstmateLabel">大副 - %1$s</string>
     <string name="crewModelNames">船员的模型名称</string>
     <string name="crewNextComputers">下一组电脑</string>
+    <string name="crewNextFirstmates">下一组大副</string>
     <string name="crewNextProjects">下一组项目</string>
     <string name="crewOrbitLabel">船员 - %2$s 个工作中，%1$s 个空闲</string>
     <string name="crewOutOfReach">无法联系</string>
     <string name="crewPartsCount">%1$s 个已完成，%2$s 个运行中，%3$s 个等待中</string>
     <string name="crewPreviousComputers">上一组电脑</string>
+    <string name="crewPreviousFirstmates">上一组大副</string>
     <string name="crewPreviousProjects">上一组项目</string>
     <string name="crewProgramsAndParts">程序及其组成部分</string>
     <string name="crewProjectGroups">项目分组</string>
@@ -4033,6 +4036,7 @@
     <string name="recordValidationSupplementary">%1$s（补充）</string>
     <string name="recordWaitingDelivery">等待送达：%1$s</string>
     <string name="refuseACardCoversTheComputers">有卡片挡住了电脑列表</string>
+    <string name="refuseACardCoversTheFirstmates">有卡片挡住了大副列表</string>
     <string name="refuseACardCoversTheProjects">有卡片挡住了项目列表</string>
     <string name="refuseARecordingIsRunning">正在录音</string>
     <string name="refuseBrowserTabCannotBeFound">浏览器标签页显示的是网页的图片，因此无法查找其中的文字</string>
@@ -4077,8 +4081,10 @@
     <string name="refuseThereIsNoOtherTabToGo">没有其他标签页可前往</string>
     <string name="refuseThereIsOnlyOneProject">只有一个项目</string>
     <string name="refuseTheseAreTheFirstComputers">这已是第一组电脑</string>
+    <string name="refuseTheseAreTheFirstFirstmates">这已是第一组大副</string>
     <string name="refuseTheseAreTheFirstProjects">这已是第一组项目</string>
     <string name="refuseTheseAreTheLastComputers">这已是最后一组电脑</string>
+    <string name="refuseTheseAreTheLastFirstmates">这已是最后一组大副</string>
     <string name="refuseTheseAreTheLastProjects">这已是最后一组项目</string>
     <string name="refuseThisCardAsksNoQuestions">这张卡片没有提问</string>
     <string name="refuseThisCardCannotBeFound">只能在卡片、过去的卡片或任务记录中查找文字</string>

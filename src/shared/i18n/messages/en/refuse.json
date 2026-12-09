@@ -1,5 +1,6 @@
 {
   "refuseACardCoversTheComputers": "A card covers the computers",
+  "refuseACardCoversTheFirstmates": "A card covers the first mates",
   "refuseACardCoversTheProjects": "A card covers the projects",
   "refuseARecordingIsRunning": "A recording is running",
   "refuseBrowserTabCannotBeFound": "The Browser tab shows a picture of a page, so its words cannot be found",
@@ -44,8 +45,10 @@
   "refuseThereIsNoOtherTabToGo": "There is no other tab to go to",
   "refuseThereIsOnlyOneProject": "There is only one project",
   "refuseTheseAreTheFirstComputers": "These are the first computers",
+  "refuseTheseAreTheFirstFirstmates": "These are the first first-mate groups",
   "refuseTheseAreTheFirstProjects": "These are the first projects",
   "refuseTheseAreTheLastComputers": "These are the last computers",
+  "refuseTheseAreTheLastFirstmates": "These are the last first-mate groups",
   "refuseTheseAreTheLastProjects": "These are the last projects",
   "refuseThisCardAsksNoQuestions": "This card asks no questions",
   "refuseThisCardCannotBeFound": "Words are found in a card, a past card or a task's record",

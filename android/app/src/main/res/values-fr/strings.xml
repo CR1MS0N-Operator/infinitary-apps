@@ -1490,14 +1490,17 @@
     <string name="composerTooLongShorten">Trop long pour être envoyé. Raccourcissez-le d’abord.</string>
     <string name="composerWordsOnly">Seuls des mots peuvent partir tant qu’Infinitary n’est pas mis à jour. Retirez les images et les fichiers pour envoyer ceci.</string>
     <string name="crewAPart">Une partie</string>
+    <string name="crewFirstmateGroups">Groupes du second</string>
     <string name="crewFirstmateLabel">Second – %1$s</string>
     <string name="crewModelNames">Noms des modèles de l’équipage</string>
     <string name="crewNextComputers">Ordinateurs suivants</string>
+    <string name="crewNextFirstmates">Seconds suivants</string>
     <string name="crewNextProjects">Projets suivants</string>
     <string name="crewOrbitLabel">Équipage – %2$s au travail, %1$s au repos</string>
     <string name="crewOutOfReach">Hors de portée</string>
     <string name="crewPartsCount">%1$s terminées, %2$s en cours, %3$s en attente</string>
     <string name="crewPreviousComputers">Ordinateurs précédents</string>
+    <string name="crewPreviousFirstmates">Seconds précédents</string>
     <string name="crewPreviousProjects">Projets précédents</string>
     <string name="crewProgramsAndParts">Programmes et leurs parties</string>
     <string name="crewProjectGroups">Groupes de projets</string>
@@ -4357,6 +4360,7 @@
     <string name="recordValidationSupplementary">%1$s (complémentaire)</string>
     <string name="recordWaitingDelivery">En attente de remise : %1$s</string>
     <string name="refuseACardCoversTheComputers">Une carte recouvre les ordinateurs</string>
+    <string name="refuseACardCoversTheFirstmates">Une carte recouvre les seconds</string>
     <string name="refuseACardCoversTheProjects">Une carte recouvre les projets</string>
     <string name="refuseARecordingIsRunning">Un enregistrement est en cours</string>
     <string name="refuseBrowserTabCannotBeFound">L’onglet Navigateur montre une image d’une page, ses mots ne peuvent donc pas être recherchés</string>
@@ -4401,8 +4405,10 @@
     <string name="refuseThereIsNoOtherTabToGo">Il n’y a pas d’autre onglet où aller</string>
     <string name="refuseThereIsOnlyOneProject">Il n’y a qu’un seul projet</string>
     <string name="refuseTheseAreTheFirstComputers">Ce sont les premiers ordinateurs</string>
+    <string name="refuseTheseAreTheFirstFirstmates">Ce sont les premiers groupes du second</string>
     <string name="refuseTheseAreTheFirstProjects">Ce sont les premiers projets</string>
     <string name="refuseTheseAreTheLastComputers">Ce sont les derniers ordinateurs</string>
+    <string name="refuseTheseAreTheLastFirstmates">Ce sont les derniers groupes du second</string>
     <string name="refuseTheseAreTheLastProjects">Ce sont les derniers projets</string>
     <string name="refuseThisCardAsksNoQuestions">Cette carte ne pose aucune question</string>
     <string name="refuseThisCardCannotBeFound">Les mots se recherchent dans une carte, une carte passée ou le dossier d’une tâche</string>

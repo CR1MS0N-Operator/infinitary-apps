@@ -323,5 +323,196 @@
         "shop-studio": "studio"
       }
     }
-  ]
+  ],
+  "fleet": {
+    "projects": [
+      {
+        "id": "scratch",
+        "name": "Scratch",
+        "builtIn": true,
+        "seat": null
+      },
+      {
+        "id": "workspace",
+        "name": "Workspace",
+        "builtIn": true,
+        "seat": null
+      },
+      {
+        "id": "website",
+        "name": "website",
+        "builtIn": false,
+        "seat": "2"
+      },
+      {
+        "id": "shop",
+        "name": "shop",
+        "builtIn": false,
+        "seat": null
+      },
+      {
+        "id": "harbour",
+        "name": "harbour",
+        "builtIn": false,
+        "seat": "3"
+      }
+    ],
+    "rosters": [
+      {
+        "name": "branched, by computer",
+        "seats": [
+          "1",
+          "2"
+        ],
+        "crew": [
+          {
+            "id": "web-home",
+            "computer": "home",
+            "away": false,
+            "project": "website"
+          },
+          {
+            "id": "shop-home",
+            "computer": "home",
+            "away": false,
+            "project": "shop"
+          },
+          {
+            "id": "web-away",
+            "computer": "away-mac",
+            "away": true,
+            "project": "website"
+          }
+        ],
+        "plan": {
+          "middle": null,
+          "groups": [
+            {
+              "id": "seat:2",
+              "name": "First mate 2"
+            }
+          ],
+          "fleet": true
+        },
+        "groups": {
+          "web-home": "seat:2",
+          "shop-home": "home",
+          "web-away": "away-mac"
+        }
+      },
+      {
+        "name": "branched, by project",
+        "seats": [
+          "1",
+          "2"
+        ],
+        "crew": [
+          {
+            "id": "web-home",
+            "computer": "home",
+            "away": false,
+            "project": "website"
+          },
+          {
+            "id": "web-studio",
+            "computer": "studio",
+            "away": false,
+            "project": "website"
+          },
+          {
+            "id": "shop-home",
+            "computer": "home",
+            "away": false,
+            "project": "shop"
+          }
+        ],
+        "plan": {
+          "middle": null,
+          "groups": [
+            {
+              "id": "seat:2",
+              "name": "First mate 2"
+            }
+          ],
+          "fleet": true
+        },
+        "groups": {
+          "web-home": "seat:2",
+          "web-studio": "seat:2",
+          "shop-home": "home"
+        }
+      },
+      {
+        "name": "a branch seat with no crew",
+        "seats": [
+          "1",
+          "2",
+          "3"
+        ],
+        "crew": [
+          {
+            "id": "web-home",
+            "computer": "home",
+            "away": false,
+            "project": "website"
+          },
+          {
+            "id": "shop-studio",
+            "computer": "studio",
+            "away": false,
+            "project": "shop"
+          }
+        ],
+        "plan": {
+          "middle": null,
+          "groups": [
+            {
+              "id": "seat:2",
+              "name": "First mate 2"
+            }
+          ],
+          "fleet": true
+        },
+        "groups": {
+          "web-home": "seat:2",
+          "shop-studio": "home"
+        }
+      },
+      {
+        "name": "a project the board does not name yet",
+        "seats": [
+          "1",
+          "2"
+        ],
+        "crew": [
+          {
+            "id": "web-home",
+            "computer": "home",
+            "away": false,
+            "project": "website"
+          },
+          {
+            "id": "shop-studio",
+            "computer": "studio",
+            "away": false,
+            "project": "gone"
+          }
+        ],
+        "plan": {
+          "middle": null,
+          "groups": [
+            {
+              "id": "seat:2",
+              "name": "First mate 2"
+            }
+          ],
+          "fleet": true
+        },
+        "groups": {
+          "web-home": "seat:2",
+          "shop-studio": "home"
+        }
+      }
+    ]
+  }
 }

@@ -107,13 +107,18 @@ function SearchPanel({
         { devices: shell.devicesShown, secrets: shell.secretsShown },
         panels,
         thisDesktop().keys,
-        // The crew's pages are project groups while the crew animation is grouped by project.
-        crewOrbit().byProject
+        // The crew's pages are project groups while grouped by project, first-mate groups while a branched fleet seats each mate's crew.
+        crewOrbit().byFleet
           ? {
-              "computers.previous": m.crewPreviousProjects(),
-              "computers.next": m.crewNextProjects(),
+              "computers.previous": m.crewPreviousFirstmates(),
+              "computers.next": m.crewNextFirstmates(),
             }
-          : {},
+          : crewOrbit().byProject
+            ? {
+                "computers.previous": m.crewPreviousProjects(),
+                "computers.next": m.crewNextProjects(),
+              }
+            : {},
       );
   const cards = includeCards
     ? cardSearchRows(shell, query, (card) => {

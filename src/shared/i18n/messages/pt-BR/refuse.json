@@ -1,5 +1,6 @@
 {
   "refuseACardCoversTheComputers": "Um cartão está cobrindo os computadores",
+  "refuseACardCoversTheFirstmates": "Um cartão está cobrindo os imediatos",
   "refuseACardCoversTheProjects": "Um cartão está cobrindo os projetos",
   "refuseARecordingIsRunning": "Há uma gravação em andamento",
   "refuseBrowserTabCannotBeFound": "A aba Navegador mostra uma imagem de uma página, então as palavras dela não podem ser buscadas",
@@ -44,8 +45,10 @@
   "refuseThereIsNoOtherTabToGo": "Não há outra aba para onde ir",
   "refuseThereIsOnlyOneProject": "Há apenas um projeto",
   "refuseTheseAreTheFirstComputers": "Estes são os primeiros computadores",
+  "refuseTheseAreTheFirstFirstmates": "Estes são os primeiros grupos do imediato",
   "refuseTheseAreTheFirstProjects": "Estes são os primeiros projetos",
   "refuseTheseAreTheLastComputers": "Estes são os últimos computadores",
+  "refuseTheseAreTheLastFirstmates": "Estes são os últimos grupos do imediato",
   "refuseTheseAreTheLastProjects": "Estes são os últimos projetos",
   "refuseThisCardAsksNoQuestions": "Este cartão não faz perguntas",
   "refuseThisCardCannotBeFound": "As palavras são buscadas em um cartão, um cartão anterior ou o registro de uma tarefa",

@@ -1218,14 +1218,17 @@
 "composerTooLongShorten" = "Demasiado largo para enviar. Acórtalo primero.";
 "composerWordsOnly" = "Solo se pueden enviar palabras hasta que se actualice Infinitary. Quita las imágenes y los archivos para enviar esto.";
 "crewAPart" = "Una parte";
+"crewFirstmateGroups" = "Grupos del primer oficial";
 "crewFirstmateLabel" = "Primer oficial - %1$@";
 "crewModelNames" = "Nombres de los modelos de la tripulación";
 "crewNextComputers" = "Computadoras siguientes";
+"crewNextFirstmates" = "Primeros oficiales siguientes";
 "crewNextProjects" = "Proyectos siguientes";
 "crewOrbitLabel" = "Tripulación - %2$@ trabajando, %1$@ en reposo";
 "crewOutOfReach" = "Fuera de alcance";
 "crewPartsCount" = "terminadas: %1$@, en ejecución: %2$@, en espera: %3$@";
 "crewPreviousComputers" = "Computadoras anteriores";
+"crewPreviousFirstmates" = "Primeros oficiales anteriores";
 "crewPreviousProjects" = "Proyectos anteriores";
 "crewProgramsAndParts" = "Programas y sus partes";
 "crewProjectGroups" = "Grupos de proyectos";
@@ -3545,6 +3548,7 @@
 "recordValidationSupplementary" = "%1$@ (complementario)";
 "recordWaitingDelivery" = "Pendiente de entrega: %1$@";
 "refuseACardCoversTheComputers" = "Una tarjeta tapa las computadoras";
+"refuseACardCoversTheFirstmates" = "Una tarjeta tapa a los primeros oficiales";
 "refuseACardCoversTheProjects" = "Una tarjeta tapa los proyectos";
 "refuseARecordingIsRunning" = "Hay una grabación en curso";
 "refuseBrowserTabCannotBeFound" = "La pestaña Navegador muestra una imagen de una página, así que sus palabras no se pueden buscar";
@@ -3589,8 +3593,10 @@
 "refuseThereIsNoOtherTabToGo" = "No hay otra pestaña a la que ir";
 "refuseThereIsOnlyOneProject" = "Solo hay un proyecto";
 "refuseTheseAreTheFirstComputers" = "Estas son las primeras computadoras";
+"refuseTheseAreTheFirstFirstmates" = "Estos son los primeros grupos del primer oficial";
 "refuseTheseAreTheFirstProjects" = "Estos son los primeros proyectos";
 "refuseTheseAreTheLastComputers" = "Estas son las últimas computadoras";
+"refuseTheseAreTheLastFirstmates" = "Estos son los últimos grupos del primer oficial";
 "refuseTheseAreTheLastProjects" = "Estos son los últimos proyectos";
 "refuseThisCardAsksNoQuestions" = "Esta tarjeta no hace preguntas";
 "refuseThisCardCannotBeFound" = "Las palabras se buscan en una tarjeta, una tarjeta anterior o el registro de una tarea";

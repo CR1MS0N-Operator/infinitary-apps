@@ -1382,14 +1382,17 @@
     <string name="composerTooLongShorten">너무 길어서 보낼 수 없어요. 먼저 줄여 주세요.</string>
     <string name="composerWordsOnly">Infinitary가 업데이트될 때까지는 글만 보낼 수 있어요. 보내려면 사진과 파일을 빼 주세요.</string>
     <string name="crewAPart">부분</string>
+    <string name="crewFirstmateGroups">일등항해사 그룹</string>
     <string name="crewFirstmateLabel">일등항해사 - %1$s</string>
     <string name="crewModelNames">선원 모델 이름</string>
     <string name="crewNextComputers">다음 컴퓨터</string>
+    <string name="crewNextFirstmates">다음 일등항해사</string>
     <string name="crewNextProjects">다음 프로젝트</string>
     <string name="crewOrbitLabel">선원들 - 작업 중 %2$s, 대기 %1$s</string>
     <string name="crewOutOfReach">연락 닿지 않음</string>
     <string name="crewPartsCount">끝남 %1$s, 실행 중 %2$s, 대기 %3$s</string>
     <string name="crewPreviousComputers">이전 컴퓨터</string>
+    <string name="crewPreviousFirstmates">이전 일등항해사</string>
     <string name="crewPreviousProjects">이전 프로젝트</string>
     <string name="crewProgramsAndParts">프로그램과 그 부분</string>
     <string name="crewProjectGroups">프로젝트 그룹</string>
@@ -4033,6 +4036,7 @@
     <string name="recordValidationSupplementary">%1$s (보충)</string>
     <string name="recordWaitingDelivery">전달 대기 중: %1$s</string>
     <string name="refuseACardCoversTheComputers">카드가 컴퓨터 목록을 가리고 있어요</string>
+    <string name="refuseACardCoversTheFirstmates">카드가 일등항해사 목록을 가리고 있어요</string>
     <string name="refuseACardCoversTheProjects">카드가 프로젝트 목록을 가리고 있어요</string>
     <string name="refuseARecordingIsRunning">녹음 중이에요</string>
     <string name="refuseBrowserTabCannotBeFound">브라우저 탭은 페이지의 그림이라 그 안의 단어는 찾을 수 없어요</string>
@@ -4077,8 +4081,10 @@
     <string name="refuseThereIsNoOtherTabToGo">이동할 다른 탭이 없어요</string>
     <string name="refuseThereIsOnlyOneProject">프로젝트가 하나뿐이에요</string>
     <string name="refuseTheseAreTheFirstComputers">처음 컴퓨터들이에요</string>
+    <string name="refuseTheseAreTheFirstFirstmates">처음 일등항해사 그룹이에요</string>
     <string name="refuseTheseAreTheFirstProjects">처음 프로젝트들이에요</string>
     <string name="refuseTheseAreTheLastComputers">마지막 컴퓨터들이에요</string>
+    <string name="refuseTheseAreTheLastFirstmates">마지막 일등항해사 그룹이에요</string>
     <string name="refuseTheseAreTheLastProjects">마지막 프로젝트들이에요</string>
     <string name="refuseThisCardAsksNoQuestions">이 카드에는 질문이 없어요</string>
     <string name="refuseThisCardCannotBeFound">단어는 카드, 지난 카드, 작업 기록에서 찾을 수 있어요</string>

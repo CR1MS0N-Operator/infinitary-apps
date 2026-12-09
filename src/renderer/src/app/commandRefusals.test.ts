@@ -397,6 +397,15 @@ describe("why a window command cannot run now", () => {
     expect(commandRefusal("computers.next", bare, grouped)).toBe(m.refuseTheseAreTheLastProjects());
     expect(commandRefusal("computers.previous", HOME, one)).toBe(m.refuseACardCoversTheComputers());
     expect(commandRefusal("computers.next", HOME, grouped)).toBe(m.refuseACardCoversTheProjects());
+    // While a branched fleet seats each first mate's crew under its own name, the pages are the mates'.
+    const fleet = { ...CLEAR, computers: { page: 0, pages: 1, byProject: true, byFleet: true } };
+    expect(commandRefusal("computers.previous", bare, fleet)).toBe(
+      m.refuseTheseAreTheFirstFirstmates(),
+    );
+    expect(commandRefusal("computers.next", bare, fleet)).toBe(m.refuseTheseAreTheLastFirstmates());
+    expect(commandRefusal("computers.previous", HOME, fleet)).toBe(
+      m.refuseACardCoversTheFirstmates(),
+    );
   });
 
   it("shows the next new card only while one besides the shown card is new", () => {

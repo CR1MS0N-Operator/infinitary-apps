@@ -823,6 +823,7 @@ function windowFacts(s: ShellState): WindowFacts {
       page: crewOrbit().page,
       pages: crewOrbit().pages,
       byProject: crewOrbit().byProject,
+      byFleet: crewOrbit().byFleet,
     },
     projectFocus: { shown: projectFocus.state().shown, focus: projectFocus.state().focus },
     panelCommand: (id, recording) => panelCommandRefusal(pluginHost, id, recording),

@@ -1218,14 +1218,17 @@
 "composerTooLongShorten" = "Слишком длинное для отправки. Сначала сократите его.";
 "composerWordsOnly" = "Пока Infinitary не обновят, можно отправлять только текст. Удалите изображения и файлы, чтобы отправить это сообщение.";
 "crewAPart" = "Часть";
+"crewFirstmateGroups" = "Группы старпома";
 "crewFirstmateLabel" = "Старпом — %1$@";
 "crewModelNames" = "Названия моделей экипажа";
 "crewNextComputers" = "Следующие компьютеры";
+"crewNextFirstmates" = "Следующие старпомы";
 "crewNextProjects" = "Следующие проекты";
 "crewOrbitLabel" = "Экипаж — работают: %2$@, свободны: %1$@";
 "crewOutOfReach" = "Вне досягаемости";
 "crewPartsCount" = "Завершено: %1$@, выполняется: %2$@, ждёт: %3$@";
 "crewPreviousComputers" = "Предыдущие компьютеры";
+"crewPreviousFirstmates" = "Предыдущие старпомы";
 "crewPreviousProjects" = "Предыдущие проекты";
 "crewProgramsAndParts" = "Программы и их части";
 "crewProjectGroups" = "Группы проектов";
@@ -3545,6 +3548,7 @@
 "recordValidationSupplementary" = "%1$@ (дополнительно)";
 "recordWaitingDelivery" = "Ждёт доставки: %1$@";
 "refuseACardCoversTheComputers" = "Карточка закрывает компьютеры";
+"refuseACardCoversTheFirstmates" = "Карточка закрывает старпомов";
 "refuseACardCoversTheProjects" = "Карточка закрывает проекты";
 "refuseARecordingIsRunning" = "Идёт запись";
 "refuseBrowserTabCannotBeFound" = "На вкладке «Браузер» показано изображение страницы, поэтому текст в ней не найти";
@@ -3589,8 +3593,10 @@
 "refuseThereIsNoOtherTabToGo" = "Нет другой вкладки для перехода";
 "refuseThereIsOnlyOneProject" = "Есть только один проект";
 "refuseTheseAreTheFirstComputers" = "Это первые компьютеры";
+"refuseTheseAreTheFirstFirstmates" = "Это первые группы старпома";
 "refuseTheseAreTheFirstProjects" = "Это первые проекты";
 "refuseTheseAreTheLastComputers" = "Это последние компьютеры";
+"refuseTheseAreTheLastFirstmates" = "Это последние группы старпома";
 "refuseTheseAreTheLastProjects" = "Это последние проекты";
 "refuseThisCardAsksNoQuestions" = "В этой карточке нет вопросов";
 "refuseThisCardCannotBeFound" = "Искать текст можно в карточке, прошлой карточке или журнале задачи";

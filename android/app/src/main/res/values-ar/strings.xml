@@ -1652,14 +1652,17 @@
     <string name="composerTooLongShorten">النص أطول من أن يُرسل. اختصره أولًا.</string>
     <string name="composerWordsOnly">يمكن إرسال الكلمات فقط حتى يتم تحديث Infinitary. أزل الصور والملفات لإرسال هذه الرسالة.</string>
     <string name="crewAPart">جزء</string>
+    <string name="crewFirstmateGroups">مجموعات نائب القبطان</string>
     <string name="crewFirstmateLabel">نائب القبطان - %1$s</string>
     <string name="crewModelNames">أسماء نماذج الطاقم</string>
     <string name="crewNextComputers">الحواسيب التالية</string>
+    <string name="crewNextFirstmates">نواب القبطان التاليون</string>
     <string name="crewNextProjects">المشاريع التالية</string>
     <string name="crewOrbitLabel">الطاقم - %2$s قيد العمل، %1$s خامل</string>
     <string name="crewOutOfReach">خارج المتناول</string>
     <string name="crewPartsCount">%1$s منتهٍ، %2$s قيد التشغيل، %3$s بالانتظار</string>
     <string name="crewPreviousComputers">الحواسيب السابقة</string>
+    <string name="crewPreviousFirstmates">نواب القبطان السابقون</string>
     <string name="crewPreviousProjects">المشاريع السابقة</string>
     <string name="crewProgramsAndParts">البرامج وأجزاؤها</string>
     <string name="crewProjectGroups">مجموعات المشاريع</string>
@@ -4843,6 +4846,7 @@
     <string name="recordValidationSupplementary">%1$s (تكميلي)</string>
     <string name="recordWaitingDelivery">بانتظار التسليم: %1$s</string>
     <string name="refuseACardCoversTheComputers">بطاقة تغطي الحواسيب</string>
+    <string name="refuseACardCoversTheFirstmates">بطاقة تغطي نواب القبطان</string>
     <string name="refuseACardCoversTheProjects">بطاقة تغطي المشاريع</string>
     <string name="refuseARecordingIsRunning">يجري تسجيل الآن</string>
     <string name="refuseBrowserTabCannotBeFound">تعرض علامة تبويب المتصفح صورة لصفحة، لذا لا يمكن البحث في كلماتها</string>
@@ -4887,8 +4891,10 @@
     <string name="refuseThereIsNoOtherTabToGo">لا توجد علامة تبويب أخرى للانتقال إليها</string>
     <string name="refuseThereIsOnlyOneProject">يوجد مشروع واحد فقط</string>
     <string name="refuseTheseAreTheFirstComputers">هذه الحواسيب الأولى</string>
+    <string name="refuseTheseAreTheFirstFirstmates">هذه مجموعات نائب القبطان الأولى</string>
     <string name="refuseTheseAreTheFirstProjects">هذه المشاريع الأولى</string>
     <string name="refuseTheseAreTheLastComputers">هذه الحواسيب الأخيرة</string>
+    <string name="refuseTheseAreTheLastFirstmates">هذه مجموعات نائب القبطان الأخيرة</string>
     <string name="refuseTheseAreTheLastProjects">هذه المشاريع الأخيرة</string>
     <string name="refuseThisCardAsksNoQuestions">لا تطرح هذه البطاقة أسئلة</string>
     <string name="refuseThisCardCannotBeFound">يُبحث عن الكلمات في بطاقة أو بطاقة سابقة أو سجل مهمة</string>

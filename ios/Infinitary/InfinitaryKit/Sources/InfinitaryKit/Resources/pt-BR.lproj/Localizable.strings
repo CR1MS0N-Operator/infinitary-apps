@@ -1218,14 +1218,17 @@
 "composerTooLongShorten" = "Longo demais para enviar. Encurte primeiro.";
 "composerWordsOnly" = "Só palavras podem ir até o Infinitary ser atualizado. Remova as imagens e os arquivos para enviar isto.";
 "crewAPart" = "Uma parte";
+"crewFirstmateGroups" = "Grupos do imediato";
 "crewFirstmateLabel" = "Imediato - %1$@";
 "crewModelNames" = "Nomes dos modelos da tripulação";
 "crewNextComputers" = "Próximos computadores";
+"crewNextFirstmates" = "Próximos imediatos";
 "crewNextProjects" = "Próximos projetos";
 "crewOrbitLabel" = "Tripulação - %2$@ trabalhando, %1$@ ociosos";
 "crewOutOfReach" = "Fora de alcance";
 "crewPartsCount" = "%1$@ concluídas, %2$@ em execução, %3$@ aguardando";
 "crewPreviousComputers" = "Computadores anteriores";
+"crewPreviousFirstmates" = "Imediatos anteriores";
 "crewPreviousProjects" = "Projetos anteriores";
 "crewProgramsAndParts" = "Programas e suas partes";
 "crewProjectGroups" = "Grupos de projetos";
@@ -3545,6 +3548,7 @@
 "recordValidationSupplementary" = "%1$@ (complementar)";
 "recordWaitingDelivery" = "Aguardando entrega: %1$@";
 "refuseACardCoversTheComputers" = "Um cartão está cobrindo os computadores";
+"refuseACardCoversTheFirstmates" = "Um cartão está cobrindo os imediatos";
 "refuseACardCoversTheProjects" = "Um cartão está cobrindo os projetos";
 "refuseARecordingIsRunning" = "Há uma gravação em andamento";
 "refuseBrowserTabCannotBeFound" = "A aba Navegador mostra uma imagem de uma página, então as palavras dela não podem ser buscadas";
@@ -3589,8 +3593,10 @@
 "refuseThereIsNoOtherTabToGo" = "Não há outra aba para onde ir";
 "refuseThereIsOnlyOneProject" = "Há apenas um projeto";
 "refuseTheseAreTheFirstComputers" = "Estes são os primeiros computadores";
+"refuseTheseAreTheFirstFirstmates" = "Estes são os primeiros grupos do imediato";
 "refuseTheseAreTheFirstProjects" = "Estes são os primeiros projetos";
 "refuseTheseAreTheLastComputers" = "Estes são os últimos computadores";
+"refuseTheseAreTheLastFirstmates" = "Estes são os últimos grupos do imediato";
 "refuseTheseAreTheLastProjects" = "Estes são os últimos projetos";
 "refuseThisCardAsksNoQuestions" = "Este cartão não faz perguntas";
 "refuseThisCardCannotBeFound" = "As palavras são buscadas em um cartão, um cartão anterior ou o registro de uma tarefa";

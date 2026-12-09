@@ -45963,6 +45963,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `A part`;
   }
+  function crewFirstmateGroups() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `مجموعات نائب القبطان`;
+      case "de":
+        return `Gruppen des Ersten Offiziers`;
+      case "es":
+        return `Grupos del primer oficial`;
+      case "fr":
+        return `Groupes du second`;
+      case "ja":
+        return `航海士のグループ`;
+      case "ko":
+        return `일등항해사 그룹`;
+      case "pt-BR":
+        return `Grupos do imediato`;
+      case "ru":
+        return `Группы старпома`;
+      case "vi":
+        return `Nhóm thuyền phó`;
+      case "zh-Hans":
+        return `大副分组`;
+      case "zh-Hant":
+        return `大副分組`;
+      case "en-XA":
+        return `[Ƒîŕšţ ɱáţé ĝŕöûþš ~~~~~~]`;
+      case "ar-XB":
+        return `‮First mate groups‬`;
+    }
+    return `First mate groups`;
+  }
   function crewFirstmateLabel(input2) {
     const state2 = input2.state;
     switch (currentLanguage()) {
@@ -46056,6 +46087,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Next computers‬`;
     }
     return `Next computers`;
+  }
+  function crewNextFirstmates() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `نواب القبطان التاليون`;
+      case "de":
+        return `Nächste Erste Offiziere`;
+      case "es":
+        return `Primeros oficiales siguientes`;
+      case "fr":
+        return `Seconds suivants`;
+      case "ja":
+        return `次の航海士`;
+      case "ko":
+        return `다음 일등항해사`;
+      case "pt-BR":
+        return `Próximos imediatos`;
+      case "ru":
+        return `Следующие старпомы`;
+      case "vi":
+        return `Các thuyền phó tiếp theo`;
+      case "zh-Hans":
+        return `下一组大副`;
+      case "zh-Hant":
+        return `下一組大副`;
+      case "en-XA":
+        return `[Ñéẋţ ƒîŕšţ ɱáţéš ~~~~~~]`;
+      case "ar-XB":
+        return `‮Next first mates‬`;
+    }
+    return `Next first mates`;
   }
   function crewNextProjects() {
     switch (currentLanguage()) {
@@ -46216,6 +46278,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Previous computers‬`;
     }
     return `Previous computers`;
+  }
+  function crewPreviousFirstmates() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `نواب القبطان السابقون`;
+      case "de":
+        return `Vorherige Erste Offiziere`;
+      case "es":
+        return `Primeros oficiales anteriores`;
+      case "fr":
+        return `Seconds précédents`;
+      case "ja":
+        return `前の航海士`;
+      case "ko":
+        return `이전 일등항해사`;
+      case "pt-BR":
+        return `Imediatos anteriores`;
+      case "ru":
+        return `Предыдущие старпомы`;
+      case "vi":
+        return `Các thuyền phó trước`;
+      case "zh-Hans":
+        return `上一组大副`;
+      case "zh-Hant":
+        return `上一組大副`;
+      case "en-XA":
+        return `[Þŕéṽîöûš ƒîŕšţ ɱáţéš ~~~~~~~]`;
+      case "ar-XB":
+        return `‮Previous first mates‬`;
+    }
+    return `Previous first mates`;
   }
   function crewPreviousProjects() {
     switch (currentLanguage()) {
@@ -91458,6 +91551,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `A card covers the computers`;
   }
+  function refuseACardCoversTheFirstmates() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `بطاقة تغطي نواب القبطان`;
+      case "de":
+        return `Eine Karte verdeckt die Ersten Offiziere`;
+      case "es":
+        return `Una tarjeta tapa a los primeros oficiales`;
+      case "fr":
+        return `Une carte recouvre les seconds`;
+      case "ja":
+        return `カードが航海士の表示を覆っています`;
+      case "ko":
+        return `카드가 일등항해사 목록을 가리고 있어요`;
+      case "pt-BR":
+        return `Um cartão está cobrindo os imediatos`;
+      case "ru":
+        return `Карточка закрывает старпомов`;
+      case "vi":
+        return `Một thẻ đang che danh sách thuyền phó`;
+      case "zh-Hans":
+        return `有卡片挡住了大副列表`;
+      case "zh-Hant":
+        return `有卡片擋住了大副清單`;
+      case "en-XA":
+        return `[Å çáŕð çöṽéŕš ţĥé ƒîŕšţ ɱáţéš ~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮A card covers the first mates‬`;
+    }
+    return `A card covers the first mates`;
+  }
   function refuseACardCoversTheProjects() {
     switch (currentLanguage()) {
       case "ar":
@@ -92826,6 +92950,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `These are the first computers`;
   }
+  function refuseTheseAreTheFirstFirstmates() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `هذه مجموعات نائب القبطان الأولى`;
+      case "de":
+        return `Das sind die ersten Gruppen des Ersten Offiziers`;
+      case "es":
+        return `Estos son los primeros grupos del primer oficial`;
+      case "fr":
+        return `Ce sont les premiers groupes du second`;
+      case "ja":
+        return `最初の航海士グループを表示しています`;
+      case "ko":
+        return `처음 일등항해사 그룹이에요`;
+      case "pt-BR":
+        return `Estes são os primeiros grupos do imediato`;
+      case "ru":
+        return `Это первые группы старпома`;
+      case "vi":
+        return `Đây là các nhóm thuyền phó đầu tiên`;
+      case "zh-Hans":
+        return `这已是第一组大副`;
+      case "zh-Hant":
+        return `這已經是最前面的大副分組`;
+      case "en-XA":
+        return `[Ţĥéšé áŕé ţĥé ƒîŕšţ ƒîŕšţ-ɱáţé ĝŕöûþš ~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮These are the first first-mate groups‬`;
+    }
+    return `These are the first first-mate groups`;
+  }
   function refuseTheseAreTheFirstProjects() {
     switch (currentLanguage()) {
       case "ar":
@@ -92887,6 +93042,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮These are the last computers‬`;
     }
     return `These are the last computers`;
+  }
+  function refuseTheseAreTheLastFirstmates() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `هذه مجموعات نائب القبطان الأخيرة`;
+      case "de":
+        return `Das sind die letzten Gruppen des Ersten Offiziers`;
+      case "es":
+        return `Estos son los últimos grupos del primer oficial`;
+      case "fr":
+        return `Ce sont les derniers groupes du second`;
+      case "ja":
+        return `最後の航海士グループを表示しています`;
+      case "ko":
+        return `마지막 일등항해사 그룹이에요`;
+      case "pt-BR":
+        return `Estes são os últimos grupos do imediato`;
+      case "ru":
+        return `Это последние группы старпома`;
+      case "vi":
+        return `Đây là các nhóm thuyền phó cuối cùng`;
+      case "zh-Hans":
+        return `这已是最后一组大副`;
+      case "zh-Hant":
+        return `這已經是最後面的大副分組`;
+      case "en-XA":
+        return `[Ţĥéšé áŕé ţĥé ļášţ ƒîŕšţ-ɱáţé ĝŕöûþš ~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮These are the last first-mate groups‬`;
+    }
+    return `These are the last first-mate groups`;
   }
   function refuseTheseAreTheLastProjects() {
     switch (currentLanguage()) {
@@ -189810,14 +189996,17 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     composerTooLongShorten,
     composerWordsOnly,
     crewAPart,
+    crewFirstmateGroups,
     crewFirstmateLabel,
     crewModelNames,
     crewNextComputers,
+    crewNextFirstmates,
     crewNextProjects,
     crewOrbitLabel,
     crewOutOfReach,
     crewPartsCount,
     crewPreviousComputers,
+    crewPreviousFirstmates,
     crewPreviousProjects,
     crewProgramsAndParts,
     crewProjectGroups,
@@ -191115,6 +191304,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     recordValidationSupplementary,
     recordWaitingDelivery,
     refuseACardCoversTheComputers,
+    refuseACardCoversTheFirstmates,
     refuseACardCoversTheProjects,
     refuseARecordingIsRunning,
     refuseBrowserTabCannotBeFound,
@@ -191159,8 +191349,10 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     refuseThereIsNoOtherTabToGo,
     refuseThereIsOnlyOneProject,
     refuseTheseAreTheFirstComputers,
+    refuseTheseAreTheFirstFirstmates,
     refuseTheseAreTheFirstProjects,
     refuseTheseAreTheLastComputers,
+    refuseTheseAreTheLastFirstmates,
     refuseTheseAreTheLastProjects,
     refuseThisCardAsksNoQuestions,
     refuseThisCardCannotBeFound,
@@ -195190,14 +195382,17 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "composerTooLongShorten": [],
     "composerWordsOnly": [],
     "crewAPart": [],
+    "crewFirstmateGroups": [],
     "crewFirstmateLabel": ["state"],
     "crewModelNames": [],
     "crewNextComputers": [],
+    "crewNextFirstmates": [],
     "crewNextProjects": [],
     "crewOrbitLabel": ["idle", "working"],
     "crewOutOfReach": [],
     "crewPartsCount": ["finished", "running", "waiting"],
     "crewPreviousComputers": [],
+    "crewPreviousFirstmates": [],
     "crewPreviousProjects": [],
     "crewProgramsAndParts": [],
     "crewProjectGroups": [],
@@ -196495,6 +196690,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "recordValidationSupplementary": ["action"],
     "recordWaitingDelivery": ["words"],
     "refuseACardCoversTheComputers": [],
+    "refuseACardCoversTheFirstmates": [],
     "refuseACardCoversTheProjects": [],
     "refuseARecordingIsRunning": [],
     "refuseBrowserTabCannotBeFound": [],
@@ -196539,8 +196735,10 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "refuseThereIsNoOtherTabToGo": [],
     "refuseThereIsOnlyOneProject": [],
     "refuseTheseAreTheFirstComputers": [],
+    "refuseTheseAreTheFirstFirstmates": [],
     "refuseTheseAreTheFirstProjects": [],
     "refuseTheseAreTheLastComputers": [],
+    "refuseTheseAreTheLastFirstmates": [],
     "refuseTheseAreTheLastProjects": [],
     "refuseThisCardAsksNoQuestions": [],
     "refuseThisCardCannotBeFound": [],

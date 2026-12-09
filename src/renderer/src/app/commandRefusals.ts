@@ -125,8 +125,8 @@ export type WindowFacts = {
   answerDoneReady?: boolean;
   /** The shown decision offers a way to say no (INF-3108). */
   declineReady?: boolean;
-  /** The crew's pages; byProject while the crew animation is grouped by project. */
-  computers?: { page: number; pages: number; byProject?: boolean };
+  /** The crew's pages; byProject while grouped by project, byFleet while a branched fleet seats each mate's crew. */
+  computers?: { page: number; pages: number; byProject?: boolean; byFleet?: boolean };
   /** The top bar's project pill: whether it shows, and the focus that holds (docs/project-focus.md). */
   projectFocus?: { shown: boolean; focus: string | null };
   updateAvailable?: boolean;
@@ -333,30 +333,38 @@ const REFUSALS: Readonly<
       : shownEntry(s)
         ? m.refuseACardCoversTheComputers()
         : null,
-  "computers.previous": (s, facts) =>
-    s.view !== "home"
-      ? m.refuseSettingsIsOpen()
-      : shownEntry(s)
-        ? facts.computers?.byProject
+  "computers.previous": (s, facts) => {
+    if (s.view !== "home") return m.refuseSettingsIsOpen();
+    if (shownEntry(s))
+      return facts.computers?.byFleet
+        ? m.refuseACardCoversTheFirstmates()
+        : facts.computers?.byProject
           ? m.refuseACardCoversTheProjects()
-          : m.refuseACardCoversTheComputers()
-        : !facts.computers || facts.computers.page === 0
-          ? facts.computers?.byProject
-            ? m.refuseTheseAreTheFirstProjects()
-            : m.refuseTheseAreTheFirstComputers()
-          : null,
-  "computers.next": (s, facts) =>
-    s.view !== "home"
-      ? m.refuseSettingsIsOpen()
-      : shownEntry(s)
-        ? facts.computers?.byProject
+          : m.refuseACardCoversTheComputers();
+    if (!facts.computers || facts.computers.page === 0)
+      return facts.computers?.byFleet
+        ? m.refuseTheseAreTheFirstFirstmates()
+        : facts.computers?.byProject
+          ? m.refuseTheseAreTheFirstProjects()
+          : m.refuseTheseAreTheFirstComputers();
+    return null;
+  },
+  "computers.next": (s, facts) => {
+    if (s.view !== "home") return m.refuseSettingsIsOpen();
+    if (shownEntry(s))
+      return facts.computers?.byFleet
+        ? m.refuseACardCoversTheFirstmates()
+        : facts.computers?.byProject
           ? m.refuseACardCoversTheProjects()
-          : m.refuseACardCoversTheComputers()
-        : !facts.computers || facts.computers.page + 1 >= facts.computers.pages
-          ? facts.computers?.byProject
-            ? m.refuseTheseAreTheLastProjects()
-            : m.refuseTheseAreTheLastComputers()
-          : null,
+          : m.refuseACardCoversTheComputers();
+    if (!facts.computers || facts.computers.page + 1 >= facts.computers.pages)
+      return facts.computers?.byFleet
+        ? m.refuseTheseAreTheLastFirstmates()
+        : facts.computers?.byProject
+          ? m.refuseTheseAreTheLastProjects()
+          : m.refuseTheseAreTheLastComputers();
+    return null;
+  },
   "first-mates.open": (s) =>
     s.view !== "home"
       ? m.refuseSettingsIsOpen()

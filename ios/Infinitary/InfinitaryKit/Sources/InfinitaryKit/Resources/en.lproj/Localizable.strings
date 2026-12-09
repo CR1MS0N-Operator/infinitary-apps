@@ -1218,14 +1218,17 @@
 "composerTooLongShorten" = "Too long to send. Shorten it first.";
 "composerWordsOnly" = "Only words can go until Infinitary is updated. Remove the pictures and files to send this.";
 "crewAPart" = "A part";
+"crewFirstmateGroups" = "First mate groups";
 "crewFirstmateLabel" = "First mate - %1$@";
 "crewModelNames" = "Crew model names";
 "crewNextComputers" = "Next computers";
+"crewNextFirstmates" = "Next first mates";
 "crewNextProjects" = "Next projects";
 "crewOrbitLabel" = "Crew - %2$@ working, %1$@ idle";
 "crewOutOfReach" = "Out of reach";
 "crewPartsCount" = "%1$@ finished, %2$@ running, %3$@ waiting";
 "crewPreviousComputers" = "Previous computers";
+"crewPreviousFirstmates" = "Previous first mates";
 "crewPreviousProjects" = "Previous projects";
 "crewProgramsAndParts" = "Programs and their parts";
 "crewProjectGroups" = "Project groups";
@@ -3545,6 +3548,7 @@
 "recordValidationSupplementary" = "%1$@ (supplementary)";
 "recordWaitingDelivery" = "Waiting to be delivered: %1$@";
 "refuseACardCoversTheComputers" = "A card covers the computers";
+"refuseACardCoversTheFirstmates" = "A card covers the first mates";
 "refuseACardCoversTheProjects" = "A card covers the projects";
 "refuseARecordingIsRunning" = "A recording is running";
 "refuseBrowserTabCannotBeFound" = "The Browser tab shows a picture of a page, so its words cannot be found";
@@ -3589,8 +3593,10 @@
 "refuseThereIsNoOtherTabToGo" = "There is no other tab to go to";
 "refuseThereIsOnlyOneProject" = "There is only one project";
 "refuseTheseAreTheFirstComputers" = "These are the first computers";
+"refuseTheseAreTheFirstFirstmates" = "These are the first first-mate groups";
 "refuseTheseAreTheFirstProjects" = "These are the first projects";
 "refuseTheseAreTheLastComputers" = "These are the last computers";
+"refuseTheseAreTheLastFirstmates" = "These are the last first-mate groups";
 "refuseTheseAreTheLastProjects" = "These are the last projects";
 "refuseThisCardAsksNoQuestions" = "This card asks no questions";
 "refuseThisCardCannotBeFound" = "Words are found in a card, a past card or a task's record";

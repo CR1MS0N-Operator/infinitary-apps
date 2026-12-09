@@ -12,17 +12,20 @@ struct PhoneSceneRoster {
             let inReach: Bool
             let grouping: String
             let focus: String?
+            /// The board's branch seats, joined: a fleet opening or closing regroups the crew, as a grouping change does.
+            let seats: String
         }
         private var key: Key?
         private var value: PhoneSceneRoster?
         private var retained: [String: Set<String>] = [:]
         func read(board: PhoneBoard?, presence: [PhoneComputerPresence], homeName: String, inReach: Bool, generation: Int, revision: Int,
                   grouping: String = "computer", focus: String? = nil) -> PhoneSceneRoster {
+            let seats = board.map { PhoneCrewGroups.branchSeats(of: $0).joined(separator: ",") } ?? ""
             let next = Key(revision: revision, generation: generation, presence: presence, homeName: homeName, inReach: inReach,
-                           grouping: grouping, focus: focus)
+                           grouping: grouping, focus: focus, seats: seats)
             if key == next, let value { return value }
             // Programs are remembered by the group their parts ran in, so a new grouping remembers afresh.
-            if key?.generation != generation || key?.grouping != grouping { retained = [:] }
+            if key?.generation != generation || key?.grouping != grouping || key?.seats != seats { retained = [:] }
             let roots = Set((board?.tasks ?? []).filter { $0.program == true && ($0.status == "active" || $0.status == "open") }.map(\.id))
             retained = retained.filter { roots.contains($0.key) }
             let crew = (board?.tasks ?? []).filter { $0.kind == "work" && $0.status == "active" && $0.program != true }
@@ -43,7 +46,7 @@ struct PhoneSceneRoster {
             var drawn = retained
             if let plan = grouped?.plan {
                 let groups = Set(plan.groups.map(\.id))
-                drawn = retained.mapValues { $0.filter { !$0.hasPrefix(PhoneCrewGroups.prefix) || groups.contains($0) } }
+                drawn = retained.mapValues { $0.filter { (!($0.hasPrefix(PhoneCrewGroups.prefix) || $0.hasPrefix(PhoneCrewGroups.seatPrefix)) || groups.contains($0)) } }
             }
             // Seats are remembered from the last read of a real board, as the desktop remembers them; a new scene seats everyone afresh.
             let books = key?.generation == generation && key?.grouping == grouping && (value?.sequence ?? -1) >= 0 ? value?.books : nil
@@ -141,8 +144,8 @@ struct PhoneSceneRoster {
     let generation: Int
     let sequence: Int
     let inReach: Bool
-    /// Each crewmate's group while the crew animation is grouped by project (`PhoneCrewGroups`), by task id; empty
-    /// while it is grouped by computer.
+    /// Each crewmate's group while the crew animation is grouped by project or by owning first mate
+    /// (`PhoneCrewGroups`), by task id; empty while it is grouped by computer.
     let groups: [String: String]
     var byProject: Bool { !groups.isEmpty }
 
@@ -171,8 +174,10 @@ struct PhoneSceneRoster {
         let groupNames = Dictionary((plan?.plan.groups ?? []).map { ($0.id, $0.name) }, uniquingKeysWith: { first, _ in first })
         // Grouped by project, the first mate's ring holds crew from every computer, so it takes the name of the middle
         // project sitting there, or none, as the desktop's (the captain's answer on the review of INF-6955's build).
+        // While branched, it takes the lead first mate's name, as the desktop's home cluster does.
         let middle = plan?.plan.middle.flatMap { id in (grouped["home"] ?? []).contains { $0.projectId == id } ? id : nil }
-        let homeLabel = plan == nil ? homeName : middle.flatMap { id in board?.projects.first { $0.id == id }?.name } ?? ""
+        let homeLabel = plan?.plan.fleet == true ? PhoneMessages.crewmateFirstmate()
+            : plan == nil ? homeName : middle.flatMap { id in board?.projects.first { $0.id == id }?.name } ?? ""
         computers = ids.map { id in
             let members = grouped[id] ?? [], observed = presence.first { $0.id == id }
             let roots = programs.filter { program in members.contains { $0.parentId == program.id && $0.reviewOf == nil } || retainedPrograms[program.id]?.contains(id) == true }

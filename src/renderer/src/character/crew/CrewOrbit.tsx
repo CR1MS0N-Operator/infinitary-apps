@@ -1022,6 +1022,7 @@ export function CrewOrbit({
   // crewmate's project in place of the window's light; it follows the
   // summary, not the pointer, so a sweep across the crew waits its beat.
   const byProject = computers?.byProject === true;
+  const byFleet = computers?.byFleet === true;
   // Grouped by project or by owning first mate, a summary lights its
   // computer's crew instead: crew seated on an away computer keep that
   // computer's key, so they dim while another computer's summary is open.
@@ -1678,7 +1679,13 @@ export function CrewOrbit({
       {computers && computers.pages > 1 && (
         <nav
           className="fm-computer-pages"
-          aria-label={byProject ? m.crewProjectGroups() : m.crewWorkComputers()}
+          aria-label={
+            byFleet
+              ? m.crewFirstmateGroups()
+              : byProject
+                ? m.crewProjectGroups()
+                : m.crewWorkComputers()
+          }
           style={{ top: extent / 2 + Math.min(248, (viewportHeight - CREW_FIT.reservePx) / 2) }}
         >
           <ComputerPageButton
@@ -1686,7 +1693,11 @@ export function CrewOrbit({
             disabled={computers.page === 0 || !interactive}
             onClick={() => computers.setPage(computers.page - 1)}
           >
-            {byProject ? m.crewPreviousProjects() : m.crewPreviousComputers()}
+            {byFleet
+              ? m.crewPreviousFirstmates()
+              : byProject
+                ? m.crewPreviousProjects()
+                : m.crewPreviousComputers()}
           </ComputerPageButton>
           <span>
             {computers.page + 1} / {computers.pages}
@@ -1696,7 +1707,11 @@ export function CrewOrbit({
             disabled={computers.page + 1 === computers.pages || !interactive}
             onClick={() => computers.setPage(computers.page + 1)}
           >
-            {byProject ? m.crewNextProjects() : m.crewNextComputers()}
+            {byFleet
+              ? m.crewNextFirstmates()
+              : byProject
+                ? m.crewNextProjects()
+                : m.crewNextComputers()}
           </ComputerPageButton>
         </nav>
       )}

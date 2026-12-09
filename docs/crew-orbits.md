@@ -228,6 +228,8 @@ Each seat's cluster is named for its first mate - the lead's ring takes the lead
 A crewmate the board has named a project for keeps its seat's group as it closes, as under project grouping.
 With one seat open nothing groups: the stage is as it was.
 While a crewmate's summary is open under fleet grouping, the light falls on its computer's crew across every seat, as under project grouping.
+The pages then page first-mate groups: the pager, its page commands and their refusals say first mates while branched, as they say projects while grouped by project.
+The iPhone and iPad companions seat the same way (`PhoneCrewGroups.fleetPlan`, replayed against `ComputerOrbits` readings in `PhoneCrewGroupsTests`); Android draws the shared stage, so it seats the same way from the same board and seat facts.
 
 ## Visible seats
 

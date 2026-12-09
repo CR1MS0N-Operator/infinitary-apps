@@ -1382,14 +1382,17 @@
     <string name="composerTooLongShorten">長すぎて送信できません。先に短くしてください。</string>
     <string name="composerWordsOnly">Infinitary が更新されるまで、送れるのは文字だけです。送るには画像とファイルを取り除いてください。</string>
     <string name="crewAPart">パート</string>
+    <string name="crewFirstmateGroups">航海士のグループ</string>
     <string name="crewFirstmateLabel">一等航海士 - %1$s</string>
     <string name="crewModelNames">乗組員のモデル名</string>
     <string name="crewNextComputers">次のコンピューター</string>
+    <string name="crewNextFirstmates">次の航海士</string>
     <string name="crewNextProjects">次のプロジェクト</string>
     <string name="crewOrbitLabel">乗組員 - %2$s人が作業中、%1$s人が待機中</string>
     <string name="crewOutOfReach">連絡がつきません</string>
     <string name="crewPartsCount">%1$s件完了、%2$s件実行中、%3$s件待機中</string>
     <string name="crewPreviousComputers">前のコンピューター</string>
+    <string name="crewPreviousFirstmates">前の航海士</string>
     <string name="crewPreviousProjects">前のプロジェクト</string>
     <string name="crewProgramsAndParts">プログラムとそのパート</string>
     <string name="crewProjectGroups">プロジェクトのグループ</string>
@@ -4033,6 +4036,7 @@
     <string name="recordValidationSupplementary">%1$s（補足）</string>
     <string name="recordWaitingDelivery">届くのを待っています：%1$s</string>
     <string name="refuseACardCoversTheComputers">カードがコンピューターの表示を覆っています</string>
+    <string name="refuseACardCoversTheFirstmates">カードが航海士の表示を覆っています</string>
     <string name="refuseACardCoversTheProjects">カードがプロジェクトの表示を覆っています</string>
     <string name="refuseARecordingIsRunning">録音中です</string>
     <string name="refuseBrowserTabCannotBeFound">ブラウザタブはページの画像なので、その言葉は検索できません</string>
@@ -4077,8 +4081,10 @@
     <string name="refuseThereIsNoOtherTabToGo">移動できる他のタブがありません</string>
     <string name="refuseThereIsOnlyOneProject">プロジェクトは1つだけです</string>
     <string name="refuseTheseAreTheFirstComputers">最初のコンピューターを表示しています</string>
+    <string name="refuseTheseAreTheFirstFirstmates">最初の航海士グループを表示しています</string>
     <string name="refuseTheseAreTheFirstProjects">最初のプロジェクトを表示しています</string>
     <string name="refuseTheseAreTheLastComputers">最後のコンピューターを表示しています</string>
+    <string name="refuseTheseAreTheLastFirstmates">最後の航海士グループを表示しています</string>
     <string name="refuseTheseAreTheLastProjects">最後のプロジェクトを表示しています</string>
     <string name="refuseThisCardAsksNoQuestions">このカードには質問がありません</string>
     <string name="refuseThisCardCannotBeFound">言葉を検索できるのはカード、過去のカード、タスクの記録です</string>

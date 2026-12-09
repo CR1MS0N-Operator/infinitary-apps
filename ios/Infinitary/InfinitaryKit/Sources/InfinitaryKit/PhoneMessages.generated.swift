@@ -1277,14 +1277,17 @@ public enum PhoneMessages {
     public static func `composerTooLongShorten`() -> String { PhoneWords.format("composerTooLongShorten", []) }
     public static func `composerWordsOnly`() -> String { PhoneWords.format("composerWordsOnly", []) }
     public static func `crewAPart`() -> String { PhoneWords.format("crewAPart", []) }
+    public static func `crewFirstmateGroups`() -> String { PhoneWords.format("crewFirstmateGroups", []) }
     public static func `crewFirstmateLabel`(`state`: String) -> String { PhoneWords.format("crewFirstmateLabel", [`state`]) }
     public static func `crewModelNames`() -> String { PhoneWords.format("crewModelNames", []) }
     public static func `crewNextComputers`() -> String { PhoneWords.format("crewNextComputers", []) }
+    public static func `crewNextFirstmates`() -> String { PhoneWords.format("crewNextFirstmates", []) }
     public static func `crewNextProjects`() -> String { PhoneWords.format("crewNextProjects", []) }
     public static func `crewOrbitLabel`(`idle`: String, `working`: String) -> String { PhoneWords.format("crewOrbitLabel", [`idle`, `working`]) }
     public static func `crewOutOfReach`() -> String { PhoneWords.format("crewOutOfReach", []) }
     public static func `crewPartsCount`(`finished`: String, `running`: String, `waiting`: String) -> String { PhoneWords.format("crewPartsCount", [`finished`, `running`, `waiting`]) }
     public static func `crewPreviousComputers`() -> String { PhoneWords.format("crewPreviousComputers", []) }
+    public static func `crewPreviousFirstmates`() -> String { PhoneWords.format("crewPreviousFirstmates", []) }
     public static func `crewPreviousProjects`() -> String { PhoneWords.format("crewPreviousProjects", []) }
     public static func `crewProgramsAndParts`() -> String { PhoneWords.format("crewProgramsAndParts", []) }
     public static func `crewProjectGroups`() -> String { PhoneWords.format("crewProjectGroups", []) }
@@ -3712,6 +3715,7 @@ public enum PhoneMessages {
     public static func `recordValidationSupplementary`(`action`: String) -> String { PhoneWords.format("recordValidationSupplementary", [`action`]) }
     public static func `recordWaitingDelivery`(`words`: String) -> String { PhoneWords.format("recordWaitingDelivery", [`words`]) }
     public static func `refuseACardCoversTheComputers`() -> String { PhoneWords.format("refuseACardCoversTheComputers", []) }
+    public static func `refuseACardCoversTheFirstmates`() -> String { PhoneWords.format("refuseACardCoversTheFirstmates", []) }
     public static func `refuseACardCoversTheProjects`() -> String { PhoneWords.format("refuseACardCoversTheProjects", []) }
     public static func `refuseARecordingIsRunning`() -> String { PhoneWords.format("refuseARecordingIsRunning", []) }
     public static func `refuseBrowserTabCannotBeFound`() -> String { PhoneWords.format("refuseBrowserTabCannotBeFound", []) }
@@ -3756,8 +3760,10 @@ public enum PhoneMessages {
     public static func `refuseThereIsNoOtherTabToGo`() -> String { PhoneWords.format("refuseThereIsNoOtherTabToGo", []) }
     public static func `refuseThereIsOnlyOneProject`() -> String { PhoneWords.format("refuseThereIsOnlyOneProject", []) }
     public static func `refuseTheseAreTheFirstComputers`() -> String { PhoneWords.format("refuseTheseAreTheFirstComputers", []) }
+    public static func `refuseTheseAreTheFirstFirstmates`() -> String { PhoneWords.format("refuseTheseAreTheFirstFirstmates", []) }
     public static func `refuseTheseAreTheFirstProjects`() -> String { PhoneWords.format("refuseTheseAreTheFirstProjects", []) }
     public static func `refuseTheseAreTheLastComputers`() -> String { PhoneWords.format("refuseTheseAreTheLastComputers", []) }
+    public static func `refuseTheseAreTheLastFirstmates`() -> String { PhoneWords.format("refuseTheseAreTheLastFirstmates", []) }
     public static func `refuseTheseAreTheLastProjects`() -> String { PhoneWords.format("refuseTheseAreTheLastProjects", []) }
     public static func `refuseThisCardAsksNoQuestions`() -> String { PhoneWords.format("refuseThisCardAsksNoQuestions", []) }
     public static func `refuseThisCardCannotBeFound`() -> String { PhoneWords.format("refuseThisCardCannotBeFound", []) }
@@ -7920,14 +7926,17 @@ extension PhoneWords {
         "composerTooLongShorten": [],
         "composerWordsOnly": [],
         "crewAPart": [],
+        "crewFirstmateGroups": [],
         "crewFirstmateLabel": ["state"],
         "crewModelNames": [],
         "crewNextComputers": [],
+        "crewNextFirstmates": [],
         "crewNextProjects": [],
         "crewOrbitLabel": ["idle", "working"],
         "crewOutOfReach": [],
         "crewPartsCount": ["finished", "running", "waiting"],
         "crewPreviousComputers": [],
+        "crewPreviousFirstmates": [],
         "crewPreviousProjects": [],
         "crewProgramsAndParts": [],
         "crewProjectGroups": [],
@@ -10355,6 +10364,7 @@ extension PhoneWords {
         "recordValidationSupplementary": ["action"],
         "recordWaitingDelivery": ["words"],
         "refuseACardCoversTheComputers": [],
+        "refuseACardCoversTheFirstmates": [],
         "refuseACardCoversTheProjects": [],
         "refuseARecordingIsRunning": [],
         "refuseBrowserTabCannotBeFound": [],
@@ -10399,8 +10409,10 @@ extension PhoneWords {
         "refuseThereIsNoOtherTabToGo": [],
         "refuseThereIsOnlyOneProject": [],
         "refuseTheseAreTheFirstComputers": [],
+        "refuseTheseAreTheFirstFirstmates": [],
         "refuseTheseAreTheFirstProjects": [],
         "refuseTheseAreTheLastComputers": [],
+        "refuseTheseAreTheLastFirstmates": [],
         "refuseTheseAreTheLastProjects": [],
         "refuseThisCardAsksNoQuestions": [],
         "refuseThisCardCannotBeFound": [],

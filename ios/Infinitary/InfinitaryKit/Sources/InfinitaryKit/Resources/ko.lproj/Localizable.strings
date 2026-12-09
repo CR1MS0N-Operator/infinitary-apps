@@ -1218,14 +1218,17 @@
 "composerTooLongShorten" = "너무 길어서 보낼 수 없어요. 먼저 줄여 주세요.";
 "composerWordsOnly" = "Infinitary가 업데이트될 때까지는 글만 보낼 수 있어요. 보내려면 사진과 파일을 빼 주세요.";
 "crewAPart" = "부분";
+"crewFirstmateGroups" = "일등항해사 그룹";
 "crewFirstmateLabel" = "일등항해사 - %1$@";
 "crewModelNames" = "선원 모델 이름";
 "crewNextComputers" = "다음 컴퓨터";
+"crewNextFirstmates" = "다음 일등항해사";
 "crewNextProjects" = "다음 프로젝트";
 "crewOrbitLabel" = "선원들 - 작업 중 %2$@, 대기 %1$@";
 "crewOutOfReach" = "연락 닿지 않음";
 "crewPartsCount" = "끝남 %1$@, 실행 중 %2$@, 대기 %3$@";
 "crewPreviousComputers" = "이전 컴퓨터";
+"crewPreviousFirstmates" = "이전 일등항해사";
 "crewPreviousProjects" = "이전 프로젝트";
 "crewProgramsAndParts" = "프로그램과 그 부분";
 "crewProjectGroups" = "프로젝트 그룹";
@@ -3545,6 +3548,7 @@
 "recordValidationSupplementary" = "%1$@ (보충)";
 "recordWaitingDelivery" = "전달 대기 중: %1$@";
 "refuseACardCoversTheComputers" = "카드가 컴퓨터 목록을 가리고 있어요";
+"refuseACardCoversTheFirstmates" = "카드가 일등항해사 목록을 가리고 있어요";
 "refuseACardCoversTheProjects" = "카드가 프로젝트 목록을 가리고 있어요";
 "refuseARecordingIsRunning" = "녹음 중이에요";
 "refuseBrowserTabCannotBeFound" = "브라우저 탭은 페이지의 그림이라 그 안의 단어는 찾을 수 없어요";
@@ -3589,8 +3593,10 @@
 "refuseThereIsNoOtherTabToGo" = "이동할 다른 탭이 없어요";
 "refuseThereIsOnlyOneProject" = "프로젝트가 하나뿐이에요";
 "refuseTheseAreTheFirstComputers" = "처음 컴퓨터들이에요";
+"refuseTheseAreTheFirstFirstmates" = "처음 일등항해사 그룹이에요";
 "refuseTheseAreTheFirstProjects" = "처음 프로젝트들이에요";
 "refuseTheseAreTheLastComputers" = "마지막 컴퓨터들이에요";
+"refuseTheseAreTheLastFirstmates" = "마지막 일등항해사 그룹이에요";
 "refuseTheseAreTheLastProjects" = "마지막 프로젝트들이에요";
 "refuseThisCardAsksNoQuestions" = "이 카드에는 질문이 없어요";
 "refuseThisCardCannotBeFound" = "단어는 카드, 지난 카드, 작업 기록에서 찾을 수 있어요";

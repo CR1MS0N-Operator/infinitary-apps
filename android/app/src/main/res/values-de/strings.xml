@@ -1436,14 +1436,17 @@
     <string name="composerTooLongShorten">Zu lang zum Senden. Kürze es zuerst.</string>
     <string name="composerWordsOnly">Bis Infinitary aktualisiert ist, können nur Worte gesendet werden. Entferne die Bilder und Dateien, um dies zu senden.</string>
     <string name="crewAPart">Ein Teil</string>
+    <string name="crewFirstmateGroups">Gruppen des Ersten Offiziers</string>
     <string name="crewFirstmateLabel">Erster Offizier – %1$s</string>
     <string name="crewModelNames">Modellnamen der Crew</string>
     <string name="crewNextComputers">Nächste Computer</string>
+    <string name="crewNextFirstmates">Nächste Erste Offiziere</string>
     <string name="crewNextProjects">Nächste Projekte</string>
     <string name="crewOrbitLabel">Crew – %2$s arbeiten, %1$s frei</string>
     <string name="crewOutOfReach">Außer Reichweite</string>
     <string name="crewPartsCount">%1$s abgeschlossen, %2$s laufen, %3$s warten</string>
     <string name="crewPreviousComputers">Vorherige Computer</string>
+    <string name="crewPreviousFirstmates">Vorherige Erste Offiziere</string>
     <string name="crewPreviousProjects">Vorherige Projekte</string>
     <string name="crewProgramsAndParts">Programme und ihre Teile</string>
     <string name="crewProjectGroups">Projektgruppen</string>
@@ -4195,6 +4198,7 @@
     <string name="recordValidationSupplementary">%1$s (ergänzend)</string>
     <string name="recordWaitingDelivery">Wartet auf Zustellung: %1$s</string>
     <string name="refuseACardCoversTheComputers">Eine Karte verdeckt die Computer</string>
+    <string name="refuseACardCoversTheFirstmates">Eine Karte verdeckt die Ersten Offiziere</string>
     <string name="refuseACardCoversTheProjects">Eine Karte verdeckt die Projekte</string>
     <string name="refuseARecordingIsRunning">Eine Aufnahme läuft</string>
     <string name="refuseBrowserTabCannotBeFound">Der Tab „Browser“ zeigt ein Bild einer Seite, darum lassen sich seine Wörter nicht finden</string>
@@ -4239,8 +4243,10 @@
     <string name="refuseThereIsNoOtherTabToGo">Es gibt keinen anderen Tab</string>
     <string name="refuseThereIsOnlyOneProject">Es gibt nur ein Projekt</string>
     <string name="refuseTheseAreTheFirstComputers">Das sind die ersten Computer</string>
+    <string name="refuseTheseAreTheFirstFirstmates">Das sind die ersten Gruppen des Ersten Offiziers</string>
     <string name="refuseTheseAreTheFirstProjects">Das sind die ersten Projekte</string>
     <string name="refuseTheseAreTheLastComputers">Das sind die letzten Computer</string>
+    <string name="refuseTheseAreTheLastFirstmates">Das sind die letzten Gruppen des Ersten Offiziers</string>
     <string name="refuseTheseAreTheLastProjects">Das sind die letzten Projekte</string>
     <string name="refuseThisCardAsksNoQuestions">Diese Karte stellt keine Fragen</string>
     <string name="refuseThisCardCannotBeFound">Wörter werden in einer Karte, einer früheren Karte oder der Akte einer Aufgabe gefunden</string>

@@ -1,5 +1,6 @@
 {
   "refuseACardCoversTheComputers": "Une carte recouvre les ordinateurs",
+  "refuseACardCoversTheFirstmates": "Une carte recouvre les seconds",
   "refuseACardCoversTheProjects": "Une carte recouvre les projets",
   "refuseARecordingIsRunning": "Un enregistrement est en cours",
   "refuseBrowserTabCannotBeFound": "L’onglet Navigateur montre une image d’une page, ses mots ne peuvent donc pas être recherchés",
@@ -44,8 +45,10 @@
   "refuseThereIsNoOtherTabToGo": "Il n’y a pas d’autre onglet où aller",
   "refuseThereIsOnlyOneProject": "Il n’y a qu’un seul projet",
   "refuseTheseAreTheFirstComputers": "Ce sont les premiers ordinateurs",
+  "refuseTheseAreTheFirstFirstmates": "Ce sont les premiers groupes du second",
   "refuseTheseAreTheFirstProjects": "Ce sont les premiers projets",
   "refuseTheseAreTheLastComputers": "Ce sont les derniers ordinateurs",
+  "refuseTheseAreTheLastFirstmates": "Ce sont les derniers groupes du second",
   "refuseTheseAreTheLastProjects": "Ce sont les derniers projets",
   "refuseThisCardAsksNoQuestions": "Cette carte ne pose aucune question",
   "refuseThisCardCannotBeFound": "Les mots se recherchent dans une carte, une carte passée ou le dossier d’une tâche",

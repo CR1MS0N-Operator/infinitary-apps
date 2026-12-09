@@ -1,5 +1,6 @@
 {
   "refuseACardCoversTheComputers": "Một thẻ đang che danh sách máy tính",
+  "refuseACardCoversTheFirstmates": "Một thẻ đang che danh sách thuyền phó",
   "refuseACardCoversTheProjects": "Một thẻ đang che danh sách dự án",
   "refuseARecordingIsRunning": "Đang ghi âm",
   "refuseBrowserTabCannotBeFound": "Thẻ mục Trình duyệt hiển thị ảnh của một trang, nên không thể tìm từ trong đó",
@@ -44,8 +45,10 @@
   "refuseThereIsNoOtherTabToGo": "Không có thẻ mục nào khác để chuyển tới",
   "refuseThereIsOnlyOneProject": "Chỉ có một dự án duy nhất",
   "refuseTheseAreTheFirstComputers": "Đây là các máy tính đầu tiên",
+  "refuseTheseAreTheFirstFirstmates": "Đây là các nhóm thuyền phó đầu tiên",
   "refuseTheseAreTheFirstProjects": "Đây là các dự án đầu tiên",
   "refuseTheseAreTheLastComputers": "Đây là các máy tính cuối cùng",
+  "refuseTheseAreTheLastFirstmates": "Đây là các nhóm thuyền phó cuối cùng",
   "refuseTheseAreTheLastProjects": "Đây là các dự án cuối cùng",
   "refuseThisCardAsksNoQuestions": "Thẻ này không hỏi câu nào",
   "refuseThisCardCannotBeFound": "Chỉ có thể tìm từ trong một thẻ, thẻ trước đây hoặc hồ sơ tác vụ",

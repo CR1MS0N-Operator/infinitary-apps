@@ -1,5 +1,6 @@
 {
   "refuseACardCoversTheComputers": "Карточка закрывает компьютеры",
+  "refuseACardCoversTheFirstmates": "Карточка закрывает старпомов",
   "refuseACardCoversTheProjects": "Карточка закрывает проекты",
   "refuseARecordingIsRunning": "Идёт запись",
   "refuseBrowserTabCannotBeFound": "На вкладке «Браузер» показано изображение страницы, поэтому текст в ней не найти",
@@ -44,8 +45,10 @@
   "refuseThereIsNoOtherTabToGo": "Нет другой вкладки для перехода",
   "refuseThereIsOnlyOneProject": "Есть только один проект",
   "refuseTheseAreTheFirstComputers": "Это первые компьютеры",
+  "refuseTheseAreTheFirstFirstmates": "Это первые группы старпома",
   "refuseTheseAreTheFirstProjects": "Это первые проекты",
   "refuseTheseAreTheLastComputers": "Это последние компьютеры",
+  "refuseTheseAreTheLastFirstmates": "Это последние группы старпома",
   "refuseTheseAreTheLastProjects": "Это последние проекты",
   "refuseThisCardAsksNoQuestions": "В этой карточке нет вопросов",
   "refuseThisCardCannotBeFound": "Искать текст можно в карточке, прошлой карточке или журнале задачи",

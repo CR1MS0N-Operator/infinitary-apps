@@ -1382,14 +1382,17 @@
     <string name="composerTooLongShorten">Quá dài để gửi. Hãy rút ngắn trước.</string>
     <string name="composerWordsOnly">Chỉ có thể gửi chữ cho đến khi Infinitary được cập nhật. Hãy gỡ ảnh và tệp để gửi tin này.</string>
     <string name="crewAPart">Một phần</string>
+    <string name="crewFirstmateGroups">Nhóm thuyền phó</string>
     <string name="crewFirstmateLabel">Thuyền phó - %1$s</string>
     <string name="crewModelNames">Tên mô hình của thủy thủ đoàn</string>
     <string name="crewNextComputers">Các máy tính tiếp theo</string>
+    <string name="crewNextFirstmates">Các thuyền phó tiếp theo</string>
     <string name="crewNextProjects">Các dự án tiếp theo</string>
     <string name="crewOrbitLabel">Thủy thủ đoàn - %2$s đang làm, %1$s đang nghỉ</string>
     <string name="crewOutOfReach">Ngoài tầm với</string>
     <string name="crewPartsCount">%1$s đã xong, %2$s đang chạy, %3$s đang chờ</string>
     <string name="crewPreviousComputers">Các máy tính trước</string>
+    <string name="crewPreviousFirstmates">Các thuyền phó trước</string>
     <string name="crewPreviousProjects">Các dự án trước</string>
     <string name="crewProgramsAndParts">Các chương trình và các phần của chúng</string>
     <string name="crewProjectGroups">Các nhóm dự án</string>
@@ -4033,6 +4036,7 @@
     <string name="recordValidationSupplementary">%1$s (bổ sung)</string>
     <string name="recordWaitingDelivery">Đang chờ bàn giao: %1$s</string>
     <string name="refuseACardCoversTheComputers">Một thẻ đang che danh sách máy tính</string>
+    <string name="refuseACardCoversTheFirstmates">Một thẻ đang che danh sách thuyền phó</string>
     <string name="refuseACardCoversTheProjects">Một thẻ đang che danh sách dự án</string>
     <string name="refuseARecordingIsRunning">Đang ghi âm</string>
     <string name="refuseBrowserTabCannotBeFound">Thẻ mục Trình duyệt hiển thị ảnh của một trang, nên không thể tìm từ trong đó</string>
@@ -4077,8 +4081,10 @@
     <string name="refuseThereIsNoOtherTabToGo">Không có thẻ mục nào khác để chuyển tới</string>
     <string name="refuseThereIsOnlyOneProject">Chỉ có một dự án duy nhất</string>
     <string name="refuseTheseAreTheFirstComputers">Đây là các máy tính đầu tiên</string>
+    <string name="refuseTheseAreTheFirstFirstmates">Đây là các nhóm thuyền phó đầu tiên</string>
     <string name="refuseTheseAreTheFirstProjects">Đây là các dự án đầu tiên</string>
     <string name="refuseTheseAreTheLastComputers">Đây là các máy tính cuối cùng</string>
+    <string name="refuseTheseAreTheLastFirstmates">Đây là các nhóm thuyền phó cuối cùng</string>
     <string name="refuseTheseAreTheLastProjects">Đây là các dự án cuối cùng</string>
     <string name="refuseThisCardAsksNoQuestions">Thẻ này không hỏi câu nào</string>
     <string name="refuseThisCardCannotBeFound">Chỉ có thể tìm từ trong một thẻ, thẻ trước đây hoặc hồ sơ tác vụ</string>

@@ -1218,14 +1218,17 @@
 "composerTooLongShorten" = "長すぎて送信できません。先に短くしてください。";
 "composerWordsOnly" = "Infinitary が更新されるまで、送れるのは文字だけです。送るには画像とファイルを取り除いてください。";
 "crewAPart" = "パート";
+"crewFirstmateGroups" = "航海士のグループ";
 "crewFirstmateLabel" = "一等航海士 - %1$@";
 "crewModelNames" = "乗組員のモデル名";
 "crewNextComputers" = "次のコンピューター";
+"crewNextFirstmates" = "次の航海士";
 "crewNextProjects" = "次のプロジェクト";
 "crewOrbitLabel" = "乗組員 - %2$@人が作業中、%1$@人が待機中";
 "crewOutOfReach" = "連絡がつきません";
 "crewPartsCount" = "%1$@件完了、%2$@件実行中、%3$@件待機中";
 "crewPreviousComputers" = "前のコンピューター";
+"crewPreviousFirstmates" = "前の航海士";
 "crewPreviousProjects" = "前のプロジェクト";
 "crewProgramsAndParts" = "プログラムとそのパート";
 "crewProjectGroups" = "プロジェクトのグループ";
@@ -3545,6 +3548,7 @@
 "recordValidationSupplementary" = "%1$@（補足）";
 "recordWaitingDelivery" = "届くのを待っています：%1$@";
 "refuseACardCoversTheComputers" = "カードがコンピューターの表示を覆っています";
+"refuseACardCoversTheFirstmates" = "カードが航海士の表示を覆っています";
 "refuseACardCoversTheProjects" = "カードがプロジェクトの表示を覆っています";
 "refuseARecordingIsRunning" = "録音中です";
 "refuseBrowserTabCannotBeFound" = "ブラウザタブはページの画像なので、その言葉は検索できません";
@@ -3589,8 +3593,10 @@
 "refuseThereIsNoOtherTabToGo" = "移動できる他のタブがありません";
 "refuseThereIsOnlyOneProject" = "プロジェクトは1つだけです";
 "refuseTheseAreTheFirstComputers" = "最初のコンピューターを表示しています";
+"refuseTheseAreTheFirstFirstmates" = "最初の航海士グループを表示しています";
 "refuseTheseAreTheFirstProjects" = "最初のプロジェクトを表示しています";
 "refuseTheseAreTheLastComputers" = "最後のコンピューターを表示しています";
+"refuseTheseAreTheLastFirstmates" = "最後の航海士グループを表示しています";
 "refuseTheseAreTheLastProjects" = "最後のプロジェクトを表示しています";
 "refuseThisCardAsksNoQuestions" = "このカードには質問がありません";
 "refuseThisCardCannotBeFound" = "言葉を検索できるのはカード、過去のカード、タスクの記録です";

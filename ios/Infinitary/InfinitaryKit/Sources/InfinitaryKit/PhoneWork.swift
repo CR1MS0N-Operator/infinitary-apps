@@ -391,6 +391,9 @@ public struct PhoneBoard: Decodable, Sendable {
         public let archived: Bool?
         /// The project's own tags, alphabetical (`projectTagViewSchema`); absent while it has none, and from an older Mac.
         public let tags: [PhoneTask.Tag]?
+        /// The branch first mate owning the project (`projectViewSchema`'s `firstmateSeat`): absent for the lead's
+        /// projects and from an older Mac, which seats them under the lead either way.
+        public let firstmateSeat: String?
         /// A repository's name and kind. The project focus offers the app's own workspace only while it lists a task.
         public struct Repo: Decodable, Sendable {
             public let name: String

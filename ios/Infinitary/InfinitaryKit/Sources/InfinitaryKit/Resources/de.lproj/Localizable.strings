@@ -1218,14 +1218,17 @@
 "composerTooLongShorten" = "Zu lang zum Senden. Kürze es zuerst.";
 "composerWordsOnly" = "Bis Infinitary aktualisiert ist, können nur Worte gesendet werden. Entferne die Bilder und Dateien, um dies zu senden.";
 "crewAPart" = "Ein Teil";
+"crewFirstmateGroups" = "Gruppen des Ersten Offiziers";
 "crewFirstmateLabel" = "Erster Offizier – %1$@";
 "crewModelNames" = "Modellnamen der Crew";
 "crewNextComputers" = "Nächste Computer";
+"crewNextFirstmates" = "Nächste Erste Offiziere";
 "crewNextProjects" = "Nächste Projekte";
 "crewOrbitLabel" = "Crew – %2$@ arbeiten, %1$@ frei";
 "crewOutOfReach" = "Außer Reichweite";
 "crewPartsCount" = "%1$@ abgeschlossen, %2$@ laufen, %3$@ warten";
 "crewPreviousComputers" = "Vorherige Computer";
+"crewPreviousFirstmates" = "Vorherige Erste Offiziere";
 "crewPreviousProjects" = "Vorherige Projekte";
 "crewProgramsAndParts" = "Programme und ihre Teile";
 "crewProjectGroups" = "Projektgruppen";
@@ -3545,6 +3548,7 @@
 "recordValidationSupplementary" = "%1$@ (ergänzend)";
 "recordWaitingDelivery" = "Wartet auf Zustellung: %1$@";
 "refuseACardCoversTheComputers" = "Eine Karte verdeckt die Computer";
+"refuseACardCoversTheFirstmates" = "Eine Karte verdeckt die Ersten Offiziere";
 "refuseACardCoversTheProjects" = "Eine Karte verdeckt die Projekte";
 "refuseARecordingIsRunning" = "Eine Aufnahme läuft";
 "refuseBrowserTabCannotBeFound" = "Der Tab „Browser“ zeigt ein Bild einer Seite, darum lassen sich seine Wörter nicht finden";
@@ -3589,8 +3593,10 @@
 "refuseThereIsNoOtherTabToGo" = "Es gibt keinen anderen Tab";
 "refuseThereIsOnlyOneProject" = "Es gibt nur ein Projekt";
 "refuseTheseAreTheFirstComputers" = "Das sind die ersten Computer";
+"refuseTheseAreTheFirstFirstmates" = "Das sind die ersten Gruppen des Ersten Offiziers";
 "refuseTheseAreTheFirstProjects" = "Das sind die ersten Projekte";
 "refuseTheseAreTheLastComputers" = "Das sind die letzten Computer";
+"refuseTheseAreTheLastFirstmates" = "Das sind die letzten Gruppen des Ersten Offiziers";
 "refuseTheseAreTheLastProjects" = "Das sind die letzten Projekte";
 "refuseThisCardAsksNoQuestions" = "Diese Karte stellt keine Fragen";
 "refuseThisCardCannotBeFound" = "Wörter werden in einer Karte, einer früheren Karte oder der Akte einer Aufgabe gefunden";

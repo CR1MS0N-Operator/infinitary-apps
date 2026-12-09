@@ -1490,14 +1490,17 @@
     <string name="composerTooLongShorten">Demasiado largo para enviar. Acórtalo primero.</string>
     <string name="composerWordsOnly">Solo se pueden enviar palabras hasta que se actualice Infinitary. Quita las imágenes y los archivos para enviar esto.</string>
     <string name="crewAPart">Una parte</string>
+    <string name="crewFirstmateGroups">Grupos del primer oficial</string>
     <string name="crewFirstmateLabel">Primer oficial - %1$s</string>
     <string name="crewModelNames">Nombres de los modelos de la tripulación</string>
     <string name="crewNextComputers">Computadoras siguientes</string>
+    <string name="crewNextFirstmates">Primeros oficiales siguientes</string>
     <string name="crewNextProjects">Proyectos siguientes</string>
     <string name="crewOrbitLabel">Tripulación - %2$s trabajando, %1$s en reposo</string>
     <string name="crewOutOfReach">Fuera de alcance</string>
     <string name="crewPartsCount">terminadas: %1$s, en ejecución: %2$s, en espera: %3$s</string>
     <string name="crewPreviousComputers">Computadoras anteriores</string>
+    <string name="crewPreviousFirstmates">Primeros oficiales anteriores</string>
     <string name="crewPreviousProjects">Proyectos anteriores</string>
     <string name="crewProgramsAndParts">Programas y sus partes</string>
     <string name="crewProjectGroups">Grupos de proyectos</string>
@@ -4357,6 +4360,7 @@
     <string name="recordValidationSupplementary">%1$s (complementario)</string>
     <string name="recordWaitingDelivery">Pendiente de entrega: %1$s</string>
     <string name="refuseACardCoversTheComputers">Una tarjeta tapa las computadoras</string>
+    <string name="refuseACardCoversTheFirstmates">Una tarjeta tapa a los primeros oficiales</string>
     <string name="refuseACardCoversTheProjects">Una tarjeta tapa los proyectos</string>
     <string name="refuseARecordingIsRunning">Hay una grabación en curso</string>
     <string name="refuseBrowserTabCannotBeFound">La pestaña Navegador muestra una imagen de una página, así que sus palabras no se pueden buscar</string>
@@ -4401,8 +4405,10 @@
     <string name="refuseThereIsNoOtherTabToGo">No hay otra pestaña a la que ir</string>
     <string name="refuseThereIsOnlyOneProject">Solo hay un proyecto</string>
     <string name="refuseTheseAreTheFirstComputers">Estas son las primeras computadoras</string>
+    <string name="refuseTheseAreTheFirstFirstmates">Estos son los primeros grupos del primer oficial</string>
     <string name="refuseTheseAreTheFirstProjects">Estos son los primeros proyectos</string>
     <string name="refuseTheseAreTheLastComputers">Estas son las últimas computadoras</string>
+    <string name="refuseTheseAreTheLastFirstmates">Estos son los últimos grupos del primer oficial</string>
     <string name="refuseTheseAreTheLastProjects">Estos son los últimos proyectos</string>
     <string name="refuseThisCardAsksNoQuestions">Esta tarjeta no hace preguntas</string>
     <string name="refuseThisCardCannotBeFound">Las palabras se buscan en una tarjeta, una tarjeta anterior o el registro de una tarea</string>

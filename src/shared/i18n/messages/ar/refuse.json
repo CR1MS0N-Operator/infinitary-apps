@@ -1,5 +1,6 @@
 {
   "refuseACardCoversTheComputers": "بطاقة تغطي الحواسيب",
+  "refuseACardCoversTheFirstmates": "بطاقة تغطي نواب القبطان",
   "refuseACardCoversTheProjects": "بطاقة تغطي المشاريع",
   "refuseARecordingIsRunning": "يجري تسجيل الآن",
   "refuseBrowserTabCannotBeFound": "تعرض علامة تبويب المتصفح صورة لصفحة، لذا لا يمكن البحث في كلماتها",
@@ -44,8 +45,10 @@
   "refuseThereIsNoOtherTabToGo": "لا توجد علامة تبويب أخرى للانتقال إليها",
   "refuseThereIsOnlyOneProject": "يوجد مشروع واحد فقط",
   "refuseTheseAreTheFirstComputers": "هذه الحواسيب الأولى",
+  "refuseTheseAreTheFirstFirstmates": "هذه مجموعات نائب القبطان الأولى",
   "refuseTheseAreTheFirstProjects": "هذه المشاريع الأولى",
   "refuseTheseAreTheLastComputers": "هذه الحواسيب الأخيرة",
+  "refuseTheseAreTheLastFirstmates": "هذه مجموعات نائب القبطان الأخيرة",
   "refuseTheseAreTheLastProjects": "هذه المشاريع الأخيرة",
   "refuseThisCardAsksNoQuestions": "لا تطرح هذه البطاقة أسئلة",
   "refuseThisCardCannotBeFound": "يُبحث عن الكلمات في بطاقة أو بطاقة سابقة أو سجل مهمة",
