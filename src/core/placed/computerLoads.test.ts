@@ -43,8 +43,10 @@ function fixture() {
   );
   const localReads = vi.fn(() => snapshot);
   const taskIds = vi.fn(() => snapshot.runs.map((run) => run.taskId));
+  const changed = vi.fn();
   const reader = new ComputerLoads({
     local: { snapshot: localReads, taskIds, reconsider: () => {} },
+    changed,
     overrides: () => ["captain-approved"],
     moving: () => moving,
     work: {
@@ -62,6 +64,7 @@ function fixture() {
   return {
     reader,
     ask,
+    changed,
     localReads,
     taskIds,
     age: (age: number) => {
@@ -275,6 +278,53 @@ describe("a computer's declared runs at the home", () => {
     answer(snapshot);
     await Promise.resolve();
     expect(f.reader.read("mini")).toEqual({ status: "fresh", runs: [] });
+  });
+
+  // INF-10149, the captain's pick: a run waiting for room on a work computer
+  // re-read every live task every two seconds, because the room its line had
+  // free moved on each reading. Only runs that move change the task list.
+  it("changes the task list when a computer's runs move, not when only a waiting run's free room or age does", async () => {
+    const f = fixture();
+    const front: LoadSnapshot["runs"][number] = {
+      id: "5d0c8f3a-1b7e-4c62-9a4d-3e8f71b2c605",
+      taskId: "b5197707",
+      demand: { cpu: 8, memoryBytes: 16 * 1024 ** 3 },
+      state: "waiting",
+      ahead: 0,
+      reason: "capacity",
+      free: { cpu: 3.4, memoryBytes: 6_174_015_488 },
+      ageMs: 412_000,
+    };
+    f.ask.mockResolvedValueOnce({ runs: [front] });
+    await f.reader.refresh("mini");
+    expect(f.changed).toHaveBeenCalledTimes(1);
+
+    f.ask.mockResolvedValueOnce({
+      runs: [{ ...front, free: { cpu: 2.9, memoryBytes: 5_905_580_032 }, ageMs: 414_000 }],
+    });
+    await f.reader.refresh("mini");
+    expect(f.changed).toHaveBeenCalledTimes(1);
+    expect(f.reader.read("mini")).toMatchObject({
+      status: "fresh",
+      runs: [{ free: { cpu: 2.9, memoryBytes: 5_905_580_032 } }],
+    });
+
+    f.ask.mockResolvedValueOnce({
+      runs: [
+        { ...front, free: { cpu: 2.7, memoryBytes: 5_771_362_304 }, ageMs: 416_000 },
+        {
+          id: "e41a9c27-60d3-4b85-8f1e-7a2c95d03b18",
+          taskId: "c4e7a019",
+          demand: { cpu: 2, memoryBytes: 4 * 1024 ** 3 },
+          state: "waiting",
+          ahead: 1,
+          reason: "line",
+          ageMs: 0,
+        },
+      ],
+    });
+    await f.reader.refresh("mini");
+    expect(f.changed).toHaveBeenCalledTimes(2);
   });
 
   it("does not replace a known living run with an empty answer on malformed data", async () => {

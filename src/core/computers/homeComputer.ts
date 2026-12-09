@@ -14,6 +14,7 @@ import type { ProviderView } from "@shared/providers";
 import { CLAUDE_PROVIDER_ID, isOneActiveProvider } from "@shared/providers";
 import type { QuotaSnapshotView, RoutingSettings } from "@shared/quota";
 import type { AccountVault } from "../pi/accountVault";
+import type { ManagedPolicyOwner } from "../policy/managedPolicy";
 import type { AccountChange, Computer, SignInBridge, SignInsNow } from "./computers";
 import type { ComputerCopiesSide } from "./copies";
 import { computerForgesOf, type ServedLists, servedLists, signInsReport } from "./signInsReport";
@@ -79,6 +80,8 @@ export type HomeComputerOptions = {
   now: () => number;
   /** Its own working copies (`homeCopies`). */
   copies: ComputerCopiesSide;
+  /** Its own administrator's policy, read where it lives. */
+  policy: Pick<ManagedPolicyOwner, "current">;
 };
 
 /** The home through the computer port (`./computers.ts`): its own store, called directly. */
@@ -136,6 +139,7 @@ export function homeComputer(options: HomeComputerOptions): Computer {
         signOut: (host) => options.forges.signOut(host),
       },
     },
+    policy: () => options.policy.current(),
     copies: options.copies,
   };
 }

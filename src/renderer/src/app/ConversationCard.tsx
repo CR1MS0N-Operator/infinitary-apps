@@ -10,12 +10,14 @@ import { formatDate, formatTime } from "@shared/i18n/format";
 import * as m from "@shared/i18n/messages.generated";
 import type { LastTurn } from "@shared/lastTurn";
 import { CAPTAIN_COMMAND } from "@shared/through";
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useCardFind } from "../cards/cardFind";
 import { useCardReadingPlace } from "../cards/cardReadingPlace";
 import { SentRows } from "../cards/SentRows";
 import { ResponseCard } from "../design/cards/ResponseCard";
 import { Badge, type BadgeTone } from "../design/core/Badge";
 import { GroupedPills } from "../design/core/GroupedPills";
+import { useWindowedRows } from "../design/core/windowedRows";
 import {
   type ConversationLoaded,
   conversationReadingPlaceId,
@@ -290,22 +292,55 @@ function RoundView({
   );
 }
 
+/** No rounds read yet, the same list each draw. */
+const NO_ROUNDS: readonly ConversationRound[] = [];
+
+/** A round's height before it is drawn: a message and its reply. */
+const ROUND_ESTIMATE_PX = 96;
+
+/** The rounds to draw, as `useWindowedRows` reads them off the card's body. */
+type DrawnRounds = Pick<
+  ReturnType<typeof useWindowedRows>,
+  "start" | "end" | "before" | "after" | "rowRef"
+>;
+
 function Everything({
-  rounds,
+  shown,
+  newestMessage,
   busy,
   onOpen,
+  drawn,
+  gap,
+  listRef,
 }: {
-  rounds: readonly ConversationRound[];
+  /** The rounds oldest first: the newest sits at the foot, nearest the message box. */
+  shown: readonly ConversationRound[];
+  newestMessage: string | undefined;
   busy: boolean;
   onOpen: (cardId: string) => void;
+  drawn: DrawnRounds;
+  /** The list's gap between rounds, which a space standing for rounds takes beside it too. */
+  gap: number;
+  listRef: React.RefObject<HTMLOListElement | null>;
 }) {
   const now = Date.now();
-  // Oldest at the top: the newest round sits at the foot, nearest the message box.
-  const shown = [...rounds].reverse();
-  const newestMessage = rounds.find(sentAsMessage)?.id;
+  // The rounds above and below the drawn ones stand as a space of their own
+  // (docs/renderer.md, "Long lists"), never as the list's padding: a change
+  // of padding between a round and the scroller turns scroll anchoring off.
+  const space = (height: number, at: string) =>
+    height > 0 && (
+      <li
+        key={at}
+        aria-hidden="true"
+        className="conversation-space"
+        style={{ height: Math.max(0, height - gap) }}
+      />
+    );
   return (
-    <ol className="conversation-rounds" data-conversation-rounds="">
-      {shown.map((round, index) => {
+    <ol ref={listRef} className="conversation-rounds" data-conversation-rounds={shown.length}>
+      {space(drawn.before, "space-before")}
+      {shown.slice(drawn.start, drawn.end).map((round, drawnIndex) => {
+        const index = drawn.start + drawnIndex;
         const before = shown[index - 1];
         const newDay = round.at > 0 && (!before || !sameDay(before.at, round.at));
         // A time is drawn where the minute changes, not on every round in it.
@@ -314,6 +349,7 @@ function Everything({
         return (
           <li
             key={round.id}
+            ref={drawn.rowRef(round.id)}
             className="conversation-round"
             data-conversation-round={round.id}
             data-kind={round.kind}
@@ -328,6 +364,7 @@ function Everything({
           </li>
         );
       })}
+      {space(drawn.after, "space-after")}
     </ol>
   );
 }
@@ -461,10 +498,53 @@ export function ConversationCard({
   }
   /** Whether the reader stands at the foot, where a new round keeps them. */
   const atFoot = useRef(visit?.atFoot ?? true);
+  /** A pressed round not drawn yet when the open landed: brought into the drawn rounds, then landed on. */
+  const landingOn = useRef<string | null>(null);
+
+  const rounds = loaded?.rounds ?? NO_ROUNDS;
+  const everything = view === "everything";
+  const oldestFirst = useMemo(() => [...rounds].reverse(), [rounds]);
+  const keys = useMemo(
+    () => (everything ? oldestFirst.map((round) => round.id) : []),
+    [everything, oldestFirst],
+  );
+  const list = useRef<HTMLOListElement | null>(null);
+  const [gap, setGap] = useState(0);
+  useLayoutEffect(() => {
+    if (!list.current) return;
+    const read = Number.parseFloat(getComputedStyle(list.current).rowGap);
+    if (Number.isFinite(read) && read !== gap) setGap(read);
+  });
+  const follows = useCallback(
+    () =>
+      atFoot.current &&
+      fromFoot.current === null &&
+      landingOn.current === null &&
+      (landing.current === null || landing.current === "newest"),
+    [],
+  );
+  // Find in this card reads every round read so far, so all are drawn while its field is open.
+  const finding = useCardFind((state) => state.open);
+  // The heights measured on this visit, kept with it, so a place kept in
+  // pixels lands on the same round when the conversation comes back.
+  const [heights] = useState(
+    () => (visit && visit.loaded.focus === focus && visit.heights) || new Map<string, number>(),
+  );
+  const windowed = useWindowedRows({
+    scroller: body,
+    list,
+    keys,
+    estimate: ROUND_ESTIMATE_PX,
+    gap,
+    follow: follows,
+    all: finding,
+    measured: heights,
+  });
+  const { sync: syncRows, reveal: revealRows } = windowed;
 
   useEffect(() => {
-    if (shown && loaded) keepConversationVisit({ loaded, atFoot: atFoot.current });
-  }, [loaded, shown]);
+    if (shown && loaded) keepConversationVisit({ loaded, atFoot: atFoot.current, heights });
+  }, [loaded, shown, heights]);
 
   useEffect(() => {
     if (entry.view) setView(entry.view);
@@ -547,6 +627,22 @@ export function ConversationCard({
     // The Cards view reads older cards in below, where the reader's place holds itself.
     if (view === "everything") element.scrollTop = element.scrollHeight - fromFoot.current;
     fromFoot.current = null;
+    syncRows();
+  });
+
+  // A pressed round brought into the drawn rounds is landed on once drawn.
+  useLayoutEffect(() => {
+    const id = landingOn.current;
+    const element = body.current;
+    if (id === null || !element) return;
+    const node = element.querySelector<HTMLElement>(
+      `[data-conversation-round="${CSS.escape(id)}"]`,
+    );
+    if (!node) return;
+    landingOn.current = null;
+    node.scrollIntoView({ block: "center" });
+    syncRows();
+    landOn(node);
   });
 
   // Each open lands at the round the strip was pressed on; a new round at
@@ -570,12 +666,17 @@ export function ConversationCard({
         : null;
       if (node) {
         node.scrollIntoView({ block: "center" });
+        syncRows();
         landOn(node);
+      } else if (id && keys.includes(id)) {
+        // Not drawn yet: scrolled to where it stands, it draws, and is landed on then.
+        landingOn.current = id;
+        revealRows(id);
       } else element.scrollTop = element.scrollHeight;
     } else if (land === "newest" || (atFoot.current && fromFoot.current === null)) {
       element.scrollTop = element.scrollHeight;
     }
-  }, [loaded, view, onDrawn, readEarlier]);
+  }, [loaded, view, onDrawn, readEarlier, keys, revealRows, syncRows]);
 
   // A stage that cannot draw an empty card waits on nothing: the card shows
   // as soon as the first read settles.
@@ -595,7 +696,7 @@ export function ConversationCard({
     const onScroll = () => {
       atFoot.current = element.scrollHeight - element.scrollTop - element.clientHeight < EDGE_PX;
       const now = loadedRef.current;
-      if (shown && now) keepConversationVisit({ loaded: now, atFoot: atFoot.current });
+      if (shown && now) keepConversationVisit({ loaded: now, atFoot: atFoot.current, heights });
       const atOldest =
         view === "everything"
           ? element.scrollTop < EDGE_PX
@@ -604,7 +705,7 @@ export function ConversationCard({
     };
     element.addEventListener("scroll", onScroll, { passive: true });
     return () => element.removeEventListener("scroll", onScroll);
-  }, [view, readEarlier, shown]);
+  }, [view, readEarlier, shown, heights]);
 
   // Cards waiting on the captain: every live card the stack shows, those put
   // aside included, newest first. A card its author ended, or one still
@@ -613,7 +714,6 @@ export function ConversationCard({
     .filter((card) => card.ended === undefined && onStage(card) && !focusHoldsBack(card))
     .sort((a, b) => b.createdAt - a.createdAt);
 
-  const rounds = loaded?.rounds ?? [];
   return (
     <ResponseCard
       kind="note"
@@ -648,7 +748,15 @@ export function ConversationCard({
           loaded && rounds.length === 0 ? (
             <p className="conversation-empty">{m.shellConversationEmpty()}</p>
           ) : (
-            <Everything rounds={rounds} busy={busy} onOpen={openCard} />
+            <Everything
+              shown={oldestFirst}
+              newestMessage={rounds.find(sentAsMessage)?.id}
+              busy={busy}
+              onOpen={openCard}
+              drawn={windowed}
+              gap={gap}
+              listRef={list}
+            />
           )
         ) : (
           <Cards rounds={rounds} waiting={waiting} onOpen={openCard} />

@@ -45,7 +45,7 @@ import { RecordTags } from "./RecordTags";
 import { recordPillToneOf } from "./recordFooter";
 import { useStageRole } from "./SurfaceReveal";
 import { TaskFilesView } from "./TaskFilesView";
-import { KeyedText } from "./TaskKey";
+import { KeyedText, RecordTaskKey } from "./TaskKey";
 import { TaskTabStrip } from "./TaskTabStrip";
 import { taskKeyGesture, useTaskLinks } from "./taskLinks";
 import { taskTabFactsOf } from "./taskTabs";
@@ -399,6 +399,7 @@ export function RecordCard({
           reading={facts?.status ?? null}
           pillTone={shown ? recordPillToneOf(shown) : "neutral"}
           taskKey={meta || null}
+          keyLink={shown?.key ? <RecordTaskKey task={shown} /> : undefined}
           title={facts?.title ?? ""}
           pin={
             shown?.key
@@ -582,15 +583,15 @@ export function RecordCard({
               },
               taskKeys: links.keys,
               litKey: links.lit,
-              onTask: (gesture, key, box, frame) => {
+              onTask: (point, frame) => {
                 const run = () =>
-                  taskKeyGesture(gesture, key, box, {
+                  taskKeyGesture(point, {
                     frame: frame ?? null,
                     links,
                     admitted: true,
                   });
                 // Opening a task takes the stage: only the captain's own click or Enter.
-                if (gesture === "open") whenFrameHoldsFocus(() => frame ?? null, run);
+                if (point.gesture === "open") whenFrameHoldsFocus(() => frame ?? null, run);
                 else run();
               },
             }}

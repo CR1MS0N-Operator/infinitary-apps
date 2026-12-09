@@ -236,7 +236,9 @@ describe("the isolated task AXI runtime", () => {
       description?: string;
       commands?: { command: string; description: string }[];
     };
-    expect(parsed.description).toContain("Running work is never killed, paused or slowed.");
+    expect(parsed.description).toContain(
+      "The line never kills, pauses or slows running work; only cancel stops a run, and only one of this task's own.",
+    );
     const run = parsed.commands?.find((entry) => entry.command === "run")?.description;
     expect(run).toContain("Wait in this computer's line, which this task shows,");
     expect(run).toContain(

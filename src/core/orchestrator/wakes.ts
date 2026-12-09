@@ -28,7 +28,7 @@ import { type AttachmentRef, attachmentWords } from "@shared/attachments";
 import { ATTACHMENTS_DROPPED_NOTE, TURN_IMAGES_MAX } from "@shared/cards";
 import { isFeedbackRequest } from "@shared/feedback";
 import { ridingAndMore } from "@shared/pictureSets";
-import type { ServedOrigin } from "@shared/servedFrame";
+import { SERVED_WORDS_MARK, type ServedOrigin, typedWords } from "@shared/servedFrame";
 import type { Through } from "@shared/through";
 import { type AppToolWordsMode, appTool } from "../axi/appToolWords";
 import type { CaptainInputPlace } from "../devices/captainPlaces";
@@ -310,7 +310,8 @@ export function replyWordsSpan(wake: WakeBody): { from: number; to: number } | u
   const words =
     wake.facts.kind === "crewmate-tab-line" ? crewmateTabLine(wake.facts) : wake.facts.words;
   if (words === undefined) return undefined;
-  const from = lead.length + 1;
+  // The words sit between their marks (`typedWords`), after the lead's line.
+  const from = lead.length + 1 + SERVED_WORDS_MARK.length;
   const to = from + words.length;
   return renderWake(wake).slice(from, to) === words ? { from, to } : undefined;
 }
@@ -340,7 +341,7 @@ const CARRIER_WORDS: KindWords<CarrierFacts> = {
   "response-request": (facts, wake) =>
     `${typeof facts.guidance === "string" ? facts.guidance : renderWake({ facts: facts.guidance, ways: wake.ways })}\n\nResponse requested: ${facts.requestId}. In ${appTool("report")}.responses name request_id, a stable response_id, and status answered or not-yet-answered. The report text is your exact response. Submission saves it and queues the first mate immediately, even while work continues. Ordinary reports do not answer this request. When the answer belongs in your card's thread, write it there with ${appTool("reply")} and response instead: that line is your response and the captain's answer, which the first mate does not repeat; an interim line is neither.`,
   "captain-turn": (facts) =>
-    `[user]\n${facts.words}${facts.imagesDropped ? `\n\n${ATTACHMENTS_DROPPED_NOTE}` : ""}${
+    `[user]\n${typedWords(facts.words)}${facts.imagesDropped ? `\n\n${ATTACHMENTS_DROPPED_NOTE}` : ""}${
       facts.through ? `\n\n(${CAPTAIN_WORDS_FROM_THE_COMMAND})` : ""
     }${isFeedbackRequest(facts.words) ? `\n\n${FEEDBACK_REQUEST_NOTE}` : ""}${
       facts.tagSuggestion ? `\n\n${tagSuggestionNote(facts.tagSuggestion)}` : ""
@@ -438,6 +439,16 @@ export function drainWakes(rows: readonly InboxRow[]): DrainedWake[] {
  */
 export const RESTART_REPLAY_NOTE =
   "Delivered again after a restart: the app closed - a quit or a crash - while your turn on the message below was running, so that turn may already have done part of it. Before you repeat a step, check what already took effect - your working copy and branch, a push, a pull request, a job or workflow you started, a card you showed - and carry on from there rather than doing it twice.";
+
+/**
+ * What a crewmate's retry says in place of the words its conversation
+ * already holds from the turn its provider failed (docs/inbox.md, "The
+ * honest retry", `HeldWords`): sending them again would only add a second
+ * copy to the conversation on every retry.
+ */
+// i18n-exempt: served to the crewmate's model
+export const PROVIDER_FAILED_RETRY_LINE =
+  "Your provider failed an earlier turn before it finished, so the app is sending its message again. That message is already above in this conversation and is not repeated here: carry on from it. Before you repeat a step, check what already took effect.";
 
 /**
  * How a crewmate's turn opens when its last turn called report and then

@@ -29,12 +29,12 @@ export const SECRETS_ELSEWHERE_HELP =
 
 /**
  * Why no use can be allowed: the computer that keeps Secrets cannot confirm
- * the captain and no phone or Mac approves secret uses (`secretAllowsWhere`
+ * the captain and no phone, Mac or Windows PC approves secret uses (`secretAllowsWhere`
  * answers `nowhere`).
  */
 // i18n-exempt: served to the asking agent, which reads English
 const CANNOT_CONFIRM =
-  "the computer that keeps Secrets cannot confirm the captain, and no phone or Mac approves secret uses";
+  "the computer that keeps Secrets cannot confirm the captain, and no phone, Mac or Windows PC approves secret uses";
 // i18n-exempt: served to the asking agent, which reads English
 const REPORT_IT =
   "Say in your report that the work needs it and that this computer cannot allow its use.";

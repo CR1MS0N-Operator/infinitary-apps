@@ -24,6 +24,8 @@ How a device pairs, and the keys both sides prove themselves with, is `docs/devi
   A seam with `identityFor(address)` picks the key per connection instead, before the handshake, by the address it comes from, since a device that dials an address names no key: the app's does so to show a reset's old key to a computer that reset could not reach (`docs/reset.md`, "Computers out of reach").
   It hears each handshake that finished (`noticed`) and each that ended before it did (`abandoned`), as a device's does when it was shown a key it does not expect, and listens anew when `identityTag()` names another key.
   A handshake, the request headers and a whole request each have 10 seconds, behind that per-address choice too.
+  Node holds a connection to those limits by checking the server's connections on an interval, which wakes the process whether or not one is open; only a connection still waiting on its request can pass them, so the server checks once a second only while one is open and at Node's longest interval otherwise (`checkWhileWaiting`, `src/core/connection/requestChecks.ts`).
+  A connection is done waiting once it is upgraded or closed, so devices connected and at rest wake nothing.
 - **Loopback plus every address a link may carry.**
   It always listens on `127.0.0.1`.
   `listenOn` (`src/core/connection/addresses.ts`) adds each offered address, and `listenAddresses` admits one only when it is an address (never a name to resolve), private (`10.0.0.0/8`, `172.16.0.0/12`, `192.168.0.0/16`, the shared `100.64.0.0/10` a private network service such as Tailscale hands out, IPv6 `fc00::/7`), and on one of this Mac's own interfaces right now.
@@ -118,7 +120,7 @@ After a reload the device's cursor is the welcome's `epoch` and `seq`.
 After a replay it stays at the push the device held and moves with each replayed push, so a connection that drops mid-replay replays the rest.
 
 `access` is `full` when the hello's major is the home's own.
-A `view` connection is also `full` from the home's view floor (`VIEW_FLOOR`) up to the home's major, and on an older home when the `viewFloor` its hello said reaches that home's major, provided its hello says a floor or it is a phone (`system: ios`); a `work` connection is `read` on any other major (`contractAccess`, `docs/contract.md`).
+A `view` connection is also `full` from the home's view floor (`VIEW_FLOOR`) up to the home's major, and on an older home when the `viewFloor` its hello said reaches that home's major, provided its hello says a floor or it is a phone (`system: ios` or `android`); a `work` connection is `read` on any other major (`contractAccess`, `docs/contract.md`).
 Both sides ignore a frame's fields they do not know, so a later minor can add one.
 
 Every core push but a `live` one ("Live pushes" below) is numbered once, at the connection, by one journal per listening run (`EventJournal`, `src/core/connection/journal.ts`): `seq` counts from 1 in a fresh random `epoch`, and every welcomed device is sent the same frame under the same number.
@@ -262,13 +264,25 @@ A frame may be up to `CONNECTION_MAX_FRAME_BYTES` (64 MiB); a request longer tha
 
 A message's whole set of pictures, its attached files, and its four pasted files can together run past one frame: 25 MB of pictures are about 33 MB as base64, 25 MB of attached files are about 33 MB as base64, and four 5 MB files of quotes and backslashes about 40 MB once JSON escapes them, staying under the 128 MiB staged limit together.
 A view whose home lists `message-picture-sets` sends such a request behind one Send as several frames (`src/core/connection/stagedText.ts`).
-Only a request that carries a message goes this way (`STAGED_CHANNELS`: `inf:converse`, `inf:cards:reply`, `inf:cards:act`, `inf:cards:note-done` and `inf:task:steer`).
+Only a request that carries a message goes this way (`STAGED_CHANNELS`: `inf:converse`, `inf:cards:reply`, `inf:cards:act`, `inf:cards:note-done` and `inf:task:steer`), and the window's answer that carries a panel's picture (`inf:own-window:answer`, `docs/personal-panels.md`, "Placed on the rail").
 When the request's frame would pass `STAGE_ABOVE_BYTES` (half a frame), it first sends each string of at least 1 MiB in a `stage` frame of its own naming the request's id, `{"t":"stage","id":…,"key":…,"text":…}`, then the request marked `"staged":true` with `{"$staged": key}` in each one's place.
 The home keeps only a view's staged strings, for one request at a time and at most twice a frame and 64 of them; strings naming another request replace them, and a computer that runs work has none kept.
 The request with that id takes them whatever its outcome; only when it is marked and carries a message does the home put them back before reading it, each read once.
 A marked request naming a string that never arrived is refused, so nothing is sent; an unmarked request is read as it came, whatever its arguments hold.
 What a connection kept goes when it closes.
 A view refuses a request whose frame would still pass the limit itself, or whose staged strings would exceed `STAGED_MAX` (64) or `STAGED_MAX_BYTES` (128 MiB) (`stagedFitsLimits`), before sending anything, in words naming what to send less of, so the connection and every other request on it stay up; an older home gets that refusal.
+
+### A read the view already holds
+
+A view on a slow link asks the same reads again on every push that might change them, such as a task's record on each board, card and turn push, and most answers are the one it already holds.
+A view whose home lists `held-answers` keeps each read's newest answer, by channel and arguments, with its digest: the unpadded base64url SHA-256 of the answer's value as JSON text (`HeldAnswers`, `src/core/connection/heldAnswers.ts`).
+It keeps only reads (`effect: "read"`), answers of at least `HELD_MIN_BYTES` (256 bytes), and at most `HELD_LIMITS`, 128 answers and 8 MiB of their text, dropping the least recently asked first.
+Asking a read it holds an answer to, its `invoke` names that digest as `held`.
+The home builds the answer as it always does, for that view, and when the digest of the value it would send is `held`, it sends `{"t":"result","id":…,"ok":true,"held":true}` with no value (`resultText`); otherwise it sends the whole answer, which replaces the one the view kept.
+The view hands back the answer it held, parsed again from its kept text, so a held answer is exactly the value a whole one would have carried.
+The home's reload weights still count the whole answer's bytes.
+A home without the change reads no `held` field and answers whole; the phone names no digest.
+`src/core/connection/heldAnswers.test.ts` holds an unchanged record crossing in under 200 bytes, a changed one whole, no digest to a home that does not list the change, and a seeded property, with reads of the same keys in flight together, that every read resolves the JSON the home would have sent.
 
 ### Holding for a move
 
@@ -323,6 +337,8 @@ A socket gets no shortcut, as loopback gets none.
 On macOS a dial to another computer's address goes through the system's own nc (`docs/devices.md`, "Through macOS's own nc"); a socket is dialed directly, since it is no dial to the network.
 A link or grant is dialed at its own address unless a dial names another target.
 One marked `via: "ssh"` reaches its home only through the private socket the home's own SSH connection forwards to its Mac (`docs/devices.md`, "Through the home's SSH"): with no socket to dial it is out of reach (`HomeRouteMissingError`), and it never dials its address instead.
+When built-in Tailscale is on (`src/core/tailscale/tailscaleService.ts`), incoming connections from the computer's own `tsnet` device arrive over a token-authenticated private loopback channel into `HomeConnection.acceptSocket` and enter the exact same TLS 1.3, pinned-key and admission path as direct connections; Tailscale's caller identity is display-only and never decides admission.
+A controlling or work computer with built-in Tailscale on also falls back to dialing the home's Tailscale address through its own `tsnet` device (`dialTailscale`) when saved direct addresses do not answer, still checking TLS 1.3 and the home's pinned key.
 
 ## Two spellings
 
@@ -353,6 +369,7 @@ The names are open strings: a client ignores one it does not know, and a newer h
 - `src/core/core.connection.test.ts`, "the connection serves the core to paired devices": the real core, two devices, a dropped one caught up exactly, and every no-argument read a view may ask parsed against its own schema after the wire.
 - `src/core/core.contract.test.ts`, "a client that knows only the published contract": `scripts/contract-client.ts`, which reads only `docs/contract.json`, answers a card and reads the feed over the connection, and the version rule's window from both sides (`docs/contract.md`).
 - `src/core/devices/homeLink.test.ts`: the device's own side as the app as a view runs it (`docs/view.md`): catching up, a push lost on the way caught up before the next is handed on, a replay that keeps skipping a number ending in a reload, a major-15 home's replay followed and its rest replayed after a drop partway through, a seeded loop of lost pushes and drops that checks each push is handed on once and in order, refusing while out of reach, Remove and Leave, a long push read whole from its parts, a message longer than a frame sent as several to a home that reads them and refused whole to one that does not, and strings sent ahead read only into the one marked request that names them, from a view; and a home and a device on two sides of the Infinitary rename, read on the wire.
+- `src/core/connection/heldAnswers.test.ts`, "a read the view already holds": the real link against the real home connection, with the real task record behind `inf:tasks:detail` ("A read the view already holds").
 - `tests/helpers/connectionClient.ts`: a device written against the wire alone (`connectClient`), dialing with a real grant through the device's own side of pairing (`src/core/devices/dial.ts`), at any target, and able to change its upgrade for refusal tests.
 - `src/core/devices/dialAnswerEnd.test.ts`: a Firstmate fetch whose sink closes after the first piece, as tar's input does once tar has the whole app, still reads the home's answer to its end.
 - `src/core/devices/dialTarget.test.ts`: the same join and connection through a private socket, and a grant that reaches its home only through the home's SSH never dialing its address.

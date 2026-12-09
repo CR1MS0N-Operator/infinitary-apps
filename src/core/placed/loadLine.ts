@@ -23,6 +23,7 @@ import {
   type ResourceObservation,
 } from "@shared/resources";
 import { z } from "zod";
+import { type StepRunner, unstepped } from "../freeze/passSteps";
 import { hostPlatform } from "../platform";
 import { memoryUsedBytes } from "./memoryUsed";
 import { type ProcessReading, readProcesses, readReceiptProcess } from "./processResources";
@@ -57,6 +58,12 @@ export const JOURNAL_FILE = "journal.jsonl";
 /** The operating system's first process adopts a wrapper whose caller ended. */
 const ADOPTER_PID = 1;
 const CALLER_GONE = "The run's caller has ended, so the run left the line; nothing started.";
+// i18n-exempt: refusals the crewmate's command reads, served to a model in English
+const CANCELLED_GONE = {
+  waiting:
+    "This task cancelled the run while it waited in line, so it left the line; its program never started.",
+  running: "This task cancelled the run after its program started, so it left the line.",
+} as const;
 // i18n-exempt: a journal line for reading later, never shown in the window
 const MOVING_WHY = "its task is moving to another computer";
 const MIB = 1024 ** 2;
@@ -136,11 +143,34 @@ export type LoadClaimAnswer =
  * `permitted` says whether the task still has its command once the wait ends.
  */
 export type ClaimHold = { signal?: AbortSignal; permitted?: () => boolean };
+/** A task's own run as its shell finds it: its hold, state and group leader's process number. */
+export type LoadGroup = { id: string; state: "waiting" | "running"; pid: number };
+/**
+ * What a cancel did: the run's state when it was stopped, and the last signal
+ * its group took, or none when its group had already ended.
+ */
+export type LoadCancel = {
+  id: string;
+  state: "waiting" | "running";
+  signal: "TERM" | "KILL" | "none";
+};
 export type TaskLoad = {
   receipt: (input: LoadReceipt, permitted?: () => boolean) => Promise<void>;
   claim: (input: LoadClaim, hold?: ClaimHold) => Promise<LoadClaimAnswer>;
   read: () => LoadSnapshot;
+  groups: () => LoadGroup[];
+  cancel: (hold: string) => Promise<LoadCancel>;
 };
+
+/**
+ * How long a cancelled run's group has to end after its termination signal
+ * before it is killed, and how long the kill has to take.
+ */
+export const CANCEL_GRACE_MS = 5_000;
+const CANCEL_KILL_MS = 2_000;
+const CANCEL_POLL_MS = 100;
+// i18n-exempt: the cancelled run's journal and release reason, never shown in the window
+const CANCELLED_WHY = "its task cancelled it";
 
 /**
  * Signal zero observes existence only. It never kills, pauses or changes scheduling.
@@ -161,7 +191,36 @@ export function loadGroupExists(group: number): boolean {
 export type LoadJobs = {
   lead: (pid: number, started: string) => string | undefined;
   adopt: (pid: number, started: string) => boolean;
+  /** Ends the programs in the job kept under `pid`: all but its leader, or every one. */
+  stop?: (pid: number, leaderToo: boolean) => boolean;
 };
+
+/**
+ * A cancel's signal to a run's whole group. Windows has no signals: a
+ * termination ends every program in the run's job but its leader, the
+ * wrapper. A running run's wrapper then exits with the status its program
+ * ended with; a waiting one asks the line again and ends on the cancel's
+ * refusal, or with the status of the request it was making. Git Bash
+ * started that wrapper from a stand-in program outside the job, which reports
+ * a wrapper ended from outside as exiting 0, so the outer wrapper could not
+ * say the run was cancelled. A kill ends the whole job, wrapper included.
+ */
+export function stopLoadGroup(
+  jobs: LoadJobs | undefined,
+): (group: number, signal: "SIGTERM" | "SIGKILL") => void {
+  return (group, signal) => {
+    if (hostPlatform() === "win32") {
+      jobs?.stop?.(group, signal === "SIGKILL");
+      return;
+    }
+    try {
+      process.kill(-group, signal);
+    } catch (error) {
+      // The group ended between the identity check and the signal.
+      if ((error as NodeJS.ErrnoException).code !== "ESRCH") throw error;
+    }
+  };
+}
 
 /**
  * One line on a work computer. The native wrapper is its own process-group
@@ -194,8 +253,11 @@ export class LoadLine {
   /** Running holds whose admitted program has exited while other group members live on. */
   private exited = new Set<string>();
   private readonly journaledExits = new Set<string>();
-  /** Waiting groups that left because their caller ended; a later claim from one is refused. */
-  private readonly left = new Set<string>();
+  /**
+   * Groups that left because their caller ended or their task cancelled them,
+   * with the refusal a later claim from one reads.
+   */
+  private readonly left = new Map<string, string>();
   /**
    * Places of waiting runs that left because their group or caller ended, until
    * `until` on this host lifetime's clock: their join time, and their passing
@@ -222,6 +284,8 @@ export class LoadLine {
    * admission and the line's front skip until their wrapper's next verified claim.
    */
   private readonly uncollected = new Set<string>();
+  /** Holds their task is cancelling: whichever pass sees the group end first, it keeps no place. */
+  private readonly cancelling = new Set<string>();
   private blocked: string | undefined;
   /** The run first in line and when it became first, on this host lifetime's monotonic clock. */
   private front: { id: string; since: number } | undefined;
@@ -262,6 +326,10 @@ export class LoadLine {
       journalFile?: string;
       /** How long a repeated claim waits for its run to change (`CLAIM_HOLD_MS`). */
       claimHoldMs?: number;
+      /** Times each pass of its watch for the freeze recorder (`PassSteps.run`), tallied. */
+      step?: StepRunner;
+      /** Sends a cancelled run's whole group a signal (`stopLoadGroup`). */
+      stopGroup?: (group: number, signal: "SIGTERM" | "SIGKILL") => void;
     },
   ) {
     try {
@@ -304,6 +372,13 @@ export class LoadLine {
       claim: (input, hold) => this.claim(taskId, input, hold),
       receipt: (input, permitted) => this.receipt(taskId, input, permitted),
       read: () => ({ runs: this.snapshot().runs.filter((run) => run.taskId === taskId) }),
+      groups: () => {
+        this.check();
+        return this.held
+          .filter((held) => held.taskId === taskId)
+          .map((held) => ({ id: held.id, state: held.state, pid: held.pid }));
+      },
+      cancel: (hold) => this.cancel(taskId, hold),
     };
   }
 
@@ -360,13 +435,13 @@ export class LoadLine {
         );
         // A waiter whose caller ended would start a run nobody reads (INF-2570).
         const orphaned = this.held.filter((held) => this.callerGone(held, byPid));
-        for (const held of orphaned) this.left.add(`${held.pid}:${held.started}`);
+        for (const held of orphaned) this.left.set(`${held.pid}:${held.started}`, CALLER_GONE);
         if (orphaned.length)
           this.commit(
             this.held.filter((held) => !orphaned.includes(held)),
             "its caller ended",
           );
-        for (const key of this.left)
+        for (const key of this.left.keys())
           if (!byPid.has(Number(key.slice(0, key.indexOf(":"))))) this.left.delete(key);
         this.exited = new Set(
           this.held.filter((held) => this.programExited(held, byPid)).map((held) => held.id),
@@ -648,7 +723,8 @@ export class LoadLine {
       throw new Error(
         "The run must ask from its own process group through infinitary-load-axi run. Run the command again through it; on Windows a run that asked that way may have taken a number whose earlier group is still running, and its next start gets another.",
       );
-    if (this.left.has(`${row.pid}:${row.started}`)) throw new Error(CALLER_GONE);
+    const gone = this.left.get(`${row.pid}:${row.started}`);
+    if (gone) throw new Error(gone);
     const byPid = new Map(rows?.map((row) => [row.pid, row]));
     // Only a leader with no parent the system can name takes the caller the wrapper names.
     const named =
@@ -669,7 +745,7 @@ export class LoadLine {
       )
         throw new Error("This process group already declared a different hold.");
       if (this.callerGone(existing, byPid)) {
-        this.left.add(`${row.pid}:${row.started}`);
+        this.left.set(`${row.pid}:${row.started}`, CALLER_GONE);
         this.commit(
           this.held.filter((held) => held.id !== existing.id),
           "its caller ended",
@@ -789,6 +865,81 @@ export class LoadLine {
     return new Error(
       "This task is moving to another computer, so this run left the line before it started; nothing ran. End this turn and run it again once the task continues there.",
     );
+  }
+
+  /**
+   * Stops one of the task's own runs, waiting or running: its whole group takes
+   * a termination signal, then a kill if it is still there after
+   * `CANCEL_GRACE_MS`, and it leaves the line keeping no place. A hold of
+   * another task reads exactly as one that does not exist, so a task learns
+   * nothing about other tasks' runs and can never stop one.
+   */
+  private async cancel(taskId: string, hold: string): Promise<LoadCancel> {
+    this.check();
+    const find = () => this.held.find((held) => held.id === hold && held.taskId === taskId);
+    const held = find();
+    // i18n-exempt: a refusal the crewmate's command reads, served to a model in English
+    if (!held)
+      throw new Error(
+        `This task has no run ${hold} in this computer's line; nothing was stopped. Run infinitary-load-axi to list this task's runs.`,
+      );
+    const rows = await (this.options.processes ?? readProcesses)();
+    this.check();
+    if (rows === null)
+      // i18n-exempt: a refusal the crewmate's command reads, served to a model in English
+      throw new Error(
+        "This computer's process list could not be read, so the run's group could not be checked; nothing was stopped. Try again.",
+      );
+    const exists = this.options.groupExists ?? loadGroupExists;
+    const leader = rows.find((row) => row.pid === held.pid);
+    // The leader's birth is the group's identity: a reused number is another program's.
+    const same = leader
+      ? leader.started === held.started
+      : rows.some((row) => row.group === held.pid) || exists(held.pid);
+    const current = find();
+    if (!current) throw new Error(`The run ${hold} has already ended; nothing was stopped.`);
+    const state = current.state;
+    let signal: LoadCancel["signal"] = same ? "TERM" : "none";
+    this.cancelling.add(hold);
+    // A held claim from the ended wrapper may wake on a table read before the
+    // signal and would join the line again, as a caller-ended group's would;
+    // on Windows a waiting wrapper outlives the termination and reads this refusal.
+    this.left.set(`${held.pid}:${held.started}`, CANCELLED_GONE[state]);
+    try {
+      if (same) {
+        const stop = this.options.stopGroup ?? stopLoadGroup(this.jobs());
+        stop(held.pid, "SIGTERM");
+        if (!(await this.ended(held.pid, CANCEL_GRACE_MS))) {
+          signal = "KILL";
+          stop(held.pid, "SIGKILL");
+          if (!(await this.ended(held.pid, CANCEL_KILL_MS)))
+            // i18n-exempt: a refusal the crewmate's command reads, served to a model in English
+            throw new Error(
+              `The run ${hold} took a kill signal and its group has not ended yet; run infinitary-load-axi again to see whether it left the line.`,
+            );
+        }
+      }
+      if (find())
+        this.commit(
+          this.held.filter((each) => each.id !== hold),
+          CANCELLED_WHY,
+          false,
+        );
+    } finally {
+      this.cancelling.delete(hold);
+    }
+    return { id: hold, state, signal };
+  }
+
+  /** Whether the run's group has ended within `ms`, looking every `CANCEL_POLL_MS`. */
+  private async ended(group: number, ms: number): Promise<boolean> {
+    const exists = this.options.groupExists ?? loadGroupExists;
+    const until = Date.now() + ms;
+    while (exists(group)) {
+      if (Date.now() >= until) return false;
+      await new Promise((resolve) => setTimeout(resolve, CANCEL_POLL_MS));
+    }
+    return true;
   }
 
   private async receipt(
@@ -1126,7 +1277,7 @@ export class LoadLine {
       this.exited.delete(held.id);
       this.journaledExits.delete(held.id);
       this.baselines.delete(held.id);
-      if (keep && held.state === "waiting")
+      if (keep && held.state === "waiting" && !this.cancelling.has(held.id))
         this.kept.push({
           taskId: held.taskId,
           demand: held.demand,
@@ -1207,7 +1358,7 @@ export class LoadLine {
 
   private watch(): void {
     if (this.timer || this.stopped || !this.active) return;
-    this.timer = setInterval(() => {
+    const pass = () => {
       try {
         const exists = this.options.groupExists ?? loadGroupExists;
         this.commit(this.held.filter((held) => exists(held.pid)));
@@ -1219,7 +1370,11 @@ export class LoadLine {
       } catch (error) {
         this.failure = error;
       }
-    }, RESOURCE_REFRESH_MS);
+    };
+    this.timer = setInterval(
+      () => (this.options.step ?? unstepped)("load-line", pass, { tally: true }),
+      RESOURCE_REFRESH_MS,
+    );
     this.timer.unref();
   }
 

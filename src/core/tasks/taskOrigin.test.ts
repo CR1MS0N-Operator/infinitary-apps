@@ -463,21 +463,27 @@ describe("where a card's work came from", () => {
       });
 
       expect(tasks.capture.originAbout("inf-9268")).toEqual({
-        kind: "asked",
+        kind: "replied",
         at: replyAskAt,
         text: "actually i'd like to plan this one",
+        cardId,
+        card: "Outside intake: issue #287",
         through: 2,
       });
       expect(tasks.capture.originAbout("inf-9066")).toEqual({
-        kind: "asked",
+        kind: "replied",
         at: replyAskAt,
         text: "actually i'd like to plan this one",
+        cardId,
+        card: "Outside intake: issue #287",
         through: 1,
       });
       expect(tasks.capture.originAbout("inf-9049")).toEqual({
-        kind: "asked",
+        kind: "replied",
         at: replyAskAt,
         text: "actually i'd like to plan this one",
+        cardId,
+        card: "Outside intake: issue #287",
         through: 0,
       });
       // The closed ask stays answered and never reopens into open threads or asksAbove.
@@ -502,9 +508,11 @@ describe("where a card's work came from", () => {
       tasks.capture.recordStartedFromCard("follow", { cardId, reply: reply.id });
 
       expect(tasks.capture.originAbout("follow")).toEqual({
-        kind: "asked",
+        kind: "replied",
         at: reply.at,
         text: "split that into a follow-up",
+        cardId,
+        card: "Crewmate card",
         through: 0,
       });
     } finally {
@@ -529,9 +537,11 @@ describe("where a card's work came from", () => {
       tasks.capture.recordStartedFromCard("upgraded", { cardId, reply: reply.id });
 
       expect(tasks.capture.originAbout("upgraded")).toEqual({
-        kind: "asked",
+        kind: "replied",
         at: reply.at,
         text: "plan this after upgrade",
+        cardId,
+        card: "Upgraded card",
         through: 0,
       });
     } finally {
@@ -610,16 +620,20 @@ describe("where a card's work came from", () => {
               });
             } else if (hasFromCard && resolution === "typed-ask") {
               expect(line, label).toEqual({
-                kind: "asked",
+                kind: "replied",
                 at: typedAt,
                 text: `typed ask ${cases}`,
+                cardId,
+                card: `Card ${cases}`,
                 through: 0,
               });
             } else if (hasFromCard && resolution === "card-reply") {
               expect(line, label).toEqual({
-                kind: "asked",
+                kind: "replied",
                 at: replyAt,
                 text: `reply words ${cases}`,
+                cardId,
+                card: `Card ${cases}`,
                 through: 0,
               });
             } else if (earlier === "wordless-report") {
@@ -639,6 +653,54 @@ describe("where a card's work came from", () => {
             }
           }
       expect(cases).toBe(24);
+    } finally {
+      db.close();
+    }
+  });
+
+  // Issue #618 / INF-9632: a reply typed under an older card that starts new
+  // work names that card and keeps its id, and a click origin also keeps cardId.
+  it("names and links the source card for a typed-under-card ask and keeps cardId on chose", () => {
+    const { db, tasks, addCard, addReply } = setup();
+    try {
+      const draftCardId = "card-release-draft";
+      addCard(draftCardId, "Release notes draft is ready");
+      const reply = addReply(draftCardId, "update this");
+
+      seedTask(tasks, { id: "reply-work", title: "Update release notes", status: "idle" });
+      tasks.capture.openAsk({
+        id: "ask-reply",
+        text: "update this",
+        at: 2_000,
+        typedUnder: { cardId: draftCardId, line: reply.id },
+      });
+      tasks.capture.attachAsk("ask-reply", "reply-work", "tool:spawn_crewmate", true);
+      tasks.capture.closeAsk("ask-reply", "closed");
+
+      expect(tasks.capture.originAbout("reply-work")).toEqual({
+        kind: "replied",
+        at: 2_000,
+        text: "update this",
+        cardId: draftCardId,
+        card: "Release notes draft is ready",
+        through: 0,
+      });
+
+      seedTask(tasks, { id: "click-work", title: "Publish release notes", status: "idle" });
+      tasks.capture.saveOrigin("click-work", {
+        kind: "chose",
+        cardId: draftCardId,
+        card: "Release notes draft is ready",
+        choice: "Publish",
+      });
+
+      expect(tasks.capture.originAbout("click-work")).toMatchObject({
+        kind: "chose",
+        cardId: draftCardId,
+        card: "Release notes draft is ready",
+        choice: "Publish",
+        through: 0,
+      });
     } finally {
       db.close();
     }

@@ -684,7 +684,12 @@ describe("declaration-aware phone selection", () => {
       line.startsWith("let phoneAnsweredFormPattern"),
     )!;
     expect(live([{ path: waits, old: pattern, next: `${pattern} ` }])).toEqual(
-      named("testCardForm", "testLayoutFollowsTheFold", "testCharacterAndPastChoices"),
+      named(
+        "testCardForm",
+        "testCardsSwipeToDecide",
+        "testLayoutFollowsTheFold",
+        "testCharacterAndPastChoices",
+      ),
     );
     const path = UI_TESTS + "PhoneComposerJourney.swift";
     const outcome = files[path]!.split("\n").find((line) =>

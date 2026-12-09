@@ -213,20 +213,6 @@
       <string>%1$ld 分鐘</string>
     </dict>
   </dict>
-  <key>batchesPanelMore</key>
-  <dict>
-    <key>NSStringLocalizedFormatKey</key>
-    <string>%1$#@count@</string>
-    <key>count</key>
-    <dict>
-      <key>NSStringFormatSpecTypeKey</key>
-      <string>NSStringPluralRuleType</string>
-      <key>NSStringFormatValueTypeKey</key>
-      <string>ld</string>
-      <key>other</key>
-      <string>+%1$ld 項</string>
-    </dict>
-  </dict>
   <key>batchesPanelNewBatchTitle</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>
@@ -239,48 +225,6 @@
       <string>ld</string>
       <key>other</key>
       <string>新批次 · %1$ld 項變更</string>
-    </dict>
-  </dict>
-  <key>batchesPanelPracticeFits</key>
-  <dict>
-    <key>NSStringLocalizedFormatKey</key>
-    <string>%1$#@count@</string>
-    <key>count</key>
-    <dict>
-      <key>NSStringFormatSpecTypeKey</key>
-      <string>NSStringPluralRuleType</string>
-      <key>NSStringFormatValueTypeKey</key>
-      <string>ld</string>
-      <key>other</key>
-      <string>%1$ld 項可合入</string>
-    </dict>
-  </dict>
-  <key>batchesPanelPracticeRebuilding</key>
-  <dict>
-    <key>NSStringLocalizedFormatKey</key>
-    <string>%1$#@count@</string>
-    <key>count</key>
-    <dict>
-      <key>NSStringFormatSpecTypeKey</key>
-      <string>NSStringPluralRuleType</string>
-      <key>NSStringFormatValueTypeKey</key>
-      <string>ld</string>
-      <key>other</key>
-      <string>%1$ld 項重建中</string>
-    </dict>
-  </dict>
-  <key>batchesPanelPracticeWaitingRepair</key>
-  <dict>
-    <key>NSStringLocalizedFormatKey</key>
-    <string>%1$#@count@</string>
-    <key>count</key>
-    <dict>
-      <key>NSStringFormatSpecTypeKey</key>
-      <string>NSStringPluralRuleType</string>
-      <key>NSStringFormatValueTypeKey</key>
-      <string>ld</string>
-      <key>other</key>
-      <string>%1$ld 項等待修復</string>
     </dict>
   </dict>
   <key>batchesPanelStopSays</key>
@@ -575,6 +519,20 @@
       <string>ld</string>
       <key>other</key>
       <string>另外 %1$ld 個檔案</string>
+    </dict>
+  </dict>
+  <key>cardHeadMoreProjectsLabel</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>other</key>
+      <string>另外 %1$ld 個專案</string>
     </dict>
   </dict>
   <key>cardLastPartDone</key>
@@ -1837,6 +1795,48 @@
       <string>等待中：%2$@ 已經在執行 %1$ld 個隊友回合，這是該模型的上限，而進行中的回合絕不會為了騰出位置而暫停。現有的工作留在開始的地方。</string>
     </dict>
   </dict>
+  <key>projectSummaryIdle</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>other</key>
+      <string>%1$ld 個閒置</string>
+    </dict>
+  </dict>
+  <key>projectSummaryWaiting</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>other</key>
+      <string>%1$ld 個在等你</string>
+    </dict>
+  </dict>
+  <key>projectSummaryWorking</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>other</key>
+      <string>%1$ld 個正在工作</string>
+    </dict>
+  </dict>
   <key>projectsContributionBuildLocally</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>
@@ -2017,6 +2017,34 @@
       <string>ld</string>
       <key>other</key>
       <string>還有 %1$ld 項</string>
+    </dict>
+  </dict>
+  <key>recordHandoffCard</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>other</key>
+      <string>第 %3$@ 輪審查（%2$@）發現 %1$ld 個要問你的問題，應用程式已把它們傳給審查者，由它在卡片上詢問。</string>
+    </dict>
+  </dict>
+  <key>recordHandoffFix</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>other</key>
+      <string>第 %3$@ 輪審查（%2$@）發現 %1$ld 處需要修正，應用程式已把它們傳給船員。</string>
     </dict>
   </dict>
   <key>recordMoreKnowledge</key>
@@ -2745,6 +2773,48 @@
       <string>ld</string>
       <key>other</key>
       <string>%1$ld 項任務</string>
+    </dict>
+  </dict>
+  <key>settingsSpendModelsNoPrice</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>other</key>
+      <string>%1$ld 個模型沒有價格</string>
+    </dict>
+  </dict>
+  <key>settingsSpendNoCounts</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>other</key>
+      <string>%1$ld 次回覆未回報 token 數</string>
+    </dict>
+  </dict>
+  <key>settingsSpendNoPrice</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>other</key>
+      <string>%1$ld 次回覆沒有價格</string>
     </dict>
   </dict>
   <key>settingsSubscriptionsSavedResets</key>

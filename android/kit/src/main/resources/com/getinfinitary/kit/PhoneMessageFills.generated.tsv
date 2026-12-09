@@ -1,6 +1,7 @@
 accountsAntigravityBusy		
 accountsAntigravityEnded		
 accountsAntigravityInstallFirst		
+accountsAntigravityInstallLink		
 accountsAntigravityLinkFaq		
 accountsAntigravityLinkTerms		
 accountsAntigravityLoginChecking		
@@ -13,6 +14,7 @@ accountsAntigravityLoginOpening
 accountsAntigravityLoginTimedOut		
 accountsAntigravityLoginUnfinished		
 accountsAntigravityMissing	here	
+accountsAntigravityMissingApp	here	
 accountsAntigravityModelNotOffered	model	
 accountsAntigravityModelUnconfirmed		
 accountsAntigravityNoGemini		
@@ -93,6 +95,8 @@ accountsCustomApiAnswerReserved	address
 accountsCustomApiApproveCertificates		
 accountsCustomApiApproveTitle	name	
 accountsCustomApiAuthKey		
+accountsCustomApiBudget		
+accountsCustomApiBudgetHint		
 accountsCustomApiCache		
 accountsCustomApiCacheFor	name	
 accountsCustomApiCacheLong		
@@ -651,6 +655,7 @@ cardBrowserReport
 cardBrowserReturnWordsTooLong		
 cardBrowserStop		
 cardBrowserSurface		
+cardBrowserToldApp	site	
 cardBrowserUnansweredAsked	site	
 cardBrowserUnansweredStarting	site	
 cardBrowserUnansweredWorking	site	
@@ -931,6 +936,7 @@ cardSoundWord
 cardSpentStartAgain		
 cardSpentStartBody	level,provider,where	
 cardSpentStartBodyNone	level,provider,where	
+cardSpentStartBudget	provider,spent	
 cardSpentStartHere		
 cardSpentStartLeave		
 cardSpentStartMeta		
@@ -998,6 +1004,8 @@ closedDropped	key
 closedFinished	key	
 closedMerged	key	
 closedReleased	key	
+commandAllowanceBudget		
+commandAllowanceBudgetWords		
 commandAllowanceReader		
 commandAllowanceReaderWords		
 commandAllowanceRecheck		
@@ -1344,6 +1352,18 @@ crewmateWaiting
 crewmateWaitsForModel	left	
 crewmateWaitsForUpdate	computer,left	
 crewmateWorking		
+devicesAbilityCardControlOff		
+devicesAbilityCardControlOffTitle	device	
+devicesAbilityCardControlOn		
+devicesAbilityCardControlOnTitle	device	
+devicesAbilityCardOffThere		
+devicesAbilityCardOnlyYou		
+devicesAbilityCardOpen		
+devicesAbilityCardTurnOn		
+devicesAbilityCardWorkOff		
+devicesAbilityCardWorkOffTitle	device	
+devicesAbilityCardWorkOn		
+devicesAbilityCardWorkOnTitle	device	
 devicesAddressCardAdd		
 devicesAddressCardAsk		
 devicesAddressCardNoAccount	computer	
@@ -1382,6 +1402,7 @@ devicesCarryRunsOn	from,to
 devicesCarryStayed	count,from	count
 devicesFirstMatesAdd		
 devicesFirstMatesAnswers		
+devicesFirstMatesCannotControl		
 devicesFirstMatesChecking		
 devicesFirstMatesLineOwn		
 devicesFirstMatesLineOwnNamed	name	
@@ -1585,6 +1606,7 @@ devicesSourceSeenLine	device
 devicesSourceTooOld	device	
 devicesSourceTooOldNext		
 devicesSourceWentBack	device	
+devicesTakesNoWork	device	
 devicesUpdateApp		
 devicesUpdateAppNamed	device	
 devicesUpdateLater		
@@ -1669,6 +1691,7 @@ feedCareQuick
 feedCareReviewed		
 feedCareStandard		
 feedCarriedOnBy	key	
+feedChangedOn	name	
 feedChecksFailed		
 feedChecksMergedOutside		
 feedChecksNoPull		
@@ -1676,10 +1699,14 @@ feedChecksPassed
 feedChecksRunning		
 feedChecksUpdated		
 feedClaudeBypassWithheld		
+feedComputerControlOff	name,where	
+feedComputerControlOn	name,where	
 feedComputerLeft	name	
 feedComputerOtherFirstMate	here,name,projects	
 feedComputerOutOfReach	here,name,projects	
 feedComputerSignedIn	provider,who	
+feedComputerWorkOff	name,where	
+feedComputerWorkOn	name,where	
 feedContainerFinished		
 feedContainerStopped		
 feedDeliveryBatched		
@@ -1702,6 +1729,7 @@ feedFirstMateSet	text
 feedFirstmateStepFiled	change	
 feedFirstmateStepFiledWhy	change,why	
 feedHandedToFirstmate		
+feedIntervalReviewStarted	head	
 feedMerged		
 feedMergesOnItsOwn		
 feedModelCreditsRanOut		
@@ -2498,6 +2526,7 @@ panelChangeAutomationState
 panelChangeCardSize		
 panelChangeCopyStop		
 panelChangeCostLimit		
+panelChangeCrewCap		
 panelChangeCrewGrouping		
 panelChangeCrewModelNames		
 panelChangeCrewReasoning		
@@ -2592,6 +2621,7 @@ panelMountTooMany
 panelMoveNotAsked		
 panelRailFolded		
 panelRailMore	count	
+panelReadsSessions		
 panelReadsSettings		
 panelRemoveBuilding	task,title	
 panelRemoveBuildingCrew	title	
@@ -3387,11 +3417,13 @@ phoneWorkspaceShow
 phoneWorkspaceTabs		
 placeAs	user	
 placeHere		
+placeModelFullWait	count,model	count
 placeOn	computer	
 placeOnOther		
 placeOther		
 placePremiumModelWait	model	
 placeRunningAs	user	
+placeSourceHomeWait	computer,task	
 placeTaskWait	title,wait	
 placeThisComputer		
 placeUseOnNoneHere		
@@ -3572,6 +3604,13 @@ recordFromTask	key
 recordGoCaptain		
 recordGoFirstmate		
 recordGoQueued		
+recordHandoffCard	count,head,round	count
+recordHandoffDecided		
+recordHandoffDecision		
+recordHandoffFix	count,head,round	count
+recordHandoffProof	head,round	
+recordHandoffReread	change,head,round	
+recordHandoffShip	head,round	
 recordHelperAskFirstMate		
 recordHelperClosed		
 recordHelperLocalCare		
@@ -3662,6 +3701,7 @@ refuseCommandSearchIsOpen
 refuseDevicesOn	home	
 refuseEachNewCardWasAlreadyShown		
 refuseEveryProjectIsShown		
+refuseFirstMateCannotControl		
 refuseFirstMateShownNow		
 refuseInfinitaryCouldNotConfirmHowThisCopy		
 refuseNoCardIsShown		
@@ -3875,6 +3915,7 @@ secretsBringNote
 secretsBringPicks		
 secretsBringReplaces	version	
 secretsDeny		
+secretsDevicesNeedsWindowsHello	name	
 secretsHistoryExportTitle		
 secretsKeyOpenTitle		
 secretsKeySaveMessage		
@@ -3886,6 +3927,11 @@ secretsMoveReplaceReason
 secretsMoveWaitingBody		
 secretsMoveWaitingRetry		
 secretsMoveWaitingTitle		
+secretsPcCode	code	
+secretsPcNoHello	home	
+secretsPcNotConfirmed		
+secretsPcNotSetUp	home	
+secretsPcSaveOnHome	home	
 secretsWindowAdded	computer,secret	
 secretsWindowCancelled	computer,secret	
 secretsWindowEnded	computer,secret	
@@ -4135,6 +4181,33 @@ settingsAutomationWritePrompt
 settingsAutomationZoneNote		
 settingsAutomationZoneNoteThere	where	
 settingsAutomationZoneThisComputer	zone	
+settingsBudgetAllFree		
+settingsBudgetAmount		
+settingsBudgetAmountWrong		
+settingsBudgetAtLeast	amount	
+settingsBudgetCancel		
+settingsBudgetDay		
+settingsBudgetHint		
+settingsBudgetIntro		
+settingsBudgetLine	spent	
+settingsBudgetMenu		
+settingsBudgetMenuDetail		
+settingsBudgetMonth		
+settingsBudgetNeedsPrices	models	
+settingsBudgetNoReading	budget	
+settingsBudgetPartial		
+settingsBudgetPerDay	amount	
+settingsBudgetPerMonth	amount	
+settingsBudgetPerWeek	amount	
+settingsBudgetPeriod		
+settingsBudgetRemove		
+settingsBudgetSave		
+settingsBudgetSpentDay	amount,spent	
+settingsBudgetSpentMonth	amount,spent	
+settingsBudgetSpentWeek	amount,spent	
+settingsBudgetTitle	account	
+settingsBudgetWeek		
+settingsBudgetWindow		
 settingsCommandStartAtLogin		
 settingsCommandStop		
 settingsCommandStopConfirm		
@@ -4152,6 +4225,18 @@ settingsControllingLeaveNamed	name
 settingsControllingLeaveRunsWork	name	
 settingsControllingLeaving		
 settingsControllingNewLink		
+settingsControllingReachFailed		
+settingsControllingReachHint	name,port	
+settingsControllingReachLabel	name	
+settingsControllingReachNoAnswer	address	
+settingsControllingReachNoRoute	name	
+settingsControllingReachNotAddress		
+settingsControllingReachOpen	name	
+settingsControllingReachOtherKey	address,name	
+settingsControllingReachPlaceholder		
+settingsControllingReachReached	address,name	
+settingsControllingReachTry		
+settingsControllingReachTrying		
 settingsControllingSay	name	
 settingsControllingStay		
 settingsControllingWorkGoes	name	
@@ -4237,6 +4322,23 @@ settingsDecisionsUsesLocked
 settingsDecisionsUsesNeedsApproval	model	
 settingsDecisionsUsesTurnOn		
 settingsDecisionsUsesTurnOnNamed	name	
+settingsDevicesAbilities		
+settingsDevicesAbilityControl		
+settingsDevicesAbilityControlLine		
+settingsDevicesAbilityControlNamed	device	
+settingsDevicesAbilityFixedAnotherUser	device	
+settingsDevicesAbilityFixedJoinedBefore		
+settingsDevicesAbilityFixedOwnFirstMate		
+settingsDevicesAbilityFixedPhone		
+settingsDevicesAbilityFixedRunnerWork		
+settingsDevicesAbilityFixedRunsFirstMate		
+settingsDevicesAbilityFixedSameComputer		
+settingsDevicesAbilityKeepOn		
+settingsDevicesAbilityTurnOff		
+settingsDevicesAbilityUnreadable		
+settingsDevicesAbilityWork		
+settingsDevicesAbilityWorkLine		
+settingsDevicesAbilityWorkNamed	device	
 settingsDevicesAdd		
 settingsDevicesAddByAddress		
 settingsDevicesAddByAddressNamed	device	
@@ -4251,6 +4353,11 @@ settingsDevicesAddOtherWays
 settingsDevicesAddPhone		
 settingsDevicesAddUser		
 settingsDevicesAddWays		
+settingsDevicesAddedBy	device,when	
+settingsDevicesAddedLabel		
+settingsDevicesAddedRemoveFailed		
+settingsDevicesAddedRemoveNamed	address	
+settingsDevicesAddedSay	home	
 settingsDevicesAddingDetail	address	
 settingsDevicesAddressAddSay	sshOn	
 settingsDevicesAddressAddSayAs	sshOn,user	
@@ -4286,7 +4393,11 @@ settingsDevicesChangeAddressFailed
 settingsDevicesChangeAddressNamed	device	
 settingsDevicesCheckingRow	address	
 settingsDevicesConfirmThis		
+settingsDevicesControlOffAsk	device	
+settingsDevicesControlOffHere		
+settingsDevicesControlOffSecrets		
 settingsDevicesControllingNow		
+settingsDevicesControlsOnly		
 settingsDevicesCopied		
 settingsDevicesCopyCommandFailed		
 settingsDevicesCopyLinkFailed		
@@ -4309,6 +4420,7 @@ settingsDevicesJoinedYesterday	time
 settingsDevicesKeepFailed		
 settingsDevicesKeepIt		
 settingsDevicesLabel		
+settingsDevicesLastAbilityAsk	device	
 settingsDevicesLeaveAndAdd		
 settingsDevicesListMode		
 settingsDevicesLivesHere		
@@ -4511,6 +4623,7 @@ settingsDevicesTailscaleThisComputerTitle
 settingsDevicesTailscaleTitle		
 settingsDevicesTailscaleUnavailable		
 settingsDevicesTakeoverAddress		
+settingsDevicesTakesWorkOnly		
 settingsDevicesTasks	count	count
 settingsDevicesTasksWait	count	count
 settingsDevicesThisComputerAlone		
@@ -4546,6 +4659,8 @@ settingsDevicesWorkBackgroundOff	device
 settingsDevicesWorkNewerWork	device	
 settingsDevicesWorkNoBackground	device	
 settingsDevicesWorkNotReached	device	
+settingsDevicesWorkOffAsk	device	
+settingsDevicesWorkOffProjects	home,projects	
 settingsDevicesWorkOtherEntry	device	
 settingsDevicesWorkOtherHome	device	
 settingsDevicesWorkRemovalUnfinished	device	
@@ -4859,6 +4974,11 @@ settingsLocalSeatRun
 settingsLocalSeatSaveFailed		
 settingsMenuPaused		
 settingsModelsAutomaticChoice		
+settingsModelsCapField	model	
+settingsModelsCapLabel		
+settingsModelsCapNote		
+settingsModelsCapSaveFailed		
+settingsModelsCapUncapped		
 settingsModelsDormantPins		
 settingsModelsHeading		
 settingsModelsNotInUse		
@@ -4925,6 +5045,24 @@ settingsPhoneSignInAction
 settingsPhoneStoppedThere	home,reason	
 settingsPhoneTodayPartial		
 settingsPhoneUsageThere	home	
+settingsPolicyAllowed		
+settingsPolicyBrowser		
+settingsPolicyBrowserOff		
+settingsPolicyFrom	sources	
+settingsPolicyHeading		
+settingsPolicyIntro		
+settingsPolicyOff		
+settingsPolicyOn		
+settingsPolicyRemote		
+settingsPolicyRemoteOff		
+settingsPolicySourceProfile		
+settingsPolicySourceProfileUser		
+settingsPolicySourceWindowsMachine		
+settingsPolicySourceWindowsUser		
+settingsPolicyUnknown		
+settingsPolicyUnknownDescription	keys	
+settingsPolicyUnreadable		
+settingsPolicyUnreadableDescription		
 settingsPrivateSitesEmpty		
 settingsPrivateSitesLead		
 settingsPrivateSitesOpen		
@@ -6272,6 +6410,7 @@ uiSubscriptionUnpinModel
 uiTaskFactsAllDone		
 uiTaskFactsBetweenItems		
 uiTaskFactsBrowser		
+uiTaskFactsBudget	spent	
 uiTaskFactsChecks		
 uiTaskFactsDifficulty		
 uiTaskFactsFoldedDone	count	count
@@ -6341,6 +6480,7 @@ updateWindowsNoCopy	page
 updateWindowsShutdownTimeout		
 viewBrowserAddressUpdateThere	mac	
 viewBrowserHttpUpdateThere	mac	
+viewControlOnAgain	name	
 viewFromHomeOnly	mac	
 viewFromHomeOnlyThere		
 viewGoogleUpdateThere	mac	
@@ -6370,8 +6510,10 @@ viewHomeUpdateSaving	name
 viewHomeUpdateStarting	name	
 viewHomeUpdateTryAgain		
 viewHomeUpdateWaitingFor	tasks	
+viewLineControlOff		
 viewModelCheckUpdateThere	mac	
 viewOwnListOutOfReach	mac	
+viewPillControlOff	name	
 viewPillNewer	name	
 viewPillNewerHears	name	
 viewPillOlderHears	name	

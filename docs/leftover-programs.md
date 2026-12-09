@@ -77,7 +77,7 @@ It is outside the task's working copy and temporary folder, so no close removes 
 What the close does with a keep follows its close reason (`keepsAtClose`, `src/shared/leftoverPrograms.ts`):
 
 - A close by a merge, a release, an answer or the captain's word (`landed`, `merged`, `released`, `answered`, `settled`, `finished`) leaves the job running and its kept folder in place.
-  The keep leaves the task's file, and the home records the job in `kept/jobs.json` beside its task folders (`KeptJobs`, `src/core/tasks/keptJobs.ts`, its one writer), naming the computer (null for this one), the account, the label, its check and remove, its kept folder, the task and when; retention never removes it.
+  The keep leaves the task's file, and the home records the job in `kept/jobs.json` beside its task folders (`KeptJobs`, `src/core/tasks/keptJobs.ts`, its one writer, which reads the file once and answers from memory after that), naming the computer (null for this one), the account, the label, its check and remove, its kept folder, the task and when; retention never removes it.
   The close's one line names each kept job ("job "<label>" keeps running"), and its report carries the jobs (`kept`).
 - A discard, cancel or failure, or a superseded task with no open successor, runs each keep's remove once, newest first, after the stops and before the programs holding the task's folders are ended, as a stop runs (the captain's answer on INF-4381).
   A remove that ran cleanly takes the kept folder with it; one that failed or did not finish keeps the folder and is kept in `leftovers.json` as a failed stop is, where a cleanup look can run it again.

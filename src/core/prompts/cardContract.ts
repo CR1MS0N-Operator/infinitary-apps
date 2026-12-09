@@ -106,6 +106,8 @@ const CARD_AUTHORING_PARTS: readonly InstructionPart[] = [
     "A playable preview is a decision body drawing the thing being chosen with its own controls. Its named controls are questions like any decision's, so its own controls stay unnamed and carry their settings in a hidden field or inf.stage(name, value, apply), as a JSON snapshot with stable names and units, at most 4,096 UTF-8 bytes; apply(value) sets the preview's own controls to a snapshot, so another window's or a restored setting shows as if picked. Controls update only the preview and the card's unsent draft, never an author turn; footer choices and author-directed replies submit current settings. A preview ships nothing: scratch stays private in the working copy, and revise the same card as feedback arrives.",
   ),
   "A card leads with its answer: one sentence in the open.",
+  // INF-9858: a submission resumed the next afternoon read as another version.
+  "A card that finishes or resumes the captain's ask on a later turn than the one it started in, after a wake, check-back or wait, opens by naming that ask and when they made it.",
   "An answer implying any captain next step, even optional, is a decision; only a pure fact is a note.",
   // INF-4574 change 1: what the crew decided is told, never asked.
   crewOnly(

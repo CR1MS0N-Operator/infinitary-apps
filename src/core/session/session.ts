@@ -263,6 +263,13 @@ export type SessionSpec = {
   personalRoot?: string;
   runbookSkills?: RunbookSkillFiles[];
   tools: readonly BoundTool[];
+  /**
+   * Bound app tools the session holds as task commands in its shell instead
+   * of in `tools`, when its runtime's switch serves commands
+   * (docs/axi-commands.md, "The switch"); absent, its shell is granted the
+   * bridged ones among `tools`, which it is also served.
+   */
+  appCommands?: readonly BoundTool[];
   shape: SessionShape;
   bounds?: SessionBounds;
   /**

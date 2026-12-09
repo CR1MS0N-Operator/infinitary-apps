@@ -3,12 +3,14 @@ import {
   chmodSync,
   cpSync,
   existsSync,
+  type FSWatcher,
   lstatSync,
   mkdirSync,
   mkdtempSync,
   readdirSync,
   readFileSync,
   rmSync,
+  watch,
   writeFileSync,
 } from "node:fs";
 import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
@@ -39,6 +41,8 @@ type Entry = {
   dir: string;
   source: "builtin" | "installed" | "personal";
 };
+
+type Scan = { entries: Entry[]; unreadable: RunbookView[] };
 
 const MAP_PART_FILE = "skills/advanced-architecture/parts/map.html";
 
@@ -102,6 +106,20 @@ export class Runbooks {
   private readonly bundled: Entry[];
   /** Who hears that a switch, a copy or a turned-on built-in may have changed what is on. */
   private readonly listeners = new Set<() => void>();
+  /**
+   * The last scan of the added and personal folders, with the added folders
+   * it read, which `offers` and `naming` answer from. A scan walks every
+   * file of every runbook synchronously, and those two are asked on the
+   * core's main thread for every project list and every child's git
+   * environment, where a busy disk once held each walk for seconds. Every
+   * other read scans afresh and keeps its scan, so a person's edit reaches
+   * them at once; the kept scan is dropped when the added folders differ,
+   * after `reread`, and when the personal folder's watch hears a change
+   * (docs/runbooks.md, "Making a built-in yours").
+   */
+  private scanned: { installed: string; scan: Scan } | undefined;
+  /** Watches the personal folder, or its parent until the folder exists. */
+  private personalWatch: { watcher: FSWatcher; on: "folder" | "parent" } | undefined;
   constructor(
     root: string,
     private readonly settings: Pick<SettingsStore, "getRunbookStates" | "setRunbookStates">,
@@ -182,11 +200,68 @@ export class Runbooks {
     if (!architecture) return undefined;
     return readFile(join(architecture.dir, MAP_PART_FILE), "utf8").catch(() => undefined);
   }
-  private scan(): { entries: Entry[]; unreadable: RunbookView[] } {
+  /** Reads the added and personal folders again at the next read, as after an added runbook's files are replaced. */
+  reread(): void {
+    this.scanned = undefined;
+  }
+  private scan(kept = false): Scan {
+    const installed = this.installed();
+    const key = installed.join("\0");
+    if (kept && this.scanned?.installed === key) return this.scanned.scan;
+    const watched = this.watchPersonal();
+    const scan = this.scanFolders(installed);
+    const root = this.personalRoot;
+    if (root && this.personalWatch && existsSync(root) !== (this.personalWatch.on === "folder")) {
+      // The folder was made or removed since its watch began: the next read watches it the other way.
+      this.personalWatch.watcher.close();
+      this.personalWatch = undefined;
+      return scan;
+    }
+    // Unwatched, a personal edit would go unseen, so nothing is kept.
+    if (watched) this.scanned = { installed: key, scan };
+    return scan;
+  }
+  /** Whether a change to the personal folder will drop the kept scan. */
+  private watchPersonal(): boolean {
+    const root = this.personalRoot;
+    if (!root) return true;
+    if (this.personalWatch) return true;
+    const dropped = () => {
+      this.personalWatch?.watcher.close();
+      this.personalWatch = undefined;
+      this.scanned = undefined;
+    };
+    // A watch starts listening a moment after it returns; an edit in that moment
+    // is missed until the next fresh read, which every read but offers and naming is.
+    try {
+      const watcher = watch(root, { recursive: true }, () => {
+        this.scanned = undefined;
+      });
+      watcher.on("error", dropped);
+      watcher.unref();
+      this.personalWatch = { watcher, on: "folder" };
+      return true;
+    } catch {
+      // No personal folder yet: its parent hears it made, and the folder's own watch follows at the next read.
+    }
+    try {
+      // Any event: macOS can report a child's making under the watched folder's own name.
+      const watcher = watch(dirname(root), () => {
+        this.scanned = undefined;
+      });
+      watcher.on("error", dropped);
+      watcher.unref();
+      this.personalWatch = { watcher, on: "parent" };
+      return true;
+    } catch {
+      return false;
+    }
+  }
+  private scanFolders(installed: string[]): Scan {
     const entries = [...this.bundled];
     const unreadable: RunbookView[] = [];
     const folders = [
-      ...this.installed().map((dir) => ({ dir, source: "installed" as const })),
+      ...installed.map((dir) => ({ dir, source: "installed" as const })),
       ...this.personalFolders().map((dir) => ({ dir, source: "personal" as const })),
     ];
     for (const { dir, source } of folders) {
@@ -220,10 +295,14 @@ export class Runbooks {
   private get entries(): Entry[] {
     return this.scan().entries;
   }
+  private get keptEntries(): Entry[] {
+    return this.scan(true).entries;
+  }
   /** Only the local host opens folders; a paired view cannot turn a home path into a local one. */
   personalFolder(): string {
     if (!this.personalRoot) throw new Error("The personal workspace is not available.");
     mkdirSync(this.personalRoot, { recursive: true });
+    this.personalMade();
     this.personalFolders(true);
     return this.personalRoot;
   }
@@ -259,6 +338,18 @@ export class Runbooks {
       throw error;
     }
   }
+  /**
+   * The app wrote into the personal folder: the next read scans again at
+   * once rather than when the watcher hears it, and a watch on the parent
+   * gives way to one on the folder now there.
+   */
+  private personalMade(): void {
+    if (this.personalWatch?.on === "parent") {
+      this.personalWatch.watcher.close();
+      this.personalWatch = undefined;
+    }
+    this.reread();
+  }
   private personalFolders(strict = false): string[] {
     const root = this.personalRoot;
     if (!root || !existsSync(root)) return [];
@@ -286,6 +377,7 @@ export class Runbooks {
     if (this.entries.some((entry) => entry.manifest.id === copyId))
       throw new Error("That runbook id is already in use. Choose another for your copy.");
     mkdirSync(this.personalRoot, { recursive: true });
+    this.personalMade();
     this.personalFolders(true);
     const dir = contained(this.personalRoot, copyId);
     mkdirSync(dir); // Exclusive: an existing folder, even an invalid runbook, is never overwritten.
@@ -296,8 +388,10 @@ export class Runbooks {
       this.settings.setRunbookStates({ ...this.settings.getRunbookStates(), [copyId]: false });
     } catch (error) {
       rmSync(dir, { recursive: true, force: true });
+      this.reread();
       throw error;
     }
+    this.reread();
     this.changed();
     return this.list();
   }
@@ -348,7 +442,7 @@ export class Runbooks {
    * the host reads only what one offers, and never which one.
    */
   offers(): Set<RunbookOffer> {
-    return offersUnder(this.entries, this.settings.getRunbookStates());
+    return offersUnder(this.keptEntries, this.settings.getRunbookStates());
   }
   /**
    * Turn on the built-in that offers a choice a project still uses while no
@@ -371,12 +465,14 @@ export class Runbooks {
     }
   }
   /** The runbooks that are on, from one scan and one read of the switches. */
-  private enabled(): Entry[] {
+  private enabled(kept = false): Entry[] {
     const states = this.settings.getRunbookStates();
-    return this.entries.filter(({ manifest }) => states[manifest.id] ?? !manifest.startsOff);
+    return (kept ? this.keptEntries : this.entries).filter(
+      ({ manifest }) => states[manifest.id] ?? !manifest.startsOff,
+    );
   }
-  private active(project?: string): Entry[] {
-    return this.enabled().filter(
+  private active(project?: string, kept = false): Entry[] {
+    return this.enabled(kept).filter(
       ({ manifest }) =>
         !manifest.projects || (project !== undefined && manifest.projects.includes(project)),
     );
@@ -545,7 +641,9 @@ export class Runbooks {
   }
 
   naming(): NamingRule | null {
-    return this.active().find((entry) => entry.manifest.naming)?.manifest.naming ?? null;
+    return (
+      this.active(undefined, true).find((entry) => entry.manifest.naming)?.manifest.naming ?? null
+    );
   }
   private path(entry: Entry, file: string): string {
     return contained(entry.dir, file);

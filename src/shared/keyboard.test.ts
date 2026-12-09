@@ -131,6 +131,7 @@ describe("the command catalog", () => {
       "usage.wrapped",
       "allowance.recheck",
       "allowance.reader",
+      "allowance.budget",
       "models.check",
       "devices.update-now", // INF-7992: Update now on Devices is chosen by name.
       "devices.try-again",
@@ -262,6 +263,7 @@ describe("the command catalog", () => {
       "usage.wrapped",
       "allowance.recheck",
       "allowance.reader",
+      "allowance.budget",
       "models.check",
       "devices.update-now",
       "devices.try-again",

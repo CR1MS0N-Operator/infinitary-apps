@@ -779,7 +779,8 @@ export const KEYBOARD_COMMANDS = {
     },
   },
   // The picture viewer's Save to Downloads, on the picture it shows (the
-  // design skill's PictureViewer, "The picture's menu").
+  // design skill's PictureViewer, "The picture's menu"), and the file
+  // viewer's, on the file it shows (FileViewer).
   "viewer.save-picture": {
     get label() {
       return m.commandViewerSavePicture();
@@ -1458,6 +1459,22 @@ export const KEYBOARD_COMMANDS = {
     keys: [],
     get searchWords() {
       return searchWords(m.commandAllowanceReaderWords());
+    },
+  },
+  // The spending budget sheet on the first pay-per-use account of the first
+  // mate's computer that takes one, with focus on its amount
+  // (docs/quota.md, "A spending budget"). No default key.
+  "allowance.budget": {
+    get label() {
+      return m.commandAllowanceBudget();
+    },
+    scope: "window",
+    runs: "shell",
+    repeat: false,
+    risk: "navigate",
+    keys: [],
+    get searchWords() {
+      return searchWords(m.commandAllowanceBudgetWords());
     },
   },
   // Check for new models on every account of this Mac's that has a free read,

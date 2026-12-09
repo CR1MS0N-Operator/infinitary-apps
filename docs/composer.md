@@ -223,6 +223,7 @@ A round is one thing the captain did and what came back: a message and the reply
   Coming back, the conversation shows the rounds already read at the place the captain left, until it closes or is opened afresh at a round from the strip or the command.
   The rounds come from the core a page at a time (`inf:conversation:thread`, `src/core/storage/conversationRead.ts`): the newest 30, and the 30 before the oldest one shown as a reader scrolls to the oldest end, or at once while what is read does not fill the card; Find in this card searches the rounds read so far.
   A page asked for one project (`projectId`) reads on past the rounds it leaves out, so it still holds 30; a change of focus reads the newest page afresh.
+  Everything draws only the rounds near the card's visible box, however many pages were read ([`docs/renderer.md`](renderer.md), "Long lists"); a round pressed on the strip that is not drawn yet is scrolled to, drawn, then centred and outlined.
   A round is a `captain_asks` row, a `card_observations` action whose actor is the captain, or a `card_messages` line of the captain's; a choice a card's own script made, a card put aside or taken down, and anything an agent did alone are not rounds.
   A line typed under the first mate's own card is saved both as a message and as a card line that message names (`typed_card_id`, `typed_line`), and it draws once, as a line under that card; one saved before that link existed draws twice.
   A card deleted with its task takes its tile rounds with it, and a message typed under a card now gone draws as a plain message.
@@ -246,7 +247,7 @@ A round is one thing the captain did and what came back: a message and the reply
   The same budget holds for the main message, a card reply, a card choice's field, an overlay draft and a Crewmate tab line, in each one's schema and in the window; a marked picture counts against it once it is drawn, at the send.
   A picture that does not fit is refused out loud, naming 25 MB, and those already held stay.
   A view hands its home more than four only while the home's welcome lists `message-picture-sets` (`src/shared/contract-changes/message-picture-sets.md`), which the view's backend reads into `thisMac.pictureSets`; before that a view keeps the count of four and says so, and every send checks its whole set again against the home it reaches then, a marked picture's once it is drawn, keeping the draft when it does not fit.
-  The iPhone and iPad app follows the same rule: its message box, a card's field and a task's steer box take pictures up to the budget from a home whose welcome lists the change, and four from any other (`PhonePictureBudget`; `docs/ios.md`, "Talk and tasks").
+  The iPhone and iPad app follows the same rule: its message box, a card's field and a task's steer box take pictures, picked or pasted, up to the budget from a home whose welcome lists the change, and four from any other (`PhonePictureBudget`; `docs/ios.md`, "Talk and tasks").
   A message whose pictures and files together run past one connection frame still goes behind one Send (`docs/connection.md`, "A request longer than a frame").
   A view whose home does not list the change takes no message in parts, so the main message box keeps such a message whole and says it is too long for the other computer at once (`too-large-for-home`), and says the same when the link refuses one it measured as fitting (`FRAME_REFUSAL`).
   Every text paste over 20 lines or 2,000 characters becomes a remove-only file chip (`file · N lines · N KB`), not inline text.
@@ -276,7 +277,7 @@ The task prompt, a card's reply row (both layouts) and a task's Crewmate tab box
   The drop target is the whole input shell, chips included, and only the input under the pointer lights (`--accent` border).
   **Add files** opens the system picker (`inf:files:choose`: `openFile` with `multiSelections`, every file type) and is the keyboard path to everything a drop does.
   A file dropped anywhere else is ignored (`guardStrayFileDrops`): the window never navigates to it or opens it.
-  A disabled input (the first-launch gate, or a window that has not read it yet) and a reply that is sending take no files.
+  A disabled input (the first-launch gate) and a reply that is sending take no files.
 - **What a file is** is decided from its content: PNG, JPEG, GIF and WebP by their leading bytes, text by strict UTF-8 up to 5 MB (a BOM is kept; NUL and other binary control bytes are not text), and any other file — including text over 5 MB or text that is not strict UTF-8 — as a kept file chip — never by extension or the browser's MIME type.
   An empty file is text and attaches by name.
 - **Files become chips.**
@@ -407,6 +408,12 @@ Enter sends the draft as that message's replacement (`replaces` on the turn), wh
 Esc drops the mark and keeps the draft, so Enter sends it as a new message; a second Esc does what Esc did before.
 The mark stays while the draft is edited, even once the minute ends, and goes with a send or an emptied field; Up marks nothing past the minute, for a send the core refused, or on a view whose changes are off.
 A send the core did not take puts everything back in an empty composer; if the captain has started a new draft, that draft is never overwritten, and the unsent turn waits in `lastSent` for Up.
+
+## At launch
+
+The window opens with the main message enabled and focused in its first frame, unless a card is in front (`docs/keyboard.md`, "Where focus lands"), so a person can type at once, in every preset.
+Until the window's first read of the first-launch gate settles, the field takes words, pictures, files and hold-to-talk as always, and only a send waits (`firstRunUnread`, `src/renderer/src/app/composer.ts`): Enter keeps the words in the field and marks the send (`sendWaiting`).
+Once the read settles with the input open, the marked send goes with the words the field then holds; when the read says the gate is up, the mark is dropped, the words stay in the held field and first-run setup goes on as its own flow (`docs/first-launch.md`).
 
 ## A draft started with words
 

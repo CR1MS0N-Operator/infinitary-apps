@@ -114,12 +114,33 @@ export const HEAVY_RUN_NEEDS: Record<HeavyRunKind, HeavyRunNeeds> = {
   vitest: vitestRunNeeds(LOCAL_RUN_MAX_PROCESSORS).needs,
 };
 
+/** How a person starts each run that takes its own place, for the line it prints when it finds itself wrapped. */
+const SELF_PLACING_COMMAND: Record<Exclude<HeavyRunKind, "phone" | "journeys">, string> = {
+  "check-changed": "pnpm check:changed",
+  "unit-repeats": "pnpm test:repeats",
+  vitest: "vitest run",
+};
+
+/**
+ * Set beside INFINITARY_LOAD_HOLD when a self-placing run passes its hold on to
+ * its own child commands, so a child riding it knows its parent already took
+ * the place and only an outside wrapper's hold draws the wrapped line.
+ */
+export const PASSED_HOLD_ENV = "INFINITARY_HEAVY_RUN_PASSED_HOLD";
+
+/** The environment a self-placing run gives its child commands to ride its hold. */
+export function passHold(hold: string): NodeJS.ProcessEnv {
+  return { INFINITARY_LOAD_HOLD: hold, [PASSED_HOLD_ENV]: hold };
+}
+
 export const heavyRunWords = {
   asking: (kind: HeavyRunKind, needs = HEAVY_RUN_NEEDS[kind]) =>
     `Asking this computer's load line for ${needs.processors} processors and ${needs.memoryMib} MiB (${LOAD_COMMAND}).`,
   admitted: (kind: HeavyRunKind, needs = HEAVY_RUN_NEEDS[kind]) =>
     `Admitted by this computer's load line; holding ${needs.processors} processors and ${needs.memoryMib} MiB until this run ends.`,
   held: (hold: string) => `This run rides load hold ${hold}; not asking the load line.`,
+  wrapped: (kind: keyof typeof SELF_PLACING_COMMAND, needs = HEAVY_RUN_NEEDS[kind]) =>
+    `${SELF_PLACING_COMMAND[kind]} takes its own place in this computer's load line (${needs.processors} processors and ${needs.memoryMib} MiB at most); run it directly, without ${LOAD_COMMAND} run, whose hold it rides now and which declares more than it needs.`,
   borrowed: (place: string) => `This run rides borrowed place ${place}; not asking the load line.`,
   noLine: `${LOAD_COMMAND} is not available in this shell; starting at once.`,
 };
@@ -238,7 +259,11 @@ export async function takeHeavyRunPlace(
   // including child processes spawned under a sidecar hold from an outer repo script.
   // Phone and journey gates still verify against the line when nested.
   if (env.INFINITARY_LOAD_HOLD && kind !== "phone" && kind !== "journeys") {
-    log(heavyRunWords.held(env.INFINITARY_LOAD_HOLD));
+    log(
+      env[PASSED_HOLD_ENV] === env.INFINITARY_LOAD_HOLD
+        ? heavyRunWords.held(env.INFINITARY_LOAD_HOLD)
+        : heavyRunWords.wrapped(kind, options.needs),
+    );
     return { close() {}, hold: env.INFINITARY_LOAD_HOLD };
   }
   const command = onPath(env);

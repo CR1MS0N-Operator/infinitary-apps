@@ -7,6 +7,7 @@ import {
   loadSnapshotSchema,
 } from "@shared/load";
 import { RESOURCE_MAX_AGE_MS, RESOURCE_READ_TIMEOUT_MS } from "@shared/resources";
+import { type StepRunner, unstepped } from "../freeze/passSteps";
 import type { BoundJob } from "../orchestrator/jobWakes";
 import type { LoadLine } from "./loadLine";
 import type { WorkDevices } from "./workDevices";
@@ -52,6 +53,8 @@ export class ComputerLoads {
       moving: (computerId: string) => string[];
       changed?: () => void;
       now?: () => number;
+      /** Times what a computer's answer sets off here for the freeze recorder (`PassSteps.run`), tallied. */
+      step?: StepRunner;
     },
   ) {
     this.unsubscribe = options.work.onWorkDevice(({ deviceId }) => {
@@ -203,30 +206,11 @@ export class ComputerLoads {
           timer.unref();
         }),
       ]);
-      if (this.stopped || generation !== (this.generations.get(computerId) ?? 0)) return false;
-      if (order < (this.kept.get(computerId) ?? 0)) return true;
-      const snapshot = loadSnapshotSchema.parse(raw);
-      this.kept.set(computerId, order);
-      const waiters = this.waiting.get(computerId) ?? [];
-      this.waiting.set(
-        computerId,
-        waiters.filter((waiter) => {
-          if (order <= waiter.after) return true;
-          waiter.resolve();
-          return false;
-        }),
+      return (this.options.step ?? unstepped)(
+        "load-reading",
+        () => this.keep(computerId, raw, { generation, order, at }),
+        { tally: true },
       );
-      const before = this.held.get(computerId);
-      const known = this.now() - at <= RESOURCE_READ_TIMEOUT_MS;
-      this.held.set(computerId, { snapshot, at, known });
-      this.projection?.delete(computerId);
-      // A run's age moves on every reading; only runs that moved change the presentation.
-      if (
-        before?.known !== known ||
-        loadRunsKey(before.snapshot.runs) !== loadRunsKey(snapshot.runs)
-      )
-        this.options.changed?.();
-      return true;
     } catch {
       if (this.stopped || generation !== (this.generations.get(computerId) ?? 0)) return false;
       // A newer order answers for this computer, so this failure cannot hide a run it reports.
@@ -241,6 +225,35 @@ export class ComputerLoads {
     } finally {
       if (timer) clearTimeout(timer);
     }
+  }
+
+  /** Keeps a computer's answer to the order numbered `order`, unless a newer one or a reconnect replaced it. */
+  private keep(
+    computerId: string,
+    raw: unknown,
+    { generation, order, at }: { generation: number; order: number; at: number },
+  ): boolean {
+    if (this.stopped || generation !== (this.generations.get(computerId) ?? 0)) return false;
+    if (order < (this.kept.get(computerId) ?? 0)) return true;
+    const snapshot = loadSnapshotSchema.parse(raw);
+    this.kept.set(computerId, order);
+    const waiters = this.waiting.get(computerId) ?? [];
+    this.waiting.set(
+      computerId,
+      waiters.filter((waiter) => {
+        if (order <= waiter.after) return true;
+        waiter.resolve();
+        return false;
+      }),
+    );
+    const before = this.held.get(computerId);
+    const known = this.now() - at <= RESOURCE_READ_TIMEOUT_MS;
+    this.held.set(computerId, { snapshot, at, known });
+    this.projection?.delete(computerId);
+    // A run's age and its line's free room move on every reading; only runs that moved change the presentation.
+    if (before?.known !== known || loadRunsKey(before.snapshot.runs) !== loadRunsKey(snapshot.runs))
+      this.options.changed?.();
+    return true;
   }
 
   /**

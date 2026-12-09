@@ -201,7 +201,7 @@ describe("a local heavy run in this computer's load line", () => {
         "--input-type=module",
         "-e",
         `
-import { takeHeavyRunPlace } from ${JSON.stringify(module)};
+import { passHold, takeHeavyRunPlace } from ${JSON.stringify(module)};
 await takeHeavyRunPlace("journeys");
 setInterval(() => {}, 60000);
 `,
@@ -230,7 +230,7 @@ setInterval(() => {}, 60000);
         "--input-type=module",
         "-e",
         `
-import { takeHeavyRunPlace } from ${JSON.stringify(module)};
+import { passHold, takeHeavyRunPlace } from ${JSON.stringify(module)};
 await takeHeavyRunPlace("journeys", { log: (line) => console.log(line) });
 setInterval(() => {}, 60000);
 `,
@@ -254,7 +254,7 @@ setInterval(() => {}, 60000);
     const { line, shell, runs } = await computerLine();
     line.observe(reading, null);
     const program = `
-import { takeHeavyRunPlace } from ${JSON.stringify(module)};
+import { passHold, takeHeavyRunPlace } from ${JSON.stringify(module)};
 const quiet = { log: () => {} };
 const journeys = await takeHeavyRunPlace("journeys", quiet);
 const phone = await takeHeavyRunPlace("phone", quiet).then(() => "admitted", (error) => error.message);
@@ -532,16 +532,19 @@ describe("repo checks and local Vitest runs in this computer's load line", () =>
     }
   });
 
-  it("a nested repo check or vitest run rides INFINITARY_LOAD_HOLD without asking the line", async () => {
+  it("a nested repo check or vitest run rides INFINITARY_LOAD_HOLD without asking the line, saying when an outside wrapper holds it", async () => {
     const { line, shell, runs } = await computerLine();
     line.observe(reading, null);
     const program = `
-import { takeHeavyRunPlace } from ${JSON.stringify(module)};
+import { passHold, takeHeavyRunPlace } from ${JSON.stringify(module)};
 const told = [];
 const log = (line) => told.push(line);
 const check = await takeHeavyRunPlace("check-changed", { log });
 const repeats = await takeHeavyRunPlace("unit-repeats", { log });
 const vitest = await takeHeavyRunPlace("vitest", { log });
+Object.assign(process.env, passHold(process.env.INFINITARY_LOAD_HOLD));
+const passed = await takeHeavyRunPlace("vitest", { log });
+passed.close();
 console.log(JSON.stringify({
   hold: process.env.INFINITARY_LOAD_HOLD,
   holds: [check.hold, repeats.hold, vitest.hold],
@@ -575,13 +578,59 @@ vitest.close();
       expect(answer.holds).toEqual([answer.hold, answer.hold, answer.hold]);
       expect(answer.needs).toEqual([null, null, null]);
       expect(answer.told).toEqual([
-        heavyRunWords.held(answer.hold),
-        heavyRunWords.held(answer.hold),
+        heavyRunWords.wrapped("check-changed"),
+        heavyRunWords.wrapped("unit-repeats"),
+        heavyRunWords.wrapped("vitest"),
         heavyRunWords.held(answer.hold),
       ]);
       await expect.poll(runs).toEqual([]);
     } finally {
       outer.child.kill("SIGKILL");
+    }
+  });
+  // INF-9323's approved plan, part repo-checks-unwrapped: a crewmate who wraps
+  // check:changed in a larger declaration sees in its output that the check
+  // takes its own, smaller place.
+  it("a check:changed wrapped in infinitary-load-axi run says it takes its own place and names its size", async () => {
+    const { line, shell, runs } = await computerLine();
+    line.observe(reading, null);
+    const repo = checkChangedRepo();
+    repo.git("checkout", "-q", "main");
+    repo.write("src/other.ts", "export const a = 2;\n");
+    repo.commit("chore: main moves");
+    repo.git("checkout", "-q", "work");
+    repo.git("rebase", "-q", "main");
+    const run = start(
+      join(axiBin, LOAD_COMMAND),
+      [
+        "run",
+        "--processors",
+        "6",
+        "--memory-mib",
+        "8192",
+        "--",
+        process.execPath,
+        join(repoRoot, "scripts", "check-changed.ts"),
+      ],
+      shell("wrapped-check"),
+      false,
+      repo.dir,
+    );
+    try {
+      await run.exited;
+      expect(run.output()).toContain("only the typecheck runs");
+      const said = run
+        .output()
+        .split("\n")
+        .filter((text) => text.includes("takes its own place"));
+      expect(said).toEqual([
+        "pnpm check:changed takes its own place in this computer's load line (2 processors and 2048 MiB at most); " +
+          `run it directly, without ${LOAD_COMMAND} run, whose hold it rides now and which declares more than it needs.`,
+      ]);
+      expect(run.output()).not.toContain("Asking this computer's load line");
+      await expect.poll(runs).toEqual([]);
+    } finally {
+      run.child.kill("SIGKILL");
     }
   });
 });

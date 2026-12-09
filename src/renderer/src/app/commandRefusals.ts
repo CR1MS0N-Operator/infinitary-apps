@@ -57,7 +57,6 @@ export type RefusalState = Pick<
   | "pickingDictationKey"
   | "recordingKeys"
   | "firstRun"
-  | "firstRunSettled"
   | "commandSearchOpen"
   | "cards"
   | "cardIndex"
@@ -574,6 +573,8 @@ const REFUSALS: Readonly<
   "allowance.recheck": refusedUntilUpdate,
   // The reader is saved where the first mate lives, from any Mac.
   "allowance.reader": refusedUntilUpdate,
+  // The budget is saved where the first mate lives, from any Mac.
+  "allowance.budget": refusedUntilUpdate,
   // Lists are read where the first mate lives, from any Mac.
   "models.check": refusedUntilUpdate,
   // The first mate's devices, from its window or a view of it (docs/devices.md).
@@ -596,7 +597,8 @@ export function commandRefusal(
   if (s.pickingDictationKey) return m.refuseSettingsIsWaitingForADictationKey();
   if (s.recordingKeys) return m.refuseSettingsIsRecordingAKey();
   if (id !== "commands.search" && s.commandSearchOpen) return m.refuseCommandSearchIsOpen();
-  // The picture viewer is a dialog that takes two window commands on its picture: Point at and Save.
+  // The picture viewer is a dialog that takes two window commands on its picture, Point at and
+  // Save; the file viewer takes Save on its file.
   const viewerOwn =
     (id === "cards.point-at" && facts.viewerPointAt === true) ||
     (id === "viewer.save-picture" && facts.viewerOpen === true);

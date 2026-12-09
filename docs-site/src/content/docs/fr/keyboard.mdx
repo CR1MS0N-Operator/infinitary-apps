@@ -22,6 +22,7 @@ Choisissez **Aller à une carte** pour afficher les cartes ouvertes sans filtre.
 
 Infinitary propose des ensembles de touches appelés préréglages : Vim, Emacs, VS Code, Tmux, Legacy.
 Une nouvelle installation commence avec Vim.
+Quel que soit le préréglage, Infinitary s’ouvre avec le curseur dans le champ de message : les premières touches que vous tapez écrivent votre message.
 Legacy n’est proposé que si vous utilisiez Infinitary avant l’arrivée des préréglages.
 Choisissez un préréglage dans **Réglages**, sous **Clavier**.
 
@@ -104,7 +105,7 @@ Deux touches séparées par une espace se pressent l’une après l’autre.
 | Aller à la question précédente | <kbd>&#123;</kbd> hors saisie, <kbd>⇧⌘J</kbd> | <kbd>&#123;</kbd> hors saisie, <kbd>Ctrl+Shift+J</kbd> |
 | Aller à la prochaine question sans réponse | — | — |
 | Désigner une partie de la carte | <kbd>⇧V</kbd> hors saisie, <kbd>⇧⌘A</kbd> | <kbd>Shift+V</kbd> hors saisie, <kbd>Ctrl+Shift+A</kbd> |
-| Enregistrer l’image | <kbd>⌘S</kbd> | <kbd>Ctrl+S</kbd> |
+| Enregistrer ce que montre la visionneuse | <kbd>⌘S</kbd> | <kbd>Ctrl+S</kbd> |
 | Afficher ou masquer le fil de la carte | <kbd>Z A</kbd> hors saisie, <kbd>⌘&#92;</kbd> | <kbd>Z A</kbd> hors saisie, <kbd>Ctrl+&#92;</kbd> |
 | Aller aux nouveaux messages du fil | — | — |
 | Lire ou mettre en pause le son de la carte | — | — |
@@ -162,6 +163,7 @@ Deux touches séparées par une espace se pressent l’une après l’autre.
 | Ouvrir Wrapped | — | — |
 | Revérifier l’allocation | — | — |
 | Définir un lecteur d’allocation | — | — |
+| Définir un budget de dépenses | — | — |
 | Rechercher de nouveaux modèles | — | — |
 | Tout agrandir | <kbd>⌘+</kbd>, <kbd>⌘=</kbd>, <kbd>⌃+</kbd>, <kbd>⌃=</kbd> | <kbd>Ctrl+Plus</kbd>, <kbd>Ctrl+=</kbd> |
 | Tout réduire | <kbd>⌘-</kbd>, <kbd>⌃-</kbd> | <kbd>Ctrl+Minus</kbd> |
@@ -242,7 +244,7 @@ Deux touches séparées par une espace se pressent l’une après l’autre.
 | Aller à la question précédente | <kbd>⌃X ↑</kbd>, <kbd>⇧⌘J</kbd> | <kbd>Ctrl+X ↑</kbd> hors saisie, <kbd>Ctrl+Shift+J</kbd> |
 | Aller à la prochaine question sans réponse | — | — |
 | Désigner une partie de la carte | <kbd>⇧⌘A</kbd> | <kbd>Ctrl+Shift+A</kbd> |
-| Enregistrer l’image | <kbd>⌘S</kbd> | <kbd>Ctrl+X Ctrl+S</kbd> hors saisie |
+| Enregistrer ce que montre la visionneuse | <kbd>⌘S</kbd> | <kbd>Ctrl+X Ctrl+S</kbd> hors saisie |
 | Afficher ou masquer le fil de la carte | <kbd>⌘&#92;</kbd> | <kbd>Ctrl+&#92;</kbd> |
 | Aller aux nouveaux messages du fil | — | — |
 | Lire ou mettre en pause le son de la carte | — | — |
@@ -300,6 +302,7 @@ Deux touches séparées par une espace se pressent l’une après l’autre.
 | Ouvrir Wrapped | — | — |
 | Revérifier l’allocation | — | — |
 | Définir un lecteur d’allocation | — | — |
+| Définir un budget de dépenses | — | — |
 | Rechercher de nouveaux modèles | — | — |
 | Tout agrandir | <kbd>⌃X ⌃+</kbd>, <kbd>⌃X ⌃=</kbd>, <kbd>⌘+</kbd>, <kbd>⌘=</kbd>, <kbd>⌃+</kbd>, <kbd>⌃=</kbd> | <kbd>Ctrl+X Ctrl+Plus</kbd> hors saisie, <kbd>Ctrl+X Ctrl+=</kbd> hors saisie, <kbd>Ctrl+Plus</kbd>, <kbd>Ctrl+=</kbd> |
 | Tout réduire | <kbd>⌃X ⌃-</kbd>, <kbd>⌘-</kbd>, <kbd>⌃-</kbd> | <kbd>Ctrl+X Ctrl+Minus</kbd> hors saisie, <kbd>Ctrl+Minus</kbd> |
@@ -380,7 +383,7 @@ Deux touches séparées par une espace se pressent l’une après l’autre.
 | Aller à la question précédente | <kbd>⇧F8</kbd>, <kbd>⇧⌘J</kbd> | <kbd>Shift+F8</kbd>, <kbd>Ctrl+Shift+J</kbd> |
 | Aller à la prochaine question sans réponse | — | — |
 | Désigner une partie de la carte | <kbd>⇧⌘A</kbd> | <kbd>Ctrl+Shift+A</kbd> |
-| Enregistrer l’image | <kbd>⌘S</kbd> | <kbd>Ctrl+S</kbd> |
+| Enregistrer ce que montre la visionneuse | <kbd>⌘S</kbd> | <kbd>Ctrl+S</kbd> |
 | Afficher ou masquer le fil de la carte | <kbd>⌘&#92;</kbd> | <kbd>Ctrl+&#92;</kbd> |
 | Aller aux nouveaux messages du fil | — | — |
 | Lire ou mettre en pause le son de la carte | — | — |
@@ -438,6 +441,7 @@ Deux touches séparées par une espace se pressent l’une après l’autre.
 | Ouvrir Wrapped | — | — |
 | Revérifier l’allocation | — | — |
 | Définir un lecteur d’allocation | — | — |
+| Définir un budget de dépenses | — | — |
 | Rechercher de nouveaux modèles | — | — |
 | Tout agrandir | <kbd>⌘+</kbd>, <kbd>⌘=</kbd>, <kbd>⌃+</kbd>, <kbd>⌃=</kbd> | <kbd>Ctrl+Plus</kbd>, <kbd>Ctrl+=</kbd> |
 | Tout réduire | <kbd>⌘-</kbd>, <kbd>⌃-</kbd> | <kbd>Ctrl+Minus</kbd> |
@@ -518,7 +522,7 @@ Deux touches séparées par une espace se pressent l’une après l’autre.
 | Aller à la question précédente | <kbd>&#123;</kbd> hors saisie, <kbd>⇧⌘J</kbd> | <kbd>&#123;</kbd> hors saisie, <kbd>Ctrl+Shift+J</kbd> |
 | Aller à la prochaine question sans réponse | — | — |
 | Désigner une partie de la carte | <kbd>⇧V</kbd> hors saisie, <kbd>⇧⌘A</kbd> | <kbd>Shift+V</kbd> hors saisie, <kbd>Ctrl+Shift+A</kbd> |
-| Enregistrer l’image | <kbd>⌘S</kbd> | <kbd>Ctrl+S</kbd> |
+| Enregistrer ce que montre la visionneuse | <kbd>⌘S</kbd> | <kbd>Ctrl+S</kbd> |
 | Afficher ou masquer le fil de la carte | <kbd>Z A</kbd> hors saisie, <kbd>⌘&#92;</kbd> | <kbd>Z A</kbd> hors saisie, <kbd>Ctrl+&#92;</kbd> |
 | Aller aux nouveaux messages du fil | — | — |
 | Lire ou mettre en pause le son de la carte | — | — |
@@ -576,6 +580,7 @@ Deux touches séparées par une espace se pressent l’une après l’autre.
 | Ouvrir Wrapped | — | — |
 | Revérifier l’allocation | — | — |
 | Définir un lecteur d’allocation | — | — |
+| Définir un budget de dépenses | — | — |
 | Rechercher de nouveaux modèles | — | — |
 | Tout agrandir | <kbd>⌘+</kbd>, <kbd>⌘=</kbd>, <kbd>⌃+</kbd>, <kbd>⌃=</kbd> | <kbd>Ctrl+Plus</kbd>, <kbd>Ctrl+=</kbd> |
 | Tout réduire | <kbd>⌘-</kbd>, <kbd>⌃-</kbd> | <kbd>Ctrl+Minus</kbd> |
@@ -656,7 +661,7 @@ Deux touches séparées par une espace se pressent l’une après l’autre.
 | Aller à la question précédente | <kbd>⇧⌘J</kbd> | <kbd>Ctrl+Shift+J</kbd> |
 | Aller à la prochaine question sans réponse | — | — |
 | Désigner une partie de la carte | <kbd>⇧⌘A</kbd> | <kbd>Ctrl+Shift+A</kbd> |
-| Enregistrer l’image | <kbd>⌘S</kbd> | <kbd>Ctrl+S</kbd> |
+| Enregistrer ce que montre la visionneuse | <kbd>⌘S</kbd> | <kbd>Ctrl+S</kbd> |
 | Afficher ou masquer le fil de la carte | <kbd>⌘&#92;</kbd> | <kbd>Ctrl+&#92;</kbd> |
 | Aller aux nouveaux messages du fil | — | — |
 | Lire ou mettre en pause le son de la carte | — | — |
@@ -714,6 +719,7 @@ Deux touches séparées par une espace se pressent l’une après l’autre.
 | Ouvrir Wrapped | — | — |
 | Revérifier l’allocation | — | — |
 | Définir un lecteur d’allocation | — | — |
+| Définir un budget de dépenses | — | — |
 | Rechercher de nouveaux modèles | — | — |
 | Tout agrandir | <kbd>⌘+</kbd>, <kbd>⌘=</kbd>, <kbd>⌃+</kbd>, <kbd>⌃=</kbd> | <kbd>Ctrl+Plus</kbd>, <kbd>Ctrl+=</kbd> |
 | Tout réduire | <kbd>⌘-</kbd>, <kbd>⌃-</kbd> | <kbd>Ctrl+Minus</kbd> |

@@ -16,9 +16,13 @@ No pressure notice authorizes killing, pausing, slowing or moving running work.
 ## Read without changing anything
 
 Record pressure, available memory, swap and the largest memory owners using local read-only tools.
-On macOS, use `vm_stat`, `sysctl vm.swapusage` and `ps` for the initial reading; use `vmmap -summary <pid>` or `footprint` only for the specific candidates that need attribution.
+On macOS, use `vm_stat` and `sysctl vm.swapusage` for the initial reading; use `vmmap -summary <pid>` or `footprint <pid>` only for the specific candidates that need attribution.
+Know a program by its number, parent, group, start time, short name and working folder, never by its arguments or environment: they can hold a token or key, and nothing removes one from your session once a read prints it.
+List programs with `LC_ALL=C ps -axo pid=,ppid=,pgid=,rss=,lstart=,ucomm=`, read one with `LC_ALL=C ps -p <pid> -o pid=,ppid=,pgid=,rss=,lstart=,ucomm=`, and read its working folder with `lsof -a -p <pid> -d cwd -Fn` on macOS or `readlink /proc/<pid>/cwd` on Linux; on Windows, use `Get-Process -Id <pid> | Select-Object Id,ProcessName,StartTime,WorkingSet64`.
+On Linux a short name is whatever a program named its main thread, such as Node’s MainThread, so name a program there by its program file with `readlink /proc/<pid>/exe`.
+Never read a program’s arguments or environment: no `command`, `args` or `comm` column (a Mac’s `comm` shows the name a program gave itself, which can carry its arguments), no listing that adds them, such as ps aux, ps -E or pgrep -f, no `/proc/<pid>/cmdline` or `environ`, no Windows `CommandLine`, and no container’s or machine’s inspect output, which lists its environment.
 Never use sudo or inspect credentials, environment variables, private documents or real keychains.
-Keep raw readings private in the evidence folder and remove incidental arguments and identities from the card.
+Keep raw readings private in the evidence folder and leave incidental folder names and identities off the card.
 Do not search the whole disk or home folder: use task-named folders and the program’s own list command.
 
 Treat process RSS as a rough ranking, not memory you can promise to free: shared pages can occur in several processes.
@@ -35,7 +39,7 @@ When a kept stop’s target is already gone, drop it yourself with `infinitary-s
 If you cannot establish whether its target is gone, keep it and say so.
 Inspect virtual machines, simulators, containers and stray shells, not just the app’s recorded processes.
 Check that a runtime’s service or host process is already running before asking it for a list.
-Use only installed programs’ read-only listings: for example, `xcrun simctl list devices booted`, `docker ps --no-trunc`, Apple’s `container list`, and the virtual machine manager’s list or status.
+Use only installed programs’ read-only listings, with columns that name no command or environment: for example, `xcrun simctl list devices booted`, `docker ps --format '{{.ID}} {{.Names}} {{.Image}} {{.Status}} {{.Label "com.docker.compose.project.working_dir"}}'`, Apple’s `container list`, and the virtual machine manager’s list or status.
 Do not start a stopped runtime, machine, simulator or container merely to list it.
 If a command might start a service, omit it and report the visibility gap.
 Match a candidate’s working folder, parent tree, recorded stop, identifier or named scratch disk against task records and evidence.
@@ -79,7 +83,7 @@ Never interpret an unchecked recommendation, Got it, a dismissal or permission t
 
 Read the actual submitted values; never fill in defaults or widen a pick to other programs sharing a name.
 Immediately before each stop, re-read the program’s start time and identity, its owner’s current task status and any shared dependents.
-Use `ps -p <pid> -o lstart=,command=` to compare a process’s start time and executable with your saved reading; for a managed resource also recheck its stable manager identifier and backing process.
+Read the program again with the one-program read above and compare its start time, parent and short name with your saved reading; for a managed resource also recheck its stable manager identifier and backing process.
 A reused process number, changed identity, newly active owner or new dependent invalidates that pick: leave it running and report why.
 If a tool cannot establish identity safely, do not stop it; report the gap rather than acting on a name alone.
 

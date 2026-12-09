@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 import { join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { changedPaths, PROBE_FILES } from "./affected-probes.ts";
-import { takeHeavyRunPlace, vitestRunNeeds } from "./heavy-run-place.ts";
+import { passHold, takeHeavyRunPlace, vitestRunNeeds } from "./heavy-run-place.ts";
 import { MAC_UNIT_FILES } from "./mac-unit-tests.ts";
 import { prRuns } from "./pr-paths.ts";
 import {
@@ -547,7 +547,7 @@ async function main(): Promise<void> {
   try {
     const effectiveWorkers = place.needs || place.hold ? String(sized.workers) : workers;
     const childEnv = place.hold
-      ? { ...process.env, INFINITARY_LOAD_HOLD: place.hold }
+      ? { ...process.env, ...passHold(place.hold) }
       : process.env;
     process.exitCode = runLocalUnits(
       selection,

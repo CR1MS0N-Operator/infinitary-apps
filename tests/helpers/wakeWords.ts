@@ -60,6 +60,7 @@ export type FirstmateWakeKind =
   | "outage-still-down"
   | "outage-recovered"
   | "provider-stuck"
+  | "crash-held"
   | "provider-cut-off"
   | "provider-back"
   | "job-bound"
@@ -154,17 +155,19 @@ export type CorrectionWakeKind =
   | "kept-project-direction";
 
 /**
- * Batches of your own have their own byte-exact cases: the hold and the stuck batch the first
- * mate hears, a crewmate's send-back, the steer that its approved change
- * waits in a line (the batch line or the host's merge queue), and the notices
+ * Batches of your own have their own byte-exact cases: the hold, the stuck batch and the batch
+ * no check started on that the first mate hears, a crewmate's send-back, the steer that its
+ * approved change waits in a line (the batch line or the host's merge queue), and the notices
  * that an ended approval took a change out of that line.
  */
 export type OwnBatchWakeKind =
   | "batch-held"
   | "batch-stalled"
+  | "batch-no-checks"
   | "batch-sent-back"
   | "batch-rebuild"
   | "batch-trial-failed"
+  | "batch-trial-not-started"
   | "approval-left-line"
   | "batch-clash-merged"
   | "merge-line";

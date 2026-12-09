@@ -18,11 +18,14 @@ import { crewmateRestartText } from "../src/core/orchestrator/crewSession";
 import { BATCH_SENT_BACK_WORDS } from "../src/core/orchestrator/deliveryWakes";
 import { idleNoteNudgeText, idleThreadNudgeText } from "../src/core/orchestrator/idleWakes";
 import {
+  renderAnswerBasisSection,
   renderAnswerShapeSection,
+  renderBasisSection,
   renderIntentBrief,
   renderProgramPartSection,
   renderResultShapeSection,
   renderReviewBrief,
+  renderReviewedPlanSection,
   renderRigorSection,
 } from "../src/core/orchestrator/intentBrief";
 import {
@@ -48,6 +51,7 @@ import { rigorSafety } from "../src/core/prompts/validationResources";
 import { BUILTIN_RUNBOOK_ORDER, Runbooks } from "../src/core/runbooks/runbooks";
 import { CHANGE_RECOVERY, changeRecoveryCheck } from "../src/core/session/workRecovery";
 import type { WorkInvokeChannel } from "../src/shared/ipc";
+import { emptyValidation } from "../src/shared/liveValidation";
 import { crewmateToolDelegate } from "./helpers/crewmateToolDelegate";
 
 /**
@@ -65,7 +69,7 @@ const RUNBOOKS_DIR = join(ROOT, "resources", "runbooks");
 
 const BARE_TOOL_RE = new RegExp(`\\b(${DISTINCTIVE_BRIDGED_APP_TOOLS.join("|")})\\b`, "g");
 const PLAIN_TOOL_MENTION_RE =
-  /`(report|tasks|reply|knowledge)`|\bthe (report|tasks|reply|knowledge) tool\b|(?<!-axi )\b([Rr]eport)(?:'s\s+(?:waits_on|validation|responses|check_back|waiting_on_captain|needs_firstmate|finished)|\.(?:validation|responses|waits_on|check_back|waiting_on_captain|needs_firstmate)|\s+(?:with\s+)?(?:finished(?!\s+work\b)|waiting_on_captain|needs_firstmate|check_back|waits_on))|(?<!-axi )\bwith (tasks|reply)\b/g;
+  /`(report|tasks|reply|knowledge)`|\bthe (report|tasks|reply|knowledge) (?:tool|query)\b|(?<!-axi )\b([Rr]eport)(?:'s\s+(?:waits_on|validation|responses|check_back|waiting_on_captain|needs_firstmate|finished)|\.(?:validation|responses|waits_on|check_back|waiting_on_captain|needs_firstmate)|\s+(?:to the first mate\s+)?(?:with\s+)?(?:finished(?!\s+work\b)|waiting_on_captain|needs_firstmate|check_back|waits_on))|(?<!-axi )\bwith (tasks|reply)\b/g;
 
 const RUNTIMES: (CrewmateBackend | undefined)[] = [undefined, "pi", "claude", "antigravity"];
 const KINDS: (CrewmateProcedureFacts | undefined)[] = [
@@ -132,6 +136,50 @@ const CREWMATE_WAKES: WakeFacts[] = [
     thread: false,
     answer: true,
   },
+  {
+    kind: "dependency-closed",
+    dependency: { key: "INF-7", title: "Audit files", program: true },
+    closed: "done",
+    wait: "blocks",
+  },
+  {
+    kind: "dependency-closed",
+    dependency: { key: "INF-7", title: "Audit files", program: true },
+    closed: "dropped",
+    wait: "blocks",
+  },
+  {
+    kind: "base-closed-unmerged",
+    base: { key: "INF-8", title: "Base work", head: "0123456789abcdef" },
+    closed: "dropped",
+  },
+];
+
+/** Every branch of the held-batch repair's refusal: a fix or a member, whose approval ended or whose combine failed, yours or another task's. */
+const BATCH_REPAIR_REFUSED: WakeFacts[] = [
+  ...[undefined, "INF-42"].map(
+    (other): WakeFacts => ({
+      kind: "batch-repair-refused",
+      role: "fix",
+      ...(other ? { other } : {}),
+      head: "1111111111111111111111111111111111111111",
+      held: "2222222222222222222222222222222222222222",
+      reason: "conflicts with the held batch",
+    }),
+  ),
+  ...(["approval", "combine"] as const).flatMap((cause) =>
+    [undefined, "INF-42"].map(
+      (other): WakeFacts => ({
+        kind: "batch-repair-refused",
+        role: "member",
+        cause,
+        ...(other ? { other } : {}),
+        head: "3333333333333333333333333333333333333333",
+        held: "2222222222222222222222222222222222222222",
+        reason: "the batch could not carry it",
+      }),
+    ),
+  ),
 ];
 
 type Surface = { name: string; text: string };
@@ -302,12 +350,49 @@ async function collectCrewmateSurfaces(): Promise<Surface[]> {
       builderReport: "Intent: fix pin. What changed: one line. Verified: tests. Risk: low.",
     }),
   });
+  surfaces.push({
+    name: "review brief (careful, earlier records left out)",
+    text: renderReviewBrief(intent, "direct-pr", {
+      builderTitle: "Fix the pin",
+      branch: "inf/fix-pin",
+      headSha: "0123456789abcdef0123456789abcdef01234567",
+      changedFiles: ["src/pin.ts"],
+      builderReport: "Intent: fix pin. What changed: one line. Verified: tests. Risk: low.",
+      validation: {
+        ...emptyValidation(),
+        scenarioRevision: 2,
+        plans: [{ revision: 1, reason: "First plan.", scenarios: [], at: 1 }],
+      },
+    }),
+  });
+  const basis = { key: "INF-5", title: "Plan the pin" };
+  surfaces.push({
+    name: "renderReviewedPlanSection",
+    text: renderReviewedPlanSection("INF-6", basis),
+  });
+  surfaces.push({
+    name: "renderAnswerBasisSection",
+    text: renderAnswerBasisSection({
+      ...basis,
+      cardFile: "/tmp/card.html",
+      pictures: ["/tmp/pin.png"],
+    }),
+  });
+  for (const source of ["basis", "origin", "replacement"] as const) {
+    surfaces.push({
+      name: `renderBasisSection(${source}, nothing recorded)`,
+      text: renderBasisSection(basis, source),
+    });
+  }
   for (const tier of ["quick", "standard", "reviewed"] as const) {
     surfaces.push({ name: `rigor section ${tier}`, text: renderRigorSection(tier) });
   }
 
   for (const facts of CREWMATE_WAKES) {
     surfaces.push({ name: `wake ${facts.kind}`, text: renderWake({ facts }) });
+  }
+  for (const facts of BATCH_REPAIR_REFUSED) {
+    surfaces.push({ name: `wake ${JSON.stringify(facts)}`, text: renderWake({ facts }) });
   }
   surfaces.push({ name: "threadSteerPreamble", text: threadSteerPreamble() });
   surfaces.push({ name: "idleThreadNudgeText", text: idleThreadNudgeText(undefined, true) });

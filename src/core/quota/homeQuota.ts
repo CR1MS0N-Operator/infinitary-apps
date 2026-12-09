@@ -1,26 +1,37 @@
 import type { AllowanceReaderCheck, AllowanceReaderOffers } from "@shared/allowanceReader";
 import { ANTIGRAVITY_PROVIDER_ID } from "@shared/antigravity";
 import type { CutOff } from "@shared/authFailure";
+import { type AccountBudget, type BudgetPeriod, budgetCounts, budgetPeriod } from "@shared/budget";
+import { takesBudget } from "@shared/budgetProviders";
 import { CLAUDE_ACCESS_REASON } from "@shared/claudeAccess";
 import { isCustomApiProvider } from "@shared/customApi";
+import * as m from "@shared/i18n/messages.generated";
 import {
   BEDROCK_PROFILE_UNAVAILABLE,
   BEDROCK_PROVIDER_ID,
   BEDROCK_SIGN_IN,
   CLAUDE_PROVIDER_ID,
+  catalogEntry,
 } from "@shared/providers";
-import { formatBedrockSpend, type QuotaSnapshotView } from "@shared/quota";
+import {
+  type AccountSpend,
+  BEDROCK_BILLED,
+  type QuotaProviderView,
+  type QuotaSnapshotView,
+} from "@shared/quota";
 import { claudeFolderOf, type OwnAccounts } from "../accounts/ownAccounts";
 import { ANTIGRAVITY_MODELS } from "../antigravity/antigravityModels";
 import type { ClaudeRateLimit } from "../claude/claudeEvents";
 import { CLAUDE_MODELS } from "../claude/claudeModels";
 import { defaultClaudeConfigDir } from "../claude/claudeQuota";
+import type { StepRunner } from "../freeze/passSteps";
 import type { AccountVault } from "../pi/accountVault";
 import type { PiAuthService } from "../pi/piAuth";
 import type { StandIns } from "../standIns";
 import type { AppDatabase } from "../storage/db";
 import { UsageStore } from "../storage/usageStore";
 import { type QuotaCatalogModel, quotaEntryForPiProvider } from "./auth";
+import { type BudgetAccount, type BudgetCopy, budgetRow } from "./budgetRows";
 import { buildModelsCatalog, effectiveFromProvider, heldReadingNote } from "./catalog";
 import { stampSnapshot, stampSwitch } from "./creditsSwitch";
 import { createFixtureRefresh } from "./fixture";
@@ -67,6 +78,18 @@ export type HomeQuota = {
    * on its registry row, and the allowance read with it at once.
    */
   setAllowanceReader: (accountId: string, command: string | null) => Promise<void>;
+  /**
+   * Settings' Save or Remove of a spending budget on one of the home's own
+   * pay-per-use accounts (docs/quota.md, "A spending budget"): saved on its
+   * registry row, and the allowance read with it at once.
+   */
+  setBudget: (accountId: string, budget: AccountBudget | null) => Promise<void>;
+  /**
+   * The budget row the last snapshot carries for one of the home's own
+   * accounts, which its copies on computers that run work are routed by
+   * (`withBudgetRows`).
+   */
+  budgetRowOf: (accountId: string) => QuotaProviderView | undefined;
   /** Check now: runs a command once here, saving nothing (`OwnAllowance.checkReader`). */
   checkReader: (command: string) => Promise<AllowanceReaderCheck>;
   /**
@@ -128,6 +151,14 @@ export function startHomeQuota(options: {
   broadcast: (snapshot: QuotaSnapshotView) => void;
   /** The first mate's allowance reader offers, as the home keeps them (`SettingsStore.allowanceReaderOffers`). */
   allowanceReaderOffers?: () => AllowanceReaderOffers;
+  /** Times what each reading sets off on landing, for the freeze recorder. */
+  step?: StepRunner;
+  /**
+   * The copies of the home's custom connections on computers that run work,
+   * whose turns the home books under their own ids there and counts against
+   * the home connection's one budget.
+   */
+  copies?: () => readonly BudgetCopy[];
 }): HomeQuota {
   const { db, own, auth } = options;
   // When each account on Claude Code access or a custom connection was last
@@ -159,13 +190,85 @@ export function startHomeQuota(options: {
     }
     return [...byId.entries()].map(([id, name]) => ({ provider: providerId, id, name }));
   };
-  // A custom connection's models join the catalog only while its allowance
-  // reader is set, the only way its allowance is read (docs/custom-api.md,
-  // "An allowance reader"); without one they stay models no allowance is
-  // read for (docs/routing.md).
+  // A custom connection with an allowance reader reads its allowance there
+  // (docs/custom-api.md, "An allowance reader"), and a reader wins over a
+  // budget; any other with a spending budget is read from the usage ledger
+  // (docs/quota.md, "A spending budget").
+  const budgetAccounts = (): BudgetAccount[] => {
+    const budgeted = vault.list().flatMap((account) => {
+      const budget = account.enabled ? vault.budget(account.id) : undefined;
+      if (!budget || !takesBudget(account.providerId)) return [];
+      if (
+        isCustomApiProvider(account.providerId) &&
+        vault.allowanceReader(account.id) !== undefined
+      )
+        return [];
+      return [{ account, budget }];
+    });
+    if (budgeted.length === 0) return [];
+    const copies = options.copies?.() ?? [];
+    const views = budgeted.some(({ account }) => isCustomApiProvider(account.providerId))
+      ? vault.customViews()
+      : [];
+    return budgeted.map(({ account, budget }) => {
+      const view = views.find((entry) => entry.accountId === account.id);
+      return {
+        accountId: account.id,
+        providerId: account.providerId,
+        providerLabel: isCustomApiProvider(account.providerId)
+          ? account.label
+          : (catalogEntry(account.providerId)?.name ?? account.providerId),
+        label: account.label,
+        budget,
+        copies: copies.filter((copy) => copy.home === account.id).map((copy) => copy.accountId),
+        ...(view && budgetCounts(view.models) === "free" ? { allFree: true } : {}),
+      };
+    });
+  };
+  /**
+   * Each budget's row at `now`, read from the usage ledger once per period
+   * asked. A budget at nothing left holds its account until the period's
+   * end; any other reading ends a hold a lower one set (`noteReading`).
+   */
+  const budgetRows = (now: number): Map<string, QuotaProviderView> => {
+    const spend = new Map<BudgetPeriod, AccountSpend[]>();
+    const spendFor = (period: BudgetPeriod) => {
+      let rows = spend.get(period);
+      if (!rows) {
+        // A month budget's period starts where `monthlySpend`'s month does, so
+        // it takes that read, which adds only the records written since the last.
+        rows =
+          period === "month"
+            ? usage.monthlySpend(now)
+            : usage.spendBetween(budgetPeriod(period, now).start, now);
+        spend.set(period, rows);
+      }
+      return rows;
+    };
+    const rows = new Map<string, QuotaProviderView>();
+    for (const account of budgetAccounts()) {
+      const row = budgetRow(account, spendFor, now);
+      if (!row) continue;
+      rows.set(account.accountId, row);
+      const window = row.windows[0];
+      const left = window?.percentRemaining;
+      if (left === undefined) continue;
+      if (left <= 0 && window?.resetsAtMs !== undefined)
+        vault.noteCutOff(
+          account.accountId,
+          { class: "no_headroom", resetsAt: window.resetsAtMs },
+          { leftPercent: 0 },
+        );
+      else if (vault.noteReading(account.accountId, left)) endRefusedReadings(account.accountId);
+    }
+    return rows;
+  };
+  // A pay-per-use account's models join the catalog only while its
+  // allowance is read - a custom connection's reader, or a budget - and
+  // otherwise stay models no allowance is read for (docs/routing.md).
   const readerCustomModels = (): QuotaCatalogModel[] => {
-    const read = new Set(
-      vault
+    const read = new Set([
+      ...vault
         .list()
         .filter(
           (account) =>
@@ -174,7 +277,16 @@ export function startHomeQuota(options: {
             vault.allowanceReader(account.id) !== undefined,
         )
         .map((account) => account.providerId),
-    );
+      ...vault
+        .list()
+        .filter(
+          (account) =>
+            account.enabled &&
+            takesBudget(account.providerId) &&
+            vault.budget(account.id) !== undefined,
+        )
+        .map((account) => account.providerId),
+    ]);
     if (read.size === 0) return [];
     const byKey = new Map<string, QuotaCatalogModel>();
     for (const runtime of vault.piModelRuntimes())
@@ -187,12 +299,27 @@ export function startHomeQuota(options: {
           });
     return [...byKey.values()];
   };
-  const catalogModels = () => [
-    ...auth.catalogModels(vault.piModelRuntimes()),
-    ...servedCatalogModels(CLAUDE_PROVIDER_ID, CLAUDE_MODELS),
-    ...servedCatalogModels(ANTIGRAVITY_PROVIDER_ID, ANTIGRAVITY_MODELS),
-    ...readerCustomModels(),
-  ];
+  // The home knows every enabled OpenRouter and Amazon Bedrock account, so
+  // the catalog measures such a provider only while each has a budget
+  // reading (`buildModelsCatalog`).
+  const payPerUseAccounts = (provider: string): readonly string[] | undefined =>
+    takesBudget(provider) && !isCustomApiProvider(provider)
+      ? vault
+          .list()
+          .filter((account) => account.enabled && account.providerId === provider)
+          .map((account) => account.id)
+      : undefined;
+  const catalogModels = () => {
+    const shipped = auth.catalogModels(vault.piModelRuntimes());
+    const listed = new Set(shipped.map((model) => `${model.provider}/${model.id}`));
+    return [
+      ...shipped,
+      ...servedCatalogModels(CLAUDE_PROVIDER_ID, CLAUDE_MODELS),
+      ...servedCatalogModels(ANTIGRAVITY_PROVIDER_ID, ANTIGRAVITY_MODELS),
+      // Amazon Bedrock's models are already Pi's own catalog's.
+      ...readerCustomModels().filter((model) => !listed.has(`${model.provider}/${model.id}`)),
+    ];
+  };
   const endRefusedReadings = (accountId: string) => {
     for (const window of pushedQuota.windowsFor(accountId)) {
       if (window.status === "rejected") {
@@ -214,6 +341,7 @@ export function startHomeQuota(options: {
         // build anyone runs.
         ...(options.standIns.quotaEndpoints ? { endpoints: options.standIns.quotaEndpoints } : {}),
         models: () => catalogModels(),
+        payPerUseAccounts,
         // A session's refusal is a zero window until its reset, even on a
         // sensed row: the vendor said no, and the sensor lags behind it.
         refusalEnded: endRefusedReadings,
@@ -227,52 +355,60 @@ export function startHomeQuota(options: {
         },
         // Session-pushed readings still merge for any provider the HTTP
         // sensor does not cover.
-        pushed: (now) => [
-          ...vault
-            .list()
-            .filter((account) => account.providerId === BEDROCK_PROVIDER_ID)
-            .map((account) => {
-              const estimate = usage.monthlyAccountEstimate(account.id, BEDROCK_PROVIDER_ID, now);
-              const spend = formatBedrockSpend(estimate.cost, estimate.partial);
-              const signedOut = vault.cutOff(account.id)?.class === "signed_out";
-              const profileUnavailable = !signedOut && vault.bedrockProfileUnavailable(account.id);
-              return {
-                provider: BEDROCK_PROVIDER_ID,
-                label: "Amazon Bedrock",
-                accountId: account.id,
-                accountLabel: account.label,
-                status: signedOut
-                  ? ("auth_required" as const)
-                  : profileUnavailable
-                    ? ("unavailable" as const)
-                    : ("not_measured" as const),
-                stale: false,
-                windows: [],
-                ...(signedOut
-                  ? { reason: "vendor_rejected" }
-                  : profileUnavailable
-                    ? { reason: BEDROCK_PROFILE_UNAVAILABLE }
-                    : {}),
-                detail: profileUnavailable ? `${BEDROCK_SIGN_IN.unavailable} ${spend}` : spend,
-              };
-            }),
-          ...pushedProviderViews(
-            vault.list().flatMap((account) => {
-              const entry = quotaEntryForPiProvider(account.providerId);
-              if (!entry || entry.sensed) return [];
-              return [
-                {
+        pushed: (now) => {
+          const budgets = budgetRows(now);
+          return [
+            ...vault
+              .list()
+              .filter((account) => account.providerId === BEDROCK_PROVIDER_ID)
+              .map((account): QuotaProviderView => {
+                const signedOut = vault.cutOff(account.id)?.class === "signed_out";
+                const profileUnavailable =
+                  !signedOut && vault.bedrockProfileUnavailable(account.id);
+                const budget =
+                  signedOut || profileUnavailable ? undefined : budgets.get(account.id);
+                if (budget) return { ...budget, detail: BEDROCK_BILLED };
+                return {
+                  provider: BEDROCK_PROVIDER_ID,
+                  label: "Amazon Bedrock",
                   accountId: account.id,
                   accountLabel: account.label,
-                  quotaId: entry.quotaId,
-                  providerLabel: entry.label,
-                },
-              ];
-            }),
-            (accountId) => pushedQuota.windowsFor(accountId),
-            now,
-          ),
-        ],
+                  status: signedOut
+                    ? ("auth_required" as const)
+                    : profileUnavailable
+                      ? ("unavailable" as const)
+                      : ("not_measured" as const),
+                  stale: false,
+                  windows: [],
+                  ...(signedOut
+                    ? { reason: "vendor_rejected" }
+                    : profileUnavailable
+                      ? { reason: BEDROCK_PROFILE_UNAVAILABLE }
+                      : {}),
+                  detail: profileUnavailable
+                    ? `${BEDROCK_SIGN_IN.unavailable} ${BEDROCK_BILLED}`
+                    : BEDROCK_BILLED,
+                };
+              }),
+            ...pushedProviderViews(
+              vault.list().flatMap((account) => {
+                const entry = quotaEntryForPiProvider(account.providerId);
+                if (!entry || entry.sensed) return [];
+                return [
+                  {
+                    accountId: account.id,
+                    accountLabel: account.label,
+                    quotaId: entry.quotaId,
+                    providerLabel: entry.label,
+                  },
+                ];
+              }),
+              (accountId) => pushedQuota.windowsFor(accountId),
+              now,
+            ),
+            ...[...budgets.values()].filter((row) => row.provider !== BEDROCK_PROVIDER_ID),
+          ];
+        },
       });
   const quota = new QuotaService({
     refresh: allowance.reading(quotaRefresh),
@@ -283,10 +419,22 @@ export function startHomeQuota(options: {
       ? {}
       : {
           catalogFor: (snapshot: QuotaSnapshotView) =>
-            buildModelsCatalog(catalogModels(), snapshot.providers, snapshot.generatedAt),
+            buildModelsCatalog(
+              catalogModels(),
+              snapshot.providers,
+              snapshot.generatedAt,
+              undefined,
+              payPerUseAccounts,
+            ),
         }),
-    stamp: (snapshot) => stampSnapshot(snapshot, keepsGoing),
+    // Every turn's usage is booked here, a computer's placed turns included,
+    // so each pay-per-use row reads its month from this ledger alone.
+    stamp: (snapshot) => ({
+      ...stampSnapshot(snapshot, keepsGoing),
+      spend: usage.monthlySpend(Date.now()),
+    }),
     broadcast: options.broadcast,
+    ...(options.step ? { step: options.step } : {}),
   });
   // The captain's Try again on a spent allowance ends the vault's hold and
   // the refused readings laid over its meter together, so the seat, the crew
@@ -378,6 +526,32 @@ export function startHomeQuota(options: {
       // taken as on an ordinary tick.
       await quota.refresh("account-changed");
     },
+    setBudget: async (accountId, budget) => {
+      const providerId = vault.get(accountId)?.providerId;
+      // A budget counts only priced replies: a custom connection needs a
+      // price or Free on each model, and one all Free has nothing to count.
+      if (budget && providerId && isCustomApiProvider(providerId)) {
+        const view = vault.customViews().find((entry) => entry.accountId === accountId);
+        const counts = view ? budgetCounts(view.models) : "counts";
+        if (counts === "unpriced")
+          throw new Error(
+            m.settingsBudgetNeedsPrices({
+              models: (view?.models ?? [])
+                .filter((model) => model.unpriced)
+                .map((model) => model.name ?? model.id)
+                .join(", "),
+            }),
+          );
+        if (counts === "free") throw new Error(m.settingsBudgetAllFree());
+      }
+      vault.setBudget(accountId, budget ?? undefined);
+      quota.forgetAccount(accountId);
+      await quota.refresh("account-changed");
+    },
+    budgetRowOf: (accountId) =>
+      quota
+        .latest()
+        ?.providers.find((row) => row.accountId === accountId && row.budget !== undefined),
     checkReader: (command) => allowance.checkReader(command),
     readerChanged: (accountId) => {
       allowance.forget(accountId);

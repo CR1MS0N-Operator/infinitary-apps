@@ -35,11 +35,15 @@ export type LoadRun = z.infer<typeof loadRunSchema>;
 export const loadSnapshotSchema = z.object({ runs: z.array(loadRunSchema) });
 export type LoadSnapshot = z.infer<typeof loadSnapshotSchema>;
 /**
- * What tells one snapshot's runs from another's, leaving out each run's age:
- * the age moves on every reading, so a change here means the runs moved.
+ * What tells one snapshot's runs from another's, leaving out each run's age
+ * and the room its line last compared: both move on every reading, so a
+ * change here means the runs moved. The room still reaches the task record
+ * through the two-second resource feed, which sends every reading.
  */
 export function loadRunsKey(runs: readonly LoadRun[]): string {
-  return JSON.stringify(runs.map(({ ageMs: _age, runningMs: _running, ...run }) => run));
+  return JSON.stringify(
+    runs.map(({ ageMs: _age, runningMs: _running, free: _free, ...run }) => run),
+  );
 }
 /** Unknown retains last-known runs, explicitly stale, rather than implying they ended. */
 export const computerLoadReadingSchema = loadSnapshotSchema.extend({

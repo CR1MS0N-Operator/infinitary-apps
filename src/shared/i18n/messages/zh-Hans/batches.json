@@ -31,7 +31,6 @@
   "batchesPanelCombining": "合成中",
   "batchesPanelEmpty": "这个项目没有批量拉取请求",
   "batchesPanelEndedTook": "{time} · 用时 {took}",
-  "batchesPanelFailed": "未通过：{names}",
   "batchesPanelFailedNames": "未通过的检查：{names}",
   "batchesPanelFix": "修复：{keys}",
   "batchesPanelHeld": "已暂缓 {duration}",
@@ -56,10 +55,6 @@
   "batchesPanelMinutes": {
     "plural": "count",
     "other": "{count} 分钟"
-  },
-  "batchesPanelMore": {
-    "plural": "count",
-    "other": "+{count} 个"
   },
   "batchesPanelNeedsYou": "需要你 {duration}",
   "batchesPanelNewBatchTitle": {
@@ -98,20 +93,7 @@
   "batchesPanelPausedFor": "已暂停 {duration}",
   "batchesPanelPausedHeading": "新的一批已暂停",
   "batchesPanelPausedLine": "你在 {time} 暂停了新的一批。",
-  "batchesPanelPracticeFits": {
-    "plural": "count",
-    "other": "{count} 项可合入"
-  },
   "batchesPanelPracticeHeldNote": "已基于暂缓批次 #{number} 的快照预检。等待中的变更不会混入其修复。",
-  "batchesPanelPracticeOnHeld": "基于暂缓快照",
-  "batchesPanelPracticeRebuilding": {
-    "plural": "count",
-    "other": "{count} 项重建中"
-  },
-  "batchesPanelPracticeWaitingRepair": {
-    "plural": "count",
-    "other": "{count} 项等待修复"
-  },
   "batchesPanelRepairing": "修复中 {duration}",
   "batchesPanelRerunPassed": "重新运行已通过",
   "batchesPanelResume": "恢复",

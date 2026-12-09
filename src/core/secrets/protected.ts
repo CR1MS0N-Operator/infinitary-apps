@@ -85,6 +85,13 @@ export type ProtectedSecretsOptions = {
    * (docs/secrets.md, "A decision that follows the project"); absent, keys stay folder-bound. */
   workingCopy?: (task: string) => WorkingCopy | undefined;
   /**
+   * Whether the paired device an enrolled key came from may still approve
+   * (`approvesSecretUses`): a computer whose Can control your first mate is
+   * off keeps its key but its window is refused, so it is never named as where
+   * to allow (docs/secrets.md, "Saved decisions"). Absent, every key counts.
+   */
+  approves?: (paired: string) => boolean;
+  /**
    * Create the root key when nothing was ever sealed here. Only the trusted
    * controller's first Add sets it; an ordinary start never creates custody.
    */
@@ -1112,6 +1119,14 @@ export class ProtectedSecrets implements SecretsBackend {
 
   authority(): Authority | undefined {
     return this.ready?.authority.authority;
+  }
+
+  /** The enrolled devices that can sign a decision now; a key with no paired device always can. */
+  approvers(): Authority["devices"] {
+    const approves = this.options.approves;
+    return (this.authority()?.devices ?? []).filter(
+      (device) => device.paired === undefined || !approves || approves(device.paired),
+    );
   }
 
   /** The next revision and the digest the captain approves before it is saved. */

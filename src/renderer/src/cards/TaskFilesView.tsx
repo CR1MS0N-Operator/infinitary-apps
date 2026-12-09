@@ -12,7 +12,7 @@ import {
 import type { TaskDetail } from "@shared/tasks";
 import { type ComponentProps, useEffect, useMemo, useRef, useState } from "react";
 import { Button, MicroLabel } from "../design";
-import { CardFileStrip, CardFilesCount, useCardFileSaves } from "./CardFiles";
+import { CardFileStrip, CardFilesCount, useCardFileSaves, useFileViewing } from "./CardFiles";
 import { CardSound, soundClock } from "./CardSound";
 import {
   CARD_FILE_WORDS,
@@ -216,7 +216,9 @@ export function TaskFilesView({
 
 /** A card's listed files: its own rows, with what this computer saved of them. */
 function GroupFiles({ card, files }: { card: TaskFilesCard; files: CardFile[] }) {
-  const { saved, pending, notices, busy, act } = useCardFileSaves(card.id, files, card.title);
+  const saves = useCardFileSaves(card.id, files, card.title);
+  const { saved, pending, notices, busy, act } = saves;
+  const viewing = useFileViewing(card.id, saves);
   return (
     <div className="files">
       {files.map((file) => {
@@ -230,9 +232,11 @@ function GroupFiles({ card, files }: { card: TaskFilesCard; files: CardFile[] })
             busy={busy}
             notice={notices[file.id]}
             onPress={() => void act(file.id, !!entry, entry?.savedAs ?? file.name)}
+            onView={(opener) => viewing.view(file, opener)}
           />
         );
       })}
+      {viewing.viewer}
     </div>
   );
 }

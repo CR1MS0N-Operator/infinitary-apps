@@ -6,6 +6,7 @@ import { changeNumberLabel, forgeOf, hasChangeRequests } from "@shared/forge";
 import { changePageUrl } from "@shared/forgeKinds";
 import { fixedHoldWords, overridePasses } from "@shared/holds";
 import type { AbsentChecksDeclaration, MergeReview } from "@shared/mergeReview";
+import { resolvedWorkBranch } from "@shared/workingBranch";
 import { NEVER_SENT_AGAIN } from "@shared/writeAsk";
 import { appTool } from "../axi/appToolWords";
 import {
@@ -186,7 +187,10 @@ export class MergeReviews {
     if (!pull.headRepo || pull.headRepo.toLowerCase() === project.toLowerCase()) return false;
     if (!mergesInOwnBatch(record, repo, "own")) return false;
     try {
-      if (pull.base !== (await forge.defaultBranch())) return false;
+      if (
+        pull.base !== (await resolvedWorkBranch(repo?.workingBranch, () => forge.defaultBranch()))
+      )
+        return false;
       return (await forge.mergeWays()).merge;
     } catch {
       // Unread rules never put a change in line: it merges alone, as before.

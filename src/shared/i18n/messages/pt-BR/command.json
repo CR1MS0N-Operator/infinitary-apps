@@ -1,4 +1,6 @@
 {
+  "commandAllowanceBudget": "Definir um orçamento de gastos",
+  "commandAllowanceBudgetWords": "orçamento, gasto, custo, dólares, dinheiro, limite, pagar, OpenRouter, Bedrock",
   "commandAllowanceReader": "Definir um leitor de franquia",
   "commandAllowanceReaderWords": "cota, hub, gateway, uso, limite, comando, medir",
   "commandAllowanceRecheck": "Verificar a franquia de novo",
@@ -239,8 +241,8 @@
   "commandUsageUnitWords": "tokens, custo, dólares, estimativa",
   "commandUsageWrapped": "Abrir Wrapped",
   "commandUsageWrappedWords": "wrapped, compartilhar, imagem, retrospectiva, publicar",
-  "commandViewerSavePicture": "Salvar a imagem",
-  "commandViewerSavePictureWords": "baixar, imagem, foto, visualizador",
+  "commandViewerSavePicture": "Salvar o que o visualizador mostra",
+  "commandViewerSavePictureWords": "baixar, imagem, foto, arquivo, pdf, vídeo, visualizador",
   "commandWhatsNewShow": "Mostrar as novidades",
   "commandWhatsNewShowWords": "lançamento, notas, novidades, alterações, versão"
 }

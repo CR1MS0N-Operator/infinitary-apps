@@ -1,4 +1,6 @@
 {
+  "commandAllowanceBudget": "設定支出預算",
+  "commandAllowanceBudgetWords": "預算, 支出, 費用, 美元, 錢, 上限, 付費, OpenRouter, Bedrock",
   "commandAllowanceReader": "設定額度讀取器",
   "commandAllowanceReaderWords": "額度, 中心, 閘道, 用量, 限制, 指令, 測量",
   "commandAllowanceRecheck": "重新檢查額度",
@@ -239,8 +241,8 @@
   "commandUsageUnitWords": "用量, 費用, 美元, 估計",
   "commandUsageWrapped": "開啟 Wrapped",
   "commandUsageWrappedWords": "wrapped, 分享, 圖片, 年度回顧, 發布",
-  "commandViewerSavePicture": "儲存圖片",
-  "commandViewerSavePictureWords": "下載, 圖片, 影像, 檢視器",
+  "commandViewerSavePicture": "儲存檢視器顯示的內容",
+  "commandViewerSavePictureWords": "下載, 圖片, 影像, 檔案, pdf, 影片, 檢視器",
   "commandWhatsNewShow": "顯示新功能",
   "commandWhatsNewShowWords": "發布, 說明, 變更, 版本"
 }

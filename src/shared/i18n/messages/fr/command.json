@@ -1,4 +1,6 @@
 {
+  "commandAllowanceBudget": "Définir un budget de dépenses",
+  "commandAllowanceBudgetWords": "budget, dépense, coût, dollars, argent, limite, payer, OpenRouter, Bedrock",
   "commandAllowanceReader": "Définir un lecteur d’allocation",
   "commandAllowanceReaderWords": "quota, hub, passerelle, utilisation, limite, commande, mesurer",
   "commandAllowanceRecheck": "Revérifier l’allocation",
@@ -239,8 +241,8 @@
   "commandUsageUnitWords": "jetons, coût, dollars, estimation",
   "commandUsageWrapped": "Ouvrir Wrapped",
   "commandUsageWrappedWords": "wrapped, partager, image, bilan de l’année, publier",
-  "commandViewerSavePicture": "Enregistrer l’image",
-  "commandViewerSavePictureWords": "télécharger, image, photo, visionneuse",
+  "commandViewerSavePicture": "Enregistrer ce que montre la visionneuse",
+  "commandViewerSavePictureWords": "télécharger, image, photo, fichier, pdf, vidéo, visionneuse",
   "commandWhatsNewShow": "Afficher les nouveautés",
   "commandWhatsNewShowWords": "version, notes, nouveautés, modifications"
 }

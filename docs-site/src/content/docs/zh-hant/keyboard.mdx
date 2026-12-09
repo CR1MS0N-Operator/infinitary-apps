@@ -22,6 +22,7 @@ Tab 鍵在控制項之間移動，方向鍵在清單裡移動。
 
 Infinitary 內建幾組按鍵，稱為配置：Vim、Emacs、VS Code、Tmux、Legacy。
 新安裝的 Infinitary 從 Vim 開始。
+無論使用哪個配置，Infinitary 開啟時游標都在訊息框中，你最先按下的鍵會直接寫入訊息。
 只有在配置出現之前就用過 Infinitary，才會看到 Legacy。
 在 **設定** 的 **鍵盤** 下選擇配置。
 
@@ -104,7 +105,7 @@ Infinitary 內建幾組按鍵，稱為配置：Vim、Emacs、VS Code、Tmux、Le
 | 前往上一個問題 | <kbd>&#123;</kbd> 沒在打字時, <kbd>⇧⌘J</kbd> | <kbd>&#123;</kbd> 沒在打字時, <kbd>Ctrl+Shift+J</kbd> |
 | 前往下一個未回答的問題 | — | — |
 | 指向卡片的某個部分 | <kbd>⇧V</kbd> 沒在打字時, <kbd>⇧⌘A</kbd> | <kbd>Shift+V</kbd> 沒在打字時, <kbd>Ctrl+Shift+A</kbd> |
-| 儲存圖片 | <kbd>⌘S</kbd> | <kbd>Ctrl+S</kbd> |
+| 儲存檢視器顯示的內容 | <kbd>⌘S</kbd> | <kbd>Ctrl+S</kbd> |
 | 顯示或隱藏卡片的討論串 | <kbd>Z A</kbd> 沒在打字時, <kbd>⌘&#92;</kbd> | <kbd>Z A</kbd> 沒在打字時, <kbd>Ctrl+&#92;</kbd> |
 | 前往討論串的新訊息 | — | — |
 | 播放或暫停卡片的聲音 | — | — |
@@ -162,6 +163,7 @@ Infinitary 內建幾組按鍵，稱為配置：Vim、Emacs、VS Code、Tmux、Le
 | 開啟 Wrapped | — | — |
 | 重新檢查額度 | — | — |
 | 設定額度讀取器 | — | — |
+| 設定支出預算 | — | — |
 | 檢查新模型 | — | — |
 | 全部放大 | <kbd>⌘+</kbd>, <kbd>⌘=</kbd>, <kbd>⌃+</kbd>, <kbd>⌃=</kbd> | <kbd>Ctrl+Plus</kbd>, <kbd>Ctrl+=</kbd> |
 | 全部縮小 | <kbd>⌘-</kbd>, <kbd>⌃-</kbd> | <kbd>Ctrl+Minus</kbd> |
@@ -242,7 +244,7 @@ Infinitary 內建幾組按鍵，稱為配置：Vim、Emacs、VS Code、Tmux、Le
 | 前往上一個問題 | <kbd>⌃X ↑</kbd>, <kbd>⇧⌘J</kbd> | <kbd>Ctrl+X ↑</kbd> 沒在打字時, <kbd>Ctrl+Shift+J</kbd> |
 | 前往下一個未回答的問題 | — | — |
 | 指向卡片的某個部分 | <kbd>⇧⌘A</kbd> | <kbd>Ctrl+Shift+A</kbd> |
-| 儲存圖片 | <kbd>⌘S</kbd> | <kbd>Ctrl+X Ctrl+S</kbd> 沒在打字時 |
+| 儲存檢視器顯示的內容 | <kbd>⌘S</kbd> | <kbd>Ctrl+X Ctrl+S</kbd> 沒在打字時 |
 | 顯示或隱藏卡片的討論串 | <kbd>⌘&#92;</kbd> | <kbd>Ctrl+&#92;</kbd> |
 | 前往討論串的新訊息 | — | — |
 | 播放或暫停卡片的聲音 | — | — |
@@ -300,6 +302,7 @@ Infinitary 內建幾組按鍵，稱為配置：Vim、Emacs、VS Code、Tmux、Le
 | 開啟 Wrapped | — | — |
 | 重新檢查額度 | — | — |
 | 設定額度讀取器 | — | — |
+| 設定支出預算 | — | — |
 | 檢查新模型 | — | — |
 | 全部放大 | <kbd>⌃X ⌃+</kbd>, <kbd>⌃X ⌃=</kbd>, <kbd>⌘+</kbd>, <kbd>⌘=</kbd>, <kbd>⌃+</kbd>, <kbd>⌃=</kbd> | <kbd>Ctrl+X Ctrl+Plus</kbd> 沒在打字時, <kbd>Ctrl+X Ctrl+=</kbd> 沒在打字時, <kbd>Ctrl+Plus</kbd>, <kbd>Ctrl+=</kbd> |
 | 全部縮小 | <kbd>⌃X ⌃-</kbd>, <kbd>⌘-</kbd>, <kbd>⌃-</kbd> | <kbd>Ctrl+X Ctrl+Minus</kbd> 沒在打字時, <kbd>Ctrl+Minus</kbd> |
@@ -380,7 +383,7 @@ Infinitary 內建幾組按鍵，稱為配置：Vim、Emacs、VS Code、Tmux、Le
 | 前往上一個問題 | <kbd>⇧F8</kbd>, <kbd>⇧⌘J</kbd> | <kbd>Shift+F8</kbd>, <kbd>Ctrl+Shift+J</kbd> |
 | 前往下一個未回答的問題 | — | — |
 | 指向卡片的某個部分 | <kbd>⇧⌘A</kbd> | <kbd>Ctrl+Shift+A</kbd> |
-| 儲存圖片 | <kbd>⌘S</kbd> | <kbd>Ctrl+S</kbd> |
+| 儲存檢視器顯示的內容 | <kbd>⌘S</kbd> | <kbd>Ctrl+S</kbd> |
 | 顯示或隱藏卡片的討論串 | <kbd>⌘&#92;</kbd> | <kbd>Ctrl+&#92;</kbd> |
 | 前往討論串的新訊息 | — | — |
 | 播放或暫停卡片的聲音 | — | — |
@@ -438,6 +441,7 @@ Infinitary 內建幾組按鍵，稱為配置：Vim、Emacs、VS Code、Tmux、Le
 | 開啟 Wrapped | — | — |
 | 重新檢查額度 | — | — |
 | 設定額度讀取器 | — | — |
+| 設定支出預算 | — | — |
 | 檢查新模型 | — | — |
 | 全部放大 | <kbd>⌘+</kbd>, <kbd>⌘=</kbd>, <kbd>⌃+</kbd>, <kbd>⌃=</kbd> | <kbd>Ctrl+Plus</kbd>, <kbd>Ctrl+=</kbd> |
 | 全部縮小 | <kbd>⌘-</kbd>, <kbd>⌃-</kbd> | <kbd>Ctrl+Minus</kbd> |
@@ -518,7 +522,7 @@ Infinitary 內建幾組按鍵，稱為配置：Vim、Emacs、VS Code、Tmux、Le
 | 前往上一個問題 | <kbd>&#123;</kbd> 沒在打字時, <kbd>⇧⌘J</kbd> | <kbd>&#123;</kbd> 沒在打字時, <kbd>Ctrl+Shift+J</kbd> |
 | 前往下一個未回答的問題 | — | — |
 | 指向卡片的某個部分 | <kbd>⇧V</kbd> 沒在打字時, <kbd>⇧⌘A</kbd> | <kbd>Shift+V</kbd> 沒在打字時, <kbd>Ctrl+Shift+A</kbd> |
-| 儲存圖片 | <kbd>⌘S</kbd> | <kbd>Ctrl+S</kbd> |
+| 儲存檢視器顯示的內容 | <kbd>⌘S</kbd> | <kbd>Ctrl+S</kbd> |
 | 顯示或隱藏卡片的討論串 | <kbd>Z A</kbd> 沒在打字時, <kbd>⌘&#92;</kbd> | <kbd>Z A</kbd> 沒在打字時, <kbd>Ctrl+&#92;</kbd> |
 | 前往討論串的新訊息 | — | — |
 | 播放或暫停卡片的聲音 | — | — |
@@ -576,6 +580,7 @@ Infinitary 內建幾組按鍵，稱為配置：Vim、Emacs、VS Code、Tmux、Le
 | 開啟 Wrapped | — | — |
 | 重新檢查額度 | — | — |
 | 設定額度讀取器 | — | — |
+| 設定支出預算 | — | — |
 | 檢查新模型 | — | — |
 | 全部放大 | <kbd>⌘+</kbd>, <kbd>⌘=</kbd>, <kbd>⌃+</kbd>, <kbd>⌃=</kbd> | <kbd>Ctrl+Plus</kbd>, <kbd>Ctrl+=</kbd> |
 | 全部縮小 | <kbd>⌘-</kbd>, <kbd>⌃-</kbd> | <kbd>Ctrl+Minus</kbd> |
@@ -656,7 +661,7 @@ Infinitary 內建幾組按鍵，稱為配置：Vim、Emacs、VS Code、Tmux、Le
 | 前往上一個問題 | <kbd>⇧⌘J</kbd> | <kbd>Ctrl+Shift+J</kbd> |
 | 前往下一個未回答的問題 | — | — |
 | 指向卡片的某個部分 | <kbd>⇧⌘A</kbd> | <kbd>Ctrl+Shift+A</kbd> |
-| 儲存圖片 | <kbd>⌘S</kbd> | <kbd>Ctrl+S</kbd> |
+| 儲存檢視器顯示的內容 | <kbd>⌘S</kbd> | <kbd>Ctrl+S</kbd> |
 | 顯示或隱藏卡片的討論串 | <kbd>⌘&#92;</kbd> | <kbd>Ctrl+&#92;</kbd> |
 | 前往討論串的新訊息 | — | — |
 | 播放或暫停卡片的聲音 | — | — |
@@ -714,6 +719,7 @@ Infinitary 內建幾組按鍵，稱為配置：Vim、Emacs、VS Code、Tmux、Le
 | 開啟 Wrapped | — | — |
 | 重新檢查額度 | — | — |
 | 設定額度讀取器 | — | — |
+| 設定支出預算 | — | — |
 | 檢查新模型 | — | — |
 | 全部放大 | <kbd>⌘+</kbd>, <kbd>⌘=</kbd>, <kbd>⌃+</kbd>, <kbd>⌃=</kbd> | <kbd>Ctrl+Plus</kbd>, <kbd>Ctrl+=</kbd> |
 | 全部縮小 | <kbd>⌘-</kbd>, <kbd>⌃-</kbd> | <kbd>Ctrl+Minus</kbd> |

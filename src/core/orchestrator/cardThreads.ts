@@ -203,9 +203,9 @@ export class CardThreads {
    * own line since the captain's. Returns whether the line was written.
    */
   recordFirstmateThreadAnswer(cardId: string, text: string): boolean {
-    const card = this.stack.cards.get(cardId);
+    const card = this.stack.cards.get(cardId) ?? this.stack.ended.get(cardId);
     if (!card || !this.firstmateAnswers(card)) return false;
-    if (!this.host.cardStore.awaitingAuthor(cardId)) return false;
+    if (!this.host.cardStore.awaitingAuthor(cardId) && !this.endedQuestion(cardId)) return false;
     const trimmed = text.trim();
     if (!trimmed) return false;
     const asked = this.host.cardStore.newestCaptainMessage(cardId)?.id ?? 0;
@@ -270,14 +270,15 @@ export class CardThreads {
       if (refusal) return `Nothing was written: ${refusal}`;
     }
     const own =
-      this.stack.cards.has(id) && answersFor(card, caller, (other) => this.firstmateAnswers(other));
+      (this.stack.cards.has(id) || this.stack.ended.has(id)) &&
+      answersFor(card, caller, (other) => this.firstmateAnswers(other));
     const mutation = this.replyAs(caller, input);
     if (!own || mutation.effect !== "reply-only" || mutation.alreadyAnswered || mutation.repeated) {
       return cardMutationText(mutation);
     }
     const question = this.host.cardStore.awaitingAuthor(id)
       ? this.host.cardStore.newestCaptainMessage(id)
-      : undefined;
+      : this.endedQuestion(id);
     if (input.interim === true && question) {
       return `Posted in the thread on "${card.title}" (${id}); the captain's message ${question.id} still waits for your answer when the work is done, in a line naming it in answers_message.`;
     }
@@ -451,7 +452,14 @@ export class CardThreads {
       const open = this.stack.cards.get(summary.cardId);
       const card = open ?? this.host.cardStore.get(summary.cardId);
       if (!card) return [];
-      return [{ card, count: summary.count, last: summary.last, owed: this.threadOwed(open) }];
+      return [
+        {
+          card,
+          count: summary.count,
+          last: summary.last,
+          owed: this.threadOwed(summary.cardId, open),
+        },
+      ];
     });
   }
 
@@ -524,12 +532,32 @@ export class CardThreads {
 
   /** Who owes an answer on a card now: `closed` once it is off the stack. */
   owed(cardId: string): ThreadOwed {
-    return this.threadOwed(this.stack.cards.get(cardId));
+    return this.threadOwed(cardId, this.stack.cards.get(cardId));
+  }
+
+  /**
+   * The captain's newest line under an ended card still on their screen
+   * (INF-3071), when it came after the card ended and nothing answers it
+   * yet: its author answers it as under an open card (docs/card-authoring.md,
+   * "A card its author ended while the captain had seen it"). The ended
+   * card's row is resolved, so it keeps no answer hold; the unanswered line
+   * is the witness instead.
+   */
+  endedQuestion(cardId: string): CardMessage | undefined {
+    const ended = this.stack.ended.get(cardId)?.ended;
+    if (!ended) return undefined;
+    const newest = this.host.cardStore.newestCaptainMessage(cardId);
+    if (!newest || newest.at < ended.at) return undefined;
+    return this.host.cardStore.answerTo(cardId, newest.id) ? undefined : newest;
   }
 
   /** The current lifecycle's answer hold, the witness the sort and idle ladder read (`ThreadOwed`). */
-  private threadOwed(open: Card | undefined): ThreadOwed {
-    if (!open) return "closed";
+  private threadOwed(cardId: string, open: Card | undefined): ThreadOwed {
+    if (!open) {
+      const ended = this.stack.ended.get(cardId);
+      if (!ended || !this.endedQuestion(cardId)) return "closed";
+      return this.firstmateAnswers(ended) ? "firstmate" : "author";
+    }
     if (!this.host.cardStore.awaitingAuthor(open.id)) return "none";
     return this.firstmateAnswers(open) ? "firstmate" : "author";
   }
@@ -830,8 +858,9 @@ export class CardThreads {
    * own answerer has its line carry who wrote it. Any line ends a captain
    * question only when it names that message and it is the one the card
    * waits on. A line naming a question already answered is kept as a
-   * comment. A closed card takes a dated clarification that reopens
-   * nothing. A response it carries is saved with it, once.
+   * comment. An ended card still on the captain's screen takes lines as an
+   * open card does; any other closed card takes a dated clarification that
+   * reopens nothing. A response it carries is saved with it, once.
    */
   replyAs(caller: CardCaller, input: ReplyInput): CardMutation {
     const contributor = this.contributorOf(caller);
@@ -846,7 +875,10 @@ export class CardThreads {
     const repeated = this.repeatedContribution(input.operationId, id, contributor);
     if (repeated) return repeated;
     const open = this.stack.cards.has(id);
-    if (open && !cardTakesReplies(card)) {
+    // An ended card still on the captain's screen takes an answer as an open
+    // one does (docs/card-authoring.md, "A card its author ended").
+    const answerable = open || this.stack.ended.has(id);
+    if (answerable && !cardTakesReplies(card)) {
       return refuse(
         card.replies === false ? "this card takes no reply." : "this card has no thread.",
         card,
@@ -867,14 +899,12 @@ export class CardThreads {
     const answerer = answersFor(card, caller, (other) => this.firstmateAnswers(other));
     const designated = open && answerer;
     const facts: MessageFacts = answerer ? {} : { contributor };
-    if (!open) facts.clarification = true;
-    if (!open && input.answersMessage !== undefined) {
-      return refuse(
-        "the card is closed, so a line on it answers no question; drop answers_message to add a dated clarification.",
-        card,
-      );
+    if (!answerable) facts.clarification = true;
+    if (!answerable && input.answersMessage !== undefined) {
+      const late = this.endedAnswerRefusal(card, input.answersMessage);
+      if (late) return refuse(late, card);
     }
-    let answer = open ? this.answerFacts(card, input.answersMessage) : undefined;
+    let answer = this.answerFacts(card, input.answersMessage);
     if (answer && "refusal" in answer) return refuse(answer.refusal, card);
     // A queued answerer whose question someone else already answered hears
     // that answer instead of answering again: its line is a comment.
@@ -1108,6 +1138,23 @@ export class CardThreads {
     const already = this.host.cardStore.answerTo(card.id, named);
     if (already) return { facts: {}, already };
     return { facts: { answersMessage: named } };
+  }
+
+  /**
+   * Why a line on a closed card cannot answer this captain message, or
+   * undefined when it can (docs/card-threads.md, "Shared cards"). A card
+   * often ends seconds after the captain replies under it - their own click,
+   * a returned browser, its author's close - so the answer to their newest
+   * message on its latest showing still lands, as a dated line. An older
+   * message, or one from an earlier showing, was overtaken by what came
+   * after it.
+   */
+  private endedAnswerRefusal(card: Card, named: number): string | undefined {
+    const message = this.host.cardStore.messageById(named);
+    if (!message || message.cardId !== card.id || message.who !== "captain") return undefined;
+    const newest = this.host.cardStore.newestCaptainMessage(card.id);
+    if (newest?.id === named && message.at >= card.createdAt) return undefined;
+    return `the card is closed, and message ${named} is not the captain's newest message on its latest showing, so a line on it answers no question; drop answers_message to add a dated clarification.`;
   }
 
   /**

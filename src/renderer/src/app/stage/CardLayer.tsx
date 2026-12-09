@@ -164,10 +164,33 @@ type Frozen = {
   view: EntryView;
   /** The rectangle it was displayed in at the moment it stopped being shown. */
   rect: { width: number; height: number };
+  /** Its corner as it was shown, inert (`heldCorner`). */
+  corner?: Lent;
 };
+
+/** What the stage lends the shown entry's corner: its size and its finding. */
+type Lent = { size: CardSize | null; find: CardFind | null };
 
 const noop = () => {};
 const noAction = () => Promise.resolve();
+
+/**
+ * The shown entry's corner, kept for its drawing while it leaves: the same
+ * buttons, labels and state, pressing nothing, so the held drawing never
+ * changes before the selected entry replaces it (issue #731). The find
+ * field stays with the live card; its open state still hides the glass.
+ */
+function heldCorner({ size, find }: Lent): Lent {
+  return {
+    size: size && {
+      ...size,
+      toggle: noop,
+      minimize: size.minimize && { ...size.minimize, run: noop },
+      minimizeAll: size.minimizeAll && { ...size.minimizeAll, run: noop },
+    },
+    find: find && { ...find, start: noop, field: null },
+  };
+}
 
 /**
  * Where a leaving drawing stays: exactly the box it was shown in, centred
@@ -424,6 +447,7 @@ export function CardLayer({ onEmptied }: { onEmptied: () => void }) {
   // sees, measured now, until the shown entry is ready.
   const shellRef = useRef<HTMLDivElement>(null);
   const lastShown = useRef<{ entry: StackEntry; view: EntryView } | null>(null);
+  const shownCorner = useRef<{ id: string; lent: Lent } | null>(null);
   const [slots, setSlots] = useState(emptySlots<Frozen>);
   const selection = cardId ?? null;
   // A selection the pager did not make lets the pager's last move go.
@@ -432,7 +456,12 @@ export function CardLayer({ onEmptied }: { onEmptied: () => void }) {
   const last = lastShown.current;
   if (selection !== (slots.shown?.id ?? null) && last && last.entry.id === slots.shown?.id) {
     const box = shellRef.current?.getBoundingClientRect();
-    frozen = { ...last, rect: { width: box?.width ?? last.view.width, height: box?.height ?? 0 } };
+    const lent = shownCorner.current;
+    frozen = {
+      ...last,
+      rect: { width: box?.width ?? last.view.width, height: box?.height ?? 0 },
+      ...(lent?.id === last.entry.id ? { corner: heldCorner(lent.lent) } : {}),
+    };
   }
   // The drawing of a card that left the stack, once it has (`departed`).
   const departedKey = useRef<string | null>(null);
@@ -967,6 +996,9 @@ export function CardLayer({ onEmptied }: { onEmptied: () => void }) {
   useEffect(() => {
     if (!findable) closeCardFind();
   }, [findable]);
+  useLayoutEffect(() => {
+    shownCorner.current = cardId ? { id: cardId, lent: { size: cardSize, find: cardFind } } : null;
+  });
 
   // The drawing a stack that just emptied is still dropping away, if any.
   const exit = card ? undefined : stage.outgoing?.view;
@@ -1346,8 +1378,20 @@ export function CardLayer({ onEmptied }: { onEmptied: () => void }) {
                     style={maximized || listView ? { display: "none" } : undefined}
                   />
                   {/* Always provided, so a prepared entry promoted in place keeps its tree. */}
-                  <CardSizeContext.Provider value={isShown ? cardSize : null}>
-                    <CardFindContext.Provider value={isShown ? cardFind : null}>
+                  <CardSizeContext.Provider
+                    value={
+                      isShown ? cardSize : role === "outgoing" ? (held?.corner?.size ?? null) : null
+                    }
+                  >
+                    <CardFindContext.Provider
+                      value={
+                        isShown
+                          ? cardFind
+                          : role === "outgoing"
+                            ? (held?.corner?.find ?? null)
+                            : null
+                      }
+                    >
                       {/* Offered to every entry, so a prepared entry promoted in place
                       offers full screen from birth; only a shown card opens it. */}
                       <ExpandPartContext.Provider value={isShown ? openPart : noop}>

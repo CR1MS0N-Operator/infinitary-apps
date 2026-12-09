@@ -44,6 +44,15 @@ Fill panel documents keep their own scroll policy.
 The real-UI probe checks document/drawing width, fractional content fit, stable geometry, growth, outer scrolling to the endpoint, shrinkage and both themes; a separate fill-panel control proves genuine document overflow still scrolls to its endpoint.
 The original before/after measurements and pictures were local evidence and are not committed.
 
+## What the first frame loads
+
+The window's first script holds what the home view draws, and the rest loads the first time it is opened, through a dynamic import the build splits into a chunk of its own.
+Those chunks are the stage's task record, crewmate view, task browser and panel card (`EntrySurface.tsx`), each drawn under a `Suspense` that shows nothing for the moment its chunk takes to load.
+Settings stays in the first script: a press of Settings or of one of its sections draws that view in the same frame, and the window's own tests read it there.
+Nothing loads them ahead: a window left at rest holds none of them.
+The message catalog loads only the window's own language (`docs/i18n.md`, "One language loaded at a time"), and the built scripts are Latin-1 only (`docs/architecture.md`, "Loading the main code").
+A module a surface on the home view imports statically stays in the first script whatever else imports it lazily, so a split holds only while nothing on the home view names the split module.
+
 ## Notes
 
 Moved verbatim from `AGENTS.md` on 2026-09-24; `docs/README.md` lists this page.
@@ -71,7 +80,7 @@ Moved verbatim from `AGENTS.md` on 2026-09-24; `docs/README.md` lists this page.
   The token flicker (captain's board verdict 2026-09-23, `character/flicker.ts`) rides the same kind of channel: every usage-bearing `turn_end` (per request on Pi, per turn on Claude) flickers the character that spent it - `crewSignal.ts` routes the first mate session id to the character's queue and a task id to its orbit member - filament on the wires, `glowSpill` whispering into the halo, log-mapped over `FLICKER_TUNING` (the captain's exact parameters).
   With no flicker playing every painter runs its resting arithmetic unchanged, so the resting character is bit-identical to the pre-flicker one; how a flicker draws is judged by eye.
   `machine.test.ts` pins the captain-verified behaviors; don't regress them without a new captain call.
-  Reply emotes (captain's board verdict 2026-09-22, `fm-homes/mini-default/data/fm3000-emote-prototypes-s1/report.md`) are nod/salute/tick/tuck/aww in `replies.ts`, listed once in `src/shared/emotes.ts`: `FirstmateAgent.replyEmote` fires nod, tuck and tick itself for a captain turn's delivered steer, kept note and applied personalize (never on an operational or scheduled wake), the `emote` tool offers all five, and the machine holds a reply requested while busy and plays it as the turn ends - one per turn, dropped if attention or another emote holds the character then.
+  Reply emotes (captain's board verdict 2026-09-22, `fm-homes/mini-default/data/fm3000-emote-prototypes-s1/report.md`) are nod/salute/tick/tuck/aww in `replies.ts`, listed once in `src/shared/emotes.ts`: `FirstmateAgent.replyEmote` fires nod, tuck and tick itself for a captain turn's delivered steer, kept note and applied personalize (never on an operational or scheduled wake), the first mate may mark any of the five in its words (`src/core/orchestrator/emoteMarks.ts`), and the machine holds a reply requested while busy and plays it as the turn ends - one per turn, dropped if attention or another emote holds the character then.
   Nothing is written above the character: an emote's words reach the window only as the reply line beside the captain's message, when the turn that read it chooses them (`docs/composer.md` "The last turn").
   The sky fidgets (the captain's picks from the eleven-fidget prototype review, 2026-09-29) are `src/renderer/src/character/constellations.ts` (Orion and the Big Dipper: J2000 star positions laid out as a chart, north up and east left, the figure tracing itself line by line), `saturn.ts` (the listening hexagons as the A and B rings with the Cassini division, the square as the globe's belt, the far ring half under the globe and the near half over it), `galaxy.ts` (two logarithmic arms, the eyes in the bulge; the spin turns the angle only, never the radius - `galaxy.test.ts` pins the prototype's bug) and `algol.ts` (the eyes as the eclipsing pair, the whole light dipping at each eclipse); `sky.ts` holds what they share, the black hole's envelope first of all.
   Each keeps the black hole's shape - the same envelope, the same 16 vertices moved by it with the wires fading by each vertex's progress, under- and over-layers around the crisp geometry - and the black hole stays LAST in `FIDGET_DURATION_MS` because the pool draws by key order (`machine.test.ts` pins the order).
@@ -141,6 +150,7 @@ The stage keeps its ordinary pair of documents mounted (`stageSlots.ts`, a pure 
   Task records and past cards are read when shown, since opening a record marks its filing opened, and a card still being written waits until it is ready.
   Nothing is prepared behind a hidden window, and preparing marks nothing read, folds no rail and moves nothing on screen.
 - **Leaving drawing** (`outgoing`): the entry that was on screen, kept inert and hidden from assistive technology in exactly the box it was shown in through its move; paging and replacements may hold it until the selected entry gets ready.
+  Its corner keeps the buttons it was shown with (find, maximize and hide), pressing nothing, so the held drawing never changes before the selected entry replaces it (issue #731; `heldCorner`, `stage/CardLayer.tsx`).
 
 When the shown entry changes, a prepared successor is promoted in place: the same frame and document, never moved in the DOM or rebuilt (slots keep their birth order, because moving an iframe reloads it).
 A task’s populated Info document can also stay parked while its Crewmate or Browser tab is selected (`docs/task-card-tabs.md`).
@@ -300,11 +310,39 @@ The record reports its initialized draw to the shared presentation shell and let
 Frames and the picture viewer are unchanged.
 `HomeMate` fades the whole mounted character frame (orbit and labels included) to opacity zero and delayed visibility hidden over `--dur-slow`, and back without a visibility delay; reduced motion snaps.
 Stack presence is independent of recording phase.
-Animation loops, state machines and agents continue underneath, at full speed (a hidden frame never slows or pauses the stage); the pager is the notice while hidden.
-After the fade, those loops skip canvas drawing and the per-frame name placement until the character is shown again.
-A canvas that holds no picture yet, because it mounted behind the stack (coming back from Settings, say) or its backing was resized there, still draws once (`character/paintHidden.ts`).
-The reduced-motion still always draws, because it has no next frame to catch up on when the character shows again.
-The state name on the character stays current, because it is the signal, not the paint.
+State machines and agents continue underneath; the pager is the notice while hidden.
+After the fade the figures' animation loops stop until the character is shown again ("When the figures can be seen", below).
+
+## When the figures can be seen
+
+The first mate and the crew draw 60 frames a second while they can be seen, and run no frames while they cannot (the captain's answer on INF-10069's plan: "keep 60fps but when window is not visible then we should pause the work").
+Both loops run through `useAnimationLoop` (`character/motion.ts`), which stops a loop while any of three facts holds:
+
+- **The page is hidden.**
+  Chromium marks it so while the window is minimized, hidden, fully covered by another window or on another Space.
+- **Nobody is present.**
+  On a locked screen, a sleeping display or a screen saver Chromium marks no window hidden, so the loops follow the main process's presence reading (`src/main/presence.ts`, `ambient/presence.ts`), which reads a lock already in place when the app starts.
+  An isolated run reads no presence unless `INFINITARY_PRESENCE=system` is set, so a journey's loops never stop for this.
+- **The character is behind the card stack.**
+  `HomeMate` sets it once the fade over `--dur-slow` has ended (`character/behindCards.ts`); only the home character's loops follow it.
+
+A stopped loop draws nothing once its canvas holds a picture; a canvas that mounted or was resized while unseen, coming back from Settings with a card up, say, draws once, so it is never blank when shown or read.
+The state name on the first mate's canvas and the crew's working and idle count stay current, because they are the signal, not the paint.
+Each changes only on an event, so the loop's `step` runs one frame that draws nothing when one comes: a prop of the first mate, a request on its channel (`character/emoteSignal.ts`, `character/flicker.ts`), or a change to the crew model.
+A state that ends on its own time, an emote or a submit's grace, steps again when it ends (`FirstmateMachine.nextChangeAt`).
+Shown again, a loop draws at once; the stage clock has run on meanwhile, and on that first frame the crew model first runs the last 2.5 s it missed in 50 ms steps (`crew/catchUp.ts`), so its springs stand where a loop that never stopped would have them and the first frame shown does not jump.
+A reduced-motion still draws once more when shown, so it shows the state reached meanwhile.
+`figuresSeen` and `onFiguresSeenChange` read and follow the same three facts for anything else that runs only while the crew can be seen: the crew's state-word clock (`docs/first-launch.md`, "The crewmate's state words") stops with the loop, after one read that cuts a word being shown.
+`tests/browser/figures-pause.test.tsx` holds the three facts and the label behind the stack, and `tests/browser/crew-state-word-unseen.test.ts` the state-word clock.
+
+## The text cursor
+
+A text cursor blinks for 10 s after the last key, press, typed or dictated word, or move of focus on its page, then holds steady until the next one (the captain's pick on INF-10265: "Blink for 10 seconds after typing or a click, then hold steady").
+Each blink repaints the window, and Chromium's graphics process keeps drawing at the display's rate for half a second after each repaint, so a cursor left blinking in a window nobody types in, behind a card or on a sleeping display, costs about as much as a running figure.
+`app/caretBlink.ts` marks the page with `data-caret-steady` once the stretch ends, and `design/styles.css` sets `caret-animation: manual` there, which every field inherits; it runs on the window's page and the card overlay's page alike.
+Focus coming back to the window counts as a move of focus, so switching back to the app blinks again.
+A field inside a card's or a panel's frame keeps Chromium's own blink.
+`tests/browser/caret-steady-idle.test.tsx` holds the rule.
 
 ## The list view
 
@@ -326,6 +364,21 @@ The resting list is never maximized and folds no rail, and a card opened from it
 Both moves are Depth: the list and the presentation shell trade `--scale-stack` and opacity over `--dur-page`, the shell held at its own width and centre so the card comes forward where it was; nothing waits for a move.
 When the list returns because its open entry left, the shell already holds the next entry, so it leaves at once instead of fading a card nobody opened over the list.
 
+## Long lists
+
+A list that can grow to thousands of rows draws only the rows near its scroller's visible box: `useWindowedRows` (`src/renderer/src/design/core/windowedRows.ts`) gives the rows to draw and the space the rows above and below take, and the list stands that space as an empty row of its own above and below its drawn rows, never as its padding, which would turn scroll anchoring off.
+The Crewmate tab's transcript and the conversation's Everything view use it (`CrewmateLines.tsx`, `ConversationCard.tsx`).
+`rowsInView` picks the rows whose box touches the visible box widened by 600 px on each side, so a scroll lands on rows already drawn; `windowedRows.test.ts` checks every case up to five rows that these are exactly the rows drawn and that the spaces and drawn rows add up to the whole list.
+Each drawn row is measured by a `ResizeObserver` as it lays out, before any transform, and keeps its height by its key, so rows read in above (an older page) or appended below keep theirs; a row not drawn yet counts at the list's estimate.
+The conversation keeps its heights with its visit (`conversationVisit.ts`), so coming back from a card restores the kept place onto the same round.
+While Find in this card is open, both lists draw every row they hold (`all`), so it finds in all of them; opening it finds a frame later, once they have drawn every row, and closing it reads the scroller before the next paint, so the rows drawn are the ones around the match it brought into sight.
+A list that opens at its end, as both do, reads its box as the list's end while the reader stands there (`follow`), so its first draw lays out only the newest screenful, and stays at the end as rows are measured and arrive, unless the scroller moved up since it was last read, whose scroll event comes a frame later; a list with no rows, such as the conversation's Cards view, follows nothing.
+A row taken from the list's place (the conversation's pressed round) is brought into the drawn rows by `reveal`, then centred once it draws; code that moves the scroller calls `sync` so the drawn rows follow before the frame paints.
+Chromium's scroll anchoring keeps a reader's place when rows above them are measured taller or shorter than their estimate.
+
+A list's message box is drawn apart from what streams into the list: the Crewmate tab's `Composer` is a memoized component that reads its draft and its waiting pictures and files from the shell store, so a streamed word redraws the transcript's lines and never the box, as the main message box is kept from the stage (above, "Notes").
+What a closed tab read for its folds and pictures is let go with it (`forgetCrewReads`), so an idle task holds none of its transcript in the window.
+
 ## Maximized cards (FI3-1133)
 
 The shown card's size control (the design skill's `components/cards/ResponseCard.prompt.md`, "Maximize") makes it nearly fill the app's window, and the window itself does not change.
@@ -340,6 +393,20 @@ The layer then hangs 16px under the top bar instead of centring on `STAGE_TOP`, 
 `html[data-card-maximized]` (with `data-rails-folded`, so the stage is the whole window) hides the rails and the main message (`design/styles.css`), which keep running with their state.
 The entry, its frame, its answers and its reply stay mounted: only the layer's style and the entry's widths change, the presentation shell's safety key counts the change so its height lands without easing, and the stage's lift transition is off for the drawing a change of size lands in.
 `holdReadingAnchor` keeps the body's reading place while its frame reflows at the new width.
+
+A maximized card uses a wide window without scaling anything (INF-10197's approved plan, question 4, Widen).
+Type keeps the size the display setting and Size (below) give it, and the card sizes stay 560, 800 and 1,040px.
+`entryView` marks a maximized entry's view `maximized`, the stage passes it to the card's body, and the frame bridge's `width` message carries it, so the body's document carries `data-inf-maximized` while its card is maximized and never otherwise.
+The host sets the mark's value from the body as written: `preview` where `isPreviewBody` reads a preview (a style sheet, a canvas or a script outside every figure), otherwise `reading`; the change bars' own style block never makes a body a preview.
+Under that mark `CARD_MAXIMIZED_STYLE` (`src/renderer/src/cards/prototypeSrcdoc.ts`) centers a reading body as a column of the 66-character measure.
+A table, code, a picture group, a lone picture or a drawing whose parent is the body, or a section or article directly in the body with no class or style of its own, breaks out of the column, centered: tables, code and pictures to their own width up to 2,400px, a table never narrower than a Full card, and a drawing at the width `capFigures` gives it (its viewBox width).
+One inside a folded section, a panel, a grid, a row, a list item, a table cell, a control or any other box keeps to its box at the column's width, as on the stage.
+A table with a fixed layout, such as a change story's Before and After, takes the whole room so its columns stay even, and a picture stands up to 720px tall instead of 360px, in a table cell too.
+A body with change bars is wider by their gutter so its text stays centered, and a bar beside a part that breaks out moves left with that part.
+A preview keeps the layout its author wrote for a Full card: the whole body is centered at 1,040px.
+Cards on the stage never carry the mark, so they lay out as before; a panel's card and a task's browser have no card body and keep their whole width.
+The iPhone and iPad app's maximized card (an iPad on its side, an open Duo) sends no mark, so its body lays out as before.
+`tests/browser/card-maximize-wide.test.tsx` checks the layout at an ultrawide window.
 The keyboard side is `docs/keyboard.md` ("Cards and frames").
 
 ## Whole-window size (FI3-489)

@@ -35,6 +35,7 @@ import { pluginHost } from "../plugins/host";
 import { panelCommandRefusal, runPanelCommand } from "../plugins/panelCommands";
 import { boardOnScreen } from "../plugins/reads/appExecutor";
 import { offersReader, openReaderSheet } from "../settings/AllowanceReaderSheet";
+import { budgetSheetField, offersBudget, openBudgetSheet } from "../settings/BudgetSheet";
 import { startFirstmateMove } from "../settings/firstmateMove";
 import { HOME_UPDATE_ROW } from "../settings/HomeUpdateRow";
 import { checkModels, offersModelCheck } from "../settings/modelChecks";
@@ -485,7 +486,9 @@ const SHELL_COMMANDS: Readonly<Record<ShellCommandId, (via: CommandVia) => void>
       );
   },
   "viewer.save-picture": () => {
-    document.querySelector("[data-picture-viewer]")?.dispatchEvent(new Event(SAVE_PICTURE_EVENT));
+    document
+      .querySelector("[data-picture-viewer], [data-file-viewer]")
+      ?.dispatchEvent(new Event(SAVE_PICTURE_EVENT));
   },
   "cards.thread": () => onShownCard((stage) => stage.thread?.()),
   "cards.thread-new": () => toShownPart(threadJumpButton, (button) => button.click()),
@@ -583,6 +586,31 @@ const SHELL_COMMANDS: Readonly<Record<ShellCommandId, (via: CommandVia) => void>
         }
         openReaderSheet(access.id);
         openSettingsAt("subscriptions", `[data-reader-command="${CSS.escape(access.id)}"]`);
+      },
+      () => openSettingsAt("subscriptions", "[data-account-row]"),
+    );
+  },
+  // The sheet opens on the first account a budget is set on, else the first
+  // that takes one, with focus on its amount; with none, Subscriptions opens
+  // on its rows.
+  "allowance.budget": () => {
+    void Promise.all([
+      window.infinitary.accounts.list(),
+      window.infinitary.accounts.custom.list().catch(() => []),
+    ]).then(
+      ([accounts, custom]) => {
+        // A custom connection's reader is kept on the connection, and a reader wins over a budget.
+        const read = new Set(
+          custom.flatMap((view) => (view.allowanceReader ? [view.accountId] : [])),
+        );
+        const offered = accounts.filter((each) => offersBudget(each) && !read.has(each.id));
+        const account = offered.find((each) => each.budget) ?? offered[0];
+        if (!account) {
+          openSettingsAt("subscriptions", "[data-account-row]");
+          return;
+        }
+        openBudgetSheet(account.id);
+        openSettingsAt("subscriptions", budgetSheetField(account.id));
       },
       () => openSettingsAt("subscriptions", "[data-account-row]"),
     );
@@ -717,7 +745,7 @@ function windowFacts(s: ShellState): WindowFacts {
     cardArriving: entryId !== undefined && !cardReadyForCommands(s, entryId),
     dialogOpen: modalOpen(),
     viewerPointAt: viewerPointAt() !== null,
-    viewerOpen: document.querySelector("[data-picture-viewer]") !== null,
+    viewerOpen: document.querySelector("[data-picture-viewer], [data-file-viewer]") !== null,
     browserPointAt: (() => {
       const id = shownEntry(useShellStore.getState())?.id;
       return !!id && browserPointAt(id) !== null;
@@ -827,6 +855,9 @@ export function focusPanelCard(entryId: string): void {
     if (forgotten) return true;
     const entry = root();
     if (entry === null || !available(entry) || entry.style.opacity === "0") return false;
+    // The card's view loads the first time one is shown and draws nothing
+    // until it has (EntrySurface): an entry without it holds nothing to enter.
+    if (entry.querySelector("[data-panel-card]") === null) return false;
     // A card in a page of its own takes focus once that page's frame is there.
     const page = entry.querySelector("[data-panel-card-page]");
     return page === null || page.querySelector("iframe") !== null;

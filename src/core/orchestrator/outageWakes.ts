@@ -59,6 +59,29 @@ export type OutageFacts =
       provider?: string;
     }
   | {
+      /**
+       * Held after the app stopped under its turn (docs/inbox.md, "A turn
+       * the app stops under twice"): `crashes` unexpected ends in a row while
+       * its turn ran, so the host stopped running it and keeps the guidance
+       * until the first mate answers. Once per hold.
+       */
+      kind: "crash-held";
+      task: WakeTask;
+      /** The live crewmate's name; absent when no runtime holds the task, as at boot. */
+      crewmate?: string;
+      /** The task's key, which update_task takes. */
+      key: string;
+      /** When the lane was held. */
+      since: number;
+      crashes: number;
+      /** The computer that runs work it ran on, as the captain names it; absent for this one. */
+      computer?: string;
+      /** The model the app would move it to, when one serves; absent when no move can work. */
+      moveTo?: string;
+      /** The provider it is on, as the captain names it. */
+      provider?: string;
+    }
+  | {
       /** The honest retry: the provider answered after two or more failures. */
       kind: "outage-recovered";
       task: WakeTask;
@@ -188,6 +211,38 @@ export function stuckWake(
       ...(stuck.moveTo ? { moveTo: stuck.moveTo } : {}),
       ...(stuck.provider ? { provider: stuck.provider } : {}),
     },
+  };
+}
+
+/**
+ * The words every `crash-held` wake carries, which say what held the lane;
+ * a journey finds the wake by them.
+ */
+// i18n-exempt: served to the first mate, never shown to a person
+export const CRASH_HELD_WORDS = "stopped unexpectedly twice in a row while its turn ran";
+
+/** The name the crash-held wake goes out once for: the hold, by when it began. */
+export function crashHeldOnce(since: number): string {
+  return `crash-held:${since}`;
+}
+
+export function crashHeldWake(
+  task: WakeTask & { key: string; crewmate?: string },
+  held: { since: number; crashes: number; computer?: string; moveTo?: string; provider?: string },
+): TypedWake {
+  return {
+    facts: {
+      kind: "crash-held",
+      task: { id: task.id, title: task.title },
+      ...(task.crewmate ? { crewmate: task.crewmate } : {}),
+      key: task.key,
+      since: held.since,
+      crashes: held.crashes,
+      ...(held.computer ? { computer: held.computer } : {}),
+      ...(held.moveTo ? { moveTo: held.moveTo } : {}),
+      ...(held.provider ? { provider: held.provider } : {}),
+    },
+    once: crashHeldOnce(held.since),
   };
 }
 
@@ -363,6 +418,9 @@ export const OUTAGE_WORDS: KindWords<OutageFacts> = {
     `[fm-op] ${facts.crewmate ?? `the crewmate on ${facts.key}`} on task ${facts.task.id} "${facts.task.title}" is still failing at the provider after ${Math.round(facts.downMs / 60_000)} minutes and ${facts.failures} tries. Its guidance is kept and retried every 15 minutes until the provider answers; nothing is lost. You can steer or interrupt it, or wait.`,
   "provider-stuck": (facts) =>
     `[fm-op] ${facts.crewmate} on task ${facts.task.id} "${facts.task.title}" is stuck at its provider: the provider refused its request the same way ${facts.refusals} times in a row since ${new Date(facts.since).toISOString()}: ${facts.error}. The host stopped retrying and keeps its guidance; nothing is lost. Answer it one way: steer_crewmate with new words; update_task task ${facts.key} unstick restart, to continue in a fresh conversation from its brief and record${facts.moveTo ? `; or update_task task ${facts.key} unstick move, to move it to ${facts.moveTo}${facts.provider ? ` off ${facts.provider}` : ""}` : ""}. If the answer meets the same refusal, you hear at once. Until you answer it counts as idle.`,
+  // i18n-exempt: served to the first mate, never shown to a person
+  "crash-held": (facts) =>
+    `[fm-op] ${facts.crewmate ?? `The crewmate on ${facts.key}`} on task ${facts.task.id} "${facts.task.title}" is held: ${facts.computer ?? "the app"} ${CRASH_HELD_WORDS}, so its turn may be what takes it down, such as a build or test that uses up the computer's memory. The host stopped running that turn and keeps its guidance; nothing is lost, and the other crewmates carry on. Answer it one way: steer_crewmate with new words that avoid what brought it down; update_task task ${facts.key} unstick restart, to continue in a fresh conversation from its brief and record${facts.moveTo ? `; or update_task task ${facts.key} unstick move, to move it to ${facts.moveTo}${facts.provider ? ` off ${facts.provider}` : ""}` : ""}. If ${facts.computer ?? "the app"} stops under its turn again before a turn ends, you hear again. Until you answer it counts as idle.`,
   "outage-recovered": (facts) =>
     `[fm-op] ${facts.crewmate} on task ${facts.task.id} "${facts.task.title}" is answering again after ${facts.failures} failed tries at the provider; its guidance went through.`,
   "provider-cut-off": (facts) =>

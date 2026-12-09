@@ -81,6 +81,14 @@ let following: ResizeObserver | null = null;
  */
 let revealing = false;
 /**
+ * What a read that a newer one overtook still owed: to start at the first
+ * match, to bring the current one into sight. The newer read does both in
+ * its place, so a read again for a change to what is shown, such as a long
+ * list drawing every row once the field opens, never drops the opening's
+ * first match or its trip into sight.
+ */
+let owed: { fromStart: boolean; reveal: boolean } | null = null;
+/**
  * Counts the paints. A newer paint stands for every older one: a frame
  * answers an older paint's mark with no box once a newer mark replaced it,
  * and that late answer must not say the newer match is no longer on its way.
@@ -374,8 +382,11 @@ function paint(current: number, reveal: boolean, from: number): void {
  * where it still is (a revision, a new message, a tab switch); otherwise it
  * starts at the first match. `reveal` brings the current match into sight.
  */
-async function run(keep: boolean, reveal: boolean): Promise<void> {
+async function run(keepAsked: boolean, revealAsked: boolean): Promise<void> {
   const from = ++generation;
+  const keep = keepAsked && !owed?.fromStart;
+  const reveal = revealAsked || owed?.reveal === true;
+  owed = { fromStart: !keep, reveal };
   const stepsBefore = steps;
   following?.disconnect();
   following = null;
@@ -383,6 +394,7 @@ async function run(keep: boolean, reveal: boolean): Promise<void> {
   const entry = shownStageEntry();
   if (!open || !entry || !words.trim()) {
     revealing = false;
+    owed = null;
     parts = [];
     clearWindow();
     clearFrames();
@@ -391,6 +403,7 @@ async function run(keep: boolean, reveal: boolean): Promise<void> {
   }
   const found = await collect(entry, words, from);
   if (!found || from !== generation) return;
+  owed = null;
   parts = found;
   lastMark.clear();
   clearFrames(new Set(found.flatMap((part) => (part.kind === "frame" ? [part.frame] : []))));
@@ -409,6 +422,7 @@ async function run(keep: boolean, reveal: boolean): Promise<void> {
  */
 function dropFound(): void {
   generation += 1;
+  owed = null;
   following?.disconnect();
   following = null;
   revealing = false;
@@ -493,7 +507,18 @@ export function useCardFindStage(entryKey: string | undefined): void {
   useEffect(
     () =>
       useCardFind.subscribe((state, previous) => {
-        if (state.open !== previous.open || state.words !== previous.words) void run(false, true);
+        if (state.open && !previous.open) {
+          // A long list draws every row only once it has drawn again for the
+          // open field (docs/renderer.md, "Long lists"): finding before then
+          // counts the rows on screen alone and brings the wrong match into sight.
+          // A read that comes before that frame, such as one for a line arriving,
+          // starts at the first match and brings it into sight in the opening's place.
+          owed = { fromStart: true, reveal: true };
+          requestAnimationFrame(() => {
+            if (useCardFind.getState().open) void run(false, true);
+          });
+        } else if (state.open !== previous.open || state.words !== previous.words)
+          void run(false, true);
       }),
     [],
   );
@@ -546,6 +571,7 @@ export function useCardFindStage(entryKey: string | undefined): void {
       following = null;
       revealing = false;
       generation += 1;
+      owed = null;
       parts = [];
       clearWindow();
       clearFrames();

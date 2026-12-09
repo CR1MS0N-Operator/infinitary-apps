@@ -1,4 +1,5 @@
 import type { IncomingMessage, ServerResponse } from "node:http";
+import type { Socket } from "node:net";
 import type { TLSSocket } from "node:tls";
 import type { BuildIdentity } from "@shared/buildIdentity";
 import type { Spelling } from "@shared/codeNames";
@@ -91,6 +92,14 @@ export type PairedDevices = {
   admit(request: IncomingMessage): PairedDevice | null | Promise<PairedDevice | null>;
   /** Whether a device admitted earlier is still paired. */
   holds(deviceId: string): boolean;
+  /**
+   * Whether a paired device may control this first mate now: its Can control
+   * your first mate is on (docs/devices.md, "What a computer can do"). Asked
+   * at each window's welcome and each of its requests.
+   */
+  controls(deviceId: string): boolean;
+  /** Whether the first mate may give a paired device new work: its Can take work is on. */
+  takesWork(deviceId: string): boolean;
   /** A device uses its link: the parsed JSON body of `POST /pair`, and the request it came on. */
   claim(body: unknown, request: IncomingMessage): PairOutcome | Promise<PairOutcome>;
   /**
@@ -301,6 +310,13 @@ export type HomeConnection = {
   listening(): string[];
   /** Where the local door listens now, as `127.0.0.1:port`, or null while it is not open. */
   localDoor(): string | null;
+  /**
+   * Accepts an incoming raw TCP socket forwarded from a private local channel
+   * (such as the built-in Tailscale helper) into the active devices TLS
+   * listener. Returns false and destroys the socket when devices are not being
+   * listened for.
+   */
+  acceptSocket?(socket: Socket): boolean;
   /**
    * Asks a connected computer that runs work one order (src/shared/work.ts)
    * and resolves with its answer, or rejects with its refusal. With

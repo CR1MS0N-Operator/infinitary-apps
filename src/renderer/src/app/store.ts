@@ -31,7 +31,7 @@ import { recognizerPlace } from "../voice/whisperClient";
 import { type AppearanceSlice, appearanceSlice } from "./appearance";
 import { type CardSlice, cardSlice } from "./cardActions";
 import { startCardDrafts } from "./cardDrafts";
-import { type ComposerSlice, composerSlice, mainInputHeld } from "./composer";
+import { type ComposerSlice, composerSlice, mainInputHeld, mainSendWaits } from "./composer";
 import { keepWordsByFirstMate } from "./firstMateWords";
 import { followOverlayLending } from "./lendDraft";
 import { conversationFocus, projectFocus } from "./projectFocus";
@@ -83,10 +83,12 @@ type ShellCore = {
   firstRun: FirstRunView | null;
   /**
    * Whether the first read of `firstRun` has settled, answered or not.
-   * Until it has, the main input takes nothing (`mainInputHeld`): a fresh
-   * profile's gate may be up, and a turn sent then would skip its welcome.
+   * Until it has, a send waits (`mainSendWaits`): a fresh profile's gate
+   * may be up, and a turn sent then would skip its welcome.
    */
   firstRunSettled: boolean;
+  /** Whether the window has asked for `firstRun` yet; a send waits only once it has (`firstRunUnread`). */
+  firstRunAsked: boolean;
   /**
    * The last turn above the input (./LastTurn, docs/composer.md "The last
    * turn"): the captain's newest message and the Firstmate's reply line,
@@ -333,6 +335,7 @@ export const useShellStore = create<ShellState>()((set, get) => ({
   releaseNotes: null,
   firstRun: null,
   firstRunSettled: false,
+  firstRunAsked: false,
   lastTurn: null,
   lastTurnSeq: 0,
   lastTurnReplySeq: 0,
@@ -362,6 +365,14 @@ export const useShellStore = create<ShellState>()((set, get) => ({
     set({ thisMac });
     // The window's own first reads cover what the first answer counts.
     if (get().rereadThrough < 0 && isView(thisMac)) set({ rereadThrough: thisMac.caughtUp });
+    // A window whose control is off shows nothing of the first mate, command
+    // search and its Settings included (docs/view.md, "A computer that cannot
+    // control"): it forgets the cards it kept and leaves Settings, and reads
+    // the cards again once control is back.
+    const offBefore = isView(before) && before.controlOff === true;
+    const offNow = isView(thisMac) && thisMac.controlOff === true;
+    if (offNow && !offBefore) set({ cards: [], threads: {}, view: "home" });
+    if (offBefore && !offNow) void get().resync();
     if (isView(before) && changesOff(before) && !changesOff(thisMac)) {
       // Changes are on again: what said they were off goes, the words stay.
       const off = changesOffWords(before);
@@ -476,8 +487,8 @@ export const useShellStore = create<ShellState>()((set, get) => ({
     // A new or cleared wait, and a task's parts and their links, arrive on the
     // sequenced board, not on task_changed, and so does a record erased with
     // no close of its own, such as a failed start's (INF-2371). The stage reads the board the
-    // Tasks panel reads, which folds the core's deltas above the trigger (P5)
-    // and reads again on a gap, so a large board moves the stage too.
+    // Tasks panel reads, which folds the core's deltas and reads again on a
+    // gap, so every board change moves the stage too.
     appReadExecutor().subscribe(
       "tasks.board",
       { closed: false },
@@ -530,12 +541,16 @@ export const useShellStore = create<ShellState>()((set, get) => ({
   },
   loadFirstRun: async () => {
     const read = ++firstRunReads;
+    if (!get().firstRunAsked) set({ firstRunAsked: true });
     try {
       const firstRun = await window.infinitary.app.firstRun();
       // An answer that opens the input waits at the window's fence: the core
       // publishes the welcome before it answers, and Chromium can hand the
       // window this answer ahead of that push (docs/first-launch.md).
-      if (mainInputHeld(get()) && !mainInputHeld({ firstRun, firstRunSettled: true }))
+      if (
+        mainSendWaits(get()) &&
+        !mainSendWaits({ firstRun, firstRunAsked: true, firstRunSettled: true })
+      )
         await window.infinitary.app.fence();
       if (read < firstRunApplied) return;
       firstRunApplied = read;
@@ -543,9 +558,15 @@ export const useShellStore = create<ShellState>()((set, get) => ({
       set({ firstRun, firstRunSettled: true });
     } catch {
       // An unreadable core answer leaves the last known state in place. A
-      // first read that fails still settles: the input opens as it did
-      // before any read, rather than holding for a read that may not come.
+      // first read that fails still settles: sends go as they would with no
+      // gate, rather than waiting for a read that may not come.
       set({ firstRunSettled: true });
+    }
+    // A send pressed while the read was out goes now, unless the gate is up:
+    // first-run setup comes first, and the words stay in the box.
+    if (get().sendWaiting) {
+      set({ sendWaiting: false });
+      if (!mainInputHeld(get())) get().submit();
     }
   },
   markFirstTurn: () =>

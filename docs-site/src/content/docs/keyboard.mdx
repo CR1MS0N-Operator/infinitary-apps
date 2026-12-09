@@ -22,6 +22,7 @@ Choose **Go to a card** to list open cards without a filter.
 
 Infinitary comes with sets of keys called presets: Vim, Emacs, VS Code, Tmux, Legacy.
 A new installation starts on Vim.
+Whichever preset you use, Infinitary opens with the cursor in the message box, so the first keys you type write your message.
 Legacy is offered only if you used Infinitary before presets existed.
 Choose a preset in **Settings**, under **Keyboard**.
 
@@ -104,7 +105,7 @@ Two keys with a space between them are pressed one after the other.
 | Go to the previous question | <kbd>&#123;</kbd> when not typing, <kbd>⇧⌘J</kbd> | <kbd>&#123;</kbd> when not typing, <kbd>Ctrl+Shift+J</kbd> |
 | Go to the next unanswered question | — | — |
 | Point at a part of the card | <kbd>⇧V</kbd> when not typing, <kbd>⇧⌘A</kbd> | <kbd>Shift+V</kbd> when not typing, <kbd>Ctrl+Shift+A</kbd> |
-| Save the picture | <kbd>⌘S</kbd> | <kbd>Ctrl+S</kbd> |
+| Save what the viewer shows | <kbd>⌘S</kbd> | <kbd>Ctrl+S</kbd> |
 | Show or hide the card's thread | <kbd>Z A</kbd> when not typing, <kbd>⌘&#92;</kbd> | <kbd>Z A</kbd> when not typing, <kbd>Ctrl+&#92;</kbd> |
 | Go to the thread's new messages | — | — |
 | Play or pause the card's sound | — | — |
@@ -162,6 +163,7 @@ Two keys with a space between them are pressed one after the other.
 | Open Wrapped | — | — |
 | Recheck allowance | — | — |
 | Set an allowance reader | — | — |
+| Set a spending budget | — | — |
 | Check for new models | — | — |
 | Make everything larger | <kbd>⌘+</kbd>, <kbd>⌘=</kbd>, <kbd>⌃+</kbd>, <kbd>⌃=</kbd> | <kbd>Ctrl+Plus</kbd>, <kbd>Ctrl+=</kbd> |
 | Make everything smaller | <kbd>⌘-</kbd>, <kbd>⌃-</kbd> | <kbd>Ctrl+Minus</kbd> |
@@ -242,7 +244,7 @@ Two keys with a space between them are pressed one after the other.
 | Go to the previous question | <kbd>⌃X ↑</kbd>, <kbd>⇧⌘J</kbd> | <kbd>Ctrl+X ↑</kbd> when not typing, <kbd>Ctrl+Shift+J</kbd> |
 | Go to the next unanswered question | — | — |
 | Point at a part of the card | <kbd>⇧⌘A</kbd> | <kbd>Ctrl+Shift+A</kbd> |
-| Save the picture | <kbd>⌘S</kbd> | <kbd>Ctrl+X Ctrl+S</kbd> when not typing |
+| Save what the viewer shows | <kbd>⌘S</kbd> | <kbd>Ctrl+X Ctrl+S</kbd> when not typing |
 | Show or hide the card's thread | <kbd>⌘&#92;</kbd> | <kbd>Ctrl+&#92;</kbd> |
 | Go to the thread's new messages | — | — |
 | Play or pause the card's sound | — | — |
@@ -300,6 +302,7 @@ Two keys with a space between them are pressed one after the other.
 | Open Wrapped | — | — |
 | Recheck allowance | — | — |
 | Set an allowance reader | — | — |
+| Set a spending budget | — | — |
 | Check for new models | — | — |
 | Make everything larger | <kbd>⌃X ⌃+</kbd>, <kbd>⌃X ⌃=</kbd>, <kbd>⌘+</kbd>, <kbd>⌘=</kbd>, <kbd>⌃+</kbd>, <kbd>⌃=</kbd> | <kbd>Ctrl+X Ctrl+Plus</kbd> when not typing, <kbd>Ctrl+X Ctrl+=</kbd> when not typing, <kbd>Ctrl+Plus</kbd>, <kbd>Ctrl+=</kbd> |
 | Make everything smaller | <kbd>⌃X ⌃-</kbd>, <kbd>⌘-</kbd>, <kbd>⌃-</kbd> | <kbd>Ctrl+X Ctrl+Minus</kbd> when not typing, <kbd>Ctrl+Minus</kbd> |
@@ -380,7 +383,7 @@ Two keys with a space between them are pressed one after the other.
 | Go to the previous question | <kbd>⇧F8</kbd>, <kbd>⇧⌘J</kbd> | <kbd>Shift+F8</kbd>, <kbd>Ctrl+Shift+J</kbd> |
 | Go to the next unanswered question | — | — |
 | Point at a part of the card | <kbd>⇧⌘A</kbd> | <kbd>Ctrl+Shift+A</kbd> |
-| Save the picture | <kbd>⌘S</kbd> | <kbd>Ctrl+S</kbd> |
+| Save what the viewer shows | <kbd>⌘S</kbd> | <kbd>Ctrl+S</kbd> |
 | Show or hide the card's thread | <kbd>⌘&#92;</kbd> | <kbd>Ctrl+&#92;</kbd> |
 | Go to the thread's new messages | — | — |
 | Play or pause the card's sound | — | — |
@@ -438,6 +441,7 @@ Two keys with a space between them are pressed one after the other.
 | Open Wrapped | — | — |
 | Recheck allowance | — | — |
 | Set an allowance reader | — | — |
+| Set a spending budget | — | — |
 | Check for new models | — | — |
 | Make everything larger | <kbd>⌘+</kbd>, <kbd>⌘=</kbd>, <kbd>⌃+</kbd>, <kbd>⌃=</kbd> | <kbd>Ctrl+Plus</kbd>, <kbd>Ctrl+=</kbd> |
 | Make everything smaller | <kbd>⌘-</kbd>, <kbd>⌃-</kbd> | <kbd>Ctrl+Minus</kbd> |
@@ -518,7 +522,7 @@ Two keys with a space between them are pressed one after the other.
 | Go to the previous question | <kbd>&#123;</kbd> when not typing, <kbd>⇧⌘J</kbd> | <kbd>&#123;</kbd> when not typing, <kbd>Ctrl+Shift+J</kbd> |
 | Go to the next unanswered question | — | — |
 | Point at a part of the card | <kbd>⇧V</kbd> when not typing, <kbd>⇧⌘A</kbd> | <kbd>Shift+V</kbd> when not typing, <kbd>Ctrl+Shift+A</kbd> |
-| Save the picture | <kbd>⌘S</kbd> | <kbd>Ctrl+S</kbd> |
+| Save what the viewer shows | <kbd>⌘S</kbd> | <kbd>Ctrl+S</kbd> |
 | Show or hide the card's thread | <kbd>Z A</kbd> when not typing, <kbd>⌘&#92;</kbd> | <kbd>Z A</kbd> when not typing, <kbd>Ctrl+&#92;</kbd> |
 | Go to the thread's new messages | — | — |
 | Play or pause the card's sound | — | — |
@@ -576,6 +580,7 @@ Two keys with a space between them are pressed one after the other.
 | Open Wrapped | — | — |
 | Recheck allowance | — | — |
 | Set an allowance reader | — | — |
+| Set a spending budget | — | — |
 | Check for new models | — | — |
 | Make everything larger | <kbd>⌘+</kbd>, <kbd>⌘=</kbd>, <kbd>⌃+</kbd>, <kbd>⌃=</kbd> | <kbd>Ctrl+Plus</kbd>, <kbd>Ctrl+=</kbd> |
 | Make everything smaller | <kbd>⌘-</kbd>, <kbd>⌃-</kbd> | <kbd>Ctrl+Minus</kbd> |
@@ -656,7 +661,7 @@ Two keys with a space between them are pressed one after the other.
 | Go to the previous question | <kbd>⇧⌘J</kbd> | <kbd>Ctrl+Shift+J</kbd> |
 | Go to the next unanswered question | — | — |
 | Point at a part of the card | <kbd>⇧⌘A</kbd> | <kbd>Ctrl+Shift+A</kbd> |
-| Save the picture | <kbd>⌘S</kbd> | <kbd>Ctrl+S</kbd> |
+| Save what the viewer shows | <kbd>⌘S</kbd> | <kbd>Ctrl+S</kbd> |
 | Show or hide the card's thread | <kbd>⌘&#92;</kbd> | <kbd>Ctrl+&#92;</kbd> |
 | Go to the thread's new messages | — | — |
 | Play or pause the card's sound | — | — |
@@ -714,6 +719,7 @@ Two keys with a space between them are pressed one after the other.
 | Open Wrapped | — | — |
 | Recheck allowance | — | — |
 | Set an allowance reader | — | — |
+| Set a spending budget | — | — |
 | Check for new models | — | — |
 | Make everything larger | <kbd>⌘+</kbd>, <kbd>⌘=</kbd>, <kbd>⌃+</kbd>, <kbd>⌃=</kbd> | <kbd>Ctrl+Plus</kbd>, <kbd>Ctrl+=</kbd> |
 | Make everything smaller | <kbd>⌘-</kbd>, <kbd>⌃-</kbd> | <kbd>Ctrl+Minus</kbd> |
