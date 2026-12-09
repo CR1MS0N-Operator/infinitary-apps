@@ -11,6 +11,22 @@
   "crewPreviousProjects": "前のプロジェクト",
   "crewProgramsAndParts": "プログラムとそのパート",
   "crewProjectGroups": "プロジェクトのグループ",
+  "crewSpinNoteLowOutput": {
+    "plural": "streak",
+    "other": "出力の少ない繰り返しを検出する監視により安全な地点で一時停止しました：応答 {streak} 回が出力 {limit} トークン未満でした（最後の前進から {tokens} トークン）"
+  },
+  "crewSpinNoteNoMutationCalls": {
+    "plural": "calls",
+    "other": "進まないままの作業を検出する遮断器により安全な地点で一時停止しました：{calls} 回のツール呼び出しと {tokens} トークン（編集・書き込み・Gitコミット・進捗メモ・報告なし）"
+  },
+  "crewSpinNoteNoMutationTokens": {
+    "plural": "calls",
+    "other": "進まないままの作業を検出する遮断器により安全な地点で一時停止しました：{tokens} トークンと {calls} 回のツール呼び出し（編集・書き込み・Gitコミット・進捗メモ・報告なし）"
+  },
+  "crewSpinNoteRepeatedCommand": {
+    "plural": "streak",
+    "other": "同じコマンドの繰り返しを検出する監視により安全な地点で一時停止しました：{prefix} コマンドが {streak} 回連続しました（最後の前進から {tokens} トークン）"
+  },
   "crewStateIdle": "待機中",
   "crewStateWorking": "作業中",
   "crewSummaryAnotherTask": "別のタスク",

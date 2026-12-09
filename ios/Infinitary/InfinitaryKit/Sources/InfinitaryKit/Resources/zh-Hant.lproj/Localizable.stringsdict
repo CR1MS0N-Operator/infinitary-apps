@@ -759,6 +759,62 @@
       <string>%1$ld 行</string>
     </dict>
   </dict>
+  <key>crewSpinNoteLowOutput</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%2$#@streak@</string>
+    <key>streak</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>other</key>
+      <string>因輸出過少而由迴圈防護在安全位置暫停：連續 %2$ld 次回覆低於 %1$@ 個輸出 token（自上次推進以來 %3$@ token）</string>
+    </dict>
+  </dict>
+  <key>crewSpinNoteNoMutationCalls</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@calls@</string>
+    <key>calls</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>other</key>
+      <string>因沒有推進而由斷路器在安全位置暫停：%1$ld 次工具呼叫和 %2$@ token，期間沒有編輯、寫入、Git 提交、進度記錄或回報</string>
+    </dict>
+  </dict>
+  <key>crewSpinNoteNoMutationTokens</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@calls@</string>
+    <key>calls</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>other</key>
+      <string>因沒有推進而由斷路器在安全位置暫停：%2$@ token 和 %1$ld 次工具呼叫，期間沒有編輯、寫入、Git 提交、進度記錄或回報</string>
+    </dict>
+  </dict>
+  <key>crewSpinNoteRepeatedCommand</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%2$#@streak@</string>
+    <key>streak</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>other</key>
+      <string>因重複指令而由迴圈防護在安全位置暫停：連續 %2$ld 次 %1$@ 指令（自上次推進以來 %3$@ token）</string>
+    </dict>
+  </dict>
   <key>crewmateCut</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>

@@ -312,6 +312,20 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
       "each name and address is a process; the rest go unheard this look, and the next try looks again",
     ),
   },
+  "src/core/orchestrator/spinBreakers.ts": {
+    SPIN_NO_MUTATION_CALL_LIMIT: record(
+      "soft-pauses the crewmate turn at a safe point and wakes the first mate to steer, move to a stronger model, or park the task; steering or any forward artifact resets the window",
+    ),
+    SPIN_NO_MUTATION_TOKEN_LIMIT: record(
+      "soft-pauses the crewmate turn at a safe point and wakes the first mate to steer, move to a stronger model, or park the task; steering or any forward artifact resets the window",
+    ),
+    SPIN_LOOP_STREAK_LIMIT: record(
+      "soft-pauses the crewmate turn at a safe point and wakes the first mate to steer, move to a stronger model, or park the task; steering, higher output, or a different tool resets the streak",
+    ),
+    SPIN_LOW_OUTPUT_TOKEN_LIMIT: record(
+      "responses below 300 output tokens count toward the low-output loop guard; any response at or above 300 output tokens or any forward artifact resets the streak",
+    ),
+  },
   "src/core/devices/publishedBuilds.ts": {
     MAX_BYTES: physical("file deleted; said as a download that stopped, bound not named"),
   },

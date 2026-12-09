@@ -30,6 +30,7 @@ import type { RestartWatch } from "./restartWatch";
 import type { Reviews } from "./reviews";
 import type { RuleNotes } from "./ruleNotes";
 import type { SettleOwners } from "./settleOwners";
+import type { SpinBreakers } from "./spinBreakers";
 import type { CrewStarts } from "./starts";
 import type { TaskMoves } from "./taskMoves";
 import type { TaskPlacement } from "./taskPlacement";
@@ -88,6 +89,7 @@ export type CrewCore = {
   readonly restarts: RestartWatch;
   readonly reviews: Reviews;
   readonly settling: SettleOwners;
+  readonly spinBreakers: SpinBreakers;
   readonly updates: CrewUpdates;
 
   /** A rule's notes as a file, once the Scheduler is bound (docs/automation.md, "A rule's notes"). */

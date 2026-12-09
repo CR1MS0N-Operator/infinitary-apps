@@ -1518,6 +1518,10 @@ export class SessionHost {
 
   /** One thing the conversation did, numbered, kept until the home keeps it, and sent. */
   private record(held: Held, event: SessionEvent | PlacedEvent): void {
+    // An owner-only event is the host supervisor's to read here, and the home's
+    // event contract has no shape for it. Numbering one would leave a gap the
+    // home stops at, and the turn's end after it would never arrive.
+    if (!crossesToHome(event)) return;
     const seq = held.state.seq + 1;
     held.state = {
       ...held.state,
@@ -1677,4 +1681,17 @@ export class SessionHost {
 
 function messageOf(error: unknown): string {
   return error instanceof Error ? error.message : String(error);
+}
+
+/**
+ * Whether the home's event contract carries this event. The owner-only
+ * supervisor events have no placed shape, so they stay on the computer that
+ * ran the session rather than leaving a gap in the numbered stream.
+ */
+function crossesToHome(event: SessionEvent | PlacedEvent): boolean {
+  return (
+    event.type !== "tool_command_hint" &&
+    event.type !== "response_measured" &&
+    event.type !== "context_usage"
+  );
 }

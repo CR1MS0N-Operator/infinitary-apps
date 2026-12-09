@@ -1392,6 +1392,18 @@
     <string name="crewPreviousProjects">前のプロジェクト</string>
     <string name="crewProgramsAndParts">プログラムとそのパート</string>
     <string name="crewProjectGroups">プロジェクトのグループ</string>
+    <plurals name="crewSpinNoteLowOutput">
+        <item quantity="other">出力の少ない繰り返しを検出する監視により安全な地点で一時停止しました：応答 %2$s 回が出力 %1$s トークン未満でした（最後の前進から %3$s トークン）</item>
+    </plurals>
+    <plurals name="crewSpinNoteNoMutationCalls">
+        <item quantity="other">進まないままの作業を検出する遮断器により安全な地点で一時停止しました：%1$s 回のツール呼び出しと %2$s トークン（編集・書き込み・Gitコミット・進捗メモ・報告なし）</item>
+    </plurals>
+    <plurals name="crewSpinNoteNoMutationTokens">
+        <item quantity="other">進まないままの作業を検出する遮断器により安全な地点で一時停止しました：%2$s トークンと %1$s 回のツール呼び出し（編集・書き込み・Gitコミット・進捗メモ・報告なし）</item>
+    </plurals>
+    <plurals name="crewSpinNoteRepeatedCommand">
+        <item quantity="other">同じコマンドの繰り返しを検出する監視により安全な地点で一時停止しました：%1$s コマンドが %2$s 回連続しました（最後の前進から %3$s トークン）</item>
+    </plurals>
     <string name="crewStateIdle">待機中</string>
     <string name="crewStateWorking">作業中</string>
     <string name="crewSummaryAnotherTask">別のタスク</string>

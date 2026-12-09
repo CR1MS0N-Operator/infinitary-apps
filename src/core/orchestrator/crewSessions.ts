@@ -1453,6 +1453,7 @@ export class CrewSessions {
     if (this.core.tasks.get(task.id) !== task) return;
     // A finished task's background jobs die with it, quietly (R2).
     this.core.options.killJobs?.(task.id);
+    this.core.spinBreakers.clear(task.id);
     // This is a terminal close, not an idle boundary: closeRecord retires
     // its cards without presenting work the captain can no longer answer.
     // Rows the final turn consumed reached the transcript; they are not

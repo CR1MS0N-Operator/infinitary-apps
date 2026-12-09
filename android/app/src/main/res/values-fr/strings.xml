@@ -1500,6 +1500,26 @@
     <string name="crewPreviousProjects">Projets précédents</string>
     <string name="crewProgramsAndParts">Programmes et leurs parties</string>
     <string name="crewProjectGroups">Groupes de projets</string>
+    <plurals name="crewSpinNoteLowOutput">
+        <item quantity="one">mis en pause en douceur par le garde-fou des réponses trop courtes : %2$s réponse de moins de %1$s jetons de sortie (%3$s jetons depuis sa dernière avancée)</item>
+        <item quantity="other">mis en pause en douceur par le garde-fou des réponses trop courtes : %2$s réponses de moins de %1$s jetons de sortie (%3$s jetons depuis sa dernière avancée)</item>
+        <item quantity="many">mis en pause en douceur par le garde-fou des réponses trop courtes : %2$s réponses de moins de %1$s jetons de sortie (%3$s jetons depuis sa dernière avancée)</item>
+    </plurals>
+    <plurals name="crewSpinNoteNoMutationCalls">
+        <item quantity="one">mis en pause en douceur par le disjoncteur d’absence d’avancée : %1$s appel d’outil et %2$s jetons sans édition, écriture, commit git, note d’avancée ni rapport</item>
+        <item quantity="other">mis en pause en douceur par le disjoncteur d’absence d’avancée : %1$s appels d’outil et %2$s jetons sans édition, écriture, commit git, note d’avancée ni rapport</item>
+        <item quantity="many">mis en pause en douceur par le disjoncteur d’absence d’avancée : %1$s appels d’outil et %2$s jetons sans édition, écriture, commit git, note d’avancée ni rapport</item>
+    </plurals>
+    <plurals name="crewSpinNoteNoMutationTokens">
+        <item quantity="one">mis en pause en douceur par le disjoncteur d’absence d’avancée : %2$s jetons et %1$s appel d’outil sans édition, écriture, commit git, note d’avancée ni rapport</item>
+        <item quantity="other">mis en pause en douceur par le disjoncteur d’absence d’avancée : %2$s jetons et %1$s appels d’outil sans édition, écriture, commit git, note d’avancée ni rapport</item>
+        <item quantity="many">mis en pause en douceur par le disjoncteur d’absence d’avancée : %2$s jetons et %1$s appels d’outil sans édition, écriture, commit git, note d’avancée ni rapport</item>
+    </plurals>
+    <plurals name="crewSpinNoteRepeatedCommand">
+        <item quantity="one">mis en pause en douceur par le garde-fou des commandes répétées : %2$s commande %1$s d’affilée (%3$s jetons depuis sa dernière avancée)</item>
+        <item quantity="other">mis en pause en douceur par le garde-fou des commandes répétées : %2$s commandes %1$s d’affilée (%3$s jetons depuis sa dernière avancée)</item>
+        <item quantity="many">mis en pause en douceur par le garde-fou des commandes répétées : %2$s commandes %1$s d’affilée (%3$s jetons depuis sa dernière avancée)</item>
+    </plurals>
     <string name="crewStateIdle">Au repos</string>
     <string name="crewStateWorking">Au travail</string>
     <string name="crewSummaryAnotherTask">une autre tâche</string>

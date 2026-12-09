@@ -5,6 +5,8 @@ export type TurnPause = {
   row?: number;
   unstarted?: true;
   cost?: true;
+  /** Stopped at a safe point by a spin circuit breaker; waits for the first mate. */
+  spin?: true;
   /** The computer must be updated before it takes the turn (`waitForUpdateThere`). */
   behind?: true;
   /** The computer's update is a restart (`Computers.restartingOf`): its words say restarted. */

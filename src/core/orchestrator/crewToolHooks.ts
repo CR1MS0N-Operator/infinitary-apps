@@ -243,8 +243,12 @@ export class CrewToolHooks {
       ...(!reader && this.programs.servedTo(task.id)
         ? { onStartProgram: (input) => this.programs.start(task, input) }
         : {}),
-      onProgress: (text, plan) => this.core.reportIntake.noteProgress(task, text, plan),
+      onProgress: (text, plan) => {
+        this.core.spinBreakers.noteForwardProgress(task.id);
+        return this.core.reportIntake.noteProgress(task, text, plan);
+      },
       onReport: (text, summary, declared) => {
+        this.core.spinBreakers.noteForwardProgress(task.id);
         if (!reader) return this.core.turns.recordReportFromSession(task, text, summary, declared);
         const refused = readerReportRefusal(declared);
         if (refused) throw new Error(refused);
@@ -593,6 +597,17 @@ export class CrewToolHooks {
           this.core.turns.recordServedModel(task, event);
           return;
         }
+        if (event.type === "response_measured") {
+          this.core.spinBreakers.onResponse(task, event.output);
+          return;
+        }
+        if (event.type === "tool_command_hint") {
+          this.core.spinBreakers.noteCommandHint(task.id, event.callId, {
+            ...(event.gitCommit ? { gitCommit: event.gitCommit } : {}),
+            ...(event.shellPrefix ? { shellPrefix: event.shellPrefix } : {}),
+          });
+          return;
+        }
         if (event.type === "turn_closed") {
           // A turn's closing words, as its session read them, are its report
           // candidate (WI-1), and a turn that closed on none leaves none. Pi
@@ -889,6 +904,7 @@ export class CrewToolHooks {
         task.answeredAt = this.core.now();
         task.requestSince = undefined;
         task.openCalls.set(event.callId, { tool: event.toolName, since: this.core.now() });
+        this.core.spinBreakers.onToolStart(task, event.callId, event.toolName);
         break;
       }
       case "tool_end": {
@@ -988,7 +1004,9 @@ function isBroadcastEvent(event: SessionEvent): event is FmEvent {
     event.type !== "input_read" &&
     event.type !== "model_served" &&
     event.type !== "tool_observation" &&
-    event.type !== "context_usage"
+    event.type !== "context_usage" &&
+    event.type !== "tool_command_hint" &&
+    event.type !== "response_measured"
   );
 }
 

@@ -11,6 +11,22 @@
   "crewPreviousProjects": "上一组项目",
   "crewProgramsAndParts": "程序及其组成部分",
   "crewProjectGroups": "项目分组",
+  "crewSpinNoteLowOutput": {
+    "plural": "streak",
+    "other": "因输出过少而由循环保护在安全位置暂停：连续 {streak} 次回复低于 {limit} 个输出 token（自上次推进以来 {tokens} token）"
+  },
+  "crewSpinNoteNoMutationCalls": {
+    "plural": "calls",
+    "other": "因没有推进而由熔断器在安全位置暂停：{calls} 次工具调用和 {tokens} token，期间没有编辑、写入、Git 提交、进度记录或汇报"
+  },
+  "crewSpinNoteNoMutationTokens": {
+    "plural": "calls",
+    "other": "因没有推进而由熔断器在安全位置暂停：{tokens} token 和 {calls} 次工具调用，期间没有编辑、写入、Git 提交、进度记录或汇报"
+  },
+  "crewSpinNoteRepeatedCommand": {
+    "plural": "streak",
+    "other": "因重复命令而由循环保护在安全位置暂停：连续 {streak} 次 {prefix} 命令（自上次推进以来 {tokens} token）"
+  },
   "crewStateIdle": "空闲",
   "crewStateWorking": "工作中",
   "crewSummaryAnotherTask": "另一个任务",

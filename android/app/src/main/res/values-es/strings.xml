@@ -1500,6 +1500,26 @@
     <string name="crewPreviousProjects">Proyectos anteriores</string>
     <string name="crewProgramsAndParts">Programas y sus partes</string>
     <string name="crewProjectGroups">Grupos de proyectos</string>
+    <plurals name="crewSpinNoteLowOutput">
+        <item quantity="one">pausado en un punto seguro por el protector de bucles de poca salida: %2$s respuesta con menos de %1$s tokens de salida (%3$s tokens desde su último avance)</item>
+        <item quantity="other">pausado en un punto seguro por el protector de bucles de poca salida: %2$s respuestas con menos de %1$s tokens de salida (%3$s tokens desde su último avance)</item>
+        <item quantity="many">pausado en un punto seguro por el protector de bucles de poca salida: %2$s respuestas con menos de %1$s tokens de salida (%3$s tokens desde su último avance)</item>
+    </plurals>
+    <plurals name="crewSpinNoteNoMutationCalls">
+        <item quantity="one">pausado en un punto seguro por el interruptor de falta de avance: %1$s llamada a herramientas y %2$s tokens sin editar, escribir, hacer commit, anotar el progreso ni informar</item>
+        <item quantity="other">pausado en un punto seguro por el interruptor de falta de avance: %1$s llamadas a herramientas y %2$s tokens sin editar, escribir, hacer commit, anotar el progreso ni informar</item>
+        <item quantity="many">pausado en un punto seguro por el interruptor de falta de avance: %1$s llamadas a herramientas y %2$s tokens sin editar, escribir, hacer commit, anotar el progreso ni informar</item>
+    </plurals>
+    <plurals name="crewSpinNoteNoMutationTokens">
+        <item quantity="one">pausado en un punto seguro por el interruptor de falta de avance: %2$s tokens y %1$s llamada a herramientas sin editar, escribir, hacer commit, anotar el progreso ni informar</item>
+        <item quantity="other">pausado en un punto seguro por el interruptor de falta de avance: %2$s tokens y %1$s llamadas a herramientas sin editar, escribir, hacer commit, anotar el progreso ni informar</item>
+        <item quantity="many">pausado en un punto seguro por el interruptor de falta de avance: %2$s tokens y %1$s llamadas a herramientas sin editar, escribir, hacer commit, anotar el progreso ni informar</item>
+    </plurals>
+    <plurals name="crewSpinNoteRepeatedCommand">
+        <item quantity="one">pausado en un punto seguro por el protector de comandos repetidos: %2$s comando %1$s seguido (%3$s tokens desde su último avance)</item>
+        <item quantity="other">pausado en un punto seguro por el protector de comandos repetidos: %2$s comandos %1$s seguidos (%3$s tokens desde su último avance)</item>
+        <item quantity="many">pausado en un punto seguro por el protector de comandos repetidos: %2$s comandos %1$s seguidos (%3$s tokens desde su último avance)</item>
+    </plurals>
     <string name="crewStateIdle">En reposo</string>
     <string name="crewStateWorking">Trabajando</string>
     <string name="crewSummaryAnotherTask">otra tarea</string>

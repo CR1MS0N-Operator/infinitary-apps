@@ -1,7 +1,12 @@
 import { type ClaudeSignal, type CutOff, classifyClaudeSignal } from "@shared/authFailure";
 import type { FmEvent, FmModelUsage, FmUsage } from "@shared/events";
 import { boundsNothing } from "@shared/quotaSignals";
-import type { ClientBackgroundTask } from "../session/session";
+import type { ClientBackgroundTask, SessionEvent } from "../session/session";
+import {
+  classifyShellCommand,
+  extractShellCommand,
+  isShellToolName,
+} from "../session/shellCommandHint";
 
 /**
  * Normalizes Claude's session messages into the FmEvent union, the same job
@@ -130,6 +135,10 @@ export type ClaudeModelFallback = {
 
 export type ClaudeNormalizeResult = {
   events: FmEvent[];
+  /** Owner-only shell-command hints extracted beside tool_start, never broadcast over IPC. */
+  commandHints?: Extract<SessionEvent, { type: "tool_command_hint" }>[];
+  /** The assistant reply's own output tokens, the low-output guard's one reading. */
+  response?: Extract<SessionEvent, { type: "response_measured" }>;
   backgroundJobs?: number;
   /**
    * With `backgroundJobs`, the client's background tasks that end with it
@@ -222,7 +231,17 @@ export function fmEventsFromClaudeMessage(
       }
       const refusal = mainThread ? modelRefusalOf(message.message) : undefined;
       if (refusal) state.turnRefusal = refusal;
-      return { events: toolStartEvents(message.message, taskId, state) };
+      const started = toolStartEvents(message.message, taskId, state);
+      const response = responseMeasured(
+        isRecord(message.message) ? message.message : {},
+        mainThread,
+        typeof message.error === "string" ? message.error : undefined,
+      );
+      return {
+        events: started.events,
+        ...(response ? { response } : {}),
+        ...(started.commandHints.length > 0 ? { commandHints: started.commandHints } : {}),
+      };
     }
     case "user":
       return { events: toolEndEvents(message.message, taskId, state) };
@@ -252,6 +271,24 @@ export function fmEventsFromClaudeMessage(
     default:
       return EMPTY;
   }
+}
+
+/**
+ * One assistant message is one response, for the low-output guard. Only the
+ * turn's own message counts: a subagent's belongs to its work, and an API
+ * error message measured no reply.
+ */
+function responseMeasured(
+  payload: Record<string, unknown>,
+  mainThread: boolean,
+  error: string | undefined,
+): Extract<SessionEvent, { type: "response_measured" }> | undefined {
+  if (!mainThread || error !== undefined) return undefined;
+  const usage = payload.usage;
+  if (!usage || typeof usage !== "object") return undefined;
+  const output = (usage as Record<string, unknown>).output_tokens;
+  if (typeof output !== "number" || !Number.isFinite(output) || output < 0) return undefined;
+  return { type: "response_measured", output };
 }
 
 /** The host's words for a failed turn the session gave no words of its own. */
@@ -334,17 +371,26 @@ function toolStartEvents(
   message: unknown,
   taskId: string,
   state: ClaudeNormalizerState,
-): FmEvent[] {
+): {
+  events: FmEvent[];
+  commandHints: Extract<SessionEvent, { type: "tool_command_hint" }>[];
+} {
   const events: FmEvent[] = [];
+  const commandHints: Extract<SessionEvent, { type: "tool_command_hint" }>[] = [];
   for (const block of contentBlocks(message)) {
     if (block.type !== "tool_use") continue;
     const callId = typeof block.id === "string" ? block.id : undefined;
     const toolName = typeof block.name === "string" ? block.name : undefined;
     if (!callId || !toolName) continue;
     state.toolNames.set(callId, toolName);
+    if (isShellToolName(toolName)) {
+      const command = extractShellCommand(block.input);
+      const hint = command ? classifyShellCommand(command) : undefined;
+      if (hint) commandHints.push({ type: "tool_command_hint", callId, toolName, ...hint });
+    }
     events.push({ type: "tool_start", taskId, callId, toolName });
   }
-  return events;
+  return { events, commandHints };
 }
 
 /** Tool results come back as user-role blocks answering each tool_use. */

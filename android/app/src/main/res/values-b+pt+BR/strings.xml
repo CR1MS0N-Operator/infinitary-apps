@@ -1500,6 +1500,26 @@
     <string name="crewPreviousProjects">Projetos anteriores</string>
     <string name="crewProgramsAndParts">Programas e suas partes</string>
     <string name="crewProjectGroups">Grupos de projetos</string>
+    <plurals name="crewSpinNoteLowOutput">
+        <item quantity="one">pausado em um ponto seguro pelo protetor de laços de poca saída: %2$s resposta com menos de %1$s tokens de saída (%3$s tokens desde o último avanço)</item>
+        <item quantity="other">pausado em um ponto seguro pelo protetor de laços de poca saída: %2$s respostas com menos de %1$s tokens de saída (%3$s tokens desde o último avanço)</item>
+        <item quantity="many">pausado em um ponto seguro pelo protetor de laços de poca saída: %2$s respostas com menos de %1$s tokens de saída (%3$s tokens desde o último avanço)</item>
+    </plurals>
+    <plurals name="crewSpinNoteNoMutationCalls">
+        <item quantity="one">pausado em um ponto seguro pelo disjuntor de falta de avanço: %1$s chamada de ferramenta e %2$s tokens sem editar, escrever, fazer commit, anotar o progresso ou relatar</item>
+        <item quantity="other">pausado em um ponto seguro pelo disjuntor de falta de avanço: %1$s chamadas de ferramenta e %2$s tokens sem editar, escrever, fazer commit, anotar o progresso ou relatar</item>
+        <item quantity="many">pausado em um ponto seguro pelo disjuntor de falta de avanço: %1$s chamadas de ferramenta e %2$s tokens sem editar, escrever, fazer commit, anotar o progresso ou relatar</item>
+    </plurals>
+    <plurals name="crewSpinNoteNoMutationTokens">
+        <item quantity="one">pausado em um ponto seguro pelo disjuntor de falta de avanço: %2$s tokens e %1$s chamada de ferramenta sem editar, escrever, fazer commit, anotar o progresso ou relatar</item>
+        <item quantity="other">pausado em um ponto seguro pelo disjuntor de falta de avanço: %2$s tokens e %1$s chamadas de ferramenta sem editar, escrever, fazer commit, anotar o progresso ou relatar</item>
+        <item quantity="many">pausado em um ponto seguro pelo disjuntor de falta de avanço: %2$s tokens e %1$s chamadas de ferramenta sem editar, escrever, fazer commit, anotar o progresso ou relatar</item>
+    </plurals>
+    <plurals name="crewSpinNoteRepeatedCommand">
+        <item quantity="one">pausado em um ponto seguro pelo protetor de comandos repetidos: %2$s comando %1$s seguido (%3$s tokens desde o último avanço)</item>
+        <item quantity="other">pausado em um ponto seguro pelo protetor de comandos repetidos: %2$s comandos %1$s seguidos (%3$s tokens desde o último avanço)</item>
+        <item quantity="many">pausado em um ponto seguro pelo protetor de comandos repetidos: %2$s comandos %1$s seguidos (%3$s tokens desde o último avanço)</item>
+    </plurals>
     <string name="crewStateIdle">Ocioso</string>
     <string name="crewStateWorking">Trabalhando</string>
     <string name="crewSummaryAnotherTask">outra tarefa</string>

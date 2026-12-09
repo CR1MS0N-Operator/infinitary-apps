@@ -1392,6 +1392,18 @@
     <string name="crewPreviousProjects">이전 프로젝트</string>
     <string name="crewProgramsAndParts">프로그램과 그 부분</string>
     <string name="crewProjectGroups">프로젝트 그룹</string>
+    <plurals name="crewSpinNoteLowOutput">
+        <item quantity="other">출력이 적은 반복 감시로 안전한 지점에서 일시 중지했습니다: 응답 %2$s회가 출력 토큰 %1$s개 미만이었습니다(마지막 진전 이후 토큰 %3$s)</item>
+    </plurals>
+    <plurals name="crewSpinNoteNoMutationCalls">
+        <item quantity="other">진행 없는 작업 차단기로 안전한 지점에서 일시 중지했습니다: 도구 호출 %1$s회, 토큰 %2$s(편집, 쓰기, Git 커밋, 진행 메모, 보고 없음)</item>
+    </plurals>
+    <plurals name="crewSpinNoteNoMutationTokens">
+        <item quantity="other">진행 없는 작업 차단기로 안전한 지점에서 일시 중지했습니다: 토큰 %2$s, 도구 호출 %1$s회(편집, 쓰기, Git 커밋, 진행 메모, 보고 없음)</item>
+    </plurals>
+    <plurals name="crewSpinNoteRepeatedCommand">
+        <item quantity="other">같은 명령 반복 감시로 안전한 지점에서 일시 중지했습니다: %1$s 명령이 %2$s회 연속했습니다(마지막 진전 이후 토큰 %3$s)</item>
+    </plurals>
     <string name="crewStateIdle">대기</string>
     <string name="crewStateWorking">작업 중</string>
     <string name="crewSummaryAnotherTask">다른 작업</string>

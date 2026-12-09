@@ -1281,6 +1281,10 @@ crewPreviousComputers
 crewPreviousProjects		
 crewProgramsAndParts		
 crewProjectGroups		
+crewSpinNoteLowOutput	limit,streak,tokens	streak
+crewSpinNoteNoMutationCalls	calls,tokens	calls
+crewSpinNoteNoMutationTokens	calls,tokens	calls
+crewSpinNoteRepeatedCommand	prefix,streak,tokens	streak
 crewStateIdle		
 crewStateWorking		
 crewSummaryAnotherTask		

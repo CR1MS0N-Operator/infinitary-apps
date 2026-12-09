@@ -759,6 +759,62 @@
       <string>%1$ld줄</string>
     </dict>
   </dict>
+  <key>crewSpinNoteLowOutput</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%2$#@streak@</string>
+    <key>streak</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>other</key>
+      <string>출력이 적은 반복 감시로 안전한 지점에서 일시 중지했습니다: 응답 %2$ld회가 출력 토큰 %1$@개 미만이었습니다(마지막 진전 이후 토큰 %3$@)</string>
+    </dict>
+  </dict>
+  <key>crewSpinNoteNoMutationCalls</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@calls@</string>
+    <key>calls</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>other</key>
+      <string>진행 없는 작업 차단기로 안전한 지점에서 일시 중지했습니다: 도구 호출 %1$ld회, 토큰 %2$@(편집, 쓰기, Git 커밋, 진행 메모, 보고 없음)</string>
+    </dict>
+  </dict>
+  <key>crewSpinNoteNoMutationTokens</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@calls@</string>
+    <key>calls</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>other</key>
+      <string>진행 없는 작업 차단기로 안전한 지점에서 일시 중지했습니다: 토큰 %2$@, 도구 호출 %1$ld회(편집, 쓰기, Git 커밋, 진행 메모, 보고 없음)</string>
+    </dict>
+  </dict>
+  <key>crewSpinNoteRepeatedCommand</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%2$#@streak@</string>
+    <key>streak</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>other</key>
+      <string>같은 명령 반복 감시로 안전한 지점에서 일시 중지했습니다: %1$@ 명령이 %2$ld회 연속했습니다(마지막 진전 이후 토큰 %3$@)</string>
+    </dict>
+  </dict>
   <key>crewmateCut</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>

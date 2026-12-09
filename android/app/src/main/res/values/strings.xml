@@ -1446,6 +1446,22 @@
     <string name="crewPreviousProjects">Previous projects</string>
     <string name="crewProgramsAndParts">Programs and their parts</string>
     <string name="crewProjectGroups">Project groups</string>
+    <plurals name="crewSpinNoteLowOutput">
+        <item quantity="one">soft-paused at a safe point by the low-output loop guard: %2$s response under %1$s output tokens (%3$s tokens since its last forward step)</item>
+        <item quantity="other">soft-paused at a safe point by the low-output loop guard: %2$s responses under %1$s output tokens (%3$s tokens since its last forward step)</item>
+    </plurals>
+    <plurals name="crewSpinNoteNoMutationCalls">
+        <item quantity="one">soft-paused at a safe point by the no-progress circuit breaker: %1$s tool call and %2$s tokens without an edit, write, git commit, progress note, or report</item>
+        <item quantity="other">soft-paused at a safe point by the no-progress circuit breaker: %1$s tool calls and %2$s tokens without an edit, write, git commit, progress note, or report</item>
+    </plurals>
+    <plurals name="crewSpinNoteNoMutationTokens">
+        <item quantity="one">soft-paused at a safe point by the no-progress circuit breaker: %2$s tokens and %1$s tool call without an edit, write, git commit, progress note, or report</item>
+        <item quantity="other">soft-paused at a safe point by the no-progress circuit breaker: %2$s tokens and %1$s tool calls without an edit, write, git commit, progress note, or report</item>
+    </plurals>
+    <plurals name="crewSpinNoteRepeatedCommand">
+        <item quantity="one">soft-paused at a safe point by the repeated-command loop guard: %2$s %1$s command in a row (%3$s tokens since its last forward step)</item>
+        <item quantity="other">soft-paused at a safe point by the repeated-command loop guard: %2$s %1$s commands in a row (%3$s tokens since its last forward step)</item>
+    </plurals>
     <string name="crewStateIdle">Idle</string>
     <string name="crewStateWorking">Working</string>
     <string name="crewSummaryAnotherTask">another task</string>

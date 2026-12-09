@@ -1392,6 +1392,18 @@
     <string name="crewPreviousProjects">Các dự án trước</string>
     <string name="crewProgramsAndParts">Các chương trình và các phần của chúng</string>
     <string name="crewProjectGroups">Các nhóm dự án</string>
+    <plurals name="crewSpinNoteLowOutput">
+        <item quantity="other">tạm dừng an toàn bởi bộ chặn vòng lặp ít đầu ra: %2$s phản hồi dưới %1$s token đầu ra (%3$s token kể từ bước tiến gần nhất)</item>
+    </plurals>
+    <plurals name="crewSpinNoteNoMutationCalls">
+        <item quantity="other">tạm dừng an toàn bởi cầu dao chống đứng yên: %1$s lần gọi công cụ và %2$s token mà không sửa, ghi, commit git, ghi chú tiến độ hay báo cáo</item>
+    </plurals>
+    <plurals name="crewSpinNoteNoMutationTokens">
+        <item quantity="other">tạm dừng an toàn bởi cầu dao chống đứng yên: %2$s token và %1$s lần gọi công cụ mà không sửa, ghi, commit git, ghi chú tiến độ hay báo cáo</item>
+    </plurals>
+    <plurals name="crewSpinNoteRepeatedCommand">
+        <item quantity="other">tạm dừng an toàn bởi bộ chặn lệnh lặp lại: %2$s lệnh %1$s liên tiếp (%3$s token kể từ bước tiến gần nhất)</item>
+    </plurals>
     <string name="crewStateIdle">Đang nghỉ</string>
     <string name="crewStateWorking">Đang làm</string>
     <string name="crewSummaryAnotherTask">một tác vụ khác</string>

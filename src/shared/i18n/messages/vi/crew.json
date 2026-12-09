@@ -11,6 +11,22 @@
   "crewPreviousProjects": "Các dự án trước",
   "crewProgramsAndParts": "Các chương trình và các phần của chúng",
   "crewProjectGroups": "Các nhóm dự án",
+  "crewSpinNoteLowOutput": {
+    "plural": "streak",
+    "other": "tạm dừng an toàn bởi bộ chặn vòng lặp ít đầu ra: {streak} phản hồi dưới {limit} token đầu ra ({tokens} token kể từ bước tiến gần nhất)"
+  },
+  "crewSpinNoteNoMutationCalls": {
+    "plural": "calls",
+    "other": "tạm dừng an toàn bởi cầu dao chống đứng yên: {calls} lần gọi công cụ và {tokens} token mà không sửa, ghi, commit git, ghi chú tiến độ hay báo cáo"
+  },
+  "crewSpinNoteNoMutationTokens": {
+    "plural": "calls",
+    "other": "tạm dừng an toàn bởi cầu dao chống đứng yên: {tokens} token và {calls} lần gọi công cụ mà không sửa, ghi, commit git, ghi chú tiến độ hay báo cáo"
+  },
+  "crewSpinNoteRepeatedCommand": {
+    "plural": "streak",
+    "other": "tạm dừng an toàn bởi bộ chặn lệnh lặp lại: {streak} lệnh {prefix} liên tiếp ({tokens} token kể từ bước tiến gần nhất)"
+  },
   "crewStateIdle": "Đang nghỉ",
   "crewStateWorking": "Đang làm",
   "crewSummaryAnotherTask": "một tác vụ khác",

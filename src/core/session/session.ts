@@ -8,6 +8,7 @@ import type { RunbookSkillFiles } from "../../shared/runbooks";
 import type { ServedInstructions, ServedState } from "../orchestrator/seat";
 import type { ModelRuntime } from "../pi/types";
 import { admissionRefusal, type ControlNeeds } from "./roles";
+import type { PollingShellPrefix } from "./shellCommandHint";
 import type { BoundTool, CrewmateToolDelegate } from "./tools";
 
 /**
@@ -406,7 +407,27 @@ export type SessionEvent =
    * The backend reported the conversation's current context size in tokens
    * (Antigravity's `usage_update`). Owner-only, never broadcast.
    */
-  | { type: "context_usage"; tokens: number };
+  | { type: "context_usage"; tokens: number }
+  /**
+   * Closed typed shell-command hint emitted beside `tool_start` so the host
+   * supervisor's spin circuit breakers can detect `git commit` and repeated
+   * polling prefixes (`sleep`, `tail`, `ps`) without broadcasting command text.
+   */
+  | {
+      type: "tool_command_hint";
+      callId: string;
+      toolName: string;
+      gitCommit?: true;
+      shellPrefix?: PollingShellPrefix;
+    }
+  /**
+   * One model response's own output tokens, owner-only: the host
+   * supervisor's low-output guard counts responses, so a backend that
+   * measures each reply states it here (Pi each message, Antigravity each
+   * answered prompt, Claude each assistant message that states its usage).
+   * A failed attempt's usage is not a response and is never sent.
+   */
+  | { type: "response_measured"; output: number };
 
 /** A live session. Every member is required, so an owner never asks what a session can do. */
 export type ModelSession = {

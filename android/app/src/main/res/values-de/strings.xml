@@ -1446,6 +1446,22 @@
     <string name="crewPreviousProjects">Vorherige Projekte</string>
     <string name="crewProgramsAndParts">Programme und ihre Teile</string>
     <string name="crewProjectGroups">Projektgruppen</string>
+    <plurals name="crewSpinNoteLowOutput">
+        <item quantity="one">vom Schleifenwächter für wenig Ausgabe sanft pausiert: %2$s Antwort mit unter %1$s Ausgabe-Tokens (%3$s Tokens seit dem letzten Fortschritt)</item>
+        <item quantity="other">vom Schleifenwächter für wenig Ausgabe sanft pausiert: %2$s Antworten mit unter %1$s Ausgabe-Tokens (%3$s Tokens seit dem letzten Fortschritt)</item>
+    </plurals>
+    <plurals name="crewSpinNoteNoMutationCalls">
+        <item quantity="one">von der Schutzsperre gegen Stillstand sanft pausiert: %1$s Tool-Aufruf und %2$s Tokens ohne Bearbeitung, Schreiben, Git-Commit, Fortschrittsnotiz oder Bericht</item>
+        <item quantity="other">von der Schutzsperre gegen Stillstand sanft pausiert: %1$s Tool-Aufrufe und %2$s Tokens ohne Bearbeitung, Schreiben, Git-Commit, Fortschrittsnotiz oder Bericht</item>
+    </plurals>
+    <plurals name="crewSpinNoteNoMutationTokens">
+        <item quantity="one">von der Schutzsperre gegen Stillstand sanft pausiert: %2$s Tokens und %1$s Tool-Aufruf ohne Bearbeitung, Schreiben, Git-Commit, Fortschrittsnotiz oder Bericht</item>
+        <item quantity="other">von der Schutzsperre gegen Stillstand sanft pausiert: %2$s Tokens und %1$s Tool-Aufrufe ohne Bearbeitung, Schreiben, Git-Commit, Fortschrittsnotiz oder Bericht</item>
+    </plurals>
+    <plurals name="crewSpinNoteRepeatedCommand">
+        <item quantity="one">vom Schleifenwächter gegen Wiederholungen sanft pausiert: %2$s %1$s-Befehl in Folge (%3$s Tokens seit dem letzten Fortschritt)</item>
+        <item quantity="other">vom Schleifenwächter gegen Wiederholungen sanft pausiert: %2$s %1$s-Befehle in Folge (%3$s Tokens seit dem letzten Fortschritt)</item>
+    </plurals>
     <string name="crewStateIdle">Frei</string>
     <string name="crewStateWorking">Arbeitet</string>
     <string name="crewSummaryAnotherTask">eine andere Aufgabe</string>

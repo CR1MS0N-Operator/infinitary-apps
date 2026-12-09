@@ -72,6 +72,7 @@ import { ownMergeThread, reworkHold } from "./reworkHold";
 import { RuleNotes, type RuleNotesRules } from "./ruleNotes";
 import { type MergeBehind, SettleFacts } from "./settleCardFacts";
 import { createSettleOwners, type SettleOwners } from "./settleOwners";
+import { SpinBreakers } from "./spinBreakers";
 import { CrewStarts } from "./starts";
 import { eventWatchGoneWake } from "./startWakes";
 import { StoryNoteReads } from "./storyNoteReads";
@@ -138,6 +139,8 @@ export class CrewSupervisor {
   readonly updates: CrewUpdates;
   /** Each task's cost limit: the hold a task past it meets, and the captain's answer. */
   readonly costLimits: CostLimits;
+  /** Active zero-progress spin circuit breakers: no-mutation and low-output/repeated-tool loop guards. */
+  readonly spinBreakers: SpinBreakers;
   /** The crew a restart or an update cut, watched until each carries on or stops. */
   private readonly restarts: RestartWatch;
   /** A crewmate's own cards: its emit_card, the completion card the host finishes, and its refusals. */
@@ -320,6 +323,9 @@ export class CrewSupervisor {
       get costLimits() {
         return supervisor.costLimits;
       },
+      get spinBreakers() {
+        return supervisor.spinBreakers;
+      },
       ruleNotes: () => this.ruleNotes,
       bypassesSupervision: (taskId) => this.bypassesSupervision(taskId),
       closeCard: (cardId, actor, reason) => this.closeCard(cardId, actor, reason),
@@ -357,6 +363,29 @@ export class CrewSupervisor {
       sweepTaskLane: (taskId, at) => this.watch.sweepTaskLane(taskId, at),
       sweepGates: (at) => this.watch.sweepGates(at),
       moveToBacklog: (taskId, source) => this.hostOps.moveToBacklog(taskId, source),
+    });
+    this.spinBreakers = new SpinBreakers(options, {
+      now: this.now,
+      bypassesSupervision: (taskId) => this.bypassesSupervision(taskId),
+      wakeFirstmate: (task, trigger, at) => {
+        this.routeCrewEvent(
+          task.id,
+          {
+            once: `spin-paused:${task.id}:${trigger.reason}:${at}`,
+            facts: {
+              kind: "spin-paused",
+              task: { id: task.id, title: task.title },
+              crewmate: task.crewmate,
+              reason: trigger.reason,
+              calls: trigger.calls,
+              tokens: trigger.tokens,
+              ...(trigger.streak !== undefined ? { streak: trigger.streak } : {}),
+              ...(trigger.prefix !== undefined ? { prefix: trigger.prefix } : {}),
+            },
+          },
+          "agent",
+        );
+      },
     });
     this.updates = new CrewUpdates(options, {
       now: this.now,

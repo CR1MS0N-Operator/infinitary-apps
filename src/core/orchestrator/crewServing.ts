@@ -190,8 +190,11 @@ export class CrewServing {
       ...(wokenBy !== undefined ? { wokenBy } : {}),
       ...(observed ? { observed } : {}),
     });
-    // Each recorded response is where a task meets its cost limit.
-    if (!observed) this.core.costLimits.recorded(task.id);
+    // Each recorded response is where a task meets its cost limit and spin breakers.
+    if (!observed) {
+      this.core.costLimits.recorded(task.id);
+      this.core.spinBreakers.onUsage(task, usage);
+    }
   }
 
   /**

@@ -867,6 +867,70 @@
       <string>%1$ld lines</string>
     </dict>
   </dict>
+  <key>crewSpinNoteLowOutput</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%2$#@streak@</string>
+    <key>streak</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>soft-paused at a safe point by the low-output loop guard: %2$ld response under %1$@ output tokens (%3$@ tokens since its last forward step)</string>
+      <key>other</key>
+      <string>soft-paused at a safe point by the low-output loop guard: %2$ld responses under %1$@ output tokens (%3$@ tokens since its last forward step)</string>
+    </dict>
+  </dict>
+  <key>crewSpinNoteNoMutationCalls</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@calls@</string>
+    <key>calls</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>soft-paused at a safe point by the no-progress circuit breaker: %1$ld tool call and %2$@ tokens without an edit, write, git commit, progress note, or report</string>
+      <key>other</key>
+      <string>soft-paused at a safe point by the no-progress circuit breaker: %1$ld tool calls and %2$@ tokens without an edit, write, git commit, progress note, or report</string>
+    </dict>
+  </dict>
+  <key>crewSpinNoteNoMutationTokens</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@calls@</string>
+    <key>calls</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>soft-paused at a safe point by the no-progress circuit breaker: %2$@ tokens and %1$ld tool call without an edit, write, git commit, progress note, or report</string>
+      <key>other</key>
+      <string>soft-paused at a safe point by the no-progress circuit breaker: %2$@ tokens and %1$ld tool calls without an edit, write, git commit, progress note, or report</string>
+    </dict>
+  </dict>
+  <key>crewSpinNoteRepeatedCommand</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%2$#@streak@</string>
+    <key>streak</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>soft-paused at a safe point by the repeated-command loop guard: %2$ld %1$@ command in a row (%3$@ tokens since its last forward step)</string>
+      <key>other</key>
+      <string>soft-paused at a safe point by the repeated-command loop guard: %2$ld %1$@ commands in a row (%3$@ tokens since its last forward step)</string>
+    </dict>
+  </dict>
   <key>crewmateCut</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>

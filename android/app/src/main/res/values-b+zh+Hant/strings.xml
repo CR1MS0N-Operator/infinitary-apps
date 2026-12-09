@@ -1392,6 +1392,18 @@
     <string name="crewPreviousProjects">上一組專案</string>
     <string name="crewProgramsAndParts">程序及其部分</string>
     <string name="crewProjectGroups">專案分組</string>
+    <plurals name="crewSpinNoteLowOutput">
+        <item quantity="other">因輸出過少而由迴圈防護在安全位置暫停：連續 %2$s 次回覆低於 %1$s 個輸出 token（自上次推進以來 %3$s token）</item>
+    </plurals>
+    <plurals name="crewSpinNoteNoMutationCalls">
+        <item quantity="other">因沒有推進而由斷路器在安全位置暫停：%1$s 次工具呼叫和 %2$s token，期間沒有編輯、寫入、Git 提交、進度記錄或回報</item>
+    </plurals>
+    <plurals name="crewSpinNoteNoMutationTokens">
+        <item quantity="other">因沒有推進而由斷路器在安全位置暫停：%2$s token 和 %1$s 次工具呼叫，期間沒有編輯、寫入、Git 提交、進度記錄或回報</item>
+    </plurals>
+    <plurals name="crewSpinNoteRepeatedCommand">
+        <item quantity="other">因重複指令而由迴圈防護在安全位置暫停：連續 %2$s 次 %1$s 指令（自上次推進以來 %3$s token）</item>
+    </plurals>
     <string name="crewStateIdle">閒置</string>
     <string name="crewStateWorking">工作中</string>
     <string name="crewSummaryAnotherTask">另一項任務</string>
