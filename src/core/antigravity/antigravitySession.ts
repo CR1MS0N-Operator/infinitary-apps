@@ -1133,7 +1133,12 @@ export class AntigravitySession implements ModelSession {
       this.noteModel(update);
       return;
     }
-    if (update.sessionUpdate === "usage_update") this.live.reportsContext = true;
+    if (update.sessionUpdate === "usage_update") {
+      this.live.reportsContext = true;
+      if (typeof update.used === "number" && Number.isFinite(update.used) && update.used >= 0) {
+        this.emit({ type: "context_usage", tokens: update.used });
+      }
+    }
     if (turn.kind !== "running" || !this.record) return;
     const taskId = this.spec.owner;
     // One request's calls can come one by one, each answered before the next

@@ -382,7 +382,12 @@ export type SessionEvent =
       type: "model_served";
       model: { provider: string; id: string };
       fallback?: { from: { provider: string; id: string }; category?: string };
-    };
+    }
+  /**
+   * The backend reported the conversation's current context size in tokens
+   * (Antigravity's `usage_update`). Owner-only, never broadcast.
+   */
+  | { type: "context_usage"; tokens: number };
 
 /** A live session. Every member is required, so an owner never asks what a session can do. */
 export type ModelSession = {

@@ -867,6 +867,28 @@ const CASES: WordsCases<FirstmateNoticeWakeKind> = {
       words:
         '[fm-op] Your instructions changed, so you now answer in a new conversation on Claude (claude-opus-5-5). Your conversation before the change does not carry over to this one: the context block is the host\'s truth about the crew, tasks and cards. Your last 2 turns before the change, as the host recorded them, oldest first:\n- the captain spoke; you used no tool\n- operational updates; you used tasks, steer_crewmate; you said "Steered INF-2696."; the turn failed',
     },
+    {
+      name: "auto-rotated after a long session with one turn unseen",
+      wake: {
+        facts: {
+          kind: "seat-moved",
+          from: { provider: "Claude", model: "claude-opus-5-5" },
+          to: { provider: "Claude", model: "claude-opus-5-5" },
+          reason: "rotated",
+          carried: false,
+          recent: [
+            {
+              trigger: "captain",
+              asked: "Check the open tasks",
+              tools: ["tasks"],
+              said: "Listed open tasks.",
+            },
+          ],
+        },
+      },
+      words:
+        '[fm-op] Your conversation started fresh on Claude (claude-opus-5-5) after a long session. Your conversation before the rotation does not carry over to this one: the context block is the host\'s truth about the crew, tasks and cards. Your last turn before the rotation, as the host recorded it:\n- the captain said "Check the open tasks"; you used tasks; you said "Listed open tasks."',
+    },
   ],
   "directions-to-confirm": [
     {

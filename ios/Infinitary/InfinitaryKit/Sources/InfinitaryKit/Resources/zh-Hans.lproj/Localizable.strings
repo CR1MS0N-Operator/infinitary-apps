@@ -1596,6 +1596,7 @@
 "feedFirstMateProblem" = "大副 · 问题：%1$@";
 "feedFirstMateSaid" = "大副：%1$@";
 "feedFirstMateSet" = "大副 · %1$@";
+"feedFirstmateFreshConversation" = "你的大副带着近期上下文开始了新对话。";
 "feedFirstmateStepFiled" = "%1$@ 合并时，按其合并卡片所列，记为大副的任务";
 "feedFirstmateStepFiledWhy" = "%1$@ 合并时，按其合并卡片所列，记为大副的任务：%2$@";
 "feedHandedToFirstmate" = "已交给大副，由大副用自己的工具完成";

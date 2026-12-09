@@ -968,7 +968,8 @@ function isBroadcastEvent(event: SessionEvent): event is FmEvent {
     event.type !== "continuation_ended" &&
     event.type !== "input_read" &&
     event.type !== "model_served" &&
-    event.type !== "tool_observation"
+    event.type !== "tool_observation" &&
+    event.type !== "context_usage"
   );
 }
 
