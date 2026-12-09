@@ -880,6 +880,8 @@ export class AxiChannel {
           state: run.state,
           ...(run.id ? { hold: run.id } : {}),
           ahead: run.ahead,
+          // Its task's priority when not normal (2), which ranks it in the line.
+          ...("priority" in run && run.priority !== undefined ? { priority: run.priority } : {}),
           // Whole minutes, so the wrapper can tell a new minute from a new reading.
           // A started run's wait ends at its admission, so the wrapper can say how
           // long it waited when it starts the program.

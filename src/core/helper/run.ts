@@ -5,7 +5,7 @@ import { dirname, join } from "node:path";
 import type { MachineLoginOutcome } from "@shared/accounts";
 import type { BuildIdentity } from "@shared/buildIdentity";
 import { CONNECTION_PORT } from "@shared/connection";
-import type { DeviceGrant, HomeFirewall } from "@shared/devices";
+import { type DeviceGrant, type HomeFirewall, PAIRING_LINK_ALSO_MAX } from "@shared/devices";
 import { isFileOrderChannel } from "@shared/files";
 import { isHomeMoveOrderChannel } from "@shared/homeMove";
 import { formatDateTime } from "@shared/i18n/format";
@@ -1160,14 +1160,19 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
     dial:
       options.dial ??
       ((grant, reached) =>
-        dialHome(routesFor(grant) ? grant : { ...grant, also: [] }, {
-          ...homeDialOptions(dataDir, grant, options.now),
-          reached,
-          ...(findHome && routesFor(grant) ? { find: findHome } : {}),
-          ...(options.dialTailscale && routesFor(grant)
-            ? { dialTailscale: options.dialTailscale }
-            : {}),
-        })),
+        dialHome(
+          routesFor(grant)
+            ? withWindowKept(grant, joinedHome.read()?.grant)
+            : { ...grant, also: [] },
+          {
+            ...homeDialOptions(dataDir, grant, options.now),
+            reached,
+            ...(findHome && routesFor(grant) ? { find: findHome } : {}),
+            ...(options.dialTailscale && routesFor(grant)
+              ? { dialTailscale: options.dialTailscale }
+              : {}),
+          },
+        )),
     // Every address the home offers, kept for this computer's next run.
     onRoutes: (routes) => {
       const kept = joinedHome.read()?.grant;
@@ -1558,4 +1563,19 @@ export function workLog(dataDir: string): (line: string) => void {
       // A note that cannot be kept is not the work's failure.
     }
   };
+}
+
+/**
+ * The grant a run dials with, and every address the folder's grant keeps
+ * that it does not: an address this Mac's window reached the same home at
+ * with its key and kept there while this run was out of reach too
+ * (docs/view.md, "Out of reach: another address"), tried after the run's own
+ * first address like any other it keeps, so the run finds it at its next try.
+ */
+export function withWindowKept(grant: DeviceGrant, kept: DeviceGrant | undefined): DeviceGrant {
+  if (!kept || kept.deviceId !== grant.deviceId || kept.homeKey !== grant.homeKey) return grant;
+  const known = new Set([grant.at, ...(grant.also ?? [])]);
+  const more = [kept.at, ...(kept.also ?? [])].filter((at) => !known.has(at));
+  if (more.length === 0) return grant;
+  return { ...grant, also: [...more, ...(grant.also ?? [])].slice(0, PAIRING_LINK_ALSO_MAX) };
 }

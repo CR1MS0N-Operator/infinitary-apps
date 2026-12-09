@@ -35,7 +35,7 @@ import { hostEnv } from "../hostEnv";
 import type { CrewSupervisor } from "../orchestrator/crewSupervisor";
 import { TICK_PERIOD_MS, type Ticker } from "../orchestrator/ticker";
 import type { AppPaths } from "../paths";
-import { ComputerLoads } from "../placed/computerLoads";
+import { ComputerLoads, placedPriorities } from "../placed/computerLoads";
 import { ComputerResourceFeed } from "../placed/computerResourceFeed";
 import { ComputerResources } from "../placed/computerResources";
 import { diskPausesAt } from "../placed/diskPauses";
@@ -220,6 +220,8 @@ export async function startHomeDevices(options: {
     stateFile: join(paths.userData, "load", "holds.json"),
     overridden: loadOverridden,
     moving: (taskId) => tasks.movingOffComputer(RUNS_ON_THIS_MAC).includes(taskId),
+    // Waiting runs start by their task's priority, then join time (docs/heavy-runs.md).
+    priority: (taskId) => tasks.get(taskId)?.priority,
     changed: () => tasks.invalidatePresentation("load-line"),
     ...(options.step ? { step: options.step } : {}),
   });
@@ -273,7 +275,10 @@ export async function startHomeDevices(options: {
     ...(options.step ? { step: options.step } : {}),
     overrides: (computerId) => tasks.passingOverridesForComputer(computerId, "load-line"),
     moving: (computerId) => tasks.movingOffComputer(computerId),
+    priority: (taskId) => tasks.get(taskId)?.priority,
+    priorities: (computerId) => placedPriorities(tasks.listLive(), computerId),
   });
+  computerLoads.follow(tasks);
   // Made once the supervisor holds the stack (`attachCrew`).
   let computers: Computers | undefined;
   let deviceSetup: DeviceSetup | undefined;
@@ -924,12 +929,20 @@ export async function startHomeDevices(options: {
       // captain's choice, or this Mac's network while pairing follows it - so
       // Settings -> Devices says where this Mac is now with the tab open.
       let addressesSaid = JSON.stringify(devices.addresses());
+      let addedSaid = JSON.stringify(devices.addresses().added ?? []);
       devices.subscribe(() => {
         const addresses = devices.addresses();
         const said = JSON.stringify(addresses);
         if (said === addressesSaid) return;
         addressesSaid = said;
         emit("inf:devices:addresses", addresses);
+        // An address a window gave, or its Remove: every connected device
+        // keeps what a welcome would offer now (docs/devices.md, "An address
+        // a window gave").
+        const added = JSON.stringify(addresses.added ?? []);
+        if (added === addedSaid) return;
+        addedSaid = added;
+        void workDevices.tellRoutes();
       });
       return { computers: list, setup };
     },

@@ -416,6 +416,34 @@ describe("local direct unit reach", () => {
     }
   });
 
+  // docs/testing.md, "What a task branch requests": the answers at /pair and /firstmate, split
+  // out of the connection, select the tests that post to them through startConnection.
+  it("keeps the connection's readers selected for the answers behind its listener", () => {
+    const readers: Record<string, string[]> = {
+      "src/core/connection/pairRequest.ts": [
+        "src/core/connection/connection.test.ts",
+        "src/core/connection/localDoor.test.ts",
+        "src/core/tailscale/admissionEquivalence.test.ts",
+        "src/main/shell.test.ts",
+      ],
+      "src/core/connection/homeApp.ts": [
+        "src/core/devices/computerUpdate.test.ts",
+        "src/core/devices/computerUpdateLimit.test.ts",
+        "src/core/devices/joinCommand.test.ts",
+        "src/core/devices/packageConnectionUpdate.test.ts",
+        "src/core/devices/packageKeptCopy.test.ts",
+        "src/core/tailscale/admissionEquivalence.test.ts",
+      ],
+    };
+    for (const [owner, read] of Object.entries(readers)) {
+      expect(directUnitReach([owner], read, root)).toEqual(read);
+      // The update and join probes go to the probe step; the rest run in the PR check.
+      const { run, elsewhere } = selectLinuxReach([owner], root);
+      expect([...run, ...elsewhere.map(({ file }) => file)]).toEqual(expect.arrayContaining(read));
+      expect(directUnitReach(["src/shared/voice.ts"], read, root)).toEqual([]);
+    }
+  });
+
   it("keeps the task-move readers selected when eligibility moves to its owner", () => {
     const readers = [
       "src/core/orchestrator/taskMoves.computer.test.ts",

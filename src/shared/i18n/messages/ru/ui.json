@@ -18,7 +18,6 @@
     "many": "{count} в стороне",
     "other": "{count} в стороне"
   },
-  "uiCardListBack": "Назад к списку",
   "uiCardListCount": {
     "plural": "count",
     "one": "{count} карточка",
@@ -48,6 +47,7 @@
   "uiCardStackPrevious": "Предыдущая карточка",
   "uiCardStackShowNew": "Показать следующую новую карточку",
   "uiCardTaskRecord": "Журнал задачи",
+  "uiCardViews": "Виды",
   "uiConsentNotNow": "Не сейчас",
   "uiFileViewerNextPage": "Следующая страница",
   "uiFileViewerNotViewable": "Этот файл не PDF, не запись, не изображение и не звук, которые может показать просмотр. Сохраните его, чтобы открыть.",
@@ -138,6 +138,7 @@
     "many": "· пропущено: {count}",
     "other": "· пропущено: {count}"
   },
+  "uiTaskFactsPriority": "Приоритет",
   "uiTaskFactsProgress": "Прогресс",
   "uiTaskFactsProject": "Проект",
   "uiTaskFactsReadDaysBefore": "данные за {days} д до выбора",
@@ -150,6 +151,9 @@
   "uiTaskFactsShowEarlier": "Показать более ранние · {count}",
   "uiTaskFactsSkipped": "пропущено",
   "uiTaskFactsTask": "Задача",
+  "uiTaskPriorityHigh": "Высокий",
+  "uiTaskPriorityLow": "Низкий",
+  "uiTaskPriorityUrgent": "Срочно",
   "uiTaskResourceRun": "Запуск",
   "uiTaskResourceRunFree": {
     "plural": "processors",
@@ -158,7 +162,10 @@
     "many": "первый в очереди · свободно: {processors} процессоров и {memory} ГБ",
     "other": "первый в очереди · свободно: {processors} процессора и {memory} ГБ"
   },
+  "uiTaskResourceRunHigh": "высокий приоритет",
+  "uiTaskResourceRunLow": "низкий приоритет",
   "uiTaskResourceRunUnavailable": "Состояние запуска недоступно на компьютере {computer}",
+  "uiTaskResourceRunUrgent": "срочно",
   "uiTaskResourceRunWaited": {
     "plural": "minutes",
     "one": "ожидание: {minutes} минута",

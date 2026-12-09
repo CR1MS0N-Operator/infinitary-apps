@@ -31,7 +31,9 @@ source:
   "#if-the-lost-computer-comes-back":
     "1e3636cfd5fa6a15"
   "#how-computers-find-each-other":
-    "cfb7966043b960cb"
+    "cab0d4fde406a671"
+  "#reach-your-first-mate-at-another-address":
+    "a353ca76b8c6dcc7"
   "#built-in-tailscale":
     "ef3ac1b2f938abd2"
 title: 你的其他電腦
@@ -268,6 +270,14 @@ Infinitary 不得不用密碼放入自己金鑰的電腦不在其中。
 **透過網際網路** 顯示的是「永遠不會。Infinitary 不會把這台電腦開放到網際網路上。」
 想從其他地方控制大副，請讓兩台電腦連上同一個私人網路。
 
+### 透過其他位址連線大副 {#reach-your-first-mate-at-another-address}
+
+一台電腦可以把它的連接埠轉給另一台，就像 Windows 電腦轉給它執行的 Linux 系統。
+這時大副會在它自己的電腦不知道的位址上回應。
+在控制它的電腦上，當它無法連線時，打開設定 → **裝置**，按它那一列下方的 **透過其他位址連線 …**。
+輸入位址，或位址和連接埠，然後按 **試試看**。
+只有大副在那裡用它自己的金鑰回應時，Infinitary 才會保留這個位址，並在那裡連線。
+之後大副會在它自己的位址之後把這個位址提供給你的其他裝置，列在 **你的裝置提供的位址** 下，按 **移除** 可以移掉。
 
 ## 內建 Tailscale {#built-in-tailscale}
 

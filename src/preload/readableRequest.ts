@@ -153,6 +153,11 @@ export const REQUEST_COPY = {
     fallback: "Could not change where this project runs. Please try again.",
     prefix: "",
   },
+  "inf:devices:added-address:remove": {
+    fallback: m.settingsDevicesAddedRemoveFailed(),
+    prefix: "",
+  },
+  "inf:devices:reach-at": { fallback: m.settingsControllingReachFailed(), prefix: "" },
   "inf:devices:address:set": {
     fallback: `Could not change where devices find ${HERE.this}. Please try again.`,
     prefix: "",

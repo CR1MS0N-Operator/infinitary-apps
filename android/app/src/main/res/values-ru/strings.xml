@@ -1517,6 +1517,10 @@
     <string name="commandUsageWrappedWords">wrapped, поделиться, изображение, итоги года, пост</string>
     <string name="commandViewerSavePicture">Сохранить то, что показывает просмотр</string>
     <string name="commandViewerSavePictureWords">скачать, картинка, изображение, файл, pdf, видео, просмотр</string>
+    <string name="commandViewsLeft">Показать вид слева</string>
+    <string name="commandViewsLeftWords">список, стопка, разговор, вид, слева</string>
+    <string name="commandViewsRight">Показать вид справа</string>
+    <string name="commandViewsRightWords">список, стопка, разговор, вид, справа</string>
     <string name="commandWhatsNewShow">Показать, что нового</string>
     <string name="commandWhatsNewShowWords">выпуск, заметки, изменения, версия</string>
     <string name="composerContinueWriting">Продолжить писать</string>
@@ -4070,6 +4074,7 @@
     <string name="placeOther">Другой компьютер</string>
     <string name="placePremiumModelWait">Ожидание: модель %1$s, указанная для этой задачи, теперь на уровне «Премиум», а премиум не запрашивался. Уже начатая работа остаётся там, где началась.</string>
     <string name="placeRunningAs">Работает как %1$s</string>
+    <string name="placeSourceHomeWait">Ожидание: работа задачи %2$s возвращается с компьютера %1$s. Задача начнётся сама, как только эта работа будет сохранена.</string>
     <string name="placeTaskWait">«%1$s»: %2$s</string>
     <string name="placeThisComputer">этот компьютер</string>
     <string name="placeUseOnNoneHere">Ни один аккаунт на этом компьютере не может выполнять работу этого проекта. Добавьте проект в «Использовать в» у аккаунта в разделе Настройки → Интеллект.</string>
@@ -4330,6 +4335,23 @@
     <string name="recordGoCaptain">вы дали добро кнопкой «Запустить»</string>
     <string name="recordGoFirstmate">ваш старпом дал добро</string>
     <string name="recordGoQueued">вы поставили её в очередь, и она получит добро, когда закончится ожидание</string>
+    <plurals name="recordHandoffCard">
+        <item quantity="one">Раунд ревью %3$s на версии %2$s нашёл %1$s вопрос к вам; приложение отправило его ревьюеру, чтобы тот задал его на карточке.</item>
+        <item quantity="few">Раунд ревью %3$s на версии %2$s нашёл %1$s вопроса к вам; приложение отправило их ревьюеру, чтобы тот задал их на карточке.</item>
+        <item quantity="many">Раунд ревью %3$s на версии %2$s нашёл %1$s вопросов к вам; приложение отправило их ревьюеру, чтобы тот задал их на карточке.</item>
+        <item quantity="other">Раунд ревью %3$s на версии %2$s нашёл %1$s вопроса к вам; приложение отправило их ревьюеру, чтобы тот задал их на карточке.</item>
+    </plurals>
+    <string name="recordHandoffDecided">Приложение отправило выбор с карточки ревьюера члену экипажа после того, как ревью закрылось.</string>
+    <string name="recordHandoffDecision">Приложение отправило выбор с карточки ревьюера члену экипажа.</string>
+    <plurals name="recordHandoffFix">
+        <item quantity="one">Раунд ревью %3$s на версии %2$s нашёл %1$s пункт для исправления; приложение отправило его члену экипажа.</item>
+        <item quantity="few">Раунд ревью %3$s на версии %2$s нашёл %1$s пункта для исправления; приложение отправило их члену экипажа.</item>
+        <item quantity="many">Раунд ревью %3$s на версии %2$s нашёл %1$s пунктов для исправления; приложение отправило их члену экипажа.</item>
+        <item quantity="other">Раунд ревью %3$s на версии %2$s нашёл %1$s пункта для исправления; приложение отправило их члену экипажа.</item>
+    </plurals>
+    <string name="recordHandoffProof">Раунд ревью %2$s на версии %1$s принял код; приложение попросило члена экипажа о проверке вживую.</string>
+    <string name="recordHandoffReread">Приложение вернуло версию %2$s изменения %1$s ревьюеру для раунда ревью %3$s.</string>
+    <string name="recordHandoffShip">Раунд ревью %2$s на версии %1$s пройден; приложение сказало члену экипажа доставить изменение.</string>
     <string name="recordHelperAskFirstMate">Попросите старпома изменить их для этой задачи.</string>
     <string name="recordHelperClosed">Эта задача закрыта. Её правила сохранены как история.</string>
     <string name="recordHelperLocalCare">Локальное слияние идёт с тщательностью «Стандартно»; для пул-реквестов по-прежнему запрошено «Тщательно».</string>
@@ -4650,7 +4672,9 @@
     <string name="secretsApprovalSecrets">Секреты</string>
     <string name="secretsApprovalSends">Куда отправляет</string>
     <string name="secretsApprovalTaskMany">Программа %1$s с этими секретами, выполняющая любой скрипт</string>
+    <string name="secretsApprovalTaskManyOn">Программа %2$s на компьютере %1$s с этими секретами, выполняющая любой скрипт</string>
     <string name="secretsApprovalTaskOne">Программа %1$s с этим секретом, выполняющая любой скрипт</string>
+    <string name="secretsApprovalTaskOneOn">Программа %2$s на компьютере %1$s с этим секретом, выполняющая любой скрипт</string>
     <string name="secretsApprovalTitleApp">Передать %1$s приложению Infinitary?</string>
     <string name="secretsApprovalTitleProgram">Передать %2$s программе %1$s?</string>
     <string name="secretsApprovalTitleProgramOne">Передать %1$s программе %2$s?</string>
@@ -5059,6 +5083,18 @@
     <string name="settingsControllingLeaveRunsWork">Покинуть компьютер %1$s? Этот компьютер перестанет им управлять и выполнять его работу.</string>
     <string name="settingsControllingLeaving">Отключение…</string>
     <string name="settingsControllingNewLink">Чтобы снова управлять им, создайте там новую ссылку.</string>
+    <string name="settingsControllingReachFailed">Не удалось проверить этот адрес. Попробуйте ещё раз.</string>
+    <string name="settingsControllingReachHint">Если указан только хост, используется порт %2$s. Этот компьютер сохранит адрес, только если %1$s ответит там своим собственным ключом.</string>
+    <string name="settingsControllingReachLabel">Адрес компьютера %1$s</string>
+    <string name="settingsControllingReachNoAnswer">По адресу %1$s никто не ответил. Ничего не сохранено.</string>
+    <string name="settingsControllingReachNoRoute">Этот компьютер связывается с %1$s только через его SSH, поэтому другой адрес не поможет.</string>
+    <string name="settingsControllingReachNotAddress">Это не адрес. Введите хост, например 192.168.1.20, или хост:порт.</string>
+    <string name="settingsControllingReachOpen">Связаться с %1$s по другому адресу</string>
+    <string name="settingsControllingReachOtherKey">По адресу %1$s ответил другой компьютер, а не %2$s. Ничего не сохранено.</string>
+    <string name="settingsControllingReachPlaceholder">хост или хост:порт</string>
+    <string name="settingsControllingReachReached">%2$s ответил по адресу %1$s своим собственным ключом. Теперь этот компьютер связывается с ним там.</string>
+    <string name="settingsControllingReachTry">Проверить</string>
+    <string name="settingsControllingReachTrying">Проверка…</string>
     <string name="settingsControllingSay">Всё, что вы делаете здесь, происходит на компьютере %1$s. Его Секреты и голос остаются там.</string>
     <string name="settingsControllingStay">Остаться</string>
     <string name="settingsControllingWorkGoes">Его неслитая работа сначала перейдёт на компьютер %1$s.</string>
@@ -5175,6 +5211,11 @@
     <string name="settingsDevicesAddPhone">Телефон</string>
     <string name="settingsDevicesAddUser">Как другой пользователь</string>
     <string name="settingsDevicesAddWays">Добавьте его по ссылке или командой.</string>
+    <string name="settingsDevicesAddedBy">добавил %1$s %2$s</string>
+    <string name="settingsDevicesAddedLabel">Адреса от ваших устройств</string>
+    <string name="settingsDevicesAddedRemoveFailed">Не удалось удалить этот адрес. Попробуйте ещё раз.</string>
+    <string name="settingsDevicesAddedRemoveNamed">Удалить %1$s</string>
+    <string name="settingsDevicesAddedSay">Ваши устройства пробуют эти адреса после адресов компьютера %1$s, который их не прослушивает: каждый ведёт к нему через что-то посередине, например через перенаправленный порт.</string>
     <string name="settingsDevicesAddingDetail">компьютер · %1$s</string>
     <string name="settingsDevicesAddressAddSay">Адрес, который вы используете для него в SSH. %1$s</string>
     <string name="settingsDevicesAddressAddSayAs">Адрес, который вы используете для него в SSH, входя как %2$s. %1$s</string>
@@ -5750,6 +5791,7 @@
     <string name="settingsKeyboardClashMovesNoKey">%1$s. Сохранение перенесёт это сочетание сюда, и у команды «%2$s» не останется клавиши.</string>
     <string name="settingsKeyboardFree">Другие команды это сочетание не используют.</string>
     <string name="settingsKeyboardHeading">Клавиатура</string>
+    <string name="settingsKeyboardJobSwitchesWorkspaces">переключает рабочие столы</string>
     <string name="settingsKeyboardNoKey">Нет клавиши</string>
     <string name="settingsKeyboardNoMatch">Нет подходящих команд</string>
     <string name="settingsKeyboardNotTyping">Не во время набора</string>
@@ -6344,7 +6386,9 @@
     <string name="settingsSecretsAdd">Добавить секрет</string>
     <string name="settingsSecretsAddedWithProgram">Добавлен вместе с программой</string>
     <string name="settingsSecretsAllowedForItsTask">Разрешено для своей задачи</string>
+    <string name="settingsSecretsAllowedForItsTaskOn">Разрешено для своей задачи на компьютере %1$s</string>
     <string name="settingsSecretsAllowedForTaskRow">%1$s может использовать его для задачи «%2$s»</string>
+    <string name="settingsSecretsAllowedForTaskRowOn">%2$s на компьютере %1$s может использовать его для задачи «%3$s»</string>
     <string name="settingsSecretsBackupNote">Сохраните зашифрованную копию и отдельный ключ восстановления. Храните их порознь: любой, у кого есть и то и другое, может прочитать сохранённые значения. Сбросить ключ нельзя.</string>
     <string name="settingsSecretsBroughtFrom">Источник: %1$s</string>
     <string name="settingsSecretsCancel">Отменить</string>
@@ -6933,9 +6977,9 @@
     <string name="settingsUsageRecentTokensLegend">Ввод не включает кэшированные токены. В итоге каждая категория учтена один раз.</string>
     <string name="settingsUsageRecentUsdLegend">Оценки по категориям используют только записанные цены. Их охват может отличаться от итога.</string>
     <string name="settingsUsageRecordsOf">Записей: %1$s из %2$s</string>
-    <string name="settingsUsageReportingRefused">Данные о работе Claude на компьютере вашего старпома не доходят до сервера %1$s, который указан в настройках Claude Code на этом компьютере. Сервер %1$s продолжает отклонять отчёты. Проверьте настройки отчётов для Claude Code, которые дала вам компания.</string>
-    <string name="settingsUsageReportingSecure">Данные о работе Claude на компьютере вашего старпома не доходят до сервера %1$s, который указан в настройках Claude Code на этом компьютере. Приложению по-прежнему не удаётся установить защищённое соединение с сервером %1$s. Проверьте настройки отчётов для Claude Code, которые дала вам компания.</string>
-    <string name="settingsUsageReportingUnreachable">Данные о работе Claude на компьютере вашего старпома не доходят до сервера %1$s, который указан в настройках Claude Code на этом компьютере. Приложению по-прежнему не удаётся связаться с сервером %1$s.</string>
+    <string name="settingsUsageReportingRefused">Данные об использовании вашего экипажа не доходят до сервера %1$s, который указан в настройках Claude Code на компьютере вашего старпома. Сервер %1$s продолжает отклонять отчёты. Проверьте настройки отчётов для Claude Code, которые дала вам компания.</string>
+    <string name="settingsUsageReportingSecure">Данные об использовании вашего экипажа не доходят до сервера %1$s, который указан в настройках Claude Code на компьютере вашего старпома. Приложению по-прежнему не удаётся установить защищённое соединение с сервером %1$s. Проверьте настройки отчётов для Claude Code, которые дала вам компания.</string>
+    <string name="settingsUsageReportingUnreachable">Данные об использовании вашего экипажа не доходят до сервера %1$s, который указан в настройках Claude Code на компьютере вашего старпома. Приложению по-прежнему не удаётся связаться с сервером %1$s.</string>
     <string name="settingsUsageReportsClaudeTo">Данные о работе Claude на компьютере вашего старпома также отправляются на сервер %1$s, как требуют настройки Claude Code на этом компьютере. Другие компьютеры следуют своим настройкам.</string>
     <string name="settingsUsageReportsConnectionTo">Данные об использовании вашего экипажа также отправляются на сервер %1$s, как задано в вашем подключении для отчётов в разделе Настройки → Интеллект.</string>
     <string name="settingsUsageReportsTo">Данные об использовании вашего экипажа также отправляются на сервер %1$s, как требуют настройки Claude Code на компьютере вашего старпома: работа Claude на нём и работа всех остальных моделей. Работа Claude на других компьютерах следует их собственным настройкам.</string>
@@ -7383,7 +7427,6 @@
         <item quantity="many">%1$s в стороне</item>
         <item quantity="other">%1$s в стороне</item>
     </plurals>
-    <string name="uiCardListBack">Назад к списку</string>
     <plurals name="uiCardListCount">
         <item quantity="one">%1$s карточка</item>
         <item quantity="few">%1$s карточки</item>
@@ -7411,6 +7454,7 @@
     <string name="uiCardStackPrevious">Предыдущая карточка</string>
     <string name="uiCardStackShowNew">Показать следующую новую карточку</string>
     <string name="uiCardTaskRecord">Журнал задачи</string>
+    <string name="uiCardViews">Виды</string>
     <string name="uiConsentNotNow">Не сейчас</string>
     <string name="uiFileViewerNextPage">Следующая страница</string>
     <string name="uiFileViewerNotViewable">Этот файл не PDF, не запись, не изображение и не звук, которые может показать просмотр. Сохраните его, чтобы открыть.</string>
@@ -7498,6 +7542,7 @@
         <item quantity="many">· пропущено: %1$s</item>
         <item quantity="other">· пропущено: %1$s</item>
     </plurals>
+    <string name="uiTaskFactsPriority">Приоритет</string>
     <string name="uiTaskFactsProgress">Прогресс</string>
     <string name="uiTaskFactsProject">Проект</string>
     <string name="uiTaskFactsReadDaysBefore">данные за %1$s д до выбора</string>
@@ -7510,6 +7555,9 @@
     <string name="uiTaskFactsShowEarlier">Показать более ранние · %1$s</string>
     <string name="uiTaskFactsSkipped">пропущено</string>
     <string name="uiTaskFactsTask">Задача</string>
+    <string name="uiTaskPriorityHigh">Высокий</string>
+    <string name="uiTaskPriorityLow">Низкий</string>
+    <string name="uiTaskPriorityUrgent">Срочно</string>
     <string name="uiTaskResourceRun">Запуск</string>
     <plurals name="uiTaskResourceRunFree">
         <item quantity="one">первый в очереди · свободно: %2$s процессор и %1$s ГБ</item>
@@ -7517,7 +7565,10 @@
         <item quantity="many">первый в очереди · свободно: %2$s процессоров и %1$s ГБ</item>
         <item quantity="other">первый в очереди · свободно: %2$s процессора и %1$s ГБ</item>
     </plurals>
+    <string name="uiTaskResourceRunHigh">высокий приоритет</string>
+    <string name="uiTaskResourceRunLow">низкий приоритет</string>
     <string name="uiTaskResourceRunUnavailable">Состояние запуска недоступно на компьютере %1$s</string>
+    <string name="uiTaskResourceRunUrgent">срочно</string>
     <plurals name="uiTaskResourceRunWaited">
         <item quantity="one">ожидание: %1$s минута</item>
         <item quantity="few">ожидание: %1$s минуты</item>

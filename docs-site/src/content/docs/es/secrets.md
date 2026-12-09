@@ -11,7 +11,7 @@ source:
   "#copy-a-value":
     "1cc54d3483dc7550"
   "#allow-a-use":
-    "fa2b398d3cc45f71"
+    "b30feafe695be6d4"
   "#saved-decisions":
     "764dcaf5f8b2a097"
   "#approve-from-your-phone":
@@ -121,7 +121,8 @@ Luego elige:
 - **Solo esta vez** da el secreto solo a esta ejecución.
 - **Permitir para esta tarea** lo da a esta ejecución, y deja que el mismo programa, como python3, vuelva a usar el mismo secreto en esa tarea con cualquier argumento o script.
   Dura hasta que la tarea se cierra, Infinitary se reinicia, reemplazas el secreto o pulsas **Terminar acceso** en la fila del secreto en Configuración → Secretos.
-  Solo se ofrece en tu computadora, y nunca para un secreto configurado para preguntar cada vez.
+  Solo se ofrece en la ventana de la computadora donde está tu primer oficial, y nunca para un secreto configurado para preguntar cada vez.
+  Cuando el programa se ejecuta en otra computadora que ejecuta trabajo, cubre solo las ejecuciones de ese programa desde esa tarea en esa computadora, y la línea junto al botón nombra la computadora.
 - **Permitir siempre** lo da a esta ejecución y guarda esta ejecución exacta, para cualquier tarea: el mismo programa, archivos, argumentos y carpeta.
   Una ejecución dentro de la copia de trabajo de una tarea se guarda por su lugar en el proyecto, así que otra tarea del mismo proyecto puede ejecutarla sin cambios.
   Cualquier diferencia vuelve a preguntar.

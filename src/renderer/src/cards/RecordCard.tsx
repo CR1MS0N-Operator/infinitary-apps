@@ -8,7 +8,7 @@ import { recordOffersCloseDone } from "@shared/recordCloseDone";
 import { recordProofDemo, recordProofPictures } from "@shared/recordProof";
 import { recordStartOf } from "@shared/recordStart";
 import { browserDriverOf } from "@shared/taskBrowser";
-import { taskFactsOf } from "@shared/taskFacts";
+import { taskFactsOf, taskPriorityWords } from "@shared/taskFacts";
 import type { TaskDetail } from "@shared/tasks";
 import { presentTask } from "@shared/taskWaiting";
 import { taskWaitStatus } from "@shared/taskWaits";
@@ -497,6 +497,11 @@ export function RecordCard({
                     {!quiet && deliveryWordsOf(shown) && (
                       <RecordCell label={m.cardRecordDelivery()} data-record-cell="delivery">
                         {deliveryWordsOf(shown)}
+                      </RecordCell>
+                    )}
+                    {taskPriorityWords(shown.priority) && (
+                      <RecordCell label={m.uiTaskFactsPriority()} data-record-cell="priority">
+                        {taskPriorityWords(shown.priority)}
                       </RecordCell>
                     )}
                     {!quiet && shown.runsOn && (

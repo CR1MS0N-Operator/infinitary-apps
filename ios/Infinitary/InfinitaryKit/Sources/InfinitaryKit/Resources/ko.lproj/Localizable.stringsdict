@@ -2019,6 +2019,34 @@
       <string>%1$ld개 더</string>
     </dict>
   </dict>
+  <key>recordHandoffCard</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>other</key>
+      <string>%2$@에서 검토 %3$@회차가 여쭤볼 질문 %1$ld개를 찾았고, 앱이 검토 담당에게 보내 카드로 묻게 했어요.</string>
+    </dict>
+  </dict>
+  <key>recordHandoffFix</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>other</key>
+      <string>%2$@에서 검토 %3$@회차가 고칠 점 %1$ld개를 찾았고, 앱이 선원에게 보냈어요.</string>
+    </dict>
+  </dict>
   <key>recordMoreKnowledge</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>

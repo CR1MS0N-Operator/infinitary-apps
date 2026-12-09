@@ -183,6 +183,30 @@ const CONTRACT_DEPENDENCIES: ReadonlyArray<{
       "src/core/tasks/taskService.graph.test.ts",
     ],
   },
+  // The answers to a device's link at /pair and to a request for the app at
+  // /firstmate sit behind startConnection's listener, a hub over
+  // TWO_HOP_IMPORTER_CAP, so the tests that post to them reach them only
+  // through it.
+  {
+    owns: (path) => path === "src/core/connection/pairRequest.ts",
+    readers: [
+      "src/core/connection/connection.test.ts",
+      "src/core/connection/localDoor.test.ts",
+      "src/core/tailscale/admissionEquivalence.test.ts",
+      "src/main/shell.test.ts",
+    ],
+  },
+  {
+    owns: (path) => path === "src/core/connection/homeApp.ts",
+    readers: [
+      "src/core/devices/computerUpdate.test.ts",
+      "src/core/devices/computerUpdateLimit.test.ts",
+      "src/core/devices/joinCommand.test.ts",
+      "src/core/devices/packageConnectionUpdate.test.ts",
+      "src/core/devices/packageKeptCopy.test.ts",
+      "src/core/tailscale/admissionEquivalence.test.ts",
+    ],
+  },
   // The started core broadcasts through the services' presentation and
   // notifications, three or more hops from core.projects.test.ts and the
   // beside window's test.

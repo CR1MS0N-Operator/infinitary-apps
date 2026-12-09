@@ -36,6 +36,7 @@ import {
   drawConstellation,
   drawCrewmate,
   drawDependencyLink,
+  drawGalaxyDust,
   drawPacket,
   drawStarJoin,
   type Rgb,
@@ -157,6 +158,10 @@ const NO_FOCUS: FocusLightInput = { project: null, projectOf: () => undefined };
 
 /** Clear air between a summary and the edge of where it may sit, px. */
 const SUMMARY_MARGIN_PX = 8;
+/** The class a crewmate's name button takes while it stands in for its glyph. */
+const GLYPH_TARGET_CLASS = "fm-computer-crew-target";
+const targetId = (target: Element | null) =>
+  target?.getAttribute("data-crew-model-name") ?? target?.getAttribute("data-crew-mark") ?? null;
 
 function writeStyle(element: HTMLElement, property: string, value: string): void {
   if (element.style.getPropertyValue(property) !== value)
@@ -240,6 +245,8 @@ function paintFrame(
   });
   if (supernova) drawSupernovaBlast(far.ctx, supernova, cx, cy, lightOf(supernova.heat));
   if (meteors) drawMeteorSky(far.ctx, meteors, cx, cy, lightOf(meteors.heat), false);
+  // The large fleet's star dust lies along the galaxy's arms, behind every crewmate.
+  if (frame.galaxy) drawGalaxyDust(far.ctx, frame.galaxy.dust, cx, cy, colors);
   const byId = new Map(frame.crew.map((cm) => [cm.id, cm]));
   // A constellation lies flat at its mark's depth, under the crew it seats.
   for (const program of frame.programs)
@@ -883,12 +890,16 @@ export function CrewOrbit({
       pointerRef.current = { x, y, movedAt: real };
       const view = viewRef.current;
       // A name is part of its crewmate: pointing at it points at the crewmate.
+      // A glyph target is only the keyboard's way to a crewmate: it keeps at
+      // least 24 px where a crowded galaxy draws crew closer than that, so
+      // the pointer takes the nearest painted crewmate under it instead.
       const named = e.target.closest("[data-crew-model-name], [data-crew-mark]");
-      let id = named
-        ? (named.getAttribute("data-crew-model-name") ?? named.getAttribute("data-crew-mark"))
-        : view
-          ? crewHit(stageMarks(view.frame), x, y, view.scale, hoveredRef.current)
-          : null;
+      const glyphTarget = named?.classList.contains(GLYPH_TARGET_CLASS) ?? false;
+      const own = targetId(named);
+      let id =
+        (named && !glyphTarget) || !view
+          ? own
+          : (crewHit(stageMarks(view.frame), x, y, view.scale, hoveredRef.current) ?? own);
       if (dismissedRef.current) {
         if (id === dismissedRef.current) id = null;
         else dismissedRef.current = null;
@@ -916,33 +927,48 @@ export function CrewOrbit({
       landed = null;
       const wrap = wrapRef.current;
       const view = viewRef.current;
-      if (
-        !wrap ||
-        !view ||
-        !onBareStage(e.target) ||
-        e.target.closest("[data-crew-model-name], [data-crew-mark]")
-      )
-        return;
+      if (!wrap || !view || !onBareStage(e.target)) return;
+      const named = e.target.closest("[data-crew-model-name], [data-crew-mark]");
+      if (named && !named.classList.contains(GLYPH_TARGET_CLASS)) return;
       const box = wrap.getBoundingClientRect();
-      landed = crewHit(
-        stageMarks(view.frame),
-        e.clientX - (box.left + box.width / 2),
-        e.clientY - (box.top + box.height / 2),
-        view.scale,
-        null,
-      );
+      // Measured from where the stage is painted, as a pointer's move is.
+      const center = camera.current ? paintedCenter.current : null;
+      landed =
+        crewHit(
+          stageMarks(view.frame),
+          e.clientX - (center?.x ?? box.left + box.width / 2),
+          e.clientY - (center?.y ?? box.top + box.height / 2),
+          view.scale,
+          null,
+        ) ?? targetId(named);
       if (landed) e.stopPropagation();
     };
+    // Preserve native button focus unless a different button covers the painted crew or program mark.
+    const onPress = (e: MouseEvent) => {
+      if (e.button !== 0 || !landed || !(e.target instanceof Element)) return;
+      const target = e.target.closest(`.${GLYPH_TARGET_CLASS}`);
+      if (!target || targetId(target) === landed) return;
+      const button =
+        nameRefs.current.get(landed) ?? markRefs.current.get(landed)?.querySelector("button");
+      if (!button) return;
+      e.preventDefault();
+      button.focus({ preventScroll: true });
+    };
+    // A press on a glyph target opens the crewmate it landed on, which is the
+    // target's own unless a neighbour's target covers that crewmate.
     const onClick = (e: MouseEvent) => {
       if (e.detail === 0) return;
       const id = landed;
       landed = null;
-      if (id && onBareStage(e.target)) onOpenRef.current?.(id);
+      if (!id || !onBareStage(e.target)) return;
+      if (e.target.closest(`.${GLYPH_TARGET_CLASS}`)) e.stopPropagation();
+      onOpenRef.current?.(id);
     };
     window.addEventListener("pointermove", onMove, { passive: true });
     window.addEventListener("pointerover", onOver, { passive: true });
     window.addEventListener("pointerdown", onDown, true);
     window.addEventListener("click", onClick, true);
+    window.addEventListener("mousedown", onPress, true);
     window.addEventListener("keydown", onKey);
     document.addEventListener("pointerleave", leave);
     window.addEventListener("blur", leave);
@@ -972,6 +998,7 @@ export function CrewOrbit({
       window.removeEventListener("pointerover", onOver);
       window.removeEventListener("pointerdown", onDown, true);
       window.removeEventListener("click", onClick, true);
+      window.removeEventListener("mousedown", onPress, true);
       window.removeEventListener("keydown", onKey);
       document.removeEventListener("pointerleave", leave);
       window.removeEventListener("blur", leave);
@@ -1226,8 +1253,8 @@ export function CrewOrbit({
         if (element.style.width !== width) element.style.width = width;
         const height = glyphTarget ? `${Math.max(24, cm.size)}px` : "";
         if (element.style.height !== height) element.style.height = height;
-        if (element.classList.contains("fm-computer-crew-target") !== glyphTarget)
-          element.classList.toggle("fm-computer-crew-target", glyphTarget);
+        if (element.classList.contains(GLYPH_TARGET_CLASS) !== glyphTarget)
+          element.classList.toggle(GLYPH_TARGET_CLASS, glyphTarget);
         if (cm.computerId && element.dataset.crewComputer !== cm.computerId)
           element.dataset.crewComputer = cm.computerId;
         else if (!cm.computerId && element.dataset.crewComputer)
@@ -1269,6 +1296,17 @@ export function CrewOrbit({
       }
       const blend = String(frame.planeBlend);
       if (near.canvas.dataset.planeBlend !== blend) near.canvas.dataset.planeBlend = blend;
+      // A formation no longer in the full galaxy can still be gliding back to its orbits.
+      const whole = new Set<string>(),
+        gliding = new Set<string>();
+      for (const c of frame.crew) {
+        if (!c.galaxy) continue;
+        (c.galaxy.blend >= 1 ? whole : gliding).add(c.computerId ?? HOME_COMPUTER);
+      }
+      const galaxies = [...whole].sort().join(" "),
+        moving = [...gliding].sort().join(" ");
+      if (near.canvas.dataset.largeFleet !== galaxies) near.canvas.dataset.largeFleet = galaxies;
+      if (near.canvas.dataset.glidingFleets !== moving) near.canvas.dataset.glidingFleets = moving;
       // Every crewmate on the stage counts on its plane; one names it only once
       // it has arrived and orbits there.
       const planeCounts = CROWDED_PLANES.map(() => 0);

@@ -306,6 +306,8 @@ export const FREEZE_JOURNEY = {
     "src/core/freeze/",
     "src/main/index.ts",
     "src/main/app.ts",
+    "src/main/mainWindow.ts",
+    "src/main/runLife.ts",
     "src/core/orchestrator/ticker.ts",
   ],
   spec: `${E2E}/main-thread-freeze.spec.ts`,

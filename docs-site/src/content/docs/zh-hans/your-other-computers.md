@@ -31,7 +31,9 @@ source:
   "#if-the-lost-computer-comes-back":
     "1e3636cfd5fa6a15"
   "#how-computers-find-each-other":
-    "cfb7966043b960cb"
+    "cab0d4fde406a671"
+  "#reach-your-first-mate-at-another-address":
+    "a353ca76b8c6dcc7"
   "#built-in-tailscale":
     "ef3ac1b2f938abd2"
 title: 你的其他电脑
@@ -268,6 +270,14 @@ Infinitary 不得不用密码放入自己密钥的电脑不在其中。
 **通过互联网** 显示“从不。Infinitary 不会把这台电脑开放到互联网。”
 要从别处控制你的大副，请把两台电脑放在同一个私有网络中。
 
+### 通过其他地址连接大副 {#reach-your-first-mate-at-another-address}
+
+一台电脑可以把它的端口转给另一台，就像 Windows 电脑转给它运行的 Linux 系统。
+这时大副会在它自己的电脑不知道的地址上应答。
+在控制它的电脑上，当它无法连接时，打开设置 → **设备**，按它那一行下面的 **通过其他地址连接 …**。
+输入地址，或地址和端口，然后按 **试一试**。
+只有大副在那里用它自己的密钥应答时，Infinitary 才会保留这个地址，并在那里连接。
+之后大副会在它自己的地址之后把这个地址提供给你的其他设备，列在 **你的设备提供的地址** 下，按 **移除** 可以去掉。
 
 ## 内置 Tailscale {#built-in-tailscale}
 

@@ -617,6 +617,8 @@ export function browserAxi(
     description: DESCRIPTION,
     version,
     commands: browserCommands(),
+    // i18n-exempt: served to the crew in English
+    bare: "the page as it is now, with its refs",
     home,
     connect,
   };

@@ -57,6 +57,7 @@ Record the version, selection reasons, files or parts, required platforms or dev
   INF-10224's audit added rows for tests that read files at run time: `src/renderer/src/app/appearance.ts` selects its save test through the shell store, `tests/linux-native-modules.test.ts` and `vitest.config.ts` select `tests/statement-check.test.ts`, `src/shared/refusalList.ts`, `src/core/orchestrator/askAttribution.ts` and `src/core/pi/*Tools?.ts` select `src/core/orchestrator/firstmateAgent.capture.test.ts`, `scripts/publish-downloads.ts` and `scripts/release-storage.mjs` select `tests/release-workflows-handoff.test.ts`, and every file the command process's bundle inlines selects `src/core/axi/secretTaskFolder.test.ts`, which builds and forks that bundle.
   These links add no readers for unrelated changes and leave edited tests to their local rounds.
   The owners `TaskService` keeps behind its own methods, `src/core/tasks/recordCloses.ts`, `src/core/tasks/crewFilings.ts` and `src/core/tasks/taskCardClicks.ts`, are linked too, to the tests that drive their close and drop, filings and task card clicks through it.
+  So are the answers the connection keeps behind its listener, `src/core/connection/pairRequest.ts` and `src/core/connection/homeApp.ts`, to the tests that post a device's link to `/pair` and ask for the app at `/firstmate` through `startConnection`, a hub over `TWO_HOP_IMPORTER_CAP`.
   An inventory test declares additional indirect files in an `inventoryFiles` literal array of project-relative file paths in its own test file, as `src/shared/actions.test.ts` does for its settings request schemas.
   A generated file's freshness test that reads its source only through the generator's path constant declares that source the same way, as `src/core/personal/infinitaryEnv.test.ts` does for `src/shared/personal/contracts.ts`.
   A test that pins a file's output it reaches only through another module declares that file the same way: `src/shared/publishedContract.test.ts` declares `docs/contract.json`, and `src/core/orchestrator/crewFacts.test.ts` the modules whose feed and timeline lines it pins (INF-3545).
@@ -88,7 +89,7 @@ A requested run's `linux-packages` are kept 1 day, while a release's stay 3 days
 `phone-results` from a failed phone check are kept 1 day, while a recording run's stay 3 days for its export.
 This keeps recent diagnostic evidence and same-run package handoffs without accumulating weeks of bundles and binaries.
 Phone result bundles upload only on failure or a recording request.
-A `source-desktop-*` upload from a run whose journeys passed holds only `source-results.json` and any recorded demo; a run that did not pass keeps the window and everything under `test-results/`.
+A `source-desktop-*` upload from a run whose journeys passed holds only `source-results.json`, any recorded demo and each test's `evidence/` folder (`testInfo.outputPath("evidence", name)`); a run that did not pass keeps the window and everything under `test-results/`.
 A failed run's `journeys-failures` and `e2e-failures-<lane>` are kept 7 days.
 The repository's default for an upload that names no retention is 14 days.
 Download diagnostic evidence or export a recording within those three days if a task needs to keep it longer.
@@ -344,7 +345,7 @@ A full run never stops at its first failure: it reports every failure, later tes
 A journey's waits run on the load clock and end by their wall cap, 20 times their budget and at most 10 minutes or their own budget where that is longer; a graded run keeps the wall clock (`docs/e2e-contracts.md`, "Waits run on the load clock").
 A unit test's limits and waits run on the same clock and cap, and each `ci.yml` test step ends at 30 minutes (`docs/test-cohorts.md`, "Budgets").
 Above every wait sit the whole check's limits (INF-1083, the captain's check limits).
-A pull request's journeys and journeys on request end their run at 75 minutes (Playwright's `globalTimeout`, which `playwright.config.ts` reads from the workflow's `INFINITARY_E2E_RUN_MINUTES`) and their command at 90 (the step's `timeout-minutes`), on the Mac mini and on the Linux overflow alike.
+A pull request's journeys and journeys on request end their run at 75 minutes (Playwright's `globalTimeout`, which `playwright.config.ts` reads from the workflow's `INFINITARY_E2E_RUN_MINUTES`) and their command at 90 (the step's `timeout-minutes`), on the Mac and on the Linux overflow alike.
 Each journey job of the full Mac check in `verify.yml` ends its run at 150 minutes and its command at 180.
 The Mac command's 90 minutes include the build and run; it does not wait for a command lease.
 
@@ -366,11 +367,12 @@ Moved verbatim from `AGENTS.md` on 2026-09-24; `docs/README.md` lists this page.
   It reads Vitest's JSON report afterwards and fails when a file it selected did not run, so a file none of those cohorts takes cannot pass unseen.
   A selection of more than `REACH_RUN_FILES` (100) files runs as several Vitest runs of at most that many, one after another, each with fresh workers and its own report, and every run goes even after one fails (INF-4163).
   A selection runs as parts balanced by measured time, a machine per part side by side.
-  It takes as many of the parts that start at once as it fills with at least `REACH_PART_FLOOR` (120) measured seconds each, so a selection of 240 measured seconds or more shares the machines that start for every change anyway (INF-8949's velocity review, the captain's pick "Split a branch check's reached tests across the four part machines it already starts, with a floor per part"); a count whose lightest part falls under the floor, as when one long file holds most of the time, gives way to fewer parts.
+  It takes as many of the first `REACH_SPREAD_PARTS` (4) parts as it fills with at least `REACH_PART_FLOOR` (120) measured seconds each, so a selection of 240 measured seconds or more shares the machines that start for every change anyway (INF-8949's velocity review, the captain's pick "Split a branch check's reached tests across the four part machines it already starts, with a floor per part"); a count whose lightest part falls under the floor, as when one long file holds most of the time, gives way to fewer parts.
   However many that is, no part holds much more than `REACH_PART_SECONDS` (900) measured seconds, so its time stays inside the step's 30-minute limit however wide the change and however slow the machine (INF-5493).
   A measured second is one a file took in main's Linux test groups: `tests/helpers/shardTimings.json` for a unit file and `tests/helpers/reachTimings.json` for an integration or browser file, and a file neither measured weighs a typical one (`docs/test-cohorts.md`).
-  `reached-tests` runs the first part and `reached-tests-parts` parts 2 to `REACH_PARTS_AT_ONCE` (4), each on its own machine, all starting at once beside the branch check's other jobs; each later part's machine counts the parts itself right after its install and ends there when the change needs fewer, which takes about a minute (INF-8593's velocity review, the captain's pick "Start later test parts together with part 1").
-  The code checks job counts the parts too, right after its install, and `reached-tests-wide-parts` runs each part past the fourth on its own machine once the code checks end; a machine that counts the parts otherwise than the code checks fails.
+  `reached-tests` runs the first part and `reached-tests-parts` parts 2 to `REACH_PARTS_AT_ONCE` (8), each on its own machine, all starting at once beside the branch check's other jobs; each later part's machine counts the parts itself right after its install and ends there when the change needs fewer, which takes about a minute (INF-8593's velocity review, the captain's pick "Start later test parts together with part 1"; INF-10719's, "start branch-check parts 5 to 8 with 2 to 4").
+  Only a selection of more than four parts of `REACH_PART_SECONDS` takes parts 5 to 8.
+  The code checks job counts the parts too, right after its install, and `reached-tests-wide-parts` runs each part past the eighth on its own machine once the code checks end; a machine that counts the parts otherwise than the code checks fails.
   An in-memory worker (`pure`, `unit`, `isolate: false`) keeps what each file it ran leaves behind until its run ends, so one run of a wide selection can use most of the memory of the check's runner, which has 7.9 GB and no swap.
   For the same reason the in-memory cohorts start no more workers than the runner's memory holds, as well as no more than its cores (`docs/test-cohorts.md`).
   An integration worker holds the programs its file starts as well, the quick check's among them, so the `integration` cohort also starts no more workers than the runner's memory holds: two on the 2-core, 8 GB Linux places, where four left as little as 278 MiB free and a SIGKILL, most likely from the kernel's out-of-memory killer, ended Vitest's own process (INF-5632).
@@ -688,13 +690,15 @@ The measured basis (INF-2165) is the summed macOS process-tree footprint sampled
 The declaration rounds that to 1.5 GiB per worker plus 0.5 GiB for the runner.
 Footprint includes compressed pages at full size, while short peaks between samples can be missed; these measurements are not a bound on every journey's possible use.
 Local repo checks and Vitest runs ask for at most 4 processors (INF-9271 part 1, the captain's `up-to-four` pick):
-- `pnpm check:changed` asks nothing when its scope is `none`, 2 processors and 2048 MiB (1 lane) for a rebase `typecheck` (measured 0.71 s at 1.38 avg processors warm on the Mac mini), and 4 processors and 4096 MiB (2 lanes, derived from the granted place rather than `jobCores()`) for `full` (measured 30.75 s at 2.86 avg processors on the Mac mini, 19.6 s at 3.8 on the MacBook Pro).
+- `pnpm check:changed` asks nothing when its scope is `none`, 2 processors and 2048 MiB (1 lane) for a rebase `typecheck` (measured 0.71 s at 1.38 avg processors warm on the Mac mini), 2 processors and 2048 MiB (1 lane) for a `full` check that lints at most `FEW_LINT_FILES` (40) files, and 4 processors and 4096 MiB (2 lanes, derived from the granted place rather than `jobCores()`) for a `full` check that lints more (measured 30.75 s at 2.86 avg processors on the Mac mini, 19.6 s at 3.8 on the MacBook Pro).
+  Lint time barely grows with the files linted, and four idle processors were rarely free on the Mac mini beside the runs a batch merge starts, so the smaller place lets a check of a typical branch start beside them; a wide change keeps the second lane for its larger incremental typecheck.
 - `pnpm test:repeats` (`scripts/unit-repeats.ts --run`) and local `vitest run` size to `min(files, configuredWorkers, 4)` workers, declaring N processors and `1024 * N + 1024` MiB (measured 1.04 avg processors and 1.76 GiB RSS for 1 worker on the Mac mini), and bound `--maxWorkers` / project `maxWorkers` to that place; `unit-repeats --run` asks once for all rounds and passes its hold to each Vitest round.
 - In CI, with `BORROWED_PLACE`, or in a shell with no line, lane and worker counts are unchanged.
   The run prints the line's facts while it waits and says when it is admitted.
   A run that ends or dies gives its hold back.
   A run stopped while it still waits leaves the line: a small supervisor outside the run's process group ends the waiting command once the run's end closes its input.
   Inside a run its caller already declared, phone and journey gates ride that hold and the line refuses them when the outer run declared less; `check:changed`, `unit-repeats --run`, and local `vitest run` ride `INFINITARY_LOAD_HOLD` directly without asking again.
+  A hold one of those three passed on belongs to its own gate's process group, never the caller's, so the line refuses a phone or journey gate under it; a unit test that starts a Playwright run through the e2e global setup gives that run a shell with no line (`tests/helpers/noLoadLine.ts`), and it starts at once, as in CI (`tests/run-temp-root.test.ts`, `tests/run-evidence-playwright.test.ts`).
 
 Where the shell has no line, the run says so and starts at once, asking nothing else (INF-2137, the captain's "completely remove fm-placer and any fallback logic now").
 The shell has no line when the command is not on its PATH, the shell has no task channel, or the app gives the task no line, as an app older than the line does.
@@ -1096,9 +1100,10 @@ The rest part also starts from every test no other part names, and a change to t
 A part that names an app-hosted class as its `suite` (`weak-link`, INF-2989, whose class is the phone package's own test target on the Mac since INF-4326) runs no UI test code: a change to that class's own file puts that part at 0 instead of the rest part, and a change to an app-hosted file that is not a test class, such as a shared helper, puts both at 0.
 A blank or comment-only line counts for nothing.
 An edited line outside every supported declaration counts for the declarations it can change (INF-3379): an import for its own file's, a plain extension's opening or closing line for what that extension declares, a type's header for its members, its extensions and every declaration naming it, and any other line, such as a stored property, for its enclosing block's declarations and every declaration naming one of its words.
-Each of those declarations then counts as an edited one, so a new part file's imports and extension lines repeat only that part, and a shared helper's get ordinary coverage.
+The declarations the line sits in or declares then count as edited ones, so a new part file's imports and extension lines repeat only that part, and a shared helper's get ordinary coverage; a declaration that only names the type or a word on the line, such as every test saying `String` beside a stored property `let ids: [String]`, gets ordinary coverage and repeats nothing.
 Overloads of one function name share every caller of that name, so an edited overload counts for its callers, not every part.
-A line none of this places, such as an empty extension, keeps every part once; a declaration name shared by anything but functions, conditional compilation or a test file it cannot read or parse keeps every part with its repeats.
+A line none of this places, such as an empty extension, keeps every part once, as does an edited declaration whose name is shared by anything but functions or is reached from global setup (INF-10719's fix 4); that declaration still repeats only the parts whose tests hold it, as any other does.
+Conditional compilation or a test file it cannot read or parse keeps every part with its repeats.
 Unsupported declarations, including aliases, attributed types and executable global initializers, keep full coverage rather than using a file exemption.
 An affected request keeps every part at 0 or 1, and every part when an unowned production file or an unreadable comparison leaves its reach unknown; a part at 2 is checked by the next phone release.
 A change confined to scripts, helpers or the workflow runs the short `join-read` part as a smoke check.
@@ -1430,7 +1435,8 @@ If no passing run has usable timings, the chooser still schedules every explicit
 Missing timing artifacts change placement, never selection or the need for a new full run; unreadable selections remain an error.
 It asks GitHub again after an error, three times over about fourteen seconds (github-script's `retries`), since GitHub sometimes answers a list with a server error and an empty body, which would otherwise stop the request before any journey runs.
 An artifact-list error that outlasts those, or a failed download, still fails the chooser.
-`scripts/journey-budget.ts` places every chosen file on Linux, and on the Mac mini (the `journeys` kind's queue or the `MAC_RUNNER` label) only the chosen files that hold a test tagged `MAC_ONLY_TAG`, whose `affected-journeys` job runs only those tests (`--grep @mac-only`), as "Tests that need a Mac" says.
+`scripts/journey-budget.ts` places every chosen file on Linux, and on the Mac only the chosen files that hold a test tagged `MAC_ONLY_TAG`, whose `affected-journeys` job runs only those tests (`--grep @mac-only`), as "Tests that need a Mac" says.
+That Mac part runs on GitHub's `macos-15`, as the swept batch's Mac lanes do, unless it holds a journey GitHub's Mac runs too close to a fixed line (`PROJECT_MAC_JOURNEYS`, `tests/e2e/lanes.ts`): the chooser then prints `project-mac` true and the part takes the `journeys` kind's queue or the `MAC_RUNNER` label, as the sweep's sixth desktop group takes the project's Mac.
 A file with a tagged test runs on both: its tagged tests on the Mac, and its other tests on Linux, where its tagged tests skip or run their shared steps.
 A tagged test still needs native proof; a Linux-only request does not claim to provide that proof.
 `linux-overflow` packs the chosen files into six-minute groups separately for parallel and desktop files, on Linux machines running beside the Mac.
@@ -1492,7 +1498,7 @@ Twenty-one failing sites in five days were certain breaks after an intentional p
     It reads them with a regular expression of its own holding a word of four or more letters, or its stand-in scripts a tool by name, as `name: "check_change"`, that most journeys do not script.
     Only quoted strings of two or more words on the diff's lines count; a comment, and a one-word value of the code such as `"checked"`, serve nothing.
     The rule compares the pattern's matches, or the tool's mentions, on the removed and added strings of each file, so words that only moved choose nothing;
-11. the freeze journey (`main-thread-freeze.spec.ts`), when the change edits the freeze recorder (`src/core/freeze/`) or the main process's own start and clock (`src/main/index.ts`, `src/main/app.ts`, `src/core/orchestrator/ticker.ts`), other than a unit test (`FREEZE_JOURNEY`).
+11. the freeze journey (`main-thread-freeze.spec.ts`), when the change edits the freeze recorder (`src/core/freeze/`) or the main process's own start and clock (`src/main/index.ts`, `src/main/app.ts`, `src/main/mainWindow.ts`, `src/main/runLife.ts`, `src/core/orchestrator/ticker.ts`), other than a unit test (`FREEZE_JOURNEY`).
     That code can hold the main thread with no hook, symbol or words changing (`docs/freeze-recorder.md`, "Before a change merges").
     Other main-process code selects it only through the rules above, and main's desktop release check runs it on every push (INF-2486, the captain's cut E).
 12. a spec directly importing a changed product module, even when no symbol changes (relative paths and the `@shared/` and `@core/` aliases).
@@ -1508,7 +1514,7 @@ Twenty-one failing sites in five days were certain breaks after an intentional p
 
 A journey calls the window's interface directly, such as `window.infinitary.retention.scope()`, so a changed answer breaks it with no hook, sentence or symbol of its own changing.
 `knowledge-gate.spec.ts` compares that answer whole, so a new field in it breaks the journey (INF-1136).
-Rule 7 reads a message as a channel of the contract, `invokeContract` or `pushContract` in `src/shared/ipc.ts`, with the groups of channels they spread in from their own modules (`...talkChannels`, `src/shared/channels/`).
+Rule 7 reads a message as a channel of the contract, `invokeContract` or `pushContract` in `src/shared/ipc.ts`, with the groups of channels they spread in from their own modules (`...talkChannels`, `src/shared/channels/`) or from beside them in `src/shared/ipc.ts` (`...healthcheckChannels`).
 The channel changes when the code of its entry changes, or the code of a declaration of the entry's own module that the entry uses, directly or through another declaration there.
 A method of the preload's `window.infinitary` object changes with its channel or with its own code in `src/preload/api.ts` or `src/preload/index.ts`, and a read of `readCatalog` in `src/shared/reads.ts` with its channel, its own entry or a declaration of that module it uses.
 The journey names the method by its whole path, as `window.infinitary.retention.scope` or `window.firstmate.retention.scope`, or holds the read's name as its own quoted string.
@@ -1585,8 +1591,8 @@ Its `site_visit` input lets the `sample` part's iPad check visit the public priv
 
 `journeys.yml` also runs on request for any branch, with the journeys it names: `POST /repos/{owner}/{repo}/actions/workflows/journeys.yml/dispatches` with `{"ref":"<branch>","inputs":{"files":"now-panel task-crewmate.spec.ts"}}`.
 The names are read as a `Journeys:` trailer's are, separated by spaces or commas, and a name that is no journey fails the chooser (`scripts/affected-journeys.ts --named`).
-The chooser places every named file on Linux and their tagged tests on the Mac mini.
-Its `mac_all` input runs every named journey on the Mac mini as well, every test of it, for a check of the Mac itself such as a `starve` experiment.
+The chooser places every named file on Linux and their tagged tests on the Mac, GitHub's unless the part holds a `PROJECT_MAC_JOURNEYS` journey ("Journeys on the pull request").
+Its `mac_all` input runs every named journey on the Mac as well, every test of it, for a check of the Mac itself such as a `starve` experiment.
 `mac_all` and `mac_once` place their files on the Mac even when `platforms` names only Linux, since a request that asks for a Mac round gets one (`scripts/journey-budget.ts`; INF-6259's weekly audit found one passed with its Mac round never run).
 Its `base` input, the comparison that decides which named files the change edits, is read where the checkout holds it, or else as the branch of that name where the project lives, so `main` reads `origin/main`; a base that names neither stops each job with words before it runs a journey (`comparisonBase`, `scripts/journey-runs.ts`).
 It is a computer's route for journeys in CI mode ("Where the heavy checks run"), such as a journey a change is still being written against.
@@ -1647,7 +1653,7 @@ It streams `main.stdout.log`, `main.stderr.log` and `provider.requests.jsonl` wh
 The provider record keeps decoded request bodies with sequence numbers and timestamps, including tool-result follow-ups, never authentication headers; a reused provider replays its history to the new launch's record.
 `launch.json` identifies the disposable userData and worker; no account store or whole HOME is copied.
 The existing failure uploads in `journeys.yml`, `source-journeys.yml`, `verify.yml` and the batch checks' confirm job already keep this run directory under `test-results/`.
-A passing Linux journey upload also keeps pictures saved under a test's `evidence/` output directory, alongside its results and demos.
+A passing Linux journey upload also keeps every file saved under a test's `evidence/` output directory, such as pictures or captured request bodies, alongside its results and demos.
 Main-process streams attach as soon as Playwright returns the launched process; a failure inside `electron.launch` itself has only Playwright's launch error, not these streams.
 On Linux, just before each close, the launcher also adds to `threads.txt` every process of the app and of the virtual screen, with each thread's name, its state and the kernel function it sleeps in (`appThreads` in `tests/e2e/launchDiagnostics.ts`).
 A window whose drawing process stops raises no error, and Playwright's failure picture then waits five seconds for a frame and gives up, so this record is what names the process and thread that held the window.
@@ -1949,7 +1955,7 @@ A virtual Mac runs the journeys like the Mac mini does only when its image holds
 `scripts/virtual-mac/image.sh [name]` builds that image with tart (`brew install cirruslabs/cli/tart`, or name it with `TART`), under tart's own `TART_HOME`, `~/.tart` by default.
 It clones Cirrus Labs' `macos-tahoe-xcode` image of the Xcode `scripts/phone-pin.json` names with 6 CPUs and 16 GB by default (the granted size under a borrow) as `infinitary-lane`, and `provision.sh` adds Node 24, the `packageManager` pnpm, a warm pnpm store and the two things below inside it.
 Each part checks itself as the image is built, and the image is renamed into place only once all of them pass, so a fix lands in the script and never in an image by hand.
-`scripts/virtual-mac/run.sh <files>` runs journeys in a fresh clone of the image the way `journeys.yml` runs them on the Mac mini, on the working copy's committed version, keeps the run's log and `test-results/runs/` in `test-results/virtual-mac/`, and deletes the clone.
+`scripts/virtual-mac/run.sh <files>` runs journeys in a fresh clone of the image the way `journeys.yml` runs them on the Mac, on the working copy's committed version, keeps the run's log and `test-results/runs/` in `test-results/virtual-mac/`, and deletes the clone.
 `scripts/virtual-mac/phone.sh` retains its legacy lifecycle for existing callers and cleanup; no current workflow calls it, and it is not the route for phone proof.
 
 ### One image for every project
@@ -2016,7 +2022,7 @@ Other jobs read `fromJSON(vars.MAC_QUEUES || '{}').<kind>` before their old labe
 | `split` | `verify.yml`'s Mac lanes, the full Mac check: native tests, replay and package; parallel journeys; two desktop journeys groups | in a virtual Mac only |
 | `native` | `verify.yml`'s native tests, replay and package and its parallel journeys, ahead of `split`; the swept batch and the alpha pass `macos-15` for every Mac lane instead | GitHub's own `macos-15`, not the placement service |
 | `check` | none of its own: the full Mac check's lanes fall back to it after `split` and `journeys` | anywhere |
-| `journeys` | `journeys.yml`'s `affected-journeys` | anywhere |
+| `journeys` | `journeys.yml`'s `affected-journeys` when its part holds a `PROJECT_MAC_JOURNEYS` journey; any other part runs on GitHub's `macos-15` | anywhere |
 | `phone` | `phone.yml`'s `native-phone` | on any compute Mac's phone place |
 | `phone_small` | `phone.yml`'s `native-phone` when the request job dealt one or two jobs | as `phone`, ahead of a bigger check's `phone` jobs |
 | `testflight` | `ios-release.yml`'s `testflight`, which signs after the separate unsigned phone job succeeds | on the real Mac |

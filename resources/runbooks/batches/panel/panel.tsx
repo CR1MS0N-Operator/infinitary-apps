@@ -17,6 +17,7 @@ import * as m from "./messages.generated";
 import styles from "./panel.css";
 import {
   answersInSettings,
+  type BatchFocus,
   batchTitle,
   type Control,
   controlsOf,
@@ -195,9 +196,15 @@ export default function BatchesPanel({
     [asks],
   );
 
-  const details = () =>
+  const details = (focus?: BatchFocus) =>
     void cards
-      .emit({ id: "details", view: "details", title: m.batchesPanelTitle(), width: "wide" })
+      .emit({
+        id: "details",
+        view: "details",
+        title: m.batchesPanelTitle(),
+        width: "wide",
+        ...(focus ? { data: focus } : {}),
+      })
       .catch(() => "");
   const openTask = (taskId: string) => void point.openTask(taskId).catch(() => false);
   const showCard = (cardId: string) => void point.showCard(cardId).catch(() => false);
@@ -435,7 +442,7 @@ export default function BatchesPanel({
                   // The folded header's words: what is happening and for how long.
                   trailing={short}
                   ariaLabel={`${title} · ${short}`}
-                  onClick={details}
+                  onClick={() => details({ repoId: repo.repoId, batch: "open" })}
                   {...rowStop(`open:${repo.repoId}`)}
                 />
               </div>
@@ -565,7 +572,7 @@ export default function BatchesPanel({
                       : m.batchesPanelWaitingHeading()
                   }
                   trailing={repo.paused != null ? pausedFor(repo, now) : waitShort(repo)}
-                  onClick={details}
+                  onClick={() => details()}
                   {...rowStop(`line:${repo.repoId}`)}
                 />
                 {repo.paused != null && (
@@ -694,7 +701,7 @@ export default function BatchesPanel({
                           ? m.batchesPanelStopped()
                           : m.batchesPanelClosed()
                     }
-                    onClick={details}
+                    onClick={() => details({ repoId: repo.repoId, batch: batch.number })}
                     {...rowStop(`done:${repo.repoId}:${batch.number}`)}
                   />
                 </li>

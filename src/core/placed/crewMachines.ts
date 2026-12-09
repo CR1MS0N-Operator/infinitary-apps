@@ -188,6 +188,11 @@ export type PlacedHost = {
    */
   awayCopyKept?(taskId: string): void;
   /**
+   * A closed task's work there is saved home and its working copy there is
+   * gone (`PlacedCopies.retire`): a task waiting to branch from it can start.
+   */
+  workHome?(taskId: string): void;
+  /**
    * That computer is back in reach: a save there for an update this Mac no
    * longer follows - it restarted, or lost that computer or its release - is
    * let go before anything waiting goes to it (`CrewUpdates.letGoReturned`).

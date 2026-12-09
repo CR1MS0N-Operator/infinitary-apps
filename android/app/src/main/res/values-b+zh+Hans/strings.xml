@@ -1358,6 +1358,10 @@
     <string name="commandUsageWrappedWords">wrapped, 分享, 图片, 年度回顾, 发布</string>
     <string name="commandViewerSavePicture">保存查看器显示的内容</string>
     <string name="commandViewerSavePictureWords">下载, 图片, 图像, 文件, pdf, 视频, 查看器</string>
+    <string name="commandViewsLeft">显示左侧的视图</string>
+    <string name="commandViewsLeftWords">列表, 卡片堆, 对话, 视图, 左</string>
+    <string name="commandViewsRight">显示右侧的视图</string>
+    <string name="commandViewsRightWords">列表, 卡片堆, 对话, 视图, 右</string>
     <string name="commandWhatsNewShow">显示新功能</string>
     <string name="commandWhatsNewShowWords">发布, 说明, 更新内容, 版本</string>
     <string name="composerContinueWriting">继续输入</string>
@@ -3686,6 +3690,7 @@
     <string name="placeOther">另一台电脑</string>
     <string name="placePremiumModelWait">等待中：为此任务指定的模型 %1$s 现在位于顶级，但没有请求顶级。已有的工作留在开始的地方。</string>
     <string name="placeRunningAs">以 %1$s 身份运行</string>
+    <string name="placeSourceHomeWait">等待 %2$s 的工作从 %1$s 传回。这项工作保存后，它会自动开始。</string>
     <string name="placeTaskWait">“%1$s”：%2$s</string>
     <string name="placeThisComputer">这台电脑</string>
     <string name="placeUseOnNoneHere">这台电脑上没有账户可以运行这个项目的工作。在 设置 → 智能 中把这个项目加入某个账户的“用于”。</string>
@@ -3898,6 +3903,17 @@
     <string name="recordGoCaptain">你按下开始，准许它开始</string>
     <string name="recordGoFirstmate">你的大副准许它开始</string>
     <string name="recordGoQueued">你把它放入队列，等待结束后即准许开始</string>
+    <plurals name="recordHandoffCard">
+        <item quantity="other">第 %3$s 轮审查（%2$s）发现 %1$s 个要问你的问题，应用已把它们发给审查者，由它在卡片上询问。</item>
+    </plurals>
+    <string name="recordHandoffDecided">审查结束后，应用已把审查者卡片上的选择发给船员。</string>
+    <string name="recordHandoffDecision">应用已把审查者卡片上的选择发给船员。</string>
+    <plurals name="recordHandoffFix">
+        <item quantity="other">第 %3$s 轮审查（%2$s）发现 %1$s 处需要修正，应用已把它们发给船员。</item>
+    </plurals>
+    <string name="recordHandoffProof">第 %2$s 轮审查（%1$s）通过了代码，应用已请船员做实测验证。</string>
+    <string name="recordHandoffReread">应用已把 %1$s 的版本 %2$s 退回给审查者，进行第 %3$s 轮审查。</string>
+    <string name="recordHandoffShip">第 %2$s 轮审查（%1$s）已通过，应用已告诉船员交付这项更改。</string>
     <string name="recordHelperAskFirstMate">如需为这个任务更改这些设置，请告诉你的大副。</string>
     <string name="recordHelperClosed">这个任务已关闭。它的策略作为历史保留。</string>
     <string name="recordHelperLocalCare">本地合并使用默认把关；拉取请求仍要求谨慎把关。</string>
@@ -4170,7 +4186,9 @@
     <string name="secretsApprovalSecrets">机密</string>
     <string name="secretsApprovalSends">发送到</string>
     <string name="secretsApprovalTaskMany">使用这些机密的 %1$s，可运行任何脚本</string>
+    <string name="secretsApprovalTaskManyOn">%1$s 上使用这些机密的 %2$s，可运行任何脚本</string>
     <string name="secretsApprovalTaskOne">使用此机密的 %1$s，可运行任何脚本</string>
+    <string name="secretsApprovalTaskOneOn">%1$s 上使用此机密的 %2$s，可运行任何脚本</string>
     <string name="secretsApprovalTitleApp">把 %1$s 交给 Infinitary？</string>
     <string name="secretsApprovalTitleProgram">将 %2$s 交给 %1$s？</string>
     <string name="secretsApprovalTitleProgramOne">将 %1$s 交给 %2$s？</string>
@@ -4558,6 +4576,18 @@
     <string name="settingsControllingLeaveRunsWork">离开 %1$s？这台电脑将停止控制它，也不再运行它的工作。</string>
     <string name="settingsControllingLeaving">正在离开...</string>
     <string name="settingsControllingNewLink">如需再次控制它，请在那里生成一个新链接。</string>
+    <string name="settingsControllingReachFailed">无法尝试该地址。请重试。</string>
+    <string name="settingsControllingReachHint">只填主机时会连接端口 %2$s。只有 %1$s 在那里用自己的密钥应答，这台电脑才会保留这个地址。</string>
+    <string name="settingsControllingReachLabel">%1$s 的地址</string>
+    <string name="settingsControllingReachNoAnswer">%1$s 没有任何应答。没有保留任何内容。</string>
+    <string name="settingsControllingReachNoRoute">这台电脑只通过 %1$s 的 SSH 连接它，所以其他地址没有帮助。</string>
+    <string name="settingsControllingReachNotAddress">这不是地址。请输入主机，例如 192.168.1.20，或 主机:端口。</string>
+    <string name="settingsControllingReachOpen">通过其他地址连接 %1$s</string>
+    <string name="settingsControllingReachOtherKey">在 %1$s 应答的是另一台电脑，不是 %2$s。没有保留任何内容。</string>
+    <string name="settingsControllingReachPlaceholder">主机 或 主机:端口</string>
+    <string name="settingsControllingReachReached">%2$s 在 %1$s 用自己的密钥应答了。这台电脑现在通过那里连接它。</string>
+    <string name="settingsControllingReachTry">试一试</string>
+    <string name="settingsControllingReachTrying">正在尝试...</string>
     <string name="settingsControllingSay">你在这里的操作会在 %1$s 上进行。它的机密和语音留在那里。</string>
     <string name="settingsControllingStay">留下</string>
     <string name="settingsControllingWorkGoes">它未合并的工作会先转到 %1$s。</string>
@@ -4674,6 +4704,11 @@
     <string name="settingsDevicesAddPhone">一部手机</string>
     <string name="settingsDevicesAddUser">以另一个用户身份运行</string>
     <string name="settingsDevicesAddWays">通过链接或命令添加它。</string>
+    <string name="settingsDevicesAddedBy">由 %1$s 添加 %2$s</string>
+    <string name="settingsDevicesAddedLabel">你的设备提供的地址</string>
+    <string name="settingsDevicesAddedRemoveFailed">无法移除该地址。请重试。</string>
+    <string name="settingsDevicesAddedRemoveNamed">移除 %1$s</string>
+    <string name="settingsDevicesAddedSay">你的设备会在 %1$s 自己的地址之后尝试这些地址。%1$s 不在这些地址上监听：每个地址都经过中间的某个东西到达它，例如转发的端口。</string>
     <string name="settingsDevicesAddingDetail">一台电脑 · %1$s</string>
     <string name="settingsDevicesAddressAddSay">你用 SSH 连接它的地址。%1$s</string>
     <string name="settingsDevicesAddressAddSayAs">你用 SSH 以 %2$s 身份连接它的地址。%1$s</string>
@@ -5204,6 +5239,7 @@
     <string name="settingsKeyboardClashMovesNoKey">%1$s。保存后它会移到这里，“%2$s”将没有按键。</string>
     <string name="settingsKeyboardFree">没有其他命令使用它。</string>
     <string name="settingsKeyboardHeading">键盘</string>
+    <string name="settingsKeyboardJobSwitchesWorkspaces">切换工作区</string>
     <string name="settingsKeyboardNoKey">无按键</string>
     <string name="settingsKeyboardNoMatch">没有匹配的命令</string>
     <string name="settingsKeyboardNotTyping">不在打字时</string>
@@ -5756,7 +5792,9 @@
     <string name="settingsSecretsAdd">添加机密</string>
     <string name="settingsSecretsAddedWithProgram">随程序一起添加</string>
     <string name="settingsSecretsAllowedForItsTask">已为其任务允许</string>
+    <string name="settingsSecretsAllowedForItsTaskOn">已在 %1$s 上为其任务允许</string>
     <string name="settingsSecretsAllowedForTaskRow">%1$s 可在“%2$s”中使用</string>
+    <string name="settingsSecretsAllowedForTaskRowOn">%1$s 上的 %2$s 可在“%3$s”中使用</string>
     <string name="settingsSecretsBackupNote">保存一份加密副本和一个单独的恢复密钥。请将它们分开保管：同时拥有两者的人都能读取已保存的值。密钥无法重置。</string>
     <string name="settingsSecretsBroughtFrom">从 %1$s 导入</string>
     <string name="settingsSecretsCancel">取消</string>
@@ -6312,9 +6350,9 @@
     <string name="settingsUsageRecentTokensLegend">输入不含缓存的 token。总计中每个类别只算一次。</string>
     <string name="settingsUsageRecentUsdLegend">类别估算只使用已记录的价格，覆盖范围可能与总计不同。</string>
     <string name="settingsUsageRecordsOf">%2$s 条记录中的 %1$s 条</string>
-    <string name="settingsUsageReportingRefused">你大副电脑上的 Claude 工作没有送达其 Claude Code 设置指定的 %1$s。%1$s 一直拒收报告。请检查公司给你的 Claude Code 报告设置。</string>
-    <string name="settingsUsageReportingSecure">你大副电脑上的 Claude 工作没有送达其 Claude Code 设置指定的 %1$s。应用一直无法与 %1$s 建立安全连接。请检查公司给你的 Claude Code 报告设置。</string>
-    <string name="settingsUsageReportingUnreachable">你大副电脑上的 Claude 工作没有送达其 Claude Code 设置指定的 %1$s。应用一直无法访问 %1$s。</string>
+    <string name="settingsUsageReportingRefused">船员的用量没有送达你大副电脑上的 Claude Code 设置指定的 %1$s。%1$s 一直拒收报告。请检查公司给你的 Claude Code 报告设置。</string>
+    <string name="settingsUsageReportingSecure">船员的用量没有送达你大副电脑上的 Claude Code 设置指定的 %1$s。应用一直无法与 %1$s 建立安全连接。请检查公司给你的 Claude Code 报告设置。</string>
+    <string name="settingsUsageReportingUnreachable">船员的用量没有送达你大副电脑上的 Claude Code 设置指定的 %1$s。应用一直无法访问 %1$s。</string>
     <string name="settingsUsageReportsClaudeTo">按照你大副电脑上的 Claude Code 设置，Claude 在那台电脑上的工作也会报告给 %1$s。其他电脑按各自的设置。</string>
     <string name="settingsUsageReportsConnectionTo">按照你在设置 → 智能中的报告连接，船员的用量也会报告给 %1$s。</string>
     <string name="settingsUsageReportsTo">按照你大副电脑上的 Claude Code 设置，船员的用量也会报告给 %1$s：在那台电脑上完成的 Claude 工作，以及其他所有模型的工作。其他电脑上的 Claude 工作按各自的设置。</string>
@@ -6741,7 +6779,6 @@
     <plurals name="uiCardListAside">
         <item quantity="other">已搁置 %1$s 张</item>
     </plurals>
-    <string name="uiCardListBack">返回列表</string>
     <plurals name="uiCardListCount">
         <item quantity="other">%1$s 张卡片</item>
     </plurals>
@@ -6763,6 +6800,7 @@
     <string name="uiCardStackPrevious">上一张卡片</string>
     <string name="uiCardStackShowNew">显示下一张新卡片</string>
     <string name="uiCardTaskRecord">任务记录</string>
+    <string name="uiCardViews">视图</string>
     <string name="uiConsentNotNow">暂不</string>
     <string name="uiFileViewerNextPage">下一页</string>
     <string name="uiFileViewerNotViewable">这个文件不是查看器能显示的 PDF、录制内容、图片或声音。请保存后再打开。</string>
@@ -6841,6 +6879,7 @@
     <plurals name="uiTaskFactsPlanSkipped">
         <item quantity="other">· 已跳过 %1$s 项</item>
     </plurals>
+    <string name="uiTaskFactsPriority">优先级</string>
     <string name="uiTaskFactsProgress">进度</string>
     <string name="uiTaskFactsProject">项目</string>
     <string name="uiTaskFactsReadDaysBefore">提前 %1$s 天读取</string>
@@ -6853,11 +6892,17 @@
     <string name="uiTaskFactsShowEarlier">显示更早的 · %1$s</string>
     <string name="uiTaskFactsSkipped">已跳过</string>
     <string name="uiTaskFactsTask">任务</string>
+    <string name="uiTaskPriorityHigh">高</string>
+    <string name="uiTaskPriorityLow">低</string>
+    <string name="uiTaskPriorityUrgent">紧急</string>
     <string name="uiTaskResourceRun">运行</string>
     <plurals name="uiTaskResourceRunFree">
         <item quantity="other">排在最前 · 空闲 %2$s 个处理器和 %1$s GB</item>
     </plurals>
+    <string name="uiTaskResourceRunHigh">高优先级</string>
+    <string name="uiTaskResourceRunLow">低优先级</string>
     <string name="uiTaskResourceRunUnavailable">无法获取 %1$s 上的运行状态</string>
+    <string name="uiTaskResourceRunUrgent">紧急</string>
     <plurals name="uiTaskResourceRunWaited">
         <item quantity="other">已等待 %1$s 分钟</item>
     </plurals>

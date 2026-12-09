@@ -31,7 +31,9 @@ source:
   "#if-the-lost-computer-comes-back":
     "1e3636cfd5fa6a15"
   "#how-computers-find-each-other":
-    "cfb7966043b960cb"
+    "cab0d4fde406a671"
+  "#reach-your-first-mate-at-another-address":
+    "a353ca76b8c6dcc7"
   "#built-in-tailscale":
     "ef3ac1b2f938abd2"
 title: Deine anderen Computer
@@ -268,6 +270,14 @@ Einstellungen → **Geräte** zeigt **Wie andere Geräte diesen Computer finden*
 **Über das Internet** lautet „Nie. Infinitary öffnet diesen Computer nicht zum Internet.“
 Um deinen ersten Offizier von anderswo zu steuern, bring beide Computer in dasselbe private Netzwerk.
 
+### Deinen ersten Offizier unter einer anderen Adresse erreichen {#reach-your-first-mate-at-another-address}
+
+Ein Computer kann einen seiner Ports an einen anderen weitergeben, wie ein Windows-PC an ein Linux-System, das er ausführt.
+Dein erster Offizier antwortet dann unter einer Adresse, die sein eigener Computer nicht kennt.
+Öffne auf einem Computer, der ihn steuert, während er nicht erreichbar ist, Einstellungen → **Geräte** und drücke unter seiner Zeile **… unter einer anderen Adresse erreichen**.
+Gib die Adresse ein, oder Adresse und Port, und drücke **Ausprobieren**.
+Infinitary behält die Adresse nur, wenn dein erster Offizier dort mit seinem eigenen Schlüssel antwortet, und verbindet sich dann dort.
+Dein erster Offizier bietet diese Adresse dann deinen anderen Geräten nach seinen eigenen an, unter **Adressen von deinen Geräten**, wo **Entfernen** sie wieder entfernt.
 
 ## Integriertes Tailscale {#built-in-tailscale}
 

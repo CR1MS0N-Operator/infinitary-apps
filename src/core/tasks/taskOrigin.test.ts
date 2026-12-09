@@ -496,6 +496,166 @@ describe("where a card's work came from", () => {
     }
   });
 
+  // INF-10811 replays INF-9444's card, which read "You asked · Dec 4, 1:52 AM ·
+  // through 1 task" with INF-8917's TestFlight message, though INF-8917's
+  // crewmate filed INF-9444 as a defect it found on main (the captain's words:
+  // "this "you asked" line is completely wrong").
+  it("names the task a crewmate found a follow-up on, never quoting the message that started it", () => {
+    const { db, tasks, said } = setup();
+    try {
+      const title = "Cut a TestFlight release after active iOS work merges";
+      const testflight =
+        "once all current active ongoing ios infinitary work all merged, cut a testflight";
+      seedTask(tasks, { id: "0f2238c4", title, status: "completed" });
+      said("6c1d0a2e", testflight, "0f2238c4", "tool:spawn_crewmate", true);
+      const follow = (id: string, followTitle: string) =>
+        tasks.fileFollowup({
+          id,
+          originId: "0f2238c4",
+          title: followTitle,
+          goal: "The iOS journey passes on main again.",
+          why: "testJoinAndRead timed out waiting for Appearance on main.",
+          prompt: "Investigate the timeout.",
+          actor: "crewmate",
+        }).record;
+      const found = follow("c73b4b28", "Investigate testJoinAndRead Appearance timeout on main");
+      const origin = tasks.get("0f2238c4");
+      const from = { kind: "from", at: origin?.createdAt, key: origin?.key, title };
+      expect(tasks.capture.originAbout(found.id)).toEqual(from);
+      // The first mate starting it on the finder's report names the same task.
+      expect(tasks.capture.saveOrigin(found.id, { kind: "report", taskId: "0f2238c4" })).toBe(true);
+      expect(tasks.capture.originAbout(found.id)).toEqual(from);
+      // A message aimed at the follow-up alone still reads as the captain's.
+      said("4b7e9f10", "look at the Settings shortcut first", found.id, "tool:steer_crewmate");
+      expect(tasks.capture.originAbout(found.id)).toMatchObject({
+        kind: "said",
+        text: "look at the Settings shortcut first",
+        through: 0,
+      });
+
+      // A program the crewmate started for its own work, and its part, still
+      // read the message that started that work.
+      seedTask(tasks, {
+        id: "program",
+        title: "Compare the TestFlight builds",
+        status: "running",
+        shape: { kind: "research", program: { script: "return null;", bound: 4 } },
+      });
+      tasks.graph.link("program", "0f2238c4", "discovered-from", "crewmate");
+      seedTask(tasks, {
+        id: "program-part",
+        title: "Read the last build's log",
+        status: "idle",
+        parentId: "program",
+      });
+      expect(tasks.capture.originAbout("program")).toMatchObject({
+        kind: "asked",
+        text: testflight,
+        through: 1,
+      });
+      expect(tasks.capture.originAbout("program-part")).toMatchObject({
+        kind: "asked",
+        text: testflight,
+        through: 2,
+      });
+      // So does a takeover the crewmate filed, branched from the work it continues.
+      const takeover = follow("takeover", "Take over: my branch");
+      tasks.updateFields(takeover.id, { branchFrom: origin?.key }, "firstmate");
+      expect(tasks.capture.originAbout(takeover.id)).toMatchObject({
+        kind: "asked",
+        text: testflight,
+        through: 1,
+      });
+    } finally {
+      db.close();
+    }
+  });
+
+  // Bounded check for INF-10811's rule: the line quotes the message that
+  // started a chain only when no hop between it and the card is a follow-up a
+  // crewmate found; across one, it reads "From" the task beside the card's.
+  it("quotes a chain's starting message unless a crewmate follow-up sits between, across every chain of up to three hops", () => {
+    const { db, tasks, said } = setup();
+    const kinds = ["parent", "basis", "handed", "report", "found", "program", "firstmate"] as const;
+    type Hop = (typeof kinds)[number];
+    const chains: Hop[][] = [];
+    const extend = (chain: Hop[]): void => {
+      if (chain.length) chains.push(chain);
+      if (chain.length < 3) for (const kind of kinds) extend([...chain, kind]);
+    };
+    extend([]);
+    try {
+      chains.forEach((chain, index) => {
+        const ids = [0, ...chain.map((_, hop) => hop + 1)].map((at) => `c${index}-t${at}`);
+        const text = `ship chain ${index}`;
+        seedTask(tasks, {
+          id: ids[0] as string,
+          title: `Chain ${index} start`,
+          status: "completed",
+        });
+        said(`c${index}-ask`, text, ids[0] as string, "tool:spawn_crewmate", true);
+        chain.forEach((hop, at) => {
+          const [earlier, id] = [ids[at] as string, ids[at + 1] as string];
+          const title = `Chain ${index} hop ${at + 1}`;
+          if (hop === "found") {
+            tasks.fileFollowup({
+              id,
+              originId: earlier,
+              title,
+              goal: "The defect is fixed.",
+              why: "Found outside the task's work.",
+              prompt: "Fix it.",
+              actor: "crewmate",
+            });
+            return;
+          }
+          seedTask(tasks, {
+            id,
+            title,
+            status: "idle",
+            ...(hop === "parent" ? { parentId: earlier } : {}),
+            ...(hop === "basis"
+              ? { shape: { kind: "implement" as const, basis: tasks.get(earlier)?.key } }
+              : {}),
+            ...(hop === "program"
+              ? {
+                  shape: {
+                    kind: "research" as const,
+                    program: { script: "return null;", bound: 2 },
+                  },
+                }
+              : {}),
+          });
+          if (hop === "handed") tasks.graph.link(earlier, id, "replaced-by", "firstmate");
+          if (hop === "report") tasks.capture.saveOrigin(id, { kind: "report", taskId: earlier });
+          if (hop === "program") tasks.graph.link(id, earlier, "discovered-from", "crewmate");
+          if (hop === "firstmate") tasks.graph.link(id, earlier, "discovered-from", "firstmate");
+        });
+        const card = ids[chain.length] as string;
+        const label = `chain ${chain.join(" > ")}`;
+        if (!chain.includes("found")) {
+          expect(tasks.capture.originAbout(card), label).toMatchObject({
+            kind: "asked",
+            text,
+            through: chain.length,
+          });
+          return;
+        }
+        // "From" names the task beside the card's, or the task whose work it
+        // took over, which the walk places ahead of it.
+        let named = chain.length - 1;
+        while (named > 0 && chain[named - 1] === "handed") named -= 1;
+        expect(tasks.capture.originAbout(card), label).toMatchObject({
+          kind: "from",
+          key: tasks.get(ids[named] as string)?.key,
+        });
+      });
+      expect(chains).toHaveLength(7 + 7 ** 2 + 7 ** 3);
+    } finally {
+      db.close();
+    }
+  });
+
   it("falls back to the card reply's own text and time when no typed ask row names it", () => {
     const { db, tasks, addCard, addReply } = setup();
     try {

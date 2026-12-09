@@ -2019,6 +2019,34 @@
       <string>还有 %1$ld 项</string>
     </dict>
   </dict>
+  <key>recordHandoffCard</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>other</key>
+      <string>第 %3$@ 轮审查（%2$@）发现 %1$ld 个要问你的问题，应用已把它们发给审查者，由它在卡片上询问。</string>
+    </dict>
+  </dict>
+  <key>recordHandoffFix</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>other</key>
+      <string>第 %3$@ 轮审查（%2$@）发现 %1$ld 处需要修正，应用已把它们发给船员。</string>
+    </dict>
+  </dict>
   <key>recordMoreKnowledge</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>

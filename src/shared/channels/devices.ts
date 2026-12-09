@@ -21,9 +21,11 @@ import {
   deviceInviteSchema,
   deviceRemoveWhenSchema,
   deviceViewSchema,
+  dialAddressSchema,
   joinOutcomeSchema,
   ownComputerNamesSchema,
   PAIRING_LINK_ALSO_MAX,
+  reachAtAnswerSchema,
   thisMacSchema,
 } from "../devices";
 import { firstMatesViewSchema } from "../firstMates";
@@ -549,6 +551,27 @@ export const deviceChannels = {
     request: z.tuple([z.string().min(1).max(64).nullable()]),
     response: deviceAddressesSchema,
   },
+  // An address a window reached this home at with the home's own key, which
+  // the window sends once its connection there is welcomed (docs/devices.md,
+  // "An address a window gave"). Only a paired window asks it, never the
+  // home's own window or a computer that runs work; the home keeps at most
+  // two and offers them after its own.
+  "inf:devices:added-address:add": {
+    effect: "change",
+    surface: "core",
+    reach: "views",
+    request: z.tuple([dialAddressSchema]),
+    response: deviceAddressesSchema,
+  },
+  // Remove on an address a window gave, in Settings -> Devices: links and
+  // welcomes stop offering it.
+  "inf:devices:added-address:remove": {
+    effect: "change",
+    surface: "core",
+    reach: "views",
+    request: z.tuple([dialAddressSchema]),
+    response: deviceAddressesSchema,
+  },
   // Where a project's next task starts (docs/helper.md, "Runs on"): a paired
   // computer that runs work by its id, or null for this Mac. Home only, and
   // refused where this build offers no devices (docs/devices.md); a task
@@ -866,6 +889,16 @@ export const deviceChannels = {
     surface: "host",
     request: z.tuple([]),
     response: okSchema,
+  },
+  // Try it under the Controlling row while the first mate is out of reach
+  // (docs/view.md, "Out of reach: another address"): this computer dials the
+  // typed address pinned to the first mate's key, and keeps it only when the
+  // first mate answered there.
+  "inf:devices:reach-at": {
+    effect: "change",
+    surface: "host",
+    request: z.tuple([z.string().min(1).max(260)]),
+    response: reachAtAnswerSchema,
   },
   // Try again on the notice of a Mac whose work is not set up (docs/view.md,
   // "A Mac that runs work"): the window checks its work half and sets it up

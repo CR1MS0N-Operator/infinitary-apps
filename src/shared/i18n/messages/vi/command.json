@@ -243,6 +243,10 @@
   "commandUsageWrappedWords": "wrapped, chia sẻ, ảnh, tổng kết năm, bài đăng",
   "commandViewerSavePicture": "Lưu nội dung trình xem đang hiển thị",
   "commandViewerSavePictureWords": "tải xuống, ảnh, hình ảnh, tệp, pdf, video, trình xem",
+  "commandViewsLeft": "Hiện chế độ xem bên trái",
+  "commandViewsLeftWords": "danh sách, xếp chồng, cuộc trò chuyện, chế độ xem, trái",
+  "commandViewsRight": "Hiện chế độ xem bên phải",
+  "commandViewsRightWords": "danh sách, xếp chồng, cuộc trò chuyện, chế độ xem, phải",
   "commandWhatsNewShow": "Xem có gì mới",
   "commandWhatsNewShowWords": "phát hành, ghi chú, thay đổi, phiên bản"
 }

@@ -2595,6 +2595,42 @@
       <string>%1$ld de plus</string>
     </dict>
   </dict>
+  <key>recordHandoffCard</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>Le tour de revue %3$@ sur %2$@ a trouvé %1$ld question pour vous ; l’app l’a envoyée au relecteur, qui vous la pose sur une carte.</string>
+      <key>many</key>
+      <string>Le tour de revue %3$@ sur %2$@ a trouvé %1$ld questions pour vous ; l’app les a envoyées au relecteur, qui vous les pose sur une carte.</string>
+      <key>other</key>
+      <string>Le tour de revue %3$@ sur %2$@ a trouvé %1$ld questions pour vous ; l’app les a envoyées au relecteur, qui vous les pose sur une carte.</string>
+    </dict>
+  </dict>
+  <key>recordHandoffFix</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>Le tour de revue %3$@ sur %2$@ a trouvé %1$ld point à corriger ; l’app l’a envoyé à l’équipier.</string>
+      <key>many</key>
+      <string>Le tour de revue %3$@ sur %2$@ a trouvé %1$ld points à corriger ; l’app les a envoyés à l’équipier.</string>
+      <key>other</key>
+      <string>Le tour de revue %3$@ sur %2$@ a trouvé %1$ld points à corriger ; l’app les a envoyés à l’équipier.</string>
+    </dict>
+  </dict>
   <key>recordMoreKnowledge</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>

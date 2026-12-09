@@ -2307,6 +2307,38 @@
       <string>%1$ld more</string>
     </dict>
   </dict>
+  <key>recordHandoffCard</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>Review round %3$@ at %2$@ found %1$ld question for you; the app sent it to the reviewer to ask on a card.</string>
+      <key>other</key>
+      <string>Review round %3$@ at %2$@ found %1$ld questions for you; the app sent them to the reviewer to ask on a card.</string>
+    </dict>
+  </dict>
+  <key>recordHandoffFix</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>Review round %3$@ at %2$@ found %1$ld thing to fix; the app sent it to the crewmate.</string>
+      <key>other</key>
+      <string>Review round %3$@ at %2$@ found %1$ld things to fix; the app sent them to the crewmate.</string>
+    </dict>
+  </dict>
   <key>recordMoreKnowledge</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>

@@ -12,7 +12,7 @@ The active pause record is removed only after the process is gone; any unsent no
 ## Registering a stop
 
 `infinitary-stops-axi` is in every crewmate's shell that has a task channel (`docs/axi-commands.md`, "The stops command").
-`add --label "<what it stops>" '<command that stops it>'` registers a stop, `drop <id>` drops one the crewmate ran itself, and the bare command lists them.
+`add --label "<what it stops>" '<command that stops it>'` registers a stop, `drop <id>` drops one the crewmate ran itself, and the bare command or `list` lists them with their ids.
 A stop keeps its label, its command, and the folder the shell was in when it was registered, where it runs.
 The stops live in `stops.json` in the task's own folder on the computer that runs the task (`crewmates/<task>/` here, the task's folder under the work folder on a computer that runs work), readable only by the user, so they survive a restart (`src/core/tasks/taskStops.ts`).
 A stop deletes what the task created, such as a machine or a simulator it made, and only stops what it borrowed (the captain's answer on INF-3447).

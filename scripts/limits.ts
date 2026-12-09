@@ -902,6 +902,10 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
   },
   "src/shared/devices.ts": {
     PAIRING_LINK_ALSO_MAX: outside("installed readers refuse more; a link carries the first, the welcome all"),
+    // The approved plan's "at most two added addresses" (INF-10489, part reach-another-address).
+    ADDED_ADDRESSES_MAX: record(
+      "a third address a window gives pushes out the oldest; Remove in Settings → Devices frees one",
+    ),
   },
   // A window older or newer than its home checks each Ready list line and move step against this schema.
   "src/shared/homeMove.ts": {

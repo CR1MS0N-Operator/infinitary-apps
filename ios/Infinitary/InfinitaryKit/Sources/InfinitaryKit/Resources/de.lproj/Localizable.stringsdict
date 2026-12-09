@@ -2307,6 +2307,38 @@
       <string>%1$ld weitere</string>
     </dict>
   </dict>
+  <key>recordHandoffCard</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>Review-Runde %3$@ bei %2$@ fand %1$ld Frage an dich; die App hat sie an den Reviewer geschickt, der sie dir auf einer Karte stellt.</string>
+      <key>other</key>
+      <string>Review-Runde %3$@ bei %2$@ fand %1$ld Fragen an dich; die App hat sie an den Reviewer geschickt, der sie dir auf einer Karte stellt.</string>
+    </dict>
+  </dict>
+  <key>recordHandoffFix</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>Review-Runde %3$@ bei %2$@ fand %1$ld Punkt zum Beheben; die App hat ihn an das Crewmitglied geschickt.</string>
+      <key>other</key>
+      <string>Review-Runde %3$@ bei %2$@ fand %1$ld Punkte zum Beheben; die App hat sie an das Crewmitglied geschickt.</string>
+    </dict>
+  </dict>
   <key>recordMoreKnowledge</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>

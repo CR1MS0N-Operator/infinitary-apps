@@ -1515,6 +1515,15 @@ export class CrewSupervisor {
   }
 
   /**
+   * A closed task's work came home from the computer that ran it
+   * (`PlacedCopies.retire`): the ready sweep starts any task that waited to
+   * branch from it (`heldForSourceHome`).
+   */
+  placedWorkHome(): void {
+    void this.watch.sweepGates(this.now());
+  }
+
+  /**
    * These tasks' computer is in reach again and caught up: what waited on
    * their lanes goes now, and a start that waited for it may start.
    */

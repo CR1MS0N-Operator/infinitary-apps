@@ -1134,6 +1134,7 @@ export async function createServices(
     letGo: (taskId, now) =>
       now ? supervisor.placedLetGo(taskId, undefined, now) : supervisor.placedLetGo(taskId),
     awayCopyKept: (taskId) => supervisor.moves.tellAwayCopies(taskId),
+    workHome: () => supervisor.placedWorkHome(),
     letGoUpdate: (deviceId) =>
       supervisor.updates.letGoReturned(deviceId, saveThereFor(workDevices, deviceId)),
   });

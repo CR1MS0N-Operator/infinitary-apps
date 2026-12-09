@@ -51,7 +51,7 @@ import { noteNativeFocusPress, pressesSoFar } from "./presses";
 import { type CommandVia, pressForCommand } from "./pressInput";
 import { projectFocus } from "./projectFocus";
 import { enterCard, moveToRegion, moveToRegionToward } from "./regions";
-import { isHeldEntry, shownEntry } from "./stack";
+import { centerView, isHeldEntry, offeredViews, shownEntry, viewBeside } from "./stack";
 import { type ShellState, useShellStore } from "./store";
 import {
   checkForUpdates,
@@ -93,6 +93,19 @@ function onShownCard(
     (allowArrival || cardReadyForCommands(s, stage.shownId))
   )
     act(stage);
+}
+
+/**
+ * The view beside the one on the stage, `dir` of it in the row (list,
+ * stack, conversation), shown as its segment of the switch shows it; past
+ * either end nothing moves. Off the home screen it goes home first.
+ */
+function stepView(dir: 1 | -1): void {
+  const s = useShellStore.getState();
+  const to = viewBeside(offeredViews(s), centerView(s), dir);
+  if (!to) return;
+  if (s.view !== "home") s.setView("home");
+  s.showView(to);
 }
 
 /** A tab command on the shown task card's strip, while the store still shows that card. */
@@ -442,6 +455,8 @@ const SHELL_COMMANDS: Readonly<Record<ShellCommandId, (via: CommandVia) => void>
     const s = useShellStore.getState();
     s.setCardView(s.cardView === "list" ? "stack" : "list");
   },
+  "views.left": () => stepView(-1),
+  "views.right": () => stepView(1),
   "cards.minimize": () => onShownCard((stage) => stage.minimize?.()),
   // INF-4002: every entry aside, or on an empty stage every card put aside back.
   "cards.minimize-all": () => {
@@ -548,7 +563,7 @@ const SHELL_COMMANDS: Readonly<Record<ShellCommandId, (via: CommandVia) => void>
   "firstmate.reply": () => {
     const s = useShellStore.getState();
     if (s.view !== "home") s.setView("home");
-    s.openConversation();
+    s.showView("conversation");
   },
   "message.take-back": () => void useShellStore.getState().takeBackLast(),
   "settings.runbooks": () => openSettingsAt("runbooks", "[data-runbooks] button"),

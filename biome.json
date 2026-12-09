@@ -448,6 +448,7 @@
         "!src/core/orchestrator/reviews.version.test.ts",
         "!src/core/orchestrator/reviews.wakes.test.ts",
         "!src/core/orchestrator/reviews.answerReturn.test.ts",
+        "!src/core/orchestrator/reviews.handoffLine.test.ts",
         "!src/core/orchestrator/reviews.quiet.test.ts",
         "!src/core/orchestrator/crewBrief.test.ts",
         "!src/core/orchestrator/firstmateAgent.actions.test.ts",

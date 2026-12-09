@@ -11,7 +11,7 @@ source:
   "#integrations-you-connect":
     "dd7b886dec3befd4"
   "#your-companys-usage-reporting":
-    "7e3bbdd67c387beb"
+    "66757e1c14178b2d"
   "#your-own-usage-reporting":
     "713d7c8295a794cf"
   "#update-checks":
@@ -72,9 +72,9 @@ Nếu tệp cài đặt Claude Code hoặc shell của bạn thiết lập báo 
 Công việc của Claude được gửi dưới dạng các bản ghi mà chính Claude Code sẽ gửi đến đó.
 Công việc của mọi mô hình khác được gửi dưới cùng các tên đó, kèm mô hình, nhà cung cấp, token, chi phí ước tính, việc thuyền phó hay thủy thủ đã làm, loại công việc và email đăng nhập Claude Code của bạn, không bao giờ kèm lời của bạn, tiêu đề tác vụ hay tên dự án.
 Cài đặt → **Sử dụng** nêu nơi dữ liệu được gửi đến.
-Nếu nơi đó liên tục từ chối công việc của Claude, hoặc không thể liên lạc được, dòng đó sẽ cho biết thay vào đó.
+Nếu nơi đó liên tục từ chối mức sử dụng của thủy thủ đoàn, hoặc không thể liên lạc được, dòng đó sẽ cho biết thay vào đó.
 Một thiết lập do quản trị viên của công ty bạn quản lý cho cả máy tính sẽ đến thẳng Claude Code, như trước nay vẫn vậy, và Infinitary cũng gửi công việc của mọi mô hình khác đến đó, theo cùng cách.
-Cả hai kiểu thiết lập chỉ nhận công việc của Claude khi nó gửi mức sử dụng qua gRPC, và khi đó Cài đặt → **Sử dụng** sẽ cho biết như vậy.
+Điều này đúng dù thiết lập gửi mức sử dụng theo cách nào: qua HTTP, dưới dạng JSON hoặc protobuf, hay qua gRPC.
 
 ## Báo cáo mức sử dụng của riêng bạn {#your-own-usage-reporting}
 

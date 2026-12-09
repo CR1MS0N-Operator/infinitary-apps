@@ -31,7 +31,9 @@ source:
   "#if-the-lost-computer-comes-back":
     "1e3636cfd5fa6a15"
   "#how-computers-find-each-other":
-    "cfb7966043b960cb"
+    "cab0d4fde406a671"
+  "#reach-your-first-mate-at-another-address":
+    "a353ca76b8c6dcc7"
   "#built-in-tailscale":
     "ef3ac1b2f938abd2"
 title: Seus outros computadores
@@ -268,6 +270,14 @@ Ajustes → **Dispositivos** mostra **Como outros dispositivos encontram este co
 **Pela internet** diz “Nunca. O Infinitary não abre este computador para a internet.”
 Para controlar seu imediato de outro lugar, coloque os dois computadores na mesma rede privada.
 
+### Alcançar seu imediato em outro endereço {#reach-your-first-mate-at-another-address}
+
+Um computador pode passar uma de suas portas para outro, como um PC com Windows para um sistema Linux que ele executa.
+Seu imediato então responde em um endereço que o próprio computador dele não conhece.
+Em um computador que o controla, enquanto ele está fora de alcance, abra Ajustes → **Dispositivos** e pressione **Alcançar … em outro endereço** abaixo da linha dele.
+Digite o endereço, ou o endereço e a porta, e pressione **Tentar**.
+O Infinitary guarda o endereço só se seu imediato responder ali com a própria chave, e então se conecta ali.
+Seu imediato então oferece esse endereço aos seus outros dispositivos depois dos próprios, em **Endereços que seus dispositivos deram**, onde **Remover** o tira.
 
 ## Tailscale integrado {#built-in-tailscale}
 

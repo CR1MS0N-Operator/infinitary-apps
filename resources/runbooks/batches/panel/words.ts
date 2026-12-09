@@ -516,3 +516,20 @@ export function controlsOf(repo: PanelBatchRepo): Control[] {
 export function pausedFor(repo: PanelBatchRepo, now: number): string {
   return m.batchesPanelPausedFor({ duration: took(now - (repo.paused ?? now)) });
 }
+
+/**
+ * The batch a panel row names, handed to the details card as its data so the
+ * card opens on the batch pressed (docs/forge.md, "The Batches panel"):
+ * `open` for the project's open batch, whose number may not exist yet, or a
+ * finished batch's number. The header button and Show your batches hand none.
+ */
+export type BatchFocus = { repoId: string; batch: "open" | number };
+
+/** A card's data read as a `BatchFocus`, or null for anything else. */
+export function batchFocusOf(data: unknown): BatchFocus | null {
+  if (typeof data !== "object" || data === null) return null;
+  const { repoId, batch } = data as Record<string, unknown>;
+  if (typeof repoId !== "string") return null;
+  if (batch !== "open" && typeof batch !== "number") return null;
+  return { repoId, batch };
+}

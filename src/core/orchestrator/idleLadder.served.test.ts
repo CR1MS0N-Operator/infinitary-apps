@@ -561,6 +561,12 @@ describe("the idle ladder (idle crew recovery, docs/report-sort.md)", () => {
     });
 
     it("a spent allowance holds every lane on the account until its reset, then each goes on the first attempt", async () => {
+      clock.now = Date.parse("2026-12-08T19:00:00Z");
+      const resolved = Intl.DateTimeFormat().resolvedOptions();
+      using _zone = vi.spyOn(Intl.DateTimeFormat.prototype, "resolvedOptions").mockReturnValue({
+        ...resolved,
+        timeZone: "America/Los_Angeles",
+      });
       const login = claudeLogin();
       const other = claudeCrewmate();
       const harness = await stopped({ ...login.extras, crewmates: [other] }, claudeCrewmate());
@@ -593,9 +599,7 @@ describe("the idle ladder (idle crew recovery, docs/report-sort.md)", () => {
       expect(cutOffWakes(ops)[0]).toContain(
         `paused: task ${taskId} "Job", task ${otherId} "Other".`,
       );
-      expect(cutOffWakes(ops)[0]).toContain(
-        `before it resets at ${new Date(resetsAt).toISOString()};`,
-      );
+      expect(cutOffWakes(ops)[0]).toContain("before it resets at Tue, Dec 8, 1:00 PM PST;");
       expect(turnWakes(ops)).toEqual([]);
 
       clock.now = resetsAt - 1;

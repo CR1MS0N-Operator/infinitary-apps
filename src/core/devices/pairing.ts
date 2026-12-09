@@ -61,10 +61,12 @@ import {
 import type { Locality } from "./locality";
 import type { OwnKey } from "./ownKey";
 import { PairingAbilities } from "./pairingAbilities";
+import { PairingAdded } from "./pairingAdded";
 import { PairingAddresses } from "./pairingAddresses";
 import { PairingHostTrust } from "./pairingHostTrust";
 import { PairingNames } from "./pairingNames";
 import type { DevicePairingOptions, Link } from "./pairingOptions";
+import { PairingPackageUpdate } from "./pairingPackageUpdate";
 import { type LetterTaken, PairingPushRecords, type PhoneLetterBox } from "./pairingPushRecords";
 import {
   ANDROID_FILE,
@@ -77,8 +79,6 @@ import {
   LIST_FILE,
   LIST_VERSION,
   listSchema,
-  PACKAGE_UPDATE_ADDRESSES,
-  packageUpdateAddressesSchema,
   REACHED_FILE,
   RETURNING_FILE,
   RETURNING_KEY_FILE,
@@ -188,7 +188,7 @@ export class DevicePairing implements PairedDevices {
   private sshUnreadable = false;
   /** The yeses on a check line, by the address the captain typed. */
   private readonly updatePeers = new Map<string, string>();
-  private packageUpdateAddresses: Record<string, string> | null = {};
+  private readonly packageUpdates: PairingPackageUpdate;
   /** The captain's yes for each address's host key, and Infinitary's own SSH key. */
   private readonly hostTrust: PairingHostTrust;
   /** Where each device last reached this Mac. */
@@ -223,6 +223,8 @@ export class DevicePairing implements PairedDevices {
   private readonly timers = new Set<() => void>();
   /** Where devices find this computer, and following its network. */
   private readonly whereFound: PairingAddresses;
+  /** Addresses windows gave this home (docs/devices.md, "An address a window gave"). */
+  private readonly added: PairingAdded;
   private home: KeyIdentity | null = null;
 
   constructor(options: DevicePairingOptions) {
@@ -251,6 +253,7 @@ export class DevicePairing implements PairedDevices {
     this.names = new PairingNames(this.dir, write, problem);
     this.abilities = new PairingAbilities(this.dir, write, problem);
     this.hostTrust = new PairingHostTrust(this.dir, write, problem);
+    this.packageUpdates = new PairingPackageUpdate(this.dir, write, problem);
     this.whereFound = new PairingAddresses({
       port: this.port,
       addsByAddress: options.addsByAddress ?? true,
@@ -260,10 +263,13 @@ export class DevicePairing implements PairedDevices {
       repeat: (ms, run) => this.repeat(ms, run),
       changed: () => this.changed(),
     });
+    this.added = new PairingAdded(this.dir, write, problem);
+    this.whereFound.offerAdded(() => this.added.targets());
     this.load();
+    this.added.load();
     this.loadSeen();
     this.hostTrust.load();
-    this.loadPackageUpdateAddresses();
+    this.packageUpdates.load();
   }
 
   private projection:
@@ -413,11 +419,34 @@ export class DevicePairing implements PairedDevices {
   // Where devices find this computer (`PairingAddresses`, `./pairingAddresses.ts`).
 
   addresses(): DeviceAddresses {
-    return this.whereFound.addresses();
+    return this.withAdded(this.whereFound.addresses());
   }
 
-  addressesAfterLook(): Promise<DeviceAddresses> {
-    return this.whereFound.addressesAfterLook();
+  async addressesAfterLook(): Promise<DeviceAddresses> {
+    return this.withAdded(await this.whereFound.addressesAfterLook());
+  }
+
+  // The giving window verified the home's key before it offered this address.
+  // See docs/devices.md, "An address a window gave".
+  addAddress(address: string, by: string): DeviceAddresses {
+    if (!this.entries.some((entry) => entry.id === by))
+      throw new Error(`Only a device on ${HERE.this}'s list gives it an address.`);
+    if (this.added.add(address, by, this.now(), this.whereFound.ownTargets(false))) this.changed();
+    return this.addresses();
+  }
+
+  /** Remove on an address a window gave, in Settings -> Devices. */
+  removeAddedAddress(address: string): DeviceAddresses {
+    if (this.added.remove(address)) this.changed();
+    return this.addresses();
+  }
+
+  private withAdded(addresses: DeviceAddresses): DeviceAddresses {
+    return this.added.named(
+      addresses,
+      (id) => this.entries.find((entry) => entry.id === id),
+      (entry) => deviceLabel(this.viewOf(entry)),
+    );
   }
 
   checkFirewall(): Promise<void> {
@@ -514,15 +543,7 @@ export class DevicePairing implements PairedDevices {
     if (this.seenAt.delete(deviceId)) this.saveSeen();
     if (this.failedUpdates.delete(deviceId)) this.saveFailedUpdates();
     if (this.sourceAllowedIds.delete(deviceId)) this.saveSourceAllowed();
-    if (this.packageUpdateAddresses && Object.hasOwn(this.packageUpdateAddresses, deviceId)) {
-      const { [deviceId]: _removed, ...remaining } = this.packageUpdateAddresses;
-      try {
-        this.writeFile(PACKAGE_UPDATE_ADDRESSES, remaining);
-        this.packageUpdateAddresses = remaining;
-      } catch {
-        this.onProblem("The Ubuntu update address could not be removed.");
-      }
-    }
+    this.packageUpdates.forget(deviceId);
     if (this.whenBack.delete(deviceId)) this.saveWhenBack();
     const ssh = this.sshRecords.get(deviceId);
     if (ssh) {
@@ -540,6 +561,7 @@ export class DevicePairing implements PairedDevices {
     if (this.systems.delete(deviceId) && !this.systemsUnreadable) this.saveSystems();
     this.names.forget(deviceId);
     this.abilities.forget(deviceId);
+    this.added.forget(deviceId);
     this.phonePushRecords.remove(deviceId);
     this.changed();
     return view;
@@ -1590,19 +1612,6 @@ export class DevicePairing implements PairedDevices {
     this.phonePushRecords.load();
   }
 
-  private loadPackageUpdateAddresses(): void {
-    const path = join(this.dir, PACKAGE_UPDATE_ADDRESSES);
-    if (!existsSync(path)) return;
-    try {
-      this.packageUpdateAddresses = packageUpdateAddressesSchema.parse(
-        JSON.parse(readFileSync(path, "utf8")),
-      );
-    } catch {
-      this.packageUpdateAddresses = null;
-      this.onProblem("The saved Ubuntu update addresses cannot be read.");
-    }
-  }
-
   /** One candidate from the authenticated socket, never a trusted SSH identity. */
   packageUpdatePeer(deviceId: string): string | undefined {
     return this.updatePeers.get(deviceId);
@@ -1610,16 +1619,7 @@ export class DevicePairing implements PairedDevices {
 
   /** Keeps an address only after Remote Login verified this worker's grant. */
   rememberPackageUpdateAddress(deviceId: string, address: string): void {
-    const before = this.packageUpdateAddresses;
-    if (!before || !this.holds(deviceId) || before[deviceId] === address) return;
-    const next = { ...before, [deviceId]: address };
-    try {
-      this.writeFile(PACKAGE_UPDATE_ADDRESSES, next);
-      this.packageUpdateAddresses = next;
-      this.changed();
-    } catch {
-      this.onProblem("The Ubuntu update address could not be saved.");
-    }
+    if (this.holds(deviceId) && this.packageUpdates.remember(deviceId, address)) this.changed();
   }
 
   /**
@@ -1662,7 +1662,7 @@ export class DevicePairing implements PairedDevices {
   private viewOf(entry: Entry): DeviceView {
     const { keyPin: _pin, ...view } = entry;
     const remoteLogin = this.sshRecords.get(entry.id)?.address;
-    const packageUpdateAt = this.packageUpdateAddresses?.[entry.id];
+    const packageUpdateAt = this.packageUpdates.address(entry.id);
     const said = this.systems.get(entry.id);
     const reached = this.reachedAt.get(entry.id);
     let classified = this.reachedNetworks.get(entry);

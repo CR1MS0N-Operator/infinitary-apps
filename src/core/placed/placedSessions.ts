@@ -274,6 +274,7 @@ export class PlacedSessions implements PlacedWork, CrewMachines {
       log: this.log,
       closeThere: (deviceId, task, orderId) => this.closes.closeThere(deviceId, task, orderId),
       awayCopyKept: (taskId) => this.host?.awayCopyKept?.(taskId),
+      workHome: (taskId) => this.host?.workHome?.(taskId),
       copyRecordThere: (deviceId, task) => this.copyRecordThere(deviceId, task),
       heldThere: async (deviceId) =>
         (await this.readRoster(deviceId)).tasks.map((entry) => entry.task),

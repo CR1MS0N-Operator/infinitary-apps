@@ -166,6 +166,10 @@ export const ACTION_EXCEPTIONS: Partial<Record<CoreInvokeChannel, ActionExceptio
     "Sign-in interaction: the browser's return from the computer the captain is at, handed once to the waiting sign-in",
   ],
   "inf:devices:stop": ["credential", "Closes the captain's own open link; nothing is set"],
+  "inf:devices:added-address:add": [
+    "other-computer",
+    "A paired window gives the address it reached its first mate at with that computer's key; only that window gives it",
+  ],
   "inf:devices:push": [
     "other-computer",
     "A paired phone handing where its cards are pushed; not an app setting, and only that phone hands it",
@@ -639,6 +643,10 @@ export const HOST_ACTION_EXCEPTIONS: Partial<Record<HostInvokeChannel, ActionExc
   "inf:devices:show-first-mate": [
     "window",
     `Which first mate the window on this ${COMPUTER.one} shows; the first mate's tools do not reach that window`,
+  ],
+  "inf:devices:reach-at": [
+    "window",
+    `The window of a ${COMPUTER.one} out of reach of its first mate dials another address from there; the first mate's tools do not reach that window`,
   ],
   "inf:devices:set-up-work": [
     "window",

@@ -2595,6 +2595,42 @@
       <string>%1$ld más</string>
     </dict>
   </dict>
+  <key>recordHandoffCard</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>La ronda de revisión %3$@ en %2$@ encontró %1$ld pregunta para ti; la app se la envió al revisor para que te la haga en una tarjeta.</string>
+      <key>many</key>
+      <string>La ronda de revisión %3$@ en %2$@ encontró %1$ld preguntas para ti; la app se las envió al revisor para que te las haga en una tarjeta.</string>
+      <key>other</key>
+      <string>La ronda de revisión %3$@ en %2$@ encontró %1$ld preguntas para ti; la app se las envió al revisor para que te las haga en una tarjeta.</string>
+    </dict>
+  </dict>
+  <key>recordHandoffFix</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>La ronda de revisión %3$@ en %2$@ encontró %1$ld cosa que corregir; la app se la envió al tripulante.</string>
+      <key>many</key>
+      <string>La ronda de revisión %3$@ en %2$@ encontró %1$ld cosas que corregir; la app se las envió al tripulante.</string>
+      <key>other</key>
+      <string>La ronda de revisión %3$@ en %2$@ encontró %1$ld cosas que corregir; la app se las envió al tripulante.</string>
+    </dict>
+  </dict>
   <key>recordMoreKnowledge</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>

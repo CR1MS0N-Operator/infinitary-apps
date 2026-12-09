@@ -769,6 +769,7 @@ export class TaskTurns {
           ? { pictures: input.pictures }
           : {}),
         ...(head !== undefined ? { filesAt: head.length } : {}),
+        ...(input.handoff ? { handoff: input.handoff } : {}),
         ...(typeof input.inboxId === "number" ? { prompts: [] } : {}),
         ...(input.actor === "captain" && input.files?.length
           ? {

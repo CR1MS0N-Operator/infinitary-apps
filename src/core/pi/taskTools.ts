@@ -191,7 +191,7 @@ const PRIORITY = Type.Optional(
   Type.Integer({
     minimum: 0,
     maximum: 3,
-    description: "0 urgent, 1 high, 2 normal (default), 3 low",
+    description: "0 urgent, 1 high, 2 normal (default), 3 low; P0 to P3 name 0 to 3",
   }),
 );
 

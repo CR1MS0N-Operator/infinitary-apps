@@ -506,6 +506,10 @@ One click makes one, copies it and opens the panel at the top reading Copied.
 When this computer moves to another network, the rows follow within seconds, with the tab open, and a computer that still looks at an old address takes its line ("Bringing a computer back").
 The app lists only this computer's own interfaces and never reads another program's settings.
 
+**Addresses your devices gave.**
+Under home's ways, after a hairline, a home that a window gave an address shows the `--text-sm` weight 600 label "Addresses your devices gave" and the `--text-sm --fg-2` line "Your devices try these after the addresses of this computer, which does not listen on them: each reaches it through something in between, such as a forwarded port.", then one row per address in the Devices list's shape: an `ok` dot, the address in mono, "added by MacBook Air today 14:06" under it, and a small secondary "Remove" named "Remove 10.0.0.5:47623".
+It holds at most two; with none, nothing shows.
+
 **A home's firewall.**
 A Linux desktop or a Windows PC may turn on a firewall that drops a computer dialing this one, and nothing would say why it never joins.
 A Linux or Windows home looks at its own firewall, reading only what any user may read and never asking for a password, and when it may keep devices out the tab says so in one place, as one `--text-sm` line in `--warn` with the way to let them in under it in a mono `--text-xs` box on `--bg-0`, the panel's own box:

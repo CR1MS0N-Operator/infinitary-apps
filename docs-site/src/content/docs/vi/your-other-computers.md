@@ -31,7 +31,9 @@ source:
   "#if-the-lost-computer-comes-back":
     "1e3636cfd5fa6a15"
   "#how-computers-find-each-other":
-    "cfb7966043b960cb"
+    "cab0d4fde406a671"
+  "#reach-your-first-mate-at-another-address":
+    "a353ca76b8c6dcc7"
   "#built-in-tailscale":
     "ef3ac1b2f938abd2"
 title: Các máy tính khác của bạn
@@ -267,6 +269,15 @@ Các lần gộp, lần đẩy lên và lần dùng bí mật sẽ chờ cho đ�
 Cài đặt → **Thiết bị** hiển thị **Cách các thiết bị khác tìm thấy máy tính này**: **Trên mạng này** và **Trên mạng riêng của bạn**.
 **Qua internet** ghi “Không bao giờ. Infinitary không mở máy tính này ra internet.”
 Để điều khiển thuyền phó từ nơi khác, hãy đặt cả hai máy tính trên cùng một mạng riêng.
+
+### Kết nối thuyền phó ở địa chỉ khác {#reach-your-first-mate-at-another-address}
+
+Một máy tính có thể chuyển một cổng của nó sang máy khác, như một PC Windows chuyển cho hệ thống Linux chạy trên nó.
+Khi đó thuyền phó trả lời ở một địa chỉ mà chính máy tính của nó không biết.
+Trên máy tính điều khiển nó, khi nó ngoài tầm với, mở Cài đặt → **Thiết bị** và nhấn **Kết nối … ở địa chỉ khác** dưới hàng của nó.
+Nhập địa chỉ, hoặc địa chỉ và cổng, rồi nhấn **Thử**.
+Infinitary chỉ giữ địa chỉ nếu thuyền phó trả lời ở đó bằng khóa của chính nó, rồi kết nối ở đó.
+Sau đó thuyền phó đưa địa chỉ này cho các thiết bị khác của bạn sau địa chỉ của chính nó, trong **Địa chỉ thiết bị của bạn đã đưa**, nơi **Gỡ bỏ** bỏ nó đi.
 
 ## Tailscale tích hợp {#built-in-tailscale}
 

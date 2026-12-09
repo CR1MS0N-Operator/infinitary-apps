@@ -1358,6 +1358,10 @@
     <string name="commandUsageWrappedWords">wrapped, 공유, 이미지, 연말 결산, 게시</string>
     <string name="commandViewerSavePicture">보기에 보이는 것 저장</string>
     <string name="commandViewerSavePictureWords">다운로드, 사진, 이미지, 파일, pdf, 비디오, 보기</string>
+    <string name="commandViewsLeft">왼쪽 보기 표시</string>
+    <string name="commandViewsLeftWords">목록, 스택, 대화, 보기, 왼쪽</string>
+    <string name="commandViewsRight">오른쪽 보기 표시</string>
+    <string name="commandViewsRightWords">목록, 스택, 대화, 보기, 오른쪽</string>
     <string name="commandWhatsNewShow">새로운 기능 보기</string>
     <string name="commandWhatsNewShowWords">릴리스, 노트, 변경, 버전</string>
     <string name="composerContinueWriting">계속 쓰기</string>
@@ -3686,6 +3690,7 @@
     <string name="placeOther">다른 컴퓨터</string>
     <string name="placePremiumModelWait">대기 중: 이 작업에 지정된 모델 %1$s이(가) 지금 프리미엄에 있지만, 프리미엄은 요청되지 않았어요. 기존 작업은 시작한 곳에 그대로 있어요.</string>
     <string name="placeRunningAs">%1$s(으)로 실행</string>
+    <string name="placeSourceHomeWait">%1$s에서 %2$s의 작업이 돌아오기를 기다리는 중입니다. 그 작업이 저장되면 저절로 시작합니다.</string>
     <string name="placeTaskWait">\"%1$s\": %2$s</string>
     <string name="placeThisComputer">이 컴퓨터</string>
     <string name="placeUseOnNoneHere">이 컴퓨터에는 이 프로젝트의 작업을 실행할 수 있는 계정이 없습니다. 설정 → 지능에서 계정의 사용 범위에 이 프로젝트를 추가하세요.</string>
@@ -3898,6 +3903,17 @@
     <string name="recordGoCaptain">내가 누른 시작으로 시작이 허용됐어요</string>
     <string name="recordGoFirstmate">일등항해사가 시작을 허용했어요</string>
     <string name="recordGoQueued">대기열에 넣었으므로 기다리는 일이 끝나면 시작이 허용돼요</string>
+    <plurals name="recordHandoffCard">
+        <item quantity="other">%2$s에서 검토 %3$s회차가 여쭤볼 질문 %1$s개를 찾았고, 앱이 검토 담당에게 보내 카드로 묻게 했어요.</item>
+    </plurals>
+    <string name="recordHandoffDecided">검토가 끝난 뒤 앱이 검토 담당의 카드에서 고른 선택을 선원에게 보냈어요.</string>
+    <string name="recordHandoffDecision">앱이 검토 담당의 카드에서 고른 선택을 선원에게 보냈어요.</string>
+    <plurals name="recordHandoffFix">
+        <item quantity="other">%2$s에서 검토 %3$s회차가 고칠 점 %1$s개를 찾았고, 앱이 선원에게 보냈어요.</item>
+    </plurals>
+    <string name="recordHandoffProof">%1$s에서 검토 %2$s회차가 코드를 통과시켰고, 앱이 선원에게 실제 검증을 요청했어요.</string>
+    <string name="recordHandoffReread">앱이 %1$s의 버전 %2$s을(를) 검토 %3$s회차를 위해 검토 담당에게 돌려보냈어요.</string>
+    <string name="recordHandoffShip">%1$s에서 검토 %2$s회차를 통과했고, 앱이 선원에게 변경을 전달하라고 했어요.</string>
     <string name="recordHelperAskFirstMate">이 작업의 설정을 바꾸려면 일등항해사에게 요청하세요.</string>
     <string name="recordHelperClosed">이 작업은 닫혔어요. 정책은 기록으로 남아요.</string>
     <string name="recordHelperLocalCare">로컬 병합에는 기본 주의 수준이 적용되고, 끌어오기 요청에는 여전히 신중하게가 요청돼요.</string>
@@ -4170,7 +4186,9 @@
     <string name="secretsApprovalSecrets">비밀 정보</string>
     <string name="secretsApprovalSends">보낼 곳</string>
     <string name="secretsApprovalTaskMany">이 비밀 정보들을 쓰는 %1$s, 어떤 스크립트든</string>
+    <string name="secretsApprovalTaskManyOn">%1$s에서 이 비밀 정보들을 쓰는 %2$s, 어떤 스크립트든</string>
     <string name="secretsApprovalTaskOne">이 비밀 정보를 쓰는 %1$s, 어떤 스크립트든</string>
+    <string name="secretsApprovalTaskOneOn">%1$s에서 이 비밀 정보를 쓰는 %2$s, 어떤 스크립트든</string>
     <string name="secretsApprovalTitleApp">%1$s을(를) Infinitary에 줄까요?</string>
     <string name="secretsApprovalTitleProgram">%2$s을(를) %1$s에 줄까요?</string>
     <string name="secretsApprovalTitleProgramOne">%1$s을(를) %2$s에 줄까요?</string>
@@ -4558,6 +4576,18 @@
     <string name="settingsControllingLeaveRunsWork">%1$s에서 나갈까요? 이 컴퓨터는 더 이상 그곳을 제어하지 않고 작업도 실행하지 않아요.</string>
     <string name="settingsControllingLeaving">나가는 중...</string>
     <string name="settingsControllingNewLink">다시 제어하려면 그곳에서 새 링크를 만드세요.</string>
+    <string name="settingsControllingReachFailed">그 주소를 시도하지 못했어요. 다시 시도해 주세요.</string>
+    <string name="settingsControllingReachHint">호스트만 입력하면 포트 %2$s로 연결해요. %1$s이 그곳에서 자신의 키로 응답할 때만 이 컴퓨터가 주소를 저장해요.</string>
+    <string name="settingsControllingReachLabel">%1$s의 주소</string>
+    <string name="settingsControllingReachNoAnswer">%1$s에서 아무것도 응답하지 않았어요. 아무것도 저장하지 않았어요.</string>
+    <string name="settingsControllingReachNoRoute">이 컴퓨터는 %1$s의 SSH로만 연결하므로 다른 주소는 도움이 되지 않아요.</string>
+    <string name="settingsControllingReachNotAddress">주소가 아니에요. 192.168.1.20 같은 호스트나 호스트:포트를 입력하세요.</string>
+    <string name="settingsControllingReachOpen">다른 주소로 %1$s에 연결</string>
+    <string name="settingsControllingReachOtherKey">%1$s에서 %2$s이 아닌 다른 컴퓨터가 응답했어요. 아무것도 저장하지 않았어요.</string>
+    <string name="settingsControllingReachPlaceholder">호스트 또는 호스트:포트</string>
+    <string name="settingsControllingReachReached">%2$s이 %1$s에서 자신의 키로 응답했어요. 이제 이 컴퓨터는 그곳으로 연결해요.</string>
+    <string name="settingsControllingReachTry">시도</string>
+    <string name="settingsControllingReachTrying">시도하는 중...</string>
     <string name="settingsControllingSay">여기서 하는 일은 %1$s에서 일어나요. 그곳의 비밀 정보와 음성은 그곳에 남아요.</string>
     <string name="settingsControllingStay">머무르기</string>
     <string name="settingsControllingWorkGoes">병합되지 않은 작업은 먼저 %1$s(으)로 옮겨져요.</string>
@@ -4674,6 +4704,11 @@
     <string name="settingsDevicesAddPhone">휴대폰</string>
     <string name="settingsDevicesAddUser">다른 사용자로 실행</string>
     <string name="settingsDevicesAddWays">링크나 명령으로 추가해요.</string>
+    <string name="settingsDevicesAddedBy">%1$s이 추가 %2$s</string>
+    <string name="settingsDevicesAddedLabel">기기가 알려 준 주소</string>
+    <string name="settingsDevicesAddedRemoveFailed">그 주소를 제거하지 못했어요. 다시 시도해 주세요.</string>
+    <string name="settingsDevicesAddedRemoveNamed">%1$s 제거</string>
+    <string name="settingsDevicesAddedSay">기기는 %1$s의 주소 다음에 이 주소들을 시도해요. %1$s은 이 주소들에서 수신하지 않아요. 각 주소는 전달된 포트처럼 중간에 있는 무언가를 거쳐 닿아요.</string>
     <string name="settingsDevicesAddingDetail">컴퓨터 · %1$s</string>
     <string name="settingsDevicesAddressAddSay">SSH로 접속할 때 쓰는 주소예요. %1$s</string>
     <string name="settingsDevicesAddressAddSayAs">%2$s(으)로 SSH 접속할 때 쓰는 주소예요. %1$s</string>
@@ -5204,6 +5239,7 @@
     <string name="settingsKeyboardClashMovesNoKey">%1$s. 저장하면 이 키가 여기로 옮겨지고, “%2$s”에는 키가 없게 돼요.</string>
     <string name="settingsKeyboardFree">다른 명령이 쓰지 않는 키예요.</string>
     <string name="settingsKeyboardHeading">키보드</string>
+    <string name="settingsKeyboardJobSwitchesWorkspaces">작업 공간을 전환합니다</string>
     <string name="settingsKeyboardNoKey">키 없음</string>
     <string name="settingsKeyboardNoMatch">일치하는 명령이 없어요</string>
     <string name="settingsKeyboardNotTyping">입력 중이 아닐 때</string>
@@ -5756,7 +5792,9 @@
     <string name="settingsSecretsAdd">비밀 정보 추가</string>
     <string name="settingsSecretsAddedWithProgram">프로그램과 함께 추가함</string>
     <string name="settingsSecretsAllowedForItsTask">해당 작업에 허용됨</string>
+    <string name="settingsSecretsAllowedForItsTaskOn">%1$s에서 해당 작업에 허용됨</string>
     <string name="settingsSecretsAllowedForTaskRow">%1$s이(가) “%2$s”에 사용할 수 있어요</string>
+    <string name="settingsSecretsAllowedForTaskRowOn">%1$s의 %2$s이(가) “%3$s”에 사용할 수 있어요</string>
     <string name="settingsSecretsBackupNote">암호화된 사본과 별도의 복구 키를 저장하세요. 둘은 따로 보관하세요: 둘 다 가진 사람은 저장된 값을 읽을 수 있어요. 키를 재설정하는 방법은 없어요.</string>
     <string name="settingsSecretsBroughtFrom">%1$s에서 가져옴</string>
     <string name="settingsSecretsCancel">취소</string>
@@ -6312,9 +6350,9 @@
     <string name="settingsUsageRecentTokensLegend">입력에는 캐시된 토큰이 빠져 있어요. 합계는 각 항목을 한 번만 세요.</string>
     <string name="settingsUsageRecentUsdLegend">항목별 추정은 기록된 가격만 써요. 그래서 다루는 범위가 합계와 다를 수 있어요.</string>
     <string name="settingsUsageRecordsOf">기록 %2$s개 중 %1$s개</string>
-    <string name="settingsUsageReportingRefused">일등항해사의 컴퓨터에서 하는 Claude 작업이 그 컴퓨터의 Claude Code 설정이 지정한 %1$s에 전달되지 않고 있어요. %1$s에서 보고를 계속 거부하고 있어요. 회사에서 받은 Claude Code 보고 설정을 확인하세요.</string>
-    <string name="settingsUsageReportingSecure">일등항해사의 컴퓨터에서 하는 Claude 작업이 그 컴퓨터의 Claude Code 설정이 지정한 %1$s에 전달되지 않고 있어요. 앱이 %1$s에 계속 안전하게 연결하지 못하고 있어요. 회사에서 받은 Claude Code 보고 설정을 확인하세요.</string>
-    <string name="settingsUsageReportingUnreachable">일등항해사의 컴퓨터에서 하는 Claude 작업이 그 컴퓨터의 Claude Code 설정이 지정한 %1$s에 전달되지 않고 있어요. 앱이 %1$s에 계속 닿지 못하고 있어요.</string>
+    <string name="settingsUsageReportingRefused">크루의 사용량이 일등항해사 컴퓨터의 Claude Code 설정이 지정한 %1$s에 전달되지 않고 있어요. %1$s에서 보고를 계속 거부하고 있어요. 회사에서 받은 Claude Code 보고 설정을 확인하세요.</string>
+    <string name="settingsUsageReportingSecure">크루의 사용량이 일등항해사 컴퓨터의 Claude Code 설정이 지정한 %1$s에 전달되지 않고 있어요. 앱이 %1$s에 계속 안전하게 연결하지 못하고 있어요. 회사에서 받은 Claude Code 보고 설정을 확인하세요.</string>
+    <string name="settingsUsageReportingUnreachable">크루의 사용량이 일등항해사 컴퓨터의 Claude Code 설정이 지정한 %1$s에 전달되지 않고 있어요. 앱이 %1$s에 계속 닿지 못하고 있어요.</string>
     <string name="settingsUsageReportsClaudeTo">일등항해사의 컴퓨터에서 하는 Claude 작업은 그 컴퓨터의 Claude Code 설정에 따라 %1$s에도 보고됩니다. 다른 컴퓨터는 각자의 설정을 따릅니다.</string>
     <string name="settingsUsageReportsConnectionTo">설정 → 지능의 보고 연결에 따라 선원들의 사용량은 %1$s에도 보고됩니다.</string>
     <string name="settingsUsageReportsTo">일등항해사 컴퓨터의 Claude Code 설정에 따라 크루의 사용량은 %1$s에도 보고됩니다. 그 컴퓨터에서 한 Claude 작업과 다른 모든 모델의 작업입니다. 다른 컴퓨터의 Claude 작업은 각자의 설정을 따릅니다.</string>
@@ -6741,7 +6779,6 @@
     <plurals name="uiCardListAside">
         <item quantity="other">치워 둔 카드 %1$s개</item>
     </plurals>
-    <string name="uiCardListBack">목록으로 돌아가기</string>
     <plurals name="uiCardListCount">
         <item quantity="other">카드 %1$s개</item>
     </plurals>
@@ -6763,6 +6800,7 @@
     <string name="uiCardStackPrevious">이전 카드</string>
     <string name="uiCardStackShowNew">다음 새 카드 보기</string>
     <string name="uiCardTaskRecord">작업 기록</string>
+    <string name="uiCardViews">보기</string>
     <string name="uiConsentNotNow">나중에</string>
     <string name="uiFileViewerNextPage">다음 페이지</string>
     <string name="uiFileViewerNotViewable">이 파일은 보기에서 보여 줄 수 있는 PDF, 녹화본, 사진, 소리가 아니에요. 저장해서 여세요.</string>
@@ -6841,6 +6879,7 @@
     <plurals name="uiTaskFactsPlanSkipped">
         <item quantity="other">· %1$s개 건너뜀</item>
     </plurals>
+    <string name="uiTaskFactsPriority">우선순위</string>
     <string name="uiTaskFactsProgress">진행</string>
     <string name="uiTaskFactsProject">프로젝트</string>
     <string name="uiTaskFactsReadDaysBefore">%1$s일 전에 읽음</string>
@@ -6853,11 +6892,17 @@
     <string name="uiTaskFactsShowEarlier">이전 항목 보기 · %1$s</string>
     <string name="uiTaskFactsSkipped">건너뜀</string>
     <string name="uiTaskFactsTask">작업</string>
+    <string name="uiTaskPriorityHigh">높음</string>
+    <string name="uiTaskPriorityLow">낮음</string>
+    <string name="uiTaskPriorityUrgent">긴급</string>
     <string name="uiTaskResourceRun">실행</string>
     <plurals name="uiTaskResourceRunFree">
         <item quantity="other">다음 차례 · 프로세서 %2$s개와 %1$sGB 여유</item>
     </plurals>
+    <string name="uiTaskResourceRunHigh">우선순위 높음</string>
+    <string name="uiTaskResourceRunLow">우선순위 낮음</string>
     <string name="uiTaskResourceRunUnavailable">%1$s에서 실행 상태를 알 수 없음</string>
+    <string name="uiTaskResourceRunUrgent">긴급</string>
     <plurals name="uiTaskResourceRunWaited">
         <item quantity="other">%1$s분째 대기 중</item>
     </plurals>

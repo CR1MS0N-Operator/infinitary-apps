@@ -150,7 +150,15 @@ group=
 # coming before or after that. A signal leaves nothing on disk when a wrapper
 # is killed outright, as a temporary file would.
 outerWrapper=
-if [ "${1:-}" = _group ]; then group=1; outerWrapper=${2:-}; shift 2; fi
+# It also starts this child with error output on /dev/null and the caller's
+# on a spare descriptor, named next; the child takes it back before it can
+# print anything, and closes the spare as the caller had it.
+if [ "${1:-}" = _group ]; then
+  group=1
+  outerWrapper=${2:-}
+  case ${3:-} in ''|*[!0-9]*|0|1|2) ;; *) eval "exec 2>&$3 $3>&-" ;; esac
+  shift 3
+fi
 
 # Signals the outer wrapper only while it is still this group's parent: a
 # wrapper that already ended may have left its number to an unrelated program.
@@ -193,10 +201,23 @@ if [ -z "$group" ] && [ -z "${INFINITARY_LOAD_HOLD:-}" ]; then
   started=
   trapped=
   trap 'started=1; trapped=1' USR1
+  # Job control moves the child into its own group from both sides of the
+  # fork. On macOS the child's own move can lose that race and bash prints
+  # "child setpgid (N to N): Operation not permitted", though the parent's
+  # move made the group. So the child forks with error output on /dev/null,
+  # and the caller's waits on the first descriptor the caller left closed.
+  # A caller with error output closed has nothing to keep.
+  spare=
+  if true >&2; then
+    spare=3
+    while { true >&"$spare"; } 2>/dev/null; do spare=$((spare + 1)); done
+    eval "exec $spare>&2 2>/dev/null"
+  fi
   set -m
-  "$BASH" "$0" _group "$$" run --processors "$cpu" --memory-mib "$memory" -- "$@" <&0 &
+  "$BASH" "$0" _group "$$" "$spare" run --processors "$cpu" --memory-mib "$memory" -- "$@" <&0 &
   child=$!
   set +m
+  [ -z "$spare" ] || eval "exec 2>&$spare $spare>&-"
   trap 'trapped=1; kill -INT -- -"$child" 2>/dev/null' INT
   trap 'trapped=1; kill -TERM -- -"$child" 2>/dev/null' TERM
   trap 'trapped=1; kill -HUP -- -"$child" 2>/dev/null' HUP

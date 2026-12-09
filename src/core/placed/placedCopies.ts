@@ -109,6 +109,8 @@ export type PlacedCopiesOptions = {
   closeThere: (deviceId: string, taskId: string, orderId?: string) => Promise<unknown>;
   /** A copy a task left on a computer it moved off while out of reach is kept now (`keepAwayCopy`). */
   awayCopyKept?: (taskId: string) => void;
+  /** A closed task's work is saved home and its copy there removed (`retire`). */
+  workHome?: (taskId: string) => void;
   /**
    * Brings home what the task's conversation record there holds past this
    * Mac's copy (`PlacedSessions.copyRecordThere`), before its folder there goes.
@@ -719,6 +721,8 @@ export class PlacedCopies {
             closed.outcome === "kept" ? closed.reason : "its work could not be kept here first",
           );
         this.retiredThere.add(taskId);
+        // A task that waits to branch from this one starts now, not at the next tick.
+        this.options.workHome?.(taskId);
         // This Mac's copy of the branch goes with it, as a local task's does.
         if (repoDir && record.branch) await this.forgetBranch(repoDir, record.branch);
         if (repoDir)

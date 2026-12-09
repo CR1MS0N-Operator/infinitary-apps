@@ -1411,6 +1411,10 @@
     <string name="commandUsageWrappedWords">wrapped, share, picture, year in review, post</string>
     <string name="commandViewerSavePicture">Save what the viewer shows</string>
     <string name="commandViewerSavePictureWords">download, picture, image, file, pdf, video, viewer</string>
+    <string name="commandViewsLeft">Show the view on the left</string>
+    <string name="commandViewsLeftWords">list, stack, conversation, view, left</string>
+    <string name="commandViewsRight">Show the view on the right</string>
+    <string name="commandViewsRightWords">list, stack, conversation, view, right</string>
     <string name="commandWhatsNewShow">Show what\'s new</string>
     <string name="commandWhatsNewShowWords">release, notes, changes, version</string>
     <string name="composerContinueWriting">Continue writing</string>
@@ -3814,6 +3818,7 @@
     <string name="placeOther">The other computer</string>
     <string name="placePremiumModelWait">Waiting: %1$s, the model named for this task, is now at Premium, and premium was not asked for. Existing work stays where it started.</string>
     <string name="placeRunningAs">Running as %1$s</string>
+    <string name="placeSourceHomeWait">Waiting for %2$s\'s work to come back from %1$s. It starts by itself once that work is saved.</string>
     <string name="placeTaskWait">\"%1$s\": %2$s</string>
     <string name="placeThisComputer">this computer</string>
     <string name="placeUseOnNoneHere">No account on this computer may run this project\'s work. Add the project to an account\'s Use on in Settings → Intelligence.</string>
@@ -4042,6 +4047,19 @@
     <string name="recordGoCaptain">your Start gave it the go</string>
     <string name="recordGoFirstmate">your first mate gave it the go</string>
     <string name="recordGoQueued">you queued it, which gives it the go once its waits end</string>
+    <plurals name="recordHandoffCard">
+        <item quantity="one">Review round %3$s at %2$s found %1$s question for you; the app sent it to the reviewer to ask on a card.</item>
+        <item quantity="other">Review round %3$s at %2$s found %1$s questions for you; the app sent them to the reviewer to ask on a card.</item>
+    </plurals>
+    <string name="recordHandoffDecided">The app sent the choice on the reviewer\'s card to the crewmate after the review closed.</string>
+    <string name="recordHandoffDecision">The app sent the choice on the reviewer\'s card to the crewmate.</string>
+    <plurals name="recordHandoffFix">
+        <item quantity="one">Review round %3$s at %2$s found %1$s thing to fix; the app sent it to the crewmate.</item>
+        <item quantity="other">Review round %3$s at %2$s found %1$s things to fix; the app sent them to the crewmate.</item>
+    </plurals>
+    <string name="recordHandoffProof">Review round %2$s at %1$s passed the code; the app asked the crewmate for live validation.</string>
+    <string name="recordHandoffReread">The app returned version %2$s of %1$s to the reviewer for review round %3$s.</string>
+    <string name="recordHandoffShip">Review round %2$s at %1$s passed; the app told the crewmate to deliver the change.</string>
     <string name="recordHelperAskFirstMate">Ask your first mate to change these for this task.</string>
     <string name="recordHelperClosed">This task is closed. Its policies are kept as history.</string>
     <string name="recordHelperLocalCare">Local merge uses Default rigor; Careful remains requested for pull requests.</string>
@@ -4330,7 +4348,9 @@
     <string name="secretsApprovalSecrets">Secrets</string>
     <string name="secretsApprovalSends">Sends to</string>
     <string name="secretsApprovalTaskMany">%1$s with these secrets, running any script</string>
+    <string name="secretsApprovalTaskManyOn">%2$s on %1$s with these secrets, running any script</string>
     <string name="secretsApprovalTaskOne">%1$s with this secret, running any script</string>
+    <string name="secretsApprovalTaskOneOn">%2$s on %1$s with this secret, running any script</string>
     <string name="secretsApprovalTitleApp">Give %1$s to Infinitary?</string>
     <string name="secretsApprovalTitleProgram">Give %2$s to %1$s?</string>
     <string name="secretsApprovalTitleProgramOne">Give the %1$s to %2$s?</string>
@@ -4725,6 +4745,18 @@
     <string name="settingsControllingLeaveRunsWork">Leave %1$s? This computer stops controlling it and running its work.</string>
     <string name="settingsControllingLeaving">Leaving...</string>
     <string name="settingsControllingNewLink">To control it again, make a new link there.</string>
+    <string name="settingsControllingReachFailed">Could not try that address. Please try again.</string>
+    <string name="settingsControllingReachHint">A host alone is dialed at port %2$s. This computer keeps the address only if %1$s answers there with its own key.</string>
+    <string name="settingsControllingReachLabel">Address of %1$s</string>
+    <string name="settingsControllingReachNoAnswer">Nothing answered at %1$s. Nothing was kept.</string>
+    <string name="settingsControllingReachNoRoute">This computer reaches %1$s only through its SSH, so another address cannot help.</string>
+    <string name="settingsControllingReachNotAddress">That is not an address. Type a host, such as 192.168.1.20, or host:port.</string>
+    <string name="settingsControllingReachOpen">Reach %1$s at another address</string>
+    <string name="settingsControllingReachOtherKey">Another computer answered at %1$s, not %2$s. Nothing was kept.</string>
+    <string name="settingsControllingReachPlaceholder">host or host:port</string>
+    <string name="settingsControllingReachReached">%2$s answered at %1$s with its own key. This computer reaches it there now.</string>
+    <string name="settingsControllingReachTry">Try it</string>
+    <string name="settingsControllingReachTrying">Trying...</string>
     <string name="settingsControllingSay">What you do here happens on %1$s. Its Secrets and voice stay there.</string>
     <string name="settingsControllingStay">Stay</string>
     <string name="settingsControllingWorkGoes">Its unmerged work goes to %1$s first.</string>
@@ -4841,6 +4873,11 @@
     <string name="settingsDevicesAddPhone">A phone</string>
     <string name="settingsDevicesAddUser">Running as another user</string>
     <string name="settingsDevicesAddWays">Add it by a link or a command.</string>
+    <string name="settingsDevicesAddedBy">added by %1$s %2$s</string>
+    <string name="settingsDevicesAddedLabel">Addresses your devices gave</string>
+    <string name="settingsDevicesAddedRemoveFailed">Could not remove that address. Please try again.</string>
+    <string name="settingsDevicesAddedRemoveNamed">Remove %1$s</string>
+    <string name="settingsDevicesAddedSay">Your devices try these after the addresses of %1$s, which does not listen on them: each reaches it through something in between, such as a forwarded port.</string>
     <string name="settingsDevicesAddingDetail">a computer · %1$s</string>
     <string name="settingsDevicesAddressAddSay">The address you use with SSH for it. %1$s</string>
     <string name="settingsDevicesAddressAddSayAs">The address you use with SSH for it, as %2$s. %1$s</string>
@@ -5386,6 +5423,7 @@
     <string name="settingsKeyboardClashMovesNoKey">%1$s. Saving moves it here, and “%2$s” will have no key.</string>
     <string name="settingsKeyboardFree">No other command uses it.</string>
     <string name="settingsKeyboardHeading">Keyboard</string>
+    <string name="settingsKeyboardJobSwitchesWorkspaces">switches workspaces</string>
     <string name="settingsKeyboardNoKey">No key</string>
     <string name="settingsKeyboardNoMatch">No command matches</string>
     <string name="settingsKeyboardNotTyping">When not typing</string>
@@ -5952,7 +5990,9 @@
     <string name="settingsSecretsAdd">Add secret</string>
     <string name="settingsSecretsAddedWithProgram">Added with the program</string>
     <string name="settingsSecretsAllowedForItsTask">Allowed for its task</string>
+    <string name="settingsSecretsAllowedForItsTaskOn">Allowed for its task on %1$s</string>
     <string name="settingsSecretsAllowedForTaskRow">%1$s may use it for “%2$s”</string>
+    <string name="settingsSecretsAllowedForTaskRowOn">%2$s on %1$s may use it for “%3$s”</string>
     <string name="settingsSecretsBackupNote">Save an encrypted copy and a separate recovery key. Keep them apart: anyone with both can read the saved values. There is no key reset.</string>
     <string name="settingsSecretsBroughtFrom">Brought from %1$s</string>
     <string name="settingsSecretsCancel">Cancel</string>
@@ -6519,9 +6559,9 @@
     <string name="settingsUsageRecentTokensLegend">Input excludes cached tokens. Total counts each category once.</string>
     <string name="settingsUsageRecentUsdLegend">Category estimates use recorded prices only. Their coverage can differ from the total.</string>
     <string name="settingsUsageRecordsOf">%1$s of %2$s records</string>
-    <string name="settingsUsageReportingRefused">Claude work on your first mate’s computer is not reaching %1$s, which its Claude Code settings name. %1$s keeps turning the reports away. Check the reporting settings your company gave you for Claude Code.</string>
-    <string name="settingsUsageReportingSecure">Claude work on your first mate’s computer is not reaching %1$s, which its Claude Code settings name. The app keeps failing to connect to %1$s securely. Check the reporting settings your company gave you for Claude Code.</string>
-    <string name="settingsUsageReportingUnreachable">Claude work on your first mate’s computer is not reaching %1$s, which its Claude Code settings name. The app keeps failing to reach %1$s.</string>
+    <string name="settingsUsageReportingRefused">Your crew’s usage is not reaching %1$s, which the Claude Code settings on your first mate’s computer name. %1$s keeps turning the reports away. Check the reporting settings your company gave you for Claude Code.</string>
+    <string name="settingsUsageReportingSecure">Your crew’s usage is not reaching %1$s, which the Claude Code settings on your first mate’s computer name. The app keeps failing to connect to %1$s securely. Check the reporting settings your company gave you for Claude Code.</string>
+    <string name="settingsUsageReportingUnreachable">Your crew’s usage is not reaching %1$s, which the Claude Code settings on your first mate’s computer name. The app keeps failing to reach %1$s.</string>
     <string name="settingsUsageReportsClaudeTo">Claude work on your first mate’s computer is also reported to %1$s, as its Claude Code settings ask. Other computers follow their own settings.</string>
     <string name="settingsUsageReportsConnectionTo">Your crew’s usage is also reported to %1$s, as your reporting connection in Settings → Intelligence asks.</string>
     <string name="settingsUsageReportsTo">Your crew’s usage is also reported to %1$s, as the Claude Code settings on your first mate’s computer ask: Claude work done there, and every other model’s work. Claude work on other computers follows their own settings.</string>
@@ -6955,7 +6995,6 @@
         <item quantity="one">%1$s put aside</item>
         <item quantity="other">%1$s put aside</item>
     </plurals>
-    <string name="uiCardListBack">Back to list</string>
     <plurals name="uiCardListCount">
         <item quantity="one">%1$s card</item>
         <item quantity="other">%1$s cards</item>
@@ -6979,6 +7018,7 @@
     <string name="uiCardStackPrevious">Previous card</string>
     <string name="uiCardStackShowNew">Show the next new card</string>
     <string name="uiCardTaskRecord">Task record</string>
+    <string name="uiCardViews">Views</string>
     <string name="uiConsentNotNow">Not now</string>
     <string name="uiFileViewerNextPage">Next page</string>
     <string name="uiFileViewerNotViewable">This file is not a PDF, recording, picture or sound the viewer can show. Save it to open it.</string>
@@ -7060,6 +7100,7 @@
         <item quantity="one">· %1$s skipped</item>
         <item quantity="other">· %1$s skipped</item>
     </plurals>
+    <string name="uiTaskFactsPriority">Priority</string>
     <string name="uiTaskFactsProgress">Progress</string>
     <string name="uiTaskFactsProject">Project</string>
     <string name="uiTaskFactsReadDaysBefore">read %1$sd before</string>
@@ -7072,12 +7113,18 @@
     <string name="uiTaskFactsShowEarlier">Show earlier · %1$s</string>
     <string name="uiTaskFactsSkipped">skipped</string>
     <string name="uiTaskFactsTask">Task</string>
+    <string name="uiTaskPriorityHigh">High</string>
+    <string name="uiTaskPriorityLow">Low</string>
+    <string name="uiTaskPriorityUrgent">Urgent</string>
     <string name="uiTaskResourceRun">Run</string>
     <plurals name="uiTaskResourceRunFree">
         <item quantity="one">first in line · %2$s processor and %1$s GB free</item>
         <item quantity="other">first in line · %2$s processors and %1$s GB free</item>
     </plurals>
+    <string name="uiTaskResourceRunHigh">high priority</string>
+    <string name="uiTaskResourceRunLow">low priority</string>
     <string name="uiTaskResourceRunUnavailable">Run status unavailable on %1$s</string>
+    <string name="uiTaskResourceRunUrgent">urgent</string>
     <plurals name="uiTaskResourceRunWaited">
         <item quantity="one">waited %1$s minute</item>
         <item quantity="other">waited %1$s minutes</item>

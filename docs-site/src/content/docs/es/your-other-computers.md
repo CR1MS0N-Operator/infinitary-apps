@@ -31,7 +31,9 @@ source:
   "#if-the-lost-computer-comes-back":
     "1e3636cfd5fa6a15"
   "#how-computers-find-each-other":
-    "cfb7966043b960cb"
+    "cab0d4fde406a671"
+  "#reach-your-first-mate-at-another-address":
+    "a353ca76b8c6dcc7"
   "#built-in-tailscale":
     "ef3ac1b2f938abd2"
 title: Tus otras computadoras
@@ -268,6 +270,14 @@ Configuración → **Dispositivos** muestra **Cómo encuentran esta computadora 
 **Por internet** dice «Nunca. Infinitary no abre esta computadora a internet».
 Para controlar a tu primer oficial desde otro lugar, pon las dos computadoras en la misma red privada.
 
+### Llegar a tu primer oficial en otra dirección {#reach-your-first-mate-at-another-address}
+
+Una computadora puede pasar uno de sus puertos a otro, como una PC con Windows a un sistema Linux que ejecuta.
+Tu primer oficial responde entonces en una dirección que su propia computadora no conoce.
+En una computadora que lo controla, mientras está fuera de alcance, abre Configuración → **Dispositivos** y pulsa **Llegar a … en otra dirección** bajo su fila.
+Escribe la dirección, o la dirección y el puerto, y pulsa **Probar**.
+Infinitary guarda la dirección solo si tu primer oficial responde allí con su propia clave, y entonces se conecta allí.
+Tu primer oficial ofrece entonces esa dirección a tus otros dispositivos después de las suyas, en **Direcciones que dieron tus dispositivos**, donde **Quitar** la quita.
 
 ## Tailscale integrado {#built-in-tailscale}
 

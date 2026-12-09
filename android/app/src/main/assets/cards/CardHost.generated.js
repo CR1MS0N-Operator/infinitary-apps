@@ -44983,6 +44983,130 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `download, picture, image, file, pdf, video, viewer`;
   }
+  function commandViewsLeft() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `إظهار العرض على اليسار`;
+      case "de":
+        return `Die Ansicht links zeigen`;
+      case "es":
+        return `Mostrar la vista de la izquierda`;
+      case "fr":
+        return `Afficher la vue de gauche`;
+      case "ja":
+        return `左の表示に切り替える`;
+      case "ko":
+        return `왼쪽 보기 표시`;
+      case "pt-BR":
+        return `Mostrar a visualização à esquerda`;
+      case "ru":
+        return `Показать вид слева`;
+      case "vi":
+        return `Hiện chế độ xem bên trái`;
+      case "zh-Hans":
+        return `显示左侧的视图`;
+      case "zh-Hant":
+        return `顯示左側的檢視`;
+      case "en-XA":
+        return `[Šĥöŵ ţĥé ṽîéŵ öñ ţĥé ļéƒţ ~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Show the view on the left‬`;
+    }
+    return `Show the view on the left`;
+  }
+  function commandViewsLeftWords() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `قائمة, كومة, محادثة, عرض, يسار`;
+      case "de":
+        return `Liste, Stapel, Unterhaltung, Ansicht, links`;
+      case "es":
+        return `lista, pila, conversación, vista, izquierda`;
+      case "fr":
+        return `liste, pile, conversation, vue, gauche`;
+      case "ja":
+        return `リスト, スタック, 会話, 表示, 左`;
+      case "ko":
+        return `목록, 스택, 대화, 보기, 왼쪽`;
+      case "pt-BR":
+        return `lista, pilha, conversa, visualização, esquerda`;
+      case "ru":
+        return `список, стопка, разговор, вид, слева`;
+      case "vi":
+        return `danh sách, xếp chồng, cuộc trò chuyện, chế độ xem, trái`;
+      case "zh-Hans":
+        return `列表, 卡片堆, 对话, 视图, 左`;
+      case "zh-Hant":
+        return `清單, 卡片堆, 對話, 檢視, 左`;
+      case "en-XA":
+        return `[ļîšţ, šţáçķ, çöñṽéŕšáţîöñ, ṽîéŵ, ļéƒţ ~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮list, stack, conversation, view, left‬`;
+    }
+    return `list, stack, conversation, view, left`;
+  }
+  function commandViewsRight() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `إظهار العرض على اليمين`;
+      case "de":
+        return `Die Ansicht rechts zeigen`;
+      case "es":
+        return `Mostrar la vista de la derecha`;
+      case "fr":
+        return `Afficher la vue de droite`;
+      case "ja":
+        return `右の表示に切り替える`;
+      case "ko":
+        return `오른쪽 보기 표시`;
+      case "pt-BR":
+        return `Mostrar a visualização à direita`;
+      case "ru":
+        return `Показать вид справа`;
+      case "vi":
+        return `Hiện chế độ xem bên phải`;
+      case "zh-Hans":
+        return `显示右侧的视图`;
+      case "zh-Hant":
+        return `顯示右側的檢視`;
+      case "en-XA":
+        return `[Šĥöŵ ţĥé ṽîéŵ öñ ţĥé ŕîĝĥţ ~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Show the view on the right‬`;
+    }
+    return `Show the view on the right`;
+  }
+  function commandViewsRightWords() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `قائمة, كومة, محادثة, عرض, يمين`;
+      case "de":
+        return `Liste, Stapel, Unterhaltung, Ansicht, rechts`;
+      case "es":
+        return `lista, pila, conversación, vista, derecha`;
+      case "fr":
+        return `liste, pile, conversation, vue, droite`;
+      case "ja":
+        return `リスト, スタック, 会話, 表示, 右`;
+      case "ko":
+        return `목록, 스택, 대화, 보기, 오른쪽`;
+      case "pt-BR":
+        return `lista, pilha, conversa, visualização, direita`;
+      case "ru":
+        return `список, стопка, разговор, вид, справа`;
+      case "vi":
+        return `danh sách, xếp chồng, cuộc trò chuyện, chế độ xem, phải`;
+      case "zh-Hans":
+        return `列表, 卡片堆, 对话, 视图, 右`;
+      case "zh-Hant":
+        return `清單, 卡片堆, 對話, 檢視, 右`;
+      case "en-XA":
+        return `[ļîšţ, šţáçķ, çöñṽéŕšáţîöñ, ṽîéŵ, ŕîĝĥţ ~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮list, stack, conversation, view, right‬`;
+    }
+    return `list, stack, conversation, view, right`;
+  }
   function commandWhatsNewShow() {
     switch (currentLanguage()) {
       case "ar":
@@ -79753,6 +79877,39 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Running as ${user}`;
   }
+  function placeSourceHomeWait(input2) {
+    const computer = input2.computer;
+    const task = input2.task;
+    switch (currentLanguage()) {
+      case "ar":
+        return `في الانتظار: يعود عمل ${task} من ${computer}. تبدأ من تلقاء نفسها بعد حفظ ذلك العمل.`;
+      case "de":
+        return `Wartet, bis die Arbeit von ${task} von ${computer} zurückkommt. Sie startet von selbst, sobald diese Arbeit gesichert ist.`;
+      case "es":
+        return `Esperando a que el trabajo de ${task} vuelva desde ${computer}. Empieza sola en cuanto ese trabajo quede guardado.`;
+      case "fr":
+        return `En attente du retour du travail de ${task} depuis ${computer}. Elle démarre d’elle-même dès que ce travail est enregistré.`;
+      case "ja":
+        return `${computer} から ${task} の作業が戻るのを待っています。その作業が保存されると自動で始まります。`;
+      case "ko":
+        return `${computer}에서 ${task}의 작업이 돌아오기를 기다리는 중입니다. 그 작업이 저장되면 저절로 시작합니다.`;
+      case "pt-BR":
+        return `Aguardando o trabalho de ${task} voltar de ${computer}. Ela começa sozinha assim que esse trabalho for salvo.`;
+      case "ru":
+        return `Ожидание: работа задачи ${task} возвращается с компьютера ${computer}. Задача начнётся сама, как только эта работа будет сохранена.`;
+      case "vi":
+        return `Đang chờ công việc của ${task} được đưa về từ ${computer}. Nó tự bắt đầu ngay khi công việc đó được lưu.`;
+      case "zh-Hans":
+        return `等待 ${task} 的工作从 ${computer} 传回。这项工作保存后，它会自动开始。`;
+      case "zh-Hant":
+        return `等待 ${task} 的工作從 ${computer} 傳回。這項工作儲存後，它會自動開始。`;
+      case "en-XA":
+        return `[Ŵáîţîñĝ ƒöŕ ${task}'š ŵöŕķ ţö çöɱé ƀáçķ ƒŕöɱ ${computer}. Îţ šţáŕţš ƀý îţšéļƒ öñçé ţĥáţ ŵöŕķ îš šáṽéð. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Waiting for ‬${task}‮'s work to come back from ‬${computer}‮. It starts by itself once that work is saved.‬`;
+    }
+    return `Waiting for ${task}'s work to come back from ${computer}. It starts by itself once that work is saved.`;
+  }
   function placeTaskWait(input2) {
     const title = input2.title;
     const wait = input2.wait;
@@ -86703,6 +86860,392 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮you queued it, which gives it the go once its waits end‬`;
     }
     return `you queued it, which gives it the go once its waits end`;
+  }
+  function recordHandoffCard(input2) {
+    const count = formatNumber(input2.count);
+    const head2 = input2.head;
+    const round2 = input2.round;
+    switch (currentLanguage()) {
+      case "ar":
+        switch (pluralCategory(input2.count)) {
+          case "zero":
+            return `وجدت جولة المراجعة ${round2} على النسخة ${head2}: ${count} سؤال لك؛ أرسلها التطبيق إلى المراجِع ليطرحها عليك في بطاقة.`;
+          case "one":
+            return `وجدت جولة المراجعة ${round2} على النسخة ${head2}: ${count} سؤال لك؛ أرسله التطبيق إلى المراجِع ليطرحه عليك في بطاقة.`;
+          case "two":
+            return `وجدت جولة المراجعة ${round2} على النسخة ${head2}: ${count} سؤالين لك؛ أرسلهما التطبيق إلى المراجِع ليطرحهما عليك في بطاقة.`;
+          case "few":
+            return `وجدت جولة المراجعة ${round2} على النسخة ${head2}: ${count} أسئلة لك؛ أرسلها التطبيق إلى المراجِع ليطرحها عليك في بطاقة.`;
+          case "many":
+            return `وجدت جولة المراجعة ${round2} على النسخة ${head2}: ${count} سؤالًا لك؛ أرسلها التطبيق إلى المراجِع ليطرحها عليك في بطاقة.`;
+          default:
+            return `وجدت جولة المراجعة ${round2} على النسخة ${head2}: ${count} سؤال لك؛ أرسلها التطبيق إلى المراجِع ليطرحها عليك في بطاقة.`;
+        }
+      case "de":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `Review-Runde ${round2} bei ${head2} fand ${count} Frage an dich; die App hat sie an den Reviewer geschickt, der sie dir auf einer Karte stellt.`;
+          default:
+            return `Review-Runde ${round2} bei ${head2} fand ${count} Fragen an dich; die App hat sie an den Reviewer geschickt, der sie dir auf einer Karte stellt.`;
+        }
+      case "es":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `La ronda de revisión ${round2} en ${head2} encontró ${count} pregunta para ti; la app se la envió al revisor para que te la haga en una tarjeta.`;
+          case "many":
+            return `La ronda de revisión ${round2} en ${head2} encontró ${count} preguntas para ti; la app se las envió al revisor para que te las haga en una tarjeta.`;
+          default:
+            return `La ronda de revisión ${round2} en ${head2} encontró ${count} preguntas para ti; la app se las envió al revisor para que te las haga en una tarjeta.`;
+        }
+      case "fr":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `Le tour de revue ${round2} sur ${head2} a trouvé ${count} question pour vous ; l’app l’a envoyée au relecteur, qui vous la pose sur une carte.`;
+          case "many":
+            return `Le tour de revue ${round2} sur ${head2} a trouvé ${count} questions pour vous ; l’app les a envoyées au relecteur, qui vous les pose sur une carte.`;
+          default:
+            return `Le tour de revue ${round2} sur ${head2} a trouvé ${count} questions pour vous ; l’app les a envoyées au relecteur, qui vous les pose sur une carte.`;
+        }
+      case "ja":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `レビューの第${round2}ラウンド（${head2}）であなたへの質問が${count}件見つかり、アプリがレビュー担当に送ってカードで尋ねるようにしました。`;
+        }
+      case "ko":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `${head2}에서 검토 ${round2}회차가 여쭤볼 질문 ${count}개를 찾았고, 앱이 검토 담당에게 보내 카드로 묻게 했어요.`;
+        }
+      case "pt-BR":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `A rodada de revisão ${round2} em ${head2} encontrou ${count} pergunta para você; o app a enviou ao revisor para perguntar em um cartão.`;
+          case "many":
+            return `A rodada de revisão ${round2} em ${head2} encontrou ${count} perguntas para você; o app as enviou ao revisor para perguntar em um cartão.`;
+          default:
+            return `A rodada de revisão ${round2} em ${head2} encontrou ${count} perguntas para você; o app as enviou ao revisor para perguntar em um cartão.`;
+        }
+      case "ru":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `Раунд ревью ${round2} на версии ${head2} нашёл ${count} вопрос к вам; приложение отправило его ревьюеру, чтобы тот задал его на карточке.`;
+          case "few":
+            return `Раунд ревью ${round2} на версии ${head2} нашёл ${count} вопроса к вам; приложение отправило их ревьюеру, чтобы тот задал их на карточке.`;
+          case "many":
+            return `Раунд ревью ${round2} на версии ${head2} нашёл ${count} вопросов к вам; приложение отправило их ревьюеру, чтобы тот задал их на карточке.`;
+          default:
+            return `Раунд ревью ${round2} на версии ${head2} нашёл ${count} вопроса к вам; приложение отправило их ревьюеру, чтобы тот задал их на карточке.`;
+        }
+      case "vi":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `Vòng rà soát ${round2} ở ${head2} tìm thấy ${count} câu hỏi cho bạn; ứng dụng đã gửi chúng cho người rà soát để hỏi bạn trên một thẻ.`;
+        }
+      case "zh-Hans":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `第 ${round2} 轮审查（${head2}）发现 ${count} 个要问你的问题，应用已把它们发给审查者，由它在卡片上询问。`;
+        }
+      case "zh-Hant":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `第 ${round2} 輪審查（${head2}）發現 ${count} 個要問你的問題，應用程式已把它們傳給審查者，由它在卡片上詢問。`;
+        }
+      case "en-XA":
+        switch (pluralCategory(input2.count, "en")) {
+          case "one":
+            return `[Ŕéṽîéŵ ŕöûñð ${round2} áţ ${head2} ƒöûñð ${count} ǫûéšţîöñ ƒöŕ ýöû; ţĥé áþþ šéñţ îţ ţö ţĥé ŕéṽîéŵéŕ ţö ášķ öñ á çáŕð. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+          default:
+            return `[Ŕéṽîéŵ ŕöûñð ${round2} áţ ${head2} ƒöûñð ${count} ǫûéšţîöñš ƒöŕ ýöû; ţĥé áþþ šéñţ ţĥéɱ ţö ţĥé ŕéṽîéŵéŕ ţö ášķ öñ á çáŕð. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+        }
+      case "ar-XB":
+        switch (pluralCategory(input2.count, "en")) {
+          case "one":
+            return `‮Review round ‬${round2}‮ at ‬${head2}‮ found ‬${count}‮ question for you; the app sent it to the reviewer to ask on a card.‬`;
+          default:
+            return `‮Review round ‬${round2}‮ at ‬${head2}‮ found ‬${count}‮ questions for you; the app sent them to the reviewer to ask on a card.‬`;
+        }
+    }
+    switch (pluralCategory(input2.count)) {
+      case "one":
+        return `Review round ${round2} at ${head2} found ${count} question for you; the app sent it to the reviewer to ask on a card.`;
+      default:
+        return `Review round ${round2} at ${head2} found ${count} questions for you; the app sent them to the reviewer to ask on a card.`;
+    }
+  }
+  function recordHandoffDecided() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `أرسل التطبيق إلى فرد الطاقم الاختيار الذي تم على بطاقة المراجِع بعد انتهاء المراجعة.`;
+      case "de":
+        return `Die App hat die Wahl auf der Karte des Reviewers an das Crewmitglied geschickt, nachdem das Review abgeschlossen war.`;
+      case "es":
+        return `La app le envió al tripulante la elección hecha en la tarjeta del revisor, después de que terminó la revisión.`;
+      case "fr":
+        return `L’app a envoyé à l’équipier le choix fait sur la carte du relecteur, après la clôture de la revue.`;
+      case "ja":
+        return `レビューが終わった後、アプリがレビュー担当のカードでの選択を乗組員に送りました。`;
+      case "ko":
+        return `검토가 끝난 뒤 앱이 검토 담당의 카드에서 고른 선택을 선원에게 보냈어요.`;
+      case "pt-BR":
+        return `O app enviou ao tripulante a escolha feita no cartão do revisor, depois que a revisão terminou.`;
+      case "ru":
+        return `Приложение отправило выбор с карточки ревьюера члену экипажа после того, как ревью закрылось.`;
+      case "vi":
+        return `Ứng dụng đã gửi lựa chọn trên thẻ của người rà soát cho thủy thủ sau khi rà soát kết thúc.`;
+      case "zh-Hans":
+        return `审查结束后，应用已把审查者卡片上的选择发给船员。`;
+      case "zh-Hant":
+        return `審查結束後，應用程式已把審查者卡片上的選擇傳給船員。`;
+      case "en-XA":
+        return `[Ţĥé áþþ šéñţ ţĥé çĥöîçé öñ ţĥé ŕéṽîéŵéŕ'š çáŕð ţö ţĥé çŕéŵɱáţé áƒţéŕ ţĥé ŕéṽîéŵ çļöšéð. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮The app sent the choice on the reviewer's card to the crewmate after the review closed.‬`;
+    }
+    return `The app sent the choice on the reviewer's card to the crewmate after the review closed.`;
+  }
+  function recordHandoffDecision() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `أرسل التطبيق إلى فرد الطاقم الاختيار الذي تم على بطاقة المراجِع.`;
+      case "de":
+        return `Die App hat die Wahl auf der Karte des Reviewers an das Crewmitglied geschickt.`;
+      case "es":
+        return `La app le envió al tripulante la elección hecha en la tarjeta del revisor.`;
+      case "fr":
+        return `L’app a envoyé à l’équipier le choix fait sur la carte du relecteur.`;
+      case "ja":
+        return `アプリがレビュー担当のカードでの選択を乗組員に送りました。`;
+      case "ko":
+        return `앱이 검토 담당의 카드에서 고른 선택을 선원에게 보냈어요.`;
+      case "pt-BR":
+        return `O app enviou ao tripulante a escolha feita no cartão do revisor.`;
+      case "ru":
+        return `Приложение отправило выбор с карточки ревьюера члену экипажа.`;
+      case "vi":
+        return `Ứng dụng đã gửi lựa chọn trên thẻ của người rà soát cho thủy thủ.`;
+      case "zh-Hans":
+        return `应用已把审查者卡片上的选择发给船员。`;
+      case "zh-Hant":
+        return `應用程式已把審查者卡片上的選擇傳給船員。`;
+      case "en-XA":
+        return `[Ţĥé áþþ šéñţ ţĥé çĥöîçé öñ ţĥé ŕéṽîéŵéŕ'š çáŕð ţö ţĥé çŕéŵɱáţé. ~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮The app sent the choice on the reviewer's card to the crewmate.‬`;
+    }
+    return `The app sent the choice on the reviewer's card to the crewmate.`;
+  }
+  function recordHandoffFix(input2) {
+    const count = formatNumber(input2.count);
+    const head2 = input2.head;
+    const round2 = input2.round;
+    switch (currentLanguage()) {
+      case "ar":
+        switch (pluralCategory(input2.count)) {
+          case "zero":
+            return `وجدت جولة المراجعة ${round2} على النسخة ${head2}: ${count} نقطة للتصحيح؛ أرسلها التطبيق إلى فرد الطاقم.`;
+          case "one":
+            return `وجدت جولة المراجعة ${round2} على النسخة ${head2}: ${count} نقطة للتصحيح؛ أرسلها التطبيق إلى فرد الطاقم.`;
+          case "two":
+            return `وجدت جولة المراجعة ${round2} على النسخة ${head2}: ${count} نقطتين للتصحيح؛ أرسلهما التطبيق إلى فرد الطاقم.`;
+          case "few":
+            return `وجدت جولة المراجعة ${round2} على النسخة ${head2}: ${count} نقاط للتصحيح؛ أرسلها التطبيق إلى فرد الطاقم.`;
+          case "many":
+            return `وجدت جولة المراجعة ${round2} على النسخة ${head2}: ${count} نقطة للتصحيح؛ أرسلها التطبيق إلى فرد الطاقم.`;
+          default:
+            return `وجدت جولة المراجعة ${round2} على النسخة ${head2}: ${count} نقطة للتصحيح؛ أرسلها التطبيق إلى فرد الطاقم.`;
+        }
+      case "de":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `Review-Runde ${round2} bei ${head2} fand ${count} Punkt zum Beheben; die App hat ihn an das Crewmitglied geschickt.`;
+          default:
+            return `Review-Runde ${round2} bei ${head2} fand ${count} Punkte zum Beheben; die App hat sie an das Crewmitglied geschickt.`;
+        }
+      case "es":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `La ronda de revisión ${round2} en ${head2} encontró ${count} cosa que corregir; la app se la envió al tripulante.`;
+          case "many":
+            return `La ronda de revisión ${round2} en ${head2} encontró ${count} cosas que corregir; la app se las envió al tripulante.`;
+          default:
+            return `La ronda de revisión ${round2} en ${head2} encontró ${count} cosas que corregir; la app se las envió al tripulante.`;
+        }
+      case "fr":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `Le tour de revue ${round2} sur ${head2} a trouvé ${count} point à corriger ; l’app l’a envoyé à l’équipier.`;
+          case "many":
+            return `Le tour de revue ${round2} sur ${head2} a trouvé ${count} points à corriger ; l’app les a envoyés à l’équipier.`;
+          default:
+            return `Le tour de revue ${round2} sur ${head2} a trouvé ${count} points à corriger ; l’app les a envoyés à l’équipier.`;
+        }
+      case "ja":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `レビューの第${round2}ラウンド（${head2}）で直す点が${count}件見つかり、アプリが乗組員に送りました。`;
+        }
+      case "ko":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `${head2}에서 검토 ${round2}회차가 고칠 점 ${count}개를 찾았고, 앱이 선원에게 보냈어요.`;
+        }
+      case "pt-BR":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `A rodada de revisão ${round2} em ${head2} encontrou ${count} ponto a corrigir; o app o enviou ao tripulante.`;
+          case "many":
+            return `A rodada de revisão ${round2} em ${head2} encontrou ${count} pontos a corrigir; o app os enviou ao tripulante.`;
+          default:
+            return `A rodada de revisão ${round2} em ${head2} encontrou ${count} pontos a corrigir; o app os enviou ao tripulante.`;
+        }
+      case "ru":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `Раунд ревью ${round2} на версии ${head2} нашёл ${count} пункт для исправления; приложение отправило его члену экипажа.`;
+          case "few":
+            return `Раунд ревью ${round2} на версии ${head2} нашёл ${count} пункта для исправления; приложение отправило их члену экипажа.`;
+          case "many":
+            return `Раунд ревью ${round2} на версии ${head2} нашёл ${count} пунктов для исправления; приложение отправило их члену экипажа.`;
+          default:
+            return `Раунд ревью ${round2} на версии ${head2} нашёл ${count} пункта для исправления; приложение отправило их члену экипажа.`;
+        }
+      case "vi":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `Vòng rà soát ${round2} ở ${head2} tìm thấy ${count} điểm cần sửa; ứng dụng đã gửi chúng cho thủy thủ.`;
+        }
+      case "zh-Hans":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `第 ${round2} 轮审查（${head2}）发现 ${count} 处需要修正，应用已把它们发给船员。`;
+        }
+      case "zh-Hant":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `第 ${round2} 輪審查（${head2}）發現 ${count} 處需要修正，應用程式已把它們傳給船員。`;
+        }
+      case "en-XA":
+        switch (pluralCategory(input2.count, "en")) {
+          case "one":
+            return `[Ŕéṽîéŵ ŕöûñð ${round2} áţ ${head2} ƒöûñð ${count} ţĥîñĝ ţö ƒîẋ; ţĥé áþþ šéñţ îţ ţö ţĥé çŕéŵɱáţé. ~~~~~~~~~~~~~~~~~~~~~~~~]`;
+          default:
+            return `[Ŕéṽîéŵ ŕöûñð ${round2} áţ ${head2} ƒöûñð ${count} ţĥîñĝš ţö ƒîẋ; ţĥé áþþ šéñţ ţĥéɱ ţö ţĥé çŕéŵɱáţé. ~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+        }
+      case "ar-XB":
+        switch (pluralCategory(input2.count, "en")) {
+          case "one":
+            return `‮Review round ‬${round2}‮ at ‬${head2}‮ found ‬${count}‮ thing to fix; the app sent it to the crewmate.‬`;
+          default:
+            return `‮Review round ‬${round2}‮ at ‬${head2}‮ found ‬${count}‮ things to fix; the app sent them to the crewmate.‬`;
+        }
+    }
+    switch (pluralCategory(input2.count)) {
+      case "one":
+        return `Review round ${round2} at ${head2} found ${count} thing to fix; the app sent it to the crewmate.`;
+      default:
+        return `Review round ${round2} at ${head2} found ${count} things to fix; the app sent them to the crewmate.`;
+    }
+  }
+  function recordHandoffProof(input2) {
+    const head2 = input2.head;
+    const round2 = input2.round;
+    switch (currentLanguage()) {
+      case "ar":
+        return `اجتازت الشيفرة جولة المراجعة ${round2} على النسخة ${head2}؛ طلب التطبيق من فرد الطاقم التحقق المباشر.`;
+      case "de":
+        return `Review-Runde ${round2} bei ${head2} hat den Code bestanden; die App hat das Crewmitglied um die Live-Prüfung gebeten.`;
+      case "es":
+        return `La ronda de revisión ${round2} en ${head2} aprobó el código; la app le pidió al tripulante la validación en vivo.`;
+      case "fr":
+        return `Le tour de revue ${round2} sur ${head2} a validé le code ; l’app a demandé à l’équipier la validation en direct.`;
+      case "ja":
+        return `レビューの第${round2}ラウンド（${head2}）でコードが通り、アプリが乗組員に実地検証を頼みました。`;
+      case "ko":
+        return `${head2}에서 검토 ${round2}회차가 코드를 통과시켰고, 앱이 선원에게 실제 검증을 요청했어요.`;
+      case "pt-BR":
+        return `A rodada de revisão ${round2} em ${head2} aprovou o código; o app pediu ao tripulante a validação ao vivo.`;
+      case "ru":
+        return `Раунд ревью ${round2} на версии ${head2} принял код; приложение попросило члена экипажа о проверке вживую.`;
+      case "vi":
+        return `Vòng rà soát ${round2} ở ${head2} đã chấp nhận mã; ứng dụng đã nhờ thủy thủ kiểm chứng trực tiếp.`;
+      case "zh-Hans":
+        return `第 ${round2} 轮审查（${head2}）通过了代码，应用已请船员做实测验证。`;
+      case "zh-Hant":
+        return `第 ${round2} 輪審查（${head2}）通過了程式碼，應用程式已請船員進行實測驗證。`;
+      case "en-XA":
+        return `[Ŕéṽîéŵ ŕöûñð ${round2} áţ ${head2} þáššéð ţĥé çöðé; ţĥé áþþ ášķéð ţĥé çŕéŵɱáţé ƒöŕ ļîṽé ṽáļîðáţîöñ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Review round ‬${round2}‮ at ‬${head2}‮ passed the code; the app asked the crewmate for live validation.‬`;
+    }
+    return `Review round ${round2} at ${head2} passed the code; the app asked the crewmate for live validation.`;
+  }
+  function recordHandoffReread(input2) {
+    const change = input2.change;
+    const head2 = input2.head;
+    const round2 = input2.round;
+    switch (currentLanguage()) {
+      case "ar":
+        return `أعاد التطبيق النسخة ${head2} من ${change} إلى المراجِع لجولة المراجعة ${round2}.`;
+      case "de":
+        return `Die App hat Version ${head2} von ${change} für Review-Runde ${round2} an den Reviewer zurückgegeben.`;
+      case "es":
+        return `La app devolvió la versión ${head2} de ${change} al revisor para la ronda de revisión ${round2}.`;
+      case "fr":
+        return `L’app a renvoyé la version ${head2} de ${change} au relecteur pour le tour de revue ${round2}.`;
+      case "ja":
+        return `アプリが ${change} のバージョン ${head2} を、レビューの第${round2}ラウンドのためにレビュー担当へ戻しました。`;
+      case "ko":
+        return `앱이 ${change}의 버전 ${head2}을(를) 검토 ${round2}회차를 위해 검토 담당에게 돌려보냈어요.`;
+      case "pt-BR":
+        return `O app devolveu a versão ${head2} de ${change} ao revisor para a rodada de revisão ${round2}.`;
+      case "ru":
+        return `Приложение вернуло версию ${head2} изменения ${change} ревьюеру для раунда ревью ${round2}.`;
+      case "vi":
+        return `Ứng dụng đã trả phiên bản ${head2} của ${change} về cho người rà soát để làm vòng rà soát ${round2}.`;
+      case "zh-Hans":
+        return `应用已把 ${change} 的版本 ${head2} 退回给审查者，进行第 ${round2} 轮审查。`;
+      case "zh-Hant":
+        return `應用程式已把 ${change} 的版本 ${head2} 退回給審查者，進行第 ${round2} 輪審查。`;
+      case "en-XA":
+        return `[Ţĥé áþþ ŕéţûŕñéð ṽéŕšîöñ ${head2} öƒ ${change} ţö ţĥé ŕéṽîéŵéŕ ƒöŕ ŕéṽîéŵ ŕöûñð ${round2}. ~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮The app returned version ‬${head2}‮ of ‬${change}‮ to the reviewer for review round ‬${round2}‮.‬`;
+    }
+    return `The app returned version ${head2} of ${change} to the reviewer for review round ${round2}.`;
+  }
+  function recordHandoffShip(input2) {
+    const head2 = input2.head;
+    const round2 = input2.round;
+    switch (currentLanguage()) {
+      case "ar":
+        return `اجتاز التغيير جولة المراجعة ${round2} على النسخة ${head2}؛ طلب التطبيق من فرد الطاقم تسليم التغيير.`;
+      case "de":
+        return `Review-Runde ${round2} bei ${head2} ist bestanden; die App hat dem Crewmitglied gesagt, die Änderung auszuliefern.`;
+      case "es":
+        return `La ronda de revisión ${round2} en ${head2} se superó; la app le dijo al tripulante que entregue el cambio.`;
+      case "fr":
+        return `Le tour de revue ${round2} sur ${head2} est réussi ; l’app a dit à l’équipier de livrer la modification.`;
+      case "ja":
+        return `レビューの第${round2}ラウンド（${head2}）が通り、アプリが乗組員に変更を届けるよう伝えました。`;
+      case "ko":
+        return `${head2}에서 검토 ${round2}회차를 통과했고, 앱이 선원에게 변경을 전달하라고 했어요.`;
+      case "pt-BR":
+        return `A rodada de revisão ${round2} em ${head2} foi aprovada; o app disse ao tripulante para entregar a mudança.`;
+      case "ru":
+        return `Раунд ревью ${round2} на версии ${head2} пройден; приложение сказало члену экипажа доставить изменение.`;
+      case "vi":
+        return `Vòng rà soát ${round2} ở ${head2} đã qua; ứng dụng đã bảo thủy thủ giao thay đổi.`;
+      case "zh-Hans":
+        return `第 ${round2} 轮审查（${head2}）已通过，应用已告诉船员交付这项更改。`;
+      case "zh-Hant":
+        return `第 ${round2} 輪審查（${head2}）已通過，應用程式已告訴船員交付這項變更。`;
+      case "en-XA":
+        return `[Ŕéṽîéŵ ŕöûñð ${round2} áţ ${head2} þáššéð; ţĥé áþþ ţöļð ţĥé çŕéŵɱáţé ţö ðéļîṽéŕ ţĥé çĥáñĝé. ~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Review round ‬${round2}‮ at ‬${head2}‮ passed; the app told the crewmate to deliver the change.‬`;
+    }
+    return `Review round ${round2} at ${head2} passed; the app told the crewmate to deliver the change.`;
   }
   function recordHelperAskFirstMate() {
     switch (currentLanguage()) {
@@ -95451,6 +95994,39 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `${program2} with these secrets, running any script`;
   }
+  function secretsApprovalTaskManyOn(input2) {
+    const computer = input2.computer;
+    const program2 = input2.program;
+    switch (currentLanguage()) {
+      case "ar":
+        return `${program2} على ${computer} مع هذه الأسرار، مهما كان البرنامج النصي`;
+      case "de":
+        return `${program2} auf ${computer} mit diesen Geheimnissen, mit jedem Skript`;
+      case "es":
+        return `${program2} en ${computer} con estos secretos, con cualquier script`;
+      case "fr":
+        return `${program2} sur ${computer} avec ces secrets, quel que soit le script`;
+      case "ja":
+        return `${computer} でこれらのシークレットを使う ${program2}。どのスクリプトでも`;
+      case "ko":
+        return `${computer}에서 이 비밀 정보들을 쓰는 ${program2}, 어떤 스크립트든`;
+      case "pt-BR":
+        return `${program2} em ${computer} com estes segredos, rodando qualquer script`;
+      case "ru":
+        return `Программа ${program2} на компьютере ${computer} с этими секретами, выполняющая любой скрипт`;
+      case "vi":
+        return `${program2} trên ${computer} cùng các bí mật này, chạy bất kỳ tập lệnh nào`;
+      case "zh-Hans":
+        return `${computer} 上使用这些机密的 ${program2}，可运行任何脚本`;
+      case "zh-Hant":
+        return `${computer} 上使用這些機密的 ${program2}，可執行任何指令碼`;
+      case "en-XA":
+        return `[${program2} öñ ${computer} ŵîţĥ ţĥéšé šéçŕéţš, ŕûññîñĝ áñý šçŕîþţ ~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `${program2}‮ on ‬${computer}‮ with these secrets, running any script‬`;
+    }
+    return `${program2} on ${computer} with these secrets, running any script`;
+  }
   function secretsApprovalTaskOne(input2) {
     const program2 = input2.program;
     switch (currentLanguage()) {
@@ -95482,6 +96058,39 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `${program2}‮ with this secret, running any script‬`;
     }
     return `${program2} with this secret, running any script`;
+  }
+  function secretsApprovalTaskOneOn(input2) {
+    const computer = input2.computer;
+    const program2 = input2.program;
+    switch (currentLanguage()) {
+      case "ar":
+        return `${program2} على ${computer} مع هذا السر، مهما كان البرنامج النصي`;
+      case "de":
+        return `${program2} auf ${computer} mit diesem Geheimnis, mit jedem Skript`;
+      case "es":
+        return `${program2} en ${computer} con este secreto, con cualquier script`;
+      case "fr":
+        return `${program2} sur ${computer} avec ce secret, quel que soit le script`;
+      case "ja":
+        return `${computer} でこのシークレットを使う ${program2}。どのスクリプトでも`;
+      case "ko":
+        return `${computer}에서 이 비밀 정보를 쓰는 ${program2}, 어떤 스크립트든`;
+      case "pt-BR":
+        return `${program2} em ${computer} com este segredo, rodando qualquer script`;
+      case "ru":
+        return `Программа ${program2} на компьютере ${computer} с этим секретом, выполняющая любой скрипт`;
+      case "vi":
+        return `${program2} trên ${computer} cùng bí mật này, chạy bất kỳ tập lệnh nào`;
+      case "zh-Hans":
+        return `${computer} 上使用此机密的 ${program2}，可运行任何脚本`;
+      case "zh-Hant":
+        return `${computer} 上使用此機密的 ${program2}，可執行任何指令碼`;
+      case "en-XA":
+        return `[${program2} öñ ${computer} ŵîţĥ ţĥîš šéçŕéţ, ŕûññîñĝ áñý šçŕîþţ ~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `${program2}‮ on ‬${computer}‮ with this secret, running any script‬`;
+    }
+    return `${program2} on ${computer} with this secret, running any script`;
   }
   function secretsApprovalTitleApp(input2) {
     const secrets = input2.secrets;
@@ -107732,6 +108341,388 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `To control it again, make a new link there.`;
   }
+  function settingsControllingReachFailed() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تعذّرت تجربة هذا العنوان. يُرجى المحاولة مرة أخرى.`;
+      case "de":
+        return `Diese Adresse konnte nicht versucht werden. Bitte versuche es erneut.`;
+      case "es":
+        return `No se pudo probar esa dirección. Inténtalo de nuevo.`;
+      case "fr":
+        return `Impossible d’essayer cette adresse. Veuillez réessayer.`;
+      case "ja":
+        return `そのアドレスを試せませんでした。もう一度お試しください。`;
+      case "ko":
+        return `그 주소를 시도하지 못했어요. 다시 시도해 주세요.`;
+      case "pt-BR":
+        return `Não foi possível tentar esse endereço. Tente de novo.`;
+      case "ru":
+        return `Не удалось проверить этот адрес. Попробуйте ещё раз.`;
+      case "vi":
+        return `Không thể thử địa chỉ đó. Vui lòng thử lại.`;
+      case "zh-Hans":
+        return `无法尝试该地址。请重试。`;
+      case "zh-Hant":
+        return `無法嘗試該位址。請再試一次。`;
+      case "en-XA":
+        return `[Çöûļð ñöţ ţŕý ţĥáţ áððŕéšš. Þļéášé ţŕý áĝáîñ. ~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Could not try that address. Please try again.‬`;
+    }
+    return `Could not try that address. Please try again.`;
+  }
+  function settingsControllingReachHint(input2) {
+    const name = input2.name;
+    const port = input2.port;
+    switch (currentLanguage()) {
+      case "ar":
+        return `يُتصل بالمضيف وحده على المنفذ ${port}. يحتفظ هذا الحاسوب بالعنوان فقط إذا أجاب ${name} هناك بمفتاحه الخاص.`;
+      case "de":
+        return `Ein Host allein wird an Port ${port} gewählt. Dieser Computer behält die Adresse nur, wenn ${name} dort mit seinem eigenen Schlüssel antwortet.`;
+      case "es":
+        return `Un host solo se marca en el puerto ${port}. Esta computadora guarda la dirección solo si ${name} responde allí con su propia clave.`;
+      case "fr":
+        return `Un hôte seul est appelé sur le port ${port}. Cet ordinateur garde l’adresse seulement si ${name} y répond avec sa propre clé.`;
+      case "ja":
+        return `ホストだけの場合はポート ${port} に接続します。${name} がそこで自身の鍵で応答した場合にのみ、このコンピューターはアドレスを保存します。`;
+      case "ko":
+        return `호스트만 입력하면 포트 ${port}로 연결해요. ${name}이 그곳에서 자신의 키로 응답할 때만 이 컴퓨터가 주소를 저장해요.`;
+      case "pt-BR":
+        return `Um host sozinho é discado na porta ${port}. Este computador guarda o endereço só se ${name} responder lá com a própria chave.`;
+      case "ru":
+        return `Если указан только хост, используется порт ${port}. Этот компьютер сохранит адрес, только если ${name} ответит там своим собственным ключом.`;
+      case "vi":
+        return `Chỉ có máy chủ thì sẽ gọi ở cổng ${port}. Máy tính này chỉ giữ địa chỉ nếu ${name} trả lời ở đó bằng khóa của chính nó.`;
+      case "zh-Hans":
+        return `只填主机时会连接端口 ${port}。只有 ${name} 在那里用自己的密钥应答，这台电脑才会保留这个地址。`;
+      case "zh-Hant":
+        return `只填主機時會連線連接埠 ${port}。只有 ${name} 在那裡用自己的金鑰回應，這台電腦才會保留這個位址。`;
+      case "en-XA":
+        return `[Å ĥöšţ áļöñé îš ðîáļéð áţ þöŕţ ${port}. Ţĥîš çöɱþûţéŕ ķééþš ţĥé áððŕéšš öñļý îƒ ${name} áñšŵéŕš ţĥéŕé ŵîţĥ îţš öŵñ ķéý. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮A host alone is dialed at port ‬${port}‮. This computer keeps the address only if ‬${name}‮ answers there with its own key.‬`;
+    }
+    return `A host alone is dialed at port ${port}. This computer keeps the address only if ${name} answers there with its own key.`;
+  }
+  function settingsControllingReachLabel(input2) {
+    const name = input2.name;
+    switch (currentLanguage()) {
+      case "ar":
+        return `عنوان ${name}`;
+      case "de":
+        return `Adresse von ${name}`;
+      case "es":
+        return `Dirección de ${name}`;
+      case "fr":
+        return `Adresse de ${name}`;
+      case "ja":
+        return `${name} のアドレス`;
+      case "ko":
+        return `${name}의 주소`;
+      case "pt-BR":
+        return `Endereço de ${name}`;
+      case "ru":
+        return `Адрес компьютера ${name}`;
+      case "vi":
+        return `Địa chỉ của ${name}`;
+      case "zh-Hans":
+        return `${name} 的地址`;
+      case "zh-Hant":
+        return `${name} 的位址`;
+      case "en-XA":
+        return `[Åððŕéšš öƒ ${name} ~~~~]`;
+      case "ar-XB":
+        return `‮Address of ‬${name}`;
+    }
+    return `Address of ${name}`;
+  }
+  function settingsControllingReachNoAnswer(input2) {
+    const address = input2.address;
+    switch (currentLanguage()) {
+      case "ar":
+        return `لم يُجب شيء على ${address}. لم يُحتفظ بشيء.`;
+      case "de":
+        return `Unter ${address} hat nichts geantwortet. Nichts wurde behalten.`;
+      case "es":
+        return `Nada respondió en ${address}. No se guardó nada.`;
+      case "fr":
+        return `Rien n’a répondu à ${address}. Rien n’a été gardé.`;
+      case "ja":
+        return `${address} では何も応答しませんでした。何も保存していません。`;
+      case "ko":
+        return `${address}에서 아무것도 응답하지 않았어요. 아무것도 저장하지 않았어요.`;
+      case "pt-BR":
+        return `Nada respondeu em ${address}. Nada foi guardado.`;
+      case "ru":
+        return `По адресу ${address} никто не ответил. Ничего не сохранено.`;
+      case "vi":
+        return `Không có gì trả lời ở ${address}. Không giữ lại gì.`;
+      case "zh-Hans":
+        return `${address} 没有任何应答。没有保留任何内容。`;
+      case "zh-Hant":
+        return `${address} 沒有任何回應。沒有保留任何內容。`;
+      case "en-XA":
+        return `[Ñöţĥîñĝ áñšŵéŕéð áţ ${address}. Ñöţĥîñĝ ŵáš ķéþţ. ~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Nothing answered at ‬${address}‮. Nothing was kept.‬`;
+    }
+    return `Nothing answered at ${address}. Nothing was kept.`;
+  }
+  function settingsControllingReachNoRoute(input2) {
+    const name = input2.name;
+    switch (currentLanguage()) {
+      case "ar":
+        return `يصل هذا الحاسوب إلى ${name} عبر SSH الخاص به فقط، لذا لا يفيد عنوان آخر.`;
+      case "de":
+        return `Dieser Computer erreicht ${name} nur über dessen SSH, daher hilft eine andere Adresse nicht.`;
+      case "es":
+        return `Esta computadora llega a ${name} solo por su SSH, así que otra dirección no ayuda.`;
+      case "fr":
+        return `Cet ordinateur joint ${name} seulement par son SSH, une autre adresse n’y change donc rien.`;
+      case "ja":
+        return `このコンピューターは ${name} にそのSSH経由でのみ接続するため、別のアドレスは役に立ちません。`;
+      case "ko":
+        return `이 컴퓨터는 ${name}의 SSH로만 연결하므로 다른 주소는 도움이 되지 않아요.`;
+      case "pt-BR":
+        return `Este computador alcança ${name} só pelo SSH dele, então outro endereço não ajuda.`;
+      case "ru":
+        return `Этот компьютер связывается с ${name} только через его SSH, поэтому другой адрес не поможет.`;
+      case "vi":
+        return `Máy tính này chỉ kết nối ${name} qua SSH của nó, nên một địa chỉ khác không giúp được.`;
+      case "zh-Hans":
+        return `这台电脑只通过 ${name} 的 SSH 连接它，所以其他地址没有帮助。`;
+      case "zh-Hant":
+        return `這台電腦只透過 ${name} 的 SSH 連線它，所以其他位址沒有幫助。`;
+      case "en-XA":
+        return `[Ţĥîš çöɱþûţéŕ ŕéáçĥéš ${name} öñļý ţĥŕöûĝĥ îţš ŠŠĤ, šö áñöţĥéŕ áððŕéšš çáññöţ ĥéļþ. ~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮This computer reaches ‬${name}‮ only through its SSH, so another address cannot help.‬`;
+    }
+    return `This computer reaches ${name} only through its SSH, so another address cannot help.`;
+  }
+  function settingsControllingReachNotAddress() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `هذا ليس عنوانًا. اكتب مضيفًا، مثل 192.168.1.20، أو المضيف:المنفذ.`;
+      case "de":
+        return `Das ist keine Adresse. Gib einen Host ein, etwa 192.168.1.20, oder Host:Port.`;
+      case "es":
+        return `Eso no es una dirección. Escribe un host, como 192.168.1.20, o host:puerto.`;
+      case "fr":
+        return `Ce n’est pas une adresse. Saisissez un hôte, comme 192.168.1.20, ou hôte:port.`;
+      case "ja":
+        return `アドレスではありません。192.168.1.20 のようなホスト、または ホスト:ポート を入力してください。`;
+      case "ko":
+        return `주소가 아니에요. 192.168.1.20 같은 호스트나 호스트:포트를 입력하세요.`;
+      case "pt-BR":
+        return `Isso não é um endereço. Digite um host, como 192.168.1.20, ou host:porta.`;
+      case "ru":
+        return `Это не адрес. Введите хост, например 192.168.1.20, или хост:порт.`;
+      case "vi":
+        return `Đó không phải là địa chỉ. Hãy nhập một máy chủ, chẳng hạn 192.168.1.20, hoặc máy chủ:cổng.`;
+      case "zh-Hans":
+        return `这不是地址。请输入主机，例如 192.168.1.20，或 主机:端口。`;
+      case "zh-Hant":
+        return `這不是位址。請輸入主機，例如 192.168.1.20，或 主機:連接埠。`;
+      case "en-XA":
+        return `[Ţĥáţ îš ñöţ áñ áððŕéšš. Ţýþé á ĥöšţ, šûçĥ áš 192.168.1.20, öŕ ĥöšţ:þöŕţ. ~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮That is not an address. Type a host, such as 192.168.1.20, or host:port.‬`;
+    }
+    return `That is not an address. Type a host, such as 192.168.1.20, or host:port.`;
+  }
+  function settingsControllingReachOpen(input2) {
+    const name = input2.name;
+    switch (currentLanguage()) {
+      case "ar":
+        return `الوصول إلى ${name} على عنوان آخر`;
+      case "de":
+        return `${name} unter einer anderen Adresse erreichen`;
+      case "es":
+        return `Llegar a ${name} en otra dirección`;
+      case "fr":
+        return `Joindre ${name} à une autre adresse`;
+      case "ja":
+        return `別のアドレスで ${name} に接続`;
+      case "ko":
+        return `다른 주소로 ${name}에 연결`;
+      case "pt-BR":
+        return `Alcançar ${name} em outro endereço`;
+      case "ru":
+        return `Связаться с ${name} по другому адресу`;
+      case "vi":
+        return `Kết nối ${name} ở địa chỉ khác`;
+      case "zh-Hans":
+        return `通过其他地址连接 ${name}`;
+      case "zh-Hant":
+        return `透過其他位址連線 ${name}`;
+      case "en-XA":
+        return `[Ŕéáçĥ ${name} áţ áñöţĥéŕ áððŕéšš ~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Reach ‬${name}‮ at another address‬`;
+    }
+    return `Reach ${name} at another address`;
+  }
+  function settingsControllingReachOtherKey(input2) {
+    const address = input2.address;
+    const name = input2.name;
+    switch (currentLanguage()) {
+      case "ar":
+        return `أجاب حاسوب آخر على ${address}، وليس ${name}. لم يُحتفظ بشيء.`;
+      case "de":
+        return `Unter ${address} hat ein anderer Computer geantwortet, nicht ${name}. Nichts wurde behalten.`;
+      case "es":
+        return `Otra computadora respondió en ${address}, no ${name}. No se guardó nada.`;
+      case "fr":
+        return `Un autre ordinateur a répondu à ${address}, pas ${name}. Rien n’a été gardé.`;
+      case "ja":
+        return `${address} で応答したのは ${name} ではなく別のコンピューターです。何も保存していません。`;
+      case "ko":
+        return `${address}에서 ${name}이 아닌 다른 컴퓨터가 응답했어요. 아무것도 저장하지 않았어요.`;
+      case "pt-BR":
+        return `Outro computador respondeu em ${address}, não ${name}. Nada foi guardado.`;
+      case "ru":
+        return `По адресу ${address} ответил другой компьютер, а не ${name}. Ничего не сохранено.`;
+      case "vi":
+        return `Một máy tính khác đã trả lời ở ${address}, không phải ${name}. Không giữ lại gì.`;
+      case "zh-Hans":
+        return `在 ${address} 应答的是另一台电脑，不是 ${name}。没有保留任何内容。`;
+      case "zh-Hant":
+        return `在 ${address} 回應的是另一台電腦，不是 ${name}。沒有保留任何內容。`;
+      case "en-XA":
+        return `[Åñöţĥéŕ çöɱþûţéŕ áñšŵéŕéð áţ ${address}, ñöţ ${name}. Ñöţĥîñĝ ŵáš ķéþţ. ~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Another computer answered at ‬${address}‮, not ‬${name}‮. Nothing was kept.‬`;
+    }
+    return `Another computer answered at ${address}, not ${name}. Nothing was kept.`;
+  }
+  function settingsControllingReachPlaceholder() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `المضيف أو المضيف:المنفذ`;
+      case "de":
+        return `Host oder Host:Port`;
+      case "es":
+        return `host o host:puerto`;
+      case "fr":
+        return `hôte ou hôte:port`;
+      case "ja":
+        return `ホスト または ホスト:ポート`;
+      case "ko":
+        return `호스트 또는 호스트:포트`;
+      case "pt-BR":
+        return `host ou host:porta`;
+      case "ru":
+        return `хост или хост:порт`;
+      case "vi":
+        return `máy chủ hoặc máy chủ:cổng`;
+      case "zh-Hans":
+        return `主机 或 主机:端口`;
+      case "zh-Hant":
+        return `主機 或 主機:連接埠`;
+      case "en-XA":
+        return `[ĥöšţ öŕ ĥöšţ:þöŕţ ~~~~~~]`;
+      case "ar-XB":
+        return `‮host or host:port‬`;
+    }
+    return `host or host:port`;
+  }
+  function settingsControllingReachReached(input2) {
+    const address = input2.address;
+    const name = input2.name;
+    switch (currentLanguage()) {
+      case "ar":
+        return `أجاب ${name} على ${address} بمفتاحه الخاص. يصل إليه هذا الحاسوب هناك الآن.`;
+      case "de":
+        return `${name} hat unter ${address} mit seinem eigenen Schlüssel geantwortet. Dieser Computer erreicht ihn jetzt dort.`;
+      case "es":
+        return `${name} respondió en ${address} con su propia clave. Esta computadora llega a ella allí ahora.`;
+      case "fr":
+        return `${name} a répondu à ${address} avec sa propre clé. Cet ordinateur le joint là désormais.`;
+      case "ja":
+        return `${name} が ${address} で自身の鍵で応答しました。このコンピューターは今後そこに接続します。`;
+      case "ko":
+        return `${name}이 ${address}에서 자신의 키로 응답했어요. 이제 이 컴퓨터는 그곳으로 연결해요.`;
+      case "pt-BR":
+        return `${name} respondeu em ${address} com a própria chave. Este computador o alcança lá agora.`;
+      case "ru":
+        return `${name} ответил по адресу ${address} своим собственным ключом. Теперь этот компьютер связывается с ним там.`;
+      case "vi":
+        return `${name} đã trả lời ở ${address} bằng khóa của chính nó. Giờ máy tính này kết nối với nó ở đó.`;
+      case "zh-Hans":
+        return `${name} 在 ${address} 用自己的密钥应答了。这台电脑现在通过那里连接它。`;
+      case "zh-Hant":
+        return `${name} 在 ${address} 用自己的金鑰回應了。這台電腦現在透過那裡連線它。`;
+      case "en-XA":
+        return `[${name} áñšŵéŕéð áţ ${address} ŵîţĥ îţš öŵñ ķéý. Ţĥîš çöɱþûţéŕ ŕéáçĥéš îţ ţĥéŕé ñöŵ. ~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `${name}‮ answered at ‬${address}‮ with its own key. This computer reaches it there now.‬`;
+    }
+    return `${name} answered at ${address} with its own key. This computer reaches it there now.`;
+  }
+  function settingsControllingReachTry() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `جرّبه`;
+      case "de":
+        return `Ausprobieren`;
+      case "es":
+        return `Probar`;
+      case "fr":
+        return `Essayer`;
+      case "ja":
+        return `試す`;
+      case "ko":
+        return `시도`;
+      case "pt-BR":
+        return `Tentar`;
+      case "ru":
+        return `Проверить`;
+      case "vi":
+        return `Thử`;
+      case "zh-Hans":
+        return `试一试`;
+      case "zh-Hant":
+        return `試試看`;
+      case "en-XA":
+        return `[Ţŕý îţ ~~]`;
+      case "ar-XB":
+        return `‮Try it‬`;
+    }
+    return `Try it`;
+  }
+  function settingsControllingReachTrying() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `جارٍ التجربة...`;
+      case "de":
+        return `Wird versucht ...`;
+      case "es":
+        return `Probando...`;
+      case "fr":
+        return `Essai...`;
+      case "ja":
+        return `試しています...`;
+      case "ko":
+        return `시도하는 중...`;
+      case "pt-BR":
+        return `Tentando...`;
+      case "ru":
+        return `Проверка…`;
+      case "vi":
+        return `Đang thử…`;
+      case "zh-Hans":
+        return `正在尝试...`;
+      case "zh-Hant":
+        return `正在嘗試…`;
+      case "en-XA":
+        return `[Ţŕýîñĝ... ~~~]`;
+      case "ar-XB":
+        return `‮Trying...‬`;
+    }
+    return `Trying...`;
+  }
   function settingsControllingSay(input2) {
     const name = input2.name;
     switch (currentLanguage()) {
@@ -111379,6 +112370,165 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Add it by a link or a command.‬`;
     }
     return `Add it by a link or a command.`;
+  }
+  function settingsDevicesAddedBy(input2) {
+    const device = input2.device;
+    const when = input2.when;
+    switch (currentLanguage()) {
+      case "ar":
+        return `أضافه ${device} ${when}`;
+      case "de":
+        return `hinzugefügt von ${device} ${when}`;
+      case "es":
+        return `agregada por ${device} ${when}`;
+      case "fr":
+        return `ajoutée par ${device} ${when}`;
+      case "ja":
+        return `${device} が追加 ${when}`;
+      case "ko":
+        return `${device}이 추가 ${when}`;
+      case "pt-BR":
+        return `adicionado por ${device} ${when}`;
+      case "ru":
+        return `добавил ${device} ${when}`;
+      case "vi":
+        return `do ${device} thêm ${when}`;
+      case "zh-Hans":
+        return `由 ${device} 添加 ${when}`;
+      case "zh-Hant":
+        return `由 ${device} 新增 ${when}`;
+      case "en-XA":
+        return `[áððéð ƀý ${device} ${when} ~~~~]`;
+      case "ar-XB":
+        return `‮added by ‬${device}‮ ‬${when}`;
+    }
+    return `added by ${device} ${when}`;
+  }
+  function settingsDevicesAddedLabel() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `عناوين أعطتها أجهزتك`;
+      case "de":
+        return `Adressen von deinen Geräten`;
+      case "es":
+        return `Direcciones que dieron tus dispositivos`;
+      case "fr":
+        return `Adresses données par vos appareils`;
+      case "ja":
+        return `デバイスが伝えたアドレス`;
+      case "ko":
+        return `기기가 알려 준 주소`;
+      case "pt-BR":
+        return `Endereços que seus dispositivos deram`;
+      case "ru":
+        return `Адреса от ваших устройств`;
+      case "vi":
+        return `Địa chỉ thiết bị của bạn đã đưa`;
+      case "zh-Hans":
+        return `你的设备提供的地址`;
+      case "zh-Hant":
+        return `你的裝置提供的位址`;
+      case "en-XA":
+        return `[Åððŕéššéš ýöûŕ ðéṽîçéš ĝáṽé ~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Addresses your devices gave‬`;
+    }
+    return `Addresses your devices gave`;
+  }
+  function settingsDevicesAddedRemoveFailed() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تعذّرت إزالة هذا العنوان. يُرجى المحاولة مرة أخرى.`;
+      case "de":
+        return `Diese Adresse konnte nicht entfernt werden. Bitte versuche es erneut.`;
+      case "es":
+        return `No se pudo quitar esa dirección. Inténtalo de nuevo.`;
+      case "fr":
+        return `Impossible de retirer cette adresse. Veuillez réessayer.`;
+      case "ja":
+        return `そのアドレスを削除できませんでした。もう一度お試しください。`;
+      case "ko":
+        return `그 주소를 제거하지 못했어요. 다시 시도해 주세요.`;
+      case "pt-BR":
+        return `Não foi possível remover esse endereço. Tente de novo.`;
+      case "ru":
+        return `Не удалось удалить этот адрес. Попробуйте ещё раз.`;
+      case "vi":
+        return `Không thể gỡ bỏ địa chỉ đó. Vui lòng thử lại.`;
+      case "zh-Hans":
+        return `无法移除该地址。请重试。`;
+      case "zh-Hant":
+        return `無法移除該位址。請再試一次。`;
+      case "en-XA":
+        return `[Çöûļð ñöţ ŕéɱöṽé ţĥáţ áððŕéšš. Þļéášé ţŕý áĝáîñ. ~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Could not remove that address. Please try again.‬`;
+    }
+    return `Could not remove that address. Please try again.`;
+  }
+  function settingsDevicesAddedRemoveNamed(input2) {
+    const address = input2.address;
+    switch (currentLanguage()) {
+      case "ar":
+        return `إزالة ${address}`;
+      case "de":
+        return `${address} entfernen`;
+      case "es":
+        return `Quitar ${address}`;
+      case "fr":
+        return `Retirer ${address}`;
+      case "ja":
+        return `${address} を削除`;
+      case "ko":
+        return `${address} 제거`;
+      case "pt-BR":
+        return `Remover ${address}`;
+      case "ru":
+        return `Удалить ${address}`;
+      case "vi":
+        return `Gỡ bỏ ${address}`;
+      case "zh-Hans":
+        return `移除 ${address}`;
+      case "zh-Hant":
+        return `移除 ${address}`;
+      case "en-XA":
+        return `[Ŕéɱöṽé ${address} ~~~]`;
+      case "ar-XB":
+        return `‮Remove ‬${address}`;
+    }
+    return `Remove ${address}`;
+  }
+  function settingsDevicesAddedSay(input2) {
+    const home = input2.home;
+    switch (currentLanguage()) {
+      case "ar":
+        return `تجرّب أجهزتك هذه بعد عناوين ${home}، الذي لا يستمع عليها: كل عنوان يصل إليه عبر شيء في المنتصف، مثل منفذ مُعاد توجيهه.`;
+      case "de":
+        return `Deine Geräte versuchen diese nach den Adressen von ${home}, der nicht auf ihnen lauscht: Jede erreicht ihn über etwas dazwischen, etwa einen weitergeleiteten Port.`;
+      case "es":
+        return `Tus dispositivos las prueban después de las direcciones de ${home}, que no escucha en ellas: cada una llega a ella a través de algo intermedio, como un puerto reenviado.`;
+      case "fr":
+        return `Vos appareils les essaient après les adresses de ${home}, qui n’écoute pas sur elles : chacune le joint par un intermédiaire, comme un port redirigé.`;
+      case "ja":
+        return `デバイスは ${home} のアドレスの後にこれらを試します。${home} はこれらで待ち受けません。それぞれ、転送したポートなどの中継を通じて届きます。`;
+      case "ko":
+        return `기기는 ${home}의 주소 다음에 이 주소들을 시도해요. ${home}은 이 주소들에서 수신하지 않아요. 각 주소는 전달된 포트처럼 중간에 있는 무언가를 거쳐 닿아요.`;
+      case "pt-BR":
+        return `Seus dispositivos tentam estes depois dos endereços de ${home}, que não escuta neles: cada um o alcança por algo no meio, como uma porta encaminhada.`;
+      case "ru":
+        return `Ваши устройства пробуют эти адреса после адресов компьютера ${home}, который их не прослушивает: каждый ведёт к нему через что-то посередине, например через перенаправленный порт.`;
+      case "vi":
+        return `Thiết bị của bạn thử các địa chỉ này sau các địa chỉ của ${home}, máy không lắng nghe trên chúng: mỗi địa chỉ đến máy qua một thứ ở giữa, chẳng hạn một cổng được chuyển tiếp.`;
+      case "zh-Hans":
+        return `你的设备会在 ${home} 自己的地址之后尝试这些地址。${home} 不在这些地址上监听：每个地址都经过中间的某个东西到达它，例如转发的端口。`;
+      case "zh-Hant":
+        return `你的裝置會在 ${home} 自己的位址之後嘗試這些位址。${home} 不在這些位址上監聽：每個位址都經過中間的某個東西到達它，例如轉送的連接埠。`;
+      case "en-XA":
+        return `[Ýöûŕ ðéṽîçéš ţŕý ţĥéšé áƒţéŕ ţĥé áððŕéššéš öƒ ${home}, ŵĥîçĥ ðöéš ñöţ ļîšţéñ öñ ţĥéɱ: éáçĥ ŕéáçĥéš îţ ţĥŕöûĝĥ šöɱéţĥîñĝ îñ ƀéţŵééñ, šûçĥ áš á ƒöŕŵáŕðéð þöŕţ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Your devices try these after the addresses of ‬${home}‮, which does not listen on them: each reaches it through something in between, such as a forwarded port.‬`;
+    }
+    return `Your devices try these after the addresses of ${home}, which does not listen on them: each reaches it through something in between, such as a forwarded port.`;
   }
   function settingsDevicesAddingDetail(input2) {
     const address = input2.address;
@@ -128287,6 +129437,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Keyboard‬`;
     }
     return `Keyboard`;
+  }
+  function settingsKeyboardJobSwitchesWorkspaces() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `يبدّل مساحات العمل`;
+      case "de":
+        return `wechselt den Arbeitsbereich`;
+      case "es":
+        return `cambia de espacio de trabajo`;
+      case "fr":
+        return `change d’espace de travail`;
+      case "ja":
+        return `ワークスペースを切り替えます`;
+      case "ko":
+        return `작업 공간을 전환합니다`;
+      case "pt-BR":
+        return `alterna entre áreas de trabalho`;
+      case "ru":
+        return `переключает рабочие столы`;
+      case "vi":
+        return `chuyển không gian làm việc`;
+      case "zh-Hans":
+        return `切换工作区`;
+      case "zh-Hant":
+        return `切換工作區`;
+      case "en-XA":
+        return `[šŵîţçĥéš ŵöŕķšþáçéš ~~~~~~~]`;
+      case "ar-XB":
+        return `‮switches workspaces‬`;
+    }
+    return `switches workspaces`;
   }
   function settingsKeyboardNoKey() {
     switch (currentLanguage()) {
@@ -145778,6 +146959,38 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Allowed for its task`;
   }
+  function settingsSecretsAllowedForItsTaskOn(input2) {
+    const computer = input2.computer;
+    switch (currentLanguage()) {
+      case "ar":
+        return `مسموح لمهمته على ${computer}`;
+      case "de":
+        return `Für ihre Aufgabe auf ${computer} erlaubt`;
+      case "es":
+        return `Permitido para su tarea en ${computer}`;
+      case "fr":
+        return `Autorisé pour sa tâche sur ${computer}`;
+      case "ja":
+        return `${computer} でそのタスクに許可済み`;
+      case "ko":
+        return `${computer}에서 해당 작업에 허용됨`;
+      case "pt-BR":
+        return `Permitido para a tarefa em ${computer}`;
+      case "ru":
+        return `Разрешено для своей задачи на компьютере ${computer}`;
+      case "vi":
+        return `Được cho phép cho tác vụ của nó trên ${computer}`;
+      case "zh-Hans":
+        return `已在 ${computer} 上为其任务允许`;
+      case "zh-Hant":
+        return `已在 ${computer} 上為其任務允許`;
+      case "en-XA":
+        return `[Åļļöŵéð ƒöŕ îţš ţášķ öñ ${computer} ~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Allowed for its task on ‬${computer}`;
+    }
+    return `Allowed for its task on ${computer}`;
+  }
   function settingsSecretsAllowedForTaskRow(input2) {
     const program2 = input2.program;
     const task = input2.task;
@@ -145810,6 +147023,40 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `${program2}‮ may use it for “‬${task}‮”‬`;
     }
     return `${program2} may use it for “${task}”`;
+  }
+  function settingsSecretsAllowedForTaskRowOn(input2) {
+    const computer = input2.computer;
+    const program2 = input2.program;
+    const task = input2.task;
+    switch (currentLanguage()) {
+      case "ar":
+        return `يمكن لـ ${program2} على ${computer} استخدامه في «${task}»`;
+      case "de":
+        return `${program2} auf ${computer} darf es für „${task}“ nutzen`;
+      case "es":
+        return `${program2} en ${computer} puede usarlo para «${task}»`;
+      case "fr":
+        return `${program2} sur ${computer} peut l’utiliser pour « ${task} »`;
+      case "ja":
+        return `${computer} の ${program2} は「${task}」で使えます`;
+      case "ko":
+        return `${computer}의 ${program2}이(가) “${task}”에 사용할 수 있어요`;
+      case "pt-BR":
+        return `${program2} em ${computer} pode usá-lo em “${task}”`;
+      case "ru":
+        return `${program2} на компьютере ${computer} может использовать его для задачи «${task}»`;
+      case "vi":
+        return `${program2} trên ${computer} có thể dùng mục này cho “${task}”`;
+      case "zh-Hans":
+        return `${computer} 上的 ${program2} 可在“${task}”中使用`;
+      case "zh-Hant":
+        return `${computer} 上的 ${program2} 可在「${task}」中使用`;
+      case "en-XA":
+        return `[${program2} öñ ${computer} ɱáý ûšé îţ ƒöŕ “${task}” ~~~~~~~~]`;
+      case "ar-XB":
+        return `${program2}‮ on ‬${computer}‮ may use it for “‬${task}‮”‬`;
+    }
+    return `${program2} on ${computer} may use it for “${task}”`;
   }
   function settingsSecretsBackupNote() {
     switch (currentLanguage()) {
@@ -163366,97 +164613,97 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     const host = input2.host;
     switch (currentLanguage()) {
       case "ar":
-        return `لا يصل عمل Claude على حاسوب نائب القبطان إلى ${host}، وهو ما تحدده إعدادات Claude Code عليه. لا يزال ${host} يرفض التقارير. راجع إعدادات التقارير الخاصة بـ Claude Code التي أعطتك إياها شركتك.`;
+        return `لا يصل استخدام طاقمك إلى ${host}، وهو ما تحدده إعدادات Claude Code على حاسوب نائب القبطان. لا يزال ${host} يرفض التقارير. راجع إعدادات التقارير الخاصة بـ Claude Code التي أعطتك إياها شركتك.`;
       case "de":
-        return `Claude-Arbeit auf dem Computer deines ersten Offiziers kommt nicht bei ${host} an, wohin dessen Claude-Code-Einstellungen sie melden. ${host} weist die Berichte immer wieder ab. Prüfe die Berichtseinstellungen für Claude Code, die dir deine Firma gegeben hat.`;
+        return `Die Nutzung deiner Crew kommt nicht bei ${host} an, wohin die Claude-Code-Einstellungen auf dem Computer deines ersten Offiziers sie melden. ${host} weist die Berichte immer wieder ab. Prüfe die Berichtseinstellungen für Claude Code, die dir deine Firma gegeben hat.`;
       case "es":
-        return `El trabajo de Claude en la computadora de tu primer oficial no está llegando a ${host}, adonde lo envían sus ajustes de Claude Code. ${host} sigue rechazando los informes. Revisa los ajustes de informes de Claude Code que te dio tu empresa.`;
+        return `El uso de tu tripulación no está llegando a ${host}, adonde lo envían los ajustes de Claude Code en la computadora de tu primer oficial. ${host} sigue rechazando los informes. Revisa los ajustes de informes de Claude Code que te dio tu empresa.`;
       case "fr":
-        return `Le travail de Claude sur l’ordinateur de votre second n’arrive pas à ${host}, où l’envoient ses réglages Claude Code. ${host} continue de refuser les rapports. Vérifiez les réglages de rapport Claude Code fournis par votre entreprise.`;
+        return `L’utilisation de votre équipage n’arrive pas à ${host}, où l’envoient les réglages Claude Code sur l’ordinateur de votre second. ${host} continue de refuser les rapports. Vérifiez les réglages de rapport Claude Code fournis par votre entreprise.`;
       case "ja":
-        return `一等航海士のコンピューターでの Claude の作業が、その Claude Code の設定が指定する ${host} に届いていません。${host} が報告を拒否し続けています。会社から渡された Claude Code の報告設定を確認してください。`;
+        return `クルーの使用量が、一等航海士のコンピューターの Claude Code の設定が指定する ${host} に届いていません。${host} が報告を拒否し続けています。会社から渡された Claude Code の報告設定を確認してください。`;
       case "ko":
-        return `일등항해사의 컴퓨터에서 하는 Claude 작업이 그 컴퓨터의 Claude Code 설정이 지정한 ${host}에 전달되지 않고 있어요. ${host}에서 보고를 계속 거부하고 있어요. 회사에서 받은 Claude Code 보고 설정을 확인하세요.`;
+        return `크루의 사용량이 일등항해사 컴퓨터의 Claude Code 설정이 지정한 ${host}에 전달되지 않고 있어요. ${host}에서 보고를 계속 거부하고 있어요. 회사에서 받은 Claude Code 보고 설정을 확인하세요.`;
       case "pt-BR":
-        return `O trabalho do Claude no computador do seu imediato não está chegando a ${host}, para onde os ajustes do Claude Code dele o enviam. ${host} continua recusando os relatórios. Confira os ajustes de relatórios do Claude Code que sua empresa passou para você.`;
+        return `O uso da sua tripulação não está chegando a ${host}, para onde os ajustes do Claude Code no computador do seu imediato o enviam. ${host} continua recusando os relatórios. Confira os ajustes de relatórios do Claude Code que sua empresa passou para você.`;
       case "ru":
-        return `Данные о работе Claude на компьютере вашего старпома не доходят до сервера ${host}, который указан в настройках Claude Code на этом компьютере. Сервер ${host} продолжает отклонять отчёты. Проверьте настройки отчётов для Claude Code, которые дала вам компания.`;
+        return `Данные об использовании вашего экипажа не доходят до сервера ${host}, который указан в настройках Claude Code на компьютере вашего старпома. Сервер ${host} продолжает отклонять отчёты. Проверьте настройки отчётов для Claude Code, которые дала вам компания.`;
       case "vi":
-        return `Công việc Claude trên máy tính của thuyền phó không tới được ${host} theo cài đặt Claude Code. ${host} liên tục từ chối các báo cáo. Hãy kiểm tra cài đặt báo cáo công ty cấp cho bạn cho Claude Code.`;
+        return `Mức sử dụng của thủy thủ đoàn không tới được ${host} theo cài đặt Claude Code trên máy tính của thuyền phó. ${host} liên tục từ chối các báo cáo. Hãy kiểm tra cài đặt báo cáo công ty cấp cho bạn cho Claude Code.`;
       case "zh-Hans":
-        return `你大副电脑上的 Claude 工作没有送达其 Claude Code 设置指定的 ${host}。${host} 一直拒收报告。请检查公司给你的 Claude Code 报告设置。`;
+        return `船员的用量没有送达你大副电脑上的 Claude Code 设置指定的 ${host}。${host} 一直拒收报告。请检查公司给你的 Claude Code 报告设置。`;
       case "zh-Hant":
-        return `你大副電腦上的 Claude 工作沒有送達其 Claude Code 設定指定的 ${host}。${host} 一直拒收回報。請檢查公司給你的 Claude Code 回報設定。`;
+        return `船員的用量沒有送達你大副電腦上的 Claude Code 設定指定的 ${host}。${host} 一直拒收回報。請檢查公司給你的 Claude Code 回報設定。`;
       case "en-XA":
-        return `[Çļáûðé ŵöŕķ öñ ýöûŕ ƒîŕšţ ɱáţé’š çöɱþûţéŕ îš ñöţ ŕéáçĥîñĝ ${host}, ŵĥîçĥ îţš Çļáûðé Çöðé šéţţîñĝš ñáɱé. ${host} ķééþš ţûŕñîñĝ ţĥé ŕéþöŕţš áŵáý. Çĥéçķ ţĥé ŕéþöŕţîñĝ šéţţîñĝš ýöûŕ çöɱþáñý ĝáṽé ýöû ƒöŕ Çļáûðé Çöðé. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+        return `[Ýöûŕ çŕéŵ’š ûšáĝé îš ñöţ ŕéáçĥîñĝ ${host}, ŵĥîçĥ ţĥé Çļáûðé Çöðé šéţţîñĝš öñ ýöûŕ ƒîŕšţ ɱáţé’š çöɱþûţéŕ ñáɱé. ${host} ķééþš ţûŕñîñĝ ţĥé ŕéþöŕţš áŵáý. Çĥéçķ ţĥé ŕéþöŕţîñĝ šéţţîñĝš ýöûŕ çöɱþáñý ĝáṽé ýöû ƒöŕ Çļáûðé Çöðé. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
       case "ar-XB":
-        return `‮Claude work on your first mate’s computer is not reaching ‬${host}‮, which its Claude Code settings name. ‬${host}‮ keeps turning the reports away. Check the reporting settings your company gave you for Claude Code.‬`;
+        return `‮Your crew’s usage is not reaching ‬${host}‮, which the Claude Code settings on your first mate’s computer name. ‬${host}‮ keeps turning the reports away. Check the reporting settings your company gave you for Claude Code.‬`;
     }
-    return `Claude work on your first mate’s computer is not reaching ${host}, which its Claude Code settings name. ${host} keeps turning the reports away. Check the reporting settings your company gave you for Claude Code.`;
+    return `Your crew’s usage is not reaching ${host}, which the Claude Code settings on your first mate’s computer name. ${host} keeps turning the reports away. Check the reporting settings your company gave you for Claude Code.`;
   }
   function settingsUsageReportingSecure(input2) {
     const host = input2.host;
     switch (currentLanguage()) {
       case "ar":
-        return `لا يصل عمل Claude على حاسوب نائب القبطان إلى ${host}، وهو ما تحدده إعدادات Claude Code عليه. لا يزال يتعذر على التطبيق إنشاء اتصال آمن بـ ${host}. راجع إعدادات التقارير الخاصة بـ Claude Code التي أعطتك إياها شركتك.`;
+        return `لا يصل استخدام طاقمك إلى ${host}، وهو ما تحدده إعدادات Claude Code على حاسوب نائب القبطان. لا يزال يتعذر على التطبيق إنشاء اتصال آمن بـ ${host}. راجع إعدادات التقارير الخاصة بـ Claude Code التي أعطتك إياها شركتك.`;
       case "de":
-        return `Claude-Arbeit auf dem Computer deines ersten Offiziers kommt nicht bei ${host} an, wohin dessen Claude-Code-Einstellungen sie melden. Die App kann immer wieder keine sichere Verbindung zu ${host} herstellen. Prüfe die Berichtseinstellungen für Claude Code, die dir deine Firma gegeben hat.`;
+        return `Die Nutzung deiner Crew kommt nicht bei ${host} an, wohin die Claude-Code-Einstellungen auf dem Computer deines ersten Offiziers sie melden. Die App kann immer wieder keine sichere Verbindung zu ${host} herstellen. Prüfe die Berichtseinstellungen für Claude Code, die dir deine Firma gegeben hat.`;
       case "es":
-        return `El trabajo de Claude en la computadora de tu primer oficial no está llegando a ${host}, adonde lo envían sus ajustes de Claude Code. La app sigue sin poder conectarse de forma segura a ${host}. Revisa los ajustes de informes de Claude Code que te dio tu empresa.`;
+        return `El uso de tu tripulación no está llegando a ${host}, adonde lo envían los ajustes de Claude Code en la computadora de tu primer oficial. La app sigue sin poder conectarse de forma segura a ${host}. Revisa los ajustes de informes de Claude Code que te dio tu empresa.`;
       case "fr":
-        return `Le travail de Claude sur l’ordinateur de votre second n’arrive pas à ${host}, où l’envoient ses réglages Claude Code. L’app ne parvient toujours pas à se connecter de façon sécurisée à ${host}. Vérifiez les réglages de rapport Claude Code fournis par votre entreprise.`;
+        return `L’utilisation de votre équipage n’arrive pas à ${host}, où l’envoient les réglages Claude Code sur l’ordinateur de votre second. L’app ne parvient toujours pas à se connecter de façon sécurisée à ${host}. Vérifiez les réglages de rapport Claude Code fournis par votre entreprise.`;
       case "ja":
-        return `一等航海士のコンピューターでの Claude の作業が、その Claude Code の設定が指定する ${host} に届いていません。アプリが ${host} に安全に接続できない状態が続いています。会社から渡された Claude Code の報告設定を確認してください。`;
+        return `クルーの使用量が、一等航海士のコンピューターの Claude Code の設定が指定する ${host} に届いていません。アプリが ${host} に安全に接続できない状態が続いています。会社から渡された Claude Code の報告設定を確認してください。`;
       case "ko":
-        return `일등항해사의 컴퓨터에서 하는 Claude 작업이 그 컴퓨터의 Claude Code 설정이 지정한 ${host}에 전달되지 않고 있어요. 앱이 ${host}에 계속 안전하게 연결하지 못하고 있어요. 회사에서 받은 Claude Code 보고 설정을 확인하세요.`;
+        return `크루의 사용량이 일등항해사 컴퓨터의 Claude Code 설정이 지정한 ${host}에 전달되지 않고 있어요. 앱이 ${host}에 계속 안전하게 연결하지 못하고 있어요. 회사에서 받은 Claude Code 보고 설정을 확인하세요.`;
       case "pt-BR":
-        return `O trabalho do Claude no computador do seu imediato não está chegando a ${host}, para onde os ajustes do Claude Code dele o enviam. O app continua sem conseguir se conectar com segurança a ${host}. Confira os ajustes de relatórios do Claude Code que sua empresa passou para você.`;
+        return `O uso da sua tripulação não está chegando a ${host}, para onde os ajustes do Claude Code no computador do seu imediato o enviam. O app continua sem conseguir se conectar com segurança a ${host}. Confira os ajustes de relatórios do Claude Code que sua empresa passou para você.`;
       case "ru":
-        return `Данные о работе Claude на компьютере вашего старпома не доходят до сервера ${host}, который указан в настройках Claude Code на этом компьютере. Приложению по-прежнему не удаётся установить защищённое соединение с сервером ${host}. Проверьте настройки отчётов для Claude Code, которые дала вам компания.`;
+        return `Данные об использовании вашего экипажа не доходят до сервера ${host}, который указан в настройках Claude Code на компьютере вашего старпома. Приложению по-прежнему не удаётся установить защищённое соединение с сервером ${host}. Проверьте настройки отчётов для Claude Code, которые дала вам компания.`;
       case "vi":
-        return `Công việc Claude trên máy tính của thuyền phó không tới được ${host} theo cài đặt Claude Code. Ứng dụng liên tục không thể kết nối an toàn tới ${host}. Hãy kiểm tra cài đặt báo cáo công ty cấp cho bạn cho Claude Code.`;
+        return `Mức sử dụng của thủy thủ đoàn không tới được ${host} theo cài đặt Claude Code trên máy tính của thuyền phó. Ứng dụng liên tục không thể kết nối an toàn tới ${host}. Hãy kiểm tra cài đặt báo cáo công ty cấp cho bạn cho Claude Code.`;
       case "zh-Hans":
-        return `你大副电脑上的 Claude 工作没有送达其 Claude Code 设置指定的 ${host}。应用一直无法与 ${host} 建立安全连接。请检查公司给你的 Claude Code 报告设置。`;
+        return `船员的用量没有送达你大副电脑上的 Claude Code 设置指定的 ${host}。应用一直无法与 ${host} 建立安全连接。请检查公司给你的 Claude Code 报告设置。`;
       case "zh-Hant":
-        return `你大副電腦上的 Claude 工作沒有送達其 Claude Code 設定指定的 ${host}。程式一直無法與 ${host} 建立安全連線。請檢查公司給你的 Claude Code 回報設定。`;
+        return `船員的用量沒有送達你大副電腦上的 Claude Code 設定指定的 ${host}。程式一直無法與 ${host} 建立安全連線。請檢查公司給你的 Claude Code 回報設定。`;
       case "en-XA":
-        return `[Çļáûðé ŵöŕķ öñ ýöûŕ ƒîŕšţ ɱáţé’š çöɱþûţéŕ îš ñöţ ŕéáçĥîñĝ ${host}, ŵĥîçĥ îţš Çļáûðé Çöðé šéţţîñĝš ñáɱé. Ţĥé áþþ ķééþš ƒáîļîñĝ ţö çöññéçţ ţö ${host} šéçûŕéļý. Çĥéçķ ţĥé ŕéþöŕţîñĝ šéţţîñĝš ýöûŕ çöɱþáñý ĝáṽé ýöû ƒöŕ Çļáûðé Çöðé. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+        return `[Ýöûŕ çŕéŵ’š ûšáĝé îš ñöţ ŕéáçĥîñĝ ${host}, ŵĥîçĥ ţĥé Çļáûðé Çöðé šéţţîñĝš öñ ýöûŕ ƒîŕšţ ɱáţé’š çöɱþûţéŕ ñáɱé. Ţĥé áþþ ķééþš ƒáîļîñĝ ţö çöññéçţ ţö ${host} šéçûŕéļý. Çĥéçķ ţĥé ŕéþöŕţîñĝ šéţţîñĝš ýöûŕ çöɱþáñý ĝáṽé ýöû ƒöŕ Çļáûðé Çöðé. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
       case "ar-XB":
-        return `‮Claude work on your first mate’s computer is not reaching ‬${host}‮, which its Claude Code settings name. The app keeps failing to connect to ‬${host}‮ securely. Check the reporting settings your company gave you for Claude Code.‬`;
+        return `‮Your crew’s usage is not reaching ‬${host}‮, which the Claude Code settings on your first mate’s computer name. The app keeps failing to connect to ‬${host}‮ securely. Check the reporting settings your company gave you for Claude Code.‬`;
     }
-    return `Claude work on your first mate’s computer is not reaching ${host}, which its Claude Code settings name. The app keeps failing to connect to ${host} securely. Check the reporting settings your company gave you for Claude Code.`;
+    return `Your crew’s usage is not reaching ${host}, which the Claude Code settings on your first mate’s computer name. The app keeps failing to connect to ${host} securely. Check the reporting settings your company gave you for Claude Code.`;
   }
   function settingsUsageReportingUnreachable(input2) {
     const host = input2.host;
     switch (currentLanguage()) {
       case "ar":
-        return `لا يصل عمل Claude على حاسوب نائب القبطان إلى ${host}، وهو ما تحدده إعدادات Claude Code عليه. لا يزال يتعذر على التطبيق الوصول إلى ${host}.`;
+        return `لا يصل استخدام طاقمك إلى ${host}، وهو ما تحدده إعدادات Claude Code على حاسوب نائب القبطان. لا يزال يتعذر على التطبيق الوصول إلى ${host}.`;
       case "de":
-        return `Claude-Arbeit auf dem Computer deines ersten Offiziers kommt nicht bei ${host} an, wohin dessen Claude-Code-Einstellungen sie melden. Die App erreicht ${host} immer wieder nicht.`;
+        return `Die Nutzung deiner Crew kommt nicht bei ${host} an, wohin die Claude-Code-Einstellungen auf dem Computer deines ersten Offiziers sie melden. Die App erreicht ${host} immer wieder nicht.`;
       case "es":
-        return `El trabajo de Claude en la computadora de tu primer oficial no está llegando a ${host}, adonde lo envían sus ajustes de Claude Code. La app sigue sin poder llegar a ${host}.`;
+        return `El uso de tu tripulación no está llegando a ${host}, adonde lo envían los ajustes de Claude Code en la computadora de tu primer oficial. La app sigue sin poder llegar a ${host}.`;
       case "fr":
-        return `Le travail de Claude sur l’ordinateur de votre second n’arrive pas à ${host}, où l’envoient ses réglages Claude Code. L’app ne parvient toujours pas à joindre ${host}.`;
+        return `L’utilisation de votre équipage n’arrive pas à ${host}, où l’envoient les réglages Claude Code sur l’ordinateur de votre second. L’app ne parvient toujours pas à joindre ${host}.`;
       case "ja":
-        return `一等航海士のコンピューターでの Claude の作業が、その Claude Code の設定が指定する ${host} に届いていません。アプリが ${host} に到達できない状態が続いています。`;
+        return `クルーの使用量が、一等航海士のコンピューターの Claude Code の設定が指定する ${host} に届いていません。アプリが ${host} に到達できない状態が続いています。`;
       case "ko":
-        return `일등항해사의 컴퓨터에서 하는 Claude 작업이 그 컴퓨터의 Claude Code 설정이 지정한 ${host}에 전달되지 않고 있어요. 앱이 ${host}에 계속 닿지 못하고 있어요.`;
+        return `크루의 사용량이 일등항해사 컴퓨터의 Claude Code 설정이 지정한 ${host}에 전달되지 않고 있어요. 앱이 ${host}에 계속 닿지 못하고 있어요.`;
       case "pt-BR":
-        return `O trabalho do Claude no computador do seu imediato não está chegando a ${host}, para onde os ajustes do Claude Code dele o enviam. O app continua sem conseguir alcançar ${host}.`;
+        return `O uso da sua tripulação não está chegando a ${host}, para onde os ajustes do Claude Code no computador do seu imediato o enviam. O app continua sem conseguir alcançar ${host}.`;
       case "ru":
-        return `Данные о работе Claude на компьютере вашего старпома не доходят до сервера ${host}, который указан в настройках Claude Code на этом компьютере. Приложению по-прежнему не удаётся связаться с сервером ${host}.`;
+        return `Данные об использовании вашего экипажа не доходят до сервера ${host}, который указан в настройках Claude Code на компьютере вашего старпома. Приложению по-прежнему не удаётся связаться с сервером ${host}.`;
       case "vi":
-        return `Công việc Claude trên máy tính của thuyền phó không tới được ${host} theo cài đặt Claude Code. Ứng dụng liên tục không thể liên lạc với ${host}.`;
+        return `Mức sử dụng của thủy thủ đoàn không tới được ${host} theo cài đặt Claude Code trên máy tính của thuyền phó. Ứng dụng liên tục không thể liên lạc với ${host}.`;
       case "zh-Hans":
-        return `你大副电脑上的 Claude 工作没有送达其 Claude Code 设置指定的 ${host}。应用一直无法访问 ${host}。`;
+        return `船员的用量没有送达你大副电脑上的 Claude Code 设置指定的 ${host}。应用一直无法访问 ${host}。`;
       case "zh-Hant":
-        return `你大副電腦上的 Claude 工作沒有送達其 Claude Code 設定指定的 ${host}。程式一直連不上 ${host}。`;
+        return `船員的用量沒有送達你大副電腦上的 Claude Code 設定指定的 ${host}。程式一直連不上 ${host}。`;
       case "en-XA":
-        return `[Çļáûðé ŵöŕķ öñ ýöûŕ ƒîŕšţ ɱáţé’š çöɱþûţéŕ îš ñöţ ŕéáçĥîñĝ ${host}, ŵĥîçĥ îţš Çļáûðé Çöðé šéţţîñĝš ñáɱé. Ţĥé áþþ ķééþš ƒáîļîñĝ ţö ŕéáçĥ ${host}. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+        return `[Ýöûŕ çŕéŵ’š ûšáĝé îš ñöţ ŕéáçĥîñĝ ${host}, ŵĥîçĥ ţĥé Çļáûðé Çöðé šéţţîñĝš öñ ýöûŕ ƒîŕšţ ɱáţé’š çöɱþûţéŕ ñáɱé. Ţĥé áþþ ķééþš ƒáîļîñĝ ţö ŕéáçĥ ${host}. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
       case "ar-XB":
-        return `‮Claude work on your first mate’s computer is not reaching ‬${host}‮, which its Claude Code settings name. The app keeps failing to reach ‬${host}‮.‬`;
+        return `‮Your crew’s usage is not reaching ‬${host}‮, which the Claude Code settings on your first mate’s computer name. The app keeps failing to reach ‬${host}‮.‬`;
     }
-    return `Claude work on your first mate’s computer is not reaching ${host}, which its Claude Code settings name. The app keeps failing to reach ${host}.`;
+    return `Your crew’s usage is not reaching ${host}, which the Claude Code settings on your first mate’s computer name. The app keeps failing to reach ${host}.`;
   }
   function settingsUsageReportsClaudeTo(input2) {
     const host = input2.host;
@@ -176915,37 +178162,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `${count} put aside`;
     }
   }
-  function uiCardListBack() {
-    switch (currentLanguage()) {
-      case "ar":
-        return `العودة إلى القائمة`;
-      case "de":
-        return `Zurück zur Liste`;
-      case "es":
-        return `Volver a la lista`;
-      case "fr":
-        return `Revenir à la liste`;
-      case "ja":
-        return `リストに戻る`;
-      case "ko":
-        return `목록으로 돌아가기`;
-      case "pt-BR":
-        return `Voltar à lista`;
-      case "ru":
-        return `Назад к списку`;
-      case "vi":
-        return `Quay lại danh sách`;
-      case "zh-Hans":
-        return `返回列表`;
-      case "zh-Hant":
-        return `返回清單`;
-      case "en-XA":
-        return `[Ɓáçķ ţö ļîšţ ~~~~]`;
-      case "ar-XB":
-        return `‮Back to list‬`;
-    }
-    return `Back to list`;
-  }
   function uiCardListCount(input2) {
     const count = formatNumber(input2.count);
     switch (currentLanguage()) {
@@ -177630,6 +178846,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Task record‬`;
     }
     return `Task record`;
+  }
+  function uiCardViews() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `طرق العرض`;
+      case "de":
+        return `Ansichten`;
+      case "es":
+        return `Vistas`;
+      case "fr":
+        return `Vues`;
+      case "ja":
+        return `表示`;
+      case "ko":
+        return `보기`;
+      case "pt-BR":
+        return `Visualizações`;
+      case "ru":
+        return `Виды`;
+      case "vi":
+        return `Chế độ xem`;
+      case "zh-Hans":
+        return `视图`;
+      case "zh-Hant":
+        return `檢視`;
+      case "en-XA":
+        return `[Ṽîéŵš ~~]`;
+      case "ar-XB":
+        return `‮Views‬`;
+    }
+    return `Views`;
   }
   function uiConsentNotNow() {
     switch (currentLanguage()) {
@@ -180125,6 +181372,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `· ${count} skipped`;
     }
   }
+  function uiTaskFactsPriority() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `الأولوية`;
+      case "de":
+        return `Priorität`;
+      case "es":
+        return `Prioridad`;
+      case "fr":
+        return `Priorité`;
+      case "ja":
+        return `優先度`;
+      case "ko":
+        return `우선순위`;
+      case "pt-BR":
+        return `Prioridade`;
+      case "ru":
+        return `Приоритет`;
+      case "vi":
+        return `Mức ưu tiên`;
+      case "zh-Hans":
+        return `优先级`;
+      case "zh-Hant":
+        return `優先順序`;
+      case "en-XA":
+        return `[Þŕîöŕîţý ~~~]`;
+      case "ar-XB":
+        return `‮Priority‬`;
+    }
+    return `Priority`;
+  }
   function uiTaskFactsProgress() {
     switch (currentLanguage()) {
       case "ar":
@@ -180502,6 +181780,99 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Task`;
   }
+  function uiTaskPriorityHigh() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `عالية`;
+      case "de":
+        return `Hoch`;
+      case "es":
+        return `Alta`;
+      case "fr":
+        return `Haute`;
+      case "ja":
+        return `高`;
+      case "ko":
+        return `높음`;
+      case "pt-BR":
+        return `Alta`;
+      case "ru":
+        return `Высокий`;
+      case "vi":
+        return `Cao`;
+      case "zh-Hans":
+        return `高`;
+      case "zh-Hant":
+        return `高`;
+      case "en-XA":
+        return `[Ĥîĝĥ ~~]`;
+      case "ar-XB":
+        return `‮High‬`;
+    }
+    return `High`;
+  }
+  function uiTaskPriorityLow() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `منخفضة`;
+      case "de":
+        return `Niedrig`;
+      case "es":
+        return `Baja`;
+      case "fr":
+        return `Basse`;
+      case "ja":
+        return `低`;
+      case "ko":
+        return `낮음`;
+      case "pt-BR":
+        return `Baixa`;
+      case "ru":
+        return `Низкий`;
+      case "vi":
+        return `Thấp`;
+      case "zh-Hans":
+        return `低`;
+      case "zh-Hant":
+        return `低`;
+      case "en-XA":
+        return `[Ļöŵ ~]`;
+      case "ar-XB":
+        return `‮Low‬`;
+    }
+    return `Low`;
+  }
+  function uiTaskPriorityUrgent() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `عاجلة`;
+      case "de":
+        return `Dringend`;
+      case "es":
+        return `Urgente`;
+      case "fr":
+        return `Urgente`;
+      case "ja":
+        return `緊急`;
+      case "ko":
+        return `긴급`;
+      case "pt-BR":
+        return `Urgente`;
+      case "ru":
+        return `Срочно`;
+      case "vi":
+        return `Khẩn cấp`;
+      case "zh-Hans":
+        return `紧急`;
+      case "zh-Hant":
+        return `緊急`;
+      case "en-XA":
+        return `[Ûŕĝéñţ ~~]`;
+      case "ar-XB":
+        return `‮Urgent‬`;
+    }
+    return `Urgent`;
+  }
   function uiTaskResourceRun() {
     switch (currentLanguage()) {
       case "ar":
@@ -180644,6 +182015,68 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `first in line · ${processors} processors and ${memory} GB free`;
     }
   }
+  function uiTaskResourceRunHigh() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `أولوية عالية`;
+      case "de":
+        return `hohe Priorität`;
+      case "es":
+        return `prioridad alta`;
+      case "fr":
+        return `priorité haute`;
+      case "ja":
+        return `優先度高`;
+      case "ko":
+        return `우선순위 높음`;
+      case "pt-BR":
+        return `prioridade alta`;
+      case "ru":
+        return `высокий приоритет`;
+      case "vi":
+        return `ưu tiên cao`;
+      case "zh-Hans":
+        return `高优先级`;
+      case "zh-Hant":
+        return `高優先順序`;
+      case "en-XA":
+        return `[ĥîĝĥ þŕîöŕîţý ~~~~~]`;
+      case "ar-XB":
+        return `‮high priority‬`;
+    }
+    return `high priority`;
+  }
+  function uiTaskResourceRunLow() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `أولوية منخفضة`;
+      case "de":
+        return `niedrige Priorität`;
+      case "es":
+        return `prioridad baja`;
+      case "fr":
+        return `priorité basse`;
+      case "ja":
+        return `優先度低`;
+      case "ko":
+        return `우선순위 낮음`;
+      case "pt-BR":
+        return `prioridade baixa`;
+      case "ru":
+        return `низкий приоритет`;
+      case "vi":
+        return `ưu tiên thấp`;
+      case "zh-Hans":
+        return `低优先级`;
+      case "zh-Hant":
+        return `低優先順序`;
+      case "en-XA":
+        return `[ļöŵ þŕîöŕîţý ~~~~]`;
+      case "ar-XB":
+        return `‮low priority‬`;
+    }
+    return `low priority`;
+  }
   function uiTaskResourceRunUnavailable(input2) {
     const computer = input2.computer;
     switch (currentLanguage()) {
@@ -180675,6 +182108,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Run status unavailable on ‬${computer}`;
     }
     return `Run status unavailable on ${computer}`;
+  }
+  function uiTaskResourceRunUrgent() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `عاجلة`;
+      case "de":
+        return `dringend`;
+      case "es":
+        return `urgente`;
+      case "fr":
+        return `urgente`;
+      case "ja":
+        return `緊急`;
+      case "ko":
+        return `긴급`;
+      case "pt-BR":
+        return `urgente`;
+      case "ru":
+        return `срочно`;
+      case "vi":
+        return `khẩn cấp`;
+      case "zh-Hans":
+        return `紧急`;
+      case "zh-Hant":
+        return `緊急`;
+      case "en-XA":
+        return `[ûŕĝéñţ ~~]`;
+      case "ar-XB":
+        return `‮urgent‬`;
+    }
+    return `urgent`;
   }
   function uiTaskResourceRunWaited(input2) {
     const minutes = formatNumber(input2.minutes);
@@ -187600,6 +189064,10 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     commandUsageWrappedWords,
     commandViewerSavePicture,
     commandViewerSavePictureWords,
+    commandViewsLeft,
+    commandViewsLeftWords,
+    commandViewsRight,
+    commandViewsRightWords,
     commandWhatsNewShow,
     commandWhatsNewShowWords,
     composerContinueWriting,
@@ -188648,6 +190116,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     placeOther,
     placePremiumModelWait,
     placeRunningAs,
+    placeSourceHomeWait,
     placeTaskWait,
     placeThisComputer,
     placeUseOnNoneHere,
@@ -188828,6 +190297,13 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     recordGoCaptain,
     recordGoFirstmate,
     recordGoQueued,
+    recordHandoffCard,
+    recordHandoffDecided,
+    recordHandoffDecision,
+    recordHandoffFix,
+    recordHandoffProof,
+    recordHandoffReread,
+    recordHandoffShip,
     recordHelperAskFirstMate,
     recordHelperClosed,
     recordHelperLocalCare,
@@ -189068,7 +190544,9 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     secretsApprovalSecrets,
     secretsApprovalSends,
     secretsApprovalTaskMany,
+    secretsApprovalTaskManyOn,
     secretsApprovalTaskOne,
+    secretsApprovalTaskOneOn,
     secretsApprovalTitleApp,
     secretsApprovalTitleProgram,
     secretsApprovalTitleProgramOne,
@@ -189442,6 +190920,18 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsControllingLeaveRunsWork,
     settingsControllingLeaving,
     settingsControllingNewLink,
+    settingsControllingReachFailed,
+    settingsControllingReachHint,
+    settingsControllingReachLabel,
+    settingsControllingReachNoAnswer,
+    settingsControllingReachNoRoute,
+    settingsControllingReachNotAddress,
+    settingsControllingReachOpen,
+    settingsControllingReachOtherKey,
+    settingsControllingReachPlaceholder,
+    settingsControllingReachReached,
+    settingsControllingReachTry,
+    settingsControllingReachTrying,
     settingsControllingSay,
     settingsControllingStay,
     settingsControllingWorkGoes,
@@ -189558,6 +191048,11 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsDevicesAddPhone,
     settingsDevicesAddUser,
     settingsDevicesAddWays,
+    settingsDevicesAddedBy,
+    settingsDevicesAddedLabel,
+    settingsDevicesAddedRemoveFailed,
+    settingsDevicesAddedRemoveNamed,
+    settingsDevicesAddedSay,
     settingsDevicesAddingDetail,
     settingsDevicesAddressAddSay,
     settingsDevicesAddressAddSayAs,
@@ -190058,6 +191553,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsKeyboardClashMovesNoKey,
     settingsKeyboardFree,
     settingsKeyboardHeading,
+    settingsKeyboardJobSwitchesWorkspaces,
     settingsKeyboardNoKey,
     settingsKeyboardNoMatch,
     settingsKeyboardNotTyping,
@@ -190582,7 +192078,9 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsSecretsAdd,
     settingsSecretsAddedWithProgram,
     settingsSecretsAllowedForItsTask,
+    settingsSecretsAllowedForItsTaskOn,
     settingsSecretsAllowedForTaskRow,
+    settingsSecretsAllowedForTaskRowOn,
     settingsSecretsBackupNote,
     settingsSecretsBroughtFrom,
     settingsSecretsCancel,
@@ -191531,7 +193029,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     uiCardKindNote,
     uiCardKindTask,
     uiCardListAside,
-    uiCardListBack,
     uiCardListCount,
     uiCardListLabel,
     uiCardListShow,
@@ -191549,6 +193046,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     uiCardStackPrevious,
     uiCardStackShowNew,
     uiCardTaskRecord,
+    uiCardViews,
     uiConsentNotNow,
     uiFileViewerNextPage,
     uiFileViewerNotViewable,
@@ -191621,6 +193119,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     uiTaskFactsPlanCount,
     uiTaskFactsPlanDotsName,
     uiTaskFactsPlanSkipped,
+    uiTaskFactsPriority,
     uiTaskFactsProgress,
     uiTaskFactsProject,
     uiTaskFactsReadDaysBefore,
@@ -191633,9 +193132,15 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     uiTaskFactsShowEarlier,
     uiTaskFactsSkipped,
     uiTaskFactsTask,
+    uiTaskPriorityHigh,
+    uiTaskPriorityLow,
+    uiTaskPriorityUrgent,
     uiTaskResourceRun,
     uiTaskResourceRunFree,
+    uiTaskResourceRunHigh,
+    uiTaskResourceRunLow,
     uiTaskResourceRunUnavailable,
+    uiTaskResourceRunUrgent,
     uiTaskResourceRunWaited,
     uiTaskResourceRunWaitedUnderMinute,
     uiTaskResourceUse,
@@ -192934,6 +194439,10 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "commandUsageWrappedWords": [],
     "commandViewerSavePicture": [],
     "commandViewerSavePictureWords": [],
+    "commandViewsLeft": [],
+    "commandViewsLeftWords": [],
+    "commandViewsRight": [],
+    "commandViewsRightWords": [],
     "commandWhatsNewShow": [],
     "commandWhatsNewShowWords": [],
     "composerContinueWriting": [],
@@ -193982,6 +195491,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "placeOther": [],
     "placePremiumModelWait": ["model"],
     "placeRunningAs": ["user"],
+    "placeSourceHomeWait": ["computer", "task"],
     "placeTaskWait": ["title", "wait"],
     "placeThisComputer": [],
     "placeUseOnNoneHere": [],
@@ -194162,6 +195672,13 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "recordGoCaptain": [],
     "recordGoFirstmate": [],
     "recordGoQueued": [],
+    "recordHandoffCard": ["count", "head", "round"],
+    "recordHandoffDecided": [],
+    "recordHandoffDecision": [],
+    "recordHandoffFix": ["count", "head", "round"],
+    "recordHandoffProof": ["head", "round"],
+    "recordHandoffReread": ["change", "head", "round"],
+    "recordHandoffShip": ["head", "round"],
     "recordHelperAskFirstMate": [],
     "recordHelperClosed": [],
     "recordHelperLocalCare": [],
@@ -194402,7 +195919,9 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "secretsApprovalSecrets": [],
     "secretsApprovalSends": [],
     "secretsApprovalTaskMany": ["program"],
+    "secretsApprovalTaskManyOn": ["computer", "program"],
     "secretsApprovalTaskOne": ["program"],
+    "secretsApprovalTaskOneOn": ["computer", "program"],
     "secretsApprovalTitleApp": ["secrets"],
     "secretsApprovalTitleProgram": ["program", "secrets"],
     "secretsApprovalTitleProgramOne": ["name", "program"],
@@ -194776,6 +196295,18 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsControllingLeaveRunsWork": ["name"],
     "settingsControllingLeaving": [],
     "settingsControllingNewLink": [],
+    "settingsControllingReachFailed": [],
+    "settingsControllingReachHint": ["name", "port"],
+    "settingsControllingReachLabel": ["name"],
+    "settingsControllingReachNoAnswer": ["address"],
+    "settingsControllingReachNoRoute": ["name"],
+    "settingsControllingReachNotAddress": [],
+    "settingsControllingReachOpen": ["name"],
+    "settingsControllingReachOtherKey": ["address", "name"],
+    "settingsControllingReachPlaceholder": [],
+    "settingsControllingReachReached": ["address", "name"],
+    "settingsControllingReachTry": [],
+    "settingsControllingReachTrying": [],
     "settingsControllingSay": ["name"],
     "settingsControllingStay": [],
     "settingsControllingWorkGoes": ["name"],
@@ -194892,6 +196423,11 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsDevicesAddPhone": [],
     "settingsDevicesAddUser": [],
     "settingsDevicesAddWays": [],
+    "settingsDevicesAddedBy": ["device", "when"],
+    "settingsDevicesAddedLabel": [],
+    "settingsDevicesAddedRemoveFailed": [],
+    "settingsDevicesAddedRemoveNamed": ["address"],
+    "settingsDevicesAddedSay": ["home"],
     "settingsDevicesAddingDetail": ["address"],
     "settingsDevicesAddressAddSay": ["sshOn"],
     "settingsDevicesAddressAddSayAs": ["sshOn", "user"],
@@ -195392,6 +196928,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsKeyboardClashMovesNoKey": ["clash", "command"],
     "settingsKeyboardFree": [],
     "settingsKeyboardHeading": [],
+    "settingsKeyboardJobSwitchesWorkspaces": [],
     "settingsKeyboardNoKey": [],
     "settingsKeyboardNoMatch": [],
     "settingsKeyboardNotTyping": [],
@@ -195916,7 +197453,9 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsSecretsAdd": [],
     "settingsSecretsAddedWithProgram": [],
     "settingsSecretsAllowedForItsTask": [],
+    "settingsSecretsAllowedForItsTaskOn": ["computer"],
     "settingsSecretsAllowedForTaskRow": ["program", "task"],
+    "settingsSecretsAllowedForTaskRowOn": ["computer", "program", "task"],
     "settingsSecretsBackupNote": [],
     "settingsSecretsBroughtFrom": ["tool"],
     "settingsSecretsCancel": [],
@@ -196865,7 +198404,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "uiCardKindNote": [],
     "uiCardKindTask": [],
     "uiCardListAside": ["count"],
-    "uiCardListBack": [],
     "uiCardListCount": ["count"],
     "uiCardListLabel": [],
     "uiCardListShow": [],
@@ -196883,6 +198421,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "uiCardStackPrevious": [],
     "uiCardStackShowNew": [],
     "uiCardTaskRecord": [],
+    "uiCardViews": [],
     "uiConsentNotNow": [],
     "uiFileViewerNextPage": [],
     "uiFileViewerNotViewable": [],
@@ -196955,6 +198494,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "uiTaskFactsPlanCount": ["done", "total"],
     "uiTaskFactsPlanDotsName": ["done", "total"],
     "uiTaskFactsPlanSkipped": ["count"],
+    "uiTaskFactsPriority": [],
     "uiTaskFactsProgress": [],
     "uiTaskFactsProject": [],
     "uiTaskFactsReadDaysBefore": ["days"],
@@ -196967,9 +198507,15 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "uiTaskFactsShowEarlier": ["count"],
     "uiTaskFactsSkipped": [],
     "uiTaskFactsTask": [],
+    "uiTaskPriorityHigh": [],
+    "uiTaskPriorityLow": [],
+    "uiTaskPriorityUrgent": [],
     "uiTaskResourceRun": [],
     "uiTaskResourceRunFree": ["memory", "processors"],
+    "uiTaskResourceRunHigh": [],
+    "uiTaskResourceRunLow": [],
     "uiTaskResourceRunUnavailable": ["computer"],
+    "uiTaskResourceRunUrgent": [],
     "uiTaskResourceRunWaited": ["minutes"],
     "uiTaskResourceRunWaitedUnderMinute": [],
     "uiTaskResourceUse": [],
@@ -204062,6 +205608,35 @@ ${FRAME_KEYBOARD_SCRIPT}
       risk: "view",
       keys: [{ key: "u", meta: true, shift: true }]
     },
+    // The stage's views in their row, list, stack and conversation
+    // (docs/renderer.md, "The center views"). On a Ctrl system Ctrl+Alt and
+    // an arrow is the desktop's (`systemChord`), so there they have no key.
+    "views.left": {
+      get label() {
+        return commandViewsLeft();
+      },
+      get searchWords() {
+        return searchWords(commandViewsLeftWords());
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "view",
+      keys: [{ key: "ArrowLeft", meta: true, alt: true }]
+    },
+    "views.right": {
+      get label() {
+        return commandViewsRight();
+      },
+      get searchWords() {
+        return searchWords(commandViewsRightWords());
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "view",
+      keys: [{ key: "ArrowRight", meta: true, alt: true }]
+    },
     "cards.minimize": {
       get label() {
         return commandCardsMinimize();
@@ -205173,6 +206748,7 @@ ${FRAME_KEYBOARD_SCRIPT}
   function systemChord(chord, system) {
     if (system === "mac" || !chord.meta && !chord.ctrl) return chord;
     if (chord.ctrl) return null;
+    if (chord.alt && DESKTOP_ARROWS.has(chord.key)) return null;
     return {
       key: chord.key,
       ctrl: true,
@@ -205180,6 +206756,12 @@ ${FRAME_KEYBOARD_SCRIPT}
       ...chord.shift ? { shift: true } : {}
     };
   }
+  const DESKTOP_ARROWS = /* @__PURE__ */ new Set(["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"]);
+  [...DESKTOP_ARROWS].map((key) => ({
+    key,
+    ctrl: true,
+    alt: true
+  }));
   function systemKeys(keys, system) {
     if (system === "mac") return keys;
     const pressed2 = [];
@@ -205358,6 +206940,7 @@ ${FRAME_KEYBOARD_SCRIPT}
     "device-update": ["other-computer", "Installs a new version on another computer"],
     "device-sign-in": ["credential", "Signs another computer in to a subscription"],
     "device-address": ["not-a-setting", "A link carries every address; nothing is chosen"],
+    "device-added-address": ["other-computer", "Changes where other computers look for this one"],
     "device-tailscale": [
       "consent",
       // i18n-exempt: inventory reason read by panel-changes check, never shown
@@ -206219,7 +207802,7 @@ ${FRAME_KEYBOARD_SCRIPT}
     ].join("\n");
   }
   const map = /* @__PURE__ */ JSON.parse('{"style":".mz{border:1px solid var(--line-1);border-radius:var(--radius-m);background:var(--bg-1);overflow:hidden;margin:var(--space-3) 0;position:relative;font-size:var(--text-sm);[hidden]{display:none!important}>svg{display:block;width:100%;height:440px;outline:none;touch-action:none;cursor:grab;font-family:var(--font-mono);user-select:none}>svg:focus-visible{box-shadow:var(--focus-ring-inset)}.n>rect{pointer-events:all}.n rect{fill:var(--bg-2);stroke:var(--line-2);stroke-width:1.2}.n .lbl{fill:var(--fg-1);font-size:12px}.sub,.flabel{fill:var(--fg-3);font-size:10.5px}.n.open rect{stroke:var(--fg-3)}.n.k-ext rect{fill:none;stroke-dasharray:4 3}.n.k-ext .lbl{fill:var(--fg-2)}.n.k-mach rect{stroke:var(--fg-2);stroke-dasharray:1 3;stroke-width:1.6;stroke-linecap:round}.n.first rect{stroke:var(--fg-1)}.n.end rect{fill:none}.n.end rect.in{fill:var(--bg-2)}.chev{fill:none;stroke:var(--fg-3);stroke-width:1.4}.frame{fill:none;stroke:var(--line-2);stroke-dasharray:6 4}.e{fill:none;stroke:var(--fg-3);stroke-opacity:.45}.e.back{stroke-dasharray:4 4}.e.thin{display:none}.e.thin.lit{display:inline}.n rect.stack{fill:var(--bg-1);stroke:var(--line-1)}.el rect{fill:var(--bg-1);stroke:var(--line-1)}.el text{fill:var(--fg-2);font-size:10px}.el{display:none}.el.show{display:inline}.dim{opacity:.22}.e.lit{stroke:var(--accent);stroke-opacity:1}.n.sel rect{stroke:var(--accent);stroke-width:2}.s0{color:var(--ok)}.s1{color:var(--danger)}.s2{color:var(--warn)}.n.s0>rect:not(.stack){stroke:var(--ok);fill:var(--ok-dim)}.n.s1>rect{stroke:var(--danger);stroke-dasharray:4 3;fill:none}.n.s1 .lbl{text-decoration:line-through}.n.s2>rect:not(.stack){stroke:var(--warn)}.same{opacity:.35}.e.add{stroke:var(--ok);stroke-opacity:1}.e.rem{stroke:var(--danger);stroke-opacity:1;stroke-dasharray:4 3}.e.chg{stroke:var(--warn);stroke-opacity:1}.el.s2 text{fill:var(--warn)}.el.s0 text{fill:var(--ok)}.el.s1 text{fill:var(--danger)}.mp.s0 rect{stroke:var(--ok)}.mp.s0 circle{fill:var(--ok)}.mp.s1 rect{stroke:var(--danger);stroke-dasharray:4 3}.mp.s1 circle{fill:var(--danger)}.mp.s1 text{text-decoration:line-through}.mp.s2 rect{stroke:var(--warn)}.mp.s2 circle{fill:var(--warn)}.tag rect{fill:var(--bg-1);stroke:currentColor}.tag text{fill:currentColor;font-size:10px}.mp rect{fill:var(--bg-1);stroke:var(--line-2)}.mp circle{fill:var(--fg-3)}.mp text{fill:var(--fg-2);font-size:10px}.mp.go{cursor:pointer}.mp.go:hover rect{stroke:var(--fg-2)}.bar,.st,.step{display:flex;align-items:center}.bar{gap:6px;padding:6px 10px 0;border-block-start:1px solid var(--line-1)}button{font:inherit;line-height:1.5;color:var(--fg-2);background:none;border:1px solid var(--line-2);border-radius:var(--radius-s);padding:1px 8px;cursor:pointer;min-height:0}button:hover{background:var(--bg-3)}button:focus-visible{box-shadow:var(--focus-ring);outline:none}[aria-pressed=true],[aria-expanded=true]{color:var(--fg-1);background:var(--accent-dim);border-color:var(--accent)}button[aria-label]{inline-size:26px;padding:0;flex:none;font-size:15px;line-height:1.3}.crumbs{flex:1;min-width:0;direction:rtl;text-align:end;font:11px var(--font-mono);color:var(--fg-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.crumbs>span{direction:ltr;unicode-bidi:isolate}.crumbs button{border:0;padding:0 2px}.crumbs [aria-current]{color:var(--fg-1)}.cmp{display:flex;gap:4px;min-width:0}.cmp button,.chg button,.live{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.cmp button{max-width:16em}.zoom{display:flex;gap:2px;flex:none}.st{gap:8px;padding:4px 10px 6px;min-height:30px}.live{flex:1}.step{gap:4px;flex:none}[data-pos]{font:11px var(--font-mono);b{font-weight:500}}.more,.bad{padding:0 10px 8px}.mcmp,.chg p,.chg>div{margin:0 0 6px}.chg p{color:var(--fg-1)}.chg>div{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.chg h4{margin:0 0 4px;font-size:1em;font-weight:500}.chg button{display:block;margin:0 0 3px;font:11px var(--font-mono);border-color:currentColor;max-width:100%}.keys{color:var(--fg-3);margin:0}.bad{color:var(--warn)}.bad ul{margin:2px 0 0;padding-inline-start:18px}&.touch:after{content:\\"Tap to open\\";position:absolute;inset-inline-end:8px;inset-block-start:8px;padding:2px 7px;border-radius:var(--radius-s);background:var(--bg-3);color:var(--fg-2);font:var(--text-xs) / 1.4 var(--font-mono);pointer-events:none}}.mz.narrow{.live{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}.chg>div{grid-template-columns:1fr}}.mz.touch{>svg{touch-action:auto;cursor:zoom-in}.zoom{display:none}}.mz.full{display:flex;flex-direction:column;>svg{flex:1;min-height:0;height:auto}[data-fs]{display:none}.more{max-height:40vh;overflow:auto}}.mz.full.touch{.zoom{display:flex}&:after{content:none}}","script":"(async()=>{const K=document.getElementById(\\"map\\"),j=t=>K.querySelector(t),O=j(\\"svg\\");O.tabIndex=0;const Gt=j(\\"[data-live]\\"),Jt=j(\\"[data-crumbs]\\"),gt=j(\\"[data-chg]\\"),Bt=j(\\"[data-bad]\\"),It=j(\\"[data-morebox]\\"),xe=j(\\"[data-more]\\"),ve=j(\\"[data-step]\\"),at=j(\\"[data-pos]\\"),Me=j(\\"[data-open]\\"),Oe=j(\\"[data-fs]\\"),tt=matchMedia(\\"(hover: none) and (pointer: coarse)\\").matches;K.classList.toggle(\\"touch\\",tt);const Tt=window.inf?.expanded?.(K)||null,z=!!Tt&&typeof Tt==\\"object\\";K.classList.toggle(\\"full\\",z);const Ee=matchMedia(\\"(prefers-reduced-motion: reduce)\\").matches,Ce=\\"http://www.w3.org/2000/svg\\",C=t=>t.toLocaleString(\\"en-US\\"),lt=[\\"added\\",\\"removed\\",\\"changed\\"],Zt=[],W=t=>Zt.push(t);let it={};try{const t=j(\\"script[data-map]\\"),n=t.getAttribute(\\"src\\");let o=t.textContent;if(n){if(!window.inf?.data)throw new Error(\\"only a card can read its data file\\");o=await window.inf.data(n)}else if(t.hasAttribute(\\"data-packed\\")){const l=Uint8Array.from(atob(o.trim()),i=>i.charCodeAt(0));o=await new Response(new Blob([l]).stream().pipeThrough(new DecompressionStream(\\"deflate-raw\\"))).text()}it=JSON.parse(o)}catch(t){W(`The map data could not be read: ${t.message}`)}const et=it.maps||{},Ae=it.counts||{},X=it.compare||[],ct=[],rt=[],J={},ft={},Se=(t,n)=>!n||t===n||t.startsWith(`${n}/`);function Nt(t,n,o){const l={},i={};for(const r of t.groups)i[r.name]=r;const u=(r,a)=>!r||typeof r.name!=\\"string\\"||!r.name?W(`A ${a} in ${t.where} has no name.`):(l[r.name]&&!o&&W(`${t.where} names ${r.name} twice.`),r.name),e=[];for(const r of n.parts||[]){if(!u(r,\\"part\\"))continue;(typeof r.path!=\\"string\\"||!Se(r.path,t.folder)||r.path===t.folder)&&W(`${r.name} in ${t.where} needs a folder inside ${t.folder||\\"the project\\"}.`);const a={kind:\\"part\\",name:r.name,about:r.about||\\"\\",path:r.path||\\"\\",lvl:t,g:null,sub:null,mach:[],gone:o};r.group&&(a.g=i[r.group]||null,!a.g&&!o&&W(`${r.name} in ${t.where} names a group, ${r.group}, the file does not list.`)),l[a.name]=a,e.push(a)}const m=[];for(const r of n.outside||[]){if(!u(r,\\"outside box\\"))continue;const a={kind:\\"out\\",name:r.name,about:r.about||\\"\\",path:r.path||\\"\\",lvl:t};l[a.name]=a,m.push(a)}const s=[];for(const r of n.links||[]){const a=l[r.from],c=l[r.to];if(!a||!c){o||W(`A link in ${t.where} names ${a?r.to:r.from}, which is not a part or outside box there.`);continue}s.push({a,b:c,why:r.why||\\"\\"})}return{names:l,ps:e,os:m,ls:s}}function zt(t,n,o,l){const i=Array.isArray(t.states)?t.states:[],u={kind:\\"mach\\",name:t.name,about:t.about||\\"\\",states:i,opens:t.opens||{},lvl:n,holder:o[t.in],tr:[]};!l&&(!u.holder||u.holder.kind!==\\"part\\")&&W(`The machine ${t.name} in ${n.where} needs \\"in\\" to name one of its parts.`);for(const e of t.moves||[]){if(!i.includes(e.from)||!i.includes(e.to)){l||W(`A move of ${t.name} goes from ${e.from} to ${e.to}, and both must be its states.`);continue}e.by&&!o[e.by]&&!l&&W(`A move of ${t.name} names ${e.by} as its maker, which is not a part or outside box in ${n.where}.`),u.tr.push([e.from,e.to,e.why||\\"\\",e.by||\\"\\"])}return u}function Pt(t,n,o,l){const i={kind:\\"lvl\\",folder:t,file:n,part:o,name:o?o.name:n.name||\\"Map\\",about:n.about||o?.about||\\"\\",place:n.place||null,where:t?`${t}/.architecture.json`:\\".architecture.json\\"};i.groups=(n.groups||[]).filter(a=>a&&a.name).map(a=>({kind:\\"grp\\",name:a.name,why:a.why||\\"\\",lvl:i}));const{names:u,ps:e,os:m,ls:s}=Nt(i,n,!1),r={};for(const[a,c]of Object.entries(i.place||{}))r[c]&&W(`${i.where} places ${a} and ${r[c]} in one spot.`),r[c]=a;Object.assign(i,{names:u,parts:e,outs:m,links:s,machs:[]});for(const a of n.machines||[]){if(!a||!a.name)continue;const c=zt(a,i,u,!1);ft[c.name]&&W(`Two machines are named ${c.name}.`),ft[c.name]=c,i.machs.push(c),rt.push(c),c.holder&&c.holder.kind===\\"part\\"&&c.holder.mach.push(c)}for(const a of e)ct.push(a),J[a.path]=a,et[a.path]&&!l.has(a.path)&&(a.sub=Pt(a.path,et[a.path],a,new Set([...l,a.path])));return i}const ht=\\"\\"in et?\\"\\":Object.keys(et).sort((t,n)=>t.length-n.length)[0];ht===void 0&&W(\\"No map files were given.\\");const Q=Pt(ht||\\"\\",et[ht]||{name:\\"Map\\",parts:[]},null,new Set([ht]));for(const t of Object.keys(et))t!==ht&&!J[t]&&W(`The map file in ${t} is not a part\'s folder on the map above it.`);for(const t of rt)for(const n of Object.values(t.opens))ft[n]||W(`${t.name} opens ${n}, which is not a machine on the map.`);const Vt=t=>t.sub?t.sub.parts:[];function te(t){const n=Ae[t.path],o=Vt(t).map(te).filter(Boolean);return t.files=n?n.files:o.length?o.reduce((l,i)=>l+i.files,0):void 0,t.lines=n?n.lines:o.length?o.reduce((l,i)=>l+i.lines,0):void 0,t.files===void 0?null:t}for(const t of Q.parts)te(t);const ee=t=>{const n=t.filter(o=>o.files!==void 0);return n.length?{files:n.reduce((o,l)=>o+l.files,0),lines:n.reduce((o,l)=>o+(l.lines||0),0)}:null},bt=t=>y<0||!t.gm?t.mach:[...t.mach,...t.gm],Wt=t=>[...bt(t),...Vt(t).flatMap(Wt)],nt=t=>yt(t.lvl).filter(n=>n.g===t);let y=-1;const je=t=>{let n=null;for(const o of ct)t.startsWith(`${o.path}/`)&&(!n||o.path.length>n.path.length)&&(n=o);return n},Kt=t=>t.lvl.part?[t,...Kt(t.lvl.part)]:[t],ne=(t,n)=>t.names[n]||(t.gp||[]).find(o=>o.name===n)||(t.go||[]).find(o=>o.name===n);function $t(t){y=t;const n=X[t]||{},o=[],l=e=>{o.push(e);for(const m of e.parts)m.sub&&l(m.sub)};l(Q);for(const e of ct)Object.assign(e,{st:\\"\\",ch:[0,0,0],fl:[],gm:[]});for(const e of o){Object.assign(e,{gp:[],go:[],gl:[],gm:[],wk:void 0});for(const m of e.outs)m.st=\\"\\";for(const m of e.links)delete m.st,delete m.old}if(t<0){for(const e of rt)Object.assign(e,{st:\\"\\",known:!1,sst:{},tst:[],goneSt:[],goneTr:[],o:m=>m});return}const i=n.was||{},u=new Set(n.untraced||[]);for(const e of o){const m=e.folder in i?i[e.folder]:e.file;if(e.wk=m,!m)continue;const s=Nt(e,m,!0);for(const a of s.ps)(!e.names[a.name]||e.names[a.name].kind!==\\"part\\")&&(Object.assign(a,{st:\\"-\\",ch:[0,0,0],fl:[],gm:[]}),a.g&&(a.g=e.groups.find(c=>c.name===a.g.name)||null),e.gp.push(a));for(const a of e.parts)s.names[a.name]||(a.st=\\"+\\");for(const a of s.os)(!e.names[a.name]||e.names[a.name].kind!==\\"out\\")&&e.go.push(Object.assign(a,{st:\\"-\\",gone:!0}));for(const a of e.outs)s.names[a.name]||(a.st=\\"+\\");const r=a=>ne(e,a.name);for(const a of e.links){const c=s.ls.find(d=>d.a.name===a.a.name&&d.b.name===a.b.name);a.st=c?c.why!==a.why?\\"~\\":\\"=\\":\\"+\\",a.old=c&&c.why}for(const a of s.ls){if(e.links.some(p=>p.a.name===a.a.name&&p.b.name===a.b.name))continue;const c=r(a.a),d=r(a.b);c&&d&&e.gl.push({a:c,b:d,why:a.why,st:\\"-\\"})}for(const a of m.machines||[]){if(!a||!a.name||u.has(a.name)||e.machs.some(p=>p.name===a.name))continue;const c=zt(a,e,s.names,!0),d=c.holder&&r(c.holder);!d||d.kind!==\\"part\\"||(Object.assign(c,{holder:d,gone:!0,st:\\"-\\",known:!0,opens:{},sst:Object.fromEntries(c.states.map(p=>[p,\\"-\\"])),tst:c.tr.map(()=>[\\"-\\"]),goneSt:[],goneTr:[],o:p=>p,cs:[[0,c.states.length,0],[0,c.tr.length,0]]}),c.ch=[0,c.states.length+c.tr.length,0],d.gm.push(c),e.gm.push(c))}}for(const[e,m,s,r]of n.files||[]){let a=je(e);for(const c of o.flatMap(d=>d.gp))e.startsWith(`${c.path}/`)&&(!a||c.path.length>a.path.length)&&(a=c);if(!(!a||!\\"+-~\\".includes(m))){a.fl.push({kind:\\"file\\",name:e.slice(a.path.length+1),st:m,add:s||0,del:r||0});for(const c of a.gone?[a,...a.lvl.part?Kt(a.lvl.part):[]]:Kt(a))c.ch[\\"+-~\\".indexOf(m)]++}}for(const e of ct)!e.st&&e.ch.some(Boolean)&&(e.st=e.files&&e.ch[0]===e.files?\\"+\\":\\"~\\");for(const e of rt){const m=e.lvl.wk,s=!!m&&!u.has(e.name);if(Object.assign(e,{st:\\"\\",known:s,sst:{},tst:e.tr.map(()=>[\\"\\"]),goneSt:[],goneTr:[],o:f=>f}),!s)continue;const r=(m.machines||[]).find(f=>f&&f.name===e.name),a=r?zt(r,e.lvl,Nt(e.lvl,m,!0).names,!0):{states:[],tr:[]},c=(n.names||{})[e.name]||{};e.o=f=>c[f]||f;const d=e.o;for(const f of e.states)e.sst[f]=a.states.includes(d(f))?d(f)!==f?\\"~\\":\\"\\":\\"+\\";e.goneSt=a.states.filter(f=>!e.states.some(k=>d(k)===f)),e.tst=e.tr.map(([f,k,M])=>{const h=a.tr.find(g=>g[0]===d(f)&&g[1]===d(k));return h?h[2]!==M?[\\"~\\",h[2]]:[\\"\\"]:[\\"+\\"]}),e.goneTr=a.tr.filter(f=>!e.tr.some(([k,M])=>d(k)===f[0]&&d(M)===f[1]));const p=(f,k)=>[0,k,0].map((M,h)=>M+f.filter(g=>g===\\"+-~\\"[h]).length);e.cs=[p(Object.values(e.sst),e.goneSt.length),p(e.tst.map(f=>f[0]),e.goneTr.length)],e.ch=[0,1,2].map(f=>e.cs[0][f]+e.cs[1][f]),r?e.ch.some(Boolean)&&(e.st=\\"~\\"):e.st=\\"+\\"}}$t(-1);const yt=t=>[...t.parts,...y<0?[]:t.gp],se=t=>[...t.links,...y<0?[]:t.gl],oe=t=>{const n=nt(t);return y<0||!n.length?\\"\\":n.every(o=>o.st===\\"+\\")?\\"+\\":n.every(o=>o.st===\\"-\\")?\\"-\\":n.some(o=>o.st)?\\"~\\":\\"\\"},ae=t=>nt(t).reduce((n,o)=>n.map((l,i)=>l+o.ch[i]),[0,0,0]),dt=(t,n)=>y<0||!t.st?n:t.kind===\\"file\\"?t.st===\\"~\\"?`+${C(t.add)} −${C(t.del)} lines`:`${C(t.st===\\"+\\"?t.add:t.del)} lines`:t.kind===\\"mach\\"?t.st===\\"~\\"?le(t.ch):n:le(t.ch)||n,le=t=>(t||[]).map((n,o)=>n&&`${C(n)} ${lt[o]}`).filter(Boolean).join(\\" · \\"),_=(t,n,o,l,i,u)=>Object.assign({ref:t,key:n,label:o,sub:l,kind:i,pull:0},u),Be=t=>t&&t.files!==void 0?`${C(t.files)} files`:\\"\\",ie=(t,n,o,l,i,u)=>{wt(t,n,o,0,u?`moves ${l.name}`:null);const e=t.get(`${n.key}>${o.key}`);u&&(e.label=`moves ${l.name}`),e.mv=e.mv||[],e.mv.push([l,i])},wt=(t,n,o,l,i,u,e)=>{const m=`${n.key}>${o.key}`;let s=t.get(m);s||(s={a:n,b:o,n:0,w:0,why:i,old:e,c:[0,0,0,0],unk:!1},t.set(m,s)),s.n+=l,s.w+=u===\\"-\\"?0:l,u?s.c[\\"+-~=\\".indexOf(u)]++:l&&y>=0&&(s.unk=!0)},Ie=t=>{if(y<0||t.unk||!t.n)return\\"\\";const[n,o,l]=t.c;return n&&!o&&!l&&!t.c[3]?\\"+\\":o&&!n&&!l&&!t.c[3]?\\"-\\":n||o||l?\\"~\\":\\"=\\"},ce=t=>_(t,t.name,t.name,dt(t,Be(t)),\\"part\\",{mach:Wt(t)}),Te=t=>{const n=nt(t);return _(t,`g:${t.name}`,t.name,dt({st:oe(t),ch:ae(t)},n.length===1?\\"1 part\\":`${n.length} parts`),\\"grp\\",{mach:n.flatMap(Wt)})};function Ne(t){const n=new Map,o=new Map,l=e=>n.has(e.key)?n.get(e.key):(n.set(e.key,e),e);let i=null;if(t.kind===\\"lvl\\"||t.kind===\\"grp\\"){const e=t.kind===\\"lvl\\"?t:t.lvl,m=t.kind===\\"lvl\\"&&e.groups.length>0,s=a=>a.kind===\\"part\\"&&(t.kind===\\"lvl\\"||a.g===t);if(t.kind===\\"lvl\\"&&e.part)for(const a of bt(e.part))l(_(a,`#${a.name}`,a.name,dt(a,`${a.states.length} states`),\\"mach\\"));if(m){for(const a of e.groups)nt(a).length&&l(Te(a));for(const a of yt(e))a.g||l(ce(a))}else for(const a of yt(e))s(a)&&l(ce(a));const r=a=>a.kind===\\"out\\"?l(_(a,`o:${a.name}`,a.name,a.about||\\"outside\\",\\"ext\\")):s(a)?n.get(m&&a.g?`g:${a.g.name}`:a.name):a.g?l(_(a.g,`@g:${a.g.name}`,a.g.name,\\"another group\\",\\"ext\\")):l(_(a,`@${a.name}`,a.name,\\"outside this group\\",\\"ext\\"));for(const a of se(e)){if(!s(a.a)&&!s(a.b))continue;const c=r(a.a),d=r(a.b);c&&d&&c!==d&&wt(o,c,d,1,a.why,a.st,a.old)}for(const a of e.machs){if(!a.holder||!s(a.holder))continue;const c={};for(const[d,p]of a.tr.entries())p[3]&&(c[p[3]]=c[p[3]]||[],c[p[3]].push(d));for(const[d,p]of Object.entries(c)){const f=e.names[d];if(!f)continue;const k=r(f),M=r(a.holder);k&&M&&k!==M&&ie(o,k,M,a,p,!0)}}}else if(t.kind===\\"part\\"){i={label:t.path};for(const s of bt(t))l(_(s,`#${s.name}`,s.name,dt(s,`${s.states.length} states`),\\"mach\\"));if(y>=0){const s={\\"+\\":0,\\"~\\":1,\\"-\\":2};for(const a of[...t.fl].sort((c,d)=>s[c.st]-s[d.st]||d.add+d.del-c.add-c.del))l(_(a,`f:${a.name}`,a.name,dt(a,\\"\\"),\\"file\\",{inFrame:!0}));const r=t.files===void 0?0:t.files-t.fl.filter(a=>a.st!==\\"-\\").length;r>0&&l(_(null,\\"=\\",r===1?\\"1 unchanged file\\":`${C(r)} unchanged files`,\\"\\",\\"file\\",{inFrame:!0,same:!0}))}const e=new Map,m=new Map;for(const s of se(t.lvl)){const r=y<0||s.st===void 0||s.st===\\"=\\"?\\"\\":s.st,a=(c,d,p)=>p.has(c.name)||p.set(c.name,[l(_(c,`${d}${c.name}`,c.name,d===\\"<\\"?\\"uses this part\\":\\"used by this part\\",\\"ext\\",{side:d})),r,y>=0&&s.st===\\"=\\"]);s.b===t&&s.a!==t&&a(s.a,\\"<\\",e),s.a===t&&s.b!==t&&a(s.b,\\">\\",m)}Object.assign(i,{ins:[...e.values()],outs:[...m.values()],more:[0,0]})}else if(t.kind===\\"mach\\"){const e=new Set(t.states.filter(r=>!t.tr.some(a=>a[0]===r)));t.states.forEach((r,a)=>{const c=ft[t.opens[r]],d=t.sst[r];l(_(c||null,r,r,d===\\"~\\"?`was ${t.o(r)}`:c?`opens ${c.name}`:a===0?\\"first state\\":e.has(r)?\\"final state\\":\\"\\",\\"state\\",{first:a===0,end:e.has(r),openable:!!c,st:d}))});for(const r of t.goneSt)l(_(null,`-${r}`,r,\\"\\",\\"state\\",{st:\\"-\\"}));t.tr.forEach(([r,a,c],d)=>{const[p,f]=t.tst[d]||[];n.has(r)&&n.has(a)&&wt(o,n.get(r),n.get(a),0,p===\\"~\\"?`${c} · was ${f}`:c,y<0||!t.known?null:p||\\"=\\")});const m=r=>n.get(t.states.find(a=>t.o(a)===r))||n.get(`-${r}`);for(const[r,a,c]of t.goneTr)m(r)&&m(a)&&wt(o,m(r),m(a),0,c,\\"-\\");const s={};for(const[r,a]of t.tr.entries())a[3]&&(s[a[3]]=s[a[3]]||[],s[a[3]].push(r));for(const[r,a]of Object.entries(s)){const c=ne(t.lvl,r);if(!c)continue;const d=l(_(c,`@by:${r}`,r,\\"makes moves\\",\\"ext\\"));for(const p of a)ie(o,d,n.get(t.tr[p][1]),t,[p])}}const u=[...o.values()];for(const e of u)e.st=t.kind===\\"mach\\"?y<0||!t.known||e.mv?\\"\\":e.c[1]?\\"-\\":e.c[0]?\\"+\\":e.c[2]?\\"~\\":\\"\\":e.mv?\\"\\":Ie(e),e.st===\\"=\\"&&(e.st=\\"\\"),e.same=y>=0&&!e.st&&!e.unk&&!e.mv&&(t.kind!==\\"mach\\"||t.known),e.label||(e.label=e.n>1?e.st===\\"~\\"?`${e.c[0]?`+${C(e.c[0])} `:\\"\\"}${e.c[1]?`−${C(e.c[1])} `:\\"\\"}${e.c[2]?`~${C(e.c[2])} `:\\"\\"}links`:`${C(e.n)} links`:e.st===\\"~\\"&&e.old!==void 0&&e.old!==e.why?`${e.why} · was ${e.old}`:e.why||\\"\\");for(const e of u)e.a!==e.b&&(e.b.pull+=e.w||1);return{ref:t,nodes:[...n.values()],edges:u,frame:i}}const ze=7.2,re=t=>t.length*6.2+26;function We(t){const n=Math.max(1,...t.nodes.map(o=>o.pull));for(const o of t.nodes){const l=Math.sqrt(o.pull/n),i=Math.max(o.label.length*1.08,(o.sub||\\"\\").length*.86),u=o.mach||[],e=y<0?0:u.filter(s=>s.st).length;o.mp=u.length>3?[`${u.length} state machines${e?`, ${e} changed`:\\"\\"}`]:u.map(s=>s.name),o.mc=o.mp.length===u.length?u.map(s=>y>=0&&s.st||\\"\\"):[e>0?\\"~\\":\\"\\"],o.mm=o.mp.length===u.length?u:null;const m=Math.max(0,...o.mp.map(re));o.w=Math.round(Math.max(84+56*l,i*ze+26,m+16)),o.hb=Math.round(40+16*l+(o.sub?8:0)),o.h=o.hb+(o.mp.length?o.mp.length*19+4:0)}}function Ke(t,n,o=0){const l=new Map(t.map((h,g)=>[h,g])),i=t.map(()=>[]),u=t.map(()=>[]);for(const h of n)h.a!==h.b&&(i[l.get(h.a)].push(h),u[l.get(h.b)].push(h));const e=new Set(t.keys()),m=[],s=[];t.forEach((h,g)=>{h.first&&(m.push(g),e.delete(g))});const r=(h,g)=>g[h].reduce((x,w)=>x+(e.has(l.get(g===i?w.b:w.a))?1+Math.log1p(w.w):0),0);for(;e.size;){let h=!0;for(;h;){h=!1;for(const w of[...e])r(w,i)?r(w,u)||(m.push(w),e.delete(w),h=!0):(s.unshift(w),e.delete(w),h=!0)}if(!e.size)break;let g=-1,x=-1/0;for(const w of e){const E=r(w,i)-r(w,u)-t[w].pull*1e-6;E>x&&(x=E,g=w)}m.push(g),e.delete(g)}const a=new Map([...m,...s].map((h,g)=>[h,g])),c=t.map(()=>0);for(const h of[...m,...s])for(const g of i[h]){const x=l.get(g.b);g.back=a.get(x)<a.get(h),g.back||(c[x]=Math.max(c[x],c[h]+1))}for(let h=0;h<t.length;h++){const g=i[h].filter(x=>!x.back).map(x=>c[l.get(x.b)]-1);g.length&&!u[h].some(x=>!x.back)&&(c[h]=Math.min(...g))}const d=Math.max(2,Math.min(6,Math.round(Math.sqrt(t.length*1.6)))-o);Math.max(...c)+1>d&&t.map((g,x)=>x).sort((g,x)=>c[g]-c[x]||a.get(g)-a.get(x)).forEach((g,x)=>{c[g]=Math.floor(x*d/t.length)});const p=[];for(const[h,g]of t.entries())p[c[h]]=p[c[h]]||[],p[c[h]].push(g);const f=[];for(const h of p.filter(Boolean))if(h.length>9){const g=Math.ceil(h.length/2);f.push(h.slice(0,g),h.slice(g))}else f.push(h);f.forEach((h,g)=>{for(const x of h)x.c=g});const k=h=>n.filter(g=>(g.a===h||g.b===h)&&g.a!==g.b).map(g=>g.a===h?g.b:g.a);for(let h=0;h<8;h++)for(const g of h%2?[...f].reverse():f){for(const w of g){const E=k(w).filter(T=>T.c!==w.c&&T.y!==void 0);w.bary=E.length?E.reduce((T,R)=>T+R.y,0)/E.length:w.y??0}g.sort((w,E)=>w.bary-E.bary||E.pull-w.pull);let x=0;for(const w of g)w.y=x+w.h/2,x+=w.h+22;for(const w of g)w.y-=x/2}let M=0;f.forEach((h,g)=>{const x=Math.max(...h.map(E=>E.w));for(const E of h)E.x=M+x/2;const w=n.filter(E=>!E.back&&E.a.c===g&&E.b.c===g+1&&E.label).map(E=>E.label.length*6+10);M+=x+Math.max(64,36+Math.max(0,...w))})}function _e(t){const n=t.nodes.filter(h=>h.kind!==\\"ext\\"),o=t.nodes.filter(h=>h.kind===\\"ext\\"),l=new Set(n),i=t.ref,u=i===Q||i.kind===\\"mach\\"?0:new Set(o.map(h=>t.edges.some(g=>g.a===h)?\\"L\\":\\"R\\")).size,e=i.kind===\\"lvl\\"&&i.place;e?Fe(n,t.edges,e):Ke(n,t.edges.filter(h=>l.has(h.a)&&l.has(h.b)),u);let m=1/0,s=1/0,r=-1/0,a=-1/0;for(const h of n)m=Math.min(m,h.x-h.w/2),s=Math.min(s,h.y-h.h/2),r=Math.max(r,h.x+h.w/2),a=Math.max(a,h.y+h.h/2);n.length||([m,s,r,a]=[0,0,160,40]);const c=i.kind===\\"grp\\"?`${Et(i.lvl)} › ${i.name}`:i.kind===\\"mach\\"?`${i.holder?i.holder.path:\\"\\"} › ${i.name}`:Et(i);t.frame={label:c,x:m-22,y:s-44,w:r-m+44,h:a-s+66,ins:[],outs:[],more:[0,0]};const d=t.frame,p=[],f=[];for(const h of o){let g=0,x=0,w=0,E=0;for(const T of t.edges)T.a===h&&l.has(T.b)&&(g+=T.w||1,w+=T.b.y,E++),T.b===h&&l.has(T.a)&&(x+=T.w||1,w+=T.a.y,E++);h.bary=E?w/E:0,(g>=x?p:f).push(h)}const k=(h,g,x)=>{h.sort((R,jt)=>R.bary-jt.bary||jt.pull-R.pull);const w=y<0?16:24,E=h.reduce((R,jt)=>R+jt.h+w,-w);let T=d.y+d.h/2-E/2;for(const R of h)R.x=x?g+R.w/2:g-R.w/2,R.y=T+R.h/2,T+=R.h+w},M=h=>Math.max(48,...t.edges.filter(g=>g.label&&h.includes(g.a)!==h.includes(g.b)&&!(l.has(g.a)&&l.has(g.b))).map(g=>g.label.length*6-8));k(p,d.x-M(p),!1),k(f,d.x+d.w+M(f),!0);for(const h of t.edges)(!l.has(h.a)||!l.has(h.b))&&(h.back=h.a.x>h.b.x)}function Fe(t,n,o){const l=[],i=[];let u=0;const e=f=>Array.isArray(f)&&Number.isInteger(f[0])&&Number.isInteger(f[1])&&f[0]>=0&&f[1]>=0,m=Math.max(0,...Object.values(o).filter(e).map(f=>f[1]+1)),s=new Set;for(const f of t){const k=o[f.label],M=e(k)&&!s.has(`${k}`),[h,g]=M?k:[0,m+u++];s.add(`${[h,g]}`),f.c=h,f.r=g,l[h]=Math.max(l[h]||0,f.w),i[g]=Math.max(i[g]||0,f.h)}const r=[],a=[];let c=0;for(let f=0;f<l.length;f++){r[f]=c+(l[f]||0)/2;const k=n.filter(M=>M.label&&M.a.c===f&&M.b.c===f+1&&M.a.r===M.b.r).map(M=>M.label.length*6+10);c+=(l[f]||0)+Math.max(64,36+Math.max(0,...k))}let d=0;for(let f=0;f<i.length;f++)a[f]=d+(i[f]||0)/2,d+=(i[f]||0)+(i[f]?44:0);for(const f of t)f.x=r[f.c],f.y=a[f.r];const p=new Set(t);for(const f of n){if(!p.has(f.a)||!p.has(f.b))continue;f.back=!1;const k=f.a.c===f.b.c&&t.some(M=>M.c===f.a.c&&(M.r-f.a.r)*(M.r-f.b.r)<0);f.down=!k&&f.a.r!==f.b.r&&(f.a.c===f.b.c||f.b.x<f.a.x)}}function De(t){const n=t.nodes.filter(c=>c.inFrame||c.kind===\\"mach\\"),o=Math.max(120,...n.map(c=>c.w))+14,l=Math.max(40,...n.map(c=>c.h))+20,i=2*(Math.max(0,...[...t.frame.ins,...t.frame.outs].map(([c])=>c.w))+56);let u=1,e=0;for(let c=1;c<=Math.max(1,n.length);c++){const d=Math.min(U()/(c*o+32+i),Z()/(Math.ceil(n.length/c)*l+70));d>e&&(e=d,u=c)}let m=0;for(let c=0;c*u<n.length;c++){const d=n.slice(c*u,c*u+u),p=Math.max(...d.map(f=>f.h));d.forEach((f,k)=>{f.x=k*o+o/2,f.y=m+p/2}),m+=p+20}const s=t.frame;Object.assign(s,{x:-16,y:-44,w:Math.max(1,Math.min(n.length,u))*o+32,h:Math.max(m,40)+46});const r=y<0?10:24,a=(c,d)=>{let p=s.y+s.h/2-c.reduce((f,[k])=>f+k.h+r,-r)/2;for(const[f]of c)f.x=d,f.y=p+f.h/2,p+=f.h+r};a(s.ins,s.x-56-Math.max(0,...s.ins.map(([c])=>c.w/2))),a(s.outs,s.x+s.w+56+Math.max(0,...s.outs.map(([c])=>c.w/2)))}const A=(t,n,o)=>{const l=document.createElementNS(Ce,t);for(const i in n)l.setAttribute(i,n[i]);return o&&o.appendChild(l),l},L=A(\\"g\\",{class:\\"scene\\"},O);let b=null,F=[],$=null;const v={x:0,y:0,k:1},U=()=>O.clientWidth||700,Z=()=>O.clientHeight||440,ut=()=>O.setAttribute(\\"viewBox\\",`${v.x} ${v.y} ${U()/v.k} ${Z()/v.k}`),_t=t=>t.kind===\\"state\\"?t.st:t.ref&&t.ref.kind===\\"grp\\"?oe(t.ref):t.ref&&t.ref.st,He=t=>t.kind===\\"mach\\"?t.ref.known:b.ref.kind===\\"mach\\"?b.ref.known:!(t.ref&&t.ref.kind===\\"out\\"&&!t.ref.lvl.wk),kt=t=>{if(y<0||!He(t))return\\"\\";const n=_t(t);return n?` s${\\"+-~\\".indexOf(n)}`:\\" same\\"},xt=t=>t.kind===\\"part\\"?t.sub||t:t.kind===\\"out\\"?J[t.path]&&xt(J[t.path]):t,Ft=t=>!t.gone&&(t.sub||bt(t).length||y>=0&&t.fl.length);function st(t){if(t.kind===\\"state\\")return!!t.openable;if(t.kind===\\"file\\"||!t.ref)return!1;if(t.kind===\\"grp\\"||t.kind===\\"mach\\")return!0;const n=t.ref;return n.kind===\\"grp\\"?!0:n.kind===\\"out\\"?!!(J[n.path]&&Ft(J[n.path])):n.kind===\\"part\\"&&!!Ft(n)}const mt=t=>Math.abs(t.a.x-t.b.x)<1,vt=(t,n)=>b.nodes.some(o=>o!==t&&Math.abs(o.x-t.x)<(o.w+t.w)/2&&(o.y-t.y)*n>0),Mt=t=>{const{a:n,b:o}=t,l=26+Math.abs(n.x-o.x)/12;return t.up?Math.min(n.y-n.h/2,o.y-o.h/2)-l:Math.max(n.y+n.h/2,o.y+o.h/2)+l};function Re(t){const n=t.a,o=t.b;if(t.down){const e=o.y>n.y?1:-1,m=n.y+e*n.h/2,s=o.y-e*o.h/2;return`M${n.x} ${m}C${n.x} ${(m+s)/2} ${o.x} ${(m+s)/2} ${o.x} ${s}`}if(mt(t)){const e=Math.max(n.x+n.w/2,o.x+o.w/2);return`M${n.x+n.w/2} ${n.y}C${e+46} ${n.y} ${e+46} ${o.y} ${o.x+o.w/2} ${o.y}`}if(t.back){const e=t.up?-1:1,m=Mt(t);return`M${n.x} ${n.y+e*n.h/2}C${n.x} ${m} ${o.x} ${m} ${o.x} ${o.y+e*o.h/2}`}const l=n.x+n.w/2,i=o.x-o.w/2;if(t.lane!==void 0){const e=Math.min(40,(i-l)/4);return`M${l} ${n.y}C${l+e} ${n.y} ${l+e} ${t.lane} ${l+2*e} ${t.lane}L${i-2*e} ${t.lane}C${i-e} ${t.lane} ${i-e} ${o.y} ${i} ${o.y}`}const u=Math.max(30,(i-l)/2);return`M${l} ${n.y}C${l+u} ${n.y} ${i-u} ${o.y} ${i} ${o.y}`}function Le(){for(const t of b.edges){if(delete t.lane,t.back||t.down||t.a===t.b||mt(t))continue;const n=t.a,o=t.b,l=n.x+n.w/2,i=o.x-o.w/2;if(i<=l)continue;const u=Math.max(30,(i-l)/2),e=[];for(let d=1;d<12;d++){const p=d/12,f=1-p;e.push([f*f*f*l+3*f*f*p*(l+u)+3*f*p*p*(i-u)+p*p*p*i,f*f*f*n.y+3*f*f*p*n.y+3*f*p*p*o.y+p*p*p*o.y])}const m=b.nodes.filter(d=>d!==n&&d!==o&&d.x+d.w/2>l&&d.x-d.w/2<i);if(!m.some(d=>e.some(([p,f])=>Math.abs(p-d.x)<d.w/2+4&&Math.abs(f-d.y)<d.h/2+4)))continue;const r=Math.min(...m.map(d=>d.y-d.h/2))-14,a=Math.max(...m.map(d=>d.y+d.h/2))+14,c=(n.y+o.y)/2;t.lane=Math.abs(r-c)<=Math.abs(a-c)?r:a}}const fe=(t,n)=>t?` ${{\\"+\\":\\"add\\",\\"-\\":\\"rem\\",\\"~\\":\\"chg\\"}[t]}`:n?\\" same\\":\\"\\";function Ye(){L.textContent=\\"\\";const t=b.frame;if(t){A(\\"rect\\",{class:\\"frame\\",x:t.x,y:t.y,width:t.w,height:t.h,rx:10},L),A(\\"text\\",{class:\\"flabel\\",x:t.x+12,y:t.y+20},L).textContent=t.label;const s=A(\\"g\\",{class:\\"edges\\"},L),r=(a,c,d,p)=>{const f=p?t.x+t.w:a.x+a.w/2,k=p?a.x-a.w/2:t.x,M=p?t.y+t.h/2:a.y,h=p?a.y:t.y+t.h/2,g=A(\\"path\\",{class:`e${fe(c,d)}`,d:`M${f} ${M}C${(f+k)/2} ${M} ${(f+k)/2} ${h} ${k} ${h}`,\\"stroke-width\\":1.2,\\"marker-end\\":\\"url(#mza)\\"},s);g._n=a};for(const[a,c,d]of t.ins||[])r(a,c,d,!1);for(const[a,c,d]of t.outs||[])r(a,c,d,!0)}const n=b.edges.length>2.5*b.nodes.length,o=new Set;if(n)for(const s of b.nodes){const r=c=>{let d=null;for(const p of b.edges)p[c]===s&&p.a!==p.b&&!p.back&&(!d||p.w>d.w)&&(d=p);return d},a=r(\\"a\\")||r(\\"b\\");a&&o.add(a)}for(const s of b.edges)(s.mv||s.st===\\"+\\"||s.st===\\"-\\")&&o.add(s);for(const s of b.edges)s.thin=n&&!o.has(s);b.busy=n,Le();for(const s of b.edges)s.up=!!s.back&&(vt(s.a,1)||vt(s.b,1))&&!vt(s.a,-1)&&!vt(s.b,-1);const l=A(\\"g\\",{class:\\"edges\\"},L);for(const s of b.edges)s.a!==s.b&&(s.el=A(\\"path\\",{class:`e${s.back?\\" back\\":\\"\\"}${s.thin?\\" thin\\":\\"\\"}${fe(s.st,s.same)}`,d:Re(s),\\"stroke-width\\":1+Math.log10(1+(s.w||1)),\\"marker-end\\":\\"url(#mza)\\",\\"data-from\\":s.a.label,\\"data-to\\":s.b.label},l));const i=A(\\"g\\",{class:\\"elabels\\"},L),u=b.nodes.map(s=>[s.x-s.w/2,s.y-s.h/2-(/ s\\\\d/.test(kt(s))?18:0),s.x+s.w/2,s.y+s.h/2]);t&&u.push([t.x,t.y,t.x+t.label.length*6.4+24,t.y+28]);const e=s=>u.some(r=>s[0]<r[2]+2&&s[2]>r[0]-2&&s[1]<r[3]+2&&s[3]>r[1]-2);for(const s of[...b.edges].sort((r,a)=>!!a.label-!!r.label)){if(s.a===s.b||!s.label)continue;const r=s.label,a=r.length*6+10;let c=s.back?(s.a.x+s.b.x)/2:(s.a.x+s.a.w/2+s.b.x-s.b.w/2)/2,d=s.back?Mt(s)+(s.up?6:-6):(s.a.y+s.b.y)/2;mt(s)&&(c=Math.max(s.a.x+s.a.w/2,s.b.x+s.b.w/2)+36+a/2,d=(s.a.y+s.b.y)/2),s.lane!==void 0&&(d=s.lane),s.down&&(c=(s.a.x+s.b.x)/2,d=(s.a.y+s.b.y)/2);let p=!1;if(!s.thin){for(const k of[0,14,-14,26,-26])if(!e([c-a/2,d+k-8,c+a/2,d+k+8])){d+=k,p=!0;break}p&&u.push([c-a/2,d-8,c+a/2,d+8])}s.lx=[c-a/2,d-8,c+a/2,d+8];const f=A(\\"g\\",{class:`el${p?\\" named\\":\\"\\"}${s.st?` s${\\"+-~\\".indexOf(s.st)}`:\\"\\"}`},i);A(\\"rect\\",{x:c-a/2,y:d-8,width:a,height:16,rx:4},f),A(\\"text\\",{x:c,y:d+4,\\"text-anchor\\":\\"middle\\"},f).textContent=r,s.lab=f}const m=A(\\"g\\",{class:\\"nodes\\"},L);for(const s of b.nodes){const r=A(\\"g\\",{class:`n k-${s.kind}${st(s)?\\" open\\":\\"\\"}${s.end?\\" end\\":\\"\\"}${s.first?\\" first\\":\\"\\"}${kt(s)}`,transform:`translate(${s.x-s.w/2} ${s.y-s.h/2})`,\\"data-box\\":s.label},m);(s.kind===\\"grp\\"||s.kind===\\"part\\"&&s.ref.sub)&&A(\\"rect\\",{class:\\"stack\\",x:4,y:4,width:s.w,height:s.h,rx:7},r),A(\\"rect\\",{width:s.w,height:s.h,rx:s.kind===\\"state\\"?s.h/2:7},r),s.end&&A(\\"rect\\",{class:\\"in\\",x:3,y:3,width:s.w-6,height:s.h-6,rx:(s.h-6)/2},r),A(\\"text\\",{class:\\"lbl\\",x:s.w/2,y:s.sub?s.hb/2-2:s.hb/2+4,\\"text-anchor\\":\\"middle\\"},r).textContent=s.label,s.sub&&(A(\\"text\\",{class:\\"sub\\",x:s.w/2,y:s.hb/2+13,\\"text-anchor\\":\\"middle\\"},r).textContent=s.sub),st(s)&&A(\\"path\\",{class:\\"chev\\",d:`M${s.w-13} ${s.hb/2-4}l4 4l-4 4`},r),s.mp.forEach((c,d)=>{const p=re(c),f=A(\\"g\\",{class:`mp${s.mm?\\" go\\":\\"\\"}${s.mc[d]?` s${\\"+-~\\".indexOf(s.mc[d])}`:\\"\\"}`,transform:`translate(${(s.w-p)/2} ${s.hb-4+d*19})`,\\"data-pill\\":c},r);A(\\"rect\\",{width:p,height:15,rx:7.5},f),A(\\"circle\\",{cx:9,cy:7.5,r:2.5},f),A(\\"text\\",{x:p/2+4,y:11,\\"text-anchor\\":\\"middle\\"},f).textContent=c,s.mm&&(f._m=s.mm[d])});const a=y>=0&&/ s\\\\d/.test(kt(s))&&_t(s);if(a){const c=lt[\\"+-~\\".indexOf(a)],d=A(\\"g\\",{class:\\"tag\\",transform:\\"translate(0 -16)\\"},r);A(\\"rect\\",{width:c.length*6.2+12,height:13,rx:3},d),A(\\"text\\",{x:6,y:10},d).textContent=c}s.el=r,r._n=s}P()}function P(){$&&(S=null);const t=new Set,n=!!$||!!S;if($){t.add($);for(const l of b.edges)(l.a===$||l.b===$)&&t.add(l.a).add(l.b)}S&&t.add(S.a).add(S.b);for(const l of b.nodes)l.el.classList.toggle(\\"dim\\",n&&!t.has(l)&&!($&&b.frame&&l.inFrame&&$.kind===\\"ext\\"));for(const l of b.nodes)l.el.classList.toggle(\\"sel\\",l===$);for(const l of b.edges){if(!l.el)continue;const i=S?l===S:$&&(l.a===$||l.b===$);l.el.classList.toggle(\\"lit\\",!!i),l.el.classList.toggle(\\"dim\\",n&&!i),l.lab&&l.lab.classList.toggle(\\"show\\",!!i||!n&&l.lab.classList.contains(\\"named\\"))}for(const l of L.querySelectorAll(\\".edges path\\"))l._n&&l.classList.toggle(\\"lit\\",l._n===$);const o=S?`${S.a.label} → ${S.b.label}${S.label?`: ${S.label}`:\\"\\"} · ${lt[\\"+-~\\".indexOf(S.st)]}`:Xe($);Gt.textContent=o,Me.hidden=!($&&st($)),$&&(B<0||H[B].n!==$)&&(B=H.findIndex(l=>l.n===$&&!l.e)),n||(B=-1),de(),z&&window.inf?.expand?.(K,we())}const Dt=t=>`${C(t)} file${t===1?\\"\\":\\"s\\"}`,Ot=t=>t&&t.files!==void 0?` · ${Dt(t.files)}${t.lines!==void 0?` · ${C(t.lines)} lines`:\\"\\"}`:\\"\\",he=t=>y>=0&&t&&t[0]+t[1]+t[2]?` · ${Dt(t[0])} added, ${C(t[1])} removed, ${C(t[2])} changed`:\\"\\",Qe=t=>{if(y<0||!t.known||!t.cs)return\\"\\";const n=(l,i,u)=>lt.map((e,m)=>l[m]&&`${C(l[m])} ${l[m]===1?i:u} ${e}`).filter(Boolean),o=[...n(t.cs[0],\\"state\\",\\"states\\"),...n(t.cs[1],\\"move\\",\\"moves\\")];return` · ${o.length?o.join(\\", \\"):\\"unchanged\\"}`};function Xe(t){const n=b.busy?\\" · strongest links shown, click a box for all of them\\":\\"\\";if(!t){const e=b.ref;if(e.kind===\\"mach\\"){const s=[...new Set(e.tr.map(r=>r[3]).filter(Boolean))];return`${e.states.length} states, ${e.tr.length} moves${e.about?` · ${e.about}`:\\"\\"}${s.length?` · moved by ${s.join(\\", \\")}`:\\"\\"}`}if(e.kind===\\"grp\\"){const s=nt(e);return`${e.why?`${e.why} · `:\\"\\"}${s.length===1?\\"1 part\\":`${s.length} parts`}${Ot(ee(s))}${n}`}if(e.kind===\\"part\\")return`${e.path}${e.about?`: ${e.about}`:\\"\\"}${Ot(e)}`;const m=e.parts;return`${m.length===1?\\"1 part\\":`${m.length} parts`}${e.groups.length?` in ${e.groups.length} groups`:\\"\\"}${Ot(e.part||ee(m))}${n}`}const o=b.edges.filter(e=>e.a===t&&e.b!==t),l=b.edges.filter(e=>e.b===t&&e.a!==t),i=t.ref;let u=t.label;t.kind===\\"file\\"&&i?u+=`: ${i.st===\\"~\\"?`${C(i.add)} lines added and ${C(i.del)} removed`:i.st===\\"+\\"?`added, ${C(i.add)} lines`:`removed, ${C(i.del)} lines`}`:t.kind===\\"file\\"?u+=\\": not changed\\":t.kind===\\"state\\"?u+=`: ${o.length===1?\\"1 way out\\":`${o.length} ways out`}, ${l.length===1?\\"1 way in\\":`${l.length} ways in`}`:t.kind===\\"mach\\"?u+=`: ${i.states.join(\\", \\")}${Qe(i)}`:i&&i.kind===\\"grp\\"?u+=`: ${i.why?`${i.why} · `:\\"\\"}${nt(i).map(e=>e.name).join(\\", \\")}${he(ae(i))}`:i&&(i.kind===\\"part\\"||i.kind===\\"out\\")&&(u+=`${i.about?`: ${i.about}`:\\"\\"}${i.kind===\\"part\\"?`${Ot(i)}${i.gone?\\" · removed\\":he(i.ch)}`:i.st===\\"+\\"?\\" · added\\":i.st===\\"-\\"?\\" · removed\\":\\"\\"}`),t.mach&&t.mach.length&&(u+=` · holds ${t.mach.map(e=>e.name).join(\\", \\")}`);for(const e of b.edges)if(e.mv&&(e.a===t||e.b===t))for(const[m,s]of e.mv)u+=` · ${e.a.label} moves ${m.name}: ${s.map(r=>m.tr[r][2]).join(\\", \\")}`;if(t.kind!==\\"state\\"&&t.kind!==\\"file\\"){const e=[...o.map(m=>m.n===1&&m.why&&`uses ${m.b.label} for ${m.why}`),...l.map(m=>m.n===1&&m.why&&`${m.a.label} uses it for ${m.why}`)].filter(Boolean);(o.length||l.length)&&(u+=` · uses ${o.length}, used by ${l.length} here${e.length?` (${e.slice(0,4).join(\\"; \\")})`:\\"\\"}`)}return st(t)&&(u+=\\" · Enter to go in\\"),u}const Et=t=>t.kind===\\"lvl\\"&&t.part?t.part.name:t.name;function Ue(){Jt.textContent=\\"\\";const t=D(\\"span\\",\\"\\",Jt);F.forEach((n,o)=>{o&&t.append(\\" › \\");const l=D(\\"button\\",Et(n),t);o===F.length-1&&l.setAttribute(\\"aria-current\\",\\"true\\"),l.onclick=()=>q(F.slice(0,o+1))})}const D=(t,n,o)=>{const l=document.createElement(t);return n&&(l.textContent=n),o.append(l),l};let H=[],B=-1,S=null;function qe(){if(gt.textContent=\\"\\",gt.hidden=y<0,H=[],B=-1,S=null,y<0)return;const t=[0,0,0];let n=0,o=0;for(const[,s,r,a]of X[y].files||[])\\"+-~\\".includes(s)&&(t[\\"+-~\\".indexOf(s)]++,n+=r||0,o+=a||0);D(\\"p\\",`${X[y].label}: ${Dt(t[0])} added, ${C(t[1])} removed, ${C(t[2])} changed · ${C(n)} lines added, ${C(o)} removed`,gt);const l=D(\\"div\\",\\"\\",gt),i=b.frame,u=i&&b.ref.kind===\\"part\\"?b.ref.name:\\"\\",e=[...b.edges.filter(s=>s.st&&!s.mv),...u?[...i.ins.map(([s,r])=>({a:s,b:{label:u},st:r})),...i.outs.map(([s,r])=>({a:{label:u},b:s,st:r}))]:[]],m=s=>b.ref.kind!==\\"mach\\"||s.kind===\\"state\\";[\\"Added\\",\\"Removed\\",\\"Changed\\"].forEach((s,r)=>{const a=b.nodes.filter(h=>m(h)&&/ s\\\\d/.test(kt(h))&&_t(h)===\\"+-~\\"[r]).map(h=>({label:h.label,n:h,s:r})),c=e.filter(h=>h.st===\\"+-~\\"[r]).map(h=>({label:`${h.a.label} → ${h.b.label}`,n:h.a.x===void 0?h.b:h.a,e:h.el?h:null,s:r})),d=D(\\"div\\",\\"\\",l);d.className=`s${r}`;const[p,f,k,M]=b.ref.kind===\\"mach\\"?[\\"state\\",\\"states\\",\\"move\\",\\"moves\\"]:[\\"box\\",\\"boxes\\",\\"link\\",\\"links\\"];D(\\"h4\\",`${s} here: ${a.length||c.length?[a.length&&`${C(a.length)} ${a.length===1?p:f}`,c.length&&`${C(c.length)} ${c.length===1?k:M}`].filter(Boolean).join(\\", \\"):\\"none\\"}`,d);for(const h of[...a,...c]){const g=H.push(h)-1,x=D(\\"button\\",h.label,d);x.onclick=()=>ot(g)}})}function de(){if(ve.hidden=y<0,y<0)return;if(at.textContent=\\"\\",B>=0||!H.length){at.textContent=H.length?`${B+1} of ${H.length}`:\\"no changes here\\";return}const t=[0,0,0];for(const n of H)t[n.s]++;t.forEach((n,o)=>{n&&(at.childNodes.length&&at.append(\\" · \\"),D(\\"b\\",`${C(n)} ${lt[o]}`,at).className=`s${o}`)})}function ot(t){if(!H.length)return;B=(t+H.length)%H.length;const n=H[B];S=n.e,$=S?null:n.n,P(),Rt(S?S.el:$&&$.el)}function ue(){let t=1/0,n=1/0,o=-1/0,l=-1/0;const i=(e,m,s,r)=>{t=Math.min(t,e),n=Math.min(n,m),o=Math.max(o,s),l=Math.max(l,r)};for(const e of b.nodes)i(e.x-e.w/2,e.y-e.h/2-18,e.x+e.w/2,e.y+e.h/2);b.frame&&i(b.frame.x,b.frame.y,b.frame.x+b.frame.w,b.frame.y+b.frame.h);const u=e=>!(b.busy&&e.el&&e.el.classList.contains(\\"thin\\"));for(const e of b.edges)e.lx&&e.lab&&e.lab.classList.contains(\\"named\\")&&i(...e.lx);for(const e of b.edges)e.lane!==void 0&&u(e)&&i(e.a.x,e.lane-4,e.b.x,e.lane+4);for(const e of b.edges)mt(e)&&!e.down&&u(e)&&i(e.a.x,Math.min(e.a.y,e.b.y),Math.max(e.a.x+e.a.w/2,e.b.x+e.b.w/2)+40,Math.max(e.a.y,e.b.y));for(const e of b.edges)e.back&&!mt(e)&&u(e)&&i(Math.min(e.a.x,e.b.x),Mt(e)-8,Math.max(e.a.x,e.b.x),Mt(e)+8);return[t,n,o,l]}function Ct(){const[t,n,o,l]=ue();if(tt&&!z){const u=Math.min(1.25,(U()-32)/(o-t));O.style.height=`${Math.max(150,Math.min(290,(l-n)*u+64))}px`}const i=Math.min(1.25,(U()-40)/(o-t),(Z()-40)/(l-n));v.k=i,v.x=(t+o)/2-U()/i/2,v.y=(n+l)/2-Z()/i/2,ut()}function pt(t,n,o){const l=Math.max(.15,Math.min(4,v.k*t)),i=v.x+(n??U()/2)/v.k,u=v.y+(o??Z()/2)/v.k;v.k=l,v.x=i-(n??U()/2)/l,v.y=u-(o??Z()/2)/l,ut()}function Ge(t){b=Ne(t),We(b),b.frame?De(b):_e(b),$=null,Ye(),Ct(),Ue(),qe(),de()}function q(t,n){if(F=t,L.style.transition=\\"\\",Ge(t[t.length-1]),n){const o=b.nodes.find(l=>l.ref===n||l.ref&&l.ref.sub===n);o&&($=o,P())}Ee||(L.style.opacity=0,requestAnimationFrame(()=>{L.style.transition=\\"opacity var(--dur-med, 180ms)\\",L.style.opacity=1}))}const me=t=>t.g&&t.lvl.groups.length?[...I(t.lvl),t.g]:I(t.lvl);function I(t){return t.kind===\\"lvl\\"?t.part?[...me(t.part),t]:[t]:t.kind===\\"grp\\"?[...I(t.lvl),t]:t.kind===\\"part\\"?[...me(t),t]:t.kind===\\"mach\\"?t.holder?[...I(t.holder.sub||t.holder),t]:[...I(t.lvl),t]:[Q]}function At(t){if(!t||!st(t))return;const n=t.ref;if(t.kind===\\"ext\\"||t.kind===\\"state\\"){q(I(n.kind===\\"grp\\"?n:xt(n)));return}q([...F,xt(n)])}function pe(){F.length>1&&q(F.slice(0,-1),F[F.length-1])}const ge=t=>{for(let n=t.target;n&&n!==O;n=n.parentNode)if(n._n)return n._n;return null},Je=t=>{for(let n=t.target;n&&n!==O;n=n.parentNode)if(n._m)return n._m;return null};let N=null,Ht=null,St=!1;O.addEventListener(\\"pointerdown\\",t=>{if(t.button)return;if(N?.finger&&t.pointerType===\\"touch\\"){N=null;return}Ht=ge(t);const n=t.pointerType===\\"touch\\";n||O.focus({preventScroll:!0}),N={x:t.clientX,y:t.clientY,cx:v.x,cy:v.y,moved:!1,finger:n,n:Ht,m:Je(t)},n||O.setPointerCapture(t.pointerId)}),O.addEventListener(\\"pointermove\\",t=>{if(!N)return;const n=t.clientX-N.x,o=t.clientY-N.y;Math.abs(n)+Math.abs(o)>(N.finger?8:3)&&(N.moved=!0),!(!N.moved||N.finger&&!z)&&(v.x=N.cx-n/v.k,v.y=N.cy-o/v.k,ut())}),O.addEventListener(\\"pointercancel\\",()=>{N=null}),O.addEventListener(\\"pointerup\\",()=>{const t=N;N=null,!(!t||t.moved)&&(St=t.finger&&!z,!St&&(t.m?q(I(t.m)):t.finger&&t.n&&t.n===$&&st(t.n)?At(t.n):($=t.n,P())))}),O.addEventListener(\\"click\\",t=>{t.preventDefault(),St&&!z&&Lt(),St=!1}),O.addEventListener(\\"dblclick\\",t=>{tt||At(ge(t)||Ht)}),O.addEventListener(\\"wheel\\",t=>{if(!t.ctrlKey&&!t.metaKey&&!z)return;if(t.preventDefault(),!t.ctrlKey&&!t.metaKey)return v.x+=t.deltaX/v.k,v.y+=t.deltaY/v.k,ut();const n=O.getBoundingClientRect();pt(Math.exp(-t.deltaY*(t.ctrlKey?.01:.002)),t.clientX-n.left,t.clientY-n.top)},{passive:!1});function Rt(t){if(!t||tt&&!z)return;const n=t._n,o=n?{x:n.x-n.w/2,y:n.y-n.h/2,width:n.w,height:n.h}:t.getBBox(),l=()=>U()/v.k,i=()=>Z()/v.k,u=o.x+o.width,e=o.y+o.height;v.k>=.6&&o.x>=v.x&&u<=v.x+l()&&o.y>=v.y&&e<=v.y+i()||(v.k<.6&&(v.k=Math.min(1,(U()-40)/o.width,(Z()-40)/o.height)),v.x=o.x+o.width/2-l()/2,v.y=o.y+o.height/2-i()/2,ut())}const Ze=(t,n)=>{const o=b.nodes;if(!$){$=[...o].sort((u,e)=>u.x-e.x||u.y-e.y)[0]||null;return}let l=null,i=1/0;for(const u of o){if(u===$)continue;const e=u.x-$.x,m=u.y-$.y,s=e*t+m*n;if(s<=1)continue;const r=s+2.5*Math.abs(e*n-m*t);r<i&&(i=r,l=u)}l&&($=l)};function Pe(){const[t,n,o,l]=ue(),i=[O.getAttribute(\\"viewBox\\"),O.getAttribute(\\"aria-label\\")];O.setAttribute(\\"viewBox\\",`${t-24} ${n-24} ${o-t+48} ${l-n+48}`),O.setAttribute(\\"aria-label\\",`${F.map(Et).join(\\" › \\")}${y>=0?`, with ${X[y].label}`:\\"\\"}: ${Gt.textContent}`),window.inf?.picture?.(O),O.setAttribute(\\"viewBox\\",i[0]),O.setAttribute(\\"aria-label\\",i[1])}function Lt(){z||(tt||Oe.focus({preventScroll:!0}),window.inf?.expand?.(K,we())||Pe())}O.addEventListener(\\"keydown\\",t=>{const n=t.key;if(t.metaKey||t.ctrlKey||t.altKey||z&&n===\\"Escape\\")return;const o={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]};if(o[n])Ze(...o[n]),P(),$&&Rt($.el);else if(n===\\"Enter\\")At($);else if(n===\\"Escape\\"||n===\\"Backspace\\"){if(!$&&!S&&F.length<2)return;$||S?($=null,S=null,P()):pe()}else if(n===\\"+\\"||n===\\"=\\")pt(1.25);else if(n===\\"-\\")pt(.8);else if(n===\\"0\\")Ct();else if((n===\\"f\\"||n===\\"F\\")&&!z)Lt();else if(n===\\"]\\"&&y>=0)ot(B+1);else if(n===\\"[\\"&&y>=0)ot(B<0?-1:B-1);else return;t.preventDefault()});const G=(t,n)=>{j(t).onclick=n};G(\\"[data-up]\\",pe),G(\\"[data-fit]\\",Ct),G(\\"[data-zo]\\",()=>pt(.8)),G(\\"[data-zi]\\",()=>pt(1.25)),G(\\"[data-fs]\\",Lt),G(\\"[data-open]\\",()=>At($)),G(\\"[data-next]\\",()=>ot(B+1)),G(\\"[data-prev]\\",()=>ot(B<0?-1:B-1)),G(\\"[data-more]\\",()=>{It.hidden=!It.hidden,xe.setAttribute(\\"aria-expanded\\",String(!It.hidden))}),j(\\"[data-keys]\\").textContent=tt?\\"\\":`Click or arrows choose · Enter goes in · ${z?\\"Backspace up · [ ] step through changes · scroll moves · ⌘-scroll zooms · Esc closes\\":\\"Esc back · [ ] step through changes · ⌘-scroll zooms · F full screen\\"}`;const Yt=()=>{let t=null;const n=i=>{if(!t)t=i;else{let u=0;for(;u<t.length&&t[u]===i[u];)u++;t=t.slice(0,u)}},o=[],l=i=>{o.push(i);for(const u of i.parts)u.sub&&l(u.sub)};l(Q);for(const i of ct)i.fl.length&&n(I(i.sub||i));for(const i of o){for(const u of i.gp)n(u.g?I(u.g):I(i));for(const u of[...i.links.filter(e=>e.st&&e.st!==\\"=\\"),...i.gl])n(u.a.g&&u.a.g===u.b.g?I(u.a.g):I(i));for(const u of i.gm)n(I(u))}for(const i of rt)i.st&&n(I(i));return t&&t.length?t:[Q]},Qt=j(\\"[data-cmps]\\"),Ve=[...X.keys()].map(t=>{const n=X[t].label||`Comparison ${t+1}`,o=D(\\"button\\",n,Qt);return o.setAttribute(\\"aria-pressed\\",\\"false\\"),o.onclick=()=>tn(y===t?-1:t),o}),Xt=()=>{for(const[t,n]of Ve.entries())n.setAttribute(\\"aria-pressed\\",String(t===y))};Qt.hidden=!X.length;function tn(t){if($t(t),Xt(),y>=0)return q(Yt());const n=l=>l.gone||l.kind===\\"part\\"&&!Ft(l);let o=F;for(;o.length>1&&n(o[o.length-1]);)o=o.slice(0,-1);q(o)}let Ut=0,be=0;new ResizeObserver(()=>{if(K.clientWidth===Ut&&(!z||K.clientHeight===be))return;Ut=K.clientWidth,be=K.clientHeight;const t=Ut<560;K.classList.toggle(\\"narrow\\",t),j(t?\\"[data-mcmp]\\":\\".bar\\").insertBefore(Qt,t?null:j(\\".zoom\\")),b&&Ct()}).observe(K);const Y=it.open||{},V=[...Zt];Number.isInteger(Y.changes)&&X[Y.changes]&&($t(Y.changes),Xt());function $e(t){const n=t.gm.find(l=>l.name===Y.at);if(n)return n;const o=t.gp.find(l=>l.path===Y.at);if(o)return o.g||t;for(const l of t.parts){const i=l.sub&&$e(l.sub);if(i)return i}return null}const qt=Y.at===void 0?null:Y.at===\\"\\"?Q:J[Y.at]?xt(J[Y.at]):ft[Y.at]||y>=0&&$e(Q)||null;if(Y.at!==void 0&&!qt&&V.push(`\\"open\\" names ${Y.at}, which is not a part\'s folder or a machine on the map.`),V.length){Bt.hidden=!1,D(\\"p\\",V.length===1?\\"This map has a problem to fix in its map files:\\":`This map has ${V.length} problems to fix in its map files:`,Bt);const t=D(\\"ul\\",\\"\\",Bt);for(const n of V.slice(0,8))D(\\"li\\",n,t);V.length>8&&D(\\"li\\",`and ${V.length-8} more`,t)}function ye(t){return t.kind===\\"lvl\\"?`L:${t.folder}`:t.kind===\\"grp\\"?`G:${t.lvl.folder}/${t.name}`:t.kind===\\"part\\"?`P:${t.path}`:`M:${t.name}`}function en(t){const n=o=>[o,...o.groups,...yt(o),...o.machs,...y<0?[]:o.gm].find(l=>ye(l)===t)||o.parts.reduce((l,i)=>l||i.sub&&n(i.sub),null);return typeof t==\\"string\\"?n(Q):null}function we(){return{place:F.map(ye),changes:y,chosen:$?$.key:null,step:B}}function ke(t){if(!t||typeof t!=\\"object\\")return;const n=Number.isInteger(t.changes)&&X[t.changes]?t.changes:-1;n!==y&&($t(n),Xt());const o=Array.isArray(t.place)?t.place.map(en):[],l=o.filter(Boolean).pop();q(o.length&&o.every(Boolean)?o:l?I(l):y>=0?Yt():[Q]),Number.isInteger(t.step)&&t.step>=0&&H[t.step]?ot(t.step):($=b.nodes.find(i=>i.key===t.chosen)||null,P(),$&&Rt($.el))}if(K.addEventListener(\\"inf-expanded\\",t=>ke(t.detail)),z){ke(Tt);const t=()=>document.activeElement===document.body&&O.focus({preventScroll:!0});t(),window.addEventListener(\\"focus\\",t)}else q(qt?I(qt):y>=0?Yt():[Q])})();"}');
-  const stage = /* @__PURE__ */ JSON.parse('{"style":"[data-inf-stage]{position:relative;pointer-events:none}[data-inf-stage] canvas{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:block}","script":"(function(){\\"use strict\\";const me={ring:.8,arcDeg:110,line:1.2,alpha:.6,turnRadPerS:.5},R=Math.PI*2,P=t=>Math.max(0,Math.min(1,t)),Q=t=>t*t*(3-2*t),ao=t=>1-(1-t)*(1-t);function pt(t,e,n){const s=(t-e)/n;return s<=0||s>=1?0:Math.sin(s*Math.PI)}function It(t,e,n,s,o){return P((t-e)/n)*(1-P((t-s)/o))}function ee(t){return Math.sin(t*1.7)*.5+Math.sin(t*2.9+1.3)*.3+Math.sin(t*4.7+4.1)*.2}class Ct{constructor(e=0,n=3,s=.8){this.freq=n,this.zeta=s,this.x=e}freq;zeta;x;v=0;step(e,n){const s=R*this.freq,o=Math.max(1,Math.ceil(n*s/.5)),a=n/o;for(let c=0;c<o;c++)this.v+=(-2*this.zeta*s*this.v-s*s*(this.x-e))*a,this.x+=this.v*a;return this.x}}class io{next=1.5+Math.random()*3;t=-1;again=!1;update(e,n){if(this.t<0)return n||(this.next-=e,this.next<=0&&(this.t=0,this.again=Math.random()<.22)),0;this.t+=e;const s=.16;return this.t>=s?this.again?(this.again=!1,this.t=0,0):(this.t=-1,this.next=2.4+Math.random()*4.2,0):Math.sin(this.t/s*Math.PI)}}const Ie=2.2;class ro{sx=new Ct(0,Ie,.9);sy=new Ct(0,Ie,.9);tx=0;ty=0;next=1+Math.random()*2;hold=null;pull=null;update(e){let n,s;if(this.hold)n=this.hold.x,s=this.hold.y;else{if(this.next-=e,this.next<=0){this.next=1.2+Math.random()*2.6;const o=Math.random()*R,a=Math.random()*.7;this.tx=Math.cos(o)*a,this.ty=Math.sin(o)*a*.6,Math.random()<.3&&(this.tx=0,this.ty=0)}n=this.tx,s=this.ty}return this.pull&&(n+=(this.pull.x-n)*this.pull.w,s+=(this.pull.y-s)*this.pull.w),this.sx.step(n,e),this.sy.step(s,e),{x:this.sx.x,y:this.sy.x}}look(e,n){this.hold={x:e,y:n}}free(){this.hold=null}attract(e,n,s){const o=P(s);this.pull=o>0?{x:e,y:n,w:o}:null}setResponse(e){this.sx.freq=e,this.sy.freq=e}}const $n={reach:1,gain:1.2,yScale:.85,holdSeconds:2.5,releaseSeconds:1.2,captureSeconds:.25,trackHz:3.2};class co{px=0;py=0;present=!1;sinceMove=Number.POSITIVE_INFINITY;w=0;tx=0;ty=0;opts;constructor(e={}){this.opts={...$n,...e}}configure(e){this.opts={...this.opts,...e}}move(e,n){this.px=e,this.py=n,this.present=!0,this.sinceMove=0}leave(){this.present=!1}update(e){this.sinceMove+=e;const n=this.opts,s=this.present&&this.sinceMove<n.holdSeconds,o=(s?n.captureSeconds:n.releaseSeconds)/3;this.w+=((s?1:0)-this.w)*(1-Math.exp(-e/Math.max(o,.001))),this.w<.001&&(this.w=0);const a=Math.hypot(this.px,this.py);if(a>1e-6){const c=a/Math.max(n.reach,.001),r=c/Math.sqrt(1+c*c)*n.gain;this.tx=this.px/a*r,this.ty=this.py/a*r*n.yScale}else this.tx=0,this.ty=0;return{x:this.tx,y:this.ty,weight:this.w,phase:s?\\"engaged\\":this.present?\\"resting\\":\\"absent\\"}}}const Xe={tokenMin:100,tokenMax:5e5,minBoost:.1,maxBoost:1.4,durationMs:2e3,pulses:4,depth:1,glowSpill:.12};function Qe(t,e=Xe){if(!(t>=0))return 0;const n=t/Math.max(1,e.durationMs);if(n>=1)return 0;const s=n<.07?n/.07*(n/.07)*(3-2*n/.07):1,o=(1-n)**1.7,a=1+e.depth*Math.sin(n*e.pulses*Math.PI*2)*(1-n);return s*o*a}function Ze(t,e){return .62+.34*Math.sin(e/103+t*2.17)+.12*Math.sin(e/41+t*4.91)}function lo(t,e,n,s){return Math.max(n,Qe(s-t)*e)}const ft={ringPx:40,tiltDeg:40,speedDegS:26,secondRingPastParts:10,partArcPx:30,ringStepPx:26,secondTiltDropDeg:18,firstNodeRad:-.3,secondNodeRad:1.1,collapse:\\"fold\\",crewGapPx:25,gemSpinRadS:.5};function ho(t){return t.filter(e=>e.state===\\"live\\")}function fo(t){if(t.state===\\"done\\")return 1;if(t.share!==void 0)return t.share;const e=t.parts.filter(n=>n.state===\\"done\\").length;return t.parts.length?e/t.parts.length:0}const Hn=Math.PI*2,qn=Math.PI/180;function uo(t,e=ft.crewGapPx){if(t<=0)return[];const n=e/ft.crewGapPx,s=t>ft.secondRingPastParts?[Math.ceil(t/2),Math.floor(t/2)]:[t],o=[];let a=0;for(const[c,r]of s.entries()){const i=Math.max(ft.ringPx,r*ft.partArcPx/Hn,c>0?a+ft.ringStepPx:0);a=i,o.push({radius:i*n,tilt:Math.max(0,ft.tiltDeg-c*ft.secondTiltDropDeg)*qn,node:c===0?ft.firstNodeRad:ft.secondNodeRad,count:r})}return o}function Yn(t,e){const n=t.radius*Math.cos(e),s=t.radius*Math.sin(e),o=s*Math.cos(t.tilt),a=Math.cos(t.node),c=Math.sin(t.node);return{x:n*a-o*c,y:n*c+o*a,z:s*Math.sin(t.tilt)}}function po(t,e,n=ft.crewGapPx,s=0){const o=uo(t.length,n),a=new Map,c=s*ft.speedDegS*qn;let r=0;for(const[i,f]of o.entries())for(let l=0;l<f.count;l++){const p=t[r++];if(!p)continue;const h=Hn*l/f.count+(i===0?c:.5-c),m=Yn(f,h);a.set(p.id,{x:e.x+m.x,y:e.y+m.y,z:m.z,ring:i})}return{places:a,rings:o}}const ut={startRadiusPx:150,capRadiusPx:256,orbitStepPx:46,seatsPerOrbit:24,firstTiltDeg:42,tiltStepDeg:23,firstNode:-.42,nodeStepDeg:46,speedDegPerSec:8,innerFasterShare:.75,phaseStep:.53},Je=Math.PI/180;function Kn(t){return{radius:ut.capRadiusPx-t*ut.orbitStepPx,capacity:ut.seatsPerOrbit,inclination:8+((ut.firstTiltDeg-8+t*ut.tiltStepDeg)%74+74)%74,node:ut.firstNode+t*ut.nodeStepDeg*Je,speedDegPerSec:ut.speedDegPerSec*(t%2===1?-1:1)*(1+ut.innerFasterShare*t),phase:t*ut.phaseStep}}const et=[Kn(0),Kn(1)];function ve(t,e){const n=et[t];if(!n)throw new Error(\\"Unknown orbital plane\\");let s=0;if(e.forEach((c,r)=>{c>0&&(s=r)}),t<s)return n.radius;const o=e[t]??0;if(o<=1)return ut.startRadiusPx;const a=ut.startRadiusPx+(n.radius-ut.startRadiusPx)*(o-1)/(n.capacity-1);return Math.min(n.radius,a)}function Un(t,e){const n=et[t];if(!n)throw new Error(\\"Unknown orbital plane\\");return-(e/1e3)*Je*n.speedDegPerSec}function Xn(t,e,n,s=0){const o=et[t];if(!o)throw new Error(\\"Unknown orbital plane\\");const a=n??o.radius,c=o.inclination*Je*(1-s),r=a*Math.cos(e),i=a*Math.sin(e)*Math.cos(c);return{x:r*Math.cos(o.node)-i*Math.sin(o.node),y:r*Math.sin(o.node)+i*Math.cos(o.node),z:a*Math.sin(e)*Math.sin(c)}}const ye=Math.PI/180,it={clearOfOrbitPx:50,edgePx:240,rays:1.4,sideRay:.62,rayWidth:1.15,glow:.22,light:.82,twinkle:.5,twinkleLight:.18,twinkleLength:.12,twinkleRate:1.3,lift:.25,depth:.62,placeRate:6,blendRate:4.5},Qn=[-135,45,-45,135],go=[.4,.82,.3,.74,.46,.88,.28,.7,.42,.84,.34,.78,.4],Mo=[0,1.5,-2,1,-1.5,2,-1,.5,-2,1.5,0,-1,2],mo=12,yo=11,Zn=16,tn=41;function wo(t,e,n){const s=et[t];if(!s)return 0;const o=e-s.node,a=n*Math.cos(s.inclination*ye);return n*a/Math.hypot(a*Math.cos(o),n*Math.sin(o))}function bo(t,e){if(t<=0)return{points:[],joins:[]};const n=h=>e.reduce((m,g)=>Math.max(m,wo(g.plane,h,g.radius)),0)+it.clearOfOrbitPx,s=h=>it.edgePx/Math.max(Math.abs(Math.cos(h)),Math.abs(Math.sin(h))),o=h=>s(h*ye)-n(h*ye),a=(h,m)=>{let g=h;const d=Math.round((g-45)/90)*90+45;let M=g*ye,w=n(M),b=s(M);for(let x=0;x<14&&(M=g*ye,w=n(M),b=s(M),!(b-w>=10));x++)g+=(d-g)*.25;const k=w+m*Math.max(0,b-w);return{x:Math.cos(M)*k,y:Math.sin(M)*k}},c=(h,m,g)=>{let d=h,M=h;for(;d-2>=m&&o(d-2)>=Zn;)d-=2;for(;M+2<=g&&o(M+2)>=Zn;)M+=2;return[d,M]},r=[],i=[];let f=t;for(const h of Qn){const m=r[0],g=h===-45&&m?Math.min(h,Math.max(h-tn,m[1]+14)):h-tn,d=h===-135?-44:h+tn,M=c(h,g,d);r.push(M);const w=Math.min(f,Math.floor((M[1]-M[0])/yo)+1);i.push(w),f-=w}for(let h=0;f>0;h++,f--)i[h%2]=(i[h%2]??0)+1;const l=[],p=[];return Qn.forEach((h,m)=>{const[g,d]=r[m]??[h,h],M=i[m]??0;if(M===0)return;const w=Math.min(mo,(d-g)/Math.max(1,M-1)),b=[];let k=0,x=0;for(let S=0;S<M;S++){const E=h+(x+1)*w<=d+.01,$=h-(k+1)*w>=g-.01;S===0?b.push(0):S%2===1&&E||!$?b.push(++x):b.push(-++k)}const I=Math.min(Math.max(h,g-Math.min(...b)*w),d-Math.max(...b)*w),A=l.length;for(const S of b){const E=((S<0?S-1:S)%13+13)%13;l.push(a(I+S*w+(Mo[E]??0)*Math.min(1,w/8),go[E]??.5))}const O=b.map((S,E)=>E).sort((S,E)=>(b[S]??0)-(b[E]??0));for(let S=1;S<O.length;S++)p.push([A+(O[S-1]??0),A+(O[S]??0)])}),{points:l,joins:p}}function xo(t,e,n){return n?0:it.twinkle*Math.sin(e/1e3*it.twinkleRate+t*11)}const kt=1/Math.sqrt(3),So=[[kt,kt,kt],[kt,-kt,-kt],[-kt,kt,-kt],[-kt,-kt,kt]],ko=[[0,1],[0,2],[0,3],[1,2],[1,3],[2,3]],Jn=(t,e)=>Math.hypot(t[0]-e[0],t[1]-e[1],t[2]-e[2]),ts=([t,e,n])=>{const s=Math.hypot(t,e,n);return[t/s,e/s,n/s]};function es(t){let e=Number.POSITIVE_INFINITY;for(let s=0;s<t.length;s++)for(let o=s+1;o<t.length;o++)e=Math.min(e,Jn(t[s],t[o]));const n=[];for(let s=0;s<t.length;s++)for(let o=s+1;o<t.length;o++)Jn(t[s],t[o])<e*1.01&&n.push([s,o]);return n}const ns=[[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]],en=(1+Math.sqrt(5))/2,Ee=[-1,1].flatMap(t=>[-1,1].flatMap(e=>[[0,t,e*en],[t,e*en,0],[e*en,0,t]].map(ts))),nn=es(Ee);(()=>{const t=[...nn],e=[],n=(s,o)=>e.some(([a,c])=>a===s&&c===o||a===o&&c===s);for(;t.length>0;){let s=0,o=-1;for(const[a,[c,r]]of t.entries()){let i=0;for(let f=0;f<Ee.length;f++)n(c,f)&&n(r,f)&&(i+=3);e.some(([f,l])=>f===c||l===c||f===r||l===r)&&i++,i>o&&(o=i,s=a)}e.push(...t.splice(s,1))}return e})();function Po(){const t=[...Ee],e=new Map,n=(r,i)=>{const f=`${Math.min(r,i)}:${Math.max(r,i)}`,l=e.get(f);if(l!==void 0)return l;const p=t[r],h=t[i];return t.push(ts([p[0]+h[0],p[1]+h[1],p[2]+h[2]])),e.set(f,t.length-1),t.length-1},s=new Set(nn.map(([r,i])=>`${r}:${i}`)),o=(r,i)=>s.has(`${Math.min(r,i)}:${Math.max(r,i)}`),a=new Map,c=(r,i)=>a.set(`${Math.min(r,i)}:${Math.max(r,i)}`,[r,i]);for(let r=0;r<12;r++)for(let i=r+1;i<12;i++)for(let f=i+1;f<12;f++){if(!o(r,i)||!o(i,f)||!o(r,f))continue;const l=n(r,i),p=n(i,f),h=n(f,r);for(const[m,g]of[[r,l],[l,i],[i,p],[p,f],[f,h],[h,r],[l,p],[p,h],[h,l]])c(m,g)}return{v:t,e:[...a.values()],ink:[.62,.62,.66*.8],nodes:12}}const ss={v:So,e:ko,ink:[1,1,1]},Ao={low:ss,medium:{v:ns,e:es(ns),ink:[.92,.95,.9]},high:{v:Ee,e:nn,ink:[.8,.82,.66]},premium:Po()};function Ro(t){return t?Ao[t]:ss}const $t=[255,244,224],Io=900,os=.3;function Bt(t,e,n){return[t[0]+(e[0]-t[0])*n,t[1]+(e[1]-t[1])*n,t[2]+(e[2]-t[2])*n]}function H(t,e){return`rgba(${Math.round(t[0])},${Math.round(t[1])},${Math.round(t[2])},${Math.max(0,Math.min(1,e))})`}function sn(t,e,n=0,s=0,o=0){const a=Math.max(0,Math.min(1,e)),c=Math.max(0,Math.min(1,n)),r=Math.max(0,Math.min(1,s)),i=Math.max(0,Math.min(1,o)),f=.55+.45*a,l=f+(ne.strength-f)*c;return{color:Bt(t.accent,t.hot,Math.max(a,c*i)),strength:l+(Lt.wire-l)*r}}const ne={strength:.6,ring:.8,arc:1.1,dashes:12,dashShare:.55},Lt={ring:.9,lo:.25,hi:.85,swell:.06,halo:.12,haloReach:1.3,wire:.55,line:1.2};function vo(t,e,n,s,o){const a=(e.captain??0)*e.alpha*e.unfold;if(a<=.01)return;const c=e.captainBreath??.5,r=e.size*Lt.haloReach,i=Lt.halo*(.4+.6*c)*a;if(i>.005){const l=t.createRadialGradient(n,s,0,n,s,r);l.addColorStop(0,H(o.accent,i)),l.addColorStop(1,H(o.accent,0)),t.fillStyle=l,t.beginPath(),t.arc(n,s,r,0,R),t.fill()}const f=e.size*Lt.ring*(1+Lt.swell*(c-.5));t.globalAlpha=1,t.lineCap=\\"round\\",t.strokeStyle=H(o.accent,(Lt.lo+(Lt.hi-Lt.lo)*c)*a*o.boost),t.lineWidth=Lt.line,t.beginPath(),t.arc(n,s,f,0,R),t.stroke()}function Eo(t,e,n,s,o){const a=(e.wait??0)*e.alpha*e.unfold;if(a<=.01)return;if(e.batch){const i=me.arcDeg*Math.PI/360,f=e.batchTurn??0;t.globalAlpha=1,t.lineCap=\\"round\\",t.lineWidth=me.line,t.strokeStyle=H(o.accent,me.alpha*a*o.boost);for(const l of[0,Math.PI])t.beginPath(),t.arc(n,s,e.size*me.ring,l-i+f,l+i+f),t.stroke();return}const c=e.size*ne.ring,r=R*c/ne.dashes;t.lineCap=\\"butt\\",t.globalAlpha=1,t.strokeStyle=H(o.accent,(e.waitArc===void 0?.6:.3)*a*o.boost),t.lineWidth=1,t.setLineDash([r*ne.dashShare,r*(1-ne.dashShare)]),t.beginPath(),t.arc(n,s,c,0,R),t.stroke(),t.setLineDash([]),e.waitArc!==void 0&&(t.lineCap=\\"round\\",t.strokeStyle=H(Bt(o.accent,$t,.2),.9*a),t.lineWidth=1.4,t.beginPath(),t.arc(n,s,c,e.waitArc,e.waitArc+ne.arc),t.stroke())}function To(t,e){return Bt(sn(e,t.work,t.wait,t.captain,t.job).color,$t,it.lift)}function Co(t,e,n,s,o){const a=(e.star??0)*e.alpha*e.unfold;if(a<=.01)return;const c=e.twinkle??0,r=To(e,o),i=a*(it.light+it.twinkleLight*c)*o.boost,f=e.size,l=it.rays*f*(1+it.twinkleLength*c);t.globalAlpha=1;const p=t.createRadialGradient(n,s,0,n,s,f);p.addColorStop(0,H(r,it.glow*i)),p.addColorStop(1,H(r,0)),t.fillStyle=p,t.beginPath(),t.arc(n,s,f,0,R),t.fill();const h=it.rayWidth;for(const[m,g,d]of[[0,-1,1],[0,1,1],[-1,0,it.sideRay],[1,0,it.sideRay]]){const M=n+m*l*d,w=s+g*l*d,b=t.createLinearGradient(n,s,M,w);b.addColorStop(0,H(r,i)),b.addColorStop(.4,H(r,i*.5)),b.addColorStop(1,H(r,0)),t.fillStyle=b,t.beginPath(),t.moveTo(n-g*h,s+m*h),t.lineTo(M,w),t.lineTo(n+g*h,s-m*h),t.closePath(),t.fill()}}function No(t){return Bt(t.accent,$t,.4)}function Fo(t,e,n,s,o,a){const c=Bt(sn(a,n.work,n.wait,n.captain,n.job).color,$t,.25),r=e.length-1;t.lineCap=\\"round\\";for(let i=0;i<r;i++){const f=e[i],l=e[i+1];if(!f||!l)continue;const p=1-i/r;t.strokeStyle=H(c,.42*p*p*n.alpha*n.unfold*a.boost),t.lineWidth=Math.max(.6,n.size*.2*p),t.beginPath(),t.moveTo(s+f.x,o+f.y),t.lineTo(s+l.x,o+l.y),t.stroke()}}function as(t,e,n,s,o,a){const c=e.nudge>.001?e.nudge*3:0,r=n+e.x+(c?ee(a/1e3*14+e.seed)*c:0),i=s+e.y+(c?ee(a/1e3*13+e.seed*1.7)*c:0),f=e.size,l=f*.4,p=No(o);if(e.streak&&e.unfold>.01&&Fo(t,e.streak,e,n,s,o),e.spark>.01){for(let u=0;u<e.trail.length;u++){const v=e.trail[u];v&&(t.fillStyle=H(p,(.55-u*.15)*e.spark*e.alpha),t.beginPath(),t.arc(n+v.x,s+v.y,(2.2-u*.4)*(f/30),0,R),t.fill())}const T=2.8*e.spark*(f/30)+.6,B=t.createRadialGradient(r,i,0,r,i,T*4);B.addColorStop(0,H(o.accent,.35*e.spark*e.alpha)),B.addColorStop(1,H(o.accent,0)),t.fillStyle=B,t.beginPath(),t.arc(r,i,T*4,0,R),t.fill(),t.fillStyle=H(p,.95*e.spark*e.alpha),t.beginPath(),t.arc(r,i,T,0,R),t.fill()}if(e.unfold<=.01)return;Co(t,e,r,i,o),vo(t,e,r,i,o),Eo(t,e,r,i,o);const h=e.work,m=e.flicker,g=sn(o,h,e.wait,e.captain,e.job),d=m*Xe.glowSpill,M=(.14*h+.5*d)*e.alpha*e.unfold,w=f*(.95+.2*d);if(M>.005){const T=t.createRadialGradient(r,i,0,r,i,w);T.addColorStop(0,H(g.color,M)),T.addColorStop(1,H(g.color,0)),t.fillStyle=T,t.beginPath(),t.arc(r,i,w,0,R),t.fill()}const b=Bt(g.color,$t,Math.min(1,e.flash*.5+d*.4)),k=Math.cos(e.spin),x=Math.sin(e.spin),I=Math.cos(e.spin*.6),A=Math.sin(e.spin*.6),O=e.unfold,S=Ro(e.tier),[E,$,gt]=S.ink,z=S.v.map(([T,B,u])=>{const v=T*k-u*x,_=T*x+u*k,q=B*I-_*A,L=3/(3-(B*A+_*I));return[r+v*L*l*O,i+q*L*l*O,L]}),D=g.strength*e.alpha*o.boost,rt=Math.max(1,Math.min(1.6,1.4*(f/30)))*$;t.lineWidth=rt,t.lineCap=\\"round\\",t.strokeStyle=H(b,1);const Mt=Math.floor(e.seed*8);for(let T=0;T<S.e.length;T++){const[B,u]=S.e[T],v=z[B],_=z[u];if(!v||!_)continue;let q=Math.max(.35,Math.min(.9,.4+((v[2]+_[2])/2-.85)*.9))*D*E;if(m>0){const mt=m*Ze(T+Mt,a);t.strokeStyle=H(Bt(b,$t,Math.min(1,mt*.7)),1),q*=1+.9*mt}t.globalAlpha=Math.min(1,q),t.beginPath(),t.moveTo(v[0],v[1]),t.lineTo(_[0],_[1]),t.stroke()}if(h>.05&&O>.9){const T=a/Io+e.seed,B=T-Math.floor(T);if(B<os){const u=Math.sin(B/os*Math.PI)*h*e.alpha,v=S.e[Math.floor(T)%S.e.length],_=v?z[v[0]]:void 0,q=v?z[v[1]]:void 0;_&&q&&(t.globalAlpha=u,t.strokeStyle=H(Bt(g.color,$t,.75),1),t.lineWidth=rt*.6,t.beginPath(),t.moveTo(_[0],_[1]),t.lineTo(q[0],q[1]),t.stroke(),t.lineWidth=rt)}}t.fillStyle=H(b,1);const st=S.nodes??z.length;for(let T=0;T<st;T++){const B=z[T];if(!B)continue;let u=1+.5*h*Math.max(0,Math.sin(a/300+T*1.3+e.seed)),v=Math.max(.5,Math.min(1,.5+(B[2]-.85)*.8))*D*E;if(m>0){const _=m*Ze(T+Mt+20,a);t.fillStyle=H(Bt(b,$t,Math.min(1,_*.6)),1),u+=.15*m,v*=1+.45*_}t.globalAlpha=Math.min(1,v),t.beginPath(),t.arc(B[0],B[1],1.2*(f/28)*u*(.4+.6*O)*gt,0,R),t.fill()}t.globalAlpha=1}const on={durationMs:6e3,warpSpeed:1},Ht={inAt:.03,inFor:.17,outAt:.8,outFor:.16,jumpAt:.14,exitAt:.78},_o={tunnel:9,sphere:5,corkscrew:4},Oo=t=>It(t,Ht.inAt,Ht.inFor,Ht.outAt,Ht.outFor);function zo(t){const e=Q(P((t-Ht.inAt)/.11))*.16,n=Q(P((t-Ht.jumpAt)/.07));return(e+.84*n)*(1-Q(P((t-Ht.exitAt)/.09)))}const is=1.15,Te=600;(()=>{const t=new Float64Array(Te+1),e=on.durationMs/1e3;let n=0;for(let s=1;s<=Te;s++)n+=zo((s-.5)/Te)*is*on.warpSpeed*e/Te,t[s]=n;return t})();const Bo=(t,e)=>1+_o[t]*is*on.warpSpeed*e;function Lo(t,e){const n=Oo(t);return e*1.12*Q(P(n*1.4))*(1+.22*pt(t,.45,.13))}const Go=(t,e)=>Math.sqrt((e*1.3)**2+.72*t*t),Do=.3;function Wo(t,e,n){const o=-(64+Math.min(35,253/Math.max(e,1))*t),a=Go(o,n.coreR)*.62,c=n.tv*2.2+n.t*.8-t*Math.min(.78,9/Math.max(e,1));return{x:o+Do*a*Math.sin(c),y:-a*Math.cos(c),z:Math.sin(c)}}const jo=(t,e)=>[ee(t*14+e*3.1),ee(t*13+e*5.7)],an={radiusPx:64,degPerSec:24,maxCompanions:3};function Vo(t,e){const n=et[t];if(!n)throw new Error(\\"Unknown orbital plane\\");const s=n.inclination*Math.PI/180,o=Math.cos(n.node),a=Math.sin(n.node),c=[o*Math.cos(e)-a*Math.cos(s)*Math.sin(e),a*Math.cos(e)+o*Math.cos(s)*Math.sin(e),Math.sin(s)*Math.sin(e)],r=[a*Math.sin(s),-o*Math.sin(s),Math.cos(s)];return{radial:c,normal:r}}function $o(t,e,n,s=an.radiusPx){const{radial:o,normal:a}=Vo(t,e);return[s*(o[0]*Math.cos(n)+a[0]*Math.sin(n)),s*(o[1]*Math.cos(n)+a[1]*Math.sin(n)),s*(o[2]*Math.cos(n)+a[2]*Math.sin(n))]}function Ho(t,e,n,s){const o=s?0:n/1e3*(Math.PI/180)*an.degPerSec;return 1.2+t/Math.max(1,e)*Math.PI*2+o}function qo(t,e,n){const s=new Map(t);for(const[a,c]of e){const r=s.get(c);if(r?.blockerId!==a&&!r?.arrows.includes(a))continue;const i=r.arrows.filter(f=>f!==a);r.mode===\\"tether\\"&&i.length>0?s.set(c,{...r,arrows:i}):s.delete(c)}const o=new Map;for(const[a,c]of e){if(s.has(a)||a===c||!n(a)||!n(c))continue;const r=o.get(c)??[];r.push(a),o.set(c,r)}for(const[a,c]of o){c.sort();const r=[...s.values()].filter(p=>p.mode===\\"satellite\\"&&p.blockerId===a).sort((p,h)=>p.index-h.index),i=r.length+c.length,l=!(s.get(a)?.mode===\\"satellite\\")&&i<=an.maxCompanions;if(l)for(const[p,h]of r.entries())s.set(h.waiterId,{...h,index:p,count:i});c.forEach((p,h)=>{s.set(p,{waiterId:p,mode:l?\\"satellite\\":\\"tether\\",blockerId:a,index:r.length+h,count:l?i:1,arrows:[a]})})}return s}function Yo(t,e){for(const[n,s]of t)e.has(n)?s.arrows.length>0?t.set(n,{...s,mode:\\"tether\\",index:0,count:1}):t.delete(n):s.mode===\\"satellite\\"&&e.has(s.blockerId)&&t.set(n,{...s,mode:\\"tether\\",index:0,count:1})}function Ko(t){const{cues:e,seats:n,scenes:s,crew:o,now:a,settled:c}=t,r=new Map,i=new Map,f=new Set(n.keys()),l=new Map,p=[];for(const[h,m]of e){if(m.mode!==\\"satellite\\"||t.blending){r.set(h,{x:0,y:0,z:0,arrows:m.arrows});continue}const g=i.get(m.blockerId)??[];g.push(h),i.set(m.blockerId,g)}for(const[h,m]of i){const g=o.get(h),d=g?s.get(h):void 0;if(g?.phase!==\\"orbiting\\"||!d){for(const b of m)r.set(b,{x:0,y:0,z:0,arrows:[h]});continue}const M=m.flatMap(b=>{const k=e.get(b),x=o.get(b);if(!k||!x||x.phase!==\\"orbiting\\")return[];const I=$o(g.plane,g.angle.x,Ho(k.index,k.count,a,c));return[{id:b,x:d.x+I[0],y:d.y+I[1],z:I[2]}]}),w=!m.some(b=>t.fallback.has(b))&&M.length===m.length;if(!w)p.push(...m);else for(const b of m)f.add(b),l.set(b,{blocker:h,origin:{x:d.x,y:d.y,z:d.z}});for(const b of m){const k=M.find(I=>I.id===b),x=s.get(b);r.set(b,w&&k&&x?{x:k.x-x.x,y:k.y-x.y,z:k.z-(x.z??0),arrows:[h]}:{x:0,y:0,z:0,arrows:[h]})}}for(const[h,m]of n){const g=s.get(h);g&&r.set(h,{x:m.x-g.x,y:m.y-g.y,z:m.z-g.z,arrows:e.get(h)?.arrows??[]})}return{wanted:r,offMain:f,circleBases:l,failed:p}}const qt={shower:{durationMs:6500,meteors:50,trail:1,wish:!0},storm:{durationMs:6500,meteors:200,trail:1},fireball:{durationMs:7e3,fragments:30,trail:1},stars:90,crewLight:.6,reachPx:276},G={radiant:[.5,-.62],showerFrom:.15,showerFor:.66,brightAt:.5,brightFor:.16,stormDeg:118,stormFrom:.09,stormFor:.72,landAt:.58,landSpread:.22,landFor:.06,from:[-1.05,-.5],to:[1.05,.22],crossAt:.2,crossFor:.44,flares:[[.36,.5],[.58,.7],[.86,1]]},j=qt.reachPx,Uo=280*.27,rs=j*1.2,Xo=t=>t-Math.floor(t),we=(t,e=1e6)=>Math.round(t*e)/e,Yt=t=>Object.fromEntries(Object.entries(t).map(([e,n])=>[e,typeof n==\\"number\\"?we(n):n])),N=(t,e)=>we(Xo(Math.sin(t*127.1+e*311.7)*43758.5453),1e4),Qo=t=>qt[t].durationMs/1e3,rn=(t,e)=>1-Q(P((Math.hypot(t,e)/j-.72)/.28)),Ce=[we(Math.cos(G.stormDeg*Math.PI/180)),we(Math.sin(G.stormDeg*Math.PI/180))],Zo=(()=>{const t=[],e=G.radiant[0]*j,n=G.radiant[1]*j;for(let i=0;i<qt.shower.meteors;i++){const f=j*Math.sqrt(N(i,51))*.96,l=N(i,52)*R,p=Math.cos(l)*f,h=Math.sin(l)*f,m=Math.hypot(p-e,h-n)||1,g=(p-e)/m,d=(h-n)/m,M=18.7+m*(.5+.45*N(i,53)),w=N(i,55)**2.2;t.push({x0:p-g*M/2,y0:h-d*M/2,ux:g,uy:d,L:M,t0:i===0?.085:i===1?.885:G.showerFrom+G.showerFor*((N(i,56)+N(i,57))/2)**.9,life:.45+.5*N(i,54),lifeF:0,mag:.5+.7*w,w:1.6+2*w,flare:w>.45?.5:0,linger:w>.4?.4+.7*w:0,near:!1})}const s=.33*j,o=-.5*j,a=-.66*j,c=.36*j,r=Math.hypot(a-s,c-o);return t.push({x0:s,y0:o,ux:(a-s)/r,uy:(c-o)/r,L:r,t0:G.brightAt,life:1,lifeF:G.brightFor,mag:1.5,w:4.6,flare:.9,linger:1.3,near:!1}),t.map(Yt)})(),Ne=(t,e,n,s)=>t===0?e:t===1?n:s,Jo=(()=>{const t=[],e=-Ce[0]*j*5,n=-Ce[1]*j*5;for(let s=0;s<qt.storm.meteors;s++){const o=N(s,61),a=o<.58?0:o<.9?1:2,c=N(s,64),r=j*Math.sqrt(N(s,62)),i=N(s,63)*R;let f=Math.cos(i)*r,l=Math.sin(i)*r;const p=Math.hypot(f-e,l-n),h=(f-e)/p,m=(l-n)/p;if(a===2){const d=f*-m+l*h,M=Uo*1.25;if(Math.abs(d)<M){const w=(d<0?-M:M)-d;f+=-m*w,l+=h*w}}const g=j*Ne(a,.36+.26*c,.6+.4*c,1+.5*c);t.push({x0:f-h*g/2,y0:l-m*g/2,ux:h,uy:m,L:g,t0:G.stormFrom+G.stormFor*((N(s,65)+N(s,66))/2),life:Ne(a,.6+.3*c,.44+.2*c,.32+.14*c),lifeF:0,mag:Ne(a,.42+.22*c,.62+.3*c,.95+.3*c),w:Ne(a,1.3,2,3),flare:0,linger:a===2?.35:0,near:a===2})}return t.map(Yt)})(),Pt=(()=>{const t=G.from[0]*j,e=G.from[1]*j,n=Math.hypot(G.to[0]-G.from[0],G.to[1]-G.from[1])*j;return Yt({x0:t,y0:e,len:n,ux:(G.to[0]-G.from[0])*j/n,uy:(G.to[1]-G.from[1])*j/n})})();[[.07,-.42,.5,.5],[.135,.3,.42,.42],[.76,.2,.46,.5]].map(([t,e,n,s])=>({x0:-Pt.ux*n*j*.5-Pt.uy*e*j,y0:-Pt.uy*n*j*.5+Pt.ux*e*j,ux:Pt.ux,uy:Pt.uy,L:n*j,t0:t,life:.55,lifeF:0,mag:s,w:1.3,flare:0,linger:0,near:!1})).map(Yt),Array.from({length:qt.fireball.fragments},(t,e)=>{const n=N(e,71);return{u:n<.2?.36+.03*N(e,72):n<.4?.58+.03*N(e,72):.14+.7*N(e,72),v:.82+.18*N(e,73),drag:.9+1.6*N(e,74),side:(N(e,75)-.5)*2*(8+20*N(e,76)),life:.8+.9*N(e,77),w:1.4+1.7*N(e,78),a:.65+.35*N(e,79),turn:0}}).map(Yt),Array.from({length:9},(t,e)=>({u:G.flares[2][0],v:.6+.7*N(e,82),drag:2,side:0,life:.6+.6*N(e,83),w:1.4+1.4*N(e,84),a:1,turn:(N(e,81)-.5)*.8})).map(Yt),Array.from({length:Math.floor(Pt.len/1.5)+1},(t,e)=>[we(N(e,85)*2-1),N(e,86),N(e,87),N(e,88)]),Array.from({length:qt.stars},(t,e)=>{const n=j*Math.sqrt(N(e,91))*.98,s=N(e,92)*R;return Yt({x:Math.cos(s)*n,y:Math.sin(s)*n,m:N(e,93)**3})});function ta(t,e,n){const s=t.lifeF?t.lifeF*n:t.life,o=(e-t.t0)*n/s;if(o<=0)return null;const a=o<1?t.L*o*(1.12-.12*o):t.L,c=o<1?P(o/.1)*(.8+.2*Math.sin(o*Math.PI))*(1-P((o-.88)/.12))+t.flare*pt(o,.66,.3):0;return{x:t.x0+t.ux*a,y:t.y0+t.uy*a,lum:c,u:o,life:s}}const ea=t=>Pt.len*t*(1.1-.1*t),na=t=>G.flares.reduce((e,[n,s])=>e+s*pt(t,n-.035,.09),0),sa=t=>t<=0||t>=1?0:P(t/.07)*(.94+.8*na(t))*(1-P((t-.9)/.1)),oa=t=>(t-G.crossAt)/G.crossFor;function aa(t,e){const n=G.landAt+t/15*G.landSpread;return{tl:n,dn:(e-n)/G.landFor}}function ia(t,e,n){const s=[];for(let o=0;o<16;o++){const{dn:a}=aa(e[o]??0,t);if(a<=0||a>=1)continue;const c=(1-a)**1.6;s.push({i:o,x:(n[2*o]??0)-Ce[0]*rs*c,y:(n[2*o+1]??0)-Ce[1]*rs*c,dn:a})}return s}function ra(t,e,n=[]){const s=[],o={x:0,y:0,v:0,r:0},a=(r,i,f,l)=>{f>.05&&s.push({x:r,y:i,v:f,r:l}),f>o.v&&Object.assign(o,{x:r,y:i,v:f,r:l})},c=Qo(t);if(t===\\"fireball\\"){const r=oa(e);if(r>0&&r<1){const i=ea(r),f=Pt.x0+Pt.ux*i,l=Pt.y0+Pt.uy*i;a(f,l,Math.min(1.6,sa(r))*rn(f,l),230)}return{lights:s,watch:o}}for(const r of t===\\"shower\\"?Zo:Jo){if(r.mag<=.8)continue;const i=ta(r,e,c);if(!i||i.u>=1)continue;const f=rn(i.x,i.y);a(i.x,i.y,Math.min(1.4,r.mag*i.lum*f)*(r.lifeF?1:.5),r.lifeF?150:46)}for(const r of n)a(r.x,r.y,.6*rn(r.x,r.y),60);return{lights:s,watch:o}}function ca(t,e,n){let s=0;for(const o of t)s=Math.max(s,o.v*P(1-Math.hypot(e-o.x,n-o.y)/o.r)**2);return s}const cn=[255,246,230],ln=(t,e)=>`rgba(${Math.round(t[0])},${Math.round(t[1])},${Math.round(t[2])},${Math.max(0,Math.min(1,e))})`,la=(t,e)=>t.bg[0]+t.bg[1]+t.bg[2]>380?t.wire:[t.wire[0]+(cn[0]-t.wire[0])*e,t.wire[1]+(cn[1]-t.wire[1])*e,t.wire[2]+(cn[2]-t.wire[2])*e];function ha(t,e,n,s,o,a){if(!(a<.012)){t.lineWidth=1;for(const[c,r]of[[1,0],[0,1]]){const i=t.createLinearGradient(n-c*o,s-r*o,n+c*o,s+r*o);i.addColorStop(0,ln(e.wire,0)),i.addColorStop(.5,ln(la(e,.8),a)),i.addColorStop(1,ln(e.wire,0)),t.strokeStyle=i,t.beginPath(),t.moveTo(n-c*o,s-r*o),t.lineTo(n+c*o,s+r*o),t.stroke()}}}function fa(t,e,n){for(const s of e)ha(t,n,s.x,s.y,9+9*(1-s.q),(1-s.q)**1.5*n.boost)}const hn=6;function ua(t,e,n,s){const{k:o,sp:a,et:c}=s;if(o<=.001)return;if(s.variant===\\"tunnel\\"){const[x,I]=jo(s.t*.5,t.seed);t.x+=x*2.9*a,t.y+=I*2.9*a,o>.5&&(t.depth=.5+Math.abs(t.depth-.5));const A=Math.hypot(t.x,t.y)||1;cs(t,t.x/A,t.y/A,21*a);return}if(s.variant===\\"corkscrew\\"){const x=Q(P(o*1.7-e/Math.max(n,1)*.7));if(x<=0)return;const I=Wo(e,n,s);t.x+=(I.x-t.x)*x,t.y+=(I.y-t.y)*x,t.depth+=((I.z+1)/2-t.depth)*x,t.size*=1+.25*I.z*x,t.alpha*=1-.4*x*P(-I.z),cs(t,-1,0,19*a*x);return}const r=Math.max(1,n-1),i=.11,f=.17+.22*e/r,l=.56+.2*e/r;if(c<f)return;const p=Math.hypot(t.x,t.y),h=Math.atan2(t.y,t.x),m=Math.max(Lo(c,s.coreR),1),g=c<l,d=P((c-(g?f:l))/i);if(g&&d>=1){t.alpha=0;return}if(!g&&d>=1)return;const M=1.8,w=x=>{const I=p*(g?1-x:x),A=h+M*(g?x:x-1);return{x:Math.cos(A)*I,y:Math.sin(A)*I,r:I}},b=w(Q(d)),k=P(1-b.r/m);t.x=b.x,t.y=b.y,t.depth=1,t.size*=1-.8*k,t.alpha*=!g&&d<=0?0:1-k*.85,t.streak=[{x:b.x,y:b.y}];for(let x=1;x<hn;x++){const I=w(Q(P(d-x*.035)));t.streak.push({x:I.x,y:I.y})}}function cs(t,e,n,s){if(!(s<1)){t.streak=[];for(let o=0;o<hn;o++){const a=o/(hn-1)*s;t.streak.push({x:t.x+e*a,y:t.y+n*a})}}}function da(t){const e=t.variant===\\"storm\\"?ia(t.et,t.rank,t.home):[];return ra(t.variant,t.et,e).lights}function pa(t,e,n){const s=Math.min(1,ca(n,t.x,t.y)*qt.crewLight*1.5)*e.release;s>t.flash&&(t.flash=s)}const Kt=t=>t*t,fn=t=>1-(1-t)**3;function un(t,e,n){const s=e.x-t.x,o=e.y-t.y,a=Math.hypot(s,o)||1,c=s/a,r=o/a,i=-r,f=c,l=n*.8;return{from:t,c1:{x:t.x+(c*Math.cos(l)+i*Math.sin(l))*a*.38,y:t.y+(r*Math.cos(l)+f*Math.sin(l))*a*.38},c2:{x:e.x-c*a*.22+i*n*a*.1,y:e.y-r*a*.22+f*n*a*.1},to:e}}function dn(t,e){const n=1-e,s=n*n*n,o=3*n*n*e,a=3*n*e*e,c=e*e*e;return{x:s*t.from.x+o*t.c1.x+a*t.c2.x+c*t.to.x,y:s*t.from.y+o*t.c1.y+a*t.c2.y+c*t.to.y}}function pn(t){const e=Math.hypot(t.x,t.y);return e>0?{x:t.x/e,y:t.y/e}:{x:1,y:0}}function ga(t,e,n){const s=e.x*e.x+n.x*n.x,o=e.y*e.y+n.y*n.y,a=e.x*e.y+n.x*n.y,c=(s+o)/2,r=Math.hypot((s-o)/2,a);return{x:t.x,y:t.y,major:Math.sqrt(c+r),minor:Math.sqrt(Math.max(0,c-r)),angle:Math.atan2(2*a,s-o)/2}}const ls=360;function Ma(t,e,n){const s=o=>o.map(a=>a.id).join();return s(t.parts)===s(e)&&t.share===n?!1:(t.parts=e,t.share=n,!0)}function hs(t,e,n){t.leaving=e,t.leaveAt=n,t.packets=[]}function ma(t,e){for(const n of t)if(!n.leaving&&n.parts.some(s=>s.id===e))return n}function ya(t,e,n,s,o,a,c){const r=n+(ve(0,o)-n)*s,i=c({x:0,y:0,depth:.5},r),f=c({x:1,y:0,depth:.5},r),l=Math.hypot(f.x-i.x,f.y-i.y)||1;return[...t].map(p=>{const h=p.rootAngle.x+Un(0,e),m={...a(0,h,r),radius:r},g=e/1e3,{places:d,rings:M}=po(p.parts,m,ft.crewGapPx/l,g);return{program:p,root:m,places:d,rings:M,seconds:g}})}function wa(t){const e=new Map;for(const n of t)if(!n.program.leaving)for(const s of n.program.parts){const o=n.places.get(s.id);s.state===\\"live\\"&&o&&e.set(s.id,{x:o.x,y:o.y,z:n.root.z+o.z})}return e}const fs=48;function ba(t,e,n,s,o,a,c,r){const i=[],f=new Map(e.filter(h=>h.phase!==\\"leaving\\").map(h=>[h.id,h])),l=new Map(e.map(h=>[h.id,h])),p=[];for(const{program:h,root:m,places:g,rings:d,seconds:M}of t){const w=h.leaving?s?1:(n-h.leaveAt)/(h.leaving===\\"home\\"?o.homeMs+o.packetMs:o.awayMs):0;if(w>=1){p.push(h.id);continue}const b=h.leaving===\\"home\\",k=o.homeMs/(o.homeMs+o.packetMs),x=b&&ft.collapse===\\"fold\\"?Q(P(w/k)):0,I=h.leaving?b?1:1-Kt(P(w)):1,A=a(m,m.radius),O=[];for(const z of h.leaving?[]:h.parts){const D=g.has(z.id)?f.get(z.id):void 0;D&&O.push({id:z.id,x:D.x,y:D.y})}const S=b?Kt(P((w-k)/(1-k))):0,E={x:A.x*(1-S),y:A.y*(1-S)},$=[];for(const z of h.packets){const D=[];for(const q of z.route){const mt=q===h.id?E:l.get(q);mt&&D.push({x:mt.x,y:mt.y})}z.home&&D.push({x:0,y:0});const rt=Math.max(1,D.length-1),Mt=o.packetMs*(.6+.4*rt),st=s?1:P((n-z.at)/Mt);if(st>=1||D.length<2){z.home?r():h.litAt=n;continue}$.push(z);const T=Q(st)*rt,B=Math.min(rt-1,Math.floor(T)),u=D[B],v=D[B+1],_=T-B;c.push({direction:\\"report\\",x:u.x+(v.x-u.x)*_,y:u.y+(v.y-u.y)*_,t:st,alpha:Math.sin(st*Math.PI)**.5})}h.packets=$;const gt=[];if(x<1)for(const z of d){const D={...z,radius:z.radius*(1-x)},rt=[];for(let Mt=0;Mt<=fs;Mt++){const st=Yn(D,Mt/fs*Math.PI*2),T=a({x:m.x+st.x,y:m.y+st.y,depth:m.depth},m.radius);rt.push({x:T.x*(1-S),y:T.y*(1-S),near:st.z>0})}gt.push(rt)}b&&w>0&&S>0&&c.push({direction:\\"report\\",x:E.x,y:E.y,t:S,alpha:1-S}),i.push({id:h.id,x:E.x,y:E.y,depth:A.depth,alpha:I*(1-S),lit:s?0:P(1-(n-h.litAt)/ls),gem:b?1:h.share,spin:M*ft.gemSpinRadS,nodes:x>=1?[]:O,rings:gt})}return{frames:i,ended:p}}function xa(t,e,n,s,o,a,c){{c.fill(0);return}}function Sa(t,e,n,s,o,a){return{x:n[0],y:n[1],depthMul:1}}const Fe={peak:36,spinShare:.25,streakSeconds:.06,streakMaxRad:1.5},ka=.02;function Pa(t,e){const n=Math.min(Fe.streakMaxRad,Math.abs(t)*Fe.streakSeconds)*e;return n<ka?0:n}const Nt={durationMs:6e3,flash:1,sparks:80,crewKickPx:40,reachPx:264,rays:44,shards:32,kickMs:750},_e={bounceAt:.22,flashFor:.11,frontFor:.3},Aa=t=>t-Math.floor(t),Z=(t,e)=>Aa(Math.sin(t*127.1+e*311.7)*43758.5453),gn=2.399963,Ra=t=>_e.bounceAt+_e.frontFor*(1-(1-P(t))**(1/4));function Ia(t){const e=(t-_e.bounceAt)/_e.flashFor;return e<0||e>=1?0:(1-e)**2*Nt.flash}Array.from({length:Nt.sparks},(t,e)=>{const n=1-2*Z(e,8),s=.5+.5*n,o=Z(e,10)>.7;return{a:e*gn+Z(e,7)*1.3,f:(.68+.32*Math.sqrt(Z(e,13)))*Math.sqrt(1-n*n),near:s,size:(.65+1.2*Z(e,10))*(.8+.4*s),alpha:(.4+.6*Z(e,9))*(.6+.4*s),big:o,glint:o&&Z(e,12)<.5}}),Array.from({length:Nt.rays+4},(t,e)=>{const n=e<4;return{a:n?e/4*R+.12:e*gn+Z(e,30)*.6,len:n?e%2?.84:1:.34+.6*Z(e,31),alpha:n?1:.4+.5*Z(e,32),width:n?2:.7+1.1*Z(e,33)}}),Array.from({length:Nt.shards},(t,e)=>({a:e*gn+Z(e,40)*1.1,r:.2+.42*Z(e,41),spin:(Z(e,42)-.5)*9,turn:Z(e,43)*R,half:.6+.6*Z(e,44),alpha:.5+.4*Z(e,45)})),Array.from({length:16},(t,e)=>({far:.9+.6*Z(e,11),delay:.006*Z(e,1)}));const va=.394;function Ea(t,e){const n=Nt.reachPx;if(t>=n||Nt.crewKickPx<=0)return 0;const s=(e.et-Ra(t/n))*Nt.durationMs/Nt.kickMs;if(s<=0||s>=2)return 0;const o=Math.sin(Math.PI*s)*Math.exp(-2.4*s)/va;return Nt.crewKickPx*o*(1-.5*t/n)*e.release}function Ta(t,e){const n=Math.hypot(t.x,t.y);let s=Ia(e.et)*.7*e.release;const o=Ea(n,e);o!==0&&n>0&&(t.x+=t.x/n*o,t.y+=t.y/n*o,s=Math.max(s,o/Nt.crewKickPx)),s>t.flash&&(t.flash=Math.min(1,s))}const Mn={radius:190,tilt:.58,glyph:30,ringPeriodMs:64e3,spawnMs:720,swirl:1.1,staggerMs:150,idleOffset:.06,homeMs:620,awayMs:720,packetMs:520},us=25,Ca=240,Oe={homeDistancePx:147,acrossPx:320,acrossMs:1e3};function mn(t,e){const n=(Oe.acrossMs-Mn.spawnMs)*(e-Oe.homeDistancePx)/(Oe.acrossPx-Oe.homeDistancePx);return t+Math.max(0,n)}const Na=.09,ds=5,Fa=600,ps=12,gs=t=>({get slot(){return t.planeSlot},set slot(e){t.planeSlot=e}}),Ms=t=>({get slot(){return t.rootSlot},set slot(e){t.rootSlot=e}});function _a(t,e){const n=t.length+e.length,s=[];let o=0,a=0;for(let c=0;c<n;c++)(a<e.length&&c>=Math.floor((a+.5)*n/e.length)||o>=t.length)&&a<e.length?s.push(e[a++]):s.push(t[o++]);return s}const Oa=1.6,za=3200;function ms(t,e){const n=Math.max(0,t-ds);return e.radius*Math.min(1.25,1+n*.035)}function Ba(t){const e=Math.max(0,t-ds);return Math.max(.6,1-e*.05)}function se(t,e){t.x=e,t.v=0}function oe(t,e,n,s){s?se(t,e):t.step(e,n)}const ze=[\\"x\\",\\"y\\",\\"z\\"],yn=t=>Math.hypot(t.companion.x.x,t.companion.y.x,t.companion.z.x);class La{constructor(e,n={...Mn},s=Math.random,o=\\"ring\\",a){this.tuning=n,this.random=s,this.formation=o,this.projection=a,this.last=e}tuning;random;formation;projection;crew=new Map;reviews=new Map;dependencies=new Map;programs=new Map;offMain=new Set;captainWaits=new Set;pinned=[];stars=new Set;seatsChanged=!1;frameFallback=new Set;nextOrder=0;lastSpawnAt=Number.NEGATIVE_INFINITY;cues=[];last;crowded=!1;planeBlend=new Ct(0,.8,1);lead=0;warpFlat=0;warpShrink=1;listeners=new Set;version=0;subscribe=e=>(this.listeners.add(e),()=>{this.listeners.delete(e)});bump(){this.version+=1;for(const e of this.listeners)e()}present(){return this.roster().map(e=>e.id)}has(e){return this.crew.has(e)}statusOf(e){return this.crew.get(e)?.status}waitOf(e){return this.crew.get(e)?.wait}phaseOf(e){return this.crew.get(e)?.phase}discard(e){const n=this.crew.get(e);n&&(this.crew.delete(e),n.phase!==\\"leaving\\"&&(this.fillPlaneVacancies(),this.respacePlanes()),this.bump())}setDependencies(e){const n=new Map(e.map(s=>[s.waiterId,s]));if(n.size===this.dependencies.size){let s=!0;for(const[o,a]of n){const c=this.dependencies.get(o);if(!c||c.mode!==a.mode||c.blockerId!==a.blockerId||c.index!==a.index||c.count!==a.count||c.arrows.join()!==a.arrows.join()){s=!1;break}}if(s)return}this.dependencies=n,this.bump()}setReview(e,n){this.reviews.get(e)===n||!n&&!this.reviews.has(e)||(n?this.reviews.set(e,n):this.reviews.delete(e),this.bump())}setPrograms(e,n){let s=!1,o=!1;const a=new Set;for(const c of e){a.add(c.id);const r=this.programs.get(c.id),i=ho(c.parts),f=fo(c);if(!r){if(c.state!==\\"live\\"||i.length===0)continue;const l=this.openPlaneSlot(0);this.programs.set(c.id,{id:c.id,parts:i,share:f,rootSlot:l,rootAngle:new Ct(l,.7,1),leaving:null,leaveAt:0,litAt:Number.NEGATIVE_INFINITY,packets:[]}),s=!0,o=!0;continue}r.leaving||(c.state===\\"live\\"&&Ma(r,i,f)&&(s=!0),c.state!==\\"live\\"&&(hs(r,c.state===\\"done\\"?\\"home\\":\\"away\\",n),s=!0,o=!0))}for(const c of this.programs.values())a.has(c.id)||c.leaving||(hs(c,\\"away\\",n),s=!0,o=!0);o&&this.respacePlanes(),s&&this.bump()}spawn(e,n,s,o=!1,a,c=null){const r=this.crew.get(e);if(r&&r.phase!==\\"leaving\\"){r.leaveAfter&&(delete r.leaveAfter,this.bump());return}r&&this.crew.delete(e);const i=o?s:Math.max(s,this.lastSpawnAt+this.tuning.staggerMs);o||(this.lastSpawnAt=i);const f=this.roster().length+1,l=ms(f,this.tuning),p=et.map((w,b)=>this.roster().filter(k=>k.plane===b).length),h=p.findIndex((w,b)=>w<(et[b]?.capacity??0)),m=h<0?p.indexOf(Math.min(...p)):h,g=n===\\"working\\"&&c!==null,d=n===\\"working\\"&&!g,M={id:e,status:n,phase:o?\\"orbiting\\":\\"spawning\\",leaveMode:null,spawnAt:i,sendoffCued:o,leaveAt:0,leaveFromR:l,angle:new Ct(0,.7,1),radius:new Ct(l*(d?1:1+this.tuning.idleOffset),.8,1),work:d?1:0,wait:c,waitBlend:g?1:0,jobBlend:g&&c===\\"job\\"?1:0,captainBlend:this.captainWaits.has(e)?1:0,captainSince:s,seed:this.random()*1e3,spin:this.random()*R,spinVel:d?1.5:.35,nudgeAt:Number.NEGATIVE_INFINITY,flashAt:Number.NEGATIVE_INFINITY,flickerAt:Number.NEGATIVE_INFINITY,flickerBoost:0,packets:[],order:this.nextOrder++,plane:m,planePosition:new Ct(m,.8,1),planeSlot:this.openPlaneSlot(m),companion:{x:new Ct(0,.8,1),y:new Ct(0,.8,1),z:new Ct(0,.8,1)},star:0,starX:Number.NaN,starY:Number.NaN,...a?{tier:a}:{}};this.crew.set(e,M),this.respacePlanes(),this.layout(),se(M.angle,this.slotAngle(M,s+this.lead)),this.bump()}setStatus(e,n){const s=this.crew.get(e);!s||s.status===n||(s.status=n,this.bump())}setWait(e,n){const s=this.crew.get(e);!s||s.wait===n||(s.wait=n,this.bump())}setCaptainWaits(e){const n=new Set(e);n.size===this.captainWaits.size&&[...n].every(s=>this.captainWaits.has(s))||(this.captainWaits=n,this.bump())}setPinned(e){const n=[...new Set(e)];if(n.length===this.pinned.length&&n.every((o,a)=>this.pinned[a]===o))return;const s=new Set(n);for(const o of this.roster())!this.stars.has(o.id)||s.has(o.id)||(o.planeSlot=this.openPlaneSlot(o.plane),this.stars.delete(o.id));this.pinned=n,this.stars=s,this.respacePlanes(),this.bump()}setTier(e,n){const s=this.crew.get(e);!s||s.tier===n||(n?s.tier=n:delete s.tier,this.bump())}signal(e,n,s){const o=this.crew.get(e);if(n===\\"report\\"){const a=o&&o.phase!==\\"leaving\\"?ma(this.programs.values(),e):void 0,c=this.programs.get(e);if(a?a.packets.push({route:[e,a.id],at:s,home:!1}):!o&&c&&!c.leaving&&c.packets.push({route:[e],at:s,home:!0}),a||!o&&c){this.bump();return}}if(!(!o||o.phase===\\"leaving\\")){if(o.packets.push({direction:n,at:s}),n===\\"steer\\"){const a=o.angle.x,c=yn(o)>.5,r=this.planeBlend.x===0&&!this.projection?{x:Math.cos(a),y:Math.sin(a)}:this.position(o,a,this.projection?o.radius.x:1),i=c&&o.drawn?pn(o.drawn):this.projection?pn(r):r;this.cues.push({kind:\\"sendoff\\",dx:i.x,dy:i.y,strength:.5})}this.bump()}}nudge(e,n){const s=this.crew.get(e);s&&(s.nudgeAt=n,this.bump())}flicker(e,n,s){const o=this.crew.get(e);!o||o.phase===\\"leaving\\"||(o.flickerBoost=lo(o.flickerAt,o.flickerBoost,n,s),o.flickerAt=s)}leave(e,n,s){const o=this.crew.get(e);if(!(!o||o.phase===\\"leaving\\")){if(o.packets.some(a=>a.direction===\\"steer\\")){o.leaveAfter=n,this.bump();return}this.depart(o,n,s)}}depart(e,n,s){if(delete e.leaveAfter,e.phase=\\"leaving\\",e.leaveMode=n,e.leaveAt=s,e.leaveFromR=e.radius.x,e.packets=[],delete e.drawn,delete e.path,delete e.tripMs,this.projection&&n===\\"home\\"){const o=this.position(e,e.angle.x,e.radius.x);e.path=un({x:o.x,y:o.y},{x:0,y:0},-1),e.tripMs=mn(this.tuning.homeMs,Math.hypot(o.x,o.y))}this.fillPlaneVacancies(),this.respacePlanes(),this.bump()}leaveMs(e){return e.tripMs??(e.leaveMode===\\"home\\"?this.tuning.homeMs:this.tuning.awayMs)}takeCues(){const e=this.cues;return this.cues=[],e}roster(){return[...this.crew.values()].filter(e=>e.phase!==\\"leaving\\").sort((e,n)=>e.order-n.order)}ringPhase(e){return-(e/this.tuning.ringPeriodMs)*R}slotRate(e){return this.crowded?-(Math.PI/180)*(et[e.plane]?.speedDegPerSec??0)/1e3:-R/this.tuning.ringPeriodMs}slotAngle(e,n){if(this.crowded){const r=e.planeSlot+Un(e.plane,n);return r+Math.round((e.angle.x-r)/R)*R}const s=this.roster(),o=Math.max(1,s.length),a=Math.max(0,s.indexOf(e)),c=this.ringPhase(n)+a/o*R;return c+Math.round((e.angle.x-c)/R)*R}seatedRoots(){return this.formation!==\\"adaptive\\"?[]:[...this.programs.values()].filter(e=>!e.leaving).sort((e,n)=>e.id.localeCompare(n.id))}planeSeats(e,n){const s=n.filter(o=>o.plane===e&&!this.offMain.has(o.id)&&!this.stars.has(o.id)).map(gs);return e===0?[...s,...this.seatedRoots().map(Ms)]:s}fillPlaneVacancies(){const e=this.roster();for(let n=0;n<et.length-1;n++){let s=e.filter(o=>o.plane===n).length;for(;s<(et[n]?.capacity??0);){let o;for(let a=n+1;a<et.length&&!o;a++)o=e.find(c=>c.plane===a);if(!o)break;o.planeSlot=this.openPlaneSlot(n),o.plane=n,s++}}}respacePlanes(){const e=this.roster();for(let n=0;n<et.length;n++){const s=this.planeSeats(n,e).sort((i,f)=>(i.slot%R+R)%R-(f.slot%R+R)%R),o=s.length;if(o===0)continue;let a=0,c=0;s.forEach((i,f)=>{const l=i.slot-f/o*R;a+=Math.sin(l),c+=Math.cos(l)});const r=Math.atan2(a,c);s.forEach((i,f)=>{const l=r+f/o*R;i.slot=l+Math.round((i.slot-l)/R)*R})}}seatVisible(e){for(const n of this.roster())this.offMain.has(n.id)&&!e.has(n.id)&&(n.planeSlot=this.openPlaneSlot(n.plane),this.offMain.delete(n.id));this.offMain=e}openPlaneSlot(e){const n=this.planeSeats(e,this.roster()).map(a=>(a.slot%R+R)%R).sort((a,c)=>a-c);let s=et[e]?.phase??0,o=0;for(let a=0;a<n.length;a++){const c=n[a]??0,r=(n[(a+1)%n.length]??0)+(a===n.length-1?R:0);r-c>o&&(o=r-c,s=(c+r)/2)}return s}scenePoint(e,n,s){const o=this.planeBlend.x,a=s*this.warpShrink,c=this.warpFlat,r={x:Math.cos(n)*a,y:Math.sin(n)*a*(this.tuning.tilt+(1-this.tuning.tilt)*c),z:0,depth:.5+.5*Math.sin(n)};if(o===0)return r;const i=Math.max(0,Math.min(et.length-1,Math.floor(e))),f=Math.min(et.length-1,i+1),l=P(e-i),p=Xn(i,n,a,c),h=l===0?p:Xn(f,n,a,c),m={x:p.x+(h.x-p.x)*l,y:p.y+(h.y-p.y)*l,z:p.z+(h.z-p.z)*l};return{x:r.x+(m.x-r.x)*o,y:r.y+(m.y-r.y)*o,z:m.z*o,depth:r.depth+(.5+m.z/512-r.depth)*o}}projectScene(e,n){return this.projection?this.projection(e,n):e}position(e,n,s){return this.projectScene(this.scenePoint(e.planePosition.x,n,s),s)}orbitPaths(e,n,s,o){const a=n*(1+this.tuning.idleOffset);return(s===0?[...e].slice(0,1):[...e]).map(r=>{const i=a+(ve(r,o)-a)*s,f=this.projectScene({x:0,y:0,depth:.5},i),l=p=>{const h=this.projectScene(this.scenePoint(r,p,i),i);return{x:h.x-f.x,y:h.y-f.y}};return ga(f,l(0),l(Math.PI/2))})}planeCounts(){const e=et.map(()=>0);for(const n of this.roster())e[n.plane]=(e[n.plane]??0)+1;return e}layout(){const e=this.roster(),n=e.length,s=this.formation===\\"adaptive\\"&&(n>0||this.programs.size>0);return s&&!this.crowded&&this.spacePlaneSlots(e),this.crowded=s,{ringR:ms(n,this.tuning),glyphK:Ba(n),n}}spacePlaneSlots(e){for(let n=0;n<et.length;n++){const s=e.filter(c=>c.plane===n&&!this.offMain.has(c.id)&&!this.stars.has(c.id)).map(gs),o=n===0?this.seatedRoots().map(Ms):[],a=_a(s,o);a.forEach((c,r)=>{c.slot=r/a.length*R+(et[n]?.phase??0)})}}settleBootRoster(e){this.layout(),this.crowded&&(this.spacePlaneSlots(this.roster()),this.update(e,!0),this.bump())}update(e,n=!1,s=0,o=null,a=null,c=null){this.frameFallback.clear();const r=new Map(this.roster().map(p=>[p.id,p.planeSlot])),i=new Map([...this.programs].map(([p,h])=>[p,h.rootSlot])),f=new Set(this.offMain);let l;do if(this.seatsChanged=!1,l=this.updateFrame(e,n,s,o,n||this.projection?null:a,n||this.projection?null:c),this.seatsChanged){const p=this.offMain;for(const h of this.roster())h.planeSlot=r.get(h.id)??h.planeSlot;for(const[h,m]of this.programs)m.rootSlot=i.get(h)??m.rootSlot;this.offMain=new Set(f),this.seatVisible(p),this.respacePlanes()}while(this.seatsChanged);return l}updateFrame(e,n,s,o,a,c){const r=Math.min(Math.max(0,e-this.last)/1e3,.05);this.last=e;for(const u of this.crew.values())u.leaveAfter&&(n||!u.packets.some(v=>v.direction===\\"steer\\"))&&this.depart(u,u.leaveAfter,e);const i=this.tuning,{ringR:f,glyphK:l}=this.layout(),p=n?0:P(s),h=n||this.projection?null:o;this.warpFlat=h?.variant===\\"tunnel\\"?h.k:0,this.warpShrink=h?1-(h.variant===\\"tunnel\\"?.12:h.variant===\\"sphere\\"?.05:0)*h.k:1;const m=1+(Fe.peak-1)*p+(h?Bo(h.variant,h.sp)-1:0),g=(m-1)*r*1e3;this.lead+=g;const d=this.crowded?1:0;oe(this.planeBlend,d,r,n),Math.abs(this.planeBlend.x-d)<1e-5&&se(this.planeBlend,d);const M=this.planeBlend.x,w=this.planeCounts(),b=n&&this.crowded?0:e+this.lead,k=f*Na,x=[],I=new Map,A=[],O=new Map,S=[],E=new Set;let $=0,gt=0;for(const u of this.crew.values()){oe(u.planePosition,u.plane,r,n),u.phase!==\\"leaving\\"&&(u.status===\\"working\\"?$+=1:gt+=1),g>0&&(u.angle.x+=this.slotRate(u)*g);const v=u.status===\\"working\\"&&u.wait!==null,_=u.status===\\"working\\"&&!v?1:0,q=v?1:0,mt=n?1:Math.min(r*4,1);u.work+=(_-u.work)*mt,u.waitBlend+=(q-u.waitBlend)*mt,v&&(u.jobBlend+=((u.wait===\\"job\\"?1:0)-u.jobBlend)*mt);const L=this.captainWaits.has(u.id)?1:0;L&&u.captainBlend<.001&&(u.captainSince=e),u.captainBlend+=(L-u.captainBlend)*mt;const Wt=.35+1.15*u.work;u.spinVel+=(Wt-u.spinVel)*Math.min(r*3,1),u.spin+=u.spinVel*r*(1+(m-1)*Fe.spinShare);const zn=1+i.idleOffset*(1-u.work),Et=f*zn,ct=Et+(ve(u.plane,w)-Et)*M;let bt,dt,Qt=1,At=1,Tt=0;const Ft=[];let _t=null;if(u.phase===\\"spawning\\"){const U=this.slotAngle(u,b);if(!u.sendoffCued&&e>=u.spawnAt-Ca){u.sendoffCued=!0;const lt=this.position(u,U,this.projection?ct:1),Rt=this.projection?pn(lt):lt;this.cues.push({kind:\\"sendoff\\",dx:Rt.x,dy:Rt.y,strength:1})}if(this.projection){const lt=this.position(u,U,ct),Rt={x:lt.x,y:lt.y};u.path?u.path=un(u.path.from,Rt,1):(u.path=un({x:0,y:0},Rt,1),u.tripMs=mn(i.spawnMs,Math.hypot(Rt.x,Rt.y)))}const J=u.tripMs??i.spawnMs,Ot=n?1:P((e-u.spawnAt)/J);if(e<u.spawnAt&&!n){u.angle.x=U,u.radius.x=ct;continue}Ot>=1&&(u.phase=\\"orbiting\\",se(u.angle,U),se(u.radius,ct),delete u.path,delete u.tripMs),u.angle.x=U,u.radius.x=ct;const ge=fn(Ot);if(Qt=P(Ot/.15),At=Q(P((Ot-.35)/.65)),Tt=1-At,u.path){if(bt=U,dt=ct,_t=dn(u.path,ge),Tt>.01)for(let lt=1;lt<=3;lt++)Ft.push(dn(u.path,fn(P(Ot-lt*.035))))}else if(dt=k+(ct-k)*ge,bt=U+i.swirl*(1-ge),Tt>.01)for(let lt=1;lt<=3;lt++){const Rt=P(Ot-lt*.035),te=fn(Rt),Bn=k+(ct-k)*te,Ln=U+i.swirl*(1-te),Me=this.position(u,Ln,Bn);Ft.push({x:Me.x,y:Me.y})}}else if(u.phase===\\"leaving\\"){const U=u.leaveMode??\\"away\\",J=n?1:P((e-u.leaveAt)/this.leaveMs(u));if(u.angle.step(u.angle.x,r),bt=u.angle.x,U===\\"home\\"?(dt=u.leaveFromR+(k-u.leaveFromR)*Kt(J),u.path&&(dt=u.leaveFromR,_t=dn(u.path,Kt(J))),At=1-Q(P(J/.66)),Qt=1-Kt(P((J-.75)/.25)),Tt=P((J-.4)/.4)*(1-Kt(P((J-.85)/.15)))):(dt=u.leaveFromR+40*ao(J),At=1-Q(J),Qt=1-Kt(J)),J>=1){S.push(u.id),U===\\"home\\"&&this.cues.push({kind:\\"receive\\"});continue}}else{const U=this.slotAngle(u,b);oe(u.angle,U,r,n),oe(u.radius,ct,r,n),bt=u.angle.x,dt=u.radius.x}const jt=this.scenePoint(u.planePosition.x,bt,dt);I.set(u.id,{x:jt.x,y:jt.y,z:jt.z,depth:jt.depth,radius:dt});const he=this.projectScene(jt,dt),fe=_t?{x:_t.x,y:_t.y,depth:he.depth}:he,ue=fe.depth,de=(1-u.work)*Math.sin(e/1e3*1.1+u.seed)*3*At*(1-M);let Zt;const ot=this.slotRate(u),Jt=u.phase===\\"orbiting\\"?Pa(ot*1e3*m,p):0;if(Jt>0){Zt=[];for(let U=0;U<=ps;U++){const J=this.position(u,bt-Math.sign(ot)*Jt*(U/ps),dt);Zt.push({x:J.x,y:J.y+de})}}const Ye=n?0:P(1-(e-u.nudgeAt)/Fa),pe=n?0:P(1-(e-u.flashAt)/ls),Pe=n?0:Qe(e-u.flickerAt)*u.flickerBoost;u.phase!==\\"leaving\\"&&E.add(u.plane),x.push({id:u.id,status:u.status,phase:u.phase,leaveMode:u.leaveMode,...this.formation===\\"adaptive\\"?{plane:u.plane}:{},x:fe.x,y:fe.y+de,depth:ue,size:(i.glyph*l+(us-i.glyph*l)*M)*(.84+.32*ue),alpha:Qt*(.78+.22*ue+(-.1+.1*ue)*M),unfold:At,spark:Tt,trail:Ft,...Zt?{streak:Zt}:{},work:u.work,...u.waitBlend>.001?{wait:u.waitBlend,...u.jobBlend>.001?{job:u.jobBlend}:{},...u.wait===\\"batch\\"||u.wait===\\"batch-running\\"?{batch:!0,batchTurn:!n&&u.wait===\\"batch-running\\"?e/1e3*me.turnRadPerS+u.seed:0}:n?{}:{waitArc:e/1e3*Oa+u.seed}}:{},...u.captainBlend>.001?{captain:u.captainBlend,...n?{}:{captainBreath:.5-.5*Math.cos(R*(e-u.captainSince)/za)}}:{},spin:u.spin,nudge:Ye*Math.sin(Ye*Math.PI),flash:pe,flicker:Pe,...u.tier?{tier:u.tier}:{},seed:u.seed}),O.set(u.id,{c:u,wobble:de})}for(const u of S)this.crew.delete(u);S.length>0&&this.bump();for(const u of this.programs.values())oe(u.rootAngle,u.rootSlot,r,n);const z=(u,v)=>this.projectScene(u,v),D=this.formation!==\\"adaptive\\"||M<.999?[]:ya(this.programs.values(),b,f,M,w,(u,v,_)=>this.scenePoint(u,v,_),z),rt=wa(D),Mt=this.applyCompanions(x,I,e,n,r,rt),st=this.applyStars(x,w,e,n,r,rt),{frames:T,ended:B}=ba(D,x,e,n,i,z,A,()=>this.cues.push({kind:\\"receive\\"}));for(const u of B){const v=this.programs.get(u);this.programs.delete(u),v?.leaving===\\"home\\"&&!n&&this.cues.push({kind:\\"receive\\"})}if(B.length>0&&this.bump(),h||a||c){const u=x.filter(_=>_.phase===\\"orbiting\\"&&!rt.has(_.id)&&(_.star??0)<.5),v=c?da(c):[];for(const[_,q]of u.entries())h&&ua(q,_,u.length,h),a&&Ta(q,a),c&&pa(q,c,v)}for(const u of x){const v=O.get(u.id);v&&(v.c.drawn={x:u.x,y:u.y-v.wobble},this.ridePackets(v.c,v.c.drawn,e,n,A))}return{crew:M>0?x.sort((u,v)=>u.depth-v.depth):x,orbits:this.orbitPaths(E,f,M,w),packets:A,links:Mt,programs:T,...st.length>0?{starJoins:st}:{},formation:this.crowded?\\"planes\\":\\"ring\\",planeBlend:M,travel:m,ringRadius:f,ringTilt:i.tilt,count:$+gt,working:$,idle:gt}}applyStars(e,n,s,o,a,c){if(this.formation!==\\"adaptive\\")return[];const r=this.pinned.filter(g=>{const d=this.crew.get(g);return d!==void 0&&d.phase!==\\"leaving\\"&&!c.has(g)}),i=n.flatMap((g,d)=>g>0?[{plane:d,radius:ve(d,n)*(1+this.tuning.idleOffset)}]:[]),f=bo(r.length,i),l=new Map(r.map((g,d)=>[g,f.points[d]])),p=o?1:Math.min(a*it.blendRate,1),h=o?1:Math.min(a*it.placeRate,1),m=new Set;for(const g of e){const d=this.crew.get(g.id);if(!d)continue;const M=l.get(d.id);if(d.phase!==\\"leaving\\"){const A=M&&d.phase===\\"orbiting\\"?1:0;d.star+=(A-d.star)*p,A===0&&d.star<.001&&(d.star=0),M&&(d.star<.02||Number.isNaN(d.starX)?(d.starX=M.x,d.starY=M.y):(d.starX+=(M.x-d.starX)*h,d.starY+=(M.y-d.starY)*h))}if(d.star<=0||Number.isNaN(d.starX))continue;const w=d.phase===\\"leaving\\"&&!o?1-P((s-d.leaveAt)/this.leaveMs(d)):1,k=d.star*d.star*(3-2*d.star)*w,x=this.projectScene({x:d.starX,y:d.starY,depth:it.depth},0),I=g.depth+(x.depth-g.depth)*k;g.x+=(x.x-g.x)*k,g.y+=(x.y-g.y)*k,g.size*=(.84+.32*I)/(.84+.32*g.depth),g.depth=I,k>.5&&delete g.streak,g.star=k,o||(g.twinkle=xo(d.seed,s,o)),k>.01&&m.add(d.id)}return f.joins.flatMap(([g,d])=>{const M=r[g],w=r[d];return M&&w&&m.has(M)&&m.has(w)?[{fromId:M,toId:w}]:[]})}ridePackets(e,n,s,o,a){const c=[],r=this.projection?mn(this.tuning.packetMs,Math.hypot(n.x,n.y)):this.tuning.packetMs;for(const i of e.packets){const f=o?1:P((s-i.at)/r);if(f>=1){i.direction===\\"report\\"?this.cues.push({kind:\\"receive\\"}):e.flashAt=s;continue}c.push(i);const l=n.x,p=n.y,h=i.direction===\\"report\\"?{x:l,y:p}:{x:0,y:0},m=i.direction===\\"report\\"?{x:0,y:0}:{x:l,y:p},g=m.x-h.x,d=m.y-h.y,M=(h.x+m.x)/2-d*.12,w=(h.y+m.y)/2+g*.12,b=Q(f),k=(1-b)*(1-b),x=2*(1-b)*b,I=b*b;a.push({direction:i.direction,x:k*h.x+x*M+I*m.x,y:k*h.y+x*w+I*m.y,t:f,alpha:Math.sin(f*Math.PI)**.5})}e.packets=c}applyCompanions(e,n,s,o,a,c=new Map){const r=[],i=qo(this.dependencies,this.reviews,d=>this.crew.get(d)?.phase===\\"orbiting\\");if(Yo(i,c),i.size===0&&c.size===0&&this.offMain.size===0&&![...this.crew.values()].some(d=>ze.some(M=>d.companion[M].x)))return r;const f=new Map(e.map(d=>[d.id,d])),l=new Set(this.frameFallback);for(const[d,M]of i)(this.stars.has(d)||M.mode===\\"satellite\\"&&this.stars.has(M.blockerId))&&l.add(d);const{wanted:p,offMain:h,circleBases:m,failed:g}=Ko({cues:i,seats:c,scenes:n,crew:this.crew,blending:this.planeBlend.x<.999,fallback:l,now:s,settled:o});for(const d of g)this.frameFallback.add(d);(h.size!==this.offMain.size||[...h].some(d=>!this.offMain.has(d)))&&(this.seatVisible(h),this.seatsChanged=!0);for(const d of e){const M=this.crew.get(d.id),w=n.get(d.id);if(!M||!w)continue;const b=M.phase===\\"leaving\\"?{x:0,y:0,z:0,arrows:[]}:p.get(d.id)??{x:0,y:0,z:0,arrows:[]},k=m.get(d.id),x=M.companionBase;if(!o&&k&&x?.blocker===k.blocker&&M.phase===\\"orbiting\\")for(const A of ze)M.companion[A].x+=k.origin[A]-x.origin[A]-(w[A]-x.slot[A]);if(M.companionBase=k?{...k,slot:{x:w.x,y:w.y,z:w.z}}:void 0,M.phase!==\\"spawning\\"){for(const A of ze)oe(M.companion[A],b[A],a,o);if(!o&&!b.x&&!b.y&&!b.z&&yn(M)<.05)for(const A of ze)se(M.companion[A],0)}if(yn(M)>.5&&d.phase!==\\"spawning\\"){const A=this.projectScene(w,w.radius),O=this.projectScene({x:w.x+M.companion.x.x,y:w.y+M.companion.y.x,depth:w.depth+M.companion.z.x/512},w.radius),S=M.phase===\\"leaving\\"&&!o?1-P((s-M.leaveAt)/this.leaveMs(M)):1;d.x+=(O.x-A.x)*S,d.y+=(O.y-A.y)*S,d.size*=(.84+.32*O.depth)/(.84+.32*d.depth),d.depth=O.depth,delete d.streak}if(M.phase===\\"orbiting\\")for(const A of b.arrows){if(!f.has(A))continue;const O=this.reviews.get(d.id)===A?\\"review\\":\\"wait\\";r.push({fromId:d.id,toId:A,kind:O})}}return r}}const ys={riseS:1.2,fallS:2.4},Ga=[0,Math.PI/6],Da=.85;function Wa(t,e,n){const s=e-t;return t+Math.max(-n/ys.fallS,Math.min(n/ys.riseS,s))}function ja(){return{ring:0,listenAt:0,wasListening:!1}}function Va(t,e,n,s){t.wasListening=e,t.ring=Wa(t.ring,0,n)}function Be(t,e){return t.ring*(e===0?1:Da)}function $a(t,e,n,s,o,a,c,r){const i=(f,l)=>`rgba(${Math.round(f[0])},${Math.round(f[1])},${Math.round(f[2])},${l})`;t.save(),t.lineJoin=\\"round\\",n.forEach((f,l)=>{const p=Math.min(1,Be(e,l))*o;if(p<.02)return;const h=()=>{t.beginPath(),f.forEach((m,g)=>{const d=s[m];g===0?t.moveTo(d[0],d[1]):t.lineTo(d[0],d[1])}),t.closePath()};for(const[m,g,d]of[[7,a,.2*p],[3.2,a,.34*p],[1.5,c,Math.min(1,.95*p)]])t.lineWidth=m*r,t.strokeStyle=i(g,d),h(),t.stroke()}),t.restore()}const C={tightness:.45,inMs:900,outMs:1100,rhythmS:2.4,release:.7,pump:.1,spinKeep:.55,lid:.45,outerDim:.35,ringFrom:1.5,ringTight:.95,ringGrow:.7,throwShare:.45,moteInMs:110,moteHoldMs:625,moteLifeMs:750,moteLifeSpread:300,arrivalMs:400},Ha=t=>1+(1.70158+1)*(t-1)**3+1.70158*(t-1)**2;function ws(t){return .5-.5*Math.cos(R*t/C.rhythmS)}function qa(t,e){if(t<0)return null;const n=e===null?Number.POSITIVE_INFINITY:Math.max(e,C.inMs);if(t<C.inMs)return{phase:\\"in\\",k:Q(t/C.inMs),t,holdS:0,u:0,vis:P(t/(C.inMs*.3)),lift:0,holdEnd:n};if(t<n){const c=(t-C.inMs)/1e3;return{phase:\\"hold\\",k:1-C.pump*ws(c),t,holdS:c,u:0,vis:1,lift:0,holdEnd:n}}const s=(t-n)/C.outMs;if(s>=1)return null;const o=(n-C.inMs)/1e3;return{phase:\\"out\\",k:(1-C.pump*ws(o))*(1-Ha(s)),t,holdS:o,u:s,vis:1-Q(s),lift:Math.sin(Math.PI*s)*C.release,holdEnd:n}}function Ya(t){return null}class Ka{seen;at=Number.NEGATIVE_INFINITY;endedAt=0;constructor(e){this.seen=e}update(e,n,s){const o=this.endedAt===null;(s!==this.seen||n&&!o)&&(this.seen=s,this.at=e,this.endedAt=null),!n&&this.endedAt===null&&(this.endedAt=e-this.at)}frame(e){return qa(e-this.at,this.endedAt)}}function wn(t){const e=Math.sin(t*12.9898+78.233)*43758.5453;return e-Math.floor(e)}function Ua(t){return C.moteLifeMs+C.moteLifeSpread*wn(t+.5)}function Xa(t){const e=[];let n=0;const s=Math.min(t.t,t.holdEnd),o=(r,i)=>{const f=t.t-i,l=Ua(r);f<0||(f<l?e.push({slot:r,u:f/l}):n=Math.max(n,Math.exp(-(f-l)/C.arrivalMs)))},a=C.moteLifeMs+C.moteLifeSpread+C.arrivalMs*3,c=Math.ceil(C.inMs/C.moteInMs);for(let r=0;r<c;r++){const i=r*C.moteInMs;if(i>s)break;t.t-i<a&&o(r,i)}if(s>C.inMs){const r=Math.max(0,Math.floor((t.t-a-C.inMs)/C.moteHoldMs));for(let i=r;;i++){const f=C.inMs+i*C.moteHoldMs;if(f>s)break;o(1e3+i,f)}}return{motes:e,arrival:n}}function bn(t){const e=P(t);return{scale:1-(1-C.tightness)*t,spin:1-(1-C.spinKeep)*e,lid:C.lid*e,outer:1-C.outerDim*e,look:[.12*(1-e),.4-.3*e]}}const xn=[255,246,230];function Qa(t,e){const{ctx:n,frame:s,c:o,R0:a,colors:c}=t,r=P(t.k),i=t.gate,f=s.vis*i;if(f<=.01&&r<=.01)return;const l=a*bn(t.k).scale;if(n.save(),r>.01){const d=t.still?.6:.35+.65*e,M=o-.04*l,w=n.createRadialGradient(o,M,0,o,M,l*.5);w.addColorStop(0,Ut(Le(c.bright,xn,.3),.26*r*d)),w.addColorStop(1,Ut(c.bright,0)),n.fillStyle=w,n.beginPath(),n.arc(o,M,l*.5,0,R),n.fill()}const p=s.phase===\\"out\\"?Q(s.u)*a*C.ringGrow:0,h=a*(C.ringFrom*(1-r)+C.ringTight*C.tightness*r)+p,m=s.phase===\\"in\\"?P(s.t/(C.inMs*C.throwShare))*R:R,g=t.size/280;if(n.lineCap=\\"round\\",n.strokeStyle=Ut(Le(c.dim,c.bright,.6),Math.min(1,.5*f*c.boost)),n.lineWidth=1.3*g,n.beginPath(),n.arc(o,o,h,-Math.PI/2,-Math.PI/2+m),n.stroke(),s.phase===\\"hold\\"&&!t.still){const d=-Math.PI/2+R*s.holdS/C.rhythmS,M=Le(c.bright,xn,.5);n.strokeStyle=Ut(M,Math.min(1,.12*c.boost*i)),n.lineWidth=6*g,n.beginPath(),n.arc(o,o,h,d-.35,d+.35),n.stroke(),n.strokeStyle=Ut(M,Math.min(1,.95*c.boost*i)),n.lineWidth=2*g,n.beginPath(),n.arc(o,o,h,d-.3,d+.3),n.stroke()}n.restore()}function Za(t,e){if(t.still||e.length===0)return;const{ctx:n,c:s,pts:o,colors:a}=t,c=t.gate,r=t.R0*bn(t.k).scale,i=s,f=s-.04*r,l=Le(a.bright,xn,.3),p=t.size/280;n.save(),n.lineCap=\\"round\\",n.lineWidth=1*p;for(const h of e){const m=Ja(o,h.slot),g=m[0]-s,d=m[1]-s,M=Math.hypot(g,d)||1,w=(M+t.R0*.35)*(1+.4*wn(h.slot+.25)),b=s+g/M*w,k=s+d/M*w,x=h.u**1.6,I=Math.max(0,h.u-.1)**1.6,A=c*t.frame.vis*(1-x*.6),O=b+(i-b)*x,S=k+(f-k)*x;n.strokeStyle=Ut(l,.45*A),n.beginPath(),n.moveTo(b+(i-b)*I,k+(f-k)*I),n.lineTo(O,S),n.stroke(),n.fillStyle=Ut(l,.9*A),n.beginPath(),n.arc(O,S,1.8*p*(1-.5*x),0,R),n.fill()}n.restore()}function Ja(t,e){const n=t.filter(o=>o[3]>0),s=n.length>0?n:t;return s[Math.floor(wn(e)*s.length)%s.length]}function Le(t,e,n){return[t[0]+(e[0]-t[0])*n,t[1]+(e[1]-t[1])*n,t[2]+(e[2]-t[2])*n]}function Ut(t,e){return`rgba(${Math.round(t[0])},${Math.round(t[1])},${Math.round(t[2])},${Math.max(0,e)})`}const V=(t,e,n,s={})=>({x:t,y:e,mag:n,...s});V(-6.8,-7.4,.5),V(.7,-6.3,1.6),V(-3.2,1.9,1.8),V(-2.05,1.2,1.7),V(-1,.3,2.2),V(-4.9,9.7,2.1),V(3.4,8.2,.1,{white:!0}),V(-1.8,-9.9,3.4),V(-1.9,5.9,2.8),V(-1.8,5.4,4,{nebula:!0}),V(-1.8,4.8,4.6),V(9.5,-7,3.2),V(9.2,-5.6,3.7),V(8.4,-2.4,3.7),V(9.3,-8.9,4.4),V(-8.6,-9.6,4.1),V(11.2,-5.75,1.8),V(11.5,-.4,2.4),V(4.2,2.3,2.4),V(1.2,-1,3.3),V(-4.2,0,1.8),V(-8.4,1.1,2.2),V(-9.1,.3,4),V(-11.7,6.7,1.9);const bs=900,xs=600,ti={look:0,glow:0,exhale:0};function ei(t,e=1){if(!(t>=0)||t>=bs)return ti;const n=t/bs,s=P(e);return{look:It(n,0,.12,.55,.3)*s,glow:It(n,.04,.16,.5,.4)*s,exhale:pt(n,.2,.32)*s}}const ni={glow:0};function si(t){if(!(t>=0)||t>=xs)return ni;const e=t/xs,n=.2;return{glow:e<n?e/n:(1-(e-n)/(1-n))**2}}const K={turn:.45,innerCounter:.6,tilt:.34,apex:1.18,equator:.98,inner:.5,bandPeriod:3,bandWidth:.28,bandGain:1.1,apexGlow:1},Ss=1100,oi=.5,ks=3.4;function ai(t){const e=[];for(const n of[t.equator,t.inner])n.forEach((s,o)=>{e.push([s,n[(o+1)%n.length]])});for(const n of t.equator)e.push([n,t.apexes[0]]),e.push([n,t.apexes[1]]);return e}function ii(t,e){const n=new Map,s=e*K.turn,o=Math.cos(K.tilt),a=Math.sin(K.tilt),c=(f,l,p,h)=>{n.set(f,[l,p*o+h*a,-p*a+h*o])},r=t.equator.length;t.equator.forEach((f,l)=>{const p=s+l/r*Math.PI*2;c(f,Math.cos(p)*K.equator,0,Math.sin(p)*K.equator)});const i=t.inner.length;t.inner.forEach((f,l)=>{const p=-s*K.innerCounter+(l+.5)/i*Math.PI*2;c(f,Math.cos(p)*K.inner,0,Math.sin(p)*K.inner)}),c(t.apexes[0],0,-1.18,0),c(t.apexes[1],0,K.apex,0);for(const f of t.sinks)n.set(f,[0,0,0]);return n}function ri(t,e,n){const s=ks/(ks-t[2]);return{x:e+t[0]*n*s,y:e+t[1]*n*s,scale:s}}function ci(t,e,n,s,o,a,c){if(t<=.001)return;const r=Q(P(t));for(const[i,f]of ii(e,a)){const l=n[i],p=ri(f,s,o);l[0]+=(p.x-l[0])*r,l[1]+=(p.y-l[1])*r,l[2]+=(p.scale-l[2])*r,l[3]+=(f[2]*.6-l[3])*r,c[i]=P(.5+f[2]/(2*K.apex))}}function li(t){const e=n=>[t[0]+(255-t[0])*n,t[1]+(255-t[1])*n,t[2]+(255-t[2])*n];return{cool:e(.55),coolCore:e(.85)}}function hi(t,e){return{wire:t*(1-e),core:t*(1-e*(1-oi))}}function fi(t){const e=(t%K.bandPeriod+K.bandPeriod)%K.bandPeriod/K.bandPeriod,n=K.bandWidth/(2*K.apex);return-n*2+e*(1+n*4)}function ui(t){if(t<0||t>=Ss)return null;const e=K.bandWidth/(2*K.apex);return 1+e*2-t/Ss*(1+e*4)}function Ps(t,e){const n=(t-e)*2*K.apex/K.bandWidth;return Math.exp(-n*n)}const Sn=8;function di(t){const{ctx:e,k:n,pts:s,depth:o,colors:a}=t;if(n<=.01)return;const c=Q(P(n)),r=fi(t.ageSec),i=ui(t.sinceAnswerMs),f=s[t.layout.apexes[0]],l=s[t.layout.apexes[1]],p=l[1]-f[1]||1;e.save(),e.lineCap=\\"round\\";for(const[h,m]of t.edges){const g=s[h],d=s[m],M=((o[h]??.5)+(o[m]??.5))/2,w=(.24+.56*M)*c*a.boost,b=.2+.6*M;e.strokeStyle=kn(pi(a.dim,a.cool,b),Math.min(1,w)),e.lineWidth=1.4,e.beginPath(),e.moveTo(g[0],g[1]),e.lineTo(d[0],d[1]),e.stroke();for(let k=0;k<Sn;k++){const x=k/Sn,I=(k+1)/Sn,A=g[1]+(d[1]-g[1])*((x+I)/2),O=P((l[1]-A)/p),E=(i===null?Ps(O,r):Ps(O,i))*K.bandGain*c*(.55+.45*M);if(E<.02)continue;const $=g[0]+(d[0]-g[0])*x,gt=g[1]+(d[1]-g[1])*x,z=g[0]+(d[0]-g[0])*I,D=g[1]+(d[1]-g[1])*I;e.lineWidth=3,e.strokeStyle=kn(a.cool,Math.min(1,E*.35)),e.beginPath(),e.moveTo($,gt),e.lineTo(z,D),e.stroke(),e.lineWidth=1.3,e.strokeStyle=kn(a.coolCore,Math.min(1,E)),e.beginPath(),e.moveTo($,gt),e.lineTo(z,D),e.stroke()}}e.restore()}function pi(t,e,n){return[t[0]+(e[0]-t[0])*n,t[1]+(e[1]-t[1])*n,t[2]+(e[2]-t[2])*n]}function kn(t,e){return`rgba(${Math.round(t[0])},${Math.round(t[1])},${Math.round(t[2])},${e})`}const Pn=4;function As(t,e,n){return 14*t*(e/280)*n}function Rs(t,e,n){if(t&&t.mask.width===e&&t.mask.height===n)return t;const s=document.createElement(\\"canvas\\");s.width=e,s.height=n;const o=document.createElement(\\"canvas\\");return o.width=e*2,o.height=n,{mask:s,blur:o}}function gi(t,e,n,s){Is(t,e,{dpr:n,blurPx:s,tint:\\"rgb(255,236,200)\\",alpha:1},o=>{o.globalAlpha=1/Pn,o.beginPath(),o.arc(4,4,2,0,Math.PI*2),o.fill()})}function Is(t,e,n,s){const{mask:o,blur:a}=e,c=o.getContext(\\"2d\\"),r=a.getContext(\\"2d\\");if(!c||!r)return;const i=o.width,f=o.height;c.setTransform(1,0,0,1,0,0),c.globalCompositeOperation=\\"source-over\\",c.globalAlpha=1,c.clearRect(0,0,i,f),c.setTransform(n.dpr,0,0,n.dpr,0,0),c.globalCompositeOperation=\\"lighter\\",c.strokeStyle=n.tint,c.fillStyle=n.tint,s(c),c.globalCompositeOperation=\\"source-over\\",c.globalAlpha=1,r.setTransform(1,0,0,1,0,0),r.globalCompositeOperation=\\"source-over\\",r.globalAlpha=1,r.clearRect(0,0,a.width,a.height),r.shadowColor=n.tint,r.shadowBlur=n.blurPx,r.shadowOffsetX=i,r.drawImage(o,0,0),r.shadowBlur=0,r.shadowOffsetX=0,r.shadowColor=\\"rgba(0,0,0,0)\\",t.setTransform(1,0,0,1,0,0),t.globalAlpha=Math.min(1,n.alpha);for(let l=0;l<Pn;l++)t.drawImage(a,i,0,i,f,0,0,i,f);t.setTransform(n.dpr,0,0,n.dpr,0,0),t.globalAlpha=1}const vs=1400,Mi={strength:0,spread:0};function mi(t){if(!(t>=0)||t>=vs)return Mi;const e=t/vs,n=.18,s=e<n?e/n:(1-(e-n)/(1-n))**2,o=1-(1-e)**3;return{strength:s,spread:o}}function yi(){return typeof window>\\"u\\"||typeof window.matchMedia!=\\"function\\"?null:window.matchMedia(\\"(prefers-reduced-motion: reduce)\\")}function ae(){return yi()?.matches??!1}const wi=[\\"nod\\",\\"salute\\",\\"tick\\",\\"tuck\\",\\"aww\\"],Es=t=>wi.includes(t),be={pitch:0,spin:0,rot:0,tx:0,ty:0,sx:1,sy:1,gaze:null,pointer:!0,lid:0,happy:0,suppressBlink:!1,glow:0};function bi(t){return pt(t,.05,.3)+pt(t,.36,.24)*.6}function xi(t){const n=P(t)-1;return 1+(1.9+1)*n*n*n+1.9*n*n}function Si(t){return xi((t-.2)/.24)}function ki(t){return pt(t,0,.26)}const Ts={x:1.12,y:.74},Cs=.44,Pi=[{x:-.5,y:-.02},{x:-.14,y:.36},{x:.6,y:-.52}],An={from:.17,to:.43};function Rn(t){const e=Pi[t];return{x:Ts.x+e.x*Cs,y:Ts.y+e.y*Cs}}const Ai=(()=>{const t=Rn(0),e=Rn(1),n=Rn(2),s=Math.hypot(e.x-t.x,e.y-t.y),o=Math.hypot(n.x-e.x,n.y-e.y);return{a:t,b:e,c:n,l1:s,l2:o,total:s+o}})();function Ri(t){return Q(P((t-An.from)/(An.to-An.from)))}function Ii(t){const{a:e,b:n,c:s,l1:o,total:a}=Ai,c=t*a;if(c<=o){const i=c/o;return{x:e.x+(n.x-e.x)*i,y:e.y+(n.y-e.y)*i}}const r=(c-o)/(a-o);return{x:n.x+(s.x-n.x)*r,y:n.y+(s.y-n.y)*r}}function vi(t){return null}function Ei(t){return null}function In(t){return{x:Math.max(-1,Math.min(1,t.x*.85)),y:Math.max(-1,Math.min(1,t.y*.8))}}function Ti(t,e){switch(t){case\\"nod\\":{const n=bi(e);return{...be,pitch:-.5*n,ty:.045*n,sx:1+.02*n,sy:1-.04*n,gaze:{x:0,y:.25+.55*n},happy:It(e,.1,.08,.68,.1),glow:pt(e,.05,.3)*.8}}case\\"salute\\":{const n=ki(e),s=pt(e,.2,.36);return{...be,spin:-.2*n+Math.PI/2*Si(e),pitch:.16*s,ty:.012*n-.03*s,sx:1+.045*n-.02*s,sy:1-.06*n+.05*s,gaze:{x:0,y:.1-.3*s},pointer:!1,lid:.5*It(e,.02,.08,.36,.1),suppressBlink:!0,glow:s}}case\\"tick\\":{const n=vi(),s=Ri(e),o=It(e,.08,.14,.62,.2),a=Ii(.55),c=n!==null?In(n):s>0?In(a):{x:0,y:.15};return{...be,rot:.06*o,ty:.018*pt(e,.4,.2),gaze:c,pointer:!1,happy:It(e,.47,.06,.84,.1),glow:pt(e,.41,.2)*.9}}case\\"tuck\\":{const n=Ei(),s=pt(e,.53,.22);return{...be,sx:1-.05*s,sy:1-.05*s,pitch:.18*It(e,.06,.14,.36,.18),gaze:n?{x:In(n).x,y:Math.max(-1,n.y*1.1)}:{x:0,y:.1},pointer:!1,lid:pt(e,.6,.26),suppressBlink:!0,glow:s}}case\\"aww\\":{const n=It(e,.05,.15,.8,.18),s=Math.sin((e-.12)*R*2.1)*.035*It(e,.12,.12,.74,.16);return{...be,rot:-.07*n+s,ty:.012*n,sx:1-.045*n,sy:1-.045*n,gaze:{x:-.55,y:.55},pointer:!1,happy:It(e,.06,.1,.84,.12),glow:n*.6}}}}function Ci(t){const{ctx:e}=t;e.save(),e.lineCap=\\"round\\",e.lineJoin=\\"round\\",e.restore()}const vn={dropSeconds:.11,riseSeconds:.23,settle:.01};class Ni{rate=1;target=1;stage=0;lag=0;last=null;advance(e){if(this.last===null)return this.last=e,this.stage=e-this.lag,this.stage;const n=e-this.last;if(n<=0)return this.stage;if(this.last=e,this.rate===1&&this.target===1)return this.stage=e-this.lag,this.stage;const s=(this.target<this.rate?vn.dropSeconds:vn.riseSeconds)*1e3,o=this.rate-this.target,a=Math.exp(-n/s);return this.stage+=this.target*n+o*s*(1-a),this.rate=this.target+o*a,Math.abs(this.rate-this.target)<vn.settle&&(this.rate=this.target),this.lag=e-this.stage,this.stage}settle(){this.rate=1,this.target=1}read(e){return this.last===null||this.rate===1&&this.target===1?e-this.lag:this.stage+Math.max(0,e-this.last)*this.rate}}const Fi=new Ni;function _i(){return Fi.read(performance.now())}const En={idle:{sa:.05,sb:.03,pulse:.05,glow:.35,shimmer:0,breath:0,flat:0,scale:1,lidBase:0,eyeScale:1,jitter:0},listening:{sa:0,sb:0,pulse:0,glow:1,shimmer:0,breath:0,flat:1,scale:1,lidBase:0,eyeScale:1.22,jitter:0},working:{sa:1.15,sb:.78,pulse:.9,glow:1,shimmer:.5,breath:0,flat:0,scale:1,lidBase:.32,eyeScale:.95,jitter:0},greet:{sa:.05,sb:.04,pulse:.1,glow:.8,shimmer:0,breath:0,flat:0,scale:1.06,lidBase:0,eyeScale:1.1,jitter:0},celebrate:{sa:.9,sb:.6,pulse:.8,glow:1,shimmer:0,breath:0,flat:0,scale:1.1,lidBase:0,eyeScale:1.1,jitter:0},ponder:{sa:.05,sb:.16,pulse:.1,glow:.5,shimmer:0,breath:0,flat:0,scale:1,lidBase:.28,eyeScale:1,jitter:0},confused:{sa:0,sb:0,pulse:.2,glow:.6,shimmer:0,breath:0,flat:0,scale:1,lidBase:.1,eyeScale:1,jitter:1},fidget:{sa:.09,sb:.06,pulse:.1,glow:.5,shimmer:0,breath:0,flat:0,scale:1,lidBase:0,eyeScale:1,jitter:0},salute:{sa:.04,sb:.03,pulse:.25,glow:.7,shimmer:0,breath:0,flat:0,scale:1.02,lidBase:0,eyeScale:1.14,jitter:0},nod:{sa:.04,sb:.03,pulse:.1,glow:.6,shimmer:0,breath:0,flat:0,scale:1.02,lidBase:0,eyeScale:1.06,jitter:0},tick:{sa:.05,sb:.04,pulse:.1,glow:.6,shimmer:0,breath:0,flat:0,scale:1,lidBase:0,eyeScale:1.06,jitter:0},tuck:{sa:.05,sb:.04,pulse:.15,glow:.55,shimmer:0,breath:0,flat:0,scale:1,lidBase:0,eyeScale:1.1,jitter:0},aww:{sa:.03,sb:.02,pulse:.05,glow:.75,shimmer:0,breath:0,flat:0,scale:.98,lidBase:0,eyeScale:1.05,jitter:0}};function Oi(t){return{enabled:!1,priority:\\"natural\\",pupilShift:0,options:{}}}function zi(t,e,n,s){return n===\\"always\\"?!0:s?s.pointer:!0}const Bi={sa:.02,sb:.02,pulse:.15,shimmer:0,lidBase:.12,eyeScale:1.05};function Ns(t,e){const n=t.trim();if(n[0]===\\"#\\"){const s=Number.parseInt(n.slice(1),16);return`rgba(${s>>16&255},${s>>8&255},${s&255},${e})`}return n.indexOf(\\"rgb(\\")===0?n.replace(\\"rgb(\\",\\"rgba(\\").replace(\\")\\",`,${e})`):n}function Ge(t){const e=t.trim();if(e[0]===\\"#\\"){const s=Number.parseInt(e.slice(1),16);return[s>>16&255,s>>8&255,s&255]}const n=e.match(/[\\\\d.]+/g);return n?[Number(n[0]),Number(n[1]),Number(n[2])]:[127,220,255]}function ie(t,e,n){return`rgb(${Math.round(t[0]+(e[0]-t[0])*n)},${Math.round(t[1]+(e[1]-t[1])*n)},${Math.round(t[2]+(e[2]-t[2])*n)})`}function yt(t,e,n){return[t[0]+(e[0]-t[0])*n,t[1]+(e[1]-t[1])*n,t[2]+(e[2]-t[2])*n]}function Gt(t,e){return`rgba(${Math.round(t[0])},${Math.round(t[1])},${Math.round(t[2])},${e})`}function Li(){const t=[];for(let n=0;n<16;n++)t.push([n&1?1:-1,n&2?1:-1,n&4?1:-1,n&8?1:-1]);const e=[];for(let n=0;n<16;n++)for(let s=n+1;s<16;s++){let o=0;for(let a=0;a<4;a++)t[n]?.[a]!==t[s]?.[a]&&o++;o===1&&e.push([n,s])}return{v:t,e}}const{v:Dt,e:wt}=Li(),vt=[[0,1,5,4,12,8],[9,11,10,14,15,13],[2,3,7,6]],re=new Array(16);vt.forEach((t,e)=>{t.forEach((n,s)=>{re[n]={ri:e,k:s,n:t.length}})});const Fs=[1,.62],_s=wt.map(([t,e])=>{const n=re[t],s=re[e];return n.ri===s.ri&&n.ri<2&&((n.k+1)%n.n===s.k||(s.k+1)%s.n===n.k)}),xe=new Array(16);vt[2]?.forEach((t,e)=>{xe[t]=e}),vt[1]?.forEach((t,e)=>{xe[t]=4+e}),vt[0]?.forEach((t,e)=>{xe[t]=10+e});const Gi={order:[...Array(16).keys()].sort((t,e)=>(xe[t]??0)-(xe[e]??0))},Se={equator:vt[0],inner:vt[1],apexes:[vt[2]?.[0],vt[2]?.[1]],sinks:vt[2].slice(2)},Di=ai(Se),De=new Uint8Array(wt.length),We=new Float64Array(wt.length),je=new Float64Array(wt.length),Tn=new Uint8Array(wt.length),Ve=new Float64Array(wt.length),Cn=new Float64Array(Dt.length),Os=new Float64Array(Dt.length),zs=new Float64Array(Dt.length),$e=new Uint8Array(Dt.length),Xt=new Float64Array(Dt.length),Nn=new Float64Array(16),Wi=new Float64Array(16),ce={scale:new Float64Array(16),fade:new Float64Array(16),white:new Float64Array(16)},Bs=new Float64Array(wt.length),Ls=new Float64Array(wt.length),Gs=new Float64Array(Dt.length),Ds=new Float64Array(Dt.length),Ws=new Float64Array(wt.length),Fn=new Float64Array(Dt.length),js=new Float64Array(16);function ji(t,e,n,s){const o=window.devicePixelRatio||1;return e.width=t*o,e.height=t*o,{size:t,accent:\\"\\",dim:\\"\\",hot:\\"\\",bg:\\"\\",accRgb:[127,220,255],dimRgb:[93,104,132],hotRgb:[255,162,87],bgRgb:[5,7,13],boost:1,haloBoost:1,lastRead:0,a:.4,b:.9,last:_i(),lastReal:performance.now(),cur:{...En.idle},heat:0,blink:new io,gaze:new ro,lid:0,wink:0,happy:0,eye:{x:0,y:0},pointer:new co,glow:null,noticeAt:Number.NEGATIVE_INFINITY,sendoffAt:Number.NEGATIVE_INFINITY,sendoffDir:{dx:1,dy:0},sendoffStrength:1,receiveAt:Number.NEGATIVE_INFINITY,crystal:0,crystalRaw:!1,crystalAt:Number.NEGATIVE_INFINITY,answerAt:Number.NEGATIVE_INFINITY,flickerAt:Number.NEGATIVE_INFINITY,flickerBoost:0,cinch:new Ka(s),cinchGate:0,stormHome:new Float64Array(32),meteorFollow:0,calm:ja()}}function Vs(t,e,n,s){const o=n===null;t.lineWidth=1.4;for(let a=0;a<wt.length;a++){if(De[a])continue;const[c,r]=wt[a],i=e[c],f=e[r],l=Bs[a];n&&(t.strokeStyle=ie(yt(n.dim,n.bright,je[a]),n.cool,l));const p=o?Ls[a]:1;if(!(p<=.01)&&(t.globalAlpha=We[a]*s*p,t.beginPath(),t.moveTo(i[0],i[1]),t.lineTo(f[0],f[1]),t.stroke(),Tn[a])){const h=o?Ws[a]:1;t.globalAlpha=Ve[a]*s*h,n&&(t.strokeStyle=ie(yt(n.bright,[255,244,224],.75),n.coolCore,l)),t.lineWidth=.7,t.beginPath(),t.moveTo(i[0],i[1]),t.lineTo(f[0],f[1]),t.stroke(),t.lineWidth=1.4}}for(let a=0;a<e.length;a++){const c=e[a],r=zs[a],i=o?Ds[a]:1;if(Cn[a]*i<=.01)continue;const f=Gs[a];if(t.globalAlpha=Cn[a]*s*i,n&&(t.fillStyle=ie(yt(n.dim,n.bright,Math.max(Os[a],.35)),n.cool,f)),t.beginPath(),t.arc(c[0],c[1],r,0,Math.PI*2),t.fill(),$e[a]){const l=o?i*Fn[a]:1;t.globalAlpha=Xt[a]*s*l,n&&(t.fillStyle=ie(yt(n.bright,[255,248,235],.8),n.coolCore,f)),t.beginPath(),t.arc(c[0],c[1],r*.45,0,Math.PI*2),t.fill()}}}function Vi(t,e,n,s,o,a,c,r){const i=e.getContext(\\"2d\\");if(!i)return;const f=window.devicePixelRatio||1,l=t.size;if(t.glow||(t.glow=Rs(null,e.width,e.height),gi(i,t.glow,f,As(1,l,f))),t.lastRead===0||s-t.lastRead>400){const y=getComputedStyle(e);t.accent=(y.getPropertyValue(\\"--wire-accent\\")||y.getPropertyValue(\\"--accent\\")||t.accent).trim(),t.dim=(y.getPropertyValue(\\"--wire-dim\\")||y.getPropertyValue(\\"--fg-3\\")||t.dim).trim(),t.hot=(y.getPropertyValue(\\"--wire-hot\\")||t.hot).trim(),t.bg=(y.getPropertyValue(\\"--bg-0\\")||t.bg).trim(),t.boost=Number.parseFloat(y.getPropertyValue(\\"--wire-boost\\"))||1,t.haloBoost=Number.parseFloat(y.getPropertyValue(\\"--halo-boost\\"))||1,t.accRgb=Ge(t.accent),t.dimRgb=Ge(t.dim),t.hotRgb=Ge(t.hot),t.bgRgb=Ge(t.bg||\\"#05070d\\"),t.lastRead=s}const p=Math.min((n-t.last)/1e3,.05);t.last=n;const h=Math.min(Math.max(0,s-t.lastReal)/1e3,.05);t.lastReal=s;const m=n/1e3,g=o.state,d=o.emoteT,M=null,w=Es(g)?Ti(g,d):null,b=0,k=0,x=1,I=En[g]??En.idle,A=ae(),O=o.crystalActive&&g===\\"working\\"?1:0;t.crystal=A?O:t.crystal+(O-t.crystal)*Math.min(p*3,1),o.crystalActive!==t.crystalRaw&&(t.crystalRaw=o.crystalActive,o.crystalActive?t.crystalAt=n:t.answerAt=n);const S=t.crystal,E=t.cur;for(const y of Object.keys(E)){const Y=I[y]+((Bi[y]??I[y])-I[y])*S;E[y]+=(Y-E[y])*Math.min(p*4,1)}t.heat+=(0-t.heat)*Math.min(p*3,1);const $=A?Ya():t.cinch.frame(n),gt=0;t.cinchGate=A?gt:t.cinchGate+(gt-t.cinchGate)*Math.min(p*3,1);const z=$?$.k*t.cinchGate:0,D=bn(z),rt=P(z),Mt=$?$.lift*t.cinchGate:0,st=$&&!A?Xa($):{motes:[],arrival:0},T=A?0:t.flickerBoost*Qe(n-t.flickerAt),B=T*Xe.glowSpill;Va(t.calm,g===\\"listening\\",p);const u=1;t.a+=(E.sa*D.spin*u+0+0)*p,t.b+=(E.sb*D.spin*u+0)*p,t.meteorFollow=0,w?.gaze?t.gaze.look(w.gaze.x,w.gaze.y):t.gaze.free(),t.pointer.configure(r.options);const v=t.pointer.update(h),_=r.enabled&&zi(g,M,r.priority,w)?v.weight:0,q=ei(n-t.sendoffAt,t.sendoffStrength);q.look>_?t.gaze.attract(t.sendoffDir.dx*.9,t.sendoffDir.dy*.8,q.look):t.gaze.attract(v.x,v.y,_);const mt=r.options.trackHz??$n.trackHz;t.gaze.setResponse(Ie+(mt-Ie)*Math.max(_,q.look)),t.eye=t.gaze.update(h),t.lid=Math.max(E.lidBase,t.blink.update(h,w?.suppressBlink??!1)),w&&(t.lid=Math.max(t.lid,w.lid)),t.lid=Math.max(t.lid,D.lid),$?.phase===\\"out\\"&&(t.lid=Math.max(t.lid,pt($.u,.1,.65)*t.cinchGate)),t.wink=0,t.happy=Math.max(w?.happy??0,0);const L=l/2,{accRgb:Wt,dimRgb:zn,hotRgb:Et,bgRgb:ct,boost:bt}=t,dt=(ct[0]+ct[1]+ct[2])/3>128,Qt=t.heat,{wire:At,core:Tt}=hi(Qt,S),{cool:Ft,coolCore:_t}=li(Wt),jt=yt(Wt,Et,At),he=yt(zn,[Et[0]*.55,Et[1]*.5,Et[2]*.45],At),fe=ie(yt(Wt,Et,At),Ft,S),ue=yt(yt(Wt,Et,At),Ft,S),de=(1+E.breath*Math.sin(n/650)+0*E.breath*1.6)*(1+.035*q.exhale),Zt=l*.27*de*E.scale*1,ot=Zt*D.scale,Jt=0,Ye=0;let pe=0,Pe=0,U=0,J=1,Ot=1;w&&(pe=w.rot,Pe=w.tx*l,U=w.ty*l,J=w.sx,Ot=w.sy);const ge=Math.cos(pe),lt=Math.sin(pe),Rt=(y,Y)=>{const W=(y-L)*J,F=(Y-L)*Ot;return[L+Pe+W*ge-F*lt,L+U+W*lt+F*ge]};i.setTransform(f,0,0,f,0,0),i.clearRect(0,0,l,l);const te=mi(n-t.noticeAt),Bn=si(n-t.receiveAt),Ln=x*1*(1-.7*k)*(1+3*b)*(t.haloBoost*E.glow*1*(.1+Qt*.16+E.breath*.6*(.5+.5*Math.sin(n/650)))+te.strength*.3+q.glow*.22+Bn.glow*.2+(w?.glow??0)*.18+rt*.08*(.4+.6*st.arrival)+Mt*.3+B*.5+Be(t.calm,0)*.25*E.flat),Me=i.createRadialGradient(L,L,0,L,L,l/2);Me.addColorStop(0,Ns(fe,Ln)),Me.addColorStop(1,Ns(fe,0)),i.fillStyle=Me,i.fillRect(0,0,l,l);const qs=Ye+0+(w?.spin??0),Ys=Math.cos(t.a+qs),Ks=Math.sin(t.a+qs),Us=Math.cos(t.b+(w?.pitch??0)),Xs=Math.sin(t.b+(w?.pitch??0)),Gn=E.jitter*Math.sin(d*Math.PI)*.09,xt=Dt.map(([y=0,Y=0,W=0,F=0],at)=>{const ht=y*Ys-F*Ks,zt=y*Ks+F*Ys,X=Y*Us-W*Xs,St=Y*Xs+W*Us,tt=2.6/(2.6-zt*.55),Vt=ht*tt,Ue=X*tt,Vn=3.4/(3.4-St*tt*.5);let so=L+Vt*Vn*ot*.5,oo=L+Ue*Vn*ot*.5;return Gn>.001&&(so+=ee(m*14+at*3.1)*Gn*ot,oo+=ee(m*13+at*5.7)*Gn*ot),[so,oo,(tt+Vn)/2,zt]}),nt=E.flat*E.flat*(3-2*E.flat);if(nt>.001){const y=l*.4*de;for(let Y=0;Y<16;Y++){const W=re[Y],F=xt[Y];if(W.ri===2){F[0]+=(L-F[0])*nt,F[1]+=(L-F[1])*nt;continue}const at=Ga[W.ri]+W.k/W.n*Math.PI*2-Math.PI/2;F[0]+=(L+Math.cos(at)*Fs[W.ri]*y-F[0])*nt,F[1]+=(L+Math.sin(at)*Fs[W.ri]*y-F[1])*nt}}xa(Jt,Gi,xt,L,ot,m,Nn),ce.scale.fill(1),ce.fade.fill(1),ce.white.fill(0);const Qs=0;Wi.fill(0);const Zs=[];if(ci(S,Se,xt,L,ot,m,js),pe!==0||Pe!==0||U!==0||J!==1||Ot!==1)for(const y of xt){const[Y,W]=Rt(y[0],y[1]);y[0]=Y,y[1]=W}const Ae=At,Zi=1-P(S*1.6);for(let y=0;y<wt.length;y++){const[Y,W]=wt[y],F=xt[Y],at=xt[W],ht=(F[2]+at[2])/2-.9,zt=(1-Math.min(Nn[Y]??0,Nn[W]??0)*.97)*x;let X=Math.max(.3,Math.min(.9,.35+ht*.5))*bt;if(E.shimmer>0&&(X*=1-E.shimmer*.3*(.5+.5*Math.sin(n/240+y*2.7))),_s[y])X+=(Math.min(1,.85*bt)-X)*nt;else if(X*=1-nt,X*zt<.02){De[y]=1;continue}if(X*=Zi,F[3]>0&&at[3]>0&&(X*=D.outer),X*=(1+.5*Mt)*(1+.5*Qs),X<.02){De[y]=1;continue}De[y]=0;const St=Math.max(Math.max(0,Math.min(1,.5+(F[3]+at[3])*.35)),nt*.9),tt=T>0?T*Ze(y,n):0;if(je[y]=Math.max(St,Math.min(1,tt*.8),Qs,.6*b),We[y]=Math.min(1,X*(.85+.15*St)*(1+.85*tt))*zt,Tn[y]=(Ae>.02||tt>.08)&&St>.5?1:0,Ve[y]=Math.min(1,X)*Math.max(Ae,tt*1.1)*.85*zt,_s[y]&&nt>.01){const Vt=Be(t.calm,re[Y].ri)*nt;Vt>.01&&(je[y]=Math.min(1,je[y]+Vt),We[y]=Math.min(1,We[y]*(1+.6*Vt)),dt||(Tn[y]=1,Ve[y]=Math.max(Ve[y],Math.min(1,.75*Vt))))}Bs[y]=S,Ls[y]=1/(1+.85*tt),Ws[y]=tt>0?Ae/Math.max(Ae,tt*1.1):1}for(let y=0;y<xt.length;y++){const Y=xt[y],W=re[y],F=y===Se.apexes[0]||y===Se.apexes[1],at=!F&&W.ri===2,ht=(W.ri===2?1-nt:1)*(at?1-S:1),zt=1+E.pulse*.6*Math.max(0,Math.sin(n/300+y*.8)),X=Math.max(Math.max(0,Math.min(1,.5+Y[3]*.6)),nt);Os[y]=X,zs[y]=(2.1+.7*X)*zt*(l/280)*ce.scale[y],Cn[y]=Math.min(1,Math.max(.65,Math.min(1,.6+(Y[2]-.9)*.5))*bt)*ht*ce.fade[y]*x*(1+.4*Mt);const St=(Tt>.02||T>.2)&&X>.4&&ht>.5,tt=F?S:0;$e[y]=St||tt>.02?1:0,Xt[y]=Math.max(St?Math.max(Tt,T*.5)*ht:0,tt*ht);const Vt=Xt[y];if(T>0&&Vt>0){const Re=Tt>.02&&X>.4&&ht>.5?Tt*ht:0;Fn[y]=Math.min(1,Math.max(Re,tt*ht)/Vt)}else Fn[y]=1;const Ue=ce.white[y];if(Ue>.02&&($e[y]=1,Xt[y]=Math.max(Xt[y],Ue*ht*x)),W.ri<2&&nt>.01&&!dt){const Re=Be(t.calm,W.ri)*nt;Re>.01&&($e[y]=1,Xt[y]=Math.max(Xt[y],Math.min(1,.85*Re)))}Gs[y]=S,Ds[y]=F?1-S+S*K.apexGlow:1-S}di({ctx:i,k:S,layout:Se,edges:Di,pts:xt,depth:js,ageSec:A?3:(n-t.crystalAt)/1e3,sinceAnswerMs:o.crystalActive?Number.POSITIVE_INFINITY:n-t.answerAt,colors:{dim:he,cool:Ft,coolCore:_t,boost:bt}});const Ke=$?{ctx:i,frame:$,k:z,gate:t.cinchGate,c:L,R0:Zt,size:l,pts:xt,still:A,colors:{dim:he,bright:jt,boost:bt}}:null;Ke&&Qa(Ke,st.arrival);const Dn=Math.min(1.6,(Math.max(Ae,S*.55)+B)*t.haloBoost);Dn>.02&&(t.glow=Rs(t.glow,e.width,e.height),Is(i,t.glow,{dpr:f,blurPx:As(Dn,l,f),tint:ie(yt(Et,[255,236,200],.3),_t,S*.7),alpha:Math.min(1,.9*Dn)},y=>Vs(y,xt,null,1/Pn))),Vs(i,xt,{dim:he,bright:jt,cool:Ft,coolCore:_t},1),i.globalAlpha=1,nt>.01&&$a(i,t.calm,[vt[0],vt[1]],xt,nt,dt?Wt:Ft,dt?Wt:_t,l/280),Zs.length>0&&fa(i,Zs,{wire:jt,bg:ct,boost:bt}),Ke&&Za(Ke,st.motes),te.strength>.005&&(i.strokeStyle=Gt(ue,.6*te.strength),i.lineWidth=1.4*(l/280),i.beginPath(),i.arc(L,L,Math.min(l*.48,ot*(1.1+.65*te.spread)),0,R),i.stroke());const Wn=yt(yt(Wt,Et,Tt),Ft,.4*S),jn=yt(Wn,[255,246,230],Math.min(.95,.45+B*.3)),Js=1,Ji=(1-Jt*.18)*E.eyeScale*1*1,to=t.eye.x*ot*.1,eo=t.eye.y*ot*.08,tr=Math.sin(t.a)*ot*.05*(1-nt),er=Math.sin(t.b*.8)*ot*.04*(1-nt),no=[];for(const y of[-1,1]){const Y=Rt(L+(y*ot*.34+to+tr)*Js,L+(-ot*.1+eo+er)*Js);no.push({side:y,...Sa(Jt,y,Y),alpha:1,z:0})}const nr=y=>{const W=(1-Math.max(t.lid,y.side===1?t.wink:0))*E.eyeScale,F=ot*.085*Ji*y.depthMul,at=y.alpha*x,ht=i.createRadialGradient(y.x,y.y,0,y.x,y.y,F*3.2);if(ht.addColorStop(0,Gt(ct,.75)),ht.addColorStop(1,Gt(ct,0)),i.fillStyle=ht,i.beginPath(),i.arc(y.x,y.y,F*3.2,0,R),i.fill(),i.lineCap=\\"round\\",t.happy>.5)i.strokeStyle=Gt(jn,.95*at),i.lineWidth=Math.max(1.4,F*.5),i.beginPath(),i.arc(y.x,y.y+F*.7,F*1.15,Math.PI*1.15,Math.PI*1.85),i.stroke();else if(W<.12)i.strokeStyle=Gt(jn,.8*at),i.lineWidth=Math.max(1.2,F*.4),i.beginPath(),i.moveTo(y.x-F,y.y),i.lineTo(y.x+F,y.y),i.stroke();else{const zt=F*1.35*Math.max(.1,W),X=F*(2.1+B*.5),St=i.createRadialGradient(y.x,y.y,0,y.x,y.y,X);St.addColorStop(0,Gt(jn,.95*at)),St.addColorStop(.45,Gt(Wn,.5*at)),St.addColorStop(1,Gt(Wn,0)),i.fillStyle=St,i.beginPath(),i.arc(y.x,y.y,X,0,R),i.fill();const tt=r.pupilShift*(1-Jt);i.fillStyle=Gt([255,248,235],.95*at),i.beginPath(),i.ellipse(y.x+to*tt,y.y+eo*tt,F*.62,zt*.62,0,0,R),i.fill()}};for(const y of no)nr(y);i.globalAlpha=1,w&&Es(g)&&Ci({ctx:i})}function $s(t,e){const n=Math.round(e*(window.devicePixelRatio||1));return t.width===n&&t.height===n?!1:(t.width=n,t.height=n,!0)}const le={sendoffFirstmate:.56,sendoffOrbit:.37,sendoffGlyph:.11,crewmateGlyph:.8,sendoffDelayMs:500,workingSpin:1.5},$i=Oi();function Hi(t){return{state:\\"idle\\",busy:!1,phase:t,emoteT:0,variant:null,clip:\\"none\\",blendT:1,crystalActive:!1,folding:!1}}function _n(t,e){const n=t.trim();if(n[0]===\\"#\\"&&n.length>=7){const o=Number.parseInt(n.slice(1,7),16);return[o>>16&255,o>>8&255,o&255]}const s=n.match(/[\\\\d.]+/g);return s&&s.length>=3?[Number(s[0]),Number(s[1]),Number(s[2])]:e}function He(t,e){const n=getComputedStyle(t);return{accent:_n(n.getPropertyValue(\\"--wire-accent\\")||n.getPropertyValue(\\"--accent\\"),e?.accent??[127,220,255]),hot:_n(n.getPropertyValue(\\"--wire-hot\\")||n.getPropertyValue(\\"--hot\\"),e?.hot??[255,162,87]),quiet:_n(n.getPropertyValue(\\"--fg-3\\"),e?.quiet??[148,156,168]),boost:Number.parseFloat(n.getPropertyValue(\\"--wire-boost\\"))||1}}function ke(t,e){const n=document.createElement(\\"canvas\\");return n.setAttribute(\\"aria-hidden\\",\\"true\\"),n.style.zIndex=String(e),n.style.width=\\"0px\\",n.style.height=\\"0px\\",t.append(n),n}function qe(t,e){const n=`${e}px`;return t.style.width!==n&&(t.style.width=n,t.style.height=n),$s(t,e)}function On(t,e){const n=t.getContext(\\"2d\\");if(!n)return null;const s=window.devicePixelRatio||1;return n.setTransform(s,0,0,s,0,0),n.clearRect(0,0,e,e),n}class Hs{constructor(e){this.canvas=e}canvas;sim=null;since=performance.now();restyle(){this.sim&&(this.sim.lastRead=0)}sendoff(e,n,s,o){if(!this.sim)return;const a=Math.hypot(n,s)||1;this.sim.sendoffAt=e,this.sim.sendoffDir={dx:n/a,dy:s/a},this.sim.sendoffStrength=o}draw(e,n){const s=qe(this.canvas,e);if(!this.sim||this.sim.size!==e||s){const o=this.sim;this.sim=ji(e,this.canvas,0,0),$s(this.canvas,e),o&&(this.sim.sendoffAt=o.sendoffAt,this.sim.sendoffDir=o.sendoffDir,this.sim.sendoffStrength=o.sendoffStrength)}Vi(this.sim,this.canvas,n,n,Hi(n-this.since),0,0,$i)}}function qi(t){const e=new Hs(ke(t,0));return{host:t,draw:n=>e.draw(t.clientWidth,n),restyle:()=>e.restyle()}}function Yi(t){const e=ke(t,0),n=Math.random()*1e3;let s=Math.random()*Math.PI*2,o=Number.NaN,a=null;return{host:t,draw(c,r){const i=t.clientWidth,f=i*le.crewmateGlyph,l=Math.ceil(i*2);qe(e,l);const p=On(e,l);p&&(a??=He(t),!r&&Number.isFinite(o)&&(s+=le.workingSpin*Math.min((c-o)/1e3,.05)),o=c,as(p,Ki(0,0,f,s,n),l/2,l/2,a,c))},restyle(){a=He(t,a??void 0)}}}function Ki(t,e,n,s,o){return{id:\\"crewmate\\",status:\\"working\\",phase:\\"orbiting\\",leaveMode:null,x:t,y:e,depth:1,size:n,alpha:1,unfold:1,spark:0,trail:[],work:1,spin:s,nudge:0,flash:0,flicker:0,seed:o}}function Ui(t,e){const n=ke(t,0),s=new Hs(ke(t,1)),o=ke(t,2),a=performance.now(),c=new La(a,{...Mn,radius:ut.startRadiusPx},Math.random,\\"adaptive\\");c.spawn(\\"crewmate\\",\\"working\\",e?a:a+le.sendoffDelayMs,e);let r=null;return{host:t,draw(i,f){const l=t.clientWidth,p=c.update(i,f);for(const M of c.takeCues())M.kind===\\"sendoff\\"&&s.sendoff(i,M.dx,M.dy,M.strength);s.draw(Math.round(l*le.sendoffFirstmate),i),qe(n,l),qe(o,l);const h=On(n,l),m=On(o,l);if(!h||!m)return;r??=He(t);const g=l*le.sendoffOrbit/ut.startRadiusPx,d=l*le.sendoffGlyph/us;for(const M of p.crew){const w=M.depth>=.5||M.spark>.7?m:h,{streak:b,...k}=M;as(w,{...k,x:M.x*g,y:M.y*g,size:M.size*d,trail:M.trail.map(x=>({x:x.x*g,y:x.y*g}))},l/2,l/2,r,i)}},restyle(){s.restyle(),r=He(t,r??void 0)}}}function Xi(t){return t.offsetParent!==null&&getComputedStyle(t).visibility!==\\"hidden\\"}function Qi(t=document){const e=[...t.querySelectorAll(\\"[data-inf-stage]\\")];if(!e.length)return;for(const l of t.querySelectorAll(\\"[data-inf-stage-still]\\"))l.style.display=\\"none\\";const n=ae(),s=[];for(const l of e){l.hidden=!1;const p=l.dataset.infStage;p===\\"firstmate\\"?s.push(qi(l)):p===\\"crewmate\\"?s.push(Yi(l)):p===\\"sendoff\\"&&s.push(Ui(l,n))}const o=new Set(s.map(l=>l.host));let a=0;const c=()=>{if(a=0,ae())return;const l=performance.now();for(const p of s)o.has(p.host)&&Xi(p.host)&&p.draw(l,!1);o.size&&(a=requestAnimationFrame(c))},r=()=>{if(ae()){cancelAnimationFrame(a),a=0;const l=performance.now();for(const p of s)p.draw(l,!0)}else!a&&o.size&&(a=requestAnimationFrame(c))};if(typeof IntersectionObserver==\\"function\\"){const l=new IntersectionObserver(p=>{for(const h of p){const m=h.target;h.isIntersecting?o.add(m):o.delete(m)}r()});for(const p of s)l.observe(p.host)}typeof ResizeObserver==\\"function\\"&&new ResizeObserver(()=>{ae()&&r()}).observe(t.body);const i=()=>{for(const l of s)l.restyle();ae()&&r()};window.inf?.onTheme?.(i),window.matchMedia?.(\\"(prefers-reduced-motion: reduce)\\").addEventListener?.(\\"change\\",r),r()}Qi()})();"}');
+  const stage = /* @__PURE__ */ JSON.parse('{"style":"[data-inf-stage]{position:relative;pointer-events:none}[data-inf-stage] canvas{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:block}","script":"(function(){\\"use strict\\";const ye={ring:.8,arcDeg:110,line:1.2,alpha:.6,turnRadPerS:.5},R=Math.PI*2,P=t=>Math.max(0,Math.min(1,t)),X=t=>t*t*(3-2*t),go=t=>1-(1-t)*(1-t);function mt(t,e,n){const s=(t-e)/n;return s<=0||s>=1?0:Math.sin(s*Math.PI)}function It(t,e,n,s,o){return P((t-e)/n)*(1-P((t-s)/o))}function ae(t){return Math.sin(t*1.7)*.5+Math.sin(t*2.9+1.3)*.3+Math.sin(t*4.7+4.1)*.2}class vt{constructor(e=0,n=3,s=.8){this.freq=n,this.zeta=s,this.x=e}freq;zeta;x;v=0;step(e,n){const s=R*this.freq,o=Math.max(1,Math.ceil(n*s/.5)),a=n/o;for(let i=0;i<o;i++)this.v+=(-2*this.zeta*s*this.v-s*s*(this.x-e))*a,this.x+=this.v*a;return this.x}}class mo{next=1.5+Math.random()*3;t=-1;again=!1;update(e,n){if(this.t<0)return n||(this.next-=e,this.next<=0&&(this.t=0,this.again=Math.random()<.22)),0;this.t+=e;const s=.16;return this.t>=s?this.again?(this.again=!1,this.t=0,0):(this.t=-1,this.next=2.4+Math.random()*4.2,0):Math.sin(this.t/s*Math.PI)}}const Ce=2.2;class Mo{sx=new vt(0,Ce,.9);sy=new vt(0,Ce,.9);tx=0;ty=0;next=1+Math.random()*2;hold=null;pull=null;update(e){let n,s;if(this.hold)n=this.hold.x,s=this.hold.y;else{if(this.next-=e,this.next<=0){this.next=1.2+Math.random()*2.6;const o=Math.random()*R,a=Math.random()*.7;this.tx=Math.cos(o)*a,this.ty=Math.sin(o)*a*.6,Math.random()<.3&&(this.tx=0,this.ty=0)}n=this.tx,s=this.ty}return this.pull&&(n+=(this.pull.x-n)*this.pull.w,s+=(this.pull.y-s)*this.pull.w),this.sx.step(n,e),this.sy.step(s,e),{x:this.sx.x,y:this.sy.x}}look(e,n){this.hold={x:e,y:n}}free(){this.hold=null}attract(e,n,s){const o=P(s);this.pull=o>0?{x:e,y:n,w:o}:null}setResponse(e){this.sx.freq=e,this.sy.freq=e}}const Un={reach:1,gain:1.2,yScale:.85,holdSeconds:2.5,releaseSeconds:1.2,captureSeconds:.25,trackHz:3.2};class yo{px=0;py=0;present=!1;sinceMove=Number.POSITIVE_INFINITY;w=0;tx=0;ty=0;opts;constructor(e={}){this.opts={...Un,...e}}configure(e){this.opts={...this.opts,...e}}move(e,n){this.px=e,this.py=n,this.present=!0,this.sinceMove=0}leave(){this.present=!1}update(e){this.sinceMove+=e;const n=this.opts,s=this.present&&this.sinceMove<n.holdSeconds,o=(s?n.captureSeconds:n.releaseSeconds)/3;this.w+=((s?1:0)-this.w)*(1-Math.exp(-e/Math.max(o,.001))),this.w<.001&&(this.w=0);const a=Math.hypot(this.px,this.py);if(a>1e-6){const i=a/Math.max(n.reach,.001),c=i/Math.sqrt(1+i*i)*n.gain;this.tx=this.px/a*c,this.ty=this.py/a*c*n.yScale}else this.tx=0,this.ty=0;return{x:this.tx,y:this.ty,weight:this.w,phase:s?\\"engaged\\":this.present?\\"resting\\":\\"absent\\"}}}const sn={tokenMin:100,tokenMax:5e5,minBoost:.1,maxBoost:1.4,durationMs:2e3,pulses:4,depth:1,glowSpill:.12};function on(t,e=sn){if(!(t>=0))return 0;const n=t/Math.max(1,e.durationMs);if(n>=1)return 0;const s=n<.07?n/.07*(n/.07)*(3-2*n/.07):1,o=(1-n)**1.7,a=1+e.depth*Math.sin(n*e.pulses*Math.PI*2)*(1-n);return s*o*a}function an(t,e){return .62+.34*Math.sin(e/103+t*2.17)+.12*Math.sin(e/41+t*4.91)}function wo(t,e,n,s){return Math.max(n,on(s-t)*e)}const dt={ringPx:40,tiltDeg:40,speedDegS:26,secondRingPastParts:10,partArcPx:30,ringStepPx:26,secondTiltDropDeg:18,firstNodeRad:-.3,secondNodeRad:1.1,collapse:\\"fold\\",crewGapPx:25,gemSpinRadS:.5};function xo(t){return t.filter(e=>e.state===\\"live\\")}function bo(t){if(t.state===\\"done\\")return 1;if(t.share!==void 0)return t.share;const e=t.parts.filter(n=>n.state===\\"done\\").length;return t.parts.length?e/t.parts.length:0}const Xn=Math.PI*2,Qn=Math.PI/180;function So(t,e=dt.crewGapPx){if(t<=0)return[];const n=e/dt.crewGapPx,s=t>dt.secondRingPastParts?[Math.ceil(t/2),Math.floor(t/2)]:[t],o=[];let a=0;for(const[i,c]of s.entries()){const r=Math.max(dt.ringPx,c*dt.partArcPx/Xn,i>0?a+dt.ringStepPx:0);a=r,o.push({radius:r*n,tilt:Math.max(0,dt.tiltDeg-i*dt.secondTiltDropDeg)*Qn,node:i===0?dt.firstNodeRad:dt.secondNodeRad,count:c})}return o}function Zn(t,e){const n=t.radius*Math.cos(e),s=t.radius*Math.sin(e),o=s*Math.cos(t.tilt),a=Math.cos(t.node),i=Math.sin(t.node);return{x:n*a-o*i,y:n*i+o*a,z:s*Math.sin(t.tilt)}}function ko(t,e,n=dt.crewGapPx,s=0){const o=So(t.length,n),a=new Map,i=s*dt.speedDegS*Qn;let c=0;for(const[r,h]of o.entries())for(let l=0;l<h.count;l++){const d=t[c++];if(!d)continue;const u=Xn*l/h.count+(r===0?i:.5-i),m=Zn(h,u);a.set(d.id,{x:e.x+m.x,y:e.y+m.y,z:m.z,ring:r})}return{places:a,rings:o}}const lt={startRadiusPx:150,capRadiusPx:256,orbitStepPx:46,seatsPerOrbit:24,firstTiltDeg:42,tiltStepDeg:23,firstNode:-.42,nodeStepDeg:46,speedDegPerSec:8,innerFasterShare:.75,phaseStep:.53},re=Math.PI/180;function Jn(t){return{radius:lt.capRadiusPx-t*lt.orbitStepPx,capacity:lt.seatsPerOrbit,inclination:8+((lt.firstTiltDeg-8+t*lt.tiltStepDeg)%74+74)%74,node:lt.firstNode+t*lt.nodeStepDeg*re,speedDegPerSec:lt.speedDegPerSec*(t%2===1?-1:1)*(1+lt.innerFasterShare*t),phase:t*lt.phaseStep}}const j=[Jn(0),Jn(1)];function Po(t,e){const n=t.length+e.length,s=[];let o=0,a=0;for(let i=0;i<n;i++)(a<e.length&&i>=Math.floor((a+.5)*n/e.length)||o>=t.length)&&a<e.length?s.push(e[a++]):s.push(t[o++]);return s}function Ut(t,e){const n=j[t];if(!n)throw new Error(\\"Unknown orbital plane\\");let s=0;if(e.forEach((i,c)=>{i>0&&(s=c)}),t<s)return n.radius;const o=e[t]??0;if(o<=1)return lt.startRadiusPx;const a=lt.startRadiusPx+(n.radius-lt.startRadiusPx)*(o-1)/(n.capacity-1);return Math.min(n.radius,a)}function ts(t,e){const n=j[t];if(!n)throw new Error(\\"Unknown orbital plane\\");return-(e/1e3)*re*n.speedDegPerSec}function es(t,e,n,s=0){const o=j[t];if(!o)throw new Error(\\"Unknown orbital plane\\");const a=n??o.radius,i=o.inclination*re*(1-s),c=a*Math.cos(e),r=a*Math.sin(e)*Math.cos(i);return{x:c*Math.cos(o.node)-r*Math.sin(o.node),y:c*Math.sin(o.node)+r*Math.cos(o.node),z:a*Math.sin(e)*Math.sin(i)}}const E={threshold:48,innerRadiusPx:92,outerRadiusPx:272,sweepTurns:.725,armSteps:240,tiltDeg:40,node:lt.firstNode,armStarts:[.4,.4+Math.PI],speedDegPerSec:8,minGlyphShare:.44,roomGlyphs:.9,glideInMs:1500,shimmer:.25,glideOutMs:600,dust:{motes:520,seed:7,spreadRad:.1,spreadPx:9,spreadGrowPx:18,innerCutPx:70}};function rn(t){return t>E.threshold}const ns=(()=>{const t=E.sweepTurns*2*Math.PI,e=E.outerRadiusPx-E.innerRadiusPx,n=[0];for(let o=1;o<=E.armSteps;o++){const a=E.innerRadiusPx+e*(o-.5)/E.armSteps;n.push((n[o-1]??0)+Math.hypot(e/E.armSteps,a*t/E.armSteps))}const s=n[E.armSteps]??0;return{length:s,turnAt(o){const a=Math.max(0,Math.min(1,o))*s;let i=0,c=E.armSteps;for(;c-i>1;){const h=i+c>>1;(n[h]??0)<a?i=h:c=h}const r=(n[c]??0)-(n[i]??0)||1;return(i+(a-(n[i]??0))/r)/E.armSteps}}})();function ss(t){return-(t/1e3)*re*E.speedDegPerSec}function os(t,e,n,s=1,o=0){const a=ns.turnAt(e),i=(E.armStarts[t%2]??0)+a*E.sweepTurns*2*Math.PI+n,c=(E.innerRadiusPx+(E.outerRadiusPx-E.innerRadiusPx)*a)*s;return cn(i,c,o)}function cn(t,e,n=0){const s=E.tiltDeg*re*(1-n),o=e*Math.cos(t),a=e*Math.sin(t)*Math.cos(s);return{x:o*Math.cos(E.node)-a*Math.sin(E.node),y:o*Math.sin(E.node)+a*Math.cos(E.node),z:e*Math.sin(t)*Math.sin(s)}}function Ao(t,e,n,s){if(s<=0)return 1;const o=ns.length/Math.max(1,t)*e*Math.cos(E.tiltDeg*re);return 1+(Math.max(E.minGlyphShare,Math.min(1,o/(n*E.roomGlyphs)))-1)*Math.min(1,s)}const Ro=(()=>{let t=E.dust.seed;const e=()=>(t=t*16807%2147483647,(t-1)/2147483646),n=()=>Math.sqrt(-2*Math.log(e()+1e-9))*Math.cos(2*Math.PI*e());return Array.from({length:E.dust.motes},(s,o)=>{const a=e()*1.16-.08;return{arm:o%2,u:a,turn:n()*E.dust.spreadRad,offsetPx:n()*(E.dust.spreadPx+E.dust.spreadGrowPx*Math.abs(a)),sizePx:.5+e(),alpha:.16+e()*.4,twinkle:e()*2*Math.PI,tint:e()}})})(),we=Math.PI/180,ht={clearOfOrbitPx:50,edgePx:240,rays:1.4,sideRay:.62,rayWidth:1.15,glow:.22,light:.82,twinkle:.5,twinkleLight:.18,twinkleLength:.12,twinkleRate:1.3,lift:.25,depth:.62,placeRate:6,blendRate:4.5},as=[-135,45,-45,135],Io=[.4,.82,.3,.74,.46,.88,.28,.7,.42,.84,.34,.78,.4],vo=[0,1.5,-2,1,-1.5,2,-1,.5,-2,1.5,0,-1,2],Eo=12,To=11,rs=16,ln=41;function Co(t,e,n){const s=j[t];if(!s)return 0;const o=e-s.node,a=n*Math.cos(s.inclination*we);return n*a/Math.hypot(a*Math.cos(o),n*Math.sin(o))}function No(t,e){if(t<=0)return{points:[],joins:[]};const n=u=>e.reduce((m,g)=>Math.max(m,Co(g.plane,u,g.radius)),0)+ht.clearOfOrbitPx,s=u=>ht.edgePx/Math.max(Math.abs(Math.cos(u)),Math.abs(Math.sin(u))),o=u=>s(u*we)-n(u*we),a=(u,m)=>{let g=u;const p=Math.round((g-45)/90)*90+45;let M=g*we,w=n(M),x=s(M);for(let b=0;b<14&&(M=g*we,w=n(M),x=s(M),!(x-w>=10));b++)g+=(p-g)*.25;const k=w+m*Math.max(0,x-w);return{x:Math.cos(M)*k,y:Math.sin(M)*k}},i=(u,m,g)=>{let p=u,M=u;for(;p-2>=m&&o(p-2)>=rs;)p-=2;for(;M+2<=g&&o(M+2)>=rs;)M+=2;return[p,M]},c=[],r=[];let h=t;for(const u of as){const m=c[0],g=u===-45&&m?Math.min(u,Math.max(u-ln,m[1]+14)):u-ln,p=u===-135?-44:u+ln,M=i(u,g,p);c.push(M);const w=Math.min(h,Math.floor((M[1]-M[0])/To)+1);r.push(w),h-=w}for(let u=0;h>0;u++,h--)r[u%2]=(r[u%2]??0)+1;const l=[],d=[];return as.forEach((u,m)=>{const[g,p]=c[m]??[u,u],M=r[m]??0;if(M===0)return;const w=Math.min(Eo,(p-g)/Math.max(1,M-1)),x=[];let k=0,b=0;for(let S=0;S<M;S++){const v=u+(b+1)*w<=p+.01,q=u-(k+1)*w>=g-.01;S===0?x.push(0):S%2===1&&v||!q?x.push(++b):x.push(-++k)}const I=Math.min(Math.max(u,g-Math.min(...x)*w),p-Math.max(...x)*w),A=l.length;for(const S of x){const v=((S<0?S-1:S)%13+13)%13;l.push(a(I+S*w+(vo[v]??0)*Math.min(1,w/8),Io[v]??.5))}const O=x.map((S,v)=>v).sort((S,v)=>(x[S]??0)-(x[v]??0));for(let S=1;S<O.length;S++)d.push([A+(O[S-1]??0),A+(O[S]??0)])}),{points:l,joins:d}}function Fo(t,e,n){return n?0:ht.twinkle*Math.sin(e/1e3*ht.twinkleRate+t*11)}const Pt=1/Math.sqrt(3),_o=[[Pt,Pt,Pt],[Pt,-Pt,-Pt],[-Pt,Pt,-Pt],[-Pt,-Pt,Pt]],zo=[[0,1],[0,2],[0,3],[1,2],[1,3],[2,3]],is=(t,e)=>Math.hypot(t[0]-e[0],t[1]-e[1],t[2]-e[2]),cs=([t,e,n])=>{const s=Math.hypot(t,e,n);return[t/s,e/s,n/s]};function ls(t){let e=Number.POSITIVE_INFINITY;for(let s=0;s<t.length;s++)for(let o=s+1;o<t.length;o++)e=Math.min(e,is(t[s],t[o]));const n=[];for(let s=0;s<t.length;s++)for(let o=s+1;o<t.length;o++)is(t[s],t[o])<e*1.01&&n.push([s,o]);return n}const hs=[[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]],hn=(1+Math.sqrt(5))/2,Ne=[-1,1].flatMap(t=>[-1,1].flatMap(e=>[[0,t,e*hn],[t,e*hn,0],[e*hn,0,t]].map(cs))),un=ls(Ne);(()=>{const t=[...un],e=[],n=(s,o)=>e.some(([a,i])=>a===s&&i===o||a===o&&i===s);for(;t.length>0;){let s=0,o=-1;for(const[a,[i,c]]of t.entries()){let r=0;for(let h=0;h<Ne.length;h++)n(i,h)&&n(c,h)&&(r+=3);e.some(([h,l])=>h===i||l===i||h===c||l===c)&&r++,r>o&&(o=r,s=a)}e.push(...t.splice(s,1))}return e})();function Oo(){const t=[...Ne],e=new Map,n=(c,r)=>{const h=`${Math.min(c,r)}:${Math.max(c,r)}`,l=e.get(h);if(l!==void 0)return l;const d=t[c],u=t[r];return t.push(cs([d[0]+u[0],d[1]+u[1],d[2]+u[2]])),e.set(h,t.length-1),t.length-1},s=new Set(un.map(([c,r])=>`${c}:${r}`)),o=(c,r)=>s.has(`${Math.min(c,r)}:${Math.max(c,r)}`),a=new Map,i=(c,r)=>a.set(`${Math.min(c,r)}:${Math.max(c,r)}`,[c,r]);for(let c=0;c<12;c++)for(let r=c+1;r<12;r++)for(let h=r+1;h<12;h++){if(!o(c,r)||!o(r,h)||!o(c,h))continue;const l=n(c,r),d=n(r,h),u=n(h,c);for(const[m,g]of[[c,l],[l,r],[r,d],[d,h],[h,u],[u,c],[l,d],[d,u],[u,l]])i(m,g)}return{v:t,e:[...a.values()],ink:[.62,.62,.66*.8],nodes:12}}const us={v:_o,e:zo,ink:[1,1,1]},Go={low:us,medium:{v:hs,e:ls(hs),ink:[.92,.95,.9]},high:{v:Ne,e:un,ink:[.8,.82,.66]},premium:Oo()};function Do(t){return t?Go[t]:us}const Yt=[255,244,224],Lo=900,fs=.3;function Ot(t,e,n){return[t[0]+(e[0]-t[0])*n,t[1]+(e[1]-t[1])*n,t[2]+(e[2]-t[2])*n]}function K(t,e){return`rgba(${Math.round(t[0])},${Math.round(t[1])},${Math.round(t[2])},${Math.max(0,Math.min(1,e))})`}function fn(t,e,n=0,s=0,o=0){const a=Math.max(0,Math.min(1,e)),i=Math.max(0,Math.min(1,n)),c=Math.max(0,Math.min(1,s)),r=Math.max(0,Math.min(1,o)),h=.55+.45*a,l=h+(ie.strength-h)*i;return{color:Ot(t.accent,t.hot,Math.max(a,i*r)),strength:l+(Gt.wire-l)*c}}const ie={strength:.6,ring:.8,arc:1.1,dashes:12,dashShare:.55},Gt={ring:.9,lo:.25,hi:.85,swell:.06,halo:.12,haloReach:1.3,wire:.55,line:1.2};function Bo(t,e,n,s,o){const a=(e.captain??0)*e.alpha*e.unfold;if(a<=.01)return;const i=e.captainBreath??.5,c=e.size*Gt.haloReach,r=Gt.halo*(.4+.6*i)*a;if(r>.005){const l=t.createRadialGradient(n,s,0,n,s,c);l.addColorStop(0,K(o.accent,r)),l.addColorStop(1,K(o.accent,0)),t.fillStyle=l,t.beginPath(),t.arc(n,s,c,0,R),t.fill()}const h=e.size*Gt.ring*(1+Gt.swell*(i-.5));t.globalAlpha=1,t.lineCap=\\"round\\",t.strokeStyle=K(o.accent,(Gt.lo+(Gt.hi-Gt.lo)*i)*a*o.boost),t.lineWidth=Gt.line,t.beginPath(),t.arc(n,s,h,0,R),t.stroke()}function Wo(t,e,n,s,o){const a=(e.wait??0)*e.alpha*e.unfold;if(a<=.01)return;if(e.batch){const r=ye.arcDeg*Math.PI/360,h=e.batchTurn??0;t.globalAlpha=1,t.lineCap=\\"round\\",t.lineWidth=ye.line,t.strokeStyle=K(o.accent,ye.alpha*a*o.boost);for(const l of[0,Math.PI])t.beginPath(),t.arc(n,s,e.size*ye.ring,l-r+h,l+r+h),t.stroke();return}const i=e.size*ie.ring,c=R*i/ie.dashes;t.lineCap=\\"butt\\",t.globalAlpha=1,t.strokeStyle=K(o.accent,(e.waitArc===void 0?.6:.3)*a*o.boost),t.lineWidth=1,t.setLineDash([c*ie.dashShare,c*(1-ie.dashShare)]),t.beginPath(),t.arc(n,s,i,0,R),t.stroke(),t.setLineDash([]),e.waitArc!==void 0&&(t.lineCap=\\"round\\",t.strokeStyle=K(Ot(o.accent,Yt,.2),.9*a),t.lineWidth=1.4,t.beginPath(),t.arc(n,s,i,e.waitArc,e.waitArc+ie.arc),t.stroke())}function jo(t,e){return Ot(fn(e,t.work,t.wait,t.captain,t.job).color,Yt,ht.lift)}function Vo(t,e,n,s,o){const a=(e.star??0)*e.alpha*e.unfold;if(a<=.01)return;const i=e.twinkle??0,c=jo(e,o),r=a*(ht.light+ht.twinkleLight*i)*o.boost,h=e.size,l=ht.rays*h*(1+ht.twinkleLength*i);t.globalAlpha=1;const d=t.createRadialGradient(n,s,0,n,s,h);d.addColorStop(0,K(c,ht.glow*r)),d.addColorStop(1,K(c,0)),t.fillStyle=d,t.beginPath(),t.arc(n,s,h,0,R),t.fill();const u=ht.rayWidth;for(const[m,g,p]of[[0,-1,1],[0,1,1],[-1,0,ht.sideRay],[1,0,ht.sideRay]]){const M=n+m*l*p,w=s+g*l*p,x=t.createLinearGradient(n,s,M,w);x.addColorStop(0,K(c,r)),x.addColorStop(.4,K(c,r*.5)),x.addColorStop(1,K(c,0)),t.fillStyle=x,t.beginPath(),t.moveTo(n-g*u,s+m*u),t.lineTo(M,w),t.lineTo(n+g*u,s-m*u),t.closePath(),t.fill()}}function $o(t){return Ot(t.accent,Yt,.4)}function Ho(t,e,n,s,o,a){const i=Ot(fn(a,n.work,n.wait,n.captain,n.job).color,Yt,.25),c=e.length-1;t.lineCap=\\"round\\";for(let r=0;r<c;r++){const h=e[r],l=e[r+1];if(!h||!l)continue;const d=1-r/c;t.strokeStyle=K(i,.42*d*d*n.alpha*n.unfold*a.boost),t.lineWidth=Math.max(.6,n.size*.2*d),t.beginPath(),t.moveTo(s+h.x,o+h.y),t.lineTo(s+l.x,o+l.y),t.stroke()}}function ds(t,e,n,s,o,a){const i=e.nudge>.001?e.nudge*3:0,c=n+e.x+(i?ae(a/1e3*14+e.seed)*i:0),r=s+e.y+(i?ae(a/1e3*13+e.seed*1.7)*i:0),h=e.size,l=h*.4,d=$o(o);if(e.streak&&e.unfold>.01&&Ho(t,e.streak,e,n,s,o),e.spark>.01){for(let V=0;V<e.trail.length;V++){const B=e.trail[V];B&&(t.fillStyle=K(d,(.55-V*.15)*e.spark*e.alpha),t.beginPath(),t.arc(n+B.x,s+B.y,(2.2-V*.4)*(h/30),0,R),t.fill())}const C=2.8*e.spark*(h/30)+.6,L=t.createRadialGradient(c,r,0,c,r,C*4);L.addColorStop(0,K(o.accent,.35*e.spark*e.alpha)),L.addColorStop(1,K(o.accent,0)),t.fillStyle=L,t.beginPath(),t.arc(c,r,C*4,0,R),t.fill(),t.fillStyle=K(d,.95*e.spark*e.alpha),t.beginPath(),t.arc(c,r,C,0,R),t.fill()}if(e.unfold<=.01)return;Vo(t,e,c,r,o),Bo(t,e,c,r,o),Wo(t,e,c,r,o);const u=e.work,m=e.flicker,g=fn(o,u,e.wait,e.captain,e.job),p=m*sn.glowSpill,M=(.14*u+.5*p)*e.alpha*e.unfold,w=h*(.95+.2*p);if(M>.005){const C=t.createRadialGradient(c,r,0,c,r,w);C.addColorStop(0,K(g.color,M)),C.addColorStop(1,K(g.color,0)),t.fillStyle=C,t.beginPath(),t.arc(c,r,w,0,R),t.fill()}const x=Ot(g.color,Yt,Math.min(1,e.flash*.5+p*.4)),k=Math.cos(e.spin),b=Math.sin(e.spin),I=Math.cos(e.spin*.6),A=Math.sin(e.spin*.6),O=e.unfold,S=Do(e.tier),[v,q,xt]=S.ink,G=S.v.map(([C,L,V])=>{const B=C*k-V*b,f=C*b+V*k,T=L*I-f*A,z=3/(3-(L*A+f*I));return[c+B*z*l*O,r+T*z*l*O,z]}),D=g.strength*e.alpha*o.boost,pt=Math.max(1,Math.min(1.6,1.4*(h/30)))*q;t.lineWidth=pt,t.lineCap=\\"round\\",t.strokeStyle=K(x,1);const gt=Math.floor(e.seed*8);for(let C=0;C<S.e.length;C++){const[L,V]=S.e[C],B=G[L],f=G[V];if(!B||!f)continue;let T=Math.max(.35,Math.min(.9,.4+((B[2]+f[2])/2-.85)*.9))*D*v;if(m>0){const et=m*an(C+gt,a);t.strokeStyle=K(Ot(x,Yt,Math.min(1,et*.7)),1),T*=1+.9*et}t.globalAlpha=Math.min(1,T),t.beginPath(),t.moveTo(B[0],B[1]),t.lineTo(f[0],f[1]),t.stroke()}if(u>.05&&O>.9){const C=a/Lo+e.seed,L=C-Math.floor(C);if(L<fs){const V=Math.sin(L/fs*Math.PI)*u*e.alpha,B=S.e[Math.floor(C)%S.e.length],f=B?G[B[0]]:void 0,T=B?G[B[1]]:void 0;f&&T&&(t.globalAlpha=V,t.strokeStyle=K(Ot(g.color,Yt,.75),1),t.lineWidth=pt*.6,t.beginPath(),t.moveTo(f[0],f[1]),t.lineTo(T[0],T[1]),t.stroke(),t.lineWidth=pt)}}t.fillStyle=K(x,1);const st=S.nodes??G.length;for(let C=0;C<st;C++){const L=G[C];if(!L)continue;let V=1+.5*u*Math.max(0,Math.sin(a/300+C*1.3+e.seed)),B=Math.max(.5,Math.min(1,.5+(L[2]-.85)*.8))*D*v;if(m>0){const f=m*an(C+gt+20,a);t.fillStyle=K(Ot(x,Yt,Math.min(1,f*.6)),1),V+=.15*m,B*=1+.45*f}t.globalAlpha=Math.min(1,B),t.beginPath(),t.arc(L[0],L[1],1.2*(h/28)*V*(.4+.6*O)*xt,0,R),t.fill()}t.globalAlpha=1}const dn={durationMs:6e3,warpSpeed:1},Xt={inAt:.03,inFor:.17,outAt:.8,outFor:.16,jumpAt:.14,exitAt:.78},Yo={tunnel:9,sphere:5,corkscrew:4},qo=t=>It(t,Xt.inAt,Xt.inFor,Xt.outAt,Xt.outFor);function Ko(t){const e=X(P((t-Xt.inAt)/.11))*.16,n=X(P((t-Xt.jumpAt)/.07));return(e+.84*n)*(1-X(P((t-Xt.exitAt)/.09)))}const ps=1.15,Fe=600;(()=>{const t=new Float64Array(Fe+1),e=dn.durationMs/1e3;let n=0;for(let s=1;s<=Fe;s++)n+=Ko((s-.5)/Fe)*ps*dn.warpSpeed*e/Fe,t[s]=n;return t})();const Uo=(t,e)=>1+Yo[t]*ps*dn.warpSpeed*e;function Xo(t,e){const n=qo(t);return e*1.12*X(P(n*1.4))*(1+.22*mt(t,.45,.13))}const Qo=(t,e)=>Math.sqrt((e*1.3)**2+.72*t*t),Zo=.3;function Jo(t,e,n){const o=-(64+Math.min(35,253/Math.max(e,1))*t),a=Qo(o,n.coreR)*.62,i=n.tv*2.2+n.t*.8-t*Math.min(.78,9/Math.max(e,1));return{x:o+Zo*a*Math.sin(i),y:-a*Math.cos(i),z:Math.sin(i)}}const ta=(t,e)=>[ae(t*14+e*3.1),ae(t*13+e*5.7)],_e={radiusPx:64,degPerSec:24,maxCompanions:3};function ea(t,e){const n=j[t];if(!n)throw new Error(\\"Unknown orbital plane\\");const s=n.inclination*Math.PI/180,o=Math.cos(n.node),a=Math.sin(n.node),i=[o*Math.cos(e)-a*Math.cos(s)*Math.sin(e),a*Math.cos(e)+o*Math.cos(s)*Math.sin(e),Math.sin(s)*Math.sin(e)],c=[a*Math.sin(s),-o*Math.sin(s),Math.cos(s)];return{radial:i,normal:c}}function na(t,e,n,s=_e.radiusPx){const{radial:o,normal:a}=ea(t,e);return[s*(o[0]*Math.cos(n)+a[0]*Math.sin(n)),s*(o[1]*Math.cos(n)+a[1]*Math.sin(n)),s*(o[2]*Math.cos(n)+a[2]*Math.sin(n))]}function sa(t,e,n,s){const o=s?0:n/1e3*(Math.PI/180)*_e.degPerSec;return 1.2+t/Math.max(1,e)*Math.PI*2+o}function oa(t,e,n){const s=new Map(t);for(const[a,i]of e){const c=s.get(i);if(c?.blockerId!==a&&!c?.arrows.includes(a))continue;const r=c.arrows.filter(h=>h!==a);c.mode===\\"tether\\"&&r.length>0?s.set(i,{...c,arrows:r}):s.delete(i)}const o=new Map;for(const[a,i]of e){if(s.has(a)||a===i||!n(a)||!n(i))continue;const c=o.get(i)??[];c.push(a),o.set(i,c)}for(const[a,i]of o){i.sort();const c=[...s.values()].filter(d=>d.mode===\\"satellite\\"&&d.blockerId===a).sort((d,u)=>d.index-u.index),r=c.length+i.length,l=!(s.get(a)?.mode===\\"satellite\\")&&r<=_e.maxCompanions;if(l)for(const[d,u]of c.entries())s.set(u.waiterId,{...u,index:d,count:r});i.forEach((d,u)=>{s.set(d,{waiterId:d,mode:l?\\"satellite\\":\\"tether\\",blockerId:a,index:c.length+u,count:l?r:1,arrows:[a]})})}return s}function aa(t,e){for(const[n,s]of t)e.has(n)?s.arrows.length>0?t.set(n,{...s,mode:\\"tether\\",index:0,count:1}):t.delete(n):s.mode===\\"satellite\\"&&e.has(s.blockerId)&&t.set(n,{...s,mode:\\"tether\\",index:0,count:1})}function ra(t){const{cues:e,seats:n,scenes:s,crew:o,now:a,settled:i}=t,c=new Map,r=new Map,h=new Set(n.keys()),l=new Map,d=[];for(const[u,m]of e){if(m.mode!==\\"satellite\\"||t.blending){c.set(u,{x:0,y:0,z:0,arrows:m.arrows});continue}const g=r.get(m.blockerId)??[];g.push(u),r.set(m.blockerId,g)}for(const[u,m]of r){const g=o.get(u),p=g?s.get(u):void 0;if(g?.phase!==\\"orbiting\\"||!p){for(const x of m)c.set(x,{x:0,y:0,z:0,arrows:[u]});continue}const M=m.flatMap(x=>{const k=e.get(x),b=o.get(x);if(!k||!b||b.phase!==\\"orbiting\\")return[];const I=na(g.plane,g.angle.x,sa(k.index,k.count,a,i),_e.radiusPx*(t.circle?.(g.plane)??1));return[{id:x,x:p.x+I[0],y:p.y+I[1],z:I[2]}]}),w=!m.some(x=>t.fallback.has(x))&&M.length===m.length;if(!w)d.push(...m);else for(const x of m)h.add(x),l.set(x,{blocker:u,origin:{x:p.x,y:p.y,z:p.z}});for(const x of m){const k=M.find(I=>I.id===x),b=s.get(x);c.set(x,w&&k&&b?{x:k.x-b.x,y:k.y-b.y,z:k.z-(b.z??0),arrows:[u]}:{x:0,y:0,z:0,arrows:[u]})}}for(const[u,m]of n){const g=s.get(u);g&&c.set(u,{x:m.x-g.x,y:m.y-g.y,z:m.z-g.z,arrows:e.get(u)?.arrows??[]})}return{wanted:c,offMain:h,circleBases:l,failed:d}}function gs(t,e,n){const s=j[e]?.speedDegPerSec??E.speedDegPerSec;return{key:t,offset:n*E.speedDegPerSec/s}}const ms=t=>(t%R+R)%R;class ia{constructor(e){this.glyph=e}glyph;blend=0;shimmer=0;large=!1;from=0;at=Number.NEGATIVE_INFINITY;along=new Map;first=[];cuts=[];seatCounts=[];tick={now:0,settled:!0,dt:0,time:0,counts:[],mix:1};advance(e,n,s){this.tick=s;const o=!this.large&&!s.settled&&rn(e.length)&&!rn(e.reduce((a,i)=>a+ +(i.phase!==\\"spawning\\"),0));this.step(e.length,o,s.now,s.settled),this.large||this.blend>0?this.seat(n(),s.dt,s.settled):this.first.length&&(this.along.clear(),this.first=[],this.cuts=[],this.seatCounts=[])}blendScene(e,n,s,o,a,i){const c=this.blend*i;if(c<=0)return e;const r=Math.max(0,Math.min(j.length-1,Math.floor(n))),h=Math.min(j.length-1,r+1),l=P(n-r),d=Ut(r,this.tick.counts),u=Ut(h,this.tick.counts),m=d+(u-d)*l||1,g=this.scene(n,this.alongOf(o.key),this.tick.time,o.offset,s/m,a);return{x:e.x+(g.x-e.x)*c,y:e.y+(g.y-e.y)*c,z:e.z+(g.z-e.z)*c,depth:e.depth+(g.depth-e.depth)*c}}rimPoint(e,n,s,o,a){const i=this.blend*o;if(i<=0)return e;const c=Ut(0,this.tick.counts)||1,r=cn(n,E.outerRadiusPx*s/c,a);return{x:e.x+(r.x-e.x)*i,y:e.y+(r.y-e.y)*i,z:e.z+(r.z-e.z)*i,depth:e.depth}}glyphShare(e,n){return Ao(this.seats(e),this.glyph.share,this.glyph.px,n)}circleShare(e){return this.glyphShare(e,this.blend*this.tick.mix)}crewFrame(e,n){return n>0?{galaxy:{blend:n,seats:this.seats(e)}}:{}}frame(e,n,s,o){if(e<=0)return{};const a=o({x:0,y:0,depth:.5}),i=o({x:1,y:0,depth:.5}),c=Math.hypot(i.x-a.x,i.y-a.y)||1;return{galaxy:{blend:e,dust:this.dust(e,this.tick.time,n,s,c,o)}}}step(e,n,s,o){const a=rn(e);if(o){this.large=a,this.from=this.blend=a?1:0,this.at=Number.NEGATIVE_INFINITY,this.shimmer=0;return}if(a!==this.large&&(!a||!n)&&(this.large=a,this.from=this.blend,this.at=s),this.large){const i=P((s-this.at)/E.glideInMs);this.blend=this.from+(1-this.from)*X(i),this.shimmer=this.from<1?E.shimmer*Math.sin(Math.PI*i):0}else this.blend=this.from*(1-X(P((s-this.at)/E.glideOutMs))),this.shimmer=0}seat(e,n,s){this.seatCounts=e.map(o=>o.length),e.forEach((o,a)=>{if(o.length===0){this.first[a]=void 0;return}const c=o.find(h=>h.key===this.first[a])?.slot??this.cuts[a]??j[a]?.phase??0,r=[...o].sort((h,l)=>ms(h.slot-c)-ms(l.slot-c));this.first[a]=r[0]?.key,this.cuts[a]=r[0]?.slot??c,r.forEach((h,l)=>{const d=(l+.5)/r.length,u=this.along.get(h.key);u?s?(u.x=d,u.v=0):u.step(d,n):this.along.set(h.key,new vt(d,.8,1))})})}forget(e){return this.along.delete(e)}alongOf(e){return this.along.get(e)?.x??.5}seats(e){return this.seatCounts[e]??0}scene(e,n,s,o,a,i){const c=ss(s)+o,r=Math.max(0,Math.min(j.length-1,Math.floor(e))),h=Math.min(j.length-1,r+1),l=P(e-r),d=os(r,n,c,a,i),u=l===0?d:os(h,n,c,a,i),m=d.z+(u.z-d.z)*l;return{x:d.x+(u.x-d.x)*l,y:d.y+(u.y-d.y)*l,z:m,depth:.5+m/512}}dust(e,n,s,o,a,i){if(e<.01)return[];const c=E.sweepTurns*R,r=E.outerRadiusPx-E.innerRadiusPx,h=ss(n),l=[];for(const d of Ro){const u=E.innerRadiusPx+r*d.u+d.offsetPx;if(u<E.dust.innerCutPx)continue;const m=(E.armStarts[d.arm]??0)+d.u*c+h+d.turn,g=cn(m,u),p=i({x:g.x,y:g.y,depth:.5+g.z/512}),M=o?1:.75+.25*Math.sin(s/1e3*1.3+d.twinkle);l.push({x:p.x,y:p.y,size:d.sizePx*Math.max(.6,a),alpha:d.alpha*e*M,tint:d.tint})}return l}}const Qt={shower:{durationMs:6500,meteors:50,trail:1,wish:!0},storm:{durationMs:6500,meteors:200,trail:1},fireball:{durationMs:7e3,fragments:30,trail:1},stars:90,crewLight:.6,reachPx:276},W={radiant:[.5,-.62],showerFrom:.15,showerFor:.66,brightAt:.5,brightFor:.16,stormDeg:118,stormFrom:.09,stormFor:.72,landAt:.58,landSpread:.22,landFor:.06,from:[-1.05,-.5],to:[1.05,.22],crossAt:.2,crossFor:.44,flares:[[.36,.5],[.58,.7],[.86,1]]},H=Qt.reachPx,ca=280*.27,Ms=H*1.2,la=t=>t-Math.floor(t),xe=(t,e=1e6)=>Math.round(t*e)/e,Zt=t=>Object.fromEntries(Object.entries(t).map(([e,n])=>[e,typeof n==\\"number\\"?xe(n):n])),F=(t,e)=>xe(la(Math.sin(t*127.1+e*311.7)*43758.5453),1e4),ha=t=>Qt[t].durationMs/1e3,pn=(t,e)=>1-X(P((Math.hypot(t,e)/H-.72)/.28)),ze=[xe(Math.cos(W.stormDeg*Math.PI/180)),xe(Math.sin(W.stormDeg*Math.PI/180))],ua=(()=>{const t=[],e=W.radiant[0]*H,n=W.radiant[1]*H;for(let r=0;r<Qt.shower.meteors;r++){const h=H*Math.sqrt(F(r,51))*.96,l=F(r,52)*R,d=Math.cos(l)*h,u=Math.sin(l)*h,m=Math.hypot(d-e,u-n)||1,g=(d-e)/m,p=(u-n)/m,M=18.7+m*(.5+.45*F(r,53)),w=F(r,55)**2.2;t.push({x0:d-g*M/2,y0:u-p*M/2,ux:g,uy:p,L:M,t0:r===0?.085:r===1?.885:W.showerFrom+W.showerFor*((F(r,56)+F(r,57))/2)**.9,life:.45+.5*F(r,54),lifeF:0,mag:.5+.7*w,w:1.6+2*w,flare:w>.45?.5:0,linger:w>.4?.4+.7*w:0,near:!1})}const s=.33*H,o=-.5*H,a=-.66*H,i=.36*H,c=Math.hypot(a-s,i-o);return t.push({x0:s,y0:o,ux:(a-s)/c,uy:(i-o)/c,L:c,t0:W.brightAt,life:1,lifeF:W.brightFor,mag:1.5,w:4.6,flare:.9,linger:1.3,near:!1}),t.map(Zt)})(),Oe=(t,e,n,s)=>t===0?e:t===1?n:s,fa=(()=>{const t=[],e=-ze[0]*H*5,n=-ze[1]*H*5;for(let s=0;s<Qt.storm.meteors;s++){const o=F(s,61),a=o<.58?0:o<.9?1:2,i=F(s,64),c=H*Math.sqrt(F(s,62)),r=F(s,63)*R;let h=Math.cos(r)*c,l=Math.sin(r)*c;const d=Math.hypot(h-e,l-n),u=(h-e)/d,m=(l-n)/d;if(a===2){const p=h*-m+l*u,M=ca*1.25;if(Math.abs(p)<M){const w=(p<0?-M:M)-p;h+=-m*w,l+=u*w}}const g=H*Oe(a,.36+.26*i,.6+.4*i,1+.5*i);t.push({x0:h-u*g/2,y0:l-m*g/2,ux:u,uy:m,L:g,t0:W.stormFrom+W.stormFor*((F(s,65)+F(s,66))/2),life:Oe(a,.6+.3*i,.44+.2*i,.32+.14*i),lifeF:0,mag:Oe(a,.42+.22*i,.62+.3*i,.95+.3*i),w:Oe(a,1.3,2,3),flare:0,linger:a===2?.35:0,near:a===2})}return t.map(Zt)})(),At=(()=>{const t=W.from[0]*H,e=W.from[1]*H,n=Math.hypot(W.to[0]-W.from[0],W.to[1]-W.from[1])*H;return Zt({x0:t,y0:e,len:n,ux:(W.to[0]-W.from[0])*H/n,uy:(W.to[1]-W.from[1])*H/n})})();[[.07,-.42,.5,.5],[.135,.3,.42,.42],[.76,.2,.46,.5]].map(([t,e,n,s])=>({x0:-At.ux*n*H*.5-At.uy*e*H,y0:-At.uy*n*H*.5+At.ux*e*H,ux:At.ux,uy:At.uy,L:n*H,t0:t,life:.55,lifeF:0,mag:s,w:1.3,flare:0,linger:0,near:!1})).map(Zt),Array.from({length:Qt.fireball.fragments},(t,e)=>{const n=F(e,71);return{u:n<.2?.36+.03*F(e,72):n<.4?.58+.03*F(e,72):.14+.7*F(e,72),v:.82+.18*F(e,73),drag:.9+1.6*F(e,74),side:(F(e,75)-.5)*2*(8+20*F(e,76)),life:.8+.9*F(e,77),w:1.4+1.7*F(e,78),a:.65+.35*F(e,79),turn:0}}).map(Zt),Array.from({length:9},(t,e)=>({u:W.flares[2][0],v:.6+.7*F(e,82),drag:2,side:0,life:.6+.6*F(e,83),w:1.4+1.4*F(e,84),a:1,turn:(F(e,81)-.5)*.8})).map(Zt),Array.from({length:Math.floor(At.len/1.5)+1},(t,e)=>[xe(F(e,85)*2-1),F(e,86),F(e,87),F(e,88)]),Array.from({length:Qt.stars},(t,e)=>{const n=H*Math.sqrt(F(e,91))*.98,s=F(e,92)*R;return Zt({x:Math.cos(s)*n,y:Math.sin(s)*n,m:F(e,93)**3})});function da(t,e,n){const s=t.lifeF?t.lifeF*n:t.life,o=(e-t.t0)*n/s;if(o<=0)return null;const a=o<1?t.L*o*(1.12-.12*o):t.L,i=o<1?P(o/.1)*(.8+.2*Math.sin(o*Math.PI))*(1-P((o-.88)/.12))+t.flare*mt(o,.66,.3):0;return{x:t.x0+t.ux*a,y:t.y0+t.uy*a,lum:i,u:o,life:s}}const pa=t=>At.len*t*(1.1-.1*t),ga=t=>W.flares.reduce((e,[n,s])=>e+s*mt(t,n-.035,.09),0),ma=t=>t<=0||t>=1?0:P(t/.07)*(.94+.8*ga(t))*(1-P((t-.9)/.1)),Ma=t=>(t-W.crossAt)/W.crossFor;function ya(t,e){const n=W.landAt+t/15*W.landSpread;return{tl:n,dn:(e-n)/W.landFor}}function wa(t,e,n){const s=[];for(let o=0;o<16;o++){const{dn:a}=ya(e[o]??0,t);if(a<=0||a>=1)continue;const i=(1-a)**1.6;s.push({i:o,x:(n[2*o]??0)-ze[0]*Ms*i,y:(n[2*o+1]??0)-ze[1]*Ms*i,dn:a})}return s}function xa(t,e,n=[]){const s=[],o={x:0,y:0,v:0,r:0},a=(c,r,h,l)=>{h>.05&&s.push({x:c,y:r,v:h,r:l}),h>o.v&&Object.assign(o,{x:c,y:r,v:h,r:l})},i=ha(t);if(t===\\"fireball\\"){const c=Ma(e);if(c>0&&c<1){const r=pa(c),h=At.x0+At.ux*r,l=At.y0+At.uy*r;a(h,l,Math.min(1.6,ma(c))*pn(h,l),230)}return{lights:s,watch:o}}for(const c of t===\\"shower\\"?ua:fa){if(c.mag<=.8)continue;const r=da(c,e,i);if(!r||r.u>=1)continue;const h=pn(r.x,r.y);a(r.x,r.y,Math.min(1.4,c.mag*r.lum*h)*(c.lifeF?1:.5),c.lifeF?150:46)}for(const c of n)a(c.x,c.y,.6*pn(c.x,c.y),60);return{lights:s,watch:o}}function ba(t,e,n){let s=0;for(const o of t)s=Math.max(s,o.v*P(1-Math.hypot(e-o.x,n-o.y)/o.r)**2);return s}const gn=[255,246,230],mn=(t,e)=>`rgba(${Math.round(t[0])},${Math.round(t[1])},${Math.round(t[2])},${Math.max(0,Math.min(1,e))})`,Sa=(t,e)=>t.bg[0]+t.bg[1]+t.bg[2]>380?t.wire:[t.wire[0]+(gn[0]-t.wire[0])*e,t.wire[1]+(gn[1]-t.wire[1])*e,t.wire[2]+(gn[2]-t.wire[2])*e];function ka(t,e,n,s,o,a){if(!(a<.012)){t.lineWidth=1;for(const[i,c]of[[1,0],[0,1]]){const r=t.createLinearGradient(n-i*o,s-c*o,n+i*o,s+c*o);r.addColorStop(0,mn(e.wire,0)),r.addColorStop(.5,mn(Sa(e,.8),a)),r.addColorStop(1,mn(e.wire,0)),t.strokeStyle=r,t.beginPath(),t.moveTo(n-i*o,s-c*o),t.lineTo(n+i*o,s+c*o),t.stroke()}}}function Pa(t,e,n){for(const s of e)ka(t,n,s.x,s.y,9+9*(1-s.q),(1-s.q)**1.5*n.boost)}const Mn=6;function Aa(t,e,n,s){const{k:o,sp:a,et:i}=s;if(o<=.001)return;if(s.variant===\\"tunnel\\"){const[b,I]=ta(s.t*.5,t.seed);t.x+=b*2.9*a,t.y+=I*2.9*a,o>.5&&(t.depth=.5+Math.abs(t.depth-.5));const A=Math.hypot(t.x,t.y)||1;ys(t,t.x/A,t.y/A,21*a);return}if(s.variant===\\"corkscrew\\"){const b=X(P(o*1.7-e/Math.max(n,1)*.7));if(b<=0)return;const I=Jo(e,n,s);t.x+=(I.x-t.x)*b,t.y+=(I.y-t.y)*b,t.depth+=((I.z+1)/2-t.depth)*b,t.size*=1+.25*I.z*b,t.alpha*=1-.4*b*P(-I.z),ys(t,-1,0,19*a*b);return}const c=Math.max(1,n-1),r=.11,h=.17+.22*e/c,l=.56+.2*e/c;if(i<h)return;const d=Math.hypot(t.x,t.y),u=Math.atan2(t.y,t.x),m=Math.max(Xo(i,s.coreR),1),g=i<l,p=P((i-(g?h:l))/r);if(g&&p>=1){t.alpha=0;return}if(!g&&p>=1)return;const M=1.8,w=b=>{const I=d*(g?1-b:b),A=u+M*(g?b:b-1);return{x:Math.cos(A)*I,y:Math.sin(A)*I,r:I}},x=w(X(p)),k=P(1-x.r/m);t.x=x.x,t.y=x.y,t.depth=1,t.size*=1-.8*k,t.alpha*=!g&&p<=0?0:1-k*.85,t.streak=[{x:x.x,y:x.y}];for(let b=1;b<Mn;b++){const I=w(X(P(p-b*.035)));t.streak.push({x:I.x,y:I.y})}}function ys(t,e,n,s){if(!(s<1)){t.streak=[];for(let o=0;o<Mn;o++){const a=o/(Mn-1)*s;t.streak.push({x:t.x+e*a,y:t.y+n*a})}}}function Ra(t){const e=t.variant===\\"storm\\"?wa(t.et,t.rank,t.home):[];return xa(t.variant,t.et,e).lights}function Ia(t,e,n){const s=Math.min(1,ba(n,t.x,t.y)*Qt.crewLight*1.5)*e.release;s>t.flash&&(t.flash=s)}const Jt=t=>t*t,yn=t=>1-(1-t)**3;function wn(t,e,n){const s=e.x-t.x,o=e.y-t.y,a=Math.hypot(s,o)||1,i=s/a,c=o/a,r=-c,h=i,l=n*.8;return{from:t,c1:{x:t.x+(i*Math.cos(l)+r*Math.sin(l))*a*.38,y:t.y+(c*Math.cos(l)+h*Math.sin(l))*a*.38},c2:{x:e.x-i*a*.22+r*n*a*.1,y:e.y-c*a*.22+h*n*a*.1},to:e}}function xn(t,e){const n=1-e,s=n*n*n,o=3*n*n*e,a=3*n*e*e,i=e*e*e;return{x:s*t.from.x+o*t.c1.x+a*t.c2.x+i*t.to.x,y:s*t.from.y+o*t.c1.y+a*t.c2.y+i*t.to.y}}function bn(t){const e=Math.hypot(t.x,t.y);return e>0?{x:t.x/e,y:t.y/e}:{x:1,y:0}}function va(t,e,n){const s=e.x*e.x+n.x*n.x,o=e.y*e.y+n.y*n.y,a=e.x*e.y+n.x*n.y,i=(s+o)/2,c=Math.hypot((s-o)/2,a);return{x:t.x,y:t.y,major:Math.sqrt(i+c),minor:Math.sqrt(Math.max(0,i-c)),angle:Math.atan2(2*a,s-o)/2}}const ws=360;function Ea(t,e,n){const s=o=>o.map(a=>a.id).join();return s(t.parts)===s(e)&&t.share===n?!1:(t.parts=e,t.share=n,!0)}function xs(t,e,n){t.leaving=e,t.leaveAt=n,t.packets=[]}function Ta(t,e){for(const n of t)if(!n.leaving&&n.parts.some(s=>s.id===e))return n}function Ca(t,e,n,s,o,a,i,c=1){const r=n+(Ut(0,o)-n)*s,h=i({x:0,y:0,depth:.5},r),l=i({x:1,y:0,depth:.5},r),d=Math.hypot(l.x-h.x,l.y-h.y)||1;return[...t].map(u=>{const m=u.rootAngle.x+ts(0,e),g={...a(0,m,r,u.id),radius:r},p=e/1e3,{places:M,rings:w}=ko(u.parts,g,dt.crewGapPx/d*c,p);return{program:u,root:g,places:M,rings:w,seconds:p}})}function Na(t){const e=new Map;for(const n of t)if(!n.program.leaving)for(const s of n.program.parts){const o=n.places.get(s.id);s.state===\\"live\\"&&o&&e.set(s.id,{x:o.x,y:o.y,z:n.root.z+o.z})}return e}const bs=48;function Fa(t,e,n,s,o,a,i,c){const r=[],h=new Map(e.filter(u=>u.phase!==\\"leaving\\").map(u=>[u.id,u])),l=new Map(e.map(u=>[u.id,u])),d=[];for(const{program:u,root:m,places:g,rings:p,seconds:M}of t){const w=u.leaving?s?1:(n-u.leaveAt)/(u.leaving===\\"home\\"?o.homeMs+o.packetMs:o.awayMs):0;if(w>=1){d.push(u.id);continue}const x=u.leaving===\\"home\\",k=o.homeMs/(o.homeMs+o.packetMs),b=x&&dt.collapse===\\"fold\\"?X(P(w/k)):0,I=u.leaving?x?1:1-Jt(P(w)):1,A=a(m,m.radius),O=[];for(const G of u.leaving?[]:u.parts){const D=g.has(G.id)?h.get(G.id):void 0;D&&O.push({id:G.id,x:D.x,y:D.y})}const S=x?Jt(P((w-k)/(1-k))):0,v={x:A.x*(1-S),y:A.y*(1-S)},q=[];for(const G of u.packets){const D=[];for(const T of G.route){const et=T===u.id?v:l.get(T);et&&D.push({x:et.x,y:et.y})}G.home&&D.push({x:0,y:0});const pt=Math.max(1,D.length-1),gt=o.packetMs*(.6+.4*pt),st=s?1:P((n-G.at)/gt);if(st>=1||D.length<2){G.home?c():u.litAt=n;continue}q.push(G);const C=X(st)*pt,L=Math.min(pt-1,Math.floor(C)),V=D[L],B=D[L+1],f=C-L;i.push({direction:\\"report\\",x:V.x+(B.x-V.x)*f,y:V.y+(B.y-V.y)*f,t:st,alpha:Math.sin(st*Math.PI)**.5})}u.packets=q;const xt=[];if(b<1)for(const G of p){const D={...G,radius:G.radius*(1-b)},pt=[];for(let gt=0;gt<=bs;gt++){const st=Zn(D,gt/bs*Math.PI*2),C=a({x:m.x+st.x,y:m.y+st.y,depth:m.depth},m.radius);pt.push({x:C.x*(1-S),y:C.y*(1-S),near:st.z>0})}xt.push(pt)}x&&w>0&&S>0&&i.push({direction:\\"report\\",x:v.x,y:v.y,t:S,alpha:1-S}),r.push({id:u.id,x:v.x,y:v.y,depth:A.depth,alpha:I*(1-S),lit:s?0:P(1-(n-u.litAt)/ws),gem:x?1:u.share,spin:M*dt.gemSpinRadS,nodes:b>=1?[]:O,rings:xt})}return{frames:r,ended:d}}function _a(t,e,n,s,o,a,i){{i.fill(0);return}}function za(t,e,n,s,o,a){return{x:n[0],y:n[1],depthMul:1}}const Ge={peak:36,spinShare:.25,streakSeconds:.06,streakMaxRad:1.5},Oa=.02;function Ga(t,e){const n=Math.min(Ge.streakMaxRad,Math.abs(t)*Ge.streakSeconds)*e;return n<Oa?0:n}const Ct={durationMs:6e3,flash:1,sparks:80,crewKickPx:40,reachPx:264,rays:44,shards:32,kickMs:750},De={bounceAt:.22,flashFor:.11,frontFor:.3},Da=t=>t-Math.floor(t),tt=(t,e)=>Da(Math.sin(t*127.1+e*311.7)*43758.5453),Sn=2.399963,La=t=>De.bounceAt+De.frontFor*(1-(1-P(t))**(1/4));function Ba(t){const e=(t-De.bounceAt)/De.flashFor;return e<0||e>=1?0:(1-e)**2*Ct.flash}Array.from({length:Ct.sparks},(t,e)=>{const n=1-2*tt(e,8),s=.5+.5*n,o=tt(e,10)>.7;return{a:e*Sn+tt(e,7)*1.3,f:(.68+.32*Math.sqrt(tt(e,13)))*Math.sqrt(1-n*n),near:s,size:(.65+1.2*tt(e,10))*(.8+.4*s),alpha:(.4+.6*tt(e,9))*(.6+.4*s),big:o,glint:o&&tt(e,12)<.5}}),Array.from({length:Ct.rays+4},(t,e)=>{const n=e<4;return{a:n?e/4*R+.12:e*Sn+tt(e,30)*.6,len:n?e%2?.84:1:.34+.6*tt(e,31),alpha:n?1:.4+.5*tt(e,32),width:n?2:.7+1.1*tt(e,33)}}),Array.from({length:Ct.shards},(t,e)=>({a:e*Sn+tt(e,40)*1.1,r:.2+.42*tt(e,41),spin:(tt(e,42)-.5)*9,turn:tt(e,43)*R,half:.6+.6*tt(e,44),alpha:.5+.4*tt(e,45)})),Array.from({length:16},(t,e)=>({far:.9+.6*tt(e,11),delay:.006*tt(e,1)}));const Wa=.394;function ja(t,e){const n=Ct.reachPx;if(t>=n||Ct.crewKickPx<=0)return 0;const s=(e.et-La(t/n))*Ct.durationMs/Ct.kickMs;if(s<=0||s>=2)return 0;const o=Math.sin(Math.PI*s)*Math.exp(-2.4*s)/Wa;return Ct.crewKickPx*o*(1-.5*t/n)*e.release}function Va(t,e){const n=Math.hypot(t.x,t.y);let s=Ba(e.et)*.7*e.release;const o=ja(n,e);o!==0&&n>0&&(t.x+=t.x/n*o,t.y+=t.y/n*o,s=Math.max(s,o/Ct.crewKickPx)),s>t.flash&&(t.flash=Math.min(1,s))}const kn={radius:190,tilt:.58,glyph:30,ringPeriodMs:64e3,spawnMs:720,swirl:1.1,staggerMs:150,idleOffset:.06,homeMs:620,awayMs:720,packetMs:520},Pn=25,$a=240,Le={homeDistancePx:147,acrossPx:320,acrossMs:1e3};function An(t,e){const n=(Le.acrossMs-kn.spawnMs)*(e-Le.homeDistancePx)/(Le.acrossPx-Le.homeDistancePx);return t+Math.max(0,n)}const Ha=.09,Ss=5,Ya=600,ks=12,Ps=t=>({key:t.id,get slot(){return t.planeSlot},set slot(e){t.planeSlot=e}}),As=t=>({key:`mark:${t.id}`,get slot(){return t.rootSlot},set slot(e){t.rootSlot=e}}),qa=1.6,Ka=3200;function Rs(t,e){const n=Math.max(0,t-Ss);return e.radius*Math.min(1.25,1+n*.035)}function Ua(t){const e=Math.max(0,t-Ss);return Math.max(.6,1-e*.05)}function ce(t,e){t.x=e,t.v=0}function le(t,e,n,s){s?ce(t,e):t.step(e,n)}const Be=[\\"x\\",\\"y\\",\\"z\\"],Rn=t=>Math.hypot(t.companion.x.x,t.companion.y.x,t.companion.z.x);class Xa{constructor(e,n={...kn},s=Math.random,o=\\"ring\\",a){this.tuning=n,this.random=s,this.formation=o,this.projection=a,this.last=e}tuning;random;formation;projection;crew=new Map;reviews=new Map;dependencies=new Map;programs=new Map;offMain=new Set;captainWaits=new Set;pinned=[];stars=new Set;seatsChanged=!1;frameFallback=new Set;nextOrder=0;lastSpawnAt=Number.NEGATIVE_INFINITY;cues=[];last;crowded=!1;planeBlend=new vt(0,.8,1);fleet=new ia({px:Pn,share:1});lead=0;warpFlat=0;warpShrink=1;listeners=new Set;version=0;subscribe=e=>(this.listeners.add(e),()=>{this.listeners.delete(e)});bump(){this.version+=1;for(const e of this.listeners)e()}present(){return this.roster().map(e=>e.id)}removeCrew(e){this.crew.delete(e),this.fleet.forget(e)}has(e){return this.crew.has(e)}statusOf(e){return this.crew.get(e)?.status}waitOf(e){return this.crew.get(e)?.wait}phaseOf(e){return this.crew.get(e)?.phase}discard(e){const n=this.crew.get(e);n&&(this.removeCrew(e),n.phase!==\\"leaving\\"&&(this.fillPlaneVacancies(),this.respacePlanes()),this.bump())}setDependencies(e){const n=new Map(e.map(s=>[s.waiterId,s]));if(n.size===this.dependencies.size){let s=!0;for(const[o,a]of n){const i=this.dependencies.get(o);if(!i||i.mode!==a.mode||i.blockerId!==a.blockerId||i.index!==a.index||i.count!==a.count||i.arrows.join()!==a.arrows.join()){s=!1;break}}if(s)return}this.dependencies=n,this.bump()}setReview(e,n){this.reviews.get(e)===n||!n&&!this.reviews.has(e)||(n?this.reviews.set(e,n):this.reviews.delete(e),this.bump())}setPrograms(e,n){let s=!1,o=!1;const a=new Set;for(const i of e){a.add(i.id);const c=this.programs.get(i.id),r=xo(i.parts),h=bo(i);if(!c){if(i.state!==\\"live\\"||r.length===0)continue;const l=this.openPlaneSlot(0);this.programs.set(i.id,{id:i.id,parts:r,share:h,rootSlot:l,rootAngle:new vt(l,.7,1),leaving:null,leaveAt:0,litAt:Number.NEGATIVE_INFINITY,packets:[]}),s=!0,o=!0;continue}c.leaving||(i.state===\\"live\\"&&Ea(c,r,h)&&(s=!0),i.state!==\\"live\\"&&(xs(c,i.state===\\"done\\"?\\"home\\":\\"away\\",n),s=!0,o=!0))}for(const i of this.programs.values())a.has(i.id)||i.leaving||(xs(i,\\"away\\",n),s=!0,o=!0);o&&this.respacePlanes(),s&&this.bump()}spawn(e,n,s,o=!1,a,i=null){const c=this.crew.get(e);if(c&&c.phase!==\\"leaving\\"){c.leaveAfter&&(delete c.leaveAfter,this.bump());return}c&&this.removeCrew(e);const r=o?s:Math.max(s,this.lastSpawnAt+this.tuning.staggerMs);o||(this.lastSpawnAt=r);const h=this.roster().length+1,l=Rs(h,this.tuning),d=j.map((w,x)=>this.roster().filter(k=>k.plane===x).length),u=d.findIndex((w,x)=>w<(j[x]?.capacity??0)),m=u<0?d.indexOf(Math.min(...d)):u,g=n===\\"working\\"&&i!==null,p=n===\\"working\\"&&!g,M={id:e,status:n,phase:o?\\"orbiting\\":\\"spawning\\",leaveMode:null,spawnAt:r,sendoffCued:o,leaveAt:0,leaveFromR:l,angle:new vt(0,.7,1),radius:new vt(l*(p?1:1+this.tuning.idleOffset),.8,1),work:p?1:0,wait:i,waitBlend:g?1:0,jobBlend:g&&i===\\"job\\"?1:0,captainBlend:this.captainWaits.has(e)?1:0,captainSince:s,seed:this.random()*1e3,spin:this.random()*R,spinVel:p?1.5:.35,nudgeAt:Number.NEGATIVE_INFINITY,flashAt:Number.NEGATIVE_INFINITY,flickerAt:Number.NEGATIVE_INFINITY,flickerBoost:0,packets:[],order:this.nextOrder++,plane:m,planePosition:new vt(m,.8,1),planeSlot:this.openPlaneSlot(m),companion:{x:new vt(0,.8,1),y:new vt(0,.8,1),z:new vt(0,.8,1)},star:0,starX:Number.NaN,starY:Number.NaN,...a?{tier:a}:{}};this.crew.set(e,M),this.respacePlanes(),this.layout(),ce(M.angle,this.slotAngle(M,s+this.lead)),this.bump()}setStatus(e,n){const s=this.crew.get(e);!s||s.status===n||(s.status=n,this.bump())}setWait(e,n){const s=this.crew.get(e);!s||s.wait===n||(s.wait=n,this.bump())}setCaptainWaits(e){const n=new Set(e);n.size===this.captainWaits.size&&[...n].every(s=>this.captainWaits.has(s))||(this.captainWaits=n,this.bump())}setPinned(e){const n=[...new Set(e)];if(n.length===this.pinned.length&&n.every((o,a)=>this.pinned[a]===o))return;const s=new Set(n);for(const o of this.roster())!this.stars.has(o.id)||s.has(o.id)||(o.planeSlot=this.openPlaneSlot(o.plane),this.stars.delete(o.id));this.pinned=n,this.stars=s,this.respacePlanes(),this.bump()}setTier(e,n){const s=this.crew.get(e);!s||s.tier===n||(n?s.tier=n:delete s.tier,this.bump())}signal(e,n,s){const o=this.crew.get(e);if(n===\\"report\\"){const a=o&&o.phase!==\\"leaving\\"?Ta(this.programs.values(),e):void 0,i=this.programs.get(e);if(a?a.packets.push({route:[e,a.id],at:s,home:!1}):!o&&i&&!i.leaving&&i.packets.push({route:[e],at:s,home:!0}),a||!o&&i){this.bump();return}}if(!(!o||o.phase===\\"leaving\\")){if(o.packets.push({direction:n,at:s}),n===\\"steer\\"){const a=o.angle.x,i=Rn(o)>.5,c=this.planeBlend.x===0&&!this.projection?{x:Math.cos(a),y:Math.sin(a)}:this.position(o,a,this.projection?o.radius.x:1),r=i&&o.drawn?bn(o.drawn):this.projection?bn(c):c;this.cues.push({kind:\\"sendoff\\",dx:r.x,dy:r.y,strength:.5})}this.bump()}}nudge(e,n){const s=this.crew.get(e);s&&(s.nudgeAt=n,this.bump())}flicker(e,n,s){const o=this.crew.get(e);!o||o.phase===\\"leaving\\"||(o.flickerBoost=wo(o.flickerAt,o.flickerBoost,n,s),o.flickerAt=s)}leave(e,n,s){const o=this.crew.get(e);if(!(!o||o.phase===\\"leaving\\")){if(o.packets.some(a=>a.direction===\\"steer\\")){o.leaveAfter=n,this.bump();return}this.depart(o,n,s)}}depart(e,n,s){if(delete e.leaveAfter,e.phase=\\"leaving\\",e.leaveMode=n,e.leaveAt=s,e.leaveFromR=e.radius.x,e.packets=[],delete e.drawn,delete e.path,delete e.tripMs,this.projection&&n===\\"home\\"){const o=this.position(e,e.angle.x,e.radius.x);e.path=wn({x:o.x,y:o.y},{x:0,y:0},-1),e.tripMs=An(this.tuning.homeMs,Math.hypot(o.x,o.y))}this.fillPlaneVacancies(),this.respacePlanes(),this.bump()}leaveMs(e){return e.tripMs??(e.leaveMode===\\"home\\"?this.tuning.homeMs:this.tuning.awayMs)}takeCues(){const e=this.cues;return this.cues=[],e}roster(){return[...this.crew.values()].filter(e=>e.phase!==\\"leaving\\").sort((e,n)=>e.order-n.order)}ringPhase(e){return-(e/this.tuning.ringPeriodMs)*R}slotRate(e){return this.crowded?-(Math.PI/180)*(j[e.plane]?.speedDegPerSec??0)/1e3:-R/this.tuning.ringPeriodMs}slotAngle(e,n){if(this.crowded){const c=e.planeSlot+ts(e.plane,n);return c+Math.round((e.angle.x-c)/R)*R}const s=this.roster(),o=Math.max(1,s.length),a=Math.max(0,s.indexOf(e)),i=this.ringPhase(n)+a/o*R;return i+Math.round((e.angle.x-i)/R)*R}seatedRoots(){return this.formation!==\\"adaptive\\"?[]:[...this.programs.values()].filter(e=>!e.leaving).sort((e,n)=>e.id.localeCompare(n.id))}planeSeats(e,n){const s=n.filter(o=>o.plane===e&&!this.offMain.has(o.id)&&!this.stars.has(o.id)).map(Ps);return e===0?[...s,...this.seatedRoots().map(As)]:s}fillPlaneVacancies(){const e=this.roster();for(let n=0;n<j.length-1;n++){let s=e.filter(o=>o.plane===n).length;for(;s<(j[n]?.capacity??0);){let o;for(let a=n+1;a<j.length&&!o;a++)o=e.find(i=>i.plane===a);if(!o)break;o.planeSlot=this.openPlaneSlot(n),o.plane=n,s++}}}respacePlanes(){const e=this.roster();for(let n=0;n<j.length;n++){const s=this.planeSeats(n,e).sort((r,h)=>(r.slot%R+R)%R-(h.slot%R+R)%R),o=s.length;if(o===0)continue;let a=0,i=0;s.forEach((r,h)=>{const l=r.slot-h/o*R;a+=Math.sin(l),i+=Math.cos(l)});const c=Math.atan2(a,i);s.forEach((r,h)=>{const l=c+h/o*R;r.slot=l+Math.round((r.slot-l)/R)*R})}}seatVisible(e){for(const n of this.roster())this.offMain.has(n.id)&&!e.has(n.id)&&(n.planeSlot=this.openPlaneSlot(n.plane),this.offMain.delete(n.id));this.offMain=e}openPlaneSlot(e){const n=this.planeSeats(e,this.roster()).map(a=>(a.slot%R+R)%R).sort((a,i)=>a-i);let s=j[e]?.phase??0,o=0;for(let a=0;a<n.length;a++){const i=n[a]??0,c=(n[(a+1)%n.length]??0)+(a===n.length-1?R:0);c-i>o&&(o=c-i,s=(i+c)/2)}return s}scenePoint(e,n,s,o){const a=this.planeBlend.x,i=s*this.warpShrink,c=this.warpFlat,r={x:Math.cos(n)*i,y:Math.sin(n)*i*(this.tuning.tilt+(1-this.tuning.tilt)*c),z:0,depth:.5+.5*Math.sin(n)};if(a===0)return r;const h=Math.max(0,Math.min(j.length-1,Math.floor(e))),l=Math.min(j.length-1,h+1),d=P(e-h),u=es(h,n,i,c),m=d===0?u:es(l,n,i,c),g={x:u.x+(m.x-u.x)*d,y:u.y+(m.y-u.y)*d,z:u.z+(m.z-u.z)*d},p={x:r.x+(g.x-r.x)*a,y:r.y+(g.y-r.y)*a,z:g.z*a,depth:r.depth+(.5+g.z/512-r.depth)*a};return o?this.fleet.blendScene(p,e,i,o,c,a):p}crewScene(e,n,s){const o=gs(e.id,e.plane,n-e.angle.x);return this.scenePoint(e.planePosition.x,n,s,o)}projectScene(e,n){return this.projection?this.projection(e,n):e}position(e,n,s){return this.projectScene(this.crewScene(e,n,s),s)}orbitPaths(e,n,s,o){const a=n*(1+this.tuning.idleOffset);return(s===0?[...e].slice(0,1):[...e]).map(c=>{const r=a+(Ut(c,o)-a)*s,h=this.projectScene({x:0,y:0,depth:.5},r),l=d=>{const u=this.scenePoint(c,d,r),m=this.projectScene(this.fleet.rimPoint(u,d,r,s,this.warpFlat),r);return{x:m.x-h.x,y:m.y-h.y}};return va(h,l(0),l(Math.PI/2))})}planeCounts(e){const n=j.map(()=>0);for(const s of e)n[s.plane]=(n[s.plane]??0)+1;return n}layout(){const e=this.roster(),n=e.length,s=this.formation===\\"adaptive\\"&&(n>0||this.programs.size>0);return s&&!this.crowded&&this.spacePlaneSlots(e),this.crowded=s,{ringR:Rs(n,this.tuning),glyphK:Ua(n),roster:e}}spacePlaneSlots(e){for(let n=0;n<j.length;n++){const s=e.filter(i=>i.plane===n&&!this.offMain.has(i.id)&&!this.stars.has(i.id)).map(Ps),o=n===0?this.seatedRoots().map(As):[],a=Po(s,o);a.forEach((i,c)=>{i.slot=c/a.length*R+(j[n]?.phase??0)})}}settleBootRoster(e){this.layout(),this.crowded&&(this.spacePlaneSlots(this.roster()),this.update(e,!0),this.bump())}update(e,n=!1,s=0,o=null,a=null,i=null){this.frameFallback.clear();const c=new Map(this.roster().map(d=>[d.id,d.planeSlot])),r=new Map([...this.programs].map(([d,u])=>[d,u.rootSlot])),h=new Set(this.offMain);let l;do if(this.seatsChanged=!1,l=this.updateFrame(e,n,s,o,n||this.projection?null:a,n||this.projection?null:i),this.seatsChanged){const d=this.offMain;for(const u of this.roster())u.planeSlot=c.get(u.id)??u.planeSlot;for(const[u,m]of this.programs)m.rootSlot=r.get(u)??m.rootSlot;this.offMain=new Set(h),this.seatVisible(d),this.respacePlanes()}while(this.seatsChanged);return l}updateFrame(e,n,s,o,a,i){const c=Math.min(Math.max(0,e-this.last)/1e3,.05);this.last=e;for(const f of this.crew.values())f.leaveAfter&&(n||!f.packets.some(T=>T.direction===\\"steer\\"))&&this.depart(f,f.leaveAfter,e);const r=this.tuning,{ringR:h,glyphK:l,roster:d}=this.layout(),u=n?0:P(s),m=n||this.projection?null:o;this.warpFlat=m?.variant===\\"tunnel\\"?m.k:0,this.warpShrink=m?1-(m.variant===\\"tunnel\\"?.12:m.variant===\\"sphere\\"?.05:0)*m.k:1;const g=1+(Ge.peak-1)*u+(m?Uo(m.variant,m.sp)-1:0),p=(g-1)*c*1e3;this.lead+=p;const M=this.crowded?1:0;le(this.planeBlend,M,c,n),Math.abs(this.planeBlend.x-M)<1e-5&&ce(this.planeBlend,M);const w=this.planeBlend.x,x=this.planeCounts(d),k=n&&this.crowded?0:e+this.lead;this.fleet.advance(this.formation===\\"adaptive\\"?d:[],()=>j.map((f,T)=>this.planeSeats(T,d)),{now:e,settled:n,dt:c,time:k,counts:x,mix:w});const b=this.fleet.blend*w,I=h*Ha,A=[],O=new Map,S=[],v=new Map,q=[],xt=new Set;let G=0,D=0;for(const f of this.crew.values()){le(f.planePosition,f.plane,c,n),f.phase!==\\"leaving\\"&&(f.status===\\"working\\"?G+=1:D+=1),p>0&&(f.angle.x+=this.slotRate(f)*p);const T=f.status===\\"working\\"&&f.wait!==null,et=f.status===\\"working\\"&&!T?1:0,z=T?1:0,Rt=n?1:Math.min(c*4,1);f.work+=(et-f.work)*Rt,f.waitBlend+=(z-f.waitBlend)*Rt,T&&(f.jobBlend+=((f.wait===\\"job\\"?1:0)-f.jobBlend)*Rt);const Qe=this.captainWaits.has(f.id)?1:0;Qe&&f.captainBlend<.001&&(f.captainSince=e),f.captainBlend+=(Qe-f.captainBlend)*Rt;const Nt=.35+1.15*f.work;f.spinVel+=(Nt-f.spinVel)*Math.min(c*3,1),f.spin+=f.spinVel*c*(1+(g-1)*Ge.spinShare);const qt=1+r.idleOffset*(1-f.work),Bt=h*qt,Mt=Bt+(Ut(f.plane,x)-Bt)*w;let Wt,ut,Ft=1,bt=1,_t=0;const ne=[];let jt=null;if(f.phase===\\"spawning\\"){const Z=this.slotAngle(f,k);if(!f.sendoffCued&&e>=f.spawnAt-$a){f.sendoffCued=!0;const rt=this.position(f,Z,this.projection?Mt:1),Tt=this.projection?bn(rt):rt;this.cues.push({kind:\\"sendoff\\",dx:Tt.x,dy:Tt.y,strength:1})}if(this.projection){const rt=this.position(f,Z,Mt),Tt={x:rt.x,y:rt.y};f.path?f.path=wn(f.path.from,Tt,1):(f.path=wn({x:0,y:0},Tt,1),f.tripMs=An(r.spawnMs,Math.hypot(Tt.x,Tt.y)))}const at=f.tripMs??r.spawnMs,$t=n?1:P((e-f.spawnAt)/at);if(e<f.spawnAt&&!n){f.angle.x=Z,f.radius.x=Mt;continue}$t>=1&&(f.phase=\\"orbiting\\",ce(f.angle,Z),ce(f.radius,Mt),delete f.path,delete f.tripMs),f.angle.x=Z,f.radius.x=Mt;const Me=yn($t);if(Ft=P($t/.15),bt=X(P(($t-.35)/.65)),_t=1-bt,f.path){if(Wt=Z,ut=Mt,jt=xn(f.path,Me),_t>.01)for(let rt=1;rt<=3;rt++)ne.push(xn(f.path,yn(P($t-rt*.035))))}else if(ut=I+(Mt-I)*Me,Wt=Z+r.swirl*(1-Me),_t>.01)for(let rt=1;rt<=3;rt++){const Tt=P($t-rt*.035),tn=yn(Tt),Ie=I+(Mt-I)*tn,eo=Z+r.swirl*(1-tn),ve=this.position(f,eo,Ie);ne.push({x:ve.x,y:ve.y})}}else if(f.phase===\\"leaving\\"){const Z=f.leaveMode??\\"away\\",at=n?1:P((e-f.leaveAt)/this.leaveMs(f));if(f.angle.step(f.angle.x,c),Wt=f.angle.x,Z===\\"home\\"?(ut=f.leaveFromR+(I-f.leaveFromR)*Jt(at),f.path&&(ut=f.leaveFromR,jt=xn(f.path,Jt(at))),bt=1-X(P(at/.66)),Ft=1-Jt(P((at-.75)/.25)),_t=P((at-.4)/.4)*(1-Jt(P((at-.85)/.15)))):(ut=f.leaveFromR+40*go(at),bt=1-X(at),Ft=1-Jt(at)),at>=1){q.push(f.id),Z===\\"home\\"&&this.cues.push({kind:\\"receive\\"});continue}}else{const Z=this.slotAngle(f,k);le(f.angle,Z,c,n),le(f.radius,Mt,c,n),Wt=f.angle.x,ut=f.radius.x}const Kt=this.crewScene(f,Wt,ut);O.set(f.id,{x:Kt.x,y:Kt.y,z:Kt.z,depth:Kt.depth,radius:ut});const Ze=this.projectScene(Kt,ut),ge=jt?{x:jt.x,y:jt.y,depth:Ze.depth}:Ze,se=ge.depth,ot=(1-f.work)*Math.sin(e/1e3*1.1+f.seed)*3*bt*(1-w);let Vt;const Je=this.slotRate(f),oe=f.phase===\\"orbiting\\"?Ga(Je*1e3*g,u):0;if(oe>0){Vt=[];for(let Z=0;Z<=ks;Z++){const at=this.position(f,Wt-Math.sign(Je)*oe*(Z/ks),ut);Vt.push({x:at.x,y:at.y+ot})}}const me=n?0:P(1-(e-f.nudgeAt)/Ya),Ae=n?0:P(1-(e-f.flashAt)/ws),Re=n?0:on(e-f.flickerAt)*f.flickerBoost;f.phase!==\\"leaving\\"&&xt.add(f.plane),A.push({id:f.id,status:f.status,phase:f.phase,leaveMode:f.leaveMode,...this.formation===\\"adaptive\\"?{plane:f.plane}:{},x:ge.x,y:ge.y+ot,depth:se,size:(r.glyph*l+(Pn-r.glyph*l)*w)*(.84+.32*se)*this.fleet.glyphShare(f.plane,b),...this.fleet.crewFrame(f.plane,b),alpha:Ft*(.78+.22*se+(-.1+.1*se)*w),unfold:bt,spark:_t,trail:ne,...Vt?{streak:Vt}:{},work:f.work,...f.waitBlend>.001?{wait:f.waitBlend,...f.jobBlend>.001?{job:f.jobBlend}:{},...f.wait===\\"batch\\"||f.wait===\\"batch-running\\"?{batch:!0,batchTurn:!n&&f.wait===\\"batch-running\\"?e/1e3*ye.turnRadPerS+f.seed:0}:n?{}:{waitArc:e/1e3*qa+f.seed}}:{},...f.captainBlend>.001?{captain:f.captainBlend,...n?{}:{captainBreath:.5-.5*Math.cos(R*(e-f.captainSince)/Ka)}}:{},spin:f.spin,nudge:me*Math.sin(me*Math.PI),flash:Math.max(Ae,this.fleet.shimmer),flicker:Re,...f.tier?{tier:f.tier}:{},seed:f.seed}),v.set(f.id,{c:f,wobble:ot})}for(const f of q)this.removeCrew(f);q.length>0&&this.bump();for(const f of this.programs.values())le(f.rootAngle,f.rootSlot,c,n);const pt=(f,T)=>this.projectScene(f,T),gt=this.formation!==\\"adaptive\\"||w<.999?[]:Ca(this.programs.values(),k,h,w,x,(f,T,et,z)=>this.scenePoint(f,T,et,gs(`mark:${z}`,0,0)),pt,this.fleet.circleShare(0)),st=Na(gt),C=this.applyCompanions(A,O,e,n,c,st),L=this.applyStars(A,x,e,n,c,st),{frames:V,ended:B}=Fa(gt,A,e,n,r,pt,S,()=>this.cues.push({kind:\\"receive\\"}));for(const f of B){const T=this.programs.get(f);this.programs.delete(f),this.fleet.forget(`mark:${f}`),T?.leaving===\\"home\\"&&!n&&this.cues.push({kind:\\"receive\\"})}if(B.length>0&&this.bump(),m||a||i){const f=A.filter(et=>et.phase===\\"orbiting\\"&&!st.has(et.id)&&(et.star??0)<.5),T=i?Ra(i):[];for(const[et,z]of f.entries())m&&Aa(z,et,f.length,m),a&&Va(z,a),i&&Ia(z,i,T)}for(const f of A){const T=v.get(f.id);T&&(T.c.drawn={x:f.x,y:f.y-T.wobble},this.ridePackets(T.c,T.c.drawn,e,n,S))}return{crew:w>0?A.sort((f,T)=>f.depth-T.depth):A,orbits:this.orbitPaths(xt,h,w,x),packets:S,links:C,programs:V,...L.length>0?{starJoins:L}:{},...this.fleet.frame(b,e,n,f=>this.projectScene(f,0)),formation:this.crowded?\\"planes\\":\\"ring\\",planeBlend:w,travel:g,ringRadius:h,ringTilt:r.tilt,count:G+D,working:G,idle:D}}applyStars(e,n,s,o,a,i){if(this.formation!==\\"adaptive\\")return[];const c=this.pinned.filter(g=>{const p=this.crew.get(g);return p!==void 0&&p.phase!==\\"leaving\\"&&!i.has(g)}),r=n.flatMap((g,p)=>g>0?[{plane:p,radius:Ut(p,n)*(1+this.tuning.idleOffset)}]:[]),h=No(c.length,r),l=new Map(c.map((g,p)=>[g,h.points[p]])),d=o?1:Math.min(a*ht.blendRate,1),u=o?1:Math.min(a*ht.placeRate,1),m=new Set;for(const g of e){const p=this.crew.get(g.id);if(!p)continue;const M=l.get(p.id);if(p.phase!==\\"leaving\\"){const A=M&&p.phase===\\"orbiting\\"?1:0;p.star+=(A-p.star)*d,A===0&&p.star<.001&&(p.star=0),M&&(p.star<.02||Number.isNaN(p.starX)?(p.starX=M.x,p.starY=M.y):(p.starX+=(M.x-p.starX)*u,p.starY+=(M.y-p.starY)*u))}if(p.star<=0||Number.isNaN(p.starX))continue;const w=p.phase===\\"leaving\\"&&!o?1-P((s-p.leaveAt)/this.leaveMs(p)):1,k=p.star*p.star*(3-2*p.star)*w,b=this.projectScene({x:p.starX,y:p.starY,depth:ht.depth},0),I=g.depth+(b.depth-g.depth)*k;g.x+=(b.x-g.x)*k,g.y+=(b.y-g.y)*k,g.size*=(.84+.32*I)/(.84+.32*g.depth),g.depth=I,k>.5&&delete g.streak,g.star=k,o||(g.twinkle=Fo(p.seed,s,o)),k>.01&&m.add(p.id)}return h.joins.flatMap(([g,p])=>{const M=c[g],w=c[p];return M&&w&&m.has(M)&&m.has(w)?[{fromId:M,toId:w}]:[]})}ridePackets(e,n,s,o,a){const i=[],c=this.projection?An(this.tuning.packetMs,Math.hypot(n.x,n.y)):this.tuning.packetMs;for(const r of e.packets){const h=o?1:P((s-r.at)/c);if(h>=1){r.direction===\\"report\\"?this.cues.push({kind:\\"receive\\"}):e.flashAt=s;continue}i.push(r);const l=n.x,d=n.y,u=r.direction===\\"report\\"?{x:l,y:d}:{x:0,y:0},m=r.direction===\\"report\\"?{x:0,y:0}:{x:l,y:d},g=m.x-u.x,p=m.y-u.y,M=(u.x+m.x)/2-p*.12,w=(u.y+m.y)/2+g*.12,x=X(h),k=(1-x)*(1-x),b=2*(1-x)*x,I=x*x;a.push({direction:r.direction,x:k*u.x+b*M+I*m.x,y:k*u.y+b*w+I*m.y,t:h,alpha:Math.sin(h*Math.PI)**.5})}e.packets=i}applyCompanions(e,n,s,o,a,i=new Map){const c=[],r=oa(this.dependencies,this.reviews,p=>this.crew.get(p)?.phase===\\"orbiting\\");if(aa(r,i),r.size===0&&i.size===0&&this.offMain.size===0&&![...this.crew.values()].some(p=>Be.some(M=>p.companion[M].x)))return c;const h=new Map(e.map(p=>[p.id,p])),l=new Set(this.frameFallback);for(const[p,M]of r)(this.stars.has(p)||M.mode===\\"satellite\\"&&this.stars.has(M.blockerId))&&l.add(p);const{wanted:d,offMain:u,circleBases:m,failed:g}=ra({circle:p=>this.fleet.circleShare(p),cues:r,seats:i,scenes:n,crew:this.crew,blending:this.planeBlend.x<.999,fallback:l,now:s,settled:o});for(const p of g)this.frameFallback.add(p);(u.size!==this.offMain.size||[...u].some(p=>!this.offMain.has(p)))&&(this.seatVisible(u),this.seatsChanged=!0);for(const p of e){const M=this.crew.get(p.id),w=n.get(p.id);if(!M||!w)continue;const x=M.phase===\\"leaving\\"?{x:0,y:0,z:0,arrows:[]}:d.get(p.id)??{x:0,y:0,z:0,arrows:[]},k=m.get(p.id),b=M.companionBase;if(!o&&k&&b?.blocker===k.blocker&&M.phase===\\"orbiting\\")for(const A of Be)M.companion[A].x+=k.origin[A]-b.origin[A]-(w[A]-b.slot[A]);if(M.companionBase=k?{...k,slot:{x:w.x,y:w.y,z:w.z}}:void 0,M.phase!==\\"spawning\\"){for(const A of Be)le(M.companion[A],x[A],a,o);if(!o&&!x.x&&!x.y&&!x.z&&Rn(M)<.05)for(const A of Be)ce(M.companion[A],0)}if(Rn(M)>.5&&p.phase!==\\"spawning\\"){const A=this.projectScene(w,w.radius),O=this.projectScene({x:w.x+M.companion.x.x,y:w.y+M.companion.y.x,depth:w.depth+M.companion.z.x/512},w.radius),S=M.phase===\\"leaving\\"&&!o?1-P((s-M.leaveAt)/this.leaveMs(M)):1;p.x+=(O.x-A.x)*S,p.y+=(O.y-A.y)*S,p.size*=(.84+.32*O.depth)/(.84+.32*p.depth),p.depth=O.depth,delete p.streak}if(M.phase===\\"orbiting\\")for(const A of x.arrows){if(!h.has(A))continue;const O=this.reviews.get(p.id)===A?\\"review\\":\\"wait\\";c.push({fromId:p.id,toId:A,kind:O})}}return c}}const Is={riseS:1.2,fallS:2.4},Qa=[0,Math.PI/6],Za=.85;function Ja(t,e,n){const s=e-t;return t+Math.max(-n/Is.fallS,Math.min(n/Is.riseS,s))}function tr(){return{ring:0,listenAt:0,wasListening:!1}}function er(t,e,n,s){t.wasListening=e,t.ring=Ja(t.ring,0,n)}function We(t,e){return t.ring*(e===0?1:Za)}function nr(t,e,n,s,o,a,i,c){const r=(h,l)=>`rgba(${Math.round(h[0])},${Math.round(h[1])},${Math.round(h[2])},${l})`;t.save(),t.lineJoin=\\"round\\",n.forEach((h,l)=>{const d=Math.min(1,We(e,l))*o;if(d<.02)return;const u=()=>{t.beginPath(),h.forEach((m,g)=>{const p=s[m];g===0?t.moveTo(p[0],p[1]):t.lineTo(p[0],p[1])}),t.closePath()};for(const[m,g,p]of[[7,a,.2*d],[3.2,a,.34*d],[1.5,i,Math.min(1,.95*d)]])t.lineWidth=m*c,t.strokeStyle=r(g,p),u(),t.stroke()}),t.restore()}const N={tightness:.45,inMs:900,outMs:1100,rhythmS:2.4,release:.7,pump:.1,spinKeep:.55,lid:.45,outerDim:.35,ringFrom:1.5,ringTight:.95,ringGrow:.7,throwShare:.45,moteInMs:110,moteHoldMs:625,moteLifeMs:750,moteLifeSpread:300,arrivalMs:400},sr=t=>1+(1.70158+1)*(t-1)**3+1.70158*(t-1)**2;function vs(t){return .5-.5*Math.cos(R*t/N.rhythmS)}function or(t,e){if(t<0)return null;const n=e===null?Number.POSITIVE_INFINITY:Math.max(e,N.inMs);if(t<N.inMs)return{phase:\\"in\\",k:X(t/N.inMs),t,holdS:0,u:0,vis:P(t/(N.inMs*.3)),lift:0,holdEnd:n};if(t<n){const i=(t-N.inMs)/1e3;return{phase:\\"hold\\",k:1-N.pump*vs(i),t,holdS:i,u:0,vis:1,lift:0,holdEnd:n}}const s=(t-n)/N.outMs;if(s>=1)return null;const o=(n-N.inMs)/1e3;return{phase:\\"out\\",k:(1-N.pump*vs(o))*(1-sr(s)),t,holdS:o,u:s,vis:1-X(s),lift:Math.sin(Math.PI*s)*N.release,holdEnd:n}}function ar(t){return null}class rr{seen;at=Number.NEGATIVE_INFINITY;endedAt=0;constructor(e){this.seen=e}update(e,n,s){const o=this.endedAt===null;(s!==this.seen||n&&!o)&&(this.seen=s,this.at=e,this.endedAt=null),!n&&this.endedAt===null&&(this.endedAt=e-this.at)}frame(e){return or(e-this.at,this.endedAt)}}function In(t){const e=Math.sin(t*12.9898+78.233)*43758.5453;return e-Math.floor(e)}function ir(t){return N.moteLifeMs+N.moteLifeSpread*In(t+.5)}function cr(t){const e=[];let n=0;const s=Math.min(t.t,t.holdEnd),o=(c,r)=>{const h=t.t-r,l=ir(c);h<0||(h<l?e.push({slot:c,u:h/l}):n=Math.max(n,Math.exp(-(h-l)/N.arrivalMs)))},a=N.moteLifeMs+N.moteLifeSpread+N.arrivalMs*3,i=Math.ceil(N.inMs/N.moteInMs);for(let c=0;c<i;c++){const r=c*N.moteInMs;if(r>s)break;t.t-r<a&&o(c,r)}if(s>N.inMs){const c=Math.max(0,Math.floor((t.t-a-N.inMs)/N.moteHoldMs));for(let r=c;;r++){const h=N.inMs+r*N.moteHoldMs;if(h>s)break;o(1e3+r,h)}}return{motes:e,arrival:n}}function vn(t){const e=P(t);return{scale:1-(1-N.tightness)*t,spin:1-(1-N.spinKeep)*e,lid:N.lid*e,outer:1-N.outerDim*e,look:[.12*(1-e),.4-.3*e]}}const En=[255,246,230];function lr(t,e){const{ctx:n,frame:s,c:o,R0:a,colors:i}=t,c=P(t.k),r=t.gate,h=s.vis*r;if(h<=.01&&c<=.01)return;const l=a*vn(t.k).scale;if(n.save(),c>.01){const p=t.still?.6:.35+.65*e,M=o-.04*l,w=n.createRadialGradient(o,M,0,o,M,l*.5);w.addColorStop(0,te(je(i.bright,En,.3),.26*c*p)),w.addColorStop(1,te(i.bright,0)),n.fillStyle=w,n.beginPath(),n.arc(o,M,l*.5,0,R),n.fill()}const d=s.phase===\\"out\\"?X(s.u)*a*N.ringGrow:0,u=a*(N.ringFrom*(1-c)+N.ringTight*N.tightness*c)+d,m=s.phase===\\"in\\"?P(s.t/(N.inMs*N.throwShare))*R:R,g=t.size/280;if(n.lineCap=\\"round\\",n.strokeStyle=te(je(i.dim,i.bright,.6),Math.min(1,.5*h*i.boost)),n.lineWidth=1.3*g,n.beginPath(),n.arc(o,o,u,-Math.PI/2,-Math.PI/2+m),n.stroke(),s.phase===\\"hold\\"&&!t.still){const p=-Math.PI/2+R*s.holdS/N.rhythmS,M=je(i.bright,En,.5);n.strokeStyle=te(M,Math.min(1,.12*i.boost*r)),n.lineWidth=6*g,n.beginPath(),n.arc(o,o,u,p-.35,p+.35),n.stroke(),n.strokeStyle=te(M,Math.min(1,.95*i.boost*r)),n.lineWidth=2*g,n.beginPath(),n.arc(o,o,u,p-.3,p+.3),n.stroke()}n.restore()}function hr(t,e){if(t.still||e.length===0)return;const{ctx:n,c:s,pts:o,colors:a}=t,i=t.gate,c=t.R0*vn(t.k).scale,r=s,h=s-.04*c,l=je(a.bright,En,.3),d=t.size/280;n.save(),n.lineCap=\\"round\\",n.lineWidth=1*d;for(const u of e){const m=ur(o,u.slot),g=m[0]-s,p=m[1]-s,M=Math.hypot(g,p)||1,w=(M+t.R0*.35)*(1+.4*In(u.slot+.25)),x=s+g/M*w,k=s+p/M*w,b=u.u**1.6,I=Math.max(0,u.u-.1)**1.6,A=i*t.frame.vis*(1-b*.6),O=x+(r-x)*b,S=k+(h-k)*b;n.strokeStyle=te(l,.45*A),n.beginPath(),n.moveTo(x+(r-x)*I,k+(h-k)*I),n.lineTo(O,S),n.stroke(),n.fillStyle=te(l,.9*A),n.beginPath(),n.arc(O,S,1.8*d*(1-.5*b),0,R),n.fill()}n.restore()}function ur(t,e){const n=t.filter(o=>o[3]>0),s=n.length>0?n:t;return s[Math.floor(In(e)*s.length)%s.length]}function je(t,e,n){return[t[0]+(e[0]-t[0])*n,t[1]+(e[1]-t[1])*n,t[2]+(e[2]-t[2])*n]}function te(t,e){return`rgba(${Math.round(t[0])},${Math.round(t[1])},${Math.round(t[2])},${Math.max(0,e)})`}const Y=(t,e,n,s={})=>({x:t,y:e,mag:n,...s});Y(-6.8,-7.4,.5),Y(.7,-6.3,1.6),Y(-3.2,1.9,1.8),Y(-2.05,1.2,1.7),Y(-1,.3,2.2),Y(-4.9,9.7,2.1),Y(3.4,8.2,.1,{white:!0}),Y(-1.8,-9.9,3.4),Y(-1.9,5.9,2.8),Y(-1.8,5.4,4,{nebula:!0}),Y(-1.8,4.8,4.6),Y(9.5,-7,3.2),Y(9.2,-5.6,3.7),Y(8.4,-2.4,3.7),Y(9.3,-8.9,4.4),Y(-8.6,-9.6,4.1),Y(11.2,-5.75,1.8),Y(11.5,-.4,2.4),Y(4.2,2.3,2.4),Y(1.2,-1,3.3),Y(-4.2,0,1.8),Y(-8.4,1.1,2.2),Y(-9.1,.3,4),Y(-11.7,6.7,1.9);const Es=900,Ts=600,fr={look:0,glow:0,exhale:0};function dr(t,e=1){if(!(t>=0)||t>=Es)return fr;const n=t/Es,s=P(e);return{look:It(n,0,.12,.55,.3)*s,glow:It(n,.04,.16,.5,.4)*s,exhale:mt(n,.2,.32)*s}}const pr={glow:0};function gr(t){if(!(t>=0)||t>=Ts)return pr;const e=t/Ts,n=.2;return{glow:e<n?e/n:(1-(e-n)/(1-n))**2}}const Q={turn:.45,innerCounter:.6,tilt:.34,apex:1.18,equator:.98,inner:.5,bandPeriod:3,bandWidth:.28,bandGain:1.1,apexGlow:1},Cs=1100,mr=.5,Ns=3.4;function Mr(t){const e=[];for(const n of[t.equator,t.inner])n.forEach((s,o)=>{e.push([s,n[(o+1)%n.length]])});for(const n of t.equator)e.push([n,t.apexes[0]]),e.push([n,t.apexes[1]]);return e}function yr(t,e){const n=new Map,s=e*Q.turn,o=Math.cos(Q.tilt),a=Math.sin(Q.tilt),i=(h,l,d,u)=>{n.set(h,[l,d*o+u*a,-d*a+u*o])},c=t.equator.length;t.equator.forEach((h,l)=>{const d=s+l/c*Math.PI*2;i(h,Math.cos(d)*Q.equator,0,Math.sin(d)*Q.equator)});const r=t.inner.length;t.inner.forEach((h,l)=>{const d=-s*Q.innerCounter+(l+.5)/r*Math.PI*2;i(h,Math.cos(d)*Q.inner,0,Math.sin(d)*Q.inner)}),i(t.apexes[0],0,-1.18,0),i(t.apexes[1],0,Q.apex,0);for(const h of t.sinks)n.set(h,[0,0,0]);return n}function wr(t,e,n){const s=Ns/(Ns-t[2]);return{x:e+t[0]*n*s,y:e+t[1]*n*s,scale:s}}function xr(t,e,n,s,o,a,i){if(t<=.001)return;const c=X(P(t));for(const[r,h]of yr(e,a)){const l=n[r],d=wr(h,s,o);l[0]+=(d.x-l[0])*c,l[1]+=(d.y-l[1])*c,l[2]+=(d.scale-l[2])*c,l[3]+=(h[2]*.6-l[3])*c,i[r]=P(.5+h[2]/(2*Q.apex))}}function br(t){const e=n=>[t[0]+(255-t[0])*n,t[1]+(255-t[1])*n,t[2]+(255-t[2])*n];return{cool:e(.55),coolCore:e(.85)}}function Sr(t,e){return{wire:t*(1-e),core:t*(1-e*(1-mr))}}function kr(t){const e=(t%Q.bandPeriod+Q.bandPeriod)%Q.bandPeriod/Q.bandPeriod,n=Q.bandWidth/(2*Q.apex);return-n*2+e*(1+n*4)}function Pr(t){if(t<0||t>=Cs)return null;const e=Q.bandWidth/(2*Q.apex);return 1+e*2-t/Cs*(1+e*4)}function Fs(t,e){const n=(t-e)*2*Q.apex/Q.bandWidth;return Math.exp(-n*n)}const Tn=8;function Ar(t){const{ctx:e,k:n,pts:s,depth:o,colors:a}=t;if(n<=.01)return;const i=X(P(n)),c=kr(t.ageSec),r=Pr(t.sinceAnswerMs),h=s[t.layout.apexes[0]],l=s[t.layout.apexes[1]],d=l[1]-h[1]||1;e.save(),e.lineCap=\\"round\\";for(const[u,m]of t.edges){const g=s[u],p=s[m],M=((o[u]??.5)+(o[m]??.5))/2,w=(.24+.56*M)*i*a.boost,x=.2+.6*M;e.strokeStyle=Cn(Rr(a.dim,a.cool,x),Math.min(1,w)),e.lineWidth=1.4,e.beginPath(),e.moveTo(g[0],g[1]),e.lineTo(p[0],p[1]),e.stroke();for(let k=0;k<Tn;k++){const b=k/Tn,I=(k+1)/Tn,A=g[1]+(p[1]-g[1])*((b+I)/2),O=P((l[1]-A)/d),v=(r===null?Fs(O,c):Fs(O,r))*Q.bandGain*i*(.55+.45*M);if(v<.02)continue;const q=g[0]+(p[0]-g[0])*b,xt=g[1]+(p[1]-g[1])*b,G=g[0]+(p[0]-g[0])*I,D=g[1]+(p[1]-g[1])*I;e.lineWidth=3,e.strokeStyle=Cn(a.cool,Math.min(1,v*.35)),e.beginPath(),e.moveTo(q,xt),e.lineTo(G,D),e.stroke(),e.lineWidth=1.3,e.strokeStyle=Cn(a.coolCore,Math.min(1,v)),e.beginPath(),e.moveTo(q,xt),e.lineTo(G,D),e.stroke()}}e.restore()}function Rr(t,e,n){return[t[0]+(e[0]-t[0])*n,t[1]+(e[1]-t[1])*n,t[2]+(e[2]-t[2])*n]}function Cn(t,e){return`rgba(${Math.round(t[0])},${Math.round(t[1])},${Math.round(t[2])},${e})`}const Nn=4;function _s(t,e,n){return 14*t*(e/280)*n}function zs(t,e,n){if(t&&t.mask.width===e&&t.mask.height===n)return t;const s=document.createElement(\\"canvas\\");s.width=e,s.height=n;const o=document.createElement(\\"canvas\\");return o.width=e*2,o.height=n,{mask:s,blur:o}}function Ir(t,e,n,s){Os(t,e,{dpr:n,blurPx:s,tint:\\"rgb(255,236,200)\\",alpha:1},o=>{o.globalAlpha=1/Nn,o.beginPath(),o.arc(4,4,2,0,Math.PI*2),o.fill()})}function Os(t,e,n,s){const{mask:o,blur:a}=e,i=o.getContext(\\"2d\\"),c=a.getContext(\\"2d\\");if(!i||!c)return;const r=o.width,h=o.height;i.setTransform(1,0,0,1,0,0),i.globalCompositeOperation=\\"source-over\\",i.globalAlpha=1,i.clearRect(0,0,r,h),i.setTransform(n.dpr,0,0,n.dpr,0,0),i.globalCompositeOperation=\\"lighter\\",i.strokeStyle=n.tint,i.fillStyle=n.tint,s(i),i.globalCompositeOperation=\\"source-over\\",i.globalAlpha=1,c.setTransform(1,0,0,1,0,0),c.globalCompositeOperation=\\"source-over\\",c.globalAlpha=1,c.clearRect(0,0,a.width,a.height),c.shadowColor=n.tint,c.shadowBlur=n.blurPx,c.shadowOffsetX=r,c.drawImage(o,0,0),c.shadowBlur=0,c.shadowOffsetX=0,c.shadowColor=\\"rgba(0,0,0,0)\\",t.setTransform(1,0,0,1,0,0),t.globalAlpha=Math.min(1,n.alpha);for(let l=0;l<Nn;l++)t.drawImage(a,r,0,r,h,0,0,r,h);t.setTransform(n.dpr,0,0,n.dpr,0,0),t.globalAlpha=1}const Gs=1400,vr={strength:0,spread:0};function Er(t){if(!(t>=0)||t>=Gs)return vr;const e=t/Gs,n=.18,s=e<n?e/n:(1-(e-n)/(1-n))**2,o=1-(1-e)**3;return{strength:s,spread:o}}function Tr(){return typeof window>\\"u\\"||typeof window.matchMedia!=\\"function\\"?null:window.matchMedia(\\"(prefers-reduced-motion: reduce)\\")}function he(){return Tr()?.matches??!1}const Cr=[\\"nod\\",\\"salute\\",\\"tick\\",\\"tuck\\",\\"aww\\"],Ds=t=>Cr.includes(t),be={pitch:0,spin:0,rot:0,tx:0,ty:0,sx:1,sy:1,gaze:null,pointer:!0,lid:0,happy:0,suppressBlink:!1,glow:0};function Nr(t){return mt(t,.05,.3)+mt(t,.36,.24)*.6}function Fr(t){const n=P(t)-1;return 1+(1.9+1)*n*n*n+1.9*n*n}function _r(t){return Fr((t-.2)/.24)}function zr(t){return mt(t,0,.26)}const Ls={x:1.12,y:.74},Bs=.44,Or=[{x:-.5,y:-.02},{x:-.14,y:.36},{x:.6,y:-.52}],Fn={from:.17,to:.43};function _n(t){const e=Or[t];return{x:Ls.x+e.x*Bs,y:Ls.y+e.y*Bs}}const Gr=(()=>{const t=_n(0),e=_n(1),n=_n(2),s=Math.hypot(e.x-t.x,e.y-t.y),o=Math.hypot(n.x-e.x,n.y-e.y);return{a:t,b:e,c:n,l1:s,l2:o,total:s+o}})();function Dr(t){return X(P((t-Fn.from)/(Fn.to-Fn.from)))}function Lr(t){const{a:e,b:n,c:s,l1:o,total:a}=Gr,i=t*a;if(i<=o){const r=i/o;return{x:e.x+(n.x-e.x)*r,y:e.y+(n.y-e.y)*r}}const c=(i-o)/(a-o);return{x:n.x+(s.x-n.x)*c,y:n.y+(s.y-n.y)*c}}function Br(t){return null}function Wr(t){return null}function zn(t){return{x:Math.max(-1,Math.min(1,t.x*.85)),y:Math.max(-1,Math.min(1,t.y*.8))}}function jr(t,e){switch(t){case\\"nod\\":{const n=Nr(e);return{...be,pitch:-.5*n,ty:.045*n,sx:1+.02*n,sy:1-.04*n,gaze:{x:0,y:.25+.55*n},happy:It(e,.1,.08,.68,.1),glow:mt(e,.05,.3)*.8}}case\\"salute\\":{const n=zr(e),s=mt(e,.2,.36);return{...be,spin:-.2*n+Math.PI/2*_r(e),pitch:.16*s,ty:.012*n-.03*s,sx:1+.045*n-.02*s,sy:1-.06*n+.05*s,gaze:{x:0,y:.1-.3*s},pointer:!1,lid:.5*It(e,.02,.08,.36,.1),suppressBlink:!0,glow:s}}case\\"tick\\":{const n=Br(),s=Dr(e),o=It(e,.08,.14,.62,.2),a=Lr(.55),i=n!==null?zn(n):s>0?zn(a):{x:0,y:.15};return{...be,rot:.06*o,ty:.018*mt(e,.4,.2),gaze:i,pointer:!1,happy:It(e,.47,.06,.84,.1),glow:mt(e,.41,.2)*.9}}case\\"tuck\\":{const n=Wr(),s=mt(e,.53,.22);return{...be,sx:1-.05*s,sy:1-.05*s,pitch:.18*It(e,.06,.14,.36,.18),gaze:n?{x:zn(n).x,y:Math.max(-1,n.y*1.1)}:{x:0,y:.1},pointer:!1,lid:mt(e,.6,.26),suppressBlink:!0,glow:s}}case\\"aww\\":{const n=It(e,.05,.15,.8,.18),s=Math.sin((e-.12)*R*2.1)*.035*It(e,.12,.12,.74,.16);return{...be,rot:-.07*n+s,ty:.012*n,sx:1-.045*n,sy:1-.045*n,gaze:{x:-.55,y:.55},pointer:!1,happy:It(e,.06,.1,.84,.12),glow:n*.6}}}}function Vr(t){const{ctx:e}=t;e.save(),e.lineCap=\\"round\\",e.lineJoin=\\"round\\",e.restore()}const On={dropSeconds:.11,riseSeconds:.23,settle:.01};class $r{rate=1;target=1;stage=0;lag=0;last=null;advance(e){if(this.last===null)return this.last=e,this.stage=e-this.lag,this.stage;const n=e-this.last;if(n<=0)return this.stage;if(this.last=e,this.rate===1&&this.target===1)return this.stage=e-this.lag,this.stage;const s=(this.target<this.rate?On.dropSeconds:On.riseSeconds)*1e3,o=this.rate-this.target,a=Math.exp(-n/s);return this.stage+=this.target*n+o*s*(1-a),this.rate=this.target+o*a,Math.abs(this.rate-this.target)<On.settle&&(this.rate=this.target),this.lag=e-this.stage,this.stage}settle(){this.rate=1,this.target=1}read(e){return this.last===null||this.rate===1&&this.target===1?e-this.lag:this.stage+Math.max(0,e-this.last)*this.rate}}const Hr=new $r;function Yr(){return Hr.read(performance.now())}const Gn={idle:{sa:.05,sb:.03,pulse:.05,glow:.35,shimmer:0,breath:0,flat:0,scale:1,lidBase:0,eyeScale:1,jitter:0},listening:{sa:0,sb:0,pulse:0,glow:1,shimmer:0,breath:0,flat:1,scale:1,lidBase:0,eyeScale:1.22,jitter:0},working:{sa:1.15,sb:.78,pulse:.9,glow:1,shimmer:.5,breath:0,flat:0,scale:1,lidBase:.32,eyeScale:.95,jitter:0},greet:{sa:.05,sb:.04,pulse:.1,glow:.8,shimmer:0,breath:0,flat:0,scale:1.06,lidBase:0,eyeScale:1.1,jitter:0},celebrate:{sa:.9,sb:.6,pulse:.8,glow:1,shimmer:0,breath:0,flat:0,scale:1.1,lidBase:0,eyeScale:1.1,jitter:0},ponder:{sa:.05,sb:.16,pulse:.1,glow:.5,shimmer:0,breath:0,flat:0,scale:1,lidBase:.28,eyeScale:1,jitter:0},confused:{sa:0,sb:0,pulse:.2,glow:.6,shimmer:0,breath:0,flat:0,scale:1,lidBase:.1,eyeScale:1,jitter:1},fidget:{sa:.09,sb:.06,pulse:.1,glow:.5,shimmer:0,breath:0,flat:0,scale:1,lidBase:0,eyeScale:1,jitter:0},salute:{sa:.04,sb:.03,pulse:.25,glow:.7,shimmer:0,breath:0,flat:0,scale:1.02,lidBase:0,eyeScale:1.14,jitter:0},nod:{sa:.04,sb:.03,pulse:.1,glow:.6,shimmer:0,breath:0,flat:0,scale:1.02,lidBase:0,eyeScale:1.06,jitter:0},tick:{sa:.05,sb:.04,pulse:.1,glow:.6,shimmer:0,breath:0,flat:0,scale:1,lidBase:0,eyeScale:1.06,jitter:0},tuck:{sa:.05,sb:.04,pulse:.15,glow:.55,shimmer:0,breath:0,flat:0,scale:1,lidBase:0,eyeScale:1.1,jitter:0},aww:{sa:.03,sb:.02,pulse:.05,glow:.75,shimmer:0,breath:0,flat:0,scale:.98,lidBase:0,eyeScale:1.05,jitter:0}};function qr(t){return{enabled:!1,priority:\\"natural\\",pupilShift:0,options:{}}}function Kr(t,e,n,s){return n===\\"always\\"?!0:s?s.pointer:!0}const Ur={sa:.02,sb:.02,pulse:.15,shimmer:0,lidBase:.12,eyeScale:1.05};function Ws(t,e){const n=t.trim();if(n[0]===\\"#\\"){const s=Number.parseInt(n.slice(1),16);return`rgba(${s>>16&255},${s>>8&255},${s&255},${e})`}return n.indexOf(\\"rgb(\\")===0?n.replace(\\"rgb(\\",\\"rgba(\\").replace(\\")\\",`,${e})`):n}function Ve(t){const e=t.trim();if(e[0]===\\"#\\"){const s=Number.parseInt(e.slice(1),16);return[s>>16&255,s>>8&255,s&255]}const n=e.match(/[\\\\d.]+/g);return n?[Number(n[0]),Number(n[1]),Number(n[2])]:[127,220,255]}function ue(t,e,n){return`rgb(${Math.round(t[0]+(e[0]-t[0])*n)},${Math.round(t[1]+(e[1]-t[1])*n)},${Math.round(t[2]+(e[2]-t[2])*n)})`}function yt(t,e,n){return[t[0]+(e[0]-t[0])*n,t[1]+(e[1]-t[1])*n,t[2]+(e[2]-t[2])*n]}function Dt(t,e){return`rgba(${Math.round(t[0])},${Math.round(t[1])},${Math.round(t[2])},${e})`}function Xr(){const t=[];for(let n=0;n<16;n++)t.push([n&1?1:-1,n&2?1:-1,n&4?1:-1,n&8?1:-1]);const e=[];for(let n=0;n<16;n++)for(let s=n+1;s<16;s++){let o=0;for(let a=0;a<4;a++)t[n]?.[a]!==t[s]?.[a]&&o++;o===1&&e.push([n,s])}return{v:t,e}}const{v:Lt,e:wt}=Xr(),Et=[[0,1,5,4,12,8],[9,11,10,14,15,13],[2,3,7,6]],fe=new Array(16);Et.forEach((t,e)=>{t.forEach((n,s)=>{fe[n]={ri:e,k:s,n:t.length}})});const js=[1,.62],Vs=wt.map(([t,e])=>{const n=fe[t],s=fe[e];return n.ri===s.ri&&n.ri<2&&((n.k+1)%n.n===s.k||(s.k+1)%s.n===n.k)}),Se=new Array(16);Et[2]?.forEach((t,e)=>{Se[t]=e}),Et[1]?.forEach((t,e)=>{Se[t]=4+e}),Et[0]?.forEach((t,e)=>{Se[t]=10+e});const Qr={order:[...Array(16).keys()].sort((t,e)=>(Se[t]??0)-(Se[e]??0))},ke={equator:Et[0],inner:Et[1],apexes:[Et[2]?.[0],Et[2]?.[1]],sinks:Et[2].slice(2)},Zr=Mr(ke),$e=new Uint8Array(wt.length),He=new Float64Array(wt.length),Ye=new Float64Array(wt.length),Dn=new Uint8Array(wt.length),qe=new Float64Array(wt.length),Ln=new Float64Array(Lt.length),$s=new Float64Array(Lt.length),Hs=new Float64Array(Lt.length),Ke=new Uint8Array(Lt.length),ee=new Float64Array(Lt.length),Bn=new Float64Array(16),Jr=new Float64Array(16),de={scale:new Float64Array(16),fade:new Float64Array(16),white:new Float64Array(16)},Ys=new Float64Array(wt.length),qs=new Float64Array(wt.length),Ks=new Float64Array(Lt.length),Us=new Float64Array(Lt.length),Xs=new Float64Array(wt.length),Wn=new Float64Array(Lt.length),Qs=new Float64Array(16);function ti(t,e,n,s){const o=window.devicePixelRatio||1;return e.width=t*o,e.height=t*o,{size:t,accent:\\"\\",dim:\\"\\",hot:\\"\\",bg:\\"\\",accRgb:[127,220,255],dimRgb:[93,104,132],hotRgb:[255,162,87],bgRgb:[5,7,13],boost:1,haloBoost:1,lastRead:0,a:.4,b:.9,last:Yr(),lastReal:performance.now(),cur:{...Gn.idle},heat:0,blink:new mo,gaze:new Mo,lid:0,wink:0,happy:0,eye:{x:0,y:0},pointer:new yo,glow:null,noticeAt:Number.NEGATIVE_INFINITY,sendoffAt:Number.NEGATIVE_INFINITY,sendoffDir:{dx:1,dy:0},sendoffStrength:1,receiveAt:Number.NEGATIVE_INFINITY,crystal:0,crystalRaw:!1,crystalAt:Number.NEGATIVE_INFINITY,answerAt:Number.NEGATIVE_INFINITY,flickerAt:Number.NEGATIVE_INFINITY,flickerBoost:0,cinch:new rr(s),cinchGate:0,stormHome:new Float64Array(32),meteorFollow:0,calm:tr()}}function Zs(t,e,n,s){const o=n===null;t.lineWidth=1.4;for(let a=0;a<wt.length;a++){if($e[a])continue;const[i,c]=wt[a],r=e[i],h=e[c],l=Ys[a];n&&(t.strokeStyle=ue(yt(n.dim,n.bright,Ye[a]),n.cool,l));const d=o?qs[a]:1;if(!(d<=.01)&&(t.globalAlpha=He[a]*s*d,t.beginPath(),t.moveTo(r[0],r[1]),t.lineTo(h[0],h[1]),t.stroke(),Dn[a])){const u=o?Xs[a]:1;t.globalAlpha=qe[a]*s*u,n&&(t.strokeStyle=ue(yt(n.bright,[255,244,224],.75),n.coolCore,l)),t.lineWidth=.7,t.beginPath(),t.moveTo(r[0],r[1]),t.lineTo(h[0],h[1]),t.stroke(),t.lineWidth=1.4}}for(let a=0;a<e.length;a++){const i=e[a],c=Hs[a],r=o?Us[a]:1;if(Ln[a]*r<=.01)continue;const h=Ks[a];if(t.globalAlpha=Ln[a]*s*r,n&&(t.fillStyle=ue(yt(n.dim,n.bright,Math.max($s[a],.35)),n.cool,h)),t.beginPath(),t.arc(i[0],i[1],c,0,Math.PI*2),t.fill(),Ke[a]){const l=o?r*Wn[a]:1;t.globalAlpha=ee[a]*s*l,n&&(t.fillStyle=ue(yt(n.bright,[255,248,235],.8),n.coolCore,h)),t.beginPath(),t.arc(i[0],i[1],c*.45,0,Math.PI*2),t.fill()}}}function ei(t,e,n,s,o,a,i,c){const r=e.getContext(\\"2d\\");if(!r)return;const h=window.devicePixelRatio||1,l=t.size;if(t.glow||(t.glow=zs(null,e.width,e.height),Ir(r,t.glow,h,_s(1,l,h))),t.lastRead===0||s-t.lastRead>400){const y=getComputedStyle(e);t.accent=(y.getPropertyValue(\\"--wire-accent\\")||y.getPropertyValue(\\"--accent\\")||t.accent).trim(),t.dim=(y.getPropertyValue(\\"--wire-dim\\")||y.getPropertyValue(\\"--fg-3\\")||t.dim).trim(),t.hot=(y.getPropertyValue(\\"--wire-hot\\")||t.hot).trim(),t.bg=(y.getPropertyValue(\\"--bg-0\\")||t.bg).trim(),t.boost=Number.parseFloat(y.getPropertyValue(\\"--wire-boost\\"))||1,t.haloBoost=Number.parseFloat(y.getPropertyValue(\\"--halo-boost\\"))||1,t.accRgb=Ve(t.accent),t.dimRgb=Ve(t.dim),t.hotRgb=Ve(t.hot),t.bgRgb=Ve(t.bg||\\"#05070d\\"),t.lastRead=s}const d=Math.min((n-t.last)/1e3,.05);t.last=n;const u=Math.min(Math.max(0,s-t.lastReal)/1e3,.05);t.lastReal=s;const m=n/1e3,g=o.state,p=o.emoteT,M=null,w=Ds(g)?jr(g,p):null,x=0,k=0,b=1,I=Gn[g]??Gn.idle,A=he(),O=o.crystalActive&&g===\\"working\\"?1:0;t.crystal=A?O:t.crystal+(O-t.crystal)*Math.min(d*3,1),o.crystalActive!==t.crystalRaw&&(t.crystalRaw=o.crystalActive,o.crystalActive?t.crystalAt=n:t.answerAt=n);const S=t.crystal,v=t.cur;for(const y of Object.keys(v)){const U=I[y]+((Ur[y]??I[y])-I[y])*S;v[y]+=(U-v[y])*Math.min(d*4,1)}t.heat+=(0-t.heat)*Math.min(d*3,1);const q=A?ar():t.cinch.frame(n),xt=0;t.cinchGate=A?xt:t.cinchGate+(xt-t.cinchGate)*Math.min(d*3,1);const G=q?q.k*t.cinchGate:0,D=vn(G),pt=P(G),gt=q?q.lift*t.cinchGate:0,st=q&&!A?cr(q):{motes:[],arrival:0},C=A?0:t.flickerBoost*on(n-t.flickerAt),L=C*sn.glowSpill;er(t.calm,g===\\"listening\\",d);const V=1;t.a+=(v.sa*D.spin*V+0+0)*d,t.b+=(v.sb*D.spin*V+0)*d,t.meteorFollow=0,w?.gaze?t.gaze.look(w.gaze.x,w.gaze.y):t.gaze.free(),t.pointer.configure(c.options);const B=t.pointer.update(u),f=c.enabled&&Kr(g,M,c.priority,w)?B.weight:0,T=dr(n-t.sendoffAt,t.sendoffStrength);T.look>f?t.gaze.attract(t.sendoffDir.dx*.9,t.sendoffDir.dy*.8,T.look):t.gaze.attract(B.x,B.y,f);const et=c.options.trackHz??Un.trackHz;t.gaze.setResponse(Ce+(et-Ce)*Math.max(f,T.look)),t.eye=t.gaze.update(u),t.lid=Math.max(v.lidBase,t.blink.update(u,w?.suppressBlink??!1)),w&&(t.lid=Math.max(t.lid,w.lid)),t.lid=Math.max(t.lid,D.lid),q?.phase===\\"out\\"&&(t.lid=Math.max(t.lid,mt(q.u,.1,.65)*t.cinchGate)),t.wink=0,t.happy=Math.max(w?.happy??0,0);const z=l/2,{accRgb:Rt,dimRgb:Qe,hotRgb:Nt,bgRgb:qt,boost:Bt}=t,Mt=(qt[0]+qt[1]+qt[2])/3>128,Wt=t.heat,{wire:ut,core:Ft}=Sr(Wt,S),{cool:bt,coolCore:_t}=br(Rt),ne=yt(Rt,Nt,ut),jt=yt(Qe,[Nt[0]*.55,Nt[1]*.5,Nt[2]*.45],ut),Kt=ue(yt(Rt,Nt,ut),bt,S),Ze=yt(yt(Rt,Nt,ut),bt,S),ge=(1+v.breath*Math.sin(n/650)+0*v.breath*1.6)*(1+.035*T.exhale),se=l*.27*ge*v.scale*1,ot=se*D.scale,Vt=0,Je=0;let oe=0,me=0,Ae=0,Re=1,Z=1;w&&(oe=w.rot,me=w.tx*l,Ae=w.ty*l,Re=w.sx,Z=w.sy);const at=Math.cos(oe),$t=Math.sin(oe),Me=(y,U)=>{const $=(y-z)*Re,_=(U-z)*Z;return[z+me+$*at-_*$t,z+Ae+$*$t+_*at]};r.setTransform(h,0,0,h,0,0),r.clearRect(0,0,l,l);const rt=Er(n-t.noticeAt),Tt=gr(n-t.receiveAt),tn=b*1*(1-.7*k)*(1+3*x)*(t.haloBoost*v.glow*1*(.1+Wt*.16+v.breath*.6*(.5+.5*Math.sin(n/650)))+rt.strength*.3+T.glow*.22+Tt.glow*.2+(w?.glow??0)*.18+pt*.08*(.4+.6*st.arrival)+gt*.3+L*.5+We(t.calm,0)*.25*v.flat),Ie=r.createRadialGradient(z,z,0,z,z,l/2);Ie.addColorStop(0,Ws(Kt,tn)),Ie.addColorStop(1,Ws(Kt,0)),r.fillStyle=Ie,r.fillRect(0,0,l,l);const ve=Je+0+(w?.spin??0),no=Math.cos(t.a+ve),so=Math.sin(t.a+ve),oo=Math.cos(t.b+(w?.pitch??0)),ao=Math.sin(t.b+(w?.pitch??0)),$n=v.jitter*Math.sin(p*Math.PI)*.09,St=Lt.map(([y=0,U=0,$=0,_=0],ct)=>{const ft=y*no-_*so,zt=y*so+_*no,J=U*oo-$*ao,kt=U*ao+$*oo,nt=2.6/(2.6-zt*.55),Ht=ft*nt,nn=J*nt,Kn=3.4/(3.4-kt*nt*.5);let fo=z+Ht*Kn*ot*.5,po=z+nn*Kn*ot*.5;return $n>.001&&(fo+=ae(m*14+ct*3.1)*$n*ot,po+=ae(m*13+ct*5.7)*$n*ot),[fo,po,(nt+Kn)/2,zt]}),it=v.flat*v.flat*(3-2*v.flat);if(it>.001){const y=l*.4*ge;for(let U=0;U<16;U++){const $=fe[U],_=St[U];if($.ri===2){_[0]+=(z-_[0])*it,_[1]+=(z-_[1])*it;continue}const ct=Qa[$.ri]+$.k/$.n*Math.PI*2-Math.PI/2;_[0]+=(z+Math.cos(ct)*js[$.ri]*y-_[0])*it,_[1]+=(z+Math.sin(ct)*js[$.ri]*y-_[1])*it}}_a(Vt,Qr,St,z,ot,m,Bn),de.scale.fill(1),de.fade.fill(1),de.white.fill(0);const ro=0;Jr.fill(0);const io=[];if(xr(S,ke,St,z,ot,m,Qs),oe!==0||me!==0||Ae!==0||Re!==1||Z!==1)for(const y of St){const[U,$]=Me(y[0],y[1]);y[0]=U,y[1]=$}const Ee=ut,hi=1-P(S*1.6);for(let y=0;y<wt.length;y++){const[U,$]=wt[y],_=St[U],ct=St[$],ft=(_[2]+ct[2])/2-.9,zt=(1-Math.min(Bn[U]??0,Bn[$]??0)*.97)*b;let J=Math.max(.3,Math.min(.9,.35+ft*.5))*Bt;if(v.shimmer>0&&(J*=1-v.shimmer*.3*(.5+.5*Math.sin(n/240+y*2.7))),Vs[y])J+=(Math.min(1,.85*Bt)-J)*it;else if(J*=1-it,J*zt<.02){$e[y]=1;continue}if(J*=hi,_[3]>0&&ct[3]>0&&(J*=D.outer),J*=(1+.5*gt)*(1+.5*ro),J<.02){$e[y]=1;continue}$e[y]=0;const kt=Math.max(Math.max(0,Math.min(1,.5+(_[3]+ct[3])*.35)),it*.9),nt=C>0?C*an(y,n):0;if(Ye[y]=Math.max(kt,Math.min(1,nt*.8),ro,.6*x),He[y]=Math.min(1,J*(.85+.15*kt)*(1+.85*nt))*zt,Dn[y]=(Ee>.02||nt>.08)&&kt>.5?1:0,qe[y]=Math.min(1,J)*Math.max(Ee,nt*1.1)*.85*zt,Vs[y]&&it>.01){const Ht=We(t.calm,fe[U].ri)*it;Ht>.01&&(Ye[y]=Math.min(1,Ye[y]+Ht),He[y]=Math.min(1,He[y]*(1+.6*Ht)),Mt||(Dn[y]=1,qe[y]=Math.max(qe[y],Math.min(1,.75*Ht))))}Ys[y]=S,qs[y]=1/(1+.85*nt),Xs[y]=nt>0?Ee/Math.max(Ee,nt*1.1):1}for(let y=0;y<St.length;y++){const U=St[y],$=fe[y],_=y===ke.apexes[0]||y===ke.apexes[1],ct=!_&&$.ri===2,ft=($.ri===2?1-it:1)*(ct?1-S:1),zt=1+v.pulse*.6*Math.max(0,Math.sin(n/300+y*.8)),J=Math.max(Math.max(0,Math.min(1,.5+U[3]*.6)),it);$s[y]=J,Hs[y]=(2.1+.7*J)*zt*(l/280)*de.scale[y],Ln[y]=Math.min(1,Math.max(.65,Math.min(1,.6+(U[2]-.9)*.5))*Bt)*ft*de.fade[y]*b*(1+.4*gt);const kt=(Ft>.02||C>.2)&&J>.4&&ft>.5,nt=_?S:0;Ke[y]=kt||nt>.02?1:0,ee[y]=Math.max(kt?Math.max(Ft,C*.5)*ft:0,nt*ft);const Ht=ee[y];if(C>0&&Ht>0){const Te=Ft>.02&&J>.4&&ft>.5?Ft*ft:0;Wn[y]=Math.min(1,Math.max(Te,nt*ft)/Ht)}else Wn[y]=1;const nn=de.white[y];if(nn>.02&&(Ke[y]=1,ee[y]=Math.max(ee[y],nn*ft*b)),$.ri<2&&it>.01&&!Mt){const Te=We(t.calm,$.ri)*it;Te>.01&&(Ke[y]=1,ee[y]=Math.max(ee[y],Math.min(1,.85*Te)))}Ks[y]=S,Us[y]=_?1-S+S*Q.apexGlow:1-S}Ar({ctx:r,k:S,layout:ke,edges:Zr,pts:St,depth:Qs,ageSec:A?3:(n-t.crystalAt)/1e3,sinceAnswerMs:o.crystalActive?Number.POSITIVE_INFINITY:n-t.answerAt,colors:{dim:jt,cool:bt,coolCore:_t,boost:Bt}});const en=q?{ctx:r,frame:q,k:G,gate:t.cinchGate,c:z,R0:se,size:l,pts:St,still:A,colors:{dim:jt,bright:ne,boost:Bt}}:null;en&&lr(en,st.arrival);const Hn=Math.min(1.6,(Math.max(Ee,S*.55)+L)*t.haloBoost);Hn>.02&&(t.glow=zs(t.glow,e.width,e.height),Os(r,t.glow,{dpr:h,blurPx:_s(Hn,l,h),tint:ue(yt(Nt,[255,236,200],.3),_t,S*.7),alpha:Math.min(1,.9*Hn)},y=>Zs(y,St,null,1/Nn))),Zs(r,St,{dim:jt,bright:ne,cool:bt,coolCore:_t},1),r.globalAlpha=1,it>.01&&nr(r,t.calm,[Et[0],Et[1]],St,it,Mt?Rt:bt,Mt?Rt:_t,l/280),io.length>0&&Pa(r,io,{wire:ne,bg:qt,boost:Bt}),en&&hr(en,st.motes),rt.strength>.005&&(r.strokeStyle=Dt(Ze,.6*rt.strength),r.lineWidth=1.4*(l/280),r.beginPath(),r.arc(z,z,Math.min(l*.48,ot*(1.1+.65*rt.spread)),0,R),r.stroke());const Yn=yt(yt(Rt,Nt,Ft),bt,.4*S),qn=yt(Yn,[255,246,230],Math.min(.95,.45+L*.3)),co=1,ui=(1-Vt*.18)*v.eyeScale*1*1,lo=t.eye.x*ot*.1,ho=t.eye.y*ot*.08,fi=Math.sin(t.a)*ot*.05*(1-it),di=Math.sin(t.b*.8)*ot*.04*(1-it),uo=[];for(const y of[-1,1]){const U=Me(z+(y*ot*.34+lo+fi)*co,z+(-ot*.1+ho+di)*co);uo.push({side:y,...za(Vt,y,U),alpha:1,z:0})}const pi=y=>{const $=(1-Math.max(t.lid,y.side===1?t.wink:0))*v.eyeScale,_=ot*.085*ui*y.depthMul,ct=y.alpha*b,ft=r.createRadialGradient(y.x,y.y,0,y.x,y.y,_*3.2);if(ft.addColorStop(0,Dt(qt,.75)),ft.addColorStop(1,Dt(qt,0)),r.fillStyle=ft,r.beginPath(),r.arc(y.x,y.y,_*3.2,0,R),r.fill(),r.lineCap=\\"round\\",t.happy>.5)r.strokeStyle=Dt(qn,.95*ct),r.lineWidth=Math.max(1.4,_*.5),r.beginPath(),r.arc(y.x,y.y+_*.7,_*1.15,Math.PI*1.15,Math.PI*1.85),r.stroke();else if($<.12)r.strokeStyle=Dt(qn,.8*ct),r.lineWidth=Math.max(1.2,_*.4),r.beginPath(),r.moveTo(y.x-_,y.y),r.lineTo(y.x+_,y.y),r.stroke();else{const zt=_*1.35*Math.max(.1,$),J=_*(2.1+L*.5),kt=r.createRadialGradient(y.x,y.y,0,y.x,y.y,J);kt.addColorStop(0,Dt(qn,.95*ct)),kt.addColorStop(.45,Dt(Yn,.5*ct)),kt.addColorStop(1,Dt(Yn,0)),r.fillStyle=kt,r.beginPath(),r.arc(y.x,y.y,J,0,R),r.fill();const nt=c.pupilShift*(1-Vt);r.fillStyle=Dt([255,248,235],.95*ct),r.beginPath(),r.ellipse(y.x+lo*nt,y.y+ho*nt,_*.62,zt*.62,0,0,R),r.fill()}};for(const y of uo)pi(y);r.globalAlpha=1,w&&Ds(g)&&Vr({ctx:r})}function Js(t,e){const n=Math.round(e*(window.devicePixelRatio||1));return t.width===n&&t.height===n?!1:(t.width=n,t.height=n,!0)}const pe={sendoffFirstmate:.56,sendoffOrbit:.37,sendoffGlyph:.11,crewmateGlyph:.8,sendoffDelayMs:500,workingSpin:1.5},ni=qr();function si(t){return{state:\\"idle\\",busy:!1,phase:t,emoteT:0,variant:null,clip:\\"none\\",blendT:1,crystalActive:!1,folding:!1}}function jn(t,e){const n=t.trim();if(n[0]===\\"#\\"&&n.length>=7){const o=Number.parseInt(n.slice(1,7),16);return[o>>16&255,o>>8&255,o&255]}const s=n.match(/[\\\\d.]+/g);return s&&s.length>=3?[Number(s[0]),Number(s[1]),Number(s[2])]:e}function Ue(t,e){const n=getComputedStyle(t);return{accent:jn(n.getPropertyValue(\\"--wire-accent\\")||n.getPropertyValue(\\"--accent\\"),e?.accent??[127,220,255]),hot:jn(n.getPropertyValue(\\"--wire-hot\\")||n.getPropertyValue(\\"--hot\\"),e?.hot??[255,162,87]),quiet:jn(n.getPropertyValue(\\"--fg-3\\"),e?.quiet??[148,156,168]),boost:Number.parseFloat(n.getPropertyValue(\\"--wire-boost\\"))||1}}function Pe(t,e){const n=document.createElement(\\"canvas\\");return n.setAttribute(\\"aria-hidden\\",\\"true\\"),n.style.zIndex=String(e),n.style.width=\\"0px\\",n.style.height=\\"0px\\",t.append(n),n}function Xe(t,e){const n=`${e}px`;return t.style.width!==n&&(t.style.width=n,t.style.height=n),Js(t,e)}function Vn(t,e){const n=t.getContext(\\"2d\\");if(!n)return null;const s=window.devicePixelRatio||1;return n.setTransform(s,0,0,s,0,0),n.clearRect(0,0,e,e),n}class to{constructor(e){this.canvas=e}canvas;sim=null;since=performance.now();restyle(){this.sim&&(this.sim.lastRead=0)}sendoff(e,n,s,o){if(!this.sim)return;const a=Math.hypot(n,s)||1;this.sim.sendoffAt=e,this.sim.sendoffDir={dx:n/a,dy:s/a},this.sim.sendoffStrength=o}draw(e,n){const s=Xe(this.canvas,e);if(!this.sim||this.sim.size!==e||s){const o=this.sim;this.sim=ti(e,this.canvas,0,0),Js(this.canvas,e),o&&(this.sim.sendoffAt=o.sendoffAt,this.sim.sendoffDir=o.sendoffDir,this.sim.sendoffStrength=o.sendoffStrength)}ei(this.sim,this.canvas,n,n,si(n-this.since),0,0,ni)}}function oi(t){const e=new to(Pe(t,0));return{host:t,draw:n=>e.draw(t.clientWidth,n),restyle:()=>e.restyle()}}function ai(t){const e=Pe(t,0),n=Math.random()*1e3;let s=Math.random()*Math.PI*2,o=Number.NaN,a=null;return{host:t,draw(i,c){const r=t.clientWidth,h=r*pe.crewmateGlyph,l=Math.ceil(r*2);Xe(e,l);const d=Vn(e,l);d&&(a??=Ue(t),!c&&Number.isFinite(o)&&(s+=pe.workingSpin*Math.min((i-o)/1e3,.05)),o=i,ds(d,ri(0,0,h,s,n),l/2,l/2,a,i))},restyle(){a=Ue(t,a??void 0)}}}function ri(t,e,n,s,o){return{id:\\"crewmate\\",status:\\"working\\",phase:\\"orbiting\\",leaveMode:null,x:t,y:e,depth:1,size:n,alpha:1,unfold:1,spark:0,trail:[],work:1,spin:s,nudge:0,flash:0,flicker:0,seed:o}}function ii(t,e){const n=Pe(t,0),s=new to(Pe(t,1)),o=Pe(t,2),a=performance.now(),i=new Xa(a,{...kn,radius:lt.startRadiusPx},Math.random,\\"adaptive\\");i.spawn(\\"crewmate\\",\\"working\\",e?a:a+pe.sendoffDelayMs,e);let c=null;return{host:t,draw(r,h){const l=t.clientWidth,d=i.update(r,h);for(const M of i.takeCues())M.kind===\\"sendoff\\"&&s.sendoff(r,M.dx,M.dy,M.strength);s.draw(Math.round(l*pe.sendoffFirstmate),r),Xe(n,l),Xe(o,l);const u=Vn(n,l),m=Vn(o,l);if(!u||!m)return;c??=Ue(t);const g=l*pe.sendoffOrbit/lt.startRadiusPx,p=l*pe.sendoffGlyph/Pn;for(const M of d.crew){const w=M.depth>=.5||M.spark>.7?m:u,{streak:x,...k}=M;ds(w,{...k,x:M.x*g,y:M.y*g,size:M.size*p,trail:M.trail.map(b=>({x:b.x*g,y:b.y*g}))},l/2,l/2,c,r)}},restyle(){s.restyle(),c=Ue(t,c??void 0)}}}function ci(t){return t.offsetParent!==null&&getComputedStyle(t).visibility!==\\"hidden\\"}function li(t=document){const e=[...t.querySelectorAll(\\"[data-inf-stage]\\")];if(!e.length)return;for(const l of t.querySelectorAll(\\"[data-inf-stage-still]\\"))l.style.display=\\"none\\";const n=he(),s=[];for(const l of e){l.hidden=!1;const d=l.dataset.infStage;d===\\"firstmate\\"?s.push(oi(l)):d===\\"crewmate\\"?s.push(ai(l)):d===\\"sendoff\\"&&s.push(ii(l,n))}const o=new Set(s.map(l=>l.host));let a=0;const i=()=>{if(a=0,he())return;const l=performance.now();for(const d of s)o.has(d.host)&&ci(d.host)&&d.draw(l,!1);o.size&&(a=requestAnimationFrame(i))},c=()=>{if(he()){cancelAnimationFrame(a),a=0;const l=performance.now();for(const d of s)d.draw(l,!0)}else!a&&o.size&&(a=requestAnimationFrame(i))};if(typeof IntersectionObserver==\\"function\\"){const l=new IntersectionObserver(d=>{for(const u of d){const m=u.target;u.isIntersecting?o.add(m):o.delete(m)}c()});for(const d of s)l.observe(d.host)}typeof ResizeObserver==\\"function\\"&&new ResizeObserver(()=>{he()&&c()}).observe(t.body);const r=()=>{for(const l of s)l.restyle();he()&&c()};window.inf?.onTheme?.(r),window.matchMedia?.(\\"(prefers-reduced-motion: reduce)\\").addEventListener?.(\\"change\\",c),c()}li()})();"}');
   const sources = {
     map,
     stage
@@ -210948,6 +212531,22 @@ ${startersHtml()}`;
       strictObject({ kind: literal("never-ran") })
     ]).optional()
   });
+  const hostLabel = "[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?";
+  const HOST_NAME = new RegExp(`^(?=.{1,253}$)${hostLabel}(?:\\.${hostLabel})*$`, "i");
+  const IPV6 = /^[0-9a-f:.]{2,45}$/i;
+  const dialAddressSchema = string().refine((text) => splitDialAddress(text) !== null, {
+    // i18n-exempt: this is a schema diagnostic, not the localized recovery message.
+    message: "Expected host:port"
+  });
+  function splitDialAddress(text) {
+    const match = /^(?:\[([^\]]+)\]|([^:[\]]+)):(\d{1,5})$/.exec(text);
+    if (!match) return null;
+    const [, v6, name, portText] = match;
+    const port = Number(portText);
+    if (!Number.isInteger(port) || port < 1 || port > 65535) return null;
+    if (v6 !== void 0) return IPV6.test(v6) && v6.includes(":") ? { host: v6, port } : null;
+    return name !== void 0 && HOST_NAME.test(name) ? { host: name, port } : null;
+  }
   const updateChannelSchema = _enum(["stable", "alpha"]);
   const updateWorkSchema = object({
     state: _enum(["saving", "resuming"]),
@@ -211069,23 +212668,9 @@ ${startersHtml()}`;
   const KEY_TEXT_PATTERN = /^[A-Za-z0-9_-]{43}$/;
   const keyTextSchema = string().regex(KEY_TEXT_PATTERN);
   const deviceNameSchema = string().trim().min(1).max(64).regex(/^[^\p{Cc}\p{Cf}\p{Zl}\p{Zp}]+$/u);
-  const hostLabel = "[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?";
-  const HOST_NAME = new RegExp(`^(?=.{1,253}$)${hostLabel}(?:\\.${hostLabel})*$`, "i");
-  const IPV6 = /^[0-9a-f:.]{2,45}$/i;
-  const dialAddressSchema = string().refine((text) => splitDialAddress(text) !== null, {
-    message: "Expected host:port"
-  });
-  function splitDialAddress(text) {
-    const match = /^(?:\[([^\]]+)\]|([^:[\]]+)):(\d{1,5})$/.exec(text);
-    if (!match) return null;
-    const [, v6, name, portText] = match;
-    const port = Number(portText);
-    if (!Number.isInteger(port) || port < 1 || port > 65535) return null;
-    if (v6 !== void 0) return IPV6.test(v6) && v6.includes(":") ? { host: v6, port } : null;
-    return name !== void 0 && HOST_NAME.test(name) ? { host: name, port } : null;
-  }
   const homeViaSchema = literal("ssh");
   const PAIRING_LINK_ALSO_MAX = 8;
+  const ADDED_ADDRESSES_MAX = 2;
   strictObject({
     /** The kind the home made the link for. */
     kind: deviceKindSchema,
@@ -211454,7 +213039,26 @@ ${startersHtml()}`;
      * PC): + A computer offers the link and the command instead of the address
      * form. Absent where it can.
      */
-    addsByAddress: literal(false).optional()
+    addsByAddress: literal(false).optional(),
+    /**
+     * Addresses a window gave this home after it reached the home there with
+     * the home's own key (docs/devices.md, "An address a window gave"),
+     * newest first: who gave each, by id and the name Devices shows, and
+     * when. Links and welcomes offer them after this computer's own; the
+     * connection never listens on them. Absent while there are none.
+     */
+    added: array(
+      strictObject({
+        address: dialAddressSchema,
+        by: string().min(1).max(64),
+        byName: string().min(1).max(128).optional(),
+        at: number().int().nonnegative()
+      })
+    ).max(ADDED_ADDRESSES_MAX).optional()
+  });
+  strictObject({
+    outcome: _enum(["reached", "other-key", "no-answer", "not-an-address", "no-route"]),
+    at: dialAddressSchema.optional()
   });
   strictObject({
     /** The address that answered last, dialed first. */
@@ -211683,6 +213287,14 @@ ${startersHtml()}`;
        * waits for an update there (docs/view.md, "A first mate on an older version").
        */
       devicesNeedUpdateThere: literal(true).optional(),
+      /**
+       * This computer dials the first mate at addresses it keeps, rather than
+       * only through that computer's own SSH, so while it is out of reach
+       * Settings -> Devices offers Reach it at another address (docs/view.md,
+       * "Out of reach: another address"). Absent when Can control your first
+       * mate is off: the home refuses this window's hello at every address.
+       */
+      reachesAnother: literal(true).optional(),
       /**
        * The first mate there does not answer Settings -> Secrets from a view
        * (the `secrets-from-a-view` contract change), so Secrets says to update
@@ -212848,12 +214460,15 @@ ${startersHtml()}`;
     cpu: number().finite().positive(),
     memoryBytes: number().int().positive().max(Number.MAX_SAFE_INTEGER)
   });
+  const loadPrioritySchema = number().int().min(0).max(3);
   const loadRunSchema = object({
     id: string().uuid(),
     taskId: string().min(1),
     demand: loadDemandSchema,
     state: _enum(["waiting", "running"]),
     ahead: number().int().nonnegative(),
+    /** Its task's priority when it is not normal (2); absent from an older computer. */
+    priority: loadPrioritySchema.optional(),
     reason: _enum(["line", "capacity", "pressure", "unavailable"]).optional(),
     /** First in line and waiting for room: what the line had to give when it last compared. */
     free: object({
@@ -212878,7 +214493,8 @@ ${startersHtml()}`;
       request: tuple([
         object({
           overrides: array(string().min(1)),
-          moving: array(string().min(1)).optional()
+          moving: array(string().min(1)).optional(),
+          priorities: record(string().min(1), loadPrioritySchema).optional()
         })
       ])
     }
@@ -214688,8 +216304,8 @@ ${startersHtml()}`;
     words: string(),
     /**
      * The words as a fact, worded where they are shown; `words` is its English
-     * (docs/i18n.md, "Saved facts"). The premium-model, model-full and Use on waits
-     * carry one so far.
+     * (docs/i18n.md, "Saved facts"). The premium-model, model-full, Use on and
+     * source-home waits carry one so far.
      */
     said: saidPartSchema.optional(),
     /** When this kind of placement wait began; unchanged by fresh resource readings. */
@@ -219901,7 +221517,7 @@ ${startersHtml()}`;
       toRequest: () => [],
       invalidate: { pollMs: 6e4 },
       // i18n-exempt: served only to the first mate, as the read's description (src/core/pi/appReads.ts).
-      description: "The host the usage report sends every model's work to, from a company's Claude Code reporting setup; claudeOnly when only Claude's own records go there, such as a setup over gRPC; null when no host is known, which includes Claude's own client reporting straight to a company setup this app cannot read; connection is the host of the reporting connection the person added in Settings → Intelligence, which gets the same work too; connectionRefusal is why that connection's last send did not get through (unreachable, secure-connection or refused), until a send does or the person saves it again."
+      description: "The host the usage report sends every model's work to, from a company's Claude Code reporting setup; claudeOnly, set only by older builds, when only Claude's own records go there; null when no host is known, which includes Claude's own client reporting straight to a company setup this app cannot read; connection is the host of the reporting connection the person added in Settings → Intelligence, which gets the same work too; connectionRefusal is why that connection's last send did not get through (unreachable, secure-connection or refused), until a send does or the person saves it again."
     }),
     "usage.tasks": entry({
       channel: "inf:usage:tasks",

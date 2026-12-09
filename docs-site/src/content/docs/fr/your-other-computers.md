@@ -31,7 +31,9 @@ source:
   "#if-the-lost-computer-comes-back":
     "1e3636cfd5fa6a15"
   "#how-computers-find-each-other":
-    "cfb7966043b960cb"
+    "cab0d4fde406a671"
+  "#reach-your-first-mate-at-another-address":
+    "a353ca76b8c6dcc7"
   "#built-in-tailscale":
     "ef3ac1b2f938abd2"
 title: Vos autres ordinateurs
@@ -268,6 +270,14 @@ Réglages → **Appareils** affiche **Comment les autres appareils trouvent cet 
 **Par Internet** indique « Jamais. Infinitary n’ouvre pas cet ordinateur à Internet. »
 Pour piloter votre second depuis ailleurs, placez les deux ordinateurs sur le même réseau privé.
 
+### Joindre votre second à une autre adresse {#reach-your-first-mate-at-another-address}
+
+Un ordinateur peut transmettre l’un de ses ports à un autre, comme un PC Windows à un système Linux qu’il exécute.
+Votre second répond alors à une adresse que son propre ordinateur ne connaît pas.
+Sur un ordinateur qui le contrôle, pendant qu’il est hors de portée, ouvrez Réglages → **Appareils** et appuyez sur **Joindre … à une autre adresse** sous sa ligne.
+Saisissez l’adresse, ou l’adresse et le port, puis appuyez sur **Essayer**.
+Infinitary garde l’adresse seulement si votre second y répond avec sa propre clé, puis s’y connecte.
+Votre second propose ensuite cette adresse à vos autres appareils après les siennes, sous **Adresses données par vos appareils**, où **Retirer** la retire.
 
 ## Tailscale intégré {#built-in-tailscale}
 

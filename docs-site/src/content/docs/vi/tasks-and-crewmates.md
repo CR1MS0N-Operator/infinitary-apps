@@ -19,7 +19,7 @@ source:
   "#rigor":
     "ef3bd6c097ab587b"
   "#when-a-new-review-runs":
-    "808a9743d8084b73"
+    "ec0584cf67df91ec"
   "#which-model-reviews":
     "aafa49e9940f1417"
   "#asking-before-merging":
@@ -195,6 +195,7 @@ Khi đó, thông tin **Rà soát** của tác vụ ghi “cùng tệp với phi�
 Một lần đẩy lên để cập nhật tác vụ theo nhánh chính của nó giữ nguyên lượt rà soát mã khi bản thân thay đổi đọc vẫn như cũ, và người rà soát đánh giá xem bằng chứng có còn đúng không.
 Một lần đẩy lên dựng lại thay đổi trên các thay đổi đã phê duyệt khác đang được gộp cùng nó cũng giữ lượt rà soát mã theo cách đó: chỉ các dòng của chính thay đổi được tính, và các tệp mà dự án đánh dấu là được tạo tự động bị bỏ ra.
 Một lần đẩy lên làm thay đổi tệp sẽ được rà soát phần đã thay đổi, và thủy thủ chạy lại các kiểm tra mà thay đổi đó chạm tới.
+Mỗi bước giữa rà soát và thủy thủ hiện trong **Hoạt động** của tác vụ thành một dòng, chẳng hạn "Vòng rà soát 2 ở 7551832 tìm thấy 8 điểm cần sửa; ứng dụng đã gửi chúng cho thủy thủ.", còn những lời đã gửi cho thủy thủ vẫn nằm trong thẻ **Thủy thủ**.
 
 ### Mô hình nào rà soát {#which-model-reviews}
 

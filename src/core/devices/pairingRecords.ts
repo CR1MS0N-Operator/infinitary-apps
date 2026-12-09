@@ -1,10 +1,12 @@
 import {
+  ADDED_ADDRESSES_MAX,
   automaticStartupSchema,
   deviceChipSchema,
   deviceKindSchema,
   deviceNameSchema,
   deviceSystemSchema,
   deviceViewSchema,
+  dialAddressSchema,
   KEY_TEXT_PATTERN,
 } from "@shared/devices";
 import { remoteLoginAddressSchema } from "@shared/remoteLogin";
@@ -197,6 +199,27 @@ export const abilitiesFileSchema = z.strictObject({
   version: z.literal(1),
   devices: z.record(z.string().min(1).max(64), abilityRecordSchema),
 });
+
+/**
+ * Addresses a window gave this home (docs/devices.md, "An address a window
+ * gave"), newest first: each with the id of the device that gave it and
+ * when. A file of its own, and never part of the record a move or a copy
+ * carries: each address reaches this computer, not the first mate.
+ */
+export const ADDED_ADDRESSES_FILE = "added-addresses.json";
+export const addedAddressesFileSchema = z.strictObject({
+  version: z.literal(1),
+  added: z
+    .array(
+      z.strictObject({
+        address: dialAddressSchema,
+        by: z.string().min(1).max(64),
+        at: z.number().int().nonnegative(),
+      }),
+    )
+    .max(ADDED_ADDRESSES_MAX),
+});
+export type AddedAddressesFile = z.infer<typeof addedAddressesFileSchema>;
 
 // What the list keeps of a device: never what the home reads of it live.
 export const entrySchema = deviceViewSchema

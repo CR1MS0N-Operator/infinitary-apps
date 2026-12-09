@@ -11,7 +11,7 @@ source:
   "#integrations-you-connect":
     "dd7b886dec3befd4"
   "#your-companys-usage-reporting":
-    "7e3bbdd67c387beb"
+    "66757e1c14178b2d"
   "#your-own-usage-reporting":
     "713d7c8295a794cf"
   "#update-checks":
@@ -72,9 +72,9 @@ Infinitary 在你的电脑上运行，使用的是你已有的订阅。
 Claude 的工作以 Claude Code 自己会发送到那里的记录发送。
 其他模型的工作以相同的名称发送，附带模型、提供方、token、估算费用、由大副还是船员完成、工作类型，以及你的 Claude Code 登录邮箱，从不包含你的文字、任务标题或项目名称。
 设置 → “**用量**”会说明它发往何处。
-如果那个地方一直拒收 Claude 的工作，或无法访问，这一行会改为说明这一点。
+如果那个地方一直拒收船员的用量，或无法访问，这一行会改为说明这一点。
 由你公司的管理员为整台电脑管理的设置，会像以前一样直接作用于 Claude Code，Infinitary 也会以同样的方式把其他模型的工作发送到那里。
-无论哪种设置，只要通过 gRPC 发送用量，就只会收到 Claude 的工作，这时设置 → “**用量**”也会这样说明。
+无论设置以哪种方式发送用量都是如此：通过 HTTP（JSON 或 protobuf），或通过 gRPC。
 
 ## 你自己的用量报告 {#your-own-usage-reporting}
 

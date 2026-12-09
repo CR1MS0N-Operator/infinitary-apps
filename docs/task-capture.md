@@ -170,7 +170,7 @@ One module owns the walk (`src/core/tasks/askThreads.ts`, `AskThreads`): the thr
   A click on a card and words a report passed on continue the thread of the card's task, or the reporting task: the task joins the thread once that task is in it, and a click on a card the record never raised on a task continues none.
   The host's own delivery child, a review or a repair assessment, has no origin: it is always part of the work it checks, whatever turn filed it.
   Starting queued work (`update_task` `start_now`) is never an origin: the task stays in the thread that filed it.
-  The You asked line reads the same origin, so the line and the thread agree, apart from the report and follow-up routes, which the line follows and a thread never does.
+  The You asked line reads the same origin, so the line and the thread agree, apart from the report and follow-up routes, which the line follows and a thread never does; past a follow-up a crewmate found, the line names the task it was found on and quotes no message (`docs/card-authoring.md`, "The You asked line").
 - **Its own thread.**
   Two messages about the same work each keep their own thread and each end on their own; they can end on the same card.
   An answer once recorded never moves: work linked afterwards belongs to the newer message.

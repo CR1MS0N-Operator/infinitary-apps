@@ -1358,6 +1358,10 @@
     <string name="commandUsageWrappedWords">wrapped, 共有, 画像, 年間まとめ, 投稿</string>
     <string name="commandViewerSavePicture">ビューアの表示内容を保存</string>
     <string name="commandViewerSavePictureWords">ダウンロード, 画像, ピクチャ, ファイル, PDF, ビデオ, ビューア</string>
+    <string name="commandViewsLeft">左の表示に切り替える</string>
+    <string name="commandViewsLeftWords">リスト, スタック, 会話, 表示, 左</string>
+    <string name="commandViewsRight">右の表示に切り替える</string>
+    <string name="commandViewsRightWords">リスト, スタック, 会話, 表示, 右</string>
     <string name="commandWhatsNewShow">新機能を表示</string>
     <string name="commandWhatsNewShowWords">リリース, ノート, 変更, バージョン</string>
     <string name="composerContinueWriting">入力を続ける</string>
@@ -3686,6 +3690,7 @@
     <string name="placeOther">別のコンピューター</string>
     <string name="placePremiumModelWait">待機中: このタスクに指定されたモデル %1$s が今はプレミアムに置かれていますが、プレミアムは頼まれていません。既存の作業は始まった場所に残ります。</string>
     <string name="placeRunningAs">%1$s として実行</string>
+    <string name="placeSourceHomeWait">%1$s から %2$s の作業が戻るのを待っています。その作業が保存されると自動で始まります。</string>
     <string name="placeTaskWait">「%1$s」: %2$s</string>
     <string name="placeThisComputer">このコンピューター</string>
     <string name="placeUseOnNoneHere">このコンピュータには、このプロジェクトの作業を実行できるアカウントがありません。設定 → インテリジェンス で、どれかのアカウントの使用先にこのプロジェクトを加えてください。</string>
@@ -3898,6 +3903,17 @@
     <string name="recordGoCaptain">あなたの開始で開始が許可されました</string>
     <string name="recordGoFirstmate">一等航海士が開始を許可しました</string>
     <string name="recordGoQueued">あなたが待機に入れたため、待っているものが終わると開始が許可されます</string>
+    <plurals name="recordHandoffCard">
+        <item quantity="other">レビューの第%3$sラウンド（%2$s）であなたへの質問が%1$s件見つかり、アプリがレビュー担当に送ってカードで尋ねるようにしました。</item>
+    </plurals>
+    <string name="recordHandoffDecided">レビューが終わった後、アプリがレビュー担当のカードでの選択を乗組員に送りました。</string>
+    <string name="recordHandoffDecision">アプリがレビュー担当のカードでの選択を乗組員に送りました。</string>
+    <plurals name="recordHandoffFix">
+        <item quantity="other">レビューの第%3$sラウンド（%2$s）で直す点が%1$s件見つかり、アプリが乗組員に送りました。</item>
+    </plurals>
+    <string name="recordHandoffProof">レビューの第%2$sラウンド（%1$s）でコードが通り、アプリが乗組員に実地検証を頼みました。</string>
+    <string name="recordHandoffReread">アプリが %1$s のバージョン %2$s を、レビューの第%3$sラウンドのためにレビュー担当へ戻しました。</string>
+    <string name="recordHandoffShip">レビューの第%2$sラウンド（%1$s）が通り、アプリが乗組員に変更を届けるよう伝えました。</string>
     <string name="recordHelperAskFirstMate">このタスクのこれらの設定を変えるには、一等航海士に頼んでください。</string>
     <string name="recordHelperClosed">このタスクは終了しています。方針は履歴として残ります。</string>
     <string name="recordHelperLocalCare">ローカルマージでは慎重さが「標準」になります。プルリクエストには引き続き「慎重」を求めます。</string>
@@ -4170,7 +4186,9 @@
     <string name="secretsApprovalSecrets">シークレット</string>
     <string name="secretsApprovalSends">送信先</string>
     <string name="secretsApprovalTaskMany">これらのシークレットを使う %1$s。どのスクリプトでも</string>
+    <string name="secretsApprovalTaskManyOn">%1$s でこれらのシークレットを使う %2$s。どのスクリプトでも</string>
     <string name="secretsApprovalTaskOne">このシークレットを使う %1$s。どのスクリプトでも</string>
+    <string name="secretsApprovalTaskOneOn">%1$s でこのシークレットを使う %2$s。どのスクリプトでも</string>
     <string name="secretsApprovalTitleApp">%1$s を Infinitary に渡しますか？</string>
     <string name="secretsApprovalTitleProgram">%2$s を %1$s に渡しますか？</string>
     <string name="secretsApprovalTitleProgramOne">%1$s を %2$s に渡しますか？</string>
@@ -4558,6 +4576,18 @@
     <string name="settingsControllingLeaveRunsWork">%1$s から離脱しますか？このコンピューターはそれを操作しなくなり、その作業も実行しなくなります。</string>
     <string name="settingsControllingLeaving">離脱中...</string>
     <string name="settingsControllingNewLink">もう一度操作するには、そちらで新しいリンクを作成してください。</string>
+    <string name="settingsControllingReachFailed">そのアドレスを試せませんでした。もう一度お試しください。</string>
+    <string name="settingsControllingReachHint">ホストだけの場合はポート %2$s に接続します。%1$s がそこで自身の鍵で応答した場合にのみ、このコンピューターはアドレスを保存します。</string>
+    <string name="settingsControllingReachLabel">%1$s のアドレス</string>
+    <string name="settingsControllingReachNoAnswer">%1$s では何も応答しませんでした。何も保存していません。</string>
+    <string name="settingsControllingReachNoRoute">このコンピューターは %1$s にそのSSH経由でのみ接続するため、別のアドレスは役に立ちません。</string>
+    <string name="settingsControllingReachNotAddress">アドレスではありません。192.168.1.20 のようなホスト、または ホスト:ポート を入力してください。</string>
+    <string name="settingsControllingReachOpen">別のアドレスで %1$s に接続</string>
+    <string name="settingsControllingReachOtherKey">%1$s で応答したのは %2$s ではなく別のコンピューターです。何も保存していません。</string>
+    <string name="settingsControllingReachPlaceholder">ホスト または ホスト:ポート</string>
+    <string name="settingsControllingReachReached">%2$s が %1$s で自身の鍵で応答しました。このコンピューターは今後そこに接続します。</string>
+    <string name="settingsControllingReachTry">試す</string>
+    <string name="settingsControllingReachTrying">試しています...</string>
     <string name="settingsControllingSay">ここでの操作は %1$s で行われます。シークレットと音声はそちらに残ります。</string>
     <string name="settingsControllingStay">とどまる</string>
     <string name="settingsControllingWorkGoes">マージされていない作業は先に %1$s に移ります。</string>
@@ -4674,6 +4704,11 @@
     <string name="settingsDevicesAddPhone">スマートフォン</string>
     <string name="settingsDevicesAddUser">別のユーザーとして実行</string>
     <string name="settingsDevicesAddWays">リンクかコマンドで追加します。</string>
+    <string name="settingsDevicesAddedBy">%1$s が追加 %2$s</string>
+    <string name="settingsDevicesAddedLabel">デバイスが伝えたアドレス</string>
+    <string name="settingsDevicesAddedRemoveFailed">そのアドレスを削除できませんでした。もう一度お試しください。</string>
+    <string name="settingsDevicesAddedRemoveNamed">%1$s を削除</string>
+    <string name="settingsDevicesAddedSay">デバイスは %1$s のアドレスの後にこれらを試します。%1$s はこれらで待ち受けません。それぞれ、転送したポートなどの中継を通じて届きます。</string>
     <string name="settingsDevicesAddingDetail">コンピューター · %1$s</string>
     <string name="settingsDevicesAddressAddSay">SSH で接続するときのアドレスです。%1$s</string>
     <string name="settingsDevicesAddressAddSayAs">%2$s として SSH で接続するときのアドレスです。%1$s</string>
@@ -5204,6 +5239,7 @@
     <string name="settingsKeyboardClashMovesNoKey">%1$s。保存するとこちらに移り、「%2$s」にはキーがなくなります。</string>
     <string name="settingsKeyboardFree">ほかのコマンドでは使われていません。</string>
     <string name="settingsKeyboardHeading">キーボード</string>
+    <string name="settingsKeyboardJobSwitchesWorkspaces">ワークスペースを切り替えます</string>
     <string name="settingsKeyboardNoKey">キーなし</string>
     <string name="settingsKeyboardNoMatch">一致するコマンドはありません</string>
     <string name="settingsKeyboardNotTyping">入力中以外</string>
@@ -5756,7 +5792,9 @@
     <string name="settingsSecretsAdd">シークレットを追加</string>
     <string name="settingsSecretsAddedWithProgram">プログラムと一緒に追加</string>
     <string name="settingsSecretsAllowedForItsTask">そのタスクで許可済み</string>
+    <string name="settingsSecretsAllowedForItsTaskOn">%1$s でそのタスクに許可済み</string>
     <string name="settingsSecretsAllowedForTaskRow">%1$s は「%2$s」で使えます</string>
+    <string name="settingsSecretsAllowedForTaskRowOn">%1$s の %2$s は「%3$s」で使えます</string>
     <string name="settingsSecretsBackupNote">暗号化したコピーと、それとは別の復元キーを保存します。2つは別々に保管してください：両方を持つ人は誰でも保存された値を読めます。キーのリセットはできません。</string>
     <string name="settingsSecretsBroughtFrom">%1$s から取り込み</string>
     <string name="settingsSecretsCancel">キャンセル</string>
@@ -6312,9 +6350,9 @@
     <string name="settingsUsageRecentTokensLegend">入力にはキャッシュされたトークンは含まれません。合計では各カテゴリを一度だけ数えます。</string>
     <string name="settingsUsageRecentUsdLegend">カテゴリ別の推定には記録された価格のみを使います。対象範囲が合計と異なる場合があります。</string>
     <string name="settingsUsageRecordsOf">%2$s件の記録のうち%1$s件</string>
-    <string name="settingsUsageReportingRefused">一等航海士のコンピューターでの Claude の作業が、その Claude Code の設定が指定する %1$s に届いていません。%1$s が報告を拒否し続けています。会社から渡された Claude Code の報告設定を確認してください。</string>
-    <string name="settingsUsageReportingSecure">一等航海士のコンピューターでの Claude の作業が、その Claude Code の設定が指定する %1$s に届いていません。アプリが %1$s に安全に接続できない状態が続いています。会社から渡された Claude Code の報告設定を確認してください。</string>
-    <string name="settingsUsageReportingUnreachable">一等航海士のコンピューターでの Claude の作業が、その Claude Code の設定が指定する %1$s に届いていません。アプリが %1$s に到達できない状態が続いています。</string>
+    <string name="settingsUsageReportingRefused">クルーの使用量が、一等航海士のコンピューターの Claude Code の設定が指定する %1$s に届いていません。%1$s が報告を拒否し続けています。会社から渡された Claude Code の報告設定を確認してください。</string>
+    <string name="settingsUsageReportingSecure">クルーの使用量が、一等航海士のコンピューターの Claude Code の設定が指定する %1$s に届いていません。アプリが %1$s に安全に接続できない状態が続いています。会社から渡された Claude Code の報告設定を確認してください。</string>
+    <string name="settingsUsageReportingUnreachable">クルーの使用量が、一等航海士のコンピューターの Claude Code の設定が指定する %1$s に届いていません。アプリが %1$s に到達できない状態が続いています。</string>
     <string name="settingsUsageReportsClaudeTo">一等航海士のコンピューターでの Claude の作業は、その Claude Code の設定に従い %1$s にも報告されます。ほかのコンピューターはそれぞれの設定に従います。</string>
     <string name="settingsUsageReportsConnectionTo">設定 → インテリジェンスの報告用の接続に従い、乗組員の使用量は %1$s にも報告されます。</string>
     <string name="settingsUsageReportsTo">一等航海士のコンピューターの Claude Code の設定に従い、クルーの使用量は %1$s にも報告されます。そこで行った Claude の作業と、ほかのすべてのモデルの作業です。ほかのコンピューターでの Claude の作業は、それぞれの設定に従います。</string>
@@ -6741,7 +6779,6 @@
     <plurals name="uiCardListAside">
         <item quantity="other">脇に置いたカード %1$s枚</item>
     </plurals>
-    <string name="uiCardListBack">リストに戻る</string>
     <plurals name="uiCardListCount">
         <item quantity="other">%1$s枚のカード</item>
     </plurals>
@@ -6763,6 +6800,7 @@
     <string name="uiCardStackPrevious">前のカード</string>
     <string name="uiCardStackShowNew">次の新着カードを表示</string>
     <string name="uiCardTaskRecord">タスクの記録</string>
+    <string name="uiCardViews">表示</string>
     <string name="uiConsentNotNow">今はしない</string>
     <string name="uiFileViewerNextPage">次のページ</string>
     <string name="uiFileViewerNotViewable">このファイルは、ビューアで表示できる PDF、録画、画像、サウンドではありません。保存して開いてください。</string>
@@ -6841,6 +6879,7 @@
     <plurals name="uiTaskFactsPlanSkipped">
         <item quantity="other">· %1$s件スキップ</item>
     </plurals>
+    <string name="uiTaskFactsPriority">優先度</string>
     <string name="uiTaskFactsProgress">進捗</string>
     <string name="uiTaskFactsProject">プロジェクト</string>
     <string name="uiTaskFactsReadDaysBefore">%1$s日前に取得</string>
@@ -6853,11 +6892,17 @@
     <string name="uiTaskFactsShowEarlier">以前の項目を表示 · %1$s</string>
     <string name="uiTaskFactsSkipped">スキップ</string>
     <string name="uiTaskFactsTask">タスク</string>
+    <string name="uiTaskPriorityHigh">高</string>
+    <string name="uiTaskPriorityLow">低</string>
+    <string name="uiTaskPriorityUrgent">緊急</string>
     <string name="uiTaskResourceRun">実行</string>
     <plurals name="uiTaskResourceRunFree">
         <item quantity="other">次に実行 · 空き %2$s プロセッサ・%1$s GB</item>
     </plurals>
+    <string name="uiTaskResourceRunHigh">優先度高</string>
+    <string name="uiTaskResourceRunLow">優先度低</string>
     <string name="uiTaskResourceRunUnavailable">%1$s の実行状況を取得できません</string>
+    <string name="uiTaskResourceRunUrgent">緊急</string>
     <plurals name="uiTaskResourceRunWaited">
         <item quantity="other">%1$s 分待機中</item>
     </plurals>

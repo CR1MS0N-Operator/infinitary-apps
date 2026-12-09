@@ -2,7 +2,7 @@ import { type FindSpan, findMatches } from "@shared/cardFind";
 import { useEffect, useLayoutEffect } from "react";
 import { create } from "zustand";
 import { focusWithRing } from "../design/focus";
-import { onFrameHostUpdate } from "../plugins/frames/frameController";
+import { FRAME_COLLECT_TIMEOUT_MS, onFrameHostUpdate } from "../plugins/frames/frameController";
 import { controllerOf, giveFocusBack } from "../plugins/frames/frameFocus";
 
 /**
@@ -76,8 +76,8 @@ let following: ResizeObserver | null = null;
 /**
  * Whether the current match is still on its way into sight: its box not yet
  * back from the frame holding it, or that frame still followed while it
- * grows. A read again meanwhile, started by any change to what is shown,
- * brings it into sight in its turn instead of dropping it.
+ * grows to hold it. A read again meanwhile, started by any change to what
+ * is shown, brings it into sight in its turn instead of dropping it.
  */
 let revealing = false;
 /**
@@ -286,6 +286,16 @@ export function bringIntoView(element: Element, top: number, bottom: number): vo
 }
 
 /**
+ * Whether a frame is drawn tall enough to hold a box in its page, so the box
+ * is where the window shows it: a frame takes its page's new height a moment
+ * after a section in it opens. The frame's height is rounded up to a whole
+ * pixel, so a pixel more is allowed.
+ */
+function holds(frame: HTMLIFrameElement, box: { top: number; height: number }): boolean {
+  return box.top + box.height <= frame.clientHeight + 1;
+}
+
+/**
  * Lights every match, the current one apart, and brings the current one
  * into sight when `reveal`: a closed folded section holding it opens.
  */
@@ -346,21 +356,33 @@ function paint(current: number, reveal: boolean, from: number): void {
           bringIntoView(frame, top, top + box.height * scale);
         };
         show();
-        // An opened section grows the frame a moment later: look again once
-        // it has. The observer's first call is the size it had; its second
-        // is the growth, after which it lets go.
         following?.disconnect();
-        let calls = 0;
+        following = null;
+        // Once the frame is tall enough to hold the match, the match is in
+        // sight for good: nothing that changes afterwards, a tick or a pick
+        // included, brings it back (docs/keyboard.md, "Finding in the shown
+        // card"). Left on its way, every read again would scroll back to it.
+        if (holds(frame, box)) {
+          revealing = false;
+          return;
+        }
+        // An opened section grows the frame a moment later: look again as it
+        // grows, until it holds the match or the frame has had as long to
+        // grow as the window waits on any of its answers.
         const watch = new ResizeObserver(() => {
-          calls += 1;
           if (from === generation && current === useCardFind.getState().current) show();
-          if (calls < 2 && from === generation) return;
+          if (from === generation && !holds(frame, box)) return;
+          letGo();
+        });
+        const giveUp = setTimeout(() => letGo(), FRAME_COLLECT_TIMEOUT_MS);
+        const letGo = () => {
+          clearTimeout(giveUp);
           watch.disconnect();
           if (following === watch) {
             following = null;
             revealing = false;
           }
-        });
+        };
         following = watch;
         watch.observe(frame);
       });

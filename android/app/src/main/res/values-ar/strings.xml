@@ -1623,6 +1623,10 @@
     <string name="commandUsageWrappedWords">wrapped, مشاركة, صورة, حصاد العام, نشر</string>
     <string name="commandViewerSavePicture">حفظ ما يعرضه العارض</string>
     <string name="commandViewerSavePictureWords">تنزيل, صورة, ملف, pdf, فيديو, عارض</string>
+    <string name="commandViewsLeft">إظهار العرض على اليسار</string>
+    <string name="commandViewsLeftWords">قائمة, كومة, محادثة, عرض, يسار</string>
+    <string name="commandViewsRight">إظهار العرض على اليمين</string>
+    <string name="commandViewsRightWords">قائمة, كومة, محادثة, عرض, يمين</string>
     <string name="commandWhatsNewShow">عرض ما الجديد</string>
     <string name="commandWhatsNewShowWords">إصدار, ملاحظات, تغييرات, نسخة</string>
     <string name="composerContinueWriting">متابعة الكتابة</string>
@@ -4326,6 +4330,7 @@
     <string name="placeOther">الحاسوب الآخر</string>
     <string name="placePremiumModelWait">في الانتظار: %1$s، النموذج المسمّى لهذه المهمة، صار الآن في مستوى ممتاز، ولم يُطلب ممتاز. يبقى العمل الحالي حيث بدأ.</string>
     <string name="placeRunningAs">التشغيل باسم %1$s</string>
+    <string name="placeSourceHomeWait">في الانتظار: يعود عمل %2$s من %1$s. تبدأ من تلقاء نفسها بعد حفظ ذلك العمل.</string>
     <string name="placeTaskWait">«%1$s»: %2$s</string>
     <string name="placeThisComputer">هذا الحاسوب</string>
     <string name="placeUseOnNoneHere">لا يوجد حساب على هذا الكمبيوتر مسموح له بتشغيل عمل هذا المشروع. أضف المشروع إلى «الاستخدام في» لحساب من الإعدادات ← الذكاء.</string>
@@ -4618,6 +4623,27 @@
     <string name="recordGoCaptain">أعطاه ضغطك على بدء الإذن بالبدء</string>
     <string name="recordGoFirstmate">أعطاه نائب القبطان الإذن بالبدء</string>
     <string name="recordGoQueued">وضعته في قائمة الانتظار، وهذا يمنحه الإذن بالبدء عند انتهاء ما ينتظره</string>
+    <plurals name="recordHandoffCard">
+        <item quantity="zero">وجدت جولة المراجعة %3$s على النسخة %2$s: %1$s سؤال لك؛ أرسلها التطبيق إلى المراجِع ليطرحها عليك في بطاقة.</item>
+        <item quantity="one">وجدت جولة المراجعة %3$s على النسخة %2$s: %1$s سؤال لك؛ أرسله التطبيق إلى المراجِع ليطرحه عليك في بطاقة.</item>
+        <item quantity="two">وجدت جولة المراجعة %3$s على النسخة %2$s: %1$s سؤالين لك؛ أرسلهما التطبيق إلى المراجِع ليطرحهما عليك في بطاقة.</item>
+        <item quantity="few">وجدت جولة المراجعة %3$s على النسخة %2$s: %1$s أسئلة لك؛ أرسلها التطبيق إلى المراجِع ليطرحها عليك في بطاقة.</item>
+        <item quantity="many">وجدت جولة المراجعة %3$s على النسخة %2$s: %1$s سؤالًا لك؛ أرسلها التطبيق إلى المراجِع ليطرحها عليك في بطاقة.</item>
+        <item quantity="other">وجدت جولة المراجعة %3$s على النسخة %2$s: %1$s سؤال لك؛ أرسلها التطبيق إلى المراجِع ليطرحها عليك في بطاقة.</item>
+    </plurals>
+    <string name="recordHandoffDecided">أرسل التطبيق إلى فرد الطاقم الاختيار الذي تم على بطاقة المراجِع بعد انتهاء المراجعة.</string>
+    <string name="recordHandoffDecision">أرسل التطبيق إلى فرد الطاقم الاختيار الذي تم على بطاقة المراجِع.</string>
+    <plurals name="recordHandoffFix">
+        <item quantity="zero">وجدت جولة المراجعة %3$s على النسخة %2$s: %1$s نقطة للتصحيح؛ أرسلها التطبيق إلى فرد الطاقم.</item>
+        <item quantity="one">وجدت جولة المراجعة %3$s على النسخة %2$s: %1$s نقطة للتصحيح؛ أرسلها التطبيق إلى فرد الطاقم.</item>
+        <item quantity="two">وجدت جولة المراجعة %3$s على النسخة %2$s: %1$s نقطتين للتصحيح؛ أرسلهما التطبيق إلى فرد الطاقم.</item>
+        <item quantity="few">وجدت جولة المراجعة %3$s على النسخة %2$s: %1$s نقاط للتصحيح؛ أرسلها التطبيق إلى فرد الطاقم.</item>
+        <item quantity="many">وجدت جولة المراجعة %3$s على النسخة %2$s: %1$s نقطة للتصحيح؛ أرسلها التطبيق إلى فرد الطاقم.</item>
+        <item quantity="other">وجدت جولة المراجعة %3$s على النسخة %2$s: %1$s نقطة للتصحيح؛ أرسلها التطبيق إلى فرد الطاقم.</item>
+    </plurals>
+    <string name="recordHandoffProof">اجتازت الشيفرة جولة المراجعة %2$s على النسخة %1$s؛ طلب التطبيق من فرد الطاقم التحقق المباشر.</string>
+    <string name="recordHandoffReread">أعاد التطبيق النسخة %2$s من %1$s إلى المراجِع لجولة المراجعة %3$s.</string>
+    <string name="recordHandoffShip">اجتاز التغيير جولة المراجعة %2$s على النسخة %1$s؛ طلب التطبيق من فرد الطاقم تسليم التغيير.</string>
     <string name="recordHelperAskFirstMate">اطلب من نائب القبطان تغيير هذه الإعدادات لهذه المهمة.</string>
     <string name="recordHelperClosed">هذه المهمة مغلقة. تبقى سياساتها محفوظة كسجل.</string>
     <string name="recordHelperLocalCare">يستخدم الدمج المحلي العناية «افتراضي»؛ وتبقى العناية «متأنٍّ» مطلوبة لطلبات السحب.</string>
@@ -4970,7 +4996,9 @@
     <string name="secretsApprovalSecrets">الأسرار</string>
     <string name="secretsApprovalSends">يرسل إلى</string>
     <string name="secretsApprovalTaskMany">%1$s مع هذه الأسرار، مهما كان البرنامج النصي</string>
+    <string name="secretsApprovalTaskManyOn">%2$s على %1$s مع هذه الأسرار، مهما كان البرنامج النصي</string>
     <string name="secretsApprovalTaskOne">%1$s مع هذا السر، مهما كان البرنامج النصي</string>
+    <string name="secretsApprovalTaskOneOn">%2$s على %1$s مع هذا السر، مهما كان البرنامج النصي</string>
     <string name="secretsApprovalTitleApp">هل تعطي %1$s إلى Infinitary؟</string>
     <string name="secretsApprovalTitleProgram">هل تعطي %2$s إلى %1$s؟</string>
     <string name="secretsApprovalTitleProgramOne">هل تعطي %1$s إلى %2$s؟</string>
@@ -5393,6 +5421,18 @@
     <string name="settingsControllingLeaveRunsWork">مغادرة %1$s؟ يتوقف هذا الحاسوب عن التحكم فيه وعن تشغيل عمله.</string>
     <string name="settingsControllingLeaving">جارٍ المغادرة...</string>
     <string name="settingsControllingNewLink">للتحكم فيه مجددًا، أنشئ رابطًا جديدًا هناك.</string>
+    <string name="settingsControllingReachFailed">تعذّرت تجربة هذا العنوان. يُرجى المحاولة مرة أخرى.</string>
+    <string name="settingsControllingReachHint">يُتصل بالمضيف وحده على المنفذ %2$s. يحتفظ هذا الحاسوب بالعنوان فقط إذا أجاب %1$s هناك بمفتاحه الخاص.</string>
+    <string name="settingsControllingReachLabel">عنوان %1$s</string>
+    <string name="settingsControllingReachNoAnswer">لم يُجب شيء على %1$s. لم يُحتفظ بشيء.</string>
+    <string name="settingsControllingReachNoRoute">يصل هذا الحاسوب إلى %1$s عبر SSH الخاص به فقط، لذا لا يفيد عنوان آخر.</string>
+    <string name="settingsControllingReachNotAddress">هذا ليس عنوانًا. اكتب مضيفًا، مثل 192.168.1.20، أو المضيف:المنفذ.</string>
+    <string name="settingsControllingReachOpen">الوصول إلى %1$s على عنوان آخر</string>
+    <string name="settingsControllingReachOtherKey">أجاب حاسوب آخر على %1$s، وليس %2$s. لم يُحتفظ بشيء.</string>
+    <string name="settingsControllingReachPlaceholder">المضيف أو المضيف:المنفذ</string>
+    <string name="settingsControllingReachReached">أجاب %2$s على %1$s بمفتاحه الخاص. يصل إليه هذا الحاسوب هناك الآن.</string>
+    <string name="settingsControllingReachTry">جرّبه</string>
+    <string name="settingsControllingReachTrying">جارٍ التجربة...</string>
     <string name="settingsControllingSay">ما تفعله هنا يحدث على %1$s. تبقى أسراره وصوته هناك.</string>
     <string name="settingsControllingStay">البقاء</string>
     <string name="settingsControllingWorkGoes">يذهب عمله غير المدموج إلى %1$s أولًا.</string>
@@ -5509,6 +5549,11 @@
     <string name="settingsDevicesAddPhone">هاتف</string>
     <string name="settingsDevicesAddUser">التشغيل باسم مستخدم آخر</string>
     <string name="settingsDevicesAddWays">أضِفه برابط أو بأمر.</string>
+    <string name="settingsDevicesAddedBy">أضافه %1$s %2$s</string>
+    <string name="settingsDevicesAddedLabel">عناوين أعطتها أجهزتك</string>
+    <string name="settingsDevicesAddedRemoveFailed">تعذّرت إزالة هذا العنوان. يُرجى المحاولة مرة أخرى.</string>
+    <string name="settingsDevicesAddedRemoveNamed">إزالة %1$s</string>
+    <string name="settingsDevicesAddedSay">تجرّب أجهزتك هذه بعد عناوين %1$s، الذي لا يستمع عليها: كل عنوان يصل إليه عبر شيء في المنتصف، مثل منفذ مُعاد توجيهه.</string>
     <string name="settingsDevicesAddingDetail">حاسوب · %1$s</string>
     <string name="settingsDevicesAddressAddSay">العنوان الذي تستخدمه معه عبر SSH. %1$s</string>
     <string name="settingsDevicesAddressAddSayAs">العنوان الذي تستخدمه معه عبر SSH، باسم %2$s. %1$s</string>
@@ -6114,6 +6159,7 @@
     <string name="settingsKeyboardClashMovesNoKey">%1$s. الحفظ ينقله إلى هنا، ولن يبقى لـ «%2$s» أي مفتاح.</string>
     <string name="settingsKeyboardFree">لا يستخدمه أي أمر آخر.</string>
     <string name="settingsKeyboardHeading">لوحة المفاتيح</string>
+    <string name="settingsKeyboardJobSwitchesWorkspaces">يبدّل مساحات العمل</string>
     <string name="settingsKeyboardNoKey">بلا مفتاح</string>
     <string name="settingsKeyboardNoMatch">لا يطابق أي أمر</string>
     <string name="settingsKeyboardNotTyping">في غير أثناء الكتابة</string>
@@ -6736,7 +6782,9 @@
     <string name="settingsSecretsAdd">إضافة سر</string>
     <string name="settingsSecretsAddedWithProgram">أُضيف مع البرنامج</string>
     <string name="settingsSecretsAllowedForItsTask">مسموح لمهمته</string>
+    <string name="settingsSecretsAllowedForItsTaskOn">مسموح لمهمته على %1$s</string>
     <string name="settingsSecretsAllowedForTaskRow">يمكن لـ %1$s استخدامه في «%2$s»</string>
+    <string name="settingsSecretsAllowedForTaskRowOn">يمكن لـ %2$s على %1$s استخدامه في «%3$s»</string>
     <string name="settingsSecretsBackupNote">احفظ نسخة مشفّرة ومفتاح استرداد منفصلًا. أبقهما منفصلين: يستطيع أي شخص يملكهما معًا قراءة القيم المحفوظة. لا يمكن إعادة تعيين المفتاح.</string>
     <string name="settingsSecretsBroughtFrom">جُلب من %1$s</string>
     <string name="settingsSecretsCancel">إلغاء</string>
@@ -7347,9 +7395,9 @@
     <string name="settingsUsageRecentTokensLegend">لا يشمل الإدخال الرموز المخزّنة مؤقتًا. يحسب المجموع كل فئة مرة واحدة.</string>
     <string name="settingsUsageRecentUsdLegend">تعتمد تقديرات الفئات على الأسعار المسجّلة فقط. قد تختلف تغطيتها عن المجموع.</string>
     <string name="settingsUsageRecordsOf">%1$s من أصل %2$s سجل</string>
-    <string name="settingsUsageReportingRefused">لا يصل عمل Claude على حاسوب نائب القبطان إلى %1$s، وهو ما تحدده إعدادات Claude Code عليه. لا يزال %1$s يرفض التقارير. راجع إعدادات التقارير الخاصة بـ Claude Code التي أعطتك إياها شركتك.</string>
-    <string name="settingsUsageReportingSecure">لا يصل عمل Claude على حاسوب نائب القبطان إلى %1$s، وهو ما تحدده إعدادات Claude Code عليه. لا يزال يتعذر على التطبيق إنشاء اتصال آمن بـ %1$s. راجع إعدادات التقارير الخاصة بـ Claude Code التي أعطتك إياها شركتك.</string>
-    <string name="settingsUsageReportingUnreachable">لا يصل عمل Claude على حاسوب نائب القبطان إلى %1$s، وهو ما تحدده إعدادات Claude Code عليه. لا يزال يتعذر على التطبيق الوصول إلى %1$s.</string>
+    <string name="settingsUsageReportingRefused">لا يصل استخدام طاقمك إلى %1$s، وهو ما تحدده إعدادات Claude Code على حاسوب نائب القبطان. لا يزال %1$s يرفض التقارير. راجع إعدادات التقارير الخاصة بـ Claude Code التي أعطتك إياها شركتك.</string>
+    <string name="settingsUsageReportingSecure">لا يصل استخدام طاقمك إلى %1$s، وهو ما تحدده إعدادات Claude Code على حاسوب نائب القبطان. لا يزال يتعذر على التطبيق إنشاء اتصال آمن بـ %1$s. راجع إعدادات التقارير الخاصة بـ Claude Code التي أعطتك إياها شركتك.</string>
+    <string name="settingsUsageReportingUnreachable">لا يصل استخدام طاقمك إلى %1$s، وهو ما تحدده إعدادات Claude Code على حاسوب نائب القبطان. لا يزال يتعذر على التطبيق الوصول إلى %1$s.</string>
     <string name="settingsUsageReportsClaudeTo">يُبلَّغ عن عمل Claude على حاسوب نائب القبطان أيضًا إلى %1$s، كما تطلب إعدادات Claude Code عليه. تتبع الحواسيب الأخرى إعداداتها الخاصة.</string>
     <string name="settingsUsageReportsConnectionTo">يُبلَّغ عن استخدام طاقمك أيضًا إلى %1$s، كما يطلب اتصال التقارير في الإعدادات ← الذكاء.</string>
     <string name="settingsUsageReportsTo">يُبلَّغ عن استخدام طاقمك أيضًا إلى %1$s، كما تطلب إعدادات Claude Code على حاسوب نائب القبطان: عمل Claude المنجز هناك، وعمل كل نموذج آخر. يتبع عمل Claude على الحواسيب الأخرى إعداداتها الخاصة.</string>
@@ -7811,7 +7859,6 @@
         <item quantity="many">%1$s موضوعة جانبًا</item>
         <item quantity="other">%1$s موضوعة جانبًا</item>
     </plurals>
-    <string name="uiCardListBack">العودة إلى القائمة</string>
     <plurals name="uiCardListCount">
         <item quantity="zero">%1$s بطاقة</item>
         <item quantity="one">بطاقة واحدة</item>
@@ -7843,6 +7890,7 @@
     <string name="uiCardStackPrevious">البطاقة السابقة</string>
     <string name="uiCardStackShowNew">عرض البطاقة الجديدة التالية</string>
     <string name="uiCardTaskRecord">سجل المهمة</string>
+    <string name="uiCardViews">طرق العرض</string>
     <string name="uiConsentNotNow">ليس الآن</string>
     <string name="uiFileViewerNextPage">الصفحة التالية</string>
     <string name="uiFileViewerNotViewable">هذا الملف ليس ملف PDF أو تسجيلًا أو صورة أو صوتًا يستطيع العارض عرضه. احفظه لتفتحه.</string>
@@ -7936,6 +7984,7 @@
         <item quantity="many">· تم تخطي %1$s</item>
         <item quantity="other">· تم تخطي %1$s</item>
     </plurals>
+    <string name="uiTaskFactsPriority">الأولوية</string>
     <string name="uiTaskFactsProgress">التقدّم</string>
     <string name="uiTaskFactsProject">المشروع</string>
     <string name="uiTaskFactsReadDaysBefore">قُرئ قبل %1$s ي</string>
@@ -7948,6 +7997,9 @@
     <string name="uiTaskFactsShowEarlier">عرض الأقدم · %1$s</string>
     <string name="uiTaskFactsSkipped">متخطّى</string>
     <string name="uiTaskFactsTask">المهمة</string>
+    <string name="uiTaskPriorityHigh">عالية</string>
+    <string name="uiTaskPriorityLow">منخفضة</string>
+    <string name="uiTaskPriorityUrgent">عاجلة</string>
     <string name="uiTaskResourceRun">التشغيل</string>
     <plurals name="uiTaskResourceRunFree">
         <item quantity="zero">الأول في الدور · المتاح: %2$s معالج و%1$s غيغابايت</item>
@@ -7957,7 +8009,10 @@
         <item quantity="many">الأول في الدور · المتاح: %2$s معالج و%1$s غيغابايت</item>
         <item quantity="other">الأول في الدور · المتاح: %2$s معالج و%1$s غيغابايت</item>
     </plurals>
+    <string name="uiTaskResourceRunHigh">أولوية عالية</string>
+    <string name="uiTaskResourceRunLow">أولوية منخفضة</string>
     <string name="uiTaskResourceRunUnavailable">حالة التشغيل غير متاحة على %1$s</string>
+    <string name="uiTaskResourceRunUrgent">عاجلة</string>
     <plurals name="uiTaskResourceRunWaited">
         <item quantity="zero">ينتظر منذ %1$s دقيقة</item>
         <item quantity="one">ينتظر منذ دقيقة واحدة</item>

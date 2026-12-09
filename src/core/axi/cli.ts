@@ -32,6 +32,13 @@ export type TaskAxiCli<Context> = {
   version: string;
   commands: Record<string, AxiCommand<Context>>;
   home: (context: Context) => Promise<Record<string, unknown> | string>;
+  /**
+   * What `home` shows, as the words after "alone shows", such as "this
+   * task's stops and keeps, with their ids". An unknown command's answer
+   * names it, so a model that guessed a verb such as `list` learns that the
+   * bare command already answers it.
+   */
+  bare: string;
   /** The launcher supplies its task-bound channel here, never a task id from argv. */
   connect: () => Promise<Context>;
   /**
@@ -116,6 +123,50 @@ export function parseAxiArguments(
   return result;
 }
 
+/** Edit distance between two command names, for the closest one. */
+function distance(a: string, b: string): number {
+  let row = Array.from({ length: b.length + 1 }, (_, j) => j);
+  for (let i = 1; i <= a.length; i++) {
+    const next = [i];
+    for (let j = 1; j <= b.length; j++)
+      next[j] = Math.min(
+        (row[j] ?? 0) + 1,
+        (next[j - 1] ?? 0) + 1,
+        (row[j - 1] ?? 0) + (a[i - 1] === b[j - 1] ? 0 : 1),
+      );
+    row = next;
+  }
+  return row[b.length] ?? 0;
+}
+
+/**
+ * The answer to a command the tool does not have: its real commands, the
+ * closest one and what the bare command shows. Crewmates guessed `list` on
+ * a tool whose bare command lists, and the SDK's default answer named only
+ * `--help`.
+ */
+export function unknownCommandAnswer<Context>(tool: TaskAxiCli<Context>, command: string): string {
+  const names = Object.keys(tool.commands);
+  const typed = command.toLowerCase();
+  const closest = names
+    .map((name) => ({
+      name,
+      score: name.startsWith(typed) || typed.startsWith(name) ? 0 : distance(typed, name),
+    }))
+    .sort((a, b) => a.score - b.score)[0]?.name;
+  // i18n-exempt: served to the crew in English
+  const help = [
+    names.length > 0
+      ? `Commands: ${names.join(", ")}`
+      : `${tool.name} has no commands for this task beyond its bare command`,
+    ...(closest ? [`Closest command: \`${tool.name} ${closest}\``] : []),
+    `\`${tool.name}\` alone shows ${tool.bare}`,
+    `\`${tool.name} --help\` describes each command`,
+  ];
+  // i18n-exempt: served to the crew in English
+  return `${encode({ error: `Unknown command: ${command}`, code: "VALIDATION_ERROR", help })}\n`;
+}
+
 /**
  * Runs ONLY in a dedicated launcher process: axi-sdk-js sets process.exitCode.
  * The app process must never call this function. Help/version require no channel.
@@ -170,6 +221,7 @@ export async function runTaskAxiCli<Context>(
     commands,
     topLevelHelp: `${encode({ tool: tool.name, description: tool.description, ...(tool.helpNotes ?? {}), commands: descriptions, help: [`${tool.name} <command> --help`] })}\n`,
     getCommandHelp: help,
+    renderUnknownCommand: (command) => unknownCommandAnswer(tool, command),
     home: async () => tool.home(await tool.connect()),
   });
 }

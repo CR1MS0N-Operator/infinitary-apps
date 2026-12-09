@@ -233,6 +233,14 @@ Settings → **Devices** shows **How other devices find this computer**: **On th
 **Over the internet** reads "Never. Infinitary does not open this computer to the internet."
 To control your first mate from somewhere else, put both computers on the same private network.
 
+### Reach your first mate at another address
+
+A computer can pass one of its ports on to another, as a Windows PC can for a Linux system it runs.
+Your first mate then answers at an address its own computer does not know.
+On a computer that controls it, while it is out of reach, open Settings → **Devices** and press **Reach … at another address** under its row.
+Type the address, or the address and port, and press **Try it**.
+Infinitary keeps the address only if your first mate answers there with its own key, and then connects there.
+Your first mate then offers that address to your other devices after its own, under **Addresses your devices gave**, where **Remove** takes it off.
 
 ## Built-in Tailscale
 

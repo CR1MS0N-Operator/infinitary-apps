@@ -166,6 +166,7 @@ The task's **Review** fact then reads "same files as this version".
 A push that brings the task up to date with its main branch keeps the code review when the change itself reads the same, and the reviewer judges whether the proof still holds.
 A push that rebuilds the change on other approved changes merging with it keeps the code review the same way: only the change's own lines count, and files the project marks as generated are left out.
 A push that changes files gets a review of what changed, and the crewmate runs again the checks that change reaches.
+Each step between the review and the crewmate reads on the task's **Activity** as one line, such as "Review round 2 at 7551832 found 8 things to fix; the app sent them to the crewmate.", and the words the crewmate was sent stay in its **Crewmate** tab.
 
 ### Which model reviews
 

@@ -84,6 +84,7 @@ A task lane has nowhere else to go, exactly as the first mate's lane has none.
   A transport that throws - the client process ending - still closes the task as failed.
 - The first mate's lane takes the same retry (W1 S9): a seat turn that failed at the provider releases its batch through `releaseAfterProviderFailure` instead of spending an attempt, and a clean turn ends the lane's outage.
   A spent allowance's rows are never due before its reset (`notBefore`, the cut-off's `resetsAt`).
+  The spent-start and spent-allowance cut-off wakes name known reset times in the captain’s local zone; the stored `resetsAt` remains an absolute instant.
   A turn that threw still spends its attempt and is due one grace later.
   A typed cut-off pauses the seat instead of retrying (`docs/architecture.md` §16.8): the captain's live words are parked on the lane as theirs, nothing is attempted while it is paused, and the rows are due at once when it serves again or the captain chooses "Try again".
   Any other failed seat turn puts the captain's live and steered words on the lane through the same backoff, so the row is their one copy: the failure card's Retry makes the lane due now instead of re-sending them.

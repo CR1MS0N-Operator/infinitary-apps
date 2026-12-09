@@ -1249,6 +1249,10 @@ commandUsageWrapped
 commandUsageWrappedWords		
 commandViewerSavePicture		
 commandViewerSavePictureWords		
+commandViewsLeft		
+commandViewsLeftWords		
+commandViewsRight		
+commandViewsRightWords		
 commandWhatsNewShow		
 commandWhatsNewShowWords		
 composerContinueWriting		
@@ -3427,6 +3431,7 @@ placeOnOther
 placeOther		
 placePremiumModelWait	model	
 placeRunningAs	user	
+placeSourceHomeWait	computer,task	
 placeTaskWait	title,wait	
 placeThisComputer		
 placeUseOnNoneHere		
@@ -3607,6 +3612,13 @@ recordFromTask	key
 recordGoCaptain		
 recordGoFirstmate		
 recordGoQueued		
+recordHandoffCard	count,head,round	count
+recordHandoffDecided		
+recordHandoffDecision		
+recordHandoffFix	count,head,round	count
+recordHandoffProof	head,round	
+recordHandoffReread	change,head,round	
+recordHandoffShip	head,round	
 recordHelperAskFirstMate		
 recordHelperClosed		
 recordHelperLocalCare		
@@ -3847,7 +3859,9 @@ secretsApprovalSecret
 secretsApprovalSecrets		
 secretsApprovalSends		
 secretsApprovalTaskMany	program	
+secretsApprovalTaskManyOn	computer,program	
 secretsApprovalTaskOne	program	
+secretsApprovalTaskOneOn	computer,program	
 secretsApprovalTitleApp	secrets	
 secretsApprovalTitleProgram	program,secrets	
 secretsApprovalTitleProgramOne	name,program	
@@ -4221,6 +4235,18 @@ settingsControllingLeaveNamed	name
 settingsControllingLeaveRunsWork	name	
 settingsControllingLeaving		
 settingsControllingNewLink		
+settingsControllingReachFailed		
+settingsControllingReachHint	name,port	
+settingsControllingReachLabel	name	
+settingsControllingReachNoAnswer	address	
+settingsControllingReachNoRoute	name	
+settingsControllingReachNotAddress		
+settingsControllingReachOpen	name	
+settingsControllingReachOtherKey	address,name	
+settingsControllingReachPlaceholder		
+settingsControllingReachReached	address,name	
+settingsControllingReachTry		
+settingsControllingReachTrying		
 settingsControllingSay	name	
 settingsControllingStay		
 settingsControllingWorkGoes	name	
@@ -4337,6 +4363,11 @@ settingsDevicesAddOtherWays
 settingsDevicesAddPhone		
 settingsDevicesAddUser		
 settingsDevicesAddWays		
+settingsDevicesAddedBy	device,when	
+settingsDevicesAddedLabel		
+settingsDevicesAddedRemoveFailed		
+settingsDevicesAddedRemoveNamed	address	
+settingsDevicesAddedSay	home	
 settingsDevicesAddingDetail	address	
 settingsDevicesAddressAddSay	sshOn	
 settingsDevicesAddressAddSayAs	sshOn,user	
@@ -4837,6 +4868,7 @@ settingsKeyboardClashMovesKeeps	clash,command
 settingsKeyboardClashMovesNoKey	clash,command	
 settingsKeyboardFree		
 settingsKeyboardHeading		
+settingsKeyboardJobSwitchesWorkspaces		
 settingsKeyboardNoKey		
 settingsKeyboardNoMatch		
 settingsKeyboardNotTyping		
@@ -5361,7 +5393,9 @@ settingsScreenSections
 settingsSecretsAdd		
 settingsSecretsAddedWithProgram		
 settingsSecretsAllowedForItsTask		
+settingsSecretsAllowedForItsTaskOn	computer	
 settingsSecretsAllowedForTaskRow	program,task	
+settingsSecretsAllowedForTaskRowOn	computer,program,task	
 settingsSecretsBackupNote		
 settingsSecretsBroughtFrom	tool	
 settingsSecretsCancel		
@@ -6310,7 +6344,6 @@ uiCardKindDecision
 uiCardKindNote		
 uiCardKindTask		
 uiCardListAside	count	count
-uiCardListBack		
 uiCardListCount	count	count
 uiCardListLabel		
 uiCardListShow		
@@ -6328,6 +6361,7 @@ uiCardStackNext
 uiCardStackPrevious		
 uiCardStackShowNew		
 uiCardTaskRecord		
+uiCardViews		
 uiConsentNotNow		
 uiFileViewerNextPage		
 uiFileViewerNotViewable		
@@ -6400,6 +6434,7 @@ uiTaskFactsOpen
 uiTaskFactsPlanCount	done,total	
 uiTaskFactsPlanDotsName	done,total	
 uiTaskFactsPlanSkipped	count	count
+uiTaskFactsPriority		
 uiTaskFactsProgress		
 uiTaskFactsProject		
 uiTaskFactsReadDaysBefore	days	
@@ -6412,9 +6447,15 @@ uiTaskFactsReview
 uiTaskFactsShowEarlier	count	
 uiTaskFactsSkipped		
 uiTaskFactsTask		
+uiTaskPriorityHigh		
+uiTaskPriorityLow		
+uiTaskPriorityUrgent		
 uiTaskResourceRun		
 uiTaskResourceRunFree	memory,processors	processors
+uiTaskResourceRunHigh		
+uiTaskResourceRunLow		
 uiTaskResourceRunUnavailable	computer	
+uiTaskResourceRunUrgent		
 uiTaskResourceRunWaited	minutes	minutes
 uiTaskResourceRunWaitedUnderMinute		
 uiTaskResourceUse		

@@ -3459,6 +3459,54 @@
       <string>%1$ld أخرى</string>
     </dict>
   </dict>
+  <key>recordHandoffCard</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>zero</key>
+      <string>وجدت جولة المراجعة %3$@ على النسخة %2$@: %1$ld سؤال لك؛ أرسلها التطبيق إلى المراجِع ليطرحها عليك في بطاقة.</string>
+      <key>one</key>
+      <string>وجدت جولة المراجعة %3$@ على النسخة %2$@: %1$ld سؤال لك؛ أرسله التطبيق إلى المراجِع ليطرحه عليك في بطاقة.</string>
+      <key>two</key>
+      <string>وجدت جولة المراجعة %3$@ على النسخة %2$@: %1$ld سؤالين لك؛ أرسلهما التطبيق إلى المراجِع ليطرحهما عليك في بطاقة.</string>
+      <key>few</key>
+      <string>وجدت جولة المراجعة %3$@ على النسخة %2$@: %1$ld أسئلة لك؛ أرسلها التطبيق إلى المراجِع ليطرحها عليك في بطاقة.</string>
+      <key>many</key>
+      <string>وجدت جولة المراجعة %3$@ على النسخة %2$@: %1$ld سؤالًا لك؛ أرسلها التطبيق إلى المراجِع ليطرحها عليك في بطاقة.</string>
+      <key>other</key>
+      <string>وجدت جولة المراجعة %3$@ على النسخة %2$@: %1$ld سؤال لك؛ أرسلها التطبيق إلى المراجِع ليطرحها عليك في بطاقة.</string>
+    </dict>
+  </dict>
+  <key>recordHandoffFix</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>zero</key>
+      <string>وجدت جولة المراجعة %3$@ على النسخة %2$@: %1$ld نقطة للتصحيح؛ أرسلها التطبيق إلى فرد الطاقم.</string>
+      <key>one</key>
+      <string>وجدت جولة المراجعة %3$@ على النسخة %2$@: %1$ld نقطة للتصحيح؛ أرسلها التطبيق إلى فرد الطاقم.</string>
+      <key>two</key>
+      <string>وجدت جولة المراجعة %3$@ على النسخة %2$@: %1$ld نقطتين للتصحيح؛ أرسلهما التطبيق إلى فرد الطاقم.</string>
+      <key>few</key>
+      <string>وجدت جولة المراجعة %3$@ على النسخة %2$@: %1$ld نقاط للتصحيح؛ أرسلها التطبيق إلى فرد الطاقم.</string>
+      <key>many</key>
+      <string>وجدت جولة المراجعة %3$@ على النسخة %2$@: %1$ld نقطة للتصحيح؛ أرسلها التطبيق إلى فرد الطاقم.</string>
+      <key>other</key>
+      <string>وجدت جولة المراجعة %3$@ على النسخة %2$@: %1$ld نقطة للتصحيح؛ أرسلها التطبيق إلى فرد الطاقم.</string>
+    </dict>
+  </dict>
   <key>recordMoreKnowledge</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>

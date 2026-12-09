@@ -2,7 +2,11 @@ import { createServer, type Server } from "node:http";
 import type { Socket } from "node:net";
 import type { BrowserViewer } from "@core/browser/browserViews";
 import { AUTOMATION_SEVERAL_TIMES, previewArgsFor } from "@core/connection/automationCompatibility";
-import { MCP_OWN_APPS, SIGN_IN_ATTEMPTS } from "@core/connection/cardCompatibility";
+import {
+  HOME_ADDED_ADDRESSES,
+  MCP_OWN_APPS,
+  SIGN_IN_ATTEMPTS,
+} from "@core/connection/cardCompatibility";
 import { contractChange, listsChange } from "@core/connection/contractChanges";
 import {
   BROWSER_FROM_ANY_VIEW,
@@ -239,7 +243,8 @@ const PICTURE_CACHE_BYTES = 64 * 1024 * 1024;
 const DEVICES_FOLD = contractChange("devices-fold");
 const USAGE_TASK_SORT = contractChange("usage-task-sort");
 
-type Link = Pick<HomeLink, "start" | "invoke" | "state" | "leave" | "close">;
+type Link = Pick<HomeLink, "start" | "invoke" | "state" | "leave" | "close"> &
+  Partial<Pick<HomeLink, "reachAt" | "reachedAddress">>;
 
 export type ViewBackendOptions = {
   joined: JoinedHome;
@@ -429,6 +434,13 @@ export class ViewBackend {
   private cardsHeard: unknown;
   private readonly joined: JoinedHome;
   private readonly record: Joined;
+  /**
+   * The address Try it reached the first mate at with its key, until this
+   * window's next welcome: the window gives it to the home when that
+   * connection reached the home there (docs/view.md, "Out of reach: another
+   * address").
+   */
+  private giving: string | null = null;
   private caughtUp = 0;
   /** The times the link came back after a drop, replayed or not (`ThisMac`'s `linkBack`). */
   private linkBack = 0;
@@ -545,9 +557,10 @@ export class ViewBackend {
       ...(options.appVersion ? { appVersion: options.appVersion } : {}),
       dial:
         options.dial ??
-        ((grant, reached) =>
+        ((grant, reached, signal) =>
           dialHome(grant, {
             reached,
+            signal,
             ...(options.find ? { find: options.find } : {}),
             ...(options.dialTailscale ? { dialTailscale: options.dialTailscale } : {}),
           })),
@@ -659,6 +672,7 @@ export class ViewBackend {
       onCaughtUp: (catchUp) => {
         // A return within the link's grace changes no state, so it is said here.
         if (this.linkBackUntold) this.changed();
+        this.giveAddress();
         this.taking?.heardAgain();
         // The first mate there forgot it with the last connection.
         if (this.inFront) this.sayFront(true);
@@ -714,6 +728,34 @@ export class ViewBackend {
       .catch(() => undefined);
   }
 
+  /**
+   * Try it answered at `at` with the first mate's key, which this computer
+   * kept: the link dials there now, and the home is given it once the
+   * connection there is welcomed (docs/view.md, "Out of reach: another
+   * address").
+   */
+  reachAt(at: string): void {
+    if (this.disposed || !this.link.reachAt) return;
+    this.giving = at;
+    this.link.reachAt(at);
+  }
+
+  /**
+   * Gives the home the address Try it kept, once: only when this welcomed
+   * connection was dialed there, which the dial pinned to the home's key,
+   * and only to a home that keeps one (`home-added-addresses`).
+   */
+  private giveAddress(): void {
+    const at = this.giving;
+    if (!at) return;
+    this.giving = null;
+    if (this.link.reachedAddress?.() !== at) return;
+    if (!listsChange(this.link.state().homeChanges, HOME_ADDED_ADDRESSES)) return;
+    void this.link.invoke("inf:devices:added-address:add", [at]).catch((error: unknown) => {
+      console.warn(`[view] the first mate did not keep the address it was given: ${String(error)}`);
+    });
+  }
+
   private homeAddress(): string {
     const at = this.joined.read()?.grant.at ?? this.record.grant.at;
     return splitDialAddress(at)?.host ?? at;
@@ -761,6 +803,9 @@ export class ViewBackend {
       ...(this.linkBack > 0 ? { linkBack: this.linkBack } : {}),
       ...(this.replaying ? { replaying: true as const } : {}),
       ...(this.record.grant.kind === "mac" ? { runsWork: true } : {}),
+      ...(state.controlOff || this.record.grant.via === "ssh"
+        ? {}
+        : { reachesAnother: true as const }),
       ...(this.options.carriedOn !== undefined
         ? { carriedOn: { at: this.options.carriedOn } }
         : {}),

@@ -1772,6 +1772,10 @@ The repair's key and a left-out row open their task, and resting on a left-out r
 Open in Settings opens the held batch in Settings → Projects with focus on it; the details card offers Open in Settings for every hold.
 Its rows, the repair's key and its controls are one Tab stop, inside which the arrows, Home and End move; the Last day toggle is a second Tab stop, and F6 reaches the panel as any panel.
 Its header button and the command Show your batches put up its wide details card (`cards/details.tsx`), the same groups in full words - the state with its time, who has a hold, the checks counts and when they were read, each failed check, the declared fixes and the fix its checks run with before approval, every member, each change and why it waits with the practice snapshot it was checked on, each change left out with its next step in a sentence and then why - and a table of the last day's batches: batch, changes, formed, ended, how long it took and times held.
+A batch's row puts up the same card on that batch: the open batch's row marks its group and makes its first change the card's roving stop, and a Last day row scrolls its batch's row in the table into view, marks it and makes it the card's roving stop (`BatchFocus` in its `words.ts`, handed as the card's data).
+The waiting row, the header button and Show your batches open it unmarked.
+The card's tasks and its Last day rows are one Tab stop with the arrows inside, and F6 into the card lands on that stop, the marked batch when the card opened on one.
+A card page born again when the captain pages back keeps its mark and its stop without moving focus again (`card.keep`).
 The panel has no link to the batch's pull request, since a panel's frame opens no links; Open in Settings reaches the button that opens it.
 
 Under the waiting row the panel offers Start now and Pause, or Start now and Resume while new batches are paused; under a checking batch it offers Stop, which asks inline first ("Stop batch #N?"); under a held batch it offers Review the fix or Open its card while the repair waits on a card, and Try again (with a line explaining what it does) beside Open in Settings only while a setting refuses the merge or no repair is working on it — while the crew or captain has the step, by-hand overrides live in Settings → Projects under Step in yourself.
@@ -1783,7 +1787,7 @@ After Pause or Resume it stays on the control until the panel draws the pause se
 A window that views another computer gets no settings from its panels, so it shows no controls.
 While new batches are paused the waiting row trails "paused" and how long in the captain's color, the line says when the captain paused them, the collapsed header is bright, the panel stays on the rail, and the details card says so; a stopped batch shows in Last day as "stopped by you".
 
-Evidence: `src/core/batches/view.test.ts`, `line.test.ts` ("a batch that ended"), `batches.test.ts` ("the open batch's checks reading"), `src/shared/batches.test.ts` ("what happens next to a change left out of its batch"), the browser test `tests/browser/batches-panel-focus-handoff.test.tsx`, which draws a stale answer between each control and its result, and the journey `tests/e2e/batch-panel.spec.ts`, which walks the panel and its details card by keys on a disposable GitHub.
+Evidence: `src/core/batches/view.test.ts`, `line.test.ts` ("a batch that ended"), `batches.test.ts` ("the open batch's checks reading"), `src/shared/batches.test.ts` ("what happens next to a change left out of its batch"), the browser test `tests/browser/batches-panel-focus-handoff.test.tsx`, which draws a stale answer between each control and its result, the browser test `tests/browser/batches-details-focus.test.tsx`, which presses a batch's row and reads where the card opens, and the journey `tests/e2e/batch-panel.spec.ts`, which walks the panel and its details card by keys on a disposable GitHub.
 
 ### Batch controls
 

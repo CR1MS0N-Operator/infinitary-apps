@@ -45,6 +45,8 @@ export class PairingAddresses {
   copyListens: () => { deviceId: string; listens: string[] }[] = () => [];
   /** Built-in Tailscale `host:port` targets while Tailscale is on and running. */
   private tailscaleTargets: () => string[] = () => [];
+  /** Addresses windows gave this home (`PairingAdded`), offered after its own. */
+  private addedTargets: () => string[] = () => [];
   /** Stops following this Mac's network, while pairing follows it. */
   private following: (() => void) | null = null;
 
@@ -134,8 +136,15 @@ export class PairingAddresses {
    * on a local network, then each local address, then the private network.
    * A phone asks for private addresses first, retaining the same local fallbacks.
    * Bridges are left out. With none, loopback, which reaches only this computer.
+   * The addresses windows gave this home follow its own (docs/devices.md, "An
+   * address a window gave"); it never listens on them (`listenHosts`).
    */
   offerTargets(phone = false): string[] {
+    return [...new Set([...this.ownTargets(phone), ...this.addedTargets()])];
+  }
+
+  /** What `offerTargets` offers of this computer's own, without the addresses windows gave. */
+  ownTargets(phone = false): string[] {
     const offered = offeredAddresses(this.host.interfaces());
     const local = offered.filter((entry) => entry.network === "local");
     const priv = offered.filter((entry) => entry.network === "private");
@@ -188,6 +197,11 @@ export class PairingAddresses {
   ): void {
     this.copyTargets = targets ?? (() => []);
     this.copyListens = listens ?? (() => []);
+  }
+
+  /** Who says which addresses windows gave this home; pairing sets it as it starts. */
+  offerAdded(targets: () => string[]): void {
+    this.addedTargets = targets;
   }
 
   /** Registers built-in Tailscale targets so links and welcome carry them while on. */

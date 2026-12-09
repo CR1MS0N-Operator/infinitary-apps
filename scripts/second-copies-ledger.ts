@@ -116,7 +116,7 @@ export const LEDGER: Ledger = {
       stands("link", "placement chooses the computer a task runs on, never one whose Can take work is off, and waits for one out of reach", 11),
     ],
     "src/core/orchestrator/workflowEvidence.ts": [stands("owns", FILES_THERE, 6)],
-    "src/core/orchestrator/workShape.ts": [merges("working-copies", 3)],
+    "src/core/orchestrator/workShape.ts": [merges("working-copies", 3), stands("owns", FILES_THERE, 1)],
     "src/core/quota/creditsCards.ts": [merges("computer-port", 1)],
     "src/core/quota/homeCredits.ts": [merges("computer-port", 3)],
     "src/core/routing/router.ts": [

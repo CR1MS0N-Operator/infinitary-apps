@@ -160,7 +160,7 @@ const appInfoSchema = z.object({
 });
 export type AppInfo = z.infer<typeof appInfoSchema>;
 
-const baseInvokeContract = {
+const healthcheckChannels = {
   "inf:app:healthcheck": {
     effect: "read",
     surface: "core",
@@ -170,7 +170,26 @@ const baseInvokeContract = {
   },
 } as const satisfies Record<string, ChannelDeclaration>;
 
-const firstServiceInvokeContract = {
+// Name the groups in the public type so declaration emit need not flatten every schema.
+type InvokeContract = typeof healthcheckChannels &
+  typeof talkChannels &
+  typeof deviceChannels &
+  typeof cardChannels &
+  typeof signInChannels &
+  typeof modelChannels &
+  typeof upkeepChannels &
+  typeof knowledgeChannels &
+  typeof taskChannels &
+  typeof settingsChannels &
+  typeof secretsChannels &
+  typeof shellChannels &
+  typeof activityChannels &
+  typeof panelChannels &
+  typeof ownWindowChannels &
+  typeof workChannels;
+
+export const invokeContract: InvokeContract = {
+  ...healthcheckChannels,
   ...talkChannels,
   ...deviceChannels,
   ...cardChannels,
@@ -178,9 +197,6 @@ const firstServiceInvokeContract = {
   ...modelChannels,
   ...upkeepChannels,
   ...knowledgeChannels,
-} as const satisfies Record<string, ChannelDeclaration>;
-
-const secondServiceInvokeContract = {
   ...taskChannels,
   ...settingsChannels,
   ...secretsChannels,
@@ -190,18 +206,6 @@ const secondServiceInvokeContract = {
   ...ownWindowChannels,
   ...workChannels,
 } as const satisfies Record<string, ChannelDeclaration>;
-
-// Annotated, not inferred: the whole contract's inferred type is too long for
-// the compiler to serialize into a declaration, which a TS7056 error says.
-type InvokeContract = typeof baseInvokeContract &
-  typeof firstServiceInvokeContract &
-  typeof secondServiceInvokeContract;
-
-export const invokeContract: InvokeContract = {
-  ...baseInvokeContract,
-  ...firstServiceInvokeContract,
-  ...secondServiceInvokeContract,
-};
 
 export type InvokeChannel = keyof typeof invokeContract;
 export type InvokeRequest<C extends InvokeChannel> = z.infer<(typeof invokeContract)[C]["request"]>;

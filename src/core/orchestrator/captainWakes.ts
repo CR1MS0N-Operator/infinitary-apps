@@ -313,6 +313,11 @@ export type CaptainFacts =
        */
       saved?: true;
       /**
+       * With `saved`, the kept sign-in the captain chose when it is not the
+       * page's own site, such as one offered on a shared sign-in page.
+       */
+      kept?: string;
+      /**
        * What the captain left in the reply field of the request docked
        * beside the page as he returned control, verbatim
        * (docs/task-browser.md, "Asking for help").
@@ -530,7 +535,11 @@ function renderBrowserReturnedLead(
   after: string,
 ): string {
   if (facts.saved) {
-    return `The captain let this task use the sign-in kept on ${HERE.this} for ${facts.site}, and your browser is yours again: its page opened with that sign-in. Your earlier refs are gone: run ${browserCommand()} for a fresh look at the page as it is now, and check that it is signed in before you carry on.${after} ${SAVED_SIGN_IN_FAILED_WORDS} A kept sign-in gives this task the signed-in site, not permission to buy, pay or submit anything that matters: ask on a card first.`;
+    // i18n-exempt: a wake served to the crewmate's model, never shown to a person
+    const kept = facts.kept
+      ? `${facts.kept}, and your browser is yours again: its page at ${facts.site} opened with that sign-in`
+      : `${facts.site}, and your browser is yours again: its page opened with that sign-in`;
+    return `The captain let this task use the sign-in kept on ${HERE.this} for ${kept}. Your earlier refs are gone: run ${browserCommand()} for a fresh look at the page as it is now, and check that it is signed in before you carry on.${after} ${SAVED_SIGN_IN_FAILED_WORDS} A kept sign-in gives this task the signed-in site, not permission to buy, pay or submit anything that matters: ask on a card first.`;
   }
   return `${BROWSER_RETURNED_OPENING}, on ${facts.site}. Your earlier refs are gone: run ${browserCommand()} for a fresh look at the page as it is now, including anything the captain signed in to, and check what changed before you carry on.${after} If you asked the captain to pay or submit something, read what the page says happened and keep only the result, such as a reference. If the page does not confirm it - an error, a page still processing, no answer, or a browser that is gone - the outcome is unknown: never submit, reload or resend it; check where the site lists it, such as its bookings, and ask the captain on a card to check in the browser. ${UNKNOWN_OUTCOME_WORDS} Returning control gives this task the signed-in site, not permission to buy, pay or submit anything that matters: ask on a card first. A browser outside the kept profile keeps nothing past its stop: what the captain signed in to there is gone once this browser stops. Tell the captain a sign-in stays only when your browser said it opened the site in the kept profile.`;
 }

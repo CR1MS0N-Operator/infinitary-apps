@@ -62,6 +62,7 @@ import { heldForPremium, PremiumUnasked, stopUnaskedPremium } from "./premiumHol
 import { heldForGo, keepAskedGo } from "./readyGo";
 import { ReasoningHolds } from "./reasoningHolds";
 import { RequestedStarts } from "./requestedStarts";
+import { heldForSourceHome, SourceNotHome, stopForSourceHome } from "./sourceHomeHold";
 import { noModelHere, noModelThere, SpentStarts } from "./spentStarts";
 import { StartFailure, StartSettle, startFailureReason } from "./startSettle";
 import { StartsBehind } from "./startsBehind";
@@ -256,6 +257,8 @@ export class CrewStarts {
     }
     const ref = record.shape?.branch_from;
     if (!ref) return { fromSource: false };
+    // A source closed with its work still on another computer waits for it, never fails.
+    stopForSourceHome(this.core, record);
     const source = branchFromSource(this.core.options.tasks, ref, record.repoId, record.id);
     if ("refused" in source) throw new Error(source.refused);
     return {
@@ -469,6 +472,7 @@ export class CrewStarts {
         // review's version or an approved base wins, as it does here.
         fromSource = !!record?.shape?.branch_from && !(builder && headSha) && !approved;
         if (fromSource && record?.shape?.branch_from) {
+          stopForSourceHome(this.core, record);
           const source = branchFromSource(
             this.core.options.tasks,
             record.shape.branch_from,
@@ -817,7 +821,7 @@ export class CrewStarts {
       const forge = caught instanceof ForgeAuthRequiredError;
       // Its answer named the task, or the captain started it from the
       // backlog: the working copy stays for the start that tries again.
-      const held = caught instanceof PremiumUnasked;
+      const held = caught instanceof PremiumUnasked || caught instanceof SourceNotHome;
       const keep = !forge && !held && (spec.asked || spec.backlog);
       if (spec.fresh && !forge && !keep && !backInLine && !held) {
         await this.core.sessions.cleanupFailedSpawn(task);
@@ -835,12 +839,16 @@ export class CrewStarts {
         this.core.options.tasks.starts.returnStart(taskId, {
           kind: "retry",
           text: message,
-          ...(caught instanceof PremiumUnasked && caught.wait.said
+          ...((caught instanceof PremiumUnasked || caught instanceof SourceNotHome) &&
+          caught.wait.said
             ? { said: caught.wait.said }
             : {}),
         });
         const now = this.core.options.tasks.get(taskId);
-        if (now) heldForPremium(this.core, taskId, now, false, caught.wait);
+        if (now && caught instanceof SourceNotHome)
+          heldForSourceHome(this.core, taskId, now, false, caught.wait);
+        else if (now && caught instanceof PremiumUnasked)
+          heldForPremium(this.core, taskId, now, false, caught.wait);
         return { taskId, crewmate: "queued" };
       }
       if (backInLine) {
@@ -1124,6 +1132,8 @@ export class CrewStarts {
         record.shape?.placement_fallback_accepted === true;
       // Before Automatic reserves a computer for a part that cannot start.
       if (heldForPremium(this.core, taskId, record, ignoreAsk)) return;
+      // Nor for one whose source's work is still on its way home.
+      if (heldForSourceHome(this.core, taskId, record, ignoreAsk)) return;
       const repo = record.repoId ? this.core.options.repos.get(record.repoId) : undefined;
       // The captain's pictures its brief will carry: a model that takes text only is skipped.
       const images = briefCarriesPictures(

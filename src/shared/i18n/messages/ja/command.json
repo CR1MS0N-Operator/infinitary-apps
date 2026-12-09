@@ -243,6 +243,10 @@
   "commandUsageWrappedWords": "wrapped, 共有, 画像, 年間まとめ, 投稿",
   "commandViewerSavePicture": "ビューアの表示内容を保存",
   "commandViewerSavePictureWords": "ダウンロード, 画像, ピクチャ, ファイル, PDF, ビデオ, ビューア",
+  "commandViewsLeft": "左の表示に切り替える",
+  "commandViewsLeftWords": "リスト, スタック, 会話, 表示, 左",
+  "commandViewsRight": "右の表示に切り替える",
+  "commandViewsRightWords": "リスト, スタック, 会話, 表示, 右",
   "commandWhatsNewShow": "新機能を表示",
   "commandWhatsNewShowWords": "リリース, ノート, 変更, バージョン"
 }

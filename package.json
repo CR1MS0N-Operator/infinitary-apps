@@ -67,6 +67,7 @@
     "@aws-sdk/credential-provider-ini": "3.973.17",
     "@earendil-works/pi-ai": "1.8.0",
     "@earendil-works/pi-coding-agent": "1.8.0",
+    "@grpc/grpc-js": "1.14.7",
     "@modelcontextprotocol/client": "2.3.1",
     "@modelcontextprotocol/sdk": "1.32.0",
     "@smithy/core": "3.35.0",
@@ -113,6 +114,7 @@
     "eslint-plugin-import": "2.32.0",
     "eslint-plugin-react": "7.37.5",
     "pdfjs-dist": "4.10.38",
+    "protobufjs": "7.6.5",
     "tsrs": "0.18.0-ts7.1.0-dev.20260929",
     "vite": "7.3.7",
     "vitest": "4.1.12"

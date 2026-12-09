@@ -9,11 +9,14 @@ import {
   kindHasWork,
 } from "./deviceAbilities";
 import { COMPUTER, HERE, isPhoneSystem } from "./deviceNames";
+import { dialAddressSchema, splitDialAddress } from "./dialAddress";
 import { inLanguage } from "./i18n/current.ts";
 import { SOURCE_LANGUAGE } from "./i18n/languages.ts";
 import * as m from "./i18n/messages.generated.ts";
 import { updateLetGoSchema, updateWorkSchema } from "./update";
 import { deviceWorkSetupSchema } from "./workSetup";
+
+export { dialAddressSchema, splitDialAddress, typedDialAddress } from "./dialAddress";
 
 /**
  * Devices and pairing (docs/devices.md): what a device is, the link that
@@ -195,29 +198,6 @@ export const deviceNameSchema = z
   .max(64)
   .regex(/^[^\p{Cc}\p{Cf}\p{Zl}\p{Zp}]+$/u);
 
-const hostLabel = "[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?";
-const HOST_NAME = new RegExp(`^(?=.{1,253}$)${hostLabel}(?:\\.${hostLabel})*$`, "i");
-const IPV6 = /^[0-9a-f:.]{2,45}$/i;
-
-/**
- * Where a device dials, as `host:port`: an IPv4 address, a bracketed IPv6
- * address, or a name the device resolves. It is what a link advertises,
- * which is separate from where the connection listens.
- */
-export const dialAddressSchema = z.string().refine((text) => splitDialAddress(text) !== null, {
-  message: "Expected host:port",
-});
-
-export function splitDialAddress(text: string): { host: string; port: number } | null {
-  const match = /^(?:\[([^\]]+)\]|([^:[\]]+)):(\d{1,5})$/.exec(text);
-  if (!match) return null;
-  const [, v6, name, portText] = match;
-  const port = Number(portText);
-  if (!Number.isInteger(port) || port < 1 || port > 65_535) return null;
-  if (v6 !== undefined) return IPV6.test(v6) && v6.includes(":") ? { host: v6, port } : null;
-  return name !== undefined && HOST_NAME.test(name) ? { host: name, port } : null;
-}
-
 /**
  * How a device reaches its home (docs/devices.md, "Through the home's SSH"):
  * `ssh` when it reaches the home only through the private socket the home's
@@ -277,6 +257,13 @@ export function linkNamesPrivateToo(link: {
  * on a computer and on the phone, refuses a link with more.
  */
 export const PAIRING_LINK_ALSO_MAX = 8;
+
+/**
+ * The most addresses a home keeps that windows gave it (docs/devices.md, "An
+ * address a window gave"): its saved file and every answer that lists them
+ * refuse more, so this is their one bound.
+ */
+export const ADDED_ADDRESSES_MAX = 2;
 
 /** A link's parts (docs/devices.md, "The link"). */
 export const pairingLinkSchema = z.strictObject({
@@ -1096,8 +1083,43 @@ export const deviceAddressesSchema = z.strictObject({
    * form. Absent where it can.
    */
   addsByAddress: z.literal(false).optional(),
+  /**
+   * Addresses a window gave this home after it reached the home there with
+   * the home's own key (docs/devices.md, "An address a window gave"),
+   * newest first: who gave each, by id and the name Devices shows, and
+   * when. Links and welcomes offer them after this computer's own; the
+   * connection never listens on them. Absent while there are none.
+   */
+  added: z
+    .array(
+      z.strictObject({
+        address: dialAddressSchema,
+        by: z.string().min(1).max(64),
+        byName: z.string().min(1).max(128).optional(),
+        at: z.number().int().nonnegative(),
+      }),
+    )
+    .max(ADDED_ADDRESSES_MAX)
+    .optional(),
 });
 export type DeviceAddresses = z.infer<typeof deviceAddressesSchema>;
+export type AddedAddress = NonNullable<DeviceAddresses["added"]>[number];
+
+/**
+ * What Try it found at the address typed under the Controlling row
+ * (docs/view.md, "Out of reach: another address"): `reached` when the first
+ * mate's computer answered there with its own key, which this computer then
+ * keeps and dials; `other-key` when another computer answered; `no-answer`
+ * when nothing did; `not-an-address` for text that names no address; and
+ * `no-route` when this computer reaches that first mate only another way,
+ * such as through its SSH. Only `reached` keeps anything. `at` is the
+ * address dialed.
+ */
+export const reachAtAnswerSchema = z.strictObject({
+  outcome: z.enum(["reached", "other-key", "no-answer", "not-an-address", "no-route"]),
+  at: dialAddressSchema.optional(),
+});
+export type ReachAtAnswer = z.infer<typeof reachAtAnswerSchema>;
 
 /**
  * What a device keeps after joining, private to itself (0600 in its own data
@@ -1412,6 +1434,14 @@ export const thisMacSchema = z.discriminatedUnion("role", [
      * waits for an update there (docs/view.md, "A first mate on an older version").
      */
     devicesNeedUpdateThere: z.literal(true).optional(),
+    /**
+     * This computer dials the first mate at addresses it keeps, rather than
+     * only through that computer's own SSH, so while it is out of reach
+     * Settings -> Devices offers Reach it at another address (docs/view.md,
+     * "Out of reach: another address"). Absent when Can control your first
+     * mate is off: the home refuses this window's hello at every address.
+     */
+    reachesAnother: z.literal(true).optional(),
     /**
      * The first mate there does not answer Settings -> Secrets from a view
      * (the `secrets-from-a-view` contract change), so Secrets says to update

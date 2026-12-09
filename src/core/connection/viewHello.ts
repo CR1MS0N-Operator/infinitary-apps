@@ -17,6 +17,7 @@ import {
   DEVICE_ADDS_BY_ADDRESS,
   DEVICE_SAVED_NAMES,
   FORGE_COMMIT_IDENTITY,
+  HOME_ADDED_ADDRESSES,
   MCP_COMMAND_EDIT,
   OWN_COLOR_THEMES,
   PACKAGE_INSTALL_ORDER,
@@ -116,6 +117,8 @@ export function unreadLook(hello: ViewHello): string[] {
       : ["ambientOwnStyles"]),
     // Not the look, but read as strictly: where devices find a Windows home.
     ...(listsChange(hello.changes, DEVICE_ADDS_BY_ADDRESS) ? [] : ["addsByAddress"]),
+    // The addresses a window gave a home, read as strictly.
+    ...(listsChange(hello.changes, HOME_ADDED_ADDRESSES) ? [] : ["added"]),
     // A computer's work saved before its update, which an older view's strict device list cannot read.
     ...(listsChange(hello.changes, WORK_UPDATE_SAVING) ? [] : ["updateWork"]),
     // A computer's update its save's limit let go, which an older view's strict device list cannot read.

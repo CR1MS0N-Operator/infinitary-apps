@@ -14117,6 +14117,11 @@
                             "minimum": 0,
                             "maximum": 9007199254740991
                           },
+                          "priority": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 3
+                          },
                           "reason": {
                             "type": "string",
                             "enum": [
@@ -21008,6 +21013,38 @@
           "addsByAddress": {
             "type": "boolean",
             "const": false
+          },
+          "added": {
+            "maxItems": 2,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "address": {
+                  "type": "string"
+                },
+                "by": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 64
+                },
+                "byName": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                },
+                "at": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                }
+              },
+              "required": [
+                "address",
+                "by",
+                "at"
+              ]
+            }
           }
         },
         "required": [
@@ -21167,6 +21204,402 @@
           "addsByAddress": {
             "type": "boolean",
             "const": false
+          },
+          "added": {
+            "maxItems": 2,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "address": {
+                  "type": "string"
+                },
+                "by": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 64
+                },
+                "byName": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                },
+                "at": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                }
+              },
+              "required": [
+                "address",
+                "by",
+                "at"
+              ]
+            }
+          }
+        },
+        "required": [
+          "addresses",
+          "chosen",
+          "current"
+        ]
+      }
+    },
+    "inf:devices:added-address:add": {
+      "effect": "change",
+      "reach": "views",
+      "request": {
+        "type": "array",
+        "prefixItems": [
+          {
+            "type": "string"
+          }
+        ],
+        "items": false,
+        "minItems": 1,
+        "maxItems": 1
+      },
+      "response": {
+        "type": "object",
+        "properties": {
+          "addresses": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "address": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 64
+                },
+                "network": {
+                  "type": "string",
+                  "enum": [
+                    "local",
+                    "private"
+                  ]
+                }
+              },
+              "required": [
+                "address",
+                "network"
+              ]
+            }
+          },
+          "chosen": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "current": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 253
+          },
+          "firewall": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string",
+                "enum": [
+                  "ufw",
+                  "firewalld",
+                  "nixos"
+                ]
+              },
+              "port": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 65535
+              }
+            },
+            "required": [
+              "name",
+              "port"
+            ]
+          },
+          "windowsFirewall": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string",
+                "const": "windows"
+              },
+              "port": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 65535
+              },
+              "program": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 1024
+              },
+              "profiles": {
+                "minItems": 1,
+                "maxItems": 3,
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "enum": [
+                    "domain",
+                    "private",
+                    "public"
+                  ]
+                }
+              },
+              "blockRule": {
+                "type": "boolean"
+              },
+              "blockAll": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "name",
+              "port",
+              "program",
+              "profiles",
+              "blockRule",
+              "blockAll"
+            ]
+          },
+          "addsByAddress": {
+            "type": "boolean",
+            "const": false
+          },
+          "added": {
+            "maxItems": 2,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "address": {
+                  "type": "string"
+                },
+                "by": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 64
+                },
+                "byName": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                },
+                "at": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                }
+              },
+              "required": [
+                "address",
+                "by",
+                "at"
+              ]
+            }
+          }
+        },
+        "required": [
+          "addresses",
+          "chosen",
+          "current"
+        ]
+      }
+    },
+    "inf:devices:added-address:remove": {
+      "effect": "change",
+      "reach": "views",
+      "request": {
+        "type": "array",
+        "prefixItems": [
+          {
+            "type": "string"
+          }
+        ],
+        "items": false,
+        "minItems": 1,
+        "maxItems": 1
+      },
+      "response": {
+        "type": "object",
+        "properties": {
+          "addresses": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "address": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 64
+                },
+                "network": {
+                  "type": "string",
+                  "enum": [
+                    "local",
+                    "private"
+                  ]
+                }
+              },
+              "required": [
+                "address",
+                "network"
+              ]
+            }
+          },
+          "chosen": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "current": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 253
+          },
+          "firewall": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string",
+                "enum": [
+                  "ufw",
+                  "firewalld",
+                  "nixos"
+                ]
+              },
+              "port": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 65535
+              }
+            },
+            "required": [
+              "name",
+              "port"
+            ]
+          },
+          "windowsFirewall": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string",
+                "const": "windows"
+              },
+              "port": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 65535
+              },
+              "program": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 1024
+              },
+              "profiles": {
+                "minItems": 1,
+                "maxItems": 3,
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "enum": [
+                    "domain",
+                    "private",
+                    "public"
+                  ]
+                }
+              },
+              "blockRule": {
+                "type": "boolean"
+              },
+              "blockAll": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "name",
+              "port",
+              "program",
+              "profiles",
+              "blockRule",
+              "blockAll"
+            ]
+          },
+          "addsByAddress": {
+            "type": "boolean",
+            "const": false
+          },
+          "added": {
+            "maxItems": 2,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "address": {
+                  "type": "string"
+                },
+                "by": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 64
+                },
+                "byName": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                },
+                "at": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                }
+              },
+              "required": [
+                "address",
+                "by",
+                "at"
+              ]
+            }
           }
         },
         "required": [
@@ -107763,6 +108196,9 @@
                 },
                 "task": {
                   "type": "string"
+                },
+                "computer": {
+                  "type": "string"
                 }
               },
               "required": [
@@ -108568,6 +109004,9 @@
                   }
                 },
                 "task": {
+                  "type": "string"
+                },
+                "computer": {
                   "type": "string"
                 }
               },
@@ -109856,6 +110295,9 @@
                   }
                 },
                 "task": {
+                  "type": "string"
+                },
+                "computer": {
                   "type": "string"
                 }
               },
@@ -132064,6 +132506,10 @@
                     "type": "null"
                   }
                 ]
+              },
+              "inPlace": {
+                "type": "boolean",
+                "const": true
               }
             },
             "required": [
@@ -138066,6 +138512,10 @@
                       "saved": {
                         "type": "boolean",
                         "const": true
+                      },
+                      "kept": {
+                        "type": "string",
+                        "minLength": 1
                       },
                       "once": {
                         "type": "string",
@@ -156270,6 +156720,11 @@
                             "minimum": 0,
                             "maximum": 9007199254740991
                           },
+                          "priority": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 3
+                          },
                           "reason": {
                             "type": "string",
                             "enum": [
@@ -156472,6 +156927,38 @@
           "addsByAddress": {
             "type": "boolean",
             "const": false
+          },
+          "added": {
+            "maxItems": 2,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "address": {
+                  "type": "string"
+                },
+                "by": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 64
+                },
+                "byName": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                },
+                "at": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                }
+              },
+              "required": [
+                "address",
+                "by",
+                "at"
+              ]
+            }
           }
         },
         "required": [
@@ -174448,6 +174935,18 @@
                     "type": "string",
                     "minLength": 1
                   }
+                },
+                "priorities": {
+                  "type": "object",
+                  "propertyNames": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "additionalProperties": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 3
+                  }
                 }
               },
               "required": [
@@ -174505,6 +175004,11 @@
                     "type": "integer",
                     "minimum": 0,
                     "maximum": 9007199254740991
+                  },
+                  "priority": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 3
                   },
                   "reason": {
                     "type": "string",

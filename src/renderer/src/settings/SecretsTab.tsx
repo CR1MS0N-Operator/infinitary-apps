@@ -805,10 +805,16 @@ function SecretRow({
       {allowances.map((kept) => (
         <div key={kept.id} className="fm-secrets-key-read">
           <span>
-            {m.settingsSecretsAllowedForTaskRow({
-              program: kept.program,
-              task: kept.task,
-            })}
+            {kept.computer
+              ? m.settingsSecretsAllowedForTaskRowOn({
+                  program: kept.program,
+                  task: kept.task,
+                  computer: kept.computer,
+                })
+              : m.settingsSecretsAllowedForTaskRow({
+                  program: kept.program,
+                  task: kept.task,
+                })}
           </span>
           <Button
             variant="secondary"
@@ -1416,7 +1422,13 @@ function History({ asking, refresh }: { asking: Asking; refresh: () => Promise<v
               {item.approval ? ` · ${SECRET_APPROVAL_WORDS[item.approval]}` : ""}
               {item.signIn ? ` · ${SECRETS_WORDS.yourSignIn}` : ""}
               {item.given ? ` · ${m.settingsSecretsAddedWithProgram()}` : ""}
-              {item.forTask ? ` · ${m.settingsSecretsAllowedForItsTask()}` : ""}
+              {item.forTask
+                ? ` · ${
+                    item.computer
+                      ? m.settingsSecretsAllowedForItsTaskOn({ computer: item.computer })
+                      : m.settingsSecretsAllowedForItsTask()
+                  }`
+                : ""}
               {item.brought ? ` · ${m.settingsSecretsBroughtFrom({ tool: item.brought })}` : ""}
               {item.reconciled && !item.recoveredFrom
                 ? ` · ${SECRETS_RECOVERY_WORDS.reconciledAfterRestart}`

@@ -443,6 +443,14 @@ A reviewer's brief also names that task in a short section of its own - its key,
 A builder's brief puts what the captain sent with the plan choice directly after the original ask.
 On approval, the captain's words and notes take precedence over the goal and the plan card where they differ.
 
+### A review handoff on the record
+
+Each handoff the host sends between a review and the change it reads keeps its typed facts on its steer (`SteerEventData.handoff`, `reviewHandoffOf` in `reportWakes.ts`): its step (fix, proof, ship, reread, card, decision or decided), the version, the task it came from, how many findings it carried and its round.
+The round counts the review verdicts already on the change's record (`Reviews.roundsOf`, the rounds of the review history), one more for a reread; it is for reading only, is not the retired `reviewRounds` count, and nothing holds, caps or routes by it.
+The task's Activity reads each such steer as one sentence from those facts in the reader's language (`handoffSaid` in `recordActivity.ts`, the `recordHandoff*` messages), such as "Review round 2 at 7551832 found 8 things to fix; the app sent them to the crewmate."; the words the crewmate was sent stay whole on the steer, which the Crewmate tab reads.
+The phone shows the same line, from the English the record saves beside the fact.
+A steer recorded before handoffs kept their facts reads its words as before.
+
 Where the review stands is on every surface the fleet already has: `crew_status` and the context block's crew lines carry `rigor` and the review state (`review open (<key>)`, `review: findings`, `review passed at <sha>`, `waiting for its Careful review: committed at <sha>, ...` for Careful work committed with no review open and no pass covering it, and `reviews <key>` on the reviewer's own row), the task detail carries `rigor` and the review facts in `delivery`, and Details shows current Care separately from Delivery, with the verdict and its risk beside CI.
 Nothing new reaches a user surface: no card kind, no setting, no control.
 

@@ -1464,6 +1464,10 @@
     <string name="commandUsageWrappedWords">wrapped, compartilhar, imagem, retrospectiva, publicar</string>
     <string name="commandViewerSavePicture">Salvar o que o visualizador mostra</string>
     <string name="commandViewerSavePictureWords">baixar, imagem, foto, arquivo, pdf, vídeo, visualizador</string>
+    <string name="commandViewsLeft">Mostrar a visualização à esquerda</string>
+    <string name="commandViewsLeftWords">lista, pilha, conversa, visualização, esquerda</string>
+    <string name="commandViewsRight">Mostrar a visualização à direita</string>
+    <string name="commandViewsRightWords">lista, pilha, conversa, visualização, direita</string>
     <string name="commandWhatsNewShow">Mostrar as novidades</string>
     <string name="commandWhatsNewShowWords">lançamento, notas, novidades, alterações, versão</string>
     <string name="composerContinueWriting">Continuar escrevendo</string>
@@ -3942,6 +3946,7 @@
     <string name="placeOther">O outro computador</string>
     <string name="placePremiumModelWait">Aguardando: %1$s, o modelo indicado para esta tarefa, agora está em Premium, e Premium não foi pedido. O trabalho existente fica onde começou.</string>
     <string name="placeRunningAs">Rodando como %1$s</string>
+    <string name="placeSourceHomeWait">Aguardando o trabalho de %2$s voltar de %1$s. Ela começa sozinha assim que esse trabalho for salvo.</string>
     <string name="placeTaskWait">“%1$s”: %2$s</string>
     <string name="placeThisComputer">este computador</string>
     <string name="placeUseOnNoneHere">Nenhuma conta deste computador pode rodar o trabalho deste projeto. Adicione o projeto ao “Usar em” de uma conta em Ajustes → Inteligência.</string>
@@ -4186,6 +4191,21 @@
     <string name="recordGoCaptain">seu Iniciar deu sinal verde</string>
     <string name="recordGoFirstmate">seu imediato deu sinal verde</string>
     <string name="recordGoQueued">você a colocou na fila, o que dá sinal verde quando as esperas terminarem</string>
+    <plurals name="recordHandoffCard">
+        <item quantity="one">A rodada de revisão %3$s em %2$s encontrou %1$s pergunta para você; o app a enviou ao revisor para perguntar em um cartão.</item>
+        <item quantity="many">A rodada de revisão %3$s em %2$s encontrou %1$s perguntas para você; o app as enviou ao revisor para perguntar em um cartão.</item>
+        <item quantity="other">A rodada de revisão %3$s em %2$s encontrou %1$s perguntas para você; o app as enviou ao revisor para perguntar em um cartão.</item>
+    </plurals>
+    <string name="recordHandoffDecided">O app enviou ao tripulante a escolha feita no cartão do revisor, depois que a revisão terminou.</string>
+    <string name="recordHandoffDecision">O app enviou ao tripulante a escolha feita no cartão do revisor.</string>
+    <plurals name="recordHandoffFix">
+        <item quantity="one">A rodada de revisão %3$s em %2$s encontrou %1$s ponto a corrigir; o app o enviou ao tripulante.</item>
+        <item quantity="many">A rodada de revisão %3$s em %2$s encontrou %1$s pontos a corrigir; o app os enviou ao tripulante.</item>
+        <item quantity="other">A rodada de revisão %3$s em %2$s encontrou %1$s pontos a corrigir; o app os enviou ao tripulante.</item>
+    </plurals>
+    <string name="recordHandoffProof">A rodada de revisão %2$s em %1$s aprovou o código; o app pediu ao tripulante a validação ao vivo.</string>
+    <string name="recordHandoffReread">O app devolveu a versão %2$s de %1$s ao revisor para a rodada de revisão %3$s.</string>
+    <string name="recordHandoffShip">A rodada de revisão %2$s em %1$s foi aprovada; o app disse ao tripulante para entregar a mudança.</string>
     <string name="recordHelperAskFirstMate">Peça ao seu imediato para mudar isso nesta tarefa.</string>
     <string name="recordHelperClosed">Esta tarefa está fechada. Suas políticas ficam guardadas como histórico.</string>
     <string name="recordHelperLocalCare">A mesclagem local usa o cuidado Padrão; para solicitações de pull, o pedido continua sendo Cuidadoso.</string>
@@ -4490,7 +4510,9 @@
     <string name="secretsApprovalSecrets">Segredos</string>
     <string name="secretsApprovalSends">Envia para</string>
     <string name="secretsApprovalTaskMany">%1$s com estes segredos, rodando qualquer script</string>
+    <string name="secretsApprovalTaskManyOn">%2$s em %1$s com estes segredos, rodando qualquer script</string>
     <string name="secretsApprovalTaskOne">%1$s com este segredo, rodando qualquer script</string>
+    <string name="secretsApprovalTaskOneOn">%2$s em %1$s com este segredo, rodando qualquer script</string>
     <string name="secretsApprovalTitleApp">Dar %1$s ao Infinitary?</string>
     <string name="secretsApprovalTitleProgram">Dar %2$s a %1$s?</string>
     <string name="secretsApprovalTitleProgramOne">Dar %1$s a %2$s?</string>
@@ -4892,6 +4914,18 @@
     <string name="settingsControllingLeaveRunsWork">Sair de %1$s? Este computador deixa de controlá-lo e de rodar o trabalho dele.</string>
     <string name="settingsControllingLeaving">Saindo...</string>
     <string name="settingsControllingNewLink">Para controlá-lo de novo, crie um novo link lá.</string>
+    <string name="settingsControllingReachFailed">Não foi possível tentar esse endereço. Tente de novo.</string>
+    <string name="settingsControllingReachHint">Um host sozinho é discado na porta %2$s. Este computador guarda o endereço só se %1$s responder lá com a própria chave.</string>
+    <string name="settingsControllingReachLabel">Endereço de %1$s</string>
+    <string name="settingsControllingReachNoAnswer">Nada respondeu em %1$s. Nada foi guardado.</string>
+    <string name="settingsControllingReachNoRoute">Este computador alcança %1$s só pelo SSH dele, então outro endereço não ajuda.</string>
+    <string name="settingsControllingReachNotAddress">Isso não é um endereço. Digite um host, como 192.168.1.20, ou host:porta.</string>
+    <string name="settingsControllingReachOpen">Alcançar %1$s em outro endereço</string>
+    <string name="settingsControllingReachOtherKey">Outro computador respondeu em %1$s, não %2$s. Nada foi guardado.</string>
+    <string name="settingsControllingReachPlaceholder">host ou host:porta</string>
+    <string name="settingsControllingReachReached">%2$s respondeu em %1$s com a própria chave. Este computador o alcança lá agora.</string>
+    <string name="settingsControllingReachTry">Tentar</string>
+    <string name="settingsControllingReachTrying">Tentando...</string>
     <string name="settingsControllingSay">O que você faz aqui acontece em %1$s. Os Segredos e a voz dele ficam lá.</string>
     <string name="settingsControllingStay">Ficar</string>
     <string name="settingsControllingWorkGoes">O trabalho não mesclado dele vai primeiro para %1$s.</string>
@@ -5008,6 +5042,11 @@
     <string name="settingsDevicesAddPhone">Um celular</string>
     <string name="settingsDevicesAddUser">Rodando como outro usuário</string>
     <string name="settingsDevicesAddWays">Adicione-o por um link ou um comando.</string>
+    <string name="settingsDevicesAddedBy">adicionado por %1$s %2$s</string>
+    <string name="settingsDevicesAddedLabel">Endereços que seus dispositivos deram</string>
+    <string name="settingsDevicesAddedRemoveFailed">Não foi possível remover esse endereço. Tente de novo.</string>
+    <string name="settingsDevicesAddedRemoveNamed">Remover %1$s</string>
+    <string name="settingsDevicesAddedSay">Seus dispositivos tentam estes depois dos endereços de %1$s, que não escuta neles: cada um o alcança por algo no meio, como uma porta encaminhada.</string>
     <string name="settingsDevicesAddingDetail">um computador · %1$s</string>
     <string name="settingsDevicesAddressAddSay">O endereço que você usa com SSH para ele. %1$s</string>
     <string name="settingsDevicesAddressAddSayAs">O endereço que você usa com SSH para ele, como %2$s. %1$s</string>
@@ -5568,6 +5607,7 @@
     <string name="settingsKeyboardClashMovesNoKey">%1$s. Salvar move a tecla para cá, e “%2$s” fica sem tecla.</string>
     <string name="settingsKeyboardFree">Nenhum outro comando a usa.</string>
     <string name="settingsKeyboardHeading">Teclado</string>
+    <string name="settingsKeyboardJobSwitchesWorkspaces">alterna entre áreas de trabalho</string>
     <string name="settingsKeyboardNoKey">Sem tecla</string>
     <string name="settingsKeyboardNoMatch">Nenhum comando corresponde</string>
     <string name="settingsKeyboardNotTyping">Quando não estiver digitando</string>
@@ -6148,7 +6188,9 @@
     <string name="settingsSecretsAdd">Adicionar segredo</string>
     <string name="settingsSecretsAddedWithProgram">Adicionado com o programa</string>
     <string name="settingsSecretsAllowedForItsTask">Permitido para a tarefa</string>
+    <string name="settingsSecretsAllowedForItsTaskOn">Permitido para a tarefa em %1$s</string>
     <string name="settingsSecretsAllowedForTaskRow">%1$s pode usá-lo em “%2$s”</string>
+    <string name="settingsSecretsAllowedForTaskRowOn">%2$s em %1$s pode usá-lo em “%3$s”</string>
     <string name="settingsSecretsBackupNote">Salve uma cópia criptografada e uma chave de recuperação separada. Guarde as duas em lugares diferentes: quem tiver ambas pode ler os valores salvos. Não há como redefinir a chave.</string>
     <string name="settingsSecretsBroughtFrom">Trazido de %1$s</string>
     <string name="settingsSecretsCancel">Cancelar</string>
@@ -6726,9 +6768,9 @@
     <string name="settingsUsageRecentTokensLegend">A entrada exclui tokens em cache. O total conta cada categoria só uma vez.</string>
     <string name="settingsUsageRecentUsdLegend">As estimativas por categoria usam só preços registrados. A cobertura delas pode ser diferente da do total.</string>
     <string name="settingsUsageRecordsOf">%1$s de %2$s registros</string>
-    <string name="settingsUsageReportingRefused">O trabalho do Claude no computador do seu imediato não está chegando a %1$s, para onde os ajustes do Claude Code dele o enviam. %1$s continua recusando os relatórios. Confira os ajustes de relatórios do Claude Code que sua empresa passou para você.</string>
-    <string name="settingsUsageReportingSecure">O trabalho do Claude no computador do seu imediato não está chegando a %1$s, para onde os ajustes do Claude Code dele o enviam. O app continua sem conseguir se conectar com segurança a %1$s. Confira os ajustes de relatórios do Claude Code que sua empresa passou para você.</string>
-    <string name="settingsUsageReportingUnreachable">O trabalho do Claude no computador do seu imediato não está chegando a %1$s, para onde os ajustes do Claude Code dele o enviam. O app continua sem conseguir alcançar %1$s.</string>
+    <string name="settingsUsageReportingRefused">O uso da sua tripulação não está chegando a %1$s, para onde os ajustes do Claude Code no computador do seu imediato o enviam. %1$s continua recusando os relatórios. Confira os ajustes de relatórios do Claude Code que sua empresa passou para você.</string>
+    <string name="settingsUsageReportingSecure">O uso da sua tripulação não está chegando a %1$s, para onde os ajustes do Claude Code no computador do seu imediato o enviam. O app continua sem conseguir se conectar com segurança a %1$s. Confira os ajustes de relatórios do Claude Code que sua empresa passou para você.</string>
+    <string name="settingsUsageReportingUnreachable">O uso da sua tripulação não está chegando a %1$s, para onde os ajustes do Claude Code no computador do seu imediato o enviam. O app continua sem conseguir alcançar %1$s.</string>
     <string name="settingsUsageReportsClaudeTo">O trabalho do Claude no computador do seu imediato também é informado a %1$s, como pedem os ajustes do Claude Code dele. Os outros computadores seguem os próprios ajustes.</string>
     <string name="settingsUsageReportsConnectionTo">O uso da sua tripulação também é informado a %1$s, como pede sua conexão de relatórios em Ajustes → Inteligência.</string>
     <string name="settingsUsageReportsTo">O uso da sua tripulação também é informado a %1$s, como pedem os ajustes do Claude Code no computador do seu imediato: o trabalho do Claude feito lá e o trabalho de qualquer outro modelo. O trabalho do Claude em outros computadores segue os próprios ajustes deles.</string>
@@ -7169,7 +7211,6 @@
         <item quantity="many">%1$s deixados de lado</item>
         <item quantity="other">%1$s deixados de lado</item>
     </plurals>
-    <string name="uiCardListBack">Voltar à lista</string>
     <plurals name="uiCardListCount">
         <item quantity="one">%1$s cartão</item>
         <item quantity="many">%1$s cartões</item>
@@ -7195,6 +7236,7 @@
     <string name="uiCardStackPrevious">Cartão anterior</string>
     <string name="uiCardStackShowNew">Mostrar o próximo cartão novo</string>
     <string name="uiCardTaskRecord">Registro da tarefa</string>
+    <string name="uiCardViews">Visualizações</string>
     <string name="uiConsentNotNow">Agora não</string>
     <string name="uiFileViewerNextPage">Próxima página</string>
     <string name="uiFileViewerNotViewable">Este arquivo não é um PDF, gravação, imagem ou som que o visualizador consiga mostrar. Salve-o para abri-lo.</string>
@@ -7279,6 +7321,7 @@
         <item quantity="many">· %1$s pulados</item>
         <item quantity="other">· %1$s pulados</item>
     </plurals>
+    <string name="uiTaskFactsPriority">Prioridade</string>
     <string name="uiTaskFactsProgress">Progresso</string>
     <string name="uiTaskFactsProject">Projeto</string>
     <string name="uiTaskFactsReadDaysBefore">lido %1$s d antes</string>
@@ -7291,13 +7334,19 @@
     <string name="uiTaskFactsShowEarlier">Mostrar anteriores · %1$s</string>
     <string name="uiTaskFactsSkipped">pulado</string>
     <string name="uiTaskFactsTask">Tarefa</string>
+    <string name="uiTaskPriorityHigh">Alta</string>
+    <string name="uiTaskPriorityLow">Baixa</string>
+    <string name="uiTaskPriorityUrgent">Urgente</string>
     <string name="uiTaskResourceRun">Execução</string>
     <plurals name="uiTaskResourceRunFree">
         <item quantity="one">primeiro da fila · %2$s processador e %1$s GB livres</item>
         <item quantity="many">primeiro da fila · %2$s processadores e %1$s GB livres</item>
         <item quantity="other">primeiro da fila · %2$s processadores e %1$s GB livres</item>
     </plurals>
+    <string name="uiTaskResourceRunHigh">prioridade alta</string>
+    <string name="uiTaskResourceRunLow">prioridade baixa</string>
     <string name="uiTaskResourceRunUnavailable">Status da execução indisponível em %1$s</string>
+    <string name="uiTaskResourceRunUrgent">urgente</string>
     <plurals name="uiTaskResourceRunWaited">
         <item quantity="one">esperando há %1$s minuto</item>
         <item quantity="many">esperando há %1$s minutos</item>

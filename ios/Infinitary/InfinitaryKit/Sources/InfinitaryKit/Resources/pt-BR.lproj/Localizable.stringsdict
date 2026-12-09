@@ -2595,6 +2595,42 @@
       <string>mais %1$ld</string>
     </dict>
   </dict>
+  <key>recordHandoffCard</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>A rodada de revisão %3$@ em %2$@ encontrou %1$ld pergunta para você; o app a enviou ao revisor para perguntar em um cartão.</string>
+      <key>many</key>
+      <string>A rodada de revisão %3$@ em %2$@ encontrou %1$ld perguntas para você; o app as enviou ao revisor para perguntar em um cartão.</string>
+      <key>other</key>
+      <string>A rodada de revisão %3$@ em %2$@ encontrou %1$ld perguntas para você; o app as enviou ao revisor para perguntar em um cartão.</string>
+    </dict>
+  </dict>
+  <key>recordHandoffFix</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>A rodada de revisão %3$@ em %2$@ encontrou %1$ld ponto a corrigir; o app o enviou ao tripulante.</string>
+      <key>many</key>
+      <string>A rodada de revisão %3$@ em %2$@ encontrou %1$ld pontos a corrigir; o app os enviou ao tripulante.</string>
+      <key>other</key>
+      <string>A rodada de revisão %3$@ em %2$@ encontrou %1$ld pontos a corrigir; o app os enviou ao tripulante.</string>
+    </dict>
+  </dict>
   <key>recordMoreKnowledge</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>

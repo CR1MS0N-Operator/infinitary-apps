@@ -243,6 +243,10 @@
   "commandUsageWrappedWords": "wrapped, поделиться, изображение, итоги года, пост",
   "commandViewerSavePicture": "Сохранить то, что показывает просмотр",
   "commandViewerSavePictureWords": "скачать, картинка, изображение, файл, pdf, видео, просмотр",
+  "commandViewsLeft": "Показать вид слева",
+  "commandViewsLeftWords": "список, стопка, разговор, вид, слева",
+  "commandViewsRight": "Показать вид справа",
+  "commandViewsRightWords": "список, стопка, разговор, вид, справа",
   "commandWhatsNewShow": "Показать, что нового",
   "commandWhatsNewShowWords": "выпуск, заметки, изменения, версия"
 }

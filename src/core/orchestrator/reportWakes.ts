@@ -8,6 +8,7 @@
  */
 
 import type { ProofAwaitingReader } from "@shared/liveValidation";
+import type { ReviewHandoffData } from "@shared/provenance";
 import type { recoveryWay, StallFact, WorkWait } from "@shared/recovery";
 import type { ReviewVerdict } from "@shared/rigor";
 import { type AppToolWordsMode, appTool } from "../axi/appToolWords";
@@ -29,10 +30,12 @@ export type ReportFacts =
       kind: "review-handoff";
       from: string;
       head: string;
-      stage: "fix" | "proof" | "ship" | "reread" | "card" | "decision" | "decided";
+      stage: ReviewHandoffData["stage"];
       excerpt: string;
       findings?: string[];
       history?: ReviewHistoryEntry[];
+      /** The round its record names (`ReviewHandoffData.round`); never in the words served. */
+      round?: number;
     }
   | {
       kind: "requested-response";
@@ -550,6 +553,19 @@ function requestedResponseNext(facts: Extract<ReportFacts, { kind: "requested-re
   const relay =
     "Answer the captain on the original card when this request concerns their question.";
   return facts.line && facts.status === "answered" ? answered : relay;
+}
+
+/** A review handoff's typed facts for its steer's record (`SteerEventData.handoff`); none for any other wake. */
+export function reviewHandoffOf(facts: { kind: string }): ReviewHandoffData | undefined {
+  if (facts.kind !== "review-handoff") return undefined;
+  const handoff = facts as Extract<ReportFacts, { kind: "review-handoff" }>;
+  return {
+    stage: handoff.stage,
+    head: handoff.head,
+    from: handoff.from,
+    ...(handoff.findings?.length ? { findings: handoff.findings.length } : {}),
+    ...(handoff.round !== undefined ? { round: handoff.round } : {}),
+  };
 }
 
 export const REPORT_WORDS: KindWords<ReportFacts> = {

@@ -66,21 +66,29 @@ import { servedNewestBody, servedNewestWords, servedResolutionForTask } from "./
 import { deliverableOf } from "./workShape";
 
 const SECRET_USE_CONFIRMATION = contractChange("secret-use-confirmation");
+/** Allow for this task on a computer that runs work (`secret-task-yes-elsewhere.md`). */
+const SECRET_TASK_YES_ELSEWHERE = contractChange("secret-task-yes-elsewhere");
 
 /**
  * A task's uses as `machine` reads them: the typed confirmation refusal only
  * where that computer listed `secret-use-confirmation`, `forOlderComputer`'s
- * answer otherwise.
+ * answer otherwise; and the computer marked `inPlace`, so its runs can be
+ * allowed for their task, only where it listed `secret-task-yes-elsewhere`.
  */
 export function usesForComputer<T extends Pick<SecretUsesElsewhere, "use">>(
   uses: T,
   machine: string,
   machines?: { listsChange?(machine: string, change: ContractChangeName): boolean },
 ): T {
-  if (machines?.listsChange?.(machine, SECRET_USE_CONFIRMATION)) return uses;
+  const inPlace = machines?.listsChange?.(machine, SECRET_TASK_YES_ELSEWHERE) === true;
+  const confirmation = machines?.listsChange?.(machine, SECRET_USE_CONFIRMATION) === true;
+  if (!inPlace && confirmation) return uses;
   return {
     ...uses,
-    use: async (computer, input) => forOlderComputer(await uses.use(computer, input)),
+    use: async (computer, input) => {
+      const answer = await uses.use(inPlace ? { ...computer, inPlace: true } : computer, input);
+      return confirmation ? answer : forOlderComputer(answer);
+    },
   };
 }
 

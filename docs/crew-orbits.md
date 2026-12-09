@@ -46,7 +46,8 @@ The same board is the roster's last word: a crewmate it no longer lists as activ
 Reduced motion snaps the formation and lifecycle clips to their settled state.
 
 The first orbit fills to 24 crew; the 25th opens the second orbit inside it, which fills to another 24.
-Past 48 each arrival joins whichever orbit has fewer crew, the first on a tie, and both orbits pack tighter at their caps: 49 crew are 25/24, 60 are 30/30 and 72 are 36/36.
+Past 48 each arrival joins whichever orbit has fewer crew, the first on a tie, and both orbits keep their seats: 49 crew are 25/24, 60 are 30/30 and 72 are 36/36.
+Past 48 the formation draws those seats as the large fleet's galaxy ("The large fleet" below).
 These are placement seats, never limits on tasks or changes to routing.
 Every orbit keeps its crew evenly spaced: on boot, and again whenever a crewmate joins or leaves it, the orbit's members keep their order around the circle and glide (on their existing angle springs) to even slots, rotated as little as possible.
 Arrivals enter at the widest vacant angular gap in the first orbit below its seats, then the orbit re-spaces.
@@ -60,6 +61,37 @@ At the minimum window height the crowded formation scales uniformly to fit above
 The fit remains responsive with reduced motion enabled.
 A move to a display of another density changes only the pixel ratio, so under reduced motion the ring paints its last settled frame again from its own inputs at the new sharpness, and the crew stay where they stood (`onPixelRatioChange` in `src/renderer/src/character/pixelRatio.ts`, shared with the first mate).
 The size control's zoom also changes the window's height in CSS pixels, which restarts the loop and paints the still afresh.
+
+## The large fleet
+
+Past 48 crew a formation takes the large fleet's look, the captain's pick C on INF-10492's plan ("Galaxy: the orbits unwind into two spiral arms"), as a reward for a large fleet.
+The captain's staged `large_fleet` settings and answers are preserved in `tests/fixtures/crew-orbits/large-fleet-settings.json`; `LARGE_FLEET` in `orbitalPlanes.ts` owns the numbers and `largeFleet.ts` (`FleetLook`) the look.
+The home stage and each other computer's cluster switch on their own count: a cluster of 60 takes the galaxy while a home of 10 keeps its orbits.
+
+| Setting | Value |
+| --- | --- |
+| Threshold | more than 48 crew, none leaving |
+| Arms | two, from 92 px to 272 px, each sweeping 0.725 of a turn; the first starts at 0.4 rad, the second half a turn on |
+| Plane | 40° tilt, the first orbit's −0.42 rad orientation |
+| Turn | 8°/s as one, the first orbit's way |
+| Glyphs | whole while a crewmate's stretch of arm, foreshortened by the tilt, holds 0.9 glyphs; smaller as the arms fill, never under 44% |
+| Glide in | 1.5 s, eased, with a soft shimmer (0.25 at its middle), starting once the 49th crewmate has landed |
+| Glide back | 0.6 s at 48 or fewer, with no light |
+| Star dust | 520 faint motes along the arms, seed 7, each a mix of the accent and the quiet foreground |
+
+The moment plays every time a formation grows past 48 (the captain's answer: "Every time the fleet grows past 48").
+The orbits keep their seats, speeds and springs; the galaxy only moves where each seat is drawn.
+Each orbit's crew sit on its own arm in their order round the orbit, evenly by arc length, with the first orbit's program rings among them; the arm starts at the same occupant as before, so a re-spacing never sends one from an arm's start to its end, and each eases to its new place.
+Every clip rides along: sparks, departures, reports, waiting circles and arrows, the warps and the black hole's rush (which speeds the galaxy's turn with the orbits'), and a crewmate moving orbit moves between the two arms.
+A waiting or reviewing crewmate's circle and a program's rings shrink with the glyphs of the arm they sit on (`FleetLook.circleShare`), so as the arms fill each circle stays round its own crewmate (the captain's choice, "Scale moon rings and reviewer circles with arm glyphs").
+The scene's reach grows to the galaxy's rim, so the window fit and the clusters' spacing follow it; a fixed star keeps its place in the sky.
+Hover targets follow the drawn size, and the model-name rule is unchanged, since names never show past eight crew.
+Reduced motion paints one settled frame: the galaxy whole past 48, the orbits at 48 or fewer, with no glide, shimmer or twinkle.
+An unreachable computer's cluster freezes its glide and dust along with its crew, dimmed until it returns.
+The near crew canvas publishes settled galaxies in `data-large-fleet` and formations between looks in `data-gliding-fleets`, both as sorted, space-separated computer ids (`home` for the home stage), compare-before-write.
+The large-fleet journey reads both so a half-finished glide cannot pass as a return to the original orbits.
+
+On iPhone and iPad the scene draws the same galaxy (`PhoneLargeFleet.swift`): `scripts/generate-phone-scene.ts` carries `LARGE_FLEET` to the phone, and `PhoneLargeFleetTests` and `PhoneOrbitSeatsTests` read back the desktop's arm, dust, glyph sizes, switch and seats past 48, and that a waiter's circle shrinks with its arm's glyphs.
 
 ## The spark out to a crewmate
 
@@ -81,12 +113,12 @@ The home orbit keeps its original owner, radius, glyph size, motion, expressions
 The first mate stays at its original 300 px size.
 
 **Every cluster is the home formation at half its size** (`CLUSTER_LAYOUT.sizeShare`): the same growing ring, tilts, seats, directions and degrees per second, only scaled, so one orbit widens from 75 px to 128 px over its first 24 crew and a second opens inside it from the 25th, growing to 105 px, as home does.
-Remote glyphs keep their 23 px (18 px past twelve crew) with home's depth cue, nearer larger.
+Remote glyphs start at 23 px (18 px past twelve crew) with home's depth cue, nearer larger; in the galaxy they scale with their arm.
 Model names follow the home rule cluster by cluster, under the same Appearance switch: shown while that cluster has one occupied orbit with eight crew or fewer, hidden past that (`crewModelLabelsVisible` over that cluster's frames); a hidden name stays readable to the keyboard.
 
 **Seats.**
 The clusters with crew on the page sit in two wings (`ComputerOrbits.targets`): the first computer in pairing order right of the home formation, the second left, the third right again, stacked top to bottom within a wing and centered on the first mate's height.
-A wing stands beyond the home formation's edge - its outer occupied orbit plus half a glyph - by a 40 px gap plus its widest cluster's radius, and stacked clusters keep that gap plus room for a name between them.
+A wing stands beyond the home formation's edge - its outer occupied orbit or galaxy rim, plus half a glyph - by a 40 px gap plus its widest cluster's radius, and stacked clusters keep that gap plus room for a name between them.
 A computer with no crew keeps no seat, so the others close up; its first crewmate seats it.
 A seat glides on a spring when the formations around it grow or shrink (each of home's first 24 crew moves both wings about 4.6 px out), a new seat appears in place, and reduced motion settles seats at once.
 The machine name sits 20 px under the cluster's edge and follows its seat.
@@ -94,7 +126,7 @@ The machine name sits 20 px under the cluster's edge and follows its seat.
 **The crew layer is the window.**
 With one computer or several, the two crew canvases grow to the window's width and to its height less the room the activity line and the input keep (`sceneBox` in `CrewOrbit.tsx`), centered on the first mate and never smaller than the home formation's 560 px square or than the scene reaches; they already lie under the rails, their panels, the cards and the message box, and nothing in the app moves or resizes for them.
 At rest the scene keeps clear of an expanded panel (below); a crewmate under a panel or a card takes no pointer and no hover, since the pointer counts only on the stage itself.
-No box holds a crewmate in (captain, INF-5726: "why can't we just let the crewmates render anywhere without being bounded? two computers' animations can totally overlap"): a companion's circle and a task's moons keep their full size wherever they ride, so they may pass beyond the window's edge, under the top bar or the input, or over another computer's cluster or the first mate, and no cluster's seat moves apart for them.
+No box holds a crewmate in (captain, INF-5726: "why can't we just let the crewmates render anywhere without being bounded? two computers' animations can totally overlap"): a companion's circle and a task's moons keep their formation-scaled radii wherever they ride, so they may pass beyond the window's edge, under the top bar or the input, or over another computer's cluster or the first mate, and no cluster's seat moves apart for them.
 The whole scene, the first mate included, shrinks only when the window is shorter than the home formation (the existing fit) or shorter than the wings (`sceneHeightFit`; the model publishes how far the scene reaches up and down as `OrbitFrame.scene`), or when it is wider than the room the open side panels leave, never below 30 percent from that width.
 At 1280 by 800 with no panel expanded, two computers of eight shrink nothing; five computers of twenty-four each fit at about 60 percent.
 
@@ -155,6 +187,7 @@ A removed computer that still owns active work keeps an unavailable cluster unti
 Each page shows home and at most five other computers, without limiting tasks or computers.
 Previous computers and Next computers are Tab-reachable controls; Previous work computers and Next work computers are commands in command search, with no default shortcut.
 Every crew glyph on the page remains keyboard-inspectable even when model names are hidden or unassigned.
+Such a glyph's keyboard target is at least 24 px, which can cover a neighbour drawn closer than that, as a crowded galaxy draws them, so the pointer over one reads, focuses and opens the nearest painted crewmate (`crewHit`), which is the target's own unless a neighbour's target covers it (`tests/browser/crew-galaxy-hover.test.tsx`).
 Enter opens its existing task record; Esc releases the summary.
 All clusters and their controls hide with the character frame under cards.
 `computers.test.ts` holds single-computer frame equivalence, local capacities, identity, same-Mac grouping, frozen uncertainty, paging, reviews, directed lifecycle effects, and the stage's rules: the wings' seats and the scene's reach, a seat's glide, the rush boundary, the remote spark's path and trip, the fall home's and a packet's trip, the unit cue, and a late placement.
@@ -204,7 +237,7 @@ No guide, ghost marker, label or setting is added.
 
 A host-commissioned review task identifies the builder through its fixed parent edge and its `shape.kind = review`.
 The task board and `task_changed` stream carry that typed `reviewOf` id; an ordinary child cannot trigger the cue.
-While the review task remains active (including an idle reviewer awaiting a re-review), the reviewer crewmate itself circles the builder it reviews, on the same circle a waiting crewmate uses ("Waiting on another crewmate" below): 64 scene pixels, 24 degrees per second, spanned by the builder's radial spoke and its main plane's normal.
+While the review task remains active (including an idle reviewer awaiting a re-review), the reviewer crewmate itself circles the builder it reviews, on the same circle a waiting crewmate uses ("Waiting on another crewmate" below): a base radius of 64 scene pixels, scaled with its arm in the galaxy, at 24 degrees per second, spanned by the builder's radial spoke and its main plane's normal.
 Besides the reviewer's own arrow (below), nothing else is drawn around the builder; the review has no electrons.
 The reviewer keeps its own solid, label, working/idle color and logical orbit membership, but reserves no angular space on the main orbit while circling.
 The circle ends as soon as the review closes or the builder departs.
@@ -214,13 +247,13 @@ Restart seeds the same relationship from the live board, and two reviews of one 
 `withReviewCues` in `companions.ts` turns each live review into a satellite cue beside the recorded waits.
 The host records no edge from a review onto its builder (INF-1876), so the builder never orbits its own reviewer or points an arrow at it; the orbit layer drops such an edge all the same, the way an earlier release recorded one.
 A real dependency keeps its place, and reviewers and waiting crewmates of one builder share up to three seats.
-More than three, a builder that is itself a satellite, or a reviewer not yet on its orbit keeps the reviewer on its slot; wherever the builder sits, the circle keeps its full size ("Waiting on another crewmate" below).
+More than three, a builder that is itself a satellite, or a reviewer not yet on its orbit keeps the reviewer on its slot; the builder's position never clips or shrinks the circle ("Waiting on another crewmate" below).
 Circling or on its slot, the reviewer draws an arrow to the builder at all times, the way a waiting crewmate does ("Waiting on another crewmate" below), in the working ember (`--wire-hot`) rather than the gray (captain, INF-556: "for a reviewer relationship, it should use the orange color that we use as active").
 Like a waiting crewmate, it keeps circling when other crew pass close to it.
 A reviewer and builder on different computers stay where they are, because each computer's orbit holds only its own crew; the reviewer's arrow still crosses the stage to the builder (captain, INF-556: "the same reach as waits"), drawn by `ComputerOrbits` beside each computer's own arrows.
 The reviewer's summary names the relation in every placement: a Reviewing row with the builder's key, opening its record, beside any Blocked by row.
 Packets and a steer's send-off aim at where the reviewer is drawn, circle included.
-The circle is always 64 scene pixels, even when it crosses the first mate; the captain chose that overlap, so no clearance rule keeps it off the first mate (INF-51).
+The circle keeps its formation's radius even when it crosses the first mate; the captain chose that overlap, so no clearance rule keeps it off the first mate (INF-51).
 Reduced motion paints one settled frame.
 
 `crewSignal.test.ts` checks the live review start/close, the board's own hold, departure on close, packets and send-off, unrelated children, a reviewer of an absent builder, the three seats and the slot fallback with every reviewer's arrow, settled frames and boot; `computers.test.ts` checks a reviewer on a remote computer, another computer's reviewer and its arrow across, waits across computers that move nobody, the builder's hold on a remote reviewer drawing nothing, two reviews, mixed companions with their arrows, and a waiting crewmate and a reviewer that keep their circles and their arrows through a minute of other crew passing close.
@@ -245,10 +278,10 @@ Every copy is the same task: pointing at either opens its summary beside it, and
 `constellation.test.ts` holds two marks of different tasks on the first orbit more than a glyph's width apart at boot, for a minute of frames, and through a newcomer and a new program; crew on the other planes cross it on screen by design.
 
 `moonRings` gives up to ten running parts one ring, and more two, the first holding the odd one.
-A ring's radius is at least 40 px, wide enough for 30 px of arc a part, and a second ring sits at least 26 px past the first, tilted 18 degrees less on a different line of nodes.
+Before the galaxy's arm scale, a ring's radius is at least 40 px, wide enough for 30 px of arc a part, and a second ring sits at least 26 px past the first, tilted 18 degrees less on a different line of nodes.
 `layoutProgram` places the parts in the order filed, evenly round their ring, the first ring turning one way and the second the other, so the running crewmates stay apart without a fan to widen.
 A remote computer's group draws at half the scene's size with its glyphs at nearly full size, so its layout asks for the same room on screen.
-The rings keep their full size wherever the mark rides, so a part may pass beyond the window's edge or over another computer's crew.
+In the galaxy the rings shrink with the first arm's glyphs, but never because of where the mark rides, so a part may pass beyond the window's edge or over another computer's crew.
 A part on the near half of its ring draws in front of the mark and its line brighter, 0.3 against 0.13 in the quiet color, 1 px.
 A live part's crewmate keeps its spark, solid, heat, label, summary and departure; once it has arrived it glides to its place on the springs a waiting crewmate's circle uses, without reserving angular space on the main orbit.
 A seated part never circles a blocker, and every wait arrow it has stays, to another part or a task outside its parent, so the arrows into a busy blocker count every live waiter.
@@ -287,10 +320,10 @@ The flicker, the filament tick and reduced motion apply to every solid's own wir
 ## Waiting on another crewmate
 
 An idle dependency wait with one visible blocker on the same computer orbits that blocker.
-The circle is 64 scene pixels from the blocker, before the stage's existing fit, and travels at 24 degrees per second on the stage clock.
+The circle has a base radius of 64 scene pixels, scaled with the blocker's arm in the galaxy before the stage fit, and travels at 24 degrees per second on the stage clock.
 It is spanned by the blocker's radial spoke and the main plane's normal, so the planes stay at 90 degrees and the spoke turns with the blocker.
 At most three companions share that circle.
-The circle keeps its full 64 scene pixels wherever the blocker sits, so it may pass beyond the window's edge or over another computer's crew (captain, INF-5726, which replaced INF-1532's shrinking circle); a waiter never drops back to its main orbit for part of a loop.
+The blocker's position never reduces that radius, so it may pass beyond the window's edge or over another computer's crew (captain, INF-5726, which replaced INF-1532's shrinking circle); a waiter never drops back to its main orbit for part of a loop.
 A chain, more than one blocker, or a larger group keeps its slot instead.
 A chain is a crewmate waiting on the waiter: queued work that waits on it has no crewmate, so it makes no chain and the waiter still circles (INF-38).
 Circling or on its slot, a waiting crewmate draws a quiet arrow to its blocker at all times, arrowhead at the blocker (captain, INF-304: the arrows "should be present at all times to make it more clear there's a relationship").
@@ -328,6 +361,8 @@ The light is the last thing the orbit's frame passes through before it is painte
 ## Verification
 
 - `orbitalPlanes.test.ts`: the staged two orbits' geometry and signed rates from the captain's settings, measured travel of rendered frames, the first orbit's growth a notch per arrival, its widening on the springs, depth/radius/bounds, the second orbit's opening at 25 and packing through 96, outward refills, the inner orbit's shrinking and closing, churn, stable survivors, packets/cues and reduced motion.
+- `largeFleet.test.ts`: the switch at 48 and 49, crew evenly along one spiral with the arms half a turn apart, the turn, the glyph sizes at home and in a cluster, every crewmate of 144 within reach of the pointer, the glide waiting for the 49th to land and playing again on the next crossing, the way back with no light, a crewmate moving orbit inside the galaxy gliding at an even pace, reduced motion, each formation switching on its own count, the arrows, circles and program rings staying round their crew, and the circles and rings shrinking with the arm's glyphs.
+- `tests/e2e/large-fleet.spec.ts`: in the hermetic app, each formation takes the galaxy on its own count as home crosses 48 to 49 and back beside two other computers' clusters, read off `data-large-fleet` and `data-gliding-fleets`.
 - `tests/browser/crew-planes.test.tsx`: 48 idle crew seeded through the core's own task store, booted by a real core, at the smallest window: all on the stage, the crowded orbit inside the window and clear of the prompt as the crew are placed and once the planes have opened out, and a crewmate's summary still opens whole in the window.
   It reads the board the window's first read brings, with no push after it, so it fails if that read is dropped (INF-2526).
 - The `orbit`, `crewSignal`, painter/cue and crew ring browser tests exercise the unchanged lifecycle, commissioning, solids, posture and review cues.

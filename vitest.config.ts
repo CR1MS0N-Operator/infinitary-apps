@@ -375,7 +375,7 @@ export default defineConfig({
             headless: true,
             // The window's Chromium runs with Web Share on, which the shell
             // spends a page's activation through, and with a frame's focus
-            // held to a person's gesture (src/main/app.ts); the test page's
+            // held to a person's gesture (src/main/mainWindow.ts, src/main/app.ts); the test page's
             // Chromium runs the same. The window draws scrollbars as its
             // system does - over the content on a Mac by default, beside it
             // on Linux, and beside it wherever a page styles them - where a

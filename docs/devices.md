@@ -903,6 +903,23 @@ A computer that reaches this Mac through this Mac's own SSH connection never car
 While the connection listens on loopback alone, this Mac is on no network and nothing from another Mac reaches it anywhere, so it never says so of another address; while it listens nowhere, it says nothing.
 Settings -> Devices then says how it comes back (below, "Settings -> Devices").
 
+### An address a window gave
+
+Something between a device and this Mac can reach it at an address this Mac does not have, such as a port a Windows PC forwards to a Linux guest that runs Infinitary.
+This Mac cannot see that address, so a Mac that controls it while out of reach can be told it: Settings -> Devices offers "Reach MacBook Pro at another address" under the Controlling row, a field for a host or host and port (`CONNECTION_PORT` when no port is typed) and Try it (`docs/view.md`, "Out of reach: another address").
+Try it dials that address once, pinned to this Mac's key (`probeHome`, `src/core/devices/dial.ts`, through macOS's own nc on macOS; `reachAnother`, `src/core/devices/reachAnother.ts`).
+Only an answer with this Mac's key keeps it: it becomes `at` of that window's grant, with every address it kept before in `also`, and of the grant its own work keeps when that work runs for the same home (`JoinedHome.routes`); the window dials there at once, cutting short a dial still trying its old addresses.
+Another key answering, or nothing, says so and keeps nothing.
+
+Once its connection dialed there is welcomed, the window gives this Mac that address (`inf:devices:added-address:add`, contract change `home-added-addresses`), and only then: an address the window was told but has not yet reached is never given (`ViewBackend.giveAddress`).
+This Mac takes one only from a window on its list, and keeps at most `ADDED_ADDRESSES_MAX` (two), newest first, in `devices/added-addresses.json` (`{ "version": 1, "added": [{ "address", "by", "at" }] }`, 0600), with the device that gave each and when (`PairingAdded`, `src/core/devices/pairingAdded.ts`, owned by `DevicePairing`).
+An address this Mac already offers as its own is not kept twice.
+Every link, welcome and `addresses` push offers them after this Mac's own (`PairingAddresses.offerTargets`), and the connection never listens on them (`listenHosts`), since they reach this Mac through something in between.
+Settings -> Devices lists them under this Mac's ways with who gave each, and Remove takes one off every later link and welcome (`inf:devices:added-address:remove`); removing a device removes what it gave.
+A file that cannot be read offers nothing and is never written over, and says so in the app's log.
+A first mate without the change hears nothing from the window, and a window without it reads `addresses` without `added`.
+A move leaves them behind with the old home, since they name the old computer (below, "Every device follows").
+
 ## Moving the first mate
 
 The captain can move the first mate, while it runs, to a paired computer that runs work, as from a MacBook to a Mac mini.
@@ -1030,6 +1047,7 @@ A newer copy that cannot give its files, or drops part way, refuses the takeover
 ### Every device follows
 
 The old home tells every device it holds, its own window included, with the live frame `inf:home:moved`: the new home's addresses, its number and which device it is.
+Those are the new home's own; the addresses windows gave the old home name the old computer and stay with it (above, "An address a window gave").
 A device keeps them and dials there, with no new link or code; one from before the change finds the new home by its announcement, since it shows the same key.
 The home number lives in `devices/home-number.json` at a home and beside the grant in `joined/` at a device (`src/core/devices/homeNumber.ts`): 1 until the first move, one more at each, said in every welcome.
 A device that heard a higher number refuses a home with a lower one, so a first mate a move left behind is never reached again; the phone keeps it the same way (`PhoneHomeMove`, `ios/Infinitary/InfinitaryKit`).
@@ -1754,7 +1772,7 @@ The link in the command for another user on this Mac names `127.0.0.1` alone, si
 The addresses on offer are this Mac's own private IPv4 addresses right now (`offeredAddresses`, `src/core/connection/addresses.ts`): the local network's first, Wi-Fi and Ethernet before other interfaces, then the shared range a private network service hands out.
 A bridge Linux makes for containers or virtual machines (Docker's `docker0` and `br-`, libvirt's `virbr`) is left out, since no other computer reaches it.
 With no private address a link names `127.0.0.1`, which reaches only this Mac.
-Nothing offers a chosen address.
+Nothing offers a chosen address; addresses a window gave come after this Mac's own, and the connection never listens on them (above, "An address a window gave").
 `inf:devices:address:set` still answers, and still refuses an address that is not this Mac's own, and changes nothing.
 A choice saved in `devices/address.json` is read no more.
 
@@ -1892,7 +1910,7 @@ A click from a script in a card's frame names no window.
 
 Every build offers the tab and the first mate's device cards: `inf:devices:shown` answers yes on every home, stable, alpha and development alike.
 The tab offers **+ A phone** on every build too; no flag gates it.
-On an app that controls another Mac the tab is that Mac's row with Leave, then that Mac's own Devices, read and changed there; one too old to answer a view's devices shows "Update Infinitary on Mac mini to do this from here." in its place (`docs/view.md`, "Settings on a view").
+On an app that controls another Mac the tab is that Mac's row with Leave, Reach MacBook Pro at another address under it while that Mac is out of reach, then that Mac's own Devices, read and changed there; one too old to answer a view's devices shows "Update Infinitary on Mac mini to do this from here." in its place (`docs/view.md`, "Settings on a view").
 
 The tab after Usage, built to the agreed design in the design skill's `components/devices/DevicesTab` (`src/renderer/src/settings/DevicesTab.tsx`):
 
@@ -1907,6 +1925,7 @@ The tab after Usage, built to the agreed design in the design skill's `component
   List shows every paired device at once and shares the selected device with Map.
   The inspector below holds each selected device's details and actions; other users on the same computer stay under home.
   Home shows Preferred address above Local address when a private-network address exists, without changing the order any device tries.
+  Under home's ways, "Addresses your devices gave" lists each address a window gave this Mac in mono, "added by MacBook Air today 14:06", with Remove (above, "An address a window gave").
   On home, a named standby's inspector reads its saved endpoints by device ID and labels them Last reported for takeover, not as proof of current reach.
   It does not ask a device for addresses or substitute a saved SSH destination for them.
   A Mac that only controls this first mate (a `view`) reads "a computer · joined today 14:06 · seen just now" with its dot `ok` and "Controlling your first mate now" under it while Infinitary is open there and connected (`controlling` on its row), and "a computer · joined today 14:06 · out of reach since 14:02" with its dot `warn` once its last connection goes.

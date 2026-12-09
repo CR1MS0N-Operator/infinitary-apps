@@ -252,6 +252,41 @@
   margin-top: 10px;
 }
 
+/* Addresses your devices gave, under the home's own ways (design skill DevicesTab). */
+.fm-devices-added {
+  border-top: 1px solid var(--line-1);
+  padding-top: 12px;
+}
+
+.fm-devices-added-label {
+  padding: 0 18px;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--fg-1);
+}
+
+.fm-devices-added > .fm-devices-aside-say {
+  padding: 0 18px;
+}
+
+/* Reach <name> at another address, under the Controlling row while out of reach (design skill RemoteControl). */
+.fm-devices-reach {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.fm-devices-reach.fm-devices-box {
+  align-items: stretch;
+  padding: 14px 18px;
+}
+
+.fm-devices-reach > .fm-devices-aside-say {
+  margin-top: 0;
+}
+
 /* Macs nearby, under the address field (components/devices/AddAMac,
    "Nearby"): a micro label, then one row per Mac, each a button that fills
    the field; the list is one Tab stop. */

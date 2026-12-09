@@ -2883,6 +2883,46 @@
       <string>ещё %1$ld</string>
     </dict>
   </dict>
+  <key>recordHandoffCard</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>Раунд ревью %3$@ на версии %2$@ нашёл %1$ld вопрос к вам; приложение отправило его ревьюеру, чтобы тот задал его на карточке.</string>
+      <key>few</key>
+      <string>Раунд ревью %3$@ на версии %2$@ нашёл %1$ld вопроса к вам; приложение отправило их ревьюеру, чтобы тот задал их на карточке.</string>
+      <key>many</key>
+      <string>Раунд ревью %3$@ на версии %2$@ нашёл %1$ld вопросов к вам; приложение отправило их ревьюеру, чтобы тот задал их на карточке.</string>
+      <key>other</key>
+      <string>Раунд ревью %3$@ на версии %2$@ нашёл %1$ld вопроса к вам; приложение отправило их ревьюеру, чтобы тот задал их на карточке.</string>
+    </dict>
+  </dict>
+  <key>recordHandoffFix</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>Раунд ревью %3$@ на версии %2$@ нашёл %1$ld пункт для исправления; приложение отправило его члену экипажа.</string>
+      <key>few</key>
+      <string>Раунд ревью %3$@ на версии %2$@ нашёл %1$ld пункта для исправления; приложение отправило их члену экипажа.</string>
+      <key>many</key>
+      <string>Раунд ревью %3$@ на версии %2$@ нашёл %1$ld пунктов для исправления; приложение отправило их члену экипажа.</string>
+      <key>other</key>
+      <string>Раунд ревью %3$@ на версии %2$@ нашёл %1$ld пункта для исправления; приложение отправило их члену экипажа.</string>
+    </dict>
+  </dict>
   <key>recordMoreKnowledge</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>

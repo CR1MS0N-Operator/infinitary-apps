@@ -62,6 +62,8 @@ export const COMPUTER_RESTARTING = contractChange("computer-restarting");
 export const DEVICE_SAVED_NAMES = contractChange("device-saved-names");
 /** Built-in Tailscale device support (`computer-tailnet.md`). */
 export const COMPUTER_TAILNET = contractChange("computer-tailnet");
+/** Addresses a window gave its home, and Remove on one (`home-added-addresses.md`). */
+export const HOME_ADDED_ADDRESSES = contractChange("home-added-addresses");
 /** The answers and push of where devices find a home, which an older desktop reads strictly. */
 const ADDRESS_CHANNELS = new Set(["inf:devices:addresses", "inf:devices:address:set"]);
 

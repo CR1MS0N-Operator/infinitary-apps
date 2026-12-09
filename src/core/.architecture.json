@@ -1017,7 +1017,7 @@
     {
       "from": "orchestrator",
       "to": "prompts",
-      "why": "reads the card contract and the time zone"
+      "why": "reads the card contract and formats local times in served wakes"
     },
     {
       "from": "orchestrator",
@@ -1637,7 +1637,12 @@
     {
       "from": "prompts",
       "to": "shared",
-      "why": "reads the risk dimensions"
+      "why": "reads risk dimensions and formats served English dates"
+    },
+    {
+      "from": "quota",
+      "to": "prompts",
+      "why": "formats local reset times in the first mate’s quota digest"
     },
     {
       "from": "quota",

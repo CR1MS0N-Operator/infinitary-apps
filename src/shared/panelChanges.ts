@@ -55,6 +55,7 @@ export const PANEL_CHANGES = {
   "device-update": ["other-computer", "Installs a new version on another computer"],
   "device-sign-in": ["credential", "Signs another computer in to a subscription"],
   "device-address": ["not-a-setting", "A link carries every address; nothing is chosen"],
+  "device-added-address": ["other-computer", "Changes where other computers look for this one"],
   "device-tailscale": [
     "consent",
     // i18n-exempt: inventory reason read by panel-changes check, never shown

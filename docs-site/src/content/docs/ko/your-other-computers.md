@@ -31,7 +31,9 @@ source:
   "#if-the-lost-computer-comes-back":
     "1e3636cfd5fa6a15"
   "#how-computers-find-each-other":
-    "cfb7966043b960cb"
+    "cab0d4fde406a671"
+  "#reach-your-first-mate-at-another-address":
+    "a353ca76b8c6dcc7"
   "#built-in-tailscale":
     "ef3ac1b2f938abd2"
 title: 다른 컴퓨터
@@ -272,6 +274,14 @@ macOS가 Infinitary의 로컬 네트워크 사용을 허용하지 않은 Mac에�
 **인터넷으로**에는 "안 해요. Infinitary는 이 컴퓨터를 인터넷에 열지 않아요."라고 적혀 있어요.
 다른 곳에서 일등항해사를 제어하려면 두 컴퓨터를 같은 개인 네트워크에 두세요.
 
+### 다른 주소로 일등항해사에 연결하기 {#reach-your-first-mate-at-another-address}
+
+Windows PC가 그 위에서 실행하는 Linux 시스템에 포트를 넘기듯, 컴퓨터는 포트를 다른 컴퓨터로 넘길 수 있어요.
+그러면 일등항해사는 자기 컴퓨터가 모르는 주소에서 응답해요.
+일등항해사에 연결할 수 없는 동안, 그것을 제어하는 컴퓨터에서 설정 → **기기**를 열고 그 행 아래의 **다른 주소로 …에 연결**을 눌러요.
+주소, 또는 주소와 포트를 입력하고 **시도**를 눌러요.
+Infinitary는 일등항해사가 그곳에서 자기 키로 응답할 때만 주소를 보관하고, 그곳으로 연결해요.
+그 뒤 일등항해사는 그 주소를 자기 주소 다음에 다른 기기에 알려 주며, **기기가 알려 준 주소**에 표시하고 **제거**로 뺄 수 있어요.
 
 ## 내장 Tailscale {#built-in-tailscale}
 

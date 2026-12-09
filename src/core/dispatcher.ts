@@ -648,6 +648,11 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
     // its firewall again first (docs/devices.md, "A home's firewall").
     "inf:devices:addresses": () => services.devices.addressesAfterLook(),
     "inf:devices:address:set": (address) => services.devices.setAddress(address),
+    "inf:devices:added-address:remove": (address) => services.devices.removeAddedAddress(address),
+    // Answered below, where the window that gave it is known.
+    "inf:devices:added-address:add": () => {
+      throw new Error("Only a paired window gives an address.");
+    },
     "inf:devices:tailscale:get": () => services.tailscale.status(),
     "inf:devices:tailscale:devices": () => deviceTailscale.list(),
     "inf:devices:tailscale:set": ({ enabled, deviceId }) =>
@@ -1677,6 +1682,14 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
     if (channel === "inf:view:answer") {
       const [id, answer] = parseInvokeRequest("inf:view:answer", rawArgs);
       return Promise.resolve(viewWindows.answered(id, answer, actor) as InvokeResponse<C>);
+    }
+    // An address a paired window reached this home at with its key
+    // (docs/devices.md, "An address a window gave"): kept as that window's.
+    if (channel === "inf:devices:added-address:add") {
+      const [address] = parseInvokeRequest("inf:devices:added-address:add", rawArgs);
+      if (actor?.kind !== "captain" || !actor.view)
+        return Promise.reject(new Error("Only a paired window gives an address."));
+      return Promise.resolve(services.devices.addAddress(address, actor.view) as InvokeResponse<C>);
     }
     if (channel === "inf:view:tailscale") {
       const [status, network] = parseInvokeRequest("inf:view:tailscale", rawArgs);

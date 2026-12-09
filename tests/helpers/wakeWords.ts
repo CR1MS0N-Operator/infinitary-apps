@@ -232,12 +232,16 @@ export type WordsCases<Kinds extends WakeKind> = {
 const UNKNOWN_WAKE = "a wake this version cannot word";
 
 /** One test per case: its words are the pinned bytes, and never the unknown wake. */
-export function pinWakeWords<Kinds extends WakeKind>(title: string, cases: WordsCases<Kinds>) {
+export function pinWakeWords<Kinds extends WakeKind>(
+  title: string,
+  cases: WordsCases<Kinds>,
+  timeZone?: string,
+) {
   describe(title, () => {
     for (const [kind, each] of Object.entries(cases) as [string, WordsCase<Kinds>[]][]) {
       for (const one of each) {
         it(`${kind}: ${one.name}`, () => {
-          const words = renderWake(one.wake);
+          const words = timeZone ? renderWake(one.wake, { timeZone }) : renderWake(one.wake);
           expect(words).not.toContain(UNKNOWN_WAKE);
           expect(words).toBe(one.words);
         });

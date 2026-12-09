@@ -6,7 +6,6 @@ import { basename, join } from "node:path";
 import { openCommandDoor } from "@core/axi/commandDoor";
 import { startConnection } from "@core/connection/connection";
 import { changesWithout } from "@core/connection/contractChanges";
-import type { LocalDoorRun } from "@core/connection/localDoor";
 import { shellSignIn } from "@core/devices/addressSignIn";
 import { ownComputerName } from "@core/devices/computerName";
 import { homeFinder } from "@core/devices/findHome";
@@ -14,15 +13,10 @@ import { JoinedHome } from "@core/devices/joinedHome";
 import { dueMove, type FolderMove } from "@core/folderMove/due";
 import { startInBackground } from "@core/helper/background";
 import { grantFollowed } from "@core/helper/fromWindow";
-import { restartOwnJob } from "@core/helper/runAgent";
-import { type RunPipes, watchRunForce } from "@core/helper/runForce";
-import { watchRunStop } from "@core/helper/windowsTask";
-import { configureSettingsPath, hostPath } from "@core/hostEnv";
+import { hostPath } from "@core/hostEnv";
 import { type Core, startCore } from "@core/index";
 import { isAllowedOpenExternalUrl } from "@core/openExternal";
 import { appPathsFor } from "@core/paths";
-import { ownWindowsBirth } from "@core/placed/windowsProcesses";
-import { restClock } from "@core/restClock";
 import { dataFolderRefusal } from "@core/storage/dataFolderRefusal";
 import { clearPrivateTemp, keepDataFolderPrivate } from "@core/storage/ownerOnly";
 import {
@@ -35,7 +29,7 @@ import { DEV_STARTER_SETTING, markStarted } from "@core/update/devStarter";
 import { createInstalledUpdateChecker } from "@core/update/updateChecker";
 import { crewWorkHeldThere } from "@core/update/updateHold";
 import { configureWindowsGit, findWindowsGit } from "@core/windowsGit";
-import { APP_IDENTITIES, OWN_IDENTITY, readSpellings, runLabelOf } from "@shared/codeNames";
+import { APP_IDENTITIES, OWN_IDENTITY, readSpellings } from "@shared/codeNames";
 import { settingFrom } from "@shared/envSettings";
 import { computerLanguagesArgument } from "@shared/fonts";
 import { setComputerLocale } from "@shared/i18n/current";
@@ -56,11 +50,9 @@ import {
 import { platformArgument } from "@shared/platform";
 import { FRAME_FOCUS_BLINK_FEATURE } from "@shared/plugins/containment";
 import type { ReleaseNotesView } from "@shared/releaseTracking";
-import { SMALLEST_WINDOW } from "@shared/smallestWindow";
-import { checksUpdates } from "@shared/update";
 import { app, BrowserWindow, dialog, Menu, nativeTheme, powerMonitor, session } from "electron";
 import { hostDesktop, hostPlatform } from "../core/platform";
-import { installAppMenu, nameAppMenu, resetAllKeysAfterAsking } from "./appMenu";
+import { nameAppMenu } from "./appMenu";
 import {
   betweenStops,
   entryWaitMs,
@@ -69,7 +61,6 @@ import {
   START_HERE_ARG,
   startedHere,
 } from "./besideRun";
-import { followWindowMenu } from "./browserMenu";
 import { type CardOverlayHost, cardOverlayAbsence, startCardOverlay } from "./cardOverlayWindow";
 import { disableChromiumFeatures } from "./chromiumFeatures";
 import { commandStarter, moveLoginToCommand } from "./commandStarter";
@@ -86,7 +77,7 @@ import {
   forgetAutostart,
   startAtLoginFor,
 } from "./host/electronHost";
-import { createElectronKeychainFile, readElectronKeychainStatus } from "./host/electronKeychain";
+import { createElectronKeychainFile } from "./host/electronKeychain";
 import {
   approverCustodyForMoves,
   nativeApproverForView,
@@ -96,58 +87,41 @@ import {
 import { openWindowStandIn } from "./host/openWindowStandIn";
 import { sessionScreen } from "./host/sessionScreen";
 import { broadcast, registerIpc } from "./ipc";
-import { followWindowCommands, moveCommands, shellCommands } from "./keyboard";
 import { KeyReminderStore } from "./keyReminders";
 import { launchMarks } from "./launchMarks";
 import { deferCoreDisposal } from "./lifecycle";
 import { answerStartupAsks, STARTUP_ASK_BUTTONS, startupAsks } from "./linuxStartup";
+import { openMainWindow } from "./mainWindow";
 import { startOwnDisplay, xvfbFailedWords } from "./ownDisplay";
-import { choosePresenceReading, followPresence, presenceWatch } from "./presence";
+import { choosePresenceReading, presenceWatch } from "./presence";
 import { followSecondLaunches, watchRefusedLaunch } from "./refusedLaunch";
-import { followRendererRecovery } from "./rendererRecovery";
 import { resetsFor } from "./reset/wiring";
 import {
   clearWindowAnswers,
   commandHolding,
   commandPipe,
-  followInstalledProgram,
   holdCommandPipe,
   keepsStarterBesideGrant,
   lockHolder,
-  markRunning,
   ownedRunOf,
   processAlive,
   programIdentity,
-  RUN_SETTINGS_EXIT,
-  RUN_UPDATED_EXIT,
   RUN_WORDS,
-  type RunEnd,
   runOptions,
   stopRunningCommand,
   windowProfileDir,
 } from "./runCommand";
-import {
-  type RunEnvironment,
-  readKeychainLock,
-  runEnvironment,
-  startedByAgent,
-} from "./runEnvironment";
 import { handOverInRun, type RunHandOver } from "./runHandOver";
+import { endRun, RunLife } from "./runLife";
 import { bundleOf, openNewCopy, openWindowOnReopen } from "./runReopen";
-import { readRunSettings } from "./runSettings";
 import { readRunStatus } from "./runStatus";
 import { showDataRefusal, showSavedDataRefusal } from "./savedDataRefusal";
 import { registerPrivilegedSchemes } from "./schemes";
-import { assertSecurityBaseline, installCsp, REQUIRED_WEB_PREFERENCES } from "./security/baseline";
-import { lockdownNavigation } from "./security/navigation";
+import { installCsp } from "./security/baseline";
 import { configurePermissions } from "./security/permissions";
-import {
-  defaultRendererSourceOptions,
-  type RendererSourceOptions,
-} from "./security/rendererSource";
+import { defaultRendererSourceOptions } from "./security/rendererSource";
 import { Shell } from "./shell";
 import { ownStartEntry } from "./startAtBootContext";
-import { onStopSignals, STOP_SIGNALS } from "./stopSignals";
 import { showTrayIcon } from "./trayIcon";
 import {
   chooseUserDataDir,
@@ -158,19 +132,7 @@ import {
 import { createVoiceHelper, speechPlace } from "./voice/voiceHelper";
 import { VoiceModelService } from "./voice/voiceModelService";
 import { handleVoiceModelProtocol } from "./voice/voiceProtocol";
-import { followWindowState } from "./windowControls";
-import { mainWindowMaterial, windowMaterialOptions } from "./windowMaterial";
-import { followWindowSize } from "./windowSize";
-import {
-  appWindows,
-  confirmationWindow,
-  frontWindows,
-  isOverlayWindow,
-  mainWindowOpen,
-  markMainWindow,
-  openMainWindows,
-  startWindowsOver,
-} from "./windows";
+import { appWindows, confirmationWindow, mainWindowOpen, startWindowsOver } from "./windows";
 import { ensureWindowsGit, GIT_SETUP_WORDS, windowsGitDeps } from "./windowsGitSetup";
 import { windowsAppUserModelId } from "./windowsStartup";
 import { workContext } from "./workContext";
@@ -258,99 +220,6 @@ function pageArguments(): string[] {
   ];
 }
 
-function createMainWindow(
-  mainDir: string,
-  rendererSource: RendererSourceOptions,
-  frameMounts: FrameMountRegistry,
-  shell: Pick<Shell, "preferences" | "keymap" | "size">,
-  hideWindow: boolean,
-): BrowserWindow {
-  const windowMaterial = mainWindowMaterial({
-    platform: hostPlatform(),
-    hidden: hideWindow,
-  });
-  const { additionalArguments, ...material } = windowMaterialOptions(windowMaterial);
-  const win = new BrowserWindow({
-    width: 1200,
-    height: 800,
-    minWidth: SMALLEST_WINDOW.width,
-    minHeight: SMALLEST_WINDOW.height,
-    // A shown macOS window is the system material under the renderer's tint
-    // (docs/translucent-window.md); every other window is the opaque void.
-    ...material,
-    show: false,
-    // A Mac's window buttons sit inset in the top bar's left; on any other
-    // desktop the window has no system frame or menu bar, and the top bar
-    // draws its own buttons at its right (./windowControls.ts).
-    ...(desktop.windowControls === "system"
-      ? { titleBarStyle: "hiddenInset" as const }
-      : { frame: false }),
-    webPreferences: {
-      preload: join(mainDir, "../preload/index.cjs"),
-      // Empty share data spends activation locally, then fails validation
-      // before any browser/OS request (frameActivation.ts). Enable it only
-      // for the app window, never task browsers or the media probe.
-      enableBlinkFeatures: "WebShare",
-      // The page learns the material from its preload's argv, before its
-      // first paint (src/shared/windowMaterial.ts), and the rest the same way.
-      additionalArguments: [...additionalArguments, ...pageArguments()],
-      ...REQUIRED_WEB_PREFERENCES,
-      devTools: !isRelease,
-    },
-  });
-
-  launchMarks.mark("windowCreated");
-  followRendererRecovery(win.webContents);
-  followWindowSize(win, shell.preferences);
-  if (desktop.windowControls === "app") followWindowState(win);
-  followPresence(win);
-  followWindowMenu(win);
-  const { panel: panelCommand, ...pageCommands } = shellCommands(win);
-  followWindowCommands(
-    win,
-    { ...shell.size, ...moveCommands(win.webContents), ...pageCommands },
-    shell.keymap,
-    panelCommand,
-    {
-      system: desktop.keys,
-      run: (action) => (action === "quit" ? app.quit() : win.close()),
-    },
-    (id) => keyReminders?.pressed(id, shell.keymap.bindings()),
-    () => keyReminders?.letterCommandRan(),
-  );
-  win.once("ready-to-show", () => {
-    // Its first frame: Electron says a hidden window is ready to show once its page first painted.
-    launchMarks.mark("firstFrame");
-    // E2E runs (isolated userData) stay hidden: the tests only need the
-    // page, DOM, and IPC, and a flashing window disrupts the desktop.
-    if (!hideWindow) {
-      win.show();
-    }
-  });
-
-  win.webContents.once("did-finish-load", () => {
-    void assertSecurityBaseline(win, isDev);
-  });
-
-  lockdownNavigation(win, rendererSource);
-
-  // A renderer that navigates (a dev reload) abandons every frame it
-  // mounted; the shell forgets those documents rather than serving them
-  // to nobody.
-  win.webContents.on("did-start-navigation", (details) => {
-    if (details.isMainFrame) frameMounts.clear();
-  });
-
-  if (isDev && rendererSource.devServerUrl) {
-    void win.loadURL(rendererSource.devServerUrl);
-  } else {
-    void win.loadFile(join(mainDir, "../renderer/index.html"));
-  }
-
-  markMainWindow(win);
-  return win;
-}
-
 /** The app started as `<app> run` (./runCommand.ts): the words after `run`. */
 /** A run's words after `run`, and the mark its agent gave it (`takeRunAgentMark`), already taken. */
 export type RunStart = { args: readonly string[]; agentMark?: string };
@@ -358,24 +227,6 @@ export type RunStart = { args: readonly string[]; agentMark?: string };
 /** What a run asked to stop as its core accepted its saved data throws there, so the core starts nothing; never shown. */
 // i18n-exempt: the reason a start ends on a stop asked before it, read by no person
 const RUN_START_STOPPED = "stop asked before start";
-
-/** How often a run reads whether the installed app was updated. */
-const PROGRAM_READ_EVERY_MS = 60_000;
-
-/** Records why an owned run ended and removes its live marker. */
-let leaveRun: (end?: RunEnd) => void = () => {};
-
-/** This run as its record names it, for its local door to name it too; none without a command. */
-let ownRun: LocalDoorRun | undefined;
-
-/**
- * Ends a run that cannot go on: its lines reach whoever reads its output
- * before the process ends, with its code.
- */
-function endRun(code: number, lines: readonly string[]): void {
-  leaveRun({ reason: "start-failed", exitCode: code, lines: [...lines] });
-  process.stderr.write(`${lines.join("\n")}\n`, () => app.exit(code));
-}
 
 /**
  * The app itself, with its core and, unless a command started it with no
@@ -732,7 +583,7 @@ export async function startApp(
       countsStarts: !windowless && !move && !besideRun && app.getPath("userData") === dataDir,
       relaunch: (args) => relaunchWith(args, besideRun ? process.env.APPIMAGE : undefined),
       quit: () => app.quit(),
-      ...(windowless ? { endRun: () => endForGood(RUN_WORDS.reset()) } : {}),
+      ...(windowless ? { endRun: () => life.endForGood(RUN_WORDS.reset()) } : {}),
     });
     if (resets.couldNotStart(hideWindow, confirmationWindow)) return;
     // What a launch on an accepted folder recovers once it is known to open its own first mate there
@@ -767,196 +618,24 @@ export async function startApp(
           }),
       );
     // A run notes that it holds the folder, for a window opened beside it,
-    // and stops cleanly on a signal (below).
-    let stopRun: () => void = () => {};
-    // Whether the run was asked to stop, which then alone ends it (`stopRun`, below).
-    let stopping = false;
-    // 0 for a stop; an update ends the run with a code its starter starts again on.
-    let runExitCode = 0;
-    let runEnd: RunEnd = { reason: "quit", exitCode: 0, lines: [RUN_WORDS.stopped] };
-    // The installed program was replaced, by its package or by this run's
-    // own updater: the run stops its crew as a quit does and ends with the
-    // code its starter starts the new version on.
-    // A run that ends to start its first mate again here ends the same
-    // way, with words of its own (docs/devices.md, "Moving the first mate").
-    let endedUpdated = false;
-    const endToStartAgain = (reason: "updated" | "restart") => {
-      if (endedUpdated) return;
-      endedUpdated = true;
-      const lines = reason === "updated" ? RUN_WORDS.updated : RUN_WORDS.restart;
-      process.stdout.write(`${lines.join("\n")}\n`);
-      runExitCode = RUN_UPDATED_EXIT;
-      runEnd = { reason, exitCode: RUN_UPDATED_EXIT, lines: [...lines] };
-      stopRun();
-    };
-    const endUpdated = () => endToStartAgain("updated");
-    // A run whose first mate moved away or was reset ends with 0, and nothing starts it again here.
-    const endForGood = (line: string) => {
-      resets.forgetRunEntries();
-      process.stdout.write(`${line}\n`);
-      runEnd = { reason: "quit", exitCode: 0, lines: [line] };
-      stopRun();
-    };
-    if (windowless) {
-      const observed = (keychain: RunEnvironment["keychain"]) =>
-        runEnvironment({
-          platform: hostPlatform(),
-          env: process.env,
-          ownDisplay,
-          keychain: () => keychain,
-        });
-      // Scratch data is not a sandbox for the Mac's Keychain. Never query it in an isolated launch.
-      // The Keychain's reading needs a utility process, so the app ready; the
-      // app is ready only once this start has returned to ./index.ts, so the
-      // note is written now and takes the reading when it arrives, never
-      // waited for here. Elsewhere there is no Keychain to read, and the
-      // reading goes in at once, so a run that ends right away keeps it.
-      // A development run may hold its note back while a file it names is there, so a journey sees
-      // a run that holds the lock and has not noted it yet (tests/e2e/window-starts-run.spec.ts).
-      const noteHold = isDev ? settingFrom(process.env, "RUN_NOTE_HOLD") : undefined;
-      while (noteHold && existsSync(noteHold))
-        await new Promise((resolve) => setTimeout(resolve, 100));
-      const runStartedAt = new Date();
-      ownRun = { pid: process.pid, startedAt: runStartedAt.toISOString() };
-      const byAgent = startedByAgent({
-        mark: run?.agentMark,
-        word: options.agent,
-        label: runLabelOf(work.place.flavor),
-      });
-      // Restart it is offered over this run only while a force stop can end it (`watchRunForce`):
-      // on Windows only with the birth a wake goes through, without which a frozen run stays frozen.
-      const birth = byAgent && hostPlatform() === "win32" ? ownWindowsBirth() : null;
-      let noteRecovers: (can: boolean, pipes?: RunPipes) => void = () => {};
-      const finish = markRunning(
-        app.getPath("userData"),
-        process.pid,
-        runStartedAt,
-        isolatedUserDataDir || userDataChoice.kind === "switch"
-          ? observed("unknown")
-          : hostPlatform() !== "darwin"
-            ? observed("not-applicable")
-            : readKeychainLock(async (path) => {
-                await app.whenReady();
-                return readElectronKeychainStatus(join(mainDir, "keychainProcessMain.js"), path);
-              }).then(observed),
-        byAgent,
-        birth,
-        byAgent && (hostPlatform() !== "win32" || birth !== null)
-          ? (note) => {
-              noteRecovers = note;
-            }
-          : undefined,
-      );
-      leaveRun = (end) => {
-        try {
-          finish(end);
-        } catch {
-          process.stderr.write("[infinitary] Could not record why the command stopped.\n");
-        }
-      };
-      // Noted first, so a launch refused the lock meanwhile reads a run here (`lockHolderKind`).
-      if (privacy?.temp) await clearPrivateTemp(privacy.temp);
-      // A settings file names where programs are, so no shell is asked
-      // before the core starts (./runSettings.ts); one it cannot use ends
-      // the run, kept as its last stop for status to read.
-      if (options.settings !== undefined) {
-        const reading = readRunSettings(options.settings);
-        if (!reading.ok) {
-          endRun(RUN_SETTINGS_EXIT, RUN_WORDS.settings(reading.file, reading.reason));
-          return;
-        }
-        configureSettingsPath(reading.settings.path);
-      }
-      // Electron quits on the first of these; a module loaded later that
-      // listens itself (Pi's sign-in store, through signal-exit) would
-      // otherwise take the signal and end the process before the core
-      // stops, as it would in the work mode (./work.ts).
-      stopRun = () => {
-        if (stopping) return;
-        stopping = true;
-        app.quit();
-      };
-      onStopSignals((signal) => {
-        if (stopping) return;
-        runEnd = {
-          reason: "signal",
-          exitCode: 0,
-          lines: [`Infinitary stopped after ${signal}.`],
-        };
-        stopRun();
-      });
-      // Once ready, Electron puts its own handler for these signals in the system's place, which
-      // quits as a quit does: a run on a Mac never heard its stop as a stop, and one asked while its
-      // first mate started ended as if it controlled another computer. Node asks the system for a
-      // signal again only when its first listener comes, so every listener (signal-exit's too) is
-      // taken off and put back, in its order, after Electron's: the signal comes here again.
-      void app.whenReady().then(() => {
-        for (const signal of STOP_SIGNALS) {
-          // Raw, so a listener added once stays one that runs once.
-          const listeners = process.rawListeners(signal) as (() => void)[];
-          process.removeAllListeners(signal);
-          for (const listener of listeners) process.on(signal, listener);
-        }
-      });
-      // Windows ends a program another one signals with no clean stop, so a
-      // stop is asked through the data folder there (docs/run.md, "On Windows");
-      // everywhere, a stop for this run alone is asked so, by its process and
-      // start, since a signal's process number may have passed to another.
-      // A stop asked of another run by its process leaves this one going.
-      readers.push(() =>
-        watchRunStop(
-          app.getPath("userData"),
-          runStartedAt,
-          () => {
-            if (stopping) return;
-            runEnd = { reason: "signal", exitCode: 0, lines: [RUN_WORDS.stopAsked] };
-            stopRun();
-          },
-          undefined,
-          { pid: process.pid, startedAt: runStartedAt.toISOString() },
-          hostPlatform() === "win32",
-          restClock.every,
-        ),
-      );
-      // Restart it and Start it here end a run that does not answer by asking it to end itself, by
-      // its process and start, on a thread a stuck first mate does not hold up (`endRunByForce`).
-      // Only a run this app's own agent started is ever asked so; one started by hand reads nothing,
-      // and nor does a run on a folder it refuses, which ends below with nothing started on it.
-      let stopForceWatch = () => {};
-      if (byAgent)
-        readers.push(() => {
-          stopForceWatch = watchRunForce(
-            app.getPath("userData"),
-            runStartedAt.toISOString(),
-            undefined,
-            (can, pipes) => noteRecovers(can, pipes),
-            undefined,
-            restClock.every,
-          );
-        });
-      // The last line once the core stopped, then the process ends with its code.
-      let ended = false;
-      app.on("will-quit", (event) => {
-        if (ended) return;
-        ended = true;
-        event.preventDefault();
-        stopForceWatch();
-        leaveRun(runEnd);
-        const manager = work.serviceManager;
-        process.stdout.write(`${RUN_WORDS.stopped}\n`, () => {
-          // An update's or restart's end asks launchd for its next start directly, which it may
-          // hold when left to KeepAlive (`restartOwnJob`).
-          if (runExitCode === RUN_UPDATED_EXIT && byAgent && manager && "launchctl" in manager)
-            restartOwnJob(
-              manager.launchctl,
-              process.getuid?.() ?? userInfo().uid,
-              runLabelOf(work.place.flavor),
-              () => app.exit(RUN_UPDATED_EXIT),
-            );
-          else app.exit(runExitCode);
-        });
-      });
-    }
+    // and stops cleanly on a signal (./runLife.ts).
+    const life = new RunLife(resets);
+    if (
+      windowless &&
+      !(await life.hold({
+        mainDir,
+        run,
+        options,
+        isDev,
+        ownDisplay,
+        work,
+        isolatedUserDataDir,
+        userDataChoice,
+        privacy,
+        readers,
+      }))
+    )
+      return;
     // A Start it here launch refused the lock asks whether a window holds it (`lockHolderKind`).
     const asked = new Set<string>();
     // The answers this window wrote, with the launch that asked: as it quits, it takes away those
@@ -1013,7 +692,7 @@ export async function startApp(
           if (windowless) {
             process.stderr.write(`${question.message}\n${question.detail}\n`);
             if (question.id === "git")
-              runEnd = {
+              life.end = {
                 reason: "start-failed",
                 exitCode: 1,
                 lines: [question.message, question.detail],
@@ -1033,7 +712,7 @@ export async function startApp(
         },
       );
       if (!opens) {
-        if (windowless) runExitCode = 1;
+        if (windowless) life.exitCode = 1;
         resets.personQuit();
         return;
       }
@@ -1065,8 +744,8 @@ export async function startApp(
         if ("git" in setup) configureWindowsGit(setup.git);
         else if (app.isPackaged) {
           if (windowless) {
-            runExitCode = 1;
-            runEnd = {
+            life.exitCode = 1;
+            life.end = {
               reason: "start-failed",
               exitCode: 1,
               lines: [GIT_SETUP_WORDS.ask.message],
@@ -1145,7 +824,7 @@ export async function startApp(
           await shell.dispose();
         },
         // A run has no window to reopen: it ends for its starter to start the new copy.
-        ...(windowless ? { relaunch: endUpdated } : {}),
+        ...(windowless ? { relaunch: life.endUpdated } : {}),
         // The keys the window installed, which the first mate reads as Keyboard
         // settings shows them, asked at each read: with no main window open now,
         // as in a run or after the last one closed, it reads the saved keys; a
@@ -1228,11 +907,7 @@ export async function startApp(
       void ownName.then((name) => {
         nameNow = name;
       });
-      // Whether a release note was shown, for the Help menu's What's New;
-      // followed once the menu is installed below.
-      let notesShown = false;
-      // Whether this copy can check for updates, for the app menu's Check for Updates….
-      let updatesChecked = true;
+      // Follows each release note shown once the window's menu is there (./mainWindow.ts).
       let followReleaseNotes: (view: ReleaseNotesView) => void = () => {};
       // A development run may stand in another contract version for the Mac
       // where Firstmate lives, so a view on this build reads the two as too
@@ -1351,10 +1026,10 @@ export async function startApp(
           ? {
               endRun: (how: "moved" | "restart") => {
                 if (how === "restart") {
-                  endToStartAgain("restart");
+                  life.endToStartAgain("restart");
                   return;
                 }
-                endForGood(RUN_WORDS.movedAway);
+                life.endForGood(RUN_WORDS.movedAway);
               },
             }
           : {}),
@@ -1369,7 +1044,7 @@ export async function startApp(
             writeFileSync(`${hold}.reached`, "");
             let toldStopping = false;
             while (existsSync(hold)) {
-              if (stopping && !toldStopping) {
+              if (life.stopping && !toldStopping) {
                 toldStopping = true;
                 writeFileSync(`${hold}.stopping`, "");
               }
@@ -1389,10 +1064,10 @@ export async function startApp(
                   accepted: () => {
                     // A stop the first reader found sets nothing more up, a force watch included.
                     for (const read of readers.splice(0)) {
-                      if (stopping) break;
+                      if (life.stopping) break;
                       read();
                     }
-                    if (stopping) throw new Error(RUN_START_STOPPED);
+                    if (life.stopping) throw new Error(RUN_START_STOPPED);
                   },
                 }
               : {}),
@@ -1422,7 +1097,7 @@ export async function startApp(
             devices: core.services.resetFarewells.answering(core.services.devices),
             localDoor: core.paths.localDoorDir,
             // The window beside this run knows by it which run admitted it (docs/view.md, "Joining").
-            ...(ownRun ? { localDoorRun: ownRun } : {}),
+            ...(life.ownRun ? { localDoorRun: life.ownRun } : {}),
             // Where devices find this computer: every address a link may carry.
             address: () => core.services.devices.listenHosts(),
             port: core.services.devices.port,
@@ -1553,7 +1228,7 @@ export async function startApp(
         await shell.start();
         resets.started();
       } catch (error) {
-        if (windowless && stopping) return;
+        if (windowless && life.stopping) return;
         if (!(error instanceof UnsupportedSavedDataError)) throw error;
         if (windowless) {
           endRun(1, RUN_WORDS.refusal({ title: SAVED_DATA_REFUSAL_TITLE, message: error.message }));
@@ -1562,7 +1237,7 @@ export async function startApp(
         await showSavedDataRefusal(hideWindow, startOver);
         return;
       }
-      if (windowless && stopping) return;
+      if (windowless && life.stopping) return;
       // A run is this computer's own first mate: an app that controls one
       // elsewhere has nothing to run with no window.
       if (windowless && !shell.core()) {
@@ -1648,20 +1323,7 @@ export async function startApp(
       powerMonitor.on("resume", () => shell.resumed());
       powerMonitor.on("suspend", () => shell.suspended());
       if (windowless) {
-        // Both a run and the app a person updates are this one installed
-        // program: once it is replaced, the run stops its crew as a quit does
-        // and ends, so its starter starts the new version.
-        followInstalledProgram({
-          path:
-            (isDev && settingFrom(process.env, "RUN_PROGRAM")) ||
-            process.env.APPIMAGE ||
-            process.execPath,
-          every:
-            (isDev && Number(settingFrom(process.env, "RUN_PROGRAM_EVERY_MS"))) ||
-            PROGRAM_READ_EVERY_MS,
-          updated: endUpdated,
-        });
-        process.stdout.write(`${RUN_WORDS.started}\n`);
+        life.started(isDev);
         return;
       }
       const ownCore = shell.core();
@@ -1680,94 +1342,19 @@ export async function startApp(
       // made, not after it; an immediate would run in the same turn as the
       // input that finished the start, with no timer between (INF-2338).
       await new Promise<void>((resolve) => setTimeout(resolve, 0));
-      const win = createMainWindow(mainDir, rendererSource, frameMounts, shell, hideWindow);
-      // Every reader of the window's keys follows each install (docs/keyboard.md):
-      // the page through its push, and the app menu, built again.
-      shell.keymap.subscribe((snapshot) => broadcast("inf:keyboard:keymap", snapshot));
-      // A menu command never reaches the card overlay, which floats over another app.
-      const focusedWindow = () => {
-        const focused = BrowserWindow.getFocusedWindow();
-        if (focused && isOverlayWindow(focused)) return undefined;
-        return focused ?? frontWindows()[0];
-      };
-      const rebuildMenu =
-        desktop.windowControls === "system"
-          ? installAppMenu(
-              shell.keymap,
-              {
-                size: shell.size,
-                shell: (command) => {
-                  const target = focusedWindow();
-                  if (target) shellCommands(target)[command]();
-                },
-                resetAllKeys: () => resetAllKeysAfterAsking(shell.keymap, focusedWindow()),
-                whatsNew: () => notesShown,
-                checksUpdates: () => updatesChecked,
-              },
-              isRelease,
-            )
-          : () => {};
-      // The Help menu's What's New is greyed out until a release note was
-      // shown (docs/release-notes.md "Reading a note again"): read now, then
-      // followed through the push that says a new one was shown.
-      followReleaseNotes = (view) => {
-        if (notesShown === view.notes.length > 0) return;
-        notesShown = view.notes.length > 0;
-        rebuildMenu();
-      };
-      void shell
-        .dispatch("inf:release-notes:list", [])
-        .then(followReleaseNotes)
-        .catch(() => {});
-      // Check for Updates… is greyed out on a copy whose installation the app
-      // could not confirm, which cannot check (docs/keyboard.md, "The app menu").
-      void shell
-        .dispatch("inf:update:status", [])
-        .then((status) => {
-          if (updatesChecked === checksUpdates(status)) return;
-          updatesChecked = checksUpdates(status);
-          rebuildMenu();
-        })
-        .catch(() => {});
-      // Each window says when it comes to the front and when it leaves it:
-      // a first mate in another program pushes no card to a phone while one
-      // is in front (docs/phone-push.md).
-      const followFront = (window: BrowserWindow) => {
-        window.on("focus", () => {
-          shell.windowFocused();
-          shell.windowFront(true);
-        });
-        const left = () =>
-          shell.windowFront(
-            appWindows().some(
-              (other) => other !== window && !other.isDestroyed() && other.isFocused(),
-            ),
-          );
-        window.on("blur", left);
-        window.on("closed", left);
-      };
-      followFront(win);
-      if (win.isFocused()) shell.windowFront(true);
-      app.on("activate", () => {
-        // A panel's hidden capture is no window the person can use.
-        if (openMainWindows().length === 0) {
-          followFront(createMainWindow(mainDir, rendererSource, frameMounts, shell, hideWindow));
-        }
+      const opened = openMainWindow({
+        mainDir,
+        rendererSource,
+        frameMounts,
+        shell,
+        hideWindow,
+        isDev,
+        isRelease,
+        pageArguments,
+        keyReminders: reminders,
       });
-      // The window again, from the top bar's icon or a second launch, where
-      // closing it kept Firstmate working (design skill readme, "Linux
-      // desktop conventions"). A development run quits instead, unless
-      // `pnpm dev`'s starter started it as the daily app.
-      reopen = () => {
-        const shown = openMainWindows()[0];
-        if (shown) {
-          if (shown.isMinimized()) shown.restore();
-          shown.show();
-          shown.focus();
-          return;
-        }
-        followFront(createMainWindow(mainDir, rendererSource, frameMounts, shell, hideWindow));
-      };
+      followReleaseNotes = opened.followReleaseNotes;
+      reopen = opened.reopen;
       if (desktop.closeToIcon && !quitsWithWindow) showTrayIcon(reopen);
 
       deferCoreDisposal(app, () => shell.dispose());

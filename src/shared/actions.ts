@@ -923,6 +923,16 @@ const actionLines = {
     "devices",
     `changed where devices find ${HERE.this}`,
   ),
+  "device-added-address": guidance(
+    "general",
+    "hands",
+    // i18n-exempt: served to the first mate, a model, never shown
+    `Settings → Devices lists each address a window gave ${HERE.this}, under ${HERE.this}'s own row, each with Remove.`,
+    ["inf:devices:added-address:remove"],
+    "devices",
+    // i18n-exempt: activity trail line matching sibling device-* actions
+    `removed an address a window gave ${HERE.this}`,
+  ),
   "device-tailscale": {
     area: "general",
     tier: "hands",

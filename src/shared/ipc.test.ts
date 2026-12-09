@@ -382,6 +382,8 @@ describe("ipc contract", () => {
       // Sharing settings and what this computer reads of itself for Set up from your first
       // mate's computer (docs/view.md, "Set up from your first mate's computer").
       "inf:devices:open-sharing",
+      // Try it under the Controlling row while out of reach (docs/view.md, "Out of reach: another address").
+      "inf:devices:reach-at",
       "inf:devices:set-up-here",
       // Try again on a Mac whose work could not be set up (docs/view.md, "A Mac that runs work").
       "inf:devices:set-up-work",
@@ -589,6 +591,8 @@ describe("ipc contract", () => {
       "inf:decisions:key:set",
       "inf:decisions:use:set",
       "inf:devices:add",
+      "inf:devices:added-address:add",
+      "inf:devices:added-address:remove",
       "inf:devices:address:set",
       "inf:devices:addresses",
       "inf:devices:app-follow",

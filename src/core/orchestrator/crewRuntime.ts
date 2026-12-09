@@ -92,6 +92,8 @@ export type SteerSource = {
   filesBlock?: string;
   /** The text files the captain sent with it, by name and size, which its timeline event names. */
   files?: readonly SentFile[];
+  /** A review handoff's typed facts, which its timeline event keeps for the record's sentence. */
+  handoff?: SteerEventData["handoff"];
   /** The captain's messages a first mate steer names, accepted on the task as its row is recorded (`TaskCapture.acceptAsks`). */
   named?: {
     asks: readonly string[];

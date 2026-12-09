@@ -1358,6 +1358,10 @@
     <string name="commandUsageWrappedWords">wrapped, chia sẻ, ảnh, tổng kết năm, bài đăng</string>
     <string name="commandViewerSavePicture">Lưu nội dung trình xem đang hiển thị</string>
     <string name="commandViewerSavePictureWords">tải xuống, ảnh, hình ảnh, tệp, pdf, video, trình xem</string>
+    <string name="commandViewsLeft">Hiện chế độ xem bên trái</string>
+    <string name="commandViewsLeftWords">danh sách, xếp chồng, cuộc trò chuyện, chế độ xem, trái</string>
+    <string name="commandViewsRight">Hiện chế độ xem bên phải</string>
+    <string name="commandViewsRightWords">danh sách, xếp chồng, cuộc trò chuyện, chế độ xem, phải</string>
     <string name="commandWhatsNewShow">Xem có gì mới</string>
     <string name="commandWhatsNewShowWords">phát hành, ghi chú, thay đổi, phiên bản</string>
     <string name="composerContinueWriting">Tiếp tục viết</string>
@@ -3686,6 +3690,7 @@
     <string name="placeOther">Máy tính kia</string>
     <string name="placePremiumModelWait">Đang chờ: %1$s, mô hình được chỉ định cho tác vụ này, hiện ở mức Cao cấp trong khi mức Cao cấp chưa được yêu cầu. Công việc hiện có vẫn giữ nguyên ở nơi đã bắt đầu.</string>
     <string name="placeRunningAs">Đang chạy dưới tên người dùng %1$s</string>
+    <string name="placeSourceHomeWait">Đang chờ công việc của %2$s được đưa về từ %1$s. Nó tự bắt đầu ngay khi công việc đó được lưu.</string>
     <string name="placeTaskWait">“%1$s”: %2$s</string>
     <string name="placeThisComputer">máy tính này</string>
     <string name="placeUseOnNoneHere">Không có tài khoản nào trên máy tính này được phép chạy công việc của dự án này. Hãy thêm dự án vào mục Dùng cho của một tài khoản trong Cài đặt → Trí tuệ.</string>
@@ -3898,6 +3903,17 @@
     <string name="recordGoCaptain">lệnh Bắt đầu của bạn đã cho phép chạy</string>
     <string name="recordGoFirstmate">thuyền phó của bạn đã cho phép chạy</string>
     <string name="recordGoQueued">bạn đã đưa vào hàng chờ, nên tác vụ sẽ chạy ngay khi hết các mục đang chờ</string>
+    <plurals name="recordHandoffCard">
+        <item quantity="other">Vòng rà soát %3$s ở %2$s tìm thấy %1$s câu hỏi cho bạn; ứng dụng đã gửi chúng cho người rà soát để hỏi bạn trên một thẻ.</item>
+    </plurals>
+    <string name="recordHandoffDecided">Ứng dụng đã gửi lựa chọn trên thẻ của người rà soát cho thủy thủ sau khi rà soát kết thúc.</string>
+    <string name="recordHandoffDecision">Ứng dụng đã gửi lựa chọn trên thẻ của người rà soát cho thủy thủ.</string>
+    <plurals name="recordHandoffFix">
+        <item quantity="other">Vòng rà soát %3$s ở %2$s tìm thấy %1$s điểm cần sửa; ứng dụng đã gửi chúng cho thủy thủ.</item>
+    </plurals>
+    <string name="recordHandoffProof">Vòng rà soát %2$s ở %1$s đã chấp nhận mã; ứng dụng đã nhờ thủy thủ kiểm chứng trực tiếp.</string>
+    <string name="recordHandoffReread">Ứng dụng đã trả phiên bản %2$s của %1$s về cho người rà soát để làm vòng rà soát %3$s.</string>
+    <string name="recordHandoffShip">Vòng rà soát %2$s ở %1$s đã qua; ứng dụng đã bảo thủy thủ giao thay đổi.</string>
     <string name="recordHelperAskFirstMate">Nhờ thuyền phó của bạn thay đổi các mục này cho tác vụ này.</string>
     <string name="recordHelperClosed">Tác vụ này đã đóng. Các thiết lập của nó được giữ lại làm lịch sử.</string>
     <string name="recordHelperLocalCare">Gộp cục bộ dùng độ kỹ lưỡng Mặc định; mức Cẩn thận vẫn được yêu cầu cho pull request.</string>
@@ -4170,7 +4186,9 @@
     <string name="secretsApprovalSecrets">Các bí mật</string>
     <string name="secretsApprovalSends">Gửi tới</string>
     <string name="secretsApprovalTaskMany">%1$s cùng các bí mật này, chạy bất kỳ tập lệnh nào</string>
+    <string name="secretsApprovalTaskManyOn">%2$s trên %1$s cùng các bí mật này, chạy bất kỳ tập lệnh nào</string>
     <string name="secretsApprovalTaskOne">%1$s cùng bí mật này, chạy bất kỳ tập lệnh nào</string>
+    <string name="secretsApprovalTaskOneOn">%2$s trên %1$s cùng bí mật này, chạy bất kỳ tập lệnh nào</string>
     <string name="secretsApprovalTitleApp">Cấp %1$s cho Infinitary?</string>
     <string name="secretsApprovalTitleProgram">Cấp %2$s cho %1$s?</string>
     <string name="secretsApprovalTitleProgramOne">Cấp %1$s cho %2$s?</string>
@@ -4558,6 +4576,18 @@
     <string name="settingsControllingLeaveRunsWork">Rời khỏi %1$s? Máy tính này sẽ ngừng điều khiển và ngừng chạy công việc cho máy đó.</string>
     <string name="settingsControllingLeaving">Đang rời khỏi…</string>
     <string name="settingsControllingNewLink">Để điều khiển lại, hãy tạo một liên kết mới ở máy đó.</string>
+    <string name="settingsControllingReachFailed">Không thể thử địa chỉ đó. Vui lòng thử lại.</string>
+    <string name="settingsControllingReachHint">Chỉ có máy chủ thì sẽ gọi ở cổng %2$s. Máy tính này chỉ giữ địa chỉ nếu %1$s trả lời ở đó bằng khóa của chính nó.</string>
+    <string name="settingsControllingReachLabel">Địa chỉ của %1$s</string>
+    <string name="settingsControllingReachNoAnswer">Không có gì trả lời ở %1$s. Không giữ lại gì.</string>
+    <string name="settingsControllingReachNoRoute">Máy tính này chỉ kết nối %1$s qua SSH của nó, nên một địa chỉ khác không giúp được.</string>
+    <string name="settingsControllingReachNotAddress">Đó không phải là địa chỉ. Hãy nhập một máy chủ, chẳng hạn 192.168.1.20, hoặc máy chủ:cổng.</string>
+    <string name="settingsControllingReachOpen">Kết nối %1$s ở địa chỉ khác</string>
+    <string name="settingsControllingReachOtherKey">Một máy tính khác đã trả lời ở %1$s, không phải %2$s. Không giữ lại gì.</string>
+    <string name="settingsControllingReachPlaceholder">máy chủ hoặc máy chủ:cổng</string>
+    <string name="settingsControllingReachReached">%2$s đã trả lời ở %1$s bằng khóa của chính nó. Giờ máy tính này kết nối với nó ở đó.</string>
+    <string name="settingsControllingReachTry">Thử</string>
+    <string name="settingsControllingReachTrying">Đang thử…</string>
     <string name="settingsControllingSay">Những gì bạn làm ở đây sẽ diễn ra trên %1$s. Bí mật và giọng nói của máy đó vẫn ở lại đó.</string>
     <string name="settingsControllingStay">Ở lại</string>
     <string name="settingsControllingWorkGoes">Công việc chưa gộp của máy này sẽ được chuyển về %1$s trước.</string>
@@ -4674,6 +4704,11 @@
     <string name="settingsDevicesAddPhone">Một điện thoại</string>
     <string name="settingsDevicesAddUser">Chạy dưới tên người dùng khác</string>
     <string name="settingsDevicesAddWays">Thêm bằng liên kết hoặc bằng lệnh.</string>
+    <string name="settingsDevicesAddedBy">do %1$s thêm %2$s</string>
+    <string name="settingsDevicesAddedLabel">Địa chỉ thiết bị của bạn đã đưa</string>
+    <string name="settingsDevicesAddedRemoveFailed">Không thể gỡ bỏ địa chỉ đó. Vui lòng thử lại.</string>
+    <string name="settingsDevicesAddedRemoveNamed">Gỡ bỏ %1$s</string>
+    <string name="settingsDevicesAddedSay">Thiết bị của bạn thử các địa chỉ này sau các địa chỉ của %1$s, máy không lắng nghe trên chúng: mỗi địa chỉ đến máy qua một thứ ở giữa, chẳng hạn một cổng được chuyển tiếp.</string>
     <string name="settingsDevicesAddingDetail">một máy tính · %1$s</string>
     <string name="settingsDevicesAddressAddSay">Địa chỉ bạn dùng với SSH cho máy đó. %1$s</string>
     <string name="settingsDevicesAddressAddSayAs">Địa chỉ bạn dùng với SSH cho máy đó, dưới tên người dùng %2$s. %1$s</string>
@@ -5204,6 +5239,7 @@
     <string name="settingsKeyboardClashMovesNoKey">%1$s. Khi lưu, phím sẽ chuyển sang đây, còn “%2$s” sẽ không có phím nào.</string>
     <string name="settingsKeyboardFree">Không có lệnh nào khác dùng phím này.</string>
     <string name="settingsKeyboardHeading">Bàn phím</string>
+    <string name="settingsKeyboardJobSwitchesWorkspaces">chuyển không gian làm việc</string>
     <string name="settingsKeyboardNoKey">Không có phím</string>
     <string name="settingsKeyboardNoMatch">Không có lệnh nào khớp</string>
     <string name="settingsKeyboardNotTyping">Khi không gõ</string>
@@ -5756,7 +5792,9 @@
     <string name="settingsSecretsAdd">Thêm bí mật</string>
     <string name="settingsSecretsAddedWithProgram">Được thêm cùng chương trình</string>
     <string name="settingsSecretsAllowedForItsTask">Được cho phép cho tác vụ của nó</string>
+    <string name="settingsSecretsAllowedForItsTaskOn">Được cho phép cho tác vụ của nó trên %1$s</string>
     <string name="settingsSecretsAllowedForTaskRow">%1$s có thể dùng mục này cho “%2$s”</string>
+    <string name="settingsSecretsAllowedForTaskRowOn">%2$s trên %1$s có thể dùng mục này cho “%3$s”</string>
     <string name="settingsSecretsBackupNote">Lưu một bản sao đã mã hóa và một khóa khôi phục riêng biệt. Hãy cất giữ tách riêng: bất kỳ ai có cả hai đều có thể đọc các giá trị đã lưu. Không thể đặt lại khóa.</string>
     <string name="settingsSecretsBroughtFrom">Chuyển từ %1$s</string>
     <string name="settingsSecretsCancel">Hủy</string>
@@ -6312,9 +6350,9 @@
     <string name="settingsUsageRecentTokensLegend">Đầu vào không bao gồm token từ bộ nhớ đệm. Tổng số tính mỗi hạng mục một lần.</string>
     <string name="settingsUsageRecentUsdLegend">Ước tính theo hạng mục chỉ dùng đơn giá đã ghi nhận. Độ bao phủ có thể khác với tổng số.</string>
     <string name="settingsUsageRecordsOf">%1$s/%2$s mục ghi</string>
-    <string name="settingsUsageReportingRefused">Công việc Claude trên máy tính của thuyền phó không tới được %1$s theo cài đặt Claude Code. %1$s liên tục từ chối các báo cáo. Hãy kiểm tra cài đặt báo cáo công ty cấp cho bạn cho Claude Code.</string>
-    <string name="settingsUsageReportingSecure">Công việc Claude trên máy tính của thuyền phó không tới được %1$s theo cài đặt Claude Code. Ứng dụng liên tục không thể kết nối an toàn tới %1$s. Hãy kiểm tra cài đặt báo cáo công ty cấp cho bạn cho Claude Code.</string>
-    <string name="settingsUsageReportingUnreachable">Công việc Claude trên máy tính của thuyền phó không tới được %1$s theo cài đặt Claude Code. Ứng dụng liên tục không thể liên lạc với %1$s.</string>
+    <string name="settingsUsageReportingRefused">Mức sử dụng của thủy thủ đoàn không tới được %1$s theo cài đặt Claude Code trên máy tính của thuyền phó. %1$s liên tục từ chối các báo cáo. Hãy kiểm tra cài đặt báo cáo công ty cấp cho bạn cho Claude Code.</string>
+    <string name="settingsUsageReportingSecure">Mức sử dụng của thủy thủ đoàn không tới được %1$s theo cài đặt Claude Code trên máy tính của thuyền phó. Ứng dụng liên tục không thể kết nối an toàn tới %1$s. Hãy kiểm tra cài đặt báo cáo công ty cấp cho bạn cho Claude Code.</string>
+    <string name="settingsUsageReportingUnreachable">Mức sử dụng của thủy thủ đoàn không tới được %1$s theo cài đặt Claude Code trên máy tính của thuyền phó. Ứng dụng liên tục không thể liên lạc với %1$s.</string>
     <string name="settingsUsageReportsClaudeTo">Công việc Claude trên máy tính của thuyền phó cũng được báo cáo tới %1$s, theo cài đặt Claude Code của máy đó. Các máy tính khác tuân theo cài đặt riêng của chúng.</string>
     <string name="settingsUsageReportsConnectionTo">Mức sử dụng của thủy thủ đoàn cũng được báo cáo tới %1$s, theo kết nối báo cáo của bạn trong Cài đặt → Trí tuệ.</string>
     <string name="settingsUsageReportsTo">Mức sử dụng của thủy thủ đoàn cũng được báo cáo tới %1$s, theo cài đặt Claude Code trên máy tính của thuyền phó: công việc Claude chạy ở đó và công việc của mọi mô hình khác. Công việc Claude trên các máy tính khác tuân theo cài đặt riêng của chúng.</string>
@@ -6741,7 +6779,6 @@
     <plurals name="uiCardListAside">
         <item quantity="other">%1$s đã gác lại</item>
     </plurals>
-    <string name="uiCardListBack">Quay lại danh sách</string>
     <plurals name="uiCardListCount">
         <item quantity="other">%1$s thẻ</item>
     </plurals>
@@ -6763,6 +6800,7 @@
     <string name="uiCardStackPrevious">Thẻ trước</string>
     <string name="uiCardStackShowNew">Hiện thẻ mới tiếp theo</string>
     <string name="uiCardTaskRecord">Hồ sơ tác vụ</string>
+    <string name="uiCardViews">Chế độ xem</string>
     <string name="uiConsentNotNow">Để sau</string>
     <string name="uiFileViewerNextPage">Trang tiếp theo</string>
     <string name="uiFileViewerNotViewable">Tệp này không phải PDF, bản ghi, ảnh hay âm thanh mà trình xem hiển thị được. Hãy lưu để mở nó.</string>
@@ -6841,6 +6879,7 @@
     <plurals name="uiTaskFactsPlanSkipped">
         <item quantity="other">· bỏ qua %1$s</item>
     </plurals>
+    <string name="uiTaskFactsPriority">Mức ưu tiên</string>
     <string name="uiTaskFactsProgress">Tiến độ</string>
     <string name="uiTaskFactsProject">Dự án</string>
     <string name="uiTaskFactsReadDaysBefore">đọc trước đó %1$s ng</string>
@@ -6853,11 +6892,17 @@
     <string name="uiTaskFactsShowEarlier">Hiện các mục trước · %1$s</string>
     <string name="uiTaskFactsSkipped">đã bỏ qua</string>
     <string name="uiTaskFactsTask">Tác vụ</string>
+    <string name="uiTaskPriorityHigh">Cao</string>
+    <string name="uiTaskPriorityLow">Thấp</string>
+    <string name="uiTaskPriorityUrgent">Khẩn cấp</string>
     <string name="uiTaskResourceRun">Lượt chạy</string>
     <plurals name="uiTaskResourceRunFree">
         <item quantity="other">đứng đầu hàng chờ · còn trống %2$s bộ xử lý và %1$s GB</item>
     </plurals>
+    <string name="uiTaskResourceRunHigh">ưu tiên cao</string>
+    <string name="uiTaskResourceRunLow">ưu tiên thấp</string>
     <string name="uiTaskResourceRunUnavailable">Không có trạng thái lượt chạy trên %1$s</string>
+    <string name="uiTaskResourceRunUrgent">khẩn cấp</string>
     <plurals name="uiTaskResourceRunWaited">
         <item quantity="other">đã chờ %1$s phút</item>
     </plurals>

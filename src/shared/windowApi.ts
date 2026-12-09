@@ -68,6 +68,7 @@ import type {
   DeviceView,
   JoinOutcome,
   OwnComputerNames,
+  ReachAtAnswer,
   ThisMac,
 } from "./devices";
 import type { DictationSettings } from "./dictation";
@@ -681,6 +682,14 @@ export type FirstmateApi = {
     onLocalTailscale: (listener: (status: TailscaleStatus) => void) => () => void;
     /** One of this Mac's own private addresses, or null to take the first. */
     setAddress: (address: string | null) => Promise<DeviceAddresses>;
+    /** Remove on an address a window gave this first mate's computer. */
+    removeAddedAddress: (address: string) => Promise<DeviceAddresses>;
+    /**
+     * Try it under the Controlling row: dials the typed address pinned to
+     * the first mate's key, and keeps it only when the first mate answered
+     * there (docs/view.md, "Out of reach: another address").
+     */
+    reachAt: (address: string) => Promise<ReachAtAnswer>;
     /** Where a project's next task starts: a computer that runs work by its id, or null for this Mac. */
     runsOn: (repoId: string, deviceId: string | null) => Promise<RepoView>;
     /** What this app is on its Mac: the one holding Firstmate, or controlling another. */

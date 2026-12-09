@@ -612,10 +612,35 @@ export function branchFromSource(
 }
 
 /**
+ * A `branch_from` source whose crewmate has closed while its working copy
+ * is still on the computer that ran it, with nothing of it saved here yet:
+ * its work is on its way home (`PlacedCopies.retire`), which saves it on
+ * the source's kept ref and only then marks the copy removed. A task that
+ * branches from it waits for that save instead of being refused, and
+ * starts at the saved commit (`branchFromSource`). Undefined for every
+ * other source, which `branchFromSource` answers as it always has.
+ */
+export function sourceComingHome(
+  tasks: TaskService,
+  ref: string,
+  repoId: string | null,
+  selfId?: string,
+): { task: TaskRecord; deviceId: string } | undefined {
+  const source = tasks.resolve(ref.trim());
+  if (!source || source.id === selfId || source.repoId !== repoId) return undefined;
+  // Open and active work is not closed: its crewmate may still commit there.
+  if (source.status === "open" || source.status === "active") return undefined;
+  if (source.workspaceState !== "present" || !source.deviceId) return undefined;
+  if (keptRefOf(tasks, source.id)) return undefined;
+  return { task: source, deviceId: source.deviceId };
+}
+
+/**
  * The typed hand-off a new task declares (INF-799 piece 1): its result
  * shape, checked to be a JSON Schema with an object at its root, and the
  * task it branches from, checked to hold a branch or saved work in the
- * same project and stored by key. A refusal is words, nothing filed.
+ * same project and stored by key, or to be closed with that work still on
+ * its way home (`sourceComingHome`). A refusal is words, nothing filed.
  */
 export function handOffShape(
   tasks: TaskService,
@@ -636,9 +661,13 @@ export function handOffShape(
   // started yet: its branch is checked again when this one starts.
   const named = ref ? tasks.resolve(ref) : undefined;
   const unstarted = named?.status === "open" && named.workspaceState === "none";
+  // A source that closed with its work still on another computer is checked
+  // again at the start, which waits for that work to come home.
+  const comingHome = ref ? sourceComingHome(tasks, ref, repoId, selfId) : undefined;
   if (
     source &&
     "refused" in source &&
+    !comingHome &&
     !(unstarted && named.repoId === repoId && named.id !== selfId)
   )
     return source;

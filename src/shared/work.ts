@@ -716,6 +716,8 @@ export const workRequests = {
           site: z.string(),
           after: z.string().optional(),
           saved: z.literal(true).optional(),
+          // The kept sign-in chosen when it is not the page's site (`saved-sign-in-kept-site.md`).
+          kept: z.string().min(1).optional(),
           once: z.string().min(1).max(512),
         }),
         // Nothing answers at a task's page there (`page-unanswered.md`).
