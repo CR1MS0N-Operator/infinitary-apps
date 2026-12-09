@@ -19,6 +19,7 @@ describe("the read catalog", () => {
       "automation.notes",
       "batches.list",
       "computers.resources",
+      "computers.systemStats",
       "crew.counts",
       "feed.recent",
       "forge.changes",
