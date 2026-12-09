@@ -149,6 +149,7 @@ export const APP_PANEL_PREFIXES: Readonly<Record<string, string>> = {
   automation: "automationPanel",
   knowledge: "knowledgePanel",
   now: "nowPanel",
+  system: "systemPanel",
   "batches-panel": "batchesPanel",
 };
 

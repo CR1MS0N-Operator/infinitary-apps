@@ -1,0 +1,28 @@
+{
+  "systemPanelComputer": "Компьютер",
+  "systemPanelCpu": "CPU",
+  "systemPanelFilterLabel": "Фильтр процессов по имени",
+  "systemPanelFilterPlaceholder": "Фильтр по имени",
+  "systemPanelLoad": "Нагрузка",
+  "systemPanelMemoryPressureCritical": "Давление памяти критическое",
+  "systemPanelMemoryPressureNormal": "Давление памяти нормальное",
+  "systemPanelMemoryPressureWarning": "Давление памяти: предупреждение",
+  "systemPanelNoProcesses": "Нет совпадающих процессов",
+  "systemPanelProcesses": "Процессы",
+  "systemPanelRam": "RAM",
+  "systemPanelReadingUnavailable": "Это показание недоступно",
+  "systemPanelSortByCpu": "Сортировка по CPU",
+  "systemPanelSortByRam": "Сортировка по RAM",
+  "systemPanelSortByThreads": "Сортировка по потокам",
+  "systemPanelTemperature": "Температура",
+  "systemPanelTemperatureUnavailable": "Температура недоступна",
+  "systemPanelThreads": {
+    "plural": "count",
+    "one": "{count} поток",
+    "few": "{count} потока",
+    "many": "{count} потоков",
+    "other": "{count} потоков"
+  },
+  "systemPanelTopProcesses": "Главные процессы",
+  "systemPanelUnavailable": "Недоступно"
+}

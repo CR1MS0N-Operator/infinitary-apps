@@ -1,0 +1,19 @@
+{
+  "entries": [
+    {
+      "id": "system-stats-panel",
+      "kind": "feature",
+      "area": "other",
+      "title": "A System panel shows CPU, memory and top processes",
+      "body": "A System panel now sits on the left, showing CPU and memory use, load, how many processes are running, temperature when the computer reports one, and the five busiest processes. You can sort those processes by CPU, memory or threads, filter them by name, and switch to a paired computer when you have one. It only reads: nothing here can stop or change a process. The same panel appears on your iPhone and iPad.",
+      "picture": {
+        "dark": "system-stats-panel-dark.webp",
+        "light": "system-stats-panel-light.webp",
+        "alt": "The System panel showing CPU and memory use, load, process count, temperature and the busiest processes"
+      },
+      "noDocsSite": "The panels docs page is updated with the System panel by the following docs change in this series.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

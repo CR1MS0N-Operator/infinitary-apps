@@ -1,0 +1,25 @@
+{
+  "systemPanelComputer": "电脑",
+  "systemPanelCpu": "CPU",
+  "systemPanelFilterLabel": "按名称筛选进程",
+  "systemPanelFilterPlaceholder": "按名称筛选",
+  "systemPanelLoad": "负载",
+  "systemPanelMemoryPressureCritical": "内存压力严重",
+  "systemPanelMemoryPressureNormal": "内存压力正常",
+  "systemPanelMemoryPressureWarning": "内存压力警告",
+  "systemPanelNoProcesses": "没有匹配的进程",
+  "systemPanelProcesses": "进程",
+  "systemPanelRam": "RAM",
+  "systemPanelReadingUnavailable": "此读数不可用",
+  "systemPanelSortByCpu": "按 CPU 排序",
+  "systemPanelSortByRam": "按 RAM 排序",
+  "systemPanelSortByThreads": "按线程排序",
+  "systemPanelTemperature": "温度",
+  "systemPanelTemperatureUnavailable": "温度不可用",
+  "systemPanelThreads": {
+    "plural": "count",
+    "other": "{count} 个线程"
+  },
+  "systemPanelTopProcesses": "主要进程",
+  "systemPanelUnavailable": "不可用"
+}

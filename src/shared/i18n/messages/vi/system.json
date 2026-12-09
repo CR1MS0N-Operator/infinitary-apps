@@ -1,0 +1,25 @@
+{
+  "systemPanelComputer": "Máy tính",
+  "systemPanelCpu": "CPU",
+  "systemPanelFilterLabel": "Lọc tiến trình theo tên",
+  "systemPanelFilterPlaceholder": "Lọc theo tên",
+  "systemPanelLoad": "Tải",
+  "systemPanelMemoryPressureCritical": "Áp lực bộ nhớ nghiêm trọng",
+  "systemPanelMemoryPressureNormal": "Áp lực bộ nhớ bình thường",
+  "systemPanelMemoryPressureWarning": "Áp lực bộ nhớ: cảnh báo",
+  "systemPanelNoProcesses": "Không có tiến trình khớp",
+  "systemPanelProcesses": "Tiến trình",
+  "systemPanelRam": "RAM",
+  "systemPanelReadingUnavailable": "Bài đọc này không khả dụng",
+  "systemPanelSortByCpu": "Sắp xếp theo CPU",
+  "systemPanelSortByRam": "Sắp xếp theo RAM",
+  "systemPanelSortByThreads": "Sắp xếp theo luồng",
+  "systemPanelTemperature": "Nhiệt độ",
+  "systemPanelTemperatureUnavailable": "Nhiệt độ không khả dụng",
+  "systemPanelThreads": {
+    "plural": "count",
+    "other": "{count} luồng"
+  },
+  "systemPanelTopProcesses": "Tiến trình hàng đầu",
+  "systemPanelUnavailable": "Không khả dụng"
+}

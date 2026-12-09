@@ -99,6 +99,7 @@ describe("the built-in plugin", () => {
     const placed = placeSidePanels(host.sidePanels.list());
     expect(placed.left.map((panel) => [panel.id, panel.title, panel.size])).toEqual([
       ["activity", "Activity", "content"],
+      ["system", "System", "content"],
     ]);
     expect(placed.right.map((panel) => [panel.id, panel.title, panel.size])).toEqual([
       ["now", "Tasks", "content"],
@@ -121,8 +122,10 @@ describe("the built-in plugin", () => {
       // The host's own panels carry no attribution: the app never names itself.
       expect(panel.attribution, panel.id).toBeNull();
     }
-    // Activity always shows; Tasks says itself whether it does.
+    // Activity always shows; System and Tasks say themselves whether they
+    // show, and System's code shows it by default.
     expect(host.sidePanels.get("activity")?.rail).toEqual({ decides: false });
+    expect(host.sidePanels.get("system")?.rail).toEqual({ decides: true });
     expect(host.sidePanels.get("now")?.rail).toEqual({ decides: true });
   });
 

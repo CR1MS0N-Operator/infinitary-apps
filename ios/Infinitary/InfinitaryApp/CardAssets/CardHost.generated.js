@@ -207236,6 +207236,7 @@ ${FRAME_KEYBOARD_SCRIPT}
     "automation",
     "knowledge",
     "now",
+    "system",
     "batches-panel"
   ];
   const FRAME_SANDBOX_TOKENS = ["allow-scripts"];
@@ -207593,7 +207594,7 @@ ${FRAME_KEYBOARD_SCRIPT}
       seen.add(key);
     }
   });
-  const readNameSchema = string().min(1).max(64).regex(/^[a-z][a-z0-9-]*(?:\.[a-z][a-z0-9-]*)*$/, "dotted read-catalog name");
+  const readNameSchema = string().min(1).max(64).regex(/^[a-z][a-z0-9-]*(?:\.[a-z][a-zA-Z0-9-]*)*$/, "dotted read-catalog name");
   const actionNameSchema = string().min(1).max(64).regex(/^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/);
   const capabilitiesSchema = strictObject({
     /** Retired: refused with `retiredGrantWords`. */

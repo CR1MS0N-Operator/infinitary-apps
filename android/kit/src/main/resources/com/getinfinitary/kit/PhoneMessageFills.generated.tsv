@@ -6249,6 +6249,26 @@ shellVoiceOpenWindowsSettings
 starAskButton		
 starAskLabel		
 starAskWords		
+systemPanelComputer		
+systemPanelCpu		
+systemPanelFilterLabel		
+systemPanelFilterPlaceholder		
+systemPanelLoad		
+systemPanelMemoryPressureCritical		
+systemPanelMemoryPressureNormal		
+systemPanelMemoryPressureWarning		
+systemPanelNoProcesses		
+systemPanelProcesses		
+systemPanelRam		
+systemPanelReadingUnavailable		
+systemPanelSortByCpu		
+systemPanelSortByRam		
+systemPanelSortByThreads		
+systemPanelTemperature		
+systemPanelTemperatureUnavailable		
+systemPanelThreads	count	count
+systemPanelTopProcesses		
+systemPanelUnavailable		
 taskBrowserDriverCaptain		
 taskBrowserDriverCrewmate		
 taskBrowserDriverNobody		

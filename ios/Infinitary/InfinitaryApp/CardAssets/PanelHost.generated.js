@@ -201099,7 +201099,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       seen.add(key);
     }
   });
-  const readNameSchema = string().min(1).max(64).regex(/^[a-z][a-z0-9-]*(?:\.[a-z][a-z0-9-]*)*$/, "dotted read-catalog name");
+  const readNameSchema = string().min(1).max(64).regex(/^[a-z][a-z0-9-]*(?:\.[a-z][a-zA-Z0-9-]*)*$/, "dotted read-catalog name");
   const actionNameSchema = string().min(1).max(64).regex(/^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/);
   const capabilitiesSchema = strictObject({
     /** Retired: refused with `retiredGrantWords`. */
@@ -207709,6 +207709,7 @@ ${FRAME_KEYBOARD_SCRIPT}
     "automation",
     "knowledge",
     "now",
+    "system",
     "batches-panel"
   ];
   function frameLibUrl(file, host = FRAME_LIB_HOST) {

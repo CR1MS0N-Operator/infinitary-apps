@@ -1,0 +1,27 @@
+{
+  "systemPanelComputer": "Computador",
+  "systemPanelCpu": "CPU",
+  "systemPanelFilterLabel": "Filtrar processos por nome",
+  "systemPanelFilterPlaceholder": "Filtrar por nome",
+  "systemPanelLoad": "Carga",
+  "systemPanelMemoryPressureCritical": "Pressão de memória crítica",
+  "systemPanelMemoryPressureNormal": "Pressão de memória normal",
+  "systemPanelMemoryPressureWarning": "Pressão de memória: aviso",
+  "systemPanelNoProcesses": "Nenhum processo corresponde",
+  "systemPanelProcesses": "Processos",
+  "systemPanelRam": "RAM",
+  "systemPanelReadingUnavailable": "Esta leitura está indisponível",
+  "systemPanelSortByCpu": "Ordenar por CPU",
+  "systemPanelSortByRam": "Ordenar por RAM",
+  "systemPanelSortByThreads": "Ordenar por threads",
+  "systemPanelTemperature": "Temperatura",
+  "systemPanelTemperatureUnavailable": "Temperatura indisponível",
+  "systemPanelThreads": {
+    "plural": "count",
+    "one": "{count} thread",
+    "many": "{count} threads",
+    "other": "{count} threads"
+  },
+  "systemPanelTopProcesses": "Processos principais",
+  "systemPanelUnavailable": "Indisponível"
+}

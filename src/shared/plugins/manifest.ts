@@ -236,7 +236,10 @@ const readNameSchema = z
   .string()
   .min(1)
   .max(64)
-  .regex(/^[a-z][a-z0-9-]*(?:\.[a-z][a-z0-9-]*)*$/, "dotted read-catalog name");
+  // Segments after the first may carry capitals: the catalog spells two of
+  // its names that way (`computers.systemStats`, `usage.taskCosts` in
+  // src/shared/reads.ts), and a panel declaring either must parse.
+  .regex(/^[a-z][a-z0-9-]*(?:\.[a-z][a-zA-Z0-9-]*)*$/, "dotted read-catalog name");
 
 /** An action catalog line's name, as a panel's `actions` grant spells it. */
 export const actionNameSchema = z
