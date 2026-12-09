@@ -28,6 +28,8 @@ source:
     "16dffff33b0481de"
   "#saved-codex-resets":
     "3df18a1eafaf612a"
+  "#when-a-provider-asks-for-room":
+    "67df022eae65e90b"
   "#sign-in-again":
     "8db1c0aa66b73938"
   "#custom-api":
@@ -267,6 +269,14 @@ Activez **Utiliser les réinitialisations enregistrées d’office** dans le men
 Infinitary en utilise alors une seulement quand du travail attend et qu’aucun compte n’a d’allocation, et seulement si attendre le renouvellement de l’allocation prendrait longtemps.
 Les comptes qui ont encore de l’allocation passent toujours en premier.
 Activité le signale chaque fois qu’il en utilise une.
+
+### Quand un fournisseur demande de la place {#when-a-provider-asks-for-room}
+
+Un fournisseur peut répondre par une limite de requêtes plutôt que par une allocation épuisée.
+C’est une demande de ralentir, pas un forfait vide.
+Le modèle qui l’a rencontrée se met en pause seul pendant l’attente que demande le fournisseur, et tout le reste continue de travailler, sur les autres modèles de cet abonnement et dans le reste de votre équipage.
+Avant, le crewmate continuait d’essayer tout seul, et après quelques refus sa tâche se lisait comme bloquée chez son fournisseur.
+Maintenant la tâche indique que le modèle est en pause et reprend d’elle-même quand l’attente se termine, ou tout de suite quand un tour sur ce modèle répond.
 
 ## Se reconnecter {#sign-in-again}
 

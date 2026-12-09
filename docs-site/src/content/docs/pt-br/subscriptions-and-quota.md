@@ -28,6 +28,8 @@ source:
     "16dffff33b0481de"
   "#saved-codex-resets":
     "3df18a1eafaf612a"
+  "#when-a-provider-asks-for-room":
+    "67df022eae65e90b"
   "#sign-in-again":
     "8db1c0aa66b73938"
   "#custom-api":
@@ -267,6 +269,14 @@ Ative **Usar redefinições salvas por conta própria** no menu da conta, ou nes
 O Infinitary então só usa uma quando há trabalho esperando e nenhuma conta tem franquia, e só quando esperar a franquia renovar levaria muito tempo.
 As contas que ainda têm franquia sempre vêm primeiro.
 A Atividade avisa cada vez que ele usa uma.
+
+### Quando um provedor pede espaço {#when-a-provider-asks-for-room}
+
+Um provedor pode responder com um limite de requisições em vez de uma franquia esgotada.
+Isso é um pedido para ir mais devagar, não um plano vazio.
+O modelo que o encontrou fica em pausa sozinho pela espera que o provedor pedir, e todo o resto continua trabalhando, nos outros modelos dessa assinatura e no resto da sua tripulação.
+Antes, o crewmate continuava tentando sozinho, e depois de algumas recusas a tarefa aparecia como travada no provedor.
+Agora a tarefa diz que o modelo está em pausa e segue sozinha quando a espera termina, ou na hora em que um turno nesse modelo responde.
 
 ## Fazer login de novo {#sign-in-again}
 

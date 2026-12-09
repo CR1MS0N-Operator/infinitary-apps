@@ -117,7 +117,7 @@ export type FirstmateHooks = {
    * operation) - the consuming turn is classified by it, never by the text -
    * and the optional ref names the task the wake is about.
    */
-  notifyOp: (wake: TypedWake, origin: ServedWakeOrigin, ref?: string) => number | null | void;
+  notifyOp: (wake: TypedWake, origin: ServedWakeOrigin, ref?: string) => number | null | undefined;
   /**
    * Why the Firstmate cannot answer a Start right now, from typed facts: its
    * seat is paused, or its lane is waiting out a provider outage. Absent, or
@@ -439,6 +439,12 @@ export type CrewSupervisorOptions = {
    * (`AccountVault.noteCutOff`): the fact every reader of serveability sees.
    */
   noteCutOff?: (accountId: string, cutOff: CutOff) => void;
+  /**
+   * A turn answered on one model of the account (`AccountVault.slowDownHolds`'s
+   * `served`): the provider serves that model again, so a slow-down held on
+   * it is over before its wait ends.
+   */
+  modelServed?: (accountId: string, model: string) => void;
   /**
    * Whether each account serves, and the cut-off standing on it (the
    * cut-off contract): a lane is held while a cut-off stands on its

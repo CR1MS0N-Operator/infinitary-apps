@@ -1141,6 +1141,7 @@
     <string name="cardThreadSettingsNote">Sent to the author as context. A reply never approves building.</string>
     <string name="cardThreadSettingsSent">Settings sent with your reply at %1$s</string>
     <string name="cardThreadWaitModelCredits">Saved, not sent yet: this task\'s model needs extra usage on your %1$s plan, and it is used up. It goes to %2$s on its own once extra usage has room again or the plan resets.</string>
+    <string name="cardThreadWaitModelSlowDown">Saved, not sent yet: %2$s is limiting requests to %1$s, so this task waits for a moment. It goes to %3$s on its own once the wait ends.</string>
     <string name="cardThreadWaitReworkAuthor">Answered. %1$s is still updating this card for the new version, and it comes back to you when that is done.</string>
     <string name="cardThreadWaitReworkChecks">Answered. Checks are running on the new version, and this card comes back to you when they finish.</string>
     <string name="cardThreadWhoCaptain">you</string>

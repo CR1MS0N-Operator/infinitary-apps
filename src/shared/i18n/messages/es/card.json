@@ -571,6 +571,7 @@
   "cardThreadSettingsNote": "Se enviaron al autor como contexto. Una respuesta nunca aprueba construir.",
   "cardThreadSettingsSent": "Ajustes enviados con tu respuesta a las {time}",
   "cardThreadWaitModelCredits": "Guardado, aún sin enviar: el modelo de esta tarea necesita uso adicional en tu plan de {provider}, y está agotado. Le llega a {who} por sí solo en cuanto el uso adicional vuelva a tener margen o el plan se restablezca.",
+  "cardThreadWaitModelSlowDown": "Guardado, aún sin enviar: {provider} está limitando las solicitudes a {model}, así que esta tarea espera un momento. Le llega a {who} por sí solo en cuanto termine la espera.",
   "cardThreadWaitReworkAuthor": "Respondido. {who} todavía está actualizando esta tarjeta para la nueva versión, y vuelve a ti cuando termine.",
   "cardThreadWaitReworkChecks": "Respondido. Las comprobaciones se están ejecutando en la nueva versión, y esta tarjeta vuelve a ti cuando terminen.",
   "cardThreadWhoCaptain": "tú",

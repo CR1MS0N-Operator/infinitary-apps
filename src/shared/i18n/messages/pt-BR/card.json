@@ -571,6 +571,7 @@
   "cardThreadSettingsNote": "Enviado ao autor como contexto. Uma resposta nunca aprova a construção.",
   "cardThreadSettingsSent": "Ajustes enviados com sua resposta às {time}",
   "cardThreadWaitModelCredits": "Salvo, ainda não enviado: o modelo desta tarefa precisa de uso extra no seu plano {provider}, e ele acabou. Vai para {who} sozinho assim que o uso extra tiver espaço de novo ou o plano for renovado.",
+  "cardThreadWaitModelSlowDown": "Salvo, ainda não enviado: o {provider} está limitando as solicitações para {model}, então esta tarefa espera um momento. Vai para {who} sozinho assim que a espera terminar.",
   "cardThreadWaitReworkAuthor": "Respondido. {who} ainda está atualizando este cartão para a nova versão, e ele volta para você quando terminar.",
   "cardThreadWaitReworkChecks": "Respondido. As verificações estão em execução na nova versão, e este cartão volta para você quando terminarem.",
   "cardThreadWhoCaptain": "você",

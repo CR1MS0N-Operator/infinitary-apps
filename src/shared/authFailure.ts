@@ -118,8 +118,16 @@ export type CutOffClass = (typeof CUT_OFF_CLASSES)[number];
  * room (a Claude credits-only model). It is held on that model, not the account.
  * `credits` rides a `refused` the provider gave because this sign-in has too
  * few usage credits for what it sent, not because it declines the sign-in.
+ * `slowDown` rides a `no_headroom` that names a model the provider asked to
+ * slow down on: its `resetsAt` is the wait's end, not an allowance's reset.
  */
-export type CutOff = { class: CutOffClass; resetsAt?: number; model?: string; credits?: true };
+export type CutOff = {
+  class: CutOffClass;
+  resetsAt?: number;
+  model?: string;
+  credits?: true;
+  slowDown?: true;
+};
 
 /** Bedrock's named refusal, never its HTTP status or message. */
 export function classifyBedrockCode(code: string | undefined): { error: string; cutOff?: CutOff } {

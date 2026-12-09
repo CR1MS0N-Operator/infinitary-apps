@@ -901,6 +901,7 @@
 "cardThreadSettingsNote" = "Được gửi cho tác giả làm ngữ cảnh. Một phản hồi không bao giờ tự động duyệt việc xây dựng.";
 "cardThreadSettingsSent" = "Cài đặt đã gửi kèm phản hồi của bạn lúc %1$@";
 "cardThreadWaitModelCredits" = "Đã lưu, chưa gửi: mô hình của tác vụ này cần mức dùng thêm trong gói %1$@ của bạn, và phần đó đã dùng hết. Tin nhắn sẽ tự gửi tới %2$@ khi mức dùng thêm còn chỗ hoặc gói đặt lại.";
+"cardThreadWaitModelSlowDown" = "Đã lưu, chưa gửi: %2$@ đang giới hạn yêu cầu tới %1$@, nên tác vụ này chờ một lát. Tác vụ sẽ tự đến %3$@ khi hết chờ.";
 "cardThreadWaitReworkAuthor" = "Đã trả lời. %1$@ vẫn đang cập nhật thẻ này cho phiên bản mới, và thẻ sẽ quay lại với bạn khi xong.";
 "cardThreadWaitReworkChecks" = "Đã trả lời. Các kiểm tra đang chạy trên phiên bản mới, và thẻ này sẽ quay lại với bạn khi chúng hoàn tất.";
 "cardThreadWhoCaptain" = "bạn";

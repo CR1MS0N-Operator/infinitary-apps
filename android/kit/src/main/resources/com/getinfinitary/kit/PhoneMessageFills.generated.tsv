@@ -979,6 +979,7 @@ cardThreadSettingsCount	count	count
 cardThreadSettingsNote		
 cardThreadSettingsSent	time	
 cardThreadWaitModelCredits	provider,who	
+cardThreadWaitModelSlowDown	model,provider,who	
 cardThreadWaitReworkAuthor	who	
 cardThreadWaitReworkChecks		
 cardThreadWhoCaptain		

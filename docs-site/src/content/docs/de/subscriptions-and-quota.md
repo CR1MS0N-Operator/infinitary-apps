@@ -28,6 +28,8 @@ source:
     "16dffff33b0481de"
   "#saved-codex-resets":
     "3df18a1eafaf612a"
+  "#when-a-provider-asks-for-room":
+    "67df022eae65e90b"
   "#sign-in-again":
     "8db1c0aa66b73938"
   "#custom-api":
@@ -266,6 +268,14 @@ Schalte **Gespeicherte Resets selbst einlösen** im Menü des Kontos oder auf di
 Infinitary löst einen dann nur ein, wenn Arbeit wartet und kein Konto Kontingent hat, und nur, wenn das Warten auf das Auffüllen des Kontingents lange dauern würde.
 Konten mit übrigem Kontingent kommen immer zuerst.
 Die Aktivität sagt es jedes Mal, wenn Infinitary einen einlöst.
+
+### Wenn ein Anbieter um Platz bittet {#when-a-provider-asks-for-room}
+
+Ein Anbieter kann mit einer Ratenbegrenzung antworten statt mit einem aufgebrauchten Kontingent.
+Das ist die Bitte, langsamer zu werden, kein leerer Tarif.
+Das Modell, das sie getroffen hat, pausiert allein für die Wartezeit, die der Anbieter nennt, und alles andere arbeitet weiter, auf den anderen Modellen dieses Abos und im Rest deiner Crew.
+Vorher versuchte der Crewmate es weiter, und nach ein paar Absagen las sich seine Aufgabe als beim Anbieter festgefahren.
+Jetzt sagt die Aufgabe, dass das Modell pausiert ist, und sie macht von selbst weiter, wenn die Wartezeit endet, oder sofort, wenn ein Zug auf diesem Modell antwortet.
 
 ## Erneut anmelden {#sign-in-again}
 

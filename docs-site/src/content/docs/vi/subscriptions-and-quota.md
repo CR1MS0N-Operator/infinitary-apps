@@ -28,6 +28,8 @@ source:
     "16dffff33b0481de"
   "#saved-codex-resets":
     "3df18a1eafaf612a"
+  "#when-a-provider-asks-for-room":
+    "67df022eae65e90b"
   "#sign-in-again":
     "8db1c0aa66b73938"
   "#custom-api":
@@ -267,6 +269,14 @@ Bật **Tự động dùng lượt đặt lại đã lưu** trong menu của tà
 Khi đó Infinitary chỉ dùng một lượt khi có công việc đang chờ và không tài khoản nào còn chỗ, và chỉ khi chờ hạn mức nạp lại sẽ mất lâu.
 Các tài khoản còn hạn mức luôn được dùng trước.
 Hoạt động ghi lại mỗi lần một lượt được dùng.
+
+### Khi nhà cung cấp yêu cầu chậm lại {#when-a-provider-asks-for-room}
+
+Nhà cung cấp có thể trả lời bằng giới hạn tần suất thay vì hạn mức đã hết.
+Đây là yêu cầu chậm lại, không phải gói đã cạn.
+Mô hình gặp giới hạn đó tạm dừng riêng trong khoảng thời gian nhà cung cấp yêu cầu, mọi việc khác vẫn tiếp tục, trên các mô hình khác của gói và trong phần còn lại của đoàn.
+Trước đây thủy thủ tự thử tiếp, và sau vài lần từ chối nhiệm vụ của họ trông như bị kẹt tại nhà cung cấp.
+Giờ nhiệm vụ nói rằng mô hình đang tạm dừng và tự tiếp tục khi hết thời gian chờ, hoặc ngay khi một lượt trên mô hình đó nhận được trả lời.
 
 ## Đăng nhập lại {#sign-in-again}
 

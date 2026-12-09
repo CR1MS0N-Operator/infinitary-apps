@@ -107,6 +107,26 @@ describe("the waiting line's words", () => {
     );
   });
 
+  it("says a rate-limited model waits a moment, never that its allowance is used up", () => {
+    // A provider asking for room holds that model alone (docs/quota.md, "A
+    // hold on a rate-limited model"); its end is a wait, not a reset.
+    const line = words({
+      on: "account",
+      hold: {
+        class: "no_headroom",
+        provider: "Claude",
+        resetsAt: AT_1_10,
+        model: "claude-fable-5-2",
+        slowDown: true,
+      },
+    });
+    expect(line).toBe(
+      "Saved, not sent yet: Claude is limiting requests to claude-fable-5-2, so this task waits for a moment. It goes to crewmate 7 on its own once the wait ends. To go on sooner, ask your first mate to move the work to another model.",
+    );
+    expect(line).not.toContain("used up");
+    expect(line).not.toMatch(/extra usage/);
+  });
+
   it("says when an allowance with no known reset comes back without inventing a time", () => {
     const line = words({ on: "account", hold: { class: "no_headroom", provider: "Claude" } });
     expect(line).toContain("It goes to crewmate 7 once it resets, on its own.");
