@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "fork-main-gate-repair",
+      "reason": "Regenerates the phone card and panel hosts from their generators and brings one Vietnamese docs page up to date with its English page; generated bundles and documentation only, nothing a person notices in the app."
+    }
+  ]
+}
