@@ -30,13 +30,14 @@ import type { CrewmateTool } from "../session/tools";
  */
 
 // Integration budget (docs/test-cohorts.md): real git on the computer and
-// here, the slowest test 1.28 s at its fastest of nineteen runs on an Apple
-// silicon Mac, with git unclamped as below. A poll waits for work that
+// here, the slowest test 5.0 s in a verbose run on a Linux box, five times
+// which rounds up to 30 s (1.28 s at its fastest of nineteen runs on an Apple
+// silicon Mac), with git unclamped as below. A poll waits for work that
 // crosses the connection and runs git on both sides - a closed task's
 // working copy kept, brought home and deleted took 0.46 s alone and 1.7 s
 // with sixteen copies of this file running at once - so it waits for the
 // rest of the test's budget, never Vitest's 1 s (tests/helpers/waitWindow.ts).
-vi.setConfig({ testTimeout: 10_000 });
+vi.setConfig({ testTimeout: 30_000 });
 
 // On a Mac the product runs every git below the UI (`taskpolicy -c
 // utility`, utilityQos.ts), where it yields to every busier process. A case

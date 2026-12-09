@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "placed-jobs-budget",
+      "reason": "Test-only: the placed background-job file's budget is sized to its measured work, so it stops timing out under the integration cohort's load. App behavior is unchanged."
+    }
+  ]
+}
