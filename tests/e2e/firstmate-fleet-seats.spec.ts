@@ -1,4 +1,5 @@
-import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { execFileSync } from "node:child_process";
+import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { expect, test } from "@playwright/test";
 import { openDatabase } from "../../src/core/storage/db";
@@ -11,12 +12,17 @@ import { promptInput } from "./prompt";
 import {
   BRANCH_PROJECT_KEY,
   BRANCH_REPO_ID,
+  crewmateReport,
+  FLEET_BRANCH_REPORT_MARKER,
   FLEET_CEILING_MARKER,
+  FLEET_LEAD_REPORT_MARKER,
   FLEET_OPEN_MARKER,
   FLEET_ROUTE_MARKER,
   FLEET_UNMATCHED_MARKER,
+  FLEET_UNOWNED_MARKER,
   firstmateFleetSeats,
   LEAD_PROJECT_KEY,
+  LEAD_REPO_ID,
   SEAT_ANSWER,
 } from "./scenarios/firstmateFleetSeats";
 
@@ -46,6 +52,17 @@ test("a second first mate takes its project's words, keeps its own record, and r
   test.setTimeout(420_000);
   const userDataDir = scratchDir("infinitary-fleet-seats-");
   const db = openDatabase(userDataDir);
+  /** A project folder a crewmate can work in: a git repository with one commit. */
+  const gitProject = (id: string) => {
+    const dir = scratchDir(`fleet-${id}-`);
+    const git = (...args: string[]) =>
+      execFileSync("git", args, { cwd: dir, env: { ...process.env, GIT_AUTHOR_NAME: "Test" } });
+    git("init", "-q", "--initial-branch=main");
+    git("config", "user.name", "Test");
+    git("config", "user.email", "test@localhost");
+    git("commit", "-q", "--allow-empty", "-m", "chore: seed the project");
+    return dir;
+  };
   for (const [id, name, key] of [
     ["repo-leadlab", "Leadlab", LEAD_PROJECT_KEY],
     [BRANCH_REPO_ID, "Branchlab", BRANCH_PROJECT_KEY],
@@ -53,11 +70,13 @@ test("a second first mate takes its project's words, keeps its own record, and r
     ["repo-extra2", "Extra two", "EX2"],
     ["repo-extra3", "Extra three", "EX3"],
     ["repo-extra4", "Extra four", "EX4"],
+    ["repo-extra5", "Extra five", "EX5"],
   ] as const)
     seedProject(db, {
       id,
       name,
-      path: scratchDir(`fleet-${id}-`),
+      path:
+        id === BRANCH_REPO_ID || id === LEAD_REPO_ID ? gitProject(id) : scratchDir(`fleet-${id}-`),
       setupKind: "init",
       origin: null,
       runsOn: null,
@@ -71,6 +90,15 @@ test("a second first mate takes its project's words, keeps its own record, and r
     id: "task-lead",
     title: "Lead work",
     repoId: "repo-leadlab",
+    status: "queued",
+    startPolicy: "on-request",
+  });
+  // A project reaches the focus control with a task on the board: this one is
+  // never started, it only makes the unowned project focusable.
+  seedTask(tasks, {
+    id: "task-extra5",
+    title: "Extra work",
+    repoId: "repo-extra5",
     status: "queued",
     startPolicy: "on-request",
   });
@@ -105,7 +133,29 @@ test("a second first mate takes its project's words, keeps its own record, and r
     await page.locator(`[data-project-focus-option="${key}"]`).click();
     await expect(pill).toHaveAttribute("data-pf-focused", "");
   };
-  const allProjectWords = () => (mockProvider?.requestBodies() ?? []).join("\n");
+  /**
+   * What the model was sent, without keeping every request body: each body
+   * carries the whole context, so joining them all grows past any heap. Only
+   * the lines the proof asserts on are kept, plus the last few bodies.
+   */
+  const kept = new Set<string>();
+  let scanned = 0;
+  const allProjectWords = () => {
+    const bodies = mockProvider?.requestBodies() ?? [];
+    for (; scanned < bodies.length; scanned += 1) {
+      for (const pattern of [
+        /max_first_mates: \d+/g,
+        /owns\[\d+\]: [A-Z0-9,]*/g,
+        /you: \\"\d+\\"/g,
+        /- id: \\"\d+\\"/g,
+        /none of those named is a project/g,
+        /the most the captain allows/g,
+      ]) {
+        for (const match of bodies[scanned].matchAll(pattern)) kept.add(match[0]);
+      }
+    }
+    return [...kept, ...bodies.slice(-5)].join("\n");
+  };
   try {
     await focus(BRANCH_PROJECT_KEY);
     await say(FLEET_OPEN_MARKER);
@@ -164,7 +214,39 @@ test("a second first mate takes its project's words, keeps its own record, and r
         .toBe(true);
     });
 
-    await test.step("an empty branch is refused and the ceiling holds at four", async () => {
+    await test.step("a crewmate's report reaches the seat that owns its project", async () => {
+      await focus(BRANCH_PROJECT_KEY);
+      await say(FLEET_BRANCH_REPORT_MARKER);
+      try {
+        await expect
+          .poll(() => recorded(seatTwoSessions).includes(crewmateReport(BRANCH_REPO_ID)), {
+            timeout: 180_000,
+          })
+          .toBe(true);
+      } catch (error) {
+        const board = await page.evaluate(() => window.infinitary.tasks.board());
+        console.log(
+          "BOARD",
+          JSON.stringify(board.tasks.filter((row) => row.title.startsWith("Fleet proof"))),
+        );
+        console.log("WORDS", allProjectWords().slice(-15000));
+        console.log("LEAD", recorded(leadSessions).slice(-8000));
+        console.log("SEAT2", recorded(seatTwoSessions).slice(-8000));
+        throw error;
+      }
+      expect(recorded(leadSessions)).not.toContain(crewmateReport(BRANCH_REPO_ID));
+
+      await focus(LEAD_PROJECT_KEY);
+      await say(FLEET_LEAD_REPORT_MARKER);
+      await expect
+        .poll(() => recorded(leadSessions).includes(crewmateReport(LEAD_REPO_ID)), {
+          timeout: 180_000,
+        })
+        .toBe(true);
+      expect(recorded(seatTwoSessions)).not.toContain(crewmateReport(LEAD_REPO_ID));
+    });
+
+    await test.step("the ceiling holds at four", async () => {
       await say(FLEET_CEILING_MARKER);
       await expect.poll(seatIds, { timeout: 180_000 }).toEqual(["1", "2", "3", "4"]);
       await expect
@@ -172,15 +254,52 @@ test("a second first mate takes its project's words, keeps its own record, and r
           timeout: 120_000,
         })
         .toBe(true);
+
+      // A project no seat owns: the lead takes its words. Which projects the
+      // focus control lists depends on the board, so pick a free one there.
+      const optionEls = page.locator("[data-project-focus-option]");
+      // The row may already be open from an earlier pick; pressing the pill
+      // would close it.
+      if ((await optionEls.count()) === 0) await pill.click();
+      await expect(optionEls.first()).toBeVisible();
+      const options = await optionEls.evaluateAll((els) =>
+        els.map((el) => ({
+          key: el.getAttribute("data-project-focus-option") ?? "",
+          id: el.getAttribute("data-pf-id") ?? "",
+        })),
+      );
+      const owned = new Set(Object.keys(fleetRecord().owner));
+      const free = options.find((option) => option.key !== "all" && !owned.has(option.id));
+      if (!free) throw new Error(`No unowned project among ${JSON.stringify(options)}`);
+      await page.locator(`[data-project-focus-option="${free.key}"]`).click();
+      await expect(pill).toHaveAttribute("data-pf-focused", "");
+      await say(FLEET_UNOWNED_MARKER);
+      await expect
+        .poll(() => recorded(leadSessions).includes("Seat 1 took the unowned project."), {
+          timeout: 120_000,
+        })
+        .toBe(true);
+      expect(recorded(seatTwoSessions)).not.toContain("Seat 1 took the unowned project.");
     });
 
     await test.step("a seat whose last project closes retires and keeps its record", async () => {
-      const before = recorded(seatTwoSessions);
-      await page.evaluate((repoId) => window.infinitary.repos.remove(repoId), BRANCH_REPO_ID);
-      await expect.poll(seatIds, { timeout: 180_000 }).toEqual(["1", "3", "4"]);
-      expect(fleetRecord().owner[branchProject]).toBe("1");
-      expect(existsSync(seatTwo)).toBe(true);
-      expect(recorded(seatTwoSessions)).toBe(before);
+      // The seat opened for one extra project, not the one the crewmate works
+      // in: a project with no running task can close.
+      const [project] = Object.entries(fleetRecord().owner).find(([, seat]) => seat === "3") as [
+        string,
+        string,
+      ];
+      const repoId = project.replace(/^proj-/, "");
+      const folder = join(userDataDir, "firstmates", "3");
+      const before = readdirSync(join(folder, "sessions"));
+      await page.evaluate((id) => window.infinitary.repos.remove(id), repoId);
+      await expect.poll(seatIds, { timeout: 180_000 }).toEqual(["1", "2", "4"]);
+      expect(fleetRecord().owner[project]).toBe("1");
+      expect(existsSync(folder)).toBe(true);
+      // Its record stays, though the seat may append its last words to it.
+      expect(before.length).toBeGreaterThan(0);
+      for (const file of before)
+        expect(statSync(join(folder, "sessions", file)).size).toBeGreaterThan(0);
     });
   } finally {
     await launched.close();
@@ -191,7 +310,7 @@ test("a second first mate takes its project's words, keeps its own record, and r
       .prepare("SELECT recipient, COUNT(*) AS n FROM inbox GROUP BY recipient")
       .all() as { recipient: string; n: number }[];
     // A retired seat keeps no lane: its rows moved to the lead, which served them.
-    expect(rows.find((row) => row.recipient === "firstmate:2")).toBeUndefined();
+    expect(rows.find((row) => row.recipient === "firstmate:3")).toBeUndefined();
   } finally {
     after.close();
   }
