@@ -34,7 +34,6 @@ import {
   queueStartedRefusal,
 } from "@shared/taskQueue";
 import { isUnstartedWork } from "@shared/tasks";
-import { FIRSTMATE_RECIPIENT } from "../storage/inboxStore";
 import type { TaskRecord } from "../storage/taskRecords";
 import { FIRSTMATE_TASK_CLOSE_WORDS } from "../tasks/firstmateTasks";
 import { TaskService } from "../tasks/taskService";
@@ -1069,8 +1068,8 @@ export class HostOps {
     if (this.pendingStartsResumed) return;
     this.pendingStartsResumed = true;
     const rows = [
-      ...this.core.options.inbox.allFor(FIRSTMATE_RECIPIENT),
-      ...this.core.options.inbox.inFlight(FIRSTMATE_RECIPIENT),
+      ...this.core.options.inbox.allFirstmate(),
+      ...this.core.options.inbox.inFlightFirstmate(),
     ];
     for (const row of rows) {
       const facts = row.facts as

@@ -9,7 +9,6 @@ import { opensPullRequest } from "@shared/repos";
 import type { TaskDeliveryMode } from "@shared/tasks";
 import { retireClosedCopy } from "../computers/copyClose";
 import { mergingClose } from "../storage/changeProjection";
-import { FIRSTMATE_RECIPIENT } from "../storage/inboxStore";
 import type { TaskRecord } from "../storage/taskRecords";
 import { TaskService } from "../tasks/taskService";
 import type { TaskWorkspace } from "../workspace/workspaceService";
@@ -435,7 +434,7 @@ export class TaskClosing {
           if (close.answerHandoff) {
             answerHandoffQueued =
               this.host.inbox.enqueueWake(
-                FIRSTMATE_RECIPIENT,
+                this.host.inbox.laneOf(taskId),
                 {
                   facts: {
                     kind: "answer-closed",

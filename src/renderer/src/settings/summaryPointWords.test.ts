@@ -40,7 +40,7 @@ describe("the summary point row's words", () => {
 
   it("says where conversations summarize for each kind of choice", () => {
     expect(summaryPointDescription({ point: "automatic", steps: [] })).toBe(
-      "Your first mate and crew summarize a conversation at 300,000 tokens, or sooner where a model charges more past a lower point.",
+      "Your first mate summarizes a conversation at 100,000 tokens and your crew at 300,000 tokens, or sooner where a model charges more past a lower point.",
     );
     expect(summaryPointDescription({ point: 500_000, steps: [] })).toBe(
       "Your first mate and crew summarize a conversation at 500,000 tokens, or at a model's own limit when it is smaller.",

@@ -325,6 +325,9 @@ export const VIEW_WORDS: Record<string, string> = {
   v_routing: "which model each task ran on",
   v_projects: "your projects",
   v_repos: "how each of your projects is set up",
+  get v_sessions() {
+    return m.panelReadsSessions();
+  },
 };
 
 export function viewWords(view: string): string {

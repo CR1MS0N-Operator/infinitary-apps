@@ -552,6 +552,7 @@
   "cardThreadSettingsNote": "Als Kontext an den Verfasser gesendet. Eine Antwort gibt nie das Bauen frei.",
   "cardThreadSettingsSent": "Einstellungen um {time} mit deiner Antwort gesendet",
   "cardThreadWaitModelCredits": "Gespeichert, noch nicht gesendet: Das Modell dieser Aufgabe braucht zusätzliche Nutzung in deinem {provider}-Tarif, und die ist aufgebraucht. Es geht von selbst an {who}, sobald die zusätzliche Nutzung wieder Raum hat oder der Tarif zurückgesetzt wird.",
+  "cardThreadWaitModelSlowDown": "Gespeichert, noch nicht gesendet: {provider} begrenzt gerade die Anfragen an {model}, deshalb wartet diese Aufgabe einen Moment. Es geht von selbst an {who}, sobald die Wartezeit vorbei ist.",
   "cardThreadWaitReworkAuthor": "Beantwortet. {who} aktualisiert diese Karte noch für die neue Version, und sie kommt zu dir zurück, sobald das erledigt ist.",
   "cardThreadWaitReworkChecks": "Beantwortet. Die Überprüfungen laufen für die neue Version, und diese Karte kommt zu dir zurück, sobald sie fertig sind.",
   "cardThreadWhoCaptain": "du",

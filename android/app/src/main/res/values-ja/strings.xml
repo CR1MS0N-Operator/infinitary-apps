@@ -1094,6 +1094,7 @@
     <string name="cardThreadSettingsNote">参考として作成者に送られます。返信で作成が承認されることはありません。</string>
     <string name="cardThreadSettingsSent">%1$s に返信と一緒に設定を送信</string>
     <string name="cardThreadWaitModelCredits">保存しました（まだ送信していません）。このタスクのモデルには %1$s プランの追加使用量が必要ですが、使い切っています。追加使用量に余裕が戻るか、プランがリセットされると、自動で %2$s に届きます。</string>
+    <string name="cardThreadWaitModelSlowDown">保存しました（まだ送信していません）。%2$s が %1$s へのリクエストを制限しているため、このタスクはしばらく待機します。待ち時間が終わると、自動で %3$s に届きます。</string>
     <string name="cardThreadWaitReworkAuthor">回答済みです。%1$s が新しいバージョンに合わせてこのカードを更新中で、終わるとあなたのもとに戻ります。</string>
     <string name="cardThreadWaitReworkChecks">回答済みです。新しいバージョンのチェックが実行中で、終わるとこのカードがあなたのもとに戻ります。</string>
     <string name="cardThreadWhoCaptain">あなた</string>
@@ -1423,6 +1424,8 @@
     <string name="crewmateFailed">ターンが失敗しました：</string>
     <string name="crewmateField">乗組員へのメッセージ</string>
     <string name="crewmateFirstmate">航海士</string>
+    <string name="crewmateFirstmateBranched">別の航海士が%1$sを担当します。</string>
+    <string name="crewmateFirstmateRetired">航海士が1人引退しました。担当していたプロジェクトがすべて閉じたため、主任の航海士が再びすべてを担当します。</string>
     <string name="crewmateFold">たたむ</string>
     <string name="crewmateIdle">待機中</string>
     <string name="crewmateInterruptHint">で中断</string>
@@ -1859,9 +1862,11 @@
     <string name="feedFirstMateProblem">一等航海士 · 問題：%1$s</string>
     <string name="feedFirstMateSaid">一等航海士：%1$s</string>
     <string name="feedFirstMateSet">一等航海士 · %1$s</string>
+    <string name="feedFirstmateFreshConversation">一等航海士が最近の文脈を引き継いで新しい会話を開始しました。</string>
     <string name="feedFirstmateStepFiled">%1$s のマージ時に、マージカードの記載どおり一等航海士の作業として登録</string>
     <string name="feedFirstmateStepFiledWhy">%1$s のマージ時に、マージカードの記載どおり一等航海士の作業として登録: %2$s</string>
     <string name="feedHandedToFirstmate">一等航海士に渡しました。一等航海士が自分のツールで行います</string>
+    <string name="feedIntervalReviewStarted">アプリはバージョン %1$s の中間レビューを開始しました</string>
     <string name="feedMerged">マージ済み</string>
     <string name="feedMergesOnItsOwn">自動でマージ</string>
     <string name="feedModelCreditsRanOut">このモデルには追加使用量が必要ですが、使い切っています - 追加使用量に余裕が戻るか、プランがリセットされると再開します</string>
@@ -2527,8 +2532,13 @@
     <string name="modelChoiceReviewAway">レビューはビルダーとは別のプロバイダーに回しました。利用枠に余裕のある %1$s は選んでいません。</string>
     <string name="modelChoiceReviewKept">このレベルにあるもう一方のプロバイダーのモデル %2$s は残りが %1$s%% 以下だったため、レビューはビルダーのプロバイダーのままにしました。</string>
     <string name="modelChoiceReviewKeptCredits">このレベルにあるもう一方のプロバイダーのモデル %1$s は利用枠を使い切っていてクレジットを消費するため、レビューはビルダーのプロバイダーのままにしました。</string>
+    <string name="modelReasonPinMoved">タスクがその提供元から移されました</string>
+    <string name="modelReasonPinProject">このタスクのプロジェクトでは使えない可能性があります</string>
+    <string name="modelReasonPinUnserved">どのサインインも提供していません</string>
+    <string name="modelReasonPlanPinPassed">固定した計画のモデルはこのタスクを引き受けられませんでした: %1$s</string>
     <string name="modelReasonReviewKept">ビルダーのプロバイダーで %1$s をレビュー</string>
     <string name="modelReasonReviewKeptUnnamed">ビルダーのプロバイダーでレビュー</string>
+    <string name="modelReasonReviewPinPassed">固定したレビューのモデルはこのタスクを引き受けられませんでした: %1$s</string>
     <string name="noticeAskInProject">%1$s · %2$s</string>
     <string name="noticeReadyToMerge">マージの準備完了</string>
     <string name="noticeReply">返信</string>
@@ -2723,6 +2733,7 @@
     <string name="panelChangeCardSize">カードのサイズ</string>
     <string name="panelChangeCopyStop">別のコンピュータでのコピー保持をやめる</string>
     <string name="panelChangeCostLimit">タスクが追加の支出前に確認するタイミング</string>
+    <string name="panelChangeCrewCap">1つのモデルで同時に動くクルーメイトの数</string>
     <string name="panelChangeCrewGrouping">クルーのアニメーションをプロジェクトごとにまとめる</string>
     <string name="panelChangeCrewModelNames">クルーのモデル名を表示</string>
     <string name="panelChangeCrewReasoning">クルーの思考の深さ</string>
@@ -2821,6 +2832,7 @@
     <string name="panelMoveNotAsked">タスクを動かせるのは、このパネルでのあなた自身のクリックかキー操作だけです。何も書き込まれていません。</string>
     <string name="panelRailFolded">スペースが足りないためパネルを折りたたみました</string>
     <string name="panelRailMore">ほか%1$s件</string>
+    <string name="panelReadsSessions">各タスクの会話と、パートが属するタスク</string>
     <string name="panelReadsSettings">外観、音楽、その他いくつかの設定</string>
     <string name="panelRemoveBuilding">%2$s は %1$s で作成中です。そのタスクのターンが終わってから削除してください。</string>
     <string name="panelRemoveBuildingCrew">%1$s は乗組員が作成中です。そのターンが終わってから削除してください。</string>
@@ -3670,6 +3682,9 @@
     <string name="phoneWorkspaceTabs">タブ</string>
     <string name="placeAs">\u0020%1$s として</string>
     <string name="placeHere">ここで</string>
+    <plurals name="placeModelFullWait">
+        <item quantity="other">待機中: %2$s はすでに %1$s 件のクルーメイトのターンを実行中で、これがこのモデルの上限です。実行中のターンは場所を空けるために止められることはありません。既存の作業は始まった場所に残ります。</item>
+    </plurals>
     <string name="placeOn">\u0020%1$s で</string>
     <string name="placeOnOther">別のコンピューターで</string>
     <string name="placeOther">別のコンピューター</string>
@@ -5341,6 +5356,11 @@
     <string name="settingsLocalSeatSaveFailed">ローカルモデルの設定を保存できませんでした。もう一度お試しください。</string>
     <string name="settingsMenuPaused">一時停止中</string>
     <string name="settingsModelsAutomaticChoice">Infinitary はタスクごとにモデルを選びます。タスクにモデルを指定するか、先に試すモデルを固定できます。</string>
+    <string name="settingsModelsCapField">%1$s で同時に動くクルーメイト</string>
+    <string name="settingsModelsCapLabel">同時に動くクルーメイト</string>
+    <string name="settingsModelsCapNote">このモデルで同時に働けるクルーメイトの数です。引き受けられない作業はその旨を表示して待ち、クルーメイトが終わると始まります。実行中のものは停止しません。</string>
+    <string name="settingsModelsCapSaveFailed">このモデルで働くクルーメイトの数を保存できませんでした。もう一度お試しください。</string>
+    <string name="settingsModelsCapUncapped">上限なし</string>
     <string name="settingsModelsDormantPins">これらの固定はアップデート前に無効でした。復元するまで Infinitary はこれらを試しません。プロジェクトの実行先を再び Infinitary に任せるには、「プロジェクト」→「実行先」で「自動」を選択します。</string>
     <string name="settingsModelsHeading">モデル</string>
     <string name="settingsModelsNotInUse">未使用</string>
@@ -5695,6 +5715,13 @@
     <string name="settingsReasoningSaveFailed">推論を保存できませんでした。以前の選択が表示されたままです。もう一度お試しください。</string>
     <string name="settingsReasoningSavedUnavailable">%1$s · 保存済み、利用不可</string>
     <string name="settingsReasoningUnavailable">推論の選択肢を利用できません</string>
+    <string name="settingsRoleModelPinFailed">そのモデルを固定できませんでした。もう一度お試しください。</string>
+    <string name="settingsRoleModelPinFailedPrefix">そのモデルを固定できませんでした：</string>
+    <string name="settingsRoleModelStranded">%1$s — ここでサインインが提供していません</string>
+    <string name="settingsRolePlanModel">計画のモデル</string>
+    <string name="settingsRolePlanModelDescription">一等航海士が計画として分類したタスクを計画するモデルです。自動が選びます。</string>
+    <string name="settingsRoleReviewModel">レビューのモデル</string>
+    <string name="settingsRoleReviewModelDescription">レビューが実行されるときに作業を確認するモデルです。自動が選びます。ここでサインインが提供しない固定したモデルは見送られます。</string>
     <string name="settingsRunbookArchitectureDescription">プロジェクトの部品、つながり、状態機械を図にし、変更がその図の上で何を動かすかを見ます。試験的な機能です。</string>
     <string name="settingsRunbookArchitectureName">高度なアーキテクチャ</string>
     <string name="settingsRunbookBatchesDescription">承認した変更を1つの一括プルリクエストにまとめてマージし、チェックを1回で済ませます。オンにすると、プロジェクトでこれを選べます。</string>
@@ -6107,7 +6134,7 @@
     <string name="settingsSubscriptionsUseOnSelected">選んだプロジェクト</string>
     <string name="settingsSubscriptionsUseOnTagTitle">%1$s でのみ使用</string>
     <string name="settingsSummaryPointAutomatic">自動</string>
-    <string name="settingsSummaryPointDescriptionAutomatic">一等航海士と乗組員は会話が %1$s トークンに達すると要約します。それより手前で料金が上がるモデルでは、その前に要約します。</string>
+    <string name="settingsSummaryPointDescriptionAutomatic">一等航海士は会話が %1$s トークン、乗組員は %2$s トークンに達すると要約します。それより手前で料金が上がるモデルでは、その前に要約します。</string>
     <string name="settingsSummaryPointDescriptionModelLimit">一等航海士と乗組員は各モデルの上限の近くでだけ会話を要約します。上限は 100 万トークンになることもあります。</string>
     <string name="settingsSummaryPointDescriptionTokens">一等航海士と乗組員は会話が %1$s トークンに達すると要約します。モデルの上限のほうが小さい場合は、その上限で要約します。</string>
     <string name="settingsSummaryPointDescriptionUnread">一等航海士と乗組員は長い会話を要約し、費用を抑えてモデルに収めます。</string>

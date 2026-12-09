@@ -4,6 +4,8 @@ import { SQL_LIMITS, type SqlRequest } from "@shared/sql";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { type AppDatabase, openDatabase } from "../storage/db";
+import { seedTask } from "../tasks/seedTask";
+import { TaskService } from "../tasks/taskService";
 import { SqlEngine } from "./sqlEngine";
 
 /**
@@ -173,5 +175,53 @@ describe("the sql engine", () => {
     const after = ask(sql);
     expect(after).not.toBe(first);
     expect(rows(after).rows).toEqual([{ n: 3 }]);
+  });
+
+  // The Work panel reads its child conversations through this read with
+  // only the views its manifest names, so the new view has to answer a
+  // query a panel would actually write: a part's conversations, oldest
+  // first, each naming the earlier one it replaced.
+  it("answers a panel's query over v_sessions_v1, and only where it is declared", () => {
+    let now = 1_790_000_000_000;
+    const tasks = new TaskService({ db: core, repos: { get: () => undefined }, now: () => now++ });
+    seedTask(tasks, { id: "program", title: "Research the release", status: "idle" });
+    seedTask(tasks, { id: "part", parentId: "program", title: "Research the Mac", status: "idle" });
+    const facts = (file: string, began: string) => ({
+      file,
+      computer: "this Mac",
+      device_id: "local",
+      provider: null,
+      model: null,
+      account_id: null,
+      began,
+    });
+    tasks.turns.setSessionFile("part", "pi-1", facts("/sessions/pi-1.jsonl", "start"));
+    tasks.turns.setSessionFile("part", "pi-2", facts("/sessions/pi-2.jsonl", "move"));
+
+    const query = `SELECT s.key, s.parent_key, p.key AS parent_task_key,
+        s.conversation, s.parent_conversation, s.began
+      FROM v_sessions_v1 s
+      LEFT JOIN v_tasks_v1 p ON p.task_id = s.parent_task_id
+      ORDER BY s.opened_at`;
+    expect(rows(ask(query, ["v_sessions_v1", "v_tasks_v1"])).rows).toEqual([
+      {
+        key: tasks.get("part")?.key,
+        parent_key: tasks.get("program")?.key,
+        parent_task_key: tasks.get("program")?.key,
+        conversation: "pi-1",
+        parent_conversation: null,
+        began: "start",
+      },
+      {
+        key: tasks.get("part")?.key,
+        parent_key: tasks.get("program")?.key,
+        parent_task_key: tasks.get("program")?.key,
+        conversation: "pi-2",
+        parent_conversation: "pi-1",
+        began: "move",
+      },
+    ]);
+    // The declaration is the grant: a panel that names other views reads none of this.
+    expect(refusal(ask(query, ["v_tasks_v1"]))).toBe("sql_view_not_declared");
   });
 });

@@ -3,7 +3,8 @@ import { withAppToolWords } from "../axi/appToolWords";
 import type { CaptainInputPlace } from "../devices/captainPlaces";
 import { classifyInboxBatch, type KnowledgeOrigin } from "../knowledge/origin";
 import type { ModelSession } from "../session/session";
-import { FIRSTMATE_RECIPIENT, type InboxRow, WAKE_COALESCE_MS } from "../storage/inboxStore";
+import type { InboxRow } from "../storage/inboxStore";
+import { WAKE_COALESCE_MS } from "../storage/inboxStore";
 import type { AnswerDeliveryCheck } from "./answerDeliveryCheck";
 import type { TurnOrigin } from "./askCapture";
 import type { ServedInput } from "./decisionCapture";
@@ -71,6 +72,8 @@ export function servedTurn(
 /** What the lane borrows from the agent, which runs every turn it serves. */
 export type FirstmateLaneHost = {
   options: FirstmateAgentOptions;
+  /** The seat's own durable lane (`firstmate`, `firstmate:2`): never another seat's rows. */
+  recipient(): string;
   now(): number;
   disposed(): boolean;
   running(): boolean;
@@ -142,7 +145,7 @@ export class FirstmateLane {
   private async drainInWords(): Promise<void> {
     if (this.host.disposed() || this.host.running()) return;
     const now = this.host.now();
-    const rows = this.host.options.inbox.pending(FIRSTMATE_RECIPIENT, now, { limit: 20 });
+    const rows = this.host.options.inbox.pending(this.host.recipient(), now, { limit: 20 });
     const oldest = rows[0];
     if (!oldest) return;
     const waited = now - oldest.createdAt;
@@ -184,7 +187,7 @@ export class FirstmateLane {
     // Admission, the instructions served or a cut turn may have queued a
     // wake of their own: the batch is read after it.
     const served = this.host.pictures.serve(
-      this.host.options.inbox.pending(FIRSTMATE_RECIPIENT, this.host.now(), { limit: 20 }),
+      this.host.options.inbox.pending(this.host.recipient(), this.host.now(), { limit: 20 }),
       admitted,
     );
     const pending = served.rows;

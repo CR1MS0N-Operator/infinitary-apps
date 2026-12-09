@@ -346,7 +346,7 @@ export class CrewFacts {
   /** The rows of `rows` a turn would serve, or none when none may start or join one. */
   private served(taskId: string, rows: InboxRow[]): InboxRow[] {
     const task = this.core.tasks.get(taskId);
-    const running = task !== undefined && task.turn.busy;
+    const running = task?.turn.busy;
     // A renewed conversation's reason rides the next full turn (`runTurn`),
     // never a turn of its own and never a mid-turn steer; why the app
     // stopped a turn part way is a turn of its own, never a mid-turn steer.
@@ -942,7 +942,7 @@ export class CrewFacts {
   /** When the crewmate's running turn began; null while none runs (the Crewmate tab's clock). */
   turnStartedAt(taskId: string): number | null {
     const task = this.core.tasks.get(taskId);
-    return task && task.turn.busy ? task.turnStartedAt : null;
+    return task?.turn.busy ? task.turnStartedAt : null;
   }
 }
 
@@ -957,8 +957,20 @@ export function serveabilityOf(options: CrewSupervisorOptions): AccountServeabil
   if (!here && !machines) return undefined;
   return {
     cutOff: (account) => machines?.cutOffOf(account) ?? here?.cutOff(account),
-    modelHeld: (account, model) =>
-      machines?.modelHeldOf?.(account, model) ?? here?.modelHeld?.(account, model),
+    modelHeld: (account, model) => {
+      // A slow-down is not a spent allowance: it must not be worded as one.
+      const away = machines?.modelHeldOf?.(account, model);
+      if (away && !away.slowDown) return away;
+      return here?.modelHeld?.(account, model);
+    },
+    slowDownHeld: (account, model) => {
+      // A hold either book names: a computer that runs work sends its own
+      // slow-down on the model's row, so a task there waits it out rather
+      // than retrying a rate-limited model (docs/helper.md, "Its own sign-ins").
+      const held = machines?.modelHeldOf?.(account, model);
+      if (held?.slowDown) return { since: held.since, endsAt: held.resetsAt };
+      return here?.slowDownHeld?.(account, model);
+    },
     providerName: (account) => {
       const place = machines?.accountPlace(account);
       return place

@@ -367,7 +367,9 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
       // Acceptance (including thread replies) stamps first-run state inside Firstmate.
       const projectFilter = projectFilterOf(turn, services.captainPlaces.fromPhone());
       const captainPlace = services.captainPlaces.place();
-      await services.firstmate.converse({
+      // The captain's words reach the first mate that owns the project they
+      // filter on, and the lead for everything else (docs/first-mate-fleet.md).
+      await services.fleet.converseFor(projectFilter ?? undefined).converse({
         ...prepareComposerTurn(turn, services.captainPlaces.sourceComputer()),
         projectFilter,
         ...(captainPlace ? { captainPlace } : {}),
@@ -378,7 +380,7 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
     "inf:conversation:last-turn": () => services.tasks.capture.lastTurn(),
     "inf:conversation:thread": (request) => services.tasks.capture.conversation(request),
     "inf:pictures:sent": (owner, number) => services.tasks.capture.sentPicture(owner, number),
-    "inf:conversation:state": () => ({ busy: services.firstmate.isBusy() }),
+    "inf:conversation:state": () => ({ busy: services.fleet.busy() }),
     "inf:task:abort": async (taskId) => {
       await services.supervisor.sessions.abort(taskId);
       return { ok: true as const };
@@ -1255,6 +1257,20 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
       return services.settings.getFirstmateModel();
     },
 
+    "inf:settings:role-model:get": () => ({
+      review: services.settings.getRoleModel("review"),
+      plan: services.settings.getRoleModel("plan"),
+    }),
+
+    // A role pin is tried first and passed over, saying so, when no account
+    // here serves it, so any model its row lists may be saved
+    // (docs/routing.md, "A pinned review or plan model").
+    "inf:settings:role-model:set": (role, model) => {
+      services.settings.setRoleModel(role, model);
+      emit("inf:models:changed", { ok: true });
+      return services.settings.getRoleModel(role);
+    },
+
     "inf:settings:local-orchestrator:get": () => services.localOrchestrator.view(),
 
     "inf:settings:local-orchestrator:set": async (setting) => {
@@ -1303,6 +1319,12 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
 
     "inf:models:speed:set": (key, speed) => {
       services.slots.setSpeed(key, speed);
+      emit("inf:models:changed", { ok: true });
+      return services.slots.view();
+    },
+
+    "inf:models:cap:set": (key, cap) => {
+      services.slots.setCap(key, cap);
       emit("inf:models:changed", { ok: true });
       return services.slots.view();
     },

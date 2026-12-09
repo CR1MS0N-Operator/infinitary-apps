@@ -933,6 +933,7 @@
 "cardThreadSettingsNote" = "Sent to the author as context. A reply never approves building.";
 "cardThreadSettingsSent" = "Settings sent with your reply at %1$@";
 "cardThreadWaitModelCredits" = "Saved, not sent yet: this task's model needs extra usage on your %1$@ plan, and it is used up. It goes to %2$@ on its own once extra usage has room again or the plan resets.";
+"cardThreadWaitModelSlowDown" = "Saved, not sent yet: %2$@ is limiting requests to %1$@, so this task waits for a moment. It goes to %3$@ on its own once the wait ends.";
 "cardThreadWaitReworkAuthor" = "Answered. %1$@ is still updating this card for the new version, and it comes back to you when that is done.";
 "cardThreadWaitReworkChecks" = "Answered. Checks are running on the new version, and this card comes back to you when they finish.";
 "cardThreadWhoCaptain" = "you";
@@ -1253,6 +1254,8 @@
 "crewmateFailed" = "Its turn failed:";
 "crewmateField" = "Message to the crewmate";
 "crewmateFirstmate" = "First mate";
+"crewmateFirstmateBranched" = "Another first mate now owns %1$@.";
+"crewmateFirstmateRetired" = "A first mate retired: its own projects have all closed, so the lead first mate works on everything again.";
 "crewmateFold" = "fold";
 "crewmateIdle" = "Idle";
 "crewmateInterruptHint" = "to interrupt";
@@ -1668,9 +1671,11 @@
 "feedFirstMateProblem" = "First mate · problem: %1$@";
 "feedFirstMateSaid" = "First mate: %1$@";
 "feedFirstMateSet" = "First mate · %1$@";
+"feedFirstmateFreshConversation" = "Your first mate started a new conversation with recent context.";
 "feedFirstmateStepFiled" = "Filed for your first mate when %1$@ merged, as its merge card listed";
 "feedFirstmateStepFiledWhy" = "Filed for your first mate when %1$@ merged, as its merge card listed: %2$@";
 "feedHandedToFirstmate" = "Handed to your first mate, which does it with its own tools";
+"feedIntervalReviewStarted" = "The app started an interval review of version %1$@";
 "feedMerged" = "Merged";
 "feedMergesOnItsOwn" = "merges on its own";
 "feedModelCreditsRanOut" = "this model needs extra usage, and it is used up - it goes on once extra usage has room again or the plan resets";
@@ -2264,8 +2269,13 @@
 "modelChoiceReviewAway" = "The review went to a provider other than the builder's, passing over %1$@, which had more allowance to spare.";
 "modelChoiceReviewKept" = "%2$@, the other provider's model at this level, had %1$@%% or less left, so the review stayed on the builder's provider.";
 "modelChoiceReviewKeptCredits" = "%1$@, the other provider's model at this level, had used up its allowance and would have spent credits, so the review stayed on the builder's provider.";
+"modelReasonPinMoved" = "the task moved off its provider";
+"modelReasonPinProject" = "this task's project may not use it";
+"modelReasonPinUnserved" = "no sign-in serves it";
+"modelReasonPlanPinPassed" = "The plan model you pinned could not take it: %1$@";
 "modelReasonReviewKept" = "Reviewing %1$@ on the builder's provider";
 "modelReasonReviewKeptUnnamed" = "Reviewing on the builder's provider";
+"modelReasonReviewPinPassed" = "The review model you pinned could not take it: %1$@";
 "noticeAskInProject" = "%1$@ · %2$@";
 "noticeReadyToMerge" = "Ready to merge";
 "noticeReply" = "Reply";
@@ -2427,6 +2437,7 @@
 "panelChangeCardSize" = "Card size";
 "panelChangeCopyStop" = "Stop keeping a copy on another computer";
 "panelChangeCostLimit" = "When a task asks before it spends more";
+"panelChangeCrewCap" = "How many crewmates work through one model";
 "panelChangeCrewGrouping" = "Group the crew animation by project";
 "panelChangeCrewModelNames" = "Show the crew's model names";
 "panelChangeCrewReasoning" = "How hard the crew thinks";
@@ -2519,6 +2530,7 @@
 "panelMoveNotAsked" = "Only your own click or key in this panel moves a task. Nothing was written.";
 "panelRailFolded" = "Panels folded for room";
 "panelRailMore" = "%1$@ more";
+"panelReadsSessions" = "each task's conversations, and which task a part belongs to";
 "panelReadsSettings" = "your look, music and a few other settings";
 "panelRemoveBuilding" = "%2$@ is being built by %1$@. Remove it once that task's turn ends.";
 "panelRemoveBuildingCrew" = "%1$@ is being built by a crewmate. Remove it once that turn ends.";
@@ -4790,6 +4802,11 @@
 "settingsLocalSeatSaveFailed" = "The local model setting could not be saved. Try again.";
 "settingsMenuPaused" = "Paused";
 "settingsModelsAutomaticChoice" = "Infinitary chooses a model for each task. Name one for a task, or pin models to try first.";
+"settingsModelsCapField" = "Crewmates at once for %1$@";
+"settingsModelsCapLabel" = "Crewmates at once";
+"settingsModelsCapNote" = "How many crewmates may work through this model at once. Work it cannot take waits, saying so, and starts when a crewmate finishes. Nothing already running is stopped.";
+"settingsModelsCapSaveFailed" = "Could not save how many crewmates work through this model. Please try again.";
+"settingsModelsCapUncapped" = "No limit";
 "settingsModelsDormantPins" = "These pins were off before the upgrade. Infinitary won’t try them unless you restore them. To let Infinitary choose where a project runs again, choose Automatic in Projects → Runs on.";
 "settingsModelsHeading" = "Models";
 "settingsModelsNotInUse" = "not in use";
@@ -5102,6 +5119,13 @@
 "settingsReasoningSaveFailed" = "Could not save reasoning. Your previous choice is still shown. Try again.";
 "settingsReasoningSavedUnavailable" = "%1$@ · saved, unavailable";
 "settingsReasoningUnavailable" = "Reasoning choices unavailable";
+"settingsRoleModelPinFailed" = "Could not pin that model. Please try again.";
+"settingsRoleModelPinFailedPrefix" = "Could not pin that model: ";
+"settingsRoleModelStranded" = "%1$@ — no sign-in here serves it";
+"settingsRolePlanModel" = "Plan model";
+"settingsRolePlanModelDescription" = "The model that plans a task the first mate sorts as a plan. Auto chooses for you.";
+"settingsRoleReviewModel" = "Review model";
+"settingsRoleReviewModelDescription" = "The model that reviews your work when a review runs. Auto chooses for you; a pinned model no sign-in here serves is passed over.";
 "settingsRunbookArchitectureDescription" = "Map a project's parts, links and state machines, and see what a change moves on that map. Experimental.";
 "settingsRunbookArchitectureName" = "Advanced architecture";
 "settingsRunbookBatchesDescription" = "Merge your approved changes together as one batch pull request, so their checks run once. Turn it on to choose it for a project.";
@@ -5499,7 +5523,7 @@
 "settingsSubscriptionsUseOnSelected" = "Selected projects";
 "settingsSubscriptionsUseOnTagTitle" = "Used only on %1$@";
 "settingsSummaryPointAutomatic" = "Automatic";
-"settingsSummaryPointDescriptionAutomatic" = "Your first mate and crew summarize a conversation at %1$@ tokens, or sooner where a model charges more past a lower point.";
+"settingsSummaryPointDescriptionAutomatic" = "Your first mate summarizes a conversation at %1$@ tokens and your crew at %2$@ tokens, or sooner where a model charges more past a lower point.";
 "settingsSummaryPointDescriptionModelLimit" = "Your first mate and crew summarize a conversation only near each model's own limit, which can be a million tokens.";
 "settingsSummaryPointDescriptionTokens" = "Your first mate and crew summarize a conversation at %1$@ tokens, or at a model's own limit when it is smaller.";
 "settingsSummaryPointDescriptionUnread" = "Your first mate and crew summarize long conversations so they cost less and fit the model.";

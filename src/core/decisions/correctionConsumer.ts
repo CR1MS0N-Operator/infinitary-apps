@@ -57,7 +57,7 @@ export class CorrectionConsumer {
     });
     const ids = new Set(discarded.map((row) => row.id));
     const reviews = this.options.inbox
-      .allFor(FIRSTMATE_RECIPIENT)
+      .allFirstmate()
       .filter((row) => row.facts?.kind === "correction-review" && ids.has(row.facts.inputId));
     this.options.inbox.ack([...rows, ...discarded, ...reviews].map((row) => row.id));
   }

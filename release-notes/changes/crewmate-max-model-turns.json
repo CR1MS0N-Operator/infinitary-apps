@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "crewmate-max-model-turns",
+      "kind": "improvement",
+      "area": "crewmates",
+      "title": "A crewmate's wake stops cleanly when it goes on too long",
+      "body": "A crewmate's single turn now stops after 100 model requests, so a wake stuck repeating itself ends with a line saying it stopped at the limit instead of running on. The task keeps its work and stays usable: send it a message or steer it, and it carries on in a new turn.",
+      "noPicture": "Nothing on screen changed: the limit only ends a wake that would otherwise run on, and its stop reads like any other turn failure.",
+      "noDocsSite": "The docs site has no page on crewmate turn limits, and this bound matches how the first mate's own turns are already limited.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

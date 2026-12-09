@@ -21,6 +21,7 @@ import {
   dictationSettingsSchema,
 } from "@shared/dictation";
 import { EMPTY_FIRST_RUN, type FirstRunRecord, firstRunRecordSchema } from "@shared/firstRun";
+import { LEAD_FIRSTMATE } from "@shared/fleet";
 import { fontChoicesSchema } from "@shared/fonts";
 import {
   DEFAULT_KEPT_FILES_LENGTH,
@@ -66,6 +67,8 @@ import {
   themeSchema,
 } from "@shared/preferences";
 import {
+  type ModelRole,
+  modelRoleSchema,
   type PiModelRefView,
   piModelRefViewSchema,
   type RoutingSettings,
@@ -86,6 +89,15 @@ import { type SeatDigestEntry, seatDigestEntrySchema } from "../orchestrator/sea
 import type { AppDatabase } from "./db";
 
 const personalSeenSchema = z.object({ version: z.string(), since: z.number() });
+
+/**
+ * Where each role's pinned model is saved: one key per role, beside
+ * `firstmate-model`, so a write of one role never touches the other.
+ */
+const ROLE_MODEL_SETTING: Record<ModelRole, string> = {
+  review: "review-model",
+  plan: "plan-model",
+};
 
 const dockSchema = z.object({ showInDock: z.boolean() });
 
@@ -957,6 +969,32 @@ export class SettingsStore {
     this.set("firstmate-model", model);
   }
 
+  /**
+   * The model the captain pinned for one role - the review's or the plan's
+   * (docs/routing.md, "A pinned review or plan model"). Null means that role
+   * routes the way it always has. A saved model no sign-in serves here is
+   * kept as written and passed over when routing runs, which says so.
+   */
+  getRoleModel(role: ModelRole): PiModelRefView | null {
+    const key = ROLE_MODEL_SETTING[role];
+    return this.projected(key, () => {
+      const parsed = piModelRefViewSchema.safeParse(this.get(key));
+      return parsed.success ? parsed.data : null;
+    });
+  }
+
+  setRoleModel(role: ModelRole, model: PiModelRefView | null): void {
+    this.set(ROLE_MODEL_SETTING[role], model);
+  }
+
+  /** Both role pins, the roles' way round, for a record that reads them together. */
+  getRoleModels(): PiModelRefView[] {
+    return modelRoleSchema.options.flatMap((role) => {
+      const model = this.getRoleModel(role);
+      return model ? [model] : [];
+    });
+  }
+
   /** Persist the model and its provider-compatible account as one attachment choice. */
   setFirstmateBinding(model: PiModelRefView | null, accountId: string | null): void {
     this.db.transaction(() => {
@@ -980,40 +1018,49 @@ export class SettingsStore {
     this.set("firstmate-account", accountId);
   }
 
+  /**
+   * A first mate seat's settings row: the lead reads the row it always read,
+   * and a branch its own `@<seat>` row, so two seats never resume one
+   * rolling record (`docs/fleet.md`, "A seat's own record").
+   */
+  private seatKey(key: string, seat: string | undefined): string {
+    return seat === undefined || seat === LEAD_FIRSTMATE ? key : `${key}@${seat}`;
+  }
+
   /** The Firstmate agent's rolling session file (captain decision Q4). */
-  getFirstmateSessionFile(): string | null {
-    const value = this.get("firstmate-session-file");
+  getFirstmateSessionFile(seat?: string): string | null {
+    const value = this.get(this.seatKey("firstmate-session-file", seat));
     return typeof value === "string" && value.length > 0 ? value : null;
   }
 
-  setFirstmateSessionFile(path: string | null): void {
-    this.set("firstmate-session-file", path);
+  setFirstmateSessionFile(path: string | null, seat?: string): void {
+    this.set(this.seatKey("firstmate-session-file", seat), path);
   }
 
   /**
    * The Firstmate's rolling session on the Claude seat, by the client's
    * session id: the Claude backend's resume pointer beside the Pi file's.
    */
-  getFirstmateClaudeSession(): string | null {
-    const value = this.get("firstmate-claude-session");
+  getFirstmateClaudeSession(seat?: string): string | null {
+    const value = this.get(this.seatKey("firstmate-claude-session", seat));
     return typeof value === "string" && value.length > 0 ? value : null;
   }
 
-  setFirstmateClaudeSession(sessionId: string | null): void {
-    this.set("firstmate-claude-session", sessionId);
+  setFirstmateClaudeSession(sessionId: string | null, seat?: string): void {
+    this.set(this.seatKey("firstmate-claude-session", seat), sessionId);
   }
 
   /**
    * The Firstmate's rolling session on the Antigravity seat, by the
    * program's conversation id, kept in the seat's own folder.
    */
-  getFirstmateAntigravitySession(): string | null {
-    const value = this.get("firstmate-antigravity-session");
+  getFirstmateAntigravitySession(seat?: string): string | null {
+    const value = this.get(this.seatKey("firstmate-antigravity-session", seat));
     return typeof value === "string" && value.length > 0 ? value : null;
   }
 
-  setFirstmateAntigravitySession(sessionId: string | null): void {
-    this.set("firstmate-antigravity-session", sessionId);
+  setFirstmateAntigravitySession(sessionId: string | null, seat?: string): void {
+    this.set(this.seatKey("firstmate-antigravity-session", seat), sessionId);
   }
 
   /**
@@ -1050,13 +1097,15 @@ export class SettingsStore {
    * The bounded record of the Firstmate's recent turns a seat move carries
    * across (`seatDigest.ts`), oldest first. An unreadable record is empty.
    */
-  getFirstmateSeatDigest(): SeatDigestEntry[] {
-    const parsed = z.array(seatDigestEntrySchema).safeParse(this.get("firstmate-seat-digest"));
+  getFirstmateSeatDigest(seat?: string): SeatDigestEntry[] {
+    const parsed = z
+      .array(seatDigestEntrySchema)
+      .safeParse(this.get(this.seatKey("firstmate-seat-digest", seat)));
     return parsed.success ? parsed.data : [];
   }
 
-  setFirstmateSeatDigest(entries: readonly SeatDigestEntry[]): void {
-    this.set("firstmate-seat-digest", entries);
+  setFirstmateSeatDigest(entries: readonly SeatDigestEntry[], seat?: string): void {
+    this.set(this.seatKey("firstmate-seat-digest", seat), entries);
   }
 
   /** The supervision session's rolling session file (design B). */

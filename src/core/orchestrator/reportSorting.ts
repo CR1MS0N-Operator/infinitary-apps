@@ -1,3 +1,4 @@
+import { said, saidLine } from "@shared/i18n/said";
 import { recoveryWay, waitStall } from "@shared/recovery";
 import { capWithOverflow } from "../overflow";
 import { startedProgramBranches } from "../program/programRunner";
@@ -6,6 +7,7 @@ import { boundedRecoveryOf, type ReportDeclaration } from "../tasks/taskTurns";
 import { ciFactOf } from "./ciFact";
 import type { CrewCore } from "./crewCore";
 import type { RelayWoken, TaskRuntime } from "./crewRuntime";
+import { intervalReviewPart } from "./intervalReview";
 import { type IdleRule, type ReportSortRule, sortReport, stillMoving } from "./reportSort";
 import { type ReviewReturn, wakeBuiltOn } from "./reportWakes";
 import { earlierPassOf } from "./reviewCarry";
@@ -347,13 +349,79 @@ export class ReportSorting {
       // keeps that the host could not tell, and the report still wakes.
       workObservable: task.session?.controlProfile.backgroundWork === "host",
     });
+    // INA2-76's approved plan, part 1: on a Careful part of a plan chain of
+    // three or more parts, the report that reads the completed work committed
+    // fires the interval review itself - the host commissions it beside the
+    // builder's next turn instead of waking the first mate to start one. A
+    // commission that cannot start falls back to that same wake, so the
+    // review is never lost; any other sort is untouched.
+    const interval =
+      sort.rule === "careful-unreviewed" &&
+      record !== undefined &&
+      intervalReviewPart(this.core.options.tasks, record) &&
+      this.startIntervalReview(record, wake);
     this.recordSort(task.id, task.title, wake, sort.verdict, sort.reason, sort.rule, () => {
       if (sort.rule === "answer-up") this.core.options.inbox.recordOnce(task.id, ANSWER_UP_ONCE);
-      if (sort.wake) this.core.hooks().notifyOp(wake, "crewmate-report", task.id);
+      if (sort.wake && !interval) this.core.hooks().notifyOp(wake, "crewmate-report", task.id);
     });
     // Follow-ups it filed wake the first mate; the program still reads its answer.
     if (programPart && (sort.rule === "program-part" || sort.rule === "filed-followups"))
       void this.core.crewPrograms.closeProgramPart(task.id);
+  }
+
+  /** Commissions being prepared, by builder: a second report starts no second commission. */
+  private readonly intervalCommissions = new Set<string>();
+
+  /**
+   * Queue the interval review of a completed plan part (INA2-76's approved
+   * plan, part 1): one commission beside the builder's next turn, through
+   * the same path a merge-time review takes - the existing reviewer pick,
+   * routed away from the builder's served provider, findings delivered by
+   * the existing routine review lanes. Returns true once the commission is
+   * in flight, so the sort never wakes the first mate to start a review the
+   * host is already starting; a commission that cannot start falls back to
+   * that wake, since the first mate can still start the review itself - a
+   * burned attempt is spent once per report, never retried in a loop.
+   */
+  private startIntervalReview(
+    record: NonNullable<ReturnType<CrewCore["options"]["tasks"]["get"]>>,
+    wake: TypedWake,
+  ): boolean {
+    if (this.intervalCommissions.has(record.id)) return true;
+    this.intervalCommissions.add(record.id);
+    void (async () => {
+      try {
+        const { taskId: reviewId, review: assigned } = await this.core.intake.commissionReview(
+          {
+            title: record.title,
+            intent: record.intent ?? {
+              goal: record.goal?.trim() || record.title,
+              userWords: "",
+              constraints: [],
+            },
+            ...(record.repoId ? { repoId: record.repoId } : {}),
+          },
+          record.id,
+        );
+        if (this.core.options.tasks.get(record.id)) {
+          const line = saidLine(
+            said("feedIntervalReviewStarted", { head: assigned.head.slice(0, 7) }),
+          );
+          this.core.options.tasks.note(record.id, line.text, {
+            news: true,
+            data: { said: line.said, reviewTaskId: reviewId },
+          });
+        }
+      } catch (caught) {
+        // A review that opened meanwhile is no failure: nothing falls back.
+        if (this.core.openReviewOf(record.id)) return;
+        console.warn("[crew] the interval review could not start:", caught);
+        this.core.hooks().notifyOp(wake, "crewmate-report", record.id);
+      } finally {
+        this.intervalCommissions.delete(record.id);
+      }
+    })();
+    return true;
   }
 
   /**

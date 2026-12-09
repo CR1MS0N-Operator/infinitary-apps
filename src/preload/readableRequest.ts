@@ -33,6 +33,7 @@ export const REQUEST_COPY = {
     prefix: "",
   },
   "inf:models:speed:set": { fallback: "Could not save crew speed. Please try again.", prefix: "" },
+  "inf:models:cap:set": { fallback: m.settingsModelsCapSaveFailed(), prefix: "" },
   "inf:models:reasoning:set": {
     fallback: "Could not save reasoning. Please try again.",
     prefix: "",
@@ -168,6 +169,10 @@ export const REQUEST_COPY = {
   "inf:settings:firstmate-model:set": {
     fallback: "Could not change Firstmate's model. Please try again.",
     prefix: "Could not change Firstmate's model: ",
+  },
+  "inf:settings:role-model:set": {
+    fallback: m.settingsRoleModelPinFailed(),
+    prefix: m.settingsRoleModelPinFailedPrefix(),
   },
   "inf:settings:appearance:set": APPEARANCE_SAVE,
   // Remove in Settings saves the look the same way.

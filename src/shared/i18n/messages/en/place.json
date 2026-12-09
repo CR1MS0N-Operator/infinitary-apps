@@ -1,6 +1,11 @@
 {
   "placeAs": "as {user}",
   "placeHere": "here",
+  "placeModelFullWait": {
+    "plural": "count",
+    "one": "Waiting: {model} is already running {count} crewmate turn, the most it may run at once, and a running turn is never paused to make room. Existing work stays where it started.",
+    "other": "Waiting: {model} is already running {count} crewmate turns, the most it may run at once, and a running turn is never paused to make room. Existing work stays where it started."
+  },
   "placeOn": "on {computer}",
   "placeOnOther": "on the other computer",
   "placeOther": "The other computer",

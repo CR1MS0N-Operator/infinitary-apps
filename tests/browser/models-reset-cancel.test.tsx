@@ -78,6 +78,7 @@ function answerIntelligence(bridge: ReturnType<typeof fakeBridge>) {
   bridge.answer("inf:models:slots", slots);
   bridge.answer("inf:models:slots:reset", slots);
   bridge.answer("inf:settings:firstmate-model:get", null);
+  bridge.answer("inf:settings:role-model:get", { review: null, plan: null });
 }
 
 test("Cancel backs out of Reset to starting levels without resetting, by pointer and by keys", async () => {

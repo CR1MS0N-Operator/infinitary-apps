@@ -181,14 +181,15 @@ describe("the served sequences at the session boundary (contract v4.6)", () => {
 });
 
 describe("the Pi seat's production contract", () => {
-  it("INF-447: compacts at 300k or earlier and rebudgets at every prompt boundary", async () => {
+  it("INF-447: compacts at 100k or earlier with 12k keepRecentTokens and rebudgets at every prompt boundary", async () => {
     const session = await openSeat(spec);
-    for (const window of [1_000_000, 200_000, 128_000, 1_000_000]) {
+    for (const window of [1_000_000, 200_000, 128_000, 64_000, 1_000_000]) {
       piMocks.agentSession.model.contextWindow = window;
       await session.prompt("hello");
       const override = piMocks.agentSession.settingsManager.applyOverrides.mock.calls.at(-1)?.[0];
       const settings = { ...DEFAULT_COMPACTION_SETTINGS, ...override?.compaction };
-      const trigger = Math.min(300_000, window - DEFAULT_COMPACTION_SETTINGS.reserveTokens);
+      const trigger = Math.min(100_000, window - DEFAULT_COMPACTION_SETTINGS.reserveTokens);
+      expect(settings.keepRecentTokens).toBe(12_000);
       expect(shouldCompact(trigger, window, settings)).toBe(false);
       expect(shouldCompact(trigger + 1, window, settings)).toBe(true);
     }

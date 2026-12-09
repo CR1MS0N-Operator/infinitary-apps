@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "open-change-names-read-only-sign-in",
+      "kind": "fix",
+      "area": "projects",
+      "title": "A pull request GitHub will not open says why",
+      "body": "When your GitHub sign-in may only read the repository, opening a pull request now says so and asks you for write access. Before, GitHub's answer that the repository was not found was passed on as a missing branch, so you were told to push a branch that was already pushed. A sign-in that may write still gets GitHub's answer as it was.",
+      "noPicture": "No screen changes: the words a refused pull request open answers with change.",
+      "noDocsSite": "No docs site page describes what the app answers when a host refuses to open a pull request, and nothing about setting up a project changes.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

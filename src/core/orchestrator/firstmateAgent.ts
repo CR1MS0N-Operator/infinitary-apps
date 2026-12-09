@@ -7,6 +7,7 @@ import type { ActionName } from "@shared/actions";
 import type { AttachmentRef } from "@shared/attachments";
 import type { TurnTrigger } from "@shared/diagnostics";
 import { AUTOMATIC_EMOTE_WORDS, type HostReplyEmote } from "@shared/emotes";
+import { firstmateLane, LEAD_FIRSTMATE } from "@shared/fleet";
 import type { LastTurnReply } from "@shared/lastTurn";
 import { ridingAndMore } from "@shared/pictureSets";
 import { plainProblem } from "@shared/plainProblem";
@@ -25,7 +26,7 @@ import type { KnowledgeOrigin } from "../knowledge/origin";
 import type { MessageFile } from "../overflow";
 import { FIRSTMATE_CONTRACT_VERSION, firstmatePromptSha } from "../pi/piResources";
 import type { ModelSession } from "../session/session";
-import { FIRSTMATE_RECIPIENT, INBOX_ATTEMPT_MAX } from "../storage/inboxStore";
+import { INBOX_ATTEMPT_MAX } from "../storage/inboxStore";
 import type { DeliveryNote } from "./answerDelivery";
 import { AnswerDeliveryCheck, cardLookups } from "./answerDeliveryCheck";
 import { AskCapture } from "./askCapture";
@@ -90,7 +91,7 @@ export { CAPTAIN_TURN_REF } from "./wakes";
  * system.
  */
 
-type TurnPayload =
+export type TurnPayload =
   | string
   | {
       text?: string;
@@ -128,6 +129,20 @@ type TurnPayload =
     };
 
 export class FirstmateAgent {
+  /**
+   * This seat's durable inbox lane: the lead keeps `firstmate`, the lane a
+   * fleet saved before it could branch, and a branch adds its number, so two
+   * seats never drain one lane (`docs/first-mate-fleet.md`, "One lane for each seat").
+   */
+  get recipient(): string {
+    return firstmateLane(this.seatId);
+  }
+
+  /** The seat's number, which names its lane, its folders and its saved pointers. */
+  get seatId(): string {
+    return this.options.seat?.id ?? LEAD_FIRSTMATE;
+  }
+
   private running = false;
   /**
    * The app is quitting: a turn that settles now is the next boot's to
@@ -296,6 +311,7 @@ export class FirstmateAgent {
     this.delivery = new AnswerDeliveryCheck({
       tasks: options.tasks,
       inbox: options.inbox,
+      recipient: () => this.recipient,
       now: () => this.now(),
       raiseNotice: (card) => options.supervisor.cards.hostCards.raiseHostCard(card),
       withdrawNotice: (id, why) => options.supervisor.cards.hostCards.withdrawHostCard(id, why),
@@ -324,6 +340,7 @@ export class FirstmateAgent {
     this.lane = new FirstmateLane({
       options,
       now: this.now,
+      recipient: () => this.recipient,
       disposed: () => this.disposed,
       running: () => this.running,
       turn: this.turn,
@@ -356,38 +373,39 @@ export class FirstmateAgent {
       },
     });
     this.takeBacks.ended(stranded);
-    options.supervisor.setFirstmateHooks({
-      notifyOp: (wake, origin, ref) => this.notifyOp(wake, origin, ref),
-      // Mid-turn, the turn's own end reads every message (`endTurn`).
-      asksMoved: () => {
-        if (!this.running) this.delivery.sweep();
-      },
-      cardPlaced: () => this.delivery.withdrawNotices(),
-      firstmateCannotAnswer: () => this.cannotAnswerNow(),
-      notifyCaptainChoice: (wake, ref) => this.notifyCaptainChoice(wake, ref),
-      premiumCanServe: () => premiumCanServe(this.options),
-      askAgain: (askId) => this.askAgain(askId),
-      retryConverse: () => {
-        this.seat.runawayRefused = false;
-        this.seat.runawayStreak = 0;
-        this.seat.reopenForRetry();
-        // The failed turn's words wait on the lane: Retry makes them due now.
-        this.options.inbox.endOutage(FIRSTMATE_RECIPIENT);
-        void this.drainInbox();
-      },
-      converseAboutCard: (
-        cardId,
-        text,
-        images,
-        messageFiles,
-        receipt,
-        line,
-        projectFilter,
-        kept,
-        captainPlace,
-      ) => {
-        void this.converse(
-          {
+    options.supervisor.setFirstmateHooks(
+      {
+        notifyOp: (wake, origin, ref) => this.notifyOp(wake, origin, ref),
+        // Mid-turn, the turn's own end reads every message (`endTurn`).
+        asksMoved: () => {
+          if (!this.running) this.delivery.sweep();
+        },
+        cardPlaced: () => this.delivery.withdrawNotices(),
+        firstmateCannotAnswer: () => this.cannotAnswerNow(),
+        notifyCaptainChoice: (wake, ref) => this.notifyCaptainChoice(wake, ref),
+        premiumCanServe: () => premiumCanServe(this.options),
+        askAgain: (askId) => this.askAgain(askId),
+        retryConverse: () => {
+          this.seat.runawayRefused = false;
+          this.seat.runawayStreak = 0;
+          this.seat.reopenForRetry();
+          // The failed turn's words wait on the lane: Retry makes them due now.
+          this.options.inbox.endOutage(this.recipient);
+          void this.drainInbox();
+        },
+        converseAboutCard: (
+          cardId,
+          text,
+          images,
+          messageFiles,
+          receipt,
+          line,
+          projectFilter,
+          kept,
+          captainPlace,
+          cardProjectId,
+        ) => {
+          const turn: TurnPayload = {
             text,
             receipt,
             images,
@@ -397,21 +415,26 @@ export class FirstmateAgent {
             ...(line !== undefined ? { aboutLine: line } : {}),
             projectFilter,
             ...(captainPlace ? { captainPlace } : {}),
-          },
-          kept,
-        );
+          };
+          // A reply under a card is handed to the seat that owns it before this
+          // one serves it (`docs/first-mate-fleet.md`, "Messages follow their project").
+          if (this.options.routeCardReply?.(this.recipient, turn, kept, cardProjectId)) return;
+          void this.converse(turn, kept);
+        },
+        moveFlagship: (target) => {
+          void this.seat.moveFlagship(target);
+        },
+        declineMoveBack: () => this.seat.declineMoveBack(),
+        tryAgain: (arg) => this.seat.tryAgain(arg),
+        keepGoingOnCredits: (accountId) => this.seat.keepGoingOnCredits(accountId),
+        redeemSavedReset: (accountKey) => this.options.redeemSavedReset?.(accountKey) ?? "sign-in",
+        turnOnSavedResets: (accountKey) =>
+          this.options.turnOnSavedResets?.(accountKey) ?? "sign-in",
+        checkQuiet: (now) => this.checkQuiet(now),
+        pokeInbox: () => this.pokeInbox(),
       },
-      moveFlagship: (target) => {
-        void this.seat.moveFlagship(target);
-      },
-      declineMoveBack: () => this.seat.declineMoveBack(),
-      tryAgain: (arg) => this.seat.tryAgain(arg),
-      keepGoingOnCredits: (accountId) => this.seat.keepGoingOnCredits(accountId),
-      redeemSavedReset: (accountKey) => this.options.redeemSavedReset?.(accountKey) ?? "sign-in",
-      turnOnSavedResets: (accountKey) => this.options.turnOnSavedResets?.(accountKey) ?? "sign-in",
-      checkQuiet: (now) => this.checkQuiet(now),
-      pokeInbox: () => this.pokeInbox(),
-    });
+      this.seatId,
+    );
   }
 
   takeBack(askId: string): TakeBackResult {
@@ -604,7 +627,7 @@ export class FirstmateAgent {
     // alone (drainInbox), never carried on a captain turn.
     const served = this.pictures.serve(
       this.options.inbox
-        .pending(FIRSTMATE_RECIPIENT, this.now(), { limit: 20 })
+        .pending(this.recipient, this.now(), { limit: 20 })
         .filter(
           (row) =>
             row.facts?.kind !== "answer-missing" && this.delivery.waitingOn(row).length === 0,
@@ -645,7 +668,7 @@ export class FirstmateAgent {
     this.events.limitCut = undefined;
     // Always a new row: a second cut soon after the first is a fact of its own.
     this.options.inbox.enqueue(
-      FIRSTMATE_RECIPIENT,
+      this.recipient,
       { facts: { kind: "turn-resumed", stopped: "time-limit", limit } },
       undefined,
       "agent",
@@ -709,7 +732,7 @@ export class FirstmateAgent {
   }: AcceptedSteer): number {
     const through = askId ? this.options.tasks.capture.getAsk(askId)?.through : undefined;
     return this.options.inbox.enqueue(
-      FIRSTMATE_RECIPIENT,
+      this.recipient,
       captainTurn(words, false, attachments, askId, through, tagSuggestion, place),
       captainTurnRef(aboutCardId),
       "captain",
@@ -800,7 +823,9 @@ export class FirstmateAgent {
    * was queued.
    */
   notifyOp(wake: TypedWake, origin: ServedWakeOrigin, ref?: string): number | null {
-    const id = this.options.inbox.enqueueWake(FIRSTMATE_RECIPIENT, wake, origin, ref);
+    const routed = this.route(wake, ref, { captain: false, origin });
+    if (routed !== undefined) return routed;
+    const id = this.options.inbox.enqueueWake(this.recipient, wake, origin, ref);
     if (id === null) return null;
     void this.drainInbox();
     return id;
@@ -812,14 +837,28 @@ export class FirstmateAgent {
    */
   private cannotAnswerNow(): string | undefined {
     if (this.seat.paused) return "your first mate is paused";
-    if (this.options.inbox.outage(FIRSTMATE_RECIPIENT).failures > 0)
+    if (this.options.inbox.outage(this.recipient).failures > 0)
       return "your first mate is waiting out a provider outage";
     return undefined;
   }
 
-  private notifyCaptainChoice(wake: TypedWake, ref?: string): void {
-    this.options.inbox.enqueue(FIRSTMATE_RECIPIENT, wake, ref, "captain");
+  notifyCaptainChoice(wake: TypedWake, ref?: string): void {
+    if (this.route(wake, ref, { captain: true }) !== undefined) return;
+    this.options.inbox.enqueue(this.recipient, wake, ref, "captain");
     void this.drainInbox();
+  }
+
+  /**
+   * A fleet that branched hands a message to the seat that owns its task, so a
+   * card's answer or the app's own notice about a branch's project reaches that
+   * branch. Absent, or when this seat owns it, the message stays local.
+   */
+  private route(
+    wake: TypedWake,
+    ref: string | undefined,
+    via: { captain: true } | { captain: false; origin: ServedWakeOrigin },
+  ): number | null | undefined {
+    return this.options.routeFirstmate?.({ wake, ref, from: this.recipient, ...via });
   }
 
   /** A delivery-attempt poke (boot, the supervisor's shared tick). */
@@ -832,7 +871,7 @@ export class FirstmateAgent {
   async reset(): Promise<void> {
     this.lane.clearCoalesceTimer();
     await this.seat.forget();
-    this.options.inbox.deleteFor(FIRSTMATE_RECIPIENT);
+    this.options.inbox.deleteFor(this.recipient);
     this.delivery.lanePurged();
   }
 
@@ -840,6 +879,7 @@ export class FirstmateAgent {
   dispose(): Promise<void> {
     this.disposed = true;
     this.lane.clearCoalesceTimer();
+    this.options.supervisor.dropFirstmateHooks(this.seatId);
     return this.seat.dispose();
   }
 
@@ -1205,7 +1245,7 @@ export class FirstmateAgent {
       this.options.inbox.ack(began);
     }
     // The provider answered: whatever was backing off on this lane is due now.
-    if (!failed) this.options.inbox.endOutage(FIRSTMATE_RECIPIENT);
+    if (!failed) this.options.inbox.endOutage(this.recipient);
     // The captain's live words ride no row until here.
     const live = this.turn.liveCaptain;
     this.turn.liveCaptain = undefined;
@@ -1278,6 +1318,7 @@ export class FirstmateAgent {
     }
     const trigger: TurnTrigger = this.turn.origin === "captain-turn" ? "captain" : "operation";
     this.recordDigest(trigger, failed);
+    this.seat.noteTurnEnded(this.now());
     const recoverContext = end.failure?.recoverContext ?? false;
     if (!failed) this.contextRecoveryAttempted = false;
     if (recoverContext) {
@@ -1285,19 +1326,19 @@ export class FirstmateAgent {
       // Keep the old transcript and the failed decision; only forget this backend's
       // resume pointer. The normal durable lane owns redelivery, including steers.
       const backend = session.resume()?.backend;
-      if (backend === "claude") this.options.settings.setFirstmateClaudeSession(null);
+      if (backend === "claude") this.options.settings.setFirstmateClaudeSession(null, this.seatId);
       else if (backend === "antigravity") {
-        this.options.settings.setFirstmateAntigravitySession(null);
-      } else this.options.settings.setFirstmateSessionFile(null);
-      const recent = digestFor(this.options.settings.getFirstmateSeatDigest(), "");
+        this.options.settings.setFirstmateAntigravitySession(null, this.seatId);
+      } else this.options.settings.setFirstmateSessionFile(null, this.seatId);
+      const recent = digestFor(this.options.settings.getFirstmateSeatDigest(this.seatId), "");
       this.options.inbox.enqueue(
-        FIRSTMATE_RECIPIENT,
+        this.recipient,
         `[fm-op] The previous conversation reached the model's context limit. A fresh conversation starts with this bounded recent-turn digest. Check the task records before repeating any action.\n${JSON.stringify(recent)}`,
         "context-recovery",
         "agent",
       );
       // The changed conversation, like Retry, makes the kept words due now.
-      this.options.inbox.endOutage(FIRSTMATE_RECIPIENT);
+      this.options.inbox.endOutage(this.recipient);
       this.options.broadcastEvent({
         type: "firstmate_note",
         text: "Your first mate reached the conversation limit and is continuing with recent context in a new conversation.",
@@ -1417,6 +1458,7 @@ export class FirstmateAgent {
     if (!seat) return;
     keepDigest(
       this.options.settings,
+      this.seatId,
       digestEntry({
         seat: seat.identity,
         at: this.now(),

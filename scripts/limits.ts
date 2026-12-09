@@ -489,6 +489,13 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
     FIRSTMATE_MAX_MODEL_TURNS: physical("the turn ends saying it stopped after 40 model requests"),
     CLASSIFIER_MAX_OUTPUT_TOKENS: physical("a cut-short answer is still read for its option word"),
   },
+  // The captain's crew_max_model_turns selection on INA2-48's approved card, recorded in
+  // docs/firstmate-runaway-hardening.md (docs/agents-reach.md: a product rule the captain chose and a document records).
+  "src/core/orchestrator/crewSession.ts": {
+    CREWMATE_MAX_MODEL_TURNS: record(
+      "the turn ends saying it stopped after 100 model requests, and the task takes a new turn",
+    ),
+  },
   // INF-6664's approved plan set 12 rows; the captain's review choice puts rows marked new first, then oldest first.
   "src/core/orchestrator/standingWork.ts": {
     STANDING_ROW_CAP: {
@@ -529,6 +536,11 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
   },
   "src/core/personal/sequencesSkill.ts": {
     SEQUENCES_MAX_BYTES: physical("the built-in text serves; a feed line says the file is over 16 KB"),
+  },
+  "src/core/pi/bashTool.ts": {
+    MAX_BACKGROUND_JOBS_PER_TURN: record(
+      "refused once a turn reaches the cap, telling the model to end its turn for background job exit wakes or use report(check_back); resets on the next turn",
+    ),
   },
   "src/core/pi/cardBodyFile.ts": {
     MAX_CARD_BODY_LENGTH: physical("refused in words naming 64KB; emit a smaller card"),
@@ -663,6 +675,13 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
       way: "the lane stops replaying its turn and the first mate is told once: a steer, a fresh conversation or another model goes on",
     },
   },
+  // Both ends of one model's hold on the wait its Retry-After asks for
+  // (docs/quota.md, "A hold on a rate-limited model"): the plan card's picks,
+  // so a refusal always waits at least a moment and never past ten minutes.
+  "src/core/pi/slowDownHolds.ts": {
+    SLOW_DOWN_MIN_MS: outside("the provider's own Retry-After is read; a refusal that names none waits this floor, and its task goes on by itself when the wait ends"),
+    SLOW_DOWN_MAX_MS: outside("a wait past this is the model leaving the routing pool for its length, so the pin passes over it and the ladder falls to the next level"),
+  },
   "src/core/storage/scheduleStore.ts": {
     RUN_RETENTION_CAP: physical("the oldest settled runs are deleted for good"),
   },
@@ -796,6 +815,11 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
   "src/shared/cardNotes.ts": {
     NOTE_LINE_POINTS_MAX: physical("a longer line is thinned evenly as it is drawn; its start and end are kept"),
     NOTE_PLACE_LINES_MAX: physical("refused as an invalid note; the window writes one line to a note"),
+  },
+  "src/shared/modelSlots.ts": {
+    MODEL_CAP_MIN: record(
+      "a cap below one would start nothing, which taking the model out of every level already does; refused in words, and the model stays uncapped until a cap of one or more is saved",
+    ),
   },
   "src/shared/cards.ts": {
     CARD_CHANGE_MARKS_MAX: physical("past it new parts are counted in the line, not drawn as bars"),

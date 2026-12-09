@@ -2,6 +2,11 @@
   "modelChoiceReviewAway": "The review went to a provider other than the builder's, passing over {model}, which had more allowance to spare.",
   "modelChoiceReviewKept": "{model}, the other provider's model at this level, had {floor}% or less left, so the review stayed on the builder's provider.",
   "modelChoiceReviewKeptCredits": "{model}, the other provider's model at this level, had used up its allowance and would have spent credits, so the review stayed on the builder's provider.",
+  "modelReasonPinMoved": "the task moved off its provider",
+  "modelReasonPinProject": "this task's project may not use it",
+  "modelReasonPinUnserved": "no sign-in serves it",
+  "modelReasonPlanPinPassed": "The plan model you pinned could not take it: {why}",
   "modelReasonReviewKept": "Reviewing {task} on the builder's provider",
-  "modelReasonReviewKeptUnnamed": "Reviewing on the builder's provider"
+  "modelReasonReviewKeptUnnamed": "Reviewing on the builder's provider",
+  "modelReasonReviewPinPassed": "The review model you pinned could not take it: {why}"
 }

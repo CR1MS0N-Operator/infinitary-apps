@@ -8,6 +8,7 @@ import {
 } from "../../../tests/helpers/placedContractWorld";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import {
+  CONTRACT_TOOL,
   type ContractWorld,
   describeSessionContract,
 } from "../../../tests/helpers/sessionContract";
@@ -82,15 +83,28 @@ describeSessionContract({
         turns[asked] =
           reply === "hang"
             ? [{ wait: "cancel" }]
-            : typeof reply === "object" && "text" in reply
-              ? [{ say: reply.text }]
-              : typeof reply === "object" && "tool" in reply
-                ? [{ tool: { name: reply.tool, args: reply.args ?? {} } }, { say: reply.answer }]
-                : typeof reply === "object" && "refuse" in reply && reply.refuse === 401
-                  ? [{ signedOut: true }]
-                  : (() => {
-                      throw new Error("This reply is not part of Antigravity’s rolling contract.");
-                    })();
+            : reply === "loop"
+              ? [
+                  // The crewmate contract's Antigravity leg caps this session at 2 (sessionContract):
+                  // each tool call is a real round trip, so a longer loop cannot fit a timeout.
+                  // This harness reports context, so a request is counted only when words open it
+                  // after a tool's answer; the second pair crosses the cap.
+                  { tool: { name: CONTRACT_TOOL, args: {} } },
+                  { say: "And again." },
+                  { tool: { name: CONTRACT_TOOL, args: {} } },
+                  { say: "And again." },
+                ]
+              : typeof reply === "object" && "text" in reply
+                ? [{ say: reply.text }]
+                : typeof reply === "object" && "tool" in reply
+                  ? [{ tool: { name: reply.tool, args: reply.args ?? {} } }, { say: reply.answer }]
+                  : typeof reply === "object" && "refuse" in reply && reply.refuse === 401
+                    ? [{ signedOut: true }]
+                    : (() => {
+                        throw new Error(
+                          "This reply is not part of Antigravity’s rolling contract.",
+                        );
+                      })();
         configure();
       },
       async reached() {

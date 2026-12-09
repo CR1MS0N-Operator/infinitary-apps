@@ -28,6 +28,8 @@
   "crewmateFailed": "Его ход завершился ошибкой:",
   "crewmateField": "Сообщение члену экипажа",
   "crewmateFirstmate": "Старпом",
+  "crewmateFirstmateBranched": "Ещё один старпом теперь отвечает за {projects}.",
+  "crewmateFirstmateRetired": "Один старпом завершил работу: все его проекты закрыты, поэтому главный старпом снова занимается всем.",
   "crewmateFold": "свернуть",
   "crewmateIdle": "Свободен",
   "crewmateInterruptHint": "— прервать",

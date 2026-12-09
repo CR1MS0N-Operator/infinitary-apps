@@ -13,6 +13,7 @@ import {
   RECORD_KNOWLEDGE_TOOL,
 } from "../knowledge/knowledgeTools";
 import { createAppTools } from "../pi/appTools";
+import { createBranchFirstmateTool } from "../pi/branchFirstmateTool";
 import { lintFirstmateCard, steerNotAnswerRefusal } from "../pi/cardLint";
 import {
   createCloseCardTool,
@@ -655,6 +656,19 @@ export function buildFirstmateTools(host: FirstmateToolHost, answerWhole?: numbe
         input,
       ),
     ),
+    // The fleet's branch (INA2-86): the first mate opens the next seat when
+    // it judges the work has outgrown this one (docs/first-mate-fleet.md).
+    ...(host.options.branchFirstmate
+      ? [
+          createBranchFirstmateTool((keys) => {
+            const opened = host.options.branchFirstmate?.(keys) ?? "";
+            void opened;
+            host.turn.delivered = true;
+            host.noteDelivery({ outcome: "action", kind: "work", tool: "branch_first_mate" });
+            return opened;
+          }),
+        ]
+      : []),
     // Design B: the durable outcome store's query side - what the fleet
     // did while the captain was not looking, on demand, never as a turn.
     ...(host.options.supervisionLog ? [createSupervisionLogTool(host.options.supervisionLog)] : []),

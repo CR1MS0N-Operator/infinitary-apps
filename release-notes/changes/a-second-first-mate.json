@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "a-second-first-mate",
+      "kind": "improvement",
+      "area": "firstmate",
+      "title": "A second first mate takes its own projects when the work grows",
+      "body": "When one first mate is juggling a lot of crew across projects that split cleanly, it opens another first mate and hands it whole projects. Each one answers for its own projects: their crew's reports, their cards and what you say about them reach the one that owns them. A first mate whose projects have all closed steps aside and the first one takes them back.",
+      "noPicture": "No screen is added: a branch answers in the same conversation box, and a second first mate shows one line in the feed.",
+      "noDocsSite": "The site's first-mate page describes the conversation you have, which this change only routes behind; the page about meeting several first mates comes with the surface that shows them.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

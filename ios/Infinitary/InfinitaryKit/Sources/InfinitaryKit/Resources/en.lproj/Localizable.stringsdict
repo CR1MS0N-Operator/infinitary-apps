@@ -2035,6 +2035,22 @@
       <string>%1$ld working</string>
     </dict>
   </dict>
+  <key>placeModelFullWait</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>Waiting: %2$@ is already running %1$ld crewmate turn, the most it may run at once, and a running turn is never paused to make room. Existing work stays where it started.</string>
+      <key>other</key>
+      <string>Waiting: %2$@ is already running %1$ld crewmate turns, the most it may run at once, and a running turn is never paused to make room. Existing work stays where it started.</string>
+    </dict>
+  </dict>
   <key>projectSummaryIdle</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>

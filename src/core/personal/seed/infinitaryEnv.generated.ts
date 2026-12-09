@@ -1055,7 +1055,8 @@ declare module "@infinitary/contracts" {
     | "v_routing_v1"
     | "v_placements_v1"
     | "v_projects_v1"
-    | "v_repos_v1";
+    | "v_repos_v1"
+    | "v_sessions_v1";
 
   /** A value bound to a \`?\` in the query, in order. */
   export type SqlParam = string | number | null;
@@ -1475,6 +1476,7 @@ declare module "@infinitary/contracts" {
     | "card-size"
     | "copy-stop"
     | "cost-limit"
+    | "crew-cap"
     | "crew-grouping"
     | "crew-model-names"
     | "crew-reasoning"

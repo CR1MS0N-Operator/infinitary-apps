@@ -117,7 +117,7 @@ export type FirstmateHooks = {
    * operation) - the consuming turn is classified by it, never by the text -
    * and the optional ref names the task the wake is about.
    */
-  notifyOp: (wake: TypedWake, origin: ServedWakeOrigin, ref?: string) => number | null | void;
+  notifyOp: (wake: TypedWake, origin: ServedWakeOrigin, ref?: string) => number | null | undefined;
   /**
    * Why the Firstmate cannot answer a Start right now, from typed facts: its
    * seat is paused, or its lane is waiting out a provider outage. Absent, or
@@ -150,6 +150,8 @@ export type FirstmateHooks = {
     kept?: AttachmentRef[],
     /** Where the captain wrote from (docs/devices.md, "Where the captain is"); absent with one computer. */
     captainPlace?: import("../devices/captainPlaces").CaptainInputPlace,
+    /** The project of the card's own task, which routes the reply where the filter names none. */
+    cardProjectId?: string,
   ) => void;
   /**
    * Rebind Firstmate to another provider (the rung-2 ladder move), or to
@@ -445,6 +447,12 @@ export type CrewSupervisorOptions = {
    * (`AccountVault.noteCutOff`): the fact every reader of serveability sees.
    */
   noteCutOff?: (accountId: string, cutOff: CutOff) => void;
+  /**
+   * A turn answered on one model of the account (`AccountVault.slowDownHolds`'s
+   * `served`): the provider serves that model again, so a slow-down held on
+   * it is over before its wait ends.
+   */
+  modelServed?: (accountId: string, model: string) => void;
   /**
    * Whether each account serves, and the cut-off standing on it (the
    * cut-off contract): a lane is held while a cut-off stands on its
@@ -873,6 +881,11 @@ export type CrewSupervisorOptions = {
   prefillCard?: (cardId: string, lifecycle: string | undefined, answers: CardAnswer[]) => void;
   presentationChanged?: () => void;
   crewSpeed?: (model: { provider: string; id: string }) => import("@shared/crewSpeed").CrewSpeed;
+  /**
+   * How many crewmate turns one offering may run at once (`ModelSlots.cap`);
+   * absent means uncapped, as an install with no cap reads it.
+   */
+  modelCap?: (model: { provider: string; id: string }) => number | undefined;
   /** A model by the name Settings → Models gives it (`ModelSlots.nameOf`); its id when absent. */
   modelName?: (model: { provider: string; id: string }) => string;
   /** One card's thread, whole, after any message lands on it (phase 1). */

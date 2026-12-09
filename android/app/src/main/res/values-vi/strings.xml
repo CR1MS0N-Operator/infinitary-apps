@@ -1094,6 +1094,7 @@
     <string name="cardThreadSettingsNote">Được gửi cho tác giả làm ngữ cảnh. Một phản hồi không bao giờ tự động duyệt việc xây dựng.</string>
     <string name="cardThreadSettingsSent">Cài đặt đã gửi kèm phản hồi của bạn lúc %1$s</string>
     <string name="cardThreadWaitModelCredits">Đã lưu, chưa gửi: mô hình của tác vụ này cần mức dùng thêm trong gói %1$s của bạn, và phần đó đã dùng hết. Tin nhắn sẽ tự gửi tới %2$s khi mức dùng thêm còn chỗ hoặc gói đặt lại.</string>
+    <string name="cardThreadWaitModelSlowDown">Đã lưu, chưa gửi: %2$s đang giới hạn yêu cầu tới %1$s, nên tác vụ này chờ một lát. Tác vụ sẽ tự đến %3$s khi hết chờ.</string>
     <string name="cardThreadWaitReworkAuthor">Đã trả lời. %1$s vẫn đang cập nhật thẻ này cho phiên bản mới, và thẻ sẽ quay lại với bạn khi xong.</string>
     <string name="cardThreadWaitReworkChecks">Đã trả lời. Các kiểm tra đang chạy trên phiên bản mới, và thẻ này sẽ quay lại với bạn khi chúng hoàn tất.</string>
     <string name="cardThreadWhoCaptain">bạn</string>
@@ -1423,6 +1424,8 @@
     <string name="crewmateFailed">Lượt của nó không thành công:</string>
     <string name="crewmateField">Tin nhắn cho thủy thủ</string>
     <string name="crewmateFirstmate">Thuyền phó</string>
+    <string name="crewmateFirstmateBranched">Một thuyền phó khác giờ phụ trách %1$s.</string>
+    <string name="crewmateFirstmateRetired">Một thuyền phó đã nghỉ: mọi dự án của nó đều đã đóng, nên thuyền phó chính phụ trách lại mọi việc.</string>
     <string name="crewmateFold">thu gọn</string>
     <string name="crewmateIdle">Đang nghỉ</string>
     <string name="crewmateInterruptHint">để ngắt</string>
@@ -1859,9 +1862,11 @@
     <string name="feedFirstMateProblem">Thuyền phó · sự cố: %1$s</string>
     <string name="feedFirstMateSaid">Thuyền phó: %1$s</string>
     <string name="feedFirstMateSet">Thuyền phó · %1$s</string>
+    <string name="feedFirstmateFreshConversation">Thuyền phó đã bắt đầu cuộc trò chuyện mới với ngữ cảnh gần đây.</string>
     <string name="feedFirstmateStepFiled">Đã chuyển cho thuyền phó của bạn khi %1$s được gộp, đúng như thẻ gộp đã liệt kê</string>
     <string name="feedFirstmateStepFiledWhy">Đã chuyển cho thuyền phó của bạn khi %1$s được gộp, đúng như thẻ gộp đã liệt kê: %2$s</string>
     <string name="feedHandedToFirstmate">Đã giao cho thuyền phó của bạn để tự thực hiện bằng các công cụ của mình</string>
+    <string name="feedIntervalReviewStarted">Ứng dụng đã bắt đầu một đợt rà soát định kỳ của phiên bản %1$s</string>
     <string name="feedMerged">Đã gộp</string>
     <string name="feedMergesOnItsOwn">tự động gộp</string>
     <string name="feedModelCreditsRanOut">mô hình này cần mức dùng thêm nhưng đã dùng hết – tác vụ sẽ tiếp tục khi mức dùng thêm còn chỗ hoặc gói đặt lại</string>
@@ -2527,8 +2532,13 @@
     <string name="modelChoiceReviewAway">Lượt rà soát được chuyển sang một nhà cung cấp khác với nhà cung cấp của người xây dựng, bỏ qua %1$s dù mô hình đó còn nhiều hạn mức hơn.</string>
     <string name="modelChoiceReviewKept">%2$s, mô hình ở mức này của nhà cung cấp kia, chỉ còn %1$s%% hoặc ít hơn, nên lượt rà soát vẫn ở lại nhà cung cấp của người xây dựng.</string>
     <string name="modelChoiceReviewKeptCredits">%1$s, mô hình ở mức này của nhà cung cấp kia, đã dùng hết hạn mức và sẽ phải dùng đến tín dụng, nên lượt rà soát vẫn ở lại nhà cung cấp của người xây dựng.</string>
+    <string name="modelReasonPinMoved">tác vụ đã rời khỏi nhà cung cấp của nó</string>
+    <string name="modelReasonPinProject">dự án của tác vụ này có thể không cho phép dùng nó</string>
+    <string name="modelReasonPinUnserved">không có phiên đăng nhập nào cung cấp nó</string>
+    <string name="modelReasonPlanPinPassed">Mô hình lập kế hoạch bạn đã ghim không nhận được tác vụ này: %1$s</string>
     <string name="modelReasonReviewKept">Đang rà soát %1$s trên nhà cung cấp của người xây dựng</string>
     <string name="modelReasonReviewKeptUnnamed">Đang rà soát trên nhà cung cấp của người xây dựng</string>
+    <string name="modelReasonReviewPinPassed">Mô hình rà soát bạn đã ghim không nhận được tác vụ này: %1$s</string>
     <string name="noticeAskInProject">%1$s · %2$s</string>
     <string name="noticeReadyToMerge">Sẵn sàng gộp</string>
     <string name="noticeReply">Trả lời</string>
@@ -2723,6 +2733,7 @@
     <string name="panelChangeCardSize">Kích thước thẻ</string>
     <string name="panelChangeCopyStop">Ngừng giữ bản sao trên máy tính khác</string>
     <string name="panelChangeCostLimit">Khi nào tác vụ hỏi trước khi chi thêm</string>
+    <string name="panelChangeCrewCap">Bao nhiêu trợ thủ làm việc qua một mô hình</string>
     <string name="panelChangeCrewGrouping">Nhóm hoạt ảnh thủy thủ đoàn theo dự án</string>
     <string name="panelChangeCrewModelNames">Hiện tên mô hình của thủy thủ đoàn</string>
     <string name="panelChangeCrewReasoning">Mức suy luận của thủy thủ đoàn</string>
@@ -2821,6 +2832,7 @@
     <string name="panelMoveNotAsked">Chỉ thao tác nhấp hoặc nhấn phím của chính bạn trong bảng này mới di chuyển được tác vụ. Không có gì được ghi.</string>
     <string name="panelRailFolded">Các bảng thu gọn để chừa chỗ</string>
     <string name="panelRailMore">Thêm %1$s</string>
+    <string name="panelReadsSessions">các cuộc trò chuyện của mỗi tác vụ, và tác vụ mà mỗi phần thuộc về</string>
     <string name="panelReadsSettings">giao diện, nhạc nền và một vài cài đặt khác của bạn</string>
     <string name="panelRemoveBuilding">%2$s đang được %1$s xây dựng. Hãy gỡ bỏ sau khi lượt của tác vụ đó kết thúc.</string>
     <string name="panelRemoveBuildingCrew">%1$s đang được một thủy thủ xây dựng. Hãy gỡ bỏ sau khi lượt đó kết thúc.</string>
@@ -3670,6 +3682,9 @@
     <string name="phoneWorkspaceTabs">Thẻ mục</string>
     <string name="placeAs">dưới tên người dùng %1$s</string>
     <string name="placeHere">tại đây</string>
+    <plurals name="placeModelFullWait">
+        <item quantity="other">Đang chờ: %2$s đang chạy %1$s lượt trợ thủ, mức tối đa cùng lúc, và một lượt đang chạy không bao giờ bị tạm dừng để nhường chỗ. Việc đã có vẫn ở nơi nó bắt đầu.</item>
+    </plurals>
     <string name="placeOn">trên %1$s</string>
     <string name="placeOnOther">trên máy tính kia</string>
     <string name="placeOther">Máy tính kia</string>
@@ -5341,6 +5356,11 @@
     <string name="settingsLocalSeatSaveFailed">Không thể lưu cài đặt mô hình cục bộ. Hãy thử lại.</string>
     <string name="settingsMenuPaused">Đang tạm dừng</string>
     <string name="settingsModelsAutomaticChoice">Infinitary tự chọn mô hình cho từng tác vụ. Bạn có thể chỉ định một mô hình cho tác vụ, hoặc ghim các mô hình để thử trước.</string>
+    <string name="settingsModelsCapField">Số trợ thủ cùng lúc cho %1$s</string>
+    <string name="settingsModelsCapLabel">Số trợ thủ cùng lúc</string>
+    <string name="settingsModelsCapNote">Bao nhiêu trợ thủ có thể làm việc qua mô hình này cùng lúc. Việc nó không nhận được sẽ chờ, có báo như vậy, và bắt đầu khi một trợ thủ xong. Không có gì đang chạy bị dừng.</string>
+    <string name="settingsModelsCapSaveFailed">Không lưu được số trợ thủ làm việc qua mô hình này. Vui lòng thử lại.</string>
+    <string name="settingsModelsCapUncapped">Không giới hạn</string>
     <string name="settingsModelsDormantPins">Các mục ghim này đã tắt trước khi nâng cấp. Infinitary sẽ không thử chúng trừ khi bạn khôi phục. Để Infinitary tự chọn lại nơi chạy dự án, hãy chọn Tự động trong Dự án → Chạy trên.</string>
     <string name="settingsModelsHeading">Mô hình</string>
     <string name="settingsModelsNotInUse">không dùng</string>
@@ -5695,6 +5715,13 @@
     <string name="settingsReasoningSaveFailed">Không thể lưu mức suy luận. Lựa chọn trước đó của bạn vẫn được giữ. Hãy thử lại.</string>
     <string name="settingsReasoningSavedUnavailable">%1$s · đã lưu, không khả dụng</string>
     <string name="settingsReasoningUnavailable">Các lựa chọn suy luận không khả dụng</string>
+    <string name="settingsRoleModelPinFailed">Không thể ghim mô hình đó. Vui lòng thử lại.</string>
+    <string name="settingsRoleModelPinFailedPrefix">Không thể ghim mô hình đó:\u0020</string>
+    <string name="settingsRoleModelStranded">%1$s — không có đăng nhập nào ở đây cung cấp</string>
+    <string name="settingsRolePlanModel">Mô hình lập kế hoạch</string>
+    <string name="settingsRolePlanModelDescription">Mô hình lập kế hoạch cho tác vụ mà thuyền phó xếp vào loại kế hoạch. Tự động chọn giúp bạn.</string>
+    <string name="settingsRoleReviewModel">Mô hình rà soát</string>
+    <string name="settingsRoleReviewModelDescription">Mô hình rà soát công việc của bạn khi có một lần rà soát. Tự động chọn giúp bạn; một mô hình đã ghim mà không có đăng nhập nào ở đây cung cấp sẽ bị bỏ qua.</string>
     <string name="settingsRunbookArchitectureDescription">Lập bản đồ các thành phần, liên kết và máy trạng thái của dự án, rồi xem một thay đổi tác động tới đâu trên bản đồ đó. Thử nghiệm.</string>
     <string name="settingsRunbookArchitectureName">Kiến trúc nâng cao</string>
     <string name="settingsRunbookBatchesDescription">Gộp chung các thay đổi đã duyệt của bạn thành một pull request theo lô để các kiểm tra chỉ chạy một lần. Bật mục này để chọn dùng cho một dự án.</string>
@@ -6107,7 +6134,7 @@
     <string name="settingsSubscriptionsUseOnSelected">Dự án đã chọn</string>
     <string name="settingsSubscriptionsUseOnTagTitle">Chỉ dùng cho %1$s</string>
     <string name="settingsSummaryPointAutomatic">Tự động</string>
-    <string name="settingsSummaryPointDescriptionAutomatic">Thuyền phó và thủy thủ đoàn tóm tắt cuộc trò chuyện ở mốc %1$s token, hoặc sớm hơn khi mô hình tính phí cao hơn sau một ngưỡng thấp hơn.</string>
+    <string name="settingsSummaryPointDescriptionAutomatic">Thuyền phó tóm tắt cuộc trò chuyện ở mốc %1$s token và thủy thủ đoàn ở mốc %2$s token, hoặc sớm hơn khi mô hình tính phí cao hơn sau một ngưỡng thấp hơn.</string>
     <string name="settingsSummaryPointDescriptionModelLimit">Thuyền phó và thủy thủ đoàn chỉ tóm tắt cuộc trò chuyện khi gần chạm giới hạn của từng mô hình, có thể lên tới một triệu token.</string>
     <string name="settingsSummaryPointDescriptionTokens">Thuyền phó và thủy thủ đoàn tóm tắt cuộc trò chuyện ở mốc %1$s token, hoặc ở giới hạn của mô hình nếu nhỏ hơn.</string>
     <string name="settingsSummaryPointDescriptionUnread">Thuyền phó và thủy thủ đoàn tóm tắt các cuộc trò chuyện dài để tốn ít chi phí hơn và vừa với mô hình.</string>

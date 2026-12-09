@@ -2,6 +2,11 @@
   "modelChoiceReviewAway": "Lượt rà soát được chuyển sang một nhà cung cấp khác với nhà cung cấp của người xây dựng, bỏ qua {model} dù mô hình đó còn nhiều hạn mức hơn.",
   "modelChoiceReviewKept": "{model}, mô hình ở mức này của nhà cung cấp kia, chỉ còn {floor}% hoặc ít hơn, nên lượt rà soát vẫn ở lại nhà cung cấp của người xây dựng.",
   "modelChoiceReviewKeptCredits": "{model}, mô hình ở mức này của nhà cung cấp kia, đã dùng hết hạn mức và sẽ phải dùng đến tín dụng, nên lượt rà soát vẫn ở lại nhà cung cấp của người xây dựng.",
+  "modelReasonPinMoved": "tác vụ đã rời khỏi nhà cung cấp của nó",
+  "modelReasonPinProject": "dự án của tác vụ này có thể không cho phép dùng nó",
+  "modelReasonPinUnserved": "không có phiên đăng nhập nào cung cấp nó",
+  "modelReasonPlanPinPassed": "Mô hình lập kế hoạch bạn đã ghim không nhận được tác vụ này: {why}",
   "modelReasonReviewKept": "Đang rà soát {task} trên nhà cung cấp của người xây dựng",
-  "modelReasonReviewKeptUnnamed": "Đang rà soát trên nhà cung cấp của người xây dựng"
+  "modelReasonReviewKeptUnnamed": "Đang rà soát trên nhà cung cấp của người xây dựng",
+  "modelReasonReviewPinPassed": "Mô hình rà soát bạn đã ghim không nhận được tác vụ này: {why}"
 }

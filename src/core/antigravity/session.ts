@@ -1,5 +1,5 @@
+import { admissionRefusal } from "../session/roles";
 import {
-  admits,
   LOCAL_MACHINE_ID,
   type ModelSession,
   type SessionFactory,
@@ -35,13 +35,25 @@ export function createAntigravitySessionFactory(deps: AntigravitySessionDeps): S
       if (spec.machine !== LOCAL_MACHINE_ID) {
         throw new Error(`An Antigravity session cannot run on machine ${spec.machine}.`);
       }
-      if (!admits(ANTIGRAVITY_CONTROL_PROFILE, spec.needs)) {
-        throw new Error("An Antigravity session cannot steer the way this session needs.");
-      }
+      const refusal = admissionRefusal(ANTIGRAVITY_CONTROL_PROFILE, spec.needs);
+      if (refusal) throw new Error(`An Antigravity session ${refusal}.`);
       // The program's own tools cannot be fenced (`providerFencesReaders`), so
       // a reader's session is refused before the program starts.
       if (spec.fenced) throw new Error(ANTIGRAVITY_WORDS.noReader);
-      return AntigravitySession.open(spec, deps);
+      return AntigravitySession.open(spec, antigravitySeatDeps(spec, deps));
     },
   };
+}
+
+/**
+ * The folder one session runs the program in: the seat's own when its spec
+ * names one, so a fleet's branch keeps its program record apart from the
+ * lead's and one seat's purge cannot delete another's; the factory's, which
+ * is the lead's, otherwise.
+ */
+export function antigravitySeatDeps(
+  spec: SessionSpec,
+  deps: AntigravitySessionDeps,
+): AntigravitySessionDeps {
+  return spec.seatHome ? { ...deps, seatHome: spec.seatHome } : deps;
 }

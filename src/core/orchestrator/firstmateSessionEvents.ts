@@ -51,12 +51,20 @@ export class FirstmateSessionEvents {
   wokenBy: string | undefined;
   /** The running model request's words, for the emote marks in them. */
   private readonly marks = new EmoteMarkReader();
+  /** Whether the current request already reported its exact context size via `context_usage`. */
+  private sawContextUsage = false;
 
   constructor(private readonly host: FirstmateSessionEventsHost) {}
 
   onSessionEvent(event: SessionEvent): void {
     if (event.type === "context_compacted") {
+      this.host.seat.noteContextCompacted();
       this.afterFold(event.turn);
+      return;
+    }
+    if (event.type === "context_usage") {
+      this.sawContextUsage = true;
+      this.host.seat.noteContextTokens(event.tokens);
       return;
     }
     if (event.type === "input_read") {
@@ -84,9 +92,12 @@ export class FirstmateSessionEvents {
       for (const emote of this.marks.streamed(event.text)) this.host.emote(emote);
     // A session's owner-only events other than a turn's close say nothing
     // the agent reads yet, and are never broadcast.
+    if (event.type === "request_started") {
+      this.sawContextUsage = false;
+      return;
+    }
     if (
       event.type === "background_work_changed" ||
-      event.type === "request_started" ||
       event.type === "continuation_started" ||
       event.type === "continuation_ended" ||
       event.type === "model_served" ||
@@ -97,6 +108,7 @@ export class FirstmateSessionEvents {
     this.host.quiet.activity();
     this.host.decisions.noteSessionEvent(event);
     if (event.type === "turn_closed") {
+      this.sawContextUsage = false;
       for (const emote of this.marks.closed(event.text ?? "")) this.host.emote(emote);
       // A backend that sends no request_started still starts each answer over.
       this.marks.restart();
@@ -165,6 +177,18 @@ export class FirstmateSessionEvents {
       // `observed` is a request no accounting reader had a record for, kept for Observe.
       const usage = event.usage ?? event.observed;
       if (usage) {
+        if (
+          event.type === "turn_end" &&
+          !this.sawContextUsage &&
+          usage.request?.kind !== "summary" &&
+          usage.request?.kind !== "warm" &&
+          !(usage.request?.kind === "turn" && usage.request.dropped)
+        ) {
+          const latest = usage.requests?.at(-1) ?? usage;
+          const contextTokens =
+            (latest.input ?? 0) + (latest.cacheRead ?? 0) + (latest.cacheWrite ?? 0);
+          if (contextTokens > 0) this.host.seat.noteContextTokens(contextTokens);
+        }
         const model = this.host.seat.session?.modelRef();
         const wokenBy = wakeTakenBy(usage.request, this.wokenBy);
         if (wokenBy !== undefined) this.wokenBy = undefined;

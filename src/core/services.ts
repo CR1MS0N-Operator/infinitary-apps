@@ -54,11 +54,17 @@ import { ObserveService } from "./observe/observeService";
 import { CardDrafts } from "./orchestrator/cardDrafts";
 import type { CrewSupervisor } from "./orchestrator/crewSupervisor";
 import type { FirstmateAgent } from "./orchestrator/firstmateAgent";
+import { FirstmateFleet } from "./orchestrator/firstmateFleet";
 import { Flagship } from "./orchestrator/flagship";
+import { FleetSeats } from "./orchestrator/fleetSeats";
 import { startHomeAutomation } from "./orchestrator/homeAutomation";
 import { startHomeChangeDelivery } from "./orchestrator/homeChangeDelivery";
 import { startHomeCrew } from "./orchestrator/homeCrew";
-import { startHomeFirstmate } from "./orchestrator/homeFirstmate";
+import {
+  type FirstmateDeps,
+  startHomeFirstmate,
+  startSeatFirstmate,
+} from "./orchestrator/homeFirstmate";
 import { LocalOrchestratorService } from "./orchestrator/localOrchestrator";
 import { OfferAnswers } from "./orchestrator/offerAnswers";
 import { TICK_PERIOD_MS, Ticker, tickPeriodFor } from "./orchestrator/ticker";
@@ -1232,7 +1238,11 @@ export async function createServices(
     repos,
   });
   const tagging = startTaskTagger({ ...decisionUses, broadcastEvent });
-  const firstmate = startHomeFirstmate({
+  // The fleet's seats and ownership (INA2-86): one record file, written by
+  // FleetSeats alone, read here to open each seat over its own lane.
+  const fleetRecord = new FleetSeats(paths.firstmatesDir);
+  let fleet: FirstmateFleet | undefined;
+  const firstmateDeps: FirstmateDeps = {
     step,
     corrections,
     workDevices,
@@ -1290,7 +1300,37 @@ export async function createServices(
     panelMounts,
     projectSetups,
     projectChanges,
-  });
+    fleet: fleetRecord,
+    // A card's answer or the app's own notice follows the project's seat
+    // (docs/first-mate-fleet.md, "Messages follow their project").
+    routeFirstmate: (message) => fleet?.route(message),
+    // A reply typed under a card is served by the seat that owns the card's
+    // project.
+    routeCardReply: (from, turn, kept, projectId) =>
+      fleet?.answerOnCardReply(from, turn, kept, projectId) ?? false,
+    // The lead's own branch tool (docs/first-mate-fleet.md): it hands whole projects to
+    // the next seat, and the host holds the captain's maximum.
+    branchFirstmate: (keys) => {
+      // i18n-exempt: read by the first mate's model, never shown to a person
+      if (!fleet) return "The fleet is still starting. Nothing changed.";
+      const all = tasks.projects.list();
+      const ids = keys.flatMap((key) =>
+        all.filter((project) => project.key.toUpperCase() === key.toUpperCase()).map((p) => p.id),
+      );
+      const opened = fleet.open(ids);
+      if ("refused" in opened) return opened.refused;
+      // i18n-exempt: read by the first mate's model, never shown to a person
+      return `Opened the ${opened.seat} first mate, which now owns ${opened.owns.join(", ")}.`;
+    },
+  };
+  const firstmate = startHomeFirstmate(firstmateDeps);
+  fleet = new FirstmateFleet(fleetRecord, { inbox, tasks, broadcastEvent }, (seat) =>
+    startSeatFirstmate(firstmateDeps, seat),
+  );
+  fleet.boot(firstmate);
+  fleet.settle();
+  // A seat retires once every project it owns has closed, on the one clock.
+  ticker.register("firstmate-fleet", 60_000, () => fleet?.settle());
   firstmateForSeat = firstmate;
   notifyFirstmate = (wake, origin) => firstmate.notifyOp(wake, origin);
   homePersonal.attachFirstmate((wake) => {
@@ -1606,6 +1646,10 @@ export async function createServices(
       broadcastEvent({ type: "firstmate_note", ...saidLine(fact) }),
     ),
   });
+  const requireFleet = () => {
+    if (!fleet) throw new Error("The fleet is still starting.");
+    return fleet;
+  };
   startTimings.mark("firstmate-wiring");
   startTimings.finish();
   return {
@@ -1661,6 +1705,7 @@ export async function createServices(
     tasks,
     taskProtocol,
     firstmate,
+    fleet: requireFleet(),
     firstRun: firstLaunch.firstRun,
     localOrchestrator,
     observe,

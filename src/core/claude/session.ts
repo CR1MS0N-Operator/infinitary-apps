@@ -2,8 +2,8 @@ import { randomUUID } from "node:crypto";
 import { hostEnv, withTaskShell } from "../hostEnv";
 import { TICK_PERIOD_MS } from "../orchestrator/ticker";
 import type { SessionClock } from "../session/bounds";
+import { admissionRefusal } from "../session/roles";
 import {
-  admits,
   LOCAL_MACHINE_ID,
   type ModelSession,
   type SessionFactory,
@@ -236,9 +236,8 @@ export function createClaudeSessionFactory(deps: ClaudeSessionDeps): SessionFact
       if (binding.backend !== "claude") {
         throw new Error(`A Claude session cannot serve a ${binding.backend} binding.`);
       }
-      if (!admits(CLAUDE_CONTROL_PROFILE, spec.needs)) {
-        throw new Error("A Claude session cannot steer the way this session needs.");
-      }
+      const refusal = admissionRefusal(CLAUDE_CONTROL_PROFILE, spec.needs);
+      if (refusal) throw new Error(`A Claude session ${refusal}.`);
       if (spec.builtins === "coding" && spec.shape.turns !== "rolling") {
         throw new Error("A Claude session serves the coding built-ins on a rolling session only.");
       }

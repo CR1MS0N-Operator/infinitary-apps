@@ -33,7 +33,7 @@ import { HOME_GROUP } from "./accountArrival";
 import { clockOf, rowView } from "./accountRows";
 import { CostLimitRow } from "./CostLimitRow";
 import { ComputerAccountGroups } from "./DeviceSignIns";
-import { FIRSTMATE_SELECT_STYLE, FirstmateModelRow, SettingRow } from "./GeneralTab";
+import { FIRSTMATE_SELECT_STYLE, FirstmateModelRow, RoleModelRow, SettingRow } from "./GeneralTab";
 import { ModelsSection } from "./ModelsSection";
 import { checkModels, offersModelCheck, useModelChecks } from "./modelChecks";
 import { SummaryPointRow } from "./SummaryPointRow";
@@ -97,7 +97,12 @@ export function IntelligenceBoard({
         marginTop: SECTION_GAP,
       }}
     >
-      <div data-intelligence-block="firstmate-model">{firstmateModel}</div>
+      <div
+        data-intelligence-block="firstmate-model"
+        style={{ display: "flex", flexDirection: "column", gap: ROW_GAP }}
+      >
+        {firstmateModel}
+      </div>
       {models ? <div data-intelligence-block="models">{models}</div> : null}
       {additionalSettings ? (
         <div
@@ -755,24 +760,28 @@ export function SubscriptionsTab() {
         <CustomApiAccountsSection />
         <IntelligenceBoard
           firstmateModel={
-            <FirstmateModelRow
-              {...(seatProvider && firstmateChoices.length > 0
-                ? {
-                    account: {
-                      providerName: providerName(seatProvider),
-                      error: accountSave.error,
-                      select: (
-                        <FirstmateAccountSelect
-                          choices={firstmateChoices}
-                          chosen={flagshipAccountId}
-                          saving={accountSave.saving}
-                          onChoose={chooseFirstmateAccount}
-                        />
-                      ),
-                    },
-                  }
-                : {})}
-            />
+            <>
+              <FirstmateModelRow
+                {...(seatProvider && firstmateChoices.length > 0
+                  ? {
+                      account: {
+                        providerName: providerName(seatProvider),
+                        error: accountSave.error,
+                        select: (
+                          <FirstmateAccountSelect
+                            choices={firstmateChoices}
+                            chosen={flagshipAccountId}
+                            saving={accountSave.saving}
+                            onChoose={chooseFirstmateAccount}
+                          />
+                        ),
+                      },
+                    }
+                  : {})}
+              />
+              <RoleModelRow modelRole="review" />
+              <RoleModelRow modelRole="plan" />
+            </>
           }
           models={
             // Whenever any model can be placed, a custom API's alone included.
@@ -795,6 +804,9 @@ export function SubscriptionsTab() {
                 }
                 onSetSpeed={(key, speed) =>
                   slotSave.save(() => window.infinitary.models.setSpeed(key, speed))
+                }
+                onSetCap={(key, cap) =>
+                  slotSave.save(() => window.infinitary.models.setCap(key, cap))
                 }
                 onSetReasoning={(key, slot, level) =>
                   slotSave.save(() => window.infinitary.models.setReasoning(key, slot, level))

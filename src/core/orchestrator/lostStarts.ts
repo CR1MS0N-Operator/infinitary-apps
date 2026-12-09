@@ -1,4 +1,6 @@
 import { DeviceOutOfReachError } from "../connection/connection";
+import type { TaskRecord } from "../storage/taskRecords";
+import type { CrewCore } from "./crewCore";
 
 /**
  * A start that loses a computer it needs (INF-5142 part 4): the connection
@@ -18,6 +20,27 @@ const STEP_WORDS: Record<StartStep, string> = {
   conversation: "while its conversation was opening",
   brief: "while its brief and starting work were being sent",
 };
+
+/**
+ * Whether a lost start still needs the computer it lost: the task still runs
+ * there, or its brief still reads that source's live work there
+ * (`CrewBrief.liveSources`). One whose need changed - its Runs on moved, its
+ * basis or replacement link changed, its source closed or moved - waits no
+ * more, and its next loss starts the count again.
+ */
+export function stillNeeds(
+  core: Pick<CrewCore, "options" | "briefs" | "placement">,
+  record: TaskRecord,
+  lost: { device?: string; source?: string },
+): boolean {
+  if (!lost.device) return false;
+  if (!core.options.machines?.computers().includes(lost.device)) return false;
+  if (lost.source)
+    return core.briefs
+      .liveSources(record.id)
+      .some((source) => source.id === lost.source && source.deviceId === lost.device);
+  return core.placement.placementOf(record) === lost.device;
+}
 
 /** The step, in words that follow "lost its computer". */
 export function lostStepWords(step: StartStep): string {

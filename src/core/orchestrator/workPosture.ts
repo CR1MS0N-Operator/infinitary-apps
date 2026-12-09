@@ -272,6 +272,7 @@ export class WorkPostures {
         ? { resetsAt: cutOff.resetsAt }
         : {}),
       ...(cutOff.model ? { model: cutOff.model } : {}),
+      ...(cutOff.slowDown ? { slowDown: true as const } : {}),
       ...(place ? { where: place.where } : {}),
     };
   }

@@ -1,6 +1,11 @@
 {
   "placeAs": "als {user}",
   "placeHere": "hier",
+  "placeModelFullWait": {
+    "plural": "count",
+    "one": "Wartet: {model} führt bereits {count} Crewmate-Runde aus, das Maximum für dieses Modell, und eine laufende Runde wird nie angehalten, um Platz zu machen. Bestehende Arbeit bleibt, wo sie begonnen hat.",
+    "other": "Wartet: {model} führt bereits {count} Crewmate-Runden aus, das Maximum für dieses Modell, und eine laufende Runde wird nie angehalten, um Platz zu machen. Bestehende Arbeit bleibt, wo sie begonnen hat."
+  },
   "placeOn": "auf {computer}",
   "placeOnOther": "auf dem anderen Computer",
   "placeOther": "Der andere Computer",

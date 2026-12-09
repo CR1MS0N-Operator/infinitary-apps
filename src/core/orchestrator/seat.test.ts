@@ -3,6 +3,13 @@ import { Type } from "typebox";
 import { describe, expect, it } from "vitest";
 import { fakeBinding } from "../../../tests/helpers/fakeSession";
 import { appPathsFor } from "../paths";
+import {
+  FIRSTMATE_AUTOMATIC_COMPACTION,
+  FIRSTMATE_AUTOMATIC_COMPACTION_TOKENS,
+  FIRSTMATE_COMPACTION_KEEP_RECENT_TOKENS,
+  SESSION_COMPACTION,
+  summaryCompaction,
+} from "../session/compaction";
 import { boundTool, FIRSTMATE_TOOLS } from "../session/tools";
 import { CLAUDE_SEAT_TOOL_PREFIX } from "../storage/sessionReader";
 import { seatSessionSpec } from "./seat";
@@ -32,6 +39,9 @@ describe("seatSessionSpec", () => {
       tools,
     });
     expect(spec.builtins).toBe("none");
+    // The seat's own program folder travels with its spec, so a branch's
+    // Antigravity record is never the lead's (INA2-118 finding 3).
+    expect(spec.seatHome).toBe(appPathsFor("/tmp/firstmate").firstmateAntigravityDir);
     expect(spec.tools).toBe(tools);
     for (const name of FILESYSTEM_TOOL_NAMES) {
       expect(spec.tools.map((tool) => tool.name)).not.toContain(name);
@@ -64,5 +74,24 @@ describe("seatSessionSpec", () => {
     for (const name of FILESYSTEM_TOOL_NAMES) {
       expect(names, name).not.toContain(name);
     }
+  });
+
+  it("defaults seatSessionSpec to the 100k first-mate automatic compaction rule while leaving crewmates at 300k", () => {
+    const spec = seatSessionSpec({
+      paths: appPathsFor("/tmp/firstmate"),
+      binding: fakeBinding(),
+      model: { provider: "fm-mock", id: "mock-1" },
+      tools: [],
+    });
+    expect(spec.compaction).toEqual(FIRSTMATE_AUTOMATIC_COMPACTION);
+    expect(spec.compaction).toEqual({
+      maxContextTokens: FIRSTMATE_AUTOMATIC_COMPACTION_TOKENS,
+      belowPriceStep: true,
+      keepRecentTokens: FIRSTMATE_COMPACTION_KEEP_RECENT_TOKENS,
+    });
+    expect(summaryCompaction("automatic", "firstmate")).toEqual(FIRSTMATE_AUTOMATIC_COMPACTION);
+    expect(summaryCompaction("automatic")).toEqual(SESSION_COMPACTION);
+    expect(summaryCompaction(200_000, "firstmate")).toEqual({ maxContextTokens: 200_000 });
+    expect(summaryCompaction("model", "firstmate")).toEqual({});
   });
 });

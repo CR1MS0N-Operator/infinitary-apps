@@ -7,7 +7,7 @@ import { frameServedInput } from "@shared/servedFrame";
 import { TAKE_BACK_WINDOW_MS, type TakeBackRefusal, type TakeBackResult } from "@shared/takeBack";
 import { throughNow } from "../askedFromTheCommand";
 import { type AskRecord, askReceipt } from "../storage/askStore";
-import { FIRSTMATE_RECIPIENT, type InboxRow, type InboxStore } from "../storage/inboxStore";
+import type { InboxRow, InboxStore } from "../storage/inboxStore";
 import type { TaskService } from "../tasks/taskService";
 import { excerptOf } from "./answerDelivery";
 import type { AskCapture } from "./askCapture";
@@ -64,7 +64,7 @@ function carries(row: InboxRow, askId: string): boolean {
 
 /** Whether a lane row carrying the message's words was handed to a running turn. */
 export function inFlight(inbox: InboxStore, askId: string): boolean {
-  return inbox.inFlight(FIRSTMATE_RECIPIENT).some((row) => carries(row, askId));
+  return inbox.inFlightFirstmate().some((row) => carries(row, askId));
 }
 
 /**
@@ -72,7 +72,7 @@ export function inFlight(inbox: InboxStore, askId: string): boolean {
  * (`InboxStore.withdraw`). Answers whether any were withdrawn.
  */
 export function withdrawWaiting(inbox: InboxStore, askId: string): boolean {
-  const rows = inbox.allFor(FIRSTMATE_RECIPIENT).filter((row) => carries(row, askId));
+  const rows = inbox.allFirstmate().filter((row) => carries(row, askId));
   return inbox.withdraw(rows.map((row) => row.id)).length > 0;
 }
 
@@ -158,7 +158,12 @@ export function queueTakenBackWake(
   const replacement = tasks.capture.replacementOf(askId);
   const found = facts(tasks, askId, replacement?.text);
   if (!found) return null;
-  return inbox.enqueueCaptainOnce(FIRSTMATE_RECIPIENT, takenBackWake(found), TAKEN_BACK_REF);
+  // The seat that owns the work the message caused owes the undo, which is
+  // the branch's when that project is its own (`docs/first-mate-fleet.md`).
+  const caused = found.caused.flatMap((entry) =>
+    "task" in entry && entry.task ? [entry.task.id] : [],
+  )[0];
+  return inbox.enqueueCaptainOnce(inbox.laneOf(caused), takenBackWake(found), TAKEN_BACK_REF);
 }
 
 /** What the first mate's agent lends the take back: its record, its lane and its running turn. */

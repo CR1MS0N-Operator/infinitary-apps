@@ -1,0 +1,14 @@
+{
+  "entries": [
+    {
+      "id": "open-contribution-pull-request-across-owners",
+      "kind": "fix",
+      "area": "projects",
+      "title": "A contribution opens its upstream pull request when the fork has the project's name",
+      "body": "Opening a contribution's pull request upstream no longer fails when your fork has the same name as the original project. The request now names your fork's owner and branch as its head, and leaves out the repository field GitHub asks for only when both repositories belong to one owner.",
+      "noPicture": "This changes the request sent to GitHub, with no changed visual surface.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

@@ -1359,6 +1359,7 @@
     <string name="cardThreadSettingsNote">أُرسلت إلى الكاتب كسياق. الرد لا يوافق على البناء أبدًا.</string>
     <string name="cardThreadSettingsSent">أُرسلت الإعدادات مع ردك في %1$s</string>
     <string name="cardThreadWaitModelCredits">تمّ الحفظ ولم يُرسَل بعد: يحتاج نموذج هذه المهمة إلى استخدام إضافي في باقة %1$s لديك، وقد نفد. يصل إلى %2$s تلقائيًا عندما يتوفر الاستخدام الإضافي من جديد أو تتجدد الباقة.</string>
+    <string name="cardThreadWaitModelSlowDown">تمّ الحفظ ولم يُرسَل بعد: يحدّ %2$s من الطلبات إلى %1$s، لذا تنتظر هذه المهمة قليلًا. يصل إلى %3$s تلقائيًا عند انتهاء الانتظار.</string>
     <string name="cardThreadWaitReworkAuthor">تمّ الرد. لا يزال %1$s يحدّث هذه البطاقة للنسخة الجديدة، وتعود إليك عندما ينتهي.</string>
     <string name="cardThreadWaitReworkChecks">تمّ الرد. الفحوصات قيد التشغيل على النسخة الجديدة، وتعود إليك هذه البطاقة عندما تنتهي.</string>
     <string name="cardThreadWhoCaptain">أنت</string>
@@ -1703,6 +1704,8 @@
     <string name="crewmateFailed">تعذّر إكمال دوره:</string>
     <string name="crewmateField">رسالة إلى فرد الطاقم</string>
     <string name="crewmateFirstmate">نائب القبطان</string>
+    <string name="crewmateFirstmateBranched">نائب أول آخر يدير %1$s الآن.</string>
+    <string name="crewmateFirstmateRetired">تقاعد أحد نواب القبطان: أُغلقت كل مشاريعه، لذا يعمل نائب القبطان الأول على كل شيء من جديد.</string>
     <string name="crewmateFold">طي</string>
     <string name="crewmateIdle">خامل</string>
     <string name="crewmateInterruptHint">للمقاطعة</string>
@@ -2174,9 +2177,11 @@
     <string name="feedFirstMateProblem">نائب القبطان · مشكلة: %1$s</string>
     <string name="feedFirstMateSaid">نائب القبطان: %1$s</string>
     <string name="feedFirstMateSet">نائب القبطان · %1$s</string>
+    <string name="feedFirstmateFreshConversation">بدأ نائب القبطان محادثة جديدة بالسياق الأخير.</string>
     <string name="feedFirstmateStepFiled">سُجّلت لنائب القبطان عند دمج %1$s، كما ذكرت بطاقة الدمج</string>
     <string name="feedFirstmateStepFiledWhy">سُجّلت لنائب القبطان عند دمج %1$s، كما ذكرت بطاقة الدمج: %2$s</string>
     <string name="feedHandedToFirstmate">سُلّمت إلى نائب القبطان، الذي ينفّذها بأدواته الخاصة</string>
+    <string name="feedIntervalReviewStarted">بدأ التطبيق مراجعة دورية للنسخة %1$s</string>
     <string name="feedMerged">دُمجت</string>
     <string name="feedMergesOnItsOwn">يدمج تلقائيًا</string>
     <string name="feedModelCreditsRanOut">يحتاج هذا النموذج إلى استخدام إضافي، وقد نفد - يستمر العمل عندما يتوفر الاستخدام الإضافي من جديد أو تتجدد الباقة</string>
@@ -2962,8 +2967,13 @@
     <string name="modelChoiceReviewAway">ذهبت المراجعة إلى مزوّد غير مزوّد من بنى التغيير، وتُرك %1$s مع أن رصيده المتبقي كان أكبر.</string>
     <string name="modelChoiceReviewKept">لم يبقَ لـ %2$s، نموذج المزوّد الآخر في هذا المستوى، إلا %1$s%% أو أقل، لذا بقيت المراجعة لدى مزوّد من بنى التغيير.</string>
     <string name="modelChoiceReviewKeptCredits">استنفد %1$s، نموذج المزوّد الآخر في هذا المستوى، رصيده وكان سيستهلك الاعتمادات، لذا بقيت المراجعة لدى مزوّد من بنى التغيير.</string>
+    <string name="modelReasonPinMoved">انتقلت المهمة بعيدًا عن مزوّده</string>
+    <string name="modelReasonPinProject">مشروع هذه المهمة قد لا يسمح باستخدامه</string>
+    <string name="modelReasonPinUnserved">لا تسجيل دخول يوفّره</string>
+    <string name="modelReasonPlanPinPassed">نموذج التخطيط الذي ثبّتته لم يستطع أخذها: %1$s</string>
     <string name="modelReasonReviewKept">مراجعة %1$s لدى مزوّد من بنى التغيير</string>
     <string name="modelReasonReviewKeptUnnamed">المراجعة لدى مزوّد من بنى التغيير</string>
+    <string name="modelReasonReviewPinPassed">نموذج المراجعة الذي ثبّتته لم يستطع أخذها: %1$s</string>
     <string name="noticeAskInProject">%1$s · %2$s</string>
     <string name="noticeReadyToMerge">جاهز للدمج</string>
     <string name="noticeReply">رد</string>
@@ -3213,6 +3223,7 @@
     <string name="panelChangeCardSize">حجم البطاقات</string>
     <string name="panelChangeCopyStop">إيقاف الاحتفاظ بنسخة على حاسوب آخر</string>
     <string name="panelChangeCostLimit">متى تسأل المهمة قبل أن تنفق أكثر</string>
+    <string name="panelChangeCrewCap">كم رفيقًا يعمل عبر نموذج واحد</string>
     <string name="panelChangeCrewGrouping">تجميع رسوم الطاقم المتحركة حسب المشروع</string>
     <string name="panelChangeCrewModelNames">إظهار أسماء نماذج الطاقم</string>
     <string name="panelChangeCrewReasoning">مدى تفكير الطاقم</string>
@@ -3321,6 +3332,7 @@
     <string name="panelMoveNotAsked">لا ينقل مهمةً إلا نقرك أو مفتاحك أنت في هذه اللوحة. لم يُكتب شيء.</string>
     <string name="panelRailFolded">طُويت اللوحات لتوفير المساحة</string>
     <string name="panelRailMore">%1$s أخرى</string>
+    <string name="panelReadsSessions">محادثات كل مهمة، والمهمة التي ينتمي إليها كل جزء</string>
     <string name="panelReadsSettings">مظهرك وموسيقاك وبعض الإعدادات الأخرى</string>
     <string name="panelRemoveBuilding">تبني %1$s اللوحة %2$s الآن. أزِلها بعد انتهاء دور هذه المهمة.</string>
     <string name="panelRemoveBuildingCrew">يبني فرد من الطاقم %1$s الآن. أزِلها بعد انتهاء هذا الدور.</string>
@@ -4305,6 +4317,14 @@
     <string name="phoneWorkspaceTabs">علامات التبويب</string>
     <string name="placeAs">باسم %1$s</string>
     <string name="placeHere">هنا</string>
+    <plurals name="placeModelFullWait">
+        <item quantity="zero">في الانتظار: %2$s لا يشغّل أي دور للرفاق الآن، وهو الحد الأقصى لهذا النموذج، ولا يُوقف دور جارٍ أبدًا لإخلاء مكان. يبقى العمل الحالي حيث بدأ.</item>
+        <item quantity="one">في الانتظار: %2$s يشغّل بالفعل دورًا واحدًا للرفاق، وهو الحد الأقصى لهذا النموذج، ولا يُوقف دور جارٍ أبدًا لإخلاء مكان. يبقى العمل الحالي حيث بدأ.</item>
+        <item quantity="two">في الانتظار: %2$s يشغّل بالفعل دورين للرفاق، وهو الحد الأقصى لهذا النموذج، ولا يُوقف دور جارٍ أبدًا لإخلاء مكان. يبقى العمل الحالي حيث بدأ.</item>
+        <item quantity="few">في الانتظار: %2$s يشغّل بالفعل %1$s أدوار للرفاق، وهو الحد الأقصى لهذا النموذج، ولا يُوقف دور جارٍ أبدًا لإخلاء مكان. يبقى العمل الحالي حيث بدأ.</item>
+        <item quantity="many">في الانتظار: %2$s يشغّل بالفعل %1$s دورًا للرفاق، وهو الحد الأقصى لهذا النموذج، ولا يُوقف دور جارٍ أبدًا لإخلاء مكان. يبقى العمل الحالي حيث بدأ.</item>
+        <item quantity="other">في الانتظار: %2$s يشغّل بالفعل %1$s دور للرفاق، وهو الحد الأقصى لهذا النموذج، ولا يُوقف دور جارٍ أبدًا لإخلاء مكان. يبقى العمل الحالي حيث بدأ.</item>
+    </plurals>
     <string name="placeOn">على %1$s</string>
     <string name="placeOnOther">على الحاسوب الآخر</string>
     <string name="placeOther">الحاسوب الآخر</string>
@@ -6256,6 +6276,11 @@
     <string name="settingsLocalSeatSaveFailed">تعذّر حفظ إعداد النموذج المحلي. أعِد المحاولة.</string>
     <string name="settingsMenuPaused">متوقف مؤقتًا</string>
     <string name="settingsModelsAutomaticChoice">يختار Infinitary نموذجًا لكل مهمة. حدّد نموذجًا للمهمة أو ثبّت نماذج لتجربتها أولاً.</string>
+    <string name="settingsModelsCapField">الرفاق في وقت واحد مع %1$s</string>
+    <string name="settingsModelsCapLabel">الرفاق في وقت واحد</string>
+    <string name="settingsModelsCapNote">كم رفيقًا يمكنه العمل عبر هذا النموذج في وقت واحد. العمل الذي لا يستطيع أخذه ينتظر ويقول ذلك، ويبدأ فور انتهاء رفيق. لا يُوقف أي عمل جارٍ.</string>
+    <string name="settingsModelsCapSaveFailed">تعذّر حفظ عدد الرفاق الذين يعملون عبر هذا النموذج. أعِد المحاولة.</string>
+    <string name="settingsModelsCapUncapped">بلا حد</string>
     <string name="settingsModelsDormantPins">لم تكن هذه النماذج المثبّتة مفعّلة قبل التحديث. لن يجرّبها Infinitary حتى تستعيدها. ليختار Infinitary حاسوب المشروع مجددًا، اختر «تلقائي» في المشاريع ← التشغيل على.</string>
     <string name="settingsModelsHeading">النماذج</string>
     <string name="settingsModelsNotInUse">غير مستخدم</string>
@@ -6680,6 +6705,13 @@
     <string name="settingsReasoningSaveFailed">تعذّر حفظ الاستدلال. لا يزال اختيارك السابق معروضًا. أعِد المحاولة.</string>
     <string name="settingsReasoningSavedUnavailable">%1$s · محفوظ، غير متاح</string>
     <string name="settingsReasoningUnavailable">خيارات الاستدلال غير متاحة</string>
+    <string name="settingsRoleModelPinFailed">تعذّر تثبيت هذا النموذج. حاول مرة أخرى.</string>
+    <string name="settingsRoleModelPinFailedPrefix">تعذّر تثبيت هذا النموذج:\u0020</string>
+    <string name="settingsRoleModelStranded">%1$s — لا يوفّره أي تسجيل دخول هنا</string>
+    <string name="settingsRolePlanModel">نموذج التخطيط</string>
+    <string name="settingsRolePlanModelDescription">النموذج الذي يخطّط مهمة يصنّفها نائب القبطان كخطة. يختار الوضع التلقائي عنك.</string>
+    <string name="settingsRoleReviewModel">نموذج المراجعة</string>
+    <string name="settingsRoleReviewModelDescription">النموذج الذي يراجع عملك عند إجراء مراجعة. يختار الوضع التلقائي عنك؛ ويُتجاوز النموذج المثبّت الذي لا يوفّره أي تسجيل دخول هنا.</string>
     <string name="settingsRunbookArchitectureDescription">ارسم خريطة لأجزاء المشروع وروابطه وآلات حالاته، وانظر ما يحرّكه التغيير على تلك الخريطة. تجريبي.</string>
     <string name="settingsRunbookArchitectureName">البنية المتقدمة</string>
     <string name="settingsRunbookBatchesDescription">ادمج تغييراتك الموافق عليها معًا في طلب سحب مجمّع واحد، فتعمل فحوصها مرة واحدة. فعّله لتختاره لمشروع.</string>
@@ -7117,7 +7149,7 @@
     <string name="settingsSubscriptionsUseOnSelected">مشاريع مختارة</string>
     <string name="settingsSubscriptionsUseOnTagTitle">يُستخدم فقط في %1$s</string>
     <string name="settingsSummaryPointAutomatic">تلقائي</string>
-    <string name="settingsSummaryPointDescriptionAutomatic">يلخّص نائب القبطان والطاقم المحادثة عند %1$s من الرموز، أو قبل ذلك حين يرفع النموذج سعره بعد نقطة أدنى.</string>
+    <string name="settingsSummaryPointDescriptionAutomatic">يلخّص نائب القبطان المحادثة عند %1$s من الرموز والطاقم عند %2$s من الرموز، أو قبل ذلك حين يرفع النموذج سعره بعد نقطة أدنى.</string>
     <string name="settingsSummaryPointDescriptionModelLimit">يلخّص نائب القبطان والطاقم المحادثة فقط قرب حدّ كل نموذج، وقد يبلغ مليون رمز.</string>
     <string name="settingsSummaryPointDescriptionTokens">يلخّص نائب القبطان والطاقم المحادثة عند %1$s من الرموز، أو عند حدّ النموذج نفسه إن كان أصغر.</string>
     <string name="settingsSummaryPointDescriptionUnread">يلخّص نائب القبطان والطاقم المحادثات الطويلة لتقلّ كلفتها وتتسع في النموذج.</string>

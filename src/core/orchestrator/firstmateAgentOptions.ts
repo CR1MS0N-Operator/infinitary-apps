@@ -1,10 +1,12 @@
 import type { ActionActor, ActionName } from "@shared/actions";
+import type { AttachmentRef } from "@shared/attachments";
 import type { CutOff } from "@shared/authFailure";
 import type { TurnFailureReason, TurnTrigger } from "@shared/diagnostics";
 import type { FmEvent, FmUsage } from "@shared/events";
 import type { ForgeSignInState } from "@shared/forges";
 import type { ModelSlotsView } from "@shared/modelSlots";
 import type { ModelsCatalogView, QuotaSnapshotView, Slot } from "@shared/quota";
+import type { ServedWakeOrigin } from "@shared/servedFrame";
 import type { CorrectionCaseRequest } from "../decisions/correctionCases";
 import type { StepRunner } from "../freeze/passSteps";
 import type { IntegrationsService } from "../integrations";
@@ -27,8 +29,23 @@ import type { TaskService } from "../tasks/taskService";
 import type { RepoRegistry } from "../workspace/repoRegistry";
 import type { RunningComputerVersion } from "./computerFacts";
 import type { CrewSupervisor } from "./crewSupervisor";
+import type { TurnPayload } from "./firstmateAgent";
 import type { Flagship } from "./flagship";
+import type { FleetOwner } from "./fleetFacts";
 import type { LocalOrchestratorSeat } from "./localOrchestrator";
+import type { TypedWake } from "./wakes";
+
+/** One message the app queues for a first mate, and the task whose seat should read it. */
+export type FirstmateMessage = {
+  wake: TypedWake;
+  /** The task the message is about, when its caller names one. */
+  ref: string | undefined;
+  /** The lane it left from: the seat the app's hooks belong to, not always the owner. */
+  from: string;
+} /** The captain's own words, which keep the captain's origin on the lane they land on. */ & (
+  | { captain: true }
+  | { captain: false; origin: ServedWakeOrigin }
+);
 
 export type FirstmateAgentOptions = {
   paths: AppPaths;
@@ -49,8 +66,38 @@ export type FirstmateAgentOptions = {
    * retry or a notice it did not record.
    */
   answerDelivery?: "observe";
-  /** The durable inbox; the agent drains its own "firstmate" lane. */
+  /** The durable inbox; the agent drains its own lane (`firstmate`, or `firstmate:<seat>`). */
   inbox: InboxStore;
+  /**
+   * Which first mate this is: absent is the lead, whose lane, folders and
+   * saved pointers a fleet saved before it could branch (`docs/first-mate-fleet.md`).
+   */
+  seat?: { id: string };
+  /** The fleet's seats and ownership, which the fleet fact reads; absent reads the lead alone. */
+  fleet?: FleetOwner;
+  /**
+   * Open the next first mate over these projects (by key), as `branch_first_mate`
+   * asks. Absent offers no branch tool, as a core built without a fleet does.
+   */
+  branchFirstmate?: (projectKeys: string[]) => Promise<string> | string;
+  /**
+   * The fleet hands a message to the seat that owns its task, so a card's
+   * answer or the app's own notice about a branch's project reaches that
+   * branch. Answers `undefined` when this seat is the owner, which keeps the
+   * message local (`docs/first-mate-fleet.md`, "Messages follow their project").
+   */
+  routeFirstmate?: (message: FirstmateMessage) => number | null | undefined;
+  /**
+   * The seat that serves a captain's reply typed under a card: the project the
+   * reply's filter names, or the card's task's project when it names none.
+   * Answers false when that seat is this one, which serves the reply itself.
+   */
+  routeCardReply?: (
+    from: string,
+    turn: Extract<TurnPayload, object>,
+    kept: AttachmentRef[] | undefined,
+    projectId: string | undefined,
+  ) => boolean;
   /**
    * The host's one clock (the ticker's): what the lane's drains read the
    * inbox's due rows and the coalescing window against. Absent reads

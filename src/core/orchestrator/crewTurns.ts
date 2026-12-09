@@ -22,12 +22,11 @@ import { verifyHandoverFiles } from "../tasks/handoverFiles";
 import { TaskService } from "../tasks/taskService";
 import type { ReportDeclaration } from "../tasks/taskTurns";
 import { gitFailure } from "../workspace/git";
-import { installText } from "../workspace/installText";
-import type { DependencyInstall } from "../workspace/workspaceService";
 import { AccountRefusals } from "./accountRefusals";
 import type { CrewCore } from "./crewCore";
 import { handedDirections, servesDirections } from "./crewDirections";
 import { isStandingNotice } from "./crewFacts";
+import { prepareFirstTurn } from "./crewFirstTurn";
 import { handedFold } from "./crewFolds";
 import { CrewRenewals } from "./crewRenewals";
 import { inTaskWords, type MoveAsk, SUPERVISOR_STEER, type TaskRuntime } from "./crewRuntime";
@@ -37,8 +36,9 @@ import { isSignInFailure } from "./crewTurnSignIn";
 import { updatePauseLine } from "./crewUpdates";
 import { HeldWords } from "./heldWords";
 import { JOB_BOUND_MS } from "./idleLadder";
-import { type BriefPart, briefText } from "./intentBrief";
+import type { BriefPart } from "./intentBrief";
 import { checkBackAsk, checkBackAskOnce } from "./jobWakes";
+import { slowDownHeldBy } from "./modelHoldWakes";
 import { outageFailedWake } from "./outageWakes";
 import { BACKLOG_STEER_LINE, composePrompt, directionsFor } from "./promptContext";
 import { closingWords } from "./readerData";
@@ -119,67 +119,25 @@ export class CrewTurns {
 
   /**
    * A commissioned worktree can build before the crewmate's first turn
-   * (interaction P0, WI-7): dependencies install from the shared pnpm store,
-   * recorded on the task's timeline. It runs behind commission's return so
-   * spawn_crewmate still answers at once; a steer that arrives meanwhile is
-   * recorded on the lane like any mid-start steer. A failed install is a
-   * timeline fact, never a failed task - the crewmate can still run it.
+   * (`crewFirstTurn.prepareFirstTurn`), then the turn runs.
    */
-  async prepareFirstTurn(
+  prepareFirstTurn(
     task: TaskRuntime,
     brief: readonly BriefPart[],
     inboxIds: number[],
     images?: TurnImage[],
   ): Promise<void> {
-    task.turn.prepare(inboxIds);
-    const cwd = task.workspace?.cwd;
-    const machine = this.core.facts.machineOf(task.id);
-    const installing =
-      machine !== LOCAL_MACHINE_ID
-        ? this.core.options.machines?.install(machine, task.id)
-        : cwd
-          ? this.core.options.workspace.installDependencies(cwd)
-          : undefined;
-    if (installing) {
-      const install = await installing.catch(
-        (caught): DependencyInstall => ({
-          outcome: "failed",
-          ms: 0,
-          error: caught instanceof Error ? caught.message : String(caught),
-        }),
-      );
-      if (install.outcome !== "skipped" && this.core.options.tasks.get(task.id)) {
-        // A failed install is news: the crewmate's first turn runs without it.
-        this.core.options.tasks.note(task.id, installText(install), {
-          news: install.outcome === "failed",
-          data: {
-            install: install.outcome,
-            ms: install.ms,
-            ...(install.outcome === "failed" ? { error: install.error } : {}),
-          },
-        });
-      }
-    }
-    // Settled while installing: the close already retired the runtime and
-    // the brief row. Cancelled while installing: no turn is running to end,
-    // so the cancel finishes here.
-    if (this.core.tasks.get(task.id) !== task) return;
-    if (task.turn.closing) {
-      this.core.sessions.finish(task, "cancelled");
-      return;
-    }
-    this.core.options.tasks.recordBrief(task.id, brief, inboxIds[0]);
-    if (task.turn.takeStop()) {
-      this.core.options.inbox.reparkUndelivered(task.turn.takeRows());
-      const move = task.turn.rest("stopped");
-      this.core.options.tasks.turns.setActivity(task.id, "idle");
-      this.turnEnded(task.id);
-      this.core.facts.broadcastCrewCounts();
-      this.turnOver(task.id);
-      this.afterTurn(task, move);
-      return;
-    }
-    await this.runTurn(task, briefText(brief), inboxIds, images);
+    return prepareFirstTurn(
+      this.core,
+      task,
+      brief,
+      inboxIds,
+      {
+        afterTurn: (ended, move) => this.afterTurn(ended, move),
+        runTurn: (ended, text, ids, shots) => this.runTurn(ended, text, ids, shots),
+      },
+      images,
+    );
   }
 
   /**
@@ -776,6 +734,11 @@ export class CrewTurns {
     // account, whose Firstmate and crew keep serving.
     if (cutOff && task.accountId && this.core.facts.machineOf(task.id) === LOCAL_MACHINE_ID)
       this.core.options.noteCutOff?.(task.accountId, cutOff);
+    // A provider's slow-down is held on the refused model alone
+    // (docs/inbox.md, "A lane on a rate-limited model"): the account's own
+    // cut-off is untouched, so the rest of the fleet goes on, and the wait
+    // its Retry-After set is what this lane's rows are due at.
+    const slowDown = slowDownHeldBy(this.core.ladder, task.id);
     // A spent allowance that named no reset (xAI's 402) was held against the
     // sign-in's own reading when it was recorded: the retry waits for that.
     if (cutOff?.class === "no_headroom" && cutOff.resetsAt === undefined && task.accountId) {
@@ -871,16 +834,22 @@ export class CrewTurns {
           inFlight,
           task.heardRows ?? new Set(),
         );
-        // A spent allowance is not asked again before its reset.
+        // A spent allowance is not asked again before its reset, and a
+        // slow-down not before its wait ends; either is the model's own fact,
+        // so a refusal there is not a refusal in the lane's words. A
+        // slow-down is the provider's own wait rather than the retry ladder's
+        // backoff, so it is due then (`dueAt`), however short that wait is.
         released = this.core.options.inbox.releaseAfterProviderFailure(
           inFlight,
           cutOff?.class === "no_headroom" && cutOff.resetsAt !== undefined
             ? { notBefore: cutOff.resetsAt }
             : cutOff
               ? {}
-              : refusal !== undefined
-                ? { refusal }
-                : {},
+              : slowDown && refusal === undefined
+                ? { dueAt: slowDown.endsAt }
+                : refusal !== undefined
+                  ? { refusal }
+                  : {},
         );
       } else if (tooLong) {
         this.core.watch.releaseTooLong(inFlight, tooLong);
@@ -936,7 +905,14 @@ export class CrewTurns {
     // A model's typed refusal belongs to its conversation, never the
     // account, so only a refusal read from its words counts here.
     const account = this.core.ladder.accountOf(task.id);
-    if (account && !providerError && !paused && !cut) this.accountRefusals.answered(account);
+    if (account && !providerError && !paused && !cut) {
+      this.accountRefusals.answered(account);
+      // A turn that answered on that model is the provider serving it
+      // again, so its slow-down is over at once rather than at the wait's
+      // end (docs/inbox.md, "A lane on a rate-limited model").
+      const answered = this.core.ladder.modelOf(task.id);
+      if (answered) this.core.options.modelServed?.(account, answered);
+    }
     const accountRefusal =
       account &&
       providerError !== undefined &&
@@ -1079,9 +1055,9 @@ export class CrewTurns {
       // A cut-off standing on the account is the account's to tell: the
       // Firstmate hears it once for all the crewmates it pauses, never once
       // per failed turn (the cut-off contract).
-      if (cutOff) this.core.ladder.checkCutOffs();
+      if (cutOff || slowDown) this.core.ladder.checkCutOffs();
       const accountTells =
-        cutOff !== undefined &&
+        (cutOff !== undefined || slowDown !== undefined) &&
         this.core.ladder.cutOffHolds({
           id: task.id,
           accountId: task.accountId ?? null,
@@ -1224,6 +1200,10 @@ export class CrewTurns {
         .catch(() => undefined);
     // Every idle boundary runs the one reconciler the tick runs.
     this.core.ladder.reconcileIdleTask(task.id, this.core.now());
+    // A turn's end frees its seat on the model it ran on, so the ready sweep
+    // starts the task that model's cap held (`modelCapHold`). A close runs it
+    // for the same reason (FI3-250), and the watch coalesces overlapping sweeps.
+    void this.core.watch.sweepGates(this.core.now());
     // The captain's kept merge approval runs once the crewmate's turn is
     // over; a no-op when none stands (FI3-304).
     void this.core.settling.kept.runMergeAuthorization(task.id).catch((caught: unknown) => {

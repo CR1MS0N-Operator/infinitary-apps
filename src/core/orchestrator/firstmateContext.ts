@@ -7,6 +7,7 @@ import {
   isPreviewBody,
 } from "@shared/cards";
 import { HOME } from "@shared/deviceNames";
+import { LEAD_FIRSTMATE } from "@shared/fleet";
 import { forgePlace } from "@shared/forge";
 import { inLanguage } from "@shared/i18n/current";
 import { SOURCE_LANGUAGE } from "@shared/i18n/languages";
@@ -58,6 +59,7 @@ import {
   DELIVERY_COMPLETE,
 } from "./contextDelivery";
 import type { FirstmateAgentOptions, FirstmateTurn } from "./firstmateAgent";
+import { FLEET_FACT_NOTE, fleetFact, LEAD_ONLY_FLEET } from "./fleetFacts";
 import { asksInTurn, IN_TURN } from "./openWork";
 import type { ProjectFilter } from "./projectFilter";
 import {
@@ -649,6 +651,9 @@ export class FirstmateContext {
     const repos = this.options.repos.list();
     const schedules = this.options.scheduler?.list() ?? [];
     const outcomes = this.options.supervisionLog?.(5) ?? [];
+    // One read of the started work: the crew rows and the fleet's counts are
+    // the same records, so neither is read twice for one input.
+    const started = this.options.tasks.listActive();
     const shown =
       visibleCardId !== undefined
         ? this.options.supervisor.cards.snapshot().find((card) => card.id === visibleCardId)
@@ -788,7 +793,19 @@ export class FirstmateContext {
           },
         })),
       ),
-      crew: rows(this.rosterRows()),
+      crew: rows(this.rosterRows(started)),
+      // The fleet's typed bounds and who owns what, which the branch judgment
+      // in the served instructions reads (docs/orchestrator-contract.md,
+      // "The fleet's typed bounds and ownership").
+      fleet: whole({
+        note: FLEET_FACT_NOTE,
+        ...fleetFact(
+          this.options.tasks,
+          started,
+          this.options.fleet ?? LEAD_ONLY_FLEET,
+          this.options.seat?.id ?? LEAD_FIRSTMATE,
+        ),
+      }),
       // Served only while another computer runs work, so one computer pays nothing (INF-992).
       computers: whole(
         this.options.supervisor.placement.computersListed()
@@ -1079,16 +1096,16 @@ export class FirstmateContext {
    * work is the backlog's count, read by lookup. Times are the times they
    * run from, so a row changes when its facts do, never with the clock.
    */
-  private rosterRows(): { id: string; value: Record<string, unknown> }[] {
-    const tasks = this.options.tasks;
+  private rosterRows(
+    records: readonly TaskRecord[] = this.options.tasks.listActive(),
+  ): { id: string; value: Record<string, unknown> }[] {
     const crew = new Map(
       this.options.supervisor.facts
         .crewStatus(undefined, { startedOnly: true })
         .map((entry) => [entry.taskId, entry]),
     );
     const iso = (at: number) => new Date(at).toISOString();
-    return tasks
-      .listActive()
+    return records
       .slice()
       .sort((a, b) => a.priority - b.priority || a.createdAt - b.createdAt)
       .map((record) => {

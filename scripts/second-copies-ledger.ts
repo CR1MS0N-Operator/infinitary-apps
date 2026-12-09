@@ -69,9 +69,11 @@ export const LEDGER: Ledger = {
       stands("one record", "the first mate runs only at the home, so a policy met there names the first mate, and one met on another computer names that computer", 1),
     ],
     "src/core/orchestrator/crewTurns.ts": [
-      merges("restart-rules", 3),
+      merges("restart-rules", 2),
       stands("owns", "a cut-off is recorded on the computer whose own sign-in met it, which keeps that account", 1),
     ],
+    // The first turn's install, moved out of `crewTurns.ts`.
+    "src/core/orchestrator/crewFirstTurn.ts": [merges("restart-rules", 1)],
     "src/core/orchestrator/crewUpdates.ts": [
       stands("one record", "each computer saves the turns that run on it; the home's crew picks its own turns from the task record it holds", 3),
     ],

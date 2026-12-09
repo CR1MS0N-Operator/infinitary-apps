@@ -1,6 +1,10 @@
 {
   "placeAs": " {user} として",
   "placeHere": "ここで",
+  "placeModelFullWait": {
+    "plural": "count",
+    "other": "待機中: {model} はすでに {count} 件のクルーメイトのターンを実行中で、これがこのモデルの上限です。実行中のターンは場所を空けるために止められることはありません。既存の作業は始まった場所に残ります。"
+  },
   "placeOn": " {computer} で",
   "placeOnOther": "別のコンピューターで",
   "placeOther": "別のコンピューター",

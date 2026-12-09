@@ -879,7 +879,12 @@ export class SessionHost {
             stamp: crewmateContractStamp(instructions, tools),
           },
         },
-        bounds: { request: { retries: spec.retries ?? CREWMATE_RETRIES } },
+        bounds: {
+          request: {
+            retries: spec.retries ?? CREWMATE_RETRIES,
+            ...(spec.maxModelTurns !== undefined ? { maxModelTurns: spec.maxModelTurns } : {}),
+          },
+        },
         compaction: () => held.compaction ?? SESSION_COMPACTION,
       };
       let session: ModelSession;

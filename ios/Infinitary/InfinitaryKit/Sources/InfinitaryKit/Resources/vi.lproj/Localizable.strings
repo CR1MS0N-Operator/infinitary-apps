@@ -933,6 +933,7 @@
 "cardThreadSettingsNote" = "Được gửi cho tác giả làm ngữ cảnh. Một phản hồi không bao giờ tự động duyệt việc xây dựng.";
 "cardThreadSettingsSent" = "Cài đặt đã gửi kèm phản hồi của bạn lúc %1$@";
 "cardThreadWaitModelCredits" = "Đã lưu, chưa gửi: mô hình của tác vụ này cần mức dùng thêm trong gói %1$@ của bạn, và phần đó đã dùng hết. Tin nhắn sẽ tự gửi tới %2$@ khi mức dùng thêm còn chỗ hoặc gói đặt lại.";
+"cardThreadWaitModelSlowDown" = "Đã lưu, chưa gửi: %2$@ đang giới hạn yêu cầu tới %1$@, nên tác vụ này chờ một lát. Tác vụ sẽ tự đến %3$@ khi hết chờ.";
 "cardThreadWaitReworkAuthor" = "Đã trả lời. %1$@ vẫn đang cập nhật thẻ này cho phiên bản mới, và thẻ sẽ quay lại với bạn khi xong.";
 "cardThreadWaitReworkChecks" = "Đã trả lời. Các kiểm tra đang chạy trên phiên bản mới, và thẻ này sẽ quay lại với bạn khi chúng hoàn tất.";
 "cardThreadWhoCaptain" = "bạn";
@@ -1253,6 +1254,8 @@
 "crewmateFailed" = "Lượt của nó không thành công:";
 "crewmateField" = "Tin nhắn cho thủy thủ";
 "crewmateFirstmate" = "Thuyền phó";
+"crewmateFirstmateBranched" = "Một thuyền phó khác giờ phụ trách %1$@.";
+"crewmateFirstmateRetired" = "Một thuyền phó đã nghỉ: mọi dự án của nó đều đã đóng, nên thuyền phó chính phụ trách lại mọi việc.";
 "crewmateFold" = "thu gọn";
 "crewmateIdle" = "Đang nghỉ";
 "crewmateInterruptHint" = "để ngắt";
@@ -1668,9 +1671,11 @@
 "feedFirstMateProblem" = "Thuyền phó · sự cố: %1$@";
 "feedFirstMateSaid" = "Thuyền phó: %1$@";
 "feedFirstMateSet" = "Thuyền phó · %1$@";
+"feedFirstmateFreshConversation" = "Thuyền phó đã bắt đầu cuộc trò chuyện mới với ngữ cảnh gần đây.";
 "feedFirstmateStepFiled" = "Đã chuyển cho thuyền phó của bạn khi %1$@ được gộp, đúng như thẻ gộp đã liệt kê";
 "feedFirstmateStepFiledWhy" = "Đã chuyển cho thuyền phó của bạn khi %1$@ được gộp, đúng như thẻ gộp đã liệt kê: %2$@";
 "feedHandedToFirstmate" = "Đã giao cho thuyền phó của bạn để tự thực hiện bằng các công cụ của mình";
+"feedIntervalReviewStarted" = "Ứng dụng đã bắt đầu một đợt rà soát định kỳ của phiên bản %1$@";
 "feedMerged" = "Đã gộp";
 "feedMergesOnItsOwn" = "tự động gộp";
 "feedModelCreditsRanOut" = "mô hình này cần mức dùng thêm nhưng đã dùng hết – tác vụ sẽ tiếp tục khi mức dùng thêm còn chỗ hoặc gói đặt lại";
@@ -2264,8 +2269,13 @@
 "modelChoiceReviewAway" = "Lượt rà soát được chuyển sang một nhà cung cấp khác với nhà cung cấp của người xây dựng, bỏ qua %1$@ dù mô hình đó còn nhiều hạn mức hơn.";
 "modelChoiceReviewKept" = "%2$@, mô hình ở mức này của nhà cung cấp kia, chỉ còn %1$@%% hoặc ít hơn, nên lượt rà soát vẫn ở lại nhà cung cấp của người xây dựng.";
 "modelChoiceReviewKeptCredits" = "%1$@, mô hình ở mức này của nhà cung cấp kia, đã dùng hết hạn mức và sẽ phải dùng đến tín dụng, nên lượt rà soát vẫn ở lại nhà cung cấp của người xây dựng.";
+"modelReasonPinMoved" = "tác vụ đã rời khỏi nhà cung cấp của nó";
+"modelReasonPinProject" = "dự án của tác vụ này có thể không cho phép dùng nó";
+"modelReasonPinUnserved" = "không có phiên đăng nhập nào cung cấp nó";
+"modelReasonPlanPinPassed" = "Mô hình lập kế hoạch bạn đã ghim không nhận được tác vụ này: %1$@";
 "modelReasonReviewKept" = "Đang rà soát %1$@ trên nhà cung cấp của người xây dựng";
 "modelReasonReviewKeptUnnamed" = "Đang rà soát trên nhà cung cấp của người xây dựng";
+"modelReasonReviewPinPassed" = "Mô hình rà soát bạn đã ghim không nhận được tác vụ này: %1$@";
 "noticeAskInProject" = "%1$@ · %2$@";
 "noticeReadyToMerge" = "Sẵn sàng gộp";
 "noticeReply" = "Trả lời";
@@ -2427,6 +2437,7 @@
 "panelChangeCardSize" = "Kích thước thẻ";
 "panelChangeCopyStop" = "Ngừng giữ bản sao trên máy tính khác";
 "panelChangeCostLimit" = "Khi nào tác vụ hỏi trước khi chi thêm";
+"panelChangeCrewCap" = "Bao nhiêu trợ thủ làm việc qua một mô hình";
 "panelChangeCrewGrouping" = "Nhóm hoạt ảnh thủy thủ đoàn theo dự án";
 "panelChangeCrewModelNames" = "Hiện tên mô hình của thủy thủ đoàn";
 "panelChangeCrewReasoning" = "Mức suy luận của thủy thủ đoàn";
@@ -2519,6 +2530,7 @@
 "panelMoveNotAsked" = "Chỉ thao tác nhấp hoặc nhấn phím của chính bạn trong bảng này mới di chuyển được tác vụ. Không có gì được ghi.";
 "panelRailFolded" = "Các bảng thu gọn để chừa chỗ";
 "panelRailMore" = "Thêm %1$@";
+"panelReadsSessions" = "các cuộc trò chuyện của mỗi tác vụ, và tác vụ mà mỗi phần thuộc về";
 "panelReadsSettings" = "giao diện, nhạc nền và một vài cài đặt khác của bạn";
 "panelRemoveBuilding" = "%2$@ đang được %1$@ xây dựng. Hãy gỡ bỏ sau khi lượt của tác vụ đó kết thúc.";
 "panelRemoveBuildingCrew" = "%1$@ đang được một thủy thủ xây dựng. Hãy gỡ bỏ sau khi lượt đó kết thúc.";
@@ -4790,6 +4802,11 @@
 "settingsLocalSeatSaveFailed" = "Không thể lưu cài đặt mô hình cục bộ. Hãy thử lại.";
 "settingsMenuPaused" = "Đang tạm dừng";
 "settingsModelsAutomaticChoice" = "Infinitary tự chọn mô hình cho từng tác vụ. Bạn có thể chỉ định một mô hình cho tác vụ, hoặc ghim các mô hình để thử trước.";
+"settingsModelsCapField" = "Số trợ thủ cùng lúc cho %1$@";
+"settingsModelsCapLabel" = "Số trợ thủ cùng lúc";
+"settingsModelsCapNote" = "Bao nhiêu trợ thủ có thể làm việc qua mô hình này cùng lúc. Việc nó không nhận được sẽ chờ, có báo như vậy, và bắt đầu khi một trợ thủ xong. Không có gì đang chạy bị dừng.";
+"settingsModelsCapSaveFailed" = "Không lưu được số trợ thủ làm việc qua mô hình này. Vui lòng thử lại.";
+"settingsModelsCapUncapped" = "Không giới hạn";
 "settingsModelsDormantPins" = "Các mục ghim này đã tắt trước khi nâng cấp. Infinitary sẽ không thử chúng trừ khi bạn khôi phục. Để Infinitary tự chọn lại nơi chạy dự án, hãy chọn Tự động trong Dự án → Chạy trên.";
 "settingsModelsHeading" = "Mô hình";
 "settingsModelsNotInUse" = "không dùng";
@@ -5102,6 +5119,13 @@
 "settingsReasoningSaveFailed" = "Không thể lưu mức suy luận. Lựa chọn trước đó của bạn vẫn được giữ. Hãy thử lại.";
 "settingsReasoningSavedUnavailable" = "%1$@ · đã lưu, không khả dụng";
 "settingsReasoningUnavailable" = "Các lựa chọn suy luận không khả dụng";
+"settingsRoleModelPinFailed" = "Không thể ghim mô hình đó. Vui lòng thử lại.";
+"settingsRoleModelPinFailedPrefix" = "Không thể ghim mô hình đó: ";
+"settingsRoleModelStranded" = "%1$@ — không có đăng nhập nào ở đây cung cấp";
+"settingsRolePlanModel" = "Mô hình lập kế hoạch";
+"settingsRolePlanModelDescription" = "Mô hình lập kế hoạch cho tác vụ mà thuyền phó xếp vào loại kế hoạch. Tự động chọn giúp bạn.";
+"settingsRoleReviewModel" = "Mô hình rà soát";
+"settingsRoleReviewModelDescription" = "Mô hình rà soát công việc của bạn khi có một lần rà soát. Tự động chọn giúp bạn; một mô hình đã ghim mà không có đăng nhập nào ở đây cung cấp sẽ bị bỏ qua.";
 "settingsRunbookArchitectureDescription" = "Lập bản đồ các thành phần, liên kết và máy trạng thái của dự án, rồi xem một thay đổi tác động tới đâu trên bản đồ đó. Thử nghiệm.";
 "settingsRunbookArchitectureName" = "Kiến trúc nâng cao";
 "settingsRunbookBatchesDescription" = "Gộp chung các thay đổi đã duyệt của bạn thành một pull request theo lô để các kiểm tra chỉ chạy một lần. Bật mục này để chọn dùng cho một dự án.";
@@ -5499,7 +5523,7 @@
 "settingsSubscriptionsUseOnSelected" = "Dự án đã chọn";
 "settingsSubscriptionsUseOnTagTitle" = "Chỉ dùng cho %1$@";
 "settingsSummaryPointAutomatic" = "Tự động";
-"settingsSummaryPointDescriptionAutomatic" = "Thuyền phó và thủy thủ đoàn tóm tắt cuộc trò chuyện ở mốc %1$@ token, hoặc sớm hơn khi mô hình tính phí cao hơn sau một ngưỡng thấp hơn.";
+"settingsSummaryPointDescriptionAutomatic" = "Thuyền phó tóm tắt cuộc trò chuyện ở mốc %1$@ token và thủy thủ đoàn ở mốc %2$@ token, hoặc sớm hơn khi mô hình tính phí cao hơn sau một ngưỡng thấp hơn.";
 "settingsSummaryPointDescriptionModelLimit" = "Thuyền phó và thủy thủ đoàn chỉ tóm tắt cuộc trò chuyện khi gần chạm giới hạn của từng mô hình, có thể lên tới một triệu token.";
 "settingsSummaryPointDescriptionTokens" = "Thuyền phó và thủy thủ đoàn tóm tắt cuộc trò chuyện ở mốc %1$@ token, hoặc ở giới hạn của mô hình nếu nhỏ hơn.";
 "settingsSummaryPointDescriptionUnread" = "Thuyền phó và thủy thủ đoàn tóm tắt các cuộc trò chuyện dài để tốn ít chi phí hơn và vừa với mô hình.";

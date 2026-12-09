@@ -5,9 +5,9 @@ Model lists are `docs/model-lists.md`; decision models are `docs/decision-models
 
 ## Choosing a model
 
-A model named for the task is tried first, then the eligible pins in the saved order, then a review's preferred model, then models ranked by the task’s level and available allowance.
+A model named for the task is tried first, then the model pinned for the review or the plan when the task is one (`docs/routing.md`, "A pinned review or plan model"), then the eligible pins in the saved order, then a review's preferred model, then models ranked by the task’s level and available allowance.
 A review's preferred model (`review_model`, the reviewer question's pick from the standing directions, `docs/decision-models.md`) is taken only while it passes the ladder's own per-model checks (`preferenceMiss`), and otherwise the ladder chooses as if it were not set.
-The first mate’s own model is chosen separately in Settings → Intelligence.
+The first mate’s own model, the review model and the plan model are chosen separately in Settings → Intelligence.
 `TaskPlacement.routeTask` uses the same capability, allowance and premium rules on every start and records the result in the task’s model explanation.
 There is no global switch for model choice or requested recovery moves.
 
@@ -21,6 +21,17 @@ A model with no reading counts as unknown, never as nearly spent; a review never
 The same rule serves this Mac's pool, a computer's own pool, a reopen's route and the repair assessment.
 When the placement changed which model the review got, the routing row saves it as `selection.reviewer` (`kept` on the builder's provider, or `away` from it while a builder-provider model ranked ahead), with the model it passed over, and Why this model names that model.
 A person steers it through the first mate: "review my changes with <model>" becomes a standing direction the reviewer question reads (`docs/decision-models.md`), and "move <task> to <model>" moves one running review (`update_task` `override_model_id`).
+
+### A pinned review or plan model
+
+The captain pins a review model and a plan model in Settings → Intelligence, beside the first mate's own model; each is a setting of its own (`review-model` and `plan-model` beside `firstmate-model`), and Auto is no pin at all.
+A pinned review model is tried before every saved pin and before the reviewer question's preferred model, and a pinned plan model is tried the same way, but only for a task the kind classifier sorts as a plan (`docs/kind-classifier.md`) whose tier is the ordinary bucket (R2): a plan with a premium ask (R1a), a program part's declared intelligence (R11) or an operation (R12), or one escalating after a failed attempt (R1b), keeps its own rule and never reads the plan pin.
+Every other kind routes as if the plan model were not set, and a model named for one task still comes first.
+A review pin holds through rule R9: the review goes to it even on the builder's own provider, because the captain chose it, as a standing direction naming a review model does.
+Neither pin is passed over for the level its model sits in or for a spent allowance, so a pin may reach premium, which no automatic pick does.
+A model no sign-in here serves, one this task's project may not use, or one the task moved off is kept and passed over, and the task's model explanation says which before naming the model the ladder chose instead (`docs/routing.md`, "Why this model on the task record").
+While a pinned review model is one the review's own pool serves - this Mac's sign-ins, or the builder's computer when the review runs there, with the task's project narrowing it through Use on - the reviewer question is not asked at all: a pick it could make would only be outranked.
+A pin that pool does not serve is passed over as any other stranded pin is, so the question is still asked and a standing "review with <model>" direction still steers.
 
 On upgrade from Dynamic routing Off, saved pins remain inactive until restored in Settings → Intelligence → Models.
 Projects previously set to Automatic stay at home until you choose Automatic again under Projects → Runs on.
@@ -136,6 +147,21 @@ On a computer that runs work, a reopen after it restarted lets its crewmate here
 An older computer, one that cannot be asked only to reattach (`reattach-only-open.md`), could open a conversation it holds again on the model that left, so its reopen waits until that computer is updated or holds that conversation no more, whatever else could take the task, and its line says it needs an update (`crewmateWaitsForUpdate`); a message held meanwhile, and the task's paused line, give that same reason, as a wait while the accounts have not said what they serve gives that one (`ModelReroutes.modelWaitCause`); before a cleanup of words from outside there, which opens the conversation again by itself, the home lets go of its own session, so the next words open one checked as new.
 The wait ends when the task's routing choice, the levels, the pins, the slot record, whether this Mac's pool was read, any account's allowance - each of its scopes spent or not, or on credits, as the account pick reads it - the models this Mac's accounts list, what that computer last said of its sign-ins or a cut-off there whose reset passed, whether it opens only what it holds, or whether it holds the task's conversation open change, or when the task closes, and the next message or sweep tries again; a waiting restart is delivered then even with no crewmate held.
 A move, a stop, a quit or a close that takes the task while it routes supersedes the reopen: it opens nothing, and the account it picked is recorded only with a move it commits.
+
+## A model at its cap
+
+One model can be asked to run only so many crewmate turns at once, however many accounts and levels offer it: the captain's words, "limit devin ... to a max amount of concurrent workers through that single subscription/api and model ... so that we can still use Devin heavily".
+The number belongs to the model, never to an account or a level, and is saved with the slot record (`ModelSlots.cap`, `modelSlotsStateSchema.caps` by `provider/model`); absent, the model is uncapped, and it is one or more (`MODEL_CAP_MIN`), with no most: past that, the number is the person's judgment about their own subscription, and the app holds no fact that bounds it.
+A person sets it on the model's row in Settings → Intelligence → Models, or on its line in a custom connection (`CapControl`), and the first mate sets it by the `crew-cap` tool.
+
+The cap is read in the one place a start claims its task (`CrewStarts.dispatchOnce`, after routing names the model, so a Settings pin or a named model waits exactly as a level's own pick does), and after a model is found for the task: a model already running that many turns starts nothing, and the task waits in words naming the model and how many turns it runs, saying that a running turn is never paused to make room (`placementModelFullWait`, `heldForModelCap` in `src/core/orchestrator/modelCapHold.ts`).
+The wait ends when a turn on that model ends: its end runs the ready sweep again, so the next waiting task starts by itself, with no click and no retry.
+The wait has its own kind (`"cap"`, `placementWaitKindSchema`), so a task whose computer was already chosen says the model is full rather than that the computer is preparing, and Activity says it again when a room wait becomes a cap wait.
+Nothing running is ever preempted or paused for a task past the cap, and a task the cap holds keeps its place in the sweep's order.
+
+A turn counts as a seat by the model its session opened on, read as busy or streaming, so a turn that moved counts where it really runs.
+A start that has claimed its record and not yet opened a session has nothing to count, so its claim reserves the seat instead (`CrewStarts.capSeats`), and the reservation stops counting only once the session exists, never when the crewmate is merely registered: two starts on one model at its cap can never both pass, and no seat is ever counted twice.
+A start that fails before its session opens lets its seat go: inside `startTask` in the one `catch` both of its failure paths pass through, and in `dispatchOnce`'s own `catch` for what `startTask` raised before it could enter its own.
 
 ## A start a spent allowance stops
 
@@ -261,12 +287,12 @@ Moved verbatim from `AGENTS.md` on 2026-09-24; `docs/README.md` lists this page.
 - **A move leaves a provider out** (INF-849): `withoutProvider` removes one provider from what may serve - the available models, a computer's unlisted ones and the pins - with no fallback to it, unlike R9's `avoidProvider`, and adds a reason line naming it.
   A started task moving off the provider that failed it routes this way on its own shape, and finds nothing when only that provider serves (`docs/task-record.md`, "Moving a started task to another provider").
 - **Why this model** (FI3-427, captain's pick 2026-10-01): the task record says why its model was chosen, under its Why this model disclosure since INF-1714 (`docs/crew-orbits.md` "The summary").
-  `modelReasonOf` (`src/core/routing/modelReason.ts`) builds `TaskDetail.modelReason` from the TYPED columns of the task's newest routing decision that chose something - `rule`, `bucket`, `served` - beside the shape it was made from (the kind for R2, the basis key for R4/R6, the rejected attempt for R1b, the builder for a review, whether another provider than the builder's served an R9 review, read off the builder's own decision at that time, and `kept` when the decision's saved `selection.reviewer` says the review stayed on the builder's provider for allowance).
+  `modelReasonOf` (`src/core/routing/modelReason.ts`) builds `TaskDetail.modelReason` from the TYPED columns of the task's newest routing decision that chose something - `rule`, `bucket`, `served` - beside the shape it was made from (the kind for R2, the basis key for R4/R6, the rejected attempt for R1b, the builder for a review, whether another provider than the builder's served an R9 review, read off the builder's own decision at that time, and `kept` when the decision's saved `selection.reviewer` says the review stayed on the builder's provider for allowance, and `pinPassed` when its saved `rolePin` says a pinned review or plan model was passed over, with the reason the router kept).
   It never reads the reasons prose.
   Two facts are derived at the read because the row has no column for them: `named` (R0, and the served model is the one the shape named) and `pinned` (the served model is a current Settings pin, which outranks every slot).
   It is absent when the task never routed, when the row predates the rule column, or when the record's model is not the one the decision chose, so the line never explains a model the crewmate is not on.
   The record's model follows the model that answers: when Claude Code moves a crewmate to another model, the record names it and the routing ledger keeps the router's decision as it was made (`docs/claude-client.md`, "The model that answers").
-  `modelReasonLine` (`src/shared/modelReason.ts`) is the one wording: the captain's own choice first ("You asked for this model", "You pinned this model in Settings"), then a slot that could not serve ("None of your models for hard tasks could take it"), then the rule's reason ("Building from the plan in FI3-419").
+  `modelReasonLine` (`src/shared/modelReason.ts`) is the one wording: the captain's own choice first ("You asked for this model", "You pinned this model in Settings"), then a pin that could not take the task ("The plan model you pinned could not take it: no sign-in serves it"), then a slot that could not serve ("None of your models for hard tasks could take it"), then the rule's reason ("Building from the plan in FI3-419").
   Since FI3-439 the line never leads with the level: the task record shows the task's Difficulty, the level its routing asked for, and the reasoning as their own labeled values, and the footnote says why the reasoning is lower ("Reasoning one step lower for Quick care.", `reasoningNote`); the summary shows the Difficulty badge beside the model.
   The task record shows this line, and why one model won over another inside a slot (band, spend priority, recency), under its Why this model disclosure ("Why this model on the task record" below); the summary shows neither.
 

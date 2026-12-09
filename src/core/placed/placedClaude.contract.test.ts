@@ -649,6 +649,13 @@ it("keeps copying after a placed Claude call ends until its late result reaches 
 // call still missing its result listed the record's folder and read the size
 // of every file in it, staged skill copies included, once for each call the
 // turn had ended.
+/** These fixtures drive more calls than one crewmate wake's cap allows, and the cap is not what they read. */
+function uncapped<T extends ReturnType<typeof crewmateSessionSpec>>(spec: T): T {
+  return spec.bounds
+    ? { ...spec, bounds: { request: { ...spec.bounds.request, maxModelTurns: undefined } } }
+    : spec;
+}
+
 it("reads a placed Claude record's own files once per check however many calls its turn ended", async () => {
   const CALLS = 200;
   let now = 0;
@@ -712,15 +719,17 @@ it("reads a placed Claude record's own files once per check however many calls i
     }
   });
   const session = await world.factory.open({
-    ...crewmateSessionSpec(
-      paths,
-      {
-        taskId: CREWMATE_TASK,
-        machineId: world.machine,
-        cwd: world.homeDir,
-        model: world.model,
-      },
-      world.binding,
+    ...uncapped(
+      crewmateSessionSpec(
+        paths,
+        {
+          taskId: CREWMATE_TASK,
+          machineId: world.machine,
+          cwd: world.homeDir,
+          model: world.model,
+        },
+        world.binding,
+      ),
     ),
     tools: [
       boundTool({
@@ -852,10 +861,12 @@ async function homeReadsOverOneStep(calls: number) {
     }
   });
   const session = await world.factory.open({
-    ...crewmateSessionSpec(
-      paths,
-      { taskId: CREWMATE_TASK, machineId: world.machine, cwd: world.homeDir, model: world.model },
-      world.binding,
+    ...uncapped(
+      crewmateSessionSpec(
+        paths,
+        { taskId: CREWMATE_TASK, machineId: world.machine, cwd: world.homeDir, model: world.model },
+        world.binding,
+      ),
     ),
     tools: [
       boundTool({

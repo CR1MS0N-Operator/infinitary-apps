@@ -1,6 +1,7 @@
 import { type Card, onStage, type PastCard } from "@shared/cards";
+import { LEAD_FIRSTMATE_LANE } from "@shared/fleet";
 import { type AskRecord, askReceipt } from "../storage/askStore";
-import { FIRSTMATE_RECIPIENT, type InboxRow, type InboxStore } from "../storage/inboxStore";
+import type { InboxRow, InboxStore } from "../storage/inboxStore";
 import type { TaskService } from "../tasks/taskService";
 import {
   type DeliveryEntry,
@@ -26,6 +27,11 @@ export const ANSWER_MISSING_REF = "answer-missing";
 export type AnswerDeliveryHost = {
   tasks: TaskService;
   inbox: InboxStore;
+  /**
+   * The seat's own durable lane, whose rows are the asks this check judges.
+   * Absent reads the lead's lane, which is every core built without a fleet.
+   */
+  recipient?: () => string;
   now: () => number;
   /** Put the one notice on the stack (a host card; its own record, no crewmate task). */
   raiseNotice: (card: Pick<Card, "id" | "title" | "meta" | "body" | "actions">) => void;
@@ -101,6 +107,11 @@ export class AnswerDeliveryCheck {
   private answerTurn = false;
 
   constructor(private readonly host: AnswerDeliveryHost) {}
+
+  /** The lane this check reads: the seat's own, and the lead's where no seat says. */
+  private lane(): string {
+    return this.host.recipient?.() ?? LEAD_FIRSTMATE_LANE;
+  }
 
   /** The running turn is the one output-only retry: it may only show an answer. */
   get outputOnly(): boolean {
@@ -338,7 +349,7 @@ export class AnswerDeliveryCheck {
   takenBack(askId: string): void {
     if (this.host.observe) return;
     const retries = this.host.inbox
-      .allFor(FIRSTMATE_RECIPIENT)
+      .allFor(this.lane())
       .filter((row) => row.facts?.kind === "answer-missing" && row.facts.askId === askId);
     this.host.inbox.withdraw(retries.map((row) => row.id));
     this.withdrawNotices();
@@ -380,7 +391,7 @@ export class AnswerDeliveryCheck {
 
   /** Whether the first mate has nothing queued: a choice waiting on it may still start work. */
   private laneEmpty(): boolean {
-    return this.host.inbox.allFor(FIRSTMATE_RECIPIENT).length === 0;
+    return this.host.inbox.allFor(this.lane()).length === 0;
   }
 
   private finalize(thread: AskThread, cardId: string | null): void {
@@ -422,7 +433,7 @@ export class AnswerDeliveryCheck {
       ? this.host.ending.ownWork(thread).filter((task) => task.startedAt !== null)
       : [];
     const queued = this.host.inbox.enqueueWake(
-      FIRSTMATE_RECIPIENT,
+      this.lane(),
       answerMissingWake({
         askId: id,
         excerpt: excerptOf(ask.text),
@@ -480,10 +491,7 @@ export class AnswerDeliveryCheck {
    * wake, or the captain's words parked with the message.
    */
   waitingOnLane(): string[] {
-    const lane = [
-      ...this.host.inbox.allFor(FIRSTMATE_RECIPIENT),
-      ...this.host.inbox.inFlight(FIRSTMATE_RECIPIENT),
-    ];
+    const lane = [...this.host.inbox.allFor(this.lane()), ...this.host.inbox.inFlight(this.lane())];
     return lane.flatMap((row) =>
       row.facts?.kind === "answer-missing"
         ? [row.facts.askId]

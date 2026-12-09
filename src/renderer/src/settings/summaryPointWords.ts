@@ -2,6 +2,7 @@ import { formatList, formatNumber } from "@shared/i18n/format";
 import * as m from "@shared/i18n/messages.generated";
 import {
   AUTOMATIC_SUMMARY_TOKENS,
+  FIRSTMATE_AUTOMATIC_SUMMARY_TOKENS,
   type PriceStep,
   SUMMARY_POINT_TOKENS,
   type SummaryPoint,
@@ -34,6 +35,7 @@ export function summaryPointDescription(view: SummaryPointView | null): string {
   const { point } = view;
   if (point === "automatic")
     return m.settingsSummaryPointDescriptionAutomatic({
+      firstmateTokens: formatNumber(FIRSTMATE_AUTOMATIC_SUMMARY_TOKENS),
       tokens: formatNumber(AUTOMATIC_SUMMARY_TOKENS),
     });
   if (point === "model") return m.settingsSummaryPointDescriptionModelLimit();
