@@ -1,5 +1,6 @@
 import { spawn } from "node:child_process";
 import { randomUUID } from "node:crypto";
+import { readFileSync } from "node:fs";
 import { delimiter, join } from "node:path";
 import { cutText, cutTextEnd } from "@shared/textCut";
 import { hostEnv, SHELL_CAP_ENV, SHELL_ID_ENV, SHELL_STARTED_ENV, withTaskShell } from "../hostEnv";
@@ -16,6 +17,7 @@ import type { AppDatabase } from "../storage/db";
 import { JobStore } from "../storage/jobStore";
 import { isExecutable } from "../userBin";
 import { atUtilityQos } from "../utilityQos";
+import { cliFilterFamily, runCliFilter } from "./cliFilter";
 
 /**
  * Background jobs for the event-driven bash tool (R2): a command that
@@ -71,7 +73,13 @@ type RunningJob = {
   child: ReturnType<typeof spawn>;
   /** It runs on Windows, which has no process groups (`killGroup`). */
   windows: boolean;
-  output: { text: string; truncated: boolean; overflowFile?: string };
+  output: {
+    text: string;
+    truncated: boolean;
+    overflowFile?: string;
+    /** The overflow file already holds the whole raw output, front and tail. */
+    rawCompleted?: boolean;
+  };
   /** Who killed it (its owner's cancel, the app's quit): the exit is not news. */
   stoppedBy?: "owner" | "quit";
 };
@@ -120,6 +128,13 @@ export type JobManagerOptions = {
    * the Infinitary command's door reads them; absent keeps none.
    */
   shellGroups?: Pick<ShellGroups, "add">;
+  /**
+   * The bundled semantic CLI output filter binary (`./cliFilter.ts`): a
+   * finished known-noisy command's output is filtered through it before it
+   * reaches the model, with the raw output kept whole in the overflow file.
+   * Absent means no filtering: output passes through exactly as captured.
+   */
+  cliFilterPath?: string;
 };
 
 /**
@@ -312,7 +327,7 @@ export class JobManager {
       child.on("error", (error) => {
         append(Buffer.from(`${error.message}\n`));
       });
-      child.on("close", (code, signal) => {
+      child.on("close", async (code, signal) => {
         exited = true;
         this.limited.delete(shellId);
         if (timer) clearTimeout(timer);
@@ -325,7 +340,11 @@ export class JobManager {
         if (becameJob && job.stoppedBy === "quit" && signal === null)
           this.rows?.forget(id, input.ownerId);
         if (!becameJob) {
-          resolve({ kind: "done", exitCode: code, output: renderOutput(job.output) });
+          resolve({
+            kind: "done",
+            exitCode: code,
+            output: await this.filteredOutput(job, code),
+          });
           return;
         }
         if (job.stoppedBy) return;
@@ -335,7 +354,7 @@ export class JobManager {
           command: input.command,
           exitCode: code,
           durationMs: this.now() - startedAt,
-          tail: renderOutput(job.output),
+          tail: await this.filteredOutput(job, code),
         });
       });
 
@@ -354,6 +373,52 @@ export class JobManager {
         }, cap);
       }
     });
+  }
+
+  /**
+   * A finished command's output as it is shown: filtered through the
+   * bundled CLI filter when the command is a known noisy family and a
+   * filter binary is configured, raw otherwise. Filtering never replaces
+   * the exit code, and every line the filter drops stays recoverable: the
+   * overflow file is completed to the whole raw output (the evicted front
+   * JobManager already spilled, plus the live tail) and the filtered text
+   * names it. A missing, failing or silent filter and an unreadable
+   * overflow file all pass the captured output through unchanged, so
+   * filtering can only ever shorten a result, never lose one. The header
+   * is served to the crewmate's model, so it stays English.
+   */
+  private async filteredOutput(job: RunningJob, exitCode: number | null): Promise<string> {
+    const binary = this.options.cliFilterPath;
+    if (!binary) return renderOutput(job.output);
+    const family = cliFilterFamily(job.command);
+    if (!family) return renderOutput(job.output);
+    let front = "";
+    if (job.output.overflowFile) {
+      try {
+        front = readFileSync(job.output.overflowFile, "utf8");
+      } catch {
+        return renderOutput(job.output);
+      }
+    }
+    const rawFull = front + job.output.text;
+    if (rawFull.trim() === "") return renderOutput(job.output);
+    const filtered = await runCliFilter(binary, family, exitCode ?? 0, rawFull);
+    if (filtered === undefined) return renderOutput(job.output);
+    const shown = filtered.trimEnd();
+    if (shown === rawFull.trimEnd()) return renderOutput(job.output);
+    let file = job.output.overflowFile;
+    if (file) {
+      if (!job.output.rawCompleted) {
+        appendOverflow(file, job.output.text);
+        job.output.rawCompleted = true;
+      }
+    } else {
+      file = overflowFilePath("job-output", job.id);
+      appendOverflow(file, rawFull);
+      job.output.overflowFile = file;
+      job.output.rawCompleted = true;
+    }
+    return `[filtered command output: ${shown.length} of ${rawFull.trimEnd().length} characters shown; full raw output: ${file}]\n${shown}`;
   }
 
   runningJobCount(ownerId: string): number {

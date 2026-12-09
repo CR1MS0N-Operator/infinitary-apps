@@ -22,6 +22,7 @@ import { createClaudeSessionFactory } from "../claude/session";
 import { protectedPlaces } from "../files/fileReach";
 import { ForgeSignInStore } from "../forge";
 import { captureLoginPath, hostEnv } from "../hostEnv";
+import { resolveCliFilterBinary } from "../jobs/cliFilter";
 import { JobManager } from "../jobs/jobManager";
 import { Ticker } from "../orchestrator/ticker";
 import type { AccountVault } from "../pi/accountVault";
@@ -336,6 +337,11 @@ export async function startConversations(options: {
     // Below the UI on the home's own Mac, where its window draws the
     // character; on a separate Mac, at the run's own priority.
     belowUi: options.belowUi,
+    cliFilterPath:
+      resolveCliFilterBinary({
+        packaged: options.packaged ?? false,
+        resourcesDir: process.resourcesPath ?? "",
+      }) ?? undefined,
   });
   // Each task's own browser, here beside its shell (docs/task-browser.md,
   // "On another computer"); with no channel, no crewmate here has one.

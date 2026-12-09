@@ -130,6 +130,12 @@ extraResources:
   # beside bundled git and signed with the app.
   - from: vendor/tailscale
     to: tailscale
+  # The semantic CLI output filter (INA2-48 Piece 6): a zero-dependency Go
+  # program on the standard library alone, built by
+  # scripts/build-cli-filter.ts and shipped outside app.asar beside bundled
+  # git. Absent, JobManager passes command output through unfiltered.
+  - from: vendor/cli-filter
+    to: cli-filter
   # The task commands' launcher (docs/axi-commands.md): one shell script and
   # its infinitary-<tool>-axi links, put first on the search path of a task's shell
   # that has the tool (src/core/axi/channel.ts). A shell runs it by path, so

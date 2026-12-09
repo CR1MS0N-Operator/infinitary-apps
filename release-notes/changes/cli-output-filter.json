@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "cli-output-filter",
+      "reason": "Internal: a finished test or build command's output is filtered before it reaches the model, dropping passing-test noise while keeping every failure and stack trace and storing the raw output whole; nothing a person sees changes directly."
+    }
+  ]
+}

@@ -1,5 +1,12 @@
-import { execFileSync } from "node:child_process";
-import { existsSync, mkdirSync, readFileSync, symlinkSync, writeFileSync } from "node:fs";
+import { execFileSync, spawnSync } from "node:child_process";
+import {
+  chmodSync,
+  existsSync,
+  mkdirSync,
+  readFileSync,
+  symlinkSync,
+  writeFileSync,
+} from "node:fs";
 import { join } from "node:path";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
@@ -515,6 +522,125 @@ describe("JobManager (R2: the exit is the wake)", () => {
     expect(file).toBeTruthy();
     expect(readFileSync(file ?? "", "utf8")).toContain("line-1-padding-padding-padding");
   });
+});
+
+describe("JobManager semantic CLI output filter (INA2-48 Piece 6)", () => {
+  /** A stand-in filter: drops PASSOK lines, keeps everything else verbatim. */
+  function fakeFilter(script = ""): string {
+    const dir = scratchDir("infinitary-job-filter-");
+    const path = join(dir, "fake-filter");
+    writeFileSync(
+      path,
+      script ||
+        '#!/bin/sh\nwhile IFS= read -r line; do case "$line" in *PASSOK*) ;; *) printf \'%s\\n\' "$line";; esac; done\n',
+    );
+    chmodSync(path, 0o755);
+    return path;
+  }
+
+  function filteredJobs(cliFilterPath: string) {
+    return new JobManager({ onExit: () => {}, cliFilterPath });
+  }
+
+  it("filters a failing vitest-shaped command, keeps its exit code and spills the raw output whole", async () => {
+    const jobs = filteredJobs(fakeFilter());
+    const outcome = await jobs.run({
+      ownerId: "t1",
+      command:
+        "vitest() { printf 'PASSOK one\\nFAIL src/a.test.ts\\nAssertionError: nope\\n    at src/a.test.ts:3:5\\n'; return 7; }; vitest",
+      cwd: "/tmp",
+    });
+    if (outcome.kind !== "done") throw new Error("expected done");
+    expect(outcome.exitCode).toBe(7);
+    expect(outcome.output).not.toContain("PASSOK");
+    expect(outcome.output).toContain("FAIL src/a.test.ts");
+    expect(outcome.output).toContain("    at src/a.test.ts:3:5");
+    const file = outcome.output.match(/full raw output: (.+)\]/)?.[1];
+    expect(file).toBeTruthy();
+    expect(readFileSync(file ?? "", "utf8")).toContain("PASSOK one");
+  });
+
+  it("filters a pnpm test command, whose line names no vitest token", async () => {
+    const jobs = filteredJobs(fakeFilter());
+    const outcome = await jobs.run({
+      ownerId: "t1",
+      command: "pnpm() { printf 'PASSOK x\\nFAIL src/b.test.ts\\n'; return 1; }; pnpm test",
+      cwd: "/tmp",
+    });
+    if (outcome.kind !== "done") throw new Error("expected done");
+    expect(outcome.exitCode).toBe(1);
+    expect(outcome.output).not.toContain("PASSOK");
+    expect(outcome.output).toContain("FAIL src/b.test.ts");
+  });
+
+  it("passes an unknown command's output through byte-identical", async () => {
+    const jobs = filteredJobs(fakeFilter());
+    const outcome = await jobs.run({
+      ownerId: "t1",
+      command: "printf 'PASSOK kept\\nplain line\\n'",
+      cwd: "/tmp",
+    });
+    expect(outcome).toEqual({ kind: "done", exitCode: 0, output: "PASSOK kept\nplain line" });
+  });
+
+  it("passes output through raw when the filter binary is missing or fails", async () => {
+    const command = "vitest() { printf 'PASSOK one\\nFAIL src/a.test.ts\\n'; }; vitest";
+    for (const cliFilterPath of [
+      "/nonexistent/infinitary-cli-filter",
+      fakeFilter("#!/bin/sh\nexit 3\n"),
+    ]) {
+      const jobs = filteredJobs(cliFilterPath);
+      const outcome = await jobs.run({ ownerId: "t1", command, cwd: "/tmp" });
+      expect(outcome).toEqual({
+        kind: "done",
+        exitCode: 0,
+        output: "PASSOK one\nFAIL src/a.test.ts",
+      });
+    }
+  });
+
+  it("keeps the whole raw output in the overflow file when a long noisy run spills past the cap", async () => {
+    const jobs = filteredJobs(fakeFilter());
+    const outcome = await jobs.run({
+      ownerId: "t1",
+      command:
+        "vitest() { for i in $(seq 1 5000); do echo \"PASSOK line-$i-padding-padding\"; done; echo 'FAIL src/z.test.ts'; }; vitest",
+      cwd: "/tmp",
+    });
+    if (outcome.kind !== "done") throw new Error("expected done");
+    expect(outcome.output).toContain("FAIL src/z.test.ts");
+    expect(outcome.output).not.toContain("PASSOK");
+    const file = outcome.output.match(/full raw output: (.+)\]/)?.[1];
+    expect(file).toBeTruthy();
+    const raw = readFileSync(file ?? "", "utf8");
+    expect(raw).toContain("PASSOK line-1-padding-padding");
+    expect(raw).toContain("PASSOK line-5000-padding-padding");
+  });
+
+  const goAvailable = spawnSync("go", ["version"], { stdio: "ignore" }).status === 0;
+  it.runIf(goAvailable)(
+    "runs the real Go filter over a failing vitest-shaped log",
+    async () => {
+      const dir = scratchDir("infinitary-job-real-filter-");
+      const binary = join(dir, "infinitary-cli-filter");
+      const sourceDir = join(process.cwd(), "cli-filter");
+      execFileSync("go", ["build", "-o", binary, "."], { cwd: sourceDir });
+      const jobs = filteredJobs(binary);
+      const outcome = await jobs.run({
+        ownerId: "t1",
+        command:
+          "vitest() { printf '\\033[32m✓ src/ok.test.ts (3 tests) 12ms\\033[0m\\n\\033[31m FAIL  src/a.test.ts\\033[39m\\nAssertionError: nope\\n    at src/a.test.ts:3:5\\n Test Files  1 failed | 1 passed (2)\\n'; return 1; }; vitest",
+        cwd: "/tmp",
+      });
+      if (outcome.kind !== "done") throw new Error("expected done");
+      expect(outcome.exitCode).toBe(1);
+      expect(outcome.output).toContain("FAIL  src/a.test.ts");
+      expect(outcome.output).toContain("    at src/a.test.ts:3:5");
+      expect(outcome.output).not.toContain("✓");
+      expect(outcome.output).not.toContain("\u001b");
+    },
+    120_000,
+  );
 });
 
 describe("a job's exit wake", () => {

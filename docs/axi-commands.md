@@ -72,6 +72,15 @@ So a request tells the shell whose id it carries that its command reached the ap
 It waits at most one limit more, so a shell that goes on with other work after the command still becomes a job.
 A shell whose command reaches the app only after its limit is already a background job by then.
 
+## Filtered command output
+
+When a finished command is one of the known noisy families — a JavaScript test run (`vitest`, `jest`, or a package-manager `test` invocation such as `pnpm test`), `cargo test`, `go test`, `tsc`, or `git diff` — JobManager runs its captured output through the bundled semantic CLI output filter (`cli-filter/`, a zero-dependency Go program built by `scripts/build-cli-filter.ts` and shipped outside `app.asar` beside bundled git) before the output reaches the model, for a command finished inside its cap and for a background job's exit alike; a still-running job's live tail stays raw.
+The filter strips ANSI codes and drops passing-test noise while preserving every failure line, assertion and stack frame, and it falls back to the full stripped output if its own preservation self-check ever failed.
+The command's exit code is never the filter's to change: JobManager reports the command's own, passing it to the filter only so a failing run is filtered conservatively.
+Every dropped line stays recoverable: when filtering shortens the output, JobManager completes the overflow file to the whole raw output — the evicted front it already spilled plus the live tail — and the filtered text names that file.
+Filtering is optional at every step: an unknown command and a missing, failing or silent filter binary all pass the captured output through exactly as unfiltered commands are shown, so filtering can only shorten a result, never lose one.
+A development checkout may point `INFINITARY_CLI_FILTER_BIN` at a stand-in program (or `none` to opt out); packaged builds ignore it (`src/core/jobs/cliFilter.ts`).
+
 ## The runtime
 
 `runTaskAxiCli` (`src/core/axi/cli.ts`) is the shared runtime, built on `axi-sdk-js` 0.1.13, and runs only in the command process; `answerTaskAxiCommand` answers one listed command of a table with the same parsing and words, for the load wrapper's claims, receipts and peak requests in the app.

@@ -47,6 +47,7 @@ import { captureLoginPath } from "./hostEnv";
 import type { IntegrationKeys } from "./integrations";
 import { startHomeIntegrations } from "./integrations/homeIntegrations";
 import { startHomeSavedOutsideData } from "./integrations/homeSavedOutsideData";
+import { resolveCliFilterBinary } from "./jobs/cliFilter";
 import { type JobExit, JobManager } from "./jobs/jobManager";
 import { startHomeKnowledge } from "./knowledge/homeKnowledge";
 import { CATALOG_REFRESH_EVERY_MS, SETTINGS_READ_GAP_TICKS } from "./models/accountStore";
@@ -458,6 +459,7 @@ export async function createServices(
     now: ticker.now,
     onChange: () => scheduleWorkPresentation("jobs"),
     shellGroups,
+    cliFilterPath: resolveCliFilterBinary(host.app) ?? undefined,
   });
   // A refresh can un-bench a quota-benched Firstmate; wired after creation.
   let onQuotaRefreshed: () => void = () => {};
