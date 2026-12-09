@@ -1,0 +1,25 @@
+{
+  "systemPanelComputer": "컴퓨터",
+  "systemPanelCpu": "CPU",
+  "systemPanelFilterLabel": "이름으로 프로세스 필터링",
+  "systemPanelFilterPlaceholder": "이름으로 필터링",
+  "systemPanelLoad": "부하",
+  "systemPanelMemoryPressureCritical": "메모리 압박 심각",
+  "systemPanelMemoryPressureNormal": "메모리 압박 정상",
+  "systemPanelMemoryPressureWarning": "메모리 압박 경고",
+  "systemPanelNoProcesses": "일치하는 프로세스 없음",
+  "systemPanelProcesses": "프로세스",
+  "systemPanelRam": "RAM",
+  "systemPanelReadingUnavailable": "이 읽기는 사용할 수 없습니다",
+  "systemPanelSortByCpu": "CPU순 정렬",
+  "systemPanelSortByRam": "RAM순 정렬",
+  "systemPanelSortByThreads": "스레드순 정렬",
+  "systemPanelTemperature": "온도",
+  "systemPanelTemperatureUnavailable": "온도를 사용할 수 없습니다",
+  "systemPanelThreads": {
+    "plural": "count",
+    "other": "{count}개 스레드"
+  },
+  "systemPanelTopProcesses": "주요 프로세스",
+  "systemPanelUnavailable": "사용할 수 없음"
+}

@@ -100,6 +100,9 @@ A missing figure is unknown, never zero and never a panel's own math.
 Render unknown as unavailable, never zero usage or spare capacity.
 The values are physical-system facts rather than process limits or scheduling capacity, and must not be written into the panel store as live history.
 
+`computers.systemStats` reads the load average, process count, hottest processes and temperature of the home and each paired work computer, on a five-second cadence, with the same explicit unknown reasons (`docs/helper.md`, "System stats readings").
+A panel declares it in `reads` and subscribes like `computers.resources`; one shared feed asks each computer, and a figure it never read is unknown rather than zero.
+
 `batches.list` reads each project on batched pull requests from the app's own record: its line, its open batch with the checks the batch pass last read, the changes left out and the batches that ended in the last day (`PanelBatchRepo`; `docs/forge.md`, "The Batches panel").
 A panel declares it like any read; nothing in it asks where the project lives.
 

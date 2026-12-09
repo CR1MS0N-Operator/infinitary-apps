@@ -136,7 +136,6 @@ import { usageReportRoutes } from "./usageReport/usageConnection";
 import { adoptBundledGit } from "./workspace/bundledGit";
 import { RepoRegistry } from "./workspace/repoRegistry";
 import { readProjectSshHosts, readSshHostNames, sshHostName } from "./workspace/sshHostName";
-
 /**
  * The core composition root (daemon study D1,
  * data/fm3000-daemon-process-study-s1 section 4.5).
@@ -568,6 +567,7 @@ export async function createServices(
     computerLoads,
     pairing: devices,
     computerResourceFeed,
+    computerSystemStatsFeed,
     sshConnections,
     resetFarewells,
     reachOf,
@@ -1002,7 +1002,6 @@ export async function createServices(
   // Holds may change without a task write. Reconcile on the existing host clock too.
   ticker.register("work-presentation", TICK_PERIOD_MS, () => scheduleWorkPresentation("tick"));
   scheduleWorkPresentation("boot");
-
   // The microphone note an earlier version raised on the first hold to talk
   // is a line under the input now (docs/composer.md, "Voice"); one still on
   // the stack comes down.
@@ -1610,6 +1609,7 @@ export async function createServices(
     workDevices,
     computerResources,
     computerResourceFeed,
+    computerSystemStatsFeed,
     loadLine,
     computerLoads,
     automaticPlacement,

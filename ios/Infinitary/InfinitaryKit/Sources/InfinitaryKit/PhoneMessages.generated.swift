@@ -6296,6 +6296,26 @@ public enum PhoneMessages {
     public static func `starAskButton`() -> String { PhoneWords.format("starAskButton", []) }
     public static func `starAskLabel`() -> String { PhoneWords.format("starAskLabel", []) }
     public static func `starAskWords`() -> String { PhoneWords.format("starAskWords", []) }
+    public static func `systemPanelComputer`() -> String { PhoneWords.format("systemPanelComputer", []) }
+    public static func `systemPanelCpu`() -> String { PhoneWords.format("systemPanelCpu", []) }
+    public static func `systemPanelFilterLabel`() -> String { PhoneWords.format("systemPanelFilterLabel", []) }
+    public static func `systemPanelFilterPlaceholder`() -> String { PhoneWords.format("systemPanelFilterPlaceholder", []) }
+    public static func `systemPanelLoad`() -> String { PhoneWords.format("systemPanelLoad", []) }
+    public static func `systemPanelMemoryPressureCritical`() -> String { PhoneWords.format("systemPanelMemoryPressureCritical", []) }
+    public static func `systemPanelMemoryPressureNormal`() -> String { PhoneWords.format("systemPanelMemoryPressureNormal", []) }
+    public static func `systemPanelMemoryPressureWarning`() -> String { PhoneWords.format("systemPanelMemoryPressureWarning", []) }
+    public static func `systemPanelNoProcesses`() -> String { PhoneWords.format("systemPanelNoProcesses", []) }
+    public static func `systemPanelProcesses`() -> String { PhoneWords.format("systemPanelProcesses", []) }
+    public static func `systemPanelRam`() -> String { PhoneWords.format("systemPanelRam", []) }
+    public static func `systemPanelReadingUnavailable`() -> String { PhoneWords.format("systemPanelReadingUnavailable", []) }
+    public static func `systemPanelSortByCpu`() -> String { PhoneWords.format("systemPanelSortByCpu", []) }
+    public static func `systemPanelSortByRam`() -> String { PhoneWords.format("systemPanelSortByRam", []) }
+    public static func `systemPanelSortByThreads`() -> String { PhoneWords.format("systemPanelSortByThreads", []) }
+    public static func `systemPanelTemperature`() -> String { PhoneWords.format("systemPanelTemperature", []) }
+    public static func `systemPanelTemperatureUnavailable`() -> String { PhoneWords.format("systemPanelTemperatureUnavailable", []) }
+    public static func `systemPanelThreads`(`count`: Int) -> String { PhoneWords.format("systemPanelThreads", [`count`]) }
+    public static func `systemPanelTopProcesses`() -> String { PhoneWords.format("systemPanelTopProcesses", []) }
+    public static func `systemPanelUnavailable`() -> String { PhoneWords.format("systemPanelUnavailable", []) }
     public static func `taskBacklogCrewStopped`(`until`: String, `why`: String) -> String { PhoneWords.format("taskBacklogCrewStopped", [`until`, `why`]) }
     public static func `taskBacklogReviewStopped`(`review`: String, `until`: String, `why`: String) -> String { PhoneWords.format("taskBacklogReviewStopped", [`review`, `until`, `why`]) }
     public static func `taskBacklogStartedOnReason`(`reason`: String) -> String { PhoneWords.format("taskBacklogStartedOnReason", [`reason`]) }
@@ -13008,6 +13028,26 @@ extension PhoneWords {
         "starAskButton": [],
         "starAskLabel": [],
         "starAskWords": [],
+        "systemPanelComputer": [],
+        "systemPanelCpu": [],
+        "systemPanelFilterLabel": [],
+        "systemPanelFilterPlaceholder": [],
+        "systemPanelLoad": [],
+        "systemPanelMemoryPressureCritical": [],
+        "systemPanelMemoryPressureNormal": [],
+        "systemPanelMemoryPressureWarning": [],
+        "systemPanelNoProcesses": [],
+        "systemPanelProcesses": [],
+        "systemPanelRam": [],
+        "systemPanelReadingUnavailable": [],
+        "systemPanelSortByCpu": [],
+        "systemPanelSortByRam": [],
+        "systemPanelSortByThreads": [],
+        "systemPanelTemperature": [],
+        "systemPanelTemperatureUnavailable": [],
+        "systemPanelThreads": ["count"],
+        "systemPanelTopProcesses": [],
+        "systemPanelUnavailable": [],
         "taskBacklogCrewStopped": ["until", "why"],
         "taskBacklogReviewStopped": ["review", "until", "why"],
         "taskBacklogStartedOnReason": ["reason"],
@@ -13639,6 +13679,7 @@ extension PhoneWords {
         "settingsUsageWrappedRoomOrbit": "count",
         "shellGateFreshCheckLine": "count",
         "shellProjectMoreCount": "count",
+        "systemPanelThreads": "count",
         "taskLeftoversEvidenceAnd": "count",
         "taskLeftoversOthers": "count",
         "uiCardListAside": "count",

@@ -129,6 +129,8 @@ export class LocalWindow {
         // The computers' live readings, outside the numbering.
         if (channel === "inf:computers:resources")
           options.broadcast("inf:computers:resources", payload, false);
+        if (channel === "inf:computers:system-stats")
+          options.broadcast("inf:computers:system-stats", payload, false);
         // An open card's draft another window changed, outside the numbering.
         if (channel === "inf:cards:draft") options.broadcast("inf:cards:draft", payload, false);
       },

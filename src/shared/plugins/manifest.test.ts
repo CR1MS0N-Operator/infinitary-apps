@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { READ_NAMES } from "../reads";
 import {
   canonicalCapabilities,
   consentSummary,
@@ -160,6 +161,19 @@ describe("parsePluginManifest", () => {
     expect(() =>
       parsePluginManifest({ ...minimal, capabilities: { reads: ["SELECT *"] } }),
     ).toThrow(/reads/);
+    // The catalog spells two names with a capital segment; both must parse.
+    expect(
+      parsePluginManifest({
+        ...minimal,
+        capabilities: { reads: ["computers.systemStats", "usage.taskCosts"] },
+      }).capabilities.reads,
+    ).toEqual(["computers.systemStats", "usage.taskCosts"]);
+    // Every name the catalog itself spells must parse as a grant.
+    for (const name of READ_NAMES) {
+      expect(
+        parsePluginManifest({ ...minimal, capabilities: { reads: [name] } }).capabilities.reads,
+      ).toEqual([name]);
+    }
   });
 });
 

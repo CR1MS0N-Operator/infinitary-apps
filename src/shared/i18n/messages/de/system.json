@@ -1,0 +1,26 @@
+{
+  "systemPanelComputer": "Computer",
+  "systemPanelCpu": "CPU",
+  "systemPanelFilterLabel": "Prozesse nach Namen filtern",
+  "systemPanelFilterPlaceholder": "Nach Namen filtern",
+  "systemPanelLoad": "Last",
+  "systemPanelMemoryPressureCritical": "Speicherdruck kritisch",
+  "systemPanelMemoryPressureNormal": "Speicherdruck normal",
+  "systemPanelMemoryPressureWarning": "Speicherdruck Warnung",
+  "systemPanelNoProcesses": "Keine Prozesse passen",
+  "systemPanelProcesses": "Prozesse",
+  "systemPanelRam": "RAM",
+  "systemPanelReadingUnavailable": "Diese Messung ist nicht verfügbar",
+  "systemPanelSortByCpu": "Nach CPU sortieren",
+  "systemPanelSortByRam": "Nach RAM sortieren",
+  "systemPanelSortByThreads": "Nach Threads sortieren",
+  "systemPanelTemperature": "Temperatur",
+  "systemPanelTemperatureUnavailable": "Temperatur nicht verfügbar",
+  "systemPanelThreads": {
+    "plural": "count",
+    "one": "{count} Thread",
+    "other": "{count} Threads"
+  },
+  "systemPanelTopProcesses": "Top-Prozesse",
+  "systemPanelUnavailable": "Nicht verfügbar"
+}

@@ -5,6 +5,7 @@ import activityManifest from "../panels/activity/manifest.json" with { type: "js
 import automationManifest from "../panels/automation/manifest.json" with { type: "json" };
 import knowledgeManifest from "../panels/knowledge/manifest.json" with { type: "json" };
 import nowManifest from "../panels/now/manifest.json" with { type: "json" };
+import systemManifest from "../panels/system/manifest.json" with { type: "json" };
 import type { PersonalManifest } from "./personal/contracts";
 import {
   DEFAULT_PERSONAL_ORDER,
@@ -96,6 +97,7 @@ export type AppPanelGates = Readonly<Partial<Record<AppPanelGate, boolean>>>;
  */
 export const APP_PANEL_FOLDERS: readonly AppPanelFolder[] = [
   { id: "activity", manifest: personalManifestSchema.parse(activityManifest), views: [] },
+  { id: "system", manifest: personalManifestSchema.parse(systemManifest), views: [] },
   { id: "now", manifest: personalManifestSchema.parse(nowManifest), views: ["board"] },
   {
     id: "knowledge",

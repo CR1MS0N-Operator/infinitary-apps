@@ -5091,6 +5091,30 @@
       <string>%1$ld مشروع آخر</string>
     </dict>
   </dict>
+  <key>systemPanelThreads</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>zero</key>
+      <string>%1$ld مؤشر ترابط</string>
+      <key>one</key>
+      <string>%1$ld مؤشر ترابط</string>
+      <key>two</key>
+      <string>%1$ld مؤشرا ترابط</string>
+      <key>few</key>
+      <string>%1$ld مؤشرات ترابط</string>
+      <key>many</key>
+      <string>%1$ld مؤشر ترابط</string>
+      <key>other</key>
+      <string>%1$ld مؤشر ترابط</string>
+    </dict>
+  </dict>
   <key>taskLeftoversEvidenceAnd</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>

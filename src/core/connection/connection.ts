@@ -86,6 +86,7 @@ import {
   pastCardFor,
   SENT_FILES,
   SENT_PICTURES,
+  SYSTEM_STATS_LIVE,
   threadAnswerFor,
   withoutFileKinds,
 } from "./cardCompatibility";
@@ -144,6 +145,7 @@ import { resultText } from "./heldAnswers";
 import { type FrameAbout, Outbox } from "./outbox";
 import { holdStaged, readRequest } from "./stagedText";
 import { actionReadsFor, withoutUnreadActions } from "./taskAllow";
+import { unnumberedPush } from "./unnumberedPushes";
 import {
   COMPUTER_READINGS_LIVE,
   EVERY_VIEW_ASKS,
@@ -167,17 +169,6 @@ export type {
   WorkDeviceVersion,
 } from "./connectionTypes";
 export type { HomeSource } from "./homeSource";
-
-/** The push the computers' readings ride (`COMPUTER_READINGS_LIVE`). */
-const READINGS_CHANNEL = "inf:computers:resources";
-
-/**
- * The push a card's draft rides (`CARD_DRAFTS_CHANGE`): a window reads every
- * draft again at each welcome, so a change it missed while dropped is never
- * replayed, and a stream of picks and words never pushes a dropped view's
- * place out of the journal.
- */
-const DRAFTS_CHANNEL = "inf:cards:draft";
 
 /**
  * Who a client the local door admitted is (docs/connection.md, "The local
@@ -535,11 +526,7 @@ export function startConnection(options: ConnectionOptions): HomeConnection {
       const unnumbered =
         channel === "inf:event" && isStreamedEvent(payload as FmEvent)
           ? (client: Client) => client.streamed
-          : channel === READINGS_CHANNEL
-            ? (client: Client) => client.readings
-            : channel === DRAFTS_CHANNEL
-              ? (client: Client) => client.drafts
-              : null;
+          : unnumberedPush(channel);
       if (unnumbered) {
         try {
           sendUnnumbered(channel, payload, unnumbered);
@@ -714,6 +701,7 @@ export function startConnection(options: ConnectionOptions): HomeConnection {
       client.streamed = unnumberedFor(hello, STREAMED_EVENTS_LIVE);
       client.readings = unnumberedFor(hello, COMPUTER_READINGS_LIVE);
       client.drafts = listsChange(hello.changes, CARD_DRAFTS_CHANGE) ? "live" : "none";
+      client.systemStats = listsChange(hello.changes, SYSTEM_STATS_LIVE) ? "live" : "none";
       // From the welcome on, a long frame goes as parts to a device that reads them.
       client.out.parts = readsFrameParts(hello.protocolVersion, hello.changes);
       // A view changes things across majors its floor allows; work only on this home's own.
@@ -1006,6 +994,7 @@ export function startConnection(options: ConnectionOptions): HomeConnection {
         streamed: "none",
         readings: "none",
         drafts: "none",
+        systemStats: "none",
         access: "read",
         closing: false,
         out: new Outbox(ws, pacing),

@@ -25,6 +25,11 @@ export type ProcessReading = {
   bornMs?: number;
   cpuMs?: number;
   residentBytes: number;
+  /** Its short program name only, never a command line: a Mac's is read from `ps`, Windows' from the system table. */
+  name?: string;
+  /** Thread count where the system lists it: Linux and Windows in the process table, a Mac by `ps -M`.
+   * Absent when unreadable, never 0 to stand for unknown. */
+  threads?: number;
   /** A zombie retains its identity but cannot witness a living payload launch. */
   exited?: boolean;
   stopped?: boolean;
@@ -154,7 +159,7 @@ function linuxConfigValue(name: "CLK_TCK" | "PAGESIZE"): Promise<number | undefi
 export function linuxProcessTime(
   text: string,
   ticks: number,
-): { cpuMs: number; started: string } | undefined {
+): { cpuMs: number; started: string; name?: string; threads?: number } | undefined {
   const end = text.lastIndexOf(")");
   if (end < 0 || !Number.isFinite(ticks) || ticks <= 0) return undefined;
   const fields = text
@@ -173,7 +178,17 @@ export function linuxProcessTime(
     !/^\d+$/.test(born)
   )
     return undefined;
-  return { cpuMs: ((user + system) * 1000) / ticks, started: `linux:${born}` };
+  // comm sits inside the parentheses and may hold spaces or more parentheses;
+  // num_threads is field 20, after the state field the slice starts at.
+  const open = text.indexOf("(");
+  const name = open >= 0 && open < end ? text.slice(open + 1, end).slice(0, 128) : undefined;
+  const threads = Number(fields[17]);
+  return {
+    cpuMs: ((user + system) * 1000) / ticks,
+    started: `linux:${born}`,
+    ...(name ? { name } : {}),
+    ...(Number.isInteger(threads) && threads > 0 && threads <= 65_536 ? { threads } : {}),
+  };
 }
 
 /**
@@ -227,6 +242,8 @@ export function linuxProcess(
     ...(time
       ? {
           cpuMs: time.cpuMs,
+          ...(time.name ? { name: time.name } : {}),
+          ...(time.threads === undefined ? {} : { threads: time.threads }),
           ...(bootMs === undefined || ticks === undefined
             ? {}
             : { bornMs: bootMs + (Number(born) * 1000) / ticks }),
@@ -331,6 +348,60 @@ export function readProcessPass(): Promise<ProcessPass> {
 
 export async function readProcesses(): Promise<ProcessReading[] | null> {
   return (await readProcessPass()).rows;
+}
+
+/** Short program name and thread count, where a process table does not carry them itself. */
+export type ProcessMetadata = { name?: string; threads?: number };
+
+/**
+ * A Mac's `ps -M` table: one line per thread, each its process number and the
+ * program's short name. The lines of one process are its threads, so counting
+ * them is the count, and the name keeps only the program's own last part.
+ */
+export function processesMetadataFromPs(text: string): Map<number, ProcessMetadata> | null {
+  const rows = new Map<number, ProcessMetadata>();
+  for (const line of text.split("\n")) {
+    if (!line.trim()) continue;
+    const match = /^\s*(\d+)\s+(\S.*?)\s*$/.exec(line);
+    if (!match) return null;
+    const pid = Number(match[1]);
+    if (!Number.isSafeInteger(pid) || pid <= 0) return null;
+    const before = rows.get(pid);
+    const name = before?.name ?? (match[2] ?? "").split(/[\\/]/).pop()?.slice(0, 128);
+    rows.set(pid, {
+      ...(name ? { name } : {}),
+      threads: (before?.threads ?? 0) + 1,
+    });
+  }
+  return rows.size ? rows : null;
+}
+
+/**
+ * The short names and thread counts of these processes on a Mac, whose own ps
+ * table carries neither: `-M` lists a line per thread. Other systems carry both
+ * in the process table already, so they read nothing here. Best effort: a ps
+ * that refuses leaves them unknown, and the caller omits those rows rather
+ * than making up a count.
+ */
+export async function readProcessMetadata(
+  pids: readonly number[],
+): Promise<Map<number, ProcessMetadata>> {
+  if (hostPlatform() !== "darwin" || pids.length === 0) return new Map();
+  try {
+    const { stdout } = await exec(
+      "/bin/ps",
+      ["-M", "-ww", "-p", pids.join(","), "-o", "pid=,comm="],
+      {
+        env: hostEnv({ LC_ALL: "C" }),
+        encoding: "utf8",
+        timeout: RESOURCE_READ_TIMEOUT_MS,
+        maxBuffer: 4 * 1024 * 1024,
+      },
+    );
+    return processesMetadataFromPs(stdout) ?? new Map();
+  } catch {
+    return new Map();
+  }
 }
 
 /**

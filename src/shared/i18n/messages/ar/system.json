@@ -1,0 +1,30 @@
+{
+  "systemPanelComputer": "الكمبيوتر",
+  "systemPanelCpu": "وحدة المعالجة",
+  "systemPanelFilterLabel": "تصفية العمليات بالاسم",
+  "systemPanelFilterPlaceholder": "التصفية بالاسم",
+  "systemPanelLoad": "الحمل",
+  "systemPanelMemoryPressureCritical": "ضغط الذاكرة حرج",
+  "systemPanelMemoryPressureNormal": "ضغط الذاكرة طبيعي",
+  "systemPanelMemoryPressureWarning": "ضغط الذاكرة: تحذير",
+  "systemPanelNoProcesses": "لا توجد عمليات مطابقة",
+  "systemPanelProcesses": "العمليات",
+  "systemPanelRam": "الذاكرة",
+  "systemPanelReadingUnavailable": "هذه القراءة غير متاحة",
+  "systemPanelSortByCpu": "الفرز حسب المعالج",
+  "systemPanelSortByRam": "الفرز حسب الذاكرة",
+  "systemPanelSortByThreads": "الفرز حسب مؤشرات الترابط",
+  "systemPanelTemperature": "درجة الحرارة",
+  "systemPanelTemperatureUnavailable": "درجة الحرارة غير متاحة",
+  "systemPanelThreads": {
+    "plural": "count",
+    "zero": "{count} مؤشر ترابط",
+    "one": "{count} مؤشر ترابط",
+    "two": "{count} مؤشرا ترابط",
+    "few": "{count} مؤشرات ترابط",
+    "many": "{count} مؤشر ترابط",
+    "other": "{count} مؤشر ترابط"
+  },
+  "systemPanelTopProcesses": "أهم العمليات",
+  "systemPanelUnavailable": "غير متاح"
+}

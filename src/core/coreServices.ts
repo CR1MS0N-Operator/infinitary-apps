@@ -72,6 +72,7 @@ import type { AutomaticPlacement } from "./placed/automaticPlacement";
 import type { ComputerLoads } from "./placed/computerLoads";
 import type { ComputerResourceFeed } from "./placed/computerResourceFeed";
 import type { ComputerResources } from "./placed/computerResources";
+import type { ComputerSystemStatsFeed } from "./placed/computerSystemStats";
 import type { LoadLine } from "./placed/loadLine";
 import type { HomeBrowsers } from "./placed/placedBrowsers";
 import type { PlacedWork } from "./placed/placedWork";
@@ -370,6 +371,7 @@ export type CoreServices = {
   /** Demand-only resource facts; does not choose or move a task. */
   computerResources: ComputerResources;
   computerResourceFeed: ComputerResourceFeed;
+  computerSystemStatsFeed: ComputerSystemStatsFeed;
   loadLine: LoadLine;
   computerLoads: ComputerLoads;
   automaticPlacement: AutomaticPlacement;

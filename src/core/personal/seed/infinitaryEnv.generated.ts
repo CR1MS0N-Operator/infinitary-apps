@@ -70,6 +70,7 @@ declare module "@infinitary/contracts" {
    */
   export type PanelReadName =
     | "computers.resources"
+    | "computers.systemStats"
     | "quota.snapshot"
     | "tasks.board"
     | "tasks.detail"
@@ -133,6 +134,40 @@ declare module "@infinitary/contracts" {
       computerId: string | null;
       label: string;
       reading: PanelComputerResourceReading;
+    }[];
+  };
+
+  /**
+   * computers.systemStats: one computer's load, processes and temperature as
+   * a System stats panel shows them. A process carries its short name alone -
+   * arguments, environment, paths and usernames never cross. An absent or
+   * unavailable figure is unknown, never zero.
+   */
+  export type PanelSystemStatsProcess = {
+    name: string;
+    threadCount: number;
+    cpuCores?: number;
+    residentBytes: number;
+  };
+
+  export type PanelSystemStatsReading =
+    | {
+        status: "sampled";
+        /** The one-minute load average. Absent on Windows, which reports none: unknown, never 0. */
+        loadAverage?: number;
+        processCount: number;
+        /** The hottest processes by processor use, at most 50. */
+        topProcesses: PanelSystemStatsProcess[];
+        temperature: { status: "celsius"; celsius: number } | { status: "unavailable" };
+      }
+    | { status: "unknown"; reason: "out-of-reach" | "unsupported" | "unavailable" };
+
+  /** computers.systemStats: the home (null) and each paired work computer. */
+  export type PanelComputerSystemStats = {
+    computers: {
+      computerId: string | null;
+      label: string;
+      reading: PanelSystemStatsReading;
     }[];
   };
 
@@ -1007,39 +1042,41 @@ declare module "@infinitary/contracts" {
   /** The value each read delivers. */
   export type PanelReadValue<N extends PanelReadName> = N extends "computers.resources"
     ? PanelComputerResources
-    : N extends "quota.snapshot"
-      ? PanelQuotaSnapshot
-      : N extends "tasks.board"
-        ? PanelTaskBoard
-        : N extends "tasks.detail"
-          ? PanelTaskDetail
-          : N extends "tasks.search"
-            ? PanelTaskSearch
-            : N extends "forge.changes"
-              ? PanelForgeChanges
-              : N extends "automation.list"
-                ? PanelAutomationRules
-                : N extends "automation.kept"
-                  ? PanelKeptJobs
-                  : N extends "batches.list"
-                    ? PanelBatches
-                    : N extends "knowledge.collections"
-                      ? PanelKnowledgeCollections
-                      : N extends "knowledge.graph"
-                        ? PanelKnowledgeGraph
-                        : N extends "knowledge.concepts"
-                          ? PanelKnowledgeConcepts
-                          : N extends "knowledge.findings"
-                            ? PanelKnowledgeFindings
-                            : N extends "knowledge.entry"
-                              ? PanelKnowledgeEntryRead
-                              : N extends "knowledge.directions"
-                                ? PanelKnowledgeDirections
-                                : N extends "knowledge.direction"
-                                  ? PanelKnowledgeDirectionRead
-                                  : N extends "settings.current"
-                                    ? PanelSettings
-                                    : PanelFeedLine[];
+    : N extends "computers.systemStats"
+      ? PanelComputerSystemStats
+      : N extends "quota.snapshot"
+        ? PanelQuotaSnapshot
+        : N extends "tasks.board"
+          ? PanelTaskBoard
+          : N extends "tasks.detail"
+            ? PanelTaskDetail
+            : N extends "tasks.search"
+              ? PanelTaskSearch
+              : N extends "forge.changes"
+                ? PanelForgeChanges
+                : N extends "automation.list"
+                  ? PanelAutomationRules
+                  : N extends "automation.kept"
+                    ? PanelKeptJobs
+                    : N extends "batches.list"
+                      ? PanelBatches
+                      : N extends "knowledge.collections"
+                        ? PanelKnowledgeCollections
+                        : N extends "knowledge.graph"
+                          ? PanelKnowledgeGraph
+                          : N extends "knowledge.concepts"
+                            ? PanelKnowledgeConcepts
+                            : N extends "knowledge.findings"
+                              ? PanelKnowledgeFindings
+                              : N extends "knowledge.entry"
+                                ? PanelKnowledgeEntryRead
+                                : N extends "knowledge.directions"
+                                  ? PanelKnowledgeDirections
+                                  : N extends "knowledge.direction"
+                                    ? PanelKnowledgeDirectionRead
+                                    : N extends "settings.current"
+                                      ? PanelSettings
+                                      : PanelFeedLine[];
 
   // --- the app's own record, through SQL -------------------------------------
 

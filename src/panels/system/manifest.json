@@ -1,0 +1,9 @@
+{
+  "api": 1,
+  "title": "System",
+  "placement": { "x": "left", "y": "bottom" },
+  "order": 20,
+  "size": "content",
+  "presence": { "code": true },
+  "reads": ["computers.resources", "computers.systemStats"]
+}

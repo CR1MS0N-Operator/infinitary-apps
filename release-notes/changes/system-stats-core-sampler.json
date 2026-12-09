@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "system-stats-core-sampler",
+      "reason": "Nothing you can see yet: this reads system stats in the core and the helper for the coming System stats panel; no panel appears until the next piece."
+    }
+  ]
+}
