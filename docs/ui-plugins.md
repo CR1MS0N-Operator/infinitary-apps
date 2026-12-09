@@ -695,6 +695,8 @@ The compiler admits a panel's own stylesheet as text: `import styles from "./boa
 ### The app's own panels are ordinary folders (piece 7)
 
 Tasks and Activity are `src/panels/now/` and `src/panels/activity/`, each the folder a panel from elsewhere is: a `manifest.json`, a `panel.tsx`, card views under `cards/`, its own stylesheets, and files of its own, importing only React, `@infinitary/ui`, its own files and `@infinitary/contracts` for types.
+System, `src/panels/system/`, is the same kind of ungated folder, placed under Activity on the left rail and shown by default.
+Its manifest declares `computers.resources` and `computers.systemStats` (`docs/helper.md`, "System stats readings"), and the panel lists each computer's busiest processes with a name filter and a CPU, RAM or threads sort, read-only.
 The task board is the Tasks panel's card `board` (`docs/task-board.md`), its header button and its commands the manifest's.
 No code of the app's names either: the app reads each folder's manifest once (`APP_PANEL_FOLDERS` in `src/shared/surfaces.ts`) for the rails' titles and places and the first mate's "your surfaces", and registers each as a side panel exactly as it registers a panel from elsewhere (`FramedPanelBody`, `framedCardBody`), served the reads and moves its manifest asks for, with one difference, a label: the app's own carry no maker's name.
 The main build compiles each folder with the panel compiler for the frame realm (`compileAppPanels` in `scripts/frame-lib.ts`, through Vite's `runnerImport`) into the lib as `builtin/<id>/panel.mjs` and `builtin/<id>/cards/<view>.mjs`, pinned like every lib file; a mount names one with `{ source: "builtin" }`.

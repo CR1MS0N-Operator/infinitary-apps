@@ -102,6 +102,7 @@ The values are physical-system facts rather than process limits or scheduling ca
 
 `computers.systemStats` reads the load average, process count, hottest processes and temperature of the home and each paired work computer, on a five-second cadence, with the same explicit unknown reasons (`docs/helper.md`, "System stats readings").
 A panel declares it in `reads` and subscribes like `computers.resources`; one shared feed asks each computer, and a figure it never read is unknown rather than zero.
+The app's own System panel (`src/panels/system/`) declares both reads and puts this shape in front of a person: CPU and RAM, load, process count, temperature where reported, and the five hottest processes, sortable and filterable by name, with a computer switcher only when a paired work computer exists.
 
 `batches.list` reads each project on batched pull requests from the app's own record: its line, its open batch with the checks the batch pass last read, the changes left out and the batches that ended in the last day (`PanelBatchRepo`; `docs/forge.md`, "The Batches panel").
 A panel declares it like any read; nothing in it asks where the project lives.

@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "system-stats-docs-release",
+      "reason": "Documentation only: this change describes the System panel and its read in the docs and on the docs site; the panel itself and its user-facing note (system-stats-panel) landed in the piece before it."
+    }
+  ]
+}

@@ -17,6 +17,11 @@ Infinitary comes with these panels.
 
 - **Activity**, at the bottom of the left rail.
   It shows what your first mate and your crew are doing, one line at a time.
+- **System**, under Activity on the left rail.
+  It shows how hard your computer is working: CPU and memory use, load, how many processes are running, and the temperature when your computer reports one.
+  It lists the five busiest processes, which you can sort by CPU, memory or threads and filter by name.
+  If you have paired another computer, a switch at its top lets you read that computer instead.
+  It only reads: it cannot stop or change a process.
 - **Tasks**, at the bottom of the right rail.
   It lists your tasks and shows which ones are waiting for you.
   Its **Search tasks** button finds a task, and **Open task board** opens the whole board.

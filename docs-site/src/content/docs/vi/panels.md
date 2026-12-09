@@ -3,7 +3,7 @@ source:
   start:
     "36cb9da5d82b7fde"
   "#the-apps-own-panels":
-    "34f3e368de2569f9"
+    "a89bcaf59035338d"
   "#arrange-your-panels":
     "03bec221a1bf3117"
   "#remove-a-panel":
@@ -34,6 +34,11 @@ Infinitary đi kèm các bảng sau.
 
 - **Hoạt động**, ở cuối thanh bên trái.
   Bảng này hiển thị những gì thuyền phó và thủy thủ đoàn của bạn đang làm, từng dòng một.
+- **System**, dưới Hoạt động trên thanh bên trái.
+  Bảng này hiển thị mức độ làm việc của máy tính của bạn: mức sử dụng CPU và bộ nhớ, tải, số quy trình đang chạy, và nhiệt độ khi máy tính của bạn báo cáo một mức nhiệt độ.
+  Bảng này liệt kê năm quy trình bận rộn nhất, bạn có thể sắp xếp theo CPU, bộ nhớ hoặc luồng và lọc theo tên.
+  Nếu bạn đã ghép nối một máy tính khác, một công tắc ở trên cùng cho phép đọc máy tính đó thay thế.
+  Nó chỉ đọc: nó không thể dừng hoặc thay đổi một quy trình.
 - **Tác vụ**, ở cuối thanh bên phải.
   Bảng này liệt kê các tác vụ của bạn và cho thấy tác vụ nào đang chờ bạn.
   Nút **Tìm kiếm tác vụ** của nó tìm một tác vụ, và **Mở bảng tác vụ** mở toàn bộ bảng tác vụ.

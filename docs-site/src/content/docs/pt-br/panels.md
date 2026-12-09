@@ -3,7 +3,7 @@ source:
   start:
     "36cb9da5d82b7fde"
   "#the-apps-own-panels":
-    "34f3e368de2569f9"
+    "a89bcaf59035338d"
   "#arrange-your-panels":
     "03bec221a1bf3117"
   "#remove-a-panel":
@@ -34,6 +34,11 @@ O Infinitary vem com estes painéis.
 
 - **Atividade**, embaixo, na barra lateral esquerda.
   Ele mostra o que seu imediato e sua tripulação estão fazendo, uma linha de cada vez.
+- **System**, abaixo de Atividade, na barra lateral esquerda.
+  Ele mostra o quanto seu computador está trabalhando: uso de CPU e memória, carga, quantos processos estão em execução e a temperatura quando seu computador a informa.
+  Ele lista os cinco processos mais ocupados, que você pode ordenar por CPU, memória ou threads e filtrar por nome.
+  Se você emparelhou outro computador, uma chave no topo permite ler esse computador em vez disso.
+  Ele só lê: não pode parar nem alterar um processo.
 - **Tarefas**, embaixo, na barra lateral direita.
   Ele lista suas tarefas e mostra quais estão esperando por você.
   O botão **Buscar tarefas** dele encontra uma tarefa, e **Abrir o quadro de tarefas** abre o quadro inteiro.

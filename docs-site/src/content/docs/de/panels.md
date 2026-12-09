@@ -3,7 +3,7 @@ source:
   start:
     "36cb9da5d82b7fde"
   "#the-apps-own-panels":
-    "34f3e368de2569f9"
+    "a89bcaf59035338d"
   "#arrange-your-panels":
     "03bec221a1bf3117"
   "#remove-a-panel":
@@ -34,6 +34,11 @@ Infinitary bringt diese Panels mit.
 
 - **Aktivität**, unten auf der linken Leiste.
   Es zeigt, woran dein erster Offizier und deine Crew gerade arbeiten, Zeile für Zeile.
+- **System**, unter „Aktivität“ auf der linken Leiste.
+  Es zeigt, wie hart dein Computer arbeitet: CPU- und Speicherauslastung, Last, wie viele Prozesse laufen, und die Temperatur, wenn dein Computer eine meldet.
+  Es listet die fünf beschäftigtsten Prozesse, die du nach CPU, Speicher oder Threads sortieren und nach Namen filtern kannst.
+  Wenn du einen weiteren Computer gekoppelt hast, kannst du mit dem Schalter oben stattdessen diesen Computer lesen.
+  Es liest nur: Es kann keinen Prozess stoppen oder ändern.
 - **Aufgaben**, unten auf der rechten Leiste.
   Es listet deine Aufgaben auf und zeigt, welche auf dich warten.
   Mit der Schaltfläche **Aufgaben durchsuchen** findest du eine Aufgabe, und **Aufgabenboard öffnen** öffnet die ganze Tafel.

@@ -3,7 +3,7 @@ source:
   start:
     "36cb9da5d82b7fde"
   "#the-apps-own-panels":
-    "34f3e368de2569f9"
+    "a89bcaf59035338d"
   "#arrange-your-panels":
     "03bec221a1bf3117"
   "#remove-a-panel":
@@ -34,6 +34,11 @@ Infinitary est fourni avec ces panneaux.
 
 - **Activité**, en bas de la colonne de gauche.
   Il montre ce que font votre second et votre équipage, une ligne à la fois.
+- **System**, sous Activité dans la colonne de gauche.
+  Il montre l’effort de votre ordinateur : utilisation du processeur et de la mémoire, charge, nombre de processus en cours et température lorsque votre ordinateur en signale une.
+  Il liste les cinq processus les plus actifs, que vous pouvez trier par processeur, mémoire ou fils et filtrer par nom.
+  Si vous avez associé un autre ordinateur, un sélecteur en haut vous permet de lire cet ordinateur à la place.
+  Il lit seulement : il ne peut ni arrêter ni modifier un processus.
 - **Tâches**, en bas de la colonne de droite.
   Il liste vos tâches et montre lesquelles vous attendent.
   Son bouton **Rechercher des tâches** trouve une tâche, et **Ouvrir le tableau des tâches** ouvre le tableau complet.
