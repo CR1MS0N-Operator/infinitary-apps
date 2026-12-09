@@ -404,6 +404,7 @@
     <string name="accountsSavedResetUsedAutoChecking">Infinitary đã dùng một lượt đặt lại đã lưu trên %1$s để công việc đang chờ có thể tiếp tục. Ứng dụng đang kiểm tra lại hạn mức.</string>
     <string name="accountsSavedResetUsedChecking">Đã dùng một lượt đặt lại đã lưu trên %1$s. Infinitary đang kiểm tra lại hạn mức.</string>
     <string name="accountsUseSavedResetsSignInFirst">Codex chưa đăng nhập vào %1$s, nên Tự động dùng lượt đặt lại đã lưu vẫn tắt. Hãy bật tùy chọn này trên dòng của tài khoản trong Cài đặt để đăng nhập Codex.</string>
+    <string name="activityPanelFirstmateSeat">Thuyền phó %1$s</string>
     <string name="activityPanelLinesLabel">Các dòng hoạt động</string>
     <string name="attachCancelled">Đã hủy %1$s</string>
     <string name="automationEventsSkipped">Sự kiện đã bỏ qua</string>
@@ -1438,6 +1439,7 @@
     <string name="crewmateFirstmate">Thuyền phó</string>
     <string name="crewmateFirstmateBranched">Một thuyền phó khác giờ phụ trách %1$s.</string>
     <string name="crewmateFirstmateRetired">Một thuyền phó đã nghỉ: mọi dự án của nó đều đã đóng, nên thuyền phó chính phụ trách lại mọi việc.</string>
+    <string name="crewmateFirstmateSeat">Thuyền phó %1$s</string>
     <string name="crewmateFold">thu gọn</string>
     <string name="crewmateIdle">Đang nghỉ</string>
     <string name="crewmateInterruptHint">để ngắt</string>

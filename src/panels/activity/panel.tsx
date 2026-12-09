@@ -167,6 +167,13 @@ const Row = memo(function Row({
             </span>{" "}
           </>
         )}
+        {line.firstmateSeat && (
+          <>
+            <span className="key" data-feed-seat={line.firstmateSeat}>
+              {m.activityPanelFirstmateSeat({ seat: line.firstmateSeat })}
+            </span>{" "}
+          </>
+        )}
         <span className="text" data-feed-text="">
           <PanelTaskKeyText
             text={line.text}
@@ -250,7 +257,9 @@ export default function ActivityPanel({ reads, asks, rail, point, view }: PanelP
     rail.summarize([
       {
         line: newest.text.slice(0, SUMMARY_LINE_MAX),
-        lead: newest.taskKey,
+        lead: newest.firstmateSeat
+          ? `${newest.taskKey ?? ""} ${m.activityPanelFirstmateSeat({ seat: newest.firstmateSeat })}`.trim()
+          : newest.taskKey,
         tone: newest.kind,
         feed: newest,
       },

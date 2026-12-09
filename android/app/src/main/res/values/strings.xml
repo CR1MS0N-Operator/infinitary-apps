@@ -412,6 +412,7 @@
     <string name="accountsSavedResetUsedAutoChecking">Infinitary used a saved reset on %1$s so waiting work could continue. It is checking the allowance again.</string>
     <string name="accountsSavedResetUsedChecking">Used a saved reset on %1$s. Infinitary is checking its allowance again.</string>
     <string name="accountsUseSavedResetsSignInFirst">Codex is not signed in to %1$s yet, so Use saved resets on their own stays off. Turn it on from the account\'s row in Settings to sign Codex in.</string>
+    <string name="activityPanelFirstmateSeat">First mate %1$s</string>
     <string name="activityPanelLinesLabel">Activity lines</string>
     <string name="attachCancelled">Cancelled %1$s</string>
     <string name="automationEventsSkipped">Events skipped</string>
@@ -1498,6 +1499,7 @@
     <string name="crewmateFirstmate">First mate</string>
     <string name="crewmateFirstmateBranched">Another first mate now owns %1$s.</string>
     <string name="crewmateFirstmateRetired">A first mate retired: its own projects have all closed, so the lead first mate works on everything again.</string>
+    <string name="crewmateFirstmateSeat">First mate %1$s</string>
     <string name="crewmateFold">fold</string>
     <string name="crewmateIdle">Idle</string>
     <string name="crewmateInterruptHint">to interrupt</string>

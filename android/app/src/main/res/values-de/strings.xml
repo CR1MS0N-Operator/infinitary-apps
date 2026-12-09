@@ -412,6 +412,7 @@
     <string name="accountsSavedResetUsedAutoChecking">Infinitary hat einen gespeicherten Reset von %1$s eingelöst, damit wartende Arbeit weitergeht. Es prüft das Kontingent erneut.</string>
     <string name="accountsSavedResetUsedChecking">Einen gespeicherten Reset von %1$s eingelöst. Infinitary prüft sein Kontingent erneut.</string>
     <string name="accountsUseSavedResetsSignInFirst">Codex ist noch nicht bei %1$s angemeldet, daher bleibt „Gespeicherte Resets selbst einlösen“ aus. Schalte es in den Einstellungen bei der Zeile des Kontos ein, um Codex anzumelden.</string>
+    <string name="activityPanelFirstmateSeat">Erster Offizier %1$s</string>
     <string name="activityPanelLinesLabel">Aktivitätszeilen</string>
     <string name="attachCancelled">%1$s abgebrochen</string>
     <string name="automationEventsSkipped">Übersprungene Ereignisse</string>
@@ -1498,6 +1499,7 @@
     <string name="crewmateFirstmate">Erster Offizier</string>
     <string name="crewmateFirstmateBranched">Ein weiterer Erster Offizier betreut jetzt %1$s.</string>
     <string name="crewmateFirstmateRetired">Ein Erster Offizier ist ausgeschieden: alle seine Projekte sind geschlossen, also betreut der leitende Erste Offizier wieder alles.</string>
+    <string name="crewmateFirstmateSeat">Erster Offizier %1$s</string>
     <string name="crewmateFold">einklappen</string>
     <string name="crewmateIdle">Frei</string>
     <string name="crewmateInterruptHint">zum Unterbrechen</string>

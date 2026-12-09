@@ -1022,14 +1022,18 @@ export function CrewOrbit({
   // crewmate's project in place of the window's light; it follows the
   // summary, not the pointer, so a sweep across the crew waits its beat.
   const byProject = computers?.byProject === true;
+  // Grouped by project or by owning first mate, a summary lights its
+  // computer's crew instead: crew seated on an away computer keep that
+  // computer's key, so they dim while another computer's summary is open.
+  const grouped = byProject || computers?.byFleet === true;
   const lit = useMemo(
     () =>
       restedLight(
         focus ?? NO_FOCUS,
         shown !== null && !leaving ? shown : null,
-        byProject ? (id) => (model as ComputerOrbits).computerOf(id) : undefined,
+        grouped ? (id) => (model as ComputerOrbits).computerOf(id) : undefined,
       ),
-    [focus, shown, leaving, byProject, model],
+    [focus, shown, leaving, grouped, model],
   );
   const focusRef = useRef(lit);
   focusRef.current = lit;

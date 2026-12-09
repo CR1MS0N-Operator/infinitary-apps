@@ -28,6 +28,7 @@
   "crewmateFirstmate": "Imediato",
   "crewmateFirstmateBranched": "Outro imediato agora cuida de {projects}.",
   "crewmateFirstmateRetired": "Um imediato se aposentou: todos os projetos dele foram fechados, então o imediato principal volta a cuidar de tudo.",
+  "crewmateFirstmateSeat": "Imediato {seat}",
   "crewmateFold": "recolher",
   "crewmateIdle": "Ocioso",
   "crewmateInterruptHint": "para interromper",

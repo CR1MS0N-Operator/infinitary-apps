@@ -47853,6 +47853,38 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `A first mate retired: its own projects have all closed, so the lead first mate works on everything again.`;
   }
+  function crewmateFirstmateSeat(input2) {
+    const seat = input2.seat;
+    switch (currentLanguage()) {
+      case "ar":
+        return `نائب القبطان ${seat}`;
+      case "de":
+        return `Erster Offizier ${seat}`;
+      case "es":
+        return `Primer oficial ${seat}`;
+      case "fr":
+        return `Second ${seat}`;
+      case "ja":
+        return `航海士 ${seat}`;
+      case "ko":
+        return `일등항해사 ${seat}`;
+      case "pt-BR":
+        return `Imediato ${seat}`;
+      case "ru":
+        return `Старпом ${seat}`;
+      case "vi":
+        return `Thuyền phó ${seat}`;
+      case "zh-Hans":
+        return `大副 ${seat}`;
+      case "zh-Hant":
+        return `大副 ${seat}`;
+      case "en-XA":
+        return `[Ƒîŕšţ ɱáţé ${seat} ~~~~]`;
+      case "ar-XB":
+        return `‮First mate ‬${seat}`;
+    }
+    return `First mate ${seat}`;
+  }
   function crewmateFold() {
     switch (currentLanguage()) {
       case "ar":
@@ -189823,6 +189855,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     crewmateFirstmate,
     crewmateFirstmateBranched,
     crewmateFirstmateRetired,
+    crewmateFirstmateSeat,
     crewmateFold,
     crewmateIdle,
     crewmateInterruptHint,
@@ -195202,6 +195235,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "crewmateFirstmate": [],
     "crewmateFirstmateBranched": ["projects"],
     "crewmateFirstmateRetired": [],
+    "crewmateFirstmateSeat": ["seat"],
     "crewmateFold": [],
     "crewmateIdle": [],
     "crewmateInterruptHint": [],
@@ -213596,6 +213630,7 @@ ${FRAME_KEYBOARD_SCRIPT}
     idle: number(),
     queued: number()
   });
+  const FIRSTMATE_SEATS = ["1", "2", "3", "4"];
   const FIRSTMATE_SESSION_ID = "firstmate";
   const observeSessionKindSchema = _enum(["orchestrator", "crewmate"]);
   const observeSessionStatusSchema = _enum([
@@ -216466,6 +216501,12 @@ ${FRAME_KEYBOARD_SCRIPT}
     repos: array(projectRepoViewSchema).optional(),
     archived: boolean(),
     /**
+     * The first mate seat owning this project (docs/first-mate-fleet.md);
+     * absent reads as the lead: the lead's own projects name no seat, and an
+     * older home names none.
+     */
+    firstmateSeat: _enum(FIRSTMATE_SEATS).optional(),
+    /**
      * The project's own tags, alphabetical (docs/task-tags.md). Absent while
      * it has none, and on an older home.
      */
@@ -216803,6 +216844,11 @@ ${FRAME_KEYBOARD_SCRIPT}
      * so a reader finds a line by what happened, never by its words.
      */
     event: taskEventKindSchema.optional(),
+    /**
+     * The branch first mate seat owning the line's task's project, when the
+     * fleet has branched; absent is the lead's (or a single-seat fleet's).
+     */
+    firstmateSeat: _enum(FIRSTMATE_SEATS).optional(),
     /**
      * The line is the first mate's computer's own words, so its "this
      * computer" (`HERE`) is that computer: a computer that controls it shows

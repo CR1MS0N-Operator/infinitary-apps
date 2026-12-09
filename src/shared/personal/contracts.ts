@@ -421,6 +421,11 @@ export type PanelFeedLine = {
    * event it was written from (`report`, `dispatched`, `landed`, ...).
    */
   event?: string;
+  /**
+   * The branch first mate seat owning the line's task's project, when the
+   * fleet has branched; absent is the lead's (or a single-seat fleet's).
+   */
+  firstmateSeat?: string;
 };
 
 /**

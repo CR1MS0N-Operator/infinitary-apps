@@ -1,5 +1,6 @@
 import type { CenterCue, CrewedWait } from "@shared/dependencyVisual";
 import { type DeviceView, deviceConnecting, deviceRunsWork } from "@shared/devices";
+import { isFleetSeat, LEAD_FIRSTMATE } from "@shared/fleet";
 import * as m from "@shared/i18n/messages.generated";
 import type { Slot } from "@shared/modelSlots";
 import { HERE } from "../../../../shared/deviceNames";
@@ -30,6 +31,20 @@ import { formationRadius } from "./orbitalPlanes";
 
 export const HOME_COMPUTER = HOME_GROUP;
 export const COMPUTERS_PER_PAGE = 6;
+/** A branch first mate's group id is this, then its seat: never a computer's or project's. */
+export const SEAT_GROUP = "seat:";
+
+/**
+ * The fleet the stage seats by (docs/first-mate-fleet.md): the seats open
+ * now and the project each crewmate's work belongs to. Pure reads, so the
+ * board's own word on a project is the newest one the stage has.
+ */
+export type CrewFleetInput = {
+  seats: readonly string[];
+  projectOf: (taskId: string) => string | undefined;
+  seatOfProject: (projectId: string) => string | undefined;
+  nameOf: (seat: string) => string;
+};
 
 /**
  * The multi-computer stage the captain chose on the FI3-1519 plan: every
@@ -122,6 +137,8 @@ export class ComputerOrbits extends CrewOrbit {
   private programAt = new Map<string, readonly string[]>();
   /** Grouping by project, when Settings asks for it (./crewGroups.ts); null groups by computer. */
   private grouping: CrewGroupingInput | null = null;
+  /** The branched fleet, when more than one seat is open; null seats by computer or project. */
+  private fleetInput: CrewFleetInput | null = null;
   /** The board's own reading, which alone says a closing crewmate's row has gone (`groupOf`). */
   private boardProjectOf: CrewGroupingInput["projectOf"] = () => undefined;
   private plan: GroupPlan | null = null;
@@ -136,6 +153,31 @@ export class ComputerOrbits extends CrewOrbit {
   /** Whether the crew sit by project now: chosen, and the board names its projects. */
   get byProject(): boolean {
     return this.plan !== null;
+  }
+  /** Whether the crew sit by owning first mate now: more than one seat is open. */
+  get byFleet(): boolean {
+    return this.fleetInput !== null && this.fleetSeats().length > 1;
+  }
+  private fleetSeats(): string[] {
+    if (!this.fleetInput) return [LEAD_FIRSTMATE];
+    const named = this.fleetInput.seats.filter(isFleetSeat);
+    return [LEAD_FIRSTMATE, ...named.filter((seat) => seat !== LEAD_FIRSTMATE)];
+  }
+  /** The seat owning one crewmate's project; the lead's when nothing names one. */
+  private seatOf(id: string): string {
+    const projectId = this.projectIds.get(id) ?? this.fleetInput?.projectOf(id);
+    const seat = projectId ? this.fleetInput?.seatOfProject(projectId) : undefined;
+    return seat && this.fleetSeats().includes(seat) ? seat : LEAD_FIRSTMATE;
+  }
+  /**
+   * Seat the crew by owning first mate, or by computer/project with null:
+   * a branched fleet replaces both groupings, since a project's crew sit
+   * with its owner either way. Each crewmate whose group changes moves at
+   * once, as a late placement does (`relocate`).
+   */
+  setFleet(fleet: CrewFleetInput | null): void {
+    this.fleetInput = fleet;
+    this.regroup();
   }
   /**
    * Group the crew by project, or by computer with null. Each crewmate whose
@@ -159,7 +201,7 @@ export class ComputerOrbits extends CrewOrbit {
   setProject(id: string, projectId: string): void {
     if (this.projectIds.get(id) === projectId) return;
     this.projectIds.set(id, projectId);
-    if (this.grouping && this.present().includes(id)) this.regroup();
+    if ((this.grouping || this.byFleet) && this.present().includes(id)) this.regroup();
   }
   get page(): number {
     return this.pageIndex;
@@ -251,6 +293,19 @@ export class ComputerOrbits extends CrewOrbit {
    * Every seat, route and name reads this; reach reads `computerOf`.
    */
   groupOf(id: string): string {
+    if (this.byFleet) {
+      const crew = this.groupCrew(id);
+      // Away computers keep their frozen group, as under project grouping.
+      if (crew.away) return crew.computer;
+      const projectId = this.projectIds.get(id) ?? this.fleetInput?.projectOf(id);
+      if (projectId !== undefined) this.named.add(id);
+      // A closing crewmate whose board row went keeps its seat's group, so
+      // it falls home from the ring it sat on (the project rule above).
+      const owner = this.owners.get(id);
+      if (projectId === undefined && owner !== undefined && this.named.has(id)) return owner;
+      const seat = this.seatOf(id);
+      return seat === LEAD_FIRSTMATE ? HOME_COMPUTER : SEAT_GROUP + seat;
+    }
     if (!this.plan || !this.grouping) return this.computerOf(id);
     const crew = this.groupCrew(id);
     // A closing task's board row goes before its fall home starts, so a
@@ -301,6 +356,31 @@ export class ComputerOrbits extends CrewOrbit {
   }
   /** The groups on the stage, the first mate's first: by computer, or by project (`groupOf`). */
   private computers(): Array<Pick<ComputerCluster, "id" | "name" | "reachable" | "away">> {
+    if (this.byFleet && this.fleetInput) {
+      // A computer keeps its group while it holds crew: away ones, and ones
+      // whose project the board does not name yet. A seat whose last
+      // crewmate is leaving stays listed, as a project group does.
+      const held = this.machines().filter((computer) =>
+        this.present().some((id) => this.groupOf(id) === computer.id),
+      );
+      const listed = new Set<string>();
+      for (const [id, group] of this.owners)
+        if (group.startsWith(SEAT_GROUP) && this.locals.get(group)?.model.has(id))
+          listed.add(group);
+      const groups = this.fleetSeats()
+        .filter((seat) => seat !== LEAD_FIRSTMATE)
+        .filter(
+          (seat) =>
+            listed.has(SEAT_GROUP + seat) ||
+            this.present().some((id) => this.groupOf(id) === SEAT_GROUP + seat),
+        )
+        .map((seat) => ({ id: SEAT_GROUP + seat, name: this.fleetInput?.nameOf(seat) ?? seat }));
+      return [
+        { id: HOME_COMPUTER, name: this.fleetInput.nameOf(LEAD_FIRSTMATE), reachable: true },
+        ...groups.map((group) => ({ ...group, reachable: true })),
+        ...held,
+      ];
+    }
     if (this.plan) {
       // A computer keeps its group while it holds crew: away ones, and ones
       // whose project the board does not name yet.

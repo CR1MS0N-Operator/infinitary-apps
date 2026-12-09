@@ -385,6 +385,7 @@ accountsSavedResetUsedAuto	account,count	count
 accountsSavedResetUsedAutoChecking	account	
 accountsSavedResetUsedChecking	account	
 accountsUseSavedResetsSignInFirst	account	
+activityPanelFirstmateSeat	seat	
 activityPanelLinesLabel		
 attachCancelled	name	
 automationEventsSkipped		
@@ -1315,6 +1316,7 @@ crewmateField
 crewmateFirstmate		
 crewmateFirstmateBranched	projects	
 crewmateFirstmateRetired		
+crewmateFirstmateSeat	seat	
 crewmateFold		
 crewmateIdle		
 crewmateInterruptHint		

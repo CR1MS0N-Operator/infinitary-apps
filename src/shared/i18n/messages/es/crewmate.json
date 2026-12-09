@@ -28,6 +28,7 @@
   "crewmateFirstmate": "Primer oficial",
   "crewmateFirstmateBranched": "Otro primer oficial se ocupa ahora de {projects}.",
   "crewmateFirstmateRetired": "Un primer oficial se retiró: todos sus proyectos se cerraron, así que el primer oficial principal vuelve a ocuparse de todo.",
+  "crewmateFirstmateSeat": "Primer oficial {seat}",
   "crewmateFold": "plegar",
   "crewmateIdle": "En reposo",
   "crewmateInterruptHint": "para interrumpir",

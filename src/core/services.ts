@@ -1241,6 +1241,9 @@ export async function createServices(
   // The fleet's seats and ownership (INA2-86): one record file, written by
   // FleetSeats alone, read here to open each seat over its own lane.
   const fleetRecord = new FleetSeats(paths.firstmatesDir);
+  // The board and the stored feed name a project's owning seat from the
+  // same record the lanes route by (docs/first-mate-fleet.md).
+  taskFacts.seatOfProject = (projectId) => fleetRecord.ownerOf(projectId);
   let fleet: FirstmateFleet | undefined;
   const firstmateDeps: FirstmateDeps = {
     step,

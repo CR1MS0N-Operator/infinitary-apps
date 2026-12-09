@@ -378,6 +378,7 @@
 "accountsSavedResetUsedAutoChecking" = "為讓等待中的工作繼續，Infinitary 使用了 %1$@ 的一次已儲存的重設。它正在重新檢查額度。";
 "accountsSavedResetUsedChecking" = "已使用 %1$@ 的一次已儲存的重設。Infinitary 正在重新檢查它的額度。";
 "accountsUseSavedResetsSignInFirst" = "Codex 尚未登入 %1$@，因此「自動使用已儲存的重設」保持關閉。請在設定中該帳號那一列開啟它，讓 Codex 登入。";
+"activityPanelFirstmateSeat" = "大副 %1$@";
 "activityPanelLinesLabel" = "動態項目";
 "attachCancelled" = "已取消 %1$@";
 "automationEventsSkipped" = "已略過的事件";
@@ -1256,6 +1257,7 @@
 "crewmateFirstmate" = "大副";
 "crewmateFirstmateBranched" = "另一位大副現在負責%1$@。";
 "crewmateFirstmateRetired" = "一位大副已卸任：其負責的專案都已關閉，因此首席大副重新負責所有專案。";
+"crewmateFirstmateSeat" = "大副 %1$@";
 "crewmateFold" = "收合";
 "crewmateIdle" = "閒置";
 "crewmateInterruptHint" = "可中斷";

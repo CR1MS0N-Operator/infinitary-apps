@@ -24,6 +24,7 @@
   "crewmateFirstmate": "大副",
   "crewmateFirstmateBranched": "另一位大副現在負責{projects}。",
   "crewmateFirstmateRetired": "一位大副已卸任：其負責的專案都已關閉，因此首席大副重新負責所有專案。",
+  "crewmateFirstmateSeat": "大副 {seat}",
   "crewmateFold": "收合",
   "crewmateIdle": "閒置",
   "crewmateInterruptHint": "可中斷",

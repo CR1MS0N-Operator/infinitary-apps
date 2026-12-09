@@ -18,7 +18,7 @@ import { focusPanelCard } from "../app/shellCommands";
 import type { RecordView } from "../app/stack";
 import { useShellStore } from "../app/store";
 import { useModelNames } from "../app/useModelNames";
-import { useProjectFact } from "../character/crew/useCrewBoard";
+import { useFleetSeatLabel, useProjectFact } from "../character/crew/useCrewBoard";
 import { ResponseCard } from "../design/cards/ResponseCard";
 import { RecordCell, TaskFactRows, TaskFactStrip, useMinute } from "../design/core/TaskFacts";
 import { TaskResourceUse } from "../design/core/TaskResourceUse";
@@ -329,7 +329,14 @@ export function RecordCard({
     const timer = setInterval(() => setClock(Date.now()), 1000);
     return () => clearInterval(timer);
   }, [shown?.startAttempt?.phase, shown?.activity, shown?.answerNoteId]);
-  const meta = shown ? shown.key : unreadable ? m.cardRecordUnreadable() : "";
+  const seatLabel = useFleetSeatLabel(shown?.projectId);
+  const meta = shown
+    ? seatLabel
+      ? `${shown.key} · ${seatLabel}`
+      : shown.key
+    : unreadable
+      ? m.cardRecordUnreadable()
+      : "";
   const start = useMemo(() => (shown ? recordStartOf(shown, clock) : null), [shown, clock]);
   // The crew summary's projection of the same read, so both say the same.
   const facts = useMemo(() => {

@@ -378,6 +378,7 @@
 "accountsSavedResetUsedAutoChecking" = "Infinitary использовал сохранённый сброс аккаунта %1$@, чтобы ожидающая работа могла продолжиться. Сейчас он снова проверяет лимит.";
 "accountsSavedResetUsedChecking" = "Использован сохранённый сброс аккаунта %1$@. Infinitary снова проверяет его лимит.";
 "accountsUseSavedResetsSignInFirst" = "Codex ещё не вошёл в аккаунт %1$@, поэтому «Использовать сохранённые сбросы автоматически» остаётся выключенным. Включите эту настройку в строке аккаунта в Настройках, чтобы войти в Codex.";
+"activityPanelFirstmateSeat" = "Старпом %1$@";
 "activityPanelLinesLabel" = "Строки активности";
 "attachCancelled" = "Отменено: %1$@";
 "automationEventsSkipped" = "Пропущенные события";
@@ -1256,6 +1257,7 @@
 "crewmateFirstmate" = "Старпом";
 "crewmateFirstmateBranched" = "Ещё один старпом теперь отвечает за %1$@.";
 "crewmateFirstmateRetired" = "Один старпом завершил работу: все его проекты закрыты, поэтому главный старпом снова занимается всем.";
+"crewmateFirstmateSeat" = "Старпом %1$@";
 "crewmateFold" = "свернуть";
 "crewmateIdle" = "Свободен";
 "crewmateInterruptHint" = "— прервать";

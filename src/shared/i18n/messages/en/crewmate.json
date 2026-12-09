@@ -26,6 +26,7 @@
   "crewmateFirstmate": "First mate",
   "crewmateFirstmateBranched": "Another first mate now owns {projects}.",
   "crewmateFirstmateRetired": "A first mate retired: its own projects have all closed, so the lead first mate works on everything again.",
+  "crewmateFirstmateSeat": "First mate {seat}",
   "crewmateFold": "fold",
   "crewmateIdle": "Idle",
   "crewmateInterruptHint": "to interrupt",

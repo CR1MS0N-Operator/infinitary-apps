@@ -68115,6 +68115,15 @@
                 "replied"
               ]
             },
+            "firstmateSeat": {
+              "type": "string",
+              "enum": [
+                "1",
+                "2",
+                "3",
+                "4"
+              ]
+            },
             "saidHere": {
               "type": "boolean",
               "const": true
@@ -68360,6 +68369,15 @@
                 },
                 "archived": {
                   "type": "boolean"
+                },
+                "firstmateSeat": {
+                  "type": "string",
+                  "enum": [
+                    "1",
+                    "2",
+                    "3",
+                    "4"
+                  ]
                 },
                 "tags": {
                   "type": "array",
@@ -84532,6 +84550,15 @@
             },
             "archived": {
               "type": "boolean"
+            },
+            "firstmateSeat": {
+              "type": "string",
+              "enum": [
+                "1",
+                "2",
+                "3",
+                "4"
+              ]
             },
             "tags": {
               "type": "array",
@@ -146227,6 +146254,15 @@
                 "archived": {
                   "type": "boolean"
                 },
+                "firstmateSeat": {
+                  "type": "string",
+                  "enum": [
+                    "1",
+                    "2",
+                    "3",
+                    "4"
+                  ]
+                },
                 "tags": {
                   "type": "array",
                   "items": {
@@ -150246,6 +150282,15 @@
                 },
                 "archived": {
                   "type": "boolean"
+                },
+                "firstmateSeat": {
+                  "type": "string",
+                  "enum": [
+                    "1",
+                    "2",
+                    "3",
+                    "4"
+                  ]
                 },
                 "tags": {
                   "type": "array",

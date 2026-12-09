@@ -2,7 +2,7 @@ import * as m from "@shared/i18n/messages.generated";
 import type { PanelFeedLine } from "@shared/personal/contracts";
 import { waitRecordedTime } from "@shared/taskPresentation";
 import type { TaskView } from "@shared/tasks";
-import { useProjectName } from "../../character/crew/useCrewBoard";
+import { useFleetSeatLabel, useProjectName } from "../../character/crew/useCrewBoard";
 import "../../character/crew/summary.css";
 import "../../design/core/taskFacts.css";
 import "./lineSummary.css";
@@ -10,6 +10,7 @@ import "./lineSummary.css";
 /** The approved Activity line summary (INF-1761): recorded words, not a second task summary. */
 export function LineSummary({ line, task }: { line: PanelFeedLine; task: TaskView | undefined }) {
   const project = useProjectName(task?.projectId);
+  const seat = useFleetSeatLabel(task?.projectId);
   return (
     <div className="fm-crew-summary fm-line-summary" role="status">
       <div className="head">
@@ -34,6 +35,12 @@ export function LineSummary({ line, task }: { line: PanelFeedLine; task: TaskVie
             <div className="row">
               <span className="label">{m.panelLineProject()}</span>
               <span data-task-fact="project">{project}</span>
+            </div>
+          )}
+          {seat && (
+            <div className="row">
+              <span className="label">{m.crewmateFirstmate()}</span>
+              <span data-task-fact="firstmate-seat">{seat}</span>
             </div>
           )}
         </div>

@@ -28,6 +28,7 @@
   "crewmateFirstmate": "Second",
   "crewmateFirstmateBranched": "Un autre second s’occupe désormais de {projects}.",
   "crewmateFirstmateRetired": "Un second a pris sa retraite : tous ses projets sont fermés, le second principal s’occupe donc de nouveau de tout.",
+  "crewmateFirstmateSeat": "Second {seat}",
   "crewmateFold": "replier",
   "crewmateIdle": "Au repos",
   "crewmateInterruptHint": "pour interrompre",

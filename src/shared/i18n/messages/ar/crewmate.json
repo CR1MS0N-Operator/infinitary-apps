@@ -34,6 +34,7 @@
   "crewmateFirstmate": "نائب القبطان",
   "crewmateFirstmateBranched": "نائب أول آخر يدير {projects} الآن.",
   "crewmateFirstmateRetired": "تقاعد أحد نواب القبطان: أُغلقت كل مشاريعه، لذا يعمل نائب القبطان الأول على كل شيء من جديد.",
+  "crewmateFirstmateSeat": "نائب القبطان {seat}",
   "crewmateFold": "طي",
   "crewmateIdle": "خامل",
   "crewmateInterruptHint": "للمقاطعة",

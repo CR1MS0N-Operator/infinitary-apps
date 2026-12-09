@@ -420,6 +420,7 @@
     <string name="accountsSavedResetUsedAutoChecking">O Infinitary usou uma redefinição salva de %1$s para o trabalho em espera continuar. Ele está lendo a franquia de novo.</string>
     <string name="accountsSavedResetUsedChecking">Uma redefinição salva de %1$s foi usada. O Infinitary está lendo a franquia de novo.</string>
     <string name="accountsUseSavedResetsSignInFirst">O Codex ainda não fez login em %1$s, então “Usar redefinições salvas por conta própria” continua desligado. Ligue na linha da conta nas configurações para fazer login no Codex.</string>
+    <string name="activityPanelFirstmateSeat">Imediato %1$s</string>
     <string name="activityPanelLinesLabel">Linhas de atividade</string>
     <string name="attachCancelled">%1$s cancelado</string>
     <string name="automationEventsSkipped">Eventos ignorados</string>
@@ -1558,6 +1559,7 @@
     <string name="crewmateFirstmate">Imediato</string>
     <string name="crewmateFirstmateBranched">Outro imediato agora cuida de %1$s.</string>
     <string name="crewmateFirstmateRetired">Um imediato se aposentou: todos os projetos dele foram fechados, então o imediato principal volta a cuidar de tudo.</string>
+    <string name="crewmateFirstmateSeat">Imediato %1$s</string>
     <string name="crewmateFold">recolher</string>
     <string name="crewmateIdle">Ocioso</string>
     <string name="crewmateInterruptHint">para interromper</string>

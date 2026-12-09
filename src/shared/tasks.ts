@@ -5,6 +5,7 @@ import { taskCostViewSchema } from "./costLimit";
 import { decisionCardsSchema } from "./decisionCards";
 import { recordDeliveryFactSchema } from "./deliveryFacts";
 import { computerReachSchema } from "./devices";
+import { FIRSTMATE_SEATS } from "./fleet";
 import { saidPartSchema, saidSchema } from "./i18n/said";
 import { liveValidationSummarySchema } from "./liveValidationSummary";
 import { modelChoiceSchema } from "./modelChoice";
@@ -660,6 +661,12 @@ export const projectViewSchema = z.object({
    */
   repos: z.array(projectRepoViewSchema).optional(),
   archived: z.boolean(),
+  /**
+   * The first mate seat owning this project (docs/first-mate-fleet.md);
+   * absent reads as the lead: the lead's own projects name no seat, and an
+   * older home names none.
+   */
+  firstmateSeat: z.enum(FIRSTMATE_SEATS).optional(),
   /**
    * The project's own tags, alphabetical (docs/task-tags.md). Absent while
    * it has none, and on an older home.

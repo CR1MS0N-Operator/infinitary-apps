@@ -1,4 +1,6 @@
 import { HERE } from "@shared/deviceNames";
+import { fleetSeatIdsOfProjects, LEAD_FIRSTMATE, seatOfProjectIn } from "@shared/fleet";
+import * as m from "@shared/i18n/messages.generated";
 import { memo, useEffect, useMemo, useRef, useSyncExternalStore } from "react";
 import { setCharacterBehindCards } from "../character/behindCards";
 import { CrewOrbit } from "../character/crew/CrewOrbit";
@@ -168,6 +170,22 @@ export const HomeMate = memo(function HomeMate() {
     [crewGrouping, projects, facts, focus],
   );
   useEffect(() => orbit.setGrouping(grouping), [orbit, grouping]);
+  // A branched fleet seats by owning first mate instead (docs/first-mate-
+  // fleet.md): the board's projects name each seat, and nothing groups
+  // while only the lead is open.
+  const fleet = useMemo(() => {
+    const seats = fleetSeatIdsOfProjects(projects);
+    return seats.length > 1
+      ? {
+          seats,
+          projectOf: (taskId: string) => facts[taskId]?.task.projectId,
+          seatOfProject: (projectId: string) => seatOfProjectIn(projects, projectId),
+          nameOf: (seat: string) =>
+            seat === LEAD_FIRSTMATE ? m.crewmateFirstmate() : m.crewmateFirstmateSeat({ seat }),
+        }
+      : null;
+  }, [projects, facts]);
+  useEffect(() => orbit.setFleet(fleet), [orbit, fleet]);
   const openRecord = useShellStore((s) => s.openRecord);
   const showNames = useShellStore((s) => s.showCrewModelNames);
   const theme = useShellStore((s) => s.theme);

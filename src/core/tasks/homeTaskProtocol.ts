@@ -22,7 +22,14 @@ import type { TaskService } from "./taskService";
 export type LateTaskFacts = Partial<
   Pick<
     TaskProtocolOptions,
-    "workPosture" | "waitFacts" | "browser" | "cost" | "runsOn" | "place" | "computerMove"
+    | "workPosture"
+    | "waitFacts"
+    | "browser"
+    | "cost"
+    | "runsOn"
+    | "place"
+    | "computerMove"
+    | "seatOfProject"
   >
 > & {
   /** Task readers can run during async boot, before the supervisor restores the stack. */
@@ -84,6 +91,9 @@ export function startHomeTaskProtocol({
     ...(currentStep ? { currentStep } : {}),
     workPosture: (record) =>
       late.workPosture?.(record) ?? { state: "unknown", reason: "unobserved" },
+    // The seat owning a project, filled in once the fleet record exists;
+    // until then every project reads as the lead's.
+    seatOfProject: (projectId) => late.seatOfProject?.(projectId),
     waitFacts: (record) => late.waitFacts?.(record) ?? { job: false, timerOwned: false },
     // Each task's own browser, on a host with one.
     browser: (taskId) => late.browser?.(taskId),

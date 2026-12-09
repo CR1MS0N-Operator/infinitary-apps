@@ -51,6 +51,12 @@ export type TaskProtocolOptions = {
   };
   /** Live host presentation, independent of the persisted turn activity. */
   workPosture?: (record: TaskRecord) => WorkPosture;
+  /**
+   * The first mate seat owning a project (docs/first-mate-fleet.md), read
+   * for each project view and task feed line; absent means every project is
+   * the lead's. Only a branch seat is carried to readers.
+   */
+  seatOfProject?: (projectId: string) => string | undefined;
   /** Shared posture-owner facts, not another per-row owner lookup. */
   waitFacts?: (record: TaskRecord) => TaskWaitFacts;
   /** The task's own browser on this Mac, as the captain reads it (docs/task-browser.md). */

@@ -30,6 +30,7 @@
   "crewmateFirstmate": "Старпом",
   "crewmateFirstmateBranched": "Ещё один старпом теперь отвечает за {projects}.",
   "crewmateFirstmateRetired": "Один старпом завершил работу: все его проекты закрыты, поэтому главный старпом снова занимается всем.",
+  "crewmateFirstmateSeat": "Старпом {seat}",
   "crewmateFold": "свернуть",
   "crewmateIdle": "Свободен",
   "crewmateInterruptHint": "— прервать",

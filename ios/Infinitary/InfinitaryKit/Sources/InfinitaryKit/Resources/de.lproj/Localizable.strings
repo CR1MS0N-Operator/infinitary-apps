@@ -378,6 +378,7 @@
 "accountsSavedResetUsedAutoChecking" = "Infinitary hat einen gespeicherten Reset von %1$@ eingelöst, damit wartende Arbeit weitergeht. Es prüft das Kontingent erneut.";
 "accountsSavedResetUsedChecking" = "Einen gespeicherten Reset von %1$@ eingelöst. Infinitary prüft sein Kontingent erneut.";
 "accountsUseSavedResetsSignInFirst" = "Codex ist noch nicht bei %1$@ angemeldet, daher bleibt „Gespeicherte Resets selbst einlösen“ aus. Schalte es in den Einstellungen bei der Zeile des Kontos ein, um Codex anzumelden.";
+"activityPanelFirstmateSeat" = "Erster Offizier %1$@";
 "activityPanelLinesLabel" = "Aktivitätszeilen";
 "attachCancelled" = "%1$@ abgebrochen";
 "automationEventsSkipped" = "Übersprungene Ereignisse";
@@ -1256,6 +1257,7 @@
 "crewmateFirstmate" = "Erster Offizier";
 "crewmateFirstmateBranched" = "Ein weiterer Erster Offizier betreut jetzt %1$@.";
 "crewmateFirstmateRetired" = "Ein Erster Offizier ist ausgeschieden: alle seine Projekte sind geschlossen, also betreut der leitende Erste Offizier wieder alles.";
+"crewmateFirstmateSeat" = "Erster Offizier %1$@";
 "crewmateFold" = "einklappen";
 "crewmateIdle" = "Frei";
 "crewmateInterruptHint" = "zum Unterbrechen";

@@ -12,6 +12,7 @@ import { TaskService } from "./taskService";
 
 const record = {
   key: "FM3K-42",
+  projectId: "p-1",
   title: "A long task title that must never crowd out the actual activity update",
   assignee: "crewmate 1",
   delivery: null,
@@ -32,6 +33,13 @@ function event(kind: TaskEvent["kind"], data: TaskEvent["data"] = null): TaskEve
 }
 
 describe("task feed updates", () => {
+  it("names the branch seat owning the task's project, and no seat for the lead's", () => {
+    const dispatched = event("dispatched");
+    expect(taskFeedLine(record, dispatched, () => "2")?.firstmateSeat).toBe("2");
+    expect(taskFeedLine(record, dispatched, () => "1")?.firstmateSeat).toBeUndefined();
+    expect(taskFeedLine(record, dispatched)?.firstmateSeat).toBeUndefined();
+  });
+
   it.each<[TaskEvent["kind"], TaskEvent["data"], string]>([
     ["dispatched", null, "Started"],
     ["report", null, "Reported: The update itself."],

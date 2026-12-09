@@ -1,4 +1,5 @@
 import { type FeedLine, reportSummary, taskFeedKind } from "@shared/feed";
+import { isFleetSeat, LEAD_FIRSTMATE } from "@shared/fleet";
 import { formatNumber } from "@shared/i18n/format";
 import { englishOf, type Said, said, saidLine, saidPart, saidSchema } from "@shared/i18n/said";
 import { slotSchema } from "@shared/modelSlots";
@@ -77,7 +78,24 @@ function foldOf(event: TaskEvent): string | undefined {
   return undefined;
 }
 
-export type FeedSubject = Pick<TaskRecord, "key" | "assignee" | "delivery">;
+export type FeedSubject = Pick<TaskRecord, "key" | "assignee" | "delivery"> & {
+  /** Optional: the SQL feed-text function authors a line with no project. */
+  projectId?: string;
+};
+
+/**
+ * The branch seat a task's project belongs to, when the fleet has branched;
+ * the lead's projects (and any seat no longer open) carry none.
+ */
+function branchSeatOf(
+  record: FeedSubject,
+  seatOfProject: ((projectId: string) => string | undefined) | undefined,
+): { firstmateSeat?: FeedLine["firstmateSeat"] } {
+  const seat = record.projectId ? seatOfProject?.(record.projectId) : undefined;
+  return seat && seat !== LEAD_FIRSTMATE && isFleetSeat(seat)
+    ? { firstmateSeat: seat as FeedLine["firstmateSeat"] }
+    : {};
+}
 
 function text(value: unknown): string | undefined {
   return typeof value === "string" && value.trim() ? value : undefined;
@@ -91,7 +109,11 @@ function retryOf(value: unknown): { failures: number; since: number; stuck?: boo
   return { failures, since, ...(stuck === true ? { stuck: true } : {}) };
 }
 
-export function taskFeedLine(record: FeedSubject, event: TaskEvent): FeedLine | null {
+export function taskFeedLine(
+  record: FeedSubject,
+  event: TaskEvent,
+  seatOfProject?: (projectId: string) => string | undefined,
+): FeedLine | null {
   if (!event.feed) return null;
   const data = event.data ?? {};
   const status = text(data.status);
@@ -254,6 +276,7 @@ export function taskFeedLine(record: FeedSubject, event: TaskEvent): FeedLine | 
     at: event.at,
     taskKey: record.key,
     event: event.kind,
+    ...branchSeatOf(record, seatOfProject),
     // Every line but a report's is the host's own words; a report's is the
     // crewmate's summary, whose "this computer" is wherever it ran.
     ...(event.kind === "report" ? {} : { saidHere: true as const }),
@@ -272,7 +295,12 @@ export function taskFeedLine(record: FeedSubject, event: TaskEvent): FeedLine | 
  * computer's own words says so (`saidHere`), for a computer that controls
  * it to name that computer where the line says this computer.
  */
-export function recentFeed(tasks: TaskService, activity: ActivityStore, limit: number): FeedLine[] {
+export function recentFeed(
+  tasks: TaskService,
+  activity: ActivityStore,
+  limit: number,
+  seatOfProject?: (projectId: string) => string | undefined,
+): FeedLine[] {
   const records = new Map<string, TaskRecord | undefined>();
   const shown = new Set<string>();
   // Newest first, so the first of a fold seen is the one that stays.
@@ -316,11 +344,12 @@ export function recentFeed(tasks: TaskService, activity: ActivityStore, limit: n
                   title: program.title,
                 }),
           ),
+          ...branchSeatOf(program, seatOfProject),
           saidHere: true as const,
         },
       ];
     }
-    const line = taskFeedLine(record, event);
+    const line = taskFeedLine(record, event, seatOfProject);
     return line ? [line] : [];
   });
   // Every task-less line but the captain's own turn is the first mate's

@@ -1,0 +1,14 @@
+{
+  "entries": [
+    {
+      "id": "branched-first-mates-seated",
+      "kind": "feature",
+      "area": "crewmates",
+      "title": "Each first mate stands under its own name",
+      "body": "When a second first mate opens, its crew gather around it under its name beside the first-ring cluster, activity lines and task cards name which first mate owns the work, and retiring back to one first mate restores the stage as it was.",
+      "noPicture": "A branched fleet's stage reuses the existing cluster forms with seat names added; a one-first-mate fleet, the common case, looks exactly as before, and no capture of the branched stage was taken.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

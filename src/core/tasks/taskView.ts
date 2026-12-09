@@ -1,4 +1,5 @@
 import { type Card, isReadyDecision } from "@shared/cards";
+import { isFleetSeat, LEAD_FIRSTMATE } from "@shared/fleet";
 import { overridePasses } from "@shared/holds";
 import type { Slot } from "@shared/modelSlots";
 import { captainActionResult } from "@shared/requiredActions";
@@ -420,7 +421,7 @@ export function viewOf(
  * row's view, from the views already built for this read where it can.
  */
 export function projectViews(
-  options: Pick<TaskProtocolOptions, "tasks" | "repos">,
+  options: Pick<TaskProtocolOptions, "tasks" | "repos" | "seatOfProject">,
   all: readonly TaskRecord[],
   now: number,
   viewed: (record: TaskRecord) => TaskView,
@@ -462,12 +463,24 @@ export function projectViews(
     .map((project) => projectView(options, project, counts, tags.get(project.id) ?? []));
 }
 
+/**
+ * A project's seat as its view carries it: only a branch seat, since absent
+ * reads as the lead and a retired or unknown seat is the lead's again.
+ */
+function seatOfProjectView(seat: string | undefined): {
+  firstmateSeat?: ProjectView["firstmateSeat"];
+} {
+  return seat && seat !== LEAD_FIRSTMATE && isFleetSeat(seat)
+    ? { firstmateSeat: seat as ProjectView["firstmateSeat"] }
+    : {};
+}
+
 function tagsOf<T>(tags: readonly T[]): { tags?: T[] } {
   return tags.length > 0 ? { tags: [...tags] } : {};
 }
 
 function projectView(
-  options: Pick<TaskProtocolOptions, "tasks" | "repos">,
+  options: Pick<TaskProtocolOptions, "tasks" | "repos" | "seatOfProject">,
   project: ProjectRecord,
   counts: Map<string, ProjectView["counts"]>,
   tags: readonly ProjectTagView[],
@@ -493,6 +506,9 @@ function projectView(
     repo: repos[0] ?? null,
     ...(repos.length > 0 ? { repos } : {}),
     archived: project.archivedAt !== null,
+    // Only a branch seat rides the wire: absent reads as the lead, so a
+    // single-seat fleet's board is unchanged.
+    ...seatOfProjectView(options.seatOfProject?.(project.id)),
     ...tagsOf(tags),
     counts: counts.get(project.id) ?? NO_COUNTS,
   };

@@ -378,6 +378,7 @@
 "accountsSavedResetUsedAutoChecking" = "Infinitary used a saved reset on %1$@ so waiting work could continue. It is checking the allowance again.";
 "accountsSavedResetUsedChecking" = "Used a saved reset on %1$@. Infinitary is checking its allowance again.";
 "accountsUseSavedResetsSignInFirst" = "Codex is not signed in to %1$@ yet, so Use saved resets on their own stays off. Turn it on from the account's row in Settings to sign Codex in.";
+"activityPanelFirstmateSeat" = "First mate %1$@";
 "activityPanelLinesLabel" = "Activity lines";
 "attachCancelled" = "Cancelled %1$@";
 "automationEventsSkipped" = "Events skipped";
@@ -1256,6 +1257,7 @@
 "crewmateFirstmate" = "First mate";
 "crewmateFirstmateBranched" = "Another first mate now owns %1$@.";
 "crewmateFirstmateRetired" = "A first mate retired: its own projects have all closed, so the lead first mate works on everything again.";
+"crewmateFirstmateSeat" = "First mate %1$@";
 "crewmateFold" = "fold";
 "crewmateIdle" = "Idle";
 "crewmateInterruptHint" = "to interrupt";

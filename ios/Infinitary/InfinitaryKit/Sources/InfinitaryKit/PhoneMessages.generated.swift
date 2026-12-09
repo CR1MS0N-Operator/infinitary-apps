@@ -391,6 +391,7 @@ public enum PhoneMessages {
     public static func `accountsSavedResetUsedAutoChecking`(`account`: String) -> String { PhoneWords.format("accountsSavedResetUsedAutoChecking", [`account`]) }
     public static func `accountsSavedResetUsedChecking`(`account`: String) -> String { PhoneWords.format("accountsSavedResetUsedChecking", [`account`]) }
     public static func `accountsUseSavedResetsSignInFirst`(`account`: String) -> String { PhoneWords.format("accountsUseSavedResetsSignInFirst", [`account`]) }
+    public static func `activityPanelFirstmateSeat`(`seat`: String) -> String { PhoneWords.format("activityPanelFirstmateSeat", [`seat`]) }
     public static func `activityPanelLinesLabel`() -> String { PhoneWords.format("activityPanelLinesLabel", []) }
     public static func `attachCancelled`(`name`: String) -> String { PhoneWords.format("attachCancelled", [`name`]) }
     public static func `automationEventsSkipped`() -> String { PhoneWords.format("automationEventsSkipped", []) }
@@ -1321,6 +1322,7 @@ public enum PhoneMessages {
     public static func `crewmateFirstmate`() -> String { PhoneWords.format("crewmateFirstmate", []) }
     public static func `crewmateFirstmateBranched`(`projects`: String) -> String { PhoneWords.format("crewmateFirstmateBranched", [`projects`]) }
     public static func `crewmateFirstmateRetired`() -> String { PhoneWords.format("crewmateFirstmateRetired", []) }
+    public static func `crewmateFirstmateSeat`(`seat`: String) -> String { PhoneWords.format("crewmateFirstmateSeat", [`seat`]) }
     public static func `crewmateFold`() -> String { PhoneWords.format("crewmateFold", []) }
     public static func `crewmateIdle`() -> String { PhoneWords.format("crewmateIdle", []) }
     public static func `crewmateInterruptHint`() -> String { PhoneWords.format("crewmateInterruptHint", []) }
@@ -7032,6 +7034,7 @@ extension PhoneWords {
         "accountsSavedResetUsedAutoChecking": ["account"],
         "accountsSavedResetUsedChecking": ["account"],
         "accountsUseSavedResetsSignInFirst": ["account"],
+        "activityPanelFirstmateSeat": ["seat"],
         "activityPanelLinesLabel": [],
         "attachCancelled": ["name"],
         "automationEventsSkipped": [],
@@ -7962,6 +7965,7 @@ extension PhoneWords {
         "crewmateFirstmate": [],
         "crewmateFirstmateBranched": ["projects"],
         "crewmateFirstmateRetired": [],
+        "crewmateFirstmateSeat": ["seat"],
         "crewmateFold": [],
         "crewmateIdle": [],
         "crewmateInterruptHint": [],

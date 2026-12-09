@@ -72,3 +72,9 @@ Nothing prunes a retiring seat's sessions: they stay on disk, as every session d
 The `fleet` saved section serves the fact (`src/core/orchestrator/fleetFacts.ts`): the captain's typed bounds, the live crew of each seat, the projects it owns and the seat reading it.
 Live crew is started crew work, the same `kind` and `status` rule the window's crew counts use, so the seats' counts add to the fleet's one number and each started crewmate is counted once.
 The judgment between the bounds is served text, never a code path (`src/core/pi/piResources.ts`).
+
+## What the captain sees
+
+Each board project carries its owning seat (`ProjectView.firstmateSeat`, branch seats only; absent is the lead), read from the same record the lanes route by (`FleetSeats.ownerOf`, handed to the task protocol in `src/core/services.ts`).
+While more than one seat is open, the stage seats each seat's crew in its own named cluster - the lead's on the first mate's ring under the lead's name, a branch's under its seat's (docs/crew-orbits.md, "Grouping by owning first mate") - the stored feed lines carry the branch seat (`FeedLine.firstmateSeat`, authored in `src/core/tasks/taskFeed.ts` and named in the Activity panel and its collapsed header), and a task record's header names the owning first mate beside its key.
+A single-seat fleet changes nothing on screen.

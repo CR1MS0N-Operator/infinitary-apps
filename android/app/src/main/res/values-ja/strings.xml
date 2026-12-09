@@ -404,6 +404,7 @@
     <string name="accountsSavedResetUsedAutoChecking">待っている作業を続けるため、Infinitary が %1$s の保存済みのリセットを使いました。利用枠を読み取り直しています。</string>
     <string name="accountsSavedResetUsedChecking">%1$s の保存済みのリセットを使いました。Infinitary が利用枠を読み取り直しています。</string>
     <string name="accountsUseSavedResetsSignInFirst">Codex はまだ %1$s にサインインしていないため、「保存済みのリセットを自動で使う」はオフのままです。設定でこのアカウントの行からオンにすると、Codex がサインインします。</string>
+    <string name="activityPanelFirstmateSeat">航海士 %1$s</string>
     <string name="activityPanelLinesLabel">アクティビティの行</string>
     <string name="attachCancelled">%1$s を取り消しました</string>
     <string name="automationEventsSkipped">スキップしたイベント</string>
@@ -1438,6 +1439,7 @@
     <string name="crewmateFirstmate">航海士</string>
     <string name="crewmateFirstmateBranched">別の航海士が%1$sを担当します。</string>
     <string name="crewmateFirstmateRetired">航海士が1人引退しました。担当していたプロジェクトがすべて閉じたため、主任の航海士が再びすべてを担当します。</string>
+    <string name="crewmateFirstmateSeat">航海士 %1$s</string>
     <string name="crewmateFold">たたむ</string>
     <string name="crewmateIdle">待機中</string>
     <string name="crewmateInterruptHint">で中断</string>

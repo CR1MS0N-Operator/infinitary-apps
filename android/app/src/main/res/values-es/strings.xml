@@ -420,6 +420,7 @@
     <string name="accountsSavedResetUsedAutoChecking">Infinitary usó un restablecimiento guardado de %1$s para que el trabajo en espera continúe. Vuelve a consultar la asignación.</string>
     <string name="accountsSavedResetUsedChecking">Se usó un restablecimiento guardado de %1$s. Infinitary vuelve a consultar su asignación.</string>
     <string name="accountsUseSavedResetsSignInFirst">Codex todavía no inició sesión en %1$s, así que «Usar restablecimientos guardados por sí solo» sigue desactivado. Actívalo en la fila de la cuenta en Ajustes para iniciar sesión en Codex.</string>
+    <string name="activityPanelFirstmateSeat">Primer oficial %1$s</string>
     <string name="activityPanelLinesLabel">Líneas de actividad</string>
     <string name="attachCancelled">Se canceló %1$s</string>
     <string name="automationEventsSkipped">Eventos omitidos</string>
@@ -1558,6 +1559,7 @@
     <string name="crewmateFirstmate">Primer oficial</string>
     <string name="crewmateFirstmateBranched">Otro primer oficial se ocupa ahora de %1$s.</string>
     <string name="crewmateFirstmateRetired">Un primer oficial se retiró: todos sus proyectos se cerraron, así que el primer oficial principal vuelve a ocuparse de todo.</string>
+    <string name="crewmateFirstmateSeat">Primer oficial %1$s</string>
     <string name="crewmateFold">plegar</string>
     <string name="crewmateIdle">En reposo</string>
     <string name="crewmateInterruptHint">para interrumpir</string>

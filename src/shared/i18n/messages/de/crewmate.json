@@ -26,6 +26,7 @@
   "crewmateFirstmate": "Erster Offizier",
   "crewmateFirstmateBranched": "Ein weiterer Erster Offizier betreut jetzt {projects}.",
   "crewmateFirstmateRetired": "Ein Erster Offizier ist ausgeschieden: alle seine Projekte sind geschlossen, also betreut der leitende Erste Offizier wieder alles.",
+  "crewmateFirstmateSeat": "Erster Offizier {seat}",
   "crewmateFold": "einklappen",
   "crewmateIdle": "Frei",
   "crewmateInterruptHint": "zum Unterbrechen",

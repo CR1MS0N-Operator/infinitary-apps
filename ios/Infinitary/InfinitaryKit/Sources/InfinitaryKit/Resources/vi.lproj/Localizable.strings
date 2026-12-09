@@ -378,6 +378,7 @@
 "accountsSavedResetUsedAutoChecking" = "Infinitary đã dùng một lượt đặt lại đã lưu trên %1$@ để công việc đang chờ có thể tiếp tục. Ứng dụng đang kiểm tra lại hạn mức.";
 "accountsSavedResetUsedChecking" = "Đã dùng một lượt đặt lại đã lưu trên %1$@. Infinitary đang kiểm tra lại hạn mức.";
 "accountsUseSavedResetsSignInFirst" = "Codex chưa đăng nhập vào %1$@, nên Tự động dùng lượt đặt lại đã lưu vẫn tắt. Hãy bật tùy chọn này trên dòng của tài khoản trong Cài đặt để đăng nhập Codex.";
+"activityPanelFirstmateSeat" = "Thuyền phó %1$@";
 "activityPanelLinesLabel" = "Các dòng hoạt động";
 "attachCancelled" = "Đã hủy %1$@";
 "automationEventsSkipped" = "Sự kiện đã bỏ qua";
@@ -1256,6 +1257,7 @@
 "crewmateFirstmate" = "Thuyền phó";
 "crewmateFirstmateBranched" = "Một thuyền phó khác giờ phụ trách %1$@.";
 "crewmateFirstmateRetired" = "Một thuyền phó đã nghỉ: mọi dự án của nó đều đã đóng, nên thuyền phó chính phụ trách lại mọi việc.";
+"crewmateFirstmateSeat" = "Thuyền phó %1$@";
 "crewmateFold" = "thu gọn";
 "crewmateIdle" = "Đang nghỉ";
 "crewmateInterruptHint" = "để ngắt";

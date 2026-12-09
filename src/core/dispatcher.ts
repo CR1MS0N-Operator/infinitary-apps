@@ -1028,7 +1028,10 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
 
     // The feed is a view (task-system P3): the record's own feed-worthy
     // timeline events merged with the few task-less activity lines.
-    "inf:feed:recent": () => recentFeed(services.tasks, services.activity, 200),
+    "inf:feed:recent": () =>
+      recentFeed(services.tasks, services.activity, 200, (projectId) =>
+        services.fleet.seatOfProject(projectId),
+      ),
 
     "inf:crew:counts": () => services.supervisor.facts.crewCounts(),
 

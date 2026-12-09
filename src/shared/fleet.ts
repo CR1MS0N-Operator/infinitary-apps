@@ -57,6 +57,31 @@ export function isFleetSeat(seat: string): boolean {
 }
 
 /**
+ * The seats a board's projects name, lead first: the lead always, and each
+ * branch seat one of its projects names. A project naming no seat is the
+ * lead's (an older home, or the lead's own).
+ */
+export function fleetSeatIdsOfProjects(projects: readonly { firstmateSeat?: string }[]): string[] {
+  const named = new Set<string>();
+  for (const project of projects)
+    if (project.firstmateSeat && isFleetSeat(project.firstmateSeat))
+      named.add(project.firstmateSeat);
+  return [LEAD_FIRSTMATE, ...[...named].filter((seat) => seat !== LEAD_FIRSTMATE).sort()];
+}
+
+/**
+ * The seat owning one project among a board's projects: the seat the project
+ * names, else the lead, so ownerless work always has a first mate to name.
+ */
+export function seatOfProjectIn(
+  projects: readonly { id: string; firstmateSeat?: string }[],
+  projectId: string | undefined,
+): string {
+  const named = projects.find((project) => project.id === projectId)?.firstmateSeat;
+  return named && isFleetSeat(named) ? named : LEAD_FIRSTMATE;
+}
+
+/**
  * One first mate and the projects whose work it owns. Ownership is whole
  * projects, so a crewmate's report or a card about a project routes to the
  * one first mate that owns it, and its lane never reads another's work.

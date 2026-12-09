@@ -1,3 +1,5 @@
+import { fleetSeatIdsOfProjects, LEAD_FIRSTMATE, seatOfProjectIn } from "@shared/fleet";
+import * as m from "@shared/i18n/messages.generated";
 import { type TaskFacts, taskFactsOf } from "@shared/taskFacts";
 import type { ProjectView, TaskBoard, TaskDetail, TaskView } from "@shared/tasks";
 import { useEffect, useMemo, useState } from "react";
@@ -37,6 +39,18 @@ export function useProjectName(projectId: string | undefined): string {
   const projects = useBoardProjects();
   if (!projectId) return "";
   return projects.find((project) => project.id === projectId)?.name ?? "";
+}
+
+/**
+ * The name of the first mate owning a project, while the fleet has branched;
+ * empty in a single-seat fleet, where naming the only first mate says
+ * nothing (docs/first-mate-fleet.md).
+ */
+export function useFleetSeatLabel(projectId: string | undefined): string {
+  const projects = useBoardProjects();
+  if (!projectId || fleetSeatIdsOfProjects(projects).length < 2) return "";
+  const seat = seatOfProjectIn(projects, projectId);
+  return seat === LEAD_FIRSTMATE ? m.crewmateFirstmate() : m.crewmateFirstmateSeat({ seat });
 }
 
 export function useProjectFact(

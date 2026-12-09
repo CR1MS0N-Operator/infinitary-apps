@@ -2,6 +2,7 @@ import { cutText } from "@shared/textCut";
 import { z } from "zod";
 import { deviceJoinedLine } from "./devices";
 import type { FmEvent } from "./events";
+import { FIRSTMATE_SEATS } from "./fleet";
 import {
   englishOf,
   type Said,
@@ -45,6 +46,11 @@ export const feedLineSchema = z.object({
    * so a reader finds a line by what happened, never by its words.
    */
   event: taskEventKindSchema.optional(),
+  /**
+   * The branch first mate seat owning the line's task's project, when the
+   * fleet has branched; absent is the lead's (or a single-seat fleet's).
+   */
+  firstmateSeat: z.enum(FIRSTMATE_SEATS).optional(),
   /**
    * The line is the first mate's computer's own words, so its "this
    * computer" (`HERE`) is that computer: a computer that controls it shows

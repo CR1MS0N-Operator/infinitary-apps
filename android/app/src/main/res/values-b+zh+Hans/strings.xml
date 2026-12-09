@@ -404,6 +404,7 @@
     <string name="accountsSavedResetUsedAutoChecking">为让等待中的工作继续，Infinitary 使用了 %1$s 的一次已保存的重置。它正在重新检查额度。</string>
     <string name="accountsSavedResetUsedChecking">已使用 %1$s 的一次已保存的重置。Infinitary 正在重新检查它的额度。</string>
     <string name="accountsUseSavedResetsSignInFirst">Codex 尚未登录 %1$s，因此“自动使用已保存的重置”保持关闭。请在设置中该账户那一行打开它，让 Codex 登录。</string>
+    <string name="activityPanelFirstmateSeat">大副 %1$s</string>
     <string name="activityPanelLinesLabel">动态条目</string>
     <string name="attachCancelled">已取消 %1$s</string>
     <string name="automationEventsSkipped">已跳过的事件</string>
@@ -1438,6 +1439,7 @@
     <string name="crewmateFirstmate">大副</string>
     <string name="crewmateFirstmateBranched">另一位大副现在负责%1$s。</string>
     <string name="crewmateFirstmateRetired">一位大副已卸任：其负责的项目都已关闭，因此首席大副重新负责所有项目。</string>
+    <string name="crewmateFirstmateSeat">大副 %1$s</string>
     <string name="crewmateFold">收起</string>
     <string name="crewmateIdle">空闲</string>
     <string name="crewmateInterruptHint">以打断</string>

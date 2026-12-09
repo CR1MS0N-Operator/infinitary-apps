@@ -420,6 +420,7 @@
     <string name="accountsSavedResetUsedAutoChecking">Infinitary a utilisé une réinitialisation enregistrée de %1$s pour que le travail en attente continue. Il revérifie l’allocation.</string>
     <string name="accountsSavedResetUsedChecking">Une réinitialisation enregistrée de %1$s a été utilisée. Infinitary revérifie son allocation.</string>
     <string name="accountsUseSavedResetsSignInFirst">Codex n’est pas encore connecté à %1$s, donc « Utiliser les réinitialisations enregistrées d’office » reste désactivé. Activez-le sur la ligne du compte dans les réglages pour connecter Codex.</string>
+    <string name="activityPanelFirstmateSeat">Second %1$s</string>
     <string name="activityPanelLinesLabel">Lignes d’activité</string>
     <string name="attachCancelled">%1$s annulé</string>
     <string name="automationEventsSkipped">Événements ignorés</string>
@@ -1558,6 +1559,7 @@
     <string name="crewmateFirstmate">Second</string>
     <string name="crewmateFirstmateBranched">Un autre second s’occupe désormais de %1$s.</string>
     <string name="crewmateFirstmateRetired">Un second a pris sa retraite : tous ses projets sont fermés, le second principal s’occupe donc de nouveau de tout.</string>
+    <string name="crewmateFirstmateSeat">Second %1$s</string>
     <string name="crewmateFold">replier</string>
     <string name="crewmateIdle">Au repos</string>
     <string name="crewmateInterruptHint">pour interrompre</string>

@@ -24,6 +24,7 @@
   "crewmateFirstmate": "航海士",
   "crewmateFirstmateBranched": "別の航海士が{projects}を担当します。",
   "crewmateFirstmateRetired": "航海士が1人引退しました。担当していたプロジェクトがすべて閉じたため、主任の航海士が再びすべてを担当します。",
+  "crewmateFirstmateSeat": "航海士 {seat}",
   "crewmateFold": "たたむ",
   "crewmateIdle": "待機中",
   "crewmateInterruptHint": "で中断",

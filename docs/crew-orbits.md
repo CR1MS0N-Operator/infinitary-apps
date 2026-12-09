@@ -220,6 +220,15 @@ Until the board names any project, as before the first board or with an older ho
 While a crewmate's summary is open, the light falls on its computer's crew across every group (the captain's answer: "Its computer's crew, across every group"; `restedLight` with the stage's `computerOf`), in place of its project's.
 `crewGroups.test.ts` holds the rule and the stage: one project across two computers in one group, an away computer's frozen group, a starting crewmate seated in its project's group from its start's change, a crewmate whose project is not named yet and its late placement, one the board stops naming as it closes in a project group or on the first mate's ring, a stage of one group, a program drawn once, a leaving group's fall home, switching off, and the rest light.
 
+## Grouping by owning first mate
+
+While the fleet has branched - more than one seat open (docs/first-mate-fleet.md) - the stage seats the crew by owning first mate instead of by computer or project, whichever grouping Settings chose: ownership is a fact, not a look, and a project's crew sit with its owner either way.
+The rule is `ComputerOrbits.setFleet` and its group: a crewmate sits in its project's owner's group (`seat:` and the seat), the lead's crew on the first mate's ring, unless its computer is away, when it keeps that computer's frozen group as grouping by project does.
+Each seat's cluster is named for its first mate - the lead's ring takes the lead's name while a branch cluster stands - and seats page and stack as computer and project groups do.
+A crewmate the board has named a project for keeps its seat's group as it closes, as under project grouping.
+With one seat open nothing groups: the stage is as it was.
+While a crewmate's summary is open under fleet grouping, the light falls on its computer's crew across every seat, as under project grouping.
+
 ## Visible seats
 
 On desktop, iPhone and iPad, each main orbit spaces only the occupants drawn on it (INF-1375, approved A: keep small circles and close the gaps).

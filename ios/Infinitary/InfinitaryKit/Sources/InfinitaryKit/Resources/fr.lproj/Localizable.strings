@@ -378,6 +378,7 @@
 "accountsSavedResetUsedAutoChecking" = "Infinitary a utilisé une réinitialisation enregistrée de %1$@ pour que le travail en attente continue. Il revérifie l’allocation.";
 "accountsSavedResetUsedChecking" = "Une réinitialisation enregistrée de %1$@ a été utilisée. Infinitary revérifie son allocation.";
 "accountsUseSavedResetsSignInFirst" = "Codex n’est pas encore connecté à %1$@, donc « Utiliser les réinitialisations enregistrées d’office » reste désactivé. Activez-le sur la ligne du compte dans les réglages pour connecter Codex.";
+"activityPanelFirstmateSeat" = "Second %1$@";
 "activityPanelLinesLabel" = "Lignes d’activité";
 "attachCancelled" = "%1$@ annulé";
 "automationEventsSkipped" = "Événements ignorés";
@@ -1256,6 +1257,7 @@
 "crewmateFirstmate" = "Second";
 "crewmateFirstmateBranched" = "Un autre second s’occupe désormais de %1$@.";
 "crewmateFirstmateRetired" = "Un second a pris sa retraite : tous ses projets sont fermés, le second principal s’occupe donc de nouveau de tout.";
+"crewmateFirstmateSeat" = "Second %1$@";
 "crewmateFold" = "replier";
 "crewmateIdle" = "Au repos";
 "crewmateInterruptHint" = "pour interrompre";

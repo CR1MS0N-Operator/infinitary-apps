@@ -30,6 +30,46 @@ function seed(model: ComputerOrbits, id: string, computer: string | null) {
   model.spawn(id, "working", 0, true, "high");
 }
 describe("computer constellations", () => {
+  it("seats a branched fleet by owning first mate, each under its own name", () => {
+    const model = new ComputerOrbits(0);
+    model.configure([device("peer", { inReach: false })]);
+    seed(model, "lead-1", null);
+    seed(model, "two-1", null);
+    seed(model, "away-1", "peer");
+    const projectOf = (id: string) =>
+      id === "lead-1" ? "p-lead" : id === "two-1" || id === "away-1" ? "p-two" : undefined;
+    const nameOf = (seat: string) => (seat === "1" ? "First mate" : `First mate ${seat}`);
+    // One seat open: no fleet grouping, and no names on the stage.
+    model.setFleet({
+      seats: ["1"],
+      projectOf,
+      seatOfProject: () => undefined,
+      nameOf,
+    });
+    expect(model.byFleet).toBe(false);
+    expect(model.groupOf("two-1")).toBe(HOME_COMPUTER);
+    // Branched: the second mate's crew sit in its named group, the lead's
+    // stay home under the lead's name, and an away computer's crew keep
+    // their frozen computer group.
+    model.setFleet({
+      seats: ["1", "2"],
+      projectOf,
+      seatOfProject: (projectId) => (projectId === "p-two" ? "2" : undefined),
+      nameOf,
+    });
+    expect(model.byFleet).toBe(true);
+    expect(model.groupOf("lead-1")).toBe(HOME_COMPUTER);
+    expect(model.groupOf("two-1")).toBe("seat:2");
+    expect(model.groupOf("away-1")).toBe("peer");
+    expect(model.labeled().map((cluster) => cluster.name)).toEqual(
+      expect.arrayContaining(["First mate", "First mate 2"]),
+    );
+    // Resting the fleet returns every crewmate to its computer's group.
+    model.setFleet(null);
+    expect(model.byFleet).toBe(false);
+    expect(model.groupOf("two-1")).toBe(HOME_COMPUTER);
+  });
+
   it("notifies the existing painter when only remote membership or state changes", () => {
     const model = new ComputerOrbits(0);
     model.configure([device("peer")]);

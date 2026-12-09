@@ -428,6 +428,7 @@
     <string name="accountsSavedResetUsedAutoChecking">Infinitary использовал сохранённый сброс аккаунта %1$s, чтобы ожидающая работа могла продолжиться. Сейчас он снова проверяет лимит.</string>
     <string name="accountsSavedResetUsedChecking">Использован сохранённый сброс аккаунта %1$s. Infinitary снова проверяет его лимит.</string>
     <string name="accountsUseSavedResetsSignInFirst">Codex ещё не вошёл в аккаунт %1$s, поэтому «Использовать сохранённые сбросы автоматически» остаётся выключенным. Включите эту настройку в строке аккаунта в Настройках, чтобы войти в Codex.</string>
+    <string name="activityPanelFirstmateSeat">Старпом %1$s</string>
     <string name="activityPanelLinesLabel">Строки активности</string>
     <string name="attachCancelled">Отменено: %1$s</string>
     <string name="automationEventsSkipped">Пропущенные события</string>
@@ -1618,6 +1619,7 @@
     <string name="crewmateFirstmate">Старпом</string>
     <string name="crewmateFirstmateBranched">Ещё один старпом теперь отвечает за %1$s.</string>
     <string name="crewmateFirstmateRetired">Один старпом завершил работу: все его проекты закрыты, поэтому главный старпом снова занимается всем.</string>
+    <string name="crewmateFirstmateSeat">Старпом %1$s</string>
     <string name="crewmateFold">свернуть</string>
     <string name="crewmateIdle">Свободен</string>
     <string name="crewmateInterruptHint">— прервать</string>
