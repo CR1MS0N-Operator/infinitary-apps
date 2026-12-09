@@ -416,6 +416,7 @@ jobs:
           VERSION: ${{ steps.version.outputs.version }}
         run: |
           node scripts/build-tailscale.ts --target=win32-x64
+          node scripts/build-cli-filter.ts --target=win32-x64
           node .release-tooling/.github/actions/electron-download/zips.mjs win32 x64
           pnpm exec electron-builder --win --config electron-builder.win.yml --publish never \
             -c.extraMetadata.version="$VERSION" \

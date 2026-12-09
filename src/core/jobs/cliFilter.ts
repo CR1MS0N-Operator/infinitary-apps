@@ -53,6 +53,7 @@ export function runCliFilter(
   family: CliFilterFamily,
   exitCode: number,
   raw: string,
+  timeoutMs = 15_000,
 ): Promise<string | undefined> {
   return new Promise((settle) => {
     let settled = false;
@@ -73,9 +74,24 @@ export function runCliFilter(
       return;
     }
     const chunks: Buffer[] = [];
+    // A wedged filter must never wedge the finished command's answer: past
+    // the timeout it is killed and the caller shows the raw output.
+    const timer = setTimeout(() => {
+      try {
+        child.kill("SIGKILL");
+      } catch {
+        // Already gone; the close handler settles either way.
+      }
+      done(undefined);
+    }, timeoutMs);
+    timer.unref?.();
     child.stdout?.on("data", (chunk: Buffer) => chunks.push(chunk));
-    child.once("error", () => done(undefined));
+    child.once("error", () => {
+      clearTimeout(timer);
+      done(undefined);
+    });
     child.once("close", (code) => {
+      clearTimeout(timer);
       if (code !== 0) return done(undefined);
       const filtered = Buffer.concat(chunks).toString("utf8");
       // Empty output for nonempty input means the filter failed, not that

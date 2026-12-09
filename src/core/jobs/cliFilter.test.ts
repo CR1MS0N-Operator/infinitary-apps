@@ -1,8 +1,9 @@
+import { chmodSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { plantProgram } from "../loginShellStub";
-import { cliFilterFamily, resolveCliFilterBinary } from "./cliFilter";
+import { cliFilterFamily, resolveCliFilterBinary, runCliFilter } from "./cliFilter";
 
 // Intent (INA2-48 Piece 6): only the known noisy command families are
 // filtered; everything else passes through untouched. `pnpm test` names no
@@ -29,6 +30,19 @@ describe("cliFilterFamily", () => {
     expect(cliFilterFamily("cargo build")).toBeUndefined();
     expect(cliFilterFamily("git status")).toBeUndefined();
     expect(cliFilterFamily("make contest")).toBeUndefined();
+  });
+});
+
+describe("runCliFilter", () => {
+  it("gives up on a wedged filter instead of leaving the answer unsettled", async () => {
+    const dir = scratchDir("infinitary-cli-filter-wedged-");
+    const sleeper = join(dir, "sleeper");
+    writeFileSync(sleeper, "#!/bin/sh\nsleep 30\n");
+    chmodSync(sleeper, 0o755);
+    const started = Date.now();
+    const result = await runCliFilter(sleeper, "vitest", 1, "FAIL src/a.test.ts\n", 300);
+    expect(result).toBeUndefined();
+    expect(Date.now() - started).toBeLessThan(5_000);
   });
 });
 

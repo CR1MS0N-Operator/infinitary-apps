@@ -402,23 +402,35 @@ export class JobManager {
     }
     const rawFull = front + job.output.text;
     if (rawFull.trim() === "") return renderOutput(job.output);
-    const filtered = await runCliFilter(binary, family, exitCode ?? 0, rawFull);
+    // A null exit code means a signal ended the command: that is not
+    // success, so the filter hears a nonzero code and stays conservative
+    // instead of answering an all-passed note for passes alone.
+    const filtered = await runCliFilter(binary, family, exitCode ?? 1, rawFull);
     if (filtered === undefined) return renderOutput(job.output);
     const shown = filtered.trimEnd();
     if (shown === rawFull.trimEnd()) return renderOutput(job.output);
     let file = job.output.overflowFile;
-    if (file) {
-      if (!job.output.rawCompleted) {
-        appendOverflow(file, job.output.text);
+    try {
+      if (file) {
+        if (!job.output.rawCompleted) {
+          appendOverflow(file, job.output.text);
+          job.output.rawCompleted = true;
+        }
+      } else {
+        file = overflowFilePath("job-output", job.id);
+        appendOverflow(file, rawFull);
+        job.output.overflowFile = file;
         job.output.rawCompleted = true;
       }
-    } else {
-      file = overflowFilePath("job-output", job.id);
-      appendOverflow(file, rawFull);
-      job.output.overflowFile = file;
-      job.output.rawCompleted = true;
+    } catch {
+      // Completing the raw file failed; the captured render is the safe
+      // answer, exactly as an unfiltered command would give.
+      return renderOutput(job.output);
     }
-    return `[filtered command output: ${shown.length} of ${rawFull.trimEnd().length} characters shown; full raw output: ${file}]\n${shown}`;
+    // The filtered text keeps the same tail cap as unfiltered output; the
+    // completed overflow file above holds the whole raw output regardless.
+    const capped = cutTextEnd(shown, OUTPUT_CAP);
+    return `[filtered command output: ${capped.length} of ${rawFull.trimEnd().length} characters shown; full raw output: ${file}]\n${capped}`;
   }
 
   runningJobCount(ownerId: string): number {

@@ -617,6 +617,44 @@ describe("JobManager semantic CLI output filter (INA2-48 Piece 6)", () => {
     expect(raw).toContain("PASSOK line-5000-padding-padding");
   });
 
+  it("caps a failure-heavy filtered run at the same tail limit as raw output, keeping the whole raw file", async () => {
+    const jobs = filteredJobs(fakeFilter());
+    const outcome = await jobs.run({
+      ownerId: "t1",
+      command:
+        'vitest() { for i in $(seq 1 4000); do echo "PASSOK line-$i padding padding"; echo "FAIL line-$i with enough padding to matter"; done; }; vitest',
+      cwd: "/tmp",
+    });
+    if (outcome.kind !== "done") throw new Error("expected done");
+    expect(outcome.output.length).toBeLessThan(40_000);
+    expect(outcome.output).toContain("FAIL line-4000");
+    expect(outcome.output).not.toContain("FAIL line-1 with");
+    expect(outcome.output).not.toContain("PASSOK");
+    const file = outcome.output.match(/full raw output: (.+)\]/)?.[1];
+    expect(file).toBeTruthy();
+    expect(readFileSync(file ?? "", "utf8")).toContain("FAIL line-1 with");
+  });
+
+  it("does not answer all-passed for a signal-killed run: a null exit reaches the filter as failure", async () => {
+    // A stand-in filter that drops package-pass lines only on a success
+    // exit code, the way the real filter is conservative on failure.
+    const jobs = filteredJobs(
+      fakeFilter(
+        '#!/bin/sh\ncode=0; while [ $# -gt 0 ]; do case "$1" in --exit-code) code="$2";; esac; shift; done; while IFS= read -r line; do case "$line" in "ok"*) [ "$code" = "0" ] || printf \'%s\\n\' "$line";; *) printf \'%s\\n\' "$line";; esac; done\n',
+      ),
+    );
+    const outcome = await jobs.run({
+      ownerId: "t1",
+      command:
+        "go() { printf 'ok  \\tpkg\\t0.1s\\nFAIL\\tpkg\\t0.2s\\n'; kill -TERM $$; }; go test ./...",
+      cwd: "/tmp",
+    });
+    if (outcome.kind !== "done") throw new Error("expected done");
+    expect(outcome.exitCode).toBeNull();
+    expect(outcome.output).toContain("pkg\t0.1s");
+    expect(outcome.output).toContain("FAIL");
+  });
+
   const goAvailable = spawnSync("go", ["version"], { stdio: "ignore" }).status === 0;
   it.runIf(goAvailable)(
     "runs the real Go filter over a failing vitest-shaped log",

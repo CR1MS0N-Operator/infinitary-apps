@@ -280,7 +280,7 @@ jobs:
           go-version-file: tailscale-helper/go.mod
           cache-dependency-path: tailscale-helper/go.sum
       - name: Build built-in Tailscale helper
-        run: node scripts/build-tailscale.ts --target=linux-x64
+        run: node scripts/build-tailscale.ts --target=linux-x64 && node scripts/build-cli-filter.ts --target=linux-x64
       - name: Build the Ubuntu package, the Fedora package and the AppImage
         env:
           VERSION: ${{ steps.version.outputs.version }}
@@ -543,7 +543,7 @@ jobs:
           go-version-file: tailscale-helper/go.mod
           cache-dependency-path: tailscale-helper/go.sum
       - name: Build built-in Tailscale helper
-        run: node scripts/build-tailscale.ts --target=linux-arm64
+        run: node scripts/build-tailscale.ts --target=linux-arm64 && node scripts/build-cli-filter.ts --target=linux-arm64
       - name: Build the Ubuntu package, the Fedora package and the AppImage
         env:
           VERSION: ${{ steps.version.outputs.version }}

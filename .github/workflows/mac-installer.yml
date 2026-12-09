@@ -126,7 +126,7 @@ jobs:
           go-version-file: tailscale-helper/go.mod
           cache: false
       - name: Build built-in Tailscale helper
-        run: node scripts/build-tailscale.ts
+        run: node scripts/build-tailscale.ts && node scripts/build-cli-filter.ts
       - name: Build and notarize the verification copies without publishing
         id: fixtures
         env:

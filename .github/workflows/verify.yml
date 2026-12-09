@@ -801,7 +801,7 @@ jobs:
       - id: build-tailscale
         name: Build built-in Tailscale helper
         if: ${{ !cancelled() && matrix.lane == 'mac' && steps.build.outcome == 'success' && steps.dev-signing.outcome == 'success' }}
-        run: node scripts/build-tailscale.ts
+        run: node scripts/build-tailscale.ts && node scripts/build-cli-filter.ts
       - id: package
         name: Package the universal app
         if: ${{ !cancelled() && matrix.lane == 'mac' && steps.build.outcome == 'success' && steps.dev-signing.outcome == 'success' && steps.build-tailscale.outcome == 'success' }}

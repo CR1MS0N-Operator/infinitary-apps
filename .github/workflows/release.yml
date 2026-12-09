@@ -1225,7 +1225,7 @@ jobs:
           cache: false
 
       - name: Build built-in Tailscale helper
-        run: node scripts/build-tailscale.ts
+        run: node scripts/build-tailscale.ts && node scripts/build-cli-filter.ts
 
       - name: Package and sign the universal app
         id: package
