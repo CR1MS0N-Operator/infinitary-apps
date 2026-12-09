@@ -193,7 +193,7 @@ export default function SystemPanel({ reads, rail, asks }: PanelProps) {
               const cores = cpuCoresText(process.cpuCores);
               return (
                 <li
-                  key={`${process.name}-${process.residentBytes}-${process.threadCount}`}
+                  key={`${process.name}-${process.cpuCores ?? "unread"}-${process.residentBytes}-${process.threadCount}`}
                   className="fm-system-panel-process"
                   data-system-process={process.name}
                 >
