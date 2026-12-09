@@ -412,12 +412,14 @@ function cutOffWayBack(facts: CutOffFacts, timeZone?: string): string {
       return "until the captain signs in again";
     case "no_headroom":
       if (facts.model)
-return facts.slowDown
+        return facts.slowDown
           ? // i18n-exempt: served to the first mate, never shown to a person
             `until that wait ends${facts.resetsAt !== undefined ? ` at ${formatServedLocalTime(facts.resetsAt, timeZone)}` : ""}`
           : // i18n-exempt: served to the first mate, never shown to a person
             `until a reading shows usage credits again or it resets${
-              facts.resetsAt !== undefined ? ` at ${formatServedLocalTime(facts.resetsAt, timeZone)}` : ""
+              facts.resetsAt !== undefined
+                ? ` at ${formatServedLocalTime(facts.resetsAt, timeZone)}`
+                : ""
             }`;
       return facts.resetsAt !== undefined
         ? `before it resets at ${formatServedLocalTime(facts.resetsAt, timeZone)}`

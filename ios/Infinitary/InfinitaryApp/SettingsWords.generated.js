@@ -18034,6 +18034,8 @@ ${events}` : prompt;
     string(),
     partialRecord(slotSchema, reasoningChoiceSchema)
   );
+  const MODEL_CAP_MIN = 1;
+  const modelCapSchema = number().int().min(MODEL_CAP_MIN);
   object({
     version: literal(1),
     /** offering → slots. An absent key or an empty array is OFF: never auto-picked, still pinnable. */
@@ -18044,6 +18046,8 @@ ${events}` : prompt;
     reasoning: reasoningOverridesSchema.optional(),
     /** Per offering, shared by every account; absent means Standard. */
     speed: record(string(), crewSpeedSchema).optional(),
+    /** Per offering: how many crewmate turns it runs at once (`modelCapSchema`); absent means uncapped. */
+    caps: record(string(), modelCapSchema).optional(),
     /**
      * offering → when it arrived as announced news (epoch ms), for the board's
      * "new" mark. Saved, so a later catalog read or a restart keeps the mark
@@ -18068,6 +18072,8 @@ ${events}` : prompt;
     label: string(),
     /** empty = off (in no slot); may carry more than one. */
     slots: array(slotSchema),
+    /** How many crewmate turns this model runs at once; absent means uncapped. */
+    cap: modelCapSchema.optional(),
     reasoningCapabilities: reasoningCapabilitiesSchema.optional(),
     speed: crewSpeedSchema.optional(),
     /** Union of fresh account capabilities, not a promise about a routed account. */
@@ -18285,7 +18291,12 @@ ${events}` : prompt;
     models: array(catalogModelViewSchema)
   });
   const modelPinSchema = object({ provider: string(), id: string() });
-  object({ provider: string(), id: string() });
+  const piModelRefViewSchema = object({ provider: string(), id: string() });
+  _enum(["review", "plan"]);
+  object({
+    review: piModelRefViewSchema.nullable(),
+    plan: piModelRefViewSchema.nullable()
+  });
   object({
     // Kept on the wire for older paired views; the home always reports true.
     dynamicRouting: boolean(),
@@ -21908,13 +21919,14 @@ ${events}` : prompt;
     /** Written before asynchronous preparation, so closing an unsent start is provably safe. */
     preparationStarted: boolean().optional()
   });
-  const placementWaitKindSchema = _enum(["model", "room", "other"]);
+  const placementWaitKindSchema = _enum(["model", "cap", "room", "other"]);
   object({
     kind: placementWaitKindSchema,
     words: string(),
     /**
      * The words as a fact, worded where they are shown; `words` is its English
-     * (docs/i18n.md, "Saved facts"). Only the premium-model, Use on and source-home waits carry one yet.
+     * (docs/i18n.md, "Saved facts"). The premium-model, model-full, Use on and
+     * source-home waits carry one so far.
      */
     said: saidPartSchema.optional(),
     /** When this kind of placement wait began; unchanged by fresh resource readings. */
