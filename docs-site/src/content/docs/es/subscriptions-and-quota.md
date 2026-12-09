@@ -43,7 +43,7 @@ source:
   "#usage":
     "b5ee4ecde9b11381"
   "#long-conversations":
-    "929a6d93f00adcc5"
+    "f2665c4c63b7caaa"
 title: Suscripciones y asignación
 description: Cómo agregar tus suscripciones de IA, leer cuánto queda de la asignación de tu plan y qué hace tu tripulación cuando se agota.
 ---
@@ -359,7 +359,7 @@ Una tarea que la supera se detiene en un punto seguro y te pregunta en una tarje
 Cuando una conversación se alarga, tu primer oficial y tu tripulación la resumen y siguen a partir del resumen, para que cada mensaje cueste menos y siga cabiendo en el modelo.
 En **Inteligencia**, **Resumir conversaciones largas a los** fija dónde ocurre.
 
-- **Automático** resume a los 300.000 tokens, o antes si un modelo cobra más a partir de un punto más bajo.
+- **Automático** resume a tu primer oficial a los 100.000 tokens y a la tripulación a los 300.000 tokens, o antes si un modelo cobra más a partir de un punto más bajo.
 - **150.000 tokens**, **200.000 tokens**, **300.000 tokens** o **500.000 tokens** resume en ese número, o en el límite propio del modelo si es menor.
 - **El límite de cada modelo** resume solo cerca del límite propio de cada modelo, que puede ser un millón de tokens.
 

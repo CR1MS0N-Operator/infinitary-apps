@@ -5216,7 +5216,7 @@
 "settingsSubscriptionsUseOnTagTitle" = "%1$@에만 사용";
 "settingsSubscriptionsUseThisAccountOn" = "이 계정을 사용할 프로젝트";
 "settingsSummaryPointAutomatic" = "자동";
-"settingsSummaryPointDescriptionAutomatic" = "일등항해사와 선원들은 대화가 %1$@토큰에 이르면 요약해요. 더 낮은 지점부터 요금이 오르는 모델에서는 그 전에 요약해요.";
+"settingsSummaryPointDescriptionAutomatic" = "일등항해사는 대화가 %1$@토큰, 선원들은 %2$@토큰에 이르면 요약해요. 더 낮은 지점부터 요금이 오르는 모델에서는 그 전에 요약해요.";
 "settingsSummaryPointDescriptionModelLimit" = "일등항해사와 선원들은 각 모델 자체 한도 가까이에서만 대화를 요약해요. 한도는 100만 토큰에 이를 수 있어요.";
 "settingsSummaryPointDescriptionTokens" = "일등항해사와 선원들은 대화가 %1$@토큰에 이르면 요약해요. 모델 자체 한도가 더 작으면 그 한도에서 요약해요.";
 "settingsSummaryPointDescriptionUnread" = "일등항해사와 선원들은 긴 대화를 요약해 비용을 줄이고 모델에 맞춰요.";

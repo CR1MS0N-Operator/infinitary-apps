@@ -5214,7 +5214,7 @@
 "settingsSubscriptionsUseOnTagTitle" = "Chỉ dùng cho %1$@";
 "settingsSubscriptionsUseThisAccountOn" = "Dùng tài khoản này cho";
 "settingsSummaryPointAutomatic" = "Tự động";
-"settingsSummaryPointDescriptionAutomatic" = "Thuyền phó và thủy thủ đoàn tóm tắt cuộc trò chuyện ở mốc %1$@ token, hoặc sớm hơn khi mô hình tính phí cao hơn sau một ngưỡng thấp hơn.";
+"settingsSummaryPointDescriptionAutomatic" = "Thuyền phó tóm tắt cuộc trò chuyện ở mốc %1$@ token và thủy thủ đoàn ở mốc %2$@ token, hoặc sớm hơn khi mô hình tính phí cao hơn sau một ngưỡng thấp hơn.";
 "settingsSummaryPointDescriptionModelLimit" = "Thuyền phó và thủy thủ đoàn chỉ tóm tắt cuộc trò chuyện khi gần chạm giới hạn của từng mô hình, có thể lên tới một triệu token.";
 "settingsSummaryPointDescriptionTokens" = "Thuyền phó và thủy thủ đoàn tóm tắt cuộc trò chuyện ở mốc %1$@ token, hoặc ở giới hạn của mô hình nếu nhỏ hơn.";
 "settingsSummaryPointDescriptionUnread" = "Thuyền phó và thủy thủ đoàn tóm tắt các cuộc trò chuyện dài để tốn ít chi phí hơn và vừa với mô hình.";

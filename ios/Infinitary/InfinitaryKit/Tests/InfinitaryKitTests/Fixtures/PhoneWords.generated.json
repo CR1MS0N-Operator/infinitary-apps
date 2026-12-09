@@ -4563,7 +4563,7 @@
   {"said":{"m":"settingsSubscriptionsUseOnTagTitle","a":{"projects":"‹projects›"}},"words":"Used only on ‹projects›"},
   {"said":{"m":"settingsSubscriptionsUseThisAccountOn"},"words":"Use this account on"},
   {"said":{"m":"settingsSummaryPointAutomatic"},"words":"Automatic"},
-  {"said":{"m":"settingsSummaryPointDescriptionAutomatic","a":{"tokens":"‹tokens›"}},"words":"Your first mate and crew summarize a conversation at ‹tokens› tokens, or sooner where a model charges more past a lower point."},
+  {"said":{"m":"settingsSummaryPointDescriptionAutomatic","a":{"firstmateTokens":"‹firstmateTokens›","tokens":"‹tokens›"}},"words":"Your first mate summarizes a conversation at ‹firstmateTokens› tokens and your crew at ‹tokens› tokens, or sooner where a model charges more past a lower point."},
   {"said":{"m":"settingsSummaryPointDescriptionModelLimit"},"words":"Your first mate and crew summarize a conversation only near each model's own limit, which can be a million tokens."},
   {"said":{"m":"settingsSummaryPointDescriptionTokens","a":{"tokens":"‹tokens›"}},"words":"Your first mate and crew summarize a conversation at ‹tokens› tokens, or at a model's own limit when it is smaller."},
   {"said":{"m":"settingsSummaryPointDescriptionUnread"},"words":"Your first mate and crew summarize long conversations so they cost less and fit the model."},

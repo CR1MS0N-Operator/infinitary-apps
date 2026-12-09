@@ -1787,7 +1787,7 @@
   "settingsSubscriptionsUseOnTagTitle": "Usada só em {projects}",
   "settingsSubscriptionsUseThisAccountOn": "Usar esta conta em",
   "settingsSummaryPointAutomatic": "Automático",
-  "settingsSummaryPointDescriptionAutomatic": "Seu imediato e a tripulação resumem uma conversa em {tokens} tokens, ou antes quando um modelo cobra mais a partir de um ponto mais baixo.",
+  "settingsSummaryPointDescriptionAutomatic": "Seu imediato resume uma conversa em {firstmateTokens} tokens e sua tripulação em {tokens} tokens, ou antes quando um modelo cobra mais a partir de um ponto mais baixo.",
   "settingsSummaryPointDescriptionModelLimit": "Seu imediato e a tripulação só resumem uma conversa perto do limite de cada modelo, que pode chegar a um milhão de tokens.",
   "settingsSummaryPointDescriptionTokens": "Seu imediato e a tripulação resumem uma conversa em {tokens} tokens, ou no limite do próprio modelo quando ele é menor.",
   "settingsSummaryPointDescriptionUnread": "Seu imediato e a tripulação resumem conversas longas para que custem menos e caibam no modelo.",

@@ -218,9 +218,15 @@ export type TaskShell = { env: Readonly<Record<string, string>>; path: readonly 
 /**
  * `maxContextTokens` is a ceiling; `belowPriceStep` summarizes before a
  * request crosses the model's first price step; the lower of the two wins.
- * Neither leaves the backend's own trigger (`summaryCompaction`).
+ * `keepRecentTokens` bounds how many recent tokens Pi retains after a summary
+ * (absent uses Pi's default). Neither ceiling leaves the backend's own
+ * trigger (`summaryCompaction`).
  */
-export type SessionCompaction = { maxContextTokens?: number; belowPriceStep?: true };
+export type SessionCompaction = {
+  maxContextTokens?: number;
+  belowPriceStep?: true;
+  keepRecentTokens?: number;
+};
 
 export type SessionSpec = {
   homeSource?: SourceIdentity;

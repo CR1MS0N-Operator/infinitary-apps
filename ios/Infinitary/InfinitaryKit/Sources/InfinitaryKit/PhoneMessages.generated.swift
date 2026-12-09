@@ -5417,7 +5417,7 @@ public enum PhoneMessages {
     public static func `settingsSubscriptionsUseOnTagTitle`(`projects`: String) -> String { PhoneWords.format("settingsSubscriptionsUseOnTagTitle", [`projects`]) }
     public static func `settingsSubscriptionsUseThisAccountOn`() -> String { PhoneWords.format("settingsSubscriptionsUseThisAccountOn", []) }
     public static func `settingsSummaryPointAutomatic`() -> String { PhoneWords.format("settingsSummaryPointAutomatic", []) }
-    public static func `settingsSummaryPointDescriptionAutomatic`(`tokens`: String) -> String { PhoneWords.format("settingsSummaryPointDescriptionAutomatic", [`tokens`]) }
+    public static func `settingsSummaryPointDescriptionAutomatic`(`firstmateTokens`: String, `tokens`: String) -> String { PhoneWords.format("settingsSummaryPointDescriptionAutomatic", [`firstmateTokens`, `tokens`]) }
     public static func `settingsSummaryPointDescriptionModelLimit`() -> String { PhoneWords.format("settingsSummaryPointDescriptionModelLimit", []) }
     public static func `settingsSummaryPointDescriptionTokens`(`tokens`: String) -> String { PhoneWords.format("settingsSummaryPointDescriptionTokens", [`tokens`]) }
     public static func `settingsSummaryPointDescriptionUnread`() -> String { PhoneWords.format("settingsSummaryPointDescriptionUnread", []) }
@@ -11708,7 +11708,7 @@ extension PhoneWords {
         "settingsSubscriptionsUseOnTagTitle": ["projects"],
         "settingsSubscriptionsUseThisAccountOn": [],
         "settingsSummaryPointAutomatic": [],
-        "settingsSummaryPointDescriptionAutomatic": ["tokens"],
+        "settingsSummaryPointDescriptionAutomatic": ["firstmateTokens", "tokens"],
         "settingsSummaryPointDescriptionModelLimit": [],
         "settingsSummaryPointDescriptionTokens": ["tokens"],
         "settingsSummaryPointDescriptionUnread": [],

@@ -11,7 +11,7 @@ import {
   toolsFingerprint,
 } from "../pi/piResources";
 import { requestTimeoutErrorMessage, turnTimeoutErrorMessage } from "../session/bounds";
-import { SESSION_COMPACTION } from "../session/compaction";
+import { FIRSTMATE_AUTOMATIC_COMPACTION } from "../session/compaction";
 import { templateNeeds } from "../session/roles";
 import {
   type ContractStamp,
@@ -372,7 +372,7 @@ export function seatSessionSpec(input: SeatSessionInput): SessionSpec {
         retries: FIRSTMATE_RETRIES,
       },
     },
-    compaction: input.compaction ?? SESSION_COMPACTION,
+    compaction: input.compaction ?? FIRSTMATE_AUTOMATIC_COMPACTION,
     needs: templateNeeds("seat"),
   };
 }

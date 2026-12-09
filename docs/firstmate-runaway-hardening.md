@@ -93,8 +93,8 @@ Moved verbatim from `AGENTS.md` on 2026-09-24; `docs/README.md` lists this page.
 
 ## Conversation length
 
-Every Pi conversation of the first mate and the crew, at home and on a computer that runs work, carries one automatic summary rule, which the person sets in Settings → Intelligence under "Summarize long conversations at" (`SummaryPointRow`, the `summary-point` setting).
-Automatic, the default, is the app's own rule, `SESSION_COMPACTION`: it summarizes at 300,000 tokens (`SESSION_COMPACTION_TOKENS`), or before the context reaches a price step in the model's listed prices (`inputTokensAbove`), where every input token costs more, when that comes sooner.
+Every Pi conversation of the first mate and the crew, at home and on a computer that runs work, carries an automatic summary rule, which the person sets in Settings → Intelligence under "Summarize long conversations at" (`SummaryPointRow`, the `summary-point` setting).
+Automatic, the default, uses each role's own rule: the first mate (`FIRSTMATE_AUTOMATIC_COMPACTION`) summarizes at 100,000 tokens (`FIRSTMATE_AUTOMATIC_COMPACTION_TOKENS`, keeping 12,000 recent tokens on Pi), while crewmates (`SESSION_COMPACTION`) summarize at 300,000 tokens (`SESSION_COMPACTION_TOKENS`), or before the context reaches a price step in the model's listed prices (`inputTokensAbove`), where every input token costs more, when that comes sooner.
 A number (150,000, 200,000, 300,000 or 500,000) is a ceiling that wins over price steps (the captain's answer on INF-6693's plan), and the row names the models on the person's accounts that charge more past it (`priceSteps`, Copilot's left out); "Each model's limit" states no rule, so Pi's own trigger applies (`summaryCompaction`).
 The first mate's seat and a crewmate at home read the setting at every prompt, so a changed point reaches a conversation already open at its next message; a Claude session takes it when it next attaches.
 A crewmate's open and each of its messages on a computer that runs work carry the rule as it stands (`compaction`, `summary-point.md`), so a changed point reaches it at its next message too; a message carrying none keeps the last rule, and a computer or home without that change keeps the app's own rule.
@@ -105,7 +105,7 @@ A smaller model keeps its earlier trigger, including the custom connection and l
 Pi's own compactor observes usage after a response and compacts when that count exceeds its trigger; this is not a hard per-request input cap.
 Claude uses the app's flag settings and its own smaller-model clamp (`docs/claude-client.md`, "App-owned automatic compaction").
 Below a price step, Pi's trigger sits at that step less Pi's own reserve, which leaves room for the incoming prompt and the error in Pi's estimate; Pi counts a turn's tool results before its next request.
-Automatic takes the lowest step whose trigger sits a reserve above what a summary keeps (the instructions, tool schemas and Pi's kept turns); with none, or on Copilot, whose plan counts premium requests, only the 300,000 limit applies.
+Automatic takes the lowest step whose trigger sits a reserve above what a summary keeps (the instructions, tool schemas and Pi's kept turns); with none, or on Copilot, whose plan counts premium requests, only the role's automatic ceiling applies (100,000 tokens for the first mate, 300,000 for crewmates).
 Pi's check before a prompt's first request leaves the new prompt out of its count, so one prompt larger than the reserve can still reach past the step once.
 A large new message or tool result can still exceed a model's window, so both backends retain their own overflow compaction and retry first.
 

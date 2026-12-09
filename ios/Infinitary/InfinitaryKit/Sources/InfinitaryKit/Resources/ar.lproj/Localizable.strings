@@ -5214,7 +5214,7 @@
 "settingsSubscriptionsUseOnTagTitle" = "يُستخدم فقط في %1$@";
 "settingsSubscriptionsUseThisAccountOn" = "استخدام هذا الحساب في";
 "settingsSummaryPointAutomatic" = "تلقائي";
-"settingsSummaryPointDescriptionAutomatic" = "يلخّص نائب القبطان والطاقم المحادثة عند %1$@ من الرموز، أو قبل ذلك حين يرفع النموذج سعره بعد نقطة أدنى.";
+"settingsSummaryPointDescriptionAutomatic" = "يلخّص نائب القبطان المحادثة عند %1$@ من الرموز والطاقم عند %2$@ من الرموز، أو قبل ذلك حين يرفع النموذج سعره بعد نقطة أدنى.";
 "settingsSummaryPointDescriptionModelLimit" = "يلخّص نائب القبطان والطاقم المحادثة فقط قرب حدّ كل نموذج، وقد يبلغ مليون رمز.";
 "settingsSummaryPointDescriptionTokens" = "يلخّص نائب القبطان والطاقم المحادثة عند %1$@ من الرموز، أو عند حدّ النموذج نفسه إن كان أصغر.";
 "settingsSummaryPointDescriptionUnread" = "يلخّص نائب القبطان والطاقم المحادثات الطويلة لتقلّ كلفتها وتتسع في النموذج.";
