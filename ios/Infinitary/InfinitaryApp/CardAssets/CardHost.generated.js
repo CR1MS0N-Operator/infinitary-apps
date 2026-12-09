@@ -36804,6 +36804,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `저장했어요. 아직 보내지 않았어요. ${provider}에서 ${model}로의 요청을 제한하고 있어서 이 작업은 잠시 기다려요. 대기가 끝나면 ${who}에게 자동으로 전달돼요.`;
       case "pt-BR":
         return `Salvo, ainda não enviado: o ${provider} está limitando as solicitações para ${model}, então esta tarefa espera um momento. Vai para ${who} sozinho assim que a espera terminar.`;
+      case "ru":
+        return `Сохранено, ещё не отправлено: ${provider} ограничивает запросы к ${model}, поэтому задача подождёт немного. Сообщение само уйдёт к ${who}, когда ожидание закончится.`;
       case "vi":
         return `Đã lưu, chưa gửi: ${provider} đang giới hạn yêu cầu tới ${model}, nên tác vụ này chờ một lát. Tác vụ sẽ tự đến ${who} khi hết chờ.`;
       case "zh-Hans":
@@ -60988,6 +60990,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `일등항해사가 최근 맥락을 이어받아 새 대화를 시작했어요.`;
       case "pt-BR":
         return `Seu imediato iniciou uma nova conversa com o contexto recente.`;
+      case "ru":
+        return `Ваш старпом начал новый разговор с недавним контекстом.`;
       case "vi":
         return `Thuyền phó đã bắt đầu cuộc trò chuyện mới với ngữ cảnh gần đây.`;
       case "zh-Hans":
@@ -61114,6 +61118,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `앱이 ${head2} 버전의 중간 검토를 시작했습니다`;
       case "pt-BR":
         return `O app iniciou uma revisão de intervalo da versão ${head2}`;
+      case "ru":
+        return `Приложение запустило плановую проверку версии ${head2}`;
       case "vi":
         return `Ứng dụng đã bắt đầu một đợt rà soát định kỳ của phiên bản ${head2}`;
       case "zh-Hans":
@@ -73958,6 +73964,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `작업이 제공자에서 옮겨졌어요`;
       case "pt-BR":
         return `a tarefa saiu do provedor dele`;
+      case "ru":
+        return `задача ушла от своего провайдера`;
       case "vi":
         return `tác vụ đã rời khỏi nhà cung cấp của nó`;
       case "zh-Hans":
@@ -73987,6 +73995,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `이 작업의 프로젝트가 허용하지 않을 수 있어요`;
       case "pt-BR":
         return `o projeto desta tarefa pode não permiti-lo`;
+      case "ru":
+        return `проекту этой задачи он недоступен`;
       case "vi":
         return `dự án của tác vụ này có thể không cho phép dùng nó`;
       case "zh-Hans":
@@ -74016,6 +74026,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `어떤 로그인도 제공하지 않아요`;
       case "pt-BR":
         return `nenhuma sessão iniciada o oferece`;
+      case "ru":
+        return `ни один вход его не обслуживает`;
       case "vi":
         return `không có phiên đăng nhập nào cung cấp nó`;
       case "zh-Hans":
@@ -74046,6 +74058,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `고정한 계획 모델이 이 작업을 맡을 수 없었어요: ${why}`;
       case "pt-BR":
         return `O modelo de plano que você fixou não pôde assumi-la: ${why}`;
+      case "ru":
+        return `Модель плана, которую вы закрепили, не смогла это взять: ${why}`;
       case "vi":
         return `Mô hình lập kế hoạch bạn đã ghim không nhận được tác vụ này: ${why}`;
       case "zh-Hans":
@@ -74139,6 +74153,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `고정한 검토 모델이 이 작업을 맡을 수 없었어요: ${why}`;
       case "pt-BR":
         return `O modelo de revisão que você fixou não pôde assumi-la: ${why}`;
+      case "ru":
+        return `Модель проверки, которую вы закрепили, не смогла это взять: ${why}`;
       case "vi":
         return `Mô hình rà soát bạn đã ghim không nhận được tác vụ này: ${why}`;
       case "zh-Hans":
@@ -74821,6 +74837,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `한 모델로 동시에 작업하는 크루메이트 수`;
       case "pt-BR":
         return `Quantos crewmates trabalham com um modelo`;
+      case "ru":
+        return `Сколько помощников работает через одну модель`;
       case "vi":
         return `Bao nhiêu trợ thủ làm việc qua một mô hình`;
       case "zh-Hans":
@@ -77942,6 +77960,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `각 작업의 대화와 파트가 속한 작업`;
       case "pt-BR":
         return `as conversas de cada tarefa e a que tarefa uma parte pertence`;
+      case "ru":
+        return `разговоры каждой задачи и к какой задаче относится часть`;
       case "vi":
         return `các cuộc trò chuyện của mỗi tác vụ, và tác vụ mà mỗi phần thuộc về`;
       case "zh-Hans":
@@ -79526,6 +79546,17 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
             return `Aguardando: ${model} já está rodando ${count} turnos de crewmates, o máximo deste modelo, e um turno em andamento nunca é pausado para abrir espaço. O trabalho existente fica onde começou.`;
           default:
             return `Aguardando: ${model} já está rodando ${count} turnos de crewmates, o máximo deste modelo, e um turno em andamento nunca é pausado para abrir espaço. O trabalho existente fica onde começou.`;
+        }
+      case "ru":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `Ожидание: ${model} уже выполняет ${count} ход помощника, это максимум одновременно, и работающий ход никогда не приостанавливают ради места. Текущая работа остаётся там, где началась.`;
+          case "few":
+            return `Ожидание: ${model} уже выполняет ${count} хода помощников, это максимум одновременно, и работающий ход никогда не приостанавливают ради места. Текущая работа остаётся там, где началась.`;
+          case "many":
+            return `Ожидание: ${model} уже выполняет ${count} ходов помощников, это максимум одновременно, и работающий ход никогда не приостанавливают ради места. Текущая работа остаётся там, где началась.`;
+          default:
+            return `Ожидание: ${model} уже выполняет ${count} хода помощников, это максимум одновременно, и работающий ход никогда не приостанавливают ради места. Текущая работа остаётся там, где началась.`;
         }
       case "vi":
         switch (pluralCategory(input2.count)) {
@@ -131914,6 +131945,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `${model} 동시 크루메이트`;
       case "pt-BR":
         return `Crewmates por vez com ${model}`;
+      case "ru":
+        return `Помощников одновременно для ${model}`;
       case "vi":
         return `Số trợ thủ cùng lúc cho ${model}`;
       case "zh-Hans":
@@ -131943,6 +131976,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `동시 크루메이트`;
       case "pt-BR":
         return `Crewmates por vez`;
+      case "ru":
+        return `Помощников одновременно`;
       case "vi":
         return `Số trợ thủ cùng lúc`;
       case "zh-Hans":
@@ -131972,6 +132007,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `이 모델로 동시에 작업할 수 있는 크루메이트 수이며, 받을 수 없는 작업은 그렇게 표시하며 기다리고, 크루메이트가 끝나면 시작해요. 실행 중인 작업은 멈추지 않아요.`;
       case "pt-BR":
         return `Quantos crewmates podem trabalhar com este modelo por vez. O trabalho que ele não pode pegar espera, dizendo isso, e começa assim que um crewmate termina. Nada que já está rodando é parado.`;
+      case "ru":
+        return `Сколько помощников могут работать через эту модель одновременно. Работа, которую она не может принять, ждёт с сообщением об этом и начинается, когда помощник освобождается. Ничего уже запущенного не останавливается.`;
       case "vi":
         return `Bao nhiêu trợ thủ có thể làm việc qua mô hình này cùng lúc. Việc nó không nhận được sẽ chờ, có báo như vậy, và bắt đầu khi một trợ thủ xong. Không có gì đang chạy bị dừng.`;
       case "zh-Hans":
@@ -132001,6 +132038,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `이 모델로 작업하는 크루메이트 수를 저장할 수 없었어요. 다시 시도하세요.`;
       case "pt-BR":
         return `Não foi possível salvar quantos crewmates trabalham com este modelo. Tente de novo.`;
+      case "ru":
+        return `Не удалось сохранить, сколько помощников работает через эту модель. Попробуйте ещё раз.`;
       case "vi":
         return `Không lưu được số trợ thủ làm việc qua mô hình này. Vui lòng thử lại.`;
       case "zh-Hans":
@@ -132030,6 +132069,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `제한 없음`;
       case "pt-BR":
         return `Sem limite`;
+      case "ru":
+        return `Без ограничения`;
       case "vi":
         return `Không giới hạn`;
       case "zh-Hans":
@@ -143359,6 +143400,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `그 모델을 고정할 수 없었어요. 다시 시도해 주세요.`;
       case "pt-BR":
         return `Não foi possível fixar esse modelo. Tente de novo.`;
+      case "ru":
+        return `Не удалось закрепить эту модель. Попробуйте ещё раз.`;
       case "vi":
         return `Không thể ghim mô hình đó. Vui lòng thử lại.`;
       case "zh-Hans":
@@ -143388,6 +143431,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `그 모델을 고정할 수 없었어요: `;
       case "pt-BR":
         return `Não foi possível fixar esse modelo: `;
+      case "ru":
+        return `Не удалось закрепить эту модель: `;
       case "vi":
         return `Không thể ghim mô hình đó: `;
       case "zh-Hans":
@@ -143418,6 +143463,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `${model} — 여기서 어떤 로그인도 제공하지 않아요`;
       case "pt-BR":
         return `${model} — nenhum login aqui fornece`;
+      case "ru":
+        return `${model} — здесь её не обслуживает ни один вход`;
       case "vi":
         return `${model} — không có đăng nhập nào ở đây cung cấp`;
       case "zh-Hans":
@@ -143447,6 +143494,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `계획 모델`;
       case "pt-BR":
         return `Modelo de plano`;
+      case "ru":
+        return `Модель плана`;
       case "vi":
         return `Mô hình lập kế hoạch`;
       case "zh-Hans":
@@ -143476,6 +143525,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `일등항해사가 계획으로 분류한 작업을 계획하는 모델이에요. 자동이 대신 골라요.`;
       case "pt-BR":
         return `O modelo que planeja uma tarefa que seu imediato classifica como plano. Automático escolhe por você.`;
+      case "ru":
+        return `Модель, которая планирует задачу, признанную старпомом планом. «Авто» выбирает за вас.`;
       case "vi":
         return `Mô hình lập kế hoạch cho tác vụ mà thuyền phó xếp vào loại kế hoạch. Tự động chọn giúp bạn.`;
       case "zh-Hans":
@@ -143505,6 +143556,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `검토 모델`;
       case "pt-BR":
         return `Modelo de revisão`;
+      case "ru":
+        return `Модель проверки`;
       case "vi":
         return `Mô hình rà soát`;
       case "zh-Hans":
@@ -143534,6 +143587,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `검토가 실행될 때 작업을 검토하는 모델이에요. 자동이 대신 골라요. 여기서 어떤 로그인도 제공하지 않는 고정한 모델은 건너뛰어요.`;
       case "pt-BR":
         return `O modelo que revisa seu trabalho quando uma revisão roda. Automático escolhe por você; um modelo fixado que nenhum login aqui fornece é ignorado.`;
+      case "ru":
+        return `Модель, которая проверяет вашу работу при проверке. «Авто» выбирает за вас; закреплённая модель, которую здесь не обслуживает ни один вход, пропускается.`;
       case "vi":
         return `Mô hình rà soát công việc của bạn khi có một lần rà soát. Tự động chọn giúp bạn; một mô hình đã ghim mà không có đăng nhập nào ở đây cung cấp sẽ bị bỏ qua.`;
       case "zh-Hans":
@@ -156440,36 +156495,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     return `Automatic`;
   }
   function settingsSummaryPointDescriptionAutomatic(input2) {
+    const firstmateTokens = input2.firstmateTokens;
     const tokens = input2.tokens;
     switch (currentLanguage()) {
       case "ar":
-        return `يلخّص نائب القبطان والطاقم المحادثة عند ${tokens} من الرموز، أو قبل ذلك حين يرفع النموذج سعره بعد نقطة أدنى.`;
+        return `يلخّص نائب القبطان المحادثة عند ${firstmateTokens} من الرموز والطاقم عند ${tokens} من الرموز، أو قبل ذلك حين يرفع النموذج سعره بعد نقطة أدنى.`;
       case "de":
-        return `Dein erster Offizier und die Crew fassen eine Unterhaltung bei ${tokens} Tokens zusammen, oder früher, wo ein Modell schon ab einem niedrigeren Punkt mehr berechnet.`;
+        return `Dein erster Offizier fasst eine Unterhaltung bei ${firstmateTokens} Tokens und deine Crew bei ${tokens} Tokens zusammen, oder früher, wo ein Modell schon ab einem niedrigeren Punkt mehr berechnet.`;
       case "es":
-        return `Tu primer oficial y la tripulación resumen una conversación a los ${tokens} tokens, o antes si un modelo cobra más a partir de un punto más bajo.`;
+        return `Tu primer oficial resume una conversación a los ${firstmateTokens} tokens y tu tripulación a los ${tokens} tokens, o antes si un modelo cobra más a partir de un punto más bajo.`;
       case "fr":
-        return `Votre second et l’équipage résument une conversation à ${tokens} jetons, ou plus tôt quand un modèle facture davantage au-delà d’un seuil plus bas.`;
+        return `Votre second résume une conversation à ${firstmateTokens} jetons et votre équipage à ${tokens} jetons, ou plus tôt quand un modèle facture davantage au-delà d’un seuil plus bas.`;
       case "ja":
-        return `一等航海士と乗組員は会話が ${tokens} トークンに達すると要約します。それより手前で料金が上がるモデルでは、その前に要約します。`;
+        return `一等航海士は会話が ${firstmateTokens} トークン、乗組員は ${tokens} トークンに達すると要約します。それより手前で料金が上がるモデルでは、その前に要約します。`;
       case "ko":
-        return `일등항해사와 선원들은 대화가 ${tokens}토큰에 이르면 요약해요. 더 낮은 지점부터 요금이 오르는 모델에서는 그 전에 요약해요.`;
+        return `일등항해사는 대화가 ${firstmateTokens}토큰, 선원들은 ${tokens}토큰에 이르면 요약해요. 더 낮은 지점부터 요금이 오르는 모델에서는 그 전에 요약해요.`;
       case "pt-BR":
-        return `Seu imediato e a tripulação resumem uma conversa em ${tokens} tokens, ou antes quando um modelo cobra mais a partir de um ponto mais baixo.`;
+        return `Seu imediato resume uma conversa em ${firstmateTokens} tokens e sua tripulação em ${tokens} tokens, ou antes quando um modelo cobra mais a partir de um ponto mais baixo.`;
       case "ru":
-        return `Ваш старпом и экипаж делают сводку разговора, когда в нём набирается ${tokens} токенов, или раньше — у моделей, которые после меньшего порога берут дороже.`;
+        return `Ваш старпом суммирует разговор на ${firstmateTokens} токенах, а команду на ${tokens}, или раньше, если модель берёт больше после более низкого порога.`;
       case "vi":
-        return `Thuyền phó và thủy thủ đoàn tóm tắt cuộc trò chuyện ở mốc ${tokens} token, hoặc sớm hơn khi mô hình tính phí cao hơn sau một ngưỡng thấp hơn.`;
+        return `Thuyền phó tóm tắt cuộc trò chuyện ở mốc ${firstmateTokens} token và thủy thủ đoàn ở mốc ${tokens} token, hoặc sớm hơn khi mô hình tính phí cao hơn sau một ngưỡng thấp hơn.`;
       case "zh-Hans":
-        return `你的大副和船员在对话达到 ${tokens} 个 token 时总结；若模型在更低的位置开始加价，则提前总结。`;
+        return `你的大副在对话达到 ${firstmateTokens} 个 token、船员达到 ${tokens} 个 token 时总结；若模型在更低的位置开始加价，则提前总结。`;
       case "zh-Hant":
-        return `你的大副和船員會在對話達到 ${tokens} 個 token 時摘要；若模型在更低的位置開始加價，就提早摘要。`;
+        return `你的大副會在對話達到 ${firstmateTokens} 個 token、船員達到 ${tokens} 個 token 時摘要；若模型在更低的位置開始加價，就提早摘要。`;
       case "en-XA":
-        return `[Ýöûŕ ƒîŕšţ ɱáţé áñð çŕéŵ šûɱɱáŕîžé á çöñṽéŕšáţîöñ áţ ${tokens} ţöķéñš, öŕ šööñéŕ ŵĥéŕé á ɱöðéļ çĥáŕĝéš ɱöŕé þášţ á ļöŵéŕ þöîñţ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+        return `[Ýöûŕ ƒîŕšţ ɱáţé šûɱɱáŕîžéš á çöñṽéŕšáţîöñ áţ ${firstmateTokens} ţöķéñš áñð ýöûŕ çŕéŵ áţ ${tokens} ţöķéñš, öŕ šööñéŕ ŵĥéŕé á ɱöðéļ çĥáŕĝéš ɱöŕé þášţ á ļöŵéŕ þöîñţ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
       case "ar-XB":
-        return `‮Your first mate and crew summarize a conversation at ‬${tokens}‮ tokens, or sooner where a model charges more past a lower point.‬`;
+        return `‮Your first mate summarizes a conversation at ‬${firstmateTokens}‮ tokens and your crew at ‬${tokens}‮ tokens, or sooner where a model charges more past a lower point.‬`;
     }
-    return `Your first mate and crew summarize a conversation at ${tokens} tokens, or sooner where a model charges more past a lower point.`;
+    return `Your first mate summarizes a conversation at ${firstmateTokens} tokens and your crew at ${tokens} tokens, or sooner where a model charges more past a lower point.`;
   }
   function settingsSummaryPointDescriptionModelLimit() {
     switch (currentLanguage()) {
@@ -196190,7 +196246,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsSubscriptionsUseOnSelected": [],
     "settingsSubscriptionsUseOnTagTitle": ["projects"],
     "settingsSummaryPointAutomatic": [],
-    "settingsSummaryPointDescriptionAutomatic": ["tokens"],
+    "settingsSummaryPointDescriptionAutomatic": ["firstmateTokens", "tokens"],
     "settingsSummaryPointDescriptionModelLimit": [],
     "settingsSummaryPointDescriptionTokens": ["tokens"],
     "settingsSummaryPointDescriptionUnread": [],

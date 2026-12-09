@@ -160,7 +160,7 @@ const appInfoSchema = z.object({
 });
 export type AppInfo = z.infer<typeof appInfoSchema>;
 
-export const invokeContract = {
+const baseInvokeContract = {
   "inf:app:healthcheck": {
     effect: "read",
     surface: "core",
@@ -168,6 +168,9 @@ export const invokeContract = {
     request: z.tuple([]),
     response: appInfoSchema,
   },
+} as const satisfies Record<string, ChannelDeclaration>;
+
+const firstServiceInvokeContract = {
   ...talkChannels,
   ...deviceChannels,
   ...cardChannels,
@@ -175,6 +178,9 @@ export const invokeContract = {
   ...modelChannels,
   ...upkeepChannels,
   ...knowledgeChannels,
+} as const satisfies Record<string, ChannelDeclaration>;
+
+const secondServiceInvokeContract = {
   ...taskChannels,
   ...settingsChannels,
   ...secretsChannels,
@@ -184,6 +190,18 @@ export const invokeContract = {
   ...ownWindowChannels,
   ...workChannels,
 } as const satisfies Record<string, ChannelDeclaration>;
+
+// Annotated, not inferred: the whole contract's inferred type is too long for
+// the compiler to serialize into a declaration, which a TS7056 error says.
+type InvokeContract = typeof baseInvokeContract &
+  typeof firstServiceInvokeContract &
+  typeof secondServiceInvokeContract;
+
+export const invokeContract: InvokeContract = {
+  ...baseInvokeContract,
+  ...firstServiceInvokeContract,
+  ...secondServiceInvokeContract,
+};
 
 export type InvokeChannel = keyof typeof invokeContract;
 export type InvokeRequest<C extends InvokeChannel> = z.infer<(typeof invokeContract)[C]["request"]>;

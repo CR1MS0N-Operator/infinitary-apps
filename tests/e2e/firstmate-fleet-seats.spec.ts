@@ -152,7 +152,7 @@ test("a second first mate takes its project's words, keeps its own record, and r
         /none of those named is a project/g,
         /the most the captain allows/g,
       ]) {
-        for (const match of bodies[scanned].matchAll(pattern)) kept.add(match[0]);
+        for (const match of (bodies[scanned] ?? "").matchAll(pattern)) kept.add(match[0]);
       }
     }
     return [...kept, ...bodies.slice(-5)].join("\n");
