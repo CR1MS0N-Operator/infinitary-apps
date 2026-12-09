@@ -1686,10 +1686,7 @@ export const MIGRATIONS: readonly Migration[] = [
   (db) => addColumn(db, "repos", "working_branch", "TEXT"),
   // A task lane held after the app stopped under its turn twice; its own comment says what and how to undo it.
   addCrashCounts,
-  // Per-task token ceiling holds (docs/usage.md, "The cost limit"): nullable
-  // token limit and spent columns on `cost_holds`, null on USD-triggered holds
-  // and existing rows. `CostLimitStore` is the only writer; no published view
-  // reads them. Dropping the two columns reverses it.
+  // Per-task token ceiling holds (docs/usage.md): nullable columns on `cost_holds` (`CostLimitStore` writes; dropping them reverses it).
   (db) => {
     addColumn(db, "cost_holds", "limit_tokens", "INTEGER");
     addColumn(db, "cost_holds", "spent_tokens", "INTEGER");

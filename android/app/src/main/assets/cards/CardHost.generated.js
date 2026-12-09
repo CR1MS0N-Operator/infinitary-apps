@@ -214712,7 +214712,10 @@ ${startersHtml()}`;
   });
   const contributorDisclosureSchema = string().trim().max(300);
   const costLimitSchema = union([
-    strictObject({ usd: number().positive().finite() }),
+    strictObject({
+      usd: number().positive().finite(),
+      tokens: number().int().positive().finite().optional()
+    }),
     strictObject({ none: literal(true) })
   ]);
   object({
