@@ -319,6 +319,12 @@
       "group": "The app's upkeep"
     },
     {
+      "name": "policy",
+      "path": "src/core/policy",
+      "about": "Reads the administrator's policy on each computer, keeps it current and says it to the home",
+      "group": "The app's upkeep"
+    },
+    {
       "name": "selfSource",
       "path": "src/core/selfSource",
       "about": "The app's own source, for the crew to read",
@@ -531,7 +537,7 @@
     {
       "from": "orchestrator",
       "to": "axi",
-      "why": "grants a session's bound app tools to the task channel and names bridged app tools through the words helper"
+      "why": "grants a session's bound app tools to the task channel, reads each runtime's commands switch and names bridged app tools through the words helper"
     },
     {
       "from": "storage",
@@ -741,7 +747,12 @@
     {
       "from": "helper",
       "to": "axi",
-      "why": "runs the task channel there"
+      "why": "runs the task channel there and serves a crewmate its bridged app tools as commands when the home asks"
+    },
+    {
+      "from": "placed",
+      "to": "axi",
+      "why": "names bridged app tools in the words of the task whose call it answers"
     },
     {
       "from": "helper",
@@ -1006,7 +1017,7 @@
     {
       "from": "orchestrator",
       "to": "prompts",
-      "why": "reads the card contract and the time zone"
+      "why": "reads the card contract and formats local times in served wakes"
     },
     {
       "from": "orchestrator",
@@ -1626,7 +1637,12 @@
     {
       "from": "prompts",
       "to": "shared",
-      "why": "reads the risk dimensions"
+      "why": "reads risk dimensions and formats served English dates"
+    },
+    {
+      "from": "quota",
+      "to": "prompts",
+      "why": "formats local reset times in the first mate’s quota digest"
     },
     {
       "from": "quota",
@@ -1946,7 +1962,7 @@
     {
       "from": "homeMove",
       "to": "devices",
-      "why": "keeps the home number and adds the old home's window"
+      "why": "keeps the home number, dials the new computer pinned to its key before the move, and adds the old home's window"
     },
     {
       "from": "homeMove",
@@ -2165,6 +2181,16 @@
     },
     {
       "from": "antigravity",
+      "to": "jobs",
+      "why": "stops an allowance read's process group"
+    },
+    {
+      "from": "antigravity",
+      "to": "placed",
+      "why": "ends what an allowance read left running on Windows through its job"
+    },
+    {
+      "from": "antigravity",
       "to": "models",
       "why": "refreshes the models the program offers"
     },
@@ -2182,6 +2208,31 @@
       "from": "routing",
       "to": "antigravity",
       "why": "reads the thinking levels the program offers"
+    },
+    {
+      "from": "policy",
+      "to": "the system",
+      "why": "reads configuration profiles, the Windows policy keys and the policy files"
+    },
+    {
+      "from": "policy",
+      "to": "shared",
+      "why": "reads the policy shape and its strictest-wins merge"
+    },
+    {
+      "from": "computers",
+      "to": "policy",
+      "why": "answers each computer's administrator policy"
+    },
+    {
+      "from": "helper",
+      "to": "policy",
+      "why": "reads its own policy and says it to its home"
+    },
+    {
+      "from": "dispatcher",
+      "to": "policy",
+      "why": "answers the policy read and hears a computer's policy"
     }
   ],
   "machines": [

@@ -22,6 +22,7 @@ type WriteGrammar = {
     data: Record<string, unknown>;
     query: URLSearchParams;
     readDefault: () => Promise<string>;
+    protectedNames: () => Promise<ReadonlySet<string>>;
     refuse: () => never;
   }) => Promise<string | undefined>;
 };
@@ -32,15 +33,16 @@ const WRITE_GRAMMAR: Record<ApiDialect, WriteGrammar> = {
       /^pulls\/\d+\/(?:merge(?:-async)?|update-branch)(?:\/|$)/.test(rest) ||
       rest === "merges" ||
       rest === "merge-upstream",
-    branchOf: async ({ rest, data, readDefault, refuse }) => {
+    branchOf: async ({ rest, data, readDefault, protectedNames, refuse }) => {
       if (/^git\/refs\/heads\//.test(rest)) return rest.slice("git/refs/heads/".length);
       if (rest === "git/refs" && typeof data.ref === "string" && data.ref.startsWith("refs/heads/"))
         return data.ref.slice("refs/heads/".length);
       if (/^branches\/.+\/rename$/.test(rest)) {
         const branch = rest.slice("branches/".length, -"/rename".length);
-        // Renaming another branch onto the default branch is also a move.
-        const name = await readDefault();
-        if (branch === name || data.new_name === name) refuse();
+        // Renaming onto the default branch or the working branch is also a move.
+        const names = await protectedNames();
+        if (names.has(branch) || (typeof data.new_name === "string" && names.has(data.new_name)))
+          refuse();
         return undefined;
       }
       // GitHub's contents writes take branch from JSON, not a query parameter.
@@ -110,6 +112,8 @@ export async function guardApiWrite(
   route: ApiRoute,
   body: unknown,
   defaultBranch: () => Promise<string>,
+  /** Branch names protected as the default branch is, such as the working branch. */
+  alsoProtected?: () => Promise<readonly string[]>,
 ): Promise<void> {
   const rest = route.rest
     .split("/")
@@ -129,6 +133,14 @@ export async function guardApiWrite(
   const refuse = (): never => {
     throw new ForgeError("refused", mergeWriteRefusal());
   };
+  const protectedNames = async () => {
+    const names = new Set<string>([await readDefault()]);
+    for (const name of (await alsoProtected?.()) ?? []) {
+      const trimmed = name.trim();
+      if (trimmed) names.add(trimmed);
+    }
+    return names;
+  };
   const grammar = WRITE_GRAMMAR[kind];
   if (grammar.merges(rest) || (rest === "" && "default_branch" in data)) refuse();
   const branch = await grammar.branchOf({
@@ -136,10 +148,11 @@ export async function guardApiWrite(
     data,
     query: new URLSearchParams(route.path.split("?")[1]),
     readDefault,
+    protectedNames,
     refuse,
   });
   if (branch !== undefined) {
     const name = branch.replace(/^refs\/heads\//, "");
-    if (name === "HEAD" || name === (await readDefault())) refuse();
+    if (name === "HEAD" || (await protectedNames()).has(name)) refuse();
   }
 }

@@ -1,4 +1,6 @@
 {
+  "commandAllowanceBudget": "Đặt ngân sách chi tiêu",
+  "commandAllowanceBudgetWords": "ngân sách, chi tiêu, chi phí, đô la, tiền, giới hạn, thanh toán, OpenRouter, Bedrock",
   "commandAllowanceReader": "Đặt trình đọc hạn mức",
   "commandAllowanceReaderWords": "hạn mức, hub, cổng kết nối, sử dụng, giới hạn, lệnh, đo",
   "commandAllowanceRecheck": "Kiểm tra lại hạn mức",
@@ -239,8 +241,12 @@
   "commandUsageUnitWords": "token, chi phí, đô la, ước tính",
   "commandUsageWrapped": "Mở Wrapped",
   "commandUsageWrappedWords": "wrapped, chia sẻ, ảnh, tổng kết năm, bài đăng",
-  "commandViewerSavePicture": "Lưu ảnh",
-  "commandViewerSavePictureWords": "tải xuống, ảnh, hình ảnh, trình xem",
+  "commandViewerSavePicture": "Lưu nội dung trình xem đang hiển thị",
+  "commandViewerSavePictureWords": "tải xuống, ảnh, hình ảnh, tệp, pdf, video, trình xem",
+  "commandViewsLeft": "Hiện chế độ xem bên trái",
+  "commandViewsLeftWords": "danh sách, xếp chồng, cuộc trò chuyện, chế độ xem, trái",
+  "commandViewsRight": "Hiện chế độ xem bên phải",
+  "commandViewsRightWords": "danh sách, xếp chồng, cuộc trò chuyện, chế độ xem, phải",
   "commandWhatsNewShow": "Xem có gì mới",
   "commandWhatsNewShowWords": "phát hành, ghi chú, thay đổi, phiên bản"
 }

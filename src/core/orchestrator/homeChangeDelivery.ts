@@ -116,7 +116,6 @@ export function startHomeChangeDelivery({
     presentations,
     inbox,
     late: () => ({
-      checks: changeDelivery.checks,
       comments: changeDelivery.comments,
       settling: later.supervisor().settling,
     }),

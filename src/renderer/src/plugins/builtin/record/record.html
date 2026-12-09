@@ -73,12 +73,13 @@
   .event.linked-source > details { min-width: 0; }
   .event .from { align-self: baseline; font-family: var(--font-mono); font-size: var(--text-xs); color: var(--fg-3); white-space: nowrap; }
   /* A task key the bridge linked (FI3-1271): in the words it reads as a link; in
-     Activity's lines and the Details, which are lists, it keeps their own type and
-     color, underlined, and turns accent while it is rested on. */
+     Activity's lines and the Details, which are lists, both its parts (#311) keep
+     their own type and color, underlined, and the part rested on turns accent. */
   a[data-inf-task] { text-decoration: underline; text-underline-offset: 2px; }
   a[data-inf-task]:focus-visible { outline: 1px solid var(--accent); outline-offset: 2px; }
   .event a[data-inf-task], .facts a[data-inf-task] { color: inherit; }
   .event a[data-inf-task]:is(:hover, :focus-visible, [data-inf-lit]), .facts a[data-inf-task]:is(:hover, :focus-visible, [data-inf-lit]) { color: var(--accent); background: none; }
+  .event [data-inf-key][data-inf-lit] > a[data-inf-key-part="number"], .facts [data-inf-key][data-inf-lit] > a[data-inf-key-part="number"] { color: var(--accent); background: none; }
   .whole { margin: var(--space-1) 0 var(--space-1) calc(32px + var(--space-2)); color: var(--fg-2); white-space: pre-wrap; overflow-wrap: anywhere; }
   details.source-details { margin-left: calc(32px + var(--space-2)); }
   .source-details pre { margin: var(--space-1) 0; color: var(--fg-2); font: var(--text-xs) var(--font-mono); white-space: pre-wrap; overflow-wrap: anywhere; }

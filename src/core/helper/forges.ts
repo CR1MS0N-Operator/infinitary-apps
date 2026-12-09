@@ -159,6 +159,10 @@ function endStep(ending: ForgeSignInEnding, name: string, why?: string): SignInS
   }
 }
 
+function toldOf(view: ComputerForges): string {
+  return JSON.stringify({ signIns: view.signIns, githubCli: view.githubCli === true });
+}
+
 export function startComputerForges(options: ComputerForgesOptions): HeldForges {
   const log = options.log ?? (() => {});
   const providers = options.providers ?? forgeSignInProviders({ packaged: options.packaged });
@@ -182,9 +186,10 @@ export function startComputerForges(options: ComputerForgesOptions): HeldForges 
     cli: options.cli ?? githubCliFor({ packaged: options.packaged }),
     // No project lives here: the home keeps the record of them.
     projectsOn: () => 0,
-    // A code on screen is a step of its own; the home hears the rows only when they change.
+    // A code on screen is a step of its own; the home hears the rows, and
+    // whether GitHub CLI is here, only when they change.
     push: () => {
-      const now = JSON.stringify(view().signIns);
+      const now = toldOf(view());
       if (now === told) return;
       told = now;
       options.onChange();
@@ -192,7 +197,7 @@ export function startComputerForges(options: ComputerForgesOptions): HeldForges 
     log,
     ...(options.now ? { now: options.now } : {}),
   });
-  told = JSON.stringify(view().signIns);
+  told = toldOf(view());
   const nameOf = (host: string) => signIns.nameOf(host) ?? host;
 
   /**

@@ -125,9 +125,16 @@ export type IdleFacts =
       kind: "next-move";
       task: WakeTask;
       key: string;
-      /** How it waits: open on request, or started and back in the backlog. */
-      stands: "on-request" | "backlog";
-      /** Why it counts as begun work, and the task that makes it so when another does. */
+      /**
+       * How it waits: open on request, started and back in the backlog, or
+       * a crewmate's filing on request that nobody judged (#690's plan,
+       * part 2), told once and never carded.
+       */
+      stands: "on-request" | "backlog" | "filing";
+      /**
+       * Why it is read: why it counts as begun work, and the task that makes
+       * it so when another does, or, for a filing, the task it was filed from.
+       */
       begun: NextMoveBegun;
       standingMs: number;
     }
@@ -251,14 +258,16 @@ type NamedTask = { id: string; key: string; title: string };
  * where building work has started (`part`, naming the parent), started work
  * waits on it (`waited-on`, naming that work, and `via`, the parent above it
  * that work waits on when it is not the task itself), or it started itself
- * (`started`).
+ * (`started`). A crewmate's filing nobody judged is not begun work: it is
+ * read because a crewmate filed it from its origin (`filed`).
  */
 export type NextMoveBegun =
   | { why: "part"; task: NamedTask }
   | { why: "waited-on"; task: NamedTask; via?: NamedTask }
-  | { why: "started" };
+  | { why: "started" }
+  | { why: "filed"; task: NamedTask };
 
-function begunWords(begun: NextMoveBegun): string {
+function begunWords(begun: Exclude<NextMoveBegun, { why: "filed" }>): string {
   if (begun.why === "started") return "it started before";
   const named = `${begun.task.key} "${begun.task.title}"`;
   if (begun.why === "part") return `it is a part of ${named}, where work has started`;
@@ -401,6 +410,10 @@ export const IDLE_WORDS: KindWords<IdleFacts> = {
   "backlog-news": (facts) =>
     `[fm-op] task ${facts.task.id} "${facts.task.title}" has waited in the backlog for ${formatDurationShort(facts.waitedMs)}, and news from the app reached it there; its crewmate hears it only once it starts again. If the news means it can move, start it with update_task start_now; otherwise leave it parked. You are told this once per stay in the backlog. The news: ${facts.news}`,
   "next-move": (facts) => {
+    if (facts.begun.why === "filed") {
+      const origin = `${facts.begun.task.key} "${facts.begun.task.title}"`;
+      return `[fm-op] task ${facts.key} "${facts.task.title}", a crewmate's filing from ${origin}, has waited on request for ${formatDurationShort(facts.standingMs)} with no verdict, no start, no drop and no stop from the captain, so nobody has judged it. Give it one of four outcomes: start it now with update_task start_now; queue it behind its wait with update_task start_policy when-ready and blocked_by naming the work it waits on; leave it for the captain's Start with update_task verdict and priority, saying why it waits for their Start and what waiting costs; or drop it with update_task drop and a reason, with replaced_by naming the task that covers it when one does. If the captain asked for it to wait, record that with update_task captain_stop true. You are told this once.`;
+    }
     const open = facts.stands === "on-request";
     const stands = open
       ? `has waited on request for ${formatDurationShort(facts.standingMs)} for a start nobody has given`

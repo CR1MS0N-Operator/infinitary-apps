@@ -80,8 +80,9 @@ export const batchChangeSchema = z.object({
    * ran (docs/forge.md, "A change rebuilt on an open batch"), and the
    * changes, by task and approved version, that version carries. It goes
    * right behind those changes, carried as its own difference from `head`,
-   * and is left out, never carried whole, once any of them is neither ahead
-   * of it at that version nor merged at it.
+   * never whole; once any of them is neither ahead of it at that version nor
+   * merged at it, that difference still goes while it combines, and the
+   * change is left out for its crewmate to rebuild only when it clashes.
    */
   onBatch: z
     .object({
@@ -165,6 +166,12 @@ export const batchTrialSchema = z.object({
   /** The held members, then the fix, each with its commit at `head`. */
   members: z.array(batchMemberSchema),
   at: z.number(),
+  /**
+   * When the app last pushed `head` to the batch's branch, so a reading where no check
+   * ran counts as no checks only a minute later (`batchRunsNoChecks`). Absent on a run
+   * saved before it was kept: `at` stands in.
+   */
+  pushed: z.number().optional(),
   /** The checks that failed at `head` as last read; gone once they read otherwise. */
   failed: z.array(z.string()).optional(),
   /** Whether checks at `head` last read green (including a declared pass); gone when red, pending or replaced. */
@@ -245,6 +252,13 @@ export const openBatchSchema = z.object({
   /** Empty once every member was withdrawn: the pull request is then closed. */
   members: z.array(batchMemberSchema),
   since: z.number(),
+  /**
+   * When the app last pushed `head` or the host confirmed the batch's pull request, whichever
+   * is later, so a reading where no check ran counts as no checks only a minute later
+   * (`batchRunsNoChecks`). Absent on a batch saved before it was kept: the first pass that
+   * reads no check started there keeps its own time, so that batch too waits its minute.
+   */
+  pushed: z.number().optional(),
   hold: batchHoldSchema.optional(),
   /**
    * The version the host's own merge queue took (docs/forge.md, "The host's

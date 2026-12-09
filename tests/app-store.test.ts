@@ -14,6 +14,8 @@ import {
   videoLayer,
 } from "../scripts/app-store.ts";
 import { exportedPictures, storePictureSource } from "../scripts/app-store-pictures.ts";
+import { isPseudoLanguage } from "../src/shared/i18n/languages";
+import { CATALOG_LANGUAGES } from "../src/shared/i18n/messages.generated";
 import {
   githubScript,
   loadYamlFile,
@@ -22,7 +24,7 @@ import {
 } from "./helpers/releaseWorkflows";
 import { scratchDir } from "./helpers/scratchDirs.ts";
 
-// INF-7401's approved plan, piece 3: the App Store listing in all ten languages, pictures from the phone check, review
+// INF-7401's approved plan, piece 3: the App Store listing in each of the app's languages, pictures from the phone check, review
 // notes, a main-only App Store step running the shared tool, and evidence that the build's phone check passed with the
 // sample and the listing pages answer (docs/ios.md, "App Store releases").
 
@@ -42,20 +44,16 @@ const listings: [string, string][] = [
 ].map(([locale, path]) => [locale, readFileSync(join(...path), "utf8")]);
 
 describe("the App Store listing", () => {
-  // The captain's pick on INF-7401: all ten of the app's languages.
-  it("is in the app's ten languages, by App Store Connect's codes", () => {
-    expect(listings.map(([locale]) => locale)).toEqual([
-      "en-US",
-      "zh-Hans",
-      "zh-Hant",
-      "ja",
-      "ko",
-      "es-ES",
-      "fr-FR",
-      "de-DE",
-      "pt-BR",
-      "ar-SA",
-    ]);
+  // The captain's pick on INF-7401: every one of the app's languages, read from the catalog so a new language needs its
+  // listing. App Store Connect takes some languages only with a region; the rest keep the catalog's own tag.
+  it("is in each of the app's languages, by App Store Connect's codes", () => {
+    const appStoreCode = (tag: string) =>
+      ({ en: "en-US", es: "es-ES", fr: "fr-FR", de: "de-DE", ar: "ar-SA" })[tag] ?? tag;
+    expect(listings.map(([locale]) => locale).sort()).toEqual(
+      CATALOG_LANGUAGES.filter((tag) => !isPseudoLanguage(tag))
+        .map(appStoreCode)
+        .sort(),
+    );
   });
 
   // Apple's limits for each field; the shared tool checks all of them but the subtitle's.
@@ -94,7 +92,8 @@ describe("the App Store listing", () => {
     expect(pages).toContain("https://getinfinitary.com/privacy/");
     expect(pages).toContain("https://docs.getinfinitary.com/ja/get-help/");
     expect(pages).toContain("https://getinfinitary.com/ar/");
-    expect(pages).toHaveLength(21);
+    // One privacy policy for all, and each language its own support and marketing page.
+    expect(pages).toHaveLength(1 + 2 * listings.length);
   });
 });
 

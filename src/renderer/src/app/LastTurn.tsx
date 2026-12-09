@@ -29,7 +29,7 @@ import {
 } from "./lastTurnFade";
 import { conversationFocus, useProjectFocus } from "./projectFocus";
 import { LAST_TURN_GAP, lastTurnLane } from "./promptGeometry";
-import { type ConversationEntry, shownEntry, stackOf } from "./stack";
+import { type ConversationEntry, conversationShown, stackOf } from "./stack";
 import { useShellStore } from "./store";
 import { shownStrip, stripRoundHeight } from "./strip";
 import { replyText, revertControlFor, revertibleFor } from "./takeBack";
@@ -532,14 +532,17 @@ function messageCovered(): boolean {
   return document.documentElement.hasAttribute("data-card-maximized");
 }
 
-/** Whether a card or another stack entry is up: then only the newest round shows. */
+/**
+ * Whether the stage is up: a card or another stack entry, or the
+ * conversation, a view of the stage of its own. Then only the newest round shows.
+ */
 export function useCardUp(): boolean {
-  return useShellStore((s) => stackOf(s).length > 0);
+  return useShellStore((s) => stackOf(s).length > 0 || conversationShown(s));
 }
 
-/** Whether the conversation is the shown entry: it holds the strip's rounds whole. */
+/** Whether the conversation is on the stage: it holds the strip's rounds whole. */
 function useConversationShown(): boolean {
-  return useShellStore((s) => shownEntry(s)?.conversation !== undefined);
+  return useShellStore(conversationShown);
 }
 
 type Shown = { strip: StripRound; older: boolean };

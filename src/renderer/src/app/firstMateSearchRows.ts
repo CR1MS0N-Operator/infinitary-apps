@@ -29,7 +29,12 @@ export function firstMateSearchRows(
         firstMateId: row.id,
         label,
         context: reachWords(row),
-        refusal: row.id === view.shown ? m.refuseFirstMateShownNow() : null,
+        refusal:
+          row.id === view.shown
+            ? m.refuseFirstMateShownNow()
+            : row.reach === "cannot-control"
+              ? m.refuseFirstMateCannotControl()
+              : null,
       },
     ];
   });

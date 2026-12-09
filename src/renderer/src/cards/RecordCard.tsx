@@ -8,7 +8,7 @@ import { recordOffersCloseDone } from "@shared/recordCloseDone";
 import { recordProofDemo, recordProofPictures } from "@shared/recordProof";
 import { recordStartOf } from "@shared/recordStart";
 import { browserDriverOf } from "@shared/taskBrowser";
-import { taskFactsOf } from "@shared/taskFacts";
+import { taskFactsOf, taskPriorityWords } from "@shared/taskFacts";
 import type { TaskDetail } from "@shared/tasks";
 import { presentTask } from "@shared/taskWaiting";
 import { taskWaitStatus } from "@shared/taskWaits";
@@ -45,7 +45,7 @@ import { RecordTags } from "./RecordTags";
 import { recordPillToneOf } from "./recordFooter";
 import { useStageRole } from "./SurfaceReveal";
 import { TaskFilesView } from "./TaskFilesView";
-import { KeyedText } from "./TaskKey";
+import { KeyedText, RecordTaskKey } from "./TaskKey";
 import { TaskTabStrip } from "./TaskTabStrip";
 import { taskKeyGesture, useTaskLinks } from "./taskLinks";
 import { taskTabFactsOf } from "./taskTabs";
@@ -399,6 +399,7 @@ export function RecordCard({
           reading={facts?.status ?? null}
           pillTone={shown ? recordPillToneOf(shown) : "neutral"}
           taskKey={meta || null}
+          keyLink={shown?.key ? <RecordTaskKey task={shown} /> : undefined}
           title={facts?.title ?? ""}
           pin={
             shown?.key
@@ -498,6 +499,11 @@ export function RecordCard({
                         {deliveryWordsOf(shown)}
                       </RecordCell>
                     )}
+                    {taskPriorityWords(shown.priority) && (
+                      <RecordCell label={m.uiTaskFactsPriority()} data-record-cell="priority">
+                        {taskPriorityWords(shown.priority)}
+                      </RecordCell>
+                    )}
                     {!quiet && shown.runsOn && (
                       <RecordCell label={m.cardRecordRunsOn()} data-record-cell="runs-on">
                         {shown.runsOn.label}
@@ -582,15 +588,15 @@ export function RecordCard({
               },
               taskKeys: links.keys,
               litKey: links.lit,
-              onTask: (gesture, key, box, frame) => {
+              onTask: (point, frame) => {
                 const run = () =>
-                  taskKeyGesture(gesture, key, box, {
+                  taskKeyGesture(point, {
                     frame: frame ?? null,
                     links,
                     admitted: true,
                   });
                 // Opening a task takes the stage: only the captain's own click or Enter.
-                if (gesture === "open") whenFrameHoldsFocus(() => frame ?? null, run);
+                if (point.gesture === "open") whenFrameHoldsFocus(() => frame ?? null, run);
                 else run();
               },
             }}

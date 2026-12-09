@@ -27,6 +27,7 @@ import {
   pastCardSchema,
   shellEffectSchema,
 } from "../cards";
+import { FILE_VIEW_ID, fileViewAnswerSchema } from "../fileViewer";
 import { messageFilesSchema, messagePicturesSchema } from "../pictureSets";
 import { taskBrowserHandleSchema } from "../taskBrowser";
 import { type ChannelDeclaration, okSchema, pastedFilesSchema } from "./common";
@@ -265,6 +266,31 @@ export const cardChannels = {
     surface: "host",
     request: z.tuple([z.string().min(1).max(1024), pictureSaveSourceSchema]),
     response: cardFileSavedSchema,
+  },
+  // View on a card file's row (the design skill's FileViewer): opens one view
+  // of the file in the app's own viewer, judged by its own first bytes, read
+  // through `inf:cards:file` as a Save reads it; the view's frame is served at
+  // a host of its own until `inf:cards:view-close`.
+  "inf:cards:view-file": {
+    effect: "change",
+    surface: "host",
+    request: z.tuple([z.string().min(1).max(256), z.string().min(1).max(128)]),
+    response: fileViewAnswerSchema,
+  },
+  // A PDF's piece for its view's frame, base64, at an offset that is a whole
+  // number of card file pieces: a PDF reaches its frame only this way.
+  "inf:cards:view-piece": {
+    effect: "read",
+    surface: "host",
+    request: z.tuple([z.string().regex(FILE_VIEW_ID), z.number().int().nonnegative()]),
+    response: z.string(),
+  },
+  // The viewer closed: its view's host answers nothing from now on.
+  "inf:cards:view-close": {
+    effect: "change",
+    surface: "host",
+    request: z.tuple([z.string().regex(FILE_VIEW_ID)]),
+    response: okSchema,
   },
   // Save all on a card's files: every named file into one new folder in
   // Downloads on the computer whose window asked, named for the task

@@ -1059,6 +1059,7 @@ describe("a sign-in through GitHub CLI", () => {
       whoAmI?: (token: string) => Promise<ForgeWhoAmI>;
       answer?: () => GitHubCliToken;
       found?: () => string | undefined;
+      onFound?: GitHubCli["onFound"];
     } = {},
   ) {
     let clock = 10_000;
@@ -1069,6 +1070,7 @@ describe("a sign-in through GitHub CLI", () => {
         asked.push(`${program} ${host}`);
         return options.answer?.() ?? { token: CLI_TOKEN };
       },
+      ...(options.onFound ? { onFound: options.onFound } : {}),
     };
     const sent: string[] = [];
     const server: ForgeServer = {
@@ -1267,6 +1269,24 @@ describe("a sign-in through GitHub CLI", () => {
       ok: false,
       problem: "missing",
     });
+  });
+
+  // INF-10087's finding on the kept GitHub CLI lookup: a GitHub CLI installed while the app
+  // runs shows its sign-in line on the first visit after the lookup finds it, with no second read.
+  it("pushes the view with GitHub CLI's line when the program is found while the app runs", () => {
+    let found: string | undefined;
+    let heard: (() => void) | undefined;
+    const h = cliHarness({
+      found: () => found,
+      onFound: (listener) => {
+        heard = listener;
+      },
+    });
+    const signIns = h.service();
+    expect(signIns.view().githubCli).toBeUndefined();
+    found = PROGRAM;
+    heard?.();
+    expect(h.pushed.at(-1)?.githubCli).toBe(true);
   });
 
   it("signs a GitHub Enterprise host in by its address, with its kind and git's user name", async () => {

@@ -1,7 +1,7 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { ANTIGRAVITY_PROVIDER_ID } from "@shared/antigravity";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, onTestFinished } from "vitest";
 import type { AgyCommandScenario } from "../../../tests/helpers/agyCommandStandIn";
 import type { AgyScenario } from "../../../tests/helpers/agyStandIn";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
@@ -261,14 +261,23 @@ describe("Antigravity's background offer check", () => {
         bridge,
       })
       .catch(() => {});
+    // The stand-in's sign-in never ends on its own, and the run's end sweep
+    // stops only programs holding the run's folders, which it does not: a
+    // failure or timeout before the abort below would leave it running.
+    onTestFinished(async () => {
+      controller.abort();
+      await login;
+    });
     await expect.poll(() => ranLogin(app.agy.log())).toBe(true);
+    // The sign-in's own starts: its version question and the program's sign-in.
+    const signIn = starts(app.agy.log()).length;
     await app.home.checkOffers();
-    expect(starts(app.agy.log())).toHaveLength(1);
+    expect(starts(app.agy.log())).toHaveLength(signIn);
     controller.abort();
     await login;
 
     await Promise.all([app.home.checkOffers(), app.home.checkOffers(), app.home.opened()]);
-    expect(starts(app.agy.log())).toHaveLength(2);
+    expect(starts(app.agy.log())).toHaveLength(signIn + 1);
     expect(app.listed()).toEqual([A.id]);
   });
 

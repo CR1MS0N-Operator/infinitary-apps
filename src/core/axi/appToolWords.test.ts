@@ -5,7 +5,9 @@ import {
   appToolWordsMode,
   BRIDGED_APP_TOOL_NAMES,
   DISTINCTIVE_BRIDGED_APP_TOOLS,
+  keepAppToolMentions,
   renderAppToolMentions,
+  renderKeptAppToolMentions,
   withAppToolWords,
 } from "./appToolWords";
 
@@ -78,6 +80,28 @@ describe("appToolWords (INF-9584 part 3)", () => {
     );
     expect(() => renderAppToolMentions("Bad {{tool:not_a_real_tool}}")).toThrow(
       /Unknown bridged app tool placeholder: not_a_real_tool/,
+    );
+  });
+});
+
+// The captain's answer on INF-9705's review (fix-here): a brief one task
+// files for another is kept whole and read in its reader's words.
+describe("a kept brief", () => {
+  it("keeps every mention a placeholder until its reader renders it", () => {
+    const kept = keepAppToolMentions(
+      () =>
+        `Show it with ${appTool("emit_card")}; ${renderAppToolMentions("then {{tool:report}}")}.`,
+    );
+    expect(kept).toBe("Show it with {{tool:emit_card}}; then {{tool:report}}.");
+    expect(renderKeptAppToolMentions(kept, "tools")).toBe("Show it with emit_card; then report.");
+    expect(withAppToolWords("commands", () => renderKeptAppToolMentions(kept))).toBe(
+      "Show it with infinitary-card-axi emit; then infinitary-task-axi report.",
+    );
+  });
+
+  it("leaves a placeholder the captain's own words hold that names no tool", () => {
+    expect(renderKeptAppToolMentions("They typed {{tool:x}}.", "commands")).toBe(
+      "They typed {{tool:x}}.",
     );
   });
 });

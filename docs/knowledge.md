@@ -237,7 +237,7 @@ The window asks `inf:knowledge:enabled` once the captain's own panels have their
 A view of another computer asks the first mate's computer (`reach: "views"`), so it shows that computer's Knowledge; a view of a first mate too old to answer it, and a profile with nothing recorded, have none of them, and the first entry the crew records brings them; a purge takes them away again.
 It takes its place on that rail however many panels the rail already holds.
 The core lists the panel among the first mate's surfaces on the same gate (`listSurfaces`).
-The panel lists up to four active directions in their own words, captain instructions before advice and each group newest first, with project names as quiet tags.
+The panel lists up to four active directions in their own words, captain instructions before advice and each group newest first, with project names as quiet tags and a First mate only tag on a captain-scope direction.
 Cut words appear whole in the app’s rest label for pointer and keyboard alike.
 Under a hairline, conditional All N directions and Graph · N concepts links open the corresponding browser tab.
 Collapsed, its header keeps the Knowledge title and says one total beside it as a short summary part (`rail.summarize`), never as a line in the title's place: its directions, or its concepts while there are no directions, since the title and two counts overflow the rail.
@@ -258,7 +258,7 @@ The browser reads seven catalog entries, and the app's other surfaces two more (
 | `knowledge.concepts` | twenty concepts a page, by name or as `query` ranks them, each with its findings counted |
 | `knowledge.findings` | twenty findings a page, newest first or as `query` ranks them, each with its standing, filtered to `recheck` or `differing` |
 | `knowledge.entry` | one entry whole, at its current revision or an earlier one: connections and findings for a concept, kept sources with what they read like now, checks, revisions, disagreements and declared uses |
-| `knowledge.directions` | twenty current standing directions a page for one exact scope, or `all` for "Everywhere, first mate only" plus registered projects, instructions before advice and each group newest first, with origin labels |
+| `knowledge.directions` | twenty current standing directions a page for one exact scope, or `all` for "First mate only" plus registered projects, instructions before advice and each group newest first, with origin labels |
 | `knowledge.direction` | one direction with current metadata and twenty Knowledge edits a page, including retired directions by identifier |
 | `knowledge.refs` | the entries among up to 32 ids a card body writes, in the order asked, each with its collection, current revision and standing; an id no collection the window reads holds is left out |
 | `knowledge.uses` | what one task's work declared it used, newest first, each entry and revision once: the revision it used as that revision said it, beside the current one, at most twenty with the total |
@@ -295,7 +295,7 @@ The browser keeps its place on its card while it pages (`card.keep`); Hide lets 
 
 Directions leads the Directions, Graph, Concepts and Findings tabs, not a factual claim in the graph or a search candidate.
 There is one captain-owned graph, with no Collection picker or Older notes.
-Directions lists all registered projects and the captain scope, named "Everywhere, first mate only" because no crewmate reads it, with a Project filter; removed projects are excluded by identifier, so a same-name replacement cannot inherit their directions.
+Directions lists all registered projects and the captain scope, named "First mate only" because no crewmate reads it, with a Project filter; the filter, each row and the inspector's Applies to word that name from the catalog in the window's language, while the core's `scopeName` stays the English name the first mate reads; removed projects are excluded by identifier, so a same-name replacement cannot inherit their directions.
 Find and keyboard navigation remain; the Project filter never changes the graph.
 The inspector shows wording, applicability, origin, where the captain's words for it were heard and lifecycle, plus paged edit history, each revision with where it was heard or that it was not.
 Ask about this drafts a question naming `d:<id>` for the Knowledge tool.

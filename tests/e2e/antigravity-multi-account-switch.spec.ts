@@ -119,7 +119,8 @@ test("connects two Antigravity accounts, runs the active one out, clicks the swi
       await expect(name).toBeFocused({ timeout: 15_000 });
       await page.keyboard.press("Enter");
       await expect(row).toContainText("Personal");
-      await expect(row).toContainText(m.settingsSubscriptionsActiveTag());
+      // A lone account draws no one-at-a-time group: no stop and no tag (INF-9589's plan).
+      await expect(row.locator("[data-one-active-stop]")).toHaveCount(0);
       // Add account offers Antigravity again after the first connects.
       await expect(chip).not.toHaveAttribute("aria-disabled", "true");
     });
@@ -212,7 +213,12 @@ test("connects two Antigravity accounts, runs the active one out, clicks the swi
       await name.fill("Work");
       await page.keyboard.press("Enter");
       await expect(workRow).toContainText("Work");
-      await expect(workRow).not.toContainText(m.settingsSubscriptionsActiveTag());
+      // Two accounts draw one group: Personal's stop lit, Work's hollow and reading not active.
+      await expect(
+        list.locator(`[data-account-row="${personalId}"] [data-one-active-stop][data-lit]`),
+      ).toBeVisible();
+      await expect(workRow.locator("[data-one-active-stop]:not([data-lit])")).toBeVisible();
+      await expect(workRow).toContainText(m.settingsSubscriptionsNotActive());
 
       // Both connected logins used separate `--gemini-dir` folders inside the vault.
       const loginDirs = agy

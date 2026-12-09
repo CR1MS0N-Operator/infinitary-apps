@@ -153,6 +153,11 @@ export const REQUEST_COPY = {
     fallback: "Could not change where this project runs. Please try again.",
     prefix: "",
   },
+  "inf:devices:added-address:remove": {
+    fallback: m.settingsDevicesAddedRemoveFailed(),
+    prefix: "",
+  },
+  "inf:devices:reach-at": { fallback: m.settingsControllingReachFailed(), prefix: "" },
   "inf:devices:address:set": {
     fallback: `Could not change where devices find ${HERE.this}. Please try again.`,
     prefix: "",
@@ -206,6 +211,7 @@ export const REQUEST_COPY = {
   },
   "inf:accounts:allowance-reader": { fallback: m.settingsSaveFailed(), prefix: "" },
   "inf:accounts:allowance-reader-check": { fallback: m.settingsSaveFailed(), prefix: "" },
+  "inf:accounts:budget": { fallback: m.settingsSaveFailed(), prefix: "" },
   "inf:accounts:use-on": { fallback: m.settingsSaveFailed(), prefix: "" },
   "inf:accounts:set-enabled": {
     fallback: "Could not pause or resume this account. Please try again.",

@@ -9,9 +9,11 @@ source:
   "#control-your-first-mate-from-another-computer":
     "6611076f89277d62"
   "#keep-several-first-mates":
-    "806b71a65ad40229"
+    "decff17a7e449bcd"
   "#rename-a-computer":
     "b1feef273d5da84f"
+  "#choose-what-a-computer-can-do":
+    "37e42fd77672a165"
   "#a-computer-that-runs-work":
     "356750b387362295"
   "#disk-space-on-a-computer-that-runs-work":
@@ -21,7 +23,7 @@ source:
   "#files-on-another-computer":
     "d6e1536f63b7c2d1"
   "#move-your-first-mate":
-    "5f6f7c66559a76f4"
+    "449f9eb234535c11"
   "#keep-a-copy-on-another-computer":
     "f1c10ea3e6bea4e4"
   "#take-over":
@@ -29,7 +31,11 @@ source:
   "#if-the-lost-computer-comes-back":
     "1e3636cfd5fa6a15"
   "#how-computers-find-each-other":
-    "f5243383ae11e415"
+    "cab0d4fde406a671"
+  "#reach-your-first-mate-at-another-address":
+    "a353ca76b8c6dcc7"
+  "#built-in-tailscale":
+    "ef3ac1b2f938abd2"
 title: Deine anderen Computer
 description: Füge deine anderen Computer hinzu, damit du deinen ersten Offizier von jedem aus steuern kannst, sie die Arbeit deiner Projekte ausführen lassen kannst und eine Kopie behältst, die übernehmen kann.
 ---
@@ -114,7 +120,7 @@ Ein Computer, der einen eigenen ersten Offizier hat oder Arbeit für einen ausf�
 
 Bei mehr als einem nennt die obere linke Ecke des Fensters den gezeigten ersten Offizier.
 Drück darauf oder auf ⌘I (Strg+I unter Linux und Windows), um zu wechseln: Das Menü listet jeden ersten Offizier und ob er von hier antwortet, dann **Weiteren ersten Offizier hinzufügen** und **Erste Offiziere verwalten**.
-Während ein anderer erster Offizier gezeigt wird, schickt der auf diesem Computer seine Karten als Mitteilungen; klick auf eine, um diesen ersten Offizier zu zeigen.
+Jeder erste Offizier, den du behältst und der gerade nicht gezeigt wird, schickt seine Karten hierher als Mitteilungen, jede mit seinem Namen; klick auf eine, um diesen ersten Offizier und seine Karte zu zeigen.
 
 **Verlassen** gilt für den gezeigten ersten Offizier, und das Fenster zeigt danach den, den du davor gezeigt hast.
 
@@ -125,6 +131,17 @@ Jeder Computer, den du hinzufügst, dein Telefon und der Computer, auf dem dein 
 Tipp den Namen ein und drück die Eingabetaste: Überall in Infinitary steht dann dieser Name, und sein eigener Name wählt ihn weiterhin aus, wenn du danach fragst.
 Lass den Namen leer, um zu seinem eigenen Namen zurückzukehren.
 Ein Name, den schon ein anderes deiner Geräte trägt, wird abgelehnt.
+
+## Festlegen, was ein Computer kann {#choose-what-a-computer-can-do}
+
+Jeder Computer in deiner Liste hat in seiner Zeile unter Einstellungen → Geräte zwei Schalter unter **Was er kann**.
+**Kann deinen ersten Offizier steuern**: Dort geöffnetes Infinitary zeigt deinen ersten Offizier und seine Karten.
+Schaltest du ihn aus, werden die Fenster dieses Computers sofort getrennt; er bleibt in deiner Liste und führt weiter Arbeit aus.
+**Kann Arbeit übernehmen**: Dort können neue Aufgaben starten.
+Schaltest du ihn aus, enden die Aufgaben, die schon dort laufen, dort, keine neue Aufgabe startet dort, und seine Projekte laufen auf dem Computer, auf dem dein erster Offizier lebt.
+Bevor ein Schalter ausgeht, wirst du gefragt, und beim letzten Schalter eines Computers wirst du stattdessen gefragt, ob du ihn entfernen willst.
+Ein Schalter, den ein Computer nicht nutzen kann, bleibt aus und sagt, warum: Ein Telefon steuert zum Beispiel nur.
+Jeder Computer, den du hinzufügst, kann beides, bis du es änderst.
 
 ## Ein Computer, der Arbeit ausführt {#a-computer-that-runs-work}
 
@@ -182,6 +199,9 @@ Jede Kopie fügt der Aktivität der Aufgabe eine Zeile hinzu, die die Datei und 
 
 Im Menü eines Computers, der Arbeit ausführt, den drei Punkten in seiner Zeile, zieht **Deinen ersten Offizier hierher umziehen** deinen ersten Offizier dorthin um.
 Eine Liste zeigt zuerst, was im Weg steht.
+Die Liste prüft auch, ob deine anderen Geräte deinen ersten Offizier dort erreichen würden: Dieser Computer lauscht kurz unter jeder Adresse, die er ihnen geben würde, und dieser hier wählt sie an.
+Antwortet keine, nennt die Liste jede Adresse mit dem Grund, und **Jetzt umziehen** bleibt aus; hält die Firewall dieses Computers deine Geräte womöglich fern, zeigt die Liste den Befehl, der sie hereinlässt.
+Auf einem Mac, auf dem macOS Infinitary dein lokales Netzwerk nicht nutzen lässt, sagt die Liste das und nennt, wo du es erlaubst: Systemeinstellungen › Datenschutz & Sicherheit › Lokales Netzwerk.
 Deine [Geheimnisse](/de/secrets/#when-your-first-mate-moves) kommen mit, sobald du auf dem Computer bestätigst, den er verlässt, und du meldest dich dort erneut bei deinen Abos an.
 Fehlt einem Computer der Speicherplatz, den der Umzug braucht, bittet **Platz zum Freigeben suchen** unter dieser Zeile deinen ersten Offizier, dort nachzusehen; seine Karte listet, was weg kann, und nichts wird gelöscht, solange du es nicht auswählst.
 
@@ -249,5 +269,25 @@ Zusammenführungen, Pushes und Nutzungen eines Geheimnisses warten, bis du wähl
 Einstellungen → **Geräte** zeigt **Wie andere Geräte diesen Computer finden**: **In diesem Netzwerk** und **In deinem privaten Netzwerk**.
 **Über das Internet** lautet „Nie. Infinitary öffnet diesen Computer nicht zum Internet.“
 Um deinen ersten Offizier von anderswo zu steuern, bring beide Computer in dasselbe private Netzwerk.
+
+### Deinen ersten Offizier unter einer anderen Adresse erreichen {#reach-your-first-mate-at-another-address}
+
+Ein Computer kann einen seiner Ports an einen anderen weitergeben, wie ein Windows-PC an ein Linux-System, das er ausführt.
+Dein erster Offizier antwortet dann unter einer Adresse, die sein eigener Computer nicht kennt.
+Öffne auf einem Computer, der ihn steuert, während er nicht erreichbar ist, Einstellungen → **Geräte** und drücke unter seiner Zeile **… unter einer anderen Adresse erreichen**.
+Gib die Adresse ein, oder Adresse und Port, und drücke **Ausprobieren**.
+Infinitary behält die Adresse nur, wenn dein erster Offizier dort mit seinem eigenen Schlüssel antwortet, und verbindet sich dann dort.
+Dein erster Offizier bietet diese Adresse dann deinen anderen Geräten nach seinen eigenen an, unter **Adressen von deinen Geräten**, wo **Entfernen** sie wieder entfernt.
+
+## Integriertes Tailscale {#built-in-tailscale}
+
+Du kannst einen Computer mit Infinitary auch direkt mit deinem Tailscale-Netzwerk verbinden, ohne die separate Tailscale-App darauf zu installieren. Öffne **Einstellungen → Geräte**, schalte **Tailscale** ein und melde dich auf der Tailscale-Seite an. Von dem Computer, auf dem dein erster Offizier lebt, oder einem steuernden Computer aus kannst du integriertes Tailscale für jeden verbundenen Computer auch direkt in seiner Zeile unter **Einstellungen → Geräte** einschalten, anmelden und abmelden.
+Auf einem Computer, der deinen ersten Offizier steuert, liegt der Schalter dieses Computers in seiner eigenen Zeile unter **Deine Geräte**, mit dem Titel **Tailscale auf diesem Computer**. Er bleibt dort, solange der Computer deines ersten Offiziers nicht erreichbar ist, dann in der Zeile dieses Computers allein.
+
+**Deine Geräte** zeigt, welche deiner Geräte mit Tailscale verbunden sind. Jede Linie zwischen zwei Geräten zeigt **Kein Tailscale** in Orange, wenn eines der beiden Enden nicht mit Tailscale verbunden ist, und die Leiste zählt, wie viele deiner Geräte es sind. Ein Computer ohne Tailscale sagt in seiner Zeile, dass er aus einem anderen Netzwerk den Computer deines ersten Offiziers nicht erreicht. Ein Computer mit der separaten Tailscale-App zählt als verbunden, und die Linie eines Telefons warnt nur, solange der Computer deines ersten Offiziers nicht mit Tailscale verbunden ist.
+
+Solange das integrierte Tailscale aktiv ist, erscheint dieser Computer in deinem Tailnet als `infinitary-<computer>`, neue Kopplungslinks enthalten seine Tailscale-Adresse und ein steuernder oder Arbeitscomputer mit aktiviertem integriertem Tailscale wählt ihn direkt über sein eigenes Gerät an, wenn lokale Adressen nicht antworten. Der Zugriff erfordert weiterhin die Infinitary-Kopplung und gepinnte Geräteschlüssel; der Tailscale-Anrufername dient nur als Hinweis.
+
+Tailscale sieht nur, dass dieser Computer in deinem Tailnet online ist, und leitet verschlüsselte WireGuard-Pakete weiter, wenn keine direkte Verbindung möglich ist; deine Aufgaben, Nachrichten, Dateien und Schlüssel sieht es nie, und der Tailscale-Log-Upload ist beim Kompilieren entfernt.
 
 Siehe auch [iPhone und iPad](/de/iphone-and-ipad/) und [Fehlerbehebung](/de/troubleshooting/).

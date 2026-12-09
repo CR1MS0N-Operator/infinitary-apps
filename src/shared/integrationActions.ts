@@ -164,7 +164,10 @@ export const integrationLines = {
         cardId: `app-integration-add-${kind}`,
         title: m.integrationsConnectOfferTitle({ name }),
         paragraphs: [
-          m.integrationsConnectOfferBody({ name }),
+          // Google asks itself before reads and changes, so its card says who asks when (docs/integrations.md, "The rules").
+          kind === "google"
+            ? m.integrationsConnectOfferBodyGoogle()
+            : m.integrationsConnectOfferBody({ name }),
           m.integrationsConnectOfferOpen({ name }),
         ],
         label: m.integrationsConnectOfferButton(),

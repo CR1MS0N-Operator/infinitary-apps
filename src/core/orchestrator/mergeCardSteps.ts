@@ -62,7 +62,7 @@ function supplierWords(supplier: MergeCardSupplier): string {
     case "crewmate":
       return "you";
     case "reviewer":
-      return `the independent reviewer, through the first mate: report the gap, then call ${appTool("show_merge_card")} again once it is recorded`;
+      return `the independent reviewer: report the gap; the host returns your report to your open review, and the first mate starts a review when none is open; call ${appTool("show_merge_card")} again once its read is recorded`;
     case "first-mate":
       return `the first mate: report under the five headings; it clears the wait and tells you when to call ${appTool("show_merge_card")} again`;
     case "captain":
@@ -181,7 +181,8 @@ export class MergeCardSteps {
     } else {
       const own = this.context.locate(taskId, "open", "own");
       if ("said" in own) return stop("pull", own.said, "app");
-      const direct = selected && deliveryForRecord(own.record, own.repo?.delivery) === "direct-pr";
+      const direct =
+        selected && deliveryForRecord(own.record, own.repo?.delivery, own.repo) === "direct-pr";
       const located = direct ? this.context.locate(taskId, "open", "current") : own;
       if ("said" in located) return stop("pull", located.said, "crewmate");
       forge = located.forge;
@@ -404,7 +405,12 @@ export class MergeCardSteps {
     const changeFor = async (): Promise<ForgeChange | null> =>
       (await host.changeFor(changeBranch)) ??
       (hosted && changeBranch === ownBranch && this.context.ownBatch(taskId)
-        ? await this.context.pushedBranch(host, changeBranch)
+        ? await this.context.pushedBranch(
+            host,
+            changeBranch,
+            undefined,
+            repoId ? this.context.options.repos.get(repoId)?.workingBranch : undefined,
+          )
         : null);
     if (open === undefined) {
       try {

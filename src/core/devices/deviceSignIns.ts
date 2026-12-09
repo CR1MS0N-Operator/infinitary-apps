@@ -87,6 +87,9 @@ const COMPUTER_FORGE_SERVERS = contractChange("computer-forge-servers");
 /** A computer that accepts a GitHub Copilot Enterprise host on `inf:sign-ins:start` (`computer-sign-in-enterprise-host.md`). */
 const SIGN_IN_ENTERPRISE_HOST = contractChange("computer-sign-in-enterprise-host");
 
+/** A computer that signs an account in with another of its provider's on `inf:sign-ins:start` (`computer-sign-in-another.md`). */
+const SIGN_IN_ANOTHER = contractChange("computer-sign-in-another");
+
 type Running = DeviceSignInFlow & {
   /** The person's word for a project host ("GitHub"). */
   readonly name?: string;
@@ -122,6 +125,11 @@ export type DeviceSignInsOptions = {
    * computer's Codex and Grok lists stay as Pi's catalog serves them.
    */
   protectedIds?: (providerId: string) => readonly string[];
+  /**
+   * What this Mac lays over what a computer said: the spending budget rows
+   * of the home's connections on their copies there (`withBudgetRows`).
+   */
+  laid?: (signIns: ComputerSignIns | null) => ComputerSignIns | null;
   /** The one reach value (`reachFrom`). Absent, out of reach. */
   reachOf?: (deviceId: string) => ComputerReach;
   /** Whether the home follows that computer's update now (`Computers.updatingOf`); absent, never. */
@@ -270,6 +278,7 @@ export class DeviceSignIns {
     accountId?: string,
     enterpriseHost?: string,
     connectedAtHome = false,
+    another?: true,
   ): Promise<{ signInId: string }> {
     const device = this.computer(deviceId);
     const words = signInPlace({ ...device, onThisMac: device.onThisMac === true });
@@ -291,6 +300,9 @@ export class DeviceSignIns {
       ...(accountId ? { accountId } : {}),
     });
     try {
+      // An out-of-reach computer reports no version, so reach is checked before any change it must list.
+      if (!this.options.work.inReach(deviceId))
+        throw new Error(`${words.who} is out of reach, so no sign-in started.`);
       if (
         enterpriseHost !== undefined &&
         !listsChange(this.options.work.version(deviceId)?.changes, SIGN_IN_ENTERPRISE_HOST)
@@ -298,8 +310,8 @@ export class DeviceSignIns {
         throw new Error(
           `Update Infinitary on ${words.who} to sign in with GitHub Enterprise there.`,
         );
-      if (!this.options.work.inReach(deviceId))
-        throw new Error(`${words.who} is out of reach, so no sign-in started.`);
+      if (another && !listsChange(this.options.work.version(deviceId)?.changes, SIGN_IN_ANOTHER))
+        throw new Error(m.settingsDevicesSignInsAnotherUpdate({ here: words.who }));
       await this.options.work.ask(deviceId, "inf:sign-ins:start", [
         {
           signInId,
@@ -307,6 +319,7 @@ export class DeviceSignIns {
           type,
           ...(accountId ? { accountId } : {}),
           ...(enterpriseHost ? { enterpriseHost } : {}),
+          ...(another ? { another } : {}),
         },
       ]);
     } catch (error) {
@@ -320,8 +333,16 @@ export class DeviceSignIns {
     return { signInId };
   }
 
-  /** Signs an existing account on that computer in again, reading its provider and auth kind from its last report. */
-  async signInAccount(deviceId: string, accountId: string): Promise<{ signInId: string }> {
+  /**
+   * Signs an existing account on that computer in again, reading its provider
+   * and auth kind from its last report; `another` with another account of its
+   * provider's.
+   */
+  async signInAccount(
+    deviceId: string,
+    accountId: string,
+    another?: true,
+  ): Promise<{ signInId: string }> {
     this.computer(deviceId);
     const account = this.said
       .get(deviceId)
@@ -335,6 +356,9 @@ export class DeviceSignIns {
       account.providerId,
       account.kind === "api_key" ? "api_key" : "oauth",
       accountId,
+      undefined,
+      false,
+      another,
     );
   }
 
@@ -1190,7 +1214,10 @@ export class DeviceSignIns {
   /** What a computer said, its lists narrowed behind this Mac's rules. */
   private narrowed(signIns: ComputerSignIns | null): ComputerSignIns | null {
     if (this.projection?.has(signIns)) return this.projection.get(signIns) ?? null;
-    const narrowed = narrowServedThere(signIns, this.options.protectedIds);
+    const narrowed = narrowServedThere(
+      this.options.laid ? this.options.laid(signIns) : signIns,
+      this.options.protectedIds,
+    );
     this.projection?.set(signIns, narrowed);
     return narrowed;
   }

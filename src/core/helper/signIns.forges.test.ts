@@ -416,6 +416,27 @@ describe("a computer that runs work signs in to its own subscriptions from its h
     );
   });
 
+  // INF-10087's finding on the kept GitHub CLI lookup: a GitHub CLI installed on a
+  // computer while it runs reaches its home's offer without waiting for another report.
+  it("tells its home when GitHub CLI is found there while it runs", async () => {
+    let found: string | undefined;
+    let heard: (() => void) | undefined;
+    const githubCli: GitHubCli = {
+      find: () => found,
+      token: async () => ({ problem: "none", reason: "GitHub CLI holds no sign-in" }),
+      onFound: (listener) => {
+        heard = listener;
+      },
+    };
+    const world = await joined({ githubCli });
+    world.signIns.read();
+    await expect.poll(() => world.group()?.signIns?.forges).toBeDefined();
+    expect(world.group()?.signIns?.forges?.githubCli).toBeUndefined();
+    found = "/opt/homebrew/bin/gh";
+    heard?.();
+    await expect.poll(() => world.group()?.signIns?.forges?.githubCli).toBe(true);
+  });
+
   it("stops a GitHub sign-in when the home stops it, and says when its code ran out", async () => {
     let expired = false;
     vi.stubGlobal("fetch", async (input: string | URL | Request) => {

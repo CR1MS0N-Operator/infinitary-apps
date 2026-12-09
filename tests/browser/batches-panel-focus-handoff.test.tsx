@@ -289,13 +289,17 @@ test("a person who moves the keyboard while Resume's result is on its way keeps 
 });
 
 // Intent: INF-9564 approved plan part 1 (try_again_place = settings): held states draw by who has
-// the step — grey failures with no Try again while the crew repairs, "Passed on a rerun" with ok
-// mark when cleared, Review the fix / Open its card bringing the repair's card forward, and Try
-// again leading with its effect line only when no one or a setting has the hold. Part 2: a
-// repair with nothing moving the batch, or a rerun declaration that misses a held check, reads
-// stalled, drawn as no one.
+// the step — a busy dot with no Try again while the crew repairs, Review the fix / Open its card
+// bringing the repair's card forward, and Try again leading with its effect line only when no one
+// or a setting has the hold. Part 2: a repair with nothing moving the batch, or a rerun
+// declaration that misses a held check, reads stalled, drawn as no one. The approved plan for a
+// calmer Batches panel ("way too much information displayed in the batches panel. the failed
+// line is not even that useful"): the row says what is happening, and the bar shows only while a
+// check runs, its failed part grey while the crew has the step.
 test("held batch states draw by who has the step and Review the fix brings its card forward", async () => {
   const { host, draw, drawTasks, shownCards } = mount();
+  const dotTone = () =>
+    host.querySelector("[data-batches-open] [data-tone]")?.getAttribute("data-tone");
   const baseOpen = checking(NOW, null).open;
   if (!baseOpen) throw new Error("a checking project has an open batch");
   const fullCheck = "Batch checks / Integration tests (Linux; group 2/2)";
@@ -310,7 +314,7 @@ test("held batch states draw by who has the step and Review the fix brings its c
     },
   });
 
-  // 1. Repair working: grey failure, short job name, held duration, no Try again or fold.
+  // 1. Repair working: a busy dot, what is happening and for how long, no Try again or fold.
   await draw(
     heldRepo({
       repair: { taskId: "t-rep", key: "MTR-9", title: "Repair", own: false, fixing: false },
@@ -328,21 +332,13 @@ test("held batch states draw by who has the step and Review the fix brings its c
   expect(host.querySelector("[data-batches-who]")?.getAttribute("data-batches-who")).toBe(
     "repairing",
   );
-  expect(
-    host.querySelector("[data-batches-failed]")?.getAttribute("data-batches-failed-tone"),
-  ).toBe("quiet");
-  expect(host.querySelector("[data-batches-failed]")?.textContent).toBe(
-    "Failed: Integration tests (Linux; group 2/2)",
-  );
-  expect(host.querySelector("[data-batches-failed]")?.getAttribute("title")).toBe(
-    `Failed: ${fullCheck}`,
-  );
+  expect(dotTone()).toBe("busy");
   expect(host.querySelector('[data-batches-control="try-again"]')).toBeNull();
   expect(host.querySelector("[data-batches-answer-fold]")).toBeNull();
-  expect(host.querySelector("[data-batches-open]")?.textContent).toContain("held 52m");
+  expect(host.querySelector("[data-batches-open]")?.textContent).toContain("repairing 52m");
 
-  // 2. A rerun declaration naming every check the hold names: passed on a rerun, ok mark, the bar's
-  // failed part stays grey since the host's reading still counts the first attempt.
+  // 2. A rerun declaration naming every check the hold names, with the rerun still running: the
+  // bar shows, its failed part grey since the host's reading still counts the first attempt.
   await draw(
     heldRepo({
       passed: true,
@@ -351,12 +347,7 @@ test("held batch states draw by who has the step and Review the fix brings its c
     }),
   );
   expect(host.querySelector("[data-batches-who]")?.getAttribute("data-batches-who")).toBe("passed");
-  expect(
-    host.querySelector("[data-batches-failed]")?.getAttribute("data-batches-failed-tone"),
-  ).toBe("ok");
-  expect(host.querySelector("[data-batches-failed]")?.textContent).toBe(
-    "Passed on a rerun: Integration tests (Linux; group 2/2)",
-  );
+  expect(host.querySelector("[data-batches-checks]")?.textContent).toBe("73 of 79 checks passed");
   expect(host.querySelector(".fm-batches-panel-bar-failed")).toBeNull();
   expect(host.querySelector(".fm-batches-panel-bar-failed-quiet")).not.toBeNull();
   expect(host.querySelector('[data-batches-control="try-again"]')).toBeNull();
@@ -387,9 +378,7 @@ test("held batch states draw by who has the step and Review the fix brings its c
 
   // 4. No repair: danger tone, Try again leads with its effect line.
   await draw(heldRepo({ repair: null, passed: false, passedChecks: undefined }));
-  expect(
-    host.querySelector("[data-batches-failed]")?.getAttribute("data-batches-failed-tone"),
-  ).toBe("danger");
+  expect(dotTone()).toBe("danger");
   expect(host.querySelector('[data-batches-control="try-again"]')).not.toBeNull();
   expect(host.querySelector("[data-batches-try-again-effect]")?.textContent).toBe(
     "Try again combines the batch again and runs every check over.",
@@ -412,12 +401,7 @@ test("held batch states draw by who has the step and Review the fix brings its c
   expect(host.querySelector("[data-batches-who]")?.textContent).toBe(
     "Nothing is moving this batch: MTR-9 stopped and no checks are running.",
   );
-  expect(
-    host.querySelector("[data-batches-failed]")?.getAttribute("data-batches-failed-tone"),
-  ).toBe("danger");
-  expect(host.querySelector("[data-batches-failed]")?.textContent).toBe(
-    "Failed: Integration tests (Linux; group 2/2)",
-  );
+  expect(dotTone()).toBe("danger");
   expect(host.querySelector('[data-batches-control="try-again"]')).not.toBeNull();
   expect(host.querySelector("[data-batches-try-again-effect]")).not.toBeNull();
 
@@ -450,9 +434,7 @@ test("held batch states draw by who has the step and Review the fix brings its c
   expect(host.querySelector("[data-batches-who]")?.getAttribute("data-batches-who")).toBe(
     "repairing",
   );
-  expect(
-    host.querySelector("[data-batches-failed]")?.getAttribute("data-batches-failed-tone"),
-  ).toBe("quiet");
+  expect(dotTone()).toBe("busy");
   expect(host.querySelector('[data-batches-control="try-again"]')).toBeNull();
 
   // 8. The review handed its findings back and went idle with no card, and the repair stopped:
@@ -464,9 +446,7 @@ test("held batch states draw by who has the step and Review the fix brings its c
   expect(host.querySelector("[data-batches-who]")?.getAttribute("data-batches-who")).toBe(
     "stalled",
   );
-  expect(
-    host.querySelector("[data-batches-failed]")?.getAttribute("data-batches-failed-tone"),
-  ).toBe("danger");
+  expect(dotTone()).toBe("danger");
   expect(host.querySelector('[data-batches-control="try-again"]')).not.toBeNull();
 
   // 10. The idle review waiting on its model's allowance reset is waiting, not stopped: the
@@ -482,9 +462,7 @@ test("held batch states draw by who has the step and Review the fix brings its c
   expect(host.querySelector("[data-batches-who]")?.getAttribute("data-batches-who")).toBe(
     "repairing",
   );
-  expect(
-    host.querySelector("[data-batches-failed]")?.getAttribute("data-batches-failed-tone"),
-  ).toBe("quiet");
+  expect(dotTone()).toBe("busy");
   expect(host.querySelector('[data-batches-control="try-again"]')).toBeNull();
 
   // 9. The idle review with a card up waits on its reader: the batch is not read as stuck.
@@ -496,4 +474,84 @@ test("held batch states draw by who has the step and Review the fix brings its c
     "repairing",
   );
   expect(host.querySelector('[data-batches-control="try-again"]')).toBeNull();
+});
+
+// Intent: the captain's ask "this is way too much information displayed in the batches panel. the
+// failed line is not even that useful", and the approved plan it became: a held batch whose checks
+// all ended shows who has it and nothing else - no bar, no failed check names, no fix lines and no
+// member chips - and the waiting row no practice line or chips; the details card keeps them all.
+// The data is batch #752 from the captain's picture: 17 changes, nine failed checks, a repair at
+// work and three changes waiting, two that fit and one rebuilding on the held snapshot.
+test("a held batch whose checks ended draws no bar, failed names, fix lines or chips", async () => {
+  const { host, draw, drawTasks } = mount();
+  const failed = [
+    "Merge batch · Batch stopped because a confirm failed again",
+    "Merge batch · Install and run the Windows app (fresh Windows 11)",
+    "Merge batch · App journeys (Linux; serial group 5/6)",
+    "Merge batch · Unit tests (Linux; group 1/3)",
+    "Merge batch · Confirm failed Unit tests (Linux; group 1/3)",
+    "Merge batch · Desktop journeys (Mac; group 1/2)",
+    "Merge batch · Desktop journeys (Mac; group 2/2)",
+    "Merge batch · Parallel journeys (Mac)",
+    "Merge batch · Native tests, replay and package (Mac)",
+  ];
+  const members = Array.from({ length: 17 }, (_, at) => ({
+    taskId: `task-${at}`,
+    key: `INF-${9700 + at}`,
+    title: `Change ${at}`,
+  }));
+  const repair = { taskId: "t-rep", key: "INF-10144", title: "Repair", own: false, fixing: true };
+  const base = checking(NOW, null);
+  const held = (running: number): PanelBatchRepo => ({
+    ...base,
+    practiceOnHeld: true,
+    line: [
+      { ...change("rebuild", ago(20)), practice: "rebuilding" },
+      { ...change("fits-a", ago(18)), practice: "fits" },
+      { ...change("fits-b", ago(16)), practice: "fits" },
+    ],
+    open: {
+      ...(base.open as NonNullable<PanelBatchRepo["open"]>),
+      number: 752,
+      members,
+      hold: { reason: "checks", at: ago(14), checks: failed, detail: null },
+      fixKeys: ["INF-10144"],
+      checkingFix: { taskId: "t-rep", key: "INF-10144", title: "Repair" },
+      checks: { head: HEAD, at: NOW, passed: 75, failed: 9, running, failedNames: failed },
+      repair,
+    },
+  });
+  await draw(held(0));
+  await drawTasks([
+    {
+      id: "t-rep",
+      status: "active",
+      activity: "running",
+      waitingCardId: null,
+      outcomeSummary: null,
+    } as PanelTaskRow,
+  ]);
+
+  const said = host.textContent ?? "";
+  expect(host.querySelector("[data-batches-who]")?.textContent).toBe(
+    "INF-10144 made a fix. It joins this batch and the checks run again.",
+  );
+  expect(host.querySelector("[data-batches-open]")?.textContent).toContain("repairing 14m");
+  expect(host.querySelector("[data-batches-checks]")).toBeNull();
+  for (const name of failed) expect(said).not.toContain(name);
+  expect(said).not.toContain("checks run with fix");
+  expect(said).not.toContain("fix INF-10144");
+  for (const member of members) expect(said).not.toContain(member.key);
+  expect(said).not.toContain("more");
+  // The waiting row keeps its title and controls, and says nothing of how each change fits.
+  expect(host.querySelector("[data-batches-line]")?.textContent).toContain("3 changes waiting");
+  expect(said).not.toContain("fit");
+  expect(said).not.toContain("rebuilding");
+  expect(said).not.toContain(change("rebuild", 0).key);
+
+  // A rerun of the failed jobs runs: the bar and its count come back, the failed part grey.
+  await draw(held(4));
+  expect(host.querySelector("[data-batches-checks]")?.textContent).toBe("75 of 88 checks passed");
+  expect(host.querySelector(".fm-batches-panel-bar-failed-quiet")).not.toBeNull();
+  expect(host.querySelector(".fm-batches-panel-bar-failed")).toBeNull();
 });

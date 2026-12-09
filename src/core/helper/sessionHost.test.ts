@@ -371,9 +371,12 @@ describe("a conversation held on a computer that runs work", () => {
       undelivered: [],
       state: { streaming: false, resume: expect.stringMatching(/\.jsonl$/) },
     });
-    // What the home keeps, the computer forgets: its outbox holds nothing kept.
+    // What the home keeps, the computer forgets: its outbox holds nothing kept
+    // but the newest event's line, which keeps the newest number on disk
+    // whatever state.json says, so a start never numbers an event the home holds (#740).
     const outbox = join(placedTaskFolders(join(at.dataDir, "tasks"), TASK).root, "outbox.jsonl");
-    await expect.poll(() => readFileSync(outbox, "utf8")).toBe("");
+    const newest = at.home.events.at(-1);
+    await expect.poll(() => readFileSync(outbox, "utf8")).toBe(`${JSON.stringify(newest)}\n`);
   });
 
   it("answers an order it already applied as it did, without doing it again", async () => {

@@ -891,6 +891,8 @@
     // The project is the Info tab's own row, above.
     if (current.repo?.branch)
       facts.push(...fact("branch", word("recordFactBranch"), current.repo.branch, true));
+    if (current.repo?.into)
+      facts.push(...fact("into", word("recordFactGoesInto"), current.repo.into, true));
     const delivery = current.delivery;
     const modeWords = {
       "direct-pr": word("recordModeDirectPr"),
@@ -1036,6 +1038,7 @@
       ...(used > 0 ? [word("recordMoreKnowledge", { count: used })] : []),
       ...(validation ? [word("recordMoreValidation")] : []),
       ...(current.repo?.branch ? [word("recordMoreBranch")] : []),
+      ...(current.repo?.into ? [word("recordMoreGoesInto")] : []),
       ...(current.runsOn?.reason ? [word("recordMoreComputerChoice")] : []),
       ...(policies || lands.length > 0 ? [word("recordMoreDelivery")] : []),
     ].join(" · ");

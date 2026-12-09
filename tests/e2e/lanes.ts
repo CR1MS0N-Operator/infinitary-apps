@@ -272,6 +272,27 @@ export const FAR_LINUX_JOURNEYS = [
   "run-work-ssh.spec.ts",
 ];
 
+/**
+ * Desktop journeys that GitHub's Mac, a three-processor guest, runs too close
+ * to a fixed line; where the desktop lane splits across GitHub's Macs, these
+ * run in its last group, on the project's Mac (scripts/journey-groups.ts,
+ * docs/testing.md, "Journey groups by measured time").
+ * - The freeze journey grades the main thread's own processor time, which
+ *   GitHub's Mac about doubles: it reached its 250 ms line on about one batch
+ *   run in three with no app change (batch #796).
+ * - The others took at least nine tenths of their 60-second test limit there
+ *   in a trial or batch, against about half of it on the project's Mac; the
+ *   quiet messages journey reached the limit in batch #805. A serial desktop
+ *   journey on a guest that is not overloaded gets no load-clock allowance.
+ */
+export const PROJECT_MAC_JOURNEYS = [
+  "agent-hover-sidebar.spec.ts",
+  "ambient-music.spec.ts",
+  "bedrock-provider.spec.ts",
+  "main-thread-freeze.spec.ts",
+  "quiet-messages.spec.ts",
+];
+
 /** Shared by execution and INF-658's measured Mac placement. */
 export const E2E_MAX_WORKERS = 10;
 

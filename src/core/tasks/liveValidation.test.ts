@@ -214,7 +214,7 @@ describe("Careful's accepted live-validation contract", () => {
     );
     const observed = run(planned);
     expect(missing(observed)).toBe(
-      "No independent review of run 1 at this version is recorded; the reviewer supplies it, through the first mate.",
+      "No independent review of run 1 at this version is recorded; the reviewer supplies it once your report of the run reaches it: the host returns that report to your open review, and the first mate starts a review when none is open.",
     );
     expect(acceptedValidation(observed, later).missing).toContain(
       "The latest run is at another version",

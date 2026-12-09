@@ -150,7 +150,7 @@ export function refusalOf(entries: readonly DeliveryEntry[]): DeliveryEntry | un
 /**
  * The tools an output-only retry refuses (as tool text): everything that
  * starts, steers, stops or closes work, or changes a setting. The lookups,
- * emit_card, close_card and emote stay, and so does link_tasks, which
+ * emit_card and close_card stay, and so does link_tasks, which
  * names the task that took ended work over: the retry may only show an
  * answer or say where the work went.
  */
@@ -174,7 +174,7 @@ export const ANSWER_ONLY_REFUSED_TOOLS: ReadonlySet<string> = new Set([
 ]);
 
 export const ANSWER_ONLY_REFUSAL =
-  "This turn only shows the captain the answer they are missing. Starting, steering, stopping or closing work and changing settings are not available now: show the answer with emit_card and answering true (or answer in the card's thread), link the task that took the work over with link_tasks, or react with emote.";
+  "This turn only shows the captain the answer they are missing. Starting, steering, stopping or closing work and changing settings are not available now: show the answer with emit_card and answering true (or answer in the card's thread) or link the task that took the work over with link_tasks.";
 
 /**
  * The crewmate step's one ask (INF-1610, docs/task-capture.md "How a

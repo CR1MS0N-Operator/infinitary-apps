@@ -339,17 +339,18 @@ export async function shareExternally(read: AppleRead, write: AppleWrite, app: s
 
 /**
  * Tags the source of a build Apple confirmed as phone-v<version>, so work can wait on
- * the phone's tags apart from the desktop's v<version> ones. The first build of a
+ * the phone's tags apart from the desktop's v<version> ones; the Android app's Play
+ * builds use android-v (scripts/android-release.ts). The first build of a
  * version keeps the tag: a later build from the same commit passes, and one from
  * another commit fails without moving it.
  */
-export async function tagRelease(env: Environment, request: typeof fetch = fetch): Promise<string> {
+export async function tagRelease(env: Environment, request: typeof fetch = fetch, prefix: "phone-v" | "android-v" = "phone-v"): Promise<string> {
   const version = releaseVersion(env.PHONE_VERSION ?? "");
   const source = env.SOURCE_COMMIT ?? "";
   if (!/^[a-f0-9]{40}$/.test(source)) throw new Error("Missing exact source commit.");
   const repository = env.GITHUB_REPOSITORY ?? "";
   if (!/^[\w.-]+\/[\w.-]+$/.test(repository) || !env.GITHUB_TOKEN) throw new Error("Missing GITHUB_REPOSITORY or GITHUB_TOKEN.");
-  const tag = `phone-v${version}`;
+  const tag = `${prefix}${version}`;
   const call = async (method: string, path: string, body?: unknown) => {
     const response = await request(`${env.GITHUB_API_URL || "https://api.github.com"}/repos/${repository}/git/${path}`, {
       method, redirect: "error", signal: AbortSignal.timeout(30_000),

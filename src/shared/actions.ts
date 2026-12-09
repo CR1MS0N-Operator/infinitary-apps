@@ -7,6 +7,7 @@ import { ambientLines } from "./ambientActions";
 import { appearanceLines } from "./appearanceActions";
 import { automationLines } from "./automationActions";
 import { batchLines } from "./batchActions";
+import { budgetLines } from "./budgetActions";
 import { shortCommit } from "./buildIdentity";
 import { type AppCostLimitView, costLimitSchema, formatUsd } from "./costLimit";
 import { crewSpeedSchema, SPEED_NAMES } from "./crewSpeed";
@@ -55,6 +56,7 @@ import { panelLines } from "./panelActions";
 import { AUTOMATIC_COMPUTER } from "./placement";
 import type { Appearance, Layout } from "./preferences";
 import { normalizePrivateSite, type PrivateSitesView } from "./privateSites";
+import { projectSettingsRead } from "./projectSettingsRead";
 import { projectSetupProposalSchema } from "./projectSetup";
 import { catalogEntry } from "./providers";
 import { piModelRefViewSchema, type RoleModels, type RoutingSettings, restoredPins } from "./quota";
@@ -66,7 +68,6 @@ import {
   repoMoveTargetSchema,
   repoPolicyOutcome,
   repoPolicyPatchSchema,
-  reviewGateOn,
   runsHereOnly,
   runsOnSaid,
 } from "./repos";
@@ -162,6 +163,16 @@ export type ActionLine = {
   readValue: (current: unknown) => Record<string, unknown>;
   done: (value: Record<string, unknown>) => string;
   /**
+   * The whole Activity line as a fact, so it follows its reader's language
+   * (docs/i18n.md, "Saved facts"): `done` led by who changed it, and naming
+   * the computer whose window it changed. Absent or undefined, the line is
+   * `done` in English.
+   */
+  doneSaid?: (
+    value: Record<string, unknown>,
+    lead: { who: string | SaidPart; computer?: string },
+  ) => Said | undefined;
+  /**
    * A setting with a scale: the words of the captain's settled run
    * (docs/orchestrator-contract.md, "Settled runs"), from the value where
    * the run started to the value where it settled, each as `readValue`
@@ -230,6 +241,8 @@ export type HandoverOffer = {
     | { add: string }
     | { addressForm: true }
     | { update: string }
+    | { tailscale: boolean }
+    | { ability: { deviceId: string; ability: "control" | "work"; on: boolean } }
     | { privateSite: string }
     | { signIn: string }
     | { signInOn: { deviceId: string; providerId: string } };
@@ -405,51 +418,9 @@ const actionLines = {
       repoId: z.string().min(1),
       changes: repoPolicyPatchSchema,
     }),
-    line: "Change costLimit (estimated dollars as {usd}, {none:true} for no limit, null to follow the app), scope (what work belongs here; null clears it), delivery, autonomy, decisionCards (who answers a crewmate's decision card there: ask, the default, waits for the captain; recommend waits with the card's recommended answers already picked; choose takes the card's default action and recommended answers at once and shows a note; set it only on the captain's exact words, never as your own suggestion; a consent or an effect always waits), rigor, requireChecks (false records that the project runs no pull request checks; true ends that record), reviewGate (true when the project's merges need a person's review: the crew's pull requests open as drafts that the captain's merge click sends for review; false opens them ready, and a reading never turns it on again), batchGap (a batched project's least minutes from one batch's start to the next; null starts one as soon as a change is approved; for one early batch, use project-batch-control's start-now instead; a held batch's repair never waits), contributorDisclosure (the line opening what the crew posts to an outside contributor; an empty string posts none; null restores the default), declared computer requirements (placementRequirements: systems, chips, tools, profile; null restores defaults), name, path (an already moved folder, with no planned or working tasks), or origin (the folder’s current git address, never a git configuration write). Exact captain words apply; otherwise the app asks on its exact-change card. Origin always asks. Personal workspace settings stay fixed; keys and history stay. A repository's own .infinitary/settings.json may set its scope, rigor and requireChecks: a value its fileSettings.settings names is refused here, so propose a change to that file instead, and fileSettings.pending is a change to it that applies only after the captain's Apply in Settings.",
+    line: "Change costLimit (estimated dollars as {usd}, {none:true} for no limit, null to follow the app), scope (what work belongs here; null clears it), delivery, autonomy, decisionCards (who answers a crewmate's decision card there: ask, the default, waits for the captain; recommend waits with the card's recommended answers already picked; choose takes the card's default action and recommended answers at once and shows a note; set it only on the captain's exact words, never as your own suggestion; a consent or an effect always waits), rigor, requireChecks (false records that the project runs no pull request checks; true ends that record), reviewGate (true when the project's merges need a person's review: the crew's pull requests open as drafts that the captain's merge click sends for review; false opens them ready, and a reading never turns it on again), batchGap (a batched project's least minutes from one batch's start to the next; null starts one as soon as a change is approved; for one early batch, use project-batch-control's start-now instead; a held batch's repair never waits), contributorDisclosure (the line opening what the crew posts to an outside contributor; an empty string posts none; null restores the default), workingBranch (the branch new work starts from, is brought up to date with, and is offered onto; null uses the project's default branch), declared computer requirements (placementRequirements: systems, chips, tools, profile; null restores defaults), name, path (an already moved folder, with no planned or working tasks), or origin (the folder’s current git address, never a git configuration write). Exact captain words apply; otherwise the app asks on its exact-change card. Origin always asks. Personal workspace settings stay fixed; keys and history stay. A repository's own .infinitary/settings.json may set its scope, rigor, requireChecks and workingBranch: a value its fileSettings.settings names is refused here, so propose a change to that file instead, and fileSettings.pending is a change to it that applies only after the captain's Apply in Settings.",
     toRequest: (v) => [v.repoId, v.changes],
-    readValue: (c) => ({
-      projects: (c as RepoView[]).map(
-        ({
-          id,
-          name,
-          scope,
-          path,
-          origin,
-          host,
-          kind,
-          delivery,
-          autonomy,
-          decisionCards,
-          rigor,
-          costLimit,
-          placementRequirements,
-          noChecks,
-          batchGap,
-          contributorDisclosure,
-          fileSettings,
-          reviewGate,
-        }) => ({
-          id,
-          name,
-          scope,
-          path,
-          origin,
-          host,
-          kind,
-          delivery,
-          autonomy,
-          decisionCards: decisionCards ?? "ask",
-          rigor,
-          costLimit,
-          placementRequirements,
-          requireChecks: !noChecks,
-          reviewGate: reviewGateOn({ reviewGate }),
-          batchGap: batchGap ?? null,
-          contributorDisclosure: contributorDisclosure ?? null,
-          ...(fileSettings ? { fileSettings } : {}),
-        }),
-      ),
-    }),
+    readValue: (c) => ({ projects: projectSettingsRead(c as RepoView[]) }),
     done: (v) => (v.description as string | undefined) ?? repoPolicyOutcome(v.repo as RepoView),
   },
   // A repository's own settings file (docs/project-files.md, "Settings"):
@@ -952,6 +923,52 @@ const actionLines = {
     "devices",
     `changed where devices find ${HERE.this}`,
   ),
+  "device-added-address": guidance(
+    "general",
+    "hands",
+    // i18n-exempt: served to the first mate, a model, never shown
+    `Settings → Devices lists each address a window gave ${HERE.this}, under ${HERE.this}'s own row, each with Remove.`,
+    ["inf:devices:added-address:remove"],
+    "devices",
+    // i18n-exempt: activity trail line matching sibling device-* actions
+    `removed an address a window gave ${HERE.this}`,
+  ),
+  "device-tailscale": {
+    area: "general",
+    tier: "hands",
+    handover: "devices",
+    change: "inf:devices:tailscale:set",
+    current: "inf:devices:tailscale:get",
+    value: z.strictObject({ enabled: z.boolean() }),
+    // i18n-exempt: served to the first mate model (English)
+    line: `Turn ${HERE.this}'s built-in Tailscale device on or off when asked. Off by default. Only the captain's click in Settings → Devices changes it; app_change puts up the consent card.`,
+    toRequest: (v) => [{ enabled: v.enabled }],
+    readValue: (c) => c as Record<string, unknown>,
+    // i18n-exempt: activity trail line matching sibling device-* actions
+    done: (v) => `turned built-in Tailscale ${v.enabled ? "on" : "off"} for ${HERE.this}`,
+    offer: (v) => ({
+      cardId: "app-device-tailscale",
+      // i18n-exempt: handover card words matching sibling device-invite/device-sign-in offers
+      title: `Turn ${v.enabled ? "on" : "off"} Tailscale on ${HERE.this}`,
+      paragraphs: v.enabled
+        ? [
+            // i18n-exempt: handover card words matching sibling device-invite/device-sign-in offers
+            `Turning on Tailscale joins ${HERE.this} directly to your Tailscale network as its own device, so other devices on the same tailnet can reach it.`,
+            // i18n-exempt: handover card words matching sibling device-invite/device-sign-in offers
+            "Turn on Tailscale opens Devices in Settings and switches it on so you can sign in on Tailscale's page.",
+          ]
+        : [
+            // i18n-exempt: handover card words matching sibling device-invite/device-sign-in offers
+            `Turning off Tailscale stops ${HERE.this}'s built-in Tailscale device.`,
+            // i18n-exempt: handover card words matching sibling device-invite/device-sign-in offers
+            "Turn off Tailscale opens Devices in Settings and switches it off.",
+          ],
+      // i18n-exempt: handover card button & decline matching sibling device offers
+      label: v.enabled ? "Turn on Tailscale" : "Turn off Tailscale",
+      decline: "Not now", // i18n-exempt: matches sibling device offers
+      arrival: { tailscale: Boolean(v.enabled) },
+    }),
+  },
   font: {
     fields: ["fonts"],
     area: "appearance",
@@ -1087,7 +1104,7 @@ const actionLines = {
     change: "inf:knowledge:direction:set",
     current: "inf:knowledge:directions",
     value: directionValueSchema,
-    line: "Add, revise or retire one of the captain's standing directions on your own judgment of what they want, whatever began the turn: their words, their choice on any card, a click. evidence is the reason its history keeps. add takes text and scope (captain: no crewmate reads it; or a project id); revise takes id and text; retire takes id; expectedRevision is optional. from cites where the captain's own words for this change were heard: turn for words they typed this turn, a card's id for their reply or click there, or crewmate-tab or standing with task naming the task; the host checks them and marks the revision heard there, and refuses a citation it cannot find, saving nothing. Leave from out to save on your judgment alone: the revision is not heard, even when an earlier one was, guides work as an instruction, and is no yes.",
+    line: "Add, revise or retire one of the captain's standing directions on your own judgment of what they want, whatever began the turn: their words, their choice on any card, a click. evidence is the reason its history keeps. add takes text and scope (captain: First mate only, which no crewmate reads; or a project id); revise takes id and text; retire takes id; expectedRevision is optional. from cites where the captain's own words for this change were heard: turn for words they typed this turn, a card's id for their reply or click there, or crewmate-tab or standing with task naming the task; the host checks them and marks the revision heard there, and refuses a citation it cannot find, saving nothing. Leave from out to save on your judgment alone: the revision is not heard, even when an earlier one was, guides work as an instruction, and is no yes.",
     toRequest: (v, _current, _expandHome, evidence) => {
       const { from: _from, task: _task, ...change } = v as Record<string, unknown>;
       return [{ ...change, reason: evidence }];
@@ -1528,6 +1545,7 @@ const actionLines = {
     }),
     done: (v) => `account ${v.accountId} ${v.on ? "keeps going" : "stops"} on credits`,
   },
+  ...budgetLines,
   ...savedResetLines,
   ...allowanceReaderOfferLines,
   "account-disconnect": {

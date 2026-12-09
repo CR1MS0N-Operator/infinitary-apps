@@ -1,4 +1,6 @@
 {
+  "commandAllowanceBudget": "Configurar un presupuesto de gasto",
+  "commandAllowanceBudgetWords": "presupuesto, gasto, costo, dólares, dinero, límite, pagar, OpenRouter, Bedrock",
   "commandAllowanceReader": "Configurar un lector de asignación",
   "commandAllowanceReaderWords": "cuota, hub, gateway, uso, límite, comando, medir",
   "commandAllowanceRecheck": "Volver a consultar la asignación",
@@ -239,8 +241,12 @@
   "commandUsageUnitWords": "consumo, costo, dólares, estimación",
   "commandUsageWrapped": "Abrir Wrapped",
   "commandUsageWrappedWords": "wrapped, compartir, imagen, resumen del año, publicar",
-  "commandViewerSavePicture": "Guardar la imagen",
-  "commandViewerSavePictureWords": "descargar, imagen, foto, visor",
+  "commandViewerSavePicture": "Guardar lo que muestra el visor",
+  "commandViewerSavePictureWords": "descargar, imagen, foto, archivo, pdf, video, visor",
+  "commandViewsLeft": "Mostrar la vista de la izquierda",
+  "commandViewsLeftWords": "lista, pila, conversación, vista, izquierda",
+  "commandViewsRight": "Mostrar la vista de la derecha",
+  "commandViewsRightWords": "lista, pila, conversación, vista, derecha",
   "commandWhatsNewShow": "Mostrar las novedades",
   "commandWhatsNewShowWords": "lanzamiento, notas, cambios, versión"
 }
