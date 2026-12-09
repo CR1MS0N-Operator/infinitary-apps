@@ -406,7 +406,17 @@ export function RecordCard({
           reading={facts?.status ?? null}
           pillTone={shown ? recordPillToneOf(shown) : "neutral"}
           taskKey={meta || null}
-          keyLink={shown?.key ? <RecordTaskKey task={shown} /> : undefined}
+          keyLink={
+            shown?.key ? (
+              seatLabel ? (
+                <>
+                  <RecordTaskKey task={shown} /> · {seatLabel}
+                </>
+              ) : (
+                <RecordTaskKey task={shown} />
+              )
+            ) : undefined
+          }
           title={facts?.title ?? ""}
           pin={
             shown?.key
