@@ -228,6 +228,25 @@ function placeKey(group: LedgerGroup): string {
   return group.kind === "task" ? `task:${group.task_id}` : group.kind;
 }
 
+/**
+ * The share of the prompt a session's records served from cache, in [0, 1]:
+ * cache-read tokens over input, cache read and cache write together (input is
+ * the uncached remainder), from the counts those records reported. Null when
+ * they reported no prompt, and never above one, since a provider can report a
+ * read larger than the rest of the prompt.
+ */
+function cacheHitOf(
+  rows: readonly { input: number; cacheRead: number; cacheWrite: number }[],
+): number | null {
+  let read = 0;
+  let prompt = 0;
+  for (const row of rows) {
+    read += row.cacheRead;
+    prompt += row.input + row.cacheRead + row.cacheWrite;
+  }
+  return prompt > 0 ? Math.min(1, read / prompt) : null;
+}
+
 /** A task's recorded sums and coverage; ledger rows are not conversation turns. */
 export type UsageRollup = {
   task_id: string;
@@ -1096,6 +1115,8 @@ export class UsageStore {
       kinds: kinds.map(covered),
       rereadsBy: rereadsBy.map(judged),
       rereads: rereads.map(judged),
+      // Input is the uncached remainder, so the three together are the prompt.
+      cacheHit: cacheHitOf(kinds),
     };
   }
 
