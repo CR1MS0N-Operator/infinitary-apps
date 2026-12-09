@@ -43,8 +43,16 @@ it("reads only the chosen local file and skill folders, honoring order, links, c
   expect(personalResources(home).instructions?.content).toBe("claude fallback");
   rmSync(join(home, ".claude", "CLAUDE.md"));
   expect(personalResources(home).instructions?.content).toBe("codex fallback");
+  put(join(home, ".agents", "AGENTS.md"), "omarchy fallback");
+  expect(personalResources(home).instructions?.content).toBe("codex fallback");
+  rmSync(join(home, ".codex", "AGENTS.md"));
+  expect(personalResources(home).instructions).toEqual({
+    path: join(home, ".agents", "AGENTS.md"),
+    content: "omarchy fallback",
+  });
   const otherHome = scratchDir("fm-personal-other-user-");
   put(join(otherHome, "AGENTS.md"), "other Mac's rules");
+  put(join(otherHome, ".agents", "AGENTS.md"), "other Mac's omarchy rules");
   expect(personalResources(otherHome).instructions?.content).toBe("other Mac's rules");
   expect(personalResources(otherHome).skills).toEqual([]);
 });

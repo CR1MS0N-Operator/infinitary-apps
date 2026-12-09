@@ -17,6 +17,7 @@ export const PERSONAL_INSTRUCTION_FILES = [
   "AGENTS.md",
   ".claude/CLAUDE.md",
   ".codex/AGENTS.md",
+  ".agents/AGENTS.md",
 ] as const;
 export const PERSONAL_FILE_BYTES = 128 * 1024;
 export type PersonalResourceDigests = { instructions: string | null; skills: string };
