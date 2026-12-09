@@ -115,6 +115,7 @@ export function processesFromSystemInformation(
         buffer.readBigInt64LE(offset + SPI.userTime) +
         buffer.readBigInt64LE(offset + SPI.kernelTime);
       const name = imageName(buffer, offset + SPI.imageName, address);
+      const threads = buffer.readUInt32LE(offset + SPI.threads);
       const row = {
         pid,
         parent: Number(buffer.readBigUInt64LE(offset + SPI.parent)),
@@ -122,7 +123,7 @@ export function processesFromSystemInformation(
         started: windowsBirth(created),
         cpuMs: Number(cpu) / Number(TICKS_PER_MS),
         residentBytes: Number(buffer.readBigUInt64LE(offset + SPI.workingSet)),
-        threads: buffer.readUInt32LE(offset + SPI.threads),
+        ...(threads > 0 ? { threads } : {}),
         ...(name ? { name } : {}),
         created,
         ...(created > 0n ? { bornMs: Number(created / TICKS_PER_MS - FILETIME_EPOCH_MS) } : {}),

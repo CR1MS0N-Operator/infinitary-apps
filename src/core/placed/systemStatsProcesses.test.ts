@@ -60,6 +60,16 @@ describe("a Windows program's name and thread count from the system table", () =
     });
   });
 
+  it("leaves a thread count of 0 out instead of reporting it", () => {
+    const buffer = Buffer.alloc(256);
+    buffer.writeUInt32LE(0, 0x04);
+    buffer.writeUInt32LE(9, 0x50);
+    buffer.writeBigUInt64LE(4_096n, 0x90);
+    const rows = processesFromSystemInformation(buffer, 1_000n);
+    expect(rows?.[0]).toMatchObject({ pid: 9 });
+    expect(rows?.[0]?.threads).toBeUndefined();
+  });
+
   it("keeps a program whose name pointer does not land in the buffer", () => {
     const buffer = Buffer.alloc(256);
     buffer.writeUInt32LE(3, 0x04);
