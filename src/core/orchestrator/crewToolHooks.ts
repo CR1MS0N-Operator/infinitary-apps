@@ -7,6 +7,7 @@ import type { FmEvent } from "@shared/events";
 import { formatDurationShort } from "@shared/quotaSignals";
 import { isPullRepair } from "@shared/routingPolicy";
 import { planOf } from "@shared/taskPlan";
+import { branchWorkGoesInto, goesIntoOwnBranch } from "@shared/workingBranch";
 import {
   CARD_AXI_COMMAND,
   CHANGE_AXI_COMMAND,
@@ -65,21 +66,29 @@ import { servedNewestBody, servedNewestWords, servedResolutionForTask } from "./
 import { deliverableOf } from "./workShape";
 
 const SECRET_USE_CONFIRMATION = contractChange("secret-use-confirmation");
+/** Allow for this task on a computer that runs work (`secret-task-yes-elsewhere.md`). */
+const SECRET_TASK_YES_ELSEWHERE = contractChange("secret-task-yes-elsewhere");
 
 /**
  * A task's uses as `machine` reads them: the typed confirmation refusal only
  * where that computer listed `secret-use-confirmation`, `forOlderComputer`'s
- * answer otherwise.
+ * answer otherwise; and the computer marked `inPlace`, so its runs can be
+ * allowed for their task, only where it listed `secret-task-yes-elsewhere`.
  */
 export function usesForComputer<T extends Pick<SecretUsesElsewhere, "use">>(
   uses: T,
   machine: string,
   machines?: { listsChange?(machine: string, change: ContractChangeName): boolean },
 ): T {
-  if (machines?.listsChange?.(machine, SECRET_USE_CONFIRMATION)) return uses;
+  const inPlace = machines?.listsChange?.(machine, SECRET_TASK_YES_ELSEWHERE) === true;
+  const confirmation = machines?.listsChange?.(machine, SECRET_USE_CONFIRMATION) === true;
+  if (!inPlace && confirmation) return uses;
   return {
     ...uses,
-    use: async (computer, input) => forOlderComputer(await uses.use(computer, input)),
+    use: async (computer, input) => {
+      const answer = await uses.use(inPlace ? { ...computer, inPlace: true } : computer, input);
+      return confirmation ? answer : forOlderComputer(answer);
+    },
   };
 }
 
@@ -180,8 +189,13 @@ export class CrewToolHooks {
     // An unsafe data reader holds strangers' words, so it gets no shell and none
     // of the commands that ride it, no program, and no read of the captain's
     // record or saved knowledge (docs/agents-reach.md, "An unsafe data reader").
-    const reader = this.core.options.tasks.get(task.id)?.shape?.unsafe_data_reader === true;
+    const record = this.core.options.tasks.get(task.id);
+    const reader = record?.shape?.unsafe_data_reader === true;
+    const project = record?.repoId ? this.core.options.repos.get(record.repoId) : undefined;
+    const workBranch = record?.repoId ? branchWorkGoesInto(record, project) : undefined;
     return {
+      ...(workBranch ? { workBranch } : {}),
+      ...(workBranch && goesIntoOwnBranch(record, project) ? { ownBranch: true } : {}),
       ...(reader ? { fenced: true as const } : {}),
       onSpeed: (model, selection) => this.noteSpeed(task.id, model, selection),
       requestedSpeed: (model) =>
@@ -390,7 +404,7 @@ export class CrewToolHooks {
   /** Grants bound app tools (after openReads.serve and serveAnswerFiles) and commit name on this Mac. */
   async homeShell(
     taskId: string,
-    spec: Pick<import("../session/session").SessionSpec, "tools" | "shell" | "cwd">,
+    spec: Pick<import("../session/session").SessionSpec, "tools" | "appCommands" | "shell" | "cwd">,
     commitName?: (
       cwd: string,
       taskId: string,
@@ -399,7 +413,9 @@ export class CrewToolHooks {
     let shell = spec.shell;
     const taskCommands = this.core.options.taskCommands;
     if (taskCommands?.grantAppTools) {
-      const bridged = spec.tools.filter((tool) => isBridgedAppTool(tool.name));
+      // Served commands, it holds them only in its shell; otherwise its
+      // shell is granted the bridged tools it is also served.
+      const bridged = spec.appCommands ?? spec.tools.filter((tool) => isBridgedAppTool(tool.name));
       if (bridged.length > 0)
         shell = taskCommands.grantAppTools(taskId, bridged, (command) =>
           this.appCommandHome(taskId, command),
@@ -547,6 +563,8 @@ export class CrewToolHooks {
         this.core.steer.readInput(task, event);
         // The directions it read stay held until a fold (INF-2599).
         task.directions = heardDirections(task.directions, event);
+        task.heldAssignment = heardDirections(task.heldAssignment, event);
+        task.heldPending = heardDirections(task.heldPending, event);
         // A fold is told on the next input, until its session reads it.
         this.core.sessions.hearFold(task, event);
         if (event.type === "background_work_changed") {
@@ -868,6 +886,7 @@ export class CrewToolHooks {
         task.lastTurnRefused = event.refused;
         task.lastTurnBypassWithheld = event.bypassWithheld;
         task.lastTurnCut = event.cut;
+        task.lastTurnUnexpected = event.unexpected;
         // A crewmate's turn on any computer says the policy stopped it, so
         // the notice goes up for a computer that runs work too, whose
         // client's own report never reaches the home, naming that computer.

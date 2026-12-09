@@ -1,4 +1,5 @@
 import { type CardNote, pointedAtLines } from "@shared/cardNotes";
+import { typedWords } from "@shared/servedFrame";
 import { type AppToolWordsMode, appTool } from "../axi/appToolWords";
 
 /**
@@ -248,6 +249,12 @@ export type CaptainFacts =
        * crewmate cannot revise or close (`Card.answeredBy`).
        */
       appCard?: true;
+      /**
+       * The card had already ended when the captain typed under it: it
+       * takes no revision, and showing it again under its id would ask
+       * them anew (docs/card-threads.md, "Shared cards").
+       */
+      ended?: true;
     }
   | {
       /**
@@ -305,6 +312,11 @@ export type CaptainFacts =
        * than signing in (docs/task-browser.md, "Signed-in sites").
        */
       saved?: true;
+      /**
+       * With `saved`, the kept sign-in the captain chose when it is not the
+       * page's own site, such as one offered on a shared sign-in page.
+       */
+      kept?: string;
       /**
        * What the captain left in the reply field of the request docked
        * beside the page as he returned control, verbatim
@@ -523,7 +535,11 @@ function renderBrowserReturnedLead(
   after: string,
 ): string {
   if (facts.saved) {
-    return `The captain let this task use the sign-in kept on ${HERE.this} for ${facts.site}, and your browser is yours again: its page opened with that sign-in. Your earlier refs are gone: run ${browserCommand()} for a fresh look at the page as it is now, and check that it is signed in before you carry on.${after} ${SAVED_SIGN_IN_FAILED_WORDS} A kept sign-in gives this task the signed-in site, not permission to buy, pay or submit anything that matters: ask on a card first.`;
+    // i18n-exempt: a wake served to the crewmate's model, never shown to a person
+    const kept = facts.kept
+      ? `${facts.kept}, and your browser is yours again: its page at ${facts.site} opened with that sign-in`
+      : `${facts.site}, and your browser is yours again: its page opened with that sign-in`;
+    return `The captain let this task use the sign-in kept on ${HERE.this} for ${kept}. Your earlier refs are gone: run ${browserCommand()} for a fresh look at the page as it is now, and check that it is signed in before you carry on.${after} ${SAVED_SIGN_IN_FAILED_WORDS} A kept sign-in gives this task the signed-in site, not permission to buy, pay or submit anything that matters: ask on a card first.`;
   }
   return `${BROWSER_RETURNED_OPENING}, on ${facts.site}. Your earlier refs are gone: run ${browserCommand()} for a fresh look at the page as it is now, including anything the captain signed in to, and check what changed before you carry on.${after} If you asked the captain to pay or submit something, read what the page says happened and keep only the result, such as a reference. If the page does not confirm it - an error, a page still processing, no answer, or a browser that is gone - the outcome is unknown: never submit, reload or resend it; check where the site lists it, such as its bookings, and ask the captain on a card to check in the browser. ${UNKNOWN_OUTCOME_WORDS} Returning control gives this task the signed-in site, not permission to buy, pay or submit anything that matters: ask on a card first. A browser outside the kept profile keeps nothing past its stop: what the captain signed in to there is gone once this browser stops. Tell the captain a sign-in stays only when your browser said it opened the site in the kept profile.`;
 }
@@ -733,6 +749,17 @@ export const THREAD_BROWSER_HELD =
 
 export const THREAD_APP_CARD_PREAMBLE = appCardThreadPreamble(THIS_CARD_RELAY);
 
+/**
+ * What a thread reply's steer adds when the card had already ended: the
+ * captain still reads its thread, so the answer goes there, never on the
+ * card shown again.
+ */
+export function threadEndedCard(messageId: number | undefined): string {
+  const named = messageId !== undefined ? ` ${messageId}` : "";
+  // i18n-exempt: a wake served to the crewmate, never shown to a person
+  return `This card had already ended when the captain wrote, so it takes no revision, and ${appTool("emit_card")} under its id would show it to them again. Answer in its thread with ${appTool("reply")} on this card_id naming answers_message${named}: the line answers them, dated after the card ended. Anything new they must decide goes on a new card of its own.`;
+}
+
 /** The line after which a captain's message to a crewmate carries their words, then what rode them. */
 export const CAPTAIN_WORDS_HEAD = "The captain's words, verbatim:";
 
@@ -740,6 +767,7 @@ export function threadReplyLead(facts: Extract<WakeFacts, { kind: "thread-reply"
   return [
     facts.appCard ? THREAD_APP_CARD_PREAMBLE : threadSteerPreamble(),
     ...(facts.browserHeld ? [THREAD_BROWSER_HELD] : []),
+    ...(facts.ended ? [threadEndedCard(facts.card.messageId)] : []),
     `Card "${facts.card.title}" (${facts.card.id}).${facts.card.messageId !== undefined ? ` This is the captain's message ${facts.card.messageId}${facts.card.lifecycle ? ` in lifecycle ${facts.card.lifecycle}` : ""}; a line on this card answers it only when it names it in answers_message.` : ""}${fromText(facts.from, "wrote it")}`,
     CAPTAIN_WORDS_HEAD,
   ].join("\n");
@@ -900,13 +928,15 @@ export const CAPTAIN_WORDS: KindWords<CaptainFacts> = {
     `[fm-op] the captain finished signing in to ${facts.name} (${facts.host}) after choosing ${facts.actionLabel} on card "${facts.card.title}" (${facts.card.id}). Continue from where that card left off.`,
   "device-add": (facts) => renderDeviceAdd(facts),
   "crewmate-tab-line": (facts) =>
-    [CREWMATE_TAB_STEER_LEAD, crewmateTabLine(facts), ...(facts.files ? [facts.files] : [])].join(
-      "\n",
-    ),
+    [
+      CREWMATE_TAB_STEER_LEAD,
+      typedWords(crewmateTabLine(facts)),
+      ...(facts.files ? [facts.files] : []),
+    ].join("\n"),
   "thread-reply": (facts) =>
     [
       threadReplyLead(facts),
-      facts.words,
+      typedWords(facts.words),
       ...pointedAtLines(facts.notes ?? []),
       ...(facts.files ? [facts.files] : []),
       ...(facts.answers?.length ? [REPLY_SETTINGS_HEAD, ...cardAnswerLines(facts.answers)] : []),

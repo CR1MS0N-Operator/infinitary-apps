@@ -42,7 +42,9 @@ import { runningComputerVersions } from "./computerFacts";
 import type { CrewSupervisor } from "./crewSupervisor";
 import { askToConfirmDirections } from "./directionsToConfirm";
 import { FirstmateAgent, type FirstmateAgentOptions } from "./firstmateAgent";
+import { readFirstmateEffort } from "./firstmateEffort";
 import type { Flagship } from "./flagship";
+import type { FleetOwner } from "./fleetFacts";
 import type { Scheduler } from "./scheduler";
 import type { Ticker } from "./ticker";
 
@@ -53,59 +55,7 @@ import type { Ticker } from "./ticker";
  * surfaces it reaches. Built once the crew, Automation and the plugin
  * installer exist; what reaches it later is late-bound by the caller.
  */
-export function startHomeFirstmate({
-  step,
-  corrections,
-  workDevices,
-  computers,
-  ownKeyAt,
-  homeComputerName,
-  host,
-  runbooks,
-  paths,
-  inbox,
-  ticker,
-  settings,
-  onCaptainTurnAccepted,
-  forges,
-  integrations,
-  secrets,
-  sharing,
-  auth,
-  flagship,
-  quota,
-  antigravity,
-  vault,
-  setKeepGoingOnCredits,
-  redeemSavedReset,
-  setUseSavedResets,
-  savedResetsSpent,
-  broadcastEvent,
-  sessionFactories,
-  localSeat,
-  routing,
-  slots,
-  homeQuota,
-  repos,
-  supervisor,
-  tasks,
-  batches,
-  knowledge,
-  scheduler,
-  keptJobs,
-  selfSourceDir,
-  source,
-  sourceLocation,
-  noteCutOff,
-  recordUsage,
-  ledger,
-  preferences,
-  personal,
-  pluginInstaller,
-  panelMounts,
-  projectSetups,
-  projectChanges,
-}: {
+export type FirstmateDeps = {
   corrections: Pick<ReturnType<typeof startCorrections>, "cases">;
   workDevices: Pick<WorkDevices, "runningVersions">;
   /** Your devices' computers, for the versions each one runs. */
@@ -169,9 +119,86 @@ export function startHomeFirstmate({
   projectChanges: Pick<ProjectChanges, "request">;
   /** The freeze recorder's step runner (docs/freeze-recorder.md, "Work outside the pass"). */
   step: StepRunner;
-}): FirstmateAgent {
-  const firstmate = new FirstmateAgent({
+  /** The fleet's seats and ownership, which the fleet fact reads (`docs/first-mate-fleet.md`). */
+  fleet: FleetOwner;
+  /** The lead's branch tool: opens the next seat over these projects, or says why not. */
+  branchFirstmate: (projectKeys: string[]) => Promise<string> | string;
+  /** The fleet's routing: hands a message to the seat that owns its task (`docs/first-mate-fleet.md`). */
+  routeFirstmate?: FirstmateAgentOptions["routeFirstmate"];
+  /** The same for a reply typed under a card: the fleet serves it from the seat that owns its project. */
+  routeCardReply?: FirstmateAgentOptions["routeCardReply"];
+};
+
+/**
+ * What every seat of the fleet is built from: one agent, one prompt and one
+ * tool surface per seat, differing in the seat it is and so in its lane, its
+ * record and its saved pointers (`docs/first-mate-fleet.md`).
+ */
+export function firstmateOptions(deps: FirstmateDeps): Omit<FirstmateAgentOptions, "seat"> {
+  const {
     step,
+    corrections,
+    workDevices,
+    computers,
+    ownKeyAt,
+    homeComputerName,
+    host,
+    runbooks,
+    paths,
+    inbox,
+    ticker,
+    settings,
+    onCaptainTurnAccepted,
+    forges,
+    integrations,
+    secrets,
+    sharing,
+    auth,
+    flagship,
+    quota,
+    antigravity,
+    vault,
+    setKeepGoingOnCredits,
+    redeemSavedReset,
+    setUseSavedResets,
+    savedResetsSpent,
+    broadcastEvent,
+    sessionFactories,
+    localSeat,
+    routing,
+    slots,
+    homeQuota,
+    repos,
+    supervisor,
+    tasks,
+    batches,
+    knowledge,
+    scheduler,
+    keptJobs,
+    selfSourceDir,
+    source,
+    sourceLocation,
+    noteCutOff,
+    recordUsage,
+    ledger,
+    preferences,
+    personal,
+    pluginInstaller,
+    panelMounts,
+    projectSetups,
+    projectChanges,
+    fleet,
+    branchFirstmate,
+    routeFirstmate,
+    routeCardReply,
+  } = deps;
+  return {
+    step,
+    captainThinking: readFirstmateEffort(paths.userData),
+    fleet,
+    branchFirstmate,
+    ...(routeFirstmate ? { routeFirstmate } : {}),
+    ...(routeCardReply ? { routeCardReply } : {}),
     correctionCase: (request) => corrections.cases.handle(request),
     computerVersions: () =>
       runningComputerVersions({
@@ -294,7 +321,16 @@ export function startHomeFirstmate({
     installPlugin: (request) => pluginInstaller.install(request),
     proposeProject: (value) => projectSetups.propose(value),
     changeProject: (action, value, actor) => projectChanges.request(action, value, actor),
-  });
+  };
+}
+
+/**
+ * The lead first mate, and the wiring that belongs to the home's one
+ * orchestrator rather than to a seat (`docs/first-mate-fleet.md`).
+ */
+export function startHomeFirstmate(deps: FirstmateDeps): FirstmateAgent {
+  const firstmate = new FirstmateAgent(firstmateOptions(deps));
+  const { antigravity, inbox, integrations, knowledge } = deps;
   askToConfirmDirections({ knowledge, inbox, notify: (wake) => firstmate.notifyOp(wake, "agent") });
   // Antigravity keeps the first mate's conversation in its own history,
   // which deleting words from outside cannot reach.
@@ -303,4 +339,13 @@ export function startHomeFirstmate({
   );
   antigravity.withholdFromSeat(integrations);
   return firstmate;
+}
+
+/**
+ * One branch seat (INA2-86): the same agent, prompt and tools as the lead,
+ * over the seat's own lane, its own rolling record and the projects the
+ * fleet handed it (`docs/first-mate-fleet.md`, "A second first mate").
+ */
+export function startSeatFirstmate(deps: FirstmateDeps, seat: string): FirstmateAgent {
+  return new FirstmateAgent({ ...firstmateOptions(deps), seat: { id: seat } });
 }

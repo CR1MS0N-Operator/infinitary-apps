@@ -595,7 +595,15 @@ describe("device pairing", () => {
     writeFileSync(join(dir, "devices.json"), JSON.stringify(saved));
     const again = pairingAt(dir);
     expect(again.problems).toEqual([]);
-    expect(again.pairing.list()).toEqual([{ id: "d1", kind: "view", name: "Air", pairedAt: 1 }]);
+    expect(again.pairing.list()).toEqual([
+      {
+        id: "d1",
+        kind: "view",
+        name: "Air",
+        pairedAt: 1,
+        abilities: { control: { on: true }, work: { on: false, fixed: "joined-before" } },
+      },
+    ]);
     expect(again.pairing.admit(shown(device))).toEqual({ id: "d1", kind: "view" });
   });
 

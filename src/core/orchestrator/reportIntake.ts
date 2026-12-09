@@ -390,7 +390,9 @@ export class ReportIntake {
         : await this.options.workspace.reviewChangedFiles(
             owner.repoDir,
             head,
-            ...(builtOn ? [builtOn] : []),
+            ...(await this.options.workspace
+              .taskReviewBase(owner.repoDir, owner.id, false)
+              .then((own) => (own ? [builtOn, own] : builtOn ? [builtOn] : []))),
           );
       if (!files || files.length)
         throw new Error(

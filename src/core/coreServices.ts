@@ -1,3 +1,4 @@
+import type { AccountBudget } from "@shared/budget";
 import type { AppCostLimitView, CostLimit } from "@shared/costLimit";
 import type { DeviceChip, DeviceInvite, DeviceInviteRequest, DeviceSystem } from "@shared/devices";
 import type { FmEvent } from "@shared/events";
@@ -55,6 +56,7 @@ import type { ObserveService } from "./observe/observeService";
 import type { CardDrafts } from "./orchestrator/cardDrafts";
 import type { CrewSupervisor } from "./orchestrator/crewSupervisor";
 import type { FirstmateAgent } from "./orchestrator/firstmateAgent";
+import type { FirstmateFleet } from "./orchestrator/firstmateFleet";
 import type { Flagship } from "./orchestrator/flagship";
 import type { LocalOrchestratorService } from "./orchestrator/localOrchestrator";
 import type { Scheduler } from "./orchestrator/scheduler";
@@ -76,12 +78,15 @@ import type { PlacedWork } from "./placed/placedWork";
 import type { ShellGroups } from "./placed/shellGroups";
 import type { WorkDevices } from "./placed/workDevices";
 import type { MediatedFetch } from "./plugins/mediatedFetch";
+import type { SaidPolicies } from "./policy/computerPolicies";
+import type { ManagedPolicyOwner } from "./policy/managedPolicy";
 import type { ShellPreferencesService } from "./preferences/shellPreferences";
 import type { AppDataWatch } from "./privacy/appDataWatch";
 import type { ProjectFileRules } from "./projectFiles/projectFileRules";
 import type { QuotaService } from "./quota/quotaService";
 import type { ModelSlots } from "./routing/modelSlots";
 import type { Runbooks } from "./runbooks/runbooks";
+import type { RunNote } from "./runNote";
 import type { SecretBrings } from "./secrets/bring";
 import type { SecretsSettings } from "./secrets/settings";
 import type { SharingService } from "./sharing/sharingService";
@@ -91,6 +96,7 @@ import type { SettledBeforeAct } from "./standby/settled";
 import type { ActivityStore } from "./storage/activityStore";
 import type { AppDatabase } from "./storage/db";
 import type { SettingsStore } from "./storage/settingsStore";
+import type { TailscaleService } from "./tailscale/tailscaleService";
 import type { CrewLiveText } from "./tasks/crewTranscript";
 import type { KeptFilesControl } from "./tasks/homeTaskFiles";
 import type { KeptRunning } from "./tasks/keptRunning";
@@ -180,7 +186,10 @@ export type CoreServices = {
   timeline: TaskTimeline;
   /** The task protocol's reads and emitter (P3): board, detail, projects, feed. */
   taskProtocol: TaskProtocol;
+  /** The lead first mate: the seat every message with no owner of its own reaches. */
   firstmate: FirstmateAgent;
+  /** The fleet's seats and who owns what (INA2-86): the lead, and a branch per project set. */
+  fleet: FirstmateFleet;
   /** The first launch: the gate on the stage and the once-only welcome (docs/first-launch.md). */
   firstRun: FirstRunService;
   /** The dev-only local seat (roadmap 1.7): boot, Settings reads and writes; refused packaged. */
@@ -230,6 +239,8 @@ export type CoreServices = {
   taskCommands?: AxiChannel;
   /** The launch marker safe mode reads (Step 5); a clean quit settles it. */
   launchWatch: LaunchWatch;
+  /** This run's note in the data folder (src/core/runNote.ts); a quit ends it. */
+  runNote: RunNote;
   repos: RepoRegistry;
   /** The setup card: the Firstmate's proposal and the captain's click on it (docs/fleet.md). */
   projectSetups: ProjectSetups;
@@ -322,6 +333,7 @@ export type CoreServices = {
   nearbyMacs: NearbyMacs;
   /** This computer's Bonjour announcement to a phone on its list; stopped at dispose. */
   homeAnnouncement: HomeAnnouncement;
+  tailscale: TailscaleService;
   /** The door a phone signed in over SSH asks for a link at; closed at dispose. */
   phoneDoor?: PhoneDoor;
   /**
@@ -349,8 +361,8 @@ export type CoreServices = {
   placed: PlacedWork & { stopCopies(): Promise<void> };
   /** The jobs kept running past their task's close, and each one's check and remove (docs/leftover-programs.md, "Kept running"). */
   keptRunning: KeptRunning;
-  /** What closed tasks left running, stopped at each close; a reset waits for every sweep (docs/reset.md). */
-  leftovers: Pick<LeftoverPrograms, "settled">;
+  /** What closed tasks left running, stopped at each close; a reset waits for every sweep (docs/reset.md); its kept jobs record is the one the home writes. */
+  leftovers: Pick<LeftoverPrograms, "settled" | "keptJobs">;
   /**
    * The core's way to the computers that run work (src/core/placed/workDevices.ts):
    * the shell attaches the connection once it listens.
@@ -367,6 +379,10 @@ export type CoreServices = {
    * Settings -> Intelligence draws it (docs/helper.md, "Its own sign-ins").
    */
   deviceSignIns: DeviceSignIns;
+  /** This computer's administrator policy (docs/managed-policy.md). */
+  policy: ManagedPolicyOwner;
+  /** What each computer that runs work last said of its own. */
+  saidPolicies: SaidPolicies;
   /**
    * The computer port (src/core/computers/): the home at null and each
    * computer that runs work by its id, read and changed the same way.
@@ -392,6 +408,12 @@ export type CoreServices = {
    * that computer that runs work's own, and its switch is saved there.
    */
   setKeepGoingOnCredits: (accountId: string, on: boolean, deviceId?: string) => Promise<void>;
+  /**
+   * A spending budget on one of this Mac's own pay-per-use accounts, or
+   * null to remove it (docs/quota.md, "A spending budget"): saved on its
+   * registry row and read at once.
+   */
+  setBudget: (accountId: string, budget: AccountBudget | null) => Promise<void>;
   /**
    * A row's sign-in ended, done or not: a Claude account it left on the
    * Terminal's login is asked for its one sign-in again (`ClaudeAccountCards.signInEnded`).

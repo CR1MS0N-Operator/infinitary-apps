@@ -311,25 +311,6 @@ export function waitShort(repo: PanelBatchRepo): string | undefined {
   return undefined;
 }
 
-/** Summary parts of waiting-line practice under the waiting row (empty when practice has not run). */
-export function practiceSummary(repo: PanelBatchRepo): string[] {
-  let fits = 0;
-  let rebuilding = 0;
-  let waitingRepair = 0;
-  for (const change of repo.line) {
-    if (change.practice === "fits") fits++;
-    else if (change.practice === "rebuilding") rebuilding++;
-    else if (change.practice === "waiting-repair") waitingRepair++;
-  }
-  const parts: string[] = [];
-  if (fits > 0) parts.push(m.batchesPanelPracticeFits({ count: fits }));
-  if (rebuilding > 0) parts.push(m.batchesPanelPracticeRebuilding({ count: rebuilding }));
-  if (waitingRepair > 0)
-    parts.push(m.batchesPanelPracticeWaitingRepair({ count: waitingRepair }));
-  if (repo.practiceOnHeld) parts.push(m.batchesPanelPracticeOnHeld());
-  return parts;
-}
-
 /** Why one change in line waits, in full, for the details card. */
 export function waitFull(repo: PanelBatchRepo, change: PanelBatchRepo["line"][number]): string {
   if (change.fix) return m.batchesPanelWaitsFix();
@@ -534,4 +515,21 @@ export function controlsOf(repo: PanelBatchRepo): Control[] {
 /** How long new batches have been paused: `paused 12m`. */
 export function pausedFor(repo: PanelBatchRepo, now: number): string {
   return m.batchesPanelPausedFor({ duration: took(now - (repo.paused ?? now)) });
+}
+
+/**
+ * The batch a panel row names, handed to the details card as its data so the
+ * card opens on the batch pressed (docs/forge.md, "The Batches panel"):
+ * `open` for the project's open batch, whose number may not exist yet, or a
+ * finished batch's number. The header button and Show your batches hand none.
+ */
+export type BatchFocus = { repoId: string; batch: "open" | number };
+
+/** A card's data read as a `BatchFocus`, or null for anything else. */
+export function batchFocusOf(data: unknown): BatchFocus | null {
+  if (typeof data !== "object" || data === null) return null;
+  const { repoId, batch } = data as Record<string, unknown>;
+  if (typeof repoId !== "string") return null;
+  if (batch !== "open" && typeof batch !== "number") return null;
+  return { repoId, batch };
 }

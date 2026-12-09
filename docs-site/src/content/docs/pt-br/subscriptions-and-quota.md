@@ -9,9 +9,9 @@ source:
   "#more-than-one-claude-subscription":
     "4d8701f23ec98b6f"
   "#your-google-ai-plan-through-antigravity":
-    "749013664cf80dde"
+    "28abd3412a9a3a92"
   "#read-your-plans-allowance":
-    "768b25fe184bdda6"
+    "1ec09ec4907e7315"
   "#claude-code-access-through-a-hub":
     "d07234a332419e52"
   "#amazon-bedrock-through-your-organization":
@@ -33,11 +33,15 @@ source:
   "#sign-in-again":
     "8db1c0aa66b73938"
   "#custom-api":
-    "77daca82a3b2677b"
+    "2e1518e1d11daa32"
+  "#your-organizations-certificates":
+    "59b035e615342af2"
   "#reasoning-on-your-own-server":
-    "fda4c9a1d406c7f4"
+    "84555c2cd7666ab4"
   "#a-custom-apis-allowance":
     "cb66cde74bd78cbc"
+  "#a-spending-budget":
+    "36b179f2be217c30"
   "#connections-from-a-file":
     "db93c0184ee2b71b"
   "#on-your-other-computers":
@@ -111,17 +115,23 @@ Os termos da Anthropic não permitem compartilhar um login, e os limites dos pla
 
 ## Seu plano do Google AI pelo Antigravity {#your-google-ai-plan-through-antigravity}
 
-Se o Antigravity do Google estiver instalado no seu computador, **Adicionar conta** também oferece **Antigravity**, para que seus tripulantes trabalhem com os modelos Gemini do seu plano do Google AI.
+Se o Antigravity CLI (`agy`) do Google estiver instalado no seu computador, **Adicionar conta** também oferece **Antigravity**, para que seus tripulantes trabalhem com os modelos Gemini do seu plano do Google AI.
+O Infinitary executa o Antigravity CLI, que o Google instala separado do app e do IDE Antigravity.
+Sem ele, o chip **Antigravity** fica esmaecido com **instale o Antigravity CLI primeiro**, e o link **Instalar o Antigravity CLI** ao lado abre [a página de instalação do Google](https://antigravity.google/docs/getting-started/?tab=cli).
+Em um Mac com o app ou o IDE Antigravity, mas sem o Antigravity CLI, o chip diz isso quando você para o ponteiro sobre ele.
 
 Um computador de trabalho emparelhado também pode usar sua própria instalação do Antigravity e seu próprio login do Google.
 Atualize os dois computadores e escolha **Antigravity** nas opções para adicionar uma conta desse computador.
 Abra o link do Google no computador principal e cole o código nos ajustes para entrar com essa conta na própria pasta dela no computador de trabalho.
+Para trocar a conta do Google do computador de trabalho, escolha **Fazer login com outra conta do Google** no menu da conta dele; isso entra na pasta própria dessa conta e deixa como está o Antigravity do terminal desse computador.
 Seu imediato também pode usá-lo: escolha um modelo Gemini em **Modelo do imediato**.
 Enquanto roda no Antigravity, seu imediato não lê Gmail, Agenda nem outro conteúdo do Google por conta própria, porque o Antigravity guarda a própria cópia da conversa, que **Excluir conteúdo do Google** não alcança; seus tripulantes continuam lendo.
 Antes de você entrar, o Infinitary mostra o que dizem os termos do Google: eles permitem que outro app execute o Antigravity sem alterações, e se o Google decidir que um uso viola os termos, pode suspender seu acesso ao Antigravity, e você pode recorrer.
 O próprio login do Google do Antigravity entra cada conta em sua própria pasta dentro do Infinitary, separada do login do Antigravity do seu terminal, então o Infinitary nunca vê sua senha nem seus tokens.
 Você pode conectar mais de uma conta do Antigravity — cada uma deve ser o seu próprio plano do Google AI — e cada linha mostra o nível do plano e o nome que você der, nunca o seu endereço do Google.
-Apenas uma conta do Antigravity fica **Ativa** por vez em cada computador, e o Infinitary nunca alterna entre contas sozinho: escolha **Tornar ativa** no menu de outra linha a qualquer momento ou clique no cartão de troca quando a conta ativa acabar.
+Apenas uma conta do Antigravity fica ativa por vez em cada computador, e o Infinitary nunca alterna entre contas sozinho.
+Quando um computador tem duas ou mais, **Inteligência** nos Ajustes as mostra como um só grupo marcado **uma por vez**, com um ponto aceso ao lado da conta em uso e **não ativa** nas outras.
+Para trocar, toque no ponto de outra conta ou escolha **Tornar ativa** no menu dela e confirme, ou clique no cartão de troca quando a conta ativa acabar.
 Contas do Antigravity já conectadas continuam usando o login do seu terminal até você entrar mais uma vez no cartão que o Infinitary mostra.
 O Infinitary pergunta ao Antigravity quais modelos Gemini seu plano ativo oferece ao iniciar, a cada poucas horas e quando você abre **Inteligência** nos Ajustes, sem enviar nenhuma mensagem, então um modelo que o Google adiciona ao seu plano ativo aparece sozinho; as outras linhas do Antigravity só verificam quando você escolhe **Verificar novos modelos** no menu delas.
 Os modelos Orchestrator do Antigravity ficam de fora porque funcionam só dentro do Antigravity.
@@ -149,7 +159,11 @@ Deixe o ponteiro sobre um medidor para ver quando ele renova.
 
 **Atualizar**, no topo da lista, lê todas as franquias de novo.
 O Infinitary não lê a franquia do OpenRouter nem de uma API personalizada sem leitor de franquia, e a linha avisa isso.
-O Amazon Bedrock é cobrado pelo uso na sua conta da AWS; a linha dele mostra a estimativa deste mês a partir do trabalho que o Infinitary registrou.
+O Amazon Bedrock é cobrado pelo uso na sua conta da AWS.
+OpenRouter, Amazon Bedrock e cada API personalizada sem leitor de limite mostram quanto gastaram neste mês do calendário, conforme o Infinitary estima a partir do trabalho que registrou em qualquer um dos seus computadores.
+A linha conta as respostas que não tinham preço ou não informaram tokens, e nunca as trata como gratuitas.
+Quando um modelo de uma API personalizada não tem preço, a linha o nomeia, e **Adicionar preços** abre **Nome e preço** desse modelo em **Editar**.
+A estimativa é uma referência, não uma fatura: vale a fatura do seu provedor.
 
 ### Acesso ao Claude Code por um hub {#claude-code-access-through-a-hub}
 
@@ -291,8 +305,18 @@ Seu imediato também pede em um cartão, que mostra o computador quando a conta 
 Se a sua organização tem o próprio servidor de IA, escolha **API personalizada** em **Adicionar conta**.
 Dê a ela um nome, o endereço do servidor, uma chave se ele precisar e os modelos a usar.
 **Buscar no servidor** lista os modelos do servidor: digite em **Filtrar modelos** para estreitar a lista, pressione um modelo para adicioná-lo ou pressione de novo para retirá-lo, ou pressione **Adicionar N exibidos** para adicionar cada modelo de chat que a lista mostra.
+Cada modelo adicionado da lista recebe os tamanhos de contexto e de saída que o servidor informa. Quando a lista de modelos dele não informa nenhum, como a de um servidor LiteLLM, o Infinitary também lê uma vez as informações de modelos do LiteLLM para obter os tamanhos; um tamanho que você digita sempre prevalece.
+Quando o servidor não informa nenhum tamanho, um modelo cujo perfil de raciocínio os informa no catálogo oferece **Usar estes tamanhos**, que preenche os dois para você mudar; os limites do seu servidor podem ser menores que os do catálogo.
 **Salvar** verifica cada modelo antes que sua tripulação possa usá-lo.
 Depois, você escolhe no quadro **Modelos** se sua tripulação usa esses modelos.
+
+### Os certificados da sua organização {#your-organizations-certificates}
+
+Se o servidor da sua organização usa um certificado da própria autoridade certificadora, **Salvar** avisa que não foi possível verificar o certificado do servidor e mostra **Certificados da organização**.
+Escolha ali o arquivo do certificado de CA da sua organização: um arquivo `.pem`, `.crt` ou `.cer`, inclusive na forma binária que o Windows exporta.
+O Infinitary lista cada certificado de CA do arquivo e nomeia cada certificado que deixa de fora: o certificado próprio de um servidor, um expirado ou uma segunda cópia.
+Marque **Aprovo estes certificados só para esta conexão privada** e toque em **Salvar**: só os certificados de CA da lista são salvos, e só esta conexão confia neles.
+Se o arquivo for recusado, a linha abaixo do campo diz por quê, como uma chave privada no arquivo ou um pacote PKCS #7.
 
 ### Raciocínio no seu próprio servidor {#reasoning-on-your-own-server}
 
@@ -304,6 +328,11 @@ Se nenhuma resposta mostrar a configuração mudando o raciocínio do modelo, co
 Escolha **Padrão do modelo · nada é enviado** para pular a detecção. Nesse caso, ou se nada for encontrado, o Infinitary não envia configuração de raciocínio.
 O quadro **Modelos** mostra então o raciocínio dele como **Padrão do modelo**: o modelo raciocina, ou não, conforme o servidor decide.
 Se **Salvar** vir o modelo raciocinar mesmo assim, a linha dele mostra **Raciocina por conta própria**.
+Se o seu servidor recusar as configurações que o **Perfil de raciocínio** de um modelo envia, mas responder sem elas, **Salvar** avisa isso abaixo do raciocínio desse modelo e mantém o perfil que você escolheu.
+Pressione **Detectar ao verificar** ali para que Salvar procure em vez disso uma configuração que o servidor respeite; a **Retenção de cache** passa então para **Nenhuma**, já que a solicitação respondida não enviou nenhuma configuração de cache.
+
+**Retenção de cache** oferece só as opções que o protocolo do modelo e seu **Perfil de raciocínio** permitem, e uma linha abaixo diz por que as outras estão desativadas.
+No Chat Completions ou no Responses, **Curta** e **Longa** precisam de um perfil que use cache ali, embora o servidor possa usar cache por conta própria; no Anthropic Messages, **Longa** precisa de um perfil com cache de uma hora; um perfil escolhido que não tem uma opção diz isso.
 
 ### A franquia de uma API personalizada {#a-custom-apis-allowance}
 
@@ -314,6 +343,20 @@ O Infinitary passa a executá-lo a cada cinco minutos, e a conexão mostra o que
 Sua tripulação então pesa os modelos dessa conexão pela franquia que resta, como faz com uma assinatura.
 Quando o servidor recusa trabalho por excesso de solicitações, o Infinitary executa o leitor na hora, e uma franquia lida em 0% pausa a conexão até que essa franquia seja renovada.
 Sem leitor, a franquia da conexão continua desconhecida.
+
+### Um orçamento de gastos {#a-spending-budget}
+
+O OpenRouter, o Amazon Bedrock e uma API personalizada sem leitor de franquia podem ter um orçamento de gastos no lugar dela: um valor em dólares americanos por dia, semana ou mês.
+Defina-o no menu da conta com **Orçamento de gastos**, pelo botão **Orçamento** ou por **Editar** de uma API personalizada, ou com **Definir um orçamento de gastos** na busca de comandos.
+Um dia começa à meia-noite, uma semana na segunda-feira e um mês no dia 1º, no horário deste computador.
+O Infinitary conta o que a conta gastou nesse período pelo preço de cada modelo, em qualquer um dos seus computadores, e sua tripulação pesa a conta como pesa a franquia de uma assinatura.
+Enquanto o gasto está abaixo de um ritmo uniforme até o fim do período, a tripulação usa mais a conta; quando passa à frente, a tripulação usa outras contas primeiro.
+Quando o orçamento acaba, a conta fica pausada até começar o próximo dia, semana ou mês.
+Com duas ou mais contas do OpenRouter ou do Amazon Bedrock, dê um orçamento a cada uma: até que todas tenham um, todas são avaliadas como sem orçamento.
+Uma API personalizada precisa antes de um preço ou **Grátis** em cada modelo, e uma API personalizada cujos modelos são todos **Grátis** não tem o que contar.
+Quando respostas não tinham preço ou contagem de tokens, a linha diz que o valor é pelo menos o que mostra; sem nenhuma resposta com preço ainda, a conta é pesada como se não tivesse orçamento.
+Um leitor de franquia, quando definido, prevalece sobre um orçamento.
+O **Why this model** e o cartão de franquia esgotada citam o orçamento.
 
 ### Conexões de um arquivo {#connections-from-a-file}
 

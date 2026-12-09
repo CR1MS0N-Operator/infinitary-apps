@@ -150,6 +150,8 @@ export type FirstmateHooks = {
     kept?: AttachmentRef[],
     /** Where the captain wrote from (docs/devices.md, "Where the captain is"); absent with one computer. */
     captainPlace?: import("../devices/captainPlaces").CaptainInputPlace,
+    /** The project of the card's own task, which routes the reply where the filter names none. */
+    cardProjectId?: string,
   ) => void;
   /**
    * Rebind Firstmate to another provider (the rung-2 ladder move), or to
@@ -326,6 +328,12 @@ export type CrewSupervisorOptions = {
   ) => Promise<{ text: string } | { failed: string }>;
   /** The app build every card observation is stamped with (docs/card-evidence.md). */
   build?: string;
+  /**
+   * Whether a runtime's switch serves its crewmates the bridged app tools as
+   * task commands on this build (`appToolCommandsOn`, docs/axi-commands.md,
+   * "The switch"); absent, every crewmate is served tools.
+   */
+  appToolCommands?: (backend: string) => boolean;
   /**
    * Each backend's session factory (the session contract): a crewmate is
    * the crewmate preset, opened by the factory of the backend its account
@@ -681,7 +689,7 @@ export type CrewSupervisorOptions = {
    */
   readComments?: (taskId: string) => Promise<void>;
   /**
-   * The default branch's checks for projects with a standing baseline wait
+   * The checks of the branch work goes into for projects with a standing baseline wait
    * (INF-833 Fix 4, `ChangeChecks.readDefaultBranchChecks`). Absent means a
    * main failure still resumes only when the named task closes.
    */
@@ -850,6 +858,17 @@ export type CrewSupervisorOptions = {
     ) => Promise<TaskBrowserCommandResult>;
   };
   broadcastEvent: (event: FmEvent) => void;
+  /**
+   * Asks for the work presentation's pass, which reads every live row's
+   * posture and announces the crew counts from those readings
+   * (`WorkPresentation`). With it, a crew change asks for that pass instead
+   * of reading every active row's posture where it happens: a crewmate's
+   * turn end changes the crew as it ends and again as the next turn begins,
+   * reading the counts at each costs most of its main-thread time, and the
+   * pass after it reads them all again. Without it, the counts are read and
+   * broadcast at once.
+   */
+  crewCountsPass?: () => void;
   broadcastCards: (cards: Card[]) => void;
   /** A card was placed or released onto the stack (`CardService`). */
   onCardPlaced?: (card: Card) => void;

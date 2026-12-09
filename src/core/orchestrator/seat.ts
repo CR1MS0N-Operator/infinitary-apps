@@ -19,6 +19,7 @@ import {
   type SessionBinding,
   type SessionResume,
   type SessionSpec,
+  type ThinkingLevel,
 } from "../session/session";
 import type { BoundTool } from "../session/tools";
 import type { TurnTimeLimit } from "./turnWakes";
@@ -44,9 +45,11 @@ import type { TurnTimeLimit } from "./turnWakes";
 export const FIRSTMATE_CAPTAIN_THINKING_LEVEL = "medium" as const;
 export const FIRSTMATE_OPERATIONAL_THINKING_LEVEL = "low" as const;
 
-export type FirstmateThinkingLevel =
-  | typeof FIRSTMATE_CAPTAIN_THINKING_LEVEL
-  | typeof FIRSTMATE_OPERATIONAL_THINKING_LEVEL;
+/**
+ * A captain turn's level is the home's own (`captainThinking`, read from its
+ * settings file by `readFirstmateEffort`), medium unless it names another.
+ */
+export type FirstmateThinkingLevel = ThinkingLevel;
 
 /**
  * Hard wall-clock abort of ONE uninterrupted Firstmate inference. A request
@@ -305,7 +308,10 @@ export function firstmateContractStamp(
 }
 
 export type SeatSessionInput = {
-  paths: Pick<AppPaths, "firstmateHomeDir" | "firstmateSessionsDir" | "firstmateClaudeDir">;
+  paths: Pick<AppPaths, "firstmateHomeDir" | "firstmateSessionsDir" | "firstmateClaudeDir"> & {
+    /** The seat's own program folder; absent leaves the backend's, which is the lead's. */
+    firstmateAntigravityDir?: string;
+  };
   /** Which backend serves the seat, and on what (`Flagship.resolveBinding`, or the dev local seat). */
   binding: SeatBinding;
   /** The fixed orchestrator model (captain decision Q2). */
@@ -352,6 +358,7 @@ export function seatSessionSpec(input: SeatSessionInput): SessionSpec {
       ...(input.instructions ? { served: input.instructions } : {}),
     },
     builtins: "none",
+    ...(paths.firstmateAntigravityDir ? { seatHome: paths.firstmateAntigravityDir } : {}),
     tools,
     shape: {
       turns: "rolling",

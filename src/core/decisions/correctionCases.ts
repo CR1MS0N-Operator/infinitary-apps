@@ -69,7 +69,7 @@ export class CorrectionCases {
   }
   private finish(id: number): void {
     const notices = this.options.inbox
-      .allFor(FIRSTMATE_RECIPIENT)
+      .allFirstmate()
       .filter((row) => row.facts?.kind === "correction-review" && row.facts.inputId === id);
     this.options.inbox.ack([id, ...notices.map((row) => row.id)]);
   }
@@ -317,10 +317,7 @@ export class CorrectionCases {
   }
   /** An ask to save this case still waits on the first mate, or its turn holds it. */
   private asking(id: number): boolean {
-    return [
-      ...this.options.inbox.allFor(FIRSTMATE_RECIPIENT),
-      ...this.options.inbox.inFlight(FIRSTMATE_RECIPIENT),
-    ].some(
+    return [...this.options.inbox.allFirstmate(), ...this.options.inbox.inFlightFirstmate()].some(
       (row) =>
         row.facts?.kind === "correction-review" &&
         row.facts.inputId === id &&
@@ -347,8 +344,8 @@ export class CorrectionCases {
   purge(): void {
     const pending = this.pending();
     const reviews = [
-      ...this.options.inbox.allFor(FIRSTMATE_RECIPIENT),
-      ...this.options.inbox.inFlight(FIRSTMATE_RECIPIENT),
+      ...this.options.inbox.allFirstmate(),
+      ...this.options.inbox.inFlightFirstmate(),
     ].filter((row) => row.facts?.kind === "correction-review");
     this.options.inbox.ack(reviews.map((row) => row.id));
     this.options.consumer.purge();

@@ -8,6 +8,7 @@ import {
   actionRefusal,
   integrationSignInValue,
 } from "@shared/actions";
+import { ambientMusicTrailValue } from "@shared/ambientActions";
 import type { PastCard } from "@shared/cards";
 import { projectCostChange } from "@shared/costLimit";
 import { CREATE_PANEL_SLOT_ID } from "@shared/createPanelSlot";
@@ -634,11 +635,16 @@ export function createCatalogDispatch({
       } else if (ACTIONS[name].alwaysTrail || name === "refresh-usage")
         trail(name, ACTIONS[name].alwaysTrail ? {} : value, actor);
       else
-        trail(name, value, actor, {
-          target: "",
-          from: actionValue(name, before.get(name)),
-          to: value,
-        });
+        trail(
+          name,
+          name === "ambient-music" ? ambientMusicTrailValue(value, after) : value,
+          actor,
+          {
+            target: "",
+            from: actionValue(name, before.get(name)),
+            to: value,
+          },
+        );
     }
     return result;
   };

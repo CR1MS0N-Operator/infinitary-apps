@@ -3,7 +3,8 @@
 <resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="MissingTranslation,ExtraTranslation,PluralsCandidate,StringFormatCount">
     <string name="accountsAntigravityBusy">لا تزال هذه المحادثة تعمل على دورها الحالي.</string>
     <string name="accountsAntigravityEnded">انتهت محادثة Antigravity هذه.</string>
-    <string name="accountsAntigravityInstallFirst">ثبّت Antigravity أولًا</string>
+    <string name="accountsAntigravityInstallFirst">ثبّت Antigravity CLI أولًا</string>
+    <string name="accountsAntigravityInstallLink">ثبّت Antigravity CLI</string>
     <string name="accountsAntigravityLinkFaq">الأسئلة الشائعة من Google</string>
     <string name="accountsAntigravityLinkTerms">شروط Google</string>
     <string name="accountsAntigravityLoginChecking">جارٍ التحقق مما إذا كان Antigravity على هذا الحاسوب قد سجّل الدخول بالفعل...</string>
@@ -15,7 +16,8 @@
     <string name="accountsAntigravityLoginOpening">جارٍ فتح Google في متصفحك لتسجيل الدخول إلى Antigravity...</string>
     <string name="accountsAntigravityLoginTimedOut">استغرق تسجيل الدخول إلى Antigravity وقتًا طويلًا. حاول مرة أخرى.</string>
     <string name="accountsAntigravityLoginUnfinished">لم يكتمل تسجيل الدخول إلى Antigravity. حاول مرة أخرى.</string>
-    <string name="accountsAntigravityMissing">Antigravity غير مثبّت على %1$s. ثبّته لاستخدام خطة Google AI هنا.</string>
+    <string name="accountsAntigravityMissing">Antigravity CLI ‏(agy) غير مثبّت على %1$s. ثبّته لاستخدام خطة Google AI هنا. تطبيق Antigravity وبيئة التطوير IDE من Google لا يتضمّنانه.</string>
+    <string name="accountsAntigravityMissingApp">تطبيق Antigravity أو بيئة التطوير IDE من Google موجود على %1$s، لكن Antigravity CLI ‏(agy) الذي يشغّله Infinitary غير مثبّت. ثبّته لاستخدام خطة Google AI هنا.</string>
     <string name="accountsAntigravityModelNotOffered">لا يقدّم Antigravity النموذج %1$s مع تسجيل الدخول هذا.</string>
     <string name="accountsAntigravityModelUnconfirmed">لم يؤكد Antigravity نموذج Gemini، لذلك لم يرسل إليه Infinitary أي عمل.</string>
     <string name="accountsAntigravityNoGemini">لا يقدّم Antigravity أي نموذج Gemini مع تسجيل الدخول هذا.</string>
@@ -103,6 +105,8 @@
     <string name="accountsCustomApiApproveCertificates">أوافق على هذه الشهادات لهذا الاتصال الخاص فقط</string>
     <string name="accountsCustomApiApproveTitle">اعتماد %1$s</string>
     <string name="accountsCustomApiAuthKey">مفتاح API (أو دون مفتاح)</string>
+    <string name="accountsCustomApiBudget">الميزانية</string>
+    <string name="accountsCustomApiBudgetHint">اختياري. يوزّع عمل الطاقم على هذا الاتصال على مبلغ تختاره، محسوبًا من سعر كل نموذج على كل حاسوب. وإذا عُيّن قارئ الرصيد فهو المعتمد.</string>
     <string name="accountsCustomApiCache">الاحتفاظ بالذاكرة المؤقتة</string>
     <string name="accountsCustomApiCacheFor">الاحتفاظ بالذاكرة المؤقتة لـ %1$s</string>
     <string name="accountsCustomApiCacheLong">طويل</string>
@@ -829,6 +833,7 @@
     <string name="cardBrowserReturnWordsTooLong">الكلمات في الحقل أطول من أن تُرسل مع إعادة التحكم. اختصرها أولًا.</string>
     <string name="cardBrowserStop">إيقاف المتصفح</string>
     <string name="cardBrowserSurface">متصفح المهمة</string>
+    <string name="cardBrowserToldApp">حاول ‏%1$s فتح تطبيق آخر، وهذا المتصفح لا يفعل ذلك أبدًا. سجّل الدخول بطريقة أخرى، مثل رمز.</string>
     <string name="cardBrowserUnansweredAsked">لا شيء يستجيب على %1$s، لذا طُلب من فرد الطاقم تشغيله من جديد. ستظهر الصفحة هنا حين يستجيب.</string>
     <string name="cardBrowserUnansweredStarting">لا شيء يستجيب على %1$s، لذا يعيد Infinitary تشغيله الآن. ستظهر الصفحة هنا حين يستجيب.</string>
     <string name="cardBrowserUnansweredWorking">لا شيء يستجيب على %1$s، وفرد الطاقم يعمل الآن. ستظهر الصفحة هنا حين يستجيب.</string>
@@ -1284,6 +1289,7 @@
     <string name="cardSpentStartAgain">بعض العمل المتوقف غير مدرج هنا: ابدأه من جديد بعد أن تختار، وسيعمل على ذلك النموذج.</string>
     <string name="cardSpentStartBody">نفدت حصة %2$s لمهام المستوى %1$s على %3$s، لذا لم تتمكن هذه المهام من البدء:</string>
     <string name="cardSpentStartBodyNone">نفدت حصة %2$s لمهام المستوى %1$s على %3$s، لذا لم يتمكن العمل من البدء هناك.</string>
+    <string name="cardSpentStartBudget">نفدت ميزانية الإنفاق على %1$s: %2$s.</string>
     <string name="cardSpentStartHere">هذا الكمبيوتر</string>
     <string name="cardSpentStartLeave">تركها كما هي</string>
     <string name="cardSpentStartMeta">عمل الطاقم</string>
@@ -1373,6 +1379,8 @@
     <string name="closedFinished">انتهت %1$s</string>
     <string name="closedMerged">دُمجت %1$s</string>
     <string name="closedReleased">أُصدرت %1$s</string>
+    <string name="commandAllowanceBudget">تعيين ميزانية إنفاق</string>
+    <string name="commandAllowanceBudgetWords">ميزانية, إنفاق, تكلفة, دولار, مال, حد, دفع, OpenRouter, Bedrock</string>
     <string name="commandAllowanceReader">تعيين قارئ الرصيد</string>
     <string name="commandAllowanceReaderWords">حصة, مركز, بوابة, استخدام, حد, أمر, قياس</string>
     <string name="commandAllowanceRecheck">إعادة التحقق من الرصيد</string>
@@ -1615,6 +1623,10 @@
     <string name="commandUsageWrappedWords">wrapped, مشاركة, صورة, حصاد العام, نشر</string>
     <string name="commandViewerSavePicture">حفظ ما يعرضه العارض</string>
     <string name="commandViewerSavePictureWords">تنزيل, صورة, ملف, pdf, فيديو, عارض</string>
+    <string name="commandViewsLeft">إظهار العرض على اليسار</string>
+    <string name="commandViewsLeftWords">قائمة, كومة, محادثة, عرض, يسار</string>
+    <string name="commandViewsRight">إظهار العرض على اليمين</string>
+    <string name="commandViewsRightWords">قائمة, كومة, محادثة, عرض, يمين</string>
     <string name="commandWhatsNewShow">عرض ما الجديد</string>
     <string name="commandWhatsNewShowWords">إصدار, ملاحظات, تغييرات, نسخة</string>
     <string name="composerContinueWriting">متابعة الكتابة</string>
@@ -1650,6 +1662,38 @@
     <string name="crewPreviousProjects">المشاريع السابقة</string>
     <string name="crewProgramsAndParts">البرامج وأجزاؤها</string>
     <string name="crewProjectGroups">مجموعات المشاريع</string>
+    <plurals name="crewSpinNoteLowOutput">
+        <item quantity="zero">أُوقفت مؤقتًا في نقطة آمنة بواسطة حارس الحلقات قليلة المخرجات: %2$s ردود دون %1$s من رموز المخرجات (%3$s من الرموز منذ آخر تقدّم)</item>
+        <item quantity="one">أُوقفت مؤقتًا في نقطة آمنة بواسطة حارس الحلقات قليلة المخرجات: %2$s ردّ دون %1$s من رموز المخرجات (%3$s من الرموز منذ آخر تقدّم)</item>
+        <item quantity="two">أُوقفت مؤقتًا في نقطة آمنة بواسطة حارس الحلقات قليلة المخرجات: %2$s ردّان دون %1$s من رموز المخرجات (%3$s من الرموز منذ آخر تقدّم)</item>
+        <item quantity="few">أُوقفت مؤقتًا في نقطة آمنة بواسطة حارس الحلقات قليلة المخرجات: %2$s ردود دون %1$s من رموز المخرجات (%3$s من الرموز منذ آخر تقدّم)</item>
+        <item quantity="many">أُوقفت مؤقتًا في نقطة آمنة بواسطة حارس الحلقات قليلة المخرجات: %2$s ردًّا دون %1$s من رموز المخرجات (%3$s من الرموز منذ آخر تقدّم)</item>
+        <item quantity="other">أُوقفت مؤقتًا في نقطة آمنة بواسطة حارس الحلقات قليلة المخرجات: %2$s ردّ دون %1$s من رموز المخرجات (%3$s من الرموز منذ آخر تقدّم)</item>
+    </plurals>
+    <plurals name="crewSpinNoteNoMutationCalls">
+        <item quantity="zero">أُوقفت مؤقتًا في نقطة آمنة بواسطة قاطع انعدام التقدّم: %1$s نداء أداة و%2$s من الرموز دون تحرير أو كتابة أو التزام Git أو ملاحظة تقدّم أو تقرير</item>
+        <item quantity="one">أُوقفت مؤقتًا في نقطة آمنة بواسطة قاطع انعدام التقدّم: %1$s نداء أداة و%2$s من الرموز دون تحرير أو كتابة أو التزام Git أو ملاحظة تقدّم أو تقرير</item>
+        <item quantity="two">أُوقفت مؤقتًا في نقطة آمنة بواسطة قاطع انعدام التقدّم: %1$s نداء أداة و%2$s من الرموز دون تحرير أو كتابة أو التزام Git أو ملاحظة تقدّم أو تقرير</item>
+        <item quantity="few">أُوقفت مؤقتًا في نقطة آمنة بواسطة قاطع انعدام التقدّم: %1$s نداءات أدوات و%2$s من الرموز دون تحرير أو كتابة أو التزام Git أو ملاحظة تقدّم أو تقرير</item>
+        <item quantity="many">أُوقفت مؤقتًا في نقطة آمنة بواسطة قاطع انعدام التقدّم: %1$s نداء أداة و%2$s من الرموز دون تحرير أو كتابة أو التزام Git أو ملاحظة تقدّم أو تقرير</item>
+        <item quantity="other">أُوقفت مؤقتًا في نقطة آمنة بواسطة قاطع انعدام التقدّم: %1$s نداء أداة و%2$s من الرموز دون تحرير أو كتابة أو التزام Git أو ملاحظة تقدّم أو تقرير</item>
+    </plurals>
+    <plurals name="crewSpinNoteNoMutationTokens">
+        <item quantity="zero">أُوقفت مؤقتًا في نقطة آمنة بواسطة قاطع انعدام التقدّم: %2$s من الرموز و%1$s نداء أداة دون تحرير أو كتابة أو التزام Git أو ملاحظة تقدّم أو تقرير</item>
+        <item quantity="one">أُوقفت مؤقتًا في نقطة آمنة بواسطة قاطع انعدام التقدّم: %2$s من الرموز و%1$s نداء أداة دون تحرير أو كتابة أو التزام Git أو ملاحظة تقدّم أو تقرير</item>
+        <item quantity="two">أُوقفت مؤقتًا في نقطة آمنة بواسطة قاطع انعدام التقدّم: %2$s من الرموز و%1$s نداء أداة دون تحرير أو كتابة أو التزام Git أو ملاحظة تقدّم أو تقرير</item>
+        <item quantity="few">أُوقفت مؤقتًا في نقطة آمنة بواسطة قاطع انعدام التقدّم: %2$s من الرموز و%1$s نداءات أدوات دون تحرير أو كتابة أو التزام Git أو ملاحظة تقدّم أو تقرير</item>
+        <item quantity="many">أُوقفت مؤقتًا في نقطة آمنة بواسطة قاطع انعدام التقدّم: %2$s من الرموز و%1$s نداء أداة دون تحرير أو كتابة أو التزام Git أو ملاحظة تقدّم أو تقرير</item>
+        <item quantity="other">أُوقفت مؤقتًا في نقطة آمنة بواسطة قاطع انعدام التقدّم: %2$s من الرموز و%1$s نداء أداة دون تحرير أو كتابة أو التزام Git أو ملاحظة تقدّم أو تقرير</item>
+    </plurals>
+    <plurals name="crewSpinNoteRepeatedCommand">
+        <item quantity="zero">أُوقفت مؤقتًا في نقطة آمنة بواسطة حارس الأوامر المتكررة: %2$s أوامر %1$s متتالية (%3$s من الرموز منذ آخر تقدّم)</item>
+        <item quantity="one">أُوقفت مؤقتًا في نقطة آمنة بواسطة حارس الأوامر المتكررة: %2$s أمر %1$s واحد (%3$s من الرموز منذ آخر تقدّم)</item>
+        <item quantity="two">أُوقفت مؤقتًا في نقطة آمنة بواسطة حارس الأوامر المتكررة: %2$s أمرا %1$s (%3$s من الرموز منذ آخر تقدّم)</item>
+        <item quantity="few">أُوقفت مؤقتًا في نقطة آمنة بواسطة حارس الأوامر المتكررة: %2$s أوامر %1$s متتالية (%3$s من الرموز منذ آخر تقدّم)</item>
+        <item quantity="many">أُوقفت مؤقتًا في نقطة آمنة بواسطة حارس الأوامر المتكررة: %2$s أمرًا %1$s متتاليًا (%3$s من الرموز منذ آخر تقدّم)</item>
+        <item quantity="other">أُوقفت مؤقتًا في نقطة آمنة بواسطة حارس الأوامر المتكررة: %2$s أمر %1$s متتالٍ (%3$s من الرموز منذ آخر تقدّم)</item>
+    </plurals>
     <string name="crewStateIdle">خامل</string>
     <string name="crewStateWorking">يعمل</string>
     <string name="crewSummaryAnotherTask">مهمة أخرى</string>
@@ -1692,6 +1736,8 @@
     <string name="crewmateFailed">تعذّر إكمال دوره:</string>
     <string name="crewmateField">رسالة إلى فرد الطاقم</string>
     <string name="crewmateFirstmate">نائب القبطان</string>
+    <string name="crewmateFirstmateBranched">نائب أول آخر يدير %1$s الآن.</string>
+    <string name="crewmateFirstmateRetired">تقاعد أحد نواب القبطان: أُغلقت كل مشاريعه، لذا يعمل نائب القبطان الأول على كل شيء من جديد.</string>
     <string name="crewmateFold">طي</string>
     <string name="crewmateIdle">خامل</string>
     <string name="crewmateInterruptHint">للمقاطعة</string>
@@ -1754,6 +1800,18 @@
     <string name="crewmateWaitsForModel">لم يعد %1$s في أي مستوى في الإعدادات، ولا يستطيع أي نموذج آخر في مستوياتك تولي هذه المهمة، لذا تنتظر حتى يستطيع أحدها</string>
     <string name="crewmateWaitsForUpdate">لم يعد %2$s في أي مستوى في الإعدادات، ويحتاج %1$s إلى تحديث قبل أن تنتقل هذه المهمة إلى نموذج آخر هناك، لذا تنتظر حتى ذلك الحين</string>
     <string name="crewmateWorking">جارٍ العمل…</string>
+    <string name="devicesAbilityCardControlOff">يتوقف Infinitary المفتوح هناك عن عرض نائب القبطان. ويواصل أخذ العمل.</string>
+    <string name="devicesAbilityCardControlOffTitle">هل تمنع %1$s من التحكم في نائب القبطان؟</string>
+    <string name="devicesAbilityCardControlOn">يعرض Infinitary المفتوح هناك نائب القبطان وبطاقاته مجددًا، دون رابط جديد.</string>
+    <string name="devicesAbilityCardControlOnTitle">هل تسمح لـ %1$s بالتحكم في نائب القبطان؟</string>
+    <string name="devicesAbilityCardOffThere">افتح صفه في الإعدادات ← الأجهزة لإيقافه. لا يتغير إلا بنقرتك هناك.</string>
+    <string name="devicesAbilityCardOnlyYou">لا يُفعَّل إلا بنقرتك.</string>
+    <string name="devicesAbilityCardOpen">فتح الأجهزة</string>
+    <string name="devicesAbilityCardTurnOn">تفعيل</string>
+    <string name="devicesAbilityCardWorkOff">المهام الموجودة هناك تنتهي هناك. لا تبدأ أي مهمة جديدة هناك، وتنتقل مشاريعه إلى حاسوب نائب القبطان.</string>
+    <string name="devicesAbilityCardWorkOffTitle">هل تتوقف عن إعطاء %1$s عملًا؟</string>
+    <string name="devicesAbilityCardWorkOn">يمكن أن تبدأ مهام جديدة هناك مجددًا.</string>
+    <string name="devicesAbilityCardWorkOnTitle">هل تسمح لـ %1$s بأخذ العمل مجددًا؟</string>
     <string name="devicesAddressCardAdd">إضافته</string>
     <string name="devicesAddressCardAsk">لا يضيف حاسوبًا إلا نقرتك، لذا أسأل أولًا.</string>
     <string name="devicesAddressCardNoAccount">لا يذكر هذا العنوان أي حساب، لذا أسجّل الدخول باسم المستخدم الخاص بك على %1$s. إن كان لحسابك هناك اسم آخر، فأخبرني أولًا.</string>
@@ -1799,6 +1857,7 @@
     </plurals>
     <string name="devicesFirstMatesAdd">إضافة نائب قبطان آخر</string>
     <string name="devicesFirstMatesAnswers">يستجيب الآن</string>
+    <string name="devicesFirstMatesCannotControl">لا يمكنه التحكم فيه</string>
     <string name="devicesFirstMatesChecking">جارٍ التحقق…</string>
     <string name="devicesFirstMatesLineOwn">نائب القبطان على</string>
     <string name="devicesFirstMatesLineOwnNamed">نائب القبطان على %1$s</string>
@@ -2016,6 +2075,7 @@
     <string name="devicesSourceTooOld">إصدار Infinitary على %1$s أقدم من أن يبني شيفرة هذا الحاسوب.</string>
     <string name="devicesSourceTooOldNext">ثبّت أحدث إصدار من Infinitary هناك، ثم اختر «مطابقة» مرة أخرى.</string>
     <string name="devicesSourceWentBack">عاد %1$s إلى النسخة التي كان يشغّلها من قبل، لأن بناءه لشيفرة هذا الحاسوب لم يصل إلى هذا الحاسوب في الوقت المحدد.</string>
+    <string name="devicesTakesNoWork">لا يأخذ %1$s عملًا. فعّل يمكنه أخذ العمل له في الإعدادات ← الأجهزة.</string>
     <string name="devicesUpdateApp">تحديث التطبيق</string>
     <string name="devicesUpdateAppNamed">تحديث التطبيق على %1$s</string>
     <string name="devicesUpdateLater">التحديث لاحقًا</string>
@@ -2114,6 +2174,7 @@
     <string name="feedCareReviewed">متأنٍّ</string>
     <string name="feedCareStandard">افتراضي</string>
     <string name="feedCarriedOnBy">تُستكمل في %1$s</string>
+    <string name="feedChangedOn">\u0020تم التغيير على %1$s.</string>
     <string name="feedChecksFailed">فشلت الفحوصات</string>
     <string name="feedChecksMergedOutside">الفحوصات: دُمج خارج التطبيق</string>
     <string name="feedChecksNoPull">الفحوصات: لا يوجد طلب سحب بعد</string>
@@ -2121,10 +2182,14 @@
     <string name="feedChecksRunning">الفحوصات قيد التشغيل</string>
     <string name="feedChecksUpdated">تحديث الفحوصات</string>
     <string name="feedClaudeBypassWithheld">سياسة Claude Code توقف تجاوز الأذونات، لذا لا يستطيع فرد الطاقم هذا تشغيل الأوامر أو تعديل الملفات</string>
+    <string name="feedComputerControlOff">لم يعد بإمكان %1$s التحكم في نائب القبطان.%2$s</string>
+    <string name="feedComputerControlOn">يمكن لـ %1$s التحكم في نائب القبطان الآن.%2$s</string>
     <string name="feedComputerLeft">غادر %1$s.</string>
     <string name="feedComputerOtherFirstMate">يشغّل %2$s الآن عملًا لنائب قبطان آخر. يتوقف عمله في %3$s عند إزالته %1$s.</string>
     <string name="feedComputerOutOfReach">%2$s خارج المتناول. يُحدَّث %1$s سجل عمله في %3$s عند عودته.</string>
     <string name="feedComputerSignedIn">%2$s مسجّل الدخول إلى %1$s.</string>
+    <string name="feedComputerWorkOff">لا يأخذ %1$s عملًا جديدًا.%2$s</string>
+    <string name="feedComputerWorkOn">يمكن لـ %1$s أخذ العمل مجددًا.%2$s</string>
     <string name="feedContainerFinished">اكتملت: انتهى كل ما تحتها</string>
     <string name="feedContainerStopped">توقفت: لم يمضِ شيء مما تحتها</string>
     <string name="feedDeliveryBatched">طلب سحب مجمّع</string>
@@ -2144,9 +2209,11 @@
     <string name="feedFirstMateProblem">نائب القبطان · مشكلة: %1$s</string>
     <string name="feedFirstMateSaid">نائب القبطان: %1$s</string>
     <string name="feedFirstMateSet">نائب القبطان · %1$s</string>
+    <string name="feedFirstmateFreshConversation">بدأ نائب القبطان محادثة جديدة بالسياق الأخير.</string>
     <string name="feedFirstmateStepFiled">سُجّلت لنائب القبطان عند دمج %1$s، كما ذكرت بطاقة الدمج</string>
     <string name="feedFirstmateStepFiledWhy">سُجّلت لنائب القبطان عند دمج %1$s، كما ذكرت بطاقة الدمج: %2$s</string>
     <string name="feedHandedToFirstmate">سُلّمت إلى نائب القبطان، الذي ينفّذها بأدواته الخاصة</string>
+    <string name="feedIntervalReviewStarted">بدأ التطبيق مراجعة دورية للنسخة %1$s</string>
     <string name="feedMerged">دُمجت</string>
     <string name="feedMergesOnItsOwn">يدمج تلقائيًا</string>
     <string name="feedModelCreditsRanOut">يحتاج هذا النموذج إلى استخدام إضافي، وقد نفد - يستمر العمل عندما يتوفر الاستخدام الإضافي من جديد أو تتجدد الباقة</string>
@@ -3188,6 +3255,7 @@
     <string name="panelChangeCardSize">حجم البطاقات</string>
     <string name="panelChangeCopyStop">إيقاف الاحتفاظ بنسخة على حاسوب آخر</string>
     <string name="panelChangeCostLimit">متى تسأل المهمة قبل أن تنفق أكثر</string>
+    <string name="panelChangeCrewCap">كم رفيقًا يعمل عبر نموذج واحد</string>
     <string name="panelChangeCrewGrouping">تجميع رسوم الطاقم المتحركة حسب المشروع</string>
     <string name="panelChangeCrewModelNames">إظهار أسماء نماذج الطاقم</string>
     <string name="panelChangeCrewReasoning">مدى تفكير الطاقم</string>
@@ -3296,6 +3364,7 @@
     <string name="panelMoveNotAsked">لا ينقل مهمةً إلا نقرك أو مفتاحك أنت في هذه اللوحة. لم يُكتب شيء.</string>
     <string name="panelRailFolded">طُويت اللوحات لتوفير المساحة</string>
     <string name="panelRailMore">%1$s أخرى</string>
+    <string name="panelReadsSessions">محادثات كل مهمة، والمهمة التي ينتمي إليها كل جزء</string>
     <string name="panelReadsSettings">مظهرك وموسيقاك وبعض الإعدادات الأخرى</string>
     <string name="panelRemoveBuilding">تبني %1$s اللوحة %2$s الآن. أزِلها بعد انتهاء دور هذه المهمة.</string>
     <string name="panelRemoveBuildingCrew">يبني فرد من الطاقم %1$s الآن. أزِلها بعد انتهاء هذا الدور.</string>
@@ -4280,11 +4349,20 @@
     <string name="phoneWorkspaceTabs">علامات التبويب</string>
     <string name="placeAs">باسم %1$s</string>
     <string name="placeHere">هنا</string>
+    <plurals name="placeModelFullWait">
+        <item quantity="zero">في الانتظار: %2$s لا يشغّل أي دور للرفاق الآن، وهو الحد الأقصى لهذا النموذج، ولا يُوقف دور جارٍ أبدًا لإخلاء مكان. يبقى العمل الحالي حيث بدأ.</item>
+        <item quantity="one">في الانتظار: %2$s يشغّل بالفعل دورًا واحدًا للرفاق، وهو الحد الأقصى لهذا النموذج، ولا يُوقف دور جارٍ أبدًا لإخلاء مكان. يبقى العمل الحالي حيث بدأ.</item>
+        <item quantity="two">في الانتظار: %2$s يشغّل بالفعل دورين للرفاق، وهو الحد الأقصى لهذا النموذج، ولا يُوقف دور جارٍ أبدًا لإخلاء مكان. يبقى العمل الحالي حيث بدأ.</item>
+        <item quantity="few">في الانتظار: %2$s يشغّل بالفعل %1$s أدوار للرفاق، وهو الحد الأقصى لهذا النموذج، ولا يُوقف دور جارٍ أبدًا لإخلاء مكان. يبقى العمل الحالي حيث بدأ.</item>
+        <item quantity="many">في الانتظار: %2$s يشغّل بالفعل %1$s دورًا للرفاق، وهو الحد الأقصى لهذا النموذج، ولا يُوقف دور جارٍ أبدًا لإخلاء مكان. يبقى العمل الحالي حيث بدأ.</item>
+        <item quantity="other">في الانتظار: %2$s يشغّل بالفعل %1$s دور للرفاق، وهو الحد الأقصى لهذا النموذج، ولا يُوقف دور جارٍ أبدًا لإخلاء مكان. يبقى العمل الحالي حيث بدأ.</item>
+    </plurals>
     <string name="placeOn">على %1$s</string>
     <string name="placeOnOther">على الحاسوب الآخر</string>
     <string name="placeOther">الحاسوب الآخر</string>
     <string name="placePremiumModelWait">في الانتظار: %1$s، النموذج المسمّى لهذه المهمة، صار الآن في مستوى ممتاز، ولم يُطلب ممتاز. يبقى العمل الحالي حيث بدأ.</string>
     <string name="placeRunningAs">التشغيل باسم %1$s</string>
+    <string name="placeSourceHomeWait">في الانتظار: يعود عمل %2$s من %1$s. تبدأ من تلقاء نفسها بعد حفظ ذلك العمل.</string>
     <string name="placeTaskWait">«%1$s»: %2$s</string>
     <string name="placeThisComputer">هذا الحاسوب</string>
     <string name="placeUseOnNoneHere">لا يوجد حساب على هذا الكمبيوتر مسموح له بتشغيل عمل هذا المشروع. أضف المشروع إلى «الاستخدام في» لحساب من الإعدادات ← الذكاء.</string>
@@ -4577,6 +4655,27 @@
     <string name="recordGoCaptain">أعطاه ضغطك على بدء الإذن بالبدء</string>
     <string name="recordGoFirstmate">أعطاه نائب القبطان الإذن بالبدء</string>
     <string name="recordGoQueued">وضعته في قائمة الانتظار، وهذا يمنحه الإذن بالبدء عند انتهاء ما ينتظره</string>
+    <plurals name="recordHandoffCard">
+        <item quantity="zero">وجدت جولة المراجعة %3$s على النسخة %2$s: %1$s سؤال لك؛ أرسلها التطبيق إلى المراجِع ليطرحها عليك في بطاقة.</item>
+        <item quantity="one">وجدت جولة المراجعة %3$s على النسخة %2$s: %1$s سؤال لك؛ أرسله التطبيق إلى المراجِع ليطرحه عليك في بطاقة.</item>
+        <item quantity="two">وجدت جولة المراجعة %3$s على النسخة %2$s: %1$s سؤالين لك؛ أرسلهما التطبيق إلى المراجِع ليطرحهما عليك في بطاقة.</item>
+        <item quantity="few">وجدت جولة المراجعة %3$s على النسخة %2$s: %1$s أسئلة لك؛ أرسلها التطبيق إلى المراجِع ليطرحها عليك في بطاقة.</item>
+        <item quantity="many">وجدت جولة المراجعة %3$s على النسخة %2$s: %1$s سؤالًا لك؛ أرسلها التطبيق إلى المراجِع ليطرحها عليك في بطاقة.</item>
+        <item quantity="other">وجدت جولة المراجعة %3$s على النسخة %2$s: %1$s سؤال لك؛ أرسلها التطبيق إلى المراجِع ليطرحها عليك في بطاقة.</item>
+    </plurals>
+    <string name="recordHandoffDecided">أرسل التطبيق إلى فرد الطاقم الاختيار الذي تم على بطاقة المراجِع بعد انتهاء المراجعة.</string>
+    <string name="recordHandoffDecision">أرسل التطبيق إلى فرد الطاقم الاختيار الذي تم على بطاقة المراجِع.</string>
+    <plurals name="recordHandoffFix">
+        <item quantity="zero">وجدت جولة المراجعة %3$s على النسخة %2$s: %1$s نقطة للتصحيح؛ أرسلها التطبيق إلى فرد الطاقم.</item>
+        <item quantity="one">وجدت جولة المراجعة %3$s على النسخة %2$s: %1$s نقطة للتصحيح؛ أرسلها التطبيق إلى فرد الطاقم.</item>
+        <item quantity="two">وجدت جولة المراجعة %3$s على النسخة %2$s: %1$s نقطتين للتصحيح؛ أرسلهما التطبيق إلى فرد الطاقم.</item>
+        <item quantity="few">وجدت جولة المراجعة %3$s على النسخة %2$s: %1$s نقاط للتصحيح؛ أرسلها التطبيق إلى فرد الطاقم.</item>
+        <item quantity="many">وجدت جولة المراجعة %3$s على النسخة %2$s: %1$s نقطة للتصحيح؛ أرسلها التطبيق إلى فرد الطاقم.</item>
+        <item quantity="other">وجدت جولة المراجعة %3$s على النسخة %2$s: %1$s نقطة للتصحيح؛ أرسلها التطبيق إلى فرد الطاقم.</item>
+    </plurals>
+    <string name="recordHandoffProof">اجتازت الشيفرة جولة المراجعة %2$s على النسخة %1$s؛ طلب التطبيق من فرد الطاقم التحقق المباشر.</string>
+    <string name="recordHandoffReread">أعاد التطبيق النسخة %2$s من %1$s إلى المراجِع لجولة المراجعة %3$s.</string>
+    <string name="recordHandoffShip">اجتاز التغيير جولة المراجعة %2$s على النسخة %1$s؛ طلب التطبيق من فرد الطاقم تسليم التغيير.</string>
     <string name="recordHelperAskFirstMate">اطلب من نائب القبطان تغيير هذه الإعدادات لهذه المهمة.</string>
     <string name="recordHelperClosed">هذه المهمة مغلقة. تبقى سياساتها محفوظة كسجل.</string>
     <string name="recordHelperLocalCare">يستخدم الدمج المحلي العناية «افتراضي»؛ وتبقى العناية «متأنٍّ» مطلوبة لطلبات السحب.</string>
@@ -4751,6 +4850,7 @@
     <string name="refuseDevicesOn">الأجهزة على %1$s</string>
     <string name="refuseEachNewCardWasAlreadyShown">سبق عرض كل بطاقة جديدة</string>
     <string name="refuseEveryProjectIsShown">كل المشاريع معروضة</string>
+    <string name="refuseFirstMateCannotControl">لا يمكن لهذا الكمبيوتر التحكم فيه</string>
     <string name="refuseFirstMateShownNow">إنه معروض الآن</string>
     <string name="refuseInfinitaryCouldNotConfirmHowThisCopy">تعذّر على Infinitary التأكد من طريقة تثبيت هذه النسخة</string>
     <string name="refuseNoCardIsShown">لا توجد بطاقة معروضة</string>
@@ -4873,7 +4973,7 @@
     <string name="secretsApprovalAlways">هذا التشغيل نفسه، من أي مهمة، حتى تزيله من الإعدادات</string>
     <string name="secretsApprovalAlwaysOn">هذا التشغيل نفسه على %1$s، من أي مهمة، حتى تزيله من الإعدادات</string>
     <string name="secretsApprovalAskedApp">طلبه Infinitary نفسه، لا مهمة.</string>
-    <string name="secretsApprovalCannotConfirm">لا يستطيع هذا الحاسوب التأكد من أنك أنت، لذا لا يعرض السماح، ولا يوجد هاتف أو Mac يوافق على استخدام الأسرار. على Linux، تثبّت حزمة ‎.deb أو ‎.rpm هذا التأكيد، ولا تستطيع AppImage ذلك.</string>
+    <string name="secretsApprovalCannotConfirm">لا يستطيع هذا الحاسوب التأكد من أنك أنت، لذا لا يعرض السماح، ولا يوجد هاتف أو Mac أو حاسوب Windows يوافق على استخدام الأسرار. على Linux، تثبّت حزمة ‎.deb أو ‎.rpm هذا التأكيد، ولا تستطيع AppImage ذلك.</string>
     <string name="secretsApprovalChanged">تغيّر شيء سيستخدمه هذا الطلب، لذلك لم يُشغَّل أي شيء. يمكن لفرد الطاقم أن يطلب مرة أخرى.</string>
     <string name="secretsApprovalChecked">كل ما جرى فحصه</string>
     <string name="secretsApprovalComputer">على الحاسوب</string>
@@ -4928,7 +5028,9 @@
     <string name="secretsApprovalSecrets">الأسرار</string>
     <string name="secretsApprovalSends">يرسل إلى</string>
     <string name="secretsApprovalTaskMany">%1$s مع هذه الأسرار، مهما كان البرنامج النصي</string>
+    <string name="secretsApprovalTaskManyOn">%2$s على %1$s مع هذه الأسرار، مهما كان البرنامج النصي</string>
     <string name="secretsApprovalTaskOne">%1$s مع هذا السر، مهما كان البرنامج النصي</string>
+    <string name="secretsApprovalTaskOneOn">%2$s على %1$s مع هذا السر، مهما كان البرنامج النصي</string>
     <string name="secretsApprovalTitleApp">هل تعطي %1$s إلى Infinitary؟</string>
     <string name="secretsApprovalTitleProgram">هل تعطي %2$s إلى %1$s؟</string>
     <string name="secretsApprovalTitleProgramOne">هل تعطي %1$s إلى %2$s؟</string>
@@ -4998,7 +5100,7 @@
     <string name="secretsAskTitleTwo">هل تضيف %1$s و%2$s إلى الأسرار؟</string>
     <string name="secretsAskUnavailable">تعذّر على الأسرار حفظ هذا الآن. لم يُحفظ شيء؛ جرّب «حفظ» مرة أخرى.</string>
     <string name="secretsAskUnlock">فتح القفل</string>
-    <string name="secretsBringApproveHere">هذا الجلب يعطي برنامجه مفتاحًا محفوظًا، لذا يحتاج إلى موافقتك من هاتف أو جهاز Mac مُعَدّ للموافقة على استخدام الأسرار، أو من حاسوب نائب القبطان. لم يُشغَّل شيء.</string>
+    <string name="secretsBringApproveHere">هذا الجلب يعطي برنامجه مفتاحًا محفوظًا، لذا يحتاج إلى موافقتك من هاتف أو جهاز Mac أو حاسوب Windows مُعَدّ للموافقة على استخدام الأسرار، أو من حاسوب نائب القبطان. لم يُشغَّل شيء.</string>
     <string name="secretsBringCannotEmpty">فارغ في المصدر، لذا لا يمكن الاحتفاظ به.</string>
     <string name="secretsBringCannotNotText">ليس نصًا، لذا لا يمكن الاحتفاظ به.</string>
     <string name="secretsBringCannotTooLarge">أكبر من 1 ميغابايت، لذا لا يمكن الاحتفاظ به.</string>
@@ -5006,6 +5108,7 @@
     <string name="secretsBringPicks">حدِّد كل سر تريد جلبه</string>
     <string name="secretsBringReplaces">موجود بالفعل في الأسرار، النسخة %1$s. حدِّده لاستبداله.</string>
     <string name="secretsDeny">ليس الآن</string>
+    <string name="secretsDevicesNeedsWindowsHello">يحتاج %1$s إلى Windows Hello قبل أن يستطيع الموافقة. على %1$s، اضبط رقم PIN أو بصمة أو الوجه من إعدادات Windows، الحسابات، خيارات تسجيل الدخول.</string>
     <string name="secretsHistoryExportTitle">تصدير سجل الأسرار</string>
     <string name="secretsKeyOpenTitle">اختيار مفتاح الاسترداد المنفصل الخاص به</string>
     <string name="secretsKeySaveMessage">احفظ هذا المفتاح بعيدًا عن الأرشيف. يستطيع أي شخص يملكهما معًا قراءة الأسرار المحفوظة. لا يمكن إعادة تعيين المفتاح.</string>
@@ -5017,6 +5120,11 @@
     <string name="secretsMoveWaitingBody">وصلت أسرارك مع نائب القبطان مختومة بحيث لا يفتحها إلا هذا الحاسوب. كانت سلسلة مفاتيحه مقفلة أو مشغولة، لذا لم تُفتح بعد. افتحها على هذا الحاسوب، ثم اضغط «إعادة المحاولة».</string>
     <string name="secretsMoveWaitingRetry">إعادة المحاولة</string>
     <string name="secretsMoveWaitingTitle">أسرارك تنتظر سلسلة مفاتيح هذا الحاسوب</string>
+    <string name="secretsPcCode">يعرض هذا الحاسوب الرمز %1$s.</string>
+    <string name="secretsPcNoHello">لا يستطيع هذا الحاسوب الموافقة على استخدام الأسرار حتى يُضبط Windows Hello عليه. اضبط رقم PIN أو بصمة أو الوجه من إعدادات Windows، الحسابات، خيارات تسجيل الدخول، أو اسمح بهذا الاستخدام على %1$s.</string>
+    <string name="secretsPcNotConfirmed">لم يُسمح بشيء. لم يؤكد Windows Hello أنك أنت.</string>
+    <string name="secretsPcNotSetUp">لا يوافق هذا الحاسوب على استخدام الأسرار. لإعداده، شغّل يوافق على استخدام الأسرار في صفّه ضمن الإعدادات، الأجهزة، ثم أكّد ذلك على %1$s.</string>
+    <string name="secretsPcSaveOnHome">احفظ قرارًا على %1$s. يستطيع هذا الحاسوب السماح باستخدام واحد في كل مرة.</string>
     <string name="secretsWindowAdded">أضاف %1$s ‏%2$s إلى الأسرار.</string>
     <string name="secretsWindowCancelled">ألغى %1$s الطلب المنتظر لـ %2$s.</string>
     <string name="secretsWindowEnded">أنهى %1$s الوصول إلى %2$s.</string>
@@ -5301,6 +5409,33 @@
     <string name="settingsAutomationZoneNote">تعمل في هذا الوقت حسب المنطقة الزمنية التي تختارها، أينما كان هذا الحاسوب. تعمل الأتمتة فقط ما دام Infinitary مفتوحًا والحاسوب مستيقظًا؛ وأي تشغيل يفوت في أثناء ذلك يُنفَّذ مرة واحدة عند عودته.</string>
     <string name="settingsAutomationZoneNoteThere">تعمل في هذا الوقت حسب المنطقة الزمنية التي تختارها. تعمل الأتمتة على %1$s، فقط ما دام Infinitary مفتوحًا هناك والحاسوب مستيقظًا؛ وأي تشغيل يفوت في أثناء ذلك يُنفَّذ مرة واحدة عند عودته.</string>
     <string name="settingsAutomationZoneThisComputer">%1$s · هذا الحاسوب</string>
+    <string name="settingsBudgetAllFree">كل نماذج هذا الاتصال «مجاني»، فلا شيء تحسبه الميزانية.</string>
+    <string name="settingsBudgetAmount">بالدولار الأمريكي</string>
+    <string name="settingsBudgetAmountWrong">اكتب مبلغًا بالدولار الأمريكي، مثل 25 أو 12.50.</string>
+    <string name="settingsBudgetAtLeast">%1$s على الأقل</string>
+    <string name="settingsBudgetCancel">إلغاء</string>
+    <string name="settingsBudgetDay">يوم</string>
+    <string name="settingsBudgetHint">تُحسب من التكلفة التقديرية لكل رد على كل حاسوب، بدءًا من منتصف الليل أو يوم الاثنين أو اليوم الأول من الشهر، بتوقيت هذا الحاسوب.</string>
+    <string name="settingsBudgetIntro">لا يقرأ Infinitary أي رصيد لهذا الحساب. تتيح الميزانية للطاقم أن يوزّع عمله على مبلغ تختاره، كما يفعل مع الاشتراك، وتوقف الحساب مؤقتًا حين تنفد الميزانية.</string>
+    <string name="settingsBudgetLine">الميزانية: %1$s</string>
+    <string name="settingsBudgetMenu">ميزانية الإنفاق</string>
+    <string name="settingsBudgetMenuDetail">توزيع عمل الطاقم على مبلغ تحدده</string>
+    <string name="settingsBudgetMonth">شهر</string>
+    <string name="settingsBudgetNeedsPrices">أضف أولًا سعرًا أو «مجاني» لكل نموذج: %1$s</string>
+    <string name="settingsBudgetNoReading">الميزانية %1$s: لا يوجد رد مسعّر بعد، لذا لا تُحتسب عند اختيار النموذج</string>
+    <string name="settingsBudgetPartial">بعض الردود بلا سعر أو بلا عدد رموز</string>
+    <string name="settingsBudgetPerDay">%1$s في اليوم</string>
+    <string name="settingsBudgetPerMonth">%1$s في الشهر</string>
+    <string name="settingsBudgetPerWeek">%1$s في الأسبوع</string>
+    <string name="settingsBudgetPeriod">كل</string>
+    <string name="settingsBudgetRemove">إزالة الميزانية</string>
+    <string name="settingsBudgetSave">حفظ الميزانية</string>
+    <string name="settingsBudgetSpentDay">%2$s من %1$s اليوم</string>
+    <string name="settingsBudgetSpentMonth">%2$s من %1$s هذا الشهر</string>
+    <string name="settingsBudgetSpentWeek">%2$s من %1$s هذا الأسبوع</string>
+    <string name="settingsBudgetTitle">ميزانية الإنفاق لحساب %1$s</string>
+    <string name="settingsBudgetWeek">أسبوع</string>
+    <string name="settingsBudgetWindow">الميزانية</string>
     <string name="settingsCommandStartAtLogin">ابدأ نائب القبطان والطاقم عند تسجيل الدخول.</string>
     <string name="settingsCommandStop">إيقاف</string>
     <string name="settingsCommandStopConfirm">تأكيد الإيقاف</string>
@@ -5318,6 +5453,18 @@
     <string name="settingsControllingLeaveRunsWork">مغادرة %1$s؟ يتوقف هذا الحاسوب عن التحكم فيه وعن تشغيل عمله.</string>
     <string name="settingsControllingLeaving">جارٍ المغادرة...</string>
     <string name="settingsControllingNewLink">للتحكم فيه مجددًا، أنشئ رابطًا جديدًا هناك.</string>
+    <string name="settingsControllingReachFailed">تعذّرت تجربة هذا العنوان. يُرجى المحاولة مرة أخرى.</string>
+    <string name="settingsControllingReachHint">يُتصل بالمضيف وحده على المنفذ %2$s. يحتفظ هذا الحاسوب بالعنوان فقط إذا أجاب %1$s هناك بمفتاحه الخاص.</string>
+    <string name="settingsControllingReachLabel">عنوان %1$s</string>
+    <string name="settingsControllingReachNoAnswer">لم يُجب شيء على %1$s. لم يُحتفظ بشيء.</string>
+    <string name="settingsControllingReachNoRoute">يصل هذا الحاسوب إلى %1$s عبر SSH الخاص به فقط، لذا لا يفيد عنوان آخر.</string>
+    <string name="settingsControllingReachNotAddress">هذا ليس عنوانًا. اكتب مضيفًا، مثل 192.168.1.20، أو المضيف:المنفذ.</string>
+    <string name="settingsControllingReachOpen">الوصول إلى %1$s على عنوان آخر</string>
+    <string name="settingsControllingReachOtherKey">أجاب حاسوب آخر على %1$s، وليس %2$s. لم يُحتفظ بشيء.</string>
+    <string name="settingsControllingReachPlaceholder">المضيف أو المضيف:المنفذ</string>
+    <string name="settingsControllingReachReached">أجاب %2$s على %1$s بمفتاحه الخاص. يصل إليه هذا الحاسوب هناك الآن.</string>
+    <string name="settingsControllingReachTry">جرّبه</string>
+    <string name="settingsControllingReachTrying">جارٍ التجربة...</string>
     <string name="settingsControllingSay">ما تفعله هنا يحدث على %1$s. تبقى أسراره وصوته هناك.</string>
     <string name="settingsControllingStay">البقاء</string>
     <string name="settingsControllingWorkGoes">يذهب عمله غير المدموج إلى %1$s أولًا.</string>
@@ -5403,6 +5550,23 @@
     <string name="settingsDecisionsUsesNeedsApproval">تفعيله يطلب موافقتك على %1$s مرة واحدة.</string>
     <string name="settingsDecisionsUsesTurnOn">تفعيل</string>
     <string name="settingsDecisionsUsesTurnOnNamed">تفعيل %1$s</string>
+    <string name="settingsDevicesAbilities">ما يمكنه فعله</string>
+    <string name="settingsDevicesAbilityControl">يمكنه التحكم في نائب القبطان</string>
+    <string name="settingsDevicesAbilityControlLine">يعرض Infinitary المفتوح هناك نائب القبطان وبطاقاته.</string>
+    <string name="settingsDevicesAbilityControlNamed">يمكن لـ %1$s التحكم في نائب القبطان</string>
+    <string name="settingsDevicesAbilityFixedAnotherUser">Infinitary المفتوح باسم %1$s خاص بـ %1$s.</string>
+    <string name="settingsDevicesAbilityFixedJoinedBefore">انضم قبل أن تتمكن الحواسيب من فعل الأمرين. أضفه مجددًا لتغيير ذلك.</string>
+    <string name="settingsDevicesAbilityFixedOwnFirstMate">يشغّل نائب قبطان خاصًا به أو يأخذ العمل لنائب قبطان آخر، لذا يتحكم في هذا فقط.</string>
+    <string name="settingsDevicesAbilityFixedPhone">الهاتف يتحكم فقط.</string>
+    <string name="settingsDevicesAbilityFixedRunnerWork">الحاسوب الذي يشغّل نائب القبطان يأخذ العمل دائمًا.</string>
+    <string name="settingsDevicesAbilityFixedRunsFirstMate">يشغّل نائب القبطان، لذا يتحكم فيه دائمًا.</string>
+    <string name="settingsDevicesAbilityFixedSameComputer">إنه Infinitary ثانٍ على حاسوب نائب القبطان، الذي يأخذ العمل أصلًا.</string>
+    <string name="settingsDevicesAbilityKeepOn">إبقاؤه مفعّلًا</string>
+    <string name="settingsDevicesAbilityTurnOff">إيقاف</string>
+    <string name="settingsDevicesAbilityUnreadable">لا يمكن قراءة ما يُسمح لكل حاسوب بفعله الآن، لذا لم يتغير شيء.</string>
+    <string name="settingsDevicesAbilityWork">يمكنه أخذ العمل</string>
+    <string name="settingsDevicesAbilityWorkLine">يمكن أن تبدأ مهام جديدة هناك.</string>
+    <string name="settingsDevicesAbilityWorkNamed">يمكن لـ %1$s أخذ العمل</string>
     <string name="settingsDevicesAdd">إضافة</string>
     <string name="settingsDevicesAddByAddress">إضافته بعنوانه</string>
     <string name="settingsDevicesAddByAddressNamed">إضافة %1$s بعنوانه</string>
@@ -5417,6 +5581,11 @@
     <string name="settingsDevicesAddPhone">هاتف</string>
     <string name="settingsDevicesAddUser">التشغيل باسم مستخدم آخر</string>
     <string name="settingsDevicesAddWays">أضِفه برابط أو بأمر.</string>
+    <string name="settingsDevicesAddedBy">أضافه %1$s %2$s</string>
+    <string name="settingsDevicesAddedLabel">عناوين أعطتها أجهزتك</string>
+    <string name="settingsDevicesAddedRemoveFailed">تعذّرت إزالة هذا العنوان. يُرجى المحاولة مرة أخرى.</string>
+    <string name="settingsDevicesAddedRemoveNamed">إزالة %1$s</string>
+    <string name="settingsDevicesAddedSay">تجرّب أجهزتك هذه بعد عناوين %1$s، الذي لا يستمع عليها: كل عنوان يصل إليه عبر شيء في المنتصف، مثل منفذ مُعاد توجيهه.</string>
     <string name="settingsDevicesAddingDetail">حاسوب · %1$s</string>
     <string name="settingsDevicesAddressAddSay">العنوان الذي تستخدمه معه عبر SSH. %1$s</string>
     <string name="settingsDevicesAddressAddSayAs">العنوان الذي تستخدمه معه عبر SSH، باسم %2$s. %1$s</string>
@@ -5466,7 +5635,11 @@
     <string name="settingsDevicesChangeAddressNamed">تغيير عنوان %1$s</string>
     <string name="settingsDevicesCheckingRow">جارٍ التحقق من %1$s…</string>
     <string name="settingsDevicesConfirmThis">هذا هو الحاسوب</string>
+    <string name="settingsDevicesControlOffAsk">إيقاف تحكم %1$s في نائب القبطان؟ يتوقف Infinitary المفتوح هناك عن عرضه فورًا. يظل يأخذ العمل.</string>
+    <string name="settingsDevicesControlOffHere">أنت تستخدمه الآن.</string>
+    <string name="settingsDevicesControlOffSecrets">ويتوقف أيضًا عن الموافقة على استخدامات الأسرار.</string>
     <string name="settingsDevicesControllingNow">يتحكم في نائب القبطان الآن</string>
+    <string name="settingsDevicesControlsOnly">يتحكم فقط</string>
     <string name="settingsDevicesCopied">نُسخ</string>
     <string name="settingsDevicesCopyCommandFailed">تعذّر نسخ الأمر. حدّده وانسخه بنفسك.</string>
     <string name="settingsDevicesCopyLinkFailed">تعذّر نسخ الرابط. حدّده وانسخه بنفسك.</string>
@@ -5489,6 +5662,7 @@
     <string name="settingsDevicesKeepFailed">تعذّر الإبقاء على هذا الجهاز.</string>
     <string name="settingsDevicesKeepIt">الإبقاء عليه</string>
     <string name="settingsDevicesLabel">أجهزتك</string>
+    <string name="settingsDevicesLastAbilityAsk">لن يبقى لـ %1$s ما يفعله. إزالته؟</string>
     <string name="settingsDevicesLeaveAndAdd">المغادرة والإضافة</string>
     <string name="settingsDevicesListMode">القائمة</string>
     <string name="settingsDevicesLivesHere">يقيم نائب القبطان هنا</string>
@@ -5719,6 +5893,7 @@
     <string name="settingsDevicesTailscaleTitle">Tailscale</string>
     <string name="settingsDevicesTailscaleUnavailable">Tailscale المدمج غير متاح في هذا الإصدار.</string>
     <string name="settingsDevicesTakeoverAddress">آخر عناوين أُبلغ عنها لتولي العمل</string>
+    <string name="settingsDevicesTakesWorkOnly">يأخذ العمل فقط</string>
     <plurals name="settingsDevicesTasks">
         <item quantity="zero">%1$s مهمة</item>
         <item quantity="one">%1$s مهمة</item>
@@ -5775,6 +5950,8 @@
     <string name="settingsDevicesWorkNewerWork">لا يمكن أن يبدأ عمله: حفظ إصدار أحدث من Infinitary عمله على %1$s. ثبّت هناك ذلك الإصدار الأحدث من Infinitary.</string>
     <string name="settingsDevicesWorkNoBackground">لا يمكن أن يبدأ عمله: لا توجد لدى %1$s طريقة لتشغيل Infinitary في الخلفية.</string>
     <string name="settingsDevicesWorkNotReached">عمله يعمل على %1$s، لكنه لم يصل إلى هذا الحاسوب.</string>
+    <string name="settingsDevicesWorkOffAsk">التوقف عن إعطاء %1$s عملًا؟ المهام الموجودة هناك تنتهي هناك. لا تبدأ أي مهمة جديدة هناك.</string>
+    <string name="settingsDevicesWorkOffProjects">تبدأ المهام الجديدة لـ %2$s على %1$s بدلًا من ذلك.</string>
     <string name="settingsDevicesWorkOtherEntry">لا يمكن أن يبدأ عمله: يشغّل %1$s هذا العمل بالفعل كحاسوب آخر في هذه القائمة. أزل ذلك الحاسوب، ثم اضغط إصلاح.</string>
     <string name="settingsDevicesWorkOtherHome">لا يمكن أن يبدأ عمله: يشغّل %1$s بالفعل عمل نائب قبطان آخر.</string>
     <string name="settingsDevicesWorkRemovalUnfinished">لا يمكن أن يبدأ عمله بعد: لم تنتهِ إزالة سابقة على %1$s.</string>
@@ -6014,6 +6191,7 @@
     <string name="settingsKeyboardClashMovesNoKey">%1$s. الحفظ ينقله إلى هنا، ولن يبقى لـ «%2$s» أي مفتاح.</string>
     <string name="settingsKeyboardFree">لا يستخدمه أي أمر آخر.</string>
     <string name="settingsKeyboardHeading">لوحة المفاتيح</string>
+    <string name="settingsKeyboardJobSwitchesWorkspaces">يبدّل مساحات العمل</string>
     <string name="settingsKeyboardNoKey">بلا مفتاح</string>
     <string name="settingsKeyboardNoMatch">لا يطابق أي أمر</string>
     <string name="settingsKeyboardNotTyping">في غير أثناء الكتابة</string>
@@ -6130,6 +6308,11 @@
     <string name="settingsLocalSeatSaveFailed">تعذّر حفظ إعداد النموذج المحلي. أعِد المحاولة.</string>
     <string name="settingsMenuPaused">متوقف مؤقتًا</string>
     <string name="settingsModelsAutomaticChoice">يختار Infinitary نموذجًا لكل مهمة. حدّد نموذجًا للمهمة أو ثبّت نماذج لتجربتها أولاً.</string>
+    <string name="settingsModelsCapField">الرفاق في وقت واحد مع %1$s</string>
+    <string name="settingsModelsCapLabel">الرفاق في وقت واحد</string>
+    <string name="settingsModelsCapNote">كم رفيقًا يمكنه العمل عبر هذا النموذج في وقت واحد. العمل الذي لا يستطيع أخذه ينتظر ويقول ذلك، ويبدأ فور انتهاء رفيق. لا يُوقف أي عمل جارٍ.</string>
+    <string name="settingsModelsCapSaveFailed">تعذّر حفظ عدد الرفاق الذين يعملون عبر هذا النموذج. أعِد المحاولة.</string>
+    <string name="settingsModelsCapUncapped">بلا حد</string>
     <string name="settingsModelsDormantPins">لم تكن هذه النماذج المثبّتة مفعّلة قبل التحديث. لن يجرّبها Infinitary حتى تستعيدها. ليختار Infinitary حاسوب المشروع مجددًا، اختر «تلقائي» في المشاريع ← التشغيل على.</string>
     <string name="settingsModelsHeading">النماذج</string>
     <string name="settingsModelsNotInUse">غير مستخدم</string>
@@ -6203,6 +6386,24 @@
     <string name="settingsPhoneStoppedThere">%2$s اختر تكاملها مجددًا في الإعدادات ← الأتمتة على %1$s.</string>
     <string name="settingsPhoneTodayPartial">اليوم غير مكتمل</string>
     <string name="settingsPhoneUsageThere">المهام الأخيرة وتفاصيل كل نموذج موجودة في الإعدادات ← الاستخدام على %1$s.</string>
+    <string name="settingsPolicyAllowed">تسمح بها مؤسستك.</string>
+    <string name="settingsPolicyBrowser">متصفحات المهام</string>
+    <string name="settingsPolicyBrowserOff">متوقفة. لا يفتح الطاقم أي صفحة ويب في متصفح خاص به.</string>
+    <string name="settingsPolicyFrom">من %1$s</string>
+    <string name="settingsPolicyHeading">مضبوط من مؤسستك</string>
+    <string name="settingsPolicyIntro">تدير مؤسستك هذه الإعدادات على هذا الحاسوب، ولا يمكن تغييرها هنا.</string>
+    <string name="settingsPolicyOff">متوقف</string>
+    <string name="settingsPolicyOn">مسموح</string>
+    <string name="settingsPolicyRemote">الاتصالات من الأجهزة الأخرى</string>
+    <string name="settingsPolicyRemoteOff">متوقفة. لا يصل إلى نائب القبطان إلا نافذة هذا الحاسوب وسطر أوامره.</string>
+    <string name="settingsPolicySourceProfile">ملف تعريف التهيئة</string>
+    <string name="settingsPolicySourceProfileUser">ملف تعريف التهيئة لحسابك</string>
+    <string name="settingsPolicySourceWindowsMachine">سياسة Windows لهذا الحاسوب</string>
+    <string name="settingsPolicySourceWindowsUser">سياسة Windows لحسابك</string>
+    <string name="settingsPolicyUnknown">إعدادات لا يطبّقها هذا الإصدار</string>
+    <string name="settingsPolicyUnknownDescription">%1$s. لا يغيّر هذا الإصدار من Infinitary شيئًا بسببها.</string>
+    <string name="settingsPolicyUnreadable">سياسة تعذّرت قراءتها</string>
+    <string name="settingsPolicyUnreadableDescription">تعذّر على Infinitary قراءتها، لذا تبقى متصفحات المهام والاتصالات من الأجهزة الأخرى متوقفة حتى يتمكن من قراءتها.</string>
     <string name="settingsPrivateSitesEmpty">لا شيء مدرج. حين يحتاج فرد من الطاقم إلى موقع، يسألك نائب القبطان أولًا.</string>
     <string name="settingsPrivateSitesLead">مواقع على شبكة مكتبك أو منزلك أو شبكتك الافتراضية الخاصة يجوز لمتصفحات المهام فتحها. تنطبق القائمة على كل حواسيبك.</string>
     <string name="settingsPrivateSitesOpen">موقع</string>
@@ -6613,7 +6814,9 @@
     <string name="settingsSecretsAdd">إضافة سر</string>
     <string name="settingsSecretsAddedWithProgram">أُضيف مع البرنامج</string>
     <string name="settingsSecretsAllowedForItsTask">مسموح لمهمته</string>
+    <string name="settingsSecretsAllowedForItsTaskOn">مسموح لمهمته على %1$s</string>
     <string name="settingsSecretsAllowedForTaskRow">يمكن لـ %1$s استخدامه في «%2$s»</string>
+    <string name="settingsSecretsAllowedForTaskRowOn">يمكن لـ %2$s على %1$s استخدامه في «%3$s»</string>
     <string name="settingsSecretsBackupNote">احفظ نسخة مشفّرة ومفتاح استرداد منفصلًا. أبقهما منفصلين: يستطيع أي شخص يملكهما معًا قراءة القيم المحفوظة. لا يمكن إعادة تعيين المفتاح.</string>
     <string name="settingsSecretsBroughtFrom">جُلب من %1$s</string>
     <string name="settingsSecretsCancel">إلغاء</string>
@@ -6978,7 +7181,7 @@
     <string name="settingsSubscriptionsUseOnSelected">مشاريع مختارة</string>
     <string name="settingsSubscriptionsUseOnTagTitle">يُستخدم فقط في %1$s</string>
     <string name="settingsSummaryPointAutomatic">تلقائي</string>
-    <string name="settingsSummaryPointDescriptionAutomatic">يلخّص نائب القبطان والطاقم المحادثة عند %1$s من الرموز، أو قبل ذلك حين يرفع النموذج سعره بعد نقطة أدنى.</string>
+    <string name="settingsSummaryPointDescriptionAutomatic">يلخّص نائب القبطان المحادثة عند %1$s من الرموز والطاقم عند %2$s من الرموز، أو قبل ذلك حين يرفع النموذج سعره بعد نقطة أدنى.</string>
     <string name="settingsSummaryPointDescriptionModelLimit">يلخّص نائب القبطان والطاقم المحادثة فقط قرب حدّ كل نموذج، وقد يبلغ مليون رمز.</string>
     <string name="settingsSummaryPointDescriptionTokens">يلخّص نائب القبطان والطاقم المحادثة عند %1$s من الرموز، أو عند حدّ النموذج نفسه إن كان أصغر.</string>
     <string name="settingsSummaryPointDescriptionUnread">يلخّص نائب القبطان والطاقم المحادثات الطويلة لتقلّ كلفتها وتتسع في النموذج.</string>
@@ -7224,9 +7427,9 @@
     <string name="settingsUsageRecentTokensLegend">لا يشمل الإدخال الرموز المخزّنة مؤقتًا. يحسب المجموع كل فئة مرة واحدة.</string>
     <string name="settingsUsageRecentUsdLegend">تعتمد تقديرات الفئات على الأسعار المسجّلة فقط. قد تختلف تغطيتها عن المجموع.</string>
     <string name="settingsUsageRecordsOf">%1$s من أصل %2$s سجل</string>
-    <string name="settingsUsageReportingRefused">لا يصل عمل Claude على حاسوب نائب القبطان إلى %1$s، وهو ما تحدده إعدادات Claude Code عليه. لا يزال %1$s يرفض التقارير. راجع إعدادات التقارير الخاصة بـ Claude Code التي أعطتك إياها شركتك.</string>
-    <string name="settingsUsageReportingSecure">لا يصل عمل Claude على حاسوب نائب القبطان إلى %1$s، وهو ما تحدده إعدادات Claude Code عليه. لا يزال يتعذر على التطبيق إنشاء اتصال آمن بـ %1$s. راجع إعدادات التقارير الخاصة بـ Claude Code التي أعطتك إياها شركتك.</string>
-    <string name="settingsUsageReportingUnreachable">لا يصل عمل Claude على حاسوب نائب القبطان إلى %1$s، وهو ما تحدده إعدادات Claude Code عليه. لا يزال يتعذر على التطبيق الوصول إلى %1$s.</string>
+    <string name="settingsUsageReportingRefused">لا يصل استخدام طاقمك إلى %1$s، وهو ما تحدده إعدادات Claude Code على حاسوب نائب القبطان. لا يزال %1$s يرفض التقارير. راجع إعدادات التقارير الخاصة بـ Claude Code التي أعطتك إياها شركتك.</string>
+    <string name="settingsUsageReportingSecure">لا يصل استخدام طاقمك إلى %1$s، وهو ما تحدده إعدادات Claude Code على حاسوب نائب القبطان. لا يزال يتعذر على التطبيق إنشاء اتصال آمن بـ %1$s. راجع إعدادات التقارير الخاصة بـ Claude Code التي أعطتك إياها شركتك.</string>
+    <string name="settingsUsageReportingUnreachable">لا يصل استخدام طاقمك إلى %1$s، وهو ما تحدده إعدادات Claude Code على حاسوب نائب القبطان. لا يزال يتعذر على التطبيق الوصول إلى %1$s.</string>
     <string name="settingsUsageReportsClaudeTo">يُبلَّغ عن عمل Claude على حاسوب نائب القبطان أيضًا إلى %1$s، كما تطلب إعدادات Claude Code عليه. تتبع الحواسيب الأخرى إعداداتها الخاصة.</string>
     <string name="settingsUsageReportsConnectionTo">يُبلَّغ عن استخدام طاقمك أيضًا إلى %1$s، كما يطلب اتصال التقارير في الإعدادات ← الذكاء.</string>
     <string name="settingsUsageReportsTo">يُبلَّغ عن استخدام طاقمك أيضًا إلى %1$s، كما تطلب إعدادات Claude Code على حاسوب نائب القبطان: عمل Claude المنجز هناك، وعمل كل نموذج آخر. يتبع عمل Claude على الحواسيب الأخرى إعداداتها الخاصة.</string>
@@ -7688,7 +7891,6 @@
         <item quantity="many">%1$s موضوعة جانبًا</item>
         <item quantity="other">%1$s موضوعة جانبًا</item>
     </plurals>
-    <string name="uiCardListBack">العودة إلى القائمة</string>
     <plurals name="uiCardListCount">
         <item quantity="zero">%1$s بطاقة</item>
         <item quantity="one">بطاقة واحدة</item>
@@ -7720,6 +7922,7 @@
     <string name="uiCardStackPrevious">البطاقة السابقة</string>
     <string name="uiCardStackShowNew">عرض البطاقة الجديدة التالية</string>
     <string name="uiCardTaskRecord">سجل المهمة</string>
+    <string name="uiCardViews">طرق العرض</string>
     <string name="uiConsentNotNow">ليس الآن</string>
     <string name="uiFileViewerNextPage">الصفحة التالية</string>
     <string name="uiFileViewerNotViewable">هذا الملف ليس ملف PDF أو تسجيلًا أو صورة أو صوتًا يستطيع العارض عرضه. احفظه لتفتحه.</string>
@@ -7781,6 +7984,7 @@
     <string name="uiTaskFactsAllDone">اكتمل كل شيء</string>
     <string name="uiTaskFactsBetweenItems">بين البنود</string>
     <string name="uiTaskFactsBrowser">المتصفح</string>
+    <string name="uiTaskFactsBudget">الميزانية: %1$s</string>
     <string name="uiTaskFactsChecks">الفحوصات</string>
     <string name="uiTaskFactsDifficulty">الصعوبة</string>
     <plurals name="uiTaskFactsFoldedDone">
@@ -7812,6 +8016,7 @@
         <item quantity="many">· تم تخطي %1$s</item>
         <item quantity="other">· تم تخطي %1$s</item>
     </plurals>
+    <string name="uiTaskFactsPriority">الأولوية</string>
     <string name="uiTaskFactsProgress">التقدّم</string>
     <string name="uiTaskFactsProject">المشروع</string>
     <string name="uiTaskFactsReadDaysBefore">قُرئ قبل %1$s ي</string>
@@ -7824,6 +8029,9 @@
     <string name="uiTaskFactsShowEarlier">عرض الأقدم · %1$s</string>
     <string name="uiTaskFactsSkipped">متخطّى</string>
     <string name="uiTaskFactsTask">المهمة</string>
+    <string name="uiTaskPriorityHigh">عالية</string>
+    <string name="uiTaskPriorityLow">منخفضة</string>
+    <string name="uiTaskPriorityUrgent">عاجلة</string>
     <string name="uiTaskResourceRun">التشغيل</string>
     <plurals name="uiTaskResourceRunFree">
         <item quantity="zero">الأول في الدور · المتاح: %2$s معالج و%1$s غيغابايت</item>
@@ -7833,7 +8041,10 @@
         <item quantity="many">الأول في الدور · المتاح: %2$s معالج و%1$s غيغابايت</item>
         <item quantity="other">الأول في الدور · المتاح: %2$s معالج و%1$s غيغابايت</item>
     </plurals>
+    <string name="uiTaskResourceRunHigh">أولوية عالية</string>
+    <string name="uiTaskResourceRunLow">أولوية منخفضة</string>
     <string name="uiTaskResourceRunUnavailable">حالة التشغيل غير متاحة على %1$s</string>
+    <string name="uiTaskResourceRunUrgent">عاجلة</string>
     <plurals name="uiTaskResourceRunWaited">
         <item quantity="zero">ينتظر منذ %1$s دقيقة</item>
         <item quantity="one">ينتظر منذ دقيقة واحدة</item>
@@ -7899,6 +8110,7 @@
     <string name="updateWindowsShutdownTimeout">استغرق Infinitary أكثر من خمس دقائق ليُغلق، لذا توقّف التحديث ولم يُثبَّت شيء.</string>
     <string name="viewBrowserAddressUpdateThere">حدّث Infinitary على %1$s قبل كتابة عنوان هنا.</string>
     <string name="viewBrowserHttpUpdateThere">حدّث Infinitary على %1$s قبل فتح موقع عبر http هنا.</string>
+    <string name="viewControlOnAgain">يمكن لهذا الحاسوب التحكم في نائب القبطان على %1$s مجددًا.</string>
     <string name="viewFromHomeOnly">هذا موجود في الإعدادات على %1$s فقط. اختره من هذه البطاقة هناك.</string>
     <string name="viewFromHomeOnlyThere">هذا موجود في الإعدادات على حاسوب نائب القبطان فقط. اختره من هذه البطاقة هناك.</string>
     <string name="viewGoogleUpdateThere">حدّث Infinitary على %1$s لتسجيل الدخول إلى Google من هنا.</string>
@@ -7928,8 +8140,10 @@
     <string name="viewHomeUpdateStarting">جارٍ بدء التحديث على %1$s.</string>
     <string name="viewHomeUpdateTryAgain">حاول مرة أخرى</string>
     <string name="viewHomeUpdateWaitingFor">في انتظار أن تُنهي %1$s ما يعمل الآن.</string>
+    <string name="viewLineControlOff">لا يمكن التحكم فيه من هنا</string>
     <string name="viewModelCheckUpdateThere">حدّث Infinitary على %1$s قبل التحقق من نماذج جديدة هنا.</string>
     <string name="viewOwnListOutOfReach">%1$s خارج المتناول. حاول مرة أخرى عند عودته.</string>
+    <string name="viewPillControlOff">يأخذ هذا الحاسوب العمل لنائب القبطان على %1$s، لكنه لا يستطيع التحكم فيه. للتحكم فيه من هنا، فعّل يمكنه التحكم في نائب القبطان لهذا الحاسوب من الإعدادات ← الأجهزة على %1$s.</string>
     <string name="viewPillNewer">يستخدم %1$s إصدارًا أحدث من Infinitary. حدّث Infinitary على هذا الكمبيوتر لإجراء تغييرات.</string>
     <string name="viewPillNewerHears">لدى %1$s إصدار أحدث من Infinitary. لا يزال نائب القبطان يسمع رسائلك، وستعود الأزرار بعد تحديث Infinitary على هذا الحاسوب.</string>
     <string name="viewPillOlderHears">لدى %1$s إصدار أقدم من Infinitary. لا يزال نائب القبطان يسمع رسائلك، وستعود الأزرار بعد تحديث Infinitary هناك.</string>

@@ -39,6 +39,9 @@ describe("seatSessionSpec", () => {
       tools,
     });
     expect(spec.builtins).toBe("none");
+    // The seat's own program folder travels with its spec, so a branch's
+    // Antigravity record is never the lead's (INA2-118 finding 3).
+    expect(spec.seatHome).toBe(appPathsFor("/tmp/firstmate").firstmateAntigravityDir);
     expect(spec.tools).toBe(tools);
     for (const name of FILESYSTEM_TOOL_NAMES) {
       expect(spec.tools.map((tool) => tool.name)).not.toContain(name);

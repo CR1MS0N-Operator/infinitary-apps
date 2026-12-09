@@ -149,7 +149,6 @@ function home(
         },
       },
       late: () => ({
-        checks: { declaredAbsent: () => false },
         settling: {
           kept: {
             runMergeAuthorization: async (taskId) => {
@@ -203,6 +202,10 @@ function home(
     approve,
     enqueue: (change: Parameters<Batches["enqueue"]>[1]) => batches.enqueue(REPO, change),
     pass: () => batches.pass(REPO),
+    /** Time passes on the batches' clock. */
+    advance(ms: number) {
+      clock += ms;
+    },
     members: () => batches.record(REPO).open?.members.map((member) => member.taskId),
     record: () => batches.record(REPO),
     batches: () => batches,
@@ -451,6 +454,46 @@ describe("the batches of a person's own, wired to the task record", () => {
     at.heard.ticks.find((tick) => tick.name === "batches-stalled")?.run(0);
     at.heard.ticks.find((tick) => tick.name === "batches-stalled")?.run(0);
     expect(stalled()).toHaveLength(1);
+  });
+
+  // Intent: outside issue #355, INF-10303's plan spec 3: a batch version no check started on two
+  // hours after its push wakes the first mate once, beside batch-stalled, so a project whose
+  // pull requests run no checks, or a pull request the host never started runs for, never waits
+  // in silence.
+  it("tells the first mate once when no check has started on a batch version two hours after its push", async () => {
+    const at = home();
+    at.approve(PARSER);
+    at.approve(EXPORT);
+    await at.pass();
+    at.forge.report([], "clean");
+    await at.pass();
+    const told = () =>
+      at.heard.told.filter((t) => t.wake.facts.kind === "batch-no-checks").map((t) => t.wake);
+    at.advance(2 * 60 * 60_000 - 1_000);
+    await at.pass();
+    expect(told()).toEqual([]);
+    at.advance(1_000);
+    await at.pass();
+    await at.pass();
+    const head = at.forge.batchHead;
+    expect(told()).toEqual([
+      {
+        facts: {
+          kind: "batch-no-checks",
+          project: { id: REPO, name: "meter" },
+          change: "#31",
+          url: "https://github.com/acme/meter/pull/31",
+          head,
+          waitedMs: expect.any(Number),
+          members: [at.tasks.get(PARSER.id)?.key, at.tasks.get(EXPORT.id)?.key],
+        },
+        once: `batch-no-checks:${REPO}:${head}`,
+      },
+    ]);
+    expect(
+      Number((told()[0]?.facts as { waitedMs?: number } | undefined)?.waitedMs),
+    ).toBeGreaterThanOrEqual(7_200_000);
+    expect(at.forge.calls.filter((call) => call.startsWith("putIn"))).toEqual([]);
   });
 
   it("wakes the one change's own task when a batch of one fails, and tells the first mate nothing", async () => {
@@ -704,6 +747,52 @@ describe("the batches of a person's own, wired to the task record", () => {
       { taskId: LEGEND.id, wake: { facts } },
       { taskId: "repair04", wake: { facts: { ...facts, fix: at.tasks.get(LEGEND.id)?.key } } },
     ]);
+    expect(at.record().open).toMatchObject({ head: held, hold: { head: held } });
+  });
+
+  // Intent: INF-9970. A confirmed fix whose early run cannot start, though its combine left
+  // nothing out, tells its crewmate and the batch's repair why, once, instead of returning silently.
+  it("tells the fix's crewmate and the batch's repair once why the fix's early run did not start", async () => {
+    const at = home();
+    at.approve(PARSER);
+    at.approve(EXPORT);
+    await at.pass();
+    at.forge.report([{ name: "unit-tests", state: "failure" }]);
+    await at.pass();
+    const held = at.forge.batchHead;
+    insertTask(at.tasks, { id: "repair04", repoId: REPO, branch: "fm/task-repair04" });
+    insertTask(at.tasks, { id: LEGEND.id, repoId: REPO, branch: branchOf(LEGEND) });
+    expect(await at.batches().declareFix(REPO, LEGEND.id, LEGEND.head)).toBeUndefined();
+    expect(await at.batches().markRepair(REPO, "repair04")).toBeUndefined();
+    const steered = at.heard.steered.length;
+    const confirm = async () => {
+      await at.batches().revise(REPO, {
+        taskId: LEGEND.id,
+        branch: branchOf(LEGEND),
+        head: LEGEND.head,
+        title: LEGEND.title,
+        body: "",
+      });
+      await at.pass();
+    };
+
+    // As git reads it: the fix's branch does not build on the held version.
+    await confirm();
+    await confirm();
+
+    const facts = {
+      kind: "batch-trial-not-started",
+      head: LEGEND.head,
+      held,
+      reason: BATCH_WORDS.trialOffHeld(held),
+      change: "#31",
+      url: expect.any(String),
+    };
+    expect(at.heard.steered.slice(steered)).toEqual([
+      { taskId: LEGEND.id, wake: { facts } },
+      { taskId: "repair04", wake: { facts: { ...facts, fix: at.tasks.get(LEGEND.id)?.key } } },
+    ]);
+    expect(at.forge.batchHead).toBe(held);
     expect(at.record().open).toMatchObject({ head: held, hold: { head: held } });
   });
 

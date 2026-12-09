@@ -7,6 +7,7 @@ import {
   allowanceReaderOfferStateSchema,
   allowanceReaderOffersSchema,
 } from "../allowanceReader";
+import { accountBudgetSchema } from "../budget";
 import {
   customApiAddressSchema,
   customApiConnectInputSchema,
@@ -275,6 +276,16 @@ export const signInChannels = {
     surface: "core",
     reach: "views",
     request: z.tuple([z.string(), allowanceReaderCommandSchema.nullable(), DEVICE]),
+    response: okSchema,
+  },
+  // An account's spending budget (docs/quota.md, "A spending budget"): US
+  // dollars per day, week or month on one of the first mate's computer's
+  // own pay-per-use accounts, or null for Remove.
+  "inf:accounts:budget": {
+    effect: "change",
+    surface: "core",
+    reach: "views",
+    request: z.tuple([z.string().min(1).max(256), accountBudgetSchema.nullable()]),
     response: okSchema,
   },
   // Check now in the reader's sheet: runs the command once on the computer

@@ -35,7 +35,6 @@ const HOME: RefusalState = {
   pickingDictationKey: false,
   recordingKeys: false,
   firstRun: null,
-  firstRunSettled: true,
   commandSearchOpen: false,
   cards: [card("a"), card("b")],
   cardIndex: 0,
@@ -742,10 +741,6 @@ describe("why a window command cannot run now", () => {
     );
     expect(commandRefusal("focus.main-message", { ...HOME, recording: true }, CLEAR)).toBe(
       "A recording is running",
-    );
-    // Before the first read of the gate settles, nobody knows yet whether it is up.
-    expect(commandRefusal("focus.main-message", { ...HOME, firstRunSettled: false }, CLEAR)).toBe(
-      "Infinitary is still starting",
     );
   });
 });

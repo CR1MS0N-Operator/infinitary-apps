@@ -5,6 +5,7 @@ import { readyPresentation } from "@shared/changePresentation";
 import { waitingForMaintainers } from "@shared/contributions";
 import type { CrewSpeed } from "@shared/crewSpeed";
 import { computerForgeName } from "@shared/deviceSetup";
+import { LEAD_FIRSTMATE } from "@shared/fleet";
 import { hasChangeRequests } from "@shared/forge";
 import type { PlanChange } from "@shared/planParts";
 import { compareSemver } from "@shared/semver";
@@ -16,6 +17,7 @@ import {
   taskPolicyEditsSchema,
 } from "@shared/taskPolicies";
 import { RIGOR_WORDS } from "@shared/vocabulary";
+import type { AppToolWordsMode } from "../axi/appToolWords";
 import { resolveFirstmateCardId } from "../pi/cardTool";
 import { crewmateToolsFor } from "../pi/crewmateTaskTools";
 import type { PlacedHost } from "../placed/crewMachines";
@@ -25,7 +27,6 @@ import { LOCAL_MACHINE_ID } from "../session/session";
 import { bindTools, type EmittedCardInput } from "../session/tools";
 import type { DuplicateResult } from "../storage/cardStore";
 import { currentChange } from "../storage/changeProjection";
-import { FIRSTMATE_RECIPIENT } from "../storage/inboxStore";
 import type { CompletionOffer, TaskRecord } from "../storage/taskRecords";
 import { carryOnWords } from "../tasks/recordActivity";
 import { TaskService } from "../tasks/taskService";
@@ -60,6 +61,7 @@ import { IntegrationAsks } from "./integrationAsks";
 import { oldestBoundJob } from "./jobWakes";
 import { mergeHold, standingAuthorization } from "./mergeAuthorization";
 import { type PlanStartHost, remindUnfiledPlans, startApprovedPlan } from "./planStarts";
+import { premiumWaitServed } from "./premiumHold";
 import { publicationRepo } from "./publicationRepo";
 import { ReportIntake } from "./reportIntake";
 import { RepositoryMoves } from "./repositoryMoves";
@@ -176,6 +178,8 @@ export class CrewSupervisor {
   /** The app is quitting: a turn that settles now is not the crew's to act on. */
   private disposed = false;
   private readonly now: () => number;
+  /** Every seat's own hooks, by seat id: the fleet registers one per agent it builds. */
+  private readonly seatHooks = new Map<string, FirstmateHooks>();
   private hooks: FirstmateHooks = { notifyOp: () => {}, retryConverse: () => {} };
   /** The account a started task is bound to on its computer. */
   boundAccount(taskId: string): string | undefined {
@@ -440,8 +444,12 @@ export class CrewSupervisor {
       otherChangeOpen: (taskId) => this.storyNotes.otherChangeOpen(taskId),
       followupNotice: (taskId) => this.settleFacts.followupNotice(taskId),
       choiceUnheard: (card) => {
-        const lane = card.id.startsWith(FIRSTMATE_CARD_PREFIX) ? FIRSTMATE_RECIPIENT : card.taskId;
-        return lane !== undefined && options.inbox.holdsUndeliveredChoice(lane, card.id);
+        // A first mate's own card is answered on whichever seat raised it.
+        if (card.id.startsWith(FIRSTMATE_CARD_PREFIX))
+          return options.inbox.holdsUndeliveredFirstmateChoice(card.id);
+        return (
+          card.taskId !== undefined && options.inbox.holdsUndeliveredChoice(card.taskId, card.id)
+        );
       },
       broadcastCrewCounts: () => this.facts.broadcastCrewCounts(),
       broadcastEvent: options.broadcastEvent,
@@ -526,6 +534,8 @@ export class CrewSupervisor {
       workspace: options.workspace,
       repos: options.repos,
       cards: this.cards,
+      offeredAfterMerge: (cardId, offerId) =>
+        options.cardStore.offer(cardId, offerId)?.payload.afterMerge ?? [],
       askEnding: this.askEnding,
       asksMoved: () => this.hooks.asksMoved?.(),
       runtimeState: (taskId) => {
@@ -674,6 +684,7 @@ export class CrewSupervisor {
         this.sessions.deliverHandover(taskId, path, name, sha256),
       knowledgeFor: (taskId) => this.toolHooks.knowledgeFor(taskId),
       backendOf: (taskId) => this.tasks.get(taskId)?.backend,
+      wordsOf: (taskId) => this.appToolWordsOf(taskId),
       ruleNotesSection: (taskId) =>
         this.ruleNotes?.briefSection(taskId) ?? Promise.resolve(undefined),
     });
@@ -879,8 +890,9 @@ export class CrewSupervisor {
     );
   }
 
-  setFirstmateHooks(hooks: FirstmateHooks): void {
-    this.hooks = hooks;
+  setFirstmateHooks(hooks: FirstmateHooks, seat: string = LEAD_FIRSTMATE): void {
+    this.seatHooks.set(seat, hooks);
+    this.hooks = this.liveHooks();
     if (this.recoveredPendingSettles) return;
     this.recoveredPendingSettles = true;
     // TaskService has already marked a turn left running by a dead process
@@ -912,7 +924,61 @@ export class CrewSupervisor {
     });
   }
 
-  /** `CaptainOverrides.directionsChanged`, run from a hook or at start where a throw would be lost. */
+  /** A seat's agent is gone: its hooks go with it, so no caller reaches a disposed agent. */
+  dropFirstmateHooks(seat: string): void {
+    if (!this.seatHooks.delete(seat)) return;
+    this.hooks = this.liveHooks();
+  }
+
+  /**
+   * One hooks object over the seats open now. Slots the app fires without a
+   * seat (a lane poke, a retry, the watchdog) run on every live seat, so no
+   * seat's lane waits behind another's; a slot that changes one app-wide thing
+   * (the flagship move, the account cards) runs on the lead, which never
+   * retires. Wakes and card replies go through the lead's hooks, which route
+   * them to the owning seat by project (`FirstmateFleet.route`).
+   */
+  private liveHooks(): FirstmateHooks {
+    const seats = () => [...this.seatHooks.values()];
+    const lead = () => this.seatHooks.get(LEAD_FIRSTMATE) ?? seats()[0];
+    const each = (call: (hooks: FirstmateHooks) => void) => {
+      for (const hooks of seats()) call(hooks);
+    };
+    return {
+      notifyOp: (wake, origin, ref) => lead()?.notifyOp(wake, origin, ref),
+      notifyCaptainChoice: (wake, ref) => lead()?.notifyCaptainChoice?.(wake, ref),
+      converseAboutCard: (...args) => lead()?.converseAboutCard?.(...args),
+      firstmateCannotAnswer: () => {
+        const asks = seats().flatMap((hooks) => (hooks.firstmateCannotAnswer ? [hooks] : []));
+        if (asks.length === 0) return undefined;
+        const answers = asks.map((hooks) => hooks.firstmateCannotAnswer?.());
+        // One seat that can answer serves the Start; the reason stands only when every seat has one.
+        return answers.every((answer) => answer !== undefined)
+          ? answers.find((answer) => answer !== undefined)
+          : undefined;
+      },
+      premiumCanServe: () => {
+        const readings = seats()
+          .map((hooks) => hooks.premiumCanServe?.())
+          .filter((reading) => reading !== undefined);
+        // An absent reading is not exhausted; one seat able to serve is enough.
+        return readings.length === 0 || readings.some((reading) => reading === true);
+      },
+      retryConverse: () => each((hooks) => hooks.retryConverse()),
+      tryAgain: (arg) => each((hooks) => hooks.tryAgain?.(arg)),
+      keepGoingOnCredits: (accountId) => lead()?.keepGoingOnCredits?.(accountId),
+      moveFlagship: (target) => lead()?.moveFlagship?.(target),
+      declineMoveBack: () => lead()?.declineMoveBack?.(),
+      redeemSavedReset: (accountKey) => lead()?.redeemSavedReset?.(accountKey) ?? "sign-in",
+      turnOnSavedResets: (accountKey) => lead()?.turnOnSavedResets?.(accountKey) ?? "sign-in",
+      askAgain: (askId) => each((hooks) => hooks.askAgain?.(askId)),
+      checkQuiet: (now) => each((hooks) => hooks.checkQuiet?.(now)),
+      pokeInbox: () => each((hooks) => hooks.pokeInbox?.()),
+      asksMoved: () => each((hooks) => hooks.asksMoved?.()),
+      cardPlaced: () => each((hooks) => hooks.cardPlaced?.()),
+    };
+  }
+
   private directionsChanged(): void {
     try {
       this.overrides.directionsChanged();
@@ -1381,6 +1447,8 @@ export class CrewSupervisor {
       // computer could not say so, under the session held here: its next
       // turn is told the project's directions again (`crewDirections.ts`).
       task.directions = undefined;
+      task.heldAssignment = undefined;
+      task.heldPending = undefined;
       if (task.turn.busy && !this.restarts.observing(taskId)) {
         this.restarts.observe(taskId);
         this.restarts.recordRestartOutcome(
@@ -1412,7 +1480,7 @@ export class CrewSupervisor {
     attach: boolean,
   ): ReturnType<NonNullable<PlacedHost["reopenModel"]>> {
     // A part's named model now at premium without its program's ask opens no new conversation.
-    if (this.sessions.premiumWaitServed(taskId)) return Promise.resolve("wait");
+    if (premiumWaitServed(this.options, taskId)) return Promise.resolve("wait");
     // Answered at once when nothing can have left, so a reopen that keeps
     // its model sends its open as soon as it would have without routing.
     if (!this.moves.mayRouteAgain(taskId)) return undefined;
@@ -1453,6 +1521,15 @@ export class CrewSupervisor {
   }
 
   /**
+   * How the task's open conversation's served text names the app's tools
+   * (`TaskRuntime.appToolWords`), which its computer's answers to its tool
+   * calls speak in too; tools while none is open.
+   */
+  appToolWordsOf(taskId: string): AppToolWordsMode {
+    return this.tasks.get(taskId)?.appToolWords ?? "tools";
+  }
+
+  /**
    * The tool names this task's crewmate binds now. Read at a reopen, so a
    * computer that restarted on a newer contract is given a version-gated
    * tool the conversation opened without.
@@ -1467,10 +1544,21 @@ export class CrewSupervisor {
   }
 
   /**
+   * A closed task's work came home from the computer that ran it
+   * (`PlacedCopies.retire`): the ready sweep starts any task that waited to
+   * branch from it (`heldForSourceHome`).
+   */
+  placedWorkHome(): void {
+    void this.watch.sweepGates(this.now());
+  }
+
+  /**
    * These tasks' computer is in reach again and caught up: what waited on
    * their lanes goes now, and a start that waited for it may start.
    */
   placedCaughtUp(taskIds: readonly string[]): void {
+    // An open settling after the home quit: the task record may be closed already.
+    if (this.disposed) return;
     for (const taskId of taskIds) {
       if (this.options.tasks.get(taskId)?.status !== "active") continue;
       // Rows a restart here left in flight that no turn there took: the
@@ -1485,6 +1573,12 @@ export class CrewSupervisor {
     }
     void this.watch.sweepGates(this.now());
     this.facts.broadcastCrewCounts();
+  }
+
+  /** One task's conversation finished opening while its computer is caught up (`PlacedHost.settled`). */
+  placedSettled(taskId: string): void {
+    if (this.disposed || this.options.tasks.get(taskId)?.status !== "active") return;
+    void this.watch.sweepTaskLane(taskId, this.now());
   }
 
   /** Resume work paused by a typed askpass/auth refusal once that host's sign-in is ready. */

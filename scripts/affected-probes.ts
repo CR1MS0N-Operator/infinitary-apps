@@ -159,6 +159,10 @@ export const PROBES = [
     files: [
       "tests/account-eval.test.ts",
       "tests/account-eval-claude-account.test.ts",
+      "tests/account-eval-claude-client.test.ts",
+      "tests/account-eval-claude-usage.test.ts",
+      "tests/account-eval-answer-ownership.test.ts",
+      "tests/account-eval-accepted-plan.test.ts",
       "tests/task-restart-run.test.ts",
       "tests/bench-attempt.test.ts",
     ],

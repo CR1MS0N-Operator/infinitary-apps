@@ -3,7 +3,8 @@
 <resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="MissingTranslation,ExtraTranslation,PluralsCandidate,StringFormatCount">
     <string name="accountsAntigravityBusy">この会話はまだ現在のターンを処理中です。</string>
     <string name="accountsAntigravityEnded">この Antigravity の会話は終了しました。</string>
-    <string name="accountsAntigravityInstallFirst">先に Antigravity をインストールしてください</string>
+    <string name="accountsAntigravityInstallFirst">先に Antigravity CLI をインストールしてください</string>
+    <string name="accountsAntigravityInstallLink">Antigravity CLI をインストール</string>
     <string name="accountsAntigravityLinkFaq">Google の FAQ</string>
     <string name="accountsAntigravityLinkTerms">Google の規約</string>
     <string name="accountsAntigravityLoginChecking">このコンピューターの Antigravity がすでにサインインしているか確認しています...</string>
@@ -15,7 +16,8 @@
     <string name="accountsAntigravityLoginOpening">Antigravity にサインインするため、ブラウザで Google を開いています...</string>
     <string name="accountsAntigravityLoginTimedOut">Antigravity のサインインに時間がかかりすぎました。もう一度お試しください。</string>
     <string name="accountsAntigravityLoginUnfinished">Antigravity のサインインが完了しませんでした。もう一度お試しください。</string>
-    <string name="accountsAntigravityMissing">%1$s に Antigravity がインストールされていません。ここで Google AI のプランを使うにはインストールしてください。</string>
+    <string name="accountsAntigravityMissing">%1$s に Antigravity CLI（agy）がインストールされていません。ここで Google AI のプランを使うにはインストールしてください。Google の Antigravity アプリや IDE には含まれていません。</string>
+    <string name="accountsAntigravityMissingApp">%1$s には Google の Antigravity アプリまたは IDE がありますが、Infinitary が実行する Antigravity CLI（agy）がありません。ここで Google AI のプランを使うにはインストールしてください。</string>
     <string name="accountsAntigravityModelNotOffered">このサインインでは、Antigravity はモデル %1$s を提供していません。</string>
     <string name="accountsAntigravityModelUnconfirmed">Antigravity が Gemini モデルを確認しなかったため、Infinitary は作業を送りませんでした。</string>
     <string name="accountsAntigravityNoGemini">このサインインでは、Antigravity は Gemini モデルを提供していません。</string>
@@ -98,6 +100,8 @@
     <string name="accountsCustomApiApproveCertificates">これらの証明書をこの非公開の接続でのみ使うことを承認します</string>
     <string name="accountsCustomApiApproveTitle">%1$s を承認</string>
     <string name="accountsCustomApiAuthKey">API キー（またはキーなし）</string>
+    <string name="accountsCustomApiBudget">予算</string>
+    <string name="accountsCustomApiBudgetHint">任意。この接続での乗組員の作業を、選んだ金額に合わせて配分します。すべてのコンピューターで各モデルの価格から数えます。利用枠リーダーを設定している場合はそちらが優先されます。</string>
     <string name="accountsCustomApiCache">キャッシュの保持</string>
     <string name="accountsCustomApiCacheFor">%1$s のキャッシュの保持</string>
     <string name="accountsCustomApiCacheLong">長</string>
@@ -704,6 +708,7 @@
     <string name="cardBrowserReturnWordsTooLong">欄の言葉が長すぎて、操作を返すときに送れません。先に短くしてください。</string>
     <string name="cardBrowserStop">ブラウザを停止</string>
     <string name="cardBrowserSurface">タスクのブラウザ</string>
+    <string name="cardBrowserToldApp">%1$s が別のアプリを開こうとしましたが、このブラウザーはアプリを開きません。コードなど別の方法でサインインしてください。</string>
     <string name="cardBrowserUnansweredAsked">%1$s が応答しないため、乗組員に再起動を依頼しました。応答するとページがここに表示されます。</string>
     <string name="cardBrowserUnansweredStarting">%1$s が応答しないため、Infinitary が再起動しています。応答するとページがここに表示されます。</string>
     <string name="cardBrowserUnansweredWorking">%1$s が応答しません。乗組員は現在作業中です。応答するとページがここに表示されます。</string>
@@ -1034,6 +1039,7 @@
     <string name="cardSpentStartAgain">止まった作業の一部はここに挙がっていません。選んだあとでもう一度始めると、そのモデルで実行されます。</string>
     <string name="cardSpentStartBody">%3$s の %2$s が %1$s のタスク向けの利用枠を使い切ったため、これらのタスクは始められませんでした：</string>
     <string name="cardSpentStartBodyNone">%3$s の %2$s が %1$s のタスク向けの利用枠を使い切ったため、そこで作業を始められませんでした。</string>
+    <string name="cardSpentStartBudget">%1$s の支出予算を使い切りました：%2$s。</string>
     <string name="cardSpentStartHere">このコンピュータ</string>
     <string name="cardSpentStartLeave">そのままにする</string>
     <string name="cardSpentStartMeta">乗組員の作業</string>
@@ -1108,6 +1114,8 @@
     <string name="closedFinished">%1$s 完了</string>
     <string name="closedMerged">%1$s マージ済み</string>
     <string name="closedReleased">%1$s リリース済み</string>
+    <string name="commandAllowanceBudget">支出予算を設定</string>
+    <string name="commandAllowanceBudgetWords">予算, 支出, コスト, ドル, お金, 上限, 支払い, OpenRouter, Bedrock</string>
     <string name="commandAllowanceReader">利用枠リーダーを設定</string>
     <string name="commandAllowanceReaderWords">利用枠, ハブ, ゲートウェイ, 使用量, 上限, コマンド, 測定</string>
     <string name="commandAllowanceRecheck">利用枠を再確認</string>
@@ -1350,6 +1358,10 @@
     <string name="commandUsageWrappedWords">wrapped, 共有, 画像, 年間まとめ, 投稿</string>
     <string name="commandViewerSavePicture">ビューアの表示内容を保存</string>
     <string name="commandViewerSavePictureWords">ダウンロード, 画像, ピクチャ, ファイル, PDF, ビデオ, ビューア</string>
+    <string name="commandViewsLeft">左の表示に切り替える</string>
+    <string name="commandViewsLeftWords">リスト, スタック, 会話, 表示, 左</string>
+    <string name="commandViewsRight">右の表示に切り替える</string>
+    <string name="commandViewsRightWords">リスト, スタック, 会話, 表示, 右</string>
     <string name="commandWhatsNewShow">新機能を表示</string>
     <string name="commandWhatsNewShowWords">リリース, ノート, 変更, バージョン</string>
     <string name="composerContinueWriting">入力を続ける</string>
@@ -1380,6 +1392,18 @@
     <string name="crewPreviousProjects">前のプロジェクト</string>
     <string name="crewProgramsAndParts">プログラムとそのパート</string>
     <string name="crewProjectGroups">プロジェクトのグループ</string>
+    <plurals name="crewSpinNoteLowOutput">
+        <item quantity="other">出力の少ない繰り返しを検出する監視により安全な地点で一時停止しました：応答 %2$s 回が出力 %1$s トークン未満でした（最後の前進から %3$s トークン）</item>
+    </plurals>
+    <plurals name="crewSpinNoteNoMutationCalls">
+        <item quantity="other">進まないままの作業を検出する遮断器により安全な地点で一時停止しました：%1$s 回のツール呼び出しと %2$s トークン（編集・書き込み・Gitコミット・進捗メモ・報告なし）</item>
+    </plurals>
+    <plurals name="crewSpinNoteNoMutationTokens">
+        <item quantity="other">進まないままの作業を検出する遮断器により安全な地点で一時停止しました：%2$s トークンと %1$s 回のツール呼び出し（編集・書き込み・Gitコミット・進捗メモ・報告なし）</item>
+    </plurals>
+    <plurals name="crewSpinNoteRepeatedCommand">
+        <item quantity="other">同じコマンドの繰り返しを検出する監視により安全な地点で一時停止しました：%1$s コマンドが %2$s 回連続しました（最後の前進から %3$s トークン）</item>
+    </plurals>
     <string name="crewStateIdle">待機中</string>
     <string name="crewStateWorking">作業中</string>
     <string name="crewSummaryAnotherTask">別のタスク</string>
@@ -1412,6 +1436,8 @@
     <string name="crewmateFailed">ターンが失敗しました：</string>
     <string name="crewmateField">乗組員へのメッセージ</string>
     <string name="crewmateFirstmate">航海士</string>
+    <string name="crewmateFirstmateBranched">別の航海士が%1$sを担当します。</string>
+    <string name="crewmateFirstmateRetired">航海士が1人引退しました。担当していたプロジェクトがすべて閉じたため、主任の航海士が再びすべてを担当します。</string>
     <string name="crewmateFold">たたむ</string>
     <string name="crewmateIdle">待機中</string>
     <string name="crewmateInterruptHint">で中断</string>
@@ -1464,6 +1490,18 @@
     <string name="crewmateWaitsForModel">%1$s は設定のどのレベルにもなくなり、レベル上の他のモデルもこのタスクを引き受けられないため、引き受けられるモデルが現れるまで待ちます</string>
     <string name="crewmateWaitsForUpdate">%2$s は設定のどのレベルにもなくなりました。%1$s を更新するまで、このタスクはそこで別のモデルに移れないため、それまで待ちます</string>
     <string name="crewmateWorking">作業中…</string>
+    <string name="devicesAbilityCardControlOff">そこで開いた Infinitary に一等航海士が表示されなくなります。作業は引き続き引き受けます。</string>
+    <string name="devicesAbilityCardControlOffTitle">%1$s から一等航海士を操作できないようにしますか？</string>
+    <string name="devicesAbilityCardControlOn">そこで開いた Infinitary に、新しいリンクなしで一等航海士とそのカードが再び表示されます。</string>
+    <string name="devicesAbilityCardControlOnTitle">%1$s から一等航海士を操作できるようにしますか？</string>
+    <string name="devicesAbilityCardOffThere">オフにするには「設定 → デバイス」でその行を開いてください。そこでのあなたのクリックでのみ変わります。</string>
+    <string name="devicesAbilityCardOnlyYou">あなたのクリックでのみオンになります。</string>
+    <string name="devicesAbilityCardOpen">デバイスを開く</string>
+    <string name="devicesAbilityCardTurnOn">オンにする</string>
+    <string name="devicesAbilityCardWorkOff">すでにそこにあるタスクはそこで終わります。新しいタスクはそこで開始されず、そのプロジェクトは一等航海士のコンピューターに移ります。</string>
+    <string name="devicesAbilityCardWorkOffTitle">%1$s に作業を渡すのをやめますか？</string>
+    <string name="devicesAbilityCardWorkOn">そこで新しいタスクを再び開始できます。</string>
+    <string name="devicesAbilityCardWorkOnTitle">%1$s が再び作業を引き受けられるようにしますか？</string>
     <string name="devicesAddressCardAdd">追加する</string>
     <string name="devicesAddressCardAsk">コンピューターを追加できるのはあなたのクリックだけなので、先に確認します。</string>
     <string name="devicesAddressCardNoAccount">このアドレスにはアカウント名がないため、%1$sでのあなたのユーザー名でサインインします。そちらのアカウント名が違う場合は、先に教えてください。</string>
@@ -1504,6 +1542,7 @@
     </plurals>
     <string name="devicesFirstMatesAdd">別の一等航海士を追加</string>
     <string name="devicesFirstMatesAnswers">応答しています</string>
+    <string name="devicesFirstMatesCannotControl">操作できません</string>
     <string name="devicesFirstMatesChecking">確認中…</string>
     <string name="devicesFirstMatesLineOwn">一等航海士：</string>
     <string name="devicesFirstMatesLineOwnNamed">%1$s の一等航海士</string>
@@ -1711,6 +1750,7 @@
     <string name="devicesSourceTooOld">%1$s の Infinitary は古すぎて、このコンピュータのコードをビルドできません。</string>
     <string name="devicesSourceTooOldNext">そちらに最新の Infinitary リリースをインストールしてから、もう一度「合わせる」を選んでください。</string>
     <string name="devicesSourceWentBack">%1$s は以前のコピーに戻りました。このコンピュータのコードからのビルドが時間内にこのコンピュータに届かなかったためです。</string>
+    <string name="devicesTakesNoWork">%1$s は作業を引き受けません。「設定 → デバイス」で「作業を引き受けられる」をオンにしてください。</string>
     <string name="devicesUpdateApp">アプリをアップデート</string>
     <string name="devicesUpdateAppNamed">%1$s のアプリをアップデート</string>
     <string name="devicesUpdateLater">後でアップデート</string>
@@ -1799,6 +1839,7 @@
     <string name="feedCareReviewed">慎重</string>
     <string name="feedCareStandard">標準</string>
     <string name="feedCarriedOnBy">%1$s が引き継ぎ</string>
+    <string name="feedChangedOn">%1$s で変更しました。</string>
     <string name="feedChecksFailed">チェックに失敗しました</string>
     <string name="feedChecksMergedOutside">チェック：アプリの外でマージ済み</string>
     <string name="feedChecksNoPull">チェック：プルリクエストはまだありません</string>
@@ -1806,10 +1847,14 @@
     <string name="feedChecksRunning">チェック実行中</string>
     <string name="feedChecksUpdated">チェックを更新</string>
     <string name="feedClaudeBypassWithheld">Claude Code のポリシーが権限のバイパスをオフにしているため、この乗組員はコマンドの実行やファイルの編集ができません</string>
+    <string name="feedComputerControlOff">%1$s は一等航海士を操作できなくなりました。%2$s</string>
+    <string name="feedComputerControlOn">%1$s が一等航海士を操作できるようになりました。%2$s</string>
     <string name="feedComputerLeft">%1$s が離脱しました。</string>
     <string name="feedComputerOtherFirstMate">%2$s は現在、別の一等航海士の作業を実行しています。%3$s での作業は%1$s削除すると停止します。</string>
     <string name="feedComputerOutOfReach">%2$s と連絡がつきません。戻ってきたら、%3$s での作業の状況が%1$s更新されます。</string>
     <string name="feedComputerSignedIn">%2$s は %1$s にサインインしています。</string>
+    <string name="feedComputerWorkOff">%1$s は新しい作業を引き受けません。%2$s</string>
+    <string name="feedComputerWorkOn">%1$s が再び作業を引き受けられるようになりました。%2$s</string>
     <string name="feedContainerFinished">完了：配下の作業はすべて終わりました</string>
     <string name="feedContainerStopped">停止：配下の作業はどれも進みませんでした</string>
     <string name="feedDeliveryBatched">一括プルリクエスト</string>
@@ -1829,9 +1874,11 @@
     <string name="feedFirstMateProblem">一等航海士 · 問題：%1$s</string>
     <string name="feedFirstMateSaid">一等航海士：%1$s</string>
     <string name="feedFirstMateSet">一等航海士 · %1$s</string>
+    <string name="feedFirstmateFreshConversation">一等航海士が最近の文脈を引き継いで新しい会話を開始しました。</string>
     <string name="feedFirstmateStepFiled">%1$s のマージ時に、マージカードの記載どおり一等航海士の作業として登録</string>
     <string name="feedFirstmateStepFiledWhy">%1$s のマージ時に、マージカードの記載どおり一等航海士の作業として登録: %2$s</string>
     <string name="feedHandedToFirstmate">一等航海士に渡しました。一等航海士が自分のツールで行います</string>
+    <string name="feedIntervalReviewStarted">アプリはバージョン %1$s の中間レビューを開始しました</string>
     <string name="feedMerged">マージ済み</string>
     <string name="feedMergesOnItsOwn">自動でマージ</string>
     <string name="feedModelCreditsRanOut">このモデルには追加使用量が必要ですが、使い切っています - 追加使用量に余裕が戻るか、プランがリセットされると再開します</string>
@@ -2698,6 +2745,7 @@
     <string name="panelChangeCardSize">カードのサイズ</string>
     <string name="panelChangeCopyStop">別のコンピュータでのコピー保持をやめる</string>
     <string name="panelChangeCostLimit">タスクが追加の支出前に確認するタイミング</string>
+    <string name="panelChangeCrewCap">1つのモデルで同時に動くクルーメイトの数</string>
     <string name="panelChangeCrewGrouping">クルーのアニメーションをプロジェクトごとにまとめる</string>
     <string name="panelChangeCrewModelNames">クルーのモデル名を表示</string>
     <string name="panelChangeCrewReasoning">クルーの思考の深さ</string>
@@ -2796,6 +2844,7 @@
     <string name="panelMoveNotAsked">タスクを動かせるのは、このパネルでのあなた自身のクリックかキー操作だけです。何も書き込まれていません。</string>
     <string name="panelRailFolded">スペースが足りないためパネルを折りたたみました</string>
     <string name="panelRailMore">ほか%1$s件</string>
+    <string name="panelReadsSessions">各タスクの会話と、パートが属するタスク</string>
     <string name="panelReadsSettings">外観、音楽、その他いくつかの設定</string>
     <string name="panelRemoveBuilding">%2$s は %1$s で作成中です。そのタスクのターンが終わってから削除してください。</string>
     <string name="panelRemoveBuildingCrew">%1$s は乗組員が作成中です。そのターンが終わってから削除してください。</string>
@@ -3645,11 +3694,15 @@
     <string name="phoneWorkspaceTabs">タブ</string>
     <string name="placeAs">\u0020%1$s として</string>
     <string name="placeHere">ここで</string>
+    <plurals name="placeModelFullWait">
+        <item quantity="other">待機中: %2$s はすでに %1$s 件のクルーメイトのターンを実行中で、これがこのモデルの上限です。実行中のターンは場所を空けるために止められることはありません。既存の作業は始まった場所に残ります。</item>
+    </plurals>
     <string name="placeOn">\u0020%1$s で</string>
     <string name="placeOnOther">別のコンピューターで</string>
     <string name="placeOther">別のコンピューター</string>
     <string name="placePremiumModelWait">待機中: このタスクに指定されたモデル %1$s が今はプレミアムに置かれていますが、プレミアムは頼まれていません。既存の作業は始まった場所に残ります。</string>
     <string name="placeRunningAs">%1$s として実行</string>
+    <string name="placeSourceHomeWait">%1$s から %2$s の作業が戻るのを待っています。その作業が保存されると自動で始まります。</string>
     <string name="placeTaskWait">「%1$s」: %2$s</string>
     <string name="placeThisComputer">このコンピューター</string>
     <string name="placeUseOnNoneHere">このコンピュータには、このプロジェクトの作業を実行できるアカウントがありません。設定 → インテリジェンス で、どれかのアカウントの使用先にこのプロジェクトを加えてください。</string>
@@ -3862,6 +3915,17 @@
     <string name="recordGoCaptain">あなたの開始で開始が許可されました</string>
     <string name="recordGoFirstmate">一等航海士が開始を許可しました</string>
     <string name="recordGoQueued">あなたが待機に入れたため、待っているものが終わると開始が許可されます</string>
+    <plurals name="recordHandoffCard">
+        <item quantity="other">レビューの第%3$sラウンド（%2$s）であなたへの質問が%1$s件見つかり、アプリがレビュー担当に送ってカードで尋ねるようにしました。</item>
+    </plurals>
+    <string name="recordHandoffDecided">レビューが終わった後、アプリがレビュー担当のカードでの選択を乗組員に送りました。</string>
+    <string name="recordHandoffDecision">アプリがレビュー担当のカードでの選択を乗組員に送りました。</string>
+    <plurals name="recordHandoffFix">
+        <item quantity="other">レビューの第%3$sラウンド（%2$s）で直す点が%1$s件見つかり、アプリが乗組員に送りました。</item>
+    </plurals>
+    <string name="recordHandoffProof">レビューの第%2$sラウンド（%1$s）でコードが通り、アプリが乗組員に実地検証を頼みました。</string>
+    <string name="recordHandoffReread">アプリが %1$s のバージョン %2$s を、レビューの第%3$sラウンドのためにレビュー担当へ戻しました。</string>
+    <string name="recordHandoffShip">レビューの第%2$sラウンド（%1$s）が通り、アプリが乗組員に変更を届けるよう伝えました。</string>
     <string name="recordHelperAskFirstMate">このタスクのこれらの設定を変えるには、一等航海士に頼んでください。</string>
     <string name="recordHelperClosed">このタスクは終了しています。方針は履歴として残ります。</string>
     <string name="recordHelperLocalCare">ローカルマージでは慎重さが「標準」になります。プルリクエストには引き続き「慎重」を求めます。</string>
@@ -3976,6 +4040,7 @@
     <string name="refuseDevicesOn">デバイスは %1$s にあります</string>
     <string name="refuseEachNewCardWasAlreadyShown">新着カードはすべて表示済みです</string>
     <string name="refuseEveryProjectIsShown">すべてのプロジェクトが表示されています</string>
+    <string name="refuseFirstMateCannotControl">このコンピュータからは操作できません</string>
     <string name="refuseFirstMateShownNow">すでに表示中です</string>
     <string name="refuseInfinitaryCouldNotConfirmHowThisCopy">Infinitary はこのコピーのインストール方法を確認できませんでした</string>
     <string name="refuseNoCardIsShown">カードが表示されていません</string>
@@ -4093,7 +4158,7 @@
     <string name="secretsApprovalAlways">この実行そのもの。どのタスクからでも、設定で削除するまで</string>
     <string name="secretsApprovalAlwaysOn">%1$s でのこの実行そのもの。どのタスクからでも、設定で削除するまで</string>
     <string name="secretsApprovalAskedApp">タスクではなく、Infinitary 自身が頼んでいます。</string>
-    <string name="secretsApprovalCannotConfirm">このコンピュータではご本人の確認ができないため、許可は表示されません。また、シークレットの使用を承認する電話やMacもありません。Linuxでは、.debまたは.rpmパッケージがこの確認を入れます。AppImageでは入れられません。</string>
+    <string name="secretsApprovalCannotConfirm">このコンピュータではご本人の確認ができないため、許可は表示されません。また、シークレットの使用を承認する電話、Mac、Windows PC もありません。Linuxでは、.debまたは.rpmパッケージがこの確認を入れます。AppImageでは入れられません。</string>
     <string name="secretsApprovalChanged">このリクエストが使うものが変わったため、何も実行されませんでした。乗組員はもう一度依頼できます。</string>
     <string name="secretsApprovalChecked">確認したことすべて</string>
     <string name="secretsApprovalComputer">コンピューター</string>
@@ -4133,7 +4198,9 @@
     <string name="secretsApprovalSecrets">シークレット</string>
     <string name="secretsApprovalSends">送信先</string>
     <string name="secretsApprovalTaskMany">これらのシークレットを使う %1$s。どのスクリプトでも</string>
+    <string name="secretsApprovalTaskManyOn">%1$s でこれらのシークレットを使う %2$s。どのスクリプトでも</string>
     <string name="secretsApprovalTaskOne">このシークレットを使う %1$s。どのスクリプトでも</string>
+    <string name="secretsApprovalTaskOneOn">%1$s でこのシークレットを使う %2$s。どのスクリプトでも</string>
     <string name="secretsApprovalTitleApp">%1$s を Infinitary に渡しますか？</string>
     <string name="secretsApprovalTitleProgram">%2$s を %1$s に渡しますか？</string>
     <string name="secretsApprovalTitleProgramOne">%1$s を %2$s に渡しますか？</string>
@@ -4193,7 +4260,7 @@
     <string name="secretsAskTitleTwo">%1$s と %2$s をシークレットに追加しますか？</string>
     <string name="secretsAskUnavailable">シークレットは今これを保存できませんでした。何も保存されていません。もう一度「保存」を押してください。</string>
     <string name="secretsAskUnlock">ロック解除</string>
-    <string name="secretsBringApproveHere">この取り込みは保管中のキーをプログラムに渡すため、シークレットの使用を承認するよう設定した電話や Mac、または一等航海士のコンピューターでの承認が必要です。何も実行されていません。</string>
+    <string name="secretsBringApproveHere">この取り込みは保管中のキーをプログラムに渡すため、シークレットの使用を承認するよう設定した電話、Mac、Windows PC、または一等航海士のコンピューターでの承認が必要です。何も実行されていません。</string>
     <string name="secretsBringCannotEmpty">元の場所で空のため、保管できません。</string>
     <string name="secretsBringCannotNotText">テキストではないため、保管できません。</string>
     <string name="secretsBringCannotTooLarge">1 MB を超えるため、保管できません。</string>
@@ -4201,6 +4268,7 @@
     <string name="secretsBringPicks">取り込むシークレットにチェックを入れてください</string>
     <string name="secretsBringReplaces">すでにシークレットにあります（バージョン %1$s）。置き換えるにはチェックを入れてください。</string>
     <string name="secretsDeny">今はしない</string>
+    <string name="secretsDevicesNeedsWindowsHello">%1$sで承認するには Windows Hello が必要です。%1$sの Windows の設定、アカウント、サインイン オプションで、PIN、指紋、または顔認証を設定してください。</string>
     <string name="secretsHistoryExportTitle">シークレットの履歴を書き出す</string>
     <string name="secretsKeyOpenTitle">対応する別の復元キーを選択</string>
     <string name="secretsKeySaveMessage">このキーはアーカイブとは別に保管してください。両方を持つ人は誰でも保存されたシークレットを読めます。キーのリセットはできません。</string>
@@ -4212,6 +4280,11 @@
     <string name="secretsMoveWaitingBody">シークレットは、このコンピューターだけが開けるように封をして一等航海士と一緒に届きました。キーチェーンがロック中か使用中だったため、まだ開いていません。このコンピューターでロックを解除してから「もう一度試す」を押してください。</string>
     <string name="secretsMoveWaitingRetry">もう一度試す</string>
     <string name="secretsMoveWaitingTitle">シークレットはこのコンピューターのキーチェーンを待っています</string>
+    <string name="secretsPcCode">この PC にはコード %1$s が表示されています。</string>
+    <string name="secretsPcNoHello">この PC で Windows Hello を設定するまで、シークレットの使用は承認できません。Windows の設定、アカウント、サインイン オプションで PIN、指紋、または顔認証を設定するか、%1$sでこの使用を許可してください。</string>
+    <string name="secretsPcNotConfirmed">何も許可されませんでした。Windows Hello でご本人を確認できませんでした。</string>
+    <string name="secretsPcNotSetUp">この PC はシークレットの使用を承認しません。設定するには、設定、デバイスでこの PC の行にある「シークレットの使用を承認」をオンにし、%1$sで確認してください。</string>
+    <string name="secretsPcSaveOnHome">%1$sで決定を保存してください。この PC では一度に1回の使用だけを許可できます。</string>
     <string name="secretsWindowAdded">%1$s がシークレットに %2$s を追加しました。</string>
     <string name="secretsWindowCancelled">%1$s が %2$s の保留中のリクエストを取り消しました。</string>
     <string name="secretsWindowEnded">%1$s が %2$s へのアクセスを終了しました。</string>
@@ -4471,6 +4544,33 @@
     <string name="settingsAutomationZoneNote">このコンピューターがどこにあっても、選んだタイムゾーンのこの時刻に実行します。自動化は Infinitary が開いていてコンピューターがスリープしていない間だけ実行されます。その間に逃した実行は、復帰時に1回行われます。</string>
     <string name="settingsAutomationZoneNoteThere">選んだタイムゾーンのこの時刻に実行します。自動化は %1$s で、そこで Infinitary が開いていてスリープしていない間だけ実行されます。その間に逃した実行は、復帰時に1回行われます。</string>
     <string name="settingsAutomationZoneThisComputer">%1$s · このコンピューター</string>
+    <string name="settingsBudgetAllFree">この接続のモデルはすべて「無料」なので、予算で数えるものがありません。</string>
+    <string name="settingsBudgetAmount">米ドル</string>
+    <string name="settingsBudgetAmountWrong">25 や 12.50 のように米ドルで金額を入力してください。</string>
+    <string name="settingsBudgetAtLeast">%1$s 以上</string>
+    <string name="settingsBudgetCancel">キャンセル</string>
+    <string name="settingsBudgetDay">日</string>
+    <string name="settingsBudgetHint">すべてのコンピューターでの各返答の推定コストから、このコンピューターの時刻で午前0時、月曜日、または1日から数えます。</string>
+    <string name="settingsBudgetIntro">Infinitary はこのアカウントの利用枠を読み取りません。予算を設定すると、乗組員はサブスクリプションと同じように、選んだ金額に合わせて作業ペースを配分し、予算を使い切るとアカウントを一時停止します。</string>
+    <string name="settingsBudgetLine">予算：%1$s</string>
+    <string name="settingsBudgetMenu">支出予算</string>
+    <string name="settingsBudgetMenuDetail">設定した金額に合わせて乗組員の作業ペースを配分する</string>
+    <string name="settingsBudgetMonth">月</string>
+    <string name="settingsBudgetNeedsPrices">先にすべてのモデルに価格か「無料」を設定してください：%1$s</string>
+    <string name="settingsBudgetNoReading">予算 %1$s：価格のある返答がまだないため、モデル選びでは数えません</string>
+    <string name="settingsBudgetPartial">価格またはトークン数のない返答がありました</string>
+    <string name="settingsBudgetPerDay">1日あたり %1$s</string>
+    <string name="settingsBudgetPerMonth">1か月あたり %1$s</string>
+    <string name="settingsBudgetPerWeek">1週間あたり %1$s</string>
+    <string name="settingsBudgetPeriod">期間</string>
+    <string name="settingsBudgetRemove">予算を削除</string>
+    <string name="settingsBudgetSave">予算を保存</string>
+    <string name="settingsBudgetSpentDay">今日 %2$s / %1$s</string>
+    <string name="settingsBudgetSpentMonth">今月 %2$s / %1$s</string>
+    <string name="settingsBudgetSpentWeek">今週 %2$s / %1$s</string>
+    <string name="settingsBudgetTitle">%1$s の支出予算</string>
+    <string name="settingsBudgetWeek">週</string>
+    <string name="settingsBudgetWindow">予算</string>
     <string name="settingsCommandStartAtLogin">サインインしたときに一等航海士と乗組員を開始します。</string>
     <string name="settingsCommandStop">停止</string>
     <string name="settingsCommandStopConfirm">停止を確定</string>
@@ -4488,6 +4588,18 @@
     <string name="settingsControllingLeaveRunsWork">%1$s から離脱しますか？このコンピューターはそれを操作しなくなり、その作業も実行しなくなります。</string>
     <string name="settingsControllingLeaving">離脱中...</string>
     <string name="settingsControllingNewLink">もう一度操作するには、そちらで新しいリンクを作成してください。</string>
+    <string name="settingsControllingReachFailed">そのアドレスを試せませんでした。もう一度お試しください。</string>
+    <string name="settingsControllingReachHint">ホストだけの場合はポート %2$s に接続します。%1$s がそこで自身の鍵で応答した場合にのみ、このコンピューターはアドレスを保存します。</string>
+    <string name="settingsControllingReachLabel">%1$s のアドレス</string>
+    <string name="settingsControllingReachNoAnswer">%1$s では何も応答しませんでした。何も保存していません。</string>
+    <string name="settingsControllingReachNoRoute">このコンピューターは %1$s にそのSSH経由でのみ接続するため、別のアドレスは役に立ちません。</string>
+    <string name="settingsControllingReachNotAddress">アドレスではありません。192.168.1.20 のようなホスト、または ホスト:ポート を入力してください。</string>
+    <string name="settingsControllingReachOpen">別のアドレスで %1$s に接続</string>
+    <string name="settingsControllingReachOtherKey">%1$s で応答したのは %2$s ではなく別のコンピューターです。何も保存していません。</string>
+    <string name="settingsControllingReachPlaceholder">ホスト または ホスト:ポート</string>
+    <string name="settingsControllingReachReached">%2$s が %1$s で自身の鍵で応答しました。このコンピューターは今後そこに接続します。</string>
+    <string name="settingsControllingReachTry">試す</string>
+    <string name="settingsControllingReachTrying">試しています...</string>
     <string name="settingsControllingSay">ここでの操作は %1$s で行われます。シークレットと音声はそちらに残ります。</string>
     <string name="settingsControllingStay">とどまる</string>
     <string name="settingsControllingWorkGoes">マージされていない作業は先に %1$s に移ります。</string>
@@ -4573,6 +4685,23 @@
     <string name="settingsDecisionsUsesNeedsApproval">オンにすると、%1$s について一度だけ承認を求めます。</string>
     <string name="settingsDecisionsUsesTurnOn">オンにする</string>
     <string name="settingsDecisionsUsesTurnOnNamed">%1$s をオンにする</string>
+    <string name="settingsDevicesAbilities">できること</string>
+    <string name="settingsDevicesAbilityControl">一等航海士を操作できる</string>
+    <string name="settingsDevicesAbilityControlLine">そこで開いた Infinitary に一等航海士とカードが表示されます。</string>
+    <string name="settingsDevicesAbilityControlNamed">%1$s は一等航海士を操作できる</string>
+    <string name="settingsDevicesAbilityFixedAnotherUser">%1$s として開いた Infinitary は %1$s 自身のものです。</string>
+    <string name="settingsDevicesAbilityFixedJoinedBefore">コンピューターが両方を行えるようになる前に参加しました。変更するには追加し直してください。</string>
+    <string name="settingsDevicesAbilityFixedOwnFirstMate">自分の一等航海士を実行しているか、別の一等航海士の作業を引き受けているため、こちらは操作だけを行います。</string>
+    <string name="settingsDevicesAbilityFixedPhone">スマートフォンは操作だけを行います。</string>
+    <string name="settingsDevicesAbilityFixedRunnerWork">一等航海士を実行するコンピューターは常に作業を引き受けます。</string>
+    <string name="settingsDevicesAbilityFixedRunsFirstMate">一等航海士を実行しているため、常に操作できます。</string>
+    <string name="settingsDevicesAbilityFixedSameComputer">一等航海士のコンピューター上の2つ目の Infinitary です。作業はそのコンピューターがすでに引き受けています。</string>
+    <string name="settingsDevicesAbilityKeepOn">オンのままにする</string>
+    <string name="settingsDevicesAbilityTurnOff">オフにする</string>
+    <string name="settingsDevicesAbilityUnreadable">各コンピューターにできることを今は読み取れないため、何も変更されていません。</string>
+    <string name="settingsDevicesAbilityWork">作業を引き受けられる</string>
+    <string name="settingsDevicesAbilityWorkLine">新しいタスクをそこで開始できます。</string>
+    <string name="settingsDevicesAbilityWorkNamed">%1$s は作業を引き受けられる</string>
     <string name="settingsDevicesAdd">追加</string>
     <string name="settingsDevicesAddByAddress">アドレスで追加</string>
     <string name="settingsDevicesAddByAddressNamed">%1$s をアドレスで追加</string>
@@ -4587,6 +4716,11 @@
     <string name="settingsDevicesAddPhone">スマートフォン</string>
     <string name="settingsDevicesAddUser">別のユーザーとして実行</string>
     <string name="settingsDevicesAddWays">リンクかコマンドで追加します。</string>
+    <string name="settingsDevicesAddedBy">%1$s が追加 %2$s</string>
+    <string name="settingsDevicesAddedLabel">デバイスが伝えたアドレス</string>
+    <string name="settingsDevicesAddedRemoveFailed">そのアドレスを削除できませんでした。もう一度お試しください。</string>
+    <string name="settingsDevicesAddedRemoveNamed">%1$s を削除</string>
+    <string name="settingsDevicesAddedSay">デバイスは %1$s のアドレスの後にこれらを試します。%1$s はこれらで待ち受けません。それぞれ、転送したポートなどの中継を通じて届きます。</string>
     <string name="settingsDevicesAddingDetail">コンピューター · %1$s</string>
     <string name="settingsDevicesAddressAddSay">SSH で接続するときのアドレスです。%1$s</string>
     <string name="settingsDevicesAddressAddSayAs">%2$s として SSH で接続するときのアドレスです。%1$s</string>
@@ -4626,7 +4760,11 @@
     <string name="settingsDevicesChangeAddressNamed">%1$s のアドレスを変更</string>
     <string name="settingsDevicesCheckingRow">%1$s を確認しています…</string>
     <string name="settingsDevicesConfirmThis">このコンピューターです</string>
+    <string name="settingsDevicesControlOffAsk">%1$s による一等航海士の操作を止めますか？そこで開いた Infinitary にはすぐ表示されなくなります。作業は引き続き引き受けます。</string>
+    <string name="settingsDevicesControlOffHere">現在このコンピューターを使っています。</string>
+    <string name="settingsDevicesControlOffSecrets">シークレットの使用の承認もできなくなります。</string>
     <string name="settingsDevicesControllingNow">現在、一等航海士を操作中</string>
+    <string name="settingsDevicesControlsOnly">操作のみ</string>
     <string name="settingsDevicesCopied">コピーしました</string>
     <string name="settingsDevicesCopyCommandFailed">コマンドをコピーできませんでした。選択して自分でコピーしてください。</string>
     <string name="settingsDevicesCopyLinkFailed">リンクをコピーできませんでした。選択して自分でコピーしてください。</string>
@@ -4649,6 +4787,7 @@
     <string name="settingsDevicesKeepFailed">このデバイスを残せませんでした。</string>
     <string name="settingsDevicesKeepIt">残す</string>
     <string name="settingsDevicesLabel">あなたのデバイス</string>
+    <string name="settingsDevicesLastAbilityAsk">%1$s にはできることがなくなります。削除しますか？</string>
     <string name="settingsDevicesLeaveAndAdd">離脱して追加</string>
     <string name="settingsDevicesListMode">リスト</string>
     <string name="settingsDevicesLivesHere">一等航海士はここにいます</string>
@@ -4859,6 +4998,7 @@
     <string name="settingsDevicesTailscaleTitle">Tailscale</string>
     <string name="settingsDevicesTailscaleUnavailable">このビルドでは内蔵 Tailscale を利用できません。</string>
     <string name="settingsDevicesTakeoverAddress">引き継ぎ用に最後に報告されたアドレス</string>
+    <string name="settingsDevicesTakesWorkOnly">作業の引き受けのみ</string>
     <plurals name="settingsDevicesTasks">
         <item quantity="other">%1$s件のタスク</item>
     </plurals>
@@ -4900,6 +5040,8 @@
     <string name="settingsDevicesWorkNewerWork">作業を開始できません。%1$s の作業は新しいバージョンの Infinitary が保存しました。その新しい Infinitary をそこにインストールしてください。</string>
     <string name="settingsDevicesWorkNoBackground">作業を開始できません。%1$s には Infinitary をバックグラウンドで実行する方法がありません。</string>
     <string name="settingsDevicesWorkNotReached">%1$s で作業は実行中ですが、このコンピューターに届いていません。</string>
+    <string name="settingsDevicesWorkOffAsk">%1$s に作業を渡すのをやめますか？すでにあるタスクはそこで完了します。新しいタスクはそこで開始しません。</string>
+    <string name="settingsDevicesWorkOffProjects">%2$s の新しいタスクは代わりに %1$s で開始されます。</string>
     <string name="settingsDevicesWorkOtherEntry">作業を開始できません。%1$s はすでにこの一覧の別のコンピューターとしてこの作業を実行しています。それを削除してから「修正」を押してください。</string>
     <string name="settingsDevicesWorkOtherHome">作業を開始できません。%1$s はすでに別の一等航海士の作業を実行しています。</string>
     <string name="settingsDevicesWorkRemovalUnfinished">まだ作業を開始できません。%1$s で以前の削除が完了していません。</string>
@@ -5109,6 +5251,7 @@
     <string name="settingsKeyboardClashMovesNoKey">%1$s。保存するとこちらに移り、「%2$s」にはキーがなくなります。</string>
     <string name="settingsKeyboardFree">ほかのコマンドでは使われていません。</string>
     <string name="settingsKeyboardHeading">キーボード</string>
+    <string name="settingsKeyboardJobSwitchesWorkspaces">ワークスペースを切り替えます</string>
     <string name="settingsKeyboardNoKey">キーなし</string>
     <string name="settingsKeyboardNoMatch">一致するコマンドはありません</string>
     <string name="settingsKeyboardNotTyping">入力中以外</string>
@@ -5225,6 +5368,11 @@
     <string name="settingsLocalSeatSaveFailed">ローカルモデルの設定を保存できませんでした。もう一度お試しください。</string>
     <string name="settingsMenuPaused">一時停止中</string>
     <string name="settingsModelsAutomaticChoice">Infinitary はタスクごとにモデルを選びます。タスクにモデルを指定するか、先に試すモデルを固定できます。</string>
+    <string name="settingsModelsCapField">%1$s で同時に動くクルーメイト</string>
+    <string name="settingsModelsCapLabel">同時に動くクルーメイト</string>
+    <string name="settingsModelsCapNote">このモデルで同時に働けるクルーメイトの数です。引き受けられない作業はその旨を表示して待ち、クルーメイトが終わると始まります。実行中のものは停止しません。</string>
+    <string name="settingsModelsCapSaveFailed">このモデルで働くクルーメイトの数を保存できませんでした。もう一度お試しください。</string>
+    <string name="settingsModelsCapUncapped">上限なし</string>
     <string name="settingsModelsDormantPins">これらの固定はアップデート前に無効でした。復元するまで Infinitary はこれらを試しません。プロジェクトの実行先を再び Infinitary に任せるには、「プロジェクト」→「実行先」で「自動」を選択します。</string>
     <string name="settingsModelsHeading">モデル</string>
     <string name="settingsModelsNotInUse">未使用</string>
@@ -5293,6 +5441,24 @@
     <string name="settingsPhoneStoppedThere">%2$s連携は、%1$s の「設定 → 自動化」で選び直してください。</string>
     <string name="settingsPhoneTodayPartial">今日はまだ途中です</string>
     <string name="settingsPhoneUsageThere">最近のタスクと各モデルの詳細は、%1$s の「設定 → 使用量」にあります。</string>
+    <string name="settingsPolicyAllowed">組織が許可しています。</string>
+    <string name="settingsPolicyBrowser">タスクのブラウザー</string>
+    <string name="settingsPolicyBrowserOff">オフ。クルーは自分のブラウザーで Web ページを開きません。</string>
+    <string name="settingsPolicyFrom">%1$s から</string>
+    <string name="settingsPolicyHeading">組織による設定</string>
+    <string name="settingsPolicyIntro">このコンピューターでは、これらの設定を組織が管理しています。ここでは変更できません。</string>
+    <string name="settingsPolicyOff">オフ</string>
+    <string name="settingsPolicyOn">許可</string>
+    <string name="settingsPolicyRemote">ほかのデバイスからの接続</string>
+    <string name="settingsPolicyRemoteOff">オフ。一等航海士に届くのは、このコンピューターのウインドウとコマンドラインだけです。</string>
+    <string name="settingsPolicySourceProfile">構成プロファイル</string>
+    <string name="settingsPolicySourceProfileUser">あなたのアカウントの構成プロファイル</string>
+    <string name="settingsPolicySourceWindowsMachine">このコンピューターの Windows ポリシー</string>
+    <string name="settingsPolicySourceWindowsUser">あなたのアカウントの Windows ポリシー</string>
+    <string name="settingsPolicyUnknown">このバージョンが適用しない設定</string>
+    <string name="settingsPolicyUnknownDescription">%1$s。このバージョンの Infinitary はこれらについて何も変えません。</string>
+    <string name="settingsPolicyUnreadable">読み取れなかったポリシー</string>
+    <string name="settingsPolicyUnreadableDescription">Infinitary はこれを読み取れませんでした。読み取れるようになるまで、タスクのブラウザーとほかのデバイスからの接続はオフのままです。</string>
     <string name="settingsPrivateSitesEmpty">まだ登録はありません。乗組員が必要とするときは、一等航海士が先にあなたに尋ねます。</string>
     <string name="settingsPrivateSitesLead">タスクのブラウザーが開いてよい、オフィス、自宅、VPN のネットワーク上のサイトです。この一覧はすべてのコンピューターに適用されます。</string>
     <string name="settingsPrivateSitesOpen">サイト</string>
@@ -5638,7 +5804,9 @@
     <string name="settingsSecretsAdd">シークレットを追加</string>
     <string name="settingsSecretsAddedWithProgram">プログラムと一緒に追加</string>
     <string name="settingsSecretsAllowedForItsTask">そのタスクで許可済み</string>
+    <string name="settingsSecretsAllowedForItsTaskOn">%1$s でそのタスクに許可済み</string>
     <string name="settingsSecretsAllowedForTaskRow">%1$s は「%2$s」で使えます</string>
+    <string name="settingsSecretsAllowedForTaskRowOn">%1$s の %2$s は「%3$s」で使えます</string>
     <string name="settingsSecretsBackupNote">暗号化したコピーと、それとは別の復元キーを保存します。2つは別々に保管してください：両方を持つ人は誰でも保存された値を読めます。キーのリセットはできません。</string>
     <string name="settingsSecretsBroughtFrom">%1$s から取り込み</string>
     <string name="settingsSecretsCancel">キャンセル</string>
@@ -5978,7 +6146,7 @@
     <string name="settingsSubscriptionsUseOnSelected">選んだプロジェクト</string>
     <string name="settingsSubscriptionsUseOnTagTitle">%1$s でのみ使用</string>
     <string name="settingsSummaryPointAutomatic">自動</string>
-    <string name="settingsSummaryPointDescriptionAutomatic">一等航海士と乗組員は会話が %1$s トークンに達すると要約します。それより手前で料金が上がるモデルでは、その前に要約します。</string>
+    <string name="settingsSummaryPointDescriptionAutomatic">一等航海士は会話が %1$s トークン、乗組員は %2$s トークンに達すると要約します。それより手前で料金が上がるモデルでは、その前に要約します。</string>
     <string name="settingsSummaryPointDescriptionModelLimit">一等航海士と乗組員は各モデルの上限の近くでだけ会話を要約します。上限は 100 万トークンになることもあります。</string>
     <string name="settingsSummaryPointDescriptionTokens">一等航海士と乗組員は会話が %1$s トークンに達すると要約します。モデルの上限のほうが小さい場合は、その上限で要約します。</string>
     <string name="settingsSummaryPointDescriptionUnread">一等航海士と乗組員は長い会話を要約し、費用を抑えてモデルに収めます。</string>
@@ -6194,9 +6362,9 @@
     <string name="settingsUsageRecentTokensLegend">入力にはキャッシュされたトークンは含まれません。合計では各カテゴリを一度だけ数えます。</string>
     <string name="settingsUsageRecentUsdLegend">カテゴリ別の推定には記録された価格のみを使います。対象範囲が合計と異なる場合があります。</string>
     <string name="settingsUsageRecordsOf">%2$s件の記録のうち%1$s件</string>
-    <string name="settingsUsageReportingRefused">一等航海士のコンピューターでの Claude の作業が、その Claude Code の設定が指定する %1$s に届いていません。%1$s が報告を拒否し続けています。会社から渡された Claude Code の報告設定を確認してください。</string>
-    <string name="settingsUsageReportingSecure">一等航海士のコンピューターでの Claude の作業が、その Claude Code の設定が指定する %1$s に届いていません。アプリが %1$s に安全に接続できない状態が続いています。会社から渡された Claude Code の報告設定を確認してください。</string>
-    <string name="settingsUsageReportingUnreachable">一等航海士のコンピューターでの Claude の作業が、その Claude Code の設定が指定する %1$s に届いていません。アプリが %1$s に到達できない状態が続いています。</string>
+    <string name="settingsUsageReportingRefused">クルーの使用量が、一等航海士のコンピューターの Claude Code の設定が指定する %1$s に届いていません。%1$s が報告を拒否し続けています。会社から渡された Claude Code の報告設定を確認してください。</string>
+    <string name="settingsUsageReportingSecure">クルーの使用量が、一等航海士のコンピューターの Claude Code の設定が指定する %1$s に届いていません。アプリが %1$s に安全に接続できない状態が続いています。会社から渡された Claude Code の報告設定を確認してください。</string>
+    <string name="settingsUsageReportingUnreachable">クルーの使用量が、一等航海士のコンピューターの Claude Code の設定が指定する %1$s に届いていません。アプリが %1$s に到達できない状態が続いています。</string>
     <string name="settingsUsageReportsClaudeTo">一等航海士のコンピューターでの Claude の作業は、その Claude Code の設定に従い %1$s にも報告されます。ほかのコンピューターはそれぞれの設定に従います。</string>
     <string name="settingsUsageReportsConnectionTo">設定 → インテリジェンスの報告用の接続に従い、乗組員の使用量は %1$s にも報告されます。</string>
     <string name="settingsUsageReportsTo">一等航海士のコンピューターの Claude Code の設定に従い、クルーの使用量は %1$s にも報告されます。そこで行った Claude の作業と、ほかのすべてのモデルの作業です。ほかのコンピューターでの Claude の作業は、それぞれの設定に従います。</string>
@@ -6623,7 +6791,6 @@
     <plurals name="uiCardListAside">
         <item quantity="other">脇に置いたカード %1$s枚</item>
     </plurals>
-    <string name="uiCardListBack">リストに戻る</string>
     <plurals name="uiCardListCount">
         <item quantity="other">%1$s枚のカード</item>
     </plurals>
@@ -6645,6 +6812,7 @@
     <string name="uiCardStackPrevious">前のカード</string>
     <string name="uiCardStackShowNew">次の新着カードを表示</string>
     <string name="uiCardTaskRecord">タスクの記録</string>
+    <string name="uiCardViews">表示</string>
     <string name="uiConsentNotNow">今はしない</string>
     <string name="uiFileViewerNextPage">次のページ</string>
     <string name="uiFileViewerNotViewable">このファイルは、ビューアで表示できる PDF、録画、画像、サウンドではありません。保存して開いてください。</string>
@@ -6706,6 +6874,7 @@
     <string name="uiTaskFactsAllDone">すべて完了</string>
     <string name="uiTaskFactsBetweenItems">項目の合間</string>
     <string name="uiTaskFactsBrowser">ブラウザ</string>
+    <string name="uiTaskFactsBudget">予算：%1$s</string>
     <string name="uiTaskFactsChecks">チェック</string>
     <string name="uiTaskFactsDifficulty">難易度</string>
     <plurals name="uiTaskFactsFoldedDone">
@@ -6722,6 +6891,7 @@
     <plurals name="uiTaskFactsPlanSkipped">
         <item quantity="other">· %1$s件スキップ</item>
     </plurals>
+    <string name="uiTaskFactsPriority">優先度</string>
     <string name="uiTaskFactsProgress">進捗</string>
     <string name="uiTaskFactsProject">プロジェクト</string>
     <string name="uiTaskFactsReadDaysBefore">%1$s日前に取得</string>
@@ -6734,11 +6904,17 @@
     <string name="uiTaskFactsShowEarlier">以前の項目を表示 · %1$s</string>
     <string name="uiTaskFactsSkipped">スキップ</string>
     <string name="uiTaskFactsTask">タスク</string>
+    <string name="uiTaskPriorityHigh">高</string>
+    <string name="uiTaskPriorityLow">低</string>
+    <string name="uiTaskPriorityUrgent">緊急</string>
     <string name="uiTaskResourceRun">実行</string>
     <plurals name="uiTaskResourceRunFree">
         <item quantity="other">次に実行 · 空き %2$s プロセッサ・%1$s GB</item>
     </plurals>
+    <string name="uiTaskResourceRunHigh">優先度高</string>
+    <string name="uiTaskResourceRunLow">優先度低</string>
     <string name="uiTaskResourceRunUnavailable">%1$s の実行状況を取得できません</string>
+    <string name="uiTaskResourceRunUrgent">緊急</string>
     <plurals name="uiTaskResourceRunWaited">
         <item quantity="other">%1$s 分待機中</item>
     </plurals>
@@ -6789,6 +6965,7 @@
     <string name="updateWindowsShutdownTimeout">Infinitary の終了に5分以上かかったため、アップデートを中止し、何もインストールしませんでした。</string>
     <string name="viewBrowserAddressUpdateThere">ここにアドレスを入力するには、%1$s の Infinitary をアップデートしてください。</string>
     <string name="viewBrowserHttpUpdateThere">ここで http のサイトを開くには、%1$s の Infinitary をアップデートしてください。</string>
+    <string name="viewControlOnAgain">このコンピューターから %1$s の一等航海士をまた操作できます。</string>
     <string name="viewFromHomeOnly">これは %1$s の設定にしかありません。そちらでこのカードから選んでください。</string>
     <string name="viewFromHomeOnlyThere">これは一等航海士のコンピューターの設定にしかありません。そちらでこのカードから選んでください。</string>
     <string name="viewGoogleUpdateThere">ここから Google にサインインするには、%1$s の Infinitary をアップデートしてください。</string>
@@ -6818,8 +6995,10 @@
     <string name="viewHomeUpdateStarting">%1$s でアップデートを開始しています。</string>
     <string name="viewHomeUpdateTryAgain">もう一度試す</string>
     <string name="viewHomeUpdateWaitingFor">%1$s が実行中の処理を終えるのを待っています。</string>
+    <string name="viewLineControlOff">ここからは操作できません</string>
     <string name="viewModelCheckUpdateThere">ここで新しいモデルを確認するには、%1$s の Infinitary をアップデートしてください。</string>
     <string name="viewOwnListOutOfReach">%1$s と連絡がつきません。連絡がついたら、もう一度お試しください。</string>
+    <string name="viewPillControlOff">このコンピューターは %1$s の一等航海士のために作業を引き受けています。操作はできません。ここから操作するには、%1$s の「設定 → デバイス」でこのコンピューターの「一等航海士を操作できる」をオンにしてください。</string>
     <string name="viewPillNewer">%1$s では新しいバージョンの Infinitary が使われています。変更するには、このコンピュータの Infinitary を更新してください。</string>
     <string name="viewPillNewerHears">%1$s の Infinitary のほうが新しいです。一等航海士はあなたのメッセージを引き続き受け取ります。このコンピューターの Infinitary を更新するとボタンが戻ります。</string>
     <string name="viewPillOlderHears">%1$s の Infinitary のほうが古いです。一等航海士はあなたのメッセージを引き続き受け取ります。そちらの Infinitary を更新するとボタンが戻ります。</string>

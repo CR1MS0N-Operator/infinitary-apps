@@ -2,16 +2,11 @@ import type { BrowserViewer } from "@core/browser/browserViews";
 import type { HomeConnection } from "@core/connection/connection";
 import type { AddressSignIn } from "@core/devices/addressSignIn";
 import { thisDeviceUser } from "@core/devices/deviceUser";
-import {
-  claimLink,
-  dialHome,
-  HomeKeyMismatchError,
-  PairRefusedError,
-  probeHome,
-} from "@core/devices/dial";
+import { dialHome, PairRefusedError } from "@core/devices/dial";
 import { FirstMates, OWN, PRIMARY, runsWorkFor } from "@core/devices/firstMates";
-import { type Joined, JoinedHome } from "@core/devices/joinedHome";
-import { foldProof, windowFromWork, workFromWindow } from "@core/helper/fromWindow";
+import { JoinedHome } from "@core/devices/joinedHome";
+import { reachShown } from "@core/devices/reachAnother";
+import { workFromWindow } from "@core/helper/fromWindow";
 import { homeDialOptions } from "@core/helper/route";
 import type { Launcher } from "@core/helper/serviceLifecycle";
 import type { InBackground } from "@core/helper/words";
@@ -21,10 +16,10 @@ import { HOME_MOVING, setAsideRecord, WAY_BACK_KEY } from "@core/homeMove/record
 import type { HostNotifications } from "@core/host";
 import type { Core } from "@core/index";
 import { hostPlatform, hostPlatformProfile } from "@core/platform";
+import type { ClientTailscaleDialer } from "@core/tailscale/clientDialer";
 import type { UpdateChecker } from "@core/update/updateChecker";
 import { COMPUTER, HERE } from "@shared/deviceNames";
 import {
-  type DeviceFold,
   type DeviceGrant,
   type JoinOutcome,
   linkDialingFirst,
@@ -37,21 +32,24 @@ import { replayedPointing } from "@shared/events";
 import type { FirstMateReach, FirstMatesView } from "@shared/firstMates";
 import type { CoreInvokeChannel, InvokeResponse, PushChannel } from "@shared/ipc";
 import type { JoinAtAnswer, JoinAtOptions } from "@shared/joinByAddress";
-import { DEFAULT_SAVED_KEYMAP, type SavedKeymap, type SavedKeymapRead } from "@shared/keymap";
 import type { PanelFiles, PanelFilesRequest, PanelLibrary } from "@shared/personal/panelFiles";
 import type { KeySystem } from "@shared/platform";
-import { DEFAULT_SHELL_PREFERENCES, type ShellPreferences } from "@shared/preferences";
 import type { WindowKeyReminders } from "@shared/windowAnswer";
 import type { WorkSetupReport } from "@shared/workSetup";
 import { Attendance, type AttendanceOptions } from "./attendance";
 import { type BesideOptions, BesideWindow } from "./besideWindow";
 import type { PictureSource } from "./frames/frameProtocol";
+import { heard, type JoinRefusal, joinRefusal } from "./joinRefusals";
 import { InstalledKeymap, type SizeCommandHandlers } from "./keyboard";
+import { OwnLookOver } from "./ownLookOver";
 import { PresenceWatch } from "./presenceWatch";
 import { type OwnedRun, sameRun } from "./runCommand";
+import { SwitchablePreferences } from "./shellLooks";
+import { ShellTailscale } from "./shellTailscale";
 import { LocalWindow, type LocalWindowOptions } from "./view/localWindow";
-import { OWN_LOOK, VIEW_PUSHES, ViewBackend, type ViewBackendOptions } from "./view/viewBackend";
-import { type PreferenceSource, sizeCommands } from "./windowSize";
+import { VIEW_PUSHES, ViewBackend, type ViewBackendOptions, WINDOW_LOOK } from "./view/viewBackend";
+import { sizeCommands } from "./windowSize";
+import { WorkGrant } from "./workGrant";
 
 /**
  * The pushes about a first mate's own work - the ones a view shows from the
@@ -207,6 +205,7 @@ export type ShellOptions = {
   openPage?: (url: string) => Promise<void>;
   /** Where a view catches a sign-in's return (`ViewBackendOptions.returnHost`). */
   returnHost?: string;
+  dialTailscale?: ClientTailscaleDialer;
   /** This Mac's approver of Secrets uses, made when it becomes a view (`ViewBackendOptions.approver`). */
   approver?: ViewBackendOptions["approver"];
   secretClipboard?: ViewBackendOptions["secretClipboard"];
@@ -217,6 +216,8 @@ export type ShellOptions = {
   now?: () => number;
   /** Opens a view; tests stand in their own link. */
   view?: Pick<ViewBackendOptions, "link">;
+  /** Whether this computer holds a private-network address, read in place of its own network in a development run. */
+  privateNetwork?: () => boolean;
   /**
    * Whose keys this computer's keyboard presses (docs/keyboard.md, "Keys on
    * each system"): the app passes its desktop's; a Mac's when absent.
@@ -232,81 +233,9 @@ function runsWorkHere(): boolean {
   return systemRunsWork(hostPlatformProfile().system ?? undefined);
 }
 
-/** The window's look and keys, from whichever this app is now; a switch tells every follower. */
-class SwitchablePreferences implements PreferenceSource {
-  private source: PreferenceSource | null = null;
-  private detach: (() => void) | null = null;
-  private readonly listeners = new Set<(value: ShellPreferences) => void>();
-
-  use(source: PreferenceSource): void {
-    this.detach?.();
-    this.source = source;
-    this.detach = source.subscribe((value) => this.tell(value));
-    this.tell(source.get());
-  }
-
-  get(): ShellPreferences {
-    return this.source?.get() ?? DEFAULT_SHELL_PREFERENCES;
-  }
-
-  subscribe(listener: (value: ShellPreferences) => void): () => void {
-    this.listeners.add(listener);
-    return () => {
-      this.listeners.delete(listener);
-    };
-  }
-
-  keymap(): SavedKeymapRead {
-    return this.source?.keymap() ?? { saved: DEFAULT_SAVED_KEYMAP, unreadable: false };
-  }
-
-  setKeymap(keymap: SavedKeymap): void {
-    if (!this.source) throw new Error("Infinitary has not started yet.");
-    this.source.setKeymap(keymap);
-  }
-
-  private tell(value: ShellPreferences): void {
-    for (const listener of this.listeners) listener(value);
-  }
-}
-
-/**
- * One look for every first mate (docs/view.md, "Several first mates"): while
- * the window shows another first mate, its size, theme and keys stay this
- * computer's own first mate's, and only whether the captain's panels run is
- * the shown one's, as that is its own switch.
- */
-class OwnLookOver implements PreferenceSource {
-  constructor(
-    private readonly own: PreferenceSource,
-    private readonly shown: PreferenceSource,
-  ) {}
-
-  get(): ShellPreferences {
-    return { ...this.own.get(), panels: this.shown.get().panels };
-  }
-
-  subscribe(listener: (value: ShellPreferences) => void): () => void {
-    const tell = () => listener(this.get());
-    const stopOwn = this.own.subscribe(tell);
-    const stopShown = this.shown.subscribe(tell);
-    return () => {
-      stopOwn();
-      stopShown();
-    };
-  }
-
-  keymap(): SavedKeymapRead {
-    return this.own.keymap();
-  }
-
-  setKeymap(keymap: SavedKeymap): void {
-    this.own.setKeymap(keymap);
-  }
-}
-
 export class Shell {
   readonly preferences = new SwitchablePreferences();
+  readonly tailscale: ShellTailscale;
   /** The window's keys, this computer's own whichever this app is (docs/keyboard.md). */
   readonly keymap: InstalledKeymap;
   /**
@@ -314,6 +243,8 @@ export class Shell {
    * share: one queue, written through `dispatch` as the picker's choice is.
    */
   readonly size: SizeCommandHandlers = sizeCommands(this);
+  readonly reachAt = (text: string) =>
+    reachShown(text, this.firstMates, this.shownView(), this.options.work);
   private mode: HomeMode | ViewMode | BesideMode | null = null;
   /** Whether a window of this program is in front, as it last said (`windowFront`). */
   private inFront = false;
@@ -350,10 +281,15 @@ export class Shell {
   private readonly now: () => number;
   /** The first mates this computer keeps (docs/view.md, "Several first mates"). */
   readonly firstMates: FirstMates;
-  /** What the last pinned check of each kept first mate not shown found, by its id. */
-  private readonly reach = new Map<string, FirstMateReach>();
-  /** The checks running now, so one asked meanwhile waits for them. */
-  private reaching: Promise<void> | null = null;
+  /**
+   * The link to each kept first mate, by its id, the shown one's included
+   * (docs/view.md, "Several first mates"): opened once and kept while the
+   * app runs, so its cards notify here whichever first mate the window shows.
+   */
+  private readonly links = new Map<string, ViewBackend>();
+  /** Each link's reach as the list last said it, so only a change is pushed again. */
+  private readonly reachTold = new Map<string, FirstMateReach>();
+  private readonly workGrant: WorkGrant;
   /** This computer's own name, once read, which its own first mate's row says. */
   private ownName: string | null = null;
   /** What `keepsOthers` last answered, which the list carries for the join question's words. */
@@ -362,9 +298,15 @@ export class Shell {
   private signingIn = false;
 
   constructor(private readonly options: ShellOptions) {
+    this.tailscale = new ShellTailscale(() => this.mode, options);
     this.now = options.now ?? Date.now;
     this.keymap = new InstalledKeymap(this.preferences, options.keySystem ?? "mac");
     this.firstMates = new FirstMates(options.joined.folder());
+    this.workGrant = new WorkGrant({
+      workDir: options.work?.dataDir,
+      joined: options.joined,
+      firstMates: this.firstMates,
+    });
   }
 
   /**
@@ -394,28 +336,29 @@ export class Shell {
     const list = this.firstMates.read();
     // A grant the work keeps opens the window as that home's view, as it
     // always has for a computer added by a command or its address, unless this
-    // window kept its own first mate when that grant came (`waitingGrant`).
+    // window kept its own first mate when that grant came (`WorkGrant.waiting`).
     // A first mate started by a command never opens it: only a window does.
     if (!list.own) {
       const joined = this.options.joined.read();
-      if (joined) this.followWork(joined);
+      if (joined) this.workGrant.follow(joined);
       this.becomeView(list.shown);
-      void this.checkReach();
+      this.openLinks();
       return;
     }
-    const fromWork = this.options.headless ? null : this.openFromWork();
+    const fromWork = this.options.headless ? null : this.workGrant.open();
     if (fromWork) {
-      this.followWork(fromWork);
+      this.workGrant.follow(fromWork);
       this.becomeView(PRIMARY);
+      this.openLinks();
       return;
     }
     await this.becomeHome();
     // The window opens on the first mate it showed last; never by itself on another.
     if (!this.options.headless && list.shown !== OWN && this.mode?.kind === "home") {
-      this.mode.shown = { id: list.shown, view: this.makeView(list.shown) };
+      this.mode.shown = { id: list.shown, view: this.linkFor(list.shown) };
       this.followLook();
     }
-    void this.checkReach();
+    this.openLinks();
   }
 
   core(): Core | null {
@@ -445,29 +388,90 @@ export class Shell {
     supported: () => this.options.notifications.supported(),
     focused: () => this.options.notifications.focused() && !this.showsAnother(),
     show: (notification) =>
-      this.options.notifications.show(
-        this.showsAnother()
-          ? {
-              ...notification,
-              opening: () => (this.showsAnother() ? this.show(OWN) : Promise.resolve(false)),
-            }
-          : notification,
-      ),
+      this.options.notifications.show({
+        ...notification,
+        ...this.subtitleOf(OWN),
+        opening: this.openerOf(OWN),
+      }),
   };
+
+  /**
+   * One kept first mate's notifications (docs/view.md, "Notifications"): the
+   * shown one's stay quiet while a window here has the focus, as ever; one
+   * the window does not show posts with the window in front too, since its
+   * window is not that one, and a click shows it before its card opens.
+   */
+  private notificationsOf(id: string, link: () => ViewBackend): HostNotifications {
+    const host = this.options.notifications;
+    const shown = () => this.shownView()?.view === link();
+    return {
+      supported: () => host.supported(),
+      focused: () => shown() && host.focused(),
+      show: (notification) =>
+        host.show({ ...notification, ...this.subtitleOf(id), opening: this.openerOf(id, link) }),
+    };
+  }
+
+  /**
+   * What a notification's click does first: shows its first mate, when the
+   * window shows another then. It is read at the click, not when the card
+   * posted, since the window may have switched between the two; it answers
+   * whether the windows started over, false when nothing changed.
+   */
+  private openerOf(id: string, link?: () => ViewBackend): () => Promise<boolean> {
+    return async () => {
+      if (id === OWN) return this.showsAnother() ? this.show(OWN) : false;
+      const open = this.links.get(id);
+      return open !== undefined && open === link?.() && this.shownView()?.view !== open
+        ? this.show(id)
+        : false;
+    };
+  }
+
+  /** Which first mate a notification is from, named while this computer keeps more than one. */
+  private subtitleOf(id: string): { subtitle?: string } {
+    const list = this.firstMates.read();
+    if (list.entries.length + (list.own ? 1 : 0) < 2) return {};
+    if (id === OWN) return { subtitle: this.ownName ?? HERE.This };
+    const said = this.links.get(id)?.thisMac();
+    const name =
+      said?.role === "view" ? said.name : (this.firstMates.store(id).read()?.name ?? null);
+    return name ? { subtitle: name } : {};
+  }
 
   thisMac(): ThisMac {
     const shown = this.shownView();
     if (shown) return this.keptMac(shown.id, shown.view.thisMac());
     const beside = this.mode?.kind === "beside";
     const command = this.mode?.kind === "beside" ? this.mode.beside.notice() : null;
+    const workFor = this.ownShown() ? this.workGrant.controlSaid() : null;
     return {
       role: "home",
       left: this.options.joined.left(),
+      ...(workFor ? { workFor } : {}),
       ...(this.homeCaughtUp ? { caughtUp: this.homeCaughtUp } : {}),
       ...(this.homeLinkBack ? { linkBack: this.homeLinkBack } : {}),
       ...(command ? { command } : {}),
       ...(beside ? { byCommand: true as const } : {}),
     };
+  }
+
+  /**
+   * Control it from here, in this own window once the first mate its work
+   * runs for turned its Can control back on (docs/view.md, "A computer that
+   * cannot control"): the window follows that grant with no new link, even
+   * one it kept its own first mate beside, which a launch never adopts.
+   */
+  async controlFromHere(): Promise<boolean> {
+    const joined = this.ownShown() && !this.switching ? this.workGrant.open(true) : null;
+    if (!joined) return false;
+    this.workGrant.follow(joined);
+    return this.show(PRIMARY);
+  }
+
+  /** Whether this window shows this computer's own first mate, in a window of its own. */
+  private ownShown(): boolean {
+    return this.mode?.kind === "home" && !this.mode.shown && !this.options.headless;
   }
 
   /**
@@ -546,9 +550,11 @@ export class Shell {
     const mode = this.mode;
     if (!mode) throw new Error("Infinitary is still starting.");
     // Another first mate shown: its requests go over its link, but for this
-    // computer's one look, which its own first mate keeps.
-    if (mode.kind === "home" && mode.shown && !OWN_LOOK.has(channel))
+    // computer's one look and the own list it shows, which its own first mate keeps.
+    if (mode.kind === "home" && mode.shown && !WINDOW_LOOK.has(channel))
       return mode.shown.view.dispatch(channel, rawArgs, viewer);
+    if (mode.kind === "home" && mode.shown && channel === "inf:shell:preferences")
+      return this.preferences.get() as InvokeResponse<C>;
     if (mode.kind === "home")
       return mode.window
         ? mode.window.dispatch(channel, rawArgs, viewer)
@@ -634,7 +640,6 @@ export class Shell {
     this.switching = null;
     if ("refused" in grant) return { ok: false, refused: grant.refused };
     const id = this.firstMates.add(grant, this.now());
-    this.reach.delete(id);
     void this.showNow(id).catch((error: unknown) =>
       console.warn(`[shell] could not show the first mate joined: ${String(error)}`),
     );
@@ -674,7 +679,7 @@ export class Shell {
       // as one that only controls, and sets nothing up for work there
       // (docs/devices.md, "Joining").
       const system = hostPlatformProfile().system;
-      return await claimLink(text, {
+      return await this.tailscale.claimLink(text, {
         kind,
         name: await this.options.deviceName(),
         ...(user ? { window: true as const, user } : {}),
@@ -792,7 +797,7 @@ export class Shell {
     // A window that shows another first mate keeps its own: something was done here.
     if (this.showsAnother()) return false;
     // Only a grant waiting asks the first mate anything: most polls find none.
-    const waiting = this.waitingGrant();
+    const waiting = this.workGrant.waiting();
     if (!waiting) return false;
     const firstRun = await this.dispatch("inf:app:first-run", []).catch(() => null);
     // Only a profile with nothing done here: no turn, sign-in, connection,
@@ -810,9 +815,9 @@ export class Shell {
       ((target.owned || again.owned) && !sameRun(again.owned, target.owned))
     )
       return false;
-    const joined = this.openFromWork();
+    const joined = this.workGrant.open();
     if (!joined) return false;
-    this.followWork(joined);
+    this.workGrant.follow(joined);
     void this.switchToView(target.owned).catch((error: unknown) =>
       console.warn(`[shell] could not open as the computer joined: ${String(error)}`),
     );
@@ -864,33 +869,33 @@ export class Shell {
   private async forget(id: string, reason: "left" | "removed", said: ThisMac): Promise<void> {
     const name = said.role === "view" ? said.name : `the other ${COMPUTER.one}`;
     const next = this.firstMates.leave(id, { name, reason, at: this.now() });
-    this.reach.delete(id);
     const mode = this.mode;
     if (mode?.kind === "home" && mode.shown?.id === id) {
-      const old = mode.shown.view;
       await this.switchTo(async () => {
-        old.dispose();
-        mode.shown = next === OWN ? null : { id: next, view: this.makeView(next) };
+        this.dropLink(id);
+        mode.shown = next === OWN ? null : { id: next, view: this.linkFor(next) };
         this.followLook();
       });
       return;
     }
     if (mode?.kind === "view" && mode.id === id) {
       await this.switchTo(async () => {
-        mode.view.dispose();
-        if (next === OWN) await this.becomeHomeAgain();
+        this.dropLink(id);
+        if (next === OWN) await this.tailscale.stopView().then(() => this.becomeHomeAgain());
         else this.becomeView(next);
       });
       return;
     }
+    // One the window does not show goes with no start-over.
+    this.dropLink(id);
     this.tellFirstMates();
   }
 
   /**
    * Shows another kept first mate, or this computer's own (docs/view.md,
-   * "Several first mates"): the shown link stops, the list keeps the choice,
-   * and the window starts over on the one chosen. This computer's own core
-   * never stops. False when it is not one this computer keeps, or while a
+   * "Several first mates"): the shown link goes to the background, the list
+   * keeps the choice, and the window starts over on the one chosen, over the
+   * link already open to it. This computer's own core never stops. False when it is not one this computer keeps, or while a
    * join or another switch is under way.
    */
   async show(id: string): Promise<boolean> {
@@ -910,25 +915,92 @@ export class Shell {
       return this.switchTo(async () => {
         // Answer the window first; the switch starts it over.
         await new Promise<void>((resolve) => setImmediate(resolve));
-        mode.shown?.view.dispose();
-        mode.shown = id === OWN ? null : { id, view: this.makeView(id) };
-        this.reach.delete(id);
+        const before = mode.shown?.view ?? null;
+        mode.shown = id === OWN ? null : { id, view: this.linkFor(id) };
+        if (before) this.toBackground(before);
         this.followLook();
       });
     if (mode?.kind === "view")
       return this.switchTo(async () => {
         await new Promise<void>((resolve) => setImmediate(resolve));
-        mode.view.dispose();
-        this.reach.delete(id);
+        const before = mode.view;
         this.becomeView(id);
+        this.toBackground(before);
       });
     return Promise.resolve();
   }
 
   /**
+   * The link to one kept first mate, opened the first time it is asked for
+   * and kept after (docs/view.md, "Several first mates"): showing one already
+   * connected needs no new dial. `shown` says whether the window shows it.
+   */
+  private linkFor(id: string, shown = true): ViewBackend {
+    const open = this.links.get(id);
+    if (open) {
+      open.showing(shown);
+      if (shown) {
+        open.front(this.inFront);
+        // Shown, its reach is no row's mark; the next time it is in the background, any is news.
+        this.reachTold.delete(id);
+      }
+      return open;
+    }
+    const link = this.makeView(id, { background: !shown });
+    this.links.set(id, link);
+    return link;
+  }
+
+  /**
+   * Opens a link to each kept first mate that has none, as the app starts
+   * and after a join that began again from one first mate. A run with no
+   * window, and the window beside a command, show no other first mate and
+   * keep none.
+   */
+  private openLinks(): void {
+    const mode = this.mode;
+    if (this.options.headless || !mode || mode.kind === "beside") return;
+    const shown = this.shownView()?.id;
+    for (const { id } of this.firstMates.kept())
+      if (id !== shown && !this.links.has(id)) this.linkFor(id, false);
+    this.tellFirstMates();
+  }
+
+  /** A link the window no longer shows: its first mate hears the window is not in front. */
+  private toBackground(link: ViewBackend): void {
+    link.showing(false);
+    link.front(false);
+  }
+
+  /** Ends one kept first mate's link, for Leave, a removal, or this app stopping. */
+  private dropLink(id: string): void {
+    this.links.get(id)?.dispose();
+    this.links.delete(id);
+    this.reachTold.delete(id);
+  }
+
+  private dropLinks(): void {
+    for (const id of [...this.links.keys()]) this.dropLink(id);
+  }
+
+  /**
+   * Whether a kept first mate the window does not show answers from here,
+   * as its own link says (docs/view.md, "Several first mates"): `checking`
+   * while it dials, `answers` once welcomed, `not-answering` after it lost it,
+   * `cannot-control` from its refusal of this computer's control until it
+   * lets the link in again, its retries included.
+   */
+  private reachOf(id: string): FirstMateReach {
+    const said = this.links.get(id)?.thisMac();
+    if (said?.role === "view" && said.controlOff) return "cannot-control";
+    if (said?.role !== "view" || said.contact === "reaching") return "checking";
+    return said.contact === "in-reach" ? "answers" : "not-answering";
+  }
+
+  /**
    * Each kept first mate, as the switcher and Settings → Devices list them
    * (docs/view.md, "Several first mates"): this computer's own first, where
-   * it hosts one, then each kept one with what its last check found.
+   * it hosts one, then each kept one with how its link answers now.
    */
   firstMatesView(): FirstMatesView {
     const list = this.firstMates.read();
@@ -954,7 +1026,7 @@ export class Shell {
         id,
         name: record.name ?? record.grant.at,
         own: false,
-        reach: id === shown ? "shown" : (this.reach.get(id) ?? "checking"),
+        reach: id === shown ? "shown" : this.reachOf(id),
         runsWork,
         listedAsWork: !runsWork && record.grant.kind === "mac",
       });
@@ -977,48 +1049,6 @@ export class Shell {
 
   private tellFirstMates(): void {
     this.options.broadcast("inf:devices:first-mates", this.firstMatesView());
-  }
-
-  /**
-   * Checks whether each kept first mate the window does not show answers
-   * from here (docs/view.md, "Several first mates"): one pinned TLS dial each,
-   * closed at once, which opens no session and shows no key. At start, after
-   * a wake or a network change, and when the list opens; one asked while
-   * checks run waits for them.
-   */
-  checkReach(): Promise<void> {
-    if (this.reaching) return this.reaching;
-    const run = (async () => {
-      const shown = this.shownView()?.id ?? null;
-      const kept = this.firstMates.kept().filter((each) => each.id !== shown);
-      for (const each of kept) if (!this.reach.has(each.id)) this.reach.set(each.id, "checking");
-      this.tellFirstMates();
-      await Promise.all(
-        kept.map(async ({ id, record }) => {
-          const { grant } = record;
-          // One reached over its own SSH goes the route its work keeps, as its window dials it
-          // (`makeView`); with no route kept, it does not answer from here.
-          const workDir = id === PRIMARY ? this.options.work?.dataDir : undefined;
-          const route = workDir ? homeDialOptions(workDir, grant) : {};
-          const answers =
-            grant.via === "ssh" && !route.target
-              ? false
-              : await probeHome(grant, grant.homeKey, {
-                  ...route,
-                  timeoutMs: REACH_CHECK_MS,
-                }).then(
-                  () => true,
-                  () => false,
-                );
-          this.reach.set(id, answers ? "answers" : "not-answering");
-        }),
-      );
-      this.tellFirstMates();
-    })();
-    this.reaching = run.finally(() => {
-      this.reaching = null;
-    });
-    return this.reaching;
   }
 
   private async readOwnName(): Promise<void> {
@@ -1091,8 +1121,11 @@ export class Shell {
    */
   windowFront(inFront: boolean): void {
     this.inFront = inFront;
+    // What the work last heard of this computer's Can control is read again as the window comes forward.
+    if (inFront && this.ownShown()) this.options.broadcast("inf:devices:this-mac", this.thisMac());
     if (this.mode?.kind === "beside") this.mode.beside.front(inFront);
     this.attendance?.front(inFront);
+    // Only the shown first mate's window is this one: every other kept one's stays out of the front.
     if (this.mode?.kind === "home") this.mode.shown?.view.front(inFront);
     if (this.mode?.kind === "view") {
       const view = this.mode.view;
@@ -1110,12 +1143,10 @@ export class Shell {
    */
   private tellHere(here: boolean): void {
     const mode = this.mode;
-    if (mode?.kind === "home") {
-      mode.core.services.someoneHere.own(here);
-      mode.shown?.view.here(here);
-    }
+    if (mode?.kind === "home") mode.core.services.someoneHere.own(here);
     if (mode?.kind === "beside") mode.beside.here(here);
-    if (mode?.kind === "view") mode.view.here(here);
+    // Every kept first mate's link, shown or not: someone here sees its cards here either way.
+    for (const link of this.links.values()) link.here(here);
   }
 
   /**
@@ -1136,8 +1167,6 @@ export class Shell {
     // Each computer out of reach over this Mac's own SSH is tried at once.
     core?.services.sshConnections.resume();
     core?.services.resetFarewells.resume();
-    // A wake may find another network: each kept first mate is checked again.
-    void this.checkReach();
   }
 
   /** The Mac goes to sleep: no SSH connection is tried until it wakes. */
@@ -1193,10 +1222,10 @@ export class Shell {
     const mode = this.mode;
     this.mode = null;
     this.attendance?.stop();
-    if (mode?.kind === "view") mode.view.dispose();
+    this.dropLinks();
+    if (mode?.kind === "view") await this.tailscale.stopView();
     if (mode?.kind === "beside") mode.beside.close();
     if (mode?.kind === "home") {
-      mode.shown?.view.dispose();
       mode.detach();
       mode.window?.close();
       await closeHome(mode);
@@ -1302,10 +1331,6 @@ export class Shell {
           if (channel === "inf:window:captain-on-phone") this.attendance?.phoneActed();
         })
       : () => {};
-    // This computer on another network: each kept first mate is checked again from here.
-    const stopHearingNetwork = core.events.subscribe((channel) => {
-      if (channel === "inf:devices:addresses") void this.checkReach();
-    });
     this.mode = {
       kind: "home",
       core,
@@ -1314,7 +1339,6 @@ export class Shell {
       shown: null,
       stopSsh,
       detach: () => {
-        stopHearingNetwork();
         stopHearingPhone();
         unfollow();
         unreach();
@@ -1361,7 +1385,17 @@ export class Shell {
    */
   private ownPush(channel: PushChannel, payload: unknown): void {
     if (this.showsAnother() && FIRST_MATE_PUSHES.has(channel)) return;
-    this.options.broadcast(channel, payload);
+    this.options.broadcast(channel, this.windowPush(channel, payload));
+  }
+
+  /**
+   * Beside this computer's own first mate, the window's look is `OwnLookOver`'s
+   * whichever pushed one: the shown first mate's link keeps a look of its own
+   * the window never wears (docs/view.md, "Several first mates").
+   */
+  private windowPush(channel: PushChannel, payload: unknown): unknown {
+    const ours = channel === "inf:shell:preferences" && this.showsAnother();
+    return ours ? this.preferences.get() : payload;
   }
 
   /** The window here reads everything again, as a view does after a gap. */
@@ -1398,71 +1432,22 @@ export class Shell {
   }
 
   /**
-   * A Mac a command or its address added, opened with its window
-   * (docs/view.md, "A Mac that runs work"): it controls the home its work
-   * runs for, with the grant its work keeps, and no new link. Never the
-   * device this app last left or was removed as.
-   */
-  private openFromWork(): Joined | null {
-    const found = this.waitingGrant();
-    if (!found) return null;
-    return this.firstMates.joinAsTop(found.grant, found.joinedAt, found.name);
-  }
-
-  /**
-   * The grant this computer's work keeps for its window (`windowFromWork`),
-   * unless this window kept its own first mate when that grant came: a
-   * profile with something done stays itself, a restart included.
-   */
-  private waitingGrant(): Joined | null {
-    const work = this.options.work;
-    if (!work) return null;
-    const found = windowFromWork(work.dataDir, this.options.joined.leftDeviceId());
-    if (!found || found.grant.deviceId === this.options.joined.keptOwnDeviceId()) return null;
-    return found;
-  }
-
-  /**
-   * The work's grant moves when its home is found at another address, or
-   * starts reaching this Mac over the home's own SSH: the window follows it.
-   */
-  private followWork(joined: Joined): void {
-    const work = this.options.work;
-    if (!work || joined.grant.kind !== "mac") return;
-    const there = windowFromWork(work.dataDir, null);
-    if (!there || there.grant.deviceId !== joined.grant.deviceId) return;
-    if (there.grant.via === "ssh") this.options.joined.dialAt(there.grant.at, there.grant.via);
-    else this.options.joined.routes(there.grant.at, there.grant.also ?? joined.grant.also ?? []);
-  }
-
-  /**
-   * The entry this Mac's work keeps for the same home as `record`, when it is
-   * another one than the window holds (docs/helper.md, "A Mac that also
-   * controls"): a `mac`'s, never the one `record` names.
-   */
-  private workEntryBeside(record: Joined): Joined | null {
-    const work = this.options.work;
-    if (!work || record.grant.kind !== "mac") return null;
-    const there = windowFromWork(work.dataDir, record.grant.deviceId);
-    if (!there || there.grant.homeKey !== record.grant.homeKey) return null;
-    return there;
-  }
-
-  /** The fold this window asks when its work keeps another entry for the same home. */
-  private foldFor(record: Joined): { fold?: DeviceFold } {
-    const kept = this.workEntryBeside(record);
-    const fold = kept ? foldProof(record, kept) : null;
-    return fold ? { fold } : {};
-  }
-
-  /**
    * A link to one kept first mate (docs/view.md, "Several first mates"). Only
    * the top entry, the one this computer may run work for, dials over its
    * work's SSH route, folds with its work's entry, checks its work and
    * follows a move here; every other one this computer only controls. The
-   * look is the folder's top one, which every kept first mate shares.
+   * look is the folder's top one, which every kept first mate shares. One
+   * the window does not show (`background`) reaches no window: its pushes
+   * stay out, its cards notify, and its first mate hears the window is not
+   * in front (docs/view.md, "Notifications").
    */
-  private makeView(id: string, carriedOn?: { at: number; from: ViewBackend }): ViewBackend {
+  private makeView(
+    id: string,
+    {
+      background = false,
+      carriedOn,
+    }: { background?: boolean; carriedOn?: { at: number; from: ViewBackend } } = {},
+  ): ViewBackend {
     const store = this.firstMates.store(id);
     const record = store.read();
     if (!record) throw new Error(`This app has joined no other ${COMPUTER.one}.`);
@@ -1473,15 +1458,22 @@ export class Shell {
       ...(workDir && record.grant.via === "ssh"
         ? { dial: (grant) => dialHome(grant, homeDialOptions(workDir, grant)) }
         : {}),
+      ...this.tailscale.viewOptions(),
       joined: store,
       lookStore: this.options.joined,
       record,
       ...(workDir ? { workDir } : {}),
-      broadcast: this.options.broadcast,
-      notifications: this.options.notifications,
+      // Only the shown first mate's pushes reach the window.
+      broadcast: (channel, payload) => {
+        if (this.shownView()?.view === view)
+          this.options.broadcast(channel, this.windowPush(channel, payload));
+      },
+      notifications: this.notificationsOf(id, () => view),
+      ...(background ? { background } : {}),
       onThisMac: (thisMac) => {
         if (this.shownView()?.view === view)
           this.options.broadcast("inf:devices:this-mac", this.keptMac(id, thisMac));
+        else this.reachChanged(id);
       },
       onRemoved: () => void this.removedThere(id, view),
       onMovedHere: () => {
@@ -1499,12 +1491,10 @@ export class Shell {
       ...(this.options.appVersion ? { appVersion: this.options.appVersion } : {}),
       ...(this.options.findHome ? { find: this.options.findHome } : {}),
       ...(this.options.view?.link ? { link: this.options.view.link } : {}),
+      ...(this.options.privateNetwork ? { privateNetwork: this.options.privateNetwork } : {}),
       ...(carriedOn ? { carriedOn: carriedOn.at, from: carriedOn.from } : {}),
-      ...(primary ? this.foldFor(record) : {}),
+      ...(primary ? this.workGrant.foldFor(record) : {}),
       onConnected: () => {
-        // A link back after a drop, as when this computer moved to another
-        // network: each kept first mate is checked again from here.
-        if (this.shownView()?.view === view) void this.checkReach();
         // A welcome proves this Mac is still on its home's list, so each
         // connection, the first of a launch included, checks its work.
         if (this.workChecks.view !== view) return;
@@ -1519,15 +1509,29 @@ export class Shell {
       wordsLeft: () => this.unsent.size > 0,
       phoneActed: () => this.attendance?.phoneActed(),
     });
-    if (this.inFront) view.front(true);
+    if (this.inFront && !background) view.front(true);
     if (this.attendance) view.here(this.attendance.here());
     return view;
   }
 
+  /** A kept first mate the window does not show answers now, or no longer: the list is pushed again. */
+  private reachChanged(id: string): void {
+    if (!this.links.has(id)) return;
+    const reach = this.reachOf(id);
+    if (this.reachTold.get(id) === reach) return;
+    this.reachTold.set(id, reach);
+    this.tellFirstMates();
+  }
+
   /** The window as a view of one kept first mate, on a computer with no first mate of its own. */
   private becomeView(id: string = PRIMARY, carriedOn?: { at: number; from: ViewBackend }): void {
-    const view = this.makeView(id, carriedOn);
+    let view: ViewBackend;
+    if (carriedOn) {
+      view = this.makeView(id, { carriedOn });
+      this.links.set(id, view);
+    } else view = this.linkFor(id);
     this.mode = { kind: "view", id, view };
+    this.tailscale.startView(this.options.broadcast);
     this.workChecks = {
       view: id === PRIMARY ? view : null,
       connected: false,
@@ -1596,19 +1600,22 @@ export class Shell {
 
   /**
    * The other Mac removed this one: that first mate alone is forgotten, as
-   * Leave forgets it (`forget`), saying so - unless this Mac's work still
-   * runs for that same home as another entry, when the window carries on as
-   * that one at once, and says so (docs/view.md, "A Mac that runs work").
+   * Leave forgets it (`forget`), saying so, whether the window shows it or
+   * its link was kept in the background - unless this Mac's work still runs
+   * for that same home as another entry, when it carries on as that one at
+   * once, and the window says so (docs/view.md, "A Mac that runs work").
    */
   private async removedThere(id: string, view: ViewBackend): Promise<void> {
-    if (this.shownView()?.view !== view || this.switching) return;
+    // Heard during a switch, it waits for the switch, then acts on the list as it is.
+    while (this.switching) await this.switching;
+    if (this.links.get(id) !== view) return;
     const mode = this.mode;
     if (mode?.kind !== "view" || id !== PRIMARY) {
       await this.forget(id, "removed", view.thisMac());
       return;
     }
     const record = this.options.joined.read();
-    const carryOn = record ? this.workEntryBeside(record) : null;
+    const carryOn = record ? this.workGrant.entryBeside(record) : null;
     if (carryOn) {
       const homeNumber = this.options.joined.homeNumber();
       this.options.joined.join(
@@ -1618,6 +1625,16 @@ export class Shell {
       );
       this.options.joined.keepHomeNumber(homeNumber);
       const at = this.now();
+      if (mode.view !== view) {
+        // Kept in the background, it carries on there with no start-over.
+        this.links.set(
+          PRIMARY,
+          this.makeView(PRIMARY, { background: true, carriedOn: { at, from: view } }),
+        );
+        view.dispose();
+        this.tellFirstMates();
+        return;
+      }
       // The same home with the same record: the windows stay as they are,
       // and catch up at the new connection's welcome, which also asks their
       // watches of tasks' browsers again.
@@ -1692,7 +1709,7 @@ export class Shell {
     }
     if (mode?.kind !== "home") return;
     this.mode = null;
-    mode.shown?.view.dispose();
+    this.dropLinks();
     mode.detach();
     mode.window?.close();
     await closeHome(mode);
@@ -1712,6 +1729,7 @@ export class Shell {
         console.warn(`[shell] the first mate here did not stop cleanly: ${String(error)}`),
       );
       this.becomeView();
+      this.openLinks();
     });
   }
 
@@ -1727,42 +1745,6 @@ export class Shell {
     })();
     return this.switching;
   }
-}
-
-/** How long one pinned check of a kept first mate waits for its answer, in milliseconds. */
-const REACH_CHECK_MS = 5_000;
-
-type JoinRefusal = Exclude<JoinOutcome, { ok: true }>["refused"];
-
-/** A claim's refusal as the window hears it: a malformed request is one it cannot mend. */
-function heard<T>(claimed: T | { ok: false; refused: JoinRefusal | "malformed" }):
-  | T
-  | {
-      ok: false;
-      refused: JoinRefusal;
-    } {
-  if (typeof claimed === "object" && claimed !== null && "refused" in claimed)
-    return {
-      ok: false,
-      refused: claimed.refused === "malformed" ? "other" : claimed.refused,
-    };
-  return claimed;
-}
-
-function joinRefusal(error: unknown): JoinRefusal {
-  if (error instanceof HomeKeyMismatchError) return "not-that-mac";
-  if (error instanceof PairRefusedError) {
-    switch (error.refused) {
-      case "used":
-      case "expired":
-      case "unknown":
-      case "kind":
-        return error.refused;
-      default:
-        return "other";
-    }
-  }
-  return "unreachable";
 }
 
 /**

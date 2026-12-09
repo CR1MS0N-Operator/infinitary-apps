@@ -22,7 +22,7 @@ If you cannot resolve the root unambiguously, or the task has moved, report the 
 For a warning, verify the root before the first measurement and again before any later measurement or removal. Read its bigint `dev`, `ino`, and `birthtimeNs` with Node’s `stat` after resolving the typed location, join their decimal values with `:`, and compare the SHA-256 hex digest locally with the warning’s volume identity. If any field cannot be read or the digest differs, stop and report the mismatch without measuring or removing anything on the replacement disk.
 Record free space for that root with `df -k` or the platform’s equivalent; measure exact folders with `du -sk` or the platform’s equivalent.
 Include only folders on the selected volume; do not follow links or descend into other mounted volumes.
-Read names and sizes only: never open a file’s contents, never use sudo or administrator rights, and never read credentials, environment variables or real keychains.
+Read names and sizes only: never open a file’s contents, never use sudo or administrator rights, and never read credentials, environment variables, a program’s arguments or real keychains.
 Keep raw listings private in the evidence folder and leave personal file names off the card unless a folder’s name is what the captain needs to recognize it.
 
 Start with the app’s own folders, by part and by task.

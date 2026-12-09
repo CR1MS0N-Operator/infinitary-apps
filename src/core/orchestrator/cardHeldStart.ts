@@ -1,6 +1,6 @@
 import type { Card } from "@shared/cards";
 import { softHoldWords } from "@shared/holds";
-import { FIRSTMATE_RECIPIENT, type InboxStore } from "../storage/inboxStore";
+import type { InboxStore } from "../storage/inboxStore";
 import type { TaskRecord } from "../storage/taskRecords";
 import type { TaskService } from "../tasks/taskService";
 import { FIRSTMATE_CARD_PREFIX } from "./cardIds";
@@ -67,9 +67,11 @@ export function unreadChoiceAbout(
  * The captain's choices on the first mate's own cards, not yet handed to a
  * turn; a row set aside is never delivered, so it holds nothing.
  */
-export function unreadFirstmateChoices(inbox: Pick<InboxStore, "allFor">): ChoiceCard[] {
+export function unreadFirstmateChoices(
+  inbox: Pick<InboxStore, "allFor" | "allFirstmate">,
+): ChoiceCard[] {
   return inbox
-    .allFor(FIRSTMATE_RECIPIENT)
+    .allFirstmate()
     .flatMap((row) =>
       row.escalatedAt === null &&
       row.facts?.kind === "card-choice" &&

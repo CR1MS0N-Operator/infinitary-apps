@@ -12,6 +12,7 @@ import {
   steppedDownSchema,
 } from "@shared/devices";
 import { ownColorThemesSchema } from "@shared/ownColorThemes";
+import { type OwnList, ownListSchema } from "@shared/ownList";
 import {
   type Appearance,
   appearanceSchema,
@@ -51,6 +52,18 @@ const HOME_FILE = "home.json";
  */
 export const HOME_ADDRESSES_FILE = "home-addresses.json";
 const LEFT_FILE = "left.json";
+/**
+ * What the home allows this computer, as its work last heard it
+ * (docs/devices.md, "What a computer can do"): the window beside the work
+ * reads it to open as this home's window only while it may control it.
+ */
+export const OWN_ABILITIES_FILE = "own-abilities.json";
+const ownAbilitiesFileSchema = z.strictObject({
+  version: z.literal(1),
+  deviceId: z.string().min(1).max(64),
+  control: z.boolean(),
+  work: z.boolean(),
+});
 /** What this computer saved as the home after the copy that took over from it (docs/devices.md, "An old home that returns"). */
 const STEPPED_DOWN_FILE = "stepped-down.json";
 const LOOK_FILE = "appearance.json";
@@ -89,6 +102,14 @@ const ownThemesFileSchema = z.strictObject({
  * goes with the grant, so a home joined later takes this computer's list again.
  */
 const OWN_LIST_JOINED_FILE = "own-list-joined.json";
+/**
+ * This first mate's list of own styles and themes as this computer last
+ * heard it (docs/view.md, "Your own styles and themes"). The look shows the
+ * shown first mate's list; this copy says which picks came from this one's,
+ * so only its own word drops one. It goes with the grant, as the joined mark does.
+ */
+const OWN_LIST_FILE = "own-list.json";
+const ownListFileSchema = z.strictObject({ version: z.literal(1), list: ownListSchema });
 /**
  * The grant this app kept its own first mate beside: it came while the
  * profile here had something done, so the window stays itself, after a
@@ -247,6 +268,7 @@ export class JoinedHome {
     this.writeHome(joined);
     rmSync(join(this.dir, LEFT_FILE), { force: true });
     rmSync(join(this.dir, OWN_LIST_JOINED_FILE), { force: true });
+    rmSync(join(this.dir, OWN_LIST_FILE), { force: true });
     rmSync(join(this.dir, HOME_NUMBER_FILE), { force: true });
     rmSync(join(this.dir, HOME_TAKE_OVER_FILE), { force: true });
     rmSync(join(this.dir, STEPPED_DOWN_FILE), { force: true });
@@ -340,6 +362,31 @@ export class JoinedHome {
     this.heard({ onHomeMac });
   }
 
+  /** Keeps what the home allows this computer, as its work heard it; nothing without a grant. */
+  ownAbilities(abilities: { control: boolean; work: boolean }): void {
+    const joined = this.read();
+    if (!joined) return;
+    const kept = this.readOwnAbilities(joined.grant.deviceId);
+    if (kept?.control === abilities.control && kept.work === abilities.work) return;
+    this.write(OWN_ABILITIES_FILE, { version: 1, deviceId: joined.grant.deviceId, ...abilities });
+  }
+
+  /**
+   * What the home last said it allows the device `deviceId`, or null when it
+   * never said, or said it of another grant: a home from before switches
+   * says nothing, and its window opens as it always has.
+   */
+  readOwnAbilities(deviceId: string): { control: boolean; work: boolean } | null {
+    try {
+      const read = ownAbilitiesFileSchema.parse(
+        JSON.parse(readFileSync(join(this.dir, OWN_ABILITIES_FILE), "utf8")),
+      );
+      return read.deviceId === deviceId ? { control: read.control, work: read.work } : null;
+    } catch {
+      return null;
+    }
+  }
+
   /**
    * What the home said at once, its own name and whether this computer runs
    * on its Mac, kept in one write (`name`, `onHomeMac`): a second write right
@@ -413,11 +460,27 @@ export class JoinedHome {
     this.write(OWN_LIST_JOINED_FILE, { version: 1 });
   }
 
+  /** This first mate's list as last heard here (`OWN_LIST_FILE`); null when none or unreadable. */
+  ownListCopy(): OwnList | null {
+    const path = join(this.dir, OWN_LIST_FILE);
+    if (!existsSync(path)) return null;
+    try {
+      return ownListFileSchema.parse(JSON.parse(readFileSync(path, "utf8"))).list;
+    } catch {
+      return null;
+    }
+  }
+
+  keepOwnListCopy(list: OwnList): void {
+    this.write(OWN_LIST_FILE, { version: 1, list });
+  }
+
   /** Deletes the grant and what belongs to it alone, as Leave does, without a note. */
   dropGrant(): void {
     rmSync(join(this.dir, HOME_FILE), { force: true });
     rmSync(join(this.dir, HOME_ADDRESSES_FILE), { force: true });
     rmSync(join(this.dir, OWN_LIST_JOINED_FILE), { force: true });
+    rmSync(join(this.dir, OWN_LIST_FILE), { force: true });
     rmSync(join(this.dir, HOME_NUMBER_FILE), { force: true });
     rmSync(join(this.dir, STEPPED_DOWN_FILE), { force: true });
   }

@@ -14,7 +14,7 @@ import {
   providerSignInNote,
 } from "@shared/providers";
 import type React from "react";
-import { useId, useState } from "react";
+import { Fragment, useId, useState } from "react";
 import { Button, Input } from "../design";
 import { useRestLabel } from "../design/core/restLabel";
 import { useFirstMatePlace } from "../devices/useFirstMatePlace";
@@ -271,12 +271,12 @@ export function ProviderChips({
     const reason =
       provider.authTypes.length === 0
         ? unavailable && provider.id === ANTIGRAVITY_PROVIDER_ID && placeName
-          ? antigravityMissingText(placeName)
+          ? antigravityMissingText(placeName, unavailable.appFound === true)
           : (unavailable?.detail ?? name)
         : loginTaken
           ? (claudeRest ?? name)
           : undefined;
-    return (
+    const chipElement = (
       <ProviderChip
         key={provider.id}
         providerId={provider.id}
@@ -292,6 +292,26 @@ export function ProviderChips({
           <span className="fm-connect-chip-note">{providerSignInNote(provider)}</span>
         )}
       </ProviderChip>
+    );
+    const install = unavailable?.link;
+    if (!install) return chipElement;
+    // Where to install what is missing sits beside the chip, never inside
+    // it: the chip is a button, and a link inside a button is never reached.
+    return (
+      <Fragment key={provider.id}>
+        {chipElement}
+        <a
+          href={install.url}
+          className="fm-connect-chip-link"
+          data-connect-install={provider.id}
+          onClick={(event) => {
+            event.preventDefault();
+            void window.infinitary.app.openExternal(install.url).catch(() => {});
+          }}
+        >
+          {install.label}
+        </a>
+      </Fragment>
     );
   };
   return (

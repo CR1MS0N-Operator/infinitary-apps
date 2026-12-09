@@ -7,6 +7,7 @@ import { isFolderRepair } from "@shared/routingPolicy";
 import { claudeRunOutTarget } from "../accounts/claudeAccountCardsHost";
 import type { CredentialHealthService } from "../accounts/credentialHealthService";
 import { activateOneActiveAndMoveTasks } from "../accounts/oneActiveSwitch";
+import { appToolCommandsOn } from "../axi/appToolSwitch";
 import type { openTaskChannel, startTaskBrowsers } from "../browser/homeTaskBrowsers";
 import { selectorsAttachment } from "../computers/accountChoice";
 import { quotaGateWhere } from "../computers/quotaGateWhere";
@@ -142,6 +143,7 @@ export function startHomeCrew({
   quota,
   broadcastEvent,
   scheduleWorkPresentation,
+  crewCountsPass,
   notifier,
   cardDrafts,
   emit,
@@ -213,6 +215,8 @@ export function startHomeCrew({
   broadcastEvent: (event: FmEvent) => void;
   /** Late-bound: the work presentation is built after the crew. */
   scheduleWorkPresentation: () => void;
+  /** Late-bound like it: a crew change, whose counts the presentation's pass announces. */
+  crewCountsPass: () => void;
   notifier: Pick<ReturnType<typeof cardNotifiers>, "observe">;
   cardDrafts: Pick<CardDrafts, "prefill">;
   emit: CoreEventSink;
@@ -281,6 +285,9 @@ export function startHomeCrew({
     personalVersion: async () => (await homePersonalSet.current()).version,
     runbooks,
     build: host.app.version,
+    // Each runtime's switch, read at each crewmate's open (docs/axi-commands.md, "The switch").
+    appToolCommands: (backend) =>
+      appToolCommandsOn(backend, { version: host.app.version, env: process.env }),
     source: () => readSelfSourceAsync(sourceLocation),
     sessions: sessionFactories,
     machines: placed,
@@ -494,7 +501,8 @@ export function startHomeCrew({
       pool: (deviceId) => placed.served(deviceId),
     }),
     broadcastEvent,
-    presentationChanged: () => tasks.invalidatePresentation(),
+    crewCountsPass: () => crewCountsPass(),
+    presentationChanged: () => tasks.invalidatePresentation("cards"),
     broadcastCards: (cards) => {
       scheduleWorkPresentation();
       notifier.observe(cards);

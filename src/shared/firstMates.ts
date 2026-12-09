@@ -10,10 +10,19 @@ export const OWN_FIRST_MATE = "own";
 
 /**
  * Whether a kept first mate answers from here: `shown` for the one the window
- * shows, whose top line says its contact; `answers` or `not-answering` as the
- * last pinned check found; `checking` until a check ends.
+ * shows, whose top line says its contact; `answers` or `not-answering` as its
+ * link in the background is in reach or not; `checking` while that link dials;
+ * `cannot-control` once that first mate refused this computer's window because
+ * its Can control your first mate is off (docs/view.md, "A computer that
+ * cannot control"), which the window offers no way to switch to.
  */
-export const firstMateReachSchema = z.enum(["shown", "answers", "not-answering", "checking"]);
+export const firstMateReachSchema = z.enum([
+  "shown",
+  "answers",
+  "not-answering",
+  "checking",
+  "cannot-control",
+]);
 export type FirstMateReach = z.infer<typeof firstMateReachSchema>;
 
 export const firstMateRowSchema = z.strictObject({

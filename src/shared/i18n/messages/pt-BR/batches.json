@@ -33,7 +33,6 @@
   "batchesPanelCombining": "combinando",
   "batchesPanelEmpty": "Nenhum lote neste projeto",
   "batchesPanelEndedTook": "{time} · levou {took}",
-  "batchesPanelFailed": "Falhou: {names}",
   "batchesPanelFailedNames": "Verificações que falharam: {names}",
   "batchesPanelFix": "correção {keys}",
   "batchesPanelHeld": "retido há {duration}",
@@ -62,12 +61,6 @@
     "one": "{count} min",
     "many": "{count} min",
     "other": "{count} min"
-  },
-  "batchesPanelMore": {
-    "plural": "count",
-    "one": "+{count} a mais",
-    "many": "+{count} a mais",
-    "other": "+{count} a mais"
   },
   "batchesPanelNeedsYou": "precisa de você há {duration}",
   "batchesPanelNewBatchTitle": {
@@ -108,26 +101,7 @@
   "batchesPanelPausedFor": "pausado há {duration}",
   "batchesPanelPausedHeading": "Novos lotes pausados",
   "batchesPanelPausedLine": "Você pausou novos lotes às {time}.",
-  "batchesPanelPracticeFits": {
-    "plural": "count",
-    "one": "{count} encaixa",
-    "many": "{count} encaixam",
-    "other": "{count} encaixam"
-  },
   "batchesPanelPracticeHeldNote": "Verificado em um retrato do lote retido #{number}. As mudanças em espera ficam fora do reparo.",
-  "batchesPanelPracticeOnHeld": "em retrato retido",
-  "batchesPanelPracticeRebuilding": {
-    "plural": "count",
-    "one": "{count} reconstruindo",
-    "many": "{count} reconstruindo",
-    "other": "{count} reconstruindo"
-  },
-  "batchesPanelPracticeWaitingRepair": {
-    "plural": "count",
-    "one": "{count} aguardando reparo",
-    "many": "{count} aguardando reparo",
-    "other": "{count} aguardando reparo"
-  },
   "batchesPanelRepairing": "em reparo há {duration}",
   "batchesPanelRerunPassed": "passou ao rodar de novo",
   "batchesPanelResume": "Retomar",

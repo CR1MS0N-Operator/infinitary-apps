@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "fleet-bounds-and-branch-judgment",
+      "kind": "improvement",
+      "area": "firstmate",
+      "title": "Your first mate asks before your crew passes 100",
+      "body": "When 100 crewmates are working at once, your first mate stops starting more on its own: it brings the waiting work to you on a card, where holding it until crewmates finish is the default and the other action starts more anyway. Below that it keeps starting crewmates as it does now.",
+      "noPicture": "The card appears only once 100 crewmates are working at once, which a picture taken for this change cannot produce; the first mate's window looks as it did.",
+      "noDocsSite": "No docs site page describes a crew limit or how the fleet branches, so there is nothing there to correct.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

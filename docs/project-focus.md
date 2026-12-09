@@ -43,6 +43,8 @@ A project with nothing waiting, nothing working and nothing idle reads dimmer.
 - The task board opens on the focused project, and Hide keeps it.
 - On the stage every crewmate of another project keeps a quarter of its light; nothing hides or moves.
   While a crewmate's summary is open, on the desktop or the phone, the stage lights that crewmate's project in the same way instead, and closing the summary puts the focus's light back (`docs/crew-orbits.md`, "The project focus").
+  A task key's project part does the same from the moment the pointer or the keyboard rests on it (the design skill's ProjectSummary): it sets the rest a pill's rest sets, and lets it go when that rest ends or the summary closes.
+  A card shown over the stage holds the stage's light for this rest, as it does for a pill's.
   While the crew animation is grouped by project, the focused project sits with the first mate when more than one of the person's projects has crew, and a summary lights its crewmate's computer's crew instead (`docs/crew-orbits.md`, "Grouping by project").
 - The first mate hears the filter with every message the captain sends (below).
 - Activity lists only the lines about the focused project's tasks and the lines about no task: the captain's own turns, the first mate's and the app's (the captain's answer to INF-1091's question 3, "Hide them while focus is on").
@@ -85,6 +87,7 @@ A held card stays open: nothing closes and nothing is written, so the first mate
 How the stack draws it is the design skill's `components/cards/CardStack.prompt.md`, "Held back by the project focus".
 
 - A card about no task stays: the first mate's own, a sign-in, a notice.
+  The projects a first mate card's head names (`Card.projects`, `docs/card-authoring.md`) hold nothing back: they say what the card is about, not where it belongs.
   So does a card whose task the board does not list, and before the board is read nothing is held back (`holdsBack`).
 - Anything the captain opened stays: a task record, a past card, a task's browser, a panel's card.
 - Focusing while another project's card is shown takes it off the stack as a close does, with no question and no message.

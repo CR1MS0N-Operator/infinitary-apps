@@ -83,7 +83,7 @@ A computer that has its own first mate, or runs work for one, only controls the 
 
 With more than one, the top left of the window names the first mate shown.
 Press it, or ⌘I (Ctrl+I on Linux and Windows), to switch: the menu lists each first mate and whether it answers from here, then **Add another first mate** and **Manage first mates**.
-While another first mate is shown, the one on this computer sends its cards as notifications; click one to show that first mate.
+Every first mate you keep that is not shown sends its cards here as notifications, each named for its first mate; click one to show that first mate and its card.
 
 **Leave** acts on the first mate shown, and the window then shows the one you showed before it.
 
@@ -94,6 +94,17 @@ Open the menu on its row, the three dots, and choose **Rename**, or ask your fir
 Type the name and press Enter: every place in Infinitary then shows it, and its own name still selects it when you ask for it.
 Leave the name empty to go back to its own name.
 A name another of your devices already shows is refused.
+
+## Choose what a computer can do
+
+Each computer on your list has two switches under **What it can do** on its row in Settings → Devices.
+**Can control your first mate**: Infinitary open there shows your first mate and its cards.
+Turn it off, and that computer's windows are cut at once; it stays on your list and keeps running work.
+**Can take work**: new tasks can start there.
+Turn it off, and the tasks already there finish there, no new task starts there, and its projects run on the computer where your first mate lives.
+Turning a switch off asks first, and turning off a computer's last switch asks to remove it instead.
+A switch a computer cannot use stays off and says why: a phone only controls, for one.
+Every computer you add can do both until you change it.
 
 ## A computer that runs work
 
@@ -151,6 +162,9 @@ Each copy adds one line to the task's Activity, naming the file and the computer
 
 In the menu of a computer that runs work, the three dots on its row, **Move your first mate here** moves your first mate there.
 A list first shows anything that stands in the way.
+The list also checks that your other devices could reach your first mate there: that computer listens a moment at each address it would give them, and this one dials there.
+When none answers, the list names each address and why, and **Move now** stays off; if that computer's firewall may keep your devices out, the list shows the command that lets them in.
+On a Mac where macOS has not let Infinitary use your local network, the list says so and names where to allow it: System Settings › Privacy & Security › Local Network.
 Your [Secrets](/secrets/#when-your-first-mate-moves) go along once you confirm on the computer it leaves, and you sign in again there to your subscriptions.
 When the list says a computer lacks the disk space the move needs, **Look for space to free** under that line asks your first mate to look there; its card lists what can go, and nothing is deleted unless you pick it.
 
@@ -218,5 +232,25 @@ Merges, pushes and uses of a secret wait until you choose, and the one you do no
 Settings → **Devices** shows **How other devices find this computer**: **On this network** and **On your private network**.
 **Over the internet** reads "Never. Infinitary does not open this computer to the internet."
 To control your first mate from somewhere else, put both computers on the same private network.
+
+### Reach your first mate at another address
+
+A computer can pass one of its ports on to another, as a Windows PC can for a Linux system it runs.
+Your first mate then answers at an address its own computer does not know.
+On a computer that controls it, while it is out of reach, open Settings → **Devices** and press **Reach … at another address** under its row.
+Type the address, or the address and port, and press **Try it**.
+Infinitary keeps the address only if your first mate answers there with its own key, and then connects there.
+Your first mate then offers that address to your other devices after its own, under **Addresses your devices gave**, where **Remove** takes it off.
+
+## Built-in Tailscale
+
+You can also join a computer running Infinitary directly to your Tailscale network without installing the separate Tailscale app on it. Open **Settings → Devices** and turn on **Tailscale**, then sign in on Tailscale’s page. From the computer where your first mate lives or any controlling computer, you can also turn built-in Tailscale on, sign it in, and sign it out on each connected computer’s own row in **Settings → Devices**.
+On a computer that controls your first mate, this computer's own switch is on its own row in **Your devices**, titled **Tailscale on this computer**. It stays there while your first mate's computer is out of reach, on this computer's row alone.
+
+**Your devices** shows which of your devices are on Tailscale. Each line between two devices reads **No Tailscale** in orange when either end is off Tailscale, and the bar counts how many of your devices are on it. A computer that is off says on its row that, from another network, it cannot reach the computer where your first mate lives. A computer on the separate Tailscale app counts as on, and a phone's line warns only while the computer where your first mate lives is off Tailscale.
+
+While built-in Tailscale is on, this computer appears in your tailnet as `infinitary-<computer>`, new pairing links include its Tailscale address, and a controlling or work computer with built-in Tailscale turned on dials it directly through its own device when local addresses do not answer. Admission still requires Infinitary’s own pairing and pinned device keys; the Tailscale caller name is shown only for context.
+
+Tailscale sees only that this computer is online on your tailnet and relays encrypted WireGuard packets when direct peer-to-peer cannot connect; it never sees your tasks, messages, files, or keys, and Tailscale log upload is compiled out.
 
 See also [iPhone and iPad](/iphone-and-ipad/) and [Troubleshooting](/troubleshooting/).

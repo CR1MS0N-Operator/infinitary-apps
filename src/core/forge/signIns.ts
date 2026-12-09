@@ -494,6 +494,8 @@ export class ForgeSignIns {
         login: record && record !== "unreadable" ? record.login : null,
       });
     }
+    // The view's GitHub CLI line follows a program installed or removed while the app runs.
+    options.cli?.onFound?.(() => this.pushView());
   }
 
   commitIdentity(host: string): CommitIdentity | null {

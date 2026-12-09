@@ -1,4 +1,6 @@
 {
+  "commandAllowanceBudget": "تعيين ميزانية إنفاق",
+  "commandAllowanceBudgetWords": "ميزانية, إنفاق, تكلفة, دولار, مال, حد, دفع, OpenRouter, Bedrock",
   "commandAllowanceReader": "تعيين قارئ الرصيد",
   "commandAllowanceReaderWords": "حصة, مركز, بوابة, استخدام, حد, أمر, قياس",
   "commandAllowanceRecheck": "إعادة التحقق من الرصيد",
@@ -239,8 +241,12 @@
   "commandUsageUnitWords": "رموز, تكلفة, دولارات, تقدير",
   "commandUsageWrapped": "فتح Wrapped",
   "commandUsageWrappedWords": "wrapped, مشاركة, صورة, حصاد العام, نشر",
-  "commandViewerSavePicture": "حفظ الصورة",
-  "commandViewerSavePictureWords": "تنزيل, صورة, عارض",
+  "commandViewerSavePicture": "حفظ ما يعرضه العارض",
+  "commandViewerSavePictureWords": "تنزيل, صورة, ملف, pdf, فيديو, عارض",
+  "commandViewsLeft": "إظهار العرض على اليسار",
+  "commandViewsLeftWords": "قائمة, كومة, محادثة, عرض, يسار",
+  "commandViewsRight": "إظهار العرض على اليمين",
+  "commandViewsRightWords": "قائمة, كومة, محادثة, عرض, يمين",
   "commandWhatsNewShow": "عرض ما الجديد",
   "commandWhatsNewShowWords": "إصدار, ملاحظات, تغييرات, نسخة"
 }

@@ -324,6 +324,12 @@ export class CardActions {
           ? [typed, ...noteTexts(notes ?? [])].filter(Boolean).join("\n")
           : undefined;
       const place = this.core.options.captainPlaces?.place();
+      // The card's own task names the project a reply is about when the
+      // window's filter names none, so the fleet routes it to that project's
+      // seat rather than whichever seat's hooks the app holds.
+      const cardProjectId = card.taskId
+        ? this.core.options.tasks.get(card.taskId)?.projectId
+        : undefined;
       this.core
         .hooks()
         .converseAboutCard?.(
@@ -336,6 +342,7 @@ export class CardActions {
           projectFilter,
           kept,
           ...(place ? [place] : []),
+          ...(cardProjectId ? [cardProjectId] : []),
         );
       return this.core.cards.thread(id);
     }
@@ -363,6 +370,7 @@ export class CardActions {
           ...this.captainFrom(),
           ...(this.browsers.browserHeldFor(card) ? { browserHeld: true as const } : {}),
           ...(card.author === "host" ? { appCard: true as const } : {}),
+          ...(this.core.cards.get(id) ? {} : { ended: true as const }),
           // A reply's files reach its crewmate apart from the captain's words.
           ...(given ? { files: given } : {}),
         },
@@ -1167,7 +1175,9 @@ export class CardActions {
             ...(effect.add ? { add: effect.add } : {}),
             ...(effect.addressForm ? { addressForm: effect.addressForm } : {}),
             ...(effect.update ? { update: effect.update } : {}),
+            ...(effect.ability ? { ability: effect.ability } : {}),
             ...(effect.updateNow ? { updateNow: effect.updateNow } : {}),
+            ...(typeof effect.tailscale === "boolean" ? { tailscale: effect.tailscale } : {}),
             ...(effect.privateSite ? { privateSite: effect.privateSite } : {}),
             ...(effect.signInOn ? { signInOn: effect.signInOn } : {}),
             ...(effect.forgeSignInOn ? { forgeSignInOn: effect.forgeSignInOn } : {}),

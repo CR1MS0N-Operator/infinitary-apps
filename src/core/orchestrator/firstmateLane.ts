@@ -1,8 +1,10 @@
 import { frameServedInput, type ServedSegmentInput } from "@shared/servedFrame";
+import { withAppToolWords } from "../axi/appToolWords";
 import type { CaptainInputPlace } from "../devices/captainPlaces";
 import { classifyInboxBatch, type KnowledgeOrigin } from "../knowledge/origin";
 import type { ModelSession } from "../session/session";
-import { FIRSTMATE_RECIPIENT, type InboxRow, WAKE_COALESCE_MS } from "../storage/inboxStore";
+import type { InboxRow } from "../storage/inboxStore";
+import { WAKE_COALESCE_MS } from "../storage/inboxStore";
 import type { AnswerDeliveryCheck } from "./answerDeliveryCheck";
 import type { TurnOrigin } from "./askCapture";
 import type { ServedInput } from "./decisionCapture";
@@ -70,6 +72,8 @@ export function servedTurn(
 /** What the lane borrows from the agent, which runs every turn it serves. */
 export type FirstmateLaneHost = {
   options: FirstmateAgentOptions;
+  /** The seat's own durable lane (`firstmate`, `firstmate:2`): never another seat's rows. */
+  recipient(): string;
   now(): number;
   disposed(): boolean;
   running(): boolean;
@@ -131,12 +135,17 @@ export class FirstmateLane {
    * of crew reports or escalations is one interruption, not one each. The
    * window is anchored to the oldest pending row's `createdAt` and read from
    * the clock, so a stranded row from a past session (long aged) drains at
-   * once and a replay's frozen clock coalesces identically.
+   * once and a replay's frozen clock coalesces identically. The first mate's
+   * text always names the app's tools as tools, whatever call chain drains it.
    */
-  async drainInbox(): Promise<void> {
+  drainInbox(): Promise<void> {
+    return withAppToolWords("tools", () => this.drainInWords());
+  }
+
+  private async drainInWords(): Promise<void> {
     if (this.host.disposed() || this.host.running()) return;
     const now = this.host.now();
-    const rows = this.host.options.inbox.pending(FIRSTMATE_RECIPIENT, now, { limit: 20 });
+    const rows = this.host.options.inbox.pending(this.host.recipient(), now, { limit: 20 });
     const oldest = rows[0];
     if (!oldest) return;
     const waited = now - oldest.createdAt;
@@ -178,7 +187,7 @@ export class FirstmateLane {
     // Admission, the instructions served or a cut turn may have queued a
     // wake of their own: the batch is read after it.
     const served = this.host.pictures.serve(
-      this.host.options.inbox.pending(FIRSTMATE_RECIPIENT, this.host.now(), { limit: 20 }),
+      this.host.options.inbox.pending(this.host.recipient(), this.host.now(), { limit: 20 }),
       admitted,
     );
     const pending = served.rows;
@@ -232,7 +241,7 @@ export class FirstmateLane {
     // wakes run at the low default.
     const thinkingLevel =
       classified.origin === "captain-turn" || retry
-        ? FIRSTMATE_CAPTAIN_THINKING_LEVEL
+        ? (this.host.options.captainThinking ?? FIRSTMATE_CAPTAIN_THINKING_LEVEL)
         : FIRSTMATE_OPERATIONAL_THINKING_LEVEL;
     admitted.setThinkingLevel(thinkingLevel);
     const aboutCardId = batch

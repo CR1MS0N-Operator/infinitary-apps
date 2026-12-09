@@ -22,16 +22,34 @@ export type { BridgedAppToolName };
 
 export type AppToolWordsMode = "tools" | "commands";
 
-const currentMode = new AsyncLocalStorage<AppToolWordsMode>();
+/** `"kept"`: text written now and read later by a reader whose words are not known yet. */
+const currentMode = new AsyncLocalStorage<AppToolWordsMode | "kept">();
 
 /** Runs `work` with `mode` active for every `appTool` and `renderAppToolMentions` call inside it. */
 export function withAppToolWords<T>(mode: AppToolWordsMode, work: () => T): T {
   return currentMode.run(mode, work);
 }
 
-/** The active words mode for the current async call chain (`"tools"` when unset). */
+/**
+ * Runs `work` so that every mention it writes stays a `{{tool:<name>}}`
+ * placeholder: for a brief one task writes and another task's conversation
+ * reads later, rendered in that reader's words when it reads it
+ * (`renderKeptAppToolMentions`).
+ */
+export function keepAppToolMentions<T>(work: () => T): T {
+  return currentMode.run("kept", work);
+}
+
+/** The words mode a caller chose for the current async call chain, or none. */
+export function appToolWordsChosen(): AppToolWordsMode | undefined {
+  const mode = currentMode.getStore();
+  return mode === "kept" ? undefined : mode;
+}
+
+/** The active words mode for the current async call chain (`"tools"` when unset or kept). */
 export function appToolWordsMode(): AppToolWordsMode {
-  return currentMode.getStore() ?? "tools";
+  const mode = currentMode.getStore();
+  return mode === "kept" || mode === undefined ? "tools" : mode;
 }
 
 /** All 22 bridged crewmate app tool names, in registry order. */
@@ -51,10 +69,9 @@ export const DISTINCTIVE_BRIDGED_APP_TOOLS: readonly BridgedAppToolName[] =
  * Names a bridged crewmate app tool in served text: the tool name in `"tools"`
  * mode, or `<command> <verb>` in `"commands"` mode.
  */
-export function appTool(
-  tool: BridgedAppToolName,
-  mode: AppToolWordsMode = appToolWordsMode(),
-): string {
+export function appTool(tool: BridgedAppToolName, given?: AppToolWordsMode): string {
+  if (given === undefined && currentMode.getStore() === "kept") return `{{tool:${tool}}}`;
+  const mode = given ?? appToolWordsMode();
   if (mode === "tools") return tool;
   const entry = appCommandForTool(tool);
   if (!entry) throw new Error(`Unknown bridged app tool: ${tool}`);
@@ -78,13 +95,26 @@ export function findUnknownAppToolPlaceholders(text: string): string[] {
  * Expands `{{tool:<name>}}` placeholders in runbook and skill guidance through
  * `appTool`, failing fast on any unknown tool name.
  */
-export function renderAppToolMentions(
+export function renderAppToolMentions(text: string, given?: AppToolWordsMode): string {
+  if (!text.includes("{{tool:")) return text;
+  const kept = given === undefined && currentMode.getStore() === "kept";
+  return text.replace(TOOL_PLACEHOLDER, (match, name: string) => {
+    if (!isBridgedAppTool(name)) throw new Error(`Unknown bridged app tool placeholder: ${name}`);
+    return kept ? match : appTool(name as BridgedAppToolName, given ?? appToolWordsMode());
+  });
+}
+
+/**
+ * Renders the placeholders a kept text holds (`keepAppToolMentions`) in the
+ * reader's words. The text also carries words people wrote, such as the
+ * captain's, so a placeholder naming no bridged tool is left as it was.
+ */
+export function renderKeptAppToolMentions(
   text: string,
   mode: AppToolWordsMode = appToolWordsMode(),
 ): string {
   if (!text.includes("{{tool:")) return text;
-  return text.replace(TOOL_PLACEHOLDER, (_match, name: string) => {
-    if (!isBridgedAppTool(name)) throw new Error(`Unknown bridged app tool placeholder: ${name}`);
-    return appTool(name as BridgedAppToolName, mode);
-  });
+  return text.replace(TOOL_PLACEHOLDER, (match, name: string) =>
+    isBridgedAppTool(name) ? appTool(name as BridgedAppToolName, mode) : match,
+  );
 }

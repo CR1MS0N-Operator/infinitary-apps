@@ -35,12 +35,17 @@ export function reachWords(row: FirstMateRow): string {
   if (row.own) return m.devicesFirstMatesThisComputer();
   if (row.reach === "answers") return m.devicesFirstMatesAnswers();
   if (row.reach === "not-answering") return m.devicesFirstMatesNotAnswering();
+  if (row.reach === "cannot-control") return m.devicesFirstMatesCannotControl();
   return m.devicesFirstMatesChecking();
 }
 
-/** The dot beside a first mate: answering or shown, not answering from here, or still checking. */
+/**
+ * The dot beside a first mate: answering or shown, not answering from here,
+ * still checking, or idle where it does not let this computer control it.
+ */
 export function reachTone(row: FirstMateRow): StatusDotTone {
   if (row.reach === "not-answering") return "warn";
+  if (row.reach === "cannot-control") return "idle";
   if (row.reach === "checking") return "ring";
   return "ok";
 }
@@ -58,6 +63,7 @@ export function switcherItems(
         detail: reachWords(row),
         leading: <StatusDot tone={reachTone(row)} label={reachWords(row)} nativeTitle={false} />,
         chosen: row.id === view.shown,
+        disabled: row.reach === "cannot-control",
         onSelect: () => actions.show(row.id),
       }),
     ),
@@ -155,7 +161,7 @@ function FirstMateSwitcher({
     },
     [place],
   );
-  // Opening checks again whether each answers from here.
+  // Opening reads the list fresh, each one's reach from its live link.
   useEffect(() => {
     if (!open) return;
     void window.infinitary.devices

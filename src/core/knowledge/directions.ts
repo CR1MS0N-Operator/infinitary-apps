@@ -36,9 +36,10 @@ import type { KnowledgeHandle } from "./knowledgeService";
  * The captain scope's name where directions are listed (INF-1217): it
  * applies in every project, and only the first mate reads it, never a
  * crewmate (`StandingDirections.visible`). The Knowledge panel's Project
- * filter says the same (`src/panels/knowledge/words.ts`).
+ * filter, rows and inspector say the same in the window's language
+ * (`directionScopeName`, `src/panels/knowledge/words.ts`).
  */
-export const CAPTAIN_SCOPE_NAME = "Everywhere, first mate only";
+export const CAPTAIN_SCOPE_NAME = "First mate only";
 
 /**
  * The fewest characters of a bare direction id that may name it, as agents

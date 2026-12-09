@@ -3,6 +3,7 @@ import { mkdir, rm } from "node:fs/promises";
 import { isAuthFailureMessage } from "@shared/authFailure";
 import { CLAUDE_ACCESS_RENEW_WORDS, claudeAccessRefusedText } from "@shared/claudeAccess";
 import { isCustomApiProvider } from "@shared/customApi";
+import { firstmateLane, LEAD_FIRSTMATE } from "@shared/fleet";
 import * as m from "@shared/i18n/messages.generated";
 import { isRunawayProviderError } from "@shared/plainProblem";
 import { backendForProvider, catalogEntry } from "@shared/providers";
@@ -18,7 +19,6 @@ import type {
   SessionRenewal,
   SessionResume,
 } from "../session/session";
-import { FIRSTMATE_RECIPIENT } from "../storage/inboxStore";
 import type { FirstmatePaused } from "../storage/settingsStore";
 import { QUIT_SETTLE_MS } from "./crewRuntime";
 import type { FirstmateAgentOptions } from "./firstmateAgent";
@@ -30,6 +30,7 @@ import {
   resolveModel,
 } from "./firstmateModelPick";
 import type { buildFirstmateTools } from "./firstmateTools";
+import { type SeatDirs, seatDirs } from "./fleetSeats";
 import {
   creditsOfferSentence,
   FIRSTMATE_MOVE_BACK_CARD_ID,
@@ -116,6 +117,24 @@ type FirstmateSeatHost = {
 };
 
 export class FirstmateSeat {
+  /**
+   * This seat's durable inbox lane: the lead keeps `firstmate`, a branch adds
+   * its number, so a seat only ever reads and clears its own outage record.
+   */
+  private get recipient(): string {
+    return firstmateLane(this.seat);
+  }
+
+  /** The seat's number: `1` for the lead, which reads the rows a fleet saved before it could branch. */
+  private get seat(): string {
+    return this.options.seat?.id ?? LEAD_FIRSTMATE;
+  }
+
+  /** Where this seat keeps its rolling record: the lead's old folders, a branch's own. */
+  private get dirs(): SeatDirs {
+    return seatDirs(this.options.paths, this.seat);
+  }
+
   session: ModelSession | undefined;
   /** The attach in flight, so a second asker shares it. */
   creating: Promise<ModelSession> | undefined;
@@ -285,21 +304,21 @@ export class FirstmateSeat {
     this.lastTurnAt = undefined;
     this.pendingMove = undefined;
     // Every backend keeps its own rolling session; the purge forgets them all.
-    this.options.settings.setFirstmateSessionFile(null);
-    this.options.settings.setFirstmateClaudeSession(null);
-    this.options.settings.setFirstmateAntigravitySession(null);
+    this.options.settings.setFirstmateSessionFile(null, this.seat);
+    this.options.settings.setFirstmateClaudeSession(null, this.seat);
+    this.options.settings.setFirstmateAntigravitySession(null, this.seat);
     // The turns the digest carries across belong to the sessions just forgotten.
-    this.options.settings.setFirstmateSeatDigest([]);
+    this.options.settings.setFirstmateSeatDigest([], this.seat);
     // The Claude seat copies its transcript as the client exits. Wait for that
     // last write, then remove every Firstmate transcript directory. The
     // supervision session retired with S7c; a leftover transcripts dir still goes.
     // The client's own copies under ~/.claude/projects stay.
     await session?.closed().catch(() => {});
     await Promise.all([
-      rm(this.options.paths.firstmateSessionsDir, { recursive: true, force: true }),
-      rm(this.options.paths.firstmateClaudeDir, { recursive: true, force: true }),
-      rm(this.options.paths.firstmateAntigravityDir, { recursive: true, force: true }),
-      rm(this.options.paths.supervisionSessionsDir, { recursive: true, force: true }),
+      rm(this.dirs.sessions, { recursive: true, force: true }),
+      rm(this.dirs.claude, { recursive: true, force: true }),
+      rm(this.dirs.antigravity, { recursive: true, force: true }),
+      rm(this.dirs.supervisionSessions, { recursive: true, force: true }),
     ]);
   }
 
@@ -387,8 +406,8 @@ export class FirstmateSeat {
     this.boundAccountId = binding.accountId;
     this.attaching = binding.accountId;
     this.boundLocal = Boolean(local);
-    await mkdir(this.options.paths.firstmateHomeDir, { recursive: true });
-    await mkdir(this.options.paths.firstmateSessionsDir, { recursive: true });
+    await mkdir(this.dirs.home, { recursive: true });
+    await mkdir(this.dirs.sessions, { recursive: true });
     // A move from another backend starts a new conversation from the
     // digest: that backend's own last session may be weeks old and would
     // read as the current one. Its file stays where it is.
@@ -405,7 +424,12 @@ export class FirstmateSeat {
     const sequences = this.host.sequences();
     const session = await factory.open(
       seatSessionSpec({
-        paths: this.options.paths,
+        paths: {
+          firstmateHomeDir: this.dirs.home,
+          firstmateSessionsDir: this.dirs.sessions,
+          firstmateClaudeDir: this.dirs.claude,
+          firstmateAntigravityDir: this.dirs.antigravity,
+        },
         binding,
         model,
         tools,
@@ -517,7 +541,7 @@ export class FirstmateSeat {
         ? []
         : (this.options.scheduler?.unservedByFirstmate() ?? []);
     this.options.inbox.enqueueWake(
-      FIRSTMATE_RECIPIENT,
+      this.recipient,
       {
         facts: {
           kind: "seat-moved",
@@ -527,7 +551,7 @@ export class FirstmateSeat {
           carried,
           recent: carried
             ? []
-            : digestFor(this.options.settings.getFirstmateSeatDigest(), seat.identity),
+            : digestFor(this.options.settings.getFirstmateSeatDigest(this.seat), seat.identity),
           ...(unserved.length > 0 ? { unserved } : {}),
         },
       },
@@ -553,14 +577,14 @@ export class FirstmateSeat {
   private recordedResume(backend: SeatBackend): SessionResume | undefined {
     const settings = this.options.settings;
     if (backend === "antigravity") {
-      const sessionId = settings.getFirstmateAntigravitySession();
+      const sessionId = settings.getFirstmateAntigravitySession(this.seat);
       return sessionId ? { backend, sessionId } : undefined;
     }
     if (backend === "claude") {
-      const sessionId = settings.getFirstmateClaudeSession();
+      const sessionId = settings.getFirstmateClaudeSession(this.seat);
       return sessionId ? { backend, sessionId } : undefined;
     }
-    const sessionFile = settings.getFirstmateSessionFile();
+    const sessionFile = settings.getFirstmateSessionFile(this.seat);
     return sessionFile && existsSync(sessionFile) ? { backend, sessionFile } : undefined;
   }
 
@@ -568,11 +592,11 @@ export class FirstmateSeat {
     const settings = this.options.settings;
     const resume = session.resume();
     if (resume?.backend === "claude") {
-      settings.setFirstmateClaudeSession(resume.sessionId);
+      settings.setFirstmateClaudeSession(resume.sessionId, this.seat);
     } else if (resume?.backend === "antigravity") {
-      settings.setFirstmateAntigravitySession(resume.sessionId);
+      settings.setFirstmateAntigravitySession(resume.sessionId, this.seat);
     } else if (resume?.backend === "pi") {
-      settings.setFirstmateSessionFile(resume.sessionFile);
+      settings.setFirstmateSessionFile(resume.sessionFile, this.seat);
     }
   }
 
@@ -824,7 +848,7 @@ export class FirstmateSeat {
           : "its previous account is no longer available.";
       // What the cut-off turn read was held for this account's reset or
       // sign-in; the sibling serves it now (INF-8296).
-      this.options.inbox.endOutage(FIRSTMATE_RECIPIENT);
+      this.options.inbox.endOutage(this.recipient);
       return this.rebind(sibling.id, seatSiblingLine(sibling.label, why));
     }
     // No sibling has room: a saved reset may end the pause, when the account's
@@ -1049,7 +1073,7 @@ export class FirstmateSeat {
     if (!flagship || paused.accountId !== this.seatAccount()) return;
     this.options.supervisor.cards.hostCards.clearAuthDecisionCard(FIRSTMATE_SIGN_IN_CARD_ID);
     // What waited out the pause is due now, whatever its backoff said.
-    this.options.inbox.endOutage(FIRSTMATE_RECIPIENT);
+    this.options.inbox.endOutage(this.recipient);
     const label = flagship.labelOf(paused.accountId) ?? "its account";
     flagship.record("serves-again", paused.accountId, [`${label}: no longer ${paused.class}`]);
     this.options.broadcastEvent({
@@ -1184,7 +1208,7 @@ export class FirstmateSeat {
     } else flagship.tryAgain(accountId);
     if (this.paused?.accountId === accountId) this.paused = undefined;
     this.options.supervisor.cards.hostCards.withdrawFirstmatePauseCards("trying again");
-    this.options.inbox.endOutage(FIRSTMATE_RECIPIENT);
+    this.options.inbox.endOutage(this.recipient);
     void this.host.drain();
   }
 
@@ -1353,7 +1377,7 @@ export class FirstmateSeat {
     this.options.settings.setFirstmateBinding(model, accountId ?? null);
     // Rows held for the account the seat leaves (a spent allowance's reset)
     // are due on the seat it goes to.
-    this.options.inbox.endOutage(FIRSTMATE_RECIPIENT);
+    this.options.inbox.endOutage(this.recipient);
     if (this.host.running() || this.session?.isStreaming()) return; // applies at the next idle boundary
     this.detach();
     const session = await this.ensureSession();

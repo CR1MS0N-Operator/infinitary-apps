@@ -13,6 +13,7 @@ import {
   RECORD_KNOWLEDGE_TOOL,
 } from "../knowledge/knowledgeTools";
 import { createAppTools } from "../pi/appTools";
+import { createBranchFirstmateTool } from "../pi/branchFirstmateTool";
 import { lintFirstmateCard, steerNotAnswerRefusal } from "../pi/cardLint";
 import {
   createCloseCardTool,
@@ -22,7 +23,6 @@ import {
 } from "../pi/cardTool";
 import { createCorrectionTool } from "../pi/correctionTool";
 import { type CrewDelegate, createCrewTools } from "../pi/crewTools";
-import { createEmoteTool } from "../pi/emoteTool";
 import { createIntegrationTools } from "../pi/integrationTools";
 import { createLocateProjectTool } from "../pi/locateTool";
 import { createOpenWorkTool } from "../pi/openWorkTool";
@@ -64,6 +64,7 @@ import { servedTaskTitle } from "./readerData";
 import { startedReply } from "./replyLine";
 import { writeStartedLine } from "./startedFromCard";
 import { creditedAsks, takenBackOf, takenBackRefusalText } from "./takeBack";
+import { intoChecker } from "./taskInto";
 import { unheardDirectionNotice } from "./unheardDirection";
 
 /**
@@ -183,6 +184,7 @@ export function buildFirstmateTools(host: FirstmateToolHost, answerWhole?: numbe
     host.replyEmote("nod");
   };
   const delegate: CrewDelegate = {
+    checkInto: intoChecker({ repos: host.options.repos, tasks: host.options.tasks }),
     escalationEligible: (taskId) => supervisor.escalationEligible(taskId),
     premiumCanServe: () => premiumCanServe(host.options),
     ...(host.options.markBatchRepair ? { markBatchRepair: host.options.markBatchRepair } : {}),
@@ -573,11 +575,6 @@ export function buildFirstmateTools(host: FirstmateToolHost, answerWhole?: numbe
       });
       return result;
     }),
-    createEmoteTool((emote) => {
-      host.turn.delivered = true;
-      host.noteDelivery({ outcome: "action", kind: "reaction", tool: "emote" });
-      host.options.broadcastEvent({ type: "firstmate_emote", emote });
-    }),
     ...createCrewTools(delegate),
     // The graph (task-system P2): file on request by default or start when ready,
     // edit or drop a record, link records, and query the record.
@@ -659,6 +656,19 @@ export function buildFirstmateTools(host: FirstmateToolHost, answerWhole?: numbe
         input,
       ),
     ),
+    // The fleet's branch (INA2-86): the first mate opens the next seat when
+    // it judges the work has outgrown this one (docs/first-mate-fleet.md).
+    ...(host.options.branchFirstmate
+      ? [
+          createBranchFirstmateTool((keys) => {
+            const opened = host.options.branchFirstmate?.(keys) ?? "";
+            void opened;
+            host.turn.delivered = true;
+            host.noteDelivery({ outcome: "action", kind: "work", tool: "branch_first_mate" });
+            return opened;
+          }),
+        ]
+      : []),
     // Design B: the durable outcome store's query side - what the fleet
     // did while the captain was not looking, on demand, never as a turn.
     ...(host.options.supervisionLog ? [createSupervisionLogTool(host.options.supervisionLog)] : []),
@@ -977,14 +987,25 @@ export function buildFirstmateTools(host: FirstmateToolHost, answerWhole?: numbe
  * captain (its card id is the gate ref); a note, the first mate's own
  * answer (INF-2714), becomes its own question task, born closed with the
  * body as its outcome. Either way the turn's ask attaches to that record,
- * and each task the card names in `related` links to it.
+ * and each task the card names in `related` links to it. Every emit writes
+ * a filing line carrying the tasks this emit named (`cardRelated`), so a
+ * revision replaces the card's list while the record's links only grow.
  */
 function recordCardFiling(host: FirstmateToolHost, card: EmittedCard, cardId: string): void {
-  const recordId = fileCard(host, card, cardId);
-  linkRelated(host, recordId, card.relatedTaskIds ?? []);
+  const refs = card.relatedTaskIds ?? [];
+  const named = [
+    ...new Set(refs.flatMap((ref) => host.options.tasks.resolve(ref)?.id ?? [])),
+  ].filter((id) => id !== card.taskId);
+  const recordId = fileCard(host, card, cardId, named);
+  linkRelated(host, recordId, refs);
 }
 
-function fileCard(host: FirstmateToolHost, card: EmittedCard, cardId: string): string {
+function fileCard(
+  host: FirstmateToolHost,
+  card: EmittedCard,
+  cardId: string,
+  related: readonly string[],
+): string {
   const tasks = host.options.tasks;
   const decision = card.actions.length > 0;
   if (card.taskId) {
@@ -993,9 +1014,15 @@ function fileCard(host: FirstmateToolHost, card: EmittedCard, cardId: string): s
         cardId,
         kind: "decision",
         title: card.title,
+        related,
       });
     } else {
-      tasks.capture.recordAnswer(card.taskId, { cardId, title: card.title, body: card.body });
+      tasks.capture.recordAnswer(card.taskId, {
+        cardId,
+        title: card.title,
+        body: card.body,
+        related,
+      });
     }
     host.asks.attach(card.taskId, "emit_card", false);
     return card.taskId;
@@ -1005,6 +1032,12 @@ function fileCard(host: FirstmateToolHost, card: EmittedCard, cardId: string): s
     // hinted task's project, else Scratch.
     const existing = tasks.capture.openDecisionFor(cardId);
     if (existing) {
+      tasks.capture.recordCardRaised(existing.id, {
+        cardId,
+        kind: "decision",
+        title: card.title,
+        related,
+      });
       host.asks.attach(existing.id, "emit_card", false);
       return existing.id;
     }
@@ -1015,6 +1048,7 @@ function fileCard(host: FirstmateToolHost, card: EmittedCard, cardId: string): s
       cardId,
       repoId: hinted?.repoId ?? null,
       ...(hinted ? { projectId: hinted.projectId } : {}),
+      related,
     });
     host.asks.attach(row.id, "emit_card", true);
     return row.id;
@@ -1033,6 +1067,7 @@ function fileCard(host: FirstmateToolHost, card: EmittedCard, cardId: string): s
       title: card.title,
       body: card.body,
       asOutcome: true,
+      related,
     });
     host.asks.attach(revised.id, "emit_card", false);
     return revised.id;
@@ -1042,6 +1077,7 @@ function fileCard(host: FirstmateToolHost, card: EmittedCard, cardId: string): s
     title: shortTaskTitle(card.title),
     outcome: card.body,
     cardId,
+    related,
   });
   host.asks.attach(row.id, "emit_card", true);
   return row.id;

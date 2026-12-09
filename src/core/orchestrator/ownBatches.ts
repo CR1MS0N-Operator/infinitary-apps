@@ -15,7 +15,6 @@ import type { InboxStore } from "../storage/inboxStore";
 import type { MergeAuthorization, TaskRecord } from "../storage/taskRecords";
 import { TaskGraph } from "../tasks/taskGraph";
 import { TaskService } from "../tasks/taskService";
-import type { ChangeChecks } from "./changeChecks";
 import type { ChangePresentations } from "./changePresentations";
 import type { RunBatchFacts } from "./deliveryWakes";
 import type { FirstmateAgent } from "./firstmateAgent";
@@ -66,7 +65,6 @@ export function createOwnBatches(owners: {
   inbox: Pick<InboxStore, "enqueue" | "enqueueWake">;
   /** Owners built after this one, read when a callback runs. */
   late: () => {
-    checks: Pick<ChangeChecks, "declaredAbsent">;
     /** Comments on the batch's pull request, handed to the changes they are about. */
     comments?: Pick<PullComments, "readBatch">;
     settling: {
@@ -169,7 +167,6 @@ export function createOwnBatches(owners: {
         return undefined;
       return { id: exact.id, generation: exact.generation };
     },
-    runsNoChecks: (taskId, head) => owners.late().checks.declaredAbsent(taskId, head),
     comments: async (input) => owners.late().comments?.readBatch(input),
     live: (taskId) => {
       const record = tasks.get(taskId);
@@ -378,6 +375,33 @@ export function createOwnBatches(owners: {
           facts: { ...facts, fix: tasks.get(trial.task)?.key || trial.task },
         });
     },
+    trialNotStarted: ({ repo, open, taskId, head, reason }) => {
+      const label =
+        open.number === undefined
+          ? undefined
+          : forgeFor(repo).label({
+              number: open.number,
+              branch: open.branch,
+              headSha: open.head,
+              url: null,
+            });
+      const facts = {
+        kind: "batch-trial-not-started" as const,
+        head,
+        held: open.head,
+        reason,
+        ...(label ? { change: label } : {}),
+        ...(open.url ? { url: open.url } : {}),
+      };
+      const target = tasks.get(taskId);
+      if (target && !TaskService.isClosed(target)) owners.inbox.enqueue(taskId, { facts });
+      // The batch's repair, where another task, hears it too: it answers the hold.
+      const repair = open.repair ? tasks.get(open.repair) : undefined;
+      if (repair && repair.id !== taskId && !TaskService.isClosed(repair))
+        owners.inbox.enqueue(repair.id, {
+          facts: { ...facts, fix: target?.key || taskId },
+        });
+    },
     repairRefused: ({ repo, open, kind, taskId, head, reason, cause, base, trial }) => {
       const label =
         open.number === undefined
@@ -408,6 +432,34 @@ export function createOwnBatches(owners: {
           facts: { ...facts, other: target?.key || taskId },
         });
     },
+    // A batch version GitHub, or any host, never started a check for reaches the first
+    // mate once (docs/forge.md, "A project with no checks"); each pass past the two hours
+    // tells it again and the inbox's once rule drops a repeat.
+    noneStarted: ({ repo, open, waitedMs }) =>
+      owners.firstmate()?.notifyOp(
+        {
+          facts: {
+            kind: "batch-no-checks",
+            project: { id: repo.id, name: repo.name },
+            change:
+              open.number === undefined
+                ? // i18n-exempt: a wake's words served to the first mate, never shown to a person
+                  "its pull request"
+                : forgeFor(repo).label({
+                    number: open.number,
+                    branch: open.branch,
+                    headSha: open.head,
+                    url: null,
+                  }),
+            ...(open.url ? { url: open.url } : {}),
+            head: open.head,
+            waitedMs,
+            members: open.members.map((member) => tasks.get(member.taskId)?.key ?? member.taskId),
+          },
+          once: `batch-no-checks:${repo.id}:${open.head}`,
+        },
+        "agent",
+      ),
     held: ({ repo, batch, sentBack }) =>
       owners.firstmate()?.notifyOp(
         {

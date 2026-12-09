@@ -1,4 +1,6 @@
 {
+  "commandAllowanceBudget": "Ausgabenbudget festlegen",
+  "commandAllowanceBudgetWords": "Budget, ausgeben, Kosten, Dollar, Geld, Limit, bezahlen, OpenRouter, Bedrock",
   "commandAllowanceReader": "Kontingent-Leser festlegen",
   "commandAllowanceReaderWords": "Kontingent, Hub, Gateway, Nutzung, Limit, Befehl, messen",
   "commandAllowanceRecheck": "Kontingent erneut prüfen",
@@ -239,8 +241,12 @@
   "commandUsageUnitWords": "Token, Kosten, Dollar, Schätzung",
   "commandUsageWrapped": "Wrapped öffnen",
   "commandUsageWrappedWords": "wrapped, teilen, Bild, Jahresrückblick, posten",
-  "commandViewerSavePicture": "Bild sichern",
-  "commandViewerSavePictureWords": "Download, Bild, Foto, Betrachter",
+  "commandViewerSavePicture": "Sichern, was der Betrachter zeigt",
+  "commandViewerSavePictureWords": "Download, Bild, Foto, Datei, PDF, Video, Betrachter",
+  "commandViewsLeft": "Die Ansicht links zeigen",
+  "commandViewsLeftWords": "Liste, Stapel, Unterhaltung, Ansicht, links",
+  "commandViewsRight": "Die Ansicht rechts zeigen",
+  "commandViewsRightWords": "Liste, Stapel, Unterhaltung, Ansicht, rechts",
   "commandWhatsNewShow": "Neuigkeiten anzeigen",
   "commandWhatsNewShowWords": "Versionshinweise, Neuigkeiten, Änderungen, Version"
 }

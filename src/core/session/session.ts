@@ -254,6 +254,12 @@ export type SessionSpec = {
   /** Beyond the app's tools: nothing, or the backend's own coding set. */
   builtins: "none" | "coding";
   /**
+   * The app-owned folder a program-only backend runs this seat in - the first
+   * mate's own, never a crewmate's, so each fleet seat keeps its record apart.
+   * Absent uses the factory's folder, which is the lead's.
+   */
+  seatHome?: string;
+  /**
    * With the coding set, only its read-only tools, each refusing a path
    * outside `cwd`: no shell, no file change, no web and no subagent (an
    * unsafe data reader, docs/agents-reach.md). Only this computer's factories
@@ -270,6 +276,13 @@ export type SessionSpec = {
   personalRoot?: string;
   runbookSkills?: RunbookSkillFiles[];
   tools: readonly BoundTool[];
+  /**
+   * Bound app tools the session holds as task commands in its shell instead
+   * of in `tools`, when its runtime's switch serves commands
+   * (docs/axi-commands.md, "The switch"); absent, its shell is granted the
+   * bridged ones among `tools`, which it is also served.
+   */
+  appCommands?: readonly BoundTool[];
   shape: SessionShape;
   bounds?: SessionBounds;
   /**

@@ -60,10 +60,15 @@ describe("the personal set a computer keeps", () => {
     const dir = scratchDir("infinitary-personal-copy-");
     const copy = new PersonalCopy(dir);
     expect(copy.held()).toBeUndefined();
-    const sent = set(skill("Rule one.\n"), 42);
-    expect(copy.keep(sent)).toEqual({ version: sent.version, since: 42, files: 3 });
-    expect(copy.held()).toEqual({ version: sent.version, since: 42, files: 3 });
+    const files = [
+      ...skill("Rule one.\n"),
+      { path: ".agents/AGENTS.md", data: Buffer.from("Omarchy rule.\n"), exec: false },
+    ];
+    const sent = set(files, 42);
+    expect(copy.keep(sent)).toEqual({ version: sent.version, since: 42, files: 4 });
+    expect(copy.held()).toEqual({ version: sent.version, since: 42, files: 4 });
     expect(readFileSync(join(copy.root(), "AGENTS.md"), "utf8")).toBe("Rule one.\n");
+    expect(readFileSync(join(copy.root(), ".agents/AGENTS.md"), "utf8")).toBe("Omarchy rule.\n");
     expect(statSync(join(copy.root(), ".claude/skills/rivets/count.sh")).mode & 0o111).not.toBe(0);
     expect(statSync(join(copy.root(), ".claude/skills/rivets/SKILL.md")).mode & 0o111).toBe(0);
   });

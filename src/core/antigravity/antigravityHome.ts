@@ -12,9 +12,15 @@ import type { QuotaService } from "../quota/quotaService";
 import type { SessionFactory } from "../session/session";
 import type { OfferedModel } from "./acpReading";
 import { type AgyProgram, AntigravityAuthBackend, type OfferCheck } from "./antigravityAuth";
+import { ANTIGRAVITY_READ_HOME } from "./antigravityFolder";
 import { AntigravityOffers } from "./antigravityModels";
 import type { AgyLaunch, AntigravitySessionDeps } from "./antigravitySession";
-import { AntigravityAllowance, antigravityAccounts, type UsageRead } from "./antigravityUsage";
+import {
+  type AntigravityAccount,
+  AntigravityAllowance,
+  antigravityAccounts,
+  type UsageRead,
+} from "./antigravityUsage";
 import { createAntigravitySessionFactory } from "./session";
 
 /**
@@ -73,7 +79,7 @@ export class AntigravityHome {
     private readonly standIns: {
       launch?: AgyLaunch;
       home?: AntigravitySessionDeps["home"];
-      readUsage?: (account?: { id: string; geminiDir?: string }) => Promise<UsageRead>;
+      readUsage?: (account?: AntigravityAccount) => Promise<UsageRead>;
       program?: AgyProgram;
       checkTimeoutMs?: number;
       now?: () => number;
@@ -114,6 +120,8 @@ export class AntigravityHome {
         () => vault.list(),
         (accountId) => vault.cutOff(accountId)?.class === "signed_out",
         (accountId) => this.folderOf(accountId),
+        (accountId) =>
+          join(offers.accountsDir, ANTIGRAVITY_PROVIDER_ID, accountId, ANTIGRAVITY_READ_HOME),
       ),
       activeAccountId: () => vault.pinnedAccount(ANTIGRAVITY_PROVIDER_ID),
       record: (accountId, window) => pushed.record(accountId, window),
