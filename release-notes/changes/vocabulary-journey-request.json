@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "vocabulary-journey-request",
+      "reason": "Internal journey selection only: a change to the shared words now also requests the merge journey on a task branch even when the words module has more journey readers than the hub cap; nothing a person using the app sees changes."
+    }
+  ]
+}

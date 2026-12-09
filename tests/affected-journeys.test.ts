@@ -1115,6 +1115,37 @@ describe("complete journey selection", () => {
     expect([...requested(reasons).keys()]).toEqual(["tests/e2e/request-merge.spec.ts"]);
   });
 
+  // The words module has more direct journey readers than the cap on some
+  // trees, so rule 12's hub exemption selects none by import alone there.
+  // The INF-4199 fallback row still requests the merge journey, on any tree.
+  it("requests the merge journey for a vocabulary change even when the words module is a hub", () => {
+    const files = new Map<string, string>([
+      ["src/shared/vocabulary.ts", "export const MERGE_WORDS = {};"],
+    ]);
+    const specs = ["tests/e2e/request-merge.spec.ts"];
+    for (let index = 0; index < JOURNEY_SELECTION_CAP; index++) {
+      const spec = `tests/e2e/hub-reader-${index}.spec.ts`;
+      specs.push(spec);
+      files.set(spec, 'import { MERGE_WORDS } from "../../src/shared/vocabulary";');
+    }
+    files.set(
+      "tests/e2e/request-merge.spec.ts",
+      'import { MERGE_WORDS } from "../../src/shared/vocabulary";',
+    );
+    const chosen = select({
+      changed: ["src/shared/vocabulary.ts"],
+      sourceDiff: "",
+      specs,
+      read: (file) => files.get(file),
+    });
+    const whys = chosen.get("tests/e2e/request-merge.spec.ts") ?? [];
+    expect(whys.some((why) => why.startsWith("directly imports src/shared/vocabulary.ts"))).toBe(
+      false,
+    );
+    expect(whys).toContain("targeted fallback a request runs for src/shared/vocabulary.ts");
+    expect([...requested(chosen).keys()]).toEqual(["tests/e2e/request-merge.spec.ts"]);
+  });
+
   // INF-6259's weekly audit (the captain's choice "Wider journey selection"):
   // a request also runs the journeys one import further, those importing an
   // edited helper, and the first-run row's two journeys. Real late failures:

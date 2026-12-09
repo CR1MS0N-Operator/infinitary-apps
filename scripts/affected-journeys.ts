@@ -291,6 +291,16 @@ export const FALLBACKS: readonly { paths: readonly string[]; specs: readonly str
     specs: ["decision-models.spec.ts", "bedrock-provider.spec.ts"],
     request: true,
   },
+  {
+    // INF-4199 changed the shared words and broke the merge journey that
+    // reads their merge buttons, which no request then ran. The words module
+    // now has more direct journey readers than the cap, so rule 12's hub
+    // exemption selects none of them by import alone; this row keeps that
+    // one journey requested while the rest wait for the swept batch.
+    paths: ["src/shared/vocabulary.ts"],
+    specs: ["request-merge.spec.ts"],
+    request: true,
+  },
 ];
 
 /**
